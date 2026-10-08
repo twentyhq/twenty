@@ -75,6 +75,21 @@ For more info about data retention, you can request our Data Management and Rete
 <Accordion title="Can Twenty provide written confirmation when a full deletion request has been completed?">
 We acknowledge erasure requests and provide written confirmation once deletion is complete.
 </Accordion>
+<Accordion title="Which data are sent to Twenty from my self-hosted instance with Organization plan?">
+Following data are sent:
+- serverId: the SERVER_ID config value, generated and saved if missing.
+- instanceType: ENTERPRISE_INSTANCE_TYPE, defaulting to production.
+- serverUrl: SERVER_URL.
+- appVersion: APP_VERSION.
+- nodeEnv: NODE_ENV.
+- telemetryEnabled: TELEMETRY_ENABLED.
+- workspaceCount: number of workspaces.
+- activeUserWorkspaceCount: number of non-deleted user-workspace links.
+- distinctUserCount: number of non-deleted users.
+- adminContactEmail: email of the oldest non-deleted user.
+- sentAt: ISO timestamp.
+- seatCount: number of distinct active users.
+</Accordion>
 </AccordionGroup>
 
 ## Backups and resilience
