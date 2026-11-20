@@ -35,7 +35,7 @@
 }
 
 .header {
-  color: var(--t-font-color-primary);
+  color: var(--t-font-color-tertiary);
   font-size: var(--t-font-size-xs);
   font-weight: var(--t-font-weight-medium);
   line-height: 140%;
@@ -56,6 +56,10 @@
   align-items: center;
   display: flex;
   gap: var(--t-spacing-2);
+
+  &[data-dimmed] {
+    opacity: 0.5;
+  }
 }
 
 .rowContent {
@@ -71,7 +75,7 @@
 }
 
 .label {
-  color: var(--t-font-color-tertiary);
+  color: var(--t-font-color-primary);
   flex: 1;
   font-weight: var(--t-font-weight-regular);
   min-width: 0;
@@ -80,20 +84,19 @@
   white-space: nowrap;
 
   &[data-highlighted] {
-    color: var(--t-font-color-secondary);
     font-weight: var(--t-font-weight-medium);
   }
 }
 
 .value {
-  color: var(--t-font-color-extra-light);
+  color: var(--t-font-color-secondary);
   flex-shrink: 0;
-  font-weight: var(--t-font-weight-medium);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--t-font-weight-regular);
   white-space: nowrap;
 
   &[data-highlighted] {
-    color: var(--t-font-color-tertiary);
-    font-weight: var(--t-font-weight-semi-bold);
+    font-weight: var(--t-font-weight-medium);
   }
 }
 
@@ -116,10 +119,11 @@
   background: none;
   border: 0;
   box-sizing: border-box;
-  color: var(--t-font-color-light);
+  color: var(--t-font-color-tertiary);
   cursor: pointer;
   display: flex;
   font: inherit;
+  font-size: var(--t-font-size-xs);
   font-weight: var(--t-font-weight-regular);
   height: var(--t-spacing-6);
   justify-content: space-between;
@@ -127,5 +131,10 @@
   padding-block: 0;
   padding-inline: var(--t-spacing-2);
   text-align: inherit;
+  transition: color 0.15s ease-in-out;
   width: 100%;
+
+  &:hover {
+    color: var(--t-font-color-primary);
+  }
 }

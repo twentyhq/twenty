@@ -59,9 +59,19 @@ export const ChartTooltip = ({
                   shouldHighlight && highlightedKey === item.key
                     ? ''
                     : undefined;
+                const dimmed =
+                  shouldHighlight &&
+                  isDefined(highlightedKey) &&
+                  highlightedKey !== item.key
+                    ? ''
+                    : undefined;
 
                 return (
-                  <div key={item.key} className={styles.row}>
+                  <div
+                    key={item.key}
+                    className={styles.row}
+                    data-dimmed={dimmed}
+                  >
                     <ChartLegendDot color={item.dotColor} />
                     <div className={styles.rowContent}>
                       <span

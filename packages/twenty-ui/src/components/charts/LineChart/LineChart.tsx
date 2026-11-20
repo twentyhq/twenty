@@ -278,7 +278,7 @@ export const LineChart = ({
                       clamp: true,
                     }}
                     curve="monotoneX"
-                    lineWidth={1}
+                    lineWidth={2}
                     enablePoints
                     pointSize={0}
                     enablePointLabel={false}
@@ -287,8 +287,8 @@ export const LineChart = ({
                     axisTop={null}
                     axisRight={null}
                     axisBottom={axisBottomConfiguration}
-                    axisLeft={axisLeftConfiguration}
-                    enableGridX={showGrid}
+                    axisLeft={{ ...axisLeftConfiguration, tickSize: 0 }}
+                    enableGridX={false}
                     enableGridY={showGrid}
                     gridXValues={axisBottomConfiguration.tickValues}
                     gridYValues={valueTickValues}

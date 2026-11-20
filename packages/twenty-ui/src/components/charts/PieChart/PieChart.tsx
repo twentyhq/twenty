@@ -124,7 +124,7 @@ export const PieChart = ({
   const chartColors = hasNoData
     ? [themeCssVariables.background.tertiary]
     : enrichedData.map((item) => item.colorScheme.solid);
-  const padAngle = hasNoData || enrichedData.length <= 1 ? 0 : 0.4;
+  const padAngle = hasNoData || enrichedData.length <= 1 ? 0 : 1.5;
   const showArcLinkLabels = showValueLabels && !hasNoData;
 
   // A stable layer keeps nivo from remounting the arcs and replaying their transition.
@@ -190,7 +190,8 @@ export const PieChart = ({
                     role="presentation"
                     data={chartData}
                     margin={showArcLinkLabels ? PIE_CHART_MARGINS : {}}
-                    innerRadius={0.8}
+                    innerRadius={0.84}
+                    cornerRadius={4}
                     colors={chartColors}
                     animate={isAnimated}
                     motionConfig={CHART_MOTION_CONFIG}
