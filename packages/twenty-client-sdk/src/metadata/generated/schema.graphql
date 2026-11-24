@@ -525,6 +525,7 @@ input AppMessageInput {
   attachments: [AppMessageAttachmentInput!]
   externalId: String!
   folderExternalIds: [String!]
+  isRead: Boolean
   participants: [AppMessageParticipantInput!]!
   receivedAt: DateTime!
   subject: String
@@ -3830,6 +3831,7 @@ type Mutation {
   sendMessageCampaign(input: SendMessageCampaignInput!): SendMessageCampaignOutputDTO!
   sendMessageCampaignTest(input: SendMessageCampaignTestInput!): SendEmailViaDomainOutput!
   setAppKeyValue(input: SetAppKeyValueInput!): AppKeyValue!
+  setAppMessageThreadReadState(input: SetAppMessageThreadReadStateInput!): SetAppMessageThreadReadStateOutput!
   setApplicationPrimaryPublicDomain(applicationId: String!, publicDomainId: String!): PublicDomain!
   setBillingPartnerCode(partnerCode: String!): BillingPartnerCode!
   setEnterpriseKey(enterpriseKey: String!): EnterpriseLicenseInfoDTO!
@@ -5179,6 +5181,16 @@ input SetAppKeyValueInput {
   key: String!
   scope: AppKeyValueScope = WORKSPACE
   value: JSON
+}
+
+input SetAppMessageThreadReadStateInput {
+  isRead: Boolean!
+  messageChannelId: UUID!
+  threadExternalId: String!
+}
+
+type SetAppMessageThreadReadStateOutput {
+  updatedMessageCount: Int!
 }
 
 type SettingsMenuItem {

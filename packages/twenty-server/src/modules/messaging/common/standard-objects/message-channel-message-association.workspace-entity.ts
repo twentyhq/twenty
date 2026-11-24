@@ -12,6 +12,7 @@ export class MessageChannelMessageAssociationWorkspaceEntity extends BaseWorkspa
   messageThreadExternalId: string | null;
   direction: MessageDirection;
   createdBy: ActorMetadata;
+  isRead: boolean;
   messageChannelId: string;
   message: EntityRelation<MessageWorkspaceEntity> | null;
   messageId: string;

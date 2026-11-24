@@ -11,14 +11,13 @@ import { In, Repository } from 'typeorm';
 
 import { RecordReadCustomPermissionHandler } from 'src/engine/permissions/record-read-custom-permissions/decorators/record-read-custom-permission-handler.decorator';
 import { type RecordReadCustomPermissionHandlerService } from 'src/engine/permissions/record-read-custom-permissions/types/record-read-custom-permission-handler-service.type';
-import { isApplicationAuthContext } from 'src/engine/core-modules/auth/guards/is-application-auth-context.guard';
-import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
 import { isChannelVisibilityEnforcedByIndividualRole } from 'src/engine/permissions/channel-visibility/utils/is-channel-visibility-enforced-by-individual-role.util';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { type MessageChannelMessageAssociationWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message-channel-message-association.workspace-entity';
+import { isConnectedAccountOwnedByViewer } from 'src/modules/messaging/common/utils/is-connected-account-owned-by-viewer.util';
 
 const RESTRICTED_MESSAGE_FIELD_NAMES = ['subject', 'text', 'attachments'];
 
@@ -154,7 +153,10 @@ export class MessageReadCustomPermissionHandlerService implements RecordReadCust
       if (
         messageChannel.visibility ===
           MessageChannelVisibility.SHARE_EVERYTHING ||
-        this.isMessageChannelOwnedByViewer({ messageChannel, authContext })
+        isConnectedAccountOwnedByViewer({
+          connectedAccount: messageChannel.connectedAccount,
+          authContext,
+        })
       ) {
         fullyVisibleMessageIds.add(association.messageId);
       } else if (
@@ -165,30 +167,5 @@ export class MessageReadCustomPermissionHandlerService implements RecordReadCust
     }
 
     return { fullyVisibleMessageIds, subjectVisibleMessageIds };
-  }
-
-  private isMessageChannelOwnedByViewer({
-    messageChannel,
-    authContext,
-  }: {
-    messageChannel: MessageChannelEntity;
-    authContext: WorkspaceAuthContext;
-  }): boolean {
-    if (isUserAuthContext(authContext)) {
-      return (
-        messageChannel.connectedAccount.userWorkspaceId ===
-        authContext.userWorkspaceId
-      );
-    }
-
-    // Email connections carry no applicationId, so an application only sees through channels it created itself
-    if (isApplicationAuthContext(authContext)) {
-      return (
-        messageChannel.connectedAccount.applicationId ===
-        authContext.application.id
-      );
-    }
-
-    return false;
   }
 }

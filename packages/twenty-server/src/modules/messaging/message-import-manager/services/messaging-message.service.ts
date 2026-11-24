@@ -55,7 +55,12 @@ type MessageAccumulator = {
     | 'direction'
   > &
     MessageChannelMessageAssociationSource &
-    Partial<Pick<MessageChannelMessageAssociationWorkspaceEntity, 'createdBy'>>;
+    Partial<
+      Pick<
+        MessageChannelMessageAssociationWorkspaceEntity,
+        'createdBy' | 'isRead'
+      >
+    >;
 };
 @Injectable()
 export class MessagingMessageService {
@@ -261,6 +266,7 @@ export class MessagingMessageService {
               ...(isDefined(messageCreatedBy)
                 ? { createdBy: messageCreatedBy }
                 : {}),
+              ...(isDefined(message.isRead) ? { isRead: message.isRead } : {}),
             };
 
             associationToCreateByMessageId.set(

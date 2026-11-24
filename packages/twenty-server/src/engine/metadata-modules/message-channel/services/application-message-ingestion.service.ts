@@ -20,15 +20,16 @@ import { buildAppMessageHeaderMessageId } from 'src/engine/metadata-modules/mess
 import { resolveAppMessageDirection } from 'src/engine/metadata-modules/message-channel/utils/resolve-app-message-direction.util';
 import { withCanonicalParticipantHandlesOrThrow } from 'src/engine/metadata-modules/message-channel/utils/with-canonical-participant-handles-or-throw.util';
 import { MessageFolderEntity } from 'src/engine/metadata-modules/message-folder/entities/message-folder.entity';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
-import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { type AttachmentWorkspaceEntity } from 'src/modules/attachment/standard-objects/attachment.workspace-entity';
 import { PersonHandleFieldService } from 'src/modules/match-participant/person-handle-field/person-handle-field.service';
 import { type PersonHandleField } from 'src/modules/match-participant/person-handle-field/types/person-handle-field.type';
 import { MessagingSaveMessagesAndEnqueueContactCreationService } from 'src/modules/messaging/message-import-manager/services/messaging-save-messages-and-enqueue-contact-creation.service';
+import { isMessageReadStateProvisioned } from 'src/modules/messaging/common/utils/is-message-read-state-provisioned.util';
 import { type MessageWithParticipants } from 'src/modules/messaging/message-import-manager/types/message.type';
 
 type IngestArgs = {
@@ -85,14 +86,20 @@ export class ApplicationMessageIngestionService {
         messageChannel.participantHandleFieldUniversalIdentifier,
     });
 
-    const { flatApplicationMaps } =
+    const { flatApplicationMaps, flatFieldMetadataMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatApplicationMaps',
+        'flatFieldMetadataMaps',
       ]);
     const application = flatApplicationMaps.byId[applicationId];
 
+    const isReadStateProvisioned = isMessageReadStateProvisioned(
+      flatFieldMetadataMaps,
+    );
+
     const messagesToSave = messages.map((message) =>
       this.toMessageWithParticipants({
+        isReadStateProvisioned,
         message: isDefined(personHandleField)
           ? withCanonicalParticipantHandlesOrThrow({
               message,
@@ -207,10 +214,12 @@ export class ApplicationMessageIngestionService {
     message,
     applicationId,
     messageChannel,
+    isReadStateProvisioned,
   }: {
     message: AppMessageInput;
     applicationId: string;
     messageChannel: MessageChannelEntity;
+    isReadStateProvisioned: boolean;
   }): MessageWithParticipants {
     return {
       headerMessageId: buildAppMessageHeaderMessageId({
@@ -225,6 +234,7 @@ export class ApplicationMessageIngestionService {
       externalId: message.externalId,
       messageThreadExternalId: message.threadExternalId,
       messageFolderExternalIds: [...new Set(message.folderExternalIds ?? [])],
+      isRead: isReadStateProvisioned ? message.isRead : undefined,
       direction: resolveAppMessageDirection({
         participants: message.participants,
         channelHandle: messageChannel.handle,
