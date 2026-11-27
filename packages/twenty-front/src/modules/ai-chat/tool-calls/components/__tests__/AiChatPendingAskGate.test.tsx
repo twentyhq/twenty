@@ -25,6 +25,10 @@ jest.mock('@/ai-chat/hooks/useAiChatInstanceOrThrow', () => ({
 jest.mock('@/ai-chat/tool-calls/hooks/useAiChatPendingToolCalls', () => ({
   useAiChatPendingToolCalls: () => useAiChatPendingToolCalls(),
 }));
+const useAiChatQueuedToolCallCount = jest.fn(() => 0);
+jest.mock('@/ai-chat/tool-calls/hooks/useAiChatQueuedToolCallCount', () => ({
+  useAiChatQueuedToolCallCount: () => useAiChatQueuedToolCallCount(),
+}));
 jest.mock('@/ai-chat/tool-calls/components/AiChatQuestionCard', () => ({
   AiChatQuestionCard: ({
     pendingQuestion,
@@ -108,6 +112,7 @@ const renderGate = () =>
 describe('AiChatPendingAskGate', () => {
   afterEach(() => {
     displayedThreadId = 'thread-1';
+    useAiChatQueuedToolCallCount.mockReturnValue(0);
   });
 
   it('shows the question the thread waits on in place of the composer', () => {
@@ -214,6 +219,31 @@ describe('AiChatPendingAskGate', () => {
       screen.queryByRole('group', { name: 'Tool call approval' }),
     ).toBeNull();
     expect(screen.queryByRole('textbox', { name: 'Message' })).toBeNull();
+  });
+
+  it('says nothing runs until every request of a batch is answered', () => {
+    useAiChatPendingToolCalls.mockReturnValue([
+      EMAIL_APPROVAL,
+      { toolCallId: 'call-3', kind: 'question', question: QUESTION },
+    ]);
+
+    renderGate();
+
+    expect(
+      screen.getByText('Nothing runs until every request is answered'),
+    ).toBeInTheDocument();
+  });
+
+  it('says approved requests wait on the last one left', () => {
+    useAiChatPendingToolCalls.mockReturnValue([EMAIL_APPROVAL]);
+    useAiChatQueuedToolCallCount.mockReturnValue(2);
+
+    renderGate();
+
+    expect(
+      screen.getByText('Approved requests run once this one is answered'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Request \d of/)).toBeNull();
   });
 
   it('shows the request that took the place of an answered one', async () => {

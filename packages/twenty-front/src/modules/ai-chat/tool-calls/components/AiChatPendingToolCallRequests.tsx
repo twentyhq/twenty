@@ -2,11 +2,13 @@ import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThr
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
+import { isDefined } from 'twenty-shared/utils';
 import { CountPager } from 'twenty-ui/components/navigation';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { AiChatAskCard } from '@/ai-chat/tool-calls/components/AiChatAskCard';
 import { AiChatRecordApprovalDeck } from '@/ai-chat/tool-calls/components/AiChatRecordApprovalDeck';
+import { useAiChatQueuedToolCallCount } from '@/ai-chat/tool-calls/hooks/useAiChatQueuedToolCallCount';
 import { aiChatRecordApprovalAnsweringToolCallIdsFamilyState } from '@/ai-chat/tool-calls/states/aiChatRecordApprovalAnsweringToolCallIdsFamilyState';
 import { type AiChatPendingToolCall } from '@/ai-chat/tool-calls/types/AiChatPendingToolCall';
 import { isAiChatPendingRecordApproval } from '@/ai-chat/tool-calls/utils/isAiChatPendingRecordApproval';
@@ -20,7 +22,15 @@ const StyledRequests = styled.div`
 `;
 
 const StyledStepper = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: ${themeCssVariables.spacing[1]};
   padding: 0 ${themeCssVariables.spacing[1]};
+`;
+
+const StyledBatchHint = styled.div`
+  color: ${themeCssVariables.font.color.tertiary};
+  font-size: ${themeCssVariables.font.size.sm};
 `;
 
 type AiChatPendingToolCallRequestsProps = {
@@ -50,6 +60,7 @@ export const AiChatPendingToolCallRequests = ({
     aiChatRecordApprovalAnsweringToolCallIdsFamilyState,
     { threadId },
   );
+  const queuedToolCallCount = useAiChatQueuedToolCallCount();
 
   const requestCount = pendingToolCalls.length;
   const pendingRecordApprovals = pendingToolCalls.filter(
@@ -93,20 +104,32 @@ export const AiChatPendingToolCallRequests = ({
       ),
     });
 
+  const batchHint =
+    requestCount > 1
+      ? t`Nothing runs until every request is answered`
+      : queuedToolCallCount > 0
+        ? t`Approved requests run once this one is answered`
+        : null;
+
   return (
     <StyledRequests>
-      {requestCount > 1 && (
+      {(requestCount > 1 || isDefined(batchHint)) && (
         <StyledStepper>
-          <CountPager
-            aria-label={t`Pending requests`}
-            index={currentIndex}
-            count={requestCount}
-            onIndexChange={selectRequest}
-            positionText={t`Request ${requestNumber} of ${requestCount}`}
-            positionPlacement="start"
-            previousLabel={t`Previous request`}
-            nextLabel={t`Next request`}
-          />
+          {requestCount > 1 && (
+            <CountPager
+              aria-label={t`Pending requests`}
+              index={currentIndex}
+              count={requestCount}
+              onIndexChange={selectRequest}
+              positionText={t`Request ${requestNumber} of ${requestCount}`}
+              positionPlacement="start"
+              previousLabel={t`Previous request`}
+              nextLabel={t`Next request`}
+            />
+          )}
+          {isDefined(batchHint) && (
+            <StyledBatchHint>{batchHint}</StyledBatchHint>
+          )}
         </StyledStepper>
       )}
       {pendingToolCalls.map((pendingToolCall, index) => (

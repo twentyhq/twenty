@@ -20,7 +20,9 @@ export const createProposeToolCallTool = ({
     'the workspace, when you are unsure it matches what the person wants, or when your instructions ask ' +
     'for approval. Never use it for reads. The conversation pauses until the person approves it, possibly ' +
     'after editing the arguments, or rejects it. If they send a new message instead, the call is cancelled ' +
-    'and not run. You then get the tool result or their decision. Propose one call at a time. To have an email reviewed before it goes out, propose ' +
+    'and not run. You then get the tool result or their decision. When a request needs several calls approved, ' +
+    'propose them all at once as parallel calls in the same step, up to 20, never one after another: they are ' +
+    'reviewed as one batch, and none runs until every one is answered. To have an email reviewed before it goes out, propose ' +
     'send_email or draft_email with the arguments you would send it with: the person can edit it, ' +
     'send it, save it as a draft or discard it.',
   inputSchema: proposeToolCallInputSchema,

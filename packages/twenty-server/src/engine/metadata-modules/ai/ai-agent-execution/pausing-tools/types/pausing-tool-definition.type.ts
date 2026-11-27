@@ -31,4 +31,16 @@ export type PausingToolDefinition<TInput, TOutput> = {
     input: TInput,
     runningToolOutput: unknown,
   ) => Record<string, unknown>;
+  // an answer that would run something waits as queued until every call of its step is answered,
+  // so a batch never runs part of what the person is still deciding on
+  toQueuedCompletion?: (args: {
+    output: TOutput;
+    input: TInput;
+    pendingToolOutput: unknown;
+    workspaceMemberId: string;
+  }) => PausingToolCompletion | undefined;
+  toCancelledQueuedToolResult?: (
+    input: TInput,
+    queuedToolOutput: unknown,
+  ) => Record<string, unknown>;
 };

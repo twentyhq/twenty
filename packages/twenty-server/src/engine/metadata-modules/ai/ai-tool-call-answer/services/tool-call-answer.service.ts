@@ -8,7 +8,12 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { ToolCallAnswerRecorderService } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/services/tool-call-answer-recorder.service';
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
-import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
+import {
+  withWorkspaceAuthContext,
+  workspaceAuthContextStorage,
+} from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
+import { type UserWorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { UserWorkspaceAuthContextService } from 'src/engine/core-modules/user-workspace/services/user-workspace-auth-context.service';
 import { type PendingWakeUpEntity } from 'src/engine/core-modules/pending-wake-up/entities/pending-wake-up.entity';
 import { PendingWakeUpOwnerHandlerRegistryService } from 'src/engine/core-modules/pending-wake-up/services/pending-wake-up-owner-handler-registry.service';
 import { PendingWakeUpResolverService } from 'src/engine/core-modules/pending-wake-up/services/pending-wake-up-resolver.service';
@@ -17,6 +22,8 @@ import { ToolRegistryService } from 'src/engine/core-modules/tool-provider/servi
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { AgentMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-role.enum';
+import { type PausingToolCall } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/types/pausing-tool-call.type';
+import { type PausingToolCompletion } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/types/pausing-tool-completion.type';
 import { type PausingToolCompletionContext } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/types/pausing-tool-completion-context.type';
 import { isAwaitingPausingToolOutput } from 'src/engine/metadata-modules/ai/ai-history/utils/is-awaiting-pausing-tool-output.util';
 import { parsePausingToolCall } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/parse-pausing-tool-call.util';
@@ -36,13 +43,16 @@ import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-histor
 import { AgentConversationReaderService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-conversation-reader.service';
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
 import { type AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
+import { type AgentMessagePartWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-message-part.workspace-entity';
 import {
   AiException,
   AiExceptionCode,
 } from 'src/engine/metadata-modules/ai/ai.exception';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-turn-status.enum';
+import { type QueuedToolCallAnswer } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/types/queued-tool-call-answer.type';
 import { buildToolCallNotPendingException } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/utils/build-tool-call-not-pending-exception.util';
+import { readQueuedToolCallAnswer } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/utils/read-queued-tool-call-answer.util';
 
 type AnswerToolCallArgs = {
   threadId: string;
@@ -83,6 +93,7 @@ export class ToolCallAnswerService {
     private readonly toolRegistryService: ToolRegistryService,
     private readonly conversationReaderService: AgentConversationReaderService,
     private readonly threadLifecycleService: AgentChatThreadLifecycleService,
+    private readonly userWorkspaceAuthContextService: UserWorkspaceAuthContextService,
   ) {}
 
   // a run holds its conversation's stream until it has suspended, so an answer that comes sooner is
@@ -217,47 +228,112 @@ export class ToolCallAnswerService {
         }
       }
 
-      const runningToolResult = pausingToolCall.toRunningToolResult?.(
-        validation.output,
-      );
+      isLastAnswer = awaitingToolParts.length === 1;
 
-      if (isDefined(runningToolResult)) {
+      // a call a run or caller waits on is answered on its own, so it never waits for a batch
+      const queuedCompletion = isDefined(wakeUp)
+        ? undefined
+        : pausingToolCall.toQueuedCompletion?.({
+            output: validation.output,
+            workspaceMemberId: args.workspaceMemberId,
+          });
+
+      if (isDefined(queuedCompletion)) {
         await this.toolCallAnswerRecorderService.claimToolCallAnswerOrThrow({
           threadId,
           partId: toolPart.id,
-          toolOutput: runningToolResult,
+          toolOutput: {
+            ...queuedCompletion.toolResult,
+            queuedAnswer: {
+              output: validation.output,
+              workspaceMemberId: args.workspaceMemberId,
+            } satisfies QueuedToolCallAnswer,
+          },
           workspaceId,
           workspaceMemberId: args.workspaceMemberId,
         });
 
-        isClaimedAsRunning = true;
+        answerText = queuedCompletion.answerText;
+        toolResult = queuedCompletion.toolResult;
+      } else {
+        const runningToolResult = pausingToolCall.toRunningToolResult?.(
+          validation.output,
+        );
+
+        if (isDefined(runningToolResult)) {
+          await this.toolCallAnswerRecorderService.claimToolCallAnswerOrThrow({
+            threadId,
+            partId: toolPart.id,
+            toolOutput: runningToolResult,
+            workspaceId,
+            workspaceMemberId: args.workspaceMemberId,
+          });
+
+          isClaimedAsRunning = true;
+        }
+
+        const completion = await pausingToolCall.complete({
+          output: validation.output,
+          context: this.buildCompletionContext({
+            workspaceId,
+            userWorkspaceId,
+            threadId,
+          }),
+        });
+
+        const hasQueuedToolParts =
+          isLastAnswer &&
+          (
+            await this.toolCallAnswerRecorderService.findQueuedToolParts({
+              messageId: toolPart.messageId,
+              workspaceId,
+            })
+          ).length > 0;
+
+        await this.toolCallAnswerRecorderService.recordToolCallAnswer({
+          threadId,
+          messageId: toolPart.messageId,
+          partId: toolPart.id,
+          toolOutput: completion.toolResult,
+          isLastAnswer: isLastAnswer && !hasQueuedToolParts,
+          workspaceId,
+          resolveMentionForWorkspaceMemberId: isClaimedAsRunning
+            ? null
+            : args.workspaceMemberId,
+        });
+
+        answerText = completion.answerText;
+        toolResult = completion.toolResult;
       }
 
-      const completion = await pausingToolCall.complete({
-        output: validation.output,
-        context: this.buildCompletionContext({
-          workspaceId,
-          userWorkspaceId,
-          threadId,
-        }),
-      });
+      if (isLastAnswer) {
+        const queuedToolParts =
+          await this.toolCallAnswerRecorderService.findQueuedToolParts({
+            messageId: toolPart.messageId,
+            workspaceId,
+          });
 
-      isLastAnswer = awaitingToolParts.length === 1;
+        if (queuedToolParts.length > 0) {
+          isClaimedAsRunning = true;
 
-      await this.toolCallAnswerRecorderService.recordToolCallAnswer({
-        threadId,
-        messageId: toolPart.messageId,
-        partId: toolPart.id,
-        toolOutput: completion.toolResult,
-        isLastAnswer,
-        workspaceId,
-        resolveMentionForWorkspaceMemberId: isClaimedAsRunning
-          ? null
-          : args.workspaceMemberId,
-      });
+          for (const queuedToolPart of queuedToolParts) {
+            await this.runQueuedToolCall({
+              queuedToolPart,
+              threadId,
+              messageId: toolPart.messageId,
+              workspaceId,
+              answeringWorkspaceMemberId: args.workspaceMemberId,
+              answeringUserWorkspaceId: userWorkspaceId,
+            });
+          }
 
-      answerText = completion.answerText;
-      toolResult = completion.toolResult;
+          await this.toolCallAnswerRecorderService.clearPendingQuestion({
+            threadId,
+            messageId: toolPart.messageId,
+            workspaceId,
+          });
+        }
+      }
     } catch (error) {
       // a call claimed as running cannot be answered again, so it closes as interrupted and the
       // run or turn fails, instead of leaving the call waiting on an outcome
@@ -474,6 +550,148 @@ export class ToolCallAnswerService {
       threadId,
       messageId,
     });
+  }
+
+  // a call queued by someone else runs as that member, with their permissions, not the last answerer's
+  private async runQueuedToolCall({
+    queuedToolPart,
+    threadId,
+    messageId,
+    workspaceId,
+    answeringWorkspaceMemberId,
+    answeringUserWorkspaceId,
+  }: {
+    queuedToolPart: Pick<
+      AgentMessagePartWorkspaceEntity,
+      'id' | 'toolName' | 'toolInput' | 'toolOutput'
+    >;
+    threadId: string;
+    messageId: string;
+    workspaceId: string;
+    answeringWorkspaceMemberId: string;
+    answeringUserWorkspaceId: string;
+  }): Promise<void> {
+    const pausingToolCall = parsePausingToolCall(queuedToolPart);
+    const queuedAnswer = readQueuedToolCallAnswer(queuedToolPart.toolOutput);
+    const validation =
+      isDefined(pausingToolCall) && isDefined(queuedAnswer)
+        ? pausingToolCall.validate(queuedAnswer.output)
+        : undefined;
+
+    if (
+      !isDefined(pausingToolCall) ||
+      !isDefined(queuedAnswer) ||
+      !validation?.isValid
+    ) {
+      this.logger.warn(
+        `Could not read the queued answer of tool part ${queuedToolPart.id} on thread ${threadId}`,
+      );
+
+      const cancelledToolResult =
+        pausingToolCall?.toCancelledQueuedToolResult?.();
+
+      if (isDefined(cancelledToolResult)) {
+        await this.toolCallAnswerRecorderService.recordToolCallAnswer({
+          threadId,
+          messageId,
+          partId: queuedToolPart.id,
+          toolOutput: cancelledToolResult,
+          isLastAnswer: false,
+          workspaceId,
+          resolveMentionForWorkspaceMemberId: null,
+        });
+      }
+
+      return;
+    }
+
+    const hasClaimedQueuedCall =
+      await this.toolCallAnswerRecorderService.claimQueuedToolCall({
+        partId: queuedToolPart.id,
+        toolOutput: pausingToolCall.toRunningToolResult?.(
+          validation.output,
+        ) ?? {
+          result: { status: 'running' },
+        },
+        workspaceId,
+      });
+
+    if (!hasClaimedQueuedCall) {
+      return;
+    }
+
+    const completion =
+      queuedAnswer.workspaceMemberId === answeringWorkspaceMemberId
+        ? await pausingToolCall.complete({
+            output: validation.output,
+            context: this.buildCompletionContext({
+              workspaceId,
+              userWorkspaceId: answeringUserWorkspaceId,
+              threadId,
+            }),
+          })
+        : await this.completeAsApprover({
+            pausingToolCall,
+            output: validation.output,
+            approverWorkspaceMemberId: queuedAnswer.workspaceMemberId,
+            threadId,
+            workspaceId,
+          });
+
+    await this.toolCallAnswerRecorderService.recordToolCallAnswer({
+      threadId,
+      messageId,
+      partId: queuedToolPart.id,
+      toolOutput: completion.toolResult,
+      isLastAnswer: false,
+      workspaceId,
+      resolveMentionForWorkspaceMemberId: null,
+    });
+  }
+
+  private async completeAsApprover({
+    pausingToolCall,
+    output,
+    approverWorkspaceMemberId,
+    threadId,
+    workspaceId,
+  }: {
+    pausingToolCall: PausingToolCall;
+    output: Record<string, unknown>;
+    approverWorkspaceMemberId: string;
+    threadId: string;
+    workspaceId: string;
+  }): Promise<PausingToolCompletion> {
+    let approverAuthContext: UserWorkspaceAuthContext;
+
+    try {
+      approverAuthContext =
+        await this.userWorkspaceAuthContextService.resolveWorkspaceMember({
+          workspaceId,
+          workspaceMemberId: approverWorkspaceMemberId,
+        });
+    } catch {
+      const error =
+        'The member who approved this call no longer has access to the workspace, so it was not run.';
+
+      return pausingToolCall.complete({
+        output,
+        context: {
+          executeTool: async () => ({ success: false, message: error, error }),
+        },
+      });
+    }
+
+    return withWorkspaceAuthContext(approverAuthContext, () =>
+      pausingToolCall.complete({
+        output,
+        context: this.buildCompletionContext({
+          workspaceId,
+          userWorkspaceId: approverAuthContext.userWorkspaceId,
+          threadId,
+        }),
+      }),
+    );
   }
 
   private buildCompletionContext({

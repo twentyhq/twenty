@@ -3,28 +3,104 @@ import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
 import { render, screen } from '@testing-library/react';
 import { type ToolUIPart } from 'ai';
+import { Provider as JotaiProvider } from 'jotai';
 
 import { AiChatToolCallApprovalStatusRenderer } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer';
+import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
+import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
+import {
+  jotaiStore,
+  resetJotaiStore,
+} from '@/ui/utilities/state/jotai/jotaiStore';
+import { mockedWorkspaceMemberData } from '~/testing/mock-data/users';
 
 const renderStatus = (toolPart: Partial<ToolUIPart>) =>
   render(
-    <I18nProvider i18n={i18n}>
-      <AiChatTestInstance>
-        <AiChatToolCallApprovalStatusRenderer
-          toolPart={
-            {
-              type: 'tool-propose_tool_call',
-              toolCallId: 'call-1',
-              ...toolPart,
-            } as ToolUIPart
-          }
-          isStreaming={false}
-        />
-      </AiChatTestInstance>
-    </I18nProvider>,
+    <JotaiProvider store={jotaiStore}>
+      <I18nProvider i18n={i18n}>
+        <AiChatTestInstance>
+          <AiChatToolCallApprovalStatusRenderer
+            toolPart={
+              {
+                type: 'tool-propose_tool_call',
+                toolCallId: 'call-1',
+                ...toolPart,
+              } as ToolUIPart
+            }
+            isStreaming={false}
+          />
+        </AiChatTestInstance>
+      </I18nProvider>
+    </JotaiProvider>,
   );
 
+const QUEUED_PROPOSAL = {
+  toolName: 'update_one_company',
+  toolLabel: 'Update Company',
+  summary: 'Rename Acme',
+  arguments: {},
+  template: 'generic',
+};
+
+const renderQueuedStatus = (decidedByWorkspaceMemberId: string) =>
+  renderStatus({
+    state: 'output-available',
+    input: { toolName: 'update_one_company', arguments: {}, summary: 'Rename' },
+    output: {
+      success: true,
+      result: {
+        status: 'queued',
+        decidedByWorkspaceMemberId,
+        proposal: QUEUED_PROPOSAL,
+      },
+    },
+  });
+
 describe('AiChatToolCallApprovalStatusRenderer', () => {
+  beforeEach(() => {
+    resetJotaiStore();
+  });
+
+  it('says a call I approved waits for the rest of its batch', () => {
+    jotaiStore.set(currentWorkspaceMemberState.atom, {
+      ...mockedWorkspaceMemberData,
+      id: 'member-me',
+    });
+
+    renderQueuedStatus('member-me');
+
+    expect(
+      screen.getByText('Approved, runs once every request is answered'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Rename Acme')).toBeInTheDocument();
+  });
+
+  it('names the teammate who approved a waiting call', () => {
+    jotaiStore.set(currentWorkspaceMemberState.atom, {
+      ...mockedWorkspaceMemberData,
+      id: 'member-me',
+    });
+    jotaiStore.set(currentWorkspaceMembersState.atom, [
+      {
+        id: 'member-julia',
+        userId: 'user-julia',
+        name: { firstName: 'Julia', lastName: 'Martin' },
+        colorScheme: 'Light',
+        locale: 'en',
+        userEmail: 'julia@example.com',
+        avatarUrl: null,
+      },
+    ]);
+
+    renderQueuedStatus('member-julia');
+
+    expect(
+      screen.getByText(
+        'Approved by Julia Martin, runs once every request is answered',
+      ),
+    ).toBeInTheDocument();
+  });
+
   it('explains why a call could not be proposed', () => {
     renderStatus({
       state: 'output-available',

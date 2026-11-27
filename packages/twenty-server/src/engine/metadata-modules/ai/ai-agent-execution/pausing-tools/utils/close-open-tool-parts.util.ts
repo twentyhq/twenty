@@ -5,7 +5,7 @@ import { readToolCallStatus } from 'src/engine/metadata-modules/ai/ai-history/ut
 import { type AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { type AgentMessagePartWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-message-part.workspace-entity';
 
-// a pending call is skipped, and one still running had its outcome lost, so it closes as interrupted
+// a pending call is skipped, a queued one never ran, and one still running had its outcome lost, so it closes as interrupted
 export const closeOpenToolParts = async ({
   messagePartRepository,
   messageId,
@@ -33,14 +33,16 @@ export const closeOpenToolParts = async ({
     }
 
     const status = readToolCallStatus(part.toolOutput);
-    const isAwaiting = status === 'pending';
     const pausingToolCall =
-      isAwaiting || status === 'running'
+      status === 'pending' || status === 'queued' || status === 'running'
         ? pausingTool.parseCall(part.toolInput, part.toolOutput)
         : null;
-    const closedToolOutput = isAwaiting
-      ? pausingToolCall?.toSkippedToolResult()
-      : pausingToolCall?.toInterruptedToolResult?.();
+    const closedToolOutput =
+      status === 'pending'
+        ? pausingToolCall?.toSkippedToolResult()
+        : status === 'queued'
+          ? pausingToolCall?.toCancelledQueuedToolResult?.()
+          : pausingToolCall?.toInterruptedToolResult?.();
 
     if (!isDefined(closedToolOutput)) {
       continue;

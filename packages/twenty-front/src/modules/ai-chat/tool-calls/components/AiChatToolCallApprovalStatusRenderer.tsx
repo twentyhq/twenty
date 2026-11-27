@@ -10,6 +10,8 @@ import { IconAlertTriangle, IconMail, IconTool } from 'twenty-ui/icon';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { ThinkingStepRowLayout } from '@/ai-chat/thinking-steps/components/ThinkingStepRowLayout';
+import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
+import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
 import { AiChatAskStatusRow } from '@/ai-chat/tool-calls/components/AiChatAskStatusRow';
 import { AiChatToolCallApprovalDecidedDetails } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails';
 import { StyledAiChatAskStatusDetail } from '@/ai-chat/tool-calls/components/StyledAiChatAskStatusDetail';
@@ -31,6 +33,7 @@ const isDecidedApprovalStatus = (
   status: ProposeToolCallToolStatus,
 ): status is DecidedApprovalStatus =>
   status in IS_FAILURE_BY_DECIDED_APPROVAL_STATUS;
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 export const AiChatToolCallApprovalStatusRenderer = ({
   toolPart,
@@ -42,6 +45,10 @@ export const AiChatToolCallApprovalStatusRenderer = ({
   const { t } = useLingui();
   const isAskedInComposer = useIsAiChatToolCallAskedInComposer(
     toolPart.toolCallId,
+  );
+  const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
+  const currentWorkspaceMembers = useAtomStateValue(
+    currentWorkspaceMembersState,
   );
 
   if (isAskedInComposer) {
@@ -127,11 +134,23 @@ export const AiChatToolCallApprovalStatusRenderer = ({
     );
   }
 
+  const approver = currentWorkspaceMembers.find(
+    (member) => member.id === result.decidedByWorkspaceMemberId,
+  );
+  const approverName = [approver?.name.firstName, approver?.name.lastName]
+    .filter(isNonEmptyString)
+    .join(' ');
+
   const messageByStatus: Record<
     Exclude<ProposeToolCallToolStatus, DecidedApprovalStatus>,
     string
   > = {
     pending: t`Waiting for your approval`,
+    queued:
+      approver?.id === currentWorkspaceMember?.id ||
+      !isNonEmptyString(approverName)
+        ? t`Approved, runs once every request is answered`
+        : t`Approved by ${approverName}, runs once every request is answered`,
     running: t`Running...`,
     skipped: t`Cancelled`,
   };

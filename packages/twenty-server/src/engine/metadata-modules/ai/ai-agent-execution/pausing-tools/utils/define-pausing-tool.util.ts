@@ -19,7 +19,12 @@ export const definePausingTool = <
     const input = parsedInput.data;
     const outputSchema = definition.outputSchema(input, pendingToolOutput);
 
-    const { toRunningToolResult, toInterruptedToolResult } = definition;
+    const {
+      toRunningToolResult,
+      toInterruptedToolResult,
+      toQueuedCompletion,
+      toCancelledQueuedToolResult,
+    } = definition;
 
     return {
       toSkippedToolResult: () =>
@@ -38,6 +43,29 @@ export const definePausingTool = <
         ? {
             toInterruptedToolResult: () =>
               toInterruptedToolResult(input, pendingToolOutput),
+          }
+        : {}),
+      ...(isDefined(toQueuedCompletion)
+        ? {
+            toQueuedCompletion: ({
+              output,
+              workspaceMemberId,
+            }: {
+              output: Record<string, unknown>;
+              workspaceMemberId: string;
+            }) =>
+              toQueuedCompletion({
+                output: outputSchema.parse(output),
+                input,
+                pendingToolOutput,
+                workspaceMemberId,
+              }),
+          }
+        : {}),
+      ...(isDefined(toCancelledQueuedToolResult)
+        ? {
+            toCancelledQueuedToolResult: () =>
+              toCancelledQueuedToolResult(input, pendingToolOutput),
           }
         : {}),
       validate: (output) => {
