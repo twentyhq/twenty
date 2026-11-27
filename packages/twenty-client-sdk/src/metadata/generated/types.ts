@@ -1230,6 +1230,9 @@ export default {
             "packageJsonFileId": [
                 577
             ],
+            "primaryPublicDomainId": [
+                573
+            ],
             "requestedIframeMediaPermissions": [
                 335
             ],
