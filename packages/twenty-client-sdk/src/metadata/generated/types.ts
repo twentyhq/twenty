@@ -1191,6 +1191,9 @@ export default {
             "frontComponents": [
                 313
             ],
+            "functionsBaseUrl": [
+                4
+            ],
             "grantRoleId": [
                 577
             ],
@@ -9396,6 +9399,19 @@ export default {
                     "input": [
                         530,
                         "SetAppKeyValueInput!"
+                    ]
+                }
+            ],
+            "setApplicationPrimaryPublicDomain": [
+                458,
+                {
+                    "applicationId": [
+                        4,
+                        "String!"
+                    ],
+                    "publicDomainId": [
+                        4,
+                        "String!"
                     ]
                 }
             ],
