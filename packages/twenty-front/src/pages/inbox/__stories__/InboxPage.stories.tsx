@@ -19,6 +19,7 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 import {
   AppPath,
   ObjectOpenRecordIn,
+  type RecordGqlOperationOrderBy,
   StandardObjectNameSingular,
   SidePanelPages,
 } from 'twenty-shared/types';
@@ -37,6 +38,9 @@ import { WorkspaceRouteObjectsContext } from '@/app/routing/components/Workspace
 import { type WorkspaceRouteObject } from '@/app/routing/types/WorkspaceRouteObject';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { RouteContextStoreProvider } from '@/context-store/components/RouteContextStoreProvider';
+import { aiChatThreadObjectMetadataItemSelector } from '@/ai-chat/threads/states/selectors/aiChatThreadObjectMetadataItemSelector';
+import { InboxViewFallbackOrderEffect } from '@/inbox/components/InboxViewFallbackOrderEffect';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { INBOX_LAYOUT } from '@/inbox/constants/InboxLayout';
 import { lastVisitedViewPerObjectMetadataItemState } from '@/navigation/states/lastVisitedViewPerObjectMetadataItemState';
 import { ViewType } from '@/views/types/ViewType';
@@ -57,12 +61,13 @@ import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMeta
 import { SplitView } from '@/object-record/record-split-view/components/SplitView';
 import { splitViewHiddenPaneFamilyState } from '@/object-record/record-split-view/states/splitViewHiddenPaneFamilyState';
 import { getRecordConnectionFromRecords } from '@/object-record/cache/utils/getRecordConnectionFromRecords';
+import { type RecordGqlConnection } from '@/object-record/graphql/types/RecordGqlConnection';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
 import { useOpenAskAiPageInSidePanel } from '@/side-panel/hooks/useOpenAskAiPageInSidePanel';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
 import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
-import { FeatureFlagKey } from '~/generated-metadata/graphql';
+import { FeatureFlagKey, ViewPresetFilter } from '~/generated-metadata/graphql';
 import { InboxPage } from '~/pages/inbox/InboxPage';
 import { RecordIndexPage } from '~/pages/object-record/RecordIndexPage';
 import { RecordShowPage } from '~/pages/object-record/RecordShowPage';
@@ -82,6 +87,8 @@ const FIRST_THREAD_TITLE = 'Qualify the lead';
 const SECOND_THREAD_TITLE = 'Prepare the customer call';
 const THREAD_ACTIVITY_AT = '2026-10-21T09:00:00.000Z';
 const THREAD_ARCHIVED_AT = '2026-10-21T11:00:00.000Z';
+const THREAD_NEW_ACTIVITY_AT = '2026-10-21T12:00:00.000Z';
+const threadLastActivityAtById = new Map<string, string>();
 const NEW_CHAT_PATH = getAppPath(AppPath.AiChatInbox, {
   threadId: AI_CHAT_NEW_THREAD_PATH_SEGMENT,
 });
@@ -146,6 +153,7 @@ const INBOX_STORY_RECORD_ROUTE_OBJECTS: WorkspaceRouteObject[] = [
 const INBOX_STORY_VIEW: ViewWithRelations = {
   id: '20202020-0000-4000-8000-0000000000e1',
   name: 'Open',
+  presetFilter: ViewPresetFilter.INBOX_OPEN,
   type: ViewType.LIST,
   objectMetadataId: TEST_CHAT_OBJECT_METADATA_ID,
   icon: 'IconInbox',
@@ -158,6 +166,18 @@ const INBOX_STORY_VIEW: ViewWithRelations = {
   viewGroups: [],
   viewFilters: [],
   viewSorts: [],
+};
+
+const InboxStoryViewFallbackOrderEffect = () => {
+  const aiChatThreadObjectMetadataItem = useAtomStateValue(
+    aiChatThreadObjectMetadataItemSelector,
+  );
+
+  return isDefined(aiChatThreadObjectMetadataItem) ? (
+    <InboxViewFallbackOrderEffect
+      objectMetadataItem={aiChatThreadObjectMetadataItem}
+    />
+  ) : null;
 };
 
 const InboxRouteNavigation = () => {
@@ -227,6 +247,7 @@ const InboxRouteDecorator: Decorator = (Story, { parameters }) => {
                   value={INBOX_STORY_RECORD_ROUTE_OBJECTS}
                 >
                   <RouteContextStoreProvider />
+                  <InboxStoryViewFallbackOrderEffect />
                   <StyledInboxStoryPanes>
                     <SplitView>{routes}</SplitView>
                   </StyledInboxStoryPanes>
@@ -292,6 +313,7 @@ const meta = {
     ToastDecorator,
   ],
   beforeEach: () => {
+    threadLastActivityAtById.clear();
     initializeNewAiChatStory({ isInboxEnabled: true });
     jotaiStore.set(inboxLayoutState.atom, INBOX_LAYOUT.RECORD_PAGE);
     jotaiStore.set(inboxSelectedThreadListSourceState.atom, {
@@ -359,7 +381,10 @@ const meta = {
             },
           }),
         ),
-        graphql.query('FindManyInboxThreads', () => {
+        graphql.query<
+          { inboxThreads: RecordGqlConnection },
+          { orderBy?: RecordGqlOperationOrderBy }
+        >('FindManyInboxThreads', ({ variables }) => {
           const objectMetadataItems = jotaiStore.get(
             objectMetadataItemsSelector.atom,
           );
@@ -369,12 +394,29 @@ const meta = {
 
           assertIsDefinedOrThrow(objectMetadataItem);
 
+          const threads = THREADS.map((thread) => ({
+            ...thread,
+            lastActivityAt:
+              threadLastActivityAtById.get(thread.id) ?? thread.lastActivityAt,
+          }));
+          const isOrderedByLastActivity = (variables.orderBy ?? []).some(
+            ({ lastActivityAt }) => lastActivityAt === 'DescNullsLast',
+          );
+
+          if (isOrderedByLastActivity) {
+            threads.sort((firstThread, secondThread) =>
+              (secondThread.lastActivityAt ?? '').localeCompare(
+                firstThread.lastActivityAt ?? '',
+              ),
+            );
+          }
+
           return HttpResponse.json({
             data: {
               inboxThreads: getRecordConnectionFromRecords({
                 objectMetadataItems,
                 objectMetadataItem,
-                records: THREADS,
+                records: threads,
               }),
             },
           });
@@ -747,6 +789,7 @@ export const ThreadRecordRouteWithInboxViews: Story = {
     const secondThreadPath = `/objects/inboxThreads/split/object/inboxThread/${SECOND_THREAD_ID}`;
 
     setTestViewsInMetadataStore(jotaiStore, [INBOX_STORY_VIEW]);
+    threadLastActivityAtById.set(SECOND_THREAD_ID, THREAD_NEW_ACTIVITY_AT);
     setTestObjectMetadataItemsInMetadataStore(
       jotaiStore,
       jotaiStore
@@ -781,6 +824,18 @@ export const ThreadRecordRouteWithInboxViews: Story = {
     );
 
     await expect(firstThreadListItem).toBeVisible();
+    await expect(canvas.getByText(': Open')).toBeVisible();
+    await expect(
+      canvas.queryByTestId('remove-icon-view-preset-filter-INBOX_OPEN'),
+    ).not.toBeInTheDocument();
+    await expect(
+      canvas
+        .getAllByRole('button', { name: 'Open record' })
+        .map(({ textContent }) => textContent),
+    ).toEqual([
+      expect.stringContaining(SECOND_THREAD_TITLE),
+      expect.stringContaining(FIRST_THREAD_TITLE),
+    ]);
 
     await user.click(firstThreadListItem);
     await waitFor(
