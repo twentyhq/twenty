@@ -230,13 +230,10 @@ export class ToolCallAnswerService {
 
       isLastAnswer = awaitingToolParts.length === 1;
 
-      // a call a run or caller waits on is answered on its own, so it never waits for a batch
-      const queuedCompletion = isDefined(wakeUp)
-        ? undefined
-        : pausingToolCall.toQueuedCompletion?.({
-            output: validation.output,
-            workspaceMemberId: args.workspaceMemberId,
-          });
+      const queuedCompletion = pausingToolCall.toQueuedCompletion?.({
+        output: validation.output,
+        workspaceMemberId: args.workspaceMemberId,
+      });
 
       if (isDefined(queuedCompletion)) {
         await this.toolCallAnswerRecorderService.claimToolCallAnswerOrThrow({
@@ -317,7 +314,7 @@ export class ToolCallAnswerService {
           isClaimedAsRunning = true;
 
           for (const queuedToolPart of queuedToolParts) {
-            await this.runQueuedToolCall({
+            const queuedToolResult = await this.runQueuedToolCall({
               queuedToolPart,
               threadId,
               messageId: toolPart.messageId,
@@ -325,6 +322,14 @@ export class ToolCallAnswerService {
               answeringWorkspaceMemberId: args.workspaceMemberId,
               answeringUserWorkspaceId: userWorkspaceId,
             });
+
+            // a caller waiting on the step, such as a workflow, gets the call's outcome, not its queued state
+            if (
+              queuedToolPart.id === toolPart.id &&
+              isDefined(queuedToolResult)
+            ) {
+              toolResult = queuedToolResult;
+            }
           }
 
           await this.toolCallAnswerRecorderService.clearPendingQuestion({
@@ -570,7 +575,7 @@ export class ToolCallAnswerService {
     workspaceId: string;
     answeringWorkspaceMemberId: string;
     answeringUserWorkspaceId: string;
-  }): Promise<void> {
+  }): Promise<Record<string, unknown> | undefined> {
     const pausingToolCall = parsePausingToolCall(queuedToolPart);
     const queuedAnswer = readQueuedToolCallAnswer(queuedToolPart.toolOutput);
     const validation =
@@ -602,7 +607,7 @@ export class ToolCallAnswerService {
         });
       }
 
-      return;
+      return cancelledToolResult;
     }
 
     const hasClaimedQueuedCall =
@@ -617,7 +622,7 @@ export class ToolCallAnswerService {
       });
 
     if (!hasClaimedQueuedCall) {
-      return;
+      return undefined;
     }
 
     const completion =
@@ -647,6 +652,8 @@ export class ToolCallAnswerService {
       workspaceId,
       resolveMentionForWorkspaceMemberId: null,
     });
+
+    return completion.toolResult;
   }
 
   private async completeAsApprover({
