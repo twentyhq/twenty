@@ -5,7 +5,6 @@ import { isDefined } from '@ui/utilities/utils/isDefined';
 
 import { computeThemeFromCss } from './internal/computeThemeFromCss';
 import { getAccentCssVariables } from './internal/getAccentCssVariables';
-import { getAccentThemeTokens } from './internal/getAccentThemeTokens';
 import { getThemeContext } from './internal/getThemeContext';
 import { getThemeScopeContext } from './internal/getThemeScopeContext';
 import { resolveExplicitTheme } from './internal/resolveExplicitTheme';
@@ -36,7 +35,6 @@ export const ThemeProvider = ({
   const isScoped = isDefined(overrides) || !applyToRoot;
 
   const parentThemeContext = React.useContext(ThemeContext);
-  const resolvedAccentColor = accentColor ?? parentThemeContext.accentColor;
   const resolvedProvidedTheme = React.useMemo(
     () =>
       isDefined(providedTheme)
@@ -44,22 +42,8 @@ export const ThemeProvider = ({
         : undefined,
     [providedTheme],
   );
-  const inheritedExplicitTheme =
+  const explicitTheme =
     resolvedProvidedTheme ?? parentThemeContext.explicitTheme;
-  const explicitTheme = React.useMemo(
-    () =>
-      isDefined(inheritedExplicitTheme) && isDefined(resolvedAccentColor)
-        ? {
-            ...inheritedExplicitTheme,
-            accent: getAccentThemeTokens({
-              theme: inheritedExplicitTheme,
-              accentColor: resolvedAccentColor,
-              colorScheme,
-            }),
-          }
-        : inheritedExplicitTheme,
-    [inheritedExplicitTheme, resolvedAccentColor, colorScheme],
-  );
   const hasExplicitTheme = isDefined(explicitTheme);
 
   const wrapperRef = React.useRef<HTMLDivElement>(null);
@@ -117,12 +101,11 @@ export const ThemeProvider = ({
     setScopeContainer(isScoped ? wrapperRef.current : null);
   }, [
     colorScheme,
-    resolvedAccentColor,
+    accentColor,
     applyToRoot,
     isScoped,
     overridesKey,
     hasExplicitTheme,
-    parentThemeContext.theme,
   ]);
 
   // The interface scale preference is consumed by the root zoom rule in the
@@ -149,13 +132,8 @@ export const ThemeProvider = ({
   const theme = explicitTheme ?? cssTheme ?? parentThemeContext.theme;
 
   const contextValue = React.useMemo<ThemeContextType>(
-    () => ({
-      theme,
-      colorScheme,
-      explicitTheme,
-      accentColor: resolvedAccentColor,
-    }),
-    [theme, colorScheme, explicitTheme, resolvedAccentColor],
+    () => ({ theme, colorScheme, explicitTheme }),
+    [theme, colorScheme, explicitTheme],
   );
 
   if (!isScoped) {
@@ -166,15 +144,9 @@ export const ThemeProvider = ({
     );
   }
 
-  const scopedAccentColor =
-    accentColor ?? (applyToRoot ? undefined : parentThemeContext.accentColor);
-
   const scopeStyle = {
-    ...(isDefined(scopedAccentColor)
-      ? getAccentCssVariables({
-          accentColor: scopedAccentColor,
-          colorScheme,
-        })
+    ...(isDefined(accentColor)
+      ? getAccentCssVariables({ accentColor, colorScheme })
       : {}),
     ...overrides,
   } as React.CSSProperties;
