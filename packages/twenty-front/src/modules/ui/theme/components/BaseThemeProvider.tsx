@@ -38,10 +38,10 @@ export const BaseThemeProvider = ({ children }: BaseThemeProviderProps) => {
   );
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
   const workspacePublicData = useAtomStateValue(workspacePublicDataState);
-  const uiScale = getEffectiveUiScale(
-    persistedUiScaleStep,
-    currentWorkspace?.uiScale ?? workspacePublicData?.uiScale,
-  );
+  const uiScale = getEffectiveUiScale({
+    memberUiScale: persistedUiScaleStep,
+    workspaceUiScale: currentWorkspace?.uiScale ?? workspacePublicData?.uiScale,
+  });
   const systemColorScheme = useSystemColorScheme();
   const effectiveColorScheme =
     persistedColorScheme === 'System'
