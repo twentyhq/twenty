@@ -1,13 +1,13 @@
 import { t } from '@lingui/core/macro';
 import { getOperationAST, OperationTypeNode, parse } from 'graphql';
-import { type MetadataApiClient } from 'twenty-client-sdk/metadata';
+import { CustomError } from 'twenty-shared/utils';
 import { z } from 'zod';
 
 import { REACT_APP_SERVER_BASE_URL } from '~/config';
 
 const metadataQueryBody = z.object({ query: z.string() });
 
-export const fetchFrontComponentPreviewMetadataQuery = async ({
+export const fetchFrontComponentPreviewMetadataQueryOrThrow = async ({
   body,
   getApplicationAccessToken,
 }: {
@@ -18,7 +18,10 @@ export const fetchFrontComponentPreviewMetadataQuery = async ({
 
   // SDK selection names come from the worker. Check the final document before authorizing it.
   if (getOperationAST(parse(query))?.operation !== OperationTypeNode.QUERY) {
-    throw new Error(t`Only Metadata API queries are available in previews.`);
+    throw new CustomError(
+      t`Only Metadata API queries are available in previews.`,
+      'AI_FRONT_COMPONENT_PREVIEW_METADATA_QUERY_REQUIRED',
+    );
   }
 
   return fetch(`${REACT_APP_SERVER_BASE_URL}/metadata`, {
@@ -32,20 +35,3 @@ export const fetchFrontComponentPreviewMetadataQuery = async ({
     body,
   });
 };
-
-export const createQueryFrontComponentPreviewMetadata =
-  (
-    getApplicationAccessToken: () => Promise<string>,
-  ): MetadataApiClient['query'] =>
-  async (selection) => {
-    const { MetadataApiClient } = await import('twenty-client-sdk/metadata');
-    const client = new MetadataApiClient({
-      fetch: (_url: string, request: RequestInit) =>
-        fetchFrontComponentPreviewMetadataQuery({
-          body: z.string().parse(request.body),
-          getApplicationAccessToken,
-        }),
-    });
-
-    return client.query(selection);
-  };

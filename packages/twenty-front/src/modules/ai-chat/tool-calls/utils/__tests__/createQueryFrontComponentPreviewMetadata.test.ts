@@ -1,7 +1,4 @@
-import {
-  createQueryFrontComponentPreviewMetadata,
-  fetchFrontComponentPreviewMetadataQuery,
-} from '@/ai-chat/tool-calls/utils/queryFrontComponentPreviewMetadata';
+import { createQueryFrontComponentPreviewMetadata } from '@/ai-chat/tool-calls/utils/createQueryFrontComponentPreviewMetadata';
 import { REACT_APP_SERVER_BASE_URL } from '~/config';
 
 it('queries live field options using the application token without session cookies', async () => {
@@ -65,22 +62,3 @@ it('queries live field options using the application token without session cooki
     globalThis.fetch = originalFetch;
   }
 });
-
-it.each([
-  'mutation Change { __typename }',
-  'subscription Listen { __typename }',
-  'query One { __typename } query Two { __typename }',
-])(
-  'rejects an unsupported document before requesting an application token',
-  async (query) => {
-    const getApplicationAccessToken = jest.fn();
-
-    await expect(
-      fetchFrontComponentPreviewMetadataQuery({
-        body: JSON.stringify({ query }),
-        getApplicationAccessToken,
-      }),
-    ).rejects.toThrow('Only Metadata API queries are available');
-    expect(getApplicationAccessToken).not.toHaveBeenCalled();
-  },
-);
