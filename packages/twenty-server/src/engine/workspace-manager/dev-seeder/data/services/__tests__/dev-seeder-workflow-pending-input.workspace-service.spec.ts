@@ -123,6 +123,7 @@ describe('seeded workflow pending input', () => {
             ) ?? null,
         } as never,
         {} as never,
+        { findOne: async () => null } as never,
         {} as never,
         userAuthContextService as never,
         {} as never,

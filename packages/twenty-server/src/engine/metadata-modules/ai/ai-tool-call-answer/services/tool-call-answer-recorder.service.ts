@@ -208,7 +208,7 @@ export class ToolCallAnswerRecorderService {
     table,
     threadId,
     messageId,
-  }: AgentHistoryStorageContext & {
+  }: Pick<AgentHistoryStorageContext, 'manager' | 'table'> & {
     threadId: string;
     messageId: string;
   }): Promise<boolean> {

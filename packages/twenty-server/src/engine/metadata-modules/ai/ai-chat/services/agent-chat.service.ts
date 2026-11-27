@@ -141,6 +141,38 @@ export class AgentChatService {
     };
   }
 
+  // the turn an answer resumes the agent in has no message, so it records who answered and from
+  // which application, as that message's sender would
+  async insertAnswerTurn({
+    threadId,
+    workspaceId,
+    workspaceMemberId,
+  }: {
+    threadId: string;
+    workspaceId: string;
+    workspaceMemberId: string;
+  }): Promise<string> {
+    const actor = this.getMessageSenderActor({
+      workspaceId,
+      workspaceMemberId,
+    });
+    const applicationId = resolveMessageSenderApplicationId({
+      workspaceId,
+      workspaceMemberId,
+    });
+
+    return this.conversationWriterService.insertTurn({
+      workspaceId,
+      threadId,
+      agentId: null,
+      status: AgentTurnStatus.RUNNING,
+      createdBy:
+        isDefined(actor) && isDefined(applicationId)
+          ? { ...actor, context: { ...actor.context, applicationId } }
+          : actor,
+    });
+  }
+
   // the contexts are the thread owner's, so the turns of other participants run without them
   async getThreadContexts({
     threadId,

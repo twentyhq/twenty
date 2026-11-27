@@ -94,6 +94,16 @@ export const AiChatToolCallApprovalStatusRenderer = ({
   }
 
   const { status, proposal } = result;
+  const decider = currentWorkspaceMembers.find(
+    (member) => member.id === result.decidedByWorkspaceMemberId,
+  );
+  const deciderName = [decider?.name.firstName, decider?.name.lastName]
+    .filter(isNonEmptyString)
+    .join(' ');
+  const isDecidedByTeammate =
+    isDefined(decider) &&
+    decider.id !== currentWorkspaceMember?.id &&
+    isNonEmptyString(deciderName);
 
   if (isDecidedApprovalStatus(status)) {
     const hasFailed = IS_FAILURE_BY_DECIDED_APPROVAL_STATUS[status];
@@ -101,9 +111,13 @@ export const AiChatToolCallApprovalStatusRenderer = ({
       DecidedApprovalStatus,
       string | undefined
     > = {
-      approved: undefined,
-      rejected: t`Rejected`,
-      failed: t`Failed`,
+      approved: isDecidedByTeammate ? t`Approved by ${deciderName}` : undefined,
+      rejected: isDecidedByTeammate
+        ? t`Rejected by ${deciderName}`
+        : t`Rejected`,
+      failed: isDecidedByTeammate
+        ? t`Failed, approved by ${deciderName}`
+        : t`Failed`,
       conflict: t`Not run: the record changed`,
     };
     const ToolIcon = getToolIcon(proposal.toolName);
@@ -134,23 +148,14 @@ export const AiChatToolCallApprovalStatusRenderer = ({
     );
   }
 
-  const approver = currentWorkspaceMembers.find(
-    (member) => member.id === result.decidedByWorkspaceMemberId,
-  );
-  const approverName = [approver?.name.firstName, approver?.name.lastName]
-    .filter(isNonEmptyString)
-    .join(' ');
-
   const messageByStatus: Record<
     Exclude<ProposeToolCallToolStatus, DecidedApprovalStatus>,
     string
   > = {
     pending: t`Waiting for your approval`,
-    queued:
-      approver?.id === currentWorkspaceMember?.id ||
-      !isNonEmptyString(approverName)
-        ? t`Approved, runs once every request is answered`
-        : t`Approved by ${approverName}, runs once every request is answered`,
+    queued: isDecidedByTeammate
+      ? t`Approved by ${deciderName}, runs once every request is answered`
+      : t`Approved, runs once every request is answered`,
     running: t`Running...`,
     skipped: t`Cancelled`,
   };

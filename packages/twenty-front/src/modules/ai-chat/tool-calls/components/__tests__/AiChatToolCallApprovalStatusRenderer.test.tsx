@@ -42,19 +42,46 @@ const QUEUED_PROPOSAL = {
   template: 'generic',
 };
 
-const renderQueuedStatus = (decidedByWorkspaceMemberId: string) =>
+const renderDecidedStatus = ({
+  status,
+  decidedByWorkspaceMemberId,
+}: {
+  status: 'queued' | 'approved' | 'rejected' | 'failed';
+  decidedByWorkspaceMemberId: string;
+}) =>
   renderStatus({
     state: 'output-available',
     input: { toolName: 'update_one_company', arguments: {}, summary: 'Rename' },
     output: {
       success: true,
       result: {
-        status: 'queued',
+        status,
         decidedByWorkspaceMemberId,
         proposal: QUEUED_PROPOSAL,
       },
     },
   });
+
+const renderQueuedStatus = (decidedByWorkspaceMemberId: string) =>
+  renderDecidedStatus({ status: 'queued', decidedByWorkspaceMemberId });
+
+const setTeammateJulia = () => {
+  jotaiStore.set(currentWorkspaceMemberState.atom, {
+    ...mockedWorkspaceMemberData,
+    id: 'member-me',
+  });
+  jotaiStore.set(currentWorkspaceMembersState.atom, [
+    {
+      id: 'member-julia',
+      userId: 'user-julia',
+      name: { firstName: 'Julia', lastName: 'Martin' },
+      colorScheme: 'Light',
+      locale: 'en',
+      userEmail: 'julia@example.com',
+      avatarUrl: null,
+    },
+  ]);
+};
 
 describe('AiChatToolCallApprovalStatusRenderer', () => {
   beforeEach(() => {
@@ -76,21 +103,7 @@ describe('AiChatToolCallApprovalStatusRenderer', () => {
   });
 
   it('names the teammate who approved a waiting call', () => {
-    jotaiStore.set(currentWorkspaceMemberState.atom, {
-      ...mockedWorkspaceMemberData,
-      id: 'member-me',
-    });
-    jotaiStore.set(currentWorkspaceMembersState.atom, [
-      {
-        id: 'member-julia',
-        userId: 'user-julia',
-        name: { firstName: 'Julia', lastName: 'Martin' },
-        colorScheme: 'Light',
-        locale: 'en',
-        userEmail: 'julia@example.com',
-        avatarUrl: null,
-      },
-    ]);
+    setTeammateJulia();
 
     renderQueuedStatus('member-julia');
 
@@ -99,6 +112,32 @@ describe('AiChatToolCallApprovalStatusRenderer', () => {
         'Approved by Julia Martin, runs once every request is answered',
       ),
     ).toBeInTheDocument();
+  });
+
+  it.each([
+    { status: 'approved' as const, message: 'Approved by Julia Martin' },
+    { status: 'rejected' as const, message: 'Rejected by Julia Martin' },
+    {
+      status: 'failed' as const,
+      message: 'Failed, approved by Julia Martin',
+    },
+  ])('names the teammate who decided a $status call', ({ status, message }) => {
+    setTeammateJulia();
+
+    renderDecidedStatus({ status, decidedByWorkspaceMemberId: 'member-julia' });
+
+    expect(screen.getByText(message)).toBeInTheDocument();
+  });
+
+  it('does not name me on a call I rejected', () => {
+    setTeammateJulia();
+
+    renderDecidedStatus({
+      status: 'rejected',
+      decidedByWorkspaceMemberId: 'member-me',
+    });
+
+    expect(screen.getByText('Rejected')).toBeInTheDocument();
   });
 
   it('explains why a call could not be proposed', () => {

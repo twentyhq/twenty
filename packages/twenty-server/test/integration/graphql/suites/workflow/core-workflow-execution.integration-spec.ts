@@ -1408,7 +1408,6 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
       expect(messages.map(({ role }: { role: string }) => role)).toEqual([
         'user',
         'assistant',
-        'user',
         'assistant',
       ]);
     });
