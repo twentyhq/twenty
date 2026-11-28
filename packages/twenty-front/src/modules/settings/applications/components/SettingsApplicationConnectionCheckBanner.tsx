@@ -1,5 +1,4 @@
 import { SettingsApplicationHealthBanner } from '@/settings/applications/components/SettingsApplicationHealthBanner';
-import { useRunConnectionCheck } from '@/settings/applications/hooks/useRunConnectionCheck';
 import { connectionCheckFamilyState } from '@/settings/applications/states/connectionCheckFamilyState';
 import {
   type ConnectionCheckBannerAction,
@@ -8,6 +7,7 @@ import {
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useNavigate } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
+import { openUrlInNewTab } from '~/utils/openUrlInNewTab';
 
 type SettingsApplicationConnectionCheckBannerProps = {
   connectedAccountId: string;
@@ -17,7 +17,6 @@ export const SettingsApplicationConnectionCheckBanner = ({
   connectedAccountId,
 }: SettingsApplicationConnectionCheckBannerProps) => {
   const navigate = useNavigate();
-  const { runConnectionCheck } = useRunConnectionCheck();
   const { result } = useAtomFamilyStateValue(
     connectionCheckFamilyState,
     connectedAccountId,
@@ -36,13 +35,7 @@ export const SettingsApplicationConnectionCheckBanner = ({
       return;
     }
 
-    // The fix happens at the provider, so check again when the user comes back.
-    window.addEventListener(
-      'focus',
-      () => runConnectionCheck(connectedAccountId),
-      { once: true },
-    );
-    window.open(action.url, '_blank', 'noopener,noreferrer');
+    openUrlInNewTab(action.url);
   };
 
   const { action } = connectionCheckBanner;

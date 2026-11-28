@@ -2,6 +2,7 @@ import { connectionCheckFamilyState } from '@/settings/applications/states/conne
 import { useMutation } from '@apollo/client/react';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
+import { isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 import { RunConnectionCheckDocument } from '~/generated-metadata/graphql';
 
@@ -21,12 +22,15 @@ export const useRunConnectionCheck = () => {
         result: previousConnectionCheck.result,
       }));
 
-      // A check that cannot run leaves the connection looking connected, as before.
       const response = await runConnectionCheckMutation({
         variables: { connectedAccountId },
       }).catch(() => undefined);
 
-      if (store.get(connectionCheckAtom).runId !== runId) {
+      // A check that could not run (rate limited, offline) keeps the last result.
+      if (
+        !isDefined(response) ||
+        store.get(connectionCheckAtom).runId !== runId
+      ) {
         return;
       }
 

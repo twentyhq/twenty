@@ -44,14 +44,15 @@ describe('getConnectionCheckBanner', () => {
     });
   });
 
-  it.each(['javascript:alert(1)', 'http://github.com/apps', '//evil.example'])(
-    'drops the button for %s',
-    (location) => {
-      expect(
-        getConnectionCheckBanner(buildResult({ location }))?.action,
-      ).toBeUndefined();
-    },
-  );
+  it.each([
+    'ftp://github.com/apps',
+    'http://github.com/apps',
+    '//evil.example',
+  ])('drops the button for %s', (location) => {
+    expect(
+      getConnectionCheckBanner(buildResult({ location }))?.action,
+    ).toBeUndefined();
+  });
 
   it.each([ApplicationHealthStatus.OK, ApplicationHealthStatus.UNKNOWN])(
     'shows nothing for %s',
