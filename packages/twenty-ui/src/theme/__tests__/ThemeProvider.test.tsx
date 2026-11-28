@@ -159,3 +159,34 @@ it("points a scoped provider's accent tokens at its own palette", () => {
     document.documentElement.style.getPropertyValue('--t-accent-accent9'),
   ).toBe('var(--t-color-red9)');
 });
+
+const AccentReadout = () => {
+  const theme = useTheme();
+
+  return <output aria-label="Accent">{theme.accent.accent9}</output>;
+};
+
+it('refreshes a nested provider theme when the outer accent changes', () => {
+  const renderWithAccent = (accentColor: 'red' | 'blue') => (
+    <ThemeProvider colorScheme="light" accentColor={accentColor}>
+      <ThemeProvider
+        colorScheme="light"
+        overrides={{ '--t-font-color-primary': '#ededed' }}
+      >
+        <AccentReadout />
+      </ThemeProvider>
+    </ThemeProvider>
+  );
+
+  const { rerender } = render(renderWithAccent('red'));
+
+  expect(screen.getByLabelText('Accent')).toHaveTextContent(
+    'var(--t-color-red9)',
+  );
+
+  rerender(renderWithAccent('blue'));
+
+  expect(screen.getByLabelText('Accent')).toHaveTextContent(
+    'var(--t-color-blue9)',
+  );
+});
