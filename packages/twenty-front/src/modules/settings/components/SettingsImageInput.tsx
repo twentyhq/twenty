@@ -1,4 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
+import { isNonEmptyString } from '@sniptt/guards';
 import { CORE_PICTURE_MAX_FILE_SIZE_IN_MB } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
@@ -42,7 +43,10 @@ export const SettingsImageInput = ({
   const maxSizeInMb = CORE_PICTURE_MAX_FILE_SIZE_IN_MB;
 
   const handleFileSelect = (file: File) => {
-    if (!SETTINGS_IMAGE_INPUT_ACCEPTED_TYPES.includes(file.type)) {
+    if (
+      isNonEmptyString(file.type) &&
+      !SETTINGS_IMAGE_INPUT_ACCEPTED_TYPES.includes(file.type)
+    ) {
       enqueueToast({
         status: 'error',
         children: t`This file isn't a PNG, JPEG or GIF`,
