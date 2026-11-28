@@ -1,9 +1,9 @@
-import gql from 'graphql-tag';
 import { buildBaseManifest } from 'test/integration/metadata/suites/application/utils/build-base-manifest.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
 import { findConnectionProvidersByApplication } from 'test/integration/metadata/suites/connection-provider/utils/find-connection-providers-by-application.util';
+import { runConnectionCheckQueryFactory } from 'test/integration/metadata/suites/connection-provider/utils/run-connection-check-query-factory.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { makeMetadataApiRequestWithMemberRole } from 'test/integration/metadata/suites/utils/make-metadata-api-request-with-member-role.util';
 import { ConnectedAccountProvider } from 'twenty-shared/types';
@@ -19,14 +19,6 @@ const APP_PROVIDER_ID = uuidv4();
 
 const SHARED_CONNECTION_ID = uuidv4();
 const PRIVATE_CONNECTION_OF_TIM_ID = uuidv4();
-
-const RUN_CONNECTION_CHECK = gql`
-  mutation RunConnectionCheck($connectedAccountId: UUID!) {
-    runConnectionCheck(connectedAccountId: $connectedAccountId) {
-      status
-    }
-  }
-`;
 
 describe('runConnectionCheck (e2e)', () => {
   let applicationDbId: string;
@@ -127,29 +119,32 @@ describe('runConnectionCheck (e2e)', () => {
   }, 120000);
 
   it('returns null when the provider declares no check', async () => {
-    const response = await makeMetadataApiRequest({
-      query: RUN_CONNECTION_CHECK,
-      variables: { connectedAccountId: SHARED_CONNECTION_ID },
-    });
+    const response = await makeMetadataApiRequest(
+      runConnectionCheckQueryFactory({
+        input: { connectedAccountId: SHARED_CONNECTION_ID },
+      }),
+    );
 
     expect(response.body.errors).toBeUndefined();
     expect(response.body.data.runConnectionCheck).toBeNull();
   });
 
   it("answers NOT_FOUND for another member's private connection", async () => {
-    const response = await makeMetadataApiRequest({
-      query: RUN_CONNECTION_CHECK,
-      variables: { connectedAccountId: PRIVATE_CONNECTION_OF_TIM_ID },
-    });
+    const response = await makeMetadataApiRequest(
+      runConnectionCheckQueryFactory({
+        input: { connectedAccountId: PRIVATE_CONNECTION_OF_TIM_ID },
+      }),
+    );
 
     expect(response.body.errors?.[0]?.extensions?.code).toBe('NOT_FOUND');
   });
 
   it('answers FORBIDDEN to a member without the Workspace Apps permission on a shared connection', async () => {
-    const response = await makeMetadataApiRequestWithMemberRole({
-      query: RUN_CONNECTION_CHECK,
-      variables: { connectedAccountId: SHARED_CONNECTION_ID },
-    });
+    const response = await makeMetadataApiRequestWithMemberRole(
+      runConnectionCheckQueryFactory({
+        input: { connectedAccountId: SHARED_CONNECTION_ID },
+      }),
+    );
 
     expect(response.body.errors?.[0]?.extensions?.code).toBe('FORBIDDEN');
   });

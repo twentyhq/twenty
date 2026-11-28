@@ -15,7 +15,13 @@ import {
 const APPLICATION_ID = '20202020-6a7b-4c3d-8e4f-000000000101';
 const INSTALL_URL = 'https://github.com/apps/twenty/installations/new';
 
-const buildConnection = (id: string, handle: string): ConnectedAccount => ({
+const buildConnection = ({
+  id,
+  handle,
+}: {
+  id: string;
+  handle: string;
+}): ConnectedAccount => ({
   __typename: 'ConnectedAccount',
   id,
   handle,
@@ -39,18 +45,18 @@ const buildConnection = (id: string, handle: string): ConnectedAccount => ({
   calendarChannels: [],
 });
 
-const NOT_INSTALLED_CONNECTION = buildConnection(
-  '20202020-6a7b-4c3d-8e4f-000000000111',
-  'not-installed',
-);
-const REVOKED_CONNECTION = buildConnection(
-  '20202020-6a7b-4c3d-8e4f-000000000112',
-  'revoked',
-);
-const HEALTHY_CONNECTION = buildConnection(
-  '20202020-6a7b-4c3d-8e4f-000000000113',
-  'healthy',
-);
+const NOT_INSTALLED_CONNECTION = buildConnection({
+  id: '20202020-6a7b-4c3d-8e4f-000000000111',
+  handle: 'not-installed',
+});
+const REVOKED_CONNECTION = buildConnection({
+  id: '20202020-6a7b-4c3d-8e4f-000000000112',
+  handle: 'revoked',
+});
+const HEALTHY_CONNECTION = buildConnection({
+  id: '20202020-6a7b-4c3d-8e4f-000000000113',
+  handle: 'healthy',
+});
 
 const CHECK_RESULT_BY_CONNECTION_ID: Record<
   string,
