@@ -1,5 +1,6 @@
 import {
   type FieldMetadataFormula,
+  type FieldMetadataFormulaEvaluation,
   type ValidationRuleBindings,
 } from 'twenty-shared/types';
 import {
@@ -45,7 +46,6 @@ export const setFormulaFieldTrees = <
     >;
   };
   pendingUniversalFlatFieldMetadatas?: FormulaSourceUniversalFlatFieldMetadata[];
-  // The saved formula of the field being updated, if any
   existingFormula?: FieldMetadataFormula | null;
 }): TUniversalFlatFieldMetadata => {
   const {
@@ -131,18 +131,25 @@ export const setFormulaFieldTrees = <
     ...compiledCurrencyCodeExpression?.bindings,
   };
   // Left out, the evaluation stays stored once stored, so formulas reading this one keep reading it
-  const evaluation =
-    writtenFormula?.evaluation ??
-    (getFormulaEvaluationFromBindings({ bindings, fields }) === 'STORED' ||
-    getFieldMetadataFormulaEvaluation({ formula: existingFormula }) === 'STORED'
-      ? 'STORED'
-      : 'QUERY_TIME');
+  const resolveEvaluation = (): FieldMetadataFormulaEvaluation => {
+    if (isDefined(writtenFormula?.evaluation)) {
+      return writtenFormula.evaluation;
+    }
+
+    const isAggregating =
+      getFormulaEvaluationFromBindings({ bindings, fields }) === 'STORED';
+    const wasStored =
+      getFieldMetadataFormulaEvaluation({ formula: existingFormula }) ===
+      'STORED';
+
+    return isAggregating || wasStored ? 'STORED' : 'QUERY_TIME';
+  };
   const formula: FieldMetadataFormula = {
     tree: compiledExpression.tree,
     ...(isDefined(compiledCurrencyCodeExpression)
       ? { currencyCodeTree: compiledCurrencyCodeExpression.tree }
       : {}),
-    ...keepStoredFormulaEvaluation(evaluation),
+    ...keepStoredFormulaEvaluation(resolveEvaluation()),
   };
 
   return { ...universalFlatFieldMetadata, formula };
