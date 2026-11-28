@@ -20,6 +20,7 @@ import {
   type FormulaSourceUniversalFlatFieldMetadata,
   type FormulaSourceUniversalFlatObjectMetadata,
 } from 'src/engine/metadata-modules/formula-field/utils/build-formula-field-descriptors-from-universal-flat-entity-maps.util';
+import { isFieldMetadataFormulaEvaluationValid } from 'src/engine/metadata-modules/formula-field/utils/is-field-metadata-formula-evaluation-valid.util';
 import { keepStoredFormulaEvaluation } from 'src/engine/metadata-modules/formula-field/utils/keep-stored-formula-evaluation.util';
 
 // Text that does not compile is left as it is, for the validator to report
@@ -59,7 +60,8 @@ export const setFormulaFieldTrees = <
 
   if (
     !isDefined(universalFlatObjectMetadata) ||
-    !isFormulaFieldMetadata({ formula: writtenFormula })
+    !isFormulaFieldMetadata({ formula: writtenFormula }) ||
+    !isFieldMetadataFormulaEvaluationValid(writtenFormula?.evaluation)
   ) {
     return universalFlatFieldMetadata;
   }

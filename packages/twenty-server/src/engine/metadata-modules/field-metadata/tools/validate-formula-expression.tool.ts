@@ -1,6 +1,9 @@
 import { v4 } from 'uuid';
 import { ToolCategory } from 'twenty-shared/ai';
-import { FORMULA_FIELD_METADATA_TYPES } from 'twenty-shared/constants';
+import {
+  FIELD_METADATA_FORMULA_EVALUATIONS,
+  FORMULA_FIELD_METADATA_TYPES,
+} from 'twenty-shared/constants';
 import { FeatureFlagKey } from 'twenty-shared/types';
 import {
   getFieldMetadataFormulaEvaluation,
@@ -44,7 +47,7 @@ const validateFormulaExpressionInputSchema = z.object({
     .optional()
     .describe(FORMULA_CURRENCY_CODE_EXPRESSION_DESCRIPTION),
   evaluation: z
-    .enum(['QUERY_TIME', 'STORED'])
+    .enum(FIELD_METADATA_FORMULA_EVALUATIONS)
     .optional()
     .describe(FORMULA_EVALUATION_DESCRIPTION),
   fieldName: z

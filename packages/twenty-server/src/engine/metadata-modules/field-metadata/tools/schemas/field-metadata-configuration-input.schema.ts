@@ -1,3 +1,4 @@
+import { FIELD_METADATA_FORMULA_EVALUATIONS } from 'twenty-shared/constants';
 import { z } from 'zod';
 
 import {
@@ -47,7 +48,7 @@ export const fieldMetadataFormulaInputSchema = z
       .optional()
       .describe(FORMULA_CURRENCY_CODE_EXPRESSION_DESCRIPTION),
     evaluation: z
-      .enum(['QUERY_TIME', 'STORED'])
+      .enum(FIELD_METADATA_FORMULA_EVALUATIONS)
       .optional()
       .describe(FORMULA_EVALUATION_DESCRIPTION),
   })

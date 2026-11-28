@@ -24,6 +24,7 @@ import {
 import { buildFormulaSqlReferenceResolverFromDescriptors } from 'src/engine/metadata-modules/formula-field/utils/build-formula-sql-reference-resolver-from-descriptors.util';
 import { compileFormulaFieldToSql } from 'src/engine/metadata-modules/formula-field/utils/compile-formula-field-to-sql.util';
 import { doesFormulaFieldReadItself } from 'src/engine/metadata-modules/formula-field/utils/does-formula-field-read-itself.util';
+import { isFieldMetadataFormulaEvaluationValid } from 'src/engine/metadata-modules/formula-field/utils/is-field-metadata-formula-evaluation-valid.util';
 import { type UniversalFlatFieldMetadata } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-field-metadata.type';
 import { type UniversalFlatObjectMetadata } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-object-metadata.type';
 import { escapeIdentifier } from 'src/engine/workspace-manager/workspace-migration/utils/remove-sql-injection.util';
@@ -122,6 +123,17 @@ export const validateFlatFieldMetadataFormula = ({
         message: `Field type ${type} does not support formulas`,
         userFriendlyMessage: msg`This field type does not support formulas`,
         value: type,
+      },
+    ];
+  }
+
+  if (!isFieldMetadataFormulaEvaluationValid(formula.evaluation)) {
+    return [
+      {
+        code: FieldMetadataExceptionCode.INVALID_FIELD_INPUT,
+        message: `Unknown formula evaluation "${formula.evaluation}": use QUERY_TIME or STORED`,
+        userFriendlyMessage: msg`Unknown formula evaluation: use QUERY_TIME or STORED`,
+        value: formula.evaluation,
       },
     ];
   }
@@ -325,23 +337,25 @@ export const validateFlatFieldMetadataFormula = ({
   const isMadeLive =
     getFieldMetadataFormulaEvaluation({ formula: existingFormula }) ===
       'STORED' && getFieldMetadataFormulaEvaluation({ formula }) !== 'STORED';
+  const findReadingFormulaFieldNames = () =>
+    Object.values({
+      ...universalFlatFieldMetadataMaps.byUniversalIdentifier,
+      ...pendingUniversalFlatFieldMetadataMaps?.byUniversalIdentifier,
+    })
+      .filter(isDefined)
+      .filter(
+        (readingField) =>
+          readingField.universalIdentifier !== universalIdentifier &&
+          listFieldMetadataFormulaFieldNodes({
+            formula: readingField.formula,
+          }).some(
+            ({ fieldUniversalIdentifier }) =>
+              fieldUniversalIdentifier === universalIdentifier,
+          ),
+      )
+      .map((readingField) => readingField.name);
   const readingFormulaFieldNames = isMadeLive
-    ? Object.values({
-        ...universalFlatFieldMetadataMaps.byUniversalIdentifier,
-        ...pendingUniversalFlatFieldMetadataMaps?.byUniversalIdentifier,
-      })
-        .filter(isDefined)
-        .filter(
-          (readingField) =>
-            readingField.universalIdentifier !== universalIdentifier &&
-            listFieldMetadataFormulaFieldNodes({
-              formula: readingField.formula,
-            }).some(
-              ({ fieldUniversalIdentifier }) =>
-                fieldUniversalIdentifier === universalIdentifier,
-            ),
-        )
-        .map((readingField) => readingField.name)
+    ? findReadingFormulaFieldNames()
     : [];
 
   if (readingFormulaFieldNames.length > 0) {

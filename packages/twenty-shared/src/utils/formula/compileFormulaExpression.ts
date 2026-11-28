@@ -54,7 +54,6 @@ export const compileFormulaExpression = ({
 }: {
   expression: string;
   fields: ValidationRuleFieldDescriptor[];
-  // Left out, the evaluation follows from the expression
   evaluation?: FieldMetadataFormulaEvaluation;
 }): ValidationRuleCompilationResult => {
   const compilation = compileExpression({

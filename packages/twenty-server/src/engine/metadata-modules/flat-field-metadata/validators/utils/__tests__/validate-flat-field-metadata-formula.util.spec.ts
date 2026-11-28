@@ -1,4 +1,7 @@
-import { FieldMetadataType } from 'twenty-shared/types';
+import {
+  type FieldMetadataFormula,
+  FieldMetadataType,
+} from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type FlatFieldMetadataValidationError } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata-validation-error.type';
@@ -295,6 +298,24 @@ describe('validateFlatFieldMetadataFormula', () => {
         },
       }),
     ).toEqual([]);
+  });
+
+  it('should refuse an unknown evaluation instead of dropping it', () => {
+    expect(
+      validate({
+        flatFieldMetadataToValidate: {
+          formula: {
+            expression: 'price * 0.2',
+            evaluation: 'stored' as FieldMetadataFormula['evaluation'],
+          },
+        },
+      }),
+    ).toEqual([
+      {
+        message:
+          'Unknown formula evaluation "stored": use QUERY_TIME or STORED',
+      },
+    ]);
   });
 
   it('should refuse a live formula that aggregates related records', () => {
