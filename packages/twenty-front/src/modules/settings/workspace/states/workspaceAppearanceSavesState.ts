@@ -3,8 +3,15 @@ import { createAtomState } from '@/ui/utilities/state/jotai/utils/createAtomStat
 
 export const workspaceAppearanceSavesState = createAtomState<{
   pendingCount: number;
+  lastSequence: number;
+  confirmedSequence: number;
   confirmed: WorkspaceAppearance;
 }>({
   key: 'workspaceAppearanceSavesState',
-  defaultValue: { pendingCount: 0, confirmed: {} },
+  defaultValue: {
+    pendingCount: 0,
+    lastSequence: 0,
+    confirmedSequence: 0,
+    confirmed: {},
+  },
 });

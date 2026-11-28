@@ -5,7 +5,6 @@ import { isDefined } from 'twenty-shared/utils';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { workspaceAppearanceSavesState } from '@/settings/workspace/states/workspaceAppearanceSavesState';
 import { type WorkspaceAppearance } from '@/settings/workspace/types/WorkspaceAppearance';
-import { isWorkspaceAppearanceShowing } from '@/settings/workspace/utils/isWorkspaceAppearanceShowing';
 import { UpdateWorkspaceDocument } from '~/generated-metadata/graphql';
 import { logError } from '~/utils/logError';
 
@@ -25,14 +24,20 @@ export const useOptimisticWorkspaceUpdate = () => {
     update: WorkspaceAppearance;
     rollback: WorkspaceAppearance;
   }) => {
-    store.set(
-      workspaceAppearanceSavesState.atom,
-      ({ pendingCount, confirmed }) => ({
-        pendingCount: pendingCount + 1,
-        confirmed:
-          pendingCount === 0 ? rollback : { ...rollback, ...confirmed },
-      }),
-    );
+    const savesBefore = store.get(workspaceAppearanceSavesState.atom);
+    const sequence = savesBefore.lastSequence + 1;
+    const isFirstPendingSave = savesBefore.pendingCount === 0;
+
+    store.set(workspaceAppearanceSavesState.atom, {
+      pendingCount: savesBefore.pendingCount + 1,
+      lastSequence: sequence,
+      confirmedSequence: isFirstPendingSave
+        ? sequence - 1
+        : savesBefore.confirmedSequence,
+      confirmed: isFirstPendingSave
+        ? rollback
+        : { ...rollback, ...savesBefore.confirmed },
+    });
     applyToCurrentWorkspace(update);
 
     try {
@@ -42,32 +47,28 @@ export const useOptimisticWorkspaceUpdate = () => {
         throw result.error;
       }
 
-      store.set(workspaceAppearanceSavesState.atom, (saves) => ({
-        ...saves,
-        confirmed: { ...saves.confirmed, ...update },
-      }));
+      store.set(workspaceAppearanceSavesState.atom, (saves) =>
+        sequence > saves.confirmedSequence
+          ? {
+              ...saves,
+              confirmedSequence: sequence,
+              confirmed: { ...saves.confirmed, ...update },
+            }
+          : saves,
+      );
     } catch (error) {
-      if (
-        isWorkspaceAppearanceShowing({
-          workspace: store.get(currentWorkspaceState.atom),
-          appearance: update,
-        })
-      ) {
-        const { confirmed } = store.get(workspaceAppearanceSavesState.atom);
-
-        applyToCurrentWorkspace({
-          ...(isDefined(update.accentColor) && {
-            accentColor: confirmed.accentColor,
-          }),
-          ...(isDefined(update.uiScale) && { uiScale: confirmed.uiScale }),
-        });
-      }
       logError(error);
     } finally {
-      store.set(workspaceAppearanceSavesState.atom, (saves) => ({
+      const saves = store.get(workspaceAppearanceSavesState.atom);
+
+      store.set(workspaceAppearanceSavesState.atom, {
         ...saves,
         pendingCount: saves.pendingCount - 1,
-      }));
+      });
+
+      if (saves.pendingCount === 1) {
+        applyToCurrentWorkspace(saves.confirmed);
+      }
     }
   };
 

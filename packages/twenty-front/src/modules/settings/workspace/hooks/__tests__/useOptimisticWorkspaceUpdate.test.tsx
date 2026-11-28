@@ -115,4 +115,43 @@ describe('useOptimisticWorkspaceUpdate', () => {
 
     expect(store.get(currentWorkspaceState.atom)?.accentColor).toBe('red');
   });
+
+  it('settles on a color that saved after a newer save failed', async () => {
+    const { store, updateWorkspaceOptimistically } = renderOptimisticUpdate();
+    let saveRed: () => void = () => {};
+
+    mockUpdateWorkspace.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          saveRed = () => resolve({});
+        }),
+    );
+    const failViolet = failingSave();
+
+    let redSave: Promise<void> = Promise.resolve();
+    let violetSave: Promise<void> = Promise.resolve();
+
+    act(() => {
+      redSave = updateWorkspaceOptimistically({
+        update: { accentColor: 'red' },
+        rollback: { accentColor: 'blue' },
+      });
+      violetSave = updateWorkspaceOptimistically({
+        update: { accentColor: 'violet' },
+        rollback: { accentColor: 'red' },
+      });
+    });
+
+    await act(async () => {
+      failViolet();
+      await violetSave;
+    });
+
+    await act(async () => {
+      saveRed();
+      await redSave;
+    });
+
+    expect(store.get(currentWorkspaceState.atom)?.accentColor).toBe('red');
+  });
 });
