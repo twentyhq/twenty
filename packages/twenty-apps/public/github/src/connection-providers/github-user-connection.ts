@@ -12,8 +12,8 @@ export default defineConnectionProvider({
   oauth: {
     authorizationEndpoint: 'https://github.com/login/oauth/authorize',
     tokenEndpoint: 'https://github.com/login/oauth/access_token',
-    // A GitHub App ignores OAuth scopes: access comes from its permissions and where it is installed.
-    scopes: [],
+    // GitHub App permissions are configured on GitHub; this requests refresh tokens.
+    scopes: ['offline_access'],
     clientIdVariable: 'GITHUB_CLIENT_ID',
     clientSecretVariable: 'GITHUB_CLIENT_SECRET',
     tokenRequestContentType: 'form-urlencoded',

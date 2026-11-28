@@ -52,7 +52,7 @@ describe('App installation', () => {
         type: 'oauth',
         scope: 'USER',
         oauth: {
-          scopes: [],
+          scopes: ['offline_access'],
           isClientCredentialsConfigured: false,
         },
       },
