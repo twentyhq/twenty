@@ -106,6 +106,7 @@ export const ThemeProvider = ({
     isScoped,
     overridesKey,
     hasExplicitTheme,
+    parentThemeContext.theme,
   ]);
 
   // The interface scale preference is consumed by the root zoom rule in the
