@@ -49,6 +49,7 @@ import { buildLogicFunctionExecutionUsage } from 'src/engine/core-modules/logic-
 import { buildLogicFunctionRunMetricEvent } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/build-logic-function-run-metric-event.util';
 import { buildWorkflowCodeStepFlatLogicFunction } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/build-workflow-code-step-flat-logic-function.util';
 import { isLogicFunctionRetryScheduled } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/is-logic-function-retry-scheduled.util';
+import { removeOAuthClientSecretVariables } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/remove-oauth-client-secret-variables.util';
 import { LogicFunctionPrebuiltInstallService } from 'src/engine/core-modules/logic-function/logic-function-prebuilt-install/logic-function-prebuilt-install.service';
 import { SERVER_ROUTE_PATH } from 'src/engine/core-modules/server-route-trigger/constants/server-route-path.constant';
 import {
@@ -631,10 +632,21 @@ export class LogicFunctionExecutorService {
       flatApplication,
     });
 
-    const serverVariables =
-      await this.applicationRegistrationVariableService.getServerEnvVariables({
-        applicationRegistrationId: flatApplication.applicationRegistrationId,
-      });
+    const { flatConnectionProviderMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatConnectionProviderMaps',
+      ]);
+    const serverVariables = removeOAuthClientSecretVariables({
+      serverVariables:
+        await this.applicationRegistrationVariableService.getServerEnvVariables(
+          {
+            applicationRegistrationId:
+              flatApplication.applicationRegistrationId,
+          },
+        ),
+      flatConnectionProviderMaps,
+      applicationId: flatApplication.id,
+    });
     const workspaceVariables =
       await this.applicationVariableService.getServerEnvVariables({
         workspaceId,
