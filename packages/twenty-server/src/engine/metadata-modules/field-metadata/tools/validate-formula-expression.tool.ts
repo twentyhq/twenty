@@ -144,6 +144,7 @@ export class ValidateFormulaExpressionTool extends BaseTool<
       },
       universalFlatObjectMetadataMaps: flatObjectMetadataMaps,
       universalFlatFieldMetadataMaps: flatFieldMetadataMaps,
+      existingFormula: existingFlatFieldMetadata?.formula,
     });
 
     const errors = validateFlatFieldMetadataFormula({

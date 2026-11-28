@@ -82,6 +82,20 @@ describe('validateFlatFieldMetadataFormula', () => {
     ]);
   });
 
+  it('should refuse a formula whose evaluation alone changed when the feature is not enabled', () => {
+    expect(
+      validate({
+        flatFieldMetadataToValidate: {
+          formula: { expression: 'price * 0.2', evaluation: 'STORED' },
+        },
+        existingFormula: { expression: 'price * 0.2' },
+        isFormulaFieldEnabled: false,
+      }),
+    ).toEqual([
+      { message: 'Formula fields are not enabled for this workspace' },
+    ]);
+  });
+
   it('should let an unchanged formula through when the feature is not enabled', () => {
     expect(
       validate({

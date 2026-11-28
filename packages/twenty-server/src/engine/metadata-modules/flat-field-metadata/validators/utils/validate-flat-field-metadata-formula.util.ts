@@ -203,7 +203,7 @@ export const validateFlatFieldMetadataFormula = ({
   // An existing formula stays editable when the flag is turned off; storing it as a tree or respacing it is no edit
   if (
     !isFormulaFieldEnabled &&
-    !isEqual(
+    (!isEqual(
       toCanonicalFormulaTexts({ expression, currencyCodeExpression }),
       toCanonicalFormulaTexts(
         printFieldMetadataFormula({
@@ -211,7 +211,9 @@ export const validateFlatFieldMetadataFormula = ({
           fields,
         }),
       ),
-    )
+    ) ||
+      getFieldMetadataFormulaEvaluation({ formula }) !==
+        getFieldMetadataFormulaEvaluation({ formula: existingFormula }))
   ) {
     return [
       {

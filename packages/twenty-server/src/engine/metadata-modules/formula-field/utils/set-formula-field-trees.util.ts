@@ -30,6 +30,7 @@ export const setFormulaFieldTrees = <
   universalFlatObjectMetadataMaps,
   universalFlatFieldMetadataMaps,
   pendingUniversalFlatFieldMetadatas = [],
+  existingFormula,
 }: {
   universalFlatFieldMetadata: TUniversalFlatFieldMetadata;
   universalFlatObjectMetadataMaps: {
@@ -43,6 +44,8 @@ export const setFormulaFieldTrees = <
     >;
   };
   pendingUniversalFlatFieldMetadatas?: FormulaSourceUniversalFlatFieldMetadata[];
+  // The saved formula of the field being updated, if any
+  existingFormula?: FieldMetadataFormula | null;
 }): TUniversalFlatFieldMetadata => {
   const {
     formula: writtenFormula,
@@ -125,9 +128,6 @@ export const setFormulaFieldTrees = <
     ...compiledExpression.bindings,
     ...compiledCurrencyCodeExpression?.bindings,
   };
-  const existingFormula =
-    universalFlatFieldMetadataMaps.byUniversalIdentifier[universalIdentifier]
-      ?.formula;
   // Left out, the evaluation stays stored once stored, so formulas reading this one keep reading it
   const evaluation =
     writtenFormula?.evaluation ??

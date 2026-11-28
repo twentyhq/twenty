@@ -152,11 +152,32 @@ describe('setFormulaFieldTrees', () => {
         }),
         universalFlatObjectMetadataMaps: FORMULA_FLAT_OBJECT_METADATA_MAPS_MOCK,
         universalFlatFieldMetadataMaps: FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK,
+        existingFormula:
+          FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK.byUniversalIdentifier[
+            'supplier-gadget-count-uid'
+          ]?.formula,
       }).formula,
     ).toEqual({
       tree: { type: 'LITERAL', value: 5 },
       evaluation: 'STORED',
     });
+  });
+
+  it('should derive the evaluation from the expression when no saved formula is given', () => {
+    expect(
+      setFormulaFieldTrees({
+        universalFlatFieldMetadata: getFlatFieldMetadataMock({
+          universalIdentifier: 'supplier-gadget-count-uid',
+          name: 'gadgetCount',
+          type: FieldMetadataType.NUMBER,
+          objectMetadataId: 'supplier-object',
+          objectMetadataUniversalIdentifier: 'supplier-object-uid',
+          formula: { expression: '5' },
+        }),
+        universalFlatObjectMetadataMaps: FORMULA_FLAT_OBJECT_METADATA_MAPS_MOCK,
+        universalFlatFieldMetadataMaps: FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK,
+      }).formula,
+    ).toEqual({ tree: { type: 'LITERAL', value: 5 } });
   });
 
   it('should leave a field without formula untouched', () => {
