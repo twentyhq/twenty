@@ -1,7 +1,10 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { useMemo } from 'react';
 import { Controller, useFormContext, useWatch } from 'react-hook-form';
-import { VALIDATION_RULE_PREVIOUS_VARIABLE_NAME } from 'twenty-shared/constants';
+import {
+  FIELD_METADATA_FORMULA_EVALUATIONS,
+  VALIDATION_RULE_PREVIOUS_VARIABLE_NAME,
+} from 'twenty-shared/constants';
 import { compileFormulaExpression } from 'twenty-shared/utils';
 import { Card } from 'twenty-ui/primitives/surfaces';
 import { z } from 'zod';
@@ -17,7 +20,7 @@ import { VALIDATION_RULE_KEYWORDS } from '@/validation-rules/constants/Validatio
 export const settingsDataModelFieldFormulaFormSchema = z.object({
   formula: z.string().optional(),
   formulaCurrencyCode: z.string().optional(),
-  formulaEvaluation: z.enum(['QUERY_TIME', 'STORED']).optional(),
+  formulaEvaluation: z.enum(FIELD_METADATA_FORMULA_EVALUATIONS).optional(),
 });
 
 const FORMULA_FUNCTION_DEFINITIONS = getFormulaFunctionDefinitions();
