@@ -69,12 +69,14 @@ export class UpdateWorkspaceInput {
 
   @Field(() => String, { nullable: true })
   @IsIn(WORKSPACE_ACCENT_COLORS)
-  @IsOptional()
+  @ValidateIf(
+    ({ accentColor }: UpdateWorkspaceInput) => !isUndefined(accentColor),
+  )
   accentColor?: WorkspaceAccentColor;
 
   @Field(() => String, { nullable: true })
   @IsIn(WORKSPACE_UI_SCALES)
-  @IsOptional()
+  @ValidateIf(({ uiScale }: UpdateWorkspaceInput) => !isUndefined(uiScale))
   uiScale?: WorkspaceUiScale;
 
   @Field({ nullable: true })
