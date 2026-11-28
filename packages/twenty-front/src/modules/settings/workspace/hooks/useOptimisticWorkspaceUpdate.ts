@@ -3,10 +3,8 @@ import { useStore } from 'jotai';
 import { isDefined } from 'twenty-shared/utils';
 
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
-import {
-  type WorkspaceAppearance,
-  workspaceAppearanceSavesState,
-} from '@/settings/workspace/states/workspaceAppearanceSavesState';
+import { workspaceAppearanceSavesState } from '@/settings/workspace/states/workspaceAppearanceSavesState';
+import { type WorkspaceAppearance } from '@/settings/workspace/types/WorkspaceAppearance';
 import { isWorkspaceAppearanceShowing } from '@/settings/workspace/utils/isWorkspaceAppearanceShowing';
 import { UpdateWorkspaceDocument } from '~/generated-metadata/graphql';
 import { logError } from '~/utils/logError';

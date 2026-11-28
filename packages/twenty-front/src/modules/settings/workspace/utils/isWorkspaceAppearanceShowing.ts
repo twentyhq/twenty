@@ -1,10 +1,6 @@
 import { isDefined } from 'twenty-shared/utils';
 
-import { type CurrentWorkspace } from '@/auth/states/currentWorkspaceState';
-
-type WorkspaceAppearance = Partial<
-  Pick<CurrentWorkspace, 'accentColor' | 'uiScale'>
->;
+import { type WorkspaceAppearance } from '@/settings/workspace/types/WorkspaceAppearance';
 
 export const isWorkspaceAppearanceShowing = ({
   workspace,
