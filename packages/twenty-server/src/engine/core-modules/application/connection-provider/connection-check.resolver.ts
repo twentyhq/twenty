@@ -1,10 +1,10 @@
-import { UseFilters, UseGuards } from '@nestjs/common';
+import { UseFilters, UseGuards, UseInterceptors } from '@nestjs/common';
 import { Args, Mutation } from '@nestjs/graphql';
 
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
-import { ApplicationExceptionFilter } from 'src/engine/core-modules/application/application-exception-filter';
 import { ConnectionCheckService } from 'src/engine/core-modules/application/connection-provider/connection-check.service';
+import { ConnectionProviderGraphqlApiExceptionInterceptor } from 'src/engine/core-modules/application/connection-provider/interceptors/connection-provider-graphql-api-exception.interceptor';
 import { ApplicationHealthCheckResultDTO } from 'src/engine/core-modules/application/dtos/application-health-check-result.dto';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
 import { type AuthContextUser } from 'src/engine/core-modules/auth/types/auth-context.type';
@@ -14,6 +14,7 @@ import { AuthUser } from 'src/engine/decorators/auth/auth-user.decorator';
 import { AuthUserWorkspaceId } from 'src/engine/decorators/auth/auth-user-workspace-id.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
+import { PermissionsGraphqlApiExceptionFilter } from 'src/engine/permissions/utils/permissions-graphql-api-exception.filter';
 
 @UseGuards(
   AccessPolicyGuard({
@@ -32,9 +33,10 @@ import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
   }),
 )
 @MetadataResolver()
+@UseInterceptors(ConnectionProviderGraphqlApiExceptionInterceptor)
 @UseFilters(
-  ApplicationExceptionFilter,
   AuthGraphqlApiExceptionFilter,
+  PermissionsGraphqlApiExceptionFilter,
   ThrottlerGraphqlApiExceptionFilter,
 )
 export class ConnectionCheckResolver {

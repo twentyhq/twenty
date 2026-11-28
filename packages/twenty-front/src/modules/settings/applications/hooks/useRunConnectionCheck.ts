@@ -15,10 +15,14 @@ export const useRunConnectionCheck = () => {
     async (connectedAccountId: string) => {
       const connectionCheckAtom =
         connectionCheckFamilyState.atomFamily(connectedAccountId);
-      const runId = v4();
+
+      // One check in flight per connection, so a refused re-check never discards an answer on its way.
+      if (isDefined(store.get(connectionCheckAtom).runId)) {
+        return;
+      }
 
       store.set(connectionCheckAtom, (previousConnectionCheck) => ({
-        runId,
+        runId: v4(),
         result: previousConnectionCheck.result,
       }));
 
@@ -26,18 +30,12 @@ export const useRunConnectionCheck = () => {
         variables: { connectedAccountId },
       }).catch(() => undefined);
 
-      // A check that could not run (rate limited, offline) keeps the last result.
-      if (
-        !isDefined(response) ||
-        store.get(connectionCheckAtom).runId !== runId
-      ) {
-        return;
-      }
-
-      store.set(connectionCheckAtom, {
-        runId,
-        result: response?.data?.runConnectionCheck ?? null,
-      });
+      store.set(connectionCheckAtom, (previousConnectionCheck) => ({
+        runId: null,
+        result: isDefined(response)
+          ? (response.data?.runConnectionCheck ?? null)
+          : previousConnectionCheck.result,
+      }));
     },
     [runConnectionCheckMutation, store],
   );
