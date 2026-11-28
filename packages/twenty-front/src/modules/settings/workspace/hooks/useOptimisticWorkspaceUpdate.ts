@@ -2,23 +2,20 @@ import { useMutation } from '@apollo/client/react';
 import { useStore } from 'jotai';
 import { isDefined } from 'twenty-shared/utils';
 
+import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import {
-  type CurrentWorkspace,
-  currentWorkspaceState,
-} from '@/auth/states/currentWorkspaceState';
+  type WorkspaceAppearance,
+  workspaceAppearanceSavesState,
+} from '@/settings/workspace/states/workspaceAppearanceSavesState';
 import { isWorkspaceAppearanceShowing } from '@/settings/workspace/utils/isWorkspaceAppearanceShowing';
 import { UpdateWorkspaceDocument } from '~/generated-metadata/graphql';
 import { logError } from '~/utils/logError';
-
-type WorkspaceAppearanceUpdate = Partial<
-  Pick<CurrentWorkspace, 'accentColor' | 'uiScale'>
->;
 
 export const useOptimisticWorkspaceUpdate = () => {
   const store = useStore();
   const [updateWorkspace] = useMutation(UpdateWorkspaceDocument);
 
-  const applyToCurrentWorkspace = (values: WorkspaceAppearanceUpdate) =>
+  const applyToCurrentWorkspace = (values: WorkspaceAppearance) =>
     store.set(currentWorkspaceState.atom, (workspace) =>
       isDefined(workspace) ? { ...workspace, ...values } : workspace,
     );
@@ -27,9 +24,17 @@ export const useOptimisticWorkspaceUpdate = () => {
     update,
     rollback,
   }: {
-    update: WorkspaceAppearanceUpdate;
-    rollback: WorkspaceAppearanceUpdate;
+    update: WorkspaceAppearance;
+    rollback: WorkspaceAppearance;
   }) => {
+    store.set(
+      workspaceAppearanceSavesState.atom,
+      ({ pendingCount, confirmed }) => ({
+        pendingCount: pendingCount + 1,
+        confirmed:
+          pendingCount === 0 ? rollback : { ...rollback, ...confirmed },
+      }),
+    );
     applyToCurrentWorkspace(update);
 
     try {
@@ -38,6 +43,11 @@ export const useOptimisticWorkspaceUpdate = () => {
       if (isDefined(result.error)) {
         throw result.error;
       }
+
+      store.set(workspaceAppearanceSavesState.atom, (saves) => ({
+        ...saves,
+        confirmed: { ...saves.confirmed, ...update },
+      }));
     } catch (error) {
       if (
         isWorkspaceAppearanceShowing({
@@ -45,9 +55,21 @@ export const useOptimisticWorkspaceUpdate = () => {
           appearance: update,
         })
       ) {
-        applyToCurrentWorkspace(rollback);
+        const { confirmed } = store.get(workspaceAppearanceSavesState.atom);
+
+        applyToCurrentWorkspace({
+          ...(isDefined(update.accentColor) && {
+            accentColor: confirmed.accentColor,
+          }),
+          ...(isDefined(update.uiScale) && { uiScale: confirmed.uiScale }),
+        });
       }
       logError(error);
+    } finally {
+      store.set(workspaceAppearanceSavesState.atom, (saves) => ({
+        ...saves,
+        pendingCount: saves.pendingCount - 1,
+      }));
     }
   };
 
