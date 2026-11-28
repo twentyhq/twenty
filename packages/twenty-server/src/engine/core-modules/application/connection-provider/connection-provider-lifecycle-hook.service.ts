@@ -347,7 +347,6 @@ export class ConnectionProviderLifecycleHookService {
     });
   }
 
-  // Runs as the viewing member, with their access; a failure reads as unknown.
   async runCheckConnection({
     provider,
     workspaceId,

@@ -57,7 +57,6 @@ const isAllowedActionLocation = ({
   }
 };
 
-// An action may leave Twenty to fix things at the provider, but only for its own hosts.
 export const restrictConnectionCheckActionToProvider = ({
   result,
   provider,
