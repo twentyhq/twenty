@@ -4,6 +4,7 @@ import { type ReactNode } from 'react';
 
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { useOptimisticWorkspaceUpdate } from '@/settings/workspace/hooks/useOptimisticWorkspaceUpdate';
+import { type WorkspaceAppearance } from '@/settings/workspace/types/WorkspaceAppearance';
 import { mockCurrentWorkspace } from '~/testing/mock-data/users';
 
 const mockUpdateWorkspace = jest.fn();
@@ -20,6 +21,7 @@ const renderOptimisticUpdate = () => {
   store.set(currentWorkspaceState.atom, {
     ...mockCurrentWorkspace,
     accentColor: 'blue',
+    uiScale: 'Normal',
   });
 
   const { result } = renderHook(() => useOptimisticWorkspaceUpdate(), {
@@ -34,17 +36,35 @@ const renderOptimisticUpdate = () => {
   };
 };
 
-const failingSave = () => {
-  let fail: () => void = () => {};
+const pendingSave = () => {
+  let settle: { resolve: () => void; reject: () => void } = {
+    resolve: () => {},
+    reject: () => {},
+  };
 
   mockUpdateWorkspace.mockImplementationOnce(
     () =>
-      new Promise((_resolve, reject) => {
-        fail = () => reject(new Error('Save failed'));
+      new Promise((resolve, reject) => {
+        settle = {
+          resolve: () => resolve({}),
+          reject: () => reject(new Error('Save failed')),
+        };
       }),
   );
 
-  return () => fail();
+  return {
+    succeed: () => settle.resolve(),
+    fail: () => settle.reject(),
+  };
+};
+
+const expectSavedInputs = (inputs: WorkspaceAppearance[]) => {
+  expect(mockUpdateWorkspace).toHaveBeenCalledTimes(inputs.length);
+  inputs.forEach((input, index) =>
+    expect(mockUpdateWorkspace).toHaveBeenNthCalledWith(index + 1, {
+      variables: { input },
+    }),
+  );
 };
 
 describe('useOptimisticWorkspaceUpdate', () => {
@@ -54,43 +74,44 @@ describe('useOptimisticWorkspaceUpdate', () => {
 
   it('restores the last saved color when two pending saves both fail', async () => {
     const { store, updateWorkspaceOptimistically } = renderOptimisticUpdate();
-    const failRed = failingSave();
-    const failViolet = failingSave();
+    const redSave = pendingSave();
+    const violetSave = pendingSave();
 
-    let redSave: Promise<void> = Promise.resolve();
-    let violetSave: Promise<void> = Promise.resolve();
+    let redPromise: Promise<void> = Promise.resolve();
+    let violetPromise: Promise<void> = Promise.resolve();
 
     act(() => {
-      redSave = updateWorkspaceOptimistically({
+      redPromise = updateWorkspaceOptimistically({
         update: { accentColor: 'red' },
         rollback: { accentColor: 'blue' },
       });
-      violetSave = updateWorkspaceOptimistically({
+      violetPromise = updateWorkspaceOptimistically({
         update: { accentColor: 'violet' },
         rollback: { accentColor: 'red' },
       });
     });
 
     await act(async () => {
-      failRed();
-      await redSave;
+      redSave.fail();
+      await redPromise;
     });
 
     expect(store.get(currentWorkspaceState.atom)?.accentColor).toBe('violet');
 
     await act(async () => {
-      failViolet();
-      await violetSave;
+      violetSave.fail();
+      await violetPromise;
     });
 
     expect(store.get(currentWorkspaceState.atom)?.accentColor).toBe('blue');
+    expectSavedInputs([{ accentColor: 'red' }, { accentColor: 'violet' }]);
   });
 
   it('restores a color that saved before a later save failed', async () => {
     const { store, updateWorkspaceOptimistically } = renderOptimisticUpdate();
 
     mockUpdateWorkspace.mockResolvedValueOnce({});
-    const failViolet = failingSave();
+    const violetSave = pendingSave();
 
     await act(async () => {
       await updateWorkspaceOptimistically({
@@ -99,59 +120,90 @@ describe('useOptimisticWorkspaceUpdate', () => {
       });
     });
 
-    let violetSave: Promise<void> = Promise.resolve();
+    let violetPromise: Promise<void> = Promise.resolve();
 
     act(() => {
-      violetSave = updateWorkspaceOptimistically({
+      violetPromise = updateWorkspaceOptimistically({
         update: { accentColor: 'violet' },
         rollback: { accentColor: 'red' },
       });
     });
 
     await act(async () => {
-      failViolet();
-      await violetSave;
+      violetSave.fail();
+      await violetPromise;
     });
 
     expect(store.get(currentWorkspaceState.atom)?.accentColor).toBe('red');
+    expectSavedInputs([{ accentColor: 'red' }, { accentColor: 'violet' }]);
   });
 
   it('settles on a color that saved after a newer save failed', async () => {
     const { store, updateWorkspaceOptimistically } = renderOptimisticUpdate();
-    let saveRed: () => void = () => {};
+    const redSave = pendingSave();
+    const violetSave = pendingSave();
 
-    mockUpdateWorkspace.mockImplementationOnce(
-      () =>
-        new Promise((resolve) => {
-          saveRed = () => resolve({});
-        }),
-    );
-    const failViolet = failingSave();
-
-    let redSave: Promise<void> = Promise.resolve();
-    let violetSave: Promise<void> = Promise.resolve();
+    let redPromise: Promise<void> = Promise.resolve();
+    let violetPromise: Promise<void> = Promise.resolve();
 
     act(() => {
-      redSave = updateWorkspaceOptimistically({
+      redPromise = updateWorkspaceOptimistically({
         update: { accentColor: 'red' },
         rollback: { accentColor: 'blue' },
       });
-      violetSave = updateWorkspaceOptimistically({
+      violetPromise = updateWorkspaceOptimistically({
         update: { accentColor: 'violet' },
         rollback: { accentColor: 'red' },
       });
     });
 
     await act(async () => {
-      failViolet();
-      await violetSave;
+      violetSave.fail();
+      await violetPromise;
     });
 
     await act(async () => {
-      saveRed();
-      await redSave;
+      redSave.succeed();
+      await redPromise;
     });
 
     expect(store.get(currentWorkspaceState.atom)?.accentColor).toBe('red');
+    expectSavedInputs([{ accentColor: 'red' }, { accentColor: 'violet' }]);
+  });
+
+  it('keeps a saved color when a later scale save confirms first', async () => {
+    const { store, updateWorkspaceOptimistically } = renderOptimisticUpdate();
+    const colorSave = pendingSave();
+    const scaleSave = pendingSave();
+
+    let colorPromise: Promise<void> = Promise.resolve();
+    let scalePromise: Promise<void> = Promise.resolve();
+
+    act(() => {
+      colorPromise = updateWorkspaceOptimistically({
+        update: { accentColor: 'red' },
+        rollback: { accentColor: 'blue' },
+      });
+      scalePromise = updateWorkspaceOptimistically({
+        update: { uiScale: 'Large' },
+        rollback: { uiScale: 'Normal' },
+      });
+    });
+
+    await act(async () => {
+      scaleSave.succeed();
+      await scalePromise;
+    });
+
+    await act(async () => {
+      colorSave.succeed();
+      await colorPromise;
+    });
+
+    expect(store.get(currentWorkspaceState.atom)).toMatchObject({
+      accentColor: 'red',
+      uiScale: 'Large',
+    });
+    expectSavedInputs([{ accentColor: 'red' }, { uiScale: 'Large' }]);
   });
 });

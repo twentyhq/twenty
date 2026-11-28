@@ -31,9 +31,9 @@ export const useOptimisticWorkspaceUpdate = () => {
     store.set(workspaceAppearanceSavesState.atom, {
       pendingCount: savesBefore.pendingCount + 1,
       lastSequence: sequence,
-      confirmedSequence: isFirstPendingSave
-        ? sequence - 1
-        : savesBefore.confirmedSequence,
+      confirmedSequenceByField: isFirstPendingSave
+        ? {}
+        : savesBefore.confirmedSequenceByField,
       confirmed: isFirstPendingSave
         ? rollback
         : { ...rollback, ...savesBefore.confirmed },
@@ -47,15 +47,27 @@ export const useOptimisticWorkspaceUpdate = () => {
         throw result.error;
       }
 
-      store.set(workspaceAppearanceSavesState.atom, (saves) =>
-        sequence > saves.confirmedSequence
-          ? {
-              ...saves,
-              confirmedSequence: sequence,
-              confirmed: { ...saves.confirmed, ...update },
-            }
-          : saves,
-      );
+      store.set(workspaceAppearanceSavesState.atom, (saves) => {
+        const isNewerThanConfirmed = (field: keyof WorkspaceAppearance) =>
+          isDefined(update[field]) &&
+          sequence > (saves.confirmedSequenceByField[field] ?? 0);
+        const isAccentColorNewer = isNewerThanConfirmed('accentColor');
+        const isUiScaleNewer = isNewerThanConfirmed('uiScale');
+
+        return {
+          ...saves,
+          confirmedSequenceByField: {
+            ...saves.confirmedSequenceByField,
+            ...(isAccentColorNewer && { accentColor: sequence }),
+            ...(isUiScaleNewer && { uiScale: sequence }),
+          },
+          confirmed: {
+            ...saves.confirmed,
+            ...(isAccentColorNewer && { accentColor: update.accentColor }),
+            ...(isUiScaleNewer && { uiScale: update.uiScale }),
+          },
+        };
+      });
     } catch (error) {
       logError(error);
     } finally {
