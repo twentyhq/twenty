@@ -10,9 +10,8 @@ import { Tooltip } from 'twenty-ui/primitives/surfaces';
 import { ApplicationHealthStatus } from '~/generated-metadata/graphql';
 
 type SettingsApplicationConnectionStatusProps = {
-  connection: Partial<
-    Pick<ConnectedAccount, 'id' | 'authFailedAt' | 'archivedAt'>
-  >;
+  connection: Pick<ConnectedAccount, 'id'> &
+    Partial<Pick<ConnectedAccount, 'authFailedAt' | 'archivedAt'>>;
 };
 
 export const SettingsApplicationConnectionStatus = ({
@@ -21,7 +20,7 @@ export const SettingsApplicationConnectionStatus = ({
   const { t } = useLingui();
   const { result: connectionCheckResult } = useAtomFamilyStateValue(
     connectionCheckFamilyState,
-    connection.id ?? '',
+    connection.id,
   );
 
   if (isDefined(connection.archivedAt)) {

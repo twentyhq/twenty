@@ -6,5 +6,4 @@ export type CheckConnectionPayload = {
   connectedAccountId: string;
 };
 
-// Same shape as an app health check, so both render through the same banner.
 export type CheckConnectionResult = ApplicationHealthCheckResult;

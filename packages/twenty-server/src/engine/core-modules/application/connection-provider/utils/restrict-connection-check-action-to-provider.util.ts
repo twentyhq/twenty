@@ -57,8 +57,7 @@ const isAllowedActionLocation = ({
   }
 };
 
-// The action fixes what happens at the provider (install the app, grant
-// consent), so it may leave Twenty, but only for the provider's own hosts.
+// An action may leave Twenty to fix things at the provider, but only for its own hosts.
 export const restrictConnectionCheckActionToProvider = ({
   result,
   provider,

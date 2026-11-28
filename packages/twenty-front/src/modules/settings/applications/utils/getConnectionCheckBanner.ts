@@ -24,8 +24,7 @@ const isHttpsUrl = (location: string): boolean => {
   }
 };
 
-// The server already limits external actions to the provider's own hosts;
-// this only refuses anything that is neither an internal path nor https.
+// The server limits external hosts; this only refuses non-internal, non-https locations.
 const toBannerAction = ({
   label,
   location,
