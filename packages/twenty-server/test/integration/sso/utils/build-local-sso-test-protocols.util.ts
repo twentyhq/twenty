@@ -27,7 +27,6 @@ type BuildLocalSsoTestProtocolsArgs = {
   samlCredentials: SelfSignedSamlCredentials;
 };
 
-// OIDC against the local issuer and SAML with self-signed responses, so the cases need no external identity provider
 export const buildLocalSsoTestProtocols = ({
   getLocalOidcIssuer,
   samlCredentials,
