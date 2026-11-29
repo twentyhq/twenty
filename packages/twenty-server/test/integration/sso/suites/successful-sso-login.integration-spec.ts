@@ -91,7 +91,7 @@ describe('SSO login should succeed', () => {
         name: `${protocol} on the test identity provider`,
         connectedAccountProvider,
         coversRuleVariations: false,
-        createIdentityProvider: createTestIdentityProvider,
+        createIdentityProvider: () => createTestIdentityProvider(),
         signInAsPhil: (identityProviderId) =>
           signIn({
             identityProviderId,

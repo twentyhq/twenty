@@ -80,15 +80,13 @@ describe('SSO login should fail', () => {
   };
 
   const createOidcIdentityProvider = async ({
-    token,
     clientSecret,
-  }: { token?: string; clientSecret?: string } = {}) => {
+  }: { clientSecret?: string } = {}) => {
     const identityProviderId = await createTestOidcIdentityProvider({
-      token,
       clientSecret,
     });
 
-    createdIdentityProviders.push({ identityProviderId, token });
+    createdIdentityProviders.push({ identityProviderId });
 
     return identityProviderId;
   };
