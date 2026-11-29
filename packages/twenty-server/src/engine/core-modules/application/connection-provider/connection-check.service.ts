@@ -126,17 +126,22 @@ export class ConnectionCheckService {
     workspaceId: string;
     userWorkspaceId: string;
   }): Promise<ConnectedAccountEntity[]> {
-    const canManage = (isWorkspaceShared: boolean) =>
-      connectedAccounts.some(
+    const canManage = async (isWorkspaceShared: boolean) => {
+      const hasConnectionOfScope = connectedAccounts.some(
         (connectedAccount) =>
           (connectedAccount.scope === 'WORKSPACE') === isWorkspaceShared,
-      )
-        ? this.appConnectionAccessService.canCallerManageConnection({
-            isWorkspaceShared,
-            workspaceId,
-            userWorkspaceId,
-          })
-        : false;
+      );
+
+      if (!hasConnectionOfScope) {
+        return false;
+      }
+
+      return this.appConnectionAccessService.canCallerManageConnection({
+        isWorkspaceShared,
+        workspaceId,
+        userWorkspaceId,
+      });
+    };
 
     const [canManageWorkspaceShared, canManageOwn] = await Promise.all([
       canManage(true),
