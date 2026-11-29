@@ -10888,7 +10888,7 @@ msgstr "Άλλο σφάλμα"
 #. js-lingui-id: JbkGnr
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Other formulas read this one, so it must stay stored: {readingFormulaFieldNamesText}"
-msgstr ""
+msgstr "Άλλοι τύποι διαβάζουν αυτόν, επομένως πρέπει να παραμείνει αποθηκευμένος: {readingFormulaFieldNamesText}"
 
 #. js-lingui-id: qxvgIJ
 #: src/engine/core-modules/application/application.service.ts
@@ -14815,7 +14815,7 @@ msgstr "Η λίστα στην οποία στάλθηκε αυτή η καμπ�
 #. js-lingui-id: YCdyu+
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "The logic function that checks the connection was not found."
-msgstr ""
+msgstr "Η λογική συνάρτηση που ελέγχει τη σύνδεση δεν βρέθηκε."
 
 #. js-lingui-id: pSAncm
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
@@ -16947,7 +16947,7 @@ msgstr "Άγνωστη απενεργοποιημένη ενέργεια δικ�
 #. js-lingui-id: YCrqll
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Unknown formula evaluation: use QUERY_TIME or STORED"
-msgstr ""
+msgstr "Άγνωστη αξιολόγηση τύπου: χρησιμοποιήστε QUERY_TIME ή STORED"
 
 #. js-lingui-id: of4ZuG
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts

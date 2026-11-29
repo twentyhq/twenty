@@ -10888,7 +10888,7 @@ msgstr "その他のエラー"
 #. js-lingui-id: JbkGnr
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Other formulas read this one, so it must stay stored: {readingFormulaFieldNamesText}"
-msgstr ""
+msgstr "他の数式がこの数式を読み取るため、保存された状態を維持する必要があります: {readingFormulaFieldNamesText}"
 
 #. js-lingui-id: qxvgIJ
 #: src/engine/core-modules/application/application.service.ts
@@ -14815,7 +14815,7 @@ msgstr "このキャンペーンが送信されたリスト"
 #. js-lingui-id: YCdyu+
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "The logic function that checks the connection was not found."
-msgstr ""
+msgstr "接続を確認するロジック関数が見つかりませんでした。"
 
 #. js-lingui-id: pSAncm
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
@@ -16947,7 +16947,7 @@ msgstr "不明な無効化されたオブジェクト権限アクション"
 #. js-lingui-id: YCrqll
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Unknown formula evaluation: use QUERY_TIME or STORED"
-msgstr ""
+msgstr "不明な数式評価: QUERY_TIME または STORED を使用してください"
 
 #. js-lingui-id: of4ZuG
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
