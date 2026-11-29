@@ -43,8 +43,7 @@ const sendJson = (response: ServerResponse, status: number, body: object) => {
 };
 
 // Stands in for an OIDC provider the workspace admin controls: it signs in
-// whatever email the authorization request names in login_hint, with the
-// given_name and family_name parameters as the profile names.
+// whatever email the authorization request names in login_hint.
 export const startLocalOidcIssuer = async (): Promise<LocalOidcIssuer> => {
   const { privateKey, publicKey } = generateKeyPairSync('rsa', {
     modulusLength: 2048,

@@ -11,7 +11,6 @@ export type AuthorizeWithLocalOidcIssuerArgs = {
   workspacePersonalInviteToken?: string;
 };
 
-// Runs the OIDC login up to the issuer's redirect back, with the local issuer asserting the given email
 export const authorizeWithLocalOidcIssuer = async ({
   identityProviderId,
   email,

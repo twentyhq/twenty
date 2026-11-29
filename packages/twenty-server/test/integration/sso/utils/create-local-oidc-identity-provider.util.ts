@@ -1,13 +1,12 @@
 import { createOneOidcIdentityProvider } from 'test/integration/metadata/suites/sso-identity-provider/utils/create-one-oidc-identity-provider.util';
-import { type LocalOidcIssuer } from 'test/integration/sso/utils/start-local-oidc-issuer.util';
 
 type CreateLocalOidcIdentityProviderArgs = {
-  localOidcIssuer: LocalOidcIssuer;
+  issuerUrl: string;
   token?: string;
 };
 
 export const createLocalOidcIdentityProvider = async ({
-  localOidcIssuer,
+  issuerUrl,
   token,
 }: CreateLocalOidcIdentityProviderArgs) => {
   const { data } = await createOneOidcIdentityProvider({
@@ -15,7 +14,7 @@ export const createLocalOidcIdentityProvider = async ({
     token,
     input: {
       name: 'Local OIDC issuer',
-      issuer: localOidcIssuer.issuerUrl,
+      issuer: issuerUrl,
       clientID: 'local-oidc-client',
       clientSecret: 'local-oidc-client-secret',
     },

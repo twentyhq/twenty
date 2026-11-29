@@ -51,7 +51,7 @@ describe('OIDC callback sign-in', () => {
 
   const registerLocalOidcIdentityProvider = () =>
     createLocalOidcIdentityProvider({
-      localOidcIssuer,
+      issuerUrl: localOidcIssuer.issuerUrl,
       token: ycombinatorAdminAccessToken,
     });
 

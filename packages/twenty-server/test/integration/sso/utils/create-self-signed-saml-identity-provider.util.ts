@@ -1,16 +1,13 @@
 import { createOneSamlIdentityProvider } from 'test/integration/metadata/suites/sso-identity-provider/utils/create-one-saml-identity-provider.util';
-import { type SelfSignedSamlCredentials } from 'test/integration/saml-callback/utils/generate-self-signed-saml-credentials.util';
 import { v4 as uuidv4 } from 'uuid';
 
 type CreateSelfSignedSamlIdentityProviderArgs = {
-  credentials: SelfSignedSamlCredentials;
-  certificate?: string;
+  certificate: string;
   token?: string;
 };
 
 export const createSelfSignedSamlIdentityProvider = async ({
-  credentials,
-  certificate = credentials.certificateBody,
+  certificate,
   token,
 }: CreateSelfSignedSamlIdentityProviderArgs) => {
   const identityProviderId = uuidv4();

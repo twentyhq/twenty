@@ -29,7 +29,7 @@ const PHIL_EMAIL = 'phil.schiler@apple.dev';
 type MemberSignIn = {
   name: string;
   connectedAccountProvider: ConnectedAccountProvider;
-  coversRuleVariations: boolean;
+  shouldRunRuleVariations: boolean;
   createIdentityProvider: (args?: { token?: string }) => Promise<string>;
   signInAsPhil: (identityProviderId: string) => Promise<URL>;
 };
@@ -60,8 +60,7 @@ describe('SSO login should succeed', () => {
   let ycombinatorAdminAccessToken: string;
   let localOidcIssuer: LocalOidcIssuer;
 
-  // Rule variations run on local identity providers; one sign-in per protocol
-  // on the test identity provider checks Twenty still works with a real provider
+  // Rule variations run locally; the test identity provider keeps one sign-in per protocol
   const memberSignIns: MemberSignIn[] = [
     ...buildLocalSsoTestProtocols({
       getLocalOidcIssuer: () => localOidcIssuer,
@@ -75,7 +74,7 @@ describe('SSO login should succeed', () => {
       }): MemberSignIn => ({
         name: `${protocol} on a local identity provider`,
         connectedAccountProvider,
-        coversRuleVariations: true,
+        shouldRunRuleVariations: true,
         createIdentityProvider,
         signInAsPhil: (identityProviderId) =>
           signIn({ identityProviderId, email: PHIL_EMAIL }),
@@ -90,7 +89,7 @@ describe('SSO login should succeed', () => {
       }): MemberSignIn => ({
         name: `${protocol} on the test identity provider`,
         connectedAccountProvider,
-        coversRuleVariations: false,
+        shouldRunRuleVariations: false,
         createIdentityProvider: () => createTestIdentityProvider(),
         signInAsPhil: (identityProviderId) =>
           signIn({
@@ -115,7 +114,7 @@ describe('SSO login should succeed', () => {
     '$name',
     ({
       connectedAccountProvider,
-      coversRuleVariations,
+      shouldRunRuleVariations,
       createIdentityProvider,
       signInAsPhil: signInAsPhilWithIdentityProvider,
     }) => {
@@ -186,7 +185,7 @@ describe('SSO login should succeed', () => {
         });
       });
 
-      if (!coversRuleVariations) {
+      if (!shouldRunRuleVariations) {
         return;
       }
 
@@ -281,7 +280,6 @@ describe('SSO login should succeed', () => {
 
     it('should sign a member in with a PEM certificate', async () => {
       identityProviderId = await createSelfSignedSamlIdentityProvider({
-        credentials: samlCredentials,
         certificate: samlCredentials.certificatePem,
       });
 

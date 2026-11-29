@@ -4,7 +4,6 @@ import {
 } from 'test/integration/sso/utils/start-local-oidc-issuer.util';
 import { updateConfigVariable } from 'test/integration/twenty-config/utils/update-config-variable.util';
 
-// Starts the local issuer and lets the server reach it; close() undoes both
 export const openLocalOidcIssuer = async (): Promise<LocalOidcIssuer> => {
   const localOidcIssuer = await startLocalOidcIssuer();
 

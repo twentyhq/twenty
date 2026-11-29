@@ -37,7 +37,7 @@ export const buildLocalSsoTestProtocols = ({
     connectedAccountProvider: ConnectedAccountProvider.OIDC,
     createIdentityProvider: ({ token } = {}) =>
       createLocalOidcIdentityProvider({
-        localOidcIssuer: getLocalOidcIssuer(),
+        issuerUrl: getLocalOidcIssuer().issuerUrl,
         token,
       }),
     signIn: signInWithLocalOidcIssuer,
@@ -47,7 +47,7 @@ export const buildLocalSsoTestProtocols = ({
     connectedAccountProvider: ConnectedAccountProvider.SAML,
     createIdentityProvider: ({ token } = {}) =>
       createSelfSignedSamlIdentityProvider({
-        credentials: samlCredentials,
+        certificate: samlCredentials.certificateBody,
         token,
       }),
     signIn: ({ identityProviderId, email, workspaceInviteHash }) =>

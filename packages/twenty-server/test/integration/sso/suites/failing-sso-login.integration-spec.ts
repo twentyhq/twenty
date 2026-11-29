@@ -70,7 +70,7 @@ describe('SSO login should fail', () => {
     token,
   }: { token?: string } = {}) => {
     const identityProviderId = await createLocalOidcIdentityProvider({
-      localOidcIssuer,
+      issuerUrl: localOidcIssuer.issuerUrl,
       token,
     });
 
@@ -95,7 +95,7 @@ describe('SSO login should fail', () => {
     token,
   }: { token?: string } = {}) => {
     const identityProviderId = await createSelfSignedSamlIdentityProvider({
-      credentials: selfSignedSamlCredentials,
+      certificate: selfSignedSamlCredentials.certificateBody,
       token,
     });
 

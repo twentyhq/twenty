@@ -35,7 +35,7 @@ type NewcomerSignUp = {
   name: string;
   protocol: 'OIDC' | 'SAML';
   newcomerEmail: string;
-  coversRuleVariations: boolean;
+  shouldRunRuleVariations: boolean;
   createIdentityProvider: () => Promise<string>;
   signInAsNewcomer: (args: {
     identityProviderId: string;
@@ -52,8 +52,7 @@ describe('SSO sign-up should succeed', () => {
   const testIdentityProvider = getSsoTestIdentityProvider();
   let localOidcIssuer: LocalOidcIssuer;
 
-  // Rule variations run on local identity providers; one sign-up per protocol
-  // on the test identity provider checks Twenty accepts a real provider's newcomer
+  // Rule variations run locally; the test identity provider keeps one sign-up per protocol
   const newcomerSignUps: NewcomerSignUp[] = [
     ...buildLocalSsoTestProtocols({
       getLocalOidcIssuer: () => localOidcIssuer,
@@ -62,7 +61,7 @@ describe('SSO sign-up should succeed', () => {
       name: `${protocol} on a local identity provider`,
       protocol,
       newcomerEmail: LOCAL_NEWCOMER_EMAIL,
-      coversRuleVariations: true,
+      shouldRunRuleVariations: true,
       createIdentityProvider: () => createIdentityProvider(),
       signInAsNewcomer: ({ identityProviderId, workspaceInviteHash }) =>
         signIn({
@@ -78,7 +77,7 @@ describe('SSO sign-up should succeed', () => {
         name: `${protocol} on the test identity provider`,
         protocol,
         newcomerEmail: testIdentityProvider.newcomer.username,
-        coversRuleVariations: false,
+        shouldRunRuleVariations: false,
         createIdentityProvider: () => createTestIdentityProvider(),
         signInAsNewcomer: ({ identityProviderId, workspaceInviteHash }) =>
           signIn({
@@ -104,7 +103,7 @@ describe('SSO sign-up should succeed', () => {
     ({
       protocol,
       newcomerEmail,
-      coversRuleVariations,
+      shouldRunRuleVariations,
       createIdentityProvider,
       signInAsNewcomer: signInAsNewcomerWithIdentityProvider,
     }) => {
@@ -200,7 +199,7 @@ describe('SSO sign-up should succeed', () => {
         expectNewcomerInApple(await signUpAsNewcomer());
       });
 
-      if (!coversRuleVariations) {
+      if (!shouldRunRuleVariations) {
         return;
       }
 
