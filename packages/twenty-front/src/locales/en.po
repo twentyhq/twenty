@@ -2102,6 +2102,11 @@ msgstr "Action"
 msgid "Action arguments"
 msgstr "Action arguments"
 
+#. js-lingui-id: 7U5F+i
+#: src/modules/settings/applications/components/SettingsApplicationConnectionStatus.tsx
+msgid "Action needed"
+msgstr "Action needed"
+
 #. js-lingui-id: j6ogTf
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldOnClickActionForm.tsx
 msgid "Action on click"
@@ -6535,6 +6540,11 @@ msgstr "Chats"
 #: src/modules/advanced-text-editor/extensions/slash-command/DefaultSlashCommands.ts
 msgid "check"
 msgstr "check"
+
+#. js-lingui-id: Bloatr
+#: src/modules/settings/applications/components/SettingsApplicationConnectionCheckBanner.tsx
+msgid "Check again"
+msgstr "Check again"
 
 #. js-lingui-id: 10GIoH
 #: src/modules/advanced-text-editor/extensions/slash-command/DefaultSlashCommands.ts
