@@ -1,10 +1,10 @@
-import { type ApplicationHealthCheckState } from '@/settings/applications/types/ApplicationHealthCheckState';
 import { createAtomFamilyState } from '@/ui/utilities/state/jotai/utils/createAtomFamilyState';
+import { type ApplicationHealthCheckResultFieldsFragment } from '~/generated-metadata/graphql';
 
 export const connectionCheckFamilyState = createAtomFamilyState<
-  ApplicationHealthCheckState,
+  ApplicationHealthCheckResultFieldsFragment | null,
   string
 >({
   key: 'connectionCheckFamilyState',
-  defaultValue: { runId: null, result: null },
+  defaultValue: null,
 });

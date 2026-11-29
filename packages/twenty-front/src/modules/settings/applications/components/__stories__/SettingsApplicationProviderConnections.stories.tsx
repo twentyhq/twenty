@@ -8,8 +8,8 @@ import { ComponentWithRouterDecorator } from '~/testing/decorators/ComponentWith
 import { ToastDecorator } from '~/testing/decorators/ToastDecorator';
 import {
   ApplicationHealthStatus,
-  type RunConnectionCheckMutation,
-  type RunConnectionCheckMutationVariables,
+  type RunConnectionChecksMutation,
+  type RunConnectionChecksMutationVariables,
 } from '~/generated-metadata/graphql';
 
 const APPLICATION_ID = '20202020-6a7b-4c3d-8e4f-000000000101';
@@ -60,7 +60,7 @@ const HEALTHY_CONNECTION = buildConnection({
 
 const CHECK_RESULT_BY_CONNECTION_ID: Record<
   string,
-  NonNullable<RunConnectionCheckMutation['runConnectionCheck']>
+  RunConnectionChecksMutation['runConnectionChecks'][number]['result']
 > = {
   [NOT_INSTALLED_CONNECTION.id]: {
     __typename: 'ApplicationHealthCheckResult',
@@ -89,7 +89,7 @@ const CHECK_RESULT_BY_CONNECTION_ID: Record<
   },
 };
 
-const runConnectionCheckRequest = fn();
+const runConnectionChecksRequest = fn();
 
 const meta: Meta<typeof SettingsApplicationProviderConnections> = {
   title: 'Modules/Settings/Applications/SettingsApplicationProviderConnections',
@@ -118,16 +118,20 @@ const meta: Meta<typeof SettingsApplicationProviderConnections> = {
     msw: {
       handlers: [
         graphql.mutation<
-          RunConnectionCheckMutation,
-          RunConnectionCheckMutationVariables
-        >('RunConnectionCheck', ({ variables }) => {
-          runConnectionCheckRequest(variables.connectedAccountId);
+          RunConnectionChecksMutation,
+          RunConnectionChecksMutationVariables
+        >('RunConnectionChecks', () => {
+          runConnectionChecksRequest();
 
           return HttpResponse.json({
             data: {
-              runConnectionCheck:
-                CHECK_RESULT_BY_CONNECTION_ID[variables.connectedAccountId] ??
-                null,
+              runConnectionChecks: Object.entries(
+                CHECK_RESULT_BY_CONNECTION_ID,
+              ).map(([connectedAccountId, result]) => ({
+                __typename: 'ConnectionCheckResult' as const,
+                connectedAccountId,
+                result,
+              })),
             },
           });
         }),
@@ -166,15 +170,20 @@ export const WithConnectionChecks: Story = {
       'noopener,noreferrer',
     );
 
-    const checksBeforeFocus = runConnectionCheckRequest.mock.calls.length;
+    const checksBeforeCheckAgain = runConnectionChecksRequest.mock.calls.length;
 
-    window.dispatchEvent(new Event('focus'));
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Check again' }),
+    );
 
     await waitFor(() =>
-      expect(runConnectionCheckRequest.mock.calls.length).toBeGreaterThan(
-        checksBeforeFocus,
+      expect(runConnectionChecksRequest.mock.calls.length).toBe(
+        checksBeforeCheckAgain + 1,
       ),
     );
+    expect(
+      await canvas.findByRole('button', { name: 'Install on GitHub' }),
+    ).toBeVisible();
 
     openWindow.mockRestore();
   },

@@ -1,28 +1,36 @@
 import { SettingsApplicationHealthBanner } from '@/settings/applications/components/SettingsApplicationHealthBanner';
+import { useRunConnectionChecks } from '@/settings/applications/hooks/useRunConnectionChecks';
 import { connectionCheckFamilyState } from '@/settings/applications/states/connectionCheckFamilyState';
 import {
   type ConnectionCheckBannerAction,
   getConnectionCheckBanner,
 } from '@/settings/applications/utils/getConnectionCheckBanner';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
+import { useLingui } from '@lingui/react/macro';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
 import { openUrlInNewTab } from '~/utils/openUrlInNewTab';
 
 type SettingsApplicationConnectionCheckBannerProps = {
+  applicationId: string;
   connectedAccountId: string;
 };
 
 export const SettingsApplicationConnectionCheckBanner = ({
+  applicationId,
   connectedAccountId,
 }: SettingsApplicationConnectionCheckBannerProps) => {
+  const { t } = useLingui();
   const navigate = useNavigate();
-  const { result } = useAtomFamilyStateValue(
+  const { runConnectionChecks } = useRunConnectionChecks();
+  const [isWaitingForProviderFix, setIsWaitingForProviderFix] = useState(false);
+  const connectionCheck = useAtomFamilyStateValue(
     connectionCheckFamilyState,
     connectedAccountId,
   );
 
-  const connectionCheckBanner = getConnectionCheckBanner(result);
+  const connectionCheckBanner = getConnectionCheckBanner(connectionCheck);
 
   if (!isDefined(connectionCheckBanner)) {
     return null;
@@ -36,9 +44,19 @@ export const SettingsApplicationConnectionCheckBanner = ({
     }
 
     openUrlInNewTab(action.url);
+    setIsWaitingForProviderFix(true);
+  };
+
+  const handleCheckAgainClick = () => {
+    setIsWaitingForProviderFix(false);
+    runConnectionChecks(applicationId);
   };
 
   const { action } = connectionCheckBanner;
+
+  const providerAction = isDefined(action)
+    ? { label: action.label, onClick: () => handleActionClick(action) }
+    : undefined;
 
   return (
     <SettingsApplicationHealthBanner
@@ -46,9 +64,9 @@ export const SettingsApplicationConnectionCheckBanner = ({
       title={connectionCheckBanner.title}
       description={connectionCheckBanner.description}
       action={
-        isDefined(action)
-          ? { label: action.label, onClick: () => handleActionClick(action) }
-          : undefined
+        isWaitingForProviderFix
+          ? { label: t`Check again`, onClick: handleCheckAgainClick }
+          : providerAction
       }
     />
   );

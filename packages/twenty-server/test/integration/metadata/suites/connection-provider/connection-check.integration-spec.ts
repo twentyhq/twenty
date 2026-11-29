@@ -3,7 +3,7 @@ import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
 import { findConnectionProvidersByApplication } from 'test/integration/metadata/suites/connection-provider/utils/find-connection-providers-by-application.util';
-import { runConnectionCheckQueryFactory } from 'test/integration/metadata/suites/connection-provider/utils/run-connection-check-query-factory.util';
+import { runConnectionChecksQueryFactory } from 'test/integration/metadata/suites/connection-provider/utils/run-connection-checks-query-factory.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { makeMetadataApiRequestWithMemberRole } from 'test/integration/metadata/suites/utils/make-metadata-api-request-with-member-role.util';
 import { ConnectedAccountProvider } from 'twenty-shared/types';
@@ -20,8 +20,9 @@ const APP_PROVIDER_ID = uuidv4();
 const SHARED_CONNECTION_ID = uuidv4();
 const PRIVATE_CONNECTION_OF_TIM_ID = uuidv4();
 
-describe('runConnectionCheck (e2e)', () => {
+describe('runConnectionChecks (e2e)', () => {
   let applicationDbId: string;
+  let connectionProviderDbId: string;
 
   const insertConnection = async ({
     id,
@@ -91,6 +92,7 @@ describe('runConnectionCheck (e2e)', () => {
 
     assertIsDefinedOrThrow(provider);
     applicationDbId = provider.applicationId;
+    connectionProviderDbId = provider.id;
 
     await insertConnection({
       id: SHARED_CONNECTION_ID,
@@ -118,34 +120,48 @@ describe('runConnectionCheck (e2e)', () => {
     });
   }, 120000);
 
-  it('returns null when the provider declares no check', async () => {
-    const response = await makeMetadataApiRequest(
-      runConnectionCheckQueryFactory({
-        input: { connectedAccountId: SHARED_CONNECTION_ID },
-      }),
-    );
+  const runConnectionChecks = () =>
+    runConnectionChecksQueryFactory({
+      input: { applicationId: applicationDbId },
+    });
+
+  it('returns no result when no provider declares a check', async () => {
+    const response = await makeMetadataApiRequest(runConnectionChecks());
 
     expect(response.body.errors).toBeUndefined();
-    expect(response.body.data.runConnectionCheck).toBeNull();
+    expect(response.body.data.runConnectionChecks).toEqual([]);
   });
 
-  it("answers NOT_FOUND for another member's private connection", async () => {
-    const response = await makeMetadataApiRequest(
-      runConnectionCheckQueryFactory({
-        input: { connectedAccountId: PRIVATE_CONNECTION_OF_TIM_ID },
-      }),
-    );
+  describe('when the provider declares a check', () => {
+    // The referenced function does not exist, so every check reads as unknown.
+    beforeAll(async () => {
+      await globalThis.testDataSource.query(
+        `UPDATE core."connectionProvider"
+            SET "checkConnectionLogicFunctionUniversalIdentifier" = $1
+          WHERE id = $2`,
+        [uuidv4(), connectionProviderDbId],
+      );
+    });
 
-    expect(response.body.errors?.[0]?.extensions?.code).toBe('NOT_FOUND');
-  });
+    it("checks the shared connection but not another member's private one", async () => {
+      const response = await makeMetadataApiRequest(runConnectionChecks());
 
-  it('answers FORBIDDEN to a member without the Workspace Apps permission on a shared connection', async () => {
-    const response = await makeMetadataApiRequestWithMemberRole(
-      runConnectionCheckQueryFactory({
-        input: { connectedAccountId: SHARED_CONNECTION_ID },
-      }),
-    );
+      expect(response.body.errors).toBeUndefined();
+      expect(response.body.data.runConnectionChecks).toEqual([
+        {
+          connectedAccountId: SHARED_CONNECTION_ID,
+          result: { status: 'UNKNOWN' },
+        },
+      ]);
+    });
 
-    expect(response.body.errors?.[0]?.extensions?.code).toBe('FORBIDDEN');
+    it('leaves out the shared connection for a member without the Workspace Apps permission', async () => {
+      const response = await makeMetadataApiRequestWithMemberRole(
+        runConnectionChecks(),
+      );
+
+      expect(response.body.errors).toBeUndefined();
+      expect(response.body.data.runConnectionChecks).toEqual([]);
+    });
   });
 });

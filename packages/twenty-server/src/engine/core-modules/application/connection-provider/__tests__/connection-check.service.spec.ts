@@ -11,21 +11,14 @@ import { ThrottlerService } from 'src/engine/core-modules/throttler/throttler.se
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 
 const WORKSPACE_ID = 'workspace-id';
+const APPLICATION_ID = 'application-id';
 const USER_ID = 'user-id';
 const USER_WORKSPACE_ID = 'user-workspace-id';
-const CONNECTED_ACCOUNT_ID = 'connected-account-id';
-
-const CONNECTED_ACCOUNT = {
-  id: CONNECTED_ACCOUNT_ID,
-  connectionProviderId: 'connection-provider-id',
-  scope: 'USER',
-  authFailedAt: null,
-};
 
 const PROVIDER = {
   id: 'connection-provider-id',
   name: 'github-user',
-  applicationId: 'application-id',
+  applicationId: APPLICATION_ID,
   checkConnectionLogicFunctionUniversalIdentifier: 'check-function-id',
   oauthConfig: {
     authorizationEndpoint: 'https://github.com/login/oauth/authorize',
@@ -35,17 +28,29 @@ const PROVIDER = {
   oauthDiscoveryConfig: null,
 };
 
+const OWN_CONNECTION = {
+  id: 'own-connection-id',
+  connectionProviderId: PROVIDER.id,
+  scope: 'USER',
+};
+
+const SHARED_CONNECTION = {
+  id: 'shared-connection-id',
+  connectionProviderId: PROVIDER.id,
+  scope: 'WORKSPACE',
+};
+
 describe('ConnectionCheckService', () => {
   let service: ConnectionCheckService;
-  const findOne = jest.fn();
-  const findOneByIdOrThrow = jest.fn();
-  const validateCallerCanManageConnection = jest.fn();
+  const find = jest.fn();
+  const findManyWithConnectionCheckByApplication = jest.fn();
+  const canCallerManageConnection = jest.fn();
   const runCheckConnection = jest.fn();
   const tokenBucketThrottleOrThrow = jest.fn();
 
-  const run = () =>
-    service.run({
-      connectedAccountId: CONNECTED_ACCOUNT_ID,
+  const runForApplication = () =>
+    service.runForApplication({
+      applicationId: APPLICATION_ID,
       workspaceId: WORKSPACE_ID,
       userId: USER_ID,
       userWorkspaceId: USER_WORKSPACE_ID,
@@ -53,23 +58,25 @@ describe('ConnectionCheckService', () => {
 
   beforeEach(async () => {
     jest.resetAllMocks();
-    findOne.mockResolvedValue(CONNECTED_ACCOUNT);
-    findOneByIdOrThrow.mockResolvedValue(PROVIDER);
+    findManyWithConnectionCheckByApplication.mockResolvedValue([PROVIDER]);
+    find.mockResolvedValue([OWN_CONNECTION]);
+    canCallerManageConnection.mockResolvedValue(true);
+    runCheckConnection.mockResolvedValue({ status: 'OK' });
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         ConnectionCheckService,
         {
           provide: getRepositoryToken(ConnectedAccountEntity),
-          useValue: { findOne },
+          useValue: { find },
         },
         {
           provide: ConnectionProviderService,
-          useValue: { findOneByIdOrThrow },
+          useValue: { findManyWithConnectionCheckByApplication },
         },
         {
           provide: AppConnectionAccessService,
-          useValue: { validateCallerCanManageConnection },
+          useValue: { canCallerManageConnection },
         },
         {
           provide: ConnectionProviderLifecycleHookService,
@@ -82,77 +89,98 @@ describe('ConnectionCheckService', () => {
     service = module.get(ConnectionCheckService);
   });
 
-  it('runs the check as the requesting member and returns its result', async () => {
-    runCheckConnection.mockResolvedValue({
-      status: 'WARNING',
-      title: 'GitHub is not installed on any of your accounts',
-      action: {
-        label: 'Install on GitHub',
-        location: 'https://github.com/apps/twenty/installations/new',
-      },
-    });
+  it("runs each connection's check as the requesting member in one call", async () => {
+    find.mockResolvedValue([OWN_CONNECTION, SHARED_CONNECTION]);
+    runCheckConnection.mockImplementation(({ connectedAccountId }) =>
+      connectedAccountId === OWN_CONNECTION.id
+        ? {
+            status: 'WARNING',
+            title: 'GitHub is not installed on any of your accounts',
+            action: {
+              label: 'Install on GitHub',
+              location: 'https://github.com/apps/twenty/installations/new',
+            },
+          }
+        : { status: 'OK' },
+    );
 
-    await expect(run()).resolves.toEqual({
-      status: ApplicationHealthStatus.WARNING,
-      title: 'GitHub is not installed on any of your accounts',
-      description: null,
-      action: {
-        label: 'Install on GitHub',
-        location: 'https://github.com/apps/twenty/installations/new',
+    await expect(runForApplication()).resolves.toEqual([
+      {
+        connectedAccountId: OWN_CONNECTION.id,
+        result: {
+          status: ApplicationHealthStatus.WARNING,
+          title: 'GitHub is not installed on any of your accounts',
+          description: null,
+          action: {
+            label: 'Install on GitHub',
+            location: 'https://github.com/apps/twenty/installations/new',
+          },
+        },
       },
-    });
+      {
+        connectedAccountId: SHARED_CONNECTION.id,
+        result: {
+          status: ApplicationHealthStatus.OK,
+          title: null,
+          description: null,
+          action: null,
+        },
+      },
+    ]);
     expect(runCheckConnection).toHaveBeenCalledWith(
       expect.objectContaining({
-        connectedAccountId: CONNECTED_ACCOUNT_ID,
+        connectedAccountId: OWN_CONNECTION.id,
         userId: USER_ID,
         userWorkspaceId: USER_WORKSPACE_ID,
       }),
     );
-    expect(validateCallerCanManageConnection).toHaveBeenCalledWith({
-      isWorkspaceShared: false,
-      workspaceId: WORKSPACE_ID,
-      userWorkspaceId: USER_WORKSPACE_ID,
-    });
+    expect(tokenBucketThrottleOrThrow).toHaveBeenCalledTimes(1);
   });
 
-  it('refuses a connection the member cannot see', async () => {
-    findOne.mockResolvedValue(null);
-
-    await expect(run()).rejects.toThrow(
-      `Connection ${CONNECTED_ACCOUNT_ID} not found`,
+  it('leaves out shared connections the member cannot manage', async () => {
+    find.mockResolvedValue([OWN_CONNECTION, SHARED_CONNECTION]);
+    canCallerManageConnection.mockImplementation(
+      async ({ isWorkspaceShared }) => !isWorkspaceShared,
     );
-    expect(runCheckConnection).not.toHaveBeenCalled();
+
+    const results = await runForApplication();
+
+    expect(results.map(({ connectedAccountId }) => connectedAccountId)).toEqual(
+      [OWN_CONNECTION.id],
+    );
+    expect(runCheckConnection).toHaveBeenCalledTimes(1);
   });
 
-  it('skips a connection that already needs reconnecting', async () => {
-    findOne.mockResolvedValue({
-      ...CONNECTED_ACCOUNT,
-      authFailedAt: new Date(),
-    });
+  it('returns nothing and spends no rate limit when no provider declares a check', async () => {
+    findManyWithConnectionCheckByApplication.mockResolvedValue([]);
 
-    await expect(run()).resolves.toBeNull();
-    expect(runCheckConnection).not.toHaveBeenCalled();
-  });
-
-  it('returns null when the provider declares no check', async () => {
-    findOneByIdOrThrow.mockResolvedValue({
-      ...PROVIDER,
-      checkConnectionLogicFunctionUniversalIdentifier: null,
-    });
-
-    await expect(run()).resolves.toBeNull();
+    await expect(runForApplication()).resolves.toEqual([]);
+    expect(find).not.toHaveBeenCalled();
     expect(tokenBucketThrottleOrThrow).not.toHaveBeenCalled();
+  });
+
+  it('returns nothing and spends no rate limit when the member has no checkable connection', async () => {
+    find.mockResolvedValue([]);
+
+    await expect(runForApplication()).resolves.toEqual([]);
+    expect(tokenBucketThrottleOrThrow).not.toHaveBeenCalled();
+    expect(runCheckConnection).not.toHaveBeenCalled();
   });
 
   it('reads a failed or malformed check as unknown', async () => {
     runCheckConnection.mockResolvedValue(undefined);
 
-    await expect(run()).resolves.toEqual({
-      status: ApplicationHealthStatus.UNKNOWN,
-      title: null,
-      description: null,
-      action: null,
-    });
+    await expect(runForApplication()).resolves.toEqual([
+      {
+        connectedAccountId: OWN_CONNECTION.id,
+        result: {
+          status: ApplicationHealthStatus.UNKNOWN,
+          title: null,
+          description: null,
+          action: null,
+        },
+      },
+    ]);
   });
 
   it('drops an action that leaves for a host the provider does not own', async () => {
@@ -162,6 +190,8 @@ describe('ConnectionCheckService', () => {
       action: { label: 'Fix', location: 'https://evil.example/fix' },
     });
 
-    await expect(run()).resolves.toMatchObject({ action: null });
+    const [connectionCheck] = await runForApplication();
+
+    expect(connectionCheck.result.action).toBeNull();
   });
 });

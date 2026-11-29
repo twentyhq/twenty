@@ -1761,6 +1761,12 @@ export type ConnectedImapSmtpCaldavAccount = {
   userWorkspaceId: Scalars['UUID']['output'];
 };
 
+export type ConnectionCheckResult = {
+  __typename?: 'ConnectionCheckResult';
+  connectedAccountId: Scalars['UUID']['output'];
+  result: ApplicationHealthCheckResult;
+};
+
 export type ConnectionParametersInput = {
   connectionSecurity?: InputMaybe<EmailConnectionSecurity>;
   host: Scalars['String']['input'];
@@ -4000,7 +4006,7 @@ export type Mutation = {
   rotateApplicationRegistrationClientSecret: RotateClientSecret;
   runAgent: RunAgentResult;
   runApplicationHealthCheck?: Maybe<ApplicationHealthCheckResult>;
-  runConnectionCheck?: Maybe<ApplicationHealthCheckResult>;
+  runConnectionChecks: Array<ConnectionCheckResult>;
   runMyApplicationHealthCheck?: Maybe<ApplicationHealthCheckResult>;
   saveImapSmtpCaldavAccount: ImapSmtpCaldavConnectionSuccess;
   sendAppChannelMessage: SendAppChannelMessageOutput;
@@ -5079,8 +5085,8 @@ export type MutationRunApplicationHealthCheckArgs = {
 };
 
 
-export type MutationRunConnectionCheckArgs = {
-  connectedAccountId: Scalars['UUID']['input'];
+export type MutationRunConnectionChecksArgs = {
+  applicationId: Scalars['UUID']['input'];
 };
 
 

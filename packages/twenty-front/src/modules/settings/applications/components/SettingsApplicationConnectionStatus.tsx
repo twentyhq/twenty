@@ -18,7 +18,7 @@ export const SettingsApplicationConnectionStatus = ({
   connection,
 }: SettingsApplicationConnectionStatusProps) => {
   const { t } = useLingui();
-  const { result: connectionCheckResult } = useAtomFamilyStateValue(
+  const connectionCheck = useAtomFamilyStateValue(
     connectionCheckFamilyState,
     connection.id,
   );
@@ -32,14 +32,14 @@ export const SettingsApplicationConnectionStatus = ({
   }
 
   if (
-    connectionCheckResult?.status === ApplicationHealthStatus.WARNING ||
-    connectionCheckResult?.status === ApplicationHealthStatus.ERROR
+    connectionCheck?.status === ApplicationHealthStatus.WARNING ||
+    connectionCheck?.status === ApplicationHealthStatus.ERROR
   ) {
     return (
-      <Tooltip content={connectionCheckResult.title ?? undefined}>
+      <Tooltip content={connectionCheck.title ?? undefined}>
         <Status
           color={
-            connectionCheckResult.status === ApplicationHealthStatus.ERROR
+            connectionCheck.status === ApplicationHealthStatus.ERROR
               ? 'red'
               : 'orange'
           }

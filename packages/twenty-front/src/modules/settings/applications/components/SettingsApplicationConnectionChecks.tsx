@@ -1,8 +1,8 @@
 import { type ConnectedAccount } from '@/accounts/types/ConnectedAccount';
 import { SettingsApplicationConnectionCheckBanner } from '@/settings/applications/components/SettingsApplicationConnectionCheckBanner';
-import { SettingsApplicationConnectionCheckEffect } from '@/settings/applications/components/SettingsApplicationConnectionCheckEffect';
+import { SettingsApplicationConnectionChecksEffect } from '@/settings/applications/components/SettingsApplicationConnectionChecksEffect';
 import { styled } from '@linaria/react';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 const StyledBanners = styled.div`
@@ -16,11 +16,13 @@ const StyledBanners = styled.div`
 `;
 
 type SettingsApplicationConnectionChecksProps = {
+  applicationId: string;
   connections: Pick<ConnectedAccount, 'id' | 'authFailedAt' | 'archivedAt'>[];
   hasConnectionCheck: boolean;
 };
 
 export const SettingsApplicationConnectionChecks = ({
+  applicationId,
   connections,
   hasConnectionCheck,
 }: SettingsApplicationConnectionChecksProps) => {
@@ -33,18 +35,20 @@ export const SettingsApplicationConnectionChecks = ({
       !isDefined(connection.authFailedAt) && !isDefined(connection.archivedAt),
   );
 
+  if (!isNonEmptyArray(checkableConnections)) {
+    return null;
+  }
+
   return (
     <>
-      {checkableConnections.map((connection) => (
-        <SettingsApplicationConnectionCheckEffect
-          key={connection.id}
-          connectedAccountId={connection.id}
-        />
-      ))}
+      <SettingsApplicationConnectionChecksEffect
+        applicationId={applicationId}
+      />
       <StyledBanners>
         {checkableConnections.map((connection) => (
           <SettingsApplicationConnectionCheckBanner
             key={connection.id}
+            applicationId={applicationId}
             connectedAccountId={connection.id}
           />
         ))}

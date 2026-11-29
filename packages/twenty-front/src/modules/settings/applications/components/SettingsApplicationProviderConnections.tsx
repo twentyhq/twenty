@@ -32,6 +32,7 @@ export const SettingsApplicationProviderConnections = ({
     return (
       <>
         <SettingsApplicationConnectionChecks
+          applicationId={applicationId}
           connections={connections}
           hasConnectionCheck={connectionProvider.hasConnectionCheck}
         />
