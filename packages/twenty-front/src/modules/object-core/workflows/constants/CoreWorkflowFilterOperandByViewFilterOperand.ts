@@ -14,6 +14,7 @@ export const CORE_WORKFLOW_FILTER_OPERAND_BY_VIEW_FILTER_OPERAND: Partial<
   [ViewFilterOperand.IS_NOT_EMPTY]: CoreWorkflowFilterOperand.IS_NOT_EMPTY,
   [ViewFilterOperand.IS_BEFORE]: CoreWorkflowFilterOperand.IS_BEFORE,
   [ViewFilterOperand.IS_AFTER]: CoreWorkflowFilterOperand.IS_AFTER,
+  [ViewFilterOperand.IS_BETWEEN]: CoreWorkflowFilterOperand.IS_BETWEEN,
   [ViewFilterOperand.IS_IN_PAST]: CoreWorkflowFilterOperand.IS_IN_PAST,
   [ViewFilterOperand.IS_IN_FUTURE]: CoreWorkflowFilterOperand.IS_IN_FUTURE,
   [ViewFilterOperand.IS_TODAY]: CoreWorkflowFilterOperand.IS_TODAY,

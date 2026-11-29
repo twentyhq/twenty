@@ -55,6 +55,7 @@ import {
 } from '@/utils';
 import { convertCurrencyAmountToCurrencyMicros } from '@/utils/currency/convertCurrencyAmountToCurrencyMicros';
 import { arrayOfStringsOrVariablesSchema } from '@/utils/filter/utils/validation-schemas/arrayOfStringsOrVariablesSchema';
+import { dateRangeFilterValueSchema } from '@/utils/filter/utils/validation-schemas/dateRangeFilterValueSchema';
 import {
   actorSourceFilterValueSchema,
   booleanFilterValueSchema,
@@ -418,6 +419,33 @@ const buildDirectFieldGqlOperationFilter = ({
         };
       }
 
+      if (recordFilter.operand === RecordFilterOperand.IS_BETWEEN) {
+        const dateRange = dateRangeFilterValueSchema.safeParse(
+          recordFilter.value,
+        );
+
+        if (!dateRange.success) {
+          throw new Error(
+            `Cannot parse date range filter : "${recordFilter.value}"`,
+          );
+        }
+
+        return {
+          and: [
+            {
+              [fieldMetadataItem.name]: {
+                gte: dateRange.data.start.toString(),
+              } as DateFilter,
+            },
+            {
+              [fieldMetadataItem.name]: {
+                lt: dateRange.data.end.add({ days: 1 }).toString(),
+              } as DateFilter,
+            },
+          ],
+        };
+      }
+
       const operandIsTakingNowAsReference =
         recordFilter.operand === RecordFilterOperand.IS_TODAY ||
         recordFilter.operand === RecordFilterOperand.IS_IN_PAST ||
@@ -528,6 +556,42 @@ const buildDirectFieldGqlOperationFilter = ({
             {
               [fieldMetadataItem.name]: {
                 lt: end.toInstant().toString(),
+              } as DateTimeFilter,
+            },
+          ],
+        };
+      }
+
+      if (recordFilter.operand === RecordFilterOperand.IS_BETWEEN) {
+        const dateRange = dateRangeFilterValueSchema.safeParse(
+          recordFilter.value,
+        );
+
+        if (!dateRange.success) {
+          throw new Error(
+            `Cannot parse date range filter : "${recordFilter.value}"`,
+          );
+        }
+
+        const timeZone = filterValueDependencies.timeZone ?? 'UTC';
+
+        return {
+          and: [
+            {
+              [fieldMetadataItem.name]: {
+                gte: dateRange.data.start
+                  .toZonedDateTime(timeZone)
+                  .toInstant()
+                  .toString(),
+              } as DateTimeFilter,
+            },
+            {
+              [fieldMetadataItem.name]: {
+                lt: dateRange.data.end
+                  .add({ days: 1 })
+                  .toZonedDateTime(timeZone)
+                  .toInstant()
+                  .toString(),
               } as DateTimeFilter,
             },
           ],

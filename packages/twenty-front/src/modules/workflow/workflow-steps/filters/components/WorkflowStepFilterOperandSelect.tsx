@@ -1,4 +1,5 @@
 import { DEFAULT_ADVANCED_FILTER_DROPDOWN_SIDE_OFFSET } from '@/object-record/advanced-filter/constants/DefaultAdvancedFilterDropdownSideOffset';
+import { getDateRangeFilterValueFromDateFilterValue } from '@/object-record/object-filter-dropdown/utils/getDateRangeFilterValueFromDateFilterValue';
 import { getOperandLabel } from '@/object-record/object-filter-dropdown/utils/getOperandLabel';
 import { useGetRelativeDateFilterWithUserTimezone } from '@/object-record/record-filter/hooks/useGetRelativeDateFilterWithUserTimezone';
 import { Select } from '@/ui/input/components/Select';
@@ -11,6 +12,7 @@ import { getStepFilterOperands } from '@/workflow/workflow-steps/filters/utils/g
 import { useContext } from 'react';
 import { DEFAULT_RELATIVE_DATE_FILTER_VALUE } from 'twenty-shared/constants';
 import { ViewFilterOperand, type StepFilter } from 'twenty-shared/types';
+import { stringifyDateRangeFilterValue } from 'twenty-shared/utils';
 
 type WorkflowStepFilterOperandSelectProps = {
   stepFilter: StepFilter;
@@ -46,6 +48,22 @@ export const WorkflowStepFilterOperandSelect = ({
           ...stepFilter,
           operand,
           value: JSON.stringify(newRelativeDateFilter),
+        },
+      });
+      return;
+    }
+
+    if (operand === ViewFilterOperand.IS_BETWEEN) {
+      upsertStepFilterSettings({
+        stepFilterToUpsert: {
+          ...stepFilter,
+          operand,
+          value: stringifyDateRangeFilterValue(
+            getDateRangeFilterValueFromDateFilterValue({
+              value: undefined,
+              timeZone: WORKFLOW_TIMEZONE,
+            }),
+          ),
         },
       });
       return;

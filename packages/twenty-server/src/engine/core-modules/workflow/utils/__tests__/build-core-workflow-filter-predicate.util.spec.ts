@@ -12,6 +12,7 @@ import {
 } from 'src/engine/core-modules/workflow/utils/build-core-workflow-filter-predicate.util';
 import { computeCoreWorkflowStatuses } from 'src/engine/core-modules/workflow/utils/compute-core-workflow-statuses.util';
 
+const DATE_RANGE_FILTER_VALUE = '{"start":"2026-08-30","end":"2026-08-31"}';
 const RELATIVE_DATE_FILTER_VALUE = JSON.stringify({
   direction: 'PAST',
   amount: 3,
@@ -304,6 +305,42 @@ describe('buildCoreWorkflowFilterPredicate', () => {
       ).toBe(false);
     });
 
+    it('should include both days of an IS_BETWEEN range in the rule time zone', () => {
+      const predicate = buildPredicate([
+        {
+          fieldKey: CoreWorkflowFilterFieldKey.UPDATED_AT,
+          operand: CoreWorkflowFilterOperand.IS_BETWEEN,
+          value: '{"start":"2026-08-30","end":"2026-08-31"}',
+          timezone: 'Europe/Paris',
+        },
+      ]);
+
+      expect(
+        predicate(buildCandidate({ updatedAt: '2026-08-29T22:00:00.000Z' })),
+      ).toBe(true);
+      expect(
+        predicate(buildCandidate({ updatedAt: '2026-08-31T21:59:59.999Z' })),
+      ).toBe(true);
+      expect(
+        predicate(buildCandidate({ updatedAt: '2026-08-29T21:59:59.999Z' })),
+      ).toBe(false);
+      expect(
+        predicate(buildCandidate({ updatedAt: '2026-08-31T22:00:00.000Z' })),
+      ).toBe(false);
+    });
+
+    it('should reject an IS_BETWEEN value that is not a date range', () => {
+      expect(() =>
+        buildPredicate([
+          {
+            fieldKey: CoreWorkflowFilterFieldKey.UPDATED_AT,
+            operand: CoreWorkflowFilterOperand.IS_BETWEEN,
+            value: '2026-08-31',
+          },
+        ]),
+      ).toThrow('requires a date range value');
+    });
+
     it('should compare against the given instant for IS_BEFORE and IS_AFTER', () => {
       const isBeforePredicate = buildPredicate([
         {
@@ -517,6 +554,7 @@ describe('buildCoreWorkflowFilterPredicate', () => {
         CoreWorkflowFilterOperand.IS,
         CoreWorkflowFilterOperand.IS_BEFORE,
         CoreWorkflowFilterOperand.IS_AFTER,
+        CoreWorkflowFilterOperand.IS_BETWEEN,
         CoreWorkflowFilterOperand.IS_IN_PAST,
         CoreWorkflowFilterOperand.IS_IN_FUTURE,
         CoreWorkflowFilterOperand.IS_TODAY,
@@ -540,7 +578,9 @@ describe('buildCoreWorkflowFilterPredicate', () => {
         const value =
           operand === CoreWorkflowFilterOperand.IS_RELATIVE
             ? RELATIVE_DATE_FILTER_VALUE
-            : VALUE_BY_FIELD_KEY[fieldKey];
+            : operand === CoreWorkflowFilterOperand.IS_BETWEEN
+              ? DATE_RANGE_FILTER_VALUE
+              : VALUE_BY_FIELD_KEY[fieldKey];
         const build = () => buildPredicate([{ fieldKey, operand, value }]);
 
         if (SUPPORTED_OPERANDS_BY_FIELD_KEY[fieldKey].includes(operand)) {
