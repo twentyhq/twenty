@@ -1862,7 +1862,7 @@ msgstr "ワークフローを開始した人のためにフォームが開き、
 #. js-lingui-id: y5w+uj
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
 msgid "A formula that aggregates related records must be stored"
-msgstr ""
+msgstr "関連レコードを集計する数式は保存する必要があります"
 
 #. js-lingui-id: 8fNMpo
 #: src/modules/activities/emails/components/ChatThreadComposer.tsx
@@ -1912,7 +1912,7 @@ msgstr "保存された数式は \"{path}\" を読み取れません"
 #. js-lingui-id: kUi9PS
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
 msgid "A stored formula cannot read \"{path}\". Read it from a live formula instead."
-msgstr ""
+msgstr "保存された数式では「{path}」を読み取れません。代わりにライブ数式から読み取ってください。"
 
 #. js-lingui-id: yfuxL8
 #: src/modules/page-layout/widgets/call-recording/utils/getCallRecordingStatusDisplayConfiguration.ts
@@ -2115,7 +2115,7 @@ msgstr "アクション引数"
 #. js-lingui-id: 7U5F+i
 #: src/modules/settings/applications/components/SettingsApplicationConnectionStatus.tsx
 msgid "Action needed"
-msgstr ""
+msgstr "対応が必要です"
 
 #. js-lingui-id: j6ogTf
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldOnClickActionForm.tsx
@@ -3287,7 +3287,7 @@ msgstr "集計チャート"
 #. js-lingui-id: Iqhast
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Aggregates related records, so it is always stored and updated in the background"
-msgstr ""
+msgstr "関連レコードを集計するため、常に保存され、バックグラウンドで更新されます"
 
 #. js-lingui-id: jsQZMk
 #: src/modules/navigation/hooks/useNavigationDrawerTabs.ts
@@ -6559,7 +6559,7 @@ msgstr "次を確認してください"
 #. js-lingui-id: Bloatr
 #: src/modules/settings/applications/components/SettingsApplicationConnectionCheckBanner.tsx
 msgid "Check again"
-msgstr ""
+msgstr "もう一度確認"
 
 #. js-lingui-id: 10GIoH
 #: src/modules/advanced-text-editor/extensions/slash-command/DefaultSlashCommands.ts
@@ -7580,7 +7580,7 @@ msgstr "メールを作成"
 #. js-lingui-id: SmDRm6
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Computation"
-msgstr ""
+msgstr "計算"
 
 #. js-lingui-id: LzmTuU
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
@@ -7610,7 +7610,7 @@ msgstr "算出日時"
 #. js-lingui-id: ar9eMS
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Computed on every read; other formulas cannot read it"
-msgstr ""
+msgstr "読み取りのたびに計算されます。他の数式からは読み取れません"
 
 #. js-lingui-id: wpT1VN
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
@@ -29566,7 +29566,7 @@ msgstr "完全なURLまたはドメインのみを保存"
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Store the value"
-msgstr ""
+msgstr "値を保存"
 
 #. js-lingui-id: GGiaAW
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
@@ -33230,7 +33230,7 @@ msgstr "更新されたフィールド"
 #. js-lingui-id: FTaApt
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Updated in the background; other formulas can read it"
-msgstr ""
+msgstr "バックグラウンドで更新されます。他の数式から読み取れます"
 
 #. js-lingui-id: xuCD/Q
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
@@ -34791,7 +34791,7 @@ msgstr "キーが無効になる時期"
 #. js-lingui-id: Ouvq7a
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "When the value of this formula is computed"
-msgstr ""
+msgstr "この数式の値を計算するタイミング"
 
 #. js-lingui-id: kKHjOh
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts

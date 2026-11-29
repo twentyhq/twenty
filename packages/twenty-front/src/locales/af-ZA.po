@@ -1862,7 +1862,7 @@ msgstr "'n Vorm maak oop vir die persoon wat die werksvloei begin en word dadeli
 #. js-lingui-id: y5w+uj
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
 msgid "A formula that aggregates related records must be stored"
-msgstr ""
+msgstr "’n Formule wat verwante rekords saamvoeg, moet gestoor word"
 
 #. js-lingui-id: 8fNMpo
 #: src/modules/activities/emails/components/ChatThreadComposer.tsx
@@ -1912,7 +1912,7 @@ msgstr "'n Gestoorde formule kan nie \"{path}\" lees nie"
 #. js-lingui-id: kUi9PS
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
 msgid "A stored formula cannot read \"{path}\". Read it from a live formula instead."
-msgstr ""
+msgstr "’n Gestoorde formule kan nie \"{path}\" lees nie. Lees dit eerder vanaf ’n regstreekse formule."
 
 #. js-lingui-id: yfuxL8
 #: src/modules/page-layout/widgets/call-recording/utils/getCallRecordingStatusDisplayConfiguration.ts
@@ -2115,7 +2115,7 @@ msgstr "Aksieargumente"
 #. js-lingui-id: 7U5F+i
 #: src/modules/settings/applications/components/SettingsApplicationConnectionStatus.tsx
 msgid "Action needed"
-msgstr ""
+msgstr "Aksie nodig"
 
 #. js-lingui-id: j6ogTf
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldOnClickActionForm.tsx
@@ -3287,7 +3287,7 @@ msgstr ""
 #. js-lingui-id: Iqhast
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Aggregates related records, so it is always stored and updated in the background"
-msgstr ""
+msgstr "Voeg verwante rekords saam, dus word dit altyd gestoor en in die agtergrond bygewerk"
 
 #. js-lingui-id: jsQZMk
 #: src/modules/navigation/hooks/useNavigationDrawerTabs.ts
@@ -6559,7 +6559,7 @@ msgstr "kontroleer"
 #. js-lingui-id: Bloatr
 #: src/modules/settings/applications/components/SettingsApplicationConnectionCheckBanner.tsx
 msgid "Check again"
-msgstr ""
+msgstr "Kontroleer weer"
 
 #. js-lingui-id: 10GIoH
 #: src/modules/advanced-text-editor/extensions/slash-command/DefaultSlashCommands.ts
@@ -7580,7 +7580,7 @@ msgstr "Stel e-pos op"
 #. js-lingui-id: SmDRm6
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Computation"
-msgstr ""
+msgstr "Berekening"
 
 #. js-lingui-id: LzmTuU
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
@@ -7610,7 +7610,7 @@ msgstr "Bereken op"
 #. js-lingui-id: ar9eMS
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Computed on every read; other formulas cannot read it"
-msgstr ""
+msgstr "Word by elke lees bereken; ander formules kan dit nie lees nie"
 
 #. js-lingui-id: wpT1VN
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
@@ -29566,7 +29566,7 @@ msgstr "Stoor die volledige URL of net die domein"
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Store the value"
-msgstr ""
+msgstr "Stoor die waarde"
 
 #. js-lingui-id: GGiaAW
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
@@ -33230,7 +33230,7 @@ msgstr "Bygewerkte velde"
 #. js-lingui-id: FTaApt
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Updated in the background; other formulas can read it"
-msgstr ""
+msgstr "Word in die agtergrond opgedateer; ander formules kan dit lees"
 
 #. js-lingui-id: xuCD/Q
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
@@ -34791,7 +34791,7 @@ msgstr "Wanneer die sleutel gedeaktiveer sal word"
 #. js-lingui-id: Ouvq7a
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "When the value of this formula is computed"
-msgstr ""
+msgstr "Wanneer die waarde van hierdie formule bereken word"
 
 #. js-lingui-id: kKHjOh
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
