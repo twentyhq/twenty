@@ -1859,10 +1859,10 @@ msgstr "Se abre un formulario para la persona que inicia el flujo de trabajo y s
 msgid "A form opens for the person who launches the workflow and is filled in on the spot. With this trigger, it only shows in the workflow run. To ask someone for an answer or an approval in their inbox, use a Send to Inbox step instead."
 msgstr "Se abre un formulario para la persona que inicia el flujo de trabajo y se completa en el momento. Con este desencadenante, solo se muestra en la ejecución del flujo de trabajo. Para pedir a alguien una respuesta o una aprobación en su bandeja de entrada, usa en su lugar un paso Enviar a la bandeja de entrada."
 
-#. js-lingui-id: QbGaDs
+#. js-lingui-id: y5w+uj
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
-msgid "A formula that aggregates related records is stored, so it cannot read \"{path}\". Aggregate in this field and read it from another formula."
-msgstr "Una fórmula que agrega registros relacionados se almacena, por lo que no puede leer \"{path}\". Agregue en este campo y léalo desde otra fórmula."
+msgid "A formula that aggregates related records must be stored"
+msgstr ""
 
 #. js-lingui-id: 8fNMpo
 #: src/modules/activities/emails/components/ChatThreadComposer.tsx
@@ -1908,6 +1908,11 @@ msgstr "Debe seleccionar un rol para la clave API"
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
 msgid "A stored formula cannot read \"{path}\""
 msgstr "Una fórmula almacenada no puede leer \"{path}\""
+
+#. js-lingui-id: kUi9PS
+#: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
+msgid "A stored formula cannot read \"{path}\". Read it from a live formula instead."
+msgstr ""
 
 #. js-lingui-id: yfuxL8
 #: src/modules/page-layout/widgets/call-recording/utils/getCallRecordingStatusDisplayConfiguration.ts
@@ -2106,6 +2111,11 @@ msgstr "Acción"
 #: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowSendChatMessageToolArguments.tsx
 msgid "Action arguments"
 msgstr "Argumentos de la acción"
+
+#. js-lingui-id: 7U5F+i
+#: src/modules/settings/applications/components/SettingsApplicationConnectionStatus.tsx
+msgid "Action needed"
+msgstr ""
 
 #. js-lingui-id: j6ogTf
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldOnClickActionForm.tsx
@@ -3272,6 +3282,11 @@ msgstr "Agregar"
 #: src/modules/page-layout/utils/getWidgetTitle.ts
 #: src/modules/side-panel/pages/page-layout/constants/GraphTypeInformation.ts
 msgid "Aggregate Chart"
+msgstr ""
+
+#. js-lingui-id: Iqhast
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "Aggregates related records, so it is always stored and updated in the background"
 msgstr ""
 
 #. js-lingui-id: jsQZMk
@@ -6541,6 +6556,11 @@ msgstr "Chats"
 msgid "check"
 msgstr "revise"
 
+#. js-lingui-id: Bloatr
+#: src/modules/settings/applications/components/SettingsApplicationConnectionCheckBanner.tsx
+msgid "Check again"
+msgstr ""
+
 #. js-lingui-id: 10GIoH
 #: src/modules/advanced-text-editor/extensions/slash-command/DefaultSlashCommands.ts
 msgid "Check List"
@@ -7557,6 +7577,11 @@ msgstr "Vista previa del componente con datos de ejemplo"
 msgid "Compose email"
 msgstr "Redactar correo electrónico"
 
+#. js-lingui-id: SmDRm6
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "Computation"
+msgstr ""
+
 #. js-lingui-id: LzmTuU
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
 msgid "Compute the amount from other fields, in micros: 1 unit is 1,000,000. Leave empty to enter values by hand."
@@ -7581,6 +7606,11 @@ msgstr "Calcule este campo a partir de otros campos. La fórmula debe devolver u
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminWorkspacesStatusSummaryCard.tsx
 msgid "Computed at"
 msgstr "Calculado el"
+
+#. js-lingui-id: ar9eMS
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "Computed on every read; other formulas cannot read it"
+msgstr ""
 
 #. js-lingui-id: wpT1VN
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
@@ -24839,11 +24869,6 @@ msgstr "Leer, escribir y eliminar {target}"
 msgid "Read/Edit/Delete permissions"
 msgstr "Permisos de lectura/edición/eliminación"
 
-#. js-lingui-id: +a9H8X
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaForm.tsx
-msgid "Reads related records, so the value is stored and updated in the background a few seconds after they change."
-msgstr "Lee registros relacionados, por lo que el valor se almacena y actualiza en segundo plano unos segundos después de que cambien."
-
 #. js-lingui-id: VJScHU
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingArrangementDetailsModal.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingArrangementModal.tsx
@@ -29537,6 +29562,12 @@ msgstr "Almacenamiento"
 msgid "Store the full URL or just the domain"
 msgstr "Almacenar la URL completa o solo el dominio"
 
+#. js-lingui-id: gyrwpD
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "Store the value"
+msgstr ""
+
 #. js-lingui-id: GGiaAW
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
 msgid "Strategy"
@@ -33198,6 +33229,11 @@ msgstr "{objectLabel} actualizado"
 msgid "Updated Fields"
 msgstr "Campos actualizados"
 
+#. js-lingui-id: FTaApt
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "Updated in the background; other formulas can read it"
+msgstr ""
+
 #. js-lingui-id: xuCD/Q
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
@@ -34753,6 +34789,11 @@ msgstr "Cuándo caducará la clave API."
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeyDetail.tsx
 msgid "When the key will be disabled"
 msgstr "Cuándo se desactivará la clave"
+
+#. js-lingui-id: Ouvq7a
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "When the value of this formula is computed"
+msgstr ""
 
 #. js-lingui-id: kKHjOh
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
