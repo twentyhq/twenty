@@ -146,11 +146,7 @@ export const startLocalOidcIssuer = async (): Promise<LocalOidcIssuer> => {
           token_type: 'Bearer',
           expires_in: 300,
           id_token: jwt.sign(
-            {
-              email,
-              email_verified: true,
-              ...(isDefined(nonce) ? { nonce } : {}),
-            },
+            { email, ...(isDefined(nonce) ? { nonce } : {}) },
             privateKey.export({ format: 'pem', type: 'pkcs1' }),
             {
               algorithm: 'RS256',
@@ -179,7 +175,6 @@ export const startLocalOidcIssuer = async (): Promise<LocalOidcIssuer> => {
         return sendJson(response, 200, {
           sub: profile.email,
           email: profile.email,
-          email_verified: true,
           ...(isDefined(profile.givenName)
             ? { given_name: profile.givenName }
             : {}),
