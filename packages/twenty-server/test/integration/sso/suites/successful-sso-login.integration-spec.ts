@@ -5,7 +5,6 @@ import { findMyConnectedAccounts } from 'test/integration/metadata/suites/connec
 import { createOneSamlIdentityProvider } from 'test/integration/metadata/suites/sso-identity-provider/utils/create-one-saml-identity-provider.util';
 import { deleteOneSsoIdentityProvider } from 'test/integration/metadata/suites/sso-identity-provider/utils/delete-one-sso-identity-provider.util';
 import { generateSelfSignedSamlCredentials } from 'test/integration/saml-callback/utils/generate-self-signed-saml-credentials.util';
-import { postSelfSignedSamlAssertion } from 'test/integration/saml-callback/utils/post-self-signed-saml-assertion.util';
 import { SSO_TEST_PROTOCOLS } from 'test/integration/sso/constants/sso-test-protocols.constant';
 import { buildLocalSsoTestProtocols } from 'test/integration/sso/utils/build-local-sso-test-protocols.util';
 import { deleteSsoConnectedAccounts } from 'test/integration/sso/utils/delete-sso-connected-accounts.util';
@@ -13,6 +12,7 @@ import { exchangeLoginToken } from 'test/integration/sso/utils/exchange-login-to
 import { getSsoTestIdentityProvider } from 'test/integration/sso/utils/get-sso-test-identity-provider.util';
 import { getYcombinatorAdminAccessToken } from 'test/integration/sso/utils/get-ycombinator-admin-access-token.util';
 import { openLocalOidcIssuer } from 'test/integration/sso/utils/open-local-oidc-issuer.util';
+import { signInWithSelfSignedSaml } from 'test/integration/sso/utils/sign-in-with-self-signed-saml.util';
 import { type LocalOidcIssuer } from 'test/integration/sso/utils/start-local-oidc-issuer.util';
 import { type ConnectedAccountProvider } from 'twenty-shared/types';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
@@ -295,7 +295,7 @@ describe('SSO login should succeed', () => {
       });
 
       const currentUser = await signInThroughVerifyUrl(
-        await postSelfSignedSamlAssertion({
+        await signInWithSelfSignedSaml({
           identityProviderId,
           email: PHIL_EMAIL,
           credentials: samlCredentials,

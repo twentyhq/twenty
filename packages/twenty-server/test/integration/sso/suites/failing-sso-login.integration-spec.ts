@@ -9,7 +9,6 @@ import {
   generateSelfSignedSamlCredentials,
   type SelfSignedSamlCredentials,
 } from 'test/integration/saml-callback/utils/generate-self-signed-saml-credentials.util';
-import { postSelfSignedSamlAssertion } from 'test/integration/saml-callback/utils/post-self-signed-saml-assertion.util';
 import {
   deleteSelfSignedSamlIdentityProvider,
   registerSelfSignedSamlIdentityProvider,
@@ -32,6 +31,7 @@ import { openLocalOidcIssuer } from 'test/integration/sso/utils/open-local-oidc-
 import { replayOnTestApp } from 'test/integration/sso/utils/replay-on-test-app.util';
 import { signInWithLocalOidcIssuer } from 'test/integration/sso/utils/sign-in-with-local-oidc-issuer.util';
 import { signInWithOidc } from 'test/integration/sso/utils/sign-in-with-oidc.util';
+import { signInWithSelfSignedSaml } from 'test/integration/sso/utils/sign-in-with-self-signed-saml.util';
 import { startOidcLogin } from 'test/integration/sso/utils/start-oidc-login.util';
 import { type LocalOidcIssuer } from 'test/integration/sso/utils/start-local-oidc-issuer.util';
 import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
@@ -131,7 +131,7 @@ describe('SSO login should fail', () => {
     workspaceInviteHash?: string;
     credentials?: SelfSignedSamlCredentials;
   }) =>
-    postSelfSignedSamlAssertion({
+    signInWithSelfSignedSaml({
       identityProviderId,
       workspaceInviteHash,
       credentials,
@@ -518,7 +518,7 @@ describe('SSO login should fail', () => {
       );
 
       expectSsoErrorRedirect({
-        redirectUrl: await postSelfSignedSamlAssertion({
+        redirectUrl: await signInWithSelfSignedSaml({
           identityProviderId,
           email: SCOTT_EMAIL,
           credentials: selfSignedSamlCredentials,

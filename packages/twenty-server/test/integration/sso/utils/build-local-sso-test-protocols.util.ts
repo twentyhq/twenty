@@ -1,8 +1,8 @@
 import { createOneOidcIdentityProvider } from 'test/integration/metadata/suites/sso-identity-provider/utils/create-one-oidc-identity-provider.util';
 import { createOneSamlIdentityProvider } from 'test/integration/metadata/suites/sso-identity-provider/utils/create-one-saml-identity-provider.util';
 import { type SelfSignedSamlCredentials } from 'test/integration/saml-callback/utils/generate-self-signed-saml-credentials.util';
-import { postSelfSignedSamlAssertion } from 'test/integration/saml-callback/utils/post-self-signed-saml-assertion.util';
 import { signInWithLocalOidcIssuer } from 'test/integration/sso/utils/sign-in-with-local-oidc-issuer.util';
+import { signInWithSelfSignedSaml } from 'test/integration/sso/utils/sign-in-with-self-signed-saml.util';
 import { type LocalOidcIssuer } from 'test/integration/sso/utils/start-local-oidc-issuer.util';
 import { ConnectedAccountProvider } from 'twenty-shared/types';
 import { v4 as uuidv4 } from 'uuid';
@@ -73,7 +73,7 @@ export const buildLocalSsoTestProtocols = ({
       return identityProviderId;
     },
     signIn: ({ identityProviderId, email, workspaceInviteHash }) =>
-      postSelfSignedSamlAssertion({
+      signInWithSelfSignedSaml({
         identityProviderId,
         email,
         workspaceInviteHash,
