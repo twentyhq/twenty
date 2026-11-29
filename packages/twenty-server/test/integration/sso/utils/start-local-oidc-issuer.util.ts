@@ -14,8 +14,13 @@ export type LocalOidcIssuer = {
   close: () => Promise<void>;
 };
 
-type PendingAuthorization = {
+type Profile = {
   email: string;
+  givenName: string | null;
+  familyName: string | null;
+};
+
+type PendingAuthorization = Profile & {
   clientId: string;
   nonce: string | null;
 };
@@ -38,13 +43,14 @@ const sendJson = (response: ServerResponse, status: number, body: object) => {
 };
 
 // Stands in for an OIDC provider the workspace admin controls: it signs in
-// whatever email the authorization request names in login_hint.
+// whatever email the authorization request names in login_hint, with the
+// given_name and family_name parameters as the profile names.
 export const startLocalOidcIssuer = async (): Promise<LocalOidcIssuer> => {
   const { privateKey, publicKey } = generateKeyPairSync('rsa', {
     modulusLength: 2048,
   });
   const pendingAuthorizationByCode = new Map<string, PendingAuthorization>();
-  const emailByAccessToken = new Map<string, string>();
+  const profileByAccessToken = new Map<string, Profile>();
 
   let issuerUrl = '';
 
@@ -99,6 +105,8 @@ export const startLocalOidcIssuer = async (): Promise<LocalOidcIssuer> => {
 
         pendingAuthorizationByCode.set(code, {
           email,
+          givenName: url.searchParams.get('given_name'),
+          familyName: url.searchParams.get('family_name'),
           clientId,
           nonce: url.searchParams.get('nonce'),
         });
@@ -127,10 +135,11 @@ export const startLocalOidcIssuer = async (): Promise<LocalOidcIssuer> => {
 
         pendingAuthorizationByCode.delete(code);
 
-        const { email, clientId, nonce } = pendingAuthorization;
+        const { email, givenName, familyName, clientId, nonce } =
+          pendingAuthorization;
         const accessToken = randomUUID();
 
-        emailByAccessToken.set(accessToken, email);
+        profileByAccessToken.set(accessToken, { email, givenName, familyName });
 
         return sendJson(response, 200, {
           access_token: accessToken,
@@ -159,18 +168,24 @@ export const startLocalOidcIssuer = async (): Promise<LocalOidcIssuer> => {
           /^Bearer /,
           '',
         );
-        const email = isDefined(accessToken)
-          ? emailByAccessToken.get(accessToken)
+        const profile = isDefined(accessToken)
+          ? profileByAccessToken.get(accessToken)
           : undefined;
 
-        if (!isDefined(email)) {
+        if (!isDefined(profile)) {
           return sendJson(response, 401, { error: 'invalid_token' });
         }
 
         return sendJson(response, 200, {
-          sub: email,
-          email,
+          sub: profile.email,
+          email: profile.email,
           email_verified: true,
+          ...(isDefined(profile.givenName)
+            ? { given_name: profile.givenName }
+            : {}),
+          ...(isDefined(profile.familyName)
+            ? { family_name: profile.familyName }
+            : {}),
         });
       }
       default:

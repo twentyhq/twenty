@@ -5,6 +5,8 @@ import { isDefined } from 'twenty-shared/utils';
 export type AuthorizeWithLocalOidcIssuerArgs = {
   identityProviderId: string;
   email: string;
+  givenName?: string;
+  familyName?: string;
   workspaceInviteHash?: string;
   workspacePersonalInviteToken?: string;
 };
@@ -13,6 +15,8 @@ export type AuthorizeWithLocalOidcIssuerArgs = {
 export const authorizeWithLocalOidcIssuer = async ({
   identityProviderId,
   email,
+  givenName,
+  familyName,
   workspaceInviteHash,
   workspacePersonalInviteToken,
 }: AuthorizeWithLocalOidcIssuerArgs) => {
@@ -29,6 +33,14 @@ export const authorizeWithLocalOidcIssuer = async ({
   );
 
   authorizationUrl.searchParams.set('login_hint', email);
+
+  if (isDefined(givenName)) {
+    authorizationUrl.searchParams.set('given_name', givenName);
+  }
+
+  if (isDefined(familyName)) {
+    authorizationUrl.searchParams.set('family_name', familyName);
+  }
 
   const authorizeResponse = await fetch(authorizationUrl, {
     redirect: 'manual',

@@ -10,6 +10,8 @@ import { v4 as uuidv4 } from 'uuid';
 type LocalSsoSignInArgs = {
   identityProviderId: string;
   email: string;
+  givenName?: string;
+  familyName?: string;
   workspaceInviteHash?: string;
 };
 
