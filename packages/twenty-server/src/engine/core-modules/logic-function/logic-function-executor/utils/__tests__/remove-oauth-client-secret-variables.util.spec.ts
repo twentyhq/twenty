@@ -1,6 +1,38 @@
+import { isDefined } from 'twenty-shared/utils';
+
 import { removeOAuthClientSecretVariables } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/remove-oauth-client-secret-variables.util';
 import { type FlatConnectionProvider } from 'src/engine/metadata-modules/flat-connection-provider/types/flat-connection-provider.type';
 import { type FlatConnectionProviderMaps } from 'src/engine/metadata-modules/flat-connection-provider/types/flat-connection-provider-maps.type';
+import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
+
+const buildFlatConnectionProvider = ({
+  universalIdentifier,
+  applicationId,
+  oauthConfig,
+}: Pick<
+  FlatConnectionProvider,
+  'universalIdentifier' | 'applicationId' | 'oauthConfig'
+>): FlatConnectionProvider => ({
+  id: universalIdentifier,
+  universalIdentifier,
+  applicationId,
+  applicationUniversalIdentifier: applicationId,
+  workspaceId: 'workspace-id',
+  name: universalIdentifier,
+  displayName: universalIdentifier,
+  logo: null,
+  type: isDefined(oauthConfig) ? 'oauth' : 'api-key',
+  scope: 'WORKSPACE',
+  oauthConfig,
+  customConfig: null,
+  oauthDiscoveryConfig: null,
+  identifyAccountLogicFunctionUniversalIdentifier: null,
+  onConnectLogicFunctionUniversalIdentifier: null,
+  onDisconnectLogicFunctionUniversalIdentifier: null,
+  checkConnectionLogicFunctionUniversalIdentifier: null,
+  createdAt: '2026-11-29T00:00:00.000Z',
+  updatedAt: '2026-11-29T00:00:00.000Z',
+});
 
 const buildFlatConnectionProviderMaps = (
   flatConnectionProviders: Pick<
@@ -8,28 +40,31 @@ const buildFlatConnectionProviderMaps = (
     'universalIdentifier' | 'applicationId' | 'oauthConfig'
   >[],
 ): FlatConnectionProviderMaps =>
-  ({
-    byUniversalIdentifier: Object.fromEntries(
-      flatConnectionProviders.map((flatConnectionProvider) => [
-        flatConnectionProvider.universalIdentifier,
-        flatConnectionProvider,
-      ]),
-    ),
-    universalIdentifiersByApplicationId: flatConnectionProviders.reduce<
-      Record<string, string[]>
-    >(
-      (universalIdentifiersByApplicationId, flatConnectionProvider) => ({
-        ...universalIdentifiersByApplicationId,
-        [flatConnectionProvider.applicationId]: [
-          ...(universalIdentifiersByApplicationId[
-            flatConnectionProvider.applicationId
-          ] ?? []),
-          flatConnectionProvider.universalIdentifier,
-        ],
+  flatConnectionProviders
+    .map(buildFlatConnectionProvider)
+    .reduce<FlatConnectionProviderMaps>(
+      (flatConnectionProviderMaps, flatConnectionProvider) => ({
+        byUniversalIdentifier: {
+          ...flatConnectionProviderMaps.byUniversalIdentifier,
+          [flatConnectionProvider.universalIdentifier]: flatConnectionProvider,
+        },
+        universalIdentifierById: {
+          ...flatConnectionProviderMaps.universalIdentifierById,
+          [flatConnectionProvider.id]:
+            flatConnectionProvider.universalIdentifier,
+        },
+        universalIdentifiersByApplicationId: {
+          ...flatConnectionProviderMaps.universalIdentifiersByApplicationId,
+          [flatConnectionProvider.applicationId]: [
+            ...(flatConnectionProviderMaps.universalIdentifiersByApplicationId[
+              flatConnectionProvider.applicationId
+            ] ?? []),
+            flatConnectionProvider.universalIdentifier,
+          ],
+        },
       }),
-      {},
-    ),
-  }) as unknown as FlatConnectionProviderMaps;
+      createEmptyFlatEntityMaps(),
+    );
 
 const buildOAuthConfig = ({
   clientIdVariable,
