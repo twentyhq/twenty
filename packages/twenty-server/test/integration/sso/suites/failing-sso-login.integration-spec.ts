@@ -1,9 +1,11 @@
 import { expectOneNotInternalServerErrorSnapshot } from 'test/integration/graphql/utils/expect-one-not-internal-server-error-snapshot.util';
 import { findCurrentWorkspaceInviteHash } from 'test/integration/graphql/utils/find-current-workspace-invite-hash.util';
 import { SAML_IDENTITY_PROVIDER_CERTIFICATE } from 'test/integration/metadata/suites/sso-identity-provider/constants/saml-identity-provider-certificate.constant';
+import { createOneOidcIdentityProvider } from 'test/integration/metadata/suites/sso-identity-provider/utils/create-one-oidc-identity-provider.util';
 import { createOneSamlIdentityProvider } from 'test/integration/metadata/suites/sso-identity-provider/utils/create-one-saml-identity-provider.util';
 import { deleteOneSsoIdentityProvider } from 'test/integration/metadata/suites/sso-identity-provider/utils/delete-one-sso-identity-provider.util';
 import { updateOneSsoIdentityProvider } from 'test/integration/metadata/suites/sso-identity-provider/utils/update-one-sso-identity-provider.util';
+import { authorizeWithLocalOidcIssuer } from 'test/integration/sso/utils/authorize-with-local-oidc-issuer.util';
 import { authorizeWithPassword } from 'test/integration/sso/utils/authorize-with-password.util';
 import { completeOidcLogin } from 'test/integration/sso/utils/complete-oidc-login.util';
 import { completeSamlLogin } from 'test/integration/sso/utils/complete-saml-login.util';
@@ -14,12 +16,15 @@ import { expectSsoErrorRedirect } from 'test/integration/sso/utils/expect-sso-er
 import { getAuthorizationUrlForSso } from 'test/integration/sso/utils/get-authorization-url-for-sso.util';
 import { getSsoTestIdentityProvider } from 'test/integration/sso/utils/get-sso-test-identity-provider.util';
 import { getYcombinatorAdminAccessToken } from 'test/integration/sso/utils/get-ycombinator-admin-access-token.util';
+import { openLocalOidcIssuer } from 'test/integration/sso/utils/open-local-oidc-issuer.util';
 import { replayOnTestApp } from 'test/integration/sso/utils/replay-on-test-app.util';
 import { requestSamlResponseWithPassword } from 'test/integration/sso/utils/request-saml-response-with-password.util';
+import { signInWithLocalOidcIssuer } from 'test/integration/sso/utils/sign-in-with-local-oidc-issuer.util';
 import { signInWithOidc } from 'test/integration/sso/utils/sign-in-with-oidc.util';
 import { signInWithSaml } from 'test/integration/sso/utils/sign-in-with-saml.util';
 import { startOidcLogin } from 'test/integration/sso/utils/start-oidc-login.util';
 import { startSamlLogin } from 'test/integration/sso/utils/start-saml-login.util';
+import { type LocalOidcIssuer } from 'test/integration/sso/utils/start-local-oidc-issuer.util';
 import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -28,6 +33,10 @@ import { SsoIdentityProviderStatus } from 'src/engine/core-modules/sso/workspace
 const APPLE_SUBDOMAIN = 'apple';
 const YCOMBINATOR_SUBDOMAIN = 'yc';
 const DEFAULT_SUBDOMAIN = 'app';
+
+// Phil is a member of Apple and YCombinator; Scott is a member of Apple only
+const PHIL_EMAIL = 'phil.schiler@apple.dev';
+const SCOTT_EMAIL = 'scott.forstall@apple.dev';
 
 // The OIDC strategy keys the login session by identity provider id
 const buildMissingLoginSessionErrorMessage = (identityProviderId: string) =>
@@ -48,6 +57,28 @@ describe('SSO login should fail', () => {
     token?: string;
   }[] = [];
   let ycombinatorAdminAccessToken: string;
+  let localOidcIssuer: LocalOidcIssuer;
+
+  const createLocalOidcIdentityProvider = async ({
+    token,
+  }: { token?: string } = {}) => {
+    const { data } = await createOneOidcIdentityProvider({
+      expectToFail: false,
+      token,
+      input: {
+        name: 'Local OIDC issuer',
+        issuer: localOidcIssuer.issuerUrl,
+        clientID: 'local-oidc-client',
+        clientSecret: 'local-oidc-client-secret',
+      },
+    });
+
+    const identityProviderId = data.createOIDCIdentityProvider.id;
+
+    createdIdentityProviders.push({ identityProviderId, token });
+
+    return identityProviderId;
+  };
 
   const createOidcIdentityProvider = async ({
     token,
@@ -95,6 +126,22 @@ describe('SSO login should fail', () => {
       password: testIdentityProvider.member.password,
     });
 
+  const signInAsPhilOnLocalIssuer = ({
+    identityProviderId,
+    workspaceInviteHash,
+  }: {
+    identityProviderId: string;
+    workspaceInviteHash?: string;
+  }) =>
+    signInWithLocalOidcIssuer({
+      identityProviderId,
+      workspaceInviteHash,
+      email: PHIL_EMAIL,
+    });
+
+  const authorizeAsPhilOnLocalIssuer = (identityProviderId: string) =>
+    authorizeWithLocalOidcIssuer({ identityProviderId, email: PHIL_EMAIL });
+
   const authorizeAsPhil = async (identityProviderId: string) => {
     const { data } = await getAuthorizationUrlForSso({
       input: { identityProviderId },
@@ -129,6 +176,11 @@ describe('SSO login should fail', () => {
 
   beforeAll(async () => {
     ycombinatorAdminAccessToken = await getYcombinatorAdminAccessToken();
+    localOidcIssuer = await openLocalOidcIssuer();
+  });
+
+  afterAll(async () => {
+    await localOidcIssuer.close();
   });
 
   afterEach(async () => {
@@ -198,7 +250,7 @@ describe('SSO login should fail', () => {
     });
 
     it('when the identity provider is inactive', async () => {
-      const identityProviderId = await createOidcIdentityProvider();
+      const identityProviderId = await createLocalOidcIdentityProvider();
 
       await updateOneSsoIdentityProvider({
         expectToFail: false,
@@ -209,17 +261,14 @@ describe('SSO login should fail', () => {
       });
 
       expectSsoErrorRedirect({
-        redirectUrl: await signInAsPhil({
-          signIn: signInWithOidc,
-          identityProviderId,
-        }),
+        redirectUrl: await signInAsPhilOnLocalIssuer({ identityProviderId }),
         workspaceSubdomain: APPLE_SUBDOMAIN,
         errorMessage: 'Identity provider not found',
       });
     });
 
     it('when the invite hash belongs to another workspace', async () => {
-      const identityProviderId = await createOidcIdentityProvider();
+      const identityProviderId = await createLocalOidcIdentityProvider();
 
       const { data } = await findCurrentWorkspaceInviteHash({
         token: ycombinatorAdminAccessToken,
@@ -229,8 +278,7 @@ describe('SSO login should fail', () => {
       assertIsDefinedOrThrow(otherWorkspaceInviteHash);
 
       expectSsoErrorRedirect({
-        redirectUrl: await signInAsPhil({
-          signIn: signInWithOidc,
+        redirectUrl: await signInAsPhilOnLocalIssuer({
           identityProviderId,
           workspaceInviteHash: otherWorkspaceInviteHash,
         }),
@@ -240,11 +288,10 @@ describe('SSO login should fail', () => {
     });
 
     it('when the invite hash is unknown', async () => {
-      const identityProviderId = await createOidcIdentityProvider();
+      const identityProviderId = await createLocalOidcIdentityProvider();
 
       expectSsoErrorRedirect({
-        redirectUrl: await signInAsPhil({
-          signIn: signInWithOidc,
+        redirectUrl: await signInAsPhilOnLocalIssuer({
           identityProviderId,
           workspaceInviteHash: uuidv4(),
         }),
@@ -254,15 +301,14 @@ describe('SSO login should fail', () => {
     });
 
     it('when the user is not a member of the identity provider workspace', async () => {
-      const identityProviderId = await createOidcIdentityProvider({
+      const identityProviderId = await createLocalOidcIdentityProvider({
         token: ycombinatorAdminAccessToken,
       });
 
       expectSsoErrorRedirect({
-        redirectUrl: await signInWithOidc({
+        redirectUrl: await signInWithLocalOidcIssuer({
           identityProviderId,
-          username: testIdentityProvider.nonMember.username,
-          password: testIdentityProvider.nonMember.password,
+          email: SCOTT_EMAIL,
         }),
         workspaceSubdomain: YCOMBINATOR_SUBDOMAIN,
         errorMessage: 'User does not have access to this workspace',
@@ -285,9 +331,10 @@ describe('SSO login should fail', () => {
     });
 
     it('when the callback comes without the login session', async () => {
-      const identityProviderId = await createOidcIdentityProvider();
+      const identityProviderId = await createLocalOidcIdentityProvider();
 
-      const { callbackUrl } = await authorizeAsPhil(identityProviderId);
+      const { callbackUrl } =
+        await authorizeAsPhilOnLocalIssuer(identityProviderId);
 
       expectSsoErrorRedirect({
         redirectUrl: await completeOidcLogin({
@@ -300,11 +347,11 @@ describe('SSO login should fail', () => {
     });
 
     it('when the callback state names another identity provider', async () => {
-      const identityProviderId = await createOidcIdentityProvider();
-      const otherIdentityProviderId = await createOidcIdentityProvider();
+      const identityProviderId = await createLocalOidcIdentityProvider();
+      const otherIdentityProviderId = await createLocalOidcIdentityProvider();
 
       const { callbackUrl, sessionCookie } =
-        await authorizeAsPhil(identityProviderId);
+        await authorizeAsPhilOnLocalIssuer(identityProviderId);
 
       callbackUrl.searchParams.set(
         'state',
@@ -321,10 +368,10 @@ describe('SSO login should fail', () => {
     });
 
     it('when the callback state is altered', async () => {
-      const identityProviderId = await createOidcIdentityProvider();
+      const identityProviderId = await createLocalOidcIdentityProvider();
 
       const { callbackUrl, sessionCookie } =
-        await authorizeAsPhil(identityProviderId);
+        await authorizeAsPhilOnLocalIssuer(identityProviderId);
 
       callbackUrl.searchParams.set(
         'state',
