@@ -25,11 +25,13 @@ export const openLocalOidcIssuer = async (): Promise<LocalOidcIssuer> => {
   return {
     ...localOidcIssuer,
     close: async () => {
-      await updateConfigVariable({
-        input: { key: 'OUTBOUND_HTTP_ALLOWED_INTERNAL_HOSTS', value: [] },
-      });
-
-      await localOidcIssuer.close();
+      try {
+        await updateConfigVariable({
+          input: { key: 'OUTBOUND_HTTP_ALLOWED_INTERNAL_HOSTS', value: [] },
+        });
+      } finally {
+        await localOidcIssuer.close();
+      }
     },
   };
 };
