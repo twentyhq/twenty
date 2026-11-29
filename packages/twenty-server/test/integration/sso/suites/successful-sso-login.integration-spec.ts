@@ -2,22 +2,38 @@ import { getAccessTokenForCredentials } from 'test/integration/graphql/utils/get
 import { getCurrentUser } from 'test/integration/graphql/utils/get-current-user.util';
 import { setWorkspaceActivationStatus } from 'test/integration/graphql/utils/set-workspace-activation-status.util';
 import { findMyConnectedAccounts } from 'test/integration/metadata/suites/connected-account/utils/find-my-connected-accounts.util';
+import { createOneSamlIdentityProvider } from 'test/integration/metadata/suites/sso-identity-provider/utils/create-one-saml-identity-provider.util';
 import { deleteOneSsoIdentityProvider } from 'test/integration/metadata/suites/sso-identity-provider/utils/delete-one-sso-identity-provider.util';
+import { generateSelfSignedSamlCredentials } from 'test/integration/saml-callback/utils/generate-self-signed-saml-credentials.util';
+import { postSelfSignedSamlAssertion } from 'test/integration/saml-callback/utils/post-self-signed-saml-assertion.util';
 import { SSO_TEST_PROTOCOLS } from 'test/integration/sso/constants/sso-test-protocols.constant';
-import { createTestSamlIdentityProvider } from 'test/integration/sso/utils/create-test-saml-identity-provider.util';
+import { buildLocalSsoTestProtocols } from 'test/integration/sso/utils/build-local-sso-test-protocols.util';
 import { deleteSsoConnectedAccounts } from 'test/integration/sso/utils/delete-sso-connected-accounts.util';
 import { exchangeLoginToken } from 'test/integration/sso/utils/exchange-login-token.util';
 import { getSsoTestIdentityProvider } from 'test/integration/sso/utils/get-sso-test-identity-provider.util';
 import { getYcombinatorAdminAccessToken } from 'test/integration/sso/utils/get-ycombinator-admin-access-token.util';
-import { signInWithSaml } from 'test/integration/sso/utils/sign-in-with-saml.util';
+import { openLocalOidcIssuer } from 'test/integration/sso/utils/open-local-oidc-issuer.util';
+import { type LocalOidcIssuer } from 'test/integration/sso/utils/start-local-oidc-issuer.util';
+import { type ConnectedAccountProvider } from 'twenty-shared/types';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
+import { v4 as uuidv4 } from 'uuid';
 
 import {
   SEED_APPLE_WORKSPACE_ID,
   SEED_YCOMBINATOR_WORKSPACE_ID,
 } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { USER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-users.util';
+
+const PHIL_EMAIL = 'phil.schiler@apple.dev';
+
+type MemberSignIn = {
+  name: string;
+  connectedAccountProvider: ConnectedAccountProvider;
+  coversRuleVariations: boolean;
+  createIdentityProvider: (args?: { token?: string }) => Promise<string>;
+  signInAsPhil: (identityProviderId: string) => Promise<URL>;
+};
 
 const setYcombinatorActivationStatus = (
   activationStatus: WorkspaceActivationStatus,
@@ -41,15 +57,69 @@ const signInThroughVerifyUrl = async (verifyUrl: URL) => {
 
 describe('SSO login should succeed', () => {
   const testIdentityProvider = getSsoTestIdentityProvider();
+  const samlCredentials = generateSelfSignedSamlCredentials();
   let ycombinatorAdminAccessToken: string;
+  let localOidcIssuer: LocalOidcIssuer;
+
+  // Rule variations run on local identity providers; one sign-in per protocol
+  // on the test identity provider checks Twenty still works with a real provider
+  const memberSignIns: MemberSignIn[] = [
+    ...buildLocalSsoTestProtocols({
+      getLocalOidcIssuer: () => localOidcIssuer,
+      samlCredentials,
+    }).map(
+      ({
+        protocol,
+        connectedAccountProvider,
+        createIdentityProvider,
+        signIn,
+      }): MemberSignIn => ({
+        name: `${protocol} on a local identity provider`,
+        connectedAccountProvider,
+        coversRuleVariations: true,
+        createIdentityProvider,
+        signInAsPhil: (identityProviderId) =>
+          signIn({ identityProviderId, email: PHIL_EMAIL }),
+      }),
+    ),
+    ...SSO_TEST_PROTOCOLS.map(
+      ({
+        protocol,
+        connectedAccountProvider,
+        createTestIdentityProvider,
+        signIn,
+      }): MemberSignIn => ({
+        name: `${protocol} on the test identity provider`,
+        connectedAccountProvider,
+        coversRuleVariations: false,
+        createIdentityProvider: createTestIdentityProvider,
+        signInAsPhil: (identityProviderId) =>
+          signIn({
+            identityProviderId,
+            username: testIdentityProvider.member.username,
+            password: testIdentityProvider.member.password,
+          }),
+      }),
+    ),
+  ];
 
   beforeAll(async () => {
     ycombinatorAdminAccessToken = await getYcombinatorAdminAccessToken();
+    localOidcIssuer = await openLocalOidcIssuer();
   });
 
-  describe.each(SSO_TEST_PROTOCOLS)(
-    '$protocol',
-    ({ connectedAccountProvider, createTestIdentityProvider, signIn }) => {
+  afterAll(async () => {
+    await localOidcIssuer.close();
+  });
+
+  describe.each(memberSignIns)(
+    '$name',
+    ({
+      connectedAccountProvider,
+      coversRuleVariations,
+      createIdentityProvider,
+      signInAsPhil: signInAsPhilWithIdentityProvider,
+    }) => {
       let appleIdentityProviderId: string | undefined;
       let ycombinatorIdentityProviderId: string | undefined;
       let isYcombinatorSuspended = false;
@@ -64,11 +134,7 @@ describe('SSO login should succeed', () => {
       const signInAsPhil = (identityProviderId: string | undefined) => {
         assertIsDefinedOrThrow(identityProviderId);
 
-        return signIn({
-          identityProviderId,
-          username: testIdentityProvider.member.username,
-          password: testIdentityProvider.member.password,
-        });
+        return signInAsPhilWithIdentityProvider(identityProviderId);
       };
 
       afterEach(async () => {
@@ -109,7 +175,7 @@ describe('SSO login should succeed', () => {
       });
 
       it('should sign an existing workspace member in', async () => {
-        appleIdentityProviderId = await createTestIdentityProvider();
+        appleIdentityProviderId = await createIdentityProvider();
 
         const currentUser = await signInThroughVerifyUrl(
           await signInAsPhil(appleIdentityProviderId),
@@ -121,8 +187,12 @@ describe('SSO login should succeed', () => {
         });
       });
 
+      if (!coversRuleVariations) {
+        return;
+      }
+
       it('should sign an existing member into a suspended workspace', async () => {
-        ycombinatorIdentityProviderId = await createTestIdentityProvider({
+        ycombinatorIdentityProviderId = await createIdentityProvider({
           token: ycombinatorAdminAccessToken,
         });
 
@@ -142,7 +212,7 @@ describe('SSO login should succeed', () => {
       });
 
       it('should create a connected account for the member', async () => {
-        appleIdentityProviderId = await createTestIdentityProvider();
+        appleIdentityProviderId = await createIdentityProvider();
 
         await signInAsPhil(appleIdentityProviderId);
 
@@ -156,7 +226,7 @@ describe('SSO login should succeed', () => {
       });
 
       it('should refresh the same connected account on a second sign-in', async () => {
-        appleIdentityProviderId = await createTestIdentityProvider();
+        appleIdentityProviderId = await createIdentityProvider();
 
         await signInAsPhil(appleIdentityProviderId);
 
@@ -211,19 +281,24 @@ describe('SSO login should succeed', () => {
     });
 
     it('should sign a member in with a PEM certificate', async () => {
-      identityProviderId = await createTestSamlIdentityProvider({
-        certificate: [
-          '-----BEGIN CERTIFICATE-----',
-          ...(testIdentityProvider.saml.certificate.match(/.{1,64}/g) ?? []),
-          '-----END CERTIFICATE-----',
-        ].join('\n'),
+      identityProviderId = uuidv4();
+
+      await createOneSamlIdentityProvider({
+        expectToFail: false,
+        input: {
+          id: identityProviderId,
+          name: 'Self-signed SAML provider',
+          issuer: `https://self-signed-idp.test/${identityProviderId}`,
+          ssoURL: `https://self-signed-idp.test/${identityProviderId}/sso`,
+          certificate: samlCredentials.certificatePem,
+        },
       });
 
       const currentUser = await signInThroughVerifyUrl(
-        await signInWithSaml({
+        await postSelfSignedSamlAssertion({
           identityProviderId,
-          username: testIdentityProvider.member.username,
-          password: testIdentityProvider.member.password,
+          email: PHIL_EMAIL,
+          credentials: samlCredentials,
         }),
       );
 
