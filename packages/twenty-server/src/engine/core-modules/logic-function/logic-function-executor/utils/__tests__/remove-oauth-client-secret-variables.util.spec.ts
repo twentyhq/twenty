@@ -112,4 +112,18 @@ describe('removeOAuthClientSecretVariables', () => {
       }),
     ).toEqual({ SHARED_CLIENT_SECRET: 'not-a-client-secret-here' });
   });
+
+  it('also removes client secrets the application declares but has not synced yet', () => {
+    expect(
+      removeOAuthClientSecretVariables({
+        serverVariables: {
+          UPCOMING_CLIENT_ID: 'upcoming-client-id',
+          UPCOMING_CLIENT_SECRET: 'upcoming-client-secret',
+        },
+        flatConnectionProviderMaps: buildFlatConnectionProviderMaps([]),
+        applicationId: 'application-id',
+        additionalClientSecretVariableNames: ['UPCOMING_CLIENT_SECRET'],
+      }),
+    ).toEqual({ UPCOMING_CLIENT_ID: 'upcoming-client-id' });
+  });
 });

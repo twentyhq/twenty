@@ -116,6 +116,7 @@ type ExecutionArgs = {
   executionMode?: LogicFunctionExecutionMode;
   workspaceDeletionRequestTimestamp?: string;
   retry?: LogicFunctionRetryContext;
+  additionalOAuthClientSecretVariableNames?: string[];
 };
 
 type ExecutionAdmissionOptions = {
@@ -190,6 +191,7 @@ export class LogicFunctionExecutorService {
     workspaceDeletionRequestTimestamp?: string;
     retry?: LogicFunctionRetryContext;
     handlerName?: string;
+    additionalOAuthClientSecretVariableNames?: string[];
   } & ExecutionAdmissionOptions): Promise<LogicFunctionExecuteResult> {
     const { flatApplication, flatLogicFunction, flatApplicationVariableMaps } =
       await this.getFlatEntitiesOrThrow({
@@ -350,6 +352,7 @@ export class LogicFunctionExecutorService {
     executionMode,
     workspaceDeletionRequestTimestamp,
     retry = { retryCount: 0, maxRetries: 0 },
+    additionalOAuthClientSecretVariableNames,
   }: ExecutionArgs): Promise<LogicFunctionExecuteResult> {
     const envVariables = await this.getExecutionEnvVariables({
       workspaceId,
@@ -358,6 +361,7 @@ export class LogicFunctionExecutorService {
       userId,
       userWorkspaceId,
       workspaceDeletionRequestTimestamp,
+      additionalOAuthClientSecretVariableNames,
     });
 
     const context = await this.buildExecutionContext({
@@ -588,6 +592,7 @@ export class LogicFunctionExecutorService {
     userId,
     userWorkspaceId,
     workspaceDeletionRequestTimestamp,
+    additionalOAuthClientSecretVariableNames,
   }: {
     workspaceId: string;
     flatApplication: FlatApplication;
@@ -595,6 +600,7 @@ export class LogicFunctionExecutorService {
     userId?: string;
     userWorkspaceId?: string;
     workspaceDeletionRequestTimestamp?: string;
+    additionalOAuthClientSecretVariableNames?: string[];
   }) {
     // Two tokens so a handler can choose per call which access it acts with.
     const hasTriggeringPerson = isDefined(userId) && isDefined(userWorkspaceId);
@@ -646,6 +652,8 @@ export class LogicFunctionExecutorService {
         ),
       flatConnectionProviderMaps,
       applicationId: flatApplication.id,
+      additionalClientSecretVariableNames:
+        additionalOAuthClientSecretVariableNames,
     });
     const workspaceVariables =
       await this.applicationVariableService.getServerEnvVariables({

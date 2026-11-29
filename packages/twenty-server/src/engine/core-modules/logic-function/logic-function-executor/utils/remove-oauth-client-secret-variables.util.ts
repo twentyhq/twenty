@@ -8,13 +8,16 @@ export const removeOAuthClientSecretVariables = ({
   serverVariables,
   flatConnectionProviderMaps,
   applicationId,
+  additionalClientSecretVariableNames = [],
 }: {
   serverVariables: Record<string, string>;
   flatConnectionProviderMaps: FlatConnectionProviderMaps;
   applicationId: string;
+  additionalClientSecretVariableNames?: string[];
 }): Record<string, string> => {
-  const clientSecretVariableNames = new Set(
-    findFlatEntitiesByApplicationId({
+  const clientSecretVariableNames = new Set([
+    ...additionalClientSecretVariableNames,
+    ...findFlatEntitiesByApplicationId({
       flatEntityMaps: flatConnectionProviderMaps,
       applicationId,
     })
@@ -23,7 +26,7 @@ export const removeOAuthClientSecretVariables = ({
           flatConnectionProvider.oauthConfig?.clientSecretVariable,
       )
       .filter(isDefined),
-  );
+  ]);
 
   return Object.fromEntries(
     Object.entries(serverVariables).filter(
