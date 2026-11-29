@@ -356,6 +356,7 @@ import { BackfillRecentChatsSectionVisibleItemLimitSlowInstanceCommand } from 's
 import { AddEventMetadataFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1795792442166-add-event-metadata';
 import { AddStartConversationLogicFunctionToMessagingProviderFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1795809856924-add-start-conversation-logic-function-to-messaging-provider';
 import { DropValidationRuleExpressionAndBindingsFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1795859275327-drop-validation-rule-expression-and-bindings';
+import { AddCheckConnectionLogicFunctionToConnectionProviderFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1795859320621-add-check-connection-logic-function-to-connection-provider';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -714,4 +715,5 @@ export const INSTANCE_COMMANDS = [
   AddEventMetadataFastInstanceCommand,
   AddStartConversationLogicFunctionToMessagingProviderFastInstanceCommand,
   DropValidationRuleExpressionAndBindingsFastInstanceCommand,
+  AddCheckConnectionLogicFunctionToConnectionProviderFastInstanceCommand,
 ];
