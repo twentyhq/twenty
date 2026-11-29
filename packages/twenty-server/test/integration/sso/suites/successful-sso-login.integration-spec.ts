@@ -2,11 +2,11 @@ import { getAccessTokenForCredentials } from 'test/integration/graphql/utils/get
 import { getCurrentUser } from 'test/integration/graphql/utils/get-current-user.util';
 import { setWorkspaceActivationStatus } from 'test/integration/graphql/utils/set-workspace-activation-status.util';
 import { findMyConnectedAccounts } from 'test/integration/metadata/suites/connected-account/utils/find-my-connected-accounts.util';
-import { createOneSamlIdentityProvider } from 'test/integration/metadata/suites/sso-identity-provider/utils/create-one-saml-identity-provider.util';
 import { deleteOneSsoIdentityProvider } from 'test/integration/metadata/suites/sso-identity-provider/utils/delete-one-sso-identity-provider.util';
 import { generateSelfSignedSamlCredentials } from 'test/integration/saml-callback/utils/generate-self-signed-saml-credentials.util';
 import { SSO_TEST_PROTOCOLS } from 'test/integration/sso/constants/sso-test-protocols.constant';
 import { buildLocalSsoTestProtocols } from 'test/integration/sso/utils/build-local-sso-test-protocols.util';
+import { createSelfSignedSamlIdentityProvider } from 'test/integration/sso/utils/create-self-signed-saml-identity-provider.util';
 import { deleteSsoConnectedAccounts } from 'test/integration/sso/utils/delete-sso-connected-accounts.util';
 import { exchangeLoginToken } from 'test/integration/sso/utils/exchange-login-token.util';
 import { getSsoTestIdentityProvider } from 'test/integration/sso/utils/get-sso-test-identity-provider.util';
@@ -17,7 +17,6 @@ import { type LocalOidcIssuer } from 'test/integration/sso/utils/start-local-oid
 import { type ConnectedAccountProvider } from 'twenty-shared/types';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
-import { v4 as uuidv4 } from 'uuid';
 
 import {
   SEED_APPLE_WORKSPACE_ID,
@@ -104,8 +103,8 @@ describe('SSO login should succeed', () => {
   ];
 
   beforeAll(async () => {
-    ycombinatorAdminAccessToken = await getYcombinatorAdminAccessToken();
     localOidcIssuer = await openLocalOidcIssuer();
+    ycombinatorAdminAccessToken = await getYcombinatorAdminAccessToken();
   });
 
   afterAll(async () => {
@@ -281,17 +280,9 @@ describe('SSO login should succeed', () => {
     });
 
     it('should sign a member in with a PEM certificate', async () => {
-      identityProviderId = uuidv4();
-
-      await createOneSamlIdentityProvider({
-        expectToFail: false,
-        input: {
-          id: identityProviderId,
-          name: 'Self-signed SAML provider',
-          issuer: `https://self-signed-idp.test/${identityProviderId}`,
-          ssoURL: `https://self-signed-idp.test/${identityProviderId}/sso`,
-          certificate: samlCredentials.certificatePem,
-        },
+      identityProviderId = await createSelfSignedSamlIdentityProvider({
+        credentials: samlCredentials,
+        certificate: samlCredentials.certificatePem,
       });
 
       const currentUser = await signInThroughVerifyUrl(

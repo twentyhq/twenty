@@ -32,8 +32,8 @@ describe('SSO sign-up should fail', () => {
   });
 
   beforeAll(async () => {
-    ycombinatorAdminAccessToken = await getYcombinatorAdminAccessToken();
     localOidcIssuer = await openLocalOidcIssuer();
+    ycombinatorAdminAccessToken = await getYcombinatorAdminAccessToken();
   });
 
   afterAll(async () => {

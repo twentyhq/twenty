@@ -8,13 +8,19 @@ import { updateConfigVariable } from 'test/integration/twenty-config/utils/updat
 export const openLocalOidcIssuer = async (): Promise<LocalOidcIssuer> => {
   const localOidcIssuer = await startLocalOidcIssuer();
 
-  // The SSRF guard otherwise refuses the issuer's loopback address
-  await updateConfigVariable({
-    input: {
-      key: 'OUTBOUND_HTTP_ALLOWED_INTERNAL_HOSTS',
-      value: [localOidcIssuer.host],
-    },
-  });
+  try {
+    // The SSRF guard otherwise refuses the issuer's loopback address
+    await updateConfigVariable({
+      input: {
+        key: 'OUTBOUND_HTTP_ALLOWED_INTERNAL_HOSTS',
+        value: [localOidcIssuer.host],
+      },
+    });
+  } catch (error) {
+    await localOidcIssuer.close();
+
+    throw error;
+  }
 
   return {
     ...localOidcIssuer,

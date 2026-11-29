@@ -1,11 +1,10 @@
-import { createOneOidcIdentityProvider } from 'test/integration/metadata/suites/sso-identity-provider/utils/create-one-oidc-identity-provider.util';
-import { createOneSamlIdentityProvider } from 'test/integration/metadata/suites/sso-identity-provider/utils/create-one-saml-identity-provider.util';
 import { type SelfSignedSamlCredentials } from 'test/integration/saml-callback/utils/generate-self-signed-saml-credentials.util';
+import { createLocalOidcIdentityProvider } from 'test/integration/sso/utils/create-local-oidc-identity-provider.util';
+import { createSelfSignedSamlIdentityProvider } from 'test/integration/sso/utils/create-self-signed-saml-identity-provider.util';
 import { signInWithLocalOidcIssuer } from 'test/integration/sso/utils/sign-in-with-local-oidc-issuer.util';
 import { signInWithSelfSignedSaml } from 'test/integration/sso/utils/sign-in-with-self-signed-saml.util';
 import { type LocalOidcIssuer } from 'test/integration/sso/utils/start-local-oidc-issuer.util';
 import { ConnectedAccountProvider } from 'twenty-shared/types';
-import { v4 as uuidv4 } from 'uuid';
 
 type LocalSsoSignInArgs = {
   identityProviderId: string;
@@ -36,42 +35,21 @@ export const buildLocalSsoTestProtocols = ({
   {
     protocol: 'OIDC',
     connectedAccountProvider: ConnectedAccountProvider.OIDC,
-    createIdentityProvider: async ({ token } = {}) => {
-      const { data } = await createOneOidcIdentityProvider({
-        expectToFail: false,
+    createIdentityProvider: ({ token } = {}) =>
+      createLocalOidcIdentityProvider({
+        localOidcIssuer: getLocalOidcIssuer(),
         token,
-        input: {
-          name: 'Local OIDC issuer',
-          issuer: getLocalOidcIssuer().issuerUrl,
-          clientID: 'local-oidc-client',
-          clientSecret: 'local-oidc-client-secret',
-        },
-      });
-
-      return data.createOIDCIdentityProvider.id;
-    },
+      }),
     signIn: signInWithLocalOidcIssuer,
   },
   {
     protocol: 'SAML',
     connectedAccountProvider: ConnectedAccountProvider.SAML,
-    createIdentityProvider: async ({ token } = {}) => {
-      const identityProviderId = uuidv4();
-
-      await createOneSamlIdentityProvider({
-        expectToFail: false,
+    createIdentityProvider: ({ token } = {}) =>
+      createSelfSignedSamlIdentityProvider({
+        credentials: samlCredentials,
         token,
-        input: {
-          id: identityProviderId,
-          name: 'Self-signed SAML provider',
-          issuer: `https://self-signed-idp.test/${identityProviderId}`,
-          ssoURL: `https://self-signed-idp.test/${identityProviderId}/sso`,
-          certificate: samlCredentials.certificateBody,
-        },
-      });
-
-      return identityProviderId;
-    },
+      }),
     signIn: ({ identityProviderId, email, workspaceInviteHash }) =>
       signInWithSelfSignedSaml({
         identityProviderId,
