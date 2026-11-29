@@ -86,7 +86,7 @@ export const DateRangePicker = ({
       <StyledBounds>
         {bounds.map(({ bound, label }) => (
           <StyledBoundRow
-            key={`${bound}-${dateRange[bound]}`}
+            key={bound}
             data-active={bound === activeBound ? '' : undefined}
             onFocus={() => setActiveBound(bound)}
           >

@@ -55,7 +55,7 @@ import {
 } from '@/utils';
 import { convertCurrencyAmountToCurrencyMicros } from '@/utils/currency/convertCurrencyAmountToCurrencyMicros';
 import { arrayOfStringsOrVariablesSchema } from '@/utils/filter/utils/validation-schemas/arrayOfStringsOrVariablesSchema';
-import { dateRangeFilterValueSchema } from '@/utils/filter/utils/validation-schemas/dateRangeFilterValueSchema';
+import { parseDateRangeFilterValueOrThrow } from '@/utils/filter/dates/utils/parseDateRangeFilterValueOrThrow';
 import {
   actorSourceFilterValueSchema,
   booleanFilterValueSchema,
@@ -420,26 +420,18 @@ const buildDirectFieldGqlOperationFilter = ({
       }
 
       if (recordFilter.operand === RecordFilterOperand.IS_BETWEEN) {
-        const dateRange = dateRangeFilterValueSchema.safeParse(
-          recordFilter.value,
-        );
-
-        if (!dateRange.success) {
-          throw new Error(
-            `Cannot parse date range filter : "${recordFilter.value}"`,
-          );
-        }
+        const dateRange = parseDateRangeFilterValueOrThrow(recordFilter.value);
 
         return {
           and: [
             {
               [fieldMetadataItem.name]: {
-                gte: dateRange.data.start.toString(),
+                gte: dateRange.start.toString(),
               } as DateFilter,
             },
             {
               [fieldMetadataItem.name]: {
-                lt: dateRange.data.end.add({ days: 1 }).toString(),
+                lt: dateRange.end.add({ days: 1 }).toString(),
               } as DateFilter,
             },
           ],
@@ -563,15 +555,7 @@ const buildDirectFieldGqlOperationFilter = ({
       }
 
       if (recordFilter.operand === RecordFilterOperand.IS_BETWEEN) {
-        const dateRange = dateRangeFilterValueSchema.safeParse(
-          recordFilter.value,
-        );
-
-        if (!dateRange.success) {
-          throw new Error(
-            `Cannot parse date range filter : "${recordFilter.value}"`,
-          );
-        }
+        const dateRange = parseDateRangeFilterValueOrThrow(recordFilter.value);
 
         const timeZone = filterValueDependencies.timeZone ?? 'UTC';
 
@@ -579,7 +563,7 @@ const buildDirectFieldGqlOperationFilter = ({
           and: [
             {
               [fieldMetadataItem.name]: {
-                gte: dateRange.data.start
+                gte: dateRange.start
                   .toZonedDateTime(timeZone)
                   .toInstant()
                   .toString(),
@@ -587,7 +571,7 @@ const buildDirectFieldGqlOperationFilter = ({
             },
             {
               [fieldMetadataItem.name]: {
-                lt: dateRange.data.end
+                lt: dateRange.end
                   .add({ days: 1 })
                   .toZonedDateTime(timeZone)
                   .toInstant()

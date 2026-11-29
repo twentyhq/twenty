@@ -3,6 +3,7 @@ import { getDateRangeFilterValueFromDateFilterValue } from '@/object-record/obje
 import { useUserTimezone } from '@/ui/input/components/internal/date/hooks/useUserTimezone';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
+import { useState } from 'react';
 import {
   type DateRangeFilterValue,
   isDefined,
@@ -29,6 +30,9 @@ export const FormDateRangePicker = ({
 }: FormDateRangePickerProps) => {
   const { t } = useLingui();
   const { userTimezone } = useUserTimezone();
+  const [resetCountByBound, setResetCountByBound] = useState<
+    Record<keyof DateRangeFilterValue, number>
+  >({ start: 0, end: 0 });
 
   const dateRange = getDateRangeFilterValueFromDateFilterValue({
     value: defaultValue,
@@ -50,6 +54,16 @@ export const FormDateRangePicker = ({
     const isCrossingOtherBound =
       bound === 'start' ? date > dateRange.end : date < dateRange.start;
 
+    if (isCrossingOtherBound) {
+      const otherBound = bound === 'start' ? 'end' : 'start';
+
+      // Form inputs keep their own draft: remount only the bound that moved without focus
+      setResetCountByBound((previousResetCountByBound) => ({
+        ...previousResetCountByBound,
+        [otherBound]: previousResetCountByBound[otherBound] + 1,
+      }));
+    }
+
     onChange(
       stringifyDateRangeFilterValue(
         isCrossingOtherBound
@@ -62,14 +76,14 @@ export const FormDateRangePicker = ({
   return (
     <StyledContainer>
       <FormDateFieldInput
-        key={`start-${dateRange.start}`}
+        key={`start-${resetCountByBound.start}`}
         label={t`Start date`}
         defaultValue={dateRange.start}
         onChange={(date) => handleBoundChange({ bound: 'start', date })}
         readonly={readonly}
       />
       <FormDateFieldInput
-        key={`end-${dateRange.end}`}
+        key={`end-${resetCountByBound.end}`}
         label={t`End date`}
         defaultValue={dateRange.end}
         onChange={(date) => handleBoundChange({ bound: 'end', date })}

@@ -5,7 +5,27 @@ import {
   plainDateOrInstantFilterValueSchema,
 } from 'twenty-shared/utils';
 
-// A range keeps the day another date operand was set to, and starts on today otherwise
+const getDayFromDateFilterValue = ({
+  value,
+  timeZone,
+}: {
+  value: string;
+  timeZone: string;
+}): Temporal.PlainDate => {
+  const plainDateOrInstant =
+    plainDateOrInstantFilterValueSchema.safeParse(value);
+
+  if (!plainDateOrInstant.success) {
+    return Temporal.Now.plainDateISO(timeZone);
+  }
+
+  if (plainDateOrInstant.data instanceof Temporal.Instant) {
+    return plainDateOrInstant.data.toZonedDateTimeISO(timeZone).toPlainDate();
+  }
+
+  return plainDateOrInstant.data;
+};
+
 export const getDateRangeFilterValueFromDateFilterValue = ({
   value,
   timeZone,
@@ -22,17 +42,10 @@ export const getDateRangeFilterValueFromDateFilterValue = ({
     };
   }
 
-  const plainDateOrInstant = plainDateOrInstantFilterValueSchema.safeParse(
-    value ?? '',
-  );
-
-  const day = (
-    !plainDateOrInstant.success
-      ? Temporal.Now.plainDateISO(timeZone)
-      : plainDateOrInstant.data instanceof Temporal.Instant
-        ? plainDateOrInstant.data.toZonedDateTimeISO(timeZone).toPlainDate()
-        : plainDateOrInstant.data
-  ).toString();
+  const day = getDayFromDateFilterValue({
+    value: value ?? '',
+    timeZone,
+  }).toString();
 
   return { start: day, end: day };
 };

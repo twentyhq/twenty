@@ -20,6 +20,13 @@ const RELATIVE_DATE_FILTER_VALUE = JSON.stringify({
   timezone: 'UTC',
 });
 
+const VALUE_BY_DATE_OPERAND: Partial<
+  Record<CoreWorkflowFilterOperand, string>
+> = {
+  [CoreWorkflowFilterOperand.IS_RELATIVE]: RELATIVE_DATE_FILTER_VALUE,
+  [CoreWorkflowFilterOperand.IS_BETWEEN]: DATE_RANGE_FILTER_VALUE,
+};
+
 const DAY_IN_MILLISECONDS = 24 * 60 * 60 * 1000;
 
 const buildCandidate = (
@@ -576,11 +583,7 @@ describe('buildCoreWorkflowFilterPredicate', () => {
       'should accept %s only with the operands its type allows (%s)',
       (fieldKey, operand) => {
         const value =
-          operand === CoreWorkflowFilterOperand.IS_RELATIVE
-            ? RELATIVE_DATE_FILTER_VALUE
-            : operand === CoreWorkflowFilterOperand.IS_BETWEEN
-              ? DATE_RANGE_FILTER_VALUE
-              : VALUE_BY_FIELD_KEY[fieldKey];
+          VALUE_BY_DATE_OPERAND[operand] ?? VALUE_BY_FIELD_KEY[fieldKey];
         const build = () => buildPredicate([{ fieldKey, operand, value }]);
 
         if (SUPPORTED_OPERANDS_BY_FIELD_KEY[fieldKey].includes(operand)) {

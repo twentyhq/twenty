@@ -60,7 +60,7 @@ export const WorkflowStepFilterOperandSelect = ({
           operand,
           value: stringifyDateRangeFilterValue(
             getDateRangeFilterValueFromDateFilterValue({
-              value: undefined,
+              value: stepFilter.value,
               timeZone: WORKFLOW_TIMEZONE,
             }),
           ),
