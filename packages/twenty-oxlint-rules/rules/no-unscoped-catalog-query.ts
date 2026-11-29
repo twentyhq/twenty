@@ -1,4 +1,5 @@
 import { defineRule } from '@oxlint/plugins';
+import { isDefined } from 'twenty-shared/utils';
 
 import { NO_UNSCOPED_CATALOG_QUERY_EXEMPTIONS } from './no-unscoped-catalog-query.exemptions';
 
@@ -15,10 +16,14 @@ const TENANT_SCALED_CATALOG_REGEX =
 const FROM_REGEX = /\bFROM\b/i;
 const TRAILING_CLAUSE_REGEX = /\b(ORDER|GROUP)\s+BY\b[\s\S]*$/i;
 
-// A filter only narrows the scan when a table-level column is compared to a value,
-// not to another column (`c.oid = a.attrelid` is a join).
-const TABLE_SCOPED_FILTER_REGEX =
-  /\b(table_name|relname|tablename|indexname|sequencename|viewname|attrelid|indrelid|indexrelid|conrelid|tgrelid|adrelid|oid)\s*(=\s*ANY\b|=\s*(\$\d+|'|to_regclass\b|\(|ARRAY\b)|IN\s*\()|\bto_regclass\s*\(|::\s*regclass\b/i;
+// A table column compared to a value narrows the scan; one compared to another column or a subquery does not.
+const TABLE_COLUMN = String.raw`(?:^|[^\w"])"?(?:table_name|relname|tablename|indexname|sequencename|viewname|attrelid|indrelid|indexrelid|conrelid|tgrelid|adrelid|oid)"?`;
+const LITERAL_VALUE = String.raw`(?:\$\d+|'|ARRAY\b)`;
+
+const TABLE_SCOPED_FILTER_REGEX = new RegExp(
+  String.raw`${TABLE_COLUMN}\s*(?:=\s*ANY\s*\(\s*${LITERAL_VALUE}|=\s*(?:${LITERAL_VALUE}|to_regclass\b|\(\s*${LITERAL_VALUE})|IN\s*\(\s*${LITERAL_VALUE})|\bto_regclass\s*\(|::\s*regclass\b`,
+  'i',
+);
 
 const getSqlText = (node: any): string | null => {
   if (node.type === 'Literal' && typeof node.value === 'string') {
@@ -95,7 +100,7 @@ export const rule = defineRule({
     const check = (node: any) => {
       const sql = getSqlText(node);
 
-      if (sql !== null && isUnscopedCatalogQuery(sql)) {
+      if (isDefined(sql) && isUnscopedCatalogQuery(sql)) {
         context.report({ node, messageId: 'unscopedCatalogQuery' });
       }
     };

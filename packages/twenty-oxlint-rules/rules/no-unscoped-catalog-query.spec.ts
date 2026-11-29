@@ -51,6 +51,14 @@ ruleTester.run(RULE_NAME, rule, {
       filename: RUNTIME_FILE,
       code: `class C { run(q) { return q.query('SELECT pid FROM pg_stat_activity WHERE state = $1', ['active']); } }`,
     },
+    {
+      filename: COMMAND_FILE,
+      code: `class C { run(q, s) { return q.query('SELECT "column_name" FROM information_schema.columns WHERE "table_schema" = $1 AND "table_name" = $2', [s, 'person']); } }`,
+    },
+    {
+      filename: COMMAND_FILE,
+      code: `class C { run(q, t) { return q.query('SELECT c.relname FROM pg_class c WHERE c."relname" IN ($1, $2)', t); } }`,
+    },
     { filename: SPEC_FILE, code: SCHEMA_ONLY_COLUMNS_QUERY },
     { filename: EXEMPTED_FILE, code: SCHEMA_ONLY_COLUMNS_QUERY },
     { filename: FRONT_FILE, code: SCHEMA_ONLY_COLUMNS_QUERY },
@@ -75,6 +83,22 @@ ruleTester.run(RULE_NAME, rule, {
     {
       filename: RUNTIME_FILE,
       code: `class C { run(q, s) { return q.query(\`SELECT c.relname FROM pg_class c JOIN pg_namespace n ON c.relnamespace = n.oid JOIN pg_attribute a ON c.oid = a.attrelid WHERE n.nspname = $1 AND c.relkind = 'r'\`, [s]); } }`,
+      errors: [{ messageId: 'unscopedCatalogQuery' }],
+    },
+    // A subquery or a parenthesized column is not a value.
+    {
+      filename: RUNTIME_FILE,
+      code: `class C { run(q, s) { return q.query('SELECT a.attname FROM pg_attribute a JOIN pg_class c ON c.oid = (a.attrelid) WHERE c.relnamespace = $1', [s]); } }`,
+      errors: [{ messageId: 'unscopedCatalogQuery' }],
+    },
+    {
+      filename: RUNTIME_FILE,
+      code: `class C { run(q, s) { return q.query('SELECT relname FROM pg_class WHERE oid IN (SELECT attrelid FROM pg_attribute WHERE attname = $1)', [s]); } }`,
+      errors: [{ messageId: 'unscopedCatalogQuery' }],
+    },
+    {
+      filename: RUNTIME_FILE,
+      code: `class C { run(q, s) { return q.query('SELECT relname FROM pg_class WHERE relname = ANY (SELECT tablename FROM pg_tables WHERE schemaname = $1)', [s]); } }`,
       errors: [{ messageId: 'unscopedCatalogQuery' }],
     },
     {
