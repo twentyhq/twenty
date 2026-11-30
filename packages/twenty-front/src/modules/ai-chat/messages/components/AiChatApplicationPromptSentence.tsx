@@ -1,7 +1,7 @@
 import { plural } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import { type AgentTriggerPromptDetails } from 'twenty-shared/ai';
-import { isDefined } from 'twenty-shared/utils';
+import { assertUnreachable, isDefined } from 'twenty-shared/utils';
 
 import { ChatReferenceChip } from '@/ai-chat/message-content/components/ChatReferenceChip';
 import { splitWorkflowTriggerEventName } from '@/workflow/utils/splitWorkflowTriggerEventName';
@@ -19,6 +19,10 @@ export const AiChatApplicationPromptSentence = ({
 
   if (triggerDetails.type === 'CRON') {
     return <Trans>Started on schedule</Trans>;
+  }
+
+  if (triggerDetails.type !== 'DATABASE_EVENT') {
+    return assertUnreachable(triggerDetails);
   }
 
   const { event } = splitWorkflowTriggerEventName(triggerDetails.eventName);
