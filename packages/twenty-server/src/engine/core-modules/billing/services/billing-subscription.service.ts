@@ -30,7 +30,6 @@ import { WORKSPACE_ACTIVATING_SUBSCRIPTION_STATUSES } from 'src/engine/core-modu
 import { SubscriptionStatus } from 'src/engine/core-modules/billing/enums/billing-subscription-status.enum';
 import { BillingPriceService } from 'src/engine/core-modules/billing/services/billing-price.service';
 import { StripeCustomerService } from 'src/engine/core-modules/billing/stripe/services/stripe-customer.service';
-import { StripeInvoiceService } from 'src/engine/core-modules/billing/stripe/services/stripe-invoice.service';
 import { StripeSubscriptionScheduleService } from 'src/engine/core-modules/billing/stripe/services/stripe-subscription-schedule.service';
 import { StripeSubscriptionService } from 'src/engine/core-modules/billing/stripe/services/stripe-subscription.service';
 import { isEntitlementActive } from 'src/engine/core-modules/billing/utils/is-entitlement-active.util';
@@ -52,7 +51,6 @@ export class BillingSubscriptionService {
     private readonly workspaceRepository: Repository<WorkspaceEntity>,
     private readonly coreEntityCacheService: CoreEntityCacheService,
     private readonly stripeSubscriptionService: StripeSubscriptionService,
-    private readonly stripeInvoiceService: StripeInvoiceService,
     private readonly billingPriceService: BillingPriceService,
     @InjectWorkspaceScopedRepository(BillingSubscriptionEntity)
     private readonly billingSubscriptionRepository: WorkspaceScopedRepository<BillingSubscriptionEntity>,
@@ -201,26 +199,15 @@ export class BillingSubscriptionService {
       stripePaymentMethodId,
     });
 
-    const stripeSubscription =
-      await this.stripeSubscriptionService.updateSubscription(
-        billingSubscription.stripeSubscriptionId,
-        { default_payment_method: stripePaymentMethodId },
-      );
+    await this.stripeSubscriptionService.updateSubscription(
+      billingSubscription.stripeSubscriptionId,
+      { default_payment_method: stripePaymentMethodId },
+    );
 
-    // The persisted status can lag Stripe when this event precedes the subscription update, so the live one decides
-    if (
-      [SubscriptionStatus.PastDue, SubscriptionStatus.Unpaid].includes(
-        getSubscriptionStatus(stripeSubscription.status),
-      ) ||
-      (await this.stripeInvoiceService.hasExhaustedInvoice(
-        billingSubscription.stripeSubscriptionId,
-      ))
-    ) {
-      await this.stripeSubscriptionService.payOpenInvoices({
-        stripeSubscriptionId: billingSubscription.stripeSubscriptionId,
-        stripePaymentMethodId,
-      });
-    }
+    await this.stripeSubscriptionService.payOpenInvoices({
+      stripeSubscriptionId: billingSubscription.stripeSubscriptionId,
+      stripePaymentMethodId,
+    });
 
     return {
       handleUnpaidInvoiceStripeSubscriptionId:
