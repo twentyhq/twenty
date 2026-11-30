@@ -2,7 +2,13 @@ import { isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
 
 import { type TelegramAssistantTurn } from 'src/logic-functions/types/telegram-assistant-turn.type';
 
-const formatDateAndTime = (now: Date, timeZone: string) => ({
+const formatDateAndTime = ({
+  now,
+  timeZone,
+}: {
+  now: Date;
+  timeZone: string;
+}) => ({
   date: now.toLocaleDateString('en-US', {
     timeZone,
     weekday: 'long',
@@ -29,12 +35,12 @@ const buildCurrentDateSection = ({
     'Work out relative dates such as "tomorrow" or "next week" from this date.';
 
   if (!isNonEmptyString(timeZone)) {
-    const { date, time } = formatDateAndTime(now, 'UTC');
+    const { date, time } = formatDateAndTime({ now, timeZone: 'UTC' });
 
     return `Today is ${date}, and it is ${time} UTC. The member's time zone is unknown, so near midnight the member's day may differ from this one. ${relativeDatesHint}`;
   }
 
-  const { date, time } = formatDateAndTime(now, timeZone);
+  const { date, time } = formatDateAndTime({ now, timeZone });
 
   return `Today is ${date}, and it is ${time} in the member's time zone (${timeZone}). ${relativeDatesHint}`;
 };
