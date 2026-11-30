@@ -32,7 +32,6 @@ export const SidePanelAiChatPromptDetailsEditTriggerFooter = ({
   );
   const getIsMetadataItemCustom = useGetIsMetadataItemCustom();
 
-  // the agent page only shows triggers behind the inbox flag, and only lets custom agents edit them
   if (
     !canManageAgents ||
     !isAiChatInboxEnabled ||
