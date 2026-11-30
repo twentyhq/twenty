@@ -7,7 +7,6 @@ type AiChatToolCallRequestPosition = Pick<
   'status' | 'toolCallId'
 >;
 
-// an answered request stays shown only when it was picked to review, so answering one moves on to the next
 export const getCurrentAiChatToolCallRequestIndex = ({
   toolCallRequests,
   selectedToolCallId,

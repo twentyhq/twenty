@@ -14,12 +14,16 @@ import {
   jotaiStore,
   resetJotaiStore,
 } from '@/ui/utilities/state/jotai/jotaiStore';
+import { type WorkspaceMember } from '@/workspace-member/types/WorkspaceMember';
 import { mockedWorkspaceMemberData } from '~/testing/mock-data/users';
 
-const renderStatus = (
-  toolPart: Partial<ToolUIPart>,
-  { isInRequestStack = false }: { isInRequestStack?: boolean } = {},
-) =>
+const renderStatus = ({
+  toolPart,
+  isInRequestStack = false,
+}: {
+  toolPart: Partial<ToolUIPart>;
+  isInRequestStack?: boolean;
+}) =>
   render(
     <JotaiProvider store={jotaiStore}>
       <I18nProvider i18n={i18n}>
@@ -57,8 +61,8 @@ const renderDecidedStatus = ({
   decidedByWorkspaceMemberId: string;
   isInRequestStack?: boolean;
 }) =>
-  renderStatus(
-    {
+  renderStatus({
+    toolPart: {
       state: 'output-available',
       input: {
         toolName: 'update_one_company',
@@ -74,8 +78,8 @@ const renderDecidedStatus = ({
         },
       },
     },
-    { isInRequestStack },
-  );
+    isInRequestStack,
+  });
 
 const buildApprovalPart = (toolCallId: string, status: string) => ({
   type: 'tool-propose_tool_call' as const,
@@ -89,10 +93,7 @@ const renderQueuedStatus = (decidedByWorkspaceMemberId: string) =>
   renderDecidedStatus({ status: 'queued', decidedByWorkspaceMemberId });
 
 const setTeammateJulia = (
-  name: { firstName: string; lastName: string } = {
-    firstName: 'Julia',
-    lastName: 'Martin',
-  },
+  name: WorkspaceMember['name'] = { firstName: 'Julia', lastName: 'Martin' },
 ) => {
   jotaiStore.set(currentWorkspaceMemberState.atom, {
     ...mockedWorkspaceMemberData,
@@ -218,11 +219,13 @@ describe('AiChatToolCallApprovalStatusRenderer', () => {
 
   it('explains why a call could not be proposed', () => {
     renderStatus({
-      state: 'output-available',
-      input: { toolName: 'drop_everything', arguments: {}, summary: 'Drop' },
-      output: {
-        success: false,
-        error: 'Tool "drop_everything" is not available here.',
+      toolPart: {
+        state: 'output-available',
+        input: { toolName: 'drop_everything', arguments: {}, summary: 'Drop' },
+        output: {
+          success: false,
+          error: 'Tool "drop_everything" is not available here.',
+        },
       },
     });
 
@@ -234,9 +237,15 @@ describe('AiChatToolCallApprovalStatusRenderer', () => {
 
   it('reports a call that failed when it was made', () => {
     renderStatus({
-      state: 'output-error',
-      input: { toolName: 'update_one_company', arguments: {}, summary: 'Fix' },
-      errorText: 'Registry unavailable',
+      toolPart: {
+        state: 'output-error',
+        input: {
+          toolName: 'update_one_company',
+          arguments: {},
+          summary: 'Fix',
+        },
+        errorText: 'Registry unavailable',
+      },
     });
 
     expect(screen.getByText('Could not be proposed')).toBeInTheDocument();
@@ -245,18 +254,20 @@ describe('AiChatToolCallApprovalStatusRenderer', () => {
 
   it('names an approved call by its summary', () => {
     renderStatus({
-      state: 'output-available',
-      input: { toolName: 'send_email', arguments: {}, summary: 'Follow up' },
-      output: {
-        success: true,
-        result: {
-          status: 'approved',
-          proposal: {
-            toolName: 'draft_email',
-            toolLabel: 'Send Email',
-            summary: 'Follow up',
-            arguments: {},
-            template: 'email',
+      toolPart: {
+        state: 'output-available',
+        input: { toolName: 'send_email', arguments: {}, summary: 'Follow up' },
+        output: {
+          success: true,
+          result: {
+            status: 'approved',
+            proposal: {
+              toolName: 'draft_email',
+              toolLabel: 'Send Email',
+              summary: 'Follow up',
+              arguments: {},
+              template: 'email',
+            },
           },
         },
       },
@@ -270,19 +281,21 @@ describe('AiChatToolCallApprovalStatusRenderer', () => {
     'names a rejected call by its summary (feedback: %s)',
     (feedback) => {
       renderStatus({
-        state: 'output-available',
-        input: { toolName: 'update_record', arguments: {}, summary: 'Move' },
-        output: {
-          success: true,
-          result: {
-            status: 'rejected',
-            feedback,
-            proposal: {
-              toolName: 'update_record',
-              toolLabel: 'Update Record',
-              summary: 'Move the Acme renewal to won',
-              arguments: {},
-              template: 'generic',
+        toolPart: {
+          state: 'output-available',
+          input: { toolName: 'update_record', arguments: {}, summary: 'Move' },
+          output: {
+            success: true,
+            result: {
+              status: 'rejected',
+              feedback,
+              proposal: {
+                toolName: 'update_record',
+                toolLabel: 'Update Record',
+                summary: 'Move the Acme renewal to won',
+                arguments: {},
+                template: 'generic',
+              },
             },
           },
         },
