@@ -118,7 +118,7 @@ export const MultipleQuestions: Story = {
     expect(previous).toBeDisabled();
     expect(canvas.getByText('1/2')).toBeVisible();
     await userEvent.type(
-      canvas.getByPlaceholderText('Type your own answer here'),
+      canvas.getByPlaceholderText('Or write your own response'),
       'Welcome email draft',
     );
     await userEvent.click(next);
@@ -127,18 +127,18 @@ export const MultipleQuestions: Story = {
     expect(canvas.getByText('2/2')).toBeVisible();
     expect(next).toBeDisabled();
     await userEvent.type(
-      canvas.getByPlaceholderText('Type your own answer here'),
+      canvas.getByPlaceholderText('Or write your own response'),
       'Friendly tone draft',
     );
     await userEvent.click(previous);
 
     expect(canvas.getByText(EMAIL_TYPE_QUESTION.question)).toBeVisible();
     expect(
-      canvas.getByPlaceholderText('Type your own answer here'),
+      canvas.getByPlaceholderText('Or write your own response'),
     ).toHaveValue('Welcome email draft');
     await userEvent.click(next);
     expect(
-      canvas.getByPlaceholderText('Type your own answer here'),
+      canvas.getByPlaceholderText('Or write your own response'),
     ).toHaveValue('Friendly tone draft');
   },
 };
@@ -152,25 +152,17 @@ export const MultiSelectQuestion: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    const emailOption = await canvas.findByRole('button', { name: /Email/ });
+    const emailOption = await canvas.findByRole('option', { name: /Email/ });
     await userEvent.click(emailOption);
+    expect(emailOption).toHaveAttribute('aria-selected', 'true');
 
-    const otherOption = await canvas.findByRole('button', { name: 'Other' });
-    expect(otherOption).toHaveAttribute('aria-pressed', 'false');
-
-    const otherTextArea = canvas.getByPlaceholderText(
-      'Type your own answer here',
+    const ownResponse = canvas.getByPlaceholderText(
+      'Or write your own response',
     );
-    otherTextArea.focus();
-    await userEvent.type(otherTextArea, 'Carrier pigeon', { skipClick: true });
-    expect(otherOption).toHaveAttribute('aria-pressed', 'true');
-
-    await userEvent.click(otherOption);
-    expect(otherOption).toHaveAttribute('aria-pressed', 'false');
-    expect(otherTextArea).toHaveValue('Carrier pigeon');
-
-    await userEvent.click(otherOption);
-    expect(otherOption).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.type(ownResponse, 'Carrier pigeon');
+    expect(ownResponse).toHaveValue('Carrier pigeon');
+    expect(emailOption).toHaveAttribute('aria-selected', 'true');
+    expect(canvas.getByRole('button', { name: 'Send' })).toBeEnabled();
   },
 };
 
