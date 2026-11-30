@@ -384,7 +384,7 @@ export class S3Driver implements StorageDriver {
     }
   }
 
-  // Some S3-compatible backends reject CopySourceIfMatch: OVHcloud always (501), Tigris on multipart objects (409).
+  // Some S3-compatible backends (e.g. OVHcloud) reject CopySourceIfMatch with 501.
   private async copyObjectIfMatch({
     fromKey,
     toKey,
@@ -425,6 +425,10 @@ export class S3Driver implements StorageDriver {
           this.supportsConditionalCopy = false;
           this.logger.warn(
             'S3 backend does not support CopySourceIfMatch, falling back to unconditional copies',
+          );
+        } else {
+          this.logger.warn(
+            `S3 backend rejected CopySourceIfMatch with ConditionalRequestConflict for ${fromKey}, falling back to an unconditional copy`,
           );
         }
       }
