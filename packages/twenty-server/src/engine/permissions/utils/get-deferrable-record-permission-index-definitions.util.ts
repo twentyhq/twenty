@@ -4,7 +4,6 @@ import { enrichRecordTableSchemaWithIsPrivate } from 'src/engine/permissions/pri
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { type WorkspaceSchemaIndexDefinition } from 'src/engine/twenty-orm/workspace-schema-manager/types/workspace-schema-index-definition.type';
 
-// Unique indexes enforce constraints from the first insert, so they are never deferred.
 export const getDeferrableRecordPermissionIndexDefinitions = ({
   objectMetadata,
 }: {

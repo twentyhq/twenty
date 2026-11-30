@@ -243,7 +243,6 @@ export class CreateObjectActionHandlerService extends WorkspaceMigrationRunnerAc
     };
   }
 
-  // Each index build waits on a synchronous storage flush, so they leave the request.
   private getDeferredRecordPermissionIndexDefinitions({
     shouldDeferActions,
     flatAction: { flatEntity: flatObjectMetadata },

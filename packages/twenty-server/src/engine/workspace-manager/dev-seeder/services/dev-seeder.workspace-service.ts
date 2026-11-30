@@ -140,7 +140,6 @@ export class DevSeederWorkspaceService {
         },
       );
 
-    // Seeding runs without a worker and creates objects right after this sync.
     await this.twentyStandardApplicationService.synchronizeTwentyStandardApplicationOrThrow(
       {
         workspaceId,

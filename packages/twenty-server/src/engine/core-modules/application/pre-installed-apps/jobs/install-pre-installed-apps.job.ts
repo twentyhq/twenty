@@ -27,7 +27,6 @@ export class InstallPreInstalledAppsJob {
     workspaceId,
     deferredOperationsWaitAttempt = 0,
   }: InstallPreInstalledAppsJobData): Promise<void> {
-    // An install refused mid-way rolls back, so wait for activation's deferred schema work without using failure retries.
     const shouldWaitForDeferredOperations =
       deferredOperationsWaitAttempt <
         INSTALL_PRE_INSTALLED_APPS_MAX_DEFERRED_OPERATIONS_WAIT_ATTEMPTS &&
