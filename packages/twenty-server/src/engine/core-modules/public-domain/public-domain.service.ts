@@ -58,10 +58,6 @@ export class PublicDomainService {
       );
     }
 
-    await this.dnsManagerService.deleteHostnameSilently(formattedDomain, {
-      isPublicDomain: true,
-    });
-
     await this.applicationService.update(
       publicDomain.applicationId,
       { workspaceId: workspace.id, primaryPublicDomainId: null },
@@ -70,6 +66,10 @@ export class PublicDomainService {
 
     await this.publicDomainRepository.delete(workspace.id, {
       id: publicDomain.id,
+    });
+
+    await this.dnsManagerService.deleteHostnameSilently(formattedDomain, {
+      isPublicDomain: true,
     });
   }
 
