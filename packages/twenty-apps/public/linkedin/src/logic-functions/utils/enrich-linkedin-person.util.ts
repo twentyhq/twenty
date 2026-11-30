@@ -20,23 +20,23 @@ export type EnrichablePersonRecord = {
   linkedinLink?: { primaryLinkUrl?: string | null } | null;
 };
 
-const EMPTY_JOB_TITLE_FILTER = {
-  or: [{ jobTitle: { is: 'NULL' as const } }, { jobTitle: { eq: '' } }],
-};
+type EmptyValueCondition = { is: 'NULL' } | { eq: '' };
 
-const EMPTY_EMAIL_FILTER = {
-  or: [
-    { emails: { primaryEmail: { is: 'NULL' as const } } },
-    { emails: { primaryEmail: { eq: '' } } },
-  ],
-};
+const buildEmptyFieldFilter = (
+  toFieldFilter: (condition: EmptyValueCondition) => Record<string, unknown>,
+) => ({ or: [toFieldFilter({ is: 'NULL' }), toFieldFilter({ eq: '' })] });
 
-const EMPTY_PHONE_FILTER = {
-  or: [
-    { phones: { primaryPhoneNumber: { is: 'NULL' as const } } },
-    { phones: { primaryPhoneNumber: { eq: '' } } },
-  ],
-};
+const EMPTY_JOB_TITLE_FILTER = buildEmptyFieldFilter((condition) => ({
+  jobTitle: condition,
+}));
+
+const EMPTY_EMAIL_FILTER = buildEmptyFieldFilter((condition) => ({
+  emails: { primaryEmail: condition },
+}));
+
+const EMPTY_PHONE_FILTER = buildEmptyFieldFilter((condition) => ({
+  phones: { primaryPhoneNumber: condition },
+}));
 
 export const findEnrichablePeople = async ({
   personIds,
