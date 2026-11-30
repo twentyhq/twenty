@@ -646,7 +646,6 @@
                       {
                         "group": "Feedback",
                         "pages": [
-                          "ui/components/feedback/approval-card",
                           "ui/components/feedback/callout",
                           "ui/components/feedback/inline-banner",
                           "ui/components/feedback/toast"
