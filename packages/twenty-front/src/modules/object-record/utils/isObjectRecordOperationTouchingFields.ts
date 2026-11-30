@@ -5,7 +5,7 @@ const isUpdateInputTouchingFields = ({
   updateInput,
   fieldNames,
 }: {
-  updateInput: ObjectRecordOperationUpdateInput;
+  updateInput: Pick<ObjectRecordOperationUpdateInput, 'updatedFields'>;
   fieldNames: string[];
 }) =>
   updateInput.updatedFields.some((updatedField) =>
