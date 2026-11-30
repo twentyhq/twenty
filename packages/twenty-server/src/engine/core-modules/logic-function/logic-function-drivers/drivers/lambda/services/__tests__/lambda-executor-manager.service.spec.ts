@@ -91,10 +91,13 @@ const createExecutorManager = (lambdaExecutor: GetFunctionCommandOutput) => {
   return { executorManager, send };
 };
 
-const sentCommandsOfType = <TCommand>(
-  send: jest.Mock,
-  commandType: new (...args: never[]) => TCommand,
-): TCommand[] =>
+const sentCommandsOfType = <TCommand>({
+  send,
+  commandType,
+}: {
+  send: jest.Mock;
+  commandType: new (...args: never[]) => TCommand;
+}): TCommand[] =>
   send.mock.calls
     .map(([command]) => command)
     .filter((command): command is TCommand => command instanceof commandType);
@@ -116,11 +119,14 @@ describe('LambdaExecutorManagerService', () => {
       flatApplication: FLAT_APPLICATION,
     });
 
-    expect(sentCommandsOfType(send, UpdateFunctionCodeCommand)).toHaveLength(1);
     expect(
-      sentCommandsOfType(send, UpdateFunctionConfigurationCommand).map(
-        (command) => command.input.Description,
-      ),
+      sentCommandsOfType({ send, commandType: UpdateFunctionCodeCommand }),
+    ).toHaveLength(1);
+    expect(
+      sentCommandsOfType({
+        send,
+        commandType: UpdateFunctionConfigurationCommand,
+      }).map((command) => command.input.Description),
     ).toEqual([currentDescription]);
   });
 
