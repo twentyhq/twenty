@@ -49,7 +49,7 @@ const getConnectTarget = (connectArguments) => {
 
   if (typeof firstArgument === 'object' && firstArgument !== null) {
     return typeof firstArgument.path === 'string'
-      ? { isSocketPath: true, target: firstArgument.path }
+      ? { isSocketPath: true, target: firstArgument.path, lookup: undefined }
       : {
           isSocketPath: false,
           target: firstArgument.host ?? 'localhost',
@@ -58,12 +58,13 @@ const getConnectTarget = (connectArguments) => {
   }
 
   if (typeof firstArgument === 'string' && !/^\d+$/.test(firstArgument)) {
-    return { isSocketPath: true, target: firstArgument };
+    return { isSocketPath: true, target: firstArgument, lookup: undefined };
   }
 
   return {
     isSocketPath: false,
     target: typeof secondArgument === 'string' ? secondArgument : 'localhost',
+    lookup: undefined,
   };
 };
 

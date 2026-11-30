@@ -15,8 +15,7 @@ export const handler = async (event) => {
     // oxlint-disable-next-line no-undef
     process.env = { ...process.env, ...(env ?? {}) };
 
-    // Never lifted when the handler returns: work the bundle deferred stays
-    // restricted until the next invocation sets its own policy.
+    // Not lifted on return, so work the bundle deferred stays restricted until the next invocation.
     if (env?.TWENTY_ALLOWED_OUTBOUND_HOSTS) {
       outboundHostGuard.restrict(JSON.parse(env.TWENTY_ALLOWED_OUTBOUND_HOSTS));
     } else {
