@@ -17216,7 +17216,7 @@ msgstr "Είναι πριν"
 #. js-lingui-id: mayM2x
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Is between"
-msgstr ""
+msgstr "Είναι μεταξύ"
 
 #. js-lingui-id: Hte7bc
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
