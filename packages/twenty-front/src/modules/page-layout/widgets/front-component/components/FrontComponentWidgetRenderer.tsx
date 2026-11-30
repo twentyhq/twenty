@@ -14,6 +14,7 @@ import { FrontComponentWidgetPreventPageZoomEffect } from '@/page-layout/widgets
 import { isFullPageWidget } from '@/page-layout/widgets/utils/isFullPageWidget';
 import { isWidgetConfigurationOfType } from '@/side-panel/pages/page-layout/utils/isWidgetConfigurationOfType';
 import { useLayoutRenderingContext } from '@/ui/layout/contexts/LayoutRenderingContext';
+import { useWorkspaceSurfaceScopedComponentInstanceId } from '@/ui/layout/hooks/useWorkspaceSurfaceScopedComponentInstanceId';
 
 const StyledContainer = styled.div<{
   isInEditMode: boolean;
@@ -41,6 +42,10 @@ export const FrontComponentWidgetRenderer = ({
   const fillsViewport = useContext(PageLayoutWidgetViewportContext);
   const { layoutType, targetRecordIdentifier } = useLayoutRenderingContext();
   const containerRef = useRef<HTMLDivElement>(null);
+  const frontComponentWidgetInstanceId =
+    useWorkspaceSurfaceScopedComponentInstanceId(
+      `front-component-widget-${widget.id}`,
+    );
 
   const configuration = widget.configuration;
 
@@ -78,7 +83,7 @@ export const FrontComponentWidgetRenderer = ({
       )}
       <Suspense fallback={loadingFallback}>
         <LazyFrontComponentRenderer
-          hostInstanceId={`front-component-widget-${widget.id}`}
+          hostInstanceId={frontComponentWidgetInstanceId}
           frontComponentId={frontComponentId}
           selectedRecordIds={selectedRecordIds}
           objectNameSingular={targetRecordIdentifier?.targetObjectNameSingular}
