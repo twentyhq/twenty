@@ -2,6 +2,7 @@ import { defineLogicFunction, type RoutePayload } from 'twenty-sdk/define';
 import { type LogicFunctionExecutionContext } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
+import { LINKEDIN_ENRICHMENT_UNAVAILABLE_RESPONSE } from 'src/constants/linkedin-enrichment-unavailable-response.constant';
 import { LINKEDIN_ENRICH_PEOPLE_ROUTE_PATH } from 'src/constants/linkedin-enrich-people-route-path.constant';
 import { LINKEDIN_ENRICH_PEOPLE_TIMEOUT_SECONDS } from 'src/constants/linkedin-enrich-people-timeout-seconds.constant';
 import { LINKEDIN_ENRICH_PEOPLE_ROUTE_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
@@ -17,7 +18,7 @@ export const linkedinEnrichPeopleRouteHandler = async (
 ): Promise<LinkedinEnrichPeopleRouteResponse> => {
   // Without a member every workspace account would qualify, as for workflows
   if (!isDefined(context.userWorkspaceId)) {
-    return { isEnrichmentAvailable: false, enrichedCount: 0, results: [] };
+    return LINKEDIN_ENRICHMENT_UNAVAILABLE_RESPONSE;
   }
 
   try {
@@ -27,13 +28,16 @@ export const linkedinEnrichPeopleRouteHandler = async (
         personIds: extractLinkedinEnrichPersonIds(
           routePayload.body?.personIds ?? [],
         ),
-        userWorkspaceId: context.userWorkspaceId,
+        accountScope: {
+          kind: 'MEMBER',
+          userWorkspaceId: context.userWorkspaceId,
+        },
         deadlineAtMs: getLinkedinEnrichPeopleDeadline(),
       })),
     };
   } catch (error) {
     if (error instanceof LinkedinEnrichmentUnavailableError) {
-      return { isEnrichmentAvailable: false, enrichedCount: 0, results: [] };
+      return LINKEDIN_ENRICHMENT_UNAVAILABLE_RESPONSE;
     }
 
     throw error;

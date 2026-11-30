@@ -1,41 +1,47 @@
 import { isNonEmptyString } from '@sniptt/guards';
-import { listConnections } from 'twenty-sdk/logic-function';
+import { type AppConnection, listConnections } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { LINKEDIN_PROVIDER_NAME } from 'src/constants/linkedin-provider-name.constant';
+import { type LinkedinEnrichmentAccountScope } from 'src/logic-functions/types/linkedin-enrichment-account-scope.type';
+import { compareLinkedinConnections } from 'src/logic-functions/utils/compare-linkedin-connections.util';
+import { findOwnLinkedinConnections } from 'src/logic-functions/utils/find-own-linkedin-connections.util';
 import { getLinkedinSettings } from 'src/logic-functions/utils/get-linkedin-settings.util';
 
-export const findLinkedinEnrichmentAccountIds = async ({
-  userWorkspaceId,
-}: {
-  userWorkspaceId: string | null;
-}): Promise<string[]> => {
-  const connections = (
-    await listConnections({ providerName: LINKEDIN_PROVIDER_NAME })
-  )
-    .filter(
-      (connection) =>
-        !isDefined(connection.authFailedAt) &&
-        (!isDefined(userWorkspaceId) ||
-          connection.userWorkspaceId === userWorkspaceId),
-    )
-    .sort(
-      (first, second) =>
-        first.name.localeCompare(second.name) ||
-        first.id.localeCompare(second.id),
-    );
+const listScopedLinkedinConnections = async (
+  accountScope: LinkedinEnrichmentAccountScope,
+): Promise<AppConnection[]> => {
+  if (accountScope.kind === 'MEMBER') {
+    const { connections } = await findOwnLinkedinConnections({
+      context: { userWorkspaceId: accountScope.userWorkspaceId },
+    });
 
+    return connections;
+  }
+
+  return (await listConnections({ providerName: LINKEDIN_PROVIDER_NAME })).sort(
+    compareLinkedinConnections,
+  );
+};
+
+export const findLinkedinEnrichmentAccountIds = async (
+  accountScope: LinkedinEnrichmentAccountScope,
+): Promise<string[]> => {
   const unipileAccountIds: string[] = [];
 
-  for (const connection of connections) {
+  for (const connection of await listScopedLinkedinConnections(accountScope)) {
+    if (
+      isDefined(connection.authFailedAt) ||
+      !isNonEmptyString(connection.externalAccountId)
+    ) {
+      continue;
+    }
+
     const { isPersonEnrichmentEnabled } = await getLinkedinSettings(
       connection.id,
     );
 
-    if (
-      isPersonEnrichmentEnabled &&
-      isNonEmptyString(connection.externalAccountId)
-    ) {
+    if (isPersonEnrichmentEnabled) {
       unipileAccountIds.push(connection.externalAccountId);
     }
   }

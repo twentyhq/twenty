@@ -42,7 +42,10 @@ describe('linkedinEnrichPeopleRouteHandler', () => {
     expect(mocks.enrichLinkedinPeople).toHaveBeenCalledWith(
       expect.objectContaining({
         personIds: ['priya-id'],
-        userWorkspaceId: 'ada-user-workspace-id',
+        accountScope: {
+          kind: 'MEMBER',
+          userWorkspaceId: 'ada-user-workspace-id',
+        },
       }),
     );
   });

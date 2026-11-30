@@ -17,6 +17,8 @@ const { linkedinEnrichPeopleHandler } =
   await import('src/logic-functions/linkedin-enrich-people');
 const { linkedinEnrichPeopleToolHandler } =
   await import('src/logic-functions/linkedin-enrich-people-tool');
+const { LinkedinEnrichmentUnavailableError } =
+  await import('src/logic-functions/utils/linkedin-enrichment-unavailable-error.util');
 
 describe('LinkedIn enrich people workflow step and AI tool', () => {
   beforeEach(() => {
@@ -33,7 +35,7 @@ describe('LinkedIn enrich people workflow step and AI tool', () => {
     expect(mocks.enrichLinkedinPeople).toHaveBeenCalledWith(
       expect.objectContaining({
         personIds: ['priya-id', 'omar-id'],
-        userWorkspaceId: null,
+        accountScope: { kind: 'WORKSPACE' },
       }),
     );
   });
@@ -55,8 +57,21 @@ describe('LinkedIn enrich people workflow step and AI tool', () => {
     expect(mocks.enrichLinkedinPeople).toHaveBeenCalledWith(
       expect.objectContaining({
         personIds: ['priya-id'],
-        userWorkspaceId: 'ada-user-workspace-id',
+        accountScope: {
+          kind: 'MEMBER',
+          userWorkspaceId: 'ada-user-workspace-id',
+        },
       }),
     );
+  });
+
+  it('never lets an AI tool call without a member use workspace accounts', async () => {
+    await expect(
+      linkedinEnrichPeopleToolHandler(
+        { people: ['priya-id'] },
+        { userWorkspaceId: null },
+      ),
+    ).rejects.toBeInstanceOf(LinkedinEnrichmentUnavailableError);
+    expect(mocks.enrichLinkedinPeople).not.toHaveBeenCalled();
   });
 });

@@ -18,7 +18,7 @@ export const linkedinEnrichPeopleHandler = (
   enrichLinkedinPeople({
     personIds: extractLinkedinEnrichPersonIds(input.people),
     // A workflow uses the workspace's accounts, whoever started the run
-    userWorkspaceId: null,
+    accountScope: { kind: 'WORKSPACE' },
     deadlineAtMs: getLinkedinEnrichPeopleDeadline(),
   });
 

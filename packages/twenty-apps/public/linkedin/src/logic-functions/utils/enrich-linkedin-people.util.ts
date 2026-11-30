@@ -1,6 +1,7 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-sdk/utils';
 
+import { type LinkedinEnrichmentAccountScope } from 'src/logic-functions/types/linkedin-enrichment-account-scope.type';
 import { LINKEDIN_ENRICH_PEOPLE_MAX_COUNT } from 'src/constants/linkedin-enrich-people-max-count.constant';
 import {
   type LinkedinPeopleEnrichmentSummary,
@@ -15,16 +16,15 @@ import { LinkedinEnrichmentUnavailableError } from 'src/logic-functions/utils/li
 
 export const enrichLinkedinPeople = async ({
   personIds,
-  userWorkspaceId,
+  accountScope,
   deadlineAtMs,
 }: {
   personIds: string[];
-  userWorkspaceId: string | null;
+  accountScope: LinkedinEnrichmentAccountScope;
   deadlineAtMs: number;
 }): Promise<LinkedinPeopleEnrichmentSummary> => {
-  const unipileAccountIds = await findLinkedinEnrichmentAccountIds({
-    userWorkspaceId,
-  });
+  const unipileAccountIds =
+    await findLinkedinEnrichmentAccountIds(accountScope);
 
   if (unipileAccountIds.length === 0) {
     throw new LinkedinEnrichmentUnavailableError();

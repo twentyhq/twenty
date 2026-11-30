@@ -84,7 +84,15 @@ const enrich = ({
   personIds?: string[];
   userWorkspaceId?: string | null;
   deadlineAtMs?: number;
-} = {}) => enrichLinkedinPeople({ personIds, userWorkspaceId, deadlineAtMs });
+} = {}) =>
+  enrichLinkedinPeople({
+    personIds,
+    accountScope:
+      userWorkspaceId === null
+        ? { kind: 'WORKSPACE' }
+        : { kind: 'MEMBER', userWorkspaceId },
+    deadlineAtMs,
+  });
 
 describe('enrichLinkedinPeople', () => {
   beforeEach(() => {
