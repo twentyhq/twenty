@@ -579,18 +579,16 @@ jobs:
             exit 1
           fi
           if [ -n "$EXISTING" ]; then
-            COMMENT_URL=$(gh api --method PATCH "repos/${GITHUB_REPOSITORY}/issues/comments/${EXISTING}" -F body=@comment.md --jq '.html_url')
+            gh api --method PATCH "repos/${GITHUB_REPOSITORY}/issues/comments/${EXISTING}" -F body=@comment.md
           else
-            COMMENT_URL=$(gh api --method POST "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" -F body=@comment.md --jq '.html_url')
+            gh api --method POST "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" -F body=@comment.md
           fi
           echo "posted=true" >> "$GITHUB_OUTPUT"
-          echo "comment_url=${COMMENT_URL}" >> "$GITHUB_OUTPUT"
 
       # Post-merge findings land on PRs nobody reopens, so they also become a
       # qa-scout Bug issue; the eng app syncs it into the Quality dashboard.
       # A later PASS closes it, matching how the PR comment treats a PASS.
       - name: Open, update or close QA Scout issue
-        id: issue
         if: >-
           (steps.comment.outputs.posted == 'true' || steps.comment.outputs.cleared == 'true') &&
           github.event_name != 'pull_request'
@@ -628,53 +626,9 @@ jobs:
             tail -n +2 comment.md
           } > issue.md
           if [ -n "$EXISTING" ]; then
-            ISSUE_URL=$(gh api --method PATCH "repos/${GITHUB_REPOSITORY}/issues/${EXISTING}" \
-              -f title="$TITLE" -F body=@issue.md --jq '.html_url')
+            gh api --silent --method PATCH "repos/${GITHUB_REPOSITORY}/issues/${EXISTING}" \
+              -f title="$TITLE" -F body=@issue.md
           else
-            ISSUE_URL=$(gh api --method POST "repos/${GITHUB_REPOSITORY}/issues" \
-              -f title="$TITLE" -F body=@issue.md -f type=Bug -f 'labels[]=qa-scout' --jq '.html_url')
+            gh api --silent --method POST "repos/${GITHUB_REPOSITORY}/issues" \
+              -f title="$TITLE" -F body=@issue.md -f type=Bug -f 'labels[]=qa-scout'
           fi
-          echo "issue_url=${ISSUE_URL}" >> "$GITHUB_OUTPUT"
-
-      # No-op until QA_SCOUT_DISCORD_WEBHOOK_URL is set.
-      - name: Post verdict to Discord
-        if: steps.comment.outputs.posted == 'true' && github.event_name != 'pull_request'
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-          DISCORD_WEBHOOK_URL: ${{ secrets.QA_SCOUT_DISCORD_WEBHOOK_URL }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          PR_NUMBER: ${{ needs.e2e-test.outputs.qa-scout-pr-number }}
-          REPORT_URL: ${{ steps.issue.outputs.issue_url || steps.comment.outputs.comment_url }}
-        run: |
-          set -euo pipefail
-          if [ -z "${DISCORD_WEBHOOK_URL:-}" ]; then
-            echo "QA_SCOUT_DISCORD_WEBHOOK_URL is not set; skipping Discord."
-            exit 0
-          fi
-          VERDICT_FILE=$(find qa-scout-report -name verdict.json | head -1)
-          gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json number,title,url,author > pr.json
-          # Headline and scenario names are agent-authored, so mentions are disabled.
-          jq -n \
-            --slurpfile verdict "$VERDICT_FILE" \
-            --slurpfile pr pr.json \
-            --arg reportUrl "$REPORT_URL" \
-            --arg runUrl "$RUN_URL" \
-            '$verdict[0] as $v | $pr[0] as $p | {
-              allowed_mentions: { parse: [] },
-              embeds: [{
-                title: ("QA Scout \($v.verdict): #\($p.number) \($p.title)" | .[0:256]),
-                url: $p.url,
-                color: (if $v.verdict == "FAIL" then 15548997 else 16705372 end),
-                description: (
-                  ((($v.headline // "no headline recorded") + "\n\n"
-                    + ([$v.scenarios[]? | select(.result != "pass") | "- \(.name): \(.result)"] | join("\n"))) | .[0:3500])
-                  + "\n\nby \($p.author.login) · [Report](\($reportUrl)) · [Run](\($runUrl))"
-                )
-              }]
-            }' > discord.json
-          if grep -q 'sk-ant-' discord.json; then
-            echo "Refusing to post: Discord payload contains an Anthropic token shape."
-            exit 1
-          fi
-          curl --fail --silent --show-error -H 'Content-Type: application/json' -d @discord.json "$DISCORD_WEBHOOK_URL"
