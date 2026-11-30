@@ -7,6 +7,7 @@ import {
 import { isDefined } from 'twenty-sdk/utils';
 
 import { LINKEDIN_PROVIDER_NAME } from 'src/constants/linkedin-provider-name.constant';
+import { compareLinkedinConnections } from 'src/logic-functions/utils/compare-linkedin-connections.util';
 
 type OwnLinkedinConnections = {
   connections: AppConnection[];
@@ -30,11 +31,7 @@ export const findOwnLinkedinConnections = async ({
     .filter(
       (connection) => connection.userWorkspaceId === context.userWorkspaceId,
     )
-    .sort(
-      (first, second) =>
-        first.name.localeCompare(second.name) ||
-        first.id.localeCompare(second.id),
-    );
+    .sort(compareLinkedinConnections);
 
   const requestedConnectionId = requestBody?.connectedAccountId;
 

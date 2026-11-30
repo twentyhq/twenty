@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => {
-  const clientOptions: { fetch?: unknown }[] = [];
+  const clientOptions: { fetch?: unknown; runAs?: string }[] = [];
 
   return {
     kvStore: new Map<string, unknown>(),
@@ -153,6 +153,16 @@ describe('enrichLinkedinPerson', () => {
       mocks.clientOptions.every(
         (options) => typeof options.fetch === 'function',
       ),
+    ).toBe(true);
+  });
+
+  it('runs automatic enrichment as the application', async () => {
+    mockPerson(EMPTY_PERSON);
+
+    await enrich();
+
+    expect(
+      mocks.clientOptions.every(({ runAs }) => runAs === 'application'),
     ).toBe(true);
   });
 
