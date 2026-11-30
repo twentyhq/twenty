@@ -34,6 +34,22 @@ describe('buildAllowedOutboundHosts', () => {
     ).toEqual(['::1']);
   });
 
+  it('adds the presigned storage host, which file downloads redirect to', () => {
+    expect(
+      buildAllowedOutboundHosts({
+        declaredAllowedOutboundHosts: ['us-west-2.recall.ai'],
+        twentyUrls: [
+          'https://api.twenty.com',
+          'https://s3.eu-west-3.amazonaws.com/my-bucket/outbound-host-probe?X-Amz-Signature=signature',
+        ],
+      }),
+    ).toEqual([
+      'us-west-2.recall.ai',
+      'api.twenty.com',
+      's3.eu-west-3.amazonaws.com',
+    ]);
+  });
+
   it('allows only Twenty when the app declares an empty list', () => {
     expect(
       buildAllowedOutboundHosts({
