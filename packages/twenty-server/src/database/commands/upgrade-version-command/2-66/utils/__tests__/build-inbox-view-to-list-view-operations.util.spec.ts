@@ -55,16 +55,6 @@ const CHANNEL_INBOX_VIEW = buildInboxFlatView({
   applicationUniversalIdentifier: WORKSPACE_CUSTOM_APPLICATION,
 });
 
-const pickViewFieldPlacement = ({
-  universalIdentifier,
-  fieldMetadataUniversalIdentifier,
-  position,
-}: {
-  universalIdentifier: string;
-  fieldMetadataUniversalIdentifier: string;
-  position: number;
-}) => ({ universalIdentifier, fieldMetadataUniversalIdentifier, position });
-
 describe('buildInboxViewToListViewOperations', () => {
   it('should turn inbox views into list views with their view fields, written by their owner', () => {
     const [standardOperation, channelOperation] =
@@ -82,9 +72,7 @@ describe('buildInboxViewToListViewOperations', () => {
     expect(standardOperation.viewsToUpdate).toEqual([
       { ...STANDARD_INBOX_VIEW, ...LIST_VIEW_PROPERTIES },
     ]);
-    expect(
-      standardOperation.viewFieldsToCreate.map(pickViewFieldPlacement),
-    ).toEqual(
+    expect(standardOperation.viewFieldsToCreate).toMatchObject(
       INBOX_THREAD_VIEW_FIELD_NAMES.map((fieldName, position) => ({
         universalIdentifier:
           STANDARD_OPEN_VIEW.viewFields[fieldName].universalIdentifier,
@@ -100,14 +88,7 @@ describe('buildInboxViewToListViewOperations', () => {
     expect(channelOperation.viewsToUpdate).toEqual([
       { ...CHANNEL_INBOX_VIEW, ...LIST_VIEW_PROPERTIES },
     ]);
-    expect(
-      channelOperation.viewFieldsToCreate.map(
-        ({ fieldMetadataUniversalIdentifier, position }) => ({
-          fieldMetadataUniversalIdentifier,
-          position,
-        }),
-      ),
-    ).toEqual(
+    expect(channelOperation.viewFieldsToCreate).toMatchObject(
       INBOX_THREAD_VIEW_FIELD_NAMES.map((fieldName, position) => ({
         fieldMetadataUniversalIdentifier:
           INBOX_THREAD.fields[fieldName].universalIdentifier,
@@ -138,14 +119,7 @@ describe('buildInboxViewToListViewOperations', () => {
       now: NOW,
     });
 
-    expect(
-      viewFieldsToCreate.map(
-        ({ fieldMetadataUniversalIdentifier, position }) => ({
-          fieldMetadataUniversalIdentifier,
-          position,
-        }),
-      ),
-    ).toEqual([
+    expect(viewFieldsToCreate).toMatchObject([
       {
         fieldMetadataUniversalIdentifier:
           INBOX_THREAD.fields.title.universalIdentifier,
