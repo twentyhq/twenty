@@ -10,7 +10,6 @@ import { type JsonValue } from 'type-fest';
 import { AiChatToolCallApprovalCardLayout } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalCardLayout';
 import { AiChatToolCallApprovalGenericArguments } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalGenericArguments';
 import { AiChatToolCallApprovalRecord } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecord';
-import { AiChatToolCallApprovalRecordChanges } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChanges';
 import { AiChatToolCallApprovalRecordFields } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordFields';
 import { useAnswerToolCallApproval } from '@/ai-chat/tool-calls/hooks/useAnswerToolCallApproval';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
@@ -67,30 +66,13 @@ export const AiChatToolCallApprovalArgumentsCard = ({
   const approveLabel =
     proposal.toolLabel === proposal.toolName ? t`Run` : proposal.toolLabel;
 
-  const isRecordUpdate =
-    template === 'recordUpdate' &&
-    isDefined(objectNameSingular) &&
-    isDefined(recordId);
   const hasRecordFields =
-    isDefined(objectNameSingular) &&
-    (template === 'recordCreate' ||
-      (template === 'recordUpdate' && !isRecordUpdate));
+    (template === 'recordCreate' || template === 'recordUpdate') &&
+    isDefined(objectNameSingular);
 
   return (
     <AiChatToolCallApprovalCardLayout
-      title={
-        isRecordUpdate ? (
-          <>
-            {t`Update`}
-            <AiChatToolCallApprovalRecord
-              objectNameSingular={objectNameSingular}
-              recordId={recordId}
-            />
-          </>
-        ) : (
-          proposal.toolLabel
-        )
-      }
+      title={proposal.toolLabel}
       Icon={TitleIcon}
       hint={getHint()}
       actions={
@@ -120,24 +102,12 @@ export const AiChatToolCallApprovalArgumentsCard = ({
         </>
       }
     >
-      {isRecordUpdate && (
-        <AiChatToolCallApprovalRecordChanges
-          toolCallId={toolCallId}
+      {isDefined(objectNameSingular) && isDefined(recordId) && (
+        <AiChatToolCallApprovalRecord
           objectNameSingular={objectNameSingular}
           recordId={recordId}
-          values={toolArguments ?? proposal.arguments}
-          readonly={isAnswering}
-          onChange={handleRecordFieldChange}
         />
       )}
-      {!isRecordUpdate &&
-        isDefined(objectNameSingular) &&
-        isDefined(recordId) && (
-          <AiChatToolCallApprovalRecord
-            objectNameSingular={objectNameSingular}
-            recordId={recordId}
-          />
-        )}
       {hasRecordFields && (
         <AiChatToolCallApprovalRecordFields
           objectNameSingular={objectNameSingular}
