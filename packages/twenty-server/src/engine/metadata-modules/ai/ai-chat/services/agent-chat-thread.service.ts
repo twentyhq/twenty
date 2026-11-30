@@ -14,6 +14,7 @@ import { AgentChatChannelGrantService } from 'src/engine/metadata-modules/ai/ai-
 import { AgentChatSharingService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-sharing.service';
 import { AgentChatThreadParticipantService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-participant.service';
 import { AgentChatThreadRecordEventService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-record-event.service';
+import { InboxThreadLastMessageTextService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-last-message-text.service';
 import { type AgentChatAssistantParticipationArgs } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-assistant-participation-args.type';
 import { type AgentChatAssistantParticipation } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-assistant-participation.type';
 import { type AgentChatThreadCreationArgs } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-thread-creation-args.type';
@@ -56,6 +57,7 @@ export class AgentChatThreadService {
     private readonly workspaceOrmManager: WorkspaceOrmManager,
     @InjectWorkspaceScopedRepository(AgentChatChannelEntity)
     private readonly channelRepository: WorkspaceScopedRepository<AgentChatChannelEntity>,
+    private readonly inboxThreadLastMessageTextService: InboxThreadLastMessageTextService,
   ) {}
 
   async createThread(
@@ -742,6 +744,11 @@ export class AgentChatThreadService {
     threadId: string;
     text: string | null;
   }): Promise<AgentChatThreadActivity | null> {
+    const lastMessageText =
+      await this.inboxThreadLastMessageTextService.toPlainText({
+        workspaceId,
+        markdown: text,
+      });
     const [activity] = await this.threadRepository.query(
       workspaceId,
       ({ manager, table }) =>
@@ -754,7 +761,7 @@ export class AgentChatThreadService {
              RETURNING ${AGENT_CHAT_THREAD_ACTIVITY_COLUMNS}
            )
            SELECT ${AGENT_CHAT_THREAD_ACTIVITY_COLUMNS} FROM thread`,
-          [threadId, text],
+          [threadId, lastMessageText],
         ),
     );
 

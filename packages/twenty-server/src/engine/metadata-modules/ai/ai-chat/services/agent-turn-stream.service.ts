@@ -36,6 +36,7 @@ import {
   AgentChatStreamRecoveryService,
 } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-stream-recovery.service';
 import { AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
+import { InboxThreadLastMessageTextService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-last-message-text.service';
 import { type AgentChatTurnOutcome } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-turn-outcome.type';
 import {
   classifyAgentChatTurnOutcome,
@@ -177,6 +178,7 @@ export class AgentTurnStreamService {
     private readonly conversationWriterService: AgentConversationWriterService,
     private readonly turnRecorderService: AgentTurnRecorderService,
     private readonly threadService: AgentChatThreadService,
+    private readonly inboxThreadLastMessageTextService: InboxThreadLastMessageTextService,
   ) {}
 
   // Keeps the claim alive and stoppable while the work runs, and releases it however the work ends
@@ -681,13 +683,20 @@ export class AgentTurnStreamService {
       parts: replyParts,
     });
 
+    const shouldRecordActivity =
+      !isQuiet && (!isBackgroundRun || isAwaitingAnswer);
     const totalsUpdate = await updateAgentChatThreadUsage({
       repository: this.threadRepository,
       workspaceId,
       threadId: claim.threadId,
       streamId: claim.streamId,
-      lastMessageText: replyText,
-      shouldRecordActivity: !isQuiet && (!isBackgroundRun || isAwaitingAnswer),
+      lastMessageText: shouldRecordActivity
+        ? await this.inboxThreadLastMessageTextService.toPlainText({
+            workspaceId,
+            markdown: replyText,
+          })
+        : null,
+      shouldRecordActivity,
       usage: {
         contextWindowTokens: result.modelConfig?.contextWindowTokens ?? null,
         conversationSize: result.usage.conversationSize,
