@@ -4,9 +4,10 @@ import { type IconComponent } from 'twenty-ui/icon';
 import { type SelectOption } from 'twenty-ui/primitives/input';
 
 export type ConditionalAvailabilityFilterField = {
-  key: ConditionalAvailabilityFilterVariable;
+  key: string;
+  variable: ConditionalAvailabilityFilterVariable;
   field?: ExpressionFieldNode;
-  objectLabelSingular?: string;
+  sectionLabel: string;
   label: string;
   Icon: IconComponent;
   options: SelectOption<string>[];

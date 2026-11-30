@@ -11,6 +11,6 @@ export const findConditionalAvailabilityFilterField = ({
 }): ConditionalAvailabilityFilterField | undefined =>
   filterFields.find(
     (filterField) =>
-      filterField.key === filter.variable &&
+      filterField.variable === filter.variable &&
       isDeeplyEqual(filterField.field, filter.field),
   );

@@ -39,18 +39,24 @@ const DEVICE_OPTIONS: SelectOption<string>[] = [
 const FILTER_FIELDS: ConditionalAvailabilityFilterField[] = [
   {
     key: 'currentRole',
+    variable: 'currentRole',
+    sectionLabel: 'Current user',
     label: 'Role',
     Icon: IconUserCircle,
     options: ROLE_OPTIONS,
   },
   {
     key: 'currentWorkspaceMember',
+    variable: 'currentWorkspaceMember',
+    sectionLabel: 'Current user',
     label: 'Workspace member',
     Icon: IconUser,
     options: WORKSPACE_MEMBER_OPTIONS,
   },
   {
     key: 'device',
+    variable: 'device',
+    sectionLabel: 'Device',
     label: 'Device',
     Icon: IconPhone,
     options: DEVICE_OPTIONS,
@@ -73,9 +79,10 @@ const ACCOUNT_OWNER_FIELD: ExpressionFieldNode = {
 const FILTER_FIELDS_WITH_RECORD_FIELDS: ConditionalAvailabilityFilterField[] = [
   ...FILTER_FIELDS,
   {
-    key: 'currentRecord',
+    key: 'account-owner-universal-identifier',
+    variable: 'currentRecord',
     field: ACCOUNT_OWNER_FIELD,
-    objectLabelSingular: 'Company',
+    sectionLabel: 'Company',
     label: 'Account owner',
     Icon: IconUser,
     options: [
@@ -84,9 +91,10 @@ const FILTER_FIELDS_WITH_RECORD_FIELDS: ConditionalAvailabilityFilterField[] = [
     ],
   },
   {
-    key: 'currentRecord',
+    key: 'stage-universal-identifier',
+    variable: 'currentRecord',
     field: STAGE_FIELD,
-    objectLabelSingular: 'Company',
+    sectionLabel: 'Company',
     label: 'Stage',
     Icon: IconTag,
     options: [

@@ -12,7 +12,7 @@ import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
 import { useLingui } from '@lingui/react/macro';
 import { Fragment, useState } from 'react';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import { useTheme } from 'twenty-ui/theme';
 
@@ -57,33 +57,12 @@ export const ConditionalAvailabilityFilterFieldSelect = ({
       .toLocaleLowerCase()
       .includes(searchInput.trim().toLocaleLowerCase()),
   );
-  const currentRecordFields = matchingFields.filter(
-    (field) => field.key === 'currentRecord',
-  );
-  const [firstCurrentRecordField] = currentRecordFields;
+  const sectionLabels = [
+    ...new Set(matchingFields.map(({ sectionLabel }) => sectionLabel)),
+  ];
 
-  const sections = [
-    {
-      label: t`Current user`,
-      fields: matchingFields.filter(
-        (field) =>
-          field.key === 'currentRole' || field.key === 'currentWorkspaceMember',
-      ),
-    },
-    {
-      label: t`Device`,
-      fields: matchingFields.filter((field) => field.key === 'device'),
-    },
-    {
-      label: firstCurrentRecordField?.objectLabelSingular ?? '',
-      fields: currentRecordFields,
-    },
-  ].filter(({ fields }) => isNonEmptyArray(fields));
-
-  const handleFieldChange = (fieldIndex: string | null) => {
-    const field = isDefined(fieldIndex)
-      ? filterFields[Number(fieldIndex)]
-      : undefined;
+  const handleFieldChange = (fieldKey: string | null) => {
+    const field = filterFields.find(({ key }) => key === fieldKey);
 
     if (!isDefined(field)) {
       return;
@@ -96,7 +75,7 @@ export const ConditionalAvailabilityFilterFieldSelect = ({
           filterId: filter.id,
           update: (filterToUpdate) => ({
             ...createEmptyConditionalAvailabilityFilter({
-              variable: field.key,
+              variable: field.variable,
               field: field.field,
             }),
             id: filterToUpdate.id,
@@ -132,31 +111,25 @@ export const ConditionalAvailabilityFilterFieldSelect = ({
         <Dropdown.Separator />
         <Dropdown.SelectionGroup
           aria-label={t`Field`}
-          value={
-            isDefined(selectedField)
-              ? String(filterFields.indexOf(selectedField))
-              : null
-          }
+          value={selectedField?.key ?? null}
           onValueChange={handleFieldChange}
         >
           <Dropdown.Section scrollable>
-            {sections.map((section, sectionIndex) => (
-              <Fragment key={section.label}>
+            {sectionLabels.map((sectionLabel, sectionIndex) => (
+              <Fragment key={sectionLabel}>
                 {sectionIndex > 0 && <Dropdown.Separator />}
-                <Dropdown.Section label={section.label}>
-                  {section.fields.map((field) => {
-                    const fieldIndex = String(filterFields.indexOf(field));
-
-                    return (
+                <Dropdown.Section label={sectionLabel}>
+                  {matchingFields
+                    .filter((field) => field.sectionLabel === sectionLabel)
+                    .map((field) => (
                       <Dropdown.OptionItem
-                        key={fieldIndex}
-                        value={fieldIndex}
+                        key={field.key}
+                        value={field.key}
                         startIcon={<field.Icon size={theme.icon.size.md} />}
                       >
                         {field.label}
                       </Dropdown.OptionItem>
-                    );
-                  })}
+                    ))}
                 </Dropdown.Section>
               </Fragment>
             ))}

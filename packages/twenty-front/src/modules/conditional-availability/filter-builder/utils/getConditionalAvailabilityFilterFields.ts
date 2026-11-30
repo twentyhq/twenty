@@ -25,18 +25,24 @@ export const getConditionalAvailabilityFilterFields = ({
   return [
     {
       key: 'currentRole',
+      variable: 'currentRole',
+      sectionLabel: t`Current user`,
       label: t`Role`,
       Icon: IconUserCircle,
       options: roleOptions,
     },
     {
       key: 'currentWorkspaceMember',
+      variable: 'currentWorkspaceMember',
+      sectionLabel: t`Current user`,
       label: t`Workspace member`,
       Icon: IconUser,
       options: workspaceMemberOptions,
     },
     {
       key: 'device',
+      variable: 'device',
+      sectionLabel: t`Device`,
       label: t`Device`,
       Icon: IconPhone,
       options: [

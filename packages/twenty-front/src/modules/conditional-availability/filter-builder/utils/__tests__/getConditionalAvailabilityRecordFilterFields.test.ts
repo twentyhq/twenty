@@ -52,13 +52,14 @@ describe('getConditionalAvailabilityRecordFilterFields', () => {
     assertIsDefinedOrThrow(stageFilterField);
 
     expect(stageFilterField).toMatchObject({
-      key: 'currentRecord',
+      key: stageFieldUniversalIdentifier,
+      variable: 'currentRecord',
       field: {
         type: 'FIELD',
         record: 'currentRecord',
         fieldUniversalIdentifier: stageFieldUniversalIdentifier,
       },
-      objectLabelSingular: opportunityObjectMetadataItem.labelSingular,
+      sectionLabel: opportunityObjectMetadataItem.labelSingular,
       label: 'Stage',
     });
     expect(stageFilterField.options.map(({ value }) => value)).toContain('NEW');
@@ -92,7 +93,8 @@ describe('getConditionalAvailabilityRecordFilterFields', () => {
     assertIsDefinedOrThrow(accountOwnerFilterField);
 
     expect(accountOwnerFilterField).toMatchObject({
-      key: 'currentRecord',
+      key: accountOwnerFieldUniversalIdentifier,
+      variable: 'currentRecord',
       field: {
         type: 'FIELD',
         record: 'currentRecord',
@@ -102,7 +104,7 @@ describe('getConditionalAvailabilityRecordFilterFields', () => {
           name: 'id',
         }),
       },
-      objectLabelSingular: companyObjectMetadataItem.labelSingular,
+      sectionLabel: companyObjectMetadataItem.labelSingular,
     });
     expect(
       accountOwnerFilterField.options.map(({ value, label }) => ({
