@@ -1,10 +1,10 @@
 import {
   type AgentTriggerPromptDetails,
   type AgentTriggerRecordChange,
+  agentTriggerRecordValuesSchema,
 } from 'twenty-shared/ai';
 import { type ObjectRecordEvent } from 'twenty-shared/database-events';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
-import { z } from 'zod';
 
 import { getRecordDisplayName } from 'src/engine/core-modules/record-crud/utils/get-record-display-name.util';
 import { type AgentTriggerPayload } from 'src/engine/metadata-modules/ai/ai-agent-trigger/types/agent-trigger-payload.type';
@@ -21,10 +21,8 @@ type RecordChangeValues = Pick<
   'before' | 'after' | 'diff'
 >;
 
-const recordValuesSchema = z.record(z.string(), z.json());
-
 const toRecordValues = (value: unknown) => {
-  const parsed = recordValuesSchema.safeParse(value);
+  const parsed = agentTriggerRecordValuesSchema.safeParse(value);
 
   return parsed.success ? parsed.data : undefined;
 };

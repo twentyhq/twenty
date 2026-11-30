@@ -1,6 +1,8 @@
 import { z } from 'zod';
 
-const recordValuesSchema = z.record(z.string(), z.json()).optional();
+import { agentTriggerRecordValuesSchema } from '@/ai/schemas/internal/agent-trigger-record-values-schema';
+
+const recordValuesSchema = agentTriggerRecordValuesSchema.optional();
 
 export const agentTriggerPromptDetailsSchema = z.discriminatedUnion('type', [
   z.object({
