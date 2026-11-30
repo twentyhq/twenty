@@ -97,6 +97,18 @@ describe('validateWidgetConfigurationInput', () => {
     });
   });
 
+  describe('TASKS widget', () => {
+    it('should not throw for valid tasks configuration', () => {
+      expect(() =>
+        validateWidgetConfigurationInput({
+          configuration: {
+            configurationType: WidgetConfigurationType.TASKS,
+          },
+        }),
+      ).not.toThrow();
+    });
+  });
+
   describe('IFRAME widget', () => {
     it('should not throw for valid iframe configuration', () => {
       expect(() =>

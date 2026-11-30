@@ -424,6 +424,7 @@ export { isSafeInternalPath } from './url/isSafeInternalPath';
 export { isSafeUrl } from './url/isSafeUrl';
 export { isValidDomain } from './url/isValidDomain';
 export { isValidHostname } from './url/isValidHostname';
+export { isValidOutboundHostPattern } from './url/isValidOutboundHostPattern';
 export { isValidUrl } from './url/isValidUrl';
 export { normalizeDomain } from './url/normalizeDomain';
 export { normalizeIframeOrigin } from './url/normalizeIframeOrigin';

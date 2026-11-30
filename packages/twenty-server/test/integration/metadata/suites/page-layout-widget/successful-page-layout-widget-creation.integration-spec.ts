@@ -100,6 +100,19 @@ const STATIC_TEST_CASES: EachTestingContext<StaticTestContext>[] = [
       },
     },
   },
+  {
+    title: 'create a page layout widget with TASKS configuration',
+    context: {
+      input: {
+        title: 'Tasks Widget',
+        type: WidgetType.TASKS,
+        configuration: {
+          configurationType: WidgetConfigurationType.TASKS,
+        },
+        position: DEFAULT_GRID_POSITION,
+      },
+    },
+  },
 ];
 
 describe('Page layout widget creation should succeed', () => {

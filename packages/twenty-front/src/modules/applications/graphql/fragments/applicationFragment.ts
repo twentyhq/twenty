@@ -22,6 +22,8 @@ export const APPLICATION_FRAGMENT = gql`
       logoUrl
     }
     canBeUninstalled
+    functionsBaseUrl
+    primaryPublicDomainId
     autoUpgrade
     createdAt
     requestedRoleId

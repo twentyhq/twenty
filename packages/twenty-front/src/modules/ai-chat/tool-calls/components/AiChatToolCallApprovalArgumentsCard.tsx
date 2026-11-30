@@ -2,14 +2,16 @@ import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 import { type ProposedToolCall } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
-import { IconCheck, IconTool, IconX } from 'twenty-ui/icon';
+import { IconTool } from 'twenty-ui/icon';
 import { useIcons } from 'twenty-ui/icon/provider';
 import { Button } from 'twenty-ui/primitives/input';
 import { type JsonValue } from 'type-fest';
 
+import { ACTION_TOOL_APPROVE_LABELS } from '@/ai/constants/ActionToolApproveLabels';
 import { AiChatToolCallApprovalCardLayout } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalCardLayout';
 import { AiChatToolCallApprovalGenericArguments } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalGenericArguments';
 import { AiChatToolCallApprovalRecord } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecord';
+import { AiChatToolCallApprovalRecordChanges } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChanges';
 import { AiChatToolCallApprovalRecordFields } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordFields';
 import { useAnswerToolCallApproval } from '@/ai-chat/tool-calls/hooks/useAnswerToolCallApproval';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
@@ -23,7 +25,7 @@ export const AiChatToolCallApprovalArgumentsCard = ({
   toolCallId,
   proposal,
 }: AiChatToolCallApprovalArgumentsCardProps) => {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const approval = useAnswerToolCallApproval({ toolCallId, proposal });
   const { pendingResponse, isAnswering, approve, reject } = approval;
 
@@ -51,32 +53,71 @@ export const AiChatToolCallApprovalArgumentsCard = ({
     }));
   };
 
+  const getHint = () => {
+    if (template === 'recordDelete') {
+      return t`It moves to Deleted, where you can restore it`;
+    }
+
+    if (template === 'generic') {
+      return proposal.summary;
+    }
+
+    return undefined;
+  };
+
+  // generic labels can be raw identifiers (MCP, app tools), so only known actions name the button
+  const actionToolApproveLabel =
+    template === 'generic'
+      ? ACTION_TOOL_APPROVE_LABELS[proposal.toolName]
+      : undefined;
+  const isActionNamed =
+    template !== 'generic' || isDefined(actionToolApproveLabel);
+
+  const getApproveLabel = () => {
+    if (isDefined(actionToolApproveLabel)) {
+      return i18n._(actionToolApproveLabel);
+    }
+
+    return isActionNamed ? proposal.toolLabel : t`Approve`;
+  };
+
+  const getRejectLabel = () => {
+    if (template === 'recordDelete') {
+      return t`Keep it`;
+    }
+
+    return isActionNamed ? t`Skip` : t`Reject`;
+  };
+
+  const isRecordUpdate =
+    template === 'recordUpdate' &&
+    isDefined(objectNameSingular) &&
+    isDefined(recordId);
   const hasRecordFields =
-    (template === 'recordCreate' || template === 'recordUpdate') &&
-    isDefined(objectNameSingular);
+    isDefined(objectNameSingular) &&
+    (template === 'recordCreate' ||
+      (template === 'recordUpdate' && !isRecordUpdate));
 
   return (
     <AiChatToolCallApprovalCardLayout
-      title={proposal.toolLabel}
+      title={isRecordUpdate ? t`Update` : proposal.toolLabel}
+      record={isRecordUpdate ? { objectNameSingular, recordId } : undefined}
       Icon={TitleIcon}
-      summary={proposal.summary}
+      hint={getHint()}
       actions={
         <>
           <Button
             size="sm"
-            variant="ghost"
-            startIcon={<IconX />}
             disabled={isAnswering}
             loading={pendingResponse?.decision === 'reject'}
             onClick={reject}
           >
-            {t`Reject`}
+            {getRejectLabel()}
           </Button>
           <Button
             size="sm"
             variant="solid"
-            color="accent"
-            startIcon={<IconCheck />}
+            color={template === 'recordDelete' ? 'danger' : 'accent'}
             disabled={isAnswering || !isDefined(toolArguments)}
             loading={pendingResponse?.decision === 'approve'}
             onClick={() => {
@@ -85,27 +126,33 @@ export const AiChatToolCallApprovalArgumentsCard = ({
               }
             }}
           >
-            {t`Approve`}
+            {getApproveLabel()}
           </Button>
         </>
       }
     >
-      {isDefined(objectNameSingular) && isDefined(recordId) && (
-        <AiChatToolCallApprovalRecord
+      {isRecordUpdate && (
+        <AiChatToolCallApprovalRecordChanges
+          toolCallId={toolCallId}
           objectNameSingular={objectNameSingular}
-          recordId={recordId}
-          label={
-            template === 'recordDelete'
-              ? t`This record will be deleted:`
-              : t`Record:`
-          }
+          values={toolArguments ?? proposal.arguments}
+          currentValues={proposal.currentValues}
+          readonly={isAnswering}
+          onChange={handleRecordFieldChange}
         />
       )}
+      {!isRecordUpdate &&
+        isDefined(objectNameSingular) &&
+        isDefined(recordId) && (
+          <AiChatToolCallApprovalRecord
+            objectNameSingular={objectNameSingular}
+            recordId={recordId}
+          />
+        )}
       {hasRecordFields && (
         <AiChatToolCallApprovalRecordFields
           objectNameSingular={objectNameSingular}
           values={toolArguments ?? proposal.arguments}
-          recordId={recordId}
           readonly={isAnswering}
           onChange={handleRecordFieldChange}
         />
