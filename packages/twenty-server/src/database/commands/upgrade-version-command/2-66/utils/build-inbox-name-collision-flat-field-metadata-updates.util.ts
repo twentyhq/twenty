@@ -3,8 +3,22 @@ import { isDefined } from 'twenty-shared/utils';
 import { isManyToOneFlatFieldMetadata } from 'src/database/commands/upgrade-version-command/2-66/utils/is-many-to-one-flat-field-metadata.util';
 import { renameFlatFieldMetadata } from 'src/database/commands/upgrade-version-command/2-66/utils/rename-flat-field-metadata.util';
 import { resolveAvailableOldNameSuffixes } from 'src/database/commands/upgrade-version-command/2-66/utils/resolve-available-old-name-suffixes.util';
+import { computeMorphOrRelationFieldJoinColumnName } from 'src/engine/metadata-modules/field-metadata/utils/compute-morph-or-relation-field-join-column-name.util';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
+
+const getFlatFieldMetadataColumnNames = (
+  flatFieldMetadata: FlatFieldMetadata,
+): string[] => [
+  flatFieldMetadata.name,
+  ...(isManyToOneFlatFieldMetadata(flatFieldMetadata)
+    ? [
+        computeMorphOrRelationFieldJoinColumnName({
+          name: flatFieldMetadata.name,
+        }),
+      ]
+    : []),
+];
 
 export const buildInboxNameCollisionFlatFieldMetadataUpdates = ({
   flatFieldMetadataMaps,
@@ -27,7 +41,7 @@ export const buildInboxNameCollisionFlatFieldMetadataUpdates = ({
           inboxRelationFlatFieldMetadata.objectMetadataUniversalIdentifier,
       );
       const takenNames = new Set(
-        objectFlatFieldMetadatas.map(({ name }) => name),
+        objectFlatFieldMetadatas.flatMap(getFlatFieldMetadataColumnNames),
       );
       const reservedNames = [
         inboxRelationFlatFieldMetadata.name,
@@ -45,19 +59,25 @@ export const buildInboxNameCollisionFlatFieldMetadataUpdates = ({
         )
         .map((collidingFlatFieldMetadata) => {
           const { nameSuffix, labelSuffix } = resolveAvailableOldNameSuffixes({
-            names: [collidingFlatFieldMetadata.name],
+            buildCandidateNames: (candidateNameSuffix) =>
+              getFlatFieldMetadataColumnNames({
+                ...collidingFlatFieldMetadata,
+                name: `${collidingFlatFieldMetadata.name}${candidateNameSuffix}`,
+              }),
             takenNames,
           });
-          const name = `${collidingFlatFieldMetadata.name}${nameSuffix}`;
+          const renamedFlatFieldMetadata = renameFlatFieldMetadata({
+            flatFieldMetadata: collidingFlatFieldMetadata,
+            name: `${collidingFlatFieldMetadata.name}${nameSuffix}`,
+            now,
+          });
 
-          takenNames.add(name);
+          getFlatFieldMetadataColumnNames(renamedFlatFieldMetadata).forEach(
+            (columnName) => takenNames.add(columnName),
+          );
 
           return {
-            ...renameFlatFieldMetadata({
-              flatFieldMetadata: collidingFlatFieldMetadata,
-              name,
-              now,
-            }),
+            ...renamedFlatFieldMetadata,
             label: `${collidingFlatFieldMetadata.label}${labelSuffix}`,
             isLabelSyncedWithName: false,
           };

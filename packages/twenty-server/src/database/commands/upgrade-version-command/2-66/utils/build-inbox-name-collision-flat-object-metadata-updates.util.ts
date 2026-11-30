@@ -40,9 +40,9 @@ export const buildInboxNameCollisionFlatObjectMetadataUpdates = ({
     )
     .map((collidingFlatObjectMetadata) => {
       const { nameSuffix, labelSuffix } = resolveAvailableOldNameSuffixes({
-        names: [
-          collidingFlatObjectMetadata.nameSingular,
-          collidingFlatObjectMetadata.namePlural,
+        buildCandidateNames: (nameSuffix) => [
+          `${collidingFlatObjectMetadata.nameSingular}${nameSuffix}`,
+          `${collidingFlatObjectMetadata.namePlural}${nameSuffix}`,
         ],
         takenNames,
       });

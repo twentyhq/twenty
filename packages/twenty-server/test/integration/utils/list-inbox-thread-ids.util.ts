@@ -4,7 +4,7 @@ import { findManyOperationFactory } from 'test/integration/graphql/utils/find-ma
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
 
 // Mirrors the chat list: deleted chats stay listed for restore.
-export const listChatThreadIds = async (
+export const listInboxThreadIds = async (
   token = APPLE_JANE_ADMIN_ACCESS_TOKEN,
 ): Promise<string[]> => {
   const response = await makeGraphqlApiRequest(

@@ -4,7 +4,10 @@ describe('resolveAvailableOldNameSuffixes', () => {
   it('uses the Old suffix when no suffixed name is taken', () => {
     expect(
       resolveAvailableOldNameSuffixes({
-        names: ['inboxThread', 'inboxThreads'],
+        buildCandidateNames: (nameSuffix) => [
+          `inboxThread${nameSuffix}`,
+          `inboxThreads${nameSuffix}`,
+        ],
         takenNames: new Set(['inboxThread', 'inboxThreads']),
       }),
     ).toEqual({ nameSuffix: 'Old', labelSuffix: ' (Old)' });
@@ -13,7 +16,10 @@ describe('resolveAvailableOldNameSuffixes', () => {
   it('numbers the suffix until every suffixed name is available', () => {
     expect(
       resolveAvailableOldNameSuffixes({
-        names: ['inboxThread', 'inboxThreads'],
+        buildCandidateNames: (nameSuffix) => [
+          `inboxThread${nameSuffix}`,
+          `inboxThreads${nameSuffix}`,
+        ],
         takenNames: new Set(['inboxThreadOld', 'inboxThreadsOld2']),
       }),
     ).toEqual({ nameSuffix: 'Old3', labelSuffix: ' (Old) 3' });
