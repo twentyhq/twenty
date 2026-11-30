@@ -4,6 +4,8 @@ import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { countAvailableWorkspaces } from '@/auth/utils/availableWorkspacesUtils';
 import { isMultiWorkspaceEnabledState } from '@/client-config/states/isMultiWorkspaceEnabledState';
 import { supportChatState } from '@/client-config/states/supportChatState';
+import { isSettingsOpenedFromNavigationMenuState } from '@/navigation/states/isSettingsOpenedFromNavigationMenuState';
+import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { useRedirectToDefaultDomain } from '@/domain-manager/hooks/useRedirectToDefaultDomain';
 import { useOpenRecordInPreference } from '@/settings/experience/hooks/useOpenRecordInPreference';
 import { SelectOptionIcon } from '@/ui/input/components/SelectOptionIcon';
@@ -56,6 +58,9 @@ export const MultiWorkspaceDropdownDefaultComponents = () => {
     isNonEmptyString(supportChat.supportFrontChatId);
   const { openRecordInPreference } = useOpenRecordInPreference();
   const navigateSettings = useNavigateSettings();
+  const setIsSettingsOpenedFromNavigationMenu = useSetAtomState(
+    isSettingsOpenedFromNavigationMenuState,
+  );
   const isMobile = useIsMobile();
   const canDisplaySidePanel = !isMobile;
   const isCustomizableSidebarEnabled = useIsFeatureEnabled(
@@ -63,6 +68,7 @@ export const MultiWorkspaceDropdownDefaultComponents = () => {
   );
 
   const handleSettings = () => {
+    setIsSettingsOpenedFromNavigationMenu(false);
     navigateSettings(SettingsPath.ProfilePage);
   };
 

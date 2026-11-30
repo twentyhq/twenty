@@ -1,1 +1,1 @@
-export const SETTINGS_NAVIGATION_SECTION_ID = 'Settings';
+export const SETTINGS_NAVIGATION_SECTION_ID = 'SettingsSection';

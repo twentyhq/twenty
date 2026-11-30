@@ -1,34 +1,22 @@
-import { matchPath, useLocation } from 'react-router-dom';
-import { isDefined } from 'twenty-shared/utils';
 import { useIsMobile } from 'twenty-ui/utilities';
 
 import { useIsSettingsPage } from '@/navigation/hooks/useIsSettingsPage';
 import { currentMobileNavigationDrawerState } from '@/navigation/states/currentMobileNavigationDrawerState';
-import { settingsPathOpenedFromNavigationMenuState } from '@/navigation/states/settingsPathOpenedFromNavigationMenuState';
+import { isSettingsOpenedFromNavigationMenuState } from '@/navigation/states/isSettingsOpenedFromNavigationMenuState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 export const useIsSettingsDrawer = () => {
   const isMobile = useIsMobile();
-  const { pathname } = useLocation();
   const isSettingsPage = useIsSettingsPage();
   const currentMobileNavigationDrawer = useAtomStateValue(
     currentMobileNavigationDrawerState,
   );
-  const settingsPathOpenedFromNavigationMenu = useAtomStateValue(
-    settingsPathOpenedFromNavigationMenuState,
+  const isSettingsOpenedFromNavigationMenu = useAtomStateValue(
+    isSettingsOpenedFromNavigationMenuState,
   );
 
-  const isOnSettingsPageOpenedFromNavigationMenu =
-    isDefined(settingsPathOpenedFromNavigationMenu) &&
-    isDefined(
-      matchPath(
-        { path: settingsPathOpenedFromNavigationMenu, end: false },
-        pathname,
-      ),
-    );
-
   return (
-    (isSettingsPage && !isOnSettingsPageOpenedFromNavigationMenu) ||
+    (isSettingsPage && !isSettingsOpenedFromNavigationMenu) ||
     (isMobile && currentMobileNavigationDrawer === 'settings')
   );
 };

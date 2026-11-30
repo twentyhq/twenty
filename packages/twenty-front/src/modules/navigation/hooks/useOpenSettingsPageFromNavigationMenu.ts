@@ -1,21 +1,21 @@
 import { useNavigate } from 'react-router-dom';
 
-import { settingsPathOpenedFromNavigationMenuState } from '@/navigation/states/settingsPathOpenedFromNavigationMenuState';
+import { isSettingsOpenedFromNavigationMenuState } from '@/navigation/states/isSettingsOpenedFromNavigationMenuState';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 
 export const useOpenSettingsPageFromNavigationMenu = () => {
   const navigate = useNavigate();
-  const setSettingsPathOpenedFromNavigationMenu = useSetAtomState(
-    settingsPathOpenedFromNavigationMenuState,
+  const setIsSettingsOpenedFromNavigationMenu = useSetAtomState(
+    isSettingsOpenedFromNavigationMenuState,
   );
 
   const openSettingsPageFromNavigationMenu = (settingsPagePath: string) => {
-    setSettingsPathOpenedFromNavigationMenu(settingsPagePath);
+    setIsSettingsOpenedFromNavigationMenu(true);
     navigate(settingsPagePath);
   };
 
   const openSettingsWithSettingsNavigation = (settingsPagePath: string) => {
-    setSettingsPathOpenedFromNavigationMenu(null);
+    setIsSettingsOpenedFromNavigationMenu(false);
     navigate(settingsPagePath);
   };
 

@@ -72,19 +72,28 @@ describe('validateNavigationMenuItemHierarchy', () => {
         type: NavigationMenuItemType.SECTION,
         builtInSectionKey: 'aiChatRecents',
         parentType: NavigationMenuItemType.TAB,
-        childTypes: [NavigationMenuItemType.LINK],
+        children: [{ type: NavigationMenuItemType.LINK }],
       }),
     ).toHaveLength(1);
   });
 
-  it('should only allow native pages inside the settings built-in section', () => {
+  it('should only allow settings pages inside the settings built-in section', () => {
     expect(
       validateNavigationMenuItemHierarchy({
         type: NavigationMenuItemType.NATIVE_PAGE,
+        nativePageKey: 'settingsMembers',
         parentType: NavigationMenuItemType.SECTION,
         parentBuiltInSectionKey: 'settings',
       }),
     ).toHaveLength(0);
+    expect(
+      validateNavigationMenuItemHierarchy({
+        type: NavigationMenuItemType.NATIVE_PAGE,
+        nativePageKey: 'workflows',
+        parentType: NavigationMenuItemType.SECTION,
+        parentBuiltInSectionKey: 'settings',
+      }),
+    ).toHaveLength(1);
     expect(
       validateNavigationMenuItemHierarchy({
         type: NavigationMenuItemType.LINK,
@@ -97,7 +106,12 @@ describe('validateNavigationMenuItemHierarchy', () => {
         type: NavigationMenuItemType.SECTION,
         builtInSectionKey: 'settings',
         parentType: NavigationMenuItemType.TAB,
-        childTypes: [NavigationMenuItemType.NATIVE_PAGE],
+        children: [
+          {
+            type: NavigationMenuItemType.NATIVE_PAGE,
+            nativePageKey: 'settingsGeneral',
+          },
+        ],
       }),
     ).toHaveLength(0);
   });
@@ -155,9 +169,9 @@ describe('validateNavigationMenuItemHierarchy', () => {
       validateNavigationMenuItemHierarchy({
         type: NavigationMenuItemType.SECTION,
         parentType: NavigationMenuItemType.TAB,
-        childTypes: [
-          NavigationMenuItemType.FOLDER,
-          NavigationMenuItemType.LINK,
+        children: [
+          { type: NavigationMenuItemType.FOLDER },
+          { type: NavigationMenuItemType.LINK },
         ],
       }),
     ).toEqual([]);
@@ -168,7 +182,7 @@ describe('validateNavigationMenuItemHierarchy', () => {
       validateNavigationMenuItemHierarchy({
         type: NavigationMenuItemType.TAB,
         parentType: NavigationMenuItemType.TAB,
-        childTypes: [],
+        children: [],
       }),
     ).toHaveLength(1);
   });
@@ -178,7 +192,7 @@ describe('validateNavigationMenuItemHierarchy', () => {
       validateNavigationMenuItemHierarchy({
         type: NavigationMenuItemType.SECTION,
         parentType: undefined,
-        childTypes: [NavigationMenuItemType.SECTION],
+        children: [{ type: NavigationMenuItemType.SECTION }],
       }),
     ).toHaveLength(1);
   });

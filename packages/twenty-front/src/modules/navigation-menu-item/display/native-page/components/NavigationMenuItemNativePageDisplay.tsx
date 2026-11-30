@@ -52,17 +52,25 @@ export const NavigationMenuItemNativePageDisplay = ({
     return undefined;
   };
 
-  return (
-    <>
-      {isDefined(settingsPagePath) ? (
+  const getFirstItemOpenEffect = () => {
+    if (isDefined(settingsPagePath)) {
+      return (
         <NavigationMenuTabFirstItemOpenEffect
           onOpen={() => openSettingsPageFromNavigationMenu(settingsPagePath)}
         />
-      ) : (
-        isDefined(nativePagePath) && (
-          <NavigationMenuTabFirstItemOpenEffect to={nativePagePath} />
-        )
-      )}
+      );
+    }
+
+    if (isDefined(nativePagePath)) {
+      return <NavigationMenuTabFirstItemOpenEffect to={nativePagePath} />;
+    }
+
+    return null;
+  };
+
+  return (
+    <>
+      {getFirstItemOpenEffect()}
       <NavigationDrawerItem
         label={getNavigationMenuItemLabel(item, [], [])}
         to={

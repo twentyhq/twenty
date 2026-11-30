@@ -15,6 +15,7 @@ import { useDefaultHomePagePath } from '@/navigation/hooks/useDefaultHomePagePat
 import { useIsSettingsDrawer } from '@/navigation/hooks/useIsSettingsDrawer';
 import { useIsSettingsPage } from '@/navigation/hooks/useIsSettingsPage';
 import { currentMobileNavigationDrawerState } from '@/navigation/states/currentMobileNavigationDrawerState';
+import { isSettingsOpenedFromNavigationMenuState } from '@/navigation/states/isSettingsOpenedFromNavigationMenuState';
 import { getNavigationDrawerHomeDestination } from '@/navigation/utils/getNavigationDrawerHomeDestination';
 import { isNavigationDrawerExpandedState } from '@/ui/navigation/states/isNavigationDrawerExpanded';
 import { navigationDrawerActiveTabState } from '@/ui/navigation/states/navigationDrawerActiveTabState';
@@ -36,6 +37,9 @@ export const useSwitchNavigationDrawerTab = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const navigateSettings = useNavigateSettings();
+  const setIsSettingsOpenedFromNavigationMenu = useSetAtomState(
+    isSettingsOpenedFromNavigationMenuState,
+  );
 
   const activeNavigationDrawerTab = useActiveNavigationDrawerTab();
   const isSettingsDrawer = useIsSettingsDrawer();
@@ -158,6 +162,7 @@ export const useSwitchNavigationDrawerTab = () => {
         switchToAiChat();
         break;
       case NAVIGATION_DRAWER_TABS.SETTINGS:
+        setIsSettingsOpenedFromNavigationMenu(false);
         // The mobile settings drawer can outlive its route (browser back), so check the page, not the drawer.
         if (isSettingsPage) {
           return;

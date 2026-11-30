@@ -34,6 +34,7 @@ export class FlatNavigationMenuItemValidatorService {
     toFlatNavigationMenuItem: Pick<
       UniversalFlatNavigationMenuItem,
       | 'type'
+      | 'nativePageKey'
       | 'builtInSectionKey'
       | 'universalIdentifier'
       | 'parentUniversalIdentifier'
@@ -51,7 +52,7 @@ export class FlatNavigationMenuItemValidatorService {
           })
         : undefined;
 
-    const childTypes = Object.values(
+    const children = Object.values(
       flatNavigationMenuItemMaps.byUniversalIdentifier,
     )
       .filter(isDefined)
@@ -60,14 +61,15 @@ export class FlatNavigationMenuItemValidatorService {
           navigationMenuItem.parentUniversalIdentifier ===
           toFlatNavigationMenuItem.universalIdentifier,
       )
-      .map((navigationMenuItem) => navigationMenuItem.type);
+      .map(({ type, nativePageKey }) => ({ type, nativePageKey }));
 
     return validateNavigationMenuItemHierarchy({
       type: toFlatNavigationMenuItem.type,
+      nativePageKey: toFlatNavigationMenuItem.nativePageKey,
       builtInSectionKey: toFlatNavigationMenuItem.builtInSectionKey,
       parentType: parentNavigationMenuItem?.type,
       parentBuiltInSectionKey: parentNavigationMenuItem?.builtInSectionKey,
-      childTypes,
+      children,
     });
   }
 
@@ -256,6 +258,7 @@ export class FlatNavigationMenuItemValidatorService {
       validationResult.errors.push(
         ...validateNavigationMenuItemHierarchy({
           type: flatNavigationMenuItem.type,
+          nativePageKey: flatNavigationMenuItem.nativePageKey,
           parentType: referencedParent?.type,
           parentBuiltInSectionKey: referencedParent?.builtInSectionKey,
         }),
@@ -406,6 +409,7 @@ export class FlatNavigationMenuItemValidatorService {
     validationResult.errors.push(
       ...validateNavigationMenuItemHierarchy({
         type: toFlatNavigationMenuItem.type,
+        nativePageKey: toFlatNavigationMenuItem.nativePageKey,
         parentType: referencedParentNavigationMenuItem?.type,
         parentBuiltInSectionKey:
           referencedParentNavigationMenuItem?.builtInSectionKey,

@@ -128,7 +128,7 @@ const createNavigationMenuItemInputSchema = z.discriminatedUnion('type', [
     nativePageKey: z
       .enum(NATIVE_PAGE_KEYS)
       .describe(
-        'Built-in page to pin: workflows or agents. Settings pages (settingsGeneral, settingsMembers, ...) only go inside the settings built-in section',
+        'Built-in page to pin: workflows, agents, or a settings page (settingsGeneral, settingsMembers, ...), the only items the settings built-in section accepts',
       ),
     name: derivedNameField,
     ...commonOptionalFields,

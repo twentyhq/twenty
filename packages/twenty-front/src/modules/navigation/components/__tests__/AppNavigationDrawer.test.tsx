@@ -43,9 +43,9 @@ jest.mock('@/navigation/components/SettingsNavigationDrawerContent', () => ({
 }));
 
 jest.mock(
-  '@/navigation/components/SettingsPathOpenedFromNavigationMenuResetEffect',
+  '@/navigation/components/IsSettingsOpenedFromNavigationMenuResetEffect',
   () => ({
-    SettingsPathOpenedFromNavigationMenuResetEffect: () => null,
+    IsSettingsOpenedFromNavigationMenuResetEffect: () => null,
   }),
 );
 

@@ -1,5 +1,8 @@
 import { msg, t } from '@lingui/core/macro';
-import { NavigationMenuItemType } from 'twenty-shared/types';
+import {
+  NavigationMenuItemType,
+  SETTINGS_NATIVE_PAGE_KEYS,
+} from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { NAVIGATION_MENU_ITEM_CONTAINER_TYPES } from 'src/engine/metadata-modules/flat-navigation-menu-item/constants/navigation-menu-item-container-types.constant';
@@ -17,12 +20,26 @@ const ALLOWED_PARENT_TYPES_BY_TYPE: Partial<
   ],
 };
 
+type NavigationMenuItemHierarchyNode = {
+  type: NavigationMenuItemType | undefined;
+  nativePageKey?: string | null;
+};
+
+const isSettingsNativePage = ({
+  type,
+  nativePageKey,
+}: NavigationMenuItemHierarchyNode) =>
+  type === NavigationMenuItemType.NATIVE_PAGE &&
+  SETTINGS_NATIVE_PAGE_KEYS.some(
+    (settingsNativePageKey) => settingsNativePageKey === nativePageKey,
+  );
+
 const getParentTypeErrors = ({
   type,
+  nativePageKey,
   parentType,
   parentBuiltInSectionKey,
-}: {
-  type: NavigationMenuItemType | undefined;
+}: NavigationMenuItemHierarchyNode & {
   parentType: NavigationMenuItemType | undefined;
   parentBuiltInSectionKey?: string | null;
 }): FlatEntityValidationError<NavigationMenuItemExceptionCode>[] => {
@@ -33,7 +50,7 @@ const getParentTypeErrors = ({
   if (isDefined(parentBuiltInSectionKey)) {
     if (
       parentBuiltInSectionKey === 'settings' &&
-      type === NavigationMenuItemType.NATIVE_PAGE
+      isSettingsNativePage({ type, nativePageKey })
     ) {
       return [];
     }
@@ -65,25 +82,26 @@ const getParentTypeErrors = ({
 
 export const validateNavigationMenuItemHierarchy = ({
   type,
+  nativePageKey,
   builtInSectionKey,
   parentType,
   parentBuiltInSectionKey,
-  childTypes = [],
-}: {
-  type: NavigationMenuItemType | undefined;
+  children = [],
+}: NavigationMenuItemHierarchyNode & {
   builtInSectionKey?: string | null;
   parentType: NavigationMenuItemType | undefined;
   parentBuiltInSectionKey?: string | null;
-  childTypes?: NavigationMenuItemType[];
+  children?: NavigationMenuItemHierarchyNode[];
 }): FlatEntityValidationError<NavigationMenuItemExceptionCode>[] => [
   ...getParentTypeErrors({
     type,
+    nativePageKey,
     parentType,
     parentBuiltInSectionKey,
   }),
-  ...childTypes.flatMap((childType) =>
+  ...children.flatMap((child) =>
     getParentTypeErrors({
-      type: childType,
+      ...child,
       parentType: type,
       parentBuiltInSectionKey: builtInSectionKey,
     }),

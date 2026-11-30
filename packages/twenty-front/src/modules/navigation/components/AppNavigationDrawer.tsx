@@ -8,7 +8,7 @@ import { MainNavigationDrawerSearchField } from '@/navigation/components/MainNav
 import { MainNavigationDrawerTabSwitcher } from '@/navigation/components/MainNavigationDrawerTabSwitcher';
 import { NavigationDrawerHeader } from '@/navigation/components/NavigationDrawerHeader';
 import { NavigationDrawerModeTransition } from '@/navigation/components/NavigationDrawerModeTransition';
-import { SettingsPathOpenedFromNavigationMenuResetEffect } from '@/navigation/components/SettingsPathOpenedFromNavigationMenuResetEffect';
+import { IsSettingsOpenedFromNavigationMenuResetEffect } from '@/navigation/components/IsSettingsOpenedFromNavigationMenuResetEffect';
 import { SettingsNavigationDrawerContent } from '@/navigation/components/SettingsNavigationDrawerContent';
 import { NavigationDrawer } from '@/ui/navigation/navigation-drawer/components/NavigationDrawer';
 import { NavigationDrawerFixedContent } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerFixedContent';
@@ -65,7 +65,7 @@ export const AppNavigationDrawer = ({
 
   return (
     <NavigationDrawer className={className} header={<NavigationDrawerHeader />}>
-      <SettingsPathOpenedFromNavigationMenuResetEffect />
+      <IsSettingsOpenedFromNavigationMenuResetEffect />
       <MainNavigationDrawerContextMenu>
         {/* Mobile switches modes from the bottom navigation bar instead. */}
         {!isMobile && (

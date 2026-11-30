@@ -5,7 +5,7 @@ import {
   NavigationMenuItemType,
   SETTINGS_NATIVE_PAGE_KEYS,
 } from 'twenty-shared/types';
-import { isNonEmptyArray } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import { Checkbox } from 'twenty-ui/primitives/input';
 import { normalizeSearchText } from 'twenty-ui/utilities';
@@ -69,7 +69,7 @@ export const NavigationMenuSettingsSectionManageItemsContent = ({
     );
 
   const toggleSettingsPage = (settingsPage: (typeof settingsPages)[number]) => {
-    if (settingsPage.item !== undefined) {
+    if (isDefined(settingsPage.item)) {
       void remove(settingsPage.item.id);
       return;
     }
@@ -105,7 +105,7 @@ export const NavigationMenuSettingsSectionManageItemsContent = ({
             endIcon={
               <StyledCheckbox>
                 <Checkbox
-                  checked={settingsPage.item !== undefined}
+                  checked={isDefined(settingsPage.item)}
                   readOnly
                   tabIndex={-1}
                   aria-hidden

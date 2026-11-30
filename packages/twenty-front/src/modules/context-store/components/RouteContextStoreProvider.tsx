@@ -79,6 +79,7 @@ export const RouteContextStoreProvider = () => {
     isMatchingLocation(location, AppPath.AgentShowPage);
   const isSettingsPage = useIsSettingsPage();
   const isSettingsDrawer = useIsSettingsDrawer();
+  const isSettingsPageInMainNavigation = isSettingsPage && !isSettingsDrawer;
   const inboxNamesByLegacyName = useAtomStateValue(
     inboxNamesByLegacyNameSelector,
   );
@@ -158,12 +159,18 @@ export const RouteContextStoreProvider = () => {
       <RouteContextStoreCoreObjectNameEffect coreObjectName={coreObjectName} />
       {shouldComputeContextStore && (
         <RouteContextStoreProviderEffect
-          viewId={isCoreWorkflowPage || isAiChatPage ? undefined : viewId}
-          objectMetadataItem={objectMetadataItem}
+          viewId={
+            isCoreWorkflowPage || isAiChatPage || isSettingsPageInMainNavigation
+              ? undefined
+              : viewId
+          }
+          objectMetadataItem={
+            isSettingsPageInMainNavigation ? undefined : objectMetadataItem
+          }
           isRecordIndexPage={isRecordIndexPage}
           isRecordShowPage={isRecordShowPage}
           isStandalonePage={isStandalonePage}
-          isSettingsPage={isSettingsPage && isSettingsDrawer}
+          isSettingsPage={isSettingsPage && !isSettingsPageInMainNavigation}
         />
       )}
     </>
