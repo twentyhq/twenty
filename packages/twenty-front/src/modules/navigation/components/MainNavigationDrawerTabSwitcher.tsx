@@ -162,7 +162,12 @@ export const MainNavigationDrawerTabSwitcher = ({
             isLabelHidden={isPinnedToBottom}
             ariaLabel={
               isUnread
-                ? t`${label}, ${unreadOpenThreadCount} unread`
+                ? chatAttention === 'needs-you'
+                  ? getNavigationMenuTabAttentionLabel({
+                      tabName: label,
+                      attention: 'needs-you',
+                    })
+                  : t`${label}, ${unreadOpenThreadCount} unread`
                 : getNavigationMenuTabAttentionLabel({
                     tabName: label,
                     attention: homeChatAttention,

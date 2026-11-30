@@ -61,11 +61,13 @@ export class AgentChatThreadRecordEventService {
     threadBefore,
     threadAfter,
     action = DatabaseEventAction.UPDATED,
+    actorWorkspaceMemberId,
   }: {
     workspaceId: string;
     threadBefore: AgentChatThreadWorkspaceEntity;
     threadAfter?: AgentChatThreadWorkspaceEntity;
     action?: DatabaseEventAction.UPDATED | DatabaseEventAction.RESTORED;
+    actorWorkspaceMemberId?: string;
   }): Promise<void> {
     const storedThreadAfter =
       threadAfter ??
@@ -87,6 +89,8 @@ export class AgentChatThreadRecordEventService {
     if (!isDefined(event)) {
       return;
     }
+
+    event.workspaceMemberId = actorWorkspaceMemberId;
 
     this.workspaceEventEmitter.emitDatabaseBatchEvent({
       objectMetadataNameSingular: objectMetadata.nameSingular,

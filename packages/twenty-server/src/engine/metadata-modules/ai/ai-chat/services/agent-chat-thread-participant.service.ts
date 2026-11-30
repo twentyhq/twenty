@@ -389,7 +389,7 @@ export class AgentChatThreadParticipantService {
       },
       ({ participantTable }) =>
         `UPDATE ${participantTable} AS participant
-         SET "archivedAt" = NULL, "updatedAt" = ${NEXT_PARTICIPANT_UPDATED_AT}
+         SET "archivedAt" = NULL, "lastReadAt" = NULL, "updatedAt" = ${NEXT_PARTICIPANT_UPDATED_AT}
          WHERE "threadId" = $1 AND "workspaceMemberId" = $2
            AND "snoozedUntil" = $3 AND "archivedAt" IS NOT NULL
          RETURNING *`,

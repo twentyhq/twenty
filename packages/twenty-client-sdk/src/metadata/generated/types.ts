@@ -319,6 +319,9 @@ export default {
             "hasUnreadOpen": [
                 1
             ],
+            "hasUnreadOpenNeedingYou": [
+                1
+            ],
             "mentionedCount": [
                 2
             ],
@@ -332,6 +335,9 @@ export default {
                 2
             ],
             "unassignedCount": [
+                2
+            ],
+            "unreadOpenCount": [
                 2
             ],
             "__typename": [

@@ -102,11 +102,13 @@ export type AgentChatChannelSummary = {
   doneCount: Scalars['Int']['output'];
   hasUnreadAssignedToMe: Scalars['Boolean']['output'];
   hasUnreadOpen: Scalars['Boolean']['output'];
+  hasUnreadOpenNeedingYou: Scalars['Boolean']['output'];
   mentionedCount: Scalars['Int']['output'];
   needsInputCount: Scalars['Int']['output'];
   openCount: Scalars['Int']['output'];
   snoozedCount: Scalars['Int']['output'];
   unassignedCount: Scalars['Int']['output'];
+  unreadOpenCount: Scalars['Int']['output'];
 };
 
 export enum AgentChatChannelThreadFilter {

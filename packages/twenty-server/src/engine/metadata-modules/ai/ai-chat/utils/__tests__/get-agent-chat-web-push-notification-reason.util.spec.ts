@@ -18,6 +18,7 @@ const channelThread = {
   directMessageFirstWorkspaceMemberId: null,
   directMessageSecondWorkspaceMemberId: null,
   assigneeId: null,
+  pendingQuestionMessageId: null,
 };
 
 const directMessageThread = {
@@ -115,6 +116,34 @@ describe('getAgentChatWebPushNotificationReason', () => {
         thread: { ...channelThread, assigneeId: ME },
       }),
     ).toBe('ASSIGNED');
+  });
+
+  it('should notify for an unread question waiting on my input at every level but off', () => {
+    const thread = { ...channelThread, pendingQuestionMessageId: 'question' };
+
+    expect(getReason({ thread })).toBe('NEEDS_INPUT');
+    expect(
+      getReason({
+        thread,
+        inboxNotificationLevel:
+          AGENT_CHAT_INBOX_NOTIFICATION_LEVEL.DIRECT_MENTIONS_AND_ASSIGNED,
+      }),
+    ).toBe('NEEDS_INPUT');
+    expect(
+      getReason({
+        thread,
+        participant: {
+          ...unreadFollowedParticipant,
+          lastReadAt: LAST_ACTIVITY_AT,
+        },
+      }),
+    ).toBeNull();
+    expect(
+      getReason({
+        thread,
+        participant: { ...unreadFollowedParticipant, isSubscribed: false },
+      }),
+    ).toBeNull();
   });
 
   it('should never notify when notifications are off', () => {

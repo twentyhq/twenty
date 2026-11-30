@@ -469,6 +469,41 @@ describe('Chat channel deletion and summaries through the authenticated API', ()
     );
   });
 
+  it('counts unread open chats and flags the ones that need the requesting member', async () => {
+    const UNREAD_SUMMARIES = parse(
+      `query UnreadSummaries { agentChatChannelSummaries { channelId unreadOpenCount hasUnreadOpenNeedingYou } }`,
+    );
+    const getUnreadSummary = async (token?: string) => {
+      const response = await makeMetadataApiRequest(
+        { query: UNREAD_SUMMARIES },
+        token,
+      );
+
+      assertGraphQLSuccessfulResponse(response);
+
+      return response.body.data.agentChatChannelSummaries.find(
+        (summary: { channelId: string }) => summary.channelId === channelId,
+      );
+    };
+    const channelId = await createChannel();
+    const threadId = await createThreadInChannel(channelId);
+
+    assertGraphQLSuccessfulResponse(
+      await makeMetadataApiRequest({
+        query: ASSIGN,
+        variables: { threadId, assigneeWorkspaceMemberId: JONY },
+      }),
+    );
+    await simulateNewMessageActivity(threadId);
+
+    expect(await getUnreadSummary(APPLE_JONY_MEMBER_ACCESS_TOKEN)).toEqual({
+      channelId,
+      unreadOpenCount: 1,
+      hasUnreadOpenNeedingYou: true,
+    });
+    expect((await getUnreadSummary()).hasUnreadOpenNeedingYou).toBe(false);
+  });
+
   it('counts each channel status and unread open chats assigned to the requesting member', async () => {
     const channelId = await createChannel();
 

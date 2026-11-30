@@ -8,6 +8,8 @@ import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/service
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
+import { SEND_AGENT_CHAT_ASSIGNMENT_WEB_PUSH_NOTIFICATION_JOB_NAME } from 'src/engine/metadata-modules/ai/ai-chat/jobs/send-agent-chat-assignment-web-push-notification-job-name.constant';
+import { type SendAgentChatAssignmentWebPushNotificationJobData } from 'src/engine/metadata-modules/ai/ai-chat/jobs/send-agent-chat-assignment-web-push-notification-job.types';
 import { SEND_AGENT_CHAT_WEB_PUSH_NOTIFICATIONS_JOB_NAME } from 'src/engine/metadata-modules/ai/ai-chat/jobs/send-agent-chat-web-push-notifications-job-name.constant';
 import { type SendAgentChatWebPushNotificationsJobData } from 'src/engine/metadata-modules/ai/ai-chat/jobs/send-agent-chat-web-push-notifications-job.types';
 import { InboxObjectNamesResolverService } from 'src/engine/metadata-modules/ai/ai-history/services/inbox-object-names-resolver.service';
@@ -55,8 +57,23 @@ export class AgentChatWebPushNotificationListener {
           : [],
     );
 
+    const assignments = payload.events.flatMap(
+      ({ workspaceMemberId, properties: { before, after: thread } }) =>
+        isDefined(thread.assigneeId) &&
+        thread.assigneeId !== before?.assigneeId &&
+        thread.assigneeId !== workspaceMemberId
+          ? [
+              {
+                threadId: thread.id,
+                assigneeWorkspaceMemberId: thread.assigneeId,
+                assignerWorkspaceMemberId: workspaceMemberId ?? null,
+              },
+            ]
+          : [],
+    );
+
     if (
-      threadActivities.length === 0 ||
+      (threadActivities.length === 0 && assignments.length === 0) ||
       !(await this.featureFlagService.isFeatureEnabled(
         FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
         payload.workspaceId,
@@ -76,6 +93,14 @@ export class AgentChatWebPushNotificationListener {
           workspaceId: payload.workspaceId,
           isWorkspaceJob: true,
         },
+      );
+    }
+
+    for (const assignment of assignments) {
+      await this.webPushQueueService.add<SendAgentChatAssignmentWebPushNotificationJobData>(
+        SEND_AGENT_CHAT_ASSIGNMENT_WEB_PUSH_NOTIFICATION_JOB_NAME,
+        { workspaceId: payload.workspaceId, ...assignment },
+        { workspaceId: payload.workspaceId, isWorkspaceJob: true },
       );
     }
   }

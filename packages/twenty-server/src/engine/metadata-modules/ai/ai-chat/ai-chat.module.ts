@@ -63,6 +63,7 @@ import { AgentInboxAccessService } from 'src/engine/metadata-modules/ai/ai-chat/
 import { TabPresenceModule } from 'src/engine/core-modules/tab-presence/tab-presence.module';
 import { WebPushModule } from 'src/engine/core-modules/web-push/web-push.module';
 import { AgentChatWebPushNotificationListener } from 'src/engine/metadata-modules/ai/ai-chat/listeners/agent-chat-web-push-notification.listener';
+import { SendAgentChatAssignmentWebPushNotificationJob } from 'src/engine/metadata-modules/ai/ai-chat/jobs/send-agent-chat-assignment-web-push-notification.job';
 import { SendAgentChatWebPushNotificationsJob } from 'src/engine/metadata-modules/ai/ai-chat/jobs/send-agent-chat-web-push-notifications.job';
 import { AgentChatWebPushNotificationService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-web-push-notification.service';
 
@@ -98,6 +99,7 @@ import { AgentChatWebPushNotificationService } from 'src/engine/metadata-modules
     AgentChatWebPushNotificationService,
     AgentChatWebPushNotificationListener,
     SendAgentChatWebPushNotificationsJob,
+    SendAgentChatAssignmentWebPushNotificationJob,
     AgentChatActorService,
     AiChatUsageService,
     AiChatUsageResolver,

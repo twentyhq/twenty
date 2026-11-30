@@ -156,6 +156,7 @@ export class AgentChatChannelThreadsService {
     const counts = await this.queryReadableThreads<{
       channelId: string;
       openCount: number;
+      unreadOpenCount: number;
       needsInputCount: number;
       mentionedCount: number;
       assignedToMeCount: number;
@@ -165,11 +166,13 @@ export class AgentChatChannelThreadsService {
       doneCount: number;
       hasUnreadOpen: boolean;
       hasUnreadAssignedToMe: boolean;
+      hasUnreadOpenNeedingYou: boolean;
     }>({
       authContext,
       buildQuery: ({ fromClause, parameters }) => ({
         sql: `SELECT thread."channelId",
               count(*) FILTER (WHERE ${STATUS.OPEN})::int AS "openCount",
+              count(*) FILTER (WHERE ${STATUS.OPEN} AND ${IS_WORKSPACE_MEMBER_UNREAD})::int AS "unreadOpenCount",
               count(*) FILTER (WHERE ${STATUS.OPEN} AND ${NEEDS_INPUT})::int AS "needsInputCount",
               count(*) FILTER (WHERE ${STATUS.OPEN} AND ${AGENT_CHAT_HAS_UNRESOLVED_MENTION_PREDICATE})::int AS "mentionedCount",
               count(*) FILTER (WHERE ${STATUS.OPEN} AND ${IS_ASSIGNED_TO_ME})::int AS "assignedToMeCount",
@@ -178,7 +181,8 @@ export class AgentChatChannelThreadsService {
               count(*) FILTER (WHERE ${STATUS.SNOOZED})::int AS "snoozedCount",
               count(*) FILTER (WHERE ${STATUS.DONE})::int AS "doneCount",
               COALESCE(bool_or(${STATUS.OPEN} AND ${IS_WORKSPACE_MEMBER_UNREAD}), false) AS "hasUnreadOpen",
-              COALESCE(bool_or(${STATUS.OPEN} AND ${IS_ASSIGNED_TO_ME} AND ${IS_WORKSPACE_MEMBER_UNREAD}), false) AS "hasUnreadAssignedToMe"
+              COALESCE(bool_or(${STATUS.OPEN} AND ${IS_ASSIGNED_TO_ME} AND ${IS_WORKSPACE_MEMBER_UNREAD}), false) AS "hasUnreadAssignedToMe",
+              COALESCE(bool_or(${STATUS.OPEN} AND ${IS_WORKSPACE_MEMBER_UNREAD} AND (${NEEDS_INPUT} OR ${IS_ASSIGNED_TO_ME} OR ${AGENT_CHAT_HAS_UNRESOLVED_MENTION_PREDICATE})), false) AS "hasUnreadOpenNeedingYou"
             ${fromClause}
             AND thread."channelId" = ANY(:channelThreadsChannelIds::uuid[])
             GROUP BY thread."channelId"`,
@@ -196,6 +200,7 @@ export class AgentChatChannelThreadsService {
     return channels.map(({ id }) => ({
       channelId: id,
       openCount: countByChannelId.get(id)?.openCount ?? 0,
+      unreadOpenCount: countByChannelId.get(id)?.unreadOpenCount ?? 0,
       needsInputCount: countByChannelId.get(id)?.needsInputCount ?? 0,
       mentionedCount: countByChannelId.get(id)?.mentionedCount ?? 0,
       assignedToMeCount: countByChannelId.get(id)?.assignedToMeCount ?? 0,
@@ -206,6 +211,8 @@ export class AgentChatChannelThreadsService {
       hasUnreadOpen: countByChannelId.get(id)?.hasUnreadOpen ?? false,
       hasUnreadAssignedToMe:
         countByChannelId.get(id)?.hasUnreadAssignedToMe ?? false,
+      hasUnreadOpenNeedingYou:
+        countByChannelId.get(id)?.hasUnreadOpenNeedingYou ?? false,
     }));
   }
 

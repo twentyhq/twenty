@@ -114,6 +114,8 @@ const meta = {
     jotaiStore.set(inboxChannelSummariesState.atom, {
       [OPEN_VIEW.channelId]: {
         openCount: 6,
+        unreadOpenCount: 0,
+        hasUnreadOpenNeedingYou: false,
         needsInputCount: 2,
         mentionedCount: 3,
         assignedToMeCount: 1,

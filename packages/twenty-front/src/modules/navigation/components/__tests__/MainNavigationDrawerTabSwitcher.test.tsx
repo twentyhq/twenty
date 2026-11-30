@@ -272,6 +272,20 @@ describe('MainNavigationDrawerTabSwitcher', () => {
     ).toBeInTheDocument();
   });
 
+  it('labels the inbox as needing attention while an unread chat needs you', () => {
+    mockChatAttention = {
+      chatAttention: 'needs-you',
+      unreadOpenThreadCount: 1,
+      getTabChatAttention: () => null,
+    };
+
+    renderTabSwitcher();
+
+    expect(
+      screen.getByRole('button', { name: 'AI, needs your attention' }),
+    ).toBeInTheDocument();
+  });
+
   it('does not mark the inbox when its open chats are read', async () => {
     renderTabSwitcher();
     await waitForOpenThreadsSummary();

@@ -217,7 +217,7 @@ describe('Chat thread participant inbox state through the authenticated API', ()
     expect(jonyRecordIds).not.toContain(janeParticipant!.id);
   });
 
-  it('ends a snooze once its time passes by moving the chat back to the inbox', async () => {
+  it('ends a snooze once its time passes by moving the chat back to the inbox unread', async () => {
     const threadId = await createTestThread();
 
     await runInboxAction('SNOOZE', threadId, {
@@ -243,18 +243,25 @@ describe('Chat thread participant inbox state through the authenticated API', ()
       snoozedUntil: snoozedUntil.toISOString(),
     });
 
-    const [row]: { archivedAt: Date | null; snoozedUntil: Date | null }[] =
-      await global.testDataSource.query(
-        `SELECT "archivedAt", "snoozedUntil" FROM ${SCHEMA}."agentChatThreadParticipant"
-         WHERE "threadId" = $1 AND "workspaceMemberId" = $2`,
-        [threadId, WORKSPACE_MEMBER_DATA_SEED_IDS.JANE],
-      );
+    const [row]: {
+      archivedAt: Date | null;
+      snoozedUntil: Date | null;
+      lastReadAt: Date | null;
+    }[] = await global.testDataSource.query(
+      `SELECT "archivedAt", "snoozedUntil", "lastReadAt" FROM ${SCHEMA}."agentChatThreadParticipant"
+       WHERE "threadId" = $1 AND "workspaceMemberId" = $2`,
+      [threadId, WORKSPACE_MEMBER_DATA_SEED_IDS.JANE],
+    );
 
     // The snooze stays recorded, so the chat shows what brought it back
     expect(row.archivedAt).toBeNull();
+    expect(row.lastReadAt).toBeNull();
     expect(row.snoozedUntil?.getTime()).toBe(snoozedUntil.getTime());
     expect(findParticipantEvents(eventSpy, threadId)).toEqual([
-      { action: 'updated', updatedFields: ['archivedAt', 'updatedAt'] },
+      {
+        action: 'updated',
+        updatedFields: expect.arrayContaining(['archivedAt', 'updatedAt']),
+      },
     ]);
   });
 

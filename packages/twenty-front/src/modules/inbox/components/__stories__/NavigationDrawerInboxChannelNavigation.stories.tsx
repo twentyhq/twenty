@@ -98,6 +98,8 @@ const meta = {
     },
     summary: {
       openCount: 6,
+      unreadOpenCount: 6,
+      hasUnreadOpenNeedingYou: false,
       needsInputCount: 2,
       mentionedCount: 0,
       assignedCount: 0,
@@ -273,6 +275,8 @@ export const Empty: Story = {
   args: {
     summary: {
       openCount: 0,
+      unreadOpenCount: 0,
+      hasUnreadOpenNeedingYou: false,
       needsInputCount: 0,
       mentionedCount: 0,
       assignedCount: 0,

@@ -21,6 +21,7 @@ export const getAgentChatWebPushNotificationReason = ({
     | 'directMessageFirstWorkspaceMemberId'
     | 'directMessageSecondWorkspaceMemberId'
     | 'assigneeId'
+    | 'pendingQuestionMessageId'
     | 'lastActivityAt'
     | 'lastMessageSenderWorkspaceMemberId'
     | 'deletedAt'
@@ -29,7 +30,13 @@ export const getAgentChatWebPushNotificationReason = ({
   workspaceMemberId: string;
   inboxNotificationLevel: string;
   hasUnalertedMention: boolean;
-}): 'DIRECT_MESSAGE' | 'MENTION' | 'ASSIGNED' | 'FOLLOWED' | null => {
+}):
+  | 'DIRECT_MESSAGE'
+  | 'MENTION'
+  | 'NEEDS_INPUT'
+  | 'ASSIGNED'
+  | 'FOLLOWED'
+  | null => {
   const { lastActivityAt } = thread;
 
   if (
@@ -61,6 +68,10 @@ export const getAgentChatWebPushNotificationReason = ({
 
   if (hasUnalertedMention) {
     return 'MENTION';
+  }
+
+  if (isDefined(thread.pendingQuestionMessageId) && scope === 'INBOX') {
+    return 'NEEDS_INPUT';
   }
 
   if (thread.assigneeId === workspaceMemberId) {

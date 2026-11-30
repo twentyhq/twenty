@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 
 import {
+  AGENT_CHAT_INBOX_NOTIFICATION_LEVEL,
   type AgentChatInboxState,
   isAgentChatMentionUnresolved,
 } from 'twenty-shared/ai';
@@ -15,12 +16,15 @@ import { I18nService } from 'src/engine/core-modules/i18n/i18n.service';
 import { TabPresenceService } from 'src/engine/core-modules/tab-presence/services/tab-presence.service';
 import { UserWorkspaceService } from 'src/engine/core-modules/user-workspace/user-workspace.service';
 import { type WebPushSubscriptionEntity } from 'src/engine/core-modules/web-push/web-push-subscription.entity';
+import { type WebPushNotification } from 'src/engine/core-modules/web-push/types/web-push-notification.type';
 import { WebPushService } from 'src/engine/core-modules/web-push/services/web-push.service';
 import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
+import { type SendAgentChatAssignmentWebPushNotificationJobData } from 'src/engine/metadata-modules/ai/ai-chat/jobs/send-agent-chat-assignment-web-push-notification-job.types';
 import { type SendAgentChatWebPushNotificationsJobData } from 'src/engine/metadata-modules/ai/ai-chat/jobs/send-agent-chat-web-push-notifications-job.types';
 import { AgentChatSharingService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-sharing.service';
 import { AgentChatThreadParticipantService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-participant.service';
 import { type AgentChatThreadParticipantRow } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-thread-participant-row.type';
+import { buildAgentChatAssignmentWebPushNotification } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-assignment-web-push-notification.util';
 import { buildAgentChatWebPushNotification } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util';
 import { getAgentChatWebPushNotificationReason } from 'src/engine/metadata-modules/ai/ai-chat/utils/get-agent-chat-web-push-notification-reason.util';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
@@ -196,13 +200,21 @@ export class AgentChatWebPushNotificationService {
       try {
         await this.sendWebPushNotificationToRecipient({
           workspaceId,
-          thread,
+          threadId: thread.id,
           recipient: workspaceMember,
-          isPreviewEnabled,
-          isRenotifyForced: reason === 'DIRECT_MESSAGE' || reason === 'MENTION',
+          notification: buildAgentChatWebPushNotification({
+            i18n: this.i18nService.getI18nInstance(workspaceMember.locale),
+            thread,
+            recipientWorkspaceMemberId: workspaceMember.id,
+            workspaceMemberById,
+            isPreviewEnabled,
+            assistantDisplayName: workspace.aiChatAssistantProfile.displayName,
+          }),
+          isRenotifyForced:
+            reason === 'DIRECT_MESSAGE' ||
+            reason === 'MENTION' ||
+            reason === 'NEEDS_INPUT',
           webPushSubscriptions,
-          workspaceMemberById,
-          assistantDisplayName: workspace.aiChatAssistantProfile.displayName,
         });
       } catch (error) {
         this.logger.warn(
@@ -214,31 +226,121 @@ export class AgentChatWebPushNotificationService {
     }
   }
 
+  async sendAssignmentWebPushNotification({
+    workspaceId,
+    threadId,
+    assigneeWorkspaceMemberId,
+    assignerWorkspaceMemberId,
+  }: SendAgentChatAssignmentWebPushNotificationJobData): Promise<void> {
+    const workspace = await this.coreEntityCacheService.get(
+      'workspaceEntity',
+      workspaceId,
+    );
+
+    if (workspace?.activationStatus !== WorkspaceActivationStatus.ACTIVE) {
+      return;
+    }
+
+    const thread = await this.threadRepository.findOne(workspaceId, {
+      where: { id: threadId },
+    });
+
+    if (
+      !isDefined(thread) ||
+      isDefined(thread.deletedAt) ||
+      thread.assigneeId !== assigneeWorkspaceMemberId
+    ) {
+      return;
+    }
+
+    const focusedWorkspaceMemberIds =
+      await this.tabPresenceService.findWorkspaceMemberIdsWithFocusedTab({
+        workspaceId,
+        workspaceMemberIds: [assigneeWorkspaceMemberId],
+      });
+
+    if (focusedWorkspaceMemberIds.has(assigneeWorkspaceMemberId)) {
+      return;
+    }
+
+    const workspaceMemberById = await this.findWorkspaceMembersById({
+      workspaceId,
+      workspaceMemberIds: [
+        assigneeWorkspaceMemberId,
+        assignerWorkspaceMemberId,
+        thread.directMessageFirstWorkspaceMemberId,
+        thread.directMessageSecondWorkspaceMemberId,
+      ].filter(isDefined),
+    });
+    const assignee = workspaceMemberById[assigneeWorkspaceMemberId];
+
+    if (!isDefined(assignee)) {
+      return;
+    }
+
+    const inboxNotificationSettings = (
+      await this.userWorkspaceService.findInboxNotificationSettingsByUserId({
+        workspaceId,
+        userIds: [assignee.userId],
+      })
+    )[assignee.userId];
+
+    if (
+      !isDefined(inboxNotificationSettings) ||
+      inboxNotificationSettings.inboxNotificationLevel ===
+        AGENT_CHAT_INBOX_NOTIFICATION_LEVEL.NONE
+    ) {
+      return;
+    }
+
+    const webPushSubscriptions = (
+      await this.webPushService.findWebPushSubscriptionsByUserId({
+        workspaceId,
+        userIds: [assignee.userId],
+      })
+    )[assignee.userId];
+
+    if (!isNonEmptyArray(webPushSubscriptions)) {
+      return;
+    }
+
+    await this.sendWebPushNotificationToRecipient({
+      workspaceId,
+      threadId: thread.id,
+      recipient: assignee,
+      notification: buildAgentChatAssignmentWebPushNotification({
+        i18n: this.i18nService.getI18nInstance(assignee.locale),
+        thread,
+        recipientWorkspaceMemberId: assignee.id,
+        assignerWorkspaceMemberId,
+        workspaceMemberById,
+        isPreviewEnabled:
+          inboxNotificationSettings.isInboxNotificationPreviewEnabled,
+      }),
+      isRenotifyForced: true,
+      webPushSubscriptions,
+    });
+  }
+
   private async sendWebPushNotificationToRecipient({
     workspaceId,
-    thread,
+    threadId,
     recipient,
-    isPreviewEnabled,
+    notification,
     isRenotifyForced,
     webPushSubscriptions,
-    workspaceMemberById,
-    assistantDisplayName,
   }: {
     workspaceId: string;
-    thread: AgentChatThreadWorkspaceEntity;
-    recipient: Pick<WorkspaceMemberWorkspaceEntity, 'id' | 'userId' | 'locale'>;
-    isPreviewEnabled: boolean;
+    threadId: string;
+    recipient: Pick<WorkspaceMemberWorkspaceEntity, 'id' | 'userId'>;
+    notification: Omit<WebPushNotification, 'renotify' | 'badgeCount'>;
     isRenotifyForced: boolean;
     webPushSubscriptions: WebPushSubscriptionEntity[];
-    workspaceMemberById: Partial<
-      Record<string, WorkspaceMemberWorkspaceEntity>
-    >;
-    assistantDisplayName: string;
   }): Promise<void> {
     const [readableThreadId] = await this.sharingService.findReadableThreadIds({
       workspaceId,
       workspaceMemberId: recipient.id,
-      threadIds: [thread.id],
+      threadIds: [threadId],
     });
 
     if (!isDefined(readableThreadId)) {
@@ -252,7 +354,7 @@ export class AgentChatWebPushNotificationService {
       });
     const isOutsideRenotifyCooldown =
       await this.cacheStorageService.setIfAbsent(
-        `agent-chat-renotify-cooldown:${workspaceId}:${thread.id}:${recipient.id}`,
+        `agent-chat-renotify-cooldown:${workspaceId}:${threadId}:${recipient.id}`,
         true,
         RENOTIFY_COOLDOWN_MS,
       );
@@ -262,14 +364,7 @@ export class AgentChatWebPushNotificationService {
       userId: recipient.userId,
       webPushSubscriptions,
       notification: {
-        ...buildAgentChatWebPushNotification({
-          i18n: this.i18nService.getI18nInstance(recipient.locale),
-          thread,
-          recipientWorkspaceMemberId: recipient.id,
-          workspaceMemberById,
-          isPreviewEnabled,
-          assistantDisplayName,
-        }),
+        ...notification,
         renotify: isRenotifyForced || isOutsideRenotifyCooldown,
         badgeCount: unreadOpenThreadCount,
       },

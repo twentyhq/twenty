@@ -79,11 +79,13 @@ type AgentChatChannelSummary {
   doneCount: Int!
   hasUnreadAssignedToMe: Boolean!
   hasUnreadOpen: Boolean!
+  hasUnreadOpenNeedingYou: Boolean!
   mentionedCount: Int!
   needsInputCount: Int!
   openCount: Int!
   snoozedCount: Int!
   unassignedCount: Int!
+  unreadOpenCount: Int!
 }
 
 enum AgentChatChannelThreadFilter {

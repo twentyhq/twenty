@@ -78,11 +78,13 @@ export interface AgentChatChannelSummary {
     doneCount: Scalars['Int']
     hasUnreadAssignedToMe: Scalars['Boolean']
     hasUnreadOpen: Scalars['Boolean']
+    hasUnreadOpenNeedingYou: Scalars['Boolean']
     mentionedCount: Scalars['Int']
     needsInputCount: Scalars['Int']
     openCount: Scalars['Int']
     snoozedCount: Scalars['Int']
     unassignedCount: Scalars['Int']
+    unreadOpenCount: Scalars['Int']
     __typename: 'AgentChatChannelSummary'
 }
 
@@ -4762,11 +4764,13 @@ export interface AgentChatChannelSummaryGenqlSelection{
     doneCount?: boolean | number
     hasUnreadAssignedToMe?: boolean | number
     hasUnreadOpen?: boolean | number
+    hasUnreadOpenNeedingYou?: boolean | number
     mentionedCount?: boolean | number
     needsInputCount?: boolean | number
     openCount?: boolean | number
     snoozedCount?: boolean | number
     unassignedCount?: boolean | number
+    unreadOpenCount?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }

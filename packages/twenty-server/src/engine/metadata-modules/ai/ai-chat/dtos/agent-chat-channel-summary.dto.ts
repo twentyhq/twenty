@@ -11,6 +11,9 @@ export class AgentChatChannelSummaryDTO {
   openCount: number;
 
   @Field(() => Int)
+  unreadOpenCount: number;
+
+  @Field(() => Int)
   needsInputCount: number;
 
   @Field(() => Int)
@@ -36,4 +39,7 @@ export class AgentChatChannelSummaryDTO {
 
   @Field(() => Boolean)
   hasUnreadAssignedToMe: boolean;
+
+  @Field(() => Boolean)
+  hasUnreadOpenNeedingYou: boolean;
 }

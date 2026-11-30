@@ -5,6 +5,8 @@ export const GET_INBOX_CHANNEL_SUMMARIES = gql`
     agentChatChannelSummaries {
       channelId
       openCount
+      unreadOpenCount
+      hasUnreadOpenNeedingYou
       needsInputCount
       mentionedCount
       hasUnreadOpen

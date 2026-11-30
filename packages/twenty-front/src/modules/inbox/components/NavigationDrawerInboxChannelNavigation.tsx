@@ -115,8 +115,13 @@ export const NavigationDrawerInboxChannelNavigation = ({
       <Collapsible.Root open={areChildrenVisible}>
         <Collapsible.Panel id={childrenId} dimension="height">
           {INBOX_CHANNEL_NAVIGATION_ITEMS.map(
-            ({ channelStatus, label, Icon, countKey, unreadKey }, index) => {
-              const count = summary?.[countKey];
+            (
+              { channelStatus, label, Icon, countKey, unreadKey, needsYouKey },
+              index,
+            ) => {
+              const count = isDefined(countKey)
+                ? summary?.[countKey]
+                : undefined;
               const hasCount = isDefined(count) && count > 0;
 
               return (
@@ -143,7 +148,12 @@ export const NavigationDrawerInboxChannelNavigation = ({
                   triggerEvent="CLICK"
                   rightOptions={
                     hasCount ? (
-                      <NavigationDrawerInboxCountBadge count={count} />
+                      <NavigationDrawerInboxCountBadge
+                        count={count}
+                        isNeedingYou={
+                          isDefined(needsYouKey) && summary?.[needsYouKey]
+                        }
+                      />
                     ) : undefined
                   }
                   alwaysShowRightOptions={hasCount}

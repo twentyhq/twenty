@@ -1,0 +1,2 @@
+export const SEND_AGENT_CHAT_ASSIGNMENT_WEB_PUSH_NOTIFICATION_JOB_NAME =
+  'SendAgentChatAssignmentWebPushNotificationJob';

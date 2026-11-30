@@ -3,6 +3,8 @@ import { type AgentChatChannelSummary as InboxChannelSummaryRow } from '~/genera
 export type InboxChannelSummary = Pick<
   InboxChannelSummaryRow,
   | 'openCount'
+  | 'unreadOpenCount'
+  | 'hasUnreadOpenNeedingYou'
   | 'needsInputCount'
   | 'mentionedCount'
   | 'hasUnreadOpen'
