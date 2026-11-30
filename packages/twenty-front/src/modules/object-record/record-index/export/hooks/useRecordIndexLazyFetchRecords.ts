@@ -1,6 +1,3 @@
-import { isCanonicalRecordField } from '@/object-record/record-field/utils/isCanonicalRecordField';
-import { type FieldMetadata } from '@/object-record/record-field/ui/types/FieldMetadata';
-import { type ColumnDefinition } from '@/object-record/record-table/types/ColumnDefinition';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 
 import { contextStoreAnyFieldFilterValueComponentState } from '@/context-store/states/contextStoreAnyFieldFilterValueComponentState';
@@ -12,18 +9,21 @@ import { flattenedFieldMetadataItemsSelector } from '@/object-metadata/states/fl
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { useLazyFetchAllRecords } from '@/object-record/hooks/useLazyFetchAllRecords';
 import { EXPORT_TABLE_DATA_DEFAULT_PAGE_SIZE } from '@/object-record/object-options-dropdown/constants/ExportTableDataDefaultPageSize';
-import { useObjectOptionsForBoard } from '@/object-record/object-options-dropdown/hooks/useObjectOptionsForBoard';
-import { visibleRecordFieldsComponentSelector } from '@/object-record/record-field/states/visibleRecordFieldsComponentSelector';
-import { type RecordField } from '@/object-record/record-field/types/RecordField';
 import { useFilterValueDependencies } from '@/object-record/record-filter/hooks/useFilterValueDependencies';
 import { useFindManyRecordIndexTableParams } from '@/object-record/record-index/hooks/useFindManyRecordIndexTableParams';
-import { recordIndexGroupFieldMetadataItemComponentState } from '@/object-record/record-index/states/recordIndexGroupFieldMetadataComponentState';
-import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { ViewType } from '@/views/types/ViewType';
 import { useCurrentViewPresetFilterAsRecordGqlOperationFilter } from '@/views/hooks/useCurrentViewPresetFilterAsRecordGqlOperationFilter';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
+import { useRecordIndexExportSelections } from '@/object-record/record-index/export/hooks/useRecordIndexExportSelections';
+import { buildRecordExportSelectedFieldFinder } from '@/object-record/record-index/export/utils/buildRecordExportSelectedFieldFinder';
+import { getRecordGqlFieldsFromRecordExportSelections } from '@/object-record/record-index/export/utils/getRecordGqlFieldsFromRecordExportSelections';
+import {
+  buildRecordExportFieldsFromSelection,
+  isDefined,
+  isNonEmptyArray,
+} from 'twenty-shared/utils';
 
 export type UseRecordDataOptions = {
   delayMs: number;
@@ -33,10 +33,7 @@ export type UseRecordDataOptions = {
   recordIndexId: string;
   callback: (data: {
     rows: ObjectRecord[];
-    columns: Pick<
-      ColumnDefinition<FieldMetadata>,
-      'label' | 'type' | 'metadata'
-    >[];
+    fields: ReturnType<typeof buildRecordExportFieldsFromSelection>;
   }) => void | Promise<void>;
   viewType?: ViewType;
   onMoreRecords?: () => Promise<void>;
@@ -54,21 +51,13 @@ export const useRecordIndexLazyFetchRecords = ({
   onMoreRecords,
   abortSignal,
 }: UseRecordDataOptions) => {
-  const { hiddenBoardFields } = useObjectOptionsForBoard({
-    objectNameSingular: objectMetadataItem.nameSingular,
-    recordBoardId: recordIndexId,
-    viewBarId: recordIndexId,
+  const selections = useRecordIndexExportSelections({
+    objectMetadataItem,
+    recordIndexId,
+    viewType,
   });
 
-  const recordIndexGroupFieldMetadataItem = useAtomComponentStateValue(
-    recordIndexGroupFieldMetadataItemComponentState,
-    recordIndexId,
-  );
-
-  const hiddenKanbanFieldColumn = hiddenBoardFields.find(
-    (column) =>
-      column.metadata.fieldName === recordIndexGroupFieldMetadataItem?.name,
-  );
+  const { objectMetadataItems } = useObjectMetadataItems();
 
   const contextStoreTargetedRecordsRule = useAtomComponentStateValue(
     contextStoreTargetedRecordsRuleComponentState,
@@ -119,47 +108,18 @@ export const useRecordIndexLazyFetchRecords = ({
     ? findManyRecordsParams.filter
     : contextStoreFilter;
 
-  const visibleRecordFields = useAtomComponentSelectorValue(
-    visibleRecordFieldsComponentSelector,
-    recordIndexId,
-  );
-
-  const finalColumns: Pick<
-    ColumnDefinition<FieldMetadata>,
-    'label' | 'type' | 'metadata'
-  >[] = [
-    // Extra columns would export as duplicates of their canonical column
-    ...visibleRecordFields
-      .filter(isCanonicalRecordField)
-      .map((field: RecordField) => {
-        const fieldMetadataItem = objectMetadataItem.fields.find(
-          (fieldMetadataItem) =>
-            fieldMetadataItem.id === field.fieldMetadataItemId,
-        );
-
-        if (!fieldMetadataItem) {
-          return null;
-        }
-
-        return {
-          label: fieldMetadataItem.label,
-          type: fieldMetadataItem.type,
-          metadata: {
-            fieldName: fieldMetadataItem.name,
-            relationType: fieldMetadataItem.relation?.type,
-            morphRelations: fieldMetadataItem.morphRelations ?? [],
-          },
-        };
-      })
-      .filter(isDefined),
-    ...(hiddenKanbanFieldColumn && viewType === ViewType.KANBAN
-      ? [hiddenKanbanFieldColumn]
-      : []),
-  ];
+  const fields = buildRecordExportFieldsFromSelection({
+    selections,
+    findField: buildRecordExportSelectedFieldFinder({
+      objectMetadataItem,
+      objectMetadataItems,
+    }),
+  });
 
   const { progress, isDownloading, fetchAllRecords, fetchFirstPage } =
     useLazyFetchAllRecords({
       ...findManyRecordsParams,
+      recordGqlFields: getRecordGqlFieldsFromRecordExportSelections(selections),
       filter: queryFilter,
       limit: pageSize,
       delayMs,
@@ -182,7 +142,7 @@ export const useRecordIndexLazyFetchRecords = ({
       if (firstPage.hasNextPage) {
         await onMoreRecords();
       } else if (isNonEmptyArray(firstPage.records)) {
-        await callback({ rows: firstPage.records, columns: finalColumns });
+        await callback({ rows: firstPage.records, fields });
       }
 
       return;
@@ -190,7 +150,7 @@ export const useRecordIndexLazyFetchRecords = ({
 
     const result = await fetchAllRecords();
     if (isNonEmptyArray(result)) {
-      await callback({ rows: result, columns: finalColumns });
+      await callback({ rows: result, fields });
     }
   };
 

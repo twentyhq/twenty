@@ -5,4 +5,6 @@ export type RecordExportColumn = {
   label: string;
   type: FieldMetadataType;
   subFieldName?: string;
+  // Set when the column reads a field of the record a many-to-one relation points to
+  relationFieldName?: string;
 };

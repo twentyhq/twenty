@@ -1,17 +1,28 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 
 import { t } from '@lingui/core/macro';
-import { buildRecordExportColumns, isDefined } from 'twenty-shared/utils';
+import {
+  buildRecordExportColumns,
+  buildRecordExportFieldsFromSelection,
+  CustomError,
+  isDefined,
+} from 'twenty-shared/utils';
 
+import { buildCommonSelectedFields } from 'src/engine/api/graphql/direct-execution/utils/build-common-selected-fields.util';
 import { CommonFindManyQueryRunnerService } from 'src/engine/api/common/common-query-runners/common-find-many-query-runner.service';
 import { type CommonSelectedFields } from 'src/engine/api/common/types/common-selected-fields-result.type';
 import { withWorkspaceAuthContext } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { RECORD_EXPORT_PAGE_SIZE } from 'src/engine/core-modules/record-export/constants/record-export.constants';
 import { RecordExportException } from 'src/engine/core-modules/record-export/record-export.exception';
-import { type RecordExportParameters } from 'src/engine/core-modules/record-export/types/record-export-parameters.type';
+import {
+  type RecordExportParameters,
+  type RecordExportQueryParameters,
+} from 'src/engine/core-modules/record-export/types/record-export-parameters.type';
 import { type RecordExportQueryContext } from 'src/engine/core-modules/record-export/types/record-export-query-context.type';
+import { buildRecordExportSelectedFieldFinder } from 'src/engine/core-modules/record-export/utils/build-record-export-selected-field-finder.util';
 import { expandMorphRelationExportFields } from 'src/engine/core-modules/record-export/utils/expand-morph-relation-export-fields.util';
+import { parseRecordExportQueryOrThrow } from 'src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util';
 import { getRecordExportLocale } from 'src/engine/core-modules/record-export/utils/get-record-export-locale.util';
 import { ApplicationTranslationCatalogService } from 'src/engine/metadata-modules/application-translation-catalog/services/application-translation-catalog.service';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
@@ -32,12 +43,141 @@ export class RecordExportQueryService {
     authContext,
     shouldIncludeInactiveFields = false,
   }: {
-    parameters: Pick<
-      RecordExportParameters,
-      'objectMetadataId' | 'fieldMetadataIds'
-    >;
+    parameters:
+      | Pick<
+          RecordExportParameters,
+          'objectMetadataId' | 'fieldMetadataIds' | 'filter' | 'orderBy'
+        >
+      | RecordExportQueryParameters;
     authContext: WorkspaceAuthContext;
     shouldIncludeInactiveFields?: boolean;
+  }): Promise<RecordExportQueryContext> {
+    if ('query' in parameters) {
+      return this.buildContextFromQuery({ parameters, authContext });
+    }
+
+    return this.buildContextFromFields({
+      parameters,
+      authContext,
+      shouldIncludeInactiveFields,
+    });
+  }
+
+  private async buildContextFromQuery({
+    parameters,
+    authContext,
+  }: {
+    parameters: RecordExportQueryParameters;
+    authContext: WorkspaceAuthContext;
+  }): Promise<RecordExportQueryContext> {
+    const {
+      flatObjectMetadataMaps,
+      flatFieldMetadataMaps,
+      graphQLResolverNameMap,
+    } = await this.workspaceCacheService.getOrRecompute(
+      authContext.workspace.id,
+      [
+        'flatObjectMetadataMaps',
+        'flatFieldMetadataMaps',
+        'graphQLResolverNameMap',
+      ],
+    );
+    const { flatObjectMetadata, filter, orderBy, fieldSelections } =
+      parseRecordExportQueryOrThrow({
+        query: parameters.query,
+        variables: parameters.variables,
+        graphQLResolverNameMap,
+        flatObjectMetadataMaps,
+      });
+    const getI18nContext =
+      await this.applicationTranslationCatalogService.getI18nContextByApplicationId(
+        {
+          applicationIds: [
+            ...new Set(
+              Object.values(flatFieldMetadataMaps.byUniversalIdentifier)
+                .filter(isDefined)
+                .map((field) => field.applicationId),
+            ),
+          ],
+          locale: getRecordExportLocale(authContext),
+          workspaceId: authContext.workspace.id,
+        },
+      );
+    const nodeSelections =
+      fieldSelections
+        .find(({ fieldName }) => fieldName === 'edges')
+        ?.selections.find(({ fieldName }) => fieldName === 'node')
+        ?.selections ?? [];
+    const columns = buildRecordExportColumns(
+      this.buildExportFieldsFromSelectionOrThrow({
+        selections: nodeSelections,
+        findField: buildRecordExportSelectedFieldFinder({
+          flatObjectMetadata,
+          flatObjectMetadataMaps,
+          flatFieldMetadataMaps,
+          translateField: (field) =>
+            resolveEffectiveTranslatedFlatEntity({
+              metadataName: 'fieldMetadata',
+              flatEntity: field,
+              i18nContext: getI18nContext(field.applicationId),
+            }),
+        }),
+      }),
+    );
+    const selectedFields = buildCommonSelectedFields({
+      selectionKind: 'connection',
+      fieldSelections,
+      flatObjectMetadata,
+      flatObjectMetadataMaps,
+      flatFieldMetadataMaps,
+    });
+
+    return {
+      columns,
+      // The count is read separately, and every row starts with its id
+      selectedFields: {
+        ...selectedFields,
+        fields: { ...selectedFields.fields, id: true },
+        aggregates: [],
+      },
+      filter,
+      orderBy,
+      queryRunnerContext: {
+        authContext,
+        flatObjectMetadata,
+        flatObjectMetadataMaps,
+        flatFieldMetadataMaps,
+        objectIdByNameSingular: buildObjectIdByNameMaps(flatObjectMetadataMaps)
+          .idByNameSingular,
+      },
+    };
+  }
+
+  private buildExportFieldsFromSelectionOrThrow(
+    args: Parameters<typeof buildRecordExportFieldsFromSelection>[0],
+  ) {
+    try {
+      return buildRecordExportFieldsFromSelection(args);
+    } catch (error) {
+      if (error instanceof CustomError) {
+        throw new BadRequestException(error.message);
+      }
+
+      throw error;
+    }
+  }
+
+  private async buildContextFromFields({
+    parameters,
+    authContext,
+    shouldIncludeInactiveFields,
+  }: {
+    parameters: Pick<
+      RecordExportParameters,
+      'objectMetadataId' | 'fieldMetadataIds' | 'filter' | 'orderBy'
+    >;
+    authContext: WorkspaceAuthContext;
+    shouldIncludeInactiveFields: boolean;
   }): Promise<RecordExportQueryContext> {
     const { flatObjectMetadataMaps, flatFieldMetadataMaps } =
       await this.workspaceCacheService.getOrRecompute(
@@ -114,6 +254,8 @@ export class RecordExportQueryService {
         aggregates: [],
         relations: {},
       },
+      filter: parameters.filter,
+      orderBy: parameters.orderBy,
       queryRunnerContext: {
         authContext,
         flatObjectMetadata,
@@ -126,10 +268,8 @@ export class RecordExportQueryService {
   }
 
   async countRecords({
-    parameters,
     context,
   }: {
-    parameters: Pick<RecordExportParameters, 'filter'>;
     context: RecordExportQueryContext;
   }): Promise<number> {
     const { results } = await withWorkspaceAuthContext(
@@ -137,7 +277,7 @@ export class RecordExportQueryService {
       () =>
         this.commonFindManyQueryRunnerService.execute(
           {
-            filter: parameters.filter,
+            filter: context.filter,
             selectedFields: {
               ...context.selectedFields,
               aggregates: ['totalCount'],
@@ -157,12 +297,10 @@ export class RecordExportQueryService {
   }
 
   async readPage({
-    parameters,
     context,
     after,
     first = RECORD_EXPORT_PAGE_SIZE,
   }: {
-    parameters: Pick<RecordExportParameters, 'filter' | 'orderBy'>;
     context: RecordExportQueryContext;
     after?: string;
     first?: number;
@@ -172,8 +310,8 @@ export class RecordExportQueryService {
       () =>
         this.commonFindManyQueryRunnerService.execute(
           {
-            filter: parameters.filter,
-            orderBy: parameters.orderBy,
+            filter: context.filter,
+            orderBy: context.orderBy,
             selectedFields: context.selectedFields,
             first,
             after,

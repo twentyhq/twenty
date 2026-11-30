@@ -1943,6 +1943,11 @@ input CreateRecordExportInput {
   orderBy: JSON
 }
 
+input CreateRecordQueryExportInput {
+  query: String!
+  variables: JSON
+}
+
 input CreateRelatedRecordPathInput {
   firstFieldMetadataId: UUID
   isInherent: Boolean
@@ -5288,6 +5293,7 @@ type SubdomainAvailabilityDTO {
 type Subscription {
   eventLogsLive(fieldFilters: [EventLogFieldFilterInput!], table: EventLogTable!): [EventLogRecord!]
   exportRecords(input: CreateRecordExportInput!): RecordExport!
+  exportRecordsFromQuery(input: CreateRecordQueryExportInput!): RecordExport!
   logicFunctionLogs(input: LogicFunctionLogsInput!): LogicFunctionLogs!
   onAgentChatEvent(agentUniversalIdentifier: UUID, runId: UUID, threadId: UUID, threadKey: String): AgentChatEvent!
   onEventSubscription(eventStreamId: String!): EventSubscription

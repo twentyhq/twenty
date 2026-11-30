@@ -7,7 +7,6 @@ import {
 
 import { useLazyFetchAllRecords } from '@/object-record/hooks/useLazyFetchAllRecords';
 import { currentRecordFieldsComponentState } from '@/object-record/record-field/states/currentRecordFieldsComponentState';
-import { getRecordExportFields } from '@/object-record/record-index/export/utils/getRecordExportFields';
 import { ViewType } from '@/views/types/ViewType';
 import {
   buildRecordExportColumns,
@@ -161,10 +160,9 @@ describe('useRecordData', () => {
       });
 
       await waitFor(() => {
-        expect(callback).toHaveBeenCalledWith({
-          rows: [mockPerson],
-          columns: [],
-        });
+        expect(callback).toHaveBeenCalledWith(
+          expect.objectContaining({ rows: [mockPerson] }),
+        );
       });
     });
   });
@@ -236,13 +234,8 @@ describe('useRecordData', () => {
       await act(() => result.current.getTableData());
 
       expect(callback).toHaveBeenCalledTimes(1);
-      const { columns, rows } = callback.mock.calls[0][0];
-      const exportColumns = buildRecordExportColumns(
-        getRecordExportFields({
-          columns,
-          objectMetadataItems: getTestEnrichedObjectMetadataItemsMock(),
-        }),
-      );
+      const { fields, rows } = callback.mock.calls[0][0];
+      const exportColumns = buildRecordExportColumns(fields);
 
       expect(formatRecordExportHeader(exportColumns)).toBe(
         '\uFEFFId,Caretaker / Person Id,Caretaker / Company Id\n',
@@ -292,7 +285,9 @@ describe('useRecordData', () => {
         await act(() => result.current.getTableData());
 
         if (count > 0 && count <= 200) {
-          expect(callback).toHaveBeenCalledWith({ rows: records, columns: [] });
+          expect(callback).toHaveBeenCalledWith(
+            expect.objectContaining({ rows: records }),
+          );
         } else {
           expect(callback).not.toHaveBeenCalled();
         }

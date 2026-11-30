@@ -16,7 +16,12 @@ export const formatRecordExportRow = ({
 }): string =>
   columns
     .map((column) => {
-      let value = record[column.fieldName];
+      const relatedRecord = isDefined(column.relationFieldName)
+        ? record[column.relationFieldName]
+        : record;
+      let value = isPlainObject(relatedRecord)
+        ? relatedRecord[column.fieldName]
+        : undefined;
 
       if (isDefined(column.subFieldName)) {
         value = isPlainObject(value) ? value[column.subFieldName] : undefined;

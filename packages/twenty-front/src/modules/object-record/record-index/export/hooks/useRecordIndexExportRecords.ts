@@ -1,7 +1,5 @@
 import { useCallback } from 'react';
 
-import { objectMetadataItemsWithFieldsSelector } from '@/object-metadata/states/objectMetadataItemsWithFieldsSelector';
-import { useStore } from 'jotai';
 import { EXPORT_TABLE_DATA_DEFAULT_PAGE_SIZE } from '@/object-record/object-options-dropdown/constants/ExportTableDataDefaultPageSize';
 import {
   useRecordIndexLazyFetchRecords,
@@ -56,16 +54,11 @@ export const useRecordIndexExportRecords = ({
   onMoreRecords,
   abortSignal,
 }: UseExportTableDataOptions) => {
-  const store = useStore();
-
   const downloadCsv = useCallback<UseRecordDataOptions['callback']>(
-    ({ rows, columns }) => {
-      const objectMetadataItems = store.get(
-        objectMetadataItemsWithFieldsSelector.atom,
-      );
-      csvDownloader({ filename, rows, columns, objectMetadataItems });
+    ({ rows, fields }) => {
+      csvDownloader({ filename, rows, fields });
     },
-    [filename, store],
+    [filename],
   );
 
   const { getTableData: download, progress } = useRecordIndexLazyFetchRecords({

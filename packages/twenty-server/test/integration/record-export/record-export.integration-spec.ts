@@ -53,6 +53,9 @@ import { type MessageQueueService } from 'src/engine/core-modules/message-queue/
 import { getQueueToken } from 'src/engine/core-modules/message-queue/utils/get-queue-token.util';
 import { type FileStorageService } from 'src/engine/core-modules/file-storage/services/file-storage.service';
 import { type CreateRecordExportInput } from 'src/engine/core-modules/record-export/dtos/create-record-export.input';
+import { type CreateRecordQueryExportInput } from 'src/engine/core-modules/record-export/dtos/create-record-query-export.input';
+import { buildSystemAuthContext } from 'src/engine/core-modules/auth/utils/build-system-auth-context.util';
+import { type CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
 import { type RecordExportDTO } from 'src/engine/core-modules/record-export/dtos/record-export.dto';
 import { type RecordExportQueryService } from 'src/engine/core-modules/record-export/services/record-export-query.service';
 import { type RecordExportWorkspaceService } from 'src/engine/core-modules/record-export/services/record-export.workspace-service';
@@ -133,7 +136,7 @@ describe('record export lifecycle (integration)', () => {
       : { Authorization: `Bearer ${token}` };
 
   const subscribe = (
-    parameters = input,
+    parameters: CreateRecordExportInput | CreateRecordQueryExportInput = input,
     token = APPLE_JANE_ADMIN_ACCESS_TOKEN,
   ) => {
     const connection = createClient({
@@ -143,7 +146,15 @@ describe('record export lifecycle (integration)', () => {
     });
     connections.push(connection);
     const events = connection.iterate<{ exportRecords: RecordExportDTO }>({
-      query: `subscription ExportRecords($input: CreateRecordExportInput!) {
+      // Both export subscriptions answer under one response key
+      query:
+        'query' in parameters
+          ? `subscription ExportRecords($input: CreateRecordQueryExportInput!) {
+        exportRecords: exportRecordsFromQuery(input: $input) {
+          id filename progress downloadPath errorMessage
+        }
+      }`
+          : `subscription ExportRecords($input: CreateRecordExportInput!) {
         exportRecords(input: $input) {
           id filename progress downloadPath errorMessage
         }
@@ -164,7 +175,7 @@ describe('record export lifecycle (integration)', () => {
   };
 
   const exportToCompletion = async (
-    parameters = input,
+    parameters: CreateRecordExportInput | CreateRecordQueryExportInput = input,
     token = APPLE_JANE_ADMIN_ACCESS_TOKEN,
   ) => {
     const { connection, events } = subscribe(parameters, token);
@@ -692,6 +703,100 @@ describe('record export lifecycle (integration)', () => {
     expect(recordExport.progress).toBe(100);
     const response = await download(recordExport).expect(200);
     expect(response.text.replace(/^\uFEFF/, '')).toBe('Id,Name\n');
+  });
+
+  describe('from a findMany query', () => {
+    const token = v4();
+    const people = [
+      { id: v4(), jobTitle: `${token} Buyer`, companyId: companies[0].id },
+      { id: v4(), jobTitle: `${token} CEO`, companyId: companies[1].id },
+      { id: v4(), jobTitle: `${token} Advisor`, companyId: null },
+      { id: v4(), jobTitle: `Elsewhere ${v4()}`, companyId: companies[2].id },
+    ];
+    const peopleQuery = `query ExportPeople($filter: PersonFilterInput) {
+      people(filter: $filter, orderBy: [{ jobTitle: DescNullsLast }], first: 1) {
+        edges { node { __typename jobTitle company { name } name { lastName } } }
+        totalCount
+      }
+    }`;
+
+    beforeAll(async () => {
+      const result = await createManyOperation({
+        objectMetadataSingularName: 'person',
+        objectMetadataPluralName: 'people',
+        data: people,
+      });
+      expect(result.errors).toBeUndefined();
+    });
+
+    afterAll(async () => {
+      await makeGraphqlApiRequest(
+        destroyManyOperationFactory({
+          objectMetadataSingularName: 'person',
+          objectMetadataPluralName: 'people',
+          gqlFields: 'id',
+          filter: { id: { in: people.map(({ id }) => id) } },
+        }),
+      );
+    });
+
+    it('exports the fields it selects, through its filter and order, ignoring its page size', async () => {
+      const recordExport = await exportToCompletion({
+        query: peopleQuery,
+        variables: {
+          filter: {
+            id: { in: people.map(({ id }) => id) },
+            jobTitle: { like: `${token}%` },
+          },
+        },
+      });
+      const response = await download(recordExport).expect(200);
+
+      expect(response.text.replace(/^\uFEFF/, '')).toBe(
+        'Id,Job Title,Company › Name,Name / Last Name\n' +
+          `${people[1].id},${people[1].jobTitle},${companies[1].name},\n` +
+          `${people[0].id},${people[0].jobTitle},${companies[0].name},\n` +
+          `${people[2].id},${people[2].jobTitle},,\n`,
+      );
+    });
+
+    // Errors thrown while the subscription starts reach the SSE client as a bare 500
+    const buildContext = async (query: string) => {
+      const workspace = await getAppProviderByClassName<CoreEntityCacheService>(
+        'CoreEntityCacheService',
+      ).get('workspaceEntity', SEED_APPLE_WORKSPACE_ID);
+
+      return reader.buildContext({
+        parameters: { query },
+        authContext: buildSystemAuthContext({ workspace: workspace! }),
+      });
+    };
+
+    it.each([
+      ['not GraphQL', 'people {', 'must be a single findMany query'],
+      [
+        'a mutation',
+        'mutation { createPerson(data: {}) { id } }',
+        'must be a single findMany query',
+      ],
+      [
+        'two queries at once',
+        'query { people { edges { node { id } } } companies { edges { node { id } } } }',
+        'must be a single findMany query',
+      ],
+      [
+        'a single record query',
+        'query { person(filter: {}) { id } }',
+        'must be a single findMany query',
+      ],
+      [
+        'a list of related records',
+        'query { companies { edges { node { people { edges { node { jobTitle } } } } } } }',
+        'cannot be exported yet',
+      ],
+    ])('rejects %s', async (_case, query, message) => {
+      await expect(buildContext(query)).rejects.toThrow(message);
+    });
   });
 
   it('cancels on a lost SSE connection and allows the next export', async () => {

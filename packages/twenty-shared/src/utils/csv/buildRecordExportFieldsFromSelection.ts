@@ -1,0 +1,144 @@
+import { FieldMetadataType } from '@/types/FieldMetadataType';
+import { type buildRecordExportColumns } from '@/utils/csv/buildRecordExportColumns';
+import { CustomError } from '@/utils/errors/CustomError';
+import { isDefined } from '@/utils/validation/isDefined';
+import { computeLookupColumnLabel } from '@/utils/views/computeLookupColumnLabel';
+
+type RecordExportField = Parameters<typeof buildRecordExportColumns>[0][number];
+
+export type RecordExportSelection = {
+  fieldName: string;
+  selections: RecordExportSelection[];
+};
+
+// What a selected GraphQL field is, as each side resolves it from its own metadata
+export type RecordExportSelectedField =
+  | { kind: 'joinColumn'; label: string }
+  | {
+      kind: 'field';
+      name: string;
+      label: string;
+      type: FieldMetadataType;
+      subFieldLabels?: Record<string, string>;
+    }
+  | {
+      kind: 'manyToOneRelation';
+      name: string;
+      label: string;
+      findTargetField: RecordExportSelectedFieldFinder;
+    }
+  | { kind: 'unsupported'; label: string };
+
+export type RecordExportSelectedFieldFinder = (
+  gqlFieldName: string,
+) => RecordExportSelectedField | undefined;
+
+const TYPENAME_FIELD_NAME = '__typename';
+
+const isTypenameSelection = ({ fieldName }: RecordExportSelection) =>
+  fieldName === TYPENAME_FIELD_NAME;
+
+const findSelectedFieldOrThrow = ({
+  selection,
+  findField,
+}: {
+  selection: RecordExportSelection;
+  findField: RecordExportSelectedFieldFinder;
+}): Exclude<RecordExportSelectedField, { kind: 'unsupported' }> => {
+  const selectedField = findField(selection.fieldName);
+
+  if (!isDefined(selectedField)) {
+    throw new CustomError(
+      `"${selection.fieldName}" is not a field of the exported records`,
+      'RECORD_EXPORT_UNKNOWN_FIELD',
+    );
+  }
+
+  if (selectedField.kind === 'unsupported') {
+    throw new CustomError(
+      `"${selectedField.label}" cannot be exported yet`,
+      'RECORD_EXPORT_UNSUPPORTED_FIELD',
+    );
+  }
+
+  return selectedField;
+};
+
+const toScalarExportField = ({
+  selection,
+  selectedField,
+}: {
+  selection: RecordExportSelection;
+  selectedField: Exclude<
+    RecordExportSelectedField,
+    { kind: 'manyToOneRelation' | 'unsupported' }
+  >;
+}): RecordExportField => {
+  if (selectedField.kind === 'joinColumn') {
+    return {
+      name: selection.fieldName,
+      label: selectedField.label,
+      type: FieldMetadataType.UUID,
+    };
+  }
+
+  const subFieldNames = selection.selections
+    .filter((subSelection) => !isTypenameSelection(subSelection))
+    .map(({ fieldName }) => fieldName);
+
+  return {
+    name: selectedField.name,
+    label: selectedField.label,
+    type: selectedField.type,
+    subFieldLabels: selectedField.subFieldLabels,
+    ...(subFieldNames.length > 0 && { subFieldNames }),
+  };
+};
+
+// The columns of a record export are the fields its query selects, in selection order
+export const buildRecordExportFieldsFromSelection = ({
+  selections,
+  findField,
+}: {
+  selections: RecordExportSelection[];
+  findField: RecordExportSelectedFieldFinder;
+}): RecordExportField[] =>
+  selections
+    .filter((selection) => !isTypenameSelection(selection))
+    .flatMap((selection): RecordExportField[] => {
+      const selectedField = findSelectedFieldOrThrow({ selection, findField });
+
+      if (selectedField.kind !== 'manyToOneRelation') {
+        return [toScalarExportField({ selection, selectedField })];
+      }
+
+      return selection.selections
+        .filter((targetSelection) => !isTypenameSelection(targetSelection))
+        .map((targetSelection) => {
+          const targetField = findSelectedFieldOrThrow({
+            selection: targetSelection,
+            findField: selectedField.findTargetField,
+          });
+
+          if (targetField.kind === 'manyToOneRelation') {
+            throw new CustomError(
+              `"${selectedField.label}" can only export fields of its related record, not their relations`,
+              'RECORD_EXPORT_UNSUPPORTED_FIELD',
+            );
+          }
+
+          const targetExportField = toScalarExportField({
+            selection: targetSelection,
+            selectedField: targetField,
+          });
+
+          return {
+            ...targetExportField,
+            label: computeLookupColumnLabel({
+              relationFieldLabel: selectedField.label,
+              lookupTargetFieldLabel: targetExportField.label,
+            }),
+            relationFieldName: selectedField.name,
+          };
+        });
+    });

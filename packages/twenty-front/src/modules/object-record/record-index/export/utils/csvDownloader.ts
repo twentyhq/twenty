@@ -5,31 +5,16 @@ import {
   formatRecordExportRow,
 } from 'twenty-shared/utils';
 
-import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
-import { type FieldMetadata } from '@/object-record/record-field/ui/types/FieldMetadata';
-import { getRecordExportFields } from '@/object-record/record-index/export/utils/getRecordExportFields';
-import { type ColumnDefinition } from '@/object-record/record-table/types/ColumnDefinition';
-
 export const csvDownloader = ({
   filename,
-  columns,
+  fields,
   rows,
-  objectMetadataItems,
 }: {
   filename: string;
-  columns: Pick<
-    ColumnDefinition<FieldMetadata>,
-    'label' | 'type' | 'metadata'
-  >[];
+  fields: Parameters<typeof buildRecordExportColumns>[0];
   rows: Record<string, unknown>[];
-  objectMetadataItems: Pick<
-    EnrichedObjectMetadataItem,
-    'id' | 'labelSingular'
-  >[];
 }) => {
-  const exportColumns = buildRecordExportColumns(
-    getRecordExportFields({ columns, objectMetadataItems }),
-  );
+  const exportColumns = buildRecordExportColumns(fields);
   const blob = new Blob(
     [
       formatRecordExportHeader(exportColumns),

@@ -98,4 +98,48 @@ describe('buildRecordExportColumns', () => {
       ]);
     },
   );
+
+  it('reads a field of the related record, including its id and sub-fields', () => {
+    expect(
+      buildRecordExportColumns([
+        {
+          type: FieldMetadataType.UUID,
+          name: 'id',
+          label: 'Company › Id',
+          relationFieldName: 'company',
+        },
+        {
+          type: FieldMetadataType.LINKS,
+          name: 'domainName',
+          label: 'Company › Domain',
+          relationFieldName: 'company',
+        },
+      ]),
+    ).toEqual([
+      idColumn,
+      {
+        fieldName: 'id',
+        label: 'Company › Id',
+        type: FieldMetadataType.UUID,
+        relationFieldName: 'company',
+      },
+      expect.objectContaining({
+        fieldName: 'domainName',
+        label: 'Company › Domain / Link Label',
+        subFieldName: 'primaryLinkLabel',
+        relationFieldName: 'company',
+      }),
+      expect.objectContaining({
+        fieldName: 'domainName',
+        label: 'Company › Domain / Link URL',
+        subFieldName: 'primaryLinkUrl',
+        relationFieldName: 'company',
+      }),
+      expect.objectContaining({
+        fieldName: 'domainName',
+        subFieldName: 'secondaryLinks',
+        relationFieldName: 'company',
+      }),
+    ]);
+  });
 });

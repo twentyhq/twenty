@@ -52,7 +52,10 @@ import { type RecordExportAuthContext } from 'src/engine/core-modules/record-exp
 import { type RecordExportDownloadRequest } from 'src/engine/core-modules/record-export/types/record-export-download-request.type';
 import { type RecordExportSession } from 'src/engine/core-modules/record-export/types/record-export-session.type';
 import { type RecordExportDownloadTokenJwtPayload } from 'src/engine/core-modules/record-export/types/record-export-download-token-jwt-payload.type';
-import { type RecordExportParameters } from 'src/engine/core-modules/record-export/types/record-export-parameters.type';
+import {
+  type RecordExportParameters,
+  type RecordExportQueryParameters,
+} from 'src/engine/core-modules/record-export/types/record-export-parameters.type';
 import { type RecordExport } from 'src/engine/core-modules/record-export/types/record-export.type';
 import { RecordExportQueryService } from 'src/engine/core-modules/record-export/services/record-export-query.service';
 import { computeRecordExportPermissionsHash } from 'src/engine/core-modules/record-export/utils/compute-record-export-permissions-hash.util';
@@ -111,7 +114,7 @@ export class RecordExportWorkspaceService {
   ) {}
 
   async stream(input: {
-    parameters: RecordExportParameters;
+    parameters: RecordExportParameters | RecordExportQueryParameters;
     authContext: WorkspaceAuthContext;
     requestTokenHash: string;
   }): Promise<AsyncIterableIterator<RecordExportDTO>> {
@@ -182,7 +185,7 @@ export class RecordExportWorkspaceService {
     authContext,
     requestTokenHash,
   }: {
-    parameters: RecordExportParameters;
+    parameters: RecordExportParameters | RecordExportQueryParameters;
     authContext: WorkspaceAuthContext;
     requestTokenHash: string;
   }): Promise<RecordExport> {

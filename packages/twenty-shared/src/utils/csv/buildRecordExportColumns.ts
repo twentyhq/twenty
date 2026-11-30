@@ -17,6 +17,9 @@ export const buildRecordExportColumns = (
     type: FieldMetadataType;
     relationType?: RelationType;
     subFieldLabels?: Record<string, string>;
+    // Narrows a composite field to these sub-fields, kept in their display order
+    subFieldNames?: string[];
+    relationFieldName?: string;
   }[],
 ): RecordExportColumn[] => [
   {
@@ -25,8 +28,14 @@ export const buildRecordExportColumns = (
     type: FieldMetadataType.UUID,
   },
   ...fields
-    .filter((field) => field.name !== 'id')
+    .filter(
+      (field) => isDefined(field.relationFieldName) || field.name !== 'id',
+    )
     .flatMap((field): RecordExportColumn[] => {
+      const relationPath = isDefined(field.relationFieldName)
+        ? { relationFieldName: field.relationFieldName }
+        : {};
+
       if (
         field.type === FieldMetadataType.RELATION ||
         field.type === FieldMetadataType.MORPH_RELATION
@@ -40,6 +49,7 @@ export const buildRecordExportColumns = (
             fieldName: computeRelationGqlFieldJoinColumnName(field),
             label: `${field.label} ${doNotTranslate('Id')}`,
             type: FieldMetadataType.UUID,
+            ...relationPath,
           },
         ];
       }
@@ -48,15 +58,27 @@ export const buildRecordExportColumns = (
 
       if (!isDefined(subFields)) {
         return [
-          { fieldName: field.name, label: field.label, type: field.type },
+          {
+            fieldName: field.name,
+            label: field.label,
+            type: field.type,
+            ...relationPath,
+          },
         ];
       }
 
-      return Object.entries(subFields).map(([subFieldName, label]) => ({
-        fieldName: field.name,
-        label: `${field.label} / ${field.subFieldLabels?.[subFieldName] ?? label}`,
-        type: field.type,
-        subFieldName,
-      }));
+      return Object.entries(subFields)
+        .filter(
+          ([subFieldName]) =>
+            !isDefined(field.subFieldNames) ||
+            field.subFieldNames.includes(subFieldName),
+        )
+        .map(([subFieldName, label]) => ({
+          fieldName: field.name,
+          label: `${field.label} / ${field.subFieldLabels?.[subFieldName] ?? label}`,
+          type: field.type,
+          subFieldName,
+          ...relationPath,
+        }));
     }),
 ];

@@ -1,0 +1,109 @@
+import { BadRequestException } from '@nestjs/common';
+
+import { t } from '@lingui/core/macro';
+import { type DocumentNode, OperationTypeNode, parse } from 'graphql';
+import { isDefined } from 'twenty-shared/utils';
+
+import {
+  type ObjectRecordFilter,
+  type ObjectRecordOrderBy,
+} from 'src/engine/api/graphql/workspace-query-builder/interfaces/object-record.interface';
+import { applyGraphqlVariableDefaults } from 'src/engine/api/graphql/direct-execution/utils/apply-graphql-variable-defaults.util';
+import { assertFindManyArgs } from 'src/engine/api/graphql/direct-execution/utils/assert-find-many-args.util';
+import { type ResolverNameMapEntry } from 'src/engine/api/graphql/direct-execution/utils/build-resolver-name-map.util';
+import { extractArgumentsFromAst } from 'src/engine/api/graphql/direct-execution/utils/extract-arguments-from-ast.util';
+import { findOperationDefinition } from 'src/engine/api/graphql/direct-execution/utils/find-operation-definition.util';
+import { graphQLBuildFragmentMap } from 'src/engine/api/graphql/direct-execution/utils/graphql-build-fragment-map.util';
+import { graphQLBuildPartialResolveInfo } from 'src/engine/api/graphql/direct-execution/utils/graphql-build-partial-resolve-info.util';
+import { graphQLExtractTopLevelFields } from 'src/engine/api/graphql/direct-execution/utils/graphql-extract-top-level-fields.util';
+import { RESOLVER_METHOD_NAMES } from 'src/engine/api/graphql/workspace-resolver-builder/constants/resolver-method-names';
+import { type GraphqlFieldSelection } from 'src/engine/api/graphql/workspace-resolver-builder/types/graphql-field-selection.type';
+import { getGraphqlFieldSelections } from 'src/engine/api/graphql/workspace-resolver-builder/utils/get-graphql-field-selections.util';
+import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
+import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
+
+const throwInvalidExportQuery = (): never => {
+  throw new BadRequestException(
+    t`The export query must be a single findMany query, such as { companies { edges { node { name } } } }.`,
+  );
+};
+
+const parseDocumentOrThrow = (query: string): DocumentNode => {
+  try {
+    return parse(query);
+  } catch {
+    return throwInvalidExportQuery();
+  }
+};
+
+// Pagination arguments are ignored: an export always reads every matching record
+export const parseRecordExportQueryOrThrow = ({
+  query,
+  variables,
+  graphQLResolverNameMap,
+  flatObjectMetadataMaps,
+}: {
+  query: string;
+  variables?: Record<string, unknown>;
+  graphQLResolverNameMap: Record<string, ResolverNameMapEntry>;
+  flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
+}): {
+  flatObjectMetadata: FlatObjectMetadata;
+  filter?: ObjectRecordFilter;
+  orderBy?: ObjectRecordOrderBy;
+  fieldSelections: GraphqlFieldSelection[];
+} => {
+  const document = parseDocumentOrThrow(query);
+  let operation: ReturnType<typeof findOperationDefinition>;
+
+  try {
+    operation = findOperationDefinition(document, undefined);
+  } catch {
+    return throwInvalidExportQuery();
+  }
+
+  const topLevelFields = graphQLExtractTopLevelFields(document, undefined);
+  const [field] = topLevelFields;
+  const resolverEntry = isDefined(field)
+    ? graphQLResolverNameMap[field.name.value]
+    : undefined;
+  const flatObjectMetadata = isDefined(resolverEntry)
+    ? flatObjectMetadataMaps.byUniversalIdentifier[
+        resolverEntry.objectMetadataUniversalIdentifier
+      ]
+    : undefined;
+
+  if (
+    operation?.operation !== OperationTypeNode.QUERY ||
+    topLevelFields.length !== 1 ||
+    resolverEntry?.method !== RESOLVER_METHOD_NAMES.FIND_MANY ||
+    !isDefined(field) ||
+    !isDefined(flatObjectMetadata)
+  ) {
+    return throwInvalidExportQuery();
+  }
+
+  const variableValues = applyGraphqlVariableDefaults(
+    operation,
+    variables ?? {},
+  );
+  const args: unknown = extractArgumentsFromAst(
+    field.arguments,
+    variableValues,
+  );
+
+  assertFindManyArgs(args);
+
+  return {
+    flatObjectMetadata,
+    filter: args.filter,
+    orderBy: args.orderBy,
+    fieldSelections: getGraphqlFieldSelections(
+      graphQLBuildPartialResolveInfo({
+        field,
+        fragmentMap: graphQLBuildFragmentMap(document),
+        variableValues,
+      }),
+    ),
+  };
+};
