@@ -1,6 +1,9 @@
 import { type ConditionalAvailabilityFilterOperator } from '@/conditional-availability/filter-builder/types/ConditionalAvailabilityFilterOperator';
 import { type ConditionalAvailabilityFilterVariable } from '@/conditional-availability/filter-builder/types/ConditionalAvailabilityFilterVariable';
-import { type ExpressionFieldNode } from 'twenty-shared/expression';
+import {
+  type ExpressionFieldNode,
+  type ExpressionLiteralNode,
+} from 'twenty-shared/expression';
 
 export type ConditionalAvailabilityFilter = {
   type: 'filter';
@@ -8,5 +11,5 @@ export type ConditionalAvailabilityFilter = {
   variable: ConditionalAvailabilityFilterVariable;
   field?: ExpressionFieldNode;
   operator: ConditionalAvailabilityFilterOperator;
-  values: string[];
+  values: ExpressionLiteralNode['value'][];
 };

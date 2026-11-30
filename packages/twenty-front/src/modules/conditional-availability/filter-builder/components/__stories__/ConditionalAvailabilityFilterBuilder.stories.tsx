@@ -6,6 +6,7 @@ import { CURRENT_WORKSPACE_MEMBER_SELECTABLE_ITEM_ID } from '@/object-record/obj
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { type ExpressionFieldNode } from 'twenty-shared/expression';
+import { FieldMetadataType } from 'twenty-shared/types';
 import { IconPhone, IconTag, IconUser, IconUserCircle } from 'twenty-ui/icon';
 import { Avatar } from 'twenty-ui/primitives/data-display';
 import { type SelectOption } from 'twenty-ui/primitives/input';
@@ -76,6 +77,12 @@ const ACCOUNT_OWNER_FIELD: ExpressionFieldNode = {
   fieldUniversalIdentifier: 'workspace-member-id-universal-identifier',
 };
 
+const IDEAL_CUSTOMER_PROFILE_FIELD: ExpressionFieldNode = {
+  type: 'FIELD',
+  record: 'currentRecord',
+  fieldUniversalIdentifier: 'ideal-customer-profile-universal-identifier',
+};
+
 const FILTER_FIELDS_WITH_RECORD_FIELDS: ConditionalAvailabilityFilterField[] = [
   ...FILTER_FIELDS,
   {
@@ -101,6 +108,16 @@ const FILTER_FIELDS_WITH_RECORD_FIELDS: ConditionalAvailabilityFilterField[] = [
       { value: 'NEW', label: 'New' },
       { value: 'WON', label: 'Won' },
     ],
+  },
+  {
+    key: 'ideal-customer-profile-universal-identifier',
+    variable: 'currentRecord',
+    field: IDEAL_CUSTOMER_PROFILE_FIELD,
+    fieldType: FieldMetadataType.BOOLEAN,
+    sectionLabel: 'Company',
+    label: 'Ideal customer profile',
+    Icon: IconTag,
+    options: [],
   },
 ];
 
@@ -262,6 +279,35 @@ export const RecordFieldIsMe: Story = {
     await expect(await canvas.findByText('Account owner')).toBeVisible();
     await expect(await canvas.findByText('Is')).toBeVisible();
     await expect(await canvas.findByText('Me')).toBeVisible();
+  },
+};
+
+export const YesOrNoFieldWithoutValue: Story = {
+  args: {
+    instanceId: 'yes-or-no-field-without-value',
+    filterFields: FILTER_FIELDS_WITH_RECORD_FIELDS,
+    defaultValue: {
+      ...EMPTY_FILTER_GROUP,
+      children: [
+        {
+          type: 'filter',
+          id: 'ideal-customer-profile-filter',
+          variable: 'currentRecord',
+          field: IDEAL_CUSTOMER_PROFILE_FIELD,
+          operator: 'is',
+          values: [],
+        },
+      ],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(
+      await canvas.findByText('Ideal customer profile'),
+    ).toBeVisible();
+    await expect(await canvas.findByText('Select a value')).toBeVisible();
+    await expect(canvas.queryByText('False')).toBeNull();
   },
 };
 
