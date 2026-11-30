@@ -251,6 +251,7 @@
                     "pages": [
                       "user-guide/ai/capabilities/ai-chatbot",
                       "user-guide/ai/capabilities/ai-agents",
+                      "user-guide/ai/capabilities/mcp",
                       "user-guide/ai/capabilities/permissions-access-control"
                     ]
                   },
@@ -894,6 +895,7 @@
                     "pages": [
                       "fr/user-guide/ai/capabilities/ai-chatbot",
                       "fr/user-guide/ai/capabilities/ai-agents",
+                      "fr/user-guide/ai/capabilities/mcp",
                       "fr/user-guide/ai/capabilities/permissions-access-control"
                     ]
                   },
@@ -1367,6 +1369,7 @@
                     "pages": [
                       "ar/user-guide/ai/capabilities/ai-chatbot",
                       "ar/user-guide/ai/capabilities/ai-agents",
+                      "ar/user-guide/ai/capabilities/mcp",
                       "ar/user-guide/ai/capabilities/permissions-access-control"
                     ]
                   },
@@ -2010,6 +2013,7 @@
                     "pages": [
                       "cs/user-guide/ai/capabilities/ai-chatbot",
                       "cs/user-guide/ai/capabilities/ai-agents",
+                      "cs/user-guide/ai/capabilities/mcp",
                       "cs/user-guide/ai/capabilities/permissions-access-control"
                     ]
                   },
@@ -2462,6 +2466,7 @@
                     "pages": [
                       "de/user-guide/ai/capabilities/ai-chatbot",
                       "de/user-guide/ai/capabilities/ai-agents",
+                      "de/user-guide/ai/capabilities/mcp",
                       "de/user-guide/ai/capabilities/permissions-access-control"
                     ]
                   },
@@ -2935,6 +2940,7 @@
                     "pages": [
                       "es/user-guide/ai/capabilities/ai-chatbot",
                       "es/user-guide/ai/capabilities/ai-agents",
+                      "es/user-guide/ai/capabilities/mcp",
                       "es/user-guide/ai/capabilities/permissions-access-control"
                     ]
                   },
@@ -3597,6 +3603,7 @@
                     "pages": [
                       "it/user-guide/ai/capabilities/ai-chatbot",
                       "it/user-guide/ai/capabilities/ai-agents",
+                      "it/user-guide/ai/capabilities/mcp",
                       "it/user-guide/ai/capabilities/permissions-access-control"
                     ]
                   },
@@ -4240,6 +4247,7 @@
                     "pages": [
                       "ja/user-guide/ai/capabilities/ai-chatbot",
                       "ja/user-guide/ai/capabilities/ai-agents",
+                      "ja/user-guide/ai/capabilities/mcp",
                       "ja/user-guide/ai/capabilities/permissions-access-control"
                     ]
                   },
@@ -4692,6 +4700,7 @@
                     "pages": [
                       "ko/user-guide/ai/capabilities/ai-chatbot",
                       "ko/user-guide/ai/capabilities/ai-agents",
+                      "ko/user-guide/ai/capabilities/mcp",
                       "ko/user-guide/ai/capabilities/permissions-access-control"
                     ]
                   },
@@ -5144,6 +5153,7 @@
                     "pages": [
                       "pt/user-guide/ai/capabilities/ai-chatbot",
                       "pt/user-guide/ai/capabilities/ai-agents",
+                      "pt/user-guide/ai/capabilities/mcp",
                       "pt/user-guide/ai/capabilities/permissions-access-control"
                     ]
                   },
@@ -5617,6 +5627,7 @@
                     "pages": [
                       "ro/user-guide/ai/capabilities/ai-chatbot",
                       "ro/user-guide/ai/capabilities/ai-agents",
+                      "ro/user-guide/ai/capabilities/mcp",
                       "ro/user-guide/ai/capabilities/permissions-access-control"
                     ]
                   },
@@ -6280,6 +6291,7 @@
                     "pages": [
                       "ru/user-guide/ai/capabilities/ai-chatbot",
                       "ru/user-guide/ai/capabilities/ai-agents",
+                      "ru/user-guide/ai/capabilities/mcp",
                       "ru/user-guide/ai/capabilities/permissions-access-control"
                     ]
                   },
@@ -6919,6 +6931,7 @@
                     "pages": [
                       "tr/user-guide/ai/capabilities/ai-chatbot",
                       "tr/user-guide/ai/capabilities/ai-agents",
+                      "tr/user-guide/ai/capabilities/mcp",
                       "tr/user-guide/ai/capabilities/permissions-access-control"
                     ]
                   },
@@ -7371,6 +7384,7 @@
                     "pages": [
                       "zh/user-guide/ai/capabilities/ai-chatbot",
                       "zh/user-guide/ai/capabilities/ai-agents",
+                      "zh/user-guide/ai/capabilities/mcp",
                       "zh/user-guide/ai/capabilities/permissions-access-control"
                     ]
                   },
