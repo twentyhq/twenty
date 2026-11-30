@@ -28,15 +28,54 @@ const buildManyToOneSettings = (name: string) => ({
   joinColumnName: `${name}Id`,
 });
 
+const inboxThreadTargetsFlatFieldMetadata = buildObjectFlatFieldMetadata({
+  universalIdentifier: '20202020-3333-4333-8333-333333333331',
+  name: 'inboxThreadTargets',
+  type: FieldMetadataType.RELATION,
+  settings: { relationType: RelationType.ONE_TO_MANY },
+  universalSettings: { relationType: RelationType.ONE_TO_MANY },
+});
+
+const buildFlatFieldMetadataMaps = (flatFieldMetadatas: FlatFieldMetadata[]) =>
+  flatFieldMetadatas.reduce<FlatEntityMaps<FlatFieldMetadata>>(
+    (flatEntityMaps, flatEntity) =>
+      addFlatEntityToFlatEntityMapsOrThrow({ flatEntity, flatEntityMaps }),
+    createEmptyFlatEntityMaps(),
+  );
+
 describe('buildInboxNameCollisionFlatFieldMetadataUpdates', () => {
-  it('skips a suffix whose join column another field already uses', () => {
-    const inboxThreadTargetsFlatFieldMetadata = buildObjectFlatFieldMetadata({
-      universalIdentifier: '20202020-3333-4333-8333-333333333331',
+  it('skips a suffix whose composite column another field already uses', () => {
+    const collidingFlatFieldMetadata = buildObjectFlatFieldMetadata({
+      universalIdentifier: '20202020-3333-4333-8333-333333333334',
       name: 'inboxThreadTargets',
-      type: FieldMetadataType.RELATION,
-      settings: { relationType: RelationType.ONE_TO_MANY },
-      universalSettings: { relationType: RelationType.ONE_TO_MANY },
+      type: FieldMetadataType.FULL_NAME,
     });
+    const textFlatFieldMetadata = buildObjectFlatFieldMetadata({
+      universalIdentifier: '20202020-3333-4333-8333-333333333335',
+      name: 'inboxThreadTargetsOldFirstName',
+      type: FieldMetadataType.TEXT,
+    });
+
+    const [renamedFlatFieldMetadata, ...otherUpdates] =
+      buildInboxNameCollisionFlatFieldMetadataUpdates({
+        flatFieldMetadataMaps: buildFlatFieldMetadataMaps([
+          collidingFlatFieldMetadata,
+          textFlatFieldMetadata,
+        ]),
+        inboxRelationFlatFieldMetadataUpdates: [
+          inboxThreadTargetsFlatFieldMetadata,
+        ],
+        now: NOW,
+      });
+
+    expect(otherUpdates).toEqual([]);
+    expect(renamedFlatFieldMetadata).toMatchObject({
+      universalIdentifier: collidingFlatFieldMetadata.universalIdentifier,
+      name: 'inboxThreadTargetsOld2',
+    });
+  });
+
+  it('skips a suffix whose join column another field already uses', () => {
     const collidingFlatFieldMetadata = buildObjectFlatFieldMetadata({
       universalIdentifier: '20202020-3333-4333-8333-333333333332',
       name: 'inboxThreadTargets',
@@ -50,18 +89,12 @@ describe('buildInboxNameCollisionFlatFieldMetadataUpdates', () => {
       type: FieldMetadataType.TEXT,
     });
 
-    const flatFieldMetadataMaps = [
-      collidingFlatFieldMetadata,
-      textFlatFieldMetadata,
-    ].reduce<FlatEntityMaps<FlatFieldMetadata>>(
-      (flatEntityMaps, flatEntity) =>
-        addFlatEntityToFlatEntityMapsOrThrow({ flatEntity, flatEntityMaps }),
-      createEmptyFlatEntityMaps(),
-    );
-
     const [renamedFlatFieldMetadata, ...otherUpdates] =
       buildInboxNameCollisionFlatFieldMetadataUpdates({
-        flatFieldMetadataMaps,
+        flatFieldMetadataMaps: buildFlatFieldMetadataMaps([
+          collidingFlatFieldMetadata,
+          textFlatFieldMetadata,
+        ]),
         inboxRelationFlatFieldMetadataUpdates: [
           inboxThreadTargetsFlatFieldMetadata,
         ],
