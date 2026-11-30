@@ -230,6 +230,7 @@
               "pages": [
                 "user-guide/ai/capabilities/ai-chatbot",
                 "user-guide/ai/capabilities/ai-agents",
+                "user-guide/ai/capabilities/mcp",
                 "user-guide/ai/capabilities/permissions-access-control"
               ]
             },
