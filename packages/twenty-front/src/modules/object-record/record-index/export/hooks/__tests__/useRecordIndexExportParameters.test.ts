@@ -1,19 +1,19 @@
+import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { type ContextStoreTargetedRecordsRule } from '@/context-store/states/contextStoreTargetedRecordsRuleComponentState';
 import { currentRecordFieldsComponentState } from '@/object-record/record-field/states/currentRecordFieldsComponentState';
+import { anyFieldFilterValueComponentState } from '@/object-record/record-filter/states/anyFieldFilterValueComponentState';
+import { currentRecordFiltersComponentState } from '@/object-record/record-filter/states/currentRecordFiltersComponentState';
 import { useRecordIndexExportParameters } from '@/object-record/record-index/export/hooks/useRecordIndexExportParameters';
+import { currentRecordSortsComponentState } from '@/object-record/record-sort/states/currentRecordSortsComponentState';
 import { renderHook } from '@testing-library/react';
+import {
+  FeatureFlagKey,
+  ViewFilterOperand,
+  ViewSortDirection,
+} from 'twenty-shared/types';
 import { getJestMetadataAndApolloMocksAndCommandMenuWrapper } from '~/testing/jest/getJestMetadataAndApolloMocksAndCommandMenuWrapper';
+import { mockCurrentWorkspace } from '~/testing/mock-data/users';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
-
-jest.mock(
-  '@/object-record/record-index/hooks/useFindManyRecordIndexTableParams',
-  () => ({
-    useFindManyRecordIndexTableParams: () => ({
-      filter: { city: { eq: 'Paris' } },
-      orderBy: [{ city: 'AscNullsFirst' }],
-    }),
-  }),
-);
 
 jest.mock(
   '@/object-record/object-options-dropdown/hooks/useObjectOptionsForBoard',
@@ -23,16 +23,24 @@ jest.mock(
 );
 
 describe('useRecordIndexExportParameters', () => {
-  const objectMetadataItem = getMockObjectMetadataItemOrThrow('person');
-  const name = objectMetadataItem.fields.find(
-    (field) => field.name === 'name',
-  )!;
-  const city = objectMetadataItem.fields.find(
-    (field) => field.name === 'city',
-  )!;
-  const email = objectMetadataItem.fields.find(
-    (field) => field.name === 'emails',
-  )!;
+  const person = getMockObjectMetadataItemOrThrow('person');
+  const company = getMockObjectMetadataItemOrThrow('company');
+  const getField = (objectMetadataItem: typeof person, fieldName: string) => {
+    const field = objectMetadataItem.fields.find(
+      ({ name }) => name === fieldName,
+    );
+
+    if (!field) {
+      throw new Error(`Field ${fieldName} not found`);
+    }
+
+    return field;
+  };
+  const name = getField(person, 'name');
+  const city = getField(person, 'city');
+  const emails = getField(person, 'emails');
+  const personCompany = getField(person, 'company');
+  const companyName = getField(company, 'name');
 
   const exportParameters = (selection: ContextStoreTargetedRecordsRule) => {
     const wrapper = getJestMetadataAndApolloMocksAndCommandMenuWrapper({
@@ -41,6 +49,12 @@ describe('useRecordIndexExportParameters', () => {
       contextStoreTargetedRecordsRule: selection,
       contextStoreCurrentObjectMetadataNameSingular: 'person',
       onInitializeJotaiStore: (store) => {
+        store.set(currentWorkspaceState.atom, {
+          ...mockCurrentWorkspace,
+          featureFlags: [
+            { key: FeatureFlagKey.IS_LOOKUP_COLUMNS_ENABLED, value: true },
+          ],
+        });
         store.set(
           currentRecordFieldsComponentState.atomFamily({
             instanceId: 'recordIndexId',
@@ -59,56 +73,131 @@ describe('useRecordIndexExportParameters', () => {
               position: 0,
               isVisible: true,
               size: 100,
+              label: 'Town',
             },
             {
-              id: 'email-column',
-              fieldMetadataItemId: email.id,
+              id: 'emails-column',
+              fieldMetadataItemId: emails.id,
               position: 2,
               isVisible: false,
               size: 100,
             },
+            {
+              id: 'company-name-column',
+              fieldMetadataItemId: personCompany.id,
+              position: 3,
+              isVisible: true,
+              isCanonical: false,
+              size: 100,
+              relationTargetFieldMetadataId: companyName.id,
+            },
           ],
+        );
+        store.set(
+          currentRecordFiltersComponentState.atomFamily({
+            instanceId: 'recordIndexId',
+          }),
+          [
+            {
+              id: 'city-filter',
+              fieldMetadataId: city.id,
+              operand: ViewFilterOperand.CONTAINS,
+              value: 'Paris',
+              displayValue: 'Paris',
+              type: 'TEXT',
+              label: 'City',
+            },
+          ],
+        );
+        store.set(
+          currentRecordSortsComponentState.atomFamily({
+            instanceId: 'recordIndexId',
+          }),
+          [
+            {
+              id: 'city-sort',
+              fieldMetadataId: city.id,
+              direction: ViewSortDirection.DESC,
+            },
+          ],
+        );
+        store.set(
+          anyFieldFilterValueComponentState.atomFamily({
+            instanceId: 'recordIndexId',
+          }),
+          'acme',
         );
       },
     });
+
     return renderHook(
       () =>
         useRecordIndexExportParameters({
-          objectMetadataItem,
+          objectMetadataItem: person,
           recordIndexId: 'recordIndexId',
         }),
       { wrapper },
     ).result;
   };
 
-  it('captures the current view filter, sort and visible column order', () => {
+  it('sends the view as shown, unsaved changes and lookup columns included', () => {
     const result = exportParameters({
       mode: 'selection',
       selectedRecordIds: [],
     });
+
     expect(result.current).toEqual({
-      objectMetadataId: objectMetadataItem.id,
-      filter: { city: { eq: 'Paris' } },
-      orderBy: [{ city: 'AscNullsFirst' }],
-      fieldMetadataIds: [city.id, name.id],
+      objectMetadataId: person.id,
+      view: {
+        viewFields: [
+          { fieldMetadataId: city.id, label: 'Town' },
+          { fieldMetadataId: name.id, label: undefined },
+          {
+            fieldMetadataId: personCompany.id,
+            relationTargetFieldMetadataId: companyName.id,
+            label: undefined,
+          },
+        ],
+        viewFilters: [
+          expect.objectContaining({
+            id: 'city-filter',
+            fieldMetadataId: city.id,
+            operand: ViewFilterOperand.CONTAINS,
+            value: 'Paris',
+          }),
+        ],
+        viewFilterGroups: [],
+        viewSorts: [
+          expect.objectContaining({
+            fieldMetadataId: city.id,
+            direction: ViewSortDirection.DESC,
+          }),
+        ],
+        anyFieldFilterValue: 'acme',
+        presetFilter: undefined,
+      },
+      filter: {},
+      timeZone: expect.any(String),
     });
   });
 
-  it('exports only explicitly selected records', () => {
+  it('narrows the view to explicitly selected records', () => {
     const result = exportParameters({
       mode: 'selection',
       selectedRecordIds: ['first', 'second'],
     });
+
     expect(result.current.filter).toEqual({ id: { in: ['first', 'second'] } });
   });
 
-  it('preserves exclusions when all records are selected', () => {
+  it('keeps exclusions when all records are selected', () => {
     const result = exportParameters({
       mode: 'exclusion',
       excludedRecordIds: ['excluded'],
     });
+
     expect(result.current.filter).toEqual({
-      and: expect.arrayContaining([{ not: { id: { in: ['excluded'] } } }]),
+      not: { id: { in: ['excluded'] } },
     });
   });
 });

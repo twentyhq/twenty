@@ -7,7 +7,7 @@ export const createAnyFieldRecordFilterBaseProperties = ({
   fieldMetadataItem,
 }: {
   filterValue: string;
-  fieldMetadataItem: PartialFieldMetadataItem;
+  fieldMetadataItem: Pick<PartialFieldMetadataItem, 'id'>;
 }): Pick<RecordFilter, 'id' | 'value' | 'fieldMetadataId'> => {
   return {
     id: v4(),

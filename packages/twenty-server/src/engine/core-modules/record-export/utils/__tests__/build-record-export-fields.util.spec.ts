@@ -5,7 +5,7 @@ import {
   formatRecordExportRow,
 } from 'twenty-shared/utils';
 
-import { expandMorphRelationExportFields } from 'src/engine/core-modules/record-export/utils/expand-morph-relation-export-fields.util';
+import { buildRecordExportFields } from 'src/engine/core-modules/record-export/utils/build-record-export-fields.util';
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { addFlatEntityToFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/add-flat-entity-to-flat-entity-maps-or-throw.util';
@@ -14,7 +14,7 @@ import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-m
 import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/get-flat-object-metadata.mock';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 
-describe('expandMorphRelationExportFields', () => {
+describe('buildRecordExportFields', () => {
   const person = getFlatObjectMetadataMock({
     id: 'person-object',
     universalIdentifier: 'person-object',
@@ -76,8 +76,8 @@ describe('expandMorphRelationExportFields', () => {
     'preserves translated target labels and deduplicates targets, includeInactive=%s',
     (shouldIncludeInactiveFields) => {
       const columns = buildRecordExportColumns(
-        expandMorphRelationExportFields({
-          fields,
+        buildRecordExportFields({
+          viewColumns: fields.map((field) => ({ field, label: field.label })),
           flatObjectMetadata: { fieldIds: fields.map((field) => field.id) },
           flatFieldMetadataMaps,
           flatObjectMetadataMaps,
@@ -105,12 +105,68 @@ describe('expandMorphRelationExportFields', () => {
 
   it('rejects missing target object metadata', () => {
     expect(() =>
-      expandMorphRelationExportFields({
-        fields: [head],
+      buildRecordExportFields({
+        viewColumns: [{ field: head, label: head.label }],
         flatObjectMetadata: { fieldIds: fields.map((field) => field.id) },
         flatFieldMetadataMaps,
         flatObjectMetadataMaps: createEmptyFlatEntityMaps(),
       }),
     ).toThrow('An export field is no longer available.');
+  });
+
+  it('keeps a lookup column in place and reads it through its relation', () => {
+    const company = getFlatFieldMetadataMock({
+      id: 'company',
+      universalIdentifier: 'company',
+      objectMetadataId: 'person-object',
+      name: 'company',
+      type: FieldMetadataType.RELATION,
+      settings: { relationType: RelationType.MANY_TO_ONE },
+    });
+    const companyName = getFlatFieldMetadataMock({
+      id: 'company-name',
+      universalIdentifier: 'company-name',
+      objectMetadataId: 'company-object',
+      name: 'name',
+      type: FieldMetadataType.TEXT,
+    });
+    const city = getFlatFieldMetadataMock({
+      id: 'city',
+      universalIdentifier: 'city',
+      objectMetadataId: 'person-object',
+      name: 'city',
+      type: FieldMetadataType.TEXT,
+    });
+
+    expect(
+      buildRecordExportFields({
+        viewColumns: [
+          { field: company, label: 'Company' },
+          {
+            field: company,
+            label: 'Employer name',
+            lookupTargetField: companyName,
+          },
+          { field: city, label: 'Town' },
+        ],
+        flatObjectMetadata: { fieldIds: [company.id, city.id] },
+        flatFieldMetadataMaps,
+        flatObjectMetadataMaps,
+      }),
+    ).toEqual([
+      {
+        name: 'company',
+        label: 'Company',
+        type: FieldMetadataType.RELATION,
+        relationType: RelationType.MANY_TO_ONE,
+      },
+      {
+        name: 'name',
+        label: 'Employer name',
+        type: FieldMetadataType.TEXT,
+        relationFieldName: 'company',
+      },
+      { name: 'city', label: 'Town', type: FieldMetadataType.TEXT },
+    ]);
   });
 });

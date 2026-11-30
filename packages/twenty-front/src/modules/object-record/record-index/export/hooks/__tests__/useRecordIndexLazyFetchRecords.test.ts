@@ -7,7 +7,7 @@ import {
 
 import { useLazyFetchAllRecords } from '@/object-record/hooks/useLazyFetchAllRecords';
 import { currentRecordFieldsComponentState } from '@/object-record/record-field/states/currentRecordFieldsComponentState';
-import { getRecordExportFields } from '@/object-record/record-index/export/utils/getRecordExportFields';
+import { getRecordExportFieldsFromViewFields } from '@/object-record/record-index/export/utils/getRecordExportFieldsFromViewFields';
 import { ViewType } from '@/views/types/ViewType';
 import {
   buildRecordExportColumns,
@@ -163,7 +163,7 @@ describe('useRecordData', () => {
       await waitFor(() => {
         expect(callback).toHaveBeenCalledWith({
           rows: [mockPerson],
-          columns: [],
+          viewFields: [],
         });
       });
     });
@@ -236,10 +236,11 @@ describe('useRecordData', () => {
       await act(() => result.current.getTableData());
 
       expect(callback).toHaveBeenCalledTimes(1);
-      const { columns, rows } = callback.mock.calls[0][0];
+      const { viewFields, rows } = callback.mock.calls[0][0];
       const exportColumns = buildRecordExportColumns(
-        getRecordExportFields({
-          columns,
+        getRecordExportFieldsFromViewFields({
+          viewFields,
+          objectMetadataItem: morphObjectMetadataItem,
           objectMetadataItems: getTestEnrichedObjectMetadataItemsMock(),
         }),
       );
@@ -292,7 +293,10 @@ describe('useRecordData', () => {
         await act(() => result.current.getTableData());
 
         if (count > 0 && count <= 200) {
-          expect(callback).toHaveBeenCalledWith({ rows: records, columns: [] });
+          expect(callback).toHaveBeenCalledWith({
+            rows: records,
+            viewFields: [],
+          });
         } else {
           expect(callback).not.toHaveBeenCalled();
         }

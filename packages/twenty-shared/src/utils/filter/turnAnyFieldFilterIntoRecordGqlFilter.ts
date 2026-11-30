@@ -4,6 +4,7 @@ import {
   FieldMetadataType,
   ViewFilterOperand,
   type PartialFieldMetadataItem,
+  type PartialFieldMetadataItemOption,
   type RecordGqlOperationFilter,
 } from '@/types';
 import {
@@ -30,7 +31,9 @@ export const turnAnyFieldFilterIntoRecordGqlFilter = ({
   fields,
 }: {
   filterValue: string;
-  fields: PartialFieldMetadataItem[];
+  fields: (Omit<PartialFieldMetadataItem, 'options'> & {
+    options?: Pick<PartialFieldMetadataItemOption, 'label' | 'value'>[] | null;
+  })[];
 }) => {
   const anyFieldRecordFilters: RecordFilter[] = [];
 

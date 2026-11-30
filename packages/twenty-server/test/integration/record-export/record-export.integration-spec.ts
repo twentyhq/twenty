@@ -44,7 +44,12 @@ import { updateOneRole } from 'test/integration/metadata/suites/role/utils/updat
 import { updateWorkspaceMemberRole } from 'test/integration/metadata/suites/role/utils/update-workspace-member-role.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
-import { FileFolder, OrderByDirection } from 'twenty-shared/types';
+import {
+  FileFolder,
+  OrderByDirection,
+  ViewFilterOperand,
+  ViewSortDirection,
+} from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
@@ -55,6 +60,8 @@ import { type FileStorageService } from 'src/engine/core-modules/file-storage/se
 import { type CreateRecordExportInput } from 'src/engine/core-modules/record-export/dtos/create-record-export.input';
 import { type RecordExportDTO } from 'src/engine/core-modules/record-export/dtos/record-export.dto';
 import { type RecordExportQueryService } from 'src/engine/core-modules/record-export/services/record-export-query.service';
+import { buildSystemAuthContext } from 'src/engine/core-modules/auth/utils/build-system-auth-context.util';
+import { type CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
 import { type RecordExportWorkspaceService } from 'src/engine/core-modules/record-export/services/record-export.workspace-service';
 import { type RecordExport } from 'src/engine/core-modules/record-export/types/record-export.type';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
@@ -692,6 +699,137 @@ describe('record export lifecycle (integration)', () => {
     expect(recordExport.progress).toBe(100);
     const response = await download(recordExport).expect(200);
     expect(response.text.replace(/^\uFEFF/, '')).toBe('Id,Name\n');
+  });
+
+  describe('with a view draft', () => {
+    const token = v4();
+    const people = [
+      { id: v4(), jobTitle: `${token} Berlin`, companyId: companies[0].id },
+      { id: v4(), jobTitle: `${token} Paris`, companyId: companies[1].id },
+      { id: v4(), jobTitle: `${token} Lyon`, companyId: companies[2].id },
+      { id: v4(), jobTitle: `Elsewhere ${v4()}`, companyId: companies[3].id },
+    ];
+    let viewFieldIds: {
+      personObjectId: string;
+      personJobTitleId: string;
+      personCompanyId: string;
+      companyNameId: string;
+    };
+
+    beforeAll(async () => {
+      const { objects } = await findManyObjectMetadata({
+        input: { filter: {}, paging: { first: 1000 } },
+        gqlFields: 'id nameSingular fieldsList { id name }',
+        expectToFail: false,
+      });
+      const fieldId = (nameSingular: string, fieldName: string) =>
+        objects
+          .find((object) => object.nameSingular === nameSingular)!
+          .fieldsList!.find((field) => field.name === fieldName)!.id;
+
+      viewFieldIds = {
+        personObjectId: objects.find(
+          (object) => object.nameSingular === 'person',
+        )!.id,
+        personJobTitleId: fieldId('person', 'jobTitle'),
+        personCompanyId: fieldId('person', 'company'),
+        companyNameId: fieldId('company', 'name'),
+      };
+      const result = await createManyOperation({
+        objectMetadataSingularName: 'person',
+        objectMetadataPluralName: 'people',
+        data: people,
+      });
+      expect(result.errors).toBeUndefined();
+    });
+
+    afterAll(async () => {
+      await makeGraphqlApiRequest(
+        destroyManyOperationFactory({
+          objectMetadataSingularName: 'person',
+          objectMetadataPluralName: 'people',
+          gqlFields: 'id',
+          filter: { id: { in: people.map(({ id }) => id) } },
+        }),
+      );
+    });
+
+    it('exports its columns, lookups included, through its filters, search and sorts', async () => {
+      const recordExport = await exportToCompletion({
+        objectMetadataId: viewFieldIds.personObjectId,
+        view: {
+          viewFields: [
+            { fieldMetadataId: viewFieldIds.personJobTitleId, label: 'Role' },
+            {
+              fieldMetadataId: viewFieldIds.personCompanyId,
+              relationTargetFieldMetadataId: viewFieldIds.companyNameId,
+            },
+          ],
+          viewFilters: [
+            {
+              id: v4(),
+              fieldMetadataId: viewFieldIds.personJobTitleId,
+              operand: ViewFilterOperand.DOES_NOT_CONTAIN,
+              value: 'Lyon',
+            },
+          ],
+          viewSorts: [
+            {
+              fieldMetadataId: viewFieldIds.personJobTitleId,
+              direction: ViewSortDirection.DESC,
+            },
+          ],
+          anyFieldFilterValue: token,
+        },
+        filter: { id: { in: people.map(({ id }) => id) } },
+        timeZone: 'Europe/Paris',
+      });
+      const response = await download(recordExport).expect(200);
+
+      expect(response.text.replace(/^\uFEFF/, '')).toBe(
+        'Id,Role,Company › Name\n' +
+          `${people[1].id},${people[1].jobTitle},${companies[1].name}\n` +
+          `${people[0].id},${people[0].jobTitle},${companies[0].name}\n`,
+      );
+    });
+
+    // Errors thrown while the subscription starts reach the SSE client as a bare 500
+    const buildContext = async (
+      parameters: Parameters<
+        RecordExportQueryService['buildContext']
+      >[0]['parameters'],
+    ) => {
+      const workspace = await getAppProviderByClassName<CoreEntityCacheService>(
+        'CoreEntityCacheService',
+      ).get('workspaceEntity', SEED_APPLE_WORKSPACE_ID);
+
+      return reader.buildContext({
+        parameters,
+        authContext: buildSystemAuthContext({ workspace: workspace! }),
+      });
+    };
+
+    it('rejects a lookup of a field the related object does not have', async () => {
+      await expect(
+        buildContext({
+          objectMetadataId: viewFieldIds.personObjectId,
+          view: {
+            viewFields: [
+              {
+                fieldMetadataId: viewFieldIds.personCompanyId,
+                relationTargetFieldMetadataId: viewFieldIds.personJobTitleId,
+              },
+            ],
+          },
+        }),
+      ).rejects.toThrow('An export field is no longer available.');
+    });
+
+    it('rejects a view sent together with a list of fields', async () => {
+      await expect(
+        buildContext({ ...input, view: { viewFields: [] } }),
+      ).rejects.toThrow('An export needs either a view or a list of fields.');
+    });
   });
 
   it('cancels on a lost SSE connection and allows the next export', async () => {

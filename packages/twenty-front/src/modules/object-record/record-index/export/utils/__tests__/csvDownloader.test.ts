@@ -1,6 +1,7 @@
 import { formatFieldMetadataItemAsColumnDefinition } from '@/object-metadata/utils/formatFieldMetadataItemAsColumnDefinition';
 import { type FieldMetadata } from '@/object-record/record-field/ui/types/FieldMetadata';
 import { csvDownloader } from '@/object-record/record-index/export/utils/csvDownloader';
+import { getRecordExportFields } from '@/object-record/record-index/export/utils/getRecordExportFields';
 import { type ColumnDefinition } from '@/object-record/record-table/types/ColumnDefinition';
 import { COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES } from '@/settings/data-model/constants/CompositeFieldSubFieldLabelMessages';
 import { i18n } from '@lingui/core';
@@ -11,6 +12,20 @@ import { getMockFieldMetadataItemOrThrow } from '~/testing/utils/getMockFieldMet
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 
 jest.mock('file-saver', () => ({ saveAs: jest.fn() }));
+
+const downloadCsv = ({
+  filename,
+  rows,
+  ...exportFieldsArgs
+}: Parameters<typeof getRecordExportFields>[0] & {
+  filename: string;
+  rows: Record<string, unknown>[];
+}) =>
+  csvDownloader({
+    filename,
+    rows,
+    fields: getRecordExportFields(exportFieldsArgs),
+  });
 
 describe('csvDownloader', () => {
   const mockSaveAs = jest.mocked(saveAs);
@@ -62,7 +77,7 @@ describe('csvDownloader', () => {
   ];
 
   it('prepends UTF-8 BOM (EF BB BF) as first three bytes', async () => {
-    csvDownloader({
+    downloadCsv({
       filename: 'export.csv',
       objectMetadataItems: [],
       columns,
@@ -85,7 +100,7 @@ describe('csvDownloader', () => {
     ['Japanese', 'こんにちは'],
     ['Korean', '안녕하세요'],
   ])('preserves %s characters in exported content', async (_, name) => {
-    csvDownloader({
+    downloadCsv({
       filename: 'export.csv',
       objectMetadataItems: [],
       columns,
@@ -107,7 +122,7 @@ describe('csvDownloader', () => {
     });
     i18n.activate('fr-FR');
 
-    csvDownloader({
+    downloadCsv({
       filename: 'export.csv',
       objectMetadataItems: [],
       columns: [
@@ -142,7 +157,7 @@ describe('csvDownloader', () => {
   });
 
   it('downloads raw records with shared currency and relation formatting', async () => {
-    csvDownloader({
+    downloadCsv({
       filename: 'export.csv',
       objectMetadataItems: [],
       columns: [
@@ -202,7 +217,7 @@ describe('csvDownloader', () => {
       },
     );
 
-    csvDownloader({
+    downloadCsv({
       filename: 'export.csv',
       objectMetadataItems: [],
       columns: singleRecordColumns,
@@ -232,7 +247,7 @@ describe('csvDownloader', () => {
     });
 
     expect(() =>
-      csvDownloader({
+      downloadCsv({
         filename: 'export.csv',
         objectMetadataItems: [],
         columns: [
@@ -249,7 +264,7 @@ describe('csvDownloader', () => {
   });
 
   it('exports one join column per morph relation target', async () => {
-    csvDownloader({
+    downloadCsv({
       filename: 'export.csv',
       objectMetadataItems: [
         { id: 'company-object-id', labelSingular: 'Company' },

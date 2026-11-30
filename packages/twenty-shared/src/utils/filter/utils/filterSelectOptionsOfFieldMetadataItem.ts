@@ -1,10 +1,12 @@
-import { type PartialFieldMetadataItem } from '@/types';
+import { type PartialFieldMetadataItemOption } from '@/types';
 
 export const filterSelectOptionsOfFieldMetadataItem = ({
   fieldMetadataItem,
   filterValue,
 }: {
-  fieldMetadataItem: PartialFieldMetadataItem;
+  fieldMetadataItem: {
+    options?: Pick<PartialFieldMetadataItemOption, 'label' | 'value'>[] | null;
+  };
   filterValue: string;
 }) => {
   const selectOptions = fieldMetadataItem.options;

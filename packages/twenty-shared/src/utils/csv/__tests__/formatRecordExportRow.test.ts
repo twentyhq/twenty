@@ -193,4 +193,34 @@ describe('formatRecordExportRow', () => {
       }),
     ).toBe('2026-01-02T03:04:05.000Z,2000-01-02,2000-01-02\n');
   });
+
+  it('reads a field of the related record and leaves the cell empty without one', () => {
+    const columns: RecordExportColumn[] = [
+      {
+        fieldName: 'name',
+        label: 'Company › Name',
+        type: FieldMetadataType.TEXT,
+        relationFieldName: 'company',
+      },
+      {
+        fieldName: 'address',
+        label: 'Company › Address / City',
+        type: FieldMetadataType.ADDRESS,
+        subFieldName: 'addressCity',
+        relationFieldName: 'company',
+      },
+    ];
+
+    expect(
+      formatRecordExportRow({
+        columns,
+        record: {
+          company: { name: 'Acme', address: { addressCity: 'Paris' } },
+        },
+      }),
+    ).toBe('Acme,Paris\n');
+    expect(formatRecordExportRow({ columns, record: { company: null } })).toBe(
+      ',\n',
+    );
+  });
 });

@@ -17,6 +17,7 @@ export const buildRecordExportColumns = (
     type: FieldMetadataType;
     relationType?: RelationType;
     subFieldLabels?: Record<string, string>;
+    relationFieldName?: string;
   }[],
 ): RecordExportColumn[] => [
   {
@@ -25,8 +26,14 @@ export const buildRecordExportColumns = (
     type: FieldMetadataType.UUID,
   },
   ...fields
-    .filter((field) => field.name !== 'id')
+    .filter(
+      (field) => isDefined(field.relationFieldName) || field.name !== 'id',
+    )
     .flatMap((field): RecordExportColumn[] => {
+      const relationPath = isDefined(field.relationFieldName)
+        ? { relationFieldName: field.relationFieldName }
+        : {};
+
       if (
         field.type === FieldMetadataType.RELATION ||
         field.type === FieldMetadataType.MORPH_RELATION
@@ -40,6 +47,7 @@ export const buildRecordExportColumns = (
             fieldName: computeRelationGqlFieldJoinColumnName(field),
             label: `${field.label} ${doNotTranslate('Id')}`,
             type: FieldMetadataType.UUID,
+            ...relationPath,
           },
         ];
       }
@@ -48,7 +56,12 @@ export const buildRecordExportColumns = (
 
       if (!isDefined(subFields)) {
         return [
-          { fieldName: field.name, label: field.label, type: field.type },
+          {
+            fieldName: field.name,
+            label: field.label,
+            type: field.type,
+            ...relationPath,
+          },
         ];
       }
 
@@ -57,6 +70,7 @@ export const buildRecordExportColumns = (
         label: `${field.label} / ${field.subFieldLabels?.[subFieldName] ?? label}`,
         type: field.type,
         subFieldName,
+        ...relationPath,
       }));
     }),
 ];

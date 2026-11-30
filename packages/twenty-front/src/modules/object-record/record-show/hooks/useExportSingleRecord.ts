@@ -5,6 +5,7 @@ import { useStore } from 'jotai';
 import { useFindOneRecord } from '@/object-record/hooks/useFindOneRecord';
 import { type FieldMetadata } from '@/object-record/record-field/ui/types/FieldMetadata';
 import { csvDownloader } from '@/object-record/record-index/export/utils/csvDownloader';
+import { getRecordExportFields } from '@/object-record/record-index/export/utils/getRecordExportFields';
 import { type ColumnDefinition } from '@/object-record/record-table/types/ColumnDefinition';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -44,7 +45,11 @@ export const useExportSingleRecord = ({
     const objectMetadataItems = store.get(
       objectMetadataItemsWithFieldsSelector.atom,
     );
-    csvDownloader({ filename, rows: [record], columns, objectMetadataItems });
+    csvDownloader({
+      filename,
+      rows: [record],
+      fields: getRecordExportFields({ columns, objectMetadataItems }),
+    });
   };
   return { download };
 };

@@ -78,10 +78,7 @@ export class GenerateRecordExportJob {
         authContext: requester,
       });
       progress.totalRecordCount =
-        await this.recordExportQueryService.countRecords({
-          parameters: recordExport.parameters,
-          context,
-        });
+        await this.recordExportQueryService.countRecords({ context });
       await this.writeFile(
         recordExport,
         this.generateCsv({
@@ -233,7 +230,6 @@ export class GenerateRecordExportJob {
         );
       }
       const { results } = await this.recordExportQueryService.readPage({
-        parameters: recordExport.parameters,
         context,
         after,
       });

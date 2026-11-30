@@ -8,6 +8,7 @@ import {
   type UseRecordDataOptions,
 } from '@/object-record/record-index/export/hooks/useRecordIndexLazyFetchRecords';
 import { csvDownloader } from '@/object-record/record-index/export/utils/csvDownloader';
+import { getRecordExportFieldsFromViewFields } from '@/object-record/record-index/export/utils/getRecordExportFieldsFromViewFields';
 import { t } from '@lingui/core/macro';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -59,13 +60,20 @@ export const useRecordIndexExportRecords = ({
   const store = useStore();
 
   const downloadCsv = useCallback<UseRecordDataOptions['callback']>(
-    ({ rows, columns }) => {
-      const objectMetadataItems = store.get(
-        objectMetadataItemsWithFieldsSelector.atom,
-      );
-      csvDownloader({ filename, rows, columns, objectMetadataItems });
+    ({ rows, viewFields }) => {
+      csvDownloader({
+        filename,
+        rows,
+        fields: getRecordExportFieldsFromViewFields({
+          viewFields,
+          objectMetadataItem,
+          objectMetadataItems: store.get(
+            objectMetadataItemsWithFieldsSelector.atom,
+          ),
+        }),
+      });
     },
-    [filename, store],
+    [filename, objectMetadataItem, store],
   );
 
   const { getTableData: download, progress } = useRecordIndexLazyFetchRecords({

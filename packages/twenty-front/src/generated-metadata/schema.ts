@@ -2058,10 +2058,12 @@ export type CreatePageLayoutWidgetInput = {
 };
 
 export type CreateRecordExportInput = {
-  fieldMetadataIds: Array<Scalars['UUID']['input']>;
+  fieldMetadataIds?: InputMaybe<Array<Scalars['UUID']['input']>>;
   filter?: InputMaybe<Scalars['JSON']['input']>;
   objectMetadataId: Scalars['UUID']['input'];
   orderBy?: InputMaybe<Scalars['JSON']['input']>;
+  timeZone?: InputMaybe<Scalars['String']['input']>;
+  view?: InputMaybe<ViewDraftInput>;
 };
 
 export type CreateRelatedRecordPathInput = {
@@ -9030,6 +9032,44 @@ export enum ViewCalendarLayout {
 export type ViewConfiguration = {
   __typename?: 'ViewConfiguration';
   configurationType: WidgetConfigurationType;
+};
+
+export type ViewDraftFieldInput = {
+  fieldMetadataId: Scalars['UUID']['input'];
+  label?: InputMaybe<Scalars['String']['input']>;
+  relationTargetFieldMetadataId?: InputMaybe<Scalars['UUID']['input']>;
+};
+
+export type ViewDraftFilterGroupInput = {
+  id: Scalars['UUID']['input'];
+  logicalOperator?: InputMaybe<ViewFilterGroupLogicalOperator>;
+  parentViewFilterGroupId?: InputMaybe<Scalars['UUID']['input']>;
+};
+
+export type ViewDraftFilterInput = {
+  fieldMetadataId: Scalars['UUID']['input'];
+  id?: InputMaybe<Scalars['UUID']['input']>;
+  operand: ViewFilterOperand;
+  relationTargetFieldMetadataId?: InputMaybe<Scalars['UUID']['input']>;
+  subFieldName?: InputMaybe<Scalars['String']['input']>;
+  value: Scalars['JSON']['input'];
+  viewFilterGroupId?: InputMaybe<Scalars['UUID']['input']>;
+};
+
+export type ViewDraftInput = {
+  anyFieldFilterValue?: InputMaybe<Scalars['String']['input']>;
+  presetFilter?: InputMaybe<ViewPresetFilter>;
+  viewFields: Array<ViewDraftFieldInput>;
+  viewFilterGroups?: InputMaybe<Array<ViewDraftFilterGroupInput>>;
+  viewFilters?: InputMaybe<Array<ViewDraftFilterInput>>;
+  viewSorts?: InputMaybe<Array<ViewDraftSortInput>>;
+};
+
+export type ViewDraftSortInput = {
+  direction: ViewSortDirection;
+  fieldMetadataId: Scalars['UUID']['input'];
+  relationTargetFieldMetadataId?: InputMaybe<Scalars['UUID']['input']>;
+  subFieldName?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type ViewField = {
