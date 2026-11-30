@@ -1,3 +1,4 @@
+import { JSON_WEB_TOKEN_PATTERN } from 'src/engine/core-modules/logic-function/logic-function-executor/constants/json-web-token-pattern.constant';
 import { MIN_REDACTED_SECRET_VALUE_LENGTH } from 'src/engine/core-modules/logic-function/logic-function-executor/constants/min-redacted-secret-value-length.constant';
 import { REDACTED_SECRET_VALUE } from 'src/engine/core-modules/logic-function/logic-function-executor/constants/redacted-secret-value.constant';
 
@@ -18,4 +19,5 @@ export const redactSecretValues = ({
       (redactedText, secretValue) =>
         redactedText.split(secretValue).join(REDACTED_SECRET_VALUE),
       text,
-    );
+    )
+    .replace(JSON_WEB_TOKEN_PATTERN, REDACTED_SECRET_VALUE);

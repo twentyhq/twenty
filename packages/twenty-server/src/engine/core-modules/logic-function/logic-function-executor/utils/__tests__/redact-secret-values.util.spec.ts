@@ -28,6 +28,18 @@ describe('redactSecretValues', () => {
     ).toBe('key [REDACTED]');
   });
 
+  it('redacts a token from an earlier invocation that is not in the list', () => {
+    const earlierInvocationToken =
+      'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhcHBsaWNhdGlvbiJ9.c2lnbmF0dXJlLXZhbHVl';
+
+    expect(
+      redactSecretValues({
+        text: `401 for Bearer ${earlierInvocationToken}`,
+        secretValues: ['current-invocation-token'],
+      }),
+    ).toBe('401 for Bearer [REDACTED]');
+  });
+
   it('returns the text unchanged when there is no secret', () => {
     expect(
       redactSecretValues({ text: 'nothing to hide', secretValues: [] }),
