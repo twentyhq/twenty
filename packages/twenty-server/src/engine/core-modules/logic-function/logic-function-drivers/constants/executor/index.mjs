@@ -1,9 +1,9 @@
 import { promises as fs } from 'fs';
 import { createHash } from 'crypto';
 
-import { claimOutboundHostGuard } from './outbound-host-guard.mjs';
+import { claimOutboundHostGuardOrThrow } from './outbound-host-guard.mjs';
 
-const outboundHostGuard = claimOutboundHostGuard();
+const outboundHostGuard = claimOutboundHostGuardOrThrow();
 
 export const handler = async (event) => {
   const { code, params, context, env, handlerName, isWarmUp } = event;

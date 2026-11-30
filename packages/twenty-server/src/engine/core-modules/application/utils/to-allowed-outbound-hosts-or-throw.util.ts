@@ -9,6 +9,9 @@ import {
   ApplicationExceptionCode,
 } from 'src/engine/core-modules/application/application.exception';
 
+const isAllowedOutboundHost = (value: unknown): value is string =>
+  isString(value) && isValidOutboundHostPattern(value);
+
 export const toAllowedOutboundHostsOrThrow = (
   allowedOutboundHosts: unknown,
 ): string[] | null => {
@@ -33,13 +36,11 @@ export const toAllowedOutboundHostsOrThrow = (
     );
   }
 
-  const invalidAllowedOutboundHost = allowedOutboundHosts.find(
-    (allowedOutboundHost) =>
-      !isString(allowedOutboundHost) ||
-      !isValidOutboundHostPattern(allowedOutboundHost),
-  );
+  if (!allowedOutboundHosts.every(isAllowedOutboundHost)) {
+    const invalidAllowedOutboundHost = allowedOutboundHosts.find(
+      (allowedOutboundHost) => !isAllowedOutboundHost(allowedOutboundHost),
+    );
 
-  if (isDefined(invalidAllowedOutboundHost)) {
     throw new ApplicationException(
       doNotTranslate(
         `Invalid allowed outbound host: ${String(invalidAllowedOutboundHost)}`,
@@ -48,5 +49,5 @@ export const toAllowedOutboundHostsOrThrow = (
     );
   }
 
-  return [...new Set(allowedOutboundHosts as string[])];
+  return [...new Set(allowedOutboundHosts)];
 };

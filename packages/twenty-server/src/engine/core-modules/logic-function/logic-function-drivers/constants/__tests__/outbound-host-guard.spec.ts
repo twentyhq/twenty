@@ -25,9 +25,9 @@ const describeError = async (attempt) => {
 
 export const main = async ({ port }) => ({
   liftOwnRestriction: await describeError(async () => {
-    const { claimOutboundHostGuard } = await import('./outbound-host-guard.mjs');
+    const { claimOutboundHostGuardOrThrow } = await import('./outbound-host-guard.mjs');
 
-    claimOutboundHostGuard().lift();
+    claimOutboundHostGuardOrThrow().lift();
   }),
   allowedHost: await describeError(async () => {
     await (await fetch('http://localhost:' + port)).text();

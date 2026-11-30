@@ -93,10 +93,10 @@ export class LocalChildProcessRunnerService {
       (async () => {
         try {
           if (process.env.TWENTY_ALLOWED_OUTBOUND_HOSTS) {
-            const { claimOutboundHostGuard } = await import(
+            const { claimOutboundHostGuardOrThrow } = await import(
               pathToFileURL(${JSON.stringify(outboundHostGuardPath)}).href
             );
-            claimOutboundHostGuard().restrict(
+            claimOutboundHostGuardOrThrow().restrict(
               JSON.parse(process.env.TWENTY_ALLOWED_OUTBOUND_HOSTS),
             );
           }

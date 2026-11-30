@@ -1,6 +1,4 @@
-// In-process guard for a logic function's outbound connections. It narrows
-// what a compromised dependency can reach; it is not a network boundary, so
-// child processes and native addons are out of its reach.
+// In-process only, not a network boundary: child processes and native addons bypass it.
 import dgram from 'node:dgram';
 import dns from 'node:dns';
 import net from 'node:net';
@@ -168,9 +166,8 @@ const install = () => {
 
 let isControllerClaimed = false;
 
-// One controller per process, claimed by the bootstrap before app code loads, so
-// a bundle importing this module cannot lift its own restriction.
-export const claimOutboundHostGuard = () => {
+// Claimed by the bootstrap before app code loads, so a bundle cannot lift its own restriction.
+export const claimOutboundHostGuardOrThrow = () => {
   if (isControllerClaimed) {
     throw new Error('The outbound host guard is already claimed');
   }
