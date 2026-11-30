@@ -59,7 +59,7 @@ describe('copyAllFlatEntityMapsOrThrow', () => {
     );
   });
 
-  it('should leave the source maps untouched when the copy is mutated', () => {
+  it('should leave the source maps untouched when entities are removed, replaced or added in the copy', () => {
     const sourceAllFlatEntityMaps = buildSourceAllFlatEntityMaps();
     const sourceSnapshot = structuredClone(
       sourceAllFlatEntityMaps.flatViewFieldMaps,
@@ -71,15 +71,23 @@ describe('copyAllFlatEntityMapsOrThrow', () => {
         fromAllFlatEntityMaps: sourceAllFlatEntityMaps,
       });
 
-    delete copiedFlatViewFieldMaps?.byUniversalIdentifier[
+    if (copiedFlatViewFieldMaps === undefined) {
+      throw new Error('View field maps were not copied');
+    }
+
+    delete copiedFlatViewFieldMaps.byUniversalIdentifier[
       'first-app-view-field'
     ];
-    delete copiedFlatViewFieldMaps?.universalIdentifierById[
-      'first-app-view-field-id'
-    ];
-    copiedFlatViewFieldMaps?.universalIdentifiersByApplicationId[
-      'second-app'
-    ]?.splice(0, 1);
+    copiedFlatViewFieldMaps.byUniversalIdentifier['second-app-view-field'] =
+      buildFlatViewField({
+        universalIdentifier: 'second-app-view-field',
+        applicationId: 'third-app',
+      });
+    copiedFlatViewFieldMaps.byUniversalIdentifier['new-view-field'] =
+      buildFlatViewField({
+        universalIdentifier: 'new-view-field',
+        applicationId: 'first-app',
+      });
 
     expect(sourceAllFlatEntityMaps.flatViewFieldMaps).toEqual(sourceSnapshot);
   });

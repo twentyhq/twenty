@@ -11,22 +11,21 @@ import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/typ
 import { type MetadataFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/metadata-flat-entity.type';
 import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
 
-// Entities stay shared with the source: the migration builder replaces them instead of mutating them.
+// The build swaps entries in byUniversalIdentifier but never mutates an entity or
+// writes the id indexes, so only that index is copied (for...in beats spread here)
 const copyFlatEntityMaps = <TFlatEntity extends SyncableFlatEntity>(
   flatEntityMaps: FlatEntityMaps<TFlatEntity>,
-): FlatEntityMaps<TFlatEntity> => ({
-  ...flatEntityMaps,
-  byUniversalIdentifier: { ...flatEntityMaps.byUniversalIdentifier },
-  universalIdentifierById: { ...flatEntityMaps.universalIdentifierById },
-  universalIdentifiersByApplicationId: Object.fromEntries(
-    Object.entries(flatEntityMaps.universalIdentifiersByApplicationId).map(
-      ([applicationId, universalIdentifiers]) => [
-        applicationId,
-        [...(universalIdentifiers ?? [])],
-      ],
-    ),
-  ),
-});
+): FlatEntityMaps<TFlatEntity> => {
+  const byUniversalIdentifier: FlatEntityMaps<TFlatEntity>['byUniversalIdentifier'] =
+    {};
+
+  for (const universalIdentifier in flatEntityMaps.byUniversalIdentifier) {
+    byUniversalIdentifier[universalIdentifier] =
+      flatEntityMaps.byUniversalIdentifier[universalIdentifier];
+  }
+
+  return { ...flatEntityMaps, byUniversalIdentifier };
+};
 
 export const copyAllFlatEntityMapsOrThrow = ({
   metadataNames,
