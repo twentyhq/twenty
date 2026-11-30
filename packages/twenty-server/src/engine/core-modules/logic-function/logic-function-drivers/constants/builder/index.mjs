@@ -5,7 +5,7 @@ import { dirname, join, resolve } from 'path';
 import { build } from 'esbuild';
 
 const TEMPORARY_DIR = '/tmp';
-const SUPPORTED_TARGET_RUNTIMES = ['nodejs18.x', 'nodejs22.x', 'nodejs24.x'];
+const SUPPORTED_TARGET_RUNTIMES = ['nodejs18.x', 'nodejs22.x', 'nodejs26.x'];
 
 const BANNER = {
   js: "import { createRequire as __createRequire } from 'module';\nconst require = __createRequire(import.meta.url);",

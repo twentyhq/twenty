@@ -228,7 +228,7 @@ describe('LambdaDriver', () => {
   it.each([
     LogicFunctionRuntime.NODE18,
     LogicFunctionRuntime.NODE22,
-    LogicFunctionRuntime.NODE24,
+    LogicFunctionRuntime.NODE26,
   ])(
     'selects the Node builder for %s and the browser builder on the same driver',
     async (targetRuntime) => {

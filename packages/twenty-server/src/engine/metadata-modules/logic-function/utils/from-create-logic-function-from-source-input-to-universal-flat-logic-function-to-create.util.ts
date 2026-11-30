@@ -42,7 +42,7 @@ export const fromCreateLogicFunctionFromSourceInputToUniversalFlatLogicFunctionT
         createLogicFunctionFromSourceInput.universalIdentifier ?? v4(),
       name,
       description: description ?? null,
-      runtime: LogicFunctionRuntime.NODE24,
+      runtime: LogicFunctionRuntime.NODE26,
       timeoutSeconds: createLogicFunctionFromSourceInput.timeoutSeconds ?? 300,
       jobFailureHandlerName: null,
       retryLimit: null,

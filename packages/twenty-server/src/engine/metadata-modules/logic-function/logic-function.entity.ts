@@ -31,7 +31,7 @@ export const DEFAULT_LOGIC_FUNCTION_TIMEOUT_SECONDS = 300;
 export enum LogicFunctionRuntime {
   NODE18 = 'nodejs18.x',
   NODE22 = 'nodejs22.x',
-  NODE24 = 'nodejs24.x',
+  NODE26 = 'nodejs26.x',
 }
 
 export enum LogicFunctionExecutionMode {
@@ -64,7 +64,7 @@ export class LogicFunctionEntity
   @Column({ nullable: true, type: 'varchar' })
   description: string | null;
 
-  @Column({ nullable: false, default: LogicFunctionRuntime.NODE24 })
+  @Column({ nullable: false, default: LogicFunctionRuntime.NODE26 })
   runtime: LogicFunctionRuntime;
 
   @Column({ nullable: false, default: DEFAULT_LOGIC_FUNCTION_TIMEOUT_SECONDS })

@@ -157,7 +157,7 @@ describe('LocalDriver', () => {
   it.each([
     LogicFunctionRuntime.NODE18,
     LogicFunctionRuntime.NODE22,
-    LogicFunctionRuntime.NODE24,
+    LogicFunctionRuntime.NODE26,
   ])(
     'builds Node code for %s with package imports external',
     async (targetRuntime) => {

@@ -14,7 +14,7 @@ import {
   LogicFunctionExceptionCode,
 } from 'src/engine/metadata-modules/logic-function/logic-function.exception';
 
-const CODE_STEP_RUNTIME = LogicFunctionRuntime.NODE24;
+const CODE_STEP_RUNTIME = LogicFunctionRuntime.NODE26;
 
 const CODE_STEP_BUILD_LOCK_OPTIONS = {
   ttl: 60_000,

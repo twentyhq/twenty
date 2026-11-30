@@ -305,7 +305,7 @@ describe('Logic functions on the Lambda driver (integration)', () => {
       await clearCachedLambdaFunctions();
 
       expect((await runLogicFunction(logicFunctionId)).data).toEqual({
-        nodeMajorVersion: 24,
+        nodeMajorVersion: 26,
       });
       expect(
         (await lambdaClient.getFunction({ FunctionName: logicFunctionId }))
