@@ -122,7 +122,7 @@ describe('Chat thread participant sharing, subscription and assignment through t
 
     const rows: { workspaceMemberId: string }[] =
       await global.testDataSource.query(
-        `SELECT "workspaceMemberId" FROM ${SCHEMA}."agentChatThreadParticipant" WHERE "threadId" = $1`,
+        `SELECT "workspaceMemberId" FROM ${SCHEMA}."inboxThreadParticipant" WHERE "threadId" = $1`,
         [threadId],
       );
 
@@ -515,7 +515,7 @@ describe('Chat thread participant sharing, subscription and assignment through t
     const threadId = await createTestThread();
 
     await global.testDataSource.query(
-      `UPDATE ${SCHEMA}."agentChatThread" SET "lastActivityAt" = clock_timestamp() WHERE id = $1`,
+      `UPDATE ${SCHEMA}."inboxThread" SET "lastActivityAt" = clock_timestamp() WHERE id = $1`,
       [threadId],
     );
     await assign(threadId, WORKSPACE_MEMBER_DATA_SEED_IDS.JONY);
@@ -541,7 +541,7 @@ describe('Chat thread participant sharing, subscription and assignment through t
     const threadId = await createTestThread();
 
     await global.testDataSource.query(
-      `UPDATE ${SCHEMA}."agentChatThread" SET "lastActivityAt" = clock_timestamp() WHERE id = $1`,
+      `UPDATE ${SCHEMA}."inboxThread" SET "lastActivityAt" = clock_timestamp() WHERE id = $1`,
       [threadId],
     );
     await setShareWithJony(threadId, true);

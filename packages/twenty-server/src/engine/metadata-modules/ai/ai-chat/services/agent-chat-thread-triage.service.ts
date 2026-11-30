@@ -274,16 +274,11 @@ export class AgentChatThreadTriageService {
       threadBefore,
     });
 
-    const isBackWithoutActivity =
-      !isDefined(threadBefore.lastActivityAt) ||
-      !isDefined(threadBefore.channelArchivedAt) ||
-      new Date(threadBefore.lastActivityAt) <=
-        new Date(threadBefore.channelArchivedAt);
-
-    if (isBackWithoutActivity) {
-      await this.participantService.markFollowersUnread({
+    if (isDefined(threadBefore.channelArchivedAt)) {
+      await this.participantService.markFollowersUnreadIfNothingNewSince({
         workspaceId,
         threadId,
+        since: threadBefore.channelArchivedAt,
       });
     }
   }

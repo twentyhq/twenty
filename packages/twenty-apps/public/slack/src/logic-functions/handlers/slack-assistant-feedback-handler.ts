@@ -37,10 +37,17 @@ export const slackAssistantFeedbackHandler = async (
     };
   }
 
-  await updateSlackAssistantRequestFeedback(new CoreApiClient(), {
-    id: requestId,
-    feedbackRating,
-  });
+  const isFeedbackSaved = await updateSlackAssistantRequestFeedback(
+    new CoreApiClient(),
+    { id: requestId, feedbackRating },
+  );
+
+  if (!isFeedbackSaved) {
+    return {
+      skipped: true,
+      reason: `Request ${requestId} can no longer be rated`,
+    };
+  }
 
   return { done: true };
 };

@@ -429,16 +429,31 @@ export class AgentChatThreadParticipantService {
     );
   }
 
-  async markFollowersUnread({
+  async markFollowersUnreadIfNothingNewSince({
     workspaceId,
     threadId,
+    since,
   }: {
     workspaceId: string;
     threadId: string;
+    since: string;
   }): Promise<void> {
     const writes = await this.threadRepository.query(
       workspaceId,
       async ({ manager, table }) => {
+        const [thread] = await manager.query<
+          { isWithoutActivitySince: boolean }[]
+        >(
+          `SELECT ("lastActivityAt" IS NULL OR "lastActivityAt" <= $2::timestamptz) AS "isWithoutActivitySince"
+           FROM ${table('agentChatThread')} WHERE id = $1
+           FOR UPDATE`,
+          [threadId, since],
+        );
+
+        if (!thread?.isWithoutActivitySince) {
+          return [];
+        }
+
         const followersBefore = await manager.query<
           AgentChatThreadParticipantRow[]
         >(
