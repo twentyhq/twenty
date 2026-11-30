@@ -18,6 +18,21 @@ export class InFlightDeferredWorkspaceOperationsService {
     private readonly deferredWorkspaceOperationRepository: WorkspaceScopedRepository<DeferredWorkspaceOperationEntity>,
   ) {}
 
+  async countApplicationOperationsInProgress({
+    workspaceId,
+    applicationUniversalIdentifier,
+  }: {
+    workspaceId: string;
+    applicationUniversalIdentifier: string;
+  }): Promise<number> {
+    return this.deferredWorkspaceOperationRepository.count(workspaceId, {
+      where: {
+        status: In(['PENDING', 'IN_PROGRESS']),
+        applicationUniversalIdentifier,
+      },
+    });
+  }
+
   async throwIfSchemaAffectingOperationsAreInProgress(
     workspaceId: string,
   ): Promise<void> {

@@ -61,6 +61,7 @@ export const setFormulaFieldTreesThroughMutation = ({
     universalFlatFieldMetadataMapsToMutate.byUniversalIdentifier[
       universalFlatFieldMetadata.universalIdentifier
     ] = setFormulaFieldTrees({
+      // A manifest is declarative, so a formula without an evaluation gets the default, as on creation
       universalFlatFieldMetadata,
       universalFlatObjectMetadataMaps: {
         byUniversalIdentifier: objectByUniversalIdentifier,

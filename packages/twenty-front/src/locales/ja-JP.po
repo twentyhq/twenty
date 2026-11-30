@@ -197,8 +197,6 @@ msgid "(selected: {selectedIconKey})"
 msgstr "(選択済み: {selectedIconKey})"
 
 #. js-lingui-id: ZBGbuw
-#: src/modules/ai-chat/thinking-steps/components/ThinkingToolStepRow.tsx
-#: src/modules/log-console/components/LogConsoleDetailPanel.tsx
 #: src/modules/object-record/record-field/ui/meta-types/display/components/JsonFieldDisplay.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/RawJsonFieldInput.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminChatToolCallPart.tsx
@@ -206,6 +204,7 @@ msgstr "(選択済み: {selectedIconKey})"
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminJobDetailsExpandable.tsx
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminJsonDataIndicatorHealthStatus.tsx
 #: src/modules/settings/event-logs/components/EventLogJsonCell.tsx
+#: src/modules/ui/layout/details/components/JsonSection.tsx
 #: src/modules/workflow/workflow-steps/components/WorkflowRunStepInputDetail.tsx
 #: src/modules/workflow/workflow-steps/components/WorkflowRunStepOutputDetail.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsToolCallRow.tsx
@@ -310,6 +309,12 @@ msgstr "{0, plural, other {# 件のオブジェクト}}"
 #: src/modules/settings/components/SettingsMorphRelationMultiSelect.tsx
 msgid "{0, plural, one {# Object} other {# Objects}}"
 msgstr "{0, plural, other {# オブジェクト}}"
+
+#. js-lingui-id: BPBz8e
+#. placeholder {0}: recordReferences.length
+#: src/modules/ai-chat/thinking-steps/components/ThinkingToolStepRecordsDetail.tsx
+msgid "{0, plural, one {# record} other {# records}}"
+msgstr "{0, plural, other {# 件のレコード}}"
 
 #. js-lingui-id: zHa4lw
 #. placeholder {0}: parts.length
@@ -1073,7 +1078,7 @@ msgstr "{label}、未読 {unreadOpenThreadCount} 件"
 #. js-lingui-id: B+e4L5
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuSectionMenuContent.tsx
 msgid "{limit, plural, one {# item} other {# items}}"
-msgstr ""
+msgstr "{limit, plural, other {# 件}}"
 
 #. js-lingui-id: 1DrH/j
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettingsDeleteRoleConfirmationModalSubtitle.tsx
@@ -1854,10 +1859,10 @@ msgstr "ワークフローを開始した人のためのフォームが開き、
 msgid "A form opens for the person who launches the workflow and is filled in on the spot. With this trigger, it only shows in the workflow run. To ask someone for an answer or an approval in their inbox, use a Send to Inbox step instead."
 msgstr "ワークフローを開始した人のためにフォームが開き、その場で入力されます。このトリガーでは、ワークフローの実行時にのみ表示されます。受信トレイで誰かに回答や承認を求める場合は、代わりに「受信トレイに送信」ステップを使用してください。"
 
-#. js-lingui-id: QbGaDs
+#. js-lingui-id: y5w+uj
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
-msgid "A formula that aggregates related records is stored, so it cannot read \"{path}\". Aggregate in this field and read it from another formula."
-msgstr "関連レコードを集計する数式は保存されるため、\"{path}\" を読み取れません。このフィールドで集計し、別の数式から読み取ってください。"
+msgid "A formula that aggregates related records must be stored"
+msgstr "関連レコードを集計する数式は保存する必要があります"
 
 #. js-lingui-id: 8fNMpo
 #: src/modules/activities/emails/components/ChatThreadComposer.tsx
@@ -1903,6 +1908,11 @@ msgstr "APIキーのロールを選択する必要があります"
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
 msgid "A stored formula cannot read \"{path}\""
 msgstr "保存された数式は \"{path}\" を読み取れません"
+
+#. js-lingui-id: kUi9PS
+#: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
+msgid "A stored formula cannot read \"{path}\". Read it from a live formula instead."
+msgstr "保存された数式では「{path}」を読み取れません。代わりにライブ数式から読み取ってください。"
 
 #. js-lingui-id: yfuxL8
 #: src/modules/page-layout/widgets/call-recording/utils/getCallRecordingStatusDisplayConfiguration.ts
@@ -2101,6 +2111,11 @@ msgstr "アクション"
 #: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowSendChatMessageToolArguments.tsx
 msgid "Action arguments"
 msgstr "アクション引数"
+
+#. js-lingui-id: 7U5F+i
+#: src/modules/settings/applications/components/SettingsApplicationConnectionStatus.tsx
+msgid "Action needed"
+msgstr "対応が必要です"
 
 #. js-lingui-id: j6ogTf
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldOnClickActionForm.tsx
@@ -3269,6 +3284,11 @@ msgstr "集約"
 msgid "Aggregate Chart"
 msgstr "集計チャート"
 
+#. js-lingui-id: Iqhast
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "Aggregates related records, so it is always stored and updated in the background"
+msgstr "関連レコードを集計するため、常に保存され、バックグラウンドで更新されます"
+
 #. js-lingui-id: jsQZMk
 #: src/modules/navigation/hooks/useNavigationDrawerTabs.ts
 #: src/modules/settings/admin-panel/hooks/useSettingsAdminTabs.ts
@@ -3635,7 +3655,7 @@ msgstr "必要なのはメールアドレスだけです。"
 #. js-lingui-id: J3EsIX
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuSectionMenuContent.tsx
 msgid "All items"
-msgstr ""
+msgstr "すべてのアイテム"
 
 #. js-lingui-id: 623MHa
 #: src/modules/settings/data-model/fields/forms/components/text/constants/TextDataModelSelectOptions.ts
@@ -4066,11 +4086,6 @@ msgstr "および"
 msgid "And"
 msgstr "および"
 
-#. js-lingui-id: U/Q98U
-#: src/modules/ai-chat/thinking-steps/components/ToolRecordsWidget.tsx
-msgid "and {hiddenCount} more"
-msgstr "ほか {hiddenCount} 件"
-
 #. js-lingui-id: 2qLe/y
 #: src/pages/settings/ai/components/SettingsAiAssistantCustomizeMenu.tsx
 #: src/pages/settings/ai/components/SettingsAiAssistantCustomizeMenu.tsx
@@ -4093,7 +4108,6 @@ msgid "Answered"
 msgstr "回答済み"
 
 #. js-lingui-id: +qygei
-#: src/modules/ai-chat/tool-calls/components/AiChatQuestionStatusRenderer.tsx
 #: src/modules/workflow/workflow-variables/utils/generate/generateClassifyOutputSchema.ts
 msgid "Answers"
 msgstr "回答"
@@ -4441,20 +4455,10 @@ msgstr "保留中の {pendingCardCount} 件をすべて承認"
 msgid "Approve media access for {applicationName}?"
 msgstr "{applicationName} にメディアへのアクセスを許可しますか？"
 
-#. js-lingui-id: 7kb4LU
-#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
-msgid "Approved"
-msgstr "承認済み"
-
 #. js-lingui-id: UDlRcx
 #: src/modules/settings/security/components/approvedAccessDomains/SettingsSecurityApprovedAccessDomainValidationEffect.tsx
 msgid "Approved access domain validated"
 msgstr "承認されたアクセスドメインが検証されました"
-
-#. js-lingui-id: nfUdWT
-#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
-msgid "Approved but it failed"
-msgstr "承認されましたが失敗しました"
 
 #. js-lingui-id: 9tggYj
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
@@ -4815,7 +4819,7 @@ msgid "Assigned to you"
 msgstr "自分に割り当て済み"
 
 #. js-lingui-id: ojKCLU
-#: src/modules/inbox/components/InboxThreadDetailsDropdown.tsx
+#: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
 #: src/modules/side-panel/pages/ai-chat-participants/components/SidePanelAiChatParticipantsPage.tsx
 msgid "Assignee"
 msgstr "担当者"
@@ -5967,6 +5971,11 @@ msgstr "カレンダー表示"
 msgid "Calendar widget"
 msgstr "カレンダー ウィジェット"
 
+#. js-lingui-id: oQhLzs
+#: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallPageContent.tsx
+msgid "Call ID"
+msgstr "呼び出しID"
+
 #. js-lingui-id: cHma9m
 #: src/modules/activities/calendar/components/CalendarEventCallRecorderAvatar.tsx
 msgid "Call recorder"
@@ -6341,12 +6350,6 @@ msgstr "セルのコントロール"
 msgid "Change"
 msgstr "変更"
 
-#. js-lingui-id: Ki4LtI
-#: src/modules/inbox/components/InboxThreadDetailsDropdown.tsx
-#: src/modules/inbox/components/InboxThreadDetailsDropdown.tsx
-msgid "Change assignee"
-msgstr "担当者を変更"
-
 #. js-lingui-id: VyTYmS
 #: src/modules/object-core/agents/components/CoreAgentAvatarPicker.tsx
 msgid "Change avatar"
@@ -6387,11 +6390,6 @@ msgstr "パスワードを変更"
 #: src/pages/auth/PasswordReset.tsx
 msgid "Change Password"
 msgstr "パスワードを変更"
-
-#. js-lingui-id: 98W3AT
-#: src/modules/inbox/components/AiChatThreadStatusField.tsx
-msgid "Change status in {scopeLabel}"
-msgstr "{scopeLabel} のステータスを変更"
 
 #. js-lingui-id: EYSFEW
 #: src/modules/settings/domains/components/SettingsSubdomain.tsx
@@ -6437,7 +6435,7 @@ msgstr "チャネル"
 
 #. js-lingui-id: HdE1If
 #: src/modules/ai-chat/composer/components/AiChatNewThreadRecipientPicker.tsx
-#: src/modules/inbox/components/InboxThreadDetailsDropdown.tsx
+#: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemTypeTooltip.tsx
 msgid "Channel"
 msgstr "チャネル"
@@ -6468,6 +6466,7 @@ msgstr "APIキーでのチャンネルの表示範囲"
 #: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
 #: src/modules/settings/roles/role-permissions/inbox-channels/components/SettingsRolePermissionsInboxChannelsSection.tsx
 #: src/modules/settings/workspace/components/SettingsWorkspaceEmailGroupSection.tsx
+#: src/modules/side-panel/pages/move-ai-chat-to-channel/components/SidePanelMoveAiChatToChannelPage.tsx
 msgid "Channels"
 msgstr "チャネル"
 
@@ -6503,9 +6502,7 @@ msgid "Chat conversation"
 msgstr "チャットの会話"
 
 #. js-lingui-id: vGzfNP
-#: src/modules/inbox/components/InboxThreadDetailsDropdown.tsx
-#: src/modules/inbox/components/InboxThreadDetailsDropdown.tsx
-#: src/modules/inbox/components/InboxThreadDetailsDropdown.tsx
+#: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
 msgid "Chat details"
 msgstr "チャットの詳細"
 
@@ -6546,6 +6543,11 @@ msgstr "チャット"
 #: src/modules/advanced-text-editor/extensions/slash-command/DefaultSlashCommands.ts
 msgid "check"
 msgstr "次を確認してください"
+
+#. js-lingui-id: Bloatr
+#: src/modules/settings/applications/components/SettingsApplicationConnectionCheckBanner.tsx
+msgid "Check again"
+msgstr "もう一度確認"
 
 #. js-lingui-id: 10GIoH
 #: src/modules/advanced-text-editor/extensions/slash-command/DefaultSlashCommands.ts
@@ -7247,9 +7249,7 @@ msgid "collapse"
 msgstr "折りたたむ"
 
 #. js-lingui-id: H86f9p
-#: src/modules/ai-chat/thinking-steps/components/ThinkingToolStepRow.tsx
 #: src/modules/log-console/components/LogConsole.tsx
-#: src/modules/log-console/components/LogConsoleDetailPanel.tsx
 #: src/modules/object-record/record-field/ui/meta-types/display/components/JsonFieldDisplay.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/RawJsonFieldInput.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminChatToolCallPart.tsx
@@ -7257,6 +7257,7 @@ msgstr "折りたたむ"
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminJobDetailsExpandable.tsx
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminJsonDataIndicatorHealthStatus.tsx
 #: src/modules/settings/event-logs/components/EventLogJsonCell.tsx
+#: src/modules/ui/layout/details/components/JsonSection.tsx
 #: src/modules/workflow/workflow-steps/components/WorkflowRunStepInputDetail.tsx
 #: src/modules/workflow/workflow-steps/components/WorkflowRunStepOutputDetail.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsToolCallRow.tsx
@@ -7528,6 +7529,7 @@ msgstr "完了"
 #: src/modules/object-core/components/CoreObjectRunsPerDayChart.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
+#: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallPageContent.tsx
 #: src/modules/workflow/workflow-diagram/utils/getWorkflowRunStatusTagProps.ts
 #: src/pages/settings/admin-panel/SettingsAdminInstanceStatus.tsx
 msgid "Completed"
@@ -7563,6 +7565,11 @@ msgstr "サンプルデータを使用したコンポーネントのプレビュ
 msgid "Compose email"
 msgstr "メールを作成"
 
+#. js-lingui-id: SmDRm6
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "Computation"
+msgstr "計算"
+
 #. js-lingui-id: LzmTuU
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
 msgid "Compute the amount from other fields, in micros: 1 unit is 1,000,000. Leave empty to enter values by hand."
@@ -7587,6 +7594,11 @@ msgstr "他のフィールドからこのフィールドを計算します。数
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminWorkspacesStatusSummaryCard.tsx
 msgid "Computed at"
 msgstr "算出日時"
+
+#. js-lingui-id: ar9eMS
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "Computed on every read; other formulas cannot read it"
+msgstr "読み取りのたびに計算されます。他の数式からは読み取れません"
 
 #. js-lingui-id: wpT1VN
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
@@ -7876,6 +7888,11 @@ msgstr "Model Context Protocol を通じて、Claude や Cursor などの AI ア
 #: src/modules/activities/emails/components/EmptyInboxPlaceholder.tsx
 msgid "Connect an account"
 msgstr "アカウントを接続する"
+
+#. js-lingui-id: uvyCU0
+#: src/modules/page-layout/widgets/messages/components/WidgetActionMessageCompose.tsx
+msgid "Connect an email account"
+msgstr "メールアカウントを接続"
 
 #. js-lingui-id: B+ajzf
 #: src/modules/activities/emails/components/EmptyInboxPlaceholder.tsx
@@ -8230,6 +8247,11 @@ msgstr "Cook"
 msgid "Cookie"
 msgstr "クッキー"
 
+#. js-lingui-id: XQVCXB
+#: src/modules/ui/layout/details/components/JsonSection.tsx
+msgid "Copied as JSON"
+msgstr "JSONとしてコピーしました"
+
 #. js-lingui-id: FxVG/l
 #: src/hooks/useCopyToClipboard.tsx
 #: src/modules/settings/components/SettingsDnsRecordsTable.tsx
@@ -8244,7 +8266,6 @@ msgid "Copies a Cloudflare setup prompt for your AI coding tool"
 msgstr "AI コーディングツール用の Cloudflare セットアッププロンプトをコピーします"
 
 #. js-lingui-id: he3ygx
-#: src/modules/log-console/components/LogConsoleDetailPanel.tsx
 #: src/modules/object-record/record-field/ui/hooks/useGetSecondaryFieldButton.ts
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldMenuItem.tsx
 #: src/modules/settings/developers/components/ApiKeyInput.tsx
@@ -8254,12 +8275,13 @@ msgstr "AI コーディングツール用の Cloudflare セットアッププロ
 #: src/modules/settings/security/components/sso/SettingsSsoSamlForm.tsx
 #: src/modules/settings/two-factor-authentication/components/TwoFactorAuthenticationBackupCodesDisplay.tsx
 #: src/modules/settings/two-factor-authentication/components/TwoFactorAuthenticationRecoveryCodeDisplay.tsx
+#: src/modules/ui/layout/details/components/DetailMessageCard.tsx
 #: src/pages/settings/communications/SettingsWorkspaceCommunicationGroupChannelDetail.tsx
 msgid "Copy"
 msgstr "コピー"
 
 #. js-lingui-id: Qv14oC
-#: src/modules/log-console/components/LogConsoleDetailPanel.tsx
+#: src/modules/ui/layout/details/components/JsonSection.tsx
 msgid "Copy as JSON"
 msgstr "JSON としてコピー"
 
@@ -8576,6 +8598,11 @@ msgstr "検索を実行できませんでした。"
 #: src/modules/object-core/workflows/hooks/useRenameCoreWorkflow.ts
 msgid "Could not save workflow"
 msgstr "ワークフローを保存できませんでした"
+
+#. js-lingui-id: g0DwAz
+#: src/modules/side-panel/pages/start-app-conversation/components/SidePanelStartAppConversationPage.tsx
+msgid "Could not start the conversation"
+msgstr "会話を開始できませんでした"
 
 #. js-lingui-id: p75IO8
 #: src/pages/settings/applications/components/SettingsClaimApplicationSection.tsx
@@ -9382,7 +9409,7 @@ msgstr "現在のサブスクリプションの状態と明細項目"
 #. js-lingui-id: GvB/Ni
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterFieldSelect.tsx
 msgid "Current user"
-msgstr ""
+msgstr "現在のユーザー"
 
 #. js-lingui-id: 6YzXhC
 #: src/modules/settings/admin-panel/config-variables/components/ConfigVariableHelpText.tsx
@@ -9551,7 +9578,7 @@ msgstr "カスタムロール"
 #: src/modules/side-panel/pages/page-layout/components/WidgetVisibilitySettingItem.tsx
 #: src/modules/side-panel/pages/page-layout/components/WidgetVisibilitySettings.tsx
 msgid "Custom rule"
-msgstr ""
+msgstr "カスタムルール"
 
 #. js-lingui-id: 2jzCZZ
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuAddSectionButton.tsx
@@ -10801,6 +10828,7 @@ msgstr "詳細"
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingArrangementDetailsModal.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingArrangementsSection.tsx
 #: src/modules/settings/event-logs/utils/getColumnsForEventLogTable.tsx
+#: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallPageContent.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationFrontComponentSettingsTab.tsx
@@ -10858,7 +10886,7 @@ msgstr "開発インスタンス"
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterFieldSelect.tsx
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.tsx
 msgid "Device"
-msgstr ""
+msgstr "デバイス"
 
 #. js-lingui-id: le4Hch
 #: src/modules/settings/profile/devices/components/SettingsDeviceSessionRowDropdownMenu.tsx
@@ -11200,7 +11228,6 @@ msgid "Don't import events marked as private"
 msgstr "非公開としてマークされたイベントをインポートしない"
 
 #. js-lingui-id: DPfwMq
-#: src/modules/inbox/components/AiChatThreadStatusField.tsx
 #: src/modules/inbox/components/InboxBulkActions.tsx
 #: src/modules/inbox/components/InboxThreadTriageButtons.tsx
 #: src/modules/inbox/constants/InboxChannelNavigationItems.ts
@@ -11312,7 +11339,7 @@ msgid "Draft an email to this company about "
 msgstr "この会社についてのメールを下書きする: "
 
 #. js-lingui-id: DbAw4C
-#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalEmailCard.tsx
+#: src/modules/ai-chat/tool-calls/utils/getProposedToolCallLabel.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsEmailDetail.tsx
 msgid "Draft email"
 msgstr "メールの下書き"
@@ -11672,11 +11699,6 @@ msgstr "上限を編集"
 msgid "Edit link"
 msgstr "リンクを編集"
 
-#. js-lingui-id: WLw62E
-#: src/modules/inbox/components/InboxThreadDetailsDropdown.tsx
-msgid "Edit linked records"
-msgstr "リンクされたレコードを編集"
-
 #. js-lingui-id: pFCxAz
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleAllowsSection.tsx
 msgid "Edit matching {objectLabelPlural}"
@@ -11735,12 +11757,6 @@ msgstr "リレーションを編集"
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
 msgid "Edit rule"
 msgstr "ルールを編集"
-
-#. js-lingui-id: i5BTxr
-#: src/modules/ai-chat/threads/components/AiChatThreadLabelsField.tsx
-#: src/modules/ai-chat/threads/components/AiChatThreadLabelsField.tsx
-msgid "Edit shared labels"
-msgstr "共有ラベルを編集"
 
 #. js-lingui-id: yYBXaf
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverridePanel.tsx
@@ -12101,8 +12117,6 @@ msgid "Empty"
 msgstr "空"
 
 #. js-lingui-id: OMbipf
-#: src/modules/ai-chat/thinking-steps/components/ThinkingToolStepRow.tsx
-#: src/modules/log-console/components/LogConsoleDetailPanel.tsx
 #: src/modules/object-record/record-field/ui/meta-types/display/components/JsonFieldDisplay.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/RawJsonFieldInput.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminChatToolCallPart.tsx
@@ -12110,6 +12124,7 @@ msgstr "空"
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminJobDetailsExpandable.tsx
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminJsonDataIndicatorHealthStatus.tsx
 #: src/modules/settings/event-logs/components/EventLogJsonCell.tsx
+#: src/modules/ui/layout/details/components/JsonSection.tsx
 #: src/modules/workflow/workflow-steps/components/WorkflowRunStepInputDetail.tsx
 #: src/modules/workflow/workflow-steps/components/WorkflowRunStepOutputDetail.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsToolCallRow.tsx
@@ -12120,8 +12135,6 @@ msgid "Empty Array"
 msgstr "空の配列"
 
 #. js-lingui-id: 3hSGoJ
-#: src/modules/ai-chat/thinking-steps/components/ThinkingToolStepRow.tsx
-#: src/modules/log-console/components/LogConsoleDetailPanel.tsx
 #: src/modules/object-record/record-field/ui/meta-types/display/components/JsonFieldDisplay.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/RawJsonFieldInput.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminChatToolCallPart.tsx
@@ -12129,6 +12142,7 @@ msgstr "空の配列"
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminJobDetailsExpandable.tsx
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminJsonDataIndicatorHealthStatus.tsx
 #: src/modules/settings/event-logs/components/EventLogJsonCell.tsx
+#: src/modules/ui/layout/details/components/JsonSection.tsx
 #: src/modules/workflow/workflow-steps/components/WorkflowRunStepInputDetail.tsx
 #: src/modules/workflow/workflow-steps/components/WorkflowRunStepOutputDetail.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsToolCallRow.tsx
@@ -12211,9 +12225,11 @@ msgid "End arrangement"
 msgstr "取り決めを終了"
 
 #. js-lingui-id: IrI9pg
+#: src/modules/object-record/record-field/ui/form-types/components/FormDateRangePicker.tsx
 #: src/modules/settings/admin-panel/health-status/maintenance-mode/components/SettingsAdminMaintenanceMode.tsx
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
 #: src/modules/settings/event-logs/components/EventLogFilters.tsx
+#: src/modules/ui/input/components/internal/date/components/DateRangePicker.tsx
 msgid "End date"
 msgstr "終了日"
 
@@ -12711,6 +12727,7 @@ msgstr "ソフト削除されたレコードの消去"
 #: src/modules/object-core/workflows/components/CoreWorkflowRecentFailedRuns.tsx
 #: src/modules/page-layout/widgets/components/PageLayoutWidgetErrorDisplay.tsx
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringIssuesTable.tsx
+#: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallPageContent.tsx
 #: src/modules/ui/feedback/toast/utils/getLocalizedToastProps.ts
 #: src/modules/validation-rules/components/SettingsValidationRuleForm.tsx
 #: src/modules/validation-rules/components/SettingsValidationRulePreview.tsx
@@ -12917,6 +12934,11 @@ msgstr "欧州連合"
 #: src/modules/settings/ai/components/SettingsAiModelsTable.tsx
 msgid "Evaluation"
 msgstr "評価"
+
+#. js-lingui-id: acLjIx
+#: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
+msgid "event"
+msgstr "event"
 
 #. js-lingui-id: 0pC/y6
 #: src/modules/log-console/constants/LogConsoleSecurityEventColumn.tsx
@@ -13230,8 +13252,6 @@ msgid "Exit import flow"
 msgstr "インポートフローを終了"
 
 #. js-lingui-id: 1A3EXy
-#: src/modules/ai-chat/thinking-steps/components/ThinkingToolStepRow.tsx
-#: src/modules/log-console/components/LogConsoleDetailPanel.tsx
 #: src/modules/object-record/record-field/ui/meta-types/display/components/JsonFieldDisplay.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/RawJsonFieldInput.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminChatToolCallPart.tsx
@@ -13239,6 +13259,7 @@ msgstr "インポートフローを終了"
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminJobDetailsExpandable.tsx
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminJsonDataIndicatorHealthStatus.tsx
 #: src/modules/settings/event-logs/components/EventLogJsonCell.tsx
+#: src/modules/ui/layout/details/components/JsonSection.tsx
 #: src/modules/workflow/workflow-steps/components/WorkflowRunStepInputDetail.tsx
 #: src/modules/workflow/workflow-steps/components/WorkflowRunStepOutputDetail.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsToolCallRow.tsx
@@ -13500,6 +13521,7 @@ msgstr "顔"
 #: src/modules/ai-chat/message-content/components/CodeExecutionDisplay.tsx
 #: src/modules/ai-chat/threads/constants/AiChatThreadReasons.ts
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalOutcome.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 #: src/modules/object-core/agents/utils/getCoreAgentRunStatusLabelAndColor.ts
 #: src/modules/object-core/components/CoreObjectRunsPerDayChart.tsx
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApplicationMonitoringWorkspacesTable.tsx
@@ -13513,6 +13535,7 @@ msgstr "顔"
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringFunctionsTable.tsx
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringVersionsTable.tsx
 #: src/modules/settings/emailing-domains/utils/getEmailingDomainStatusDisplay.ts
+#: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallPageContent.tsx
 #: src/modules/workflow/workflow-diagram/utils/getWorkflowRunStatusTagProps.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsEmailDetail.tsx
 #: src/pages/settings/admin-panel/SettingsAdminInstanceStatus.tsx
@@ -13794,7 +13817,7 @@ msgstr "請求プランの読み込みに失敗しました"
 
 #. js-lingui-id: mvgFp1
 #. placeholder {0}: error.message
-#: src/modules/front-components/components/FrontComponentRenderer.tsx
+#: src/modules/front-components/components/FrontComponentRendererContent.tsx
 msgid "Failed to load front component: {0}"
 msgstr "フロントコンポーネントの読み込みに失敗しました: {0}"
 
@@ -14182,6 +14205,11 @@ msgstr "機能"
 msgid "Features active until"
 msgstr "機能の有効期限"
 
+#. js-lingui-id: vi29BX
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails.tsx
+msgid "Feedback: {feedback}"
+msgstr "フィードバック: {feedback}"
+
 #. js-lingui-id: 2lOBKV
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
 msgid "field"
@@ -14202,6 +14230,11 @@ msgstr "フィールド"
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 msgid "Field"
 msgstr "フィールド"
+
+#. js-lingui-id: BpMv2v
+#: src/modules/object-record/record-field/ui/meta-types/input/components/RichTextFieldEditor.tsx
+msgid "Field \"{fieldName}\" not found"
+msgstr "フィールド \"{fieldName}\" が見つかりません"
 
 #. js-lingui-id: cdSPqd
 #. placeholder {0}: fieldMetadata.name
@@ -14452,6 +14485,7 @@ msgstr "ファイル"
 
 #. js-lingui-id: sER+bs
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
+#: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 msgid "Files"
 msgstr "ファイル"
 
@@ -14614,7 +14648,7 @@ msgstr "設定を開くには、レイアウトの編集を完了してくださ
 #. js-lingui-id: aFsDUw
 #: src/modules/navigation/components/MultiWorkspaceDropdown/MultiWorkspaceDropdownButton.tsx
 msgid "Finish editing the layout to open this menu"
-msgstr ""
+msgstr "このメニューを開くには、レイアウトの編集を完了してください"
 
 #. js-lingui-id: SNdnlf
 #: src/modules/spreadsheet-import/steps/components/ValidationStep/ValidationStep.tsx
@@ -14757,20 +14791,10 @@ msgstr "フォルダー/ラベルのインポート"
 msgid "Folders"
 msgstr "フォルダー"
 
-#. js-lingui-id: 2z3uoE
-#: src/modules/inbox/components/AiChatThreadFollowersField.tsx
-msgid "Follow for me"
-msgstr "自分用にフォロー"
-
 #. js-lingui-id: I7Exsw
 #: src/pages/settings/community/SettingsCommunity.tsx
 msgid "Follow us on X"
 msgstr "X でフォローする"
-
-#. js-lingui-id: y6sq5j
-#: src/modules/inbox/components/AiChatThreadFollowersField.tsx
-msgid "Following"
-msgstr "フォロー中"
 
 #. js-lingui-id: q3il6U
 #: src/modules/advanced-text-editor/utils/getAdvancedTextEditorTypographySettings.ts
@@ -14825,11 +14849,6 @@ msgstr "フォームデータ"
 msgid "Form skipped"
 msgstr "フォームをスキップしました"
 
-#. js-lingui-id: 6vS9Zq
-#: src/modules/ai-chat/tool-calls/components/AiChatFormStatusRenderer.tsx
-msgid "Form submitted"
-msgstr "フォームを送信しました"
-
 #. js-lingui-id: kI1qVD
 #: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
 #: src/modules/side-panel/pages/page-layout/components/__stories__/ChartSettings.stories.tsx
@@ -14882,6 +14901,11 @@ msgstr "数式の通貨"
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Formula fields"
 msgstr "数式フィールド"
+
+#. js-lingui-id: WXHRe0
+#: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldIsUniqueForm.tsx
+msgid "Formula fields cannot be unique"
+msgstr "数式フィールドを一意にすることはできません"
 
 #. js-lingui-id: nm91BR
 #: src/pages/settings/communications/SettingsWorkspaceCommunicationGroupChannelDetail.tsx
@@ -16674,11 +16698,11 @@ msgid "Initial values"
 msgstr "初期値"
 
 #. js-lingui-id: XU5AOg
-#: src/modules/ai-chat/thinking-steps/components/ThinkingToolStepRow.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunDetails.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunsContent.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminChatToolCallPart.tsx
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTestTab.tsx
+#: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallPageContent.tsx
 #: src/modules/side-panel/pages/workflow/step/view-run/components/SidePanelWorkflowRunViewStepContent.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsAiAgentDetail.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsToolCallRow.tsx
@@ -17182,12 +17206,17 @@ msgstr "が以降（同日を含む）"
 #. js-lingui-id: RPm4Rj
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterOperatorLabel.ts
 msgid "Is any of"
-msgstr ""
+msgstr "次のいずれかである"
 
 #. js-lingui-id: NgIlDJ
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Is before"
 msgstr "前である"
+
+#. js-lingui-id: mayM2x
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
+msgid "Is between"
+msgstr "〜の間である"
 
 #. js-lingui-id: Hte7bc
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -17207,7 +17236,7 @@ msgstr "過去にある"
 #. js-lingui-id: T9KiSu
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterOperatorLabel.ts
 msgid "Is none of"
-msgstr ""
+msgstr "次のいずれでもない"
 
 #. js-lingui-id: 5pz6vU
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterOperatorLabel.ts
@@ -17577,11 +17606,6 @@ msgstr "ラベルが必要です"
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
 msgid "Label must contain at least one alphanumeric character"
 msgstr "ラベルには少なくとも1つの英数字を含める必要があります"
-
-#. js-lingui-id: h8DugX
-#: src/modules/ai-chat/threads/components/AiChatThreadLabelsField.tsx
-msgid "Labels"
-msgstr "ラベル"
 
 #. js-lingui-id: HkFcJS
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
@@ -18348,10 +18372,10 @@ msgstr "リンクのラベル"
 msgid "Link Label"
 msgstr "リンクのラベル"
 
-#. js-lingui-id: 8uujEK
-#: src/modules/inbox/components/InboxThreadDetailsDropdown.tsx
-msgid "Link to a record"
-msgstr "レコードにリンク"
+#. js-lingui-id: xip50J
+#: src/modules/side-panel/hooks/useOpenAiChatThreadPageInSidePanel.ts
+msgid "Link to record"
+msgstr "レコードへのリンク"
 
 #. js-lingui-id: roAe2K
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -18360,15 +18384,20 @@ msgstr "レコードにリンク"
 msgid "Link URL"
 msgstr "リンク URL"
 
+#. js-lingui-id: jyIicI
+#: src/modules/side-panel/pages/link-ai-chat-to-records/components/SidePanelLinkAiChatToRecordsResults.tsx
+msgid "Linked"
+msgstr "リンク済み"
+
 #. js-lingui-id: fKQhnY
 #: src/modules/activities/timeline-activities/rows/generic/components/EventRowGenericLinked.tsx
 msgid "linked a {objectLabel}"
 msgstr "{objectLabel} をリンクしました"
 
-#. js-lingui-id: tjNkJN
-#: src/modules/inbox/components/InboxThreadDetailsDropdown.tsx
-msgid "Linked to"
-msgstr "リンク先"
+#. js-lingui-id: r4Q5V+
+#: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
+msgid "Linked records"
+msgstr "リンクされたレコード"
 
 #. js-lingui-id: tVNrrY
 #: src/modules/settings/data-model/constants/SettingsCompositeFieldTypeConfigs.ts
@@ -18675,11 +18704,6 @@ msgstr "ダイアグラムをロック"
 msgid "Log a new deal (company, amount, stage, expected close). Details: "
 msgstr "新しい案件を記録（会社、金額、ステージ、予定クローズ日）。詳細： "
 
-#. js-lingui-id: RV6CK8
-#: src/modules/log-console/components/LogConsoleDetailPanel.tsx
-msgid "Log copied as JSON"
-msgstr "ログを JSON としてコピーしました"
-
 #. js-lingui-id: FgAxTj
 #: src/modules/auth/sign-in-up/components/WorkspaceSelectionFooter.tsx
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownDefaultComponents.tsx
@@ -18816,10 +18840,10 @@ msgstr "ルックアップ列"
 msgid "loop"
 msgstr "ループ"
 
-#. js-lingui-id: UeVuJ/
+#. js-lingui-id: VKHG/4
 #: src/modules/auth/sign-in-up/components/internal/SignInUpTwoFactorAuthenticationVerification.tsx
-msgid "Lost your authenticator? Use a backup or recovery code"
-msgstr "認証アプリを失いましたか？バックアップコードまたは復旧コードを使用"
+msgid "Lost your authenticator?"
+msgstr "認証アプリを紛失しましたか？"
 
 #. js-lingui-id: GpMARg
 #: src/pages/settings/ai/constants/SettingsAiAssistantFaceLabels.ts
@@ -19446,6 +19470,7 @@ msgstr "マージ中..."
 #: src/modules/log-console/constants/LogConsoleApplicationLogColumns.tsx
 #: src/modules/object-core/agents/components/CoreAgentTestForm.tsx
 #: src/modules/settings/event-logs/utils/getColumnsForEventLogTable.tsx
+#: src/modules/side-panel/pages/start-app-conversation/components/SidePanelStartAppConversationPage.tsx
 #: src/modules/validation-rules/components/SettingsValidationRuleForm.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowEditActionSendChatMessage.tsx
 msgid "Message"
@@ -19453,6 +19478,7 @@ msgstr "メッセージ"
 
 #. js-lingui-id: bCYjwr
 #: src/modules/activities/emails/components/ChatThreadComposer.tsx
+#: src/modules/side-panel/pages/start-app-conversation/components/SidePanelStartAppConversationPage.tsx
 msgid "Message {recipientName}"
 msgstr "{recipientName}にメッセージを送る"
 
@@ -19831,6 +19857,11 @@ msgstr "もっと"
 msgid "More ({0})"
 msgstr "その他 ({0})"
 
+#. js-lingui-id: 5iROXL
+#: src/modules/ui/layout/details/components/DetailMessageCard.tsx
+msgid "More ({hiddenMessageStackLineCount})"
+msgstr "もっと見る ({hiddenMessageStackLineCount})"
+
 #. js-lingui-id: f0jmdR
 #: src/modules/page-layout/widgets/field/components/FieldWidgetShowMoreButton.tsx
 msgid "More ({remainingCount})"
@@ -19956,9 +19987,7 @@ msgid "Move to another tab"
 msgstr "別のタブに移動"
 
 #. js-lingui-id: 8+TFzm
-#: src/modules/inbox/components/InboxThreadChannelPicker.tsx
-#: src/modules/inbox/components/InboxThreadChannelPicker.tsx
-#: src/modules/inbox/components/InboxThreadChannelPicker.tsx
+#: src/modules/side-panel/hooks/useOpenAiChatThreadPageInSidePanel.ts
 msgid "Move to channel"
 msgstr "チャンネルに移動"
 
@@ -20409,6 +20438,7 @@ msgstr "新規会社"
 
 #. js-lingui-id: +HY5kX
 #: src/modules/page-layout/widgets/chat-threads/components/WidgetActionChatThreadCreate.tsx
+#: src/modules/side-panel/hooks/useOpenStartAppConversationInSidePanel.ts
 #: src/modules/side-panel/pages/ask-ai/components/SidePanelAskAiNewChatButton.tsx
 msgid "New conversation"
 msgstr "新しい会話"
@@ -20941,9 +20971,14 @@ msgid "No calling code"
 msgstr "国番号なし"
 
 #. js-lingui-id: ydE3k+
-#: src/modules/inbox/components/InboxThreadChannelPicker.tsx
+#: src/modules/side-panel/pages/move-ai-chat-to-channel/components/SidePanelMoveAiChatToChannelPage.tsx
 msgid "No channel"
 msgstr "チャンネルなし"
+
+#. js-lingui-id: BSl94+
+#: src/modules/side-panel/pages/move-ai-chat-to-channel/components/SidePanelMoveAiChatToChannelPage.tsx
+msgid "No channels match your search"
+msgstr "検索に一致するチャンネルはありません"
 
 #. js-lingui-id: GgZThR
 #: src/pages/onboarding/UpgradeFreeTrial.tsx
@@ -21234,11 +21269,6 @@ msgstr "ジョブは削除されませんでした{errorDetails}"
 #: src/modules/settings/admin-panel/health-status/hooks/useRetryJobs.ts
 msgid "No jobs were retried{errorDetails}"
 msgstr "ジョブの再試行は行われませんでした{errorDetails}"
-
-#. js-lingui-id: VkcRtM
-#: src/modules/ai-chat/threads/components/AiChatThreadLabelsField.tsx
-msgid "No labels available"
-msgstr "利用可能なラベルはありません"
 
 #. js-lingui-id: CYafz+
 #: src/modules/settings/translations/components/MetadataTranslationsTable.tsx
@@ -21855,12 +21885,8 @@ msgid "Node settings"
 msgstr "ノード設定"
 
 #. js-lingui-id: EdQY6l
-#: src/modules/ai-chat/threads/components/AiChatThreadLabelsField.tsx
+#: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
 #: src/modules/ai/utils/getAiModelEffortLabel.ts
-#: src/modules/inbox/components/AiChatThreadFollowersField.tsx
-#: src/modules/inbox/components/InboxThreadDetailsDropdown.tsx
-#: src/modules/inbox/components/InboxThreadDetailsDropdown.tsx
-#: src/modules/inbox/components/InboxThreadDetailsDropdown.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownLayoutContent.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownListPinnedFieldContent.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownRecordGroupFieldsContent.tsx
@@ -22002,10 +22028,10 @@ msgstr "録音なし"
 msgid "Not Recorded"
 msgstr "録音なし"
 
-#. js-lingui-id: gnnpkq
+#. js-lingui-id: +05x1/
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
-msgid "Not run: the record changed since it was proposed"
-msgstr "未実行: 提案後にレコードが変更されました"
+msgid "Not run: the record changed"
+msgstr "実行されませんでした: レコードが変更されました"
 
 #. js-lingui-id: MTqQMG
 #: src/modules/settings/emailing-domains/utils/getVerificationRecordGroupStatusDisplay.ts
@@ -22643,7 +22669,6 @@ msgid "Open"
 msgstr "開く"
 
 #. js-lingui-id: zzFeSa
-#: src/modules/inbox/components/AiChatThreadStatusField.tsx
 #: src/modules/inbox/constants/InboxChannelNavigationItems.ts
 #: src/modules/inbox/constants/InboxThreadPresetFilterLabels.ts
 msgctxt "Inbox thread status"
@@ -22675,6 +22700,11 @@ msgstr "ブロック設定を編集するにはメールエディターを開い
 #: src/modules/side-panel/pages/email-block-settings/components/SidePanelEmailPageStylePage.tsx
 msgid "Open an email editor to edit the page style."
 msgstr "メールエディターを開いてページスタイルを編集します。"
+
+#. js-lingui-id: JUmUGI
+#: src/pages/settings/applications/tabs/SettingsApplicationDetailGeneralTab.tsx
+msgid "Open app preferences"
+msgstr "アプリの設定を開く"
 
 #. js-lingui-id: JG4LoU
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldOnClickActionForm.tsx
@@ -22834,6 +22864,11 @@ msgstr "ワークスペース向けの Twenty 公式 ChatGPT 連携を開きま�
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "Open webhook settings"
 msgstr "Webhook設定を開く"
+
+#. js-lingui-id: oL8AXI
+#: src/modules/settings/app-preferences/components/SettingsAppPreferencesGeneralTab.tsx
+msgid "Open workspace settings"
+msgstr "ワークスペース設定を開く"
 
 #. js-lingui-id: OV5wZZ
 #: src/modules/getting-started/components/GettingStartedOpenedSection.tsx
@@ -23190,9 +23225,9 @@ msgstr "Outlook"
 #. js-lingui-id: gh06VD
 #: src/modules/ai-chat/message-content/components/CodeExecutionDisplay.tsx
 #: src/modules/ai-chat/message-content/components/TerminalOutput.tsx
-#: src/modules/ai-chat/thinking-steps/components/ThinkingToolStepRow.tsx
 #: src/modules/logic-functions/components/LogicFunctionExecutionResult.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminChatToolCallPart.tsx
+#: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallPageContent.tsx
 #: src/modules/side-panel/pages/workflow/step/view-run/components/SidePanelWorkflowRunViewStepContent.tsx
 #: src/modules/workflow/components/WorkflowStepExecutionResult.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/AgentOutputSchemaBuilder.tsx
@@ -23413,6 +23448,7 @@ msgid "Parameters"
 msgstr "パラメーター"
 
 #. js-lingui-id: MZHPuB
+#: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
 #: src/modules/side-panel/hooks/useOpenAiChatParticipantsInSidePanel.ts
 #: src/modules/side-panel/pages/ai-chat-participants/components/SidePanelAiChatParticipantsPage.tsx
 msgid "Participants"
@@ -24810,11 +24846,6 @@ msgstr "{target}を読み取り、書き込み、削除する"
 msgid "Read/Edit/Delete permissions"
 msgstr "閲覧/編集/削除の権限"
 
-#. js-lingui-id: +a9H8X
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaForm.tsx
-msgid "Reads related records, so the value is stored and updated in the background a few seconds after they change."
-msgstr "関連レコードを読み取るため、値は保存され、変更後数秒でバックグラウンドで更新されます。"
-
 #. js-lingui-id: VJScHU
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingArrangementDetailsModal.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingArrangementModal.tsx
@@ -24921,6 +24952,7 @@ msgstr "recipient@example.com"
 #: src/modules/activities/emails/components/ChatThreadNewMessage.tsx
 #: src/modules/ai-chat/composer/components/AiChatNewThreadRecipientField.tsx
 #: src/modules/side-panel/pages/send-campaign/components/SendCampaignForm.tsx
+#: src/modules/side-panel/pages/start-app-conversation/components/SidePanelStartAppConversationPage.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsEmailDetail.tsx
 msgid "Recipients"
 msgstr "宛先"
@@ -25126,6 +25158,7 @@ msgstr "レコードレベルのフィルター"
 
 #. js-lingui-id: jdetKb
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails.tsx
 msgid "Record:"
 msgstr "レコード:"
 
@@ -25166,6 +25199,8 @@ msgstr "レコード"
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
 #: src/modules/settings/usage/constants/UsageOperationTypeLabels.ts
+#: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallRecords.tsx
+#: src/modules/side-panel/pages/link-ai-chat-to-records/components/SidePanelLinkAiChatToRecordsResults.tsx
 #: src/modules/workflow/workflow-variables/utils/generate/computeStepOutputSchema.ts
 #: src/modules/workflow/workflow-variables/utils/generate/generateFindRecordsOutputSchema.ts
 #: src/pages/settings/data-model/constants/SettingsObjectTableMetadata.ts
@@ -25749,6 +25784,7 @@ msgstr "更新日"
 
 #. js-lingui-id: M7SqjM
 #: src/modules/inbox/components/InboxThreadTriageButtons.tsx
+#: src/modules/inbox/components/InboxThreadTriageButtons.tsx
 msgid "Reopen"
 msgstr "再開"
 
@@ -25847,6 +25883,11 @@ msgstr "{requestCount}件中{requestNumber}件目のリクエスト"
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/HttpRequestExecutionResult.tsx
 msgid "Request Failed"
 msgstr "リクエスト失敗"
+
+#. js-lingui-id: yYlEZs
+#: src/modules/ai-chat/tool-calls/components/AiChatFormStatusRenderer.tsx
+msgid "Request form"
+msgstr "リクエストフォーム"
 
 #. js-lingui-id: Vhxipp
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
@@ -26434,12 +26475,12 @@ msgstr "ルールが有効化されました。"
 #. js-lingui-id: N/BlR5
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterOptionsDropdown.tsx
 msgid "Rule group options"
-msgstr ""
+msgstr "ルールグループのオプション"
 
 #. js-lingui-id: 9Ggzqm
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterOptionsDropdown.tsx
 msgid "Rule options"
-msgstr ""
+msgstr "ルールのオプション"
 
 #. js-lingui-id: sBTDyi
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
@@ -26986,6 +27027,11 @@ msgstr "ワークスペース名、サブドメイン、またはIDで検索..."
 msgid "Search calendars"
 msgstr "カレンダーを検索"
 
+#. js-lingui-id: zIEXXG
+#: src/modules/side-panel/pages/move-ai-chat-to-channel/components/SidePanelMoveAiChatToChannelPage.tsx
+msgid "Search channels"
+msgstr "チャンネルを検索"
+
 #. js-lingui-id: kYSv2r
 #: src/modules/side-panel/components/SidePanelTopBar.tsx
 msgid "Search chat titles..."
@@ -27145,6 +27191,7 @@ msgstr "検索または質問…"
 #: src/modules/ai-chat/composer/components/AiChatAddMenuRecordsPage.tsx
 #: src/modules/ai-chat/composer/components/AiChatAddMenuRecordsPage.tsx
 #: src/modules/object-record/record-picker/multiple-record-picker/components/MultipleRecordPickerSearchInput.tsx
+#: src/modules/side-panel/pages/link-ai-chat-to-records/components/SidePanelLinkAiChatToRecordsResults.tsx
 msgid "Search records"
 msgstr "レコードを検索"
 
@@ -27172,7 +27219,7 @@ msgstr "リレーションを検索"
 #. js-lingui-id: pzfKRn
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterValueInput.tsx
 msgid "Search roles"
-msgstr ""
+msgstr "役割を検索"
 
 #. js-lingui-id: BlLxpG
 #: src/modules/ai-chat/composer/components/AiChatAddMenuSkillsPage.tsx
@@ -27578,7 +27625,7 @@ msgstr "日付と時刻を選択します"
 #. js-lingui-id: cggcog
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterValueInput.tsx
 msgid "Select a device"
-msgstr ""
+msgstr "デバイスを選択"
 
 #. js-lingui-id: 1YV5aa
 #: src/modules/object-core/filters/components/CoreObjectFilterFieldSelect.tsx
@@ -27615,7 +27662,7 @@ msgstr "既知のプロバイダーを選択するか、カスタムプロバイ
 #. js-lingui-id: E5eC82
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterValueInput.tsx
 msgid "Select a member"
-msgstr ""
+msgstr "メンバーを選択"
 
 #. js-lingui-id: KQtk7u
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemInsertionPreview.tsx
@@ -27782,7 +27829,7 @@ msgstr "一致するフィールドを選択"
 #. js-lingui-id: 76TVV2
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterValueInput.tsx
 msgid "Select members"
-msgstr ""
+msgstr "メンバーを選択"
 
 #. js-lingui-id: ezY8Ut
 #: src/modules/ui/input/components/internal/date/components/DateTimePickerHeader.tsx
@@ -27817,7 +27864,7 @@ msgstr "レコードを選択"
 #. js-lingui-id: 1Ky5Mj
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterValueInput.tsx
 msgid "Select roles"
-msgstr ""
+msgstr "役割を選択"
 
 #. js-lingui-id: 9c44h0
 #: src/modules/object-core/components/CoreObjectTable.tsx
@@ -27888,6 +27935,8 @@ msgid "Select your language and adjust the size of the interface"
 msgstr "言語を選択し、インターフェースのサイズを調整します"
 
 #. js-lingui-id: ylXj1N
+#: src/modules/ai-chat/tool-calls/components/AiChatQuestionAnsweredDetails.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatQuestionAnsweredDetails.tsx
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordContent.tsx
 msgid "Selected"
 msgstr "選択済み"
@@ -27913,6 +27962,7 @@ msgstr "選択範囲"
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalEmailCard.tsx
 #: src/modules/page-layout/widgets/email-thread/components/EmailThreadComposer.tsx
 #: src/modules/side-panel/pages/compose-email/components/SidePanelComposeEmailPage.tsx
+#: src/modules/side-panel/pages/start-app-conversation/components/SidePanelStartAppConversationPage.tsx
 msgid "Send"
 msgstr "送信"
 
@@ -27941,7 +27991,7 @@ msgstr "キャンペーンを送信"
 
 #. js-lingui-id: 65dxv8
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalEmailReviewDeck.tsx
-#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalEmailCard.tsx
+#: src/modules/ai-chat/tool-calls/utils/getProposedToolCallLabel.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsEmailDetail.tsx
 msgid "Send email"
 msgstr "メールを送信"
@@ -28405,12 +28455,6 @@ msgstr "アプリ間で共有されるアカウント"
 msgid "Shared by key, across runs"
 msgstr "キーで共有、実行をまたいで共有"
 
-#. js-lingui-id: 11KprE
-#: src/modules/ai-chat/threads/components/AiChatThreadLabelsField.tsx
-#: src/modules/ai-chat/threads/components/AiChatThreadLabelsField.tsx
-msgid "Shared conversation labels"
-msgstr "共有会話ラベル"
-
 #. js-lingui-id: JTP6zD
 #: src/pages/settings/communications/SettingsWorkspaceCommunicationGroupChannelDetail.tsx
 msgid "Shared email"
@@ -28528,10 +28572,25 @@ msgstr "すべてのアプリケーションを表示"
 msgid "Show all items"
 msgstr "すべての項目を表示"
 
+#. js-lingui-id: JeyNFl
+#: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
+msgid "Show all linked records"
+msgstr "リンクされたすべてのレコードを表示"
+
+#. js-lingui-id: t3igCu
+#: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
+msgid "Show all participants"
+msgstr "すべての参加者を表示"
+
 #. js-lingui-id: AgRM8y
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
 msgid "Show API values"
 msgstr "APIの値を表示"
+
+#. js-lingui-id: BowKyI
+#: src/modules/ai-chat/thinking-steps/components/ThinkingToolStepRow.tsx
+msgid "Show details"
+msgstr "詳細を表示"
 
 #. js-lingui-id: tAUYYP
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationFieldEditor.tsx
@@ -28964,7 +29023,6 @@ msgid "Snooze until {snoozedUntilLabel}"
 msgstr "{snoozedUntilLabel} までスヌーズ"
 
 #. js-lingui-id: rz6s8e
-#: src/modules/inbox/components/AiChatThreadStatusField.tsx
 #: src/modules/inbox/constants/InboxChannelNavigationItems.ts
 #: src/modules/inbox/constants/InboxThreadPresetFilterLabels.ts
 msgid "Snoozed"
@@ -29291,8 +29349,10 @@ msgid "Start a new Organization subscription."
 msgstr "新しい組織サブスクリプションを開始してください。"
 
 #. js-lingui-id: WAjFYI
+#: src/modules/object-record/record-field/ui/form-types/components/FormDateRangePicker.tsx
 #: src/modules/settings/admin-panel/health-status/maintenance-mode/components/SettingsAdminMaintenanceMode.tsx
 #: src/modules/settings/event-logs/components/EventLogFilters.tsx
+#: src/modules/ui/input/components/internal/date/components/DateRangePicker.tsx
 msgid "Start date"
 msgstr "開始日"
 
@@ -29377,7 +29437,6 @@ msgstr "統計"
 
 #. js-lingui-id: uAQUqI
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalRecordReview.tsx
-#: src/modules/inbox/components/AiChatThreadStatusField.tsx
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/log-console/constants/LogConsoleWebhookStatusColumn.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunsContent.tsx
@@ -29396,6 +29455,7 @@ msgstr "統計"
 #: src/modules/settings/components/SettingsDnsRecordsTable.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectValidationRulesSection.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServersTable.tsx
+#: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallPageContent.tsx
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationClaims.tsx
 #: src/pages/settings/admin-panel/SettingsAdminIndicatorHealthStatus.tsx
 #: src/pages/settings/admin-panel/SettingsAdminInstanceStatus.tsx
@@ -29490,6 +29550,12 @@ msgstr "ストレージ"
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldLinksVariantForm.tsx
 msgid "Store the full URL or just the domain"
 msgstr "完全なURLまたはドメインのみを保存"
+
+#. js-lingui-id: gyrwpD
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "Store the value"
+msgstr "値を保存"
 
 #. js-lingui-id: GGiaAW
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
@@ -30670,6 +30736,11 @@ msgstr "PDF は Twenty によって事前に署名され、お客様の法人お
 msgid "The priority record keeps its identity"
 msgstr "優先レコードはその識別情報を保持します"
 
+#. js-lingui-id: cXfCXQ
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails.tsx
+msgid "The record changed since it was proposed, so nothing was run."
+msgstr "提案後にレコードが変更されたため、何も実行されませんでした。"
+
 #. js-lingui-id: Ir4tSJ
 #: src/modules/page-layout/widgets/call-recording/utils/getCallRecordingStatusDisplayConfiguration.ts
 msgid "The recorder is joining the call…"
@@ -31385,7 +31456,7 @@ msgstr "この役割はこれらの{roleTargetDisplayName}に割り当てられ�
 #. js-lingui-id: 0bjsKH
 #: src/modules/side-panel/pages/page-layout/components/WidgetVisibilitySettings.tsx
 msgid "This rule cannot be edited here. Select Everyone to remove it."
-msgstr ""
+msgstr "このルールはここでは編集できません。削除するには「全員」を選択してください。"
 
 #. js-lingui-id: 9IqK24
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
@@ -31815,6 +31886,7 @@ msgstr "レコードが多すぎます。最大 {maxRecordsString} まで許可�
 #. js-lingui-id: LYzbQ2
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
+#: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallPageContent.tsx
 msgid "Tool"
 msgstr "ツール"
 
@@ -31845,11 +31917,6 @@ msgstr "ツールが作成されました"
 #: src/pages/settings/ai/SettingsToolDetail.tsx
 msgid "Tool deleted"
 msgstr "ツールを削除しました"
-
-#. js-lingui-id: RO68oO
-#: src/modules/ai-chat/thinking-steps/components/ThinkingToolStepRow.tsx
-msgid "Tool details: {displayMessage}"
-msgstr "ツールの詳細: {displayMessage}"
 
 #. js-lingui-id: YsAptn
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/WorkflowEditActionMcpTool.tsx
@@ -32555,11 +32622,6 @@ msgstr "予期しない\"{token}\""
 msgid "Unexpected error in cron expression parsing"
 msgstr "cron 式の解析中に予期しないエラーが発生しました"
 
-#. js-lingui-id: 6Y7jUZ
-#: src/modules/inbox/components/AiChatThreadFollowersField.tsx
-msgid "Unfollow for me"
-msgstr "自分のフォローを解除"
-
 #. js-lingui-id: fo0VXg
 #: src/modules/settings/application-monitoring/constants/ApplicationLogSourceLabels.ts
 #: src/modules/settings/applications/components/SettingsApplicationUninstallButton.tsx
@@ -32702,7 +32764,7 @@ msgstr "不明なファイル"
 #. js-lingui-id: rIOkYf
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterValueInput.tsx
 msgid "Unknown member"
-msgstr ""
+msgstr "不明なメンバー"
 
 #. js-lingui-id: num3KD
 #: src/modules/mention/components/MentionRecordChip.tsx
@@ -33148,6 +33210,11 @@ msgstr "{objectLabel} を更新しました"
 #: src/modules/workflow/workflow-variables/utils/generate/generateWaitForEventOutputSchema.ts
 msgid "Updated Fields"
 msgstr "更新されたフィールド"
+
+#. js-lingui-id: FTaApt
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "Updated in the background; other formulas can read it"
+msgstr "バックグラウンドで更新されます。他の数式から読み取れます"
 
 #. js-lingui-id: xuCD/Q
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
@@ -34705,6 +34772,11 @@ msgstr "APIキーの有効期限"
 msgid "When the key will be disabled"
 msgstr "キーが無効になる時期"
 
+#. js-lingui-id: Ouvq7a
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "When the value of this formula is computed"
+msgstr "この数式の値を計算するタイミング"
+
 #. js-lingui-id: kKHjOh
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "When your trial ends, you will be charged {priceLabel}."
@@ -35252,6 +35324,7 @@ msgstr "説明を記入"
 
 #. js-lingui-id: eWlz27
 #: src/modules/activities/emails/components/ChatThreadComposer.tsx
+#: src/modules/side-panel/pages/start-app-conversation/components/SidePanelStartAppConversationPage.tsx
 msgid "Write a message"
 msgstr "メッセージを書く"
 
@@ -35632,11 +35705,6 @@ msgstr "ハンドラーはこのオブジェクトを受け取ります。body �
 #: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
 msgid "Your handler receives this object. The body is empty because GET requests carry no payload."
 msgstr "ハンドラーはこのオブジェクトを受け取ります。GET リクエストはペイロードを持たないため、body は空です。"
-
-#. js-lingui-id: HCqgJ0
-#: src/modules/inbox/components/AiChatThreadStatusField.tsx
-msgid "Your inbox"
-msgstr "あなたの受信トレイ"
 
 #. js-lingui-id: RVi4Cv
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesAppsSection.tsx

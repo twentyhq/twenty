@@ -1423,6 +1423,21 @@ msgstr "Παρουσιάστηκε σφάλμα με τα δεδομένα τη�
 msgid "An error occurred."
 msgstr "Παρουσιάστηκε ένα σφάλμα."
 
+#. js-lingui-id: tu7jLy
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+msgid "An event property references an object that does not exist"
+msgstr "Μια ιδιότητα συμβάντος αναφέρεται σε ένα αντικείμενο που δεν υπάρχει"
+
+#. js-lingui-id: o/4JpS
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+msgid "An event with this name already exists for this application"
+msgstr "Υπάρχει ήδη ένα συμβάν με αυτό το όνομα για αυτήν την εφαρμογή"
+
+#. js-lingui-id: pb8I0K
+#: src/engine/metadata-modules/event-metadata/event-metadata.exception.ts
+msgid "An event with this name already exists for this application."
+msgstr "Υπάρχει ήδη ένα συμβάν με αυτό το όνομα για αυτήν την εφαρμογή."
+
 #. js-lingui-id: CKXJCD
 #: src/engine/core-modules/record-export/__tests__/record-export-exception-filter.spec.ts
 #: src/engine/core-modules/record-export/services/record-export-query.service.ts
@@ -5512,6 +5527,31 @@ msgctxt "fieldMetadata.label"
 msgid "Event ID"
 msgstr "ID Συμβάντος"
 
+#. js-lingui-id: zccZhJ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+msgid "Event label is required"
+msgstr "Απαιτείται ετικέτα συμβάντος"
+
+#. js-lingui-id: WZZzB6
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+msgid "Event name is required"
+msgstr "Απαιτείται όνομα συμβάντος"
+
+#. js-lingui-id: ElR3MZ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+msgid "Event not found"
+msgstr "Το συμβάν δεν βρέθηκε"
+
+#. js-lingui-id: ed1R08
+#: src/engine/metadata-modules/event-metadata/event-metadata.exception.ts
+msgid "Event not found."
+msgstr "Το συμβάν δεν βρέθηκε."
+
 #. js-lingui-id: irEsRo
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -5523,6 +5563,11 @@ msgstr "Συμμετέχοντες Συμβάντος"
 msgctxt "fieldMetadata.label"
 msgid "Event Participants"
 msgstr "Συμμετέχοντες Συμβάντος"
+
+#. js-lingui-id: h6h6j+
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+msgid "Event property \"{propertyName}\" references object \"{objectUniversalIdentifier}\", which was not found"
+msgstr "Η ιδιότητα συμβάντος \"{propertyName}\" αναφέρεται στο αντικείμενο \"{objectUniversalIdentifier}\", το οποίο δεν βρέθηκε"
 
 #. js-lingui-id: lr7Nsq
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
@@ -5544,6 +5589,11 @@ msgstr "Στόχος συμβάντος"
 msgctxt "fieldMetadata.label"
 msgid "Event type"
 msgstr "Τύπος συμβάντος"
+
+#. js-lingui-id: zIUq08
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+msgid "Event with name {name} already exists for this application"
+msgstr "Υπάρχει ήδη συμβάν με το όνομα {name} για αυτήν την εφαρμογή"
 
 #. js-lingui-id: NZy2VR
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
@@ -6174,6 +6224,11 @@ msgstr "Αρχείο"
 #: src/engine/twenty-orm/field-operations/files-field-sync/files-field-sync.ts
 msgid "File {fileId} is already associated with a permanent files field. Please re-upload the file."
 msgstr "Το αρχείο {fileId} είναι ήδη συσχετισμένο με ένα μόνιμο πεδίο αρχείων. Παρακαλούμε μεταφορτώστε ξανά το αρχείο."
+
+#. js-lingui-id: SsAfxz
+#: src/engine/twenty-orm/field-operations/files-field-sync/files-field-sync.ts
+msgid "File {fileId} is listed more than once. Please re-upload the file."
+msgstr "Το αρχείο {fileId} εμφανίζεται περισσότερες από μία φορές. Παρακαλούμε μεταφορτώστε ξανά το αρχείο."
 
 #. js-lingui-id: xiXoMW
 #: src/engine/twenty-orm/field-operations/files-field-sync/files-field-sync.ts
@@ -7366,6 +7421,16 @@ msgstr "Μη έγκυρες διευθύνσεις email: {invalidEmailList}"
 msgid "Invalid email or domain."
 msgstr "Μη έγκυρο email ή domain."
 
+#. js-lingui-id: q96eTT
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+msgid "Invalid event definition"
+msgstr "Μη έγκυρος ορισμός συμβάντος"
+
+#. js-lingui-id: VAifIo
+#: src/engine/metadata-modules/event-metadata/event-metadata.exception.ts
+msgid "Invalid event definition."
+msgstr "Μη έγκυρος ορισμός συμβάντος."
+
 #. js-lingui-id: 8knMLv
 #: src/engine/core-modules/event-logs/emit/event-log-emitter.exception.ts
 msgid "Invalid event input."
@@ -8551,6 +8616,12 @@ msgctxt "fieldMetadata.description"
 msgid "Link position"
 msgstr "Θέση συνδέσμου"
 
+#. js-lingui-id: R/RFcj
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Link to record"
+msgstr "Σύνδεση με εγγραφή"
+
 #. js-lingui-id: sAG9OB
 #: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
 msgctxt "timelineActivityType.label"
@@ -9577,6 +9648,12 @@ msgstr "Το πεδίο σχέσης morph πρέπει να διαθέτει α
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "Move this channel's chats to another channel before deleting it."
 msgstr "Μετακινήστε τις συνομιλίες αυτού του καναλιού σε άλλο κανάλι πριν το διαγράψετε."
+
+#. js-lingui-id: jlx4jc
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Move to channel"
+msgstr "Μετακίνηση σε κανάλι"
 
 #. js-lingui-id: Wu/pkS
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-enum-flat-field-metadata.util.ts
@@ -10820,6 +10897,11 @@ msgstr "Άλλο"
 msgid "Other error"
 msgstr "Άλλο σφάλμα"
 
+#. js-lingui-id: JbkGnr
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
+msgid "Other formulas read this one, so it must stay stored: {readingFormulaFieldNamesText}"
+msgstr "Άλλοι τύποι διαβάζουν αυτόν, επομένως πρέπει να παραμείνει αποθηκευμένος: {readingFormulaFieldNamesText}"
+
 #. js-lingui-id: qxvgIJ
 #: src/engine/core-modules/application/application.service.ts
 msgid "Other workspaces rely on this app's server route, which is served from this workspace. Transfer the app ownership to another workspace where it is installed, or uninstall it from all other workspaces, before uninstalling it here."
@@ -11051,6 +11133,11 @@ msgstr "Τμήματα"
 msgctxt "fieldMetadata.label"
 msgid "Parts"
 msgstr "Τμήματα"
+
+#. js-lingui-id: x5aPy7
+#: src/engine/metadata-modules/event-metadata/event-metadata.exception.ts
+msgid "Pass either the event name or its universal identifier."
+msgstr "Δώστε είτε το όνομα του συμβάντος είτε το καθολικό αναγνωριστικό του."
 
 #. js-lingui-id: /GJDxy
 #: src/engine/core-modules/auth/services/auth.service.ts
@@ -13729,6 +13816,11 @@ msgstr "Οι τυπικές σημαίες δικαιωμάτων δεν μπο�
 msgid "Standard skills cannot be modified."
 msgstr "Οι τυπικές δεξιότητες δεν μπορούν να τροποποιηθούν."
 
+#. js-lingui-id: w3TWxe
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-messaging-provider-validator.service.ts
+msgid "Start conversation logic function \"{startConversationLogicFunctionUniversalIdentifier}\" was not found in this application"
+msgstr "Δεν βρέθηκε η συνάρτηση λογικής έναρξης συνομιλίας \"{startConversationLogicFunctionUniversalIdentifier}\" σε αυτή την εφαρμογή"
+
 #. js-lingui-id: ndAwoq
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -14583,6 +14675,11 @@ msgstr "Ο τομέας δεν ταιριάζει με τον τομέα του 
 msgid "The email content is invalid."
 msgstr "Το περιεχόμενο του email δεν είναι έγκυρο."
 
+#. js-lingui-id: JmTVCB
+#: src/engine/metadata-modules/event-metadata/event-metadata.exception.ts
+msgid "The event properties do not match its definition."
+msgstr "Οι ιδιότητες του συμβάντος δεν αντιστοιχούν στον ορισμό του."
+
 #. js-lingui-id: hY1mx5
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workflow-run-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -14727,6 +14824,11 @@ msgctxt "fieldMetadata.description"
 msgid "The list this campaign was sent to"
 msgstr "Η λίστα στην οποία στάλθηκε αυτή η καμπάνια"
 
+#. js-lingui-id: YCdyu+
+#: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
+msgid "The logic function that checks the connection was not found."
+msgstr "Η λογική συνάρτηση που ελέγχει τη σύνδεση δεν βρέθηκε."
+
 #. js-lingui-id: pSAncm
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "The logic function that completes the connection was not found."
@@ -14751,6 +14853,11 @@ msgstr "Η συνάρτηση λογικής με την οποία αυτός �
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-messaging-provider-validator.service.ts
 msgid "The logic function this messaging provider sends with was not found in its application."
 msgstr "Η λογική συνάρτηση με την οποία στέλνει ο πάροχος μηνυμάτων δεν βρέθηκε στην εφαρμογή του."
+
+#. js-lingui-id: 3Auz53
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-messaging-provider-validator.service.ts
+msgid "The logic function this messaging provider starts conversations with was not found in its application."
+msgstr "Δεν βρέθηκε στην εφαρμογή της η συνάρτηση λογικής με την οποία αυτός ο πάροχος μηνυμάτων ξεκινά συνομιλίες."
 
 #. js-lingui-id: zIwdvk
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
@@ -14918,6 +15025,11 @@ msgstr "Ο πάροχος δεν είναι προσωρινά διαθέσιμ�
 #: src/modules/messaging/message-import-manager/drivers/inbound-email/sources/resend-inbound-email-message-source.service.ts
 msgid "The received email content is no longer available."
 msgstr "Το περιεχόμενο του ληφθέντος email δεν είναι πλέον διαθέσιμο."
+
+#. js-lingui-id: b84VDO
+#: src/engine/api/common/common-query-runners/common-create-one-query-runner.service.ts
+msgid "The record was created, but you do not have permission to see it."
+msgstr "Η εγγραφή δημιουργήθηκε, αλλά δεν έχετε δικαίωμα να τη δείτε."
 
 #. js-lingui-id: dXHirT
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
@@ -15533,7 +15645,7 @@ msgstr "Αυτός ο τομέας είναι ήδη κατειλημμένος.
 #. js-lingui-id: IBjn2S
 #: src/engine/core-modules/public-domain/public-domain.exception.ts
 msgid "This domain is used by Twenty itself and cannot be a public domain."
-msgstr ""
+msgstr "Αυτός ο τομέας χρησιμοποιείται από το ίδιο το Twenty και δεν μπορεί να είναι δημόσιος τομέας."
 
 #. js-lingui-id: Ukfndw
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
@@ -15766,6 +15878,11 @@ msgstr "Αυτό το μέλος δεν έχει ρυθμίσει έλεγχο �
 #: src/engine/metadata-modules/messaging-provider/messaging-provider.exception.ts
 msgid "This message channel cannot send messages."
 msgstr "Αυτό το κανάλι μηνυμάτων δεν μπορεί να στείλει μηνύματα."
+
+#. js-lingui-id: yXQyf9
+#: src/engine/metadata-modules/messaging-provider/messaging-provider.exception.ts
+msgid "This message channel cannot start new conversations."
+msgstr "Αυτό το κανάλι μηνυμάτων δεν μπορεί να ξεκινήσει νέες συνομιλίες."
 
 #. js-lingui-id: Rt42MP
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-messaging-provider-validator.service.ts
@@ -16838,6 +16955,11 @@ msgstr "Άγνωστη ενέργεια δικαιώματος απενεργο�
 #: src/engine/metadata-modules/flat-object-metadata/validators/utils/validate-flat-object-metadata-disabled-object-permission-actions.util.ts
 msgid "Unknown disabled object permission action"
 msgstr "Άγνωστη απενεργοποιημένη ενέργεια δικαιώματος αντικειμένου"
+
+#. js-lingui-id: YCrqll
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
+msgid "Unknown formula evaluation: use QUERY_TIME or STORED"
+msgstr "Άγνωστη αξιολόγηση τύπου: χρησιμοποιήστε QUERY_TIME ή STORED"
 
 #. js-lingui-id: of4ZuG
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
