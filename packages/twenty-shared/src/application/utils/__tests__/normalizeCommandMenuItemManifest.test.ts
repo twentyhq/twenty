@@ -1,6 +1,7 @@
+import { type CommandMenuItemManifest } from '@/application/frontComponentManifestType';
 import { normalizeCommandMenuItemManifest } from '@/application/utils/normalizeCommandMenuItemManifest';
 
-const BASE_MANIFEST = {
+const BASE_MANIFEST: CommandMenuItemManifest = {
   universalIdentifier: 'item',
   label: 'Run',
   frontComponentUniversalIdentifier: 'front-component',
