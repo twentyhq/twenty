@@ -3,7 +3,7 @@ import { paletteColorNumber } from '@/tokens';
 
 type LevelModel = Pick<
   HalftoneModelProps,
-  'modelUrl' | 'settings' | 'geometryOptions'
+  'modelUrl' | 'settings' | 'geometryOptions' | 'initialPose'
 >;
 
 // The /partners Services recipe: blue objects on white; the top level sits
@@ -58,8 +58,10 @@ export const INTEGRATOR_LEVEL_MODELS: readonly LevelModel[] = [
     ),
     // The diamond is about as deep as it is wide: the loader's default would
     // take its height for its thinnest side and lay it down to face the
-    // camera. Kept as modelled, tip down, as the home's diamond is; the
-    // scale target keeps the size the default gave it.
-    geometryOptions: { legacyNormalization: true, scaleTarget: 1.93 },
+    // camera, tip first. Kept as modelled, tip down (as the home's diamond
+    // is), it turns on its own axis; tipped just toward us so its top
+    // catches the light, and as large as the first level's shape.
+    geometryOptions: { legacyNormalization: true, scaleTarget: 2.4 },
+    initialPose: { rotationX: 0.15 },
   },
 ];

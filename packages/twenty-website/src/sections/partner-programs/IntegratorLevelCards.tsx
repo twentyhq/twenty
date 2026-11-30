@@ -203,6 +203,7 @@ export function IntegratorLevelCards({ levels }: IntegratorLevelCardsProps) {
                     >
                       <HalftoneModel
                         geometryOptions={levelModel.geometryOptions}
+                        initialPose={levelModel.initialPose}
                         modelUrl={levelModel.modelUrl}
                         settings={levelModel.settings}
                       />
