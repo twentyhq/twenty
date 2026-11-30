@@ -58,7 +58,7 @@ describe('buildWidgetVisibilityContext', () => {
     });
   });
 
-  it('should expose the target record as a single-record selection', () => {
+  it('should expose the target record as the current record and as a single-record selection', () => {
     const result = buildWidgetVisibilityContext({
       isMobile: false,
       isInSidePanel: false,
@@ -68,6 +68,7 @@ describe('buildWidgetVisibilityContext', () => {
 
     expect(result).toEqual({
       device: 'DESKTOP',
+      currentRecord: { id: 'a', status: 'DRAFT' },
       selectedRecords: [{ id: 'a', status: 'DRAFT' }],
       ...EMPTY_CONDITIONAL_AVAILABILITY_CURRENT_USER_CONTEXT,
     });

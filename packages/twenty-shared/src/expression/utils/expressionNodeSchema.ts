@@ -17,6 +17,7 @@ export const expressionNodeSchema: z.ZodType<ExpressionNode> =
       }),
       z.strictObject({
         type: z.literal('FIELD'),
+        record: z.string().min(1).optional(),
         fieldUniversalIdentifier: z.string().min(1),
         relationFieldUniversalIdentifier: z.string().min(1).optional(),
         subFieldName: z.string().min(1).optional(),

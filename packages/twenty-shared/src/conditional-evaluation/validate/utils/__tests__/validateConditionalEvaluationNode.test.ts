@@ -46,6 +46,7 @@ describe('validateConditionalEvaluationNode', () => {
       ...DEVICE_IS_MOBILE,
       left: {
         type: 'FIELD',
+        record: 'currentRecord',
         fieldUniversalIdentifier: 'stage-universal-identifier',
         subFieldName: 'amountMicros',
       },
@@ -134,6 +135,23 @@ describe('validateConditionalEvaluationNode', () => {
       'a function that is not declared',
       { type: 'FUNCTION_CALL', functionName: 'fooBar', arguments: [] },
       'fooBar',
+    ],
+    [
+      'a record field that does not say which record it reads',
+      {
+        type: 'FIELD',
+        fieldUniversalIdentifier: 'stage-universal-identifier',
+      },
+      'record',
+    ],
+    [
+      'a record field read from a record a widget does not have',
+      {
+        type: 'FIELD',
+        record: 'previousRecord',
+        fieldUniversalIdentifier: 'stage-universal-identifier',
+      },
+      'previousRecord',
     ],
   ])('should refuse %s', (_description, node, name) => {
     expect(

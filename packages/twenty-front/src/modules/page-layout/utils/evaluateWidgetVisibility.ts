@@ -36,12 +36,9 @@ export const evaluateWidgetVisibility = ({
   }
 
   if (!isDefined(conditionalDisplay)) {
-    const [targetRecord] = context.selectedRecords;
-
     return evaluateConditionalEvaluationNode({
       node: conditionalAvailability,
       context,
-      record: targetRecord,
       fields,
     });
   }

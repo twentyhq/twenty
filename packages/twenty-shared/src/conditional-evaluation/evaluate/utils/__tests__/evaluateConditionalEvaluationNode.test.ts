@@ -158,28 +158,49 @@ describe('evaluateConditionalEvaluationNode', () => {
       operator: 'EQUAL',
       left: {
         type: 'FIELD',
+        record: 'currentRecord',
         fieldUniversalIdentifier: 'stage-universal-identifier',
       },
       right: { type: 'LITERAL', value: 'WON' },
     };
 
-    it('should compare a field of the record', () => {
+    it('should compare a field of the current record', () => {
       expect(
         evaluateConditionalEvaluationNode({
           node: STAGE_IS_WON,
-          context: {},
-          record: RECORD,
+          context: { currentRecord: RECORD },
           fields: FIELDS,
         }),
       ).toBe(true);
       expect(
         evaluateConditionalEvaluationNode({
           node: STAGE_IS_WON,
-          context: {},
-          record: { ...RECORD, stage: 'LOST' },
+          context: { currentRecord: { ...RECORD, stage: 'LOST' } },
           fields: FIELDS,
         }),
       ).toBe(false);
+    });
+
+    it('should read the field from the record the node names', () => {
+      expect(
+        evaluateConditionalEvaluationNode({
+          node: {
+            type: 'COMPARISON',
+            operator: 'EQUAL',
+            left: {
+              type: 'FIELD',
+              record: 'selectedRecord',
+              fieldUniversalIdentifier: 'stage-universal-identifier',
+            },
+            right: { type: 'LITERAL', value: 'WON' },
+          },
+          context: {
+            currentRecord: { ...RECORD, stage: 'LOST' },
+            selectedRecord: RECORD,
+          },
+          fields: FIELDS,
+        }),
+      ).toBe(true);
     });
 
     it('should compare a sub field of the record', () => {
@@ -190,13 +211,13 @@ describe('evaluateConditionalEvaluationNode', () => {
             operator: 'GREATER_THAN_OR_EQUAL',
             left: {
               type: 'FIELD',
+              record: 'currentRecord',
               fieldUniversalIdentifier: 'amount-universal-identifier',
               subFieldName: 'amountMicros',
             },
             right: { type: 'LITERAL', value: 1_000_000 },
           },
-          context: {},
-          record: RECORD,
+          context: { currentRecord: RECORD },
           fields: FIELDS,
         }),
       ).toBe(true);
@@ -208,6 +229,7 @@ describe('evaluateConditionalEvaluationNode', () => {
         operator: 'EQUAL',
         left: {
           type: 'FIELD',
+          record: 'currentRecord',
           relationFieldUniversalIdentifier:
             'account-owner-universal-identifier',
           fieldUniversalIdentifier: 'workspace-member-id-universal-identifier',
@@ -218,16 +240,20 @@ describe('evaluateConditionalEvaluationNode', () => {
       expect(
         evaluateConditionalEvaluationNode({
           node,
-          context: { currentWorkspaceMember: { id: 'workspace-member-1' } },
-          record: RECORD,
+          context: {
+            currentRecord: RECORD,
+            currentWorkspaceMember: { id: 'workspace-member-1' },
+          },
           fields: FIELDS,
         }),
       ).toBe(true);
       expect(
         evaluateConditionalEvaluationNode({
           node,
-          context: { currentWorkspaceMember: { id: 'workspace-member-2' } },
-          record: RECORD,
+          context: {
+            currentRecord: RECORD,
+            currentWorkspaceMember: { id: 'workspace-member-2' },
+          },
           fields: FIELDS,
         }),
       ).toBe(false);
@@ -250,8 +276,7 @@ describe('evaluateConditionalEvaluationNode', () => {
             type: 'NOT',
             child: STAGE_IS_WON,
           },
-          context: {},
-          record: RECORD,
+          context: { currentRecord: RECORD },
           fields: [],
         }),
       ).toBe(false);
@@ -265,13 +290,13 @@ describe('evaluateConditionalEvaluationNode', () => {
             operator: 'NOT_EQUAL',
             left: {
               type: 'FIELD',
+              record: 'currentRecord',
               fieldUniversalIdentifier: 'stage-universal-identifier',
               subFieldName: 'constructor',
             },
             right: { type: 'LITERAL', value: 'x' },
           },
-          context: {},
-          record: RECORD,
+          context: { currentRecord: RECORD },
           fields: FIELDS,
         }),
       ).toBe(false);
