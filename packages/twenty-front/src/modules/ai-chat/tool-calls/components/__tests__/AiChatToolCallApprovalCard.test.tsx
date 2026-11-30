@@ -178,6 +178,22 @@ describe('AiChatToolCallApprovalCard', () => {
     expect(screen.getByText('HTTP request')).toBeInTheDocument();
   });
 
+  it('keeps Approve and Reject for a tool without a built-in label', () => {
+    renderCard({
+      proposal: {
+        ...PROPOSAL,
+        toolName: 'mcp__linear__create_issue',
+        toolLabel: 'create_issue',
+      },
+    });
+
+    expect(screen.getByRole('button', { name: 'Approve' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reject' })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'create_issue' }),
+    ).not.toBeInTheDocument();
+  });
+
   it('approves the call with the arguments as the person edited them', async () => {
     const user = userEvent.setup();
     answerAiChatToolCall.mockReturnValue(new Promise(() => {}));
@@ -187,7 +203,7 @@ describe('AiChatToolCallApprovalCard', () => {
     fireEvent.change(screen.getByRole('textbox', { name: 'Arguments' }), {
       target: { value: '{"url":"https://billing.example.com","method":"PUT"}' },
     });
-    await user.click(screen.getByRole('button', { name: 'Approve' }));
+    await user.click(screen.getByRole('button', { name: 'Send request' }));
 
     expect(answerAiChatToolCall).toHaveBeenCalledWith({
       toolCallId: 'call-1',
@@ -197,7 +213,7 @@ describe('AiChatToolCallApprovalCard', () => {
       },
       optimisticToolOutput: undefined,
     });
-    expect(screen.getByRole('button', { name: 'Reject' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Skip' })).toBeDisabled();
   });
 
   it('cannot approve arguments that are not a JSON object', () => {
@@ -207,7 +223,7 @@ describe('AiChatToolCallApprovalCard', () => {
       target: { value: '{"url":' },
     });
 
-    expect(screen.getByRole('button', { name: 'Approve' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Send request' })).toBeDisabled();
     expect(
       screen.getByText('Arguments must be a valid JSON object.'),
     ).toBeInTheDocument();
@@ -220,7 +236,7 @@ describe('AiChatToolCallApprovalCard', () => {
       target: { value: '[]' },
     });
 
-    expect(screen.getByRole('button', { name: 'Approve' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Send request' })).toBeDisabled();
     expect(screen.getByRole('alert')).toHaveTextContent(
       'Arguments must be a valid JSON object.',
     );
@@ -261,7 +277,7 @@ describe('AiChatToolCallApprovalCard', () => {
 
     await user.click(screen.getByRole('button', { name: 'Set first name' }));
     await user.click(screen.getByRole('button', { name: 'Set last name' }));
-    await user.click(screen.getByRole('button', { name: 'Approve' }));
+    await user.click(screen.getByRole('button', { name: 'Create person' }));
 
     expect(answerAiChatToolCall).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -283,7 +299,7 @@ describe('AiChatToolCallApprovalCard', () => {
       screen.queryByRole('button', { name: 'Add feedback' }),
     ).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Reject' }));
+    await user.click(screen.getByRole('button', { name: 'Skip' }));
 
     expect(answerAiChatToolCall).toHaveBeenCalledWith({
       toolCallId: 'call-1',
@@ -329,7 +345,7 @@ describe('AiChatToolCallApprovalCard', () => {
       expect(
         screen.queryByText(argumentsToApprove.checksum),
       ).not.toBeInTheDocument();
-      await user.click(screen.getByRole('button', { name: 'Approve' }));
+      await user.click(screen.getByRole('button', { name: 'Publish' }));
       expect(answerAiChatToolCall).toHaveBeenCalledWith(
         expect.objectContaining({
           response: { decision: 'approve', arguments: argumentsToApprove },
@@ -369,7 +385,7 @@ describe('AiChatToolCallApprovalCard', () => {
       expect(screen.getByRole('alert')).toHaveTextContent(
         'Could not load preview.',
       );
-      expect(screen.getByRole('button', { name: 'Approve' })).toBeDisabled();
+      expect(screen.getByRole('button', { name: 'Publish' })).toBeDisabled();
     },
   );
 
@@ -410,9 +426,9 @@ describe('AiChatToolCallApprovalCard', () => {
         },
       });
 
-      expect(screen.getByRole('button', { name: 'Approve' })).toBeDisabled();
-      expect(screen.getByRole('button', { name: 'Reject' })).toBeEnabled();
-      await userEvent.click(screen.getByRole('button', { name: 'Approve' }));
+      expect(screen.getByRole('button', { name: 'Publish' })).toBeDisabled();
+      expect(screen.getByRole('button', { name: 'Skip' })).toBeEnabled();
+      await userEvent.click(screen.getByRole('button', { name: 'Publish' }));
       expect(answerAiChatToolCall).not.toHaveBeenCalled();
     },
   );
@@ -430,8 +446,8 @@ describe('AiChatToolCallApprovalCard', () => {
     expect(screen.getByRole('alert')).toHaveTextContent(
       'Could not load preview.',
     );
-    expect(screen.getByRole('button', { name: 'Approve' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Reject' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Publish' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Skip' })).toBeEnabled();
     expect(screen.queryByRole('region')).not.toBeInTheDocument();
   });
 
@@ -444,7 +460,7 @@ describe('AiChatToolCallApprovalCard', () => {
         arguments: { draftId: 'current', checksum: 'a'.repeat(64) },
       },
     });
-    await user.click(screen.getByRole('button', { name: 'Approve' }));
+    await user.click(screen.getByRole('button', { name: 'Send request' }));
     expect(answerAiChatToolCall).toHaveBeenCalledTimes(1);
     expect(refreshFrontComponents).not.toHaveBeenCalled();
   });

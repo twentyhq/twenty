@@ -360,7 +360,8 @@ import { AddCheckConnectionLogicFunctionToConnectionProviderFastInstanceCommand 
 import { AddIsBetweenFilterOperandFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1796036542205-add-is-between-filter-operand';
 import { DropViewDeletedAtFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1796044455693-drop-view-deleted-at';
 import { DropAgentChatChannelViewsFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1796044785368-drop-agent-chat-channel-views';
-import { AddAppEventTriggerSettingsToLogicFunctionFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1796047252958-add-app-event-trigger-settings-to-logic-function';
+import { AddApplicationAllowedOutboundHostsFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1796050306510-add-application-allowed-outbound-hosts';
+import { AddAppEventTriggerSettingsToLogicFunctionFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1796055046526-add-app-event-trigger-settings-to-logic-function';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -723,5 +724,6 @@ export const INSTANCE_COMMANDS = [
   AddIsBetweenFilterOperandFastInstanceCommand,
   DropViewDeletedAtFastInstanceCommand,
   DropAgentChatChannelViewsFastInstanceCommand,
+  AddApplicationAllowedOutboundHostsFastInstanceCommand,
   AddAppEventTriggerSettingsToLogicFunctionFastInstanceCommand,
 ];

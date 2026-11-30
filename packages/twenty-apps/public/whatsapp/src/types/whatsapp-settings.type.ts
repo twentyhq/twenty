@@ -6,5 +6,4 @@ export type WhatsappSettings = {
   importPolicy: WhatsappImportPolicy;
   selectedChats: WhatsappSelectedChat[];
   contactAutoCreationPolicy: WhatsappContactAutoCreationPolicy;
-  areChatsMarkedAsRead: boolean;
 };
