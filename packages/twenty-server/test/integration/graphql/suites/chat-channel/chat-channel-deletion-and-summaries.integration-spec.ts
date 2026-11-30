@@ -505,7 +505,6 @@ describe('Chat channel deletion and summaries through the authenticated API', ()
     });
     expect((await getUnreadSummary()).hasUnreadOpenNeedingYou).toBe(false);
 
-    // A chat the member never opened is not theirs to read
     const unopenedThreadId = await createThreadInChannel(channelId);
 
     await simulateNewMessageActivity(unopenedThreadId);

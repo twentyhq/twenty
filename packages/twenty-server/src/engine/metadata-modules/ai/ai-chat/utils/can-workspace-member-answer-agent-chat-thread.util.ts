@@ -2,7 +2,6 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
 
-// Mirrors AGENT_CHAT_CAN_ANSWER_PREDICATE
 export const canWorkspaceMemberAnswerAgentChatThread = ({
   thread,
   workspaceMemberId,

@@ -841,7 +841,6 @@ describe('Chat channel access and triage through the authenticated API', () => {
       snoozedUntil.getTime(),
     );
 
-    // Back with nothing new, it comes back unread for the members who follow it
     const [janeCopy]: { lastReadAt: Date | null }[] =
       await global.testDataSource.query(
         `SELECT "lastReadAt" FROM ${SCHEMA}."agentChatThreadParticipant"

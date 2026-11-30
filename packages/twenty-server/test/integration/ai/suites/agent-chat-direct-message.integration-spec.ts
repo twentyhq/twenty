@@ -638,7 +638,6 @@ describe('Private text direct messages', () => {
 
     expect(await findUnreadMessageCount(APPLE_JANE_ADMIN_ACCESS_TOKEN)).toBe(1);
 
-    // Marked unread, the pair counts from the member's last own message, not from the start
     await sendChatParticipationMessage({ threadId, text: 'Third' });
     await sendChatParticipationMessage({
       threadId,

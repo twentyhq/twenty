@@ -76,7 +76,6 @@ describe('Chat thread participant mentions through the authenticated API', () =>
       unreadOpenThreadCount: before.unreadOpenThreadCount + 1,
       unreadTriageThreadCount: before.unreadTriageThreadCount + 1,
       hasUnreadOpenThread: true,
-      // Shared read only, Jony cannot answer the question
       hasUnreadNeedsInputThread: before.hasUnreadNeedsInputThread,
     });
 

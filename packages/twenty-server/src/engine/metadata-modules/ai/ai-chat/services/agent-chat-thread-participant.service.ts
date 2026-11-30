@@ -122,7 +122,6 @@ const INBOX_ACTION_QUERIES: Record<
        "lastReadAt" = NULL,
        "updatedAt" = ${NEXT_PARTICIPANT_UPDATED_AT}
      RETURNING *`,
-  // Done also reads the chat, so nothing it held keeps counting once filed
   [AgentChatInboxAction.ARCHIVE]: ({ participantTable, threadTable }) =>
     `INSERT INTO ${participantTable} AS participant ("threadId", "workspaceMemberId", "${IS_PRIVATE_COLUMN_NAME}", "archivedAt", "isSubscribed", "lastReadAt")
      SELECT thread.id, $2, true, clock_timestamp(), true, thread."lastActivityAt" FROM ${threadTable} thread WHERE thread.id = $1
@@ -407,8 +406,6 @@ export class AgentChatThreadParticipantService {
     );
   }
 
-  // Assigning someone else marks the chat unread for them; once unassigned
-  // with nothing new since, it goes back to read
   async restoreReadAfterUnassignment({
     workspaceId,
     threadId,

@@ -1,2 +1,1 @@
-// Over alias "thread" with the member as :summaryWorkspaceMemberId; mirrors canWorkspaceMemberAnswerAgentChatThread
 export const AGENT_CHAT_CAN_ANSWER_PREDICATE = `(thread."channelId" IS NOT NULL OR thread."workspaceMemberId" = :summaryWorkspaceMemberId OR thread."assigneeId" = :summaryWorkspaceMemberId OR :summaryWorkspaceMemberId::text = ANY(COALESCE(thread."writerWorkspaceMemberIds", '{}')))`;
