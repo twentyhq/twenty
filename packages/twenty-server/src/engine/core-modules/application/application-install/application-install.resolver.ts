@@ -4,7 +4,7 @@ import {
   UseInterceptors,
   UsePipes,
 } from '@nestjs/common';
-import { Args, Mutation, Query } from '@nestjs/graphql';
+import { Args, Int, Mutation, Query } from '@nestjs/graphql';
 
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
@@ -41,6 +41,7 @@ import { AuthApplication } from 'src/engine/decorators/auth/auth-application.dec
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { AllowSuspendedWorkspace } from 'src/engine/decorators/auth/allow-suspended-workspace.decorator';
 import { WorkspaceMigrationGraphqlApiExceptionInterceptor } from 'src/engine/workspace-manager/workspace-migration/interceptors/workspace-migration-graphql-api-exception.interceptor';
+import { InFlightDeferredWorkspaceOperationsService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/services/in-flight-deferred-workspace-operations.service';
 import { ApplicationTargetGuard } from 'src/engine/guards/application-target.guard';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { type AccessPolicy } from 'src/engine/guards/types/access-policy.type';
@@ -90,6 +91,7 @@ export class ApplicationInstallResolver {
     private readonly marketplaceQueryService: MarketplaceQueryService,
     private readonly applicationLifecycleJobService: ApplicationLifecycleJobService,
     private readonly applicationUninstallRunnerService: ApplicationUninstallRunnerService,
+    private readonly inFlightDeferredWorkspaceOperationsService: InFlightDeferredWorkspaceOperationsService,
   ) {}
 
   @Query(() => [ApplicationDTO])
@@ -304,6 +306,27 @@ export class ApplicationInstallResolver {
   ): Promise<JobStatusDTO | null> {
     return this.applicationLifecycleJobService.findUninstallApplicationJobStatus(
       { universalIdentifier, workspaceId: workspace.id, jobId },
+    );
+  }
+
+  @Query(() => Int)
+  @UseGuards(
+    AccessPolicyGuard(APPLICATION_INSTALL_READ_ACCESS_POLICY),
+    ApplicationTargetGuard,
+  )
+  async findApplicationPendingDeferredOperationCount(
+    @ApplicationTargetArg('universalIdentifier', {
+      kind: 'applicationUniversalIdentifier',
+      requireApplicationRegistrationOwnership: false,
+    })
+    universalIdentifier: string,
+    @AuthWorkspace() workspace: WorkspaceEntity,
+  ): Promise<number> {
+    return this.inFlightDeferredWorkspaceOperationsService.countApplicationOperationsInProgress(
+      {
+        workspaceId: workspace.id,
+        applicationUniversalIdentifier: universalIdentifier,
+      },
     );
   }
 
