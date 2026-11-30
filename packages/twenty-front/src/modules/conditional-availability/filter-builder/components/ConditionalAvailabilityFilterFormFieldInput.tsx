@@ -52,7 +52,7 @@ export const ConditionalAvailabilityFilterFormFieldInput = ({
   return (
     <FormFieldInput
       field={{ type: fieldType, label: '', metadata: { fieldName: '' } }}
-      defaultValue={value ?? null}
+      defaultValue={value}
       onChange={handleValueChange}
       readonly={readonly}
     />

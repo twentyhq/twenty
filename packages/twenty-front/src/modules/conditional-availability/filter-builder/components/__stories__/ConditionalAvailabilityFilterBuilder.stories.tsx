@@ -89,6 +89,12 @@ const EMPLOYEES_FIELD: ExpressionFieldNode = {
   fieldUniversalIdentifier: 'employees-universal-identifier',
 };
 
+const IDEAL_CUSTOMER_PROFILE_FIELD: ExpressionFieldNode = {
+  type: 'FIELD',
+  record: 'currentRecord',
+  fieldUniversalIdentifier: 'ideal-customer-profile-universal-identifier',
+};
+
 const FILTER_FIELDS_WITH_RECORD_FIELDS: ConditionalAvailabilityFilterField[] = [
   ...FILTER_FIELDS,
   {
@@ -123,6 +129,16 @@ const FILTER_FIELDS_WITH_RECORD_FIELDS: ConditionalAvailabilityFilterField[] = [
     sectionLabel: 'Company',
     label: 'Employees',
     Icon: IconUsers,
+    options: [],
+  },
+  {
+    key: 'ideal-customer-profile-universal-identifier',
+    variable: 'currentRecord',
+    field: IDEAL_CUSTOMER_PROFILE_FIELD,
+    fieldType: FieldMetadataType.BOOLEAN,
+    sectionLabel: 'Company',
+    label: 'Ideal customer profile',
+    Icon: IconTag,
     options: [],
   },
 ];
@@ -314,6 +330,35 @@ export const NumberFieldGreaterThanOrEqual: Story = {
       await canvas.findByText('Greater than or equal'),
     ).toBeVisible();
     await expect(await canvas.findByDisplayValue('500')).toBeVisible();
+  },
+};
+
+export const YesOrNoFieldWithoutValue: Story = {
+  args: {
+    instanceId: 'yes-or-no-field-without-value',
+    filterFields: FILTER_FIELDS_WITH_RECORD_FIELDS,
+    defaultValue: {
+      ...EMPTY_FILTER_GROUP,
+      children: [
+        {
+          type: 'filter',
+          id: 'ideal-customer-profile-filter',
+          variable: 'currentRecord',
+          field: IDEAL_CUSTOMER_PROFILE_FIELD,
+          operator: 'is',
+          values: [],
+        },
+      ],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(
+      await canvas.findByText('Ideal customer profile'),
+    ).toBeVisible();
+    await expect(await canvas.findByText('Select a value')).toBeVisible();
+    await expect(canvas.queryByText('False')).toBeNull();
   },
 };
 

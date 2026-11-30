@@ -68,7 +68,7 @@ import { type JsonValue } from 'type-fest';
 
 type FormFieldInputProps = {
   field: Pick<FieldDefinition<FieldMetadata>, 'label' | 'metadata' | 'type'>;
-  defaultValue: JsonValue;
+  defaultValue: JsonValue | undefined;
   onChange: (value: JsonValue) => void;
   onClear?: () => void;
   VariablePicker?: VariablePickerComponent;
