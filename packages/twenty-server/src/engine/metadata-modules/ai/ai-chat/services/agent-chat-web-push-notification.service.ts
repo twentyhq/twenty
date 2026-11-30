@@ -3,6 +3,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import {
   AGENT_CHAT_INBOX_NOTIFICATION_LEVEL,
   type AgentChatInboxState,
+  getAgentChatThreadInboxStatus,
   isAgentChatMentionUnresolved,
 } from 'twenty-shared/ai';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
@@ -309,6 +310,18 @@ export class AgentChatWebPushNotificationService {
       isDefined(thread.deletedAt) ||
       thread.assigneeId !== assigneeWorkspaceMemberId
     ) {
+      return null;
+    }
+
+    const assigneeParticipant = (
+      await this.findParticipants({ workspaceId, threadId: thread.id })
+    ).get(assigneeWorkspaceMemberId);
+    const { isUnread, scope } = getAgentChatThreadInboxStatus({
+      lastActivityAt: thread.lastActivityAt,
+      participant: assigneeParticipant,
+    });
+
+    if (!isUnread || scope !== 'INBOX') {
       return null;
     }
 
