@@ -760,6 +760,11 @@ msgstr "{channelName} is disconnected."
 msgid "{connectedMemberCount, plural, =0 {No members connected} one {Connected by # member} other {Connected by # members}}"
 msgstr "{connectedMemberCount, plural, =0 {No members connected} one {Connected by # member} other {Connected by # members}}"
 
+#. js-lingui-id: +/1b4D
+#: src/modules/settings/applications/utils/getProviderConnectionCheckBanner.ts
+msgid "{connectionName}: {title}"
+msgstr "{connectionName}: {title}"
+
 #. js-lingui-id: 3gdGx+
 #: src/modules/settings/applications/hooks/useConnectApplicationWithApiKey.ts
 msgid "{connectionProviderDisplayName} connected"
@@ -887,6 +892,11 @@ msgstr "{emoji} by {reactors}"
 #: src/pages/settings/admin-panel/SettingsAdminWorkspacesStatus.tsx
 msgid "{failedCount, plural, one {# workspace failed} other {# workspaces failed}}"
 msgstr "{failedCount, plural, one {# workspace failed} other {# workspaces failed}}"
+
+#. js-lingui-id: iNBFMi
+#: src/modules/settings/applications/utils/getProviderConnectionCheckBanner.ts
+msgid "{failingConnectionCount, plural, one {{failingConnectionCount} {providerDisplayName} connection needs action} other {{failingConnectionCount} {providerDisplayName} connections need action}}"
+msgstr "{failingConnectionCount, plural, one {{failingConnectionCount} {providerDisplayName} connection needs action} other {{failingConnectionCount} {providerDisplayName} connections need action}}"
 
 #. js-lingui-id: bPZh8X
 #: src/modules/activities/timeline-activities/rows/main-object/components/EventRowMainObjectUpdated.tsx
