@@ -6,12 +6,19 @@ import { computeTwentyStandardApplicationAllFlatEntityMaps } from 'src/engine/wo
 
 const NOW = '2026-10-07T12:00:00.000Z';
 const SINGLE_SELECTION_CONDITION = 'numberOfSelectedRecords == 1 and ';
-const WORKFLOW_COMMAND_UNIVERSAL_IDENTIFIERS = [
-  '44f19c85-0fd0-482f-a14e-da513c60b1b3',
-  'f85d552a-87a3-4667-99f7-71b47917539c',
-  'e57efc2d-00a2-493a-b76c-f2dabd23a5eb',
-  '92781d24-b875-4282-8cdb-d127f04a5c7d',
-];
+const PREVIOUS_EXPRESSION_BY_UNIVERSAL_IDENTIFIER: Record<string, string> = {
+  '44f19c85-0fd0-482f-a14e-da513c60b1b3':
+    'everyDefined(selectedRecords, "currentVersion.trigger") and everyDefined(selectedRecords, "currentVersion.steps") and every(selectedRecords, "currentVersion.steps.length") and (everyEquals(selectedRecords, "currentVersion.status", "DRAFT") or includesNone(selectedRecords, "statuses", "ACTIVE")) and noneDefined(selectedRecords, "deletedAt")',
+  'f85d552a-87a3-4667-99f7-71b47917539c':
+    'everyDefined(selectedRecords, "currentVersion.trigger") and everyDefined(selectedRecords, "currentVersion.steps") and every(selectedRecords, "currentVersion.steps.length") and ((everyEquals(selectedRecords, "currentVersion.trigger.type", "MANUAL") and noneDefined(selectedRecords, "currentVersion.trigger.settings.objectType")) or everyEquals(selectedRecords, "currentVersion.trigger.type", "WEBHOOK") or everyEquals(selectedRecords, "currentVersion.trigger.type", "CRON")) and noneDefined(selectedRecords, "deletedAt")',
+  'e57efc2d-00a2-493a-b76c-f2dabd23a5eb':
+    'noneDefined(selectedRecords, "deletedAt")',
+  '92781d24-b875-4282-8cdb-d127f04a5c7d':
+    'noneDefined(selectedRecords, "deletedAt")',
+};
+const WORKFLOW_COMMAND_UNIVERSAL_IDENTIFIERS = Object.keys(
+  PREVIOUS_EXPRESSION_BY_UNIVERSAL_IDENTIFIER,
+);
 
 const { allFlatEntityMaps } = computeTwentyStandardApplicationAllFlatEntityMaps(
   {
@@ -36,28 +43,30 @@ const getStandardItem = (universalIdentifier: string): FlatCommandMenuItem => {
   return commandMenuItem;
 };
 
-const withPreviousExpressions = () => {
-  return Object.fromEntries(
-    WORKFLOW_COMMAND_UNIVERSAL_IDENTIFIERS.map((universalIdentifier) => {
-      const standardItem = getStandardItem(universalIdentifier);
+const getPreviousExpression = (universalIdentifier: string) =>
+  PREVIOUS_EXPRESSION_BY_UNIVERSAL_IDENTIFIER[universalIdentifier];
 
-      return [
-        universalIdentifier,
-        {
-          ...standardItem,
-          conditionalAvailabilityExpression:
-            standardItem.conditionalAvailabilityExpression?.replace(
-              SINGLE_SELECTION_CONDITION,
-              '',
-            ) ?? null,
-        },
-      ];
-    }),
+const getNextExpression = (universalIdentifier: string) =>
+  `${SINGLE_SELECTION_CONDITION}${getPreviousExpression(universalIdentifier)}`;
+
+const withExpressions = (
+  getExpression: (universalIdentifier: string) => string | undefined,
+) =>
+  Object.fromEntries(
+    WORKFLOW_COMMAND_UNIVERSAL_IDENTIFIERS.map((universalIdentifier) => [
+      universalIdentifier,
+      {
+        ...getStandardItem(universalIdentifier),
+        conditionalAvailabilityExpression:
+          getExpression(universalIdentifier) ?? null,
+      },
+    ]),
   );
-};
+
+const withPreviousExpressions = () => withExpressions(getPreviousExpression);
 
 describe('buildWorkflowCommandSingleSelectionUpdates', () => {
-  it('moves the workflow commands to the current standard expressions', () => {
+  it('prefixes the workflow commands with the single selection condition', () => {
     const updates = buildWorkflowCommandSingleSelectionUpdates({
       flatCommandMenuItemsByUniversalIdentifier: withPreviousExpressions(),
       now: NOW,
@@ -67,8 +76,7 @@ describe('buildWorkflowCommandSingleSelectionUpdates', () => {
     expect(updates).toHaveLength(WORKFLOW_COMMAND_UNIVERSAL_IDENTIFIERS.length);
     for (const update of updates) {
       expect(update.conditionalAvailabilityExpression).toBe(
-        getStandardItem(update.universalIdentifier)
-          .conditionalAvailabilityExpression,
+        getNextExpression(update.universalIdentifier),
       );
       expect(update.updatedAt).toBe(NOW);
     }
@@ -104,16 +112,9 @@ describe('buildWorkflowCommandSingleSelectionUpdates', () => {
   });
 
   it('restores the previous expressions on down', () => {
-    const standardItems = Object.fromEntries(
-      WORKFLOW_COMMAND_UNIVERSAL_IDENTIFIERS.map((universalIdentifier) => [
-        universalIdentifier,
-        getStandardItem(universalIdentifier),
-      ]),
-    );
-    const previousItems = withPreviousExpressions();
-
     const updates = buildWorkflowCommandSingleSelectionUpdates({
-      flatCommandMenuItemsByUniversalIdentifier: standardItems,
+      flatCommandMenuItemsByUniversalIdentifier:
+        withExpressions(getNextExpression),
       now: NOW,
       direction: 'down',
     });
@@ -121,8 +122,7 @@ describe('buildWorkflowCommandSingleSelectionUpdates', () => {
     expect(updates).toHaveLength(WORKFLOW_COMMAND_UNIVERSAL_IDENTIFIERS.length);
     for (const update of updates) {
       expect(update.conditionalAvailabilityExpression).toBe(
-        previousItems[update.universalIdentifier]
-          ?.conditionalAvailabilityExpression,
+        getPreviousExpression(update.universalIdentifier),
       );
     }
   });

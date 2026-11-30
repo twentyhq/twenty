@@ -21,6 +21,7 @@ import {
   type WorkflowAction,
   type WorkflowEmptyAction,
   type WorkflowTrigger,
+  type WorkflowStatus,
   type WorkflowVersionStatus,
 } from '@/workflow/types/Workflow';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -173,7 +174,7 @@ const renderWorkflowCommands = ({
   commands?: CommandMenuItemDefinition[];
   pageType?: ContextStorePageType;
   currentVersionStatus?: WorkflowVersionStatus;
-  statuses?: WorkflowVersionStatus[];
+  statuses?: WorkflowStatus[];
   trigger?: WorkflowTrigger | null;
   versions?: { id: string; status: WorkflowVersionStatus }[];
   lastPublishedVersionId?: string;
@@ -335,7 +336,7 @@ describe('workflow header commands follow the version on screen', () => {
     hasActiveVersion = true,
   }: {
     pageType: ContextStorePageType;
-    currentVersionStatus: WorkflowVersionStatus;
+    currentVersionStatus: WorkflowStatus;
     readOnlyVersionIdOnScreen?: string;
     hasActiveVersion?: boolean;
   }) =>
@@ -344,9 +345,10 @@ describe('workflow header commands follow the version on screen', () => {
       commands: VERSION_COMMANDS,
       pageType,
       currentVersionStatus,
-      statuses: hasActiveVersion
-        ? ['ACTIVE', 'ARCHIVED', currentVersionStatus]
-        : ['DEACTIVATED', 'ARCHIVED', currentVersionStatus],
+      statuses: [
+        hasActiveVersion ? 'ACTIVE' : 'DEACTIVATED',
+        currentVersionStatus,
+      ],
       trigger: { type: 'MANUAL', settings: { outputSchema: {} } },
       steps: [buildEmptyStep({ id: 'first' })],
       versions: [
