@@ -13,6 +13,8 @@ import {
   CALL_RECORDER_EVERYONE_LEFT_TIMEOUT_SECONDS_APP_VARIABLE_UNIVERSAL_IDENTIFIER,
   CALL_RECORDER_FOLLOW_UP_ACTIONS_ENABLED_APP_VARIABLE_UNIVERSAL_IDENTIFIER,
   CALL_RECORDER_JOIN_EARLY_MINUTES_APP_VARIABLE_UNIVERSAL_IDENTIFIER,
+  CALL_RECORDER_MEMBER_FOLLOW_UP_EMAILS_ENABLED_APP_VARIABLE_UNIVERSAL_IDENTIFIER,
+  CALL_RECORDER_MEMBER_FOLLOW_UP_TASKS_ENABLED_APP_VARIABLE_UNIVERSAL_IDENTIFIER,
   CALL_RECORDER_MEMBER_INBOX_RECAPS_ENABLED_APP_VARIABLE_UNIVERSAL_IDENTIFIER,
   CALL_RECORDER_MEMBER_RECORDING_PREFERENCE_APP_VARIABLE_UNIVERSAL_IDENTIFIER,
   CALL_RECORDER_NAME_APP_VARIABLE_UNIVERSAL_IDENTIFIER,
@@ -30,6 +32,8 @@ import { CALL_RECORDER_EVERYONE_LEFT_TIMEOUT_SECONDS } from 'src/logic-functions
 import { CALL_RECORDER_EVERYONE_LEFT_TIMEOUT_SECONDS_ENV_VAR_NAME } from 'src/logic-functions/constants/call-recorder-everyone-left-timeout-seconds-env-var-name';
 import { CALL_RECORDER_FOLLOW_UP_ACTIONS_ENABLED_ENV_VAR_NAME } from 'src/logic-functions/constants/call-recorder-follow-up-actions-enabled-env-var-name';
 import { CALL_RECORDER_JOIN_EARLY_MINUTES_ENV_VAR_NAME } from 'src/logic-functions/constants/call-recorder-join-early-minutes-env-var-name';
+import { CALL_RECORDER_MEMBER_FOLLOW_UP_EMAILS_ENABLED_ENV_VAR_NAME } from 'src/logic-functions/constants/call-recorder-member-follow-up-emails-enabled-env-var-name';
+import { CALL_RECORDER_MEMBER_FOLLOW_UP_TASKS_ENABLED_ENV_VAR_NAME } from 'src/logic-functions/constants/call-recorder-member-follow-up-tasks-enabled-env-var-name';
 import { CALL_RECORDER_MEMBER_INBOX_RECAPS_ENABLED_ENV_VAR_NAME } from 'src/logic-functions/constants/call-recorder-member-inbox-recaps-enabled-env-var-name';
 import { CALL_RECORDER_MEMBER_RECORDING_PREFERENCE_ENV_VAR_NAME } from 'src/logic-functions/constants/call-recorder-member-recording-preference-env-var-name';
 import { CALL_RECORDER_NAME_ENV_VAR_NAME } from 'src/logic-functions/constants/call-recorder-name-env-var-name';
@@ -57,6 +61,7 @@ import { DEFAULT_CALL_RECORDER_STYLE } from 'src/logic-functions/constants/defau
 import { DEFAULT_CALL_RECORDER_SUMMARY_ENABLED } from 'src/logic-functions/constants/default-call-recorder-summary-enabled';
 import { DEFAULT_CALL_RECORDER_TRANSCRIPT_PROVIDER } from 'src/logic-functions/constants/default-call-recorder-transcript-provider';
 import { DEFAULT_CALL_RECORDER_USE_WORKSPACE_LOGO } from 'src/logic-functions/constants/default-call-recorder-use-workspace-logo';
+import { DEFAULT_MEMBER_FOLLOW_UP_ACTIONS_ENABLED } from 'src/logic-functions/constants/default-member-follow-up-actions-enabled';
 import { DEFAULT_MEMBER_INBOX_RECAPS_ENABLED } from 'src/logic-functions/constants/default-member-inbox-recaps-enabled';
 import { DEFAULT_MEMBER_RECORDING_PREFERENCE } from 'src/logic-functions/constants/default-member-recording-preference';
 import { DEFAULT_RECALL_REGION } from 'src/logic-functions/constants/default-recall-region';
@@ -117,6 +122,28 @@ export default defineApplication({
       type: FieldType.BOOLEAN,
       scope: 'USER',
       value: DEFAULT_MEMBER_INBOX_RECAPS_ENABLED,
+    },
+    [CALL_RECORDER_MEMBER_FOLLOW_UP_EMAILS_ENABLED_ENV_VAR_NAME]: {
+      universalIdentifier:
+        CALL_RECORDER_MEMBER_FOLLOW_UP_EMAILS_ENABLED_APP_VARIABLE_UNIVERSAL_IDENTIFIER,
+      label: 'Follow-up emails',
+      description:
+        'Suggest emails to the attendees in your recaps, sent only once you approve them.',
+      isSecret: false,
+      type: FieldType.BOOLEAN,
+      scope: 'USER',
+      value: DEFAULT_MEMBER_FOLLOW_UP_ACTIONS_ENABLED,
+    },
+    [CALL_RECORDER_MEMBER_FOLLOW_UP_TASKS_ENABLED_ENV_VAR_NAME]: {
+      universalIdentifier:
+        CALL_RECORDER_MEMBER_FOLLOW_UP_TASKS_ENABLED_APP_VARIABLE_UNIVERSAL_IDENTIFIER,
+      label: 'Follow-up tasks',
+      description:
+        'Suggest tasks in your recaps, created only once you approve them.',
+      isSecret: false,
+      type: FieldType.BOOLEAN,
+      scope: 'USER',
+      value: DEFAULT_MEMBER_FOLLOW_UP_ACTIONS_ENABLED,
     },
     [CALL_RECORDER_NAME_ENV_VAR_NAME]: {
       universalIdentifier: CALL_RECORDER_NAME_APP_VARIABLE_UNIVERSAL_IDENTIFIER,
@@ -211,7 +238,7 @@ export default defineApplication({
         CALL_RECORDER_FOLLOW_UP_ACTIONS_ENABLED_APP_VARIABLE_UNIVERSAL_IDENTIFIER,
       label: 'Follow-up actions',
       description:
-        'Whether inbox recaps end on follow-up actions, such as emails, that an AI agent plans from the call for each member to approve. Uses AI credits.',
+        'Whether inbox recaps end on follow-up actions, such as emails and tasks, that an AI agent plans from the call for each member to approve. Set to false to avoid AI credit usage.',
       isSecret: false,
       type: FieldType.BOOLEAN,
       value: DEFAULT_CALL_RECORDER_FOLLOW_UP_ACTIONS_ENABLED,

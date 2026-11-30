@@ -128,6 +128,7 @@ const seed = ({
   calendarOwnerWorkspaceMemberIds = ['member-1', 'member-2'],
   attendeeWorkspaceMemberIds = [],
   recapsValueByWorkspaceMemberId = {},
+  followUpEmailsValueByWorkspaceMemberId = {},
   calendarEventTitle = 'Weekly sync',
 }: {
   isInboxEnabled?: boolean;
@@ -135,6 +136,7 @@ const seed = ({
   calendarOwnerWorkspaceMemberIds?: string[];
   attendeeWorkspaceMemberIds?: string[];
   recapsValueByWorkspaceMemberId?: Record<string, string>;
+  followUpEmailsValueByWorkspaceMemberId?: Record<string, string>;
   calendarEventTitle?: string;
 } = {}) => {
   const workspaceMemberIds = [
@@ -250,16 +252,27 @@ const seed = ({
         (workspaceMemberId) => ({
           userWorkspaceId: buildUserWorkspaceId(workspaceMemberId),
           workspaceMemberId,
-          variables: isUndefined(
-            recapsValueByWorkspaceMemberId[workspaceMemberId],
-          )
-            ? []
-            : [
-                {
-                  key: 'CALL_RECORDER_MEMBER_INBOX_RECAPS_ENABLED',
-                  value: recapsValueByWorkspaceMemberId[workspaceMemberId],
-                },
-              ],
+          variables: [
+            ...(isUndefined(recapsValueByWorkspaceMemberId[workspaceMemberId])
+              ? []
+              : [
+                  {
+                    key: 'CALL_RECORDER_MEMBER_INBOX_RECAPS_ENABLED',
+                    value: recapsValueByWorkspaceMemberId[workspaceMemberId],
+                  },
+                ]),
+            ...(isUndefined(
+              followUpEmailsValueByWorkspaceMemberId[workspaceMemberId],
+            )
+              ? []
+              : [
+                  {
+                    key: 'CALL_RECORDER_MEMBER_FOLLOW_UP_EMAILS_ENABLED',
+                    value:
+                      followUpEmailsValueByWorkspaceMemberId[workspaceMemberId],
+                  },
+                ]),
+          ],
         }),
       ),
     };
@@ -276,7 +289,6 @@ describe('post-call-recording-to-inbox logic function', () => {
       updateCallRecording: { id: 'call-recording-1' },
     });
     runAgentMock.mockResolvedValue(buildPlannerResult([]));
-    vi.stubEnv('CALL_RECORDER_FOLLOW_UP_ACTIONS_ENABLED', 'true');
   });
 
   afterEach(() => {
@@ -560,6 +572,49 @@ describe('post-call-recording-to-inbox logic function', () => {
     expect(sendInboxMessageMock).toHaveBeenLastCalledWith(
       expect.not.objectContaining({ toolCalls: expect.anything() }),
     );
+  });
+
+  it('offers no email to a member who turned follow-up emails off', async () => {
+    seed({
+      callRecording: {
+        ...CALL_RECORDING,
+        followUpPlan: {
+          status: 'PLANNED',
+          proposalsByWorkspaceMemberId: {
+            'member-1': [SEND_PRICING_PROPOSAL.input],
+          },
+          droppedActionCount: 0,
+        },
+      },
+      calendarOwnerWorkspaceMemberIds: ['member-1'],
+      recapsValueByWorkspaceMemberId: { 'member-1': 'true' },
+      followUpEmailsValueByWorkspaceMemberId: { 'member-1': 'false' },
+    });
+
+    await postCallRecordingToInboxHandler(buildSummaryUpdateEvent());
+
+    expect(sendInboxMessageMock).toHaveBeenLastCalledWith(
+      expect.not.objectContaining({ toolCalls: expect.anything() }),
+    );
+  });
+
+  it('does not offer the planner a tool that no member wants', async () => {
+    seed({
+      calendarOwnerWorkspaceMemberIds: ['member-1'],
+      recapsValueByWorkspaceMemberId: { 'member-1': 'true' },
+      followUpEmailsValueByWorkspaceMemberId: { 'member-1': 'false' },
+    });
+
+    await postCallRecordingToInboxHandler(buildSummaryUpdateEvent());
+
+    expect(runAgentMock).not.toHaveBeenCalled();
+    expect(mutationMock).toHaveBeenCalledWith({
+      updateCallRecording: expect.objectContaining({
+        __args: expect.objectContaining({
+          data: { followUpPlan: { status: 'SKIPPED', reason: 'no-tools' } },
+        }),
+      }),
+    });
   });
 
   it('plans nothing when no member gets a recap', async () => {

@@ -40,6 +40,7 @@ const plan = (recipientWorkspaceMemberIds = RECIPIENT_WORKSPACE_MEMBER_IDS) =>
     recipientWorkspaceMemberIds,
     notesMarkdown: '## Gist\nAna wants the pricing.',
     transcript: TRANSCRIPT,
+    isToolEnabled: () => true,
   });
 
 const answer = (response: string) => ({

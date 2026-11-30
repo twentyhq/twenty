@@ -14,10 +14,12 @@ import { getCalendarOwnerWorkspaceMemberIds } from 'src/logic-functions/domain/g
 import { getWorkspaceMemberIdsWithInboxRecaps } from 'src/logic-functions/domain/get-workspace-member-ids-with-inbox-recaps.util';
 import { isCallRecordingCreatedByCallRecorder } from 'src/logic-functions/domain/is-call-recording-created-by-call-recorder.util';
 import { isCallRecordingSummaryAvailable } from 'src/logic-functions/domain/is-call-recording-summary-available.util';
+import { isFollowUpToolEnabledForMember } from 'src/logic-functions/domain/is-follow-up-tool-enabled-for-member.util';
 import { getCallRecordingFollowUpPlan } from 'src/logic-functions/flows/get-call-recording-follow-up-plan.util';
 import { type CalendarEventRecord } from 'src/logic-functions/types/calendar-event-record.type';
 import { type CallRecordingFollowUpPlan } from 'src/logic-functions/types/call-recording-follow-up-plan.type';
 import { type FollowUpProposal } from 'src/logic-functions/types/follow-up-proposal.type';
+import { type MemberApplicationVariables } from 'src/logic-functions/types/member-application-variables.type';
 import { createCoreApiClientRunningAsApplication } from 'src/logic-functions/utils/create-core-api-client-running-as-application.util';
 import { fetchWithRateLimitRetry } from 'src/logic-functions/utils/fetch-with-rate-limit-retry.util';
 import { isCallRecorderFollowUpActionsEnabled } from 'src/logic-functions/utils/is-call-recorder-follow-up-actions-enabled.util';
@@ -39,15 +41,22 @@ type PostCallRecordingToInboxResult =
       skippedWorkspaceMemberCount: number;
     };
 
+// Read at send time so a retry follows settings changed since the plan was made.
 const getFollowUpProposals = ({
   followUpPlan,
   workspaceMemberId,
+  memberVariables,
 }: {
   followUpPlan: CallRecordingFollowUpPlan | undefined;
   workspaceMemberId: string;
+  memberVariables: MemberApplicationVariables['variables'];
 }): FollowUpProposal[] =>
   followUpPlan?.status === 'PLANNED'
-    ? (followUpPlan.proposalsByWorkspaceMemberId[workspaceMemberId] ?? [])
+    ? (
+        followUpPlan.proposalsByWorkspaceMemberId[workspaceMemberId] ?? []
+      ).filter(({ toolName }) =>
+        isFollowUpToolEnabledForMember({ toolName, memberVariables }),
+      )
     : [];
 
 const buildRecordingReadyMessageKey = (workspaceMemberId: string): string =>
@@ -91,11 +100,13 @@ const getFollowUpPlanForRecaps = async ({
   summaryMarkdown,
   calendarEvent,
   recapWorkspaceMemberIds,
+  isToolEnabled,
 }: {
   callRecording: { id: string; followUpPlan: unknown };
   summaryMarkdown: string;
   calendarEvent: CalendarEventRecord;
   recapWorkspaceMemberIds: string[];
+  isToolEnabled: (toolName: string) => boolean;
 }): Promise<CallRecordingFollowUpPlan | undefined> => {
   if (
     !isCallRecorderFollowUpActionsEnabled() ||
@@ -116,6 +127,7 @@ const getFollowUpPlanForRecaps = async ({
     summaryMarkdown,
     calendarEvent,
     recipientWorkspaceMemberIds: new Set(recapWorkspaceMemberIds),
+    isToolEnabled,
   });
 };
 
@@ -198,11 +210,26 @@ export const postCallRecordingToInbox = async ({
         workspaceMemberIds: recordingReadyWorkspaceMemberIds,
       })
     : { skippedWorkspaceMemberIds: [], failedSends: [] };
+  const memberVariablesByWorkspaceMemberId = new Map(
+    memberApplicationVariables.map(({ workspaceMemberId, variables }) => [
+      workspaceMemberId,
+      variables,
+    ]),
+  );
+  const getMemberVariables = (workspaceMemberId: string) =>
+    memberVariablesByWorkspaceMemberId.get(workspaceMemberId) ?? [];
   const followUpPlan = await getFollowUpPlanForRecaps({
     callRecording,
     summaryMarkdown,
     calendarEvent,
     recapWorkspaceMemberIds,
+    isToolEnabled: (toolName) =>
+      recapWorkspaceMemberIds.some((workspaceMemberId) =>
+        isFollowUpToolEnabledForMember({
+          toolName,
+          memberVariables: getMemberVariables(workspaceMemberId),
+        }),
+      ),
   });
   const recapResult = await sendInboxMessageToEachMember({
     workspaceMemberIds: recapWorkspaceMemberIds,
@@ -215,6 +242,7 @@ export const postCallRecordingToInbox = async ({
         followUpProposals: getFollowUpProposals({
           followUpPlan,
           workspaceMemberId,
+          memberVariables: getMemberVariables(workspaceMemberId),
         }),
       }),
   });

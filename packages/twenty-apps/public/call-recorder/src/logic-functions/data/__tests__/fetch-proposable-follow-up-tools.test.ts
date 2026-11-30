@@ -105,7 +105,12 @@ describe('fetchProposableFollowUpTools', () => {
     });
 
     expect(
-      (await fetchProposableFollowUpTools(client)).map(({ name }) => name),
+      (
+        await fetchProposableFollowUpTools({
+          client,
+          isToolEnabled: () => true,
+        })
+      ).map(({ name }) => name),
     ).toEqual(['create_one_task', 'send_email']);
   });
 
@@ -115,7 +120,9 @@ describe('fetchProposableFollowUpTools', () => {
       inputSchemaByToolName: { send_email: SEND_EMAIL_TOOL.inputSchema },
     });
 
-    expect(await fetchProposableFollowUpTools(client)).toEqual([
+    expect(
+      await fetchProposableFollowUpTools({ client, isToolEnabled: () => true }),
+    ).toEqual([
       expect.objectContaining({
         name: 'send_email',
         inputSchema: SEND_EMAIL_TOOL.inputSchema,
@@ -140,7 +147,33 @@ describe('fetchProposableFollowUpTools', () => {
     });
 
     expect(
-      (await fetchProposableFollowUpTools(client)).map(({ name }) => name),
+      (
+        await fetchProposableFollowUpTools({
+          client,
+          isToolEnabled: () => true,
+        })
+      ).map(({ name }) => name),
+    ).toEqual(['create_one_task']);
+  });
+
+  it('leaves out the tools no member wants', async () => {
+    const client = buildClient({
+      toolIndex: [
+        buildRecordToolEntry({ name: 'create_one_task', objectName: 'task' }),
+      ],
+      inputSchemaByToolName: {
+        create_one_task: CREATE_ONE_TASK_TOOL.inputSchema,
+        send_email: SEND_EMAIL_TOOL.inputSchema,
+      },
+    });
+
+    expect(
+      (
+        await fetchProposableFollowUpTools({
+          client,
+          isToolEnabled: (toolName) => toolName !== 'send_email',
+        })
+      ).map(({ name }) => name),
     ).toEqual(['create_one_task']);
   });
 
@@ -163,7 +196,9 @@ describe('fetchProposableFollowUpTools', () => {
       schemaQueriesInFlight,
     });
 
-    expect(await fetchProposableFollowUpTools(client)).toHaveLength(12);
+    expect(
+      await fetchProposableFollowUpTools({ client, isToolEnabled: () => true }),
+    ).toHaveLength(12);
     expect(schemaQueriesInFlight.max).toBe(5);
   });
 });

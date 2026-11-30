@@ -65,9 +65,13 @@ const fetchProposableFollowUpTool = async ({
   return isDefined(buildFollowUpToolArgumentsSchema(tool)) ? tool : undefined;
 };
 
-export const fetchProposableFollowUpTools = async (
-  client: Pick<MetadataApiClient, 'query'>,
-): Promise<ProposableFollowUpTool[]> => {
+export const fetchProposableFollowUpTools = async ({
+  client,
+  isToolEnabled,
+}: {
+  client: Pick<MetadataApiClient, 'query'>;
+  isToolEnabled: (toolName: string) => boolean;
+}): Promise<ProposableFollowUpTool[]> => {
   const [{ getToolIndex }, { objects }] = await Promise.all([
     client.query({
       getToolIndex: {
@@ -90,15 +94,19 @@ export const fetchProposableFollowUpTools = async (
   const systemObjectNames = new Set(
     objects.edges.map(({ node }) => node.nameSingular),
   );
-  const indexedCandidates = getToolIndex.filter((entry) =>
-    isProposable({ entry, systemObjectNames }),
+  const indexedCandidates = getToolIndex.filter(
+    (entry) =>
+      isProposable({ entry, systemObjectNames }) && isToolEnabled(entry.name),
+  );
+  const isEmailToolIndexed = indexedCandidates.some(
+    ({ name }) => name === SEND_EMAIL_TOOL_NAME,
   );
   // An app may propose an email without the email tool in its own index.
-  const candidates = indexedCandidates.some(
-    ({ name }) => name === SEND_EMAIL_TOOL_NAME,
-  )
-    ? indexedCandidates
-    : [...indexedCandidates, SEND_EMAIL_TOOL_FALLBACK_ENTRY];
+  const shouldAddEmailTool =
+    isToolEnabled(SEND_EMAIL_TOOL_NAME) && !isEmailToolIndexed;
+  const candidates = shouldAddEmailTool
+    ? [...indexedCandidates, SEND_EMAIL_TOOL_FALLBACK_ENTRY]
+    : indexedCandidates;
 
   const tools: ProposableFollowUpTool[] = [];
 

@@ -19,6 +19,7 @@ export const planCallRecordingFollowUps = async ({
   recipientWorkspaceMemberIds,
   notesMarkdown,
   transcript,
+  isToolEnabled,
 }: {
   metadataClient: Pick<MetadataApiClient, 'query'>;
   title?: string;
@@ -27,13 +28,17 @@ export const planCallRecordingFollowUps = async ({
   recipientWorkspaceMemberIds: ReadonlySet<string>;
   notesMarkdown: string;
   transcript: unknown;
+  isToolEnabled: (toolName: string) => boolean;
 }): Promise<CallRecordingFollowUpPlan> => {
   if (recipientWorkspaceMemberIds.size === 0) {
     return { status: 'SKIPPED', reason: 'no-recipients' };
   }
 
   try {
-    const tools = await fetchProposableFollowUpTools(metadataClient);
+    const tools = await fetchProposableFollowUpTools({
+      client: metadataClient,
+      isToolEnabled,
+    });
 
     if (tools.length === 0) {
       return { status: 'SKIPPED', reason: 'no-tools' };

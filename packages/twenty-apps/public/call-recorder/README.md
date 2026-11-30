@@ -55,8 +55,10 @@ approve it, with their own access and email account, and they can edit or
 discard it first. An agent plans these once per recording from the transcript
 and the notes, and the app keeps only the actions it can check. When none are
 planned, a recap with action items offers to prepare the follow-up instead.
-Follow-up actions start off: turn on **Follow-up actions** in the app
-settings, which needs **AI summaries** on, to plan them for the workspace.
+Each member can turn follow-up emails and tasks off for their own recaps,
+under the recaps setting, and the **Follow-up actions** switch in the app
+settings, which needs **AI summaries** on, turns them off for the whole
+workspace.
 
 ## 👥 Calls on record pages
 

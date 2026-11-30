@@ -79,6 +79,7 @@ const getPlan = ({
       startsAt: '2026-11-27T10:00:00.000Z',
     },
     recipientWorkspaceMemberIds: new Set([ALEX_WORKSPACE_MEMBER_ID]),
+    isToolEnabled: () => true,
   });
 
 describe('getCallRecordingFollowUpPlan', () => {

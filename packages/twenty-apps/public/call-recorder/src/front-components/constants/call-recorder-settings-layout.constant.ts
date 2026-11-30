@@ -101,7 +101,7 @@ export const CALL_RECORDER_FOLLOW_UP_ACTIONS_ENABLED_ROW = {
   variableKey: CALL_RECORDER_FOLLOW_UP_ACTIONS_ENABLED_ENV_VAR_NAME,
   title: 'Follow-up actions',
   description:
-    'End inbox recaps on follow-up actions to approve. Uses AI credits.',
+    'End inbox recaps on emails and tasks to approve. Uses AI credits.',
   Icon: IconListCheck,
 };
 

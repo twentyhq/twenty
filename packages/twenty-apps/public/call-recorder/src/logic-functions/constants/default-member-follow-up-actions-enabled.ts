@@ -1,0 +1,1 @@
+export const DEFAULT_MEMBER_FOLLOW_UP_ACTIONS_ENABLED = true;

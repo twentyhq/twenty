@@ -21,6 +21,7 @@ type GetCallRecordingFollowUpPlanInput = {
   summaryMarkdown: string;
   calendarEvent: Pick<CalendarEventRecord, 'id' | 'title' | 'startsAt'>;
   recipientWorkspaceMemberIds: ReadonlySet<string>;
+  isToolEnabled: (toolName: string) => boolean;
 };
 
 const planFollowUps = async ({
@@ -30,6 +31,7 @@ const planFollowUps = async ({
   summaryMarkdown,
   calendarEvent,
   recipientWorkspaceMemberIds,
+  isToolEnabled,
 }: Omit<
   GetCallRecordingFollowUpPlanInput,
   'savedFollowUpPlan'
@@ -48,6 +50,7 @@ const planFollowUps = async ({
       recipientWorkspaceMemberIds,
       notesMarkdown: summaryMarkdown,
       transcript: callRecording?.transcript,
+      isToolEnabled,
     });
   } catch (error) {
     return {
