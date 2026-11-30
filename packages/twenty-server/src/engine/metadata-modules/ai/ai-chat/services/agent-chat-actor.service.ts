@@ -79,7 +79,7 @@ export class AgentChatActorService {
     }
     const sentBy =
       message ??
-      (isDefined(turnId) && !isDefined(messageId)
+      (isDefined(turnId)
         ? await this.findTurnStarter({ workspaceId, threadId, turnId })
         : null);
     const ownerWorkspaceMemberId = await this.loadThreadOwnerWorkspaceMemberId({
@@ -118,14 +118,13 @@ export class AgentChatActorService {
     const turn = await this.turns.findOne(workspaceId, {
       where: { id: turnId, threadId },
     });
-    const workspaceMemberId = turn?.createdBy?.workspaceMemberId;
 
-    if (!isDefined(turn) || !isDefined(workspaceMemberId)) {
+    if (!isDefined(turn?.createdBy?.workspaceMemberId)) {
       return null;
     }
 
     return {
-      senderWorkspaceMemberId: workspaceMemberId,
+      senderWorkspaceMemberId: turn.createdBy.workspaceMemberId,
       senderApplicationId: turn.createdBy.context?.applicationId ?? null,
     };
   }

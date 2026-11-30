@@ -76,7 +76,7 @@ export class ToolCallAnswerResolver {
       workspace,
     });
 
-    if (isDefined(streamId) && isDefined(turnId)) {
+    if (isDefined(streamId)) {
       tagAiChatStreamScope({
         streamId,
         turnId,

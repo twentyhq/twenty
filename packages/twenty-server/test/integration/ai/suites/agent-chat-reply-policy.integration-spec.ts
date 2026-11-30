@@ -138,7 +138,7 @@ describe('Assistant reply selection with stored conversation participants', () =
     messageId,
   }: {
     threadId: string;
-    messageId: string;
+    messageId?: string;
   }) =>
     context.replyExecutionPolicyService.shouldExecute({
       threadId,
@@ -521,22 +521,30 @@ describe('Assistant reply selection with stored conversation participants', () =
     expect(models.evaluate).not.toHaveBeenCalled();
   });
 
-  it('executes a turn without a member message, such as an answer resuming the agent, under Never', async () => {
+  it('executes a turn without a member message, such as an answer resuming the agent, unless the mode is Never', async () => {
     models.enableEvaluation();
     const threadId = await createGroup();
 
     await context.setAssistantModes({
+      aiChatInboxAssistantMode: AiChatAssistantMode.MENTION_ONLY,
+    });
+    await expect(shouldExecute({ threadId })).resolves.toBe(true);
+    await context.setAssistantModes({
+      aiChatInboxAssistantMode: AiChatAssistantMode.NEVER,
+    });
+    await expect(shouldExecute({ threadId })).resolves.toBe(false);
+    expect(models.evaluate).not.toHaveBeenCalled();
+  });
+
+  it('executes a turn without a member message in an Ada-only chat under both Never settings', async () => {
+    const threadId = await context.createThread();
+
+    await context.setAssistantModes({
+      aiChatDirectMessageAssistantMode: AiChatAssistantMode.NEVER,
       aiChatInboxAssistantMode: AiChatAssistantMode.NEVER,
     });
 
-    await expect(
-      context.replyExecutionPolicyService.shouldExecute({
-        threadId,
-        workspaceId: context.workspaceId,
-        userWorkspaceId: context.userWorkspaceId,
-      }),
-    ).resolves.toBe(true);
-    expect(models.evaluate).not.toHaveBeenCalled();
+    await expect(shouldExecute({ threadId })).resolves.toBe(true);
   });
 
   it('executes a message saved before reply contexts unless the mode is Never', async () => {
