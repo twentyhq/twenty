@@ -100,13 +100,11 @@ export const AiChatToolCallApprovalStatusRenderer = ({
   const decider = currentWorkspaceMembers.find(
     (member) => member.id === result.decidedByWorkspaceMemberId,
   );
-  const deciderName = isDefined(decider)
-    ? getWorkspaceMemberNameOrEmail(decider)
-    : '';
-  const isDecidedByTeammate =
-    isDefined(decider) &&
-    decider.id !== currentWorkspaceMember?.id &&
-    isNonEmptyString(deciderName);
+  const teammateDeciderName =
+    isDefined(decider) && decider.id !== currentWorkspaceMember?.id
+      ? getWorkspaceMemberNameOrEmail(decider)
+      : undefined;
+  const isDecidedByTeammate = isNonEmptyString(teammateDeciderName);
 
   if (isDecidedApprovalStatus(status)) {
     const hasFailed = IS_FAILURE_BY_DECIDED_APPROVAL_STATUS[status];
@@ -114,12 +112,14 @@ export const AiChatToolCallApprovalStatusRenderer = ({
       DecidedApprovalStatus,
       string | undefined
     > = {
-      approved: isDecidedByTeammate ? t`Approved by ${deciderName}` : undefined,
+      approved: isDecidedByTeammate
+        ? t`Approved by ${teammateDeciderName}`
+        : undefined,
       rejected: isDecidedByTeammate
-        ? t`Rejected by ${deciderName}`
+        ? t`Rejected by ${teammateDeciderName}`
         : t`Rejected`,
       failed: isDecidedByTeammate
-        ? t`Failed, approved by ${deciderName}`
+        ? t`Failed, approved by ${teammateDeciderName}`
         : t`Failed`,
       conflict: t`Not run: the record changed`,
     };
@@ -157,7 +157,7 @@ export const AiChatToolCallApprovalStatusRenderer = ({
   > = {
     pending: t`Waiting for your approval`,
     queued: isDecidedByTeammate
-      ? t`Approved by ${deciderName}, runs once every request is answered`
+      ? t`Approved by ${teammateDeciderName}, runs once every request is answered`
       : t`Approved, runs once every request is answered`,
     running: t`Running...`,
     skipped: t`Cancelled`,
