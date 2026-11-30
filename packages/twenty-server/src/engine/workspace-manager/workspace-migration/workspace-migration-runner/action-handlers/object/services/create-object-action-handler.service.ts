@@ -244,7 +244,10 @@ export class CreateObjectActionHandlerService extends WorkspaceMigrationRunnerAc
   private shouldDeferPrivateRecordIndex({
     shouldDeferActions,
     flatAction: { flatEntity: flatObjectMetadata },
-  }: WorkspaceMigrationActionRunnerContext<FlatCreateObjectAction>): boolean {
+  }: Pick<
+    WorkspaceMigrationActionRunnerContext<FlatCreateObjectAction>,
+    'shouldDeferActions' | 'flatAction'
+  >): boolean {
     if (!shouldDeferActions) {
       return false;
     }

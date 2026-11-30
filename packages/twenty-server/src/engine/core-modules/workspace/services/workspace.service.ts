@@ -1569,7 +1569,9 @@ export class WorkspaceService {
     workspaceId: string,
   ): Promise<void> {
     try {
-      await this.preInstalledAppsService.enqueueInstallOnWorkspace(workspaceId);
+      await this.preInstalledAppsService.enqueueInstallOnWorkspace({
+        workspaceId,
+      });
     } catch (error) {
       this.logger.error(
         `Non-critical: failed to enqueue pre-installed apps installation for workspace ${workspaceId}`,

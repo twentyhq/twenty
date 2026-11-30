@@ -1,7 +1,10 @@
 import { Logger } from '@nestjs/common';
 
 import {
+  INSTALL_PRE_INSTALLED_APPS_INITIAL_WAIT_DELAY_MILLISECONDS,
   INSTALL_PRE_INSTALLED_APPS_JOB_NAME,
+  INSTALL_PRE_INSTALLED_APPS_MAX_DEFERRED_OPERATIONS_WAIT_ATTEMPTS,
+  INSTALL_PRE_INSTALLED_APPS_MAX_WAIT_DELAY_MILLISECONDS,
   type InstallPreInstalledAppsJobData,
 } from 'src/engine/core-modules/application/pre-installed-apps/jobs/install-pre-installed-apps.job-constants';
 import { PreInstalledAppsService } from 'src/engine/core-modules/application/pre-installed-apps/pre-installed-apps.service';
@@ -20,11 +23,31 @@ export class InstallPreInstalledAppsJob {
   ) {}
 
   @Process(INSTALL_PRE_INSTALLED_APPS_JOB_NAME)
-  async handle({ workspaceId }: InstallPreInstalledAppsJobData): Promise<void> {
-    // Workspace activation defers index builds; installing now would be refused and rolled back, so let the queue retry.
-    await this.inFlightDeferredWorkspaceOperationsService.throwIfSchemaAffectingOperationsAreInProgress(
-      workspaceId,
-    );
+  async handle({
+    workspaceId,
+    deferredOperationsWaitAttempt = 0,
+  }: InstallPreInstalledAppsJobData): Promise<void> {
+    // An install refused mid-way rolls back, so wait for activation's deferred schema work without using failure retries.
+    const shouldWaitForDeferredOperations =
+      deferredOperationsWaitAttempt <
+        INSTALL_PRE_INSTALLED_APPS_MAX_DEFERRED_OPERATIONS_WAIT_ATTEMPTS &&
+      (await this.inFlightDeferredWorkspaceOperationsService.hasSchemaAffectingOperationsInProgress(
+        workspaceId,
+      ));
+
+    if (shouldWaitForDeferredOperations) {
+      await this.preInstalledAppsService.enqueueInstallOnWorkspace({
+        workspaceId,
+        deferredOperationsWaitAttempt: deferredOperationsWaitAttempt + 1,
+        delayMilliseconds: Math.min(
+          INSTALL_PRE_INSTALLED_APPS_INITIAL_WAIT_DELAY_MILLISECONDS *
+            2 ** deferredOperationsWaitAttempt,
+          INSTALL_PRE_INSTALLED_APPS_MAX_WAIT_DELAY_MILLISECONDS,
+        ),
+      });
+
+      return;
+    }
 
     this.logger.log(
       `Installing pre-installed apps on workspace ${workspaceId}`,
