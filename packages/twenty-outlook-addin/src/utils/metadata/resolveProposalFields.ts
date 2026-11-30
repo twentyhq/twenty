@@ -1,3 +1,4 @@
+import { isDefined } from 'twenty-shared/utils';
 import { type ObjectMetadata } from '../../types/ObjectMetadata';
 import { type ProposalField } from '../../types/ProposalField';
 import { findRelationField } from './findRelationField';
@@ -23,11 +24,10 @@ const resolveField = async ({
     ({ name }) => name === field.name,
   );
 
-  if (metadataField !== undefined) {
-    const optionLabels =
-      metadataField.options !== null
-        ? formatOptionValues(field.rawValue, metadataField.options)
-        : null;
+  if (isDefined(metadataField)) {
+    const optionLabels = isDefined(metadataField.options)
+      ? formatOptionValues(field.rawValue, metadataField.options)
+      : null;
 
     return {
       ...field,
@@ -43,14 +43,11 @@ const resolveField = async ({
       relationField?.relation?.targetObjectMetadata.nameSingular,
   );
 
-  if (relationField === undefined) {
+  if (!isDefined(relationField)) {
     return field;
   }
 
-  if (
-    targetObjectMetadata === undefined ||
-    typeof field.rawValue !== 'string'
-  ) {
+  if (!isDefined(targetObjectMetadata) || typeof field.rawValue !== 'string') {
     return { ...field, label: relationField.label };
   }
 
@@ -81,7 +78,7 @@ export const resolveProposalFields = ({
     ({ nameSingular }) => nameSingular === objectName,
   );
 
-  if (objectMetadata === undefined) {
+  if (!isDefined(objectMetadata)) {
     return Promise.resolve(fields);
   }
 

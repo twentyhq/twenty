@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { MainButton } from 'twenty-ui/components/input';
 import { IconArrowUpRight } from 'twenty-ui/icon';
 import { Field, Input } from 'twenty-ui/primitives/input';
+import { isDefined } from 'twenty-shared/utils';
 
 import { i18n } from '../shared/i18n';
 import { doNotTranslate } from '../shared/utils/doNotTranslate';
@@ -59,7 +60,7 @@ export const ConnectWorkspace = ({
             : i18n._('Connect to Twenty')}
         </MainButton>
       </form>
-      {errorMessage !== null && (
+      {isDefined(errorMessage) && (
         <p className="error-message" role="alert">
           {errorMessage}
         </p>

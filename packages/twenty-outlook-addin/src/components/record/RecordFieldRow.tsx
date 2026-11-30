@@ -1,3 +1,4 @@
+import { isDefined } from 'twenty-shared/utils';
 import { type RecordFieldValue } from '../../types/RecordDetails';
 import { type RecordSummary } from '../../types/RecordSummary';
 import { FieldIcon } from './FieldIcon';
@@ -18,7 +19,7 @@ export const RecordFieldRow = ({
       <span>{field.label}</span>
     </div>
     <div className="record-field-value">
-      {field.linkedRecord === null ? (
+      {!isDefined(field.linkedRecord) ? (
         field.value
       ) : (
         <RecordChip record={field.linkedRecord} onOpen={onOpenRecord} />

@@ -2,6 +2,7 @@ import {
   FIND_COMPANIES_BY_DOMAIN_QUERY,
   FIND_PEOPLE_BY_EMAIL_QUERY,
 } from '../../constants/AGENT_CHAT_DOCUMENTS';
+import { isDefined } from 'twenty-shared/utils';
 import { type ContactMatches } from '../../types/ContactMatches';
 import { type ObjectMetadata } from '../../types/ObjectMetadata';
 import { type RecordSummary } from '../../types/RecordSummary';
@@ -29,7 +30,7 @@ const queryRecords = async ({
   objectMetadata: ObjectMetadata | undefined;
   isMatch: (record: Record<string, unknown>) => boolean;
 }): Promise<RecordSummary[]> => {
-  if (objectMetadata === undefined) {
+  if (!isDefined(objectMetadata)) {
     return [];
   }
 
@@ -65,7 +66,7 @@ export const findContactMatches = async (
         ],
       },
     }),
-    domain === null
+    !isDefined(domain)
       ? Promise.resolve([])
       : queryRecords({
           query: FIND_COMPANIES_BY_DOMAIN_QUERY,

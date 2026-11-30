@@ -7,6 +7,7 @@ import {
   isAgentChatTurnEndEvent,
 } from 'twenty-shared/ai';
 import { type UIMessageChunk } from 'ai';
+import { isDefined } from 'twenty-shared/utils';
 
 import { AGENT_CHAT_MODEL_ID } from '../constants/AGENT_CHAT_MODEL_ID';
 import { FIRST_EVENT_TIMEOUT_MS } from '../constants/FIRST_EVENT_TIMEOUT_MS';
@@ -46,7 +47,7 @@ export const useAgentChat = () => {
   const refreshSavedMessages = useCallback(async () => {
     const threadId = threadIdRef.current;
 
-    if (threadId === null) {
+    if (!isDefined(threadId)) {
       return;
     }
 
@@ -81,12 +82,12 @@ export const useAgentChat = () => {
     (event: AgentChatSubscriptionEvent) => {
       const eventErrorMessage = getAgentChatEventErrorMessage(event);
 
-      if (eventErrorMessage !== null) {
+      if (isDefined(eventErrorMessage)) {
         setErrorMessage(eventErrorMessage);
       }
 
       if (event.type === 'stream-chunk') {
-        if (liveStreamRef.current === null) {
+        if (!isDefined(liveStreamRef.current)) {
           liveStreamRef.current = createLiveMessageStream(setLiveMessage);
           setStatus('replying');
         }
@@ -171,13 +172,12 @@ export const useAgentChat = () => {
     [handleEvent, handleSubscriptionFailure],
   );
 
-  // Reconnects a thread whose subscription dropped, and starts one for the first message
   const ensureSubscribedThread = useCallback(async (): Promise<string> => {
     const threadId = threadIdRef.current ?? (await createChatThread());
 
     threadIdRef.current = threadId;
 
-    if (unsubscribeRef.current === null) {
+    if (!isDefined(unsubscribeRef.current)) {
       await subscribeToThread(threadId);
     }
 
@@ -207,7 +207,7 @@ export const useAgentChat = () => {
         const openEmail = await readOpenEmail();
         const threadId = await ensureSubscribedThread();
         const isNewEmailContext =
-          openEmail !== null && openEmail.id !== contextEmailIdRef.current;
+          isDefined(openEmail) && openEmail.id !== contextEmailIdRef.current;
 
         await sendChatMessage({
           threadId,
@@ -238,7 +238,7 @@ export const useAgentChat = () => {
     async (toolCallId: string, response: ToolCallApprovalResponse) => {
       const threadId = threadIdRef.current;
 
-      if (threadId === null || status !== 'idle') {
+      if (!isDefined(threadId) || status !== 'idle') {
         return;
       }
 
@@ -262,7 +262,7 @@ export const useAgentChat = () => {
             return currentStatus;
           }
 
-          return streamId === null ? 'idle' : 'replying';
+          return !isDefined(streamId) ? 'idle' : 'replying';
         });
       } catch (error) {
         setErrorMessage(getErrorMessage(error));

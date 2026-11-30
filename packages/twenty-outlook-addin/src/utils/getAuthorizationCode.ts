@@ -1,3 +1,4 @@
+import { isDefined } from 'twenty-shared/utils';
 import { i18n } from '../shared/i18n';
 import { type AuthorizationResponse } from '../types/AuthorizationResponse';
 import { type OAuthDiscovery } from '../types/OAuthDiscovery';
@@ -20,13 +21,13 @@ export const getAuthorizationCode = ({
   // RFC 9207 mix-up defense: the code must come from the issuer we started with
   const isIssuerRequired =
     discovery.authorization_response_iss_parameter_supported === true ||
-    response.issuer !== null;
+    isDefined(response.issuer);
 
   if (isIssuerRequired && response.issuer !== discovery.issuer) {
     throw new Error(i18n._('Twenty returned a different OAuth issuer.'));
   }
 
-  if (response.error !== null || response.code === null) {
+  if (isDefined(response.error) || !isDefined(response.code)) {
     throw new Error(i18n._('Twenty connection was canceled.'));
   }
 

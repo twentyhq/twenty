@@ -7,6 +7,7 @@ import {
   IconX,
 } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
+import { isDefined } from 'twenty-shared/utils';
 
 import { i18n } from '../../shared/i18n';
 import { useResolvedProposalFields } from '../../hooks/useResolvedProposalFields';
@@ -21,7 +22,6 @@ type ToolCallApprovalCardProps = {
 const getOutcome = (status: ProposeToolCallToolResult['status']) => {
   switch (status) {
     case 'approved':
-      return { icon: <IconCheck size={14} />, label: i18n._('Approved') };
     case 'running':
       return { icon: <IconCheck size={14} />, label: i18n._('Approved') };
     case 'rejected':
@@ -49,7 +49,7 @@ export const ToolCallApprovalCard = ({
   const outcome = getOutcome(status);
   const fields = useResolvedProposalFields(proposal);
 
-  if (outcome !== null) {
+  if (isDefined(outcome)) {
     return (
       <div className="approval-outcome" data-status={status}>
         <div className="approval-outcome-line">

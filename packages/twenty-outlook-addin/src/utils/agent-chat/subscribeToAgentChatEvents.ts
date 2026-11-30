@@ -1,6 +1,6 @@
 import { createClient } from 'graphql-sse';
 import { type AgentChatSubscriptionEvent } from 'twenty-shared/ai';
-import { isDefined } from 'twenty-ui/utilities';
+import { isDefined } from 'twenty-shared/utils';
 
 import { AGENT_CHAT_EVENT_SUBSCRIPTION } from '../../constants/AGENT_CHAT_DOCUMENTS';
 import { type GraphqlError } from '../../types/GraphqlError';

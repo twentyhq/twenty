@@ -1,4 +1,5 @@
 import { type ExtendedUIMessage } from 'twenty-shared/ai';
+import { isDefined } from 'twenty-shared/utils';
 
 // The live reply is saved under the same id while it streams, so it replaces its saved copy
 export const getDisplayedMessages = ({
@@ -12,16 +13,15 @@ export const getDisplayedMessages = ({
 }): ExtendedUIMessage[] => {
   const savedIds = new Set(savedMessages.map(({ id }) => id));
 
-  const visibleSavedMessages =
-    liveMessage === null
-      ? savedMessages
-      : savedMessages.filter(({ id }) => id !== liveMessage.id);
+  const visibleSavedMessages = !isDefined(liveMessage)
+    ? savedMessages
+    : savedMessages.filter(({ id }) => id !== liveMessage.id);
 
   return [
     ...visibleSavedMessages,
-    ...(pendingUserMessage !== null && !savedIds.has(pendingUserMessage.id)
+    ...(isDefined(pendingUserMessage) && !savedIds.has(pendingUserMessage.id)
       ? [pendingUserMessage]
       : []),
-    ...(liveMessage !== null ? [liveMessage] : []),
+    ...(isDefined(liveMessage) ? [liveMessage] : []),
   ];
 };

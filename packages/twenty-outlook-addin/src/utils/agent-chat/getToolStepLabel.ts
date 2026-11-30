@@ -1,3 +1,4 @@
+import { isDefined } from 'twenty-shared/utils';
 import { i18n } from '../../shared/i18n';
 import { formatToolName } from '../formatToolName';
 import { getRecordToolLabel } from './getRecordToolLabel';
@@ -19,7 +20,7 @@ export const getToolStepLabel = ({
 
   const recordToolLabel = getRecordToolLabel({ toolName, input, isFinished });
 
-  if (recordToolLabel !== null) {
+  if (isDefined(recordToolLabel)) {
     return recordToolLabel;
   }
 

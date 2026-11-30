@@ -1,3 +1,4 @@
+import { isDefined } from 'twenty-shared/utils';
 import { SESSION_STORAGE_KEY } from '../constants/SESSION_STORAGE_KEY';
 import { type Session } from '../types/Session';
 import { sessionSchema } from '../validation-schemas/sessionSchema';
@@ -6,7 +7,7 @@ export const readStoredSession = (): Session | null => {
   try {
     const rawValue = localStorage.getItem(SESSION_STORAGE_KEY);
 
-    if (rawValue === null) {
+    if (!isDefined(rawValue)) {
       return null;
     }
 

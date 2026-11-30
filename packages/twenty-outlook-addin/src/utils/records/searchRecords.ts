@@ -13,7 +13,6 @@ type SearchNode = {
 
 const SEARCH_RESULT_LIMIT = 20;
 
-// The same search as Twenty's command menu, across every searchable object
 export const searchRecords = async (
   searchInput: string,
 ): Promise<RecordSummary[]> => {

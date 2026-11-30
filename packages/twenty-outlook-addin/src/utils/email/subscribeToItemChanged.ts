@@ -1,3 +1,4 @@
+import { isDefined } from 'twenty-shared/utils';
 const listeners = new Set<() => void>();
 
 const notifyListeners = () => {
@@ -10,7 +11,7 @@ const notifyListeners = () => {
 export const subscribeToItemChanged = (listener: () => void) => {
   const mailbox = Office.context?.mailbox;
 
-  if (mailbox === undefined) {
+  if (!isDefined(mailbox)) {
     return () => {};
   }
 

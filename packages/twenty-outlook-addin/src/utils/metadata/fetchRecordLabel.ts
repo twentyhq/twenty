@@ -1,4 +1,5 @@
 import { isNonEmptyString, isObject } from '@sniptt/guards';
+import { isDefined } from 'twenty-shared/utils';
 
 import { GRAPHQL_NAME_PATTERN } from '../../constants/GRAPHQL_NAME_PATTERN';
 import { UUID_PATTERN } from '../../constants/UUID_PATTERN';
@@ -19,7 +20,7 @@ export const fetchRecordLabel = async ({
 
   // Both end up inside the query text, so anything unexpected is refused rather than escaped
   if (
-    labelSelection === null ||
+    !isDefined(labelSelection) ||
     !UUID_PATTERN.test(recordId) ||
     !GRAPHQL_NAME_PATTERN.test(objectMetadata.nameSingular)
   ) {

@@ -1,6 +1,5 @@
 import { type RecordToolVerb } from '../types/RecordToolVerb';
 
-// Generic record tools take the object as an argument
 export const GENERIC_RECORD_TOOL_VERBS: Record<string, RecordToolVerb> = {
   find_records: 'find',
   group_records: 'group',
@@ -12,7 +11,6 @@ export const GENERIC_RECORD_TOOL_VERBS: Record<string, RecordToolVerb> = {
   merge_records: 'merge',
 };
 
-// Per-object tools carry the object in their name, such as find_many_people
 export const RECORD_TOOL_PREFIX_VERBS: [string, RecordToolVerb][] = [
   ['find_many_', 'find'],
   ['find_one_', 'find'],

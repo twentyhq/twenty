@@ -1,6 +1,7 @@
 import { IconAlertTriangle, IconCheck, IconChevronRight } from 'twenty-ui/icon';
 import { Loader } from 'twenty-ui/primitives/feedback';
 import { Collapsible } from 'twenty-ui/primitives/layout';
+import { isDefined } from 'twenty-shared/utils';
 
 import { i18n } from '../../shared/i18n';
 import { type ChatToolStep } from '../../types/ChatPartBlock';
@@ -31,15 +32,13 @@ export const ChatSteps = ({ steps, isLive }: ChatStepsProps) => {
   return (
     <Collapsible.Root className="chat-steps">
       <Collapsible.Trigger className="chat-steps-trigger">
-        {activeStep === undefined ? (
+        {!isDefined(activeStep) ? (
           <IconChevronRight size={14} className="chat-steps-chevron" />
         ) : (
           <Loader />
         )}
         <span className="chat-steps-summary">
-          {activeStep === undefined
-            ? summary
-            : getStepLabel(activeStep, isLive)}
+          {!isDefined(activeStep) ? summary : getStepLabel(activeStep, isLive)}
         </span>
       </Collapsible.Trigger>
       <Collapsible.Panel>

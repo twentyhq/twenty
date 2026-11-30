@@ -4,6 +4,7 @@ import {
   GENERIC_RECORD_TOOL_VERBS,
   RECORD_TOOL_PREFIX_VERBS,
 } from '../../constants/RECORD_TOOL_VERBS';
+import { isDefined } from 'twenty-shared/utils';
 import { i18n } from '../../shared/i18n';
 import { type RecordToolVerb } from '../../types/RecordToolVerb';
 
@@ -66,15 +67,14 @@ export const getRecordToolLabel = ({
 }): string | null => {
   const genericVerb = GENERIC_RECORD_TOOL_VERBS[toolName];
 
-  if (genericVerb !== undefined) {
+  if (isDefined(genericVerb)) {
     const objectName = getObjectNameArgument(input);
 
     return formatVerb({
       verb: genericVerb,
-      objectLabel:
-        objectName === null
-          ? i18n._('records')
-          : i18n._('{objectName} records', { objectName }),
+      objectLabel: !isDefined(objectName)
+        ? i18n._('records')
+        : i18n._('{objectName} records', { objectName }),
       isFinished,
     });
   }
@@ -83,7 +83,7 @@ export const getRecordToolLabel = ({
     toolName.startsWith(prefix),
   );
 
-  if (prefixMatch === undefined) {
+  if (!isDefined(prefixMatch)) {
     return null;
   }
 

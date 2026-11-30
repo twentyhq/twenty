@@ -1,5 +1,6 @@
 import { IconButton } from 'twenty-ui/components/input';
 import { IconMail, IconPlus, IconSparkles } from 'twenty-ui/icon';
+import { isDefined } from 'twenty-shared/utils';
 
 import { type AgentChat } from '../../hooks/useAgentChat';
 import { useOpenEmailSubject } from '../../hooks/useOpenEmailSubject';
@@ -61,14 +62,14 @@ export const AssistantTab = ({ chat }: AssistantTabProps) => {
           }
         />
       )}
-      {errorMessage !== null && (
+      {isDefined(errorMessage) && (
         <p className="error-message assistant-error" role="alert">
           {errorMessage}
         </p>
       )}
       <div className="assistant-footer">
         <div className="assistant-footer-bar">
-          {openEmailSubject !== null && (
+          {isDefined(openEmailSubject) && (
             <div className="assistant-email-context muted">
               <IconMail size={14} />
               <span>{openEmailSubject}</span>

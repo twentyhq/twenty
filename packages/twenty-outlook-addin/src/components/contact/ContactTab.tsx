@@ -1,4 +1,5 @@
 import { IconUser } from 'twenty-ui/icon';
+import { isDefined } from 'twenty-shared/utils';
 
 import { useContactAddress } from '../../hooks/useContactAddress';
 import { usePageStack } from '../../hooks/usePageStack';
@@ -29,7 +30,7 @@ const ContactView = ({
 
   return (
     <div className="contact-tab">
-      {currentPage !== null && (
+      {isDefined(currentPage) && (
         <>
           <BackBar onBack={goBack} />
           <div className="tab-scroll">
@@ -43,7 +44,7 @@ const ContactView = ({
         </>
       )}
       {/* Kept mounted behind opened records, so going back does not reload the contact */}
-      <div className="tab-scroll" hidden={currentPage !== null}>
+      <div className="tab-scroll" hidden={isDefined(currentPage)}>
         <ContactMatchesView
           contact={contact}
           frontendUrl={frontendUrl}
@@ -58,7 +59,7 @@ const ContactView = ({
 export const ContactTab = (props: ContactTabProps) => {
   const contact = useContactAddress();
 
-  if (contact === null) {
+  if (!isDefined(contact)) {
     return (
       <EmptyState
         icon={<IconUser />}

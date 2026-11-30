@@ -1,5 +1,6 @@
 import { isObject } from '@sniptt/guards';
 import { type ProposeToolCallToolResult } from 'twenty-shared/ai';
+import { isDefined } from 'twenty-shared/utils';
 
 // propose_tool_call outputs { success, message, result }; anything else is a failed proposal
 export const getProposalResult = (
@@ -11,7 +12,7 @@ export const getProposalResult = (
 
   const result = output.result as Partial<ProposeToolCallToolResult>;
 
-  return result.status !== undefined && result.proposal !== undefined
+  return isDefined(result.status) && isDefined(result.proposal)
     ? (result as ProposeToolCallToolResult)
     : null;
 };

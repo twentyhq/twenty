@@ -1,6 +1,7 @@
 import { IconButton } from 'twenty-ui/components/input';
 import { IconExternalLink, IconMail, IconPhone } from 'twenty-ui/icon';
 import { Loader } from 'twenty-ui/primitives/feedback';
+import { isDefined } from 'twenty-shared/utils';
 
 import { useAsyncData } from '../../hooks/useAsyncData';
 import { i18n } from '../../shared/i18n';
@@ -20,7 +21,6 @@ type RecordPageProps = {
   onOpenRecord: (record: RecordSummary) => void;
 };
 
-// Mirrors a Twenty record page: identifier bar, field rows, then related records
 export const RecordPage = ({
   target,
   frontendUrl,
@@ -30,7 +30,7 @@ export const RecordPage = ({
     fetchRecordDetails(target),
   );
 
-  if (details === null || details.status === 'loading') {
+  if (!isDefined(details) || details.status === 'loading') {
     return (
       <div className="record-page-status" role="status">
         <Loader />
@@ -56,7 +56,7 @@ export const RecordPage = ({
         <div className="record-identifier-text">
           <h2>{summary.label}</h2>
           <span className="muted">
-            {createdAt === null
+            {!isDefined(createdAt)
               ? summary.objectLabel
               : `${summary.objectLabel} · ${formatAddedDate(createdAt)}`}
           </span>

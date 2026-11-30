@@ -1,3 +1,4 @@
+import { isDefined } from 'twenty-shared/utils';
 import { i18n } from '../shared/i18n';
 import { type AuthorizationResponse } from '../types/AuthorizationResponse';
 
@@ -8,7 +9,7 @@ export const openAuthorizationDialog = (
 ): Promise<AuthorizationResponse> =>
   new Promise((resolve, reject) => {
     // office.js loads in a plain browser tab too, but without a host there is no dialog API
-    if (Office.context?.ui === undefined) {
+    if (!isDefined(Office.context?.ui)) {
       reject(new Error(i18n._('Open Twenty from Outlook to sign in.')));
 
       return;

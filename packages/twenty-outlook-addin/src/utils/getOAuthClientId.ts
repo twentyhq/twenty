@@ -1,3 +1,4 @@
+import { isDefined } from 'twenty-shared/utils';
 import { OAUTH_CLIENT_NAME } from '../constants/OAUTH_CLIENT_NAME';
 import { OAUTH_SCOPE } from '../constants/OAUTH_SCOPE';
 import { type OAuthDiscovery } from '../types/OAuthDiscovery';
@@ -17,7 +18,7 @@ export const getOAuthClientId = async ({
     redirectUri,
   });
 
-  if (cachedClientId !== undefined) {
+  if (isDefined(cachedClientId)) {
     return cachedClientId;
   }
 

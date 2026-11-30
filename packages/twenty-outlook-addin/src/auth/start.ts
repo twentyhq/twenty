@@ -1,3 +1,4 @@
+import { isDefined } from 'twenty-shared/utils';
 import { i18n } from '../shared/i18n';
 import { buildAuthorizationUrl } from '../utils/buildAuthorizationUrl';
 import { fetchOAuthDiscovery } from '../utils/fetchOAuthDiscovery';
@@ -11,7 +12,7 @@ const startAuthorization = async () => {
   const codeChallenge = parameters.get('codeChallenge');
   const state = parameters.get('state');
 
-  if (clientId === null || codeChallenge === null || state === null) {
+  if (!isDefined(clientId) || !isDefined(codeChallenge) || !isDefined(state)) {
     throw new Error(i18n._('The sign-in link is incomplete.'));
   }
 

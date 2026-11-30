@@ -1,3 +1,4 @@
+import { isDefined } from 'twenty-shared/utils';
 import { EMAIL_BODY_EXCERPT_MAX_LENGTH } from '../../constants/EMAIL_BODY_EXCERPT_MAX_LENGTH';
 import { type EmailContact, type OpenEmail } from '../../types/OpenEmail';
 import { getOpenEmailId } from './getOpenEmailId';
@@ -13,7 +14,7 @@ export const readOpenEmail = async (): Promise<OpenEmail | null> => {
   const item = getOpenMessageItem();
   const id = getOpenEmailId();
 
-  if (item === null || id === null) {
+  if (!isDefined(item) || !isDefined(id)) {
     return null;
   }
 

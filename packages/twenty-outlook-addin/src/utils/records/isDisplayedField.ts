@@ -1,3 +1,4 @@
+import { isDefined } from 'twenty-shared/utils';
 import { COMPOSITE_FIELD_SELECTIONS } from '../../constants/COMPOSITE_FIELD_SELECTIONS';
 import { GRAPHQL_NAME_PATTERN } from '../../constants/GRAPHQL_NAME_PATTERN';
 import { SCALAR_FIELD_TYPES } from '../../constants/SCALAR_FIELD_TYPES';
@@ -10,4 +11,4 @@ export const isDisplayedField = (field: FieldMetadata): boolean =>
   GRAPHQL_NAME_PATTERN.test(field.name) &&
   (SCALAR_FIELD_TYPES.has(field.type) ||
     field.type in COMPOSITE_FIELD_SELECTIONS ||
-    (field.type === 'RELATION' && field.relation !== null));
+    (field.type === 'RELATION' && isDefined(field.relation)));

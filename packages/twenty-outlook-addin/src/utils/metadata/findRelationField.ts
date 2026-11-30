@@ -3,6 +3,7 @@ import {
   type FieldMetadata,
   type ObjectMetadata,
 } from '../../types/ObjectMetadata';
+import { isDefined } from 'twenty-shared/utils';
 
 // Relations are written through their join column, such as companyId for the company relation
 export const findRelationField = (
@@ -11,7 +12,7 @@ export const findRelationField = (
 ): FieldMetadata | undefined =>
   objectMetadata.fieldsList.find(
     (field) =>
-      field.relation !== null &&
+      isDefined(field.relation) &&
       (field.settings?.joinColumnName ?? doNotTranslate(`${field.name}Id`)) ===
         argumentName,
   );

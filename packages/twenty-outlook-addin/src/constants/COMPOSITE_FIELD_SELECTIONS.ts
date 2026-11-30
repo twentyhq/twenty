@@ -1,6 +1,5 @@
 import { doNotTranslate } from '../shared/utils/doNotTranslate';
 
-// Sub-fields read for each composite type, as Twenty's own front selects them
 export const COMPOSITE_FIELD_SELECTIONS: Record<string, string> =
   doNotTranslate({
     FULL_NAME: '{ firstName lastName }',

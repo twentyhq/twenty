@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { isDefined } from 'twenty-shared/utils';
 
 import { type EmailContact } from '../types/OpenEmail';
 import { getContactAddress } from '../utils/email/getContactAddress';
@@ -10,7 +11,7 @@ const SEPARATOR = '\n';
 const getContactKey = () => {
   const contact = getContactAddress();
 
-  return contact === null
+  return !isDefined(contact)
     ? null
     : `${contact.emailAddress}${SEPARATOR}${contact.displayName}`;
 };
@@ -21,7 +22,7 @@ export const useContactAddress = (): EmailContact | null => {
     getContactKey,
   );
 
-  if (contactKey === null) {
+  if (!isDefined(contactKey)) {
     return null;
   }
 

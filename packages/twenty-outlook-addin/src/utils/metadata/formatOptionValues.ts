@@ -1,3 +1,4 @@
+import { isDefined } from 'twenty-shared/utils';
 import { type FieldOption } from '../../types/ObjectMetadata';
 
 // SELECT and MULTI_SELECT store option values such as TIER_1; people know them by their labels
@@ -10,5 +11,5 @@ export const formatOptionValues = (
     (value) => options.find((option) => option.value === value)?.label ?? null,
   );
 
-  return labels.every((label) => label !== null) ? labels.join(', ') : null;
+  return labels.every(isDefined) ? labels.join(', ') : null;
 };

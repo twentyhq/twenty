@@ -1,3 +1,4 @@
+import { isDefined } from 'twenty-shared/utils';
 import { TwentyRequestError } from '../errors/TwentyRequestError';
 import { type SessionState } from '../types/SessionState';
 import { fetchCurrentWorkspace } from './fetchCurrentWorkspace';
@@ -9,7 +10,7 @@ export const loadSignedInState = async (): Promise<SessionState> => {
   try {
     const session = await getFreshSession();
 
-    if (session === null) {
+    if (!isDefined(session)) {
       return { status: 'signed-out', errorMessage: null };
     }
 

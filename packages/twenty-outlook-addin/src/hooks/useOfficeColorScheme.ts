@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { isDefined } from 'twenty-shared/utils';
 
 import { doNotTranslate } from '../shared/utils/doNotTranslate';
 import { isDarkColor } from '../utils/isDarkColor';
@@ -12,7 +13,7 @@ const THEME_CHANGED_EVENT_API_VERSION = '1.14';
 const getColorScheme = (): ColorScheme => {
   const bodyBackgroundColor = Office.context?.officeTheme?.bodyBackgroundColor;
 
-  return bodyBackgroundColor !== undefined && isDarkColor(bodyBackgroundColor)
+  return isDefined(bodyBackgroundColor) && isDarkColor(bodyBackgroundColor)
     ? 'dark'
     : 'light';
 };
@@ -21,7 +22,7 @@ const subscribe = (onThemeChange: () => void) => {
   const mailbox = Office.context?.mailbox;
 
   if (
-    mailbox === undefined ||
+    !isDefined(mailbox) ||
     !Office.context.requirements.isSetSupported(
       MAILBOX_REQUIREMENT_SET,
       THEME_CHANGED_EVENT_API_VERSION,

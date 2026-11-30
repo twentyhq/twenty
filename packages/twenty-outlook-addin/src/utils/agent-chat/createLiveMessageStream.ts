@@ -1,7 +1,6 @@
 import { readUIMessageStream, type UIMessageChunk } from 'ai';
 import { type ExtendedUIMessage } from 'twenty-shared/ai';
 
-// Rebuilds the reply being streamed from its chunks; the saved messages replace it once the turn ends
 export const createLiveMessageStream = (
   onMessage: (message: ExtendedUIMessage) => void,
 ) => {

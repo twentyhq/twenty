@@ -1,10 +1,9 @@
 import { isNonEmptyString } from '@sniptt/guards';
-import { FREE_EMAIL_DOMAINS } from '../../constants/FREE_EMAIL_DOMAINS';
+import { getDomainFromEmail, isWorkDomain } from 'twenty-shared/utils';
 
+// Same personal-provider list as the rest of Twenty, so a gmail sender never matches a company
 export const getCompanyDomain = (emailAddress: string): string | null => {
-  const domain = emailAddress.split('@')[1]?.trim().toLowerCase();
+  const domain = getDomainFromEmail(emailAddress)?.trim().toLowerCase();
 
-  return !isNonEmptyString(domain) || FREE_EMAIL_DOMAINS.has(domain)
-    ? null
-    : domain;
+  return isNonEmptyString(domain) && isWorkDomain(domain) ? domain : null;
 };

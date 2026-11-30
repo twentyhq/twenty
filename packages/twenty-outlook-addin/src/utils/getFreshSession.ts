@@ -7,6 +7,7 @@ import {
   readStoredSession,
   writeStoredSession,
 } from './sessionStore';
+import { isDefined } from 'twenty-shared/utils';
 
 let inFlightRefresh: Promise<Session | null> | null = null;
 
@@ -56,7 +57,7 @@ const refreshStoredSession = async (session: Session) => {
 export const getFreshSession = async (): Promise<Session | null> => {
   const session = readStoredSession();
 
-  if (session === null) {
+  if (!isDefined(session)) {
     return null;
   }
 

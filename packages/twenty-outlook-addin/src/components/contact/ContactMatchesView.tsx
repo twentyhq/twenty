@@ -1,6 +1,7 @@
 import { Button } from 'twenty-ui/primitives/input';
 import { IconSparkles, IconUser } from 'twenty-ui/icon';
 import { Loader } from 'twenty-ui/primitives/feedback';
+import { isDefined } from 'twenty-shared/utils';
 
 import { useAsyncData } from '../../hooks/useAsyncData';
 import { i18n } from '../../shared/i18n';
@@ -29,7 +30,7 @@ export const ContactMatchesView = ({
     findContactMatches(emailAddress),
   );
 
-  if (matches === null || matches.status === 'loading') {
+  if (!isDefined(matches) || matches.status === 'loading') {
     return (
       <div className="record-page-status" role="status">
         <Loader />

@@ -1,3 +1,4 @@
+import { isDefined } from 'twenty-shared/utils';
 import { OBJECT_METADATA_QUERY } from '../../constants/AGENT_CHAT_DOCUMENTS';
 import { type ObjectMetadata } from '../../types/ObjectMetadata';
 import { requestGraphql } from '../requestGraphql';
@@ -10,7 +11,7 @@ export const fetchObjectMetadata = async (): Promise<ObjectMetadata[]> => {
   const session = await requireFreshSession();
   const cached = objectMetadataByIssuer.get(session.issuer);
 
-  if (cached !== undefined) {
+  if (isDefined(cached)) {
     return cached;
   }
 

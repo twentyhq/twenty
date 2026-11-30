@@ -17,12 +17,6 @@ export const getSkillChips = (): SkillChip[] => [
     ),
   },
   {
-    label: i18n._('Log this email'),
-    prompt: i18n._(
-      "Add a note to the sender's record in Twenty with a short summary of this email.",
-    ),
-  },
-  {
     label: i18n._('Follow-up task'),
     prompt: i18n._(
       'Create a follow-up task in Twenty for this email, assigned to me.',

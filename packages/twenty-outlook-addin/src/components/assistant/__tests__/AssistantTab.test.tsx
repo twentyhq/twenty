@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import {
   type AgentChatSubscriptionEvent,
   type ExtendedUIMessage,
+  type ExtendedUIMessagePart,
 } from 'twenty-shared/ai';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -64,7 +65,7 @@ const assistantMessage = (
   parts: ExtendedUIMessage['parts'],
 ): ExtendedUIMessage => ({ id, role: 'assistant', parts });
 
-const PROPOSAL_PART = {
+const PROPOSAL_PART: ExtendedUIMessagePart = {
   type: 'tool-propose_tool_call',
   toolCallId: 'call-1',
   state: 'output-available',
@@ -83,7 +84,7 @@ const PROPOSAL_PART = {
       },
     },
   },
-} as ExtendedUIMessage['parts'][number];
+};
 
 let emitEvent: (event: AgentChatSubscriptionEvent) => void;
 let failSubscription: (message: string) => void;
@@ -190,28 +191,7 @@ describe('AssistantTab', () => {
 
     api.fetchChatMessages.mockResolvedValue([
       userMessage('message-1', 'Create a follow-up task'),
-      assistantMessage('reply-1', [
-        {
-          type: 'tool-propose_tool_call',
-          toolCallId: 'call-1',
-          state: 'output-available',
-          input: {},
-          output: {
-            success: true,
-            message: 'awaiting',
-            result: {
-              status: 'pending',
-              proposal: {
-                toolName: 'create_records',
-                toolLabel: 'Create task',
-                summary: 'Follow up with Ada next week',
-                arguments: { title: 'Follow up with Ada' },
-                template: 'arguments',
-              },
-            },
-          },
-        } as ExtendedUIMessage['parts'][number],
-      ]),
+      assistantMessage('reply-1', [PROPOSAL_PART]),
     ]);
 
     await act(async () => emitEvent({ type: 'stream-ended' }));

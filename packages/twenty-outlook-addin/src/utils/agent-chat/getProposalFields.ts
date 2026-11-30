@@ -1,4 +1,5 @@
 import { isObject } from '@sniptt/guards';
+import { isDefined } from 'twenty-shared/utils';
 
 import { i18n } from '../../shared/i18n';
 import { type ProposalField } from '../../types/ProposalField';
@@ -34,6 +35,6 @@ export const getProposalFields = (
         label: formatFieldName(name),
         value: value ?? i18n._('Empty'),
         rawValue,
-        isEmpty: value === null,
+        isEmpty: !isDefined(value),
       };
     });

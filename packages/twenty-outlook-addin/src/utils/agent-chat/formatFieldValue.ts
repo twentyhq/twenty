@@ -1,4 +1,5 @@
 import { isNonEmptyString, isObject, isString } from '@sniptt/guards';
+import { isDefined } from 'twenty-shared/utils';
 
 import { doNotTranslate } from '../../shared/utils/doNotTranslate';
 
@@ -20,26 +21,25 @@ const truncate = (text: string) =>
 const readString = (record: Record<string, unknown>, key: string) =>
   isNonEmptyString(record[key]) ? record[key] : null;
 
-// Composite fields (links, emails, names, amounts, addresses) read as their main value
 const formatComposite = (record: Record<string, unknown>): string | null => {
   const link = readString(record, 'primaryLinkUrl');
 
-  if (link !== null) {
+  if (isDefined(link)) {
     return link.replace(/^https?:\/\//, '').replace(/\/$/, '');
   }
 
   const email = readString(record, 'primaryEmail');
 
-  if (email !== null) {
+  if (isDefined(email)) {
     return email;
   }
 
   const phone = readString(record, 'primaryPhoneNumber');
 
-  if (phone !== null) {
+  if (isDefined(phone)) {
     const callingCode = readString(record, 'primaryPhoneCallingCode');
 
-    return callingCode === null ? phone : `${callingCode} ${phone}`;
+    return !isDefined(callingCode) ? phone : `${callingCode} ${phone}`;
   }
 
   if ('firstName' in record || 'lastName' in record) {
@@ -57,7 +57,9 @@ const formatComposite = (record: Record<string, unknown>): string | null => {
     const amount = record.amountMicros / 1_000_000;
     const currencyCode = readString(record, 'currencyCode');
 
-    return currencyCode === null ? String(amount) : `${amount} ${currencyCode}`;
+    return !isDefined(currencyCode)
+      ? String(amount)
+      : `${amount} ${currencyCode}`;
   }
 
   const addressParts = ADDRESS_FIELD_NAMES.map((key) =>
@@ -108,7 +110,7 @@ export const formatFieldValue = (
 ): string | null => {
   const formattedValue = formatFullValue(value);
 
-  return formattedValue !== null && isTruncated
+  return isDefined(formattedValue) && isTruncated
     ? truncate(formattedValue)
     : formattedValue;
 };

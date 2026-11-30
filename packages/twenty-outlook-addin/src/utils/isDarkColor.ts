@@ -1,9 +1,10 @@
+import { isDefined } from 'twenty-shared/utils';
 const HEX_COLOR_PATTERN = /^#?([0-9a-f]{6})$/i;
 
 export const isDarkColor = (color: string): boolean => {
   const match = HEX_COLOR_PATTERN.exec(color.trim());
 
-  if (match === null) {
+  if (!isDefined(match)) {
     return false;
   }
 

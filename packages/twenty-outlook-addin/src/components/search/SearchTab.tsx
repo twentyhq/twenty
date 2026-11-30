@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { IconSearch } from 'twenty-ui/icon';
 import { Loader } from 'twenty-ui/primitives/feedback';
 import { Input } from 'twenty-ui/primitives/input';
+import { isDefined } from 'twenty-shared/utils';
 
 import { SEARCH_DEBOUNCE_MS } from '../../constants/SEARCH_DEBOUNCE_MS';
 import { useAsyncData } from '../../hooks/useAsyncData';
@@ -33,7 +34,7 @@ export const SearchTab = ({ frontendUrl }: SearchTabProps) => {
   const changeSearchInput = (value: string) => {
     setSearchInput(value);
 
-    if (debounceTimerRef.current !== null) {
+    if (isDefined(debounceTimerRef.current)) {
       clearTimeout(debounceTimerRef.current);
     }
 
@@ -48,8 +49,8 @@ export const SearchTab = ({ frontendUrl }: SearchTabProps) => {
 
   return (
     <div className="search-tab">
-      {currentPage !== null && <BackBar onBack={goBack} />}
-      {currentPage !== null && (
+      {isDefined(currentPage) && <BackBar onBack={goBack} />}
+      {isDefined(currentPage) && (
         <div className="tab-scroll">
           <RecordPage
             key={`${currentPage.objectName}/${currentPage.recordId}`}
@@ -60,7 +61,7 @@ export const SearchTab = ({ frontendUrl }: SearchTabProps) => {
         </div>
       )}
       {/* Kept mounted behind the record page, so going back returns to the same results */}
-      <div className="search-view" hidden={currentPage !== null}>
+      <div className="search-view" hidden={isDefined(currentPage)}>
         <div className="search-input">
           <IconSearch size={16} />
           <Input
@@ -72,7 +73,7 @@ export const SearchTab = ({ frontendUrl }: SearchTabProps) => {
           />
         </div>
         <div className="tab-scroll">
-          {results === null && (
+          {!isDefined(results) && (
             <EmptyState
               icon={<IconSearch />}
               title={i18n._('Search')}

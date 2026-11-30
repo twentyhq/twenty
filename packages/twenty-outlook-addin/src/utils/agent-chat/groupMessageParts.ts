@@ -4,6 +4,7 @@ import {
   type ExtendedUIMessagePart,
   PROPOSE_TOOL_CALL_TOOL_NAME,
 } from 'twenty-shared/ai';
+import { isDefined } from 'twenty-shared/utils';
 
 import { type ChatPartBlock } from '../../types/ChatPartBlock';
 import { getProposalResult } from './getProposalResult';
@@ -28,7 +29,7 @@ export const groupMessageParts = (
         ? getProposalResult(part.output)
         : null;
 
-    if (proposalResult !== null) {
+    if (isDefined(proposalResult)) {
       return [
         ...blocks,
         {

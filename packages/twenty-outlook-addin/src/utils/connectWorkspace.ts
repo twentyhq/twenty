@@ -55,8 +55,7 @@ export const connectWorkspace = async (
 
     return session;
   } catch (error) {
-    // A deleted registration stops at Twenty's Not found page, before any code: the add-in
-    // cannot tell it apart from a closed dialog, so any failed sign-in registers again next time
+    // A deleted registration ends on Twenty's Not found page, indistinguishable from a closed dialog
     forgetOAuthClientId(issuer);
 
     throw error;

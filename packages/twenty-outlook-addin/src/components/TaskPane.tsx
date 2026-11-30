@@ -16,7 +16,6 @@ type TaskPaneProps = {
   onSignOut: () => void;
 };
 
-// One pane for every view: the session, the contact and the conversation must survive tab switches.
 export const TaskPane = ({ workspace, onSignOut }: TaskPaneProps) => {
   const [tab, setTab] = useState<TaskPaneTab>('assistant');
   const chat = useAgentChat();

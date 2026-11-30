@@ -9,7 +9,6 @@ const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
   ['minute', 60],
 ];
 
-// "Added 3 days ago", as in the identifier bar of a Twenty record page
 export const formatAddedDate = (
   createdAt: string,
   now = Date.now(),

@@ -1,4 +1,5 @@
 import { isObject } from '@sniptt/guards';
+import { isDefined } from 'twenty-shared/utils';
 
 import { GRAPHQL_NAME_PATTERN } from '../../constants/GRAPHQL_NAME_PATTERN';
 import { UUID_PATTERN } from '../../constants/UUID_PATTERN';
@@ -47,7 +48,7 @@ export const fetchRecordDetails = async ({
 
   // Both end up inside the query text, so anything unexpected is refused rather than escaped
   if (
-    objectMetadata === undefined ||
+    !isDefined(objectMetadata) ||
     !GRAPHQL_NAME_PATTERN.test(objectName) ||
     !UUID_PATTERN.test(recordId)
   ) {
@@ -67,7 +68,7 @@ export const fetchRecordDetails = async ({
     }),
   );
 
-  if (record === null) {
+  if (!isDefined(record)) {
     throw new Error(i18n._('This record no longer exists.'));
   }
 

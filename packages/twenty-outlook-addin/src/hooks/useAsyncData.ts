@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { isDefined } from 'twenty-shared/utils';
 
 import { type AsyncData } from '../types/AsyncData';
 import { getErrorMessage } from '../utils/getErrorMessage';
@@ -17,7 +18,7 @@ export const useAsyncData = <TData>(
   loadRef.current = load;
 
   useEffect(() => {
-    if (key === null) {
+    if (!isDefined(key)) {
       return;
     }
 
@@ -46,7 +47,7 @@ export const useAsyncData = <TData>(
     };
   }, [key]);
 
-  if (key === null) {
+  if (!isDefined(key)) {
     return null;
   }
 

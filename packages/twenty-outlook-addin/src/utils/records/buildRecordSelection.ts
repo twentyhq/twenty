@@ -1,3 +1,4 @@
+import { isDefined } from 'twenty-shared/utils';
 import { COMPOSITE_FIELD_SELECTIONS } from '../../constants/COMPOSITE_FIELD_SELECTIONS';
 import { doNotTranslate } from '../../shared/utils/doNotTranslate';
 import { type ObjectMetadata } from '../../types/ObjectMetadata';
@@ -14,12 +15,11 @@ const buildRelatedRecordSelection = (
     objectMetadataItems,
     targetObjectName,
   );
-  const labelSelection =
-    targetObjectMetadata === undefined
-      ? null
-      : buildLabelSelection(targetObjectMetadata);
+  const labelSelection = !isDefined(targetObjectMetadata)
+    ? null
+    : buildLabelSelection(targetObjectMetadata);
 
-  return labelSelection === null
+  return !isDefined(labelSelection)
     ? null
     : doNotTranslate(`{ id ${labelSelection} }`);
 };
@@ -31,10 +31,10 @@ export const buildRecordSelection = (
   const fieldSelections = objectMetadata.fieldsList
     .filter(isDisplayedField)
     .map((field) => {
-      if (field.relation === null) {
+      if (!isDefined(field.relation)) {
         const compositeSelection = COMPOSITE_FIELD_SELECTIONS[field.type];
 
-        return compositeSelection === undefined
+        return !isDefined(compositeSelection)
           ? field.name
           : `${field.name} ${compositeSelection}`;
       }
@@ -44,7 +44,7 @@ export const buildRecordSelection = (
         field.relation.targetObjectMetadata.nameSingular,
       );
 
-      if (relatedSelection === null) {
+      if (!isDefined(relatedSelection)) {
         return null;
       }
 
@@ -52,7 +52,7 @@ export const buildRecordSelection = (
         ? doNotTranslate(`${field.name} { edges { node ${relatedSelection} } }`)
         : `${field.name} ${relatedSelection}`;
     })
-    .filter((selection) => selection !== null);
+    .filter(isDefined);
 
   // System field, so not displayed as a row, but the page shows when the record was added
   const hasCreatedAt = objectMetadata.fieldsList.some(

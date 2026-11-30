@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { type ProposedToolCall } from 'twenty-shared/ai';
+import { isDefined } from 'twenty-shared/utils';
 
 import { type ProposalField } from '../types/ProposalField';
 import { getProposalFields } from '../utils/agent-chat/getProposalFields';
@@ -8,7 +9,6 @@ import { fetchObjectMetadata } from '../utils/metadata/fetchObjectMetadata';
 import { fetchRecordLabel } from '../utils/metadata/fetchRecordLabel';
 import { resolveProposalFields } from '../utils/metadata/resolveProposalFields';
 
-// Shows the raw arguments at once, then the workspace's labels and related record names once loaded
 export const useResolvedProposalFields = (
   proposal: ProposedToolCall,
 ): ProposalField[] => {
@@ -22,7 +22,7 @@ export const useResolvedProposalFields = (
   const objectName = getProposalObjectName(proposal);
 
   useEffect(() => {
-    if (objectName === null) {
+    if (!isDefined(objectName)) {
       return;
     }
 

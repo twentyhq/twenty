@@ -101,6 +101,9 @@
     "packages/twenty-companion": {
       "entry": ["lingui.config.ts"]
     },
+    "packages/twenty-outlook-addin": {
+      "entry": ["lingui.config.ts"]
+    },
     "packages/twenty-e2e-testing": {
       "entry": ["playwright.config.ts", "tests/**/*.ts", "reporters/**/*.ts"],
       "playwright": false

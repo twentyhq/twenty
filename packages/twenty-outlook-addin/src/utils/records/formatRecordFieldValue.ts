@@ -1,4 +1,5 @@
 import { isNonEmptyString } from '@sniptt/guards';
+import { isDefined } from 'twenty-shared/utils';
 import { type FieldMetadata } from '../../types/ObjectMetadata';
 import { i18n } from '../../shared/i18n';
 import { formatFieldValue } from '../agent-chat/formatFieldValue';
@@ -9,15 +10,14 @@ export const formatRecordFieldValue = (
   rawValue: unknown,
 ): string | null => {
   if (
-    rawValue === null ||
-    rawValue === undefined ||
+    !isDefined(rawValue) ||
     (typeof rawValue === 'string' && !isNonEmptyString(rawValue))
   ) {
     return null;
   }
 
   if (
-    field.options !== null &&
+    isDefined(field.options) &&
     (field.type === 'SELECT' || field.type === 'MULTI_SELECT')
   ) {
     if (Array.isArray(rawValue) && rawValue.length === 0) {

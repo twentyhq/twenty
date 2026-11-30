@@ -6,6 +6,7 @@ import {
   type RecordFieldValue,
   type RecordRelationList,
 } from '../../types/RecordDetails';
+import { isDefined } from 'twenty-shared/utils';
 import { findObjectMetadata } from './findObjectMetadata';
 import { formatRecordFieldValue } from './formatRecordFieldValue';
 import { isDisplayedField } from './isDisplayedField';
@@ -54,7 +55,7 @@ const readConnectionNodes = (value: unknown): Record<string, unknown>[] => {
         ? (edge.node as Record<string, unknown>)
         : null,
     )
-    .filter((node): node is Record<string, unknown> => node !== null);
+    .filter(isDefined);
 };
 
 export const mapRecordDetails = ({
@@ -85,15 +86,15 @@ export const mapRecordDetails = ({
     if (field.type === 'PHONES') {
       const phone = readPhone(rawValue);
 
-      if (phone !== null) {
+      if (isDefined(phone)) {
         phones.push(phone);
       }
     }
 
-    if (field.relation === null) {
+    if (!isDefined(field.relation)) {
       const value = formatRecordFieldValue(field, rawValue);
 
-      if (value !== null) {
+      if (isDefined(value)) {
         fields.push({
           name: field.name,
           label: field.label,
@@ -111,7 +112,7 @@ export const mapRecordDetails = ({
       field.relation.targetObjectMetadata.nameSingular,
     );
 
-    if (targetObjectMetadata === undefined) {
+    if (!isDefined(targetObjectMetadata)) {
       continue;
     }
 

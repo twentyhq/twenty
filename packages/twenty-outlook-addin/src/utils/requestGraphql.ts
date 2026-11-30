@@ -1,5 +1,5 @@
 import { isNonEmptyArray } from '@sniptt/guards';
-import { isDefined } from 'twenty-ui/utilities';
+import { isDefined } from 'twenty-shared/utils';
 
 import { i18n } from '../shared/i18n';
 import { type GraphqlEndpoint } from '../types/GraphqlEndpoint';
