@@ -3,13 +3,24 @@ import { isInvoiceRetriesExhausted } from 'src/engine/core-modules/billing/utils
 const FAILED_FINAL_ATTEMPT = {
   status: 'open',
   collection_method: 'charge_automatically',
+  billing_reason: 'subscription_cycle',
   attempt_count: 4,
   next_payment_attempt: null,
 } as const;
 
 describe('isInvoiceRetriesExhausted', () => {
-  it('is true for an open card invoice whose last retry failed', () => {
+  it('is true for an open renewal invoice whose last retry failed', () => {
     expect(isInvoiceRetriesExhausted(FAILED_FINAL_ATTEMPT)).toBe(true);
+  });
+
+  it('is false for a declined upgrade invoice, which Stripe never retries', () => {
+    expect(
+      isInvoiceRetriesExhausted({
+        ...FAILED_FINAL_ATTEMPT,
+        billing_reason: 'manual',
+        attempt_count: 1,
+      }),
+    ).toBe(false);
   });
 
   it('is false while Stripe still has a retry scheduled', () => {
