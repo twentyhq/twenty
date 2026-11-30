@@ -95,7 +95,6 @@ export const getSettingsSearchDestinations = ({
           : getSettingsPath(path);
         const title = getTitle({ metadata, objectMetadataItem });
         const breadcrumbs = getBreadcrumbs({ metadata, objectMetadataItem });
-        const isObjectPage = !isDefined(metadata.title);
         const [defaultTab, ...otherTabs] = getAvailableSettingsTabs({
           tabs: metadata.tabs ?? [],
           permissionFlagMap: availability.permissionFlagMap,
@@ -107,7 +106,7 @@ export const getSettingsSearchDestinations = ({
             ...(metadata.keywords ?? []),
             ...(isDefined(defaultTab) ? [defaultTab.title] : []),
           ].map((keyword) => i18n._(keyword)),
-          ...(isObjectPage && isDefined(objectMetadataItem)
+          ...(isDefined(objectMetadataItem)
             ? [objectMetadataItem.labelSingular]
             : []),
         ];
@@ -115,7 +114,12 @@ export const getSettingsSearchDestinations = ({
         return [
           {
             id: `settings-search-${pagePath}`,
-            path: pagePath,
+            ...(isDefined(defaultTab)
+              ? {
+                  path: `${pagePath}#${defaultTab.id}`,
+                  pathWithoutDefaultTab: pagePath,
+                }
+              : { path: pagePath }),
             title,
             breadcrumbs,
             keywords,

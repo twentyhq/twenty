@@ -10,4 +10,7 @@ export type SettingsSearchRouteMetadata = {
   | { title: MessageDescriptor; isExpandedPerObject?: boolean }
   | { title?: undefined; isExpandedPerObject: true }
 ) &
-  ({ section: MessageDescriptor } | { parentPath: SettingsPath });
+  (
+    | { section: MessageDescriptor; parentPath?: never }
+    | { parentPath: SettingsPath }
+  );

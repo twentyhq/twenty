@@ -136,15 +136,17 @@ describe('getSettingsSearchDestinations', () => {
     expect(paths).not.toContain('/settings/members#roles');
   });
 
-  it('folds the default tab into its page', () => {
-    const destinations = getDestinations();
-
-    expect(destinations.map(({ path }) => path)).not.toContain(
-      '/settings/members#team',
+  it('folds the default tab into its page and opens it', () => {
+    const membersDestinations = getDestinations().filter(({ path }) =>
+      path.startsWith('/settings/members#team'),
     );
-    expect(
-      destinations.find(({ path }) => path === '/settings/members')?.keywords,
-    ).toEqual(['Team']);
+
+    expect(membersDestinations).toHaveLength(1);
+    expect(membersDestinations[0]).toMatchObject({
+      title: 'Members',
+      pathWithoutDefaultTab: '/settings/members',
+      keywords: ['Team'],
+    });
   });
 
   it('expands object pages for every object, custom ones included', () => {
@@ -163,7 +165,7 @@ describe('getSettingsSearchDestinations', () => {
           path: '/settings/objects/people/object-translations',
           title: 'Translations',
           breadcrumbs: ['Workspace', 'Data model', 'People'],
-          keywords: ['Edit translations'],
+          keywords: ['Edit translations', 'Person'],
           objectNamePlural: 'people',
         },
       ]),
@@ -175,6 +177,7 @@ describe('getSettingsSearchDestinations', () => {
     ['roles', '/settings/members#roles'],
     ['companies', '/settings/objects/companies'],
     ['people translation', '/settings/objects/people/object-translations'],
+    ['person translation', '/settings/objects/people/object-translations'],
   ])('ranks the expected destination first for "%s"', (search, path) => {
     expect(
       searchSettingsDestinations({ destinations: getDestinations(), search })[0]
