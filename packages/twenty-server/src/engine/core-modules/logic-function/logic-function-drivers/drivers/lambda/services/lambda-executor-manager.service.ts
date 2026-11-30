@@ -309,7 +309,7 @@ export class LambdaExecutorManagerService {
   }
 
   private async isExecutorCodeCurrent(
-    lambdaExecutor: GetFunctionCommandOutput,
+    lambdaExecutor: Pick<GetFunctionCommandOutput, 'Configuration'>,
   ): Promise<boolean> {
     return (
       lambdaExecutor.Configuration?.Description ===
@@ -317,7 +317,9 @@ export class LambdaExecutorManagerService {
     );
   }
 
-  private hasPrebuiltBundle(lambdaExecutor: GetFunctionCommandOutput) {
+  private hasPrebuiltBundle(
+    lambdaExecutor: Pick<GetFunctionCommandOutput, 'Tags'>,
+  ) {
     return isDefined(
       lambdaExecutor.Tags?.[LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG],
     );
