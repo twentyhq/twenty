@@ -1,3 +1,6 @@
+import { TwentyApiHttpError } from 'src/logic-functions/utils/twenty-api-http-error.util';
+
+// The generated API client turns an HTTP failure into a plain Error, losing the status retries rely on
 export const createDeadlineBoundFetch =
   ({
     deadlineAtMs,
@@ -6,8 +9,8 @@ export const createDeadlineBoundFetch =
     deadlineAtMs: number;
     maxRequestMilliseconds?: number;
   }) =>
-  (input: RequestInfo | URL, init?: RequestInit): Promise<Response> =>
-    fetch(input, {
+  async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+    const response = await fetch(input, {
       ...init,
       signal: AbortSignal.timeout(
         Math.max(
@@ -16,3 +19,13 @@ export const createDeadlineBoundFetch =
         ),
       ),
     });
+
+    if (!response.ok) {
+      throw new TwentyApiHttpError(
+        `Twenty API answered ${response.status} ${response.statusText}: ${await response.text()}`,
+        response.status,
+      );
+    }
+
+    return response;
+  };
