@@ -6,12 +6,14 @@ import { readToolCallStatus } from 'src/engine/metadata-modules/ai/ai-history/ut
 import { type AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { type AgentMessagePartWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-message-part.workspace-entity';
 
+type OpenToolCallStatus = 'pending' | 'queued' | 'running';
+
 const buildClosedToolOutput = ({
   pausingToolCall,
   status,
 }: {
   pausingToolCall: PausingToolCall;
-  status: unknown;
+  status: OpenToolCallStatus;
 }): Record<string, unknown> | undefined => {
   if (status === 'pending') {
     return pausingToolCall.toSkippedToolResult();
@@ -52,10 +54,15 @@ export const closeOpenToolParts = async ({
     }
 
     const status = readToolCallStatus(part.toolOutput);
-    const pausingToolCall =
-      status === 'pending' || status === 'queued' || status === 'running'
-        ? pausingTool.parseCall(part.toolInput, part.toolOutput)
-        : null;
+
+    if (status !== 'pending' && status !== 'queued' && status !== 'running') {
+      continue;
+    }
+
+    const pausingToolCall = pausingTool.parseCall(
+      part.toolInput,
+      part.toolOutput,
+    );
     const closedToolOutput = isDefined(pausingToolCall)
       ? buildClosedToolOutput({ pausingToolCall, status })
       : undefined;
