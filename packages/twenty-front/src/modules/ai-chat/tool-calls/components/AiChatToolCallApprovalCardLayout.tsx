@@ -9,9 +9,11 @@ import { StyledAiChatAskCardFooter } from '@/ai-chat/tool-calls/components/Style
 import { StyledAiChatAskCardHint } from '@/ai-chat/tool-calls/components/StyledAiChatAskCardHint';
 import { StyledAiChatToolCallApprovalCardBody } from '@/ai-chat/tool-calls/components/StyledAiChatToolCallApprovalCardBody';
 import { useAiChatAskCardFieldFocus } from '@/ai-chat/tool-calls/hooks/useAiChatAskCardFieldFocus';
+import { type AiChatToolCallApprovalCardRecord } from '@/ai-chat/tool-calls/types/AiChatToolCallApprovalCardRecord';
 
 type AiChatToolCallApprovalCardLayoutProps = {
   title: string;
+  record?: AiChatToolCallApprovalCardRecord;
   Icon?: IconComponent;
   hint?: string;
   actions: ReactNode;
@@ -21,6 +23,7 @@ type AiChatToolCallApprovalCardLayoutProps = {
 
 export const AiChatToolCallApprovalCardLayout = ({
   title,
+  record,
   Icon,
   hint,
   actions,
@@ -31,7 +34,11 @@ export const AiChatToolCallApprovalCardLayout = ({
 
   return (
     <StyledAiChatAskCard isPadded data-blocking-tool-card>
-      <AiChatToolCallApprovalCardHeader title={title} Icon={Icon} />
+      <AiChatToolCallApprovalCardHeader
+        title={title}
+        record={record}
+        Icon={Icon}
+      />
       <StyledAiChatToolCallApprovalCardBody
         isBoxed={isContentBoxed}
         onFocus={handleFieldFocus}
