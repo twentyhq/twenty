@@ -17216,7 +17216,7 @@ msgstr "Är före"
 #. js-lingui-id: mayM2x
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Is between"
-msgstr ""
+msgstr "Är mellan"
 
 #. js-lingui-id: Hte7bc
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
