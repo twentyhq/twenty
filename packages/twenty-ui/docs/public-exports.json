@@ -492,6 +492,7 @@
       "IconLanguage": "icon/components/TablerIcons",
       "IconLayersLinked": "icon/components/TablerIcons",
       "IconLayout": "icon/components/TablerIcons",
+      "IconLayoutColumns": "icon/components/TablerIcons",
       "IconLayoutDashboard": "icon/components/TablerIcons",
       "IconLayoutGrid": "icon/components/TablerIcons",
       "IconLayoutGridAdd": "icon/components/TablerIcons",
