@@ -3,6 +3,7 @@ import { FIND_MINIMAL_METADATA } from '@/metadata-store/graphql/queries/findMini
 import { useLoadObjectViews } from '@/metadata-store/hooks/useLoadObjectViews';
 import { useReplaceViewsDraft } from '@/metadata-store/hooks/useReplaceViewsDraft';
 import { useUpdateMetadataStoreDraft } from '@/metadata-store/hooks/useUpdateMetadataStoreDraft';
+import { useUpdateViewsCompleteness } from '@/metadata-store/hooks/useUpdateViewsCompleteness';
 import {
   ALL_METADATA_ENTITY_KEYS,
   metadataStoreState,
@@ -21,8 +22,8 @@ import { isDefined } from 'twenty-shared/utils';
 export const useLoadMinimalMetadata = () => {
   const client = useApolloClient();
   const store = useStore();
-  const { applyChanges, updateCompleteScopeIds } =
-    useUpdateMetadataStoreDraft();
+  const { applyChanges } = useUpdateMetadataStoreDraft();
+  const { keepViewsCompletenessWithin } = useUpdateViewsCompleteness();
   const { replaceViewsDraft } = useReplaceViewsDraft();
   const { reloadObjectViews } = useLoadObjectViews();
 
@@ -128,16 +129,13 @@ export const useLoadMinimalMetadata = () => {
 
       applyChanges();
 
-      const objectMetadataIds = new Set(
-        objectMetadataItems.map((objectMetadataItem) => objectMetadataItem.id),
-      );
-
-      updateCompleteScopeIds({
-        key: 'views',
-        update: (completeObjectMetadataIds) =>
-          completeObjectMetadataIds.filter((objectMetadataId) =>
-            objectMetadataIds.has(objectMetadataId),
+      keepViewsCompletenessWithin({
+        objectMetadataIds: new Set(
+          objectMetadataItems.map(
+            (objectMetadataItem) => objectMetadataItem.id,
           ),
+        ),
+        viewIds: new Set(mergedViews.map((view) => view.id)),
       });
 
       reloadObjectViews();
@@ -150,7 +148,7 @@ export const useLoadMinimalMetadata = () => {
     applyChanges,
     replaceViewsDraft,
     reloadObjectViews,
-    updateCompleteScopeIds,
+    keepViewsCompletenessWithin,
   ]);
 
   return { loadMinimalMetadata };

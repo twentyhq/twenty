@@ -6,6 +6,7 @@ import {
   type MetadataStoreItem,
 } from '@/metadata-store/states/metadataStoreState';
 import { type MetadataEntityTypeMap } from '@/metadata-store/types/MetadataEntityTypeMap';
+import { type MetadataStoreScope } from '@/metadata-store/types/MetadataStoreScope';
 import { getDraftOrCurrentMetadataItems } from '@/metadata-store/utils/getDraftOrCurrentMetadataItems';
 import { isMetadataStoreDraftConsistent } from '@/metadata-store/utils/isMetadataStoreDraftConsistent';
 import { useStore, type createStore } from 'jotai';
@@ -39,7 +40,7 @@ const changeMetadataEntityAsUpToDate = (
     current: entry.draft,
     draft: [],
     status: 'up-to-date',
-    completeScopeIds: entry.completeScopeIds,
+    completeScopes: entry.completeScopes,
     currentCollectionHash:
       entry.draftCollectionHash ?? entry.currentCollectionHash,
     draftCollectionHash: undefined,
@@ -254,18 +255,31 @@ export const useUpdateMetadataStoreDraft = () => {
     [store],
   );
 
-  const updateCompleteScopeIds = useCallback(
+  const updateCompleteScopeValues = useCallback(
     ({
-      key,
+      scope,
       update,
     }: {
-      key: MetadataEntityKey;
-      update: (completeScopeIds: string[]) => string[];
+      scope: MetadataStoreScope;
+      update: (completeScopeValues: string[]) => string[];
     }) => {
-      store.set(metadataStoreState.atomFamily(key), (prev) => ({
-        ...prev,
-        completeScopeIds: update(prev.completeScopeIds ?? []),
-      }));
+      const entry = store.get(
+        metadataStoreState.atomFamily(scope.metadataEntityKey),
+      );
+      const completeScopeValues = entry.completeScopes?.[scope.field] ?? [];
+      const updatedCompleteScopeValues = update(completeScopeValues);
+
+      if (isDeeplyEqual(completeScopeValues, updatedCompleteScopeValues)) {
+        return;
+      }
+
+      store.set(metadataStoreState.atomFamily(scope.metadataEntityKey), {
+        ...entry,
+        completeScopes: {
+          ...entry.completeScopes,
+          [scope.field]: updatedCompleteScopeValues,
+        },
+      });
     },
     [store],
   );
@@ -280,7 +294,7 @@ export const useUpdateMetadataStoreDraft = () => {
     addToDraft,
     updateInDraft,
     removeFromDraft,
-    updateCompleteScopeIds,
+    updateCompleteScopeValues,
     resetMetadataStore: reset,
   };
 };

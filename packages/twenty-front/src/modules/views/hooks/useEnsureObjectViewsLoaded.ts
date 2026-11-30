@@ -1,5 +1,6 @@
 import { useLoadObjectViews } from '@/metadata-store/hooks/useLoadObjectViews';
-import { metadataStoreCompleteScopeIdsFamilySelector } from '@/metadata-store/states/metadataStoreCompleteScopeIdsFamilySelector';
+import { VIEWS_BY_OBJECT_METADATA_ID_SCOPE } from '@/metadata-store/constants/ViewsByObjectMetadataIdScope';
+import { metadataStoreCompleteScopeValuesFamilySelector } from '@/metadata-store/states/metadataStoreCompleteScopeValuesFamilySelector';
 import { metadataStoreStatusFamilySelector } from '@/metadata-store/states/metadataStoreStatusFamilySelector';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { OBJECT_VIEWS_LOAD_RETRY_DELAY_IN_MS } from '@/metadata-store/constants/ObjectViewsLoadRetryDelayInMs';
@@ -11,8 +12,8 @@ export const useEnsureObjectViewsLoaded = (
   objectMetadataIds: (string | null | undefined)[],
 ) => {
   const completeViewsObjectMetadataIds = useAtomFamilySelectorValue(
-    metadataStoreCompleteScopeIdsFamilySelector,
-    'views',
+    metadataStoreCompleteScopeValuesFamilySelector,
+    VIEWS_BY_OBJECT_METADATA_ID_SCOPE,
   );
   const viewsStatus = useAtomFamilySelectorValue(
     metadataStoreStatusFamilySelector,

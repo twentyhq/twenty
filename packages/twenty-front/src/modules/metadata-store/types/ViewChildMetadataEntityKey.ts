@@ -1,6 +1,4 @@
-import { type VIEW_METADATA_ENTITY_KEYS } from '@/metadata-store/constants/ViewMetadataEntityKeys';
+import { type VIEW_CHILD_METADATA_ENTITY_KEYS } from '@/metadata-store/constants/ViewChildMetadataEntityKeys';
 
-export type ViewChildMetadataEntityKey = Exclude<
-  (typeof VIEW_METADATA_ENTITY_KEYS)[number],
-  'views'
->;
+export type ViewChildMetadataEntityKey =
+  (typeof VIEW_CHILD_METADATA_ENTITY_KEYS)[number];

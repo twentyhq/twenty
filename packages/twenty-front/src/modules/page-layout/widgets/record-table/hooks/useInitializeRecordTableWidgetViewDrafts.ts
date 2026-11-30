@@ -1,4 +1,3 @@
-import { metadataStoreCompleteScopeIdsFamilySelector } from '@/metadata-store/states/metadataStoreCompleteScopeIdsFamilySelector';
 import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
 import { recordTableWidgetViewDraftComponentState } from '@/page-layout/states/recordTableWidgetViewDraftComponentState';
@@ -7,9 +6,9 @@ import { getWidgetViewObjectMetadataIds } from '@/page-layout/utils/getWidgetVie
 import { buildMissingRecordTableWidgetViewDraftSnapshots } from '@/page-layout/widgets/record-table/utils/buildMissingRecordTableWidgetViewDraftSnapshots';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
-import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useEnsureObjectViewsLoaded } from '@/views/hooks/useEnsureObjectViewsLoaded';
+import { completeViewIdsSelector } from '@/views/states/selectors/completeViewIdsSelector';
 import { viewsSelector } from '@/views/states/selectors/viewsSelector';
 import { useStore } from 'jotai';
 import { useEffect } from 'react';
@@ -24,10 +23,7 @@ export const useInitializeRecordTableWidgetViewDrafts = () => {
   );
 
   const views = useAtomStateValue(viewsSelector);
-  const completeViewsObjectMetadataIds = useAtomFamilySelectorValue(
-    metadataStoreCompleteScopeIdsFamilySelector,
-    'views',
-  );
+  const completeViewIds = useAtomStateValue(completeViewIdsSelector);
 
   useEnsureObjectViewsLoaded(
     getWidgetViewObjectMetadataIds({
@@ -58,9 +54,7 @@ export const useInitializeRecordTableWidgetViewDrafts = () => {
       buildMissingRecordTableWidgetViewDraftSnapshots({
         widgets: pageLayoutDraft.tabs.flatMap((tab) => tab.widgets),
         existingSnapshotsByWidgetId: store.get(recordTableWidgetViewDraftState),
-        views: views.filter((view) =>
-          completeViewsObjectMetadataIds.includes(view.objectMetadataId),
-        ),
+        views: views.filter((view) => completeViewIds.includes(view.id)),
       });
 
     if (Object.keys(missingSnapshotsByWidgetId).length === 0) {
@@ -80,7 +74,7 @@ export const useInitializeRecordTableWidgetViewDrafts = () => {
     isPageLayoutInEditMode,
     pageLayoutDraft,
     views,
-    completeViewsObjectMetadataIds,
+    completeViewIds,
     recordTableWidgetViewDraftState,
     recordTableWidgetViewPersistedState,
     store,

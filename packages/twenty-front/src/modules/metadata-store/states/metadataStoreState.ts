@@ -41,7 +41,7 @@ export type MetadataStoreItem = {
   current: object[];
   draft: object[];
   status: MetadataEntityStoreStatus;
-  completeScopeIds?: string[];
+  completeScopes?: Partial<Record<string, string[]>>;
   currentCollectionHash?: string;
   draftCollectionHash?: string;
 };

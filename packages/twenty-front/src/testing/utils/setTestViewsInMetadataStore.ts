@@ -23,44 +23,56 @@ export const setTestViewsInMetadataStore = (
     current: flatViews,
     draft: [],
     status: 'up-to-date',
-    completeScopeIds: [
-      ...new Set(flatViews.map((flatView) => flatView.objectMetadataId)),
-    ],
+    completeScopes: {
+      objectMetadataId: [
+        ...new Set(flatViews.map((flatView) => flatView.objectMetadataId)),
+      ],
+    },
   });
+
+  const completeViewScopes = {
+    viewId: flatViews.map((flatView) => flatView.id),
+  };
 
   store.set(metadataStoreState.atomFamily('viewFields'), {
     current: flatViewFields,
     draft: [],
     status: 'up-to-date',
+    completeScopes: completeViewScopes,
   });
 
   store.set(metadataStoreState.atomFamily('viewFilters'), {
     current: flatViewFilters,
     draft: [],
     status: 'up-to-date',
+    completeScopes: completeViewScopes,
   });
 
   store.set(metadataStoreState.atomFamily('viewSorts'), {
     current: flatViewSorts,
     draft: [],
     status: 'up-to-date',
+    completeScopes: completeViewScopes,
   });
 
   store.set(metadataStoreState.atomFamily('viewGroups'), {
     current: flatViewGroups,
     draft: [],
     status: 'up-to-date',
+    completeScopes: completeViewScopes,
   });
 
   store.set(metadataStoreState.atomFamily('viewFilterGroups'), {
     current: flatViewFilterGroups,
     draft: [],
     status: 'up-to-date',
+    completeScopes: completeViewScopes,
   });
 
   store.set(metadataStoreState.atomFamily('viewFieldGroups'), {
     current: flatViewFieldGroups,
     draft: [],
     status: 'up-to-date',
+    completeScopes: completeViewScopes,
   });
 };

@@ -1,3 +1,4 @@
+import { VIEW_CHILD_METADATA_ENTITY_KEYS } from '@/metadata-store/constants/ViewChildMetadataEntityKeys';
 import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import {
@@ -46,6 +47,18 @@ jest.mock('@/views/hooks/useEnsureObjectViewsLoaded', () => ({
     mockUseEnsureObjectViewsLoaded(objectMetadataIds),
 }));
 
+const setCompleteViewIds = (
+  store: ReturnType<typeof createStore>,
+  viewIds: string[],
+) => {
+  for (const metadataEntityKey of VIEW_CHILD_METADATA_ENTITY_KEYS) {
+    store.set(metadataStoreState.atomFamily(metadataEntityKey), (prev) => ({
+      ...prev,
+      completeScopes: { viewId: viewIds },
+    }));
+  }
+};
+
 const WIDGET_ID = 'widget-1';
 const OTHER_WIDGET_ID = 'widget-2';
 
@@ -85,10 +98,7 @@ describe('useInitializeRecordTableWidgetViewDrafts', () => {
     const store = createStore();
 
     store.set(isLayoutCustomizationModeEnabledState.atom, true);
-    store.set(metadataStoreState.atomFamily('views'), (prev) => ({
-      ...prev,
-      completeScopeIds: [view.objectMetadataId],
-    }));
+    setCompleteViewIds(store, [view.id]);
     store.set(
       pageLayoutDraftComponentState.atomFamily({
         instanceId: PAGE_LAYOUT_TEST_INSTANCE_ID,
@@ -123,10 +133,7 @@ describe('useInitializeRecordTableWidgetViewDrafts', () => {
     const store = createStore();
 
     store.set(isLayoutCustomizationModeEnabledState.atom, true);
-    store.set(metadataStoreState.atomFamily('views'), (prev) => ({
-      ...prev,
-      completeScopeIds: [],
-    }));
+    setCompleteViewIds(store, []);
     store.set(
       pageLayoutDraftComponentState.atomFamily({
         instanceId: PAGE_LAYOUT_TEST_INSTANCE_ID,
@@ -183,10 +190,7 @@ describe('useInitializeRecordTableWidgetViewDrafts', () => {
     );
 
     store.set(isLayoutCustomizationModeEnabledState.atom, true);
-    store.set(metadataStoreState.atomFamily('views'), (prev) => ({
-      ...prev,
-      completeScopeIds: [view.objectMetadataId],
-    }));
+    setCompleteViewIds(store, [view.id]);
     store.set(
       pageLayoutDraftComponentState.atomFamily({
         instanceId: PAGE_LAYOUT_TEST_INSTANCE_ID,
