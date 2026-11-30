@@ -114,7 +114,7 @@ export const NavigationMenuItemAddDropdownContent = ({
   };
   const {
     getItems,
-    automationItemGroups,
+    automationStepItemGroups,
     automationLoading,
     standalonePagesLoading,
     standalonePagesError,
@@ -177,7 +177,7 @@ export const NavigationMenuItemAddDropdownContent = ({
     }
 
     if (step === 'automation') {
-      return automationItemGroups.map((group) => ({
+      return automationStepItemGroups.map((group) => ({
         label: group.label,
         items: group.items.filter(matchesSearch),
       }));

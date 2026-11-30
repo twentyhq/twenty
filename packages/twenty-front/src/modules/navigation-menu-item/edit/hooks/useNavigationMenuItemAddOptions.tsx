@@ -130,47 +130,44 @@ export const useNavigationMenuItemAddOptions = ({
       currentItems,
       addItem,
     });
-  const canAddAutomations = hasAutomationAccess && !isAddingToFavorites;
 
   const nativePageKeysAlreadyAdded = new Set(
     currentItems.map((item) => item.nativePageKey),
   );
-  const nativePageItems: NavigationMenuItemOption[] = isAddingToFavorites
-    ? []
-    : NATIVE_PAGE_KEYS.filter((nativePageKey) =>
-        hasNativePagePermission({
-          item: { nativePageKey },
-          permissionFlagMap,
-        }),
-      ).map((nativePageKey) => {
-        const { label, Icon } =
-          NATIVE_PAGE_NAVIGATION_MENU_ITEM_CONFIGS[nativePageKey];
-        const isAlreadyInSidebar =
-          nativePageKeysAlreadyAdded.has(nativePageKey);
+  const nativePageItems: NavigationMenuItemOption[] = NATIVE_PAGE_KEYS.filter(
+    (nativePageKey) =>
+      hasNativePagePermission({
+        item: { nativePageKey },
+        permissionFlagMap,
+      }),
+  ).map((nativePageKey) => {
+    const { label, Icon } =
+      NATIVE_PAGE_NAVIGATION_MENU_ITEM_CONFIGS[nativePageKey];
+    const isAlreadyInSidebar = nativePageKeysAlreadyAdded.has(nativePageKey);
 
-        return {
-          id: nativePageKey,
-          label: t(label),
-          icon: (
-            <ColoredIcon
-              Icon={Icon}
-              color={getNavigationMenuItemColor({
-                type: NavigationMenuItemType.NATIVE_PAGE,
-              })}
-            />
-          ),
-          isDisabled: isAlreadyInSidebar,
-          isAlreadyInSidebar,
-          onClick: () =>
-            addItem({
-              type: NavigationMenuItemType.NATIVE_PAGE,
-              nativePageKey,
-            }),
-        };
-      });
-  const automationItemGroupsWithNativePages = [
+    return {
+      id: nativePageKey,
+      label: t(label),
+      icon: (
+        <ColoredIcon
+          Icon={Icon}
+          color={getNavigationMenuItemColor({
+            type: NavigationMenuItemType.NATIVE_PAGE,
+          })}
+        />
+      ),
+      isDisabled: isAlreadyInSidebar,
+      isAlreadyInSidebar,
+      onClick: () =>
+        addItem({
+          type: NavigationMenuItemType.NATIVE_PAGE,
+          nativePageKey,
+        }),
+    };
+  });
+  const automationStepItemGroups = [
     { label: '', items: nativePageItems },
-    ...automationItemGroups,
+    ...(isAddingToFavorites ? [] : automationItemGroups),
   ];
 
   const getItems = (
@@ -241,7 +238,7 @@ export const useNavigationMenuItemAddOptions = ({
             });
           },
         },
-        ...(canAddAutomations
+        ...(hasAutomationAccess
           ? [
               {
                 id: 'automation',
@@ -402,9 +399,7 @@ export const useNavigationMenuItemAddOptions = ({
         );
     }
     if (targetStep === 'automation') {
-      return automationItemGroupsWithNativePages.flatMap(
-        (group) => group.items,
-      );
+      return automationStepItemGroups.flatMap((group) => group.items);
     }
     if (targetStep === 'record') {
       return navigationMenuItemSearchRecords.flatMap((record) => {
@@ -449,7 +444,7 @@ export const useNavigationMenuItemAddOptions = ({
 
   return {
     getItems,
-    automationItemGroups: automationItemGroupsWithNativePages,
+    automationStepItemGroups,
     automationLoading,
     standalonePagesLoading,
     standalonePagesError,
