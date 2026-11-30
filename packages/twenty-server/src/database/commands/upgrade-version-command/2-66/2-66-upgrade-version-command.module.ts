@@ -4,7 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { WorkspaceIteratorModule } from 'src/database/commands/command-runners/workspace-iterator.module';
 import { AddAiChatChannelAndRecordLinkCommandMenuItemsCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-workspace-command-1796028895963-add-ai-chat-channel-and-record-link-command-menu-items.command';
 import { MergeDuplicateCalendarEventsCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-workspace-command-1796033593774-merge-duplicate-calendar-events.command';
-import { ConvertInboxViewsToListViewsCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-workspace-command-1795799056869-convert-inbox-views-to-list-views.command';
+import { ConvertInboxViewsToListViewsCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-workspace-command-1796030809331-convert-inbox-views-to-list-views.command';
 import { RemoveTwentyStandardApplicationRoleCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-workspace-command-1795791151025-remove-twenty-standard-application-role.command';
 import { MoveAdminRoleToWorkspaceCustomApplicationCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-workspace-command-1796032929828-move-admin-role-to-workspace-custom-application.command';
 import { ApplicationGrantRoleModule } from 'src/engine/core-modules/application/application-grant-role/application-grant-role.module';
