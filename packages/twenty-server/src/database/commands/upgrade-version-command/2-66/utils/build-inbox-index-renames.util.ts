@@ -18,6 +18,17 @@ export type InboxIndexRename = {
   toName: string;
 };
 
+const buildIndexRenameWhenNameChanges = ({
+  flatIndex,
+  toName,
+}: {
+  flatIndex: Pick<FlatIndexMetadata, 'id' | 'name'>;
+  toName: string;
+}): InboxIndexRename[] =>
+  flatIndex.name === toName
+    ? []
+    : [{ indexMetadataId: flatIndex.id, fromName: flatIndex.name, toName }];
+
 export const buildInboxIndexRenames = ({
   flatObjectMetadataMaps,
   flatFieldMetadataMaps,
@@ -82,17 +93,12 @@ export const buildInboxIndexRenames = ({
     const existingFlatIndex =
       flatIndexMaps.byUniversalIdentifier[universalIdentifier];
 
-    if (!isDefined(existingFlatIndex) || existingFlatIndex.name === toName) {
-      return [];
-    }
-
-    return [
-      {
-        indexMetadataId: existingFlatIndex.id,
-        fromName: existingFlatIndex.name,
-        toName,
-      },
-    ];
+    return isDefined(existingFlatIndex)
+      ? buildIndexRenameWhenNameChanges({
+          flatIndex: existingFlatIndex,
+          toName,
+        })
+      : [];
   });
 
   return [
@@ -147,16 +153,9 @@ const buildBlockingIndexRenames = ({
         ),
       });
 
-      if (toName === blockingFlatIndex.name) {
-        return [];
-      }
-
-      return [
-        {
-          indexMetadataId: blockingFlatIndex.id,
-          fromName: blockingFlatIndex.name,
-          toName,
-        },
-      ];
+      return buildIndexRenameWhenNameChanges({
+        flatIndex: blockingFlatIndex,
+        toName,
+      });
     });
 };
