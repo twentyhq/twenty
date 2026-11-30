@@ -78,10 +78,10 @@ There is no static API reference, so a few behaviors are easy to get wrong.
 
 - **Select option values are UPPER_SNAKE_CASE.** The `value` of a `SELECT` or `MULTI_SELECT` option must be uppercase snake_case (e.g. `NEW_BUILD`), up to 63 characters. Values like `new-build` or `validated` are rejected with `Value must be in UPPER_CASE and follow snake_case`.
 - **Metadata list queries return 10 items by default.** `objects` and `fields` use `paging: { first: 10 }` when you omit `paging`, so an unpaged query silently returns only part of the list.
-- **Relation fields need a complete `relationCreationPayload`.** When you create a relation field, the payload must include `type` (`MANY_TO_ONE` or `ONE_TO_MANY`), `targetFieldLabel` and `targetFieldIcon`, even though `relationCreationPayload` itself is optional in the input type.
+- **Relation fields need a complete `relationCreationPayload`.** When you create a relation field, the payload must include `targetObjectMetadataId` (the target object's ID), `type` (`MANY_TO_ONE` or `ONE_TO_MANY`), `targetFieldLabel` and `targetFieldIcon`, even though `relationCreationPayload` itself is optional in the input type.
 
 ### Core API
 
-- **Update mutations take `data`.** `updateOne<Object>` takes `{ id, data }` and `updateMany<Object>` takes `{ filter, data }`. The changed fields go inside `data`.
+- **Update mutations take `data`.** Single-record mutations such as `updatePerson` take `{ id, data }`, and bulk mutations such as `updatePeople` take `{ filter, data }`. The changed fields go inside `data`.
 
 <PageBanner illustration="dev-api" />
