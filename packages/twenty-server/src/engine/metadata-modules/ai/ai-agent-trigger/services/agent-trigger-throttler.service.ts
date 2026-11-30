@@ -34,10 +34,10 @@ export class AgentTriggerThrottlerService {
     agentId: string;
     runCount: number;
   }): Promise<void> {
-    await this.throttlerService.tokenBucketRefund(
-      `agent-trigger:${workspaceId}:${agentId}`,
-      runCount,
-      AGENT_TRIGGER_RUN_LIMITS.MAX_RUNS_PER_AGENT_PER_WINDOW,
-    );
+    await this.throttlerService.tokenBucketRefund({
+      key: `agent-trigger:${workspaceId}:${agentId}`,
+      tokensToRefund: runCount,
+      maxTokens: AGENT_TRIGGER_RUN_LIMITS.MAX_RUNS_PER_AGENT_PER_WINDOW,
+    });
   }
 }
