@@ -41,7 +41,7 @@ export class ConnectionProviderInteractiveFlowSessionService {
     await this.cacheStorage.set(
       buildSessionCacheKey(savedFlowId),
       session,
-      INTERACTIVE_CONNECTION_LIMITS.flowTtlMilliseconds,
+      INTERACTIVE_CONNECTION_LIMITS.flowTimeToLiveMilliseconds,
     );
 
     return savedFlowId;
@@ -110,7 +110,7 @@ export class ConnectionProviderInteractiveFlowSessionService {
       session.workspaceId !== workspaceId ||
       session.userWorkspaceId !== userWorkspaceId ||
       Date.now() - session.createdAtMs >
-        INTERACTIVE_CONNECTION_LIMITS.flowTtlMilliseconds
+        INTERACTIVE_CONNECTION_LIMITS.flowTimeToLiveMilliseconds
     ) {
       throw new ConnectionProviderException(
         `Interactive connection flow ${flowId} expired or belongs to another member`,

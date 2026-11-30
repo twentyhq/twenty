@@ -26,7 +26,7 @@ export class ConnectionProviderReportedAccountService {
     userWorkspaceId,
     scope,
     reconnectingConnectedAccountId,
-    authorizationIssuedAtSeconds,
+    authorizationIssuedAtMilliseconds,
     reportedAccount: { externalAccountId, handle, name, accessToken },
   }: {
     provider: Pick<
@@ -42,7 +42,7 @@ export class ConnectionProviderReportedAccountService {
     userWorkspaceId: string;
     scope: ConnectedAccountScope;
     reconnectingConnectedAccountId: string | null;
-    authorizationIssuedAtSeconds: number | undefined;
+    authorizationIssuedAtMilliseconds: number | undefined;
     reportedAccount: {
       externalAccountId: string;
       handle?: string;
@@ -64,7 +64,7 @@ export class ConnectionProviderReportedAccountService {
         if (
           isDefined(existingConnectedAccount) &&
           wasStateIssuedBeforeAccountChange({
-            stateIssuedAtSeconds: authorizationIssuedAtSeconds,
+            stateIssuedAtMilliseconds: authorizationIssuedAtMilliseconds,
             connectedAccount: existingConnectedAccount,
           })
         ) {

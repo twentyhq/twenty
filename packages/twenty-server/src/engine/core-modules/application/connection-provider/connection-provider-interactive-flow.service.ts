@@ -14,9 +14,9 @@ import { type InteractiveConnectionAction } from 'src/engine/core-modules/applic
 import { type InteractiveConnectionFlowSession } from 'src/engine/core-modules/application/connection-provider/types/interactive-connection-flow-session.type';
 import { type InteractiveConnectionStepOutcome } from 'src/engine/core-modules/application/connection-provider/types/interactive-connection-step-outcome.type';
 import {
-  assertInteractiveProvider,
+  assertInteractiveProviderOrThrow,
   type InteractiveConnectionProvider,
-} from 'src/engine/core-modules/application/connection-provider/utils/assert-interactive-provider.util';
+} from 'src/engine/core-modules/application/connection-provider/utils/assert-interactive-provider-or-throw.util';
 import { readInteractiveConnectionStepValuesOrThrow } from 'src/engine/core-modules/application/connection-provider/utils/read-interactive-connection-step-values-or-throw.util';
 import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
 
@@ -68,7 +68,7 @@ export class ConnectionProviderInteractiveFlowService {
       );
     }
 
-    assertInteractiveProvider(provider);
+    assertInteractiveProviderOrThrow(provider);
 
     await this.connectedAccountService.assertCallerCanConnectOrThrow({
       connectionProviderId: provider.id,
@@ -137,7 +137,7 @@ export class ConnectionProviderInteractiveFlowService {
             workspaceId,
           });
 
-        assertInteractiveProvider(provider);
+        assertInteractiveProviderOrThrow(provider);
 
         if (action === 'cancel') {
           return this.cancel({ provider, flowId, session, locale });
@@ -257,7 +257,15 @@ export class ConnectionProviderInteractiveFlowService {
   }: {
     provider: InteractiveConnectionProvider;
     flowId: string | null;
-    session: InteractiveConnectionFlowSession;
+    session: Pick<
+      InteractiveConnectionFlowSession,
+      | 'workspaceId'
+      | 'userId'
+      | 'userWorkspaceId'
+      | 'scope'
+      | 'reconnectingConnectedAccountId'
+      | 'createdAtMs'
+    >;
     pendingCompletion: NonNullable<
       InteractiveConnectionFlowSession['pendingCompletion']
     >;
@@ -270,7 +278,7 @@ export class ConnectionProviderInteractiveFlowService {
         userWorkspaceId: session.userWorkspaceId,
         scope: session.scope,
         reconnectingConnectedAccountId: session.reconnectingConnectedAccountId,
-        authorizationIssuedAtSeconds: Math.floor(session.createdAtMs / 1000),
+        authorizationIssuedAtMilliseconds: session.createdAtMs,
         reportedAccount: this.sessionService.fromPendingCompletion({
           pendingCompletion,
           workspaceId: session.workspaceId,
@@ -300,7 +308,7 @@ export class ConnectionProviderInteractiveFlowService {
   }: {
     provider: InteractiveConnectionProvider;
     flowId: string;
-    session: InteractiveConnectionFlowSession;
+    session: Pick<InteractiveConnectionFlowSession, 'workspaceId' | 'state'>;
     locale: string;
   }): Promise<InteractiveConnectionStepOutcome> {
     await this.sessionService.delete(flowId);

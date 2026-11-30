@@ -10,7 +10,7 @@ export type InteractiveConnectionProvider = ConnectionProviderEntity & {
   interactiveConfig: StoredInteractiveConnectionProviderConfig;
 };
 
-export function assertInteractiveProvider(
+export function assertInteractiveProviderOrThrow(
   provider: ConnectionProviderEntity,
 ): asserts provider is InteractiveConnectionProvider {
   if (

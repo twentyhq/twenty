@@ -16,7 +16,7 @@ import { type ConnectionProviderEntity } from 'src/engine/core-modules/applicati
 import { ConnectionProviderException } from 'src/engine/core-modules/application/connection-provider/connection-provider.exception';
 import { ConnectionProviderService } from 'src/engine/core-modules/application/connection-provider/connection-provider.service';
 import { type CustomConnectionProvider } from 'src/engine/core-modules/application/connection-provider/utils/assert-custom-provider.util';
-import { type InteractiveConnectionProvider } from 'src/engine/core-modules/application/connection-provider/utils/assert-interactive-provider.util';
+import { type InteractiveConnectionProvider } from 'src/engine/core-modules/application/connection-provider/utils/assert-interactive-provider-or-throw.util';
 import { parseAuthorizeConnectionResult } from 'src/engine/core-modules/application/connection-provider/utils/parse-authorize-connection-result.util';
 import {
   parseConnectionCallbackResult,

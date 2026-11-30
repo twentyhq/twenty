@@ -1,5 +1,6 @@
 import { type InteractiveConnectionStepResult } from 'twenty-shared/application';
 import { z } from 'zod';
+import { isDefined } from 'twenty-shared/utils';
 
 import { INTERACTIVE_CONNECTION_LIMITS } from 'src/engine/core-modules/application/connection-provider/constants/interactive-connection-limits.constant';
 import { formatLogicFunctionResultIssues } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/format-logic-function-result-issues.util';
@@ -36,7 +37,7 @@ const fieldSchema = z
       .optional(),
   })
   .refine(
-    (field) => field.kind !== 'password' || field.defaultValue === undefined,
+    (field) => field.kind !== 'password' || !isDefined(field.defaultValue),
     {
       message: 'a password field cannot have a defaultValue',
     },

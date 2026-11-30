@@ -126,7 +126,10 @@ export class ConnectionProviderCustomFlowService {
         scope: statePayload.scope,
         reconnectingConnectedAccountId:
           statePayload.reconnectingConnectedAccountId,
-        authorizationIssuedAtSeconds: statePayload.iat,
+        // iat is floored to the second, so only changes from the next second on provably follow it.
+        authorizationIssuedAtMilliseconds: isDefined(statePayload.iat)
+          ? (statePayload.iat + 1) * 1000
+          : undefined,
         reportedAccount: connectedAccountFromCallback,
       });
 
