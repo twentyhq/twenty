@@ -7,6 +7,7 @@ import { IS_PRIVATE_COLUMN_NAME } from 'src/engine/permissions/private-record/co
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
+import { AGENT_CHAT_CHANNEL_THREAD_PREDICATES } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-channel-thread-predicates.constant';
 import { AGENT_CHAT_THREAD_PARTICIPANT_COLUMN_NAMES } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-thread-participant-column-names.constant';
 import { AGENT_CHAT_THREAD_ACTIVITY_COLUMNS } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-thread-activity-columns.constant';
 import { AGENT_CHAT_THREAD_SNOOZE_END_JOB_RETRY_OPTIONS } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-thread-snooze-end-job-retry-options.constant';
@@ -670,8 +671,7 @@ export class AgentChatThreadParticipantService {
              AND message.role <> '${AgentMessageRole.SYSTEM}'
              AND message."senderWorkspaceMemberId" IS DISTINCT FROM :unreadWorkspaceMemberId
              AND (participant."lastReadAt" IS NULL OR message."createdAt" > participant."lastReadAt")
-           WHERE thread."lastActivityAt" IS NOT NULL
-             AND (participant."lastReadAt" IS NULL OR thread."lastActivityAt" > participant."lastReadAt")
+           WHERE ${AGENT_CHAT_CHANNEL_THREAD_PREDICATES.IS_UNREAD}
            GROUP BY thread.id`,
           {
             ...readableDirectMessages.getParameters(),

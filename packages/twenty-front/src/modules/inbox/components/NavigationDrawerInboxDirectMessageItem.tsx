@@ -66,6 +66,20 @@ export const NavigationDrawerInboxDirectMessageItem = ({
       instanceId={actionsInstanceId}
     />
   ) : undefined;
+  const rightOptions = hasUnreadMessageCount ? (
+    <>
+      <StyledUnreadMessageCount data-hidden={isDropdownOpen}>
+        <NavigationDrawerInboxCountBadge count={unreadMessageCount} />
+      </StyledUnreadMessageCount>
+      {isDefined(actions) && (
+        <StyledActions data-visible={isDropdownOpen || isMobile}>
+          {actions}
+        </StyledActions>
+      )}
+    </>
+  ) : (
+    actions
+  );
 
   return (
     <NavigationDrawerItem
@@ -95,22 +109,7 @@ export const NavigationDrawerInboxDirectMessageItem = ({
       preventCollapseOnMobile
       isRightOptionsDropdownOpen={isDropdownOpen}
       alwaysShowRightOptions={hasUnreadMessageCount}
-      rightOptions={
-        hasUnreadMessageCount ? (
-          <>
-            <StyledUnreadMessageCount data-hidden={isDropdownOpen}>
-              <NavigationDrawerInboxCountBadge count={unreadMessageCount} />
-            </StyledUnreadMessageCount>
-            {isDefined(actions) && (
-              <StyledActions data-visible={isDropdownOpen || isMobile}>
-                {actions}
-              </StyledActions>
-            )}
-          </>
-        ) : (
-          actions
-        )
-      }
+      rightOptions={rightOptions}
     />
   );
 };

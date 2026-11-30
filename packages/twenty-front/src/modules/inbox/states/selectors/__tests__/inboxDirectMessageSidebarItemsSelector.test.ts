@@ -109,7 +109,13 @@ describe('inboxDirectMessageSidebarItemsSelector', () => {
   });
 
   it('shows the unread message count only while the direct message is unread', () => {
-    const buildParticipant = (threadId: string, lastReadAt: string) => ({
+    const buildParticipant = ({
+      threadId,
+      lastReadAt,
+    }: {
+      threadId: string;
+      lastReadAt: string;
+    }) => ({
       __typename: 'AgentChatThreadParticipant' as const,
       id: `${threadId}-participant`,
       threadId,
@@ -138,8 +144,14 @@ describe('inboxDirectMessageSidebarItemsSelector', () => {
     store.set(aiChatThreadParticipantsState.atom, {
       isLoaded: true,
       rowsByThreadId: {
-        'unread-dm': buildParticipant('unread-dm', '2026-11-01T10:00:00.000Z'),
-        'read-dm': buildParticipant('read-dm', '2026-11-01T10:00:00.000Z'),
+        'unread-dm': buildParticipant({
+          threadId: 'unread-dm',
+          lastReadAt: '2026-11-01T10:00:00.000Z',
+        }),
+        'read-dm': buildParticipant({
+          threadId: 'read-dm',
+          lastReadAt: '2026-11-01T10:00:00.000Z',
+        }),
       },
     });
     store.set(inboxDirectMessageUnreadMessageCountsState.atom, {

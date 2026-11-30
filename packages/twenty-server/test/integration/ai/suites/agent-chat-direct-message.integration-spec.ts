@@ -581,13 +581,12 @@ describe('Private text direct messages', () => {
 
       expect(response.body.errors).toBeUndefined();
 
-      return (
-        response.body.data.agentChatDirectMessageUnreadCounts as {
-          threadId: string;
-          unreadMessageCount: number;
-        }[]
-      ).find((unreadCount) => unreadCount.threadId === threadId)
-        ?.unreadMessageCount;
+      const unreadCounts: { threadId: string; unreadMessageCount: number }[] =
+        response.body.data.agentChatDirectMessageUnreadCounts;
+
+      return unreadCounts.find(
+        (unreadCount) => unreadCount.threadId === threadId,
+      )?.unreadMessageCount;
     };
 
     for (const text of ['First', 'Second']) {

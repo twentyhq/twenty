@@ -6,6 +6,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { inboxDirectMessageUnreadMessageCountsState } from '@/inbox/states/inboxDirectMessageUnreadMessageCountsState';
 import { GetAgentChatDirectMessageUnreadCountsDocument } from '~/generated-metadata/graphql';
 import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
+import { logError } from '~/utils/logError';
 
 export const useRefreshInboxDirectMessageUnreadMessageCounts = () => {
   const apolloClient = useApolloClient();
@@ -18,7 +19,11 @@ export const useRefreshInboxDirectMessageUnreadMessageCounts = () => {
           query: GetAgentChatDirectMessageUnreadCountsDocument,
           fetchPolicy: 'network-only',
         })
-        .catch(() => undefined)
+        .catch((error) => {
+          logError(error);
+
+          return undefined;
+        })
     )?.data?.agentChatDirectMessageUnreadCounts;
 
     if (!isDefined(unreadCounts)) {
