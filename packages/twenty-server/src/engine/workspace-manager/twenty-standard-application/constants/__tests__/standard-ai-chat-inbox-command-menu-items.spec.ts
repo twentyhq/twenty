@@ -11,22 +11,28 @@ const INBOX_COMMAND_MENU_ITEM_NAMES = [
 
 type InboxScope = 'INBOX' | 'SNOOZED' | 'ARCHIVED';
 
-const getAvailableInboxCommands = (...scopes: InboxScope[]) =>
+const getAvailableInboxCommandsForChats = (
+  chats: { scope: InboxScope; conversationType?: string }[],
+) =>
   INBOX_COMMAND_MENU_ITEM_NAMES.filter((name) =>
     evaluateConditionalEvaluationExpression(
       STANDARD_COMMAND_MENU_ITEMS[name].conditionalAvailabilityExpression,
       {
-        numberOfSelectedRecords: scopes.length,
+        numberOfSelectedRecords: chats.length,
         permissionFlags: { AI: true },
         featureFlags: { IS_AI_CHAT_INBOX_ENABLED: true },
-        selectedRecords: scopes.map((scope, index) => ({
+        selectedRecords: chats.map(({ scope, conversationType }, index) => ({
           id: `thread-${index}`,
           deletedAt: null,
+          conversationType,
           inboxStatus: { scope, isUnread: false, event: null },
         })),
       },
     ),
   );
+
+const getAvailableInboxCommands = (...scopes: InboxScope[]) =>
+  getAvailableInboxCommandsForChats(scopes.map((scope) => ({ scope })));
 
 const SUBSCRIPTION_COMMAND_MENU_ITEM_NAMES = [
   'subscribeToAiChat',
@@ -125,6 +131,25 @@ describe('AI chat inbox command menu items', () => {
     expect(getAvailableInboxCommands('INBOX', 'ARCHIVED')).toEqual([
       'snoozeAiChat',
     ]);
+  });
+
+  it('offers no status command on a direct message', () => {
+    for (const scope of ['INBOX', 'SNOOZED', 'ARCHIVED'] as const) {
+      expect(
+        getAvailableInboxCommandsForChats([
+          { scope, conversationType: 'DIRECT_MESSAGE' },
+        ]),
+      ).toEqual([]);
+    }
+  });
+
+  it('offers no status command when a direct message is selected', () => {
+    expect(
+      getAvailableInboxCommandsForChats([
+        { scope: 'INBOX' },
+        { scope: 'INBOX', conversationType: 'DIRECT_MESSAGE' },
+      ]),
+    ).toEqual([]);
   });
 
   it('offers unsubscribe on followed chats', () => {

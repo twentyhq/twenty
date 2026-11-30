@@ -5,6 +5,7 @@ import { WorkspaceIteratorModule } from 'src/database/commands/command-runners/w
 import { AddAiChatChannelAndRecordLinkCommandMenuItemsCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-workspace-command-1796028895963-add-ai-chat-channel-and-record-link-command-menu-items.command';
 import { AddDirectMessagesNavigationMenuSectionCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-workspace-command-1796046537661-add-direct-messages-navigation-menu-section.command';
 import { HideChatShareAndSubscribeOnDirectMessagesCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-workspace-command-1796047283717-hide-chat-share-and-subscribe-on-direct-messages.command';
+import { HideChatStatusCommandsOnDirectMessagesCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-workspace-command-1796058181555-hide-chat-status-commands-on-direct-messages.command';
 import { MergeDuplicateCalendarEventsCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-workspace-command-1796033593774-merge-duplicate-calendar-events.command';
 import { ConvertInboxViewsToListViewsCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-workspace-command-1796041499735-convert-inbox-views-to-list-views.command';
 import { RemoveTwentyStandardApplicationRoleCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-workspace-command-1795791151025-remove-twenty-standard-application-role.command';
@@ -34,6 +35,7 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
     MergeDuplicateCalendarEventsCommand,
     HideChatShareAndSubscribeOnDirectMessagesCommand,
     AddDirectMessagesNavigationMenuSectionCommand,
+    HideChatStatusCommandsOnDirectMessagesCommand,
     provideWorkspaceScopedRepository(CalendarChannelEntity),
     ConvertInboxViewsToListViewsCommand,
   ],
