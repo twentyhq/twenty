@@ -164,7 +164,7 @@ export function IntegratorLevelCards({ levels }: IntegratorLevelCardsProps) {
   const i18n = getServerI18n();
 
   return (
-    <SectionShell rhythm="section" scheme="muted">
+    <SectionShell rhythm="spacious" scheme="muted">
       <SectionStack>
         <SectionIntro>
           <Eyebrow>{i18n._(msg`Levels`)}</Eyebrow>
