@@ -7,6 +7,7 @@ import {
 import { isDefined } from 'twenty-sdk/utils';
 
 import { POST_CALL_RECORDING_TO_INBOX_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import { POST_CALL_RECORDING_TO_INBOX_TIMEOUT_SECONDS } from 'src/logic-functions/constants/post-call-recording-to-inbox-timeout-seconds';
 import { isCallRecordingSummaryAvailable } from 'src/logic-functions/domain/is-call-recording-summary-available.util';
 import { postCallRecordingToInbox } from 'src/logic-functions/flows/post-call-recording-to-inbox.util';
 import { buildRetryableStepFailure } from 'src/logic-functions/utils/build-step-failure.util';
@@ -68,7 +69,7 @@ export default defineLogicFunction({
   name: 'post-call-recording-to-inbox',
   description:
     'Posts a message in the inbox of each workspace member of a meeting the first time a recording of theirs gets a summary, once per member. Members who get recaps also get the follow-up actions planned for them, to approve, edit or discard. Does nothing while Inbox is off.',
-  timeoutSeconds: 300,
+  timeoutSeconds: POST_CALL_RECORDING_TO_INBOX_TIMEOUT_SECONDS,
   handler: postCallRecordingToInboxHandler,
   databaseEventTriggerSettings: {
     eventName: `${CALL_RECORDING_OBJECT_NAME}.updated`,

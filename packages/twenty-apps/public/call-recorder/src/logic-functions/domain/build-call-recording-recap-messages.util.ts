@@ -37,7 +37,6 @@ const buildProposalToolCalls = (
     input: followUpProposal,
   }));
 
-// The question stays the fallback when no action was planned for the member.
 const buildRecapToolCalls = ({
   followUpProposals,
   hasActionItems,
