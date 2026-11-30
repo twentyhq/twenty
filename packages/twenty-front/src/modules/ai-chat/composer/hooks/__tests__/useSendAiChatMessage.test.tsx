@@ -1,4 +1,3 @@
-import { LEGACY_INBOX_NAMES_BY_LEGACY_NAME } from '@/ai-chat/constants/LegacyInboxNamesByLegacyName';
 import { AiChatTestInstance } from '@/ai-chat/testing/AiChatTestInstance';
 import { type MockedResponse } from '@apollo/client/testing';
 import { useApolloClient } from '@apollo/client/react';
@@ -266,6 +265,7 @@ const renderAiChat = ({
       store.set(currentWorkspaceState.atom, {
         ...mockCurrentWorkspace,
         featureFlags: [
+          ...mockCurrentWorkspace.featureFlags,
           {
             key: FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
             value: isAiChatInboxEnabled,
@@ -398,8 +398,8 @@ describe('useSendAiChatMessage', () => {
         getMockObjectMetadataItemOrThrow('company'),
         {
           ...getMockObjectMetadataItemOrThrow('note'),
-          nameSingular: LEGACY_INBOX_NAMES_BY_LEGACY_NAME.agentChatThread,
-          namePlural: 'agentChatThreads',
+          nameSingular: StandardObjectNameSingular.AgentChatThread,
+          namePlural: 'inboxThreads',
         },
       ],
     });

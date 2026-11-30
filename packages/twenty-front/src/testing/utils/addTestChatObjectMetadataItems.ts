@@ -3,7 +3,6 @@ import { StandardObjectNameSingular } from 'twenty-shared/types';
 import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
-import { LEGACY_INBOX_NAMES_BY_LEGACY_NAME } from '@/ai-chat/constants/LegacyInboxNamesByLegacyName';
 import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
 import { TEST_CHAT_OBJECT_METADATA_ID } from '~/testing/constants/TestChatObjectMetadataId';
 import { setTestObjectMetadataItemsInMetadataStore } from '~/testing/utils/setTestObjectMetadataItemsInMetadataStore';
@@ -11,8 +10,8 @@ import { setTestObjectMetadataItemsInMetadataStore } from '~/testing/utils/setTe
 const CHAT_OBJECT_DEFINITIONS = [
   {
     id: TEST_CHAT_OBJECT_METADATA_ID,
-    nameSingular: LEGACY_INBOX_NAMES_BY_LEGACY_NAME.agentChatThread,
-    namePlural: 'agentChatThreads',
+    nameSingular: StandardObjectNameSingular.AgentChatThread,
+    namePlural: 'inboxThreads',
     labelSingular: 'Chat',
     labelPlural: 'Chats',
     labelFieldName: 'title',
@@ -20,8 +19,8 @@ const CHAT_OBJECT_DEFINITIONS = [
   },
   {
     id: '20202020-0000-4000-8000-0000000000dd',
-    nameSingular: LEGACY_INBOX_NAMES_BY_LEGACY_NAME.agentChatThreadTarget,
-    namePlural: 'agentChatThreadTargets',
+    nameSingular: StandardObjectNameSingular.AgentChatThreadTarget,
+    namePlural: 'inboxThreadTargets',
     labelSingular: 'Chat target',
     labelPlural: 'Chat targets',
     labelFieldName: 'id',
