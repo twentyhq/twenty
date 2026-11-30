@@ -179,7 +179,7 @@ describe('answering a question from Telegram', () => {
     expect(runAgentMock).toHaveBeenCalledTimes(1);
     expect(runAgentMock.mock.calls[0][0]).toMatchObject({
       additionalInstructions: expect.stringContaining(
-        "Today is Thursday, November 26, 2026, and it is 10:00 in the member's time zone (UTC).",
+        "Today is Thursday, November 26, 2026, and it is 10:00 UTC. The member's time zone is unknown",
       ),
     });
   });

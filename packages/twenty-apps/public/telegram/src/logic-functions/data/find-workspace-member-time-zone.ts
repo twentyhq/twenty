@@ -30,9 +30,13 @@ export const findWorkspaceMemberTimeZone = async ({
 
   const timeZone = queryResult.workspaceMembers?.edges?.[0]?.node?.timeZone;
 
-  return isNonEmptyString(timeZone) &&
-    timeZone !== 'system' &&
-    isSupportedTimeZone(timeZone)
-    ? timeZone
-    : undefined;
+  if (
+    !isNonEmptyString(timeZone) ||
+    timeZone === 'system' ||
+    !isSupportedTimeZone(timeZone)
+  ) {
+    return undefined;
+  }
+
+  return timeZone;
 };
