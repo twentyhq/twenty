@@ -12,7 +12,10 @@ export const buildInboxNameCollisionFlatFieldMetadataUpdates = ({
   inboxRelationFlatFieldMetadataUpdates,
   now,
 }: {
-  flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
+  flatFieldMetadataMaps: Pick<
+    FlatEntityMaps<FlatFieldMetadata>,
+    'byUniversalIdentifier'
+  >;
   inboxRelationFlatFieldMetadataUpdates: FlatFieldMetadata[];
   now: string;
 }): FlatFieldMetadata[] => {
