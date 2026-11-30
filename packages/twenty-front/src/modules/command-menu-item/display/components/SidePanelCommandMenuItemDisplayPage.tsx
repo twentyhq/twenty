@@ -275,7 +275,7 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
       case 'ASK_AI':
         return t`Ask AI`;
       case 'SEARCH':
-        return t`Search`;
+        return isInlineRecordSearchEnabled ? t`Search records` : t`Search`;
     }
   };
 
