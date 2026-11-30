@@ -1,3 +1,4 @@
+import { OBJECT_VIEWS_LOAD_RETRY_DELAY_IN_MS } from '@/metadata-store/constants/ObjectViewsLoadRetryDelayInMs';
 import { useReplaceViewsDraft } from '@/metadata-store/hooks/useReplaceViewsDraft';
 import { useUpdateMetadataStoreDraft } from '@/metadata-store/hooks/useUpdateMetadataStoreDraft';
 import { loadedViewsObjectMetadataIdsState } from '@/metadata-store/states/loadedViewsObjectMetadataIdsState';
@@ -10,6 +11,8 @@ import { useCallback } from 'react';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { CustomError, isDefined } from 'twenty-shared/utils';
 import { FindManyViewsDocument } from '~/generated-metadata/graphql';
+import { logError } from '~/utils/logError';
+import { sleep } from '~/utils/sleep';
 
 const objectViewsLoadsInFlight = new Map<string, Promise<void>>();
 
@@ -35,7 +38,7 @@ export const useLoadObjectViews = () => {
         })
         .then((result) => {
           if (objectViewsLoadsInFlight.get(objectMetadataId) !== load) {
-            return;
+            return objectViewsLoadsInFlight.get(objectMetadataId);
           }
 
           if (!isDefined(result.data)) {
@@ -92,6 +95,26 @@ export const useLoadObjectViews = () => {
     [client, store, applyChanges, replaceViewsDraft],
   );
 
+  const reloadObjectViewsUntilLoaded = useCallback(
+    async (objectMetadataId: string) => {
+      let shouldLoad = true;
+
+      while (shouldLoad) {
+        try {
+          await loadObjectViews(objectMetadataId);
+          shouldLoad = false;
+        } catch (error) {
+          logError(error);
+          await sleep(OBJECT_VIEWS_LOAD_RETRY_DELAY_IN_MS);
+          shouldLoad = store
+            .get(loadedViewsObjectMetadataIdsState.atom)
+            .includes(objectMetadataId);
+        }
+      }
+    },
+    [store, loadObjectViews],
+  );
+
   const reloadObjectViews = useCallback(async () => {
     const objectMetadataIdsToReload = [
       ...new Set([
@@ -102,8 +125,10 @@ export const useLoadObjectViews = () => {
 
     objectViewsLoadsInFlight.clear();
 
-    await Promise.all(objectMetadataIdsToReload.map(loadObjectViews));
-  }, [store, loadObjectViews]);
+    await Promise.all(
+      objectMetadataIdsToReload.map(reloadObjectViewsUntilLoaded),
+    );
+  }, [store, reloadObjectViewsUntilLoaded]);
 
   return { loadObjectViews, reloadObjectViews };
 };

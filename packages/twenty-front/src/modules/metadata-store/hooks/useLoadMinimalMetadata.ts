@@ -18,7 +18,6 @@ import { useApolloClient } from '@apollo/client/react';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
-import { logError } from '~/utils/logError';
 
 export const useLoadMinimalMetadata = () => {
   const client = useApolloClient();
@@ -143,7 +142,7 @@ export const useLoadMinimalMetadata = () => {
           ),
       );
 
-      reloadObjectViews().catch(logError);
+      reloadObjectViews();
     }
 
     return { staleEntityKeys };

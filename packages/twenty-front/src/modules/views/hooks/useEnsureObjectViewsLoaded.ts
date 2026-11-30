@@ -3,7 +3,7 @@ import { loadedViewsObjectMetadataIdsState } from '@/metadata-store/states/loade
 import { metadataStoreStatusFamilySelector } from '@/metadata-store/states/metadataStoreStatusFamilySelector';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { OBJECT_VIEWS_LOAD_RETRY_DELAY_IN_MS } from '@/views/constants/ObjectViewsLoadRetryDelayInMs';
+import { OBJECT_VIEWS_LOAD_RETRY_DELAY_IN_MS } from '@/metadata-store/constants/ObjectViewsLoadRetryDelayInMs';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useEffect, useState } from 'react';
 import { logError } from '~/utils/logError';

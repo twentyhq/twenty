@@ -1,3 +1,4 @@
+import { loadedViewsObjectMetadataIdsState } from '@/metadata-store/states/loadedViewsObjectMetadataIdsState';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import {
   PAGE_LAYOUT_TEST_INSTANCE_ID,
@@ -84,6 +85,7 @@ describe('useInitializeRecordTableWidgetViewDrafts', () => {
     const store = createStore();
 
     store.set(isLayoutCustomizationModeEnabledState.atom, true);
+    store.set(loadedViewsObjectMetadataIdsState.atom, [view.objectMetadataId]);
     store.set(
       pageLayoutDraftComponentState.atomFamily({
         instanceId: PAGE_LAYOUT_TEST_INSTANCE_ID,
@@ -109,6 +111,33 @@ describe('useInitializeRecordTableWidgetViewDrafts', () => {
     expect(draftSnapshots[WIDGET_ID]).toBeDefined();
     expect(draftSnapshots[WIDGET_ID].view.id).toBe(view.id);
     expect(persistedSnapshots[WIDGET_ID]).toBe(draftSnapshots[WIDGET_ID]);
+    expect(mockUseEnsureObjectViewsLoaded).toHaveBeenLastCalledWith([
+      view.objectMetadataId,
+    ]);
+  });
+
+  it('should not seed a widget before its object views are loaded', () => {
+    const store = createStore();
+
+    store.set(isLayoutCustomizationModeEnabledState.atom, true);
+    store.set(
+      pageLayoutDraftComponentState.atomFamily({
+        instanceId: PAGE_LAYOUT_TEST_INSTANCE_ID,
+      }),
+      makeViewBackedDraftLayout(),
+    );
+
+    renderHook(() => useInitializeRecordTableWidgetViewDrafts(), {
+      wrapper: getWrapper(store),
+    });
+
+    const draftSnapshots = store.get(
+      recordTableWidgetViewDraftComponentState.atomFamily({
+        instanceId: PAGE_LAYOUT_TEST_INSTANCE_ID,
+      }),
+    );
+
+    expect(draftSnapshots[WIDGET_ID]).toBeUndefined();
     expect(mockUseEnsureObjectViewsLoaded).toHaveBeenLastCalledWith([
       view.objectMetadataId,
     ]);
@@ -147,6 +176,7 @@ describe('useInitializeRecordTableWidgetViewDrafts', () => {
     );
 
     store.set(isLayoutCustomizationModeEnabledState.atom, true);
+    store.set(loadedViewsObjectMetadataIdsState.atom, [view.objectMetadataId]);
     store.set(
       pageLayoutDraftComponentState.atomFamily({
         instanceId: PAGE_LAYOUT_TEST_INSTANCE_ID,

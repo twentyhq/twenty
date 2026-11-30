@@ -1,3 +1,4 @@
+import { loadedViewsObjectMetadataIdsState } from '@/metadata-store/states/loadedViewsObjectMetadataIdsState';
 import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
 import { recordTableWidgetViewDraftComponentState } from '@/page-layout/states/recordTableWidgetViewDraftComponentState';
@@ -22,6 +23,9 @@ export const useInitializeRecordTableWidgetViewDrafts = () => {
   );
 
   const views = useAtomStateValue(viewsSelector);
+  const loadedViewsObjectMetadataIds = useAtomStateValue(
+    loadedViewsObjectMetadataIdsState,
+  );
 
   useEnsureObjectViewsLoaded(
     getWidgetViewObjectMetadataIds({
@@ -52,7 +56,9 @@ export const useInitializeRecordTableWidgetViewDrafts = () => {
       buildMissingRecordTableWidgetViewDraftSnapshots({
         widgets: pageLayoutDraft.tabs.flatMap((tab) => tab.widgets),
         existingSnapshotsByWidgetId: store.get(recordTableWidgetViewDraftState),
-        views,
+        views: views.filter((view) =>
+          loadedViewsObjectMetadataIds.includes(view.objectMetadataId),
+        ),
       });
 
     if (Object.keys(missingSnapshotsByWidgetId).length === 0) {
@@ -72,6 +78,7 @@ export const useInitializeRecordTableWidgetViewDrafts = () => {
     isPageLayoutInEditMode,
     pageLayoutDraft,
     views,
+    loadedViewsObjectMetadataIds,
     recordTableWidgetViewDraftState,
     recordTableWidgetViewPersistedState,
     store,
