@@ -272,11 +272,16 @@ export class AccessGroupPropagationPlanService {
           );
 
           return {
-            objectComputes: objectComputes.map((objectCompute, index) =>
-              index === nextObjectComputeIndex
-                ? updateObjectCompute(objectCompute)
-                : objectCompute,
-            ),
+            objectComputes: objectComputes
+              .map((objectCompute, index) =>
+                index === nextObjectComputeIndex
+                  ? updateObjectCompute(objectCompute)
+                  : objectCompute,
+              )
+              .filter(
+                ({ isComputed, recordIds }) =>
+                  !isComputed || !isDefined(recordIds),
+              ),
           };
         },
       },

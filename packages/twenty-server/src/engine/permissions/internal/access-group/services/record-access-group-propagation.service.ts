@@ -54,55 +54,90 @@ export class RecordAccessGroupPropagationService {
     workspaceId,
     objectMetadataId,
     recordIds,
-    fromRelatedObjectMetadataIds = [],
     transactionScope,
-  }: RelatedRecords & {
+  }: {
     workspaceId: string;
+    objectMetadataId: string;
+    recordIds: string[];
     transactionScope: RecordPermissionTransactionScope;
   }): Promise<void> {
-    for (const followingRecords of await this.findRecordsFollowingRelatedRecordPaths(
-      {
+    const recordsToPlan = await this.recomputeRelatedRecordsInWrite({
+      workspaceId,
+      relatedRecords: await this.findRecordsFollowingRelatedRecordPaths({
         workspaceId,
         objectMetadataId,
         changedRecordIds: recordIds,
         writtenRecordIds: recordIds,
         recordsBefore: [],
-        fromRelatedObjectMetadataIds,
         transactionScope,
-      },
-    )) {
-      const { afterCommit } = transactionScope;
+      }),
+      transactionScope,
+    });
 
-      if (
-        followingRecords.recordIds.length > MAX_RECORDS_RECOMPUTED_IN_WRITE &&
-        isDefined(afterCommit)
-      ) {
-        afterCommit(() =>
-          this.recordAccessGroupComputationService.planRecomputeRecordAccessGroupIdsOfRecords(
-            { workspaceId, relatedRecords: [followingRecords] },
-          ),
-        );
+    if (!isNonEmptyArray(recordsToPlan)) {
+      return;
+    }
 
+    const planRecompute = () =>
+      this.recordAccessGroupComputationService.planRecomputeRecordAccessGroupIdsOfRecords(
+        { workspaceId, relatedRecords: recordsToPlan },
+      );
+
+    if (isDefined(transactionScope.afterCommit)) {
+      transactionScope.afterCommit(planRecompute);
+
+      return;
+    }
+
+    await planRecompute();
+  }
+
+  async recomputeRelatedRecordsInWrite({
+    workspaceId,
+    relatedRecords,
+    transactionScope,
+  }: {
+    workspaceId: string;
+    relatedRecords: RelatedRecords[];
+    transactionScope: RecordPermissionTransactionScope;
+  }): Promise<RelatedRecords[]> {
+    const recordsToPlan: RelatedRecords[] = [];
+
+    for (const relatedRecordsOfObject of relatedRecords) {
+      const {
+        objectMetadataId,
+        recordIds,
+        fromRelatedObjectMetadataIds = [],
+      } = relatedRecordsOfObject;
+
+      if (recordIds.length > MAX_RECORDS_RECOMPUTED_IN_WRITE) {
+        recordsToPlan.push(relatedRecordsOfObject);
         continue;
       }
 
-      await this.recomputeRecordsFollowingRelatedRecordPathsInWrite({
-        workspaceId,
-        objectMetadataId: followingRecords.objectMetadataId,
-        recordIds:
-          await this.recordAccessGroupComputationService.recomputeRecordAccessGroupIdsOfRecords(
-            {
-              workspaceId,
-              objectMetadataId: followingRecords.objectMetadataId,
-              recordIds: followingRecords.recordIds,
-              transactionScope,
-            },
-          ),
-        fromRelatedObjectMetadataIds:
-          followingRecords.fromRelatedObjectMetadataIds,
-        transactionScope,
-      });
+      const changedRecordIds =
+        await this.recordAccessGroupComputationService.recomputeRecordAccessGroupIdsOfRecords(
+          { workspaceId, objectMetadataId, recordIds, transactionScope },
+        );
+
+      recordsToPlan.push(
+        ...(await this.recomputeRelatedRecordsInWrite({
+          workspaceId,
+          relatedRecords: await this.findRecordsFollowingRelatedRecordPaths({
+            workspaceId,
+            objectMetadataId,
+            changedRecordIds,
+            writtenRecordIds: changedRecordIds,
+            recordsBefore: [],
+            fromRelatedObjectMetadataIds,
+            transactionScope,
+          }),
+          transactionScope,
+        })),
+      );
     }
+
+    return recordsToPlan;
   }
 
   async findRecordsFollowingRelatedRecordPaths({

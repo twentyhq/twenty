@@ -173,10 +173,13 @@ export class RecordAccessGroupComputationService {
       accessGroupValueLookups.map(({ ruleShapeHash }) => ruleShapeHash),
     );
 
-    const updateRecordAccessGroupIds = (
-      recordIdsToUpdate: string[],
-      isSkippingLockedRecords: boolean,
-    ) =>
+    const updateRecordAccessGroupIds = ({
+      recordIdsToUpdate,
+      isSkippingLockedRecords,
+    }: {
+      recordIdsToUpdate: string[];
+      isSkippingLockedRecords: boolean;
+    }) =>
       this.recordAccessGroupRepository.updateRecordAccessGroupIds({
         workspaceId,
         flatObjectMetadata,
@@ -208,10 +211,10 @@ export class RecordAccessGroupComputationService {
       });
 
     if (isDefined(transactionScope)) {
-      const { updatedRecordIds } = await updateRecordAccessGroupIds(
-        recordIds,
-        false,
-      );
+      const { updatedRecordIds } = await updateRecordAccessGroupIds({
+        recordIdsToUpdate: recordIds,
+        isSkippingLockedRecords: false,
+      });
 
       return updatedRecordIds;
     }
@@ -227,7 +230,10 @@ export class RecordAccessGroupComputationService {
       }
 
       const { updatedRecordIds, skippedRecordIds } =
-        await updateRecordAccessGroupIds(lockedRecordIds, true);
+        await updateRecordAccessGroupIds({
+          recordIdsToUpdate: lockedRecordIds,
+          isSkippingLockedRecords: true,
+        });
 
       changedRecordIds.push(...updatedRecordIds);
       lockedRecordIds = skippedRecordIds;

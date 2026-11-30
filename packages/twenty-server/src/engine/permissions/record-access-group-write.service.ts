@@ -143,11 +143,10 @@ export class RecordAccessGroupWriteService {
       )),
     ];
 
-    const recordsToPlan = await this.recomputeRelatedRecordsInWrite({
-      workspaceId,
-      relatedRecords,
-      transactionScope,
-    });
+    const recordsToPlan =
+      await this.recordAccessGroupPropagationService.recomputeRelatedRecordsInWrite(
+        { workspaceId, relatedRecords, transactionScope },
+      );
 
     return isRecomputingWrittenRecords && !isRecomputingInWrite
       ? [{ objectMetadataId, recordIds: writtenRecordIds }, ...recordsToPlan]
@@ -179,56 +178,5 @@ export class RecordAccessGroupWriteService {
     await this.recordAccessGroupComputationService.planRecomputeRecordAccessGroupIdsOfRecords(
       { workspaceId, relatedRecords: recordsToPlan },
     );
-  }
-
-  private async recomputeRelatedRecordsInWrite({
-    workspaceId,
-    relatedRecords,
-    transactionScope,
-  }: {
-    workspaceId: string;
-    relatedRecords: RelatedRecords[];
-    transactionScope: RecordPermissionTransactionScope;
-  }): Promise<RelatedRecords[]> {
-    const recordsToPlan: RelatedRecords[] = [];
-
-    for (const relatedRecordsOfObject of relatedRecords) {
-      const {
-        objectMetadataId,
-        recordIds,
-        fromRelatedObjectMetadataIds = [],
-      } = relatedRecordsOfObject;
-
-      if (recordIds.length > MAX_RECORDS_RECOMPUTED_IN_WRITE) {
-        recordsToPlan.push(relatedRecordsOfObject);
-        continue;
-      }
-
-      const changedRecordIds =
-        await this.recordAccessGroupComputationService.recomputeRecordAccessGroupIdsOfRecords(
-          { workspaceId, objectMetadataId, recordIds, transactionScope },
-        );
-
-      recordsToPlan.push(
-        ...(await this.recomputeRelatedRecordsInWrite({
-          workspaceId,
-          relatedRecords:
-            await this.recordAccessGroupPropagationService.findRecordsFollowingRelatedRecordPaths(
-              {
-                workspaceId,
-                objectMetadataId,
-                changedRecordIds,
-                writtenRecordIds: changedRecordIds,
-                recordsBefore: [],
-                fromRelatedObjectMetadataIds,
-                transactionScope,
-              },
-            ),
-          transactionScope,
-        })),
-      );
-    }
-
-    return recordsToPlan;
   }
 }
