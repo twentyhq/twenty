@@ -1,3 +1,5 @@
+import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
+
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { getCoreRepository } from 'test/integration/utils/get-core-repository.util';
 
@@ -21,14 +23,18 @@ const CHAT_COMMAND_MENU_ITEMS = [
   STANDARD_COMMAND_MENU_ITEMS.shareRecord,
   STANDARD_COMMAND_MENU_ITEMS.subscribeToAiChat,
   STANDARD_COMMAND_MENU_ITEMS.unsubscribeFromAiChat,
-].map(({ universalIdentifier, conditionalAvailabilityExpression }) => ({
-  universalIdentifier,
-  currentExpression: conditionalAvailabilityExpression as string,
-  formerExpression: (conditionalAvailabilityExpression as string).replace(
-    EXCLUDE_DIRECT_MESSAGES_CLAUSE,
-    '',
-  ),
-}));
+].map(({ universalIdentifier, conditionalAvailabilityExpression }) => {
+  assertIsDefinedOrThrow(conditionalAvailabilityExpression);
+
+  return {
+    universalIdentifier,
+    currentExpression: conditionalAvailabilityExpression,
+    formerExpression: conditionalAvailabilityExpression.replace(
+      EXCLUDE_DIRECT_MESSAGES_CLAUSE,
+      '',
+    ),
+  };
+});
 
 describe('2-66 workspace command - hide chat share and subscribe on direct messages (integration)', () => {
   let command: HideChatShareAndSubscribeOnDirectMessagesCommand;

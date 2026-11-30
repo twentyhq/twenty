@@ -11,6 +11,7 @@ import { CollapsibleNavigationDrawerSection } from '@/ui/navigation/navigation-d
 import { NavigationDrawerItem } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerItem';
 import { useIsNavigationDrawerContentExpanded } from '@/ui/navigation/navigation-drawer/hooks/useIsNavigationDrawerContentExpanded';
 import { useLingui } from '@lingui/react/macro';
+import { isUndefined } from '@sniptt/guards';
 import { type ReactNode, useState } from 'react';
 import { IconChevronDown, IconChevronUp } from 'twenty-ui/icon';
 
@@ -37,7 +38,7 @@ export const NavigationDrawerInboxDirectMessagesSection = ({
   const isNavigationDrawerContentExpanded =
     useIsNavigationDrawerContentExpanded();
   const [isShowingMore, setIsShowingMore] = useState(false);
-  const isInCustomizableSidebar = visibleItemLimit !== undefined;
+  const isInCustomizableSidebar = !isUndefined(visibleItemLimit);
 
   const renderDirectMessage = (
     directMessage: InboxDirectMessageSidebarItem,
