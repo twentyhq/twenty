@@ -7,10 +7,13 @@ import { useWorkspaceFeatureFlagsMap } from '@/workspace/hooks/useWorkspaceFeatu
 import { useLingui } from '@lingui/react/macro';
 import { isDefined } from 'twenty-shared/utils';
 
-export const useAvailableSettingsTabs = (
-  tabs: readonly SettingsTabDefinition[],
-  objectMetadataItem?: SettingsTabObject,
-) => {
+export const useAvailableSettingsTabs = ({
+  tabs,
+  objectMetadataItem,
+}: {
+  tabs: readonly SettingsTabDefinition[];
+  objectMetadataItem?: SettingsTabObject;
+}) => {
   const { i18n } = useLingui();
   const permissionFlagMap = useAtomStateValue(permissionFlagMapSelector);
   const featureFlagsMap = useWorkspaceFeatureFlagsMap();

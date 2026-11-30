@@ -4,7 +4,7 @@ import { type SettingsTabDefinition } from '@/settings/types/SettingsTabDefiniti
 import { msg } from '@lingui/core/macro';
 import { IconAppWindow, IconListDetails, IconSettings } from 'twenty-ui/icon';
 import { PermissionFlagType } from '~/generated-metadata/graphql';
-import { SETTINGS_OBJECT_DETAIL_TAB_IDS } from '~/pages/settings/data-model/constants/SettingsObjectDetailTabIds';
+import { SETTINGS_OBJECT_DETAIL_TAB_IDS } from '@/settings/data-model/object-details/constants/SettingsObjectDetailTabIds';
 
 export const SETTINGS_OBJECT_DETAIL_TABS = {
   COMPONENT_INSTANCE_ID: 'setting-object-details-tab-list',

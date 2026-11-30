@@ -22,7 +22,9 @@ const SETTINGS_MEMBERS_HERO_INSTANCE_ID_PREFIX = 'settings-members-hero';
 export const SettingsWorkspaceMembers = () => {
   const { t } = useLingui();
 
-  const tabs = useAvailableSettingsTabs(SETTINGS_WORKSPACE_MEMBERS_TABS.TABS);
+  const tabs = useAvailableSettingsTabs({
+    tabs: SETTINGS_WORKSPACE_MEMBERS_TABS.TABS,
+  });
 
   const activeTabId = useSettingsActiveTabId(
     SETTINGS_WORKSPACE_MEMBERS_TABS.COMPONENT_INSTANCE_ID,

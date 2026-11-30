@@ -49,7 +49,9 @@ export const SettingsDevelopers = () => {
   const isMobile = useIsMobile();
   const { t } = useLingui();
 
-  const tabs = useAvailableSettingsTabs(SETTINGS_DEVELOPERS_TABS.TABS);
+  const tabs = useAvailableSettingsTabs({
+    tabs: SETTINGS_DEVELOPERS_TABS.TABS,
+  });
 
   const activeTab: TabKey =
     (useSettingsActiveTabId(

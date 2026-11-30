@@ -25,7 +25,9 @@ export const SettingsApplications = () => {
   const { t } = useLingui();
   const location = useLocation();
 
-  const tabs = useAvailableSettingsTabs(SETTINGS_APPLICATIONS_TABS.TABS);
+  const tabs = useAvailableSettingsTabs({
+    tabs: SETTINGS_APPLICATIONS_TABS.TABS,
+  });
 
   const activeTabId = useSettingsActiveTabId(
     SETTINGS_APPLICATIONS_TABS.COMPONENT_INSTANCE_ID,

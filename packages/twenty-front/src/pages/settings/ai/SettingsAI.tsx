@@ -40,7 +40,9 @@ export const SettingsAI = () => {
   const { t } = useLingui();
   const { handleCreateTool, isCreatingTool } = useCreateTool();
   const canReadSystemPrompts = useHasPermissionFlag(PermissionFlagType.AI);
-  const tabs = useAvailableSettingsTabs(SETTINGS_AI_TABS.TABS);
+  const tabs = useAvailableSettingsTabs({
+    tabs: SETTINGS_AI_TABS.TABS,
+  });
   const activeTabId = useSettingsActiveTabId(
     SETTINGS_AI_TABS.COMPONENT_INSTANCE_ID,
     tabs.map((tab) => tab.id),

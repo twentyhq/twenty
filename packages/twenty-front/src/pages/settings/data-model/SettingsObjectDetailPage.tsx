@@ -26,7 +26,7 @@ import { useLingui } from '@lingui/react/macro';
 import { getAppPath, getSettingsPath, isDefined } from 'twenty-shared/utils';
 import { IconArrowUpRight, IconPlus } from 'twenty-ui/icon';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
-import { SETTINGS_OBJECT_DETAIL_TABS } from '~/pages/settings/data-model/constants/SettingsObjectDetailTabs';
+import { SETTINGS_OBJECT_DETAIL_TABS } from '@/settings/data-model/object-details/constants/SettingsObjectDetailTabs';
 import { useAvailableSettingsTabs } from '@/settings/hooks/useAvailableSettingsTabs';
 import { updatedObjectNamePluralState } from '@/settings/data-model/object-details/states/updatedObjectNamePluralState';
 
@@ -69,10 +69,10 @@ export const SettingsObjectDetailPage = () => {
       tabsComponentInstanceId,
     ) ?? SETTINGS_OBJECT_DETAIL_TABS.TABS_IDS.FIELDS;
 
-  const tabs = useAvailableSettingsTabs(
-    SETTINGS_OBJECT_DETAIL_TABS.TABS,
+  const tabs = useAvailableSettingsTabs({
+    tabs: SETTINGS_OBJECT_DETAIL_TABS.TABS,
     objectMetadataItem,
-  );
+  });
 
   const [isDeleting, setIsDeleting] = useState(false);
 
