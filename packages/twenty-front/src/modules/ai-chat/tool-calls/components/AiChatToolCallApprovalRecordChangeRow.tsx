@@ -31,7 +31,7 @@ const StyledRow = styled.div<{ isEditable: boolean }>`
   display: grid;
   gap: ${themeCssVariables.spacing[2]};
   grid-template-columns: ${FIELD_LABEL_WIDTH} minmax(0, 1fr) auto;
-  min-height: 32px;
+  min-height: ${themeCssVariables.spacing[8]};
   padding: 0 ${themeCssVariables.spacing[1]};
 
   &:hover {

@@ -35,7 +35,7 @@ export const AiChatToolCallApprovalRecord = ({
   const { t } = useLingui();
   const { recordGqlFields } = useGenerateDepthRecordGqlFieldsFromObject({
     objectNameSingular,
-    depth: 1,
+    depth: 0,
   });
   const { record, loading, error } = useFindOneRecord({
     objectNameSingular,

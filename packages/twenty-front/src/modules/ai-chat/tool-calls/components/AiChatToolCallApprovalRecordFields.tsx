@@ -4,7 +4,6 @@ import { themeCssVariables } from 'twenty-ui/theme';
 import { type JsonValue } from 'type-fest';
 
 import { AI_CHAT_TOOL_CALL_APPROVAL_CURRENCY_INPUT_SETTINGS } from '@/ai-chat/tool-calls/constants/AiChatToolCallApprovalCurrencyInputSettings';
-import { AiChatToolCallApprovalCurrentValue } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalCurrentValue';
 import { useToolCallApprovalFieldDefinitions } from '@/ai-chat/tool-calls/hooks/useToolCallApprovalFieldDefinitions';
 import { FormFieldInput } from '@/object-record/record-field/ui/components/FormFieldInput';
 
@@ -23,7 +22,6 @@ const StyledUnknownField = styled.div`
 type AiChatToolCallApprovalRecordFieldsProps = {
   objectNameSingular: string;
   values: Record<string, unknown>;
-  recordId?: string;
   readonly: boolean;
   onChange: (fieldName: string, value: JsonValue) => void;
 };
@@ -31,7 +29,6 @@ type AiChatToolCallApprovalRecordFieldsProps = {
 export const AiChatToolCallApprovalRecordFields = ({
   objectNameSingular,
   values,
-  recordId,
   readonly,
   onChange,
 }: AiChatToolCallApprovalRecordFieldsProps) => {
@@ -63,13 +60,6 @@ export const AiChatToolCallApprovalRecordFields = ({
                 onChange={(updatedValue) => onChange(fieldName, updatedValue)}
                 onClear={() => onChange(fieldName, null)}
               />
-              {isDefined(recordId) && (
-                <AiChatToolCallApprovalCurrentValue
-                  objectNameSingular={objectNameSingular}
-                  recordId={recordId}
-                  fieldDefinition={fieldDefinition}
-                />
-              )}
             </StyledField>
           );
         })}

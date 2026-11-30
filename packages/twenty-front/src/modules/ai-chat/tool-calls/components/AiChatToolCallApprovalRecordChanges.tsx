@@ -1,11 +1,13 @@
 import { styled } from '@linaria/react';
-import { capitalize } from 'twenty-shared/utils';
+import { capitalize, isDefined } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { type JsonValue } from 'type-fest';
 
 import { AiChatToolCallApprovalRecordChangeRow } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow';
 import { useToolCallApprovalFieldDefinitions } from '@/ai-chat/tool-calls/hooks/useToolCallApprovalFieldDefinitions';
 import { getProposedRecordFieldValue } from '@/ai-chat/tool-calls/utils/getProposedRecordFieldValue';
+import { useGenerateDepthRecordGqlFieldsFromObject } from '@/object-record/graphql/record-gql-fields/hooks/useGenerateDepthRecordGqlFieldsFromObject';
+import { useFindOneRecord } from '@/object-record/hooks/useFindOneRecord';
 import { UpsertRecordsInStoreEffect } from '@/object-record/record-store/components/UpsertRecordsInStoreEffect';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
@@ -36,6 +38,17 @@ export const AiChatToolCallApprovalRecordChanges = ({
   const { fieldDefinitionsByArgumentName } =
     useToolCallApprovalFieldDefinitions(objectNameSingular);
 
+  // relation fields show the related record as their old value, which needs depth 1
+  const { recordGqlFields } = useGenerateDepthRecordGqlFieldsFromObject({
+    objectNameSingular,
+    depth: 1,
+  });
+  const { record: currentRecord } = useFindOneRecord({
+    objectNameSingular,
+    objectRecordId: recordId,
+    recordGqlFields,
+  });
+
   const recordStore = useAtomFamilyStateValue(recordStoreFamilyState, recordId);
 
   const changedFieldNames = Object.keys(values).filter(
@@ -57,6 +70,7 @@ export const AiChatToolCallApprovalRecordChanges = ({
     <StyledRows>
       <UpsertRecordsInStoreEffect
         records={[
+          ...(isDefined(currentRecord) ? [currentRecord] : []),
           {
             ...proposedValues,
             id: toolCallId,
