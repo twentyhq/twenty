@@ -56,6 +56,7 @@ export const getConditionalAvailabilityRecordFilterFields = ({
 
       const field: ExpressionFieldNode = {
         type: 'FIELD',
+        record: 'currentRecord',
         fieldUniversalIdentifier,
       };
 
@@ -99,6 +100,7 @@ export const getConditionalAvailabilityRecordFilterFields = ({
               ...filterField,
               field: {
                 type: 'FIELD',
+                record: 'currentRecord',
                 relationFieldUniversalIdentifier: fieldUniversalIdentifier,
                 fieldUniversalIdentifier:
                   workspaceMemberIdField.universalIdentifier ??

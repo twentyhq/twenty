@@ -186,6 +186,7 @@ describe('filterVisibleWidgets', () => {
           operator: 'EQUAL' as const,
           left: {
             type: 'FIELD' as const,
+            record: 'currentRecord',
             fieldUniversalIdentifier: 'stage-universal-identifier',
           },
           right: { type: 'LITERAL' as const, value: stage },
@@ -197,7 +198,7 @@ describe('filterVisibleWidgets', () => {
           buildWidgetForStage({ id: 'widget-1', stage: 'WON' }),
           buildWidgetForStage({ id: 'widget-2', stage: 'LOST' }),
         ],
-        context: { ...context, selectedRecords: [{ stage: 'WON' }] },
+        context: { ...context, currentRecord: { stage: 'WON' } },
         fields: [
           {
             name: 'stage',

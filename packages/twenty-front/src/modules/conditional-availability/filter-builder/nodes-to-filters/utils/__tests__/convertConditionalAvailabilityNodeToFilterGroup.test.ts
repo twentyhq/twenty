@@ -46,11 +46,13 @@ const DEVICE_IS_MOBILE = buildDeviceConditionalEvaluationNode('MOBILE');
 
 const STAGE_FIELD: ExpressionFieldNode = {
   type: 'FIELD',
+  record: 'currentRecord',
   fieldUniversalIdentifier: 'stage-universal-identifier',
 };
 
 const ACCOUNT_OWNER_FIELD: ExpressionFieldNode = {
   type: 'FIELD',
+  record: 'currentRecord',
   relationFieldUniversalIdentifier: 'account-owner-universal-identifier',
   fieldUniversalIdentifier: 'workspace-member-id-universal-identifier',
 };

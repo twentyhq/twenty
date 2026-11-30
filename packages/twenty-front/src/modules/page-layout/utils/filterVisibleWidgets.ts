@@ -35,13 +35,10 @@ export const filterVisibleWidgets = ({
     );
   }
 
-  const [targetRecord] = context.selectedRecords;
-
   return widgets.filter((widget) =>
     evaluateConditionalEvaluationNode({
       node: widget.conditionalAvailability,
       context,
-      record: targetRecord,
       fields,
     }),
   );
