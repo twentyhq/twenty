@@ -404,6 +404,67 @@ describe('S3Driver.move', () => {
     expect(copyCommands[2].input.CopySourceIfMatch).toBeUndefined();
   });
 
+  it('should fall back to an unconditional copy for that call only when the backend returns 409 ConditionalRequestConflict', async () => {
+    mockS3Send.mockImplementation(async (command) => {
+      if (
+        command instanceof CopyObjectCommand &&
+        isDefined(command.input.CopySourceIfMatch)
+      ) {
+        throw Object.assign(
+          new Error('Concurrent operation occurred during conditional request'),
+          {
+            name: 'ConditionalRequestConflict',
+            $metadata: { httpStatusCode: 409 },
+          },
+        );
+      }
+
+      return { ETag: '"etag"' };
+    });
+
+    const driver = new S3Driver({
+      bucketName: 'test-bucket',
+      region: 'us-east-1',
+    });
+
+    await driver.move(moveParams);
+    await driver.move(moveParams);
+
+    const copyCommands = getCopyCommands();
+
+    expect(copyCommands).toHaveLength(4);
+    expect(copyCommands[0].input.CopySourceIfMatch).toBe('"etag"');
+    expect(copyCommands[1].input.CopySourceIfMatch).toBeUndefined();
+    expect(copyCommands[2].input.CopySourceIfMatch).toBe('"etag"');
+    expect(copyCommands[3].input.CopySourceIfMatch).toBeUndefined();
+  });
+
+  it('should rethrow a 409 that is not ConditionalRequestConflict', async () => {
+    mockS3Send.mockImplementation(async (command) => {
+      if (
+        command instanceof CopyObjectCommand &&
+        isDefined(command.input.CopySourceIfMatch)
+      ) {
+        throw Object.assign(new Error('Conflict'), {
+          name: 'OperationAborted',
+          $metadata: { httpStatusCode: 409 },
+        });
+      }
+
+      return { ETag: '"etag"' };
+    });
+
+    const driver = new S3Driver({
+      bucketName: 'test-bucket',
+      region: 'us-east-1',
+    });
+
+    await expect(driver.move(moveParams)).rejects.toMatchObject({
+      name: 'OperationAborted',
+    });
+    expect(getCopyCommands()).toHaveLength(1);
+  });
+
   it('should still report a failed precondition', async () => {
     mockS3Send.mockImplementation(async (command) => {
       if (command instanceof CopyObjectCommand) {
