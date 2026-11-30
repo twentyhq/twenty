@@ -25,6 +25,7 @@ import { buildFormulaSqlReferenceResolverFromDescriptors } from 'src/engine/meta
 import { compileFormulaFieldToSql } from 'src/engine/metadata-modules/formula-field/utils/compile-formula-field-to-sql.util';
 import { doesFormulaFieldReadItself } from 'src/engine/metadata-modules/formula-field/utils/does-formula-field-read-itself.util';
 import { isFieldMetadataFormulaEvaluationValid } from 'src/engine/metadata-modules/formula-field/utils/is-field-metadata-formula-evaluation-valid.util';
+import { isFieldMetadataFormulaUnchanged } from 'src/engine/metadata-modules/formula-field/utils/is-field-metadata-formula-unchanged.util';
 import { type UniversalFlatFieldMetadata } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-field-metadata.type';
 import { type UniversalFlatObjectMetadata } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-object-metadata.type';
 import { escapeIdentifier } from 'src/engine/workspace-manager/workspace-migration/utils/remove-sql-injection.util';
@@ -270,6 +271,23 @@ export const validateFlatFieldMetadataFormula = ({
 
   if (errors.length > 0 || syntaxErrors.length > 0) {
     return [...errors, ...syntaxErrors];
+  }
+
+  // Text the setter could not compile would be saved with nothing computing it
+  // An unchanged one is let through, so fields already saved that way stay editable
+  if (
+    !isDefined(getFieldMetadataFormulaTree({ formula })) &&
+    !isFieldMetadataFormulaUnchanged({ formula, existingFormula })
+  ) {
+    return [
+      {
+        code: FieldMetadataExceptionCode.INVALID_FIELD_INPUT,
+        message:
+          'Invalid formula: it could not be compiled together with the formulas it reads',
+        userFriendlyMessage: msg`Invalid formula: it could not be compiled together with the formulas it reads`,
+        value: expression,
+      },
+    ];
   }
 
   const sqlCompilation = compileFormulaFieldToSql({

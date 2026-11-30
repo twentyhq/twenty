@@ -1,14 +1,11 @@
-import { isFormulaFieldMetadata, isDefined } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
-import {
-  type FormulaSourceUniversalFlatFieldMetadata,
-  type FormulaSourceUniversalFlatObjectMetadata,
-} from 'src/engine/metadata-modules/formula-field/utils/build-formula-field-descriptors-from-universal-flat-entity-maps.util';
-import { setFormulaFieldTrees } from 'src/engine/metadata-modules/formula-field/utils/set-formula-field-trees.util';
+import { setFormulaFieldTreesOfBatch } from 'src/engine/metadata-modules/formula-field/utils/set-formula-field-trees-of-batch.util';
 import { type UniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-entity-maps.type';
 import { type UniversalFlatFieldMetadata } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-field-metadata.type';
 
+// A manifest is declarative, so a formula without an evaluation gets the default, as on creation
 export const setFormulaFieldTreesThroughMutation = ({
   existingFlatFieldMetadataMaps,
   universalFlatFieldMetadataMapsToMutate,
@@ -22,53 +19,16 @@ export const setFormulaFieldTreesThroughMutation = ({
     'byUniversalIdentifier'
   >;
 }): void => {
-  const formulaUniversalFlatFieldMetadatas = Object.values(
-    universalFlatFieldMetadataMapsToMutate.byUniversalIdentifier,
-  )
-    .filter(isDefined)
-    .filter(isFormulaFieldMetadata);
+  const universalFlatFieldMetadatas = setFormulaFieldTreesOfBatch({
+    existingUniversalFlatFieldMetadataMaps: existingFlatFieldMetadataMaps,
+    universalFlatFieldMetadatas: Object.values(
+      universalFlatFieldMetadataMapsToMutate.byUniversalIdentifier,
+    ).filter(isDefined),
+  });
 
-  if (formulaUniversalFlatFieldMetadatas.length === 0) {
-    return;
-  }
-
-  const fieldByUniversalIdentifier: Partial<
-    Record<string, FormulaSourceUniversalFlatFieldMetadata>
-  > = {
-    ...existingFlatFieldMetadataMaps.byUniversalIdentifier,
-    ...universalFlatFieldMetadataMapsToMutate.byUniversalIdentifier,
-  };
-  const objectByUniversalIdentifier: Partial<
-    Record<string, FormulaSourceUniversalFlatObjectMetadata>
-  > = {};
-
-  for (const field of Object.values(fieldByUniversalIdentifier)) {
-    if (!isDefined(field)) {
-      continue;
-    }
-
-    const object = (objectByUniversalIdentifier[
-      field.objectMetadataUniversalIdentifier
-    ] ??= {
-      universalIdentifier: field.objectMetadataUniversalIdentifier,
-      fieldUniversalIdentifiers: [],
-    });
-
-    object.fieldUniversalIdentifiers.push(field.universalIdentifier);
-  }
-
-  for (const universalFlatFieldMetadata of formulaUniversalFlatFieldMetadatas) {
+  for (const universalFlatFieldMetadata of universalFlatFieldMetadatas) {
     universalFlatFieldMetadataMapsToMutate.byUniversalIdentifier[
       universalFlatFieldMetadata.universalIdentifier
-    ] = setFormulaFieldTrees({
-      // A manifest is declarative, so a formula without an evaluation gets the default, as on creation
-      universalFlatFieldMetadata,
-      universalFlatObjectMetadataMaps: {
-        byUniversalIdentifier: objectByUniversalIdentifier,
-      },
-      universalFlatFieldMetadataMaps: {
-        byUniversalIdentifier: fieldByUniversalIdentifier,
-      },
-    });
+    ] = universalFlatFieldMetadata;
   }
 };

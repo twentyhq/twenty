@@ -10,35 +10,77 @@ import {
   FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK,
   FORMULA_FLAT_OBJECT_METADATA_MAPS_MOCK,
 } from 'src/engine/metadata-modules/formula-field/__mocks__/formula-field-flat-entity-maps.mock';
+import { setFormulaFieldTrees } from 'src/engine/metadata-modules/formula-field/utils/set-formula-field-trees.util';
 
 type ValidateFormulaArgs = Parameters<
   typeof validateFlatFieldMetadataFormula
 >[0];
 
-const validate = ({
+const buildValidateFormulaArgs = ({
   flatFieldMetadataToValidate,
   ...overrides
 }: Partial<Omit<ValidateFormulaArgs, 'flatFieldMetadataToValidate'>> & {
   flatFieldMetadataToValidate: Partial<
     ValidateFormulaArgs['flatFieldMetadataToValidate']
   >;
-}): Pick<FlatFieldMetadataValidationError, 'message'>[] =>
-  validateFlatFieldMetadataFormula({
-    flatFieldMetadataToValidate: {
-      name: 'margin',
-      type: FieldMetadataType.NUMBER,
-      universalIdentifier: 'gadget-margin-uid',
-      formula: { expression: 'price * 0.2' },
-      objectMetadataUniversalIdentifier: 'gadget-object-uid',
-      isUnique: false,
-      isSearchable: false,
-      ...flatFieldMetadataToValidate,
+}): ValidateFormulaArgs => ({
+  flatFieldMetadataToValidate: {
+    name: 'margin',
+    type: FieldMetadataType.NUMBER,
+    universalIdentifier: 'gadget-margin-uid',
+    formula: { expression: 'price * 0.2' },
+    objectMetadataUniversalIdentifier: 'gadget-object-uid',
+    isUnique: false,
+    isSearchable: false,
+    ...flatFieldMetadataToValidate,
+  },
+  universalFlatObjectMetadataMaps: FORMULA_FLAT_OBJECT_METADATA_MAPS_MOCK,
+  universalFlatFieldMetadataMaps: FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK,
+  isFormulaFieldEnabled: true,
+  ...overrides,
+});
+
+const toMessages = (errors: FlatFieldMetadataValidationError[]) =>
+  errors.map(({ message }) => ({ message }));
+
+const validateAsWritten = (
+  validateFormulaArgs: Parameters<typeof buildValidateFormulaArgs>[0],
+): Pick<FlatFieldMetadataValidationError, 'message'>[] =>
+  toMessages(
+    validateFlatFieldMetadataFormula(
+      buildValidateFormulaArgs(validateFormulaArgs),
+    ),
+  );
+
+// As in a build, the validator receives what the setter made of the written formula
+const validate = (
+  validateFormulaArgs: Parameters<typeof buildValidateFormulaArgs>[0],
+): Pick<FlatFieldMetadataValidationError, 'message'>[] => {
+  const args = buildValidateFormulaArgs(validateFormulaArgs);
+  const { formula } = setFormulaFieldTrees({
+    universalFlatFieldMetadata: {
+      ...args.flatFieldMetadataToValidate,
+      universalSettings: null,
+      relationTargetObjectMetadataUniversalIdentifier: null,
     },
-    universalFlatObjectMetadataMaps: FORMULA_FLAT_OBJECT_METADATA_MAPS_MOCK,
-    universalFlatFieldMetadataMaps: FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK,
-    isFormulaFieldEnabled: true,
-    ...overrides,
-  }).map(({ message }) => ({ message }));
+    universalFlatObjectMetadataMaps: args.universalFlatObjectMetadataMaps,
+    universalFlatFieldMetadataMaps: args.universalFlatFieldMetadataMaps,
+    pendingUniversalFlatFieldMetadatas: Object.values(
+      args.pendingUniversalFlatFieldMetadataMaps?.byUniversalIdentifier ?? {},
+    ).filter(isDefined),
+    existingFormula: args.existingFormula,
+  });
+
+  return toMessages(
+    validateFlatFieldMetadataFormula({
+      ...args,
+      flatFieldMetadataToValidate: {
+        ...args.flatFieldMetadataToValidate,
+        formula,
+      },
+    }),
+  );
+};
 
 describe('validateFlatFieldMetadataFormula', () => {
   it('should accept a formula over the fields of the object and a to-one relation', () => {
@@ -279,6 +321,24 @@ describe('validateFlatFieldMetadataFormula', () => {
     ).toEqual([{ message }]);
   });
 
+  it('should refuse a formula that compiles but was left as text', () => {
+    expect(validateAsWritten({ flatFieldMetadataToValidate: {} })).toEqual([
+      {
+        message:
+          'Invalid formula: it could not be compiled together with the formulas it reads',
+      },
+    ]);
+  });
+
+  it('should let an unchanged formula left as text through, so other properties stay editable', () => {
+    expect(
+      validateAsWritten({
+        flatFieldMetadataToValidate: {},
+        existingFormula: { expression: 'price * 0.2' },
+      }),
+    ).toEqual([]);
+  });
+
   it('should let a formula read a field created in the same build', () => {
     const [pendingUniversalFlatFieldMetadata] = Object.values(
       FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK.byUniversalIdentifier,
@@ -349,7 +409,9 @@ describe('validateFlatFieldMetadataFormula', () => {
       throw new Error('Missing gadgetCount mock');
     }
 
-    const validateMakingGadgetCountLive = (evaluation?: 'STORED') =>
+    const validateMakingGadgetCountLive = (
+      evaluation: FieldMetadataFormula['evaluation'],
+    ) =>
       validate({
         flatFieldMetadataToValidate: {
           name: 'gadgetCount',
@@ -380,7 +442,7 @@ describe('validateFlatFieldMetadataFormula', () => {
         },
       });
 
-    expect(validateMakingGadgetCountLive()).toEqual([
+    expect(validateMakingGadgetCountLive('QUERY_TIME')).toEqual([
       {
         message:
           'Other formulas read this one, so it must stay stored: doubledCount',
