@@ -1,7 +1,9 @@
+import { aiChatThreadObjectMetadataItemSelector } from '@/ai-chat/threads/states/selectors/aiChatThreadObjectMetadataItemSelector';
 import { useUpdateOneObjectMetadataItem } from '@/object-metadata/hooks/useUpdateOneObjectMetadataItem';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { SettingsRadioSettingsCard } from '@/settings/components/SettingsRadioSettingsCard';
 import { OpenRecordInCardMedia } from '@/settings/experience/components/OpenRecordInCardMedia';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { msg } from '@lingui/core/macro';
 import { ObjectOpenRecordIn } from 'twenty-shared/types';
 
@@ -30,10 +32,24 @@ const objectOpenRecordInOptions = [
   },
 ];
 
+const splitViewOption = {
+  value: ObjectOpenRecordIn.SPLIT_VIEW,
+  title: msg`Split view`,
+  description: msg`Open records beside their list`,
+  cardMedia: <OpenRecordInCardMedia type="split-view" />,
+};
+
 export const ObjectOpenRecordInPicker = ({
   objectMetadataItem,
 }: ObjectOpenRecordInPickerProps) => {
   const { updateOneObjectMetadataItem } = useUpdateOneObjectMetadataItem();
+  const aiChatThreadObjectMetadataItem = useAtomStateValue(
+    aiChatThreadObjectMetadataItemSelector,
+  );
+
+  const isSplitViewOffered =
+    objectMetadataItem.id === aiChatThreadObjectMetadataItem?.id ||
+    objectMetadataItem.openRecordIn === ObjectOpenRecordIn.SPLIT_VIEW;
 
   const handleChange = (openRecordIn: ObjectOpenRecordIn) => {
     void updateOneObjectMetadataItem({
@@ -46,7 +62,11 @@ export const ObjectOpenRecordInPicker = ({
     <SettingsRadioSettingsCard
       name="object-open-record-in"
       onChange={handleChange}
-      options={objectOpenRecordInOptions}
+      options={
+        isSplitViewOffered
+          ? [...objectOpenRecordInOptions, splitViewOption]
+          : objectOpenRecordInOptions
+      }
       value={objectMetadataItem.openRecordIn}
     />
   );
