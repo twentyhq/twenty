@@ -1,4 +1,5 @@
 import { styled } from '@linaria/react';
+import { type ReactNode } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { type IconComponent } from 'twenty-ui/icon';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
@@ -30,6 +31,9 @@ const StyledIcon = styled.span`
 `;
 
 const StyledTitle = styled.span`
+  align-items: center;
+  display: inline-flex;
+  gap: ${themeCssVariables.spacing[1]};
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -42,7 +46,7 @@ const StyledSummary = styled.span`
 `;
 
 type AiChatToolCallApprovalCardHeaderProps = {
-  title: string;
+  title: ReactNode;
   Icon?: IconComponent;
   summary?: string;
 };

@@ -11,7 +11,7 @@ import { StyledAiChatToolCallApprovalCardBody } from '@/ai-chat/tool-calls/compo
 import { useAiChatAskCardFieldFocus } from '@/ai-chat/tool-calls/hooks/useAiChatAskCardFieldFocus';
 
 type AiChatToolCallApprovalCardLayoutProps = {
-  title: string;
+  title: ReactNode;
   Icon?: IconComponent;
   hint?: string;
   actions: ReactNode;
