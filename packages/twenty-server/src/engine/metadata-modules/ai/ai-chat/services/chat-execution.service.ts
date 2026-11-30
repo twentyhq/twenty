@@ -19,6 +19,7 @@ import { CodeInterpreterService } from 'src/engine/core-modules/code-interpreter
 import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
+import { type FlatWorkspaceMemberMaps } from 'src/engine/core-modules/user/types/flat-workspace-member-maps.type';
 import { UsageOperationType } from 'src/engine/core-modules/usage/enums/usage-operation-type.enum';
 import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { AgentActorContextService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-actor-context.service';
@@ -60,11 +61,13 @@ import { AgentMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enum
 import { type AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
 import { type AiModelConfig } from 'src/engine/metadata-modules/ai/ai-models/types/ai-model-config.type';
 import { getChatModelId } from 'src/engine/metadata-modules/ai/ai-models/utils/get-chat-model-id.util';
+import { addDecidedByNamesToToolResults } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/utils/add-decided-by-names-to-tool-results.util';
 import {
   AiException,
   AiExceptionCode,
 } from 'src/engine/metadata-modules/ai/ai.exception';
 import { SkillService } from 'src/engine/metadata-modules/skill/skill.service';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 type ChatExecutionOptions = {
   workspace: WorkspaceEntity;
@@ -123,6 +126,7 @@ export class ChatExecutionService {
     private readonly agentChatMessageReactionService: AgentChatMessageReactionService,
     private readonly featureFlagService: FeatureFlagService,
     private readonly agentTurnService: AgentTurnService,
+    private readonly workspaceCacheService: WorkspaceCacheService,
   ) {}
 
   async streamChat({
@@ -208,6 +212,10 @@ export class ChatExecutionService {
           modelId: registeredModel.modelId,
         });
 
+        const { flatWorkspaceMemberMaps } =
+          await this.workspaceCacheService.getOrRecompute(workspace.id, [
+            'flatWorkspaceMemberMaps',
+          ]);
         const { preparedMessages, codeInterpreterFiles } = this.prepareMessages(
           {
             workspace,
@@ -215,6 +223,7 @@ export class ChatExecutionService {
             modelConfig,
             browsingContext: executionProfile.browsingContext,
             workspaceMemberId: authContext.workspaceMemberId,
+            workspaceMemberById: flatWorkspaceMemberMaps.byId,
             timezone: userContext.timezone,
             hasFileTools: executionProfile.hasFileTools,
           },
@@ -426,6 +435,7 @@ export class ChatExecutionService {
     modelConfig,
     browsingContext,
     workspaceMemberId,
+    workspaceMemberById,
     timezone,
     hasFileTools,
   }: {
@@ -434,6 +444,7 @@ export class ChatExecutionService {
     modelConfig: AiModelConfig;
     browsingContext: BrowsingContextType | null;
     workspaceMemberId: string;
+    workspaceMemberById: FlatWorkspaceMemberMaps['byId'];
     timezone: string | null;
     hasFileTools: boolean;
   }): {
@@ -444,7 +455,7 @@ export class ChatExecutionService {
       hasFileTools && this.codeInterpreterService.isEnabled();
 
     let processedMessages = replaceUnsupportedFileParts(
-      messages,
+      addDecidedByNamesToToolResults({ messages, workspaceMemberById }),
       modelConfig.modalities,
       isCodeInterpreterEnabled,
     );

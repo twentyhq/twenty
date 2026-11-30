@@ -61,10 +61,12 @@ import { EMPTY_LANGUAGE_MODEL_USAGE } from 'src/engine/metadata-modules/ai/ai-bi
 import { mergeLanguageModelUsage } from 'src/engine/metadata-modules/ai/ai-billing/utils/merge-language-model-usage.util';
 import { type AgentTurnStreamSource } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-turn-stream.service';
 import { buildAiTelemetry } from 'src/engine/metadata-modules/ai/ai-models/utils/build-ai-telemetry.util';
+import { addDecidedByNamesToToolResults } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/utils/add-decided-by-names-to-tool-results.util';
 import {
   AiException,
   AiExceptionCode,
 } from 'src/engine/metadata-modules/ai/ai.exception';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 type AgentRunTurnInput = {
   persona: ResolvedAgentRunPersona;
@@ -118,6 +120,7 @@ export class AgentRunTurnService {
     private readonly runAgentAttachmentService: RunAgentAttachmentService,
     @InjectRepository(WorkspaceEntity)
     private readonly workspaceRepository: Repository<WorkspaceEntity>,
+    private readonly workspaceCacheService: WorkspaceCacheService,
   ) {}
 
   async startTurn({
@@ -192,27 +195,37 @@ export class AgentRunTurnService {
         canAskHumans,
         waitTools: pausingTools,
       },
-      buildContext: async ({ modelConfig, toolset }) => ({
-        systemPrompt: `${baseSystemPrompt}\n\n${persona.instructions}${
-          registryAccess.type === 'catalog'
-            ? buildToolCatalogSection(toolset.toolCatalog, [])
-            : ''
-        }`,
-        messages: [
-          ...(await convertToModelMessages(
-            replaceUnsupportedFileParts(
-              priorMessages,
-              modelConfig.modalities,
-              false,
-            ),
-          )),
-          ...(await this.runAgentAttachmentService.buildModelMessagesOrThrow({
-            messages,
-            workspaceId,
-            modalities: modelConfig.modalities,
-          })),
-        ],
-      }),
+      buildContext: async ({ modelConfig, toolset }) => {
+        const { flatWorkspaceMemberMaps } =
+          await this.workspaceCacheService.getOrRecompute(workspaceId, [
+            'flatWorkspaceMemberMaps',
+          ]);
+
+        return {
+          systemPrompt: `${baseSystemPrompt}\n\n${persona.instructions}${
+            registryAccess.type === 'catalog'
+              ? buildToolCatalogSection(toolset.toolCatalog, [])
+              : ''
+          }`,
+          messages: [
+            ...(await convertToModelMessages(
+              replaceUnsupportedFileParts(
+                addDecidedByNamesToToolResults({
+                  messages: priorMessages,
+                  workspaceMemberById: flatWorkspaceMemberMaps.byId,
+                }),
+                modelConfig.modalities,
+                false,
+              ),
+            )),
+            ...(await this.runAgentAttachmentService.buildModelMessagesOrThrow({
+              messages,
+              workspaceId,
+              modalities: modelConfig.modalities,
+            })),
+          ],
+        };
+      },
       promptCacheKey: persona.promptCacheKey,
       output:
         !hasTools && responseFormat?.type === 'json'
