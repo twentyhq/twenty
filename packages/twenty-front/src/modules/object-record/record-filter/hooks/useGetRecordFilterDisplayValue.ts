@@ -3,6 +3,7 @@ import { Temporal } from 'temporal-polyfill';
 
 import { useGetFieldMetadataItemByIdOrThrow } from '@/object-metadata/hooks/useGetFieldMetadataItemById';
 import { useGetDateFilterDisplayValue } from '@/object-record/object-filter-dropdown/hooks/useGetDateFilterDisplayValue';
+import { useGetDateRangeFilterDisplayValue } from '@/object-record/object-filter-dropdown/hooks/useGetDateRangeFilterDisplayValue';
 import { useGetDateTimeFilterDisplayValue } from '@/object-record/object-filter-dropdown/hooks/useGetDateTimeFilterDisplayValue';
 import { getActorSourceFilterDisplayValue } from '@/object-record/object-filter-dropdown/utils/getActorSourceFilterDisplayValue';
 import { getActorSourceMultiSelectOptions } from '@/object-record/object-filter-dropdown/utils/getActorSourceMultiSelectOptions';
@@ -36,6 +37,8 @@ export const useGetRecordFilterDisplayValue = () => {
 
   const { getDateTimeFilterDisplayValue } = useGetDateTimeFilterDisplayValue();
   const { getDateFilterDisplayValue } = useGetDateFilterDisplayValue();
+  const { getDateRangeFilterDisplayValue } =
+    useGetDateRangeFilterDisplayValue();
 
   const { getFieldMetadataItemByIdOrThrow } =
     useGetFieldMetadataItemByIdOrThrow();
@@ -83,6 +86,8 @@ export const useGetRecordFilterDisplayValue = () => {
 
           return `${displayValue}`;
         }
+        case RecordFilterOperand.IS_BETWEEN:
+          return getDateRangeFilterDisplayValue(recordFilter.value);
         case RecordFilterOperand.IS_RELATIVE: {
           const relativeDateFilter =
             relativeDateFilterStringifiedSchema.safeParse(recordFilter.value);
@@ -141,6 +146,8 @@ export const useGetRecordFilterDisplayValue = () => {
 
           return `${displayValue}`;
         }
+        case RecordFilterOperand.IS_BETWEEN:
+          return getDateRangeFilterDisplayValue(recordFilter.value);
         case RecordFilterOperand.IS_RELATIVE: {
           const relativeDateFilter =
             relativeDateFilterStringifiedSchema.safeParse(recordFilter.value);

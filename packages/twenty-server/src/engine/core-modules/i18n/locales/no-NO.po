@@ -8620,7 +8620,7 @@ msgstr "Lenkeposisjon"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Link to record"
-msgstr ""
+msgstr "Koble til oppføring"
 
 #. js-lingui-id: sAG9OB
 #: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
@@ -9653,7 +9653,7 @@ msgstr "Flytt denne kanalens chatter til en annen kanal før du sletter den."
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Move to channel"
-msgstr ""
+msgstr "Flytt til kanal"
 
 #. js-lingui-id: Wu/pkS
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-enum-flat-field-metadata.util.ts

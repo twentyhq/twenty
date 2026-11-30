@@ -49,6 +49,7 @@ describe('getOperandsForFilterType', () => {
     RecordFilterOperand.IS_TODAY,
     RecordFilterOperand.IS_BEFORE,
     RecordFilterOperand.IS_AFTER,
+    RecordFilterOperand.IS_BETWEEN,
   ];
 
   const relationOperand = [RecordFilterOperand.IS, RecordFilterOperand.IS_NOT];

@@ -5,6 +5,7 @@ import { FormArrayFieldInput } from '@/object-record/record-field/ui/form-types/
 import { FormBooleanFieldInput } from '@/object-record/record-field/ui/form-types/components/FormBooleanFieldInput';
 import { FormMultiSelectFieldInput } from '@/object-record/record-field/ui/form-types/components/FormMultiSelectFieldInput';
 import { FormNumberFieldInput } from '@/object-record/record-field/ui/form-types/components/FormNumberFieldInput';
+import { FormDateRangePicker } from '@/object-record/record-field/ui/form-types/components/FormDateRangePicker';
 import { FormRelativeDatePicker } from '@/object-record/record-field/ui/form-types/components/FormRelativeDatePicker';
 import { FormSingleRecordPicker } from '@/object-record/record-field/ui/form-types/components/FormSingleRecordPicker';
 import { FormTextFieldInput } from '@/object-record/record-field/ui/form-types/components/FormTextFieldInput';
@@ -206,6 +207,17 @@ export const WorkflowStepFilterValueInput = ({
         readonly={readonly}
         VariablePicker={WorkflowVariablePicker}
         options={selectedFieldMetadataItem?.options ?? []}
+      />
+    );
+  }
+
+  if (isDateField && stepFilter.operand === ViewFilterOperand.IS_BETWEEN) {
+    return (
+      <FormDateRangePicker
+        defaultValue={stepFilter.value}
+        onChange={handleValueChange}
+        readonly={readonly}
+        timeZone={WORKFLOW_TIMEZONE}
       />
     );
   }
