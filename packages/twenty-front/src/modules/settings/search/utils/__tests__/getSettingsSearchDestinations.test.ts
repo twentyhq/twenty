@@ -186,15 +186,15 @@ describe('getSettingsSearchDestinations', () => {
   });
 
   it('applies the tab feature flag on top of the page guard', () => {
-    const getAiTabPaths = (featureFlagsMap: Record<string, boolean>) =>
+    const getAiTabIds = (featureFlagsMap: Record<string, boolean>) =>
       getDestinations({ ...FULL_AVAILABILITY, featureFlagsMap })
-        .map(({ path }) => path)
-        .filter((path) => path.startsWith('/settings/ai#'));
+        .map(({ id }) => id)
+        .filter((id) => id.startsWith('settings-search-/settings/ai#'));
 
-    expect(getAiTabPaths({})).not.toContain('/settings/ai#mcp');
-    expect(getAiTabPaths({})).toContain('/settings/ai#models');
-    expect(getAiTabPaths({ IS_AI_CHAT_INBOX_ENABLED: true })).toContain(
-      '/settings/ai#mcp',
+    expect(getAiTabIds({})).not.toContain('settings-search-/settings/ai#mcp');
+    expect(getAiTabIds({})).toContain('settings-search-/settings/ai#models');
+    expect(getAiTabIds({ IS_AI_CHAT_INBOX_ENABLED: true })).toContain(
+      'settings-search-/settings/ai#mcp',
     );
   });
 });
