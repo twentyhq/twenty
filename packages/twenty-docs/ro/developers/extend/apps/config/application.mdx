@@ -102,6 +102,29 @@ Actualizările aplicațiilor publicate păstrează permisiunile existente și nu
 
 Consultați [Site-uri web încorporate cu acces la conținut media](/ro/developers/extend/apps/layout/front-components#embedded-websites-with-media-access) pentru cerințele iframe.
 
+## Gazde ieşire
+
+Setați `allowedOutboundHosts` pentru a lista gazdele care vă sunt funcțiile logice. Odată ce este stabilit, o funcţie poate deschide doar conexiunile, execută interogări DNS şi trimite gazdele de pe listă, plus douăzeci în sine, la care ajunge SDK. Orice altceva nu reuşeşte cu `ERR_OUTBOUND_HOST_NOT_ALLOWED`. UDP și conexiunile care își aduc propria lor căutare DNS sunt refuzate în totalitate.
+
+```ts
+import { defineApplication } from 'twenty-sdk/define';
+
+export default defineApplication({
+  universalIdentifier: '39783023-bcac-41e3-b0d2-ff1944d8465d',
+  displayName: 'Call recorder',
+  description: 'Record and transcribe calls',
+  allowedOutboundHosts: ['us-west-2.recall.ai', '*.recall.ai'],
+});
+```
+
+Fiecare intrare este un nume de gazdă cu litere mici, sau `*.` urmat de unul care se potrivește cu subdomeniile sale (`*.reall.ai` se potrivește cu `us-west -2.recall.ai`, nu `rechem.ai`). Adresele IP, porturile și căile sunt refuzate, iar o aplicație poate declara până la 50 de gazde. Lăsaţi opţiunea de a menţine traficul exterior fără restricţii, ca înainte. O listă goală permite numai Twenty.
+
+Verificarea rulează în interiorul procesului funcției Node.js și acoperă `fetch`, `http`, `http`, `net`, `tls`, `dns` și `dgram`. Are efect de la prima versiune a aplicației dumneavoastră care declară opțiunea. Necesită `"motoare": { "twenty": ">=2.66.0" }`.
+
+<Warning>
+Lista opreşte o dependenţă care trimite date în mod obişnuit. Nu protejează secretele tale de codul scris pentru a le ocoli. Codul în același proces poate începe un fir de lucru, un copil proces sau un supliment nativ pe care verificarea nu îl vede. Douăzeci de persoane în sine sunt întotdeauna accesibile, deci codul care deține cheia API a altcuiva ar putea trimite date într-un alt spațiu de lucru. Nu ține secretele în afara funcțiilor logice care execută codul de care nu ai încredere.
+</Warning>
+
 ## Tipuri de variabile
 
 Atât `applicationVariables`, cât și `serverVariables` acceptă un câmp opțional `type` (și, pentru `SELECT` / `MULTI_SELECT`, o listă `options`). Tipuri acceptate: `TEXT` (implicit), `BOOLEAN`, `NUMBER`, `NUMERIC`, `DATE`, `DATE_TIME`, `SELECT`, `MULTI_SELECT`, `ARRAY`, `RAW_JSON`, `RICH_TEXT`.
