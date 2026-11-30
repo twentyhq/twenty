@@ -1,7 +1,6 @@
 import { isThirdPartyApplication } from '@/applications/utils/isThirdPartyApplication';
 import { useCoreWorkflowVersionContent } from '@/object-core/workflows/hooks/useCoreWorkflowVersionContent';
 import { getCoreWorkflowReadOnlyVersionIdOnScreen } from '@/object-core/workflows/utils/getCoreWorkflowReadOnlyVersionIdOnScreen';
-import { isCoreWorkflowVersionActivatable } from '@/object-core/workflows/utils/isCoreWorkflowVersionActivatable';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { isWorkflowLayoutManual } from '@/workflow/workflow-diagram/utils/isWorkflowLayoutManual';
@@ -13,6 +12,17 @@ import { type CommandMenuContextType } from '@/command-menu-item/contexts/Comman
 import { useCoreWorkflowsWithCurrentVersions } from '@/command-menu-item/hooks/useCoreWorkflowsWithCurrentVersions';
 
 import { CommandMenuContextProviderContent } from './CommandMenuContextProviderContent';
+
+const isWorkflowVersionActivatable = ({
+  workflowVersion,
+  lastPublishedVersionId,
+}: {
+  workflowVersion: { id: string; status: string };
+  lastPublishedVersionId: string | null;
+}) =>
+  workflowVersion.status === 'DRAFT' ||
+  (workflowVersion.status === 'DEACTIVATED' &&
+    workflowVersion.id === lastPublishedVersionId);
 
 type CommandMenuContextProviderWithWorkflowEnrichmentProps = {
   displayType: CommandMenuContextType['displayType'];
@@ -81,45 +91,28 @@ export const CommandMenuContextProviderWithWorkflowEnrichment = ({
         record.id === singleSelectedWorkflowId;
 
       const versionOnScreen = isShowingReadOnlyVersion
-        ? workflowWithCurrentVersion.versions.find(
-            (version) => version.id === readOnlyVersionIdOnScreen,
-          )
-        : undefined;
-
-      if (isShowingReadOnlyVersion && !isDefined(versionOnScreen)) {
-        return record;
-      }
-
-      const isVersionOnScreenActivatable =
-        isDefined(versionOnScreen) &&
-        isCoreWorkflowVersionActivatable({
-          coreWorkflowVersion: versionOnScreen,
-          lastPublishedVersionId:
-            workflowWithCurrentVersion.lastPublishedVersionId,
-        });
+        ? readOnlyVersionContentOnScreen
+        : workflowWithCurrentVersion.currentVersion;
 
       if (
-        isVersionOnScreenActivatable &&
-        readOnlyVersionContentOnScreen?.id !== versionOnScreen.id
+        !isDefined(versionOnScreen) ||
+        (isShowingReadOnlyVersion &&
+          versionOnScreen.id !== readOnlyVersionIdOnScreen)
       ) {
         return record;
       }
 
       return {
         ...record,
-        currentVersion: isDefined(versionOnScreen)
-          ? {
-              ...(isVersionOnScreenActivatable
-                ? readOnlyVersionContentOnScreen
-                : versionOnScreen),
-              hasManualLayout: false,
-            }
-          : {
-              ...workflowWithCurrentVersion.currentVersion,
-              hasManualLayout: isWorkflowLayoutManual(
-                workflowWithCurrentVersion.currentVersion,
-              ),
-            },
+        currentVersion: {
+          ...versionOnScreen,
+          hasManualLayout: isWorkflowLayoutManual(versionOnScreen),
+          isActivatable: isWorkflowVersionActivatable({
+            workflowVersion: versionOnScreen,
+            lastPublishedVersionId:
+              workflowWithCurrentVersion.lastPublishedVersionId,
+          }),
+        },
         versions: workflowWithCurrentVersion.versions,
         statuses: workflowWithCurrentVersion.statuses,
         lastPublishedVersionId:

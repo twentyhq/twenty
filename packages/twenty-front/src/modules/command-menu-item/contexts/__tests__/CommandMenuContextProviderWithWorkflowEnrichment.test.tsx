@@ -134,6 +134,28 @@ const buildEmptyStep = ({
   },
 });
 
+const buildWorkflowVersion = ({
+  id,
+  status,
+  trigger,
+  steps,
+}: {
+  id: string;
+  status: WorkflowVersionStatus;
+  trigger: WorkflowTrigger | null;
+  steps: WorkflowAction[];
+}) => ({
+  __typename: 'WorkflowVersion' as const,
+  id,
+  name: id,
+  status,
+  trigger,
+  steps,
+  workflowId: 'workflow',
+  createdAt: '2026-09-30T00:00:00.000Z',
+  updatedAt: '2026-09-30T00:00:00.000Z',
+});
+
 const renderWorkflowCommands = ({
   applicationId,
   steps = [],
@@ -182,37 +204,26 @@ const renderWorkflowCommands = ({
         status,
         createdAt: '2026-09-30T00:00:00.000Z',
       })),
-      currentVersion: {
-        __typename: 'WorkflowVersion',
+      currentVersion: buildWorkflowVersion({
         id: 'version',
-        name: 'v1',
         status: currentVersionStatus,
         trigger,
         steps,
-        workflowId: 'workflow',
-        createdAt: '2026-09-30T00:00:00.000Z',
-        updatedAt: '2026-09-30T00:00:00.000Z',
-      },
+      }),
     },
   ]);
 
-  jest.mocked(useCoreWorkflowVersionContent).mockReturnValue(
-    isDefined(readOnlyVersionIdOnScreen)
-      ? {
-          __typename: 'WorkflowVersion',
-          id: readOnlyVersionIdOnScreen,
-          name: readOnlyVersionIdOnScreen,
-          status:
-            versions.find(({ id }) => id === readOnlyVersionIdOnScreen)
-              ?.status ?? 'DRAFT',
-          trigger,
-          steps,
-          workflowId: 'workflow',
-          createdAt: '2026-09-30T00:00:00.000Z',
-          updatedAt: '2026-09-30T00:00:00.000Z',
-        }
-      : undefined,
+  const readOnlyVersionOnScreen = versions.find(
+    ({ id }) => id === readOnlyVersionIdOnScreen,
   );
+
+  jest
+    .mocked(useCoreWorkflowVersionContent)
+    .mockReturnValue(
+      isDefined(readOnlyVersionOnScreen)
+        ? buildWorkflowVersion({ ...readOnlyVersionOnScreen, trigger, steps })
+        : undefined,
+    );
 
   return render(
     <MemoryRouter

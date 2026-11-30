@@ -480,7 +480,7 @@ export const mockedCommandMenuItems: CommandMenuItemFieldsFragment[] =
     "isPinned": true,
     "payload": null,
     "hotKeys": null,
-    "conditionalAvailabilityExpression": "everyDefined(selectedRecords, \"currentVersion.trigger\") and everyDefined(selectedRecords, \"currentVersion.steps\") and every(selectedRecords, \"currentVersion.steps.length\") and (everyEquals(selectedRecords, \"currentVersion.status\", \"DRAFT\") or includesNone(selectedRecords, \"statuses\", \"ACTIVE\")) and noneDefined(selectedRecords, \"deletedAt\")",
+    "conditionalAvailabilityExpression": "numberOfSelectedRecords == 1 and everyDefined(selectedRecords, \"currentVersion.trigger\") and everyDefined(selectedRecords, \"currentVersion.steps\") and every(selectedRecords, \"currentVersion.steps.length\") and every(selectedRecords, \"currentVersion.isActivatable\") and noneDefined(selectedRecords, \"deletedAt\")",
     "availabilityType": "RECORD_SELECTION",
     "availabilityObjectMetadataId": "7fa7fa3c-2efd-4689-9048-559222d3b80d",
     "pageLayoutId": null,
