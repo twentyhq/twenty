@@ -1,6 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
-import { buildLinkedinPeopleEnrichmentSnackbar } from 'src/front-components/utils/build-linkedin-people-enrichment-snackbar.util';
+vi.mock('twenty-sdk/front-component', () => ({
+  t: (message: string, values: Record<string, unknown> = {}) =>
+    message.replace(/\{(\w+)\}/g, (_, key) => String(values[key])),
+}));
+
+const { buildLinkedinPeopleEnrichmentSnackbar } =
+  await import('src/front-components/utils/build-linkedin-people-enrichment-snackbar.util');
 
 describe('buildLinkedinPeopleEnrichmentSnackbar', () => {
   it('asks to turn enrichment on when no account allows it', () => {

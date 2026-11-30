@@ -1,5 +1,5 @@
 import { RestApiClient } from 'twenty-client-sdk/rest';
-import { enqueueSnackbar } from 'twenty-sdk/front-component';
+import { enqueueSnackbar, t } from 'twenty-sdk/front-component';
 
 import { LINKEDIN_ENRICH_PEOPLE_ROUTE_PATH } from 'src/constants/linkedin-enrich-people-route-path.constant';
 import { buildLinkedinPeopleEnrichmentSnackbar } from 'src/front-components/utils/build-linkedin-people-enrichment-snackbar.util';
@@ -24,7 +24,7 @@ export const requestLinkedinPeopleEnrichment = async ({
     await enqueueSnackbar(buildLinkedinPeopleEnrichmentSnackbar(response));
   } catch {
     await enqueueSnackbar({
-      message: 'LinkedIn enrichment failed.',
+      message: t('LinkedIn enrichment failed.'),
       variant: 'error',
     });
   }

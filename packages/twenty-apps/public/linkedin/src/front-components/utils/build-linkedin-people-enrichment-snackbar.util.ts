@@ -1,3 +1,5 @@
+import { t } from 'twenty-sdk/front-component';
+
 import { type LinkedinEnrichPeopleRouteResponse } from 'src/types/linkedin-enrich-people-route-response.type';
 
 export const buildLinkedinPeopleEnrichmentSnackbar = ({
@@ -10,21 +12,26 @@ export const buildLinkedinPeopleEnrichmentSnackbar = ({
 } => {
   if (!isEnrichmentAvailable) {
     return {
-      message: 'Turn on enrichment in your LinkedIn settings to enrich people.',
+      message: t(
+        'Turn on enrichment in your LinkedIn settings to enrich people.',
+      ),
       variant: 'error',
     };
   }
 
-  const notProcessedCount = results.filter(
+  const notEnrichedCount = results.filter(
     ({ status }) =>
       status === 'NOT_PROCESSED' ||
       status === 'LOOKUP_LIMIT_REACHED' ||
       status === 'FAILED',
   ).length;
 
-  if (notProcessedCount > 0) {
+  if (notEnrichedCount > 0) {
     return {
-      message: `${enrichedCount} enriched, ${notProcessedCount} could not be enriched now. Try again later.`,
+      message: t(
+        '{enrichedCount} enriched, {notEnrichedCount} could not be enriched now. Try again later.',
+        { enrichedCount, notEnrichedCount },
+      ),
       variant: 'error',
     };
   }
@@ -32,8 +39,8 @@ export const buildLinkedinPeopleEnrichmentSnackbar = ({
   if (enrichedCount === 0) {
     return {
       message: results.every(({ status }) => status === 'NO_LINKEDIN_PROFILE')
-        ? 'Add a LinkedIn link to enrich people.'
-        : 'Nothing new to add from LinkedIn.',
+        ? t('Add a LinkedIn link to enrich people.')
+        : t('Nothing new to add from LinkedIn.'),
       variant: 'success',
     };
   }
@@ -41,8 +48,10 @@ export const buildLinkedinPeopleEnrichmentSnackbar = ({
   return {
     message:
       enrichedCount === 1
-        ? '1 person enriched from LinkedIn.'
-        : `${enrichedCount} people enriched from LinkedIn.`,
+        ? t('1 person enriched from LinkedIn.')
+        : t('{enrichedCount} people enriched from LinkedIn.', {
+            enrichedCount,
+          }),
     variant: 'success',
   };
 };

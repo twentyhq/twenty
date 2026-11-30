@@ -37,19 +37,29 @@ const enrichPersonWithAvailableAccount = async ({
 }): Promise<LinkedinPersonEnrichmentResult> => {
   while (accountCursor.index < accountCursor.unipileAccountIds.length) {
     try {
-      const updatedFields = await fillEmptyLinkedinPersonFields({
-        unipileAccountId: accountCursor.unipileAccountIds[accountCursor.index],
-        person,
-        runAs: 'user',
-        linkedinUserId,
-        deadlineAtMs,
-      });
+      const { updatedFields, hasFailedWrite } =
+        await fillEmptyLinkedinPersonFields({
+          unipileAccountId:
+            accountCursor.unipileAccountIds[accountCursor.index],
+          person,
+          runAs: 'user',
+          linkedinUserId,
+          deadlineAtMs,
+        });
 
-      await kv.set(getLinkedinEnrichedPersonKey(person.id), true);
+      // A member without update rights must not stop the automatic enrichment, which runs as the application
+      if (!hasFailedWrite) {
+        await kv.set(getLinkedinEnrichedPersonKey(person.id), true);
+      }
 
       return {
         personId: person.id,
-        status: updatedFields.length > 0 ? 'ENRICHED' : 'NO_NEW_DATA',
+        status:
+          updatedFields.length > 0
+            ? 'ENRICHED'
+            : hasFailedWrite
+              ? 'FAILED'
+              : 'NO_NEW_DATA',
         updatedFields,
       };
     } catch (error) {

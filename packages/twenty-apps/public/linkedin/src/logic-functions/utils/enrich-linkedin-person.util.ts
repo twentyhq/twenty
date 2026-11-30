@@ -89,7 +89,7 @@ const setEmptyPersonFieldOrWarn = async ({
   emptyFieldFilter: Record<string, unknown>;
   data: Record<string, unknown>;
   deadlineAtMs: number;
-}): Promise<boolean> => {
+}): Promise<'UPDATED' | 'UNCHANGED' | 'FAILED'> => {
   try {
     const { updatePeople } = await new CoreApiClient({
       runAs,
@@ -104,7 +104,7 @@ const setEmptyPersonFieldOrWarn = async ({
       },
     });
 
-    return isNonEmptyArray(updatePeople);
+    return isNonEmptyArray(updatePeople) ? 'UPDATED' : 'UNCHANGED';
   } catch (error) {
     // Rethrown so the job retries before the person is marked as enriched
     if (isTransientLinkedinError(error)) {
@@ -115,7 +115,7 @@ const setEmptyPersonFieldOrWarn = async ({
       `[linkedin] could not set the ${field} of person ${personId}: ${error instanceof Error ? error.message : String(error)}`,
     );
 
-    return false;
+    return 'FAILED';
   }
 };
 
@@ -138,7 +138,10 @@ export const fillEmptyLinkedinPersonFields = async ({
   runAs: LinkedinEnrichmentRunAs;
   linkedinUserId: string;
   deadlineAtMs: number;
-}): Promise<LinkedinPersonEnrichmentField[]> => {
+}): Promise<{
+  updatedFields: LinkedinPersonEnrichmentField[];
+  hasFailedWrite: boolean;
+}> => {
   await consumeLinkedinProfileLookupOrThrow({
     unipileAccountId,
     dailyLimit: LINKEDIN_ENRICHMENT_DAILY_PROFILE_LOOKUP_LIMIT,
@@ -153,54 +156,57 @@ export const fillEmptyLinkedinPersonFields = async ({
     }),
   );
 
-  const updatedFields: LinkedinPersonEnrichmentField[] = [];
-
-  if (
-    isDefined(jobTitle) &&
-    !isNonEmptyString(person.jobTitle) &&
-    (await setEmptyPersonFieldOrWarn({
-      personId: person.id,
-      runAs,
-      field: 'job title',
+  const candidateUpdates = [
+    {
+      field: 'jobTitle' as const,
+      label: 'job title',
+      isEmpty: !isNonEmptyString(person.jobTitle),
+      value: jobTitle,
       emptyFieldFilter: EMPTY_JOB_TITLE_FILTER,
       data: { jobTitle },
-      deadlineAtMs,
-    }))
-  ) {
-    updatedFields.push('jobTitle');
-  }
-
-  if (
-    isDefined(email) &&
-    !isNonEmptyString(person.emails?.primaryEmail) &&
-    (await setEmptyPersonFieldOrWarn({
-      personId: person.id,
-      runAs,
-      field: 'email',
+    },
+    {
+      field: 'email' as const,
+      label: 'email',
+      isEmpty: !isNonEmptyString(person.emails?.primaryEmail),
+      value: email,
       emptyFieldFilter: EMPTY_EMAIL_FILTER,
       data: { emails: { primaryEmail: email } },
-      deadlineAtMs,
-    }))
-  ) {
-    updatedFields.push('email');
-  }
-
-  if (
-    isDefined(phoneNumber) &&
-    !isNonEmptyString(person.phones?.primaryPhoneNumber) &&
-    (await setEmptyPersonFieldOrWarn({
-      personId: person.id,
-      runAs,
-      field: 'phone',
+    },
+    {
+      field: 'phone' as const,
+      label: 'phone',
+      isEmpty: !isNonEmptyString(person.phones?.primaryPhoneNumber),
+      value: phoneNumber,
       emptyFieldFilter: EMPTY_PHONE_FILTER,
       data: { phones: { primaryPhoneNumber: phoneNumber } },
+    },
+  ];
+  const updatedFields: LinkedinPersonEnrichmentField[] = [];
+  let hasFailedWrite = false;
+
+  for (const candidateUpdate of candidateUpdates) {
+    if (!isDefined(candidateUpdate.value) || !candidateUpdate.isEmpty) {
+      continue;
+    }
+
+    const outcome = await setEmptyPersonFieldOrWarn({
+      personId: person.id,
+      runAs,
+      field: candidateUpdate.label,
+      emptyFieldFilter: candidateUpdate.emptyFieldFilter,
+      data: candidateUpdate.data,
       deadlineAtMs,
-    }))
-  ) {
-    updatedFields.push('phone');
+    });
+
+    if (outcome === 'UPDATED') {
+      updatedFields.push(candidateUpdate.field);
+    }
+
+    hasFailedWrite = hasFailedWrite || outcome === 'FAILED';
   }
 
-  return updatedFields;
+  return { updatedFields, hasFailedWrite };
 };
 
 export const enrichLinkedinPerson = async ({

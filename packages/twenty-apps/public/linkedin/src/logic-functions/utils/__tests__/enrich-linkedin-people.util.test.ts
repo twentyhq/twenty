@@ -40,6 +40,8 @@ vi.mock('src/unipile/utils/get-unipile-user.util', () => ({
 
 const { enrichLinkedinPeople } =
   await import('src/logic-functions/utils/enrich-linkedin-people.util');
+const { getLinkedinEnrichedPersonKey } =
+  await import('src/logic-functions/utils/get-linkedin-enriched-person-key.util');
 const { getLinkedinConnectionKvKey } =
   await import('src/logic-functions/utils/get-linkedin-connection-kv-key.util');
 const { LinkedinEnrichmentUnavailableError } =
@@ -129,6 +131,20 @@ describe('enrichLinkedinPeople', () => {
 
     expect(mocks.clientRunAs.length).toBeGreaterThan(1);
     expect(mocks.clientRunAs).not.toContain('application');
+  });
+
+  it('keeps a person enrichable when the member cannot update people', async () => {
+    mockPeople([EMPTY_PRIYA]);
+    mocks.mutation.mockRejectedValue(new Error('Forbidden resource'));
+
+    const { results } = await enrich({
+      userWorkspaceId: 'ada-user-workspace-id',
+    });
+
+    expect(results[0].status).toBe('FAILED');
+    expect(mocks.kvStore.has(getLinkedinEnrichedPersonKey('priya-id'))).toBe(
+      false,
+    );
   });
 
   it('skips an account whose LinkedIn login failed for a healthy one', async () => {
