@@ -3,28 +3,126 @@ import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
 import { render, screen } from '@testing-library/react';
 import { type ToolUIPart } from 'ai';
+import { Provider as JotaiProvider } from 'jotai';
 
 import { AiChatToolCallApprovalStatusRenderer } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer';
+import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
+import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
+import {
+  jotaiStore,
+  resetJotaiStore,
+} from '@/ui/utilities/state/jotai/jotaiStore';
+import { type WorkspaceMember } from '@/workspace-member/types/WorkspaceMember';
+import { mockedWorkspaceMemberData } from '~/testing/mock-data/users';
 
 const renderStatus = (toolPart: Partial<ToolUIPart>) =>
   render(
-    <I18nProvider i18n={i18n}>
-      <AiChatTestInstance>
-        <AiChatToolCallApprovalStatusRenderer
-          toolPart={
-            {
-              type: 'tool-propose_tool_call',
-              toolCallId: 'call-1',
-              ...toolPart,
-            } as ToolUIPart
-          }
-          isStreaming={false}
-        />
-      </AiChatTestInstance>
-    </I18nProvider>,
+    <JotaiProvider store={jotaiStore}>
+      <I18nProvider i18n={i18n}>
+        <AiChatTestInstance>
+          <AiChatToolCallApprovalStatusRenderer
+            toolPart={
+              {
+                type: 'tool-propose_tool_call',
+                toolCallId: 'call-1',
+                ...toolPart,
+              } as ToolUIPart
+            }
+            isStreaming={false}
+          />
+        </AiChatTestInstance>
+      </I18nProvider>
+    </JotaiProvider>,
   );
 
+const PROPOSAL = {
+  toolName: 'update_one_company',
+  toolLabel: 'Update Company',
+  summary: 'Rename Acme',
+  arguments: {},
+  template: 'generic',
+};
+
+const renderDecidedStatus = ({
+  status,
+  decidedByWorkspaceMemberId,
+}: {
+  status: 'approved' | 'rejected' | 'failed';
+  decidedByWorkspaceMemberId: string;
+}) =>
+  renderStatus({
+    state: 'output-available',
+    input: { toolName: 'update_one_company', arguments: {}, summary: 'Rename' },
+    output: {
+      success: true,
+      result: { status, decidedByWorkspaceMemberId, proposal: PROPOSAL },
+    },
+  });
+
+const setTeammateJulia = (
+  name: WorkspaceMember['name'] = { firstName: 'Julia', lastName: 'Martin' },
+) => {
+  jotaiStore.set(currentWorkspaceMemberState.atom, {
+    ...mockedWorkspaceMemberData,
+    id: 'member-me',
+  });
+  jotaiStore.set(currentWorkspaceMembersState.atom, [
+    {
+      id: 'member-julia',
+      userId: 'user-julia',
+      name,
+      colorScheme: 'Light',
+      locale: 'en',
+      userEmail: 'julia@example.com',
+      avatarUrl: null,
+    },
+  ]);
+};
+
 describe('AiChatToolCallApprovalStatusRenderer', () => {
+  beforeEach(() => {
+    resetJotaiStore();
+  });
+
+  it.each([
+    { status: 'approved' as const, message: 'Approved by Julia Martin' },
+    { status: 'rejected' as const, message: 'Rejected by Julia Martin' },
+    {
+      status: 'failed' as const,
+      message: 'Failed, approved by Julia Martin',
+    },
+  ])('names the teammate who decided a $status call', ({ status, message }) => {
+    setTeammateJulia();
+
+    renderDecidedStatus({ status, decidedByWorkspaceMemberId: 'member-julia' });
+
+    expect(screen.getByText(message)).toBeInTheDocument();
+  });
+
+  it('names a teammate without a name by their email', () => {
+    setTeammateJulia({ firstName: '', lastName: '' });
+
+    renderDecidedStatus({
+      status: 'rejected',
+      decidedByWorkspaceMemberId: 'member-julia',
+    });
+
+    expect(
+      screen.getByText('Rejected by julia@example.com'),
+    ).toBeInTheDocument();
+  });
+
+  it('does not name me on a call I rejected', () => {
+    setTeammateJulia();
+
+    renderDecidedStatus({
+      status: 'rejected',
+      decidedByWorkspaceMemberId: 'member-me',
+    });
+
+    expect(screen.getByText('Rejected')).toBeInTheDocument();
+  });
+
   it('explains why a call could not be proposed', () => {
     renderStatus({
       state: 'output-available',

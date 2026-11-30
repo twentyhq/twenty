@@ -6,10 +6,13 @@ import {
   type ProposeToolCallToolStatus,
 } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
+import { getWorkspaceMemberNameOrEmail } from 'twenty-shared/workspace';
 import { IconAlertTriangle, IconMail, IconTool } from 'twenty-ui/icon';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { ThinkingStepRowLayout } from '@/ai-chat/thinking-steps/components/ThinkingStepRowLayout';
+import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
+import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
 import { AiChatAskStatusRow } from '@/ai-chat/tool-calls/components/AiChatAskStatusRow';
 import { AiChatToolCallApprovalDecidedDetails } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails';
 import { StyledAiChatAskStatusDetail } from '@/ai-chat/tool-calls/components/StyledAiChatAskStatusDetail';
@@ -17,6 +20,7 @@ import { useIsAiChatToolCallAskedInComposer } from '@/ai-chat/tool-calls/hooks/u
 import { TextWithChatReferences } from '@/ai-chat/message-content/components/TextWithChatReferences';
 import { getChatReferencePlainText } from '@/ai-chat/message-content/utils/getChatReferencePlainText';
 import { getToolIcon } from '@/ai/utils/getToolIcon';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 const IS_FAILURE_BY_DECIDED_APPROVAL_STATUS = {
   approved: false,
@@ -42,6 +46,10 @@ export const AiChatToolCallApprovalStatusRenderer = ({
   const { t } = useLingui();
   const isAskedInComposer = useIsAiChatToolCallAskedInComposer(
     toolPart.toolCallId,
+  );
+  const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
+  const currentWorkspaceMembers = useAtomStateValue(
+    currentWorkspaceMembersState,
   );
 
   if (isAskedInComposer) {
@@ -87,6 +95,14 @@ export const AiChatToolCallApprovalStatusRenderer = ({
   }
 
   const { status, proposal } = result;
+  const decider = currentWorkspaceMembers.find(
+    (member) => member.id === result.decidedByWorkspaceMemberId,
+  );
+  const teammateDeciderName =
+    isDefined(decider) && decider.id !== currentWorkspaceMember?.id
+      ? getWorkspaceMemberNameOrEmail(decider)
+      : undefined;
+  const isDecidedByTeammate = isNonEmptyString(teammateDeciderName);
 
   if (isDecidedApprovalStatus(status)) {
     const hasFailed = IS_FAILURE_BY_DECIDED_APPROVAL_STATUS[status];
@@ -94,9 +110,15 @@ export const AiChatToolCallApprovalStatusRenderer = ({
       DecidedApprovalStatus,
       string | undefined
     > = {
-      approved: undefined,
-      rejected: t`Rejected`,
-      failed: t`Failed`,
+      approved: isDecidedByTeammate
+        ? t`Approved by ${teammateDeciderName}`
+        : undefined,
+      rejected: isDecidedByTeammate
+        ? t`Rejected by ${teammateDeciderName}`
+        : t`Rejected`,
+      failed: isDecidedByTeammate
+        ? t`Failed, approved by ${teammateDeciderName}`
+        : t`Failed`,
       conflict: t`Not run: the record changed`,
     };
     const ToolIcon = getToolIcon(proposal.toolName);
