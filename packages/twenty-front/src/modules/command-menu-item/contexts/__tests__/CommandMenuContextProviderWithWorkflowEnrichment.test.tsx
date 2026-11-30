@@ -262,7 +262,7 @@ describe('workflow command availability', () => {
 });
 
 describe('workflow header commands follow the version on screen', () => {
-  const VERSION_COMMANDS = mockedCommandMenuItems
+  const VERSION_COMMANDS: CommandMenuItemDefinition[] = mockedCommandMenuItems
     .filter(
       ({ engineComponentKey }) =>
         engineComponentKey === EngineComponentKey.ACTIVATE_WORKFLOW ||
@@ -272,7 +272,7 @@ describe('workflow header commands follow the version on screen', () => {
     .map((command) => ({
       ...command,
       availabilityObjectMetadataId: null,
-    })) as CommandMenuItemDefinition[];
+    }));
 
   const renderVersionCommands = ({
     pageType,
