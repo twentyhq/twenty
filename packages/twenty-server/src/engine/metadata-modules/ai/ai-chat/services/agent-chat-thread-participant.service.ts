@@ -668,7 +668,7 @@ export class AgentChatThreadParticipantService {
            JOIN ${table('agentMessage')} message
              ON message."threadId" = thread.id
              AND message."deletedAt" IS NULL
-             AND message.role <> '${AgentMessageRole.SYSTEM}'
+             AND message.role <> :systemMessageRole
              AND message."senderWorkspaceMemberId" IS DISTINCT FROM :unreadWorkspaceMemberId
              AND (participant."lastReadAt" IS NULL OR message."createdAt" > participant."lastReadAt")
            WHERE ${AGENT_CHAT_CHANNEL_THREAD_PREDICATES.IS_UNREAD}
@@ -676,6 +676,7 @@ export class AgentChatThreadParticipantService {
           {
             ...readableDirectMessages.getParameters(),
             unreadWorkspaceMemberId: workspaceMemberId,
+            systemMessageRole: AgentMessageRole.SYSTEM,
           },
         );
       }, authContext)
