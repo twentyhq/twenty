@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 
 import { PendingWakeUpModule } from 'src/engine/core-modules/pending-wake-up/pending-wake-up.module';
 import { ToolProviderModule } from 'src/engine/core-modules/tool-provider/tool-provider.module';
+import { UserWorkspaceModule } from 'src/engine/core-modules/user-workspace/user-workspace.module';
 import { AiAgentExecutionModule } from 'src/engine/metadata-modules/ai/ai-agent-execution/ai-agent-execution.module';
 import { AgentChatThreadLifecycleModule } from 'src/engine/metadata-modules/ai/ai-chat/agent-chat-thread-lifecycle.module';
 import { AgentChatStreamStateModule } from 'src/engine/metadata-modules/ai/ai-chat/agent-chat-stream-state.module';
@@ -23,6 +24,7 @@ import { PermissionsModule } from 'src/engine/permissions/permissions.module';
     PendingWakeUpModule,
     PermissionsModule,
     ToolProviderModule,
+    UserWorkspaceModule,
   ],
   providers: [
     ToolCallAnswerService,

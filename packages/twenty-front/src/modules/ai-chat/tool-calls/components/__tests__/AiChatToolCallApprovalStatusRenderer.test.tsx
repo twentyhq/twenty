@@ -47,7 +47,7 @@ const renderDecidedStatus = ({
   status,
   decidedByWorkspaceMemberId,
 }: {
-  status: 'approved' | 'rejected' | 'failed' | 'conflict';
+  status: 'queued' | 'approved' | 'rejected' | 'failed' | 'conflict';
   decidedByWorkspaceMemberId: string;
 }) =>
   renderStatus({
@@ -58,6 +58,9 @@ const renderDecidedStatus = ({
       result: { status, decidedByWorkspaceMemberId, proposal: PROPOSAL },
     },
   });
+
+const renderQueuedStatus = (decidedByWorkspaceMemberId: string) =>
+  renderDecidedStatus({ status: 'queued', decidedByWorkspaceMemberId });
 
 const setTeammateJulia = (
   name: WorkspaceMember['name'] = { firstName: 'Julia', lastName: 'Martin' },
@@ -82,6 +85,32 @@ const setTeammateJulia = (
 describe('AiChatToolCallApprovalStatusRenderer', () => {
   beforeEach(() => {
     resetJotaiStore();
+  });
+
+  it('says a call I approved waits for the rest of its batch', () => {
+    jotaiStore.set(currentWorkspaceMemberState.atom, {
+      ...mockedWorkspaceMemberData,
+      id: 'member-me',
+    });
+
+    renderQueuedStatus('member-me');
+
+    expect(
+      screen.getByText('Approved, runs once every request is answered'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Rename Acme')).toBeInTheDocument();
+  });
+
+  it('names the teammate who approved a waiting call', () => {
+    setTeammateJulia();
+
+    renderQueuedStatus('member-julia');
+
+    expect(
+      screen.getByText(
+        'Approved by Julia Martin, runs once every request is answered',
+      ),
+    ).toBeInTheDocument();
   });
 
   it.each([

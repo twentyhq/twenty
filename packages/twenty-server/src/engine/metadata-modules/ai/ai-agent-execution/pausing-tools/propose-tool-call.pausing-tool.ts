@@ -397,4 +397,46 @@ export const PROPOSE_TOOL_CALL_PAUSING_TOOL = definePausingTool<
       proposal: readProposal(input, pendingToolOutput).proposal,
     } satisfies ProposeToolCallToolResult,
   }),
+  toQueuedCompletion: ({
+    output,
+    input,
+    pendingToolOutput,
+    workspaceMemberId,
+  }) => {
+    if (output.decision !== 'approve') {
+      return undefined;
+    }
+
+    const { proposal, isReadable } = readProposal(input, pendingToolOutput);
+    const approvedToolName = isReadable
+      ? (output.toolName ?? proposal.toolName)
+      : proposal.toolName;
+
+    return {
+      toolResult: {
+        success: true,
+        message:
+          'The user approved the call. It runs once every call of this step is answered.',
+        result: {
+          status: 'queued',
+          proposal,
+          decidedByWorkspaceMemberId: workspaceMemberId,
+        } satisfies ProposeToolCallToolResult,
+      },
+      answerText: buildApprovalAnswerText(
+        proposal,
+        approvedToolName,
+        output.feedback?.trim(),
+      ),
+    };
+  },
+  toCancelledQueuedToolResult: (input, queuedToolOutput) => ({
+    success: true,
+    message:
+      'The user approved this call, but sent a new message before every call of the step was answered, so it was not run. Do not run it unless the user asks for it again.',
+    result: {
+      status: 'skipped',
+      proposal: readProposal(input, queuedToolOutput).proposal,
+    } satisfies ProposeToolCallToolResult,
+  }),
 });

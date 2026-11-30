@@ -314,6 +314,78 @@ describe('PROPOSE_TOOL_CALL_PAUSING_TOOL', () => {
     expect(skippedToolResult.message).toContain('not an approval');
   });
 
+  describe('in a batch', () => {
+    it('queues an approval with the member who gave it, without running anything', () => {
+      const queuedCompletion = parseCall().toQueuedCompletion?.({
+        output: { decision: 'approve' },
+        workspaceMemberId: 'member-1',
+      });
+
+      expect(queuedCompletion).toMatchObject({
+        toolResult: {
+          result: {
+            status: 'queued',
+            proposal: PROPOSAL,
+            decidedByWorkspaceMemberId: 'member-1',
+          },
+        },
+        answerText: 'Approve "Move the Acme renewal to won".',
+      });
+    });
+
+    it('does not queue a rejection, which runs nothing', () => {
+      expect(
+        parseCall().toQueuedCompletion?.({
+          output: { decision: 'reject' },
+          workspaceMemberId: 'member-1',
+        }),
+      ).toBeUndefined();
+    });
+
+    it('runs a queued approval from the answer kept next to it', async () => {
+      const queuedCall = parseCall({
+        success: true,
+        result: { status: 'queued', proposal: PROPOSAL },
+        queuedAnswer: {
+          output: { decision: 'approve' },
+          workspaceMemberId: 'member-1',
+        },
+      });
+      const executeTool = jest
+        .fn()
+        .mockResolvedValueOnce(
+          buildFoundRecordOutput({ id: RECORD_ID, stage: 'PROPOSAL' }),
+        )
+        .mockResolvedValueOnce({ success: true, message: 'Updated' });
+
+      const completion = await queuedCall.complete({
+        output: { decision: 'approve' },
+        context: { executeTool },
+      });
+
+      expect(executeTool).toHaveBeenLastCalledWith({
+        toolName: 'update_one_opportunity',
+        args: { id: RECORD_ID, stage: 'WON' },
+      });
+      expect(completion.toolResult).toMatchObject({
+        result: { status: 'approved' },
+      });
+    });
+
+    it('tells the agent a queued approval left by a new message was not run', () => {
+      const cancelledToolResult = parseCall({
+        success: true,
+        result: { status: 'queued', proposal: PROPOSAL },
+      }).toCancelledQueuedToolResult?.();
+
+      expect(cancelledToolResult).toMatchObject({
+        result: { status: 'skipped', proposal: PROPOSAL },
+      });
+      expect(cancelledToolResult?.message).toContain('approved this call');
+      expect(cancelledToolResult?.message).toContain('not run');
+    });
+  });
+
   describe('an email', () => {
     const EMAIL_INPUT = {
       toolName: 'send_email',

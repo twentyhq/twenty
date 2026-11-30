@@ -17,4 +17,9 @@ export type PausingToolCall = {
     output: Record<string, unknown>,
   ) => Record<string, unknown> | undefined;
   toInterruptedToolResult?: () => Record<string, unknown>;
+  toQueuedCompletion?: (args: {
+    output: Record<string, unknown>;
+    workspaceMemberId: string;
+  }) => PausingToolCompletion | undefined;
+  toCancelledQueuedToolResult?: () => Record<string, unknown>;
 };

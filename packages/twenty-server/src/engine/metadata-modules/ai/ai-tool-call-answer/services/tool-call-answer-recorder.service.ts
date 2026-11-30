@@ -11,6 +11,7 @@ import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-
 import { type AgentHistoryStorageContext } from 'src/engine/metadata-modules/ai/ai-history/services/agent-history-workspace-storage.service';
 import { AgentMessagePartWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-message-part.workspace-entity';
 import { buildEndWaitingAgentTurnQuery } from 'src/engine/metadata-modules/ai/ai-history/utils/build-end-waiting-agent-turn-query.util';
+import { readToolCallStatus } from 'src/engine/metadata-modules/ai/ai-history/utils/read-tool-call-status.util';
 import { buildToolCallNotPendingException } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/utils/build-tool-call-not-pending-exception.util';
 
 @Injectable()
@@ -37,6 +38,51 @@ export class ToolCallAnswerRecorderService {
     });
 
     return parts.filter((part) => isDefined(findAwaitingPausingTool(part)));
+  }
+
+  async findQueuedToolParts({
+    messageId,
+    workspaceId,
+  }: {
+    messageId: string;
+    workspaceId: string;
+  }): Promise<
+    Pick<
+      AgentMessagePartWorkspaceEntity,
+      'id' | 'toolName' | 'toolInput' | 'toolOutput'
+    >[]
+  > {
+    const parts = await this.messagePartRepository.find(workspaceId, {
+      where: { messageId },
+      select: ['id', 'toolName', 'toolInput', 'toolOutput'],
+      order: { orderIndex: 'ASC' },
+    });
+
+    return parts.filter(
+      (part) => readToolCallStatus(part.toolOutput) === 'queued',
+    );
+  }
+
+  async claimQueuedToolCall({
+    partId,
+    toolOutput,
+    workspaceId,
+  }: {
+    partId: string;
+    toolOutput: Record<string, unknown>;
+    workspaceId: string;
+  }): Promise<boolean> {
+    const claimedParts = await this.messagePartRepository.query(
+      workspaceId,
+      ({ manager, table }) =>
+        manager.query<{ id: string }[]>(
+          `WITH claimed_part AS (UPDATE ${table('agentMessagePart')} SET "toolOutput" = "toolOutput" || $2::jsonb, "updatedAt" = now()
+           WHERE id = $1 AND "toolOutput"->'result'->>'status' = 'queued' RETURNING id) SELECT id FROM claimed_part`,
+          [partId, JSON.stringify(toolOutput)],
+        ),
+    );
+
+    return claimedParts.length === 1;
   }
 
   // only a still-pending call is claimed, so two answers never both run it
@@ -104,25 +150,12 @@ export class ToolCallAnswerRecorderService {
         return;
       }
 
-      const clearedThreads = await manager.query<{ id: string }[]>(
-        `WITH cleared AS (
-           UPDATE ${table('agentChatThread')} SET "pendingQuestionMessageId" = NULL, "updatedAt" = now()
-           WHERE id = $1 AND "pendingQuestionMessageId" = $2
-           RETURNING id
-         ) SELECT id FROM cleared`,
-        [threadId, messageId],
-      );
-
-      if (clearedThreads.length === 0) {
-        return;
-      }
-
-      await manager.query(buildEndWaitingAgentTurnQuery({ table }), [
+      isPendingQuestionCleared = await this.clearPendingQuestionWith({
+        manager,
+        table,
+        threadId,
         messageId,
-        AgentTurnStatus.COMPLETED,
-      ]);
-
-      isPendingQuestionCleared = true;
+      });
     };
 
     if (isDefined(resolveMentionForWorkspaceMemberId)) {
@@ -143,5 +176,59 @@ export class ToolCallAnswerRecorderService {
         messageId,
       });
     }
+  }
+
+  async clearPendingQuestion({
+    threadId,
+    messageId,
+    workspaceId,
+  }: {
+    threadId: string;
+    messageId: string;
+    workspaceId: string;
+  }): Promise<void> {
+    const isPendingQuestionCleared = await this.messagePartRepository.query(
+      workspaceId,
+      ({ manager, table }) =>
+        this.clearPendingQuestionWith({ manager, table, threadId, messageId }),
+    );
+
+    if (isPendingQuestionCleared) {
+      await this.threadRecordEventService.emitPendingQuestionCleared({
+        workspaceId,
+        threadId,
+        messageId,
+      });
+    }
+  }
+
+  private async clearPendingQuestionWith({
+    manager,
+    table,
+    threadId,
+    messageId,
+  }: Pick<AgentHistoryStorageContext, 'manager' | 'table'> & {
+    threadId: string;
+    messageId: string;
+  }): Promise<boolean> {
+    const clearedThreads = await manager.query<{ id: string }[]>(
+      `WITH cleared AS (
+         UPDATE ${table('agentChatThread')} SET "pendingQuestionMessageId" = NULL, "updatedAt" = now()
+         WHERE id = $1 AND "pendingQuestionMessageId" = $2
+         RETURNING id
+       ) SELECT id FROM cleared`,
+      [threadId, messageId],
+    );
+
+    if (clearedThreads.length === 0) {
+      return false;
+    }
+
+    await manager.query(buildEndWaitingAgentTurnQuery({ table }), [
+      messageId,
+      AgentTurnStatus.COMPLETED,
+    ]);
+
+    return true;
   }
 }

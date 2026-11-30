@@ -36,6 +36,7 @@ const FRONT_COMPONENT_STATUS_BY_APPROVAL_STATUS: Record<
   FrontComponentToolCallStatus
 > = {
   pending: 'approval-requested',
+  queued: 'approval-responded',
   running: 'approval-responded',
   approved: 'output-available',
   rejected: 'output-denied',
