@@ -1,5 +1,6 @@
 import { VIEW_METADATA_ENTITY_KEYS } from '@/metadata-store/constants/ViewMetadataEntityKeys';
 import { FIND_MINIMAL_METADATA } from '@/metadata-store/graphql/queries/findMinimalMetadata';
+import { useLoadObjectViews } from '@/metadata-store/hooks/useLoadObjectViews';
 import { useReplaceViewsDraft } from '@/metadata-store/hooks/useReplaceViewsDraft';
 import { useUpdateMetadataStoreDraft } from '@/metadata-store/hooks/useUpdateMetadataStoreDraft';
 import { loadedViewsObjectMetadataIdsState } from '@/metadata-store/states/loadedViewsObjectMetadataIdsState';
@@ -17,12 +18,14 @@ import { useApolloClient } from '@apollo/client/react';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
+import { logError } from '~/utils/logError';
 
 export const useLoadMinimalMetadata = () => {
   const client = useApolloClient();
   const store = useStore();
   const { applyChanges } = useUpdateMetadataStoreDraft();
   const { replaceViewsDraft } = useReplaceViewsDraft();
+  const { reloadObjectViews } = useLoadObjectViews();
 
   const loadMinimalMetadata = useCallback(async () => {
     const result = await client.query<FindMinimalMetadataQuery>({
@@ -128,11 +131,23 @@ export const useLoadMinimalMetadata = () => {
 
       applyChanges();
 
-      store.set(loadedViewsObjectMetadataIdsState.atom, []);
+      const objectMetadataIds = new Set(
+        objectMetadataItems.map((objectMetadataItem) => objectMetadataItem.id),
+      );
+
+      store.set(
+        loadedViewsObjectMetadataIdsState.atom,
+        (loadedViewsObjectMetadataIds) =>
+          loadedViewsObjectMetadataIds.filter((objectMetadataId) =>
+            objectMetadataIds.has(objectMetadataId),
+          ),
+      );
+
+      reloadObjectViews().catch(logError);
     }
 
     return { staleEntityKeys };
-  }, [client, store, applyChanges, replaceViewsDraft]);
+  }, [client, store, applyChanges, replaceViewsDraft, reloadObjectViews]);
 
   return { loadMinimalMetadata };
 };

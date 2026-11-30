@@ -27,13 +27,17 @@ export const useLoadObjectViews = () => {
         return loadInFlight;
       }
 
-      const load = client
+      const load: Promise<void> = client
         .query({
           query: FindManyViewsDocument,
           variables: { objectMetadataId },
           fetchPolicy: 'network-only',
         })
         .then((result) => {
+          if (objectViewsLoadsInFlight.get(objectMetadataId) !== load) {
+            return;
+          }
+
           if (!isDefined(result.data)) {
             throw new CustomError(
               doNotTranslate('Failed to load object views'),
@@ -69,14 +73,16 @@ export const useLoadObjectViews = () => {
 
           store.set(
             loadedViewsObjectMetadataIdsState.atom,
-            (loadedViewsObjectMetadataIds) => [
-              ...loadedViewsObjectMetadataIds,
-              objectMetadataId,
-            ],
+            (loadedViewsObjectMetadataIds) =>
+              loadedViewsObjectMetadataIds.includes(objectMetadataId)
+                ? loadedViewsObjectMetadataIds
+                : [...loadedViewsObjectMetadataIds, objectMetadataId],
           );
         })
         .finally(() => {
-          objectViewsLoadsInFlight.delete(objectMetadataId);
+          if (objectViewsLoadsInFlight.get(objectMetadataId) === load) {
+            objectViewsLoadsInFlight.delete(objectMetadataId);
+          }
         });
 
       objectViewsLoadsInFlight.set(objectMetadataId, load);
@@ -86,5 +92,18 @@ export const useLoadObjectViews = () => {
     [client, store, applyChanges, replaceViewsDraft],
   );
 
-  return { loadObjectViews };
+  const reloadObjectViews = useCallback(async () => {
+    const objectMetadataIdsToReload = [
+      ...new Set([
+        ...store.get(loadedViewsObjectMetadataIdsState.atom),
+        ...objectViewsLoadsInFlight.keys(),
+      ]),
+    ];
+
+    objectViewsLoadsInFlight.clear();
+
+    await Promise.all(objectMetadataIdsToReload.map(loadObjectViews));
+  }, [store, loadObjectViews]);
+
+  return { loadObjectViews, reloadObjectViews };
 };
