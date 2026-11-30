@@ -3,11 +3,11 @@ import { deleteCommandMenuItem } from 'test/integration/metadata/suites/command-
 import { updateCommandMenuItem } from 'test/integration/metadata/suites/command-menu-item/utils/update-command-menu-item.util';
 import { findManyObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/find-many-object-metadata.util';
 import { jestExpectToBeDefined } from 'test/utils/jest-expect-to-be-defined.util.test';
-import { type CommandMenuCoreObjectName } from 'twenty-shared/types';
+import { type NativePageKey } from 'twenty-shared/types';
 
 import { EngineComponentKey } from 'src/engine/metadata-modules/command-menu-item/enums/engine-component-key.enum';
 
-describe('CommandMenuItem core object availability', () => {
+describe('CommandMenuItem native page availability', () => {
   let companyObjectMetadataId: string;
 
   beforeAll(async () => {
@@ -34,18 +34,18 @@ describe('CommandMenuItem core object availability', () => {
     companyObjectMetadataId = companyObjectMetadata.id;
   });
 
-  it('should create a command menu item scoped to the workflow core object', async () => {
+  it('should create a command menu item scoped to the workflows native page', async () => {
     const { data } = await createCommandMenuItem({
       expectToFail: false,
       input: {
         engineComponentKey: EngineComponentKey.GO_TO_WORKFLOWS,
-        label: 'Core workflow command',
-        availabilityCoreObjectName: 'workflow',
+        label: 'Workflows page command',
+        availabilityNativePageKey: 'workflows',
       },
     });
 
-    expect(data.createCommandMenuItem.availabilityCoreObjectName).toBe(
-      'workflow',
+    expect(data.createCommandMenuItem.availabilityNativePageKey).toBe(
+      'workflows',
     );
     expect(data.createCommandMenuItem.availabilityObjectMetadataId).toBeNull();
 
@@ -55,13 +55,13 @@ describe('CommandMenuItem core object availability', () => {
     });
   });
 
-  it('should clear the core object scope when re-scoping to an object', async () => {
+  it('should clear the native page scope when re-scoping to an object', async () => {
     const { data: createData } = await createCommandMenuItem({
       expectToFail: false,
       input: {
         engineComponentKey: EngineComponentKey.GO_TO_WORKFLOWS,
         label: 'Re-scoped command',
-        availabilityCoreObjectName: 'workflow',
+        availabilityNativePageKey: 'workflows',
       },
     });
 
@@ -74,14 +74,14 @@ describe('CommandMenuItem core object availability', () => {
       gqlFields: `
         id
         availabilityObjectMetadataId
-        availabilityCoreObjectName
+        availabilityNativePageKey
       `,
     });
 
     expect(data.updateCommandMenuItem.availabilityObjectMetadataId).toBe(
       companyObjectMetadataId,
     );
-    expect(data.updateCommandMenuItem.availabilityCoreObjectName).toBeNull();
+    expect(data.updateCommandMenuItem.availabilityNativePageKey).toBeNull();
 
     await deleteCommandMenuItem({
       expectToFail: false,
@@ -89,30 +89,58 @@ describe('CommandMenuItem core object availability', () => {
     });
   });
 
-  it('should fail when targeting both an object and a core object', async () => {
+  it('should accept the deprecated availabilityCoreObjectName alias', async () => {
+    const { data } = await createCommandMenuItem({
+      expectToFail: false,
+      input: {
+        engineComponentKey: EngineComponentKey.GO_TO_WORKFLOWS,
+        label: 'Deprecated alias command',
+        availabilityCoreObjectName: 'workflow',
+      },
+      gqlFields: `
+        id
+        availabilityNativePageKey
+        availabilityCoreObjectName
+      `,
+    });
+
+    expect(data.createCommandMenuItem.availabilityNativePageKey).toBe(
+      'workflows',
+    );
+    expect(data.createCommandMenuItem.availabilityCoreObjectName).toBe(
+      'workflow',
+    );
+
+    await deleteCommandMenuItem({
+      expectToFail: false,
+      input: { id: data.createCommandMenuItem.id },
+    });
+  });
+
+  it('should fail when targeting both an object and a native page', async () => {
     const { errors } = await createCommandMenuItem({
       expectToFail: true,
       input: {
         engineComponentKey: EngineComponentKey.GO_TO_WORKFLOWS,
         label: 'Ambiguous command',
         availabilityObjectMetadataId: companyObjectMetadataId,
-        availabilityCoreObjectName: 'workflow',
+        availabilityNativePageKey: 'workflows',
       },
     });
 
     jestExpectToBeDefined(errors);
     expect(JSON.stringify(errors)).toContain(
-      'A command menu item cannot target both an object and a core object',
+      'A command menu item cannot target both an object and a native page',
     );
   });
 
-  it('should fail for an unknown core object', async () => {
+  it('should fail for an unknown native page', async () => {
     const { errors } = await createCommandMenuItem({
       expectToFail: true,
       input: {
         engineComponentKey: EngineComponentKey.GO_TO_WORKFLOWS,
-        label: 'Unknown core object command',
-        availabilityCoreObjectName: 'agent' as CommandMenuCoreObjectName,
+        label: 'Unknown native page command',
+        availabilityNativePageKey: 'workflow' as NativePageKey,
       },
     });
 

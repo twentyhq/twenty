@@ -40,7 +40,7 @@ const buildPinnedCommandMenuItem = ({
   conditionalAvailabilityExpression: null,
   conditionalPinnedExpression: null,
   availabilityObjectMetadataId: null,
-  availabilityCoreObjectName: null,
+  availabilityNativePageKey: null,
   navigationTargetObjectMetadataId: null,
   pageLayoutId: null,
   frontComponent: null,

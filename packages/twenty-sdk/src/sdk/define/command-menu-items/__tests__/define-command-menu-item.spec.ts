@@ -52,6 +52,18 @@ describe('defineCommandMenuItem', () => {
     ).toBe(true);
   });
 
+  it('moves the deprecated workflow core object to the workflows native page', () => {
+    const result = defineCommandMenuItem({
+      ...baseValidConfig,
+      availabilityCoreObjectName: 'workflow',
+    });
+
+    expect(result.config).toEqual({
+      ...baseValidConfig,
+      availabilityNativePageKey: 'workflows',
+    });
+  });
+
   it('passes through optional fields', () => {
     const result = defineCommandMenuItem({
       ...baseValidConfig,

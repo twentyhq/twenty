@@ -79,9 +79,9 @@ export const createStandardCommandMenuItemFlatMetadata = ({
     availabilityObjectMetadataId: resolvedObjectMetadataId,
     availabilityObjectMetadataUniversalIdentifier:
       resolvedObjectMetadataUniversalIdentifier,
-    availabilityCoreObjectName:
-      'availabilityCoreObjectName' in definition
-        ? definition.availabilityCoreObjectName
+    availabilityNativePageKey:
+      'availabilityNativePageKey' in definition
+        ? definition.availabilityNativePageKey
         : null,
     navigationTargetObjectMetadataId: null,
     navigationTargetObjectMetadataUniversalIdentifier: null,

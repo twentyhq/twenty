@@ -102,16 +102,16 @@ jest.mock('@/context-store/components/RouteContextStoreProviderEffect', () => ({
 }));
 
 jest.mock(
-  '@/context-store/components/RouteContextStoreCoreObjectNameEffect',
+  '@/context-store/components/RouteContextStoreNativePageKeyEffect',
   () => ({
-    RouteContextStoreCoreObjectNameEffect: ({
-      coreObjectName,
+    RouteContextStoreNativePageKeyEffect: ({
+      nativePageKey,
     }: {
-      coreObjectName: string | null;
+      nativePageKey: string | null;
     }) => (
       <div
-        data-testid="route-context-store-core-object-name"
-        data-core-object-name={coreObjectName ?? 'none'}
+        data-testid="route-context-store-native-page-key"
+        data-native-page-key={nativePageKey ?? 'none'}
       />
     ),
   }),
@@ -237,8 +237,8 @@ describe('RouteContextStoreProvider', () => {
     );
     expect(routeContextStore).not.toHaveAttribute('data-view-id');
     expect(
-      screen.getByTestId('route-context-store-core-object-name'),
-    ).toHaveAttribute('data-core-object-name', 'workflow');
+      screen.getByTestId('route-context-store-native-page-key'),
+    ).toHaveAttribute('data-native-page-key', 'workflows');
   });
 
   it('provides workflow context on the core workflow show page', () => {
@@ -253,20 +253,31 @@ describe('RouteContextStoreProvider', () => {
     );
   });
 
-  it('sets the workflow core object on the core workflow show page', () => {
+  it('sets the workflows native page on the core workflow show page', () => {
     renderAt('/workflow/core-workflow-id', <MainSurfaceRoutes />);
 
     expect(
-      screen.getByTestId('route-context-store-core-object-name'),
-    ).toHaveAttribute('data-core-object-name', 'workflow');
+      screen.getByTestId('route-context-store-native-page-key'),
+    ).toHaveAttribute('data-native-page-key', 'workflows');
   });
 
-  it('clears the core object on agent pages', () => {
-    renderAt('/agents', <MainSurfaceRoutes />);
+  it.each(['/agents', '/agent/core-agent-id'])(
+    'sets the agents native page on %s',
+    (pathname) => {
+      renderAt(pathname, <MainSurfaceRoutes />);
+
+      expect(
+        screen.getByTestId('route-context-store-native-page-key'),
+      ).toHaveAttribute('data-native-page-key', 'agents');
+    },
+  );
+
+  it('clears the native page on record pages', () => {
+    renderAt('/object/person/record-1', <MainSurfaceRoutes />);
 
     expect(
-      screen.getByTestId('route-context-store-core-object-name'),
-    ).toHaveAttribute('data-core-object-name', 'none');
+      screen.getByTestId('route-context-store-native-page-key'),
+    ).toHaveAttribute('data-native-page-key', 'none');
   });
 
   it('treats the chat page as the record page of a chat', () => {

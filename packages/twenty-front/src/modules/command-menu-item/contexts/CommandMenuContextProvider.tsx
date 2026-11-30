@@ -21,7 +21,7 @@ export const CommandMenuContextProvider = ({
 }: CommandMenuContextProviderProps) => {
   const commandMenuContextApi = useCurrentCommandMenuContextApi();
 
-  const isWorkflow = commandMenuContextApi.coreObjectName === 'workflow';
+  const isWorkflow = commandMenuContextApi.nativePageKey === 'workflows';
 
   const selectedWorkflowRecordIds = isWorkflow
     ? commandMenuContextApi.selectedRecords

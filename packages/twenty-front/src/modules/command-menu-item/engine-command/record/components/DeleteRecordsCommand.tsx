@@ -82,8 +82,8 @@ const DeleteWorkspaceRecordsCommand = () => {
 };
 
 export const DeleteRecordsCommand = () => {
-  const { coreObjectName } = useHeadlessCommandContextApi();
-  return coreObjectName === 'workflow' ? (
+  const { nativePageKey } = useHeadlessCommandContextApi();
+  return nativePageKey === 'workflows' ? (
     <DeleteCoreWorkflowsCommand />
   ) : (
     <DeleteWorkspaceRecordsCommand />

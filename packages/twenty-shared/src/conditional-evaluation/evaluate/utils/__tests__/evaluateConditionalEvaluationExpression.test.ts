@@ -33,20 +33,21 @@ const buildContext = (
   canAccessFullAdminPanel: false,
   objectMetadataItem: {},
   objectMetadataLabel: '',
+  nativePageKey: null,
   coreObjectName: null,
   currentView: null,
   ...overrides,
 });
 
 describe('evaluateConditionalEvaluationExpression', () => {
-  describe('coreObjectName', () => {
-    it('should expose the current core object to expressions', () => {
-      const expression = 'coreObjectName == "workflow"';
+  describe('nativePageKey', () => {
+    it('should expose the current native page to expressions', () => {
+      const expression = 'nativePageKey == "workflows"';
 
       expect(
         evaluateConditionalEvaluationExpression(
           expression,
-          buildContext({ coreObjectName: 'workflow' }),
+          buildContext({ nativePageKey: 'workflows' }),
         ),
       ).toBe(true);
       expect(

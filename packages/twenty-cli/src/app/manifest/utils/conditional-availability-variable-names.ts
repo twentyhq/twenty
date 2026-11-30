@@ -16,6 +16,7 @@ export const CONDITIONAL_AVAILABILITY_VARIABLE_NAMES = [
   'canAccessFullAdminPanel',
   'objectMetadataItem',
   'objectMetadataLabel',
+  'nativePageKey',
   'currentView',
   'isDefined',
   'isNonEmptyString',

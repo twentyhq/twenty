@@ -1,6 +1,6 @@
 import {
   CommandMenuItemAvailabilityType,
-  type CommandMenuCoreObjectName,
+  type NativePageKey,
   type SerializedRelation,
 } from 'twenty-shared/types';
 import {
@@ -21,7 +21,9 @@ import { ADD_COMMAND_MENU_ITEM_TARGET_OBJECT_METADATA_UPGRADE_COMMAND_NAME } fro
 import { ADD_COMMAND_MENU_ITEM_CONDITIONAL_PINNED_EXPRESSION_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-39/add-command-menu-item-conditional-pinned-expression-upgrade-command-name.constant';
 import { ADD_CORE_VERSION_POINTERS_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-41/add-core-version-pointers-upgrade-command-name.constant';
 import { ADD_COMMAND_MENU_ITEM_AVAILABILITY_CORE_OBJECT_NAME_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-56/add-command-menu-item-availability-core-object-name-upgrade-command-name.constant';
+import { RENAME_COMMAND_MENU_ITEM_AVAILABILITY_CORE_OBJECT_NAME_TO_NATIVE_PAGE_KEY_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-66/rename-command-menu-item-availability-core-object-name-to-native-page-key-upgrade-command-name.constant';
 import { WasIntroducedInUpgrade } from 'src/engine/core-modules/upgrade/decorators/was-introduced-in-upgrade.decorator';
+import { WasRenamedInUpgrade } from 'src/engine/core-modules/upgrade/decorators/was-renamed-in-upgrade.decorator';
 import { type PathCommandMenuItemPayload } from 'src/engine/metadata-modules/command-menu-item/dtos/types/path-command-menu-item-payload.type';
 import { EngineComponentKey } from 'src/engine/metadata-modules/command-menu-item/enums/engine-component-key.enum';
 import { FrontComponentEntity } from 'src/engine/metadata-modules/front-component/entities/front-component.entity';
@@ -39,7 +41,7 @@ export type CommandMenuItemOverrides = {
   hotKeys?: string[] | null;
   availabilityType?: CommandMenuItemAvailabilityType;
   availabilityObjectMetadataId?: SerializedRelation | null;
-  availabilityCoreObjectName?: CommandMenuCoreObjectName | null;
+  availabilityNativePageKey?: NativePageKey | null;
   engineComponentKey?: EngineComponentKey;
   pageLayoutId?: SerializedRelation | null;
 };
@@ -150,8 +152,15 @@ export class CommandMenuItemEntity
     upgradeCommandName:
       ADD_COMMAND_MENU_ITEM_AVAILABILITY_CORE_OBJECT_NAME_UPGRADE_COMMAND_NAME,
   })
+  @WasRenamedInUpgrade([
+    {
+      previousName: 'availabilityCoreObjectName',
+      upgradeCommandName:
+        RENAME_COMMAND_MENU_ITEM_AVAILABILITY_CORE_OBJECT_NAME_TO_NATIVE_PAGE_KEY_UPGRADE_COMMAND_NAME,
+    },
+  ])
   @Column({ nullable: true, type: 'varchar' })
-  availabilityCoreObjectName: CommandMenuCoreObjectName | null;
+  availabilityNativePageKey: NativePageKey | null;
 
   @WasIntroducedInUpgrade({
     upgradeCommandName:

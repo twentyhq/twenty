@@ -1,4 +1,7 @@
-import { type CommandMenuItemManifest } from 'twenty-shared/application';
+import {
+  type CommandMenuItemManifest,
+  normalizeCommandMenuItemManifest,
+} from 'twenty-shared/application';
 
 import { CommandMenuItemAvailabilityType } from 'twenty-shared/types';
 import { EngineComponentKey } from 'src/engine/metadata-modules/command-menu-item/enums/engine-component-key.enum';
@@ -32,8 +35,9 @@ export const fromCommandMenuItemManifestToUniversalFlatCommandMenuItem = ({
       commandMenuItemManifest.frontComponentUniversalIdentifier,
     availabilityObjectMetadataUniversalIdentifier:
       commandMenuItemManifest.availabilityObjectUniversalIdentifier ?? null,
-    availabilityCoreObjectName:
-      commandMenuItemManifest.availabilityCoreObjectName ?? null,
+    availabilityNativePageKey:
+      normalizeCommandMenuItemManifest(commandMenuItemManifest)
+        .availabilityNativePageKey ?? null,
     navigationTargetObjectMetadataUniversalIdentifier: null,
     engineComponentKey: EngineComponentKey.FRONT_COMPONENT_RENDERER,
     payload: null,

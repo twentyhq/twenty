@@ -29,7 +29,7 @@ export const COMMAND_MENU_ITEM_FRAGMENT = gql`
     conditionalPinnedExpression
     availabilityType
     availabilityObjectMetadataId
-    availabilityCoreObjectName
+    availabilityNativePageKey
     navigationTargetObjectMetadataId
     pageLayoutId
     isActive

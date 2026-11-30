@@ -5,7 +5,7 @@ import { recordShowPageWidgetHeaderCommandMenuItemsState } from '@/command-menu-
 import { PinnedCommandMenuItemButtons } from '@/command-menu-item/display/components/PinnedCommandMenuItemButtons';
 import { CommandMenuItemEditButton } from '@/command-menu-item/edit/components/CommandMenuItemEditButton';
 import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
-import { contextStoreCurrentCoreObjectNameComponentState } from '@/context-store/states/contextStoreCurrentCoreObjectNameComponentState';
+import { contextStoreCurrentNativePageKeyComponentState } from '@/context-store/states/contextStoreCurrentNativePageKeyComponentState';
 import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context-store/states/contextStoreCurrentObjectMetadataItemIdComponentState';
 import { contextStoreTargetedRecordsRuleComponentState } from '@/context-store/states/contextStoreTargetedRecordsRuleComponentState';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
@@ -19,8 +19,8 @@ export const RecordShowCommandMenu = () => {
     MAIN_CONTEXT_STORE_INSTANCE_ID,
   );
 
-  const contextStoreCurrentCoreObjectName = useAtomComponentStateValue(
-    contextStoreCurrentCoreObjectNameComponentState,
+  const contextStoreCurrentNativePageKey = useAtomComponentStateValue(
+    contextStoreCurrentNativePageKeyComponentState,
     MAIN_CONTEXT_STORE_INSTANCE_ID,
   );
 
@@ -53,7 +53,7 @@ export const RecordShowCommandMenu = () => {
     <>
       {hasSelectedRecord &&
         (isDefined(contextStoreCurrentObjectMetadataItemId) ||
-          isDefined(contextStoreCurrentCoreObjectName)) && (
+          isDefined(contextStoreCurrentNativePageKey)) && (
           <>
             <CommandMenuContextProvider
               displayType="button"

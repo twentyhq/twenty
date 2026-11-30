@@ -87,7 +87,7 @@ export const prefillFrontComponentCommandMenuItems = async ({
         availabilityType: CommandMenuItemAvailabilityType.GLOBAL,
         conditionalAvailabilityExpression: null,
         conditionalPinnedExpression: null,
-        availabilityCoreObjectName: null,
+        availabilityNativePageKey: null,
         availabilityObjectMetadataId: null,
         availabilityObjectMetadataUniversalIdentifier: null,
         navigationTargetObjectMetadataId: null,

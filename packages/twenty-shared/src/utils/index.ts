@@ -33,7 +33,6 @@ export { canAccessThroughAllRecordsOrRlsPermission } from './canAccessThroughAll
 export { canAccessThroughAllRecordsPermission } from './canAccessThroughAllRecordsPermission';
 export { canAccessThroughRlsPermission } from './canAccessThroughRlsPermission';
 export { canRlsRuleAccessOperation } from './canRlsRuleAccessOperation';
-export { isCommandMenuCoreObjectName } from './command-menu-items/isCommandMenuCoreObjectName';
 export { resolveObjectMetadataLabel } from './command-menu-items/resolveObjectMetadataLabel';
 export { safeGetNestedProperty } from './command-menu-items/safeGetNestedProperty';
 export { computeDiffBetweenObjects } from './compute-diff-between-objects';

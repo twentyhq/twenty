@@ -25,7 +25,7 @@ exports[`registry-derived override property maps derives the overridable propert
     "isPinned",
     "availabilityType",
     "availabilityObjectMetadataId",
-    "availabilityCoreObjectName",
+    "availabilityNativePageKey",
     "engineComponentKey",
     "hotKeys",
     "pageLayoutId",

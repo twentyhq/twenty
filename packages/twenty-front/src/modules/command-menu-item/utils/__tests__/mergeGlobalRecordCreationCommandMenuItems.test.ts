@@ -198,7 +198,7 @@ it('keeps creation commands scoped to a core object, which global creation canno
   const createWorkflowCommand = {
     ...legacyCreationCommand,
     id: 'create-workflow',
-    availabilityCoreObjectName: 'workflow',
+    availabilityNativePageKey: 'workflows',
     position: 1,
   };
 

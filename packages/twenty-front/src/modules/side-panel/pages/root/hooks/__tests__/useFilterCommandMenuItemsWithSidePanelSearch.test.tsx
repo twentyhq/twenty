@@ -37,7 +37,7 @@ const buildMockItem = (
   conditionalAvailabilityExpression: null,
   availabilityType: CommandMenuItemAvailabilityType.GLOBAL,
   availabilityObjectMetadataId: null,
-  availabilityCoreObjectName: null,
+  availabilityNativePageKey: null,
   payload: null,
   isActive: true,
   ...overrides,

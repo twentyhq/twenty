@@ -80,7 +80,7 @@ export const buildObjectNavigationUniversalFlatCommandMenuItem = ({
     workflowVersionId: null,
     coreWorkflowVersionId: null,
     availabilityObjectMetadataUniversalIdentifier: null,
-    availabilityCoreObjectName: null,
+    availabilityNativePageKey: null,
     pageLayoutUniversalIdentifier: null,
     isActive: objectMetadata.isActive,
     isSystemSideEffect: true,

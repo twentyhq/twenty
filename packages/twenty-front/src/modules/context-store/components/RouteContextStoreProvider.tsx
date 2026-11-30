@@ -1,8 +1,9 @@
 import { useWorkspaceRouteObjects } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
-import { RouteContextStoreCoreObjectNameEffect } from '@/context-store/components/RouteContextStoreCoreObjectNameEffect';
+import { RouteContextStoreNativePageKeyEffect } from '@/context-store/components/RouteContextStoreNativePageKeyEffect';
 import { RouteContextStoreProviderEffect } from '@/context-store/components/RouteContextStoreProviderEffect';
 import { inboxNamesByLegacyNameSelector } from '@/ai-chat/states/selectors/inboxNamesByLegacyNameSelector';
 import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
+import { getNativePageKeyFromPathname } from '@/navigation-menu-item/display/native-page/utils/getNativePageKeyFromPathname';
 import { useIsSettingsPage } from '@/navigation/hooks/useIsSettingsPage';
 import { useLastVisitedView } from '@/navigation/hooks/useLastVisitedView';
 import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
@@ -147,13 +148,12 @@ export const RouteContextStoreProvider = () => {
       isCoreAgentPage) &&
     metadataStore.status === 'up-to-date';
 
-  const coreObjectName =
-    isCoreWorkflowIndexPage || isCoreWorkflowShowPage ? 'workflow' : null;
+  const nativePageKey = getNativePageKeyFromPathname(location.pathname);
 
-  // Set on every route: pages without a context store (e.g. /agents) must not keep a previous core object.
+  // Set on every route: pages without a native page must not keep the previous one.
   return (
     <>
-      <RouteContextStoreCoreObjectNameEffect coreObjectName={coreObjectName} />
+      <RouteContextStoreNativePageKeyEffect nativePageKey={nativePageKey} />
       {shouldComputeContextStore && (
         <RouteContextStoreProviderEffect
           viewId={isCoreWorkflowPage || isAiChatPage ? undefined : viewId}

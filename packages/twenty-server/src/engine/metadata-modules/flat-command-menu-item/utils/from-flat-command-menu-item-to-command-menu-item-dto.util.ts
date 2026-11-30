@@ -39,8 +39,12 @@ export const fromFlatCommandMenuItemToCommandMenuItemDto = (
       effectiveFlatCommandMenuItem.conditionalPinnedExpression ?? undefined,
     availabilityObjectMetadataId:
       effectiveFlatCommandMenuItem.availabilityObjectMetadataId ?? undefined,
+    availabilityNativePageKey:
+      effectiveFlatCommandMenuItem.availabilityNativePageKey ?? null,
     availabilityCoreObjectName:
-      effectiveFlatCommandMenuItem.availabilityCoreObjectName ?? null,
+      effectiveFlatCommandMenuItem.availabilityNativePageKey === 'workflows'
+        ? 'workflow'
+        : null,
     navigationTargetObjectMetadataId:
       effectiveFlatCommandMenuItem.navigationTargetObjectMetadataId ??
       undefined,
