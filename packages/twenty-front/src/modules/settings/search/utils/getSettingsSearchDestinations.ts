@@ -47,30 +47,29 @@ export const getSettingsSearchDestinations = ({
         permissionFlagMap: availability.permissionFlagMap,
       });
 
+      const pagePath = getSettingsPath(path);
+      const pageDestination: SettingsSearchDestination = {
+        id: `settings-search-${path}`,
+        path: pagePath,
+        title,
+        breadcrumbs,
+        keywords: (metadata.keywords ?? []).map((keyword) => i18n._(keyword)),
+      };
+
+      if (!isDefined(defaultTab)) {
+        return [pageDestination];
+      }
+
       return [
         {
-          id: `settings-search-${path}`,
-          ...(isDefined(defaultTab)
-            ? {
-                path: getSettingsPath(
-                  path,
-                  undefined,
-                  undefined,
-                  defaultTab.id,
-                ),
-                pathWithoutDefaultTab: getSettingsPath(path),
-              }
-            : { path: getSettingsPath(path) }),
-          title,
-          breadcrumbs,
-          keywords: [
-            ...(metadata.keywords ?? []),
-            ...(isDefined(defaultTab) ? [defaultTab.title] : []),
-          ].map((keyword) => i18n._(keyword)),
+          ...pageDestination,
+          path: `${pagePath}#${defaultTab.id}`,
+          pathWithoutDefaultTab: pagePath,
+          keywords: [...pageDestination.keywords, i18n._(defaultTab.title)],
         },
         ...otherTabs.map((tab) => ({
           id: `settings-search-${path}#${tab.id}`,
-          path: getSettingsPath(path, undefined, undefined, tab.id),
+          path: `${pagePath}#${tab.id}`,
           title: i18n._(tab.title),
           breadcrumbs: [...breadcrumbs, title],
           keywords: [],
