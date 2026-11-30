@@ -1191,6 +1191,9 @@ export default {
             "frontComponents": [
                 313
             ],
+            "functionsBaseUrl": [
+                4
+            ],
             "grantRoleId": [
                 577
             ],
@@ -1225,6 +1228,9 @@ export default {
                 4
             ],
             "packageJsonFileId": [
+                577
+            ],
+            "primaryPublicDomainId": [
                 577
             ],
             "requestedIframeMediaPermissions": [
@@ -9396,6 +9402,19 @@ export default {
                     "input": [
                         530,
                         "SetAppKeyValueInput!"
+                    ]
+                }
+            ],
+            "setApplicationPrimaryPublicDomain": [
+                461,
+                {
+                    "applicationId": [
+                        4,
+                        "String!"
+                    ],
+                    "publicDomainId": [
+                        4,
+                        "String!"
                     ]
                 }
             ],

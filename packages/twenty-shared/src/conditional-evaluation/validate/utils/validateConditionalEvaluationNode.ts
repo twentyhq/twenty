@@ -50,6 +50,14 @@ const getUnknownName = ({
       return configuration.comparisonOperators.includes(node.operator)
         ? undefined
         : node.operator;
+    case 'FIELD':
+      return isDefined(node.record) &&
+        Object.prototype.hasOwnProperty.call(
+          configuration.variables,
+          node.record,
+        )
+        ? undefined
+        : (node.record ?? 'record');
     case 'LITERAL':
     case 'GROUP':
     case 'NOT':
