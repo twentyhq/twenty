@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
 import { wrapCssInTwentyUiCascadeLayer } from '@/host/utils/wrapCssInTwentyUiCascadeLayer';
@@ -15,7 +15,7 @@ export const RemoteStyleRenderer = ({
 }: RemoteStyleRendererProps) => {
   const styleRef = useRef<HTMLStyleElement | null>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const styleElement = document.createElement('style');
     styleElement.setAttribute('data-remote-style', styleKey ?? '');
     document.head.appendChild(styleElement);
@@ -27,7 +27,7 @@ export const RemoteStyleRenderer = ({
     };
   }, [styleKey]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (isDefined(styleRef.current) && isDefined(cssText)) {
       styleRef.current.textContent = wrapCssInTwentyUiCascadeLayer(cssText);
     }

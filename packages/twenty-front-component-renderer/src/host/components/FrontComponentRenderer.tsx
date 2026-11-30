@@ -100,6 +100,7 @@ export const FrontComponentRenderer = ({
   const [error, setError] = useState<Error | null>(null);
   const [isExecutionContextInitialized, setIsExecutionContextInitialized] =
     useState(false);
+  const [hasRenderedInitialTree, setHasRenderedInitialTree] = useState(false);
   const [geometryTracker] = useState(() => createGeometryTracker());
   const [hostFocusController] = useState(() =>
     createHostFocusController({ geometryTracker }),
@@ -118,7 +119,16 @@ export const FrontComponentRenderer = ({
   );
   const [initialExecutionContext] = useState(executionContext);
 
-  const isReady = isDefined(receiver) && isExecutionContextInitialized;
+  // The receiver exists before the worker has run the bundle, so wait for its first commit.
+  const isReady =
+    isDefined(receiver) &&
+    isExecutionContextInitialized &&
+    hasRenderedInitialTree;
+
+  const handleReady = () => {
+    setHasRenderedInitialTree(true);
+    onReady?.();
+  };
 
   // A crashed build may keep running in its worker; it must not edit what Approve submits until the error resets.
   const activeHostCommunicationApi = useMemo(
@@ -155,7 +165,7 @@ export const FrontComponentRenderer = ({
           componentSource={componentSource}
           componentProps={componentProps}
           sharedDependenciesSource={sharedDependenciesSource}
-          onReady={onReady}
+          onReady={handleReady}
           applicationAccessToken={applicationAccessToken}
           apiUrl={apiUrl}
           functionsBaseUrl={functionsBaseUrl}
