@@ -4436,7 +4436,6 @@ msgstr ""
 
 #. js-lingui-id: Z7ZXbT
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
-#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
 msgid "Approve"
 msgstr ""
 
@@ -8922,6 +8921,7 @@ msgid "Create date field"
 msgstr ""
 
 #. js-lingui-id: PybJS2
+#: src/modules/ai/constants/ActionToolApproveLabels.ts
 #: src/modules/side-panel/pages/compose-calendar-event/components/SidePanelComposeCalendarEventPage.tsx
 msgid "Create event"
 msgstr ""
@@ -10935,6 +10935,8 @@ msgstr ""
 
 #. js-lingui-id: 23aX1b
 #: src/modules/inbox/components/NavigationDrawerInboxDirectMessagesSection.tsx
+#: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
+#: src/modules/navigation-menu-item/display/built-in-sections/components/NavigationMenuAiChatDirectMessagesSection.tsx
 msgid "Direct messages"
 msgstr ""
 
@@ -17283,6 +17285,11 @@ msgstr ""
 msgid "Issuer URI"
 msgstr ""
 
+#. js-lingui-id: fOKO4b
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
+msgid "It moves to Deleted, where you can restore it"
+msgstr ""
+
 #. js-lingui-id: Lj7sBL
 #: src/modules/localization/hooks/useLocaleOptions.ts
 msgid "Italian"
@@ -17454,6 +17461,11 @@ msgstr ""
 #. js-lingui-id: LHkoee
 #: src/modules/side-panel/pages/workflow/step/settings/components/SidePanelWorkflowStepSettingsContent.tsx
 msgid "Keep executing the next nodes even if this one fails"
+msgstr ""
+
+#. js-lingui-id: RQElWR
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
+msgid "Keep it"
 msgstr ""
 
 #. js-lingui-id: AHYRpC
@@ -24510,6 +24522,11 @@ msgstr ""
 msgid "Public topics appear on the recipient preferences page."
 msgstr ""
 
+#. js-lingui-id: EEYbdt
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
+msgid "Publish"
+msgstr ""
+
 #. js-lingui-id: zSYgxW
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationDistributionTab.tsx
 msgid "Publish your app to the marketplace so others can install it"
@@ -25126,7 +25143,6 @@ msgid "Record-level filter"
 msgstr ""
 
 #. js-lingui-id: jdetKb
-#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails.tsx
 msgid "Record:"
 msgstr ""
@@ -25318,7 +25334,6 @@ msgstr ""
 
 #. js-lingui-id: 1t/NnN
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
-#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
 msgid "Reject"
 msgstr ""
 
@@ -26472,6 +26487,7 @@ msgid "Run AI agents"
 msgstr ""
 
 #. js-lingui-id: jaxldt
+#: src/modules/ai/constants/ActionToolApproveLabels.ts
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 msgid "Run code"
 msgstr ""
@@ -26667,12 +26683,18 @@ msgstr ""
 
 #. js-lingui-id: 8tM8+a
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalEmailCard.tsx
+#: src/modules/ai/constants/ActionToolApproveLabels.ts
 msgid "Save as draft"
 msgstr ""
 
 #. js-lingui-id: apLRCm
 #: src/modules/views/components/UpdateViewButtonGroup.tsx
 msgid "Save as new view"
+msgstr ""
+
+#. js-lingui-id: 0Fg/r7
+#: src/modules/ai/constants/ActionToolApproveLabels.ts
+msgid "Save campaign"
 msgstr ""
 
 #. js-lingui-id: VenpPu
@@ -27961,6 +27983,7 @@ msgstr ""
 #. js-lingui-id: 65dxv8
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalEmailReviewDeck.tsx
 #: src/modules/ai-chat/tool-calls/utils/getProposedToolCallLabel.ts
+#: src/modules/ai/constants/ActionToolApproveLabels.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsEmailDetail.tsx
 msgid "Send email"
 msgstr ""
@@ -28028,6 +28051,11 @@ msgstr ""
 #. js-lingui-id: /NJZkY
 #: src/modules/activities/emails/utils/buildCampaignSendButtonTitle.ts
 msgid "Send Now"
+msgstr ""
+
+#. js-lingui-id: 4k2VbT
+#: src/modules/ai/constants/ActionToolApproveLabels.ts
+msgid "Send request"
 msgstr ""
 
 #. js-lingui-id: eus61c
@@ -28397,6 +28425,11 @@ msgstr ""
 #: src/modules/settings/applications/components/SettingsApplicationAboutSidebar.tsx
 #: src/modules/side-panel/hooks/useOpenShareRecordInSidePanel.ts
 msgid "Share"
+msgstr ""
+
+#. js-lingui-id: ErsUGa
+#: src/modules/ai/constants/ActionToolApproveLabels.ts
+msgid "Share record"
 msgstr ""
 
 #. js-lingui-id: S1jlER
@@ -28860,6 +28893,8 @@ msgstr ""
 #: src/modules/ai-chat/tool-calls/components/AiChatFormCardContent.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionCard.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatTimePickerCard.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
 #: src/modules/onboarding/components/OnboardingSkipButton.tsx
 msgid "Skip"
 msgstr ""
@@ -31415,11 +31450,6 @@ msgstr ""
 #. js-lingui-id: CS0+Ao
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalRecord.tsx
 msgid "This record no longer exists or you cannot see it."
-msgstr ""
-
-#. js-lingui-id: TG0qsx
-#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
-msgid "This record will be deleted:"
 msgstr ""
 
 #. js-lingui-id: BifDEA

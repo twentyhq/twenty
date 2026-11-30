@@ -21,6 +21,7 @@ import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainCo
 import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
 import { ErrorMessageEffect } from '@/error-handler/components/ErrorMessageEffect';
 import { PromiseRejectionEffect } from '@/error-handler/components/PromiseRejectionEffect';
+import { FrontComponentRendererPreloadEffect } from '@/front-components/components/FrontComponentRendererPreloadEffect';
 import { IsMinimalMetadataReadyEffect } from '@/metadata-store/effect-components/IsMinimalMetadataReadyEffect';
 import { MinimalMetadataLoadEffect } from '@/metadata-store/effect-components/MinimalMetadataLoadEffect';
 import { UserMetadataProviderInitialEffect } from '@/metadata-store/effect-components/UserMetadataProviderInitialEffect';
@@ -50,6 +51,7 @@ export const WorkspaceAppProviders = () => {
       <UserMetadataProviderInitialEffect />
       <MinimalMetadataLoadEffect />
       <IsMinimalMetadataReadyEffect />
+      <FrontComponentRendererPreloadEffect />
       <WorkspaceProviderEffect />
       <CaptchaProvider>
         <UserContextProvider>

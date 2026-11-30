@@ -35,6 +35,7 @@ import {
   PREBUILT_INSTALL_LOCK_RETRY_MS,
   PREBUILT_INSTALL_LOCK_TTL_MS,
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
+import { LAMBDA_EXECUTOR_DESCRIPTION_PREFIX } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-executor-description-prefix.constant';
 import { type LambdaDriverOptions } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/lambda-driver.type';
 import { type LambdaExecutorReference } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/lambda-executor-reference.type';
 import { type LambdaAwsClientService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-aws-client.service';
@@ -42,6 +43,7 @@ import { type LambdaLayerManagerService } from 'src/engine/core-modules/logic-fu
 import { buildLambdaResourceTags } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-lambda-resource-tags.util';
 import { getLambdaExecutorFunctionName } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-executor-function-name.util';
 import { copyExecutor } from 'src/engine/core-modules/logic-function/logic-function-drivers/utils/copy-executor';
+import { getExecutorChecksum } from 'src/engine/core-modules/logic-function/logic-function-drivers/utils/get-executor-checksum';
 import { createZipFile } from 'src/engine/core-modules/logic-function/logic-function-drivers/utils/create-zip-file';
 import { TemporaryDirManager } from 'src/engine/core-modules/logic-function/logic-function-drivers/utils/temporary-dir-manager';
 import { type LogicFunctionResourceService } from 'src/engine/core-modules/logic-function/logic-function-resource/logic-function-resource.service';
@@ -241,6 +243,14 @@ export class LambdaExecutorManagerService {
 
           await this.awsClient.waitFunctionUpdated(functionName);
 
+          await lambdaClient.send(
+            new UpdateFunctionConfigurationCommand({
+              FunctionName: functionName,
+              Description: await this.buildExecutorDescription(),
+            }),
+          );
+          await this.awsClient.waitFunctionUpdated(functionName);
+
           const functionArn = updateResult.FunctionArn;
 
           if (!isNonEmptyString(functionArn)) {
@@ -284,11 +294,35 @@ export class LambdaExecutorManagerService {
   ): Promise<string | null> {
     const lambdaExecutor = await this.getLambdaExecutor(flatLogicFunction);
 
-    if (!isDefined(lambdaExecutor)) {
+    if (
+      !isDefined(lambdaExecutor) ||
+      !(await this.isExecutorCodeCurrent(lambdaExecutor))
+    ) {
       return null;
     }
 
     return lambdaExecutor.Tags?.[LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG] ?? null;
+  }
+
+  private async buildExecutorDescription(): Promise<string> {
+    return `${LAMBDA_EXECUTOR_DESCRIPTION_PREFIX}${await getExecutorChecksum()}`;
+  }
+
+  private async isExecutorCodeCurrent(
+    lambdaExecutor: Pick<GetFunctionCommandOutput, 'Configuration'>,
+  ): Promise<boolean> {
+    return (
+      lambdaExecutor.Configuration?.Description ===
+      (await this.buildExecutorDescription())
+    );
+  }
+
+  private hasPrebuiltBundle(
+    lambdaExecutor: Pick<GetFunctionCommandOutput, 'Tags'>,
+  ) {
+    return isDefined(
+      lambdaExecutor.Tags?.[LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG],
+    );
   }
 
   private async checkBuildStatus(context: ExecutorBuildContext): Promise<{
@@ -302,9 +336,12 @@ export class LambdaExecutorManagerService {
 
     const isActive = lambdaExecutor?.Configuration?.State === 'Active';
 
+    // A prebuilt function gets the current executor with its next bundle install.
     const canSkip =
       isDefined(lambdaExecutor) &&
       isActive &&
+      (this.hasPrebuiltBundle(lambdaExecutor) ||
+        (await this.isExecutorCodeCurrent(lambdaExecutor))) &&
       !flatApplication.isSdkLayerStale &&
       (await this.layerManager.hasExpectedLayers({
         lambdaExecutor,
@@ -382,10 +419,22 @@ export class LambdaExecutorManagerService {
       return;
     }
 
+    const shouldRedeployExecutorCode =
+      !this.hasPrebuiltBundle(lambdaExecutor) &&
+      !(await this.isExecutorCodeCurrent(lambdaExecutor));
+
+    if (shouldRedeployExecutorCode) {
+      await this.updateExecutorCode(functionName);
+      await this.awsClient.waitFunctionUpdated(functionName);
+    }
+
     await this.updateExecutorConfiguration({
       flatLogicFunction,
       depsLayerArn,
       sdkLayerArn,
+      description: shouldRedeployExecutorCode
+        ? await this.buildExecutorDescription()
+        : undefined,
     });
     await this.awsClient.waitFunctionUpdated(functionName);
 
@@ -403,14 +452,38 @@ export class LambdaExecutorManagerService {
     }
   }
 
+  private async updateExecutorCode(functionName: string): Promise<void> {
+    const temporaryDirManager = new TemporaryDirManager();
+    const { sourceTemporaryDir, lambdaZipPath } =
+      await temporaryDirManager.init();
+
+    try {
+      await copyExecutor(sourceTemporaryDir);
+      await createZipFile(sourceTemporaryDir, lambdaZipPath);
+
+      const lambdaClient = await this.awsClient.getLambdaClient();
+
+      await lambdaClient.send(
+        new UpdateFunctionCodeCommand({
+          FunctionName: functionName,
+          ZipFile: await fs.readFile(lambdaZipPath),
+        }),
+      );
+    } finally {
+      await temporaryDirManager.clean();
+    }
+  }
+
   private async updateExecutorConfiguration({
     flatLogicFunction,
     depsLayerArn,
     sdkLayerArn,
+    description,
   }: {
     flatLogicFunction: ExecutableFlatLogicFunction;
     depsLayerArn: string;
     sdkLayerArn: string;
+    description?: string;
   }): Promise<void> {
     const lambdaClient = await this.awsClient.getLambdaClient();
 
@@ -421,6 +494,7 @@ export class LambdaExecutorManagerService {
         Runtime: flatLogicFunction.runtime,
         Timeout: EXECUTOR_LAMBDA_TIMEOUT_SECONDS,
         MemorySize: EXECUTOR_LAMBDA_MEMORY_MB,
+        Description: description,
       }),
     );
   }
@@ -451,6 +525,7 @@ export class LambdaExecutorManagerService {
           ZipFile: await fs.readFile(lambdaZipPath),
         },
         FunctionName: getLambdaExecutorFunctionName(flatLogicFunction),
+        Description: await this.buildExecutorDescription(),
         Layers: [depsLayerArn, sdkLayerArn],
         Handler: 'index.handler',
         Role: this.options.lambdaRole,
