@@ -363,6 +363,7 @@ import { DropAgentChatChannelViewsFastInstanceCommand } from 'src/database/comma
 import { AddApplicationAllowedOutboundHostsFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1796050306510-add-application-allowed-outbound-hosts';
 import { AddSplitViewObjectOpenRecordInFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1796051028339-add-split-view-object-open-record-in';
 import { SetLogicFunctionRuntimeDefaultToNodejs26FastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1796055516864-set-logic-function-runtime-default-to-nodejs26';
+import { AddConditionalAvailabilityToPageLayoutTabFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1796077628222-add-conditional-availability-to-page-layout-tab';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -728,4 +729,5 @@ export const INSTANCE_COMMANDS = [
   AddApplicationAllowedOutboundHostsFastInstanceCommand,
   AddSplitViewObjectOpenRecordInFastInstanceCommand,
   SetLogicFunctionRuntimeDefaultToNodejs26FastInstanceCommand,
+  AddConditionalAvailabilityToPageLayoutTabFastInstanceCommand,
 ];

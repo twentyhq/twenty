@@ -681,6 +681,32 @@ describe('reconstructPageLayoutsManifest', () => {
     );
   });
 
+  it('should refuse a tab carrying a conditional availability tree', () => {
+    const { pageLayoutTabs, coverage } = reconstruct({
+      applicationAllFlatEntityMaps: buildMaps({
+        objects: [petObject],
+        pageLayoutTabs: [
+          buildFlatPageLayoutTab({
+            pageLayoutTabManifest: {
+              universalIdentifier: COMPANY_TAB_UID,
+              title: 'Tagline',
+              position: 60,
+              layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
+            },
+            pageLayoutUniversalIdentifier: COMPANY_PAGE_UID,
+            conditionalAvailability:
+              buildDeviceConditionalEvaluationNode('MOBILE'),
+          }),
+        ],
+      }),
+    });
+
+    expect(pageLayoutTabs).toEqual([]);
+    expect(reasonOf(coverage, COMPANY_TAB_UID)).toBe(
+      'page layout tab with a conditional availability tree',
+    );
+  });
+
   it('should refuse an unsupported page layout together with its tab and widget', () => {
     const { pageLayouts, pageLayoutTabs, coverage } = reconstruct({
       applicationAllFlatEntityMaps: buildMaps({
