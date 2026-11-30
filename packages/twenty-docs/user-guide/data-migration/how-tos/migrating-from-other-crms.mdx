@@ -106,18 +106,12 @@ Open each exported CSV in a spreadsheet application and prepare it for Twenty.
 
 | Field Type | Required Format |
 |------------|-----------------|
-| **Domain** | `https://domain.com` |
+| **Domain** | `domain.com` (Twenty strips `https://`, `www.` and paths) |
 | **Email** | `name@domain.com` (must be unique) |
 | **Date** | `YYYY-MM-DD` |
 | **Phone** | Three columns: Number, Country Code, Calling Code |
-| **Boolean** | `TRUE` or `FALSE` (uppercase) |
-| **Select fields** | Use API names, not display labels |
-
-<Warning>
-**Domain format is critical.**
-
-Use `https://domain.com` (not `domain.com` or `www.domain.com`). This matches Twenty's format and prevents duplicates when you connect email/calendar sync.
-</Warning>
+| **Boolean** | `true` or `false` (case does not matter) |
+| **Select fields** | Use API names or exact display labels |
 
 See [How to Prepare Your CSV Files](/user-guide/data-migration/how-tos/prepare-your-csv-files) for complete formatting requirements for all field types.
 
@@ -163,7 +157,7 @@ The parent record must exist before you can reference it.
 For each CSV file, in order:
 
 1. Navigate to the object in Twenty
-2. Click **⋮ → Import records**
+2. Click **⋮ → Import [Object]** (for example, **Import People**)
 3. Upload the CSV file
 4. Map columns to fields:
    - Map user email columns to the appropriate relation fields
@@ -201,7 +195,7 @@ After importing data, complete your workspace configuration:
 - Create any kanban or calendar views you need
 
 ### Recreate Workflows
-- Rebuild your automations in **Settings → Workflows**
+- Rebuild your automations from **Workflows** in the left sidebar
 - Start with the most critical workflows
 - Test each one before relying on it
 
@@ -210,7 +204,7 @@ After importing data, complete your workspace configuration:
 - Assign users to appropriate roles
 
 ### Connect Email and Calendar
-- Each user connects their own account in **Settings → Accounts**
+- Each user connects their own account in **Settings → Apps preferences**
 - Twenty will start syncing emails to contact records
 - See [Email & Calendar](/user-guide/calendar-emails/overview)
 
@@ -222,10 +216,10 @@ After importing data, complete your workspace configuration:
 
 | Issue | Cause | Solution |
 |-------|-------|----------|
-| **Duplicate errors** | Email/domain already exists | Remove duplicates from file, or include unique identifier to update existing records |
+| **Duplicate errors** | Email/domain appears twice in your file | Remove duplicates from file. Values that already exist in Twenty update the existing record |
 | **Relation not found** | Parent record doesn't exist | Import parent objects first (Companies before People) |
 | **Missing fields** | Custom field doesn't exist | Create field in Settings → Data Model before importing |
-| **Select field errors** | Using display labels | Use API names (choose **Show API values** in the field's options menu to find them) |
+| **Select field errors** | Value matches no option | Use API names (choose **Show API values** in the field's options menu to find them) or exact labels, or match the value by hand during column mapping |
 | **User relation empty** | User hasn't accepted invite | Ensure all users accept invitations before importing |
 
 See [How to Fix Import Errors](/user-guide/data-migration/how-tos/fix-import-errors) for detailed troubleshooting steps.

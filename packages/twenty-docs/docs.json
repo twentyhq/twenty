@@ -129,6 +129,7 @@
                       "user-guide/data-migration/how-tos/update-existing-records-via-import",
                       "user-guide/data-migration/how-tos/fix-import-errors",
                       "user-guide/data-migration/how-tos/export-your-data",
+                      "user-guide/data-migration/how-tos/export-faq",
                       "user-guide/data-migration/how-tos/import-data-via-api",
                       "user-guide/data-migration/how-tos/migrating-from-other-crms",
                       "user-guide/data-migration/how-tos/migrating-from-self-hosted-to-cloud"
@@ -274,6 +275,7 @@
                       {
                         "group": "Views",
                         "pages": [
+                          "user-guide/views-pipelines/overview",
                           "user-guide/views-pipelines/capabilities/table-views",
                           "user-guide/views-pipelines/capabilities/kanban-views",
                           "user-guide/views-pipelines/capabilities/calendar-view",
@@ -792,6 +794,7 @@
                       "fr/user-guide/data-migration/how-tos/update-existing-records-via-import",
                       "fr/user-guide/data-migration/how-tos/fix-import-errors",
                       "fr/user-guide/data-migration/how-tos/export-your-data",
+                      "fr/user-guide/data-migration/how-tos/export-faq",
                       "fr/user-guide/data-migration/how-tos/import-data-via-api",
                       "fr/user-guide/data-migration/how-tos/migrating-from-other-crms",
                       "fr/user-guide/data-migration/how-tos/migrating-from-self-hosted-to-cloud"
@@ -916,6 +919,7 @@
                       {
                         "group": "Vues",
                         "pages": [
+                          "fr/user-guide/views-pipelines/overview",
                           "fr/user-guide/views-pipelines/capabilities/table-views",
                           "fr/user-guide/views-pipelines/capabilities/kanban-views",
                           "fr/user-guide/views-pipelines/capabilities/calendar-view",
@@ -1245,6 +1249,7 @@
                       "ar/user-guide/data-migration/how-tos/update-existing-records-via-import",
                       "ar/user-guide/data-migration/how-tos/fix-import-errors",
                       "ar/user-guide/data-migration/how-tos/export-your-data",
+                      "ar/user-guide/data-migration/how-tos/export-faq",
                       "ar/user-guide/data-migration/how-tos/import-data-via-api",
                       "ar/user-guide/data-migration/how-tos/migrating-from-other-crms",
                       "ar/user-guide/data-migration/how-tos/migrating-from-self-hosted-to-cloud"
@@ -1390,6 +1395,7 @@
                       {
                         "group": "العروض",
                         "pages": [
+                          "ar/user-guide/views-pipelines/overview",
                           "ar/user-guide/views-pipelines/capabilities/table-views",
                           "ar/user-guide/views-pipelines/capabilities/kanban-views",
                           "ar/user-guide/views-pipelines/capabilities/calendar-view",
@@ -1908,6 +1914,7 @@
                       "cs/user-guide/data-migration/how-tos/update-existing-records-via-import",
                       "cs/user-guide/data-migration/how-tos/fix-import-errors",
                       "cs/user-guide/data-migration/how-tos/export-your-data",
+                      "cs/user-guide/data-migration/how-tos/export-faq",
                       "cs/user-guide/data-migration/how-tos/import-data-via-api",
                       "cs/user-guide/data-migration/how-tos/migrating-from-other-crms",
                       "cs/user-guide/data-migration/how-tos/migrating-from-self-hosted-to-cloud"
@@ -2032,6 +2039,7 @@
                       {
                         "group": "Zobrazení",
                         "pages": [
+                          "cs/user-guide/views-pipelines/overview",
                           "cs/user-guide/views-pipelines/capabilities/table-views",
                           "cs/user-guide/views-pipelines/capabilities/kanban-views",
                           "cs/user-guide/views-pipelines/capabilities/calendar-view",
@@ -2360,6 +2368,7 @@
                       "de/user-guide/data-migration/how-tos/update-existing-records-via-import",
                       "de/user-guide/data-migration/how-tos/fix-import-errors",
                       "de/user-guide/data-migration/how-tos/export-your-data",
+                      "de/user-guide/data-migration/how-tos/export-faq",
                       "de/user-guide/data-migration/how-tos/import-data-via-api",
                       "de/user-guide/data-migration/how-tos/migrating-from-other-crms",
                       "de/user-guide/data-migration/how-tos/migrating-from-self-hosted-to-cloud"
@@ -2484,6 +2493,7 @@
                       {
                         "group": "Ansichten",
                         "pages": [
+                          "de/user-guide/views-pipelines/overview",
                           "de/user-guide/views-pipelines/capabilities/table-views",
                           "de/user-guide/views-pipelines/capabilities/kanban-views",
                           "de/user-guide/views-pipelines/capabilities/calendar-view",
@@ -2813,6 +2823,7 @@
                       "es/user-guide/data-migration/how-tos/update-existing-records-via-import",
                       "es/user-guide/data-migration/how-tos/fix-import-errors",
                       "es/user-guide/data-migration/how-tos/export-your-data",
+                      "es/user-guide/data-migration/how-tos/export-faq",
                       "es/user-guide/data-migration/how-tos/import-data-via-api",
                       "es/user-guide/data-migration/how-tos/migrating-from-other-crms",
                       "es/user-guide/data-migration/how-tos/migrating-from-self-hosted-to-cloud"
@@ -2957,6 +2968,7 @@
                       {
                         "group": "Vistas",
                         "pages": [
+                          "es/user-guide/views-pipelines/overview",
                           "es/user-guide/views-pipelines/capabilities/table-views",
                           "es/user-guide/views-pipelines/capabilities/kanban-views",
                           "es/user-guide/views-pipelines/capabilities/calendar-view",
@@ -3475,6 +3487,7 @@
                       "it/user-guide/data-migration/how-tos/update-existing-records-via-import",
                       "it/user-guide/data-migration/how-tos/fix-import-errors",
                       "it/user-guide/data-migration/how-tos/export-your-data",
+                      "it/user-guide/data-migration/how-tos/export-faq",
                       "it/user-guide/data-migration/how-tos/import-data-via-api",
                       "it/user-guide/data-migration/how-tos/migrating-from-other-crms",
                       "it/user-guide/data-migration/how-tos/migrating-from-self-hosted-to-cloud"
@@ -3620,6 +3633,7 @@
                       {
                         "group": "Viste",
                         "pages": [
+                          "it/user-guide/views-pipelines/overview",
                           "it/user-guide/views-pipelines/capabilities/table-views",
                           "it/user-guide/views-pipelines/capabilities/kanban-views",
                           "it/user-guide/views-pipelines/capabilities/calendar-view",
@@ -4138,6 +4152,7 @@
                       "ja/user-guide/data-migration/how-tos/update-existing-records-via-import",
                       "ja/user-guide/data-migration/how-tos/fix-import-errors",
                       "ja/user-guide/data-migration/how-tos/export-your-data",
+                      "ja/user-guide/data-migration/how-tos/export-faq",
                       "ja/user-guide/data-migration/how-tos/import-data-via-api",
                       "ja/user-guide/data-migration/how-tos/migrating-from-other-crms",
                       "ja/user-guide/data-migration/how-tos/migrating-from-self-hosted-to-cloud"
@@ -4262,6 +4277,7 @@
                       {
                         "group": "ビュー",
                         "pages": [
+                          "ja/user-guide/views-pipelines/overview",
                           "ja/user-guide/views-pipelines/capabilities/table-views",
                           "ja/user-guide/views-pipelines/capabilities/kanban-views",
                           "ja/user-guide/views-pipelines/capabilities/calendar-view",
@@ -4590,6 +4606,7 @@
                       "ko/user-guide/data-migration/how-tos/update-existing-records-via-import",
                       "ko/user-guide/data-migration/how-tos/fix-import-errors",
                       "ko/user-guide/data-migration/how-tos/export-your-data",
+                      "ko/user-guide/data-migration/how-tos/export-faq",
                       "ko/user-guide/data-migration/how-tos/import-data-via-api",
                       "ko/user-guide/data-migration/how-tos/migrating-from-other-crms",
                       "ko/user-guide/data-migration/how-tos/migrating-from-self-hosted-to-cloud"
@@ -4714,6 +4731,7 @@
                       {
                         "group": "보기",
                         "pages": [
+                          "ko/user-guide/views-pipelines/overview",
                           "ko/user-guide/views-pipelines/capabilities/table-views",
                           "ko/user-guide/views-pipelines/capabilities/kanban-views",
                           "ko/user-guide/views-pipelines/capabilities/calendar-view",
@@ -5042,6 +5060,7 @@
                       "pt/user-guide/data-migration/how-tos/update-existing-records-via-import",
                       "pt/user-guide/data-migration/how-tos/fix-import-errors",
                       "pt/user-guide/data-migration/how-tos/export-your-data",
+                      "pt/user-guide/data-migration/how-tos/export-faq",
                       "pt/user-guide/data-migration/how-tos/import-data-via-api",
                       "pt/user-guide/data-migration/how-tos/migrating-from-other-crms",
                       "pt/user-guide/data-migration/how-tos/migrating-from-self-hosted-to-cloud"
@@ -5166,6 +5185,7 @@
                       {
                         "group": "Visualizações",
                         "pages": [
+                          "pt/user-guide/views-pipelines/overview",
                           "pt/user-guide/views-pipelines/capabilities/table-views",
                           "pt/user-guide/views-pipelines/capabilities/kanban-views",
                           "pt/user-guide/views-pipelines/capabilities/calendar-view",
@@ -5495,6 +5515,7 @@
                       "ro/user-guide/data-migration/how-tos/update-existing-records-via-import",
                       "ro/user-guide/data-migration/how-tos/fix-import-errors",
                       "ro/user-guide/data-migration/how-tos/export-your-data",
+                      "ro/user-guide/data-migration/how-tos/export-faq",
                       "ro/user-guide/data-migration/how-tos/import-data-via-api",
                       "ro/user-guide/data-migration/how-tos/migrating-from-other-crms",
                       "ro/user-guide/data-migration/how-tos/migrating-from-self-hosted-to-cloud"
@@ -5640,6 +5661,7 @@
                       {
                         "group": "Vizualizări",
                         "pages": [
+                          "ro/user-guide/views-pipelines/overview",
                           "ro/user-guide/views-pipelines/capabilities/table-views",
                           "ro/user-guide/views-pipelines/capabilities/kanban-views",
                           "ro/user-guide/views-pipelines/capabilities/calendar-view",
@@ -6158,6 +6180,7 @@
                       "ru/user-guide/data-migration/how-tos/update-existing-records-via-import",
                       "ru/user-guide/data-migration/how-tos/fix-import-errors",
                       "ru/user-guide/data-migration/how-tos/export-your-data",
+                      "ru/user-guide/data-migration/how-tos/export-faq",
                       "ru/user-guide/data-migration/how-tos/import-data-via-api",
                       "ru/user-guide/data-migration/how-tos/migrating-from-other-crms",
                       "ru/user-guide/data-migration/how-tos/migrating-from-self-hosted-to-cloud"
@@ -6302,6 +6325,7 @@
                       {
                         "group": "Представления",
                         "pages": [
+                          "ru/user-guide/views-pipelines/overview",
                           "ru/user-guide/views-pipelines/capabilities/table-views",
                           "ru/user-guide/views-pipelines/capabilities/kanban-views",
                           "ru/user-guide/views-pipelines/capabilities/calendar-view",
@@ -6817,6 +6841,7 @@
                       "tr/user-guide/data-migration/how-tos/update-existing-records-via-import",
                       "tr/user-guide/data-migration/how-tos/fix-import-errors",
                       "tr/user-guide/data-migration/how-tos/export-your-data",
+                      "tr/user-guide/data-migration/how-tos/export-faq",
                       "tr/user-guide/data-migration/how-tos/import-data-via-api",
                       "tr/user-guide/data-migration/how-tos/migrating-from-other-crms",
                       "tr/user-guide/data-migration/how-tos/migrating-from-self-hosted-to-cloud"
@@ -6941,6 +6966,7 @@
                       {
                         "group": "Görünümler",
                         "pages": [
+                          "tr/user-guide/views-pipelines/overview",
                           "tr/user-guide/views-pipelines/capabilities/table-views",
                           "tr/user-guide/views-pipelines/capabilities/kanban-views",
                           "tr/user-guide/views-pipelines/capabilities/calendar-view",
@@ -7269,6 +7295,7 @@
                       "zh/user-guide/data-migration/how-tos/update-existing-records-via-import",
                       "zh/user-guide/data-migration/how-tos/fix-import-errors",
                       "zh/user-guide/data-migration/how-tos/export-your-data",
+                      "zh/user-guide/data-migration/how-tos/export-faq",
                       "zh/user-guide/data-migration/how-tos/import-data-via-api",
                       "zh/user-guide/data-migration/how-tos/migrating-from-other-crms",
                       "zh/user-guide/data-migration/how-tos/migrating-from-self-hosted-to-cloud"
@@ -7393,6 +7420,7 @@
                       {
                         "group": "视图",
                         "pages": [
+                          "zh/user-guide/views-pipelines/overview",
                           "zh/user-guide/views-pipelines/capabilities/table-views",
                           "zh/user-guide/views-pipelines/capabilities/kanban-views",
                           "zh/user-guide/views-pipelines/capabilities/calendar-view",
