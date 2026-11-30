@@ -48,8 +48,12 @@ When Inbox is turned on, each member gets a one-time message in their inbox
 when a recording of theirs has its summary, with a link to it. Members who turn
 on **Recaps in my inbox** get a recap after each of their recorded calls
 instead: a card for the meeting, with its title and attendees as they are
-allowed to see them, then the action items and an offer to prepare the
-follow-up.
+allowed to see them, then the action items and the follow-up actions planned
+for them, such as an email to an attendee. Each action runs only once they
+approve it, and they can edit or discard it first. An agent plans these once
+per recording from the transcript and the notes, and the app keeps only the
+actions it can check. When none are planned, the recap offers to prepare the
+follow-up instead.
 
 ## 👥 Calls on record pages
 

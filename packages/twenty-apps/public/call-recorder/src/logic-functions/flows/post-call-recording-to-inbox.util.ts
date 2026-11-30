@@ -14,6 +14,9 @@ import { getCalendarOwnerWorkspaceMemberIds } from 'src/logic-functions/domain/g
 import { getWorkspaceMemberIdsWithInboxRecaps } from 'src/logic-functions/domain/get-workspace-member-ids-with-inbox-recaps.util';
 import { isCallRecordingCreatedByCallRecorder } from 'src/logic-functions/domain/is-call-recording-created-by-call-recorder.util';
 import { isCallRecordingSummaryAvailable } from 'src/logic-functions/domain/is-call-recording-summary-available.util';
+import { getCallRecordingFollowUpPlan } from 'src/logic-functions/flows/get-call-recording-follow-up-plan.util';
+import { type CallRecordingFollowUpPlan } from 'src/logic-functions/types/call-recording-follow-up-plan.type';
+import { type FollowUpProposal } from 'src/logic-functions/types/follow-up-proposal.type';
 import { fetchWithRateLimitRetry } from 'src/logic-functions/utils/fetch-with-rate-limit-retry.util';
 import { isNonEmptyString } from 'src/logic-functions/utils/is-non-empty-string.util';
 
@@ -32,6 +35,17 @@ type PostCallRecordingToInboxResult =
       recapWorkspaceMemberCount: number;
       skippedWorkspaceMemberCount: number;
     };
+
+const getFollowUpProposals = ({
+  followUpPlan,
+  workspaceMemberId,
+}: {
+  followUpPlan: CallRecordingFollowUpPlan | undefined;
+  workspaceMemberId: string;
+}): FollowUpProposal[] =>
+  followUpPlan?.status === 'PLANNED'
+    ? (followUpPlan.proposalsByWorkspaceMemberId[workspaceMemberId] ?? [])
+    : [];
 
 const buildRecordingReadyMessageKey = (workspaceMemberId: string): string =>
   `call-recording-ready-${workspaceMemberId}`;
@@ -65,12 +79,13 @@ export const postCallRecordingToInbox = async ({
   client,
   callRecordingId,
 }: {
-  client: Pick<CoreApiClient, 'query'>;
+  client: Pick<CoreApiClient, 'query' | 'mutation'>;
   callRecordingId: string;
 }): Promise<PostCallRecordingToInboxResult> => {
-  const isEnabled = await isInboxEnabled({
-    metadataClient: new MetadataApiClient({ fetch: fetchWithRateLimitRetry }),
+  const metadataClient = new MetadataApiClient({
+    fetch: fetchWithRateLimitRetry,
   });
+  const isEnabled = await isInboxEnabled({ metadataClient });
 
   if (!isEnabled) {
     return { outcome: 'inbox-disabled' };
@@ -132,6 +147,17 @@ export const postCallRecordingToInbox = async ({
   const recordingReadyWorkspaceMemberIds = workspaceMemberIds.filter(
     (workspaceMemberId) => !hasInboxRecaps(workspaceMemberId),
   );
+  const followUpPlan = isNonEmptyArray(recapWorkspaceMemberIds)
+    ? await getCallRecordingFollowUpPlan({
+        client,
+        metadataClient,
+        callRecordingId: callRecording.id,
+        savedFollowUpPlan: callRecording.followUpPlan,
+        summaryMarkdown,
+        calendarEvent,
+        recipientWorkspaceMemberIds: new Set(recapWorkspaceMemberIds),
+      })
+    : undefined;
   const recapResult = await sendInboxMessageToEachMember({
     workspaceMemberIds: recapWorkspaceMemberIds,
     buildMessages: (workspaceMemberId) =>
@@ -140,6 +166,10 @@ export const postCallRecordingToInbox = async ({
         workspaceMemberId,
         calendarEvent,
         summaryMarkdown,
+        followUpProposals: getFollowUpProposals({
+          followUpPlan,
+          workspaceMemberId,
+        }),
       }),
   });
   const recordingReadyResult = isNonEmptyArray(recordingReadyWorkspaceMemberIds)
