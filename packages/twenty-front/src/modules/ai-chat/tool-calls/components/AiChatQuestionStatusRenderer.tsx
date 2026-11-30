@@ -18,9 +18,11 @@ import { getAskedQuestionEntries } from '@/ai-chat/tool-calls/utils/getAskedQues
 export const AiChatQuestionStatusRenderer = ({
   toolPart,
   isStreaming,
+  isInRequestStack = false,
 }: {
   toolPart: ToolUIPart | DynamicToolUIPart;
   isStreaming: boolean;
+  isInRequestStack?: boolean;
 }) => {
   const { t } = useLingui();
   const isAskedInComposer = useIsAiChatToolCallAskedInComposer(
@@ -35,7 +37,7 @@ export const AiChatQuestionStatusRenderer = ({
   const status = result?.status ?? 'pending';
   const entries = getAskedQuestionEntries(result);
 
-  if (isAskedInComposer) {
+  if (isAskedInComposer && !isInRequestStack) {
     return null;
   }
 

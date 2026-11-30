@@ -1,14 +1,14 @@
-import { useAiChatPendingToolCalls } from '@/ai-chat/tool-calls/hooks/useAiChatPendingToolCalls';
+import { useAiChatToolCallRequests } from '@/ai-chat/tool-calls/hooks/useAiChatToolCallRequests';
 import { useCurrentAiChatThreadAccess } from '@/ai-chat/threads/hooks/useCurrentAiChatThreadAccess';
 
 export const useIsAiChatToolCallAskedInComposer = (toolCallId: string) => {
-  const pendingToolCalls = useAiChatPendingToolCalls();
+  const toolCallRequests = useAiChatToolCallRequests();
   const access = useCurrentAiChatThreadAccess();
 
   return (
     access === 'writer' &&
-    pendingToolCalls.some(
-      (pendingToolCall) => pendingToolCall.toolCallId === toolCallId,
+    toolCallRequests.some(
+      (toolCallRequest) => toolCallRequest.toolCallId === toolCallId,
     )
   );
 };

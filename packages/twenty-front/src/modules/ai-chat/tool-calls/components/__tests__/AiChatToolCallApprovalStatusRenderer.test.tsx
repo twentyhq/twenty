@@ -5,6 +5,8 @@ import { render, screen } from '@testing-library/react';
 import { type ToolUIPart } from 'ai';
 import { Provider as JotaiProvider } from 'jotai';
 
+import { aiChatThreadDisplayedMessagesFamilyState } from '@/ai-chat/states/display/aiChatThreadDisplayedMessagesFamilyState';
+import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
 import { AiChatToolCallApprovalStatusRenderer } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
@@ -14,7 +16,10 @@ import {
 } from '@/ui/utilities/state/jotai/jotaiStore';
 import { mockedWorkspaceMemberData } from '~/testing/mock-data/users';
 
-const renderStatus = (toolPart: Partial<ToolUIPart>) =>
+const renderStatus = (
+  toolPart: Partial<ToolUIPart>,
+  { isInRequestStack = false }: { isInRequestStack?: boolean } = {},
+) =>
   render(
     <JotaiProvider store={jotaiStore}>
       <I18nProvider i18n={i18n}>
@@ -28,6 +33,7 @@ const renderStatus = (toolPart: Partial<ToolUIPart>) =>
               } as ToolUIPart
             }
             isStreaming={false}
+            isInRequestStack={isInRequestStack}
           />
         </AiChatTestInstance>
       </I18nProvider>
@@ -45,22 +51,39 @@ const QUEUED_PROPOSAL = {
 const renderDecidedStatus = ({
   status,
   decidedByWorkspaceMemberId,
+  isInRequestStack = false,
 }: {
   status: 'queued' | 'approved' | 'rejected' | 'failed';
   decidedByWorkspaceMemberId: string;
+  isInRequestStack?: boolean;
 }) =>
-  renderStatus({
-    state: 'output-available',
-    input: { toolName: 'update_one_company', arguments: {}, summary: 'Rename' },
-    output: {
-      success: true,
-      result: {
-        status,
-        decidedByWorkspaceMemberId,
-        proposal: QUEUED_PROPOSAL,
+  renderStatus(
+    {
+      state: 'output-available',
+      input: {
+        toolName: 'update_one_company',
+        arguments: {},
+        summary: 'Rename',
+      },
+      output: {
+        success: true,
+        result: {
+          status,
+          decidedByWorkspaceMemberId,
+          proposal: QUEUED_PROPOSAL,
+        },
       },
     },
-  });
+    { isInRequestStack },
+  );
+
+const buildApprovalPart = (toolCallId: string, status: string) => ({
+  type: 'tool-propose_tool_call' as const,
+  toolCallId,
+  state: 'output-available' as const,
+  input: { toolName: 'update_one_company', arguments: {}, summary: 'Rename' },
+  output: { success: true, result: { status, proposal: QUEUED_PROPOSAL } },
+});
 
 const renderQueuedStatus = (decidedByWorkspaceMemberId: string) =>
   renderDecidedStatus({ status: 'queued', decidedByWorkspaceMemberId });
@@ -105,6 +128,41 @@ describe('AiChatToolCallApprovalStatusRenderer', () => {
       screen.getByText('Approved, runs once every request is answered'),
     ).toBeInTheDocument();
     expect(screen.getByText('Rename Acme')).toBeInTheDocument();
+  });
+
+  it('shows a queued call of a step still waiting in the request stack, not in the thread', () => {
+    jotaiStore.set(
+      aiChatThreadDisplayedMessagesFamilyState.atomFamily({
+        threadId: jotaiStore.get(newAiChatThreadIdState.atom),
+      }),
+      [
+        {
+          id: 'assistant-1',
+          role: 'assistant',
+          parts: [
+            buildApprovalPart('call-1', 'queued'),
+            buildApprovalPart('call-2', 'pending'),
+          ],
+        },
+      ],
+    );
+
+    const { unmount } = renderQueuedStatus('member-me');
+
+    expect(
+      screen.queryByText('Approved, runs once every request is answered'),
+    ).toBeNull();
+
+    unmount();
+    renderDecidedStatus({
+      status: 'queued',
+      decidedByWorkspaceMemberId: 'member-me',
+      isInRequestStack: true,
+    });
+
+    expect(
+      screen.getByText('Approved, runs once every request is answered'),
+    ).toBeInTheDocument();
   });
 
   it('names the teammate who approved a waiting call', () => {
