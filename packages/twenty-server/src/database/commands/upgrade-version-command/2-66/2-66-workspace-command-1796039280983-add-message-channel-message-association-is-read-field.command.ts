@@ -17,7 +17,7 @@ import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspa
 const MESSAGE_CHANNEL_MESSAGE_ASSOCIATION =
   STANDARD_OBJECTS.messageChannelMessageAssociation;
 
-@RegisteredWorkspaceCommand('2.66.0', 1796035463582)
+@RegisteredWorkspaceCommand('2.66.0', 1796039280983)
 @Command({
   name: 'upgrade:2-66:add-message-channel-message-association-is-read-field',
   description:
