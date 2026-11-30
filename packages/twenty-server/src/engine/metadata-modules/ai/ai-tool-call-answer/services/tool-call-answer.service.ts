@@ -348,7 +348,6 @@ export class ToolCallAnswerService {
             stopHeartbeat();
           }
 
-          // back to the claim's lifetime, so the stream job has time to pick the stream up
           await this.streamHeartbeatService.markClaimed(streamId);
 
           await this.toolCallAnswerRecorderService.clearPendingQuestion({

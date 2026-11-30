@@ -15,7 +15,6 @@ export const createProposeToolCallTool = ({
     input: ProposeToolCallToolInput,
   ) => Promise<ProposedToolCallResolution>;
 }) => {
-  // a run ends on the step that proposes, so this counts the calls of that one step
   let proposedCallCount = 0;
 
   return {

@@ -36,7 +36,6 @@ const toAiChatToolCallRequest = (
   return { status: 'answered', toolCallId: part.toolCallId, toolPart: part };
 };
 
-// a step runs only once every request is answered, so its answered requests stay listed until then
 export const getAiChatToolCallRequests = (
   parts: ExtendedUIMessagePart[],
 ): AiChatToolCallRequest[] => {
