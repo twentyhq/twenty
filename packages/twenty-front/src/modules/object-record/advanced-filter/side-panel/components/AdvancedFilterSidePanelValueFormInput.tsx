@@ -11,6 +11,7 @@ import { configurableViewFilterOperands } from '@/object-record/object-filter-dr
 import { FormFieldInput } from '@/object-record/record-field/ui/components/FormFieldInput';
 import { FormBooleanFieldInput } from '@/object-record/record-field/ui/form-types/components/FormBooleanFieldInput';
 import { FormMultiSelectFieldInput } from '@/object-record/record-field/ui/form-types/components/FormMultiSelectFieldInput';
+import { FormDateRangePicker } from '@/object-record/record-field/ui/form-types/components/FormDateRangePicker';
 import { FormRelativeDatePicker } from '@/object-record/record-field/ui/form-types/components/FormRelativeDatePicker';
 import { FormTextFieldInput } from '@/object-record/record-field/ui/form-types/components/FormTextFieldInput';
 import { FormWorkspaceMemberFilterValueInput } from '@/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInput';
@@ -150,6 +151,19 @@ export const AdvancedFilterSidePanelValueFormInput = ({
         onChange={handleRelativeDateFilterChange}
         readonly={readonly}
         isDateTimeField={recordFilter.type === FieldMetadataType.DATE_TIME}
+      />
+    );
+  }
+
+  if (
+    isFilterableByDateValue &&
+    recordFilter.operand === RecordFilterOperand.IS_BETWEEN
+  ) {
+    return (
+      <FormDateRangePicker
+        defaultValue={recordFilter.value}
+        onChange={handleChange}
+        readonly={readonly}
       />
     );
   }
