@@ -1109,12 +1109,7 @@ const createSettingsRouteElements = ({
       <Route
         path={SettingsPath.AiPrompts}
         element={<SettingsAiPrompts />}
-        handle={buildSettingsSearchRouteHandle({
-          settingsSearch: {
-            title: msg`System Prompt`,
-            parentPath: SettingsPath.AI,
-          },
-        })}
+        handle={EXCLUDED_FROM_SETTINGS_SEARCH_ROUTE_HANDLE}
       />
       <Route
         path={SettingsPath.AiNewSkill}
