@@ -379,6 +379,7 @@ export {
   IconSettings2,
   IconSettingsAutomation,
   IconSettingsBolt,
+  IconSettingsSearch,
   IconShare,
   IconShare2,
   IconShield,
