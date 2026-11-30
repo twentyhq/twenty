@@ -28,10 +28,13 @@ const { allFlatEntityMaps } = computeTwentyStandardApplicationAllFlatEntityMaps(
   },
 );
 
-const buildCommandMenuItem = (
-  universalIdentifier: string,
-  conditionalAvailabilityExpression: string,
-): FlatCommandMenuItem => {
+const buildCommandMenuItem = ({
+  universalIdentifier,
+  conditionalAvailabilityExpression,
+}: {
+  universalIdentifier: string;
+  conditionalAvailabilityExpression: string;
+}): FlatCommandMenuItem => {
   const commandMenuItem =
     allFlatEntityMaps.flatCommandMenuItemMaps.byUniversalIdentifier[
       universalIdentifier
@@ -59,14 +62,14 @@ const buildUpdates = (commandMenuItems: FlatCommandMenuItem[]) =>
 
 describe('buildWorkflowLifecycleAvailabilityUpdates', () => {
   it('moves Activate and Deactivate off their previous standard expressions', () => {
-    const activateWorkflow = buildCommandMenuItem(
-      ACTIVATE_WORKFLOW_UNIVERSAL_IDENTIFIER,
-      PREVIOUS_ACTIVATE_EXPRESSION,
-    );
-    const deactivateWorkflow = buildCommandMenuItem(
-      DEACTIVATE_WORKFLOW_UNIVERSAL_IDENTIFIER,
-      PREVIOUS_DEACTIVATE_EXPRESSION,
-    );
+    const activateWorkflow = buildCommandMenuItem({
+      universalIdentifier: ACTIVATE_WORKFLOW_UNIVERSAL_IDENTIFIER,
+      conditionalAvailabilityExpression: PREVIOUS_ACTIVATE_EXPRESSION,
+    });
+    const deactivateWorkflow = buildCommandMenuItem({
+      universalIdentifier: DEACTIVATE_WORKFLOW_UNIVERSAL_IDENTIFIER,
+      conditionalAvailabilityExpression: PREVIOUS_DEACTIVATE_EXPRESSION,
+    });
 
     expect(buildUpdates([activateWorkflow, deactivateWorkflow])).toEqual([
       {
@@ -85,14 +88,14 @@ describe('buildWorkflowLifecycleAvailabilityUpdates', () => {
   it('skips items already migrated or carrying a customised expression', () => {
     expect(
       buildUpdates([
-        buildCommandMenuItem(
-          ACTIVATE_WORKFLOW_UNIVERSAL_IDENTIFIER,
-          NEXT_ACTIVATE_EXPRESSION,
-        ),
-        buildCommandMenuItem(
-          DEACTIVATE_WORKFLOW_UNIVERSAL_IDENTIFIER,
-          'isInSidePanel',
-        ),
+        buildCommandMenuItem({
+          universalIdentifier: ACTIVATE_WORKFLOW_UNIVERSAL_IDENTIFIER,
+          conditionalAvailabilityExpression: NEXT_ACTIVATE_EXPRESSION,
+        }),
+        buildCommandMenuItem({
+          universalIdentifier: DEACTIVATE_WORKFLOW_UNIVERSAL_IDENTIFIER,
+          conditionalAvailabilityExpression: 'isInSidePanel',
+        }),
       ]),
     ).toEqual([]);
   });

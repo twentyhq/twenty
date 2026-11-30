@@ -7,6 +7,11 @@ import { isWorkflowLayoutManual } from '@/workflow/workflow-diagram/utils/isWork
 import { type CommandMenuContextApi } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { useLocation } from 'react-router-dom';
+import {
+  CommandMenuItemAvailabilityType,
+  type CommandMenuItemFieldsFragment,
+  EngineComponentKey,
+} from '~/generated-metadata/graphql';
 
 import { type CommandMenuContextType } from '@/command-menu-item/contexts/CommandMenuContext';
 import { useCoreWorkflowsWithCurrentVersions } from '@/command-menu-item/hooks/useCoreWorkflowsWithCurrentVersions';
@@ -23,6 +28,18 @@ const isWorkflowVersionActivatable = ({
   workflowVersion.status === 'DRAFT' ||
   (workflowVersion.status === 'DEACTIVATED' &&
     workflowVersion.id === lastPublishedVersionId);
+
+const WORKFLOW_VERSION_LIFECYCLE_COMMANDS = new Set<EngineComponentKey>([
+  EngineComponentKey.ACTIVATE_WORKFLOW,
+  EngineComponentKey.DEACTIVATE_WORKFLOW,
+]);
+
+const isAllowedOnReadOnlyWorkflowVersion = (
+  commandMenuItem: CommandMenuItemFieldsFragment,
+) =>
+  commandMenuItem.availabilityType !==
+    CommandMenuItemAvailabilityType.RECORD_SELECTION ||
+  WORKFLOW_VERSION_LIFECYCLE_COMMANDS.has(commandMenuItem.engineComponentKey);
 
 type CommandMenuContextProviderWithWorkflowEnrichmentProps = {
   displayType: CommandMenuContextType['displayType'];
@@ -138,7 +155,11 @@ export const CommandMenuContextProviderWithWorkflowEnrichment = ({
         selectedRecords: enrichedSelectedRecords,
       }}
       isInPreviewMode={isInPreviewMode}
-      isReadOnlyWorkflowVersionOnScreen={isDefined(readOnlyVersionIdOnScreen)}
+      isCommandMenuItemAllowed={
+        isDefined(readOnlyVersionIdOnScreen)
+          ? isAllowedOnReadOnlyWorkflowVersion
+          : undefined
+      }
     >
       {children}
     </CommandMenuContextProviderContent>

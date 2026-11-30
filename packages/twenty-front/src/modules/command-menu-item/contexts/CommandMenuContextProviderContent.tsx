@@ -30,7 +30,7 @@ import {
   type CommandMenuContextApi,
 } from 'twenty-shared/types';
 import {
-  CommandMenuItemAvailabilityType,
+  type CommandMenuItemFieldsFragment,
   EngineComponentKey,
 } from '~/generated-metadata/graphql';
 
@@ -57,18 +57,15 @@ const WORKSPACE_DEFINITION_COMMANDS = new Set<EngineComponentKey>([
   EngineComponentKey.NAVIGATE_TO_PREVIOUS_RECORD,
 ]);
 
-const WORKFLOW_VERSION_LIFECYCLE_COMMANDS = new Set<EngineComponentKey>([
-  EngineComponentKey.ACTIVATE_WORKFLOW,
-  EngineComponentKey.DEACTIVATE_WORKFLOW,
-]);
-
 type CommandMenuContextProviderContentProps = {
   displayType: CommandMenuContextType['displayType'];
   containerType: CommandMenuContextType['containerType'];
   children: React.ReactNode;
   commandMenuContextApi: CommandMenuContextApi;
   isInPreviewMode: boolean;
-  isReadOnlyWorkflowVersionOnScreen?: boolean;
+  isCommandMenuItemAllowed?: (
+    commandMenuItem: CommandMenuItemFieldsFragment,
+  ) => boolean;
 };
 
 export const CommandMenuContextProviderContent = ({
@@ -77,7 +74,7 @@ export const CommandMenuContextProviderContent = ({
   children,
   commandMenuContextApi,
   isInPreviewMode,
-  isReadOnlyWorkflowVersionOnScreen = false,
+  isCommandMenuItemAllowed,
 }: CommandMenuContextProviderContentProps) => {
   const isCoreWorkflow = commandMenuContextApi.coreObjectName === 'workflow';
   const isCoreWorkflowIndex =
@@ -139,13 +136,7 @@ export const CommandMenuContextProviderContent = ({
           !isCoreWorkflow ||
           !WORKSPACE_DEFINITION_COMMANDS.has(item.engineComponentKey),
       )
-      .filter(
-        (item) =>
-          !isReadOnlyWorkflowVersionOnScreen ||
-          item.availabilityType !==
-            CommandMenuItemAvailabilityType.RECORD_SELECTION ||
-          WORKFLOW_VERSION_LIFECYCLE_COMMANDS.has(item.engineComponentKey),
-      )
+      .filter((item) => isCommandMenuItemAllowed?.(item) ?? true)
       .filter(
         (item) =>
           item.engineComponentKey !==
@@ -208,7 +199,7 @@ export const CommandMenuContextProviderContent = ({
     isInPreviewMode,
     isLayoutCustomizationAllowedOnCurrentPage,
     isCoreWorkflowIndex,
-    isReadOnlyWorkflowVersionOnScreen,
+    isCommandMenuItemAllowed,
     inboxNamesByLegacyName.agentChatThread,
   ]);
 
