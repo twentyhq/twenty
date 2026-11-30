@@ -7,7 +7,7 @@ import { v4 } from 'uuid';
 import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/interfaces/workspace-migration-runner-action-handler-service.interface';
 
 import { enrichRecordTableSchemaWithIsPrivate } from 'src/engine/permissions/private-record/utils/enrich-record-table-schema-with-is-private.util';
-import { getDeferrableRecordPermissionIndexDefinitions } from 'src/engine/permissions/utils/get-deferrable-record-permission-index-definitions.util';
+import { getDeferrableRecordPermissionIndexDefinitions } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/get-deferrable-record-permission-index-definitions.util';
 import { type WorkspaceSchemaIndexDefinition } from 'src/engine/twenty-orm/workspace-schema-manager/types/workspace-schema-index-definition.type';
 import { enrichAccessGroupTableSchema } from 'src/engine/permissions/access-group/utils/enrich-access-group-table-schema.util';
 import { enrichRecordTableSchemaWithAccessGroupIds } from 'src/engine/permissions/access-group/utils/enrich-record-table-schema-with-access-group-ids.util';
