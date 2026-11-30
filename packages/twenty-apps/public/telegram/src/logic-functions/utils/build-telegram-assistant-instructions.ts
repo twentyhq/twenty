@@ -2,17 +2,29 @@ import { isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
 
 import { type TelegramAssistantTurn } from 'src/logic-functions/types/telegram-assistant-turn.type';
 
-const buildCurrentDateSection = (now: Date): string => {
+const buildCurrentDateSection = ({
+  now,
+  timeZone,
+}: {
+  now: Date;
+  timeZone: string | undefined;
+}): string => {
+  const resolvedTimeZone = timeZone ?? 'UTC';
   const date = now.toLocaleDateString('en-US', {
-    timeZone: 'UTC',
+    timeZone: resolvedTimeZone,
     weekday: 'long',
     year: 'numeric',
     month: 'long',
     day: 'numeric',
   });
-  const time = now.toISOString().slice(11, 16);
+  const time = now.toLocaleTimeString('en-GB', {
+    timeZone: resolvedTimeZone,
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  });
 
-  return `Today is ${date}, and it is ${time} UTC. Work out relative dates such as "tomorrow" or "next week" from this date.`;
+  return `Today is ${date}, and it is ${time} in the member's time zone (${resolvedTimeZone}). Work out relative dates such as "tomorrow" or "next week" from this date.`;
 };
 
 const buildHistorySection = (history: TelegramAssistantTurn[]): string[] => {
@@ -58,16 +70,18 @@ export const buildTelegramAssistantInstructions = ({
   timeoutSeconds,
   workspaceBaseUrl,
   now,
+  timeZone,
 }: {
   history: TelegramAssistantTurn[];
   workspaceMemberId: string;
   timeoutSeconds: number;
   workspaceBaseUrl: string | undefined;
   now: Date;
+  timeZone: string | undefined;
 }): string =>
   [
     `The member is told to wait if this run takes more than ${timeoutSeconds} seconds. Keep tool calls focused and reply as soon as you have enough to be useful.`,
-    buildCurrentDateSection(now),
+    buildCurrentDateSection({ now, timeZone }),
     buildRecordReferenceSection(workspaceBaseUrl),
     buildPermissionSection(workspaceMemberId),
     ...buildHistorySection(history),

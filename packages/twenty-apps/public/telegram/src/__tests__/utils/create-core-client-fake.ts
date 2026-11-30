@@ -92,9 +92,11 @@ const toConnection = <TNode>(nodes: TNode[]) => ({
 export const createCoreClientFake = ({
   links = [],
   workspaceMemberIds = [],
+  workspaceMemberTimeZones = {},
 }: {
   links?: LinkRecord[];
   workspaceMemberIds?: string[];
+  workspaceMemberTimeZones?: Record<string, string>;
 } = {}) => {
   const requests: RequestRecord[] = [];
   const state = { links: [...links], createdCount: 0, requests };
@@ -108,9 +110,17 @@ export const createCoreClientFake = ({
 
           return {
             workspaceMembers: toConnection(
-              workspaceMemberIds
+              [
+                ...new Set([
+                  ...workspaceMemberIds,
+                  ...Object.keys(workspaceMemberTimeZones),
+                ]),
+              ]
                 .filter((memberId) => !isDefined(id) || memberId === id.eq)
-                .map((memberId) => ({ id: memberId })),
+                .map((memberId) => ({
+                  id: memberId,
+                  timeZone: workspaceMemberTimeZones[memberId] ?? 'system',
+                })),
             ),
           };
         }

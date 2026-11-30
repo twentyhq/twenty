@@ -19,6 +19,7 @@ export const runTelegramAssistantAgentOrThrow = async ({
   history,
   workspaceMemberId,
   workspaceBaseUrl,
+  timeZone,
   deadlineAtMs,
 }: {
   requestId: string;
@@ -26,6 +27,7 @@ export const runTelegramAssistantAgentOrThrow = async ({
   history: TelegramAssistantTurn[];
   workspaceMemberId: string;
   workspaceBaseUrl: string | undefined;
+  timeZone: string | undefined;
   deadlineAtMs: number;
 }): Promise<string> => {
   const remainingMs = deadlineAtMs - Date.now();
@@ -49,6 +51,7 @@ export const runTelegramAssistantAgentOrThrow = async ({
         workspaceBaseUrl,
         timeoutSeconds: Math.ceil(remainingMs / 1000),
         now: new Date(),
+        timeZone,
       }),
     }),
     timeoutMs: remainingMs,

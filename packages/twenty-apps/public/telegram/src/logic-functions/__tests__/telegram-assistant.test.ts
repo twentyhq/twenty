@@ -176,9 +176,30 @@ describe('answering a question from Telegram', () => {
   it('tells the agent the current date so it can resolve relative dates', async () => {
     await send({ text: 'Create a task due tomorrow' });
 
+    expect(runAgentMock).toHaveBeenCalledTimes(1);
     expect(runAgentMock.mock.calls[0][0]).toMatchObject({
       additionalInstructions: expect.stringContaining(
-        'Today is Thursday, November 26, 2026, and it is 10:00 UTC.',
+        "Today is Thursday, November 26, 2026, and it is 10:00 in the member's time zone (UTC).",
+      ),
+    });
+  });
+
+  it("gives the agent the date in the member's own time zone", async () => {
+    vi.setSystemTime(new Date('2026-11-27T01:00:00.000Z'));
+    coreFake = createCoreClientFake({
+      links: [
+        { id: 'link-1', telegramUserId: '42', workspaceMemberId: 'member-1' },
+      ],
+      workspaceMemberTimeZones: { 'member-1': 'America/Los_Angeles' },
+    });
+    clientHolder.client = coreFake.client;
+
+    await send({ text: 'Create a task due tomorrow' });
+
+    expect(runAgentMock).toHaveBeenCalledTimes(1);
+    expect(runAgentMock.mock.calls[0][0]).toMatchObject({
+      additionalInstructions: expect.stringContaining(
+        "Today is Thursday, November 26, 2026, and it is 17:00 in the member's time zone (America/Los_Angeles).",
       ),
     });
   });

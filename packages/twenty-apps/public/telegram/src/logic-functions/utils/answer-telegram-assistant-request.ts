@@ -2,6 +2,7 @@ import { type CoreApiClient } from 'twenty-client-sdk/core';
 
 import { claimTelegramAssistantRequest } from 'src/logic-functions/data/claim-telegram-assistant-request';
 import { findTelegramAssistantHistory } from 'src/logic-functions/data/find-telegram-assistant-history';
+import { findWorkspaceMemberTimeZone } from 'src/logic-functions/data/find-workspace-member-time-zone';
 import { TelegramAssistantDeadlineError } from 'src/logic-functions/types/telegram-assistant-deadline-error';
 import { deliverTelegramAssistantAnswer } from 'src/logic-functions/utils/deliver-telegram-assistant-answer';
 import { failTelegramAssistantRequest } from 'src/logic-functions/utils/fail-telegram-assistant-request';
@@ -55,7 +56,7 @@ export const answerTelegramAssistantRequest = async ({
   const stopTyping = startTelegramTyping({ botToken, chatId });
 
   try {
-    const [history, workspaceBaseUrl] = await Promise.all([
+    const [history, workspaceBaseUrl, timeZone] = await Promise.all([
       findTelegramAssistantHistory({
         client,
         telegramChatId,
@@ -66,6 +67,13 @@ export const answerTelegramAssistantRequest = async ({
         return [];
       }),
       fetchWorkspaceBaseUrl(),
+      findWorkspaceMemberTimeZone({ client, workspaceMemberId }).catch(
+        (error: unknown) => {
+          console.warn('[telegram] could not load the member time zone', error);
+
+          return undefined;
+        },
+      ),
     ]);
 
     const responseText = await runTelegramAssistantAgentOrThrow({
@@ -74,6 +82,7 @@ export const answerTelegramAssistantRequest = async ({
       history,
       workspaceMemberId,
       workspaceBaseUrl,
+      timeZone,
       deadlineAtMs: agentDeadlineAtMs,
     });
 
