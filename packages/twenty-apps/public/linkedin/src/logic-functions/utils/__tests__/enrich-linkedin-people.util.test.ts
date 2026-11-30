@@ -1,12 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const mocks = vi.hoisted(() => ({
-  kvStore: new Map<string, unknown>(),
-  listConnections: vi.fn(),
-  query: vi.fn(),
-  mutation: vi.fn(),
-  getUnipileUser: vi.fn(),
-}));
+const mocks = vi.hoisted(() => {
+  const clientRunAs: unknown[] = [];
+
+  return {
+    clientRunAs,
+    kvStore: new Map<string, unknown>(),
+    listConnections: vi.fn(),
+    query: vi.fn(),
+    mutation: vi.fn(),
+    getUnipileUser: vi.fn(),
+  };
+});
 
 vi.mock('twenty-sdk/logic-function', () => ({
   listConnections: mocks.listConnections,
@@ -20,6 +25,10 @@ vi.mock('twenty-sdk/logic-function', () => ({
 
 vi.mock('twenty-client-sdk/core', () => ({
   CoreApiClient: class {
+    constructor(options: { runAs?: unknown }) {
+      mocks.clientRunAs.push(options.runAs);
+    }
+
     query = mocks.query;
     mutation = mocks.mutation;
   },
@@ -78,6 +87,7 @@ const enrich = ({
 describe('enrichLinkedinPeople', () => {
   beforeEach(() => {
     mocks.kvStore.clear();
+    mocks.clientRunAs.length = 0;
     mocks.listConnections
       .mockReset()
       .mockResolvedValue([ADA_CONNECTION, GRACE_CONNECTION]);
@@ -109,6 +119,31 @@ describe('enrichLinkedinPeople', () => {
         accountId: 'ada-unipile-account',
         userId: 'priya-raman',
       }),
+    );
+  });
+
+  it("reads and writes people with the requesting member's permissions", async () => {
+    mockPeople([EMPTY_PRIYA]);
+
+    await enrich({ userWorkspaceId: 'ada-user-workspace-id' });
+
+    expect(mocks.clientRunAs.length).toBeGreaterThan(1);
+    expect(mocks.clientRunAs).not.toContain('application');
+  });
+
+  it('skips an account whose LinkedIn login failed for a healthy one', async () => {
+    mocks.listConnections.mockResolvedValue([
+      { ...ADA_CONNECTION, authFailedAt: '2026-11-29T10:00:00.000Z' },
+      GRACE_CONNECTION,
+    ]);
+    mockPeople([EMPTY_PRIYA]);
+
+    const { results } = await enrich();
+
+    expect(results[0].status).toBe('ENRICHED');
+    expect(mocks.getUnipileUser).toHaveBeenCalledTimes(1);
+    expect(mocks.getUnipileUser).toHaveBeenCalledWith(
+      expect.objectContaining({ accountId: 'grace-unipile-account' }),
     );
   });
 

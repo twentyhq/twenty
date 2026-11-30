@@ -5,7 +5,6 @@ import { isDefined } from 'twenty-sdk/utils';
 import { LINKEDIN_PROVIDER_NAME } from 'src/constants/linkedin-provider-name.constant';
 import { getLinkedinSettings } from 'src/logic-functions/utils/get-linkedin-settings.util';
 
-// A member's request only uses their own LinkedIn accounts; workflows have no member and use any
 export const findLinkedinEnrichmentAccountIds = async ({
   userWorkspaceId,
 }: {
@@ -16,8 +15,9 @@ export const findLinkedinEnrichmentAccountIds = async ({
   )
     .filter(
       (connection) =>
-        !isDefined(userWorkspaceId) ||
-        connection.userWorkspaceId === userWorkspaceId,
+        !isDefined(connection.authFailedAt) &&
+        (!isDefined(userWorkspaceId) ||
+          connection.userWorkspaceId === userWorkspaceId),
     )
     .sort(
       (first, second) =>

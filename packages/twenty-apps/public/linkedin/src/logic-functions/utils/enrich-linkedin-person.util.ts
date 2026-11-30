@@ -12,6 +12,9 @@ import { consumeLinkedinProfileLookupOrThrow } from 'src/logic-functions/utils/c
 import { isTransientLinkedinError } from 'src/logic-functions/utils/is-transient-linkedin-error.util';
 import { getUnipileUser } from 'src/unipile/utils/get-unipile-user.util';
 
+// 'user' acts with the triggering member's permissions, falling back to the application without one
+export type LinkedinEnrichmentRunAs = 'user' | 'application';
+
 export type EnrichablePersonRecord = {
   id: string;
   jobTitle?: string | null;
@@ -40,13 +43,15 @@ const EMPTY_PHONE_FILTER = buildEmptyFieldFilter((condition) => ({
 
 export const findEnrichablePeople = async ({
   personIds,
+  runAs,
   deadlineAtMs,
 }: {
   personIds: string[];
+  runAs: LinkedinEnrichmentRunAs;
   deadlineAtMs: number;
 }): Promise<EnrichablePersonRecord[]> => {
   const { people } = await new CoreApiClient({
-    runAs: 'application',
+    runAs,
     fetch: createDeadlineBoundFetch({ deadlineAtMs }),
   }).query({
     people: {
@@ -72,12 +77,14 @@ export const findEnrichablePeople = async ({
 // Set one field per update, filtered on it being empty, to keep member edits and isolate validation errors
 const setEmptyPersonFieldOrWarn = async ({
   personId,
+  runAs,
   field,
   emptyFieldFilter,
   data,
   deadlineAtMs,
 }: {
   personId: string;
+  runAs: LinkedinEnrichmentRunAs;
   field: string;
   emptyFieldFilter: Record<string, unknown>;
   data: Record<string, unknown>;
@@ -85,7 +92,7 @@ const setEmptyPersonFieldOrWarn = async ({
 }): Promise<boolean> => {
   try {
     const { updatePeople } = await new CoreApiClient({
-      runAs: 'application',
+      runAs,
       fetch: createDeadlineBoundFetch({ deadlineAtMs }),
     }).mutation({
       updatePeople: {
@@ -122,11 +129,13 @@ export const hasEmptyEnrichableField = (
 export const fillEmptyLinkedinPersonFields = async ({
   unipileAccountId,
   person,
+  runAs,
   linkedinUserId,
   deadlineAtMs,
 }: {
   unipileAccountId: string;
   person: EnrichablePersonRecord;
+  runAs: LinkedinEnrichmentRunAs;
   linkedinUserId: string;
   deadlineAtMs: number;
 }): Promise<LinkedinPersonEnrichmentField[]> => {
@@ -151,6 +160,7 @@ export const fillEmptyLinkedinPersonFields = async ({
     !isNonEmptyString(person.jobTitle) &&
     (await setEmptyPersonFieldOrWarn({
       personId: person.id,
+      runAs,
       field: 'job title',
       emptyFieldFilter: EMPTY_JOB_TITLE_FILTER,
       data: { jobTitle },
@@ -165,6 +175,7 @@ export const fillEmptyLinkedinPersonFields = async ({
     !isNonEmptyString(person.emails?.primaryEmail) &&
     (await setEmptyPersonFieldOrWarn({
       personId: person.id,
+      runAs,
       field: 'email',
       emptyFieldFilter: EMPTY_EMAIL_FILTER,
       data: { emails: { primaryEmail: email } },
@@ -179,6 +190,7 @@ export const fillEmptyLinkedinPersonFields = async ({
     !isNonEmptyString(person.phones?.primaryPhoneNumber) &&
     (await setEmptyPersonFieldOrWarn({
       personId: person.id,
+      runAs,
       field: 'phone',
       emptyFieldFilter: EMPTY_PHONE_FILTER,
       data: { phones: { primaryPhoneNumber: phoneNumber } },
@@ -210,6 +222,7 @@ export const enrichLinkedinPerson = async ({
 
   const [person] = await findEnrichablePeople({
     personIds: [personId],
+    runAs: 'application',
     deadlineAtMs,
   });
 
@@ -221,6 +234,7 @@ export const enrichLinkedinPerson = async ({
     await fillEmptyLinkedinPersonFields({
       unipileAccountId,
       person,
+      runAs: 'application',
       linkedinUserId: providerUserId,
       deadlineAtMs,
     });

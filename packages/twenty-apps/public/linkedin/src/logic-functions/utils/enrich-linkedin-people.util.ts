@@ -40,6 +40,7 @@ const enrichPersonWithAvailableAccount = async ({
       const updatedFields = await fillEmptyLinkedinPersonFields({
         unipileAccountId: accountCursor.unipileAccountIds[accountCursor.index],
         person,
+        runAs: 'user',
         linkedinUserId,
         deadlineAtMs,
       });
@@ -99,6 +100,7 @@ export const enrichLinkedinPeople = async ({
       ? (
           await findEnrichablePeople({
             personIds: processablePersonIds,
+            runAs: 'user',
             deadlineAtMs,
           })
         ).map((person) => [person.id, person])
