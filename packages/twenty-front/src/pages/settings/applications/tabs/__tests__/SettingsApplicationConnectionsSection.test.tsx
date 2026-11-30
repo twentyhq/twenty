@@ -1,3 +1,4 @@
+import { MockedProvider } from '@apollo/client/testing/react';
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
 import { render, screen } from '@testing-library/react';
@@ -92,11 +93,13 @@ describe('SettingsApplicationConnectionsSection', () => {
     });
 
     render(
-      <I18nProvider i18n={i18n}>
-        <MemoryRouter>
-          <SettingsApplicationConnectionsSection applicationId="app-1" />
-        </MemoryRouter>
-      </I18nProvider>,
+      <MockedProvider>
+        <I18nProvider i18n={i18n}>
+          <MemoryRouter>
+            <SettingsApplicationConnectionsSection applicationId="app-1" />
+          </MemoryRouter>
+        </I18nProvider>
+      </MockedProvider>,
     );
 
     expect(
@@ -143,11 +146,13 @@ describe('SettingsApplicationConnectionsSection', () => {
     });
 
     render(
-      <I18nProvider i18n={i18n}>
-        <MemoryRouter>
-          <SettingsApplicationConnectionsSection applicationId="app-1" />
-        </MemoryRouter>
-      </I18nProvider>,
+      <MockedProvider>
+        <I18nProvider i18n={i18n}>
+          <MemoryRouter>
+            <SettingsApplicationConnectionsSection applicationId="app-1" />
+          </MemoryRouter>
+        </I18nProvider>
+      </MockedProvider>,
     );
 
     await userEvent.click(
@@ -187,11 +192,13 @@ describe('SettingsApplicationConnectionsSection', () => {
     });
 
     render(
-      <I18nProvider i18n={i18n}>
-        <MemoryRouter>
-          <SettingsApplicationConnectionsSection applicationId="app-1" />
-        </MemoryRouter>
-      </I18nProvider>,
+      <MockedProvider>
+        <I18nProvider i18n={i18n}>
+          <MemoryRouter>
+            <SettingsApplicationConnectionsSection applicationId="app-1" />
+          </MemoryRouter>
+        </I18nProvider>
+      </MockedProvider>,
     );
 
     await userEvent.click(
@@ -285,11 +292,13 @@ describe('SettingsApplicationConnectionsSection', () => {
     });
 
     render(
-      <I18nProvider i18n={i18n}>
-        <MemoryRouter>
-          <SettingsApplicationConnectionsSection applicationId="app-1" />
-        </MemoryRouter>
-      </I18nProvider>,
+      <MockedProvider>
+        <I18nProvider i18n={i18n}>
+          <MemoryRouter>
+            <SettingsApplicationConnectionsSection applicationId="app-1" />
+          </MemoryRouter>
+        </I18nProvider>
+      </MockedProvider>,
     );
   };
 

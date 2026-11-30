@@ -9,7 +9,7 @@ import {
 import { type ExpressionFieldNode } from 'twenty-shared/expression';
 import { FieldMetadataType } from 'twenty-shared/types';
 import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
-import { IconTag, IconUsers } from 'twenty-ui/icon';
+import { IconTag } from 'twenty-ui/icon';
 
 const ADMIN_ROLE_UNIVERSAL_IDENTIFIER = '20202020-0000-4000-8000-000000000001';
 const SALES_ROLE_UNIVERSAL_IDENTIFIER = '20202020-0000-4000-8000-000000000002';
@@ -60,6 +60,18 @@ const ACCOUNT_OWNER_FIELD: ExpressionFieldNode = {
   fieldUniversalIdentifier: 'workspace-member-id-universal-identifier',
 };
 
+const NAME_FIELD: ExpressionFieldNode = {
+  type: 'FIELD',
+  record: 'currentRecord',
+  fieldUniversalIdentifier: 'name-universal-identifier',
+};
+
+const IDEAL_CUSTOMER_PROFILE_FIELD: ExpressionFieldNode = {
+  type: 'FIELD',
+  record: 'currentRecord',
+  fieldUniversalIdentifier: 'ideal-customer-profile-universal-identifier',
+};
+
 const EMPLOYEES_FIELD: ExpressionFieldNode = {
   type: 'FIELD',
   record: 'currentRecord',
@@ -77,13 +89,33 @@ const FILTER_FIELDS: ConditionalAvailabilityFilterField[] = [
     options: [],
   },
   {
+    key: 'name-universal-identifier',
+    variable: 'currentRecord',
+    field: NAME_FIELD,
+    fieldType: FieldMetadataType.TEXT,
+    sectionLabel: 'Company',
+    label: 'Name',
+    Icon: IconTag,
+    options: [],
+  },
+  {
+    key: 'ideal-customer-profile-universal-identifier',
+    variable: 'currentRecord',
+    field: IDEAL_CUSTOMER_PROFILE_FIELD,
+    fieldType: FieldMetadataType.BOOLEAN,
+    sectionLabel: 'Company',
+    label: 'Ideal customer profile',
+    Icon: IconTag,
+    options: [],
+  },
+  {
     key: 'employees-universal-identifier',
     variable: 'currentRecord',
     field: EMPLOYEES_FIELD,
     fieldType: FieldMetadataType.NUMBER,
     sectionLabel: 'Company',
     label: 'Employees',
-    Icon: IconUsers,
+    Icon: IconTag,
     options: [],
   },
 ];
@@ -93,6 +125,13 @@ const STAGE_IS_WON = {
   operator: 'EQUAL',
   left: STAGE_FIELD,
   right: { type: 'LITERAL', value: 'WON' },
+} as const satisfies ConditionalEvaluationNode;
+
+const NAME_IS_ACME = {
+  type: 'COMPARISON',
+  operator: 'EQUAL',
+  left: NAME_FIELD,
+  right: { type: 'LITERAL', value: 'Acme' },
 } as const satisfies ConditionalEvaluationNode;
 
 const EMPLOYEES_IS_500 = {
@@ -344,14 +383,43 @@ describe('convertConditionalAvailabilityNodeToFilterGroup', () => {
     ]);
   });
 
-  it('should read a record field compared with a number or a yes or no value', () => {
+  it('should read a record field compared with a yes or no value', () => {
+    const filterGroup = getFilterGroupOrThrow({
+      type: 'COMPARISON',
+      operator: 'EQUAL',
+      left: IDEAL_CUSTOMER_PROFILE_FIELD,
+      right: { type: 'LITERAL', value: false },
+    });
+
+    expect(filterGroup.children).toMatchObject([
+      {
+        field: IDEAL_CUSTOMER_PROFILE_FIELD,
+        operator: 'is',
+        values: [false],
+      },
+    ]);
+  });
+
+  it('should keep two values of a text record field as two filters', () => {
     const filterGroup = getFilterGroupOrThrow({
       type: 'GROUP',
-      logicalOperator: 'AND',
+      logicalOperator: 'OR',
       children: [
-        { ...EMPLOYEES_IS_500, operator: 'GREATER_THAN_OR_EQUAL' },
-        { ...EMPLOYEES_IS_500, right: { type: 'LITERAL', value: false } },
+        { ...NAME_IS_ACME },
+        { ...NAME_IS_ACME, right: { type: 'LITERAL', value: 'Globex' } },
       ],
+    });
+
+    expect(filterGroup.children).toMatchObject([
+      { field: NAME_FIELD, operator: 'is', values: ['Acme'] },
+      { field: NAME_FIELD, operator: 'is', values: ['Globex'] },
+    ]);
+  });
+
+  it('should read a number record field compared with "greater than or equal"', () => {
+    const filterGroup = getFilterGroupOrThrow({
+      ...EMPLOYEES_IS_500,
+      operator: 'GREATER_THAN_OR_EQUAL',
     });
 
     expect(filterGroup.children).toMatchObject([
@@ -360,7 +428,6 @@ describe('convertConditionalAvailabilityNodeToFilterGroup', () => {
         operator: 'greaterThanOrEqual',
         values: [500],
       },
-      { field: EMPLOYEES_FIELD, operator: 'is', values: [false] },
     ]);
   });
 
