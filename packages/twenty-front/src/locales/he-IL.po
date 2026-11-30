@@ -1862,7 +1862,7 @@ msgstr "טופס נפתח עבור האדם שמפעיל את תהליך העב�
 #. js-lingui-id: y5w+uj
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
 msgid "A formula that aggregates related records must be stored"
-msgstr ""
+msgstr "נוסחה שמצברת רשומות קשורות חייבת להישמר"
 
 #. js-lingui-id: 8fNMpo
 #: src/modules/activities/emails/components/ChatThreadComposer.tsx
@@ -1912,7 +1912,7 @@ msgstr "נוסחה מאוחסנת אינה יכולה לקרוא את \"{path}\"
 #. js-lingui-id: kUi9PS
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
 msgid "A stored formula cannot read \"{path}\". Read it from a live formula instead."
-msgstr ""
+msgstr "נוסחה שמורה אינה יכולה לקרוא את \"{path}\". יש לקרוא אותו מנוסחה חיה במקום זאת."
 
 #. js-lingui-id: yfuxL8
 #: src/modules/page-layout/widgets/call-recording/utils/getCallRecordingStatusDisplayConfiguration.ts
@@ -2115,7 +2115,7 @@ msgstr "ארגומנטים של פעולה"
 #. js-lingui-id: 7U5F+i
 #: src/modules/settings/applications/components/SettingsApplicationConnectionStatus.tsx
 msgid "Action needed"
-msgstr ""
+msgstr "נדרשת פעולה"
 
 #. js-lingui-id: j6ogTf
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldOnClickActionForm.tsx
@@ -3287,7 +3287,7 @@ msgstr ""
 #. js-lingui-id: Iqhast
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Aggregates related records, so it is always stored and updated in the background"
-msgstr ""
+msgstr "מצברת רשומות קשורות, ולכן תמיד נשמרת ומתעדכנת ברקע"
 
 #. js-lingui-id: jsQZMk
 #: src/modules/navigation/hooks/useNavigationDrawerTabs.ts
@@ -6559,7 +6559,7 @@ msgstr "בדוק"
 #. js-lingui-id: Bloatr
 #: src/modules/settings/applications/components/SettingsApplicationConnectionCheckBanner.tsx
 msgid "Check again"
-msgstr ""
+msgstr "בדוק שוב"
 
 #. js-lingui-id: 10GIoH
 #: src/modules/advanced-text-editor/extensions/slash-command/DefaultSlashCommands.ts
@@ -7580,7 +7580,7 @@ msgstr "כתוב דוא\"ל"
 #. js-lingui-id: SmDRm6
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Computation"
-msgstr ""
+msgstr "חישוב"
 
 #. js-lingui-id: LzmTuU
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
@@ -7610,7 +7610,7 @@ msgstr "מועד החישוב"
 #. js-lingui-id: ar9eMS
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Computed on every read; other formulas cannot read it"
-msgstr ""
+msgstr "מחושב בכל קריאה; נוסחאות אחרות אינן יכולות לקרוא אותו"
 
 #. js-lingui-id: wpT1VN
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
@@ -29566,7 +29566,7 @@ msgstr "שמור את כתובת ה-URL המלאה או רק את הדומיין
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Store the value"
-msgstr ""
+msgstr "שמור את הערך"
 
 #. js-lingui-id: GGiaAW
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
@@ -33230,7 +33230,7 @@ msgstr "שדות שעודכנו"
 #. js-lingui-id: FTaApt
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Updated in the background; other formulas can read it"
-msgstr ""
+msgstr "מתעדכן ברקע; נוסחאות אחרות יכולות לקרוא אותו"
 
 #. js-lingui-id: xuCD/Q
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
@@ -34791,7 +34791,7 @@ msgstr "מתי ייעולם המפתח"
 #. js-lingui-id: Ouvq7a
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "When the value of this formula is computed"
-msgstr ""
+msgstr "מתי מחושב הערך של נוסחה זו"
 
 #. js-lingui-id: kKHjOh
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts

@@ -1862,7 +1862,7 @@ msgstr "Ein Formular wird für die Person geöffnet, die den Workflow startet, u
 #. js-lingui-id: y5w+uj
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
 msgid "A formula that aggregates related records must be stored"
-msgstr ""
+msgstr "Eine Formel, die verknüpfte Datensätze aggregiert, muss gespeichert werden"
 
 #. js-lingui-id: 8fNMpo
 #: src/modules/activities/emails/components/ChatThreadComposer.tsx
@@ -1912,7 +1912,7 @@ msgstr "Eine gespeicherte Formel kann \"{path}\" nicht lesen"
 #. js-lingui-id: kUi9PS
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
 msgid "A stored formula cannot read \"{path}\". Read it from a live formula instead."
-msgstr ""
+msgstr "Eine gespeicherte Formel kann „{path}“ nicht lesen. Lesen Sie es stattdessen aus einer Live-Formel."
 
 #. js-lingui-id: yfuxL8
 #: src/modules/page-layout/widgets/call-recording/utils/getCallRecordingStatusDisplayConfiguration.ts
@@ -2115,7 +2115,7 @@ msgstr "Aktionsargumente"
 #. js-lingui-id: 7U5F+i
 #: src/modules/settings/applications/components/SettingsApplicationConnectionStatus.tsx
 msgid "Action needed"
-msgstr ""
+msgstr "Aktion erforderlich"
 
 #. js-lingui-id: j6ogTf
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldOnClickActionForm.tsx
@@ -3287,7 +3287,7 @@ msgstr "Diagramm zusammenfassen"
 #. js-lingui-id: Iqhast
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Aggregates related records, so it is always stored and updated in the background"
-msgstr ""
+msgstr "Aggregiert verknüpfte Datensätze, daher wird sie immer gespeichert und im Hintergrund aktualisiert"
 
 #. js-lingui-id: jsQZMk
 #: src/modules/navigation/hooks/useNavigationDrawerTabs.ts
@@ -6559,7 +6559,7 @@ msgstr "prüfen Sie"
 #. js-lingui-id: Bloatr
 #: src/modules/settings/applications/components/SettingsApplicationConnectionCheckBanner.tsx
 msgid "Check again"
-msgstr ""
+msgstr "Erneut prüfen"
 
 #. js-lingui-id: 10GIoH
 #: src/modules/advanced-text-editor/extensions/slash-command/DefaultSlashCommands.ts
@@ -7580,7 +7580,7 @@ msgstr "E-Mail verfassen"
 #. js-lingui-id: SmDRm6
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Computation"
-msgstr ""
+msgstr "Berechnung"
 
 #. js-lingui-id: LzmTuU
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
@@ -7610,7 +7610,7 @@ msgstr "Berechnet am"
 #. js-lingui-id: ar9eMS
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Computed on every read; other formulas cannot read it"
-msgstr ""
+msgstr "Wird bei jedem Lesen berechnet; andere Formeln können ihn nicht lesen"
 
 #. js-lingui-id: wpT1VN
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
@@ -29566,7 +29566,7 @@ msgstr "Die vollständige URL oder nur die Domain speichern"
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Store the value"
-msgstr ""
+msgstr "Wert speichern"
 
 #. js-lingui-id: GGiaAW
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
@@ -33230,7 +33230,7 @@ msgstr "Aktualisierte Felder"
 #. js-lingui-id: FTaApt
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Updated in the background; other formulas can read it"
-msgstr ""
+msgstr "Wird im Hintergrund aktualisiert; andere Formeln können ihn lesen"
 
 #. js-lingui-id: xuCD/Q
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
@@ -34791,7 +34791,7 @@ msgstr "Wann der Schlüssel deaktiviert wird"
 #. js-lingui-id: Ouvq7a
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "When the value of this formula is computed"
-msgstr ""
+msgstr "Wenn der Wert dieser Formel berechnet wird"
 
 #. js-lingui-id: kKHjOh
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts

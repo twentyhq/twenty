@@ -10888,7 +10888,7 @@ msgstr "Altă eroare"
 #. js-lingui-id: JbkGnr
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Other formulas read this one, so it must stay stored: {readingFormulaFieldNamesText}"
-msgstr ""
+msgstr "Alte formule o citesc pe aceasta, deci trebuie să rămână stocată: {readingFormulaFieldNamesText}"
 
 #. js-lingui-id: qxvgIJ
 #: src/engine/core-modules/application/application.service.ts
@@ -14815,7 +14815,7 @@ msgstr "Lista către care a fost trimisă această campanie"
 #. js-lingui-id: YCdyu+
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "The logic function that checks the connection was not found."
-msgstr ""
+msgstr "Funcția logică care verifică conexiunea nu a fost găsită."
 
 #. js-lingui-id: pSAncm
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
@@ -16947,7 +16947,7 @@ msgstr "Acțiune necunoscută de permisiune pentru obiect dezactivată"
 #. js-lingui-id: YCrqll
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Unknown formula evaluation: use QUERY_TIME or STORED"
-msgstr ""
+msgstr "Evaluare necunoscută a formulei: utilizați QUERY_TIME sau STORED"
 
 #. js-lingui-id: of4ZuG
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
