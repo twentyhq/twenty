@@ -1,7 +1,6 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { isPlainObject } from 'twenty-shared/utils';
 
-// execute_tool runs another tool by name: show that tool, not the wrapper
 export const unwrapToolCall = ({
   toolName,
   input,

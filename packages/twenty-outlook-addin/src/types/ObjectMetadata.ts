@@ -23,6 +23,7 @@ export type FieldMetadata = {
 
 export type ObjectMetadata = {
   nameSingular: string;
+  namePlural: string;
   labelSingular: string;
   icon: string | null;
   isSystem: boolean;

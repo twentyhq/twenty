@@ -69,7 +69,6 @@ const formatComposite = (record: Record<string, unknown>): string | null => {
   return addressParts.length > 0 ? addressParts.join(', ') : null;
 };
 
-// Unknown shapes read as their filled-in values; raw JSON and ids never reach the person
 const formatOtherObject = (record: Record<string, unknown>): string | null => {
   const values = Object.entries(record)
     .filter(([key]) => key !== 'id' && !key.endsWith(ID_SUFFIX))

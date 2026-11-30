@@ -20,6 +20,7 @@ export const fieldMetadata = (
 
 export const PERSON_METADATA: ObjectMetadata = {
   nameSingular: 'person',
+  namePlural: 'people',
   labelSingular: 'Person',
   icon: 'IconUser',
   isSystem: false,
@@ -60,6 +61,7 @@ export const PERSON_METADATA: ObjectMetadata = {
 
 export const COMPANY_METADATA: ObjectMetadata = {
   nameSingular: 'company',
+  namePlural: 'companies',
   labelSingular: 'Company',
   icon: 'IconBuildingSkyscraper',
   isSystem: false,
@@ -92,6 +94,7 @@ export const COMPANY_METADATA: ObjectMetadata = {
 
 export const WORKSPACE_MEMBER_METADATA: ObjectMetadata = {
   nameSingular: 'workspaceMember',
+  namePlural: 'workspaceMembers',
   labelSingular: 'Workspace Member',
   icon: 'IconUserCircle',
   isSystem: true,
@@ -101,6 +104,7 @@ export const WORKSPACE_MEMBER_METADATA: ObjectMetadata = {
 
 export const TIMELINE_ACTIVITY_METADATA: ObjectMetadata = {
   nameSingular: 'timelineActivity',
+  namePlural: 'timelineActivities',
   labelSingular: 'Timeline Activity',
   icon: 'IconTimelineEvent',
   isSystem: true,

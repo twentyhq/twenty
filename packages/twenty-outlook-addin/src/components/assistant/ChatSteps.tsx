@@ -17,12 +17,12 @@ const getStepLabel = (step: ChatToolStep, isLive: boolean) =>
   getToolStepLabel({
     toolName: step.toolName,
     input: step.input,
-    isFinished: isToolStepFinished(step, isLive),
+    isFinished: isToolStepFinished({ step, isLive }),
   });
 
 export const ChatSteps = ({ steps, isLive }: ChatStepsProps) => {
   const activeStep = steps.findLast(
-    (step) => !isToolStepFinished(step, isLive),
+    (step) => !isToolStepFinished({ step, isLive }),
   );
   const summary =
     steps.length === 1

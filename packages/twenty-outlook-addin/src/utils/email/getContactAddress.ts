@@ -2,10 +2,16 @@ import { isDefined } from 'twenty-shared/utils';
 import { type EmailContact } from '../../types/OpenEmail';
 import { getOpenMessageItem } from './getOpenMessageItem';
 
-const isSameAddress = (first: string, second: string | undefined) =>
-  isDefined(second) && first.toLowerCase() === second.toLowerCase();
+const isUserAddress = ({
+  emailAddress,
+  userAddress,
+}: {
+  emailAddress: string;
+  userAddress: string | undefined;
+}) =>
+  isDefined(userAddress) &&
+  emailAddress.toLowerCase() === userAddress.toLowerCase();
 
-// The contact is the other party: the sender, or the first recipient of an email the person sent
 export const getContactAddress = (): EmailContact | null => {
   const item = getOpenMessageItem();
 
@@ -16,7 +22,10 @@ export const getContactAddress = (): EmailContact | null => {
   const userAddress = Office.context.mailbox.userProfile?.emailAddress;
   const sender = item.from;
 
-  if (sender && !isSameAddress(sender.emailAddress, userAddress)) {
+  if (
+    isDefined(sender) &&
+    !isUserAddress({ emailAddress: sender.emailAddress, userAddress })
+  ) {
     return {
       displayName: sender.displayName,
       emailAddress: sender.emailAddress,
@@ -24,10 +33,10 @@ export const getContactAddress = (): EmailContact | null => {
   }
 
   const recipient = (item.to ?? []).find(
-    ({ emailAddress }) => !isSameAddress(emailAddress, userAddress),
+    ({ emailAddress }) => !isUserAddress({ emailAddress, userAddress }),
   );
 
-  return recipient
+  return isDefined(recipient)
     ? {
         displayName: recipient.displayName,
         emailAddress: recipient.emailAddress,

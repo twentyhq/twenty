@@ -1,0 +1,1 @@
+export const TARGET_RECORDS_PREVIEW_LIMIT = 5;

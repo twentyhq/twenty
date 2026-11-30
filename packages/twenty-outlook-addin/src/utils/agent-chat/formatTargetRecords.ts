@@ -1,0 +1,18 @@
+import { i18n } from '../../shared/i18n';
+import { type ProposalTargetRecords } from '../../types/ProposalTargetRecords';
+
+export const formatTargetRecords = ({
+  labels,
+  totalCount,
+}: ProposalTargetRecords): string => {
+  if (totalCount === 0) {
+    return i18n._('No matching records');
+  }
+
+  const remainingCount = totalCount - labels.length;
+  const names = labels.join(', ');
+
+  return remainingCount > 0
+    ? i18n._('{names} and {remainingCount} more', { names, remainingCount })
+    : names;
+};

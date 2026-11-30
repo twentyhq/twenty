@@ -1,4 +1,4 @@
-import { isNonEmptyString } from '@sniptt/guards';
+import { isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
 import { type ProposeToolCallToolResult } from 'twenty-shared/ai';
 import {
   IconAlertTriangle,
@@ -10,6 +10,8 @@ import { Button } from 'twenty-ui/primitives/input';
 import { isDefined } from 'twenty-shared/utils';
 
 import { i18n } from '../../shared/i18n';
+import { formatTargetRecords } from '../../utils/agent-chat/formatTargetRecords';
+import { useProposalTargetRecords } from '../../hooks/useProposalTargetRecords';
 import { useResolvedProposalFields } from '../../hooks/useResolvedProposalFields';
 
 type ToolCallApprovalCardProps = {
@@ -49,6 +51,7 @@ export const ToolCallApprovalCard = ({
   const outcome = getOutcome(status);
   const { fields, errorMessage: fieldsErrorMessage } =
     useResolvedProposalFields(proposal);
+  const targetRecords = useProposalTargetRecords(proposal);
 
   if (isDefined(outcome)) {
     return (
@@ -75,8 +78,22 @@ export const ToolCallApprovalCard = ({
       <div className="approval-card-body">
         <strong>{proposal.toolLabel}</strong>
         <p className="muted">{proposal.summary}</p>
-        {fields.length > 0 && (
+        {(isDefined(targetRecords) || isNonEmptyArray(fields)) && (
           <dl className="approval-card-fields">
+            {isDefined(targetRecords) && (
+              <div>
+                <dt>{i18n._('Applies to')}</dt>
+                <dd data-empty={targetRecords.status !== 'loaded' || undefined}>
+                  {targetRecords.status === 'loading' && i18n._('Loading…')}
+                  {targetRecords.status === 'failed' &&
+                    i18n._('Could not load the records: {reason}', {
+                      reason: targetRecords.errorMessage,
+                    })}
+                  {targetRecords.status === 'loaded' &&
+                    formatTargetRecords(targetRecords.data)}
+                </dd>
+              </div>
+            )}
             {fields.map(({ name, label, value, isEmpty }) => (
               <div key={name}>
                 <dt>{label}</dt>

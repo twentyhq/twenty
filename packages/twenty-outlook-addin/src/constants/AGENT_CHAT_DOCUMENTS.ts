@@ -21,7 +21,7 @@ export const ANSWER_TOOL_CALL_MUTATION = doNotTranslate(
 );
 
 export const OBJECT_METADATA_QUERY = doNotTranslate(
-  'query OutlookAddinObjectMetadata { objects(paging: { first: 1000 }) { edges { node { nameSingular labelSingular icon isSystem labelIdentifierFieldMetadataId fieldsList { id name label icon type isSystem isActive options settings relation { type targetObjectMetadata { nameSingular } } } } } } }',
+  'query OutlookAddinObjectMetadata { objects(paging: { first: 1000 }) { edges { node { nameSingular namePlural labelSingular icon isSystem labelIdentifierFieldMetadataId fieldsList { id name label icon type isSystem isActive options settings relation { type targetObjectMetadata { nameSingular } } } } } } }',
 );
 
 export const SEARCH_QUERY = doNotTranslate(

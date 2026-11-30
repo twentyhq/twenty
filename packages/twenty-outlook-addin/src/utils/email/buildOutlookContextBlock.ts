@@ -1,4 +1,6 @@
-import { isNonEmptyString } from '@sniptt/guards';
+import { isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
+import { isDefined } from 'twenty-shared/utils';
+
 import { OUTLOOK_CONTEXT_TAG } from '../../constants/OUTLOOK_CONTEXT_TAG';
 import { doNotTranslate } from '../../shared/utils/doNotTranslate';
 import { type EmailContact, type OpenEmail } from '../../types/OpenEmail';
@@ -13,7 +15,7 @@ const formatContact = ({ displayName, emailAddress }: EmailContact) =>
     : emailAddress;
 
 const formatContacts = (contacts: EmailContact[]) =>
-  contacts.length > 0 ? contacts.map(formatContact).join(', ') : '-';
+  isNonEmptyArray(contacts) ? contacts.map(formatContact).join(', ') : '-';
 
 const INSTRUCTIONS = doNotTranslate([
   'I am using Twenty from the Outlook add-in, reading the email below. "This email" and "the sender" refer to it.',
@@ -25,7 +27,7 @@ const INSTRUCTIONS = doNotTranslate([
 // Written to the agent, not shown to the person, so it is not translated
 export const buildOutlookContextBlock = (email: OpenEmail): string => {
   const emailLines = doNotTranslate([
-    `From: ${email.from ? formatContact(email.from) : '-'}`,
+    `From: ${isDefined(email.from) ? formatContact(email.from) : '-'}`,
     `To: ${formatContacts(email.to)}`,
     `Cc: ${formatContacts(email.cc)}`,
     `Subject: ${email.subject}`,

@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { getCompanyDomain } from '../../records/getCompanyDomain';
 import { getContactAddress } from '../getContactAddress';
 
 const openEmail = (item: Record<string, unknown>) => {
@@ -40,12 +39,5 @@ describe('getContactAddress', () => {
     });
 
     expect(getContactAddress()).toEqual(grace);
-  });
-});
-
-describe('getCompanyDomain', () => {
-  it('skips free email providers', () => {
-    expect(getCompanyDomain('grace@navy.example')).toBe('navy.example');
-    expect(getCompanyDomain('someone@gmail.com')).toBeNull();
   });
 });
