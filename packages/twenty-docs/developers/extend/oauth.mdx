@@ -49,7 +49,7 @@ Content-Type: application/json
 ```
 
 <Warning>
-Dynamic registration creates a public client: no `client_secret` is issued, any requested `token_endpoint_auth_method` is downgraded to `none`, and only the `authorization_code` and `refresh_token` grant types are accepted. These clients must use PKCE.
+Dynamic registration creates a public client: no `client_secret` is issued. The accepted `token_endpoint_auth_method` values are `none`, `client_secret_post` and `client_secret_basic`, and all of them are registered as `none`; any other method is rejected. Only the `authorization_code` and `refresh_token` grant types are accepted. These clients must use PKCE.
 </Warning>
 
 ## Scopes
@@ -116,7 +116,7 @@ client_secret=YOUR_CLIENT_SECRET&
 code_verifier=YOUR_PKCE_VERIFIER
 ```
 
-Send either `client_secret` (confidential clients only) or `code_verifier`. Clients registered dynamically have no secret and send `code_verifier`.
+Confidential clients must send `client_secret`. If you used PKCE in the authorization request, also send `code_verifier`. Public clients, including dynamically registered ones, have no secret: omit `client_secret` and send `code_verifier`.
 
 **Response:**
 
@@ -148,6 +148,8 @@ refresh_token=YOUR_REFRESH_TOKEN&
 client_id=YOUR_CLIENT_ID&
 client_secret=YOUR_CLIENT_SECRET
 ```
+
+Public clients omit `client_secret`.
 
 ## Client Credentials Flow
 
