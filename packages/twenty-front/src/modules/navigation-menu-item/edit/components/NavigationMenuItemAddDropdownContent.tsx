@@ -222,36 +222,6 @@ export const NavigationMenuItemAddDropdownContent = ({
   const isItemTypeList =
     step === 'main' && !isSearchingAllItems && !shouldShowHiddenItems;
 
-  const addItemOptionList = (
-    <>
-      {groups
-        .filter((group) => isNonEmptyArray(group.items))
-        .map((group, index) => (
-          <Fragment key={group.label}>
-            {index > 0 && isNonEmptyString(group.label) && (
-              <Dropdown.Separator />
-            )}
-            <Dropdown.Section
-              label={isNonEmptyString(group.label) ? group.label : undefined}
-            >
-              {group.items.map((item) => (
-                <NavigationMenuItemSelectableItem key={item.id} item={item} />
-              ))}
-            </Dropdown.Section>
-          </Fragment>
-        ))}
-      {shouldShowHiddenItems && step === 'main' && !isSearchingAllItems && (
-        <NavigationMenuAddSectionHiddenItems
-          containerId={targetTabId}
-          dropdownId={dropdownId}
-        />
-      )}
-      {!isNonEmptyArray(items) && (
-        <Dropdown.Empty>{emptyMessage}</Dropdown.Empty>
-      )}
-    </>
-  );
-
   return (
     <>
       <NavigationMenuItemInsertionPreviewEffect
@@ -284,11 +254,38 @@ export const NavigationMenuItemAddDropdownContent = ({
           placeholder={step === 'record' ? t`Search records...` : t`Search...`}
         />
         <Dropdown.Separator />
-        {isItemTypeList ? (
-          addItemOptionList
-        ) : (
-          <Dropdown.Section scrollable>{addItemOptionList}</Dropdown.Section>
-        )}
+        <Dropdown.Section scrollable={!isItemTypeList}>
+          {groups
+            .filter((group) => isNonEmptyArray(group.items))
+            .map((group, index) => (
+              <Fragment key={group.label}>
+                {index > 0 && isNonEmptyString(group.label) && (
+                  <Dropdown.Separator />
+                )}
+                <Dropdown.Section
+                  label={
+                    isNonEmptyString(group.label) ? group.label : undefined
+                  }
+                >
+                  {group.items.map((item) => (
+                    <NavigationMenuItemSelectableItem
+                      key={item.id}
+                      item={item}
+                    />
+                  ))}
+                </Dropdown.Section>
+              </Fragment>
+            ))}
+          {shouldShowHiddenItems && step === 'main' && !isSearchingAllItems && (
+            <NavigationMenuAddSectionHiddenItems
+              containerId={targetTabId}
+              dropdownId={dropdownId}
+            />
+          )}
+          {!isNonEmptyArray(items) && (
+            <Dropdown.Empty>{emptyMessage}</Dropdown.Empty>
+          )}
+        </Dropdown.Section>
       </Dropdown.Page>
     </>
   );
