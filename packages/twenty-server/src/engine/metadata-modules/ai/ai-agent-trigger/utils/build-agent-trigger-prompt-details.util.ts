@@ -30,13 +30,12 @@ const toRecordValues = (value: unknown) => {
 };
 
 const pickRecordChangeValues = ({
-  event,
+  properties,
   action,
 }: {
-  event: ObjectRecordEvent;
+  properties: ObjectRecordEvent['properties'];
   action: DatabaseEventAction;
 }): RecordChangeValues => {
-  const { properties } = event;
   const before = toRecordValues(
     'before' in properties ? properties.before : undefined,
   );
@@ -111,7 +110,7 @@ export const buildAgentTriggerPromptDetails = ({
                 flatFieldMetadataMaps,
               )
             : event.recordId,
-        ...pickRecordChangeValues({ event, action }),
+        ...pickRecordChangeValues({ properties, action }),
       };
     }),
   };
