@@ -38,6 +38,18 @@ const normalizeHost = (host) => {
   return normalizedHost;
 };
 
+const matchesHostPattern = ({ host, pattern }) => {
+  if (!apply(stringStartsWith, pattern, [WILDCARD_SUBDOMAIN_PREFIX])) {
+    return host === pattern;
+  }
+
+  const dottedSuffix = apply(stringSlice, pattern, [
+    WILDCARD_SUBDOMAIN_PREFIX.length - 1,
+  ]);
+
+  return apply(stringEndsWith, host, [dottedSuffix]);
+};
+
 const isHostAllowed = (host) => {
   if (allowedHostPatterns === null) {
     return true;
@@ -50,17 +62,12 @@ const isHostAllowed = (host) => {
   const normalizedHost = normalizeHost(host);
 
   for (let index = 0; index < allowedHostPatterns.length; index++) {
-    const pattern = allowedHostPatterns[index];
-
-    const isMatch = apply(stringStartsWith, pattern, [
-      WILDCARD_SUBDOMAIN_PREFIX,
-    ])
-      ? apply(stringEndsWith, normalizedHost, [
-          apply(stringSlice, pattern, [WILDCARD_SUBDOMAIN_PREFIX.length - 1]),
-        ])
-      : normalizedHost === pattern;
-
-    if (isMatch) {
+    if (
+      matchesHostPattern({
+        host: normalizedHost,
+        pattern: allowedHostPatterns[index],
+      })
+    ) {
       return true;
     }
   }
@@ -93,7 +100,7 @@ const isDigitsOnly = (value) => {
 };
 
 // defineProperty, unlike assignment, ignores setters planted on Object or Array prototypes.
-const defineValue = (target, key, value) =>
+const defineValue = ({ target, key, value }) =>
   defineProperty(target, key, {
     value,
     writable: true,
@@ -106,7 +113,7 @@ const snapshotOptions = (options) => {
   const snapshot = objectCreate(null);
 
   for (const key in options) {
-    defineValue(snapshot, key, options[key]);
+    defineValue({ target: snapshot, key, value: options[key] });
   }
 
   return snapshot;
@@ -124,7 +131,7 @@ const getConnectTarget = (connectArguments) => {
   if (typeof firstArgument === 'object' && firstArgument !== null) {
     const options = snapshotOptions(firstArgument);
 
-    defineValue(effectiveArguments, 0, options);
+    defineValue({ target: effectiveArguments, key: 0, value: options });
 
     return {
       isSocketPath: typeof options.path === 'string',
@@ -147,7 +154,7 @@ const getConnectTarget = (connectArguments) => {
   };
 };
 
-const reportNotAllowed = (callback, error) => {
+const reportNotAllowed = ({ callback, error }) => {
   if (typeof callback === 'function') {
     processNextTick(() => callback(error));
 
@@ -191,10 +198,10 @@ const install = () => {
     (getLookup) =>
       function (...lookupArguments) {
         if (!isHostAllowed(lookupArguments[0])) {
-          return reportNotAllowed(
-            lookupArguments[lookupArguments.length - 1],
-            buildNotAllowedError(lookupArguments[0]),
-          );
+          return reportNotAllowed({
+            callback: lookupArguments[lookupArguments.length - 1],
+            error: buildNotAllowedError(lookupArguments[0]),
+          });
         }
 
         return apply(getLookup(), this, lookupArguments);
@@ -281,7 +288,7 @@ const install = () => {
               const callback = methodArguments[methodArguments.length - 1];
 
               return typeof callback === 'function'
-                ? reportNotAllowed(callback, error)
+                ? reportNotAllowed({ callback, error })
                 : PromiseReject(error);
             }
 
@@ -325,10 +332,14 @@ export const claimOutboundHostGuardOrThrow = () => {
       let length = 0;
 
       for (; length < hostPatterns.length; length++) {
-        defineValue(copiedHostPatterns, length, hostPatterns[length]);
+        defineValue({
+          target: copiedHostPatterns,
+          key: length,
+          value: hostPatterns[length],
+        });
       }
 
-      defineValue(copiedHostPatterns, 'length', length);
+      defineValue({ target: copiedHostPatterns, key: 'length', value: length });
 
       allowedHostPatterns = copiedHostPatterns;
     },
