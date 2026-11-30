@@ -54,7 +54,7 @@ const ADMIN_ROLE_TABLES = [
   },
 ] as const;
 
-@RegisteredWorkspaceCommand('2.66.0', 1795795170237)
+@RegisteredWorkspaceCommand('2.66.0', 1796032929828)
 @Command({
   name: 'upgrade:2-66:move-admin-role-to-workspace-custom-application',
   description:
