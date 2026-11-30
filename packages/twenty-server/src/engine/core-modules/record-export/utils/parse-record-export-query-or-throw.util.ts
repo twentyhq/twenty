@@ -1,7 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
 
 import { t } from '@lingui/core/macro';
-import { type DocumentNode, OperationTypeNode, parse } from 'graphql';
+import { type DocumentNode, Kind, OperationTypeNode, parse } from 'graphql';
 import { isDefined } from 'twenty-shared/utils';
 
 import {
@@ -87,6 +87,18 @@ export const parseRecordExportQueryOrThrow = ({
     operation,
     variables ?? {},
   );
+  // Direct execution skips validation, and an argument without its variable would silently drop
+  const missingVariableName = operation.variableDefinitions
+    ?.filter(({ type }) => type.kind === Kind.NON_NULL_TYPE)
+    .map(({ variable }) => variable.name.value)
+    .find((variableName) => !isDefined(variableValues[variableName]));
+
+  if (isDefined(missingVariableName)) {
+    throw new BadRequestException(
+      t`The export query needs a value for ${missingVariableName}.`,
+    );
+  }
+
   const args: unknown = extractArgumentsFromAst(
     field.arguments,
     variableValues,

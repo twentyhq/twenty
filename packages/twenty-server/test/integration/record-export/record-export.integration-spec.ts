@@ -761,13 +761,16 @@ describe('record export lifecycle (integration)', () => {
     });
 
     // Errors thrown while the subscription starts reach the SSE client as a bare 500
-    const buildContext = async (query: string) => {
+    const buildContext = async (
+      query: string,
+      variables?: Record<string, unknown>,
+    ) => {
       const workspace = await getAppProviderByClassName<CoreEntityCacheService>(
         'CoreEntityCacheService',
       ).get('workspaceEntity', SEED_APPLE_WORKSPACE_ID);
 
       return reader.buildContext({
-        parameters: { query },
+        parameters: { query, variables },
         authContext: buildSystemAuthContext({ workspace: workspace! }),
       });
     };
@@ -794,8 +797,25 @@ describe('record export lifecycle (integration)', () => {
         'query { companies { edges { node { people { edges { node { jobTitle } } } } } } }',
         'cannot be exported yet',
       ],
+      [
+        'a query without a required variable',
+        'query ($filter: PersonFilterInput!) { people(filter: $filter) { edges { node { id } } } }',
+        'needs a value for filter',
+      ],
     ])('rejects %s', async (_case, query, message) => {
       await expect(buildContext(query)).rejects.toThrow(message);
+    });
+
+    it('exports the fields of every aliased node selection', async () => {
+      const { columns } = await buildContext(
+        'query { people { edges { first: node { jobTitle } second: node { name { lastName } } } } }',
+      );
+
+      expect(columns.map(({ label }) => label)).toEqual([
+        'Id',
+        'Job Title',
+        'Name / Last Name',
+      ]);
     });
   });
 

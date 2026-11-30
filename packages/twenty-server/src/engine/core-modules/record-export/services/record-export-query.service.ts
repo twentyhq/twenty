@@ -103,11 +103,13 @@ export class RecordExportQueryService {
           workspaceId: authContext.workspace.id,
         },
       );
-    const nodeSelections =
-      fieldSelections
-        .find(({ fieldName }) => fieldName === 'edges')
-        ?.selections.find(({ fieldName }) => fieldName === 'node')
-        ?.selections ?? [];
+    // Aliases can select edges and node more than once
+    const nodeSelections = fieldSelections
+      .filter(({ fieldName }) => fieldName === 'edges')
+      .flatMap(({ selections }) =>
+        selections.filter(({ fieldName }) => fieldName === 'node'),
+      )
+      .flatMap(({ selections }) => selections);
     const columns = buildRecordExportColumns(
       this.buildExportFieldsFromSelectionOrThrow({
         selections: nodeSelections,
