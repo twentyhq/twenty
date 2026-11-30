@@ -64,7 +64,7 @@ export class LogicFunctionEntity
   @Column({ nullable: true, type: 'varchar' })
   description: string | null;
 
-  @Column({ nullable: false, default: LogicFunctionRuntime.NODE22 })
+  @Column({ nullable: false, default: LogicFunctionRuntime.NODE24 })
   runtime: LogicFunctionRuntime;
 
   @Column({ nullable: false, default: DEFAULT_LOGIC_FUNCTION_TIMEOUT_SECONDS })

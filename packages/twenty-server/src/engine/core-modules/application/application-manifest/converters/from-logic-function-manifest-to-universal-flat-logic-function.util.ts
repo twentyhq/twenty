@@ -82,7 +82,7 @@ export const fromLogicFunctionManifestToUniversalFlatLogicFunction = ({
     applicationUniversalIdentifier,
     name,
     description: logicFunctionManifest.description ?? null,
-    runtime: LogicFunctionRuntime.NODE22,
+    runtime: LogicFunctionRuntime.NODE24,
     timeoutSeconds: connectionFlowLogicFunctionUniversalIdentifiers.has(
       logicFunctionManifest.universalIdentifier,
     )

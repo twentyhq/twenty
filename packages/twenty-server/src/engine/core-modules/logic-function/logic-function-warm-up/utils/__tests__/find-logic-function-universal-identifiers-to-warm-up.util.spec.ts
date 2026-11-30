@@ -21,7 +21,7 @@ describe('findLogicFunctionUniversalIdentifiersToWarmUp', () => {
             builtHandlerPath: 'dist/created.mjs',
             handlerName: 'handler',
             description: null,
-            runtime: LogicFunctionRuntime.NODE22,
+            runtime: LogicFunctionRuntime.NODE24,
             timeoutSeconds: 300,
             jobFailureHandlerName: null,
             retryLimit: null,

@@ -39,7 +39,7 @@ export const buildUniversalFlatLogicFunctionToCreate = (
     universalIdentifier: input.universalIdentifier ?? v4(),
     name: input.name,
     description: input.description ?? null,
-    runtime: LogicFunctionRuntime.NODE22,
+    runtime: LogicFunctionRuntime.NODE24,
     timeoutSeconds: input.timeoutSeconds ?? 300,
     jobFailureHandlerName: input.jobFailureHandlerName ?? null,
     retryLimit: input.retryLimit ?? null,

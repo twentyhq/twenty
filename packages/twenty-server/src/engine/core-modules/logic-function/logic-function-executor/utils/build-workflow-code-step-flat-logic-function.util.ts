@@ -36,7 +36,7 @@ export const buildWorkflowCodeStepFlatLogicFunction = ({
     sourceHandlerPath: builtHandlerPath,
     builtHandlerPath,
     handlerName: 'main',
-    runtime: LogicFunctionRuntime.NODE22,
+    runtime: LogicFunctionRuntime.NODE24,
     timeoutSeconds: DEFAULT_LOGIC_FUNCTION_TIMEOUT_SECONDS,
     jobFailureHandlerName: null,
     retryLimit: null,
