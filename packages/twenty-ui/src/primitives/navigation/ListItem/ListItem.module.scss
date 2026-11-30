@@ -100,6 +100,17 @@
   text-overflow: ellipsis;
 }
 
+.root[data-content-full-width] .text {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+// .text clips the focus ring of a field inside it, so the row shows it.
+.root[data-content-full-width]:has(:focus-visible) {
+  outline: 2px solid var(--t-color-blue);
+  outline-offset: 1px;
+}
+
 .description {
   color: var(--t-font-color-light);
   min-inline-size: 0;
