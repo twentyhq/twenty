@@ -13,7 +13,7 @@ export const buildThreadMembersSection = (
       reference: formatRecordReference({
         objectNameSingular: 'workspaceMember',
         recordId: member.workspaceMemberId,
-        displayName: member.name.replace(/[\s[\]]+/g, ' ').trim(),
+        displayName: member.name,
       }),
     }));
   const unlistedCount = members.length - listedMembers.length;

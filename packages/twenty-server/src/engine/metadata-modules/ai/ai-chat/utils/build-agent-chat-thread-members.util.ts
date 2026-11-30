@@ -1,9 +1,11 @@
-import { isNonEmptyString } from '@sniptt/guards';
+import { isDefined } from 'twenty-shared/utils';
 import { getWorkspaceMemberNameOrEmail } from 'twenty-shared/workspace';
 
 import { type FlatWorkspaceMember } from 'src/engine/core-modules/user/types/flat-workspace-member.type';
+import { AGENT_CHAT_THREAD_MEMBER_NAME_MAX_LENGTH } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-thread-member-name-max-length.constant';
 import { type AgentChatThreadMember } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-thread-member.type';
 import { getAgentChatThreadMemberIds } from 'src/engine/metadata-modules/ai/ai-chat/utils/get-agent-chat-thread-member-ids.util';
+import { sanitizePromptContextLine } from 'src/utils/sanitize-prompt-context-line.util';
 
 export const buildAgentChatThreadMembers = ({
   thread,
@@ -16,9 +18,15 @@ export const buildAgentChatThreadMembers = ({
 }): AgentChatThreadMember[] =>
   getAgentChatThreadMemberIds(thread).flatMap((workspaceMemberId) => {
     const workspaceMember = workspaceMemberById[workspaceMemberId];
-    const name = workspaceMember
-      ? getWorkspaceMemberNameOrEmail(workspaceMember)
+    const name = isDefined(workspaceMember)
+      ? sanitizePromptContextLine({
+          value: getWorkspaceMemberNameOrEmail(workspaceMember)?.replace(
+            /[[\]<>]/g,
+            ' ',
+          ),
+          maxLength: AGENT_CHAT_THREAD_MEMBER_NAME_MAX_LENGTH,
+        })
       : null;
 
-    return isNonEmptyString(name) ? [{ workspaceMemberId, name }] : [];
+    return isDefined(name) ? [{ workspaceMemberId, name }] : [];
   });

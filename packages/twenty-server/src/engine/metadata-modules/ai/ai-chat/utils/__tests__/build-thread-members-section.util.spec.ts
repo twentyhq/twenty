@@ -3,16 +3,16 @@ import { buildThreadMembersSection } from 'src/engine/metadata-modules/ai/ai-cha
 const buildMembers = (count: number) =>
   Array.from({ length: count }, (_, index) => ({
     workspaceMemberId: `member-${index}`,
-    name: index === 1 ? 'Etienne [Ops]\nJouan' : `Member ${index}`,
+    name: `Member ${index}`,
   }));
 
 describe('buildThreadMembersSection', () => {
-  it('lists each member with a reference that a bracketed name cannot break', () => {
+  it('lists each member with their mention reference', () => {
     const section = buildThreadMembersSection(buildMembers(2));
 
     expect(section).toContain('2 workspace members are in this conversation.');
     expect(section).toContain(
-      '"reference":"[[record:workspaceMember:member-1:Etienne Ops Jouan]]"',
+      '"reference":"[[record:workspaceMember:member-1:Member 1]]"',
     );
     expect(section).not.toContain('more are not listed');
   });
