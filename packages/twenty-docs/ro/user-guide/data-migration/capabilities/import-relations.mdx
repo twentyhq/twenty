@@ -9,7 +9,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 Twenty acceptă importul relațiilor dintre obiecte în timpul importului CSV. Acest lucru vă permite să conectați înregistrări (de ex., să atașați Persoane la Companii) ca parte a migrării datelor.
 
-<Note>**În prezent acceptat pentru import**: Relații de tip unu-la-mulți care indică spre un singur tip de obiect pe fiecare parte (de ex., Persoane → Companii). Relațiile care indică către mai multe tipuri de obiecte nu sunt încă acceptate pentru import/export.</Note>
+<Note>**În prezent acceptat pentru import**: Relații de tip unu-la-mulți care indică spre un singur tip de obiect pe fiecare parte (de ex., Persoane → Companii). Relațiile care indică mai multe tipuri de obiecte nu sunt încă acceptate în import.</Note>
 
 ## Cum funcționează relațiile în Twenty
 
@@ -46,21 +46,14 @@ Aici, Proiectul se află pe partea „unu”. Mai multe înregistrări din obiec
 <img src="/images/user-guide/fields/one-to-many-morph.png" style={{width:'100%'}} />
 
 <Warning>
-**Limitare de import/export**: Relațiile care indică către mai multe tipuri de obiecte (cum ar fi Note → Persoane/Companii/Oportunități) nu sunt **încă acceptate** la importul sau exportul CSV.
+**Limitarea importurilor**: Relațiile care indică mai multe tipuri de obiecte (cum ar fi Notele → Persoane/Companii/Oportunități) sunt **încă nesuportate** în importul de CSV. Numai relațiile care indică un singur tip de obiect pot fi importate.
 
-* **Import**: Numai relațiile unu-la-mulți care indică spre un singur tip de obiect pe fiecare parte pot fi importate
-* **Export**: Coloanele pentru relațiile care indică către mai multe tipuri de obiecte sunt în prezent lăsate necompletate
-
-Această funcționalitate este în planul nostru de dezvoltare.
+Exportul le suportă: în partea "multe", ID-urile de înregistrare legate sunt exportate într-o coloană pe obiect țintă.
 </Warning>
 
 ### Ce nu este acceptat astăzi
 
-**Relațiile mulți-la-mulți** nu sunt încă disponibile. De exemplu, în prezent nu puteți crea o relație în care:
-
-* Multe Persoane sunt legate de multe Proiecte
-
-<Note>Multe relatii sunt planificate pentru H2 2026.</Note>
+**Multe până la multe relaţii** (de exemplu, multe persoane legate de multe proiecte) sunt construite cu un obiect de joncţiune şi nu pot fi importate direct. Importă înregistrările în obiectul de joncţiune în schimb. Vezi [Creează multe relații](/ro/user-guide/data-model/how-tos/create-many-to-many-relations).
 
 ## Asocierea înregistrărilor în timpul importului
 
@@ -82,7 +75,7 @@ Mai întâi, determinați care obiect se află pe partea „unu” și care pe p
 * Importați sau creați mai întâi înregistrările de pe partea „unu” (de ex., Companii)
 * Validați identificatorul lor unic. Acesta poate fi:
   * `id` (UUID-ul Twenty)
-  * Un câmp setat ca unic (de ex., `domain` pentru Companii sau un ID extern din sistemul dvs. anterior)
+  * Un câmp setat ca unic (de exemplu, **Nume de domeniu** pentru companii sau un ID extern din sistemul anterior)
 
 <Warning>Importul va eșua dacă se face referire la o înregistrare care nu există.</Warning>
 
@@ -123,18 +116,18 @@ Dacă nu există:
 
 ### Câmpuri unice disponibile pentru relații
 
-| Obiect                                     | Câmpuri unice disponibile                    |
-| ------------------------------------------ | -------------------------------------------- |
-| **Companii**                               | `id`, `domain`, orice câmp unic personalizat |
-| **Persoane**                               | `id`, `email`, orice câmp unic personalizat  |
-| **Membri ai spațiului de lucru**           | `id`, `email` (nu numele)                    |
-| **Alte obiecte standard și personalizate** | `id`, orice câmp marcat ca unic              |
+| Obiect                                     | Câmpuri unice disponibile                                      |
+| ------------------------------------------ | -------------------------------------------------------------- |
+| **Companii**                               | `id`, **Nume de domeniu**, orice câmp unic personalizat        |
+| **Persoane**                               | `id`, **Emails** (e-mail primar), orice câmp unic personalizat |
+| **Membri ai spațiului de lucru**           | `id`, **User Email** (nu nume)                                 |
+| **Alte obiecte standard și personalizate** | `id`, orice câmp marcat ca unic                                |
 
 <Note>**Conectarea la Membrii Workspace-ului**: Când relația indică către Membrii Workspace-ului (echipa dvs. care se autentifică în Twenty), referiți-vă la ei prin **adresa de email**, nu prin nume.</Note>
 
 <Note>Recomandăm folosirea `domain` pentru Companii și `email` pentru Persoane, deoarece acestea sunt ușor de citit și ușor de întreținut în foi de calcul.</Note>
 
-<Note>**Reamintire**: Înregistrările șterse soft (vizibile în Command Menu → See deleted records) se iau în calcul pentru criteriile de unicitate. Dacă importați o înregistrare cu aceeași valoare unică ca o înregistrare ștearsă, înregistrarea ștearsă va fi restaurată. Consultați [Constrângeri de unicitate](/ro/user-guide/data-migration/capabilities/uniqueness-constraints) pentru mai multe detalii.</Note>
+<Note>**Amintește-ți**: Înregistrările șterse software (vizibile în Meniul de Comandă → Vezi șterse [Object]) numără pe criterii de unicitate. Dacă importați o înregistrare cu aceeași valoare unică ca o înregistrare ștearsă, înregistrarea ștearsă va fi restaurată. Consultați [Constrângeri de unicitate](/ro/user-guide/data-migration/capabilities/uniqueness-constraints) pentru mai multe detalii.</Note>
 
 ## Regula ordinii de import
 
