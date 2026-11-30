@@ -4,12 +4,17 @@ import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { msg } from '@lingui/core/macro';
-import { assertUnreachable, isDefined } from 'twenty-shared/utils';
+import {
+  assertUnreachable,
+  isDefined,
+  isNonEmptyArray,
+} from 'twenty-shared/utils';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 import { In, Repository } from 'typeorm';
 
 import type Stripe from 'stripe';
 
+import { isInvoiceRetriesExhausted } from 'src/engine/core-modules/billing-webhook/utils/is-invoice-retries-exhausted.util';
 import { getDeletedStripeSubscriptionItemIdsFromStripeSubscriptionEvent } from 'src/engine/core-modules/billing-webhook/utils/get-deleted-stripe-subscription-item-ids-from-stripe-subscription-event.util';
 import { transformStripeSubscriptionEventToDatabaseCustomer } from 'src/engine/core-modules/billing-webhook/utils/transform-stripe-subscription-event-to-database-customer.util';
 import { transformStripeSubscriptionEventToDatabaseSubscriptionItem } from 'src/engine/core-modules/billing-webhook/utils/transform-stripe-subscription-event-to-database-subscription-item.util';
@@ -29,6 +34,7 @@ import { BillingApplicationSyncService } from 'src/engine/core-modules/billing/s
 import { BillingWebhookEvent } from 'src/engine/core-modules/billing/enums/billing-webhook-events.enum';
 import { BillingTrialExtensionService } from 'src/engine/core-modules/billing/services/billing-trial-extension.service';
 import { StripeCustomerService } from 'src/engine/core-modules/billing/stripe/services/stripe-customer.service';
+import { StripeInvoiceService } from 'src/engine/core-modules/billing/stripe/services/stripe-invoice.service';
 import { StripeSubscriptionScheduleService } from 'src/engine/core-modules/billing/stripe/services/stripe-subscription-schedule.service';
 import { StripeSubscriptionService } from 'src/engine/core-modules/billing/stripe/services/stripe-subscription.service';
 import { type SubscriptionWithSchedule } from 'src/engine/core-modules/billing/types/billing-subscription-with-schedule.type';
@@ -72,6 +78,7 @@ export class BillingWebhookSubscriptionService {
     private readonly workspaceService: WorkspaceService,
     private readonly stripeSubscriptionScheduleService: StripeSubscriptionScheduleService,
     private readonly stripeSubscriptionService: StripeSubscriptionService,
+    private readonly stripeInvoiceService: StripeInvoiceService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly cacheLockService: CacheLockService,
     private readonly billingTrialExtensionService: BillingTrialExtensionService,
@@ -231,63 +238,11 @@ export class BillingWebhookSubscriptionService {
       'currentBillingSubscription',
     ]);
 
-    const shouldSuspendWorkspace = allLiveSubscriptions.every(
-      (customerSubscription) =>
-        this.shouldSuspendWorkspace(customerSubscription),
-    );
-    const shouldReactivateWorkspace = allLiveSubscriptions.some(
-      (customerSubscription) =>
-        this.shouldReactivateWorkspace(customerSubscription),
-    );
-
-    if (shouldSuspendWorkspace) {
-      const refreshedWorkspace = await this.workspaceRepository.findOne({
-        where: { id: workspaceId },
-        withDeleted: true,
-      });
-
-      if (!isDefined(refreshedWorkspace)) {
-        throw new BillingException(
-          `Workspace not found on re-read for subscription event ${event.id} / workspaceId: ${workspaceId}`,
-          BillingExceptionCode.BILLING_SUBSCRIPTION_EVENT_WORKSPACE_NOT_FOUND,
-          {
-            userFriendlyMessage: msg`Workspace ${workspaceId} is not found.`,
-          },
-        );
-      }
-
-      if (!isDefined(refreshedWorkspace.deletedAt)) {
-        switch (refreshedWorkspace.activationStatus) {
-          case WorkspaceActivationStatus.PENDING_CREATION:
-            await this.workspaceService.deleteWorkspace(workspaceId, true);
-            break;
-          case WorkspaceActivationStatus.ACTIVE:
-            await this.workspaceService.suspendWorkspace(workspaceId);
-            break;
-          case WorkspaceActivationStatus.SUSPENDED:
-          case WorkspaceActivationStatus.CREATED:
-          case WorkspaceActivationStatus.ONGOING_CREATION:
-          case WorkspaceActivationStatus.INACTIVE:
-            break;
-          default:
-            assertUnreachable(refreshedWorkspace.activationStatus);
-        }
-      }
-    } else if (shouldReactivateWorkspace) {
-      const hasBeenReactivated =
-        await this.workspaceService.reactivateWorkspace(workspaceId);
-
-      if (hasBeenReactivated) {
-        await this.messageQueueService.add<CleanWorkspaceDeletionWarningUserVarsJobData>(
-          CleanWorkspaceDeletionWarningUserVarsJob.name,
-          { workspaceId },
-          {
-            workspaceId,
-            isWorkspaceJob: true,
-          },
-        );
-      }
-    }
+    await this.applyWorkspaceActivation({
+      workspaceId,
+      liveSubscriptions: allLiveSubscriptions,
+      eventId: event.id,
+    });
 
     await this.stripeCustomerService.updateCustomerMetadataWorkspaceId(
       String(data.object.customer),
@@ -345,7 +300,149 @@ export class BillingWebhookSubscriptionService {
     }
   }
 
-  shouldSuspendWorkspace(subscription: SubscriptionWithSchedule): boolean {
+  async syncWorkspaceActivation({
+    workspaceId,
+    stripeCustomerId,
+    eventId,
+  }: {
+    workspaceId: string;
+    stripeCustomerId: string;
+    eventId: string;
+  }) {
+    return await this.cacheLockService.withLock(
+      async () => {
+        const liveSubscriptions =
+          await this.stripeSubscriptionScheduleService.listCustomerNotEndedSubscriptionsWithSchedule(
+            stripeCustomerId,
+          );
+
+        if (!isNonEmptyArray(liveSubscriptions)) {
+          return;
+        }
+
+        await this.applyWorkspaceActivation({
+          workspaceId,
+          liveSubscriptions,
+          eventId,
+        });
+      },
+      buildBillingSubscriptionStateLockKey(stripeCustomerId),
+      BILLING_SUBSCRIPTION_STATE_LOCK_OPTIONS,
+    );
+  }
+
+  private async applyWorkspaceActivation({
+    workspaceId,
+    liveSubscriptions,
+    eventId,
+  }: {
+    workspaceId: string;
+    liveSubscriptions: SubscriptionWithSchedule[];
+    eventId: string;
+  }) {
+    const subscriptionIdsWithExhaustedInvoice =
+      await this.findSubscriptionIdsWithExhaustedInvoice(liveSubscriptions);
+
+    const shouldSuspendWorkspace = liveSubscriptions.every(
+      (customerSubscription) =>
+        this.shouldSuspendWorkspace(customerSubscription, {
+          hasExhaustedInvoice: subscriptionIdsWithExhaustedInvoice.has(
+            customerSubscription.id,
+          ),
+        }),
+    );
+    const shouldReactivateWorkspace = liveSubscriptions.some(
+      (customerSubscription) =>
+        this.shouldReactivateWorkspace(customerSubscription, {
+          hasExhaustedInvoice: subscriptionIdsWithExhaustedInvoice.has(
+            customerSubscription.id,
+          ),
+        }),
+    );
+
+    if (shouldSuspendWorkspace) {
+      const refreshedWorkspace = await this.workspaceRepository.findOne({
+        where: { id: workspaceId },
+        withDeleted: true,
+      });
+
+      if (!isDefined(refreshedWorkspace)) {
+        throw new BillingException(
+          `Workspace not found on re-read for subscription event ${eventId} / workspaceId: ${workspaceId}`,
+          BillingExceptionCode.BILLING_SUBSCRIPTION_EVENT_WORKSPACE_NOT_FOUND,
+          {
+            userFriendlyMessage: msg`Workspace ${workspaceId} is not found.`,
+          },
+        );
+      }
+
+      if (!isDefined(refreshedWorkspace.deletedAt)) {
+        switch (refreshedWorkspace.activationStatus) {
+          case WorkspaceActivationStatus.PENDING_CREATION:
+            await this.workspaceService.deleteWorkspace(workspaceId, true);
+            break;
+          case WorkspaceActivationStatus.ACTIVE:
+            await this.workspaceService.suspendWorkspace(workspaceId);
+            break;
+          case WorkspaceActivationStatus.SUSPENDED:
+          case WorkspaceActivationStatus.CREATED:
+          case WorkspaceActivationStatus.ONGOING_CREATION:
+          case WorkspaceActivationStatus.INACTIVE:
+            break;
+          default:
+            assertUnreachable(refreshedWorkspace.activationStatus);
+        }
+      }
+    } else if (shouldReactivateWorkspace) {
+      const hasBeenReactivated =
+        await this.workspaceService.reactivateWorkspace(workspaceId);
+
+      if (hasBeenReactivated) {
+        await this.messageQueueService.add<CleanWorkspaceDeletionWarningUserVarsJobData>(
+          CleanWorkspaceDeletionWarningUserVarsJob.name,
+          { workspaceId },
+          {
+            workspaceId,
+            isWorkspaceJob: true,
+          },
+        );
+      }
+    }
+  }
+
+  // Stripe only marks a subscription unpaid when its latest invoice runs out of
+  // retries, so an older unpaid invoice is invisible in the subscription status
+  private async findSubscriptionIdsWithExhaustedInvoice(
+    liveSubscriptions: SubscriptionWithSchedule[],
+  ): Promise<Set<string>> {
+    const subscriptionIds = new Set<string>();
+
+    for (const subscription of liveSubscriptions) {
+      if (
+        !WORKSPACE_ACTIVATING_SUBSCRIPTION_STATUSES.includes(
+          subscription.status as SubscriptionStatus,
+        ) &&
+        subscription.status !== SubscriptionStatus.PastDue
+      ) {
+        continue;
+      }
+
+      const openInvoices = await this.stripeInvoiceService.listOpenInvoices(
+        subscription.id,
+      );
+
+      if (openInvoices.some(isInvoiceRetriesExhausted)) {
+        subscriptionIds.add(subscription.id);
+      }
+    }
+
+    return subscriptionIds;
+  }
+
+  shouldSuspendWorkspace(
+    subscription: SubscriptionWithSchedule,
+    { hasExhaustedInvoice }: { hasExhaustedInvoice: boolean },
+  ): boolean {
     const status = subscription.status as SubscriptionStatus;
 
     const suspendedStatuses = [
@@ -353,7 +450,7 @@ export class BillingWebhookSubscriptionService {
       SubscriptionStatus.Unpaid,
     ];
 
-    if (suspendedStatuses.includes(status)) {
+    if (suspendedStatuses.includes(status) || hasExhaustedInvoice) {
       return true;
     }
 
@@ -373,10 +470,16 @@ export class BillingWebhookSubscriptionService {
     );
   }
 
-  shouldReactivateWorkspace(subscription: SubscriptionWithSchedule): boolean {
+  shouldReactivateWorkspace(
+    subscription: SubscriptionWithSchedule,
+    { hasExhaustedInvoice }: { hasExhaustedInvoice: boolean },
+  ): boolean {
     const status = subscription.status as SubscriptionStatus;
 
-    return WORKSPACE_ACTIVATING_SUBSCRIPTION_STATUSES.includes(status);
+    return (
+      WORKSPACE_ACTIVATING_SUBSCRIPTION_STATUSES.includes(status) &&
+      !hasExhaustedInvoice
+    );
   }
 
   async updateBillingSubscriptionItems(

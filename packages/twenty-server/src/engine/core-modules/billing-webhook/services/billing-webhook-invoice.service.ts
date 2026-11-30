@@ -11,6 +11,8 @@ import { EventLogEmitterService } from 'src/engine/core-modules/event-logs/emit/
 import { PAYMENT_RECEIVED_EVENT } from 'src/engine/core-modules/event-logs/emit/events/workspace-event/billing/payment-received';
 import { getCustomerIdFromInvoice } from 'src/engine/core-modules/billing-webhook/utils/get-customer-id-from-invoice.util';
 import { getSubscriptionIdFromInvoice } from 'src/engine/core-modules/billing-webhook/utils/get-subscription-id-from-invoice.util';
+import { isInvoiceRetriesExhausted } from 'src/engine/core-modules/billing-webhook/utils/is-invoice-retries-exhausted.util';
+import { BillingWebhookSubscriptionService } from 'src/engine/core-modules/billing-webhook/services/billing-webhook-subscription.service';
 import {
   BillingException,
   BillingExceptionCode,
@@ -65,16 +67,28 @@ export class BillingWebhookInvoiceService {
     private readonly stripeInvoiceService: StripeInvoiceService,
     private readonly eventLogEmitterService: EventLogEmitterService,
     private readonly billingSeatService: BillingSeatService,
+    private readonly billingWebhookSubscriptionService: BillingWebhookSubscriptionService,
     @InjectMessageQueue(MessageQueue.billingQueue)
     private readonly billingMessageQueueService: MessageQueueService,
   ) {}
 
   async processStripeEvent(
-    event: Stripe.InvoicePaidEvent | Stripe.InvoiceFinalizedEvent,
+    event:
+      | Stripe.InvoicePaidEvent
+      | Stripe.InvoiceFinalizedEvent
+      | Stripe.InvoicePaymentFailedEvent,
   ) {
     if (event.type === BillingWebhookEvent.INVOICE_PAID) {
       return this.processInvoicePaid(
         event.data as Stripe.InvoicePaidEvent.Data,
+        event.id,
+      );
+    }
+
+    if (event.type === BillingWebhookEvent.INVOICE_PAYMENT_FAILED) {
+      return this.processInvoicePaymentFailed(
+        event.data as Stripe.InvoicePaymentFailedEvent.Data,
+        event.id,
       );
     }
 
@@ -242,7 +256,41 @@ export class BillingWebhookInvoiceService {
     });
   }
 
-  private async processInvoicePaid(data: Stripe.InvoicePaidEvent.Data) {
+  private async processInvoicePaymentFailed(
+    data: Stripe.InvoicePaymentFailedEvent.Data,
+    eventId: string,
+  ) {
+    const stripeCustomerId = getCustomerIdFromInvoice(data.object);
+
+    if (
+      !isInvoiceRetriesExhausted(data.object) ||
+      !isDefined(getSubscriptionIdFromInvoice(data.object)) ||
+      !isDefined(stripeCustomerId)
+    ) {
+      return;
+    }
+
+    const billingCustomer = await this.billingCustomerRepository.findOne({
+      where: { stripeCustomerId },
+    });
+
+    if (!isDefined(billingCustomer)) {
+      return;
+    }
+
+    await this.billingWebhookSubscriptionService.syncWorkspaceActivation({
+      workspaceId: billingCustomer.workspaceId,
+      stripeCustomerId,
+      eventId,
+    });
+
+    return { stripeInvoiceId: data.object.id };
+  }
+
+  private async processInvoicePaid(
+    data: Stripe.InvoicePaidEvent.Data,
+    eventId: string,
+  ) {
     if (isCreditTopUpInvoice(data.object)) {
       return this.processCreditTopUpInvoicePaid(data.object);
     }
@@ -273,7 +321,7 @@ export class BillingWebhookInvoiceService {
     });
 
     if (isDefined(billingCustomer)) {
-      await this.delaySuspendedWorkspaceCleanup(billingCustomer);
+      await this.recoverSuspendedWorkspace({ billingCustomer, eventId });
 
       void this.eventLogEmitterService
         .createContext({ workspaceId: billingCustomer.workspaceId })
@@ -330,9 +378,13 @@ export class BillingWebhookInvoiceService {
     }
   }
 
-  private async delaySuspendedWorkspaceCleanup(
-    billingCustomer: BillingCustomerEntity,
-  ): Promise<void> {
+  private async recoverSuspendedWorkspace({
+    billingCustomer,
+    eventId,
+  }: {
+    billingCustomer: BillingCustomerEntity;
+    eventId: string;
+  }): Promise<void> {
     const workspace = await this.workspaceRepository.findOne({
       where: {
         id: billingCustomer.workspaceId,
@@ -346,6 +398,13 @@ export class BillingWebhookInvoiceService {
 
     await this.workspaceRepository.update(workspace.id, {
       suspendedAt: new Date(),
+    });
+
+    // Paying an overdue invoice of an active subscription emits no subscription event
+    await this.billingWebhookSubscriptionService.syncWorkspaceActivation({
+      workspaceId: workspace.id,
+      stripeCustomerId: billingCustomer.stripeCustomerId,
+      eventId,
     });
   }
 }

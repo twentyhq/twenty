@@ -41,6 +41,18 @@ export class StripeInvoiceService {
     return invoices.data;
   }
 
+  async listOpenInvoices(
+    stripeSubscriptionId: string,
+  ): Promise<Stripe.Invoice[]> {
+    return this.stripe.invoices
+      .list({
+        subscription: stripeSubscriptionId,
+        status: 'open',
+        limit: 100,
+      })
+      .autoPagingToArray({ limit: 1000 });
+  }
+
   async finalizeInvoice(invoiceId: string): Promise<Stripe.Invoice> {
     return this.stripe.invoices.finalizeInvoice(invoiceId, {
       auto_advance: true,

@@ -120,6 +120,7 @@ export class BillingWebhookController {
 
       case BillingWebhookEvent.INVOICE_FINALIZED:
       case BillingWebhookEvent.INVOICE_PAID:
+      case BillingWebhookEvent.INVOICE_PAYMENT_FAILED:
         return await this.billingWebhookInvoiceService.processStripeEvent(
           event,
         );
