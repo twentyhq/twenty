@@ -1231,7 +1231,7 @@ export default {
                 577
             ],
             "primaryPublicDomainId": [
-                573
+                577
             ],
             "requestedIframeMediaPermissions": [
                 335
@@ -9406,7 +9406,7 @@ export default {
                 }
             ],
             "setApplicationPrimaryPublicDomain": [
-                458,
+                461,
                 {
                     "applicationId": [
                         4,
