@@ -6,6 +6,7 @@ import {
   type CreateFunctionCommandInput,
   DeleteFunctionCommand,
   type GetFunctionCommandOutput,
+  ResourceConflictException,
   ResourceNotFoundException,
   TagResourceCommand,
   UpdateFunctionCodeCommand,
@@ -64,7 +65,7 @@ export class LambdaExecutorManagerService {
   constructor(
     private readonly options: Pick<
       LambdaDriverOptions,
-      'lambdaRole' | 'resourceTags'
+      'lambdaRole' | 'resourceTags' | 'exceptionHandlerService'
     >,
     private readonly awsClient: LambdaAwsClientService,
     private readonly layerManager: LambdaLayerManagerService,
@@ -354,6 +355,18 @@ export class LambdaExecutorManagerService {
       this.logger.warn(
         `Function ${flatLogicFunction.id} stays on its previous runtime: ${error instanceof Error ? error.message : String(error)}`,
       );
+
+      const isRetriedLater =
+        error instanceof ResourceConflictException ||
+        (error instanceof LogicFunctionException &&
+          error.code ===
+            LogicFunctionExceptionCode.LOGIC_FUNCTION_RATE_LIMITED);
+
+      if (!isRetriedLater) {
+        this.options.exceptionHandlerService.captureExceptions([error], {
+          workspace: { id: flatLogicFunction.workspaceId },
+        });
+      }
     }
   }
 
