@@ -5165,6 +5165,7 @@ export type MutationSetAppMessageThreadReadStateArgs = {
   input: SetAppMessageThreadReadStateInput;
 };
 
+
 export type MutationSetApplicationPrimaryPublicDomainArgs = {
   applicationId: Scalars['String']['input'];
   publicDomainId: Scalars['String']['input'];
