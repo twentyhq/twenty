@@ -191,6 +191,14 @@ describe('getSettingsSearchDestinations', () => {
           objectNamePlural: 'pets',
         },
         {
+          id: 'settings-search-/settings/objects/pets#settings/validation-rules',
+          path: '/settings/objects/pets#settings/validation-rules',
+          title: 'Validation rules',
+          breadcrumbs: ['Workspace', 'Data model', 'Pets', 'Settings'],
+          keywords: ['Pet'],
+          objectNamePlural: 'pets',
+        },
+        {
           id: 'settings-search-/settings/objects/people/object-translations',
           path: '/settings/objects/people/object-translations',
           title: 'Translations',
@@ -206,6 +214,8 @@ describe('getSettingsSearchDestinations', () => {
     ['usage limit', '/settings/billing/limits'],
     ['roles', '/settings/members#roles'],
     ['companies', '/settings/objects/companies#fields'],
+    ['person validation', '/settings/objects/people#settings/validation-rules'],
+    ['people relations', '/settings/objects/people#fields/relations'],
     ['people layout', '/settings/objects/people#layout'],
     ['people translation', '/settings/objects/people/object-translations'],
     ['person translation', '/settings/objects/people/object-translations'],
@@ -221,6 +231,20 @@ describe('getSettingsSearchDestinations', () => {
 
     expect(paths).toContain('/settings/objects/people#layout');
     expect(paths).not.toContain('/settings/objects/dashboards#layout');
+  });
+
+  it('applies the section permission on top of its tab', () => {
+    const getPaths = (permissionFlagMap: typeof ALL_PERMISSIONS) =>
+      getDestinations({ ...FULL_AVAILABILITY, permissionFlagMap }).map(
+        ({ path }) => path,
+      );
+
+    expect(getPaths(ALL_PERMISSIONS)).toContain(
+      '/settings/objects/people#settings/related-records',
+    );
+    expect(
+      getPaths({ ...ALL_PERMISSIONS, [PermissionFlagType.ROLES]: false }),
+    ).not.toContain('/settings/objects/people#settings/related-records');
   });
 
   it('applies the tab feature flag on top of the page guard', () => {

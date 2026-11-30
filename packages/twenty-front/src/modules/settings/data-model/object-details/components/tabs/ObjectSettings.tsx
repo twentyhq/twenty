@@ -1,3 +1,5 @@
+import { SettingsSectionAnchor } from '@/settings/components/SettingsSectionAnchor';
+import { SETTINGS_OBJECT_DETAIL_SECTION_IDS } from '@/settings/data-model/object-details/constants/SettingsObjectDetailSectionIds';
 import { isDDLLockedState } from '@/client-config/states/isDDLLockedState';
 import { useDeleteOneObjectMetadataItem } from '@/object-metadata/hooks/useDeleteOneObjectMetadataItem';
 import { useGetIsMetadataItemCustom } from '@/object-metadata/hooks/useGetIsMetadataItemCustom';
@@ -160,46 +162,54 @@ export const ObjectSettings = ({
         />
       </Section.Root>
       {hasRolesPermission && !objectMetadataItem.isRemote && (
-        <Section.Root>
-          <Section.Header
-            title={t`Related records`}
-            description={t`Records reached through these relations follow access to ${objectLabel}.`}
-            actions={
-              <OrganizationAdornment
-                tooltipContent={
-                  hasRelatedRecordPathsEntitlement
-                    ? undefined
-                    : t`Upgrade to Organization to change related records`
-                }
-              />
-            }
-          />
-          <SettingsObjectRelatedRecordPathsSection
-            objectMetadataItem={objectMetadataItem}
-            isReadOnly={isDDLLocked || !hasRelatedRecordPathsEntitlement}
-          />
-        </Section.Root>
+        <SettingsSectionAnchor
+          sectionId={SETTINGS_OBJECT_DETAIL_SECTION_IDS.RELATED_RECORDS}
+        >
+          <Section.Root>
+            <Section.Header
+              title={t`Related records`}
+              description={t`Records reached through these relations follow access to ${objectLabel}.`}
+              actions={
+                <OrganizationAdornment
+                  tooltipContent={
+                    hasRelatedRecordPathsEntitlement
+                      ? undefined
+                      : t`Upgrade to Organization to change related records`
+                  }
+                />
+              }
+            />
+            <SettingsObjectRelatedRecordPathsSection
+              objectMetadataItem={objectMetadataItem}
+              isReadOnly={isDDLLocked || !hasRelatedRecordPathsEntitlement}
+            />
+          </Section.Root>
+        </SettingsSectionAnchor>
       )}
       {!objectMetadataItem.isRemote && !objectMetadataItem.isSystem && (
-        <Section.Root>
-          <Section.Header
-            title={t`Validation rules`}
-            description={t`Block records that break your rules, like an opportunity marked Won with no amount. Checked on every save.`}
-            actions={<OrganizationAdornment />}
-          />
-          {hasValidationRulesEntitlement ? (
-            <SettingsObjectValidationRulesSection
-              objectMetadataItem={objectMetadataItem}
-              isReadOnly={isReadOnly}
+        <SettingsSectionAnchor
+          sectionId={SETTINGS_OBJECT_DETAIL_SECTION_IDS.VALIDATION_RULES}
+        >
+          <Section.Root>
+            <Section.Header
+              title={t`Validation rules`}
+              description={t`Block records that break your rules, like an opportunity marked Won with no amount. Checked on every save.`}
+              actions={<OrganizationAdornment />}
             />
-          ) : (
-            <SettingsEnterpriseFeatureGateCard
-              title={t`Organization feature`}
-              description={t`Upgrade to Organization to set validation rules.`}
-              buttonTitle={t`Activate`}
-            />
-          )}
-        </Section.Root>
+            {hasValidationRulesEntitlement ? (
+              <SettingsObjectValidationRulesSection
+                objectMetadataItem={objectMetadataItem}
+                isReadOnly={isReadOnly}
+              />
+            ) : (
+              <SettingsEnterpriseFeatureGateCard
+                title={t`Organization feature`}
+                description={t`Upgrade to Organization to set validation rules.`}
+                buttonTitle={t`Activate`}
+              />
+            )}
+          </Section.Root>
+        </SettingsSectionAnchor>
       )}
       <Section.Root>
         <Section.Header

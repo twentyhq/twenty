@@ -1,3 +1,5 @@
+import { SettingsSectionAnchor } from '@/settings/components/SettingsSectionAnchor';
+import { SETTINGS_OBJECT_DETAIL_SECTION_IDS } from '@/settings/data-model/object-details/constants/SettingsObjectDetailSectionIds';
 import { NavigationButton } from '@/ui/input/components/NavigationButton';
 
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
@@ -52,29 +54,33 @@ export const ObjectFields = ({ objectMetadataItem }: ObjectFieldsProps) => {
   return (
     <StyledContentContainer>
       {hasRelations && (
-        <Section.Root>
-          <Section.Header
-            title={t`Relations`}
-            description={t`Relation between this object and other objects`}
-          />
-          <SettingsObjectRelationsTable
-            objectMetadataItem={objectMetadataItem}
-          />
-          <StyledButtonContainer>
-            {!readonly && (
-              <NavigationButton
-                to={getSettingsPath(
-                  SettingsPath.ObjectNewFieldConfigure,
-                  { objectNamePlural: objectMetadataItem.namePlural },
-                  { fieldType: FieldMetadataType.MORPH_RELATION },
-                )}
-                startIcon={<IconPlus />}
-                size="sm"
-                variant="outline"
-              >{t`Add relation`}</NavigationButton>
-            )}
-          </StyledButtonContainer>
-        </Section.Root>
+        <SettingsSectionAnchor
+          sectionId={SETTINGS_OBJECT_DETAIL_SECTION_IDS.RELATIONS}
+        >
+          <Section.Root>
+            <Section.Header
+              title={t`Relations`}
+              description={t`Relation between this object and other objects`}
+            />
+            <SettingsObjectRelationsTable
+              objectMetadataItem={objectMetadataItem}
+            />
+            <StyledButtonContainer>
+              {!readonly && (
+                <NavigationButton
+                  to={getSettingsPath(
+                    SettingsPath.ObjectNewFieldConfigure,
+                    { objectNamePlural: objectMetadataItem.namePlural },
+                    { fieldType: FieldMetadataType.MORPH_RELATION },
+                  )}
+                  startIcon={<IconPlus />}
+                  size="sm"
+                  variant="outline"
+                >{t`Add relation`}</NavigationButton>
+              )}
+            </StyledButtonContainer>
+          </Section.Root>
+        </SettingsSectionAnchor>
       )}
       <Section.Root>
         <Section.Header
