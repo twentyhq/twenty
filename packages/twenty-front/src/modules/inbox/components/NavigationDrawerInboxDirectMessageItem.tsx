@@ -13,6 +13,7 @@ import { useLingui } from '@lingui/react/macro';
 import { useId } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { Avatar } from 'twenty-ui/primitives/data-display';
+import { useIsMobile } from 'twenty-ui/utilities';
 
 const StyledUnreadMessageCount = styled.span`
   display: flex;
@@ -51,6 +52,7 @@ export const NavigationDrawerInboxDirectMessageItem = ({
     aiChatThreadRecordFamilySelector,
     directMessage.threadId,
   );
+  const isMobile = useIsMobile();
   const actionsInstanceId = useId();
   const isDropdownOpen = useAtomComponentStateValue(
     isDropdownOpenComponentState,
@@ -100,7 +102,7 @@ export const NavigationDrawerInboxDirectMessageItem = ({
               <NavigationDrawerInboxCountBadge count={unreadMessageCount} />
             </StyledUnreadMessageCount>
             {isDefined(actions) && (
-              <StyledActions data-visible={isDropdownOpen}>
+              <StyledActions data-visible={isDropdownOpen || isMobile}>
                 {actions}
               </StyledActions>
             )}
