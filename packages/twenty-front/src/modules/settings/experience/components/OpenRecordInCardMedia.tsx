@@ -2,8 +2,14 @@ import { styled } from '@linaria/react';
 import { IconArrowsDiagonal, IconUserCircle } from 'twenty-ui/icon';
 import { themeCssVariables } from 'twenty-ui/theme';
 
+type OpenRecordInCardMediaType =
+  | 'member-preference'
+  | 'side-panel'
+  | 'full-page'
+  | 'split-view';
+
 type OpenRecordInCardMediaProps = {
-  type: 'member-preference' | 'side-panel' | 'full-page';
+  type: OpenRecordInCardMediaType;
 };
 
 const StyledPreviewFrame = styled.div`
@@ -81,12 +87,48 @@ const StyledFullPage = styled.div`
   min-height: 0;
 `;
 
+const StyledSplitViewList = styled.div`
+  background-color: ${themeCssVariables.border.color.medium};
+  border-radius: 1px;
+  width: 8px;
+`;
+
+const StyledSplitViewRecord = styled.div`
+  background-color: ${themeCssVariables.accent.accent7};
+  border-radius: 1px;
+  flex: 1;
+`;
+
 const SidePanelPreview = () => (
   <StyledSidePanelPreview>
     <StyledSidePanelContent />
     <StyledSidePanel />
   </StyledSidePanelPreview>
 );
+
+const OpenRecordInPreview = ({
+  type,
+}: {
+  type: Exclude<OpenRecordInCardMediaType, 'member-preference'>;
+}) => {
+  switch (type) {
+    case 'side-panel':
+      return <SidePanelPreview />;
+    case 'split-view':
+      return (
+        <StyledSidePanelPreview>
+          <StyledSplitViewList />
+          <StyledSplitViewRecord />
+        </StyledSidePanelPreview>
+      );
+    case 'full-page':
+      return (
+        <StyledFullPage>
+          <IconArrowsDiagonal size={14} />
+        </StyledFullPage>
+      );
+  }
+};
 
 export const OpenRecordInCardMedia = ({ type }: OpenRecordInCardMediaProps) => {
   if (type === 'member-preference') {
@@ -106,13 +148,7 @@ export const OpenRecordInCardMedia = ({ type }: OpenRecordInCardMediaProps) => {
   return (
     <StyledPreviewFrame>
       <StyledPreviewCanvas>
-        {type === 'side-panel' ? (
-          <SidePanelPreview />
-        ) : (
-          <StyledFullPage>
-            <IconArrowsDiagonal size={14} />
-          </StyledFullPage>
-        )}
+        <OpenRecordInPreview type={type} />
       </StyledPreviewCanvas>
     </StyledPreviewFrame>
   );
