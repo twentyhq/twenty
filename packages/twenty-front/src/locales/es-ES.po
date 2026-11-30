@@ -22735,6 +22735,11 @@ msgstr "Abrir un editor de correo electrónico para editar la configuración del
 msgid "Open an email editor to edit the page style."
 msgstr "Abre un editor de correo electrónico para editar el estilo de la página."
 
+#. js-lingui-id: JUmUGI
+#: src/pages/settings/applications/tabs/SettingsApplicationDetailGeneralTab.tsx
+msgid "Open app preferences"
+msgstr ""
+
 #. js-lingui-id: JG4LoU
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldOnClickActionForm.tsx
 msgid "Open as link"
@@ -22893,6 +22898,11 @@ msgstr "Abre la integración oficial de ChatGPT de Twenty para tu espacio de tra
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "Open webhook settings"
 msgstr "Abrir la configuración del webhook"
+
+#. js-lingui-id: oL8AXI
+#: src/modules/settings/app-preferences/components/SettingsAppPreferencesGeneralTab.tsx
+msgid "Open workspace settings"
+msgstr ""
 
 #. js-lingui-id: OV5wZZ
 #: src/modules/getting-started/components/GettingStartedOpenedSection.tsx

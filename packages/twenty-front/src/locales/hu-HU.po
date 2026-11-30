@@ -22735,6 +22735,11 @@ msgstr "Nyissa meg az e-mail szerkesztőt a blokk beállításainak szerkesztés
 msgid "Open an email editor to edit the page style."
 msgstr "Nyissa meg az e-mail-szerkesztőt az oldalstílus szerkesztéséhez."
 
+#. js-lingui-id: JUmUGI
+#: src/pages/settings/applications/tabs/SettingsApplicationDetailGeneralTab.tsx
+msgid "Open app preferences"
+msgstr ""
+
 #. js-lingui-id: JG4LoU
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldOnClickActionForm.tsx
 msgid "Open as link"
@@ -22893,6 +22898,11 @@ msgstr "Nyissa meg a Twenty hivatalos ChatGPT integrációját a munkaterületé
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "Open webhook settings"
 msgstr "Webhook beállításainak megnyitása"
+
+#. js-lingui-id: oL8AXI
+#: src/modules/settings/app-preferences/components/SettingsAppPreferencesGeneralTab.tsx
+msgid "Open workspace settings"
+msgstr ""
 
 #. js-lingui-id: OV5wZZ
 #: src/modules/getting-started/components/GettingStartedOpenedSection.tsx
