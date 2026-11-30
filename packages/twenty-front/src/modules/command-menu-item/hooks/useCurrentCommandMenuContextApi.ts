@@ -38,6 +38,7 @@ import { isNonEmptyArray } from '@sniptt/guards';
 import { useAtomValue } from 'jotai';
 import {
   ContextStorePageType,
+  DEPRECATED_COMMAND_MENU_CORE_OBJECT_NAME_ALIAS,
   type CommandMenuContextApi,
 } from 'twenty-shared/types';
 import { isDefined, resolveObjectMetadataLabel } from 'twenty-shared/utils';
@@ -247,7 +248,10 @@ export const useCurrentCommandMenuContextApi = (): CommandMenuContextApi => {
     objectMetadataLabel,
     nativePageKey: contextStoreCurrentNativePageKey,
     coreObjectName:
-      contextStoreCurrentNativePageKey === 'workflows' ? 'workflow' : null,
+      contextStoreCurrentNativePageKey ===
+      DEPRECATED_COMMAND_MENU_CORE_OBJECT_NAME_ALIAS.nativePageKey
+        ? DEPRECATED_COMMAND_MENU_CORE_OBJECT_NAME_ALIAS.coreObjectName
+        : null,
     // Record pages keep the object's last visited view in the context store
     currentView:
       pageType === ContextStorePageType.Index && isDefined(currentView)

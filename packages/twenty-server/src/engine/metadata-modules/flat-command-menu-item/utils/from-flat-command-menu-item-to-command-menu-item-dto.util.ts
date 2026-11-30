@@ -1,3 +1,5 @@
+import { DEPRECATED_COMMAND_MENU_CORE_OBJECT_NAME_ALIAS } from 'twenty-shared/types';
+
 import { type CommandMenuItemDTO } from 'src/engine/metadata-modules/command-menu-item/dtos/command-menu-item.dto';
 import { isObjectMetadataCommandMenuItemPayload } from 'src/engine/metadata-modules/command-menu-item/utils/is-object-metadata-command-menu-item-payload.util';
 import { type FlatCommandMenuItem } from 'src/engine/metadata-modules/flat-command-menu-item/types/flat-command-menu-item.type';
@@ -42,8 +44,9 @@ export const fromFlatCommandMenuItemToCommandMenuItemDto = (
     availabilityNativePageKey:
       effectiveFlatCommandMenuItem.availabilityNativePageKey ?? null,
     availabilityCoreObjectName:
-      effectiveFlatCommandMenuItem.availabilityNativePageKey === 'workflows'
-        ? 'workflow'
+      effectiveFlatCommandMenuItem.availabilityNativePageKey ===
+      DEPRECATED_COMMAND_MENU_CORE_OBJECT_NAME_ALIAS.nativePageKey
+        ? DEPRECATED_COMMAND_MENU_CORE_OBJECT_NAME_ALIAS.coreObjectName
         : null,
     navigationTargetObjectMetadataId:
       effectiveFlatCommandMenuItem.navigationTargetObjectMetadataId ??

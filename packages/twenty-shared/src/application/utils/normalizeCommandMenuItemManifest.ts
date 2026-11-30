@@ -1,4 +1,5 @@
 import { type CommandMenuItemManifest } from '@/application/frontComponentManifestType';
+import { DEPRECATED_COMMAND_MENU_CORE_OBJECT_NAME_ALIAS } from '@/types/DeprecatedCommandMenuCoreObjectNameAlias';
 import { isDefined } from '@/utils/validation/isDefined';
 
 // TODO(@thomtrp): remove with availabilityCoreObjectName once published apps no longer send it
@@ -15,13 +16,15 @@ export const normalizeCommandMenuItemManifest = <
 
   if (
     isDefined(commandMenuItemManifest.availabilityNativePageKey) ||
-    availabilityCoreObjectName !== 'workflow'
+    availabilityCoreObjectName !==
+      DEPRECATED_COMMAND_MENU_CORE_OBJECT_NAME_ALIAS.coreObjectName
   ) {
     return manifestWithoutCoreObjectName;
   }
 
   return {
     ...manifestWithoutCoreObjectName,
-    availabilityNativePageKey: 'workflows',
+    availabilityNativePageKey:
+      DEPRECATED_COMMAND_MENU_CORE_OBJECT_NAME_ALIAS.nativePageKey,
   };
 };

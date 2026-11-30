@@ -202,18 +202,24 @@ export class FlatCommandMenuItemValidatorService {
       validationResult,
     });
 
-    this.validateAvailabilityTarget({
-      availabilityObjectMetadataUniversalIdentifier:
-        flatEntityUpdate.availabilityObjectMetadataUniversalIdentifier !==
-        undefined
-          ? flatEntityUpdate.availabilityObjectMetadataUniversalIdentifier
-          : fromFlatCommandMenuItem.availabilityObjectMetadataUniversalIdentifier,
-      availabilityNativePageKey:
-        flatEntityUpdate.availabilityNativePageKey !== undefined
-          ? flatEntityUpdate.availabilityNativePageKey
-          : fromFlatCommandMenuItem.availabilityNativePageKey,
-      validationResult,
-    });
+    const isAvailabilityTargetUpdated =
+      flatEntityUpdate.availabilityObjectMetadataUniversalIdentifier !==
+        undefined || flatEntityUpdate.availabilityNativePageKey !== undefined;
+
+    if (isAvailabilityTargetUpdated) {
+      this.validateAvailabilityTarget({
+        availabilityObjectMetadataUniversalIdentifier:
+          flatEntityUpdate.availabilityObjectMetadataUniversalIdentifier !==
+          undefined
+            ? flatEntityUpdate.availabilityObjectMetadataUniversalIdentifier
+            : fromFlatCommandMenuItem.availabilityObjectMetadataUniversalIdentifier,
+        availabilityNativePageKey:
+          flatEntityUpdate.availabilityNativePageKey !== undefined
+            ? flatEntityUpdate.availabilityNativePageKey
+            : fromFlatCommandMenuItem.availabilityNativePageKey,
+        validationResult,
+      });
+    }
 
     return validationResult;
   }

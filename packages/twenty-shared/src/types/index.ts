@@ -80,6 +80,7 @@ export type { ConnectedAccountEmailFields } from './ConnectedAccountEmailFields'
 export { ConnectedAccountProvider } from './ConnectedAccountProvider';
 export { ContextStorePageType } from './ContextStorePageType';
 export { CrudOperationType } from './CrudOperationType';
+export { DEPRECATED_COMMAND_MENU_CORE_OBJECT_NAME_ALIAS } from './DeprecatedCommandMenuCoreObjectNameAlias';
 export type { EmailAttachment } from './EmailAttachment';
 export type { EmailConnectionParameters } from './EmailConnectionParameters';
 export { EmailOperation } from './EmailOperation';

@@ -1,5 +1,8 @@
 import { msg } from '@lingui/core/macro';
-import { type NativePageKey } from 'twenty-shared/types';
+import {
+  DEPRECATED_COMMAND_MENU_CORE_OBJECT_NAME_ALIAS,
+  type NativePageKey,
+} from 'twenty-shared/types';
 
 import {
   CommandMenuItemException,
@@ -22,7 +25,10 @@ export const resolveCommandMenuItemAvailabilityNativePageKeyAlias = <
   }
 
   const aliasedNativePageKey =
-    availabilityCoreObjectName === 'workflow' ? 'workflows' : null;
+    availabilityCoreObjectName ===
+    DEPRECATED_COMMAND_MENU_CORE_OBJECT_NAME_ALIAS.coreObjectName
+      ? DEPRECATED_COMMAND_MENU_CORE_OBJECT_NAME_ALIAS.nativePageKey
+      : null;
 
   if (
     inputWithoutCoreObjectName.availabilityNativePageKey !== undefined &&
