@@ -129,7 +129,7 @@ export const CommandMenuContextProviderWithWorkflowEnrichment = ({
         selectedRecords: enrichedSelectedRecords,
       }}
       isInPreviewMode={isInPreviewMode}
-      allowedRecordSelectionEngineComponentKeys={
+      allowedRecordSelectionCommands={
         isDefined(readOnlyVersionIdOnScreen)
           ? CORE_WORKFLOW_VERSION_LIFECYCLE_ENGINE_COMPONENT_KEYS
           : undefined

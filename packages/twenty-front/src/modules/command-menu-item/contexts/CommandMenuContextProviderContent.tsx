@@ -64,7 +64,7 @@ type CommandMenuContextProviderContentProps = {
   children: React.ReactNode;
   commandMenuContextApi: CommandMenuContextApi;
   isInPreviewMode: boolean;
-  allowedRecordSelectionEngineComponentKeys?: EngineComponentKey[];
+  allowedRecordSelectionCommands?: EngineComponentKey[];
 };
 
 export const CommandMenuContextProviderContent = ({
@@ -73,7 +73,7 @@ export const CommandMenuContextProviderContent = ({
   children,
   commandMenuContextApi,
   isInPreviewMode,
-  allowedRecordSelectionEngineComponentKeys,
+  allowedRecordSelectionCommands,
 }: CommandMenuContextProviderContentProps) => {
   const isCoreWorkflow = commandMenuContextApi.coreObjectName === 'workflow';
   const isCoreWorkflowIndex =
@@ -137,12 +137,10 @@ export const CommandMenuContextProviderContent = ({
       )
       .filter(
         (item) =>
-          !isDefined(allowedRecordSelectionEngineComponentKeys) ||
+          !isDefined(allowedRecordSelectionCommands) ||
           item.availabilityType !==
             CommandMenuItemAvailabilityType.RECORD_SELECTION ||
-          allowedRecordSelectionEngineComponentKeys.includes(
-            item.engineComponentKey,
-          ),
+          allowedRecordSelectionCommands.includes(item.engineComponentKey),
       )
       .filter(
         (item) =>
@@ -206,7 +204,7 @@ export const CommandMenuContextProviderContent = ({
     isInPreviewMode,
     isLayoutCustomizationAllowedOnCurrentPage,
     isCoreWorkflowIndex,
-    allowedRecordSelectionEngineComponentKeys,
+    allowedRecordSelectionCommands,
     inboxNamesByLegacyName.agentChatThread,
   ]);
 
