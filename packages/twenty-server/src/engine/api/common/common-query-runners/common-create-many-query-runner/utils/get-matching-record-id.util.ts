@@ -40,14 +40,15 @@ export const getMatchingRecordId = (
 ): string | undefined => {
   const matchingRecordIds = conflictingFieldGroups.reduce<string[]>(
     (acc, fieldGroup) => {
-      const requestFieldValues = fieldGroup.conflictingProperties.map(
-        (conflictingProperty) => ({
-          conflictingProperty,
-          value: getValueFromPath(record, conflictingProperty.fullPath),
-        }),
+      const requestFieldValues = fieldGroup.conflictingProperties.flatMap(
+        (conflictingProperty) => {
+          const value = getValueFromPath(record, conflictingProperty.fullPath);
+
+          return isDefined(value) ? [{ conflictingProperty, value }] : [];
+        },
       );
 
-      if (requestFieldValues.some(({ value }) => !isDefined(value))) {
+      if (requestFieldValues.length < fieldGroup.conflictingProperties.length) {
         return acc;
       }
 
