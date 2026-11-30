@@ -4,7 +4,8 @@ import { type ConditionalAvailabilityFilter } from '@/conditional-availability/f
 import { updateConditionalAvailabilityFilter } from '@/conditional-availability/filter-builder/utils/updateConditionalAvailabilityFilter';
 import { FormFieldInput } from '@/object-record/record-field/ui/components/FormFieldInput';
 import { FormBooleanFieldInput } from '@/object-record/record-field/ui/form-types/components/FormBooleanFieldInput';
-import { isBoolean, isNonEmptyString } from '@sniptt/guards';
+import { FormCurrencyAmountFieldInput } from '@/object-record/record-field/ui/form-types/components/FormCurrencyAmountFieldInput';
+import { isBoolean, isNonEmptyString, isNumber } from '@sniptt/guards';
 import { FieldMetadataType } from 'twenty-shared/types';
 import { type JsonValue } from 'type-fest';
 
@@ -25,7 +26,9 @@ export const ConditionalAvailabilityFilterFormFieldInput = ({
 
   const handleValueChange = (nextValue: JsonValue) => {
     const values =
-      isBoolean(nextValue) || isNonEmptyString(nextValue) ? [nextValue] : [];
+      isNumber(nextValue) || isBoolean(nextValue) || isNonEmptyString(nextValue)
+        ? [nextValue]
+        : [];
 
     updateConditionalAvailabilityFilterSettings(
       (currentConditionalAvailabilityFilterGroup) =>
@@ -38,6 +41,14 @@ export const ConditionalAvailabilityFilterFormFieldInput = ({
   };
 
   switch (fieldType) {
+    case FieldMetadataType.CURRENCY:
+      return (
+        <FormCurrencyAmountFieldInput
+          defaultValue={isNumber(value) ? value : undefined}
+          onChange={handleValueChange}
+          readonly={readonly}
+        />
+      );
     case FieldMetadataType.BOOLEAN:
       return (
         <FormBooleanFieldInput

@@ -30,6 +30,14 @@ describe('getConditionalAvailabilityFilterOperators', () => {
     { fieldType: FieldMetadataType.TEXT, operators: ['is', 'isNot'] },
     { fieldType: FieldMetadataType.BOOLEAN, operators: ['is'] },
     { fieldType: FieldMetadataType.DATE, operators: ['is'] },
+    {
+      fieldType: FieldMetadataType.NUMBER,
+      operators: ['is', 'isNot', 'greaterThanOrEqual', 'lessThanOrEqual'],
+    },
+    {
+      fieldType: FieldMetadataType.CURRENCY,
+      operators: ['is', 'isNot', 'greaterThanOrEqual', 'lessThanOrEqual'],
+    },
   ])(
     'should give a $fieldType field the operators of its type',
     ({ fieldType, operators }) => {

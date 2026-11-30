@@ -7,7 +7,13 @@ import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { type ExpressionFieldNode } from 'twenty-shared/expression';
 import { FieldMetadataType } from 'twenty-shared/types';
-import { IconPhone, IconTag, IconUser, IconUserCircle } from 'twenty-ui/icon';
+import {
+  IconPhone,
+  IconTag,
+  IconUser,
+  IconUserCircle,
+  IconUsers,
+} from 'twenty-ui/icon';
 import { Avatar } from 'twenty-ui/primitives/data-display';
 import { type SelectOption } from 'twenty-ui/primitives/input';
 import { ComponentDecorator } from 'twenty-ui/testing';
@@ -77,6 +83,12 @@ const ACCOUNT_OWNER_FIELD: ExpressionFieldNode = {
   fieldUniversalIdentifier: 'workspace-member-id-universal-identifier',
 };
 
+const EMPLOYEES_FIELD: ExpressionFieldNode = {
+  type: 'FIELD',
+  record: 'currentRecord',
+  fieldUniversalIdentifier: 'employees-universal-identifier',
+};
+
 const IDEAL_CUSTOMER_PROFILE_FIELD: ExpressionFieldNode = {
   type: 'FIELD',
   record: 'currentRecord',
@@ -108,6 +120,16 @@ const FILTER_FIELDS_WITH_RECORD_FIELDS: ConditionalAvailabilityFilterField[] = [
       { value: 'NEW', label: 'New' },
       { value: 'WON', label: 'Won' },
     ],
+  },
+  {
+    key: 'employees-universal-identifier',
+    variable: 'currentRecord',
+    field: EMPLOYEES_FIELD,
+    fieldType: FieldMetadataType.NUMBER,
+    sectionLabel: 'Company',
+    label: 'Employees',
+    Icon: IconUsers,
+    options: [],
   },
   {
     key: 'ideal-customer-profile-universal-identifier',
@@ -279,6 +301,35 @@ export const RecordFieldIsMe: Story = {
     await expect(await canvas.findByText('Account owner')).toBeVisible();
     await expect(await canvas.findByText('Is')).toBeVisible();
     await expect(await canvas.findByText('Me')).toBeVisible();
+  },
+};
+
+export const NumberFieldGreaterThanOrEqual: Story = {
+  args: {
+    instanceId: 'number-field-greater-than-or-equal',
+    filterFields: FILTER_FIELDS_WITH_RECORD_FIELDS,
+    defaultValue: {
+      ...EMPTY_FILTER_GROUP,
+      children: [
+        {
+          type: 'filter',
+          id: 'employees-filter',
+          variable: 'currentRecord',
+          field: EMPLOYEES_FIELD,
+          operator: 'greaterThanOrEqual',
+          values: [500],
+        },
+      ],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(await canvas.findByText('Employees')).toBeVisible();
+    await expect(
+      await canvas.findByText('Greater than or equal'),
+    ).toBeVisible();
+    await expect(await canvas.findByDisplayValue('500')).toBeVisible();
   },
 };
 

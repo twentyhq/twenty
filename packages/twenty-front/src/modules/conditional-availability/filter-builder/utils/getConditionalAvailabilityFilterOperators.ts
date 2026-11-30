@@ -23,6 +23,9 @@ export const getConditionalAvailabilityFilterOperators = ({
     case FieldMetadataType.BOOLEAN:
     case FieldMetadataType.DATE:
       return ['is'];
+    case FieldMetadataType.NUMBER:
+    case FieldMetadataType.CURRENCY:
+      return ['is', 'isNot', 'greaterThanOrEqual', 'lessThanOrEqual'];
     default:
       return getConditionalAvailabilityFilterVariableOperators({
         variable: filter.variable,

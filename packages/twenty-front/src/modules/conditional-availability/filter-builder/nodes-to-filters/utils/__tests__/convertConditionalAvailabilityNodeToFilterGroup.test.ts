@@ -72,6 +72,12 @@ const IDEAL_CUSTOMER_PROFILE_FIELD: ExpressionFieldNode = {
   fieldUniversalIdentifier: 'ideal-customer-profile-universal-identifier',
 };
 
+const EMPLOYEES_FIELD: ExpressionFieldNode = {
+  type: 'FIELD',
+  record: 'currentRecord',
+  fieldUniversalIdentifier: 'employees-universal-identifier',
+};
+
 const FILTER_FIELDS: ConditionalAvailabilityFilterField[] = [
   {
     key: 'stage-universal-identifier',
@@ -102,6 +108,16 @@ const FILTER_FIELDS: ConditionalAvailabilityFilterField[] = [
     Icon: IconTag,
     options: [],
   },
+  {
+    key: 'employees-universal-identifier',
+    variable: 'currentRecord',
+    field: EMPLOYEES_FIELD,
+    fieldType: FieldMetadataType.NUMBER,
+    sectionLabel: 'Company',
+    label: 'Employees',
+    Icon: IconTag,
+    options: [],
+  },
 ];
 
 const STAGE_IS_WON = {
@@ -116,6 +132,13 @@ const NAME_IS_ACME = {
   operator: 'EQUAL',
   left: NAME_FIELD,
   right: { type: 'LITERAL', value: 'Acme' },
+} as const satisfies ConditionalEvaluationNode;
+
+const EMPLOYEES_IS_500 = {
+  type: 'COMPARISON',
+  operator: 'EQUAL',
+  left: EMPLOYEES_FIELD,
+  right: { type: 'LITERAL', value: 500 },
 } as const satisfies ConditionalEvaluationNode;
 
 const getFilterGroupOrThrow = (node: ConditionalEvaluationNode) => {
@@ -390,6 +413,37 @@ describe('convertConditionalAvailabilityNodeToFilterGroup', () => {
     expect(filterGroup.children).toMatchObject([
       { field: NAME_FIELD, operator: 'is', values: ['Acme'] },
       { field: NAME_FIELD, operator: 'is', values: ['Globex'] },
+    ]);
+  });
+
+  it('should read a number record field compared with "greater than or equal"', () => {
+    const filterGroup = getFilterGroupOrThrow({
+      ...EMPLOYEES_IS_500,
+      operator: 'GREATER_THAN_OR_EQUAL',
+    });
+
+    expect(filterGroup.children).toMatchObject([
+      {
+        field: EMPLOYEES_FIELD,
+        operator: 'greaterThanOrEqual',
+        values: [500],
+      },
+    ]);
+  });
+
+  it('should keep two values of a number record field as two filters', () => {
+    const filterGroup = getFilterGroupOrThrow({
+      type: 'GROUP',
+      logicalOperator: 'OR',
+      children: [
+        { ...EMPLOYEES_IS_500 },
+        { ...EMPLOYEES_IS_500, right: { type: 'LITERAL', value: 1000 } },
+      ],
+    });
+
+    expect(filterGroup.children).toMatchObject([
+      { field: EMPLOYEES_FIELD, operator: 'is', values: [500] },
+      { field: EMPLOYEES_FIELD, operator: 'is', values: [1000] },
     ]);
   });
 

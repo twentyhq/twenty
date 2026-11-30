@@ -121,6 +121,7 @@ describe('getConditionalAvailabilityRecordFilterFields', () => {
 
   it.each([
     { name: 'name', fieldType: FieldMetadataType.TEXT },
+    { name: 'employees', fieldType: FieldMetadataType.NUMBER },
     { name: 'idealCustomerProfile', fieldType: FieldMetadataType.BOOLEAN },
   ])(
     'should offer the $name field with its field type',
@@ -149,6 +150,32 @@ describe('getConditionalAvailabilityRecordFilterFields', () => {
       );
     },
   );
+
+  it('should read the amount of a currency field', () => {
+    const fieldUniversalIdentifier = getFieldUniversalIdentifierOrThrow({
+      objectMetadataItem: companyObjectMetadataItem,
+      name: 'annualRecurringRevenue',
+    });
+
+    expect(
+      getConditionalAvailabilityRecordFilterFields({
+        objectMetadataId: companyObjectMetadataItem.id,
+        objectMetadataItems,
+        workspaceMembers: [],
+        getIcon: () => IconUser,
+      }),
+    ).toContainEqual(
+      expect.objectContaining({
+        field: {
+          type: 'FIELD',
+          record: 'currentRecord',
+          fieldUniversalIdentifier,
+          subFieldName: 'amountMicros',
+        },
+        fieldType: FieldMetadataType.CURRENCY,
+      }),
+    );
+  });
 
   it.each(['address', 'createdAt'])('should not offer the %s field', (name) => {
     const fieldUniversalIdentifiers =

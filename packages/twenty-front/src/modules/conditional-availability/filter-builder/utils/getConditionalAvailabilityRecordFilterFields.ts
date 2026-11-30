@@ -122,9 +122,18 @@ export const getConditionalAvailabilityRecordFilterFields = ({
           ];
         }
         case FieldMetadataType.TEXT:
+        case FieldMetadataType.NUMBER:
         case FieldMetadataType.BOOLEAN:
         case FieldMetadataType.DATE:
           return [{ ...filterField, fieldType: fieldMetadataItem.type }];
+        case FieldMetadataType.CURRENCY:
+          return [
+            {
+              ...filterField,
+              field: { ...field, subFieldName: 'amountMicros' },
+              fieldType: fieldMetadataItem.type,
+            },
+          ];
         default:
           return [];
       }
