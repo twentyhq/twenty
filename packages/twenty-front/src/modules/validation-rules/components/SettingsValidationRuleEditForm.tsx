@@ -8,6 +8,7 @@ import { IconArchive, IconArchiveOff, IconTrash } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 
+import { useRegisterAiChatFormContext } from '@/ai-chat/hooks/useRegisterAiChatFormContext';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
 import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
@@ -68,6 +69,25 @@ export const SettingsValidationRuleEditForm = ({
   ) {
     setFormKey(validationRule.expression);
   }
+
+  const { handleFieldFocus } = useRegisterAiChatFormContext({
+    formId: `validation-rule-${validationRule.id}`,
+    label: t`Validation rule`,
+    readFields: () => [
+      {
+        name: 'expression',
+        label: t`Condition`,
+        value: values.expression,
+        isChanged: isDefined(editedValues.expression),
+      },
+      {
+        name: 'message',
+        label: t`Message`,
+        value: values.message,
+        isChanged: isDefined(editedValues.message),
+      },
+    ],
+  });
 
   const handleChange = (nextValues: ValidationRuleFormValues) =>
     setEditedValues(
@@ -159,6 +179,7 @@ export const SettingsValidationRuleEditForm = ({
         editorFields={editorFields}
         values={values}
         onChange={handleChange}
+        onExpressionFocus={() => handleFieldFocus('expression')}
       />
       <Section.Root>
         <Section.Header

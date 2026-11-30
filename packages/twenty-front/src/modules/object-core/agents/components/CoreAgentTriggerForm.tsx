@@ -14,12 +14,14 @@ type CoreAgentTriggerFormProps = {
   trigger: AgentTrigger;
   isReadOnly: boolean;
   onTriggerChange: (nextTrigger: AgentTrigger) => void;
+  onConditionFocus?: () => void;
 };
 
 export const CoreAgentTriggerForm = ({
   trigger,
   isReadOnly,
   onTriggerChange,
+  onConditionFocus,
 }: CoreAgentTriggerFormProps) => {
   const [cronTrigger, setCronTrigger] = useState(() =>
     trigger.type === 'CRON'
@@ -68,6 +70,7 @@ export const CoreAgentTriggerForm = ({
       trigger={trigger}
       isReadOnly={isReadOnly}
       onTriggerUpdate={onTriggerChange}
+      onConditionFocus={onConditionFocus}
     />
   );
 };

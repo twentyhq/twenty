@@ -1,3 +1,5 @@
+import { aiChatFormContextRegistrationsState } from '@/ai-chat/states/aiChatFormContextRegistrationsState';
+import { removeSidePanelAiChatFormContextRegistrations } from '@/ai-chat/utils/removeSidePanelAiChatFormContextRegistrations';
 import { pageLayoutDraggedAreaComponentState } from '@/page-layout/states/pageLayoutDraggedAreaComponentState';
 import { pageLayoutEditingWidgetIdComponentState } from '@/page-layout/states/pageLayoutEditingWidgetIdComponentState';
 import { pageLayoutTabSettingsOpenTabIdComponentState } from '@/page-layout/states/pageLayoutTabSettingsOpenTabIdComponentState';
@@ -88,6 +90,10 @@ export const useSidePanelCloseAnimationCompleteCleanup = () => {
       store.set(sidePanelShowHiddenObjectsState.atom, false);
       store.set(sidePanelNavigationMorphItemsByPageState.atom, new Map());
       store.set(sidePanelNavigationStackState.atom, []);
+      store.set(
+        aiChatFormContextRegistrationsState.atom,
+        removeSidePanelAiChatFormContextRegistrations,
+      );
       releaseRemovedRoutedFlowStateScopes({
         removedItems: currentNavigationStack,
         remainingItems: [],

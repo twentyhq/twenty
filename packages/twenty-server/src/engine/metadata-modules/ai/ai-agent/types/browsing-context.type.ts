@@ -1,8 +1,15 @@
-export type SettingsExpressionDraftKind =
-  | 'validationRule'
-  | 'formula'
-  | 'formulaCurrencyCode'
-  | 'agentTriggerCondition';
+export type BrowsingContextFormField = {
+  name: string;
+  label: string;
+  value: string;
+  isChanged: boolean;
+};
+
+export type BrowsingContextForm = {
+  label: string;
+  fields: BrowsingContextFormField[];
+  lastFocusedFieldName?: string;
+};
 
 export type BrowsingContextType =
   | {
@@ -22,8 +29,5 @@ export type BrowsingContextType =
   | {
       type: 'settingsPage';
       path: string;
-      draft?: {
-        kind: SettingsExpressionDraftKind;
-        expression: string;
-      };
+      forms?: BrowsingContextForm[];
     };

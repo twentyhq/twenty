@@ -3,10 +3,11 @@ import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type BrowsingContext } from '@/ai-chat/types/BrowsingContext';
-import { settingsExpressionDraftState } from '@/ai-chat/states/settingsExpressionDraftState';
+import { aiChatFormContextRegistrationsState } from '@/ai-chat/states/aiChatFormContextRegistrationsState';
 import { buildSettingsPageBrowsingContext } from '@/ai-chat/utils/buildSettingsPageBrowsingContext';
 import { getAiChatBrowsingContextType } from '@/ai-chat/utils/getAiChatBrowsingContextType';
 import { getAiChatContextStoreInstanceId } from '@/ai-chat/utils/getAiChatContextStoreInstanceId';
+import { readAiChatFormContexts } from '@/ai-chat/utils/readAiChatFormContexts';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
 import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
 import { isCurrentPathAiChatPage } from '~/utils/isCurrentPathAiChatPage';
@@ -36,15 +37,20 @@ export const useGetBrowsingContext = () => {
   const getBrowsingContext = useCallback((): BrowsingContext | null => {
     const { pathname } = window.location;
 
+    const isSidePanelOpened = store.get(isSidePanelOpenedState.atom);
+
     if (isSettingsPath(pathname)) {
       return buildSettingsPageBrowsingContext({
         path: pathname,
-        draft: store.get(settingsExpressionDraftState.atom),
-        isDraftEnabled: isCustomizableSidebarEnabled,
+        forms: readAiChatFormContexts({
+          registrations: store.get(aiChatFormContextRegistrationsState.atom),
+          pathname,
+          isSidePanelOpened,
+        }),
+        isFormContextEnabled: isCustomizableSidebarEnabled,
       });
     }
 
-    const isSidePanelOpened = store.get(isSidePanelOpenedState.atom);
     const currentSidePanelPage = store
       .get(sidePanelNavigationStackState.atom)
       .at(-1);

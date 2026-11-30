@@ -1,24 +1,20 @@
-import { isDefined } from 'twenty-shared/utils';
+import { isNonEmptyArray } from 'twenty-shared/utils';
 
 import { type BrowsingContext } from '@/ai-chat/types/BrowsingContext';
-import { type SettingsExpressionDraft } from '@/ai-chat/types/SettingsExpressionDraft';
+import { type AiChatFormContext } from '@/ai-chat/types/AiChatFormContext';
 
 export const buildSettingsPageBrowsingContext = ({
   path,
-  draft,
-  isDraftEnabled,
+  forms,
+  isFormContextEnabled,
 }: {
   path: string;
-  draft: (SettingsExpressionDraft & { path: string }) | null;
-  isDraftEnabled: boolean;
+  forms: AiChatFormContext[];
+  isFormContextEnabled: boolean;
 }): BrowsingContext => {
-  if (!isDraftEnabled || !isDefined(draft) || draft.path !== path) {
+  if (!isFormContextEnabled || !isNonEmptyArray(forms)) {
     return { type: 'settingsPage', path };
   }
 
-  return {
-    type: 'settingsPage',
-    path,
-    draft: { kind: draft.kind, expression: draft.expression },
-  };
+  return { type: 'settingsPage', path, forms };
 };

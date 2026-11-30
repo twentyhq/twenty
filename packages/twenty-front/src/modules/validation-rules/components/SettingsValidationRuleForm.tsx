@@ -31,6 +31,7 @@ type SettingsValidationRuleFormProps = {
   editorFields: ValidationRuleEditorField[];
   values: ValidationRuleFormValues;
   onChange: (values: ValidationRuleFormValues) => void;
+  onExpressionFocus?: () => void;
 };
 
 export const SettingsValidationRuleForm = ({
@@ -39,6 +40,7 @@ export const SettingsValidationRuleForm = ({
   editorFields,
   values,
   onChange,
+  onExpressionFocus,
 }: SettingsValidationRuleFormProps) => {
   const { t } = useLingui();
   const { getIcon } = useIcons();
@@ -94,7 +96,7 @@ export const SettingsValidationRuleForm = ({
               fields={fields}
               editorFields={editorFields}
               onChange={(expression) => onChange({ ...values, expression })}
-              draftKind="validationRule"
+              onFocus={onExpressionFocus}
             />
           }
         />

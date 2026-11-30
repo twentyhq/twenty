@@ -17,12 +17,14 @@ import { RECORD_IS_UPDATED_TRIGGER } from '@/workflow/workflow-trigger/constants
 type CoreAgentRecordTriggerFormProps = {
   trigger: AgentDatabaseEventTrigger;
   onTriggerUpdate: (trigger: AgentDatabaseEventTrigger) => void;
+  onConditionFocus?: () => void;
   isReadOnly: boolean;
 };
 
 export const CoreAgentRecordTriggerForm = ({
   trigger,
   onTriggerUpdate,
+  onConditionFocus,
   isReadOnly,
 }: CoreAgentRecordTriggerFormProps) => {
   const { t } = useLingui();
@@ -106,6 +108,7 @@ export const CoreAgentRecordTriggerForm = ({
               },
             })
           }
+          onConditionFocus={onConditionFocus}
           isReadOnly={isReadOnly}
         />
       )}

@@ -43,7 +43,7 @@ import { type AgentChatSender } from 'src/engine/metadata-modules/ai/ai-chat/typ
 import { type AgentChatAuthorizedConversation } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-authorized-conversation.type';
 import { type UploadedFileReference } from 'src/engine/metadata-modules/ai/ai-chat/types/uploaded-file-reference.type';
 import { buildFullSystemPrompt } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-full-system-prompt.util';
-import { buildSettingsExpressionDraftContextLine } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-settings-expression-draft-context-line.util';
+import { buildBrowsingContextFormsContext } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-browsing-context-forms-context.util';
 import { buildWorkspaceSetupChatThreadId } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-workspace-setup-chat-thread-id.util';
 import { collectReferencedSkillIds } from 'src/engine/metadata-modules/ai/ai-chat/utils/collect-referenced-skill-ids.util';
 import { collectUploadedFileReferences } from 'src/engine/metadata-modules/ai/ai-chat/utils/collect-uploaded-file-references.util';
@@ -526,7 +526,7 @@ export class ChatExecutionService {
         return this.buildSettingsPageContext({
           workspace,
           path: browsingContext.path,
-          draft: browsingContext.draft,
+          forms: browsingContext.forms,
         });
       default:
         // browsing context comes from unvalidated client JSON
@@ -586,11 +586,11 @@ export class ChatExecutionService {
   private buildSettingsPageContext({
     workspace,
     path,
-    draft,
+    forms,
   }: {
     workspace: WorkspaceEntity;
     path: string;
-    draft: Extract<BrowsingContextType, { type: 'settingsPage' }>['draft'];
+    forms: unknown;
   }): string {
     const resourceUrl = this.workspaceDomainsService.buildWorkspaceURL({
       workspace,
@@ -598,10 +598,10 @@ export class ChatExecutionService {
     });
 
     const pageContext = `The user is on the settings page ${resourceUrl}. When they talk about what this page shows (for example "this rule" or "my rule"), they mean the item at this path.`;
-    const draftContextLine = buildSettingsExpressionDraftContextLine(draft);
+    const formsContext = buildBrowsingContextFormsContext(forms);
 
-    return isDefined(draftContextLine)
-      ? `${pageContext}\n${draftContextLine}`
+    return isDefined(formsContext)
+      ? `${pageContext}\n${formsContext}`
       : pageContext;
   }
 }

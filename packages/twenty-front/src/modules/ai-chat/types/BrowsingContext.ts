@@ -1,4 +1,4 @@
-import { type SettingsExpressionDraft } from '@/ai-chat/types/SettingsExpressionDraft';
+import { type AiChatFormContext } from '@/ai-chat/types/AiChatFormContext';
 
 export type BrowsingContext =
   | {
@@ -18,5 +18,5 @@ export type BrowsingContext =
   | {
       type: 'settingsPage';
       path: string;
-      draft?: SettingsExpressionDraft;
+      forms?: AiChatFormContext[];
     };

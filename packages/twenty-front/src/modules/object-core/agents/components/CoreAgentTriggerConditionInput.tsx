@@ -12,6 +12,7 @@ type CoreAgentTriggerConditionInputProps = {
   objectMetadataItem: EnrichedObjectMetadataItem;
   condition: string;
   onConditionChange: (condition: string) => void;
+  onConditionFocus?: () => void;
   isReadOnly: boolean;
 };
 
@@ -19,6 +20,7 @@ export const CoreAgentTriggerConditionInput = ({
   objectMetadataItem,
   condition,
   onConditionChange,
+  onConditionFocus,
   isReadOnly,
 }: CoreAgentTriggerConditionInputProps) => {
   const { t } = useLingui();
@@ -42,7 +44,7 @@ export const CoreAgentTriggerConditionInput = ({
             fields={fields}
             editorFields={editorFields}
             onChange={onConditionChange}
-            draftKind="agentTriggerCondition"
+            onFocus={onConditionFocus}
           />
         </Card.Root>
       )}

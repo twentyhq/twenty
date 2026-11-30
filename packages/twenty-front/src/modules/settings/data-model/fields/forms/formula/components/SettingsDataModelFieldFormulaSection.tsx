@@ -3,10 +3,15 @@ import { useLingui } from '@lingui/react/macro';
 import { FeatureFlagKey, FieldMetadataType } from 'twenty-shared/types';
 import { isFormulaFieldMetadataType } from 'twenty-shared/utils';
 import { Section } from 'twenty-ui/components/layout';
+import { useFormContext, useFormState } from 'react-hook-form';
 
+import { useRegisterAiChatFormContext } from '@/ai-chat/hooks/useRegisterAiChatFormContext';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { SettingsDataModelFieldFormulaEvaluationField } from '@/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField';
-import { SettingsDataModelFieldFormulaForm } from '@/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaForm';
+import {
+  SettingsDataModelFieldFormulaForm,
+  type SettingsDataModelFieldFormulaFormValues,
+} from '@/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaForm';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 
 const getFormulaSectionDescription = (fieldType: FieldMetadataType) => {
@@ -40,8 +45,47 @@ export const SettingsDataModelFieldFormulaSection = ({
   const isFormulaFieldEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_FORMULA_FIELD_ENABLED,
   );
+  const { control, getValues } =
+    useFormContext<SettingsDataModelFieldFormulaFormValues>();
+  const { dirtyFields } = useFormState({
+    control,
+    name: ['formula', 'formulaCurrencyCode'],
+  });
 
-  if (!isFormulaFieldEnabled || !isFormulaFieldMetadataType(fieldType)) {
+  const isFormulaEditable =
+    isFormulaFieldEnabled && isFormulaFieldMetadataType(fieldType);
+  const isCurrencyFormula = fieldType === FieldMetadataType.CURRENCY;
+
+  const { handleFieldFocus } = useRegisterAiChatFormContext({
+    formId: `field-formula-${objectMetadataItem.id}-${existingFieldMetadataId ?? 'new'}`,
+    label: t`Formula field`,
+    readFields: () => {
+      if (!isFormulaEditable) {
+        return [];
+      }
+
+      const formulaFields = [
+        { name: 'formula' as const, label: t`Formula` },
+        ...(isCurrencyFormula
+          ? [
+              {
+                name: 'formulaCurrencyCode' as const,
+                label: t`Formula currency`,
+              },
+            ]
+          : []),
+      ];
+
+      return formulaFields.map(({ name, label }) => ({
+        name,
+        label,
+        value: getValues(name) ?? '',
+        isChanged: dirtyFields[name] === true,
+      }));
+    },
+  });
+
+  if (!isFormulaEditable) {
     return null;
   }
 
@@ -57,9 +101,10 @@ export const SettingsDataModelFieldFormulaSection = ({
           existingFieldMetadataId={existingFieldMetadataId}
           name="formula"
           ariaLabel={t`Formula`}
+          onFocus={() => handleFieldFocus('formula')}
         />
       </Section.Root>
-      {fieldType === FieldMetadataType.CURRENCY && (
+      {isCurrencyFormula && (
         <Section.Root>
           <Section.Header
             title={t`Formula currency`}
@@ -70,6 +115,7 @@ export const SettingsDataModelFieldFormulaSection = ({
             existingFieldMetadataId={existingFieldMetadataId}
             name="formulaCurrencyCode"
             ariaLabel={t`Formula currency`}
+            onFocus={() => handleFieldFocus('formulaCurrencyCode')}
           />
         </Section.Root>
       )}
