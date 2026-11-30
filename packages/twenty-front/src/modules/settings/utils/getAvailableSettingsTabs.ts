@@ -32,7 +32,6 @@ export const getAvailableSettingsTabs = <
           featureFlagsMap[requiredFeatureFlag],
       }) &&
       !(
-        isDefined(objectMetadataItem) &&
-        isHiddenForObject?.(objectMetadataItem) === true
+        isDefined(objectMetadataItem) && isHiddenForObject?.(objectMetadataItem)
       ),
   );
