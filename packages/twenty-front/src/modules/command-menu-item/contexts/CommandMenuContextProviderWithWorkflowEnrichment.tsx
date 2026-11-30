@@ -1,11 +1,11 @@
 import { isThirdPartyApplication } from '@/applications/utils/isThirdPartyApplication';
-import { CoreWorkflowReadOnlyVersionOnScreenContext } from '@/object-core/workflows/contexts/CoreWorkflowReadOnlyVersionOnScreenContext';
+import { getCoreWorkflowReadOnlyVersionIdOnScreen } from '@/object-core/workflows/utils/getCoreWorkflowReadOnlyVersionIdOnScreen';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { isWorkflowLayoutManual } from '@/workflow/workflow-diagram/utils/isWorkflowLayoutManual';
 import { type CommandMenuContextApi } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
-import { useContext } from 'react';
+import { useLocation } from 'react-router-dom';
 
 import { type CommandMenuContextType } from '@/command-menu-item/contexts/CommandMenuContext';
 import { useCoreWorkflowsWithCurrentVersions } from '@/command-menu-item/hooks/useCoreWorkflowsWithCurrentVersions';
@@ -30,9 +30,7 @@ export const CommandMenuContextProviderWithWorkflowEnrichment = ({
   isInPreviewMode,
 }: CommandMenuContextProviderWithWorkflowEnrichmentProps) => {
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
-  const readOnlyVersionOnScreen = useContext(
-    CoreWorkflowReadOnlyVersionOnScreenContext,
-  );
+  const { pathname, search } = useLocation();
   const coreWorkflowsWithCurrentVersions = useCoreWorkflowsWithCurrentVersions(
     selectedWorkflowRecordIds,
   );
@@ -62,9 +60,11 @@ export const CommandMenuContextProviderWithWorkflowEnrichment = ({
       }
 
       const readOnlyVersionIdOnScreen =
-        readOnlyVersionOnScreen?.coreWorkflowId === record.id
-          ? readOnlyVersionOnScreen.coreWorkflowVersionId
-          : undefined;
+        getCoreWorkflowReadOnlyVersionIdOnScreen({
+          pathname,
+          search,
+          coreWorkflowId: record.id,
+        });
 
       const isShowingReadOnlyVersion = isDefined(readOnlyVersionIdOnScreen);
 

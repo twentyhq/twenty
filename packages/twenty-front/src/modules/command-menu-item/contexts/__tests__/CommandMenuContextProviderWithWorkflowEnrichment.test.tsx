@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { useContext } from 'react';
+import { MemoryRouter } from 'react-router-dom';
 import {
   ContextStorePageType,
   StandardObjectNameSingular,
@@ -13,7 +14,6 @@ import { CommandMenuContext } from '@/command-menu-item/contexts/CommandMenuCont
 import { CommandMenuContextProviderWithWorkflowEnrichment } from '@/command-menu-item/contexts/CommandMenuContextProviderWithWorkflowEnrichment';
 import { useCoreWorkflowsWithCurrentVersions } from '@/command-menu-item/hooks/useCoreWorkflowsWithCurrentVersions';
 import { commandMenuItemsSelector } from '@/command-menu-item/states/commandMenuItemsSelector';
-import { CoreWorkflowReadOnlyVersionOnScreenContext } from '@/object-core/workflows/contexts/CoreWorkflowReadOnlyVersionOnScreenContext';
 import { CommandMenuItemContainerType } from '@/command-menu-item/types/CommandMenuItemContainerType';
 import { type CommandMenuItemDefinition } from '@/command-menu-item/types/CommandMenuItemDefinition';
 import {
@@ -193,15 +193,12 @@ const renderWorkflowCommands = ({
   ]);
 
   return render(
-    <CoreWorkflowReadOnlyVersionOnScreenContext.Provider
-      value={
+    <MemoryRouter
+      initialEntries={[
         isDefined(readOnlyVersionIdOnScreen)
-          ? {
-              coreWorkflowId: 'workflow',
-              coreWorkflowVersionId: readOnlyVersionIdOnScreen,
-            }
-          : undefined
-      }
+          ? `/workflow/workflow?version=${readOnlyVersionIdOnScreen}`
+          : '/workflow/workflow',
+      ]}
     >
       <CommandMenuContextProviderWithWorkflowEnrichment
         displayType="button"
@@ -221,7 +218,7 @@ const renderWorkflowCommands = ({
       >
         <CommandButtons />
       </CommandMenuContextProviderWithWorkflowEnrichment>
-    </CoreWorkflowReadOnlyVersionOnScreenContext.Provider>,
+    </MemoryRouter>,
   );
 };
 
