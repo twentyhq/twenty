@@ -44,6 +44,7 @@ describe('linkedinCallbackHandler', () => {
       handle: 'Ada Lovelace',
       name: 'Ada Lovelace',
     });
+    expect(mocks.getUnipileAccount).toHaveBeenCalledWith('acc_1');
   });
 
   it('leaves the connection name to Twenty when Unipile has no account name', async () => {
@@ -57,6 +58,7 @@ describe('linkedinCallbackHandler', () => {
     await expect(
       linkedinCallbackHandler(buildPayload({ account_id: 'acc_1' })),
     ).resolves.toEqual({ externalAccountId: 'acc_1', handle: 'ACoME' });
+    expect(mocks.getUnipileAccount).toHaveBeenCalledWith('acc_1');
   });
 
   it('connects no account and reports no error when the member cancels the sign-in', async () => {
