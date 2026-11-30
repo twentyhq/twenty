@@ -81,9 +81,6 @@ describe('LambdaDriver', () => {
   let client: Lambda;
   let egressInvokeOutput: { Payload?: unknown; FunctionError?: string };
   let egressInvokeErrors: Error[];
-  let warmUpInvokeOutput:
-    | { Payload?: unknown; FunctionError?: string }
-    | undefined;
 
   beforeEach(() => {
     state = 'Inactive';
@@ -95,7 +92,6 @@ describe('LambdaDriver', () => {
       Payload: buildInvokePayload(JSON.stringify(HTTP_EGRESS_RESPONSE)),
     };
     egressInvokeErrors = [];
-    warmUpInvokeOutput = undefined;
     client = new Lambda({ region: 'eu-west-1' });
     let isLocked = false;
     const cacheStorageService = jest.createMockFromModule<
@@ -160,12 +156,6 @@ describe('LambdaDriver', () => {
               return {
                 response: {},
                 output: { ...egressInvokeOutput, $metadata: {} },
-              };
-            }
-            if (payload.isWarmUp && isDefined(warmUpInvokeOutput)) {
-              return {
-                response: {},
-                output: { ...warmUpInvokeOutput, $metadata: {} },
               };
             }
             const response = JSON.stringify(
@@ -288,12 +278,19 @@ describe('LambdaDriver', () => {
 
   it('redacts secret values from a failed warm-up in the logs', async () => {
     state = 'Active';
-    warmUpInvokeOutput = {
-      FunctionError: 'Unhandled',
-      Payload: buildInvokePayload(
-        '{"errorMessage":"Invalid key sk_live_secret_value"}',
-      ),
-    };
+    client.middlewareStack.add(
+      () => async () => ({
+        response: {},
+        output: {
+          FunctionError: 'Unhandled',
+          Payload: buildInvokePayload(
+            '{"errorMessage":"Invalid key sk_live_secret_value"}',
+          ),
+          $metadata: {},
+        },
+      }),
+      { step: 'initialize', priority: 'high' },
+    );
     const warn = jest
       .spyOn(Logger.prototype, 'warn')
       .mockImplementation(() => undefined);
