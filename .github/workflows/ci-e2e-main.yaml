@@ -458,7 +458,7 @@ jobs:
             -f description="E2E on main: $STATE"
 
   # Posts the QA Scout verdict as a comment on the merged PR. Separate job so
-  # pull-requests/issues write never coexist with the agent step: the agent reads
+  # pull-requests:write never coexists with the agent step: the agent reads
   # untrusted page/log content, so the write TARGET is bound to the prepare
   # step's trusted pr_number output and the agent-authored artifact can only
   # influence the comment's content, never where it lands.
@@ -474,7 +474,6 @@ jobs:
     needs: [e2e-test]
     permissions:
       contents: read
-      issues: write
       pull-requests: write
     steps:
       - name: Download QA Scout report
@@ -586,49 +585,63 @@ jobs:
           echo "posted=true" >> "$GITHUB_OUTPUT"
 
       # Post-merge findings land on PRs nobody reopens, so they also become a
-      # qa-scout Bug issue; the eng app syncs it into the Quality dashboard.
+      # qa-scout issue for the core team, kept apart from user-reported issues.
       # A later PASS closes it, matching how the PR comment treats a PASS.
-      - name: Open, update or close QA Scout issue
+      - name: Mint core-team-issues token
+        id: core-team-token
         if: >-
           (steps.comment.outputs.posted == 'true' || steps.comment.outputs.cleared == 'true') &&
           github.event_name != 'pull_request'
         continue-on-error: true
+        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+        with:
+          client-id: ${{ vars.TWENTY_WORKFLOW_DISPATCHER_CLIENT_ID }}
+          private-key: ${{ secrets.TWENTY_WORKFLOW_DISPATCHER_PRIVATE_KEY }}
+          owner: twentyhq
+          repositories: core-team-issues
+          permission-issues: write
+
+      - name: Open, update or close QA Scout issue
+        if: steps.core-team-token.outcome == 'success'
+        continue-on-error: true
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.core-team-token.outputs.token }}
+          ISSUES_REPO: twentyhq/core-team-issues
           PR_NUMBER: ${{ needs.e2e-test.outputs.qa-scout-pr-number }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           CLEARED: ${{ steps.comment.outputs.cleared }}
         run: |
           set -euo pipefail
-          MARKER="<!-- qa-scout:pr-${PR_NUMBER} -->"
-          EXISTING=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/issues?labels=qa-scout&state=open&per_page=100" \
+          PR_REF="${GITHUB_REPOSITORY}#${PR_NUMBER}"
+          MARKER="<!-- qa-scout:${PR_REF} -->"
+          EXISTING=$(gh api --paginate "repos/${ISSUES_REPO}/issues?labels=qa-scout&state=open&per_page=100" \
             | jq -rs --arg marker "$MARKER" \
               '[.[][] | select(.pull_request == null) | select((.body // "") | startswith($marker)) | .number] | first // empty')
           if [ "$CLEARED" = "true" ]; then
             if [ -z "$EXISTING" ]; then
-              echo "No open QA Scout issue for #${PR_NUMBER}; nothing to clear."
+              echo "No open QA Scout issue for ${PR_REF}; nothing to clear."
               exit 0
             fi
-            gh api --silent --method POST "repos/${GITHUB_REPOSITORY}/issues/${EXISTING}/comments" \
-              -f body="A newer [QA Scout run](${RUN_URL}) on #${PR_NUMBER} passed, so this finding no longer stands. Reopen it if it still reproduces."
-            gh api --silent --method PATCH "repos/${GITHUB_REPOSITORY}/issues/${EXISTING}" \
+            gh api --silent --method POST "repos/${ISSUES_REPO}/issues/${EXISTING}/comments" \
+              -f body="A newer [QA Scout run](${RUN_URL}) on ${PR_REF} passed, so this finding no longer stands. Reopen it if it still reproduces."
+            gh api --silent --method PATCH "repos/${ISSUES_REPO}/issues/${EXISTING}" \
               -f state=closed -f state_reason=not_planned
             exit 0
           fi
           VERDICT_FILE=$(find qa-scout-report -name verdict.json | head -1)
-          TITLE=$(jq -r --arg pr "$PR_NUMBER" \
-            '"QA Scout \(.verdict) on #\($pr): \((.headline // "no headline recorded") | gsub("\n"; " "))" | .[0:250]' \
+          TITLE=$(jq -r --arg pr "$PR_REF" \
+            '"QA Scout \(.verdict) on \($pr): \((.headline // "no headline recorded") | gsub("\n"; " "))" | .[0:250]' \
             "$VERDICT_FILE")
           {
             echo "$MARKER"
-            echo "QA Scout flagged #${PR_NUMBER} after it merged."
+            echo "QA Scout flagged ${PR_REF} after it merged."
             echo ""
             tail -n +2 comment.md
           } > issue.md
           if [ -n "$EXISTING" ]; then
-            gh api --silent --method PATCH "repos/${GITHUB_REPOSITORY}/issues/${EXISTING}" \
+            gh api --silent --method PATCH "repos/${ISSUES_REPO}/issues/${EXISTING}" \
               -f title="$TITLE" -F body=@issue.md
           else
-            gh api --silent --method POST "repos/${GITHUB_REPOSITORY}/issues" \
+            gh api --silent --method POST "repos/${ISSUES_REPO}/issues" \
               -f title="$TITLE" -F body=@issue.md -f type=Bug -f 'labels[]=qa-scout'
           fi
