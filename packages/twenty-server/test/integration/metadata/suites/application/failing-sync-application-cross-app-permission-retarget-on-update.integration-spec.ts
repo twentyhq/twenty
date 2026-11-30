@@ -3,6 +3,8 @@ import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 
 import { expectOneNotInternalServerErrorSnapshot } from 'test/integration/graphql/utils/expect-one-not-internal-server-error-snapshot.util';
 import { buildBaseManifest } from 'test/integration/metadata/suites/application/utils/build-base-manifest.util';
+import { findWorkspaceCustomApplicationUniversalIdentifier } from 'test/integration/metadata/suites/application/utils/find-workspace-custom-application-universal-identifier.util';
+import { maskWorkspaceCustomApplicationUniversalIdentifier } from 'test/integration/metadata/suites/application/utils/mask-workspace-custom-application-universal-identifier.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
@@ -16,7 +18,14 @@ const TEST_OBJECT_PERMISSION_ID = 'a1b2c3d4-0020-4000-a000-000000000013';
 const COMPANY_OBJECT_ID = STANDARD_OBJECTS.company.universalIdentifier;
 
 describe('Sync application should fail when retargeting existing permissions to a standard role on update', () => {
+  let workspaceCustomApplicationUniversalIdentifier: string;
+
   beforeAll(async () => {
+    workspaceCustomApplicationUniversalIdentifier =
+      await findWorkspaceCustomApplicationUniversalIdentifier(
+        APPLE_JANE_ADMIN_ACCESS_TOKEN,
+      );
+
     await setupApplicationForSync({
       applicationUniversalIdentifier: TEST_APP_ID,
       name: 'Test Cross App Permission Retarget App',
@@ -83,7 +92,12 @@ describe('Sync application should fail when retargeting existing permissions to 
       expectToFail: true,
     });
 
-    expectOneNotInternalServerErrorSnapshot({ errors });
+    expectOneNotInternalServerErrorSnapshot({
+      errors: maskWorkspaceCustomApplicationUniversalIdentifier({
+        errors,
+        workspaceCustomApplicationUniversalIdentifier,
+      }),
+    });
   }, 60000);
 
   it('should fail when retargeting an object permission from own role to the standard admin role', async () => {
@@ -144,6 +158,11 @@ describe('Sync application should fail when retargeting existing permissions to 
       expectToFail: true,
     });
 
-    expectOneNotInternalServerErrorSnapshot({ errors });
+    expectOneNotInternalServerErrorSnapshot({
+      errors: maskWorkspaceCustomApplicationUniversalIdentifier({
+        errors,
+        workspaceCustomApplicationUniversalIdentifier,
+      }),
+    });
   }, 60000);
 });

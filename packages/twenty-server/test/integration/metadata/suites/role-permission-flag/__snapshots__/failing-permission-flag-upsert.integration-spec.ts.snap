@@ -21,11 +21,6 @@ exports[`Permission flag upsert should fail when role is not editable (system ro
         {
           "errors": [
             {
-              "code": "ROLE_BELONGS_TO_ANOTHER_APPLICATION",
-              "message": "Cannot target a role owned by another application",
-              "userFriendlyMessage": "Cannot target a role owned by another application.",
-            },
-            {
               "code": "ROLE_NOT_EDITABLE",
               "message": "Role is not editable",
               "userFriendlyMessage": "This role cannot be modified because it is a system role. Only custom roles can be edited.",
@@ -47,7 +42,7 @@ exports[`Permission flag upsert should fail when role is not editable (system ro
       "rolePermissionFlag": 1,
       "totalErrors": 1,
     },
-    "userFriendlyMessage": "Cannot target a role owned by another application.",
+    "userFriendlyMessage": "This role cannot be modified because it is a system role. Only custom roles can be edited.",
   },
   "message": "Validation errors occurred while upserting permission flags",
   "name": "GraphQLError",
