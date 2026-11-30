@@ -436,6 +436,7 @@ export enum AllMetadataName {
   applicationVariable = 'applicationVariable',
   commandMenuItem = 'commandMenuItem',
   connectionProvider = 'connectionProvider',
+  eventMetadata = 'eventMetadata',
   fieldMetadata = 'fieldMetadata',
   fieldMetadataOption = 'fieldMetadataOption',
   fieldPermission = 'fieldPermission',
@@ -703,6 +704,7 @@ export type ApplicationConnectionProvider = {
   __typename?: 'ApplicationConnectionProvider';
   applicationId: Scalars['String']['output'];
   displayName: Scalars['String']['output'];
+  hasConnectionCheck: Scalars['Boolean']['output'];
   id: Scalars['UUID']['output'];
   logoUrl?: Maybe<Scalars['String']['output']>;
   name: Scalars['String']['output'];
@@ -1759,6 +1761,12 @@ export type ConnectedImapSmtpCaldavAccount = {
   userWorkspaceId: Scalars['UUID']['output'];
 };
 
+export type ConnectionCheckResult = {
+  __typename?: 'ConnectionCheckResult';
+  connectedAccountId: Scalars['UUID']['output'];
+  result: ApplicationHealthCheckResult;
+};
+
 export type ConnectionParametersInput = {
   connectionSecurity?: InputMaybe<EmailConnectionSecurity>;
   host: Scalars['String']['input'];
@@ -2450,6 +2458,19 @@ export type EmailsConfiguration = {
   configurationType: WidgetConfigurationType;
 };
 
+export type EmitAppEventInput = {
+  event?: InputMaybe<Scalars['String']['input']>;
+  eventUniversalIdentifier?: InputMaybe<Scalars['String']['input']>;
+  id?: InputMaybe<Scalars['String']['input']>;
+  properties?: InputMaybe<Scalars['JSON']['input']>;
+};
+
+export type EmitAppEventOutput = {
+  __typename?: 'EmitAppEventOutput';
+  id: Scalars['String']['output'];
+  occurredAt: Scalars['String']['output'];
+};
+
 export enum EngineComponentKey {
   ACTIVATE_WORKFLOW = 'ACTIVATE_WORKFLOW',
   ADD_NODE_WORKFLOW = 'ADD_NODE_WORKFLOW',
@@ -2497,12 +2518,14 @@ export enum EngineComponentKey {
   GO_TO_WORKFLOWS = 'GO_TO_WORKFLOWS',
   HIDE_DELETED_RECORDS = 'HIDE_DELETED_RECORDS',
   IMPORT_RECORDS = 'IMPORT_RECORDS',
+  LINK_AI_CHAT_TO_RECORDS = 'LINK_AI_CHAT_TO_RECORDS',
   MANAGE_AI_CHAT_PARTICIPANTS = 'MANAGE_AI_CHAT_PARTICIPANTS',
   MARK_AI_CHAT_AS_DONE = 'MARK_AI_CHAT_AS_DONE',
   MARK_AI_CHAT_AS_READ = 'MARK_AI_CHAT_AS_READ',
   MARK_AI_CHAT_AS_UNREAD = 'MARK_AI_CHAT_AS_UNREAD',
   MERGE_MULTIPLE_RECORDS = 'MERGE_MULTIPLE_RECORDS',
   MERGE_WITH_RECORD = 'MERGE_WITH_RECORD',
+  MOVE_AI_CHAT_TO_CHANNEL = 'MOVE_AI_CHAT_TO_CHANNEL',
   NAVIGATE_TO_NEXT_RECORD = 'NAVIGATE_TO_NEXT_RECORD',
   NAVIGATE_TO_PREVIOUS_RECORD = 'NAVIGATE_TO_PREVIOUS_RECORD',
   NAVIGATION = 'NAVIGATION',
@@ -3567,6 +3590,7 @@ export type MessageCampaignSendBlockerDto = {
 
 export type MessageChannel = {
   __typename?: 'MessageChannel';
+  canStartConversation: Scalars['Boolean']['output'];
   connectedAccount?: Maybe<ConnectedAccountPublicDto>;
   connectedAccountId: Scalars['UUID']['output'];
   contactAutoCreationPolicy: MessageChannelContactAutoCreationPolicy;
@@ -3927,6 +3951,7 @@ export type Mutation = {
   duplicateMessageList: DuplicatedMessageList;
   editSSOIdentityProvider: EditSso;
   emailPasswordResetLink: EmailPasswordResetLink;
+  emitAppEvent: EmitAppEventOutput;
   endSubscriptionTrialPeriod: BillingEndTrialPeriod;
   /** @deprecated Use enqueueJobs instead. */
   enqueueJob: EnqueueJobResult;
@@ -3989,6 +4014,7 @@ export type Mutation = {
   rotateApplicationRegistrationClientSecret: RotateClientSecret;
   runAgent: RunAgentResult;
   runApplicationHealthCheck?: Maybe<ApplicationHealthCheckResult>;
+  runConnectionChecks: Array<ConnectionCheckResult>;
   runMyApplicationHealthCheck?: Maybe<ApplicationHealthCheckResult>;
   saveImapSmtpCaldavAccount: ImapSmtpCaldavConnectionSuccess;
   sendAppChannelMessage: SendAppChannelMessageOutput;
@@ -4011,6 +4037,7 @@ export type Mutation = {
   signUpInWorkspace: SignUp;
   skipSyncEmailOnboardingStep: OnboardingStepSuccess;
   snoozeAgentChatThreadInChannel: Scalars['Boolean']['output'];
+  startAppChannelConversation: SendAppChannelMessageOutput;
   startChannelSync: ChannelSyncSuccess;
   startWorkspaceSetupChat: StartWorkspaceSetupChatResult;
   stopAgentChatStream: Scalars['Boolean']['output'];
@@ -4792,6 +4819,11 @@ export type MutationEmailPasswordResetLinkArgs = {
 };
 
 
+export type MutationEmitAppEventArgs = {
+  input: EmitAppEventInput;
+};
+
+
 export type MutationEnqueueJobArgs = {
   input: EnqueueJobInput;
 };
@@ -5061,6 +5093,11 @@ export type MutationRunApplicationHealthCheckArgs = {
 };
 
 
+export type MutationRunConnectionChecksArgs = {
+  applicationId: Scalars['UUID']['input'];
+};
+
+
 export type MutationRunMyApplicationHealthCheckArgs = {
   applicationId: Scalars['UUID']['input'];
 };
@@ -5197,6 +5234,11 @@ export type MutationSkipSyncEmailOnboardingStepArgs = {
 export type MutationSnoozeAgentChatThreadInChannelArgs = {
   snoozedUntil: Scalars['DateTime']['input'];
   threadId: Scalars['UUID']['input'];
+};
+
+
+export type MutationStartAppChannelConversationArgs = {
+  input: StartAppChannelConversationInput;
 };
 
 
@@ -6328,6 +6370,7 @@ export type Query = {
   exportApplication: ApplicationExport;
   field: Field;
   fields: FieldConnection;
+  findApplicationPendingDeferredOperationCount: Scalars['Int']['output'];
   findApplicationRegistrationByClientId?: Maybe<PublicApplicationRegistration>;
   findApplicationRegistrationByUniversalIdentifier?: Maybe<ApplicationRegistration>;
   findApplicationRegistrationMonitoring: ApplicationMonitoring;
@@ -6615,6 +6658,11 @@ export type QueryFieldArgs = {
 export type QueryFieldsArgs = {
   filter?: FieldFilter;
   paging?: CursorPaging;
+};
+
+
+export type QueryFindApplicationPendingDeferredOperationCountArgs = {
+  universalIdentifier: Scalars['String']['input'];
 };
 
 
@@ -7256,6 +7304,7 @@ export enum RowLevelPermissionPredicateOperand {
   IS = 'IS',
   IS_AFTER = 'IS_AFTER',
   IS_BEFORE = 'IS_BEFORE',
+  IS_BETWEEN = 'IS_BETWEEN',
   IS_EMPTY = 'IS_EMPTY',
   IS_IN_FUTURE = 'IS_IN_FUTURE',
   IS_IN_PAST = 'IS_IN_PAST',
@@ -7617,6 +7666,13 @@ export type StandaloneRichTextConfiguration = {
   __typename?: 'StandaloneRichTextConfiguration';
   body: RichTextBody;
   configurationType: WidgetConfigurationType;
+};
+
+export type StartAppChannelConversationInput = {
+  idempotencyKey: Scalars['UUID']['input'];
+  messageChannelId: Scalars['UUID']['input'];
+  personId: Scalars['UUID']['input'];
+  text: Scalars['String']['input'];
 };
 
 export type StartWorkspaceSetupChatResult = {
@@ -9119,6 +9175,7 @@ export enum ViewFilterOperand {
   IS = 'IS',
   IS_AFTER = 'IS_AFTER',
   IS_BEFORE = 'IS_BEFORE',
+  IS_BETWEEN = 'IS_BETWEEN',
   IS_EMPTY = 'IS_EMPTY',
   IS_IN_FUTURE = 'IS_IN_FUTURE',
   IS_IN_PAST = 'IS_IN_PAST',

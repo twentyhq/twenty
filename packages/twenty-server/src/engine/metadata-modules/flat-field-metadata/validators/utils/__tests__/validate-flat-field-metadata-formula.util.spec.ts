@@ -1,4 +1,7 @@
-import { FieldMetadataType } from 'twenty-shared/types';
+import {
+  type FieldMetadataFormula,
+  FieldMetadataType,
+} from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type FlatFieldMetadataValidationError } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata-validation-error.type';
@@ -75,6 +78,20 @@ describe('validateFlatFieldMetadataFormula', () => {
       validate({
         flatFieldMetadataToValidate: {},
         existingFormula: { expression: 'price * 0.1' },
+        isFormulaFieldEnabled: false,
+      }),
+    ).toEqual([
+      { message: 'Formula fields are not enabled for this workspace' },
+    ]);
+  });
+
+  it('should refuse a formula whose evaluation alone changed when the feature is not enabled', () => {
+    expect(
+      validate({
+        flatFieldMetadataToValidate: {
+          formula: { expression: 'price * 0.2', evaluation: 'STORED' },
+        },
+        existingFormula: { expression: 'price * 0.2' },
         isFormulaFieldEnabled: false,
       }),
     ).toEqual([
@@ -281,5 +298,94 @@ describe('validateFlatFieldMetadataFormula', () => {
         },
       }),
     ).toEqual([]);
+  });
+
+  it('should refuse an unknown evaluation instead of dropping it', () => {
+    expect(
+      validate({
+        flatFieldMetadataToValidate: {
+          formula: {
+            expression: 'price * 0.2',
+            evaluation: 'stored' as FieldMetadataFormula['evaluation'],
+          },
+        },
+      }),
+    ).toEqual([
+      {
+        message:
+          'Unknown formula evaluation "stored": use QUERY_TIME or STORED',
+      },
+    ]);
+  });
+
+  it('should refuse a live formula that aggregates related records', () => {
+    expect(
+      validate({
+        flatFieldMetadataToValidate: {
+          name: 'averagePrice',
+          universalIdentifier: 'supplier-average-price-uid',
+          objectMetadataUniversalIdentifier: 'supplier-object-uid',
+          formula: {
+            expression: 'avg(gadgets.price)',
+            evaluation: 'QUERY_TIME',
+          },
+        },
+      }),
+    ).toEqual([
+      {
+        message:
+          'Invalid formula: A formula that aggregates related records must be stored, as it is too costly to compute on every read',
+      },
+    ]);
+  });
+
+  it('should refuse making a stored formula live while another formula reads it', () => {
+    const gadgetCountFlatFieldMetadata =
+      FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK.byUniversalIdentifier[
+        'supplier-gadget-count-uid'
+      ];
+
+    if (!isDefined(gadgetCountFlatFieldMetadata)) {
+      throw new Error('Missing gadgetCount mock');
+    }
+
+    const validateMakingGadgetCountLive = (evaluation?: 'STORED') =>
+      validate({
+        flatFieldMetadataToValidate: {
+          name: 'gadgetCount',
+          universalIdentifier: 'supplier-gadget-count-uid',
+          objectMetadataUniversalIdentifier: 'supplier-object-uid',
+          formula: { expression: '5', evaluation },
+        },
+        existingFormula: gadgetCountFlatFieldMetadata.formula,
+        pendingUniversalFlatFieldMetadataMaps: {
+          byUniversalIdentifier: {
+            'supplier-doubled-count-uid': {
+              ...gadgetCountFlatFieldMetadata,
+              name: 'doubledCount',
+              universalIdentifier: 'supplier-doubled-count-uid',
+              formula: {
+                tree: {
+                  type: 'ARITHMETIC',
+                  operator: 'MULTIPLY',
+                  left: {
+                    type: 'FIELD',
+                    fieldUniversalIdentifier: 'supplier-gadget-count-uid',
+                  },
+                  right: { type: 'LITERAL', value: 2 },
+                },
+              },
+            },
+          },
+        },
+      });
+
+    expect(validateMakingGadgetCountLive()).toEqual([
+      {
+        message:
+          'Other formulas read this one, so it must stay stored: doubledCount',
+      },
+    ]);
+    expect(validateMakingGadgetCountLive('STORED')).toEqual([]);
   });
 });

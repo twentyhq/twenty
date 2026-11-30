@@ -11,13 +11,14 @@ export const findManyFieldsMetadata = async ({
   input,
   gqlFields,
   expectToFail,
+  token,
 }: PerformMetadataQueryParams<FindManyFieldsMetadataFactoryInput>) => {
   const graphqlOperation = findManyFieldsMetadataQueryFactory({
     input,
     gqlFields,
   });
 
-  const response = await makeMetadataApiRequest(graphqlOperation);
+  const response = await makeMetadataApiRequest(graphqlOperation, token);
 
   if (expectToFail === true) {
     warnIfNoErrorButExpectedToFail({

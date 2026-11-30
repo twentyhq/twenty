@@ -97,11 +97,24 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY should ma
       "identifyAccountLogicFunctionUniversalIdentifier",
       "onConnectLogicFunctionUniversalIdentifier",
       "onDisconnectLogicFunctionUniversalIdentifier",
+      "checkConnectionLogicFunctionUniversalIdentifier",
     ],
     "propertiesToStringify": [
       "oauthConfig",
       "customConfig",
       "oauthDiscoveryConfig",
+    ],
+  },
+  "eventMetadata": {
+    "propertiesToCompare": [
+      "name",
+      "label",
+      "description",
+      "icon",
+      "schema",
+    ],
+    "propertiesToStringify": [
+      "schema",
     ],
   },
   "fieldMetadata": {
@@ -237,6 +250,7 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY should ma
       "connectionProviderUniversalIdentifier",
       "sendMessageLogicFunctionUniversalIdentifier",
       "markThreadAsReadLogicFunctionUniversalIdentifier",
+      "startConversationLogicFunctionUniversalIdentifier",
       "conversationStyle",
     ],
     "propertiesToStringify": [],
