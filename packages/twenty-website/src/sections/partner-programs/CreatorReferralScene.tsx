@@ -21,30 +21,37 @@ import {
 
 import { CREATOR_HERO_BACKDROP } from './creator-hero-backdrop';
 
-// The creators hero: a creator at work, as on the page's first version. Three
-// silver pieces made apart (the camera and its light, the creator before the
-// screen, the microphone), each in the site's halftone in its own frame, so
-// each floats on its own. The creator and the screen are one piece, since the
-// creator sits before it and two halftones laid one over the other would show
-// through. The scene is larger than the banner: the hero's foot cuts the
-// creator at the waist.
+// The creators hero: a creator at work at their desk, the camera and its
+// light on the left, the microphone on the right. One silver image made as a
+// single scene (one camera, one light, one scale), in the site's halftone.
+// The scene is taller than the banner: the hero's foot cuts the desk's legs
+// and the chair, so it stands on the frame's edge and nothing floats.
+const SCENE_IMAGE = {
+  url: '/images/partners/hero/creator-scene.webp',
+  aspectRatio: '2210 / 1000',
+  // the image's height, and how far its foot runs past the hero's, as
+  // shares of the scene's band: the desk's legs and the chair are cut off
+  heightShare: 1.08,
+  overhang: 0.14,
+} as const;
 
-// Each piece's halftone is laid on its own frame, so a smaller frame draws
-// finer lines: its cells grow by the share of the scene it fills, and every
-// piece keeps the same line spacing on screen.
-const pieceSettings = (
-  heightShare: number,
-): HalftoneImageBackdropProps['settings'] => ({
+// The halftone is laid on the image's own frame, taller than the band: its
+// cells grow by that share so the line spacing matches the site's.
+const SCENE_SETTINGS: HalftoneImageBackdropProps['settings'] = {
   ...CREATOR_HERO_BACKDROP.settings,
   imageFit: 'contain',
+  // the creator and the screen behind them are close greys in the image:
+  // more contrast keeps their head apart from it
+  contrast: 1.6,
   halftone: {
     ...CREATOR_HERO_BACKDROP.settings.halftone,
-    scale: CREATOR_HERO_BACKDROP.settings.halftone.scale / heightShare,
+    scale:
+      CREATOR_HERO_BACKDROP.settings.halftone.scale / SCENE_IMAGE.heightShare,
     dashColor: paletteColorNumber('blue'),
   },
-  // the pieces float; the dashes hold still
+  // the scene holds still
   wave: { ...CREATOR_HERO_BACKDROP.settings.wave, enabled: false },
-});
+};
 
 // The hero's backdrop: the banner's room under the copy.
 const Backdrop = styled.div`
@@ -75,69 +82,15 @@ const Scene = styled.div`
   }
 `;
 
-// One piece: placed in the scene by its box (share of the scene), floating
-// a few pixels up and down, slowly, each on its own beat.
-const Piece = styled.div`
-  animation: pieceFloat 9s ease-in-out infinite alternate;
+// The image in the band: centred, its foot past the hero's.
+const Picture = styled.div`
+  aspect-ratio: ${SCENE_IMAGE.aspectRatio};
+  bottom: -${SCENE_IMAGE.overhang * 100}%;
+  height: ${SCENE_IMAGE.heightShare * 100}%;
+  left: 50%;
   position: absolute;
-
-  @keyframes pieceFloat {
-    from {
-      translate: 0 -0.4%;
-    }
-    to {
-      translate: 0 0.4%;
-    }
-  }
-
-  ${REDUCED_MOTION} {
-    animation: none;
-  }
+  transform: translateX(-50%);
 `;
-
-type PiecePlacement = {
-  imageUrl: string;
-  left: string;
-  top: string;
-  // share of the scene's height
-  heightShare: number;
-  settings: HalftoneImageBackdropProps['settings'];
-  aspectRatio: string;
-  // where the float starts in its beat, so the pieces never move together
-  delay: string;
-};
-
-// Side by side, as on the creator's desk: the camera and its light on the
-// left, the creator at the screen in the middle, the microphone on the right.
-const PIECES: PiecePlacement[] = [
-  {
-    imageUrl: '/images/partners/hero/creator-scene-camera.webp',
-    left: '13.75%',
-    top: '41.5%',
-    heightShare: 0.51,
-    settings: pieceSettings(0.51),
-    aspectRatio: '838 / 1000',
-    delay: '-3s',
-  },
-  {
-    imageUrl: '/images/partners/hero/creator-scene-studio.webp',
-    left: '34.6%',
-    top: '4.9%',
-    heightShare: 1.02,
-    settings: pieceSettings(1.02),
-    aspectRatio: '881 / 1000',
-    delay: '0s',
-  },
-  {
-    imageUrl: '/images/partners/hero/creator-scene-mic.webp',
-    left: '65.2%',
-    top: '37.8%',
-    heightShare: 0.57,
-    settings: pieceSettings(0.57),
-    aspectRatio: '1140 / 1000',
-    delay: '-6s',
-  },
-];
 
 export function CreatorReferralScene() {
   const frameRef = useRef<HTMLDivElement>(null);
@@ -170,24 +123,13 @@ export function CreatorReferralScene() {
   return (
     <Backdrop aria-hidden ref={frameRef}>
       <Scene>
-        {PIECES.map((piece) => (
-          <Piece
-            key={piece.imageUrl}
-            style={{
-              animationDelay: piece.delay,
-              aspectRatio: piece.aspectRatio,
-              height: `${piece.heightShare * 100}%`,
-              left: piece.left,
-              top: piece.top,
-            }}
-          >
-            <HalftoneImageBackdrop
-              imageUrl={piece.imageUrl}
-              priority
-              settings={piece.settings}
-            />
-          </Piece>
-        ))}
+        <Picture>
+          <HalftoneImageBackdrop
+            imageUrl={SCENE_IMAGE.url}
+            priority
+            settings={SCENE_SETTINGS}
+          />
+        </Picture>
       </Scene>
     </Backdrop>
   );
