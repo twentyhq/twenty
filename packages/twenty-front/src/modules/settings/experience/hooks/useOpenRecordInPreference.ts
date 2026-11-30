@@ -3,7 +3,7 @@ import { DEFAULT_OPEN_RECORD_IN_PREFERENCE } from '@/object-record/record-index/
 import { useUpdateWorkspaceMemberSettings } from '@/workspace-member/hooks/useUpdateWorkspaceMemberSettings';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useCallback } from 'react';
-import { type OpenRecordInPreference } from '@/workspace-member/types/OpenRecordInPreference';
+import { type OpenRecordIn } from 'twenty-shared/types';
 
 export const useOpenRecordInPreference = () => {
   const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
@@ -14,7 +14,7 @@ export const useOpenRecordInPreference = () => {
     currentWorkspaceMember?.openRecordIn ?? DEFAULT_OPEN_RECORD_IN_PREFERENCE;
 
   const setOpenRecordInPreference = useCallback(
-    async (value: OpenRecordInPreference) => {
+    async (value: OpenRecordIn) => {
       if (!currentWorkspaceMember) {
         return;
       }

@@ -8,7 +8,10 @@ import { AvatarOrIcon } from '@/ui/field/display/components/internal/AvatarOrIco
 import { LinkChip } from '@/ui/navigation/link/components/LinkChip/LinkChip';
 import { type TriggerEventType } from '@/ui/navigation/types/TriggerEventType';
 import { type MouseEvent } from 'react';
-import { StandardObjectNameSingular, OpenRecordIn } from 'twenty-shared/types';
+import {
+  ObjectOpenRecordIn,
+  StandardObjectNameSingular,
+} from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { Chip, type ChipSize } from 'twenty-ui/primitives/data-display';
 import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
@@ -55,7 +58,7 @@ export const RecordChip = ({
 
   const handleCustomClick = isDefined(onClick)
     ? onClick
-    : openRecordIn === OpenRecordIn.SIDE_PANEL
+    : openRecordIn === ObjectOpenRecordIn.SIDE_PANEL
       ? (_event: MouseEvent<HTMLElement>) => {
           openRecordInSidePanel({
             recordId: record.id,

@@ -1,7 +1,7 @@
 import { isNull, isNumber, isString } from '@sniptt/guards';
 
 import { type CurrentWorkspaceMember } from '@/auth/states/currentWorkspaceMemberState';
-import { isOpenRecordInPreference } from '@/workspace-member/utils/toOpenRecordInPreference';
+import { isOpenRecordIn } from '@/workspace-member/utils/toOpenRecordInPreference';
 import { type OpenRecordIn } from 'twenty-shared/types';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 import {
@@ -114,10 +114,7 @@ export const mergeWorkspaceMemberSettingsIntoCurrent = (
     }
   }
 
-  if (
-    'openRecordIn' in payload &&
-    isOpenRecordInPreference(payload.openRecordIn)
-  ) {
+  if ('openRecordIn' in payload && isOpenRecordIn(payload.openRecordIn)) {
     next = { ...next, openRecordIn: payload.openRecordIn };
   }
 
