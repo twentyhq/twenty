@@ -52,7 +52,12 @@ export const getSettingsSearchDestinations = ({
           id: `settings-search-${path}`,
           ...(isDefined(defaultTab)
             ? {
-                path: getSettingsPath(path, undefined, undefined, defaultTab.id),
+                path: getSettingsPath(
+                  path,
+                  undefined,
+                  undefined,
+                  defaultTab.id,
+                ),
                 pathWithoutDefaultTab: getSettingsPath(path),
               }
             : { path: getSettingsPath(path) }),
