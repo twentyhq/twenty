@@ -52,7 +52,10 @@ export class PublicDomainService {
     );
 
     if (!isDefined(publicDomain)) {
-      return;
+      throw new PublicDomainException(
+        'Public domain not found',
+        PublicDomainExceptionCode.PUBLIC_DOMAIN_NOT_FOUND,
+      );
     }
 
     await this.dnsManagerService.deleteHostnameSilently(formattedDomain, {

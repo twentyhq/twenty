@@ -4,11 +4,13 @@ export const insertPublicDomain = async ({
   domain,
   isValidated,
   applicationId,
+  workspaceId = SEED_APPLE_WORKSPACE_ID,
   createdAt = new Date(),
 }: {
   domain: string;
   isValidated: boolean;
   applicationId: string;
+  workspaceId?: string;
   createdAt?: Date;
 }): Promise<string> => {
   const [{ id }] = await globalThis.testDataSource.query(
@@ -16,7 +18,7 @@ export const insertPublicDomain = async ({
        (domain, "isValidated", "applicationId", "workspaceId", "createdAt")
      VALUES ($1, $2, $3, $4, $5)
      RETURNING id`,
-    [domain, isValidated, applicationId, SEED_APPLE_WORKSPACE_ID, createdAt],
+    [domain, isValidated, applicationId, workspaceId, createdAt],
   );
 
   return id;
