@@ -540,6 +540,18 @@ describe('answering a question from Telegram', () => {
         TELEGRAM_FEEDBACK_NOT_SAVED_TEXT,
       );
     });
+
+    it('does not rate an answer whose request was deleted', async () => {
+      coreFake.state.requests[0].deletedAt = '2026-11-26T10:05:00.000Z';
+
+      await expect(
+        tap({ data: 'feedback:POSITIVE:request-1' }),
+      ).resolves.toEqual({ outcome: 'FEEDBACK_NOT_SAVED' });
+      expect(coreFake.state.requests[0].feedback).toBeUndefined();
+      expect(callsTo('answerCallbackQuery')[0].params.text).toBe(
+        TELEGRAM_FEEDBACK_NOT_SAVED_TEXT,
+      );
+    });
   });
 
   it('answers a command with the help text, without running the agent', async () => {

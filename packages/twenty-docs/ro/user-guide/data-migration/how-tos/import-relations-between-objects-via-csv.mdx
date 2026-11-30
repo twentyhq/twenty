@@ -112,28 +112,26 @@ Coloana `companyDomain` face referire la domeniul companiei.
 
 ### Cerințe de format
 
-| Identificator | Format         | Exemplu                                |
-| ------------- | -------------- | -------------------------------------- |
-| Domeniu       | Format URL     | `https://acme.com`                     |
-| Email         | Email standard | `john@acme.com`                        |
-| ID            | UUID           | `c776ee49-f608-4a77-8cc8-6fe96ae1e43f` |
+| Identificator | Format                          | Exemplu                                |
+| ------------- | ------------------------------- | -------------------------------------- |
+| Domeniu       | Domeniu, cu sau fără `https://` | `acme.com`                             |
+| Email         | Email standard                  | `john@acme.com`                        |
+| ID            | UUID                            | `c776ee49-f608-4a77-8cc8-6fe96ae1e43f` |
 
-<Warning>
-**Formatul domeniului contează!**
-
-Folosiți `https://domain.com` (nu doar `domain.com`). Acest lucru corespunde modului în care Twenty stochează domeniile companiilor și previne erorile de potrivire.
-</Warning>
+<Note>
+Domeniile sunt normalizate înainte de potrivire: `https://www.acme.com`, `www.acme.com` şi `acme.com` toate se potrivesc cu Compania al cărei domeniu este `acme.com`.
+</Note>
 
 ### Reguli importante
 
 1. **Potrivire exactă necesară** — valoarea trebuie să corespundă exact înregistrării părinte
 2. **Mapați doar UN identificator unic** — nu includeți atât `companyId`, cât și `companyDomain`
-3. **Sensibil la majuscule/minuscule** — `Acme.com` ≠ `acme.com`
+3. **Sensibil la majuscule și minuscule** — cu excepția domeniilor și a adreselor de e-mail, `Acme` ≠ `acme`
 
 ## Pasul 6: Încărcați și mapați relația
 
 1. Navigați la obiectul copil (de ex., Persoane)
-2. Faceți clic pe **⋮** → **Import records**
+2. Faceţi clic \*\* → **Importă [Object]** (de exemplu, **Importă Oameni**)
 3. Încărcați fișierul CSV
 4. În etapa de mapare a câmpurilor:
    * Găsiți coloana relației (de ex., `companyDomain`)
@@ -153,14 +151,13 @@ După import:
 
 ## Greșeli comune de evitat
 
-| Greșeală                               | Problemă                                             | Soluție                                                                        |
-| -------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------ |
-| **Ordine greșită a importului**        | Importarea Persoanelor înaintea Companiilor          | Importați întotdeauna mai întâi părinții, apoi copiii                          |
-| **Format de domeniu greșit**           | Folosirea `acme.com` în loc de `https://acme.com`    | Folosiți formatul URL complet cu `https://`                                    |
-| **Câmpuri unice multiple**             | Maparea atât a `companyId`, cât și a `companyDomain` | Mapați un singur identificator unic                                            |
-| **Câmp de relație lipsă**              | Câmpul de relație nu există în modelul de date       | Creați-l în **Setări → Model de date** înainte de import                       |
-| **Înregistrări inexistente**           | Înregistrarea părinte nu există în Twenty            | Importați mai întâi înregistrările părinte sau verificați greșelile de tastare |
-| **Nepotrivire de majuscule/minuscule** | `Acme.com` în fișier, dar `acme.com` în Twenty       | Asigurați potrivirea exactă a majusculelor/minusculelor                        |
+| Greșeală                               | Problemă                                                                         | Soluție                                                                        |
+| -------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| **Ordine greșită a importului**        | Importarea Persoanelor înaintea Companiilor                                      | Importați întotdeauna mai întâi părinții, apoi copiii                          |
+| **Câmpuri unice multiple**             | Maparea atât a `companyId`, cât și a `companyDomain`                             | Mapați un singur identificator unic                                            |
+| **Câmp de relație lipsă**              | Câmpul de relație nu există în modelul de date                                   | Creați-l în **Setări → Model de date** înainte de import                       |
+| **Înregistrări inexistente**           | Înregistrarea părinte nu există în Twenty                                        | Importați mai întâi înregistrările părinte sau verificați greșelile de tastare |
+| **Nepotrivire de majuscule/minuscule** | `ACME-01` în fișier dar `acme-01` în douăzeci (pentru un câmp unic personalizat) | Asigurați potrivirea exactă a majusculelor/minusculelor                        |
 
 ## Legarea la membrii spațiului de lucru
 
@@ -205,7 +202,6 @@ Review proposal,jane@yourcompany.com
 
   <Accordion title="De ce relația mea nu se leagă corect?">
     Cauze comune:
-    * Format greșit (folosiți `https://domain.com` pentru domenii)
     * Nepotrivire de majuscule/minuscule (verificați ortografia exactă)
     * Părintele nu există (importați mai întâi părinții)
     * Maparea mai multor identificatori (folosiți doar unul)
@@ -215,7 +211,7 @@ Review proposal,jane@yourcompany.com
 <Warning>
 **Rețineți: Înregistrările șterse logic se iau în calcul pentru unicitate.**
 
-Dacă primiți erori „not found”, dar înregistrarea pare să existe, verificați Command Menu → See deleted records. Este posibil ca părintele să fi fost șters logic.
+Dacă obţineţi erori "nu au fost găsite", dar înregistrarea pare să existe, verificaţi Comanda Meniu → Vezi şterse [Object]. Este posibil ca părintele să fi fost șters logic.
 </Warning>
 
 ## Depanare

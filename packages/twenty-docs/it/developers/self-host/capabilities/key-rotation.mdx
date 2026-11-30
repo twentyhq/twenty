@@ -26,7 +26,7 @@ Imposta `SIGNING_KEY_ROTATION_DAYS` per aderire: un cron giornaliero emette quin
 
 ### Revocare una chiave (solo in caso di fuga di dati / emergenza)
 
-**Settings → Admin Panel → Signing keys → Revoke** su una riga non corrente. Cancella il materiale privato crittografato, imposta `revokedAt` e rifiuta ogni token esistente firmato con quel `kid`.
+**Impostazioni → Pannello di amministrazione → Salute → Firma Chiavi → Revoke** sulla riga della chiave. Cancella il materiale privato crittografato, imposta `revokedAt` e rifiuta ogni token esistente firmato con quel `kid`. Se si revoca la chiave corrente, una nuova viene generata automaticamente alla prossima richiesta e gli utenti potrebbero dover accedere nuovamente.
 
 ## Ruotare `ENCRYPTION_KEY`
 
@@ -49,7 +49,7 @@ Ogni valore crittografato è incapsulato come `enc:v2:\<keyId>:\<payload>`, dove
    docker exec -it {server_container} yarn command:prod secret-encryption:rotate
    ```
 
-   Il comando passa in rassegna sei sezioni (`connected-account-tokens`, `application-variable`, `application-registration-variable`, `signing-key-private-keys`, `sensitive-config-storage`, `totp-secrets`). Un filtro SQL salta le righe già con il nuovo `\<keyId>`, quindi il comando è idempotente: interrompi e riesegui secondo necessità. Esce con codice diverso da zero se una qualsiasi riga fallisce — riesegui per riprovare.
+   Il comando apre nove siti (`application-registration-variable`, `application-variable`, `connected-accountt-access-token`, `connected-accountt-refresh-token`, `connected-accountt-connection-parameters`, `signing-key-private-key`, `totp-secret`, `user-application-variable-value`, `sensitive-config-storage`). Un filtro SQL salta le righe già con il nuovo `\<keyId>`, quindi il comando è idempotente: interrompi e riesegui secondo necessità. Esce con codice diverso da zero se una qualsiasi riga fallisce — riesegui per riprovare.
 
    | Opzione                                  | Descrizione                                                 |
    | ---------------------------------------- | ----------------------------------------------------------- |

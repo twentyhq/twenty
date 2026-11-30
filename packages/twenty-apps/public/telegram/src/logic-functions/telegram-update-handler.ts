@@ -16,6 +16,7 @@ import { TELEGRAM_FEEDBACK_NOT_SAVED_TEXT } from 'src/logic-functions/constants/
 import { TELEGRAM_FEEDBACK_SAVED_TEXT } from 'src/logic-functions/constants/telegram-feedback-saved-text';
 import { TELEGRAM_LINK_CONFLICT_TEXT } from 'src/logic-functions/constants/telegram-link-conflict-text';
 import { TELEGRAM_LINK_EXPIRED_TEXT } from 'src/logic-functions/constants/telegram-link-expired-text';
+import { TELEGRAM_LINKED_TO_ANOTHER_MEMBER_TEXT } from 'src/logic-functions/constants/telegram-linked-to-another-member-text';
 import { TELEGRAM_NOT_CONNECTED_TEXT } from 'src/logic-functions/constants/telegram-not-connected-text';
 import { findTelegramUserLinks } from 'src/logic-functions/data/find-telegram-user-links';
 import { saveTelegramAssistantFeedback } from 'src/logic-functions/data/save-telegram-assistant-feedback';
@@ -33,6 +34,7 @@ const LINK_OUTCOME_TEXTS = {
   LINKED: TELEGRAM_CONNECTED_TEXT,
   LINK_EXPIRED: TELEGRAM_LINK_EXPIRED_TEXT,
   LINK_CONFLICT: TELEGRAM_LINK_CONFLICT_TEXT,
+  LINKED_TO_ANOTHER_MEMBER: TELEGRAM_LINKED_TO_ANOTHER_MEMBER_TEXT,
 };
 
 export const telegramUpdateHandler = async (

@@ -1,2 +1,2 @@
 export const RENAME_COMMAND_MENU_ITEM_AVAILABILITY_CORE_OBJECT_NAME_TO_NATIVE_PAGE_KEY_UPGRADE_COMMAND_NAME =
-  '2.66.0_RenameCommandMenuItemAvailabilityCoreObjectNameToNativePageKeySlowInstanceCommand_1796055797918';
+  '2.66.0_RenameCommandMenuItemAvailabilityCoreObjectNameToNativePageKeySlowInstanceCommand_1796077840725';

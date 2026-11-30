@@ -9264,15 +9264,6 @@ export default {
                     ]
                 }
             ],
-            "runConnectionChecks": [
-                183,
-                {
-                    "applicationId": [
-                        577,
-                        "UUID!"
-                    ]
-                }
-            ],
             "runMyApplicationHealthCheck": [
                 83,
                 {
@@ -11956,6 +11947,15 @@ export default {
             ],
             "commandMenuItems": [
                 175
+            ],
+            "connectionChecks": [
+                183,
+                {
+                    "connectionProviderId": [
+                        577,
+                        "UUID!"
+                    ]
+                }
             ],
             "currentUser": [
                 681

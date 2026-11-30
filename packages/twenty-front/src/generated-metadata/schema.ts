@@ -4012,7 +4012,6 @@ export type Mutation = {
   rotateApplicationRegistrationClientSecret: RotateClientSecret;
   runAgent: RunAgentResult;
   runApplicationHealthCheck?: Maybe<ApplicationHealthCheckResult>;
-  runConnectionChecks: Array<ConnectionCheckResult>;
   runMyApplicationHealthCheck?: Maybe<ApplicationHealthCheckResult>;
   saveImapSmtpCaldavAccount: ImapSmtpCaldavConnectionSuccess;
   sendAppChannelMessage: SendAppChannelMessageOutput;
@@ -5088,11 +5087,6 @@ export type MutationRunAgentArgs = {
 
 
 export type MutationRunApplicationHealthCheckArgs = {
-  applicationId: Scalars['UUID']['input'];
-};
-
-
-export type MutationRunConnectionChecksArgs = {
   applicationId: Scalars['UUID']['input'];
 };
 
@@ -6366,6 +6360,7 @@ export type Query = {
   checkWorkspaceSubdomainAvailability: SubdomainAvailabilityDto;
   commandMenuItem?: Maybe<CommandMenuItem>;
   commandMenuItems: Array<CommandMenuItem>;
+  connectionChecks: Array<ConnectionCheckResult>;
   currentUser: User;
   currentUserApplicationAuthorizations: Array<ApplicationAuthorization>;
   currentUserSessions: Array<UserSession>;
@@ -6629,6 +6624,11 @@ export type QueryCheckWorkspaceSubdomainAvailabilityArgs = {
 
 export type QueryCommandMenuItemArgs = {
   id: Scalars['UUID']['input'];
+};
+
+
+export type QueryConnectionChecksArgs = {
+  connectionProviderId: Scalars['UUID']['input'];
 };
 
 

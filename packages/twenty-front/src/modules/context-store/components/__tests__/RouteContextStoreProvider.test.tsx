@@ -28,7 +28,7 @@ jest.mock('@/views/states/selectors/viewsSelector', () => ({
 jest.mock('@/ui/utilities/state/jotai/hooks/useAtomStateValue', () => ({
   useAtomStateValue: ({ key }: { key: string }) => {
     if (key === 'inbox-names-by-legacy-name') {
-      return { agentChatThread: 'agentChatThread' };
+      return { agentChatThread: 'inboxThread' };
     }
 
     return key === 'object-metadata-items'
@@ -50,8 +50,8 @@ jest.mock('@/ui/utilities/state/jotai/hooks/useAtomStateValue', () => ({
           },
           {
             id: 'chat-object',
-            namePlural: 'agentChatThreads',
-            nameSingular: 'agentChatThread',
+            namePlural: 'inboxThreads',
+            nameSingular: 'inboxThread',
           },
         ]
       : [
