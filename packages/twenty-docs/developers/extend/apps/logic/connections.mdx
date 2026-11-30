@@ -381,7 +381,7 @@ export default defineConnectionProvider({
 });
 ```
 
-**When it runs.** Whenever a member views a page that lists the app's connections, and again when they choose **Check again** after following a result's link to the provider. Twenty checks all of the app's connections that member can manage in one request, skipping those that already need reconnecting. It runs as that member, so call `getConnection(connectedAccountId)` to get a fresh token. Twenty rate-limits it per member and app.
+**When it runs.** Whenever a member views a page that lists the app's connections, and again when they choose **Check again** after following a result's link to the provider. Twenty checks all of the provider's connections that member can manage in one request, skipping those that already need reconnecting. It runs as that member, so call `getConnection(connectedAccountId)` to get a fresh token. Twenty rate-limits it per member and provider.
 
 ```ts
 type CheckConnectionPayload = {
