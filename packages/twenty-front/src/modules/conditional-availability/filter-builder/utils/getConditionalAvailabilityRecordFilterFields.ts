@@ -1,14 +1,20 @@
 import { type ConditionalAvailabilityFilterField } from '@/conditional-availability/filter-builder/types/ConditionalAvailabilityFilterField';
+import { convertViewFilterOperandToConditionalAvailabilityFilterOperator } from '@/conditional-availability/filter-builder/utils/convertViewFilterOperandToConditionalAvailabilityFilterOperator';
 import { getConditionalAvailabilityWorkspaceMemberOptions } from '@/conditional-availability/filter-builder/utils/getConditionalAvailabilityWorkspaceMemberOptions';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { CURRENT_WORKSPACE_MEMBER_SELECTABLE_ITEM_ID } from '@/object-record/object-filter-dropdown/constants/CurrentWorkspaceMemberSelectableItemId';
 import { type PartialWorkspaceMember } from '@/settings/roles/types/RoleWithPartialMembers';
 import { t } from '@lingui/core/macro';
+import { type ExpressionFieldNode } from 'twenty-shared/expression';
 import {
   FieldMetadataType,
   StandardObjectNameSingular,
 } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import {
+  getFilterOperandsForFilterableFieldType,
+  getFilterTypeFromFieldType,
+  isDefined,
+} from 'twenty-shared/utils';
 import { type IconComponent } from 'twenty-ui/icon';
 import { RelationType } from '~/generated-metadata/graphql';
 
@@ -53,53 +59,84 @@ export const getConditionalAvailabilityRecordFilterFields = ({
       const fieldUniversalIdentifier =
         fieldMetadataItem.universalIdentifier ?? fieldMetadataItem.id;
 
+      const field: ExpressionFieldNode = {
+        type: 'FIELD',
+        record: 'currentRecord',
+        fieldUniversalIdentifier,
+      };
+
       const filterField = {
         key: 'currentRecord' as const,
+        field,
         objectLabelSingular: objectMetadataItem.labelSingular,
         label: fieldMetadataItem.label,
         Icon: getIcon(fieldMetadataItem.icon),
+        operators: getFilterOperandsForFilterableFieldType({
+          filterType: getFilterTypeFromFieldType(fieldMetadataItem.type),
+        })
+          .map((viewFilterOperand) =>
+            convertViewFilterOperandToConditionalAvailabilityFilterOperator({
+              viewFilterOperand,
+            }),
+          )
+          .filter(isDefined),
+        options: [],
       };
 
-      if (fieldMetadataItem.type === FieldMetadataType.SELECT) {
-        return [
-          {
-            ...filterField,
-            field: {
-              type: 'FIELD',
-              record: 'currentRecord',
-              fieldUniversalIdentifier,
+      switch (fieldMetadataItem.type) {
+        case FieldMetadataType.SELECT:
+          return [
+            {
+              ...filterField,
+              options: (fieldMetadataItem.options ?? []).map((option) => ({
+                value: option.value,
+                label: option.label,
+              })),
             },
-            options: (fieldMetadataItem.options ?? []).map((option) => ({
-              value: option.value,
-              label: option.label,
-            })),
-          },
-        ];
+          ];
+        case FieldMetadataType.RELATION: {
+          const isRelationToWorkspaceMember =
+            fieldMetadataItem.relation?.type === RelationType.MANY_TO_ONE &&
+            fieldMetadataItem.relation.targetObjectMetadata.id ===
+              workspaceMemberObjectMetadataItem?.id;
+
+          if (
+            !isRelationToWorkspaceMember ||
+            !isDefined(workspaceMemberIdField)
+          ) {
+            return [];
+          }
+
+          return [
+            {
+              ...filterField,
+              field: {
+                type: 'FIELD',
+                record: 'currentRecord',
+                relationFieldUniversalIdentifier: fieldUniversalIdentifier,
+                fieldUniversalIdentifier:
+                  workspaceMemberIdField.universalIdentifier ??
+                  workspaceMemberIdField.id,
+              },
+              options: workspaceMemberOptions,
+            },
+          ];
+        }
+        case FieldMetadataType.TEXT:
+        case FieldMetadataType.NUMBER:
+        case FieldMetadataType.BOOLEAN:
+        case FieldMetadataType.DATE:
+          return [{ ...filterField, fieldType: fieldMetadataItem.type }];
+        case FieldMetadataType.CURRENCY:
+          return [
+            {
+              ...filterField,
+              field: { ...field, subFieldName: 'amountMicros' },
+              fieldType: fieldMetadataItem.type,
+            },
+          ];
+        default:
+          return [];
       }
-
-      const isRelationToWorkspaceMember =
-        fieldMetadataItem.type === FieldMetadataType.RELATION &&
-        fieldMetadataItem.relation?.type === RelationType.MANY_TO_ONE &&
-        fieldMetadataItem.relation.targetObjectMetadata.id ===
-          workspaceMemberObjectMetadataItem?.id;
-
-      if (!isRelationToWorkspaceMember || !isDefined(workspaceMemberIdField)) {
-        return [];
-      }
-
-      return [
-        {
-          ...filterField,
-          field: {
-            type: 'FIELD',
-            record: 'currentRecord',
-            relationFieldUniversalIdentifier: fieldUniversalIdentifier,
-            fieldUniversalIdentifier:
-              workspaceMemberIdField.universalIdentifier ??
-              workspaceMemberIdField.id,
-          },
-          options: workspaceMemberOptions,
-        },
-      ];
     });
 };

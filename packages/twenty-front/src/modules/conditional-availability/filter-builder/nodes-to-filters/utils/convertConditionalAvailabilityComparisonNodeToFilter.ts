@@ -5,7 +5,6 @@ import { getConditionalAvailabilityFilterVariableOperators } from '@/conditional
 import { getConditionalAvailabilityFilterVariablePath } from '@/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterVariablePath';
 import { isConditionalAvailabilityFilterValueValid } from '@/conditional-availability/filter-builder/nodes-to-filters/utils/isConditionalAvailabilityFilterValueValid';
 import { CURRENT_WORKSPACE_MEMBER_SELECTABLE_ITEM_ID } from '@/object-record/object-filter-dropdown/constants/CurrentWorkspaceMemberSelectableItemId';
-import { isString } from '@sniptt/guards';
 import { type ConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 import { isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
@@ -62,7 +61,7 @@ export const convertConditionalAvailabilityComparisonNodeToFilter = ({
 
   if (
     !isDefined(variable) ||
-    !isString(value) ||
+    !isDefined(value) ||
     !isConditionalAvailabilityFilterValueValid({ variable, value })
   ) {
     return null;

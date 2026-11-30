@@ -18,7 +18,7 @@ export const getConditionalAvailabilityFilterVariableOperators = ({
     case 'device':
       return ['is'];
     case 'currentRecord':
-      return ['is', 'isNot'];
+      return ['is', 'isNot', 'greaterThanOrEqual', 'lessThanOrEqual'];
     default:
       return assertUnreachable(variable);
   }

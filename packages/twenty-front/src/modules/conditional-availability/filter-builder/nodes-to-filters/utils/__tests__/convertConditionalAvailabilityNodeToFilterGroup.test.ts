@@ -281,10 +281,46 @@ describe('convertConditionalAvailabilityNodeToFilterGroup', () => {
     ]);
   });
 
+  it('should read a record field compared with a number or a yes or no value', () => {
+    const filterGroup = getFilterGroupOrThrow({
+      type: 'GROUP',
+      logicalOperator: 'AND',
+      children: [
+        {
+          ...STAGE_IS_WON,
+          operator: 'GREATER_THAN_OR_EQUAL',
+          right: { type: 'LITERAL', value: 500 },
+        },
+        { ...STAGE_IS_WON, right: { type: 'LITERAL', value: false } },
+      ],
+    });
+
+    expect(filterGroup.children).toMatchObject([
+      { field: STAGE_FIELD, operator: 'greaterThanOrEqual', values: [500] },
+      { field: STAGE_FIELD, operator: 'is', values: [false] },
+    ]);
+  });
+
+  it('should keep two numbers of a record field as two filters', () => {
+    const filterGroup = getFilterGroupOrThrow({
+      type: 'GROUP',
+      logicalOperator: 'OR',
+      children: [
+        { ...STAGE_IS_WON, right: { type: 'LITERAL', value: 500 } },
+        { ...STAGE_IS_WON, right: { type: 'LITERAL', value: 1000 } },
+      ],
+    });
+
+    expect(filterGroup.children).toMatchObject([
+      { field: STAGE_FIELD, operator: 'is', values: [500] },
+      { field: STAGE_FIELD, operator: 'is', values: [1000] },
+    ]);
+  });
+
   it.each<{ title: string; node: ConditionalEvaluationNode }>([
     {
-      title: 'a record field compared with a number',
-      node: { ...STAGE_IS_WON, right: { type: 'LITERAL', value: 3 } },
+      title: 'a record field compared with an empty text',
+      node: { ...STAGE_IS_WON, right: { type: 'LITERAL', value: '' } },
     },
     {
       title: 'a record field compared with another variable',
