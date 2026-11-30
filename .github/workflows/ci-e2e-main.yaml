@@ -584,9 +584,6 @@ jobs:
           fi
           echo "posted=true" >> "$GITHUB_OUTPUT"
 
-      # Post-merge findings land on PRs nobody reopens, so they also become a
-      # qa-scout issue for the core team, kept apart from user-reported issues.
-      # A later PASS closes it, matching how the PR comment treats a PASS.
       - name: Mint core-team-issues token
         id: core-team-token
         if: >-
