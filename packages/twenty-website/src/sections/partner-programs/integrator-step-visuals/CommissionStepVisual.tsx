@@ -14,14 +14,12 @@ import {
   fontFamily,
   REDUCED_MOTION,
 } from '@/tokens';
-import { cssVariableStyle } from '@/ui/css-variable-style';
 
 import { STEP_CARD_CHROME } from './step-card-chrome';
 
 const {
   Panel,
   PanelHeader,
-  PanelNote,
   Row,
   RowLabel,
   RowValue,
@@ -34,7 +32,6 @@ const {
 // The Earnings section's figures: 20% of the Organization seat price.
 const SEAT_PRICE_USD = 39;
 const COMMISSION_SHARE = 0.2;
-const MONTH_COUNT = 12;
 
 const CLIENTS = [
   { name: msg`Acme Corp`, seats: 40 },
@@ -59,14 +56,12 @@ const USD = new Intl.NumberFormat('en-US', {
   style: 'currency',
 });
 
-// Rows land one after the other, then the months fill in. On scroll it
-// follows the reader; when the stepper swipes it plays each time the step
-// becomes active; reduced motion shows the panel done.
+// Rows land one after the other. On scroll it follows the reader; when the
+// stepper swipes it plays each time the step becomes active; reduced motion
+// shows the panel done.
 const ROW_STAGGER_MS = 180;
-const MONTH_DELAY_MS = 700;
-const MONTH_STAGGER_MS = 70;
 const ROWS_MS = 2 * ROW_STAGGER_MS + 400;
-const TIMELINE_MS = MONTH_DELAY_MS + MONTH_COUNT * MONTH_STAGGER_MS + 300;
+const TIMELINE_MS = ROWS_MS;
 
 const Period = styled(RowLabel)`
   margin-left: auto;
@@ -126,46 +121,6 @@ const Amount = styled(RowValue)`
   font-variant-numeric: tabular-nums;
 `;
 
-// One bar per month: the share is paid every month for a year.
-const Months = styled.div`
-  align-items: end;
-  display: grid;
-  gap: 4px;
-  grid-template-columns: repeat(${MONTH_COUNT}, 1fr);
-  height: 56px;
-  padding: 8px 8px 0;
-`;
-
-const Month = styled.span`
-  background: ${color('green')};
-  border-radius: 2px;
-  height: 100%;
-  transform-origin: bottom;
-
-  [data-active] & {
-    animation: commissionMonth ${DURATION.md} ${EASING.standard} both;
-    animation-delay: ${timelineDelay};
-  }
-
-  @keyframes commissionMonth {
-    from {
-      transform: scaleY(0);
-    }
-    to {
-      transform: scaleY(1);
-    }
-  }
-
-  ${REDUCED_MOTION} {
-    animation: none !important;
-  }
-`;
-
-const Axis = styled.div`
-  display: flex;
-  justify-content: space-between;
-`;
-
 export function CommissionStepVisual({
   active,
   progress,
@@ -208,20 +163,6 @@ export function CommissionStepVisual({
             <Amount>{USD.format(commissionFor(seats))}</Amount>
           </ClientRow>
         ))}
-        <Months>
-          {Array.from({ length: MONTH_COUNT }, (_, monthIndex) => (
-            <Month
-              key={monthIndex}
-              style={cssVariableStyle({
-                '--d': `${MONTH_DELAY_MS + monthIndex * MONTH_STAGGER_MS}ms`,
-              })}
-            />
-          ))}
-        </Months>
-        <Axis>
-          <PanelNote>{i18n._(msg`Month 1`)}</PanelNote>
-          <PanelNote>{i18n._(msg`Month 12`)}</PanelNote>
-        </Axis>
       </Panel>
     </Stage>
   );
