@@ -2,27 +2,23 @@ import {
   defineLogicFunction,
   STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
 } from 'twenty-sdk/define';
-import { type LogicFunctionExecutionContext } from 'twenty-sdk/logic-function';
 
 import { LINKEDIN_ENRICH_PEOPLE_MAX_COUNT } from 'src/constants/linkedin-enrich-people-max-count.constant';
 import { LINKEDIN_ENRICH_PEOPLE_TIMEOUT_SECONDS } from 'src/constants/linkedin-enrich-people-timeout-seconds.constant';
 import { LINKEDIN_ENRICH_PEOPLE_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import { type LinkedinEnrichPeopleInput } from 'src/logic-functions/types/linkedin-enrich-people-input.type';
 import { type LinkedinPeopleEnrichmentSummary } from 'src/logic-functions/types/linkedin-person-enrichment-result.type';
 import { enrichLinkedinPeople } from 'src/logic-functions/utils/enrich-linkedin-people.util';
 import { extractLinkedinEnrichPersonIds } from 'src/logic-functions/utils/extract-linkedin-enrich-person-ids.util';
 import { getLinkedinEnrichPeopleDeadline } from 'src/logic-functions/utils/get-linkedin-enrich-people-deadline.util';
 
-type LinkedinEnrichPeopleInput = {
-  people?: Parameters<typeof extractLinkedinEnrichPersonIds>[0];
-};
-
 export const linkedinEnrichPeopleHandler = (
   input: LinkedinEnrichPeopleInput,
-  context: Pick<LogicFunctionExecutionContext, 'userWorkspaceId'>,
 ): Promise<LinkedinPeopleEnrichmentSummary> =>
   enrichLinkedinPeople({
     personIds: extractLinkedinEnrichPersonIds(input.people),
-    userWorkspaceId: context.userWorkspaceId,
+    // A workflow uses the workspace's accounts, whoever started the run
+    userWorkspaceId: null,
     deadlineAtMs: getLinkedinEnrichPeopleDeadline(),
   });
 
@@ -72,19 +68,5 @@ export default defineLogicFunction({
         },
       },
     ],
-  },
-  toolTriggerSettings: {
-    inputSchema: {
-      type: 'object',
-      properties: {
-        people: {
-          type: 'array',
-          items: { type: 'string' },
-          description: `Ids of the Person records to enrich, at most ${LINKEDIN_ENRICH_PEOPLE_MAX_COUNT}.`,
-        },
-      },
-      required: ['people'],
-      additionalProperties: false,
-    },
   },
 });

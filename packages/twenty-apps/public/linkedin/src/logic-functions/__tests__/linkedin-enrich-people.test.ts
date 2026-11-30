@@ -15,19 +15,20 @@ vi.mock('src/logic-functions/utils/enrich-linkedin-people.util', () => ({
 
 const { linkedinEnrichPeopleHandler } =
   await import('src/logic-functions/linkedin-enrich-people');
+const { linkedinEnrichPeopleToolHandler } =
+  await import('src/logic-functions/linkedin-enrich-people-tool');
 
-describe('linkedinEnrichPeopleHandler', () => {
+describe('LinkedIn enrich people workflow step and AI tool', () => {
   beforeEach(() => {
     mocks.enrichLinkedinPeople
       .mockReset()
       .mockResolvedValue({ enrichedCount: 0, results: [] });
   });
 
-  it('takes the records a workflow step passes', async () => {
-    await linkedinEnrichPeopleHandler(
-      { people: [{ id: 'priya-id' }, { id: 'omar-id' }] },
-      { userWorkspaceId: null },
-    );
+  it('takes the records a workflow step passes, with any workspace account', async () => {
+    await linkedinEnrichPeopleHandler({
+      people: [{ id: 'priya-id' }, { id: 'omar-id' }],
+    });
 
     expect(mocks.enrichLinkedinPeople).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -37,8 +38,16 @@ describe('linkedinEnrichPeopleHandler', () => {
     );
   });
 
+  it('accepts a single record in a workflow step', async () => {
+    await linkedinEnrichPeopleHandler({ people: { id: 'priya-id' } });
+
+    expect(mocks.enrichLinkedinPeople).toHaveBeenCalledWith(
+      expect.objectContaining({ personIds: ['priya-id'] }),
+    );
+  });
+
   it('takes the ids an AI tool call passes, for the chatting member', async () => {
-    await linkedinEnrichPeopleHandler(
+    await linkedinEnrichPeopleToolHandler(
       { people: ['priya-id'] },
       { userWorkspaceId: 'ada-user-workspace-id' },
     );
@@ -48,17 +57,6 @@ describe('linkedinEnrichPeopleHandler', () => {
         personIds: ['priya-id'],
         userWorkspaceId: 'ada-user-workspace-id',
       }),
-    );
-  });
-
-  it('accepts a single record', async () => {
-    await linkedinEnrichPeopleHandler(
-      { people: { id: 'priya-id' } },
-      { userWorkspaceId: null },
-    );
-
-    expect(mocks.enrichLinkedinPeople).toHaveBeenCalledWith(
-      expect.objectContaining({ personIds: ['priya-id'] }),
     );
   });
 });
