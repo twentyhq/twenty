@@ -2,16 +2,16 @@ import { type MetadataRelationLoading } from '@/metadata-store/types/MetadataRel
 
 export const pruneMetadataRelationLoading = ({
   relationLoading,
-  existingIds,
+  idsToKeep,
 }: {
   relationLoading: MetadataRelationLoading;
-  existingIds: Set<string>;
+  idsToKeep: Set<string>;
 }): MetadataRelationLoading => {
-  if (Object.keys(relationLoading).every((id) => existingIds.has(id))) {
+  if (Object.keys(relationLoading).every((id) => idsToKeep.has(id))) {
     return relationLoading;
   }
 
   return Object.fromEntries(
-    Object.entries(relationLoading).filter(([id]) => existingIds.has(id)),
+    Object.entries(relationLoading).filter(([id]) => idsToKeep.has(id)),
   );
 };

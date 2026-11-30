@@ -18,12 +18,15 @@ export const useEnsureObjectViewsLoaded = (
     metadataStoreStatusFamilySelector,
     'views',
   );
-  const { loadObjectViews } = useLoadObjectViews();
+  const { loadObjectViews, displayObjectViews } = useLoadObjectViews();
   const [failedLoadCount, setFailedLoadCount] = useState(0);
 
-  const objectMetadataIdsWithoutViews = [
+  const displayedObjectMetadataIds = [
     ...new Set(objectMetadataIds.filter(isNonEmptyString)),
-  ].filter(
+  ];
+  const displayedObjectMetadataIdsKey = displayedObjectMetadataIds.join(',');
+
+  const objectMetadataIdsWithoutViews = displayedObjectMetadataIds.filter(
     (objectMetadataId) =>
       !areRelationsLoaded({
         id: objectMetadataId,
@@ -33,6 +36,14 @@ export const useEnsureObjectViewsLoaded = (
 
   const objectMetadataIdsToLoadKey =
     viewsStatus === 'up-to-date' ? objectMetadataIdsWithoutViews.join(',') : '';
+
+  useEffect(() => {
+    if (!isNonEmptyString(displayedObjectMetadataIdsKey)) {
+      return;
+    }
+
+    return displayObjectViews(displayedObjectMetadataIdsKey.split(','));
+  }, [displayedObjectMetadataIdsKey, displayObjectViews]);
 
   useEffect(() => {
     if (!isNonEmptyString(objectMetadataIdsToLoadKey)) {

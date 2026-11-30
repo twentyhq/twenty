@@ -131,7 +131,7 @@ export const useLoadMinimalMetadata = () => {
 
       pruneRelationLoading({
         metadataEntityKey: 'objectMetadataItems',
-        existingIds: new Set(
+        idsToKeep: new Set(
           objectMetadataItems.map(
             (objectMetadataItem) => objectMetadataItem.id,
           ),

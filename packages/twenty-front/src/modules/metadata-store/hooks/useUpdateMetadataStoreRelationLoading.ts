@@ -53,15 +53,15 @@ export const useUpdateMetadataStoreRelationLoading = () => {
   const pruneRelationLoading = useCallback(
     ({
       metadataEntityKey,
-      existingIds,
+      idsToKeep,
     }: {
       metadataEntityKey: LazyLoadedMetadataParentKey;
-      existingIds: Set<string>;
+      idsToKeep: Set<string>;
     }) =>
       updateRelationLoading({
         metadataEntityKey,
         update: (relationLoading) =>
-          pruneMetadataRelationLoading({ relationLoading, existingIds }),
+          pruneMetadataRelationLoading({ relationLoading, idsToKeep }),
       }),
     [updateRelationLoading],
   );

@@ -8,7 +8,7 @@ describe('pruneMetadataRelationLoading', () => {
           company: { views: true },
           deletedObject: { views: true },
         },
-        existingIds: new Set(['company']),
+        idsToKeep: new Set(['company']),
       }),
     ).toEqual({ company: { views: true } });
   });
@@ -19,7 +19,7 @@ describe('pruneMetadataRelationLoading', () => {
     expect(
       pruneMetadataRelationLoading({
         relationLoading,
-        existingIds: new Set(['company', 'person']),
+        idsToKeep: new Set(['company', 'person']),
       }),
     ).toBe(relationLoading);
   });

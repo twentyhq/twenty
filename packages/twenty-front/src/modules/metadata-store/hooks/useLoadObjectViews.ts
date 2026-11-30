@@ -20,12 +20,14 @@ import { logError } from '~/utils/logError';
 import { sleep } from '~/utils/sleep';
 
 const objectViewsLoadsInFlight = new Map<string, Promise<void>>();
+const displayedObjectViewsCounts = new Map<string, number>();
 
 export const useLoadObjectViews = () => {
   const client = useApolloClient();
   const store = useStore();
   const { applyChanges } = useUpdateMetadataStoreDraft();
-  const { markRelationsAsLoaded } = useUpdateMetadataStoreRelationLoading();
+  const { markRelationsAsLoaded, pruneRelationLoading } =
+    useUpdateMetadataStoreRelationLoading();
   const { replaceViewsDraft } = useReplaceViewsDraft();
 
   const getObjectMetadataIdsWithLoadedViews = useCallback(() => {
@@ -132,7 +134,34 @@ export const useLoadObjectViews = () => {
     [store, loadObjectViews, getObjectMetadataIdsWithLoadedViews],
   );
 
+  const displayObjectViews = useCallback((objectMetadataIds: string[]) => {
+    for (const objectMetadataId of objectMetadataIds) {
+      displayedObjectViewsCounts.set(
+        objectMetadataId,
+        (displayedObjectViewsCounts.get(objectMetadataId) ?? 0) + 1,
+      );
+    }
+
+    return () => {
+      for (const objectMetadataId of objectMetadataIds) {
+        const displayedCount =
+          displayedObjectViewsCounts.get(objectMetadataId) ?? 0;
+
+        if (displayedCount > 1) {
+          displayedObjectViewsCounts.set(objectMetadataId, displayedCount - 1);
+        } else {
+          displayedObjectViewsCounts.delete(objectMetadataId);
+        }
+      }
+    };
+  }, []);
+
   const reloadObjectViews = useCallback(async () => {
+    pruneRelationLoading({
+      metadataEntityKey: 'objectMetadataItems',
+      idsToKeep: new Set(displayedObjectViewsCounts.keys()),
+    });
+
     const objectMetadataIdsToReload = [
       ...new Set([
         ...getObjectMetadataIdsWithLoadedViews(),
@@ -145,7 +174,11 @@ export const useLoadObjectViews = () => {
     await Promise.all(
       objectMetadataIdsToReload.map(reloadObjectViewsUntilLoaded),
     );
-  }, [getObjectMetadataIdsWithLoadedViews, reloadObjectViewsUntilLoaded]);
+  }, [
+    pruneRelationLoading,
+    getObjectMetadataIdsWithLoadedViews,
+    reloadObjectViewsUntilLoaded,
+  ]);
 
-  return { loadObjectViews, reloadObjectViews };
+  return { loadObjectViews, reloadObjectViews, displayObjectViews };
 };
