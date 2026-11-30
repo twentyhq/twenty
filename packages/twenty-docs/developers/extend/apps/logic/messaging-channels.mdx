@@ -91,7 +91,7 @@ export const linkedinInboundHandler = async (payload: LinkedinWebhookPayload) =>
           displayName: event.sender.name,
         },
         ...event.recipients.map((recipient) => ({
-          role: 'TO',
+          role: 'TO' as const,
           handle: recipient.memberUrn,
           displayName: recipient.name,
         })),
