@@ -3,6 +3,7 @@ import { useUpdateConditionalAvailabilityFilterSettings } from '@/conditional-av
 import { type ConditionalAvailabilityFilter } from '@/conditional-availability/filter-builder/types/ConditionalAvailabilityFilter';
 import { updateConditionalAvailabilityFilter } from '@/conditional-availability/filter-builder/utils/updateConditionalAvailabilityFilter';
 import { FormFieldInput } from '@/object-record/record-field/ui/components/FormFieldInput';
+import { FormBooleanFieldInput } from '@/object-record/record-field/ui/form-types/components/FormBooleanFieldInput';
 import { FormCurrencyAmountFieldInput } from '@/object-record/record-field/ui/form-types/components/FormCurrencyAmountFieldInput';
 import { isBoolean, isNonEmptyString, isNumber } from '@sniptt/guards';
 import { FieldMetadataType } from 'twenty-shared/types';
@@ -39,22 +40,31 @@ export const ConditionalAvailabilityFilterFormFieldInput = ({
     );
   };
 
-  if (fieldType === FieldMetadataType.CURRENCY) {
-    return (
-      <FormCurrencyAmountFieldInput
-        defaultValue={isNumber(value) ? value : undefined}
-        onChange={handleValueChange}
-        readonly={readonly}
-      />
-    );
+  switch (fieldType) {
+    case FieldMetadataType.CURRENCY:
+      return (
+        <FormCurrencyAmountFieldInput
+          defaultValue={isNumber(value) ? value : undefined}
+          onChange={handleValueChange}
+          readonly={readonly}
+        />
+      );
+    case FieldMetadataType.BOOLEAN:
+      return (
+        <FormBooleanFieldInput
+          defaultValue={isBoolean(value) ? value : undefined}
+          onChange={handleValueChange}
+          readonly={readonly}
+        />
+      );
+    default:
+      return (
+        <FormFieldInput
+          field={{ type: fieldType, label: '', metadata: { fieldName: '' } }}
+          defaultValue={value ?? null}
+          onChange={handleValueChange}
+          readonly={readonly}
+        />
+      );
   }
-
-  return (
-    <FormFieldInput
-      field={{ type: fieldType, label: '', metadata: { fieldName: '' } }}
-      defaultValue={value}
-      onChange={handleValueChange}
-      readonly={readonly}
-    />
-  );
 };
