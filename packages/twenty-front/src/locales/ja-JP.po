@@ -29338,6 +29338,7 @@ msgstr "複数の値を分割"
 
 #. js-lingui-id: /xCSTz
 #: src/modules/inbox/constants/InboxLayoutOptions.ts
+#: src/modules/navigation/constants/OpenRecordInOptions.ts
 msgid "Split view"
 msgstr "分割ビュー"
 
