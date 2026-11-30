@@ -114,11 +114,15 @@ export class ThrottlerService {
     return admittedCount;
   }
 
-  async tokenBucketRefund(
-    key: string,
-    tokensToRefund: number,
-    maxTokens: number,
-  ): Promise<void> {
+  async tokenBucketRefund({
+    key,
+    tokensToRefund,
+    maxTokens,
+  }: {
+    key: string;
+    tokensToRefund: number;
+    maxTokens: number;
+  }): Promise<void> {
     await this.cacheStorage.runScript({
       script: REFUND_TOKEN_BUCKET_SCRIPT,
       keys: [`${TOKEN_BUCKET_THROTTLE_KEY_PREFIX}:${key}`],

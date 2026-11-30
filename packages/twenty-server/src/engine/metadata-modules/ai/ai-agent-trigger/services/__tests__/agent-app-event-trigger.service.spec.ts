@@ -1,10 +1,13 @@
+import { Test } from '@nestjs/testing';
+
 import { type EventOccurrence } from 'twenty-shared/application';
 
-import { type CacheStorageService } from 'src/engine/core-modules/cache-storage/services/cache-storage.service';
-import { type MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
+import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
+import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
+import { getQueueToken } from 'src/engine/core-modules/message-queue/utils/get-queue-token.util';
 import { AgentAppEventTriggerService } from 'src/engine/metadata-modules/ai/ai-agent-trigger/services/agent-app-event-trigger.service';
-import { type AgentTriggerThrottlerService } from 'src/engine/metadata-modules/ai/ai-agent-trigger/services/agent-trigger-throttler.service';
-import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { AgentTriggerThrottlerService } from 'src/engine/metadata-modules/ai/ai-agent-trigger/services/agent-trigger-throttler.service';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 const WORKSPACE_ID = 'workspace-id';
 const APPLICATION_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
@@ -53,7 +56,7 @@ describe('AgentAppEventTriggerService', () => {
       occurrence: OCCURRENCE,
     });
 
-  beforeEach(() => {
+  beforeEach(async () => {
     claims.clear();
     messageQueueService = { add: jest.fn().mockResolvedValue(undefined) };
     throttler = {
@@ -76,16 +79,30 @@ describe('AgentAppEventTriggerService', () => {
       }),
     };
 
-    service = new AgentAppEventTriggerService(
-      messageQueueService as unknown as MessageQueueService,
-      {
-        getOrRecompute: jest
-          .fn()
-          .mockResolvedValue({ flatAgentMaps: FLAT_AGENT_MAPS }),
-      } as unknown as WorkspaceCacheService,
-      throttler as unknown as AgentTriggerThrottlerService,
-      cacheStorage as unknown as CacheStorageService,
-    );
+    const module = await Test.createTestingModule({
+      providers: [
+        AgentAppEventTriggerService,
+        {
+          provide: getQueueToken(MessageQueue.aiQueue),
+          useValue: messageQueueService,
+        },
+        {
+          provide: WorkspaceCacheService,
+          useValue: {
+            getOrRecompute: jest
+              .fn()
+              .mockResolvedValue({ flatAgentMaps: FLAT_AGENT_MAPS }),
+          },
+        },
+        { provide: AgentTriggerThrottlerService, useValue: throttler },
+        {
+          provide: CacheStorageNamespace.EngineWorkspace,
+          useValue: cacheStorage,
+        },
+      ],
+    }).compile();
+
+    service = module.get(AgentAppEventTriggerService);
   });
 
   it('should spend one run and queue the agent once for a retried occurrence', async () => {
@@ -127,6 +144,20 @@ describe('AgentAppEventTriggerService', () => {
     await triggerAgents();
 
     expect(messageQueueService.add).not.toHaveBeenCalled();
+
+    await triggerAgents();
+
+    expect(messageQueueService.add).toHaveBeenCalledTimes(1);
+  });
+
+  it('should release the claim when checking the run limit fails', async () => {
+    throttler.consumeAvailableRuns.mockRejectedValueOnce(
+      new Error('Redis unavailable'),
+    );
+
+    await expect(triggerAgents()).rejects.toThrow('Redis unavailable');
+
+    expect(throttler.refundRuns).not.toHaveBeenCalled();
 
     await triggerAgents();
 

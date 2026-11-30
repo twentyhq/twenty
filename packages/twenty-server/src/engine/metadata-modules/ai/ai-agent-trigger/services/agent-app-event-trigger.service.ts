@@ -63,23 +63,25 @@ export class AgentAppEventTriggerService {
         continue;
       }
 
-      const grantedRunCount =
-        await this.agentTriggerThrottlerService.consumeAvailableRuns({
-          workspaceId,
-          agentId: flatAgent.id,
-          requestedRunCount: 1,
-        });
-
-      if (grantedRunCount === 0) {
-        await this.cacheStorage.del(claimKey);
-        this.logger.warn(
-          `Run limit reached for agent ${flatAgent.id} in workspace ${workspaceId}: skipping trigger ${trigger.id}`,
-        );
-
-        continue;
-      }
+      let grantedRunCount = 0;
+      let isEnqueued = false;
 
       try {
+        grantedRunCount =
+          await this.agentTriggerThrottlerService.consumeAvailableRuns({
+            workspaceId,
+            agentId: flatAgent.id,
+            requestedRunCount: 1,
+          });
+
+        if (grantedRunCount === 0) {
+          this.logger.warn(
+            `Run limit reached for agent ${flatAgent.id} in workspace ${workspaceId}: skipping trigger ${trigger.id}`,
+          );
+
+          continue;
+        }
+
         await this.messageQueueService.add<RunAgentTriggerJobData>(
           RunAgentTriggerJob.name,
           {
@@ -96,15 +98,21 @@ export class AgentAppEventTriggerService {
               flatAgent.applicationUniversalIdentifier,
           },
         );
+        isEnqueued = true;
       } catch (error) {
-        await this.agentTriggerThrottlerService.refundRuns({
-          workspaceId,
-          agentId: flatAgent.id,
-          runCount: 1,
-        });
-        await this.cacheStorage.del(claimKey);
+        if (grantedRunCount > 0) {
+          await this.agentTriggerThrottlerService.refundRuns({
+            workspaceId,
+            agentId: flatAgent.id,
+            runCount: grantedRunCount,
+          });
+        }
 
         throw error;
+      } finally {
+        if (!isEnqueued) {
+          await this.cacheStorage.del(claimKey);
+        }
       }
     }
   }

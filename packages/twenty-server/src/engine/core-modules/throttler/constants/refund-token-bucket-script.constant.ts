@@ -1,6 +1,6 @@
 import { type CacheScript } from 'src/engine/core-modules/cache-storage/types/cache-script.type';
 
-// A missing bucket is already full, so only an existing one is topped up, never past its burst
+// A missing bucket counts as full
 export const REFUND_TOKEN_BUCKET_SCRIPT: CacheScript = {
   name: 'throttler:refund-token-bucket',
   source: `
