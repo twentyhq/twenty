@@ -25,7 +25,6 @@ Create the channel once per connected account, from the connection provider's `o
 
 ```ts src/logic-functions/handlers/linkedin-register-connection-handler.ts
 import { createMessageChannel, getConnection } from 'twenty-sdk/logic-function';
-import { MessageChannelVisibility } from 'twenty-shared/types';
 
 export const linkedinRegisterConnectionHandler = async (payload: {
   connectedAccountId: string;
@@ -39,7 +38,7 @@ export const linkedinRegisterConnectionHandler = async (payload: {
     displayName: profile.name,
     // LinkedIn DMs are personal, so other members see participants and dates
     // but not subjects or bodies.
-    visibility: MessageChannelVisibility.METADATA,
+    visibility: 'METADATA',
   });
 
   return { channelId: channel.id };
@@ -76,7 +75,6 @@ Once the channel exists, `ingestMessages` writes conversations into it. Threadin
 
 ```ts src/logic-functions/handlers/linkedin-inbound-handler.ts
 import { ingestMessages } from 'twenty-sdk/logic-function';
-import { MessageParticipantRole } from 'twenty-shared/types';
 
 export const linkedinInboundHandler = async (payload: LinkedinWebhookPayload) => {
   const ingested = await ingestMessages({
@@ -88,12 +86,12 @@ export const linkedinInboundHandler = async (payload: LinkedinWebhookPayload) =>
       receivedAt: new Date(event.createdAt),
       participants: [
         {
-          role: MessageParticipantRole.FROM,
+          role: 'FROM',
           handle: event.sender.memberUrn,
           displayName: event.sender.name,
         },
         ...event.recipients.map((recipient) => ({
-          role: MessageParticipantRole.TO,
+          role: 'TO',
           handle: recipient.memberUrn,
           displayName: recipient.name,
         })),
@@ -165,14 +163,14 @@ An unlinked participant pulls the conversation onto no record page, so every par
 When the provider's handles are values people already store on a contact — a phone number, a profile URL, a username — declare that field when you create the channel:
 
 ```ts
-import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
+import { STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'twenty-sdk/define';
 
 await createMessageChannel({
   connectedAccountId: connection.id,
   handle: '+33612345678',
-  visibility: MessageChannelVisibility.METADATA,
+  visibility: 'METADATA',
   participantHandleFieldUniversalIdentifier:
-    STANDARD_OBJECTS.person.fields.phones.universalIdentifier,
+    STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person.fields.phones.universalIdentifier,
 });
 ```
 
@@ -193,7 +191,7 @@ Without a declared field, **your app must say who a participant is**. Pass `pers
 ```ts
 participants: [
   {
-    role: MessageParticipantRole.FROM,
+    role: 'FROM',
     handle: event.sender.memberUrn,
     displayName: event.sender.name,
     personId: await resolvePersonIdFromLinkedinUrn(event.sender.memberUrn),
@@ -440,7 +438,6 @@ import {
   listMessageChannels,
   syncMessageFolders,
 } from 'twenty-sdk/logic-function';
-import { MessageChannelVisibility } from 'twenty-shared/types';
 
 import {
   HELPDESK_BACKFILL_FOLDER_UNIVERSAL_IDENTIFIER,
@@ -462,7 +459,7 @@ export default defineLogicFunction({
       (await createMessageChannel({
         connectedAccountId,
         handle: connection.handle,
-        visibility: MessageChannelVisibility.SHARE_EVERYTHING,
+        visibility: 'SHARE_EVERYTHING',
       }));
 
     const folders = await syncMessageFolders({

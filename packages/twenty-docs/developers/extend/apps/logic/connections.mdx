@@ -397,7 +397,7 @@ type CheckConnectionPayload = {
 type CheckConnectionResult =
   | { status: 'OK' }
   | {
-      status: 'WARNING' | 'ERROR' | 'INFO';
+      status: 'SUCCESS' | 'INFO' | 'WARNING' | 'ERROR' | 'NEUTRAL';
       title: string;
       description?: string;
       action?: { label: string; location?: string };
