@@ -7,6 +7,7 @@ import { AppConnectionAccessService } from 'src/engine/core-modules/application/
 import { ConnectionCheckService } from 'src/engine/core-modules/application/connection-provider/connection-check.service';
 import { ConnectionProviderLifecycleHookService } from 'src/engine/core-modules/application/connection-provider/connection-provider-lifecycle-hook.service';
 import { ConnectionProviderService } from 'src/engine/core-modules/application/connection-provider/connection-provider.service';
+import { CONNECTION_CHECK_MAX_CONCURRENCY } from 'src/engine/core-modules/application/connection-provider/constants/connection-check-max-concurrency.constant';
 import { ThrottlerService } from 'src/engine/core-modules/throttler/throttler.service';
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 
@@ -43,14 +44,14 @@ const SHARED_CONNECTION = {
 describe('ConnectionCheckService', () => {
   let service: ConnectionCheckService;
   const find = jest.fn();
-  const findManyWithConnectionCheckByApplication = jest.fn();
+  const findOneByIdOrThrow = jest.fn();
   const canCallerManageConnection = jest.fn();
   const runCheckConnection = jest.fn();
   const tokenBucketThrottleOrThrow = jest.fn();
 
-  const runForApplication = () =>
-    service.runForApplication({
-      applicationId: APPLICATION_ID,
+  const runForConnectionProvider = () =>
+    service.runForConnectionProvider({
+      connectionProviderId: PROVIDER.id,
       workspaceId: WORKSPACE_ID,
       userId: USER_ID,
       userWorkspaceId: USER_WORKSPACE_ID,
@@ -58,7 +59,7 @@ describe('ConnectionCheckService', () => {
 
   beforeEach(async () => {
     jest.resetAllMocks();
-    findManyWithConnectionCheckByApplication.mockResolvedValue([PROVIDER]);
+    findOneByIdOrThrow.mockResolvedValue(PROVIDER);
     find.mockResolvedValue([OWN_CONNECTION]);
     canCallerManageConnection.mockResolvedValue(true);
     runCheckConnection.mockResolvedValue({ status: 'OK' });
@@ -72,7 +73,7 @@ describe('ConnectionCheckService', () => {
         },
         {
           provide: ConnectionProviderService,
-          useValue: { findManyWithConnectionCheckByApplication },
+          useValue: { findOneByIdOrThrow },
         },
         {
           provide: AppConnectionAccessService,
@@ -104,7 +105,7 @@ describe('ConnectionCheckService', () => {
         : { status: 'OK' },
     );
 
-    await expect(runForApplication()).resolves.toEqual([
+    await expect(runForConnectionProvider()).resolves.toEqual([
       {
         connectedAccountId: OWN_CONNECTION.id,
         result: {
@@ -143,7 +144,7 @@ describe('ConnectionCheckService', () => {
       async ({ isWorkspaceShared }) => !isWorkspaceShared,
     );
 
-    const results = await runForApplication();
+    const results = await runForConnectionProvider();
 
     expect(results.map(({ connectedAccountId }) => connectedAccountId)).toEqual(
       [OWN_CONNECTION.id],
@@ -151,10 +152,13 @@ describe('ConnectionCheckService', () => {
     expect(runCheckConnection).toHaveBeenCalledTimes(1);
   });
 
-  it('returns nothing and spends no rate limit when no provider declares a check', async () => {
-    findManyWithConnectionCheckByApplication.mockResolvedValue([]);
+  it('returns nothing and spends no rate limit when the provider declares no check', async () => {
+    findOneByIdOrThrow.mockResolvedValue({
+      ...PROVIDER,
+      checkConnectionLogicFunctionUniversalIdentifier: null,
+    });
 
-    await expect(runForApplication()).resolves.toEqual([]);
+    await expect(runForConnectionProvider()).resolves.toEqual([]);
     expect(find).not.toHaveBeenCalled();
     expect(tokenBucketThrottleOrThrow).not.toHaveBeenCalled();
   });
@@ -162,15 +166,56 @@ describe('ConnectionCheckService', () => {
   it('returns nothing and spends no rate limit when the member has no checkable connection', async () => {
     find.mockResolvedValue([]);
 
-    await expect(runForApplication()).resolves.toEqual([]);
+    await expect(runForConnectionProvider()).resolves.toEqual([]);
     expect(tokenBucketThrottleOrThrow).not.toHaveBeenCalled();
     expect(runCheckConnection).not.toHaveBeenCalled();
+  });
+
+  it('runs the checks a few at a time', async () => {
+    const connections = Array.from({ length: 10 }, (_, index) => ({
+      ...OWN_CONNECTION,
+      id: `connection-${index}`,
+    }));
+    let runningCheckCount = 0;
+    let maxRunningCheckCount = 0;
+
+    find.mockResolvedValue(connections);
+    runCheckConnection.mockImplementation(async () => {
+      runningCheckCount++;
+      maxRunningCheckCount = Math.max(maxRunningCheckCount, runningCheckCount);
+      await Promise.resolve();
+      runningCheckCount--;
+
+      return { status: 'OK' };
+    });
+
+    const results = await runForConnectionProvider();
+
+    expect(results).toHaveLength(connections.length);
+    expect(maxRunningCheckCount).toBe(CONNECTION_CHECK_MAX_CONCURRENCY);
+  });
+
+  it('leaves out a connection whose check throws', async () => {
+    find.mockResolvedValue([OWN_CONNECTION, SHARED_CONNECTION]);
+    runCheckConnection.mockImplementation(async ({ connectedAccountId }) => {
+      if (connectedAccountId === OWN_CONNECTION.id) {
+        throw new Error('boom');
+      }
+
+      return { status: 'OK' };
+    });
+
+    const results = await runForConnectionProvider();
+
+    expect(results.map(({ connectedAccountId }) => connectedAccountId)).toEqual(
+      [SHARED_CONNECTION.id],
+    );
   });
 
   it('reads a failed or malformed check as unknown', async () => {
     runCheckConnection.mockResolvedValue(undefined);
 
-    await expect(runForApplication()).resolves.toEqual([
+    await expect(runForConnectionProvider()).resolves.toEqual([
       {
         connectedAccountId: OWN_CONNECTION.id,
         result: {
@@ -190,7 +235,7 @@ describe('ConnectionCheckService', () => {
       action: { label: 'Fix', location: 'https://evil.example/fix' },
     });
 
-    const [connectionCheck] = await runForApplication();
+    const [connectionCheck] = await runForConnectionProvider();
 
     expect(connectionCheck.result.action).toBeNull();
   });

@@ -1,13 +1,15 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
+import chunk from 'lodash.chunk';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
-import { In, IsNull, Repository } from 'typeorm';
+import { IsNull, Repository } from 'typeorm';
 
 import { fromHealthCheckDataToResultDto } from 'src/engine/core-modules/application/application-health/utils/from-health-check-data-to-result-dto.util';
 import { AppConnectionAccessService } from 'src/engine/core-modules/application/connection-provider/app-connection-access.service';
 import { ConnectionProviderLifecycleHookService } from 'src/engine/core-modules/application/connection-provider/connection-provider-lifecycle-hook.service';
 import { ConnectionProviderService } from 'src/engine/core-modules/application/connection-provider/connection-provider.service';
+import { CONNECTION_CHECK_MAX_CONCURRENCY } from 'src/engine/core-modules/application/connection-provider/constants/connection-check-max-concurrency.constant';
 import {
   CONNECTION_CHECK_RATE_LIMIT_MAX,
   CONNECTION_CHECK_RATE_LIMIT_WINDOW_MS,
@@ -29,23 +31,23 @@ export class ConnectionCheckService {
     private readonly throttlerService: ThrottlerService,
   ) {}
 
-  async runForApplication({
-    applicationId,
+  async runForConnectionProvider({
+    connectionProviderId,
     workspaceId,
     userId,
     userWorkspaceId,
   }: {
-    applicationId: string;
+    connectionProviderId: string;
     workspaceId: string;
     userId: string;
     userWorkspaceId: string;
   }): Promise<ConnectionCheckResultDTO[]> {
-    const providers =
-      await this.connectionProviderService.findManyWithConnectionCheckByApplication(
-        { applicationId, workspaceId },
-      );
+    const provider = await this.connectionProviderService.findOneByIdOrThrow({
+      id: connectionProviderId,
+      workspaceId,
+    });
 
-    if (!isNonEmptyArray(providers)) {
+    if (!isDefined(provider.checkConnectionLogicFunctionUniversalIdentifier)) {
       return [];
     }
 
@@ -54,8 +56,7 @@ export class ConnectionCheckService {
       where: buildConnectedAccountUsableByCallerWhere({
         baseWhere: {
           workspaceId,
-          applicationId,
-          connectionProviderId: In(providers.map((provider) => provider.id)),
+          connectionProviderId: provider.id,
           archivedAt: IsNull(),
           authFailedAt: IsNull(),
         },
@@ -75,46 +76,49 @@ export class ConnectionCheckService {
     }
 
     await this.throttlerService.tokenBucketThrottleOrThrow(
-      `connection-check:${workspaceId}:${userWorkspaceId}:${applicationId}`,
+      `connection-check:${workspaceId}:${userWorkspaceId}:${provider.id}`,
       1,
       CONNECTION_CHECK_RATE_LIMIT_MAX,
       CONNECTION_CHECK_RATE_LIMIT_WINDOW_MS,
     );
 
-    const providerById = new Map(
-      providers.map((provider) => [provider.id, provider]),
-    );
+    const results: ConnectionCheckResultDTO[] = [];
 
-    const results = await Promise.all(
-      manageableConnectedAccounts.map(async (connectedAccount) => {
-        const provider = isDefined(connectedAccount.connectionProviderId)
-          ? providerById.get(connectedAccount.connectionProviderId)
-          : undefined;
+    for (const connectedAccountChunk of chunk(
+      manageableConnectedAccounts,
+      CONNECTION_CHECK_MAX_CONCURRENCY,
+    )) {
+      const settledResults = await Promise.allSettled(
+        connectedAccountChunk.map(async (connectedAccount) => {
+          const data =
+            await this.connectionProviderLifecycleHookService.runCheckConnection(
+              {
+                provider,
+                workspaceId,
+                connectedAccountId: connectedAccount.id,
+                userId,
+                userWorkspaceId,
+              },
+            );
 
-        if (!isDefined(provider)) {
-          return null;
-        }
-
-        const data =
-          await this.connectionProviderLifecycleHookService.runCheckConnection({
-            provider,
-            workspaceId,
+          return {
             connectedAccountId: connectedAccount.id,
-            userId,
-            userWorkspaceId,
-          });
+            result: restrictConnectionCheckActionToProvider({
+              result: fromHealthCheckDataToResultDto(data),
+              provider,
+            }),
+          };
+        }),
+      );
 
-        return {
-          connectedAccountId: connectedAccount.id,
-          result: restrictConnectionCheckActionToProvider({
-            result: fromHealthCheckDataToResultDto(data),
-            provider,
-          }),
-        };
-      }),
-    );
+      for (const settledResult of settledResults) {
+        if (settledResult.status === 'fulfilled') {
+          results.push(settledResult.value);
+        }
+      }
+    }
 
-    return results.filter(isDefined);
+    return results;
   }
 
   private async filterConnectedAccountsCallerCanManage({

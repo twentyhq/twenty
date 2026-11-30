@@ -12,7 +12,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
   <Accordion title="Why can't I activate a workflow?">
     This is likely a permissions issue. You need access to workflows to create and activate them.
 
-    **Solution**: Contact your workspace administrator to grant you workflow access under **Settings → Members → Roles**.
+    **Solution**: Contact your workspace administrator to grant your role the **Workflows** permission under **Settings → Members → Roles**.
 
     If you don't see the Workflows section at all in your sidebar, this confirms it's a permissions issue.
   </Accordion>
@@ -24,7 +24,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
     2. The navbar placement must be set to **Pinned**
     3. For Single/Bulk triggers, you must be on the correct object page
 
-    **To check**: Open the workflow → click the trigger → verify "Navbar placement" is set to "Pinned".
+    **To check**: Open the workflow → click the trigger → verify **Navbar** is set to "Pinned".
 
     You can always access manual workflows via **Cmd + K** (or **Ctrl + K**) regardless of navbar settings.
   </Accordion>
@@ -82,9 +82,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
   </Accordion>
 
   <Accordion title="Can I CC people on workflow emails?">
-    **Not yet.** CC and BCC fields for the Send Email action are on our roadmap.
-
-    **Current workaround**: Add multiple Send Email actions to send to additional recipients, or use an HTTP Request to send via an external email service that supports CC.
+    **Yes.** In the Send Email action, click **Advanced options**, then **Add CC** or **Add BCC**. The **To**, **CC**, and **BCC** fields accept several addresses separated by commas.
   </Accordion>
 
   <Accordion title="How do I use outputs from previous steps?">
@@ -117,9 +115,9 @@ import { PageBanner } from "/snippets/page-banner.mdx"
   </Accordion>
 
   <Accordion title="What's the maximum execution time for Code actions?">
-    Code actions (logic functions) have a **default timeout of 5 minutes** (300 seconds).
+    Code actions have a **timeout of 5 minutes** (300 seconds).
 
-    The maximum configurable timeout is **15 minutes** (900 seconds).
+    Reusable logic functions defined in an app can set a timeout of up to **15 minutes** (900 seconds).
 
     If your code exceeds this limit, the action will fail with a timeout error.
 
@@ -134,11 +132,11 @@ import { PageBanner } from "/snippets/page-banner.mdx"
     Workflow runs show the execution history and help you debug issues.
 
     **Access runs**:
-    - In workflow editor → **Runs** panel on the right
-    - Or go to **Workflow Runs** in the sidebar
+    - In the workflow → **Runs** tab
+    - Or go to **Workflow Runs** in the **Automations** folder of the sidebar
 
     **Understanding a run**:
-    - **Status**: Running, Completed, Failed, Waiting
+    - **Status**: Enqueued, Running, Completed, Failed, Stopping, Stopped
     - **Steps**: See which steps executed and their output
     - **Errors**: Click failed steps to see error messages
     - **Data**: View input/output data at each step
@@ -168,7 +166,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
     | Limit | Value | Behavior |
     |-------|-------|----------|
-    | **Soft limit** | 100 runs/minute | Runs queue in "Not Started" status, processed gradually |
+    | **Soft limit** | 100 runs/minute | Runs wait in "Enqueued" status, processed gradually |
     | **Hard limit** | 5,000 runs/hour | Runs immediately fail |
 
     **Soft limit (100/min)**: Your workflows won't fail—they just wait in the queue and are processed over time. You can trigger more than 100 records; execution will be slower.
@@ -182,19 +180,17 @@ import { PageBanner } from "/snippets/page-banner.mdx"
   </Accordion>
 
   <Accordion title="Can I retry a failed workflow run?">
-    **No, there is no automatic retry functionality at the moment.**
+    **Yes.** To retry a step automatically, open the step, click **Node settings**, and set **Retry on failure** (up to 3 retries). Only enable it for steps that are safe to run twice. You can also turn on **Continue on failure** so the next steps still run.
 
-    If a workflow run fails, you'll need to:
-    1. Review the error in **Settings → Workflows → [Your Workflow] → Runs**
+    To retry a run that already failed:
+    1. Review the error in the workflow's **Runs** tab
     2. Fix the issue (data, configuration, or external service)
-    3. Manually trigger the workflow again on the affected record(s)
+    3. If the fix was in data or an external service, select the failed run and use **Retry** to run its failed steps again. Retry reuses the settings saved with that run, so if you changed the workflow's configuration, activate the updated version and trigger the workflow again on the affected record(s) instead
 
     **Tips to reduce failures**:
     - Add **Filter** nodes to validate data before actions
     - Use **Search Records** to check if related records exist
     - Test thoroughly with a few records before bulk operations
-
-    Automatic retry functionality is on our roadmap for a future release.
   </Accordion>
 
   <Accordion title="Should I deactivate workflows before CSV imports?">
@@ -207,7 +203,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
     - Create duplicate tasks or records
 
     **Before a mass import**:
-    1. Go to **Settings → Workflows**
+    1. Go to **Workflows** in the sidebar
     2. Identify workflows triggered by the object you're importing
     3. **Deactivate** them temporarily
     4. Run your CSV import

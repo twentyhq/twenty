@@ -7,14 +7,14 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 ## Dominio del workspace
 
-Configurare sotto **Impostazioni → Generale**.
+Configurare sotto **Impostazioni → Generale**, nella sezione \*\*Dominio Workspace \*\*. Questa sezione appare solo nelle istanze con più workspace abilitati, come Twenty Cloud.
 
-Modifica il nome del sottodominio o imposta un dominio personalizzato per il tuo spazio di lavoro.
+Modifica il nome del sottodominio o imposta un dominio personalizzato per il tuo spazio di lavoro. Su Twenty Cloud, un dominio di workspace personalizzato richiede il piano **Organizzazione**.
 
 ### Personalizza dominio
 
 1. Clicca su **Sottodominio** per modificare il sottodominio (ad es. `yourcompany.twenty.com`)
-2. Oppure clicca su **Dominio personalizzato** per impostare un dominio personalizzato (ad esempio, `crm.yourcompany.com`)
+2. Oppure clicca su **Dominio Personalizzato** per impostare un dominio personalizzato (ad esempio, `crm.yourcompany.com`)
 
 Per i domini personalizzati, dovrai configurare le impostazioni DNS con il tuo provider del dominio.
 
@@ -28,9 +28,10 @@ Aggiungi il tuo dominio aziendale per consentire ai membri del team di iscrivers
 
 1. Fai clic su **Aggiungi dominio di accesso approvato**
 2. Inserisci il dominio della tua azienda (ad es., `yourcompany.com`)
-3. Salva
+3. Sotto **Verifica email**, inserisci un indirizzo email in quel dominio
+4. Salva, quindi aprire il link di verifica inviato a quell'indirizzo. Il dominio mostra come **in attesa** fino a quando non viene verificato
 
-Una volta configurato, chiunque abbia un indirizzo email su quel dominio può unirsi al tuo spazio di lavoro senza bisogno di un invito diretto.
+Una volta verificato, chiunque abbia un indirizzo email in quel dominio può unirsi al tuo workspace senza bisogno di un invito diretto.
 
 <Note>
 Questo è utile per consentire a tutto il tuo team di registrarsi autonomamente, mantenendo lo spazio di lavoro limitato alla tua organizzazione.
@@ -44,7 +45,7 @@ Le app che espongono route sul web vengono servite da un URL dedicato, mostrato 
 
 ### Aggiungi dominio personalizzato
 
-1. Clicca Su **Dominio Personalizzato**
+1. Fai clic su **Aggiungi dominio personalizzato**
 2. Inserisci il dominio che vuoi usare (ad es., `app.yourcompany.com`)
 3. Configura le impostazioni DNS come indicato
 4. Verifica il dominio
