@@ -203,7 +203,9 @@ O pagină izolată în sandbox păstrează scripturile, formularele, ferestrele 
 | Domeniul funcțiilor spațiului de lucru (`https://\<workspace>.withtwenty.com` pe Twenty Cloud) | Toate                                | Da            |
 | Un domeniu personalizat validat al aplicației dvs.                                                              | Toate                                | Nu            |
 
-Un domeniu personalizat aparține unei singure aplicații. Înregistrați-l în **Setări → Aplicații → aplicația dvs. → Domeniu personalizat**, adăugați înregistrările DNS afișate acolo și așteptați până când este validat. De atunci, `TWENTY_FUNCTIONS_URL` indică spre acesta (cel mai vechi validat atunci când există mai multe), astfel încât linkurile construite cu `RestApiClient` sau `resolveUrl` utilizează acel domeniu.
+Un domeniu personalizat aparține unei singure aplicații. Înregistrați-l în **Setări → Aplicații → aplicația dvs. → Domeniu personalizat**, adăugați înregistrările DNS afișate acolo și așteptați până când este validat. De atunci, `TWENTY_FUNCTIONS_URL` indică spre acesta, astfel încât linkurile create cu `RestApiClient` sau `resolveUrl` utilizează acel domeniu.
+
+O aplicație poate avea mai multe domenii personalizate, iar toate deservesc rutele sale. `TWENTY_FUNCTIONS_URL` îl utilizează pe cel marcat **Principal**: selectați-l cu **Setare ca principal** în meniul domeniului. Până când selectați unul, este utilizat cel mai vechi domeniu validat.
 
 <Note>
   Domeniile personalizate sunt validate prin Cloudflare. Pe o instanță fără

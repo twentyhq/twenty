@@ -4,6 +4,10 @@ import { CONDITIONAL_EVALUATION_FUNCTIONS } from '@/conditional-evaluation/commo
 import { type ExpressionComparisonOperator } from '@/expression/types/ExpressionComparisonOperator';
 import { type ConditionalEvaluationNode } from '@/conditional-evaluation/common/types/ConditionalEvaluationNode';
 import { FORBIDDEN_PROPERTY_NAMES } from '@/constants/ForbiddenPropertyNames';
+import { type ExpressionFieldNode } from '@/expression/types/ExpressionFieldNode';
+import { type ValidationRuleFieldDescriptor } from '@/types/ValidationRuleFieldDescriptor';
+import { buildExpressionFieldPrinter } from '@/utils/expression/buildExpressionFieldPrinter';
+import { isPlainObject } from '@/utils/typeguard/isPlainObject';
 import { isDefined } from '@/utils/validation/isDefined';
 
 type EvaluationContext = Record<string, unknown>;
@@ -93,18 +97,29 @@ const compareValues = ({
 const computeNodeValue = ({
   node,
   context,
+  printField,
 }: {
   node: ConditionalEvaluationNode;
   context: EvaluationContext;
+  printField: (fieldNode: ExpressionFieldNode) => string;
 }): unknown => {
   const computeChildValue = (childNode: ConditionalEvaluationNode) =>
-    computeNodeValue({ node: childNode, context });
+    computeNodeValue({ node: childNode, context, printField });
 
   switch (node.type) {
     case 'LITERAL':
       return node.value;
     case 'VARIABLE':
       return readPathOrThrow({ path: node.path, context });
+    case 'FIELD': {
+      const record = readPathOrThrow({ path: node.record ?? '', context });
+
+      if (!isPlainObject(record)) {
+        throw new Error(`"${node.record}" is not a record`);
+      }
+
+      return readPathOrThrow({ path: printField(node), context: record });
+    }
     case 'COMPARISON':
       return compareValues({
         operator: node.operator,
@@ -143,16 +158,24 @@ const computeNodeValue = ({
 export const evaluateConditionalEvaluationNode = ({
   node,
   context,
+  fields = [],
 }: {
   node: ConditionalEvaluationNode | null | undefined;
   context: EvaluationContext;
+  fields?: ValidationRuleFieldDescriptor[];
 }): boolean => {
   if (!isDefined(node)) {
     return true;
   }
 
   try {
-    return computeNodeValue({ node, context }) === true;
+    return (
+      computeNodeValue({
+        node,
+        context,
+        printField: buildExpressionFieldPrinter({ fields }),
+      }) === true
+    );
   } catch {
     return false;
   }

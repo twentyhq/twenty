@@ -101,6 +101,12 @@ const server = await startTestServer((request, response) => {
     });
   }
 
+  if (query.includes('findApplicationPendingDeferredOperationCount')) {
+    return sendJson(response, 200, {
+      data: { findApplicationPendingDeferredOperationCount: 0 },
+    });
+  }
+
   if (query.includes('findOneApplication')) {
     return sendJson(response, 200, {
       data: {
@@ -360,8 +366,9 @@ describe('app commands with CLI snapshots', () => {
           await readFile(join(appPath, '.twenty/cli/pull-base.json'), 'utf8'),
         ).manifest,
       ).toEqual(syncedManifest);
-      expect(envelope.data.completedPhases.slice(-3)).toEqual([
+      expect(envelope.data.completedPhases.slice(-4)).toEqual([
         'sync',
+        'deferredOperations',
         'pullBase',
         'clientGeneration',
       ]);

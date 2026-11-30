@@ -89,14 +89,15 @@ export class UpdatePageLayoutWidgetTool extends BaseTool<
 
       if (
         configuration?.configurationType ===
-        WidgetConfigurationType.FRONT_COMPONENT
+          WidgetConfigurationType.FRONT_COMPONENT ||
+        configuration?.configurationType === WidgetConfigurationType.TASKS
       ) {
         const existingWidget =
           await this.pageLayoutWidgetService.findByIdOrThrow({
             id: widgetId,
             workspaceId: context.workspaceId,
           });
-        await this.pageLayoutToolService.assertFrontComponentWidgetAvailableOnPageLayoutOrThrow(
+        await this.pageLayoutToolService.assertWidgetAvailableOnPageLayoutOrThrow(
           {
             configuration,
             pageLayoutTabId: existingWidget.pageLayoutTabId,
