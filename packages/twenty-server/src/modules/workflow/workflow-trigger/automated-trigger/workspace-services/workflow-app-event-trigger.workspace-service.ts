@@ -4,8 +4,12 @@ import { type EventOccurrence } from 'twenty-shared/application';
 
 import { buildApplicationQueueJobScope } from 'src/engine/core-modules/application/utils/build-application-queue-job-scope.util';
 import { isApplicationInstallPending } from 'src/engine/core-modules/application/utils/is-application-install-pending.util';
+import { InjectCacheStorage } from 'src/engine/core-modules/cache-storage/decorators/cache-storage.decorator';
+import { CacheStorageService } from 'src/engine/core-modules/cache-storage/services/cache-storage.service';
+import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
 import { isCachedAppEventTrigger } from 'src/engine/core-modules/workflow/utils/cached-workflow-automated-trigger.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { WORKFLOW_APP_EVENT_RUN_CLAIM_TTL_MS } from 'src/modules/workflow/workflow-trigger/automated-trigger/constants/workflow-app-event-run-claim-ttl-ms.const';
 import { WorkflowTriggerDispatchWorkspaceService } from 'src/modules/workflow/workflow-trigger/workspace-services/workflow-trigger-dispatch.workspace-service';
 
 @Injectable()
@@ -13,6 +17,8 @@ export class WorkflowAppEventTriggerWorkspaceService {
   constructor(
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly workflowTriggerDispatchWorkspaceService: WorkflowTriggerDispatchWorkspaceService,
+    @InjectCacheStorage(CacheStorageNamespace.EngineWorkspace)
+    private readonly cacheStorage: CacheStorageService,
   ) {}
 
   async triggerWorkflows({
@@ -42,26 +48,49 @@ export class WorkflowAppEventTriggerWorkspaceService {
         continue;
       }
 
-      await this.workflowTriggerDispatchWorkspaceService.enqueueTriggerOrFailRun(
-        {
-          jobData: {
-            workspaceId,
-            workflowId: trigger.workflowId,
-            coreWorkflowVersionId: trigger.coreWorkflowVersionId,
-            payload: occurrence,
-          },
-          jobOptions: {
-            id: `appEvent.${occurrence.id}.${trigger.workflowId}`,
-            doNotCheckDuplicatesBasedOnPrefix: true,
-            retryLimit: 3,
-            ...buildApplicationQueueJobScope({
-              workspaceId,
-              applicationId: trigger.applicationId,
-              flatApplicationMaps,
-            }),
-          },
-        },
+      const runId = `appEvent.${occurrence.id}.${trigger.workflowId}`;
+      const claimKey = `workflow-app-event-run:${workspaceId}:${runId}`;
+
+      // The queue suffixes job ids, so a retried emission is only caught here
+      const isClaimed = await this.cacheStorage.setIfAbsent(
+        claimKey,
+        true,
+        WORKFLOW_APP_EVENT_RUN_CLAIM_TTL_MS,
       );
+
+      if (!isClaimed) {
+        continue;
+      }
+
+      let isEnqueued = false;
+
+      try {
+        isEnqueued =
+          await this.workflowTriggerDispatchWorkspaceService.enqueueTriggerOrFailRun(
+            {
+              jobData: {
+                workspaceId,
+                workflowId: trigger.workflowId,
+                coreWorkflowVersionId: trigger.coreWorkflowVersionId,
+                payload: occurrence,
+              },
+              jobOptions: {
+                id: runId,
+                doNotCheckDuplicatesBasedOnPrefix: true,
+                retryLimit: 3,
+                ...buildApplicationQueueJobScope({
+                  workspaceId,
+                  applicationId: trigger.applicationId,
+                  flatApplicationMaps,
+                }),
+              },
+            },
+          );
+      } finally {
+        if (!isEnqueued) {
+          await this.cacheStorage.del(claimKey);
+        }
+      }
     }
   }
 }
