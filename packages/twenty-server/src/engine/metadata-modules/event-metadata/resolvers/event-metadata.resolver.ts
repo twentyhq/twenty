@@ -12,7 +12,8 @@ import { type AccessPolicy } from 'src/engine/guards/types/access-policy.type';
 import { EventMetadataDTO } from 'src/engine/metadata-modules/event-metadata/dtos/event-metadata.dto';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
-// Same readers as logic functions: API clients build app event workflows too
+// Same readers as logic functions: API clients build app event workflows too.
+// Returns event definitions only, never occurrences or their data.
 const EVENT_METADATA_READ_ACCESS_POLICY: AccessPolicy = {
   authPrincipals: {
     userSession: {

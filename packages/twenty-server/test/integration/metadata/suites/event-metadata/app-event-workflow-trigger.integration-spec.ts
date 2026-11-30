@@ -7,7 +7,10 @@ import {
   updateCoreWorkflowVersionStep,
   updateCoreWorkflowVersionTrigger,
 } from 'test/integration/graphql/suites/workflow/utils/core-workflow.util';
-import { workflowGraphqlRequest } from 'test/integration/graphql/suites/workflow/utils/workflow-graphql-request.util';
+import {
+  findWorkflowRunsByCoreWorkflowId,
+  type WorkflowRunStatusAndState,
+} from 'test/integration/graphql/suites/workflow/utils/find-workflow-runs-by-core-workflow-id.util';
 import { buildBaseManifest } from 'test/integration/metadata/suites/application/utils/build-base-manifest.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
@@ -35,30 +38,6 @@ const MESSAGE_ADDED_EVENT: EventManifest = {
     type: 'object',
     properties: { text: { type: 'string', label: 'Text' } },
   },
-};
-
-type WorkflowRun = {
-  status: string;
-  state: { stepInfos: Record<string, { result?: unknown }> };
-};
-
-const findWorkflowRuns = async (
-  coreWorkflowId: string,
-): Promise<WorkflowRun[]> => {
-  const response = await workflowGraphqlRequest(
-    `query WorkflowRuns($coreWorkflowId: UUID!) {
-      workflowRuns(filter: { coreWorkflowId: { eq: $coreWorkflowId } }) {
-        edges { node { status state } }
-      }
-    }`,
-    { coreWorkflowId },
-  );
-
-  expect(response.body.errors).toBeUndefined();
-
-  return response.body.data.workflowRuns.edges.map(
-    ({ node }: { node: WorkflowRun }) => node,
-  );
 };
 
 describe('workflows triggered by an app event (e2e)', () => {
@@ -184,10 +163,12 @@ describe('workflows triggered by an app event (e2e)', () => {
       throw new Error('The workflow was not created');
     }
 
-    let workflowRun: WorkflowRun | undefined;
+    let workflowRun: WorkflowRunStatusAndState | undefined;
 
     await expectEventually(async () => {
-      [workflowRun] = await findWorkflowRuns(createdCoreWorkflowId);
+      [workflowRun] = await findWorkflowRunsByCoreWorkflowId(
+        createdCoreWorkflowId,
+      );
 
       expect(workflowRun?.status).toBe('COMPLETED');
     });

@@ -52,13 +52,13 @@ export class WorkflowAppEventTriggerWorkspaceService {
       const claimKey = `workflow-app-event-run:${workspaceId}:${runId}`;
 
       // The queue suffixes job ids, so a retried emission is only caught here
-      const isClaimed = await this.cacheStorage.setIfAbsent(
+      const hasClaimedOccurrence = await this.cacheStorage.setIfAbsent(
         claimKey,
         true,
         WORKFLOW_APP_EVENT_RUN_CLAIM_TTL_MS,
       );
 
-      if (!isClaimed) {
+      if (!hasClaimedOccurrence) {
         continue;
       }
 
