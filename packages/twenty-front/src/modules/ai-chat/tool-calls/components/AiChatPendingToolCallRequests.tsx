@@ -8,7 +8,7 @@ import { themeCssVariables } from 'twenty-ui/theme';
 import { AiChatAskCard } from '@/ai-chat/tool-calls/components/AiChatAskCard';
 import { AiChatRecordApprovalDeck } from '@/ai-chat/tool-calls/components/AiChatRecordApprovalDeck';
 import { aiChatRecordApprovalAnsweringToolCallIdsFamilyState } from '@/ai-chat/tool-calls/states/aiChatRecordApprovalAnsweringToolCallIdsFamilyState';
-import { aiChatThreadQueuedToolCallCountFamilySelector } from '@/ai-chat/tool-calls/states/selectors/aiChatThreadQueuedToolCallCountFamilySelector';
+import { aiChatThreadHasQueuedToolCallFamilySelector } from '@/ai-chat/tool-calls/states/selectors/aiChatThreadHasQueuedToolCallFamilySelector';
 import { type AiChatPendingToolCall } from '@/ai-chat/tool-calls/types/AiChatPendingToolCall';
 import { isAiChatPendingRecordApproval } from '@/ai-chat/tool-calls/utils/isAiChatPendingRecordApproval';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
@@ -60,8 +60,8 @@ export const AiChatPendingToolCallRequests = ({
     aiChatRecordApprovalAnsweringToolCallIdsFamilyState,
     { threadId },
   );
-  const queuedToolCallCount = useAtomFamilySelectorValue(
-    aiChatThreadQueuedToolCallCountFamilySelector,
+  const hasQueuedToolCall = useAtomFamilySelectorValue(
+    aiChatThreadHasQueuedToolCallFamilySelector,
     { threadId },
   );
 
@@ -108,35 +108,29 @@ export const AiChatPendingToolCallRequests = ({
     });
 
   const hasSeveralRequests = requestCount > 1;
-  const isLastRequestOfQueuedBatch =
-    !hasSeveralRequests && queuedToolCallCount > 0;
+  const isLastRequestOfQueuedBatch = !hasSeveralRequests && hasQueuedToolCall;
 
   return (
     <StyledRequests>
       {(hasSeveralRequests || isLastRequestOfQueuedBatch) && (
         <StyledStepper>
           {hasSeveralRequests && (
-            <>
-              <CountPager
-                aria-label={t`Pending requests`}
-                index={currentIndex}
-                count={requestCount}
-                onIndexChange={selectRequest}
-                positionText={t`Request ${requestNumber} of ${requestCount}`}
-                positionPlacement="start"
-                previousLabel={t`Previous request`}
-                nextLabel={t`Next request`}
-              />
-              <StyledBatchHint>
-                {t`Nothing runs until every request is answered`}
-              </StyledBatchHint>
-            </>
+            <CountPager
+              aria-label={t`Pending requests`}
+              index={currentIndex}
+              count={requestCount}
+              onIndexChange={selectRequest}
+              positionText={t`Request ${requestNumber} of ${requestCount}`}
+              positionPlacement="start"
+              previousLabel={t`Previous request`}
+              nextLabel={t`Next request`}
+            />
           )}
-          {isLastRequestOfQueuedBatch && (
-            <StyledBatchHint>
-              {t`Approved requests run once this one is answered`}
-            </StyledBatchHint>
-          )}
+          <StyledBatchHint>
+            {isLastRequestOfQueuedBatch
+              ? t`Approved requests run once this one is answered`
+              : t`Nothing runs until every request is answered`}
+          </StyledBatchHint>
         </StyledStepper>
       )}
       {pendingToolCalls.map((pendingToolCall, index) => (
