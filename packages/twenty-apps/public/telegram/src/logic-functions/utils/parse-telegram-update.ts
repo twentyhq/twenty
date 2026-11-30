@@ -66,10 +66,8 @@ export const parseTelegramUpdate = (
 
   const sender = { chatId: message.chat.id, user: message.from };
   const attachment = getTelegramInboundAttachment(message);
-  const text =
-    (
-      message.text ?? (isDefined(attachment) ? message.caption : undefined)
-    )?.trim() ?? '';
+  const caption = isDefined(attachment) ? message.caption : undefined;
+  const text = (message.text ?? caption)?.trim() ?? '';
   const token = START_WITH_TOKEN_PATTERN.exec(text)?.[1];
 
   if (isDefined(token)) {
