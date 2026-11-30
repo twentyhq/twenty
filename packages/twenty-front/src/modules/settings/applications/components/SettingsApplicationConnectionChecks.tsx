@@ -1,58 +1,81 @@
 import { type ConnectedAccount } from '@/accounts/types/ConnectedAccount';
 import { SettingsApplicationConnectionCheckBanner } from '@/settings/applications/components/SettingsApplicationConnectionCheckBanner';
-import { SettingsApplicationConnectionChecksEffect } from '@/settings/applications/components/SettingsApplicationConnectionChecksEffect';
-import { styled } from '@linaria/react';
+import { getProviderConnectionCheckBanner } from '@/settings/applications/utils/getProviderConnectionCheckBanner';
+import { useQuery } from '@apollo/client/react';
+import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
-import { themeCssVariables } from 'twenty-ui/theme';
-
-const StyledBanners = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: ${themeCssVariables.spacing[2]};
-
-  &:empty {
-    display: none;
-  }
-`;
+import { ConnectionChecksDocument } from '~/generated-metadata/graphql';
 
 type SettingsApplicationConnectionChecksProps = {
-  applicationId: string;
-  connections: Pick<ConnectedAccount, 'id' | 'authFailedAt' | 'archivedAt'>[];
-  hasConnectionCheck: boolean;
+  connectionProvider: {
+    id: string;
+    displayName: string;
+    hasConnectionCheck: boolean;
+  };
+  connections: Pick<
+    ConnectedAccount,
+    'id' | 'name' | 'handle' | 'authFailedAt' | 'archivedAt'
+  >[];
 };
 
 export const SettingsApplicationConnectionChecks = ({
-  applicationId,
+  connectionProvider,
   connections,
-  hasConnectionCheck,
 }: SettingsApplicationConnectionChecksProps) => {
-  if (!hasConnectionCheck) {
-    return null;
-  }
-
   const checkableConnections = connections.filter(
     (connection) =>
       !isDefined(connection.authFailedAt) && !isDefined(connection.archivedAt),
   );
 
-  if (!isNonEmptyArray(checkableConnections)) {
+  const shouldRunConnectionChecks =
+    connectionProvider.hasConnectionCheck &&
+    isNonEmptyArray(checkableConnections);
+
+  const { data, previousData, refetch } = useQuery(ConnectionChecksDocument, {
+    variables: { connectionProviderId: connectionProvider.id },
+    skip: !shouldRunConnectionChecks,
+  });
+
+  if (!shouldRunConnectionChecks) {
+    return null;
+  }
+
+  const connectionById = new Map(
+    checkableConnections.map((connection) => [connection.id, connection]),
+  );
+
+  const connectionChecks = (
+    (data ?? previousData)?.connectionChecks ?? []
+  ).flatMap(({ connectedAccountId, result }) => {
+    const connection = connectionById.get(connectedAccountId);
+
+    if (!isDefined(connection)) {
+      return [];
+    }
+
+    return [
+      {
+        connectionName: isNonEmptyString(connection.name)
+          ? connection.name
+          : connection.handle,
+        result,
+      },
+    ];
+  });
+
+  const connectionCheckBanner = getProviderConnectionCheckBanner({
+    providerDisplayName: connectionProvider.displayName,
+    connectionChecks,
+  });
+
+  if (!isDefined(connectionCheckBanner)) {
     return null;
   }
 
   return (
-    <>
-      <SettingsApplicationConnectionChecksEffect
-        applicationId={applicationId}
-      />
-      <StyledBanners>
-        {checkableConnections.map((connection) => (
-          <SettingsApplicationConnectionCheckBanner
-            key={connection.id}
-            applicationId={applicationId}
-            connectedAccountId={connection.id}
-          />
-        ))}
-      </StyledBanners>
-    </>
+    <SettingsApplicationConnectionCheckBanner
+      connectionCheckBanner={connectionCheckBanner}
+      onCheckAgain={() => refetch().catch(() => undefined)}
+    />
   );
 };

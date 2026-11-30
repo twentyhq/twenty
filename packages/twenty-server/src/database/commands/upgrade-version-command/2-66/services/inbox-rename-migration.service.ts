@@ -22,7 +22,7 @@ export class InboxRenameMigrationService {
     private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
   ) {}
 
-  async updateFlatEntitiesAsApplication({
+  async updateFlatEntitiesAsApplicationOrThrow({
     workspaceId,
     applicationUniversalIdentifier,
     flatEntitiesToUpdate,

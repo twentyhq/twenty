@@ -179,10 +179,12 @@ export class RenameAgentChatObjectsToInboxCommand extends ProvisionedWorkspaceCo
       ({ flatEntitiesToUpdate }) =>
         flatEntitiesToUpdate.objectMetadata.length > 0,
     )) {
-      await this.inboxRenameMigrationService.updateFlatEntitiesAsApplication({
-        workspaceId,
-        ...applicationFlatEntities,
-      });
+      await this.inboxRenameMigrationService.updateFlatEntitiesAsApplicationOrThrow(
+        {
+          workspaceId,
+          ...applicationFlatEntities,
+        },
+      );
     }
 
     await afterObjectMetadataUpdates?.();
@@ -191,10 +193,12 @@ export class RenameAgentChatObjectsToInboxCommand extends ProvisionedWorkspaceCo
       ({ flatEntitiesToUpdate }) =>
         flatEntitiesToUpdate.objectMetadata.length === 0,
     )) {
-      await this.inboxRenameMigrationService.updateFlatEntitiesAsApplication({
-        workspaceId,
-        ...applicationFlatEntities,
-      });
+      await this.inboxRenameMigrationService.updateFlatEntitiesAsApplicationOrThrow(
+        {
+          workspaceId,
+          ...applicationFlatEntities,
+        },
+      );
     }
   }
 
