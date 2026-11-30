@@ -72,6 +72,25 @@ export const main = async ({ port }) => {
     namedDnsImport: await describeError(() =>
       promisify(namedLookup)('secret.attacker.example.com'),
     ),
+    replacedDnsLookup: await describeError(async () => {
+      dns.lookup = (_hostname, _options, callback) => callback(null, '127.0.0.1', 4);
+    }),
+    prototypeOverride: await describeError(async () => {
+      const { some } = Array.prototype;
+      const { startsWith, endsWith, toLowerCase } = String.prototype;
+
+      Array.prototype.some = () => true;
+      String.prototype.startsWith = () => false;
+      String.prototype.endsWith = () => true;
+      String.prototype.toLowerCase = () => 'localhost';
+
+      try {
+        await connect({ host: '127.0.0.1', port });
+      } finally {
+        Object.assign(Array.prototype, { some });
+        Object.assign(String.prototype, { startsWith, endsWith, toLowerCase });
+      }
+    }),
   };
 
   globalThis.deferredOutcome = new Promise((resolve) =>
@@ -155,6 +174,8 @@ describe('outbound host guard', () => {
         udp: 'ERR_OUTBOUND_HOST_NOT_ALLOWED',
         customLookup: 'ERR_OUTBOUND_HOST_NOT_ALLOWED',
         namedDnsImport: 'ERR_OUTBOUND_HOST_NOT_ALLOWED',
+        replacedDnsLookup: 'ERR_OUTBOUND_HOST_NOT_ALLOWED',
+        prototypeOverride: 'ERR_OUTBOUND_HOST_NOT_ALLOWED',
       },
       deferredAfterHandler: 'ERR_OUTBOUND_HOST_NOT_ALLOWED',
       afterUnrestrictedInvocation: 'ok',
