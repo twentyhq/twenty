@@ -11,7 +11,7 @@ export const ApprovalCard = ({
   icon,
   hint,
   actions,
-  contentVariant = 'boxed',
+  isContentBoxed = true,
   className,
   children,
   render,
@@ -37,7 +37,7 @@ export const ApprovalCard = ({
           <div
             className={clsx(
               styles.content,
-              contentVariant === 'plain' && styles.contentPlain,
+              !isContentBoxed && styles.contentPlain,
             )}
           >
             {children}

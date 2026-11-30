@@ -7,7 +7,6 @@ import {
 import { type getAppPath } from 'twenty-shared/utils';
 
 import { type FrontComponentStorageType } from '../types/FrontComponentStorageType';
-import { type FrontComponentToolCallApprovalResponse } from '../types/FrontComponentToolCallApprovalResponse';
 
 export type NavigateFunction = <T extends AppPath>(
   to: T,
@@ -122,10 +121,12 @@ export type RequestAccessTokenRefreshFunction = () => Promise<string>;
 
 export type CopyToClipboardFunction = (text: string) => Promise<void>;
 
-// Resolves to false when the host could not record the answer
+// Approving without arguments runs the call with what the agent proposed
 export type AnswerToolCallApprovalFunction = (
-  response: FrontComponentToolCallApprovalResponse,
-) => Promise<boolean>;
+  response:
+    | { decision: 'approve'; arguments?: Record<string, unknown> }
+    | { decision: 'reject' },
+) => Promise<void>;
 
 export type UploadedFrontComponentFile = {
   fileId: string;

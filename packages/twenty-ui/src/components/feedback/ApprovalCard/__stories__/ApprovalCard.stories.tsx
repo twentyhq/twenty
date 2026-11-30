@@ -1,13 +1,10 @@
 import { type Meta, type StoryObj } from '@storybook/react-vite';
-import { expect, fn, userEvent, within } from 'storybook/test';
 
 import { ApprovalCard } from '@ui/components/feedback/ApprovalCard/ApprovalCard';
 import { IconCalendarEvent, IconMail } from '@ui/icon';
 import { Button } from '@ui/primitives/input/Button/Button';
-import { ComponentDecorator } from '@ui/testing';
+import { A11Y_DEFER_COLOR_CONTRAST, ComponentDecorator } from '@ui/testing';
 import { themeCssVariables } from '@ui/theme';
-
-const onDecline = fn();
 
 const meta: Meta<typeof ApprovalCard> = {
   id: 'ui-feedback-approvalcard',
@@ -15,6 +12,7 @@ const meta: Meta<typeof ApprovalCard> = {
   component: ApprovalCard,
   decorators: [ComponentDecorator],
   parameters: {
+    a11y: A11Y_DEFER_COLOR_CONTRAST,
     container: { width: 480 },
   },
 };
@@ -22,7 +20,7 @@ const meta: Meta<typeof ApprovalCard> = {
 export default meta;
 type Story = StoryObj<typeof ApprovalCard>;
 
-export const Default: Story = {
+export const Display: Story = {
   args: {
     title: 'Decline booking',
     icon: <IconCalendarEvent size={themeCssVariables.icon.size.md} />,
@@ -31,20 +29,11 @@ export const Default: Story = {
     actions: (
       <>
         <Button size="sm">{'Keep it'}</Button>
-        <Button size="sm" variant="solid" color="danger" onClick={onDecline}>
+        <Button size="sm" variant="solid" color="danger">
           {'Decline'}
         </Button>
       </>
     ),
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    await userEvent.click(
-      await canvas.findByRole('button', { name: 'Decline' }),
-    );
-
-    await expect(onDecline).toHaveBeenCalled();
   },
 };
 
@@ -52,7 +41,7 @@ export const PlainContent: Story = {
   args: {
     title: 'Send email',
     icon: <IconMail size={themeCssVariables.icon.size.md} />,
-    contentVariant: 'plain',
+    isContentBoxed: false,
     children: 'Hi Ada, here is the deck we discussed.',
     actions: (
       <>

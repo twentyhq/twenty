@@ -23,16 +23,16 @@
   Additional class names merged onto the root.
 </ParamField>
 
-<ParamField body="contentVariant" type="&quot;boxed&quot; | &quot;plain&quot;" default="boxed">
-  Content container: boxed (white box with a border) or plain. Defaults to boxed.
-</ParamField>
-
 <ParamField body="hint" type="ReactNode">
   Optional supporting text shown at the start of the footer.
 </ParamField>
 
 <ParamField body="icon" type="ReactNode">
   Optional decorative icon node shown before the title.
+</ParamField>
+
+<ParamField body="isContentBoxed" type="boolean" default="true">
+  Shows the content in a white bordered box. Set false when the content draws its own surface. Defaults to true.
 </ParamField>
 
 <ParamField body="ref" type="Ref&lt;HTMLDivElement&gt;">

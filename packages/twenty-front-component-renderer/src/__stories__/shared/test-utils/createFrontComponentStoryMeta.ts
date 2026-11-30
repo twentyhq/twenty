@@ -16,7 +16,7 @@ export const hostApiMocks = {
   requestAccessTokenRefresh: fn().mockResolvedValue('refreshed-token'),
   openCommandConfirmationModal: fn().mockResolvedValue(undefined),
   copyToClipboard: fn().mockResolvedValue(undefined),
-  answerToolCallApproval: fn().mockResolvedValue(true),
+  answerToolCallApproval: fn().mockResolvedValue(undefined),
   uploadFile: fn().mockResolvedValue({
     status: 'failed',
     reason: 'upload-failed',

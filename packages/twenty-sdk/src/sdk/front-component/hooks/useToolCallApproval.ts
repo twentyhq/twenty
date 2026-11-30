@@ -1,19 +1,19 @@
 import { useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
-import { frontComponentHostCommunicationApi } from '../globals/frontComponentHostCommunicationApi';
-import { type FrontComponentToolCallApprovalDecision } from '../types/FrontComponentToolCallApprovalDecision';
-import { type FrontComponentToolCallApprovalResponse } from '../types/FrontComponentToolCallApprovalResponse';
+import {
+  type AnswerToolCallApprovalFunction,
+  frontComponentHostCommunicationApi,
+} from '../globals/frontComponentHostCommunicationApi';
 import { useToolCall } from './useToolCall';
 
 export const useToolCallApproval = () => {
   const toolCall = useToolCall();
-  const [pendingDecision, setPendingDecision] =
-    useState<FrontComponentToolCallApprovalDecision | null>(null);
+  const [clickedDecision, setClickedDecision] = useState<
+    'approve' | 'reject' | null
+  >(null);
 
-  const answerToolCallApproval = async (
-    response: FrontComponentToolCallApprovalResponse,
-  ) => {
+  const answerToolCallApproval: AnswerToolCallApprovalFunction = (response) => {
     const answerToolCallApprovalFunction =
       frontComponentHostCommunicationApi.answerToolCallApproval;
 
@@ -21,29 +21,17 @@ export const useToolCallApproval = () => {
       throw new Error('answerToolCallApprovalFunction is not set');
     }
 
-    setPendingDecision(response.decision);
+    setClickedDecision(response.decision);
 
-    let isAnswered = false;
-
-    try {
-      isAnswered = await answerToolCallApprovalFunction(response);
-    } finally {
-      if (!isAnswered) {
-        setPendingDecision(null);
-      }
-    }
+    return answerToolCallApprovalFunction(response);
   };
 
-  const approve = (toolArguments?: Record<string, unknown>) =>
-    answerToolCallApproval({ decision: 'approve', arguments: toolArguments });
-
-  const reject = () => answerToolCallApproval({ decision: 'reject' });
-
   return {
-    canAnswer:
-      toolCall?.status === 'approval-requested' && !isDefined(pendingDecision),
-    pendingDecision,
-    approve,
-    reject,
+    canAnswer: toolCall?.status === 'approval-requested',
+    pendingDecision:
+      toolCall?.status === 'approval-responded' ? clickedDecision : null,
+    approve: (toolArguments?: Record<string, unknown>) =>
+      answerToolCallApproval({ decision: 'approve', arguments: toolArguments }),
+    reject: () => answerToolCallApproval({ decision: 'reject' }),
   };
 };

@@ -8,8 +8,8 @@ export const APPROVAL_CARD_PROP_DESCRIPTIONS = {
   hint: 'Optional supporting text shown at the start of the footer.',
   actions:
     'Footer controls that answer the request, usually small Buttons with the primary action last.',
-  contentVariant:
-    'Content container: boxed (white box with a border) or plain. Defaults to boxed.',
+  isContentBoxed:
+    'Shows the content in a white bordered box. Set false when the content draws its own surface. Defaults to true.',
   children: 'What the person reviews before deciding.',
   className: 'Additional class names merged onto the root.',
   style: 'Inline styles forwarded to the root.',

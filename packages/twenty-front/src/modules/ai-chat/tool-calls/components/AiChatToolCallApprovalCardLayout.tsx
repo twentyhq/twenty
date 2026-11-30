@@ -29,14 +29,13 @@ export const AiChatToolCallApprovalCardLayout = ({
 
   return (
     <ApprovalCard
-      data-blocking-tool-card
       title={title}
       icon={isDefined(Icon) ? <Icon size={theme.icon.size.md} /> : undefined}
       hint={
         isDefined(hint) ? <TextWithChatReferences text={hint} /> : undefined
       }
       actions={actions}
-      contentVariant={isContentBoxed ? 'boxed' : 'plain'}
+      isContentBoxed={isContentBoxed}
       onFocus={handleFieldFocus}
       onBlur={handleFieldBlur}
     >

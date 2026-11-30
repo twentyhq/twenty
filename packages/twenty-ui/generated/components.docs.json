@@ -14565,13 +14565,6 @@
         "description": "Additional class names merged onto the root."
       },
       {
-        "name": "contentVariant",
-        "type": "\"boxed\" | \"plain\"",
-        "required": false,
-        "defaultValue": "boxed",
-        "description": "Content container: boxed (white box with a border) or plain. Defaults to boxed."
-      },
-      {
         "name": "hint",
         "type": "ReactNode",
         "required": false,
@@ -14584,6 +14577,13 @@
         "required": false,
         "defaultValue": null,
         "description": "Optional decorative icon node shown before the title."
+      },
+      {
+        "name": "isContentBoxed",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "true",
+        "description": "Shows the content in a white bordered box. Set false when the content draws its own surface. Defaults to true."
       },
       {
         "name": "ref",

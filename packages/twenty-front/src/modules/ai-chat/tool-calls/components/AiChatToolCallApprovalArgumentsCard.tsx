@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { type ProposedToolCall } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 import { IconTool } from 'twenty-ui/icon';
@@ -13,6 +13,9 @@ import { AiChatToolCallApprovalCardLayout } from '@/ai-chat/tool-calls/component
 import { AiChatToolCallApprovalRecord } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecord';
 import { AiChatToolCallApprovalRecordFields } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordFields';
 import { useAnswerToolCallApproval } from '@/ai-chat/tool-calls/hooks/useAnswerToolCallApproval';
+import { useFrontComponentIdByToolName } from '@/ai-chat/tool-calls/hooks/useFrontComponentIdByToolName';
+import { FrontComponentSkeletonLoader } from '@/front-components/components/FrontComponentSkeletonLoader';
+import { LazyFrontComponentRenderer } from '@/front-components/components/LazyFrontComponentRenderer';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 
 type AiChatToolCallApprovalArgumentsCardProps = {
@@ -34,6 +37,10 @@ export const AiChatToolCallApprovalArgumentsCard = ({
   > | null>(proposal.arguments);
 
   const { template, objectNameSingular, recordId } = proposal;
+
+  const toolFrontComponentId = useFrontComponentIdByToolName().get(
+    proposal.toolName,
+  );
 
   const { getIcon } = useIcons();
   const { objectMetadataItems } = useObjectMetadataItems();
@@ -92,7 +99,7 @@ export const AiChatToolCallApprovalArgumentsCard = ({
     (template === 'recordCreate' || template === 'recordUpdate') &&
     isDefined(objectNameSingular);
 
-  return (
+  const card = (
     <AiChatToolCallApprovalCardLayout
       title={proposal.toolLabel}
       Icon={TitleIcon}
@@ -147,5 +154,32 @@ export const AiChatToolCallApprovalArgumentsCard = ({
         />
       )}
     </AiChatToolCallApprovalCardLayout>
+  );
+
+  if (template !== 'generic' || !isDefined(toolFrontComponentId)) {
+    return card;
+  }
+
+  return (
+    <Suspense fallback={<FrontComponentSkeletonLoader />}>
+      <LazyFrontComponentRenderer
+        hostInstanceId={`ai-chat-tool-call-${toolCallId}`}
+        frontComponentId={toolFrontComponentId}
+        toolCall={{
+          toolCallId,
+          toolName: proposal.toolName,
+          status: isAnswering ? 'approval-responded' : 'approval-requested',
+          input: proposal.arguments,
+        }}
+        onToolCallApprovalAnswer={(response) =>
+          response.decision === 'approve'
+            ? approve({ arguments: response.arguments })
+            : reject()
+        }
+        loadingFallback={<FrontComponentSkeletonLoader />}
+        unavailableFallback={card}
+        errorFallback={card}
+      />
+    </Suspense>
   );
 };

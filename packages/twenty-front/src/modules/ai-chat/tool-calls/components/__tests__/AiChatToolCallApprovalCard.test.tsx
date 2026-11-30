@@ -13,6 +13,7 @@ import { type ReactNode } from 'react';
 import {
   PUBLISH_FRONT_COMPONENT_TOOL_NAME,
   type ProposedToolCall,
+  type ToolCallApprovalResponse,
 } from 'twenty-shared/ai';
 
 import { AiChatToolCallApprovalCard } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalCard';
@@ -73,11 +74,7 @@ jest.mock('@/ai-chat/tool-calls/hooks/useFrontComponentIdByToolName', () => ({
 
 type FrontComponentRendererStubProps = {
   toolCall: { input?: Record<string, unknown> };
-  onToolCallApprovalAnswer: (
-    response:
-      | { decision: 'approve'; arguments?: Record<string, unknown> }
-      | { decision: 'reject' },
-  ) => Promise<boolean>;
+  onToolCallApprovalAnswer: (response: ToolCallApprovalResponse) => void;
   unavailableFallback: ReactNode;
 };
 
@@ -203,7 +200,7 @@ describe('AiChatToolCallApprovalCard', () => {
       );
     });
 
-    it('approves with the proposed arguments when the component passes none', async () => {
+    it('lets the server use the proposed arguments when the component passes none', async () => {
       const user = userEvent.setup();
 
       renderCard({ proposal: APP_TOOL_PROPOSAL });
@@ -211,12 +208,7 @@ describe('AiChatToolCallApprovalCard', () => {
       await user.click(screen.getByRole('button', { name: 'Confirm booking' }));
 
       expect(answerAiChatToolCall).toHaveBeenCalledWith(
-        expect.objectContaining({
-          response: {
-            decision: 'approve',
-            arguments: APP_TOOL_PROPOSAL.arguments,
-          },
-        }),
+        expect.objectContaining({ response: { decision: 'approve' } }),
       );
     });
 

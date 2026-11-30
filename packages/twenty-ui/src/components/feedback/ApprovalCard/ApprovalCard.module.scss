@@ -49,6 +49,10 @@
 }
 
 .content {
+  // Stops a card nested in the content from docking with its parent
+  --approval-card-bottom-border-width: initial;
+  --approval-card-bottom-radius: initial;
+
   background-color: var(--t-background-primary);
   border: 1px solid var(--t-border-color-medium);
   border-radius: var(--t-border-radius-sm);

@@ -1,4 +1,5 @@
 import { renderToStaticMarkup } from 'react-dom/server';
+import { isDefined } from 'twenty-shared/utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { FRONT_COMPONENT_CONTEXT_KEY } from '@/sdk/front-component/constants/front-component-context-key';
@@ -28,7 +29,7 @@ const renderUseToolCallApproval = (status: FrontComponentToolCallStatus) => {
   (globalThis as Record<string, unknown>)[FRONT_COMPONENT_CONTEXT_KEY] =
     buildExecutionContext(status);
 
-  let toolCallApproval: ReturnType<typeof useToolCallApproval> | null = null;
+  let toolCallApproval: ReturnType<typeof useToolCallApproval> | undefined;
 
   const ToolCallApprovalReader = () => {
     toolCallApproval = useToolCallApproval();
@@ -38,16 +39,16 @@ const renderUseToolCallApproval = (status: FrontComponentToolCallStatus) => {
 
   renderToStaticMarkup(<ToolCallApprovalReader />);
 
-  if (toolCallApproval === null) {
+  if (!isDefined(toolCallApproval)) {
     throw new Error('useToolCallApproval did not render');
   }
 
-  return toolCallApproval as ReturnType<typeof useToolCallApproval>;
+  return toolCallApproval;
 };
 
 afterEach(() => {
   delete (globalThis as Record<string, unknown>)[FRONT_COMPONENT_CONTEXT_KEY];
-  delete frontComponentHostCommunicationApi.answerToolCallApproval;
+  frontComponentHostCommunicationApi.answerToolCallApproval = undefined;
 });
 
 describe('useToolCallApproval', () => {
@@ -62,7 +63,7 @@ describe('useToolCallApproval', () => {
   });
 
   it('sends the decision and the final arguments to the host', async () => {
-    const answerToolCallApproval = vi.fn().mockResolvedValue(true);
+    const answerToolCallApproval = vi.fn().mockResolvedValue(undefined);
     frontComponentHostCommunicationApi.answerToolCallApproval =
       answerToolCallApproval;
 
@@ -84,11 +85,9 @@ describe('useToolCallApproval', () => {
     ]);
   });
 
-  it('fails when the host does not support approvals', async () => {
+  it('fails when the host does not support approvals', () => {
     const { reject } = renderUseToolCallApproval('approval-requested');
 
-    await expect(reject()).rejects.toThrow(
-      'answerToolCallApprovalFunction is not set',
-    );
+    expect(() => reject()).toThrow('answerToolCallApprovalFunction is not set');
   });
 });

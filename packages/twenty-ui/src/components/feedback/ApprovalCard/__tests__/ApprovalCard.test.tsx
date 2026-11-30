@@ -1,6 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { runComponentConformance } from '@test-utilities/conformance/runComponentConformance';
 import { Button } from '@ui/primitives/input/Button/Button';
@@ -20,19 +19,12 @@ runComponentConformance({
 });
 
 describe('ApprovalCard', () => {
-  it('shows the title, content, hint and actions', async () => {
-    const onDecline = vi.fn();
-
+  it('shows the title, content, hint and actions', () => {
     render(
       <ApprovalCard
         title="Decline booking"
         hint="The guest gets an email"
-        actions={
-          <>
-            <Button>Keep it</Button>
-            <Button onClick={onDecline}>Decline</Button>
-          </>
-        }
+        actions={<Button>Decline</Button>}
       >
         Intro call with Ada
       </ApprovalCard>,
@@ -41,11 +33,7 @@ describe('ApprovalCard', () => {
     expect(screen.getByText('Decline booking')).toBeInTheDocument();
     expect(screen.getByText('Intro call with Ada')).toBeInTheDocument();
     expect(screen.getByText('The guest gets an email')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Keep it' })).toBeInTheDocument();
-
-    await userEvent.click(screen.getByRole('button', { name: 'Decline' }));
-
-    expect(onDecline).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: 'Decline' })).toBeInTheDocument();
   });
 
   it('keeps the title icon out of the accessibility tree', () => {

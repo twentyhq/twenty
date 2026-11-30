@@ -45,8 +45,6 @@ export const useAnswerToolCallApproval = ({
     if (!isAnswered) {
       setPendingResponse(null);
     }
-
-    return isAnswered;
   };
 
   const approve = (
@@ -65,7 +63,6 @@ export const useAnswerToolCallApproval = ({
   return {
     pendingResponse,
     isAnswering: isDefined(pendingResponse),
-    answerToolCallApproval,
     approve,
     reject,
   };

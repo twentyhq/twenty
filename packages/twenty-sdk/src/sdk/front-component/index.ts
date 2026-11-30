@@ -35,8 +35,6 @@ export type { FrontComponentExecutionContext } from './types/FrontComponentExecu
 export type { FrontComponentLocation } from './types/FrontComponentLocation';
 export type { FrontComponentSelectedObjectMetadata } from './types/FrontComponentSelectedObjectMetadata';
 export type { FrontComponentToolCall } from './types/FrontComponentToolCall';
-export type { FrontComponentToolCallApprovalDecision } from './types/FrontComponentToolCallApprovalDecision';
-export type { FrontComponentToolCallApprovalResponse } from './types/FrontComponentToolCallApprovalResponse';
 export type { FrontComponentToolCallStatus } from './types/FrontComponentToolCallStatus';
 export type { FrontComponentStorageType } from './types/FrontComponentStorageType';
 export { getFrontComponentCommandErrorDedupeKey } from './utils/getFrontComponentCommandErrorDedupeKey';

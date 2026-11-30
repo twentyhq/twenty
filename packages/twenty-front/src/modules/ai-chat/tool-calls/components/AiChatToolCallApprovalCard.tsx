@@ -6,7 +6,6 @@ import {
 import { AiChatToolCallApprovalArgumentsCard } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard';
 import { AiChatToolCallApprovalEmailCard } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalEmailCard';
 import { AiChatToolCallApprovalFrontComponentCard } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard';
-import { AiChatToolCallApprovalGenericCard } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalGenericCard';
 
 type AiChatToolCallApprovalCardProps = {
   toolCallId: string;
@@ -29,27 +28,15 @@ export const AiChatToolCallApprovalCard = ({
     );
   }
 
-  switch (proposal.template) {
-    case 'email':
-      return (
-        <AiChatToolCallApprovalEmailCard
-          toolCallId={toolCallId}
-          proposal={proposal}
-        />
-      );
-    case 'generic':
-      return (
-        <AiChatToolCallApprovalGenericCard
-          toolCallId={toolCallId}
-          proposal={proposal}
-        />
-      );
-    default:
-      return (
-        <AiChatToolCallApprovalArgumentsCard
-          toolCallId={toolCallId}
-          proposal={proposal}
-        />
-      );
-  }
+  return proposal.template === 'email' ? (
+    <AiChatToolCallApprovalEmailCard
+      toolCallId={toolCallId}
+      proposal={proposal}
+    />
+  ) : (
+    <AiChatToolCallApprovalArgumentsCard
+      toolCallId={toolCallId}
+      proposal={proposal}
+    />
+  );
 };
