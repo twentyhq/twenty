@@ -128,4 +128,61 @@ describe('Application primary public domain should succeed', () => {
       });
     }
   }, 60000);
+
+  it('keeps the primary public domain when another domain is deleted', async () => {
+    const deletedPublicDomain = `deleted-${uuidv4()}.example.com`;
+    const primaryPublicDomain = `primary-${uuidv4()}.example.com`;
+    const { path, applicationId, applicationUniversalIdentifier } =
+      await setupEchoFunctionsUrlApplication({
+        name: 'Kept Primary Public Domain App',
+      });
+    const dnsHostnameDeletion = mockDnsHostnameDeletion();
+
+    try {
+      await insertPublicDomain({
+        domain: deletedPublicDomain,
+        isValidated: true,
+        applicationId,
+        createdAt: new Date('2026-01-01T00:00:00.000Z'),
+      });
+      const primaryPublicDomainId = await insertPublicDomain({
+        domain: primaryPublicDomain,
+        isValidated: true,
+        applicationId,
+        createdAt: new Date('2026-02-01T00:00:00.000Z'),
+      });
+
+      await setApplicationPrimaryPublicDomain({
+        expectToFail: false,
+        input: { applicationId, publicDomainId: primaryPublicDomainId },
+      });
+      await deletePublicDomain({
+        expectToFail: false,
+        input: { domain: deletedPublicDomain },
+      });
+
+      const { data } = await findOneApplication({
+        expectToFail: false,
+        input: { id: applicationId },
+        gqlFields: `
+          functionsBaseUrl
+          primaryPublicDomainId
+        `,
+      });
+
+      expect(data.findOneApplication).toEqual({
+        functionsBaseUrl: `https://${primaryPublicDomain}`,
+        primaryPublicDomainId,
+      });
+      expect(await requestFunctionsUrl(path)).toBe(
+        `https://${primaryPublicDomain}`,
+      );
+    } finally {
+      dnsHostnameDeletion.mockRestore();
+      await deletePublicDomains([deletedPublicDomain, primaryPublicDomain]);
+      await cleanupApplicationAndAppRegistration({
+        applicationUniversalIdentifier,
+      });
+    }
+  }, 60000);
 });

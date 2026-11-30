@@ -62,36 +62,14 @@ export class PublicDomainService {
       isPublicDomain: true,
     });
 
-    await this.unsetApplicationPrimaryPublicDomainIfMatching({
-      publicDomain,
+    await this.applicationService.unsetPrimaryPublicDomain({
+      applicationId: publicDomain.applicationId,
+      publicDomainId: publicDomain.id,
       workspaceId: workspace.id,
     });
 
     await this.publicDomainRepository.delete(workspace.id, {
       id: publicDomain.id,
-    });
-  }
-
-  private async unsetApplicationPrimaryPublicDomainIfMatching({
-    publicDomain,
-    workspaceId,
-  }: {
-    publicDomain: PublicDomainEntity;
-    workspaceId: string;
-  }): Promise<void> {
-    const applicationUsingPublicDomainAsPrimary =
-      await this.applicationRepository.findOneBy(workspaceId, {
-        id: publicDomain.applicationId,
-        primaryPublicDomainId: publicDomain.id,
-      });
-
-    if (!isDefined(applicationUsingPublicDomainAsPrimary)) {
-      return;
-    }
-
-    await this.applicationService.update(publicDomain.applicationId, {
-      workspaceId,
-      primaryPublicDomainId: null,
     });
   }
 
