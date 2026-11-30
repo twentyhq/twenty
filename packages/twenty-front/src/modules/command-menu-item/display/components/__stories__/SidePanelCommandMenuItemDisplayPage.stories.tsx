@@ -448,7 +448,9 @@ export const SearchKeepsMatchingSearchCommand: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    expect(await canvas.findByText('Search records')).toBeVisible();
+    expect(
+      await canvas.findByRole('button', { name: 'Search records' }),
+    ).toBeVisible();
   },
 };
 
