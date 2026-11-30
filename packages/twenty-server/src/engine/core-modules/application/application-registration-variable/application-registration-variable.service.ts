@@ -95,12 +95,14 @@ export class ApplicationRegistrationVariableService {
 
       const plaintextValue = this.decryptValue(variable);
 
-      if (isNonEmptyString(plaintextValue)) {
-        envVariables[variable.key] = plaintextValue;
+      if (!isNonEmptyString(plaintextValue)) {
+        continue;
+      }
 
-        if (variable.isSecret) {
-          secretKeys.push(variable.key);
-        }
+      envVariables[variable.key] = plaintextValue;
+
+      if (variable.isSecret) {
+        secretKeys.push(variable.key);
       }
     }
 
