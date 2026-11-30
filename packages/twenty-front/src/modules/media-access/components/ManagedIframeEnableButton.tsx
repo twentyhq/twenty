@@ -1,12 +1,12 @@
 import { MANAGED_IFRAME_ENABLE_BUTTON_INSET_PX } from '@/media-access/constants/ManagedIframeEnableButtonInsetPx';
 import { autoUpdate, hide, offset, useFloating } from '@floating-ui/react';
 import { styled } from '@linaria/react';
-import { FRONT_COMPONENT_HOST_UI_CLASS_NAME } from 'twenty-front-component-renderer/host-ui';
 import { Button } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 type ManagedIframeEnableButtonProps = {
   anchorElement: Element;
+  className?: string;
   label: string;
   onClick: () => void;
 };
@@ -21,6 +21,7 @@ const StyledControls = styled.div`
 
 export const ManagedIframeEnableButton = ({
   anchorElement,
+  className,
   label,
   onClick,
 }: ManagedIframeEnableButtonProps) => {
@@ -43,7 +44,7 @@ export const ManagedIframeEnableButton = ({
   return (
     <StyledControls
       ref={refs.setFloating}
-      className={FRONT_COMPONENT_HOST_UI_CLASS_NAME}
+      className={className}
       style={{ ...floatingStyles, visibility: isHidden ? 'hidden' : 'visible' }}
     >
       <Button size="sm" variant="outline" onClick={onClick}>
