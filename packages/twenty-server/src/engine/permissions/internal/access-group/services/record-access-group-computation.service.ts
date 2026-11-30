@@ -134,8 +134,10 @@ export class RecordAccessGroupComputationService {
     recordIds,
     fromRelatedObjectMetadataIds,
     lockedRecordsRequeueCount = 0,
+    isWaitingForLockedRecords = false,
     transactionScope,
   }: RecomputeRecordAccessGroupIdsOfRecordsJobData & {
+    isWaitingForLockedRecords?: boolean;
     transactionScope?: RecordPermissionTransactionScope;
   }): Promise<string[]> {
     if (recordIds.length === 0) {
@@ -176,6 +178,7 @@ export class RecordAccessGroupComputationService {
 
     const isSkippingLockedRecords =
       !isDefined(transactionScope) &&
+      !isWaitingForLockedRecords &&
       lockedRecordsRequeueCount < MAX_LOCKED_RECORDS_REQUEUES;
 
     const { updatedRecordIds, skippedRecordIds } =
@@ -275,6 +278,7 @@ export class RecordAccessGroupComputationService {
         workspaceId,
         objectMetadataId,
         recordIds,
+        isWaitingForLockedRecords: true,
       });
       await this.accessGroupPropagationPlanService.trackComputedRecords({
         workspaceId,
