@@ -1,4 +1,4 @@
-import { isFunction, isObject, isString } from '@sniptt/guards';
+import { isFunction, isNull, isObject, isString } from '@sniptt/guards';
 
 import { CONDITIONAL_EVALUATION_FUNCTIONS } from '@/conditional-evaluation/common/constants/ConditionalEvaluationFunctions';
 import { type ExpressionComparisonOperator } from '@/expression/types/ExpressionComparisonOperator';
@@ -33,12 +33,17 @@ const readPathSegmentOrThrow = (value: unknown, segment: string): unknown => {
   return segmentValue;
 };
 
+const readFieldPathSegmentOrThrow = (value: unknown, segment: string) =>
+  isNull(value) ? null : readPathSegmentOrThrow(value, segment);
+
 const readPathOrThrow = ({
   path,
   context,
+  readSegmentOrThrow = readPathSegmentOrThrow,
 }: {
   path: string;
   context: EvaluationContext;
+  readSegmentOrThrow?: (value: unknown, segment: string) => unknown;
 }): unknown => {
   const [rootName, ...segments] = path.split('.');
 
@@ -52,7 +57,7 @@ const readPathOrThrow = ({
     throw new Error(`Undefined variable "${rootName}"`);
   }
 
-  return segments.reduce<unknown>(readPathSegmentOrThrow, rootValue);
+  return segments.reduce<unknown>(readSegmentOrThrow, rootValue);
 };
 
 const toOrderedOperand = (value: unknown): unknown =>
@@ -73,6 +78,10 @@ const compareValues = ({
 
   if (operator === 'NOT_EQUAL') {
     return left !== right;
+  }
+
+  if (!isDefined(left) || !isDefined(right)) {
+    return false;
   }
 
   const leftOperand = toOrderedOperand(left);
@@ -118,7 +127,11 @@ const computeNodeValue = ({
         throw new Error(`"${node.record}" is not a record`);
       }
 
-      return readPathOrThrow({ path: printField(node), context: record });
+      return readPathOrThrow({
+        path: printField(node),
+        context: record,
+        readSegmentOrThrow: readFieldPathSegmentOrThrow,
+      });
     }
     case 'COMPARISON':
       return compareValues({
