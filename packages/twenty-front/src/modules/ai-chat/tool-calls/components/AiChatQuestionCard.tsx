@@ -210,7 +210,7 @@ export const AiChatQuestionCard = ({
     }
   };
 
-  const handleOtherFocus = () => {
+  const handleOtherClick = () => {
     if ((freeTextByQuestion[currentIndex] ?? '').trim().length > 0) {
       selectOther();
     }
@@ -247,6 +247,11 @@ export const AiChatQuestionCard = ({
 
   const isMultiSelect = currentQuestion.allowMultiSelect ?? false;
   const selectedOptionIndices = selectedByQuestion[currentIndex] ?? [];
+  // In multi-select, typed text is always sent, so only single choice needs the check.
+  const isOtherSelected =
+    !isMultiSelect &&
+    (otherSelectedByQuestion[currentIndex] ?? false) &&
+    (freeTextByQuestion[currentIndex] ?? '').trim().length > 0;
 
   const isCurrentQuestionAnswered = areAllQuestionsAnswered(
     [currentQuestion],
@@ -295,9 +300,10 @@ export const AiChatQuestionCard = ({
         </DropdownMenuItemsContainer>
         <AiChatQuestionOtherOption
           isMultiSelect={isMultiSelect}
+          isSelected={isOtherSelected}
           value={freeTextByQuestion[currentIndex] ?? ''}
           onChange={handleOtherTextChange}
-          onFocus={handleOtherFocus}
+          onClick={handleOtherClick}
           onKeyDown={handleKeyDown}
         />
       </StyledOptionsList>
