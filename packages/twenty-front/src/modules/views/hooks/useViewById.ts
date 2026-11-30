@@ -1,5 +1,5 @@
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
-import { useEnsureObjectViewsLoaded } from '@/views/hooks/useEnsureObjectViewsLoaded';
+import { useAreObjectViewsLoaded } from '@/views/hooks/useAreObjectViewsLoaded';
 import { viewFromViewIdFamilySelector } from '@/views/states/selectors/viewFromViewIdFamilySelector';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -8,7 +8,7 @@ export const useViewById = (viewId: string | null) => {
     viewId: viewId ?? '',
   });
 
-  const { areObjectViewsLoaded } = useEnsureObjectViewsLoaded([
+  const areObjectViewsLoaded = useAreObjectViewsLoaded([
     view?.objectMetadataId,
   ]);
 

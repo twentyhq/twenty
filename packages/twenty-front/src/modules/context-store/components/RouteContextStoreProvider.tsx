@@ -8,7 +8,7 @@ import { useLastVisitedView } from '@/navigation/hooks/useLastVisitedView';
 import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { useEnsureObjectViewsLoaded } from '@/views/hooks/useEnsureObjectViewsLoaded';
+import { ObjectViewsLoadEffect } from '@/views/components/ObjectViewsLoadEffect';
 import { viewsSelector } from '@/views/states/selectors/viewsSelector';
 import { computeObjectViewTargetIds } from '@/views/utils/computeObjectViewTargetIds';
 import { isUsableLastVisitedView } from '@/views/utils/isUsableLastVisitedView';
@@ -100,8 +100,6 @@ export const RouteContextStoreProvider = () => {
       objectMetadataItem.nameSingular === objectNameSingular,
   );
 
-  useEnsureObjectViewsLoaded([objectMetadataItem?.id]);
-
   const { getLastVisitedViewIdFromObjectNamePlural } = useLastVisitedView();
 
   const viewIdQueryParamView = views.find(
@@ -157,6 +155,7 @@ export const RouteContextStoreProvider = () => {
   return (
     <>
       <RouteContextStoreCoreObjectNameEffect coreObjectName={coreObjectName} />
+      <ObjectViewsLoadEffect objectMetadataIds={[objectMetadataItem?.id]} />
       {shouldComputeContextStore && (
         <RouteContextStoreProviderEffect
           viewId={isCoreWorkflowPage || isAiChatPage ? undefined : viewId}

@@ -7,6 +7,7 @@ import { FormSingleRecordPicker } from '@/object-record/record-field/ui/form-typ
 import { isFieldRelationManyToOne } from '@/object-record/record-field/ui/types/guards/isFieldRelationManyToOne';
 import { Select } from '@/ui/input/components/Select';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
+import { ObjectViewsLoadEffect } from '@/views/components/ObjectViewsLoadEffect';
 import { useViewOrDefaultView } from '@/views/hooks/useViewOrDefaultView';
 import { WorkflowFieldsMultiSelect } from '@/workflow/components/WorkflowEditUpdateEventFieldsMultiSelect';
 import { type WorkflowUpsertRecordAction } from '@/workflow/types/Workflow';
@@ -212,6 +213,7 @@ export const WorkflowEditActionUpsertRecord = ({
 
   return (
     <>
+      <ObjectViewsLoadEffect objectMetadataIds={[objectMetadataItem?.id]} />
       <WorkflowStepBody>
         <Select
           dropdownId="workflow-upsert-record-object-name"

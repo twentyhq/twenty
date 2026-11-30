@@ -6,6 +6,7 @@ import { FormFieldInput } from '@/object-record/record-field/ui/components/FormF
 import { isFieldRelationManyToOne } from '@/object-record/record-field/ui/types/guards/isFieldRelationManyToOne';
 import { Select } from '@/ui/input/components/Select';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
+import { ObjectViewsLoadEffect } from '@/views/components/ObjectViewsLoadEffect';
 import { useViewOrDefaultView } from '@/views/hooks/useViewOrDefaultView';
 import { type WorkflowCreateRecordAction } from '@/workflow/types/Workflow';
 import { WorkflowStepBody } from '@/workflow/workflow-steps/components/WorkflowStepBody';
@@ -195,6 +196,7 @@ export const WorkflowEditActionCreateRecord = ({
 
   return (
     <>
+      <ObjectViewsLoadEffect objectMetadataIds={[objectMetadataItem?.id]} />
       <WorkflowStepBody>
         <Select
           dropdownId="workflow-create-record-object-name"

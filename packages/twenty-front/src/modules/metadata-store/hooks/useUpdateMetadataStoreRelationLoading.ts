@@ -1,9 +1,8 @@
 import { metadataStoreRelationLoadingState } from '@/metadata-store/states/metadataStoreRelationLoadingState';
-import { type LazyLoadedMetadataParentKey } from '@/metadata-store/types/LazyLoadedMetadataParentKey';
-import { type LazyLoadedMetadataRelation } from '@/metadata-store/types/LazyLoadedMetadataRelation';
+import { type MetadataEntityKey } from '@/metadata-store/states/metadataStoreState';
 import { type MetadataRelationLoading } from '@/metadata-store/types/MetadataRelationLoading';
 import { markMetadataRelationsAsLoaded } from '@/metadata-store/utils/markMetadataRelationsAsLoaded';
-import { pruneMetadataRelationLoading } from '@/metadata-store/utils/pruneMetadataRelationLoading';
+import { unloadMetadataRelations } from '@/metadata-store/utils/unloadMetadataRelations';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
 
@@ -15,7 +14,7 @@ export const useUpdateMetadataStoreRelationLoading = () => {
       metadataEntityKey,
       update,
     }: {
-      metadataEntityKey: LazyLoadedMetadataParentKey;
+      metadataEntityKey: MetadataEntityKey;
       update: (
         relationLoading: MetadataRelationLoading,
       ) => MetadataRelationLoading;
@@ -33,14 +32,14 @@ export const useUpdateMetadataStoreRelationLoading = () => {
   );
 
   const markRelationsAsLoaded = useCallback(
-    <TParentKey extends LazyLoadedMetadataParentKey>({
+    ({
       metadataEntityKey,
       ids,
       relations,
     }: {
-      metadataEntityKey: TParentKey;
+      metadataEntityKey: MetadataEntityKey;
       ids: string[];
-      relations: readonly LazyLoadedMetadataRelation<TParentKey>[];
+      relations: readonly MetadataEntityKey[];
     }) =>
       updateRelationLoading({
         metadataEntityKey,
@@ -50,21 +49,21 @@ export const useUpdateMetadataStoreRelationLoading = () => {
     [updateRelationLoading],
   );
 
-  const pruneRelationLoading = useCallback(
+  const unloadRelations = useCallback(
     ({
       metadataEntityKey,
-      idsToKeep,
+      relations,
     }: {
-      metadataEntityKey: LazyLoadedMetadataParentKey;
-      idsToKeep: Set<string>;
+      metadataEntityKey: MetadataEntityKey;
+      relations: readonly MetadataEntityKey[];
     }) =>
       updateRelationLoading({
         metadataEntityKey,
         update: (relationLoading) =>
-          pruneMetadataRelationLoading({ relationLoading, idsToKeep }),
+          unloadMetadataRelations({ relationLoading, relations }),
       }),
     [updateRelationLoading],
   );
 
-  return { markRelationsAsLoaded, pruneRelationLoading };
+  return { markRelationsAsLoaded, unloadRelations };
 };

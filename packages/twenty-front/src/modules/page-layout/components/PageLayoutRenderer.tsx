@@ -3,6 +3,7 @@ import { PageLayoutInitializationQueryEffect } from '@/page-layout/components/Pa
 import { PageLayoutRecordPageCustomizationSessionRegistrationEffect } from '@/page-layout/components/PageLayoutRecordPageCustomizationSessionRegistrationEffect';
 import { PageLayoutRendererContent } from '@/page-layout/components/PageLayoutRendererContent';
 import { PageLayoutComponentInstanceContext } from '@/page-layout/states/contexts/PageLayoutComponentInstanceContext';
+import { PageLayoutWidgetViewsLoader } from '@/page-layout/components/PageLayoutWidgetViewsLoader';
 import { RecordTableWidgetViewDraftsInitializationEffect } from '@/page-layout/widgets/record-table/components/RecordTableWidgetViewDraftsInitializationEffect';
 import { getTabListInstanceIdFromPageLayoutAndRecord } from '@/page-layout/utils/getTabListInstanceIdFromPageLayoutAndRecord';
 import { PageLayoutSidePanelTargetProvider } from '@/side-panel/pages/page-layout/components/PageLayoutSidePanelTargetProvider';
@@ -53,6 +54,7 @@ export const PageLayoutRenderer = ({
           >
             <PageLayoutInitializationQueryEffect pageLayoutId={pageLayoutId} />
             <PageLayoutRecordPageCustomizationSessionRegistrationEffect />
+            <PageLayoutWidgetViewsLoader />
             <RecordTableWidgetViewDraftsInitializationEffect />
             <PageLayoutRendererContent />
           </PageLayoutEditModeProvider>

@@ -12,6 +12,7 @@ import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutIn
 import { usePageLayoutTabWithVisibleWidgetsOrThrow } from '@/page-layout/hooks/usePageLayoutTabWithVisibleWidgetsOrThrow';
 import { PageLayoutComponentInstanceContext } from '@/page-layout/states/contexts/PageLayoutComponentInstanceContext';
 import { pageLayoutIsInitializedComponentState } from '@/page-layout/states/pageLayoutIsInitializedComponentState';
+import { PageLayoutWidgetViewsLoader } from '@/page-layout/components/PageLayoutWidgetViewsLoader';
 import { RecordTableWidgetViewDraftsInitializationEffect } from '@/page-layout/widgets/record-table/components/RecordTableWidgetViewDraftsInitializationEffect';
 import { getTabLayoutMode } from '@/page-layout/utils/getTabLayoutMode';
 import { getTabListInstanceIdFromPageLayoutAndRecord } from '@/page-layout/utils/getTabListInstanceIdFromPageLayoutAndRecord';
@@ -160,6 +161,7 @@ export const PageLayoutSingleTabRenderer = ({
           >
             <PageLayoutInitializationQueryEffect pageLayoutId={pageLayoutId} />
             <PageLayoutRecordPageCustomizationSessionRegistrationEffect />
+            <PageLayoutWidgetViewsLoader />
             <RecordTableWidgetViewDraftsInitializationEffect />
             <PageLayoutSingleTabRendererContent />
           </PageLayoutEditModeProvider>

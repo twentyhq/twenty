@@ -1,11 +1,11 @@
+import { type MetadataEntityKey } from '@/metadata-store/states/metadataStoreState';
 import { metadataStoreRelationLoadingStorage } from '@/metadata-store/storage/metadataStoreRelationLoadingStorage';
-import { type LazyLoadedMetadataParentKey } from '@/metadata-store/types/LazyLoadedMetadataParentKey';
 import { type MetadataRelationLoading } from '@/metadata-store/types/MetadataRelationLoading';
 import { createAtomFamilyState } from '@/ui/utilities/state/jotai/utils/createAtomFamilyState';
 
 export const metadataStoreRelationLoadingState = createAtomFamilyState<
   MetadataRelationLoading,
-  LazyLoadedMetadataParentKey
+  MetadataEntityKey
 >({
   key: 'metadataStoreRelationLoadingState',
   defaultValue: {},

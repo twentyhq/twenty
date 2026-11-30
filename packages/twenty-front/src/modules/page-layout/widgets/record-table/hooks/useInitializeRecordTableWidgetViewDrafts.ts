@@ -1,15 +1,12 @@
-import { LAZY_LOADED_METADATA_RELATIONS } from '@/metadata-store/constants/LazyLoadedMetadataRelations';
 import { useMetadataStoreRelationLoading } from '@/metadata-store/hooks/useMetadataStoreRelationLoading';
 import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
 import { recordTableWidgetViewDraftComponentState } from '@/page-layout/states/recordTableWidgetViewDraftComponentState';
 import { recordTableWidgetViewPersistedComponentState } from '@/page-layout/states/recordTableWidgetViewPersistedComponentState';
-import { getWidgetViewObjectMetadataIds } from '@/page-layout/utils/getWidgetViewObjectMetadataIds';
 import { buildMissingRecordTableWidgetViewDraftSnapshots } from '@/page-layout/widgets/record-table/utils/buildMissingRecordTableWidgetViewDraftSnapshots';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { useEnsureObjectViewsLoaded } from '@/views/hooks/useEnsureObjectViewsLoaded';
 import { viewsSelector } from '@/views/states/selectors/viewsSelector';
 import { useStore } from 'jotai';
 import { useEffect } from 'react';
@@ -26,15 +23,6 @@ export const useInitializeRecordTableWidgetViewDrafts = () => {
   const views = useAtomStateValue(viewsSelector);
   const { areRelationsLoaded: areObjectRelationsLoaded } =
     useMetadataStoreRelationLoading('objectMetadataItems');
-
-  useEnsureObjectViewsLoaded(
-    getWidgetViewObjectMetadataIds({
-      widgets: isPageLayoutInEditMode
-        ? pageLayoutDraft.tabs.flatMap((tab) => tab.widgets)
-        : [],
-      views,
-    }),
-  );
 
   const recordTableWidgetViewDraftState = useAtomComponentStateCallbackState(
     recordTableWidgetViewDraftComponentState,
@@ -59,7 +47,7 @@ export const useInitializeRecordTableWidgetViewDrafts = () => {
         views: views.filter((view) =>
           areObjectRelationsLoaded({
             id: view.objectMetadataId,
-            relations: LAZY_LOADED_METADATA_RELATIONS.objectMetadataItems,
+            relations: ['views'],
           }),
         ),
       });

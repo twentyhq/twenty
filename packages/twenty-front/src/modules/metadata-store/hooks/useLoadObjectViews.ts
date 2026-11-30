@@ -1,12 +1,7 @@
-import { isCookieAuthActiveState } from '@/auth/states/isCookieAuthActiveState';
-import { LAZY_LOADED_METADATA_RELATIONS } from '@/metadata-store/constants/LazyLoadedMetadataRelations';
-import { OBJECT_VIEWS_LOAD_RETRY_DELAY_IN_MS } from '@/metadata-store/constants/ObjectViewsLoadRetryDelayInMs';
 import { useReplaceViewsDraft } from '@/metadata-store/hooks/useReplaceViewsDraft';
 import { useUpdateMetadataStoreDraft } from '@/metadata-store/hooks/useUpdateMetadataStoreDraft';
 import { useUpdateMetadataStoreRelationLoading } from '@/metadata-store/hooks/useUpdateMetadataStoreRelationLoading';
-import { metadataStoreRelationLoadingState } from '@/metadata-store/states/metadataStoreRelationLoadingState';
 import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
-import { areMetadataRelationsLoaded } from '@/metadata-store/utils/areMetadataRelationsLoaded';
 import { getDraftOrCurrentMetadataItems } from '@/metadata-store/utils/getDraftOrCurrentMetadataItems';
 import { replaceObjectViewsInStoredViews } from '@/metadata-store/utils/replaceObjectViewsInStoredViews';
 import { splitViewWithRelated } from '@/metadata-store/utils/splitViewWithRelated';
@@ -16,33 +11,16 @@ import { useCallback } from 'react';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { CustomError, isDefined } from 'twenty-shared/utils';
 import { FindManyViewsDocument } from '~/generated-metadata/graphql';
-import { logError } from '~/utils/logError';
-import { sleep } from '~/utils/sleep';
 
 const objectViewsLoadsInFlight = new Map<string, Promise<void>>();
-const displayedObjectViewsCounts = new Map<string, number>();
 
 export const useLoadObjectViews = () => {
   const client = useApolloClient();
   const store = useStore();
   const { applyChanges } = useUpdateMetadataStoreDraft();
-  const { markRelationsAsLoaded, pruneRelationLoading } =
+  const { markRelationsAsLoaded, unloadRelations } =
     useUpdateMetadataStoreRelationLoading();
   const { replaceViewsDraft } = useReplaceViewsDraft();
-
-  const getObjectMetadataIdsWithLoadedViews = useCallback(() => {
-    const objectsRelationLoading = store.get(
-      metadataStoreRelationLoadingState.atomFamily('objectMetadataItems'),
-    );
-
-    return Object.keys(objectsRelationLoading).filter((objectMetadataId) =>
-      areMetadataRelationsLoaded({
-        relationLoading: objectsRelationLoading,
-        id: objectMetadataId,
-        relations: LAZY_LOADED_METADATA_RELATIONS.objectMetadataItems,
-      }),
-    );
-  }, [store]);
 
   const loadObjectViews = useCallback(
     (objectMetadataId: string): Promise<void> => {
@@ -60,7 +38,7 @@ export const useLoadObjectViews = () => {
         })
         .then((result) => {
           if (objectViewsLoadsInFlight.get(objectMetadataId) !== load) {
-            return objectViewsLoadsInFlight.get(objectMetadataId);
+            return;
           }
 
           if (!isDefined(result.data)) {
@@ -98,7 +76,7 @@ export const useLoadObjectViews = () => {
           markRelationsAsLoaded({
             metadataEntityKey: 'objectMetadataItems',
             ids: [objectMetadataId],
-            relations: LAZY_LOADED_METADATA_RELATIONS.objectMetadataItems,
+            relations: ['views'],
           });
         })
         .finally(() => {
@@ -114,71 +92,14 @@ export const useLoadObjectViews = () => {
     [client, store, applyChanges, replaceViewsDraft, markRelationsAsLoaded],
   );
 
-  const reloadObjectViewsUntilLoaded = useCallback(
-    async (objectMetadataId: string) => {
-      let shouldLoad = true;
-
-      while (shouldLoad) {
-        try {
-          await loadObjectViews(objectMetadataId);
-          shouldLoad = false;
-        } catch (error) {
-          logError(error);
-          await sleep(OBJECT_VIEWS_LOAD_RETRY_DELAY_IN_MS);
-          shouldLoad =
-            store.get(isCookieAuthActiveState.atom) &&
-            getObjectMetadataIdsWithLoadedViews().includes(objectMetadataId);
-        }
-      }
-    },
-    [store, loadObjectViews, getObjectMetadataIdsWithLoadedViews],
-  );
-
-  const displayObjectViews = useCallback((objectMetadataIds: string[]) => {
-    for (const objectMetadataId of objectMetadataIds) {
-      displayedObjectViewsCounts.set(
-        objectMetadataId,
-        (displayedObjectViewsCounts.get(objectMetadataId) ?? 0) + 1,
-      );
-    }
-
-    return () => {
-      for (const objectMetadataId of objectMetadataIds) {
-        const displayedCount =
-          displayedObjectViewsCounts.get(objectMetadataId) ?? 0;
-
-        if (displayedCount > 1) {
-          displayedObjectViewsCounts.set(objectMetadataId, displayedCount - 1);
-        } else {
-          displayedObjectViewsCounts.delete(objectMetadataId);
-        }
-      }
-    };
-  }, []);
-
-  const reloadObjectViews = useCallback(async () => {
-    pruneRelationLoading({
-      metadataEntityKey: 'objectMetadataItems',
-      idsToKeep: new Set(displayedObjectViewsCounts.keys()),
-    });
-
-    const objectMetadataIdsToReload = [
-      ...new Set([
-        ...getObjectMetadataIdsWithLoadedViews(),
-        ...objectViewsLoadsInFlight.keys(),
-      ]),
-    ];
-
+  const invalidateObjectViews = useCallback(() => {
     objectViewsLoadsInFlight.clear();
 
-    await Promise.all(
-      objectMetadataIdsToReload.map(reloadObjectViewsUntilLoaded),
-    );
-  }, [
-    pruneRelationLoading,
-    getObjectMetadataIdsWithLoadedViews,
-    reloadObjectViewsUntilLoaded,
-  ]);
+    unloadRelations({
+      metadataEntityKey: 'objectMetadataItems',
+      relations: ['views'],
+    });
+  }, [unloadRelations]);
 
-  return { loadObjectViews, reloadObjectViews, displayObjectViews };
+  return { loadObjectViews, invalidateObjectViews };
 };

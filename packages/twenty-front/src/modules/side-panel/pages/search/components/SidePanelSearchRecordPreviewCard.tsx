@@ -16,6 +16,7 @@ import { useSidePanelSearchRecordPreviewFields } from '@/side-panel/pages/search
 import { useSidePanelSearchRecordPreviewRecord } from '@/side-panel/pages/search/hooks/useSidePanelSearchRecordPreviewRecord';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { ObjectViewsLoadEffect } from '@/views/components/ObjectViewsLoadEffect';
 import { styled } from '@linaria/react';
 import { useState } from 'react';
 import { SKELETON_HEIGHT_SIZES } from 'twenty-ui/primitives/feedback';
@@ -205,6 +206,7 @@ export const SidePanelSearchRecordPreviewCard = ({
 
   return (
     <StyledCard>
+      <ObjectViewsLoadEffect objectMetadataIds={[objectMetadataItem.id]} />
       <StyledHeader>
         <HeaderIdentifier
           avatar={{

@@ -25,11 +25,18 @@ jest.mock('@/views/states/selectors/viewsSelector', () => ({
   viewsSelector: { key: 'views' },
 }));
 
-const mockUseEnsureObjectViewsLoaded = jest.fn();
+const mockObjectViewsLoadEffect = jest.fn();
 
-jest.mock('@/views/hooks/useEnsureObjectViewsLoaded', () => ({
-  useEnsureObjectViewsLoaded: (objectMetadataIds: (string | undefined)[]) =>
-    mockUseEnsureObjectViewsLoaded(objectMetadataIds),
+jest.mock('@/views/components/ObjectViewsLoadEffect', () => ({
+  ObjectViewsLoadEffect: ({
+    objectMetadataIds,
+  }: {
+    objectMetadataIds: (string | undefined)[];
+  }) => {
+    mockObjectViewsLoadEffect(objectMetadataIds);
+
+    return null;
+  },
 }));
 
 jest.mock('@/ui/utilities/state/jotai/hooks/useAtomStateValue', () => ({
@@ -217,7 +224,7 @@ describe('RouteContextStoreProvider', () => {
   it('loads the views of the route object', () => {
     renderAt('/objects/companies', <MainSurfaceRoutes />);
 
-    expect(mockUseEnsureObjectViewsLoaded).toHaveBeenLastCalledWith([
+    expect(mockObjectViewsLoadEffect).toHaveBeenLastCalledWith([
       'company-object',
     ]);
   });
