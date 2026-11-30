@@ -7,6 +7,7 @@ import { useUpdateViewsCompleteness } from '@/metadata-store/hooks/useUpdateView
 import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
 import { getDraftOrCurrentMetadataItems } from '@/metadata-store/utils/getDraftOrCurrentMetadataItems';
 import { getMetadataStoreCompleteScopeValues } from '@/metadata-store/utils/getMetadataStoreCompleteScopeValues';
+import { replaceObjectViewsInStoredViews } from '@/metadata-store/utils/replaceObjectViewsInStoredViews';
 import { splitViewWithRelated } from '@/metadata-store/utils/splitViewWithRelated';
 import { useApolloClient } from '@apollo/client/react';
 import { useStore } from 'jotai';
@@ -56,16 +57,15 @@ export const useLoadObjectViews = () => {
             result.data.getViews,
           );
 
-          const otherObjectViews = getDraftOrCurrentMetadataItems({
-            store,
-            metadataEntityKey: 'views',
-          }).filter((view) => view.objectMetadataId !== objectMetadataId);
-
           replaceViewsDraft({
-            views: [...otherObjectViews, ...flatViews],
-            viewIdsKeepingChildren: new Set(
-              otherObjectViews.map((view) => view.id),
-            ),
+            ...replaceObjectViewsInStoredViews({
+              storedViews: getDraftOrCurrentMetadataItems({
+                store,
+                metadataEntityKey: 'views',
+              }),
+              objectMetadataId,
+              objectViews: flatViews,
+            }),
             addedViewChildren,
           });
 

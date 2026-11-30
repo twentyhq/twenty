@@ -3,6 +3,7 @@ import { type FlatView } from '@/metadata-store/types/FlatView';
 import { type MetadataEntityTypeMap } from '@/metadata-store/types/MetadataEntityTypeMap';
 import { type ViewChildMetadataEntityKey } from '@/metadata-store/types/ViewChildMetadataEntityKey';
 import { getDraftOrCurrentMetadataItems } from '@/metadata-store/utils/getDraftOrCurrentMetadataItems';
+import { replaceStoredViewChildren } from '@/metadata-store/utils/replaceStoredViewChildren';
 import { type splitViewWithRelated } from '@/metadata-store/utils/splitViewWithRelated';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
@@ -33,13 +34,17 @@ export const useReplaceViewsDraft = () => {
         key: TKey;
         addedChildren?: MetadataEntityTypeMap[TKey][];
       }) =>
-        replaceDraft(key, [
-          ...getDraftOrCurrentMetadataItems({
-            store,
-            metadataEntityKey: key,
-          }).filter((child) => viewIdsKeepingChildren.has(child.viewId)),
-          ...addedChildren,
-        ]);
+        replaceDraft(
+          key,
+          replaceStoredViewChildren({
+            storedViewChildren: getDraftOrCurrentMetadataItems({
+              store,
+              metadataEntityKey: key,
+            }),
+            viewIdsKeepingChildren,
+            addedViewChildren: addedChildren,
+          }),
+        );
 
       replaceDraft('views', views);
       replaceChildrenDraft({

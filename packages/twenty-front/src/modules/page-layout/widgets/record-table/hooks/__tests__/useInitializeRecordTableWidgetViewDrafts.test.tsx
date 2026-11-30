@@ -47,10 +47,13 @@ jest.mock('@/views/hooks/useEnsureObjectViewsLoaded', () => ({
     mockUseEnsureObjectViewsLoaded(objectMetadataIds),
 }));
 
-const setCompleteViewIds = (
-  store: ReturnType<typeof createStore>,
-  viewIds: string[],
-) => {
+const setCompleteViewIds = ({
+  store,
+  viewIds,
+}: {
+  store: ReturnType<typeof createStore>;
+  viewIds: string[];
+}) => {
   for (const metadataEntityKey of VIEW_CHILD_METADATA_ENTITY_KEYS) {
     store.set(metadataStoreState.atomFamily(metadataEntityKey), (prev) => ({
       ...prev,
@@ -98,7 +101,7 @@ describe('useInitializeRecordTableWidgetViewDrafts', () => {
     const store = createStore();
 
     store.set(isLayoutCustomizationModeEnabledState.atom, true);
-    setCompleteViewIds(store, [view.id]);
+    setCompleteViewIds({ store, viewIds: [view.id] });
     store.set(
       pageLayoutDraftComponentState.atomFamily({
         instanceId: PAGE_LAYOUT_TEST_INSTANCE_ID,
@@ -133,7 +136,7 @@ describe('useInitializeRecordTableWidgetViewDrafts', () => {
     const store = createStore();
 
     store.set(isLayoutCustomizationModeEnabledState.atom, true);
-    setCompleteViewIds(store, []);
+    setCompleteViewIds({ store, viewIds: [] });
     store.set(
       pageLayoutDraftComponentState.atomFamily({
         instanceId: PAGE_LAYOUT_TEST_INSTANCE_ID,
@@ -190,7 +193,7 @@ describe('useInitializeRecordTableWidgetViewDrafts', () => {
     );
 
     store.set(isLayoutCustomizationModeEnabledState.atom, true);
-    setCompleteViewIds(store, [view.id]);
+    setCompleteViewIds({ store, viewIds: [view.id] });
     store.set(
       pageLayoutDraftComponentState.atomFamily({
         instanceId: PAGE_LAYOUT_TEST_INSTANCE_ID,
