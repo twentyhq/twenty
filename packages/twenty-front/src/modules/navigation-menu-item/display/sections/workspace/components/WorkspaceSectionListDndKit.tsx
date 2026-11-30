@@ -37,6 +37,13 @@ const StyledListItemRow = styled.div`
   display: flex;
   flex-direction: column;
   gap: 0;
+
+  & + &[data-section],
+  &[data-section] + & {
+    margin-top: calc(
+      ${themeCssVariables.spacing[3]} - ${themeCssVariables.betweenSiblingsGap}
+    );
+  }
 `;
 
 export const WorkspaceSectionListDndKit = ({
@@ -96,7 +103,15 @@ export const WorkspaceSectionListDndKit = ({
   return (
     <StyledList>
       {filteredItems.map((item, index) => (
-        <StyledListItemRow key={item.id}>
+        <StyledListItemRow
+          key={item.id}
+          data-section={
+            item.type === NavigationMenuItemType.SECTION &&
+            isDefined(renderSection)
+              ? ''
+              : undefined
+          }
+        >
           <NavigationMenuItemOrphanDropTarget
             index={index}
             compact
