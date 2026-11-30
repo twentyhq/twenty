@@ -1,7 +1,10 @@
 import { getConditionalAvailabilityFilterVariablePath } from '@/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterVariablePath';
 import { CURRENT_WORKSPACE_MEMBER_SELECTABLE_ITEM_ID } from '@/object-record/object-filter-dropdown/constants/CurrentWorkspaceMemberSelectableItemId';
 import { type ConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
-import { type ExpressionFieldNode } from 'twenty-shared/expression';
+import {
+  type ExpressionFieldNode,
+  type ExpressionLiteralNode,
+} from 'twenty-shared/expression';
 import { isDefined } from 'twenty-shared/utils';
 
 export const convertConditionalAvailabilityFilterValueToNode = ({
@@ -9,7 +12,7 @@ export const convertConditionalAvailabilityFilterValueToNode = ({
   value,
 }: {
   field: ExpressionFieldNode | undefined;
-  value: string;
+  value: ExpressionLiteralNode['value'];
 }): ConditionalEvaluationNode => {
   const isCurrentWorkspaceMember =
     isDefined(field?.relationFieldUniversalIdentifier) &&
