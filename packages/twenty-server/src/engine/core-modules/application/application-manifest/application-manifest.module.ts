@@ -27,6 +27,7 @@ import { FrontComponentEntity } from 'src/engine/metadata-modules/front-componen
 import { WorkflowVersionCoreModule } from 'src/engine/core-modules/workflow/workflow-version-core.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace-migration/workspace-migration.module';
+import { WorkspaceMigrationRunnerModule } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/workspace-migration-runner.module';
 import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/provide-workspace-scoped-repository';
 
 @Module({
@@ -49,6 +50,7 @@ import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspac
     WorkflowVersionCoreModule,
     WorkspaceCacheModule,
     WorkspaceMigrationModule,
+    WorkspaceMigrationRunnerModule,
   ],
   providers: [
     provideWorkspaceScopedRepository(FrontComponentEntity),

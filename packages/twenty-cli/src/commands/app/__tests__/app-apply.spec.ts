@@ -142,6 +142,8 @@ type ServerState = {
   schemaError?: string;
   isSchemaHeld?: boolean;
   heldSchemaResponse?: ServerResponse;
+  pendingSchemaOperationCounts: number[];
+  isSchemaOperationQueryUnsupported: boolean;
 };
 
 const state: ServerState = {
@@ -150,6 +152,8 @@ const state: ServerState = {
   hasInvalidFirstUploadUrl: false,
   isSyncHeld: false,
   snapshotPath: '',
+  pendingSchemaOperationCounts: [],
+  isSchemaOperationQueryUnsupported: false,
 };
 
 const graphqlError = (code: string, subCode?: string) => ({
@@ -180,6 +184,7 @@ const getOperation = (request: RecordedRequest) => {
       ['createApplicationFileUploads', 'upload-targets'],
       ['completeApplicationFileUploads', 'upload-complete'],
       ['syncApplication', 'sync'],
+      ['findApplicationPendingSchemaOperationCount', 'schema-operations'],
       ['applicationCoreGraphqlSchema', 'schema'],
       ['currentWorkspace', 'workspace'],
       ['exportApplication', 'export'],
@@ -341,6 +346,26 @@ const server = await startTestServer((request, response) => {
     }
 
     return sendJson(response, 200, syncResponse(variables));
+  }
+
+  if (operation === 'schema-operations') {
+    if (state.isSchemaOperationQueryUnsupported) {
+      return sendJson(response, 400, {
+        errors: [
+          {
+            message:
+              'Cannot query field "findApplicationPendingSchemaOperationCount" on type "Query".',
+          },
+        ],
+      });
+    }
+
+    return sendJson(response, 200, {
+      data: {
+        findApplicationPendingSchemaOperationCount:
+          state.pendingSchemaOperationCounts.shift() ?? 0,
+      },
+    });
   }
 
   if (operation === 'workspace') {
@@ -531,6 +556,8 @@ describe('app apply', () => {
       schemaError: undefined,
       isSchemaHeld: false,
       heldSchemaResponse: undefined,
+      pendingSchemaOperationCounts: [],
+      isSchemaOperationQueryUnsupported: false,
     });
     server.requests.length = 0;
   });
@@ -568,6 +595,7 @@ describe('app apply', () => {
           'installation',
           'upload',
           'sync',
+          'schemaOperations',
           'pullBase',
         ],
         actions: [CREATE_ACTION],
@@ -586,6 +614,7 @@ describe('app apply', () => {
         'put',
         'upload-complete',
         'sync',
+        'schema-operations',
         'workspace',
         'export',
       ]);
@@ -1206,6 +1235,7 @@ describe('app apply', () => {
         'installation',
         'upload',
         'sync',
+        'schemaOperations',
         'pullBase',
         'clientGeneration',
       ],
@@ -1216,8 +1246,9 @@ describe('app apply', () => {
       ]),
     });
     expect(envelope.warnings).toEqual([]);
-    expect(operations().slice(-4)).toEqual([
+    expect(operations().slice(-5)).toEqual([
       'sync',
+      'schema-operations',
       'workspace',
       'export',
       'schema',
@@ -1288,6 +1319,7 @@ describe('app apply', () => {
         'installation',
         'upload',
         'sync',
+        'schemaOperations',
         'pullBase',
       ],
     });
@@ -1368,6 +1400,7 @@ describe('app apply', () => {
             'installation',
             'upload',
             'sync',
+            'schemaOperations',
             'pullBase',
           ],
         },
@@ -1562,6 +1595,27 @@ describe('app apply', () => {
     expect(await readReleasedBuildId()).toBe('build-id');
   });
 
+  it('waits for the schema operations of the app before reporting it applied', async () => {
+    state.pendingSchemaOperationCounts = [2, 1];
+
+    const { envelope, exitCode } = await runJson();
+
+    expect(exitCode).toBe(0);
+    expect(envelope.data.completedPhases).toContain('schemaOperations');
+    expect(
+      operations().filter((operation) => operation === 'schema-operations'),
+    ).toHaveLength(3);
+  });
+
+  it('does not wait for schema operations on a server without the query', async () => {
+    state.isSchemaOperationQueryUnsupported = true;
+
+    const { envelope, exitCode } = await runJson();
+
+    expect(exitCode).toBe(0);
+    expect(envelope.data.completedPhases).toContain('schemaOperations');
+  });
+
   it('registers, installs and previews an unknown app with --create before uploading', async () => {
     state.isRegistered = false;
 
@@ -1577,6 +1631,7 @@ describe('app apply', () => {
         'preview',
         'upload',
         'sync',
+        'schemaOperations',
         'pullBase',
       ],
     });
@@ -1590,6 +1645,7 @@ describe('app apply', () => {
       'put',
       'upload-complete',
       'sync',
+      'schema-operations',
       'workspace',
       'export',
     ]);

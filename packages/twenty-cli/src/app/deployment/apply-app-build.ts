@@ -13,6 +13,7 @@ import { type AppPlanAction } from '@/app/deployment/types/app-plan.type';
 import { type AppUploadProgress } from '@/app/deployment/types/app-upload-progress.type';
 import { type ToolingBuild } from '@/app/types/tooling-result.type';
 import { uploadAppFiles } from '@/app/deployment/upload-app-files';
+import { waitForAppSchemaOperations } from '@/app/deployment/wait-for-app-schema-operations';
 import { type TargetCommandContext } from '@/catalog/types/target-command-context.type';
 import { CliError } from '@/output/cli-error';
 import { type CliErrorCode } from '@/output/types/cli-error-code.type';
@@ -228,6 +229,16 @@ export const applyAppBuild = async ({
         signal,
       }),
     );
+
+  output.progress({ message: 'Waiting for the schema operations to finish…' });
+
+  await runPhase('schemaOperations', () =>
+    waitForAppSchemaOperations({
+      universalIdentifier: acknowledgedUniversalIdentifier,
+      target,
+      signal,
+    }),
+  );
 
   return {
     completedPhases,

@@ -30,6 +30,10 @@ const getOutcome = ({
     return 'not-started';
   }
 
+  if (phase === 'schemaOperations') {
+    return 'applied';
+  }
+
   if (phase === 'upload' && upload.fileCount > 0) {
     return 'partial';
   }
@@ -55,6 +59,10 @@ const getRecoveryHint = ({
   phase: AppApplyPhase;
   outcome: AppApplyOutcome;
 }) => {
+  if (outcome === 'applied') {
+    return 'The app is applied, but its indexes and foreign keys may still be building. Wait for them before applying or uninstalling again.';
+  }
+
   if (outcome === 'not-started') {
     return 'Fix the problem, then run twenty app apply again. It rebuilds the app and requests a fresh plan.';
   }

@@ -56,7 +56,6 @@ type ServerState = {
   isInstalled: boolean;
   canBeUninstalled: boolean;
   uninstallError?: { code: string; subCode?: string };
-  deferredOperationConflictCount: number;
   uninstallResult: unknown;
   isUninstallHeld: boolean;
   heldUninstallResponse?: ServerResponse;
@@ -65,7 +64,6 @@ type ServerState = {
 const state: ServerState = {
   isInstalled: true,
   canBeUninstalled: true,
-  deferredOperationConflictCount: 0,
   uninstallResult: true,
   isUninstallHeld: false,
 };
@@ -138,20 +136,6 @@ const server = await startTestServer((request, response) => {
       );
     }
 
-    if (state.deferredOperationConflictCount > 0) {
-      state.deferredOperationConflictCount -= 1;
-
-      return sendJson(
-        response,
-        200,
-        graphqlError({
-          code: 'CONFLICT',
-          subCode: 'DEFERRED_WORKSPACE_MIGRATION_ACTIONS_IN_PROGRESS',
-          field: 'uninstallApplication',
-        }),
-      );
-    }
-
     if (state.isUninstallHeld) {
       state.heldUninstallResponse = response;
 
@@ -200,7 +184,6 @@ describe('app uninstall', () => {
       isInstalled: true,
       canBeUninstalled: true,
       uninstallError: undefined,
-      deferredOperationConflictCount: 0,
       uninstallResult: true,
       isUninstallHeld: false,
       heldUninstallResponse: undefined,
@@ -398,21 +381,6 @@ describe('app uninstall', () => {
       });
     },
   );
-
-  it('retries the uninstall while deferred schema operations are still running', async () => {
-    state.deferredOperationConflictCount = 2;
-
-    const { envelope, exitCode } = await runJson('--yes');
-
-    expect(exitCode).toBe(0);
-    expect(envelope.data.uninstalled).toBe(true);
-    expect(operations()).toEqual([
-      'check',
-      'uninstall',
-      'uninstall',
-      'uninstall',
-    ]);
-  });
 
   it('keeps the partial-run hint when the app disappears during the uninstall', async () => {
     state.uninstallError = {
