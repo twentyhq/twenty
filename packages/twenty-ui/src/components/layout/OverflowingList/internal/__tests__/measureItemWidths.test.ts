@@ -10,9 +10,7 @@ const createMeasuredItem = ({
   const item = document.createElement('div');
 
   item.getBoundingClientRect = () =>
-    ({
-      width: items.hasAttribute('data-measuring') ? width : 0,
-    }) as DOMRect;
+    new DOMRect(0, 0, items.hasAttribute('data-measuring') ? width : 0, 0);
 
   return item;
 };
