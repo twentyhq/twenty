@@ -5,14 +5,16 @@ import { type FlatConnectionProvider } from 'src/engine/metadata-modules/flat-co
 import { type FlatConnectionProviderMaps } from 'src/engine/metadata-modules/flat-connection-provider/types/flat-connection-provider-maps.type';
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 
+type FlatConnectionProviderFixture = Pick<
+  FlatConnectionProvider,
+  'universalIdentifier' | 'applicationId' | 'oauthConfig'
+>;
+
 const buildFlatConnectionProvider = ({
   universalIdentifier,
   applicationId,
   oauthConfig,
-}: Pick<
-  FlatConnectionProvider,
-  'universalIdentifier' | 'applicationId' | 'oauthConfig'
->): FlatConnectionProvider => ({
+}: FlatConnectionProviderFixture): FlatConnectionProvider => ({
   id: universalIdentifier,
   universalIdentifier,
   applicationId,
@@ -35,10 +37,7 @@ const buildFlatConnectionProvider = ({
 });
 
 const buildFlatConnectionProviderMaps = (
-  flatConnectionProviders: Pick<
-    FlatConnectionProvider,
-    'universalIdentifier' | 'applicationId' | 'oauthConfig'
-  >[],
+  flatConnectionProviders: FlatConnectionProviderFixture[],
 ): FlatConnectionProviderMaps =>
   flatConnectionProviders
     .map(buildFlatConnectionProvider)
