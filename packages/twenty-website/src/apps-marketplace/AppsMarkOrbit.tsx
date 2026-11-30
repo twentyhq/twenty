@@ -32,6 +32,7 @@ import {
   UNITS,
 } from '@/tokens';
 
+import { readAppLogoInk } from './app-logo-ink';
 import { type MarketplaceApp } from './marketplace-app';
 
 // The apps hero: the Twenty mark, extruded and drawn in the home's halftone
@@ -116,9 +117,16 @@ const MARK_MODEL_FILL = 0.7;
 // the logo floats and drifts, the mask stays put, so it keeps to the
 // least the logo covers and never shows past its edges.
 const MARK_MASK_SHARE = 0.95;
+// Thrown, the rings carry the logo with them: it leans with their spin,
+// as far as this (radians), and comes back to face the page as they slow.
+const MARK_LEAN_PER_SPIN = 5;
+const MARK_LEAN_MAX = 0.4;
+const MARK_PERSPECTIVE_PX = 800;
 // An app's logo on screen, where it passes in front: 12% larger than the
 // 28 / 34px it had.
 const APP_PX = { base: 31, md: 38 } as const;
+// Its size at the back of the ring and at the front, as a share of that.
+const APP_DEPTH_SCALE = { far: 0.55, near: 1.2 } as const;
 // The room an app on the far side keeps under the banner's top edge.
 const APP_TOP_MARGIN_PX = 12;
 // Its thickness, as a share of its side, drawn in this many layers; the
@@ -149,7 +157,8 @@ const MarkLayer = styled.div`
   pointer-events: none;
   position: absolute;
   top: var(--mark-y, 50%);
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%) perspective(${MARK_PERSPECTIVE_PX}px)
+    rotateY(var(--mark-lean, 0deg));
   width: var(--mark-size, 0);
   z-index: -1;
 `;
@@ -200,29 +209,65 @@ type AppsMarkOrbitProps = {
   apps: readonly MarketplaceApp[];
 };
 
-// An app's logo drawn into a square texture, contained and with its
-// corners rounded, as the site shows an app's logo.
-const loadAppTexture = async (logoUrl: string): Promise<THREE.Texture> => {
-  const image = new Image();
-  image.crossOrigin = 'anonymous';
-  image.src = logoUrl;
-  await image.decode();
+// The tile an app's logo sits on, as the site's app icon draws it
+// (AppIcon): its ground, its hairline, and the logo's share of it.
+type AppTileColors = { glyphGround: string; line: string };
+const APP_TILE_LOGO_SHARE = 0.58;
+
+// A token's colour as the frame resolves it, for drawing into a canvas.
+const resolveColor = (frame: HTMLElement, value: string): string => {
+  const probe = document.createElement('span');
+  probe.style.color = value;
+  frame.appendChild(probe);
+  const resolved = getComputedStyle(probe).color;
+  probe.remove();
+  return resolved;
+};
+
+// An app's logo drawn into a square texture as the site shows it in a
+// card (AppIcon): a logo that ships its own square fills the tile; any
+// other sits at 58% on a light tile with a hairline. Every app is then an
+// opaque tile, so its thickness reads as a clean edge, never as the logo's
+// cut-outs seen through each other.
+const loadAppTexture = async (
+  logoUrl: string,
+  colors: AppTileColors,
+): Promise<THREE.Texture> => {
+  const [ink, image] = await Promise.all([
+    readAppLogoInk(logoUrl),
+    (async () => {
+      const element = new Image();
+      element.crossOrigin = 'anonymous';
+      element.src = logoUrl;
+      await element.decode();
+      return element;
+    })(),
+  ]);
   const canvas = document.createElement('canvas');
   canvas.width = APP_TEXTURE_PX;
   canvas.height = APP_TEXTURE_PX;
   const context = canvas.getContext('2d');
   if (isDefined(context)) {
-    const fit = Math.min(
-      APP_TEXTURE_PX / (image.naturalWidth || APP_TEXTURE_PX),
-      APP_TEXTURE_PX / (image.naturalHeight || APP_TEXTURE_PX),
+    const naturalWidth = image.naturalWidth || APP_TEXTURE_PX;
+    const naturalHeight = image.naturalHeight || APP_TEXTURE_PX;
+    const isPlate = ink.kind === 'plate';
+    // a plate covers the tile; a glyph is contained in its share of it
+    const box = APP_TEXTURE_PX * (isPlate ? 1 : APP_TILE_LOGO_SHARE);
+    const fit = (isPlate ? Math.max : Math.min)(
+      box / naturalWidth,
+      box / naturalHeight,
     );
-    const width = (image.naturalWidth || APP_TEXTURE_PX) * fit;
-    const height = (image.naturalHeight || APP_TEXTURE_PX) * fit;
+    const width = naturalWidth * fit;
+    const height = naturalHeight * fit;
     context.beginPath();
     context.roundRect(0, 0, APP_TEXTURE_PX, APP_TEXTURE_PX, [
       APP_TEXTURE_PX * APP_CORNER,
     ]);
     context.clip();
+    if (!isPlate) {
+      context.fillStyle = colors.glyphGround;
+      context.fillRect(0, 0, APP_TEXTURE_PX, APP_TEXTURE_PX);
+    }
     context.drawImage(
       image,
       (APP_TEXTURE_PX - width) / 2,
@@ -230,6 +275,17 @@ const loadAppTexture = async (logoUrl: string): Promise<THREE.Texture> => {
       width,
       height,
     );
+    if (!isPlate) {
+      // the tile's 1px hairline, at the size the app shows
+      const lineWidth = APP_TEXTURE_PX / APP_PX.md;
+      context.strokeStyle = colors.line;
+      context.lineWidth = lineWidth * 2;
+      context.beginPath();
+      context.roundRect(0, 0, APP_TEXTURE_PX, APP_TEXTURE_PX, [
+        APP_TEXTURE_PX * APP_CORNER,
+      ]);
+      context.stroke();
+    }
   }
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
@@ -343,7 +399,8 @@ export function AppsMarkOrbit({ apps }: AppsMarkOrbitProps) {
     // The mark is drawn by its own halftone canvas (MarkLayer). Here it
     // is only a shape the rings and the apps pass behind: depth, no colour.
     const SIDE = 40;
-    const MARK_SCALE = 0.0968;
+    // a quarter smaller than it was: on this page the apps are the stars
+    const MARK_SCALE = 0.0726;
     const mark = new THREE.Group();
     stage.tone.add(mark);
     let disposed = false;
@@ -427,9 +484,8 @@ export function AppsMarkOrbit({ apps }: AppsMarkOrbitProps) {
     // The apps: each a logo with a little thickness, facing out from the
     // ring's centre, so it turns as it goes round and shows its back on the
     // far side. Drawn after the mask's depth, the logo hides them as it
-    // hides the rings. The thickness is the logo's own shape stacked a few
-    // times, its inner layers darker, so a logo without a tile behind it
-    // keeps its shape and gets no chip.
+    // hides the rings. The thickness is the tile stacked a few times, its
+    // inner layers darker.
     const appGeometry = new THREE.PlaneGeometry(1, 1);
     const textures = appsWithLogo.map(() => null as THREE.Texture | null);
     const appMaterial = (shade: number, side: THREE.Side) =>
@@ -446,9 +502,13 @@ export function AppsMarkOrbit({ apps }: AppsMarkOrbitProps) {
     const edgeMaterials = appsWithLogo.map(() =>
       appMaterial(APP_EDGE_SHADE, THREE.DoubleSide),
     );
+    const tileColors: AppTileColors = {
+      glyphGround: resolveColor(frame, color('neutral')),
+      line: resolveColor(frame, semanticColor.line),
+    };
     appsWithLogo.forEach((app, index) => {
       if (!isNonEmptyString(app.logoUrl)) return;
-      loadAppTexture(app.logoUrl)
+      loadAppTexture(app.logoUrl, tileColors)
         .then((texture) => {
           if (disposed) {
             texture.dispose();
@@ -507,6 +567,7 @@ export function AppsMarkOrbit({ apps }: AppsMarkOrbitProps) {
     let velocity = reducedMotion ? 0 : AUTO_SPIN;
     let dragging = false;
     let lastX = 0;
+    let lean = 0;
     const onDown = (event: PointerEvent) => {
       dragging = true;
       lastX = event.clientX;
@@ -527,6 +588,7 @@ export function AppsMarkOrbit({ apps }: AppsMarkOrbitProps) {
     frame.addEventListener('pointercancel', onUp);
 
     const worldPosition = new THREE.Vector3();
+    const ringCentre = new THREE.Vector3();
     // the app under the pointer, unless the logo is in front of it
     const findHovered = () => {
       const ray = stage.pointerRay();
@@ -554,8 +616,21 @@ export function AppsMarkOrbit({ apps }: AppsMarkOrbitProps) {
         velocity += (target - velocity) * 0.06;
         spin += velocity;
       }
+      // the logo leans with the rings' spin beyond their slow turn, and
+      // its mask with it, so the apps keep passing behind its edges
+      const leanTarget = THREE.MathUtils.clamp(
+        (velocity - (reducedMotion ? 0 : AUTO_SPIN)) * MARK_LEAN_PER_SPIN,
+        -MARK_LEAN_MAX,
+        MARK_LEAN_MAX,
+      );
+      lean += (leanTarget - lean) * 0.08;
+      frame.style.setProperty(
+        '--mark-lean',
+        `${THREE.MathUtils.radToDeg(lean).toFixed(2)}deg`,
+      );
       // the mask faces the camera, as the logo's own canvas does
       mark.rotation.x = MARK_FACING_PITCH;
+      mark.rotation.y = lean;
       placeMarkLayer();
       // the rings sway slowly, out of step with each other
       rings.forEach(({ config, group }, index) => {
@@ -570,8 +645,9 @@ export function AppsMarkOrbit({ apps }: AppsMarkOrbitProps) {
         appGroup.rotation.copy(group.rotation);
       });
 
-      // the apps keep about the same size on screen wherever they are on
-      // the ring, a little smaller behind, as before: only their turn is 3D
+      // an app grows as it comes towards us and shrinks as it goes behind,
+      // from APP_DEPTH_SCALE.far to .near of its size, so the rings read
+      // as deep
       const bounds = frame.getBoundingClientRect();
       const appPx = bounds.width >= 768 ? APP_PX.md : APP_PX.base;
       const worldPerPx =
@@ -594,13 +670,23 @@ export function AppsMarkOrbit({ apps }: AppsMarkOrbitProps) {
         );
         pivot.rotation.y = angle;
         worldPosition.copy(pivot.position).applyMatrix4(appGroup.matrixWorld);
-        const depthScale = 0.82 + (0.18 * (Math.cos(angle) + 1)) / 2;
-        pivot.scale.setScalar(
-          appPx *
-            depthScale *
-            worldPerPx *
-            worldPosition.distanceTo(stage.camera.position),
+        const distance = worldPosition.distanceTo(stage.camera.position);
+        // how near the app is, measured from the camera itself (the rings
+        // are tipped and the camera looks down on them): 1 at the ring's
+        // nearest point, 0 at its farthest
+        ringCentre.setFromMatrixPosition(appGroup.matrixWorld);
+        const centreDistance = ringCentre.distanceTo(stage.camera.position);
+        const nearness = THREE.MathUtils.clamp(
+          (centreDistance + config.radius - distance) / (2 * config.radius),
+          0,
+          1,
         );
+        const depthScale = THREE.MathUtils.lerp(
+          APP_DEPTH_SCALE.far,
+          APP_DEPTH_SCALE.near,
+          nearness,
+        );
+        pivot.scale.setScalar(appPx * depthScale * worldPerPx * distance);
       });
       stage.tone.updateMatrixWorld(true);
       stage.crisp.updateMatrixWorld(true);
@@ -648,6 +734,8 @@ export function AppsMarkOrbit({ apps }: AppsMarkOrbitProps) {
       <MarkLayer>
         <HalftoneModel
           modelUrl={MARK_MODEL_URL}
+          // the hero's centre: drawn with the page, not after the rings
+          priority
           settings={MARK_MODEL_SETTINGS}
         />
       </MarkLayer>
