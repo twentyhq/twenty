@@ -2566,6 +2566,17 @@ enum EventLogTable {
   WORKSPACE_EVENT
 }
 
+type EventMetadata {
+  applicationId: UUID!
+  description: String
+  icon: String
+  id: UUID!
+  label: String!
+  name: String!
+  schema: JSON!
+  universalIdentifier: UUID!
+}
+
 type EventSubscription {
   eventStreamId: String!
   metadataEvents: [MetadataEvent!]!
@@ -4563,6 +4574,7 @@ type Query {
   findManyAgents: [Agent!]!
   findManyApplicationRegistrations: [ApplicationRegistration!]!
   findManyApplications: [Application!]!
+  findManyEventMetadata: [EventMetadata!]!
   findManyLogicFunctions: [LogicFunction!]!
   findManyMarketplaceApps(universalIdentifiers: [String!]): [MarketplaceApp!]!
   findManyPublicDomains: [PublicDomain!]!

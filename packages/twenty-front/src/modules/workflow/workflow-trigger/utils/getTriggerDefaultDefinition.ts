@@ -77,6 +77,13 @@ export const getTriggerDefaultDefinition = ({
         },
       };
     }
+    case 'APP_EVENT': {
+      return {
+        ...baseTriggerDefinition,
+        type,
+        settings: { eventUniversalIdentifier: '', outputSchema: {} },
+      };
+    }
     default: {
       return assertUnreachable(type, `Unknown type: ${type}`);
     }

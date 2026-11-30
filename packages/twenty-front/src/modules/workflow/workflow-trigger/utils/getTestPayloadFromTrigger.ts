@@ -10,6 +10,14 @@ export const getTestPayloadFromTrigger = (
     case 'CRON': {
       return undefined;
     }
+    case 'APP_EVENT': {
+      return {
+        id: 'test-occurrence',
+        type: trigger.name ?? 'appEvent',
+        occurredAt: new Date().toISOString(),
+        properties: {},
+      };
+    }
     case 'WEBHOOK': {
       if (trigger.settings.httpMethod === 'POST') {
         return trigger.settings.expectedBody;
