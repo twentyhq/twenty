@@ -1,6 +1,12 @@
 {
   ".": {
-    "reExports": ["components", "icon", "primitives", "theme", "utilities"],
+    "reExports": [
+      "components",
+      "icon",
+      "primitives",
+      "theme",
+      "utilities"
+    ],
     "values": {},
     "types": {}
   },
@@ -320,6 +326,15 @@
       "IconCircleCheck": "icon/components/TablerIcons",
       "IconCircleDashed": "icon/components/TablerIcons",
       "IconCircleDot": "icon/components/TablerIcons",
+      "IconCircleNumber1": "icon/components/TablerIcons",
+      "IconCircleNumber2": "icon/components/TablerIcons",
+      "IconCircleNumber3": "icon/components/TablerIcons",
+      "IconCircleNumber4": "icon/components/TablerIcons",
+      "IconCircleNumber5": "icon/components/TablerIcons",
+      "IconCircleNumber6": "icon/components/TablerIcons",
+      "IconCircleNumber7": "icon/components/TablerIcons",
+      "IconCircleNumber8": "icon/components/TablerIcons",
+      "IconCircleNumber9": "icon/components/TablerIcons",
       "IconCircleOff": "icon/components/TablerIcons",
       "IconCirclePlus": "icon/components/TablerIcons",
       "IconCircleX": "icon/components/TablerIcons",

@@ -8,38 +8,35 @@ import {
   type AskQuestionsToolResult,
 } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
-import { IconButton, LightIconButton } from 'twenty-ui/components/input';
 import { CountPager } from 'twenty-ui/components/navigation';
-import { IconArrowUp, IconInfoCircle } from 'twenty-ui/icon';
+import { IconHelpCircle } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
-import { Tooltip } from 'twenty-ui/primitives/surfaces';
-import { useTheme, themeCssVariables } from 'twenty-ui/theme';
+import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 import { useIsTouchDevice } from 'twenty-ui/utilities';
 
 import { StyledAiChatAskCard } from '@/ai-chat/tool-calls/components/StyledAiChatAskCard';
+import { StyledAiChatAskCardFooter } from '@/ai-chat/tool-calls/components/StyledAiChatAskCardFooter';
+import { StyledAiChatToolCallApprovalCardBody } from '@/ai-chat/tool-calls/components/StyledAiChatToolCallApprovalCardBody';
 import { TextWithChatReferences } from '@/ai-chat/message-content/components/TextWithChatReferences';
-import { AiChatComposerActionsRow } from '@/ai-chat/components/AiChatComposerActionsRow';
-import { AiChatContextUsageButton } from '@/ai-chat/usage/components/AiChatContextUsageButton';
+import { AiChatQuestionOptionItem } from '@/ai-chat/tool-calls/components/AiChatQuestionOptionItem';
 import { AiChatQuestionOtherOption } from '@/ai-chat/tool-calls/components/AiChatQuestionOtherOption';
 import { useAnswerAiChatToolCall } from '@/ai-chat/tool-calls/hooks/useAnswerAiChatToolCall';
 import { type AiChatPendingQuestion } from '@/ai-chat/tool-calls/types/AiChatPendingQuestion';
-import { getQuestionOptionNumberIcon } from '@/ai-chat/tool-calls/utils/getQuestionOptionNumberIcon';
-import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
-
-const StyledQuestionSection = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: ${themeCssVariables.spacing[3]};
-  padding: ${themeCssVariables.spacing[2]};
-`;
+import { DropdownMenuItemsContainer } from '@/ui/layout/dropdown/components/DropdownMenuItemsContainer';
 
 const StyledQuestionHeaderRow = styled.div`
   align-items: center;
   display: flex;
   gap: ${themeCssVariables.spacing[2]};
   justify-content: space-between;
-  min-height: 24px;
+  min-height: ${themeCssVariables.spacing[6]};
   padding-left: ${themeCssVariables.spacing[1]};
+`;
+
+const StyledQuestionIcon = styled.span`
+  color: ${themeCssVariables.font.color.secondary};
+  display: inline-flex;
+  flex-shrink: 0;
 `;
 
 const StyledQuestionText = styled.p`
@@ -53,76 +50,9 @@ const StyledQuestionText = styled.p`
   overflow-wrap: anywhere;
 `;
 
-const StyledOptionsList = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: ${themeCssVariables.spacing['0.5']};
-`;
-
-const StyledOptionRow = styled.div<{ isHighlighted: boolean }>`
-  align-items: center;
-  background: ${({ isHighlighted }) =>
-    isHighlighted
-      ? themeCssVariables.background.transparent.light
-      : 'transparent'};
-  border-radius: ${themeCssVariables.border.radius.sm};
-  box-sizing: border-box;
-  cursor: pointer;
-  display: flex;
-  gap: ${themeCssVariables.spacing[2]};
-  height: 32px;
-  justify-content: space-between;
-  overflow: hidden;
-  padding: 0 ${themeCssVariables.spacing[1]};
-
-  &:hover {
-    background: ${themeCssVariables.background.transparent.light};
-  }
-
-  &:focus-visible {
-    outline: 2px solid ${themeCssVariables.color.blue};
-    outline-offset: -2px;
-  }
-`;
-
-const StyledOptionLeft = styled.div`
-  align-items: center;
-  display: flex;
-  flex: 1 0 0;
-  gap: ${themeCssVariables.spacing[2]};
-  min-width: 0;
-  overflow: hidden;
-`;
-
-const StyledOptionLabel = styled.span`
-  color: ${themeCssVariables.font.color.secondary};
-  flex-shrink: 0;
-  font-size: ${themeCssVariables.font.size.md};
-  line-height: 1.4;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-`;
-
-const StyledRecommended = styled.span`
-  color: ${themeCssVariables.font.color.light};
-  flex-shrink: 0;
-  font-size: ${themeCssVariables.font.size.md};
-  line-height: 1.4;
-`;
-
-const StyledDivider = styled.div`
-  background: ${themeCssVariables.border.color.light};
-  height: 1px;
-  width: 100%;
-`;
-
-const StyledComposerSection = styled.div`
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  padding: ${themeCssVariables.spacing[2]};
+const StyledOptionsList = styled(StyledAiChatToolCallApprovalCardBody)`
+  gap: 0;
+  padding: 0;
 `;
 
 const areAllQuestionsAnswered = (
@@ -245,34 +175,14 @@ export const AiChatQuestionCard = ({
       return;
     }
 
-    const nextSelected = {
-      ...selectedByQuestion,
+    setSelectedByQuestion((previous) => ({
+      ...previous,
       [currentIndex]: [optionIndex],
-    };
-    const nextOtherSelected = {
-      ...otherSelectedByQuestion,
+    }));
+    setOtherSelectedByQuestion((previous) => ({
+      ...previous,
       [currentIndex]: false,
-    };
-
-    setSelectedByQuestion(nextSelected);
-    setOtherSelectedByQuestion(nextOtherSelected);
-
-    if (!isLastQuestion) {
-      setCurrentIndex(currentIndex + 1);
-
-      return;
-    }
-
-    if (
-      areAllQuestionsAnswered(
-        questions,
-        nextSelected,
-        freeTextByQuestion,
-        nextOtherSelected,
-      )
-    ) {
-      void submit(buildAnswers(nextSelected, nextOtherSelected));
-    }
+    }));
   };
 
   const selectOther = () => {
@@ -289,22 +199,6 @@ export const AiChatQuestionCard = ({
     }
   };
 
-  const handleToggleOther = () => {
-    if (
-      currentQuestion.allowMultiSelect === true &&
-      otherSelectedByQuestion[currentIndex]
-    ) {
-      setOtherSelectedByQuestion((previous) => ({
-        ...previous,
-        [currentIndex]: false,
-      }));
-
-      return;
-    }
-
-    selectOther();
-  };
-
   const handleOtherTextChange = (value: string) => {
     setFreeTextByQuestion((previous) => ({
       ...previous,
@@ -312,6 +206,12 @@ export const AiChatQuestionCard = ({
     }));
 
     if (value.trim().length > 0) {
+      selectOther();
+    }
+  };
+
+  const handleOtherFocus = () => {
+    if ((freeTextByQuestion[currentIndex] ?? '').trim().length > 0) {
       selectOther();
     }
   };
@@ -331,7 +231,7 @@ export const AiChatQuestionCard = ({
     void submit(buildAnswers(selectedByQuestion, otherSelectedByQuestion));
   };
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'Enter' && !event.shiftKey && !isTouchDevice) {
       event.preventDefault();
 
@@ -345,131 +245,89 @@ export const AiChatQuestionCard = ({
     }
   };
 
+  const isMultiSelect = currentQuestion.allowMultiSelect ?? false;
+  const selectedOptionIndices = selectedByQuestion[currentIndex] ?? [];
+
+  const isCurrentQuestionAnswered = areAllQuestionsAnswered(
+    [currentQuestion],
+    { 0: selectedByQuestion[currentIndex] ?? [] },
+    { 0: freeTextByQuestion[currentIndex] ?? '' },
+    { 0: otherSelectedByQuestion[currentIndex] ?? false },
+  );
+
   return (
-    <StyledAiChatAskCard>
-      <StyledQuestionSection>
-        <StyledQuestionHeaderRow>
-          <StyledQuestionText>
-            <TextWithChatReferences text={currentQuestion.question} />
-          </StyledQuestionText>
-          {hasMultipleQuestions && (
-            <CountPager
-              aria-label={t`Questions`}
-              index={currentIndex}
-              count={questions.length}
-              onIndexChange={setCurrentIndex}
-              positionText={`${currentIndex + 1}/${questions.length}`}
-              previousLabel={t`Previous`}
-              nextLabel={t`Next question`}
-            />
-          )}
-        </StyledQuestionHeaderRow>
-
-        <StyledOptionsList>
-          {currentQuestion.options.map((option, optionIndex) => {
-            const NumberIcon = getQuestionOptionNumberIcon(optionIndex);
-            const isSelected = (
-              selectedByQuestion[currentIndex] ?? []
-            ).includes(optionIndex);
-            const hasSelection =
-              (selectedByQuestion[currentIndex] ?? []).length > 0 ||
-              (otherSelectedByQuestion[currentIndex] ?? false);
-            const isHighlighted =
-              isSelected || (!hasSelection && option.isRecommended === true);
-
-            return (
-              <StyledOptionRow
-                key={optionIndex}
-                isHighlighted={isHighlighted}
-                role="button"
-                tabIndex={0}
-                onClick={() => handleSelectOption(optionIndex)}
-                onKeyDown={(event) => {
-                  if (event.target !== event.currentTarget) {
-                    return;
-                  }
-
-                  if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault();
-                    handleSelectOption(optionIndex);
-                  }
-                }}
-              >
-                <StyledOptionLeft>
-                  <NumberIcon
-                    size={theme.icon.size.sm}
-                    color={themeCssVariables.font.color.tertiary}
-                  />
-                  <StyledOptionLabel>
-                    <TextWithChatReferences text={option.label} />
-                  </StyledOptionLabel>
-                  {option.isRecommended === true && (
-                    <StyledRecommended>· {t`Recommended`}</StyledRecommended>
-                  )}
-                </StyledOptionLeft>
-                {isDefined(option.description) && (
-                  <Tooltip
-                    content={option.description}
-                    delay={TooltipDelay.shortDelay}
-                    side="left"
-                  >
-                    <span onClick={(event) => event.stopPropagation()}>
-                      <LightIconButton
-                        size="sm"
-                        emphasis="subtle"
-                        aria-label={t`Information`}
-                      >
-                        <IconInfoCircle />
-                      </LightIconButton>
-                    </span>
-                  </Tooltip>
-                )}
-              </StyledOptionRow>
-            );
-          })}
-          <AiChatQuestionOtherOption
-            NumberIcon={getQuestionOptionNumberIcon(
-              currentQuestion.options.length,
-            )}
-            isHighlighted={otherSelectedByQuestion[currentIndex] ?? false}
-            value={freeTextByQuestion[currentIndex] ?? ''}
-            onChange={handleOtherTextChange}
-            onSelect={handleToggleOther}
-            onTextareaKeyDown={handleKeyDown}
+    <StyledAiChatAskCard isPadded>
+      <StyledQuestionHeaderRow>
+        <StyledQuestionIcon aria-hidden="true">
+          <IconHelpCircle size={theme.icon.size.md} />
+        </StyledQuestionIcon>
+        <StyledQuestionText>
+          <TextWithChatReferences text={currentQuestion.question} />
+        </StyledQuestionText>
+        {hasMultipleQuestions && (
+          <CountPager
+            aria-label={t`Questions`}
+            index={currentIndex}
+            count={questions.length}
+            onIndexChange={setCurrentIndex}
+            positionText={`${currentIndex + 1}/${questions.length}`}
+            previousLabel={t`Previous`}
+            nextLabel={t`Next question`}
           />
-        </StyledOptionsList>
-      </StyledQuestionSection>
+        )}
+      </StyledQuestionHeaderRow>
 
-      <StyledDivider />
-
-      <StyledComposerSection>
-        <AiChatComposerActionsRow
-          leftActions={
-            <>
-              {isDefined(onSkip) && (
-                <Button size="sm" disabled={isSubmitting} onClick={onSkip}>
-                  {t`Skip`}
-                </Button>
-              )}
-              <AiChatContextUsageButton />
-            </>
-          }
-          modelTierDropdownId={`ai-chat-question-model-tier-dropdown-${toolCallId}`}
-          sendButton={
-            <IconButton
-              variant="solid"
-              color="accent"
-              shape="round"
-              aria-label={t`Send message`}
-              size="sm"
-              onClick={handleSend}
-              disabled={!allQuestionsAnswered || isSubmitting}
-            >
-              <IconArrowUp />
-            </IconButton>
-          }
+      <StyledOptionsList>
+        <DropdownMenuItemsContainer
+          scrollable={false}
+          isMultiSelect={isMultiSelect}
+        >
+          {currentQuestion.options.map((option, optionIndex) => (
+            <AiChatQuestionOptionItem
+              key={optionIndex}
+              option={option}
+              optionIndex={optionIndex}
+              isSelected={selectedOptionIndices.includes(optionIndex)}
+              isMultiSelect={isMultiSelect}
+              onSelect={handleSelectOption}
+            />
+          ))}
+        </DropdownMenuItemsContainer>
+        <AiChatQuestionOtherOption
+          isMultiSelect={isMultiSelect}
+          value={freeTextByQuestion[currentIndex] ?? ''}
+          onChange={handleOtherTextChange}
+          onFocus={handleOtherFocus}
+          onKeyDown={handleKeyDown}
         />
-      </StyledComposerSection>
+      </StyledOptionsList>
+
+      <StyledAiChatAskCardFooter>
+        {isDefined(onSkip) && (
+          <Button size="sm" disabled={isSubmitting} onClick={onSkip}>
+            {t`Skip`}
+          </Button>
+        )}
+        <Button
+          size="sm"
+          variant="solid"
+          color="accent"
+          disabled={
+            isSubmitting ||
+            (isLastQuestion
+              ? !allQuestionsAnswered
+              : !isCurrentQuestionAnswered)
+          }
+          loading={isSubmitting}
+          onClick={
+            isLastQuestion
+              ? handleSend
+              : () => setCurrentIndex(currentIndex + 1)
+          }
+        >
+          {isLastQuestion ? t`Send` : t`Next`}
+        </Button>
+      </StyledAiChatAskCardFooter>
     </StyledAiChatAskCard>
   );
 };
