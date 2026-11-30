@@ -231,7 +231,7 @@ describe('convertConditionalAvailabilityNodeToFilterGroup', () => {
     ]);
   });
 
-  it('should read several values of a record field as one "is any of" filter', () => {
+  it('should keep two values of a record field as two filters', () => {
     const filterGroup = getFilterGroupOrThrow({
       type: 'GROUP',
       logicalOperator: 'OR',
@@ -242,12 +242,8 @@ describe('convertConditionalAvailabilityNodeToFilterGroup', () => {
     });
 
     expect(filterGroup.children).toMatchObject([
-      {
-        type: 'filter',
-        field: STAGE_FIELD,
-        operator: 'isAnyOf',
-        values: ['WON', 'LOST'],
-      },
+      { field: STAGE_FIELD, operator: 'is', values: ['WON'] },
+      { field: STAGE_FIELD, operator: 'is', values: ['LOST'] },
     ]);
   });
 
