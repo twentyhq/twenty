@@ -4,7 +4,7 @@ import { type SettingsRouteGuard } from '@/settings/search/types/SettingsSearchR
 import { isValidElement } from 'react';
 
 export const getSettingsRouteGuard = (
-  routeObject: WorkspaceRouteObject,
+  routeObject: Pick<WorkspaceRouteObject, 'element'>,
 ): SettingsRouteGuard | undefined =>
   isValidElement<SettingsRouteGuard>(routeObject.element) &&
   routeObject.element.type === SettingsProtectedRouteWrapper
