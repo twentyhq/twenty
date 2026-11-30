@@ -9,7 +9,7 @@ import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { STANDARD_COMMAND_MENU_ITEMS } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant';
 
-const RUN_ON_WORKSPACE_ARGS = {
+const RUN_ON_WORKSPACE_ARGUMENTS = {
   workspaceId: SEED_APPLE_WORKSPACE_ID,
   options: {},
   index: 0,
@@ -91,7 +91,7 @@ describe('2-66 workspace command - hide chat share and subscribe on direct messa
       await setExpression(universalIdentifier, formerExpression);
     }
 
-    await command.runOnWorkspace(RUN_ON_WORKSPACE_ARGS);
+    await command.runOnWorkspace(RUN_ON_WORKSPACE_ARGUMENTS);
 
     for (const {
       universalIdentifier,
@@ -106,7 +106,7 @@ describe('2-66 workspace command - hide chat share and subscribe on direct messa
 
     await setExpression(universalIdentifier, 'false');
 
-    await command.runOnWorkspace(RUN_ON_WORKSPACE_ARGS);
+    await command.runOnWorkspace(RUN_ON_WORKSPACE_ARGUMENTS);
 
     expect(await readExpression(universalIdentifier)).toBe('false');
   });
