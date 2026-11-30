@@ -39,12 +39,6 @@ export const useCloseCommandMenu = ({
     );
   }
 
-  const dropdownId = !isDefined(commandMenuId)
-    ? null
-    : containerType === CommandMenuItemContainerType.CommandMenuShowPageDropdown
-      ? getSidePanelCommandMenuDropdownIdFromCommandMenuId(commandMenuId)
-      : getCommandMenuDropdownIdFromCommandMenuId(commandMenuId);
-
   const closeCommandMenu = () => {
     if (containerType === CommandMenuItemContainerType.CommandMenuList) {
       if (!closeSidePanelOnCommandMenuListExecution) {
@@ -53,8 +47,13 @@ export const useCloseCommandMenu = ({
       closeSidePanelMenu();
     }
 
-    if (isDropdownContainer && isDefined(dropdownId)) {
-      closeDropdown(dropdownId);
+    if (isDropdownContainer && isDefined(commandMenuId)) {
+      closeDropdown(
+        containerType ===
+          CommandMenuItemContainerType.CommandMenuShowPageDropdown
+          ? getSidePanelCommandMenuDropdownIdFromCommandMenuId(commandMenuId)
+          : getCommandMenuDropdownIdFromCommandMenuId(commandMenuId),
+      );
     }
 
     if (
