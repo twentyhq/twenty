@@ -1,12 +1,15 @@
 import { convertConditionalAvailabilityFilterOrGroupToNode } from '@/conditional-availability/filter-builder/filters-to-nodes/utils/convertConditionalAvailabilityFilterOrGroupToNode';
 import { convertConditionalAvailabilityNodeToFilterGroup } from '@/conditional-availability/filter-builder/nodes-to-filters/utils/convertConditionalAvailabilityNodeToFilterGroup';
+import { type ConditionalAvailabilityFilterField } from '@/conditional-availability/filter-builder/types/ConditionalAvailabilityFilterField';
 import { CURRENT_WORKSPACE_MEMBER_SELECTABLE_ITEM_ID } from '@/object-record/object-filter-dropdown/constants/CurrentWorkspaceMemberSelectableItemId';
 import {
   buildDeviceConditionalEvaluationNode,
   type ConditionalEvaluationNode,
 } from 'twenty-shared/conditional-evaluation';
 import { type ExpressionFieldNode } from 'twenty-shared/expression';
+import { FieldMetadataType } from 'twenty-shared/types';
 import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
+import { IconTag, IconUsers } from 'twenty-ui/icon';
 
 const ADMIN_ROLE_UNIVERSAL_IDENTIFIER = '20202020-0000-4000-8000-000000000001';
 const SALES_ROLE_UNIVERSAL_IDENTIFIER = '20202020-0000-4000-8000-000000000002';
@@ -57,6 +60,32 @@ const ACCOUNT_OWNER_FIELD: ExpressionFieldNode = {
   fieldUniversalIdentifier: 'workspace-member-id-universal-identifier',
 };
 
+const EMPLOYEES_FIELD: ExpressionFieldNode = {
+  type: 'FIELD',
+  record: 'currentRecord',
+  fieldUniversalIdentifier: 'employees-universal-identifier',
+};
+
+const FILTER_FIELDS: ConditionalAvailabilityFilterField[] = [
+  {
+    key: 'currentRecord',
+    field: STAGE_FIELD,
+    label: 'Stage',
+    Icon: IconTag,
+    operators: ['is', 'isNot', 'isAnyOf', 'isNoneOf'],
+    options: [],
+  },
+  {
+    key: 'currentRecord',
+    field: EMPLOYEES_FIELD,
+    fieldType: FieldMetadataType.NUMBER,
+    label: 'Employees',
+    Icon: IconUsers,
+    operators: ['is', 'isNot', 'greaterThanOrEqual', 'lessThanOrEqual'],
+    options: [],
+  },
+];
+
 const STAGE_IS_WON = {
   type: 'COMPARISON',
   operator: 'EQUAL',
@@ -64,8 +93,18 @@ const STAGE_IS_WON = {
   right: { type: 'LITERAL', value: 'WON' },
 } as const satisfies ConditionalEvaluationNode;
 
+const EMPLOYEES_IS_500 = {
+  type: 'COMPARISON',
+  operator: 'EQUAL',
+  left: EMPLOYEES_FIELD,
+  right: { type: 'LITERAL', value: 500 },
+} as const satisfies ConditionalEvaluationNode;
+
 const getFilterGroupOrThrow = (node: ConditionalEvaluationNode) => {
-  const filterGroup = convertConditionalAvailabilityNodeToFilterGroup({ node });
+  const filterGroup = convertConditionalAvailabilityNodeToFilterGroup({
+    node,
+    filterFields: FILTER_FIELDS,
+  });
 
   assertIsDefinedOrThrow(filterGroup);
 
@@ -231,7 +270,7 @@ describe('convertConditionalAvailabilityNodeToFilterGroup', () => {
     ]);
   });
 
-  it('should keep two values of a record field as two filters', () => {
+  it('should read several values of a select record field as one "is any of" filter', () => {
     const filterGroup = getFilterGroupOrThrow({
       type: 'GROUP',
       logicalOperator: 'OR',
@@ -242,8 +281,12 @@ describe('convertConditionalAvailabilityNodeToFilterGroup', () => {
     });
 
     expect(filterGroup.children).toMatchObject([
-      { field: STAGE_FIELD, operator: 'is', values: ['WON'] },
-      { field: STAGE_FIELD, operator: 'is', values: ['LOST'] },
+      {
+        type: 'filter',
+        field: STAGE_FIELD,
+        operator: 'isAnyOf',
+        values: ['WON', 'LOST'],
+      },
     ]);
   });
 
@@ -286,34 +329,34 @@ describe('convertConditionalAvailabilityNodeToFilterGroup', () => {
       type: 'GROUP',
       logicalOperator: 'AND',
       children: [
-        {
-          ...STAGE_IS_WON,
-          operator: 'GREATER_THAN_OR_EQUAL',
-          right: { type: 'LITERAL', value: 500 },
-        },
-        { ...STAGE_IS_WON, right: { type: 'LITERAL', value: false } },
+        { ...EMPLOYEES_IS_500, operator: 'GREATER_THAN_OR_EQUAL' },
+        { ...EMPLOYEES_IS_500, right: { type: 'LITERAL', value: false } },
       ],
     });
 
     expect(filterGroup.children).toMatchObject([
-      { field: STAGE_FIELD, operator: 'greaterThanOrEqual', values: [500] },
-      { field: STAGE_FIELD, operator: 'is', values: [false] },
+      {
+        field: EMPLOYEES_FIELD,
+        operator: 'greaterThanOrEqual',
+        values: [500],
+      },
+      { field: EMPLOYEES_FIELD, operator: 'is', values: [false] },
     ]);
   });
 
-  it('should keep two numbers of a record field as two filters', () => {
+  it('should keep two values of a number record field as two filters', () => {
     const filterGroup = getFilterGroupOrThrow({
       type: 'GROUP',
       logicalOperator: 'OR',
       children: [
-        { ...STAGE_IS_WON, right: { type: 'LITERAL', value: 500 } },
-        { ...STAGE_IS_WON, right: { type: 'LITERAL', value: 1000 } },
+        { ...EMPLOYEES_IS_500 },
+        { ...EMPLOYEES_IS_500, right: { type: 'LITERAL', value: 1000 } },
       ],
     });
 
     expect(filterGroup.children).toMatchObject([
-      { field: STAGE_FIELD, operator: 'is', values: [500] },
-      { field: STAGE_FIELD, operator: 'is', values: [1000] },
+      { field: EMPLOYEES_FIELD, operator: 'is', values: [500] },
+      { field: EMPLOYEES_FIELD, operator: 'is', values: [1000] },
     ]);
   });
 
@@ -394,7 +437,10 @@ describe('convertConditionalAvailabilityNodeToFilterGroup', () => {
     },
   ])('should not read $title as filters', ({ node }) => {
     expect(
-      convertConditionalAvailabilityNodeToFilterGroup({ node }),
+      convertConditionalAvailabilityNodeToFilterGroup({
+        node,
+        filterFields: FILTER_FIELDS,
+      }),
     ).toBeNull();
   });
 });

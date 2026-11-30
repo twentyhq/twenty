@@ -61,7 +61,7 @@ describe('getConditionalAvailabilityRecordFilterFields', () => {
       },
       objectLabelSingular: opportunityObjectMetadataItem.labelSingular,
       label: 'Stage',
-      operators: ['is', 'isNot'],
+      operators: ['is', 'isNot', 'isAnyOf', 'isNoneOf'],
     });
     expect(stageFilterField.options.map(({ value }) => value)).toContain('NEW');
   });
@@ -105,6 +105,7 @@ describe('getConditionalAvailabilityRecordFilterFields', () => {
         }),
       },
       objectLabelSingular: companyObjectMetadataItem.labelSingular,
+      operators: ['is', 'isNot', 'isAnyOf', 'isNoneOf'],
     });
     expect(
       accountOwnerFilterField.options.map(({ value, label }) => ({

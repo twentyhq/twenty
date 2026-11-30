@@ -91,6 +91,7 @@ const FILTER_FIELDS_WITH_RECORD_FIELDS: ConditionalAvailabilityFilterField[] = [
     objectLabelSingular: 'Company',
     label: 'Account owner',
     Icon: IconUser,
+    operators: ['is', 'isNot', 'isAnyOf', 'isNoneOf'],
     options: [
       { value: CURRENT_WORKSPACE_MEMBER_SELECTABLE_ITEM_ID, label: 'Me' },
       ...WORKSPACE_MEMBER_OPTIONS,
@@ -102,6 +103,7 @@ const FILTER_FIELDS_WITH_RECORD_FIELDS: ConditionalAvailabilityFilterField[] = [
     objectLabelSingular: 'Company',
     label: 'Stage',
     Icon: IconTag,
+    operators: ['is', 'isNot', 'isAnyOf', 'isNoneOf'],
     options: [
       { value: 'NEW', label: 'New' },
       { value: 'WON', label: 'Won' },

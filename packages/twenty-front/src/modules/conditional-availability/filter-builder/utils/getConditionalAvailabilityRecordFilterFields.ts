@@ -88,6 +88,7 @@ export const getConditionalAvailabilityRecordFilterFields = ({
           return [
             {
               ...filterField,
+              operators: [...filterField.operators, 'isAnyOf', 'isNoneOf'],
               options: (fieldMetadataItem.options ?? []).map((option) => ({
                 value: option.value,
                 label: option.label,
@@ -118,6 +119,7 @@ export const getConditionalAvailabilityRecordFilterFields = ({
                   workspaceMemberIdField.universalIdentifier ??
                   workspaceMemberIdField.id,
               },
+              operators: [...filterField.operators, 'isAnyOf', 'isNoneOf'],
               options: workspaceMemberOptions,
             },
           ];

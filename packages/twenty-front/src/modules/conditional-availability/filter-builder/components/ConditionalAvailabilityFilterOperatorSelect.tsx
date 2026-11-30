@@ -3,9 +3,8 @@ import { useUpdateConditionalAvailabilityFilterSettings } from '@/conditional-av
 import { type ConditionalAvailabilityFilter } from '@/conditional-availability/filter-builder/types/ConditionalAvailabilityFilter';
 import { type ConditionalAvailabilityFilterField } from '@/conditional-availability/filter-builder/types/ConditionalAvailabilityFilterField';
 import { type ConditionalAvailabilityFilterOperator } from '@/conditional-availability/filter-builder/types/ConditionalAvailabilityFilterOperator';
-import { findConditionalAvailabilityFilterField } from '@/conditional-availability/filter-builder/utils/findConditionalAvailabilityFilterField';
 import { getConditionalAvailabilityFilterOperatorLabel } from '@/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterOperatorLabel';
-import { getConditionalAvailabilityFilterVariableOperators } from '@/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterVariableOperators';
+import { getConditionalAvailabilityFilterOperators } from '@/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterOperators';
 import { updateConditionalAvailabilityFilter } from '@/conditional-availability/filter-builder/utils/updateConditionalAvailabilityFilter';
 import { updateConditionalAvailabilityFilterOperator } from '@/conditional-availability/filter-builder/utils/updateConditionalAvailabilityFilterOperator';
 import { DEFAULT_ADVANCED_FILTER_DROPDOWN_SIDE_OFFSET } from '@/object-record/advanced-filter/constants/DefaultAdvancedFilterDropdownSideOffset';
@@ -25,14 +24,10 @@ export const ConditionalAvailabilityFilterOperatorSelect = ({
   const { updateConditionalAvailabilityFilterSettings } =
     useUpdateConditionalAvailabilityFilterSettings();
 
-  const operators =
-    findConditionalAvailabilityFilterField({ filterFields, filter })
-      ?.operators ??
-    getConditionalAvailabilityFilterVariableOperators({
-      variable: filter.variable,
-    });
-
-  const operatorOptions = operators.map((operator) => ({
+  const operatorOptions = getConditionalAvailabilityFilterOperators({
+    filterFields,
+    filter,
+  }).map((operator) => ({
     value: operator,
     label: getConditionalAvailabilityFilterOperatorLabel({ operator }),
   }));
