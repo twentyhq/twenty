@@ -64,46 +64,52 @@ export const getConditionalAvailabilityRecordFilterFields = ({
         Icon: getIcon(fieldMetadataItem.icon),
       };
 
-      if (fieldMetadataItem.type === FieldMetadataType.SELECT) {
-        return [
-          {
-            ...filterField,
-            field: {
-              type: 'FIELD',
-              record: 'currentRecord',
-              fieldUniversalIdentifier,
+      switch (fieldMetadataItem.type) {
+        case FieldMetadataType.SELECT:
+          return [
+            {
+              ...filterField,
+              field: {
+                type: 'FIELD',
+                record: 'currentRecord',
+                fieldUniversalIdentifier,
+              },
+              options: (fieldMetadataItem.options ?? []).map((option) => ({
+                value: option.value,
+                label: option.label,
+              })),
             },
-            options: (fieldMetadataItem.options ?? []).map((option) => ({
-              value: option.value,
-              label: option.label,
-            })),
-          },
-        ];
+          ];
+        case FieldMetadataType.RELATION: {
+          const isRelationToWorkspaceMember =
+            fieldMetadataItem.relation?.type === RelationType.MANY_TO_ONE &&
+            fieldMetadataItem.relation.targetObjectMetadata.id ===
+              workspaceMemberObjectMetadataItem?.id;
+
+          if (
+            !isRelationToWorkspaceMember ||
+            !isDefined(workspaceMemberIdField)
+          ) {
+            return [];
+          }
+
+          return [
+            {
+              ...filterField,
+              field: {
+                type: 'FIELD',
+                record: 'currentRecord',
+                relationFieldUniversalIdentifier: fieldUniversalIdentifier,
+                fieldUniversalIdentifier:
+                  workspaceMemberIdField.universalIdentifier ??
+                  workspaceMemberIdField.id,
+              },
+              options: workspaceMemberOptions,
+            },
+          ];
+        }
+        default:
+          return [];
       }
-
-      const isRelationToWorkspaceMember =
-        fieldMetadataItem.type === FieldMetadataType.RELATION &&
-        fieldMetadataItem.relation?.type === RelationType.MANY_TO_ONE &&
-        fieldMetadataItem.relation.targetObjectMetadata.id ===
-          workspaceMemberObjectMetadataItem?.id;
-
-      if (!isRelationToWorkspaceMember || !isDefined(workspaceMemberIdField)) {
-        return [];
-      }
-
-      return [
-        {
-          ...filterField,
-          field: {
-            type: 'FIELD',
-            record: 'currentRecord',
-            relationFieldUniversalIdentifier: fieldUniversalIdentifier,
-            fieldUniversalIdentifier:
-              workspaceMemberIdField.universalIdentifier ??
-              workspaceMemberIdField.id,
-          },
-          options: workspaceMemberOptions,
-        },
-      ];
     });
 };
