@@ -21,28 +21,35 @@ import {
 
 import { INTEGRATOR_HERO_BACKDROP } from './integrator-hero-backdrop';
 
-// The integrators hero: two people at a screen, as an integrator works with
-// a client. Three silver pieces made apart (the person on the left, the
-// screen, the person on the right), each in the site's halftone in its own
-// frame, so each floats on its own. The scene is larger than the banner: the
-// hero's foot cuts the two people at the waist.
+// The integrators hero: an integrator and their client side by side at one
+// screen, working together. One silver image made as a single scene (one
+// camera, one light, one scale), in the site's halftone. The scene is taller
+// than the banner: the hero's foot cuts the desk's legs and the chairs, so it
+// stands on the frame's edge and nothing floats.
+const SCENE_IMAGE = {
+  url: '/images/partners/program-hero/integrator-scene.webp',
+  aspectRatio: '2410 / 1000',
+  // the image's height, and how far its foot runs past the hero's, as
+  // shares of the scene's band: the desk's legs and the chair are cut off
+  heightShare: 1.08,
+  overhang: 0.14,
+} as const;
 
-// Each piece's halftone is laid on its own frame, so a smaller frame draws
-// finer lines: its cells grow by the share of the scene it fills, and every
-// piece keeps the same line spacing on screen.
-const pieceSettings = (
-  heightShare: number,
-): HalftoneImageBackdropProps['settings'] => ({
+// The halftone is laid on the image's own frame, taller than the band: its
+// cells grow by that share so the line spacing matches the site's.
+const SCENE_SETTINGS: HalftoneImageBackdropProps['settings'] = {
   ...INTEGRATOR_HERO_BACKDROP.settings,
   imageFit: 'contain',
   halftone: {
     ...INTEGRATOR_HERO_BACKDROP.settings.halftone,
-    scale: INTEGRATOR_HERO_BACKDROP.settings.halftone.scale / heightShare,
+    scale:
+      INTEGRATOR_HERO_BACKDROP.settings.halftone.scale /
+      SCENE_IMAGE.heightShare,
     dashColor: paletteColorNumber('blue'),
   },
-  // the pieces float; the dashes hold still
+  // the scene holds still
   wave: { ...INTEGRATOR_HERO_BACKDROP.settings.wave, enabled: false },
-});
+};
 
 // The hero's backdrop: the banner's room under the copy.
 const Backdrop = styled.div`
@@ -73,69 +80,15 @@ const Scene = styled.div`
   }
 `;
 
-// One piece: placed in the scene by its box (share of the scene), floating
-// a few pixels up and down, slowly, each on its own beat.
-const Piece = styled.div`
-  animation: pieceFloat 9s ease-in-out infinite alternate;
+// The image in the band: centred, its foot past the hero's.
+const Picture = styled.div`
+  aspect-ratio: ${SCENE_IMAGE.aspectRatio};
+  bottom: -${SCENE_IMAGE.overhang * 100}%;
+  height: ${SCENE_IMAGE.heightShare * 100}%;
+  left: 50%;
   position: absolute;
-
-  @keyframes pieceFloat {
-    from {
-      translate: 0 -0.4%;
-    }
-    to {
-      translate: 0 0.4%;
-    }
-  }
-
-  ${REDUCED_MOTION} {
-    animation: none;
-  }
+  transform: translateX(-50%);
 `;
-
-type PiecePlacement = {
-  imageUrl: string;
-  left: string;
-  top: string;
-  // share of the scene's height
-  heightShare: number;
-  settings: HalftoneImageBackdropProps['settings'];
-  aspectRatio: string;
-  // where the float starts in its beat, so the pieces never move together
-  delay: string;
-};
-
-// Drawn back to front: the screen, then the two people before it. The one
-// on the right stands lower, not level with the first.
-const PIECES: PiecePlacement[] = [
-  {
-    imageUrl: '/images/partners/program-hero/integrator-scene-screen.webp',
-    left: '41%',
-    top: '9%',
-    heightShare: 0.62,
-    settings: pieceSettings(0.62),
-    aspectRatio: '1170 / 1000',
-    delay: '-3s',
-  },
-  {
-    imageUrl: '/images/partners/program-hero/integrator-scene-left.webp',
-    left: '17%',
-    top: '13%',
-    heightShare: 0.92,
-    settings: pieceSettings(0.92),
-    aspectRatio: '995 / 1000',
-    delay: '0s',
-  },
-  {
-    imageUrl: '/images/partners/program-hero/integrator-scene-right.webp',
-    left: '62%',
-    top: '26%',
-    heightShare: 0.88,
-    settings: pieceSettings(0.88),
-    aspectRatio: '867 / 1000',
-    delay: '-6s',
-  },
-];
 
 export function IntegratorNetworkScene() {
   const frameRef = useRef<HTMLDivElement>(null);
@@ -168,24 +121,13 @@ export function IntegratorNetworkScene() {
   return (
     <Backdrop aria-hidden ref={frameRef}>
       <Scene>
-        {PIECES.map((piece) => (
-          <Piece
-            key={piece.imageUrl}
-            style={{
-              animationDelay: piece.delay,
-              aspectRatio: piece.aspectRatio,
-              height: `${piece.heightShare * 100}%`,
-              left: piece.left,
-              top: piece.top,
-            }}
-          >
-            <HalftoneImageBackdrop
-              imageUrl={piece.imageUrl}
-              priority
-              settings={piece.settings}
-            />
-          </Piece>
-        ))}
+        <Picture>
+          <HalftoneImageBackdrop
+            imageUrl={SCENE_IMAGE.url}
+            priority
+            settings={SCENE_SETTINGS}
+          />
+        </Picture>
       </Scene>
     </Backdrop>
   );
