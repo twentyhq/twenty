@@ -88,19 +88,16 @@ export const SharedDraft: Story = {
   },
 };
 
-export const SubjectLabelFocusesInput: Story = {
+export const RowLabelFocusesInput: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    const [subjectRow] = await canvas.findAllByRole('group', {
-      name: 'Subject',
-    });
-    const subjectInput = within(subjectRow).getByRole('textbox', {
-      name: 'Subject',
-    });
+    for (const label of ['Subject', 'To']) {
+      const [row] = await canvas.findAllByRole('group', { name: label });
 
-    await userEvent.click(within(subjectRow).getByText('Subject'));
+      await userEvent.click(within(row).getByText(label));
 
-    await expect(subjectInput).toHaveFocus();
+      await expect(row.querySelector('input')).toHaveFocus();
+    }
   },
 };
