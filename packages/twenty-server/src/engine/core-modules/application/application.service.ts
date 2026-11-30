@@ -7,6 +7,7 @@ import { FileFolder, type IframeMediaPermission } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import {
   type DataSource,
+  type FindOptionsWhere,
   IsNull,
   Not,
   type QueryRunner,
@@ -900,48 +901,25 @@ export class ApplicationService {
     return application;
   }
 
-  async unsetPrimaryPublicDomain({
-    applicationId,
-    publicDomainId,
-    workspaceId,
-  }: {
-    applicationId: string;
-    publicDomainId: string;
-    workspaceId: string;
-  }): Promise<void> {
-    const { affected } = await this.applicationRepository.update(
-      workspaceId,
-      { id: applicationId, primaryPublicDomainId: publicDomainId },
-      { primaryPublicDomainId: null },
-    );
-
-    if (affected === 0) {
-      return;
-    }
-
-    await this.workspaceCacheService.invalidateAndRecompute(workspaceId, [
-      'flatApplicationMaps',
-    ]);
-
-    const application = await this.findOneApplicationOrThrow({
-      id: applicationId,
-      workspaceId,
-    });
-
-    await this.broadcastApplicationEvent({
-      type: 'updated',
-      application,
-      updatedFields: ['primaryPublicDomainId'],
-    });
-  }
-
   async update(
     id: string,
     data: QueryDeepPartialEntity<ApplicationEntity> & {
       workspaceId: string;
     },
+    where: FindOptionsWhere<ApplicationEntity> = {},
   ): Promise<ApplicationEntity> {
-    await this.applicationRepository.update(data.workspaceId, { id }, data);
+    const { affected } = await this.applicationRepository.update(
+      data.workspaceId,
+      { ...where, id },
+      data,
+    );
+
+    if (affected === 0) {
+      return this.findOneApplicationOrThrow({
+        id,
+        workspaceId: data.workspaceId,
+      });
+    }
 
     await this.workspaceCacheService.invalidateAndRecompute(data.workspaceId, [
       'flatApplicationMaps',

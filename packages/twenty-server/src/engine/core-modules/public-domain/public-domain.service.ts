@@ -62,11 +62,11 @@ export class PublicDomainService {
       isPublicDomain: true,
     });
 
-    await this.applicationService.unsetPrimaryPublicDomain({
-      applicationId: publicDomain.applicationId,
-      publicDomainId: publicDomain.id,
-      workspaceId: workspace.id,
-    });
+    await this.applicationService.update(
+      publicDomain.applicationId,
+      { workspaceId: workspace.id, primaryPublicDomainId: null },
+      { primaryPublicDomainId: publicDomain.id },
+    );
 
     await this.publicDomainRepository.delete(workspace.id, {
       id: publicDomain.id,
