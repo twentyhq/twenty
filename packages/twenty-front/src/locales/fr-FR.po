@@ -4310,6 +4310,17 @@ msgstr "Opération de l’application"
 msgid "App owner workspace"
 msgstr "Espace de travail du propriétaire de l'application"
 
+#. js-lingui-id: i7gfzq
+#: src/modules/log-console/constants/LogConsoleSources.tsx
+msgid "App registration ID"
+msgstr ""
+
+#. js-lingui-id: jtdMQ0
+#: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
+#: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
+msgid "App server variable updated"
+msgstr ""
+
 #. js-lingui-id: hIGwzP
 #: src/pages/settings/applications/tabs/SettingsApplicationFunctionDomainSection.tsx
 msgid "App URL"
@@ -33949,6 +33960,11 @@ msgstr "Valeurs"
 #: src/modules/log-console/constants/LogConsoleRecordActions.ts
 msgid "Values before deletion"
 msgstr "Valeurs avant suppression"
+
+#. js-lingui-id: dpc0qG
+#: src/modules/log-console/constants/LogConsoleSources.tsx
+msgid "Variable"
+msgstr ""
 
 #. js-lingui-id: M9lOpp
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
