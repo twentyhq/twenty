@@ -56,6 +56,37 @@ const resolveExecutionMode = ({
   return LogicFunctionExecutionMode.LIVE;
 };
 
+const toStoredEventTriggerSettings = (
+  eventTriggerSettings:
+    | LogicFunctionManifest['eventTriggerSettings']
+    | LogicFunctionManifest['databaseEventTriggerSettings'],
+): Pick<
+  UniversalFlatLogicFunction,
+  'databaseEventTriggerSettings' | 'appEventTriggerSettings'
+> => {
+  if (!isDefined(eventTriggerSettings)) {
+    return {
+      databaseEventTriggerSettings: null,
+      appEventTriggerSettings: null,
+    };
+  }
+
+  if (isAppEventTriggerManifestSettings(eventTriggerSettings)) {
+    return {
+      databaseEventTriggerSettings: null,
+      appEventTriggerSettings: {
+        eventUniversalIdentifier: eventTriggerSettings.eventUniversalIdentifier,
+      },
+    };
+  }
+
+  return {
+    databaseEventTriggerSettings:
+      toStoredDatabaseEventTriggerSettingsOrThrow(eventTriggerSettings),
+    appEventTriggerSettings: null,
+  };
+};
+
 export const fromLogicFunctionManifestToUniversalFlatLogicFunction = ({
   logicFunctionManifest,
   applicationUniversalIdentifier,
@@ -103,19 +134,7 @@ export const fromLogicFunctionManifestToUniversalFlatLogicFunction = ({
     handlerName: logicFunctionManifest.handlerName,
     checksum: logicFunctionManifest.builtHandlerChecksum,
     cronTriggerSettings: logicFunctionManifest.cronTriggerSettings ?? null,
-    databaseEventTriggerSettings:
-      isDefined(eventTriggerSettings) &&
-      !isAppEventTriggerManifestSettings(eventTriggerSettings)
-        ? toStoredDatabaseEventTriggerSettingsOrThrow(eventTriggerSettings)
-        : null,
-    appEventTriggerSettings:
-      isDefined(eventTriggerSettings) &&
-      isAppEventTriggerManifestSettings(eventTriggerSettings)
-        ? {
-            eventUniversalIdentifier:
-              eventTriggerSettings.eventUniversalIdentifier,
-          }
-        : null,
+    ...toStoredEventTriggerSettings(eventTriggerSettings),
     httpRouteTriggerSettings:
       logicFunctionManifest.httpRouteTriggerSettings ?? null,
     serverRouteTriggerSettings:
