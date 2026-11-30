@@ -31,7 +31,14 @@ export const useSettingsSearchResults = ({
         availability: { permissionFlagMap, featureFlagsMap, isBillingEnabled },
         i18n,
       }),
-    [routeObjects, permissionFlagMap, featureFlagsMap, isBillingEnabled, i18n],
+    [
+      routeObjects,
+      permissionFlagMap,
+      featureFlagsMap,
+      isBillingEnabled,
+      i18n,
+      i18n.locale,
+    ],
   );
 
   return searchSettingsDestinations({
