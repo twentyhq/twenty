@@ -7,4 +7,7 @@ export type SettingsSearchRouteMetadata = {
   keywords?: MessageDescriptor[];
   tabs?: SettingsTabDefinition[];
   isHiddenWhenBillingDisabled?: boolean;
-} & ({ section: MessageDescriptor } | { parentPath: SettingsPath });
+} & (
+  | { section: MessageDescriptor; parentPath?: never }
+  | { parentPath: SettingsPath }
+);
