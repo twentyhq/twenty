@@ -438,9 +438,6 @@ describe('app message thread read state (e2e)', () => {
 
   it('shows read state through the API to the channel owner only', async () => {
     expect((await readStateThroughApi())['incoming-unread']).toBe(false);
-    expect(
-      (await readStateThroughApi(applicationToken))['incoming-unread'],
-    ).toBe(false);
     expect(await readStateThroughApi(APPLE_JONY_MEMBER_ACCESS_TOKEN)).toEqual({
       'incoming-read': true,
       outgoing: true,

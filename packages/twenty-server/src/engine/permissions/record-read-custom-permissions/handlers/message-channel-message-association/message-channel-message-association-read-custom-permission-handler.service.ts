@@ -49,7 +49,6 @@ export class MessageChannelMessageAssociationReadCustomPermissionHandlerService 
         ? await this.findOwnedAssociationIds({ associationIds, authContext })
         : new Set<string>();
 
-    // without its id an association cannot be proven owned, so its read state stays masked
     for (const association of associationsWithReadState) {
       if (
         !isDefined(association.id) ||
