@@ -1,6 +1,6 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { useId } from 'react';
+import { type ReactNode, useId } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
@@ -33,7 +33,7 @@ const StyledArrow = styled.span`
 type LogConsoleRecordChangeFieldsProps = {
   entry: Pick<EventLogRecord, 'event' | 'properties'>;
   objectMetadataItem: EnrichedObjectMetadataItem;
-  description?: string;
+  leadingRow?: ReactNode;
   emptyDescription?: string;
   shouldShowPreviousValues?: boolean;
 };
@@ -41,7 +41,7 @@ type LogConsoleRecordChangeFieldsProps = {
 export const LogConsoleRecordChangeFields = ({
   entry,
   objectMetadataItem,
-  description,
+  leadingRow,
   emptyDescription,
   shouldShowPreviousValues = false,
 }: LogConsoleRecordChangeFieldsProps) => {
@@ -68,12 +68,11 @@ export const LogConsoleRecordChangeFields = ({
     <Section.Root>
       <Section.Header
         title={t(action.valuesTitle)}
-        description={
-          isNonEmptyArray(fieldDiffs) ? description : emptyDescription
-        }
+        description={isNonEmptyArray(fieldDiffs) ? undefined : emptyDescription}
       />
       {isNonEmptyArray(fieldDiffs) && (
         <DetailFieldsCard>
+          {leadingRow}
           {fieldDiffs.map((fieldDiff) => {
             const { key, fieldMetadataItem, before } = fieldDiff;
             const value = fieldDiff[displayedSnapshot];

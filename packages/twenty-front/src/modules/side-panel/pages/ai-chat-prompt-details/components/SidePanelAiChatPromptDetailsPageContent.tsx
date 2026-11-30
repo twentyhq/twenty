@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { AppPath } from 'twenty-shared/types';
 import { getAppPath, isDefined } from 'twenty-shared/utils';
 import { IconArrowUpRight } from 'twenty-ui/icon';
+import { useIcons } from 'twenty-ui/icon/provider';
 import { Button } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 
@@ -12,11 +13,13 @@ import { getAgentTriggerRecordLogEvent } from '@/ai-chat/messages/utils/getAgent
 import { getAiChatAgentTriggerPromptDetails } from '@/ai-chat/messages/utils/getAiChatAgentTriggerPromptDetails';
 import { getAiChatMessageText } from '@/ai-chat/messages/utils/getAiChatMessageText';
 import { aiChatThreadMessageFamilySelector } from '@/ai-chat/states/selectors/aiChatThreadMessageFamilySelector';
+import { ChatReferenceChip } from '@/ai-chat/message-content/components/ChatReferenceChip';
 import { LogConsoleRecordChangeFields } from '@/log-console/components/LogConsoleRecordChangeFields';
 import { objectMetadataItemsByNameSingularMapSelector } from '@/object-metadata/states/objectMetadataItemsByNameSingularMapSelector';
 import { CORE_AGENT_SHOW_PAGE_TABS } from '@/object-core/agents/constants/CoreAgentShowPageTabs';
 import { SidePanelList } from '@/side-panel/components/SidePanelList';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
+import { DetailFieldRow } from '@/ui/layout/details/components/DetailFieldRow';
 import { DetailMessageCard } from '@/ui/layout/details/components/DetailMessageCard';
 import { SidePanelFooter } from '@/ui/layout/side-panel/components/SidePanelFooter';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
@@ -54,6 +57,7 @@ export const SidePanelAiChatPromptDetailsPageContent = ({
   const { t } = useLingui();
   const navigate = useNavigate();
   const { closeSidePanelMenu } = useSidePanelMenu();
+  const { getIcon } = useIcons();
   const objectMetadataItemsByNameSingularMap = useAtomStateValue(
     objectMetadataItemsByNameSingularMapSelector,
   );
@@ -128,7 +132,21 @@ export const SidePanelAiChatPromptDetailsPageContent = ({
                       properties: { before, after, diff },
                     }}
                     objectMetadataItem={objectMetadataItem}
-                    description={records.length > 1 ? displayName : undefined}
+                    leadingRow={
+                      <DetailFieldRow
+                        Icon={getIcon(objectMetadataItem.icon)}
+                        label={objectMetadataItem.labelSingular}
+                      >
+                        <ChatReferenceChip
+                          reference={{
+                            kind: 'record',
+                            objectNameSingular: objectMetadataItem.nameSingular,
+                            recordId,
+                            displayName,
+                          }}
+                        />
+                      </DetailFieldRow>
+                    }
                     shouldShowPreviousValues
                   />
                 ),
