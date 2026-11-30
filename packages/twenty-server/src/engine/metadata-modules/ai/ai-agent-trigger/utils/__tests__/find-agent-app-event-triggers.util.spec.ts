@@ -10,11 +10,15 @@ import { createEmptyAllFlatEntityMaps } from 'src/engine/metadata-modules/flat-e
 const APPLICATION_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const EVENT_UNIVERSAL_IDENTIFIER = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 
-const buildAppEventTrigger = (
-  id: string,
+const buildAppEventTrigger = ({
+  id,
   eventUniversalIdentifier = EVENT_UNIVERSAL_IDENTIFIER,
   isActive = true,
-): AgentTrigger => ({
+}: {
+  id: string;
+  eventUniversalIdentifier?: string;
+  isActive?: boolean;
+}): AgentTrigger => ({
   id,
   type: 'APP_EVENT',
   isActive,
@@ -63,23 +67,23 @@ describe('findAgentAppEventTriggers', () => {
       buildFlatAgent({
         id: 'listening',
         triggers: [
-          buildAppEventTrigger('on-event'),
-          buildAppEventTrigger('paused', EVENT_UNIVERSAL_IDENTIFIER, false),
-          buildAppEventTrigger(
-            'other-event',
-            'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
-          ),
+          buildAppEventTrigger({ id: 'on-event' }),
+          buildAppEventTrigger({ id: 'paused', isActive: false }),
+          buildAppEventTrigger({
+            id: 'other-event',
+            eventUniversalIdentifier: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+          }),
         ],
       }),
       buildFlatAgent({
         id: 'other-app',
         applicationId: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
-        triggers: [buildAppEventTrigger('other-app-trigger')],
+        triggers: [buildAppEventTrigger({ id: 'other-app-trigger' })],
       }),
       buildFlatAgent({
         id: 'inactive-agent',
         isActive: false,
-        triggers: [buildAppEventTrigger('inactive-agent-trigger')],
+        triggers: [buildAppEventTrigger({ id: 'inactive-agent-trigger' })],
       }),
     ]);
 
