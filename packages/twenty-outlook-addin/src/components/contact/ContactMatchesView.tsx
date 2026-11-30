@@ -1,0 +1,135 @@
+import { Button } from 'twenty-ui/primitives/input';
+import { IconSparkles, IconUser } from 'twenty-ui/icon';
+import { Loader } from 'twenty-ui/primitives/feedback';
+
+import { useAsyncData } from '../../hooks/useAsyncData';
+import { i18n } from '../../shared/i18n';
+import { type EmailContact } from '../../types/OpenEmail';
+import { type RecordSummary } from '../../types/RecordSummary';
+import { findContactMatches } from '../../utils/records/findContactMatches';
+import { EmptyState } from '../EmptyState';
+import { RecordPage } from '../record/RecordPage';
+import { RecordRow } from '../record/RecordRow';
+
+type ContactMatchesViewProps = {
+  contact: EmailContact;
+  frontendUrl: string;
+  onOpenRecord: (record: RecordSummary) => void;
+  onAskAssistant: (prompt: string) => void;
+};
+
+export const ContactMatchesView = ({
+  contact,
+  frontendUrl,
+  onOpenRecord,
+  onAskAssistant,
+}: ContactMatchesViewProps) => {
+  const { emailAddress } = contact;
+  const matches = useAsyncData(emailAddress, () =>
+    findContactMatches(emailAddress),
+  );
+
+  if (matches === null || matches.status === 'loading') {
+    return (
+      <div className="record-page-status" role="status">
+        <Loader />
+      </div>
+    );
+  }
+
+  if (matches.status === 'failed') {
+    return (
+      <p className="error-message record-page-status" role="alert">
+        {matches.errorMessage}
+      </p>
+    );
+  }
+
+  const { people, companies } = matches.data;
+
+  if (people.length === 1) {
+    return (
+      <RecordPage
+        target={{ objectName: 'person', recordId: people[0].id }}
+        frontendUrl={frontendUrl}
+        onOpenRecord={onOpenRecord}
+      />
+    );
+  }
+
+  if (people.length > 1) {
+    return (
+      <section className="contact-matches">
+        <p className="muted">
+          {i18n._('Several contacts use {emailAddress}.', { emailAddress })}
+        </p>
+        {people.map((person) => (
+          <RecordRow key={person.id} record={person} onOpen={onOpenRecord} />
+        ))}
+      </section>
+    );
+  }
+
+  const notFoundNotice = (
+    <p className="muted contact-not-found">
+      {i18n._('{emailAddress} is not a contact in Twenty yet.', {
+        emailAddress,
+      })}
+    </p>
+  );
+
+  const askAssistantButton = (
+    <Button
+      variant="outline"
+      size="sm"
+      startIcon={<IconSparkles />}
+      onClick={() =>
+        onAskAssistant(
+          i18n._(
+            'Add {emailAddress} to Twenty as a contact, linked to their company.',
+            { emailAddress },
+          ),
+        )
+      }
+    >
+      {i18n._('Ask the assistant to add them')}
+    </Button>
+  );
+
+  if (companies.length > 0) {
+    return (
+      <section className="contact-matches">
+        {notFoundNotice}
+        <div className="contact-ask">{askAssistantButton}</div>
+        {companies.length === 1 ? (
+          <RecordPage
+            target={{ objectName: 'company', recordId: companies[0].id }}
+            frontendUrl={frontendUrl}
+            onOpenRecord={onOpenRecord}
+          />
+        ) : (
+          companies.map((company) => (
+            <RecordRow
+              key={company.id}
+              record={company}
+              onOpen={onOpenRecord}
+            />
+          ))
+        )}
+      </section>
+    );
+  }
+
+  return (
+    <div className="contact-empty">
+      <EmptyState
+        icon={<IconUser />}
+        title={contact.displayName || emailAddress}
+        description={i18n._('{emailAddress} is not a contact in Twenty yet.', {
+          emailAddress,
+        })}
+      />
+      {askAssistantButton}
+    </div>
+  );
+};

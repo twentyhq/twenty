@@ -1,0 +1,1 @@
+export const FIRST_EVENT_TIMEOUT_MS = 5_000;

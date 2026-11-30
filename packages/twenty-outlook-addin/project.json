@@ -1,0 +1,65 @@
+{
+  "name": "twenty-outlook-addin",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "packages/twenty-outlook-addin/src",
+  "implicitDependencies": ["twenty-shared", "twenty-ui"],
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "dependsOn": ["twenty-shared:build", "twenty-ui:build"],
+      "options": {
+        "cwd": "packages/twenty-outlook-addin",
+        "command": "yarn build"
+      },
+      "inputs": ["default", "^default"],
+      "outputs": ["{projectRoot}/dist"]
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "dependsOn": ["twenty-shared:build", "twenty-ui:build"],
+      "options": {
+        "cwd": "packages/twenty-outlook-addin",
+        "command": "yarn typecheck"
+      },
+      "inputs": ["default", "^default"]
+    },
+    "lint:unlocalized-strings": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "options": {
+        "cwd": "packages/twenty-outlook-addin",
+        "command": "yarn lint:unlocalized-strings"
+      },
+      "inputs": [
+        "{projectRoot}/src/**/*.{ts,tsx}",
+        "{workspaceRoot}/packages/twenty-oxlint-rules/.oxlintrc.i18n.json",
+        "{workspaceRoot}/packages/twenty-oxlint-rules/scripts/check-unlocalized-strings.mjs",
+        "{workspaceRoot}/packages/twenty-oxlint-rules/scripts/filter-unlocalized-strings.mjs",
+        "{projectRoot}/package.json",
+        "{workspaceRoot}/yarn.lock"
+      ]
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "dependsOn": ["twenty-shared:build", "twenty-ui:build"],
+      "options": {
+        "cwd": "packages/twenty-outlook-addin",
+        "command": "yarn test"
+      },
+      "inputs": ["default", "^default"]
+    },
+    "start": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "dependsOn": ["twenty-shared:build", "twenty-ui:build"],
+      "options": {
+        "cwd": "packages/twenty-outlook-addin",
+        "command": "yarn dev"
+      }
+    }
+  }
+}

@@ -1,0 +1,67 @@
+import { COMPOSITE_FIELD_SELECTIONS } from '../../constants/COMPOSITE_FIELD_SELECTIONS';
+import { doNotTranslate } from '../../shared/utils/doNotTranslate';
+import { type ObjectMetadata } from '../../types/ObjectMetadata';
+import { buildLabelSelection } from '../metadata/buildLabelSelection';
+import { findObjectMetadata } from './findObjectMetadata';
+import { isDisplayedField } from './isDisplayedField';
+
+// Related records are read only as far as their name: the page links to them instead
+const buildRelatedRecordSelection = (
+  objectMetadataItems: ObjectMetadata[],
+  targetObjectName: string,
+): string | null => {
+  const targetObjectMetadata = findObjectMetadata(
+    objectMetadataItems,
+    targetObjectName,
+  );
+  const labelSelection =
+    targetObjectMetadata === undefined
+      ? null
+      : buildLabelSelection(targetObjectMetadata);
+
+  return labelSelection === null
+    ? null
+    : doNotTranslate(`{ id ${labelSelection} }`);
+};
+
+export const buildRecordSelection = (
+  objectMetadata: ObjectMetadata,
+  objectMetadataItems: ObjectMetadata[],
+): string => {
+  const fieldSelections = objectMetadata.fieldsList
+    .filter(isDisplayedField)
+    .map((field) => {
+      if (field.relation === null) {
+        const compositeSelection = COMPOSITE_FIELD_SELECTIONS[field.type];
+
+        return compositeSelection === undefined
+          ? field.name
+          : `${field.name} ${compositeSelection}`;
+      }
+
+      const relatedSelection = buildRelatedRecordSelection(
+        objectMetadataItems,
+        field.relation.targetObjectMetadata.nameSingular,
+      );
+
+      if (relatedSelection === null) {
+        return null;
+      }
+
+      return field.relation.type === 'ONE_TO_MANY'
+        ? doNotTranslate(`${field.name} { edges { node ${relatedSelection} } }`)
+        : `${field.name} ${relatedSelection}`;
+    })
+    .filter((selection) => selection !== null);
+
+  // System field, so not displayed as a row, but the page shows when the record was added
+  const hasCreatedAt = objectMetadata.fieldsList.some(
+    ({ name }) => name === 'createdAt',
+  );
+
+  return doNotTranslate(
+    ['id', ...(hasCreatedAt ? ['createdAt'] : []), ...fieldSelections].join(
+      ' ',
+    ),
+  );
+};

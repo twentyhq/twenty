@@ -1,0 +1,35 @@
+import { i18n } from '../shared/i18n';
+import { buildAuthorizationUrl } from '../utils/buildAuthorizationUrl';
+import { fetchOAuthDiscovery } from '../utils/fetchOAuthDiscovery';
+import { getAuthCallbackUrl } from '../utils/getAuthDialogUrls';
+import { normalizeWorkspaceUrl } from '../utils/normalizeWorkspaceUrl';
+
+// Office dialogs must open on the add-in's own domain, so this page hops to the workspace's authorize URL.
+const startAuthorization = async () => {
+  const parameters = new URLSearchParams(window.location.search);
+  const clientId = parameters.get('clientId');
+  const codeChallenge = parameters.get('codeChallenge');
+  const state = parameters.get('state');
+
+  if (clientId === null || codeChallenge === null || state === null) {
+    throw new Error(i18n._('The sign-in link is incomplete.'));
+  }
+
+  const issuer = normalizeWorkspaceUrl(parameters.get('issuer') ?? '');
+  const discovery = await fetchOAuthDiscovery(issuer);
+
+  window.location.replace(
+    buildAuthorizationUrl({
+      authorizationEndpoint: discovery.authorization_endpoint,
+      clientId,
+      redirectUri: getAuthCallbackUrl(window.location.origin),
+      codeChallenge,
+      state,
+    }),
+  );
+};
+
+startAuthorization().catch((error: unknown) => {
+  document.body.textContent =
+    error instanceof Error ? error.message : i18n._('Sign-in failed.');
+});

@@ -1,0 +1,64 @@
+import { useState } from 'react';
+import { IconSearch, IconSparkles, IconUser } from 'twenty-ui/icon';
+import { Tabs } from 'twenty-ui/primitives/navigation';
+
+import { useAgentChat } from '../hooks/useAgentChat';
+import { i18n } from '../shared/i18n';
+import { type CurrentWorkspace } from '../types/CurrentWorkspace';
+import { type TaskPaneTab } from '../types/TaskPaneTab';
+import { AssistantTab } from './assistant/AssistantTab';
+import { ContactTab } from './contact/ContactTab';
+import { SearchTab } from './search/SearchTab';
+import { TaskPaneHeader } from './TaskPaneHeader';
+
+type TaskPaneProps = {
+  workspace: CurrentWorkspace;
+  onSignOut: () => void;
+};
+
+// One pane for every view: the session, the contact and the conversation must survive tab switches.
+export const TaskPane = ({ workspace, onSignOut }: TaskPaneProps) => {
+  const [tab, setTab] = useState<TaskPaneTab>('assistant');
+  const chat = useAgentChat();
+
+  const askAssistant = (prompt: string) => {
+    setTab('assistant');
+    void chat.sendMessage(prompt);
+  };
+
+  return (
+    <div className="task-pane">
+      <TaskPaneHeader workspace={workspace} onSignOut={onSignOut} />
+      <Tabs.Root
+        value={tab}
+        onValueChange={(value: TaskPaneTab) => setTab(value)}
+        className="task-pane-tabs"
+      >
+        <Tabs.List aria-label={i18n._('Twenty views')}>
+          <Tabs.Tab value="assistant" startIcon={<IconSparkles />}>
+            {i18n._('Assistant')}
+          </Tabs.Tab>
+          <Tabs.Tab value="contact" startIcon={<IconUser />}>
+            {i18n._('Contact')}
+          </Tabs.Tab>
+          <Tabs.Tab value="search" startIcon={<IconSearch />}>
+            {i18n._('Search')}
+          </Tabs.Tab>
+          <Tabs.Indicator />
+        </Tabs.List>
+        <Tabs.Panel value="assistant" className="task-pane-panel" keepMounted>
+          <AssistantTab chat={chat} />
+        </Tabs.Panel>
+        <Tabs.Panel value="contact" className="task-pane-panel" keepMounted>
+          <ContactTab
+            frontendUrl={workspace.frontendUrl}
+            onAskAssistant={askAssistant}
+          />
+        </Tabs.Panel>
+        <Tabs.Panel value="search" className="task-pane-panel" keepMounted>
+          <SearchTab frontendUrl={workspace.frontendUrl} />
+        </Tabs.Panel>
+      </Tabs.Root>
+    </div>
+  );
+};

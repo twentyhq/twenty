@@ -1,0 +1,1 @@
+export const EMAIL_BODY_EXCERPT_MAX_LENGTH = 6_000;

@@ -1,0 +1,47 @@
+import { isNonEmptyString, isObject } from '@sniptt/guards';
+
+import { GRAPHQL_NAME_PATTERN } from '../../constants/GRAPHQL_NAME_PATTERN';
+import { UUID_PATTERN } from '../../constants/UUID_PATTERN';
+import { type ObjectMetadata } from '../../types/ObjectMetadata';
+import { formatFieldValue } from '../agent-chat/formatFieldValue';
+import { requestGraphql } from '../requestGraphql';
+import { requireFreshSession } from '../requireFreshSession';
+import { buildLabelSelection } from './buildLabelSelection';
+
+export const fetchRecordLabel = async ({
+  objectMetadata,
+  recordId,
+}: {
+  objectMetadata: ObjectMetadata;
+  recordId: string;
+}): Promise<string | null> => {
+  const labelSelection = buildLabelSelection(objectMetadata);
+
+  // Both end up inside the query text, so anything unexpected is refused rather than escaped
+  if (
+    labelSelection === null ||
+    !UUID_PATTERN.test(recordId) ||
+    !GRAPHQL_NAME_PATTERN.test(objectMetadata.nameSingular)
+  ) {
+    return null;
+  }
+
+  const data = await requestGraphql<Record<string, unknown>>({
+    session: await requireFreshSession(),
+    endpoint: 'graphql',
+    query: `query OutlookAddinRecordLabel { ${objectMetadata.nameSingular}(filter: { id: { eq: "${recordId}" } }) { id ${labelSelection} } }`,
+  });
+
+  const record = data[objectMetadata.nameSingular];
+
+  if (!isObject(record)) {
+    return null;
+  }
+
+  const label = Object.entries(record)
+    .filter(([key]) => key !== 'id')
+    .map(([, value]) => formatFieldValue(value))
+    .find(isNonEmptyString);
+
+  return label ?? null;
+};

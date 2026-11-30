@@ -1,0 +1,61 @@
+import { getToolName, isToolUIPart } from 'ai';
+import {
+  type ExtendedUIMessagePart,
+  PROPOSE_TOOL_CALL_TOOL_NAME,
+} from 'twenty-shared/ai';
+
+import { type ChatPartBlock } from '../../types/ChatPartBlock';
+import { getProposalResult } from './getProposalResult';
+
+export const groupMessageParts = (
+  parts: ExtendedUIMessagePart[],
+): ChatPartBlock[] =>
+  parts.reduce<ChatPartBlock[]>((blocks, part, index) => {
+    if (part.type === 'text') {
+      return part.text.trim() === ''
+        ? blocks
+        : [...blocks, { type: 'text', key: `text-${index}`, text: part.text }];
+    }
+
+    if (!isToolUIPart(part)) {
+      return blocks;
+    }
+
+    const toolName = getToolName(part);
+    const proposalResult =
+      toolName === PROPOSE_TOOL_CALL_TOOL_NAME && 'output' in part
+        ? getProposalResult(part.output)
+        : null;
+
+    if (proposalResult !== null) {
+      return [
+        ...blocks,
+        {
+          type: 'approval',
+          key: part.toolCallId,
+          toolCallId: part.toolCallId,
+          result: proposalResult,
+        },
+      ];
+    }
+
+    const step = {
+      toolCallId: part.toolCallId,
+      toolName,
+      input: part.input,
+      state: part.state,
+    };
+    const lastBlock = blocks.at(-1);
+
+    if (lastBlock?.type === 'steps') {
+      return [
+        ...blocks.slice(0, -1),
+        { ...lastBlock, steps: [...lastBlock.steps, step] },
+      ];
+    }
+
+    return [
+      ...blocks,
+      { type: 'steps', key: `steps-${part.toolCallId}`, steps: [step] },
+    ];
+  }, []);
