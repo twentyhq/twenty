@@ -7,10 +7,11 @@ import { themeCssVariables } from 'twenty-ui/theme';
 
 import { AiChatAskCard } from '@/ai-chat/tool-calls/components/AiChatAskCard';
 import { AiChatRecordApprovalDeck } from '@/ai-chat/tool-calls/components/AiChatRecordApprovalDeck';
-import { useAiChatQueuedToolCallCount } from '@/ai-chat/tool-calls/hooks/useAiChatQueuedToolCallCount';
 import { aiChatRecordApprovalAnsweringToolCallIdsFamilyState } from '@/ai-chat/tool-calls/states/aiChatRecordApprovalAnsweringToolCallIdsFamilyState';
+import { aiChatThreadQueuedToolCallCountFamilySelector } from '@/ai-chat/tool-calls/states/selectors/aiChatThreadQueuedToolCallCountFamilySelector';
 import { type AiChatPendingToolCall } from '@/ai-chat/tool-calls/types/AiChatPendingToolCall';
 import { isAiChatPendingRecordApproval } from '@/ai-chat/tool-calls/utils/isAiChatPendingRecordApproval';
+import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 
 const StyledRequests = styled.div`
@@ -59,7 +60,10 @@ export const AiChatPendingToolCallRequests = ({
     aiChatRecordApprovalAnsweringToolCallIdsFamilyState,
     { threadId },
   );
-  const queuedToolCallCount = useAiChatQueuedToolCallCount();
+  const queuedToolCallCount = useAtomFamilySelectorValue(
+    aiChatThreadQueuedToolCallCountFamilySelector,
+    { threadId },
+  );
 
   const requestCount = pendingToolCalls.length;
   const pendingRecordApprovals = pendingToolCalls.filter(

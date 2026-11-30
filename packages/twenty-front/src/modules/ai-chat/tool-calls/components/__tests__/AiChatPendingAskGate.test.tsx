@@ -5,10 +5,12 @@ import userEvent from '@testing-library/user-event';
 import { getDefaultStore } from 'jotai';
 import {
   type AskQuestionItem,
+  type ExtendedUIMessage,
   type ProposedToolCall,
   type RequestFormField,
 } from 'twenty-shared/ai';
 
+import { aiChatThreadDisplayedMessagesFamilyState } from '@/ai-chat/states/display/aiChatThreadDisplayedMessagesFamilyState';
 import { AiChatPendingAskGate } from '@/ai-chat/tool-calls/components/AiChatPendingAskGate';
 import { aiChatRecordApprovalAnsweringToolCallIdsFamilyState } from '@/ai-chat/tool-calls/states/aiChatRecordApprovalAnsweringToolCallIdsFamilyState';
 import { type AiChatPendingQuestion } from '@/ai-chat/tool-calls/types/AiChatPendingQuestion';
@@ -24,10 +26,6 @@ jest.mock('@/ai-chat/hooks/useAiChatInstanceOrThrow', () => ({
 }));
 jest.mock('@/ai-chat/tool-calls/hooks/useAiChatPendingToolCalls', () => ({
   useAiChatPendingToolCalls: () => useAiChatPendingToolCalls(),
-}));
-const useAiChatQueuedToolCallCount = jest.fn(() => 0);
-jest.mock('@/ai-chat/tool-calls/hooks/useAiChatQueuedToolCallCount', () => ({
-  useAiChatQueuedToolCallCount: () => useAiChatQueuedToolCallCount(),
 }));
 jest.mock('@/ai-chat/tool-calls/components/AiChatQuestionCard', () => ({
   AiChatQuestionCard: ({
@@ -100,6 +98,29 @@ const RECORD_APPROVAL = {
   isPostedByWorkflow: false,
 };
 
+const buildQueuedApprovalPart = (toolCallId: string) => ({
+  type: 'tool-propose_tool_call' as const,
+  toolCallId,
+  state: 'output-available' as const,
+  input: {
+    toolName: EMAIL_APPROVAL.proposal.toolName,
+    arguments: EMAIL_APPROVAL.proposal.arguments,
+    summary: EMAIL_APPROVAL.proposal.summary,
+  },
+  output: {
+    success: true,
+    result: { status: 'queued', proposal: EMAIL_APPROVAL.proposal },
+  },
+});
+
+const setDisplayedMessages = (messages: ExtendedUIMessage[]) =>
+  getDefaultStore().set(
+    aiChatThreadDisplayedMessagesFamilyState.atomFamily({
+      threadId: 'thread-1',
+    }),
+    messages,
+  );
+
 const renderGate = () =>
   render(
     <I18nProvider i18n={i18n}>
@@ -112,7 +133,7 @@ const renderGate = () =>
 describe('AiChatPendingAskGate', () => {
   afterEach(() => {
     displayedThreadId = 'thread-1';
-    useAiChatQueuedToolCallCount.mockReturnValue(0);
+    setDisplayedMessages([]);
   });
 
   it('shows the question the thread waits on in place of the composer', () => {
@@ -236,7 +257,16 @@ describe('AiChatPendingAskGate', () => {
 
   it('says approved requests wait on the last one left', () => {
     useAiChatPendingToolCalls.mockReturnValue([EMAIL_APPROVAL]);
-    useAiChatQueuedToolCallCount.mockReturnValue(2);
+    setDisplayedMessages([
+      {
+        id: 'assistant-1',
+        role: 'assistant',
+        parts: [
+          buildQueuedApprovalPart('call-0'),
+          buildQueuedApprovalPart('call-1'),
+        ],
+      },
+    ]);
 
     renderGate();
 
