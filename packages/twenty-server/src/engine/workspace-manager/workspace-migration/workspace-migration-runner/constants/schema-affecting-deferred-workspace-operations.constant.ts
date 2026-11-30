@@ -2,6 +2,7 @@ import { type DeferredWorkspaceOperationName } from 'src/engine/workspace-manage
 
 export const SCHEMA_AFFECTING_DEFERRED_WORKSPACE_OPERATIONS = [
   'build_index',
+  'build_privateRecordIndex',
   'validate_foreignKey',
   'rebuild_object',
 ] as const satisfies readonly DeferredWorkspaceOperationName[];

@@ -6,6 +6,8 @@ import { v4 } from 'uuid';
 import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/interfaces/workspace-migration-runner-action-handler-service.interface';
 
 import { enrichRecordTableSchemaWithIsPrivate } from 'src/engine/permissions/private-record/utils/enrich-record-table-schema-with-is-private.util';
+import { buildPrivateRecordIndexDefinition } from 'src/engine/permissions/internal/private-record/utils/build-private-record-index-definition.util';
+import { temporaryExcludePermissionStorageObject } from 'src/engine/permissions/utils/temporary-exclude-permission-storage-object.util';
 import { enrichAccessGroupTableSchema } from 'src/engine/permissions/access-group/utils/enrich-access-group-table-schema.util';
 import { enrichRecordTableSchemaWithAccessGroupIds } from 'src/engine/permissions/access-group/utils/enrich-record-table-schema-with-access-group-ids.util';
 import { ALL_METADATA_ENTITY_BY_METADATA_NAME } from 'src/engine/metadata-modules/flat-entity/constant/all-metadata-entity-by-metadata-name.constant';
@@ -203,7 +205,19 @@ export class CreateObjectActionHandlerService extends WorkspaceMigrationRunnerAc
       columnDefinitions: tableSchema.columnDefinitions,
     });
 
+    const deferredPrivateRecordIndexName = this.shouldDeferPrivateRecordIndex(
+      context,
+    )
+      ? buildPrivateRecordIndexDefinition({
+          objectMetadataId: flatObjectMetadata.id,
+        }).name
+      : undefined;
+
     for (const index of tableSchema.indexDefinitions) {
+      if (index.name === deferredPrivateRecordIndexName) {
+        continue;
+      }
+
       await this.workspaceSchemaManagerService.indexManager.createIndex({
         queryRunner,
         schemaName,
@@ -211,5 +225,30 @@ export class CreateObjectActionHandlerService extends WorkspaceMigrationRunnerAc
         index,
       });
     }
+  }
+
+  protected override getDeferredOperation(
+    context: WorkspaceMigrationActionRunnerContext<FlatCreateObjectAction>,
+  ) {
+    if (!this.shouldDeferPrivateRecordIndex(context)) {
+      return undefined;
+    }
+
+    return {
+      name: 'build_privateRecordIndex' as const,
+      payload: { objectMetadataId: context.flatAction.flatEntity.id },
+    };
+  }
+
+  // Building this btree waits on a synchronous storage flush, so it leaves the request.
+  private shouldDeferPrivateRecordIndex({
+    shouldDeferActions,
+    flatAction: { flatEntity: flatObjectMetadata },
+  }: WorkspaceMigrationActionRunnerContext<FlatCreateObjectAction>): boolean {
+    if (!shouldDeferActions) {
+      return false;
+    }
+
+    return !temporaryExcludePermissionStorageObject(flatObjectMetadata);
   }
 }

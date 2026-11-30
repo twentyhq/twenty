@@ -11,7 +11,9 @@ import {
   ApplicationExceptionCode,
 } from 'src/engine/core-modules/application/application.exception';
 import {
+  INSTALL_PRE_INSTALLED_APPS_JOB_INITIAL_RETRY_DELAY_MILLISECONDS,
   INSTALL_PRE_INSTALLED_APPS_JOB_NAME,
+  INSTALL_PRE_INSTALLED_APPS_JOB_RETRY_LIMIT,
   type InstallPreInstalledAppsJobData,
 } from 'src/engine/core-modules/application/pre-installed-apps/jobs/install-pre-installed-apps.job-constants';
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
@@ -39,6 +41,12 @@ export class PreInstalledAppsService {
         id: `${INSTALL_PRE_INSTALLED_APPS_JOB_NAME}-${workspaceId}`,
         workspaceId,
         isWorkspaceJob: true,
+        retryLimit: INSTALL_PRE_INSTALLED_APPS_JOB_RETRY_LIMIT,
+        backoff: {
+          strategy: 'exponential',
+          initialDelayMilliseconds:
+            INSTALL_PRE_INSTALLED_APPS_JOB_INITIAL_RETRY_DELAY_MILLISECONDS,
+        },
       },
     );
   }
