@@ -75,6 +75,8 @@ export const getCallRecordingFollowUpPlan = async ({
   });
 
   if (followUpPlan.status === 'FAILED') {
+    buildStepFailure('call recording follow-up planning', followUpPlan.reason);
+
     return followUpPlan;
   }
 

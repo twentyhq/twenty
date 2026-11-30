@@ -519,7 +519,7 @@ describe('post-call-recording-to-inbox logic function', () => {
     expect(mutationMock).not.toHaveBeenCalled();
   });
 
-  it('moves the actions past ten into another message', async () => {
+  it('proposes at most ten actions to a member', async () => {
     seed({
       calendarOwnerWorkspaceMemberIds: ['member-1'],
       recapsValueByWorkspaceMemberId: { 'member-1': 'true' },
@@ -530,19 +530,8 @@ describe('post-call-recording-to-inbox logic function', () => {
 
     await postCallRecordingToInboxHandler(buildSummaryUpdateEvent());
 
-    const [, recap, moreFollowUps] = sendInboxMessageMock.mock.calls.map(
-      ([message]) => message,
-    );
-
-    expect(recap.toolCalls).toHaveLength(10);
-    expect(moreFollowUps).toEqual(
-      expect.objectContaining({
-        idempotencyKey:
-          'call-recording-recap-call-recording-1-member-1-follow-ups-1',
-        text: 'More follow-ups from the call.',
-        toolCalls: [SEND_PRICING_PROPOSAL, SEND_PRICING_PROPOSAL],
-      }),
-    );
+    expect(sendInboxMessageMock).toHaveBeenCalledTimes(2);
+    expect(sendInboxMessageMock.mock.lastCall?.[0].toolCalls).toHaveLength(10);
   });
 
   it('plans nothing when no member gets a recap', async () => {

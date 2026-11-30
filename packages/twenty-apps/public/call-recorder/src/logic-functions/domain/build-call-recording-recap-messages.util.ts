@@ -10,12 +10,10 @@ import { type CallRecordingMeetingCardInput } from 'src/logic-functions/types/ca
 import { type FollowUpProposal } from 'src/logic-functions/types/follow-up-proposal.type';
 import { type InboxMessage } from 'src/logic-functions/types/inbox-message.type';
 import { formatUtcDateTime } from 'src/logic-functions/utils/format-utc-date-time.util';
-import { getBatches } from 'src/logic-functions/utils/get-batches.util';
 
 type InboxToolCall = NonNullable<InboxMessage['toolCalls']>[number];
 
 const FOLLOW_UPS_TEXT = 'Here are the follow-ups from the call.';
-const MORE_FOLLOW_UPS_TEXT = 'More follow-ups from the call.';
 
 const FOLLOW_UP_QUESTION: InboxToolCall = {
   toolName: 'ask_question',
@@ -100,12 +98,12 @@ export const buildCallRecordingRecapMessages = ({
     gist,
     isDefined(actionItems) ? `**Action items**\n\n${actionItems}` : undefined,
   ].filter(isDefined);
-  const [firstProposals = [], ...laterProposalBatches] = getBatches(
-    followUpProposals,
-    INBOX_MESSAGE_TOOL_CALLS_MAX_COUNT,
-  );
+  // A conversation holds one message awaiting answers, so the rest could not follow.
   const recapToolCalls = buildRecapToolCalls({
-    followUpProposals: firstProposals,
+    followUpProposals: followUpProposals.slice(
+      0,
+      INBOX_MESSAGE_TOOL_CALLS_MAX_COUNT,
+    ),
     hasActionItems: isDefined(actionItems),
   });
 
@@ -122,12 +120,5 @@ export const buildCallRecordingRecapMessages = ({
       text: isNonEmptyArray(notes) ? notes.join('\n\n') : FOLLOW_UPS_TEXT,
       ...(isNonEmptyArray(recapToolCalls) ? { toolCalls: recapToolCalls } : {}),
     },
-    ...laterProposalBatches.map((proposals, batchIndex) => ({
-      threadKey,
-      idempotencyKey: `${threadKey}-follow-ups-${batchIndex + 1}`,
-      title,
-      text: MORE_FOLLOW_UPS_TEXT,
-      toolCalls: buildProposalToolCalls(proposals),
-    })),
   ];
 };
