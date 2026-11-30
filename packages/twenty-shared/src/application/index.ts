@@ -12,6 +12,7 @@ export type {
   AgentTriggerType,
   AgentDatabaseEventTrigger,
   AgentCronTrigger,
+  AgentAppEventTrigger,
   AgentTrigger,
   AgentTriggerManifest,
 } from './agentTriggerType';

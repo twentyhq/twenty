@@ -29,6 +29,10 @@ export const useGetCoreAgentTriggerDescription = () => {
       }
     }
 
+    if (trigger.type === 'APP_EVENT') {
+      return t`An event emitted by this agent's app`;
+    }
+
     const { objectType } = splitWorkflowTriggerEventName(
       trigger.settings.eventName,
     );

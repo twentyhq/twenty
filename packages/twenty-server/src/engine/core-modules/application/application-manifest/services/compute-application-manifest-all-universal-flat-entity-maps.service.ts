@@ -525,6 +525,21 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
     }
 
     for (const agentManifest of manifest.agents ?? []) {
+      for (const trigger of agentManifest.triggers ?? []) {
+        if (
+          trigger.type === 'EVENT' &&
+          isAppEventTriggerManifestSettings(trigger.settings) &&
+          !applicationEventUniversalIdentifiers.has(
+            trigger.settings.eventUniversalIdentifier,
+          )
+        ) {
+          throw new ApplicationException(
+            `Agent ${agentManifest.name} is triggered by event "${trigger.settings.eventUniversalIdentifier}", which this application does not declare`,
+            ApplicationExceptionCode.INVALID_INPUT,
+          );
+        }
+      }
+
       addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
         universalFlatEntity: fromAgentManifestToUniversalFlatAgent({
           agentManifest: {

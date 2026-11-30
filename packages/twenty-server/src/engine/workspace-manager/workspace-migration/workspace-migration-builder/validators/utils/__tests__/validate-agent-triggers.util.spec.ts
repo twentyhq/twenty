@@ -115,6 +115,25 @@ describe('validateAgentTriggers', () => {
     expect(errors).toHaveLength(1);
   });
 
+  it('should accept an app event trigger and reject one without an event', () => {
+    const appEventTrigger: AgentTrigger = {
+      ...CRON_TRIGGER,
+      type: 'APP_EVENT',
+      settings: {
+        eventUniversalIdentifier: '9b2c1d3e-4f5a-4b6c-8d7e-0f1a2b3c4d5e',
+      },
+    };
+
+    expect(validateAgentTriggers({ triggers: [appEventTrigger] })).toEqual([]);
+    expect(
+      validateAgentTriggers({
+        triggers: [
+          { ...appEventTrigger, settings: { eventUniversalIdentifier: 'x' } },
+        ],
+      }),
+    ).toHaveLength(1);
+  });
+
   it('should reject an unknown trigger type', () => {
     const errors = validateAgentTriggers({
       triggers: [
@@ -126,7 +145,7 @@ describe('validateAgentTriggers', () => {
     });
 
     expect(errors).toHaveLength(1);
-    expect(errors[0].message).toContain('DATABASE_EVENT, CRON');
+    expect(errors[0].message).toContain('DATABASE_EVENT, CRON, APP_EVENT');
   });
 
   it('should reject a trigger id that is not a UUID', () => {

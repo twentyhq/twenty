@@ -263,6 +263,43 @@ describe('defineAgent', () => {
     ]);
   });
 
+  it('should accept a trigger on an event of the app', () => {
+    const result = defineAgent({
+      ...VALID_AGENT_CONFIG,
+      triggers: [
+        {
+          universalIdentifier: '4e8c1d2a-9b7f-4c3e-8a5d-6f1b2c3d4e5f',
+          type: 'EVENT',
+          settings: {
+            on: 'appEvent',
+            eventUniversalIdentifier: '7a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5e',
+          },
+        },
+      ],
+    });
+
+    expect(result.success).toBe(true);
+    expect(result.errors).toEqual([]);
+  });
+
+  it('should error when an app event trigger does not name an event', () => {
+    const result = defineAgent({
+      ...VALID_AGENT_CONFIG,
+      triggers: [
+        {
+          universalIdentifier: '4e8c1d2a-9b7f-4c3e-8a5d-6f1b2c3d4e5f',
+          type: 'EVENT',
+          settings: { on: 'appEvent', eventUniversalIdentifier: 'message' },
+        },
+      ],
+    });
+
+    expect(result.success).toBe(false);
+    expect(result.errors).toEqual([
+      "Agent 'sales-assistant' trigger eventUniversalIdentifier must be the universalIdentifier of an event the app declares",
+    ]);
+  });
+
   it('should warn when responseFormat is missing', () => {
     const { responseFormat: _responseFormat, ...configWithoutFormat } =
       VALID_AGENT_CONFIG;

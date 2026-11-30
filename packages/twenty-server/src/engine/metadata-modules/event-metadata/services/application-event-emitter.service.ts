@@ -13,6 +13,7 @@ import {
   EventMetadataExceptionCode,
 } from 'src/engine/metadata-modules/event-metadata/event-metadata.exception';
 import { findApplicationFlatEventMetadataOrThrow } from 'src/engine/metadata-modules/event-metadata/utils/find-application-flat-event-metadata-or-throw.util';
+import { AgentAppEventTriggerService } from 'src/engine/metadata-modules/ai/ai-agent-trigger/services/agent-app-event-trigger.service';
 import { AppEventTriggerService } from 'src/engine/core-modules/logic-function/logic-function-trigger/triggers/app-event/app-event-trigger.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
@@ -21,6 +22,7 @@ export class ApplicationEventEmitterService {
   constructor(
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly appEventTriggerService: AppEventTriggerService,
+    private readonly agentAppEventTriggerService: AgentAppEventTriggerService,
   ) {}
 
   async emit({
@@ -80,12 +82,15 @@ export class ApplicationEventEmitterService {
       );
     }
 
-    await this.appEventTriggerService.triggerLogicFunctions({
+    const listenerTarget = {
       workspaceId,
       applicationId,
       eventUniversalIdentifier: flatEventMetadata.universalIdentifier,
       occurrence,
-    });
+    };
+
+    await this.appEventTriggerService.triggerLogicFunctions(listenerTarget);
+    await this.agentAppEventTriggerService.triggerAgents(listenerTarget);
 
     return { id: occurrence.id, occurredAt: occurrence.occurredAt };
   }

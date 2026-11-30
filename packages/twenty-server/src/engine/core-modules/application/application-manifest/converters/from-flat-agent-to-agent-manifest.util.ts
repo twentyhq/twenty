@@ -15,7 +15,15 @@ const fromAgentTriggerToAgentTriggerManifest = ({
   ...trigger
 }: AgentTrigger): AgentTriggerManifest => ({
   universalIdentifier: id,
-  ...trigger,
+  ...(trigger.type === 'APP_EVENT'
+    ? {
+        type: 'EVENT' as const,
+        settings: {
+          on: 'appEvent' as const,
+          eventUniversalIdentifier: trigger.settings.eventUniversalIdentifier,
+        },
+      }
+    : trigger),
   ...(isActive ? {} : { isActive }),
   ...(isDefined(instructions) ? { instructions } : {}),
 });
