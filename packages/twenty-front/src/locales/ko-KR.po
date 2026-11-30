@@ -22735,6 +22735,11 @@ msgstr "이메일 편집기를 열어 블록 설정을 편집하세요."
 msgid "Open an email editor to edit the page style."
 msgstr "이메일 편집기를 열어 페이지 스타일을 편집하세요."
 
+#. js-lingui-id: JUmUGI
+#: src/pages/settings/applications/tabs/SettingsApplicationDetailGeneralTab.tsx
+msgid "Open app preferences"
+msgstr ""
+
 #. js-lingui-id: JG4LoU
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldOnClickActionForm.tsx
 msgid "Open as link"
@@ -22893,6 +22898,11 @@ msgstr "워크스페이스용 Twenty 공식 ChatGPT 통합을 여세요."
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "Open webhook settings"
 msgstr "웹훅 설정 열기"
+
+#. js-lingui-id: oL8AXI
+#: src/modules/settings/app-preferences/components/SettingsAppPreferencesGeneralTab.tsx
+msgid "Open workspace settings"
+msgstr ""
 
 #. js-lingui-id: OV5wZZ
 #: src/modules/getting-started/components/GettingStartedOpenedSection.tsx

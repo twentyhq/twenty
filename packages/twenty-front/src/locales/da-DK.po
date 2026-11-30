@@ -22735,6 +22735,11 @@ msgstr "Åbn en e-mail-editor for at redigere blokindstillinger."
 msgid "Open an email editor to edit the page style."
 msgstr "Åbn en e-mail-editor for at redigere sidestilen."
 
+#. js-lingui-id: JUmUGI
+#: src/pages/settings/applications/tabs/SettingsApplicationDetailGeneralTab.tsx
+msgid "Open app preferences"
+msgstr ""
+
 #. js-lingui-id: JG4LoU
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldOnClickActionForm.tsx
 msgid "Open as link"
@@ -22893,6 +22898,11 @@ msgstr "Åbn Twentys officielle ChatGPT-integration for dit arbejdsområde."
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "Open webhook settings"
 msgstr "Åbn webhook-indstillinger"
+
+#. js-lingui-id: oL8AXI
+#: src/modules/settings/app-preferences/components/SettingsAppPreferencesGeneralTab.tsx
+msgid "Open workspace settings"
+msgstr ""
 
 #. js-lingui-id: OV5wZZ
 #: src/modules/getting-started/components/GettingStartedOpenedSection.tsx

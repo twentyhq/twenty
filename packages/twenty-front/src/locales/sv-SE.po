@@ -22737,6 +22737,11 @@ msgstr "Öppna en e-postredigerare för att redigera blockinställningar."
 msgid "Open an email editor to edit the page style."
 msgstr "Öppna en e-postredigerare för att redigera sidans stil."
 
+#. js-lingui-id: JUmUGI
+#: src/pages/settings/applications/tabs/SettingsApplicationDetailGeneralTab.tsx
+msgid "Open app preferences"
+msgstr ""
+
 #. js-lingui-id: JG4LoU
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldOnClickActionForm.tsx
 msgid "Open as link"
@@ -22895,6 +22900,11 @@ msgstr "Öppna Twenty:s officiella ChatGPT-integration för din arbetsyta."
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "Open webhook settings"
 msgstr "Öppna webhook-inställningar"
+
+#. js-lingui-id: oL8AXI
+#: src/modules/settings/app-preferences/components/SettingsAppPreferencesGeneralTab.tsx
+msgid "Open workspace settings"
+msgstr ""
 
 #. js-lingui-id: OV5wZZ
 #: src/modules/getting-started/components/GettingStartedOpenedSection.tsx
