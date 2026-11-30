@@ -1,14 +1,13 @@
 import { IconButton } from 'twenty-ui/components/input';
-import { IconMail, IconPlus, IconSparkles } from 'twenty-ui/icon';
+import { IconMail, IconPlus } from 'twenty-ui/icon';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type AgentChat } from '../../hooks/useAgentChat';
 import { useOpenEmailSubject } from '../../hooks/useOpenEmailSubject';
 import { i18n } from '../../shared/i18n';
-import { EmptyState } from '../EmptyState';
+import { AssistantIntro } from './AssistantIntro';
 import { ChatComposer } from './ChatComposer';
 import { ChatMessageList } from './ChatMessageList';
-import { SkillChips } from './SkillChips';
 
 type AssistantTabProps = {
   chat: AgentChat;
@@ -33,23 +32,15 @@ export const AssistantTab = ({ chat, frontendUrl }: AssistantTabProps) => {
 
   return (
     <div className="assistant-tab">
-      {messages.length === 0 ? (
-        <div className="assistant-intro">
-          <EmptyState
-            icon={<IconSparkles />}
-            title={i18n._('Assistant')}
-            description={i18n._(
-              'Ask your Twenty agent about this email and its sender.',
-            )}
-          />
-          <SkillChips
-            isDisabled={isBusy}
-            onSelect={({ prompt, modelId }) =>
-              void sendMessage(prompt, modelId)
-            }
-          />
-        </div>
-      ) : (
+      {messages.length === 0 && (
+        <AssistantIntro
+          isDisabled={isBusy}
+          onSelectSkillChip={({ prompt, modelId }) =>
+            void sendMessage(prompt, modelId)
+          }
+        />
+      )}
+      {messages.length > 0 && (
         <ChatMessageList
           messages={messages}
           liveMessageId={liveMessageId}

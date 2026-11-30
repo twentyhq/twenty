@@ -14,7 +14,6 @@ const HIDDEN_ARGUMENT_NAMES = new Set([
   'filter',
 ]);
 
-// Record tools nest the values in data or a records array; a single record is shown flat
 const getReviewedValues = (
   proposalArguments: Record<string, unknown>,
 ): Record<string, unknown> => {

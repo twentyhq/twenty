@@ -99,26 +99,33 @@ export const ContactMatchesView = ({
     </Button>
   );
 
-  if (companies.length > 0) {
+  const companyNotice = (
+    <>
+      {notFoundNotice}
+      <div className="contact-ask">{askAssistantButton}</div>
+    </>
+  );
+
+  if (companies.length === 1) {
     return (
       <section className="contact-matches">
-        {notFoundNotice}
-        <div className="contact-ask">{askAssistantButton}</div>
-        {companies.length === 1 ? (
-          <RecordPage
-            target={{ objectName: 'company', recordId: companies[0].id }}
-            frontendUrl={frontendUrl}
-            onOpenRecord={onOpenRecord}
-          />
-        ) : (
-          companies.map((company) => (
-            <RecordRow
-              key={company.id}
-              record={company}
-              onOpen={onOpenRecord}
-            />
-          ))
-        )}
+        {companyNotice}
+        <RecordPage
+          target={{ objectName: 'company', recordId: companies[0].id }}
+          frontendUrl={frontendUrl}
+          onOpenRecord={onOpenRecord}
+        />
+      </section>
+    );
+  }
+
+  if (companies.length > 1) {
+    return (
+      <section className="contact-matches">
+        {companyNotice}
+        {companies.map((company) => (
+          <RecordRow key={company.id} record={company} onOpen={onOpenRecord} />
+        ))}
       </section>
     );
   }

@@ -24,7 +24,6 @@ const INSTRUCTIONS = doNotTranslate([
   'Keep answers short: they are read in a narrow side panel.',
 ]);
 
-// Written to the agent, not shown to the person, so it is not translated
 export const buildOutlookContextBlock = (email: OpenEmail): string => {
   const emailLines = doNotTranslate([
     `From: ${isDefined(email.from) ? formatContact(email.from) : '-'}`,
