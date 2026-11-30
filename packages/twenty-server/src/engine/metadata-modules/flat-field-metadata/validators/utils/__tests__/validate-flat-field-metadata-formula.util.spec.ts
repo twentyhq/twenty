@@ -1,4 +1,7 @@
-import { FieldMetadataType } from 'twenty-shared/types';
+import {
+  type FieldMetadataFormula,
+  FieldMetadataType,
+} from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type FlatFieldMetadataValidationError } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata-validation-error.type';
@@ -25,7 +28,7 @@ const validate = ({
       name: 'margin',
       type: FieldMetadataType.NUMBER,
       universalIdentifier: 'gadget-margin-uid',
-      universalSettings: { formula: { expression: 'price * 0.2' } },
+      formula: { expression: 'price * 0.2' },
       objectMetadataUniversalIdentifier: 'gadget-object-uid',
       isUnique: false,
       isSearchable: false,
@@ -44,22 +47,18 @@ describe('validateFlatFieldMetadataFormula', () => {
       validate({
         flatFieldMetadataToValidate: {
           type: FieldMetadataType.TEXT,
-          universalSettings: { formula: { expression: 'supplier.name' } },
+          formula: { expression: 'supplier.name' },
         },
       }),
     ).toEqual([]);
   });
 
-  it.each([
-    { universalSettings: null },
-    { universalSettings: { decimals: 2 } },
-    { universalSettings: { decimals: 2, formula: null } },
-  ])(
-    'should not validate a field without formula: $universalSettings',
-    ({ universalSettings }) => {
+  it.each([{ formula: null }, { formula: undefined }])(
+    'should not validate a field without formula: $formula',
+    ({ formula }) => {
       expect(
         validate({
-          flatFieldMetadataToValidate: { universalSettings, isUnique: true },
+          flatFieldMetadataToValidate: { formula, isUnique: true },
           isFormulaFieldEnabled: false,
         }),
       ).toEqual([]);
@@ -78,7 +77,21 @@ describe('validateFlatFieldMetadataFormula', () => {
     expect(
       validate({
         flatFieldMetadataToValidate: {},
-        existingUniversalSettings: { formula: { expression: 'price * 0.1' } },
+        existingFormula: { expression: 'price * 0.1' },
+        isFormulaFieldEnabled: false,
+      }),
+    ).toEqual([
+      { message: 'Formula fields are not enabled for this workspace' },
+    ]);
+  });
+
+  it('should refuse a formula whose evaluation alone changed when the feature is not enabled', () => {
+    expect(
+      validate({
+        flatFieldMetadataToValidate: {
+          formula: { expression: 'price * 0.2', evaluation: 'STORED' },
+        },
+        existingFormula: { expression: 'price * 0.2' },
         isFormulaFieldEnabled: false,
       }),
     ).toEqual([
@@ -90,17 +103,54 @@ describe('validateFlatFieldMetadataFormula', () => {
     expect(
       validate({
         flatFieldMetadataToValidate: {},
-        existingUniversalSettings: { formula: { expression: 'price * 0.2' } },
+        existingFormula: { expression: 'price * 0.2' },
         isFormulaFieldEnabled: false,
       }),
     ).toEqual([]);
+  });
+
+  it('should let a formula through unchanged when the feature is not enabled, once converted to a tree', () => {
+    expect(
+      validate({
+        flatFieldMetadataToValidate: {
+          formula: {
+            tree: {
+              type: 'ARITHMETIC',
+              operator: 'MULTIPLY',
+              left: {
+                type: 'FIELD',
+                fieldUniversalIdentifier: 'gadget-price-uid',
+              },
+              right: { type: 'LITERAL', value: 0.2 },
+            },
+          },
+        },
+        existingFormula: { expression: 'price*0.2' },
+        isFormulaFieldEnabled: false,
+      }),
+    ).toEqual([]);
+  });
+
+  it('should refuse a tree that is not an expression tree', () => {
+    expect(
+      validate({
+        flatFieldMetadataToValidate: {
+          formula: { tree: { type: 'ARITHMETIC' } },
+        },
+      }),
+    ).toEqual([
+      {
+        message:
+          'Invalid formula: its tree is not an expression tree, write the formula as text instead',
+      },
+    ]);
   });
 
   it('should refuse a formula whose value does not fit the field type', () => {
     expect(
       validate({
         flatFieldMetadataToValidate: {
-          universalSettings: { formula: { expression: 'supplier.name' } },
+          formula: { expression: 'supplier.name' },
         },
       }),
     ).toEqual([
@@ -112,7 +162,7 @@ describe('validateFlatFieldMetadataFormula', () => {
       validate({
         flatFieldMetadataToValidate: {
           type: FieldMetadataType.BOOLEAN,
-          universalSettings: { formula: { expression: 'price > "cheap"' } },
+          formula: { expression: 'price > "cheap"' },
         },
       }),
     ).toEqual([
@@ -133,13 +183,11 @@ describe('validateFlatFieldMetadataFormula', () => {
       validate({
         flatFieldMetadataToValidate: {
           type: FieldMetadataType.CURRENCY,
-          universalSettings: {
-            formula: {
-              expression: 'price * 1000000',
-              ...(isDefined(currencyCodeExpression)
-                ? { currencyCodeExpression }
-                : {}),
-            },
+          formula: {
+            expression: 'price * 1000000',
+            ...(isDefined(currencyCodeExpression)
+              ? { currencyCodeExpression }
+              : {}),
           },
         },
       });
@@ -162,15 +210,14 @@ describe('validateFlatFieldMetadataFormula', () => {
       validate({
         flatFieldMetadataToValidate: {
           type: FieldMetadataType.CURRENCY,
-          universalSettings: {
-            formula: {
-              expression: 'price',
-              currencyCodeExpression: '"EUR"',
-            },
+          formula: {
+            expression: 'price',
+            currencyCodeExpression: '"EUR"',
           },
         },
-        existingUniversalSettings: {
-          formula: { expression: 'price', currencyCodeExpression: '"USD"' },
+        existingFormula: {
+          expression: 'price',
+          currencyCodeExpression: '"USD"',
         },
         isFormulaFieldEnabled: false,
       }),
@@ -183,7 +230,7 @@ describe('validateFlatFieldMetadataFormula', () => {
     expect(
       validate({
         flatFieldMetadataToValidate: {
-          universalSettings: { formula: { expression: '' } },
+          formula: { expression: '' },
         },
       }),
     ).toEqual([{ message: 'Formula must have a non-empty expression' }]);
@@ -226,7 +273,7 @@ describe('validateFlatFieldMetadataFormula', () => {
     expect(
       validate({
         flatFieldMetadataToValidate: {
-          universalSettings: { formula: { expression } },
+          formula: { expression },
         },
       }),
     ).toEqual([{ message }]);
@@ -244,12 +291,101 @@ describe('validateFlatFieldMetadataFormula', () => {
     expect(
       validate({
         flatFieldMetadataToValidate: {
-          universalSettings: { formula: { expression: 'price - cost' } },
+          formula: { expression: 'price - cost' },
         },
         pendingUniversalFlatFieldMetadataMaps: {
           byUniversalIdentifier: { cost: pendingUniversalFlatFieldMetadata },
         },
       }),
     ).toEqual([]);
+  });
+
+  it('should refuse an unknown evaluation instead of dropping it', () => {
+    expect(
+      validate({
+        flatFieldMetadataToValidate: {
+          formula: {
+            expression: 'price * 0.2',
+            evaluation: 'stored' as FieldMetadataFormula['evaluation'],
+          },
+        },
+      }),
+    ).toEqual([
+      {
+        message:
+          'Unknown formula evaluation "stored": use QUERY_TIME or STORED',
+      },
+    ]);
+  });
+
+  it('should refuse a live formula that aggregates related records', () => {
+    expect(
+      validate({
+        flatFieldMetadataToValidate: {
+          name: 'averagePrice',
+          universalIdentifier: 'supplier-average-price-uid',
+          objectMetadataUniversalIdentifier: 'supplier-object-uid',
+          formula: {
+            expression: 'avg(gadgets.price)',
+            evaluation: 'QUERY_TIME',
+          },
+        },
+      }),
+    ).toEqual([
+      {
+        message:
+          'Invalid formula: A formula that aggregates related records must be stored, as it is too costly to compute on every read',
+      },
+    ]);
+  });
+
+  it('should refuse making a stored formula live while another formula reads it', () => {
+    const gadgetCountFlatFieldMetadata =
+      FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK.byUniversalIdentifier[
+        'supplier-gadget-count-uid'
+      ];
+
+    if (!isDefined(gadgetCountFlatFieldMetadata)) {
+      throw new Error('Missing gadgetCount mock');
+    }
+
+    const validateMakingGadgetCountLive = (evaluation?: 'STORED') =>
+      validate({
+        flatFieldMetadataToValidate: {
+          name: 'gadgetCount',
+          universalIdentifier: 'supplier-gadget-count-uid',
+          objectMetadataUniversalIdentifier: 'supplier-object-uid',
+          formula: { expression: '5', evaluation },
+        },
+        existingFormula: gadgetCountFlatFieldMetadata.formula,
+        pendingUniversalFlatFieldMetadataMaps: {
+          byUniversalIdentifier: {
+            'supplier-doubled-count-uid': {
+              ...gadgetCountFlatFieldMetadata,
+              name: 'doubledCount',
+              universalIdentifier: 'supplier-doubled-count-uid',
+              formula: {
+                tree: {
+                  type: 'ARITHMETIC',
+                  operator: 'MULTIPLY',
+                  left: {
+                    type: 'FIELD',
+                    fieldUniversalIdentifier: 'supplier-gadget-count-uid',
+                  },
+                  right: { type: 'LITERAL', value: 2 },
+                },
+              },
+            },
+          },
+        },
+      });
+
+    expect(validateMakingGadgetCountLive()).toEqual([
+      {
+        message:
+          'Other formulas read this one, so it must stay stored: doubledCount',
+      },
+    ]);
+    expect(validateMakingGadgetCountLive('STORED')).toEqual([]);
   });
 });

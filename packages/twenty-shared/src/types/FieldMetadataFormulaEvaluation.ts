@@ -1,2 +1,4 @@
-// QUERY_TIME formulas are computed in SQL on every read, STORED ones are written to the column
-export type FieldMetadataFormulaEvaluation = 'QUERY_TIME' | 'STORED';
+import { type FIELD_METADATA_FORMULA_EVALUATIONS } from '@/constants/FieldMetadataFormulaEvaluations';
+
+export type FieldMetadataFormulaEvaluation =
+  (typeof FIELD_METADATA_FORMULA_EVALUATIONS)[number];

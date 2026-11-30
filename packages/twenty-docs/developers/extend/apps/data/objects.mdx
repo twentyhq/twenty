@@ -195,6 +195,31 @@ Changes to `isNullable` are applied on every sync, including syncs that update a
 }
 ```
 
+## Formula fields
+
+A `formula` makes a field computed: its value comes from an expression over other fields, and records cannot write it. It is a property of the field, next to `universalSettings`, not inside it, and it applies to `TEXT`, `NUMBER`, `BOOLEAN`, `DATE`, `DATE_TIME`, `SELECT`, `RATING` and `CURRENCY` fields.
+
+- `formula.expression` reads fields of the record by name (`price * quantity`), composite parts with a dot (`amount.amountMicros`), fields of a many-to-one related record (`company.name`), and aggregates over a one-to-many relation (`count(tasks)`, `sum(deals.amount.amountMicros, deals.stage == 'WON')`).
+- A `CURRENCY` formula computes the amount in micros, and also needs `formula.currencyCodeExpression`, such as `"USD"` or `amount.currencyCode`.
+- `formula.evaluation` is `QUERY_TIME` (computed on every read) or `STORED` (written to the column and recomputed in the background; it reads `null` until its backfill reaches a record). Left out, only a formula with an aggregate is stored, on every sync: write `evaluation: 'STORED'` to keep any other formula stored. A formula with an aggregate must be `STORED` (otherwise it fails with `AGGREGATE_IN_LIVE_FORMULA`), a `STORED` formula cannot read `now` or `updatedAt`, and only `STORED` formulas can be read by other formulas, so a formula that others read cannot be switched to `QUERY_TIME`.
+- A formula field cannot be unique, searchable or the object's label identifier.
+
+```ts
+{
+  universalIdentifier: 'c2b8d1ef-5678-4a11-8bcd-111111111111',
+  name: 'total',
+  type: FieldType.NUMBER,
+  label: 'Total',
+  formula: { expression: 'price * quantity' },
+}
+```
+
+<Note>
+  Formula fields are behind the `IS_FORMULA_FIELD_ENABLED` feature flag. Syncing
+  a formula to a workspace without the flag fails with `Formula fields are not
+  enabled for this workspace`.
+</Note>
+
 ## What's next
 
 - **Connect this object to others** — see [Relations](/developers/extend/apps/data/relations) for the bidirectional relation pattern.
