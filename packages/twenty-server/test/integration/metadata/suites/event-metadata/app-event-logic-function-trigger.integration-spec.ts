@@ -1,6 +1,6 @@
 import { createHash } from 'crypto';
 
-import { gql } from 'graphql-tag';
+import { emitAppEventQueryFactory } from 'test/integration/metadata/suites/event-metadata/utils/emit-app-event-query-factory.util';
 import { buildBaseManifest } from 'test/integration/metadata/suites/application/utils/build-base-manifest.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
@@ -27,15 +27,6 @@ const TEST_APP_ID = uuidv4();
 const TEST_ROLE_ID = uuidv4();
 const MESSAGE_ADDED_EVENT_ID = uuidv4();
 const ON_MESSAGE_ADDED_FUNCTION_ID = uuidv4();
-
-const EMIT_APP_EVENT_MUTATION = gql`
-  mutation EmitAppEvent($input: EmitAppEventInput!) {
-    emitAppEvent(input: $input) {
-      id
-      occurredAt
-    }
-  }
-`;
 
 const MESSAGE_ADDED_EVENT: EventManifest = {
   universalIdentifier: MESSAGE_ADDED_EVENT_ID,
@@ -166,12 +157,9 @@ describe('logic functions triggered by an app event (e2e)', () => {
 
   it('runs the logic function with the occurrence when the event is emitted', async () => {
     const response = await makeMetadataApiRequest(
-      {
-        query: EMIT_APP_EVENT_MUTATION,
-        variables: {
-          input: { event: 'messageAdded', properties: { text: 'Hello' } },
-        },
-      },
+      emitAppEventQueryFactory({
+        input: { event: 'messageAdded', properties: { text: 'Hello' } },
+      }),
       applicationToken,
     );
 
@@ -208,12 +196,9 @@ describe('logic functions triggered by an app event (e2e)', () => {
 
     try {
       const response = await makeMetadataApiRequest(
-        {
-          query: EMIT_APP_EVENT_MUTATION,
-          variables: {
-            input: { event: 'messageAdded', properties: { text: 'Again' } },
-          },
-        },
+        emitAppEventQueryFactory({
+          input: { event: 'messageAdded', properties: { text: 'Again' } },
+        }),
         applicationToken,
       );
 
