@@ -538,6 +538,7 @@ jobs:
             --jq '.[] | select((.body // "") | startswith("<!-- qa-scout -->")) | .id' \
             | jq -rs 'first // empty')
           if [ "$VERDICT" = "PASS" ]; then
+            echo "cleared=true" >> "$GITHUB_OUTPUT"
             if [ -z "$EXISTING" ]; then
               echo "Verdict PASS for PR #${PR_NUMBER}; staying quiet (report is in the job summary and artifact)."
               exit 0
@@ -587,29 +588,45 @@ jobs:
 
       # Post-merge findings land on PRs nobody reopens, so they also become a
       # qa-scout Bug issue; the eng app syncs it into the Quality dashboard.
-      - name: Open or update QA Scout issue
+      # A later PASS closes it, matching how the PR comment treats a PASS.
+      - name: Open, update or close QA Scout issue
         id: issue
-        if: steps.comment.outputs.posted == 'true' && github.event_name != 'pull_request'
+        if: >-
+          (steps.comment.outputs.posted == 'true' || steps.comment.outputs.cleared == 'true') &&
+          github.event_name != 'pull_request'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ needs.e2e-test.outputs.qa-scout-pr-number }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          CLEARED: ${{ steps.comment.outputs.cleared }}
         run: |
           set -euo pipefail
+          MARKER="<!-- qa-scout:pr-${PR_NUMBER} -->"
+          EXISTING=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/issues?labels=qa-scout&state=open&per_page=100" \
+            | jq -rs --arg marker "$MARKER" \
+              '[.[][] | select(.pull_request == null) | select((.body // "") | startswith($marker)) | .number] | first // empty')
+          if [ "$CLEARED" = "true" ]; then
+            if [ -z "$EXISTING" ]; then
+              echo "No open QA Scout issue for #${PR_NUMBER}; nothing to clear."
+              exit 0
+            fi
+            gh api --silent --method POST "repos/${GITHUB_REPOSITORY}/issues/${EXISTING}/comments" \
+              -f body="A newer [QA Scout run](${RUN_URL}) on #${PR_NUMBER} passed, so this finding no longer stands. Reopen it if it still reproduces."
+            gh api --silent --method PATCH "repos/${GITHUB_REPOSITORY}/issues/${EXISTING}" \
+              -f state=closed -f state_reason=not_planned
+            exit 0
+          fi
           VERDICT_FILE=$(find qa-scout-report -name verdict.json | head -1)
           TITLE=$(jq -r --arg pr "$PR_NUMBER" \
             '"QA Scout \(.verdict) on #\($pr): \((.headline // "no headline recorded") | gsub("\n"; " "))" | .[0:250]' \
             "$VERDICT_FILE")
-          MARKER="<!-- qa-scout:pr-${PR_NUMBER} -->"
           {
             echo "$MARKER"
             echo "QA Scout flagged #${PR_NUMBER} after it merged."
             echo ""
             tail -n +2 comment.md
           } > issue.md
-          EXISTING=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/issues?labels=qa-scout&state=open&per_page=100" \
-            | jq -rs --arg marker "$MARKER" \
-              '[.[][] | select(.pull_request == null) | select((.body // "") | startswith($marker)) | .number] | first // empty')
           if [ -n "$EXISTING" ]; then
             ISSUE_URL=$(gh api --method PATCH "repos/${GITHUB_REPOSITORY}/issues/${EXISTING}" \
               -f title="$TITLE" -F body=@issue.md --jq '.html_url')
