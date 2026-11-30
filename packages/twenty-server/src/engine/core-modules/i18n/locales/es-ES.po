@@ -8620,7 +8620,7 @@ msgstr "Posición del enlace"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Link to record"
-msgstr ""
+msgstr "Enlazar al registro"
 
 #. js-lingui-id: sAG9OB
 #: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
@@ -9653,7 +9653,7 @@ msgstr "Mueve los chats de este canal a otro canal antes de eliminarlo."
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Move to channel"
-msgstr ""
+msgstr "Mover al canal"
 
 #. js-lingui-id: Wu/pkS
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-enum-flat-field-metadata.util.ts

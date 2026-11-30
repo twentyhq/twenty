@@ -18368,7 +18368,7 @@ msgstr "Nhãn liên kết"
 #. js-lingui-id: xip50J
 #: src/modules/side-panel/hooks/useOpenAiChatThreadPageInSidePanel.ts
 msgid "Link to record"
-msgstr ""
+msgstr "Liên kết đến bản ghi"
 
 #. js-lingui-id: roAe2K
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -18380,7 +18380,7 @@ msgstr "URL liên kết"
 #. js-lingui-id: jyIicI
 #: src/modules/side-panel/pages/link-ai-chat-to-records/components/SidePanelLinkAiChatToRecordsResults.tsx
 msgid "Linked"
-msgstr ""
+msgstr "Đã liên kết"
 
 #. js-lingui-id: fKQhnY
 #: src/modules/activities/timeline-activities/rows/generic/components/EventRowGenericLinked.tsx
@@ -18390,7 +18390,7 @@ msgstr "đã liên kết một {objectLabel}"
 #. js-lingui-id: r4Q5V+
 #: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
 msgid "Linked records"
-msgstr ""
+msgstr "Các bản ghi đã liên kết"
 
 #. js-lingui-id: tVNrrY
 #: src/modules/settings/data-model/constants/SettingsCompositeFieldTypeConfigs.ts
@@ -20971,7 +20971,7 @@ msgstr "Không có kênh"
 #. js-lingui-id: BSl94+
 #: src/modules/side-panel/pages/move-ai-chat-to-channel/components/SidePanelMoveAiChatToChannelPage.tsx
 msgid "No channels match your search"
-msgstr ""
+msgstr "Không có kênh nào phù hợp với tìm kiếm của bạn"
 
 #. js-lingui-id: GgZThR
 #: src/pages/onboarding/UpgradeFreeTrial.tsx
@@ -22697,7 +22697,7 @@ msgstr "Mở trình soạn thảo email để chỉnh sửa kiểu trang."
 #. js-lingui-id: JUmUGI
 #: src/pages/settings/applications/tabs/SettingsApplicationDetailGeneralTab.tsx
 msgid "Open app preferences"
-msgstr ""
+msgstr "Mở tùy chọn ứng dụng"
 
 #. js-lingui-id: JG4LoU
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldOnClickActionForm.tsx
@@ -22861,7 +22861,7 @@ msgstr "Mở cài đặt webhook"
 #. js-lingui-id: oL8AXI
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesGeneralTab.tsx
 msgid "Open workspace settings"
-msgstr ""
+msgstr "Mở cài đặt Không gian Làm việc"
 
 #. js-lingui-id: OV5wZZ
 #: src/modules/getting-started/components/GettingStartedOpenedSection.tsx
@@ -27023,7 +27023,7 @@ msgstr "Tìm kiếm lịch"
 #. js-lingui-id: zIEXXG
 #: src/modules/side-panel/pages/move-ai-chat-to-channel/components/SidePanelMoveAiChatToChannelPage.tsx
 msgid "Search channels"
-msgstr ""
+msgstr "Tìm kiếm kênh"
 
 #. js-lingui-id: kYSv2r
 #: src/modules/side-panel/components/SidePanelTopBar.tsx
@@ -28568,12 +28568,12 @@ msgstr "Hiển thị tất cả mục"
 #. js-lingui-id: JeyNFl
 #: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
 msgid "Show all linked records"
-msgstr ""
+msgstr "Hiển thị tất cả bản ghi được liên kết"
 
 #. js-lingui-id: t3igCu
 #: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
 msgid "Show all participants"
-msgstr ""
+msgstr "Hiển thị tất cả người tham gia"
 
 #. js-lingui-id: AgRM8y
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx

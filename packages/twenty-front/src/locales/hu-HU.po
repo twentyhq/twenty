@@ -18368,7 +18368,7 @@ msgstr "Hivatkozás címkéje"
 #. js-lingui-id: xip50J
 #: src/modules/side-panel/hooks/useOpenAiChatThreadPageInSidePanel.ts
 msgid "Link to record"
-msgstr ""
+msgstr "Hivatkozás a rekordra"
 
 #. js-lingui-id: roAe2K
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -18380,7 +18380,7 @@ msgstr "Hivatkozás URL-je"
 #. js-lingui-id: jyIicI
 #: src/modules/side-panel/pages/link-ai-chat-to-records/components/SidePanelLinkAiChatToRecordsResults.tsx
 msgid "Linked"
-msgstr ""
+msgstr "Kapcsolva"
 
 #. js-lingui-id: fKQhnY
 #: src/modules/activities/timeline-activities/rows/generic/components/EventRowGenericLinked.tsx
@@ -18390,7 +18390,7 @@ msgstr "Összekapcsolt egy {objectLabel} elemet"
 #. js-lingui-id: r4Q5V+
 #: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
 msgid "Linked records"
-msgstr ""
+msgstr "Kapcsolódó rekordok"
 
 #. js-lingui-id: tVNrrY
 #: src/modules/settings/data-model/constants/SettingsCompositeFieldTypeConfigs.ts
@@ -20971,7 +20971,7 @@ msgstr "Nincs csatorna"
 #. js-lingui-id: BSl94+
 #: src/modules/side-panel/pages/move-ai-chat-to-channel/components/SidePanelMoveAiChatToChannelPage.tsx
 msgid "No channels match your search"
-msgstr ""
+msgstr "Egyetlen csatorna sem felel meg a keresésnek"
 
 #. js-lingui-id: GgZThR
 #: src/pages/onboarding/UpgradeFreeTrial.tsx
@@ -22697,7 +22697,7 @@ msgstr "Nyissa meg az e-mail-szerkesztőt az oldalstílus szerkesztéséhez."
 #. js-lingui-id: JUmUGI
 #: src/pages/settings/applications/tabs/SettingsApplicationDetailGeneralTab.tsx
 msgid "Open app preferences"
-msgstr ""
+msgstr "Alkalmazásbeállítások megnyitása"
 
 #. js-lingui-id: JG4LoU
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldOnClickActionForm.tsx
@@ -22861,7 +22861,7 @@ msgstr "Webhook beállításainak megnyitása"
 #. js-lingui-id: oL8AXI
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesGeneralTab.tsx
 msgid "Open workspace settings"
-msgstr ""
+msgstr "Munkaterület-beállítások megnyitása"
 
 #. js-lingui-id: OV5wZZ
 #: src/modules/getting-started/components/GettingStartedOpenedSection.tsx
@@ -27023,7 +27023,7 @@ msgstr "Naptárak keresése"
 #. js-lingui-id: zIEXXG
 #: src/modules/side-panel/pages/move-ai-chat-to-channel/components/SidePanelMoveAiChatToChannelPage.tsx
 msgid "Search channels"
-msgstr ""
+msgstr "Csatornák keresése"
 
 #. js-lingui-id: kYSv2r
 #: src/modules/side-panel/components/SidePanelTopBar.tsx
@@ -28568,12 +28568,12 @@ msgstr "Összes elem megjelenítése"
 #. js-lingui-id: JeyNFl
 #: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
 msgid "Show all linked records"
-msgstr ""
+msgstr "Összes kapcsolódó rekord megjelenítése"
 
 #. js-lingui-id: t3igCu
 #: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
 msgid "Show all participants"
-msgstr ""
+msgstr "Összes résztvevő megjelenítése"
 
 #. js-lingui-id: AgRM8y
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx

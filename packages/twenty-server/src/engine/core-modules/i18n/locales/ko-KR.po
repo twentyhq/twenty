@@ -8620,7 +8620,7 @@ msgstr "링크 위치"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Link to record"
-msgstr ""
+msgstr "레코드에 연결"
 
 #. js-lingui-id: sAG9OB
 #: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
@@ -9653,7 +9653,7 @@ msgstr "삭제하기 전에 이 채널의 채팅을 다른 채널로 이동하�
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Move to channel"
-msgstr ""
+msgstr "채널로 이동"
 
 #. js-lingui-id: Wu/pkS
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-enum-flat-field-metadata.util.ts

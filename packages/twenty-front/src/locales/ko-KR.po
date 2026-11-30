@@ -18368,7 +18368,7 @@ msgstr "링크 라벨"
 #. js-lingui-id: xip50J
 #: src/modules/side-panel/hooks/useOpenAiChatThreadPageInSidePanel.ts
 msgid "Link to record"
-msgstr ""
+msgstr "레코드에 연결"
 
 #. js-lingui-id: roAe2K
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -18380,7 +18380,7 @@ msgstr "링크 URL"
 #. js-lingui-id: jyIicI
 #: src/modules/side-panel/pages/link-ai-chat-to-records/components/SidePanelLinkAiChatToRecordsResults.tsx
 msgid "Linked"
-msgstr ""
+msgstr "연결됨"
 
 #. js-lingui-id: fKQhnY
 #: src/modules/activities/timeline-activities/rows/generic/components/EventRowGenericLinked.tsx
@@ -18390,7 +18390,7 @@ msgstr "{objectLabel}을(를) 연결했습니다"
 #. js-lingui-id: r4Q5V+
 #: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
 msgid "Linked records"
-msgstr ""
+msgstr "연결된 레코드"
 
 #. js-lingui-id: tVNrrY
 #: src/modules/settings/data-model/constants/SettingsCompositeFieldTypeConfigs.ts
@@ -20971,7 +20971,7 @@ msgstr "채널 없음"
 #. js-lingui-id: BSl94+
 #: src/modules/side-panel/pages/move-ai-chat-to-channel/components/SidePanelMoveAiChatToChannelPage.tsx
 msgid "No channels match your search"
-msgstr ""
+msgstr "검색 조건에 맞는 채널이 없습니다"
 
 #. js-lingui-id: GgZThR
 #: src/pages/onboarding/UpgradeFreeTrial.tsx
@@ -22697,7 +22697,7 @@ msgstr "이메일 편집기를 열어 페이지 스타일을 편집하세요."
 #. js-lingui-id: JUmUGI
 #: src/pages/settings/applications/tabs/SettingsApplicationDetailGeneralTab.tsx
 msgid "Open app preferences"
-msgstr ""
+msgstr "앱 환경설정 열기"
 
 #. js-lingui-id: JG4LoU
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldOnClickActionForm.tsx
@@ -22861,7 +22861,7 @@ msgstr "웹훅 설정 열기"
 #. js-lingui-id: oL8AXI
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesGeneralTab.tsx
 msgid "Open workspace settings"
-msgstr ""
+msgstr "워크스페이스 설정 열기"
 
 #. js-lingui-id: OV5wZZ
 #: src/modules/getting-started/components/GettingStartedOpenedSection.tsx
@@ -27023,7 +27023,7 @@ msgstr "캘린더 검색"
 #. js-lingui-id: zIEXXG
 #: src/modules/side-panel/pages/move-ai-chat-to-channel/components/SidePanelMoveAiChatToChannelPage.tsx
 msgid "Search channels"
-msgstr ""
+msgstr "채널 검색"
 
 #. js-lingui-id: kYSv2r
 #: src/modules/side-panel/components/SidePanelTopBar.tsx
@@ -28568,12 +28568,12 @@ msgstr "모든 항목 표시"
 #. js-lingui-id: JeyNFl
 #: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
 msgid "Show all linked records"
-msgstr ""
+msgstr "연결된 모든 레코드 표시"
 
 #. js-lingui-id: t3igCu
 #: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
 msgid "Show all participants"
-msgstr ""
+msgstr "모든 참가자 표시"
 
 #. js-lingui-id: AgRM8y
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
