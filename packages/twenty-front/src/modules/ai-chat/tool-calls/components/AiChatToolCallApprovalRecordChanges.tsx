@@ -18,7 +18,7 @@ const StyledRows = styled.div`
 type AiChatToolCallApprovalRecordChangesProps = {
   toolCallId: string;
   objectNameSingular: string;
-  recordId: string;
+  recordId?: string;
   values: Record<string, unknown>;
   readonly: boolean;
   onChange?: (fieldName: string, value: JsonValue) => void;
@@ -37,7 +37,7 @@ export const AiChatToolCallApprovalRecordChanges = ({
 
   const recordStore = useAtomFamilyStateValue(
     recordStoreFamilyState,
-    recordId,
+    recordId ?? '',
   );
 
   const changedFieldNames = Object.keys(values).filter(

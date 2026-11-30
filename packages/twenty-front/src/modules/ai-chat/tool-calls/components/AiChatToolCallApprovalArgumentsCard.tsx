@@ -11,8 +11,9 @@ import { AiChatToolCallApprovalCardLayout } from '@/ai-chat/tool-calls/component
 import { AiChatToolCallApprovalGenericArguments } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalGenericArguments';
 import { AiChatToolCallApprovalRecord } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecord';
 import { AiChatToolCallApprovalRecordChanges } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChanges';
-import { AiChatToolCallApprovalRecordFields } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordFields';
+import { AiChatToolCallApprovalRecordCreateFields } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordCreateFields';
 import { useAnswerToolCallApproval } from '@/ai-chat/tool-calls/hooks/useAnswerToolCallApproval';
+import { useIsAnyRecordCreateFieldInputInError } from '@/ai-chat/tool-calls/hooks/useIsAnyRecordCreateFieldInputInError';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 
 type AiChatToolCallApprovalArgumentsCardProps = {
@@ -34,6 +35,9 @@ export const AiChatToolCallApprovalArgumentsCard = ({
   > | null>(proposal.arguments);
 
   const { template, objectNameSingular, recordId } = proposal;
+
+  const isAnyRecordCreateFieldInputInError =
+    useIsAnyRecordCreateFieldInputInError({ toolCallId, objectNameSingular });
 
   const { getIcon } = useIcons();
   const { objectMetadataItems } = useObjectMetadataItems();
@@ -110,6 +114,14 @@ export const AiChatToolCallApprovalArgumentsCard = ({
             disabled={isAnswering || !isDefined(toolArguments)}
             loading={pendingResponse?.decision === 'approve'}
             onClick={() => {
+              if (
+                hasRecordFields &&
+                isDefined(toolArguments) &&
+                isAnyRecordCreateFieldInputInError(toolArguments)
+              ) {
+                return;
+              }
+
               if (isDefined(toolArguments)) {
                 approve({ arguments: toolArguments });
               }
@@ -139,10 +151,10 @@ export const AiChatToolCallApprovalArgumentsCard = ({
           />
         )}
       {hasRecordFields && (
-        <AiChatToolCallApprovalRecordFields
+        <AiChatToolCallApprovalRecordCreateFields
+          toolCallId={toolCallId}
           objectNameSingular={objectNameSingular}
           values={toolArguments ?? proposal.arguments}
-          recordId={recordId}
           readonly={isAnswering}
           onChange={handleRecordFieldChange}
         />
