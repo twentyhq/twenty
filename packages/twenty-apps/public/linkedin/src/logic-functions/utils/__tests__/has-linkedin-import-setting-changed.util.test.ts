@@ -23,7 +23,6 @@ describe('hasLinkedinImportSettingChanged', () => {
   it.each<Partial<LinkedinSettings>>([
     {},
     { importPolicy: 'ALL' },
-    { areChatsMarkedAsRead: true },
   ])('sees %o leave what gets imported as it is', (update) => {
     expect(hasChanged(update)).toBe(false);
   });

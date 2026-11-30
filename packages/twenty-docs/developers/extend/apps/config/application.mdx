@@ -101,6 +101,29 @@ Updates to published apps preserve existing grants and do not automatically gran
 
 See [Embedded websites with media access](/developers/extend/apps/layout/front-components#embedded-websites-with-media-access) for the iframe requirements.
 
+## Outbound hosts
+
+Set `allowedOutboundHosts` to list the hosts your logic functions call. Once it is set, a function can only open connections, run DNS queries and send to hosts on the list, plus Twenty itself, which the SDK reaches. Anything else fails with `ERR_OUTBOUND_HOST_NOT_ALLOWED`. UDP and connections that bring their own DNS `lookup` are refused entirely.
+
+```ts
+import { defineApplication } from 'twenty-sdk/define';
+
+export default defineApplication({
+  universalIdentifier: '39783023-bcac-41e3-b0d2-ff1944d8465d',
+  displayName: 'Call recorder',
+  description: 'Record and transcribe calls',
+  allowedOutboundHosts: ['us-west-2.recall.ai', '*.recall.ai'],
+});
+```
+
+Each entry is a lowercase hostname, or `*.` followed by one to match its subdomains (`*.recall.ai` matches `us-west-2.recall.ai`, not `recall.ai`). IP addresses, ports and paths are refused, and an app can declare up to 50 hosts. Leave the option out to keep outbound traffic unrestricted, as before. An empty list allows only Twenty.
+
+The check runs inside the function's Node.js process and covers `fetch`, `http`, `https`, `net`, `tls`, `dns` and `dgram`. It takes effect from the first version of your app that declares the option. Requires `"engines": { "twenty": ">=2.66.0" }`.
+
+<Warning>
+The list stops a dependency that sends data out the ordinary way. It does not protect your secrets from code written to get around it. Code in the same process can start a worker thread, a child process or a native addon that the check does not see. Twenty itself is always reachable, so code holding someone else's API key could send data into another Twenty workspace. Keep secrets out of logic functions that run code you don't trust.
+</Warning>
+
 ## Variable types
 
 Both `applicationVariables` and `serverVariables` accept an optional `type` (and, for `SELECT` / `MULTI_SELECT`, an `options` list). Supported types: `TEXT` (default), `BOOLEAN`, `NUMBER`, `NUMERIC`, `DATE`, `DATE_TIME`, `SELECT`, `MULTI_SELECT`, `ARRAY`, `RAW_JSON`, `RICH_TEXT`.
