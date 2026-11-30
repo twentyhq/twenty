@@ -144,9 +144,9 @@ export const DockedAppCardMatchesBuiltInCard: Story = {
     );
 
     const getCardBottomBorderWidth = (testId: string) => {
-      const card = [...canvas.getByTestId(testId).querySelectorAll('div')].find(
-        (element) => getComputedStyle(element).borderTopWidth === '1px',
-      );
+      const card = Array.from(
+        canvas.getByTestId(testId).querySelectorAll('div'),
+      ).find((element) => getComputedStyle(element).borderTopWidth === '1px');
 
       return card === undefined
         ? null
