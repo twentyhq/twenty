@@ -1,3 +1,4 @@
+import { type ConditionalAvailabilityFilterField } from '@/conditional-availability/filter-builder/types/ConditionalAvailabilityFilterField';
 import { type ConditionalAvailabilityFilterGroup } from '@/conditional-availability/filter-builder/types/ConditionalAvailabilityFilterGroup';
 import { convertConditionalAvailabilityFilterOrGroupToNode } from '@/conditional-availability/filter-builder/filters-to-nodes/utils/convertConditionalAvailabilityFilterOrGroupToNode';
 import { convertConditionalAvailabilityNodeToFilterOrGroup } from '@/conditional-availability/filter-builder/nodes-to-filters/utils/convertConditionalAvailabilityNodeToFilterOrGroup';
@@ -9,11 +10,14 @@ import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
 
 export const convertConditionalAvailabilityNodeToFilterGroup = ({
   node,
+  filterFields,
 }: {
   node: ConditionalEvaluationNode;
+  filterFields: ConditionalAvailabilityFilterField[];
 }): ConditionalAvailabilityFilterGroup | null => {
   const filterOrGroup = convertConditionalAvailabilityNodeToFilterOrGroup({
     node,
+    filterFields,
   });
 
   if (!isDefined(filterOrGroup)) {

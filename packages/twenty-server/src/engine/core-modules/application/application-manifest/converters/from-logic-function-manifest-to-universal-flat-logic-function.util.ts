@@ -15,7 +15,7 @@ import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
 import {
   LogicFunctionExecutionMode,
-  LogicFunctionRuntime,
+  LOGIC_FUNCTION_RUNTIME,
 } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import { toStoredDatabaseEventTriggerSettingsOrThrow } from 'src/engine/core-modules/application/application-manifest/utils/to-stored-database-event-trigger-settings-or-throw.util';
 import { type UniversalFlatLogicFunction } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-logic-function.type';
@@ -116,7 +116,7 @@ export const fromLogicFunctionManifestToUniversalFlatLogicFunction = ({
     applicationUniversalIdentifier,
     name,
     description: logicFunctionManifest.description ?? null,
-    runtime: LogicFunctionRuntime.NODE22,
+    runtime: LOGIC_FUNCTION_RUNTIME,
     timeoutSeconds: connectionFlowLogicFunctionUniversalIdentifiers.has(
       logicFunctionManifest.universalIdentifier,
     )

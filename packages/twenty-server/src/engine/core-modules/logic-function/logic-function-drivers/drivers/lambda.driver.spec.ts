@@ -9,10 +9,11 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
 import { LambdaDriver } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda.driver';
+import { type LogicFunctionTranspileParams } from 'src/engine/core-modules/logic-function/logic-function-drivers/interfaces/logic-function-driver.interface';
 import { LambdaAwsClientService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-aws-client.service';
 import { LambdaLayerManagerService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-layer-manager.service';
 import { getWorkflowCodeStepLogicFunctionId } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/get-workflow-code-step-logic-function-id.util';
-import { LogicFunctionRuntime } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
+import { LOGIC_FUNCTION_RUNTIME } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import {
   LogicFunctionException,
   LogicFunctionExceptionCode,
@@ -225,24 +226,21 @@ describe('LambdaDriver', () => {
     client.destroy();
   });
 
-  it.each([LogicFunctionRuntime.NODE18, LogicFunctionRuntime.NODE22])(
-    'selects the Node builder for %s and the browser builder on the same driver',
-    async (targetRuntime) => {
-      const request = {
-        targetRuntime,
-        sourceCode: 'export const handler = () => 1;',
-        sourceFileName: 'handler.ts',
-        builtFileName: 'handler.mjs',
-      };
-      await expect(driver.transpile(request)).resolves.toEqual({
-        builtCode: 'export const handler = () => 1;',
-      });
-      await expect(driver.buildDependencies(REQUEST)).resolves.toEqual(RESULT);
-      expect(payloads[0]).toEqual({ ...request, action: 'transpile' });
-      expect(functionNames[0]).not.toBe('workspace-builder');
-      expect(functionNames[1]).toBe('workspace-builder');
-    },
-  );
+  it('selects the Node builder and the browser builder on the same driver', async () => {
+    const request: LogicFunctionTranspileParams = {
+      targetRuntime: LOGIC_FUNCTION_RUNTIME,
+      sourceCode: 'export const handler = () => 1;',
+      sourceFileName: 'handler.ts',
+      builtFileName: 'handler.mjs',
+    };
+    await expect(driver.transpile(request)).resolves.toEqual({
+      builtCode: 'export const handler = () => 1;',
+    });
+    await expect(driver.buildDependencies(REQUEST)).resolves.toEqual(RESULT);
+    expect(payloads[0]).toEqual({ ...request, action: 'transpile' });
+    expect(functionNames[0]).not.toBe('workspace-builder');
+    expect(functionNames[1]).toBe('workspace-builder');
+  });
 
   it('deletes an application code step executor under its prefixed name', async () => {
     jest

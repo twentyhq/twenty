@@ -43,7 +43,7 @@ Modifică o înregistrare existentă într-un obiect selectat.
 * Selectați obiectul țintă
 * Alegeți înregistrarea specifică de actualizat.
   * Puteți alege fie o înregistrare specifică, folosind meniul derulant care afișează toate înregistrările disponibile.
-  * Sau puteți selecta dinamic înregistrarea, desemnând o înregistrare găsită într-un pas anterior, folosind `(x+)`. Nu puteți căuta înregistrarea pe baza unor criterii diferite în această etapă. Dacă încă nu ați identificat înregistrarea, adăugați un pas `Search Record` înaintea acestui pas `Update Record`.
+  * Sau puteți selecta dinamic înregistrarea, desemnând o înregistrare găsită într-un pas anterior, folosind `(x+)`. Nu puteți căuta înregistrarea pe baza unor criterii diferite în această etapă. Dacă nu ați identificat încă înregistrarea, adăugați un pas `Search Records` înainte de acest pas `Update Record`.
 * Selectați câmpurile de modificat și introduceți valori noi
 
 **Output**: Datele înregistrării actualizate sunt disponibile pentru utilizare în pașii următori.
@@ -77,7 +77,7 @@ Găsește înregistrări într-un obiect selectat folosind condițiile de filtra
 
 **Cea mai bună practică**: Utilizați [ramuri](/ro/user-guide/workflows/capabilities/workflow-branches) după Search Records pentru a gestiona scenariile "găsit" vs "ne-găsit".
 
-### Upsert Record
+### Creați sau actualizați înregistrarea
 
 Creează o înregistrare nouă sau actualizează una existentă pe baza criteriilor de potrivire. Este util când nu sunteți sigur dacă o înregistrare există deja.
 
@@ -86,7 +86,7 @@ Creează o înregistrare nouă sau actualizează una existentă pe baza criterii
 **Configurare**:
 
 * Selectați obiectul țintă
-* Rețineți ce câmpuri pot fi folosite pentru potrivire: email pentru Persoane, domeniu pentru Companii, ID pentru orice obiect sau orice câmp marcat ca Unique. Va trebui să completați cel puțin unul dintre acestea mai jos.
+* Țineți cont ce câmpuri pot fi folosite pentru potrivire (listate sub **câmpuri unice**): e-mail pentru oameni, domeniu pentru companii, ID pentru orice obiect sau orice câmp marcat ca unic. Va trebui să completați cel puțin unul dintre acestea mai jos.
 * Completați valorile câmpurilor. Nu uitați să completați cel puțin unul dintre identificatorii unici.
 
 <Note>
@@ -125,10 +125,10 @@ Selectează o singură înregistrare dintr-o listă de candidați, folosind o st
 | **Round robin**             | Parcurge candidații în ordine, reținându-și poziția între rulări                                                                                                                |
 | **Distribuire echilibrată** | Selectează candidatul asociat în prezent cu cele mai puține înregistrări într-un câmp ales de dvs. (de ex., reprezentantul de vânzări cu cele mai puține oportunități asociate) |
 
-* Pentru **Distribuire echilibrată**, selectați obiectul și câmpul utilizate pentru a număra încărcarea existentă pentru fiecare candidat
+* Pentru **Echilibrul de încărcare**, selectați obiectul în **Balanță cu** și câmpul în **Numărătoare după** folosit pentru a număra încărcătura existentă per candidat
 
 <Note>
-Distribuirea echilibrată numără fiecare înregistrare asociată din acel câmp, indiferent de stare, de exemplu toate oportunitățile asociate unui reprezentant, nu doar pe cele deschise.
+Incarcarea echilibrata contine fiecare inregistrare legata pe acel domeniu, indiferent de statut, de exemplu, toate oportunitatile legate de o roata, nu doar cele deschise.
 </Note>
 
 **Output**: Înregistrarea selectată este disponibilă pentru utilizare în pașii următori.
@@ -174,17 +174,17 @@ Pauzează execuția fluxului de lucru pentru o durată specificată sau până l
 
 **Tipuri de întârziere**:
 
-| Tip                 | Descriere                                                            |
-| ------------------- | -------------------------------------------------------------------- |
-| **Durată**          | Așteaptă o perioadă de timp specificată (zile, ore, minute, secunde) |
-| **Dată programată** | Așteaptă până la o dată și o oră specifice                           |
+| Tip                               | Descriere                                                            |
+| --------------------------------- | -------------------------------------------------------------------- |
+| **După un anumit timp**           | Așteaptă o perioadă de timp specificată (zile, ore, minute, secunde) |
+| **La o dată sau oră specificată** | Așteaptă până la o dată și o oră specifice                           |
 
-**Configurare pentru durată**:
+**Configurare pentru După o perioadă de timp stabilită**:
 
 * Setați zile, ore, minute și/sau secunde
 * Combinați mai multe unități (de ex., 2 zile și 4 ore)
 
-**Configurare pentru dată programată**:
+**Configurare pentru la o anumită dată sau oră**:
 
 * Selectați o dată și o oră
 * Poate face referire la un câmp de tip dată dintr-un pas anterior (de ex., un follow-up la 3 zile după o întâlnire)
@@ -212,24 +212,19 @@ Data programată nu poate fi în trecut. Dacă este utilizat un câmp de tip dat
 Trimite un email din fluxul dumneavoastră de lucru. Este excelent pentru emailuri de grup bazate pe șabloane. Emailurile vor arăta ca cele pe care le trimiteți din căsuța de e-mail.
 Nu este potrivit pentru newsletter-uri (care necesită formatare mai bogată) sau secvențe automate de e-mail.
 
-**Cerințe prealabile**: Adăugați un cont de email în Settings → Accounts
+**Cerințe preliminare**: Adaugă un cont de e-mail în Setări → Preferințe aplicații
 
 **Configurare**:
 
-* Selectați contul de email expeditor
+* Selectați contul de e-mail expeditor în **De la**
 
 <Note>
-Puteți trimite emailuri doar din căsuțele poștale sincronizate cu propriul dvs. cont Twenty. Trimiterea din căsuțele poștale ale altor membri ai echipei (de ex., emailul proprietarului contului) este pe roadmap.
+**Din lista de la** sunt afișate cutiile poștale conectate la propriul tău cont de douăzeci de persoane. Pentru a trimite de la cutia poștală a unui coechipier, setează **De la** la o variabilă a spațiului de lucru (de exemplu, proprietarul inregistrarii): fluxul de lucru foloseste primul cont conectat al membrului care poate trimite email, si esueaza daca nu au nimic.
 </Note>
 
 Pentru toți pașii următori, puteți face referire la variabile din pașii anteriori pentru personalizare.
 
-* Introduceți adresa de email a destinatarului.
-
-<Note>
-În acest moment este posibil un singur destinatar.
-</Note>
-
+* Introduceți adresele de e-mail ale destinatarului în \*\*\*\*, separate prin virgule. Folosește **Opțiuni avansate** pentru a adăuga **CC**, **BCC**, sau **Răspuns la**.
 * Setați linia de subiect.
 * Compuneți corpul mesajului. Aveţi posibilitatea să formataţi link-uri, să creaţi liste numerotate, liste de puncte de liniuţă, şi să adăugaţi ataşamente.
 
@@ -239,9 +234,13 @@ Adăugarea semnăturilor HTML nu este posibilă în acest moment.
 
 ### Ciornă de email
 
-Creează un e-mail ciornă în loc să îl trimită. Aceeași configurare ca pentru Trimitere e-mail, dar mesajul este salvat în folderul Ciorne al căsuței poștale conectate pentru revizuire și trimitere manuală, în loc să fie trimis automat.
+Creează o schiță de e-mail în loc să o trimiți. Aceeași configurație ca Trimite e-mail, dar mesajul este salvat în dosarul de ciorne al cutiei poștale conectate pentru revizuire manuală și trimitere, în loc să iasă automat.
 
-**Configurare**: Aceleași câmpuri ca pentru [Trimitere e-mail](#send-email) — contul expeditorului, destinatarul, subiectul și conținutul.
+**Configurare**: Aceleași câmpuri ca [Trimite e-mail](#send-email) - contul expeditorului, subiectului și corpului.
+
+<Note>
+Ciornele au nevoie de acces suplimentar la Google sau Microsoft mailbox. Dacă pasul arată **Permisiunea de e-mail lipsă**, apăsați **Reauthorize** pentru a o acorda.
+</Note>
 
 **Caz de utilizare**: e-mailuri generate de AI sau de fluxuri de lucru, pe care doriți ca o persoană să le revizuiască înainte de a fi trimise.
 
@@ -272,7 +271,7 @@ Deschide un formular pentru persoana care inițiază fluxul de lucru, pentru a c
 **Configurare**:
 
 * Configurați câmpurile pe care utilizatorii vor fi solicitați să le completeze. Pentru fiecare câmp, alegeți
-  * un tip dintre text, număr, dată, o anumită înregistrare, un câmp select. Câmpurile din toate obiectele sunt disponibile pentru selecţie.
+  * un tip de text, număr, data, o anumită înregistrare, un câmp selectat sau multiselectat. (Automatic Translation) Câmpurile din toate obiectele sunt disponibile pentru selecţie.
   * o etichetă
   * o valoare implicită la `Placeholder` (opțional)
 * Editați titlul formularului
@@ -299,7 +298,7 @@ Câmpurile nu pot fi făcute obligatorii.
 
 Rulați JavaScript personalizat în cadrul fluxului dumneavoastră de lucru.
 
-În fundal, fiecare acțiune de cod este susținută de propria **funcție logică** — o funcție TypeScript pe server, care rulează pe platforma Twenty. Când adaugi o acțiune de cod, Twenty creează o funcție logică dedicată pentru acel pas și îi afișează editorul inline, astfel încât codul pe care îl scrii rămâne asociat cu workflow-ul.
+În spatele scenelor, fiecare acțiune de cod rulează pe **funcția logică** rulată: pe server-side TypeScript care rulează pe platforma 20. Codul pe care îl scrii în editorul inline este stocat în pasul în sine, deci trăiește cu fluxul de lucru.
 
 **Configurare**:
 
@@ -365,8 +364,8 @@ Rulează un agent AI în cadrul fluxului dvs. de lucru pentru a efectua sarcini 
 
 **Configurare**:
 
-* **Agent**: Selectați un agent AI existent sau folosiți agentul implicit
-* **Prompt**: Scrieți instrucțiunea pentru agentul AI
+* **Generează** (sub **AI** în lista de acțiune): alege modelul, scrie **Prompt**, și setează ce poate accesa pasul în fila **Permisiuni**
+* Sau alegeți unul dintre agenții dumneavoastră (sub **Agenții**): agentul setează instrucțiunile, modelul și permisiunile și scrieți **Prompt**
 * Faceți referire la variabile din pașii anteriori în prompt
 
 **Ce pot face agenții AI**:
@@ -384,7 +383,7 @@ Acțiunile agentului AI consumă credite ale fluxului de lucru în funcție de m
 </Note>
 
 <Note>
-Agenții AI respectă permisiunile bazate pe roluri. Puteți atribui roluri specifice agenților în **Settings → Members → Roles** pentru a controla la ce date pot avea acces. Consultați [Permisiuni](/ro/user-guide/permissions-access/capabilities/permissions) pentru detalii.
+Pașii AI respectă permisiunile. Un pas **Generate** poate accesa doar ceea ce acordă fila **Permisiuni**; un agent se execută cu rolul agentului său. Consultați [Permisiuni](/ro/user-guide/permissions-access/capabilities/permissions) pentru detalii.
 </Note>
 
 ### Clasificare

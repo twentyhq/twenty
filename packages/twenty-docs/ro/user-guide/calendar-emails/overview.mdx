@@ -8,34 +8,34 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 ## Opțiuni de Conexiune
 
+<Note>Conturile sunt gestionate sub **Setări → Preferințe aplicații**. Această pagină apare doar în cazul în care rolul dumneavoastră are permisiunea **Utilizatorului**.</Note>
+
 ### Cont Google (Gmail & Calendar Google)
 
-1. Mergeți la **Setări → Conturi**
-2. Faceți clic pe **Adăugați cont**
-3. Selectați **Continuați cu Google**
-4. Autorizați Twenty să acceseze Gmail și Calendarul Google
-5. Configurați setările de sincronizare a e-mailului (vizibilitate, creare automată) → faceți clic pe **Următorul**
-6. Configurați setările de sincronizare ale calendarului (vizibilitate, creare automată) → faceți clic pe **Adăugați cont**
-7. E-mailurile și evenimentele dvs. din calendar vor începe să se sincronizeze automat
+1. Mergeți la **Setări → Preferințe aplicații** și deschideți fila **Conturi**
+2. Faceți clic pe **Conectare cu Google**. Dacă aveți deja un cont conectat, deschideți **Gmail și Calendar** în fila **Apps** și faceți clic pe **Conectare cu Google**, sau **Adăugare cont** dacă un cont Google este deja conectat
+3. Autorizați Twenty să acceseze Gmail și Calendarul Google
+4. Configurați setările de sincronizare a e-mailului (vizibilitate, creare automată) → faceți clic pe **Următorul**
+5. Configurați setările de sincronizare a calendarului (visibilitate, auto-creare) → click **Instalare**
+6. E-mailurile și evenimentele dvs. din calendar vor începe să se sincronizeze automat
 
 ### Cont Microsoft (Outlook & Calendar Microsoft)
 
-1. Mergeți la **Setări → Conturi**
-2. Faceți clic pe **Adăugați cont**
-3. Selectați **Continuați cu Microsoft**
-4. Autorizați Twenty să acceseze Outlook și Calendarul Microsoft
-5. Configurați setările de sincronizare a e-mailului (vizibilitate, creare automată) → faceți clic pe **Următorul**
-6. Configurați setările de sincronizare ale calendarului (vizibilitate, creare automată) → faceți clic pe **Adăugați cont**
-7. E-mailurile și evenimentele dvs. din calendar vor începe să se sincronizeze automat
+1. Mergeți la **Setări → Preferințe aplicații** și deschideți fila **Conturi**
+2. Apasă **Conectează-te cu Microsoft**. Dacă ai deja un cont conectat, deschide **Outlook** în fila **Apps** și apasă **Conectează-te cu Microsoft**, sau **Adaugă cont** dacă un cont Microsoft este deja conectat
+3. Autorizați Twenty să acceseze Outlook și Calendarul Microsoft
+4. Configurați setările de sincronizare a e-mailului (vizibilitate, creare automată) → faceți clic pe **Următorul**
+5. Configurați setările de sincronizare a calendarului (visibilitate, auto-creare) → click **Instalare**
+6. E-mailurile și evenimentele dvs. din calendar vor începe să se sincronizeze automat
 
 ### Configurarea IMAP/SMTP/CalDAV (Alți Furnizori)
 
 Pentru alți furnizori de e-mail și calendar:
 
-1. Mergeți la **Setări → Conturi**
+1. Mergeți la **Setări → Preferințe aplicații**, deschide fila **Conturile** și apasă pe **Conectare prin IMAP/SMTP** (sau deschide **IMAP** în fila **Aplicații** și apasă **Conectează-te prin IMAP/SMTP**, sau **Adăugare cont** dacă un cont IMAP este deja conectat)
 2. Configurați setările IMAP pentru a sincroniza e-mailurile primite și setările SMTP pentru a trimite e-mailuri
-3. Configurați setările CalDAV pentru calendar
-4. Testați conexiunea
+3. Configurați setările CalDAV pentru calendar. Puteți configura orice combinație a celor trei
+4. Faceți clic pe **Salvează**. Douăzeci de teste conexiunea înainte de a o salva
 
 <Note>
 **Autogăzduire pe o rețea internă**: În mod implicit, Twenty refuză conexiunile de ieșire către adrese IP private/interne (protecție SSRF). Dacă serverul dvs. de e-mail, calendar sau furnizor de identitate rulează pe o adresă IP locală/privată (de ex. un server on-premise într-o rețea LAN), conexiunile către acesta vor fi blocate. Pentru a le permite, enumerați numele de gazdă sau adresele IP literale în următoarea variabilă de mediu de pe server:
@@ -63,15 +63,15 @@ Numai căsuțele poștale adevărate pot fi conectate (de exemplu, support@domai
 
 Alegeți diferite niveluri de vizibilitate pentru e-mailurile dvs:
 
-* **Doar Metadate**: Partajați doar informații de bază (expeditor, destinatar, dată, oră)
-* **Subiect și Metadate**: Partajați linia de subiect împreună cu metadatele
-* **Toate Conținutul E-mailului**: Partajați întregul conținut al e-mailului, inclusiv atașamentele
+* **Metadata**: Împărtășește doar informațiile de bază (participanți și marca de timp)
+* **Subiect și metadate**: Partajează linia subiectului împreună cu metadate
+* **Totul e tot**: Distribuie subiectul, corpul si atasamentele
 
 ### Creare Automată de Contacte
 
-* **Dezactivat**: Fără creare automată de contacte
-* **Pentru mesaje trimise și primite**: Creați contacte pentru toate interacțiunile externe prin e-mail
-* **Doar pentru mesajele trimise**: Creați contacte numai pentru e-mailurile pe care le trimiteți
+* **Trimis și recepționat**: Creați contacte pentru persoanele pe care le-ați trimis e-mailuri către și primite de la
+* **Trimis**: Creează contacte numai pentru persoanele pe care le-ai trimis e-mailuri către
+* **Nimic**: Fără creare automată de contacte
 * **Notă**: Implicit, e-mailurile interne (când toți participanții folosesc același domeniu) nu sunt sincronizate pentru a proteja confidențialitatea
 
 <Note>Când este activată, contactele sunt asociate automat cu înregistrările companiei lor, pe baza domeniului lor de e-mail. Dacă compania nu există încă, Twenty o creează pentru dvs.</Note>
@@ -88,12 +88,12 @@ Aceasta este o setare la nivel de spațiu de lucru (utilă pentru universități
 
 Controlați care foldere de e-mail se sincronizează cu Twenty:
 
-1. Accesați **Setări → Conturi** și selectați contul dvs. de e-mail conectat
-2. Alegeți ce dosare să sincronizați:
-   * **Inbox**: E-mailurile primare primite
-   * **Trimise**: E-mailurile trimise de dvs
-   * **Dosare Personalizate**: Orice dosare specifice pe care doriți să le includeți
-   * **Excludeți Dosare**: Săriți dosare precum Spam, Coș de gunoi sau dosare personale
+1. Mergeți la **Settings → Apps preferences**, deschideți fila **Account** și selectați contul de e-mail conectat
+2. În fila **Emails**, sub **Import**, alege:
+   * **Toată treaba**: Importați toate e-mailurile
+   * **Câteva dosare**: Importă doar folderele sau etichetele pe care le selectați, cum ar fi Inbox, Trimis sau foldere personalizate
+
+Dosarele de gunoi și spam (Junk) nu sunt niciodată importate.
 
 Acest lucru vă oferă control precis asupra a ceea ce apare în CRM-ul dvs. fără a sincroniza totul.
 
@@ -101,7 +101,7 @@ Acest lucru vă oferă control precis asupra a ceea ce apare în CRM-ul dvs. fă
 
 * **E-mailuri Externe**: Toate e-mailurile cu contacte externe din dosarele selectate
 * **E-mailuri Interne**: Nu sunt sincronizate în mod implicit (e-mailurile de același domeniu rămân private). Activați **Sincronizați e-mailurile interne** din **Setări → Comunicare** pentru a le include în întregul spațiu de lucru.
-* **Atașamente**: Va veni în H1 2026
+* **Atașament**: Importat cu fiecare e-mail și afișat în temă
 
 **Notă**: Nu oferim o adresă de e-mail CC pentru sincronizarea selectivă. În schimb, utilizați funcția Dosar Mesaje de mai sus pentru a obține același nivel de control asupra sincronizării e-mailurilor cu Twenty.
 
@@ -116,15 +116,15 @@ Alegeți ce va fi vizibil pentru alți utilizatori din workspace-ul dvs:
 
 ### Creare Automată de Contacte pentru Întâlniri
 
-* **Da**: Creați automat contacte pentru participanți la întâlniri care nu sunt în CRM-ul dvs
-* **Nu**: Legați doar întâlnirile de contacte existente
+* **Creare automată** : Creare automată a contactelor pentru întrunirea participanților care nu sunt în CRM
+* **Creare automată** oprită: Doar întâlniri de legătură cu contactele existente
 
 <Note>Când este activată, contactele sunt asociate automat cu înregistrările companiei lor, pe baza domeniului lor de e-mail. Dacă compania nu există încă, Twenty o creează pentru dvs.</Note>
 
 ### Controlează ce evenimente sunt sincronizate
 
-* **Import Întâlniri**: Importați automat evenimente din calendar
-* **Legare de Contacte**: Legați întâlnirile de fișele Persoanelor și Companiilor
+* **Sincronizare calendar**: Pauză sau reia importul de evenimente din acest cont
+* **Exclude evenimente private**: Nu importa evenimente marcate ca private
 
 **Ce se Sincronizează:**
 
