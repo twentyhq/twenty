@@ -3,6 +3,7 @@ import dgram from 'node:dgram';
 import dns from 'node:dns';
 import { syncBuiltinESMExports } from 'node:module';
 import net from 'node:net';
+import { promisify } from 'node:util';
 
 // Captured at load: the bundle shares this realm and could otherwise rewrite them.
 const { apply, defineProperty } = Reflect;
@@ -208,7 +209,7 @@ const install = () => {
       },
   );
 
-  guardProperty(
+  const guardedPromisesLookup = guardProperty(
     dns.promises,
     'lookup',
     (getLookup) =>
@@ -220,6 +221,12 @@ const install = () => {
         return apply(getLookup(), this, lookupArguments);
       },
   );
+
+  // Node's private metadata makes promisify(dns.lookup) resolve to { address, family };
+  // the wrapper lacks it, so point promisify at the guarded promise version instead.
+  defineProperty(guardedLookup, promisify.custom, {
+    value: guardedPromisesLookup,
+  });
 
   guardProperty(
     net.Socket.prototype,

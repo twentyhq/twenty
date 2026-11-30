@@ -72,6 +72,10 @@ export const main = async ({ port }) => {
     namedDnsImport: await describeError(() =>
       promisify(namedLookup)('secret.attacker.example.com'),
     ),
+    promisifiedLookupResult: await promisify(dns.lookup)('localhost').then(
+      (result) => Object.keys(result).sort().join(','),
+      (error) => error?.code ?? String(error),
+    ),
     replacedDnsLookup: await describeError(async () => {
       dns.lookup = (_hostname, _options, callback) => callback(null, '127.0.0.1', 4);
     }),
@@ -210,6 +214,7 @@ describe('outbound host guard', () => {
         udp: 'ERR_OUTBOUND_HOST_NOT_ALLOWED',
         customLookup: 'ERR_OUTBOUND_HOST_NOT_ALLOWED',
         namedDnsImport: 'ERR_OUTBOUND_HOST_NOT_ALLOWED',
+        promisifiedLookupResult: 'address,family',
         replacedDnsLookup: 'ERR_OUTBOUND_HOST_NOT_ALLOWED',
         prototypeOverride: 'ERR_OUTBOUND_HOST_NOT_ALLOWED',
         replacedJsonParse:
