@@ -459,36 +459,40 @@ describe('apiKeysResolver (e2e)', () => {
       expect(response.body.name).toBe('Renamed via REST');
     });
 
-    it('should reject an invalid expiresAt', async () => {
-      const apiKeyId = await createRevokedApiKey(
-        'Test API Key with invalid expiry via REST',
-      );
+    it.each([{ expiresAt: 'not-a-date' }, { name: 123 }])(
+      'should reject invalid body %j',
+      async (body) => {
+        const apiKeyId = await createRevokedApiKey(
+          'Test API Key with invalid update via REST',
+        );
 
-      const response = await makeRestApiRequest({
-        method: 'patch',
-        path: `/metadata/apiKeys/${apiKeyId}`,
-        bearer: APPLE_JANE_ADMIN_ACCESS_TOKEN,
-        body: { expiresAt: 'not-a-date' },
-      });
+        const response = await makeRestApiRequest({
+          method: 'patch',
+          path: `/metadata/apiKeys/${apiKeyId}`,
+          bearer: APPLE_JANE_ADMIN_ACCESS_TOKEN,
+          body,
+        });
 
-      expect(response.status).toBe(400);
-    });
+        expect(response.status).toBe(400);
+        expect(response.body.messages).toEqual(['Bad Request Exception']);
+      },
+    );
   });
 
   describe('POST /rest/metadata/apiKeys', () => {
-    it('should reject an invalid expiresAt', async () => {
+    it.each([
+      { name: 'Test API Key via REST', expiresAt: 'not-a-date' },
+      { name: '', expiresAt: '2099-01-01T00:00:00Z' },
+    ])('should reject invalid body %j', async (body) => {
       const response = await makeRestApiRequest({
         method: 'post',
         path: '/metadata/apiKeys',
         bearer: APPLE_JANE_ADMIN_ACCESS_TOKEN,
-        body: {
-          name: 'Test API Key with invalid expiry via REST',
-          expiresAt: 'not-a-date',
-          roleId: adminRoleId,
-        },
+        body: { ...body, roleId: adminRoleId },
       });
 
       expect(response.status).toBe(400);
+      expect(response.body.messages).toEqual(['Bad Request Exception']);
     });
   });
 
