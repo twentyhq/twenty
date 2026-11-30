@@ -3,7 +3,7 @@ import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useNavigate } from 'react-router-dom';
 import { AppPath } from 'twenty-shared/types';
-import { getAppPath, isDefined } from 'twenty-shared/utils';
+import { getAppPath, isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { IconArrowUpRight } from 'twenty-ui/icon';
 import { useIcons } from 'twenty-ui/icon/provider';
 import { Button } from 'twenty-ui/primitives/input';
@@ -15,6 +15,7 @@ import { getAiChatMessageText } from '@/ai-chat/messages/utils/getAiChatMessageT
 import { aiChatThreadMessageFamilySelector } from '@/ai-chat/states/selectors/aiChatThreadMessageFamilySelector';
 import { ChatReferenceChip } from '@/ai-chat/message-content/components/ChatReferenceChip';
 import { LogConsoleRecordChangeFields } from '@/log-console/components/LogConsoleRecordChangeFields';
+import { getLogConsoleRecordChangeFieldDiffs } from '@/log-console/utils/getLogConsoleRecordChangeFieldDiffs';
 import { objectMetadataItemsByNameSingularMapSelector } from '@/object-metadata/states/objectMetadataItemsByNameSingularMapSelector';
 import { CORE_AGENT_SHOW_PAGE_TABS } from '@/object-core/agents/constants/CoreAgentShowPageTabs';
 import { SidePanelList } from '@/side-panel/components/SidePanelList';
@@ -35,6 +36,12 @@ const StyledContainer = styled.div`
 const StyledListContainer = styled.div`
   flex: 1;
   min-height: 0;
+`;
+
+const StyledRecordChanges = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: ${themeCssVariables.spacing[2]};
 `;
 
 const StyledContent = styled.div`
@@ -90,19 +97,31 @@ export const SidePanelAiChatPromptDetailsPageContent = ({
   const eventAction = isDatabaseEvent
     ? splitWorkflowTriggerEventName(triggerDetails.eventName).event
     : undefined;
-  const recordChanges = records.flatMap((record) => {
-    const logEvent = getAgentTriggerRecordLogEvent({
-      eventAction,
-      hasDiff: isDefined(record.diff),
-    });
-
-    return isDefined(logEvent) ? [{ record, logEvent }] : [];
-  });
   const objectMetadataItem = isDatabaseEvent
     ? objectMetadataItemsByNameSingularMap.get(
         triggerDetails.objectNameSingular,
       )
     : undefined;
+  const recordChanges = !isDefined(objectMetadataItem)
+    ? []
+    : records.flatMap((record) => {
+        const logEvent = getAgentTriggerRecordLogEvent({
+          eventAction,
+          hasDiff: isDefined(record.diff),
+        });
+
+        if (!isDefined(logEvent)) {
+          return [];
+        }
+
+        const { before, after, diff } = record;
+        const entry = { event: logEvent, properties: { before, after, diff } };
+        const hasVisibleChanges = isNonEmptyArray(
+          getLogConsoleRecordChangeFieldDiffs({ entry, objectMetadataItem }),
+        );
+
+        return hasVisibleChanges ? [{ record, entry }] : [];
+      });
 
   const handleEditTrigger = () => {
     closeSidePanelMenu();
@@ -120,36 +139,39 @@ export const SidePanelAiChatPromptDetailsPageContent = ({
         <SidePanelList selectableItemIds={[]}>
           <StyledContent>
             {isDefined(objectMetadataItem) &&
-              recordChanges.map(
-                ({
-                  record: { recordId, displayName, before, after, diff },
-                  logEvent,
-                }) => (
-                  <LogConsoleRecordChangeFields
-                    key={recordId}
-                    entry={{
-                      event: logEvent,
-                      properties: { before, after, diff },
-                    }}
-                    objectMetadataItem={objectMetadataItem}
-                    leadingRow={
-                      <DetailFieldRow
-                        Icon={getIcon(objectMetadataItem.icon)}
-                        label={objectMetadataItem.labelSingular}
-                      >
-                        <ChatReferenceChip
-                          reference={{
-                            kind: 'record',
-                            objectNameSingular: objectMetadataItem.nameSingular,
-                            recordId,
-                            displayName,
-                          }}
-                        />
-                      </DetailFieldRow>
-                    }
-                    shouldShowPreviousValues
-                  />
-                ),
+              isNonEmptyArray(recordChanges) && (
+                <StyledRecordChanges>
+                  {recordChanges.map(
+                    ({ record: { recordId, displayName }, entry }, index) => (
+                      <LogConsoleRecordChangeFields
+                        key={recordId}
+                        entry={entry}
+                        objectMetadataItem={objectMetadataItem}
+                        isTitleShown={
+                          index === 0 ||
+                          recordChanges[index - 1].entry.event !== entry.event
+                        }
+                        leadingRow={
+                          <DetailFieldRow
+                            Icon={getIcon(objectMetadataItem.icon)}
+                            label={objectMetadataItem.labelSingular}
+                          >
+                            <ChatReferenceChip
+                              reference={{
+                                kind: 'record',
+                                objectNameSingular:
+                                  objectMetadataItem.nameSingular,
+                                recordId,
+                                displayName,
+                              }}
+                            />
+                          </DetailFieldRow>
+                        }
+                        shouldShowPreviousValues
+                      />
+                    ),
+                  )}
+                </StyledRecordChanges>
               )}
             {isNonEmptyString(triggerDetails.instructions) && (
               <DetailMessageCard

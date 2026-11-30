@@ -35,6 +35,7 @@ type LogConsoleRecordChangeFieldsProps = {
   objectMetadataItem: EnrichedObjectMetadataItem;
   leadingRow?: ReactNode;
   emptyDescription?: string;
+  isTitleShown?: boolean;
   shouldShowPreviousValues?: boolean;
 };
 
@@ -43,6 +44,7 @@ export const LogConsoleRecordChangeFields = ({
   objectMetadataItem,
   leadingRow,
   emptyDescription,
+  isTitleShown = true,
   shouldShowPreviousValues = false,
 }: LogConsoleRecordChangeFieldsProps) => {
   const { t } = useLingui();
@@ -66,10 +68,14 @@ export const LogConsoleRecordChangeFields = ({
 
   return (
     <Section.Root>
-      <Section.Header
-        title={t(action.valuesTitle)}
-        description={isNonEmptyArray(fieldDiffs) ? undefined : emptyDescription}
-      />
+      {isTitleShown && (
+        <Section.Header
+          title={t(action.valuesTitle)}
+          description={
+            isNonEmptyArray(fieldDiffs) ? undefined : emptyDescription
+          }
+        />
+      )}
       {isNonEmptyArray(fieldDiffs) && (
         <DetailFieldsCard>
           {leadingRow}
