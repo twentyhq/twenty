@@ -17,7 +17,6 @@ import {
 const getTimestamp = (value: ConflictingFieldValue): number =>
   isDate(value) ? value.getTime() : Date.parse(String(value));
 
-// The ORM returns DATE_TIME values as Date while request values are ISO strings
 const areConflictingFieldValuesEqual = (
   existingValue: ConflictingFieldValue,
   requestValue: ConflictingFieldValue,
