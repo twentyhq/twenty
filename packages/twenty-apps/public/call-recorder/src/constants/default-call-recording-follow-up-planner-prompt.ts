@@ -26,5 +26,6 @@ export const DEFAULT_CALL_RECORDING_FOLLOW_UP_PLANNER_PROMPT = [
   '  and a plain text body that recaps what was agreed and the next steps.',
   '- "summary" says in one sentence what approving the action does, for',
   '  example "Send the follow-up to Ana and Sam".',
-  '- Propose fewer, better actions. Leave out anything uncertain.',
+  '- Propose fewer, better actions, at most 10 per owner: the inbox shows no',
+  '  more. Leave out anything uncertain.',
 ].join('\n');

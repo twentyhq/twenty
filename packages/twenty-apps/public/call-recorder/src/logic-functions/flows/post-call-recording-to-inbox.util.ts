@@ -140,6 +140,7 @@ export const postCallRecordingToInbox = async ({
         workspaceMemberId,
         calendarEvent,
         summaryMarkdown,
+        followUpProposals: [],
       }),
   });
   const recordingReadyResult = isNonEmptyArray(recordingReadyWorkspaceMemberIds)
