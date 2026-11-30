@@ -1,8 +1,10 @@
 import { msg } from '@lingui/core/macro';
 import { Injectable } from '@nestjs/common';
+import { WIDGET_TYPE_TO_RELATION_FIELD_NAME } from 'twenty-shared/constants';
 import {
   PageLayoutType,
   type PageLayoutWidgetPosition,
+  WidgetType,
 } from 'twenty-shared/types';
 import {
   isDefined,
@@ -73,7 +75,8 @@ export class PageLayoutToolService {
           context,
         });
       case WidgetConfigurationType.TASKS:
-        return this.assertTasksWidgetAvailableOnPageLayoutOrThrow({
+        return this.assertRecordPageHasWidgetRelationFieldOrThrow({
+          widgetType: WidgetType.TASKS,
           pageLayoutTabId,
           position,
           workspaceId: context.workspaceId,
@@ -116,11 +119,13 @@ export class PageLayoutToolService {
     });
   }
 
-  private async assertTasksWidgetAvailableOnPageLayoutOrThrow({
+  private async assertRecordPageHasWidgetRelationFieldOrThrow({
+    widgetType,
     pageLayoutTabId,
     position,
     workspaceId,
   }: {
+    widgetType: WidgetType;
     pageLayoutTabId: string;
     position?: PageLayoutWidgetPosition;
     workspaceId: string;
@@ -131,25 +136,28 @@ export class PageLayoutToolService {
       workspaceId,
     });
 
+    const relationFieldName = WIDGET_TYPE_TO_RELATION_FIELD_NAME[widgetType];
+
     const { fieldIdByObjectIdAndName } =
       await this.computePageLayoutIdentifierMaps({ workspaceId });
 
-    const hasTaskTargets =
+    const hasRelationField =
       pageLayout.type === PageLayoutType.RECORD_PAGE &&
       isDefined(pageLayout.objectMetadataId) &&
+      isDefined(relationFieldName) &&
       fieldIdByObjectIdAndName.has(
         buildFieldByObjectIdAndNameKey(
           pageLayout.objectMetadataId,
-          'taskTargets',
+          relationFieldName,
         ),
       );
 
-    if (!hasTaskTargets) {
+    if (!hasRelationField) {
       throw new PageLayoutWidgetException(
-        'TASKS widgets only go on record pages of objects with a taskTargets relation',
+        `${widgetType} widgets only go on record pages of objects with a ${relationFieldName} relation`,
         PageLayoutWidgetExceptionCode.INVALID_PAGE_LAYOUT_WIDGET_DATA,
         {
-          userFriendlyMessage: msg`Tasks widgets can only be added to record pages of objects that have tasks.`,
+          userFriendlyMessage: msg`This widget can only be added to record pages of objects it applies to.`,
         },
       );
     }
