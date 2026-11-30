@@ -381,7 +381,9 @@ export const SearchWithMatchingItems: Story = {
     expect(await canvas.findByText('Delete')).toBeVisible();
     await waitFor(() => {
       expect(canvas.queryByText('No results found')).not.toBeInTheDocument();
-      expect(canvas.queryByText('Search records')).not.toBeInTheDocument();
+      expect(
+        canvas.queryByRole('button', { name: 'Search records' }),
+      ).not.toBeInTheDocument();
     });
   },
 };
@@ -415,7 +417,9 @@ export const SearchWithoutMatchingItemsAndWithFallback: Story = {
     const canvas = within(canvasElement);
 
     expect(await canvas.findByText('No records found')).toBeVisible();
-    expect(canvas.queryByText('Search records')).not.toBeInTheDocument();
+    expect(
+      canvas.queryByRole('button', { name: 'Search records' }),
+    ).not.toBeInTheDocument();
   },
 };
 
@@ -434,7 +438,9 @@ export const SearchWithoutMatchingItemsOffersAskAi: Story = {
     expect(await canvas.findByText('“mike”')).toBeVisible();
     expect(canvas.getAllByText('Ask AI')).toHaveLength(2);
     expect(await canvas.findByText('No records found')).toBeVisible();
-    expect(canvas.queryByText('Search records')).not.toBeInTheDocument();
+    expect(
+      canvas.queryByRole('button', { name: 'Search records' }),
+    ).not.toBeInTheDocument();
   },
 };
 
@@ -566,7 +572,9 @@ export const CollapseSidebar: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    expect(canvas.queryByText('Search records')).not.toBeInTheDocument();
+    expect(
+      canvas.queryByRole('button', { name: 'Search records' }),
+    ).not.toBeInTheDocument();
     await userEvent.click(await canvas.findByText('Collapse sidebar'));
 
     expect(jotaiStore.get(isNavigationDrawerExpandedState.atom)).toBe(false);
@@ -607,7 +615,9 @@ export const SearchSidebar: Story = {
     const canvas = within(canvasElement);
 
     expect(await canvas.findByText('Collapse sidebar')).toBeVisible();
-    expect(canvas.queryByText('Search records')).not.toBeInTheDocument();
+    expect(
+      canvas.queryByRole('button', { name: 'Search records' }),
+    ).not.toBeInTheDocument();
     expect(canvas.queryByText('No results found')).not.toBeInTheDocument();
   },
 };
@@ -670,7 +680,9 @@ export const CopyLinkToPage: Story = {
     ).mockResolvedValue();
 
     try {
-      expect(canvas.queryByText('Search records')).not.toBeInTheDocument();
+      expect(
+        canvas.queryByRole('button', { name: 'Search records' }),
+      ).not.toBeInTheDocument();
       await userEvent.click(await canvas.findByText('Copy link to page'));
 
       expect(writeText).toHaveBeenCalledWith(window.location.href);
@@ -732,7 +744,9 @@ const createThemeStory = (colorScheme: ColorScheme, label: string): Story => {
     play: async ({ canvasElement }) => {
       const canvas = within(canvasElement);
 
-      expect(canvas.queryByText('Search records')).not.toBeInTheDocument();
+      expect(
+        canvas.queryByRole('button', { name: 'Search records' }),
+      ).not.toBeInTheDocument();
       await userEvent.click(await canvas.findByText(label));
 
       await waitFor(() => {
