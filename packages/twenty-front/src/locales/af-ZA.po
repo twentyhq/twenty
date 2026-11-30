@@ -13815,7 +13815,7 @@ msgstr "Kon nie faktureringsplanne laai nie"
 
 #. js-lingui-id: mvgFp1
 #. placeholder {0}: error.message
-#: src/modules/front-components/components/FrontComponentRenderer.tsx
+#: src/modules/front-components/components/FrontComponentRendererContent.tsx
 msgid "Failed to load front component: {0}"
 msgstr "Kon nie frontkomponent laai nie: {0}"
 

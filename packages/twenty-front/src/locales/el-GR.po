@@ -13815,7 +13815,7 @@ msgstr "Αποτυχία φόρτωσης πλάνων χρέωσης"
 
 #. js-lingui-id: mvgFp1
 #. placeholder {0}: error.message
-#: src/modules/front-components/components/FrontComponentRenderer.tsx
+#: src/modules/front-components/components/FrontComponentRendererContent.tsx
 msgid "Failed to load front component: {0}"
 msgstr "Αποτυχία φόρτωσης στοιχείου διεπαφής: {0}"
 
