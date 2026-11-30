@@ -72,9 +72,25 @@ export const buildRecomputeRecordAccessGroupIdsQuery = ({
         AND ${alias}.${accessGroupIdsColumn} IS DISTINCT FROM "recomputed"."accessGroupIds"
       RETURNING ${alias}."id"`;
 
+  const parameters = Object.assign(
+    { recordIds },
+    ...recordAccessGroupSQLConditions.map(
+      ({ sqlCondition }) => sqlCondition?.parameters ?? {},
+    ),
+    ...accessGroupValueLookupIdsSQLConditions.map(
+      ({ parameters }) => parameters,
+    ),
+    ...relatedRecordPathAccessGroupIdsExpressions.map(
+      ({ parameters }) => parameters,
+    ),
+  );
+
+  if (!isSkippingLockedRecords) {
+    return { sql: `${updateSql}, FALSE AS "isSkipped"`, parameters };
+  }
+
   return {
-    sql: isSkippingLockedRecords
-      ? `WITH "lockedRecord" AS (
+    sql: `WITH "lockedRecord" AS (
         SELECT "id" FROM ${tableExpression}
         WHERE "id" = ANY(:recordIds)
         ORDER BY "id"
@@ -86,19 +102,7 @@ export const buildRecomputeRecordAccessGroupIdsQuery = ({
       UNION ALL
       SELECT "id", TRUE AS "isSkipped" FROM ${tableExpression}
       WHERE "id" = ANY(:recordIds)
-        AND "id" NOT IN (SELECT "id" FROM "lockedRecord")`
-      : `${updateSql}, FALSE AS "isSkipped"`,
-    parameters: Object.assign(
-      { recordIds },
-      ...recordAccessGroupSQLConditions.map(
-        ({ sqlCondition }) => sqlCondition?.parameters ?? {},
-      ),
-      ...accessGroupValueLookupIdsSQLConditions.map(
-        ({ parameters }) => parameters,
-      ),
-      ...relatedRecordPathAccessGroupIdsExpressions.map(
-        ({ parameters }) => parameters,
-      ),
-    ),
+        AND "id" NOT IN (SELECT "id" FROM "lockedRecord")`,
+    parameters,
   };
 };
