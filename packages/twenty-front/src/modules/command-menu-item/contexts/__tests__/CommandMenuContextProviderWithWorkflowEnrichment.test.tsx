@@ -20,12 +20,12 @@ import {
   type WorkflowTrigger,
   type WorkflowVersionStatus,
 } from '@/workflow/types/Workflow';
-import { mockedCommandMenuItems } from '~/testing/mock-data/generated/metadata/command-menu-items/mock-command-menu-items-data';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import {
   EngineComponentKey,
   CommandMenuItemAvailabilityType,
 } from '~/generated-metadata/graphql';
+import { mockedCommandMenuItems } from '~/testing/mock-data/generated/metadata/command-menu-items/mock-command-menu-items-data';
 
 jest.mock(
   '@/command-menu-item/hooks/useGlobalRecordCreationCommandMenuItems',

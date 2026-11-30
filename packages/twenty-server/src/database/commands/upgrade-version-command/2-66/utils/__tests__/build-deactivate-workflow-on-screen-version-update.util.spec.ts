@@ -10,6 +10,8 @@ const DEACTIVATE_WORKFLOW_UNIVERSAL_IDENTIFIER =
   STANDARD_COMMAND_MENU_ITEMS.deactivateWorkflow.universalIdentifier;
 const PREVIOUS_EXPRESSION =
   'numberOfSelectedRecords == 1 and (everyEquals(selectedRecords, "currentVersion.status", "ACTIVE") or includesEvery(selectedRecords, "statuses", "ACTIVE")) and noneDefined(selectedRecords, "deletedAt") and noneEquals(selectedRecords, "recordPermissions.canUpdate", false)';
+const NEXT_EXPRESSION =
+  'numberOfSelectedRecords == 1 and ((pageType == "RECORD_PAGE" and everyEquals(selectedRecords, "currentVersion.status", "ACTIVE")) or (pageType != "RECORD_PAGE" and includesEvery(selectedRecords, "statuses", "ACTIVE"))) and noneDefined(selectedRecords, "deletedAt") and noneEquals(selectedRecords, "recordPermissions.canUpdate", false)';
 
 const { allFlatEntityMaps } = computeTwentyStandardApplicationAllFlatEntityMaps(
   {
@@ -43,29 +45,20 @@ const buildUpdate = (deactivateWorkflow: FlatCommandMenuItem) =>
   });
 
 describe('buildDeactivateWorkflowOnScreenVersionUpdate', () => {
-  it('moves the previous standard expression to the standard definition', () => {
+  it('offers Deactivate on the record page only for the version on screen', () => {
     const deactivateWorkflow = buildDeactivateWorkflow(PREVIOUS_EXPRESSION);
 
     expect(buildUpdate(deactivateWorkflow)).toEqual([
       {
         ...deactivateWorkflow,
-        conditionalAvailabilityExpression:
-          STANDARD_COMMAND_MENU_ITEMS.deactivateWorkflow
-            .conditionalAvailabilityExpression,
+        conditionalAvailabilityExpression: NEXT_EXPRESSION,
         updatedAt: NOW,
       },
     ]);
   });
 
   it('skips items already migrated or carrying a customised expression', () => {
-    expect(
-      buildUpdate(
-        buildDeactivateWorkflow(
-          STANDARD_COMMAND_MENU_ITEMS.deactivateWorkflow
-            .conditionalAvailabilityExpression,
-        ),
-      ),
-    ).toEqual([]);
+    expect(buildUpdate(buildDeactivateWorkflow(NEXT_EXPRESSION))).toEqual([]);
     expect(buildUpdate(buildDeactivateWorkflow('isInSidePanel'))).toEqual([]);
   });
 
