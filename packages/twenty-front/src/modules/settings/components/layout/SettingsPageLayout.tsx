@@ -1,8 +1,6 @@
 import { StandalonePageCommandMenu } from '@/command-menu-item/components/StandalonePageCommandMenu';
-import { CommandMenuComponentInstanceContext } from '@/command-menu/states/contexts/CommandMenuComponentInstanceContext';
 import { SettingsEditableTitle } from '@/settings/components/SettingsEditableTitle';
 import { SettingsSecondaryBar } from '@/settings/components/layout/SettingsSecondaryBar';
-import { SETTINGS_COMMAND_MENU_INSTANCE_ID } from '@/settings/constants/SettingsCommandMenuInstanceId';
 import { SidePanelPageTitleSyncEffect } from '@/side-panel/components/SidePanelPageTitleSyncEffect';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { PageCardHeader } from '@/ui/layout/page/components/PageCardHeader';
@@ -84,14 +82,10 @@ export const SettingsPageLayout = ({
               shouldShowHeaderCommands ? (
                 <>
                   {actionButton}
-                  <CommandMenuComponentInstanceContext.Provider
-                    value={{ instanceId: SETTINGS_COMMAND_MENU_INSTANCE_ID }}
-                  >
-                    <StandalonePageCommandMenu
-                      pageType={ContextStorePageType.Settings}
-                      isEditable={false}
-                    />
-                  </CommandMenuComponentInstanceContext.Provider>
+                  <StandalonePageCommandMenu
+                    pageType={ContextStorePageType.Settings}
+                    isEditable={false}
+                  />
                 </>
               ) : (
                 actionButton

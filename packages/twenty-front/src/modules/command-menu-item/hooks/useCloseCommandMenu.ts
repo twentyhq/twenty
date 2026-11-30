@@ -5,8 +5,10 @@ import { getSidePanelCommandMenuDropdownIdFromCommandMenuId } from '@/command-me
 import { CommandMenuComponentInstanceContext } from '@/command-menu/states/contexts/CommandMenuComponentInstanceContext';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
-import { useAvailableComponentInstanceIdOrThrow } from '@/ui/utilities/state/component-state/hooks/useAvailableComponentInstanceIdOrThrow';
+import { useAvailableComponentInstanceId } from '@/ui/utilities/state/component-state/hooks/useAvailableComponentInstanceId';
 import { useContext } from 'react';
+import { doNotTranslate } from 'twenty-shared/i18n';
+import { isDefined } from 'twenty-shared/utils';
 
 export const useCloseCommandMenu = ({
   closeSidePanelOnShowPageOptionsExecution = false,
@@ -21,12 +23,25 @@ export const useCloseCommandMenu = ({
 
   const { closeDropdown } = useCloseDropdown();
 
-  const commandMenuId = useAvailableComponentInstanceIdOrThrow(
+  const commandMenuId = useAvailableComponentInstanceId(
     CommandMenuComponentInstanceContext,
   );
 
-  const dropdownId =
-    containerType === CommandMenuItemContainerType.CommandMenuShowPageDropdown
+  const isDropdownContainer =
+    containerType === CommandMenuItemContainerType.IndexPageDropdown ||
+    containerType === CommandMenuItemContainerType.CommandMenuShowPageDropdown;
+
+  if (isDropdownContainer && !isDefined(commandMenuId)) {
+    throw new Error(
+      doNotTranslate(
+        'Instance id is not provided and cannot be found in context.',
+      ),
+    );
+  }
+
+  const dropdownId = !isDefined(commandMenuId)
+    ? null
+    : containerType === CommandMenuItemContainerType.CommandMenuShowPageDropdown
       ? getSidePanelCommandMenuDropdownIdFromCommandMenuId(commandMenuId)
       : getCommandMenuDropdownIdFromCommandMenuId(commandMenuId);
 
@@ -38,10 +53,7 @@ export const useCloseCommandMenu = ({
       closeSidePanelMenu();
     }
 
-    if (
-      containerType === CommandMenuItemContainerType.IndexPageDropdown ||
-      containerType === CommandMenuItemContainerType.CommandMenuShowPageDropdown
-    ) {
+    if (isDropdownContainer && isDefined(dropdownId)) {
       closeDropdown(dropdownId);
     }
 
