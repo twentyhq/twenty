@@ -43,6 +43,10 @@ const computeQueryParams = (
 ) =>
   computeViewDraftQueryParams({
     viewDraft,
+    flatObjectMetadata: {
+      fieldIds: [nameField.id, cityField.id],
+      isRemote: false,
+    },
     flatFieldMetadataMaps,
     flatObjectMetadataMaps: createEmptyFlatEntityMaps(),
     filterValueDependencies: { timeZone: 'UTC' },

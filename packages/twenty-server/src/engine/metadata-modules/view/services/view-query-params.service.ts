@@ -63,6 +63,7 @@ export class ViewQueryParamsService {
 
     const { filter, orderBy } = computeViewDraftQueryParams({
       viewDraft: view,
+      flatObjectMetadata: objectMetadata,
       flatFieldMetadataMaps,
       flatObjectMetadataMaps,
       filterValueDependencies: { currentWorkspaceMemberId, timeZone },

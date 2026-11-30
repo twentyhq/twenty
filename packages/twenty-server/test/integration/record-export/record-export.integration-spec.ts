@@ -712,6 +712,7 @@ describe('record export lifecycle (integration)', () => {
     let viewFieldIds: {
       personObjectId: string;
       personJobTitleId: string;
+      personNameId: string;
       personCompanyId: string;
       companyNameId: string;
     };
@@ -732,6 +733,7 @@ describe('record export lifecycle (integration)', () => {
           (object) => object.nameSingular === 'person',
         )!.id,
         personJobTitleId: fieldId('person', 'jobTitle'),
+        personNameId: fieldId('person', 'name'),
         personCompanyId: fieldId('person', 'company'),
         companyNameId: fieldId('company', 'name'),
       };
@@ -777,6 +779,11 @@ describe('record export lifecycle (integration)', () => {
             {
               fieldMetadataId: viewFieldIds.personJobTitleId,
               direction: ViewSortDirection.DESC,
+            },
+            // A composite field orders by its sub-fields
+            {
+              fieldMetadataId: viewFieldIds.personNameId,
+              direction: ViewSortDirection.ASC,
             },
           ],
           anyFieldFilterValue: token,

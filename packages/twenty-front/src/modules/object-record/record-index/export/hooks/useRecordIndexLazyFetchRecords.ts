@@ -10,7 +10,9 @@ import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/Enriche
 import { useLazyFetchAllRecords } from '@/object-record/hooks/useLazyFetchAllRecords';
 import { EXPORT_TABLE_DATA_DEFAULT_PAGE_SIZE } from '@/object-record/object-options-dropdown/constants/ExportTableDataDefaultPageSize';
 import { useFilterValueDependencies } from '@/object-record/record-filter/hooks/useFilterValueDependencies';
+import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { useRecordIndexExportParameters } from '@/object-record/record-index/export/hooks/useRecordIndexExportParameters';
+import { getRecordExportRecordGqlFields } from '@/object-record/record-index/export/utils/getRecordExportRecordGqlFields';
 import { useFindManyRecordIndexTableParams } from '@/object-record/record-index/hooks/useFindManyRecordIndexTableParams';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -102,9 +104,16 @@ export const useRecordIndexLazyFetchRecords = ({
     ? findManyRecordsParams.filter
     : contextStoreFilter;
 
+  const { objectMetadataItems } = useObjectMetadataItems();
+
   const { progress, isDownloading, fetchAllRecords, fetchFirstPage } =
     useLazyFetchAllRecords({
       ...findManyRecordsParams,
+      recordGqlFields: getRecordExportRecordGqlFields({
+        viewFields,
+        objectMetadataItem,
+        objectMetadataItems,
+      }),
       filter: queryFilter,
       limit: pageSize,
       delayMs,

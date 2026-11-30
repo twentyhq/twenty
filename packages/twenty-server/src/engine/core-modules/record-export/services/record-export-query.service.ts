@@ -88,6 +88,7 @@ export class RecordExportQueryService {
     const { filter: viewFilter, orderBy: viewOrderBy } =
       computeViewDraftQueryParams({
         viewDraft,
+        flatObjectMetadata,
         flatFieldMetadataMaps,
         flatObjectMetadataMaps,
         filterValueDependencies: {

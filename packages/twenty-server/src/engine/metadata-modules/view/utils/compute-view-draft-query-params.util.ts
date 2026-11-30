@@ -25,11 +25,13 @@ import { computeRecordGqlOperationFilterFromFlatMaps } from 'src/engine/utils/co
 
 export const computeViewDraftQueryParams = ({
   viewDraft: { viewFilters, viewFilterGroups, viewSorts, presetFilter },
+  flatObjectMetadata,
   flatFieldMetadataMaps,
   flatObjectMetadataMaps,
   filterValueDependencies,
 }: {
   viewDraft: ViewDraft;
+  flatObjectMetadata: Pick<FlatObjectMetadata, 'fieldIds' | 'isRemote'>;
   flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
   flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
   filterValueDependencies: RecordFilterValueDependencies;
@@ -85,6 +87,8 @@ export const computeViewDraftQueryParams = ({
     ]),
     orderBy: computeViewSortsOrderBy({
       viewSorts: viewSorts ?? [],
+      flatObjectMetadata,
+      flatObjectMetadataMaps,
       flatFieldMetadataMaps,
     }),
   };
