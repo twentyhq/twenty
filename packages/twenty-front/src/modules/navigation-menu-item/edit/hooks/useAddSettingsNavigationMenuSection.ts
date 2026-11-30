@@ -1,8 +1,7 @@
 import { useStore } from 'jotai';
 import { NavigationMenuItemType } from 'twenty-shared/types';
 
-import { SETTINGS_SECTION_DEFAULT_NATIVE_PAGE_KEYS } from '@/navigation-menu-item/common/constants/SettingsSectionDefaultNativePageKeys';
-import { hasNativePagePermission } from '@/navigation-menu-item/display/native-page/utils/hasNativePagePermission';
+import { getAvailableSettingsSectionDefaultNativePageKeys } from '@/navigation-menu-item/common/utils/getAvailableSettingsSectionDefaultNativePageKeys';
 import { useNavigationMenuItemEditController } from '@/navigation-menu-item/edit/hooks/useNavigationMenuItemEditController';
 import { permissionFlagMapSelector } from '@/settings/roles/states/permissionFlagMapSelector';
 
@@ -12,14 +11,13 @@ export const useAddSettingsNavigationMenuSection = () => {
     useNavigationMenuItemEditController('workspace');
 
   const addSettingsNavigationMenuSection = (containerId: string | null) => {
-    const permissionFlagMap = store.get(permissionFlagMapSelector.atom);
     const sectionId = createItem(
       { type: NavigationMenuItemType.SECTION, builtInSectionKey: 'settings' },
       { targetFolderId: containerId },
     );
 
-    SETTINGS_SECTION_DEFAULT_NATIVE_PAGE_KEYS.filter((nativePageKey) =>
-      hasNativePagePermission({ item: { nativePageKey }, permissionFlagMap }),
+    getAvailableSettingsSectionDefaultNativePageKeys(
+      store.get(permissionFlagMapSelector.atom),
     ).forEach((nativePageKey, index) => {
       const itemId = createItem(
         { type: NavigationMenuItemType.NATIVE_PAGE, nativePageKey },

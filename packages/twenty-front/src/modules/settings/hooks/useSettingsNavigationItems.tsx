@@ -1,10 +1,13 @@
 import { SettingsPath } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 
 import { useAuth } from '@/auth/hooks/useAuth';
 import { currentUserState } from '@/auth/states/currentUserState';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { billingState } from '@/client-config/states/billingState';
 import { supportChatState } from '@/client-config/states/supportChatState';
+import { SETTINGS_PAGE_DEFINITIONS } from '@/settings/constants/SettingsPageDefinitions';
+import { type SettingsPageDefinition } from '@/settings/types/SettingsPageDefinition';
 import { permissionFlagMapSelector } from '@/settings/roles/states/permissionFlagMapSelector';
 import { getDocumentationUrl } from '@/support/utils/getDocumentationUrl';
 import { type NavigationDrawerItemModifier } from '@/ui/navigation/navigation-drawer/types/NavigationDrawerItemModifier';
@@ -12,21 +15,11 @@ import { type NavigationDrawerItemIndentationLevel } from '@/ui/navigation/navig
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { isNonEmptyString } from '@sniptt/guards';
 import {
-  IconAppWindow,
-  IconApps,
-  IconCode,
-  IconColorSwatch,
   type IconComponent,
-  IconCreditCard,
   IconDoorEnter,
   IconHelpCircle,
-  IconHierarchy,
   IconMessage,
-  IconMessageCircle,
   IconServer,
-  IconSettings2,
-  IconSparkles,
-  IconUserCircle,
   IconUsers,
 } from 'twenty-ui/icon';
 import { PermissionFlagType } from '~/generated-metadata/graphql';
@@ -68,69 +61,40 @@ const useSettingsNavigationItems = (): SettingsNavigationSection[] => {
 
   const permissionFlagMap = useAtomStateValue(permissionFlagMapSelector);
 
+  const getSettingsPageItem = (
+    { label, path, Icon, requiredPermissionFlag }: SettingsPageDefinition,
+    isHiddenAtRuntime = false,
+  ): SettingsNavigationItem => ({
+    label: t(label),
+    path,
+    Icon,
+    isHidden:
+      isHiddenAtRuntime ||
+      (isDefined(requiredPermissionFlag) &&
+        !permissionFlagMap[requiredPermissionFlag]),
+  });
+
   return [
     {
       label: t`User`,
       items: [
-        {
-          label: t`Profile`,
-          path: SettingsPath.ProfilePage,
-          Icon: IconUserCircle,
-        },
-        {
-          label: t`Experience`,
-          path: SettingsPath.Experience,
-          Icon: IconColorSwatch,
-        },
-        {
-          label: t`Apps preferences`,
-          path: SettingsPath.AppPreferences,
-          Icon: IconApps,
-          isHidden: !permissionFlagMap[PermissionFlagType.CONNECTED_ACCOUNTS],
-        },
+        getSettingsPageItem(SETTINGS_PAGE_DEFINITIONS.profile),
+        getSettingsPageItem(SETTINGS_PAGE_DEFINITIONS.experience),
+        getSettingsPageItem(SETTINGS_PAGE_DEFINITIONS.appPreferences),
       ],
     },
     {
       label: t`Workspace`,
       items: [
-        {
-          label: t`General`,
-          path: SettingsPath.General,
-          Icon: IconSettings2,
-          isHidden: !permissionFlagMap[PermissionFlagType.WORKSPACE],
-        },
-        {
-          label: t`Data model`,
-          path: SettingsPath.Objects,
-          Icon: IconHierarchy,
-          isHidden: !permissionFlagMap[PermissionFlagType.DATA_MODEL],
-        },
-        {
-          label: t`Layout`,
-          path: SettingsPath.Layout,
-          Icon: IconAppWindow,
-          isHidden: !permissionFlagMap[PermissionFlagType.LAYOUTS],
-        },
-        {
-          label: t`Members`,
-          path: SettingsPath.WorkspaceMembersPage,
-          Icon: IconUsers,
-          isHidden: !permissionFlagMap[PermissionFlagType.WORKSPACE_MEMBERS],
-        },
-        {
-          label: t`Billing`,
-          path: SettingsPath.Billing,
-          Icon: IconCreditCard,
-          isHidden:
-            !isBillingEnabled || !permissionFlagMap[PermissionFlagType.BILLING],
-        },
-        {
-          label: t`Developers`,
-          path: SettingsPath.Developers,
-          Icon: IconCode,
-          isHidden:
-            !permissionFlagMap[PermissionFlagType.API_KEYS_AND_WEBHOOKS],
-        },
+        getSettingsPageItem(SETTINGS_PAGE_DEFINITIONS.general),
+        getSettingsPageItem(SETTINGS_PAGE_DEFINITIONS.dataModel),
+        getSettingsPageItem(SETTINGS_PAGE_DEFINITIONS.layout),
+        getSettingsPageItem(SETTINGS_PAGE_DEFINITIONS.members),
+        getSettingsPageItem(
+          SETTINGS_PAGE_DEFINITIONS.billing,
+          !isBillingEnabled,
+        ),
+        getSettingsPageItem(SETTINGS_PAGE_DEFINITIONS.developers),
         // TODO: Re-enable when integrations page is ready
         // {
         //   label: t`Integrations`,
@@ -138,24 +102,9 @@ const useSettingsNavigationItems = (): SettingsNavigationSection[] => {
         //   Icon: IconApps,
         //   isHidden: !permissionFlagMap[PermissionFlagType.API_KEYS_AND_WEBHOOKS],
         // },
-        {
-          label: t`Apps`,
-          path: SettingsPath.Applications,
-          Icon: IconApps,
-          isHidden: !permissionFlagMap[PermissionFlagType.APPLICATIONS],
-        },
-        {
-          label: t`AI`,
-          path: SettingsPath.AI,
-          Icon: IconSparkles,
-          isHidden: !permissionFlagMap[PermissionFlagType.AI_SETTINGS],
-        },
-        {
-          label: t`Communication`,
-          path: SettingsPath.WorkspaceCommunications,
-          Icon: IconMessageCircle,
-          isHidden: !permissionFlagMap[PermissionFlagType.WORKSPACE],
-        },
+        getSettingsPageItem(SETTINGS_PAGE_DEFINITIONS.applications),
+        getSettingsPageItem(SETTINGS_PAGE_DEFINITIONS.ai),
+        getSettingsPageItem(SETTINGS_PAGE_DEFINITIONS.communication),
       ],
     },
     {

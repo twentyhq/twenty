@@ -1,15 +1,21 @@
-import { type SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath } from 'twenty-shared/utils';
 
 import { type NativePageNavigationMenuItemConfig } from '@/navigation-menu-item/display/native-page/types/NativePageNavigationMenuItemConfig';
+import { type SettingsPageDefinition } from '@/settings/types/SettingsPageDefinition';
 
 export const getSettingsNativePageNavigationMenuItemConfig = ({
-  settingsPath,
-  ...config
-}: Omit<NativePageNavigationMenuItemConfig, 'path' | 'activePathPatterns'> & {
-  settingsPath: SettingsPath;
-}): NativePageNavigationMenuItemConfig => {
+  label,
+  Icon,
+  path: settingsPath,
+  requiredPermissionFlag,
+}: SettingsPageDefinition): NativePageNavigationMenuItemConfig => {
   const path = getSettingsPath(settingsPath);
 
-  return { ...config, path, activePathPatterns: [path, `${path}/*`] };
+  return {
+    label,
+    Icon,
+    path,
+    activePathPatterns: [path, `${path}/*`],
+    requiredPermissionFlag,
+  };
 };

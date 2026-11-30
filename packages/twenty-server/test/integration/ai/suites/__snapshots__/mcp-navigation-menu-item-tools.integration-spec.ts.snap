@@ -110,7 +110,7 @@ Note: creating a new custom object via create_object_metadata already auto-creat
         {
           "properties": {
             "builtInSectionKey": {
-              "description": "Adds a built-in section instead of a custom one: favorites (personal favorites), aiChatInbox (Inbox), aiChatFavorites (Favorite chats), aiChatChannels (Channels), aiChatRecents (Recent chats) or aiAgents (Agents).",
+              "description": "Adds a built-in section instead of a custom one: favorites (personal favorites), aiChatInbox (Inbox), aiChatFavorites (Favorite chats), aiChatChannels (Channels), aiChatRecents (Recent chats), aiAgents (Agents) or settings (Settings pages, the only section that accepts settings page items).",
               "enum": [
                 "favorites",
                 "aiChatInbox",
@@ -118,6 +118,7 @@ Note: creating a new custom object via create_object_metadata already auto-creat
                 "aiChatChannels",
                 "aiChatRecents",
                 "aiAgents",
+                "settings",
               ],
               "type": "string",
             },
@@ -474,10 +475,22 @@ Note: creating a new custom object via create_object_metadata already auto-creat
               "type": "string",
             },
             "nativePageKey": {
-              "description": "Built-in page to pin: workflows or agents",
+              "description": "Built-in page to pin: workflows, agents, or a settings page (settingsGeneral, settingsMembers, ...), the only items the settings built-in section accepts",
               "enum": [
                 "workflows",
                 "agents",
+                "settingsProfile",
+                "settingsExperience",
+                "settingsAppPreferences",
+                "settingsGeneral",
+                "settingsDataModel",
+                "settingsLayout",
+                "settingsMembers",
+                "settingsBilling",
+                "settingsDevelopers",
+                "settingsApplications",
+                "settingsAi",
+                "settingsCommunication",
               ],
               "type": "string",
             },
