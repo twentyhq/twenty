@@ -28,7 +28,7 @@ import {
   LAMBDA_SDK_CLIENT_CHECKSUM_TAG,
   SDK_LAYER_PREFIX_IN_ZIP,
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
-import { LAMBDA_RUNTIME } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-runtime.constant';
+import { LOGIC_FUNCTION_RUNTIME } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import { type LambdaAwsClientService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-aws-client.service';
 import { DEPENDENCY_CHECKSUMS_SEEDED_BEFORE_2_54 } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/legacy-deps-layer/dependency-checksums-seeded-before-2-54.constant';
 import { type LambdaToolFunctionsService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-tool-functions.service';
@@ -422,7 +422,7 @@ export class LambdaLayerManagerService {
             S3Bucket: this.options.layerBucket,
             S3Key: s3Key,
           },
-          CompatibleRuntimes: [LAMBDA_RUNTIME],
+          CompatibleRuntimes: [LOGIC_FUNCTION_RUNTIME],
         }),
       );
     } catch (error) {
@@ -477,7 +477,7 @@ export class LambdaLayerManagerService {
       new PublishLayerVersionCommand({
         LayerName: layerName,
         Content: { ZipFile: zipBuffer },
-        CompatibleRuntimes: [LAMBDA_RUNTIME],
+        CompatibleRuntimes: [LOGIC_FUNCTION_RUNTIME],
       }),
     );
 

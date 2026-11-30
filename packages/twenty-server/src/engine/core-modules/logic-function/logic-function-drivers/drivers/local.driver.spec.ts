@@ -24,7 +24,7 @@ import { type FrontComponentBuilderRequest } from 'src/engine/metadata-modules/a
 import { executeFrontComponentBuilderRequest } from 'src/engine/metadata-modules/ai/ai-front-component/utils/execute-front-component-builder-request.util';
 import {
   LogicFunctionExecutionMode,
-  LogicFunctionRuntime,
+  LOGIC_FUNCTION_RUNTIME,
 } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 
 const driverOptions: LocalDriverOptions = {
@@ -154,26 +154,19 @@ const INPUT = {
 };
 
 describe('LocalDriver', () => {
-  it.each([
-    LogicFunctionRuntime.NODE18,
-    LogicFunctionRuntime.NODE22,
-    LogicFunctionRuntime.NODE26,
-  ])(
-    'builds Node code for %s with package imports external',
-    async (targetRuntime) => {
-      const driver = new LocalDriver(driverOptions);
-      const result = await driver.transpile({
-        targetRuntime,
-        sourceCode:
-          'import { value } from "external-package"; export const handler = (input: number) => value + input;',
-        sourceFileName: 'src/handler.ts',
-        builtFileName: 'dist/handler.mjs',
-      });
-      expect(result.builtCode).toContain('from "external-package"');
-      expect(result.builtCode).toContain('sourceMappingURL=handler.mjs.map');
-      expect(result.builtCode).not.toContain('input: number');
-    },
-  );
+  it('builds Node code with package imports external', async () => {
+    const driver = new LocalDriver(driverOptions);
+    const result = await driver.transpile({
+      targetRuntime: LOGIC_FUNCTION_RUNTIME,
+      sourceCode:
+        'import { value } from "external-package"; export const handler = (input: number) => value + input;',
+      sourceFileName: 'src/handler.ts',
+      builtFileName: 'dist/handler.mjs',
+    });
+    expect(result.builtCode).toContain('from "external-package"');
+    expect(result.builtCode).toContain('sourceMappingURL=handler.mjs.map');
+    expect(result.builtCode).not.toContain('input: number');
+  });
 
   let directory: string;
   let buildAssetsDirectory: string;

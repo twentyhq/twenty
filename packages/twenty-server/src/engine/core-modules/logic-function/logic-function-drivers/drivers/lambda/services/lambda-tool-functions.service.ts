@@ -21,7 +21,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { YARN_ENGINE_DIRNAME } from 'src/engine/core-modules/application/application-package/constants/yarn-engine-dirname';
 import { type CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
 import { COMMON_LAYER_DEPENDENCIES_DIRNAME } from 'src/engine/core-modules/logic-function/logic-function-drivers/constants/common-layer-dependencies-dirname';
-import { LAMBDA_RUNTIME } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-runtime.constant';
+import { LOGIC_FUNCTION_RUNTIME } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import {
   BUILD_LOCK_MAX_RETRIES,
   BUILD_LOCK_RETRY_MS,
@@ -593,7 +593,7 @@ export class LambdaToolFunctionsService {
         new PublishLayerVersionCommand({
           LayerName: commonLayerName,
           Content: { ZipFile: await fs.readFile(lambdaZipPath) },
-          CompatibleRuntimes: [LAMBDA_RUNTIME],
+          CompatibleRuntimes: [LOGIC_FUNCTION_RUNTIME],
         }),
       );
 
@@ -671,7 +671,7 @@ export class LambdaToolFunctionsService {
             Handler: 'index.handler',
             Role: this.options.lambdaRole,
             Tags: this.options.resourceTags,
-            Runtime: LAMBDA_RUNTIME,
+            Runtime: LOGIC_FUNCTION_RUNTIME,
             Timeout: timeoutSeconds,
             MemorySize: memoryMb,
             EphemeralStorage: { Size: LAMBDA_EPHEMERAL_STORAGE_MB },
@@ -761,7 +761,7 @@ export class LambdaToolFunctionsService {
       contents: [
         handlerContent,
         installerContent,
-        LAMBDA_RUNTIME,
+        LOGIC_FUNCTION_RUNTIME,
         String(YARN_INSTALL_LAMBDA_MEMORY_MB),
         String(YARN_INSTALL_LAMBDA_TIMEOUT_SECONDS),
         String(LAMBDA_EPHEMERAL_STORAGE_MB),
@@ -789,7 +789,7 @@ export class LambdaToolFunctionsService {
         namespace: this.options.resourceNamespace,
         contents: [
           handlerCode,
-          LAMBDA_RUNTIME,
+          LOGIC_FUNCTION_RUNTIME,
           String(HTTP_EGRESS_LAMBDA_MEMORY_MB),
           String(HTTP_EGRESS_LAMBDA_TIMEOUT_SECONDS),
         ],
@@ -837,7 +837,7 @@ export class LambdaToolFunctionsService {
           handlerCode,
           packageTemplateFingerprint,
           commonLayerName,
-          LAMBDA_RUNTIME,
+          LOGIC_FUNCTION_RUNTIME,
           String(SDK_CLIENT_GENERATOR_LAMBDA_MEMORY_MB),
           String(SDK_CLIENT_GENERATOR_LAMBDA_TIMEOUT_SECONDS),
           String(LAMBDA_EPHEMERAL_STORAGE_MB),
@@ -858,7 +858,7 @@ export class LambdaToolFunctionsService {
       namespace: this.options.resourceNamespace,
       contents: [
         handlerContent,
-        LAMBDA_RUNTIME,
+        LOGIC_FUNCTION_RUNTIME,
         String(BUILDER_LAMBDA_MEMORY_MB),
         String(BUILDER_LAMBDA_TIMEOUT_SECONDS),
         String(LAMBDA_EPHEMERAL_STORAGE_MB),
