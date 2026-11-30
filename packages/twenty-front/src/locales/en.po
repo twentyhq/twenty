@@ -12220,9 +12220,11 @@ msgid "End arrangement"
 msgstr "End arrangement"
 
 #. js-lingui-id: IrI9pg
+#: src/modules/object-record/record-field/ui/form-types/components/FormDateRangePicker.tsx
 #: src/modules/settings/admin-panel/health-status/maintenance-mode/components/SettingsAdminMaintenanceMode.tsx
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
 #: src/modules/settings/event-logs/components/EventLogFilters.tsx
+#: src/modules/ui/input/components/internal/date/components/DateRangePicker.tsx
 msgid "End date"
 msgstr "End date"
 
@@ -13810,7 +13812,7 @@ msgstr "Failed to load billing plans"
 
 #. js-lingui-id: mvgFp1
 #. placeholder {0}: error.message
-#: src/modules/front-components/components/FrontComponentRenderer.tsx
+#: src/modules/front-components/components/FrontComponentRendererContent.tsx
 msgid "Failed to load front component: {0}"
 msgstr "Failed to load front component: {0}"
 
@@ -17205,6 +17207,11 @@ msgstr "Is any of"
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Is before"
 msgstr "Is before"
+
+#. js-lingui-id: mayM2x
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
+msgid "Is between"
+msgstr "Is between"
 
 #. js-lingui-id: Hte7bc
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -24284,6 +24291,16 @@ msgstr "Previous value:"
 msgid "Pricing"
 msgstr "Pricing"
 
+#. js-lingui-id: T/R+Qz
+#: src/modules/settings/domains/components/SettingsPublicDomainsListCard.tsx
+msgid "Primary"
+msgstr "Primary"
+
+#. js-lingui-id: EaABPC
+#: src/modules/settings/domains/components/SettingPublicDomainRowDropdownMenu.tsx
+msgid "Primary domain updated"
+msgstr "Primary domain updated"
+
 #. js-lingui-id: 0Ni6nR
 #: src/modules/object-record/record-field/ui/form-types/components/FormEmailsFieldInput.tsx
 #: src/modules/object-record/record-field/ui/form-types/components/FormEmailsFieldInput.tsx
@@ -28217,6 +28234,11 @@ msgstr "Set {placeholderForEmptyCell}"
 msgid "Set as default"
 msgstr "Set as default"
 
+#. js-lingui-id: S43Y1A
+#: src/modules/settings/domains/components/SettingPublicDomainRowDropdownMenu.tsx
+msgid "Set as primary"
+msgstr "Set as primary"
+
 #. js-lingui-id: ml98ku
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldMenuItem.tsx
 msgid "Set as Primary"
@@ -29337,8 +29359,10 @@ msgid "Start a new Organization subscription."
 msgstr "Start a new Organization subscription."
 
 #. js-lingui-id: WAjFYI
+#: src/modules/object-record/record-field/ui/form-types/components/FormDateRangePicker.tsx
 #: src/modules/settings/admin-panel/health-status/maintenance-mode/components/SettingsAdminMaintenanceMode.tsx
 #: src/modules/settings/event-logs/components/EventLogFilters.tsx
+#: src/modules/ui/input/components/internal/date/components/DateRangePicker.tsx
 msgid "Start date"
 msgstr "Start date"
 

@@ -10,7 +10,8 @@ Entries reference the canonical skills (`create-app`, `develop-app`, `manage-app
 
 ### Changed
 
-- `develop-app`: noted that secret variable values are redacted from logic function logs and errors.
+- `develop-app`: noted that secret variable values and token-shaped strings are redacted from logic function logs and errors.
+- `manage-app`: `twenty app apply` now waits for the deferred operations its sync started, and uninstall is refused while a background data model operation runs (`DEFERRED_WORKSPACE_MIGRATION_ACTIONS_IN_PROGRESS`).
 - `develop-app`: documented `checkConnectionLogicFunctionUniversalIdentifier` on connection providers, for telling members when a connection needs more access.
 - `develop-app`: documented `toolCalls` on `sendInboxMessage`, for an inbox message that ends on several actions, and marked `toolCall` deprecated.
 - `develop-app`: documented computed `formula` fields on the app data model.
