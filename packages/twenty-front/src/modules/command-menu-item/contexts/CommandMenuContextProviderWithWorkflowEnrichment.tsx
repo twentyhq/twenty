@@ -1,5 +1,7 @@
 import { isThirdPartyApplication } from '@/applications/utils/isThirdPartyApplication';
+import { useCoreWorkflowVersionContent } from '@/object-core/workflows/hooks/useCoreWorkflowVersionContent';
 import { getCoreWorkflowReadOnlyVersionIdOnScreen } from '@/object-core/workflows/utils/getCoreWorkflowReadOnlyVersionIdOnScreen';
+import { isCoreWorkflowVersionActivatable } from '@/object-core/workflows/utils/isCoreWorkflowVersionActivatable';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { isWorkflowLayoutManual } from '@/workflow/workflow-diagram/utils/isWorkflowLayoutManual';
@@ -31,6 +33,21 @@ export const CommandMenuContextProviderWithWorkflowEnrichment = ({
 }: CommandMenuContextProviderWithWorkflowEnrichmentProps) => {
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
   const { pathname, search } = useLocation();
+  const singleSelectedWorkflowId =
+    selectedWorkflowRecordIds.length === 1
+      ? selectedWorkflowRecordIds[0]
+      : undefined;
+  const readOnlyVersionIdOnScreen = isDefined(singleSelectedWorkflowId)
+    ? getCoreWorkflowReadOnlyVersionIdOnScreen({
+        pathname,
+        search,
+        coreWorkflowId: singleSelectedWorkflowId,
+      })
+    : undefined;
+  const readOnlyVersionContentOnScreen = useCoreWorkflowVersionContent({
+    coreWorkflowId: singleSelectedWorkflowId,
+    coreWorkflowVersionId: readOnlyVersionIdOnScreen,
+  });
   const coreWorkflowsWithCurrentVersions = useCoreWorkflowsWithCurrentVersions(
     selectedWorkflowRecordIds,
   );
@@ -59,14 +76,9 @@ export const CommandMenuContextProviderWithWorkflowEnrichment = ({
         return record;
       }
 
-      const readOnlyVersionIdOnScreen =
-        getCoreWorkflowReadOnlyVersionIdOnScreen({
-          pathname,
-          search,
-          coreWorkflowId: record.id,
-        });
-
-      const isShowingReadOnlyVersion = isDefined(readOnlyVersionIdOnScreen);
+      const isShowingReadOnlyVersion =
+        isDefined(readOnlyVersionIdOnScreen) &&
+        record.id === singleSelectedWorkflowId;
 
       const versionOnScreen = isShowingReadOnlyVersion
         ? workflowWithCurrentVersion.versions.find(
@@ -78,10 +90,30 @@ export const CommandMenuContextProviderWithWorkflowEnrichment = ({
         return record;
       }
 
+      const isVersionOnScreenActivatable =
+        isDefined(versionOnScreen) &&
+        isCoreWorkflowVersionActivatable({
+          coreWorkflowVersion: versionOnScreen,
+          lastPublishedVersionId:
+            workflowWithCurrentVersion.lastPublishedVersionId,
+        });
+
+      if (
+        isVersionOnScreenActivatable &&
+        readOnlyVersionContentOnScreen?.id !== versionOnScreen.id
+      ) {
+        return record;
+      }
+
       return {
         ...record,
         currentVersion: isDefined(versionOnScreen)
-          ? { ...versionOnScreen, hasManualLayout: false }
+          ? {
+              ...(isVersionOnScreenActivatable
+                ? readOnlyVersionContentOnScreen
+                : versionOnScreen),
+              hasManualLayout: false,
+            }
           : {
               ...workflowWithCurrentVersion.currentVersion,
               hasManualLayout: isWorkflowLayoutManual(
@@ -113,6 +145,7 @@ export const CommandMenuContextProviderWithWorkflowEnrichment = ({
         selectedRecords: enrichedSelectedRecords,
       }}
       isInPreviewMode={isInPreviewMode}
+      isReadOnlyWorkflowVersionOnScreen={isDefined(readOnlyVersionIdOnScreen)}
     >
       {children}
     </CommandMenuContextProviderContent>

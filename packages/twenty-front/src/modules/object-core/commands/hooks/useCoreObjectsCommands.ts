@@ -1,5 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { useContext } from 'react';
+import { useLocation } from 'react-router-dom';
 import { ContextStorePageType } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
@@ -15,6 +16,7 @@ import { CORE_WORKFLOW_FILTERS_COMMAND_ID } from '@/object-core/commands/constan
 import { isMatchingSidePanelSearch } from '@/object-core/commands/utils/isMatchingSidePanelSearch';
 import { coreWorkflowsFilterSettingsState } from '@/object-core/workflows/states/coreWorkflowsFilterSettingsState';
 import { coreWorkflowsSelectionState } from '@/object-core/workflows/states/coreWorkflowsSelectionState';
+import { getCoreWorkflowReadOnlyVersionIdOnScreen } from '@/object-core/workflows/utils/getCoreWorkflowReadOnlyVersionIdOnScreen';
 import { getSelectedCoreWorkflowRowIds } from '@/object-core/workflows/utils/getSelectedCoreWorkflowRowIds';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
 import { PermissionFlagType } from 'twenty-shared/constants';
@@ -26,6 +28,7 @@ export const useCoreObjectsCommands = () => {
   const { isInPreviewMode, commandMenuContextApi } =
     useContext(CommandMenuContext);
   const sidePanelSearch = useAtomStateValue(sidePanelSearchState);
+  const { pathname, search } = useLocation();
 
   const canManageWorkflows = useHasPermissionFlag(PermissionFlagType.WORKFLOWS);
 
@@ -60,6 +63,18 @@ export const useCoreObjectsCommands = () => {
     ? openCoreWorkflowIds
     : indexSelectedCoreWorkflowIds;
 
+  const isOnReadOnlyCoreWorkflowVersion =
+    isOnCoreWorkflowShowPage &&
+    openCoreWorkflowIds.some((coreWorkflowId) =>
+      isDefined(
+        getCoreWorkflowReadOnlyVersionIdOnScreen({
+          pathname,
+          search,
+          coreWorkflowId,
+        }),
+      ),
+    );
+
   const matchesSidePanelSearch = (label: string) =>
     isMatchingSidePanelSearch({ label, sidePanelSearch });
 
@@ -77,6 +92,7 @@ export const useCoreObjectsCommands = () => {
 
   const shouldDisplayCoreWorkflowsDeleteCommand =
     (isOnCoreWorkflowsIndex || isOnCoreWorkflowShowPage) &&
+    !isOnReadOnlyCoreWorkflowVersion &&
     !isInPreviewMode &&
     isNonEmptyArray(selectedCoreWorkflowIds) &&
     canManageWorkflows &&

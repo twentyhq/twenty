@@ -14,6 +14,7 @@ import { CommandMenuContext } from '@/command-menu-item/contexts/CommandMenuCont
 import { CommandMenuContextProviderWithWorkflowEnrichment } from '@/command-menu-item/contexts/CommandMenuContextProviderWithWorkflowEnrichment';
 import { useCoreWorkflowsWithCurrentVersions } from '@/command-menu-item/hooks/useCoreWorkflowsWithCurrentVersions';
 import { commandMenuItemsSelector } from '@/command-menu-item/states/commandMenuItemsSelector';
+import { useCoreWorkflowVersionContent } from '@/object-core/workflows/hooks/useCoreWorkflowVersionContent';
 import { CommandMenuItemContainerType } from '@/command-menu-item/types/CommandMenuItemContainerType';
 import { type CommandMenuItemDefinition } from '@/command-menu-item/types/CommandMenuItemDefinition';
 import {
@@ -39,6 +40,7 @@ jest.mock(
   }),
 );
 jest.mock('@/command-menu-item/hooks/useCoreWorkflowsWithCurrentVersions');
+jest.mock('@/object-core/workflows/hooks/useCoreWorkflowVersionContent');
 jest.mock(
   '@/layout-customization/hooks/useIsLayoutCustomizationAllowedOnCurrentPage',
   () => ({
@@ -141,6 +143,7 @@ const renderWorkflowCommands = ({
   statuses = ['ACTIVE'],
   trigger = null,
   versions = [],
+  lastPublishedVersionId = 'version',
   readOnlyVersionIdOnScreen,
 }: {
   applicationId: string;
@@ -151,6 +154,7 @@ const renderWorkflowCommands = ({
   statuses?: WorkflowVersionStatus[];
   trigger?: WorkflowTrigger | null;
   versions?: { id: string; status: WorkflowVersionStatus }[];
+  lastPublishedVersionId?: string;
   readOnlyVersionIdOnScreen?: string;
 }) => {
   jest.mocked(useAtomStateValue).mockImplementation((state) => {
@@ -171,7 +175,7 @@ const renderWorkflowCommands = ({
       name: 'Workflow',
       applicationId,
       statuses,
-      lastPublishedVersionId: 'version',
+      lastPublishedVersionId,
       versions: versions.map(({ id, status }) => ({
         id,
         name: id,
@@ -191,6 +195,24 @@ const renderWorkflowCommands = ({
       },
     },
   ]);
+
+  jest.mocked(useCoreWorkflowVersionContent).mockReturnValue(
+    isDefined(readOnlyVersionIdOnScreen)
+      ? {
+          __typename: 'WorkflowVersion',
+          id: readOnlyVersionIdOnScreen,
+          name: readOnlyVersionIdOnScreen,
+          status:
+            versions.find(({ id }) => id === readOnlyVersionIdOnScreen)
+              ?.status ?? 'DRAFT',
+          trigger,
+          steps,
+          workflowId: 'workflow',
+          createdAt: '2026-09-30T00:00:00.000Z',
+          updatedAt: '2026-09-30T00:00:00.000Z',
+        }
+      : undefined,
+  );
 
   return render(
     <MemoryRouter
@@ -287,7 +309,8 @@ describe('workflow header commands follow the version on screen', () => {
         engineComponentKey === EngineComponentKey.ACTIVATE_WORKFLOW ||
         engineComponentKey === EngineComponentKey.DEACTIVATE_WORKFLOW ||
         engineComponentKey === EngineComponentKey.SEE_ACTIVE_VERSION_WORKFLOW ||
-        engineComponentKey === EngineComponentKey.TEST_WORKFLOW,
+        engineComponentKey === EngineComponentKey.TEST_WORKFLOW ||
+        engineComponentKey === EngineComponentKey.SEE_RUNS_WORKFLOW,
     )
     .map((command) => ({
       ...command,
@@ -298,24 +321,32 @@ describe('workflow header commands follow the version on screen', () => {
     pageType,
     currentVersionStatus,
     readOnlyVersionIdOnScreen,
+    hasActiveVersion = true,
   }: {
     pageType: ContextStorePageType;
     currentVersionStatus: WorkflowVersionStatus;
     readOnlyVersionIdOnScreen?: string;
+    hasActiveVersion?: boolean;
   }) =>
     renderWorkflowCommands({
       applicationId: 'workspace-application',
       commands: VERSION_COMMANDS,
       pageType,
       currentVersionStatus,
-      statuses: ['ACTIVE', 'DEACTIVATED', currentVersionStatus],
+      statuses: hasActiveVersion
+        ? ['ACTIVE', 'ARCHIVED', currentVersionStatus]
+        : ['DEACTIVATED', 'ARCHIVED', currentVersionStatus],
       trigger: { type: 'MANUAL', settings: { outputSchema: {} } },
       steps: [buildEmptyStep({ id: 'first' })],
       versions: [
         { id: 'draft', status: 'DRAFT' },
-        { id: 'active', status: 'ACTIVE' },
-        { id: 'deactivated', status: 'DEACTIVATED' },
+        {
+          id: 'last-published',
+          status: hasActiveVersion ? 'ACTIVE' : 'DEACTIVATED',
+        },
+        { id: 'archived', status: 'ARCHIVED' },
       ],
+      lastPublishedVersionId: 'last-published',
       readOnlyVersionIdOnScreen,
     });
 
@@ -367,42 +398,38 @@ describe('workflow header commands follow the version on screen', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('offers Deactivate alone on the read-only active version opened from a draft', () => {
+  it('offers only Deactivate on the read-only active version', () => {
     renderVersionCommands({
       pageType: ContextStorePageType.Record,
       currentVersionStatus: 'DRAFT',
-      readOnlyVersionIdOnScreen: 'active',
+      readOnlyVersionIdOnScreen: 'last-published',
     });
 
     expect(
-      screen.getByRole('button', { name: 'Deactivate Workflow' }),
-    ).toBeVisible();
-    expect(
-      screen.queryByRole('button', { name: 'Activate Workflow' }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: 'Test Workflow' }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: 'See Active Version' }),
-    ).not.toBeInTheDocument();
+      screen.getAllByRole('button').map((button) => button.textContent),
+    ).toEqual(['Deactivate Workflow']);
   });
 
-  it('offers See Active Version on an older read-only version', () => {
+  it('offers only Activate on the read-only last published version once deactivated', () => {
     renderVersionCommands({
       pageType: ContextStorePageType.Record,
       currentVersionStatus: 'DRAFT',
-      readOnlyVersionIdOnScreen: 'deactivated',
+      readOnlyVersionIdOnScreen: 'last-published',
+      hasActiveVersion: false,
     });
 
     expect(
-      screen.getByRole('button', { name: 'See Active Version' }),
-    ).toBeVisible();
-    expect(
-      screen.queryByRole('button', { name: 'Deactivate Workflow' }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: 'Activate Workflow' }),
-    ).not.toBeInTheDocument();
+      screen.getAllByRole('button').map((button) => button.textContent),
+    ).toEqual(['Activate Workflow']);
+  });
+
+  it('offers no command on a read-only archived version', () => {
+    renderVersionCommands({
+      pageType: ContextStorePageType.Record,
+      currentVersionStatus: 'DRAFT',
+      readOnlyVersionIdOnScreen: 'archived',
+    });
+
+    expect(screen.queryAllByRole('button')).toEqual([]);
   });
 });

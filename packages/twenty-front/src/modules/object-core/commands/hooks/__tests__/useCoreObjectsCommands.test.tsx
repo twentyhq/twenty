@@ -25,6 +25,8 @@ jest.mock('@/settings/roles/hooks/useHasPermissionFlag', () => ({
   useHasPermissionFlag: () => mockHasPermission(),
 }));
 
+let mockInitialEntry = '/command-menu';
+
 let mockCommandMenuContextApi = {
   ...EMPTY_COMMAND_MENU_CONTEXT_API,
   coreObjectName: 'workflow' as const,
@@ -34,7 +36,7 @@ const Wrapper = ({ children }: { children: React.ReactNode }) => (
   <MockedProvider mocks={[]}>
     <JotaiProvider store={jotaiStore}>
       <I18nProvider i18n={i18n}>
-        <MemoryRouter initialEntries={['/command-menu']}>
+        <MemoryRouter initialEntries={[mockInitialEntry]}>
           <CommandMenuContext.Provider
             value={{
               displayType: 'listItem',
@@ -69,6 +71,7 @@ describe('useCoreObjectsCommands', () => {
       ...EMPTY_COMMAND_MENU_CONTEXT_API,
       coreObjectName: 'workflow',
     };
+    mockInitialEntry = '/command-menu';
     mockHasPermission.mockReturnValue(true);
     jotaiStore.set(coreWorkflowsFilterSettingsState.atom, {});
   });
@@ -99,6 +102,19 @@ describe('useCoreObjectsCommands', () => {
     expect(result.current.selectedCoreWorkflowIds).toEqual([
       'open-workflow-id',
     ]);
+  });
+
+  it('does not expose core deletion on a read-only workflow version', () => {
+    mockInitialEntry = '/workflow/open-workflow-id?version=active-version-id';
+    mockCommandMenuContextApi = {
+      ...mockCommandMenuContextApi,
+      pageType: ContextStorePageType.Record,
+      selectedRecords: [{ id: 'open-workflow-id' }],
+    };
+
+    const { result } = renderCommands();
+
+    expect(result.current.shouldDisplayCoreWorkflowsDeleteCommand).toBe(false);
   });
 
   it('does not expose core deletion without the workflow permission', () => {
