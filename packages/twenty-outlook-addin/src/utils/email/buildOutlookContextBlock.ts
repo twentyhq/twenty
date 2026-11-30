@@ -1,3 +1,4 @@
+import { isNonEmptyString } from '@sniptt/guards';
 import { OUTLOOK_CONTEXT_TAG } from '../../constants/OUTLOOK_CONTEXT_TAG';
 import { doNotTranslate } from '../../shared/utils/doNotTranslate';
 import { type EmailContact, type OpenEmail } from '../../types/OpenEmail';
@@ -7,7 +8,7 @@ const neutralizeTag = (text: string) =>
   text.replaceAll(OUTLOOK_CONTEXT_TAG, 'outlook-context');
 
 const formatContact = ({ displayName, emailAddress }: EmailContact) =>
-  displayName !== '' && displayName !== emailAddress
+  isNonEmptyString(displayName) && displayName !== emailAddress
     ? `${displayName} <${emailAddress}>`
     : emailAddress;
 

@@ -1,3 +1,4 @@
+import { isNonEmptyString } from '@sniptt/guards';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   type AgentChatSubscriptionEvent,
@@ -39,7 +40,9 @@ export const useAgentChat = () => {
   const unsubscribeRef = useRef<(() => void) | null>(null);
   const liveStreamRef = useRef<LiveMessageStream | null>(null);
   const contextEmailIdRef = useRef<string | null>(null);
+  const refreshSequenceRef = useRef(0);
 
+  // Several events can each start a fetch; only the latest one may replace the conversation
   const refreshSavedMessages = useCallback(async () => {
     const threadId = threadIdRef.current;
 
@@ -47,9 +50,14 @@ export const useAgentChat = () => {
       return;
     }
 
+    refreshSequenceRef.current += 1;
+    const sequence = refreshSequenceRef.current;
     const messages = await fetchChatMessages(threadId);
 
-    if (threadIdRef.current === threadId) {
+    if (
+      sequence === refreshSequenceRef.current &&
+      threadIdRef.current === threadId
+    ) {
       setSavedMessages(messages);
     }
   }, []);
@@ -106,43 +114,81 @@ export const useAgentChat = () => {
     [endTurn, refreshSavedMessages],
   );
 
-  // Subscribing before the first message is sent, so its first chunks are not missed
-  const startThread = useCallback(async (): Promise<string> => {
-    const [threadId, session] = await Promise.all([
-      createChatThread(),
-      requireFreshSession(),
-    ]);
+  // A dropped connection ends the turn here, so the pane never waits on events that cannot arrive
+  const handleSubscriptionFailure = useCallback(
+    (message: string) => {
+      unsubscribeRef.current?.();
+      unsubscribeRef.current = null;
+      setErrorMessage(message);
+      void endTurn();
+    },
+    [endTurn],
+  );
 
-    await new Promise<void>((resolve) => {
-      const timeout = setTimeout(resolve, FIRST_EVENT_TIMEOUT_MS);
-      let isSubscribed = false;
+  // Resolves on the first event, so a message is only sent once its reply can be heard
+  const subscribeToThread = useCallback(
+    async (threadId: string) => {
+      const session = await requireFreshSession();
 
-      unsubscribeRef.current = subscribeToAgentChatEvents({
-        issuer: session.issuer,
-        threadId,
-        onEvent: (event) => {
-          if (!isSubscribed) {
-            isSubscribed = true;
-            clearTimeout(timeout);
-            resolve();
-          }
+      await new Promise<void>((resolve, reject) => {
+        let isSettled = false;
+        const settle = () => {
+          isSettled = true;
+          clearTimeout(timeout);
+        };
+        const timeout = setTimeout(() => {
+          settle();
+          resolve();
+        }, FIRST_EVENT_TIMEOUT_MS);
 
-          handleEvent(event);
-        },
-        onError: setErrorMessage,
+        unsubscribeRef.current = subscribeToAgentChatEvents({
+          issuer: session.issuer,
+          threadId,
+          onEvent: (event) => {
+            if (!isSettled) {
+              settle();
+              resolve();
+            }
+
+            handleEvent(event);
+          },
+          onError: (message) => {
+            if (isSettled) {
+              handleSubscriptionFailure(message);
+
+              return;
+            }
+
+            // Failing before the first event: the message is not sent at all
+            settle();
+            unsubscribeRef.current?.();
+            unsubscribeRef.current = null;
+            reject(new Error(message));
+          },
+        });
       });
-    });
+    },
+    [handleEvent, handleSubscriptionFailure],
+  );
+
+  // Reconnects a thread whose subscription dropped, and starts one for the first message
+  const ensureSubscribedThread = useCallback(async (): Promise<string> => {
+    const threadId = threadIdRef.current ?? (await createChatThread());
 
     threadIdRef.current = threadId;
 
+    if (unsubscribeRef.current === null) {
+      await subscribeToThread(threadId);
+    }
+
     return threadId;
-  }, [handleEvent]);
+  }, [subscribeToThread]);
 
   const sendMessage = useCallback(
     async (text: string, modelId: string = AGENT_CHAT_MODEL_ID) => {
       const trimmedText = text.trim();
 
-      if (trimmedText === '' || status !== 'idle') {
+      if (!isNonEmptyString(trimmedText) || status !== 'idle') {
         return;
       }
 
@@ -157,8 +203,9 @@ export const useAgentChat = () => {
       });
 
       try {
-        const threadId = threadIdRef.current ?? (await startThread());
+        // Read before any wait: a pinned pane may move to another email meanwhile
         const openEmail = await readOpenEmail();
+        const threadId = await ensureSubscribedThread();
         const isNewEmailContext =
           openEmail !== null && openEmail.id !== contextEmailIdRef.current;
 
@@ -184,7 +231,7 @@ export const useAgentChat = () => {
         setStatus('idle');
       }
     },
-    [startThread, status],
+    [ensureSubscribedThread, status],
   );
 
   const answerApproval = useCallback(
@@ -199,6 +246,8 @@ export const useAgentChat = () => {
       setErrorMessage(null);
 
       try {
+        await ensureSubscribedThread();
+
         const streamId = await answerToolCall({
           threadId,
           toolCallId,
@@ -207,13 +256,20 @@ export const useAgentChat = () => {
         });
 
         await refreshSavedMessages();
-        setStatus(streamId === null ? 'idle' : 'replying');
+        // A fast reply may already have ended its turn while this was refreshing
+        setStatus((currentStatus) => {
+          if (currentStatus !== 'sending') {
+            return currentStatus;
+          }
+
+          return streamId === null ? 'idle' : 'replying';
+        });
       } catch (error) {
         setErrorMessage(getErrorMessage(error));
         setStatus('idle');
       }
     },
-    [refreshSavedMessages, status],
+    [ensureSubscribedThread, refreshSavedMessages, status],
   );
 
   const startNewChat = useCallback(() => {

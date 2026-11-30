@@ -64,7 +64,29 @@ const assistantMessage = (
   parts: ExtendedUIMessage['parts'],
 ): ExtendedUIMessage => ({ id, role: 'assistant', parts });
 
+const PROPOSAL_PART = {
+  type: 'tool-propose_tool_call',
+  toolCallId: 'call-1',
+  state: 'output-available',
+  input: {},
+  output: {
+    success: true,
+    message: 'awaiting',
+    result: {
+      status: 'pending',
+      proposal: {
+        toolName: 'create_records',
+        toolLabel: 'Create task',
+        summary: 'Follow up with Ada next week',
+        arguments: { title: 'Follow up with Ada' },
+        template: 'arguments',
+      },
+    },
+  },
+} as ExtendedUIMessage['parts'][number];
+
 let emitEvent: (event: AgentChatSubscriptionEvent) => void;
+let failSubscription: (message: string) => void;
 
 const sendChunks = (chunks: Record<string, unknown>[]) => {
   for (const chunk of chunks) {
@@ -79,8 +101,9 @@ describe('AssistantTab', () => {
     api.sendChatMessage.mockResolvedValue(undefined);
     api.fetchChatMessages.mockResolvedValue([]);
     api.readOpenEmail.mockResolvedValue(openEmail);
-    api.subscribe.mockImplementation(({ onEvent }) => {
+    api.subscribe.mockImplementation(({ onEvent, onError }) => {
       emitEvent = onEvent;
+      failSubscription = onError;
       queueMicrotask(() => onEvent({ type: 'keepalive' }));
 
       return vi.fn();
@@ -199,6 +222,7 @@ describe('AssistantTab', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Approve' }));
 
+    expect(api.answerToolCall).toHaveBeenCalledTimes(1);
     expect(api.answerToolCall).toHaveBeenCalledWith({
       threadId: 'thread-1',
       toolCallId: 'call-1',
@@ -222,6 +246,92 @@ describe('AssistantTab', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'You do not have permission to use AI.',
     );
+    expect(screen.getByRole('textbox', { name: 'Message' })).toBeEnabled();
+  });
+
+  it('reads the open email before waiting for the conversation to start', async () => {
+    render(<AssistantTabWithChat />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Summarize' }));
+    await waitFor(() => expect(api.sendChatMessage).toHaveBeenCalledTimes(1));
+
+    expect(api.readOpenEmail.mock.invocationCallOrder[0]).toBeLessThan(
+      api.createChatThread.mock.invocationCallOrder[0],
+    );
+  });
+
+  it('frees the pane when the connection drops mid-reply, then reconnects', async () => {
+    render(<AssistantTabWithChat />);
+
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'Message' }),
+      'Hello{Enter}',
+    );
+    await waitFor(() => expect(api.sendChatMessage).toHaveBeenCalledTimes(1));
+
+    await act(async () => failSubscription('Connection lost.'));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Connection lost.',
+    );
+    await waitFor(() =>
+      expect(screen.getByRole('textbox', { name: 'Message' })).toBeEnabled(),
+    );
+
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'Message' }),
+      'Again{Enter}',
+    );
+
+    await waitFor(() => expect(api.sendChatMessage).toHaveBeenCalledTimes(2));
+    expect(api.subscribe).toHaveBeenCalledTimes(2);
+    expect(api.createChatThread).toHaveBeenCalledTimes(1);
+  });
+
+  it('stays usable when the reply to an approval ends before its refresh', async () => {
+    const pendingFetches: ((messages: ExtendedUIMessage[]) => void)[] = [];
+
+    render(<AssistantTabWithChat />);
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Follow-up task' }),
+    );
+    await waitFor(() => expect(api.sendChatMessage).toHaveBeenCalledTimes(1));
+
+    api.fetchChatMessages.mockResolvedValueOnce([
+      userMessage('message-1', 'Create a follow-up task'),
+      assistantMessage('reply-1', [PROPOSAL_PART]),
+    ]);
+    await act(async () => emitEvent({ type: 'stream-ended' }));
+    await screen.findByRole('region', { name: 'Create task' });
+
+    api.answerToolCall.mockResolvedValue('stream-2');
+    api.fetchChatMessages.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          pendingFetches.push(resolve);
+        }),
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Approve' }));
+    await waitFor(() => expect(pendingFetches).toHaveLength(1));
+
+    await act(async () => emitEvent({ type: 'stream-ended' }));
+    await waitFor(() => expect(pendingFetches).toHaveLength(2));
+
+    await act(async () =>
+      pendingFetches[1]([
+        assistantMessage('reply-2', [{ type: 'text', text: 'Task created.' }]),
+      ]),
+    );
+    await act(async () =>
+      pendingFetches[0]([
+        assistantMessage('reply-1', [{ type: 'text', text: 'Older state.' }]),
+      ]),
+    );
+
+    expect(screen.getByText('Task created.')).toBeVisible();
+    expect(screen.queryByText('Older state.')).not.toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Message' })).toBeEnabled();
   });
 });

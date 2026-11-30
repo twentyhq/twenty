@@ -76,10 +76,10 @@ export const ToolCallApprovalCard = ({
         <p className="muted">{proposal.summary}</p>
         {fields.length > 0 && (
           <dl className="approval-card-fields">
-            {fields.map(({ name, label, value }) => (
+            {fields.map(({ name, label, value, isEmpty }) => (
               <div key={name}>
                 <dt>{label}</dt>
-                <dd>{value}</dd>
+                <dd data-empty={isEmpty || undefined}>{value}</dd>
               </div>
             ))}
           </dl>

@@ -24,6 +24,7 @@ describe('ConnectWorkspace', () => {
       screen.getByRole('button', { name: 'Connect to Twenty' }),
     );
 
+    expect(onConnect).toHaveBeenCalledTimes(1);
     expect(onConnect).toHaveBeenCalledWith('acme.twenty.com');
   });
 

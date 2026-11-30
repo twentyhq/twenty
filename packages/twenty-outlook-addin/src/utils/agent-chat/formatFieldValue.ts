@@ -1,4 +1,4 @@
-import { isNonEmptyString, isObject } from '@sniptt/guards';
+import { isNonEmptyString, isObject, isString } from '@sniptt/guards';
 
 import { doNotTranslate } from '../../shared/utils/doNotTranslate';
 
@@ -50,7 +50,7 @@ const formatComposite = (record: Record<string, unknown>): string | null => {
       .filter(isNonEmptyString)
       .join(' ');
 
-    return fullName === '' ? null : fullName;
+    return isNonEmptyString(fullName) ? fullName : null;
   }
 
   if (typeof record.amountMicros === 'number') {
@@ -71,29 +71,25 @@ const formatComposite = (record: Record<string, unknown>): string | null => {
 const formatOtherObject = (record: Record<string, unknown>): string | null => {
   const values = Object.entries(record)
     .filter(([key]) => key !== 'id' && !key.endsWith(ID_SUFFIX))
-    .map(([, nestedValue]) => formatFieldValue(nestedValue))
+    .map(([, nestedValue]) => formatFullValue(nestedValue))
     .filter(isNonEmptyString);
 
-  return values.length > 0 ? truncate(values.join(', ')) : null;
+  return values.length > 0 ? values.join(', ') : null;
 };
 
-export const formatFieldValue = (value: unknown): string | null => {
-  if (value === null || value === undefined || value === '') {
-    return null;
+const formatFullValue = (value: unknown): string | null => {
+  if (isString(value)) {
+    return isNonEmptyString(value) ? value : null;
   }
 
-  if (
-    typeof value === 'string' ||
-    typeof value === 'number' ||
-    typeof value === 'boolean'
-  ) {
-    return truncate(String(value));
+  if (typeof value === 'number' || typeof value === 'boolean') {
+    return String(value);
   }
 
   if (Array.isArray(value)) {
-    const items = value.map(formatFieldValue).filter(isNonEmptyString);
+    const items = value.map(formatFullValue).filter(isNonEmptyString);
 
-    return items.length > 0 ? truncate(items.join(', ')) : null;
+    return items.length > 0 ? items.join(', ') : null;
   }
 
   if (isObject(value)) {
@@ -103,4 +99,16 @@ export const formatFieldValue = (value: unknown): string | null => {
   }
 
   return null;
+};
+
+// Truncated for display; an approval card asks for the full value so nothing approved goes unseen
+export const formatFieldValue = (
+  value: unknown,
+  { isTruncated = true }: { isTruncated?: boolean } = {},
+): string | null => {
+  const formattedValue = formatFullValue(value);
+
+  return formattedValue !== null && isTruncated
+    ? truncate(formattedValue)
+    : formattedValue;
 };

@@ -14,6 +14,10 @@ const isRejectedRefreshToken = (error: unknown) =>
   error instanceof TwentyRequestError &&
   (error.status === 400 || error.status === 401);
 
+// The person may sign out or connect again while a refresh is in flight: its result then belongs to no one
+const isStillStoredSession = (session: Session) =>
+  readStoredSession()?.refreshToken === session.refreshToken;
+
 const refreshStoredSession = async (session: Session) => {
   try {
     const refreshedSession = await requestTokens({
@@ -26,17 +30,25 @@ const refreshStoredSession = async (session: Session) => {
       },
     });
 
+    if (!isStillStoredSession(session)) {
+      return readStoredSession();
+    }
+
     writeStoredSession(refreshedSession);
 
     return refreshedSession;
   } catch (error) {
-    if (isRejectedRefreshToken(error)) {
-      clearStoredSession();
-
-      return null;
+    if (!isRejectedRefreshToken(error)) {
+      throw error;
     }
 
-    throw error;
+    if (!isStillStoredSession(session)) {
+      return readStoredSession();
+    }
+
+    clearStoredSession();
+
+    return null;
   }
 };
 

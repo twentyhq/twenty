@@ -10,6 +10,8 @@ import { requestGraphql } from '../requestGraphql';
 import { requireFreshSession } from '../requireFreshSession';
 import { findObjectMetadata } from './findObjectMetadata';
 import { getCompanyDomain } from './getCompanyDomain';
+import { hasEmailAddress } from './hasEmailAddress';
+import { hasWebsiteDomain } from './hasWebsiteDomain';
 import { toRecordSummary } from './toRecordSummary';
 
 type Connection = { edges: { node: Record<string, unknown> }[] };
@@ -19,11 +21,13 @@ const queryRecords = async ({
   connectionName,
   filter,
   objectMetadata,
+  isMatch,
 }: {
   query: string;
   connectionName: string;
   filter: Record<string, unknown>;
   objectMetadata: ObjectMetadata | undefined;
+  isMatch: (record: Record<string, unknown>) => boolean;
 }): Promise<RecordSummary[]> => {
   if (objectMetadata === undefined) {
     return [];
@@ -36,9 +40,10 @@ const queryRecords = async ({
     variables: { filter },
   });
 
-  return data[connectionName].edges.map(({ node }) =>
-    toRecordSummary(objectMetadata, node),
-  );
+  return data[connectionName].edges
+    .map(({ node }) => node)
+    .filter(isMatch)
+    .map((node) => toRecordSummary(objectMetadata, node));
 };
 
 export const findContactMatches = async (
@@ -52,10 +57,11 @@ export const findContactMatches = async (
       query: FIND_PEOPLE_BY_EMAIL_QUERY,
       connectionName: 'people',
       objectMetadata: findObjectMetadata(objectMetadataItems, 'person'),
+      isMatch: (record) => hasEmailAddress(record, emailAddress),
       filter: {
         or: [
           { emails: { primaryEmail: { ilike: emailAddress } } },
-          { emails: { additionalEmails: { like: `%${emailAddress}%` } } },
+          { emails: { additionalEmails: { ilike: `%${emailAddress}%` } } },
         ],
       },
     }),
@@ -65,6 +71,7 @@ export const findContactMatches = async (
           query: FIND_COMPANIES_BY_DOMAIN_QUERY,
           connectionName: 'companies',
           objectMetadata: findObjectMetadata(objectMetadataItems, 'company'),
+          isMatch: (record) => hasWebsiteDomain(record, domain),
           filter: { domainName: { primaryLinkUrl: { ilike: `%${domain}%` } } },
         }),
   ]);

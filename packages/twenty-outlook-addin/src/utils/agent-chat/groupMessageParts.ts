@@ -1,3 +1,4 @@
+import { isNonEmptyString } from '@sniptt/guards';
 import { getToolName, isToolUIPart } from 'ai';
 import {
   type ExtendedUIMessagePart,
@@ -12,7 +13,7 @@ export const groupMessageParts = (
 ): ChatPartBlock[] =>
   parts.reduce<ChatPartBlock[]>((blocks, part, index) => {
     if (part.type === 'text') {
-      return part.text.trim() === ''
+      return !isNonEmptyString(part.text.trim())
         ? blocks
         : [...blocks, { type: 'text', key: `text-${index}`, text: part.text }];
     }

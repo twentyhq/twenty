@@ -124,6 +124,7 @@ describe('ContactTab', () => {
       }),
     );
 
+    expect(onAskAssistant).toHaveBeenCalledTimes(1);
     expect(onAskAssistant).toHaveBeenCalledWith(
       expect.stringContaining('charles@twenty.com'),
     );

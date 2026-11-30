@@ -1,3 +1,4 @@
+import { isNonEmptyString } from '@sniptt/guards';
 import { i18n } from '../shared/i18n';
 
 const LOOPBACK_HOSTNAMES = ['localhost', '127.0.0.1'];
@@ -24,10 +25,10 @@ export const normalizeWorkspaceUrl = (value: string): string => {
 
   if (
     (url.protocol !== 'https:' && !(url.protocol === 'http:' && isLoopback)) ||
-    url.username !== '' ||
-    url.password !== '' ||
-    url.search !== '' ||
-    url.hash !== '' ||
+    isNonEmptyString(url.username) ||
+    isNonEmptyString(url.password) ||
+    isNonEmptyString(url.search) ||
+    isNonEmptyString(url.hash) ||
     url.pathname !== '/'
   ) {
     throw invalidUrlError;

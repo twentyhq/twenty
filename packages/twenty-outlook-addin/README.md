@@ -1,8 +1,12 @@
 # Twenty for Outlook
 
-An Outlook add-in that opens one task pane next to an email, with two tabs: **Assistant** (chat with the workspace's Twenty agent) and **Record** (the sender's person and company records).
+An Outlook add-in that opens one task pane next to an email, with three tabs:
 
-This is pass 1 of 4: shell and authentication. The two tabs show placeholders until passes 2 and 3.
+- **Assistant**: chat with the workspace's Twenty agent about the open email, with an approval card before any write.
+- **Contact**: the sender's person and company records, as record pages you can navigate.
+- **Search**: Twenty's search across the workspace, opening the same record pages.
+
+Passes 1 to 3 of the plan are done (sign-in, chat, record views). Compose mode and deployment remain; see [Next passes](#next-passes).
 
 ## Spike results (27 Nov 2026)
 

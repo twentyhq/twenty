@@ -26,6 +26,19 @@ describe('getProposalFields', () => {
         label: 'Annual recurring revenue',
         value: '1.5 EUR',
       },
+      { name: 'employees', label: 'Employees', value: 'Empty', isEmpty: true },
+    ]);
+  });
+
+  it('shows cleared values instead of hiding them, and long values in full', () => {
+    const longNote = 'a'.repeat(400);
+
+    expect(
+      getProposalFields({ jobTitle: null, city: '', note: longNote }),
+    ).toMatchObject([
+      { name: 'jobTitle', value: 'Empty', isEmpty: true },
+      { name: 'city', value: 'Empty', isEmpty: true },
+      { name: 'note', value: longNote, isEmpty: false },
     ]);
   });
 

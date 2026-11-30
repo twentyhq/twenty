@@ -1,7 +1,7 @@
-import { useEffect, useRef } from 'react';
 import { type ExtendedUIMessage } from 'twenty-shared/ai';
 import { Loader } from 'twenty-ui/primitives/feedback';
 
+import { useScrollIntoViewOnChange } from '../../hooks/useScrollIntoViewOnChange';
 import { i18n } from '../../shared/i18n';
 import { ChatAssistantMessage } from './ChatAssistantMessage';
 import { ChatUserMessage } from './ChatUserMessage';
@@ -23,11 +23,10 @@ export const ChatMessageList = ({
   onApprove,
   onReject,
 }: ChatMessageListProps) => {
-  const endRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    endRef.current?.scrollIntoView({ block: 'end' });
-  }, [messages, isWaitingForReply]);
+  const endRef = useScrollIntoViewOnChange<HTMLDivElement>([
+    messages,
+    isWaitingForReply,
+  ]);
 
   return (
     <div className="chat-message-list" aria-live="polite">

@@ -43,12 +43,15 @@ const resolveField = async ({
       relationField?.relation?.targetObjectMetadata.nameSingular,
   );
 
+  if (relationField === undefined) {
+    return field;
+  }
+
   if (
-    relationField === undefined ||
     targetObjectMetadata === undefined ||
     typeof field.rawValue !== 'string'
   ) {
-    return field;
+    return { ...field, label: relationField.label };
   }
 
   const recordLabel = await fetchRecordLabel({

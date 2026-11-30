@@ -297,6 +297,11 @@
   overflow-wrap: anywhere;
 }
 
+.approval-card-fields dd[data-empty] {
+  color: var(--t-font-color-tertiary);
+  font-style: italic;
+}
+
 .approval-card-actions {
   display: flex;
   justify-content: flex-end;

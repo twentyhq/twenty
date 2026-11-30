@@ -1,4 +1,3 @@
-import { TwentyRequestError } from '../errors/TwentyRequestError';
 import { type Session } from '../types/Session';
 import { createCodeChallenge } from './createCodeChallenge';
 import { createRandomToken } from './createRandomToken';
@@ -24,22 +23,22 @@ export const connectWorkspace = async (
   const state = createRandomToken();
   const codeChallenge = await createCodeChallenge(codeVerifier);
 
-  const response = await openAuthorizationDialog(
-    getAuthStartUrl(window.location.origin, {
-      issuer,
-      clientId,
-      codeChallenge,
-      state,
-    }),
-  );
-
-  const code = getAuthorizationCode({
-    response,
-    expectedState: state,
-    discovery,
-  });
-
   try {
+    const response = await openAuthorizationDialog(
+      getAuthStartUrl(window.location.origin, {
+        issuer,
+        clientId,
+        codeChallenge,
+        state,
+      }),
+    );
+
+    const code = getAuthorizationCode({
+      response,
+      expectedState: state,
+      discovery,
+    });
+
     const session = await requestTokens({
       issuer,
       clientId,
@@ -56,13 +55,9 @@ export const connectWorkspace = async (
 
     return session;
   } catch (error) {
-    // A workspace reset deletes registrations; register again on the next attempt
-    if (
-      error instanceof TwentyRequestError &&
-      error.oauthError === 'invalid_client'
-    ) {
-      forgetOAuthClientId(issuer);
-    }
+    // A deleted registration stops at Twenty's Not found page, before any code: the add-in
+    // cannot tell it apart from a closed dialog, so any failed sign-in registers again next time
+    forgetOAuthClientId(issuer);
 
     throw error;
   }

@@ -1,3 +1,4 @@
+import { isNonEmptyString } from '@sniptt/guards';
 import { type FieldMetadata } from '../../types/ObjectMetadata';
 import { i18n } from '../../shared/i18n';
 import { formatFieldValue } from '../agent-chat/formatFieldValue';
@@ -7,7 +8,11 @@ export const formatRecordFieldValue = (
   field: FieldMetadata,
   rawValue: unknown,
 ): string | null => {
-  if (rawValue === null || rawValue === undefined || rawValue === '') {
+  if (
+    rawValue === null ||
+    rawValue === undefined ||
+    (typeof rawValue === 'string' && !isNonEmptyString(rawValue))
+  ) {
     return null;
   }
 

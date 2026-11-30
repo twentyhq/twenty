@@ -1,5 +1,6 @@
 import { isObject } from '@sniptt/guards';
 
+import { i18n } from '../../shared/i18n';
 import { type ProposalField } from '../../types/ProposalField';
 import { formatFieldName } from './formatFieldName';
 import { formatFieldValue } from './formatFieldValue';
@@ -23,14 +24,16 @@ const getReviewedValues = (
 export const getProposalFields = (
   proposalArguments: Record<string, unknown>,
 ): ProposalField[] =>
-  Object.entries(getReviewedValues(proposalArguments)).flatMap(
-    ([name, rawValue]) => {
-      const value = HIDDEN_ARGUMENT_NAMES.has(name)
-        ? null
-        : formatFieldValue(rawValue);
+  Object.entries(getReviewedValues(proposalArguments))
+    .filter(([name]) => !HIDDEN_ARGUMENT_NAMES.has(name))
+    .map(([name, rawValue]) => {
+      const value = formatFieldValue(rawValue, { isTruncated: false });
 
-      return value === null
-        ? []
-        : [{ name, label: formatFieldName(name), value, rawValue }];
-    },
-  );
+      return {
+        name,
+        label: formatFieldName(name),
+        value: value ?? i18n._('Empty'),
+        rawValue,
+        isEmpty: value === null,
+      };
+    });

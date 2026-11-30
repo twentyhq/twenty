@@ -29,9 +29,9 @@ export const SEARCH_QUERY = doNotTranslate(
 );
 
 export const FIND_PEOPLE_BY_EMAIL_QUERY = doNotTranslate(
-  'query OutlookAddinFindPeople($filter: PersonFilterInput) { people(filter: $filter, first: 5) { edges { node { id name { firstName lastName } } } } }',
+  'query OutlookAddinFindPeople($filter: PersonFilterInput) { people(filter: $filter, first: 20) { edges { node { id name { firstName lastName } emails { primaryEmail additionalEmails } } } } }',
 );
 
 export const FIND_COMPANIES_BY_DOMAIN_QUERY = doNotTranslate(
-  'query OutlookAddinFindCompanies($filter: CompanyFilterInput) { companies(filter: $filter, first: 5) { edges { node { id name domainName { primaryLinkUrl } } } } }',
+  'query OutlookAddinFindCompanies($filter: CompanyFilterInput) { companies(filter: $filter, first: 20) { edges { node { id name domainName { primaryLinkUrl } } } } }',
 );

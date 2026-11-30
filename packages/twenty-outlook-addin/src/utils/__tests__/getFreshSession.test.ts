@@ -2,7 +2,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { type Session } from '../../types/Session';
 import { getFreshSession } from '../getFreshSession';
-import { readStoredSession, writeStoredSession } from '../sessionStore';
+import {
+  clearStoredSession,
+  readStoredSession,
+  writeStoredSession,
+} from '../sessionStore';
 
 const expiredSession: Session = {
   issuer: 'https://acme.twenty.com',
@@ -76,5 +80,64 @@ describe('getFreshSession', () => {
 
     await expect(getFreshSession()).rejects.toThrow('Could not reach Twenty');
     expect(readStoredSession()).not.toBeNull();
+  });
+
+  it('does not bring back a session signed out during the refresh', async () => {
+    let resolveRefresh: (response: Response) => void = () => {};
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        () =>
+          new Promise<Response>((resolve) => {
+            resolveRefresh = resolve;
+          }),
+      ),
+    );
+    writeStoredSession(expiredSession);
+
+    const refresh = getFreshSession();
+
+    clearStoredSession();
+    resolveRefresh(
+      jsonResponse(200, {
+        access_token: 'new-access',
+        refresh_token: 'new-refresh',
+        expires_in: 3600,
+      }),
+    );
+
+    await expect(refresh).resolves.toBeNull();
+    expect(readStoredSession()).toBeNull();
+  });
+
+  it('keeps a session connected again while the old one was being refused', async () => {
+    let resolveRefresh: (response: Response) => void = () => {};
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        () =>
+          new Promise<Response>((resolve) => {
+            resolveRefresh = resolve;
+          }),
+      ),
+    );
+    writeStoredSession(expiredSession);
+
+    const refresh = getFreshSession();
+    const newSession = {
+      ...expiredSession,
+      refreshToken: 'other-refresh',
+      expiresAt: Date.now() + 3_600_000,
+    };
+
+    writeStoredSession(newSession);
+    resolveRefresh(jsonResponse(400, { error: 'invalid_grant' }));
+
+    await expect(refresh).resolves.toMatchObject({
+      refreshToken: 'other-refresh',
+    });
+    expect(readStoredSession()?.refreshToken).toBe('other-refresh');
   });
 });

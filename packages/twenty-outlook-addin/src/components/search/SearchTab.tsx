@@ -1,3 +1,4 @@
+import { isNonEmptyString } from '@sniptt/guards';
 import { useRef, useState } from 'react';
 import { IconSearch } from 'twenty-ui/icon';
 import { Loader } from 'twenty-ui/primitives/feedback';
@@ -24,8 +25,9 @@ export const SearchTab = ({ frontendUrl }: SearchTabProps) => {
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { currentPage, openPage, goBack } = usePageStack();
 
-  const results = useAsyncData(searchedText === '' ? null : searchedText, () =>
-    searchRecords(searchedText),
+  const results = useAsyncData(
+    isNonEmptyString(searchedText) ? searchedText : null,
+    () => searchRecords(searchedText),
   );
 
   const changeSearchInput = (value: string) => {

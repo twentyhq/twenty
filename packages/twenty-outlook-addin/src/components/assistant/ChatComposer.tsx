@@ -1,3 +1,4 @@
+import { isNonEmptyString } from '@sniptt/guards';
 import { useState } from 'react';
 import { IconButton } from 'twenty-ui/components/input';
 import { IconArrowUp } from 'twenty-ui/icon';
@@ -12,7 +13,7 @@ type ChatComposerProps = {
 
 export const ChatComposer = ({ isDisabled, onSend }: ChatComposerProps) => {
   const [text, setText] = useState('');
-  const canSend = !isDisabled && text.trim() !== '';
+  const canSend = !isDisabled && isNonEmptyString(text.trim());
 
   const send = () => {
     if (!canSend) {
