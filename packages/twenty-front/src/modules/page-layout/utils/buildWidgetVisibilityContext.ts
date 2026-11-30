@@ -17,6 +17,7 @@ export const buildWidgetVisibilityContext = ({
 }: BuildWidgetVisibilityContextParams): WidgetVisibilityContext => {
   return {
     device: isMobile || isInSidePanel ? 'MOBILE' : 'DESKTOP',
+    currentRecord: targetRecord,
     // Plural to share the command menu grammar; empty when absent so record-gated widgets stay hidden until load.
     selectedRecords: isDefined(targetRecord) ? [targetRecord] : [],
     ...currentUserContext,

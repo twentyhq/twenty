@@ -12225,9 +12225,11 @@ msgid "End arrangement"
 msgstr "Λήξη συμφωνίας"
 
 #. js-lingui-id: IrI9pg
+#: src/modules/object-record/record-field/ui/form-types/components/FormDateRangePicker.tsx
 #: src/modules/settings/admin-panel/health-status/maintenance-mode/components/SettingsAdminMaintenanceMode.tsx
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
 #: src/modules/settings/event-logs/components/EventLogFilters.tsx
+#: src/modules/ui/input/components/internal/date/components/DateRangePicker.tsx
 msgid "End date"
 msgstr "Ημερομηνία Λήξης"
 
@@ -13815,7 +13817,7 @@ msgstr "Αποτυχία φόρτωσης πλάνων χρέωσης"
 
 #. js-lingui-id: mvgFp1
 #. placeholder {0}: error.message
-#: src/modules/front-components/components/FrontComponentRenderer.tsx
+#: src/modules/front-components/components/FrontComponentRendererContent.tsx
 msgid "Failed to load front component: {0}"
 msgstr "Αποτυχία φόρτωσης στοιχείου διεπαφής: {0}"
 
@@ -17211,6 +17213,11 @@ msgstr "Είναι οποιοδήποτε από τα"
 msgid "Is before"
 msgstr "Είναι πριν"
 
+#. js-lingui-id: mayM2x
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
+msgid "Is between"
+msgstr "Είναι μεταξύ"
+
 #. js-lingui-id: Hte7bc
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Is empty"
@@ -18368,7 +18375,7 @@ msgstr "Ετικέτα συνδέσμου"
 #. js-lingui-id: xip50J
 #: src/modules/side-panel/hooks/useOpenAiChatThreadPageInSidePanel.ts
 msgid "Link to record"
-msgstr ""
+msgstr "Σύνδεση με εγγραφή"
 
 #. js-lingui-id: roAe2K
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -18380,7 +18387,7 @@ msgstr "URL συνδέσμου"
 #. js-lingui-id: jyIicI
 #: src/modules/side-panel/pages/link-ai-chat-to-records/components/SidePanelLinkAiChatToRecordsResults.tsx
 msgid "Linked"
-msgstr ""
+msgstr "Συνδεδεμένο"
 
 #. js-lingui-id: fKQhnY
 #: src/modules/activities/timeline-activities/rows/generic/components/EventRowGenericLinked.tsx
@@ -18390,7 +18397,7 @@ msgstr "σύνδεσε ένα {objectLabel}"
 #. js-lingui-id: r4Q5V+
 #: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
 msgid "Linked records"
-msgstr ""
+msgstr "Συνδεδεμένες εγγραφές"
 
 #. js-lingui-id: tVNrrY
 #: src/modules/settings/data-model/constants/SettingsCompositeFieldTypeConfigs.ts
@@ -20971,7 +20978,7 @@ msgstr "Κανένα κανάλι"
 #. js-lingui-id: BSl94+
 #: src/modules/side-panel/pages/move-ai-chat-to-channel/components/SidePanelMoveAiChatToChannelPage.tsx
 msgid "No channels match your search"
-msgstr ""
+msgstr "Κανένα κανάλι δεν ταιριάζει με την αναζήτησή σας"
 
 #. js-lingui-id: GgZThR
 #: src/pages/onboarding/UpgradeFreeTrial.tsx
@@ -22697,7 +22704,7 @@ msgstr "Ανοίξτε έναν επεξεργαστή email για να επε�
 #. js-lingui-id: JUmUGI
 #: src/pages/settings/applications/tabs/SettingsApplicationDetailGeneralTab.tsx
 msgid "Open app preferences"
-msgstr ""
+msgstr "Άνοιγμα προτιμήσεων εφαρμογής"
 
 #. js-lingui-id: JG4LoU
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldOnClickActionForm.tsx
@@ -22861,7 +22868,7 @@ msgstr "Άνοιγμα ρυθμίσεων Webhook"
 #. js-lingui-id: oL8AXI
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesGeneralTab.tsx
 msgid "Open workspace settings"
-msgstr ""
+msgstr "Άνοιγμα ρυθμίσεων χώρου εργασίας"
 
 #. js-lingui-id: OV5wZZ
 #: src/modules/getting-started/components/GettingStartedOpenedSection.tsx
@@ -24288,6 +24295,16 @@ msgstr "Προηγούμενη τιμή:"
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
 msgid "Pricing"
 msgstr "Τιμολόγηση"
+
+#. js-lingui-id: T/R+Qz
+#: src/modules/settings/domains/components/SettingsPublicDomainsListCard.tsx
+msgid "Primary"
+msgstr ""
+
+#. js-lingui-id: EaABPC
+#: src/modules/settings/domains/components/SettingPublicDomainRowDropdownMenu.tsx
+msgid "Primary domain updated"
+msgstr ""
 
 #. js-lingui-id: 0Ni6nR
 #: src/modules/object-record/record-field/ui/form-types/components/FormEmailsFieldInput.tsx
@@ -27023,7 +27040,7 @@ msgstr "Αναζήτηση ημερολογίων"
 #. js-lingui-id: zIEXXG
 #: src/modules/side-panel/pages/move-ai-chat-to-channel/components/SidePanelMoveAiChatToChannelPage.tsx
 msgid "Search channels"
-msgstr ""
+msgstr "Αναζήτηση καναλιών"
 
 #. js-lingui-id: kYSv2r
 #: src/modules/side-panel/components/SidePanelTopBar.tsx
@@ -28222,6 +28239,11 @@ msgstr "Ορίστε {placeholderForEmptyCell}"
 msgid "Set as default"
 msgstr "Ορισμός ως προεπιλογή"
 
+#. js-lingui-id: S43Y1A
+#: src/modules/settings/domains/components/SettingPublicDomainRowDropdownMenu.tsx
+msgid "Set as primary"
+msgstr ""
+
 #. js-lingui-id: ml98ku
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldMenuItem.tsx
 msgid "Set as Primary"
@@ -28568,12 +28590,12 @@ msgstr "Εμφάνιση όλων των στοιχείων"
 #. js-lingui-id: JeyNFl
 #: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
 msgid "Show all linked records"
-msgstr ""
+msgstr "Εμφάνιση όλων των συνδεδεμένων εγγραφών"
 
 #. js-lingui-id: t3igCu
 #: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
 msgid "Show all participants"
-msgstr ""
+msgstr "Εμφάνιση όλων των συμμετεχόντων"
 
 #. js-lingui-id: AgRM8y
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
@@ -29342,8 +29364,10 @@ msgid "Start a new Organization subscription."
 msgstr "Ξεκινήστε μια νέα συνδρομή Οργανισμού."
 
 #. js-lingui-id: WAjFYI
+#: src/modules/object-record/record-field/ui/form-types/components/FormDateRangePicker.tsx
 #: src/modules/settings/admin-panel/health-status/maintenance-mode/components/SettingsAdminMaintenanceMode.tsx
 #: src/modules/settings/event-logs/components/EventLogFilters.tsx
+#: src/modules/ui/input/components/internal/date/components/DateRangePicker.tsx
 msgid "Start date"
 msgstr "Ημερομηνία Έναρξης"
 

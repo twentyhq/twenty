@@ -2,6 +2,7 @@ import { type FlatLogicFunction } from 'src/engine/metadata-modules/logic-functi
 
 type DeferredWorkspaceOperationPayloadByName = {
   build_index: { indexMetadataId: string };
+  build_recordPermissionIndexes: { objectMetadataId: string };
   validate_foreignKey: { fieldMetadataId: string };
   rebuild_object: { objectMetadataId: string };
   delete_logicFunctionResources: { flatLogicFunction: FlatLogicFunction };

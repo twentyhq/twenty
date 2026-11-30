@@ -137,6 +137,7 @@ import { DeleteSearchFieldMetadataActionHandlerService } from 'src/engine/worksp
 import { UpdateSearchFieldMetadataActionHandlerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/search-field-metadata/services/update-search-field-metadata-action-handler.service';
 
 import { BuildIndexDeferredOperationHandlerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/deferred-operation-handlers/services/build-index-deferred-operation-handler.service';
+import { BuildRecordPermissionIndexesDeferredOperationHandlerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/deferred-operation-handlers/services/build-record-permission-indexes-deferred-operation-handler.service';
 import { DeleteLogicFunctionResourcesDeferredOperationHandlerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/deferred-operation-handlers/services/delete-logic-function-resources-deferred-operation-handler.service';
 import { DeleteWorkflowRunsDeferredOperationHandlerWorkspaceService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/deferred-operation-handlers/services/delete-workflow-runs-deferred-operation-handler.workspace-service';
 import { RebuildObjectDeferredOperationHandlerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/deferred-operation-handlers/services/rebuild-object-deferred-operation-handler.service';
@@ -321,6 +322,7 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     DeleteSearchFieldMetadataActionHandlerService,
 
     BuildIndexDeferredOperationHandlerService,
+    BuildRecordPermissionIndexesDeferredOperationHandlerService,
     ValidateForeignKeyDeferredOperationHandlerService,
     RebuildObjectDeferredOperationHandlerService,
     DeleteLogicFunctionResourcesDeferredOperationHandlerService,

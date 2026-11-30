@@ -1,4 +1,4 @@
-import { type ObjectRecord } from 'twenty-shared/types';
+import { FieldMetadataType, type ObjectRecord } from 'twenty-shared/types';
 
 import { type ConflictingFieldGroup } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/types/conflicting-field-group.type';
 import { type PartialObjectRecordWithId } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/types/partial-object-record-with-id.type';
@@ -8,11 +8,19 @@ describe('categorizeRecords', () => {
   const conflictingFieldGroups: ConflictingFieldGroup[] = [
     {
       baseFields: ['id'],
-      conflictingProperties: [{ fullPath: 'id', column: 'id' }],
+      conflictingProperties: [
+        { fullPath: 'id', column: 'id', fieldType: FieldMetadataType.UUID },
+      ],
     },
     {
       baseFields: ['uniqueText'],
-      conflictingProperties: [{ fullPath: 'uniqueText', column: 'uniqueText' }],
+      conflictingProperties: [
+        {
+          fullPath: 'uniqueText',
+          column: 'uniqueText',
+          fieldType: FieldMetadataType.TEXT,
+        },
+      ],
     },
     {
       baseFields: ['emailsField'],
@@ -20,6 +28,7 @@ describe('categorizeRecords', () => {
         {
           fullPath: 'emailsField.primaryEmail',
           column: 'emailsFieldPrimaryEmail',
+          fieldType: FieldMetadataType.EMAILS,
         },
       ],
     },
