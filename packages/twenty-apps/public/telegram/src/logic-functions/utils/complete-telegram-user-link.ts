@@ -4,6 +4,7 @@ import { kv } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { doesWorkspaceMemberExist } from 'src/logic-functions/data/does-workspace-member-exist';
+import { findTelegramUserLinks } from 'src/logic-functions/data/find-telegram-user-links';
 import { type TelegramPendingLinkToken } from 'src/logic-functions/types/telegram-pending-link-token.type';
 import { type TelegramUser } from 'src/logic-functions/types/telegram-user.type';
 import { buildTelegramPendingLinkTokenKvKey } from 'src/logic-functions/utils/build-telegram-pending-link-token-kv-key';
@@ -23,7 +24,9 @@ export const completeTelegramUserLink = async ({
   user: TelegramUser;
   token: string;
   workspaceId: string;
-}): Promise<'LINKED' | 'LINK_EXPIRED' | 'LINK_CONFLICT'> => {
+}): Promise<
+  'LINKED' | 'LINK_EXPIRED' | 'LINK_CONFLICT' | 'LINKED_TO_ANOTHER_MEMBER'
+> => {
   const tokenHash = hashTelegramLinkToken(token);
   const tokenKey = buildTelegramLinkTokenKvKey(tokenHash);
   const pendingToken = await kv.get<TelegramPendingLinkToken>(tokenKey);
@@ -43,6 +46,18 @@ export const completeTelegramUserLink = async ({
     await deleteTelegramLinkToken(tokenHash);
 
     return 'LINK_EXPIRED';
+  }
+
+  const [existingLink] = await findTelegramUserLinks({
+    client,
+    filter: { telegramUserId: `${user.id}` },
+  });
+
+  if (
+    isDefined(existingLink?.workspaceMemberId) &&
+    existingLink.workspaceMemberId !== workspaceMemberId
+  ) {
+    return 'LINKED_TO_ANOTHER_MEMBER';
   }
 
   const isTokenConsumedByThisRun = await kv.delete(tokenKey);
