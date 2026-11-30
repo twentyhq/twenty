@@ -193,6 +193,21 @@ describePermissionTestWorkspace({
       fixture = await createPermissionTestTimelineFixture(findWorkspace());
     }, FIXTURE_TIMEOUT_MS);
 
+    it('should store every value on the timeline of every record', async () => {
+      const records = [...fixture.timelineActivityIdsByRecord.keys()];
+
+      expect(
+        await findReadableTimelineValues({
+          token: findWorkspace().adminAccessToken,
+          records,
+        }),
+      ).toEqual(
+        Object.fromEntries(
+          records.map((record) => [record, TIMELINE_FIELD_NAMES]),
+        ),
+      );
+    });
+
     it('should read every value with a role reading all records', async () => {
       expect(
         await findReadableTimelineValues({

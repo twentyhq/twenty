@@ -409,6 +409,7 @@ const findTimelineActivityIds = async ({
   );
 
   expect(response.body.errors).toBeUndefined();
+  expect(response.body.data.timelineActivities.edges.length).toBeGreaterThan(0);
 
   return response.body.data.timelineActivities.edges.map(
     ({ node }: { node: { id: string } }) => node.id,
