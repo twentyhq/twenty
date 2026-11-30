@@ -26,6 +26,33 @@ describe('getProposedRecordFieldValue', () => {
     ).toEqual({ markdown: 'Call Acme Friday' });
   });
 
+  it('shows links as proposed, since the label and secondary links are cleared when left out', () => {
+    expect(
+      getProposedRecordFieldValue({
+        fieldDefinition: { type: FieldMetadataType.LINKS },
+        proposedValue: { primaryLinkUrl: 'https://acme.com' },
+        currentValue: {
+          primaryLinkUrl: 'https://acme.io',
+          primaryLinkLabel: 'Acme',
+          secondaryLinks: [{ url: 'https://blog.acme.io', label: 'Blog' }],
+        },
+      }),
+    ).toEqual({ primaryLinkUrl: 'https://acme.com' });
+  });
+
+  it('shows phones as proposed, since additional phones are cleared when left out', () => {
+    expect(
+      getProposedRecordFieldValue({
+        fieldDefinition: { type: FieldMetadataType.PHONES },
+        proposedValue: { primaryPhoneNumber: '612345678' },
+        currentValue: {
+          primaryPhoneNumber: '698765432',
+          additionalPhones: [{ number: '611111111' }],
+        },
+      }),
+    ).toEqual({ primaryPhoneNumber: '612345678' });
+  });
+
   it('shows a JSON object as proposed, since it replaces the stored one', () => {
     expect(
       getProposedRecordFieldValue({
