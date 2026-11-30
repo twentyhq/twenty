@@ -42,25 +42,25 @@ export const buildInboxNameCollisionFlatObjectMetadataUpdates = ({
     .map((collidingFlatObjectMetadata) => {
       const { nameSuffix, labelSuffix } = resolveAvailableOldNameSuffixes({
         buildCandidateNames: (candidateNameSuffix) => [
-          appendSuffixWithinIdentifierLength(
-            collidingFlatObjectMetadata.nameSingular,
-            candidateNameSuffix,
-          ),
-          appendSuffixWithinIdentifierLength(
-            collidingFlatObjectMetadata.namePlural,
-            candidateNameSuffix,
-          ),
+          appendSuffixWithinIdentifierLength({
+            value: collidingFlatObjectMetadata.nameSingular,
+            suffix: candidateNameSuffix,
+          }),
+          appendSuffixWithinIdentifierLength({
+            value: collidingFlatObjectMetadata.namePlural,
+            suffix: candidateNameSuffix,
+          }),
         ],
         takenNames,
       });
-      const nameSingular = appendSuffixWithinIdentifierLength(
-        collidingFlatObjectMetadata.nameSingular,
-        nameSuffix,
-      );
-      const namePlural = appendSuffixWithinIdentifierLength(
-        collidingFlatObjectMetadata.namePlural,
-        nameSuffix,
-      );
+      const nameSingular = appendSuffixWithinIdentifierLength({
+        value: collidingFlatObjectMetadata.nameSingular,
+        suffix: nameSuffix,
+      });
+      const namePlural = appendSuffixWithinIdentifierLength({
+        value: collidingFlatObjectMetadata.namePlural,
+        suffix: nameSuffix,
+      });
 
       takenNames.add(nameSingular);
       takenNames.add(namePlural);
@@ -69,14 +69,14 @@ export const buildInboxNameCollisionFlatObjectMetadataUpdates = ({
         ...collidingFlatObjectMetadata,
         nameSingular,
         namePlural,
-        labelSingular: appendSuffixWithinIdentifierLength(
-          collidingFlatObjectMetadata.labelSingular,
-          labelSuffix,
-        ),
-        labelPlural: appendSuffixWithinIdentifierLength(
-          collidingFlatObjectMetadata.labelPlural,
-          labelSuffix,
-        ),
+        labelSingular: appendSuffixWithinIdentifierLength({
+          value: collidingFlatObjectMetadata.labelSingular,
+          suffix: labelSuffix,
+        }),
+        labelPlural: appendSuffixWithinIdentifierLength({
+          value: collidingFlatObjectMetadata.labelPlural,
+          suffix: labelSuffix,
+        }),
         isLabelSyncedWithName: false,
         updatedAt: now,
       };

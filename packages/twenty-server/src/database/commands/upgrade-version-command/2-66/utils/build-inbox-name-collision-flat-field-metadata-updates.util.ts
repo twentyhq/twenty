@@ -63,19 +63,19 @@ export const buildInboxNameCollisionFlatFieldMetadataUpdates = ({
             buildCandidateNames: (candidateNameSuffix) =>
               getFlatFieldMetadataColumnNames({
                 ...collidingFlatFieldMetadata,
-                name: appendSuffixWithinIdentifierLength(
-                  collidingFlatFieldMetadata.name,
-                  candidateNameSuffix,
-                ),
+                name: appendSuffixWithinIdentifierLength({
+                  value: collidingFlatFieldMetadata.name,
+                  suffix: candidateNameSuffix,
+                }),
               }),
             takenNames,
           });
           const renamedFlatFieldMetadata = renameFlatFieldMetadata({
             flatFieldMetadata: collidingFlatFieldMetadata,
-            name: appendSuffixWithinIdentifierLength(
-              collidingFlatFieldMetadata.name,
-              nameSuffix,
-            ),
+            name: appendSuffixWithinIdentifierLength({
+              value: collidingFlatFieldMetadata.name,
+              suffix: nameSuffix,
+            }),
             now,
           });
 
@@ -85,10 +85,10 @@ export const buildInboxNameCollisionFlatFieldMetadataUpdates = ({
 
           return {
             ...renamedFlatFieldMetadata,
-            label: appendSuffixWithinIdentifierLength(
-              collidingFlatFieldMetadata.label,
-              labelSuffix,
-            ),
+            label: appendSuffixWithinIdentifierLength({
+              value: collidingFlatFieldMetadata.label,
+              suffix: labelSuffix,
+            }),
             isLabelSyncedWithName: false,
           };
         });
