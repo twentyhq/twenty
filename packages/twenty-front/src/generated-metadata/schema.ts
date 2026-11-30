@@ -6364,7 +6364,7 @@ export type Query = {
   exportApplication: ApplicationExport;
   field: Field;
   fields: FieldConnection;
-  findApplicationPendingSchemaOperationCount: Scalars['Int']['output'];
+  findApplicationPendingDeferredOperationCount: Scalars['Int']['output'];
   findApplicationRegistrationByClientId?: Maybe<PublicApplicationRegistration>;
   findApplicationRegistrationByUniversalIdentifier?: Maybe<ApplicationRegistration>;
   findApplicationRegistrationMonitoring: ApplicationMonitoring;
@@ -6655,7 +6655,7 @@ export type QueryFieldsArgs = {
 };
 
 
-export type QueryFindApplicationPendingSchemaOperationCountArgs = {
+export type QueryFindApplicationPendingDeferredOperationCountArgs = {
   universalIdentifier: Scalars['String']['input'];
 };
 

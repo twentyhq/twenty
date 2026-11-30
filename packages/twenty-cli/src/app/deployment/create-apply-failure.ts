@@ -30,7 +30,7 @@ const getOutcome = ({
     return 'not-started';
   }
 
-  if (phase === 'schemaOperations') {
+  if (phase === 'deferredOperations') {
     return 'applied';
   }
 
@@ -60,7 +60,7 @@ const getRecoveryHint = ({
   outcome: AppApplyOutcome;
 }) => {
   if (outcome === 'applied') {
-    return 'The app is applied, but its indexes and foreign keys may still be building. Wait for them before applying or uninstalling again.';
+    return 'The app is applied, but its deferred operations may still be running. Wait for them before applying or uninstalling again.';
   }
 
   if (outcome === 'not-started') {

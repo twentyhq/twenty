@@ -21,13 +21,13 @@ const isQueryUnsupportedByServer = (error: unknown) => {
         isPlainObject(entry) &&
         isString(entry.message) &&
         entry.message.startsWith(
-          'Cannot query field "findApplicationPendingSchemaOperationCount" on type "Query".',
+          'Cannot query field "findApplicationPendingDeferredOperationCount" on type "Query".',
         ),
     )
   );
 };
 
-export const waitForAppSchemaOperations = async ({
+export const waitForAppDeferredOperations = async ({
   universalIdentifier,
   target,
   signal,
@@ -38,30 +38,30 @@ export const waitForAppSchemaOperations = async ({
 }) => {
   const client = createMetadataClient({ target, signal });
   const deadline =
-    Date.now() + APP_APPLY.SCHEMA_OPERATIONS_TIMEOUT_MILLISECONDS;
+    Date.now() + APP_APPLY.DEFERRED_OPERATIONS_TIMEOUT_MILLISECONDS;
 
   while (Date.now() < deadline) {
     const data = await client
       .query({
-        __name: 'FindApplicationPendingSchemaOperationCount',
-        findApplicationPendingSchemaOperationCount: {
+        __name: 'FindApplicationPendingDeferredOperationCount',
+        findApplicationPendingDeferredOperationCount: {
           __args: { universalIdentifier },
         },
       })
       .catch((error: unknown) => {
         if (isQueryUnsupportedByServer(error)) {
-          return { findApplicationPendingSchemaOperationCount: 0 };
+          return { findApplicationPendingDeferredOperationCount: 0 };
         }
 
         throw error;
       });
-    const pendingCount = data?.findApplicationPendingSchemaOperationCount;
+    const pendingCount = data?.findApplicationPendingDeferredOperationCount;
 
     if (!isNumber(pendingCount)) {
       throw new CliError({
         code: 'INVALID_RESPONSE',
         message:
-          'The server did not return the pending schema operations of the app.',
+          'The server did not return the pending deferred operations of the app.',
       });
     }
 
@@ -70,7 +70,7 @@ export const waitForAppSchemaOperations = async ({
     }
 
     await delay(
-      APP_APPLY.SCHEMA_OPERATIONS_POLL_INTERVAL_MILLISECONDS,
+      APP_APPLY.DEFERRED_OPERATIONS_POLL_INTERVAL_MILLISECONDS,
       undefined,
       {
         signal,
@@ -80,7 +80,7 @@ export const waitForAppSchemaOperations = async ({
 
   throw new CliError({
     code: 'TIMEOUT',
-    message: `The schema operations of ${universalIdentifier} were still running after ten minutes.`,
-    hint: 'The app is applied. Its indexes and foreign keys are still being built in the background.',
+    message: `The deferred operations of ${universalIdentifier} were still running after ten minutes.`,
+    hint: 'The app is applied. Its deferred operations are still running in the background.',
   });
 };

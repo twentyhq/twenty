@@ -142,8 +142,8 @@ type ServerState = {
   schemaError?: string;
   isSchemaHeld?: boolean;
   heldSchemaResponse?: ServerResponse;
-  pendingSchemaOperationCounts: number[];
-  isSchemaOperationQueryUnsupported: boolean;
+  pendingDeferredOperationCounts: number[];
+  isDeferredOperationQueryUnsupported: boolean;
 };
 
 const state: ServerState = {
@@ -152,8 +152,8 @@ const state: ServerState = {
   hasInvalidFirstUploadUrl: false,
   isSyncHeld: false,
   snapshotPath: '',
-  pendingSchemaOperationCounts: [],
-  isSchemaOperationQueryUnsupported: false,
+  pendingDeferredOperationCounts: [],
+  isDeferredOperationQueryUnsupported: false,
 };
 
 const graphqlError = (code: string, subCode?: string) => ({
@@ -184,7 +184,7 @@ const getOperation = (request: RecordedRequest) => {
       ['createApplicationFileUploads', 'upload-targets'],
       ['completeApplicationFileUploads', 'upload-complete'],
       ['syncApplication', 'sync'],
-      ['findApplicationPendingSchemaOperationCount', 'schema-operations'],
+      ['findApplicationPendingDeferredOperationCount', 'deferred-operations'],
       ['applicationCoreGraphqlSchema', 'schema'],
       ['currentWorkspace', 'workspace'],
       ['exportApplication', 'export'],
@@ -348,13 +348,13 @@ const server = await startTestServer((request, response) => {
     return sendJson(response, 200, syncResponse(variables));
   }
 
-  if (operation === 'schema-operations') {
-    if (state.isSchemaOperationQueryUnsupported) {
+  if (operation === 'deferred-operations') {
+    if (state.isDeferredOperationQueryUnsupported) {
       return sendJson(response, 400, {
         errors: [
           {
             message:
-              'Cannot query field "findApplicationPendingSchemaOperationCount" on type "Query".',
+              'Cannot query field "findApplicationPendingDeferredOperationCount" on type "Query".',
           },
         ],
       });
@@ -362,8 +362,8 @@ const server = await startTestServer((request, response) => {
 
     return sendJson(response, 200, {
       data: {
-        findApplicationPendingSchemaOperationCount:
-          state.pendingSchemaOperationCounts.shift() ?? 0,
+        findApplicationPendingDeferredOperationCount:
+          state.pendingDeferredOperationCounts.shift() ?? 0,
       },
     });
   }
@@ -556,8 +556,8 @@ describe('app apply', () => {
       schemaError: undefined,
       isSchemaHeld: false,
       heldSchemaResponse: undefined,
-      pendingSchemaOperationCounts: [],
-      isSchemaOperationQueryUnsupported: false,
+      pendingDeferredOperationCounts: [],
+      isDeferredOperationQueryUnsupported: false,
     });
     server.requests.length = 0;
   });
@@ -595,7 +595,7 @@ describe('app apply', () => {
           'installation',
           'upload',
           'sync',
-          'schemaOperations',
+          'deferredOperations',
           'pullBase',
         ],
         actions: [CREATE_ACTION],
@@ -614,7 +614,7 @@ describe('app apply', () => {
         'put',
         'upload-complete',
         'sync',
-        'schema-operations',
+        'deferred-operations',
         'workspace',
         'export',
       ]);
@@ -1235,7 +1235,7 @@ describe('app apply', () => {
         'installation',
         'upload',
         'sync',
-        'schemaOperations',
+        'deferredOperations',
         'pullBase',
         'clientGeneration',
       ],
@@ -1248,7 +1248,7 @@ describe('app apply', () => {
     expect(envelope.warnings).toEqual([]);
     expect(operations().slice(-5)).toEqual([
       'sync',
-      'schema-operations',
+      'deferred-operations',
       'workspace',
       'export',
       'schema',
@@ -1319,7 +1319,7 @@ describe('app apply', () => {
         'installation',
         'upload',
         'sync',
-        'schemaOperations',
+        'deferredOperations',
         'pullBase',
       ],
     });
@@ -1400,7 +1400,7 @@ describe('app apply', () => {
             'installation',
             'upload',
             'sync',
-            'schemaOperations',
+            'deferredOperations',
             'pullBase',
           ],
         },
@@ -1595,25 +1595,25 @@ describe('app apply', () => {
     expect(await readReleasedBuildId()).toBe('build-id');
   });
 
-  it('waits for the schema operations of the app before reporting it applied', async () => {
-    state.pendingSchemaOperationCounts = [2, 1];
+  it('waits for the deferred operations of the app before reporting it applied', async () => {
+    state.pendingDeferredOperationCounts = [2, 1];
 
     const { envelope, exitCode } = await runJson();
 
     expect(exitCode).toBe(0);
-    expect(envelope.data.completedPhases).toContain('schemaOperations');
+    expect(envelope.data.completedPhases).toContain('deferredOperations');
     expect(
-      operations().filter((operation) => operation === 'schema-operations'),
+      operations().filter((operation) => operation === 'deferred-operations'),
     ).toHaveLength(3);
   });
 
-  it('does not wait for schema operations on a server without the query', async () => {
-    state.isSchemaOperationQueryUnsupported = true;
+  it('does not wait for deferred operations on a server without the query', async () => {
+    state.isDeferredOperationQueryUnsupported = true;
 
     const { envelope, exitCode } = await runJson();
 
     expect(exitCode).toBe(0);
-    expect(envelope.data.completedPhases).toContain('schemaOperations');
+    expect(envelope.data.completedPhases).toContain('deferredOperations');
   });
 
   it('registers, installs and previews an unknown app with --create before uploading', async () => {
@@ -1631,7 +1631,7 @@ describe('app apply', () => {
         'preview',
         'upload',
         'sync',
-        'schemaOperations',
+        'deferredOperations',
         'pullBase',
       ],
     });
@@ -1645,7 +1645,7 @@ describe('app apply', () => {
       'put',
       'upload-complete',
       'sync',
-      'schema-operations',
+      'deferred-operations',
       'workspace',
       'export',
     ]);

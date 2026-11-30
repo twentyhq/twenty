@@ -6,7 +6,7 @@ export type AppApplyPhase =
   | 'installation'
   | 'upload'
   | 'sync'
-  | 'schemaOperations'
+  | 'deferredOperations'
   | 'pullBase'
   | 'clientGeneration';
 

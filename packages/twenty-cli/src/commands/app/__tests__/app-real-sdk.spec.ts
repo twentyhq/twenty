@@ -101,9 +101,9 @@ const server = await startTestServer((request, response) => {
     });
   }
 
-  if (query.includes('findApplicationPendingSchemaOperationCount')) {
+  if (query.includes('findApplicationPendingDeferredOperationCount')) {
     return sendJson(response, 200, {
-      data: { findApplicationPendingSchemaOperationCount: 0 },
+      data: { findApplicationPendingDeferredOperationCount: 0 },
     });
   }
 
@@ -368,7 +368,7 @@ describe('app commands with CLI snapshots', () => {
       ).toEqual(syncedManifest);
       expect(envelope.data.completedPhases.slice(-4)).toEqual([
         'sync',
-        'schemaOperations',
+        'deferredOperations',
         'pullBase',
         'clientGeneration',
       ]);

@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common';
 
-import { isDefined } from 'twenty-shared/utils';
 import { In } from 'typeorm';
 
 import { DeferredWorkspaceOperationEntity } from 'src/engine/metadata-modules/deferred-workspace-operation/deferred-workspace-operation.entity';
@@ -19,20 +18,17 @@ export class InFlightDeferredWorkspaceOperationsService {
     private readonly deferredWorkspaceOperationRepository: WorkspaceScopedRepository<DeferredWorkspaceOperationEntity>,
   ) {}
 
-  async countSchemaAffectingOperationsInProgress({
+  async countApplicationOperationsInProgress({
     workspaceId,
     applicationUniversalIdentifier,
   }: {
     workspaceId: string;
-    applicationUniversalIdentifier?: string;
+    applicationUniversalIdentifier: string;
   }): Promise<number> {
     return this.deferredWorkspaceOperationRepository.count(workspaceId, {
       where: {
         status: In(['PENDING', 'IN_PROGRESS']),
-        name: In([...SCHEMA_AFFECTING_DEFERRED_WORKSPACE_OPERATIONS]),
-        ...(isDefined(applicationUniversalIdentifier)
-          ? { applicationUniversalIdentifier }
-          : {}),
+        applicationUniversalIdentifier,
       },
     });
   }
@@ -41,7 +37,12 @@ export class InFlightDeferredWorkspaceOperationsService {
     workspaceId: string,
   ): Promise<void> {
     const inProgressOperationCount =
-      await this.countSchemaAffectingOperationsInProgress({ workspaceId });
+      await this.deferredWorkspaceOperationRepository.count(workspaceId, {
+        where: {
+          status: In(['PENDING', 'IN_PROGRESS']),
+          name: In([...SCHEMA_AFFECTING_DEFERRED_WORKSPACE_OPERATIONS]),
+        },
+      });
 
     if (inProgressOperationCount > 0) {
       throw new WorkspaceMigrationRunnerException({

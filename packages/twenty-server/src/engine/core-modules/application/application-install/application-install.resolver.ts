@@ -314,7 +314,7 @@ export class ApplicationInstallResolver {
     AccessPolicyGuard(APPLICATION_INSTALL_READ_ACCESS_POLICY),
     ApplicationTargetGuard,
   )
-  async findApplicationPendingSchemaOperationCount(
+  async findApplicationPendingDeferredOperationCount(
     @ApplicationTargetArg('universalIdentifier', {
       kind: 'applicationUniversalIdentifier',
       requireApplicationRegistrationOwnership: false,
@@ -322,7 +322,7 @@ export class ApplicationInstallResolver {
     universalIdentifier: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
   ): Promise<number> {
-    return this.inFlightDeferredWorkspaceOperationsService.countSchemaAffectingOperationsInProgress(
+    return this.inFlightDeferredWorkspaceOperationsService.countApplicationOperationsInProgress(
       {
         workspaceId: workspace.id,
         applicationUniversalIdentifier: universalIdentifier,

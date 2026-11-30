@@ -12018,7 +12018,7 @@ export default {
                     ]
                 }
             ],
-            "findApplicationPendingSchemaOperationCount": [
+            "findApplicationPendingDeferredOperationCount": [
                 2,
                 {
                     "universalIdentifier": [

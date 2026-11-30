@@ -13,7 +13,7 @@ import { type AppPlanAction } from '@/app/deployment/types/app-plan.type';
 import { type AppUploadProgress } from '@/app/deployment/types/app-upload-progress.type';
 import { type ToolingBuild } from '@/app/types/tooling-result.type';
 import { uploadAppFiles } from '@/app/deployment/upload-app-files';
-import { waitForAppSchemaOperations } from '@/app/deployment/wait-for-app-schema-operations';
+import { waitForAppDeferredOperations } from '@/app/deployment/wait-for-app-deferred-operations';
 import { type TargetCommandContext } from '@/catalog/types/target-command-context.type';
 import { CliError } from '@/output/cli-error';
 import { type CliErrorCode } from '@/output/types/cli-error-code.type';
@@ -230,10 +230,12 @@ export const applyAppBuild = async ({
       }),
     );
 
-  output.progress({ message: 'Waiting for the schema operations to finish…' });
+  output.progress({
+    message: 'Waiting for the deferred operations to finish…',
+  });
 
-  await runPhase('schemaOperations', () =>
-    waitForAppSchemaOperations({
+  await runPhase('deferredOperations', () =>
+    waitForAppDeferredOperations({
       universalIdentifier: acknowledgedUniversalIdentifier,
       target,
       signal,
