@@ -1,4 +1,5 @@
 import { styled } from '@linaria/react';
+import { isNonEmptyString } from '@sniptt/guards';
 import { useLingui } from '@lingui/react/macro';
 import { type ExtendedUIMessage } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
@@ -9,6 +10,7 @@ import { themeCssVariables } from 'twenty-ui/theme';
 import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThrow';
 import { AiChatApplicationPromptSentence } from '@/ai-chat/messages/components/AiChatApplicationPromptSentence';
 import { getAiChatAgentTriggerPromptDetails } from '@/ai-chat/messages/utils/getAiChatAgentTriggerPromptDetails';
+import { getAiChatMessageText } from '@/ai-chat/messages/utils/getAiChatMessageText';
 import { useOpenAiChatPromptDetailsInSidePanel } from '@/side-panel/hooks/useOpenAiChatPromptDetailsInSidePanel';
 
 const StyledNotice = styled.div`
@@ -55,6 +57,9 @@ export const AiChatApplicationPromptNotice = ({
   const { openAiChatPromptDetailsInSidePanel } =
     useOpenAiChatPromptDetailsInSidePanel();
   const triggerDetails = getAiChatAgentTriggerPromptDetails(message);
+  const hasDetails =
+    isDefined(triggerDetails) ||
+    isNonEmptyString(getAiChatMessageText(message));
   const showDetailsLabel = t`Show details`;
 
   return (
@@ -62,23 +67,25 @@ export const AiChatApplicationPromptNotice = ({
       <StyledSentence>
         <AiChatApplicationPromptSentence triggerDetails={triggerDetails} />
       </StyledSentence>
-      <StyledAction>
-        <LightIconButton
-          size="xs"
-          aria-label={showDetailsLabel}
-          tooltip={showDetailsLabel}
-          onClick={() =>
-            openAiChatPromptDetailsInSidePanel({
-              threadId,
-              messageId: message.id,
-              title: isDefined(triggerDetails) ? t`Trigger` : t`Prompt`,
-              Icon: IconTerminal,
-            })
-          }
-        >
-          <IconTerminal />
-        </LightIconButton>
-      </StyledAction>
+      {hasDetails && (
+        <StyledAction>
+          <LightIconButton
+            size="xs"
+            aria-label={showDetailsLabel}
+            tooltip={showDetailsLabel}
+            onClick={() =>
+              openAiChatPromptDetailsInSidePanel({
+                threadId,
+                messageId: message.id,
+                title: isDefined(triggerDetails) ? t`Trigger` : t`Prompt`,
+                Icon: IconTerminal,
+              })
+            }
+          >
+            <IconTerminal />
+          </LightIconButton>
+        </StyledAction>
+      )}
     </StyledNotice>
   );
 };

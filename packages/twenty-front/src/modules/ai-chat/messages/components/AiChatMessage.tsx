@@ -247,11 +247,18 @@ export const AiChatMessage = ({
     </>
   );
 
+  const attachments = aiChatMessage.parts
+    .filter(isExtendedFileUIPart)
+    .map(getFieldFilesValueFromFilePart);
+
   if (isAiChatApplicationPromptMessage(aiChatMessage)) {
     return (
       <>
         {separators}
         <AiChatApplicationPromptNotice message={aiChatMessage} />
+        {isNonEmptyArray(attachments) && (
+          <ChatMessageAttachments files={attachments} isRightAligned={false} />
+        )}
       </>
     );
   }
@@ -268,9 +275,6 @@ export const AiChatMessage = ({
     !shouldShowError &&
     isToolsOnlyAiChatMessage(aiChatMessage);
 
-  const attachments = aiChatMessage.parts
-    .filter(isExtendedFileUIPart)
-    .map(getFieldFilesValueFromFilePart);
   const messageText = getAiChatMessageText(aiChatMessage);
   const messageQuote =
     isAiChatInboxEnabled && isUser
