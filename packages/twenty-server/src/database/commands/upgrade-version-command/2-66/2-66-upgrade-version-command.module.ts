@@ -3,6 +3,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { WorkspaceIteratorModule } from 'src/database/commands/command-runners/workspace-iterator.module';
 import { AddAiChatChannelAndRecordLinkCommandMenuItemsCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-workspace-command-1796028895963-add-ai-chat-channel-and-record-link-command-menu-items.command';
+import { AddDirectMessagesNavigationMenuSectionCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-workspace-command-1796046537661-add-direct-messages-navigation-menu-section.command';
 import { HideChatShareAndSubscribeOnDirectMessagesCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-workspace-command-1796041524774-hide-chat-share-and-subscribe-on-direct-messages.command';
 import { MergeDuplicateCalendarEventsCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-workspace-command-1796033593774-merge-duplicate-calendar-events.command';
 import { RemoveTwentyStandardApplicationRoleCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-workspace-command-1795791151025-remove-twenty-standard-application-role.command';
@@ -31,6 +32,7 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
     MoveAdminRoleToWorkspaceCustomApplicationCommand,
     MergeDuplicateCalendarEventsCommand,
     HideChatShareAndSubscribeOnDirectMessagesCommand,
+    AddDirectMessagesNavigationMenuSectionCommand,
     provideWorkspaceScopedRepository(CalendarChannelEntity),
   ],
 })
