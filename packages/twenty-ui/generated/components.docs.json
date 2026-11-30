@@ -8078,6 +8078,13 @@
         "description": "Selection indicator: a check icon after the content or a checkbox before\nit."
       },
       {
+        "name": "isContentFullWidth",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Lets the content take the remaining width, for example a text field."
+      },
+      {
         "name": "ref",
         "type": "Ref<HTMLElement>",
         "required": false,

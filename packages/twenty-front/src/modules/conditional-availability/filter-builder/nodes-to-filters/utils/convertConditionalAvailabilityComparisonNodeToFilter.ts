@@ -4,6 +4,7 @@ import { getConditionalAvailabilityFilterComparisonOperator } from '@/conditiona
 import { getConditionalAvailabilityFilterVariableOperators } from '@/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterVariableOperators';
 import { getConditionalAvailabilityFilterVariablePath } from '@/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterVariablePath';
 import { isConditionalAvailabilityFilterValueValid } from '@/conditional-availability/filter-builder/nodes-to-filters/utils/isConditionalAvailabilityFilterValueValid';
+import { CURRENT_WORKSPACE_MEMBER_SELECTABLE_ITEM_ID } from '@/object-record/object-filter-dropdown/constants/CurrentWorkspaceMemberSelectableItemId';
 import { isString } from '@sniptt/guards';
 import { type ConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 import { isDefined } from 'twenty-shared/utils';
@@ -20,29 +21,48 @@ export const convertConditionalAvailabilityComparisonNodeToFilter = ({
 
   const {
     operator: comparisonOperator,
-    left: variableNode,
-    right: literalNode,
+    left: variableOrFieldNode,
+    right: valueNode,
   } = node;
 
   if (
-    variableNode.type !== 'VARIABLE' ||
-    literalNode.type !== 'LITERAL' ||
-    !isString(literalNode.value)
+    variableOrFieldNode.type !== 'VARIABLE' &&
+    variableOrFieldNode.type !== 'FIELD'
   ) {
     return null;
   }
 
-  const { value } = literalNode;
+  const field =
+    variableOrFieldNode.type === 'FIELD' ? variableOrFieldNode : undefined;
+  const variablePath =
+    variableOrFieldNode.type === 'FIELD'
+      ? variableOrFieldNode.record
+      : variableOrFieldNode.path;
 
   const variable = CONDITIONAL_AVAILABILITY_FILTER_VARIABLES.find(
     (candidateVariable) =>
       getConditionalAvailabilityFilterVariablePath({
         variable: candidateVariable,
-      }) === variableNode.path,
+      }) === variablePath,
   );
+
+  const isCurrentWorkspaceMember =
+    isDefined(field?.relationFieldUniversalIdentifier) &&
+    valueNode.type === 'VARIABLE' &&
+    valueNode.path ===
+      getConditionalAvailabilityFilterVariablePath({
+        variable: 'currentWorkspaceMember',
+      });
+
+  const literalValue =
+    valueNode.type === 'LITERAL' ? valueNode.value : undefined;
+  const value = isCurrentWorkspaceMember
+    ? CURRENT_WORKSPACE_MEMBER_SELECTABLE_ITEM_ID
+    : literalValue;
 
   if (
     !isDefined(variable) ||
+    !isString(value) ||
     !isConditionalAvailabilityFilterValueValid({ variable, value })
   ) {
     return null;
@@ -61,5 +81,12 @@ export const convertConditionalAvailabilityComparisonNodeToFilter = ({
     return null;
   }
 
-  return { type: 'filter', id: v4(), variable, operator, values: [value] };
+  return {
+    type: 'filter',
+    id: v4(),
+    variable,
+    field,
+    operator,
+    values: [value],
+  };
 };

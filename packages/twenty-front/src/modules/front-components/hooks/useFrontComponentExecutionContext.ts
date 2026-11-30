@@ -310,10 +310,10 @@ export const useFrontComponentExecutionContext = ({
           objectOpenRecordIn:
             objectMetadataItem?.openRecordIn ?? ObjectOpenRecordIn.USER_CHOICE,
           openRecordInPreference: store.get(openRecordInPreferenceState.atom),
-          canDisplaySidePanel: !isMobile,
+          isMobile,
         });
 
-        if (resolvedOpenRecordIn === OpenRecordIn.RECORD_PAGE) {
+        if (resolvedOpenRecordIn !== OpenRecordIn.SIDE_PANEL) {
           if (isDefined(tab)) {
             setRecordPageActiveTabId({
               recordId,

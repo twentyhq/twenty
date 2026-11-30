@@ -24,6 +24,6 @@ export const useResolveOpenRecordIn = (objectNameSingular: string) => {
     objectOpenRecordIn:
       objectMetadataItem?.openRecordIn ?? ObjectOpenRecordIn.USER_CHOICE,
     openRecordInPreference,
-    canDisplaySidePanel: !isMobile,
+    isMobile,
   });
 };
