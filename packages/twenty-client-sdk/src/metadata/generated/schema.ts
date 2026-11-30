@@ -109,13 +109,16 @@ export interface AgentChatOpenThreadsSummary {
     assignedThreadCount: Scalars['Int']
     assignedToMeThreadCount: Scalars['Int']
     hasUnreadAssignedThread: Scalars['Boolean']
+    hasUnreadDirectMessageThread: Scalars['Boolean']
     hasUnreadMentionThread: Scalars['Boolean']
+    hasUnreadNeedsInputThread: Scalars['Boolean']
     hasUnreadOpenThread: Scalars['Boolean']
     mentionThreadCount: Scalars['Int']
     needsInputThreadCount: Scalars['Int']
     openThreadCount: Scalars['Int']
     unassignedThreadCount: Scalars['Int']
     unreadOpenThreadCount: Scalars['Int']
+    unreadTriageThreadCount: Scalars['Int']
     __typename: 'AgentChatOpenThreadsSummary'
 }
 
@@ -4780,13 +4783,16 @@ export interface AgentChatOpenThreadsSummaryGenqlSelection{
     assignedThreadCount?: boolean | number
     assignedToMeThreadCount?: boolean | number
     hasUnreadAssignedThread?: boolean | number
+    hasUnreadDirectMessageThread?: boolean | number
     hasUnreadMentionThread?: boolean | number
+    hasUnreadNeedsInputThread?: boolean | number
     hasUnreadOpenThread?: boolean | number
     mentionThreadCount?: boolean | number
     needsInputThreadCount?: boolean | number
     openThreadCount?: boolean | number
     unassignedThreadCount?: boolean | number
     unreadOpenThreadCount?: boolean | number
+    unreadTriageThreadCount?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }

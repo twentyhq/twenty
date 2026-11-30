@@ -162,6 +162,7 @@ const INBOX_ACTION_QUERIES: Record<
 const EMPTY_OPEN_THREADS_SUMMARY: AgentChatOpenThreadsSummaryDTO = {
   openThreadCount: 0,
   unreadOpenThreadCount: 0,
+  unreadTriageThreadCount: 0,
   needsInputThreadCount: 0,
   mentionThreadCount: 0,
   assignedToMeThreadCount: 0,
@@ -170,6 +171,8 @@ const EMPTY_OPEN_THREADS_SUMMARY: AgentChatOpenThreadsSummaryDTO = {
   hasUnreadOpenThread: false,
   hasUnreadMentionThread: false,
   hasUnreadAssignedThread: false,
+  hasUnreadNeedsInputThread: false,
+  hasUnreadDirectMessageThread: false,
 };
 
 const PARTICIPANT_COLUMNS = AGENT_CHAT_THREAD_PARTICIPANT_COLUMN_NAMES.map(
@@ -592,6 +595,7 @@ export class AgentChatThreadParticipantService {
            SELECT
              COUNT(*)::int AS "openThreadCount",
              (SELECT COUNT(*) FROM open_thread WHERE "isUnread")::int AS "unreadOpenThreadCount",
+             COUNT(*) FILTER (WHERE "isUnread")::int AS "unreadTriageThreadCount",
              COUNT("pendingQuestionMessageId")::int AS "needsInputThreadCount",
              COUNT(*) FILTER (WHERE "hasUnresolvedMention")::int AS "mentionThreadCount",
              COUNT(*) FILTER (WHERE "assigneeId" = :summaryWorkspaceMemberId)::int AS "assignedToMeThreadCount",
@@ -599,7 +603,9 @@ export class AgentChatThreadParticipantService {
              COUNT(*) FILTER (WHERE "assigneeId" IS NULL)::int AS "unassignedThreadCount",
              COALESCE(BOOL_OR("isUnread"), false) AS "hasUnreadOpenThread",
              COALESCE(BOOL_OR("isUnread" AND "hasUnresolvedMention"), false) AS "hasUnreadMentionThread",
-             COALESCE(BOOL_OR("isUnread" AND "assigneeId" = :summaryWorkspaceMemberId), false) AS "hasUnreadAssignedThread"
+             COALESCE(BOOL_OR("isUnread" AND "assigneeId" = :summaryWorkspaceMemberId), false) AS "hasUnreadAssignedThread",
+             COALESCE(BOOL_OR("isUnread" AND "pendingQuestionMessageId" IS NOT NULL), false) AS "hasUnreadNeedsInputThread",
+             (SELECT COALESCE(BOOL_OR("isUnread"), false) FROM open_thread WHERE "conversationType" = '${AgentChatThreadConversationType.DIRECT_MESSAGE}') AS "hasUnreadDirectMessageThread"
            FROM triage_thread`,
           {
             ...readableThreads.getParameters(),

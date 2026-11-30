@@ -83,7 +83,7 @@ export const MainNavigationDrawerTabSwitcher = ({
   });
   const tabCountIncludingHome = navigationMenuTabs.length + 1;
   const activeNavigationMenuTab = useActiveNavigationMenuTab();
-  const { getTabChatAttention, unreadOpenThreadCount } =
+  const { chatAttention, getTabChatAttention, unreadOpenThreadCount } =
     useNavigationMenuChatAttention();
   const getNavigationMenuTabAttentionLabel =
     useGetNavigationMenuTabAttentionLabel();
@@ -182,7 +182,7 @@ export const MainNavigationDrawerTabSwitcher = ({
                     render={<StyledUnreadBadge />}
                     aria-hidden="true"
                     size="xs"
-                    color="red"
+                    color={chatAttention === 'needs-you' ? 'red' : undefined}
                     shape={unreadOpenThreadCount < 10 ? 'circle' : 'pill'}
                   >
                     {unreadOpenThreadCount > MAX_DISPLAYED_UNREAD_COUNT

@@ -5,6 +5,7 @@ export const GET_INBOX_OPEN_THREADS_SUMMARY = gql`
     agentChatOpenThreadsSummary {
       openThreadCount
       unreadOpenThreadCount
+      unreadTriageThreadCount
       needsInputThreadCount
       mentionThreadCount
       assignedToMeThreadCount
@@ -13,6 +14,8 @@ export const GET_INBOX_OPEN_THREADS_SUMMARY = gql`
       hasUnreadOpenThread
       hasUnreadMentionThread
       hasUnreadAssignedThread
+      hasUnreadNeedsInputThread
+      hasUnreadDirectMessageThread
     }
   }
 `;

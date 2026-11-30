@@ -12,6 +12,7 @@ import {
 const EMPTY_INBOX_OPEN_THREADS_SUMMARY = {
   openThreadCount: 0,
   unreadOpenThreadCount: 0,
+  unreadTriageThreadCount: 0,
   needsInputThreadCount: 0,
   mentionThreadCount: 0,
   assignedToMeThreadCount: 0,
@@ -20,6 +21,8 @@ const EMPTY_INBOX_OPEN_THREADS_SUMMARY = {
   hasUnreadOpenThread: false,
   hasUnreadMentionThread: false,
   hasUnreadAssignedThread: false,
+  hasUnreadNeedsInputThread: false,
+  hasUnreadDirectMessageThread: false,
 };
 
 export const useInboxOpenThreadsSummary = () => {

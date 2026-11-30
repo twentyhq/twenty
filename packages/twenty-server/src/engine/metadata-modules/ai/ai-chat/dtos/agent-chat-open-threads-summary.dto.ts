@@ -9,6 +9,9 @@ export class AgentChatOpenThreadsSummaryDTO {
   unreadOpenThreadCount: number;
 
   @Field(() => Int)
+  unreadTriageThreadCount: number;
+
+  @Field(() => Int)
   needsInputThreadCount: number;
 
   @Field(() => Int)
@@ -31,4 +34,10 @@ export class AgentChatOpenThreadsSummaryDTO {
 
   @Field(() => Boolean)
   hasUnreadAssignedThread: boolean;
+
+  @Field(() => Boolean)
+  hasUnreadNeedsInputThread: boolean;
+
+  @Field(() => Boolean)
+  hasUnreadDirectMessageThread: boolean;
 }

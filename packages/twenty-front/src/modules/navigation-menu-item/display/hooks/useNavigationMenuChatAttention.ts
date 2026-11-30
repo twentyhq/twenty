@@ -34,8 +34,7 @@ export const useNavigationMenuChatAttention = () => {
   return {
     chatAttention,
     unreadOpenThreadCount,
-    hasChatNeedingInput:
-      isCustomizableSidebarEnabled && chatAttention === 'needs-input',
+    pageChatAttention: isCustomizableSidebarEnabled ? chatAttention : null,
     getTabChatAttention: (tabId: string | null) =>
       isCustomizableSidebarEnabled && tabIdsWithAttentionSection.has(tabId)
         ? chatAttention

@@ -13,8 +13,8 @@ export const useGetNavigationMenuTabAttentionLabel = () => {
     attention: InboxChatAttention | null;
   }) => {
     switch (attention) {
-      case 'needs-input':
-        return t`${tabName}, needs your input`;
+      case 'needs-you':
+        return t`${tabName}, needs your attention`;
       case 'unread':
         return t`${tabName}, unread`;
       default:

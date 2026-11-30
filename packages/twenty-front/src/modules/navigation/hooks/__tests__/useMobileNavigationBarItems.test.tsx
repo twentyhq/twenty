@@ -24,15 +24,15 @@ jest.mock(
   '@/navigation-menu-item/display/hooks/useWorkspaceNavigationMenuContainers',
 );
 
-let mockUnreadOpenThreadCount = 0;
+let mockChatAttention: 'needs-you' | 'unread' | null = null;
 
 jest.mock(
   '@/navigation-menu-item/display/hooks/useNavigationMenuChatAttention',
   () => ({
     useNavigationMenuChatAttention: () => ({
       getTabChatAttention: (tabId: string | null) =>
-        tabId === null || tabId === 'sales-tab' ? 'needs-input' : null,
-      unreadOpenThreadCount: mockUnreadOpenThreadCount,
+        tabId === null || tabId === 'sales-tab' ? 'needs-you' : null,
+      chatAttention: mockChatAttention,
     }),
   }),
 );
@@ -112,7 +112,7 @@ describe('useMobileNavigationBarItems', () => {
     jest.clearAllMocks();
     localStorage.clear();
 
-    mockUnreadOpenThreadCount = 0;
+    mockChatAttention = null;
     jest.mocked(useHasPermissionFlag).mockReturnValue(true);
     jest.mocked(useIsFeatureEnabled).mockReturnValue(false);
     jest.mocked(useWorkspaceNavigationMenuContainers).mockReturnValue([]);
@@ -147,8 +147,8 @@ describe('useMobileNavigationBarItems', () => {
     expect(
       result.current.items.find(({ name }) => name === 'tab-sales-tab'),
     ).toMatchObject({
-      label: 'Sales, needs your input',
-      attention: 'needs-input',
+      label: 'Sales, needs your attention',
+      attention: 'needs-you',
       hasDividerAfter: true,
     });
 
@@ -169,8 +169,8 @@ describe('useMobileNavigationBarItems', () => {
       attention: null,
     });
     expect(getHomeItem('/objects/people')).toMatchObject({
-      label: 'Home, needs your input',
-      attention: 'needs-input',
+      label: 'Home, needs your attention',
+      attention: 'needs-you',
     });
   });
 
@@ -243,7 +243,7 @@ describe('useMobileNavigationBarItems', () => {
 
   it('marks the inbox unread outside the inbox only', () => {
     enableFeatureFlags([FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED]);
-    mockUnreadOpenThreadCount = 2;
+    mockChatAttention = 'unread';
 
     const getInboxItem = (pathname: string) =>
       renderMobileNavigationBarItems(pathname).result.current.items.find(

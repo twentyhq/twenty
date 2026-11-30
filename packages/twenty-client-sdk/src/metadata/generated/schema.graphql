@@ -123,13 +123,16 @@ type AgentChatOpenThreadsSummary {
   assignedThreadCount: Int!
   assignedToMeThreadCount: Int!
   hasUnreadAssignedThread: Boolean!
+  hasUnreadDirectMessageThread: Boolean!
   hasUnreadMentionThread: Boolean!
+  hasUnreadNeedsInputThread: Boolean!
   hasUnreadOpenThread: Boolean!
   mentionThreadCount: Int!
   needsInputThreadCount: Int!
   openThreadCount: Int!
   unassignedThreadCount: Int!
   unreadOpenThreadCount: Int!
+  unreadTriageThreadCount: Int!
 }
 
 type AgentChatThread {

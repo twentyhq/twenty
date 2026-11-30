@@ -506,7 +506,7 @@ describe('MainNavigationDrawerTabSwitcher', () => {
 
   it.each([
     [true, 'Sales'],
-    [false, 'Sales, needs your input'],
+    [false, 'Sales, needs your attention'],
   ] as const)(
     'drops the attention from the open sidebar tab only while the drawer is expanded (expanded=%s)',
     (isExpanded, expectedName) => {
@@ -518,9 +518,9 @@ describe('MainNavigationDrawerTabSwitcher', () => {
         .mockReturnValue([salesTab]);
       jest.mocked(useActiveNavigationMenuTab).mockReturnValue(salesTab);
       mockChatAttention = {
-        chatAttention: 'needs-input',
+        chatAttention: 'needs-you',
         unreadOpenThreadCount: 0,
-        getTabChatAttention: () => 'needs-input',
+        getTabChatAttention: () => 'needs-you',
       };
 
       renderTabSwitcher();

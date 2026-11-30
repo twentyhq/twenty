@@ -376,7 +376,13 @@ export default {
             "hasUnreadAssignedThread": [
                 1
             ],
+            "hasUnreadDirectMessageThread": [
+                1
+            ],
             "hasUnreadMentionThread": [
+                1
+            ],
+            "hasUnreadNeedsInputThread": [
                 1
             ],
             "hasUnreadOpenThread": [
@@ -395,6 +401,9 @@ export default {
                 2
             ],
             "unreadOpenThreadCount": [
+                2
+            ],
+            "unreadTriageThreadCount": [
                 2
             ],
             "__typename": [

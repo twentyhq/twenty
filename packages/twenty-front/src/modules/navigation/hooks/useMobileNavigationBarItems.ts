@@ -87,7 +87,7 @@ export const useMobileNavigationBarItems = (): {
     containerId: null,
   });
   const activeNavigationMenuTab = useActiveNavigationMenuTab();
-  const { getTabChatAttention, unreadOpenThreadCount } =
+  const { chatAttention, getTabChatAttention } =
     useNavigationMenuChatAttention();
   const getNavigationMenuTabAttentionLabel =
     useGetNavigationMenuTabAttentionLabel();
@@ -148,8 +148,9 @@ export const useMobileNavigationBarItems = (): {
   };
 
   const isOnInboxPage = isInboxPath(pathname);
-  const inboxAttention: InboxChatAttention | null =
-    unreadOpenThreadCount > 0 && !isOnInboxPage ? 'unread' : null;
+  const inboxAttention: InboxChatAttention | null = isOnInboxPage
+    ? null
+    : chatAttention;
 
   const openInbox = () => {
     closeSidePanelMenu();

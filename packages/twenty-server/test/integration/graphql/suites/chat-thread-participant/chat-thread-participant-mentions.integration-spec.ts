@@ -61,8 +61,10 @@ describe('Chat thread participant mentions through the authenticated API', () =>
     expect(await findOpenThreadsSummary()).toMatchObject({
       openThreadCount: before.openThreadCount + 1,
       unreadOpenThreadCount: before.unreadOpenThreadCount,
+      unreadTriageThreadCount: before.unreadTriageThreadCount,
       needsInputThreadCount: before.needsInputThreadCount + 1,
       hasUnreadOpenThread: before.hasUnreadOpenThread,
+      hasUnreadNeedsInputThread: before.hasUnreadNeedsInputThread,
     });
 
     await runInboxAction('UNREAD', threadId, {
@@ -72,7 +74,9 @@ describe('Chat thread participant mentions through the authenticated API', () =>
     expect(await findOpenThreadsSummary()).toMatchObject({
       openThreadCount: before.openThreadCount + 1,
       unreadOpenThreadCount: before.unreadOpenThreadCount + 1,
+      unreadTriageThreadCount: before.unreadTriageThreadCount + 1,
       hasUnreadOpenThread: true,
+      hasUnreadNeedsInputThread: true,
     });
 
     await runInboxAction('READ', threadId, {

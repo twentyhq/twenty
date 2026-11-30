@@ -21,12 +21,14 @@ import { NavigationMenuTabFirstItemOpenEffect } from '@/navigation-menu-item/dis
 type NavigationDrawerInboxTriageItemProps = {
   presetFilter: AgentChatThreadPresetFilter;
   count?: number;
+  isCountNeedingYou?: boolean;
   isUnread?: boolean;
 };
 
 export const NavigationDrawerInboxTriageItem = ({
   presetFilter,
   count,
+  isCountNeedingYou,
   isUnread,
 }: NavigationDrawerInboxTriageItemProps) => {
   const { t } = useLingui();
@@ -58,7 +60,10 @@ export const NavigationDrawerInboxTriageItem = ({
         triggerEvent="CLICK"
         rightOptions={
           hasCount ? (
-            <NavigationDrawerInboxCountBadge count={count} />
+            <NavigationDrawerInboxCountBadge
+              count={count}
+              isNeedingYou={isCountNeedingYou}
+            />
           ) : undefined
         }
         alwaysShowRightOptions={hasCount}

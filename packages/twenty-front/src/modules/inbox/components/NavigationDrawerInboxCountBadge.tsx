@@ -9,12 +9,14 @@ const StyledCount = styled.span`
 
 type NavigationDrawerInboxCountBadgeProps = {
   count: number;
+  isNeedingYou?: boolean;
 };
 
 export const NavigationDrawerInboxCountBadge = ({
   count,
+  isNeedingYou = false,
 }: NavigationDrawerInboxCountBadgeProps) => (
   <StyledCount>
-    <Badge>{count}</Badge>
+    <Badge color={isNeedingYou ? 'red' : undefined}>{count}</Badge>
   </StyledCount>
 );

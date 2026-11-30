@@ -149,13 +149,16 @@ export type AgentChatOpenThreadsSummary = {
   assignedThreadCount: Scalars['Int']['output'];
   assignedToMeThreadCount: Scalars['Int']['output'];
   hasUnreadAssignedThread: Scalars['Boolean']['output'];
+  hasUnreadDirectMessageThread: Scalars['Boolean']['output'];
   hasUnreadMentionThread: Scalars['Boolean']['output'];
+  hasUnreadNeedsInputThread: Scalars['Boolean']['output'];
   hasUnreadOpenThread: Scalars['Boolean']['output'];
   mentionThreadCount: Scalars['Int']['output'];
   needsInputThreadCount: Scalars['Int']['output'];
   openThreadCount: Scalars['Int']['output'];
   unassignedThreadCount: Scalars['Int']['output'];
   unreadOpenThreadCount: Scalars['Int']['output'];
+  unreadTriageThreadCount: Scalars['Int']['output'];
 };
 
 export type AgentChatThread = {

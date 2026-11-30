@@ -5,25 +5,48 @@ import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 export const useInboxChatAttention = () => {
   const {
-    needsInputThreadCount,
+    unreadOpenThreadCount,
+    unreadTriageThreadCount,
+    hasUnreadNeedsInputThread,
     hasUnreadMentionThread,
     hasUnreadAssignedThread,
+    hasUnreadDirectMessageThread,
   } = useInboxOpenThreadsSummary();
   const isAiChatInboxEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
   );
 
-  const getChatAttention = (): InboxChatAttention | null => {
+  const isTriageNeedingYou =
+    hasUnreadNeedsInputThread ||
+    hasUnreadMentionThread ||
+    hasUnreadAssignedThread;
+
+  const getAttention = ({
+    isNeedingYou,
+    hasUnread,
+  }: {
+    isNeedingYou: boolean;
+    hasUnread: boolean;
+  }): InboxChatAttention | null => {
     if (!isAiChatInboxEnabled) {
       return null;
     }
 
-    if (needsInputThreadCount > 0) {
-      return 'needs-input';
+    if (isNeedingYou) {
+      return 'needs-you';
     }
 
-    return hasUnreadMentionThread || hasUnreadAssignedThread ? 'unread' : null;
+    return hasUnread ? 'unread' : null;
   };
 
-  return { chatAttention: getChatAttention() };
+  return {
+    chatAttention: getAttention({
+      isNeedingYou: isTriageNeedingYou || hasUnreadDirectMessageThread,
+      hasUnread: unreadOpenThreadCount > 0,
+    }),
+    triageChatAttention: getAttention({
+      isNeedingYou: isTriageNeedingYou,
+      hasUnread: unreadTriageThreadCount > 0,
+    }),
+  };
 };

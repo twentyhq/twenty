@@ -1,1 +1,1 @@
-export type InboxChatAttention = 'needs-input' | 'unread';
+export type InboxChatAttention = 'needs-you' | 'unread';

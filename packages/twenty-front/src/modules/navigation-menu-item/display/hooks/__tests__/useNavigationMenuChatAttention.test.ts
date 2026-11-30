@@ -47,6 +47,7 @@ const mockSummary = (
     isOpenThreadsSummaryLoaded: true,
     openThreadCount: 0,
     unreadOpenThreadCount: 0,
+    unreadTriageThreadCount: 0,
     needsInputThreadCount: 0,
     mentionThreadCount: 0,
     assignedToMeThreadCount: 0,
@@ -55,6 +56,8 @@ const mockSummary = (
     hasUnreadOpenThread: false,
     hasUnreadMentionThread: false,
     hasUnreadAssignedThread: false,
+    hasUnreadNeedsInputThread: false,
+    hasUnreadDirectMessageThread: false,
     ...summary,
   });
 
@@ -91,16 +94,16 @@ describe('useNavigationMenuChatAttention', () => {
     });
   });
 
-  it('flags only tabs holding the Inbox section while a chat needs input', () => {
-    mockSummary({ needsInputThreadCount: 1, hasUnreadMentionThread: true });
+  it('flags only tabs holding the Inbox section while a chat needs you', () => {
+    mockSummary({ hasUnreadNeedsInputThread: true, unreadOpenThreadCount: 1 });
 
     const { result } = renderHook(() => useNavigationMenuChatAttention());
 
-    expect(result.current.chatAttention).toBe('needs-input');
-    expect(result.current.getTabChatAttention('inbox-tab')).toBe('needs-input');
+    expect(result.current.chatAttention).toBe('needs-you');
+    expect(result.current.getTabChatAttention('inbox-tab')).toBe('needs-you');
     expect(result.current.getTabChatAttention('chats-tab')).toBeNull();
     expect(result.current.getTabChatAttention('sales-tab')).toBeNull();
-    expect(result.current.getTabChatAttention(null)).toBe('needs-input');
+    expect(result.current.getTabChatAttention(null)).toBe('needs-you');
   });
 
   it('falls back to tabs holding any chat section when no Inbox section exists', () => {
@@ -116,55 +119,61 @@ describe('useNavigationMenuChatAttention', () => {
       currentWorkspaceMemberId: undefined,
       currentUserWorkspaceId: undefined,
     });
-    mockSummary({ needsInputThreadCount: 1 });
+    mockSummary({ hasUnreadNeedsInputThread: true, unreadOpenThreadCount: 1 });
 
     const { result } = renderHook(() => useNavigationMenuChatAttention());
 
-    expect(result.current.getTabChatAttention('chats-tab')).toBe('needs-input');
+    expect(result.current.getTabChatAttention('chats-tab')).toBe('needs-you');
     expect(result.current.getTabChatAttention(null)).toBeNull();
   });
 
-  it('reports a chat needing input even when no tab holds a chat section', () => {
+  it('reports a chat needing you on the page even when no tab holds a chat section', () => {
     jest.mocked(useNavigationMenuItemsData).mockReturnValue({
       navigationMenuItems: [],
       workspaceNavigationMenuItems: [],
       currentWorkspaceMemberId: undefined,
       currentUserWorkspaceId: undefined,
     });
+    mockSummary({ hasUnreadNeedsInputThread: true, unreadOpenThreadCount: 1 });
+
+    const { result } = renderHook(() => useNavigationMenuChatAttention());
+
+    expect(result.current.pageChatAttention).toBe('needs-you');
+    expect(result.current.getTabChatAttention(null)).toBeNull();
+  });
+
+  it('flags nothing for a chat waiting on input once it is read', () => {
     mockSummary({ needsInputThreadCount: 1 });
 
     const { result } = renderHook(() => useNavigationMenuChatAttention());
 
-    expect(result.current.hasChatNeedingInput).toBe(true);
-    expect(result.current.getTabChatAttention(null)).toBeNull();
+    expect(result.current.chatAttention).toBeNull();
   });
 
-  it('does not report an unread chat as needing input', () => {
-    mockSummary({ hasUnreadMentionThread: true, unreadOpenThreadCount: 1 });
+  it.each([
+    ['an unread mention', { hasUnreadMentionThread: true }],
+    ['an unread assignment', { hasUnreadAssignedThread: true }],
+    ['an unread direct message', { hasUnreadDirectMessageThread: true }],
+  ])('flags %s as needing you', (_, summary) => {
+    mockSummary({ ...summary, unreadOpenThreadCount: 1 });
 
     const { result } = renderHook(() => useNavigationMenuChatAttention());
 
-    expect(result.current.hasChatNeedingInput).toBe(false);
+    expect(result.current.getTabChatAttention('inbox-tab')).toBe('needs-you');
+    expect(result.current.pageChatAttention).toBe('needs-you');
   });
 
-  it('flags an unread mention as unread', () => {
-    mockSummary({ hasUnreadMentionThread: true, unreadOpenThreadCount: 1 });
+  it('flags any other unread chat as unread', () => {
+    mockSummary({ hasUnreadOpenThread: true, unreadOpenThreadCount: 1 });
 
     const { result } = renderHook(() => useNavigationMenuChatAttention());
 
     expect(result.current.getTabChatAttention('inbox-tab')).toBe('unread');
+    expect(result.current.pageChatAttention).toBe('unread');
   });
 
-  it('flags an unread assignment as unread', () => {
-    mockSummary({ hasUnreadAssignedThread: true, unreadOpenThreadCount: 1 });
-
-    const { result } = renderHook(() => useNavigationMenuChatAttention());
-
-    expect(result.current.chatAttention).toBe('unread');
-  });
-
-  it('ignores an unread chat that is neither a mention nor an assignment', () => {
-    mockSummary({ hasUnreadOpenThread: true, unreadOpenThreadCount: 1 });
+  it('flags nothing once every chat is read', () => {
+    mockSummary({});
 
     const { result } = renderHook(() => useNavigationMenuChatAttention());
 
@@ -173,7 +182,7 @@ describe('useNavigationMenuChatAttention', () => {
 
   it('flags nothing while the inbox is off', () => {
     mockIsAiChatInboxEnabled = false;
-    mockSummary({ needsInputThreadCount: 1 });
+    mockSummary({ hasUnreadNeedsInputThread: true, unreadOpenThreadCount: 1 });
 
     const { result } = renderHook(() => useNavigationMenuChatAttention());
 
@@ -182,12 +191,12 @@ describe('useNavigationMenuChatAttention', () => {
 
   it('flags no tab while the customizable sidebar is off', () => {
     mockIsCustomizableSidebarEnabled = false;
-    mockSummary({ needsInputThreadCount: 1 });
+    mockSummary({ hasUnreadNeedsInputThread: true, unreadOpenThreadCount: 1 });
 
     const { result } = renderHook(() => useNavigationMenuChatAttention());
 
-    expect(result.current.chatAttention).toBe('needs-input');
-    expect(result.current.hasChatNeedingInput).toBe(false);
+    expect(result.current.chatAttention).toBe('needs-you');
+    expect(result.current.pageChatAttention).toBeNull();
     expect(result.current.getTabChatAttention(null)).toBeNull();
   });
 });

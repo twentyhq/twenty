@@ -36,6 +36,7 @@ const READ_SUMMARY: OpenThreadsSummary = {
   __typename: 'AgentChatOpenThreadsSummary',
   openThreadCount: 2,
   unreadOpenThreadCount: 0,
+  unreadTriageThreadCount: 0,
   needsInputThreadCount: 0,
   mentionThreadCount: 0,
   assignedToMeThreadCount: 0,
@@ -44,6 +45,8 @@ const READ_SUMMARY: OpenThreadsSummary = {
   hasUnreadOpenThread: false,
   hasUnreadMentionThread: false,
   hasUnreadAssignedThread: false,
+  hasUnreadNeedsInputThread: false,
+  hasUnreadDirectMessageThread: false,
 };
 
 const renderTriage = ({
@@ -88,22 +91,48 @@ describe('NavigationDrawerInboxTriageSection', () => {
     });
   });
 
-  it('counts every open chat and flags Open when one is unread', async () => {
-    renderTriage({ summary: { ...READ_SUMMARY, hasUnreadOpenThread: true } });
+  it('counts unread chats in gray and flags Open when one is unread', async () => {
+    renderTriage({
+      summary: {
+        ...READ_SUMMARY,
+        unreadOpenThreadCount: 1,
+        unreadTriageThreadCount: 1,
+        hasUnreadOpenThread: true,
+      },
+    });
 
-    expect(await screen.findByText('2')).toBeVisible();
+    expect(await screen.findByText('1')).toHaveAttribute(
+      'data-badge-color',
+      'tertiary',
+    );
     expect(
       screen.getByRole('button', { name: /^Open\s*, unread/ }),
     ).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Snoozed' })).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Done' })).toBeVisible();
   });
 
-  it('shows Open as read when every open chat is read', async () => {
+  it('turns the count red while an unread chat needs your input', async () => {
+    renderTriage({
+      summary: {
+        ...READ_SUMMARY,
+        needsInputThreadCount: 1,
+        unreadOpenThreadCount: 1,
+        unreadTriageThreadCount: 1,
+        hasUnreadOpenThread: true,
+        hasUnreadNeedsInputThread: true,
+      },
+    });
+
+    expect(await screen.findByText('1')).toHaveAttribute(
+      'data-badge-color',
+      'red',
+    );
+  });
+
+  it('shows no count once every open chat is read', async () => {
     renderTriage();
 
-    expect(await screen.findByText('2')).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Open' })).toBeVisible();
+    expect(await screen.findByRole('button', { name: 'Open' })).toBeVisible();
+    expect(screen.queryByText('2')).not.toBeInTheDocument();
   });
 
   it('keeps Open, Snoozed and Done in navigation', () => {

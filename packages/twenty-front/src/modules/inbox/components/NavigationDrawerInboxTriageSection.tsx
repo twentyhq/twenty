@@ -5,6 +5,7 @@ import { AGENT_CHAT_THREAD_PRESET_FILTER } from 'twenty-shared/ai';
 
 import { NavigationDrawerInboxTriageItem } from '@/inbox/components/NavigationDrawerInboxTriageItem';
 import { INBOX_TRIAGE_NAVIGATION_SECTION_ID } from '@/inbox/constants/InboxTriageNavigationSectionId';
+import { useInboxChatAttention } from '@/inbox/hooks/useInboxChatAttention';
 import { useInboxOpenThreadsSummary } from '@/inbox/hooks/useInboxOpenThreadsSummary';
 import { NavigationMenuSectionSeeMore } from '@/navigation-menu-item/display/sections/components/NavigationMenuSectionSeeMore';
 import { StyledNavigationMenuSectionHiddenItems } from '@/navigation-menu-item/display/sections/components/StyledNavigationMenuSectionHiddenItems';
@@ -29,7 +30,9 @@ export const NavigationDrawerInboxTriageSection = ({
   headerAction,
 }: NavigationDrawerInboxTriageSectionProps) => {
   const { t } = useLingui();
-  const { openThreadCount, hasUnreadOpenThread } = useInboxOpenThreadsSummary();
+  const { unreadTriageThreadCount, hasUnreadOpenThread } =
+    useInboxOpenThreadsSummary();
+  const { triageChatAttention } = useInboxChatAttention();
   const {
     visibleItems: visiblePresetFilters,
     hiddenItems: hiddenPresetFilters,
@@ -49,7 +52,8 @@ export const NavigationDrawerInboxTriageSection = ({
       <NavigationDrawerInboxTriageItem
         key={presetFilter}
         presetFilter={presetFilter}
-        count={isOpenPresetFilter ? openThreadCount : undefined}
+        count={isOpenPresetFilter ? unreadTriageThreadCount : undefined}
+        isCountNeedingYou={triageChatAttention === 'needs-you'}
         isUnread={isOpenPresetFilter ? hasUnreadOpenThread : undefined}
       />
     );
