@@ -47,7 +47,7 @@ export const convertConditionalAvailabilityComparisonNodeToFilter = ({
   );
 
   const isCurrentWorkspaceMember =
-    variable === 'currentRecord' &&
+    isDefined(field?.relationFieldUniversalIdentifier) &&
     valueNode.type === 'VARIABLE' &&
     valueNode.path ===
       getConditionalAvailabilityFilterVariablePath({

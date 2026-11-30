@@ -3,6 +3,7 @@ import { getConditionalAvailabilityWorkspaceMemberOptions } from '@/conditional-
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { CURRENT_WORKSPACE_MEMBER_SELECTABLE_ITEM_ID } from '@/object-record/object-filter-dropdown/constants/CurrentWorkspaceMemberSelectableItemId';
 import { type PartialWorkspaceMember } from '@/settings/roles/types/RoleWithPartialMembers';
+import { buildValidationRuleFieldDescriptors } from '@/validation-rules/utils/buildValidationRuleFieldDescriptors';
 import { t } from '@lingui/core/macro';
 import {
   FieldMetadataType,
@@ -10,7 +11,6 @@ import {
 } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { type IconComponent } from 'twenty-ui/icon';
-import { RelationType } from '~/generated-metadata/graphql';
 
 export const getConditionalAvailabilityRecordFilterFields = ({
   objectMetadataId,
@@ -41,23 +41,29 @@ export const getConditionalAvailabilityRecordFilterFields = ({
     (candidate) =>
       candidate.nameSingular === StandardObjectNameSingular.WorkspaceMember,
   );
-  const workspaceMemberIdField = workspaceMemberObjectMetadataItem?.fields.find(
-    (fieldMetadataItem) => fieldMetadataItem.name === 'id',
-  );
 
   const workspaceMemberOptions = [
     { value: CURRENT_WORKSPACE_MEMBER_SELECTABLE_ITEM_ID, label: t`Me` },
     ...getConditionalAvailabilityWorkspaceMemberOptions({ workspaceMembers }),
   ];
 
-  return objectMetadataItem.fields
-    .filter((fieldMetadataItem) => fieldMetadataItem.isActive)
-    .flatMap((fieldMetadataItem): ConditionalAvailabilityFilterField[] => {
-      const fieldUniversalIdentifier =
-        fieldMetadataItem.universalIdentifier ?? fieldMetadataItem.id;
+  const fieldDescriptors = buildValidationRuleFieldDescriptors({
+    objectMetadataItem,
+    objectMetadataItems,
+  });
+
+  return objectMetadataItem.fields.flatMap(
+    (fieldMetadataItem): ConditionalAvailabilityFilterField[] => {
+      const fieldDescriptor = fieldDescriptors.find(
+        ({ name }) => name === fieldMetadataItem.name,
+      );
+
+      if (!isDefined(fieldDescriptor)) {
+        return [];
+      }
 
       const filterField = {
-        key: fieldUniversalIdentifier,
+        key: fieldDescriptor.universalIdentifier,
         variable: 'currentRecord' as const,
         sectionLabel: objectMetadataItem.labelSingular,
         label: fieldMetadataItem.label,
@@ -72,7 +78,7 @@ export const getConditionalAvailabilityRecordFilterFields = ({
               field: {
                 type: 'FIELD',
                 record: 'currentRecord',
-                fieldUniversalIdentifier,
+                fieldUniversalIdentifier: fieldDescriptor.universalIdentifier,
               },
               options: (fieldMetadataItem.options ?? []).map((option) => ({
                 value: option.value,
@@ -82,13 +88,16 @@ export const getConditionalAvailabilityRecordFilterFields = ({
           ];
         case FieldMetadataType.RELATION: {
           const isRelationToWorkspaceMember =
-            fieldMetadataItem.relation?.type === RelationType.MANY_TO_ONE &&
-            fieldMetadataItem.relation.targetObjectMetadata.id ===
-              workspaceMemberObjectMetadataItem?.id;
+            fieldMetadataItem.relation?.targetObjectMetadata.id ===
+            workspaceMemberObjectMetadataItem?.id;
+          const workspaceMemberIdFieldDescriptor =
+            fieldDescriptor.relationTargetFields?.find(
+              ({ name }) => name === 'id',
+            );
 
           if (
             !isRelationToWorkspaceMember ||
-            !isDefined(workspaceMemberIdField)
+            !isDefined(workspaceMemberIdFieldDescriptor)
           ) {
             return [];
           }
@@ -99,10 +108,10 @@ export const getConditionalAvailabilityRecordFilterFields = ({
               field: {
                 type: 'FIELD',
                 record: 'currentRecord',
-                relationFieldUniversalIdentifier: fieldUniversalIdentifier,
+                relationFieldUniversalIdentifier:
+                  fieldDescriptor.universalIdentifier,
                 fieldUniversalIdentifier:
-                  workspaceMemberIdField.universalIdentifier ??
-                  workspaceMemberIdField.id,
+                  workspaceMemberIdFieldDescriptor.universalIdentifier,
               },
               options: workspaceMemberOptions,
             },
@@ -111,5 +120,6 @@ export const getConditionalAvailabilityRecordFilterFields = ({
         default:
           return [];
       }
-    });
+    },
+  );
 };

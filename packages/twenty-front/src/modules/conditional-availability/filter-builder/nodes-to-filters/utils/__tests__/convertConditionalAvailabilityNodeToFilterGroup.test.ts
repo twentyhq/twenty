@@ -269,6 +269,24 @@ describe('convertConditionalAvailabilityNodeToFilterGroup', () => {
     ]);
   });
 
+  it('should keep a select option whose value is the "Me" value as a plain option', () => {
+    const filterGroup = getFilterGroupOrThrow({
+      ...STAGE_IS_WON,
+      right: {
+        type: 'LITERAL',
+        value: CURRENT_WORKSPACE_MEMBER_SELECTABLE_ITEM_ID,
+      },
+    });
+
+    expect(filterGroup.children).toMatchObject([
+      {
+        field: STAGE_FIELD,
+        operator: 'is',
+        values: [CURRENT_WORKSPACE_MEMBER_SELECTABLE_ITEM_ID],
+      },
+    ]);
+  });
+
   it('should keep two record fields as two filters', () => {
     const filterGroup = getFilterGroupOrThrow({
       type: 'GROUP',
@@ -293,6 +311,13 @@ describe('convertConditionalAvailabilityNodeToFilterGroup', () => {
     {
       title: 'a record field compared with another variable',
       node: { ...STAGE_IS_WON, right: { type: 'VARIABLE', path: 'device' } },
+    },
+    {
+      title: 'a select field compared with the current workspace member',
+      node: {
+        ...STAGE_IS_WON,
+        right: { type: 'VARIABLE', path: 'currentWorkspaceMember.id' },
+      },
     },
     {
       title: 'a record field compared with an order operator',
