@@ -5,7 +5,7 @@ import { type SettingsSearchDestination } from '@/settings/search/types/Settings
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
 import { useLingui } from '@lingui/react/macro';
-import { IconSettings } from 'twenty-ui/icon';
+import { IconSettingsSearch } from 'twenty-ui/icon';
 
 type CommandMenuSettingsSearchSectionProps = {
   results: SettingsSearchDestination[];
@@ -19,7 +19,10 @@ export const CommandMenuSettingsSearchSection = ({
   const { onItemClick } = useCommandMenuOnItemClick();
 
   return (
-    <CommandMenuItemSectionGroup heading={t`Settings`} Icon={IconSettings}>
+    <CommandMenuItemSectionGroup
+      heading={t`Search settings`}
+      Icon={IconSettingsSearch}
+    >
       {results.map((result) => (
         <SelectableListItem
           key={result.id}
