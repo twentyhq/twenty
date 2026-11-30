@@ -1,0 +1,146 @@
+import { styled } from '@linaria/react';
+import { useLingui } from '@lingui/react/macro';
+import { useId } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
+import { FieldMetadataType } from 'twenty-shared/types';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { Section } from 'twenty-ui/components/layout';
+import { useIcons } from 'twenty-ui/icon/provider';
+import { themeCssVariables } from 'twenty-ui/theme';
+
+import { EventRelationFieldDiffValues } from '@/activities/timeline-activities/rows/main-object/components/EventRelationFieldDiffValues';
+import { LogConsoleRecordChangeFieldValue } from '@/log-console/components/LogConsoleRecordChangeFieldValue';
+import { LOG_CONSOLE_RECORD_ACTIONS } from '@/log-console/constants/LogConsoleRecordActions';
+import { getLogConsoleRecordChangeFieldDiffs } from '@/log-console/utils/getLogConsoleRecordChangeFieldDiffs';
+import { isLogConsoleFieldValueEmpty } from '@/log-console/utils/isLogConsoleFieldValueEmpty';
+import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
+import { DetailFieldRow } from '@/ui/layout/details/components/DetailFieldRow';
+import { DetailFieldsCard } from '@/ui/layout/details/components/DetailFieldsCard';
+import { type EventLogRecord } from '~/generated-metadata/graphql';
+
+const StyledPreviousAndNewValues = styled.span`
+  align-items: center;
+  display: flex;
+  gap: ${themeCssVariables.spacing[1]};
+  min-width: 0;
+`;
+
+const StyledArrow = styled.span`
+  color: ${themeCssVariables.font.color.tertiary};
+  flex-shrink: 0;
+`;
+
+type LogConsoleRecordChangeFieldsProps = {
+  entry: Pick<EventLogRecord, 'event' | 'properties'>;
+  objectMetadataItem: EnrichedObjectMetadataItem;
+  description?: string;
+  emptyDescription?: string;
+  shouldShowPreviousValues?: boolean;
+};
+
+export const LogConsoleRecordChangeFields = ({
+  entry,
+  objectMetadataItem,
+  description,
+  emptyDescription,
+  shouldShowPreviousValues = false,
+}: LogConsoleRecordChangeFieldsProps) => {
+  const { t } = useLingui();
+  const { getIcon } = useIcons();
+  const diffId = useId();
+
+  const action = LOG_CONSOLE_RECORD_ACTIONS[entry.event];
+  const fieldDiffs = getLogConsoleRecordChangeFieldDiffs({
+    entry,
+    objectMetadataItem,
+  });
+
+  if (
+    !isDefined(action?.valuesTitle) ||
+    (!isNonEmptyArray(fieldDiffs) && !isDefined(emptyDescription))
+  ) {
+    return null;
+  }
+
+  const displayedSnapshot = action.valuesSnapshot ?? 'after';
+
+  return (
+    <Section.Root>
+      <Section.Header
+        title={t(action.valuesTitle)}
+        description={
+          isNonEmptyArray(fieldDiffs) ? description : emptyDescription
+        }
+      />
+      {isNonEmptyArray(fieldDiffs) && (
+        <DetailFieldsCard>
+          {fieldDiffs.map((fieldDiff) => {
+            const { key, fieldMetadataItem, before } = fieldDiff;
+            const value = fieldDiff[displayedSnapshot];
+            const recordStoreId = `${diffId}-${key}`;
+            const hasPreviousValue =
+              shouldShowPreviousValues &&
+              !isDefined(action.valuesSnapshot) &&
+              !isLogConsoleFieldValueEmpty({
+                fieldMetadataItem,
+                value: before,
+              });
+
+            const newValue = (
+              <LogConsoleRecordChangeFieldValue
+                value={value}
+                recordStoreId={recordStoreId}
+                objectMetadataItem={objectMetadataItem}
+                fieldMetadataItem={fieldMetadataItem}
+              />
+            );
+
+            const getFieldValueContent = () => {
+              if (fieldMetadataItem.type === FieldMetadataType.RELATION) {
+                return (
+                  <EventRelationFieldDiffValues
+                    fieldDiff={
+                      isDefined(action.valuesSnapshot)
+                        ? { before: value, after: value }
+                        : { before, after: fieldDiff.after }
+                    }
+                    fieldMetadataItem={fieldMetadataItem}
+                  />
+                );
+              }
+
+              if (!hasPreviousValue) {
+                return newValue;
+              }
+
+              return (
+                <StyledPreviousAndNewValues>
+                  <LogConsoleRecordChangeFieldValue
+                    value={before}
+                    recordStoreId={`${recordStoreId}-before`}
+                    objectMetadataItem={objectMetadataItem}
+                    fieldMetadataItem={fieldMetadataItem}
+                  />
+                  <StyledArrow>→</StyledArrow>
+                  {newValue}
+                </StyledPreviousAndNewValues>
+              );
+            };
+
+            return (
+              <DetailFieldRow
+                key={key}
+                Icon={getIcon(fieldMetadataItem.icon)}
+                label={fieldMetadataItem.label}
+              >
+                <ErrorBoundary fallbackRender={() => null}>
+                  {getFieldValueContent()}
+                </ErrorBoundary>
+              </DetailFieldRow>
+            );
+          })}
+        </DetailFieldsCard>
+      )}
+    </Section.Root>
+  );
+};

@@ -17,6 +17,7 @@ import { buildAgentRunThreadId } from 'src/engine/metadata-modules/ai/ai-agent-e
 import { AGENT_TRIGGER_BASE_SYSTEM_PROMPT } from 'src/engine/metadata-modules/ai/ai-agent-trigger/constants/agent-trigger-base-system-prompt.const';
 import { type RunAgentTriggerJobData } from 'src/engine/metadata-modules/ai/ai-agent-trigger/types/run-agent-trigger-job-data.type';
 import { buildAgentTriggerMessages } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/build-agent-trigger-messages.util';
+import { buildAgentTriggerPromptDetails } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/build-agent-trigger-prompt-details.util';
 import { AgentEntity } from 'src/engine/metadata-modules/ai/ai-agent/entities/agent.entity';
 import { resolveEffectiveAgent } from 'src/engine/metadata-modules/flat-agent/utils/resolve-effective-agent.util';
 import {
@@ -25,6 +26,7 @@ import {
 } from 'src/engine/metadata-modules/ai/ai.exception';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 const agentTriggerCallerRefSchema = z.object({
   agentId: z.string(),
@@ -54,6 +56,7 @@ export class AgentTriggerRunnerService
     private readonly agentActorContextService: AgentActorContextService,
     @InjectWorkspaceScopedRepository(AgentEntity)
     private readonly agentRepository: WorkspaceScopedRepository<AgentEntity>,
+    private readonly workspaceCacheService: WorkspaceCacheService,
   ) {}
 
   onModuleInit(): void {
@@ -72,6 +75,11 @@ export class AgentTriggerRunnerService
     }
 
     const { agent, trigger } = activeTrigger;
+    const { flatObjectMetadataMaps, flatFieldMetadataMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatObjectMetadataMaps',
+        'flatFieldMetadataMaps',
+      ]);
 
     await this.agentRunnerService.start({
       workspaceId,
@@ -99,6 +107,13 @@ export class AgentTriggerRunnerService
         messages: buildAgentTriggerMessages({
           instructions: trigger.instructions,
           payload,
+          promptDetails: buildAgentTriggerPromptDetails({
+            agentId: agent.id,
+            instructions: trigger.instructions,
+            payload,
+            flatObjectMetadataMaps,
+            flatFieldMetadataMaps,
+          }),
         }),
         senderWorkspaceMemberId: null,
         senderApplicationId: agent.applicationId,

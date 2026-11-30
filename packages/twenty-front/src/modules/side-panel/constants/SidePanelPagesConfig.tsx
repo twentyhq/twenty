@@ -30,6 +30,7 @@ import { SidePanelSnoozeAiChatPage } from '@/side-panel/pages/snooze-ai-chat/com
 import { SidePanelAddAiChatParticipantsPage } from '@/side-panel/pages/ai-chat-participants/components/SidePanelAddAiChatParticipantsPage';
 import { SidePanelAiChatParticipantsPage } from '@/side-panel/pages/ai-chat-participants/components/SidePanelAiChatParticipantsPage';
 import { SidePanelAiChatToolCallPage } from '@/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallPage';
+import { SidePanelAiChatPromptDetailsPage } from '@/side-panel/pages/ai-chat-prompt-details/components/SidePanelAiChatPromptDetailsPage';
 import { SidePanelAssignAiChatPage } from '@/side-panel/pages/assign-ai-chat/components/SidePanelAssignAiChatPage';
 import { SidePanelLinkAiChatToRecordsPage } from '@/side-panel/pages/link-ai-chat-to-records/components/SidePanelLinkAiChatToRecordsPage';
 import { SidePanelMoveAiChatToChannelPage } from '@/side-panel/pages/move-ai-chat-to-channel/components/SidePanelMoveAiChatToChannelPage';
@@ -150,5 +151,6 @@ export const SIDE_PANEL_PAGES_CONFIG = new Map<
   [SidePanelPages.MoveAiChatToChannel, <SidePanelMoveAiChatToChannelPage />],
   [SidePanelPages.LinkAiChatToRecords, <SidePanelLinkAiChatToRecordsPage />],
   [SidePanelPages.AiChatToolCall, <SidePanelAiChatToolCallPage />],
+  [SidePanelPages.AiChatPromptDetails, <SidePanelAiChatPromptDetailsPage />],
   [SidePanelPages.EditColumn, <SidePanelEditColumnPage />],
 ]);

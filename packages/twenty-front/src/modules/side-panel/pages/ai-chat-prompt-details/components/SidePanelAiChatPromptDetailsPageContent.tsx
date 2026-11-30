@@ -1,0 +1,151 @@
+import { styled } from '@linaria/react';
+import { useLingui } from '@lingui/react/macro';
+import { isNonEmptyString } from '@sniptt/guards';
+import { useNavigate } from 'react-router-dom';
+import { AppPath } from 'twenty-shared/types';
+import { getAppPath, isDefined } from 'twenty-shared/utils';
+import { IconArrowUpRight } from 'twenty-ui/icon';
+import { Button } from 'twenty-ui/primitives/input';
+import { themeCssVariables } from 'twenty-ui/theme';
+
+import { AGENT_TRIGGER_RECORD_LOG_EVENTS } from '@/ai-chat/messages/constants/AgentTriggerRecordLogEvents';
+import { getAiChatAgentTriggerPromptDetails } from '@/ai-chat/messages/utils/getAiChatAgentTriggerPromptDetails';
+import { getAiChatMessageText } from '@/ai-chat/messages/utils/getAiChatMessageText';
+import { aiChatThreadMessageFamilySelector } from '@/ai-chat/states/selectors/aiChatThreadMessageFamilySelector';
+import { LogConsoleRecordChangeFields } from '@/log-console/components/LogConsoleRecordChangeFields';
+import { objectMetadataItemsByNameSingularMapSelector } from '@/object-metadata/states/objectMetadataItemsByNameSingularMapSelector';
+import { CORE_AGENT_SHOW_PAGE_TABS } from '@/object-core/agents/constants/CoreAgentShowPageTabs';
+import { SidePanelList } from '@/side-panel/components/SidePanelList';
+import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
+import { DetailMessageCard } from '@/ui/layout/details/components/DetailMessageCard';
+import { SidePanelFooter } from '@/ui/layout/side-panel/components/SidePanelFooter';
+import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { splitWorkflowTriggerEventName } from '@/workflow/utils/splitWorkflowTriggerEventName';
+
+const StyledContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+`;
+
+const StyledListContainer = styled.div`
+  flex: 1;
+  min-height: 0;
+`;
+
+const StyledContent = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: ${themeCssVariables.spacing[6]};
+  padding: ${themeCssVariables.spacing[1]} ${themeCssVariables.spacing[1]}
+    ${themeCssVariables.spacing[3]};
+`;
+
+type SidePanelAiChatPromptDetailsPageContentProps = {
+  threadId: string;
+  messageId: string;
+};
+
+export const SidePanelAiChatPromptDetailsPageContent = ({
+  threadId,
+  messageId,
+}: SidePanelAiChatPromptDetailsPageContentProps) => {
+  const { t } = useLingui();
+  const navigate = useNavigate();
+  const { closeSidePanelMenu } = useSidePanelMenu();
+  const objectMetadataItemsByNameSingularMap = useAtomStateValue(
+    objectMetadataItemsByNameSingularMapSelector,
+  );
+  const aiChatMessage = useAtomFamilySelectorValue(
+    aiChatThreadMessageFamilySelector,
+    { threadId, messageId },
+  );
+
+  if (!isDefined(aiChatMessage)) {
+    return null;
+  }
+
+  const triggerDetails = getAiChatAgentTriggerPromptDetails(aiChatMessage);
+
+  if (!isDefined(triggerDetails)) {
+    return (
+      <SidePanelList selectableItemIds={[]}>
+        <StyledContent>
+          <DetailMessageCard
+            title={t`Prompt`}
+            message={getAiChatMessageText(aiChatMessage)}
+          />
+        </StyledContent>
+      </SidePanelList>
+    );
+  }
+
+  const isDatabaseEvent = triggerDetails.type === 'DATABASE_EVENT';
+  const records = isDatabaseEvent ? triggerDetails.records : [];
+  const eventAction = isDatabaseEvent
+    ? splitWorkflowTriggerEventName(triggerDetails.eventName).event
+    : undefined;
+  const objectMetadataItem = isDatabaseEvent
+    ? objectMetadataItemsByNameSingularMap.get(
+        triggerDetails.objectNameSingular,
+      )
+    : undefined;
+
+  const handleEditTrigger = () => {
+    closeSidePanelMenu();
+    navigate({
+      pathname: getAppPath(AppPath.AgentShowPage, {
+        agentId: triggerDetails.agentId,
+      }),
+      hash: `#${CORE_AGENT_SHOW_PAGE_TABS.TAB_IDS.SETTINGS}`,
+    });
+  };
+
+  return (
+    <StyledContainer>
+      <StyledListContainer>
+        <SidePanelList selectableItemIds={[]}>
+          <StyledContent>
+            {isDefined(eventAction) &&
+              isDefined(objectMetadataItem) &&
+              records.map(({ recordId, displayName, before, after, diff }) => (
+                <LogConsoleRecordChangeFields
+                  key={recordId}
+                  entry={{
+                    event:
+                      AGENT_TRIGGER_RECORD_LOG_EVENTS[
+                        eventAction === 'upserted' && !isDefined(diff)
+                          ? 'created'
+                          : eventAction
+                      ] ?? '',
+                    properties: { before, after, diff },
+                  }}
+                  objectMetadataItem={objectMetadataItem}
+                  description={records.length > 1 ? displayName : undefined}
+                  shouldShowPreviousValues
+                />
+              ))}
+            {isNonEmptyString(triggerDetails.instructions) && (
+              <DetailMessageCard
+                title={t`Instructions`}
+                message={triggerDetails.instructions}
+              />
+            )}
+          </StyledContent>
+        </SidePanelList>
+      </StyledListContainer>
+      <SidePanelFooter
+        actions={[
+          <Button
+            key="edit-trigger"
+            size="sm"
+            variant="outline"
+            startIcon={<IconArrowUpRight />}
+            onClick={handleEditTrigger}
+          >{t`Edit trigger`}</Button>,
+        ]}
+      />
+    </StyledContainer>
+  );
+};

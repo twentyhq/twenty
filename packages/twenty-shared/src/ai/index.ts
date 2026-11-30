@@ -87,6 +87,10 @@ export type {
 } from './types/AgentResponseSchema';
 export type { AgentRunSummary } from './types/AgentRunSummary';
 export type { AgentRunToolCallLog } from './types/AgentRunToolCallLog';
+export type {
+  AgentTriggerRecordChange,
+  AgentTriggerPromptDetails,
+} from './types/AgentTriggerPromptDetails';
 export type { AiChatAssistantAvatarColor } from './types/AiChatAssistantAvatarColor';
 export type { AiChatAssistantAvatarFace } from './types/AiChatAssistantAvatarFace';
 export type { AiChatAssistantAvatarShape } from './types/AiChatAssistantAvatarShape';
