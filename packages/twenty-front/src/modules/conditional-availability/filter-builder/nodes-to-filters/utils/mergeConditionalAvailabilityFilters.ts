@@ -6,6 +6,7 @@ import { getConditionalAvailabilityFilterVariableOperators } from '@/conditional
 import { type ExpressionLogicalOperator } from 'twenty-shared/expression';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { isDefined } from 'twenty-shared/utils';
+import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
 
 export const mergeConditionalAvailabilityFilters = ({
   previousFilterOrGroup,
@@ -24,7 +25,8 @@ export const mergeConditionalAvailabilityFilters = ({
   if (
     previousFilterOrGroup?.type !== 'filter' ||
     filterOrGroup.type !== 'filter' ||
-    previousFilterOrGroup.variable !== filterOrGroup.variable
+    previousFilterOrGroup.variable !== filterOrGroup.variable ||
+    !isDeeplyEqual(previousFilterOrGroup.field, filterOrGroup.field)
   ) {
     return null;
   }

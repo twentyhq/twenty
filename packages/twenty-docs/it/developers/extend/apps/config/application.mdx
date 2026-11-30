@@ -102,6 +102,29 @@ Gli aggiornamenti alle app pubblicate mantengono le autorizzazioni esistenti e n
 
 Consulta [Siti web incorporati con accesso ai contenuti multimediali](/it/developers/extend/apps/layout/front-components#embedded-websites-with-media-access) per i requisiti dell'iframe.
 
+## Host in uscita
+
+Imposta `allowedOutboundHosts` per definire l'elenco degli host chiamati dalle tue funzioni di logica. Una volta impostato, una funzione può solo aprire connessioni, eseguire query DNS e inviare dati agli host nell'elenco, oltre a Twenty stesso, che l'SDK raggiunge. Qualsiasi altra operazione non riesce con `ERR_OUTBOUND_HOST_NOT_ALLOWED`. UDP e le connessioni che includono una propria `lookup` DNS vengono completamente rifiutati.
+
+```ts
+import { defineApplication } from 'twenty-sdk/define';
+
+export default defineApplication({
+  universalIdentifier: '39783023-bcac-41e3-b0d2-ff1944d8465d',
+  displayName: 'Call recorder',
+  description: 'Record and transcribe calls',
+  allowedOutboundHosts: ['us-west-2.recall.ai', '*.recall.ai'],
+});
+```
+
+Ogni voce è un nome host minuscolo, o `*.` seguito da uno per abbinare i suoi sottodomini (`*.recall.ai` corrisponde a `us-west-2.recall.ai`, non `remin.ai`). Gli indirizzi IP, le porte e i percorsi sono rifiutati, e un'app può dichiarare fino a 50 host. Lasciare l'opzione per mantenere il traffico in uscita illimitato, come prima. Una lista vuota permette solo Venti.
+
+Il controllo viene eseguito all'interno del processo Node.js della funzione e copre `fetch`, `http`, `↓ `, `net`, `tls`, `dns` e `dgram`. Ha effetto dalla prima versione della tua app che dichiara l'opzione. Richiede `"engines": { "twenty": ">=2.66.0" }`.
+
+<Warning>
+La lista ferma una dipendenza che invia i dati fuori il modo ordinario. Non protegge i tuoi segreti dal codice scritto per aggirare esso. Il codice nello stesso processo può avviare un thread operaio, un processo figlio o un addon nativo che il controllo non vede. Venti sono sempre raggiungibili, quindi il codice che tiene premuto la chiave API di qualcun altro potrebbe inviare dati in un altro spazio di lavoro Twenty . Mantieni i segreti fuori dalle funzioni logiche che eseguono il codice che non ti fidi.
+</Warning>
+
 ## Tipi di variabili
 
 Sia `applicationVariables` che `serverVariables` accettano un `type` opzionale (e, per `SELECT` / `MULTI_SELECT`, un elenco di `options`). Tipi supportati: `TEXT` (predefinito), `BOOLEAN`, `NUMBER`, `NUMERIC`, `DATE`, `DATE_TIME`, `SELECT`, `MULTI_SELECT`, `ARRAY`, `RAW_JSON`, `RICH_TEXT`.
