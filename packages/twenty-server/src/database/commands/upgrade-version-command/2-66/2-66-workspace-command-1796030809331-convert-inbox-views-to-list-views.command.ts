@@ -11,7 +11,6 @@ import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/deco
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
-import { computeTwentyStandardApplicationAllFlatEntityMaps } from 'src/engine/workspace-manager/twenty-standard-application/utils/twenty-standard-application-all-flat-entity-maps.constant';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
@@ -35,10 +34,11 @@ export class ConvertInboxViewsToListViewsCommand extends ProvisionedWorkspaceCom
     workspaceId,
     options,
   }: RunOnWorkspaceArgs): Promise<void> {
-    const { flatObjectMetadataMaps, flatViewMaps } =
+    const { flatObjectMetadataMaps, flatViewMaps, flatViewFieldMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatObjectMetadataMaps',
         'flatViewMaps',
+        'flatViewFieldMaps',
       ]);
 
     const hasInboxThreadObject = isDefined(
@@ -57,26 +57,19 @@ export class ConvertInboxViewsToListViewsCommand extends ProvisionedWorkspaceCom
       return;
     }
 
-    const { twentyStandardFlatApplication, workspaceCustomFlatApplication } =
+    const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
         { workspaceId },
       );
 
     const now = new Date().toISOString();
 
-    const { allFlatEntityMaps: standardAllFlatEntityMaps } =
-      computeTwentyStandardApplicationAllFlatEntityMaps({
-        now,
-        workspaceId,
-        twentyStandardApplicationId: twentyStandardFlatApplication.id,
-      });
-
     const inboxViewToListViewOperations = buildInboxViewToListViewOperations({
       flatViews: Object.values(flatViewMaps.byUniversalIdentifier).filter(
         isDefined,
       ),
-      standardFlatViewFields: Object.values(
-        standardAllFlatEntityMaps.flatViewFieldMaps.byUniversalIdentifier,
+      flatViewFields: Object.values(
+        flatViewFieldMaps.byUniversalIdentifier,
       ).filter(isDefined),
       workspaceCustomApplicationUniversalIdentifier:
         workspaceCustomFlatApplication.universalIdentifier,
