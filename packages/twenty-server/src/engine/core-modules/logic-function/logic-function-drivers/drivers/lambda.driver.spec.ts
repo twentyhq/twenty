@@ -5,6 +5,7 @@ import {
   type State,
   waitUntilFunctionActiveV2,
 } from '@aws-sdk/client-lambda';
+import { Logger } from '@nestjs/common';
 import { isDefined } from 'twenty-shared/utils';
 
 import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
@@ -80,6 +81,9 @@ describe('LambdaDriver', () => {
   let client: Lambda;
   let egressInvokeOutput: { Payload?: unknown; FunctionError?: string };
   let egressInvokeErrors: Error[];
+  let warmUpInvokeOutput:
+    | { Payload?: unknown; FunctionError?: string }
+    | undefined;
 
   beforeEach(() => {
     state = 'Inactive';
@@ -91,6 +95,7 @@ describe('LambdaDriver', () => {
       Payload: buildInvokePayload(JSON.stringify(HTTP_EGRESS_RESPONSE)),
     };
     egressInvokeErrors = [];
+    warmUpInvokeOutput = undefined;
     client = new Lambda({ region: 'eu-west-1' });
     let isLocked = false;
     const cacheStorageService = jest.createMockFromModule<
@@ -155,6 +160,12 @@ describe('LambdaDriver', () => {
               return {
                 response: {},
                 output: { ...egressInvokeOutput, $metadata: {} },
+              };
+            }
+            if (payload.isWarmUp === true && isDefined(warmUpInvokeOutput)) {
+              return {
+                response: {},
+                output: { ...warmUpInvokeOutput, $metadata: {} },
               };
             }
             const response = JSON.stringify(
@@ -273,6 +284,29 @@ describe('LambdaDriver', () => {
     expect(payloads).toEqual([
       { isWarmUp: true, env: { MY_VARIABLE: 'value' } },
     ]);
+  });
+
+  it('redacts secret values from a failed warm-up in the logs', async () => {
+    state = 'Active';
+    warmUpInvokeOutput = {
+      FunctionError: 'Unhandled',
+      Payload: buildInvokePayload(
+        '{"errorMessage":"Invalid key sk_live_secret_value"}',
+      ),
+    };
+    const warn = jest
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation(() => undefined);
+
+    await driver.warmUp({
+      flatLogicFunction: { id: 'logic-function-id' },
+      env: { API_KEY: 'sk_live_secret_value' },
+      secretValues: ['sk_live_secret_value'],
+    });
+
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0][0]).toContain('Invalid key [REDACTED]');
+    expect(warn.mock.calls[0][0]).not.toContain('sk_live_secret_value');
   });
 
   it('rejects oversized browser requests before provisioning or invoking Lambda', async () => {

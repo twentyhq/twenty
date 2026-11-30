@@ -54,6 +54,7 @@ import {
 } from 'src/engine/metadata-modules/logic-function/logic-function.exception';
 import { type ExecutableFlatLogicFunction } from 'src/engine/core-modules/logic-function/logic-function-drivers/types/executable-flat-logic-function.type';
 import { isLogicFunctionReadyForPrebuiltInstall } from 'src/engine/metadata-modules/logic-function/utils/is-logic-function-ready-for-prebuilt-install.util';
+import { redactSecretValues } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/redact-secret-values.util';
 
 export {
   type LambdaDriverOptions,
@@ -154,6 +155,7 @@ export class LambdaDriver implements LogicFunctionDriver {
   async warmUp({
     flatLogicFunction,
     env,
+    secretValues = [],
   }: LogicFunctionWarmUpParams): Promise<void> {
     // No handlerName: an executor deployed before warm-up support then throws instead of running the handler.
     const warmUpPayload: LambdaDriverWarmUpPayload = {
@@ -173,7 +175,12 @@ export class LambdaDriver implements LogicFunctionDriver {
 
     if (isDefined(result.FunctionError)) {
       this.logger.warn(
-        `Warm-up of function '${flatLogicFunction.id}' failed while loading its bundle: ${result.Payload?.transformToString() ?? result.FunctionError}`,
+        `Warm-up of function '${flatLogicFunction.id}' failed while loading its bundle: ${redactSecretValues(
+          {
+            text: result.Payload?.transformToString() ?? result.FunctionError,
+            secretValues,
+          },
+        )}`,
       );
     }
   }

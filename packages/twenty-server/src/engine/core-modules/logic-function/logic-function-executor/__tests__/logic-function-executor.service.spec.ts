@@ -244,6 +244,7 @@ describe('LogicFunctionExecutorService.warmUp', () => {
         MY_VARIABLE: 'value',
         APPLICATION_ID: FLAT_APPLICATION.id,
       }),
+      secretValues: expect.arrayContaining(['application-access-token']),
     });
   });
 

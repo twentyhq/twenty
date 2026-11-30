@@ -1,3 +1,4 @@
+import { isString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type LogicFunctionExecuteResult } from 'src/engine/core-modules/logic-function/logic-function-drivers/interfaces/logic-function-driver.interface';
@@ -10,7 +11,11 @@ export const redactLogicFunctionExecuteResult = ({
   result: LogicFunctionExecuteResult;
   secretValues: string[];
 }): LogicFunctionExecuteResult => {
-  const redact = (text: string) => redactSecretValues({ text, secretValues });
+  // Drivers pass runtime failures through as received, so a field may be missing.
+  const redact = <TValue>(value: TValue): TValue =>
+    isString(value)
+      ? (redactSecretValues({ text: value, secretValues }) as TValue)
+      : value;
 
   return {
     ...result,

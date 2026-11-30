@@ -222,6 +222,8 @@ export class LogicFunctionExecutorService {
     workspaceId: string;
     logicFunctionId: string;
   }): Promise<void> {
+    let warmUpSecretValues: string[] = [];
+
     try {
       const {
         flatApplication,
@@ -232,19 +234,25 @@ export class LogicFunctionExecutorService {
       await this.assertApplicationNotStopped(flatApplication);
 
       // The bundle's module scope may read process.env, and real executions reuse the warmed module.
-      const { envVariables } = await this.getExecutionEnvVariables({
-        workspaceId,
-        flatApplication,
-        flatApplicationVariableMaps,
-      });
+      const { envVariables, secretValues } =
+        await this.getExecutionEnvVariables({
+          workspaceId,
+          flatApplication,
+          flatApplicationVariableMaps,
+        });
+
+      warmUpSecretValues = secretValues;
 
       await this.logicFunctionDriverFactory
         .getCurrentDriver()
-        .warmUp({ flatLogicFunction, env: envVariables });
+        .warmUp({ flatLogicFunction, env: envVariables, secretValues });
     } catch (error) {
       this.logger.warn(
         `Failed to warm up logic function ${logicFunctionId} in workspace ${workspaceId}: ` +
-          `${error instanceof Error ? error.message : String(error)}`,
+          redactSecretValues({
+            text: error instanceof Error ? error.message : String(error),
+            secretValues: warmUpSecretValues,
+          }),
       );
     }
   }

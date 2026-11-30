@@ -69,18 +69,6 @@ export class ApplicationRegistrationVariableService {
     return variables.map((variable) => this.toObfuscatedDTO(variable));
   }
 
-  async getServerEnvVariables({
-    applicationRegistrationId,
-  }: {
-    applicationRegistrationId: string | null;
-  }): Promise<Record<string, string>> {
-    const { envVariables } = await this.getServerEnvVariablesWithSecretKeys({
-      applicationRegistrationId,
-    });
-
-    return envVariables;
-  }
-
   async getServerEnvVariablesWithSecretKeys({
     applicationRegistrationId,
   }: {

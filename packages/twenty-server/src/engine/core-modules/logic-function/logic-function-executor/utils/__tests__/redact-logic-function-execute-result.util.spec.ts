@@ -1,3 +1,4 @@
+import { type LogicFunctionExecuteResult } from 'src/engine/core-modules/logic-function/logic-function-drivers/interfaces/logic-function-driver.interface';
 import { LogicFunctionExecutionStatus } from 'src/engine/metadata-modules/logic-function/dtos/logic-function-execution-result.dto';
 import { redactLogicFunctionExecuteResult } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/redact-logic-function-execute-result.util';
 
@@ -53,5 +54,29 @@ describe('redactLogicFunctionExecuteResult', () => {
     });
 
     expect(error?.stackTrace).toBe('Error: failed\n    at [REDACTED]');
+  });
+
+  it('leaves an error without a stack trace as it is', () => {
+    const result = {
+      data: null,
+      duration: 1,
+      billedDurationMs: 1,
+      logs: '',
+      status: LogicFunctionExecutionStatus.ERROR,
+      error: {
+        errorType: 'Runtime.ExitError',
+        errorMessage: `Out of memory near ${SECRET_VALUE}`,
+      },
+    } as unknown as LogicFunctionExecuteResult;
+
+    expect(
+      redactLogicFunctionExecuteResult({
+        result,
+        secretValues: [SECRET_VALUE],
+      }).error,
+    ).toEqual({
+      errorType: 'Runtime.ExitError',
+      errorMessage: 'Out of memory near [REDACTED]',
+    });
   });
 });
