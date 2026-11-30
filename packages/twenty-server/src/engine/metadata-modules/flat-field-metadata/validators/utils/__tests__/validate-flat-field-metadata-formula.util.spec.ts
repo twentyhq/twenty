@@ -10,13 +10,17 @@ import {
   FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK,
   FORMULA_FLAT_OBJECT_METADATA_MAPS_MOCK,
 } from 'src/engine/metadata-modules/formula-field/__mocks__/formula-field-flat-entity-maps.mock';
+import {
+  type FormulaSourceUniversalFlatFieldMetadata,
+  type FormulaSourceUniversalFlatObjectMetadata,
+} from 'src/engine/metadata-modules/formula-field/utils/build-formula-field-descriptors-from-universal-flat-entity-maps.util';
 import { setFormulaFieldTrees } from 'src/engine/metadata-modules/formula-field/utils/set-formula-field-trees.util';
 
 type ValidateFormulaArgs = Parameters<
   typeof validateFlatFieldMetadataFormula
 >[0];
 
-const buildValidateFormulaArgs = ({
+const buildValidateFormulaArguments = ({
   flatFieldMetadataToValidate,
   ...overrides
 }: Partial<Omit<ValidateFormulaArgs, 'flatFieldMetadataToValidate'>> & {
@@ -44,54 +48,76 @@ const toMessages = (errors: FlatFieldMetadataValidationError[]) =>
   errors.map(({ message }) => ({ message }));
 
 const validateAsWritten = (
-  validateFormulaArgs: Parameters<typeof buildValidateFormulaArgs>[0],
+  validateFormulaOverrides: Parameters<typeof buildValidateFormulaArguments>[0],
 ): Pick<FlatFieldMetadataValidationError, 'message'>[] =>
   toMessages(
     validateFlatFieldMetadataFormula(
-      buildValidateFormulaArgs(validateFormulaArgs),
+      buildValidateFormulaArguments(validateFormulaOverrides),
     ),
   );
 
+const addPendingFieldUniversalIdentifiers = ({
+  universalFlatObjectMetadata,
+  pendingUniversalFlatFieldMetadatas,
+}: {
+  universalFlatObjectMetadata?: FormulaSourceUniversalFlatObjectMetadata;
+  pendingUniversalFlatFieldMetadatas: FormulaSourceUniversalFlatFieldMetadata[];
+}) => {
+  if (!isDefined(universalFlatObjectMetadata)) {
+    return universalFlatObjectMetadata;
+  }
+
+  const pendingFieldUniversalIdentifiers = pendingUniversalFlatFieldMetadatas
+    .filter(
+      ({ objectMetadataUniversalIdentifier }) =>
+        objectMetadataUniversalIdentifier ===
+        universalFlatObjectMetadata.universalIdentifier,
+    )
+    .map(({ universalIdentifier }) => universalIdentifier);
+
+  return {
+    ...universalFlatObjectMetadata,
+    fieldUniversalIdentifiers: [
+      ...universalFlatObjectMetadata.fieldUniversalIdentifiers,
+      ...pendingFieldUniversalIdentifiers,
+    ],
+  };
+};
+
 const validate = (
-  validateFormulaArgs: Parameters<typeof buildValidateFormulaArgs>[0],
+  validateFormulaOverrides: Parameters<typeof buildValidateFormulaArguments>[0],
 ): Pick<FlatFieldMetadataValidationError, 'message'>[] => {
-  const args = buildValidateFormulaArgs(validateFormulaArgs);
+  const validateFormulaArguments = buildValidateFormulaArguments(
+    validateFormulaOverrides,
+  );
   const pendingUniversalFlatFieldMetadatas = Object.values(
-    args.pendingUniversalFlatFieldMetadataMaps?.byUniversalIdentifier ?? {},
+    validateFormulaArguments.pendingUniversalFlatFieldMetadataMaps
+      ?.byUniversalIdentifier ?? {},
   ).filter(isDefined);
   const { formula } = setFormulaFieldTrees({
     universalFlatFieldMetadata: {
-      ...args.flatFieldMetadataToValidate,
+      ...validateFormulaArguments.flatFieldMetadataToValidate,
       universalSettings: null,
       relationTargetObjectMetadataUniversalIdentifier: null,
     },
     universalFlatObjectMetadataMaps: {
       byUniversalIdentifier: Object.fromEntries(
         Object.entries(
-          args.universalFlatObjectMetadataMaps.byUniversalIdentifier,
+          validateFormulaArguments.universalFlatObjectMetadataMaps
+            .byUniversalIdentifier,
         ).map(([objectUniversalIdentifier, universalFlatObjectMetadata]) => [
           objectUniversalIdentifier,
-          isDefined(universalFlatObjectMetadata)
-            ? {
-                ...universalFlatObjectMetadata,
-                fieldUniversalIdentifiers: [
-                  ...universalFlatObjectMetadata.fieldUniversalIdentifiers,
-                  ...pendingUniversalFlatFieldMetadatas
-                    .filter(
-                      ({ objectMetadataUniversalIdentifier }) =>
-                        objectMetadataUniversalIdentifier ===
-                        objectUniversalIdentifier,
-                    )
-                    .map(({ universalIdentifier }) => universalIdentifier),
-                ],
-              }
-            : universalFlatObjectMetadata,
+          addPendingFieldUniversalIdentifiers({
+            universalFlatObjectMetadata,
+            pendingUniversalFlatFieldMetadatas,
+          }),
         ]),
       ),
     },
     universalFlatFieldMetadataMaps: {
       byUniversalIdentifier: {
-        ...args.universalFlatFieldMetadataMaps.byUniversalIdentifier,
+        ...validateFormulaArguments.universalFlatFieldMetadataMaps
+          .byUniversalIdentifier,
         ...Object.fromEntries(
           pendingUniversalFlatFieldMetadatas.map(
             (pendingUniversalFlatFieldMetadata) => [
@@ -102,14 +128,14 @@ const validate = (
         ),
       },
     },
-    existingFormula: args.existingFormula,
+    existingFormula: validateFormulaArguments.existingFormula,
   });
 
   return toMessages(
     validateFlatFieldMetadataFormula({
-      ...args,
+      ...validateFormulaArguments,
       flatFieldMetadataToValidate: {
-        ...args.flatFieldMetadataToValidate,
+        ...validateFormulaArguments.flatFieldMetadataToValidate,
         formula,
       },
     }),
