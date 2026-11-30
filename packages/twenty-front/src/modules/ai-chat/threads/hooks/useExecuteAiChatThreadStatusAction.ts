@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 
+import { INBOX_THREAD_MUTATION_CHUNK_SIZE } from '@/ai-chat/threads/constants/InboxThreadMutationChunkSize';
 import { useMarkAiChatThreadAsDoneInChannel } from '@/ai-chat/threads/hooks/useMarkAiChatThreadAsDoneInChannel';
 import { useReopenAiChatThreadInChannel } from '@/ai-chat/threads/hooks/useReopenAiChatThreadInChannel';
 import { useUpdateAiChatThreadInboxState } from '@/ai-chat/threads/hooks/useUpdateAiChatThreadInboxState';
 import { useOpenAssignAiChatInSidePanel } from '@/side-panel/hooks/useOpenAssignAiChatInSidePanel';
 import { useOpenSnoozeAiChatInSidePanel } from '@/side-panel/hooks/useOpenSnoozeAiChatInSidePanel';
 import { AgentChatInboxAction } from '~/generated-metadata/graphql';
+import { arrayToChunks } from '~/utils/array/arrayToChunks';
 
 export const useExecuteAiChatThreadStatusAction = () => {
   const [isPending, setIsPending] = useState(false);
@@ -67,7 +69,16 @@ export const useExecuteAiChatThreadStatusAction = () => {
     setIsPending(true);
 
     try {
-      await updateInboxState({ threadIds, action, isInChannel });
+      for (const threadIdsChunk of arrayToChunks(
+        threadIds,
+        INBOX_THREAD_MUTATION_CHUNK_SIZE,
+      )) {
+        await updateInboxState({
+          threadIds: threadIdsChunk,
+          action,
+          isInChannel,
+        });
+      }
     } finally {
       setIsPending(false);
     }
