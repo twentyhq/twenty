@@ -13,6 +13,8 @@ import { INBOX_RECENTS_NAVIGATION_SECTION_ID } from '@/inbox/constants/InboxRece
 import { useInboxThreadList } from '@/inbox/hooks/useInboxThreadList';
 import { inboxFavoriteThreadsSelector } from '@/inbox/states/selectors/inboxFavoriteThreadsSelector';
 import { filterInboxRecentThreads } from '@/inbox/utils/filterInboxRecentThreads';
+import { useNavigationMenuBuiltInSectionAvailability } from '@/navigation-menu-item/display/hooks/useNavigationMenuBuiltInSectionAvailability';
+import { useNavigationMenuItemsData } from '@/navigation-menu-item/display/hooks/useNavigationMenuItemsData';
 import { NavigationMenuSectionSeeMore } from '@/navigation-menu-item/display/sections/components/NavigationMenuSectionSeeMore';
 import { StyledNavigationMenuSectionHiddenItems } from '@/navigation-menu-item/display/sections/components/StyledNavigationMenuSectionHiddenItems';
 import { getNavigationSectionVisibleItems } from '@/navigation-menu-item/display/utils/getNavigationSectionVisibleItems';
@@ -45,10 +47,18 @@ export const NavigationMenuAiChatRecentsSection = ({
     INBOX_RECENT_THREAD_LIST_SOURCE,
   );
   const inboxFavoriteThreads = useAtomStateValue(inboxFavoriteThreadsSelector);
+  const { workspaceNavigationMenuItems } = useNavigationMenuItemsData();
+  const { isBuiltInSectionAvailable } =
+    useNavigationMenuBuiltInSectionAvailability();
+  const hasDirectMessagesSection =
+    isBuiltInSectionAvailable('aiChatDirectMessages') &&
+    workspaceNavigationMenuItems.some(
+      ({ builtInSectionKey }) => builtInSectionKey === 'aiChatDirectMessages',
+    );
   const recentThreads = filterInboxRecentThreads({
     threads,
     favoriteThreads: inboxFavoriteThreads,
-    shouldExcludeDirectMessages: false,
+    shouldExcludeDirectMessages: hasDirectMessagesSection,
   });
 
   if (isLoading && !isDefined(headerAction)) {
