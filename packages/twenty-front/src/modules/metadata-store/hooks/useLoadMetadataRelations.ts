@@ -1,5 +1,4 @@
 import { isCookieAuthActiveState } from '@/auth/states/isCookieAuthActiveState';
-import { LAZY_LOADED_METADATA_RELATION_NAMES } from '@/metadata-store/constants/LazyLoadedMetadataRelationNames';
 import { LAZY_LOADED_METADATA_RELATIONS } from '@/metadata-store/constants/LazyLoadedMetadataRelations';
 import { METADATA_RELATION_LOAD_RETRY_DELAY_IN_MS } from '@/metadata-store/constants/MetadataRelationLoadRetryDelayInMs';
 import { useLazyLoadedMetadataRelationFetchers } from '@/metadata-store/hooks/useLazyLoadedMetadataRelationFetchers';
@@ -11,6 +10,7 @@ import {
   type MetadataEntityKey,
 } from '@/metadata-store/states/metadataStoreState';
 import { type LazyLoadedMetadataRelation } from '@/metadata-store/types/LazyLoadedMetadataRelation';
+import { getStaleLazyLoadedMetadataRelations } from '@/metadata-store/utils/getStaleLazyLoadedMetadataRelations';
 import { isMetadataRelationLoaded } from '@/metadata-store/utils/isMetadataRelationLoaded';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
@@ -32,10 +32,13 @@ const displayedRelationCounts = new Map<
   Map<string, number>
 >();
 
-const getRelationEntries = <TValue>(
-  entriesByRelation: Map<LazyLoadedMetadataRelation, Map<string, TValue>>,
-  relation: LazyLoadedMetadataRelation,
-) => {
+const getRelationEntries = <TValue>({
+  entriesByRelation,
+  relation,
+}: {
+  entriesByRelation: Map<LazyLoadedMetadataRelation, Map<string, TValue>>;
+  relation: LazyLoadedMetadataRelation;
+}) => {
   const relationEntries =
     entriesByRelation.get(relation) ?? new Map<string, TValue>();
 
@@ -68,7 +71,10 @@ export const useLoadMetadataRelations = () => {
 
   const loadRelation = useCallback(
     ({ relation, parentId }: MetadataRelationTarget): Promise<void> => {
-      const loadsInFlight = getRelationEntries(relationLoadsInFlight, relation);
+      const loadsInFlight = getRelationEntries({
+        entriesByRelation: relationLoadsInFlight,
+        relation,
+      });
       const loadInFlight = loadsInFlight.get(parentId);
 
       if (isDefined(loadInFlight)) {
@@ -134,10 +140,10 @@ export const useLoadMetadataRelations = () => {
       relation: LazyLoadedMetadataRelation;
       parentIds: string[];
     }) => {
-      const displayedCounts = getRelationEntries(
-        displayedRelationCounts,
+      const displayedCounts = getRelationEntries({
+        entriesByRelation: displayedRelationCounts,
         relation,
-      );
+      });
 
       for (const parentId of parentIds) {
         displayedCounts.set(parentId, (displayedCounts.get(parentId) ?? 0) + 1);
@@ -160,26 +166,23 @@ export const useLoadMetadataRelations = () => {
 
   const reloadStaleRelations = useCallback(
     async (staleMetadataEntityKeys: MetadataEntityKey[]) => {
-      const staleRelations = LAZY_LOADED_METADATA_RELATION_NAMES.filter(
-        (relation) =>
-          LAZY_LOADED_METADATA_RELATIONS[relation].metadataEntityKeys.some(
-            (metadataEntityKey) =>
-              staleMetadataEntityKeys.includes(metadataEntityKey),
-          ),
-      );
-
-      const relationTargetsToReload = staleRelations.flatMap((relation) => {
+      const relationTargetsToReload = getStaleLazyLoadedMetadataRelations(
+        staleMetadataEntityKeys,
+      ).flatMap((relation) => {
         unloadRelation({
           relation,
           parentIdsToKeep: new Set(
-            getRelationEntries(displayedRelationCounts, relation).keys(),
+            getRelationEntries({
+              entriesByRelation: displayedRelationCounts,
+              relation,
+            }).keys(),
           ),
         });
 
-        const loadsInFlight = getRelationEntries(
-          relationLoadsInFlight,
+        const loadsInFlight = getRelationEntries({
+          entriesByRelation: relationLoadsInFlight,
           relation,
-        );
+        });
         const parentIdsToReload = [
           ...new Set([
             ...getLoadedParentIds(relation),
