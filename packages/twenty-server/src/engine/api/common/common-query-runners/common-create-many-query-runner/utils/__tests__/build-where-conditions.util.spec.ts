@@ -1,4 +1,4 @@
-import { type ObjectRecord } from 'twenty-shared/types';
+import { FieldMetadataType, type ObjectRecord } from 'twenty-shared/types';
 
 import { type ConflictingFieldGroup } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/types/conflicting-field-group.type';
 import { buildWhereConditions } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/utils/build-where-conditions.util';
@@ -33,7 +33,11 @@ describe('buildWhereConditions', () => {
       {
         baseFields: ['uniqueText'],
         conflictingProperties: [
-          { fullPath: 'uniqueText', column: 'uniqueText' },
+          {
+            fullPath: 'uniqueText',
+            column: 'uniqueText',
+            fieldType: FieldMetadataType.TEXT,
+          },
         ],
       },
     ];
@@ -53,7 +57,11 @@ describe('buildWhereConditions', () => {
       {
         baseFields: ['uniqueText'],
         conflictingProperties: [
-          { fullPath: 'uniqueText', column: 'uniqueText' },
+          {
+            fullPath: 'uniqueText',
+            column: 'uniqueText',
+            fieldType: FieldMetadataType.TEXT,
+          },
         ],
       },
     ];
@@ -76,7 +84,11 @@ describe('buildWhereConditions', () => {
       {
         baseFields: ['uniqueText'],
         conflictingProperties: [
-          { fullPath: 'uniqueText', column: 'uniqueText' },
+          {
+            fullPath: 'uniqueText',
+            column: 'uniqueText',
+            fieldType: FieldMetadataType.TEXT,
+          },
         ],
       },
     ];
@@ -94,6 +106,7 @@ describe('buildWhereConditions', () => {
           {
             fullPath: 'emailsField.primaryEmail',
             column: 'emailsFieldPrimaryEmail',
+            fieldType: FieldMetadataType.EMAILS,
           },
         ],
       },
@@ -114,7 +127,11 @@ describe('buildWhereConditions', () => {
       {
         baseFields: ['uniqueText'],
         conflictingProperties: [
-          { fullPath: 'uniqueText', column: 'uniqueText' },
+          {
+            fullPath: 'uniqueText',
+            column: 'uniqueText',
+            fieldType: FieldMetadataType.TEXT,
+          },
         ],
       },
       {
@@ -123,6 +140,7 @@ describe('buildWhereConditions', () => {
           {
             fullPath: 'emailsField.primaryEmail',
             column: 'emailsFieldPrimaryEmail',
+            fieldType: FieldMetadataType.EMAILS,
           },
         ],
       },
@@ -143,7 +161,11 @@ describe('buildWhereConditions', () => {
       {
         baseFields: ['externalId'],
         conflictingProperties: [
-          { fullPath: 'externalId', column: 'externalId' },
+          {
+            fullPath: 'externalId',
+            column: 'externalId',
+            fieldType: FieldMetadataType.TEXT,
+          },
         ],
       },
     ];
@@ -162,8 +184,16 @@ describe('buildWhereConditions', () => {
       {
         baseFields: ['customerId', 'environment'],
         conflictingProperties: [
-          { fullPath: 'customerId', column: 'customerId' },
-          { fullPath: 'environment', column: 'environment' },
+          {
+            fullPath: 'customerId',
+            column: 'customerId',
+            fieldType: FieldMetadataType.RELATION,
+          },
+          {
+            fullPath: 'environment',
+            column: 'environment',
+            fieldType: FieldMetadataType.TEXT,
+          },
         ],
       },
     ];
@@ -200,8 +230,16 @@ describe('buildWhereConditions', () => {
       {
         baseFields: ['customerId', 'environment'],
         conflictingProperties: [
-          { fullPath: 'customerId', column: 'customerId' },
-          { fullPath: 'environment', column: 'environment' },
+          {
+            fullPath: 'customerId',
+            column: 'customerId',
+            fieldType: FieldMetadataType.RELATION,
+          },
+          {
+            fullPath: 'environment',
+            column: 'environment',
+            fieldType: FieldMetadataType.TEXT,
+          },
         ],
       },
     ];
@@ -226,8 +264,16 @@ describe('buildWhereConditions', () => {
       {
         baseFields: ['customerId', 'environment'],
         conflictingProperties: [
-          { fullPath: 'customerId', column: 'customerId' },
-          { fullPath: 'environment', column: 'environment' },
+          {
+            fullPath: 'customerId',
+            column: 'customerId',
+            fieldType: FieldMetadataType.RELATION,
+          },
+          {
+            fullPath: 'environment',
+            column: 'environment',
+            fieldType: FieldMetadataType.TEXT,
+          },
         ],
       },
     ];
@@ -253,8 +299,16 @@ describe('buildWhereConditions', () => {
       {
         baseFields: ['customerId', 'environment'],
         conflictingProperties: [
-          { fullPath: 'customerId', column: 'customerId' },
-          { fullPath: 'environment', column: 'environment' },
+          {
+            fullPath: 'customerId',
+            column: 'customerId',
+            fieldType: FieldMetadataType.RELATION,
+          },
+          {
+            fullPath: 'environment',
+            column: 'environment',
+            fieldType: FieldMetadataType.TEXT,
+          },
         ],
       },
     ];
@@ -274,13 +328,23 @@ describe('buildWhereConditions', () => {
     const groups: ConflictingFieldGroup[] = [
       {
         baseFields: ['id'],
-        conflictingProperties: [{ fullPath: 'id', column: 'id' }],
+        conflictingProperties: [
+          { fullPath: 'id', column: 'id', fieldType: FieldMetadataType.UUID },
+        ],
       },
       {
         baseFields: ['customerId', 'environment'],
         conflictingProperties: [
-          { fullPath: 'customerId', column: 'customerId' },
-          { fullPath: 'environment', column: 'environment' },
+          {
+            fullPath: 'customerId',
+            column: 'customerId',
+            fieldType: FieldMetadataType.RELATION,
+          },
+          {
+            fullPath: 'environment',
+            column: 'environment',
+            fieldType: FieldMetadataType.TEXT,
+          },
         ],
       },
     ];

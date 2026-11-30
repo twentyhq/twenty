@@ -49,6 +49,7 @@ export { EXCLUDED_FIELD_NAMES_FROM_AGENT_TOOL_SCHEMA } from './ExcludedFieldName
 export { EXPRESSION_DATE_PARTS } from './ExpressionDateParts';
 export { EXPRESSION_DATE_UNITS } from './ExpressionDateUnits';
 export { FIELD_FOR_TOTAL_COUNT_AGGREGATE_OPERATION } from './FieldForTotalCountAggregateOperation';
+export { FIELD_METADATA_FORMULA_EVALUATIONS } from './FieldMetadataFormulaEvaluations';
 export { MAX_OPTIONS_TO_DISPLAY } from './FieldMetadataMaxOptionsToDisplay';
 export { FIELD_METADATA_TYPES_NOT_SUPPORTED_IN_GROUP_BY } from './FieldMetadataTypesNotSupportedInGroupBy';
 export { FIELD_REFERENCE_FILTER_OPERATORS } from './FieldReferenceFilterOperators';
@@ -111,5 +112,6 @@ export { VALIDATION_RULE_PREVIOUS_VARIABLE_NAME } from './ValidationRulePrevious
 export { VIEW_GROUP_LOAD_LIMIT_OPTIONS } from './ViewGroupLoadLimitOptions';
 export { VIEW_GROUP_VISIBLE_OPTIONS_MAX } from './ViewGroupVisibleOptionsMax';
 export { VIEW_TYPE_DEFAULT_ICONS } from './ViewTypeDefaultIcons';
+export { WIDGET_TYPE_TO_RELATION_FIELD_NAME } from './WidgetTypeToRelationFieldName';
 export { WORKSPACE_DISPLAY_NAME_MAX_LENGTH } from './WorkspaceDisplayNameMaxLength';
 export { WORKSPACE_MEMBER_NAME_MAX_LENGTH } from './WorkspaceMemberNameMaxLength';

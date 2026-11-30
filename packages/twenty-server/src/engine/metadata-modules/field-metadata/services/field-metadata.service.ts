@@ -371,6 +371,10 @@ export class FieldMetadataService {
           universalFlatFieldMetadata,
           universalFlatObjectMetadataMaps: existingFlatObjectMetadataMaps,
           universalFlatFieldMetadataMaps: existingFlatFieldMetadataMaps,
+          existingFormula:
+            existingFlatFieldMetadataMaps.byUniversalIdentifier[
+              universalFlatFieldMetadata.universalIdentifier
+            ]?.formula,
         }),
     );
 

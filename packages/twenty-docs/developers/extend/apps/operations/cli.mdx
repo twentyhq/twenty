@@ -122,7 +122,7 @@ npx twenty@latest app dev
 ```
 
 - `app init` writes a new project from the template. It does not install dependencies or contact a workspace.
-- `app apply --create` builds the app, registers it in the workspace, installs it and syncs its metadata.
+- `app apply --create` builds the app, registers it in the workspace, installs it, syncs its metadata, then waits up to two minutes for the background operations that sync started (indexes, foreign keys, computed values) to finish.
 - `app dev` watches your source and syncs every successful build.
 
 Existing external local files use native filesystem events. Missing or deleted paths use recovery checks once per second until native watching can resume. Home and temporary directory roots and their ancestors are excluded from automatic external directory observation. If `WATCH_SCOPE_LIMITED` appears for a missing import, fix the import, then edit an app file or restart `app dev`.
@@ -183,6 +183,8 @@ twenty app uninstall --yes
 ```
 
 This runs the app's uninstall hook and deletes everything it owns, including its objects, fields and their data. The app stays registered, so `twenty app apply` can install it again.
+
+While a background data model operation is still running in the workspace, the uninstall is refused before anything runs or is deleted (`DEFERRED_WORKSPACE_MIGRATION_ACTIONS_IN_PROGRESS`). Run it again once the operation finishes.
 
 ## Diagnosing problems
 
