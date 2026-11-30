@@ -15,7 +15,7 @@ export const createProposeToolCallTool = ({
     input: ProposeToolCallToolInput,
   ) => Promise<ProposedToolCallResolution>;
 }) => {
-  let proposedCallCount = 0;
+  let proposedToolCallCount = 0;
 
   return {
     description:
@@ -36,20 +36,20 @@ export const createProposeToolCallTool = ({
     ): Promise<
       ReturnType<typeof buildProposeToolCallPendingOutput> | ToolOutput
     > => {
-      if (proposedCallCount >= MAX_PROPOSED_TOOL_CALLS_PER_STEP) {
+      if (proposedToolCallCount >= MAX_PROPOSED_TOOL_CALLS_PER_STEP) {
         return {
           success: false,
-          message: `At most ${MAX_PROPOSED_TOOL_CALLS_PER_STEP} calls can be proposed at once, so this one was not proposed. Propose it again once the person has answered the others.`,
-          error: `More than ${MAX_PROPOSED_TOOL_CALLS_PER_STEP} calls were proposed at once`,
+          message: 'The tool call could not be proposed',
+          error: `At most ${MAX_PROPOSED_TOOL_CALLS_PER_STEP} calls can be proposed at once. Propose this one again once the person has answered the others.`,
         };
       }
 
-      proposedCallCount += 1;
+      proposedToolCallCount += 1;
 
       const resolution = await resolveProposal(input);
 
       if ('error' in resolution) {
-        proposedCallCount -= 1;
+        proposedToolCallCount -= 1;
 
         return {
           success: false,

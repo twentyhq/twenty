@@ -38,7 +38,7 @@ describe('createProposeToolCallTool', () => {
     );
     expect(outputs[MAX_PROPOSED_TOOL_CALLS_PER_STEP]).toMatchObject({
       success: false,
-      message: expect.stringContaining('Propose it again'),
+      error: expect.stringContaining('Propose this one again'),
     });
   });
 
