@@ -7,7 +7,7 @@ import {
 } from 'testcontainers';
 
 const FLOCI_IMAGE =
-  'floci/floci:2.3.0@sha256:e0b292df4dc9559b7b1bf4f51bdda4bb8e269276236438cd03cae661260ea8a9';
+  'floci/floci:2.6.0@sha256:8e4febf54c41f18b68d7970e81143fea68ed5f50c54688fae0f23a122587a7b5';
 const FLOCI_PORT = 4566;
 const DOCKER_SOCKET_PATH = '/var/run/docker.sock';
 
