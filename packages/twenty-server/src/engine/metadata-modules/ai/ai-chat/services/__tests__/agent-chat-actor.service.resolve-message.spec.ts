@@ -18,6 +18,10 @@ const buildService = (
     senderWorkspaceMemberId: string | null;
     senderApplicationId: string | null;
   } | null,
+  turnCreatedBy: {
+    workspaceMemberId: string | null;
+    context: { applicationId?: string };
+  } = { workspaceMemberId: null, context: {} },
 ) => {
   const resolveWorkspaceMember = jest.fn(
     async ({ workspaceMemberId }: { workspaceMemberId: string }) => ({
@@ -41,6 +45,11 @@ const buildService = (
         id: THREAD_ID,
         workspaceMemberId: OWNER_WORKSPACE_MEMBER_ID,
       }),
+    } as never,
+    {
+      findOne: jest
+        .fn()
+        .mockResolvedValue({ id: TURN_ID, createdBy: turnCreatedBy }),
     } as never,
     {} as never,
     { resolveWorkspaceMember } as never,
@@ -81,6 +90,18 @@ describe('AgentChatActorService resolveMessage', () => {
     await expect(resolveSender(service)).resolves.toEqual({
       userWorkspaceId: 'owner-user-workspace-id',
       applicationId: null,
+    });
+  });
+
+  it('runs a turn an answer resumed as the member who answered, through their application', async () => {
+    const { service } = buildService(null, {
+      workspaceMemberId: SENDER_WORKSPACE_MEMBER_ID,
+      context: { applicationId: APPLICATION_ID },
+    });
+
+    await expect(resolveSender(service)).resolves.toEqual({
+      userWorkspaceId: 'sender-user-workspace-id',
+      applicationId: APPLICATION_ID,
     });
   });
 

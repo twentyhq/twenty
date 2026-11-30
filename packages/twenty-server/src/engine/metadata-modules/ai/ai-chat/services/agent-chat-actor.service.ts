@@ -14,6 +14,7 @@ import { AgentMessageWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-h
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
 import { AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
+import { AgentTurnWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-turn.workspace-entity';
 import { AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
 import { UserWorkspaceAuthContextService } from 'src/engine/core-modules/user-workspace/services/user-workspace-auth-context.service';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
@@ -34,6 +35,8 @@ export class AgentChatActorService {
     private readonly messages: AgentHistoryRepository<AgentMessageWorkspaceEntity>,
     @InjectAgentHistoryRepository('agentChatThread')
     private readonly threads: AgentHistoryRepository<AgentChatThreadWorkspaceEntity>,
+    @InjectAgentHistoryRepository('agentTurn')
+    private readonly turns: AgentHistoryRepository<AgentTurnWorkspaceEntity>,
     private readonly threadService: AgentChatThreadService,
     private readonly userAuthContextService: UserWorkspaceAuthContextService,
     private readonly settingPermissionsService: SettingPermissionsService,
@@ -74,13 +77,18 @@ export class AgentChatActorService {
         AiExceptionCode.MESSAGE_NOT_FOUND,
       );
     }
+    const sentBy =
+      message ??
+      (isDefined(turnId) && !isDefined(messageId)
+        ? await this.findTurnStarter({ workspaceId, threadId, turnId })
+        : null);
     const ownerWorkspaceMemberId = await this.loadThreadOwnerWorkspaceMemberId({
       workspaceId,
       threadId,
-      message,
+      message: sentBy,
     });
     const workspaceMemberId = resolveAgentChatMessageWorkspaceMemberIdOrThrow({
-      message,
+      message: sentBy,
       ownerWorkspaceMemberId,
     });
     const { userWorkspaceId } =
@@ -90,9 +98,36 @@ export class AgentChatActorService {
       });
     const sender: AgentChatSender = {
       userWorkspaceId,
-      applicationId: message?.senderApplicationId ?? null,
+      applicationId: sentBy?.senderApplicationId ?? null,
     };
     return { message, sender };
+  }
+
+  private async findTurnStarter({
+    workspaceId,
+    threadId,
+    turnId,
+  }: {
+    workspaceId: string;
+    threadId: string;
+    turnId: string;
+  }): Promise<Pick<
+    AgentMessageWorkspaceEntity,
+    'senderWorkspaceMemberId' | 'senderApplicationId'
+  > | null> {
+    const turn = await this.turns.findOne(workspaceId, {
+      where: { id: turnId, threadId },
+    });
+    const workspaceMemberId = turn?.createdBy?.workspaceMemberId;
+
+    if (!isDefined(turn) || !isDefined(workspaceMemberId)) {
+      return null;
+    }
+
+    return {
+      senderWorkspaceMemberId: workspaceMemberId,
+      senderApplicationId: turn.createdBy.context?.applicationId ?? null,
+    };
   }
 
   private async loadThreadOwnerWorkspaceMemberId({
@@ -204,6 +239,13 @@ export class AgentChatActorService {
       select: ['senderApplicationId'],
       order: { createdAt: 'ASC', id: 'ASC' },
     });
+    const turnSentBy =
+      turnPromptMessage ??
+      (await this.findTurnStarter({
+        workspaceId,
+        threadId,
+        turnId: toolCallMessage.turnId,
+      }));
     const request = workspaceAuthContextStorage.getStore();
     if (
       !isDefined(request) ||
@@ -215,7 +257,7 @@ export class AgentChatActorService {
         AiExceptionCode.TOOL_CALL_RESOLUTION_FORBIDDEN,
       );
     }
-    const turnApplicationId = turnPromptMessage?.senderApplicationId ?? null;
+    const turnApplicationId = turnSentBy?.senderApplicationId ?? null;
     const principal = classifyWorkspaceAuthContext(request);
     // an OAuth-only client keeps the person's reach, so it may answer what the person can in Twenty
     const isSignedInPersonAnsweringTwentyTurn =

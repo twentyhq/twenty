@@ -39,19 +39,21 @@ export class AgentChatReplyExecutionPolicyService {
     userWorkspaceId: string;
     messageId?: string;
   }): Promise<boolean> {
+    if (!isDefined(messageId)) {
+      return true;
+    }
+
     const [thread, message] = await Promise.all([
       this.threadRepository.findOneOrFail(workspaceId, {
         where: { id: threadId },
       }),
-      isDefined(messageId)
-        ? this.messageRepository.findOne(workspaceId, {
-            where: { id: messageId, threadId, role: AgentMessageRole.USER },
-            relations: ['parts'],
-          })
-        : Promise.resolve(null),
+      this.messageRepository.findOne(workspaceId, {
+        where: { id: messageId, threadId, role: AgentMessageRole.USER },
+        relations: ['parts'],
+      }),
     ]);
 
-    if (isDefined(messageId) && !isDefined(message)) {
+    if (!isDefined(message)) {
       return false;
     }
 
@@ -66,7 +68,7 @@ export class AgentChatReplyExecutionPolicyService {
       return true;
     }
 
-    const context = readAgentChatAssistantReplyContext(message?.parts);
+    const context = readAgentChatAssistantReplyContext(message.parts);
     const decision =
       await this.assistantPolicyService.resolveReplyExecutionDecision({
         workspaceId,
@@ -78,7 +80,7 @@ export class AgentChatReplyExecutionPolicyService {
       return decision === AgentChatReplyExecutionDecision.EXECUTE;
     }
 
-    const text = (message?.parts ?? [])
+    const text = (message.parts ?? [])
       .filter((part) => part.type === 'text')
       .map((part) => part.textContent ?? '')
       .join('\n');

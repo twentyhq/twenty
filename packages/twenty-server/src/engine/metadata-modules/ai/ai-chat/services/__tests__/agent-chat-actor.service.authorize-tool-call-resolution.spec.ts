@@ -40,6 +40,7 @@ const buildService = (
     service: new AgentChatActorService(
       { findOne } as never,
       {} as never,
+      { findOne: jest.fn().mockResolvedValue(null) } as never,
       {} as never,
       {} as never,
       {} as never,
