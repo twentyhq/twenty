@@ -1,0 +1,23 @@
+import {
+  MIN_REDACTED_SECRET_VALUE_LENGTH,
+  REDACTED_SECRET_VALUE,
+} from 'src/engine/core-modules/logic-function/logic-function-executor/constants/redacted-secret-value.constant';
+
+export const redactSecretValues = ({
+  text,
+  secretValues,
+}: {
+  text: string;
+  secretValues: string[];
+}): string =>
+  [...new Set(secretValues)]
+    .filter(
+      (secretValue) => secretValue.length >= MIN_REDACTED_SECRET_VALUE_LENGTH,
+    )
+    // Longest first, so a secret containing another is redacted whole.
+    .sort((left, right) => right.length - left.length)
+    .reduce(
+      (redactedText, secretValue) =>
+        redactedText.split(secretValue).join(REDACTED_SECRET_VALUE),
+      text,
+    );

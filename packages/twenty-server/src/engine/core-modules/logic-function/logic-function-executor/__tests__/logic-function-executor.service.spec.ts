@@ -196,7 +196,11 @@ describe('LogicFunctionExecutorService.warmUp', () => {
         },
         {
           provide: ApplicationRegistrationVariableService,
-          useValue: { getServerEnvVariables: jest.fn().mockResolvedValue({}) },
+          useValue: {
+            getServerEnvVariablesWithSecretKeys: jest
+              .fn()
+              .mockResolvedValue({ envVariables: {}, secretKeys: [] }),
+          },
         },
         {
           provide: ApplicationVariableEntityService,
@@ -204,6 +208,7 @@ describe('LogicFunctionExecutorService.warmUp', () => {
             getServerEnvVariables: jest
               .fn()
               .mockResolvedValue({ MY_VARIABLE: 'value' }),
+            findFlatApplicationVariables: jest.fn().mockResolvedValue([]),
           },
         },
         {

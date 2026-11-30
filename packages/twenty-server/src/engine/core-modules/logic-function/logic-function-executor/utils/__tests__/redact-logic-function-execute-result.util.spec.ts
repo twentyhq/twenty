@@ -1,0 +1,57 @@
+import { LogicFunctionExecutionStatus } from 'src/engine/metadata-modules/logic-function/dtos/logic-function-execution-result.dto';
+import { redactLogicFunctionExecuteResult } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/redact-logic-function-execute-result.util';
+
+const SECRET_VALUE = 'recall-api-key-123';
+
+describe('redactLogicFunctionExecuteResult', () => {
+  it('redacts secret values from the logs and the error, and keeps the data', () => {
+    expect(
+      redactLogicFunctionExecuteResult({
+        result: {
+          data: { echoed: SECRET_VALUE },
+          duration: 12,
+          billedDurationMs: 12,
+          logs: `calling Recall with ${SECRET_VALUE}`,
+          status: LogicFunctionExecutionStatus.ERROR,
+          error: {
+            errorType: 'Error',
+            errorMessage: `Recall rejected ${SECRET_VALUE}`,
+            stackTrace: [`at request (${SECRET_VALUE})`, 'at handler'],
+          },
+        },
+        secretValues: [SECRET_VALUE],
+      }),
+    ).toEqual({
+      data: { echoed: SECRET_VALUE },
+      duration: 12,
+      billedDurationMs: 12,
+      logs: 'calling Recall with [REDACTED]',
+      status: LogicFunctionExecutionStatus.ERROR,
+      error: {
+        errorType: 'Error',
+        errorMessage: 'Recall rejected [REDACTED]',
+        stackTrace: ['at request ([REDACTED])', 'at handler'],
+      },
+    });
+  });
+
+  it('redacts a stack trace given as a single string', () => {
+    const { error } = redactLogicFunctionExecuteResult({
+      result: {
+        data: null,
+        duration: 1,
+        billedDurationMs: 1,
+        logs: '',
+        status: LogicFunctionExecutionStatus.ERROR,
+        error: {
+          errorType: 'Error',
+          errorMessage: 'failed',
+          stackTrace: `Error: failed\n    at ${SECRET_VALUE}`,
+        },
+      },
+      secretValues: [SECRET_VALUE],
+    });
+
+    expect(error?.stackTrace).toBe('Error: failed\n    at [REDACTED]');
+  });
+});

@@ -84,6 +84,8 @@ You can watch logs with:
 twenty app logs
 ```
 
+Twenty replaces the value of every secret variable, and of the access tokens it injects, with `[REDACTED]` in a function's logs and error. A value shorter than 8 characters is left as written. Redaction only matches the exact value, so do not log a secret in another form, such as base64-encoded.
+
 </Note>
 
 <Note>
