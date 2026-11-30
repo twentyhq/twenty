@@ -6006,7 +6006,8 @@ export type OnboardingStepSuccess = {
 
 export enum OpenRecordIn {
   RECORD_PAGE = 'RECORD_PAGE',
-  SIDE_PANEL = 'SIDE_PANEL'
+  SIDE_PANEL = 'SIDE_PANEL',
+  SPLIT_VIEW = 'SPLIT_VIEW'
 }
 
 export type PageInfo = {

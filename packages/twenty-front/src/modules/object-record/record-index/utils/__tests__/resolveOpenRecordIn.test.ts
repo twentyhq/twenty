@@ -13,35 +13,37 @@ const resolve = (
 
 describe('resolveOpenRecordIn', () => {
   describe('when the object leaves the choice to the member', () => {
-    it('follows a side panel preference', () => {
-      expect(resolve({ openRecordInPreference: OpenRecordIn.SIDE_PANEL })).toBe(
-        ObjectOpenRecordIn.SIDE_PANEL,
-      );
-    });
-
-    it('follows a record page preference', () => {
-      expect(
-        resolve({ openRecordInPreference: OpenRecordIn.RECORD_PAGE }),
-      ).toBe(ObjectOpenRecordIn.RECORD_PAGE);
-    });
+    it.each(Object.values(OpenRecordIn))(
+      'follows the member preference (%s)',
+      (openRecordInPreference) => {
+        expect(resolve({ openRecordInPreference })).toBe(
+          openRecordInPreference,
+        );
+      },
+    );
   });
 
   describe('when the object pins a destination', () => {
     it.each([
-      ObjectOpenRecordIn.RECORD_PAGE,
-      ObjectOpenRecordIn.SIDE_PANEL,
-      ObjectOpenRecordIn.SPLIT_VIEW,
-    ])('ignores the member preference (%s)', (objectOpenRecordIn) => {
-      expect(
-        resolve({
-          objectOpenRecordIn,
-          openRecordInPreference:
-            objectOpenRecordIn === ObjectOpenRecordIn.SIDE_PANEL
-              ? OpenRecordIn.RECORD_PAGE
-              : OpenRecordIn.SIDE_PANEL,
-        }),
-      ).toBe(objectOpenRecordIn);
-    });
+      [ObjectOpenRecordIn.SIDE_PANEL, OpenRecordIn.SIDE_PANEL],
+      [ObjectOpenRecordIn.RECORD_PAGE, OpenRecordIn.RECORD_PAGE],
+      [ObjectOpenRecordIn.SPLIT_VIEW, OpenRecordIn.SPLIT_VIEW],
+    ])(
+      'ignores the member preference (%s)',
+      (objectOpenRecordIn, expectedOpenRecordIn) => {
+        const otherPreference =
+          expectedOpenRecordIn === OpenRecordIn.SIDE_PANEL
+            ? OpenRecordIn.RECORD_PAGE
+            : OpenRecordIn.SIDE_PANEL;
+
+        expect(
+          resolve({
+            objectOpenRecordIn,
+            openRecordInPreference: otherPreference,
+          }),
+        ).toBe(expectedOpenRecordIn);
+      },
+    );
   });
 
   describe('on mobile', () => {
@@ -50,9 +52,13 @@ describe('resolveOpenRecordIn', () => {
       ObjectOpenRecordIn.SPLIT_VIEW,
       ObjectOpenRecordIn.USER_CHOICE,
     ])('falls back to the record page (%s)', (objectOpenRecordIn) => {
-      expect(resolve({ objectOpenRecordIn, isMobile: true })).toBe(
-        ObjectOpenRecordIn.RECORD_PAGE,
-      );
+      expect(
+        resolve({
+          objectOpenRecordIn,
+          openRecordInPreference: OpenRecordIn.SPLIT_VIEW,
+          isMobile: true,
+        }),
+      ).toBe(OpenRecordIn.RECORD_PAGE);
     });
   });
 });

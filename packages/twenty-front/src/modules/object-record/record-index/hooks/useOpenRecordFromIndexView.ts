@@ -12,11 +12,7 @@ import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/h
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
-import {
-  AppPath,
-  ObjectOpenRecordIn,
-  SidePanelPages,
-} from 'twenty-shared/types';
+import { AppPath, OpenRecordIn, SidePanelPages } from 'twenty-shared/types';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
 
 export const useOpenRecordFromIndexView = () => {
@@ -86,7 +82,7 @@ export const useOpenRecordFromIndexView = () => {
         return;
       }
 
-      if (openRecordIn === ObjectOpenRecordIn.SIDE_PANEL) {
+      if (openRecordIn === OpenRecordIn.SIDE_PANEL) {
         const sidePanelPageInstanceId = openRecordInSidePanel({
           recordId,
           objectNameSingular,

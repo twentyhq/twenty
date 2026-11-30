@@ -3023,7 +3023,7 @@ export interface OnboardingStepSuccess {
     __typename: 'OnboardingStepSuccess'
 }
 
-export type OpenRecordIn = 'RECORD_PAGE' | 'SIDE_PANEL'
+export type OpenRecordIn = 'RECORD_PAGE' | 'SIDE_PANEL' | 'SPLIT_VIEW'
 
 export interface PageInfo {
     /** The cursor of the last returned record. */
@@ -13865,7 +13865,8 @@ export const enumOnboardingStatus = {
 
 export const enumOpenRecordIn = {
    RECORD_PAGE: 'RECORD_PAGE' as const,
-   SIDE_PANEL: 'SIDE_PANEL' as const
+   SIDE_PANEL: 'SIDE_PANEL' as const,
+   SPLIT_VIEW: 'SPLIT_VIEW' as const
 }
 
 export const enumPageLayoutTabLayoutMode = {

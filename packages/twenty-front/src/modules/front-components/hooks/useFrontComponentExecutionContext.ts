@@ -21,6 +21,7 @@ import {
   AppPath,
   FieldMetadataType,
   ObjectOpenRecordIn,
+  OpenRecordIn,
   SidePanelPages,
   type EnqueueSnackbarParams,
   type RecordGqlOperationFilter,
@@ -311,7 +312,7 @@ export const useFrontComponentExecutionContext = ({
           isMobile,
         });
 
-        if (resolvedOpenRecordIn !== ObjectOpenRecordIn.SIDE_PANEL) {
+        if (resolvedOpenRecordIn !== OpenRecordIn.SIDE_PANEL) {
           if (isDefined(tab)) {
             setRecordPageActiveTabId({
               recordId,

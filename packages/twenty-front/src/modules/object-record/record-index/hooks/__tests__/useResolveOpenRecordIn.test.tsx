@@ -62,7 +62,7 @@ describe('useResolveOpenRecordIn', () => {
       wrapper: Wrapper,
     });
 
-    expect(result.current).toBe(ObjectOpenRecordIn.RECORD_PAGE);
+    expect(result.current).toBe(OpenRecordIn.RECORD_PAGE);
   });
 
   it('lets the object pin its records over the member preference', () => {
@@ -73,7 +73,7 @@ describe('useResolveOpenRecordIn', () => {
       wrapper: Wrapper,
     });
 
-    expect(result.current).toBe(ObjectOpenRecordIn.RECORD_PAGE);
+    expect(result.current).toBe(OpenRecordIn.RECORD_PAGE);
   });
 
   it('falls back to the side panel default with no metadata and no member', () => {
@@ -83,6 +83,6 @@ describe('useResolveOpenRecordIn', () => {
       wrapper: Wrapper,
     });
 
-    expect(result.current).toBe(ObjectOpenRecordIn.SIDE_PANEL);
+    expect(result.current).toBe(OpenRecordIn.SIDE_PANEL);
   });
 });

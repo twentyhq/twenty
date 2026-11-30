@@ -16,7 +16,7 @@ import { RecordTableUpdateContext } from '@/object-record/record-table/contexts/
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useIsTouchDevice } from 'twenty-ui/utilities';
-import { ObjectOpenRecordIn } from 'twenty-shared/types';
+import { OpenRecordIn } from 'twenty-shared/types';
 
 type RecordTableContextProviderProps = {
   viewBarId: string;
@@ -73,7 +73,7 @@ export const RecordTableContextProvider = ({
 
   // A tap synthesises its mouse events after the finger lifts, so mouse down only helps real pointers.
   const triggerEvent =
-    openRecordIn === ObjectOpenRecordIn.SIDE_PANEL || isTouchDevice
+    openRecordIn === OpenRecordIn.SIDE_PANEL || isTouchDevice
       ? 'CLICK'
       : 'MOUSE_DOWN';
 

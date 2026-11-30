@@ -14,7 +14,7 @@ import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
-import { AppPath, ObjectOpenRecordIn } from 'twenty-shared/types';
+import { AppPath, OpenRecordIn } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
@@ -130,7 +130,7 @@ export const useCreateNewRecord = ({
           isNewRecord: shouldOpenLabelIdentifierInEditMode,
           resetNavigationStack: false,
         });
-      } else if (openRecordIn === ObjectOpenRecordIn.SIDE_PANEL) {
+      } else if (openRecordIn === OpenRecordIn.SIDE_PANEL) {
         openRecordInSidePanel({
           recordId,
           objectNameSingular: objectMetadataItem.nameSingular,

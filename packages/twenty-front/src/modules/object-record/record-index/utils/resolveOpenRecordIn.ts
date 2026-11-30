@@ -1,4 +1,3 @@
-import { type ResolvedOpenRecordIn } from '@/object-record/record-index/types/ResolvedOpenRecordIn';
 import { ObjectOpenRecordIn, OpenRecordIn } from 'twenty-shared/types';
 
 type ResolveOpenRecordInArgs = {
@@ -7,20 +6,27 @@ type ResolveOpenRecordInArgs = {
   isMobile: boolean;
 };
 
+const getRequestedOpenRecordIn = ({
+  objectOpenRecordIn,
+  openRecordInPreference,
+}: Omit<ResolveOpenRecordInArgs, 'isMobile'>): OpenRecordIn => {
+  switch (objectOpenRecordIn) {
+    case ObjectOpenRecordIn.USER_CHOICE:
+      return openRecordInPreference;
+    case ObjectOpenRecordIn.SIDE_PANEL:
+      return OpenRecordIn.SIDE_PANEL;
+    case ObjectOpenRecordIn.RECORD_PAGE:
+      return OpenRecordIn.RECORD_PAGE;
+    case ObjectOpenRecordIn.SPLIT_VIEW:
+      return OpenRecordIn.SPLIT_VIEW;
+  }
+};
+
 export const resolveOpenRecordIn = ({
   objectOpenRecordIn,
   openRecordInPreference,
   isMobile,
-}: ResolveOpenRecordInArgs): ResolvedOpenRecordIn => {
-  if (isMobile) {
-    return ObjectOpenRecordIn.RECORD_PAGE;
-  }
-
-  if (objectOpenRecordIn !== ObjectOpenRecordIn.USER_CHOICE) {
-    return objectOpenRecordIn;
-  }
-
-  return openRecordInPreference === OpenRecordIn.SIDE_PANEL
-    ? ObjectOpenRecordIn.SIDE_PANEL
-    : ObjectOpenRecordIn.RECORD_PAGE;
-};
+}: ResolveOpenRecordInArgs): OpenRecordIn =>
+  isMobile
+    ? OpenRecordIn.RECORD_PAGE
+    : getRequestedOpenRecordIn({ objectOpenRecordIn, openRecordInPreference });
