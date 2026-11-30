@@ -16,6 +16,7 @@ export const INBOX_DIRECT_MESSAGE_PRESENTATION_FIXTURE = {
         email: 'anna@example.com',
       },
       isUnread: false,
+      unreadMessageCount: 0,
     },
     {
       threadId: 'dm-felix',
@@ -25,6 +26,7 @@ export const INBOX_DIRECT_MESSAGE_PRESENTATION_FIXTURE = {
         email: 'felix@example.com',
       },
       isUnread: true,
+      unreadMessageCount: 3,
     },
     {
       threadId: 'dm-alice',
@@ -34,6 +36,7 @@ export const INBOX_DIRECT_MESSAGE_PRESENTATION_FIXTURE = {
         email: 'alice@example.com',
       },
       isUnread: true,
+      unreadMessageCount: 1,
     },
     {
       threadId: 'dm-thomas',
@@ -43,6 +46,7 @@ export const INBOX_DIRECT_MESSAGE_PRESENTATION_FIXTURE = {
         email: 'thomas@example.com',
       },
       isUnread: false,
+      unreadMessageCount: 0,
     },
     {
       threadId: 'dm-mike',
@@ -52,6 +56,7 @@ export const INBOX_DIRECT_MESSAGE_PRESENTATION_FIXTURE = {
         email: 'mike@example.com',
       },
       isUnread: false,
+      unreadMessageCount: 0,
     },
     {
       threadId: 'dm-lucas',
@@ -61,11 +66,13 @@ export const INBOX_DIRECT_MESSAGE_PRESENTATION_FIXTURE = {
         email: 'lucas@example.com',
       },
       isUnread: false,
+      unreadMessageCount: 0,
     },
     {
       threadId: 'dm-former-member',
       peer: null,
       isUnread: false,
+      unreadMessageCount: 0,
     },
   ],
 } satisfies {

@@ -17,6 +17,7 @@ import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspac
 import { AuthWorkspaceMemberId } from 'src/engine/decorators/auth/auth-workspace-member-id.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { AddAgentChatThreadParticipantsInputDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/add-agent-chat-thread-participants.input';
+import { AgentChatDirectMessageUnreadCountDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/agent-chat-direct-message-unread-count.dto';
 import { AgentChatOpenThreadsSummaryDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/agent-chat-open-threads-summary.dto';
 import { AgentChatThreadParticipantDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/agent-chat-thread-participant.dto';
 import { AgentChatInboxAction } from 'src/engine/metadata-modules/ai/ai-chat/enums/agent-chat-inbox-action.enum';
@@ -66,6 +67,17 @@ export class AgentChatThreadParticipantResolver {
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
   ): Promise<AgentChatOpenThreadsSummaryDTO> {
     return this.participantService.findOpenThreadsSummary({
+      workspaceMemberId,
+      workspaceId,
+    });
+  }
+
+  @Query(() => [AgentChatDirectMessageUnreadCountDTO])
+  async agentChatDirectMessageUnreadCounts(
+    @AuthWorkspaceMemberId() workspaceMemberId: string,
+    @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+  ): Promise<AgentChatDirectMessageUnreadCountDTO[]> {
+    return this.participantService.findDirectMessageUnreadCounts({
       workspaceMemberId,
       workspaceId,
     });

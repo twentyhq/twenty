@@ -1,5 +1,6 @@
 import { AiChatMemberPresence } from '@/ai-chat/threads/components/AiChatMemberPresence';
 import { InboxThreadActionsDropdown } from '@/inbox/components/InboxThreadActionsDropdown';
+import { NavigationDrawerInboxCountBadge } from '@/inbox/components/NavigationDrawerInboxCountBadge';
 import { aiChatThreadRecordFamilySelector } from '@/ai-chat/threads/states/selectors/aiChatThreadRecordFamilySelector';
 import { type InboxDirectMessageSidebarItem } from '@/inbox/types/InboxDirectMessageSidebarItem';
 import { getCommandMenuDropdownIdFromCommandMenuId } from '@/command-menu-item/utils/getCommandMenuDropdownIdFromCommandMenuId';
@@ -7,10 +8,31 @@ import { isDropdownOpenComponentState } from '@/ui/layout/dropdown/states/isDrop
 import { NavigationDrawerItem } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerItem';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
+import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { useId } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { Avatar } from 'twenty-ui/primitives/data-display';
+
+const StyledUnreadMessageCount = styled.span`
+  display: flex;
+
+  .navigation-drawer-item:hover &,
+  .navigation-drawer-item:has(:focus-visible) &,
+  &[data-hidden='true'] {
+    display: none;
+  }
+`;
+
+const StyledActions = styled.span`
+  display: none;
+
+  .navigation-drawer-item:hover &,
+  .navigation-drawer-item:has(:focus-visible) &,
+  &[data-visible='true'] {
+    display: flex;
+  }
+`;
 
 type NavigationDrawerInboxDirectMessageItemProps = {
   directMessage: InboxDirectMessageSidebarItem;
@@ -34,6 +56,14 @@ export const NavigationDrawerInboxDirectMessageItem = ({
     isDropdownOpenComponentState,
     getCommandMenuDropdownIdFromCommandMenuId(actionsInstanceId),
   );
+  const { unreadMessageCount } = directMessage;
+  const hasUnreadMessageCount = unreadMessageCount > 0;
+  const actions = isDefined(thread) ? (
+    <InboxThreadActionsDropdown
+      thread={thread}
+      instanceId={actionsInstanceId}
+    />
+  ) : undefined;
 
   return (
     <NavigationDrawerItem
@@ -53,19 +83,31 @@ export const NavigationDrawerInboxDirectMessageItem = ({
           />
         </AiChatMemberPresence>
       }
+      accessibleSecondaryLabel={
+        hasUnreadMessageCount ? `${unreadMessageCount}` : undefined
+      }
       active={isActive}
       isUnread={directMessage.isUnread}
       onClick={() => onSelect(directMessage.threadId)}
       triggerEvent="CLICK"
       preventCollapseOnMobile
       isRightOptionsDropdownOpen={isDropdownOpen}
+      alwaysShowRightOptions={hasUnreadMessageCount}
       rightOptions={
-        isDefined(thread) ? (
-          <InboxThreadActionsDropdown
-            thread={thread}
-            instanceId={actionsInstanceId}
-          />
-        ) : undefined
+        hasUnreadMessageCount ? (
+          <>
+            <StyledUnreadMessageCount data-hidden={isDropdownOpen}>
+              <NavigationDrawerInboxCountBadge count={unreadMessageCount} />
+            </StyledUnreadMessageCount>
+            {isDefined(actions) && (
+              <StyledActions data-visible={isDropdownOpen}>
+                {actions}
+              </StyledActions>
+            )}
+          </>
+        ) : (
+          actions
+        )
       }
     />
   );

@@ -8,6 +8,7 @@ import { useListenToMetadataOperationBrowserEvent } from '@/browser-event/hooks/
 import { useCanSyncInbox } from '@/inbox/hooks/useCanSyncInbox';
 import { useRefreshInboxChannelSummaries } from '@/inbox/hooks/useRefreshInboxChannelSummaries';
 import { useRefreshInboxChannels } from '@/inbox/hooks/useRefreshInboxChannels';
+import { useRefreshInboxDirectMessageUnreadMessageCounts } from '@/inbox/hooks/useRefreshInboxDirectMessageUnreadMessageCounts';
 import { useRefreshInboxOpenThreadsSummary } from '@/inbox/hooks/useRefreshInboxOpenThreadsSummary';
 import { SSE_CLIENT_RECONNECTED_EVENT_NAME } from '@/sse-db-event/constants/SseClientReconnectedEventName';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -32,6 +33,8 @@ export const InboxChannelSyncEffect = () => {
     useRefreshInboxOpenThreadsSummary();
   const { refreshInboxChannels } = useRefreshInboxChannels();
   const { refreshInboxChannelSummaries } = useRefreshInboxChannelSummaries();
+  const { refreshInboxDirectMessageUnreadMessageCounts } =
+    useRefreshInboxDirectMessageUnreadMessageCounts();
 
   const isChannelSyncEnabled = isAiChatInboxEnabled && canSyncInbox;
 
@@ -42,6 +45,7 @@ export const InboxChannelSyncEffect = () => {
   const debouncedRefreshSummaries = useDebouncedCallback(() => {
     refreshInboxOpenThreadsSummary();
     void refreshInboxChannelSummaries();
+    void refreshInboxDirectMessageUnreadMessageCounts();
   }, INBOX_CHANNELS_REFRESH_DEBOUNCE_MS);
 
   useEffect(() => {

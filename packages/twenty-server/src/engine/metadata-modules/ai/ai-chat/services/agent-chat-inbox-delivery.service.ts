@@ -47,6 +47,7 @@ export class AgentChatInboxDeliveryService {
             ...access,
             workspaceMemberIds: mentionedWorkspaceMemberIds,
             reason: AgentChatInboxDeliveryReason.MENTION,
+            shouldKeepLastReadAt: true,
           });
       } catch (error) {
         this.logger.warn(
@@ -73,6 +74,7 @@ export class AgentChatInboxDeliveryService {
             ...access,
             workspaceMemberIds: remainingInitialRecipientWorkspaceMemberIds,
             reason: AgentChatInboxDeliveryReason.RECIPIENT,
+            shouldKeepLastReadAt: true,
           });
       } catch (error) {
         this.logger.warn(
@@ -101,10 +103,12 @@ export class AgentChatInboxDeliveryService {
   async deliverThreadToMemberInboxes({
     workspaceMemberIds,
     reason,
+    shouldKeepLastReadAt = false,
     ...access
   }: AgentChatThreadAccessArgs & {
     workspaceMemberIds: string[];
     reason: AgentChatInboxDeliveryReason;
+    shouldKeepLastReadAt?: boolean;
   }): Promise<string[]> {
     await this.sharingService.assertHasMentionResolutionOrThrow(
       access.workspaceId,
@@ -136,6 +140,7 @@ export class AgentChatInboxDeliveryService {
       ...access,
       workspaceMemberIds: deliveredWorkspaceMemberIds,
       reason,
+      shouldKeepLastReadAt,
     });
 
     await this.appendDeliveredWriterWorkspaceMemberIds({
