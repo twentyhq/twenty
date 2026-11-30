@@ -54,7 +54,7 @@ type BuildParticipantWriteQuery = (tables: {
   threadTable: string;
 }) => string;
 
-const ASSIGNMENT_UNREAD_READ_AT = `thread."lastActivityAt" - interval '1 microsecond'`;
+const ASSIGNMENT_UNREAD_READ_AT = `thread."lastActivityAt" - interval '1 millisecond'`;
 
 const NEXT_PARTICIPANT_UPDATED_AT = `GREATEST(clock_timestamp(), participant."updatedAt" + interval '1 millisecond')`;
 
