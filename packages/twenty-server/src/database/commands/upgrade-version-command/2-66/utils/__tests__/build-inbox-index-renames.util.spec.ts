@@ -82,7 +82,10 @@ const buildFlatIndexMetadata = ({
   name,
 }: {
   id: string;
-  flatFieldMetadata: FlatFieldMetadata;
+  flatFieldMetadata: Pick<
+    FlatFieldMetadata,
+    'id' | 'universalIdentifier' | 'workspaceId'
+  >;
   name: string;
 }): FlatIndexMetadata =>
   getFlatIndexMetadataMock({
