@@ -13,6 +13,7 @@ describe('isRecordFilterOperandExpectingValue', () => {
     { operand: ViewFilterOperand.IS_RELATIVE, expectedResult: true },
     { operand: ViewFilterOperand.IS_BEFORE, expectedResult: true },
     { operand: ViewFilterOperand.IS_AFTER, expectedResult: true },
+    { operand: ViewFilterOperand.IS_BETWEEN, expectedResult: true },
 
     { operand: ViewFilterOperand.IS_NOT_NULL, expectedResult: false },
     { operand: ViewFilterOperand.IS_EMPTY, expectedResult: false },

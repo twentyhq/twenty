@@ -14,6 +14,7 @@ import {
 } from 'twenty-shared/types';
 import {
   convertViewFilterOperandToCoreOperand as convertViewFilterOperandDeprecated,
+  dateRangeFilterValueSchema,
   isDefined,
   isMatchingMultiSelectFilter,
   isMatchingSelectFilter,
@@ -337,6 +338,25 @@ function evaluateDateFilter(filter: ResolvedFilter): boolean {
       return (
         isDefined(rightInstant) &&
         Temporal.Instant.compare(leftInstant, rightInstant) > 0
+      );
+    }
+
+    case ViewFilterOperand.IS_BETWEEN: {
+      const dateRange = dateRangeFilterValueSchema.safeParse(
+        isString(filter.rightOperand)
+          ? filter.rightOperand
+          : JSON.stringify(filter.rightOperand),
+      );
+
+      if (!dateRange.success) {
+        return false;
+      }
+
+      const leftPlainDate = toUtcPlainDate(leftInstant);
+
+      return (
+        Temporal.PlainDate.compare(leftPlainDate, dateRange.data.start) >= 0 &&
+        Temporal.PlainDate.compare(leftPlainDate, dateRange.data.end) <= 0
       );
     }
 

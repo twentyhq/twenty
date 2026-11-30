@@ -6,6 +6,7 @@ export enum ViewFilterOperand {
   GREATER_THAN_OR_EQUAL = 'GREATER_THAN_OR_EQUAL', // TODO: we could change this to 'greaterThanOrEqual' for consistency but it would require a migration
   IS_BEFORE = 'IS_BEFORE',
   IS_AFTER = 'IS_AFTER', // TODO: migrate this to IS_AFTER_OR_EQUAL
+  IS_BETWEEN = 'IS_BETWEEN',
   CONTAINS = 'CONTAINS',
   DOES_NOT_CONTAIN = 'DOES_NOT_CONTAIN',
   IS_EMPTY = 'IS_EMPTY',
