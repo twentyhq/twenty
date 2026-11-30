@@ -139,6 +139,10 @@ const BILL_OVERLAP = { narrow: 14, wide: 30 } as const;
 const BILL_PADDING = 6;
 // The bill's width (spacing steps): 400px, a note's measure.
 const BILL_WIDTH = 100;
+// The gap between the rows the bill and the seats share, and the slider's
+// height, whose middle is its track (spacing steps).
+const BILL_ROW_GAP = 6;
+const SLIDER_HEIGHT = 6;
 
 // No frame: the calculator is the section's content, not a widget in it.
 const Panel = styled.div`
@@ -150,14 +154,17 @@ const Panel = styled.div`
   }
 
   /* Wide: the level cards' two columns, at the section's full width, so
-     the page keeps one measure. Two rows: what it is faces the coins; what
-     you set faces the bill laid on them, the seats level with the bill's
-     top and the footnote with its foot. */
+     the page keeps one measure. What it is faces the coins; what you set
+     faces the bill laid on them, on three rows they share (subgrid): the
+     count with the bill's lines, the slider's track with its rule, the
+     footnote with its total. */
   @container (min-width: 880px) {
     column-gap: ${spacing(4)};
     display: grid;
     grid-template-areas:
       'intro model'
+      'note readout'
+      'note readout'
       'note readout';
     grid-template-columns: repeat(2, minmax(0, 1fr));
     row-gap: ${spacing(LEDGER_ROW_GAP)};
@@ -240,37 +247,44 @@ const ModelFrame = styled.div`
     height: 400px;
   }
 
-  /* wide, centred on the bill (on the column's left edge, BILL_WIDTH wide),
-     so the pile runs past the note on both sides; the frame keeps the
-     column's width so the canvas never crops the pile */
   @container (min-width: 880px) {
     margin-bottom: calc(
       -1 * (${spacing(LEDGER_ROW_GAP)} + ${spacing(BILL_OVERLAP.wide)})
     );
-    margin-left: calc(${spacing(BILL_WIDTH / 2)} - 50%);
   }
 `;
 
 // The seats level with the bill's first line, the footnote with its last:
-// the row's height is the bill's, and the note takes the bill's padding so
-// text lines up with text, not with the card's edge.
+// the note takes the bill's padding so text lines up with text, not with
+// the card's edge. The middle row holds only the slider's track and the
+// bill's rule, so the bill keeps its own rhythm.
 const NoteArea = styled.div`
+  --thumb: 16px;
   display: flex;
   flex-direction: column;
-  gap: ${spacing(8)};
+  gap: ${spacing(BILL_ROW_GAP)};
   grid-area: note;
-  justify-content: space-between;
 
   @container (min-width: 880px) {
+    display: grid;
+    grid-template-rows: subgrid;
     padding-block: ${spacing(BILL_PADDING)};
+    row-gap: ${spacing(BILL_ROW_GAP)};
   }
 `;
 
-// The seats: the count, its name glued under it, the slider below. The
-// count and the bill's total share one figure style.
+// The count and the bill's total share one figure style.
 const SliderTrack = styled.div`
-  --thumb: 16px;
   position: relative;
+`;
+
+// Under the slider: its scale close under the track, the footnote on the
+// row's foot, level with the bill's total.
+const NoteFoot = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: ${spacing(4)};
+  justify-content: space-between;
 `;
 
 const FigureValue = styled.output`
@@ -289,7 +303,8 @@ const Scale = styled.div`
   font-family: ${fontFamily('sans')};
   font-variant-numeric: tabular-nums;
   height: ${spacing(6)};
-  margin-top: ${spacing(3)};
+  /* close under the track: half the rows' gap */
+  margin-top: calc(-1 * ${spacing(BILL_ROW_GAP)} / 2);
   position: relative;
 
   & > span {
@@ -304,12 +319,6 @@ const Scale = styled.div`
 
   & > span:last-child {
     transform: translateX(calc(-100% + var(--thumb) / 2));
-  }
-`;
-
-const SliderBlock = styled.div`
-  & > * + * {
-    margin-top: ${spacing(6)};
   }
 `;
 
@@ -329,9 +338,9 @@ const Bill = styled.div`
   border: 1px solid ${semanticColor.line};
   border-radius: ${radius(2)};
   grid-area: readout;
-  /* a note's width, so each line reads across; on the column's left edge,
-     the level cards' line */
-  justify-self: start;
+  /* a note's width, so each line reads across; centred in its column, under
+     the pile it lies on, clear of the slider beside it */
+  justify-self: center;
   max-width: ${spacing(BILL_WIDTH)};
   width: 100%;
   /* laid over the pile's last row, as a note on a pile of coins */
@@ -341,9 +350,17 @@ const Bill = styled.div`
   /* over the coins' canvas */
   z-index: 1;
 
-  /* wide, the pile's frame hangs into the bill's row instead */
+  /* wide, the pile's frame hangs into the bill's rows instead, and the
+     bill takes the rows it shares with the seats */
   @container (min-width: 880px) {
+    display: grid;
+    grid-template-rows: subgrid;
     margin-top: 0;
+    row-gap: ${spacing(BILL_ROW_GAP)};
+
+    & > :last-child {
+      align-self: end;
+    }
   }
 `;
 
@@ -377,9 +394,16 @@ const BillLines = styled.dl`
   }
 `;
 
+// Wide, the rule shares its row with the slider: it sits at the track's
+// height, half the slider's, so the two lines run level.
 const BillRule = styled.div`
   border-top: 1px dotted ${semanticColor.divider};
-  margin: ${spacing(6)} 0;
+  margin-block: ${spacing(BILL_ROW_GAP)};
+
+  @container (min-width: 880px) {
+    align-self: start;
+    margin-block: calc(${spacing(SLIDER_HEIGHT)} / 2) 0;
+  }
 `;
 
 const Slider = styled.input`
@@ -392,7 +416,7 @@ const Slider = styled.input`
     center / 100% 2px no-repeat;
   cursor: pointer;
   display: block;
-  height: ${spacing(6)};
+  height: ${spacing(SLIDER_HEIGHT)};
   width: 100%;
 
   &::-webkit-slider-thumb {
@@ -478,46 +502,44 @@ export function IntegratorLedger({ footnote, intro }: IntegratorLedgerProps) {
       <Panel>
         <IntroArea style={cssVariableStyle({ '--row': 0 })}>{intro}</IntroArea>
         <NoteArea style={cssVariableStyle({ '--row': 1 })}>
-          <SliderBlock>
-            <div>
-              <FigureValue htmlFor="integrator-ledger-seats">
-                {seats}
-              </FigureValue>
-              <FigureLabel htmlFor="integrator-ledger-seats">
-                {i18n._(msg`Seats you bring`)}
-              </FigureLabel>
-            </div>
-            <SliderTrack>
-              <Slider
-                id="integrator-ledger-seats"
-                max={maxSeats}
-                min={minSeats}
-                onChange={handleSeatsChange}
-                step={INTEGRATOR_LEDGER.seatStep}
-                style={cssVariableStyle({
-                  '--progress': `${seatProgress * 100}%`,
-                })}
-                type="range"
-                value={seats}
-              />
-              <Scale aria-hidden>
-                {SCALE_MARKS.map((mark) => (
-                  <span
-                    key={mark}
-                    style={cssVariableStyle({ '--share': scaleShare(mark) })}
-                  >
-                    {mark}
-                  </span>
-                ))}
-              </Scale>
-            </SliderTrack>
-          </SliderBlock>
-          <Footnote>
-            {i18n._(
-              msg`Estimate on the Organization plan at $${seatPricePerMonth} per seat per month, billed yearly.`,
-            )}{' '}
-            {footnote}
-          </Footnote>
+          <div>
+            <FigureValue htmlFor="integrator-ledger-seats">{seats}</FigureValue>
+            <FigureLabel htmlFor="integrator-ledger-seats">
+              {i18n._(msg`Seats you bring`)}
+            </FigureLabel>
+          </div>
+          <SliderTrack>
+            <Slider
+              id="integrator-ledger-seats"
+              max={maxSeats}
+              min={minSeats}
+              onChange={handleSeatsChange}
+              step={INTEGRATOR_LEDGER.seatStep}
+              style={cssVariableStyle({
+                '--progress': `${seatProgress * 100}%`,
+              })}
+              type="range"
+              value={seats}
+            />
+          </SliderTrack>
+          <NoteFoot>
+            <Scale aria-hidden>
+              {SCALE_MARKS.map((mark) => (
+                <span
+                  key={mark}
+                  style={cssVariableStyle({ '--share': scaleShare(mark) })}
+                >
+                  {mark}
+                </span>
+              ))}
+            </Scale>
+            <Footnote>
+              {i18n._(
+                msg`Estimate on the Organization plan at $${seatPricePerMonth} per seat per month, billed yearly.`,
+              )}{' '}
+              {footnote}
+            </Footnote>
+          </NoteFoot>
         </NoteArea>
         <ModelFrame style={cssVariableStyle({ '--row': 2 })}>
           <HalftoneModel
@@ -551,10 +573,12 @@ export function IntegratorLedger({ footnote, intro }: IntegratorLedgerProps) {
             </div>
           </BillLines>
           <BillRule />
-          <FigureValue aria-live="polite" htmlFor="integrator-ledger-seats">
-            {currency.format(shownCommission)}
-          </FigureValue>
-          <FigureLabel as="span">{i18n._(msg`Your commission`)}</FigureLabel>
+          <div>
+            <FigureValue aria-live="polite" htmlFor="integrator-ledger-seats">
+              {currency.format(shownCommission)}
+            </FigureValue>
+            <FigureLabel as="span">{i18n._(msg`Your commission`)}</FigureLabel>
+          </div>
         </Bill>
       </Panel>
     </Stack>
