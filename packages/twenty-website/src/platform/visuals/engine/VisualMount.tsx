@@ -58,9 +58,26 @@ export function VisualMount({
   const [isInViewport, setIsInViewport] = useState(false);
   const [hasSlot, setHasSlot] = useState(false);
   const [epoch, setEpoch] = useState(0);
+  // The budget took the slot back while the visual was off screen: it asks
+  // again only once it is on screen, so it never takes the slot straight
+  // back from the visual that needed it.
+  const [isReclaimed, setIsReclaimed] = useState(false);
 
   const showsPosterForMotion = gate.reducedMotion && reducedMotion === 'poster';
-  const wantsScene = gate.allowed && !showsPosterForMotion && isInViewport;
+  const wantsScene =
+    gate.allowed && !showsPosterForMotion && isInViewport && !isReclaimed;
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (root === null || !isReclaimed) {
+      return;
+    }
+    return observeElementVisibility(root, (isOnScreen) => {
+      if (isOnScreen) {
+        setIsReclaimed(false);
+      }
+    });
+  }, [isReclaimed]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -132,6 +149,23 @@ export function VisualMount({
     const settle = webGlContextBudget.request({
       priority: priority ? 'priority' : 'normal',
       onGranted: () => setHasSlot(true),
+      reclaim: {
+        distanceFromViewport: () => {
+          const root = rootRef.current;
+          if (root === null) {
+            return 0;
+          }
+          const { top, bottom } = root.getBoundingClientRect();
+          if (bottom < 0) {
+            return -bottom;
+          }
+          return Math.max(top - window.innerHeight, 0);
+        },
+        onReclaimed: () => {
+          setHasSlot(false);
+          setIsReclaimed(true);
+        },
+      },
     });
     return () => {
       settle();
