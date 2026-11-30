@@ -23,9 +23,13 @@ Consigliamo di costruire automazioni per due scopi principali:
 
 ### Passaggio 1: Crea un nuovo flusso di lavoro
 
-1. Vai a **Flussi di lavoro**, che si trova sotto gli altri oggetti
-2. Fai clic su **+ Nuovo record**
+1. Vai su **Flussi di lavoro** nella cartella **Automazioni** della barra laterale
+2. Clicca Su **Nuovo Workflow**
 3. Assegna un nome al tuo flusso di lavoro
+
+<Note>
+Hai bisogno di un ruolo con il permesso **Flussi di lavoro** per vedere e modificare i flussi di lavoro. Chiedi ad un amministratore di concederlo sotto **Impostazioni → Membri → Ruoli**.
+</Note>
 
 ### Passaggio 2: Aggiungi un trigger
 
@@ -46,7 +50,7 @@ Dopo il tuo trigger, aggiungi una o più azioni:
 * **Aggiorna record**: Modifica i dati dei record esistenti
 * **Elimina record**: Rimuovi i record dagli oggetti
 * **Cerca record**: Trova i record che corrispondono ai criteri
-* **Upsert record**: Crea o aggiorna in base ai criteri di corrispondenza
+* **Create or Update Record**: Create or update based on matching criteria
 * **Iterator**: Itera sugli array di record
 * **Filtro**: Controlla quali record proseguono
 * **Ritardo**: Attendi prima di continuare (durata o data programmata)
@@ -54,15 +58,15 @@ Dopo il tuo trigger, aggiungi una o più azioni:
 * **Codice**: Esegui JavaScript personalizzato
 * **Richiesta HTTP**: Chiama API esterne
 * **Modulo**: Raccogli input dagli utenti all'interno di Twenty UI al momento dell'esecuzione
-* **Agente IA**: Esegui attività di IA intelligenti
+* **AI Agent** (**Generate**, o uno dei tuoi agenti): Esegui attività AI intelligenti
 
 <img src="/images/user-guide/workflows/workflow_actions.png" style={{width:'100%'}} />
 
 ### Passaggio 4: Testa e attiva
 
-1. Usa il pulsante **Test** per eseguire il tuo flusso di lavoro con dati di esempio
+1. Utilizzare il pulsante **Test** per eseguire il flusso di lavoro con dati di esempio (disponibili per trigger manuali con disponibilità globale, pianificazione e trigger Webhook)
 2. Esamina i risultati per assicurarti che funzioni come previsto
-3. Imposta il flusso di lavoro su **Attivo** quando sei pronto
+3. Premi **Attiva** quando sei pronto
 
 ## Pratiche migliori per i flussi di lavoro
 

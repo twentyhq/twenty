@@ -555,6 +555,7 @@ type Application {
   defaultRoleId: String @deprecated(reason: "Use requestedRoleId instead")
   description: String
   frontComponents: [FrontComponent!]!
+  functionsBaseUrl: String
   grantRoleId: UUID
   grantedIframeMediaPermissions: [IframeMediaPermission!]!
   healthCheckLogicFunctionId: UUID
@@ -567,6 +568,7 @@ type Application {
   objects: [Object!]!
   packageJsonChecksum: String
   packageJsonFileId: UUID
+  primaryPublicDomainId: UUID
   requestedIframeMediaPermissions: [IframeMediaPermission!]!
   requestedRoleId: UUID
   runHealthCheckOnUserPreferences: Boolean!
@@ -2393,12 +2395,14 @@ enum EngineComponentKey {
   GO_TO_WORKFLOWS
   HIDE_DELETED_RECORDS
   IMPORT_RECORDS
+  LINK_AI_CHAT_TO_RECORDS
   MANAGE_AI_CHAT_PARTICIPANTS
   MARK_AI_CHAT_AS_DONE
   MARK_AI_CHAT_AS_READ
   MARK_AI_CHAT_AS_UNREAD
   MERGE_MULTIPLE_RECORDS
   MERGE_WITH_RECORD
+  MOVE_AI_CHAT_TO_CHANNEL
   NAVIGATE_TO_NEXT_RECORD
   NAVIGATE_TO_PREVIOUS_RECORD
   NAVIGATION
@@ -3815,7 +3819,6 @@ type Mutation {
   rotateApplicationRegistrationClientSecret(id: String!): RotateClientSecret!
   runAgent(input: RunAgentInput!): RunAgentResult!
   runApplicationHealthCheck(applicationId: UUID!): ApplicationHealthCheckResult
-  runConnectionChecks(applicationId: UUID!): [ConnectionCheckResult!]!
   runMyApplicationHealthCheck(applicationId: UUID!): ApplicationHealthCheckResult
   saveImapSmtpCaldavAccount(connectionParameters: EmailAccountConnectionParameters!, handle: String!, id: UUID): ImapSmtpCaldavConnectionSuccess!
   sendAppChannelMessage(input: SendAppChannelMessageInput!): SendAppChannelMessageOutput!
@@ -3826,6 +3829,7 @@ type Mutation {
   sendMessageCampaign(input: SendMessageCampaignInput!): SendMessageCampaignOutputDTO!
   sendMessageCampaignTest(input: SendMessageCampaignTestInput!): SendEmailViaDomainOutput!
   setAppKeyValue(input: SetAppKeyValueInput!): AppKeyValue!
+  setApplicationPrimaryPublicDomain(applicationId: String!, publicDomainId: String!): PublicDomain!
   setBillingPartnerCode(partnerCode: String!): BillingPartnerCode!
   setEnterpriseKey(enterpriseKey: String!): EnterpriseLicenseInfoDTO!
   setRecordPrivate(isPrivate: Boolean!, target: RecordTargetInput!): RecordSharingDTO!
@@ -4088,6 +4092,7 @@ type ObjectMetadataCommandMenuItemPayload {
 enum ObjectOpenRecordIn {
   RECORD_PAGE
   SIDE_PANEL
+  SPLIT_VIEW
   USER_CHOICE
 }
 
@@ -4193,6 +4198,7 @@ type OnboardingStepSuccess {
 enum OpenRecordIn {
   RECORD_PAGE
   SIDE_PANEL
+  SPLIT_VIEW
 }
 
 type PageInfo {
@@ -4527,6 +4533,7 @@ type Query {
   checkWorkspaceSubdomainAvailability(subdomain: String!): SubdomainAvailabilityDTO!
   commandMenuItem(id: UUID!): CommandMenuItem
   commandMenuItems: [CommandMenuItem!]!
+  connectionChecks(connectionProviderId: UUID!): [ConnectionCheckResult!]!
   currentUser: User!
   currentUserApplicationAuthorizations: [ApplicationAuthorization!]!
   currentUserSessions: [UserSession!]!
@@ -4547,6 +4554,7 @@ type Query {
     """Limit or page results."""
     paging: CursorPaging! = {first: 10}
   ): FieldConnection!
+  findApplicationPendingDeferredOperationCount(universalIdentifier: String!): Int!
   findApplicationRegistrationByClientId(clientId: String!): PublicApplicationRegistration
   findApplicationRegistrationByUniversalIdentifier(universalIdentifier: String!): ApplicationRegistration
   findApplicationRegistrationMonitoring(id: String!, periodEnd: DateTime, periodStart: DateTime): ApplicationMonitoring!
@@ -4910,6 +4918,7 @@ enum RowLevelPermissionPredicateOperand {
   IS
   IS_AFTER
   IS_BEFORE
+  IS_BETWEEN
   IS_EMPTY
   IS_IN_FUTURE
   IS_IN_PAST
@@ -6717,6 +6726,7 @@ enum ViewFilterOperand {
   IS
   IS_AFTER
   IS_BEFORE
+  IS_BETWEEN
   IS_EMPTY
   IS_IN_FUTURE
   IS_IN_PAST

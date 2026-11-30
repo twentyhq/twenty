@@ -281,7 +281,7 @@ Notițe:
 
 Când generați o aplicație nouă, CLI creează un fișier de rol implicit declarat cu `defineApplicationRole()`:
 
-```ts src/roles/default-role.ts
+```ts src/default-role.ts
 import { defineApplicationRole } from 'twenty-sdk/define';
 
 export const DEFAULT_ROLE_UNIVERSAL_IDENTIFIER =
@@ -297,8 +297,8 @@ export default defineApplicationRole({
   canBeAssignedToApiKeys: false,
   recordsPermissions: {
     canReadAllRecords: true,
-    canUpdateAllRecords: false,
-    canSoftDeleteAllRecords: false,
+    canUpdateAllRecords: true,
+    canSoftDeleteAllRecords: true,
     canDestroyAllRecords: false,
   },
   permissionFlagUniversalIdentifiers: [],
@@ -319,7 +319,7 @@ Rolul aplicației este cel pe care un spațiu de lucru îl examinează atunci c�
 
 ## Cele mai bune practici
 
-* Porniți de la rolul generat de scaffolding, apoi restrângeți-l progresiv — rolul implicit acordă acces larg la citire, ceea ce rareori este de dorit în producție.
+* Începe de la rolul schele și apoi restricționează progresiv - granturile implicite citesc, actualizează și șterge accesul pentru fiecare obiect, care rareori este ceea ce doriți în producție.
 * Enumerați în `recordsPermissions.objects` doar obiectele de care funcțiile dvs. au nevoie efectiv.
 * `permissionFlagUniversalIdentifiers` controlează accesul la capabilități la nivelul platformei. Mențineți-le la minimum.
 * Un indicator de permisiune pe care aplicația dvs. îl declară cu `definePermissionFlag()` are un `permissionType`: `'tool'` (implicit) pentru o capabilitate care poate fi acordată unui agent sau unui utilizator și `'settings'` pentru un indicator care deblochează o zonă de setări.

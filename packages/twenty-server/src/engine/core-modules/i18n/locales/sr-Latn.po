@@ -1374,6 +1374,11 @@ msgstr "Agent sa ovim imenom već postoji"
 msgid "An agent with this name already exists."
 msgstr "Agent sa ovim imenom već postoji."
 
+#. js-lingui-id: 6KvzX5
+#: src/engine/core-modules/application/utils/to-allowed-outbound-hosts-or-throw.util.ts
+msgid "An application can declare up to {MAX_ALLOWED_OUTBOUND_HOSTS} allowed outbound hosts"
+msgstr ""
+
 #. js-lingui-id: uU52TI
 #: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
 msgid "An application can only start its own workflows."
@@ -8616,6 +8621,12 @@ msgctxt "fieldMetadata.description"
 msgid "Link position"
 msgstr "Pozicija veze"
 
+#. js-lingui-id: R/RFcj
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Link to record"
+msgstr "Poveži sa zapisom"
+
 #. js-lingui-id: sAG9OB
 #: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
 msgctxt "timelineActivityType.label"
@@ -9643,6 +9654,12 @@ msgstr "Polje morph relacije mora da ima morph ID"
 msgid "Move this channel's chats to another channel before deleting it."
 msgstr "Premestite četove ovog kanala u drugi kanal pre nego što ga izbrišete."
 
+#. js-lingui-id: jlx4jc
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Move to channel"
+msgstr "Premesti u kanal"
+
 #. js-lingui-id: Wu/pkS
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-enum-flat-field-metadata.util.ts
 msgid "Multi-select field default value must be an array"
@@ -10511,6 +10528,11 @@ msgstr "Samo zakazana kampanja ili kampanja koja se šalje može biti otkazana."
 msgid "Only a server administrator can manage recovery codes for this member."
 msgstr "Samo administrator servera može upravljati kodovima za oporavak ovog člana."
 
+#. js-lingui-id: IaMNjk
+#: src/engine/core-modules/public-domain/public-domain.exception.ts
+msgid "Only a validated custom domain can be primary."
+msgstr ""
+
 #. js-lingui-id: VBcVkv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
 msgid "Only added columns can filter, sort or limit related records"
@@ -10888,7 +10910,7 @@ msgstr "Druga greška"
 #. js-lingui-id: JbkGnr
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Other formulas read this one, so it must stay stored: {readingFormulaFieldNamesText}"
-msgstr ""
+msgstr "Druge formule čitaju ovu, pa mora ostati sačuvana: {readingFormulaFieldNamesText}"
 
 #. js-lingui-id: qxvgIJ
 #: src/engine/core-modules/application/application.service.ts
@@ -14815,7 +14837,7 @@ msgstr "Lista na koju je ova kampanja poslata"
 #. js-lingui-id: YCdyu+
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "The logic function that checks the connection was not found."
-msgstr ""
+msgstr "Logička funkcija koja proverava vezu nije pronađena."
 
 #. js-lingui-id: pSAncm
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
@@ -16217,6 +16239,11 @@ msgstr "Ova verzija aplikacije je već instalirana u ovom radnom prostoru."
 msgid "This view type is not available on this object"
 msgstr "Ovaj tip prikaza nije dostupan na ovom objektu"
 
+#. js-lingui-id: 354vst
+#: src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service.ts
+msgid "This widget can only be added to record pages of objects it applies to."
+msgstr ""
+
 #. js-lingui-id: 2s7ieZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts
 msgid "This workflow already exists"
@@ -16947,7 +16974,7 @@ msgstr "Nepoznata onemogućena radnja dozvole za objekt"
 #. js-lingui-id: YCrqll
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Unknown formula evaluation: use QUERY_TIME or STORED"
-msgstr ""
+msgstr "Nepoznata procena formule: koristite QUERY_TIME ili STORED"
 
 #. js-lingui-id: of4ZuG
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts

@@ -765,6 +765,11 @@ msgstr "{channelName}-ն անջատված է."
 msgid "{connectedMemberCount, plural, =0 {No members connected} one {Connected by # member} other {Connected by # members}}"
 msgstr "{connectedMemberCount, plural, =0 {Միացված անդամներ չկան} one {Միացված է # անդամի կողմից} other {Միացված է # անդամների կողմից}}"
 
+#. js-lingui-id: +/1b4D
+#: src/modules/settings/applications/utils/getProviderConnectionCheckBanner.ts
+msgid "{connectionName}: {title}"
+msgstr ""
+
 #. js-lingui-id: 3gdGx+
 #: src/modules/settings/applications/hooks/useConnectApplicationWithApiKey.ts
 msgid "{connectionProviderDisplayName} connected"
@@ -892,6 +897,11 @@ msgstr "{emoji}՝ {reactors}-ի կողմից"
 #: src/pages/settings/admin-panel/SettingsAdminWorkspacesStatus.tsx
 msgid "{failedCount, plural, one {# workspace failed} other {# workspaces failed}}"
 msgstr "{failedCount, plural, one {# աշխատանքային տարածքը ձախողվել է} other {# աշխատանքային տարածքները ձախողվել են}}"
+
+#. js-lingui-id: iNBFMi
+#: src/modules/settings/applications/utils/getProviderConnectionCheckBanner.ts
+msgid "{failingConnectionCount, plural, one {{failingConnectionCount} {providerDisplayName} connection needs action} other {{failingConnectionCount} {providerDisplayName} connections need action}}"
+msgstr ""
 
 #. js-lingui-id: bPZh8X
 #: src/modules/activities/timeline-activities/rows/main-object/components/EventRowMainObjectUpdated.tsx
@@ -1862,7 +1872,7 @@ msgstr "Ձևը բացվում է աշխատանքային հոսքը գործա�
 #. js-lingui-id: y5w+uj
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
 msgid "A formula that aggregates related records must be stored"
-msgstr ""
+msgstr "Կապակցված գրառումները համախմբող բանաձևը պետք է պահվի"
 
 #. js-lingui-id: 8fNMpo
 #: src/modules/activities/emails/components/ChatThreadComposer.tsx
@@ -1912,7 +1922,7 @@ msgstr "Պահպանված բանաձևը չի կարող կարդալ \"{path}\
 #. js-lingui-id: kUi9PS
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
 msgid "A stored formula cannot read \"{path}\". Read it from a live formula instead."
-msgstr ""
+msgstr "Պահված բանաձևը չի կարող կարդալ \"{path}\"-ը։ Փոխարենը կարդացեք այն կենդանի բանաձևից։"
 
 #. js-lingui-id: yfuxL8
 #: src/modules/page-layout/widgets/call-recording/utils/getCallRecordingStatusDisplayConfiguration.ts
@@ -2115,7 +2125,7 @@ msgstr "Գործողության արգումենտներ"
 #. js-lingui-id: 7U5F+i
 #: src/modules/settings/applications/components/SettingsApplicationConnectionStatus.tsx
 msgid "Action needed"
-msgstr ""
+msgstr "Պահանջվում է գործողություն"
 
 #. js-lingui-id: j6ogTf
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldOnClickActionForm.tsx
@@ -3287,7 +3297,7 @@ msgstr "Ագրեգացված գծապատկեր"
 #. js-lingui-id: Iqhast
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Aggregates related records, so it is always stored and updated in the background"
-msgstr ""
+msgstr "Համախմբում է կապակցված գրառումները, ուստի միշտ պահվում և թարմացվում է հետին պլանում"
 
 #. js-lingui-id: jsQZMk
 #: src/modules/navigation/hooks/useNavigationDrawerTabs.ts
@@ -4300,6 +4310,17 @@ msgstr "Հավելվածի գործողություն"
 msgid "App owner workspace"
 msgstr "Հավելվածի սեփականատիրոջ աշխատանքային տարածք"
 
+#. js-lingui-id: i7gfzq
+#: src/modules/log-console/constants/LogConsoleSources.tsx
+msgid "App registration ID"
+msgstr ""
+
+#. js-lingui-id: jtdMQ0
+#: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
+#: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
+msgid "App server variable updated"
+msgstr ""
+
 #. js-lingui-id: hIGwzP
 #: src/pages/settings/applications/tabs/SettingsApplicationFunctionDomainSection.tsx
 msgid "App URL"
@@ -4441,7 +4462,6 @@ msgstr "Հաստատման վերանայում"
 
 #. js-lingui-id: Z7ZXbT
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
-#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
 msgid "Approve"
 msgstr "Հաստատել"
 
@@ -4819,7 +4839,7 @@ msgid "Assigned to you"
 msgstr "Ձեզ նշանակված"
 
 #. js-lingui-id: ojKCLU
-#: src/modules/inbox/components/InboxThreadDetailsDropdown.tsx
+#: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
 #: src/modules/side-panel/pages/ai-chat-participants/components/SidePanelAiChatParticipantsPage.tsx
 msgid "Assignee"
 msgstr "Կատարող"
@@ -6350,12 +6370,6 @@ msgstr "Բջիջի կառավարիչներ"
 msgid "Change"
 msgstr "Փոխել"
 
-#. js-lingui-id: Ki4LtI
-#: src/modules/inbox/components/InboxThreadDetailsDropdown.tsx
-#: src/modules/inbox/components/InboxThreadDetailsDropdown.tsx
-msgid "Change assignee"
-msgstr "Փոխել պատասխանատուին"
-
 #. js-lingui-id: VyTYmS
 #: src/modules/object-core/agents/components/CoreAgentAvatarPicker.tsx
 msgid "Change avatar"
@@ -6396,11 +6410,6 @@ msgstr "Փոխել գաղտնաբառը"
 #: src/pages/auth/PasswordReset.tsx
 msgid "Change Password"
 msgstr "Փոխել գաղտնաբառը"
-
-#. js-lingui-id: 98W3AT
-#: src/modules/inbox/components/AiChatThreadStatusField.tsx
-msgid "Change status in {scopeLabel}"
-msgstr "Փոխել կարգավիճակը {scopeLabel}-ում"
 
 #. js-lingui-id: EYSFEW
 #: src/modules/settings/domains/components/SettingsSubdomain.tsx
@@ -6446,7 +6455,7 @@ msgstr "ալիք"
 
 #. js-lingui-id: HdE1If
 #: src/modules/ai-chat/composer/components/AiChatNewThreadRecipientPicker.tsx
-#: src/modules/inbox/components/InboxThreadDetailsDropdown.tsx
+#: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemTypeTooltip.tsx
 msgid "Channel"
 msgstr "Ալիք"
@@ -6477,6 +6486,7 @@ msgstr "Ալիքների տեսանելիությունը API բանալիներ
 #: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
 #: src/modules/settings/roles/role-permissions/inbox-channels/components/SettingsRolePermissionsInboxChannelsSection.tsx
 #: src/modules/settings/workspace/components/SettingsWorkspaceEmailGroupSection.tsx
+#: src/modules/side-panel/pages/move-ai-chat-to-channel/components/SidePanelMoveAiChatToChannelPage.tsx
 msgid "Channels"
 msgstr "Ալիքներ"
 
@@ -6512,9 +6522,7 @@ msgid "Chat conversation"
 msgstr "Զրույցի թել"
 
 #. js-lingui-id: vGzfNP
-#: src/modules/inbox/components/InboxThreadDetailsDropdown.tsx
-#: src/modules/inbox/components/InboxThreadDetailsDropdown.tsx
-#: src/modules/inbox/components/InboxThreadDetailsDropdown.tsx
+#: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
 msgid "Chat details"
 msgstr "Զրույցի մանրամասներ"
 
@@ -6559,7 +6567,7 @@ msgstr "ստուգում"
 #. js-lingui-id: Bloatr
 #: src/modules/settings/applications/components/SettingsApplicationConnectionCheckBanner.tsx
 msgid "Check again"
-msgstr ""
+msgstr "Կրկին ստուգել"
 
 #. js-lingui-id: 10GIoH
 #: src/modules/advanced-text-editor/extensions/slash-command/DefaultSlashCommands.ts
@@ -7580,7 +7588,7 @@ msgstr "Կազմել էլ․ փոստ"
 #. js-lingui-id: SmDRm6
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Computation"
-msgstr ""
+msgstr "Հաշվարկ"
 
 #. js-lingui-id: LzmTuU
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
@@ -7610,7 +7618,7 @@ msgstr "Հաշվարկված ժամանակը"
 #. js-lingui-id: ar9eMS
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Computed on every read; other formulas cannot read it"
-msgstr ""
+msgstr "Հաշվարկվում է յուրաքանչյուր ընթերցման ժամանակ. այլ բանաձևերը չեն կարող այն կարդալ"
 
 #. js-lingui-id: wpT1VN
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
@@ -8939,6 +8947,7 @@ msgid "Create date field"
 msgstr "Ստեղծել ամսաթվի դաշտ"
 
 #. js-lingui-id: PybJS2
+#: src/modules/ai/constants/ActionToolApproveLabels.ts
 #: src/modules/side-panel/pages/compose-calendar-event/components/SidePanelComposeCalendarEventPage.tsx
 msgid "Create event"
 msgstr "Ստեղծել իրադարձություն"
@@ -9419,7 +9428,8 @@ msgid "Current subscription state and line items"
 msgstr "Ընթացիկ բաժանորդագրության վիճակը և տողային տարրերը"
 
 #. js-lingui-id: GvB/Ni
-#: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterFieldSelect.tsx
+#: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
+#: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
 msgid "Current user"
 msgstr "Ընթացիկ օգտատեր"
 
@@ -9437,11 +9447,6 @@ msgstr "Ընթացիկ տարբերակ"
 #: src/modules/settings/profile/components/DeleteAccount.tsx
 msgid "Current workspace member not found."
 msgstr "Ընթացիկ աշխատանքային տարածքի անդամը չի գտնվել։"
-
-#. js-lingui-id: dUDTUc
-#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalCurrentValue.tsx
-msgid "Currently:"
-msgstr "Ընթացիկ:"
 
 #. js-lingui-id: mO0Peh
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
@@ -10782,7 +10787,7 @@ msgid "Description provided by the application"
 msgstr "Հավելվածի կողմից տրամադրված նկարագրությունը"
 
 #. js-lingui-id: BBqGS9
-#: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.tsx
+#: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
 #: src/modules/side-panel/pages/page-layout/hooks/useVisibilityLabels.ts
 msgid "Desktop"
 msgstr "Սեղանադիր"
@@ -10894,9 +10899,8 @@ msgid "Development instance"
 msgstr "Development instance"
 
 #. js-lingui-id: PEHQTf
-#: src/modules/conditional-availability/filter-builder/components/__stories__/ConditionalAvailabilityFilterBuilder.stories.tsx
-#: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterFieldSelect.tsx
-#: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.tsx
+#: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
+#: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
 msgid "Device"
 msgstr "Սարք"
 
@@ -10952,6 +10956,8 @@ msgstr "Ուղիղ հաղորդագրության զույգի ինքնությ�
 
 #. js-lingui-id: 23aX1b
 #: src/modules/inbox/components/NavigationDrawerInboxDirectMessagesSection.tsx
+#: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
+#: src/modules/navigation-menu-item/display/built-in-sections/components/NavigationMenuAiChatDirectMessagesSection.tsx
 msgid "Direct messages"
 msgstr "Անձնական հաղորդագրություններ"
 
@@ -11240,7 +11246,7 @@ msgid "Don't import events marked as private"
 msgstr "Չներմուծել անձնական նշված իրադարձությունները"
 
 #. js-lingui-id: DPfwMq
-#: src/modules/inbox/components/AiChatThreadStatusField.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow.tsx
 #: src/modules/inbox/components/InboxBulkActions.tsx
 #: src/modules/inbox/components/InboxThreadTriageButtons.tsx
 #: src/modules/inbox/constants/InboxChannelNavigationItems.ts
@@ -11255,6 +11261,11 @@ msgstr "Կատարված"
 #: src/modules/ai-chat/threads/components/AiChatThreadActivityTime.tsx
 msgid "Done {doneTime}"
 msgstr "Ավարտված {doneTime}"
+
+#. js-lingui-id: yIorQG
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow.tsx
+msgid "Done editing {fieldLabel}"
+msgstr ""
 
 #. js-lingui-id: Wm78zZ
 #: src/modules/settings/experience/components/NumberFormatSelect.tsx
@@ -11582,6 +11593,7 @@ msgstr "eddy@gmail.com, @apple.com"
 
 #. js-lingui-id: ePK91l
 #: src/modules/activities/emails/recipients/components/EmailRecipientChipMenuContent.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow.tsx
 #: src/modules/navigation-menu-item/display/folder/components/NavigationMenuItemFolderNavigationDrawerItemDropdown.tsx
 #: src/modules/object-core/agents/constants/CoreAgentRecordAccessLevels.ts
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldMenuItem.tsx
@@ -11595,6 +11607,11 @@ msgstr "eddy@gmail.com, @apple.com"
 #: src/modules/views/view-picker/components/ViewPickerOptionDropdown.tsx
 msgid "Edit"
 msgstr "Խմբագրել"
+
+#. js-lingui-id: BD+87y
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow.tsx
+msgid "Edit {fieldLabel}"
+msgstr ""
 
 #. js-lingui-id: Fw7UIN
 #: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
@@ -11712,11 +11729,6 @@ msgstr "Խմբագրել սահմանաչափը"
 msgid "Edit link"
 msgstr "Խմբագրել հղումը"
 
-#. js-lingui-id: WLw62E
-#: src/modules/inbox/components/InboxThreadDetailsDropdown.tsx
-msgid "Edit linked records"
-msgstr "Խմբագրել կապված գրառումները"
-
 #. js-lingui-id: pFCxAz
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleAllowsSection.tsx
 msgid "Edit matching {objectLabelPlural}"
@@ -11775,12 +11787,6 @@ msgstr "Խմբագրել կապ"
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
 msgid "Edit rule"
 msgstr "Խմբագրել կանոնը"
-
-#. js-lingui-id: i5BTxr
-#: src/modules/ai-chat/threads/components/AiChatThreadLabelsField.tsx
-#: src/modules/ai-chat/threads/components/AiChatThreadLabelsField.tsx
-msgid "Edit shared labels"
-msgstr "Խմբագրել համօգտագործվող պիտակները"
 
 #. js-lingui-id: yYBXaf
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverridePanel.tsx
@@ -12132,7 +12138,7 @@ msgstr "Աշխատակիցներ"
 #: src/modules/activities/timeline-activities/rows/main-object/components/EventRelationFieldDiffValues.tsx
 #: src/modules/activities/timeline-activities/rows/main-object/components/EventRelationFieldDiffValues.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatRecordApprovalReview.tsx
-#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalCurrentValue.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow.tsx
 #: src/modules/log-console/components/LogConsoleRecordChangeDetail.tsx
 #: src/modules/object-record/record-board/record-board-column/utils/getAggregateOperationShortLabel.ts
 #: src/modules/object-record/record-inline-cell/components/RecordInlineCellDisplayMode.tsx
@@ -12249,9 +12255,11 @@ msgid "End arrangement"
 msgstr "Ավարտել պայմանավորվածությունը"
 
 #. js-lingui-id: IrI9pg
+#: src/modules/object-record/record-field/ui/form-types/components/FormDateRangePicker.tsx
 #: src/modules/settings/admin-panel/health-status/maintenance-mode/components/SettingsAdminMaintenanceMode.tsx
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
 #: src/modules/settings/event-logs/components/EventLogFilters.tsx
+#: src/modules/ui/input/components/internal/date/components/DateRangePicker.tsx
 msgid "End date"
 msgstr "Ավարտի ամսաթիվ"
 
@@ -13839,7 +13847,7 @@ msgstr "Չհաջողվեց բեռնել վճարային փաթեթները"
 
 #. js-lingui-id: mvgFp1
 #. placeholder {0}: error.message
-#: src/modules/front-components/components/FrontComponentRenderer.tsx
+#: src/modules/front-components/components/FrontComponentRendererContent.tsx
 msgid "Failed to load front component: {0}"
 msgstr "Չհաջողվեց բեռնել ֆրոնտենդ բաղադրիչը․ {0}"
 
@@ -14813,20 +14821,10 @@ msgstr "Թղթապանակի/պիտակի ներմուծում"
 msgid "Folders"
 msgstr "Թղթապանակներ"
 
-#. js-lingui-id: 2z3uoE
-#: src/modules/inbox/components/AiChatThreadFollowersField.tsx
-msgid "Follow for me"
-msgstr "Հետևել իմ փոխարեն"
-
 #. js-lingui-id: I7Exsw
 #: src/pages/settings/community/SettingsCommunity.tsx
 msgid "Follow us on X"
 msgstr "Հետևեք մեզ X-ում"
-
-#. js-lingui-id: y6sq5j
-#: src/modules/inbox/components/AiChatThreadFollowersField.tsx
-msgid "Following"
-msgstr "Հետևում է"
 
 #. js-lingui-id: q3il6U
 #: src/modules/advanced-text-editor/utils/getAdvancedTextEditorTypographySettings.ts
@@ -15560,6 +15558,7 @@ msgid "Gray"
 msgstr "Մոխրագույն"
 
 #. js-lingui-id: FJWI9L
+#: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterOperatorLabel.ts
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Greater than or equal"
 msgstr "Մեծ կամ հավասար"
@@ -16710,7 +16709,7 @@ msgid "Info"
 msgstr "Տեղեկատվություն"
 
 #. js-lingui-id: nSkB8g
-#: src/modules/ai-chat/tool-calls/components/AiChatQuestionCard.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatQuestionOptionItem.tsx
 msgid "Information"
 msgstr "Տեղեկատվություն"
 
@@ -17245,6 +17244,11 @@ msgstr "Համապատասխանում է հետևյալներից որևէ մե
 msgid "Is before"
 msgstr "Ավելի վաղ է"
 
+#. js-lingui-id: mayM2x
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
+msgid "Is between"
+msgstr "Միջև է"
+
 #. js-lingui-id: Hte7bc
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Is empty"
@@ -17350,6 +17354,11 @@ msgstr "Մեկուսացում"
 #: src/modules/settings/security/components/sso/SettingsSsoOidcForm.tsx
 msgid "Issuer URI"
 msgstr "Issuer URI"
+
+#. js-lingui-id: fOKO4b
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
+msgid "It moves to Deleted, where you can restore it"
+msgstr ""
 
 #. js-lingui-id: Lj7sBL
 #: src/modules/localization/hooks/useLocaleOptions.ts
@@ -17524,6 +17533,11 @@ msgstr "Կանբան վիջեթ"
 msgid "Keep executing the next nodes even if this one fails"
 msgstr "Շարունակել գործարկել հաջորդ հանգույցները, նույնիսկ եթե սա ձախողվի"
 
+#. js-lingui-id: RQElWR
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
+msgid "Keep it"
+msgstr ""
+
 #. js-lingui-id: AHYRpC
 #: src/modules/settings/unsubscribers/utils/getUnsubscribePageTrackingCopy.ts
 msgid "Keep tracking my clicks"
@@ -17633,11 +17647,6 @@ msgstr "Պիտակը պարտադիր է"
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
 msgid "Label must contain at least one alphanumeric character"
 msgstr "Պիտակը պետք է պարունակի առնվազն մեկ տառաթվային նիշ"
-
-#. js-lingui-id: h8DugX
-#: src/modules/ai-chat/threads/components/AiChatThreadLabelsField.tsx
-msgid "Labels"
-msgstr "Պիտակներ"
 
 #. js-lingui-id: HkFcJS
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
@@ -18124,6 +18133,7 @@ msgid "Less"
 msgstr "Ավելի քիչ"
 
 #. js-lingui-id: 8PPI2g
+#: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterOperatorLabel.ts
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Less than or equal"
 msgstr "Փոքր կամ հավասար"
@@ -18404,10 +18414,10 @@ msgstr "Հղման պիտակ"
 msgid "Link Label"
 msgstr "Հղման պիտակ"
 
-#. js-lingui-id: 8uujEK
-#: src/modules/inbox/components/InboxThreadDetailsDropdown.tsx
-msgid "Link to a record"
-msgstr "Կապել գրառման հետ"
+#. js-lingui-id: xip50J
+#: src/modules/side-panel/hooks/useOpenAiChatThreadPageInSidePanel.ts
+msgid "Link to record"
+msgstr "Հղում դեպի գրառում"
 
 #. js-lingui-id: roAe2K
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -18416,15 +18426,20 @@ msgstr "Կապել գրառման հետ"
 msgid "Link URL"
 msgstr "Հղման URL"
 
+#. js-lingui-id: jyIicI
+#: src/modules/side-panel/pages/link-ai-chat-to-records/components/SidePanelLinkAiChatToRecordsResults.tsx
+msgid "Linked"
+msgstr "Կապակցված"
+
 #. js-lingui-id: fKQhnY
 #: src/modules/activities/timeline-activities/rows/generic/components/EventRowGenericLinked.tsx
 msgid "linked a {objectLabel}"
 msgstr "կապել է {objectLabel}"
 
-#. js-lingui-id: tjNkJN
-#: src/modules/inbox/components/InboxThreadDetailsDropdown.tsx
-msgid "Linked to"
-msgstr "Կապված է"
+#. js-lingui-id: r4Q5V+
+#: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
+msgid "Linked records"
+msgstr "Կապակցված գրառումներ"
 
 #. js-lingui-id: tVNrrY
 #: src/modules/settings/data-model/constants/SettingsCompositeFieldTypeConfigs.ts
@@ -19302,6 +19317,7 @@ msgid "me"
 msgstr "ես"
 
 #. js-lingui-id: upbzgm
+#: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityRecordFilterFields.ts
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownActorSelect.tsx
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownRecordSelect.tsx
 #: src/modules/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInput.tsx
@@ -19700,7 +19716,7 @@ msgid "Mission accomplished!"
 msgstr "Առաքելությունն ավարտված է!"
 
 #. js-lingui-id: dMsM20
-#: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.tsx
+#: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
 #: src/modules/side-panel/pages/page-layout/hooks/useVisibilityLabels.ts
 msgid "Mobile"
 msgstr "Բջջային"
@@ -20014,9 +20030,7 @@ msgid "Move to another tab"
 msgstr "Տեղափոխել այլ ներդիր"
 
 #. js-lingui-id: 8+TFzm
-#: src/modules/inbox/components/InboxThreadChannelPicker.tsx
-#: src/modules/inbox/components/InboxThreadChannelPicker.tsx
-#: src/modules/inbox/components/InboxThreadChannelPicker.tsx
+#: src/modules/side-panel/hooks/useOpenAiChatThreadPageInSidePanel.ts
 msgid "Move to channel"
 msgstr "Տեղափոխել ալիք"
 
@@ -20683,6 +20697,7 @@ msgid "Newsletters"
 msgstr "Տեղեկագրեր"
 
 #. js-lingui-id: hXzOVo
+#: src/modules/ai-chat/tool-calls/components/AiChatQuestionCard.tsx
 #: src/modules/auth/sign-in-up/components/internal/SignInUpTwoFactorAuthenticationProvision.tsx
 #: src/modules/getting-started/components/GettingStartedStepCard.tsx
 #: src/modules/page-layout/widgets/graph/components/GraphWidgetLegend.tsx
@@ -21000,9 +21015,14 @@ msgid "No calling code"
 msgstr "Զանգի կոդ չկա"
 
 #. js-lingui-id: ydE3k+
-#: src/modules/inbox/components/InboxThreadChannelPicker.tsx
+#: src/modules/side-panel/pages/move-ai-chat-to-channel/components/SidePanelMoveAiChatToChannelPage.tsx
 msgid "No channel"
 msgstr "Ալիք չկա"
+
+#. js-lingui-id: BSl94+
+#: src/modules/side-panel/pages/move-ai-chat-to-channel/components/SidePanelMoveAiChatToChannelPage.tsx
+msgid "No channels match your search"
+msgstr "Ոչ մի ալիք չի համապատասխանում ձեր որոնմանը"
 
 #. js-lingui-id: GgZThR
 #: src/pages/onboarding/UpgradeFreeTrial.tsx
@@ -21293,11 +21313,6 @@ msgstr "Ոչ մի առաջադրանք չի ջնջվել{errorDetails}"
 #: src/modules/settings/admin-panel/health-status/hooks/useRetryJobs.ts
 msgid "No jobs were retried{errorDetails}"
 msgstr "Ոչ մի առաջադրանք կրկին չի գործարկվել{errorDetails}"
-
-#. js-lingui-id: VkcRtM
-#: src/modules/ai-chat/threads/components/AiChatThreadLabelsField.tsx
-msgid "No labels available"
-msgstr "Հասանելի պիտակներ չկան"
 
 #. js-lingui-id: CYafz+
 #: src/modules/settings/translations/components/MetadataTranslationsTable.tsx
@@ -21914,12 +21929,8 @@ msgid "Node settings"
 msgstr "Հանգույցի կարգավորումներ"
 
 #. js-lingui-id: EdQY6l
-#: src/modules/ai-chat/threads/components/AiChatThreadLabelsField.tsx
+#: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
 #: src/modules/ai/utils/getAiModelEffortLabel.ts
-#: src/modules/inbox/components/AiChatThreadFollowersField.tsx
-#: src/modules/inbox/components/InboxThreadDetailsDropdown.tsx
-#: src/modules/inbox/components/InboxThreadDetailsDropdown.tsx
-#: src/modules/inbox/components/InboxThreadDetailsDropdown.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownLayoutContent.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownListPinnedFieldContent.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownRecordGroupFieldsContent.tsx
@@ -22702,7 +22713,6 @@ msgid "Open"
 msgstr "Բացել"
 
 #. js-lingui-id: zzFeSa
-#: src/modules/inbox/components/AiChatThreadStatusField.tsx
 #: src/modules/inbox/constants/InboxChannelNavigationItems.ts
 #: src/modules/inbox/constants/InboxThreadPresetFilterLabels.ts
 msgctxt "Inbox thread status"
@@ -22734,6 +22744,11 @@ msgstr "Բացեք էլ.փոստի խմբագիրը՝ բլոկի կարգավո�
 #: src/modules/side-panel/pages/email-block-settings/components/SidePanelEmailPageStylePage.tsx
 msgid "Open an email editor to edit the page style."
 msgstr "Բացեք էլ. փոստի խմբագիր՝ էջի ոճը խմբագրելու համար։"
+
+#. js-lingui-id: JUmUGI
+#: src/pages/settings/applications/tabs/SettingsApplicationDetailGeneralTab.tsx
+msgid "Open app preferences"
+msgstr "Բացել հավելվածի նախընտրությունները"
 
 #. js-lingui-id: JG4LoU
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldOnClickActionForm.tsx
@@ -22893,6 +22908,11 @@ msgstr "Բացեք Twenty-ի պաշտոնական ChatGPT ինտեգրումը �
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "Open webhook settings"
 msgstr "Բացել վեբհուքի կարգավորումները"
+
+#. js-lingui-id: oL8AXI
+#: src/modules/settings/app-preferences/components/SettingsAppPreferencesGeneralTab.tsx
+msgid "Open workspace settings"
+msgstr "Բացել աշխատանքային տարածքի կարգավորումները"
 
 #. js-lingui-id: OV5wZZ
 #: src/modules/getting-started/components/GettingStartedOpenedSection.tsx
@@ -23061,6 +23081,11 @@ msgstr "կամ"
 msgid "Or"
 msgstr "Կամ"
 
+#. js-lingui-id: LB8WVl
+#: src/modules/ai-chat/tool-calls/components/AiChatQuestionOtherOption.tsx
+msgid "Or write your own response"
+msgstr ""
+
 #. js-lingui-id: 4OE5Sf
 #: src/modules/advanced-text-editor/constants/RichTextColorDisplayNames.ts
 #: src/modules/ui/input/hooks/useColorLabels.ts
@@ -23141,7 +23166,6 @@ msgid "Original message unavailable"
 msgstr "Բնօրինակ հաղորդագրությունը հասանելի չէ"
 
 #. js-lingui-id: /IX/7x
-#: src/modules/ai-chat/tool-calls/components/AiChatQuestionOtherOption.tsx
 #: src/modules/command-menu-item/edit/components/SidePanelCommandMenuItemEditPage.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/object-core/components/CoreObjectRunsPerDayChart.tsx
@@ -23472,6 +23496,7 @@ msgid "Parameters"
 msgstr "Պարամետրեր"
 
 #. js-lingui-id: MZHPuB
+#: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
 #: src/modules/side-panel/hooks/useOpenAiChatParticipantsInSidePanel.ts
 #: src/modules/side-panel/pages/ai-chat-participants/components/SidePanelAiChatParticipantsPage.tsx
 msgid "Participants"
@@ -24310,7 +24335,7 @@ msgid "Previous step"
 msgstr "Նախորդ քայլ"
 
 #. js-lingui-id: rLvhNs
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalRecordReview.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatApprovalChangedValue.tsx
 msgid "Previous value:"
 msgstr "Նախորդ արժեքը:"
 
@@ -24318,6 +24343,16 @@ msgstr "Նախորդ արժեքը:"
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
 msgid "Pricing"
 msgstr "Գնագոյացում"
+
+#. js-lingui-id: T/R+Qz
+#: src/modules/settings/domains/components/SettingsPublicDomainsListCard.tsx
+msgid "Primary"
+msgstr ""
+
+#. js-lingui-id: EaABPC
+#: src/modules/settings/domains/components/SettingPublicDomainRowDropdownMenu.tsx
+msgid "Primary domain updated"
+msgstr ""
 
 #. js-lingui-id: 0Ni6nR
 #: src/modules/object-record/record-field/ui/form-types/components/FormEmailsFieldInput.tsx
@@ -24503,7 +24538,7 @@ msgid "Property value"
 msgstr "Հատկության արժեք"
 
 #. js-lingui-id: nHD0EI
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalRecordReview.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatApprovalChangedValue.tsx
 msgid "Proposed value:"
 msgstr "Առաջարկվող արժեքը:"
 
@@ -24563,6 +24598,11 @@ msgstr "Հանրային ռեսուրսներ"
 #: src/pages/settings/communications/SettingsWorkspaceUnsubscribeTopicDetail.tsx
 msgid "Public topics appear on the recipient preferences page."
 msgstr "Հանրային թեմաները հայտնվում են ստացողների նախընտրությունների էջում։"
+
+#. js-lingui-id: EEYbdt
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
+msgid "Publish"
+msgstr ""
 
 #. js-lingui-id: zSYgxW
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationDistributionTab.tsx
@@ -24986,7 +25026,7 @@ msgid "Recipients are recounted at send time. You can cancel until then."
 msgstr "Ստացողները վերահաշվարկվում են ուղարկման պահին։ Մինչ այդ կարող եք չեղարկել։"
 
 #. js-lingui-id: WEYdDv
-#: src/modules/ai-chat/tool-calls/components/AiChatQuestionCard.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatQuestionOptionItem.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatSchedulingSlots.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminChatAskQuestionsQuestion.tsx
 msgid "Recommended"
@@ -25180,7 +25220,6 @@ msgid "Record-level filter"
 msgstr "Գրառման մակարդակի զտիչ"
 
 #. js-lingui-id: jdetKb
-#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails.tsx
 msgid "Record:"
 msgstr "Գրառում:"
@@ -25223,6 +25262,7 @@ msgstr "գրառումներ"
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
 #: src/modules/settings/usage/constants/UsageOperationTypeLabels.ts
 #: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallRecords.tsx
+#: src/modules/side-panel/pages/link-ai-chat-to-records/components/SidePanelLinkAiChatToRecordsResults.tsx
 #: src/modules/workflow/workflow-variables/utils/generate/computeStepOutputSchema.ts
 #: src/modules/workflow/workflow-variables/utils/generate/generateFindRecordsOutputSchema.ts
 #: src/pages/settings/data-model/constants/SettingsObjectTableMetadata.ts
@@ -25371,7 +25411,6 @@ msgstr "Գրանցված է Twenty-ում որպես պաշտոնական {appNa
 
 #. js-lingui-id: 1t/NnN
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
-#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
 msgid "Reject"
 msgstr "Մերժել"
 
@@ -25805,6 +25844,7 @@ msgid "Renews on"
 msgstr "Թարմացվում է"
 
 #. js-lingui-id: M7SqjM
+#: src/modules/inbox/components/InboxThreadTriageButtons.tsx
 #: src/modules/inbox/components/InboxThreadTriageButtons.tsx
 msgid "Reopen"
 msgstr "Վերաբացել"
@@ -26313,8 +26353,7 @@ msgid "role"
 msgstr "դեր"
 
 #. js-lingui-id: GDvlUT
-#: src/modules/conditional-availability/filter-builder/components/__stories__/ConditionalAvailabilityFilterBuilder.stories.tsx
-#: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.tsx
+#: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
 #: src/modules/settings/developers/components/SettingsApiKeysTable.tsx
 #: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
 #: src/modules/settings/members/components/MemberPermissionsTab.tsx
@@ -26524,6 +26563,7 @@ msgid "Run AI agents"
 msgstr "Գործարկել AI գործակալներին"
 
 #. js-lingui-id: jaxldt
+#: src/modules/ai/constants/ActionToolApproveLabels.ts
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 msgid "Run code"
 msgstr "Գործարկել կոդը"
@@ -26719,6 +26759,7 @@ msgstr "Պահպանել գործակալը"
 
 #. js-lingui-id: 8tM8+a
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalEmailCard.tsx
+#: src/modules/ai/constants/ActionToolApproveLabels.ts
 msgid "Save as draft"
 msgstr "Պահպանել որպես սևագիր"
 
@@ -26726,6 +26767,11 @@ msgstr "Պահպանել որպես սևագիր"
 #: src/modules/views/components/UpdateViewButtonGroup.tsx
 msgid "Save as new view"
 msgstr "Պահպանել որպես նոր տեսք"
+
+#. js-lingui-id: 0Fg/r7
+#: src/modules/ai/constants/ActionToolApproveLabels.ts
+msgid "Save campaign"
+msgstr ""
 
 #. js-lingui-id: VenpPu
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldSaveButton.tsx
@@ -26864,6 +26910,7 @@ msgstr "SDK"
 #: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
 #: src/modules/command-menu-item/engine-command/constants/EngineComponentKeyHeadlessComponentMap.tsx
 #: src/modules/command-menu-item/engine-command/constants/EngineComponentKeyHeadlessComponentMap.tsx
+#: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterValueInput.tsx
 #: src/modules/navigation/components/MainNavigationDrawerSearchField.tsx
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownWorkspacesListComponents.tsx
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownWorkspacesListComponents.tsx
@@ -27048,6 +27095,11 @@ msgstr "Փնտրեք ըստ աշխատանքային տարածքի անվան, 
 msgid "Search calendars"
 msgstr "Որոնել օրացույցներ"
 
+#. js-lingui-id: zIEXXG
+#: src/modules/side-panel/pages/move-ai-chat-to-channel/components/SidePanelMoveAiChatToChannelPage.tsx
+msgid "Search channels"
+msgstr "Որոնել ալիքներ"
+
 #. js-lingui-id: kYSv2r
 #: src/modules/side-panel/components/SidePanelTopBar.tsx
 msgid "Search chat titles..."
@@ -27207,6 +27259,7 @@ msgstr "Որոնել կամ հարցնել..."
 #: src/modules/ai-chat/composer/components/AiChatAddMenuRecordsPage.tsx
 #: src/modules/ai-chat/composer/components/AiChatAddMenuRecordsPage.tsx
 #: src/modules/object-record/record-picker/multiple-record-picker/components/MultipleRecordPickerSearchInput.tsx
+#: src/modules/side-panel/pages/link-ai-chat-to-records/components/SidePanelLinkAiChatToRecordsResults.tsx
 msgid "Search records"
 msgstr "Փնտրել գրառումներ"
 
@@ -27706,6 +27759,7 @@ msgid "Select a valid target"
 msgstr "Ընտրեք վավեր թիրախ"
 
 #. js-lingui-id: jL3gox
+#: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterValueInput.tsx
 #: src/modules/object-record/record-field/ui/form-types/components/FormBooleanFieldInput.tsx
 msgid "Select a value"
 msgstr "Ընտրեք արժեք"
@@ -27974,6 +28028,7 @@ msgstr "Ընտրություն"
 #. js-lingui-id: JlFcis
 #: src/modules/activities/emails/components/ChatThreadComposer.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalEmailReviewDeck.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatQuestionCard.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalEmailCard.tsx
 #: src/modules/page-layout/widgets/email-thread/components/EmailThreadComposer.tsx
 #: src/modules/side-panel/pages/compose-email/components/SidePanelComposeEmailPage.tsx
@@ -28007,6 +28062,7 @@ msgstr "Ուղարկել արշավը"
 #. js-lingui-id: 65dxv8
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalEmailReviewDeck.tsx
 #: src/modules/ai-chat/tool-calls/utils/getProposedToolCallLabel.ts
+#: src/modules/ai/constants/ActionToolApproveLabels.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsEmailDetail.tsx
 msgid "Send email"
 msgstr "Ուղարկել էլ․ նամակ"
@@ -28062,7 +28118,6 @@ msgstr "Ուղարկել ավելի ուշ"
 
 #. js-lingui-id: pi1oME
 #: src/modules/ai-chat/composer/components/AiChatSendMessageButton.tsx
-#: src/modules/ai-chat/tool-calls/components/AiChatQuestionCard.tsx
 msgid "Send message"
 msgstr "Ուղարկել հաղորդագրություն"
 
@@ -28075,6 +28130,11 @@ msgstr "Ուղարկել հիմա"
 #: src/modules/activities/emails/utils/buildCampaignSendButtonTitle.ts
 msgid "Send Now"
 msgstr "Ուղարկել հիմա"
+
+#. js-lingui-id: 4k2VbT
+#: src/modules/ai/constants/ActionToolApproveLabels.ts
+msgid "Send request"
+msgstr ""
 
 #. js-lingui-id: eus61c
 #: src/modules/settings/experience/components/BrowserNotificationPermissionCard.tsx
@@ -28243,6 +28303,11 @@ msgstr "Կարգավորել {placeholderForEmptyCell}"
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionRow.tsx
 msgid "Set as default"
 msgstr "Սահմանել որպես լռելյայն"
+
+#. js-lingui-id: S43Y1A
+#: src/modules/settings/domains/components/SettingPublicDomainRowDropdownMenu.tsx
+msgid "Set as primary"
+msgstr ""
 
 #. js-lingui-id: ml98ku
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldMenuItem.tsx
@@ -28440,6 +28505,11 @@ msgstr "Ձև, գույն, դեմք"
 msgid "Share"
 msgstr "Կիսվել"
 
+#. js-lingui-id: ErsUGa
+#: src/modules/ai/constants/ActionToolApproveLabels.ts
+msgid "Share record"
+msgstr ""
+
 #. js-lingui-id: S1jlER
 #: src/modules/settings/privacy/components/SettingsPrivacySharingWithTwenty.tsx
 msgid "Share session replays and AI conversations to help us improve Twenty"
@@ -28469,12 +28539,6 @@ msgstr "Հավելվածների միջև համօգտագործվող հաշի�
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowConversationFields.tsx
 msgid "Shared by key, across runs"
 msgstr "Համօգտագործված ըստ բանալիի՝ գործարկումների միջև"
-
-#. js-lingui-id: 11KprE
-#: src/modules/ai-chat/threads/components/AiChatThreadLabelsField.tsx
-#: src/modules/ai-chat/threads/components/AiChatThreadLabelsField.tsx
-msgid "Shared conversation labels"
-msgstr "Համօգտագործված զրույցի պիտակներ"
 
 #. js-lingui-id: JTP6zD
 #: src/pages/settings/communications/SettingsWorkspaceCommunicationGroupChannelDetail.tsx
@@ -28592,6 +28656,16 @@ msgstr "Ցուցադրել բոլոր հավելվածները"
 #: src/modules/ui/field/display/components/PhonesDisplay.tsx
 msgid "Show all items"
 msgstr "Ցուցադրել բոլոր տարրերը"
+
+#. js-lingui-id: JeyNFl
+#: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
+msgid "Show all linked records"
+msgstr "Ցուցադրել բոլոր կապված գրառումները"
+
+#. js-lingui-id: t3igCu
+#: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
+msgid "Show all participants"
+msgstr "Ցուցադրել բոլոր մասնակիցներին"
 
 #. js-lingui-id: AgRM8y
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
@@ -28897,6 +28971,8 @@ msgstr "Հմտություններ"
 #: src/modules/ai-chat/tool-calls/components/AiChatFormCardContent.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionCard.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatTimePickerCard.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
 #: src/modules/onboarding/components/OnboardingSkipButton.tsx
 msgid "Skip"
 msgstr "Բաց թողնել"
@@ -29034,7 +29110,6 @@ msgid "Snooze until {snoozedUntilLabel}"
 msgstr "Հետաձգել մինչև {snoozedUntilLabel}"
 
 #. js-lingui-id: rz6s8e
-#: src/modules/inbox/components/AiChatThreadStatusField.tsx
 #: src/modules/inbox/constants/InboxChannelNavigationItems.ts
 #: src/modules/inbox/constants/InboxThreadPresetFilterLabels.ts
 msgid "Snoozed"
@@ -29293,6 +29368,7 @@ msgstr "Բաժանել բազմակի արժեքները"
 
 #. js-lingui-id: /xCSTz
 #: src/modules/inbox/constants/InboxLayoutOptions.ts
+#: src/modules/navigation/constants/OpenRecordInOptions.ts
 msgid "Split view"
 msgstr "Բաժանված տեսք"
 
@@ -29361,8 +29437,10 @@ msgid "Start a new Organization subscription."
 msgstr "Սկսեք Կազմակերպության նոր բաժանորդագրություն։"
 
 #. js-lingui-id: WAjFYI
+#: src/modules/object-record/record-field/ui/form-types/components/FormDateRangePicker.tsx
 #: src/modules/settings/admin-panel/health-status/maintenance-mode/components/SettingsAdminMaintenanceMode.tsx
 #: src/modules/settings/event-logs/components/EventLogFilters.tsx
+#: src/modules/ui/input/components/internal/date/components/DateRangePicker.tsx
 msgid "Start date"
 msgstr "Սկզբի ամսաթիվ"
 
@@ -29447,7 +29525,6 @@ msgstr "Վիճակագրություն"
 
 #. js-lingui-id: uAQUqI
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalRecordReview.tsx
-#: src/modules/inbox/components/AiChatThreadStatusField.tsx
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/log-console/constants/LogConsoleWebhookStatusColumn.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunsContent.tsx
@@ -29566,7 +29643,7 @@ msgstr "Պահպանել ամբողջական URL-ը կամ միայն տիրո�
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Store the value"
-msgstr ""
+msgstr "Պահպանել արժեքը"
 
 #. js-lingui-id: GGiaAW
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
@@ -31454,11 +31531,6 @@ msgstr "Այս գրառումը ջնջվել է"
 msgid "This record no longer exists or you cannot see it."
 msgstr "Այս գրառումն այլևս գոյություն չունի կամ դուք չեք կարող տեսնել այն։"
 
-#. js-lingui-id: TG0qsx
-#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
-msgid "This record will be deleted:"
-msgstr "Այս գրառումը կջնջվի:"
-
 #. js-lingui-id: BifDEA
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
 msgid "This role is assigned to these {roleTargetDisplayName}."
@@ -32497,11 +32569,6 @@ msgstr "Մուտքագրեք որևէ բան կամ սեղմեք / հրաման�
 msgid "Type anything..."
 msgstr "Մուտքագրեք ցանկացած բան..."
 
-#. js-lingui-id: SILT51
-#: src/modules/ai-chat/tool-calls/components/AiChatQuestionOtherOption.tsx
-msgid "Type your own answer here"
-msgstr "Այստեղ մուտքագրեք ձեր սեփական պատասխանը"
-
 #. js-lingui-id: CzFF8d
 #. placeholder {0}: record.type
 #: src/modules/settings/emailing-domains/utils/buildEmailingDomainAiSetupPrompt.ts
@@ -32633,11 +32700,6 @@ msgstr "Անսպասելի \"{token}\""
 msgid "Unexpected error in cron expression parsing"
 msgstr "Cron արտահայտության վերլուծման անսպասելի սխալ"
 
-#. js-lingui-id: 6Y7jUZ
-#: src/modules/inbox/components/AiChatThreadFollowersField.tsx
-msgid "Unfollow for me"
-msgstr "Դադարեցնել հետևելը ինձ համար"
-
 #. js-lingui-id: fo0VXg
 #: src/modules/settings/application-monitoring/constants/ApplicationLogSourceLabels.ts
 #: src/modules/settings/applications/components/SettingsApplicationUninstallButton.tsx
@@ -32758,6 +32820,7 @@ msgstr "Անհայտ սխալ"
 
 #. js-lingui-id: IU3aCs
 #: src/modules/ai-chat/hooks/useGetBrowsingContext.ts
+#: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterFieldSelect.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/utils/getRowLevelPermissionRuleLabel.ts
 msgid "Unknown field"
 msgstr "Անհայտ դաշտ"
@@ -33106,6 +33169,7 @@ msgid "update"
 msgstr "թարմացնել"
 
 #. js-lingui-id: EkH9pt
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
 #: src/modules/information-banner/components/billing/InformationBannerBillingSubscriptionPaused.tsx
 #: src/modules/settings/applications/components/SettingsApplicationsTableApplicationRow.tsx
 #: src/modules/settings/applications/components/SettingsApplicationStatusCell.tsx
@@ -33230,7 +33294,7 @@ msgstr "Թարմացված դաշտեր"
 #. js-lingui-id: FTaApt
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Updated in the background; other formulas can read it"
-msgstr ""
+msgstr "Թարմացվում է հետին պլանում. այլ բանաձևերը կարող են այն կարդալ"
 
 #. js-lingui-id: xuCD/Q
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
@@ -33904,6 +33968,11 @@ msgstr "Արժեքներ"
 #: src/modules/log-console/constants/LogConsoleRecordActions.ts
 msgid "Values before deletion"
 msgstr "Ջնջումից առաջ եղած արժեքներ"
+
+#. js-lingui-id: dpc0qG
+#: src/modules/log-console/constants/LogConsoleSources.tsx
+msgid "Variable"
+msgstr ""
 
 #. js-lingui-id: M9lOpp
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
@@ -34791,7 +34860,7 @@ msgstr "Երբ բանալին կդեակտիվացվի"
 #. js-lingui-id: Ouvq7a
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "When the value of this formula is computed"
-msgstr ""
+msgstr "Երբ է հաշվարկվում այս բանաձևի արժեքը"
 
 #. js-lingui-id: kKHjOh
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
@@ -35237,8 +35306,7 @@ msgid "Workspace logo upload failed"
 msgstr "Աշխատատարածքի լոգոյի վերբեռնումը ձախողվեց"
 
 #. js-lingui-id: CbGxon
-#: src/modules/conditional-availability/filter-builder/components/__stories__/ConditionalAvailabilityFilterBuilder.stories.tsx
-#: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.tsx
+#: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
 #: src/modules/settings/roles/components/SettingsRolesTableRow.tsx
 msgid "Workspace member"
@@ -35722,11 +35790,6 @@ msgstr "Ձեր մշակիչը ստանում է այս օբյեկտը։ \"body\"
 msgid "Your handler receives this object. The body is empty because GET requests carry no payload."
 msgstr "Ձեր մշակիչը ստանում է այս օբյեկտը։ \"body\"-ն դատարկ է, քանի որ GET հարցումները բեռ (payload) չեն փոխանցում։"
 
-#. js-lingui-id: HCqgJ0
-#: src/modules/inbox/components/AiChatThreadStatusField.tsx
-msgid "Your inbox"
-msgstr "Ձեր մուտքային արկղը"
-
 #. js-lingui-id: RVi4Cv
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesAppsSection.tsx
 msgid "Your installed apps could not be loaded. Check your connection and try again."
@@ -35761,6 +35824,11 @@ msgstr "Ձեր մյուս իրադարձությունները"
 #: src/modules/ai-chat/usage/components/AiChatContextUsageButton.tsx
 msgid "Your own AI usage, separate from the workspace credits"
 msgstr "Ձեր սեփական AI օգտագործումը՝ աշխատանքային տարածքի կրեդիտներից առանձին"
+
+#. js-lingui-id: nFRjch
+#: src/modules/ai-chat/tool-calls/components/AiChatQuestionOtherOption.tsx
+msgid "Your own response"
+msgstr ""
 
 #. js-lingui-id: 8mfOAZ
 #: src/modules/settings/billing/components/AddPaymentMethodForm.tsx

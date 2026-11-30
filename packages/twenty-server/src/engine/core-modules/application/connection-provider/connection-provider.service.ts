@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 
 import { type ConnectionProviderScope } from 'twenty-shared/application';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
-import { In, IsNull, Not, Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 
 import { ApplicationRegistrationVariableEntity } from 'src/engine/core-modules/application/application-registration-variable/application-registration-variable.entity';
 import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
@@ -194,21 +194,6 @@ export class ConnectionProviderService {
   }): Promise<ConnectionProviderEntity | null> {
     return this.connectionProviderRepository.findOne(workspaceId, {
       where: { applicationId, name },
-    });
-  }
-
-  async findManyWithConnectionCheckByApplication({
-    applicationId,
-    workspaceId,
-  }: {
-    applicationId: string;
-    workspaceId: string;
-  }): Promise<ConnectionProviderEntity[]> {
-    return this.connectionProviderRepository.find(workspaceId, {
-      where: {
-        applicationId,
-        checkConnectionLogicFunctionUniversalIdentifier: Not(IsNull()),
-      },
     });
   }
 

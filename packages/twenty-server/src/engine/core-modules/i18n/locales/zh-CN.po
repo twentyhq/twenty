@@ -1374,6 +1374,11 @@ msgstr "带有此名称的代理已存在"
 msgid "An agent with this name already exists."
 msgstr "带有此名称的代理已存在."
 
+#. js-lingui-id: 6KvzX5
+#: src/engine/core-modules/application/utils/to-allowed-outbound-hosts-or-throw.util.ts
+msgid "An application can declare up to {MAX_ALLOWED_OUTBOUND_HOSTS} allowed outbound hosts"
+msgstr ""
+
 #. js-lingui-id: uU52TI
 #: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
 msgid "An application can only start its own workflows."
@@ -8616,6 +8621,12 @@ msgctxt "fieldMetadata.description"
 msgid "Link position"
 msgstr "链接位置"
 
+#. js-lingui-id: R/RFcj
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Link to record"
+msgstr "链接到记录"
+
 #. js-lingui-id: sAG9OB
 #: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
 msgctxt "timelineActivityType.label"
@@ -9643,6 +9654,12 @@ msgstr "多态关联字段必须具有 morph ID"
 msgid "Move this channel's chats to another channel before deleting it."
 msgstr "删除此渠道前，请先将其聊天移至其他渠道。"
 
+#. js-lingui-id: jlx4jc
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Move to channel"
+msgstr "移动到频道"
+
 #. js-lingui-id: Wu/pkS
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-enum-flat-field-metadata.util.ts
 msgid "Multi-select field default value must be an array"
@@ -10511,6 +10528,11 @@ msgstr "只有已计划或正在发送的营销活动可以取消。"
 msgid "Only a server administrator can manage recovery codes for this member."
 msgstr "只有服务器管理员才能管理该成员的恢复代码。"
 
+#. js-lingui-id: IaMNjk
+#: src/engine/core-modules/public-domain/public-domain.exception.ts
+msgid "Only a validated custom domain can be primary."
+msgstr ""
+
 #. js-lingui-id: VBcVkv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
 msgid "Only added columns can filter, sort or limit related records"
@@ -10888,7 +10910,7 @@ msgstr "其他错误"
 #. js-lingui-id: JbkGnr
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Other formulas read this one, so it must stay stored: {readingFormulaFieldNamesText}"
-msgstr ""
+msgstr "其他公式会读取此公式，因此它必须保持存储状态：{readingFormulaFieldNamesText}"
 
 #. js-lingui-id: qxvgIJ
 #: src/engine/core-modules/application/application.service.ts
@@ -14815,7 +14837,7 @@ msgstr "此营销活动发送到的列表"
 #. js-lingui-id: YCdyu+
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "The logic function that checks the connection was not found."
-msgstr ""
+msgstr "未找到用于检查连接的逻辑函数。"
 
 #. js-lingui-id: pSAncm
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
@@ -16217,6 +16239,11 @@ msgstr "该应用程序的此版本已在此工作区中安装。"
 msgid "This view type is not available on this object"
 msgstr "此对象上不提供此视图类型"
 
+#. js-lingui-id: 354vst
+#: src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service.ts
+msgid "This widget can only be added to record pages of objects it applies to."
+msgstr ""
+
 #. js-lingui-id: 2s7ieZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts
 msgid "This workflow already exists"
@@ -16947,7 +16974,7 @@ msgstr "未知的已禁用对象权限操作"
 #. js-lingui-id: YCrqll
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Unknown formula evaluation: use QUERY_TIME or STORED"
-msgstr ""
+msgstr "未知的公式求值方式：请使用 QUERY_TIME 或 STORED"
 
 #. js-lingui-id: of4ZuG
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts

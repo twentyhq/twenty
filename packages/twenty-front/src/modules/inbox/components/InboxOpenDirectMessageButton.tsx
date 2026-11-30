@@ -14,13 +14,21 @@ import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomState
 import { OpenDirectMessageDocument } from '~/generated-metadata/graphql';
 import { filterBySearchQuery } from '~/utils/filterBySearchQuery';
 
-export const InboxOpenDirectMessageButton = () => {
+type InboxOpenDirectMessageButtonProps = {
+  shouldOpenInFullPage?: boolean;
+};
+
+export const InboxOpenDirectMessageButton = ({
+  shouldOpenInFullPage = true,
+}: InboxOpenDirectMessageButtonProps) => {
   const apolloClient = useApolloClient();
   const { enqueueToast } = useToast();
   const { loadAiChatThread } = useLoadAiChatThread();
-  const { handleThreadClick } = useAiChatThreadClick({
-    shouldOpenInFullPage: true,
-  });
+  const { handleThreadClick } = useAiChatThreadClick(
+    shouldOpenInFullPage
+      ? { shouldOpenInFullPage: true }
+      : { resetNavigationStack: true },
+  );
   const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
   const currentWorkspaceMembers = useAtomStateValue(
     currentWorkspaceMembersState,

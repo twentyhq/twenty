@@ -15,6 +15,7 @@ const buildFlatApplication = (
   billing: {},
   grantedCapabilities: [],
   grantedIframeMediaPermissions: [],
+  allowedOutboundHosts: null,
   packageJsonChecksum: 'package-json-checksum',
   yarnLockChecksum: 'yarn-lock-checksum',
   ...overrides,
@@ -105,5 +106,16 @@ describe('fromFlatApplicationToApplicationManifest', () => {
         universalIdentifier: 'uninstall-logic-function-universal-identifier',
       },
     });
+  });
+
+  it('should keep the allowed outbound hosts', () => {
+    expect(
+      fromFlatApplicationToApplicationManifest({
+        flatApplication: buildFlatApplication({
+          allowedOutboundHosts: ['us-west-2.recall.ai'],
+        }),
+        defaultRoleUniversalIdentifier: ROLE_UID,
+      }).allowedOutboundHosts,
+    ).toEqual(['us-west-2.recall.ai']);
   });
 });

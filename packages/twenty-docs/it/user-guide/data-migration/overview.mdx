@@ -27,8 +27,8 @@ Puoi importare dati per qualsiasi oggetto utilizzando file CSV, XLSX o XLS. Ogni
 ### Passaggi
 
 1. Vai all'oggetto in cui vuoi importare i dati
-2. Fai clic sull'icona **⋮** in alto a destra (questo è il Menu comandi) e fai clic su **Importa record**
-3. Scarica il file modello per assicurarti che i dati siano nel formato previsto
+2. Fai clic sull'icona **⋮** in alto a destra (questo è il Menu Comandi) e fai clic su **Importa [Oggetto]** (ad esempio, **Importa Persone**)
+3. Fai clic su **Scarica esempio** per ottenere un file nel formato previsto
 4. Carica il tuo file CSV formattato
 5. Abbina le tue colonne ai campi di Twenty
 6. Esamina gli errori (evidenziati in giallo) e correggili, modificando direttamente nell'interfaccia utente (UI)
@@ -36,9 +36,9 @@ Puoi importare dati per qualsiasi oggetto utilizzando file CSV, XLSX o XLS. Ogni
 
 ### Importare le relazioni tra oggetti
 
-Puoi importare le relazioni tra oggetti utilizzando la funzione di importazione CSV. Devi fare riferimento all'oggetto correlato utilizzando un campo univoco di tale oggetto: l'`id`, l'`email` per Persone e Membri dello spazio di lavoro, il `domain` per le aziende, qualsiasi altro campo impostato come univoco nel modello dati per qualsiasi altro oggetto.
+Puoi importare le relazioni tra oggetti utilizzando la funzione di importazione CSV. Devi fare riferimento all'oggetto correlato utilizzando un campo univoco di questo oggetto: l'`id`, l'email principale per le Persone, l'email dell'utente per i Membri dello spazio di lavoro, il nome di dominio per le Aziende, qualsiasi altro campo impostato come univoco nel modello di dati per qualsiasi altro oggetto.
 
-<Note>**I record eliminati influiscono sull'unicità.** I record eliminati in modo non definitivo (visibili nel Menu comandi → Vedi record eliminati) sono inclusi nei controlli di unicità. Se importi un record con lo stesso valore univoco di un record eliminato, il record eliminato verrà ripristinato.</Note>
+<Note>**I record eliminati contribuiscono all'unicità.** I record eliminati in modo non definitivo (visibili in Menu Comandi → Vedi [Oggetto] eliminati) sono inclusi nei controlli di unicità. Se importi un record con lo stesso valore univoco di un record eliminato, il record eliminato verrà ripristinato.</Note>
 
 <Warning>
 **L'ordine di importazione è importante!**
@@ -67,7 +67,7 @@ Esporta i dati del tuo spazio di lavoro per backup, reportistica o migrazione.
 
 <Note>**Vengono esportate solo le colonne visibili.** Il file CSV conterrà solo le colonne visualizzate nella vista corrente. Aggiungi o nascondi colonne prima dell'esportazione per controllare quali dati includere.</Note>
 
-<Note>**Limiti di esportazione**: fino a 20.000 record per esportazione.</Note>
+<Note>**Limiti di esportazione**: un'esportazione si interrompe se il file supera 1 GB o se la generazione richiede più di un'ora.</Note>
 
 ## Permessi
 

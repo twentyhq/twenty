@@ -202,7 +202,9 @@ Content-Security-Policy: sandbox allow-scripts allow-forms allow-popups allow-po
 | نطاق وظائف مساحة العمل (`https://\<workspace>.withtwenty.com` على Twenty Cloud) | الكل               | نعم   |
 | نطاق مخصص تم التحقق منه لتطبيقك                                                                  | الكل               | لا    |
 
-ينتمي النطاق المخصص إلى تطبيق واحد. سجّله في **Settings → Applications → your application → Custom Domain**، وأضف سجلات DNS المعروضة هناك وانتظر حتى يتم التحقق منه. منذ ذلك الحين، يشير `TWENTY_FUNCTIONS_URL` إليه (إلى أقدم نطاق تم التحقق منه عند وجود عدة نطاقات)، لذا تستخدم الروابط التي أُنشئت باستخدام `RestApiClient` أو `resolveUrl` ذلك النطاق.
+ينتمي النطاق المخصص إلى تطبيق واحد. سجّله في **Settings → Applications → your application → Custom Domain**، وأضف سجلات DNS المعروضة هناك وانتظر حتى يتم التحقق منه. منذ ذلك الحين، يشير `TWENTY_FUNCTIONS_URL` إليه، لذا تستخدم الروابط المنشأة باستخدام `RestApiClient` أو `resolveUrl` ذلك النطاق.
+
+يمكن أن يحتوي التطبيق على عدة نطاقات مخصصة، وجميعها تخدم مساراته. يستخدم `TWENTY_FUNCTIONS_URL` النطاق المعلَّم بأنه **أساسي**: اختره باستخدام **تعيين كأساسي** في قائمة النطاق. إلى أن تختار واحدًا، يُستخدم أقدم نطاق تم التحقق منه.
 
 <Note>
   يتم التحقق من النطاقات المخصصة عبر Cloudflare. على مثيل دون
@@ -1262,11 +1264,11 @@ console.log(uploadedFile);
 // { id: '...', path: '...', size: 12345, createdAt: '...', url: 'https://...' }
 ```
 
-| المعلمة                            | النوع    | الوصف                                              |
-| ---------------------------------- | -------- | -------------------------------------------------- |
-| `fileBuffer`                       | `Buffer` | المحتوى الخام للملف                                |
-| `filename`                         | `string` | اسم الملف (يُستخدم للتخزين والعرض)                 |
-| `fieldMetadataUniversalIdentifier` | `string` | قيمة `universalIdentifier` لحقل نوع الملف في كائنك |
+| المعلمة                            | النوع        | الوصف                                              |
+| ---------------------------------- | ------------ | -------------------------------------------------- |
+| `fileBuffer`                       | `Buffer`     | المحتوى الخام للملف                                |
+| `filename`                         | `string`     | اسم الملف (يُستخدم للتخزين والعرض)                 |
+| `fieldMetadataUniversalIdentifier` | `سلسلة نصية` | قيمة `universalIdentifier` لحقل نوع الملف في كائنك |
 
 النقاط الرئيسية:
 

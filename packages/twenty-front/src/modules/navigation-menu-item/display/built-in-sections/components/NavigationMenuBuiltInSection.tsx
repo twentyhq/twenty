@@ -6,6 +6,7 @@ import { NavigationDrawerInboxChannelsSection } from '@/inbox/components/Navigat
 import { NavigationDrawerInboxTriageSection } from '@/inbox/components/NavigationDrawerInboxTriageSection';
 import { NAVIGATION_MENU_BUILT_IN_SECTIONS } from '@/navigation-menu-item/common/constants/NavigationMenuBuiltInSections';
 import { NavigationMenuAiAgentsSection } from '@/navigation-menu-item/display/built-in-sections/components/NavigationMenuAiAgentsSection';
+import { NavigationMenuAiChatDirectMessagesSection } from '@/navigation-menu-item/display/built-in-sections/components/NavigationMenuAiChatDirectMessagesSection';
 import { NavigationMenuAiChatFavoritesSection } from '@/navigation-menu-item/display/built-in-sections/components/NavigationMenuAiChatFavoritesSection';
 import { NavigationMenuAiChatRecentsSection } from '@/navigation-menu-item/display/built-in-sections/components/NavigationMenuAiChatRecentsSection';
 import { FavoritesSectionDispatcher } from '@/navigation-menu-item/display/sections/favorites/components/FavoritesSectionDispatcher';
@@ -71,6 +72,13 @@ export const NavigationMenuBuiltInSection = ({
     case 'aiChatChannels':
       return (
         <NavigationDrawerInboxChannelsSection
+          visibleItemLimit={section.visibleItemLimit}
+          headerAction={headerAction}
+        />
+      );
+    case 'aiChatDirectMessages':
+      return (
+        <NavigationMenuAiChatDirectMessagesSection
           visibleItemLimit={section.visibleItemLimit}
           headerAction={headerAction}
         />

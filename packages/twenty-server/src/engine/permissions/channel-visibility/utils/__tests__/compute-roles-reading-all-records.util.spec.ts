@@ -1,6 +1,6 @@
-import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
+import { ADMIN_ROLE_UNIVERSAL_IDENTIFIER } from 'src/engine/metadata-modules/role/constants/admin-role-universal-identifier.constant';
 import { computeRolesReadingAllRecords } from 'src/engine/permissions/channel-visibility/utils/compute-roles-reading-all-records.util';
-import { STANDARD_ROLE } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-role.constant';
+import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
 
 const OBJECT_METADATA_ID = 'object-metadata-id';
 
@@ -44,7 +44,7 @@ const buildRolesPermissions = (
 
 const ADMIN_ROLE = buildRole({
   id: 'admin',
-  universalIdentifier: STANDARD_ROLE.admin.universalIdentifier,
+  universalIdentifier: ADMIN_ROLE_UNIVERSAL_IDENTIFIER,
 });
 
 describe('computeRolesReadingAllRecords', () => {

@@ -1,11 +1,13 @@
 import { Injectable } from '@nestjs/common';
 
 import { FieldMetadataType } from 'twenty-shared/types';
+import { isNonEmptyArray } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
 import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/interfaces/workspace-migration-runner-action-handler-service.interface';
 
 import { enrichRecordTableSchemaWithIsPrivate } from 'src/engine/permissions/private-record/utils/enrich-record-table-schema-with-is-private.util';
+import { getDeferrableRecordPermissionIndexDefinitions } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/get-deferrable-record-permission-index-definitions.util';
 import { enrichAccessGroupTableSchema } from 'src/engine/permissions/access-group/utils/enrich-access-group-table-schema.util';
 import { enrichRecordTableSchemaWithAccessGroupIds } from 'src/engine/permissions/access-group/utils/enrich-record-table-schema-with-access-group-ids.util';
 import { ALL_METADATA_ENTITY_BY_METADATA_NAME } from 'src/engine/metadata-modules/flat-entity/constant/all-metadata-entity-by-metadata-name.constant';
@@ -204,6 +206,10 @@ export class CreateObjectActionHandlerService extends WorkspaceMigrationRunnerAc
     });
 
     for (const index of tableSchema.indexDefinitions) {
+      if (!index.isUnique) {
+        continue;
+      }
+
       await this.workspaceSchemaManagerService.indexManager.createIndex({
         queryRunner,
         schemaName,
@@ -211,5 +217,24 @@ export class CreateObjectActionHandlerService extends WorkspaceMigrationRunnerAc
         index,
       });
     }
+  }
+
+  protected override getDeferredOperation({
+    flatAction: { flatEntity: flatObjectMetadata },
+  }: WorkspaceMigrationActionRunnerContext<FlatCreateObjectAction>) {
+    if (
+      !isNonEmptyArray(
+        getDeferrableRecordPermissionIndexDefinitions({
+          objectMetadata: flatObjectMetadata,
+        }),
+      )
+    ) {
+      return undefined;
+    }
+
+    return {
+      name: 'build_recordPermissionIndexes' as const,
+      payload: { objectMetadataId: flatObjectMetadata.id },
+    };
   }
 }

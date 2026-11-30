@@ -35,7 +35,9 @@ member a direct message comes from.
    app settings removes it. Members with the roles permission can disconnect
    any account there.
 
-A connection link works once and expires after 10 minutes.
+A connection link works once and expires after 10 minutes. A Telegram account
+connects to one member at a time: to move it to another member, send
+`/disconnect` first.
 
 ## Heads up
 
