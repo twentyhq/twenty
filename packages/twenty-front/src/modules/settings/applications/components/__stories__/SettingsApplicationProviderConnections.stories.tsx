@@ -8,11 +8,13 @@ import { ComponentWithRouterDecorator } from '~/testing/decorators/ComponentWith
 import { ToastDecorator } from '~/testing/decorators/ToastDecorator';
 import {
   ApplicationHealthStatus,
-  type RunConnectionChecksMutation,
-  type RunConnectionChecksMutationVariables,
+  type ConnectionChecksQuery,
+  type ConnectionChecksQueryVariables,
 } from '~/generated-metadata/graphql';
 
 const APPLICATION_ID = '20202020-6a7b-4c3d-8e4f-000000000101';
+const CONNECTION_PROVIDER_ID = '20202020-6a7b-4c3d-8e4f-000000000102';
+const UNCHECKED_CONNECTION_PROVIDER_ID = '20202020-6a7b-4c3d-8e4f-000000000103';
 const INSTALL_URL = 'https://github.com/apps/twenty/installations/new';
 
 const buildConnection = ({
@@ -34,7 +36,7 @@ const buildConnection = ({
   handleAliases: null,
   lastSignedInAt: null,
   userWorkspaceId: '20202020-9e3b-46d4-a556-88b9ddc2b035',
-  connectionProviderId: '20202020-6a7b-4c3d-8e4f-000000000102',
+  connectionProviderId: CONNECTION_PROVIDER_ID,
   applicationId: APPLICATION_ID,
   scope: 'USER',
   lastCredentialsRefreshedAt: null,
@@ -60,7 +62,7 @@ const HEALTHY_CONNECTION = buildConnection({
 
 const CHECK_RESULT_BY_CONNECTION_ID: Record<
   string,
-  RunConnectionChecksMutation['runConnectionChecks'][number]['result']
+  ConnectionChecksQuery['connectionChecks'][number]['result']
 > = {
   [NOT_INSTALLED_CONNECTION.id]: {
     __typename: 'ApplicationHealthCheckResult',
@@ -89,7 +91,7 @@ const CHECK_RESULT_BY_CONNECTION_ID: Record<
   },
 };
 
-const runConnectionChecksRequest = fn();
+const connectionChecksRequest = fn();
 
 const meta: Meta<typeof SettingsApplicationProviderConnections> = {
   title: 'Modules/Settings/Applications/SettingsApplicationProviderConnections',
@@ -98,6 +100,7 @@ const meta: Meta<typeof SettingsApplicationProviderConnections> = {
   args: {
     applicationId: APPLICATION_ID,
     connectionProvider: {
+      id: CONNECTION_PROVIDER_ID,
       name: 'github-user',
       type: 'oauth',
       displayName: 'GitHub',
@@ -117,24 +120,24 @@ const meta: Meta<typeof SettingsApplicationProviderConnections> = {
   parameters: {
     msw: {
       handlers: [
-        graphql.mutation<
-          RunConnectionChecksMutation,
-          RunConnectionChecksMutationVariables
-        >('RunConnectionChecks', () => {
-          runConnectionChecksRequest();
+        graphql.query<ConnectionChecksQuery, ConnectionChecksQueryVariables>(
+          'ConnectionChecks',
+          () => {
+            connectionChecksRequest();
 
-          return HttpResponse.json({
-            data: {
-              runConnectionChecks: Object.entries(
-                CHECK_RESULT_BY_CONNECTION_ID,
-              ).map(([connectedAccountId, result]) => ({
-                __typename: 'ConnectionCheckResult' as const,
-                connectedAccountId,
-                result,
-              })),
-            },
-          });
-        }),
+            return HttpResponse.json({
+              data: {
+                connectionChecks: Object.entries(
+                  CHECK_RESULT_BY_CONNECTION_ID,
+                ).map(([connectedAccountId, result]) => ({
+                  __typename: 'ConnectionCheckResult' as const,
+                  connectedAccountId,
+                  result,
+                })),
+              },
+            });
+          },
+        ),
       ],
     },
   },
@@ -144,21 +147,36 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const WithConnectionChecks: Story = {
+export const WithSeveralFailingConnections: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    expect(
+      await canvas.findByText('2 GitHub connections need action'),
+    ).toBeVisible();
+    expect(await canvas.findByText('not-installed and revoked')).toBeVisible();
+    expect(
+      canvas.queryByRole('button', { name: 'Install on GitHub' }),
+    ).not.toBeInTheDocument();
+    expect(await canvas.findAllByText('Action needed')).toHaveLength(2);
+    expect(await canvas.findByText('Connected')).toBeVisible();
+  },
+};
+
+export const WithOneFailingConnection: Story = {
+  args: {
+    connections: [NOT_INSTALLED_CONNECTION, HEALTHY_CONNECTION],
+  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const openWindow = spyOn(window, 'open').mockReturnValue(null);
 
     expect(
       await canvas.findByText(
-        'GitHub is not installed on any of your accounts',
+        'not-installed: GitHub is not installed on any of your accounts',
       ),
     ).toBeVisible();
-    expect(
-      await canvas.findByText('Your organization revoked access to GitHub'),
-    ).toBeVisible();
-    expect(await canvas.findAllByText('Action needed')).toHaveLength(2);
-    expect(await canvas.findByText('Connected')).toBeVisible();
+    expect(await canvas.findAllByText('Action needed')).toHaveLength(1);
 
     await userEvent.click(
       await canvas.findByRole('button', { name: 'Install on GitHub' }),
@@ -170,14 +188,14 @@ export const WithConnectionChecks: Story = {
       'noopener,noreferrer',
     );
 
-    const checksBeforeCheckAgain = runConnectionChecksRequest.mock.calls.length;
+    const checksBeforeCheckAgain = connectionChecksRequest.mock.calls.length;
 
     await userEvent.click(
       await canvas.findByRole('button', { name: 'Check again' }),
     );
 
     await waitFor(() =>
-      expect(runConnectionChecksRequest.mock.calls.length).toBe(
+      expect(connectionChecksRequest.mock.calls.length).toBe(
         checksBeforeCheckAgain + 1,
       ),
     );
@@ -192,12 +210,21 @@ export const WithConnectionChecks: Story = {
 export const WithoutConnectionCheck: Story = {
   args: {
     connectionProvider: {
+      id: UNCHECKED_CONNECTION_PROVIDER_ID,
       name: 'github-user',
       type: 'oauth',
       displayName: 'GitHub',
       logoUrl: null,
       hasConnectionCheck: false,
     },
+    connections: [
+      NOT_INSTALLED_CONNECTION,
+      REVOKED_CONNECTION,
+      HEALTHY_CONNECTION,
+    ].map((connection) => ({
+      ...connection,
+      connectionProviderId: UNCHECKED_CONNECTION_PROVIDER_ID,
+    })),
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

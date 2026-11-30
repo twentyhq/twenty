@@ -133,6 +133,7 @@ export const LOG_CONSOLE_SOURCES: LogConsoleSource[] = [
           'AuthSession',
           'Impersonation',
           'ServerAdminAccessChanged',
+          'ApplicationRegistrationVariableUpdated',
           'User Signup',
           'Custom Domain Activated',
           'Custom Domain Deactivated',
@@ -166,7 +167,14 @@ export const LOG_CONSOLE_SOURCES: LogConsoleSource[] = [
         ),
       },
     ],
-    idFields: [{ label: msg`User ID`, getId: (entry) => entry.userId }],
+    idFields: [
+      { label: msg`User ID`, getId: (entry) => entry.userId },
+      { label: msg`Variable`, getId: (entry) => entry.properties?.key },
+      {
+        label: msg`App registration ID`,
+        getId: (entry) => entry.properties?.applicationRegistrationId,
+      },
+    ],
     getSeverity: (entry) => getLogConsoleSecurityEvent(entry)?.severity,
     getDetailTitle: (entry) => {
       const securityEvent = getLogConsoleSecurityEvent(entry);

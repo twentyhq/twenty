@@ -24,13 +24,13 @@ npx nx run twenty-server:start
 ### Lint
 
 ```
-npx nx run twenty-server:lint # pass --fix to fix lint errors
+npx nx run twenty-server:lint # pass --configuration=fix to fix lint errors
 ```
 
 ### Test
 
 ```
-npx nx run twenty-server:test:unit          # run unit tests
+npx nx run twenty-server:test               # run unit tests
 npx nx run twenty-server:test:integration   # run integration tests
 ```
 
@@ -49,7 +49,7 @@ npx nx run twenty-server:database:reset
 #### Pentru obiectele din schematizările de Bază/Metadate (TypeORM)
 
 ```bash
-npx nx run twenty-server:database:migrate:generate
+npx nx run twenty-server:database:migrate:generate --name <name> --type <fast|slow>
 ```
 
 ## Tehnologii Utilizate

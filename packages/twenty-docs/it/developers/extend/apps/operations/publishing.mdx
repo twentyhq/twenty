@@ -81,7 +81,7 @@ L'opzione esplicita `--remote production` seleziona la connessione salvata sopra
 Le app in formato tarball non sono elencate nel marketplace pubblico, quindi altri spazi di lavoro sullo stesso server non le troveranno navigando. Per condividere un'app distribuita:
 
 1. Vai a **Impostazioni > Sviluppatori > App** e apri la tua app in **Le mie app**
-2. Nella scheda **Distribuzione**, fai clic su **Copia link di condivisione**
+2. Nella scheda **Distribuzione** fare clic su **Copia link di condivisione**
 3. Condividi questo link con utenti su altri spazi di lavoro — li porterà direttamente alla pagina di installazione dell'app
 
 Il link di condivisione utilizza l'URL di base del server (senza alcun sottodominio dello spazio di lavoro) così funziona per qualsiasi spazio di lavoro sul server.
@@ -94,7 +94,7 @@ Per rilasciare un aggiornamento:
 
 1. Incrementa il campo `version` nel tuo `package.json` (ad es. `1.2.3` → `1.2.4`, `1.3.0` o `2.0.0`).
 2. Esegui `twenty app publish --private --remote production`
-3. Gli spazi di lavoro che hanno installato l'app e abilitato l'aggiornamento automatico (nella scheda Generale dell'app) vengono aggiornati automaticamente in secondo piano; gli altri vedranno l'aggiornamento disponibile nelle loro impostazioni
+3. I workspace che hanno l'app installata e l'aggiornamento automatico abilitato per esso (nella scheda Panoramica dell'app) vengono aggiornati automaticamente in background; gli altri vedranno l'aggiornamento disponibile nelle loro impostazioni
 
 <Note>
   I tag di pre-release funzionano come previsto: incrementare `1.0.0-rc.1` → `1.0.0-rc.2` è
@@ -264,7 +264,7 @@ export default defineApplication({
 });
 ```
 
-Vedi l'[accordion defineApplication](/it/developers/extend/apps/config/application#marketplace-metadata) nella pagina Building Apps per l'elenco completo dei campi del marketplace (`author`, `category`, `aboutDescription`, `websiteUrl`, `termsUrl`, ecc.).
+Vedere [Application Config](/it/developers/extend/apps/config/application#marketplace-metadata) per l'elenco completo dei campi di mercato (`author`, `category`, `websiteUrl`, `termsUrl`, ecc.).
 
 #### Dimensioni consigliate delle immagini della galleria
 
@@ -301,7 +301,7 @@ La CLI standalone non dispone di un comando di sincronizzazione del catalogo. At
 I metadati mostrati nel marketplace provengono dalla configurazione di `defineApplication()` — vedi [Metadati del marketplace](#marketplace-metadata) sopra.
 
 <Note>
-Se la tua app non definisce un `aboutDescription` in `defineApplication()`, il marketplace userà automaticamente il `README.md` del tuo pacchetto su npm come contenuto della pagina Informazioni. Questo significa che puoi mantenere un unico README sia per npm sia per il marketplace di Twenty. Se desideri una descrizione diversa nel marketplace, imposta esplicitamente `aboutDescription`.
+Il marketplace della pagina mostra il file `README.md`: la build lo copia nel manifesto come `aboutDescription`, che non è un'opzione `defineApplication()`. Ciò significa che si mantiene un singolo README sia per il npm che per il mercato Venti.
 
 La scheda Informazioni visualizza solo testo Markdown. Le immagini non vengono visualizzate, sia che utilizzino la sintassi Markdown sia i tag `<img>`, e l'HTML non elaborato, come badge o blocchi `\<div align="center">`, viene mostrato come testo semplice.
 
@@ -389,7 +389,7 @@ Se riscontri problemi nel rivendicare la tua app, contattaci su [Discord](https:
 
 Ogni app elencata nel marketplace ha superato la revisione di sicurezza e qualità di Twenty. Un'app appena pubblicata resta non elencata finché non supera la [revisione del marketplace](/it/developers/extend/apps/operations/marketplace-review); rivendicarla ne stabilisce la proprietà, ma non la inserisce nell'elenco.
 
-Un'app non elencata può comunque essere installata. In **Impostazioni > Applicazioni > Marketplace**, apri il filtro e attiva **Mostra app non elencate**, oppure condividi la pagina di installazione diretta dell'app usando **Le mie app > la tua app > Distribuzione > Copia link di condivisione**. Gli spazi di lavoro visualizzano un avviso che indica che l'app non è stata revisionata da Twenty.
+Un'app non elencata può comunque essere installata. In **Impostazioni > Applicazioni > Marketplace**, apri il filtro e attiva **Mostra le app non elencate**, o condividi la pagina di installazione diretta dell'app usando **Le mie applicazioni > la tua app > Distribuzione > Copia link di condivisione**. Gli spazi di lavoro visualizzano un avviso che indica che l'app non è stata revisionata da Twenty.
 
 Se la tua app è elencata ma non è ancora presente nel marketplace, verifica che la sincronizzazione del catalogo sia stata completata, che tutte le variabili del server richieste siano compilate e che qualsiasi configurazione delle route del server sia completata.
 
@@ -397,7 +397,7 @@ Se la tua app è elencata ma non è ancora presente nel marketplace, verifica ch
 
 Una volta che un'app è stata pubblicata (npm) o distribuita (tarball), gli spazi di lavoro possono installarla tramite l'interfaccia utente.
 
-Vai alla pagina **Impostazioni > Applicazioni** in Twenty, dove è possibile sfogliare e installare sia le app del marketplace sia quelle distribuite tramite tarball.
+Vai alla pagina **Impostazioni > Applicazioni** in Twenty, dove sia il marketplace che le app tarball distribuite possono essere esplorate e installate.
 
 {/* TODO: add screenshot of the UI when the app is registered */}
 

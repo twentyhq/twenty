@@ -79,7 +79,7 @@ Inside Iterator, use `{{iterator.currentItem}}` to access the current record:
 | `{{iterator.currentItem.id}}` | Record ID |
 | `{{iterator.currentItem.email}}` | Email field |
 | `{{iterator.currentItem.company.name}}` | Related company name |
-| `{{iterator.index}}` | Current position in array (0-based) |
+| `{{iterator.currentItemIndex}}` | Current position in array (0-based) |
 
 In the variable picker, you can either drill into a specific field of the current item, or pick **Use the whole item** to reference the entire current item (`{{iterator.currentItem}}`). Selecting the whole item is handy when you want to pass a full record straight into a downstream step rather than rebuilding it field by field.
 
@@ -128,7 +128,7 @@ In the variable picker, you can either drill into a specific field of the curren
 
 ## Troubleshooting
 
-### "Iterator expects an array"
+### "Iterator input items must be an array"
 
 **Cause**: You passed a single record instead of an array.
 
@@ -161,7 +161,7 @@ Filter: {{searchRecords.length}} > 0
 
 - **Credit usage**: Each iteration consumes credits for its actions
 - **Time**: Large arrays take longer to process
-- **Limits**: Consider batching very large operations
+- **Limits**: An Iterator fails after 10,000 iterations. Consider batching very large operations
 - **Rate limits**: External API calls may hit rate limits with many iterations
 
 ## Best Practices

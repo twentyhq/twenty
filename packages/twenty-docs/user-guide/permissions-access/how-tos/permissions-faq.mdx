@@ -13,7 +13,7 @@ Twenty comes with **Admin** and **Member** roles by default. On Twenty Cloud, yo
 </Accordion>
 
 <Accordion title="Can I delete the Admin role?">
-No, the Admin role cannot be deleted. There must always be at least one member assigned to the Admin role.
+No, the Admin role cannot be deleted. The Member role and the current default role can't be deleted either. There must always be at least one member assigned to the Admin role.
 </Accordion>
 
 <Accordion title="What happens when I delete a role?">
@@ -21,7 +21,7 @@ Any workspace member assigned to that role will be automatically reassigned to t
 </Accordion>
 
 <Accordion title="How do I set a default role for new members?">
-Go to **Settings → Members → Roles**, find the **Default Role** option, and select which role new members should automatically receive when they join.
+Go to **Settings → General → Security**, find the **Default Role** option in the **Other** section, and select which role new members should automatically receive when they join.
 </Accordion>
 
 <Accordion title="Can I assign multiple roles to one user?">
@@ -41,24 +41,23 @@ Field permissions allow more granular control over sensitive data.
 
 <Accordion title="How do permission overrides work?">
 Permissions cascade from general to specific:
-1. **All Objects** sets the baseline for all objects
-2. **Object-Level Permissions** can override the global setting for specific objects
-3. **Field-Level Permissions** can override the object setting for specific fields
+1. **All objects** sets the baseline for all objects
+2. **Overrides** can override the global setting for specific objects
+3. **Fields to see** and **Fields to edit** can narrow the object setting for specific fields
 
 More specific settings always take precedence.
 </Accordion>
 
 <Accordion title="What do the different permission levels mean?">
 For objects:
-- **See Records**: View records in lists and detail pages
-- **Edit Records**: Modify existing records
-- **Delete Records**: Soft-delete records (can be restored)
-- **Destroy Records**: Permanently delete records
+- **See**: View records in lists and detail pages
+- **Edit**: Modify existing records
+- **Delete**: Soft-delete records (can be restored)
+- **Destroy**: Permanently delete records
 
-For fields:
-- **See Field**: View the field value
-- **Edit Field**: Modify the field value
-- **No Access**: Field is completely hidden
+For fields, within an object override:
+- **Fields to see**: Fields the role can view; the others are hidden
+- **Fields to edit**: Fields the role can modify; the others are read-only
 </Accordion>
 
 <Accordion title="Can I restrict access to specific records (row-level permissions)?">
@@ -68,8 +67,8 @@ Row-level permissions are available on the **Organization** plan. This allows yo
 <Accordion title="How do I make a field read-only for certain users?">
 1. Go to **Settings → Members → Roles**
 2. Select the role
-3. Navigate to the object containing the field
-4. Set the field permission to **See Field** (without Edit Field)
+3. In the **Overrides** table, add or expand the object containing the field
+4. On the **Edit** row, open **Fields to edit** and remove the field (keep it in **Fields to see**)
 </Accordion>
 </AccordionGroup>
 
@@ -78,23 +77,26 @@ Row-level permissions are available on the **Organization** plan. This allows yo
 <AccordionGroup>
 <Accordion title="What settings permissions are available?">
 You can control access to:
-- API key generation
+- Developers (API keys, webhooks and apps)
 - Workspace preferences
-- Role assignment
+- Users and roles
 - Data model configuration
 - Security settings
 - Workflow management
+- SSO bypass and impersonation
+- Workspace apps, layouts, billing and AI settings
 
-Use **Settings All Access** to grant full access, or enable specific permissions.
+Use **Layout All Access** to grant full access, or enable specific permissions.
 </Accordion>
 
 <Accordion title="What action permissions are available?">
-You can control:
+You can control, among others:
+- **Ask AI**: Ability to chat with AI agents and use AI features
 - **Send Email**: Ability to send emails from Twenty
 - **Import CSV**: Ability to import data via CSV
 - **Export CSV**: Ability to export data to CSV
 
-Use **Application All Access** to grant all actions, or enable specific ones.
+Use **Logic All Access** to grant all actions, or enable specific ones.
 </Accordion>
 </AccordionGroup>
 
@@ -106,14 +108,15 @@ No, SSO is a Premium feature available on the **Organization** plan only.
 </Accordion>
 
 <Accordion title="Which identity providers are supported?">
-Twenty supports:
+Twenty supports any identity provider that speaks:
 - **SAML 2.0** (works with most enterprise identity providers)
-- **Google Workspace**
-- **Microsoft Entra ID** (formerly Azure AD)
+- **OIDC** (OpenID Connect)
+
+Separately, members can sign in with Google or Microsoft accounts when those methods are enabled under **Settings → General → Security → Authentication**.
 </Accordion>
 
 <Accordion title="What is Just-in-Time (JIT) provisioning?">
-With JIT provisioning, user accounts are automatically created in Twenty when someone logs in via SSO for the first time. They're assigned the default role automatically.
+A Twenty account is created the first time someone logs in via SSO, as long as they were invited or their email domain is an [approved access domain](/user-guide/settings/capabilities/domains-settings#approved-domains). They're assigned the default role unless their invitation set another one.
 </Accordion>
 
 <Accordion title="Can I require SSO for all users?">

@@ -3,7 +3,7 @@ import { v4 } from 'uuid';
 
 import {
   LogicFunctionExecutionMode,
-  LogicFunctionRuntime,
+  LOGIC_FUNCTION_RUNTIME,
 } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import { type CreateLogicFunctionFromSourceInput } from 'src/engine/metadata-modules/logic-function/dtos/create-logic-function-from-source.input';
 import { type UniversalFlatLogicFunction } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-logic-function.type';
@@ -42,7 +42,7 @@ export const fromCreateLogicFunctionFromSourceInputToUniversalFlatLogicFunctionT
         createLogicFunctionFromSourceInput.universalIdentifier ?? v4(),
       name,
       description: description ?? null,
-      runtime: LogicFunctionRuntime.NODE22,
+      runtime: LOGIC_FUNCTION_RUNTIME,
       timeoutSeconds: createLogicFunctionFromSourceInput.timeoutSeconds ?? 300,
       jobFailureHandlerName: null,
       retryLimit: null,
