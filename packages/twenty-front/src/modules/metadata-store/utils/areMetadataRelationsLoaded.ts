@@ -9,5 +9,4 @@ export const areMetadataRelationsLoaded = ({
   relationLoading: MetadataRelationLoading;
   id: string;
   relations: readonly MetadataEntityKey[];
-}): boolean =>
-  relations.every((relation) => relationLoading[id]?.[relation] === true);
+}): boolean => relations.every((relation) => relationLoading[id]?.[relation]);
