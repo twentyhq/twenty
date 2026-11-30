@@ -1,5 +1,6 @@
 import { isDefined } from 'twenty-shared/utils';
 
+import { appendSuffixWithinIdentifierLength } from 'src/database/commands/upgrade-version-command/2-66/utils/append-suffix-within-identifier-length.util';
 import { isManyToOneFlatFieldMetadata } from 'src/database/commands/upgrade-version-command/2-66/utils/is-many-to-one-flat-field-metadata.util';
 import { renameFlatFieldMetadata } from 'src/database/commands/upgrade-version-command/2-66/utils/rename-flat-field-metadata.util';
 import { resolveAvailableOldNameSuffixes } from 'src/database/commands/upgrade-version-command/2-66/utils/resolve-available-old-name-suffixes.util';
@@ -62,13 +63,19 @@ export const buildInboxNameCollisionFlatFieldMetadataUpdates = ({
             buildCandidateNames: (candidateNameSuffix) =>
               getFlatFieldMetadataColumnNames({
                 ...collidingFlatFieldMetadata,
-                name: `${collidingFlatFieldMetadata.name}${candidateNameSuffix}`,
+                name: appendSuffixWithinIdentifierLength(
+                  collidingFlatFieldMetadata.name,
+                  candidateNameSuffix,
+                ),
               }),
             takenNames,
           });
           const renamedFlatFieldMetadata = renameFlatFieldMetadata({
             flatFieldMetadata: collidingFlatFieldMetadata,
-            name: `${collidingFlatFieldMetadata.name}${nameSuffix}`,
+            name: appendSuffixWithinIdentifierLength(
+              collidingFlatFieldMetadata.name,
+              nameSuffix,
+            ),
             now,
           });
 
@@ -78,7 +85,10 @@ export const buildInboxNameCollisionFlatFieldMetadataUpdates = ({
 
           return {
             ...renamedFlatFieldMetadata,
-            label: `${collidingFlatFieldMetadata.label}${labelSuffix}`,
+            label: appendSuffixWithinIdentifierLength(
+              collidingFlatFieldMetadata.label,
+              labelSuffix,
+            ),
             isLabelSyncedWithName: false,
           };
         });

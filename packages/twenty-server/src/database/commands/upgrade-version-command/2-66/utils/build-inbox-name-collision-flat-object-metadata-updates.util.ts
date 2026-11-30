@@ -1,6 +1,7 @@
 import { isDefined } from 'twenty-shared/utils';
 
 import { INBOX_OBJECT_NAMES_BY_UNIVERSAL_IDENTIFIER } from 'src/database/commands/upgrade-version-command/2-66/constants/inbox-object-names-by-universal-identifier.constant';
+import { appendSuffixWithinIdentifierLength } from 'src/database/commands/upgrade-version-command/2-66/utils/append-suffix-within-identifier-length.util';
 import { resolveAvailableOldNameSuffixes } from 'src/database/commands/upgrade-version-command/2-66/utils/resolve-available-old-name-suffixes.util';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
@@ -40,14 +41,26 @@ export const buildInboxNameCollisionFlatObjectMetadataUpdates = ({
     )
     .map((collidingFlatObjectMetadata) => {
       const { nameSuffix, labelSuffix } = resolveAvailableOldNameSuffixes({
-        buildCandidateNames: (nameSuffix) => [
-          `${collidingFlatObjectMetadata.nameSingular}${nameSuffix}`,
-          `${collidingFlatObjectMetadata.namePlural}${nameSuffix}`,
+        buildCandidateNames: (candidateNameSuffix) => [
+          appendSuffixWithinIdentifierLength(
+            collidingFlatObjectMetadata.nameSingular,
+            candidateNameSuffix,
+          ),
+          appendSuffixWithinIdentifierLength(
+            collidingFlatObjectMetadata.namePlural,
+            candidateNameSuffix,
+          ),
         ],
         takenNames,
       });
-      const nameSingular = `${collidingFlatObjectMetadata.nameSingular}${nameSuffix}`;
-      const namePlural = `${collidingFlatObjectMetadata.namePlural}${nameSuffix}`;
+      const nameSingular = appendSuffixWithinIdentifierLength(
+        collidingFlatObjectMetadata.nameSingular,
+        nameSuffix,
+      );
+      const namePlural = appendSuffixWithinIdentifierLength(
+        collidingFlatObjectMetadata.namePlural,
+        nameSuffix,
+      );
 
       takenNames.add(nameSingular);
       takenNames.add(namePlural);
@@ -56,8 +69,14 @@ export const buildInboxNameCollisionFlatObjectMetadataUpdates = ({
         ...collidingFlatObjectMetadata,
         nameSingular,
         namePlural,
-        labelSingular: `${collidingFlatObjectMetadata.labelSingular}${labelSuffix}`,
-        labelPlural: `${collidingFlatObjectMetadata.labelPlural}${labelSuffix}`,
+        labelSingular: appendSuffixWithinIdentifierLength(
+          collidingFlatObjectMetadata.labelSingular,
+          labelSuffix,
+        ),
+        labelPlural: appendSuffixWithinIdentifierLength(
+          collidingFlatObjectMetadata.labelPlural,
+          labelSuffix,
+        ),
         isLabelSyncedWithName: false,
         updatedAt: now,
       };
