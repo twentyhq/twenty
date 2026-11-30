@@ -1,5 +1,6 @@
 import { type MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
+import { type OpenRecordInPreference } from '@/workspace-member/types/OpenRecordInPreference';
 import { OpenRecordIn } from 'twenty-shared/types';
 import {
   IconAddressBook,
@@ -17,6 +18,6 @@ export const OPEN_RECORD_IN_OPTIONS = {
     label: msg`Full page`,
   },
 } satisfies Record<
-  OpenRecordIn,
+  OpenRecordInPreference,
   { Icon: IconComponent; label: MessageDescriptor }
 >;

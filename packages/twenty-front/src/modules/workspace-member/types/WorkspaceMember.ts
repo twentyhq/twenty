@@ -1,6 +1,6 @@
 import { type ColorScheme } from '@/ui/theme/types/ColorScheme';
 import { type UiScale } from '@/ui/theme/types/UiScale';
-import { type OpenRecordIn } from 'twenty-shared/types';
+import { type OpenRecordInPreference } from '@/workspace-member/types/OpenRecordInPreference';
 import {
   type WorkspaceMemberDateFormatEnum,
   type WorkspaceMemberNumberFormatEnum,
@@ -19,7 +19,7 @@ export type WorkspaceMember = {
   locale: string | null;
   colorScheme: ColorScheme;
   uiScale?: UiScale | null;
-  openRecordIn?: OpenRecordIn;
+  openRecordIn?: OpenRecordInPreference;
   createdAt: string;
   updatedAt: string;
   userEmail: string;

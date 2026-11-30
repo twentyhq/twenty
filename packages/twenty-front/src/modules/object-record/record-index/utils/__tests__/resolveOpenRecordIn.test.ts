@@ -7,7 +7,7 @@ const resolve = (
   resolveOpenRecordIn({
     objectOpenRecordIn: ObjectOpenRecordIn.USER_CHOICE,
     openRecordInPreference: OpenRecordIn.SIDE_PANEL,
-    canDisplaySidePanel: true,
+    isMobile: false,
     ...overrides,
   });
 
@@ -44,16 +44,26 @@ describe('resolveOpenRecordIn', () => {
         }),
       ).toBe(OpenRecordIn.SIDE_PANEL);
     });
+
+    it('ignores the member preference for a pinned split view', () => {
+      expect(
+        resolve({
+          objectOpenRecordIn: ObjectOpenRecordIn.SPLIT_VIEW,
+          openRecordInPreference: OpenRecordIn.SIDE_PANEL,
+        }),
+      ).toBe(OpenRecordIn.SPLIT_VIEW);
+    });
   });
 
-  describe('when there is no room for a panel', () => {
-    it.each([ObjectOpenRecordIn.SIDE_PANEL, ObjectOpenRecordIn.USER_CHOICE])(
-      'falls back to the record page (%s)',
-      (objectOpenRecordIn) => {
-        expect(
-          resolve({ objectOpenRecordIn, canDisplaySidePanel: false }),
-        ).toBe(OpenRecordIn.RECORD_PAGE);
-      },
-    );
+  describe('on mobile', () => {
+    it.each([
+      ObjectOpenRecordIn.SIDE_PANEL,
+      ObjectOpenRecordIn.SPLIT_VIEW,
+      ObjectOpenRecordIn.USER_CHOICE,
+    ])('falls back to the record page (%s)', (objectOpenRecordIn) => {
+      expect(resolve({ objectOpenRecordIn, isMobile: true })).toBe(
+        OpenRecordIn.RECORD_PAGE,
+      );
+    });
   });
 });

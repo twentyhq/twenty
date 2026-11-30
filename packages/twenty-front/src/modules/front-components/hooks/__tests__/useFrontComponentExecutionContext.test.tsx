@@ -9,6 +9,7 @@ import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMembe
 import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
 import { useFrontComponentExecutionContext } from '@/front-components/hooks/useFrontComponentExecutionContext';
+import { type OpenRecordInPreference } from '@/workspace-member/types/OpenRecordInPreference';
 import { mockedWorkspaceMemberData } from '~/testing/mock-data/users';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 import { getTestEnrichedObjectMetadataItemsMock } from '~/testing/utils/getTestEnrichedObjectMetadataItemsMock';
@@ -245,7 +246,7 @@ const parentViewAtom =
     instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
   });
 
-const setOpenRecordInPreference = (openRecordIn: OpenRecordIn) =>
+const setOpenRecordInPreference = (openRecordIn: OpenRecordInPreference) =>
   getDefaultStore().set(currentWorkspaceMemberState.atom, {
     ...mockedWorkspaceMemberData,
     openRecordIn,
