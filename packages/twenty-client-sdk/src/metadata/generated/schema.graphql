@@ -404,6 +404,7 @@ enum AllMetadataName {
   applicationVariable
   commandMenuItem
   connectionProvider
+  eventMetadata
   fieldMetadata
   fieldMetadataOption
   fieldPermission
@@ -655,6 +656,7 @@ type ApplicationConnectedMemberCount {
 type ApplicationConnectionProvider {
   applicationId: String!
   displayName: String!
+  hasConnectionCheck: Boolean!
   id: UUID!
   logoUrl: String
   name: String!
@@ -1519,7 +1521,6 @@ type ClientConfig {
   enterpriseInstanceType: String!
   frontDomain: String!
   isAttachmentPreviewEnabled: Boolean!
-  isBookCallOnboardingStepEnabled: Boolean!
   isClickHouseConfigured: Boolean!
   isCloudflareIntegrationEnabled: Boolean!
   isCompanyEnrichmentEnabled: Boolean!
@@ -1638,6 +1639,11 @@ type ConnectedImapSmtpCaldavAccount {
   id: UUID!
   provider: String!
   userWorkspaceId: UUID!
+}
+
+type ConnectionCheckResult {
+  connectedAccountId: UUID!
+  result: ApplicationHealthCheckResult!
 }
 
 """Cursor for paging through collections"""
@@ -2328,6 +2334,18 @@ type EmailsConfiguration {
   configurationType: WidgetConfigurationType!
 }
 
+input EmitAppEventInput {
+  event: String
+  eventUniversalIdentifier: String
+  id: String
+  properties: JSON
+}
+
+type EmitAppEventOutput {
+  id: String!
+  occurredAt: String!
+}
+
 enum EngineComponentKey {
   ACTIVATE_WORKFLOW
   ADD_NODE_WORKFLOW
@@ -2375,12 +2393,14 @@ enum EngineComponentKey {
   GO_TO_WORKFLOWS
   HIDE_DELETED_RECORDS
   IMPORT_RECORDS
+  LINK_AI_CHAT_TO_RECORDS
   MANAGE_AI_CHAT_PARTICIPANTS
   MARK_AI_CHAT_AS_DONE
   MARK_AI_CHAT_AS_READ
   MARK_AI_CHAT_AS_UNREAD
   MERGE_MULTIPLE_RECORDS
   MERGE_WITH_RECORD
+  MOVE_AI_CHAT_TO_CHANNEL
   NAVIGATE_TO_NEXT_RECORD
   NAVIGATE_TO_PREVIOUS_RECORD
   NAVIGATION
@@ -2574,7 +2594,6 @@ enum FeatureFlagKey {
   IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED
   IS_CUSTOMIZABLE_SIDEBAR_ENABLED
   IS_FORMULA_FIELD_ENABLED
-  IS_GETTING_STARTED_ENABLED
   IS_INBOX_OBJECT_NAMING_ENABLED
   IS_INTERNAL_IMPORT_COLUMN_ENABLED
   IS_LOOKUP_COLUMNS_ENABLED
@@ -2795,6 +2814,7 @@ type FormFieldConfiguration {
 }
 
 type FrontComponent {
+  applicationFunctionsBaseUrl: String
   applicationGrantedCapabilities: [String!]
   applicationGrantedIframeMediaPermissions: [IframeMediaPermission!]
   applicationId: UUID!
@@ -3389,6 +3409,7 @@ type MessageCampaignSendBlockerDTO {
 }
 
 type MessageChannel {
+  canStartConversation: Boolean!
   connectedAccount: ConnectedAccountPublicDTO
   connectedAccountId: UUID!
   contactAutoCreationPolicy: MessageChannelContactAutoCreationPolicy!
@@ -3623,7 +3644,6 @@ type Mutation {
   claimApplicationRegistrationOwnership(applicationRegistrationId: String!): ApplicationRegistration!
   completeAppTarballUpload(fileId: UUID!): ApplicationRegistration!
   completeApplicationFileUploads(applicationUniversalIdentifier: String!, fileIds: [UUID!]!): CompleteApplicationFileUploadsResult!
-  completeBookCallOnboardingStep(hasBookedCall: Boolean! = false, isAutoSkipped: Boolean! = false): OnboardingStepSuccess!
   completeFileUpload(fileId: String!): FileWithSignedUrl!
   completeNewWorkspaceLogoUpload(fileId: String!, workspaceId: String!): FileWithSignedUrl!
   completeWorkspaceLogoUpload(fileId: String!): FileWithSignedUrl!
@@ -3737,6 +3757,7 @@ type Mutation {
   duplicateMessageList(id: UUID!): DuplicatedMessageList!
   editSSOIdentityProvider(input: EditSsoInput!): EditSso!
   emailPasswordResetLink(captchaToken: String, email: String!, workspaceId: UUID): EmailPasswordResetLink!
+  emitAppEvent(input: EmitAppEventInput!): EmitAppEventOutput!
   endSubscriptionTrialPeriod: BillingEndTrialPeriod!
   enqueueJob(input: EnqueueJobInput!): EnqueueJobResult! @deprecated(reason: "Use enqueueJobs instead.")
   enqueueJobs(input: EnqueueJobsInput!): EnqueueJobsResult!
@@ -3796,6 +3817,7 @@ type Mutation {
   rotateApplicationRegistrationClientSecret(id: String!): RotateClientSecret!
   runAgent(input: RunAgentInput!): RunAgentResult!
   runApplicationHealthCheck(applicationId: UUID!): ApplicationHealthCheckResult
+  runConnectionChecks(applicationId: UUID!): [ConnectionCheckResult!]!
   runMyApplicationHealthCheck(applicationId: UUID!): ApplicationHealthCheckResult
   saveImapSmtpCaldavAccount(connectionParameters: EmailAccountConnectionParameters!, handle: String!, id: UUID): ImapSmtpCaldavConnectionSuccess!
   sendAppChannelMessage(input: SendAppChannelMessageInput!): SendAppChannelMessageOutput!
@@ -3818,6 +3840,7 @@ type Mutation {
   signUpInWorkspace(captchaToken: String, email: String!, locale: String, password: String!, verifyEmailRedirectPath: String, workspaceId: UUID, workspaceInviteHash: String, workspacePersonalInviteToken: String): SignUp!
   skipSyncEmailOnboardingStep(isAutoSkipped: Boolean! = false): OnboardingStepSuccess!
   snoozeAgentChatThreadInChannel(snoozedUntil: DateTime!, threadId: UUID!): Boolean!
+  startAppChannelConversation(input: StartAppChannelConversationInput!): SendAppChannelMessageOutput!
   startChannelSync(connectedAccountId: UUID!): ChannelSyncSuccess!
   startWorkspaceSetupChat(companyContext: JSON, personContext: JSON): StartWorkspaceSetupChatResult!
   stopAgentChatStream(threadId: UUID!): Boolean!
@@ -4148,7 +4171,6 @@ type ObjectRecordsPermissions {
 
 """Onboarding status"""
 enum OnboardingStatus {
-  BOOK_CALL
   COMPLETED
   INVITE_TEAM
   PLAN_REQUIRED
@@ -4883,6 +4905,7 @@ enum RowLevelPermissionPredicateOperand {
   IS
   IS_AFTER
   IS_BEFORE
+  IS_BETWEEN
   IS_EMPTY
   IS_IN_FUTURE
   IS_IN_PAST
@@ -5227,6 +5250,13 @@ type Skill {
 type StandaloneRichTextConfiguration {
   body: RichTextBody!
   configurationType: WidgetConfigurationType!
+}
+
+input StartAppChannelConversationInput {
+  idempotencyKey: UUID!
+  messageChannelId: UUID!
+  personId: UUID!
+  text: String!
 }
 
 type StartWorkspaceSetupChatResult {
@@ -6683,6 +6713,7 @@ enum ViewFilterOperand {
   IS
   IS_AFTER
   IS_BEFORE
+  IS_BETWEEN
   IS_EMPTY
   IS_IN_FUTURE
   IS_IN_PAST
@@ -6958,7 +6989,6 @@ enum WorkspaceCompanyEnrichmentOutcome {
 
 type WorkspaceCompanyEnrichmentResult {
   enrichment: JSON
-  isBookCallOnboardingStepPending: Boolean!
   outcome: WorkspaceCompanyEnrichmentOutcome!
   personEnrichment: JSON
   personOutcome: WorkspacePersonEnrichmentOutcome!

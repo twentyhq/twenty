@@ -30,6 +30,7 @@ const operandMapping: Record<
     ViewFilterOperand.GREATER_THAN_OR_EQUAL,
   [ViewFilterOperand.IS_BEFORE]: ViewFilterOperand.IS_BEFORE,
   [ViewFilterOperand.IS_AFTER]: ViewFilterOperand.IS_AFTER,
+  [ViewFilterOperand.IS_BETWEEN]: ViewFilterOperand.IS_BETWEEN,
   [ViewFilterOperand.CONTAINS]: ViewFilterOperand.CONTAINS,
   [ViewFilterOperand.DOES_NOT_CONTAIN]: ViewFilterOperand.DOES_NOT_CONTAIN,
   [ViewFilterOperand.IS_EMPTY]: ViewFilterOperand.IS_EMPTY,
