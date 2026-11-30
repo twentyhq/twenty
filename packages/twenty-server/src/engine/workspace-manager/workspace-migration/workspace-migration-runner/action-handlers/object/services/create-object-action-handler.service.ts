@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { FieldMetadataType } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
 import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/interfaces/workspace-migration-runner-action-handler-service.interface';
@@ -33,6 +34,8 @@ import {
   EnumOperation,
   executeBatchEnumOperations,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/workspace-schema-enum-operations.util';
+
+const PERF_CATEGORY = '[install-perf] create_objectMetadata';
 
 @Injectable()
 export class CreateObjectActionHandlerService extends WorkspaceMigrationRunnerActionHandler(
@@ -146,6 +149,8 @@ export class CreateObjectActionHandlerService extends WorkspaceMigrationRunnerAc
       objectMetadata: flatObjectMetadata,
     });
 
+    this.logger.perfTime(PERF_CATEGORY, `${tableName} prepare`);
+
     const columnDefinitions = flatFieldMetadatas.flatMap((flatFieldMetadata) =>
       generateColumnDefinitions({
         flatFieldMetadata,
@@ -178,11 +183,17 @@ export class CreateObjectActionHandlerService extends WorkspaceMigrationRunnerAc
       operation: EnumOperation.CREATE,
     });
 
-    await executeBatchEnumOperations({
-      enumOperations,
-      queryRunner,
-      schemaName,
-      workspaceSchemaManagerService: this.workspaceSchemaManagerService,
+    this.logger.perfTimeEnd(PERF_CATEGORY, `${tableName} prepare`);
+
+    await this.timeStep({
+      label: `${tableName} enums (${enumOperations.length})`,
+      step: () =>
+        executeBatchEnumOperations({
+          enumOperations,
+          queryRunner,
+          schemaName,
+          workspaceSchemaManagerService: this.workspaceSchemaManagerService,
+        }),
     });
 
     const tableSchema = enrichRecordTableSchemaWithIsPrivate({
@@ -196,20 +207,40 @@ export class CreateObjectActionHandlerService extends WorkspaceMigrationRunnerAc
       }),
     });
 
-    await this.workspaceSchemaManagerService.tableManager.createTable({
-      queryRunner,
-      schemaName,
-      tableName,
-      columnDefinitions: tableSchema.columnDefinitions,
+    await this.timeStep({
+      label: `${tableName} createTable`,
+      step: () =>
+        this.workspaceSchemaManagerService.tableManager.createTable({
+          queryRunner,
+          schemaName,
+          tableName,
+          columnDefinitions: tableSchema.columnDefinitions,
+        }),
     });
 
     for (const index of tableSchema.indexDefinitions) {
-      await this.workspaceSchemaManagerService.indexManager.createIndex({
-        queryRunner,
-        schemaName,
-        tableName,
-        index,
+      await this.timeStep({
+        label: `${tableName} createIndex ${index.type ?? 'BTREE'}${isDefined(index.where) ? ' partial' : ''}`,
+        step: () =>
+          this.workspaceSchemaManagerService.indexManager.createIndex({
+            queryRunner,
+            schemaName,
+            tableName,
+            index,
+          }),
       });
     }
+  }
+
+  private async timeStep({
+    label,
+    step,
+  }: {
+    label: string;
+    step: () => Promise<void>;
+  }): Promise<void> {
+    this.logger.perfTime(PERF_CATEGORY, label);
+    await step();
+    this.logger.perfTimeEnd(PERF_CATEGORY, label);
   }
 }
