@@ -38,3 +38,15 @@ Share the registered app's installation link, `https://github.com/apps/<register
 The starting permissions support reading repository contents and working with issues and pull requests. They do not grant code writes, pull request merges, repository administration, Actions, Projects, or security alert access. MCP tools that require additional permissions may be unavailable or fail. Add permissions only when those capabilities are needed and have been approved.
 
 Access tokens expire and are renewed through Twenty's OAuth refresh flow. Members must reconnect if their authorization or refresh token expires or is revoked.
+
+## Publishing and claiming
+
+Publish releases from `twentyhq/twenty` using the **Publish public app** GitHub
+Actions workflow (`publish-public-app.yaml`), with `application: github` and
+`dry_run: false` on `main`. Configure that workflow in npm's trusted publishing
+settings for `@twentyhq/github`, including its `automation` environment.
+
+The workflow verifies the npm provenance attestation after publishing. Twenty
+uses that attestation to verify ownership when claiming the app registration.
+Local publishing and the private `twenty-infra` workflow do not provide the
+provenance required for claiming. Bump the package version for every release.

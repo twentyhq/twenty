@@ -1,0 +1,116 @@
+name: Publish public app
+
+on:
+  workflow_dispatch:
+    inputs:
+      application:
+        description: 'Public app folder name (for example, github)'
+        required: true
+        type: string
+      dry_run:
+        description: Build without publishing to npm
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-public-app-${{ inputs.application }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: automation
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        shell: bash --noprofile --norc -euo pipefail {0}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      - name: Resolve app
+        id: app
+        env:
+          APPLICATION: ${{ inputs.application }}
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const application = process.env.APPLICATION;
+          if (!/^[a-z0-9-]+$/.test(application)) {
+            throw new Error('Invalid public app folder name');
+          }
+          const appPath = `packages/twenty-apps/public/${application}`;
+          const packageJson = JSON.parse(fs.readFileSync(`${appPath}/package.json`, 'utf8'));
+          if (!packageJson.name || !packageJson.version) {
+            throw new Error('The app must declare a package name and version');
+          }
+          const prerelease = packageJson.version.split('-')[1];
+          const tag = prerelease ? prerelease.split('.')[0] : 'latest';
+          for (const [key, value] of Object.entries({
+            path: appPath, name: packageJson.name, version: packageJson.version, tag,
+          })) {
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `${key}=${value}\n`);
+          }
+          NODE
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: ${{ steps.app.outputs.path }}/.nvmrc
+          cache: yarn
+          cache-dependency-path: ${{ steps.app.outputs.path }}/yarn.lock
+          registry-url: https://registry.npmjs.org/
+
+      - name: Install dependencies
+        working-directory: ${{ steps.app.outputs.path }}
+        run: yarn install --immutable
+
+      - name: Install Twenty CLI
+        run: npm install -g twenty@2.63.0
+
+      - name: Build
+        if: inputs.dry_run
+        working-directory: ${{ steps.app.outputs.path }}
+        run: twenty app build
+
+      - name: Publish with provenance
+        if: '!inputs.dry_run'
+        working-directory: ${{ steps.app.outputs.path }}
+        env:
+          NPM_TAG: ${{ steps.app.outputs.tag }}
+        run: twenty app publish --tag "$NPM_TAG"
+
+      - name: Verify provenance
+        if: '!inputs.dry_run'
+        env:
+          PACKAGE_NAME: ${{ steps.app.outputs.name }}
+          PACKAGE_VERSION: ${{ steps.app.outputs.version }}
+        run: |
+          encoded_name=$(node -p 'encodeURIComponent(process.env.PACKAGE_NAME)')
+          curl --fail --silent --show-error --retry 12 --retry-all-errors --retry-delay 5 \
+            "https://registry.npmjs.org/-/npm/v1/attestations/${encoded_name}@${PACKAGE_VERSION}" \
+            --output "$RUNNER_TEMP/app-attestations.json"
+          node <<'NODE'
+          const fs = require('node:fs');
+          const data = JSON.parse(fs.readFileSync(`${process.env.RUNNER_TEMP}/app-attestations.json`, 'utf8'));
+          const provenance = data.attestations.find((attestation) => {
+            if (!attestation.predicateType.includes('slsa.dev/provenance')) return false;
+            const payload = JSON.parse(Buffer.from(attestation.bundle.dsseEnvelope.payload, 'base64').toString());
+            const repository = payload.predicate.buildDefinition?.externalParameters?.workflow?.repository
+              ?? payload.predicate.invocation?.configSource?.uri;
+            return repository === `https://github.com/${process.env.GITHUB_REPOSITORY}`;
+          });
+          if (!provenance) throw new Error('No provenance for this public repository was found');
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,
+            `Published ${process.env.PACKAGE_NAME}@${process.env.PACKAGE_VERSION} with verified provenance.\n`);
+          NODE
