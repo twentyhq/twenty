@@ -6,7 +6,7 @@ import { getAuthCallbackUrl } from '../utils/getAuthDialogUrls';
 import { normalizeWorkspaceUrlOrThrow } from '../utils/normalizeWorkspaceUrlOrThrow';
 
 // Office dialogs must open on the add-in's own domain, so this page hops to the workspace's authorize URL.
-const startAuthorization = async () => {
+const startAuthorizationOrThrow = async () => {
   const parameters = new URLSearchParams(window.location.search);
   const clientId = parameters.get('clientId');
   const codeChallenge = parameters.get('codeChallenge');
@@ -30,7 +30,7 @@ const startAuthorization = async () => {
   );
 };
 
-startAuthorization().catch((error: unknown) => {
+startAuthorizationOrThrow().catch((error: unknown) => {
   document.body.textContent =
     error instanceof Error ? error.message : i18n._('Sign-in failed.');
 });

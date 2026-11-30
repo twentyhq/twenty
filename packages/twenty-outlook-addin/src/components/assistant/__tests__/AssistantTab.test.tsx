@@ -56,16 +56,25 @@ const openEmail: OpenEmail = {
   bodyExcerpt: 'Can we talk next week?',
 };
 
-const userMessage = (id: string, text: string): ExtendedUIMessage => ({
+const userMessage = ({
+  id,
+  text,
+}: {
+  id: string;
+  text: string;
+}): ExtendedUIMessage => ({
   id,
   role: 'user',
   parts: [{ type: 'text', text }],
 });
 
-const assistantMessage = (
-  id: string,
-  parts: ExtendedUIMessage['parts'],
-): ExtendedUIMessage => ({ id, role: 'assistant', parts });
+const assistantMessage = ({
+  id,
+  parts,
+}: {
+  id: string;
+  parts: ExtendedUIMessage['parts'];
+}): ExtendedUIMessage => ({ id, role: 'assistant', parts });
 
 const PROPOSAL_PART: ExtendedUIMessagePart = {
   type: 'tool-propose_tool_call',
@@ -168,10 +177,11 @@ describe('AssistantTab', () => {
     expect(await screen.findByText('Ada works at Acme.')).toBeVisible();
 
     api.fetchChatMessages.mockResolvedValue([
-      userMessage('message-1', 'Who is Ada?'),
-      assistantMessage('reply-1', [
-        { type: 'text', text: 'Ada is the CTO of Acme.' },
-      ]),
+      userMessage({ id: 'message-1', text: 'Who is Ada?' }),
+      assistantMessage({
+        id: 'reply-1',
+        parts: [{ type: 'text', text: 'Ada is the CTO of Acme.' }],
+      }),
     ]);
 
     await act(async () => emitEvent({ type: 'stream-ended' }));
@@ -192,8 +202,8 @@ describe('AssistantTab', () => {
     await waitFor(() => expect(api.sendChatMessage).toHaveBeenCalled());
 
     api.fetchChatMessages.mockResolvedValue([
-      userMessage('message-1', 'Create a follow-up task'),
-      assistantMessage('reply-1', [PROPOSAL_PART]),
+      userMessage({ id: 'message-1', text: 'Create a follow-up task' }),
+      assistantMessage({ id: 'reply-1', parts: [PROPOSAL_PART] }),
     ]);
 
     await act(async () => emitEvent({ type: 'stream-ended' }));
@@ -281,8 +291,8 @@ describe('AssistantTab', () => {
     await waitFor(() => expect(api.sendChatMessage).toHaveBeenCalledTimes(1));
 
     api.fetchChatMessages.mockResolvedValueOnce([
-      userMessage('message-1', 'Create a follow-up task'),
-      assistantMessage('reply-1', [PROPOSAL_PART]),
+      userMessage({ id: 'message-1', text: 'Create a follow-up task' }),
+      assistantMessage({ id: 'reply-1', parts: [PROPOSAL_PART] }),
     ]);
     await act(async () => emitEvent({ type: 'stream-ended' }));
     await screen.findByRole('region', { name: 'Create task' });
@@ -303,12 +313,18 @@ describe('AssistantTab', () => {
 
     await act(async () =>
       pendingFetches[1]([
-        assistantMessage('reply-2', [{ type: 'text', text: 'Task created.' }]),
+        assistantMessage({
+          id: 'reply-2',
+          parts: [{ type: 'text', text: 'Task created.' }],
+        }),
       ]),
     );
     await act(async () =>
       pendingFetches[0]([
-        assistantMessage('reply-1', [{ type: 'text', text: 'Older state.' }]),
+        assistantMessage({
+          id: 'reply-1',
+          parts: [{ type: 'text', text: 'Older state.' }],
+        }),
       ]),
     );
 
@@ -329,24 +345,27 @@ describe('AssistantTab', () => {
     await waitFor(() => expect(api.sendChatMessage).toHaveBeenCalledTimes(1));
 
     api.fetchChatMessages.mockResolvedValue([
-      userMessage('message-1', 'Log a note'),
-      assistantMessage('reply-1', [
-        {
-          type: 'text',
-          text: 'I found [[record:company:d4759253-de06-415b-bca6-ede94a586804:Acme]].',
-        },
-        {
-          type: 'tool-ask_question',
-          toolCallId: 'question-1',
-          state: 'output-available',
-          input: {
-            header: 'Note',
-            question: 'Which record should the note go on?',
-            options: [{ label: 'The person' }, { label: 'The company' }],
+      userMessage({ id: 'message-1', text: 'Log a note' }),
+      assistantMessage({
+        id: 'reply-1',
+        parts: [
+          {
+            type: 'text',
+            text: 'I found [[record:company:d4759253-de06-415b-bca6-ede94a586804:Acme]].',
           },
-          output: { success: true, result: { status: 'pending' } },
-        },
-      ]),
+          {
+            type: 'tool-ask_question',
+            toolCallId: 'question-1',
+            state: 'output-available',
+            input: {
+              header: 'Note',
+              question: 'Which record should the note go on?',
+              options: [{ label: 'The person' }, { label: 'The company' }],
+            },
+            output: { success: true, result: { status: 'pending' } },
+          },
+        ],
+      }),
     ]);
 
     await act(async () => emitEvent({ type: 'stream-ended' }));

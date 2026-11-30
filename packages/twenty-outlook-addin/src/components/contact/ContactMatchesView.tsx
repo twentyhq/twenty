@@ -1,3 +1,4 @@
+import { isNonEmptyString } from '@sniptt/guards';
 import { Button } from 'twenty-ui/primitives/input';
 import { IconSparkles, IconUser } from 'twenty-ui/icon';
 import { Loader } from 'twenty-ui/primitives/feedback';
@@ -13,7 +14,7 @@ import { RecordPage } from '../record/RecordPage';
 import { RecordRow } from '../record/RecordRow';
 
 type ContactMatchesViewProps = {
-  contact: EmailContact;
+  contact: Pick<EmailContact, 'emailAddress' | 'displayName'>;
   frontendUrl: string;
   onOpenRecord: (record: RecordSummary) => void;
   onAskAssistant: (prompt: string) => void;
@@ -126,7 +127,11 @@ export const ContactMatchesView = ({
     <div className="contact-empty">
       <EmptyState
         icon={<IconUser />}
-        title={contact.displayName || emailAddress}
+        title={
+          isNonEmptyString(contact.displayName)
+            ? contact.displayName
+            : emailAddress
+        }
         description={i18n._('{emailAddress} is not a contact in Twenty yet.', {
           emailAddress,
         })}

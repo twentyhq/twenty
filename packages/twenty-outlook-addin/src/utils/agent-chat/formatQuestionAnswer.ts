@@ -9,7 +9,7 @@ export const formatQuestionAnswer = ({
   question,
   answer,
 }: {
-  question: AskQuestionItem;
+  question: Pick<AskQuestionItem, 'options'>;
   answer: AskQuestionResponse;
 }): string =>
   [

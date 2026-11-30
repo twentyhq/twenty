@@ -2,7 +2,6 @@ import { useCallback, useState } from 'react';
 
 import { type RecordPageTarget } from '../types/RecordPageTarget';
 
-// Each tab keeps its own history, so switching tabs never loses the page a person was on
 export const usePageStack = () => {
   const [pages, setPages] = useState<RecordPageTarget[]>([]);
 

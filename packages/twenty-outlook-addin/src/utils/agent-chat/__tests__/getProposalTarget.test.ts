@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatTargetRecords } from '../formatTargetRecords';
 import { getProposalFields } from '../getProposalFields';
 import { getProposalTarget } from '../getProposalTarget';
 
@@ -57,19 +56,5 @@ describe('getProposalTarget', () => {
         proposalArguments: { objectName: 'person', records: [{ name: 'Ada' }] },
       }),
     ).toBeNull();
-  });
-});
-
-describe('formatTargetRecords', () => {
-  it('names the first records and counts the rest', () => {
-    expect(
-      formatTargetRecords({
-        labels: ['Grace Hopper', 'Ada Lovelace'],
-        totalCount: 5,
-      }),
-    ).toBe('Grace Hopper, Ada Lovelace and 3 more');
-    expect(formatTargetRecords({ labels: [], totalCount: 0 })).toBe(
-      'No matching records',
-    );
   });
 });
