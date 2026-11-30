@@ -34,7 +34,7 @@ describe('getConditionalAvailabilityFilterOperators', () => {
     },
     {
       fieldType: FieldMetadataType.CURRENCY,
-      operators: ['greaterThanOrEqual', 'lessThanOrEqual', 'is', 'isNot'],
+      operators: ['is', 'isNot', 'greaterThanOrEqual', 'lessThanOrEqual'],
     },
   ])(
     'should give a $fieldType field the operators of its type',
