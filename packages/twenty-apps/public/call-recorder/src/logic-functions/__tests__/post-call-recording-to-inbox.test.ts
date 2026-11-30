@@ -72,11 +72,13 @@ const buildMeetingCardMessage = (workspaceMemberId: string) => ({
   idempotencyKey: `call-recording-meeting-card-call-recording-1-${workspaceMemberId}`,
   title: 'Weekly sync',
   text: 'Your call on Nov 27, 2026, 10:00 AM UTC was recorded.',
-  toolCall: {
-    logicFunctionUniversalIdentifier: '8313058f-27fe-4281-b5a4-f5ee3cc54955',
-    input: MEETING_CARD_INPUT,
-    output: MEETING_CARD_INPUT,
-  },
+  toolCalls: [
+    {
+      logicFunctionUniversalIdentifier: '8313058f-27fe-4281-b5a4-f5ee3cc54955',
+      input: MEETING_CARD_INPUT,
+      output: MEETING_CARD_INPUT,
+    },
+  ],
 });
 
 const buildCalendarChannelId = (workspaceMemberId: string): string =>
@@ -340,14 +342,16 @@ describe('post-call-recording-to-inbox logic function', () => {
     expect(sendInboxMessageMock).toHaveBeenCalledWith(
       expect.objectContaining({
         text: 'Good call.\n\n**Action items**\n\n**Alex**\n- Send the pricing deck',
-        toolCall: expect.objectContaining({
-          input: expect.objectContaining({
-            options: [
-              { label: 'Create the follow-up tasks' },
-              { label: 'Draft a follow-up email' },
-            ],
+        toolCalls: [
+          expect.objectContaining({
+            input: expect.objectContaining({
+              options: [
+                { label: 'Create the follow-up tasks' },
+                { label: 'Draft a follow-up email' },
+              ],
+            }),
           }),
-        }),
+        ],
       }),
     );
   });

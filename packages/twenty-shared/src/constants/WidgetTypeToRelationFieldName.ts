@@ -1,4 +1,4 @@
-import { WidgetType } from '~/generated-metadata/graphql';
+import { WidgetType } from '@/types';
 
 export const WIDGET_TYPE_TO_RELATION_FIELD_NAME: Partial<
   Record<WidgetType, string>
