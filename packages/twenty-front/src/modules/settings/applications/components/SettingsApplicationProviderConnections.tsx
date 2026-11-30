@@ -10,7 +10,7 @@ type SettingsApplicationProviderConnectionsProps = {
   applicationId: string;
   connectionProvider: Pick<
     ApplicationWithPreferences['connectionProviders'][number],
-    'name' | 'type' | 'displayName' | 'logoUrl' | 'hasConnectionCheck'
+    'id' | 'name' | 'type' | 'displayName' | 'logoUrl' | 'hasConnectionCheck'
   >;
   connections: ConnectedAccount[];
   canStartAuthorization: boolean;
@@ -32,9 +32,8 @@ export const SettingsApplicationProviderConnections = ({
     return (
       <>
         <SettingsApplicationConnectionChecks
-          applicationId={applicationId}
+          connectionProvider={connectionProvider}
           connections={connections}
-          hasConnectionCheck={connectionProvider.hasConnectionCheck}
         />
         <SettingsAppPreferencesConnectionsTable
           applicationId={applicationId}
