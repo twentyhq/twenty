@@ -7,59 +7,29 @@ import { type DataSource } from 'typeorm';
 import { ProvisionedWorkspaceCommandRunner } from 'src/database/commands/command-runners/provisioned-workspace.command-runner';
 import { WorkspaceIteratorService } from 'src/database/commands/command-runners/workspace-iterator.service';
 import { type RunOnWorkspaceArgs } from 'src/database/commands/command-runners/workspace.command-runner';
+import { type InboxRenameFlatEntityMaps } from 'src/database/commands/upgrade-version-command/2-66/types/inbox-rename-flat-entity-maps.type';
+import { type InboxRenameFlatEntity } from 'src/database/commands/upgrade-version-command/2-66/types/inbox-rename-flat-entity.type';
+import { type InboxRenameMetadataName } from 'src/database/commands/upgrade-version-command/2-66/types/inbox-rename-metadata-name.type';
+import { applyInboxIndexRenames } from 'src/database/commands/upgrade-version-command/2-66/utils/apply-inbox-index-renames.util';
 import { buildInboxCommandMenuItemExpressionUpdates } from 'src/database/commands/upgrade-version-command/2-66/utils/build-inbox-command-menu-item-expression-updates.util';
 import { buildInboxFlatObjectMetadataUpdates } from 'src/database/commands/upgrade-version-command/2-66/utils/build-inbox-flat-object-metadata-updates.util';
 import { buildInboxIndexRenames } from 'src/database/commands/upgrade-version-command/2-66/utils/build-inbox-index-renames.util';
 import { buildInboxNameCollisionFlatFieldMetadataUpdates } from 'src/database/commands/upgrade-version-command/2-66/utils/build-inbox-name-collision-flat-field-metadata-updates.util';
 import { buildInboxNameCollisionFlatObjectMetadataUpdates } from 'src/database/commands/upgrade-version-command/2-66/utils/build-inbox-name-collision-flat-object-metadata-updates.util';
 import { buildInboxRelationFlatFieldMetadataUpdates } from 'src/database/commands/upgrade-version-command/2-66/utils/build-inbox-relation-flat-field-metadata-updates.util';
+import { getInboxRenameFlatEntityName } from 'src/database/commands/upgrade-version-command/2-66/utils/get-inbox-rename-flat-entity-name.util';
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
-import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
-import { type AllFlatEntityOperationByMetadataName } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-to-create-delete-update.type';
 import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
 import { getMetadataRelatedMetadataNames } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-related-metadata-names.util';
-import { IndexMetadataEntity } from 'src/engine/metadata-modules/index-metadata/index-metadata.entity';
 import { WorkspaceSchemaManagerService } from 'src/engine/twenty-orm/workspace-schema-manager/workspace-schema-manager.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
-import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
 type RenameStepArgs = {
   workspaceId: string;
   isDryRun: boolean;
-};
-
-type RenamedMetadataName =
-  | 'objectMetadata'
-  | 'fieldMetadata'
-  | 'commandMenuItem';
-
-type RenamedFlatEntity<TMetadataName extends RenamedMetadataName> = NonNullable<
-  AllFlatEntityOperationByMetadataName[TMetadataName]
->['flatEntityToUpdate'][number];
-
-type RenameFlatEntityMaps = Pick<
-  AllFlatEntityMaps,
-  | 'flatObjectMetadataMaps'
-  | 'flatFieldMetadataMaps'
-  | 'flatIndexMaps'
-  | 'flatCommandMenuItemMaps'
->;
-
-const getFlatEntityName = (
-  flatEntity: RenamedFlatEntity<RenamedMetadataName>,
-): string => {
-  if ('nameSingular' in flatEntity) {
-    return flatEntity.nameSingular;
-  }
-
-  if ('name' in flatEntity) {
-    return flatEntity.name;
-  }
-
-  return flatEntity.label;
 };
 
 @RegisteredWorkspaceCommand('2.66.0', 1796050585288)
@@ -172,7 +142,7 @@ export class RenameAgentChatObjectsToInboxCommand extends ProvisionedWorkspaceCo
 
   private async loadFlatEntityMaps(
     workspaceId: string,
-  ): Promise<RenameFlatEntityMaps> {
+  ): Promise<InboxRenameFlatEntityMaps> {
     return this.workspaceCacheService.getOrRecompute(workspaceId, [
       'flatObjectMetadataMaps',
       'flatFieldMetadataMaps',
@@ -182,7 +152,7 @@ export class RenameAgentChatObjectsToInboxCommand extends ProvisionedWorkspaceCo
   }
 
   private async updateFlatEntitiesAsTheirApplication<
-    TMetadataName extends RenamedMetadataName,
+    TMetadataName extends InboxRenameMetadataName,
   >({
     workspaceId,
     isDryRun,
@@ -193,8 +163,8 @@ export class RenameAgentChatObjectsToInboxCommand extends ProvisionedWorkspaceCo
     metadataName: TMetadataName;
     description: string;
     buildFlatEntitiesToUpdate: (
-      flatEntityMaps: RenameFlatEntityMaps,
-    ) => RenamedFlatEntity<TMetadataName>[];
+      flatEntityMaps: InboxRenameFlatEntityMaps,
+    ) => InboxRenameFlatEntity<TMetadataName>[];
   }): Promise<void> {
     const flatEntitiesToUpdate = buildFlatEntitiesToUpdate(
       await this.loadFlatEntityMaps(workspaceId),
@@ -206,7 +176,7 @@ export class RenameAgentChatObjectsToInboxCommand extends ProvisionedWorkspaceCo
 
     this.logger.log(
       `${isDryRun ? '[DRY RUN] ' : ''}Workspace ${workspaceId}: ${description} ${flatEntitiesToUpdate
-        .map(getFlatEntityName)
+        .map(getInboxRenameFlatEntityName)
         .join(', ')}`,
     );
 
@@ -280,36 +250,15 @@ export class RenameAgentChatObjectsToInboxCommand extends ProvisionedWorkspaceCo
       return;
     }
 
-    const schemaName = getWorkspaceSchemaName(workspaceId);
-    const queryRunner = dataSource.createQueryRunner();
-
-    await queryRunner.connect();
-    await queryRunner.startTransaction();
-
-    try {
-      for (const { indexMetadataId, fromName, toName } of inboxIndexRenames) {
-        await this.workspaceSchemaManagerService.indexManager.renameIndexWithoutRebuild(
-          {
-            queryRunner,
-            schemaName,
-            fromIndexName: fromName,
-            toIndexName: toName,
-          },
-        );
-
-        await queryRunner.manager
-          .getRepository(IndexMetadataEntity)
-          .update({ id: indexMetadataId, workspaceId }, { name: toName });
-      }
-
-      await queryRunner.commitTransaction();
-    } catch (error) {
-      await queryRunner.rollbackTransaction();
-
-      throw error;
-    } finally {
-      await queryRunner.release();
-    }
+    await dataSource.transaction((entityManager) =>
+      applyInboxIndexRenames({
+        entityManager,
+        workspaceSchemaIndexManager:
+          this.workspaceSchemaManagerService.indexManager,
+        workspaceId,
+        inboxIndexRenames,
+      }),
+    );
 
     await this.workspaceCacheService.invalidateAndRecompute(workspaceId, [
       ...new Set(
