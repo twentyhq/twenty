@@ -260,9 +260,9 @@ describe('Chat channel access and triage through the authenticated API', () => {
     await setRoleAllChannelsAccess(memberRoleId, true);
 
     await expectEventually(async () =>
-      expect(await listInboxThreadIds(APPLE_JONY_MEMBER_ACCESS_TOKEN)).toContain(
-        threadId,
-      ),
+      expect(
+        await listInboxThreadIds(APPLE_JONY_MEMBER_ACCESS_TOKEN),
+      ).toContain(threadId),
     );
     expect(
       (await listChannels(APPLE_JONY_MEMBER_ACCESS_TOKEN)).find(
