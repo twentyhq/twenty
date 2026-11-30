@@ -121,14 +121,16 @@ describe('getSettingsSearchDestinations', () => {
     expect(paths).not.toContain('/settings/members#roles');
   });
 
-  it('folds the default tab into its page', () => {
-    const destinations = getDestinations();
-
-    expect(destinations.map(({ path }) => path)).not.toContain(
-      '/settings/members#team',
+  it('folds the default tab into its page and opens it', () => {
+    const membersDestinations = getDestinations().filter(({ path }) =>
+      path.startsWith('/settings/members#team'),
     );
-    expect(
-      destinations.find(({ path }) => path === '/settings/members')?.keywords,
-    ).toEqual(['Team']);
+
+    expect(membersDestinations).toHaveLength(1);
+    expect(membersDestinations[0]).toMatchObject({
+      title: 'Members',
+      pathWithoutDefaultTab: '/settings/members',
+      keywords: ['Team'],
+    });
   });
 });
