@@ -202,6 +202,7 @@ export function IntegratorLevelCards({ levels }: IntegratorLevelCardsProps) {
                       data-model-slot={`integrator-level-${index + 1}`}
                     >
                       <HalftoneModel
+                        geometryOptions={levelModel.geometryOptions}
                         modelUrl={levelModel.modelUrl}
                         settings={levelModel.settings}
                       />

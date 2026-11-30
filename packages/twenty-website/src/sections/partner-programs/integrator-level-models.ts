@@ -1,7 +1,10 @@
 import { type HalftoneModelProps } from '@/platform/visuals/rigs/HalftoneModel';
 import { paletteColorNumber } from '@/tokens';
 
-type LevelModel = Pick<HalftoneModelProps, 'modelUrl' | 'settings'>;
+type LevelModel = Pick<
+  HalftoneModelProps,
+  'modelUrl' | 'settings' | 'geometryOptions'
+>;
 
 // The /partners Services recipe: blue objects on white; the top level sits
 // on its dark card, so its object takes the yellow illustration accent.
@@ -48,5 +51,15 @@ const withShape = (
 // Final names: the files hold stand-ins (keycap, diamond) until Thomas drops his shapes in.
 export const INTEGRATOR_LEVEL_MODELS: readonly LevelModel[] = [
   withShape('/models/integrator-level-1.glb'),
-  withShape('/models/integrator-level-2.glb', paletteColorNumber('yellow')),
+  {
+    ...withShape(
+      '/models/integrator-level-2.glb',
+      paletteColorNumber('yellow'),
+    ),
+    // The diamond is about as deep as it is wide: the loader's default would
+    // take its height for its thinnest side and lay it down to face the
+    // camera. Kept as modelled, tip down, as the home's diamond is; the
+    // scale target keeps the size the default gave it.
+    geometryOptions: { legacyNormalization: true, scaleTarget: 1.93 },
+  },
 ];
