@@ -1,5 +1,4 @@
 import { type ConditionalAvailabilityFilter } from '@/conditional-availability/filter-builder/types/ConditionalAvailabilityFilter';
-import { type ConditionalAvailabilityFilterField } from '@/conditional-availability/filter-builder/types/ConditionalAvailabilityFilterField';
 import { type ConditionalAvailabilityFilterGroup } from '@/conditional-availability/filter-builder/types/ConditionalAvailabilityFilterGroup';
 import { convertConditionalAvailabilityComparisonNodeToFilter } from '@/conditional-availability/filter-builder/nodes-to-filters/utils/convertConditionalAvailabilityComparisonNodeToFilter';
 import { mergeConditionalAvailabilityFilters } from '@/conditional-availability/filter-builder/nodes-to-filters/utils/mergeConditionalAvailabilityFilters';
@@ -9,28 +8,20 @@ import { v4 } from 'uuid';
 
 export const convertConditionalAvailabilityNodeToFilterOrGroup = ({
   node,
-  filterFields,
 }: {
   node: ConditionalEvaluationNode;
-  filterFields: ConditionalAvailabilityFilterField[];
 }):
   | ConditionalAvailabilityFilter
   | ConditionalAvailabilityFilterGroup
   | null => {
   if (node.type !== 'GROUP') {
-    return convertConditionalAvailabilityComparisonNodeToFilter({
-      node,
-      filterFields,
-    });
+    return convertConditionalAvailabilityComparisonNodeToFilter({ node });
   }
 
   const { logicalOperator } = node;
 
   const filtersOrGroups = node.children.map((childNode) =>
-    convertConditionalAvailabilityNodeToFilterOrGroup({
-      node: childNode,
-      filterFields,
-    }),
+    convertConditionalAvailabilityNodeToFilterOrGroup({ node: childNode }),
   );
 
   if (!filtersOrGroups.every(isDefined)) {
@@ -44,7 +35,6 @@ export const convertConditionalAvailabilityNodeToFilterOrGroup = ({
       previousFilterOrGroup: previousFiltersOrGroups.at(-1),
       filterOrGroup,
       logicalOperator,
-      filterFields,
     });
 
     return isDefined(mergedFilter)

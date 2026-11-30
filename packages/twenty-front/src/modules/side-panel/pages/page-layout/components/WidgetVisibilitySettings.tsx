@@ -54,7 +54,6 @@ export const WidgetVisibilitySettings = ({
       isDefined(widget.conditionalAvailability)
         ? convertConditionalAvailabilityNodeToFilterGroup({
             node: widget.conditionalAvailability,
-            filterFields,
           })
         : null,
     );

@@ -12,7 +12,6 @@ import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { isString } from '@sniptt/guards';
 import { useState } from 'react';
 import {
   assertUnreachable,
@@ -112,9 +111,7 @@ export const ConditionalAvailabilityFilterValueInput = ({
     unknownValueLabel ??
     value;
 
-  const values = filter.values.filter(isString);
-
-  const hasValues = isNonEmptyArray(values);
+  const hasValues = isNonEmptyArray(filter.values);
 
   const control = (
     <StyledControlContainer
@@ -124,7 +121,7 @@ export const ConditionalAvailabilityFilterValueInput = ({
     >
       {hasValues ? (
         <StyledChips>
-          {values.map((value) => (
+          {filter.values.map((value) => (
             <Chip key={value} variant="soft">
               {getValueLabel(value)}
             </Chip>
@@ -143,7 +140,7 @@ export const ConditionalAvailabilityFilterValueInput = ({
     return control;
   }
 
-  const unknownValueOptions: SelectOption<string>[] = values
+  const unknownValueOptions: SelectOption<string>[] = filter.values
     .filter((value) => !options.some((option) => option.value === value))
     .map((value) => ({ value, label: getValueLabel(value) }));
 
@@ -154,16 +151,13 @@ export const ConditionalAvailabilityFilterValueInput = ({
       normalizeSearchText(option.label).includes(normalizedSearchValue),
   );
 
-  const handleValuesChange = (nextValues: string[]) => {
+  const handleValuesChange = (values: string[]) => {
     updateConditionalAvailabilityFilterSettings(
       (currentConditionalAvailabilityFilterGroup) =>
         updateConditionalAvailabilityFilter({
           filterGroup: currentConditionalAvailabilityFilterGroup,
           filterId: filter.id,
-          update: (filterToUpdate) => ({
-            ...filterToUpdate,
-            values: nextValues,
-          }),
+          update: (filterToUpdate) => ({ ...filterToUpdate, values }),
         }),
     );
   };
@@ -196,7 +190,7 @@ export const ConditionalAvailabilityFilterValueInput = ({
         <Dropdown.SelectionGroup
           aria-label={placeholder}
           multiple
-          value={values}
+          value={filter.values}
           onValueChange={handleValuesChange}
         >
           {optionItems}
@@ -207,7 +201,7 @@ export const ConditionalAvailabilityFilterValueInput = ({
     return (
       <Dropdown.SelectionGroup
         aria-label={placeholder}
-        value={values[0] ?? null}
+        value={filter.values[0] ?? null}
         onValueChange={handleSingleValueChange}
       >
         {optionItems}

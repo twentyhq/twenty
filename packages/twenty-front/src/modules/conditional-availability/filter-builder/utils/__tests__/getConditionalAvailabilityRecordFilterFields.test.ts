@@ -1,6 +1,5 @@
 import { getConditionalAvailabilityRecordFilterFields } from '@/conditional-availability/filter-builder/utils/getConditionalAvailabilityRecordFilterFields';
 import { CURRENT_WORKSPACE_MEMBER_SELECTABLE_ITEM_ID } from '@/object-record/object-filter-dropdown/constants/CurrentWorkspaceMemberSelectableItemId';
-import { FieldMetadataType } from 'twenty-shared/types';
 import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
 import { IconUser } from 'twenty-ui/icon';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
@@ -116,65 +115,7 @@ describe('getConditionalAvailabilityRecordFilterFields', () => {
     ]);
   });
 
-  it.each([
-    { name: 'name', fieldType: FieldMetadataType.TEXT },
-    { name: 'employees', fieldType: FieldMetadataType.NUMBER },
-    { name: 'idealCustomerProfile', fieldType: FieldMetadataType.BOOLEAN },
-  ])(
-    'should offer the $name field with its field type',
-    ({ name, fieldType }) => {
-      const fieldUniversalIdentifier = getFieldUniversalIdentifierOrThrow({
-        objectMetadataItem: companyObjectMetadataItem,
-        name,
-      });
-
-      expect(
-        getConditionalAvailabilityRecordFilterFields({
-          objectMetadataId: companyObjectMetadataItem.id,
-          objectMetadataItems,
-          workspaceMembers: [],
-          getIcon: () => IconUser,
-        }),
-      ).toContainEqual(
-        expect.objectContaining({
-          field: {
-            type: 'FIELD',
-            record: 'currentRecord',
-            fieldUniversalIdentifier,
-          },
-          fieldType,
-        }),
-      );
-    },
-  );
-
-  it('should read the amount of a currency field', () => {
-    const fieldUniversalIdentifier = getFieldUniversalIdentifierOrThrow({
-      objectMetadataItem: companyObjectMetadataItem,
-      name: 'annualRecurringRevenue',
-    });
-
-    expect(
-      getConditionalAvailabilityRecordFilterFields({
-        objectMetadataId: companyObjectMetadataItem.id,
-        objectMetadataItems,
-        workspaceMembers: [],
-        getIcon: () => IconUser,
-      }),
-    ).toContainEqual(
-      expect.objectContaining({
-        field: {
-          type: 'FIELD',
-          record: 'currentRecord',
-          fieldUniversalIdentifier,
-          subFieldName: 'amountMicros',
-        },
-        fieldType: FieldMetadataType.CURRENCY,
-      }),
-    );
-  });
-
-  it.each(['address', 'createdAt'])('should not offer the %s field', (name) => {
+  it('should not offer a field that is neither a select nor a relation to a workspace member', () => {
     const fieldUniversalIdentifiers =
       getConditionalAvailabilityRecordFilterFields({
         objectMetadataId: companyObjectMetadataItem.id,
@@ -186,7 +127,7 @@ describe('getConditionalAvailabilityRecordFilterFields', () => {
     expect(fieldUniversalIdentifiers).not.toContain(
       getFieldUniversalIdentifierOrThrow({
         objectMetadataItem: companyObjectMetadataItem,
-        name,
+        name: 'name',
       }),
     );
   });
