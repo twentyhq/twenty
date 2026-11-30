@@ -7,10 +7,10 @@ import { type DataSource } from 'typeorm';
 import { ProvisionedWorkspaceCommandRunner } from 'src/database/commands/command-runners/provisioned-workspace.command-runner';
 import { WorkspaceIteratorService } from 'src/database/commands/command-runners/workspace-iterator.service';
 import { type RunOnWorkspaceArgs } from 'src/database/commands/command-runners/workspace.command-runner';
+import { InboxIndexRenameService } from 'src/database/commands/upgrade-version-command/2-66/services/inbox-index-rename.service';
 import { type InboxRenameFlatEntityMaps } from 'src/database/commands/upgrade-version-command/2-66/types/inbox-rename-flat-entity-maps.type';
 import { type InboxRenameFlatEntity } from 'src/database/commands/upgrade-version-command/2-66/types/inbox-rename-flat-entity.type';
 import { type InboxRenameMetadataName } from 'src/database/commands/upgrade-version-command/2-66/types/inbox-rename-metadata-name.type';
-import { applyInboxIndexRenames } from 'src/database/commands/upgrade-version-command/2-66/utils/apply-inbox-index-renames.util';
 import { buildInboxCommandMenuItemExpressionUpdates } from 'src/database/commands/upgrade-version-command/2-66/utils/build-inbox-command-menu-item-expression-updates.util';
 import { buildInboxFlatObjectMetadataUpdates } from 'src/database/commands/upgrade-version-command/2-66/utils/build-inbox-flat-object-metadata-updates.util';
 import { buildInboxIndexRenames } from 'src/database/commands/upgrade-version-command/2-66/utils/build-inbox-index-renames.util';
@@ -20,9 +20,6 @@ import { buildInboxRelationFlatFieldMetadataUpdates } from 'src/database/command
 import { getInboxRenameFlatEntityName } from 'src/database/commands/upgrade-version-command/2-66/utils/get-inbox-rename-flat-entity-name.util';
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
-import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
-import { getMetadataRelatedMetadataNames } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-related-metadata-names.util';
-import { WorkspaceSchemaManagerService } from 'src/engine/twenty-orm/workspace-schema-manager/workspace-schema-manager.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
@@ -44,7 +41,7 @@ export class RenameAgentChatObjectsToInboxCommand extends ProvisionedWorkspaceCo
     private readonly featureFlagService: FeatureFlagService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
-    private readonly workspaceSchemaManagerService: WorkspaceSchemaManagerService,
+    private readonly inboxIndexRenameService: InboxIndexRenameService,
   ) {
     super(workspaceIteratorService);
   }
@@ -250,23 +247,11 @@ export class RenameAgentChatObjectsToInboxCommand extends ProvisionedWorkspaceCo
       return;
     }
 
-    await dataSource.transaction((entityManager) =>
-      applyInboxIndexRenames({
-        entityManager,
-        workspaceSchemaIndexManager:
-          this.workspaceSchemaManagerService.indexManager,
-        workspaceId,
-        inboxIndexRenames,
-      }),
-    );
-
-    await this.workspaceCacheService.invalidateAndRecompute(workspaceId, [
-      ...new Set(
-        ['index' as const, ...getMetadataRelatedMetadataNames('index')].map(
-          getMetadataFlatEntityMapsKey,
-        ),
-      ),
-    ]);
+    await this.inboxIndexRenameService.applyInboxIndexRenames({
+      dataSource,
+      workspaceId,
+      inboxIndexRenames,
+    });
   }
 
   private async enableInboxObjectNaming({
