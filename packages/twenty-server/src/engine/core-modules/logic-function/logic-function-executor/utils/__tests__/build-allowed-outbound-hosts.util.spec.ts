@@ -25,6 +25,15 @@ describe('buildAllowedOutboundHosts', () => {
     ).toEqual(['us-west-2.recall.ai', 'api.twenty.com', 'twenty-server']);
   });
 
+  it('adds an IPv6 Twenty host without its brackets, as the guard compares it', () => {
+    expect(
+      buildAllowedOutboundHosts({
+        declaredAllowedOutboundHosts: [],
+        twentyUrls: ['http://[::1]:3000'],
+      }),
+    ).toEqual(['::1']);
+  });
+
   it('allows only Twenty when the app declares an empty list', () => {
     expect(
       buildAllowedOutboundHosts({

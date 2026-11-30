@@ -15,7 +15,7 @@ describe('toAllowedOutboundHostsOrThrow', () => {
     ).toEqual(['us-west-2.recall.ai', '*.recall.ai']);
   });
 
-  it.each([['https://api.recall.ai'], ['localhost'], [42]])(
+  it.each([['https://api.recall.ai'], ['localhost'], [42], [null]])(
     'refuses %p',
     (allowedOutboundHost) => {
       expect(() =>

@@ -1,6 +1,7 @@
 // In-process only, not a network boundary: child processes and native addons bypass it.
 import dgram from 'node:dgram';
 import dns from 'node:dns';
+import { syncBuiltinESMExports } from 'node:module';
 import net from 'node:net';
 
 const WILDCARD_SUBDOMAIN_PREFIX = '*.';
@@ -49,7 +50,11 @@ const getConnectTarget = (connectArguments) => {
   if (typeof firstArgument === 'object' && firstArgument !== null) {
     return typeof firstArgument.path === 'string'
       ? { isSocketPath: true, target: firstArgument.path }
-      : { isSocketPath: false, target: firstArgument.host ?? 'localhost' };
+      : {
+          isSocketPath: false,
+          target: firstArgument.host ?? 'localhost',
+          lookup: firstArgument.lookup,
+        };
   }
 
   if (typeof firstArgument === 'string' && !/^\d+$/.test(firstArgument)) {
@@ -72,11 +77,15 @@ const install = () => {
   const originalConnect = net.Socket.prototype.connect;
 
   net.Socket.prototype.connect = function (...connectArguments) {
-    const { isSocketPath, target } = getConnectTarget(connectArguments);
+    const { isSocketPath, target, lookup } = getConnectTarget(connectArguments);
+
+    // A custom lookup could resolve an allowed name to any address.
+    const hasCustomLookup =
+      typeof lookup === 'function' && lookup !== dns.lookup;
 
     if (
       allowedHostPatterns !== null &&
-      (isSocketPath || !isHostAllowed(target))
+      (isSocketPath || hasCustomLookup || !isHostAllowed(target))
     ) {
       const error = buildNotAllowedError(target);
 
@@ -162,6 +171,9 @@ const install = () => {
 
     return originalSend.apply(this, sendArguments);
   };
+
+  // Named imports such as `import { lookup } from 'node:dns'` otherwise keep the originals.
+  syncBuiltinESMExports();
 };
 
 let isControllerClaimed = false;

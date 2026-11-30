@@ -103,7 +103,7 @@ See [Embedded websites with media access](/developers/extend/apps/layout/front-c
 
 ## Outbound hosts
 
-Set `allowedOutboundHosts` to list the hosts your logic functions call. Once it is set, a function can only open connections, run DNS queries and send to hosts on the list, plus Twenty itself, which the SDK reaches. Anything else fails with `ERR_OUTBOUND_HOST_NOT_ALLOWED`, and UDP is refused entirely. A compromised dependency then cannot send a secret it read from `process.env` anywhere else.
+Set `allowedOutboundHosts` to list the hosts your logic functions call. Once it is set, a function can only open connections, run DNS queries and send to hosts on the list, plus Twenty itself, which the SDK reaches. Anything else fails with `ERR_OUTBOUND_HOST_NOT_ALLOWED`. UDP and connections that bring their own DNS `lookup` are refused entirely. A compromised dependency then cannot send a secret it read from `process.env` anywhere else.
 
 ```ts
 import { defineApplication } from 'twenty-sdk/define';

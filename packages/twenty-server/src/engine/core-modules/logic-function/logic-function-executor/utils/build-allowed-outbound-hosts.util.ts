@@ -3,7 +3,8 @@ import { isDefined } from 'twenty-shared/utils';
 
 const getHostnameOrNull = (url: string): string | null => {
   try {
-    return new URL(url).hostname;
+    // URL keeps the brackets of an IPv6 hostname; the guard compares hosts without them.
+    return new URL(url).hostname.replace(/^\[|\]$/g, '');
   } catch {
     return null;
   }
