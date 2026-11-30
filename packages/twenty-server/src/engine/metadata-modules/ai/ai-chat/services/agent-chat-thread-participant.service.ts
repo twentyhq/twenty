@@ -12,6 +12,7 @@ import { AGENT_CHAT_THREAD_PARTICIPANT_COLUMN_NAMES } from 'src/engine/metadata-
 import { AGENT_CHAT_THREAD_ACTIVITY_COLUMNS } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-thread-activity-columns.constant';
 import { AGENT_CHAT_THREAD_SNOOZE_END_JOB_RETRY_OPTIONS } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-thread-snooze-end-job-retry-options.constant';
 import { AGENT_CHAT_THREAD_SNOOZE_END_RECHECK_MINIMUM_DELAY_MS } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-thread-snooze-end-recheck-minimum-delay-ms.constant';
+import { AGENT_CHAT_CAN_ANSWER_PREDICATE } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-can-answer-predicate.constant';
 import { AGENT_CHAT_HAS_UNRESOLVED_MENTION_PREDICATE } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-has-unresolved-mention-predicate.constant';
 import { type AgentChatDirectMessageUnreadCountDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/agent-chat-direct-message-unread-count.dto';
 import { type AgentChatOpenThreadsSummaryDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/agent-chat-open-threads-summary.dto';
@@ -121,11 +122,13 @@ const INBOX_ACTION_QUERIES: Record<
        "lastReadAt" = NULL,
        "updatedAt" = ${NEXT_PARTICIPANT_UPDATED_AT}
      RETURNING *`,
-  [AgentChatInboxAction.ARCHIVE]: ({ participantTable }) =>
-    `INSERT INTO ${participantTable} AS participant ("threadId", "workspaceMemberId", "${IS_PRIVATE_COLUMN_NAME}", "archivedAt", "isSubscribed")
-     VALUES ($1, $2, true, clock_timestamp(), true)
+  // Done also reads the chat, so nothing it held keeps counting once filed
+  [AgentChatInboxAction.ARCHIVE]: ({ participantTable, threadTable }) =>
+    `INSERT INTO ${participantTable} AS participant ("threadId", "workspaceMemberId", "${IS_PRIVATE_COLUMN_NAME}", "archivedAt", "isSubscribed", "lastReadAt")
+     SELECT thread.id, $2, true, clock_timestamp(), true, thread."lastActivityAt" FROM ${threadTable} thread WHERE thread.id = $1
      ON CONFLICT ("threadId", "workspaceMemberId") DO UPDATE SET
        "archivedAt" = EXCLUDED."archivedAt",
+       "lastReadAt" = GREATEST(participant."lastReadAt", EXCLUDED."lastReadAt"),
        "snoozedUntil" = NULL,
        "isSubscribed" = true,
        "mentionsResolvedAt" = ${ALL_MENTIONS_RESOLVED_AT},
@@ -404,6 +407,61 @@ export class AgentChatThreadParticipantService {
     );
   }
 
+  // Assigning someone else marks the chat unread for them; once unassigned
+  // with nothing new since, it goes back to read
+  async restoreReadAfterUnassignment({
+    workspaceId,
+    threadId,
+    workspaceMemberId,
+  }: {
+    workspaceId: string;
+    threadId: string;
+    workspaceMemberId: string;
+  }): Promise<void> {
+    await this.write(
+      { workspaceId, workspaceMemberId, threadIds: [threadId] },
+      ({ participantTable, threadTable }) =>
+        `UPDATE ${participantTable} AS participant
+         SET "lastReadAt" = thread."lastActivityAt", "updatedAt" = ${NEXT_PARTICIPANT_UPDATED_AT}
+         FROM ${threadTable} thread
+         WHERE thread.id = participant."threadId"
+           AND participant."threadId" = $1 AND participant."workspaceMemberId" = $2
+           AND participant."lastReadAt" IS NULL
+           AND thread."lastActivityAt" <= participant."updatedAt"
+         RETURNING participant.*`,
+    );
+  }
+
+  async markFollowersUnread({
+    workspaceId,
+    threadId,
+  }: {
+    workspaceId: string;
+    threadId: string;
+  }): Promise<void> {
+    const followers = await this.threadRepository.query(
+      workspaceId,
+      ({ manager, table }) =>
+        manager.query<{ workspaceMemberId: string }[]>(
+          `SELECT "workspaceMemberId" FROM ${table('agentChatThreadParticipant')}
+           WHERE "threadId" = $1 AND "isSubscribed" AND "lastReadAt" IS NOT NULL`,
+          [threadId],
+        ),
+    );
+
+    for (const { workspaceMemberId } of followers) {
+      await this.write(
+        { workspaceId, workspaceMemberId, threadIds: [threadId] },
+        ({ participantTable }) =>
+          `UPDATE ${participantTable} AS participant
+           SET "lastReadAt" = NULL, "updatedAt" = ${NEXT_PARTICIPANT_UPDATED_AT}
+           WHERE "threadId" = $1 AND "workspaceMemberId" = $2
+             AND "isSubscribed" AND "lastReadAt" IS NOT NULL
+           RETURNING *`,
+      );
+    }
+  }
+
   async isFollowing(args: AgentChatThreadAccessArgs): Promise<boolean> {
     await this.sharingService.assertHasMentionResolutionOrThrow(
       args.workspaceId,
@@ -581,6 +639,12 @@ export class AgentChatThreadParticipantService {
             'pendingQuestionMessageId',
           )
           .addSelect('"thread"."conversationType"', 'conversationType')
+          .addSelect('"thread"."workspaceMemberId"', 'workspaceMemberId')
+          .addSelect(
+            '"thread"."writerWorkspaceMemberIds"',
+            'writerWorkspaceMemberIds',
+          )
+          .addSelect('"thread"."channelId"', 'channelId')
           .applyRowLevelPermissions();
 
         return repository.executeRaw<
@@ -590,7 +654,7 @@ export class AgentChatThreadParticipantService {
           >
         >(
           `WITH open_thread AS (
-             SELECT thread."assigneeId", thread."pendingQuestionMessageId", thread."conversationType", ${AGENT_CHAT_HAS_UNRESOLVED_MENTION_PREDICATE} AS "hasUnresolvedMention",
+             SELECT thread."assigneeId", thread."pendingQuestionMessageId", thread."conversationType", ${AGENT_CHAT_HAS_UNRESOLVED_MENTION_PREDICATE} AS "hasUnresolvedMention", ${AGENT_CHAT_CAN_ANSWER_PREDICATE} AS "canAnswer",
                thread."lastActivityAt" IS NOT NULL
                  AND (participant."lastReadAt" IS NULL OR thread."lastActivityAt" > participant."lastReadAt") AS "isUnread"
              FROM (${readableThreads.getQuery()}) thread
@@ -614,7 +678,7 @@ export class AgentChatThreadParticipantService {
              COALESCE(BOOL_OR("isUnread"), false) AS "hasUnreadOpenThread",
              COALESCE(BOOL_OR("isUnread" AND "hasUnresolvedMention"), false) AS "hasUnreadMentionThread",
              COALESCE(BOOL_OR("isUnread" AND "assigneeId" = :summaryWorkspaceMemberId), false) AS "hasUnreadAssignedThread",
-             COALESCE(BOOL_OR("isUnread" AND "pendingQuestionMessageId" IS NOT NULL), false) AS "hasUnreadNeedsInputThread",
+             COALESCE(BOOL_OR("isUnread" AND "pendingQuestionMessageId" IS NOT NULL AND "canAnswer"), false) AS "hasUnreadNeedsInputThread",
              (SELECT COALESCE(BOOL_OR("isUnread"), false) FROM open_thread WHERE "conversationType" = '${AgentChatThreadConversationType.DIRECT_MESSAGE}') AS "hasUnreadDirectMessageThread"
            FROM triage_thread`,
           {

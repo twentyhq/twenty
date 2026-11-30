@@ -6,6 +6,7 @@ import {
 } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
+import { canWorkspaceMemberAnswerAgentChatThread } from 'src/engine/metadata-modules/ai/ai-chat/utils/can-workspace-member-answer-agent-chat-thread.util';
 import { type AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
 
 export const getAgentChatWebPushNotificationReason = ({
@@ -22,6 +23,9 @@ export const getAgentChatWebPushNotificationReason = ({
     | 'directMessageSecondWorkspaceMemberId'
     | 'assigneeId'
     | 'pendingQuestionMessageId'
+    | 'workspaceMemberId'
+    | 'writerWorkspaceMemberIds'
+    | 'channelId'
     | 'lastActivityAt'
     | 'lastMessageSenderWorkspaceMemberId'
     | 'deletedAt'
@@ -70,7 +74,11 @@ export const getAgentChatWebPushNotificationReason = ({
     return 'MENTION';
   }
 
-  if (isDefined(thread.pendingQuestionMessageId) && scope === 'INBOX') {
+  if (
+    isDefined(thread.pendingQuestionMessageId) &&
+    scope === 'INBOX' &&
+    canWorkspaceMemberAnswerAgentChatThread({ thread, workspaceMemberId })
+  ) {
     return 'NEEDS_INPUT';
   }
 

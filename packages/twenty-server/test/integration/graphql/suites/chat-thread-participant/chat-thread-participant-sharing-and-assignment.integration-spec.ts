@@ -73,7 +73,9 @@ describe('Chat thread participant sharing, subscription and assignment through t
     expect(new Date(member!.archivedAt!).getTime()).toBeLessThan(
       lastActivityAt!.getTime(),
     );
-    expect(member!.lastReadAt).toBeNull();
+    expect(new Date(member!.lastReadAt!).getTime()).toBeLessThan(
+      lastActivityAt!.getTime(),
+    );
   });
 
   it('brings a thread back for its members on activity no member wrote', async () => {
@@ -500,6 +502,27 @@ describe('Chat thread participant sharing, subscription and assignment through t
     expect(
       await findMyParticipant(threadId, APPLE_JONY_MEMBER_ACCESS_TOKEN),
     ).toMatchObject({ isSubscribed: true });
+  });
+
+  it('gives the former assignee their read chat back when nothing happened since', async () => {
+    const threadId = await createTestThread();
+
+    await global.testDataSource.query(
+      `UPDATE ${SCHEMA}."agentChatThread" SET "lastActivityAt" = clock_timestamp() WHERE id = $1`,
+      [threadId],
+    );
+    await assign(threadId, WORKSPACE_MEMBER_DATA_SEED_IDS.JONY);
+
+    expect(
+      await findMyParticipant(threadId, APPLE_JONY_MEMBER_ACCESS_TOKEN),
+    ).toMatchObject({ lastReadAt: null });
+
+    await assign(threadId, null);
+
+    expect(
+      (await findMyParticipant(threadId, APPLE_JONY_MEMBER_ACCESS_TOKEN))
+        ?.lastReadAt,
+    ).not.toBeNull();
   });
 
   it('refuses to unsubscribe the assignee', async () => {

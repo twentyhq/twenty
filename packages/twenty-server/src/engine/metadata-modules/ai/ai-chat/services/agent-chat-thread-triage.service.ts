@@ -273,6 +273,19 @@ export class AgentChatThreadTriageService {
       workspaceId,
       threadBefore,
     });
+
+    const isBackWithoutActivity =
+      !isDefined(threadBefore.lastActivityAt) ||
+      !isDefined(threadBefore.channelArchivedAt) ||
+      new Date(threadBefore.lastActivityAt) <=
+        new Date(threadBefore.channelArchivedAt);
+
+    if (isBackWithoutActivity) {
+      await this.participantService.markFollowersUnread({
+        workspaceId,
+        threadId,
+      });
+    }
   }
 
   // Queued before the write, so no saved snooze lacks its end; the end of a

@@ -172,8 +172,26 @@ describe('Chat thread participant inbox state through the authenticated API', ()
     expect(findParticipantEvents(eventSpy, threadId)).toEqual([
       { action: 'created', updatedFields: [] },
       { action: 'updated', updatedFields: ['lastReadAt', 'updatedAt'] },
-      { action: 'updated', updatedFields: ['archivedAt', 'updatedAt'] },
+      {
+        action: 'updated',
+        updatedFields: expect.arrayContaining([
+          'archivedAt',
+          'lastReadAt',
+          'updatedAt',
+        ]),
+      },
     ]);
+  });
+
+  it('reads a chat when it is filed under done', async () => {
+    const threadId = await createTestThread();
+
+    await runInboxAction('UNREAD', threadId);
+    await runInboxAction('ARCHIVE', threadId);
+
+    expect(await findMyParticipant(threadId)).toMatchObject({
+      lastReadAt: expect.any(String),
+    });
   });
 
   it('lets only its member read a row, through the grant it is given', async () => {

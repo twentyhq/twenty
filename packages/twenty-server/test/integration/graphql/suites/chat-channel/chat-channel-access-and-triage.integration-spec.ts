@@ -840,6 +840,16 @@ describe('Chat channel access and triage through the authenticated API', () => {
     expect(channelState.channelSnoozedUntil?.getTime()).toBe(
       snoozedUntil.getTime(),
     );
+
+    // Back with nothing new, it comes back unread for the members who follow it
+    const [janeCopy]: { lastReadAt: Date | null }[] =
+      await global.testDataSource.query(
+        `SELECT "lastReadAt" FROM ${SCHEMA}."agentChatThreadParticipant"
+         WHERE "threadId" = $1 AND "workspaceMemberId" = $2`,
+        [threadId, JANE],
+      );
+
+    expect(janeCopy.lastReadAt).toBeNull();
   });
 
   it('moves a chat between channels and back out, starting it open', async () => {

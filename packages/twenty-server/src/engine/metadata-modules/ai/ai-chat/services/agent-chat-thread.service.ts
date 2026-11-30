@@ -555,6 +555,18 @@ export class AgentChatThreadService {
       await this.threadRepository.query(args.workspaceId, writeAssignment);
     }
 
+    if (
+      isDefined(thread.assigneeId) &&
+      thread.assigneeId !== assigneeWorkspaceMemberId &&
+      thread.assigneeId !== args.workspaceMemberId
+    ) {
+      await this.participantService.restoreReadAfterUnassignment({
+        workspaceId: args.workspaceId,
+        threadId: args.threadId,
+        workspaceMemberId: thread.assigneeId,
+      });
+    }
+
     await this.threadRecordEventService.emitThreadUpdated({
       workspaceId: args.workspaceId,
       threadBefore: thread,

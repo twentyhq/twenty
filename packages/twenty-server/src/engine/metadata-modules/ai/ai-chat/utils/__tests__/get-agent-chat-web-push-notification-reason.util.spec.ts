@@ -19,6 +19,9 @@ const channelThread = {
   directMessageSecondWorkspaceMemberId: null,
   assigneeId: null,
   pendingQuestionMessageId: null,
+  workspaceMemberId: ME,
+  writerWorkspaceMemberIds: null,
+  channelId: null,
 };
 
 const directMessageThread = {
@@ -144,6 +147,21 @@ describe('getAgentChatWebPushNotificationReason', () => {
         participant: { ...unreadFollowedParticipant, isSubscribed: false },
       }),
     ).toBeNull();
+  });
+
+  it('should leave a question to the members who can answer it', () => {
+    const othersThread = {
+      ...channelThread,
+      pendingQuestionMessageId: 'question',
+      workspaceMemberId: FELIX,
+    };
+
+    expect(getReason({ thread: othersThread })).toBe('FOLLOWED');
+    expect(
+      getReason({
+        thread: { ...othersThread, writerWorkspaceMemberIds: [ME] },
+      }),
+    ).toBe('NEEDS_INPUT');
   });
 
   it('should never notify when notifications are off', () => {

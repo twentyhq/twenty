@@ -28,7 +28,8 @@ import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAto
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { AgentChatInboxAction } from '~/generated-metadata/graphql';
 
-const isDocumentVisible = () => document.visibilityState === 'visible';
+const isDocumentFocused = () =>
+  document.visibilityState === 'visible' && document.hasFocus();
 
 export const AiChatInstanceEffect = () => {
   const store = useStore();
@@ -55,7 +56,7 @@ export const AiChatInstanceEffect = () => {
   const aiChatUISessionStartTime = useAtomStateValue(
     aiChatUISessionStartTimeState,
   );
-  const [isVisible, setIsVisible] = useState(isDocumentVisible);
+  const [isFocused, setIsFocused] = useState(isDocumentFocused);
 
   useListenToAiChatThreadEvents({ listenerId: instanceId, threadId });
 
@@ -65,12 +66,17 @@ export const AiChatInstanceEffect = () => {
       (sessionStartTime) => sessionStartTime ?? Temporal.Now.instant(),
     );
 
-    const handleVisibilityChange = () => setIsVisible(isDocumentVisible());
+    const handleFocusChange = () => setIsFocused(isDocumentFocused());
 
-    document.addEventListener('visibilitychange', handleVisibilityChange);
+    document.addEventListener('visibilitychange', handleFocusChange);
+    window.addEventListener('focus', handleFocusChange);
+    window.addEventListener('blur', handleFocusChange);
 
-    return () =>
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      document.removeEventListener('visibilitychange', handleFocusChange);
+      window.removeEventListener('focus', handleFocusChange);
+      window.removeEventListener('blur', handleFocusChange);
+    };
   }, [store]);
 
   useEffect(() => {
@@ -134,7 +140,7 @@ export const AiChatInstanceEffect = () => {
   useEffect(() => {
     if (
       !isDefined(persistedThreadId) ||
-      !isVisible ||
+      !isFocused ||
       !aiChatThreadParticipants.isLoaded ||
       !isDefined(lastActivityAt)
     ) {
@@ -188,7 +194,7 @@ export const AiChatInstanceEffect = () => {
       action: AgentChatInboxAction.READ,
     });
   }, [
-    isVisible,
+    isFocused,
     lastActivityAt,
     aiChatThreadParticipants,
     updateAiChatThreadInboxState,
