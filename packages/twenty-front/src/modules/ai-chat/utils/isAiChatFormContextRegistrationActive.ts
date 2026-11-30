@@ -1,7 +1,7 @@
 import { isDefined } from 'twenty-shared/utils';
 
-import { SIDE_PANEL_PAGES_KEEPING_AI_CHAT_FORM_CONTEXT } from '@/ai-chat/constants/SidePanelPagesKeepingAiChatFormContext';
 import { type AiChatFormContextRegistration } from '@/ai-chat/types/AiChatFormContextRegistration';
+import { isSidePanelItemKeepingAiChatFormContext } from '@/ai-chat/utils/isSidePanelItemKeepingAiChatFormContext';
 import { type SidePanelNavigationStackItem } from '@/side-panel/states/sidePanelNavigationStackState';
 
 export const isAiChatFormContextRegistrationActive = ({
@@ -10,11 +10,14 @@ export const isAiChatFormContextRegistrationActive = ({
   isSidePanelOpened,
   currentSidePanelPage,
 }: {
-  registration: AiChatFormContextRegistration;
+  registration: Pick<
+    AiChatFormContextRegistration,
+    'mainPath' | 'sidePanelPageId' | 'isReplacedInSidePanel'
+  >;
   pathname: string;
   isSidePanelOpened: boolean;
   currentSidePanelPage: SidePanelNavigationStackItem | undefined;
-}) => {
+}): boolean => {
   if (registration.mainPath !== pathname) {
     return false;
   }
@@ -23,13 +26,13 @@ export const isAiChatFormContextRegistrationActive = ({
     return true;
   }
 
-  if (!isSidePanelOpened || !isDefined(currentSidePanelPage)) {
+  if (!isSidePanelOpened) {
     return false;
   }
 
-  return registration.isDetachedFromSidePanel
-    ? SIDE_PANEL_PAGES_KEEPING_AI_CHAT_FORM_CONTEXT.includes(
-        currentSidePanelPage.page,
-      )
-    : currentSidePanelPage.pageId === registration.sidePanelPageId;
+  if (registration.isReplacedInSidePanel) {
+    return isSidePanelItemKeepingAiChatFormContext(currentSidePanelPage);
+  }
+
+  return currentSidePanelPage?.pageId === registration.sidePanelPageId;
 };

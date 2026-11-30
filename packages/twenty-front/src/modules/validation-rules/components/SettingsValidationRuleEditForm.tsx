@@ -8,7 +8,7 @@ import { IconArchive, IconArchiveOff, IconTrash } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-import { useRegisterAiChatFormContext } from '@/ai-chat/hooks/useRegisterAiChatFormContext';
+import { AiChatFormContextEffect } from '@/ai-chat/components/AiChatFormContextEffect';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
 import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
@@ -94,12 +94,6 @@ export const SettingsValidationRuleEditForm = ({
     ],
   );
 
-  const { handleFieldFocus } = useRegisterAiChatFormContext({
-    formId: `validation-rule-${validationRule.id}`,
-    label: t`Validation rule`,
-    readFields: readValidationRuleFields,
-  });
-
   const handleChange = (nextValues: ValidationRuleFormValues) =>
     setEditedValues(
       getValidationRuleFormEdits({
@@ -183,6 +177,12 @@ export const SettingsValidationRuleEditForm = ({
       }
       onSave={handleSave}
     >
+      <AiChatFormContextEffect
+        formId={`validation-rule-${validationRule.id}`}
+        label={t`Validation rule`}
+        resource={{ type: 'validationRule', id: validationRule.id }}
+        readFields={readValidationRuleFields}
+      />
       <SettingsValidationRuleForm
         key={formKey}
         objectMetadataItem={objectMetadataItem}
@@ -190,7 +190,6 @@ export const SettingsValidationRuleEditForm = ({
         editorFields={editorFields}
         values={values}
         onChange={handleChange}
-        onExpressionFocus={() => handleFieldFocus('expression')}
       />
       <Section.Root>
         <Section.Header

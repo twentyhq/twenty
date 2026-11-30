@@ -1,6 +1,6 @@
 import { type AiChatFormContext } from '@/ai-chat/types/AiChatFormContext';
 
-export type BrowsingContext =
+type BrowsingPageContext =
   | {
       type: 'recordPage';
       objectNameSingular: string;
@@ -18,5 +18,11 @@ export type BrowsingContext =
   | {
       type: 'settingsPage';
       path: string;
-      forms?: AiChatFormContext[];
+    }
+  | {
+      type: 'otherPage';
     };
+
+export type BrowsingContext = BrowsingPageContext & {
+  forms?: AiChatFormContext[];
+};

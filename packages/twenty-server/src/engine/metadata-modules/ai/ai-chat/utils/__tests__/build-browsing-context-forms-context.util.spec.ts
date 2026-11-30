@@ -35,6 +35,30 @@ describe('buildBrowsingContextFormsContext', () => {
     );
   });
 
+  it('names the resource the form edits', () => {
+    expect(
+      buildBrowsingContextFormsContext([
+        {
+          ...currencyFormulaForm,
+          resource: { type: 'fieldMetadata', id: 'field-id' },
+        },
+      ]),
+    ).toContain(
+      'Form "Formula field" (id "field-formula-company-new", "fieldMetadata" "field-id"):',
+    );
+  });
+
+  it.each([
+    'field-id',
+    { type: 'fieldMetadata' },
+    { type: 'fieldMetadata', id: 42 },
+    { type: '', id: 'field-id' },
+  ])('ignores the malformed resource %p', (resource) => {
+    expect(
+      buildBrowsingContextFormsContext([{ ...currencyFormulaForm, resource }]),
+    ).toContain('Form "Formula field" (id "field-formula-company-new"):');
+  });
+
   it('quotes values so they stay one escaped string', () => {
     const context = buildBrowsingContextFormsContext([
       {

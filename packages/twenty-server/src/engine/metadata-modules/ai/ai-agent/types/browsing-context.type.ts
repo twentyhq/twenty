@@ -5,14 +5,20 @@ export type BrowsingContextFormField = {
   isChanged: boolean;
 };
 
+export type BrowsingContextFormResource = {
+  type: string;
+  id: string;
+};
+
 export type BrowsingContextForm = {
   id: string;
   label: string;
+  resource?: BrowsingContextFormResource;
   fields: BrowsingContextFormField[];
   lastFocusedFieldName?: string;
 };
 
-export type BrowsingContextType =
+type BrowsingPageContextType =
   | {
       type: 'recordPage';
       objectNameSingular: string;
@@ -30,5 +36,11 @@ export type BrowsingContextType =
   | {
       type: 'settingsPage';
       path: string;
-      forms?: BrowsingContextForm[];
+    }
+  | {
+      type: 'otherPage';
     };
+
+export type BrowsingContextType = BrowsingPageContextType & {
+  forms?: BrowsingContextForm[];
+};

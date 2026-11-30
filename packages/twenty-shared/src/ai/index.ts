@@ -18,6 +18,7 @@ export { AI_CHAT_ASSISTANT_AVATAR_COLORS } from './constants/ai-chat-assistant-a
 export { AI_CHAT_ASSISTANT_AVATAR_FACES } from './constants/ai-chat-assistant-avatar-faces.const';
 export { AI_CHAT_ASSISTANT_AVATAR_SHAPES } from './constants/ai-chat-assistant-avatar-shapes.const';
 export { AI_CHAT_ASSISTANT_DISPLAY_NAME_MAX_LENGTH } from './constants/ai-chat-assistant-display-name-max-length.const';
+export { AI_CHAT_FORM_CONTEXT_LIMITS } from './constants/ai-chat-form-context-limits.const';
 export type { AiEvaluationQuestionType } from './constants/ai-evaluation-question-type.const';
 export { AI_EVALUATION_QUESTION_TYPES } from './constants/ai-evaluation-question-type.const';
 export { AI_MODEL_EFFORT_LABELS } from './constants/ai-model-effort-labels.const';

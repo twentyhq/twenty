@@ -3,7 +3,7 @@ import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
-import { useRegisterAiChatFormContext } from '@/ai-chat/hooks/useRegisterAiChatFormContext';
+import { AiChatFormContextEffect } from '@/ai-chat/components/AiChatFormContextEffect';
 import { CoreAgentTriggerForm } from '@/object-core/agents/components/CoreAgentTriggerForm';
 import { useCoreAgentDraft } from '@/object-core/agents/hooks/useCoreAgentDraft';
 import { useIsCoreAgentReadOnly } from '@/object-core/agents/hooks/useIsCoreAgentReadOnly';
@@ -61,12 +61,6 @@ export const CoreAgentTriggerSettings = ({
     ];
   }, [store, agent, triggerId, t]);
 
-  const { handleFieldFocus } = useRegisterAiChatFormContext({
-    formId: `core-agent-trigger-${agent.id}-${triggerId}`,
-    label: t`Agent trigger`,
-    readFields: readTriggerFields,
-  });
-
   const trigger = parseCoreAgentTriggers(draft.triggers).find(
     ({ id }) => id === triggerId,
   );
@@ -76,20 +70,27 @@ export const CoreAgentTriggerSettings = ({
   }
 
   return (
-    <CoreAgentTriggerForm
-      key={`${trigger.id}-${coreAgentDiscardCount}`}
-      trigger={trigger}
-      isReadOnly={isReadOnly}
-      onConditionFocus={() => handleFieldFocus('condition')}
-      onTriggerChange={(nextTrigger) =>
-        updateDraft((currentDraft) => ({
-          ...currentDraft,
-          triggers: replaceCoreAgentTrigger({
-            triggers: currentDraft.triggers,
-            nextTrigger,
-          }),
-        }))
-      }
-    />
+    <>
+      <AiChatFormContextEffect
+        formId={`core-agent-trigger-${agent.id}-${triggerId}`}
+        label={t`Agent trigger`}
+        resource={{ type: 'agent', id: agent.id }}
+        readFields={readTriggerFields}
+      />
+      <CoreAgentTriggerForm
+        key={`${trigger.id}-${coreAgentDiscardCount}`}
+        trigger={trigger}
+        isReadOnly={isReadOnly}
+        onTriggerChange={(nextTrigger) =>
+          updateDraft((currentDraft) => ({
+            ...currentDraft,
+            triggers: replaceCoreAgentTrigger({
+              triggers: currentDraft.triggers,
+              nextTrigger,
+            }),
+          }))
+        }
+      />
+    </>
   );
 };

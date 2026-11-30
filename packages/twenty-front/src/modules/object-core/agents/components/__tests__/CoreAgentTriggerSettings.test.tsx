@@ -1,6 +1,6 @@
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
 import { createStore, Provider } from 'jotai';
 import { type ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
@@ -15,13 +15,16 @@ import { coreAgentDraftFamilyState } from '@/object-core/agents/states/coreAgent
 import { type CoreAgent } from '@/object-core/agents/types/CoreAgent';
 import { buildCoreAgentDraft } from '@/object-core/agents/utils/buildCoreAgentDraft';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
-import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
+import {
+  type SidePanelNavigationStackItem,
+  sidePanelNavigationStackState,
+} from '@/side-panel/states/sidePanelNavigationStackState';
 import { WorkspaceSurfaceContext } from '@/ui/layout/contexts/WorkspaceSurfaceContext';
 import { mockCurrentWorkspace } from '~/testing/mock-data/users';
 import { getTestEnrichedObjectMetadataItemsMock } from '~/testing/utils/getTestEnrichedObjectMetadataItemsMock';
 import { setTestObjectMetadataItemsInMetadataStore } from '~/testing/utils/setTestObjectMetadataItemsInMetadataStore';
 
-const SETTINGS_PATH = '/settings/ai';
+const AGENT_PATH = '/agent/agent-1';
 const TRIGGER_PAGE_ID = 'trigger-page';
 const TRIGGER_ID = '0b7b8a52-0b5b-4c3c-9a8f-3f6a2a6a1c01';
 
@@ -56,7 +59,18 @@ const agent: CoreAgent = {
   updatedAt: '2026-01-01T00:00:00.000Z',
 };
 
-const buildSidePanelPage = (page: SidePanelPages, pageId: string) => ({
+type SidePanelPageTarget = {
+  page:
+    | SidePanelPages.AgentCoreTrigger
+    | SidePanelPages.CommandMenuDisplay
+    | SidePanelPages.AskAI;
+  pageId: string;
+};
+
+const buildSidePanelPage = ({
+  page,
+  pageId,
+}: SidePanelPageTarget): SidePanelNavigationStackItem => ({
   page,
   pageId,
   pageTitle: '',
@@ -74,7 +88,10 @@ const renderTriggerSettings = () => {
   );
   store.set(isSidePanelOpenedState.atom, true);
   store.set(sidePanelNavigationStackState.atom, [
-    buildSidePanelPage(SidePanelPages.AgentCoreTrigger, TRIGGER_PAGE_ID),
+    buildSidePanelPage({
+      page: SidePanelPages.AgentCoreTrigger,
+      pageId: TRIGGER_PAGE_ID,
+    }),
   ]);
 
   const BrowsingContextReaderEffect = () => {
@@ -85,7 +102,7 @@ const renderTriggerSettings = () => {
 
   const Providers = ({ children }: { children: ReactNode }) => (
     <Provider store={store}>
-      <MemoryRouter initialEntries={[SETTINGS_PATH]}>
+      <MemoryRouter initialEntries={[AGENT_PATH]}>
         <I18nProvider i18n={i18n}>{children}</I18nProvider>
       </MemoryRouter>
     </Provider>
@@ -106,13 +123,7 @@ const renderTriggerSettings = () => {
     </Providers>,
   );
 
-  const getForms = () => {
-    const browsingContext = browsingContextRef.current?.();
-
-    return browsingContext?.type === 'settingsPage'
-      ? browsingContext.forms
-      : undefined;
-  };
+  const getBrowsingContext = () => browsingContextRef.current?.();
 
   const editDraftCondition = (condition: string | undefined) =>
     act(() => {
@@ -127,10 +138,10 @@ const renderTriggerSettings = () => {
       );
     });
 
-  const moveSidePanelTo = (page: SidePanelPages, pageId: string) =>
+  const moveSidePanelTo = (sidePanelPage: SidePanelPageTarget) =>
     act(() => {
       store.set(sidePanelNavigationStackState.atom, [
-        buildSidePanelPage(page, pageId),
+        buildSidePanelPage(sidePanelPage),
       ]);
     });
 
@@ -141,7 +152,12 @@ const renderTriggerSettings = () => {
       </Providers>,
     );
 
-  return { getForms, editDraftCondition, moveSidePanelTo, unmountTriggerPage };
+  return {
+    getBrowsingContext,
+    editDraftCondition,
+    moveSidePanelTo,
+    unmountTriggerPage,
+  };
 };
 
 describe('CoreAgentTriggerSettings Ask AI form context', () => {
@@ -150,64 +166,82 @@ describe('CoreAgentTriggerSettings Ask AI form context', () => {
   });
 
   beforeEach(() => {
-    window.history.pushState({}, '', SETTINGS_PATH);
+    window.history.pushState({}, '', AGENT_PATH);
   });
 
-  it('keeps the unsaved condition after Ask AI replaces the trigger panel and follows a discard', () => {
+  it('keeps the unsaved condition after Cmd+K and Ask AI replace the trigger panel, and follows a discard', () => {
     const {
-      getForms,
+      getBrowsingContext,
       editDraftCondition,
       moveSidePanelTo,
       unmountTriggerPage,
     } = renderTriggerSettings();
 
     editDraftCondition('employees > 50');
-    act(() => {
-      fireEvent.focus(screen.getByRole('textbox', { name: 'Condition' }));
+
+    moveSidePanelTo({
+      page: SidePanelPages.CommandMenuDisplay,
+      pageId: 'command-menu-page',
     });
-
-    moveSidePanelTo(SidePanelPages.AskAI, 'ask-ai-page');
     unmountTriggerPage();
+    moveSidePanelTo({ page: SidePanelPages.AskAI, pageId: 'ask-ai-page' });
 
-    expect(getForms()).toEqual([
-      {
-        id: `core-agent-trigger-${agent.id}-${TRIGGER_ID}`,
-        label: 'Agent trigger',
-        fields: [
-          {
-            name: 'condition',
-            label: 'Condition',
-            value: 'employees > 50',
-            isChanged: true,
-          },
-        ],
-        lastFocusedFieldName: 'condition',
-      },
-    ]);
+    expect(getBrowsingContext()).toEqual({
+      type: 'otherPage',
+      forms: [
+        {
+          id: `core-agent-trigger-${agent.id}-${TRIGGER_ID}`,
+          label: 'Agent trigger',
+          resource: { type: 'agent', id: agent.id },
+          fields: [
+            {
+              name: 'condition',
+              label: 'Condition',
+              value: 'employees > 50',
+              isChanged: true,
+            },
+          ],
+        },
+      ],
+    });
 
     editDraftCondition(undefined);
 
-    expect(getForms()?.[0].fields[0]).toEqual({
-      name: 'condition',
-      label: 'Condition',
-      value: 'employees > 10',
-      isChanged: false,
-    });
+    expect(getBrowsingContext()).toBeNull();
   });
 
   it('drops the condition when the panel opens another trigger', () => {
     const {
-      getForms,
+      getBrowsingContext,
       editDraftCondition,
       moveSidePanelTo,
       unmountTriggerPage,
     } = renderTriggerSettings();
 
     editDraftCondition('employees > 50');
-    moveSidePanelTo(SidePanelPages.AgentCoreTrigger, 'other-trigger-page');
+    moveSidePanelTo({
+      page: SidePanelPages.AgentCoreTrigger,
+      pageId: 'other-trigger-page',
+    });
     unmountTriggerPage();
-    moveSidePanelTo(SidePanelPages.AskAI, 'ask-ai-page');
+    moveSidePanelTo({ page: SidePanelPages.AskAI, pageId: 'ask-ai-page' });
 
-    expect(getForms()).toBeUndefined();
+    expect(getBrowsingContext()).toBeNull();
+  });
+
+  it('drops the condition once the user leaves the agent page', () => {
+    const {
+      getBrowsingContext,
+      editDraftCondition,
+      moveSidePanelTo,
+      unmountTriggerPage,
+    } = renderTriggerSettings();
+
+    editDraftCondition('employees > 50');
+    moveSidePanelTo({ page: SidePanelPages.AskAI, pageId: 'ask-ai-page' });
+    unmountTriggerPage();
+    window.history.pushState({}, '', '/agents');
+
+    expect(getBrowsingContext()).toBeNull();
   });
 });

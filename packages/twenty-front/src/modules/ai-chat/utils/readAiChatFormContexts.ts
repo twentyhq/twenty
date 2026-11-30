@@ -1,6 +1,6 @@
+import { AI_CHAT_FORM_CONTEXT_LIMITS } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
-import { AI_CHAT_FORM_CONTEXT_LIMITS } from '@/ai-chat/constants/AiChatFormContextLimits';
 import { type AiChatFormContext } from '@/ai-chat/types/AiChatFormContext';
 import { type AiChatFormContextRegistration } from '@/ai-chat/types/AiChatFormContextRegistration';
 import { buildAiChatFormContext } from '@/ai-chat/utils/buildAiChatFormContext';
@@ -26,10 +26,6 @@ export const readAiChatFormContexts = ({
         isSidePanelOpened,
         currentSidePanelPage,
       }),
-    )
-    .sort(
-      ([, first], [, second]) =>
-        (second.lastFocusedAt ?? 0) - (first.lastFocusedAt ?? 0),
     )
     .map(([formId, registration]) =>
       buildAiChatFormContext({ formId, registration }),

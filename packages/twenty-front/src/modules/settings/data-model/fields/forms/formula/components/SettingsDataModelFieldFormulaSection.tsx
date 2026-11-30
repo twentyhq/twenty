@@ -2,11 +2,12 @@ import { t } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import { useCallback } from 'react';
 import { FeatureFlagKey, FieldMetadataType } from 'twenty-shared/types';
-import { isFormulaFieldMetadataType } from 'twenty-shared/utils';
+import { isDefined, isFormulaFieldMetadataType } from 'twenty-shared/utils';
 import { Section } from 'twenty-ui/components/layout';
 import { useFormContext, useFormState } from 'react-hook-form';
 
-import { useRegisterAiChatFormContext } from '@/ai-chat/hooks/useRegisterAiChatFormContext';
+import { AiChatFormContextEffect } from '@/ai-chat/components/AiChatFormContextEffect';
+import { useSetAiChatFormContextFocusedField } from '@/ai-chat/hooks/useSetAiChatFormContextFocusedField';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { SettingsDataModelFieldFormulaEvaluationField } from '@/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField';
 import {
@@ -77,11 +78,9 @@ export const SettingsDataModelFieldFormulaSection = ({
     }));
   }, [isFormulaEditable, isCurrencyFormula, t, getValues, dirtyFields]);
 
-  const { handleFieldFocus } = useRegisterAiChatFormContext({
-    formId: `field-formula-${objectMetadataItem.id}-${existingFieldMetadataId ?? 'new'}`,
-    label: t`Formula field`,
-    readFields: readFormulaFields,
-  });
+  const formulaFormId = `field-formula-${objectMetadataItem.id}-${existingFieldMetadataId ?? 'new'}`;
+  const { setAiChatFormContextFocusedField } =
+    useSetAiChatFormContextFocusedField(formulaFormId);
 
   if (!isFormulaEditable) {
     return null;
@@ -89,18 +88,29 @@ export const SettingsDataModelFieldFormulaSection = ({
 
   return (
     <>
+      <AiChatFormContextEffect
+        formId={formulaFormId}
+        label={t`Formula field`}
+        resource={
+          isDefined(existingFieldMetadataId)
+            ? { type: 'fieldMetadata', id: existingFieldMetadataId }
+            : { type: 'objectMetadata', id: objectMetadataItem.id }
+        }
+        readFields={readFormulaFields}
+      />
       <Section.Root>
         <Section.Header
           title={t`Formula`}
           description={getFormulaSectionDescription(fieldType)}
         />
-        <SettingsDataModelFieldFormulaForm
-          objectMetadataItem={objectMetadataItem}
-          existingFieldMetadataId={existingFieldMetadataId}
-          name="formula"
-          ariaLabel={t`Formula`}
-          onFocus={() => handleFieldFocus('formula')}
-        />
+        <div onFocus={() => setAiChatFormContextFocusedField('formula')}>
+          <SettingsDataModelFieldFormulaForm
+            objectMetadataItem={objectMetadataItem}
+            existingFieldMetadataId={existingFieldMetadataId}
+            name="formula"
+            ariaLabel={t`Formula`}
+          />
+        </div>
       </Section.Root>
       {isCurrencyFormula && (
         <Section.Root>
@@ -108,13 +118,18 @@ export const SettingsDataModelFieldFormulaSection = ({
             title={t`Formula currency`}
             description={t`The currency of the computed amount: a code in quotes such as "USD", or the currency code of another field.`}
           />
-          <SettingsDataModelFieldFormulaForm
-            objectMetadataItem={objectMetadataItem}
-            existingFieldMetadataId={existingFieldMetadataId}
-            name="formulaCurrencyCode"
-            ariaLabel={t`Formula currency`}
-            onFocus={() => handleFieldFocus('formulaCurrencyCode')}
-          />
+          <div
+            onFocus={() =>
+              setAiChatFormContextFocusedField('formulaCurrencyCode')
+            }
+          >
+            <SettingsDataModelFieldFormulaForm
+              objectMetadataItem={objectMetadataItem}
+              existingFieldMetadataId={existingFieldMetadataId}
+              name="formulaCurrencyCode"
+              ariaLabel={t`Formula currency`}
+            />
+          </div>
         </Section.Root>
       )}
       <SettingsDataModelFieldFormulaEvaluationField

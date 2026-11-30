@@ -2,8 +2,8 @@ import { t } from '@lingui/core/macro';
 import { useCallback } from 'react';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
-import { type BrowsingContext } from '@/ai-chat/types/BrowsingContext';
 import { aiChatFormContextRegistrationsState } from '@/ai-chat/states/aiChatFormContextRegistrationsState';
+import { type BrowsingContext } from '@/ai-chat/types/BrowsingContext';
 import { getAiChatBrowsingContextType } from '@/ai-chat/utils/getAiChatBrowsingContextType';
 import { getAiChatContextStoreInstanceId } from '@/ai-chat/utils/getAiChatContextStoreInstanceId';
 import { readAiChatFormContexts } from '@/ai-chat/utils/readAiChatFormContexts';
@@ -28,26 +28,17 @@ import { viewFromViewIdFamilySelector } from '@/views/states/selectors/viewFromV
 export const useGetBrowsingContext = () => {
   const store = useStore();
 
-  const getBrowsingContext = useCallback((): BrowsingContext | null => {
+  const getPageBrowsingContext = useCallback((): BrowsingContext | null => {
     const { pathname } = window.location;
+
+    if (isSettingsPath(pathname)) {
+      return { type: 'settingsPage', path: pathname };
+    }
 
     const isSidePanelOpened = store.get(isSidePanelOpenedState.atom);
     const currentSidePanelPage = store
       .get(sidePanelNavigationStackState.atom)
       .at(-1);
-
-    if (isSettingsPath(pathname)) {
-      const forms = readAiChatFormContexts({
-        registrations: store.get(aiChatFormContextRegistrationsState.atom),
-        pathname,
-        isSidePanelOpened,
-        currentSidePanelPage,
-      });
-
-      return isNonEmptyArray(forms)
-        ? { type: 'settingsPage', path: pathname, forms }
-        : { type: 'settingsPage', path: pathname };
-    }
 
     const instanceId = getAiChatContextStoreInstanceId({
       isOnAiChatPage: isCurrentPathAiChatPage(),
@@ -187,6 +178,28 @@ export const useGetBrowsingContext = () => {
 
     return null;
   }, [store]);
+
+  const getBrowsingContext = useCallback((): BrowsingContext | null => {
+    const pageBrowsingContext = getPageBrowsingContext();
+    const forms = readAiChatFormContexts({
+      registrations: store.get(aiChatFormContextRegistrationsState.atom),
+      pathname: window.location.pathname,
+      isSidePanelOpened: store.get(isSidePanelOpenedState.atom),
+      currentSidePanelPage: store
+        .get(sidePanelNavigationStackState.atom)
+        .at(-1),
+    });
+
+    if (!isNonEmptyArray(forms)) {
+      return pageBrowsingContext;
+    }
+
+    const formsPageBrowsingContext: BrowsingContext = pageBrowsingContext ?? {
+      type: 'otherPage',
+    };
+
+    return { ...formsPageBrowsingContext, forms };
+  }, [store, getPageBrowsingContext]);
 
   return { getBrowsingContext };
 };

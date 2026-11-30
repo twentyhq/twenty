@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 
+import { isNonEmptyString } from '@sniptt/guards';
 import { convertToModelMessages, hasToolCall } from 'ai';
 import {
   AgentChatThreadConversationType,
@@ -42,8 +43,8 @@ import { createCompleteWorkspaceSetupTool } from 'src/engine/metadata-modules/ai
 import { type AgentChatSender } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-sender.type';
 import { type AgentChatAuthorizedConversation } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-authorized-conversation.type';
 import { type UploadedFileReference } from 'src/engine/metadata-modules/ai/ai-chat/types/uploaded-file-reference.type';
-import { buildFullSystemPrompt } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-full-system-prompt.util';
 import { buildBrowsingContextFormsContext } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-browsing-context-forms-context.util';
+import { buildFullSystemPrompt } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-full-system-prompt.util';
 import { buildWorkspaceSetupChatThreadId } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-workspace-setup-chat-thread-id.util';
 import { collectReferencedSkillIds } from 'src/engine/metadata-modules/ai/ai-chat/utils/collect-referenced-skill-ids.util';
 import { collectUploadedFileReferences } from 'src/engine/metadata-modules/ai/ai-chat/utils/collect-uploaded-file-references.util';
@@ -511,6 +512,18 @@ export class ChatExecutionService {
     workspace: WorkspaceEntity,
     browsingContext: BrowsingContextType,
   ): string {
+    return [
+      this.buildPageContextFromBrowsingContext(workspace, browsingContext),
+      buildBrowsingContextFormsContext(browsingContext.forms),
+    ]
+      .filter(isNonEmptyString)
+      .join('\n');
+  }
+
+  private buildPageContextFromBrowsingContext(
+    workspace: WorkspaceEntity,
+    browsingContext: BrowsingContextType,
+  ): string {
     switch (browsingContext.type) {
       case 'recordPage':
         return this.buildRecordPageContext(
@@ -523,11 +536,7 @@ export class ChatExecutionService {
       case 'listView':
         return this.buildListViewContext(browsingContext);
       case 'settingsPage':
-        return this.buildSettingsPageContext({
-          workspace,
-          path: browsingContext.path,
-          forms: browsingContext.forms,
-        });
+        return this.buildSettingsPageContext(workspace, browsingContext.path);
       default:
         // browsing context comes from unvalidated client JSON
         return '';
@@ -583,25 +592,15 @@ export class ChatExecutionService {
     return context;
   }
 
-  private buildSettingsPageContext({
-    workspace,
-    path,
-    forms,
-  }: {
-    workspace: WorkspaceEntity;
-    path: string;
-    forms: unknown;
-  }): string {
+  private buildSettingsPageContext(
+    workspace: WorkspaceEntity,
+    path: string,
+  ): string {
     const resourceUrl = this.workspaceDomainsService.buildWorkspaceURL({
       workspace,
       pathname: path,
     });
 
-    const pageContext = `The user is on the settings page ${resourceUrl}. When they talk about what this page shows (for example "this rule" or "my rule"), they mean the item at this path.`;
-    const formsContext = buildBrowsingContextFormsContext(forms);
-
-    return isDefined(formsContext)
-      ? `${pageContext}\n${formsContext}`
-      : pageContext;
+    return `The user is on the settings page ${resourceUrl}. When they talk about what this page shows (for example "this rule" or "my rule"), they mean the item at this path.`;
   }
 }

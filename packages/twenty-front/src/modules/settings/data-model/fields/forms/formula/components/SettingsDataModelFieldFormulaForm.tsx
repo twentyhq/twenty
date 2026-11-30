@@ -38,7 +38,6 @@ type SettingsDataModelFieldFormulaFormProps = {
   existingFieldMetadataId?: string;
   name: 'formula' | 'formulaCurrencyCode';
   ariaLabel: string;
-  onFocus?: () => void;
 };
 
 export const SettingsDataModelFieldFormulaForm = ({
@@ -46,7 +45,6 @@ export const SettingsDataModelFieldFormulaForm = ({
   existingFieldMetadataId,
   name,
   ariaLabel,
-  onFocus,
 }: SettingsDataModelFieldFormulaFormProps) => {
   const { control, setValue } =
     useFormContext<SettingsDataModelFieldFormulaFormValues>();
@@ -99,7 +97,6 @@ export const SettingsDataModelFieldFormulaForm = ({
                 setValue('formulaEvaluation', 'STORED', { shouldDirty: true });
               }
             }}
-            onFocus={onFocus}
             compileExpression={(compilationArgs) =>
               compileFormulaExpression({ ...compilationArgs, evaluation })
             }

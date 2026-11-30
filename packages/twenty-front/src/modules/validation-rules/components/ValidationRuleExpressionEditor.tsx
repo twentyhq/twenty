@@ -112,7 +112,6 @@ type ValidationRuleExpressionEditorProps = {
   fields: ValidationRuleFieldDescriptor[];
   editorFields: ValidationRuleEditorField[];
   onChange: (expression: string) => void;
-  onFocus?: () => void;
   compileExpression?: typeof compileValidationRuleExpression;
   functionDefinitions?: ValidationRuleSyntaxDefinition[];
   keywordDefinitions?: ValidationRuleSyntaxDefinition[];
@@ -126,7 +125,6 @@ export const ValidationRuleExpressionEditor = ({
   fields,
   editorFields,
   onChange,
-  onFocus,
   compileExpression = compileValidationRuleExpression,
   functionDefinitions,
   keywordDefinitions,
@@ -209,7 +207,6 @@ export const ValidationRuleExpressionEditor = ({
       }),
     ],
     content: initialContent,
-    onFocus: () => onFocus?.(),
     onUpdate: ({ editor: updatedEditor }) => {
       onChange(getValidationRuleEditorText(updatedEditor.state.doc));
       refreshHelperContext(updatedEditor);
