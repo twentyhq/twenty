@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { type QueryRunner } from 'typeorm';
 
 import { RelaxViewDeletedAtSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-65/2-65-instance-command-slow-1795715543417-relax-view-deleted-at';
-import { DropViewDeletedAtFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1795795870500-drop-view-deleted-at';
+import { DropViewDeletedAtFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1796044455693-drop-view-deleted-at';
 
 jest.useRealTimers();
 

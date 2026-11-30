@@ -1423,6 +1423,21 @@ msgstr "Đã xảy ra lỗi với dữ liệu xác thực hai yếu tố."
 msgid "An error occurred."
 msgstr "Đã xảy ra lỗi."
 
+#. js-lingui-id: tu7jLy
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+msgid "An event property references an object that does not exist"
+msgstr "Một thuộc tính sự kiện tham chiếu đến một đối tượng không tồn tại"
+
+#. js-lingui-id: o/4JpS
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+msgid "An event with this name already exists for this application"
+msgstr "Một sự kiện với tên này đã tồn tại cho ứng dụng này"
+
+#. js-lingui-id: pb8I0K
+#: src/engine/metadata-modules/event-metadata/event-metadata.exception.ts
+msgid "An event with this name already exists for this application."
+msgstr "Một sự kiện với tên này đã tồn tại cho ứng dụng này."
+
 #. js-lingui-id: CKXJCD
 #: src/engine/core-modules/record-export/__tests__/record-export-exception-filter.spec.ts
 #: src/engine/core-modules/record-export/services/record-export-query.service.ts
@@ -5512,6 +5527,31 @@ msgctxt "fieldMetadata.label"
 msgid "Event ID"
 msgstr "ID sự kiện"
 
+#. js-lingui-id: zccZhJ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+msgid "Event label is required"
+msgstr "Nhãn sự kiện là bắt buộc"
+
+#. js-lingui-id: WZZzB6
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+msgid "Event name is required"
+msgstr "Tên sự kiện là bắt buộc"
+
+#. js-lingui-id: ElR3MZ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+msgid "Event not found"
+msgstr "Không tìm thấy sự kiện"
+
+#. js-lingui-id: ed1R08
+#: src/engine/metadata-modules/event-metadata/event-metadata.exception.ts
+msgid "Event not found."
+msgstr "Không tìm thấy sự kiện."
+
 #. js-lingui-id: irEsRo
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -5523,6 +5563,11 @@ msgstr "Người tham gia sự kiện"
 msgctxt "fieldMetadata.label"
 msgid "Event Participants"
 msgstr "Người tham gia sự kiện"
+
+#. js-lingui-id: h6h6j+
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+msgid "Event property \"{propertyName}\" references object \"{objectUniversalIdentifier}\", which was not found"
+msgstr "Thuộc tính sự kiện \"{propertyName}\" tham chiếu đến đối tượng \"{objectUniversalIdentifier}\", nhưng không tìm thấy đối tượng này"
 
 #. js-lingui-id: lr7Nsq
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
@@ -5544,6 +5589,11 @@ msgstr "Mục tiêu sự kiện"
 msgctxt "fieldMetadata.label"
 msgid "Event type"
 msgstr "Loại sự kiện"
+
+#. js-lingui-id: zIUq08
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+msgid "Event with name {name} already exists for this application"
+msgstr "Sự kiện có tên {name} đã tồn tại cho ứng dụng này"
 
 #. js-lingui-id: NZy2VR
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
@@ -6174,6 +6224,11 @@ msgstr "Tập tin"
 #: src/engine/twenty-orm/field-operations/files-field-sync/files-field-sync.ts
 msgid "File {fileId} is already associated with a permanent files field. Please re-upload the file."
 msgstr "Tệp {fileId} đã được liên kết với một trường tệp vĩnh viễn. Vui lòng tải lên lại tệp."
+
+#. js-lingui-id: SsAfxz
+#: src/engine/twenty-orm/field-operations/files-field-sync/files-field-sync.ts
+msgid "File {fileId} is listed more than once. Please re-upload the file."
+msgstr "Tệp {fileId} được liệt kê nhiều lần. Vui lòng tải lên lại tệp."
 
 #. js-lingui-id: xiXoMW
 #: src/engine/twenty-orm/field-operations/files-field-sync/files-field-sync.ts
@@ -7366,6 +7421,16 @@ msgstr "Địa chỉ email không hợp lệ: {invalidEmailList}"
 msgid "Invalid email or domain."
 msgstr "Email hoặc tên miền không hợp lệ."
 
+#. js-lingui-id: q96eTT
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+msgid "Invalid event definition"
+msgstr "Định nghĩa sự kiện không hợp lệ"
+
+#. js-lingui-id: VAifIo
+#: src/engine/metadata-modules/event-metadata/event-metadata.exception.ts
+msgid "Invalid event definition."
+msgstr "Định nghĩa sự kiện không hợp lệ."
+
 #. js-lingui-id: 8knMLv
 #: src/engine/core-modules/event-logs/emit/event-log-emitter.exception.ts
 msgid "Invalid event input."
@@ -8551,6 +8616,12 @@ msgctxt "fieldMetadata.description"
 msgid "Link position"
 msgstr "Vị trí liên kết"
 
+#. js-lingui-id: R/RFcj
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Link to record"
+msgstr "Liên kết đến bản ghi"
+
 #. js-lingui-id: sAG9OB
 #: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
 msgctxt "timelineActivityType.label"
@@ -9577,6 +9648,12 @@ msgstr "Trường quan hệ morph phải có một ID morph"
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "Move this channel's chats to another channel before deleting it."
 msgstr "Hãy chuyển các cuộc trò chuyện của kênh này sang một kênh khác trước khi xóa."
+
+#. js-lingui-id: jlx4jc
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Move to channel"
+msgstr "Di chuyển đến kênh"
 
 #. js-lingui-id: Wu/pkS
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-enum-flat-field-metadata.util.ts
@@ -10820,6 +10897,11 @@ msgstr "Khác"
 msgid "Other error"
 msgstr "Lỗi khác"
 
+#. js-lingui-id: JbkGnr
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
+msgid "Other formulas read this one, so it must stay stored: {readingFormulaFieldNamesText}"
+msgstr "Các công thức khác đọc công thức này, nên công thức này phải được giữ ở dạng lưu trữ: {readingFormulaFieldNamesText}"
+
 #. js-lingui-id: qxvgIJ
 #: src/engine/core-modules/application/application.service.ts
 msgid "Other workspaces rely on this app's server route, which is served from this workspace. Transfer the app ownership to another workspace where it is installed, or uninstall it from all other workspaces, before uninstalling it here."
@@ -11051,6 +11133,11 @@ msgstr "Các phần"
 msgctxt "fieldMetadata.label"
 msgid "Parts"
 msgstr "Các phần"
+
+#. js-lingui-id: x5aPy7
+#: src/engine/metadata-modules/event-metadata/event-metadata.exception.ts
+msgid "Pass either the event name or its universal identifier."
+msgstr "Truyền tên sự kiện hoặc mã định danh phổ quát của sự kiện."
 
 #. js-lingui-id: /GJDxy
 #: src/engine/core-modules/auth/services/auth.service.ts
@@ -13729,6 +13816,11 @@ msgstr "Không thể sửa đổi các cờ quyền tiêu chuẩn."
 msgid "Standard skills cannot be modified."
 msgstr "Không thể sửa đổi các kỹ năng tiêu chuẩn."
 
+#. js-lingui-id: w3TWxe
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-messaging-provider-validator.service.ts
+msgid "Start conversation logic function \"{startConversationLogicFunctionUniversalIdentifier}\" was not found in this application"
+msgstr "Không tìm thấy hàm logic bắt đầu cuộc hội thoại \"{startConversationLogicFunctionUniversalIdentifier}\" trong ứng dụng này"
+
 #. js-lingui-id: ndAwoq
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -14583,6 +14675,11 @@ msgstr "Tên miền không khớp với tên miền email của bạn."
 msgid "The email content is invalid."
 msgstr "Nội dung email không hợp lệ."
 
+#. js-lingui-id: JmTVCB
+#: src/engine/metadata-modules/event-metadata/event-metadata.exception.ts
+msgid "The event properties do not match its definition."
+msgstr "Các thuộc tính của sự kiện không khớp với định nghĩa của sự kiện."
+
 #. js-lingui-id: hY1mx5
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workflow-run-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -14727,6 +14824,11 @@ msgctxt "fieldMetadata.description"
 msgid "The list this campaign was sent to"
 msgstr "Danh sách mà chiến dịch này được gửi tới"
 
+#. js-lingui-id: YCdyu+
+#: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
+msgid "The logic function that checks the connection was not found."
+msgstr "Không tìm thấy hàm logic kiểm tra kết nối."
+
 #. js-lingui-id: pSAncm
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "The logic function that completes the connection was not found."
@@ -14751,6 +14853,11 @@ msgstr "Không tìm thấy hàm logic mà nhà cung cấp dịch vụ nhắn tin
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-messaging-provider-validator.service.ts
 msgid "The logic function this messaging provider sends with was not found in its application."
 msgstr "Không tìm thấy hàm logic mà nhà cung cấp dịch vụ nhắn tin này sử dụng để gửi trong ứng dụng của nó."
+
+#. js-lingui-id: 3Auz53
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-messaging-provider-validator.service.ts
+msgid "The logic function this messaging provider starts conversations with was not found in its application."
+msgstr "Không tìm thấy hàm logic mà nhà cung cấp dịch vụ nhắn tin này dùng để bắt đầu cuộc hội thoại trong ứng dụng của nó."
 
 #. js-lingui-id: zIwdvk
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
@@ -15771,6 +15878,11 @@ msgstr "Thành viên này chưa thiết lập xác thực hai yếu tố, vì v�
 #: src/engine/metadata-modules/messaging-provider/messaging-provider.exception.ts
 msgid "This message channel cannot send messages."
 msgstr "Kênh tin nhắn này không thể gửi tin nhắn."
+
+#. js-lingui-id: yXQyf9
+#: src/engine/metadata-modules/messaging-provider/messaging-provider.exception.ts
+msgid "This message channel cannot start new conversations."
+msgstr "Kênh tin nhắn này không thể bắt đầu cuộc hội thoại mới."
 
 #. js-lingui-id: Rt42MP
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-messaging-provider-validator.service.ts
@@ -16843,6 +16955,11 @@ msgstr "Hành động quyền của trường bị vô hiệu hóa không xác �
 #: src/engine/metadata-modules/flat-object-metadata/validators/utils/validate-flat-object-metadata-disabled-object-permission-actions.util.ts
 msgid "Unknown disabled object permission action"
 msgstr "Thao tác quyền đối tượng bị vô hiệu hóa không xác định"
+
+#. js-lingui-id: YCrqll
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
+msgid "Unknown formula evaluation: use QUERY_TIME or STORED"
+msgstr "Cách đánh giá công thức không xác định: sử dụng QUERY_TIME hoặc STORED"
 
 #. js-lingui-id: of4ZuG
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
