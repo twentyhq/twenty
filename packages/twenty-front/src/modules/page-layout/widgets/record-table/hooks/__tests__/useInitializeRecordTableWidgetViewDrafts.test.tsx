@@ -1,4 +1,4 @@
-import { loadedViewsObjectMetadataIdsState } from '@/metadata-store/states/loadedViewsObjectMetadataIdsState';
+import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import {
   PAGE_LAYOUT_TEST_INSTANCE_ID,
@@ -85,7 +85,10 @@ describe('useInitializeRecordTableWidgetViewDrafts', () => {
     const store = createStore();
 
     store.set(isLayoutCustomizationModeEnabledState.atom, true);
-    store.set(loadedViewsObjectMetadataIdsState.atom, [view.objectMetadataId]);
+    store.set(metadataStoreState.atomFamily('views'), (prev) => ({
+      ...prev,
+      completeScopeIds: [view.objectMetadataId],
+    }));
     store.set(
       pageLayoutDraftComponentState.atomFamily({
         instanceId: PAGE_LAYOUT_TEST_INSTANCE_ID,
@@ -120,6 +123,10 @@ describe('useInitializeRecordTableWidgetViewDrafts', () => {
     const store = createStore();
 
     store.set(isLayoutCustomizationModeEnabledState.atom, true);
+    store.set(metadataStoreState.atomFamily('views'), (prev) => ({
+      ...prev,
+      completeScopeIds: [],
+    }));
     store.set(
       pageLayoutDraftComponentState.atomFamily({
         instanceId: PAGE_LAYOUT_TEST_INSTANCE_ID,
@@ -176,7 +183,10 @@ describe('useInitializeRecordTableWidgetViewDrafts', () => {
     );
 
     store.set(isLayoutCustomizationModeEnabledState.atom, true);
-    store.set(loadedViewsObjectMetadataIdsState.atom, [view.objectMetadataId]);
+    store.set(metadataStoreState.atomFamily('views'), (prev) => ({
+      ...prev,
+      completeScopeIds: [view.objectMetadataId],
+    }));
     store.set(
       pageLayoutDraftComponentState.atomFamily({
         instanceId: PAGE_LAYOUT_TEST_INSTANCE_ID,

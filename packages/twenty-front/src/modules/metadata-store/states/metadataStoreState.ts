@@ -41,6 +41,7 @@ export type MetadataStoreItem = {
   current: object[];
   draft: object[];
   status: MetadataEntityStoreStatus;
+  completeScopeIds?: string[];
   currentCollectionHash?: string;
   draftCollectionHash?: string;
 };

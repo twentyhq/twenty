@@ -3,7 +3,6 @@ import { FIND_MINIMAL_METADATA } from '@/metadata-store/graphql/queries/findMini
 import { useLoadObjectViews } from '@/metadata-store/hooks/useLoadObjectViews';
 import { useReplaceViewsDraft } from '@/metadata-store/hooks/useReplaceViewsDraft';
 import { useUpdateMetadataStoreDraft } from '@/metadata-store/hooks/useUpdateMetadataStoreDraft';
-import { loadedViewsObjectMetadataIdsState } from '@/metadata-store/states/loadedViewsObjectMetadataIdsState';
 import {
   ALL_METADATA_ENTITY_KEYS,
   metadataStoreState,
@@ -22,7 +21,8 @@ import { isDefined } from 'twenty-shared/utils';
 export const useLoadMinimalMetadata = () => {
   const client = useApolloClient();
   const store = useStore();
-  const { applyChanges } = useUpdateMetadataStoreDraft();
+  const { applyChanges, updateCompleteScopeIds } =
+    useUpdateMetadataStoreDraft();
   const { replaceViewsDraft } = useReplaceViewsDraft();
   const { reloadObjectViews } = useLoadObjectViews();
 
@@ -132,19 +132,26 @@ export const useLoadMinimalMetadata = () => {
         objectMetadataItems.map((objectMetadataItem) => objectMetadataItem.id),
       );
 
-      store.set(
-        loadedViewsObjectMetadataIdsState.atom,
-        (loadedViewsObjectMetadataIds) =>
-          loadedViewsObjectMetadataIds.filter((objectMetadataId) =>
+      updateCompleteScopeIds({
+        key: 'views',
+        update: (completeObjectMetadataIds) =>
+          completeObjectMetadataIds.filter((objectMetadataId) =>
             objectMetadataIds.has(objectMetadataId),
           ),
-      );
+      });
 
       reloadObjectViews();
     }
 
     return { staleEntityKeys };
-  }, [client, store, applyChanges, replaceViewsDraft, reloadObjectViews]);
+  }, [
+    client,
+    store,
+    applyChanges,
+    replaceViewsDraft,
+    reloadObjectViews,
+    updateCompleteScopeIds,
+  ]);
 
   return { loadMinimalMetadata };
 };

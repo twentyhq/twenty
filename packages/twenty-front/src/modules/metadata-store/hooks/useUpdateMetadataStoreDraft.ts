@@ -39,6 +39,7 @@ const changeMetadataEntityAsUpToDate = (
     current: entry.draft,
     draft: [],
     status: 'up-to-date',
+    completeScopeIds: entry.completeScopeIds,
     currentCollectionHash:
       entry.draftCollectionHash ?? entry.currentCollectionHash,
     draftCollectionHash: undefined,
@@ -253,6 +254,22 @@ export const useUpdateMetadataStoreDraft = () => {
     [store],
   );
 
+  const updateCompleteScopeIds = useCallback(
+    ({
+      key,
+      update,
+    }: {
+      key: MetadataEntityKey;
+      update: (completeScopeIds: string[]) => string[];
+    }) => {
+      store.set(metadataStoreState.atomFamily(key), (prev) => ({
+        ...prev,
+        completeScopeIds: update(prev.completeScopeIds ?? []),
+      }));
+    },
+    [store],
+  );
+
   const reset = useCallback(() => {
     resetMetadataStore(store);
   }, [store]);
@@ -263,6 +280,7 @@ export const useUpdateMetadataStoreDraft = () => {
     addToDraft,
     updateInDraft,
     removeFromDraft,
+    updateCompleteScopeIds,
     resetMetadataStore: reset,
   };
 };

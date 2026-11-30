@@ -1,8 +1,7 @@
 import { useLoadObjectViews } from '@/metadata-store/hooks/useLoadObjectViews';
-import { loadedViewsObjectMetadataIdsState } from '@/metadata-store/states/loadedViewsObjectMetadataIdsState';
+import { metadataStoreCompleteScopeIdsFamilySelector } from '@/metadata-store/states/metadataStoreCompleteScopeIdsFamilySelector';
 import { metadataStoreStatusFamilySelector } from '@/metadata-store/states/metadataStoreStatusFamilySelector';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
-import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { OBJECT_VIEWS_LOAD_RETRY_DELAY_IN_MS } from '@/metadata-store/constants/ObjectViewsLoadRetryDelayInMs';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useEffect, useState } from 'react';
@@ -11,8 +10,9 @@ import { logError } from '~/utils/logError';
 export const useEnsureObjectViewsLoaded = (
   objectMetadataIds: (string | null | undefined)[],
 ) => {
-  const loadedViewsObjectMetadataIds = useAtomStateValue(
-    loadedViewsObjectMetadataIdsState,
+  const completeViewsObjectMetadataIds = useAtomFamilySelectorValue(
+    metadataStoreCompleteScopeIdsFamilySelector,
+    'views',
   );
   const viewsStatus = useAtomFamilySelectorValue(
     metadataStoreStatusFamilySelector,
@@ -29,7 +29,7 @@ export const useEnsureObjectViewsLoaded = (
               .filter(isNonEmptyString)
               .filter(
                 (objectMetadataId) =>
-                  !loadedViewsObjectMetadataIds.includes(objectMetadataId),
+                  !completeViewsObjectMetadataIds.includes(objectMetadataId),
               ),
           ),
         ].join(',')
@@ -58,7 +58,7 @@ export const useEnsureObjectViewsLoaded = (
   const areObjectViewsLoaded = objectMetadataIds.every(
     (objectMetadataId) =>
       isNonEmptyString(objectMetadataId) &&
-      loadedViewsObjectMetadataIds.includes(objectMetadataId),
+      completeViewsObjectMetadataIds.includes(objectMetadataId),
   );
 
   return { areObjectViewsLoaded };
