@@ -8,6 +8,7 @@ import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomState
 import { useWorkspaceFeatureFlagsMap } from '@/workspace/hooks/useWorkspaceFeatureFlagsMap';
 import { useLingui } from '@lingui/react/macro';
 import { useMemo } from 'react';
+import { isDefined } from 'twenty-shared/utils';
 
 const MAX_SETTINGS_SEARCH_RESULTS = 6;
 
@@ -46,12 +47,18 @@ export const useSettingsSearchResults = ({
       isBillingEnabled,
       activeNonSystemObjectMetadataItems,
       i18n,
+      i18n.locale,
     ],
   );
 
   return searchSettingsDestinations({
     destinations: destinations.filter(
-      (destination) => !excludedPaths.includes(destination.path),
+      (destination) =>
+        !excludedPaths.includes(destination.path) &&
+        !(
+          isDefined(destination.pathWithoutDefaultTab) &&
+          excludedPaths.includes(destination.pathWithoutDefaultTab)
+        ),
     ),
     search,
   }).slice(0, MAX_SETTINGS_SEARCH_RESULTS);

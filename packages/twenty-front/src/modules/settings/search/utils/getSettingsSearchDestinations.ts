@@ -114,7 +114,12 @@ export const getSettingsSearchDestinations = ({
         return [
           {
             id: `settings-search-${pagePath}`,
-            path: pagePath,
+            ...(isDefined(defaultTab)
+              ? {
+                  path: `${pagePath}#${defaultTab.id}`,
+                  pathWithoutDefaultTab: pagePath,
+                }
+              : { path: pagePath }),
             title,
             breadcrumbs,
             keywords,
