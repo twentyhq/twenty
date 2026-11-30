@@ -185,7 +185,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
     To retry a run that already failed:
     1. Review the error in the workflow's **Runs** tab
     2. Fix the issue (data, configuration, or external service)
-    3. Select the failed run and use **Retry** to run its failed steps again, or trigger the workflow again on the affected record(s)
+    3. If the fix was in data or an external service, select the failed run and use **Retry** to run its failed steps again. Retry reuses the settings saved with that run, so if you changed the workflow's configuration, activate the updated version and trigger the workflow again on the affected record(s) instead
 
     **Tips to reduce failures**:
     - Add **Filter** nodes to validate data before actions
