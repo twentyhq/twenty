@@ -177,7 +177,7 @@ export class StoredFormulaFieldStaleRecordService {
       .map(({ recordId }) => recordId);
   }
 
-  // Pages through the records pointing to the given ones, so a widely looked-up record never loads them all
+  // Paged, so a widely looked-up record never loads every record pointing to it
   private async markRecordsDirtyByJoinColumnValues({
     workspaceId,
     objectMetadataId,
