@@ -3,6 +3,7 @@ import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/
 
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { useLoadRecordIndexStates } from '@/object-record/record-index/hooks/useLoadRecordIndexStates';
+import { recordIndexIsCompactComponentState } from '@/object-record/record-index/states/recordIndexIsCompactComponentState';
 import { recordIndexViewTypeState } from '@/object-record/record-index/states/recordIndexViewTypeState';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { useUpdateCurrentView } from '@/views/hooks/useUpdateCurrentView';
@@ -15,7 +16,12 @@ import { useGetAvailableFieldsForCalendar } from '@/views/view-picker/hooks/useG
 import { useGetAvailableFieldsToGroupRecordsBy } from '@/views/view-picker/hooks/useGetAvailableFieldsToGroupRecordsBy';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
-import { assertUnreachable, findById, isDefined } from 'twenty-shared/utils';
+import {
+  assertUnreachable,
+  findById,
+  isDefined,
+  isViewCompactByDefault,
+} from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { ViewCalendarLayout } from '~/generated-metadata/graphql';
 
@@ -23,6 +29,9 @@ export const useSetViewTypeFromLayoutOptionsMenu = () => {
   const { updateCurrentView } = useUpdateCurrentView();
   const setRecordIndexViewType = useSetAtomComponentState(
     recordIndexViewTypeState,
+  );
+  const setRecordIndexIsCompact = useSetAtomComponentState(
+    recordIndexIsCompactComponentState,
   );
   const { availableFieldsForGrouping } =
     useGetAvailableFieldsToGroupRecordsBy();
@@ -72,6 +81,14 @@ export const useSetViewTypeFromLayoutOptionsMenu = () => {
       if (!isDefined(currentView)) {
         throw new Error(doNotTranslate('No current view found'));
       }
+
+      const isCompactByDefault = isViewCompactByDefault(viewType);
+      const isCompact =
+        isCompactByDefault === isViewCompactByDefault(currentView.type)
+          ? currentView.isCompact
+          : isCompactByDefault;
+
+      setRecordIndexIsCompact(isCompact);
 
       const updateCurrentViewParams: Partial<GraphQLView> = {};
       updateCurrentViewParams.type = viewType;
@@ -126,6 +143,7 @@ export const useSetViewTypeFromLayoutOptionsMenu = () => {
             {
               ...currentView,
               type: viewType,
+              isCompact,
               calendarFieldMetadataId,
               calendarEndFieldMetadataId: null,
               calendarLayout: ViewCalendarLayout.MONTH,
@@ -159,6 +177,7 @@ export const useSetViewTypeFromLayoutOptionsMenu = () => {
     [
       availableFieldsForGrouping,
       setRecordIndexViewType,
+      setRecordIndexIsCompact,
       store,
       updateCurrentView,
       availableFieldsForCalendar,

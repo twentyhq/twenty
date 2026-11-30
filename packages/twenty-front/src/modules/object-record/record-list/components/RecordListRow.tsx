@@ -3,6 +3,7 @@ import { RecordChip } from '@/object-record/components/RecordChip';
 import { visibleRecordFieldsComponentSelector } from '@/object-record/record-field/states/visibleRecordFieldsComponentSelector';
 import { CoreRecordReferenceFieldsContext } from '@/object-record/record-field/ui/contexts/CoreRecordReferenceFieldsContext';
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
+import { recordIndexIsCompactComponentState } from '@/object-record/record-index/states/recordIndexIsCompactComponentState';
 import { recordIndexListPinnedFieldMetadataIdComponentState } from '@/object-record/record-index/states/recordIndexListPinnedFieldMetadataIdComponentState';
 import { useOpenRecordFromIndexView } from '@/object-record/record-index/hooks/useOpenRecordFromIndexView';
 import { RecordListRowField } from '@/object-record/record-list/components/RecordListRowField';
@@ -12,6 +13,7 @@ import { RECORD_LIST_ROW_OVERFLOW_CHIP_SLOT_WIDTH } from '@/object-record/record
 import { recordListRowWidthComponentState } from '@/object-record/record-list/states/recordListRowWidthComponentState';
 import { computeRecordListDisplayedFields } from '@/object-record/record-list/utils/computeRecordListDisplayedFields';
 import { getRecordListRowPinnedFieldDefinition } from '@/object-record/record-list/utils/getRecordListRowPinnedFieldDefinition';
+import { isRecordListRowFieldDisplayedAsText } from '@/object-record/record-list/utils/isRecordListRowFieldDisplayedAsText';
 import { isRecordListRowFieldValueEmpty } from '@/object-record/record-list/utils/isRecordListRowFieldValueEmpty';
 import { useOpenRecordContextMenu } from '@/object-record/record-selection/hooks/useOpenRecordContextMenu';
 import { useResetRecordSelection } from '@/object-record/record-selection/hooks/useResetRecordSelection';
@@ -26,15 +28,15 @@ import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAto
 import { styled } from '@linaria/react';
 import { plural } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
-import { type MouseEvent, type Ref, useContext } from 'react';
+import { Fragment, type MouseEvent, type Ref, useContext } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { Chip } from 'twenty-ui/primitives/data-display';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { useLingui } from '@lingui/react/macro';
 
-const StyledRowContainer = styled.div`
+const StyledRowContainer = styled.div<{ $isCompact: boolean }>`
   cursor: pointer;
-  padding-bottom: 2px;
+  padding-bottom: ${({ $isCompact }) => ($isCompact ? '2px' : '0')};
 
   &:hover > div {
     background: ${themeCssVariables.background.transparent.lighter};
@@ -79,6 +81,46 @@ const StyledOverflowChipContainer = styled.div`
   width: ${RECORD_LIST_ROW_OVERFLOW_CHIP_SLOT_WIDTH}px;
 `;
 
+const StyledTwoLineRow = styled.div`
+  align-items: center;
+  border-bottom: 1px solid ${themeCssVariables.border.color.light};
+  box-sizing: border-box;
+  display: flex;
+  gap: ${themeCssVariables.spacing[3]};
+  height: 65px;
+  padding: 0 6px;
+`;
+
+const StyledTwoLineColumn = styled.div<{ $isPinnedField?: boolean }>`
+  align-items: ${({ $isPinnedField }) =>
+    $isPinnedField ? 'flex-end' : 'stretch'};
+  display: flex;
+  flex: ${({ $isPinnedField }) => ($isPinnedField ? '0 0 auto' : '1 1 0')};
+  flex-direction: column;
+  gap: ${themeCssVariables.spacing[1]};
+  min-width: 0;
+`;
+
+const StyledLine = styled.div`
+  align-items: center;
+  display: flex;
+  gap: ${themeCssVariables.spacing[1]};
+  height: ${themeCssVariables.spacing[5]};
+  min-width: 0;
+  overflow: hidden;
+`;
+
+const StyledFieldSeparator = styled.span`
+  color: ${themeCssVariables.font.color.light};
+  flex-shrink: 0;
+`;
+
+const StyledSecondLineOverflowChipContainer = styled.div`
+  display: flex;
+  flex-shrink: 0;
+  margin-left: ${themeCssVariables.spacing[1]};
+`;
+
 type RecordListRowProps = {
   recordId: string;
   rowRef?: Ref<HTMLDivElement>;
@@ -108,6 +150,10 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
 
   const recordIndexListPinnedFieldMetadataId = useAtomComponentStateValue(
     recordIndexListPinnedFieldMetadataIdComponentState,
+  );
+
+  const recordIndexIsCompact = useAtomComponentStateValue(
+    recordIndexIsCompactComponentState,
   );
 
   const { openRecordFromIndexView } = useOpenRecordFromIndexView();
@@ -184,6 +230,7 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
     rowWidth: recordListRowWidth,
     populatedFieldCount: nonEmptyRecordFields.length,
     hasPinnedField: isListPinnedFieldDisplayedAtRowEnd,
+    isCompact: recordIndexIsCompact,
   });
 
   const displayedRecordFields = nonEmptyRecordFields.slice(
@@ -217,6 +264,53 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
     other: '# more populated fields available',
   });
 
+  const hasSecondLine =
+    displayedRecordFields.length > 0 || hiddenFieldCount > 0;
+
+  const recordChip = (
+    <RecordChip
+      objectNameSingular={objectNameSingular}
+      record={recordStore}
+      to={linkToRecord}
+      variant="ghost"
+      isBold
+      onClick={openRecord}
+      triggerEvent={'CLICK'}
+    />
+  );
+
+  const overflowChip = isNonEmptyString(linkToRecord) ? (
+    <LinkChip
+      to={linkToRecord}
+      onClick={openRecord}
+      triggerEvent="CLICK"
+      tooltipContent={overflowChipTooltipLabel}
+      tooltipPlace={'top'}
+      alwaysShowTooltip
+      variant="soft"
+    >
+      {overflowChipLabel}
+    </LinkChip>
+  ) : (
+    <Chip
+      tooltipContent={overflowChipTooltipLabel}
+      tooltipPlace={'top'}
+      alwaysShowTooltip
+      variant="soft"
+    >
+      {overflowChipLabel}
+    </Chip>
+  );
+
+  const pinnedField = isListPinnedFieldDisplayedAtRowEnd && (
+    <RecordListRowField
+      recordId={recordId}
+      fieldMetadataItemId={listPinnedFieldDefinition.fieldMetadataId}
+      fieldDefinition={listPinnedFieldDefinition}
+      maxWidth={RECORD_LIST_ROW_FIELD_MAX_WIDTH}
+    />
+  );
+
   return (
     <StyledRowContainer
       ref={rowRef}
@@ -224,6 +318,7 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
       tabIndex={0}
       aria-label={t`Open record`}
       data-selected={isRecordSelected}
+      $isCompact={recordIndexIsCompact}
       onClickCapture={handleClickCapture}
       onMouseDown={(event) => {
         // Shift+click selects a range of records, not the text in between
@@ -244,64 +339,72 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
         }
       }}
     >
-      <StyledRow>
-        <StyledRecordChipContainer>
-          <RecordChip
-            objectNameSingular={objectNameSingular}
-            record={recordStore}
-            to={linkToRecord}
-            variant="ghost"
-            isBold
-            onClick={openRecord}
-            triggerEvent={'CLICK'}
-          />
-        </StyledRecordChipContainer>
-        <StyledFieldsContainer>
-          {displayedRecordFields.map(({ recordField, fieldDefinition }) => (
-            <RecordListRowField
-              key={recordField.id}
-              recordId={recordId}
-              fieldMetadataItemId={recordField.fieldMetadataItemId}
-              fieldDefinition={fieldDefinition}
-              maxWidth={displayedFieldsLayout.displayedFieldMaxWidth}
-            />
-          ))}
-          {hiddenFieldCount > 0 && (
-            <StyledOverflowChipContainer>
-              {isNonEmptyString(linkToRecord) ? (
-                <LinkChip
-                  to={linkToRecord}
-                  onClick={openRecord}
-                  triggerEvent="CLICK"
-                  tooltipContent={overflowChipTooltipLabel}
-                  tooltipPlace={'top'}
-                  alwaysShowTooltip
-                  variant="soft"
-                >
-                  {overflowChipLabel}
-                </LinkChip>
-              ) : (
-                <Chip
-                  tooltipContent={overflowChipTooltipLabel}
-                  tooltipPlace={'top'}
-                  alwaysShowTooltip
-                  variant="soft"
-                >
-                  {overflowChipLabel}
-                </Chip>
-              )}
-            </StyledOverflowChipContainer>
-          )}
+      {recordIndexIsCompact ? (
+        <StyledRow>
+          <StyledRecordChipContainer>{recordChip}</StyledRecordChipContainer>
+          <StyledFieldsContainer>
+            {displayedRecordFields.map(({ recordField, fieldDefinition }) => (
+              <RecordListRowField
+                key={recordField.id}
+                recordId={recordId}
+                fieldMetadataItemId={recordField.fieldMetadataItemId}
+                fieldDefinition={fieldDefinition}
+                maxWidth={displayedFieldsLayout.displayedFieldMaxWidth}
+              />
+            ))}
+            {hiddenFieldCount > 0 && (
+              <StyledOverflowChipContainer>
+                {overflowChip}
+              </StyledOverflowChipContainer>
+            )}
+            {pinnedField}
+          </StyledFieldsContainer>
+        </StyledRow>
+      ) : (
+        <StyledTwoLineRow>
+          <StyledTwoLineColumn>
+            <StyledLine>{recordChip}</StyledLine>
+            {hasSecondLine && (
+              <StyledLine>
+                {displayedRecordFields.map(
+                  ({ recordField, fieldDefinition }, index) => (
+                    <Fragment key={recordField.id}>
+                      {index > 0 && (
+                        <StyledFieldSeparator aria-hidden>
+                          {isRecordListRowFieldDisplayedAsText(
+                            displayedRecordFields[index - 1].fieldDefinition,
+                          ) &&
+                            isRecordListRowFieldDisplayedAsText(
+                              fieldDefinition,
+                            ) &&
+                            '·'}
+                        </StyledFieldSeparator>
+                      )}
+                      <RecordListRowField
+                        recordId={recordId}
+                        fieldMetadataItemId={recordField.fieldMetadataItemId}
+                        fieldDefinition={fieldDefinition}
+                        maxWidth={displayedFieldsLayout.displayedFieldMaxWidth}
+                      />
+                    </Fragment>
+                  ),
+                )}
+                {hiddenFieldCount > 0 && (
+                  <StyledSecondLineOverflowChipContainer>
+                    {overflowChip}
+                  </StyledSecondLineOverflowChipContainer>
+                )}
+              </StyledLine>
+            )}
+          </StyledTwoLineColumn>
           {isListPinnedFieldDisplayedAtRowEnd && (
-            <RecordListRowField
-              recordId={recordId}
-              fieldMetadataItemId={listPinnedFieldDefinition.fieldMetadataId}
-              fieldDefinition={listPinnedFieldDefinition}
-              maxWidth={RECORD_LIST_ROW_FIELD_MAX_WIDTH}
-            />
+            <StyledTwoLineColumn $isPinnedField>
+              <StyledLine>{pinnedField}</StyledLine>
+              {hasSecondLine && <StyledLine />}
+            </StyledTwoLineColumn>
           )}
-        </StyledFieldsContainer>
-      </StyledRow>
+        </StyledTwoLineRow>
+      )}
     </StyledRowContainer>
   );
 };
