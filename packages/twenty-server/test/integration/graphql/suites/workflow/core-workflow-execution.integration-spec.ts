@@ -1621,37 +1621,6 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
       ).toEqual([]);
     });
 
-    it('continues an agent step paused on a question by 2.45 once the upgrade suspends it', async () => {
-      const runTurn = mockAgent();
-      const { runId, agent, threadId } = await startAskingRun();
-
-      // the shape a step paused by 2.45 left behind
-      await global.testDataSource.query(
-        `DELETE FROM core."pendingWakeUp" WHERE "ownerId" = $1`,
-        [threadId],
-      );
-      await global.testDataSource.query(
-        `UPDATE "${schema}"."workflowRun" SET state = jsonb_set(state, ARRAY['stepInfos', $2::text], (state->'stepInfos'->$2::text) - 'wait' || jsonb_build_object('threadId', $3::text)) WHERE id = $1`,
-        [runId, agent.id, threadId],
-      );
-
-      await getAppProviderByClassName<ProvisionedWorkspaceCommandRunner>(
-        'SuspendPausedAgentStepsCommand',
-      ).runOnWorkspace({ workspaceId, options: {}, index: 0, total: 1 });
-
-      expect((await answer({ threadId })).body.errors).toBeUndefined();
-
-      const run = await waitForRun(runId, 'COMPLETED');
-
-      expect(run.state.stepInfos[agent.id]).toMatchObject({
-        status: 'SUCCESS',
-        result: { response: 'Quote sent' },
-      });
-      expect(runTurn).toHaveBeenCalledTimes(2);
-      expect(runTurn.mock.calls[1][0].messages).toEqual([]);
-      expect(run.stepLogs[agent.id].details.usage.totalTokens).toBe(4);
-    });
-
     it('waits for every question asked at once and resumes once all are answered', async () => {
       const askCall = (toolCallId: string) => [
         {

@@ -62,7 +62,7 @@ const getFlatEntityName = (
   return flatEntity.label;
 };
 
-@RegisteredWorkspaceCommand('2.66.0', 1795794146718)
+@RegisteredWorkspaceCommand('2.66.0', 1796030930369)
 @Command({
   name: 'upgrade:2-66:rename-agent-chat-objects-to-inbox',
   description:
