@@ -36,7 +36,13 @@ const computeConflictingPropertiesForIndexField = ({
       name: flatFieldMetadata.name,
     });
 
-    return [{ fullPath: joinColumn, column: joinColumn }];
+    return [
+      {
+        fullPath: joinColumn,
+        column: joinColumn,
+        fieldType: flatFieldMetadata.type,
+      },
+    ];
   }
 
   if (isCompositeFieldMetadataType(flatFieldMetadata.type)) {
@@ -62,6 +68,7 @@ const computeConflictingPropertiesForIndexField = ({
             { name: flatFieldMetadata.name, type: flatFieldMetadata.type },
             property,
           ),
+          fieldType: flatFieldMetadata.type,
         },
       ];
     }
@@ -74,10 +81,17 @@ const computeConflictingPropertiesForIndexField = ({
           { name: flatFieldMetadata.name, type: flatFieldMetadata.type },
           property,
         ),
+        fieldType: flatFieldMetadata.type,
       }));
   }
 
-  return [{ fullPath: flatFieldMetadata.name, column: flatFieldMetadata.name }];
+  return [
+    {
+      fullPath: flatFieldMetadata.name,
+      column: flatFieldMetadata.name,
+      fieldType: flatFieldMetadata.type,
+    },
+  ];
 };
 
 const computeConflictingPropertiesForIndex = ({
@@ -140,7 +154,9 @@ export const getConflictingFields = (
   if (isDefined(idField)) {
     conflictingFieldGroups.push({
       baseFields: ['id'],
-      conflictingProperties: [{ fullPath: 'id', column: 'id' }],
+      conflictingProperties: [
+        { fullPath: 'id', column: 'id', fieldType: idField.type },
+      ],
     });
   }
 

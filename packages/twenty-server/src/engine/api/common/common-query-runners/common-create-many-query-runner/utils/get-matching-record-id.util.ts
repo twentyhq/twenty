@@ -1,6 +1,6 @@
 import { msg } from '@lingui/core/macro';
 import { isDate } from '@sniptt/guards';
-import { type ObjectRecord } from 'twenty-shared/types';
+import { FieldMetadataType, type ObjectRecord } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import {
@@ -18,13 +18,15 @@ const getTimestamp = (value: ConflictingFieldValue): number =>
   isDate(value) ? value.getTime() : Date.parse(String(value));
 
 const areConflictingFieldValuesEqual = ({
+  fieldType,
   existingValue,
   requestValue,
 }: {
+  fieldType: FieldMetadataType;
   existingValue: ConflictingFieldValue;
   requestValue: ConflictingFieldValue;
 }): boolean => {
-  if (isDate(existingValue) || isDate(requestValue)) {
+  if (fieldType === FieldMetadataType.DATE_TIME) {
     return getTimestamp(existingValue) === getTimestamp(requestValue);
   }
 
@@ -65,6 +67,7 @@ export const getMatchingRecordId = (
           return (
             isDefined(existingFieldValue) &&
             areConflictingFieldValuesEqual({
+              fieldType: conflictingProperty.fieldType,
               existingValue: existingFieldValue,
               requestValue: value,
             })
