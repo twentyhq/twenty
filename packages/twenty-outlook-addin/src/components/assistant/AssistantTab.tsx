@@ -56,8 +56,8 @@ export const AssistantTab = ({ chat, frontendUrl }: AssistantTabProps) => {
           isWaitingForReply={isWaitingForReply}
           isAnswerDisabled={isBusy}
           frontendUrl={frontendUrl}
-          onAnswer={(toolCallId, response) =>
-            void answerPendingToolCall(toolCallId, response)
+          onAnswer={({ toolCallId, response }) =>
+            void answerPendingToolCall({ toolCallId, response })
           }
         />
       )}

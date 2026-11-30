@@ -51,7 +51,7 @@ export const QuestionCard = ({
     );
   }
 
-  const isMultiSelect = question.allowMultiSelect === true;
+  const isMultiSelect = question.allowMultiSelect ?? false;
   const trimmedFreeText = freeText.trim();
   const canSend =
     !isAnswerDisabled &&
@@ -108,7 +108,7 @@ export const QuestionCard = ({
             >
               <span>
                 {option.label}
-                {option.isRecommended === true && (
+                {(option.isRecommended ?? false) && (
                   <span className="muted"> · {i18n._('Recommended')}</span>
                 )}
               </span>

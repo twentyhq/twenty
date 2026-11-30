@@ -4,6 +4,6 @@ export const isToolStepFinished = ({
   step,
   isLive,
 }: {
-  step: ChatToolStep;
+  step: Pick<ChatToolStep, 'state'>;
   isLive: boolean;
 }) => !isLive || step.state.startsWith('output-');

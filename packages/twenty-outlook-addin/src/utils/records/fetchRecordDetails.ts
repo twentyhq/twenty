@@ -1,7 +1,6 @@
-import { isDefined, isPlainObject } from 'twenty-shared/utils';
+import { isDefined, isPlainObject, isValidUuid } from 'twenty-shared/utils';
 
 import { GRAPHQL_NAME_PATTERN } from '../../constants/GRAPHQL_NAME_PATTERN';
-import { UUID_PATTERN } from '../../constants/UUID_PATTERN';
 import { i18n } from '../../shared/i18n';
 import { doNotTranslate } from '../../shared/utils/doNotTranslate';
 import { type ObjectMetadata } from '../../types/ObjectMetadata';
@@ -52,7 +51,7 @@ export const fetchRecordDetails = async ({
   if (
     !isDefined(objectMetadata) ||
     !GRAPHQL_NAME_PATTERN.test(objectName) ||
-    !UUID_PATTERN.test(recordId)
+    !isValidUuid(recordId)
   ) {
     throw new Error(i18n._('This record cannot be shown here.'));
   }

@@ -4,7 +4,7 @@ import { type ProposalTargetRecords } from '../../types/ProposalTargetRecords';
 export const formatTargetRecords = ({
   labels,
   totalCount,
-}: ProposalTargetRecords): string => {
+}: Pick<ProposalTargetRecords, 'labels' | 'totalCount'>): string => {
   if (totalCount === 0) {
     return i18n._('No matching records');
   }

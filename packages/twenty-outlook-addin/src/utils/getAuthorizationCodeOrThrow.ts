@@ -10,7 +10,10 @@ export const getAuthorizationCodeOrThrow = ({
 }: {
   response: AuthorizationResponse;
   expectedState: string;
-  discovery: OAuthDiscovery;
+  discovery: Pick<
+    OAuthDiscovery,
+    'issuer' | 'authorization_response_iss_parameter_supported'
+  >;
 }): string => {
   if (response.state !== expectedState) {
     throw new Error(
@@ -20,7 +23,7 @@ export const getAuthorizationCodeOrThrow = ({
 
   // RFC 9207 mix-up defense: the code must come from the issuer we started with
   const isIssuerRequired =
-    discovery.authorization_response_iss_parameter_supported === true ||
+    (discovery.authorization_response_iss_parameter_supported ?? false) ||
     isDefined(response.issuer);
 
   if (isIssuerRequired && response.issuer !== discovery.issuer) {

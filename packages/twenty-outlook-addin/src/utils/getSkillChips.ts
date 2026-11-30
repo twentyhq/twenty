@@ -7,7 +7,6 @@ export const getSkillChips = (): SkillChip[] => [
   {
     label: i18n._('Summarize'),
     prompt: i18n._('Summarize this email in a few bullet points.'),
-    // Reading one email needs no tools, so the quickest tier is enough
     modelId: AUTO_SELECT_MODEL_ID_BY_TIER.extraFast,
   },
   {

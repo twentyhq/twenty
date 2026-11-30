@@ -13,7 +13,10 @@ type ChatMessageListProps = {
   isWaitingForReply: boolean;
   frontendUrl: string;
   isAnswerDisabled: boolean;
-  onAnswer: (toolCallId: string, response: PendingToolCallResponse) => void;
+  onAnswer: (answer: {
+    toolCallId: string;
+    response: PendingToolCallResponse;
+  }) => void;
 };
 
 export const ChatMessageList = ({

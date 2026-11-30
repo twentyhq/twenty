@@ -252,7 +252,13 @@ export const useAgentChat = () => {
   );
 
   const answerPendingToolCall = useCallback(
-    async (toolCallId: string, response: PendingToolCallResponse) => {
+    async ({
+      toolCallId,
+      response,
+    }: {
+      toolCallId: string;
+      response: PendingToolCallResponse;
+    }) => {
       const threadId = threadIdRef.current;
 
       if (!isDefined(threadId) || status !== 'idle') {

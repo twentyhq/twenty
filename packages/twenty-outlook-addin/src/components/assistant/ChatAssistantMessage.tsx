@@ -12,7 +12,10 @@ type ChatAssistantMessageProps = {
   isLive: boolean;
   frontendUrl: string;
   isAnswerDisabled: boolean;
-  onAnswer: (toolCallId: string, response: PendingToolCallResponse) => void;
+  onAnswer: (answer: {
+    toolCallId: string;
+    response: PendingToolCallResponse;
+  }) => void;
 };
 
 export const ChatAssistantMessage = ({
@@ -44,10 +47,16 @@ export const ChatAssistantMessage = ({
               result={block.result}
               isAnswerDisabled={isAnswerDisabled}
               onApprove={() =>
-                onAnswer(block.toolCallId, { decision: 'approve' })
+                onAnswer({
+                  toolCallId: block.toolCallId,
+                  response: { decision: 'approve' },
+                })
               }
               onReject={() =>
-                onAnswer(block.toolCallId, { decision: 'reject' })
+                onAnswer({
+                  toolCallId: block.toolCallId,
+                  response: { decision: 'reject' },
+                })
               }
             />
           );
@@ -59,7 +68,9 @@ export const ChatAssistantMessage = ({
               status={block.status}
               answer={block.answer}
               isAnswerDisabled={isAnswerDisabled}
-              onAnswer={(response) => onAnswer(block.toolCallId, response)}
+              onAnswer={(response) =>
+                onAnswer({ toolCallId: block.toolCallId, response })
+              }
             />
           );
       }

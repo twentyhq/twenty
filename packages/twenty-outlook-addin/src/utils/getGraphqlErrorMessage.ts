@@ -5,7 +5,7 @@ import { type GraphqlError } from '../types/GraphqlError';
 export const getGraphqlErrorMessage = ({
   message,
   extensions,
-}: GraphqlError): string =>
+}: Pick<GraphqlError, 'message' | 'extensions'>): string =>
   isNonEmptyString(extensions?.userFriendlyMessage)
     ? extensions.userFriendlyMessage
     : message;

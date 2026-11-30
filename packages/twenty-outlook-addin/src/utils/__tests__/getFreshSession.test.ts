@@ -17,7 +17,7 @@ const expiredSession: Session = {
   expiresAt: Date.now() - 1000,
 };
 
-const jsonResponse = (status: number, body: unknown) =>
+const jsonResponse = ({ status, body }: { status: number; body: unknown }) =>
   new Response(JSON.stringify(body), { status });
 
 describe('getFreshSession', () => {
@@ -42,10 +42,13 @@ describe('getFreshSession', () => {
 
   it('shares one refresh between concurrent callers and stores the rotated token', async () => {
     const fetchMock = vi.fn().mockResolvedValue(
-      jsonResponse(200, {
-        access_token: 'new-access',
-        refresh_token: 'new-refresh',
-        expires_in: 3600,
+      jsonResponse({
+        status: 200,
+        body: {
+          access_token: 'new-access',
+          refresh_token: 'new-refresh',
+          expires_in: 3600,
+        },
       }),
     );
 
@@ -66,7 +69,11 @@ describe('getFreshSession', () => {
   it('signs out when Twenty rejects the refresh token', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue(jsonResponse(400, { error: 'invalid_grant' })),
+      vi
+        .fn()
+        .mockResolvedValue(
+          jsonResponse({ status: 400, body: { error: 'invalid_grant' } }),
+        ),
     );
     writeStoredSession(expiredSession);
 
@@ -100,10 +107,13 @@ describe('getFreshSession', () => {
 
     clearStoredSession();
     resolveRefresh(
-      jsonResponse(200, {
-        access_token: 'new-access',
-        refresh_token: 'new-refresh',
-        expires_in: 3600,
+      jsonResponse({
+        status: 200,
+        body: {
+          access_token: 'new-access',
+          refresh_token: 'new-refresh',
+          expires_in: 3600,
+        },
       }),
     );
 
@@ -133,7 +143,9 @@ describe('getFreshSession', () => {
     };
 
     writeStoredSession(newSession);
-    resolveRefresh(jsonResponse(400, { error: 'invalid_grant' }));
+    resolveRefresh(
+      jsonResponse({ status: 400, body: { error: 'invalid_grant' } }),
+    );
 
     await expect(refresh).resolves.toMatchObject({
       refreshToken: 'other-refresh',
