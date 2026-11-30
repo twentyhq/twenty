@@ -7,6 +7,7 @@ export const CONDITIONAL_EVALUATION_CONFIGURATION_BY_METADATA_NAME = {
   pageLayoutWidget: {
     variables: {
       device: true,
+      currentRecord: true,
       selectedRecords: true,
       featureFlags: true,
       permissionFlags: true,

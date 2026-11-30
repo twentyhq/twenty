@@ -24,7 +24,8 @@
   },
   "dependencies": {
     "@sniptt/guards": "^0.2.0",
-    "sharp": "^0.35.5"
+    "sharp": "^0.35.5",
+    "zod": "^4.6.6"
   },
   "devDependencies": {
     "@emotion/react": "^11.14.0",
@@ -41,7 +42,6 @@
     "typescript": "^5.9.3",
     "use-debounce": "^10.0.0",
     "vite-tsconfig-paths": "^4.2.1",
-    "vitest": "^4.1.12",
-    "zod": "^4.6.6"
+    "vitest": "^4.1.12"
   }
 }

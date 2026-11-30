@@ -7,6 +7,7 @@ import { FileFolder, type IframeMediaPermission } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import {
   type DataSource,
+  type FindOptionsWhere,
   IsNull,
   Not,
   type QueryRunner,
@@ -905,8 +906,20 @@ export class ApplicationService {
     data: QueryDeepPartialEntity<ApplicationEntity> & {
       workspaceId: string;
     },
+    where: FindOptionsWhere<ApplicationEntity> = {},
   ): Promise<ApplicationEntity> {
-    await this.applicationRepository.update(data.workspaceId, { id }, data);
+    const { affected } = await this.applicationRepository.update(
+      data.workspaceId,
+      { ...where, id },
+      data,
+    );
+
+    if (affected === 0) {
+      return this.findOneApplicationOrThrow({
+        id,
+        workspaceId: data.workspaceId,
+      });
+    }
 
     await this.workspaceCacheService.invalidateAndRecompute(data.workspaceId, [
       'flatApplicationMaps',
