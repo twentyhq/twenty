@@ -23,8 +23,14 @@ export const AiChatToolCallApprovalFrontComponentCard = ({
 }: AiChatToolCallApprovalFrontComponentCardProps) => {
   const approval = useAnswerToolCallApproval({ toolCallId, proposal });
 
+  const draftId = isNonEmptyString(proposal.arguments.draftId)
+    ? proposal.arguments.draftId
+    : '';
+
   return isActive ? (
     <AiChatToolCallApprovalFrontComponentContent
+      key={draftId}
+      draftId={draftId}
       proposal={proposal}
       approval={approval}
     />
@@ -32,18 +38,17 @@ export const AiChatToolCallApprovalFrontComponentCard = ({
 };
 
 type AiChatToolCallApprovalFrontComponentContentProps = {
+  draftId: string;
   proposal: ProposedToolCall;
   approval: ReturnType<typeof useAnswerToolCallApproval>;
 };
 
 const AiChatToolCallApprovalFrontComponentContent = ({
+  draftId,
   proposal,
   approval,
 }: AiChatToolCallApprovalFrontComponentContentProps) => {
   const { t } = useLingui();
-  const draftId = isNonEmptyString(proposal.arguments.draftId)
-    ? proposal.arguments.draftId
-    : '';
   const {
     preview,
     error,
@@ -90,7 +95,6 @@ const AiChatToolCallApprovalFrontComponentContent = ({
     >
       {canLoadPreview ? (
         <AiChatFrontComponentPreviewContent
-          key={draftId}
           draftId={draftId}
           preview={preview}
           error={error}

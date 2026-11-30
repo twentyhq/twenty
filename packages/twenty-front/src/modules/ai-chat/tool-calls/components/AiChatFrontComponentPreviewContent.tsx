@@ -4,10 +4,11 @@ import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { FrontComponentSourceRenderer } from 'twenty-front-component-renderer';
 import { PageLayoutType } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { CustomError, isDefined } from 'twenty-shared/utils';
 import { Badge } from 'twenty-ui/primitives/data-display';
 import { themeCssVariables, useThemeColorScheme } from 'twenty-ui/theme';
 
+import { useAiChatPreviewMetadataPermission } from '@/ai-chat/tool-calls/hooks/useAiChatPreviewMetadataPermission';
 import { useFrontComponentApplicationTokenPair } from '@/front-components/hooks/useFrontComponentApplicationTokenPair';
 import { createQueryFrontComponentPreviewMetadata } from '@/ai-chat/tool-calls/utils/createQueryFrontComponentPreviewMetadata';
 import { AiChatFrontComponentPreviewEffect } from '@/ai-chat/tool-calls/components/AiChatFrontComponentPreviewEffect';
@@ -53,17 +54,30 @@ export const AiChatFrontComponentPreviewContent = ({
   const colorScheme = useThemeColorScheme();
   const { loadFrontComponentApplicationTokenPair } =
     useFrontComponentApplicationTokenPair();
+  const { requestPermission, setPermission, isPermissionRequested } =
+    useAiChatPreviewMetadataPermission(draftId);
   const applicationId = preview?.applicationId;
   const queryMetadata = useMemo(
     () =>
       isDefined(applicationId)
         ? createQueryFrontComponentPreviewMetadata(async () => {
+            if (!(await requestPermission())) {
+              throw new CustomError(
+                t`Live metadata access was not granted for this preview.`,
+                'AI_FRONT_COMPONENT_PREVIEW_METADATA_ACCESS_DENIED',
+              );
+            }
             const { applicationAccessToken } =
               await loadFrontComponentApplicationTokenPair(applicationId);
             return applicationAccessToken.token;
           })
         : undefined,
-    [applicationId, loadFrontComponentApplicationTokenPair],
+    [
+      applicationId,
+      loadFrontComponentApplicationTokenPair,
+      requestPermission,
+      t,
+    ],
   );
   const [retryCount, setRetryCount] = useState(0);
 
@@ -91,7 +105,19 @@ export const AiChatFrontComponentPreviewContent = ({
           {isDefined(preview.publishedComponentId) && (
             <span>{t`Saved to Workspace app`}</span>
           )}
+          {isPermissionRequested && (
+            <div>
+              <p>{t`Allow this preview to read workspace metadata, such as field names and options? The component can send that data to external services.`}</p>
+              <Button size="sm" onClick={() => setPermission('denied')}>
+                {t`Deny access`}
+              </Button>
+              <Button size="sm" onClick={() => setPermission('allowed')}>
+                {t`Allow metadata access`}
+              </Button>
+            </div>
+          )}
           <StyledContent
+            hidden={isPermissionRequested}
             role="region"
             aria-label={t`Component preview with sample data`}
           >
