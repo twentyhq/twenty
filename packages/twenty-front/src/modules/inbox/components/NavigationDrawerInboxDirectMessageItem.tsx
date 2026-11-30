@@ -69,7 +69,10 @@ export const NavigationDrawerInboxDirectMessageItem = ({
   const rightOptions = hasUnreadMessageCount ? (
     <>
       <StyledUnreadMessageCount data-hidden={isDropdownOpen}>
-        <NavigationDrawerInboxCountBadge count={unreadMessageCount} />
+        <NavigationDrawerInboxCountBadge
+          count={unreadMessageCount}
+          isNeedingYou
+        />
       </StyledUnreadMessageCount>
       {isDefined(actions) && (
         <StyledActions data-visible={isDropdownOpen || isMobile}>
