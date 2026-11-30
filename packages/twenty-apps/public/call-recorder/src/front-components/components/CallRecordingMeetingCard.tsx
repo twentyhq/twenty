@@ -12,6 +12,7 @@ import { Button } from 'twenty-ui/primitives/input';
 import { THEME_COMMON, themeCssVariables } from 'twenty-ui/theme';
 
 import { CallParticipantList } from 'src/front-components/components/CallParticipantList';
+import { CallParticipantListSkeleton } from 'src/front-components/components/CallParticipantListSkeleton';
 import { FrontComponentThemeProvider } from 'src/front-components/components/FrontComponentThemeProvider';
 import { StyledChipSkeleton } from 'src/front-components/components/StyledChipSkeleton';
 import { useCalendarEventTitle } from 'src/front-components/hooks/use-calendar-event-title';
@@ -79,6 +80,12 @@ const StyledMeetingTitle = styled.span<{ $isUnavailable: boolean }>`
   white-space: nowrap;
 `;
 
+// Sits in the title's line box, so the card keeps its height when the title arrives.
+const StyledMeetingTitleSkeleton = styled(StyledChipSkeleton)`
+  display: inline-block;
+  vertical-align: middle;
+`;
+
 const StyledMeetingTime = styled.span`
   color: ${() => themeCssVariables.font.color.tertiary};
   font-size: ${() => themeCssVariables.font.size.sm};
@@ -129,11 +136,13 @@ export const CallRecordingMeetingCard = () => {
             </StyledMeetingIcon>
             <StyledMeetingHeading>
               {calendarEventTitleState.status === 'loading' ? (
-                <StyledChipSkeleton
-                  aria-busy
-                  aria-label={t('Loading meeting')}
-                  $width={themeCssVariables.spacing[32]}
-                />
+                <StyledMeetingTitle $isUnavailable={false}>
+                  <StyledMeetingTitleSkeleton
+                    aria-busy
+                    aria-label={t('Loading meeting')}
+                    $width={themeCssVariables.spacing[32]}
+                  />
+                </StyledMeetingTitle>
               ) : (
                 <StyledMeetingTitle $isUnavailable={isUnavailable}>
                   {calendarEventTitleState.status === 'loaded'
@@ -146,6 +155,9 @@ export const CallRecordingMeetingCard = () => {
               )}
             </StyledMeetingHeading>
           </StyledMeetingHeader>
+          {calendarEventTitleState.status === 'loading' && (
+            <CallParticipantListSkeleton />
+          )}
           {calendarEventTitleState.status === 'loaded' && (
             <CallParticipantList
               callRecordingId={meetingCardInput.callRecordingId}
