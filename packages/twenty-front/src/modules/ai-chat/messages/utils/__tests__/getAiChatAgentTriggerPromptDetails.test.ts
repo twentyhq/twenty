@@ -1,3 +1,4 @@
+import { type JSONValue } from 'ai';
 import { type ExtendedUIMessage } from 'twenty-shared/ai';
 
 import { getAiChatAgentTriggerPromptDetails } from '@/ai-chat/messages/utils/getAiChatAgentTriggerPromptDetails';
@@ -8,14 +9,14 @@ const TRIGGER = {
 };
 
 const buildMessage = (
-  agentTrigger: unknown,
+  agentTrigger: JSONValue,
 ): Pick<ExtendedUIMessage, 'parts'> => ({
   parts: [
     {
       type: 'text',
       text: 'You were started by the "company.updated" event.',
       providerMetadata: { twenty: { agentTrigger } },
-    } as ExtendedUIMessage['parts'][number],
+    },
   ],
 });
 

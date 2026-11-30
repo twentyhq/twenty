@@ -1,10 +1,10 @@
-import { type JSONValue } from 'ai';
 import {
   type AgentTriggerPromptDetails,
   type AgentTriggerRecordChange,
 } from 'twenty-shared/ai';
 import { type ObjectRecordEvent } from 'twenty-shared/database-events';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
+import { z } from 'zod';
 
 import { getRecordDisplayName } from 'src/engine/core-modules/record-crud/utils/get-record-display-name.util';
 import { type AgentTriggerPayload } from 'src/engine/metadata-modules/ai/ai-agent-trigger/types/agent-trigger-payload.type';
@@ -21,21 +21,31 @@ type RecordChangeValues = Pick<
   'before' | 'after' | 'diff'
 >;
 
-const asJsonRecord = (value: unknown): Record<string, JSONValue> | undefined =>
-  isPlainObject(value) ? (value as Record<string, JSONValue>) : undefined;
+const recordValuesSchema = z.record(z.string(), z.json());
 
-const pickRecordChangeValues = (
-  event: ObjectRecordEvent,
-  action: DatabaseEventAction,
-): RecordChangeValues => {
+const toRecordValues = (value: unknown) => {
+  const parsed = recordValuesSchema.safeParse(value);
+
+  return parsed.success ? parsed.data : undefined;
+};
+
+const pickRecordChangeValues = ({
+  event,
+  action,
+}: {
+  event: ObjectRecordEvent;
+  action: DatabaseEventAction;
+}): RecordChangeValues => {
   const { properties } = event;
-  const before = asJsonRecord(
+  const before = toRecordValues(
     'before' in properties ? properties.before : undefined,
   );
-  const after = asJsonRecord(
+  const after = toRecordValues(
     'after' in properties ? properties.after : undefined,
   );
-  const diff = asJsonRecord('diff' in properties ? properties.diff : undefined);
+  const diff = toRecordValues(
+    'diff' in properties ? properties.diff : undefined,
+  );
 
   switch (action) {
     case DatabaseEventAction.CREATED:
@@ -101,7 +111,7 @@ export const buildAgentTriggerPromptDetails = ({
                 flatFieldMetadataMaps,
               )
             : event.recordId,
-        ...pickRecordChangeValues(event, action),
+        ...pickRecordChangeValues({ event, action }),
       };
     }),
   };

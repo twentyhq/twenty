@@ -1,4 +1,4 @@
-import { type ObjectRecordEvent } from 'twenty-shared/database-events';
+import { type ObjectRecordUpdateEvent } from 'twenty-shared/database-events';
 
 import { buildAgentTriggerPromptDetails } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/build-agent-trigger-prompt-details.util';
 
@@ -13,7 +13,8 @@ const TRIGGER = {
   instructions: 'Qualify the company',
 };
 
-const COMPANY_EVENT = {
+const COMPANY_EVENT: ObjectRecordUpdateEvent = {
+  eventId: 'event-id',
   recordId: 'company-id',
   properties: {
     before: { name: 'New company', domainName: 'acme.com' },
@@ -21,7 +22,7 @@ const COMPANY_EVENT = {
     diff: { name: { before: 'New company', after: 'Acme' } },
     updatedFields: ['name'],
   },
-} as ObjectRecordEvent;
+};
 
 const buildDetails = (eventName: string) =>
   buildAgentTriggerPromptDetails({
