@@ -49,7 +49,9 @@ export const InboxViewLiveUpdateEffect = ({
 
   const refetchWhenTouching =
     (fieldNames: string[]) =>
-    ({ operation }: ObjectRecordOperationBrowserEventDetail) => {
+    ({
+      operation,
+    }: Pick<ObjectRecordOperationBrowserEventDetail, 'operation'>) => {
       if (isObjectRecordOperationTouchingFields({ operation, fieldNames })) {
         debouncedRefetchInboxViewThreads();
       }
