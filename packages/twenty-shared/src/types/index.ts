@@ -198,7 +198,7 @@ export { MetadataReadability } from './MetadataReadability';
 export { MetadataWritability } from './MetadataWritability';
 export type { ModifiedProperties } from './ModifiedProperties';
 export type { NativePageKey } from './NativePageKey';
-export { NATIVE_PAGE_KEYS } from './NativePageKey';
+export { SETTINGS_NATIVE_PAGE_KEYS, NATIVE_PAGE_KEYS } from './NativePageKey';
 export type { NavigateOptions } from './NavigateOptions';
 export { NavigationMenuItemType } from './NavigationMenuItemType';
 export type { NonNullableRequired } from './NonNullableRequired';

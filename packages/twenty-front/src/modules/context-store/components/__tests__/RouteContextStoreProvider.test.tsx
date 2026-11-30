@@ -7,6 +7,10 @@ import { type ReactNode } from 'react';
 import { MemoryRouter, Outlet, useRoutes } from 'react-router-dom';
 import { AppPath, SettingsPath } from 'twenty-shared/types';
 
+jest.mock('@/navigation/hooks/useIsSettingsDrawer', () => ({
+  useIsSettingsDrawer: () => true,
+}));
+
 jest.mock('@/navigation/hooks/useLastVisitedView', () => ({
   useLastVisitedView: () => ({
     getLastVisitedViewIdFromObjectNamePlural: () => undefined,

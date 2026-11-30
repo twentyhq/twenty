@@ -6,8 +6,10 @@ import { type NavigationMenuItemAddStep } from '@/navigation-menu-item/edit/type
 import { getNavigationMenuItemTabId } from '@/navigation-menu-item/common/utils/getNavigationMenuItemTabId';
 import { getNavigationMenuItemContainerId } from '@/navigation-menu-item/common/utils/getNavigationMenuItemContainerId';
 import { useWorkspaceSidebarRootContainerId } from '@/navigation-menu-item/display/hooks/useWorkspaceSidebarRootContainerId';
+import { isSettingsNavigationMenuSection } from '@/navigation-menu-item/common/utils/isSettingsNavigationMenuSection';
 import { navigationMenuItemIdToRenameState } from '@/navigation-menu-item/common/states/navigationMenuItemIdToRenameState';
 import { NavigationMenuAddSectionHiddenItems } from '@/navigation-menu-item/edit/components/NavigationMenuAddSectionHiddenItems';
+import { NavigationMenuSettingsSectionManageItemsContent } from '@/navigation-menu-item/edit/components/NavigationMenuSettingsSectionManageItemsContent';
 import { NavigationMenuItemSelectableItem } from '@/navigation-menu-item/edit/components/NavigationMenuItemSelectableItem';
 import { type NavigationMenuItemOption } from '@/navigation-menu-item/edit/types/NavigationMenuItemOption';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
@@ -63,13 +65,16 @@ export const NavigationMenuItemAddDropdownContent = ({
     navigationMenuItemIdToRenameState,
   );
   const { page = 'root', goToPage } = useDropdownPage();
+  const { currentItems, createItem } =
+    useNavigationMenuItemEditController(section);
+  const isAddingToSettingsSection = isSettingsNavigationMenuSection(
+    currentItems.find((item) => item.id === parentId),
+  );
   const step = STEP_BY_PAGE[page] ?? 'main';
   const [search, setSearch] = useState('');
   const isSearchingAllItems =
     step === 'main' && isNonEmptyString(search.trim());
   const [objectId, setObjectId] = useState<string | null>(null);
-  const { currentItems, createItem } =
-    useNavigationMenuItemEditController(section);
   const workspaceSidebarRootContainerId = useWorkspaceSidebarRootContainerId();
   const insertionIndex =
     position ??
@@ -225,6 +230,15 @@ export const NavigationMenuItemAddDropdownContent = ({
   };
 
   const emptyMessage = getEmptyMessage();
+
+  if (isAddingToSettingsSection && isDefined(parentId)) {
+    return (
+      <NavigationMenuSettingsSectionManageItemsContent
+        pageId={page}
+        sectionId={parentId}
+      />
+    );
+  }
   const isItemTypeList =
     step === 'main' && !isSearchingAllItems && !shouldShowHiddenItems;
 

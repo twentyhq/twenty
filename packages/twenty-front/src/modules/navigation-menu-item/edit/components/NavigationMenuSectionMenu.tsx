@@ -6,6 +6,7 @@ import { IconDotsVertical } from 'twenty-ui/icon';
 import { navigationMenuItemIdToRenameState } from '@/navigation-menu-item/common/states/navigationMenuItemIdToRenameState';
 import { navigationMenuSectionIdAddingItemState } from '@/navigation-menu-item/common/states/navigationMenuSectionIdAddingItemState';
 import { getNavigationMenuSectionNavigationSectionId } from '@/navigation-menu-item/display/utils/getNavigationMenuSectionNavigationSectionId';
+import { isSettingsNavigationMenuSection } from '@/navigation-menu-item/common/utils/isSettingsNavigationMenuSection';
 import { isNavigationMenuItemBuiltInSection } from '@/navigation-menu-item/common/utils/isNavigationMenuItemBuiltInSection';
 import { NavigationMenuItemMenu } from '@/navigation-menu-item/edit/components/NavigationMenuItemMenu';
 import { NavigationMenuSectionMenuContent } from '@/navigation-menu-item/edit/components/NavigationMenuSectionMenuContent';
@@ -98,7 +99,11 @@ export const NavigationMenuSectionMenu = ({
         return (
           <NavigationMenuSectionMenuContent
             section={section}
-            onAddItem={isBuiltInSection ? undefined : handleAddItem}
+            onAddItem={
+              isBuiltInSection && !isSettingsNavigationMenuSection(section)
+                ? undefined
+                : handleAddItem
+            }
             onClose={onClose}
           />
         );

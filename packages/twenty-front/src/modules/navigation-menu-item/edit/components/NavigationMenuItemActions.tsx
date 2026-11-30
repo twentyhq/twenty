@@ -25,6 +25,7 @@ import { type NavigationMenuItemSection } from '@/navigation-menu-item/common/ty
 import { type NavigationMenuItemMoveDestination } from '@/navigation-menu-item/common/types/NavigationMenuItemMoveDestination';
 import { type NavigationMenuItemAddTarget } from '@/navigation-menu-item/edit/types/NavigationMenuItemAddTarget';
 import { getNavigationMenuItemContainerId } from '@/navigation-menu-item/common/utils/getNavigationMenuItemContainerId';
+import { isSettingsNativePageNavigationMenuItem } from '@/navigation-menu-item/common/utils/isSettingsNativePageNavigationMenuItem';
 import { getNavigationMenuItemMoveDestinationGroups } from '@/navigation-menu-item/common/utils/getNavigationMenuItemMoveDestinationGroups';
 import { useGetNavigationMenuTabLabel } from '@/navigation-menu-item/display/hooks/useGetNavigationMenuTabLabel';
 import { useNavigationMenuItemsData } from '@/navigation-menu-item/display/hooks/useNavigationMenuItemsData';
@@ -182,6 +183,7 @@ export const NavigationMenuItemActions = ({
       Icon: IconFolderSymlink,
       isDisabled:
         (isFolder && !isMovingAcrossTabs) ||
+        isSettingsNativePageNavigationMenuItem(item) ||
         moveOptions.every((option) => option.isDisabled),
       hasSubMenu: true,
       onClick: () => goToPage('folders'),

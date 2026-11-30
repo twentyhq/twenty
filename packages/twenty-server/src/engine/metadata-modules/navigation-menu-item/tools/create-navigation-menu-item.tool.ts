@@ -65,7 +65,7 @@ const createNavigationMenuItemInputSchema = z.discriminatedUnion('type', [
       .enum(BUILT_IN_SECTION_KEYS)
       .optional()
       .describe(
-        'Adds a built-in section instead of a custom one: favorites (personal favorites), aiChatInbox (Inbox), aiChatFavorites (Favorite chats), aiChatChannels (Channels), aiChatRecents (Recent chats) or aiAgents (Agents).',
+        'Adds a built-in section instead of a custom one: favorites (personal favorites), aiChatInbox (Inbox), aiChatFavorites (Favorite chats), aiChatChannels (Channels), aiChatRecents (Recent chats), aiAgents (Agents) or settings (Settings pages, the only section that accepts settings page items).',
       ),
     name: requiredNameField
       .optional()
@@ -127,7 +127,9 @@ const createNavigationMenuItemInputSchema = z.discriminatedUnion('type', [
     scope: navigationMenuItemScopeSchema,
     nativePageKey: z
       .enum(NATIVE_PAGE_KEYS)
-      .describe('Built-in page to pin: workflows or agents'),
+      .describe(
+        'Built-in page to pin: workflows or agents. Settings pages (settingsGeneral, settingsMembers, ...) only go inside the settings built-in section',
+      ),
     name: derivedNameField,
     ...commonOptionalFields,
   }),

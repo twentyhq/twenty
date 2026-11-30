@@ -10,7 +10,13 @@ import { useNavigationSection } from '@/ui/navigation/navigation-drawer/hooks/us
 type NavigationMenuEditableSectionProps = {
   section: Pick<
     NamedNavigationMenuItem,
-    'id' | 'name' | 'icon' | 'parentId' | 'type'
+    | 'id'
+    | 'name'
+    | 'icon'
+    | 'parentId'
+    | 'type'
+    | 'builtInSectionKey'
+    | 'visibleItemLimit'
   >;
 };
 
@@ -22,6 +28,7 @@ export const NavigationMenuEditableSection = ({
   const { topLevelItems, folderChildrenById } = useNavigationMenuContainerItems(
     section.id,
   );
+  const isSettingsSection = section.builtInSectionKey === 'settings';
 
   return (
     <NavigationMenuItemSection
@@ -40,6 +47,7 @@ export const NavigationMenuEditableSection = ({
         containerId={section.id}
         topLevelItems={topLevelItems}
         folderChildrenById={folderChildrenById}
+        hasAddItemRow={!isSettingsSection}
       />
     </NavigationMenuItemSection>
   );

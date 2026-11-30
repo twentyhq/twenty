@@ -6,6 +6,7 @@ import {
   IconEye,
   IconFolderSymlink,
   IconHome,
+  IconListCheck,
   IconPlus,
   IconTrash,
 } from 'twenty-ui/icon';
@@ -20,6 +21,7 @@ import { useNavigationMenuItemsData } from '@/navigation-menu-item/display/hooks
 import { useWorkspaceNavigationMenuContainers } from '@/navigation-menu-item/display/hooks/useWorkspaceNavigationMenuContainers';
 import { NavigationMenuItemContainerNameEditor } from '@/navigation-menu-item/edit/components/NavigationMenuItemContainerNameEditor';
 import { NavigationMenuItemSelectableItem } from '@/navigation-menu-item/edit/components/NavigationMenuItemSelectableItem';
+import { isSettingsNavigationMenuSection } from '@/navigation-menu-item/common/utils/isSettingsNavigationMenuSection';
 import { NavigationMenuSectionVisibleItemLimitEditor } from '@/navigation-menu-item/edit/components/NavigationMenuSectionVisibleItemLimitEditor';
 import { useNavigationMenuContainerReorderOptions } from '@/navigation-menu-item/edit/hooks/useNavigationMenuContainerReorderOptions';
 import { useNavigationMenuItemMoveRemove } from '@/navigation-menu-item/edit/hooks/useNavigationMenuItemMoveRemove';
@@ -52,6 +54,7 @@ export const NavigationMenuSectionMenuContent = ({
   const { goToPage } = useDropdownPage();
   const { workspaceNavigationMenuItems } = useNavigationMenuItemsData();
   const { remove, moveToFolder } = useNavigationMenuItemMoveRemove('workspace');
+  const isSettingsSection = isSettingsNavigationMenuSection(section);
   const tabs = useWorkspaceNavigationMenuContainers({
     type: NavigationMenuItemType.TAB,
     containerId: null,
@@ -124,8 +127,8 @@ export const NavigationMenuSectionMenuContent = ({
                 <NavigationMenuItemSelectableItem
                   item={{
                     id: 'add-item',
-                    label: t`Add item`,
-                    Icon: IconPlus,
+                    label: isSettingsSection ? t`Manage items` : t`Add item`,
+                    Icon: isSettingsSection ? IconListCheck : IconPlus,
                     hasSubMenu: true,
                     onClick: onAddItem,
                   }}

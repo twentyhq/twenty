@@ -1,7 +1,12 @@
 import { type NavigationMenuItemAddStep } from '@/navigation-menu-item/edit/types/NavigationMenuItemAddStep';
 import { useQuery } from '@apollo/client/react';
 import { useLingui } from '@lingui/react/macro';
-import { NavigationMenuItemType, NATIVE_PAGE_KEYS } from 'twenty-shared/types';
+import {
+  type NativePageKey,
+  NavigationMenuItemType,
+  NATIVE_PAGE_KEYS,
+  SETTINGS_NATIVE_PAGE_KEYS,
+} from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { TintedIconTile } from 'twenty-ui/components/data-display';
 import {
@@ -242,12 +247,18 @@ export const useNavigationMenuItemAddOptions = ({
       const nativePageKeysAlreadyAdded = new Set(
         currentItems.map((item) => item.nativePageKey),
       );
+      const settingsNativePageKeys: readonly NativePageKey[] =
+        SETTINGS_NATIVE_PAGE_KEYS;
+      const isSettingsNativePageKey = (nativePageKey: NativePageKey) =>
+        settingsNativePageKeys.includes(nativePageKey);
 
-      return NATIVE_PAGE_KEYS.filter((nativePageKey) =>
-        hasNativePagePermission({
-          item: { nativePageKey },
-          permissionFlagMap,
-        }),
+      return NATIVE_PAGE_KEYS.filter(
+        (nativePageKey) =>
+          !isSettingsNativePageKey(nativePageKey) &&
+          hasNativePagePermission({
+            item: { nativePageKey },
+            permissionFlagMap,
+          }),
       ).map((nativePageKey) => {
         const { label, Icon } =
           NATIVE_PAGE_NAVIGATION_MENU_ITEM_CONFIGS[nativePageKey];

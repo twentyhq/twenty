@@ -20,17 +20,24 @@ const ALLOWED_PARENT_TYPES_BY_TYPE: Partial<
 const getParentTypeErrors = ({
   type,
   parentType,
-  isParentBuiltInSection,
+  parentBuiltInSectionKey,
 }: {
   type: NavigationMenuItemType | undefined;
   parentType: NavigationMenuItemType | undefined;
-  isParentBuiltInSection: boolean;
+  parentBuiltInSectionKey?: string | null;
 }): FlatEntityValidationError<NavigationMenuItemExceptionCode>[] => {
   if (!isDefined(type) || !isDefined(parentType)) {
     return [];
   }
 
-  if (isParentBuiltInSection) {
+  if (isDefined(parentBuiltInSectionKey)) {
+    if (
+      parentBuiltInSectionKey === 'settings' &&
+      type === NavigationMenuItemType.NATIVE_PAGE
+    ) {
+      return [];
+    }
+
     return [
       {
         code: NavigationMenuItemExceptionCode.INVALID_NAVIGATION_MENU_ITEM_INPUT,
@@ -72,13 +79,13 @@ export const validateNavigationMenuItemHierarchy = ({
   ...getParentTypeErrors({
     type,
     parentType,
-    isParentBuiltInSection: isDefined(parentBuiltInSectionKey),
+    parentBuiltInSectionKey,
   }),
   ...childTypes.flatMap((childType) =>
     getParentTypeErrors({
       type: childType,
       parentType: type,
-      isParentBuiltInSection: isDefined(builtInSectionKey),
+      parentBuiltInSectionKey: builtInSectionKey,
     }),
   ),
 ];

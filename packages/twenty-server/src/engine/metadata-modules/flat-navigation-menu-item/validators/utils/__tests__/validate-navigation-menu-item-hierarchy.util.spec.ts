@@ -77,6 +77,31 @@ describe('validateNavigationMenuItemHierarchy', () => {
     ).toHaveLength(1);
   });
 
+  it('should only allow native pages inside the settings built-in section', () => {
+    expect(
+      validateNavigationMenuItemHierarchy({
+        type: NavigationMenuItemType.NATIVE_PAGE,
+        parentType: NavigationMenuItemType.SECTION,
+        parentBuiltInSectionKey: 'settings',
+      }),
+    ).toHaveLength(0);
+    expect(
+      validateNavigationMenuItemHierarchy({
+        type: NavigationMenuItemType.LINK,
+        parentType: NavigationMenuItemType.SECTION,
+        parentBuiltInSectionKey: 'settings',
+      }),
+    ).toHaveLength(1);
+    expect(
+      validateNavigationMenuItemHierarchy({
+        type: NavigationMenuItemType.SECTION,
+        builtInSectionKey: 'settings',
+        parentType: NavigationMenuItemType.TAB,
+        childTypes: [NavigationMenuItemType.NATIVE_PAGE],
+      }),
+    ).toHaveLength(0);
+  });
+
   it('should allow a folder inside a tab or a section but not a folder', () => {
     expect(
       isAllowed({

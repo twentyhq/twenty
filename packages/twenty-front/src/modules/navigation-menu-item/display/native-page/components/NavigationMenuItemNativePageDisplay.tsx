@@ -1,4 +1,6 @@
 import { isDefined } from 'twenty-shared/utils';
+
+import { useOpenSettingsPageFromNavigationMenu } from '@/navigation/hooks/useOpenSettingsPageFromNavigationMenu';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { NavigationMenuItemIcon } from '@/navigation-menu-item/display/components/NavigationMenuItemIcon';
 import { useIdentifyActiveNavigationMenuItems } from '@/navigation-menu-item/display/hooks/useIdentifyActiveNavigationMenuItems';
@@ -8,6 +10,7 @@ import { getNavigationMenuItemLabel } from '@/navigation-menu-item/display/utils
 import { NavigationDrawerItem } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerItem';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { NavigationMenuTabFirstItemOpenEffect } from '@/navigation-menu-item/display/effect-components/NavigationMenuTabFirstItemOpenEffect';
+import { isSettingsPath } from '~/utils/isSettingsPath';
 
 type NavigationMenuItemNativePageDisplayProps = Pick<
   NavigationMenuItemSectionContentProps,
@@ -27,12 +30,38 @@ export const NavigationMenuItemNativePageDisplay = ({
   const { activeNavigationMenuItemIds } =
     useIdentifyActiveNavigationMenuItems();
 
-  const nativePagePath = getNativePageNavigationMenuItemConfig(item)?.path;
+  const { openSettingsPageFromNavigationMenu } =
+    useOpenSettingsPageFromNavigationMenu();
+
+  const nativePageConfig = getNativePageNavigationMenuItemConfig(item);
+  const nativePagePath = nativePageConfig?.path;
+  const settingsPagePath =
+    isDefined(nativePagePath) && isSettingsPath(nativePagePath)
+      ? nativePagePath
+      : undefined;
+
+  const getClickHandler = () => {
+    if (isLayoutCustomizationModeEnabled) {
+      return editModeProps?.onEditModeClick;
+    }
+
+    if (isDefined(settingsPagePath)) {
+      return () => openSettingsPageFromNavigationMenu(settingsPagePath);
+    }
+
+    return undefined;
+  };
 
   return (
     <>
-      {isDefined(nativePagePath) && (
-        <NavigationMenuTabFirstItemOpenEffect to={nativePagePath} />
+      {isDefined(settingsPagePath) ? (
+        <NavigationMenuTabFirstItemOpenEffect
+          onOpen={() => openSettingsPageFromNavigationMenu(settingsPagePath)}
+        />
+      ) : (
+        isDefined(nativePagePath) && (
+          <NavigationMenuTabFirstItemOpenEffect to={nativePagePath} />
+        )
       )}
       <NavigationDrawerItem
         label={getNavigationMenuItemLabel(item, [], [])}
@@ -41,12 +70,12 @@ export const NavigationMenuItemNativePageDisplay = ({
             ? undefined
             : nativePagePath
         }
-        onClick={
-          isLayoutCustomizationModeEnabled
-            ? editModeProps?.onEditModeClick
-            : undefined
+        onClick={getClickHandler()}
+        Icon={
+          isDefined(settingsPagePath) && isDefined(nativePageConfig)
+            ? nativePageConfig.Icon
+            : () => <NavigationMenuItemIcon navigationMenuItem={item} />
         }
-        Icon={() => <NavigationMenuItemIcon navigationMenuItem={item} />}
         active={activeNavigationMenuItemIds.includes(item.id)}
         isSelectedInEditMode={editModeProps?.isSelectedInEditMode}
         isDragging={isDragging}

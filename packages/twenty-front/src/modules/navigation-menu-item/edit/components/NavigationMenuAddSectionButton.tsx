@@ -21,6 +21,7 @@ import { NavigationMenuItemEntrance } from '@/navigation-menu-item/edit/componen
 import { NavigationMenuItemSelectableItem } from '@/navigation-menu-item/edit/components/NavigationMenuItemSelectableItem';
 import { useHiddenNavigationMenuItemsInTab } from '@/navigation-menu-item/edit/hooks/useHiddenNavigationMenuItemsInTab';
 import { NavigationMenuItemDropdownOpenEffect } from '@/navigation-menu-item/edit/effect-components/NavigationMenuItemDropdownOpenEffect';
+import { useAddSettingsNavigationMenuSection } from '@/navigation-menu-item/edit/hooks/useAddSettingsNavigationMenuSection';
 import { useNavigationMenuItemEditController } from '@/navigation-menu-item/edit/hooks/useNavigationMenuItemEditController';
 import { ColoredIcon } from '@/ui/icon/components/ColoredIcon';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
@@ -65,6 +66,8 @@ export const NavigationMenuAddSectionButton = ({
   const hiddenNavigationMenuItems =
     useHiddenNavigationMenuItemsInTab(containerId);
   const { createItem } = useNavigationMenuItemEditController('workspace');
+  const { addSettingsNavigationMenuSection } =
+    useAddSettingsNavigationMenuSection();
   const setNavigationMenuItemIdToRename = useSetAtomState(
     navigationMenuItemIdToRenameState,
   );
@@ -107,6 +110,12 @@ export const NavigationMenuAddSectionButton = ({
     key: BuiltInSectionKey;
     defaultVisibleItemLimit?: number;
   }) => {
+    if (key === 'settings') {
+      addSettingsNavigationMenuSection(containerId);
+      closeDropdown(dropdownId);
+      return;
+    }
+
     createItem(
       {
         type: NavigationMenuItemType.SECTION,

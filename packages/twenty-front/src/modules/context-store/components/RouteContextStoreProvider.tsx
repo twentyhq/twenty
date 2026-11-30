@@ -3,6 +3,7 @@ import { RouteContextStoreCoreObjectNameEffect } from '@/context-store/component
 import { RouteContextStoreProviderEffect } from '@/context-store/components/RouteContextStoreProviderEffect';
 import { inboxNamesByLegacyNameSelector } from '@/ai-chat/states/selectors/inboxNamesByLegacyNameSelector';
 import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
+import { useIsSettingsDrawer } from '@/navigation/hooks/useIsSettingsDrawer';
 import { useIsSettingsPage } from '@/navigation/hooks/useIsSettingsPage';
 import { useLastVisitedView } from '@/navigation/hooks/useLastVisitedView';
 import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
@@ -77,6 +78,7 @@ export const RouteContextStoreProvider = () => {
     isMatchingLocation(location, AppPath.AgentIndexPage) ||
     isMatchingLocation(location, AppPath.AgentShowPage);
   const isSettingsPage = useIsSettingsPage();
+  const isSettingsDrawer = useIsSettingsDrawer();
   const inboxNamesByLegacyName = useAtomStateValue(
     inboxNamesByLegacyNameSelector,
   );
@@ -161,7 +163,7 @@ export const RouteContextStoreProvider = () => {
           isRecordIndexPage={isRecordIndexPage}
           isRecordShowPage={isRecordShowPage}
           isStandalonePage={isStandalonePage}
-          isSettingsPage={isSettingsPage}
+          isSettingsPage={isSettingsPage && isSettingsDrawer}
         />
       )}
     </>

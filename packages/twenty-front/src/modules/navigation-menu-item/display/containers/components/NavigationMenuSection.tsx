@@ -9,6 +9,7 @@ import { NavigationMenuItemSection } from '@/navigation-menu-item/display/sectio
 import { StyledNavigationMenuItemSectionContentGapOffset } from '@/navigation-menu-item/display/sections/components/StyledNavigationMenuItemSectionContentGapOffset';
 import { WorkspaceSectionListReadOnly } from '@/navigation-menu-item/display/sections/workspace/components/WorkspaceSectionListReadOnly';
 import { NavigationMenuSectionSeeMore } from '@/navigation-menu-item/display/sections/components/NavigationMenuSectionSeeMore';
+import { NavigationMenuSettingsSectionOpenButton } from '@/navigation-menu-item/display/containers/components/NavigationMenuSettingsSectionOpenButton';
 import { useNavigationSection } from '@/ui/navigation/navigation-drawer/hooks/useNavigationSection';
 
 const StyledSectionContextMenuTarget = styled.div`
@@ -16,7 +17,10 @@ const StyledSectionContextMenuTarget = styled.div`
 `;
 
 type NavigationMenuSectionProps = {
-  section: Pick<NamedNavigationMenuItem, 'id' | 'name' | 'visibleItemLimit'>;
+  section: Pick<
+    NamedNavigationMenuItem,
+    'id' | 'name' | 'visibleItemLimit' | 'builtInSectionKey'
+  >;
 };
 
 export const NavigationMenuSection = ({
@@ -49,6 +53,11 @@ export const NavigationMenuSection = ({
         title={section.name}
         isOpen={isNavigationSectionOpen}
         onToggle={() => toggleNavigationSection()}
+        rightIcon={
+          section.builtInSectionKey === 'settings' ? (
+            <NavigationMenuSettingsSectionOpenButton />
+          ) : undefined
+        }
         contentWrapper={(children) => (
           <StyledNavigationMenuItemSectionContentGapOffset>
             {children}
