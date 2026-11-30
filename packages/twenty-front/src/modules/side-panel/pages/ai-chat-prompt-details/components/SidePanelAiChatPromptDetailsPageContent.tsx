@@ -86,6 +86,18 @@ export const SidePanelAiChatPromptDetailsPageContent = ({
   const eventAction = isDatabaseEvent
     ? splitWorkflowTriggerEventName(triggerDetails.eventName).event
     : undefined;
+  const recordChanges = isDefined(eventAction)
+    ? records.flatMap((record) => {
+        const logEvent =
+          AGENT_TRIGGER_RECORD_LOG_EVENTS[
+            eventAction === 'upserted' && !isDefined(record.diff)
+              ? 'created'
+              : eventAction
+          ];
+
+        return isDefined(logEvent) ? [{ record, logEvent }] : [];
+      })
+    : [];
   const objectMetadataItem = isDatabaseEvent
     ? objectMetadataItemsByNameSingularMap.get(
         triggerDetails.objectNameSingular,
@@ -107,25 +119,24 @@ export const SidePanelAiChatPromptDetailsPageContent = ({
       <StyledListContainer>
         <SidePanelList selectableItemIds={[]}>
           <StyledContent>
-            {isDefined(eventAction) &&
-              isDefined(objectMetadataItem) &&
-              records.map(({ recordId, displayName, before, after, diff }) => (
-                <LogConsoleRecordChangeFields
-                  key={recordId}
-                  entry={{
-                    event:
-                      AGENT_TRIGGER_RECORD_LOG_EVENTS[
-                        eventAction === 'upserted' && !isDefined(diff)
-                          ? 'created'
-                          : eventAction
-                      ] ?? '',
-                    properties: { before, after, diff },
-                  }}
-                  objectMetadataItem={objectMetadataItem}
-                  description={records.length > 1 ? displayName : undefined}
-                  shouldShowPreviousValues
-                />
-              ))}
+            {isDefined(objectMetadataItem) &&
+              recordChanges.map(
+                ({
+                  record: { recordId, displayName, before, after, diff },
+                  logEvent,
+                }) => (
+                  <LogConsoleRecordChangeFields
+                    key={recordId}
+                    entry={{
+                      event: logEvent,
+                      properties: { before, after, diff },
+                    }}
+                    objectMetadataItem={objectMetadataItem}
+                    description={records.length > 1 ? displayName : undefined}
+                    shouldShowPreviousValues
+                  />
+                ),
+              )}
             {isNonEmptyString(triggerDetails.instructions) && (
               <DetailMessageCard
                 title={t`Instructions`}
