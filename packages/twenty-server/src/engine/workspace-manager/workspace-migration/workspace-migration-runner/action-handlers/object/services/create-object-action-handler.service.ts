@@ -149,7 +149,7 @@ export class CreateObjectActionHandlerService extends WorkspaceMigrationRunnerAc
       objectMetadata: flatObjectMetadata,
     });
 
-    this.logger.perfTime(PERF_CATEGORY, `${tableName} prepare`);
+    const prepareStartedAt = performance.now();
 
     const columnDefinitions = flatFieldMetadatas.flatMap((flatFieldMetadata) =>
       generateColumnDefinitions({
@@ -183,7 +183,10 @@ export class CreateObjectActionHandlerService extends WorkspaceMigrationRunnerAc
       operation: EnumOperation.CREATE,
     });
 
-    this.logger.perfTimeEnd(PERF_CATEGORY, `${tableName} prepare`);
+    this.logPerf({
+      label: `${tableName} prepare`,
+      startedAt: prepareStartedAt,
+    });
 
     await this.timeStep({
       label: `${tableName} enums (${enumOperations.length})`,
@@ -239,8 +242,25 @@ export class CreateObjectActionHandlerService extends WorkspaceMigrationRunnerAc
     label: string;
     step: () => Promise<void>;
   }): Promise<void> {
-    this.logger.perfTime(PERF_CATEGORY, label);
-    await step();
-    this.logger.perfTimeEnd(PERF_CATEGORY, label);
+    const startedAt = performance.now();
+
+    try {
+      await step();
+    } finally {
+      this.logPerf({ label, startedAt });
+    }
+  }
+
+  private logPerf({
+    label,
+    startedAt,
+  }: {
+    label: string;
+    startedAt: number;
+  }): void {
+    this.logger.perf(
+      `${label}: ${(performance.now() - startedAt).toFixed(1)}ms`,
+      PERF_CATEGORY,
+    );
   }
 }
