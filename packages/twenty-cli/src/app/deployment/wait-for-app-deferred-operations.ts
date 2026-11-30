@@ -80,7 +80,7 @@ export const waitForAppDeferredOperations = async ({
 
   throw new CliError({
     code: 'TIMEOUT',
-    message: `The deferred operations of ${universalIdentifier} were still running after ten minutes.`,
+    message: `The deferred operations of ${universalIdentifier} were still running after two minutes.`,
     hint: 'The app is applied. Its deferred operations are still running in the background.',
   });
 };
