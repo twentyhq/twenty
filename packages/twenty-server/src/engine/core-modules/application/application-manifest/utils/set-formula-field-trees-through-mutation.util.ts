@@ -5,7 +5,6 @@ import { setFormulaFieldTreesOfBatch } from 'src/engine/metadata-modules/formula
 import { type UniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-entity-maps.type';
 import { type UniversalFlatFieldMetadata } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-field-metadata.type';
 
-// A manifest is declarative, so a formula without an evaluation gets the default, as on creation
 export const setFormulaFieldTreesThroughMutation = ({
   existingFlatFieldMetadataMaps,
   universalFlatFieldMetadataMapsToMutate,

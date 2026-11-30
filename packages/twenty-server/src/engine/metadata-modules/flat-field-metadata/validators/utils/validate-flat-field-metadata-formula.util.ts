@@ -273,8 +273,7 @@ export const validateFlatFieldMetadataFormula = ({
     return [...errors, ...syntaxErrors];
   }
 
-  // Text the setter could not compile would be saved with nothing computing it
-  // An unchanged one is let through, so fields already saved that way stay editable
+  // Nothing computes a formula saved as text; unchanged ones pass so fields already saved that way stay editable
   if (
     !isDefined(getFieldMetadataFormulaTree({ formula })) &&
     !isFieldMetadataFormulaUnchanged({ formula, existingFormula })

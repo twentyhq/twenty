@@ -52,22 +52,56 @@ const validateAsWritten = (
     ),
   );
 
-// As in a build, the validator receives what the setter made of the written formula
 const validate = (
   validateFormulaArgs: Parameters<typeof buildValidateFormulaArgs>[0],
 ): Pick<FlatFieldMetadataValidationError, 'message'>[] => {
   const args = buildValidateFormulaArgs(validateFormulaArgs);
+  const pendingUniversalFlatFieldMetadatas = Object.values(
+    args.pendingUniversalFlatFieldMetadataMaps?.byUniversalIdentifier ?? {},
+  ).filter(isDefined);
   const { formula } = setFormulaFieldTrees({
     universalFlatFieldMetadata: {
       ...args.flatFieldMetadataToValidate,
       universalSettings: null,
       relationTargetObjectMetadataUniversalIdentifier: null,
     },
-    universalFlatObjectMetadataMaps: args.universalFlatObjectMetadataMaps,
-    universalFlatFieldMetadataMaps: args.universalFlatFieldMetadataMaps,
-    pendingUniversalFlatFieldMetadatas: Object.values(
-      args.pendingUniversalFlatFieldMetadataMaps?.byUniversalIdentifier ?? {},
-    ).filter(isDefined),
+    universalFlatObjectMetadataMaps: {
+      byUniversalIdentifier: Object.fromEntries(
+        Object.entries(
+          args.universalFlatObjectMetadataMaps.byUniversalIdentifier,
+        ).map(([objectUniversalIdentifier, universalFlatObjectMetadata]) => [
+          objectUniversalIdentifier,
+          isDefined(universalFlatObjectMetadata)
+            ? {
+                ...universalFlatObjectMetadata,
+                fieldUniversalIdentifiers: [
+                  ...universalFlatObjectMetadata.fieldUniversalIdentifiers,
+                  ...pendingUniversalFlatFieldMetadatas
+                    .filter(
+                      ({ objectMetadataUniversalIdentifier }) =>
+                        objectMetadataUniversalIdentifier ===
+                        objectUniversalIdentifier,
+                    )
+                    .map(({ universalIdentifier }) => universalIdentifier),
+                ],
+              }
+            : universalFlatObjectMetadata,
+        ]),
+      ),
+    },
+    universalFlatFieldMetadataMaps: {
+      byUniversalIdentifier: {
+        ...args.universalFlatFieldMetadataMaps.byUniversalIdentifier,
+        ...Object.fromEntries(
+          pendingUniversalFlatFieldMetadatas.map(
+            (pendingUniversalFlatFieldMetadata) => [
+              pendingUniversalFlatFieldMetadata.universalIdentifier,
+              pendingUniversalFlatFieldMetadata,
+            ],
+          ),
+        ),
+      },
+    },
     existingFormula: args.existingFormula,
   });
 
