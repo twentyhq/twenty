@@ -12018,6 +12018,15 @@ export default {
                     ]
                 }
             ],
+            "findApplicationPendingDeferredOperationCount": [
+                2,
+                {
+                    "universalIdentifier": [
+                        4,
+                        "String!"
+                    ]
+                }
+            ],
             "findApplicationRegistrationByClientId": [
                 458,
                 {

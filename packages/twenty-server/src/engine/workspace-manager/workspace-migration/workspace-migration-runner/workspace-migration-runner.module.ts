@@ -53,10 +53,10 @@ import { WorkspaceMigrationRunnerService } from 'src/engine/workspace-manager/wo
   ],
   exports: [
     WorkspaceMigrationRunnerService,
-    InFlightDeferredWorkspaceOperationsService,
     DeferredWorkspaceOperationRunnerService,
     DeferredWorkspaceOperationRecoveryService,
     DeferredWorkspaceOperationRecoveryCronCommand,
+    InFlightDeferredWorkspaceOperationsService,
   ],
 })
 export class WorkspaceMigrationRunnerModule {}
