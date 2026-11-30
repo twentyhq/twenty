@@ -18,7 +18,6 @@ export class ConnectionProviderReportedAccountService {
     private readonly cacheLockService: CacheLockService,
   ) {}
 
-  // Returns null when the authorization predates a disconnect or auth failure of that account.
   async persistReportedAccount({
     provider,
     workspaceId,
