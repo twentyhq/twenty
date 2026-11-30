@@ -117,8 +117,15 @@ export const PagesAndWorkspaceLinks: Story = {
       ).toHaveAttribute('href', '/settings/members#invite');
       await userEvent.click(canvas.getByRole('menuitem', { name: /Open in/ }));
       await userEvent.click(
-        await canvas.findByRole('button', { name: 'Full page' }),
+        await canvas.findByRole('button', { name: 'Split view' }),
       );
+      await waitFor(() =>
+        expect(updateWorkspaceMemberSettings).toHaveBeenCalledWith({
+          workspaceMemberId: mockedWorkspaceMemberData.id,
+          update: { openRecordIn: OpenRecordIn.SPLIT_VIEW },
+        }),
+      );
+      await userEvent.click(canvas.getByRole('button', { name: 'Full page' }));
       await waitFor(() => {
         expect(updateWorkspaceMemberSettings).toHaveBeenCalledWith({
           workspaceMemberId: mockedWorkspaceMemberData.id,
