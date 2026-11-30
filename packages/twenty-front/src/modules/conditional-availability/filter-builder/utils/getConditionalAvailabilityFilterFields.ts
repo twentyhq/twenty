@@ -1,7 +1,7 @@
 import { type ConditionalAvailabilityFilterField } from '@/conditional-availability/filter-builder/types/ConditionalAvailabilityFilterField';
 import { getConditionalAvailabilityWorkspaceMemberOptions } from '@/conditional-availability/filter-builder/utils/getConditionalAvailabilityWorkspaceMemberOptions';
 import { type PartialWorkspaceMember } from '@/settings/roles/types/RoleWithPartialMembers';
-import { msg, t } from '@lingui/core/macro';
+import { t } from '@lingui/core/macro';
 import { isDefined } from 'twenty-shared/utils';
 import { IconPhone, IconUser, IconUserCircle } from 'twenty-ui/icon';
 import { type Role } from '~/generated-metadata/graphql';
@@ -25,19 +25,19 @@ export const getConditionalAvailabilityFilterFields = ({
   return [
     {
       key: 'currentRole',
-      label: msg`Role`,
+      label: t`Role`,
       Icon: IconUserCircle,
       options: roleOptions,
     },
     {
       key: 'currentWorkspaceMember',
-      label: msg`Workspace member`,
+      label: t`Workspace member`,
       Icon: IconUser,
       options: workspaceMemberOptions,
     },
     {
       key: 'device',
-      label: msg`Device`,
+      label: t`Device`,
       Icon: IconPhone,
       options: [
         { value: 'DESKTOP', label: t`Desktop` },

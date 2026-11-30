@@ -32,22 +32,16 @@ export const ConditionalAvailabilityFilterFieldSelect = ({
     useUpdateConditionalAvailabilityFilterSettings();
   const [searchInput, setSearchInput] = useState('');
 
-  const getFieldLabel = (field: ConditionalAvailabilityFilterField) =>
-    'field' in field ? field.label : t(field.label);
-
   const selectedField = findConditionalAvailabilityFilterField({
     filterFields,
     filter,
   });
-  const selectedFieldKey = selectedField?.key ?? null;
 
   const control = (
     <SelectControl
       selectedOption={{
-        value: selectedFieldKey,
-        label: isDefined(selectedField)
-          ? getFieldLabel(selectedField)
-          : t`Unknown field`,
+        value: filter.variable,
+        label: selectedField?.label ?? t`Unknown field`,
         Icon: selectedField?.Icon,
       }}
       isDisabled={readonly}
@@ -59,43 +53,41 @@ export const ConditionalAvailabilityFilterFieldSelect = ({
   }
 
   const matchingFields = filterFields.filter((field) =>
-    getFieldLabel(field)
+    field.label
       .toLocaleLowerCase()
       .includes(searchInput.trim().toLocaleLowerCase()),
   );
-
-  const recordFields = matchingFields.flatMap((field) =>
-    'field' in field ? [field] : [],
+  const currentRecordFields = matchingFields.filter(
+    (field) => field.key === 'currentRecord',
   );
-  const variableFields = matchingFields.filter((field) => !('field' in field));
-  const [firstRecordField] = recordFields;
+  const [firstCurrentRecordField] = currentRecordFields;
 
   const sections = [
     {
       label: t`Current user`,
-      fields: variableFields.filter((field) => field.key !== 'device'),
+      fields: matchingFields.filter(
+        (field) =>
+          field.key === 'currentRole' || field.key === 'currentWorkspaceMember',
+      ),
     },
     {
       label: t`Device`,
-      fields: variableFields.filter((field) => field.key === 'device'),
+      fields: matchingFields.filter((field) => field.key === 'device'),
     },
     {
-      label: firstRecordField?.objectLabelSingular ?? '',
-      fields: recordFields,
+      label: firstCurrentRecordField?.objectLabelSingular ?? '',
+      fields: currentRecordFields,
     },
   ].filter(({ fields }) => isNonEmptyArray(fields));
 
-  const handleFieldChange = (fieldKey: string | null) => {
-    const field = filterFields.find(({ key }) => key === fieldKey);
+  const handleFieldChange = (fieldIndex: string | null) => {
+    const field = isDefined(fieldIndex)
+      ? filterFields[Number(fieldIndex)]
+      : undefined;
 
     if (!isDefined(field)) {
       return;
     }
-
-    const emptyFilter =
-      'field' in field
-        ? createEmptyConditionalAvailabilityFilter({ field: field.field })
-        : createEmptyConditionalAvailabilityFilter({ variable: field.key });
 
     updateConditionalAvailabilityFilterSettings(
       (currentConditionalAvailabilityFilterGroup) =>
@@ -103,7 +95,10 @@ export const ConditionalAvailabilityFilterFieldSelect = ({
           filterGroup: currentConditionalAvailabilityFilterGroup,
           filterId: filter.id,
           update: (filterToUpdate) => ({
-            ...emptyFilter,
+            ...createEmptyConditionalAvailabilityFilter({
+              variable: field.key,
+              field: field.field,
+            }),
             id: filterToUpdate.id,
           }),
         }),
@@ -137,7 +132,11 @@ export const ConditionalAvailabilityFilterFieldSelect = ({
         <Dropdown.Separator />
         <Dropdown.SelectionGroup
           aria-label={t`Field`}
-          value={selectedFieldKey}
+          value={
+            isDefined(selectedField)
+              ? String(filterFields.indexOf(selectedField))
+              : null
+          }
           onValueChange={handleFieldChange}
         >
           <Dropdown.Section scrollable>
@@ -145,15 +144,19 @@ export const ConditionalAvailabilityFilterFieldSelect = ({
               <Fragment key={section.label}>
                 {sectionIndex > 0 && <Dropdown.Separator />}
                 <Dropdown.Section label={section.label}>
-                  {section.fields.map((field) => (
-                    <Dropdown.OptionItem
-                      key={field.key}
-                      value={field.key}
-                      startIcon={<field.Icon size={theme.icon.size.md} />}
-                    >
-                      {getFieldLabel(field)}
-                    </Dropdown.OptionItem>
-                  ))}
+                  {section.fields.map((field) => {
+                    const fieldIndex = String(filterFields.indexOf(field));
+
+                    return (
+                      <Dropdown.OptionItem
+                        key={fieldIndex}
+                        value={fieldIndex}
+                        startIcon={<field.Icon size={theme.icon.size.md} />}
+                      >
+                        {field.label}
+                      </Dropdown.OptionItem>
+                    );
+                  })}
                 </Dropdown.Section>
               </Fragment>
             ))}

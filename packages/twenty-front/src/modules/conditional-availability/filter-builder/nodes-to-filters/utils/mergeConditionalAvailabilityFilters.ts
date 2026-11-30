@@ -2,8 +2,7 @@ import { type ConditionalAvailabilityFilter } from '@/conditional-availability/f
 import { type ConditionalAvailabilityFilterGroup } from '@/conditional-availability/filter-builder/types/ConditionalAvailabilityFilterGroup';
 import { canConditionalAvailabilityFilterOperatorHoldSeveralValues } from '@/conditional-availability/filter-builder/utils/canConditionalAvailabilityFilterOperatorHoldSeveralValues';
 import { getConditionalAvailabilityFilterComparisonOperator } from '@/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterComparisonOperator';
-import { getConditionalAvailabilityFilterOperators } from '@/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterOperators';
-import { getConditionalAvailabilityFilterVariableOrFieldNode } from '@/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterVariableOrFieldNode';
+import { getConditionalAvailabilityFilterVariableOperators } from '@/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterVariableOperators';
 import { type ExpressionLogicalOperator } from 'twenty-shared/expression';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { isDefined } from 'twenty-shared/utils';
@@ -26,14 +25,8 @@ export const mergeConditionalAvailabilityFilters = ({
   if (
     previousFilterOrGroup?.type !== 'filter' ||
     filterOrGroup.type !== 'filter' ||
-    !isDeeplyEqual(
-      getConditionalAvailabilityFilterVariableOrFieldNode({
-        filter: previousFilterOrGroup,
-      }),
-      getConditionalAvailabilityFilterVariableOrFieldNode({
-        filter: filterOrGroup,
-      }),
-    )
+    previousFilterOrGroup.variable !== filterOrGroup.variable ||
+    !isDeeplyEqual(previousFilterOrGroup.field, filterOrGroup.field)
   ) {
     return null;
   }
@@ -43,8 +36,8 @@ export const mergeConditionalAvailabilityFilters = ({
   );
 
   const operatorHoldingSeveralValues =
-    getConditionalAvailabilityFilterOperators({
-      filter: filterOrGroup,
+    getConditionalAvailabilityFilterVariableOperators({
+      variable: filterOrGroup.variable,
     }).find(
       (operator) =>
         getConditionalAvailabilityFilterComparisonOperator({ operator }) ===

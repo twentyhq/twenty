@@ -3,7 +3,6 @@ import { type ConditionalAvailabilityFilter } from '@/conditional-availability/f
 import { type ConditionalAvailabilityFilterField } from '@/conditional-availability/filter-builder/types/ConditionalAvailabilityFilterField';
 import { type ConditionalAvailabilityFilterGroup } from '@/conditional-availability/filter-builder/types/ConditionalAvailabilityFilterGroup';
 import { CURRENT_WORKSPACE_MEMBER_SELECTABLE_ITEM_ID } from '@/object-record/object-filter-dropdown/constants/CurrentWorkspaceMemberSelectableItemId';
-import { msg } from '@lingui/core/macro';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { type ExpressionFieldNode } from 'twenty-shared/expression';
@@ -40,19 +39,19 @@ const DEVICE_OPTIONS: SelectOption<string>[] = [
 const FILTER_FIELDS: ConditionalAvailabilityFilterField[] = [
   {
     key: 'currentRole',
-    label: msg`Role`,
+    label: 'Role',
     Icon: IconUserCircle,
     options: ROLE_OPTIONS,
   },
   {
     key: 'currentWorkspaceMember',
-    label: msg`Workspace member`,
+    label: 'Workspace member',
     Icon: IconUser,
     options: WORKSPACE_MEMBER_OPTIONS,
   },
   {
     key: 'device',
-    label: msg`Device`,
+    label: 'Device',
     Icon: IconPhone,
     options: DEVICE_OPTIONS,
   },
@@ -74,7 +73,7 @@ const ACCOUNT_OWNER_FIELD: ExpressionFieldNode = {
 const FILTER_FIELDS_WITH_RECORD_FIELDS: ConditionalAvailabilityFilterField[] = [
   ...FILTER_FIELDS,
   {
-    key: 'account-owner-universal-identifier',
+    key: 'currentRecord',
     field: ACCOUNT_OWNER_FIELD,
     objectLabelSingular: 'Company',
     label: 'Account owner',
@@ -85,7 +84,7 @@ const FILTER_FIELDS_WITH_RECORD_FIELDS: ConditionalAvailabilityFilterField[] = [
     ],
   },
   {
-    key: 'stage-universal-identifier',
+    key: 'currentRecord',
     field: STAGE_FIELD,
     objectLabelSingular: 'Company',
     label: 'Stage',
@@ -241,6 +240,7 @@ export const RecordFieldIsMe: Story = {
         {
           type: 'filter',
           id: 'account-owner-filter',
+          variable: 'currentRecord',
           field: ACCOUNT_OWNER_FIELD,
           operator: 'is',
           values: [CURRENT_WORKSPACE_MEMBER_SELECTABLE_ITEM_ID],
@@ -284,6 +284,7 @@ export const PickRecordField: Story = {
             {
               type: 'filter',
               id: ROLE_IS_ANY_OF_FILTER.id,
+              variable: 'currentRecord',
               field: STAGE_FIELD,
               operator: 'is',
               values: ['WON'],

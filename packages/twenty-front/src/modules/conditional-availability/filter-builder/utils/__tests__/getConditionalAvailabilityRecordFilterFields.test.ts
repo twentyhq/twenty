@@ -44,11 +44,15 @@ describe('getConditionalAvailabilityRecordFilterFields', () => {
       objectMetadataItems,
       workspaceMembers: [],
       getIcon: () => IconUser,
-    }).find(({ key }) => key === stageFieldUniversalIdentifier);
+    }).find(
+      ({ field }) =>
+        field?.fieldUniversalIdentifier === stageFieldUniversalIdentifier,
+    );
 
     assertIsDefinedOrThrow(stageFilterField);
 
     expect(stageFilterField).toMatchObject({
+      key: 'currentRecord',
       field: {
         type: 'FIELD',
         record: 'currentRecord',
@@ -79,11 +83,16 @@ describe('getConditionalAvailabilityRecordFilterFields', () => {
           },
         ],
         getIcon: () => IconUser,
-      }).find(({ key }) => key === accountOwnerFieldUniversalIdentifier);
+      }).find(
+        ({ field }) =>
+          field?.relationFieldUniversalIdentifier ===
+          accountOwnerFieldUniversalIdentifier,
+      );
 
     assertIsDefinedOrThrow(accountOwnerFilterField);
 
     expect(accountOwnerFilterField).toMatchObject({
+      key: 'currentRecord',
       field: {
         type: 'FIELD',
         record: 'currentRecord',
@@ -107,14 +116,15 @@ describe('getConditionalAvailabilityRecordFilterFields', () => {
   });
 
   it('should not offer a field that is neither a select nor a relation to a workspace member', () => {
-    const keys = getConditionalAvailabilityRecordFilterFields({
-      objectMetadataId: companyObjectMetadataItem.id,
-      objectMetadataItems,
-      workspaceMembers: [],
-      getIcon: () => IconUser,
-    }).map(({ key }) => key);
+    const fieldUniversalIdentifiers =
+      getConditionalAvailabilityRecordFilterFields({
+        objectMetadataId: companyObjectMetadataItem.id,
+        objectMetadataItems,
+        workspaceMembers: [],
+        getIcon: () => IconUser,
+      }).map(({ field }) => field?.fieldUniversalIdentifier);
 
-    expect(keys).not.toContain(
+    expect(fieldUniversalIdentifiers).not.toContain(
       getFieldUniversalIdentifierOrThrow({
         objectMetadataItem: companyObjectMetadataItem,
         name: 'name',

@@ -54,7 +54,7 @@ export const getConditionalAvailabilityRecordFilterFields = ({
         fieldMetadataItem.universalIdentifier ?? fieldMetadataItem.id;
 
       const filterField = {
-        key: fieldUniversalIdentifier,
+        key: 'currentRecord' as const,
         objectLabelSingular: objectMetadataItem.labelSingular,
         label: fieldMetadataItem.label,
         Icon: getIcon(fieldMetadataItem.icon),

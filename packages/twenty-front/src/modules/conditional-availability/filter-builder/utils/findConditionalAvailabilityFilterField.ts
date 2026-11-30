@@ -7,14 +7,10 @@ export const findConditionalAvailabilityFilterField = ({
   filter,
 }: {
   filterFields: ConditionalAvailabilityFilterField[];
-  filter: ConditionalAvailabilityFilter;
+  filter: Pick<ConditionalAvailabilityFilter, 'variable' | 'field'>;
 }): ConditionalAvailabilityFilterField | undefined =>
-  filterFields.find((filterField) => {
-    if ('field' in filterField) {
-      return (
-        'field' in filter && isDeeplyEqual(filterField.field, filter.field)
-      );
-    }
-
-    return !('field' in filter) && filterField.key === filter.variable;
-  });
+  filterFields.find(
+    (filterField) =>
+      filterField.key === filter.variable &&
+      isDeeplyEqual(filterField.field, filter.field),
+  );

@@ -5,9 +5,8 @@ import { type ExpressionFieldNode } from 'twenty-shared/expression';
 export type ConditionalAvailabilityFilter = {
   type: 'filter';
   id: string;
+  variable: ConditionalAvailabilityFilterVariable;
+  field?: ExpressionFieldNode;
   operator: ConditionalAvailabilityFilterOperator;
   values: string[];
-} & (
-  | { variable: ConditionalAvailabilityFilterVariable }
-  | { field: ExpressionFieldNode }
-);
+};

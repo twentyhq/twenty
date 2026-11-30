@@ -62,19 +62,11 @@ export const ConditionalAvailabilityFilterValueInput = ({
       operator: filter.operator,
     });
 
-  const getValueSettings = (): {
+  const getVariableValueSettings = (): {
     placeholder: string;
     searchPlaceholder: string | null;
     unknownValueLabel: string | null;
   } => {
-    if ('field' in filter) {
-      return {
-        placeholder: t`Select a value`,
-        searchPlaceholder: t`Search`,
-        unknownValueLabel: null,
-      };
-    }
-
     switch (filter.variable) {
       case 'currentRole':
         return {
@@ -96,13 +88,19 @@ export const ConditionalAvailabilityFilterValueInput = ({
           searchPlaceholder: null,
           unknownValueLabel: null,
         };
+      case 'currentRecord':
+        return {
+          placeholder: t`Select a value`,
+          searchPlaceholder: t`Search`,
+          unknownValueLabel: null,
+        };
       default:
         return assertUnreachable(filter.variable);
     }
   };
 
   const { placeholder, searchPlaceholder, unknownValueLabel } =
-    getValueSettings();
+    getVariableValueSettings();
 
   const options =
     findConditionalAvailabilityFilterField({ filterFields, filter })?.options ??

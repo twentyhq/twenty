@@ -1,8 +1,8 @@
 import { type ConditionalAvailabilityFilter } from '@/conditional-availability/filter-builder/types/ConditionalAvailabilityFilter';
 import { type ConditionalAvailabilityFilterGroup } from '@/conditional-availability/filter-builder/types/ConditionalAvailabilityFilterGroup';
-import { convertConditionalAvailabilityFilterValueToNode } from '@/conditional-availability/filter-builder/filters-to-nodes/utils/convertConditionalAvailabilityFilterValueToNode';
 import { getConditionalAvailabilityFilterComparisonOperator } from '@/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterComparisonOperator';
-import { getConditionalAvailabilityFilterVariableOrFieldNode } from '@/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterVariableOrFieldNode';
+import { getConditionalAvailabilityFilterVariablePath } from '@/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterVariablePath';
+import { CURRENT_WORKSPACE_MEMBER_SELECTABLE_ITEM_ID } from '@/object-record/object-filter-dropdown/constants/CurrentWorkspaceMemberSelectableItemId';
 import {
   type ConditionalEvaluationNode,
   joinConditionalEvaluationNodes,
@@ -34,29 +34,40 @@ export const convertConditionalAvailabilityFilterOrGroupToNode = ({
       : null;
   }
 
-  const { operator, values } = filterOrGroup;
+  const { variable, field, operator, values } = filterOrGroup;
 
-  if (!isNonEmptyArray(values)) {
+  const variablePath = getConditionalAvailabilityFilterVariablePath({
+    variable,
+  });
+  const variableOrFieldNode: ConditionalEvaluationNode | undefined =
+    variable === 'currentRecord'
+      ? field
+      : { type: 'VARIABLE', path: variablePath };
+
+  if (!isNonEmptyArray(values) || !isDefined(variableOrFieldNode)) {
     return null;
   }
 
-  const variableOrFieldNode =
-    getConditionalAvailabilityFilterVariableOrFieldNode({
-      filter: filterOrGroup,
-    });
   const comparisonOperator = getConditionalAvailabilityFilterComparisonOperator(
     { operator },
   );
+  const currentWorkspaceMemberNode: ConditionalEvaluationNode = {
+    type: 'VARIABLE',
+    path: getConditionalAvailabilityFilterVariablePath({
+      variable: 'currentWorkspaceMember',
+    }),
+  };
 
   return joinConditionalEvaluationNodes({
     nodes: values.map((value) => ({
       type: 'COMPARISON',
       operator: comparisonOperator,
       left: variableOrFieldNode,
-      right: convertConditionalAvailabilityFilterValueToNode({
-        filter: filterOrGroup,
-        value,
-      }),
+      right:
+        variable === 'currentRecord' &&
+        value === CURRENT_WORKSPACE_MEMBER_SELECTABLE_ITEM_ID
+          ? currentWorkspaceMemberNode
+          : { type: 'LITERAL', value },
     })),
     logicalOperator:
       comparisonOperator === 'EQUAL'
