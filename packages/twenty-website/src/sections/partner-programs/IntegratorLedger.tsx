@@ -21,6 +21,7 @@ import {
   spacing,
   typeRampDeclarations,
 } from '@/tokens';
+import { Body } from '@/ui';
 import { cssVariableStyle } from '@/ui/css-variable-style';
 
 import { INTEGRATOR_LEDGER } from './integrator-ledger-config';
@@ -129,7 +130,6 @@ const pileFill = (seats: number): number => {
 
   return 0.1 + 0.9 * seatProgress ** 0.6;
 };
-const SCALE_MARKS = [5, 100, 200, 300] as const;
 
 // The gap between the section's two rows, and how far the bill covers the
 // pile's foot (spacing steps): less on a phone, where the pile is lower.
@@ -254,37 +254,37 @@ const ModelFrame = styled.div`
   }
 `;
 
-// The seats level with the bill's first line, the footnote with its last:
-// the note takes the bill's padding so text lines up with text, not with
-// the card's edge. The middle row holds only the slider's track and the
-// bill's rule, so the bill keeps its own rhythm.
+// The seats' name level with the bill's last line ("Paid for"), the
+// footnote with its total: the note takes the bill's padding so text lines
+// up with text, not with the card's edge. The middle row holds only the
+// slider's track and the bill's rule, so the bill keeps its own rhythm.
 const NoteArea = styled.div`
-  --thumb: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: ${spacing(BILL_ROW_GAP)};
   grid-area: note;
+
+  & > * + * {
+    margin-top: ${spacing(BILL_ROW_GAP)};
+  }
 
   @container (min-width: 880px) {
     display: grid;
     grid-template-rows: subgrid;
     padding-block: ${spacing(BILL_PADDING)};
     row-gap: ${spacing(BILL_ROW_GAP)};
+
+    & > * + * {
+      margin-top: 0;
+    }
+
+    & > :first-child,
+    & > :last-child {
+      align-self: end;
+    }
   }
 `;
 
 // The count and the bill's total share one figure style.
 const SliderTrack = styled.div`
   position: relative;
-`;
-
-// Under the slider: its scale close under the track, the footnote on the
-// row's foot, level with the bill's total.
-const NoteFoot = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: ${spacing(4)};
-  justify-content: space-between;
 `;
 
 const FigureValue = styled.output`
@@ -296,38 +296,9 @@ const FigureValue = styled.output`
   font-weight: ${FONT_WEIGHT.light};
 `;
 
-// Where the scale's marks fall, as shares of the track.
-const Scale = styled.div`
-  ${typeRampDeclarations('bodySm')}
-  color: ${semanticColor.inkMuted};
-  font-family: ${fontFamily('sans')};
-  font-variant-numeric: tabular-nums;
-  height: ${spacing(6)};
-  /* close under the track: half the rows' gap */
-  margin-top: calc(-1 * ${spacing(BILL_ROW_GAP)} / 2);
-  position: relative;
-
-  & > span {
-    left: calc(var(--thumb) / 2 + var(--share) * (100% - var(--thumb)));
-    position: absolute;
-    transform: translateX(-50%);
-  }
-
-  & > span:first-child {
-    transform: translateX(calc(-1 * var(--thumb) / 2));
-  }
-
-  & > span:last-child {
-    transform: translateX(calc(-100% + var(--thumb) / 2));
-  }
-`;
-
-// A figure's name, right under it: the bill's line voice.
+// A figure's name, right under it (Body, small and muted, inside).
 const FigureLabel = styled.label`
-  ${typeRampDeclarations('bodySm')}
-  color: ${semanticColor.inkMuted};
   display: block;
-  font-family: ${fontFamily('sans')};
 `;
 
 // The commission as a bill: the level cards' card (radius), on the grey
@@ -364,9 +335,8 @@ const Bill = styled.div`
   }
 `;
 
+// Each line a label and its amount, set in the DS's Body.
 const BillLines = styled.dl`
-  margin: 0;
-
   & > div {
     display: flex;
     gap: ${spacing(4)};
@@ -377,19 +347,7 @@ const BillLines = styled.dl`
     margin-top: ${spacing(2)};
   }
 
-  & dt,
   & dd {
-    ${typeRampDeclarations('bodySm')}
-    font-family: ${fontFamily('sans')};
-    margin: 0;
-  }
-
-  & dt {
-    color: ${semanticColor.inkMuted};
-  }
-
-  & dd {
-    color: ${semanticColor.ink};
     font-variant-numeric: tabular-nums;
   }
 `;
@@ -455,13 +413,6 @@ const Slider = styled.input`
   }
 `;
 
-// The same voice as the sum under the figure: both qualify a number.
-const Footnote = styled.p`
-  ${typeRampDeclarations('bodySm')}
-  color: ${semanticColor.inkMuted};
-  font-family: ${fontFamily('sans')};
-`;
-
 type IntegratorLedgerProps = {
   footnote: string;
   intro: ReactNode;
@@ -499,8 +450,6 @@ export function IntegratorLedger({ footnote, intro }: IntegratorLedgerProps) {
   const handleSeatsChange = (event: ChangeEvent<HTMLInputElement>) => {
     setSeats(Number(event.target.value));
   };
-  const scaleShare = (value: number) =>
-    (value - minSeats) / (maxSeats - minSeats);
 
   return (
     <Stack>
@@ -510,7 +459,9 @@ export function IntegratorLedger({ footnote, intro }: IntegratorLedgerProps) {
           <div>
             <FigureValue htmlFor="integrator-ledger-seats">{seats}</FigureValue>
             <FigureLabel htmlFor="integrator-ledger-seats">
-              {i18n._(msg`Seats you bring`)}
+              <Body as="span" muted size="sm">
+                {i18n._(msg`Seats you bring`)}
+              </Body>
             </FigureLabel>
           </div>
           <SliderTrack>
@@ -527,24 +478,12 @@ export function IntegratorLedger({ footnote, intro }: IntegratorLedgerProps) {
               value={seats}
             />
           </SliderTrack>
-          <NoteFoot>
-            <Scale aria-hidden>
-              {SCALE_MARKS.map((mark) => (
-                <span
-                  key={mark}
-                  style={cssVariableStyle({ '--share': scaleShare(mark) })}
-                >
-                  {mark}
-                </span>
-              ))}
-            </Scale>
-            <Footnote>
-              {i18n._(
-                msg`Estimate on the Organization plan at $${seatPricePerMonth} per seat per month, billed yearly.`,
-              )}{' '}
-              {footnote}
-            </Footnote>
-          </NoteFoot>
+          <Body muted size="sm">
+            {i18n._(
+              msg`Estimate on the Organization plan at $${seatPricePerMonth} per seat per month, billed yearly.`,
+            )}{' '}
+            {footnote}
+          </Body>
         </NoteArea>
         <ModelFrame style={cssVariableStyle({ '--row': 2 })}>
           <HalftoneModel
@@ -561,20 +500,52 @@ export function IntegratorLedger({ footnote, intro }: IntegratorLedgerProps) {
         <Bill style={cssVariableStyle({ '--row': 3 })}>
           <BillLines>
             <div>
-              <dt>{i18n._(msg`Seats`)}</dt>
-              <dd>{seats}</dd>
+              <dt>
+                <Body as="span" muted size="sm">
+                  {i18n._(msg`Seats`)}
+                </Body>
+              </dt>
+              <dd>
+                <Body as="span" size="sm">
+                  {seats}
+                </Body>
+              </dd>
             </div>
             <div>
-              <dt>{i18n._(msg`Price per seat`)}</dt>
-              <dd>{i18n._(msg`$${seatPricePerMonth} a month`)}</dd>
+              <dt>
+                <Body as="span" muted size="sm">
+                  {i18n._(msg`Price per seat`)}
+                </Body>
+              </dt>
+              <dd>
+                <Body as="span" size="sm">
+                  {i18n._(msg`$${seatPricePerMonth} a month`)}
+                </Body>
+              </dd>
             </div>
             <div>
-              <dt>{i18n._(msg`Your share`)}</dt>
-              <dd>{Math.round(commissionRate * 100)}%</dd>
+              <dt>
+                <Body as="span" muted size="sm">
+                  {i18n._(msg`Your share`)}
+                </Body>
+              </dt>
+              <dd>
+                <Body as="span" size="sm">
+                  {Math.round(commissionRate * 100)}%
+                </Body>
+              </dd>
             </div>
             <div>
-              <dt>{i18n._(msg`Paid for`)}</dt>
-              <dd>{i18n._(msg`${months} months`)}</dd>
+              <dt>
+                <Body as="span" muted size="sm">
+                  {i18n._(msg`Paid for`)}
+                </Body>
+              </dt>
+              <dd>
+                <Body as="span" size="sm">
+                  {i18n._(msg`${months} months`)}
+                </Body>
+              </dd>
             </div>
           </BillLines>
           <BillRule />
@@ -582,7 +553,9 @@ export function IntegratorLedger({ footnote, intro }: IntegratorLedgerProps) {
             <FigureValue aria-live="polite" htmlFor="integrator-ledger-seats">
               {currency.format(shownCommission)}
             </FigureValue>
-            <FigureLabel as="span">{i18n._(msg`Your commission`)}</FigureLabel>
+            <Body as="span" muted size="sm">
+              {i18n._(msg`Your commission`)}
+            </Body>
           </BillTotal>
         </Bill>
       </Panel>
