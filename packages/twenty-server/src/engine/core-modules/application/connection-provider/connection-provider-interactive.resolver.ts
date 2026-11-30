@@ -12,11 +12,10 @@ import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorato
 import { ConnectionProviderInteractiveFlowService } from 'src/engine/core-modules/application/connection-provider/connection-provider-interactive-flow.service';
 import { ContinueInteractiveConnectionInput } from 'src/engine/core-modules/application/connection-provider/dtos/continue-interactive-connection.input';
 import { InteractiveConnectionAction } from 'src/engine/core-modules/application/connection-provider/dtos/interactive-connection-action.enum';
-import { InteractiveConnectionStatus } from 'src/engine/core-modules/application/connection-provider/dtos/interactive-connection-status.enum';
 import { InteractiveConnectionStepDTO } from 'src/engine/core-modules/application/connection-provider/dtos/interactive-connection-step.dto';
 import { StartInteractiveConnectionInput } from 'src/engine/core-modules/application/connection-provider/dtos/start-interactive-connection.input';
 import { ConnectionProviderGraphqlApiExceptionInterceptor } from 'src/engine/core-modules/application/connection-provider/interceptors/connection-provider-graphql-api-exception.interceptor';
-import { type InteractiveConnectionStepOutcome } from 'src/engine/core-modules/application/connection-provider/types/interactive-connection-step-outcome.type';
+import { toInteractiveConnectionStepDTO } from 'src/engine/core-modules/application/connection-provider/utils/to-interactive-connection-step-dto.util';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
 import { type AuthContextUser } from 'src/engine/core-modules/auth/types/auth-context.type';
 import { ResolverValidationPipe } from 'src/engine/core-modules/graphql/pipes/resolver-validation.pipe';
@@ -32,16 +31,6 @@ const STEP_TRIGGER_BY_ACTION = {
   [InteractiveConnectionAction.POLL]: 'poll',
   [InteractiveConnectionAction.CANCEL]: 'cancel',
 } as const;
-
-const toInteractiveConnectionStepDTO = (
-  outcome: InteractiveConnectionStepOutcome,
-): InteractiveConnectionStepDTO => ({
-  status: InteractiveConnectionStatus[outcome.status],
-  flowId: outcome.status === 'IN_PROGRESS' ? outcome.flowId : null,
-  screen: outcome.status === 'IN_PROGRESS' ? outcome.screen : null,
-  connectedAccountId:
-    outcome.status === 'CONNECTED' ? outcome.connectedAccountId : null,
-});
 
 @UseGuards(
   AccessPolicyGuard({
