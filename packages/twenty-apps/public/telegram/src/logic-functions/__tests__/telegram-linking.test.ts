@@ -310,6 +310,40 @@ describe('connecting a Telegram account', () => {
     expect(coreFake.state.links).toHaveLength(1);
   });
 
+  it('keeps the link usable when the account is saved where it cannot be read back', async () => {
+    const { token } = await startLink();
+
+    coreFake.state.links.push({
+      id: 'hidden-link',
+      telegramUserId: `${TELEGRAM_USER.id}`,
+      workspaceMemberId: 'member-2',
+    });
+    const query = coreFake.client.query;
+    const querySpy = vi
+      .spyOn(coreFake.client, 'query')
+      .mockImplementation(async (request) =>
+        'telegramUserLinks' in request
+          ? {
+              telegramUserLinks: {
+                edges: [],
+                pageInfo: { hasNextPage: false, endCursor: null },
+              },
+            }
+          : query(request),
+      );
+
+    await expect(
+      deliver(buildMessageUpdate(`/start ${token}`)),
+    ).rejects.toThrow('duplicate key');
+
+    querySpy.mockRestore();
+    coreFake.state.links = [];
+
+    const { handled } = await deliver(buildMessageUpdate(`/start ${token}`));
+
+    expect(handled).toEqual({ outcome: 'LINKED' });
+  });
+
   it('lets a member connect the same account again', async () => {
     await deliver(buildMessageUpdate(`/start ${(await startLink()).token}`));
 

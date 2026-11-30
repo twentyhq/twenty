@@ -24,23 +24,31 @@ export const persistTelegramUserLink = async ({
     workspaceMemberId,
   };
 
-  const [existingLink] = await findTelegramUserLinks({
-    client,
-    filter: { telegramUserId },
-  });
+  const findExistingLink = async () =>
+    (await findTelegramUserLinks({ client, filter: { telegramUserId } }))[0];
+
+  const existingLink = await findExistingLink();
 
   if (!isDefined(existingLink)) {
     try {
       await createTelegramUserLink({ client, telegramUserId, ...fields });
+
+      return 'LINKED';
     } catch (error) {
       if (!isDuplicateRecordError(error)) {
         throw error;
       }
 
-      return persistTelegramUserLink({ client, user, workspaceMemberId });
-    }
+      const concurrentLink = await findExistingLink();
 
-    return 'LINKED';
+      if (!isDefined(concurrentLink)) {
+        throw error;
+      }
+
+      return concurrentLink.workspaceMemberId === workspaceMemberId
+        ? 'LINKED'
+        : 'LINKED_TO_ANOTHER_MEMBER';
+    }
   }
 
   if (
