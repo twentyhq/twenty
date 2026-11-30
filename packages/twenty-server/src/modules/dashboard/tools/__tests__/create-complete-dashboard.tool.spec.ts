@@ -26,7 +26,7 @@ const buildDeps = ({ insert }: { insert: jest.Mock }) => {
       pageLayoutWidgetService: { create: jest.fn() },
       pageLayoutToolService: {
         computePageLayoutIdentifierMaps: jest.fn(),
-        assertFrontComponentWidgetAvailableOnPageLayoutOrThrow: jest.fn(),
+        assertWidgetAvailableOnPageLayoutOrThrow: jest.fn(),
       },
       recordPositionService: {
         buildRecordPosition: jest.fn().mockResolvedValue(1),

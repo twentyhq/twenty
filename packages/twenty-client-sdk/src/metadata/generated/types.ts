@@ -1191,6 +1191,9 @@ export default {
             "frontComponents": [
                 313
             ],
+            "functionsBaseUrl": [
+                4
+            ],
             "grantRoleId": [
                 577
             ],
@@ -1225,6 +1228,9 @@ export default {
                 4
             ],
             "packageJsonFileId": [
+                577
+            ],
+            "primaryPublicDomainId": [
                 577
             ],
             "requestedIframeMediaPermissions": [
@@ -9402,6 +9408,19 @@ export default {
                     ]
                 }
             ],
+            "setApplicationPrimaryPublicDomain": [
+                461,
+                {
+                    "applicationId": [
+                        4,
+                        "String!"
+                    ],
+                    "publicDomainId": [
+                        4,
+                        "String!"
+                    ]
+                }
+            ],
             "setBillingPartnerCode": [
                 127,
                 {
@@ -12018,6 +12037,15 @@ export default {
                     "paging": [
                         232,
                         "CursorPaging!"
+                    ]
+                }
+            ],
+            "findApplicationPendingDeferredOperationCount": [
+                2,
+                {
+                    "universalIdentifier": [
+                        4,
+                        "String!"
                     ]
                 }
             ],
