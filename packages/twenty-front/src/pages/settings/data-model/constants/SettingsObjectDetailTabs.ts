@@ -1,6 +1,8 @@
+import { SETTINGS_OBJECT_DETAIL_SECTION_IDS } from '@/settings/data-model/object-details/constants/SettingsObjectDetailSectionIds';
 import { type SettingsTabDefinition } from '@/settings/types/SettingsTabDefinition';
 import { msg } from '@lingui/core/macro';
 import { IconAppWindow, IconListDetails, IconSettings } from 'twenty-ui/icon';
+import { PermissionFlagType } from '~/generated-metadata/graphql';
 import { SETTINGS_OBJECT_DETAIL_TAB_IDS } from '~/pages/settings/data-model/constants/SettingsObjectDetailTabIds';
 
 export const SETTINGS_OBJECT_DETAIL_TABS = {
@@ -11,23 +13,33 @@ export const SETTINGS_OBJECT_DETAIL_TABS = {
       id: SETTINGS_OBJECT_DETAIL_TAB_IDS.FIELDS,
       title: msg`Fields`,
       Icon: IconListDetails,
-      keywords: [msg`Relations`],
+      sections: [
+        {
+          id: SETTINGS_OBJECT_DETAIL_SECTION_IDS.RELATIONS,
+          title: msg`Relations`,
+        },
+      ],
     },
     {
       id: SETTINGS_OBJECT_DETAIL_TAB_IDS.SETTINGS,
       title: msg`Settings`,
       Icon: IconSettings,
-      keywords: [
-        msg`Validation rules`,
-        msg`Related records`,
-        msg`Manage indexes`,
+      sections: [
+        {
+          id: SETTINGS_OBJECT_DETAIL_SECTION_IDS.RELATED_RECORDS,
+          title: msg`Related records`,
+          settingsPermission: PermissionFlagType.ROLES,
+        },
+        {
+          id: SETTINGS_OBJECT_DETAIL_SECTION_IDS.VALIDATION_RULES,
+          title: msg`Validation rules`,
+        },
       ],
     },
     {
       id: SETTINGS_OBJECT_DETAIL_TAB_IDS.LAYOUT,
       title: msg`Layout`,
       Icon: IconAppWindow,
-      keywords: [msg`Record page`],
     },
   ] satisfies SettingsTabDefinition[],
 };

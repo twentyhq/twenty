@@ -5,8 +5,9 @@ import { type SettingsSearchRoute } from '@/settings/search/types/SettingsSearch
 import { type SettingsSearchRouteMetadata } from '@/settings/search/types/SettingsSearchRouteMetadata';
 import { collectSettingsSearchRoutes } from '@/settings/search/utils/collectSettingsSearchRoutes';
 import { isSettingsSearchRouteAvailable } from '@/settings/search/utils/isSettingsSearchRouteAvailable';
+import { type SettingsTabDefinition } from '@/settings/types/SettingsTabDefinition';
 import { getAvailableSettingsTabs } from '@/settings/utils/getAvailableSettingsTabs';
-import { type I18n, type MessageDescriptor } from '@lingui/core';
+import { type I18n } from '@lingui/core';
 import { generatePath } from 'react-router-dom';
 import {
   getSettingsPath,
@@ -45,9 +46,6 @@ export const getSettingsSearchDestinations = ({
     objectMetadataItem: SettingsSearchObject | undefined;
   }) =>
     isDefined(title) ? i18n._(title) : (objectMetadataItem?.labelPlural ?? '');
-
-  const translateKeywords = (keywords: MessageDescriptor[] = []) =>
-    keywords.map((keyword) => i18n._(keyword));
 
   const getBreadcrumbs = ({
     metadata,
@@ -114,7 +112,7 @@ export const getSettingsSearchDestinations = ({
           title,
           breadcrumbs,
           keywords: [
-            ...translateKeywords(metadata.keywords),
+            ...(metadata.keywords ?? []).map((keyword) => i18n._(keyword)),
             ...objectKeywords,
           ],
           objectNamePlural: objectMetadataItem?.namePlural,
@@ -124,25 +122,41 @@ export const getSettingsSearchDestinations = ({
           return [pageDestination];
         }
 
+        const getSectionDestinations = (
+          tab: SettingsTabDefinition,
+        ): SettingsSearchDestination[] =>
+          getAvailableSettingsTabs({
+            tabs: tab.sections ?? [],
+            permissionFlagMap: availability.permissionFlagMap,
+            featureFlagsMap: availability.featureFlagsMap,
+          }).map((section) => ({
+            id: `settings-search-${pagePath}#${tab.id}/${section.id}`,
+            path: `${pagePath}#${tab.id}/${section.id}`,
+            title: i18n._(section.title),
+            breadcrumbs: [...breadcrumbs, title, i18n._(tab.title)],
+            keywords: objectKeywords,
+            objectNamePlural: objectMetadataItem?.namePlural,
+          }));
+
         return [
           {
             ...pageDestination,
             path: `${pagePath}#${defaultTab.id}`,
             pathWithoutDefaultTab: pagePath,
-            keywords: [
-              ...pageDestination.keywords,
-              i18n._(defaultTab.title),
-              ...translateKeywords(defaultTab.keywords),
-            ],
+            keywords: [...pageDestination.keywords, i18n._(defaultTab.title)],
           },
-          ...otherTabs.map((tab) => ({
-            id: `settings-search-${pagePath}#${tab.id}`,
-            path: `${pagePath}#${tab.id}`,
-            title: i18n._(tab.title),
-            breadcrumbs: [...breadcrumbs, title],
-            keywords: [...translateKeywords(tab.keywords), ...objectKeywords],
-            objectNamePlural: objectMetadataItem?.namePlural,
-          })),
+          ...getSectionDestinations(defaultTab),
+          ...otherTabs.flatMap((tab) => [
+            {
+              id: `settings-search-${pagePath}#${tab.id}`,
+              path: `${pagePath}#${tab.id}`,
+              title: i18n._(tab.title),
+              breadcrumbs: [...breadcrumbs, title],
+              keywords: objectKeywords,
+              objectNamePlural: objectMetadataItem?.namePlural,
+            },
+            ...getSectionDestinations(tab),
+          ]),
         ];
       }),
     );
