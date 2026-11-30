@@ -3,7 +3,10 @@ import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objec
 import { getFieldMetadataItemById } from '@/object-metadata/utils/getFieldMetadataItemById';
 import { resolveOpenRecordIn } from '@/object-record/record-index/utils/resolveOpenRecordIn';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
-import { type FrontComponentToolCall } from 'twenty-sdk/front-component';
+import {
+  type FrontComponentToolCall,
+  type FrontComponentToolCallApprovalResponse,
+} from 'twenty-sdk/front-component';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useRef } from 'react';
@@ -38,6 +41,7 @@ import { contextStoreRecordShowParentViewComponentState } from '@/context-store/
 import { useDirectFileUpload } from '@/file/hooks/useDirectFileUpload';
 import { useFrontComponentApplicationTokenPair } from '@/front-components/hooks/useFrontComponentApplicationTokenPair';
 import { getMediaFileExtension } from '@/front-components/media-session/utils/getMediaFileExtension';
+import { isFrontComponentToolCallApprovalResponse } from '@/front-components/utils/isFrontComponentToolCallApprovalResponse';
 import { isNonEmptyBlob } from '@/front-components/utils/isNonEmptyBlob';
 import { setRecordPageActiveTabId } from '@/page-layout/utils/setRecordPageActiveTabId';
 import { useNavigateSidePanel } from '@/side-panel/hooks/useNavigateSidePanel';
@@ -54,12 +58,7 @@ import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/use
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
 import { useStore } from 'jotai';
-import {
-  CustomError,
-  getAppPath,
-  isDefined,
-  isPlainObject,
-} from 'twenty-shared/utils';
+import { CustomError, getAppPath, isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { useToast } from 'twenty-ui/components/feedback';
 import { useIcons } from 'twenty-ui/icon/provider';
@@ -137,7 +136,7 @@ export const useFrontComponentExecutionContext = ({
   objectNameSingular,
   timelineActivityId,
   toolCall,
-  onToolCallArgumentsChange,
+  onToolCallApprovalAnswer,
   colorScheme,
 }: {
   frontComponentId: string;
@@ -148,7 +147,9 @@ export const useFrontComponentExecutionContext = ({
   objectNameSingular?: string;
   timelineActivityId?: string;
   toolCall?: FrontComponentToolCall;
-  onToolCallArgumentsChange?: (toolArguments: Record<string, unknown>) => void;
+  onToolCallApprovalAnswer?: (
+    response: FrontComponentToolCallApprovalResponse,
+  ) => Promise<boolean>;
   colorScheme: 'light' | 'dark';
 }): {
   executionContext: FrontComponentExecutionContext;
@@ -510,17 +511,17 @@ export const useFrontComponentExecutionContext = ({
       setCommandMenuItemProgress(Math.max(0, Math.min(100, progress)));
     };
 
-  const setToolCallArguments: FrontComponentHostCommunicationApi['setToolCallArguments'] =
-    async (toolArguments) => {
+  const answerToolCallApproval: FrontComponentHostCommunicationApi['answerToolCallApproval'] =
+    async (response) => {
       if (
         toolCall?.status !== 'approval-requested' ||
-        !isDefined(onToolCallArgumentsChange) ||
-        !isPlainObject(toolArguments)
+        !isDefined(onToolCallApprovalAnswer) ||
+        !isFrontComponentToolCallApprovalResponse(response)
       ) {
-        return;
+        return false;
       }
 
-      onToolCallArgumentsChange(toolArguments);
+      return onToolCallApprovalAnswer(response);
     };
 
   const copyToClipboard: FrontComponentHostCommunicationApi['copyToClipboard'] =
@@ -660,7 +661,7 @@ export const useFrontComponentExecutionContext = ({
       closeSidePanel,
       updateProgress,
       copyToClipboard,
-      setToolCallArguments,
+      answerToolCallApproval,
       uploadFile: hostUploadFile,
       storageSet,
       storageDelete,

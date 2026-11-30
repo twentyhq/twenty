@@ -7,7 +7,6 @@ export { enqueueSnackbar } from './functions/enqueueSnackbar';
 export { navigate } from './functions/navigate';
 export { openCommandConfirmationModal } from './functions/openCommandConfirmationModal';
 export { openSidePanelPage } from './functions/openSidePanelPage';
-export { setToolCallArguments } from './functions/setToolCallArguments';
 export { unmountFrontComponent } from './functions/unmountFrontComponent';
 export { updateProgress } from './functions/updateProgress';
 export { uploadFile } from './functions/uploadFile';
@@ -20,6 +19,7 @@ export { useLocale } from './hooks/useLocale';
 export { useLocation } from './hooks/useLocation';
 export { useRecordId } from './hooks/useRecordId';
 export { useToolCall } from './hooks/useToolCall';
+export { useToolCallApproval } from './hooks/useToolCallApproval';
 export { useSelectedRecordIds } from './hooks/useSelectedRecordIds';
 export { useSelectedRecordsFilter } from './hooks/useSelectedRecordsFilter';
 export { useSelectedObjectMetadata } from './hooks/useSelectedObjectMetadata';
@@ -35,10 +35,13 @@ export type { FrontComponentExecutionContext } from './types/FrontComponentExecu
 export type { FrontComponentLocation } from './types/FrontComponentLocation';
 export type { FrontComponentSelectedObjectMetadata } from './types/FrontComponentSelectedObjectMetadata';
 export type { FrontComponentToolCall } from './types/FrontComponentToolCall';
+export type { FrontComponentToolCallApprovalDecision } from './types/FrontComponentToolCallApprovalDecision';
+export type { FrontComponentToolCallApprovalResponse } from './types/FrontComponentToolCallApprovalResponse';
 export type { FrontComponentToolCallStatus } from './types/FrontComponentToolCallStatus';
 export type { FrontComponentStorageType } from './types/FrontComponentStorageType';
 export { getFrontComponentCommandErrorDedupeKey } from './utils/getFrontComponentCommandErrorDedupeKey';
 export type {
+  AnswerToolCallApprovalFunction,
   CloseSidePanelFunction,
   CommandConfirmationModalAccent,
   CommandConfirmationModalResult,
@@ -50,7 +53,6 @@ export type {
   OpenSidePanelPageFunction,
   OpenSidePanelPageParams,
   RequestAccessTokenRefreshFunction,
-  SetToolCallArgumentsFunction,
   StorageClearFunction,
   StorageDeleteFunction,
   StorageSetFunction,

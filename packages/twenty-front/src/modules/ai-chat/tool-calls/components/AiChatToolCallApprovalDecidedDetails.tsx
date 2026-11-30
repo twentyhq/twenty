@@ -106,7 +106,6 @@ export const AiChatToolCallApprovalDecidedDetails = ({
             toolName={proposal.toolName}
             toolArguments={proposal.arguments}
             status={FRONT_COMPONENT_STATUS_BY_APPROVAL_STATUS[status]}
-            readonly
             output={isPlainObject(result.output) ? result.output : undefined}
             errorText={error}
           />

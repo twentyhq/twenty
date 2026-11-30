@@ -5,7 +5,10 @@ import { frontComponentsSelector } from '@/front-components/states/frontComponen
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useQuery } from '@apollo/client/react';
 import { Fragment, type ReactNode } from 'react';
-import { type FrontComponentToolCall } from 'twenty-sdk/front-component';
+import {
+  type FrontComponentToolCall,
+  type FrontComponentToolCallApprovalResponse,
+} from 'twenty-sdk/front-component';
 import { type RecordGqlOperationFilter } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { FrontComponentRendererContent } from '@/front-components/components/FrontComponentRendererContent';
@@ -28,7 +31,9 @@ type FrontComponentRendererProps = {
   objectNameSingular?: string;
   timelineActivityId?: string;
   toolCall?: FrontComponentToolCall;
-  onToolCallArgumentsChange?: (toolArguments: Record<string, unknown>) => void;
+  onToolCallApprovalAnswer?: (
+    response: FrontComponentToolCallApprovalResponse,
+  ) => Promise<boolean>;
   loadingFallback?: ReactNode;
   unavailableFallback?: ReactNode;
   errorFallback?: ReactNode;
@@ -44,7 +49,7 @@ export const FrontComponentRenderer = ({
   objectNameSingular,
   timelineActivityId,
   toolCall,
-  onToolCallArgumentsChange,
+  onToolCallApprovalAnswer,
   loadingFallback,
   unavailableFallback,
   errorFallback,
@@ -141,7 +146,7 @@ export const FrontComponentRenderer = ({
           objectNameSingular={objectNameSingular}
           timelineActivityId={timelineActivityId}
           toolCall={toolCall}
-          onToolCallArgumentsChange={onToolCallArgumentsChange}
+          onToolCallApprovalAnswer={onToolCallApprovalAnswer}
           loadingFallback={loadingFallback}
           errorFallback={errorFallback}
           shouldPreventPageZoom={shouldPreventPageZoom}

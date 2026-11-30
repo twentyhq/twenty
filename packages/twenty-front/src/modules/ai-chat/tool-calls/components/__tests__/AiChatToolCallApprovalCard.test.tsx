@@ -71,24 +71,49 @@ jest.mock('@/ai-chat/tool-calls/hooks/useFrontComponentIdByToolName', () => ({
   useFrontComponentIdByToolName: () => mockFrontComponentIdByToolName(),
 }));
 
-type ToolFrontComponentStubProps = {
+type FrontComponentRendererStubProps = {
   toolCall: { input?: Record<string, unknown> };
-  onToolCallArgumentsChange: (toolArguments: Record<string, unknown>) => void;
+  onToolCallApprovalAnswer: (
+    response:
+      | { decision: 'approve'; arguments?: Record<string, unknown> }
+      | { decision: 'reject' },
+  ) => Promise<boolean>;
+  unavailableFallback: ReactNode;
 };
 
-jest.mock('@/ai-chat/tool-calls/components/AiChatToolFrontComponent', () => ({
-  AiChatToolFrontComponent: ({
+const mockIsFrontComponentUnavailable = jest.fn(() => false);
+jest.mock('@/front-components/components/LazyFrontComponentRenderer', () => ({
+  LazyFrontComponentRenderer: ({
     toolCall,
-    onToolCallArgumentsChange,
-  }: ToolFrontComponentStubProps) => (
-    <button
-      onClick={() =>
-        onToolCallArgumentsChange({ ...toolCall.input, decision: 'DECLINE' })
-      }
-    >
-      Decline instead
-    </button>
-  ),
+    onToolCallApprovalAnswer,
+    unavailableFallback,
+  }: FrontComponentRendererStubProps) =>
+    mockIsFrontComponentUnavailable() ? (
+      unavailableFallback
+    ) : (
+      <>
+        <button
+          onClick={() =>
+            onToolCallApprovalAnswer({
+              decision: 'approve',
+              arguments: { ...toolCall.input, decision: 'DECLINE' },
+            })
+          }
+        >
+          Decline booking
+        </button>
+        <button
+          onClick={() => onToolCallApprovalAnswer({ decision: 'approve' })}
+        >
+          Confirm booking
+        </button>
+        <button
+          onClick={() => onToolCallApprovalAnswer({ decision: 'reject' })}
+        >
+          Keep booking
+        </button>
+      </>
+    ),
 }));
 
 const mockUsePreview = jest.fn();
@@ -136,39 +161,89 @@ describe('AiChatToolCallApprovalCard', () => {
     mockFrontComponentIdByToolName.mockReset().mockReturnValue(new Map());
   });
 
-  it("shows the tool's front component instead of the raw arguments and approves what it sets", async () => {
-    const user = userEvent.setup();
-    answerAiChatToolCall.mockReturnValue(new Promise(() => {}));
-    mockFrontComponentIdByToolName.mockReturnValue(
-      new Map([['app_tool_decide_cal_booking', 'front-component-1']]),
-    );
+  describe('when the tool has a front component', () => {
+    const APP_TOOL_PROPOSAL: ProposedToolCall = {
+      toolName: 'app_tool_decide_cal_booking',
+      toolLabel: 'tool-decide-cal-booking',
+      summary: 'Approve the meeting with Gregory',
+      arguments: { bookingId: 'booking-1', decision: 'APPROVE' },
+      template: 'generic',
+    };
 
-    renderCard({
-      proposal: {
-        toolName: 'app_tool_decide_cal_booking',
-        toolLabel: 'tool-decide-cal-booking',
-        summary: 'Approve the meeting with Gregory',
-        arguments: { bookingId: 'booking-1', decision: 'APPROVE' },
-        template: 'generic',
-      },
+    beforeEach(() => {
+      mockIsFrontComponentUnavailable.mockReset().mockReturnValue(false);
+      mockFrontComponentIdByToolName.mockReturnValue(
+        new Map([['app_tool_decide_cal_booking', 'front-component-1']]),
+      );
+      answerAiChatToolCall.mockReturnValue(new Promise(() => {}));
     });
 
-    expect(
-      screen.queryByRole('textbox', { name: 'Arguments' }),
-    ).not.toBeInTheDocument();
+    it('lets the component draw the whole card and approve with its own arguments', async () => {
+      const user = userEvent.setup();
 
-    await user.click(screen.getByRole('button', { name: 'Decline instead' }));
-    await user.click(screen.getByRole('button', { name: 'Approve' }));
+      renderCard({ proposal: APP_TOOL_PROPOSAL });
 
-    expect(answerAiChatToolCall).toHaveBeenCalledTimes(1);
-    expect(answerAiChatToolCall).toHaveBeenCalledWith(
-      expect.objectContaining({
-        response: {
-          decision: 'approve',
-          arguments: { bookingId: 'booking-1', decision: 'DECLINE' },
-        },
-      }),
-    );
+      expect(
+        screen.queryByRole('textbox', { name: 'Arguments' }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', { name: 'Approve' }),
+      ).not.toBeInTheDocument();
+
+      await user.click(screen.getByRole('button', { name: 'Decline booking' }));
+
+      expect(answerAiChatToolCall).toHaveBeenCalledTimes(1);
+      expect(answerAiChatToolCall).toHaveBeenCalledWith(
+        expect.objectContaining({
+          response: {
+            decision: 'approve',
+            arguments: { bookingId: 'booking-1', decision: 'DECLINE' },
+          },
+        }),
+      );
+    });
+
+    it('approves with the proposed arguments when the component passes none', async () => {
+      const user = userEvent.setup();
+
+      renderCard({ proposal: APP_TOOL_PROPOSAL });
+
+      await user.click(screen.getByRole('button', { name: 'Confirm booking' }));
+
+      expect(answerAiChatToolCall).toHaveBeenCalledWith(
+        expect.objectContaining({
+          response: {
+            decision: 'approve',
+            arguments: APP_TOOL_PROPOSAL.arguments,
+          },
+        }),
+      );
+    });
+
+    it('rejects when the component says so', async () => {
+      const user = userEvent.setup();
+
+      renderCard({ proposal: APP_TOOL_PROPOSAL });
+
+      await user.click(screen.getByRole('button', { name: 'Keep booking' }));
+
+      expect(answerAiChatToolCall).toHaveBeenCalledWith(
+        expect.objectContaining({ response: { decision: 'reject' } }),
+      );
+    });
+
+    it('falls back to the standard card when the component cannot load', () => {
+      mockIsFrontComponentUnavailable.mockReturnValue(true);
+
+      renderCard({ proposal: APP_TOOL_PROPOSAL });
+
+      expect(
+        screen.getByRole('textbox', { name: 'Arguments' }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: 'Approve' }),
+      ).toBeInTheDocument();
+    });
   });
 
   it('shows what the call does and which tool it runs', () => {

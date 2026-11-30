@@ -1508,7 +1508,7 @@ describe('useFrontComponentExecutionContext', () => {
     });
   });
 
-  describe('setToolCallArguments', () => {
+  describe('answerToolCallApproval', () => {
     const PENDING_TOOL_CALL = {
       toolCallId: 'call-1',
       toolName: 'app_tool_decide_cal_booking',
@@ -1516,42 +1516,53 @@ describe('useFrontComponentExecutionContext', () => {
       input: { bookingId: 'booking-1', decision: 'APPROVE' },
     };
 
-    it('hands the new arguments to the approval card while the call awaits approval', async () => {
-      const onToolCallArgumentsChange = jest.fn();
+    it('hands the answer to the approval card while the call awaits approval', async () => {
+      const onToolCallApprovalAnswer = jest.fn().mockResolvedValue(true);
       const { result } = renderUseFrontComponentExecutionContext({
         frontComponentId: FRONT_COMPONENT_ID,
         toolCall: PENDING_TOOL_CALL,
-        onToolCallArgumentsChange,
+        onToolCallApprovalAnswer,
       });
+
+      let isAnswered = false;
 
       await act(async () => {
-        await result.current.frontComponentHostCommunicationApi.setToolCallArguments(
-          { bookingId: 'booking-1', decision: 'DECLINE' },
-        );
+        isAnswered =
+          await result.current.frontComponentHostCommunicationApi.answerToolCallApproval(
+            {
+              decision: 'approve',
+              arguments: { bookingId: 'booking-1', decision: 'DECLINE' },
+            },
+          );
       });
 
-      expect(onToolCallArgumentsChange).toHaveBeenCalledTimes(1);
-      expect(onToolCallArgumentsChange).toHaveBeenCalledWith({
-        bookingId: 'booking-1',
-        decision: 'DECLINE',
+      expect(isAnswered).toBe(true);
+      expect(onToolCallApprovalAnswer).toHaveBeenCalledTimes(1);
+      expect(onToolCallApprovalAnswer).toHaveBeenCalledWith({
+        decision: 'approve',
+        arguments: { bookingId: 'booking-1', decision: 'DECLINE' },
       });
     });
 
-    it('ignores new arguments once the call has been answered', async () => {
-      const onToolCallArgumentsChange = jest.fn();
+    it('ignores an answer once the call has been answered', async () => {
+      const onToolCallApprovalAnswer = jest.fn().mockResolvedValue(true);
       const { result } = renderUseFrontComponentExecutionContext({
         frontComponentId: FRONT_COMPONENT_ID,
         toolCall: { ...PENDING_TOOL_CALL, status: 'approval-responded' },
-        onToolCallArgumentsChange,
+        onToolCallApprovalAnswer,
       });
+
+      let isAnswered = true;
 
       await act(async () => {
-        await result.current.frontComponentHostCommunicationApi.setToolCallArguments(
-          { decision: 'DECLINE' },
-        );
+        isAnswered =
+          await result.current.frontComponentHostCommunicationApi.answerToolCallApproval(
+            { decision: 'reject' },
+          );
       });
 
-      expect(onToolCallArgumentsChange).not.toHaveBeenCalled();
+      expect(isAnswered).toBe(false);
+      expect(onToolCallApprovalAnswer).not.toHaveBeenCalled();
     });
   });
 

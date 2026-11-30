@@ -838,16 +838,47 @@ export default defineFrontComponent({
 
 The component mounts as soon as the agent has finished streaming its arguments, so it owns the whole call, not just the result. `toolCall.status` walks through `input-available`, the approval states when the tool needs one, and then `output-available`, `output-denied` or `output-error`; `input` is what the agent proposed, `output` what your handler returned. Render each state you care about, since the step row is no longer there to cover them.
 
-When the agent proposes a call that waits for a person's approval, the approval card shows the same component in place of the raw JSON arguments. The card keeps its header, **Reject** and **Approve**. While `toolCall.status` is `approval-requested`, `input` holds the arguments **Approve** will submit, and the component can change them with `setToolCallArguments`:
+When the agent proposes a call that waits for a person's approval, the component draws the whole approval card, buttons included. Twenty adds nothing around it, so render the card while `toolCall.status` is `approval-requested`. Use `ApprovalCard` from `twenty-ui/components/feedback` to match the built-in cards, and `useToolCallApproval()` to answer:
 
 ```tsx
-import { setToolCallArguments, useToolCall } from 'twenty-sdk/front-component';
+import { useToolCall, useToolCallApproval } from 'twenty-sdk/front-component';
+import { ApprovalCard } from 'twenty-ui/components/feedback';
+import { Button } from 'twenty-ui/primitives/input';
 
 const toolCall = useToolCall();
+const { approve, reject, canAnswer, pendingDecision } = useToolCallApproval();
 
-// Approve now runs the tool with decision DECLINE and the reason.
-setToolCallArguments({ ...toolCall?.input, decision: 'DECLINE', reason });
+<ApprovalCard
+  title="Decline booking"
+  hint="The guest gets a cancellation email"
+  actions={
+    <>
+      <Button
+        size="sm"
+        disabled={!canAnswer}
+        loading={pendingDecision === 'reject'}
+        onClick={() => reject()}
+      >
+        Keep it
+      </Button>
+      <Button
+        size="sm"
+        variant="solid"
+        color="danger"
+        disabled={!canAnswer}
+        loading={pendingDecision === 'approve'}
+        onClick={() => approve({ ...toolCall?.input, decision: 'DECLINE' })}
+      >
+        Decline
+      </Button>
+    </>
+  }
+>
+  Intro call with Ada, Tuesday 10:00
+</ApprovalCard>;
 ```
+
+`approve(arguments?)` runs the tool with the arguments you pass, or with what the agent proposed when you pass none. `reject()` skips the call. If the component cannot load or crashes, the chat shows the standard card with the raw arguments, **Reject** and **Approve** instead.
 
 Both `input` and `output` are typed `Record<string, unknown>`, so narrow each field before you use it rather than casting. That matters most for anything you hand to the DOM: a value you drop into an `href` without checking it is a string is a link the tool's output controls.
 

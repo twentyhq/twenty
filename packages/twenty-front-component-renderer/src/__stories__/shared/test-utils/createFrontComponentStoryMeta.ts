@@ -16,7 +16,7 @@ export const hostApiMocks = {
   requestAccessTokenRefresh: fn().mockResolvedValue('refreshed-token'),
   openCommandConfirmationModal: fn().mockResolvedValue(undefined),
   copyToClipboard: fn().mockResolvedValue(undefined),
-  setToolCallArguments: fn().mockResolvedValue(undefined),
+  answerToolCallApproval: fn().mockResolvedValue(true),
   uploadFile: fn().mockResolvedValue({
     status: 'failed',
     reason: 'upload-failed',
@@ -57,7 +57,7 @@ export const resetFrontComponentStoryMocks = () => {
   hostApiMocks.requestAccessTokenRefresh.mockClear();
   hostApiMocks.openCommandConfirmationModal.mockClear();
   hostApiMocks.copyToClipboard.mockClear();
-  hostApiMocks.setToolCallArguments.mockClear();
+  hostApiMocks.answerToolCallApproval.mockClear();
   hostApiMocks.uploadFile.mockClear();
   hostApiMocks.storageSet.mockClear();
   hostApiMocks.storageDelete.mockClear();

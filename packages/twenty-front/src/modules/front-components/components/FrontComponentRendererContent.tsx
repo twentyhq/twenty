@@ -6,7 +6,10 @@ import { useFrontComponentMediaSession } from '@/front-components/media-session/
 import { useGetLogicFunctionHttpUrl } from '@/logic-functions/hooks/useGetLogicFunctionHttpUrl';
 import { t } from '@lingui/core/macro';
 import { type ReactNode, useCallback, useState } from 'react';
-import { type FrontComponentToolCall } from 'twenty-sdk/front-component';
+import {
+  type FrontComponentToolCall,
+  type FrontComponentToolCallApprovalResponse,
+} from 'twenty-sdk/front-component';
 import { type RecordGqlOperationFilter } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
@@ -26,7 +29,9 @@ type FrontComponentRendererContentProps = {
   objectNameSingular?: string;
   timelineActivityId?: string;
   toolCall?: FrontComponentToolCall;
-  onToolCallArgumentsChange?: (toolArguments: Record<string, unknown>) => void;
+  onToolCallApprovalAnswer?: (
+    response: FrontComponentToolCallApprovalResponse,
+  ) => Promise<boolean>;
   loadingFallback?: ReactNode;
   errorFallback?: ReactNode;
   shouldPreventPageZoom?: boolean;
@@ -42,7 +47,7 @@ export const FrontComponentRendererContent = ({
   objectNameSingular,
   timelineActivityId,
   toolCall,
-  onToolCallArgumentsChange,
+  onToolCallApprovalAnswer,
   loadingFallback,
   errorFallback,
   shouldPreventPageZoom,
@@ -79,7 +84,7 @@ export const FrontComponentRendererContent = ({
     objectNameSingular,
     timelineActivityId,
     toolCall,
-    onToolCallArgumentsChange,
+    onToolCallApprovalAnswer,
     colorScheme,
   });
 

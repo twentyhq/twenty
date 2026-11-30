@@ -8,8 +8,8 @@ import { Button } from 'twenty-ui/primitives/input';
 import { type JsonValue } from 'type-fest';
 
 import { ACTION_TOOL_APPROVE_LABELS } from '@/ai/constants/ActionToolApproveLabels';
+import { AiChatToolCallApprovalArgumentsEditor } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsEditor';
 import { AiChatToolCallApprovalCardLayout } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalCardLayout';
-import { AiChatToolCallApprovalGenericArguments } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalGenericArguments';
 import { AiChatToolCallApprovalRecord } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecord';
 import { AiChatToolCallApprovalRecordFields } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordFields';
 import { useAnswerToolCallApproval } from '@/ai-chat/tool-calls/hooks/useAnswerToolCallApproval';
@@ -140,13 +140,10 @@ export const AiChatToolCallApprovalArgumentsCard = ({
         />
       )}
       {template === 'generic' && (
-        <AiChatToolCallApprovalGenericArguments
-          toolCallId={toolCallId}
-          toolName={proposal.toolName}
-          toolArguments={toolArguments ?? proposal.arguments}
-          status={isAnswering ? 'approval-responded' : 'approval-requested'}
+        <AiChatToolCallApprovalArgumentsEditor
+          defaultArguments={proposal.arguments}
           readonly={isAnswering}
-          onArgumentsChange={setToolArguments}
+          onChange={setToolArguments}
         />
       )}
     </AiChatToolCallApprovalCardLayout>

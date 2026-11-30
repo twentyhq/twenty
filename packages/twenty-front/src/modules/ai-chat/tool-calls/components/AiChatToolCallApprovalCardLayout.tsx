@@ -1,13 +1,10 @@
 import { type ReactNode } from 'react';
 import { isDefined } from 'twenty-shared/utils';
+import { ApprovalCard } from 'twenty-ui/components/feedback';
 import { type IconComponent } from 'twenty-ui/icon';
+import { useTheme } from 'twenty-ui/theme';
 
 import { TextWithChatReferences } from '@/ai-chat/message-content/components/TextWithChatReferences';
-import { AiChatToolCallApprovalCardHeader } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalCardHeader';
-import { StyledAiChatAskCard } from '@/ai-chat/tool-calls/components/StyledAiChatAskCard';
-import { StyledAiChatAskCardFooter } from '@/ai-chat/tool-calls/components/StyledAiChatAskCardFooter';
-import { StyledAiChatAskCardHint } from '@/ai-chat/tool-calls/components/StyledAiChatAskCardHint';
-import { StyledAiChatToolCallApprovalCardBody } from '@/ai-chat/tool-calls/components/StyledAiChatToolCallApprovalCardBody';
 import { useAiChatAskCardFieldFocus } from '@/ai-chat/tool-calls/hooks/useAiChatAskCardFieldFocus';
 
 type AiChatToolCallApprovalCardLayoutProps = {
@@ -27,26 +24,23 @@ export const AiChatToolCallApprovalCardLayout = ({
   children,
   isContentBoxed = true,
 }: AiChatToolCallApprovalCardLayoutProps) => {
+  const theme = useTheme();
   const { handleFieldFocus, handleFieldBlur } = useAiChatAskCardFieldFocus();
 
   return (
-    <StyledAiChatAskCard isPadded data-blocking-tool-card>
-      <AiChatToolCallApprovalCardHeader title={title} Icon={Icon} />
-      <StyledAiChatToolCallApprovalCardBody
-        isBoxed={isContentBoxed}
-        onFocus={handleFieldFocus}
-        onBlur={handleFieldBlur}
-      >
-        {children}
-      </StyledAiChatToolCallApprovalCardBody>
-      <StyledAiChatAskCardFooter>
-        {isDefined(hint) && (
-          <StyledAiChatAskCardHint>
-            <TextWithChatReferences text={hint} />
-          </StyledAiChatAskCardHint>
-        )}
-        {actions}
-      </StyledAiChatAskCardFooter>
-    </StyledAiChatAskCard>
+    <ApprovalCard
+      data-blocking-tool-card
+      title={title}
+      icon={isDefined(Icon) ? <Icon size={theme.icon.size.md} /> : undefined}
+      hint={
+        isDefined(hint) ? <TextWithChatReferences text={hint} /> : undefined
+      }
+      actions={actions}
+      contentVariant={isContentBoxed ? 'boxed' : 'plain'}
+      onFocus={handleFieldFocus}
+      onBlur={handleFieldBlur}
+    >
+      {children}
+    </ApprovalCard>
   );
 };

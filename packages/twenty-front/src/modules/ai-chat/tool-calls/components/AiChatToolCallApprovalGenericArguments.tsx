@@ -10,10 +10,8 @@ type AiChatToolCallApprovalGenericArgumentsProps = {
   toolName: string;
   toolArguments: Record<string, unknown>;
   status: FrontComponentToolCallStatus;
-  readonly: boolean;
   output?: Record<string, unknown>;
   errorText?: string;
-  onArgumentsChange?: (toolArguments: Record<string, unknown> | null) => void;
 };
 
 export const AiChatToolCallApprovalGenericArguments = ({
@@ -21,18 +19,16 @@ export const AiChatToolCallApprovalGenericArguments = ({
   toolName,
   toolArguments,
   status,
-  readonly,
   output,
   errorText,
-  onArgumentsChange,
 }: AiChatToolCallApprovalGenericArgumentsProps) => {
   const toolFrontComponentId = useFrontComponentIdByToolName().get(toolName);
 
   const argumentsEditor = (
     <AiChatToolCallApprovalArgumentsEditor
       defaultArguments={toolArguments}
-      readonly={readonly}
-      onChange={(nextToolArguments) => onArgumentsChange?.(nextToolArguments)}
+      readonly
+      onChange={() => {}}
     />
   );
 
@@ -51,7 +47,6 @@ export const AiChatToolCallApprovalGenericArguments = ({
         output,
         errorText,
       }}
-      onToolCallArgumentsChange={onArgumentsChange}
       unavailableFallback={argumentsEditor}
       errorFallback={argumentsEditor}
     />

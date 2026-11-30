@@ -16,7 +16,6 @@ const StyledContainer = styled.div`
 type AiChatToolFrontComponentProps = {
   frontComponentId: string;
   toolCall: FrontComponentToolCall;
-  onToolCallArgumentsChange?: (toolArguments: Record<string, unknown>) => void;
   unavailableFallback: ReactNode;
   errorFallback?: ReactNode;
 };
@@ -24,7 +23,6 @@ type AiChatToolFrontComponentProps = {
 export const AiChatToolFrontComponent = ({
   frontComponentId,
   toolCall,
-  onToolCallArgumentsChange,
   unavailableFallback,
   errorFallback,
 }: AiChatToolFrontComponentProps) => (
@@ -34,7 +32,6 @@ export const AiChatToolFrontComponent = ({
         hostInstanceId={`ai-chat-tool-call-${toolCall.toolCallId}`}
         frontComponentId={frontComponentId}
         toolCall={toolCall}
-        onToolCallArgumentsChange={onToolCallArgumentsChange}
         loadingFallback={<FrontComponentSkeletonLoader />}
         unavailableFallback={unavailableFallback}
         errorFallback={errorFallback}

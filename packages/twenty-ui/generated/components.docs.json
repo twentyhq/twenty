@@ -14532,6 +14532,83 @@
     ]
   },
   {
+    "name": "ApprovalCard",
+    "entryPoint": "twenty-ui/components/feedback",
+    "slug": "components/feedback/approval-card",
+    "props": [
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "required": true,
+        "defaultValue": null,
+        "description": "Footer controls that answer the request, usually small Buttons with the primary action last."
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": false,
+        "defaultValue": null,
+        "description": "What the person reviews before deciding."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "defaultValue": null,
+        "description": "Additional class names merged onto the root."
+      },
+      {
+        "name": "contentVariant",
+        "type": "\"boxed\" | \"plain\"",
+        "required": false,
+        "defaultValue": "boxed",
+        "description": "Content container: boxed (white box with a border) or plain. Defaults to boxed."
+      },
+      {
+        "name": "hint",
+        "type": "ReactNode",
+        "required": false,
+        "defaultValue": null,
+        "description": "Optional supporting text shown at the start of the footer."
+      },
+      {
+        "name": "icon",
+        "type": "ReactNode",
+        "required": false,
+        "defaultValue": null,
+        "description": "Optional decorative icon node shown before the title."
+      },
+      {
+        "name": "ref",
+        "type": "Ref<HTMLDivElement>",
+        "required": false,
+        "defaultValue": null,
+        "description": "Ref to the root div, or the element supplied through render."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, {}>",
+        "required": false,
+        "defaultValue": null,
+        "description": "Element or callback composition for the root."
+      },
+      {
+        "name": "style",
+        "type": "CSSProperties",
+        "required": false,
+        "defaultValue": null,
+        "description": "Inline styles forwarded to the root."
+      },
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "required": true,
+        "defaultValue": null,
+        "description": "Name of the action waiting for a decision, truncated on one line."
+      }
+    ]
+  },
+  {
     "name": "Callout",
     "entryPoint": "twenty-ui/components/feedback",
     "slug": "components/feedback/callout",

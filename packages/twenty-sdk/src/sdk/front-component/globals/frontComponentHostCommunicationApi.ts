@@ -7,6 +7,7 @@ import {
 import { type getAppPath } from 'twenty-shared/utils';
 
 import { type FrontComponentStorageType } from '../types/FrontComponentStorageType';
+import { type FrontComponentToolCallApprovalResponse } from '../types/FrontComponentToolCallApprovalResponse';
 
 export type NavigateFunction = <T extends AppPath>(
   to: T,
@@ -121,9 +122,10 @@ export type RequestAccessTokenRefreshFunction = () => Promise<string>;
 
 export type CopyToClipboardFunction = (text: string) => Promise<void>;
 
-export type SetToolCallArgumentsFunction = (
-  toolArguments: Record<string, unknown>,
-) => Promise<void>;
+// Resolves to false when the host could not record the answer
+export type AnswerToolCallApprovalFunction = (
+  response: FrontComponentToolCallApprovalResponse,
+) => Promise<boolean>;
 
 export type UploadedFrontComponentFile = {
   fileId: string;
@@ -179,7 +181,7 @@ export type FrontComponentHostCommunicationApiStore = {
   closeSidePanel?: CloseSidePanelFunction;
   updateProgress?: UpdateProgressFunction;
   copyToClipboard?: CopyToClipboardFunction;
-  setToolCallArguments?: SetToolCallArgumentsFunction;
+  answerToolCallApproval?: AnswerToolCallApprovalFunction;
   uploadFile?: UploadFileFunction;
   storageSet?: StorageSetFunction;
   storageDelete?: StorageDeleteFunction;
