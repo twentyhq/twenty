@@ -246,6 +246,7 @@ export const DOCUMENTATION_PATHS = {
   USER_GUIDE_AI_CAPABILITIES_AI_AGENTS: '/user-guide/ai/capabilities/ai-agents',
   USER_GUIDE_AI_CAPABILITIES_AI_CHATBOT:
     '/user-guide/ai/capabilities/ai-chatbot',
+  USER_GUIDE_AI_CAPABILITIES_MCP: '/user-guide/ai/capabilities/mcp',
   USER_GUIDE_AI_CAPABILITIES_PERMISSIONS_ACCESS_CONTROL:
     '/user-guide/ai/capabilities/permissions-access-control',
   USER_GUIDE_AI_HOW_TOS_AI_FAQ: '/user-guide/ai/how-tos/ai-faq',
