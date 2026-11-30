@@ -13,11 +13,11 @@ A **Run** is a record of a workflow execution. Every time a workflow is triggere
 
 ### From the Workflow Editor
 1. Open the workflow you want to monitor
-2. Click the **Runs** panel on the right side
+2. Open the **Runs** tab
 3. See a list of recent runs with their status
 
 ### From the Workflow Runs View
-1. Go to **Workflow Runs** in the sidebar
+1. Go to **Workflow Runs** in the **Automations** folder of the sidebar
 2. View runs across all workflows
 3. Filter by status, workflow, or date
 
@@ -25,10 +25,12 @@ A **Run** is a record of a workflow execution. Every time a workflow is triggere
 
 | Status | Description |
 |--------|-------------|
-| **Running** | Workflow is currently executing |
+| **Enqueued** | Workflow is queued and waiting to start |
+| **Running** | Workflow is currently executing, including while it waits on a Delay action or Form submission |
 | **Completed** | Workflow finished successfully |
 | **Failed** | Workflow encountered an error and stopped |
-| **Waiting** | Workflow is paused (e.g., waiting for a Delay action or Form submission) |
+| **Stopping** | A stop was requested and the run is ending |
+| **Stopped** | Workflow was stopped with the **Stop** command |
 
 ## Run Details
 
@@ -64,6 +66,7 @@ Common issues:
 ## Re-running Workflows
 
 If a run fails, you can:
+- Select the run and use **Retry** to run its failed steps again
 - Fix the underlying issue and wait for the next trigger
 - For manual workflows, trigger again with the same or updated data
 - Review the workflow logic to prevent future failures
@@ -71,8 +74,8 @@ If a run fails, you can:
 ## Performance Tips
 
 ### Managing Run History
-- Runs are retained for historical reference
-- Very old runs may be archived automatically
+- Completed and failed runs are deleted automatically after 14 days
+- Only the 1,000 most recent completed or failed runs are kept per workflow
 - Export run data if you need to keep records
 
 ### Monitoring Best Practices
