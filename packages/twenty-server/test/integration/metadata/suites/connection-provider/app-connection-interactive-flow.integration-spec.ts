@@ -22,6 +22,8 @@ const PROVIDER_IDENTIFIER = v4();
 const STEP_IDENTIFIER = v4();
 const QR_PROVIDER_IDENTIFIER = v4();
 const QR_STEP_IDENTIFIER = v4();
+const INSTANT_PROVIDER_IDENTIFIER = v4();
+const INSTANT_STEP_IDENTIFIER = v4();
 const ON_CONNECT_IDENTIFIER = v4();
 
 const STEP_SOURCE = `const credentialsScreen = (error) => ({
@@ -74,9 +76,16 @@ const QR_STEP_SOURCE = `export const handler = ({ trigger, state }) => {
   };
 };`;
 
+const INSTANT_STEP_SOURCE = `export const handler = () => ({
+  type: 'done',
+  externalAccountId: 'instant-account',
+  handle: 'Instant account',
+});`;
+
 describe('app connection interactive flow', () => {
   let provider: ConnectionProviderEntity;
   let qrProvider: ConnectionProviderEntity;
+  let instantProvider: ConnectionProviderEntity;
   let markerServer: MarkerServer;
   let onConnectExecutionsUrl: string;
 
@@ -171,6 +180,11 @@ describe('app connection interactive flow', () => {
         source: QR_STEP_SOURCE,
       },
       {
+        universalIdentifier: INSTANT_STEP_IDENTIFIER,
+        name: 'instant-connection-step',
+        source: INSTANT_STEP_SOURCE,
+      },
+      {
         universalIdentifier: ON_CONNECT_IDENTIFIER,
         name: 'on-connect',
         source: `export const handler = async ({ connectedAccountId }) => {
@@ -230,6 +244,16 @@ describe('app connection interactive flow', () => {
                 stepLogicFunctionUniversalIdentifier: QR_STEP_IDENTIFIER,
               },
             },
+            {
+              universalIdentifier: INSTANT_PROVIDER_IDENTIFIER,
+              name: 'interactive-instant-provider',
+              displayName: 'Interactive instant provider',
+              type: 'interactive',
+              scope: 'USER',
+              interactive: {
+                stepLogicFunctionUniversalIdentifier: INSTANT_STEP_IDENTIFIER,
+              },
+            },
           ],
         },
       }),
@@ -244,6 +268,10 @@ describe('app connection interactive flow', () => {
     [qrProvider] = await globalThis.testDataSource.query(
       'SELECT * FROM core."connectionProvider" WHERE "universalIdentifier" = $1',
       [QR_PROVIDER_IDENTIFIER],
+    );
+    [instantProvider] = await globalThis.testDataSource.query(
+      'SELECT * FROM core."connectionProvider" WHERE "universalIdentifier" = $1',
+      [INSTANT_PROVIDER_IDENTIFIER],
     );
   }, 120000);
 
@@ -489,6 +517,25 @@ describe('app connection interactive flow', () => {
     expect(account).toMatchObject({
       externalAccountId: 'whatsapp-account',
       handle: '+33 6 12 34 56 78',
+    });
+  });
+
+  it('connects right away when the start step already returns the account', async () => {
+    const response = await start({ providerName: instantProvider.name });
+    const [account] = await globalThis.testDataSource.query(
+      'SELECT * FROM core."connectedAccount" WHERE "connectionProviderId" = $1',
+      [instantProvider.id],
+    );
+
+    expect(response.body.data.startInteractiveConnection).toEqual({
+      status: 'CONNECTED',
+      flowId: null,
+      screen: null,
+      connectedAccountId: account.id,
+    });
+    expect(account).toMatchObject({
+      externalAccountId: 'instant-account',
+      handle: 'Instant account',
     });
   });
 });

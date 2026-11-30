@@ -78,6 +78,8 @@ export class ConnectionProviderInteractiveFlowService {
       reconnectingConnectedAccountId,
     });
 
+    const createdAtMs = Date.now();
+
     const stepResult =
       await this.connectionProviderLifecycleHookService.runStep({
         provider,
@@ -95,7 +97,7 @@ export class ConnectionProviderInteractiveFlowService {
         userWorkspaceId,
         scope: provider.scope,
         reconnectingConnectedAccountId,
-        createdAtMs: Date.now(),
+        createdAtMs,
         submitCount: 0,
         screenType: 'form',
         fieldKeys: [],
@@ -235,17 +237,15 @@ export class ConnectionProviderInteractiveFlowService {
       workspaceId: session.workspaceId,
     });
 
-    const completingFlowId = await this.sessionService.upsert({
-      flowId,
-      session: { ...session, pendingCompletion },
-    });
+    // A done start involved no member input, so it is retried by starting again rather than through a stored session.
+    if (isDefined(flowId)) {
+      await this.sessionService.upsert({
+        flowId,
+        session: { ...session, pendingCompletion },
+      });
+    }
 
-    return this.complete({
-      provider,
-      flowId: completingFlowId,
-      session,
-      pendingCompletion,
-    });
+    return this.complete({ provider, flowId, session, pendingCompletion });
   }
 
   // The session keeps the done result until persistence succeeds, so a failed attempt can be retried without signing in again.
@@ -256,7 +256,7 @@ export class ConnectionProviderInteractiveFlowService {
     pendingCompletion,
   }: {
     provider: InteractiveConnectionProvider;
-    flowId: string;
+    flowId: string | null;
     session: InteractiveConnectionFlowSession;
     pendingCompletion: NonNullable<
       InteractiveConnectionFlowSession['pendingCompletion']
@@ -277,7 +277,9 @@ export class ConnectionProviderInteractiveFlowService {
         }),
       });
 
-    await this.sessionService.delete(flowId);
+    if (isDefined(flowId)) {
+      await this.sessionService.delete(flowId);
+    }
 
     if (!isDefined(connectedAccountId)) {
       throw new ConnectionProviderException(
