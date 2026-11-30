@@ -111,16 +111,20 @@ export class LambdaExecutorManagerService {
   }
 
   async buildExecutor(context: ExecutorBuildContext): Promise<void> {
-    const { canSkip, lambdaExecutor } = await this.checkBuildStatus(context);
+    const { isUsable, lambdaExecutor } = await this.checkBuildStatus(context);
 
-    if (canSkip) {
-      if (lambdaExecutor?.Configuration?.Runtime !== LOGIC_FUNCTION_RUNTIME) {
-        await this.moveExecutorRuntime(context.flatLogicFunction);
-      }
+    if (!isUsable) {
+      await this.rebuildExecutor(context);
 
       return;
     }
 
+    if (lambdaExecutor?.Configuration?.Runtime !== LOGIC_FUNCTION_RUNTIME) {
+      await this.moveExecutorRuntime(context.flatLogicFunction);
+    }
+  }
+
+  private async rebuildExecutor(context: ExecutorBuildContext): Promise<void> {
     const lockKey = this.getBuildLockKey(context.flatLogicFunction);
 
     try {
@@ -132,10 +136,10 @@ export class LambdaExecutorManagerService {
           // see it. Without this, every queued waiter rebuilds again.
           const refreshedContext = await this.refreshBuildContext(context);
 
-          const { canSkip: canSkipAfterLock, lambdaExecutor } =
+          const { isUsable, lambdaExecutor } =
             await this.checkBuildStatus(refreshedContext);
 
-          if (canSkipAfterLock) {
+          if (isUsable) {
             return;
           }
 
@@ -162,11 +166,11 @@ export class LambdaExecutorManagerService {
 
       // Lock wait budget exhausted. If concurrent builds left the executor in
       // a usable state, proceed with the invocation instead of failing it.
-      const { canSkip: isExecutorUsable } = await this.checkBuildStatus(
+      const { isUsable } = await this.checkBuildStatus(
         await this.refreshBuildContext(context),
       );
 
-      if (!isExecutorUsable) {
+      if (!isUsable) {
         throw error;
       }
 
@@ -332,7 +336,7 @@ export class LambdaExecutorManagerService {
   }
 
   private async checkBuildStatus(context: ExecutorBuildContext): Promise<{
-    canSkip: boolean;
+    isUsable: boolean;
     lambdaExecutor: GetFunctionCommandOutput | undefined;
   }> {
     const { flatApplication } = context;
@@ -343,7 +347,7 @@ export class LambdaExecutorManagerService {
     const isActive = lambdaExecutor?.Configuration?.State === 'Active';
 
     // A prebuilt function gets the current executor with its next bundle install.
-    const canSkip =
+    const isUsable =
       isDefined(lambdaExecutor) &&
       isActive &&
       (this.hasPrebuiltBundle(lambdaExecutor) ||
@@ -354,7 +358,7 @@ export class LambdaExecutorManagerService {
         flatApplication,
       }));
 
-    return { canSkip, lambdaExecutor };
+    return { isUsable, lambdaExecutor };
   }
 
   // Lambda keeps serving the previous runtime until an update succeeds, so a
