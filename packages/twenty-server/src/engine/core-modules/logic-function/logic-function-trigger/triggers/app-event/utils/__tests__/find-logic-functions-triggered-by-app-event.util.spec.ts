@@ -1,3 +1,5 @@
+import { isDefined } from 'twenty-shared/utils';
+
 import { findLogicFunctionsTriggeredByAppEvent } from 'src/engine/core-modules/logic-function/logic-function-trigger/triggers/app-event/utils/find-logic-functions-triggered-by-app-event.util';
 
 const APPLICATION_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
@@ -17,8 +19,9 @@ const buildLogicFunction = ({
   id,
   applicationId,
   deletedAt,
-  appEventTriggerSettings:
-    eventUniversalIdentifier === null ? null : { eventUniversalIdentifier },
+  appEventTriggerSettings: isDefined(eventUniversalIdentifier)
+    ? { eventUniversalIdentifier }
+    : null,
 });
 
 describe('findLogicFunctionsTriggeredByAppEvent', () => {

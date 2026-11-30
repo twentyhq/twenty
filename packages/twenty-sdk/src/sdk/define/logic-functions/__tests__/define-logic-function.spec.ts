@@ -153,6 +153,17 @@ describe('defineLogicFunction', () => {
     );
   });
 
+  it('should error when the event trigger settings are not an object', () => {
+    const result = defineLogicFunction({
+      universalIdentifier: 'e56d363b-0bdc-4d8a-a393-6f0d1c75bdcf',
+      name: 'On Record Updated',
+      handler: mockHandler,
+      eventTriggerSettings: JSON.parse('"recordEvent"'),
+    });
+
+    expect(result.success).toBe(false);
+  });
+
   it('should error on trigger settings of the wrong type', () => {
     // Manifests are often plain JavaScript, so nothing typed these values
     const eventTriggerSettings = JSON.parse(

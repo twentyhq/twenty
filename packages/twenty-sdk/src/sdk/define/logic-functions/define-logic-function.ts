@@ -95,17 +95,16 @@ export const defineLogicFunction: DefineEntity<LogicFunctionConfig> = (
   }
 
   if (isDefined(config.eventTriggerSettings)) {
-    errors.push(
-      ...(isAppEventTriggerManifestSettings(config.eventTriggerSettings)
-        ? getAppEventTriggerSettingsErrors({
-            settings: config.eventTriggerSettings,
-            subject: 'Event trigger',
-          })
-        : getRecordEventTriggerSettingsErrors({
-            settings: config.eventTriggerSettings,
-            subject: 'Event trigger',
-          })),
-    );
+    const settings = config.eventTriggerSettings;
+    const subject = 'Event trigger';
+
+    if (isAppEventTriggerManifestSettings(settings)) {
+      errors.push(...getAppEventTriggerSettingsErrors({ settings, subject }));
+    } else {
+      errors.push(
+        ...getRecordEventTriggerSettingsErrors({ settings, subject }),
+      );
+    }
   }
 
   // TODO: remove with the legacy databaseEventTriggerSettings / DATABASE_EVENT manifest form
