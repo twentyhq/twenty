@@ -1,16 +1,10 @@
-import { type Manifest } from 'twenty-shared/application';
-
 import { getManifestOAuthClientSecretVariableNames } from 'src/engine/core-modules/application/application-install/utils/get-manifest-oauth-client-secret-variable-names.util';
-
-const buildManifest = (
-  connectionProviders: Manifest['connectionProviders'],
-): Manifest => ({ connectionProviders }) as Manifest;
 
 describe('getManifestOAuthClientSecretVariableNames', () => {
   it("returns the client secret variable of each of the manifest's OAuth providers", () => {
     expect(
-      getManifestOAuthClientSecretVariableNames(
-        buildManifest([
+      getManifestOAuthClientSecretVariableNames({
+        connectionProviders: [
           {
             universalIdentifier: 'github-provider',
             name: 'github',
@@ -30,14 +24,12 @@ describe('getManifestOAuthClientSecretVariableNames', () => {
             displayName: 'Linear',
             type: 'api-key',
           },
-        ] as Manifest['connectionProviders']),
-      ),
+        ],
+      }),
     ).toEqual(['GITHUB_CLIENT_SECRET']);
   });
 
   it('returns nothing for a manifest without connection providers', () => {
-    expect(
-      getManifestOAuthClientSecretVariableNames(buildManifest(undefined)),
-    ).toEqual([]);
+    expect(getManifestOAuthClientSecretVariableNames({})).toEqual([]);
   });
 });

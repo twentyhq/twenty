@@ -116,7 +116,7 @@ type ExecutionArgs = {
   executionMode?: LogicFunctionExecutionMode;
   workspaceDeletionRequestTimestamp?: string;
   retry?: LogicFunctionRetryContext;
-  additionalOAuthClientSecretVariableNames?: string[];
+  withheldServerVariableNames?: string[];
 };
 
 type ExecutionAdmissionOptions = {
@@ -191,7 +191,7 @@ export class LogicFunctionExecutorService {
     workspaceDeletionRequestTimestamp?: string;
     retry?: LogicFunctionRetryContext;
     handlerName?: string;
-    additionalOAuthClientSecretVariableNames?: string[];
+    withheldServerVariableNames?: string[];
   } & ExecutionAdmissionOptions): Promise<LogicFunctionExecuteResult> {
     const { flatApplication, flatLogicFunction, flatApplicationVariableMaps } =
       await this.getFlatEntitiesOrThrow({
@@ -352,7 +352,7 @@ export class LogicFunctionExecutorService {
     executionMode,
     workspaceDeletionRequestTimestamp,
     retry = { retryCount: 0, maxRetries: 0 },
-    additionalOAuthClientSecretVariableNames,
+    withheldServerVariableNames,
   }: ExecutionArgs): Promise<LogicFunctionExecuteResult> {
     const envVariables = await this.getExecutionEnvVariables({
       workspaceId,
@@ -361,7 +361,7 @@ export class LogicFunctionExecutorService {
       userId,
       userWorkspaceId,
       workspaceDeletionRequestTimestamp,
-      additionalOAuthClientSecretVariableNames,
+      withheldServerVariableNames,
     });
 
     const context = await this.buildExecutionContext({
@@ -592,7 +592,7 @@ export class LogicFunctionExecutorService {
     userId,
     userWorkspaceId,
     workspaceDeletionRequestTimestamp,
-    additionalOAuthClientSecretVariableNames,
+    withheldServerVariableNames,
   }: {
     workspaceId: string;
     flatApplication: FlatApplication;
@@ -600,7 +600,7 @@ export class LogicFunctionExecutorService {
     userId?: string;
     userWorkspaceId?: string;
     workspaceDeletionRequestTimestamp?: string;
-    additionalOAuthClientSecretVariableNames?: string[];
+    withheldServerVariableNames?: string[];
   }) {
     // Two tokens so a handler can choose per call which access it acts with.
     const hasTriggeringPerson = isDefined(userId) && isDefined(userWorkspaceId);
@@ -652,8 +652,7 @@ export class LogicFunctionExecutorService {
         ),
       flatConnectionProviderMaps,
       applicationId: flatApplication.id,
-      additionalClientSecretVariableNames:
-        additionalOAuthClientSecretVariableNames,
+      additionalClientSecretVariableNames: withheldServerVariableNames,
     });
     const workspaceVariables =
       await this.applicationVariableService.getServerEnvVariables({

@@ -702,7 +702,7 @@ export class ApplicationInstallService {
       workspaceId,
       payload,
       // This version's connection providers are not synced yet when its pre-install hook runs.
-      additionalOAuthClientSecretVariableNames:
+      withheldServerVariableNames:
         getManifestOAuthClientSecretVariableNames(manifest),
     });
 

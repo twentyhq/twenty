@@ -2,7 +2,7 @@ import { type Manifest } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
 export const getManifestOAuthClientSecretVariableNames = (
-  manifest: Manifest,
+  manifest: Pick<Manifest, 'connectionProviders'>,
 ): string[] => {
   if (!isDefined(manifest.connectionProviders)) {
     return [];
