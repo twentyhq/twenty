@@ -8,7 +8,7 @@ import { IconArrowUpRight } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-import { AGENT_TRIGGER_RECORD_LOG_EVENTS } from '@/ai-chat/messages/constants/AgentTriggerRecordLogEvents';
+import { getAgentTriggerRecordLogEvent } from '@/ai-chat/messages/utils/getAgentTriggerRecordLogEvent';
 import { getAiChatAgentTriggerPromptDetails } from '@/ai-chat/messages/utils/getAiChatAgentTriggerPromptDetails';
 import { getAiChatMessageText } from '@/ai-chat/messages/utils/getAiChatMessageText';
 import { aiChatThreadMessageFamilySelector } from '@/ai-chat/states/selectors/aiChatThreadMessageFamilySelector';
@@ -86,18 +86,14 @@ export const SidePanelAiChatPromptDetailsPageContent = ({
   const eventAction = isDatabaseEvent
     ? splitWorkflowTriggerEventName(triggerDetails.eventName).event
     : undefined;
-  const recordChanges = isDefined(eventAction)
-    ? records.flatMap((record) => {
-        const logEvent =
-          AGENT_TRIGGER_RECORD_LOG_EVENTS[
-            eventAction === 'upserted' && !isDefined(record.diff)
-              ? 'created'
-              : eventAction
-          ];
+  const recordChanges = records.flatMap((record) => {
+    const logEvent = getAgentTriggerRecordLogEvent({
+      eventAction,
+      hasDiff: isDefined(record.diff),
+    });
 
-        return isDefined(logEvent) ? [{ record, logEvent }] : [];
-      })
-    : [];
+    return isDefined(logEvent) ? [{ record, logEvent }] : [];
+  });
   const objectMetadataItem = isDatabaseEvent
     ? objectMetadataItemsByNameSingularMap.get(
         triggerDetails.objectNameSingular,
