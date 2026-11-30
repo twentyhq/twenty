@@ -81,6 +81,14 @@ const MARK_READ = gql`
   }
 `;
 
+const MARK_UNREAD = gql`
+  mutation MarkUnread($threadIds: [UUID!]!) {
+    updateAgentChatThreadInboxState(threadIds: $threadIds, action: UNREAD) {
+      id
+    }
+  }
+`;
+
 const ADD_REACTION = gql`
   mutation AddReaction($messageId: UUID!, $emoji: String!) {
     addAgentChatMessageReaction(messageId: $messageId, emoji: $emoji) {
@@ -627,6 +635,20 @@ describe('Private text direct messages', () => {
       text: 'After the read',
       token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
     });
+
+    expect(await findUnreadMessageCount(APPLE_JANE_ADMIN_ACCESS_TOKEN)).toBe(1);
+
+    // Marked unread, the pair counts from the member's last own message, not from the start
+    await sendChatParticipationMessage({ threadId, text: 'Third' });
+    await sendChatParticipationMessage({
+      threadId,
+      text: 'Latest',
+      token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+    });
+    await makeMetadataApiRequest(
+      { query: MARK_UNREAD, variables: { threadIds: [threadId] } },
+      APPLE_JANE_ADMIN_ACCESS_TOKEN,
+    );
 
     expect(await findUnreadMessageCount(APPLE_JANE_ADMIN_ACCESS_TOKEN)).toBe(1);
   });

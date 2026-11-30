@@ -387,12 +387,19 @@ export class AgentChatThreadParticipantService {
         workspaceMemberId: args.workspaceMemberId,
         threadIds: [args.threadId],
       },
-      ({ participantTable }) =>
+      ({ participantTable, threadTable }) =>
         `UPDATE ${participantTable} AS participant
-         SET "archivedAt" = NULL, "lastReadAt" = NULL, "updatedAt" = ${NEXT_PARTICIPANT_UPDATED_AT}
-         WHERE "threadId" = $1 AND "workspaceMemberId" = $2
-           AND "snoozedUntil" = $3 AND "archivedAt" IS NOT NULL
-         RETURNING *`,
+         SET "archivedAt" = NULL,
+           "lastReadAt" = CASE
+             WHEN COALESCE(thread."lastActivityAt" <= participant."archivedAt", true) THEN NULL
+             ELSE participant."lastReadAt"
+           END,
+           "updatedAt" = ${NEXT_PARTICIPANT_UPDATED_AT}
+         FROM ${threadTable} thread
+         WHERE thread.id = participant."threadId"
+           AND participant."threadId" = $1 AND participant."workspaceMemberId" = $2
+           AND participant."snoozedUntil" = $3 AND participant."archivedAt" IS NOT NULL
+         RETURNING participant.*`,
       [snoozedUntil],
     );
   }
@@ -676,7 +683,14 @@ export class AgentChatThreadParticipantService {
              AND message."deletedAt" IS NULL
              AND message.role <> :systemMessageRole
              AND message."senderWorkspaceMemberId" IS DISTINCT FROM :unreadWorkspaceMemberId
-             AND (participant."lastReadAt" IS NULL OR message."createdAt" > participant."lastReadAt")
+             AND message."createdAt" > COALESCE(
+               participant."lastReadAt",
+               (SELECT max(own_message."createdAt") FROM ${table('agentMessage')} own_message
+                WHERE own_message."threadId" = thread.id
+                  AND own_message."deletedAt" IS NULL
+                  AND own_message."senderWorkspaceMemberId" = :unreadWorkspaceMemberId),
+               '-infinity'::timestamptz
+             )
            WHERE ${AGENT_CHAT_CHANNEL_THREAD_PREDICATES.IS_UNREAD}
            GROUP BY thread.id`,
           {

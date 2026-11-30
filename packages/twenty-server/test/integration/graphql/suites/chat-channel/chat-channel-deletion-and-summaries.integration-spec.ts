@@ -13,6 +13,7 @@ import { detachAgentChatChannelThreadsFromWorkspaceMember } from 'src/engine/met
 import { type AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { getAgentHistoryRepositoryToken } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
 import { type AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
+import { AgentChatInboxAction } from 'src/engine/metadata-modules/ai/ai-chat/enums/agent-chat-inbox-action.enum';
 import { AiExceptionCode } from 'src/engine/metadata-modules/ai/ai.exception';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
@@ -40,6 +41,7 @@ import {
   getChannelMetadataService,
   deleteChannelBehindStaleCache,
   simulateNewMessageActivity,
+  runInboxAction,
 } from 'test/integration/graphql/suites/chat-channel/utils/chat-channel-test.util';
 
 const { JANE, JONY } = WORKSPACE_MEMBER_DATA_SEED_IDS;
@@ -502,6 +504,29 @@ describe('Chat channel deletion and summaries through the authenticated API', ()
       hasUnreadOpenNeedingYou: true,
     });
     expect((await getUnreadSummary()).hasUnreadOpenNeedingYou).toBe(false);
+
+    // A chat the member never opened is not theirs to read
+    const unopenedThreadId = await createThreadInChannel(channelId);
+
+    await simulateNewMessageActivity(unopenedThreadId);
+
+    expect(
+      (await getUnreadSummary(APPLE_JONY_MEMBER_ACCESS_TOKEN)).unreadOpenCount,
+    ).toBe(1);
+
+    assertGraphQLSuccessfulResponse(
+      await runInboxAction(
+        AgentChatInboxAction.ARCHIVE,
+        threadId,
+        APPLE_JONY_MEMBER_ACCESS_TOKEN,
+      ),
+    );
+
+    expect(await getUnreadSummary(APPLE_JONY_MEMBER_ACCESS_TOKEN)).toEqual({
+      channelId,
+      unreadOpenCount: 0,
+      hasUnreadOpenNeedingYou: false,
+    });
   });
 
   it('counts each channel status and unread open chats assigned to the requesting member', async () => {

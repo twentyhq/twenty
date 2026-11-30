@@ -265,6 +265,46 @@ describe('Chat thread participant inbox state through the authenticated API', ()
     ]);
   });
 
+  it('keeps a chat read when its snooze ends after a reply already brought it back', async () => {
+    const threadId = await createTestThread();
+
+    await runInboxAction('SNOOZE', threadId, {
+      snoozedUntil: buildFutureSnoozedUntil(),
+    });
+    await global.testDataSource.query(
+      `UPDATE ${SCHEMA}."agentChatThread" SET "lastActivityAt" = clock_timestamp() WHERE id = $1`,
+      [threadId],
+    );
+    await runInboxAction('READ', threadId);
+
+    const snoozedUntil = new Date(Date.now() - 1000);
+
+    await global.testDataSource.query(
+      `UPDATE ${SCHEMA}."agentChatThreadParticipant" SET "snoozedUntil" = $3
+       WHERE "threadId" = $1 AND "workspaceMemberId" = $2`,
+      [threadId, WORKSPACE_MEMBER_DATA_SEED_IDS.JANE, snoozedUntil],
+    );
+
+    await getAppProviderByClassName<AgentChatThreadParticipantService>(
+      'AgentChatThreadParticipantService',
+    ).endSnooze({
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+      workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
+      threadId,
+      snoozedUntil: snoozedUntil.toISOString(),
+    });
+
+    const [row]: { archivedAt: Date | null; lastReadAt: Date | null }[] =
+      await global.testDataSource.query(
+        `SELECT "archivedAt", "lastReadAt" FROM ${SCHEMA}."agentChatThreadParticipant"
+         WHERE "threadId" = $1 AND "workspaceMemberId" = $2`,
+        [threadId, WORKSPACE_MEMBER_DATA_SEED_IDS.JANE],
+      );
+
+    expect(row.archivedAt).toBeNull();
+    expect(row.lastReadAt).not.toBeNull();
+  });
+
   it('saves as ended a snooze whose time passed before it was saved', async () => {
     const threadId = await createTestThread();
     const snoozedUntil = new Date(Date.now() - 1000);

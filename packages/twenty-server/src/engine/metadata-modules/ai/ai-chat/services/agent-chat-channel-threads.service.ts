@@ -37,6 +37,8 @@ const NEEDS_INPUT = 'thread."pendingQuestionMessageId" IS NOT NULL';
 
 const IS_WORKSPACE_MEMBER_UNREAD = `(:channelThreadsWorkspaceMemberId::uuid IS NOT NULL AND ${IS_UNREAD})`;
 
+const IS_UNREAD_IN_MY_INBOX = `(participant."threadId" IS NOT NULL AND (participant."archivedAt" IS NULL OR COALESCE(thread."lastActivityAt" > participant."archivedAt", false)) AND ${IS_UNREAD})`;
+
 type ReadableThreadsQuery = (readableThreads: {
   fromClause: string;
   parameters: Record<string, unknown>;
@@ -172,7 +174,7 @@ export class AgentChatChannelThreadsService {
       buildQuery: ({ fromClause, parameters }) => ({
         sql: `SELECT thread."channelId",
               count(*) FILTER (WHERE ${STATUS.OPEN})::int AS "openCount",
-              count(*) FILTER (WHERE ${STATUS.OPEN} AND ${IS_WORKSPACE_MEMBER_UNREAD})::int AS "unreadOpenCount",
+              count(*) FILTER (WHERE ${STATUS.OPEN} AND ${IS_UNREAD_IN_MY_INBOX})::int AS "unreadOpenCount",
               count(*) FILTER (WHERE ${STATUS.OPEN} AND ${NEEDS_INPUT})::int AS "needsInputCount",
               count(*) FILTER (WHERE ${STATUS.OPEN} AND ${AGENT_CHAT_HAS_UNRESOLVED_MENTION_PREDICATE})::int AS "mentionedCount",
               count(*) FILTER (WHERE ${STATUS.OPEN} AND ${IS_ASSIGNED_TO_ME})::int AS "assignedToMeCount",
@@ -182,7 +184,7 @@ export class AgentChatChannelThreadsService {
               count(*) FILTER (WHERE ${STATUS.DONE})::int AS "doneCount",
               COALESCE(bool_or(${STATUS.OPEN} AND ${IS_WORKSPACE_MEMBER_UNREAD}), false) AS "hasUnreadOpen",
               COALESCE(bool_or(${STATUS.OPEN} AND ${IS_ASSIGNED_TO_ME} AND ${IS_WORKSPACE_MEMBER_UNREAD}), false) AS "hasUnreadAssignedToMe",
-              COALESCE(bool_or(${STATUS.OPEN} AND ${IS_WORKSPACE_MEMBER_UNREAD} AND (${NEEDS_INPUT} OR ${IS_ASSIGNED_TO_ME} OR ${AGENT_CHAT_HAS_UNRESOLVED_MENTION_PREDICATE})), false) AS "hasUnreadOpenNeedingYou"
+              COALESCE(bool_or(${STATUS.OPEN} AND ${IS_UNREAD_IN_MY_INBOX} AND (${NEEDS_INPUT} OR ${IS_ASSIGNED_TO_ME} OR ${AGENT_CHAT_HAS_UNRESOLVED_MENTION_PREDICATE})), false) AS "hasUnreadOpenNeedingYou"
             ${fromClause}
             AND thread."channelId" = ANY(:channelThreadsChannelIds::uuid[])
             GROUP BY thread."channelId"`,
