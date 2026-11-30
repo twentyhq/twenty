@@ -9,7 +9,7 @@ import { CacheStorageService } from 'src/engine/core-modules/cache-storage/servi
 import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
 import { isCachedAppEventTrigger } from 'src/engine/core-modules/workflow/utils/cached-workflow-automated-trigger.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
-import { WORKFLOW_APP_EVENT_RUN_CLAIM_TTL_MS } from 'src/modules/workflow/workflow-trigger/automated-trigger/constants/workflow-app-event-run-claim-ttl-ms.const';
+import { WORKFLOW_APP_EVENT_RUN_CLAIM_TTL_MS } from 'src/modules/workflow/workflow-trigger/automated-trigger/constants/workflow-app-event-run-claim-ttl-ms.constant';
 import { WorkflowTriggerDispatchWorkspaceService } from 'src/modules/workflow/workflow-trigger/workspace-services/workflow-trigger-dispatch.workspace-service';
 
 @Injectable()

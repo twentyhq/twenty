@@ -20,7 +20,7 @@ import { useAppEventsForWorkflowTrigger } from '@/workflow/workflow-trigger/hook
 import { useUpdateTrigger } from '@/workflow/workflow-trigger/hooks/useUpdateTrigger';
 import { buildAppEventWorkflowTrigger } from '@/workflow/workflow-trigger/utils/buildAppEventWorkflowTrigger';
 import { getTriggerDefaultDefinition } from '@/workflow/workflow-trigger/utils/getTriggerDefaultDefinition';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { TRIGGER_STEP_ID } from 'twenty-shared/workflow';
 import { ListItemButton } from 'twenty-ui/components/navigation';
 import { useIcons } from 'twenty-ui/icon/provider';
@@ -146,7 +146,7 @@ export const SidePanelWorkflowSelectTriggerTypeContent = () => {
         );
       })}
 
-      {appEvents.length > 0 && (
+      {isNonEmptyArray(appEvents) && (
         <>
           <SidePanelWorkflowSelectStepTitle>
             {t`Apps`}

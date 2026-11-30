@@ -178,10 +178,16 @@ describe('workflows triggered by an app event (e2e)', () => {
 
     const { id, occurredAt } = response.body.data.emitAppEvent;
 
+    const createdCoreWorkflowId = coreWorkflowId;
+
+    if (!isDefined(createdCoreWorkflowId)) {
+      throw new Error('The workflow was not created');
+    }
+
     let workflowRun: WorkflowRun | undefined;
 
     await expectEventually(async () => {
-      [workflowRun] = await findWorkflowRuns(coreWorkflowId as string);
+      [workflowRun] = await findWorkflowRuns(createdCoreWorkflowId);
 
       expect(workflowRun?.status).toBe('COMPLETED');
     });

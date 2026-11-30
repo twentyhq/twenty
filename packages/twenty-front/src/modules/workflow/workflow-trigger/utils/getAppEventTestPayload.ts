@@ -1,6 +1,24 @@
 import { generateFakeValue } from '@/workflow/workflow-variables/utils/generate/generateFakeValue';
 import { isString } from '@sniptt/guards';
-import { isBaseOutputSchemaV2 } from 'twenty-shared/workflow';
+import {
+  type BaseOutputSchemaV2,
+  isBaseOutputSchemaV2,
+} from 'twenty-shared/workflow';
+
+const buildFakeProperties = (
+  properties: BaseOutputSchemaV2[string] | undefined,
+): Record<string, unknown> => {
+  if (properties?.isLeaf !== false) {
+    return {};
+  }
+
+  return Object.fromEntries(
+    Object.entries(properties.value).map(([propertyName, node]) => [
+      propertyName,
+      node.isLeaf ? generateFakeValue(node.type) : null,
+    ]),
+  );
+};
 
 export const getAppEventTestPayload = (
   outputSchema: unknown,
@@ -13,14 +31,6 @@ export const getAppEventTestPayload = (
     id: 'test-occurrence',
     type: isString(type?.value) ? type.value : null,
     occurredAt: new Date().toISOString(),
-    properties:
-      properties?.isLeaf === false
-        ? Object.fromEntries(
-            Object.entries(properties.value).map(([propertyName, node]) => [
-              propertyName,
-              node.isLeaf ? generateFakeValue(node.type) : null,
-            ]),
-          )
-        : {},
+    properties: buildFakeProperties(properties),
   };
 };
