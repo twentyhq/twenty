@@ -29,30 +29,32 @@ export const NavigationDrawerModeTransitionEffect = ({
   const { i18n } = useLingui();
   const shouldReduceMotion = useReducedMotion();
 
-  const activeTabKey = `${activeNavigationDrawerTab}:${activeNavigationMenuTabId}`;
-  const activeTabPosition = getNavigationDrawerTransitionPosition({
-    activeNavigationDrawerTab,
-    activeNavigationMenuTabId,
-    navigationMenuTabIds: navigationMenuTabs.map((tab) => tab.id),
-  });
+  const navigationMenuTabIds = navigationMenuTabs.map((tab) => tab.id);
+  const activeTab = { activeNavigationDrawerTab, activeNavigationMenuTabId };
 
-  const [previousTab, setPreviousTab] = useState({
-    key: activeTabKey,
-    position: activeTabPosition,
-  });
+  const [previousTab, setPreviousTab] = useState(activeTab);
   const [modeTransition, setModeTransition] = useState<{
     direction: NavigationDrawerModeTransitionDirection;
   } | null>(null);
 
-  if (activeTabKey !== previousTab.key) {
-    setPreviousTab({ key: activeTabKey, position: activeTabPosition });
+  if (
+    activeNavigationDrawerTab !== previousTab.activeNavigationDrawerTab ||
+    activeNavigationMenuTabId !== previousTab.activeNavigationMenuTabId
+  ) {
+    setPreviousTab(activeTab);
     setModeTransition(
       shouldReduceMotion
         ? null
         : {
             direction: getNavigationDrawerModeTransitionDirection({
-              previousPosition: previousTab.position,
-              nextPosition: activeTabPosition,
+              previousPosition: getNavigationDrawerTransitionPosition({
+                ...previousTab,
+                navigationMenuTabIds,
+              }),
+              nextPosition: getNavigationDrawerTransitionPosition({
+                ...activeTab,
+                navigationMenuTabIds,
+              }),
               textDirection: getLocaleTextDirection(i18n.locale),
             }),
           },
