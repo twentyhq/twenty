@@ -66,6 +66,7 @@ export const AiChatApprovalEmailReview = ({
         <ComposerFieldRow label={t`Subject`} hasDivider={false}>
           <Input
             variant="plain"
+            hasFocusRing={false}
             aria-label={t`Subject`}
             placeholder={t`Subject`}
             value={draft.subject}
