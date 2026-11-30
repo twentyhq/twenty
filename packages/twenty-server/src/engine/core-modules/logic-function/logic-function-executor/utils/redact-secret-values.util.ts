@@ -1,7 +1,5 @@
-import {
-  MIN_REDACTED_SECRET_VALUE_LENGTH,
-  REDACTED_SECRET_VALUE,
-} from 'src/engine/core-modules/logic-function/logic-function-executor/constants/redacted-secret-value.constant';
+import { MIN_REDACTED_SECRET_VALUE_LENGTH } from 'src/engine/core-modules/logic-function/logic-function-executor/constants/min-redacted-secret-value-length.constant';
+import { REDACTED_SECRET_VALUE } from 'src/engine/core-modules/logic-function/logic-function-executor/constants/redacted-secret-value.constant';
 
 export const redactSecretValues = ({
   text,
