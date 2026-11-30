@@ -47,9 +47,11 @@ export const SidePanelWorkflowSelectTriggerTypeContent = () => {
 
   const selectTrigger = async ({
     trigger,
+    displayName,
     icon,
   }: {
     trigger: WorkflowTrigger;
+    displayName: string;
     icon: string;
   }) => {
     let updatedTrigger = trigger;
@@ -69,7 +71,7 @@ export const SidePanelWorkflowSelectTriggerTypeContent = () => {
     openWorkflowEditStepInSidePanel({
       workflowId,
       title: getWorkflowStepDisplayName({
-        name: updatedTrigger.name ?? APP_EVENT_TRIGGER.defaultLabel,
+        name: displayName,
         type: updatedTrigger.type,
       }),
       icon: getIcon(icon),
@@ -86,32 +88,16 @@ export const SidePanelWorkflowSelectTriggerTypeContent = () => {
     defaultLabel: string;
     icon: string;
   }) => {
-    return async () => {
-      let updatedTrigger: WorkflowTrigger | null = getTriggerDefaultDefinition({
-        defaultLabel,
-        type,
-        activeNonSystemObjectMetadataItems,
+    return () =>
+      selectTrigger({
+        trigger: getTriggerDefaultDefinition({
+          defaultLabel,
+          type,
+          activeNonSystemObjectMetadataItems,
+        }),
+        displayName: defaultLabel,
+        icon,
       });
-
-      if (isDefined(flow.trigger)) {
-        updatedTrigger = {
-          ...updatedTrigger,
-          position: flow.trigger.position,
-          nextStepIds: flow.trigger.nextStepIds,
-        };
-      }
-
-      await updateTriggerNow(updatedTrigger);
-
-      setWorkflowSelectedNode(TRIGGER_STEP_ID);
-
-      openWorkflowEditStepInSidePanel({
-        workflowId,
-        title: getWorkflowStepDisplayName({ name: defaultLabel, type }),
-        icon: getIcon(icon),
-        stepId: TRIGGER_STEP_ID,
-      });
-    };
   };
 
   return (
@@ -175,6 +161,7 @@ export const SidePanelWorkflowSelectTriggerTypeContent = () => {
               onClick={() =>
                 selectTrigger({
                   trigger: buildAppEventWorkflowTrigger(appEvent),
+                  displayName: appEvent.label,
                   icon: APP_EVENT_TRIGGER.icon,
                 })
               }

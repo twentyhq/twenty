@@ -326,7 +326,7 @@ export class WorkflowSchemaWorkspaceService {
       return {};
     }
 
-    return buildAppEventTriggerOutputSchema(flatEventMetadata.schema);
+    return buildAppEventTriggerOutputSchema(flatEventMetadata);
   }
 
   private async getLogicFunctionDeclaredOutputSchema({

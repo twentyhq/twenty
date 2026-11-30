@@ -1,4 +1,5 @@
-import { isValidUuid } from 'twenty-shared/utils';
+import { isString } from '@sniptt/guards';
+import { isPlainObject, isValidUuid } from 'twenty-shared/utils';
 import { msg } from '@lingui/core/macro';
 
 import {
@@ -119,9 +120,15 @@ function assertTriggerSettingsAreValid(
   }
 }
 
-// oxlint-disable-next-line typescript/no-explicit-any
-function assertAppEventTriggerSettingsAreValid(settings: any) {
-  if (!isValidUuid(settings?.eventUniversalIdentifier ?? '')) {
+function assertAppEventTriggerSettingsAreValid(settings: unknown) {
+  const eventUniversalIdentifier = isPlainObject(settings)
+    ? settings.eventUniversalIdentifier
+    : undefined;
+
+  if (
+    !isString(eventUniversalIdentifier) ||
+    !isValidUuid(eventUniversalIdentifier)
+  ) {
     throw new WorkflowTriggerException(
       'No event for app event trigger',
       WorkflowTriggerExceptionCode.INVALID_WORKFLOW_TRIGGER,

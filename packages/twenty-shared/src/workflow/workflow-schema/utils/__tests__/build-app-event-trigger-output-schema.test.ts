@@ -3,18 +3,27 @@ import { buildAppEventTriggerOutputSchema } from '@/workflow/workflow-schema/uti
 describe('buildAppEventTriggerOutputSchema', () => {
   it('should expose the occurrence fields and one leaf per property', () => {
     const outputSchema = buildAppEventTriggerOutputSchema({
-      properties: {
-        conversationId: {
-          type: 'record',
-          objectUniversalIdentifier: 'a0b1c2d3-e4f5-4a6b-8c7d-9e0f1a2b3c4d',
+      name: 'messageAdded',
+      schema: {
+        properties: {
+          conversationId: {
+            type: 'record',
+            objectUniversalIdentifier: 'a0b1c2d3-e4f5-4a6b-8c7d-9e0f1a2b3c4d',
+          },
+          text: { type: 'string', label: 'Text' },
+          attempts: { type: 'integer' },
+          isInternal: { type: 'boolean' },
+          metadata: {},
         },
-        text: { type: 'string', label: 'Text' },
-        attempts: { type: 'integer' },
-        isInternal: { type: 'boolean' },
-        metadata: {},
       },
     });
 
+    expect(outputSchema.type).toEqual({
+      isLeaf: true,
+      type: 'string',
+      label: 'Event',
+      value: 'messageAdded',
+    });
     expect(Object.keys(outputSchema)).toEqual([
       'id',
       'type',

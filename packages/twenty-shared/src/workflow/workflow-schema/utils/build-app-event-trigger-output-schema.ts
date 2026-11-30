@@ -20,19 +20,26 @@ const toLeafType = (type: InputJsonSchema['type']): LeafType => {
   }
 };
 
-const buildLeaf = (label: string, type: LeafType): Leaf => ({
+const buildLeaf = (
+  label: string,
+  type: LeafType,
+  value: string | null = null,
+): Leaf => ({
   isLeaf: true,
   type,
   label,
-  value: null,
+  value,
 });
 
-// Mirrors the occurrence an app event run receives, so steps read {{trigger.properties.x}}
-export const buildAppEventTriggerOutputSchema = (
-  schema: Pick<InputJsonSchema, 'properties'>,
-): BaseOutputSchemaV2 => ({
+export const buildAppEventTriggerOutputSchema = ({
+  name,
+  schema,
+}: {
+  name: string;
+  schema: Pick<InputJsonSchema, 'properties'>;
+}): BaseOutputSchemaV2 => ({
   id: buildLeaf('Id', 'string'),
-  type: buildLeaf('Event', 'string'),
+  type: buildLeaf('Event', 'string', name),
   occurredAt: buildLeaf('Occurred at', 'string'),
   properties: {
     isLeaf: false,
