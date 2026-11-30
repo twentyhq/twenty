@@ -1,6 +1,4 @@
-import { type LAZY_LOADED_METADATA_RELATIONS } from '@/metadata-store/constants/LazyLoadedMetadataRelations';
-import { type LazyLoadedMetadataParentKey } from '@/metadata-store/types/LazyLoadedMetadataParentKey';
+import { type LAZY_LOADED_METADATA_RELATION_NAMES } from '@/metadata-store/constants/LazyLoadedMetadataRelationNames';
 
-export type LazyLoadedMetadataRelation<
-  TParentKey extends LazyLoadedMetadataParentKey,
-> = (typeof LAZY_LOADED_METADATA_RELATIONS)[TParentKey][number];
+export type LazyLoadedMetadataRelation =
+  (typeof LAZY_LOADED_METADATA_RELATION_NAMES)[number];

@@ -1,4 +1,3 @@
-import { LAZY_LOADED_METADATA_RELATIONS } from '@/metadata-store/constants/LazyLoadedMetadataRelations';
 import { useMetadataStoreRelationLoading } from '@/metadata-store/hooks/useMetadataStoreRelationLoading';
 import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
@@ -24,8 +23,8 @@ export const useInitializeRecordTableWidgetViewDrafts = () => {
   );
 
   const views = useAtomStateValue(viewsSelector);
-  const { areRelationsLoaded: areObjectRelationsLoaded } =
-    useMetadataStoreRelationLoading('objectMetadataItems');
+  const { isRelationLoaded: areObjectViewsLoaded } =
+    useMetadataStoreRelationLoading('views');
 
   useEnsureObjectViewsLoaded(
     getWidgetViewObjectMetadataIds({
@@ -57,10 +56,7 @@ export const useInitializeRecordTableWidgetViewDrafts = () => {
         widgets: pageLayoutDraft.tabs.flatMap((tab) => tab.widgets),
         existingSnapshotsByWidgetId: store.get(recordTableWidgetViewDraftState),
         views: views.filter((view) =>
-          areObjectRelationsLoaded({
-            id: view.objectMetadataId,
-            relations: LAZY_LOADED_METADATA_RELATIONS.objectMetadataItems,
-          }),
+          areObjectViewsLoaded(view.objectMetadataId),
         ),
       });
 
@@ -81,7 +77,7 @@ export const useInitializeRecordTableWidgetViewDrafts = () => {
     isPageLayoutInEditMode,
     pageLayoutDraft,
     views,
-    areObjectRelationsLoaded,
+    areObjectViewsLoaded,
     recordTableWidgetViewDraftState,
     recordTableWidgetViewPersistedState,
     store,

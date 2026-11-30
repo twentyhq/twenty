@@ -1,9 +1,8 @@
 import { VIEW_METADATA_ENTITY_KEYS } from '@/metadata-store/constants/ViewMetadataEntityKeys';
 import { FIND_MINIMAL_METADATA } from '@/metadata-store/graphql/queries/findMinimalMetadata';
-import { useLoadObjectViews } from '@/metadata-store/hooks/useLoadObjectViews';
+import { useLoadMetadataRelations } from '@/metadata-store/hooks/useLoadMetadataRelations';
 import { useReplaceViewsDraft } from '@/metadata-store/hooks/useReplaceViewsDraft';
 import { useUpdateMetadataStoreDraft } from '@/metadata-store/hooks/useUpdateMetadataStoreDraft';
-import { useUpdateMetadataStoreRelationLoading } from '@/metadata-store/hooks/useUpdateMetadataStoreRelationLoading';
 import {
   ALL_METADATA_ENTITY_KEYS,
   metadataStoreState,
@@ -23,9 +22,8 @@ export const useLoadMinimalMetadata = () => {
   const client = useApolloClient();
   const store = useStore();
   const { applyChanges } = useUpdateMetadataStoreDraft();
-  const { pruneRelationLoading } = useUpdateMetadataStoreRelationLoading();
   const { replaceViewsDraft } = useReplaceViewsDraft();
-  const { reloadObjectViews } = useLoadObjectViews();
+  const { reloadStaleRelations } = useLoadMetadataRelations();
 
   const loadMinimalMetadata = useCallback(async () => {
     const result = await client.query<FindMinimalMetadataQuery>({
@@ -128,28 +126,12 @@ export const useLoadMinimalMetadata = () => {
       });
 
       applyChanges();
-
-      pruneRelationLoading({
-        metadataEntityKey: 'objectMetadataItems',
-        idsToKeep: new Set(
-          objectMetadataItems.map(
-            (objectMetadataItem) => objectMetadataItem.id,
-          ),
-        ),
-      });
-
-      reloadObjectViews();
     }
 
+    reloadStaleRelations(staleEntityKeys);
+
     return { staleEntityKeys };
-  }, [
-    client,
-    store,
-    applyChanges,
-    replaceViewsDraft,
-    reloadObjectViews,
-    pruneRelationLoading,
-  ]);
+  }, [client, store, applyChanges, replaceViewsDraft, reloadStaleRelations]);
 
   return { loadMinimalMetadata };
 };

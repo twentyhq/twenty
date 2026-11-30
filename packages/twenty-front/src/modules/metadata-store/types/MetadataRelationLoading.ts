@@ -1,5 +1,5 @@
-import { type MetadataEntityKey } from '@/metadata-store/states/metadataStoreState';
+import { type LazyLoadedMetadataRelation } from '@/metadata-store/types/LazyLoadedMetadataRelation';
 
 export type MetadataRelationLoading = Partial<
-  Record<string, Partial<Record<MetadataEntityKey, boolean>>>
+  Record<string, Partial<Record<LazyLoadedMetadataRelation, boolean>>>
 >;

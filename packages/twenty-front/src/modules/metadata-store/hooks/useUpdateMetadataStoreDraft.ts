@@ -1,4 +1,4 @@
-import { LAZY_LOADED_METADATA_PARENT_KEYS } from '@/metadata-store/constants/LazyLoadedMetadataParentKeys';
+import { LAZY_LOADED_METADATA_RELATIONS } from '@/metadata-store/constants/LazyLoadedMetadataRelations';
 import { isMinimalMetadataReadyState } from '@/metadata-store/states/isMinimalMetadataReadyState';
 import { metadataStoreRelationLoadingState } from '@/metadata-store/states/metadataStoreRelationLoadingState';
 import {
@@ -28,8 +28,13 @@ export const resetMetadataStore = (store: JotaiStore) => {
     store.set(metadataStoreState.atomFamily(key), EMPTY_ENTRY);
   }
 
-  for (const key of LAZY_LOADED_METADATA_PARENT_KEYS) {
-    store.set(metadataStoreRelationLoadingState.atomFamily(key), {});
+  for (const { parentMetadataEntityKey } of Object.values(
+    LAZY_LOADED_METADATA_RELATIONS,
+  )) {
+    store.set(
+      metadataStoreRelationLoadingState.atomFamily(parentMetadataEntityKey),
+      {},
+    );
   }
 
   store.set(isMinimalMetadataReadyState.atom, false);

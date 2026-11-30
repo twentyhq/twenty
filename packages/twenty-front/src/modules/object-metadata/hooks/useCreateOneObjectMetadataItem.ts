@@ -8,7 +8,7 @@ import {
 
 import { useMetadataErrorHandler } from '@/metadata-error-handler/hooks/useMetadataErrorHandler';
 import { useInvalidateMetadataStore } from '@/metadata-store/hooks/useInvalidateMetadataStore';
-import { useLoadObjectViews } from '@/metadata-store/hooks/useLoadObjectViews';
+import { useLoadMetadataRelations } from '@/metadata-store/hooks/useLoadMetadataRelations';
 import { useUpdateMetadataStoreDraft } from '@/metadata-store/hooks/useUpdateMetadataStoreDraft';
 import { type FlatFieldMetadataItem } from '@/metadata-store/types/FlatFieldMetadataItem';
 import { type FlatObjectMetadataItem } from '@/metadata-store/types/FlatObjectMetadataItem';
@@ -32,7 +32,7 @@ export const useCreateOneObjectMetadataItem = () => {
   const { addToDraft, replaceDraft, applyChanges } =
     useUpdateMetadataStoreDraft();
   const { invalidateMetadataStore } = useInvalidateMetadataStore();
-  const { loadObjectViews } = useLoadObjectViews();
+  const { loadRelation } = useLoadMetadataRelations();
   const { loadCurrentUser } = useLoadCurrentUser();
 
   const createOneObjectMetadataItem = async (
@@ -77,7 +77,7 @@ export const useCreateOneObjectMetadataItem = () => {
         applyChanges();
 
         const [, navItemsResult, commandMenuItemsResult] = await Promise.all([
-          loadObjectViews(createdObject.id),
+          loadRelation({ relation: 'views', parentId: createdObject.id }),
           client.query({
             query: FindManyNavigationMenuItemsDocument,
             fetchPolicy: 'network-only',

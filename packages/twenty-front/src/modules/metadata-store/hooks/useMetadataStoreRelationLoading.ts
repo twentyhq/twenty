@@ -1,35 +1,27 @@
+import { LAZY_LOADED_METADATA_RELATIONS } from '@/metadata-store/constants/LazyLoadedMetadataRelations';
 import { metadataStoreRelationLoadingState } from '@/metadata-store/states/metadataStoreRelationLoadingState';
-import { type LazyLoadedMetadataParentKey } from '@/metadata-store/types/LazyLoadedMetadataParentKey';
 import { type LazyLoadedMetadataRelation } from '@/metadata-store/types/LazyLoadedMetadataRelation';
-import { areMetadataRelationsLoaded } from '@/metadata-store/utils/areMetadataRelationsLoaded';
+import { isMetadataRelationLoaded } from '@/metadata-store/utils/isMetadataRelationLoaded';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useCallback } from 'react';
 
-export const useMetadataStoreRelationLoading = <
-  TParentKey extends LazyLoadedMetadataParentKey,
->(
-  metadataEntityKey: TParentKey,
+export const useMetadataStoreRelationLoading = (
+  relation: LazyLoadedMetadataRelation,
 ) => {
   const metadataStoreRelationLoading = useAtomFamilyStateValue(
     metadataStoreRelationLoadingState,
-    metadataEntityKey,
+    LAZY_LOADED_METADATA_RELATIONS[relation].parentMetadataEntityKey,
   );
 
-  const areRelationsLoaded = useCallback(
-    ({
-      id,
-      relations,
-    }: {
-      id: string;
-      relations: readonly LazyLoadedMetadataRelation<TParentKey>[];
-    }) =>
-      areMetadataRelationsLoaded({
+  const isRelationLoaded = useCallback(
+    (parentId: string) =>
+      isMetadataRelationLoaded({
         relationLoading: metadataStoreRelationLoading,
-        id,
-        relations,
+        relation,
+        parentId,
       }),
-    [metadataStoreRelationLoading],
+    [metadataStoreRelationLoading, relation],
   );
 
-  return { areRelationsLoaded };
+  return { isRelationLoaded };
 };

@@ -1,9 +1,9 @@
+import { LAZY_LOADED_METADATA_RELATIONS } from '@/metadata-store/constants/LazyLoadedMetadataRelations';
 import { metadataStoreRelationLoadingState } from '@/metadata-store/states/metadataStoreRelationLoadingState';
-import { type LazyLoadedMetadataParentKey } from '@/metadata-store/types/LazyLoadedMetadataParentKey';
 import { type LazyLoadedMetadataRelation } from '@/metadata-store/types/LazyLoadedMetadataRelation';
 import { type MetadataRelationLoading } from '@/metadata-store/types/MetadataRelationLoading';
-import { markMetadataRelationsAsLoaded } from '@/metadata-store/utils/markMetadataRelationsAsLoaded';
-import { pruneMetadataRelationLoading } from '@/metadata-store/utils/pruneMetadataRelationLoading';
+import { markMetadataRelationAsLoaded } from '@/metadata-store/utils/markMetadataRelationAsLoaded';
+import { unloadMetadataRelation } from '@/metadata-store/utils/unloadMetadataRelation';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
 
@@ -12,16 +12,17 @@ export const useUpdateMetadataStoreRelationLoading = () => {
 
   const updateRelationLoading = useCallback(
     ({
-      metadataEntityKey,
+      relation,
       update,
     }: {
-      metadataEntityKey: LazyLoadedMetadataParentKey;
+      relation: LazyLoadedMetadataRelation;
       update: (
         relationLoading: MetadataRelationLoading,
       ) => MetadataRelationLoading;
     }) => {
-      const relationLoadingAtom =
-        metadataStoreRelationLoadingState.atomFamily(metadataEntityKey);
+      const relationLoadingAtom = metadataStoreRelationLoadingState.atomFamily(
+        LAZY_LOADED_METADATA_RELATIONS[relation].parentMetadataEntityKey,
+      );
       const relationLoading = store.get(relationLoadingAtom);
       const updatedRelationLoading = update(relationLoading);
 
@@ -32,39 +33,45 @@ export const useUpdateMetadataStoreRelationLoading = () => {
     [store],
   );
 
-  const markRelationsAsLoaded = useCallback(
-    <TParentKey extends LazyLoadedMetadataParentKey>({
-      metadataEntityKey,
-      ids,
-      relations,
-    }: {
-      metadataEntityKey: TParentKey;
-      ids: string[];
-      relations: readonly LazyLoadedMetadataRelation<TParentKey>[];
-    }) =>
-      updateRelationLoading({
-        metadataEntityKey,
-        update: (relationLoading) =>
-          markMetadataRelationsAsLoaded({ relationLoading, ids, relations }),
-      }),
-    [updateRelationLoading],
-  );
-
-  const pruneRelationLoading = useCallback(
+  const markRelationAsLoaded = useCallback(
     ({
-      metadataEntityKey,
-      idsToKeep,
+      relation,
+      parentIds,
     }: {
-      metadataEntityKey: LazyLoadedMetadataParentKey;
-      idsToKeep: Set<string>;
+      relation: LazyLoadedMetadataRelation;
+      parentIds: string[];
     }) =>
       updateRelationLoading({
-        metadataEntityKey,
+        relation,
         update: (relationLoading) =>
-          pruneMetadataRelationLoading({ relationLoading, idsToKeep }),
+          markMetadataRelationAsLoaded({
+            relationLoading,
+            relation,
+            parentIds,
+          }),
       }),
     [updateRelationLoading],
   );
 
-  return { markRelationsAsLoaded, pruneRelationLoading };
+  const unloadRelation = useCallback(
+    ({
+      relation,
+      parentIdsToKeep,
+    }: {
+      relation: LazyLoadedMetadataRelation;
+      parentIdsToKeep: Set<string>;
+    }) =>
+      updateRelationLoading({
+        relation,
+        update: (relationLoading) =>
+          unloadMetadataRelation({
+            relationLoading,
+            relation,
+            parentIdsToKeep,
+          }),
+      }),
+    [updateRelationLoading],
+  );
+
+  return { markRelationAsLoaded, unloadRelation };
 };
