@@ -3,6 +3,7 @@ import { useCallback } from 'react';
 import { useEnrichHeadlessCommandContextApiWithWorkflowVersionTriggerInformation } from '@/command-menu-item/engine-command/hooks/useEnrichHeadlessCommandContextApiWithWorkflowVersionTriggerInformation';
 import { headlessCommandContextApisState } from '@/command-menu-item/engine-command/states/headlessCommandContextApisState';
 import { buildHeadlessCommandContextApi } from '@/command-menu-item/engine-command/utils/buildHeadlessCommandContextApi';
+import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { useStore } from 'jotai';
 import { isDefined } from 'twenty-shared/utils';
 import {
@@ -23,6 +24,7 @@ type MountCommandParams = {
   navigationTargetObjectMetadataId?: string | null;
   creationTargetObjectMetadataId?: string;
   isInSidePanel?: boolean;
+  commandMenuSelectedRecords?: ObjectRecord[];
 };
 
 export const useMountCommand = () => {
@@ -45,6 +47,7 @@ export const useMountCommand = () => {
       navigationTargetObjectMetadataId,
       creationTargetObjectMetadataId,
       isInSidePanel,
+      commandMenuSelectedRecords,
     }: MountCommandParams) => {
       const headlessEngineCommandContextApi = buildHeadlessCommandContextApi({
         store,
@@ -54,6 +57,7 @@ export const useMountCommand = () => {
         navigationTargetObjectMetadataId,
         creationTargetObjectMetadataId,
         isInSidePanel,
+        commandMenuSelectedRecords,
       });
 
       const commandState = isDefined(frontComponentId)

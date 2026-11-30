@@ -11,6 +11,7 @@ import { computeContextStoreGraphqlFilterFromStore } from '@/context-store/utils
 import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
+import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/utils/getRecordIndexIdFromObjectNamePluralAndViewId';
 import { isDefined } from 'twenty-shared/utils';
 import {
@@ -26,6 +27,7 @@ export const buildHeadlessCommandContextApi = ({
   navigationTargetObjectMetadataId,
   creationTargetObjectMetadataId,
   isInSidePanel,
+  commandMenuSelectedRecords,
 }: {
   store: Store;
   contextStoreInstanceId: string;
@@ -34,6 +36,7 @@ export const buildHeadlessCommandContextApi = ({
   navigationTargetObjectMetadataId?: string | null;
   creationTargetObjectMetadataId?: string;
   isInSidePanel?: boolean;
+  commandMenuSelectedRecords?: ObjectRecord[];
 }): HeadlessEngineCommandContextApi => {
   const objectMetadataItemId = store.get(
     contextStoreCurrentObjectMetadataItemIdComponentState.atomFamily({
@@ -109,5 +112,6 @@ export const buildHeadlessCommandContextApi = ({
     navigationTargetObjectMetadataId: navigationTargetObjectMetadataId ?? null,
     creationTargetObjectMetadataId,
     isInSidePanel: isInSidePanel ?? false,
+    commandMenuSelectedRecords,
   };
 };

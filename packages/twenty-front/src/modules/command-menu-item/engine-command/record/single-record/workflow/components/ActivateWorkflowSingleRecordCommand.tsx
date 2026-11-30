@@ -4,15 +4,16 @@ import { getWorkflowVisualizerComponentInstanceId } from '@/workflow/utils/getWo
 import { useHeadlessCommandContextApi } from '@/command-menu-item/engine-command/hooks/useHeadlessCommandContextApi';
 import { useActivateWorkflowVersion } from '@/workflow/hooks/useActivateWorkflowVersion';
 import { useWorkflowWithCurrentVersion } from '@/workflow/hooks/useWorkflowWithCurrentVersion';
-import { getCoreWorkflowReadOnlyVersionIdOnScreen } from '@/object-core/workflows/utils/getCoreWorkflowReadOnlyVersionIdOnScreen';
-import { useLocation } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 
 export const ActivateWorkflowSingleRecordCommand = () => {
-  const { selectedRecords } = useHeadlessCommandContextApi();
-  const { pathname, search } = useLocation();
+  const { selectedRecords, commandMenuSelectedRecords } =
+    useHeadlessCommandContextApi();
   const recordId = selectedRecords[0]?.id;
+  const versionIdOnScreen = commandMenuSelectedRecords?.find(
+    (record) => record.id === recordId,
+  )?.currentVersion?.id;
   const { savePendingWorkflowFlow } = useSavePendingWorkflowFlow(
     getWorkflowVisualizerComponentInstanceId({ recordId: recordId ?? '' }),
   );
@@ -33,16 +34,11 @@ export const ActivateWorkflowSingleRecordCommand = () => {
       return;
     }
 
-    const readOnlyVersionIdOnScreen = getCoreWorkflowReadOnlyVersionIdOnScreen({
-      pathname,
-      search,
-      coreWorkflowId: recordId,
-    });
-
-    if (isDefined(readOnlyVersionIdOnScreen)) {
-      return activateWorkflowVersion({
-        workflowVersionId: readOnlyVersionIdOnScreen,
-      });
+    if (
+      isDefined(versionIdOnScreen) &&
+      versionIdOnScreen !== workflowWithCurrentVersion.currentVersion.id
+    ) {
+      return activateWorkflowVersion({ workflowVersionId: versionIdOnScreen });
     }
 
     const { isSaved, savedDraftFlow } = await savePendingWorkflowFlow();

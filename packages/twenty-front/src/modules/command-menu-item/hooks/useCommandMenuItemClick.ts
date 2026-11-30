@@ -107,6 +107,7 @@ export const useCommandMenuItemClick = ({
         navigationTargetObjectMetadataId: item.navigationTargetObjectMetadataId,
         creationTargetObjectMetadataId: item.creationTargetObjectMetadataId,
         isInSidePanel: commandMenuContextApi.isInSidePanel,
+        commandMenuSelectedRecords: commandMenuContextApi.selectedRecords,
       });
 
       return;

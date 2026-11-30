@@ -23,6 +23,7 @@ export type HeadlessEngineCommandContextApi = {
   hasAnySoftDeleteFilterOnView?: boolean;
   targetedRecordsRule: ContextStoreTargetedRecordsRule;
   selectedRecords: ObjectRecord[];
+  commandMenuSelectedRecords?: ObjectRecord[];
   graphqlFilter: Nullable<RecordGqlOperationFilter>;
   payload: Nullable<CommandMenuItemPayload>;
   navigationTargetObjectMetadataId: Nullable<string>;
