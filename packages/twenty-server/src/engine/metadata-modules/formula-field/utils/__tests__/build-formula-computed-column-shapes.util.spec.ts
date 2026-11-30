@@ -1,3 +1,8 @@
+import { FieldMetadataType } from 'twenty-shared/types';
+
+import { addAllFlatEntitiesToFlatEntityMaps } from 'src/engine/core-modules/application/application-manifest/utils/__tests__/add-all-flat-entities-to-flat-entity-maps.test-util';
+import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
+import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
 import {
   FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK,
   FORMULA_FLAT_OBJECT_METADATA_MAPS_MOCK,
@@ -94,5 +99,61 @@ describe('buildFormulaComputedColumnShapes', () => {
     expect(computedColumnShapes.map(({ columnName }) => columnName)).toEqual([
       'shout',
     ]);
+  });
+
+  it('should compute a stored formula reading another one of the same record in a later pass', () => {
+    const doubledCountFlatFieldMetadata = getFlatFieldMetadataMock({
+      id: 'supplier-doubled-count',
+      universalIdentifier: 'supplier-doubled-count-uid',
+      name: 'doubledCount',
+      type: FieldMetadataType.NUMBER,
+      objectMetadataId: FORMULA_SUPPLIER_FLAT_OBJECT_METADATA_MOCK.id,
+      objectMetadataUniversalIdentifier:
+        FORMULA_SUPPLIER_FLAT_OBJECT_METADATA_MOCK.universalIdentifier,
+      formula: {
+        tree: {
+          type: 'ARITHMETIC',
+          operator: 'MULTIPLY',
+          left: {
+            type: 'FIELD',
+            fieldUniversalIdentifier: 'supplier-gadget-count-uid',
+          },
+          right: { type: 'LITERAL', value: 2 },
+        },
+        evaluation: 'STORED',
+      },
+    });
+    const supplierFlatObjectMetadata = {
+      ...FORMULA_SUPPLIER_FLAT_OBJECT_METADATA_MOCK,
+      fieldIds: [
+        ...FORMULA_SUPPLIER_FLAT_OBJECT_METADATA_MOCK.fieldIds,
+        doubledCountFlatFieldMetadata.id,
+      ],
+      fieldUniversalIdentifiers: [
+        ...FORMULA_SUPPLIER_FLAT_OBJECT_METADATA_MOCK.fieldUniversalIdentifiers,
+        doubledCountFlatFieldMetadata.universalIdentifier,
+      ],
+    };
+    const { storedComputedColumnPasses } = buildFormulaComputedColumnShapes({
+      flatObjectMetadata: supplierFlatObjectMetadata,
+      flatObjectMetadataMaps: addAllFlatEntitiesToFlatEntityMaps({
+        flatEntities: [
+          supplierFlatObjectMetadata,
+          FORMULA_GADGET_FLAT_OBJECT_METADATA_MOCK,
+        ],
+        flatEntityMaps: createEmptyFlatEntityMaps(),
+      }),
+      flatFieldMetadataMaps: addAllFlatEntitiesToFlatEntityMaps({
+        flatEntities: [doubledCountFlatFieldMetadata],
+        flatEntityMaps: FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK,
+      }),
+      schemaName: 'workspace',
+    });
+
+    expect(
+      storedComputedColumnPasses.map(({ computedColumnShapes }) =>
+        computedColumnShapes.map(({ columnName }) => columnName),
+      ),
+    ).toEqual([['gadgetCount', 'stockValue'], ['doubledCount']]);
   });
 });

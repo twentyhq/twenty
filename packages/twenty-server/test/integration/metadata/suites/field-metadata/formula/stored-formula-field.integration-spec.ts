@@ -14,6 +14,8 @@ import { getFieldMetadataFormulaEvaluation } from 'twenty-shared/utils';
 
 import { STORED_FORMULA_FIELD_RECOMPUTE_DEBOUNCE_MS } from 'src/engine/core-modules/stored-formula-field/constants/stored-formula-field-recompute-debounce-ms.constant';
 import { type StoredFormulaFieldDirtyRecordService } from 'src/engine/core-modules/stored-formula-field/services/stored-formula-field-dirty-record.service';
+import { DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/database-event-action';
+import { type WorkspaceEventEmitter } from 'src/engine/workspace-event-emitter/workspace-event-emitter';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
 const SUPPLIER_NAME_SINGULAR = 'storedFormulaSupplier';
@@ -496,6 +498,93 @@ describe('Stored formula fields', () => {
 
     expect(await findSupplier(firstSupplierId)).toMatchObject({
       averagePrice: 1,
+    });
+  });
+
+  describe('in the write that changes the record', () => {
+    let supplierId: string;
+
+    const findUpdatedSupplierFields = (
+      emitEventSpy: jest.SpyInstance,
+    ): string[][] =>
+      emitEventSpy.mock.calls.flatMap(([databaseBatchEvent]) =>
+        databaseBatchEvent?.objectMetadataNameSingular ===
+          SUPPLIER_NAME_SINGULAR &&
+        databaseBatchEvent.action === DatabaseEventAction.UPDATED
+          ? databaseBatchEvent.events.map(
+              ({ properties }: { properties: { updatedFields: string[] } }) =>
+                properties.updatedFields,
+            )
+          : [],
+      );
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('should return the stored formulas of a created record', async () => {
+      const { createStoredFormulaSupplier } = await runGraphqlOperation({
+        query: `mutation { createStoredFormulaSupplier(data: { name: "Initech", weight: 4 }) { id weightedCount } }`,
+      });
+
+      expect(createStoredFormulaSupplier.weightedCount).toBe(0);
+
+      supplierId = createStoredFormulaSupplier.id;
+    });
+
+    it('should carry the stored formulas in the single event of an update', async () => {
+      await createGadget({ name: 'Gizmo', quantity: 1, supplierId });
+      await waitForAllJobsToFinish();
+
+      const emitEventSpy = jest.spyOn(
+        getAppProviderByClassName<WorkspaceEventEmitter>(
+          'WorkspaceEventEmitter',
+        ),
+        'emitDatabaseBatchEvent',
+      );
+      const { updateStoredFormulaSupplier } = await runGraphqlOperation({
+        query: `mutation UpdateSupplier($id: UUID!) {
+          updateStoredFormulaSupplier(id: $id, data: { weight: 5 }) { weightedCount }
+        }`,
+        variables: { id: supplierId },
+      });
+
+      expect(updateStoredFormulaSupplier.weightedCount).toBe(5);
+
+      await waitForAllJobsToFinish();
+
+      expect(findUpdatedSupplierFields(emitEventSpy)).toEqual([
+        expect.arrayContaining(['weight', 'weightedCount']),
+      ]);
+    });
+
+    it('should keep updatedAt when a related record makes the stored formulas change', async () => {
+      const readSupplier = async () => {
+        await waitForAllJobsToFinish();
+
+        return (
+          await runGraphqlOperation({
+            query: `query FindSupplier($id: UUID!) {
+              storedFormulaSupplier(filter: { id: { eq: $id } }) { updatedAt weightedCount }
+            }`,
+            variables: { id: supplierId },
+          })
+        ).storedFormulaSupplier;
+      };
+      const { updatedAt } = await readSupplier();
+      const emitEventSpy = jest.spyOn(
+        getAppProviderByClassName<WorkspaceEventEmitter>(
+          'WorkspaceEventEmitter',
+        ),
+        'emitDatabaseBatchEvent',
+      );
+
+      await createGadget({ name: 'Doohickey', quantity: 1, supplierId });
+
+      expect(await readSupplier()).toEqual({ updatedAt, weightedCount: 10 });
+      expect(findUpdatedSupplierFields(emitEventSpy)).toEqual([
+        expect.arrayContaining(['weightedCount']),
+      ]);
     });
   });
 });

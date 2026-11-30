@@ -21,7 +21,8 @@ export class StoredFormulaFieldRecordEventListener {
     private readonly storedFormulaFieldStaleRecordService: StoredFormulaFieldStaleRecordService,
   ) {}
 
-  // A new record has stored formulas that were never computed, and no record looks it up yet
+  // The write computed the record's own formulas: marking it only re-checks them against a concurrent write.
+  // No record looks a new one up yet.
   @OnDatabaseBatchEvent('*', DatabaseEventAction.CREATED)
   async handleRecordsCreated(batch: RecordEventBatch): Promise<void> {
     await this.markStaleRecordsDirty({
