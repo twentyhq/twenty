@@ -33,7 +33,10 @@ export const buildInboxRelationFlatFieldMetadataUpdates = ({
   flatFieldMetadataMaps,
   now,
 }: {
-  flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
+  flatFieldMetadataMaps: Pick<
+    FlatEntityMaps<FlatFieldMetadata>,
+    'byUniversalIdentifier'
+  >;
   now: string;
 }): FlatFieldMetadata[] =>
   Object.values(flatFieldMetadataMaps.byUniversalIdentifier)

@@ -8,7 +8,10 @@ export const buildInboxFlatObjectMetadataUpdates = ({
   flatObjectMetadataMaps,
   now,
 }: {
-  flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
+  flatObjectMetadataMaps: Pick<
+    FlatEntityMaps<FlatObjectMetadata>,
+    'byUniversalIdentifier'
+  >;
   now: string;
 }): FlatObjectMetadata[] =>
   Object.entries(INBOX_OBJECT_NAMES_BY_UNIVERSAL_IDENTIFIER).flatMap(
