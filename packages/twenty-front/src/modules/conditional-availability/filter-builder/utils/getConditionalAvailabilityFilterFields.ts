@@ -1,9 +1,9 @@
 import { type ConditionalAvailabilityFilterField } from '@/conditional-availability/filter-builder/types/ConditionalAvailabilityFilterField';
+import { getConditionalAvailabilityWorkspaceMemberOptions } from '@/conditional-availability/filter-builder/utils/getConditionalAvailabilityWorkspaceMemberOptions';
 import { type PartialWorkspaceMember } from '@/settings/roles/types/RoleWithPartialMembers';
-import { msg, t } from '@lingui/core/macro';
+import { t } from '@lingui/core/macro';
 import { isDefined } from 'twenty-shared/utils';
 import { IconPhone, IconUser, IconUserCircle } from 'twenty-ui/icon';
-import { Avatar } from 'twenty-ui/primitives/data-display';
 import { type Role } from '~/generated-metadata/graphql';
 
 export const getConditionalAvailabilityFilterFields = ({
@@ -11,7 +11,10 @@ export const getConditionalAvailabilityFilterFields = ({
   workspaceMembers,
 }: {
   roles: Pick<Role, 'canBeAssignedToUsers' | 'universalIdentifier' | 'label'>[];
-  workspaceMembers: Pick<PartialWorkspaceMember, 'id' | 'name' | 'avatarUrl'>[];
+  workspaceMembers: Pick<
+    PartialWorkspaceMember,
+    'id' | 'name' | 'userEmail' | 'avatarUrl'
+  >[];
 }): ConditionalAvailabilityFilterField[] => {
   const roleOptions = roles.flatMap((role) =>
     role.canBeAssignedToUsers && isDefined(role.universalIdentifier)
@@ -19,41 +22,31 @@ export const getConditionalAvailabilityFilterFields = ({
       : [],
   );
 
-  const workspaceMemberOptions = workspaceMembers.map((workspaceMember) => {
-    const label =
-      `${workspaceMember.name.firstName} ${workspaceMember.name.lastName}`.trim();
-
-    return {
-      value: workspaceMember.id,
-      label,
-      LeftComponent: (
-        <Avatar
-          shape="circle"
-          size="md"
-          name={label}
-          src={workspaceMember.avatarUrl}
-          colorSeed={workspaceMember.id}
-        />
-      ),
-    };
-  });
+  const workspaceMemberOptions =
+    getConditionalAvailabilityWorkspaceMemberOptions({ workspaceMembers });
 
   return [
     {
       key: 'currentRole',
-      label: msg`Role`,
+      variable: 'currentRole',
+      sectionLabel: t`Current user`,
+      label: t`Role`,
       Icon: IconUserCircle,
       options: roleOptions,
     },
     {
       key: 'currentWorkspaceMember',
-      label: msg`Workspace member`,
+      variable: 'currentWorkspaceMember',
+      sectionLabel: t`Current user`,
+      label: t`Workspace member`,
       Icon: IconUser,
       options: workspaceMemberOptions,
     },
     {
       key: 'device',
-      label: msg`Device`,
+      variable: 'device',
+      sectionLabel: t`Device`,
+      label: t`Device`,
       Icon: IconPhone,
       options: [
         { value: 'DESKTOP', label: t`Desktop` },

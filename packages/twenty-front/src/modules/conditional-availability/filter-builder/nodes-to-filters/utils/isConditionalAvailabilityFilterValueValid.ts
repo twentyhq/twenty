@@ -13,6 +13,7 @@ export const isConditionalAvailabilityFilterValueValid = ({
   switch (variable) {
     case 'currentRole':
     case 'currentWorkspaceMember':
+    case 'currentRecord':
       return isNonEmptyString(value);
     case 'device':
       return CONDITIONAL_EVALUATION_DEVICES.some((device) => device === value);
