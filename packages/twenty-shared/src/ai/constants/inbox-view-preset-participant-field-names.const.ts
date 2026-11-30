@@ -1,4 +1,4 @@
-export const INBOX_VIEW_PARTICIPANT_MEMBERSHIP_FIELD_NAMES = [
+export const INBOX_VIEW_PRESET_PARTICIPANT_FIELD_NAMES = [
   'archivedAt',
   'snoozedUntil',
   'isSubscribed',

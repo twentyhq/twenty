@@ -1,9 +1,7 @@
 import { inboxNamesByLegacyNameSelector } from '@/ai-chat/states/selectors/inboxNamesByLegacyNameSelector';
 import { useListenToObjectRecordOperationBrowserEvent } from '@/browser-event/hooks/useListenToObjectRecordOperationBrowserEvent';
 import { type ObjectRecordOperationBrowserEventDetail } from '@/browser-event/types/ObjectRecordOperationBrowserEventDetail';
-import { INBOX_VIEW_PARTICIPANT_MEMBERSHIP_FIELD_NAMES } from '@/inbox/constants/InboxViewParticipantMembershipFieldNames';
 import { INBOX_VIEW_REFETCH_DEBOUNCE_IN_MS } from '@/inbox/constants/InboxViewRefetchDebounceInMs';
-import { INBOX_VIEW_THREAD_MEMBERSHIP_FIELD_NAMES } from '@/inbox/constants/InboxViewThreadMembershipFieldNames';
 import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objectMetadataItemFamilySelector';
 import { useRefetchAggregateQueriesForObjectMetadataItem } from '@/object-record/hooks/useRefetchAggregateQueriesForObjectMetadataItem';
 import { useRefetchFindManyRecords } from '@/object-record/hooks/useRefetchFindManyRecords';
@@ -11,6 +9,10 @@ import { isObjectRecordOperationTouchingFields } from '@/object-record/utils/isO
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import {
+  INBOX_VIEW_PRESET_PARTICIPANT_FIELD_NAMES,
+  INBOX_VIEW_PRESET_THREAD_FIELD_NAMES,
+} from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 import { useDebouncedCallback } from 'use-debounce';
 
@@ -55,14 +57,14 @@ export const InboxViewLiveUpdateEffect = ({
 
   useListenToObjectRecordOperationBrowserEvent({
     onObjectRecordOperationBrowserEvent: refetchWhenTouching(
-      INBOX_VIEW_THREAD_MEMBERSHIP_FIELD_NAMES,
+      INBOX_VIEW_PRESET_THREAD_FIELD_NAMES,
     ),
     objectMetadataItemId: objectMetadataItem.id,
   });
 
   useListenToObjectRecordOperationBrowserEvent({
     onObjectRecordOperationBrowserEvent: refetchWhenTouching(
-      INBOX_VIEW_PARTICIPANT_MEMBERSHIP_FIELD_NAMES,
+      INBOX_VIEW_PRESET_PARTICIPANT_FIELD_NAMES,
     ),
     objectMetadataItemId: participantObjectMetadataItem?.id,
     enabled: isDefined(participantObjectMetadataItem),

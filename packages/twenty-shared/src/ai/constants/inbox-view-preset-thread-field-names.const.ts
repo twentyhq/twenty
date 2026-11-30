@@ -1,4 +1,4 @@
-export const INBOX_VIEW_THREAD_MEMBERSHIP_FIELD_NAMES = [
+export const INBOX_VIEW_PRESET_THREAD_FIELD_NAMES = [
   'lastActivityAt',
   'channelArchivedAt',
   'channelSnoozedUntil',
