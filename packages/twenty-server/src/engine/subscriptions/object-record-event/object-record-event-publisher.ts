@@ -92,6 +92,11 @@ export class ObjectRecordEventPublisher {
       string,
       Promise<WorkspaceAuthContext>
     >();
+    // A member's streams (one per tab) read the same events, so their formulas are read once
+    const subscriberEventsWithFormulas = new Map<
+      string,
+      Promise<ObjectRecordEvent[]>
+    >();
 
     for (const [streamChannelId, streamData] of streamsData) {
       if (!isDefined(streamData)) {
@@ -110,6 +115,7 @@ export class ObjectRecordEventPublisher {
         permissionsContext,
         workspaceMemberIdByUserId,
         subscriberAuthContexts,
+        subscriberEventsWithFormulas,
       });
     }
 
@@ -136,6 +142,7 @@ export class ObjectRecordEventPublisher {
     permissionsContext,
     workspaceMemberIdByUserId,
     subscriberAuthContexts,
+    subscriberEventsWithFormulas,
   }: {
     streamChannelId: string;
     streamData: EventStreamData;
@@ -143,6 +150,7 @@ export class ObjectRecordEventPublisher {
     permissionsContext: StreamPermissionsContext;
     workspaceMemberIdByUserId: Map<string, string>;
     subscriberAuthContexts: Map<string, Promise<WorkspaceAuthContext>>;
+    subscriberEventsWithFormulas: Map<string, Promise<ObjectRecordEvent[]>>;
   }): Promise<void> {
     const subscriberAuthContext: SerializableAuthContext = {
       ...streamData.authContext,
@@ -200,16 +208,31 @@ export class ObjectRecordEventPublisher {
       flatObjectMetadata: workspaceEventBatch.objectMetadata,
       flatFieldMetadataMaps: permissionsContext.flatFieldMetadataMaps,
     });
+    const subscriberKey = `${userWorkspaceId}:${applicationId ?? ''}`;
+    const shouldReadQueryTimeFormulas =
+      queryTimeFormulaFieldNames.length > 0 && readableEvents.length > 0;
+
+    if (
+      shouldReadQueryTimeFormulas &&
+      !subscriberEventsWithFormulas.has(subscriberKey)
+    ) {
+      subscriberEventsWithFormulas.set(
+        subscriberKey,
+        this.addQueryTimeFormulaValuesAsSubscriber({
+          events: readableEvents,
+          workspaceId: workspaceEventBatch.workspaceId,
+          objectMetadata: workspaceEventBatch.objectMetadata,
+          permissionsContext,
+          subscriberAuthContext: findSubscriberWorkspaceAuthContext(),
+        }),
+      );
+    }
+
     // Before matching, so a query filtering on a formula sees its value
-    const deliveredEvents =
-      queryTimeFormulaFieldNames.length > 0 && readableEvents.length > 0
-        ? await this.addQueryTimeFormulaValuesAsSubscriber({
-            events: readableEvents,
-            objectMetadata: workspaceEventBatch.objectMetadata,
-            permissionsContext,
-            subscriberAuthContext: findSubscriberWorkspaceAuthContext(),
-          })
-        : readableEvents;
+    const deliveredEvents = shouldReadQueryTimeFormulas
+      ? ((await subscriberEventsWithFormulas.get(subscriberKey)) ??
+        readableEvents)
+      : readableEvents;
 
     for (const event of deliveredEvents) {
       const { action } = parseEventNameOrThrow(workspaceEventBatch.name);
@@ -273,13 +296,15 @@ export class ObjectRecordEventPublisher {
 
   private async addQueryTimeFormulaValuesAsSubscriber({
     events,
+    workspaceId,
     objectMetadata,
     permissionsContext: { flatFieldMetadataMaps },
     subscriberAuthContext,
   }: {
     events: ObjectRecordEvent[];
+    workspaceId: string;
     objectMetadata: FlatObjectMetadata;
-    permissionsContext: StreamPermissionsContext;
+    permissionsContext: Pick<StreamPermissionsContext, 'flatFieldMetadataMaps'>;
     subscriberAuthContext: Promise<WorkspaceAuthContext>;
   }): Promise<ObjectRecordEvent[]> {
     try {
@@ -299,7 +324,7 @@ export class ObjectRecordEventPublisher {
       );
     } catch (error) {
       this.logger.warn(
-        `Failed to read query-time formulas for ${objectMetadata.nameSingular} subscription events, broadcasting without them: ${
+        `Failed to read query-time formulas for ${objectMetadata.nameSingular} subscription events in workspace ${workspaceId}, broadcasting without them: ${
           error instanceof Error ? error.message : String(error)
         }`,
         error instanceof Error ? error.stack : undefined,
@@ -550,8 +575,7 @@ export class ObjectRecordEventPublisher {
         ? [properties?.after, properties?.before].filter(isDefined)
         : [deliveredRecord];
 
-    // Only the record after the write carries query-time formulas: whether another one matched a filter
-    // reading them is unknown, so the event is delivered and a record that left the filter is not kept
+    // Only the record after the write carries formulas, so one that may have left a filter on them is delivered
     const isFilteringOnQueryTimeFormula = doesRecordFilterReadFieldNames({
       filter: queryFilter,
       fieldNames: queryTimeFormulaFieldNames,

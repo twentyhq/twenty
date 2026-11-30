@@ -1,6 +1,5 @@
 import { isPlainObject } from 'twenty-shared/utils';
 
-// A record filter nests field conditions under and / or / not, at any depth
 export const doesRecordFilterReadFieldNames = ({
   filter,
   fieldNames,

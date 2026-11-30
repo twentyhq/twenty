@@ -15,8 +15,7 @@ const findRecordAfter = (event: ObjectRecordEvent): ObjectRecord | undefined =>
     ? (event.properties.after as ObjectRecord)
     : undefined;
 
-// An event holds stored columns only: a query-time formula depends on who reads it, so the repository of
-// that reader computes it. Returns new events and leaves the given ones, which other consumers share, as they are.
+// A query-time formula depends on who reads it, so that reader's repository computes it; shared events stay untouched
 export const addQueryTimeFormulaValuesToEvents = async <
   TEvent extends ObjectRecordEvent,
 >({

@@ -142,6 +142,24 @@ export class WorkflowDatabaseEventTriggerListener {
 
     await this.handleEvent({
       payload,
+      enrichPayload: (payloadToEnrich) =>
+        this.enrichUpsertedEvent(payloadToEnrich),
+    });
+  }
+
+  private async enrichUpsertedEvent(
+    payload: WorkspaceEventBatch<ObjectRecordUpsertEvent>,
+  ) {
+    const { flatObjectMetadata, flatFieldMetadataMaps } =
+      await this.workflowMetadataReadService.getObjectMetadataInfo(
+        payload.objectMetadata.nameSingular,
+        payload.workspaceId,
+      );
+
+    await this.enrichEventsWithQueryTimeFormulas({
+      payload,
+      flatObjectMetadata,
+      flatFieldMetadataMaps,
     });
   }
 
