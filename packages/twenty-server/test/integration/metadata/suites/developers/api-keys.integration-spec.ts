@@ -442,6 +442,54 @@ describe('apiKeysResolver (e2e)', () => {
       expect(response.body.code).toBe('API_KEY_REVOKED');
       expect(await findApiKeyRevokedAt(apiKeyId)).not.toBeNull();
     });
+
+    it('should update an API key from a body without id', async () => {
+      const apiKeyId = await createRevokedApiKey(
+        'Test API Key to Rename via REST',
+      );
+
+      const response = await makeRestApiRequest({
+        method: 'patch',
+        path: `/metadata/apiKeys/${apiKeyId}`,
+        bearer: APPLE_JANE_ADMIN_ACCESS_TOKEN,
+        body: { name: 'Renamed via REST' },
+      });
+
+      expect(response.status).toBe(200);
+      expect(response.body.name).toBe('Renamed via REST');
+    });
+
+    it('should reject an invalid expiresAt', async () => {
+      const apiKeyId = await createRevokedApiKey(
+        'Test API Key with invalid expiry via REST',
+      );
+
+      const response = await makeRestApiRequest({
+        method: 'patch',
+        path: `/metadata/apiKeys/${apiKeyId}`,
+        bearer: APPLE_JANE_ADMIN_ACCESS_TOKEN,
+        body: { expiresAt: 'not-a-date' },
+      });
+
+      expect(response.status).toBe(400);
+    });
+  });
+
+  describe('POST /rest/metadata/apiKeys', () => {
+    it('should reject an invalid expiresAt', async () => {
+      const response = await makeRestApiRequest({
+        method: 'post',
+        path: '/metadata/apiKeys',
+        bearer: APPLE_JANE_ADMIN_ACCESS_TOKEN,
+        body: {
+          name: 'Test API Key with invalid expiry via REST',
+          expiresAt: 'not-a-date',
+          roleId: adminRoleId,
+        },
+      });
+
+      expect(response.status).toBe(400);
+    });
   });
 
   describe('apiKey query', () => {
