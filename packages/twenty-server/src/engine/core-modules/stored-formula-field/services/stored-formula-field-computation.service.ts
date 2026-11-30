@@ -108,10 +108,11 @@ export class StoredFormulaFieldComputationService {
         recordIds: writtenRecordIds,
       });
 
-      await this.markRecordsReadingWrittenFormulasDirty({
+      // Every record of the page, so a retry that finds its values already written still marks their readers
+      await this.markRecordsReadingFormulasDirty({
         workspaceId,
         flatObjectMetadata,
-        writtenRecordIds,
+        recordIds,
       });
 
       const hasMoreRecords =
@@ -125,15 +126,15 @@ export class StoredFormulaFieldComputationService {
     }, buildSystemAuthContext(workspaceId));
   }
 
-  // Written without events, so the formulas of other records reading these ones would never hear of it
-  private async markRecordsReadingWrittenFormulasDirty({
+  // A backfill writes without events, so the formulas of other records reading these ones would never hear of it
+  private async markRecordsReadingFormulasDirty({
     workspaceId,
     flatObjectMetadata,
-    writtenRecordIds,
+    recordIds,
   }: {
     workspaceId: string;
     flatObjectMetadata: FlatObjectMetadata;
-    writtenRecordIds: string[];
+    recordIds: string[];
   }): Promise<void> {
     const recordRepository =
       this.workspaceOrmManager.getRepositoryWithoutPermissionChecks(
@@ -150,10 +151,10 @@ export class StoredFormulaFieldComputationService {
       .map(({ name }) => name);
 
     for (const recordIdsBatch of chunk(
-      writtenRecordIds,
+      recordIds,
       STORED_FORMULA_FIELD_RECOMPUTE_BATCH_SIZE,
     )) {
-      const writtenRecords = await recordRepository
+      const records = await recordRepository
         .createQueryBuilder(COMPUTED_COLUMN_RECORD_ALIAS)
         .withStoredColumnsOnly()
         .where(`${RECORD_ID_COLUMN} IN (:...recordIds)`, {
@@ -164,9 +165,9 @@ export class StoredFormulaFieldComputationService {
       await this.storedFormulaFieldStaleRecordService.markStaleRecordsDirty({
         workspaceId,
         objectMetadataId: flatObjectMetadata.id,
-        recordChanges: writtenRecords.map((writtenRecord) => ({
-          recordId: writtenRecord.id,
-          properties: { after: writtenRecord, updatedFields },
+        recordChanges: records.map((record) => ({
+          recordId: record.id,
+          properties: { after: record, updatedFields },
         })),
         isRecordUpdate: true,
         staleRecordKinds: ['related', 'lookingUp'],
