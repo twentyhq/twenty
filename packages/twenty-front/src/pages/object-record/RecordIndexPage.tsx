@@ -8,7 +8,7 @@ import { PageContainer } from '@/ui/layout/page/components/PageContainer';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
-import { useAreObjectViewsLoaded } from '@/views/hooks/useAreObjectViewsLoaded';
+import { useEnsureObjectViewsLoaded } from '@/views/hooks/useEnsureObjectViewsLoaded';
 import { isUndefined } from '@sniptt/guards';
 import { useParams } from 'react-router-dom';
 
@@ -26,9 +26,9 @@ export const RecordIndexPage = () => {
     'objectMetadataItems',
   );
 
-  const areObjectViewsLoaded = useAreObjectViewsLoaded(
+  const { areObjectViewsLoaded } = useEnsureObjectViewsLoaded([
     contextStoreCurrentObjectMetadataItemId,
-  );
+  ]);
 
   const routeObjectMetadataItem = objectMetadataItems.find(
     (objectMetadataItem) => objectMetadataItem.namePlural === objectNamePlural,

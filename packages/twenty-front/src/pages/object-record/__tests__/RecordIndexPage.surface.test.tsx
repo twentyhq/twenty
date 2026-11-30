@@ -34,8 +34,8 @@ jest.mock('@/object-metadata/hooks/useObjectMetadataItems', () => ({
   }),
 }));
 
-jest.mock('@/views/hooks/useAreObjectViewsLoaded', () => ({
-  useAreObjectViewsLoaded: () => true,
+jest.mock('@/views/hooks/useEnsureObjectViewsLoaded', () => ({
+  useEnsureObjectViewsLoaded: () => ({ areObjectViewsLoaded: true }),
 }));
 
 jest.mock('@/workspace/hooks/useIsFeatureEnabled', () => ({

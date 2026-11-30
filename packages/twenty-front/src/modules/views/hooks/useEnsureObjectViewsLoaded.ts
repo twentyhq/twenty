@@ -54,4 +54,12 @@ export const useEnsureObjectViewsLoaded = (
 
     return () => clearTimeout(retryTimeout);
   }, [objectMetadataIdsToLoadKey, loadObjectViews, failedLoadCount]);
+
+  const areObjectViewsLoaded = objectMetadataIds.every(
+    (objectMetadataId) =>
+      isNonEmptyString(objectMetadataId) &&
+      loadedViewsObjectMetadataIds.includes(objectMetadataId),
+  );
+
+  return { areObjectViewsLoaded };
 };

@@ -1,19 +1,19 @@
 import { type FlatView } from '@/metadata-store/types/FlatView';
 import { type FindMinimalMetadataQuery } from '@/metadata-store/types/MinimalMetadata';
 
-export const mergeMinimalViewsWithCachedViews = ({
+export const mergeMinimalViewsWithStoredViews = ({
   minimalViews,
-  cachedViews,
+  storedViews,
 }: {
   minimalViews: FindMinimalMetadataQuery['minimalMetadata']['views'];
-  cachedViews: FlatView[];
+  storedViews: FlatView[];
 }): FlatView[] => {
-  const cachedViewsById = new Map(cachedViews.map((view) => [view.id, view]));
+  const storedViewsById = new Map(storedViews.map((view) => [view.id, view]));
 
   return minimalViews.map(
     ({ __typename: _typename, ...minimalView }) =>
       ({
-        ...cachedViewsById.get(minimalView.id),
+        ...storedViewsById.get(minimalView.id),
         ...minimalView,
       }) as FlatView,
   );

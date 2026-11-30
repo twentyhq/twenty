@@ -12,7 +12,7 @@ import {
 import { type FlatObjectMetadataItem } from '@/metadata-store/types/FlatObjectMetadataItem';
 import { type FindMinimalMetadataQuery } from '@/metadata-store/types/MinimalMetadata';
 import { getDraftOrCurrentMetadataItems } from '@/metadata-store/utils/getDraftOrCurrentMetadataItems';
-import { mergeMinimalViewsWithCachedViews } from '@/metadata-store/utils/mergeMinimalViewsWithCachedViews';
+import { mergeMinimalViewsWithStoredViews } from '@/metadata-store/utils/mergeMinimalViewsWithStoredViews';
 import { mapAllMetadataNameToEntityKey } from '@/metadata-store/utils/mapAllMetadataNameToEntityKey';
 import { useApolloClient } from '@apollo/client/react';
 import { useStore } from 'jotai';
@@ -108,16 +108,14 @@ export const useLoadMinimalMetadata = () => {
       );
     }
 
-    const areViewsStale =
-      store.get(metadataStoreState.atomFamily('views')).status === 'empty' ||
-      VIEW_METADATA_ENTITY_KEYS.some((viewEntityKey) =>
-        staleEntityKeys.includes(viewEntityKey),
-      );
+    const areViewsStale = VIEW_METADATA_ENTITY_KEYS.some((viewEntityKey) =>
+      staleEntityKeys.includes(viewEntityKey),
+    );
 
     if (areViewsStale) {
-      const mergedViews = mergeMinimalViewsWithCachedViews({
+      const mergedViews = mergeMinimalViewsWithStoredViews({
         minimalViews: views,
-        cachedViews: getDraftOrCurrentMetadataItems({
+        storedViews: getDraftOrCurrentMetadataItems({
           store,
           metadataEntityKey: 'views',
         }),
