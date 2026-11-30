@@ -1,3 +1,4 @@
+import { isCookieAuthActiveState } from '@/auth/states/isCookieAuthActiveState';
 import { OBJECT_VIEWS_LOAD_RETRY_DELAY_IN_MS } from '@/metadata-store/constants/ObjectViewsLoadRetryDelayInMs';
 import { useReplaceViewsDraft } from '@/metadata-store/hooks/useReplaceViewsDraft';
 import { useUpdateMetadataStoreDraft } from '@/metadata-store/hooks/useUpdateMetadataStoreDraft';
@@ -106,9 +107,11 @@ export const useLoadObjectViews = () => {
         } catch (error) {
           logError(error);
           await sleep(OBJECT_VIEWS_LOAD_RETRY_DELAY_IN_MS);
-          shouldLoad = store
-            .get(loadedViewsObjectMetadataIdsState.atom)
-            .includes(objectMetadataId);
+          shouldLoad =
+            store.get(isCookieAuthActiveState.atom) &&
+            store
+              .get(loadedViewsObjectMetadataIdsState.atom)
+              .includes(objectMetadataId);
         }
       }
     },
