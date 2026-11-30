@@ -9,7 +9,7 @@ export type LinkedinPersonEnrichment = {
 };
 
 export const buildLinkedinPersonEnrichment = (
-  profile: UnipileUserProfile,
+  profile: Pick<UnipileUserProfile, 'specifics' | 'emails' | 'phone_numbers'>,
 ): LinkedinPersonEnrichment => {
   const jobTitle = profile.specifics?.experience
     ?.find((experience) => !isNonEmptyString(experience.ended_on))

@@ -1,14 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const mocks = vi.hoisted(() => ({ enrichLinkedinPeople: vi.fn() }));
+const mocks = vi.hoisted(() => ({ enrichLinkedinPeopleOrThrow: vi.fn() }));
 
 vi.mock('twenty-sdk/define', () => ({
   defineLogicFunction: (config: unknown) => config,
 }));
 
-vi.mock('src/logic-functions/utils/enrich-linkedin-people.util', () => ({
-  enrichLinkedinPeople: mocks.enrichLinkedinPeople,
-}));
+vi.mock(
+  'src/logic-functions/utils/enrich-linkedin-people-or-throw.util',
+  () => ({
+    enrichLinkedinPeopleOrThrow: mocks.enrichLinkedinPeopleOrThrow,
+  }),
+);
 
 const { linkedinEnrichPeopleRouteHandler } =
   await import('src/logic-functions/linkedin-enrich-people-route');
@@ -23,7 +26,7 @@ const UNAVAILABLE = {
 
 describe('linkedinEnrichPeopleRouteHandler', () => {
   beforeEach(() => {
-    mocks.enrichLinkedinPeople
+    mocks.enrichLinkedinPeopleOrThrow
       .mockReset()
       .mockResolvedValue({ enrichedCount: 0, results: [] });
   });
@@ -39,7 +42,7 @@ describe('linkedinEnrichPeopleRouteHandler', () => {
       enrichedCount: 0,
       results: [],
     });
-    expect(mocks.enrichLinkedinPeople).toHaveBeenCalledWith(
+    expect(mocks.enrichLinkedinPeopleOrThrow).toHaveBeenCalledWith(
       expect.objectContaining({
         personIds: ['priya-id'],
         accountScope: {
@@ -57,11 +60,11 @@ describe('linkedinEnrichPeopleRouteHandler', () => {
         { userWorkspaceId: null },
       ),
     ).resolves.toEqual(UNAVAILABLE);
-    expect(mocks.enrichLinkedinPeople).not.toHaveBeenCalled();
+    expect(mocks.enrichLinkedinPeopleOrThrow).not.toHaveBeenCalled();
   });
 
   it('reports when the member has no account with enrichment on', async () => {
-    mocks.enrichLinkedinPeople.mockRejectedValue(
+    mocks.enrichLinkedinPeopleOrThrow.mockRejectedValue(
       new LinkedinEnrichmentUnavailableError(),
     );
 

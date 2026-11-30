@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const mocks = vi.hoisted(() => ({ enrichLinkedinPeople: vi.fn() }));
+const mocks = vi.hoisted(() => ({ enrichLinkedinPeopleOrThrow: vi.fn() }));
 
 vi.mock('twenty-sdk/define', () => ({
   defineLogicFunction: (config: unknown) => config,
@@ -9,9 +9,12 @@ vi.mock('twenty-sdk/define', () => ({
   },
 }));
 
-vi.mock('src/logic-functions/utils/enrich-linkedin-people.util', () => ({
-  enrichLinkedinPeople: mocks.enrichLinkedinPeople,
-}));
+vi.mock(
+  'src/logic-functions/utils/enrich-linkedin-people-or-throw.util',
+  () => ({
+    enrichLinkedinPeopleOrThrow: mocks.enrichLinkedinPeopleOrThrow,
+  }),
+);
 
 const { linkedinEnrichPeopleHandler } =
   await import('src/logic-functions/linkedin-enrich-people');
@@ -22,7 +25,7 @@ const { LinkedinEnrichmentUnavailableError } =
 
 describe('LinkedIn enrich people workflow step and AI tool', () => {
   beforeEach(() => {
-    mocks.enrichLinkedinPeople
+    mocks.enrichLinkedinPeopleOrThrow
       .mockReset()
       .mockResolvedValue({ enrichedCount: 0, results: [] });
   });
@@ -32,7 +35,7 @@ describe('LinkedIn enrich people workflow step and AI tool', () => {
       people: [{ id: 'priya-id' }, { id: 'omar-id' }],
     });
 
-    expect(mocks.enrichLinkedinPeople).toHaveBeenCalledWith(
+    expect(mocks.enrichLinkedinPeopleOrThrow).toHaveBeenCalledWith(
       expect.objectContaining({
         personIds: ['priya-id', 'omar-id'],
         accountScope: { kind: 'WORKSPACE' },
@@ -43,7 +46,7 @@ describe('LinkedIn enrich people workflow step and AI tool', () => {
   it('accepts a single record in a workflow step', async () => {
     await linkedinEnrichPeopleHandler({ people: { id: 'priya-id' } });
 
-    expect(mocks.enrichLinkedinPeople).toHaveBeenCalledWith(
+    expect(mocks.enrichLinkedinPeopleOrThrow).toHaveBeenCalledWith(
       expect.objectContaining({ personIds: ['priya-id'] }),
     );
   });
@@ -54,7 +57,7 @@ describe('LinkedIn enrich people workflow step and AI tool', () => {
       { userWorkspaceId: 'ada-user-workspace-id' },
     );
 
-    expect(mocks.enrichLinkedinPeople).toHaveBeenCalledWith(
+    expect(mocks.enrichLinkedinPeopleOrThrow).toHaveBeenCalledWith(
       expect.objectContaining({
         personIds: ['priya-id'],
         accountScope: {
@@ -72,6 +75,6 @@ describe('LinkedIn enrich people workflow step and AI tool', () => {
         { userWorkspaceId: null },
       ),
     ).rejects.toBeInstanceOf(LinkedinEnrichmentUnavailableError);
-    expect(mocks.enrichLinkedinPeople).not.toHaveBeenCalled();
+    expect(mocks.enrichLinkedinPeopleOrThrow).not.toHaveBeenCalled();
   });
 });

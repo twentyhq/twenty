@@ -38,8 +38,8 @@ vi.mock('src/unipile/utils/get-unipile-user.util', () => ({
   getUnipileUser: mocks.getUnipileUser,
 }));
 
-const { enrichLinkedinPeople } =
-  await import('src/logic-functions/utils/enrich-linkedin-people.util');
+const { enrichLinkedinPeopleOrThrow } =
+  await import('src/logic-functions/utils/enrich-linkedin-people-or-throw.util');
 const { getLinkedinEnrichedPersonKey } =
   await import('src/logic-functions/utils/get-linkedin-enriched-person-key.util');
 const { getLinkedinConnectionKvKey } =
@@ -85,7 +85,7 @@ const enrich = ({
   userWorkspaceId?: string | null;
   deadlineAtMs?: number;
 } = {}) =>
-  enrichLinkedinPeople({
+  enrichLinkedinPeopleOrThrow({
     personIds,
     accountScope:
       userWorkspaceId === null
@@ -94,7 +94,7 @@ const enrich = ({
     deadlineAtMs,
   });
 
-describe('enrichLinkedinPeople', () => {
+describe('enrichLinkedinPeopleOrThrow', () => {
   beforeEach(() => {
     mocks.kvStore.clear();
     mocks.clientRunAs.length = 0;

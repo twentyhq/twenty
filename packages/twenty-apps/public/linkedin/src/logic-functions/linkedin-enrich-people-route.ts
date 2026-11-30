@@ -7,7 +7,7 @@ import { LINKEDIN_ENRICH_PEOPLE_ROUTE_PATH } from 'src/constants/linkedin-enrich
 import { LINKEDIN_ENRICH_PEOPLE_TIMEOUT_SECONDS } from 'src/constants/linkedin-enrich-people-timeout-seconds.constant';
 import { LINKEDIN_ENRICH_PEOPLE_ROUTE_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { type LinkedinEnrichPeopleRouteResponse } from 'src/types/linkedin-enrich-people-route-response.type';
-import { enrichLinkedinPeople } from 'src/logic-functions/utils/enrich-linkedin-people.util';
+import { enrichLinkedinPeopleOrThrow } from 'src/logic-functions/utils/enrich-linkedin-people-or-throw.util';
 import { extractLinkedinEnrichPersonIds } from 'src/logic-functions/utils/extract-linkedin-enrich-person-ids.util';
 import { getLinkedinEnrichPeopleDeadline } from 'src/logic-functions/utils/get-linkedin-enrich-people-deadline.util';
 import { LinkedinEnrichmentUnavailableError } from 'src/logic-functions/utils/linkedin-enrichment-unavailable-error.util';
@@ -24,7 +24,7 @@ export const linkedinEnrichPeopleRouteHandler = async (
   try {
     return {
       isEnrichmentAvailable: true,
-      ...(await enrichLinkedinPeople({
+      ...(await enrichLinkedinPeopleOrThrow({
         personIds: extractLinkedinEnrichPersonIds(
           routePayload.body?.personIds ?? [],
         ),

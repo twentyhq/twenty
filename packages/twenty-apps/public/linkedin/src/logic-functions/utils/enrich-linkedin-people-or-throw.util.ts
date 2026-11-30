@@ -14,7 +14,7 @@ import { findLinkedinEnrichmentAccountIds } from 'src/logic-functions/utils/find
 import { getLinkedinProfileSlug } from 'src/logic-functions/utils/get-linkedin-profile-slug.util';
 import { LinkedinEnrichmentUnavailableError } from 'src/logic-functions/utils/linkedin-enrichment-unavailable-error.util';
 
-export const enrichLinkedinPeople = async ({
+export const enrichLinkedinPeopleOrThrow = async ({
   personIds,
   accountScope,
   deadlineAtMs,

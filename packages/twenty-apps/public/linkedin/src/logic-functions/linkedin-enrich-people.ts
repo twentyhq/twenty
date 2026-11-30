@@ -8,14 +8,14 @@ import { LINKEDIN_ENRICH_PEOPLE_TIMEOUT_SECONDS } from 'src/constants/linkedin-e
 import { LINKEDIN_ENRICH_PEOPLE_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { type LinkedinEnrichPeopleInput } from 'src/logic-functions/types/linkedin-enrich-people-input.type';
 import { type LinkedinPeopleEnrichmentSummary } from 'src/logic-functions/types/linkedin-person-enrichment-result.type';
-import { enrichLinkedinPeople } from 'src/logic-functions/utils/enrich-linkedin-people.util';
+import { enrichLinkedinPeopleOrThrow } from 'src/logic-functions/utils/enrich-linkedin-people-or-throw.util';
 import { extractLinkedinEnrichPersonIds } from 'src/logic-functions/utils/extract-linkedin-enrich-person-ids.util';
 import { getLinkedinEnrichPeopleDeadline } from 'src/logic-functions/utils/get-linkedin-enrich-people-deadline.util';
 
 export const linkedinEnrichPeopleHandler = (
   input: LinkedinEnrichPeopleInput,
 ): Promise<LinkedinPeopleEnrichmentSummary> =>
-  enrichLinkedinPeople({
+  enrichLinkedinPeopleOrThrow({
     personIds: extractLinkedinEnrichPersonIds(input.people),
     // A workflow uses the workspace's accounts, whoever started the run
     accountScope: { kind: 'WORKSPACE' },
