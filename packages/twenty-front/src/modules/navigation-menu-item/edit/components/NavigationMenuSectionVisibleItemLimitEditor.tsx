@@ -3,6 +3,7 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { type KeyboardEvent, useState } from 'react';
 import { Key } from 'ts-key-enum';
 
+import { NAVIGATION_MENU_SECTION_VISIBLE_ITEM_LIMIT_MIN } from '@/navigation-menu-item/common/constants/NavigationMenuSectionVisibleItemLimitMin';
 import { NAVIGATION_MENU_SECTION_VISIBLE_ITEM_LIMIT_MAX } from '@/navigation-menu-item/common/constants/NavigationMenuSectionVisibleItemLimitMax';
 import { useNavigationMenuItemEditController } from '@/navigation-menu-item/edit/hooks/useNavigationMenuItemEditController';
 import { TextInput } from '@/ui/input/components/TextInput';
@@ -25,20 +26,27 @@ export const NavigationMenuSectionVisibleItemLimitEditor = ({
   const [value, setValue] = useState(visibleItemLimit?.toString() ?? '');
 
   const handleChange = (nextValue: string) => {
-    const digits = nextValue.replace(/\D/g, '');
+    setValue(nextValue);
 
-    if (!isNonEmptyString(digits)) {
-      setValue('');
+    if (!isNonEmptyString(nextValue.trim())) {
       void updateItem(sectionId, { visibleItemLimit: null });
       return;
     }
 
+    const parsedValue = Number(nextValue);
+
+    if (!Number.isFinite(parsedValue)) {
+      return;
+    }
+
     const limit = Math.min(
-      Math.max(Number(digits), 1),
+      Math.max(
+        Math.floor(parsedValue),
+        NAVIGATION_MENU_SECTION_VISIBLE_ITEM_LIMIT_MIN,
+      ),
       NAVIGATION_MENU_SECTION_VISIBLE_ITEM_LIMIT_MAX,
     );
 
-    setValue(limit.toString());
     void updateItem(sectionId, { visibleItemLimit: limit });
   };
 
