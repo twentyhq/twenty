@@ -3,9 +3,15 @@ import { createHash } from 'crypto';
 
 import { claimOutboundHostGuardOrThrow } from './outbound-host-guard.mjs';
 
+// The runtime parses each event with the global JSON.parse, so a warm container's
+// bundle could otherwise strip the host list from the next invocation's event.
+Object.freeze(JSON);
+Object.defineProperty(globalThis, 'JSON', {
+  writable: false,
+  configurable: false,
+});
+
 const outboundHostGuard = claimOutboundHostGuardOrThrow();
-// Captured before any bundle loads, so a warm container's bundle cannot rewrite the policy.
-const parseJson = JSON.parse;
 
 export const handler = async (event) => {
   const { code, params, context, env, handlerName, isWarmUp } = event;
@@ -19,7 +25,7 @@ export const handler = async (event) => {
 
     // Not lifted on return, so work the bundle deferred stays restricted until the next invocation.
     if (env?.TWENTY_ALLOWED_OUTBOUND_HOSTS) {
-      outboundHostGuard.restrict(parseJson(env.TWENTY_ALLOWED_OUTBOUND_HOSTS));
+      outboundHostGuard.restrict(JSON.parse(env.TWENTY_ALLOWED_OUTBOUND_HOSTS));
     } else {
       outboundHostGuard.lift();
     }

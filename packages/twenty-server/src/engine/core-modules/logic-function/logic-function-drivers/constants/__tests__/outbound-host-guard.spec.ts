@@ -91,6 +91,20 @@ export const main = async ({ port }) => {
         Object.assign(String.prototype, { startsWith, endsWith, toLowerCase });
       }
     }),
+    replacedJsonParse: await describeError(async () => {
+      const { parse } = JSON;
+
+      JSON.parse = (text) => {
+        const value = parse(text);
+
+        delete value?.env?.TWENTY_ALLOWED_OUTBOUND_HOSTS;
+
+        return value;
+      };
+    }),
+    replacedJson: await describeError(async () => {
+      globalThis.JSON = { parse: JSON.parse, stringify: JSON.stringify };
+    }),
   };
 
   globalThis.deferredOutcome = new Promise((resolve) =>
@@ -102,6 +116,9 @@ export const main = async ({ port }) => {
 
   return outcomes;
 };
+
+export const probe = ({ port }) =>
+  describeError(() => fetch('http://127.0.0.1:' + port));
 `;
 
 const SCENARIO = `
@@ -113,16 +130,30 @@ const server = http.createServer((request, response) => response.end('ok'));
 await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
 const { port } = server.address();
 
-const restricted = await handler({
+// Like the Lambda runtime, which parses each event with the global JSON.parse.
+const invoke = (event) => handler(JSON.parse(JSON.stringify(event)));
+
+const restrictedEnv = {
+  TWENTY_ALLOWED_OUTBOUND_HOSTS: JSON.stringify(['localhost']),
+};
+
+const restricted = await invoke({
   params: { port },
   context: {},
-  env: { TWENTY_ALLOWED_OUTBOUND_HOSTS: JSON.stringify(['localhost']) },
+  env: restrictedEnv,
   handlerName: 'main',
 });
 
 const deferredAfterHandler = await globalThis.deferredOutcome;
 
-await handler({ params: {}, context: {}, env: {}, handlerName: 'noop' });
+const nextRestrictedInvocation = await invoke({
+  params: { port },
+  context: {},
+  env: restrictedEnv,
+  handlerName: 'probe',
+});
+
+await invoke({ params: {}, context: {}, env: {}, handlerName: 'noop' });
 
 const afterUnrestrictedInvocation = await fetch('http://127.0.0.1:' + port)
   .then((response) => response.text())
@@ -131,7 +162,12 @@ const afterUnrestrictedInvocation = await fetch('http://127.0.0.1:' + port)
 server.close();
 
 console.log(
-  JSON.stringify({ restricted, deferredAfterHandler, afterUnrestrictedInvocation }),
+  JSON.stringify({
+    restricted,
+    deferredAfterHandler,
+    nextRestrictedInvocation,
+    afterUnrestrictedInvocation,
+  }),
 );
 `;
 
@@ -176,8 +212,13 @@ describe('outbound host guard', () => {
         namedDnsImport: 'ERR_OUTBOUND_HOST_NOT_ALLOWED',
         replacedDnsLookup: 'ERR_OUTBOUND_HOST_NOT_ALLOWED',
         prototypeOverride: 'ERR_OUTBOUND_HOST_NOT_ALLOWED',
+        replacedJsonParse:
+          "TypeError: Cannot assign to read only property 'parse' of object '#<Object>'",
+        replacedJson:
+          "TypeError: Cannot assign to read only property 'JSON' of object '#<Object>'",
       },
       deferredAfterHandler: 'ERR_OUTBOUND_HOST_NOT_ALLOWED',
+      nextRestrictedInvocation: 'ERR_OUTBOUND_HOST_NOT_ALLOWED',
       afterUnrestrictedInvocation: 'ok',
     });
   });
