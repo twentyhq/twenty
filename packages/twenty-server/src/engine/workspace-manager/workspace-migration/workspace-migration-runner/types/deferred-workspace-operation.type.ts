@@ -20,6 +20,8 @@ type DeferredWorkspaceOperationPayloadByName = {
       plannedRecordCount: number;
       computedRecordCount: number;
       afterRecordId?: string;
+      recordIds?: string[];
+      fromRelatedObjectMetadataIds?: string[];
       isComputed: boolean;
     }[];
   };

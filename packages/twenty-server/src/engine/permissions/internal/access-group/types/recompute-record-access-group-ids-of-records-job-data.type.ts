@@ -3,5 +3,4 @@ export type RecomputeRecordAccessGroupIdsOfRecordsJobData = {
   objectMetadataId: string;
   recordIds: string[];
   fromRelatedObjectMetadataIds?: string[];
-  lockedRecordsRequeueCount?: number;
 };

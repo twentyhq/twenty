@@ -8,7 +8,6 @@ import { MAX_RECORDS_RECOMPUTED_IN_WRITE } from 'src/engine/permissions/internal
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
 import { RecordAccessGroupComputationService } from 'src/engine/permissions/internal/access-group/services/record-access-group-computation.service';
 import { RecordAccessGroupMetadataMapsService } from 'src/engine/permissions/internal/access-group/services/record-access-group-metadata-maps.service';
-import { type RecomputeRecordAccessGroupIdsOfRecordsJobData } from 'src/engine/permissions/internal/access-group/types/recompute-record-access-group-ids-of-records-job-data.type';
 import { type RecordAccessGroupComputationMetadataMaps } from 'src/engine/permissions/internal/access-group/types/record-access-group-computation-metadata-maps.type';
 import { findRelatedRecordPathsFeedingAccessGroups } from 'src/engine/permissions/internal/access-group/utils/find-related-record-paths-feeding-access-groups.util';
 import { isRelatedRecordPathFollowed } from 'src/engine/permissions/internal/access-group/utils/is-related-record-path-followed.util';
@@ -26,41 +25,29 @@ export class RecordAccessGroupPropagationService {
     private readonly recordAccessGroupRepository: RecordAccessGroupRepository,
   ) {}
 
-  async recomputeRecordAccessGroupIdsOfRecordsAndPropagate({
+  async recomputeRecordAccessGroupIdsOfRecordsAndFindFollowingRecords({
     workspaceId,
     objectMetadataId,
     recordIds,
     fromRelatedObjectMetadataIds = [],
-    lockedRecordsRequeueCount,
-  }: RecomputeRecordAccessGroupIdsOfRecordsJobData): Promise<void> {
+  }: RelatedRecords & { workspaceId: string }): Promise<RelatedRecords[]> {
     const changedRecordIds =
       await this.recordAccessGroupComputationService.recomputeRecordAccessGroupIdsOfRecords(
         {
           workspaceId,
           objectMetadataId,
           recordIds,
-          fromRelatedObjectMetadataIds,
-          lockedRecordsRequeueCount,
         },
       );
 
-    for (const followingRecords of await this.findRecordsFollowingRelatedRecordPaths(
-      {
-        workspaceId,
-        objectMetadataId,
-        changedRecordIds,
-        writtenRecordIds: changedRecordIds,
-        recordsBefore: [],
-        fromRelatedObjectMetadataIds,
-      },
-    )) {
-      await this.recordAccessGroupComputationService.queueRecomputeRecordAccessGroupIdsOfRecords(
-        {
-          workspaceId,
-          ...followingRecords,
-        },
-      );
-    }
+    return this.findRecordsFollowingRelatedRecordPaths({
+      workspaceId,
+      objectMetadataId,
+      changedRecordIds,
+      writtenRecordIds: changedRecordIds,
+      recordsBefore: [],
+      fromRelatedObjectMetadataIds,
+    });
   }
 
   async recomputeRecordsFollowingRelatedRecordPathsInWrite({
@@ -69,7 +56,8 @@ export class RecordAccessGroupPropagationService {
     recordIds,
     fromRelatedObjectMetadataIds = [],
     transactionScope,
-  }: RecomputeRecordAccessGroupIdsOfRecordsJobData & {
+  }: RelatedRecords & {
+    workspaceId: string;
     transactionScope: RecordPermissionTransactionScope;
   }): Promise<void> {
     for (const followingRecords of await this.findRecordsFollowingRelatedRecordPaths(
@@ -90,8 +78,8 @@ export class RecordAccessGroupPropagationService {
         isDefined(afterCommit)
       ) {
         afterCommit(() =>
-          this.recordAccessGroupComputationService.queueRecomputeRecordAccessGroupIdsOfRecords(
-            { workspaceId, ...followingRecords },
+          this.recordAccessGroupComputationService.planRecomputeRecordAccessGroupIdsOfRecords(
+            { workspaceId, relatedRecords: [followingRecords] },
           ),
         );
 

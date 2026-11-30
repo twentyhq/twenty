@@ -12,11 +12,16 @@ import { RecordAccessGroupMetadataMapsService } from 'src/engine/permissions/int
 import { COMPUTE_RECORD_ACCESS_GROUP_IDS_OPERATION_NAME } from 'src/engine/permissions/internal/access-group/constants/compute-record-access-group-ids-operation-name.constant';
 import { type AccessGroupComputePlanStep } from 'src/engine/permissions/internal/access-group/types/access-group-compute-plan-step.type';
 import { type AccessGroupPropagationProgress } from 'src/engine/permissions/internal/access-group/types/access-group-propagation-progress.type';
+import { buildRecordComputePlanSteps } from 'src/engine/permissions/internal/access-group/utils/build-record-compute-plan-steps.util';
 import { computeAccessGroupPropagationRecordCounts } from 'src/engine/permissions/internal/access-group/utils/compute-access-group-propagation-record-counts.util';
 import { areRecordAccessGroupComputesAlreadyPlanned } from 'src/engine/permissions/internal/access-group/utils/are-record-access-group-computes-already-planned.util';
 import { RecordAccessGroupRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-access-group.repository';
+import { type RelatedRecords } from 'src/engine/permissions/types/related-records.type';
 import { DeferredWorkspaceOperationRunnerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/services/deferred-workspace-operation-runner.service';
 import { TWENTY_STANDARD_APPLICATION } from 'src/engine/workspace-manager/twenty-standard-application/constants/twenty-standard-applications';
+
+const buildAccessGroupPropagationPlanLockKey = (workspaceId: string) =>
+  `access-group-propagation-plan:${workspaceId}`;
 
 @Injectable()
 export class AccessGroupPropagationPlanService {
@@ -64,8 +69,10 @@ export class AccessGroupPropagationPlanService {
             ({ objectComputes }) =>
               objectComputes
                 .filter(
-                  ({ isComputed, accessGroupIdChanges }) =>
-                    !isComputed && !isDefined(accessGroupIdChanges),
+                  ({ isComputed, accessGroupIdChanges, recordIds }) =>
+                    !isComputed &&
+                    !isDefined(accessGroupIdChanges) &&
+                    !isDefined(recordIds),
                 )
                 .map(({ objectMetadataId }) => objectMetadataId),
           ),
@@ -98,36 +105,74 @@ export class AccessGroupPropagationPlanService {
               .filter(isDefined),
           },
         );
-      const queryRunner = this.coreDataSource.createQueryRunner();
+      await this.persistPlan({
+        workspaceId,
+        objectComputes: stepsToPersist.map((step) => ({
+          ...step,
+          plannedRecordCount:
+            recordCountByObjectMetadataId.get(step.objectMetadataId) ?? 0,
+          computedRecordCount: 0,
+          isComputed: false,
+        })),
+      });
+    }, buildAccessGroupPropagationPlanLockKey(workspaceId));
+  }
 
-      try {
-        await this.deferredWorkspaceOperationRunnerService.persist({
-          workspaceId,
-          applicationUniversalIdentifier:
-            TWENTY_STANDARD_APPLICATION.universalIdentifier,
-          deferredOperations: [
-            {
-              name: COMPUTE_RECORD_ACCESS_GROUP_IDS_OPERATION_NAME,
-              payload: {
-                objectComputes: stepsToPersist.map((step) => ({
-                  ...step,
-                  plannedRecordCount:
-                    recordCountByObjectMetadataId.get(step.objectMetadataId) ??
-                    0,
-                  computedRecordCount: 0,
-                  isComputed: false,
-                })),
-              },
-            },
-          ],
-          queryRunner,
-        });
-      } finally {
-        await queryRunner.release();
+  async persistRecordSteps({
+    workspaceId,
+    relatedRecords,
+  }: {
+    workspaceId: string;
+    relatedRecords: RelatedRecords[];
+  }): Promise<void> {
+    const recordSteps = buildRecordComputePlanSteps(relatedRecords);
+
+    if (!isNonEmptyArray(recordSteps)) {
+      return;
+    }
+
+    await this.cacheLockService.withLock(async () => {
+      const isAddedToPendingPlan =
+        await this.deferredWorkspaceOperationRunnerService.updateLatestPendingOperationPayload(
+          {
+            workspaceId,
+            name: COMPUTE_RECORD_ACCESS_GROUP_IDS_OPERATION_NAME,
+            updatePayload: ({ objectComputes }) => ({
+              objectComputes: [...objectComputes, ...recordSteps],
+            }),
+          },
+        );
+
+      if (isAddedToPendingPlan) {
+        await this.deferredWorkspaceOperationRunnerService.enqueue(workspaceId);
+
+        return;
       }
 
-      await this.deferredWorkspaceOperationRunnerService.enqueue(workspaceId);
-    }, `access-group-propagation-plan:${workspaceId}`);
+      await this.persistPlan({ workspaceId, objectComputes: recordSteps });
+    }, buildAccessGroupPropagationPlanLockKey(workspaceId));
+  }
+
+  async addStepsToInProgressPlan({
+    workspaceId,
+    steps,
+  }: {
+    workspaceId: string;
+    steps: AccessGroupComputePlanStep[];
+  }): Promise<void> {
+    if (!isNonEmptyArray(steps)) {
+      return;
+    }
+
+    await this.deferredWorkspaceOperationRunnerService.updateInProgressOperationPayload(
+      {
+        workspaceId,
+        name: COMPUTE_RECORD_ACCESS_GROUP_IDS_OPERATION_NAME,
+        updatePayload: ({ objectComputes }) => ({
+          objectComputes: [...objectComputes, ...steps],
+        }),
+      },
+    );
   }
 
   async trackComputedRecords({
@@ -169,12 +214,43 @@ export class AccessGroupPropagationPlanService {
         statuses: ['PENDING', 'IN_PROGRESS'],
       });
 
+    const objectSteps = computePayloads.flatMap(({ objectComputes }) =>
+      objectComputes.filter(({ recordIds }) => !isDefined(recordIds)),
+    );
+
     return {
-      ...computeAccessGroupPropagationRecordCounts(
-        computePayloads.flatMap(({ objectComputes }) => objectComputes),
-      ),
-      isInProgress: isNonEmptyArray(computePayloads),
+      ...computeAccessGroupPropagationRecordCounts(objectSteps),
+      isInProgress: isNonEmptyArray(objectSteps),
     };
+  }
+
+  private async persistPlan({
+    workspaceId,
+    objectComputes,
+  }: {
+    workspaceId: string;
+    objectComputes: AccessGroupComputePlanStep[];
+  }): Promise<void> {
+    const queryRunner = this.coreDataSource.createQueryRunner();
+
+    try {
+      await this.deferredWorkspaceOperationRunnerService.persist({
+        workspaceId,
+        applicationUniversalIdentifier:
+          TWENTY_STANDARD_APPLICATION.universalIdentifier,
+        deferredOperations: [
+          {
+            name: COMPUTE_RECORD_ACCESS_GROUP_IDS_OPERATION_NAME,
+            payload: { objectComputes },
+          },
+        ],
+        queryRunner,
+      });
+    } finally {
+      await queryRunner.release();
+    }
+
+    await this.deferredWorkspaceOperationRunnerService.enqueue(workspaceId);
   }
 
   private async updateNextObjectCompute({

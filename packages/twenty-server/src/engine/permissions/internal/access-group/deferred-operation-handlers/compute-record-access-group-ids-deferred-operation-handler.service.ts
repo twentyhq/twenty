@@ -6,6 +6,8 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { AccessGroupPropagationPlanService } from 'src/engine/permissions/internal/access-group/services/access-group-propagation-plan.service';
 import { RecordAccessGroupComputationService } from 'src/engine/permissions/internal/access-group/services/record-access-group-computation.service';
+import { RecordAccessGroupPropagationService } from 'src/engine/permissions/internal/access-group/services/record-access-group-propagation.service';
+import { buildRecordComputePlanSteps } from 'src/engine/permissions/internal/access-group/utils/build-record-compute-plan-steps.util';
 import { DeferredWorkspaceOperationHandlerDecorator } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/deferred-operation-handlers/decorators/deferred-workspace-operation-handler.decorator';
 import { type DeferredWorkspaceOperationHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/deferred-operation-handlers/interfaces/deferred-workspace-operation-handler.interface';
 import { type DeferredWorkspaceOperationExecutionArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/deferred-workspace-operation-execution-args.type';
@@ -18,6 +20,7 @@ export class ComputeRecordAccessGroupIdsDeferredOperationHandlerService implemen
 
   constructor(
     private readonly recordAccessGroupComputationService: RecordAccessGroupComputationService,
+    private readonly recordAccessGroupPropagationService: RecordAccessGroupPropagationService,
     private readonly accessGroupPropagationPlanService: AccessGroupPropagationPlanService,
   ) {}
 
@@ -27,17 +30,38 @@ export class ComputeRecordAccessGroupIdsDeferredOperationHandlerService implemen
   }: DeferredWorkspaceOperationExecutionArgs<
     DeferredWorkspaceOperationPayload<'compute_recordAccessGroupIds'>
   >): Promise<void> {
+    const steps = [...objectComputes];
+
     for (const {
       objectMetadataId,
       accessGroupIdChanges,
       afterRecordId = null,
+      recordIds,
+      fromRelatedObjectMetadataIds,
       isComputed,
-    } of objectComputes) {
+    } of steps) {
       if (isComputed) {
         continue;
       }
 
-      if (isDefined(accessGroupIdChanges)) {
+      if (isDefined(recordIds)) {
+        const followingSteps = buildRecordComputePlanSteps(
+          await this.recordAccessGroupPropagationService.recomputeRecordAccessGroupIdsOfRecordsAndFindFollowingRecords(
+            {
+              workspaceId,
+              objectMetadataId,
+              recordIds,
+              fromRelatedObjectMetadataIds,
+            },
+          ),
+        );
+
+        await this.accessGroupPropagationPlanService.addStepsToInProgressPlan({
+          workspaceId,
+          steps: followingSteps,
+        });
+        steps.push(...followingSteps);
+      } else if (isDefined(accessGroupIdChanges)) {
         await this.recordAccessGroupComputationService.recomputeRecordAccessGroupIdsAffectedByAccessGroupIdChanges(
           {
             workspaceId,
