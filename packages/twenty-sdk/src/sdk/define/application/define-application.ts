@@ -22,11 +22,15 @@ import {
   RECURRING_CHARGE_UNITS,
   USAGE_OPERATION_TYPES,
 } from 'twenty-shared/application';
-import { MAX_ALLOWED_IFRAME_ORIGINS } from 'twenty-shared/constants';
+import {
+  MAX_ALLOWED_IFRAME_ORIGINS,
+  MAX_ALLOWED_OUTBOUND_HOSTS,
+} from 'twenty-shared/constants';
 import { FieldMetadataType } from 'twenty-shared/types';
 import {
   isDefined,
   isNonEmptyArray,
+  isValidOutboundHostPattern,
   normalizeIframeOrigin,
 } from 'twenty-shared/utils';
 
@@ -278,6 +282,22 @@ export const defineApplication: DefineEntity<ApplicationConfig> = (config) => {
     }
 
     requestedIframeMediaOrigins.add(permission.origin);
+  }
+
+  const allowedOutboundHosts = config.allowedOutboundHosts ?? [];
+
+  if (allowedOutboundHosts.length > MAX_ALLOWED_OUTBOUND_HOSTS) {
+    errors.push(
+      `An application can declare up to ${MAX_ALLOWED_OUTBOUND_HOSTS} allowed outbound hosts`,
+    );
+  }
+
+  for (const allowedOutboundHost of new Set(allowedOutboundHosts)) {
+    if (!isValidOutboundHostPattern(allowedOutboundHost)) {
+      errors.push(
+        `Allowed outbound host "${allowedOutboundHost}" must be a lowercase hostname, such as api.example.com, or *. followed by one`,
+      );
+    }
   }
 
   if (config.defaultRoleUniversalIdentifier) {

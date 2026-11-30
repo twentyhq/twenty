@@ -69,6 +69,7 @@ export { INTERNAL_CREDITS_PER_DISPLAY_CREDIT } from './InternalCreditsPerDisplay
 export { LABEL_IDENTIFIER_FIELD_METADATA_TYPES } from './LabelIdentifierFieldMetadataTypes';
 export { MAIL_SERVER_CERTIFICATE_INVALID_AUTH_FAILED_REASON } from './MailServerCertificateInvalidAuthFailedReason';
 export { MAX_ALLOWED_IFRAME_ORIGINS } from './MaxAllowedIframeOrigins';
+export { MAX_ALLOWED_OUTBOUND_HOSTS } from './MaxAllowedOutboundHosts';
 export { MAX_CORE_WORKFLOW_FILTER_RULES } from './MaxCoreWorkflowFilterRules';
 export { MAX_CUSTOM_INDEXES_PER_OBJECT } from './MaxCustomIndexesPerObject';
 export { MAX_EMAIL_RECIPIENTS } from './MaxEmailRecipients';

@@ -34,7 +34,7 @@
         "outDir": "dist/assets"
       },
       {
-        "include": "engine/core-modules/logic-function/logic-function-drivers/constants/executor/index.mjs",
+        "include": "engine/core-modules/logic-function/logic-function-drivers/constants/executor/*.mjs",
         "outDir": "dist/assets"
       },
       {
