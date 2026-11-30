@@ -8616,6 +8616,12 @@ msgctxt "fieldMetadata.description"
 msgid "Link position"
 msgstr "מיקום הקישור"
 
+#. js-lingui-id: R/RFcj
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Link to record"
+msgstr "קישור לרשומה"
+
 #. js-lingui-id: sAG9OB
 #: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
 msgctxt "timelineActivityType.label"
@@ -9643,6 +9649,12 @@ msgstr "שדה יחס Morph חייב לכלול מזהה Morph"
 msgid "Move this channel's chats to another channel before deleting it."
 msgstr "יש להעביר את הצ'אטים של ערוץ זה לערוץ אחר לפני מחיקתו."
 
+#. js-lingui-id: jlx4jc
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Move to channel"
+msgstr "העבר לערוץ"
+
 #. js-lingui-id: Wu/pkS
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-enum-flat-field-metadata.util.ts
 msgid "Multi-select field default value must be an array"
@@ -10510,6 +10522,11 @@ msgstr "ניתן לבטל רק קמפיין מתוזמן או קמפיין שנ�
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-recovery.service.ts
 msgid "Only a server administrator can manage recovery codes for this member."
 msgstr "רק מנהל שרת יכול לנהל קודי שחזור עבור חבר זה."
+
+#. js-lingui-id: IaMNjk
+#: src/engine/core-modules/public-domain/public-domain.exception.ts
+msgid "Only a validated custom domain can be primary."
+msgstr ""
 
 #. js-lingui-id: VBcVkv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
