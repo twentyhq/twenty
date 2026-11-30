@@ -1,10 +1,11 @@
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
-import { type KeyboardEvent, useState } from 'react';
+import { type KeyboardEvent, useRef, useState } from 'react';
 import { Key } from 'ts-key-enum';
 
-import { NAVIGATION_MENU_SECTION_VISIBLE_ITEM_LIMIT_MIN } from '@/navigation-menu-item/common/constants/NavigationMenuSectionVisibleItemLimitMin';
-import { NAVIGATION_MENU_SECTION_VISIBLE_ITEM_LIMIT_MAX } from '@/navigation-menu-item/common/constants/NavigationMenuSectionVisibleItemLimitMax';
+import { NAVIGATION_MENU_SECTION_VISIBLE_ITEM_LIMIT_MINIMUM } from '@/navigation-menu-item/common/constants/NavigationMenuSectionVisibleItemLimitMinimum';
+import { NAVIGATION_MENU_SECTION_VISIBLE_ITEM_LIMIT_MAXIMUM } from '@/navigation-menu-item/common/constants/NavigationMenuSectionVisibleItemLimitMaximum';
+import { NavigationMenuSectionVisibleItemLimitInputFocusEffect } from '@/navigation-menu-item/edit/effect-components/NavigationMenuSectionVisibleItemLimitInputFocusEffect';
 import { useNavigationMenuItemEditController } from '@/navigation-menu-item/edit/hooks/useNavigationMenuItemEditController';
 import { TextInput } from '@/ui/input/components/TextInput';
 import { DropdownMenuItemsContainer } from '@/ui/layout/dropdown/components/DropdownMenuItemsContainer';
@@ -23,6 +24,7 @@ export const NavigationMenuSectionVisibleItemLimitEditor = ({
 }: NavigationMenuSectionVisibleItemLimitEditorProps) => {
   const { t } = useLingui();
   const { updateItem } = useNavigationMenuItemEditController('workspace');
+  const inputRef = useRef<HTMLInputElement>(null);
   const [value, setValue] = useState(visibleItemLimit?.toString() ?? '');
   const [savedLimit, setSavedLimit] = useState(visibleItemLimit);
 
@@ -51,9 +53,9 @@ export const NavigationMenuSectionVisibleItemLimitEditor = ({
       Math.min(
         Math.max(
           Math.floor(parsedValue),
-          NAVIGATION_MENU_SECTION_VISIBLE_ITEM_LIMIT_MIN,
+          NAVIGATION_MENU_SECTION_VISIBLE_ITEM_LIMIT_MINIMUM,
         ),
-        NAVIGATION_MENU_SECTION_VISIBLE_ITEM_LIMIT_MAX,
+        NAVIGATION_MENU_SECTION_VISIBLE_ITEM_LIMIT_MAXIMUM,
       ),
     );
   };
@@ -73,14 +75,16 @@ export const NavigationMenuSectionVisibleItemLimitEditor = ({
 
   return (
     <DropdownMenuItemsContainer>
+      <NavigationMenuSectionVisibleItemLimitInputFocusEffect
+        inputRef={inputRef}
+      />
       <TextInput
+        ref={inputRef}
         type="number"
         inputMode="numeric"
         value={value}
         placeholder={t`All items`}
         aria-label={t`Number of items to show`}
-        autoFocus
-        onFocus={(event) => event.target.select()}
         autoGrow={false}
         sizeVariant="sm"
         fullWidth
