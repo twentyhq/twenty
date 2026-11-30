@@ -1,7 +1,19 @@
+// Inherited so a host can dock the card above another surface, even when an app renders it
 .root {
+  --approval-card-radius: calc(var(--t-border-radius-md) + var(--t-spacing-1));
+
   background-color: var(--t-background-transparent-lighter);
   border: 1px solid var(--t-border-color-medium);
-  border-radius: calc(var(--t-border-radius-md) + var(--t-spacing-1));
+  border-bottom-width: var(--approval-card-bottom-border-width, 1px);
+  border-radius: var(--approval-card-radius);
+  border-end-end-radius: var(
+    --approval-card-bottom-radius,
+    var(--approval-card-radius)
+  );
+  border-end-start-radius: var(
+    --approval-card-bottom-radius,
+    var(--approval-card-radius)
+  );
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
