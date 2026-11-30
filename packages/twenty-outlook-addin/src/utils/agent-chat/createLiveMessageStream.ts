@@ -1,30 +1,35 @@
 import { readUIMessageStream, type UIMessageChunk } from 'ai';
 import { type ExtendedUIMessage } from 'twenty-shared/ai';
 
-export const createLiveMessageStream = (
-  onMessage: (message: ExtendedUIMessage) => void,
-) => {
+export const createLiveMessageStream = ({
+  onMessage,
+  onError,
+}: {
+  onMessage: (message: ExtendedUIMessage) => void;
+  onError: (error: unknown) => void;
+}) => {
   const bridge = new TransformStream<UIMessageChunk, UIMessageChunk>();
   const writer = bridge.writable.getWriter();
 
   void (async () => {
     try {
-      for await (const message of readUIMessageStream({
+      for await (const message of readUIMessageStream<ExtendedUIMessage>({
         stream: bridge.readable,
+        onError,
       })) {
-        onMessage(message as ExtendedUIMessage);
+        onMessage(message);
       }
-    } catch {
-      // A broken stream is recovered by refetching the saved messages
+    } catch (error) {
+      onError(error);
     }
   })();
 
   return {
     write: (chunk: UIMessageChunk) => {
-      writer.write(chunk).catch(() => {});
+      writer.write(chunk).catch(onError);
     },
     close: () => {
-      writer.close().catch(() => {});
+      writer.close().catch(onError);
     },
   };
 };

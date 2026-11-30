@@ -1,5 +1,5 @@
-import { isNonEmptyString, isObject, isString } from '@sniptt/guards';
-import { isDefined } from 'twenty-shared/utils';
+import { isNonEmptyString, isString } from '@sniptt/guards';
+import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
 import { doNotTranslate } from '../../shared/utils/doNotTranslate';
 
@@ -94,10 +94,8 @@ const formatFullValue = (value: unknown): string | null => {
     return items.length > 0 ? items.join(', ') : null;
   }
 
-  if (isObject(value)) {
-    const record = value as Record<string, unknown>;
-
-    return formatComposite(record) ?? formatOtherObject(record);
+  if (isPlainObject(value)) {
+    return formatComposite(value) ?? formatOtherObject(value);
   }
 
   return null;

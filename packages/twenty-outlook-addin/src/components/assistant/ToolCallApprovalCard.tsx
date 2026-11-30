@@ -47,7 +47,8 @@ export const ToolCallApprovalCard = ({
 }: ToolCallApprovalCardProps) => {
   const { proposal, status } = result;
   const outcome = getOutcome(status);
-  const fields = useResolvedProposalFields(proposal);
+  const { fields, errorMessage: fieldsErrorMessage } =
+    useResolvedProposalFields(proposal);
 
   if (isDefined(outcome)) {
     return (
@@ -83,6 +84,13 @@ export const ToolCallApprovalCard = ({
               </div>
             ))}
           </dl>
+        )}
+        {isDefined(fieldsErrorMessage) && (
+          <p className="muted">
+            {i18n._('Field names could not be loaded: {reason}', {
+              reason: fieldsErrorMessage,
+            })}
+          </p>
         )}
       </div>
       <footer className="approval-card-actions">

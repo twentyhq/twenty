@@ -1,4 +1,5 @@
-import { isNonEmptyString, isObject } from '@sniptt/guards';
+import { isNonEmptyString } from '@sniptt/guards';
+import { isPlainObject } from 'twenty-shared/utils';
 
 // The database filters are substring matches, so every result is checked for the exact address
 export const hasEmailAddress = (
@@ -7,11 +8,11 @@ export const hasEmailAddress = (
 ): boolean => {
   const { emails } = record;
 
-  if (!isObject(emails)) {
+  if (!isPlainObject(emails)) {
     return false;
   }
 
-  const { primaryEmail, additionalEmails } = emails as Record<string, unknown>;
+  const { primaryEmail, additionalEmails } = emails;
   const addresses = [
     primaryEmail,
     ...(Array.isArray(additionalEmails) ? additionalEmails : []),

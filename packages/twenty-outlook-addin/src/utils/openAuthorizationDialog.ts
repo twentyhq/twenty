@@ -1,6 +1,7 @@
 import { isDefined } from 'twenty-shared/utils';
 import { i18n } from '../shared/i18n';
 import { type AuthorizationResponse } from '../types/AuthorizationResponse';
+import { authorizationResponseSchema } from '../validation-schemas/authorizationResponseSchema';
 
 const DIALOG_CLOSED_BY_USER_ERROR_CODE = 12006;
 
@@ -45,7 +46,9 @@ export const openAuthorizationDialog = (
             }
 
             try {
-              resolve(JSON.parse(event.message) as AuthorizationResponse);
+              resolve(
+                authorizationResponseSchema.parse(JSON.parse(event.message)),
+              );
             } catch {
               reject(new Error(i18n._('Twenty connection was canceled.')));
             }

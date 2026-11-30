@@ -3,7 +3,6 @@ import { type AgentChatSubscriptionEvent } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
 import { AGENT_CHAT_EVENT_SUBSCRIPTION } from '../../constants/AGENT_CHAT_DOCUMENTS';
-import { type GraphqlError } from '../../types/GraphqlError';
 import { getGraphqlErrorMessage } from '../getGraphqlErrorMessage';
 import { requireFreshSession } from '../requireFreshSession';
 
@@ -38,7 +37,7 @@ export const subscribeToAgentChatEvents = ({
     {
       next: ({ data, errors }) => {
         if (isDefined(errors) && errors.length > 0) {
-          onError(getGraphqlErrorMessage(errors[0] as GraphqlError));
+          onError(getGraphqlErrorMessage(errors[0]));
 
           return;
         }

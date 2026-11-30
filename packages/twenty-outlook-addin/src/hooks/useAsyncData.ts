@@ -4,7 +4,6 @@ import { isDefined } from 'twenty-shared/utils';
 import { type AsyncData } from '../types/AsyncData';
 import { getErrorMessage } from '../utils/getErrorMessage';
 
-// Reloads whenever key changes; null means there is nothing to load
 export const useAsyncData = <TData>(
   key: string | null,
   load: () => Promise<TData>,

@@ -4,46 +4,48 @@ import { getCompanyDomain } from '../../records/getCompanyDomain';
 import { getContactAddress } from '../getContactAddress';
 
 const openEmail = (item: Record<string, unknown>) => {
-  globalThis.Office = {
-    context: {
-      mailbox: {
-        item: { itemType: 'message', to: [], ...item },
-        userProfile: { emailAddress: 'marie@twenty.com' },
+  Object.assign(globalThis, {
+    Office: {
+      context: {
+        mailbox: {
+          item: { itemType: 'message', to: [], ...item },
+          userProfile: { emailAddress: 'marie@twenty.com' },
+        },
       },
+      MailboxEnums: { ItemType: { Message: 'message' } },
     },
-    MailboxEnums: { ItemType: { Message: 'message' } },
-  } as unknown as typeof Office;
+  });
 };
 
-const corentin = {
-  displayName: 'Corentin Le Garo',
-  emailAddress: 'clegaro@invus.com',
+const grace = {
+  displayName: 'Grace Hopper',
+  emailAddress: 'grace@navy.example',
 };
 
 describe('getContactAddress', () => {
   afterEach(() => {
-    globalThis.Office = { context: {} } as unknown as typeof Office;
+    Object.assign(globalThis, { Office: { context: {} } });
   });
 
   it('is the sender of a received email', () => {
-    openEmail({ from: corentin });
+    openEmail({ from: grace });
 
-    expect(getContactAddress()).toEqual(corentin);
+    expect(getContactAddress()).toEqual(grace);
   });
 
   it('is the first recipient of an email the person sent', () => {
     openEmail({
       from: { displayName: 'Marie', emailAddress: 'Marie@twenty.com' },
-      to: [corentin],
+      to: [grace],
     });
 
-    expect(getContactAddress()).toEqual(corentin);
+    expect(getContactAddress()).toEqual(grace);
   });
 });
 
 describe('getCompanyDomain', () => {
   it('skips free email providers', () => {
-    expect(getCompanyDomain('clegaro@invus.com')).toBe('invus.com');
+    expect(getCompanyDomain('grace@navy.example')).toBe('navy.example');
     expect(getCompanyDomain('someone@gmail.com')).toBeNull();
   });
 });

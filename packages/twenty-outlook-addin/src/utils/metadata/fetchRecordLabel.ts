@@ -1,5 +1,5 @@
-import { isNonEmptyString, isObject } from '@sniptt/guards';
-import { isDefined } from 'twenty-shared/utils';
+import { isNonEmptyString } from '@sniptt/guards';
+import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
 import { GRAPHQL_NAME_PATTERN } from '../../constants/GRAPHQL_NAME_PATTERN';
 import { UUID_PATTERN } from '../../constants/UUID_PATTERN';
@@ -35,7 +35,7 @@ export const fetchRecordLabel = async ({
 
   const record = data[objectMetadata.nameSingular];
 
-  if (!isObject(record)) {
+  if (!isPlainObject(record)) {
     return null;
   }
 

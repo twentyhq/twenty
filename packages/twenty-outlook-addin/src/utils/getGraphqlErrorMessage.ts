@@ -1,4 +1,11 @@
+import { isNonEmptyString } from '@sniptt/guards';
+
 import { type GraphqlError } from '../types/GraphqlError';
 
-export const getGraphqlErrorMessage = (error: GraphqlError): string =>
-  error.extensions?.userFriendlyMessage ?? error.message;
+export const getGraphqlErrorMessage = ({
+  message,
+  extensions,
+}: GraphqlError): string =>
+  isNonEmptyString(extensions?.userFriendlyMessage)
+    ? extensions.userFriendlyMessage
+    : message;

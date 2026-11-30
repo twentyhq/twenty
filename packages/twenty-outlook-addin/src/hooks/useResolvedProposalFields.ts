@@ -7,11 +7,12 @@ import { getProposalFields } from '../utils/agent-chat/getProposalFields';
 import { getProposalObjectName } from '../utils/agent-chat/getProposalObjectName';
 import { fetchObjectMetadata } from '../utils/metadata/fetchObjectMetadata';
 import { fetchRecordLabel } from '../utils/metadata/fetchRecordLabel';
+import { getErrorMessage } from '../utils/getErrorMessage';
 import { resolveProposalFields } from '../utils/metadata/resolveProposalFields';
 
 export const useResolvedProposalFields = (
   proposal: ProposedToolCall,
-): ProposalField[] => {
+): { fields: ProposalField[]; errorMessage: string | null } => {
   const fields = useMemo(
     () => getProposalFields(proposal.arguments),
     [proposal.arguments],
@@ -19,6 +20,7 @@ export const useResolvedProposalFields = (
   const [resolvedFields, setResolvedFields] = useState<ProposalField[] | null>(
     null,
   );
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const objectName = getProposalObjectName(proposal);
 
   useEffect(() => {
@@ -42,12 +44,16 @@ export const useResolvedProposalFields = (
           setResolvedFields(nextFields);
         }
       })
-      .catch(() => {});
+      .catch((error: unknown) => {
+        if (isCurrent) {
+          setErrorMessage(getErrorMessage(error));
+        }
+      });
 
     return () => {
       isCurrent = false;
     };
   }, [fields, objectName]);
 
-  return resolvedFields ?? fields;
+  return { fields: resolvedFields ?? fields, errorMessage };
 };

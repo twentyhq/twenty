@@ -6,7 +6,6 @@ import {
   type ToolCallApprovalResponse,
   isAgentChatTurnEndEvent,
 } from 'twenty-shared/ai';
-import { type UIMessageChunk } from 'ai';
 import { isDefined } from 'twenty-shared/utils';
 
 import { AGENT_CHAT_MODEL_ID } from '../constants/AGENT_CHAT_MODEL_ID';
@@ -18,6 +17,7 @@ import { createLiveMessageStream } from '../utils/agent-chat/createLiveMessageSt
 import { fetchChatMessages } from '../utils/agent-chat/fetchChatMessages';
 import { getAgentChatEventErrorMessage } from '../utils/agent-chat/getAgentChatEventErrorMessage';
 import { getDisplayedMessages } from '../utils/agent-chat/getDisplayedMessages';
+import { isUIMessageChunk } from '../utils/agent-chat/isUIMessageChunk';
 import { sendChatMessage } from '../utils/agent-chat/sendChatMessage';
 import { subscribeToAgentChatEvents } from '../utils/agent-chat/subscribeToAgentChatEvents';
 import { buildOutlookContextBlock } from '../utils/email/buildOutlookContextBlock';
@@ -63,6 +63,19 @@ export const useAgentChat = () => {
     }
   }, []);
 
+  const reportError = useCallback((error: unknown) => {
+    setErrorMessage(getErrorMessage(error));
+  }, []);
+
+  // The saved messages stay the source of truth, so a broken live stream recovers from them
+  const recoverFromStreamFailure = useCallback(
+    (error: unknown) => {
+      reportError(error);
+      void refreshSavedMessages().catch(reportError);
+    },
+    [refreshSavedMessages, reportError],
+  );
+
   const endTurn = useCallback(async () => {
     liveStreamRef.current?.close();
     liveStreamRef.current = null;
@@ -87,12 +100,19 @@ export const useAgentChat = () => {
       }
 
       if (event.type === 'stream-chunk') {
+        if (!isUIMessageChunk(event.chunk)) {
+          return;
+        }
+
         if (!isDefined(liveStreamRef.current)) {
-          liveStreamRef.current = createLiveMessageStream(setLiveMessage);
+          liveStreamRef.current = createLiveMessageStream({
+            onMessage: setLiveMessage,
+            onError: recoverFromStreamFailure,
+          });
           setStatus('replying');
         }
 
-        liveStreamRef.current.write(event.chunk as UIMessageChunk);
+        liveStreamRef.current.write(event.chunk);
 
         return;
       }
@@ -109,10 +129,10 @@ export const useAgentChat = () => {
         event.type === 'tool-call-resolved' ||
         event.type === 'queue-updated'
       ) {
-        void refreshSavedMessages().catch(() => {});
+        void refreshSavedMessages().catch(reportError);
       }
     },
-    [endTurn, refreshSavedMessages],
+    [endTurn, recoverFromStreamFailure, refreshSavedMessages, reportError],
   );
 
   // A dropped connection ends the turn here, so the pane never waits on events that cannot arrive

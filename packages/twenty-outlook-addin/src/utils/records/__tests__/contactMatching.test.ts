@@ -53,7 +53,7 @@ describe('hasWebsiteDomain', () => {
   });
 
   it('reads hosts from loose URLs', () => {
-    expect(getWebsiteHost('WWW.Invus.com')).toBe('invus.com');
+    expect(getWebsiteHost('WWW.Navy.example')).toBe('navy.example');
     expect(getWebsiteHost('')).toBeNull();
   });
 });

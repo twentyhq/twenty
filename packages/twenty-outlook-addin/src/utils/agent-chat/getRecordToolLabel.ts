@@ -1,10 +1,10 @@
-import { isNonEmptyString, isObject } from '@sniptt/guards';
+import { isNonEmptyString } from '@sniptt/guards';
 
 import {
   GENERIC_RECORD_TOOL_VERBS,
   RECORD_TOOL_PREFIX_VERBS,
 } from '../../constants/RECORD_TOOL_VERBS';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isPlainObject } from 'twenty-shared/utils';
 import { i18n } from '../../shared/i18n';
 import { type RecordToolVerb } from '../../types/RecordToolVerb';
 
@@ -52,7 +52,9 @@ const formatVerb = ({
 };
 
 const getObjectNameArgument = (input: unknown) =>
-  isObject(input) && 'objectName' in input && isNonEmptyString(input.objectName)
+  isPlainObject(input) &&
+  'objectName' in input &&
+  isNonEmptyString(input.objectName)
     ? input.objectName
     : null;
 

@@ -14,8 +14,8 @@ describe('mapRecordDetails', () => {
       objectMetadataItems: OBJECT_METADATA_ITEMS,
       record: {
         id: 'person-1',
-        name: { firstName: 'Charles', lastName: 'Bochet' },
-        emails: { primaryEmail: 'charles@twenty.com', additionalEmails: [] },
+        name: { firstName: 'Ada', lastName: 'Lovelace' },
+        emails: { primaryEmail: 'ada@acme.example', additionalEmails: [] },
         phones: {
           primaryPhoneNumber: '611223344',
           primaryPhoneCallingCode: '+33',
@@ -28,13 +28,13 @@ describe('mapRecordDetails', () => {
     });
 
     expect(details.summary).toMatchObject({
-      label: 'Charles Bochet',
+      label: 'Ada Lovelace',
       objectLabel: 'Person',
     });
-    expect(details.emails).toEqual(['charles@twenty.com']);
+    expect(details.emails).toEqual(['ada@acme.example']);
     expect(details.phones).toEqual(['+33 611223344']);
     expect(details.fields.map(({ label, value }) => [label, value])).toEqual([
-      ['Emails', 'charles@twenty.com'],
+      ['Emails', 'ada@acme.example'],
       ['Phones', '+33 611223344'],
       ['Job Title', 'CTO'],
       ['Tier', 'Tier 1'],
@@ -60,7 +60,7 @@ describe('mapRecordDetails', () => {
             {
               node: {
                 id: 'person-1',
-                name: { firstName: 'Charles', lastName: 'Bochet' },
+                name: { firstName: 'Ada', lastName: 'Lovelace' },
               },
             },
           ],
@@ -81,7 +81,7 @@ describe('mapRecordDetails', () => {
         label: 'People',
         icon: null,
         records: [
-          expect.objectContaining({ id: 'person-1', label: 'Charles Bochet' }),
+          expect.objectContaining({ id: 'person-1', label: 'Ada Lovelace' }),
         ],
       },
     ]);

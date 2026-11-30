@@ -1,18 +1,24 @@
-import { isObject } from '@sniptt/guards';
-import { type ProposeToolCallToolResult } from 'twenty-shared/ai';
-import { isDefined } from 'twenty-shared/utils';
+import { isNonEmptyString } from '@sniptt/guards';
+import {
+  PROPOSE_TOOL_CALL_TOOL_STATUSES,
+  type ProposeToolCallToolResult,
+} from 'twenty-shared/ai';
+import { isPlainObject } from 'twenty-shared/utils';
+
+const isProposeToolCallToolResult = (
+  value: unknown,
+): value is ProposeToolCallToolResult =>
+  isPlainObject(value) &&
+  PROPOSE_TOOL_CALL_TOOL_STATUSES.some((status) => status === value.status) &&
+  isPlainObject(value.proposal) &&
+  isNonEmptyString(value.proposal.toolName) &&
+  isNonEmptyString(value.proposal.toolLabel) &&
+  isPlainObject(value.proposal.arguments);
 
 // propose_tool_call outputs { success, message, result }; anything else is a failed proposal
 export const getProposalResult = (
   output: unknown,
-): ProposeToolCallToolResult | null => {
-  if (!isObject(output) || !('result' in output) || !isObject(output.result)) {
-    return null;
-  }
-
-  const result = output.result as Partial<ProposeToolCallToolResult>;
-
-  return isDefined(result.status) && isDefined(result.proposal)
-    ? (result as ProposeToolCallToolResult)
+): ProposeToolCallToolResult | null =>
+  isPlainObject(output) && isProposeToolCallToolResult(output.result)
+    ? output.result
     : null;
-};

@@ -16,22 +16,22 @@ vi.mock('../../../utils/records/fetchRecordDetails', () => ({
   fetchRecordDetails: api.fetchRecordDetails,
 }));
 
-const charles = {
+const ada = {
   objectName: 'person',
   objectLabel: 'Person',
   id: 'person-1',
-  label: 'Charles Bochet',
+  label: 'Ada Lovelace',
   imageUrl: null,
 };
 
 describe('SearchTab', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    api.searchRecords.mockResolvedValue([charles]);
+    api.searchRecords.mockResolvedValue([ada]);
     api.fetchRecordDetails.mockResolvedValue({
-      summary: charles,
+      summary: ada,
       createdAt: null,
-      emails: ['charles@twenty.com'],
+      emails: ['ada@acme.example'],
       phones: [],
       fields: [
         {
@@ -50,34 +50,32 @@ describe('SearchTab', () => {
 
     await userEvent.type(
       screen.getByRole('searchbox', { name: 'Search Twenty' }),
-      'charles',
+      'ada',
     );
 
     await userEvent.click(
-      await screen.findByRole('button', { name: /Charles Bochet/ }),
+      await screen.findByRole('button', { name: /Ada Lovelace/ }),
     );
 
-    const page = await screen.findByRole('article', { name: 'Charles Bochet' });
+    const page = await screen.findByRole('article', { name: 'Ada Lovelace' });
 
     expect(page).toHaveTextContent('CTO');
     expect(
       screen.getByRole('link', { name: 'Open in Twenty' }),
     ).toHaveAttribute('href', 'https://acme.twenty.com/object/person/person-1');
     expect(api.searchRecords).toHaveBeenCalledTimes(1);
-    expect(api.searchRecords).toHaveBeenCalledWith('charles');
+    expect(api.searchRecords).toHaveBeenCalledWith('ada');
 
     await userEvent.click(screen.getByRole('button', { name: 'Back' }));
 
     await waitFor(() =>
       expect(
-        screen.queryByRole('article', { name: 'Charles Bochet' }),
+        screen.queryByRole('article', { name: 'Ada Lovelace' }),
       ).not.toBeInTheDocument(),
     );
     expect(
       screen.getByRole('searchbox', { name: 'Search Twenty' }),
-    ).toHaveValue('charles');
-    expect(
-      screen.getByRole('button', { name: /Charles Bochet/ }),
-    ).toBeVisible();
+    ).toHaveValue('ada');
+    expect(screen.getByRole('button', { name: /Ada Lovelace/ })).toBeVisible();
   });
 });

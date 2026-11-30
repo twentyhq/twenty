@@ -1,5 +1,4 @@
-import { isObject } from '@sniptt/guards';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
 import { i18n } from '../../shared/i18n';
 import { type ProposalField } from '../../types/ProposalField';
@@ -14,9 +13,11 @@ const getReviewedValues = (
   proposalArguments: Record<string, unknown>,
 ): Record<string, unknown> => {
   const { records } = proposalArguments;
+  const onlyRecord =
+    Array.isArray(records) && records.length === 1 ? records[0] : null;
 
-  if (Array.isArray(records) && records.length === 1 && isObject(records[0])) {
-    return records[0] as Record<string, unknown>;
+  if (isPlainObject(onlyRecord)) {
+    return onlyRecord;
   }
 
   return proposalArguments;

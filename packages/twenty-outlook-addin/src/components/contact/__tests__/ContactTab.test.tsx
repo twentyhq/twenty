@@ -12,8 +12,8 @@ const api = vi.hoisted(() => ({
 
 vi.mock('../../../hooks/useContactAddress', () => ({
   useContactAddress: () => ({
-    displayName: 'Charles Bochet',
-    emailAddress: 'charles@twenty.com',
+    displayName: 'Ada Lovelace',
+    emailAddress: 'ada@acme.example',
   }),
 }));
 vi.mock('../../../utils/records/findContactMatches', () => ({
@@ -23,11 +23,11 @@ vi.mock('../../../utils/records/fetchRecordDetails', () => ({
   fetchRecordDetails: api.fetchRecordDetails,
 }));
 
-const charles = {
+const ada = {
   objectName: 'person',
   objectLabel: 'Person',
   id: 'person-1',
-  label: 'Charles Bochet',
+  label: 'Ada Lovelace',
   imageUrl: null,
 };
 
@@ -41,9 +41,9 @@ const twenty = {
 
 const detailsByRecordId: Record<string, RecordDetails> = {
   'person-1': {
-    summary: charles,
+    summary: ada,
     createdAt: null,
-    emails: ['charles@twenty.com'],
+    emails: ['ada@acme.example'],
     phones: [],
     fields: [
       {
@@ -63,7 +63,7 @@ const detailsByRecordId: Record<string, RecordDetails> = {
     phones: [],
     fields: [],
     relations: [
-      { name: 'people', label: 'People', icon: null, records: [charles] },
+      { name: 'people', label: 'People', icon: null, records: [ada] },
     ],
   },
 };
@@ -78,7 +78,7 @@ describe('ContactTab', () => {
 
   it('shows the sender, opens their company and comes back', async () => {
     api.findContactMatches.mockResolvedValue({
-      people: [charles],
+      people: [ada],
       companies: [],
     });
 
@@ -90,7 +90,7 @@ describe('ContactTab', () => {
     );
 
     expect(
-      await screen.findByRole('article', { name: 'Charles Bochet' }),
+      await screen.findByRole('article', { name: 'Ada Lovelace' }),
     ).toBeVisible();
 
     await userEvent.click(screen.getByRole('button', { name: /Twenty/ }));
@@ -101,9 +101,7 @@ describe('ContactTab', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Back' }));
 
-    expect(
-      screen.getByRole('article', { name: 'Charles Bochet' }),
-    ).toBeVisible();
+    expect(screen.getByRole('article', { name: 'Ada Lovelace' })).toBeVisible();
     expect(api.findContactMatches).toHaveBeenCalledTimes(1);
   });
 
@@ -126,7 +124,7 @@ describe('ContactTab', () => {
 
     expect(onAskAssistant).toHaveBeenCalledTimes(1);
     expect(onAskAssistant).toHaveBeenCalledWith(
-      expect.stringContaining('charles@twenty.com'),
+      expect.stringContaining('ada@acme.example'),
     );
   });
 });

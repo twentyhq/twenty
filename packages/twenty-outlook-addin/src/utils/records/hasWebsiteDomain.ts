@@ -1,4 +1,5 @@
-import { isNonEmptyString, isObject } from '@sniptt/guards';
+import { isNonEmptyString } from '@sniptt/guards';
+import { isPlainObject } from 'twenty-shared/utils';
 
 import { getWebsiteHost } from './getWebsiteHost';
 
@@ -10,7 +11,7 @@ export const hasWebsiteDomain = (
   const { domainName } = record;
 
   if (
-    !isObject(domainName) ||
+    !isPlainObject(domainName) ||
     !('primaryLinkUrl' in domainName) ||
     !isNonEmptyString(domainName.primaryLinkUrl)
   ) {

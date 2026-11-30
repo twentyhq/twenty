@@ -1,10 +1,11 @@
-import { isNonEmptyString, isObject } from '@sniptt/guards';
+import { isNonEmptyString } from '@sniptt/guards';
+import { isPlainObject } from 'twenty-shared/utils';
 
 import { TwentyRequestError } from '../errors/TwentyRequestError';
 import { i18n } from '../shared/i18n';
 
 const readOAuthError = (body: unknown) => {
-  if (!isObject(body) || !('error' in body)) {
+  if (!isPlainObject(body) || !('error' in body)) {
     return undefined;
   }
 

@@ -1,5 +1,5 @@
-import { isNonEmptyString, isObject } from '@sniptt/guards';
-import { getLogoUrlFromDomainName } from 'twenty-shared/utils';
+import { isNonEmptyString } from '@sniptt/guards';
+import { getLogoUrlFromDomainName, isPlainObject } from 'twenty-shared/utils';
 
 // Records with a website show its logo, as companies do in Twenty; others show initials
 export const getRecordImageUrl = (
@@ -8,7 +8,7 @@ export const getRecordImageUrl = (
   const { domainName } = record;
 
   if (
-    !isObject(domainName) ||
+    !isPlainObject(domainName) ||
     !('primaryLinkUrl' in domainName) ||
     !isNonEmptyString(domainName.primaryLinkUrl)
   ) {

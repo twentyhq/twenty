@@ -1,4 +1,4 @@
-import { isNonEmptyString, isObject } from '@sniptt/guards';
+import { isNonEmptyString } from '@sniptt/guards';
 
 import { type ObjectMetadata } from '../../types/ObjectMetadata';
 import {
@@ -6,18 +6,18 @@ import {
   type RecordFieldValue,
   type RecordRelationList,
 } from '../../types/RecordDetails';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isPlainObject } from 'twenty-shared/utils';
 import { findObjectMetadata } from './findObjectMetadata';
 import { formatRecordFieldValue } from './formatRecordFieldValue';
 import { isDisplayedField } from './isDisplayedField';
 import { toRecordSummary } from './toRecordSummary';
 
 const readEmails = (value: unknown): string[] => {
-  if (!isObject(value)) {
+  if (!isPlainObject(value)) {
     return [];
   }
 
-  const { primaryEmail, additionalEmails } = value as Record<string, unknown>;
+  const { primaryEmail, additionalEmails } = value;
 
   return [
     primaryEmail,
@@ -26,14 +26,11 @@ const readEmails = (value: unknown): string[] => {
 };
 
 const readPhone = (value: unknown): string | null => {
-  if (!isObject(value)) {
+  if (!isPlainObject(value)) {
     return null;
   }
 
-  const { primaryPhoneNumber, primaryPhoneCallingCode } = value as Record<
-    string,
-    unknown
-  >;
+  const { primaryPhoneNumber, primaryPhoneCallingCode } = value;
 
   if (!isNonEmptyString(primaryPhoneNumber)) {
     return null;
@@ -45,15 +42,17 @@ const readPhone = (value: unknown): string | null => {
 };
 
 const readConnectionNodes = (value: unknown): Record<string, unknown>[] => {
-  if (!isObject(value) || !('edges' in value) || !Array.isArray(value.edges)) {
+  if (
+    !isPlainObject(value) ||
+    !('edges' in value) ||
+    !Array.isArray(value.edges)
+  ) {
     return [];
   }
 
   return value.edges
     .map((edge: unknown) =>
-      isObject(edge) && 'node' in edge && isObject(edge.node)
-        ? (edge.node as Record<string, unknown>)
-        : null,
+      isPlainObject(edge) && isPlainObject(edge.node) ? edge.node : null,
     )
     .filter(isDefined);
 };
@@ -138,11 +137,8 @@ export const mapRecordDetails = ({
       continue;
     }
 
-    if (isObject(rawValue)) {
-      const linkedRecord = toRecordSummary(
-        targetObjectMetadata,
-        rawValue as Record<string, unknown>,
-      );
+    if (isPlainObject(rawValue)) {
+      const linkedRecord = toRecordSummary(targetObjectMetadata, rawValue);
 
       fields.push({
         name: field.name,

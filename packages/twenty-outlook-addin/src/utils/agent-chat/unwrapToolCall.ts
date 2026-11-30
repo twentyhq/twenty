@@ -1,4 +1,5 @@
-import { isNonEmptyString, isObject } from '@sniptt/guards';
+import { isNonEmptyString } from '@sniptt/guards';
+import { isPlainObject } from 'twenty-shared/utils';
 
 // execute_tool runs another tool by name: show that tool, not the wrapper
 export const unwrapToolCall = ({
@@ -10,7 +11,7 @@ export const unwrapToolCall = ({
 }): { toolName: string; input: unknown } => {
   if (
     toolName !== 'execute_tool' ||
-    !isObject(input) ||
+    !isPlainObject(input) ||
     !('toolName' in input) ||
     !isNonEmptyString(input.toolName)
   ) {

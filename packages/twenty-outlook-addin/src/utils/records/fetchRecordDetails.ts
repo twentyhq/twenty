@@ -1,5 +1,4 @@
-import { isObject } from '@sniptt/guards';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
 import { GRAPHQL_NAME_PATTERN } from '../../constants/GRAPHQL_NAME_PATTERN';
 import { UUID_PATTERN } from '../../constants/UUID_PATTERN';
@@ -33,7 +32,7 @@ const queryRecord = async ({
   });
   const record = data[objectMetadata.nameSingular];
 
-  return isObject(record) ? (record as Record<string, unknown>) : null;
+  return isPlainObject(record) ? record : null;
 };
 
 export const fetchRecordDetails = async ({
