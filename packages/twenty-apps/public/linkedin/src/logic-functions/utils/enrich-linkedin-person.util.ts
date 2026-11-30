@@ -1,9 +1,10 @@
-import { isNonEmptyString } from '@sniptt/guards';
+import { isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 import { kv } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { LINKEDIN_ENRICHMENT_DAILY_PROFILE_LOOKUP_LIMIT } from 'src/constants/linkedin-enrichment-daily-profile-lookup-limit.constant';
+import { type LinkedinPersonEnrichmentField } from 'src/logic-functions/types/linkedin-person-enrichment-result.type';
 import { createDeadlineBoundFetch } from 'src/logic-functions/utils/create-deadline-bound-fetch.util';
 import { buildLinkedinPersonEnrichment } from 'src/logic-functions/utils/build-linkedin-person-enrichment.util';
 import { getLinkedinEnrichedPersonKey } from 'src/logic-functions/utils/get-linkedin-enriched-person-key.util';
@@ -11,11 +12,12 @@ import { consumeLinkedinProfileLookupOrThrow } from 'src/logic-functions/utils/c
 import { isTransientLinkedinError } from 'src/logic-functions/utils/is-transient-linkedin-error.util';
 import { getUnipileUser } from 'src/unipile/utils/get-unipile-user.util';
 
-type EnrichablePersonRecord = {
+export type EnrichablePersonRecord = {
   id: string;
   jobTitle?: string | null;
   emails?: { primaryEmail?: string | null } | null;
   phones?: { primaryPhoneNumber?: string | null } | null;
+  linkedinLink?: { primaryLinkUrl?: string | null } | null;
 };
 
 const EMPTY_JOB_TITLE_FILTER = {
@@ -36,33 +38,35 @@ const EMPTY_PHONE_FILTER = {
   ],
 };
 
-const findEnrichablePerson = async ({
-  personId,
+export const findEnrichablePeople = async ({
+  personIds,
   deadlineAtMs,
 }: {
-  personId: string;
+  personIds: string[];
   deadlineAtMs: number;
-}): Promise<EnrichablePersonRecord | undefined> => {
+}): Promise<EnrichablePersonRecord[]> => {
   const { people } = await new CoreApiClient({
     runAs: 'application',
     fetch: createDeadlineBoundFetch({ deadlineAtMs }),
   }).query({
     people: {
-      __args: { filter: { id: { eq: personId } }, first: 1 },
+      __args: { filter: { id: { in: personIds } }, first: personIds.length },
       edges: {
         node: {
           id: true,
           jobTitle: true,
           emails: { primaryEmail: true },
           phones: { primaryPhoneNumber: true },
+          linkedinLink: { primaryLinkUrl: true },
         },
       },
     },
   });
 
-  return people?.edges?.map(
-    (edge: { node: EnrichablePersonRecord }) => edge.node,
-  )[0];
+  return (
+    people?.edges?.map((edge: { node: EnrichablePersonRecord }) => edge.node) ??
+    []
+  );
 };
 
 // Set one field per update, filtered on it being empty, to keep member edits and isolate validation errors
@@ -78,9 +82,9 @@ const setEmptyPersonFieldOrWarn = async ({
   emptyFieldFilter: Record<string, unknown>;
   data: Record<string, unknown>;
   deadlineAtMs: number;
-}): Promise<void> => {
+}): Promise<boolean> => {
   try {
-    await new CoreApiClient({
+    const { updatePeople } = await new CoreApiClient({
       runAs: 'application',
       fetch: createDeadlineBoundFetch({ deadlineAtMs }),
     }).mutation({
@@ -92,6 +96,8 @@ const setEmptyPersonFieldOrWarn = async ({
         id: true,
       },
     });
+
+    return isNonEmptyArray(updatePeople);
   } catch (error) {
     // Rethrown so the job retries before the person is marked as enriched
     if (isTransientLinkedinError(error)) {
@@ -101,13 +107,89 @@ const setEmptyPersonFieldOrWarn = async ({
     console.warn(
       `[linkedin] could not set the ${field} of person ${personId}: ${error instanceof Error ? error.message : String(error)}`,
     );
+
+    return false;
   }
 };
 
-const hasEmptyEnrichableField = (person: EnrichablePersonRecord): boolean =>
+export const hasEmptyEnrichableField = (
+  person: EnrichablePersonRecord,
+): boolean =>
   !isNonEmptyString(person.jobTitle) ||
   !isNonEmptyString(person.emails?.primaryEmail) ||
   !isNonEmptyString(person.phones?.primaryPhoneNumber);
+
+export const fillEmptyLinkedinPersonFields = async ({
+  unipileAccountId,
+  person,
+  linkedinUserId,
+  deadlineAtMs,
+}: {
+  unipileAccountId: string;
+  person: EnrichablePersonRecord;
+  linkedinUserId: string;
+  deadlineAtMs: number;
+}): Promise<LinkedinPersonEnrichmentField[]> => {
+  await consumeLinkedinProfileLookupOrThrow({
+    unipileAccountId,
+    dailyLimit: LINKEDIN_ENRICHMENT_DAILY_PROFILE_LOOKUP_LIMIT,
+  });
+
+  const { jobTitle, email, phoneNumber } = buildLinkedinPersonEnrichment(
+    await getUnipileUser({
+      accountId: unipileAccountId,
+      userId: linkedinUserId,
+      deadlineAtMs,
+      withSections: ['linkedin_experience_preview'],
+    }),
+  );
+
+  const updatedFields: LinkedinPersonEnrichmentField[] = [];
+
+  if (
+    isDefined(jobTitle) &&
+    !isNonEmptyString(person.jobTitle) &&
+    (await setEmptyPersonFieldOrWarn({
+      personId: person.id,
+      field: 'job title',
+      emptyFieldFilter: EMPTY_JOB_TITLE_FILTER,
+      data: { jobTitle },
+      deadlineAtMs,
+    }))
+  ) {
+    updatedFields.push('jobTitle');
+  }
+
+  if (
+    isDefined(email) &&
+    !isNonEmptyString(person.emails?.primaryEmail) &&
+    (await setEmptyPersonFieldOrWarn({
+      personId: person.id,
+      field: 'email',
+      emptyFieldFilter: EMPTY_EMAIL_FILTER,
+      data: { emails: { primaryEmail: email } },
+      deadlineAtMs,
+    }))
+  ) {
+    updatedFields.push('email');
+  }
+
+  if (
+    isDefined(phoneNumber) &&
+    !isNonEmptyString(person.phones?.primaryPhoneNumber) &&
+    (await setEmptyPersonFieldOrWarn({
+      personId: person.id,
+      field: 'phone',
+      emptyFieldFilter: EMPTY_PHONE_FILTER,
+      data: { phones: { primaryPhoneNumber: phoneNumber } },
+      deadlineAtMs,
+    }))
+  ) {
+    updatedFields.push('phone');
+  }
+
+  return updatedFields;
+};
 
 export const enrichLinkedinPerson = async ({
   unipileAccountId,
@@ -126,66 +208,25 @@ export const enrichLinkedinPerson = async ({
     return;
   }
 
-  const person = await findEnrichablePerson({ personId, deadlineAtMs });
+  const [person] = await findEnrichablePeople({
+    personIds: [personId],
+    deadlineAtMs,
+  });
 
   if (!isDefined(person)) {
     return;
   }
 
-  if (!hasEmptyEnrichableField(person)) {
-    await kv.set(enrichedPersonKey, true);
-
-    return;
-  }
-
-  await consumeLinkedinProfileLookupOrThrow({
-    unipileAccountId,
-    dailyLimit: LINKEDIN_ENRICHMENT_DAILY_PROFILE_LOOKUP_LIMIT,
-  });
-
-  const { jobTitle, email, phoneNumber } = buildLinkedinPersonEnrichment(
-    await getUnipileUser({
-      accountId: unipileAccountId,
-      userId: providerUserId,
-      deadlineAtMs,
-      withSections: ['linkedin_experience_preview'],
-    }),
-  );
-
-  if (isDefined(jobTitle) && !isNonEmptyString(person.jobTitle)) {
-    await setEmptyPersonFieldOrWarn({
-      personId,
-      field: 'job title',
-      emptyFieldFilter: EMPTY_JOB_TITLE_FILTER,
-      data: { jobTitle },
+  if (hasEmptyEnrichableField(person)) {
+    await fillEmptyLinkedinPersonFields({
+      unipileAccountId,
+      person,
+      linkedinUserId: providerUserId,
       deadlineAtMs,
     });
-  }
 
-  if (isDefined(email) && !isNonEmptyString(person.emails?.primaryEmail)) {
-    await setEmptyPersonFieldOrWarn({
-      personId,
-      field: 'email',
-      emptyFieldFilter: EMPTY_EMAIL_FILTER,
-      data: { emails: { primaryEmail: email } },
-      deadlineAtMs,
-    });
-  }
-
-  if (
-    isDefined(phoneNumber) &&
-    !isNonEmptyString(person.phones?.primaryPhoneNumber)
-  ) {
-    await setEmptyPersonFieldOrWarn({
-      personId,
-      field: 'phone',
-      emptyFieldFilter: EMPTY_PHONE_FILTER,
-      data: { phones: { primaryPhoneNumber: phoneNumber } },
-      deadlineAtMs,
-    });
+    console.log(`[linkedin] enriched person ${personId} from LinkedIn`);
   }
 
   await kv.set(enrichedPersonKey, true);
-
-  console.log(`[linkedin] enriched person ${personId} from LinkedIn`);
 };
