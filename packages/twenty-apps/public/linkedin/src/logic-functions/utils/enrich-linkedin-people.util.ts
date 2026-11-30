@@ -1,5 +1,4 @@
 import { isNonEmptyString } from '@sniptt/guards';
-import { kv } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { LINKEDIN_ENRICH_PEOPLE_MAX_COUNT } from 'src/constants/linkedin-enrich-people-max-count.constant';
@@ -7,81 +6,12 @@ import {
   type LinkedinPeopleEnrichmentSummary,
   type LinkedinPersonEnrichmentResult,
 } from 'src/logic-functions/types/linkedin-person-enrichment-result.type';
-import {
-  type EnrichablePersonRecord,
-  fillEmptyLinkedinPersonFields,
-  findEnrichablePeople,
-  hasEmptyEnrichableField,
-} from 'src/logic-functions/utils/enrich-linkedin-person.util';
+import { enrichLinkedinPersonWithAvailableAccount } from 'src/logic-functions/utils/enrich-linkedin-person-with-available-account.util';
+import { findEnrichablePeople } from 'src/logic-functions/utils/find-enrichable-people.util';
+import { hasEmptyEnrichableField } from 'src/logic-functions/utils/has-empty-enrichable-field.util';
 import { findLinkedinEnrichmentAccountIds } from 'src/logic-functions/utils/find-linkedin-enrichment-account-ids.util';
-import { getLinkedinEnrichedPersonKey } from 'src/logic-functions/utils/get-linkedin-enriched-person-key.util';
 import { getLinkedinProfileSlug } from 'src/logic-functions/utils/get-linkedin-profile-slug.util';
 import { LinkedinEnrichmentUnavailableError } from 'src/logic-functions/utils/linkedin-enrichment-unavailable-error.util';
-import { UnipileRateLimitError } from 'src/unipile/utils/request-unipile.util';
-
-type LinkedinEnrichmentAccountCursor = {
-  unipileAccountIds: string[];
-  index: number;
-};
-
-const enrichPersonWithAvailableAccount = async ({
-  person,
-  linkedinUserId,
-  accountCursor,
-  deadlineAtMs,
-}: {
-  person: EnrichablePersonRecord;
-  linkedinUserId: string;
-  accountCursor: LinkedinEnrichmentAccountCursor;
-  deadlineAtMs: number;
-}): Promise<LinkedinPersonEnrichmentResult> => {
-  while (accountCursor.index < accountCursor.unipileAccountIds.length) {
-    try {
-      const { updatedFields, hasFailedWrite } =
-        await fillEmptyLinkedinPersonFields({
-          unipileAccountId:
-            accountCursor.unipileAccountIds[accountCursor.index],
-          person,
-          runAs: 'user',
-          linkedinUserId,
-          deadlineAtMs,
-        });
-
-      // A member without update rights must not stop the automatic enrichment, which runs as the application
-      if (!hasFailedWrite) {
-        await kv.set(getLinkedinEnrichedPersonKey(person.id), true);
-      }
-
-      return {
-        personId: person.id,
-        status:
-          updatedFields.length > 0
-            ? 'ENRICHED'
-            : hasFailedWrite
-              ? 'FAILED'
-              : 'NO_NEW_DATA',
-        updatedFields,
-      };
-    } catch (error) {
-      if (error instanceof UnipileRateLimitError) {
-        accountCursor.index += 1;
-        continue;
-      }
-
-      console.warn(
-        `[linkedin] could not enrich person ${person.id}: ${error instanceof Error ? error.message : String(error)}`,
-      );
-
-      return { personId: person.id, status: 'FAILED', updatedFields: [] };
-    }
-  }
-
-  return {
-    personId: person.id,
-    status: 'LOOKUP_LIMIT_REACHED',
-    updatedFields: [],
-  };
-};
 
 export const enrichLinkedinPeople = async ({
   personIds,
@@ -105,16 +35,16 @@ export const enrichLinkedinPeople = async ({
     0,
     LINKEDIN_ENRICH_PEOPLE_MAX_COUNT,
   );
-  const personById = new Map(
+  const enrichablePeople =
     processablePersonIds.length > 0
-      ? (
-          await findEnrichablePeople({
-            personIds: processablePersonIds,
-            runAs: 'user',
-            deadlineAtMs,
-          })
-        ).map((person) => [person.id, person])
-      : [],
+      ? await findEnrichablePeople({
+          personIds: processablePersonIds,
+          runAs: 'user',
+          deadlineAtMs,
+        })
+      : [];
+  const personById = new Map(
+    enrichablePeople.map((person) => [person.id, person]),
   );
   const accountCursor = { unipileAccountIds, index: 0 };
   const results: LinkedinPersonEnrichmentResult[] = [];
@@ -142,7 +72,7 @@ export const enrichLinkedinPeople = async ({
       });
     } else {
       results.push(
-        await enrichPersonWithAvailableAccount({
+        await enrichLinkedinPersonWithAvailableAccount({
           person,
           linkedinUserId,
           accountCursor,

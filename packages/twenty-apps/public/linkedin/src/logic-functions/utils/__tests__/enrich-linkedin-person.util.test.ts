@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => {
-  const clientOptions: { fetch?: unknown; runAs?: unknown }[] = [];
+  const clientOptions: { fetch?: unknown; runAs?: string }[] = [];
 
   return {
     kvStore: new Map<string, unknown>(),

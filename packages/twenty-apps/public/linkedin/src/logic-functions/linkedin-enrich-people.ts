@@ -21,7 +21,7 @@ export const linkedinEnrichPeopleHandler = (
   context: Pick<LogicFunctionExecutionContext, 'userWorkspaceId'>,
 ): Promise<LinkedinPeopleEnrichmentSummary> =>
   enrichLinkedinPeople({
-    personIds: extractLinkedinEnrichPersonIds(input?.people),
+    personIds: extractLinkedinEnrichPersonIds(input.people),
     userWorkspaceId: context.userWorkspaceId,
     deadlineAtMs: getLinkedinEnrichPeopleDeadline(),
   });

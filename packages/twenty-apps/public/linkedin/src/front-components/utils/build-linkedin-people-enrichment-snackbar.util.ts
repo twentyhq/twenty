@@ -6,7 +6,10 @@ export const buildLinkedinPeopleEnrichmentSnackbar = ({
   isEnrichmentAvailable,
   enrichedCount,
   results,
-}: LinkedinEnrichPeopleRouteResponse): {
+}: Pick<
+  LinkedinEnrichPeopleRouteResponse,
+  'isEnrichmentAvailable' | 'enrichedCount' | 'results'
+>): {
   message: string;
   variant: 'success' | 'error';
 } => {
