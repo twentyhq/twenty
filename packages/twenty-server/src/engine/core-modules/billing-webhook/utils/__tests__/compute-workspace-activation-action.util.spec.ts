@@ -1,7 +1,5 @@
-import {
-  computeWorkspaceActivationAction,
-  type WorkspaceActivationSubscription,
-} from 'src/engine/core-modules/billing-webhook/utils/compute-workspace-activation-action.util';
+import { type WorkspaceActivationSubscription } from 'src/engine/core-modules/billing-webhook/types/workspace-activation-subscription.type';
+import { computeWorkspaceActivationAction } from 'src/engine/core-modules/billing-webhook/utils/compute-workspace-activation-action.util';
 
 const NOW_IN_SECONDS = 1_800_000_000;
 const ONE_HOUR_IN_SECONDS = 60 * 60;

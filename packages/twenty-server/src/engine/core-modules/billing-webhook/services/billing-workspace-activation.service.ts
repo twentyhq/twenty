@@ -9,6 +9,7 @@ import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 import { Repository } from 'typeorm';
 
 import { computeWorkspaceActivationAction } from 'src/engine/core-modules/billing-webhook/utils/compute-workspace-activation-action.util';
+import { getSubscriptionStatus } from 'src/engine/core-modules/billing-webhook/utils/transform-stripe-subscription-event-to-database-subscription.util';
 import {
   BillingException,
   BillingExceptionCode,
@@ -104,7 +105,7 @@ export class BillingWorkspaceActivationService {
     for (const subscription of subscriptions) {
       if (
         SUBSCRIPTION_STATUSES_WITH_INVOICE_RETRIES.includes(
-          subscription.status as SubscriptionStatus,
+          getSubscriptionStatus(subscription.status),
         ) &&
         (await this.stripeInvoiceService.hasExhaustedInvoice(subscription.id))
       ) {
@@ -124,7 +125,7 @@ export class BillingWorkspaceActivationService {
     if (!isDefined(workspace)) {
       throw new BillingException(
         `Workspace not found on re-read for activation sync / workspaceId: ${workspaceId}`,
-        BillingExceptionCode.BILLING_SUBSCRIPTION_EVENT_WORKSPACE_NOT_FOUND,
+        BillingExceptionCode.BILLING_WORKSPACE_NOT_FOUND,
         {
           userFriendlyMessage: msg`Workspace ${workspaceId} is not found.`,
         },

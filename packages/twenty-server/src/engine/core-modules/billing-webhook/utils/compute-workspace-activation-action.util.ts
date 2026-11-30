@@ -2,17 +2,12 @@
 
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
-import type Stripe from 'stripe';
-
+import { type WorkspaceActivationSubscription } from 'src/engine/core-modules/billing-webhook/types/workspace-activation-subscription.type';
+import { getSubscriptionStatus } from 'src/engine/core-modules/billing-webhook/utils/transform-stripe-subscription-event-to-database-subscription.util';
 import { WORKSPACE_ACTIVATING_SUBSCRIPTION_STATUSES } from 'src/engine/core-modules/billing/constants/workspace-activating-subscription-statuses.constant';
 import { SubscriptionStatus } from 'src/engine/core-modules/billing/enums/billing-subscription-status.enum';
 
-export type WorkspaceActivationAction = 'suspend' | 'reactivate' | 'none';
-
-export type WorkspaceActivationSubscription = Pick<
-  Stripe.Subscription,
-  'id' | 'status' | 'trial_end' | 'cancel_at_period_end' | 'canceled_at'
->;
+type WorkspaceActivationAction = 'suspend' | 'reactivate' | 'none';
 
 const ONE_DAY_IN_SECONDS = 60 * 60 * 24;
 
@@ -35,7 +30,7 @@ export const computeWorkspaceActivationAction = ({
   }
 
   const isSuspending = (subscription: WorkspaceActivationSubscription) => {
-    const status = subscription.status as SubscriptionStatus;
+    const status = getSubscriptionStatus(subscription.status);
 
     if (
       SUSPENDING_SUBSCRIPTION_STATUSES.includes(status) ||
@@ -62,7 +57,7 @@ export const computeWorkspaceActivationAction = ({
 
   const isActivating = (subscription: WorkspaceActivationSubscription) =>
     WORKSPACE_ACTIVATING_SUBSCRIPTION_STATUSES.includes(
-      subscription.status as SubscriptionStatus,
+      getSubscriptionStatus(subscription.status),
     ) && !subscriptionIdsWithExhaustedInvoice.has(subscription.id);
 
   if (subscriptions.every(isSuspending)) {

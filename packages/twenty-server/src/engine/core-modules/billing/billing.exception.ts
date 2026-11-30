@@ -20,6 +20,7 @@ export enum BillingExceptionCode {
   BILLING_SUBSCRIPTION_ALREADY_EXISTS = 'BILLING_SUBSCRIPTION_ALREADY_EXISTS',
   BILLING_SUBSCRIPTION_EVENT_WORKSPACE_NOT_FOUND = 'BILLING_SUBSCRIPTION_EVENT_WORKSPACE_NOT_FOUND',
   BILLING_CUSTOMER_EVENT_WORKSPACE_NOT_FOUND = 'BILLING_CUSTOMER_EVENT_WORKSPACE_NOT_FOUND',
+  BILLING_WORKSPACE_NOT_FOUND = 'BILLING_WORKSPACE_NOT_FOUND',
   BILLING_MISSING_REQUEST_BODY = 'BILLING_MISSING_REQUEST_BODY',
   BILLING_UNHANDLED_ERROR = 'BILLING_UNHANDLED_ERROR',
   BILLING_STRIPE_ERROR = 'BILLING_STRIPE_ERROR',
@@ -74,6 +75,8 @@ const getBillingExceptionUserFriendlyMessage = (code: BillingExceptionCode) => {
       return msg`Workspace not found for subscription event.`;
     case BillingExceptionCode.BILLING_CUSTOMER_EVENT_WORKSPACE_NOT_FOUND:
       return msg`Workspace not found for customer event.`;
+    case BillingExceptionCode.BILLING_WORKSPACE_NOT_FOUND:
+      return msg`Workspace not found.`;
     case BillingExceptionCode.BILLING_MISSING_REQUEST_BODY:
       return msg`Missing request body.`;
     case BillingExceptionCode.BILLING_UNHANDLED_ERROR:
