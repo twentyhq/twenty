@@ -16,13 +16,34 @@ const FULL_AVAILABILITY: SettingsSearchAvailability = {
   featureFlagsMap: {},
   isBillingEnabled: true,
   objectMetadataItems: [
-    { namePlural: 'people', labelPlural: 'People', labelSingular: 'Person' },
     {
+      nameSingular: 'person',
+      namePlural: 'people',
+      labelPlural: 'People',
+      labelSingular: 'Person',
+      isRemote: false,
+    },
+    {
+      nameSingular: 'company',
       namePlural: 'companies',
       labelPlural: 'Companies',
       labelSingular: 'Company',
+      isRemote: false,
     },
-    { namePlural: 'pets', labelPlural: 'Pets', labelSingular: 'Pet' },
+    {
+      nameSingular: 'pet',
+      namePlural: 'pets',
+      labelPlural: 'Pets',
+      labelSingular: 'Pet',
+      isRemote: false,
+    },
+    {
+      nameSingular: 'dashboard',
+      namePlural: 'dashboards',
+      labelPlural: 'Dashboards',
+      labelSingular: 'Dashboard',
+      isRemote: false,
+    },
   ],
 };
 
@@ -203,6 +224,13 @@ describe('getSettingsSearchDestinations', () => {
       searchSettingsDestinations({ destinations: getDestinations(), search })[0]
         ?.path,
     ).toBe(path);
+  });
+
+  it('skips tabs the object page hides for that object', () => {
+    const paths = getDestinations().map(({ path }) => path);
+
+    expect(paths).toContain('/settings/objects/people#layout');
+    expect(paths).not.toContain('/settings/objects/dashboards#layout');
   });
 
   it('applies the section permission on top of its tab', () => {

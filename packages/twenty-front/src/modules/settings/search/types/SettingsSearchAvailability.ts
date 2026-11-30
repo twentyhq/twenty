@@ -7,6 +7,6 @@ export type SettingsSearchAvailability = {
   isBillingEnabled: boolean;
   objectMetadataItems: Pick<
     EnrichedObjectMetadataItem,
-    'namePlural' | 'labelPlural' | 'labelSingular'
+    'namePlural' | 'labelPlural' | 'labelSingular' | 'nameSingular' | 'isRemote'
   >[];
 };

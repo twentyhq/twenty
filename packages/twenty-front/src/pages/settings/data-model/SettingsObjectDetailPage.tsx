@@ -14,11 +14,7 @@ import { SettingsTabBar } from '@/settings/components/layout/SettingsTabBar';
 import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { styled } from '@linaria/react';
-import {
-  AppPath,
-  StandardObjectNameSingular,
-  SettingsPath,
-} from 'twenty-shared/types';
+import { AppPath, SettingsPath } from 'twenty-shared/types';
 
 import { isDDLLockedState } from '@/client-config/states/isDDLLockedState';
 import { isObjectMetadataReadOnly } from '@/object-record/read-only/utils/isObjectMetadataReadOnly';
@@ -73,8 +69,9 @@ export const SettingsObjectDetailPage = () => {
       tabsComponentInstanceId,
     ) ?? SETTINGS_OBJECT_DETAIL_TABS.TABS_IDS.FIELDS;
 
-  const availableTabs = useAvailableSettingsTabs(
+  const tabs = useAvailableSettingsTabs(
     SETTINGS_OBJECT_DETAIL_TABS.TABS,
+    objectMetadataItem,
   );
 
   const [isDeleting, setIsDeleting] = useState(false);
@@ -105,15 +102,6 @@ export const SettingsObjectDetailPage = () => {
       <WorkspaceRouteUnavailable />
     ) : null;
   }
-
-  const tabs = availableTabs.map((tab) => ({
-    ...tab,
-    hide:
-      tab.id === SETTINGS_OBJECT_DETAIL_TABS.TABS_IDS.LAYOUT &&
-      (objectMetadataItem.isRemote ||
-        objectMetadataItem.nameSingular ===
-          StandardObjectNameSingular.Dashboard),
-  }));
 
   const renderActiveTabContent = () => {
     switch (activeTabId) {

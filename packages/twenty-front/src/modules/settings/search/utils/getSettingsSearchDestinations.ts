@@ -100,6 +100,7 @@ export const getSettingsSearchDestinations = ({
           tabs: metadata.tabs ?? [],
           permissionFlagMap: availability.permissionFlagMap,
           featureFlagsMap: availability.featureFlagsMap,
+          objectMetadataItem,
         });
 
         const objectKeywords = isDefined(objectMetadataItem)

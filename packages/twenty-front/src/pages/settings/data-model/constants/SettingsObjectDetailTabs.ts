@@ -1,4 +1,5 @@
 import { SETTINGS_OBJECT_DETAIL_SECTION_IDS } from '@/settings/data-model/object-details/constants/SettingsObjectDetailSectionIds';
+import { isObjectLayoutTabHidden } from '@/settings/data-model/object-details/utils/isObjectLayoutTabHidden';
 import { type SettingsTabDefinition } from '@/settings/types/SettingsTabDefinition';
 import { msg } from '@lingui/core/macro';
 import { IconAppWindow, IconListDetails, IconSettings } from 'twenty-ui/icon';
@@ -40,6 +41,7 @@ export const SETTINGS_OBJECT_DETAIL_TABS = {
       id: SETTINGS_OBJECT_DETAIL_TAB_IDS.LAYOUT,
       title: msg`Layout`,
       Icon: IconAppWindow,
+      isHiddenForObject: isObjectLayoutTabHidden,
     },
   ] satisfies SettingsTabDefinition[],
 };
