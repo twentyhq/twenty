@@ -16229,6 +16229,11 @@ msgstr "This version of the application is already installed in this workspace."
 msgid "This view type is not available on this object"
 msgstr "This view type is not available on this object"
 
+#. js-lingui-id: 354vst
+#: src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service.ts
+msgid "This widget can only be added to record pages of objects it applies to."
+msgstr "This widget can only be added to record pages of objects it applies to."
+
 #. js-lingui-id: 2s7ieZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts
 msgid "This workflow already exists"
