@@ -1,6 +1,5 @@
 import { useApolloClient } from '@apollo/client/react';
 import { useStore } from 'jotai';
-import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
 import { inboxDirectMessageUnreadMessageCountsState } from '@/inbox/states/inboxDirectMessageUnreadMessageCountsState';
@@ -12,7 +11,7 @@ export const useRefreshInboxDirectMessageUnreadMessageCounts = () => {
   const apolloClient = useApolloClient();
   const store = useStore();
 
-  const refreshInboxDirectMessageUnreadMessageCounts = useCallback(async () => {
+  const refreshInboxDirectMessageUnreadMessageCounts = async () => {
     const unreadCounts = (
       await apolloClient
         .query({
@@ -48,7 +47,7 @@ export const useRefreshInboxDirectMessageUnreadMessageCounts = () => {
         unreadMessageCountsByThreadId,
       );
     }
-  }, [apolloClient, store]);
+  };
 
   return { refreshInboxDirectMessageUnreadMessageCounts };
 };

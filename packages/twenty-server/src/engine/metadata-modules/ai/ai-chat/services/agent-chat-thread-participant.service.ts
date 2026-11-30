@@ -7,7 +7,6 @@ import { IS_PRIVATE_COLUMN_NAME } from 'src/engine/permissions/private-record/co
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
-import { AGENT_CHAT_CHANNEL_THREAD_PREDICATES } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-channel-thread-predicates.constant';
 import { AGENT_CHAT_THREAD_PARTICIPANT_COLUMN_NAMES } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-thread-participant-column-names.constant';
 import { AGENT_CHAT_THREAD_ACTIVITY_COLUMNS } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-thread-activity-columns.constant';
 import { AGENT_CHAT_THREAD_SNOOZE_END_JOB_RETRY_OPTIONS } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-thread-snooze-end-job-retry-options.constant';
@@ -46,10 +45,8 @@ import {
   AiException,
   AiExceptionCode,
 } from 'src/engine/metadata-modules/ai/ai.exception';
-import {
-  PermissionsException,
-  PermissionsExceptionCode,
-} from 'src/engine/permissions/permissions.exception';
+import { buildAgentChatDirectMessageUnreadCountsQuery } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-direct-message-unread-counts-query.util';
+import { fallBackWhenPermissionDenied } from 'src/engine/metadata-modules/ai/ai-chat/utils/fall-back-when-permission-denied.util';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 
 type BuildParticipantWriteQuery = (tables: {
@@ -683,17 +680,7 @@ export class AgentChatThreadParticipantService {
           },
         );
       }, authContext)
-      .catch((error: unknown) => {
-        // A role that cannot read chats has none open
-        if (
-          error instanceof PermissionsException &&
-          error.code === PermissionsExceptionCode.PERMISSION_DENIED
-        ) {
-          return [EMPTY_OPEN_THREADS_SUMMARY];
-        }
-
-        throw error;
-      });
+      .catch(fallBackWhenPermissionDenied([EMPTY_OPEN_THREADS_SUMMARY]));
 
     return summary;
   }
@@ -734,25 +721,11 @@ export class AgentChatThreadParticipantService {
             keyof AgentChatDirectMessageUnreadCountDTO
           >
         >(
-          `SELECT thread.id AS "threadId", COUNT(*)::int AS "unreadMessageCount"
-           FROM (${readableDirectMessages.getQuery()}) thread
-           JOIN ${table('agentChatThreadParticipant')} participant
-             ON participant."threadId" = thread.id AND participant."workspaceMemberId" = :unreadWorkspaceMemberId
-           JOIN ${table('agentMessage')} message
-             ON message."threadId" = thread.id
-             AND message."deletedAt" IS NULL
-             AND message.role <> :systemMessageRole
-             AND message."senderWorkspaceMemberId" IS DISTINCT FROM :unreadWorkspaceMemberId
-             AND message."createdAt" > COALESCE(
-               participant."lastReadAt",
-               (SELECT max(own_message."createdAt") FROM ${table('agentMessage')} own_message
-                WHERE own_message."threadId" = thread.id
-                  AND own_message."deletedAt" IS NULL
-                  AND own_message."senderWorkspaceMemberId" = :unreadWorkspaceMemberId),
-               '-infinity'::timestamptz
-             )
-           WHERE ${AGENT_CHAT_CHANNEL_THREAD_PREDICATES.IS_UNREAD}
-           GROUP BY thread.id`,
+          buildAgentChatDirectMessageUnreadCountsQuery({
+            readableDirectMessagesQuery: readableDirectMessages.getQuery(),
+            participantTable: table('agentChatThreadParticipant'),
+            messageTable: table('agentMessage'),
+          }),
           {
             ...readableDirectMessages.getParameters(),
             unreadWorkspaceMemberId: workspaceMemberId,
@@ -760,16 +733,7 @@ export class AgentChatThreadParticipantService {
           },
         );
       }, authContext)
-      .catch((error: unknown) => {
-        if (
-          error instanceof PermissionsException &&
-          error.code === PermissionsExceptionCode.PERMISSION_DENIED
-        ) {
-          return [];
-        }
-
-        throw error;
-      });
+      .catch(fallBackWhenPermissionDenied([]));
   }
 
   private async scheduleSnoozeEnd({
