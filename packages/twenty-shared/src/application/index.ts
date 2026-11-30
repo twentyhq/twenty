@@ -100,6 +100,7 @@ export { APPLICATION_FILE_UPLOAD_BATCH_SIZE } from './constants/ApplicationFileU
 export { APPLICATION_PACKAGE_YARN_LOCK_PATH } from './constants/ApplicationPackageYarnLockPath';
 export { ASSETS_DIR } from './constants/AssetDirectory';
 export { CONNECTION_PROVIDER_SCOPES } from './constants/ConnectionProviderScopes';
+export { DEFAULT_CONNECTION_PROVIDER_ALLOW_MULTIPLE_CONNECTIONS } from './constants/DefaultConnectionProviderAllowMultipleConnections';
 export { DEFAULT_CONNECTION_PROVIDER_SCOPE } from './constants/DefaultConnectionProviderScope';
 export { DEFAULT_SETTINGS_MENU_ITEM_POSITION } from './constants/DefaultSettingsMenuItemPosition';
 export { EMPTY_EVENT_SCHEMA } from './constants/EmptyEventSchema';

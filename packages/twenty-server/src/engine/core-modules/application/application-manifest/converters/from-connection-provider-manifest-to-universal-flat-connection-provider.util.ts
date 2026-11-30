@@ -1,5 +1,6 @@
 import {
   type ConnectionProviderManifest,
+  DEFAULT_CONNECTION_PROVIDER_ALLOW_MULTIPLE_CONNECTIONS,
   DEFAULT_CONNECTION_PROVIDER_SCOPE,
   normalizeConnectionProviderManifest,
   type StoredCustomConnectionProviderConfig,
@@ -79,7 +80,8 @@ export const fromConnectionProviderManifestToUniversalFlatConnectionProvider =
       scope:
         connectionProviderManifest.scope ?? DEFAULT_CONNECTION_PROVIDER_SCOPE,
       allowMultipleConnections:
-        connectionProviderManifest.allowMultipleConnections ?? true,
+        connectionProviderManifest.allowMultipleConnections ??
+        DEFAULT_CONNECTION_PROVIDER_ALLOW_MULTIPLE_CONNECTIONS,
       oauthConfig,
       customConfig: toStoredCustomConfig(normalizedManifest),
       oauthDiscoveryConfig:

@@ -1,5 +1,6 @@
 import {
   CONNECTION_PROVIDER_SCOPES,
+  DEFAULT_CONNECTION_PROVIDER_ALLOW_MULTIPLE_CONNECTIONS,
   type ConnectionProviderScope,
   type ConnectionProviderType,
   DEFAULT_CONNECTION_PROVIDER_SCOPE,
@@ -64,7 +65,11 @@ export class ConnectionProviderEntity
   })
   scope: ConnectionProviderScope;
 
-  @Column({ nullable: false, type: 'boolean', default: true })
+  @Column({
+    nullable: false,
+    type: 'boolean',
+    default: DEFAULT_CONNECTION_PROVIDER_ALLOW_MULTIPLE_CONNECTIONS,
+  })
   @WasIntroducedInUpgrade({
     upgradeCommandName:
       ADD_ALLOW_MULTIPLE_CONNECTIONS_TO_CONNECTION_PROVIDER_UPGRADE_COMMAND_NAME,

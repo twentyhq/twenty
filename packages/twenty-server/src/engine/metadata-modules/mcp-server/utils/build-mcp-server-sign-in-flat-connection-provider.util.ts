@@ -1,4 +1,7 @@
-import { type ConnectionProviderScope } from 'twenty-shared/application';
+import {
+  type ConnectionProviderScope,
+  DEFAULT_CONNECTION_PROVIDER_ALLOW_MULTIPLE_CONNECTIONS,
+} from 'twenty-shared/application';
 import { v4 } from 'uuid';
 
 import { type FlatConnectionProvider } from 'src/engine/metadata-modules/flat-connection-provider/types/flat-connection-provider.type';
@@ -37,7 +40,8 @@ export const buildMcpServerSignInFlatConnectionProvider = ({
     logo: null,
     type: 'oauth-discovery',
     scope,
-    allowMultipleConnections: true,
+    allowMultipleConnections:
+      DEFAULT_CONNECTION_PROVIDER_ALLOW_MULTIPLE_CONNECTIONS,
     oauthConfig: null,
     customConfig: null,
     oauthDiscoveryConfig: { resourceUrl: mcpServer.url },
