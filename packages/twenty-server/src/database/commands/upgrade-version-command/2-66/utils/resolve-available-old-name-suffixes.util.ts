@@ -2,20 +2,14 @@ const OLD_NAME_SUFFIX = 'Old';
 const OLD_LABEL_SUFFIX = ' (Old)';
 
 export const resolveAvailableOldNameSuffixes = ({
-  buildCandidateNames,
-  takenNames,
+  isNameSuffixTaken,
 }: {
-  buildCandidateNames: (nameSuffix: string) => string[];
-  takenNames: ReadonlySet<string>;
+  isNameSuffixTaken: (nameSuffix: string) => boolean;
 }): { nameSuffix: string; labelSuffix: string } => {
   let attempt = 1;
   let nameSuffix = OLD_NAME_SUFFIX;
 
-  while (
-    buildCandidateNames(nameSuffix).some((candidateName) =>
-      takenNames.has(candidateName),
-    )
-  ) {
+  while (isNameSuffixTaken(nameSuffix)) {
     attempt++;
     nameSuffix = `${OLD_NAME_SUFFIX}${attempt}`;
   }

@@ -7,10 +7,10 @@ import { type DataSource } from 'typeorm';
 import { ProvisionedWorkspaceCommandRunner } from 'src/database/commands/command-runners/provisioned-workspace.command-runner';
 import { WorkspaceIteratorService } from 'src/database/commands/command-runners/workspace-iterator.service';
 import { type RunOnWorkspaceArgs } from 'src/database/commands/command-runners/workspace.command-runner';
-import { InboxIndexRenameService } from 'src/database/commands/upgrade-version-command/2-66/services/inbox-index-rename.service';
+import { EMPTY_INBOX_RENAME_FLAT_ENTITIES_TO_UPDATE } from 'src/database/commands/upgrade-version-command/2-66/constants/empty-inbox-rename-flat-entities-to-update.constant';
+import { InboxRenameMigrationService } from 'src/database/commands/upgrade-version-command/2-66/services/inbox-rename-migration.service';
+import { type InboxRenameFlatEntitiesToUpdate } from 'src/database/commands/upgrade-version-command/2-66/types/inbox-rename-flat-entities-to-update.type';
 import { type InboxRenameFlatEntityMaps } from 'src/database/commands/upgrade-version-command/2-66/types/inbox-rename-flat-entity-maps.type';
-import { type InboxRenameFlatEntity } from 'src/database/commands/upgrade-version-command/2-66/types/inbox-rename-flat-entity.type';
-import { type InboxRenameMetadataName } from 'src/database/commands/upgrade-version-command/2-66/types/inbox-rename-metadata-name.type';
 import { buildInboxCommandMenuItemExpressionUpdates } from 'src/database/commands/upgrade-version-command/2-66/utils/build-inbox-command-menu-item-expression-updates.util';
 import { buildInboxFlatObjectMetadataUpdates } from 'src/database/commands/upgrade-version-command/2-66/utils/build-inbox-flat-object-metadata-updates.util';
 import { buildInboxIndexRenames } from 'src/database/commands/upgrade-version-command/2-66/utils/build-inbox-index-renames.util';
@@ -18,11 +18,10 @@ import { buildInboxNameCollisionFlatFieldMetadataUpdates } from 'src/database/co
 import { buildInboxNameCollisionFlatObjectMetadataUpdates } from 'src/database/commands/upgrade-version-command/2-66/utils/build-inbox-name-collision-flat-object-metadata-updates.util';
 import { buildInboxRelationFlatFieldMetadataUpdates } from 'src/database/commands/upgrade-version-command/2-66/utils/build-inbox-relation-flat-field-metadata-updates.util';
 import { getInboxRenameFlatEntityName } from 'src/database/commands/upgrade-version-command/2-66/utils/get-inbox-rename-flat-entity-name.util';
+import { groupInboxRenameFlatEntitiesByApplication } from 'src/database/commands/upgrade-version-command/2-66/utils/group-inbox-rename-flat-entities-by-application.util';
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
-import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
-import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
 type RenameStepArgs = {
   workspaceId: string;
@@ -40,8 +39,7 @@ export class RenameAgentChatObjectsToInboxCommand extends ProvisionedWorkspaceCo
     protected readonly workspaceIteratorService: WorkspaceIteratorService,
     private readonly featureFlagService: FeatureFlagService,
     private readonly workspaceCacheService: WorkspaceCacheService,
-    private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
-    private readonly inboxIndexRenameService: InboxIndexRenameService,
+    private readonly inboxRenameMigrationService: InboxRenameMigrationService,
   ) {
     super(workspaceIteratorService);
   }
@@ -71,23 +69,30 @@ export class RenameAgentChatObjectsToInboxCommand extends ProvisionedWorkspaceCo
     const stepArgs = { workspaceId, isDryRun: options.dryRun ?? false };
     const now = new Date().toISOString();
 
-    await this.updateFlatEntitiesAsTheirApplication({
+    await this.updateFlatEntitiesAsTheirApplications({
       ...stepArgs,
-      metadataName: 'objectMetadata',
       description: 'moving colliding object(s) aside as',
-      buildFlatEntitiesToUpdate: (flatEntityMaps) =>
-        buildInboxNameCollisionFlatObjectMetadataUpdates({
-          flatObjectMetadataMaps: flatEntityMaps.flatObjectMetadataMaps,
+      buildFlatEntitiesToUpdate: ({
+        flatObjectMetadataMaps,
+        flatFieldMetadataMaps,
+        flatIndexMaps,
+      }) => ({
+        ...EMPTY_INBOX_RENAME_FLAT_ENTITIES_TO_UPDATE,
+        objectMetadata: buildInboxNameCollisionFlatObjectMetadataUpdates({
+          flatObjectMetadataMaps,
+          flatFieldMetadataMaps,
+          flatIndexMaps,
           now,
         }),
+      }),
     });
 
-    await this.updateFlatEntitiesAsTheirApplication({
+    await this.updateFlatEntitiesAsTheirApplications({
       ...stepArgs,
-      metadataName: 'fieldMetadata',
       description: 'moving colliding field(s) aside as',
-      buildFlatEntitiesToUpdate: ({ flatFieldMetadataMaps }) =>
-        buildInboxNameCollisionFlatFieldMetadataUpdates({
+      buildFlatEntitiesToUpdate: ({ flatFieldMetadataMaps }) => ({
+        ...EMPTY_INBOX_RENAME_FLAT_ENTITIES_TO_UPDATE,
+        fieldMetadata: buildInboxNameCollisionFlatFieldMetadataUpdates({
           flatFieldMetadataMaps,
           inboxRelationFlatFieldMetadataUpdates:
             buildInboxRelationFlatFieldMetadataUpdates({
@@ -96,45 +101,35 @@ export class RenameAgentChatObjectsToInboxCommand extends ProvisionedWorkspaceCo
             }),
           now,
         }),
+      }),
     });
 
     await this.renameIndexes({ ...stepArgs, dataSource });
 
-    await this.updateFlatEntitiesAsTheirApplication({
+    await this.updateFlatEntitiesAsTheirApplications({
       ...stepArgs,
-      metadataName: 'objectMetadata',
-      description: 'renaming agent chat object(s) to',
-      buildFlatEntitiesToUpdate: (flatEntityMaps) =>
-        buildInboxFlatObjectMetadataUpdates({
-          flatObjectMetadataMaps: flatEntityMaps.flatObjectMetadataMaps,
+      description:
+        'renaming agent chat objects, relation fields and command menu expressions to',
+      buildFlatEntitiesToUpdate: ({
+        flatObjectMetadataMaps,
+        flatFieldMetadataMaps,
+        flatCommandMenuItemMaps,
+      }) => ({
+        objectMetadata: buildInboxFlatObjectMetadataUpdates({
+          flatObjectMetadataMaps,
           now,
         }),
-    });
-
-    await this.updateFlatEntitiesAsTheirApplication({
-      ...stepArgs,
-      metadataName: 'fieldMetadata',
-      description: 'renaming agent chat relation field(s) to',
-      buildFlatEntitiesToUpdate: ({ flatFieldMetadataMaps }) =>
-        buildInboxRelationFlatFieldMetadataUpdates({
+        fieldMetadata: buildInboxRelationFlatFieldMetadataUpdates({
           flatFieldMetadataMaps,
           now,
         }),
-    });
-
-    await this.updateFlatEntitiesAsTheirApplication({
-      ...stepArgs,
-      metadataName: 'commandMenuItem',
-      description:
-        'rewriting agent chat object names in the expressions of command menu item(s)',
-      buildFlatEntitiesToUpdate: ({ flatCommandMenuItemMaps }) =>
-        buildInboxCommandMenuItemExpressionUpdates({
+        commandMenuItem: buildInboxCommandMenuItemExpressionUpdates({
           flatCommandMenuItemMaps,
           now,
         }),
+      }),
+      afterObjectMetadataUpdates: () => this.enableInboxObjectNaming(stepArgs),
     });
-
-    await this.enableInboxObjectNaming(stepArgs);
   }
 
   private async loadFlatEntityMaps(
@@ -148,69 +143,58 @@ export class RenameAgentChatObjectsToInboxCommand extends ProvisionedWorkspaceCo
     ]);
   }
 
-  private async updateFlatEntitiesAsTheirApplication<
-    TMetadataName extends InboxRenameMetadataName,
-  >({
+  private async updateFlatEntitiesAsTheirApplications({
     workspaceId,
     isDryRun,
-    metadataName,
     description,
     buildFlatEntitiesToUpdate,
+    afterObjectMetadataUpdates,
   }: RenameStepArgs & {
-    metadataName: TMetadataName;
     description: string;
     buildFlatEntitiesToUpdate: (
       flatEntityMaps: InboxRenameFlatEntityMaps,
-    ) => InboxRenameFlatEntity<TMetadataName>[];
+    ) => InboxRenameFlatEntitiesToUpdate;
+    afterObjectMetadataUpdates?: () => Promise<void>;
   }): Promise<void> {
     const flatEntitiesToUpdate = buildFlatEntitiesToUpdate(
       await this.loadFlatEntityMaps(workspaceId),
     );
+    const flatEntityNames = [
+      ...flatEntitiesToUpdate.objectMetadata,
+      ...flatEntitiesToUpdate.fieldMetadata,
+      ...flatEntitiesToUpdate.commandMenuItem,
+    ].map(getInboxRenameFlatEntityName);
 
-    if (flatEntitiesToUpdate.length === 0) {
-      return;
+    if (flatEntityNames.length > 0) {
+      this.logger.log(
+        `${isDryRun ? '[DRY RUN] ' : ''}Workspace ${workspaceId}: ${description} ${flatEntityNames.join(', ')}`,
+      );
     }
 
-    this.logger.log(
-      `${isDryRun ? '[DRY RUN] ' : ''}Workspace ${workspaceId}: ${description} ${flatEntitiesToUpdate
-        .map(getInboxRenameFlatEntityName)
-        .join(', ')}`,
-    );
+    const applicationFlatEntitiesToUpdate = isDryRun
+      ? []
+      : groupInboxRenameFlatEntitiesByApplication(flatEntitiesToUpdate);
 
-    if (isDryRun) {
-      return;
+    for (const applicationFlatEntities of applicationFlatEntitiesToUpdate.filter(
+      ({ flatEntitiesToUpdate }) =>
+        flatEntitiesToUpdate.objectMetadata.length > 0,
+    )) {
+      await this.inboxRenameMigrationService.updateFlatEntitiesAsApplication({
+        workspaceId,
+        ...applicationFlatEntities,
+      });
     }
 
-    const applicationUniversalIdentifiers = new Set(
-      flatEntitiesToUpdate.map(
-        ({ applicationUniversalIdentifier }) => applicationUniversalIdentifier,
-      ),
-    );
+    await afterObjectMetadataUpdates?.();
 
-    for (const applicationUniversalIdentifier of applicationUniversalIdentifiers) {
-      const result =
-        await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
-          {
-            isSystemBuild: true,
-            workspaceId,
-            applicationUniversalIdentifier,
-            allFlatEntityOperationByMetadataName: {
-              [metadataName]: {
-                flatEntityToCreate: [],
-                flatEntityToDelete: [],
-                flatEntityToUpdate: flatEntitiesToUpdate.filter(
-                  (flatEntityToUpdate) =>
-                    flatEntityToUpdate.applicationUniversalIdentifier ===
-                    applicationUniversalIdentifier,
-                ),
-              },
-            },
-          },
-        );
-
-      if (result.status === 'fail') {
-        throw new WorkspaceMigrationBuilderException(result);
-      }
+    for (const applicationFlatEntities of applicationFlatEntitiesToUpdate.filter(
+      ({ flatEntitiesToUpdate }) =>
+        flatEntitiesToUpdate.objectMetadata.length === 0,
+    )) {
+      await this.inboxRenameMigrationService.updateFlatEntitiesAsApplication({
+        workspaceId,
+        ...applicationFlatEntities,
+      });
     }
   }
 
@@ -247,7 +231,7 @@ export class RenameAgentChatObjectsToInboxCommand extends ProvisionedWorkspaceCo
       return;
     }
 
-    await this.inboxIndexRenameService.applyInboxIndexRenames({
+    await this.inboxRenameMigrationService.applyInboxIndexRenames({
       dataSource,
       workspaceId,
       inboxIndexRenames,
