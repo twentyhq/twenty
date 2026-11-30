@@ -10,7 +10,7 @@ export type InteractiveConnectionFlowSession = {
   userWorkspaceId: string;
   scope: ConnectionProviderEntity['scope'];
   reconnectingConnectedAccountId: string | null;
-  createdAtMs: number;
+  createdAtMilliseconds: number;
   submitCount: number;
   screenType: InteractiveConnectionScreen['type'];
   fieldKeys: string[];

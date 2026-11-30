@@ -112,7 +112,7 @@ export class ConnectionProviderInteractiveFlowSessionService {
       !isDefined(session) ||
       session.workspaceId !== workspaceId ||
       session.userWorkspaceId !== userWorkspaceId ||
-      Date.now() - session.createdAtMs >
+      Date.now() - session.createdAtMilliseconds >
         INTERACTIVE_CONNECTION_LIMITS.flowTimeToLiveMilliseconds
     ) {
       throw new ConnectionProviderException(

@@ -78,7 +78,7 @@ export class ConnectionProviderInteractiveFlowService {
       reconnectingConnectedAccountId,
     });
 
-    const createdAtMs = Date.now();
+    const createdAtMilliseconds = Date.now();
 
     const stepResult =
       await this.connectionProviderLifecycleHookService.runStep({
@@ -97,7 +97,7 @@ export class ConnectionProviderInteractiveFlowService {
         userWorkspaceId,
         scope: provider.scope,
         reconnectingConnectedAccountId,
-        createdAtMs,
+        createdAtMilliseconds,
         submitCount: 0,
         screenType: 'form',
         fieldKeys: [],
@@ -264,7 +264,7 @@ export class ConnectionProviderInteractiveFlowService {
       | 'userWorkspaceId'
       | 'scope'
       | 'reconnectingConnectedAccountId'
-      | 'createdAtMs'
+      | 'createdAtMilliseconds'
     >;
     pendingCompletion: NonNullable<
       InteractiveConnectionFlowSession['pendingCompletion']
@@ -278,7 +278,7 @@ export class ConnectionProviderInteractiveFlowService {
         userWorkspaceId: session.userWorkspaceId,
         scope: session.scope,
         reconnectingConnectedAccountId: session.reconnectingConnectedAccountId,
-        authorizationIssuedAtMilliseconds: session.createdAtMs,
+        authorizationIssuedAtMilliseconds: session.createdAtMilliseconds,
         reportedAccount: this.sessionService.fromPendingCompletion({
           pendingCompletion,
           workspaceId: session.workspaceId,
