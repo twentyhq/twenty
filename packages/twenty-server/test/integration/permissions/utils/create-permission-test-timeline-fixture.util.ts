@@ -5,10 +5,11 @@ import {
   FieldMetadataType,
   RecordShareAccessLevel,
 } from 'twenty-shared/types';
-import { assertIsDefinedOrThrow, capitalize } from 'twenty-shared/utils';
+import { capitalize } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
-import { createOneOperationFactory } from 'test/integration/graphql/utils/create-one-operation-factory.util';
+import { createApiKey } from 'test/integration/graphql/utils/create-api-key.util';
+import { createOneOperation } from 'test/integration/graphql/utils/create-one-operation.util';
 import { findManyOperationFactory } from 'test/integration/graphql/utils/find-many-operation-factory.util';
 import { generateApiKeyToken } from 'test/integration/graphql/utils/generate-api-key-token.util';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
@@ -17,14 +18,12 @@ import { upsertFieldPermissions } from 'test/integration/metadata/suites/field-p
 import { createOneFieldMetadata } from 'test/integration/metadata/suites/field-metadata/utils/create-one-field-metadata.util';
 import { createOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/create-one-object-metadata.util';
 import { createRelationBetweenObjects } from 'test/integration/metadata/suites/object-metadata/utils/create-relation-between-objects.util';
-import { findManyObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/find-many-object-metadata.util';
 import { revokeObjectRecordsPermissions } from 'test/integration/metadata/suites/object-permission/utils/revoke-object-records-permissions.util';
 import { setRecordPrivate } from 'test/integration/metadata/suites/private-record/utils/set-record-private.util';
 import { createRelatedRecordPath } from 'test/integration/metadata/suites/related-record-path/utils/create-related-record-path.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import { buildPermissionTestTimelineValue } from 'test/integration/permissions/utils/build-permission-test-timeline-value.util';
-import { createPermissionTestApiKeyToken } from 'test/integration/permissions/utils/create-permission-test-api-key-token.util';
 import { createPermissionTestRole } from 'test/integration/permissions/utils/create-permission-test-role.util';
 import { createPermissionTestVisibilityTierRole } from 'test/integration/permissions/utils/create-permission-test-visibility-tier-role.util';
 import {
@@ -37,6 +36,7 @@ import {
   type PermissionTestWorkspace,
 } from 'test/integration/permissions/utils/permission-test-workspace.type';
 import { setRecordShareOperationFactory } from 'test/integration/permissions/utils/set-record-share-operation-factory.util';
+import { findFieldMetadataIdByName } from 'test/integration/utils/find-field-metadata-id-by-name.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
 
@@ -48,53 +48,10 @@ import { type DeferredWorkspaceOperationRunnerService } from 'src/engine/workspa
 
 const ITEM_OBJECT_NAME_SINGULAR = 'accessRecordItem';
 
-type ObjectFields = { id: string; fieldIdsByName: Map<string, string> };
-
 type TimelineRecord = {
   record: PermissionTestTimelineRecordName;
   objectNameSingular: string;
   recordId: string;
-};
-
-const findObjectFieldsOrThrow = async ({
-  objectNameSingular,
-  adminAccessToken,
-}: {
-  objectNameSingular: string;
-  adminAccessToken: string;
-}): Promise<ObjectFields> => {
-  const { objects } = await findManyObjectMetadata({
-    input: { filter: {}, paging: { first: 1000 } },
-    gqlFields: 'id nameSingular fieldsList { id name }',
-    expectToFail: false,
-    token: adminAccessToken,
-  });
-  const object = objects.find(
-    (candidate) => candidate.nameSingular === objectNameSingular,
-  );
-
-  assertIsDefinedOrThrow(object);
-
-  return {
-    id: object.id,
-    fieldIdsByName: new Map(
-      (object.fieldsList ?? []).map((field) => [field.name, field.id]),
-    ),
-  };
-};
-
-const findFieldIdOrThrow = ({
-  objectFields,
-  fieldName,
-}: {
-  objectFields: ObjectFields;
-  fieldName: string;
-}): string => {
-  const fieldId = objectFields.fieldIdsByName.get(fieldName);
-
-  assertIsDefinedOrThrow(fieldId);
-
-  return fieldId;
 };
 
 const createRecordOrThrow = async ({
@@ -106,18 +63,41 @@ const createRecordOrThrow = async ({
   data: object;
   adminAccessToken: string;
 }): Promise<string> => {
-  const response = await makeGraphqlApiRequest(
-    createOneOperationFactory({
-      objectMetadataSingularName: objectNameSingular,
-      gqlFields: 'id',
-      data,
-    }),
-    adminAccessToken,
-  );
+  const { data: response, errors } = await createOneOperation({
+    objectMetadataSingularName: objectNameSingular,
+    input: data,
+    token: adminAccessToken,
+  });
 
-  expect(response.body.errors).toBeUndefined();
+  expect(errors).toBeUndefined();
 
-  return response.body.data[`create${capitalize(objectNameSingular)}`].id;
+  return response.createOneResponse.id;
+};
+
+const createApiKeyToken = async ({
+  roleId,
+  adminAccessToken,
+}: {
+  roleId: string;
+  adminAccessToken: string;
+}): Promise<string> => {
+  const apiKeyResponse = await createApiKey({
+    name: `Permission test ${roleId}`,
+    expiresAt: '2099-01-01T00:00:00Z',
+    roleId,
+    accessToken: adminAccessToken,
+  });
+
+  expect(apiKeyResponse.body.errors).toBeUndefined();
+
+  const tokenResponse = await generateApiKeyToken({
+    apiKeyId: apiKeyResponse.body.data.createApiKey.id,
+    accessToken: adminAccessToken,
+  });
+
+  expect(tokenResponse.body.errors).toBeUndefined();
+
+  return tokenResponse.body.data.generateApiKeyToken.token;
 };
 
 const createItemObjectWithItemsField = async ({
@@ -234,7 +214,6 @@ const denyFieldRead = ({
 
 const createTokens = async ({
   workspace,
-  accessRecordFields,
   itemObjectMetadataId,
   itemsFieldId,
 }: {
@@ -244,14 +223,19 @@ const createTokens = async ({
     | 'visibilityTierFieldMetadataId'
     | 'adminAccessToken'
     | 'roleIds'
-    | 'apiKeyIds'
     | 'recordIds'
   >;
-  accessRecordFields: ObjectFields;
   itemObjectMetadataId: string;
   itemsFieldId: string;
 }): Promise<Record<PermissionTestTimelineRole, string>> => {
   const { adminAccessToken, objectMetadataId } = workspace;
+  const findFieldId = (fieldName: string) =>
+    findFieldMetadataIdByName({
+      objectMetadataId,
+      fieldName,
+      token: adminAccessToken,
+    });
+  const statusFieldMetadataId = await findFieldId('status');
   const createRole = ({
     label,
     grant,
@@ -263,25 +247,14 @@ const createTokens = async ({
       label,
       grant,
       rowLevelFilter: {
-        fieldMetadataId: findFieldIdOrThrow({
-          objectFields: accessRecordFields,
-          fieldName: 'status',
-        }),
+        fieldMetadataId: statusFieldMetadataId,
         value: 'active',
       },
       objectMetadataId,
       accessToken: adminAccessToken,
     });
   const createToken = (roleId: string) =>
-    createPermissionTestApiKeyToken({ roleId, adminAccessToken });
-  const generateToken = async (apiKeyId: string): Promise<string> =>
-    (
-      await generateApiKeyToken({
-        apiKeyId,
-        accessToken: adminAccessToken,
-        expiresAt: '2099-01-01T00:00:00Z',
-      })
-    ).body.data.generateApiKeyToken.token;
+    createApiKeyToken({ roleId, adminAccessToken });
 
   const objectDeniedRoleId = await createRole({
     label: 'Timeline object denied',
@@ -302,10 +275,7 @@ const createTokens = async ({
   await denyFieldRead({
     roleId: summaryDeniedRoleId,
     objectMetadataId,
-    fieldMetadataId: findFieldIdOrThrow({
-      objectFields: accessRecordFields,
-      fieldName: 'summary',
-    }),
+    fieldMetadataId: await findFieldId('summary'),
     adminAccessToken,
   });
 
@@ -317,10 +287,7 @@ const createTokens = async ({
   await denyFieldRead({
     roleId: timelineRelationDeniedRoleId,
     objectMetadataId,
-    fieldMetadataId: findFieldIdOrThrow({
-      objectFields: accessRecordFields,
-      fieldName: 'timelineActivities',
-    }),
+    fieldMetadataId: await findFieldId('timelineActivities'),
     adminAccessToken,
   });
 
@@ -362,8 +329,8 @@ const createTokens = async ({
   expect(pathResponse.body.errors).toBeUndefined();
 
   return {
-    allRecords: await generateToken(workspace.apiKeyIds.allRecords),
-    rowLevel: await generateToken(workspace.apiKeyIds.rowLevel),
+    allRecords: await createToken(workspace.roleIds.allRecords),
+    rowLevel: await createToken(workspace.roleIds.rowLevel),
     objectDenied: await createToken(objectDeniedRoleId),
     summaryDenied: await createToken(summaryDeniedRoleId),
     timelineRelationDenied: await createToken(timelineRelationDeniedRoleId),
@@ -462,10 +429,6 @@ export const createPermissionTestTimelineFixture = async (
     await createSummaryField({ objectMetadataId, adminAccessToken });
   }
 
-  const accessRecordFields = await findObjectFieldsOrThrow({
-    objectNameSingular,
-    adminAccessToken,
-  });
   const accessRecord = ({
     record,
     recordId,
@@ -521,7 +484,6 @@ export const createPermissionTestTimelineFixture = async (
 
   const tokens = await createTokens({
     workspace,
-    accessRecordFields,
     itemObjectMetadataId,
     itemsFieldId,
   });
