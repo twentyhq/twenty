@@ -210,8 +210,11 @@ export const AiChatQuestionCard = ({
     }
   };
 
+  const hasOtherText =
+    (freeTextByQuestion[currentIndex] ?? '').trim().length > 0;
+
   const handleOtherClick = () => {
-    if ((freeTextByQuestion[currentIndex] ?? '').trim().length > 0) {
+    if (hasOtherText) {
       selectOther();
     }
   };
@@ -247,11 +250,10 @@ export const AiChatQuestionCard = ({
 
   const isMultiSelect = currentQuestion.allowMultiSelect ?? false;
   const selectedOptionIndices = selectedByQuestion[currentIndex] ?? [];
-  // In multi-select, typed text is always sent, so only single choice needs the check.
   const isOtherSelected =
     !isMultiSelect &&
     (otherSelectedByQuestion[currentIndex] ?? false) &&
-    (freeTextByQuestion[currentIndex] ?? '').trim().length > 0;
+    hasOtherText;
 
   const isCurrentQuestionAnswered = areAllQuestionsAnswered(
     [currentQuestion],
