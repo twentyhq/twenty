@@ -22,10 +22,6 @@ import { findAccessGroupValueLookups } from 'src/engine/permissions/internal/acc
 import { buildRecordAccessGroupSQLConditions } from 'src/engine/permissions/internal/access-group/utils/build-record-access-group-sql-conditions.util';
 import { buildAccessGroupValueLookupIdsExpression } from 'src/engine/permissions/internal/record-permission-repository/utils/build-access-group-value-lookup-ids-expression.util';
 import { RECOMPUTE_BATCH_SIZE } from 'src/engine/permissions/internal/access-group/constants/recompute-batch-size.constant';
-import {
-  LOCKED_RECORDS_REQUEUE_DELAY_MILLISECONDS,
-  MAX_LOCKED_RECORDS_REQUEUES,
-} from 'src/engine/permissions/internal/access-group/constants/locked-records-requeue.constant';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { type RecordAccessGroupComputationMetadataMaps } from 'src/engine/permissions/internal/access-group/types/record-access-group-computation-metadata-maps.type';
 import { buildAccessGroupIdChangesRecordSQLCondition } from 'src/engine/permissions/internal/record-permission-repository/utils/build-access-group-id-changes-record-sql-condition.util';
@@ -50,6 +46,9 @@ type RecomputeInputs = {
   feedingRelatedRecordPaths: ResolvedRelatedRecordPath[];
   accessGroups: AccessGroup[];
 };
+
+const LOCKED_RECORDS_REQUEUE_DELAY_MILLISECONDS = 5_000;
+const MAX_LOCKED_RECORDS_REQUEUES = 5;
 
 @Injectable()
 export class RecordAccessGroupComputationService {
