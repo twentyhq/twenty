@@ -48,7 +48,10 @@ export const buildInboxCommandMenuItemExpressionUpdates = ({
   flatCommandMenuItemMaps,
   now,
 }: {
-  flatCommandMenuItemMaps: FlatEntityMaps<FlatCommandMenuItem>;
+  flatCommandMenuItemMaps: Pick<
+    FlatEntityMaps<FlatCommandMenuItem>,
+    'byUniversalIdentifier'
+  >;
   now: string;
 }): FlatCommandMenuItem[] =>
   Object.values(flatCommandMenuItemMaps.byUniversalIdentifier)
