@@ -15,7 +15,6 @@ import { getAiChatMessageText } from '@/ai-chat/messages/utils/getAiChatMessageT
 import { aiChatThreadMessageFamilySelector } from '@/ai-chat/states/selectors/aiChatThreadMessageFamilySelector';
 import { ChatReferenceChip } from '@/ai-chat/message-content/components/ChatReferenceChip';
 import { LogConsoleRecordChangeFields } from '@/log-console/components/LogConsoleRecordChangeFields';
-import { getLogConsoleRecordChangeFieldDiffs } from '@/log-console/utils/getLogConsoleRecordChangeFieldDiffs';
 import { objectMetadataItemsByNameSingularMapSelector } from '@/object-metadata/states/objectMetadataItemsByNameSingularMapSelector';
 import { CORE_AGENT_SHOW_PAGE_TABS } from '@/object-core/agents/constants/CoreAgentShowPageTabs';
 import { SidePanelList } from '@/side-panel/components/SidePanelList';
@@ -115,12 +114,13 @@ export const SidePanelAiChatPromptDetailsPageContent = ({
         }
 
         const { before, after, diff } = record;
-        const entry = { event: logEvent, properties: { before, after, diff } };
-        const hasVisibleChanges = isNonEmptyArray(
-          getLogConsoleRecordChangeFieldDiffs({ entry, objectMetadataItem }),
-        );
 
-        return hasVisibleChanges ? [{ record, entry }] : [];
+        return [
+          {
+            record,
+            entry: { event: logEvent, properties: { before, after, diff } },
+          },
+        ];
       });
 
   const handleEditTrigger = () => {

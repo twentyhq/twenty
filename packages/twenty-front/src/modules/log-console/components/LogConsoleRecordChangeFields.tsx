@@ -57,9 +57,13 @@ export const LogConsoleRecordChangeFields = ({
     objectMetadataItem,
   });
 
+  const hasFieldDiffs = isNonEmptyArray(fieldDiffs);
+  const hasLeadingRow = isDefined(leadingRow);
+
   if (
-    !isDefined(action?.valuesTitle) ||
-    (!isNonEmptyArray(fieldDiffs) && !isDefined(emptyDescription))
+    !isDefined(action) ||
+    (!isDefined(action.valuesTitle) && !hasLeadingRow) ||
+    (!hasFieldDiffs && !hasLeadingRow && !isDefined(emptyDescription))
   ) {
     return null;
   }
@@ -68,15 +72,13 @@ export const LogConsoleRecordChangeFields = ({
 
   return (
     <Section.Root>
-      {isTitleShown && (
+      {isTitleShown && isDefined(action.valuesTitle) && (
         <Section.Header
           title={t(action.valuesTitle)}
-          description={
-            isNonEmptyArray(fieldDiffs) ? undefined : emptyDescription
-          }
+          description={hasFieldDiffs ? undefined : emptyDescription}
         />
       )}
-      {isNonEmptyArray(fieldDiffs) && (
+      {(hasFieldDiffs || hasLeadingRow) && (
         <DetailFieldsCard>
           {leadingRow}
           {fieldDiffs.map((fieldDiff) => {
