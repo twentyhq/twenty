@@ -1065,6 +1065,10 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
     });
 
     const rawRows = await this.executeRaw<ObjectRecord>(sql, parameters);
+    const insertedIds = rawRows.map((row) => row.id).filter(isNonEmptyString);
+
+    // Before validation, so a rule reading a stored formula checks its new value
+    await this.writeStoredComputedColumns(insertedIds);
 
     await writtenRecordsValidator?.validate({
       writtenRecords: rawRows,
@@ -1078,9 +1082,6 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
     }
 
     const generatedMaps = this.formatResult<ObjectRecord[]>(rawRows);
-    const insertedIds = rawRows.map((row) => row.id).filter(isNonEmptyString);
-
-    await this.writeStoredComputedColumns(insertedIds);
 
     await this.recomputeRecordAccessGroupIdsAfterWrite({
       writtenRecordIds: insertedIds,
@@ -1287,7 +1288,10 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
         .filter(isNonEmptyString),
       isRecomputingWrittenRecords: true,
       recordsBefore,
-      updatedColumnNames: distinctUpdatedColumns.flat(),
+      updatedColumnNames: [
+        ...distinctUpdatedColumns.flat(),
+        ...this.getStoredComputedColumnNames(),
+      ],
     });
 
     if (isDefined(filesFieldFileIds)) {
@@ -1890,6 +1894,15 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
       await this.releaseRecordStock(mutationResult.generatedMaps.length);
     }
 
+    const writtenRecordIds = mutationResult.generatedMaps
+      .map((record) => record.id)
+      .filter(isNonEmptyString);
+
+    // Before validation, so a rule reading a stored formula checks its new value
+    if (kind === 'update' || kind === 'restore') {
+      await this.writeStoredComputedColumns(writtenRecordIds);
+    }
+
     if (isDefined(writtenRecordsValidator)) {
       await writtenRecordsValidator.validate({
         writtenRecords: mutationResult.generatedMaps,
@@ -1899,20 +1912,12 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
       });
     }
 
-    const writtenRecordIds = mutationResult.generatedMaps
-      .map((record) => record.id)
-      .filter(isNonEmptyString);
-
-    if (kind === 'update' || kind === 'restore') {
-      await this.writeStoredComputedColumns(writtenRecordIds);
-    }
-
     await this.recomputeRecordAccessGroupIdsAfterWrite({
       writtenRecordIds,
       isRecomputingWrittenRecords: kind === 'update',
       recordsBefore,
       updatedColumnNames: isDefined(setColumns)
-        ? Object.keys(setColumns)
+        ? [...Object.keys(setColumns), ...this.getStoredComputedColumnNames()]
         : undefined,
       relatedRecordsBeforeDelete,
     });
@@ -1921,12 +1926,17 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
       await this.filesFieldSync.updateFileEntityRecords(filesFieldFileIds);
     }
 
+    const shouldReadRecordsAfterWrite =
+      kind !== 'delete' && !this.options.shouldSkipEventEmission;
+    // By id: a record the write moved out of its own filter is still read, with the formulas the write computed
     const recordsAfterWrite =
-      kind === 'delete' || this.options.shouldSkipEventEmission
-        ? undefined
-        : await eventSelectQueryBuilder.getMany<ObjectRecord>({
-            noFormatting: true,
-          });
+      shouldReadRecordsAfterWrite && writtenRecordIds.length > 0
+        ? await this.buildIdsEventSnapshotQueryBuilder(
+            writtenRecordIds,
+          ).getMany<ObjectRecord>({ noFormatting: true })
+        : shouldReadRecordsAfterWrite
+          ? []
+          : undefined;
 
     const writtenRecordIdSet = new Set(writtenRecordIds);
     const isWrittenRecord = ({ id }: ObjectRecord) =>

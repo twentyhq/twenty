@@ -1,3 +1,5 @@
+import { isDefined } from 'twenty-shared/utils';
+
 import { NO_RECORD_READ_RESTRICTIONS } from 'src/engine/permissions/constants/no-record-read-restrictions.constant';
 import { buildComputedTableSource } from 'src/engine/twenty-orm/sql/utils/build-computed-table-source.util';
 import {
@@ -15,7 +17,6 @@ const SOURCE_ALIAS = 'source';
 
 export const STORED_COMPUTED_COLUMNS_RECORD_IDS_PARAMETER = 'recordIds';
 
-// Writes only the records whose value changes, so RETURNING lists exactly those
 export const buildStoredComputedColumnsUpdateStatement = ({
   tableShape,
   storedComputedColumnPass,
@@ -33,7 +34,7 @@ export const buildStoredComputedColumnsUpdateStatement = ({
     permissions: undefined,
   });
 
-  if (computedTableSource === undefined) {
+  if (!isDefined(computedTableSource)) {
     return undefined;
   }
 

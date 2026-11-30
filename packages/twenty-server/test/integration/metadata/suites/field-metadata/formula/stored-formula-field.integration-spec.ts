@@ -1,6 +1,10 @@
 import gql from 'graphql-tag';
 import { isNonEmptyString } from '@sniptt/guards';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
+import {
+  createValidationRule,
+  deleteValidationRule,
+} from 'test/integration/metadata/suites/validation-rule/utils/validation-rule-api.util';
 import { createOneFieldMetadata } from 'test/integration/metadata/suites/field-metadata/utils/create-one-field-metadata.util';
 import { updateOneFieldMetadata } from 'test/integration/metadata/suites/field-metadata/utils/update-one-field-metadata.util';
 import { createOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/create-one-object-metadata.util';
@@ -585,6 +589,52 @@ describe('Stored formula fields', () => {
       expect(findUpdatedSupplierFields(emitEventSpy)).toEqual([
         expect.arrayContaining(['weightedCount']),
       ]);
+    });
+
+    it('should carry the stored formulas in the event of an update that moves the record out of its filter', async () => {
+      const emitEventSpy = jest.spyOn(
+        getAppProviderByClassName<WorkspaceEventEmitter>(
+          'WorkspaceEventEmitter',
+        ),
+        'emitDatabaseBatchEvent',
+      );
+
+      await runGraphqlOperation({
+        query: `mutation {
+          updateStoredFormulaSuppliers(filter: { weight: { eq: 5 } }, data: { weight: 6 }) { id }
+        }`,
+      });
+      await waitForAllJobsToFinish();
+
+      expect(findUpdatedSupplierFields(emitEventSpy)).toEqual([
+        expect.arrayContaining(['weight', 'weightedCount']),
+      ]);
+    });
+
+    it('should check a validation rule against the stored formulas the write computes', async () => {
+      const {
+        body: {
+          data: { createValidationRule: validationRule },
+        },
+      } = await createValidationRule({
+        objectMetadataId: supplierObjectMetadataId,
+        name: 'Weighted count stays low',
+        expression: 'weightedCount <= 20',
+        message: 'Weighted count is too high',
+      });
+
+      const response = await makeGraphqlApiRequest({
+        query: gql(`mutation UpdateSupplier($id: UUID!) {
+          updateStoredFormulaSupplier(id: $id, data: { weight: 50 }) { id }
+        }`),
+        variables: { id: supplierId },
+      });
+
+      await deleteValidationRule(validationRule.id);
+
+      expect(response.body.errors?.[0]?.message).toContain(
+        'Weighted count is too high',
+      );
     });
   });
 });
