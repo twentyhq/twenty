@@ -27,8 +27,8 @@ export default defineConnectionProvider({
   name: 'linear',
   displayName: 'Linear',
   icon: 'IconBrandLinear',
-  // Optional: a logo bundled in your app's public/ folder, shown next to the
-  // provider in the app's General tab.
+  // Optional: a logo bundled in your app's public/ folder, shown on the
+  // "Connect with" row.
   logo: 'public/linear-logomark.svg',
   type: 'oauth',
   scope: 'WORKSPACE',
@@ -59,6 +59,9 @@ export default defineConnectionProvider({
   // Optional: a logic function in this app to run right after a connection is
   // removed. See "Run a logic function on disconnect".
   // onDisconnectLogicFunctionUniversalIdentifier: '4d5e6f70-...-...',
+  // Optional: a logic function in this app that checks what a connection can
+  // reach. See "Check what a connection can reach".
+  // checkConnectionLogicFunctionUniversalIdentifier: '5e6f7081-...-...',
 });
 ```
 
@@ -92,7 +95,7 @@ Key points:
 - `name` is the unique identifier string used in `listConnections({ providerName })` (kebab-case, must match `^[a-z][a-z0-9-]*$`).
 - `displayName` shows in the app's General tab and in the AI tool list.
 - `scope` decides who connects: `'WORKSPACE'` (the default) for connections shared with the whole workspace, `'USER'` for connections each member makes for themselves. See "Workspace or personal connections" below.
-- `logo` is a path to an asset bundled in your app's `public/` folder, served through the app's public assets. When omitted, the General tab falls back to a placeholder built from `displayName`.
+- `logo` is a path to an asset bundled in your app's `public/` folder, served through the app's public assets. It is shown on the "Connect with" row; when omitted, the row shows no logo.
 - `clientIdVariable` / `clientSecretVariable` are **names**, not values — they must match keys declared in `defineApplication.serverVariables`. The actual `client_id` and `client_secret` are entered by the server admin through the app registration UI, never committed to your repo.
 - Use `serverVariables` (not `applicationVariables`) — OAuth credentials are server-wide and one OAuth app per Twenty server.
 - Until both `serverVariables` are filled in, the app's General tab shows a "needs server admin" hint and the "Add connection" button is disabled.
@@ -253,6 +256,7 @@ The callback returns:
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | `externalAccountId` | The service's id for the account. A later callback for the same id and member updates that connection instead of adding a second one.          |
 | `handle`            | Optional label shown for the connection. Defaults to the member's email.                                                                       |
+| `name`              | Optional name given to the connection when it is created, such as the connected user's full name. Defaults to `<displayName> #<n>`.            |
 | `accessToken`       | Optional per-account token, stored encrypted and returned by `getConnection`. Leave it out when your app calls the service with its own key. |
 
 Both functions run while the member waits on a redirect, so their timeout is capped at 10 seconds. A failure or an invalid return aborts the connection: nothing is saved and the on-connect logic function does not run. The on-connect logic function runs when a connection is created, reconnected or restored, not again when the service reports an account that is already connected. The state expires after an hour, so a notification arriving later is refused. Services commonly retry notifications: a repeat for an account already connected updates that connection, so returning the same account again is safe.
@@ -306,11 +310,13 @@ type IdentifyAccountPayload = {
 type IdentifyAccountResult = {
   externalAccountId: string | null; // non-empty, at most 512 characters; null opts out
   handle?: string; // non-empty when present
+  name?: string; // non-empty when present
 };
 ```
 
 - `externalAccountId` must be stable for the life of the upstream account (a team id, an organization id, a user id), never a name the user can change. Twenty trims it and stores it on the connection on first connect.
 - `handle`, when returned, replaces the handle Twenty would otherwise derive (the OIDC `id_token` email, or the connecting user's email). Return something a user recognizes, such as the Slack workspace name.
+- `name`, when returned, names the connection when it is created, instead of `<displayName> #<n>`. A reconnect keeps the existing name. `name`, here and in the custom callback result, ships with Twenty 2.66.0: if your app returns it, declare `"engines": { "twenty": ">=2.66.0" }` in its `package.json`.
 - Return `{ externalAccountId: null }` when the provider has no stable id to offer. Twenty then behaves as if no identify function were declared: no id is stored, a reconnect clears any id stored earlier, and reconnects are not checked. A bare `null` or a missing return is treated as an error, so a handler that forgets to return cannot silently disable the check.
 - If the function throws, times out, or returns anything else, the connection is **not** saved and the user lands back on the settings page with an error. Throw only when you genuinely cannot identify the account.
 
@@ -354,6 +360,53 @@ export default defineLogicFunction({
 Other providers follow the same pattern, whether their "who am I" endpoint is REST or GraphQL. Throw when the provider rejects the token, and return the id as a string: convert numeric ids, such as GitHub user ids, with `String(id)`.
 
 Identification ships with Twenty 2.48.0. If your app relies on it, declare `"engines": { "twenty": ">=2.48.0" }` in its `package.json`.
+
+</Accordion>
+
+<Accordion title="Check what a connection can reach" description="Tell members when a connection needs more access">
+
+A connection can be valid and still reach less than your app needs: a GitHub App the member installed on no account, a Microsoft tenant waiting on admin consent, scopes the member unticked on the consent screen. Only your app can tell, so declare a check:
+
+```ts src/connection-providers/github-user-connection.ts
+export default defineConnectionProvider({
+  universalIdentifier: '...',
+  name: 'github-user',
+  displayName: 'GitHub',
+  type: 'oauth',
+  scope: 'USER',
+  oauth: {
+    /* ... */
+  },
+  checkConnectionLogicFunctionUniversalIdentifier: GITHUB_CHECK_CONNECTION_UNIVERSAL_IDENTIFIER,
+});
+```
+
+**When it runs.** Whenever a member views a page that lists the app's connections, and again when they choose **Check again** after following a result's link to the provider. Twenty checks all of the app's connections that member can manage in one request, skipping those that already need reconnecting. It runs as that member, so call `getConnection(connectedAccountId)` to get a fresh token. Twenty rate-limits it per member and app.
+
+```ts
+type CheckConnectionPayload = {
+  connectionProviderId: string;
+  connectionProviderName: string;
+  connectedAccountId: string;
+};
+```
+
+**Result.** The same shape as an app health check:
+
+```ts
+type CheckConnectionResult =
+  | { status: 'OK' }
+  | {
+      status: 'WARNING' | 'ERROR' | 'INFO';
+      title: string;
+      description?: string;
+      action?: { label: string; location?: string };
+    };
+```
+
+A `WARNING` or `ERROR` marks the connection's row as needing action and shows the title, description and action as a banner above the connections. `action.location` may be a path inside Twenty or an https URL on the provider's own hosts (its OAuth endpoints, or its resource URL for `oauth-discovery`), so you can send the member to install your app or grant consent at the provider; any other link is dropped. If the check throws or returns anything else, nothing is shown, so throw rather than guess when the provider cannot answer.
+
+The field ships with Twenty 2.66.0: declare `"engines": { "twenty": ">=2.66.0" }` in your app's `package.json` when you use it.
 
 </Accordion>
 

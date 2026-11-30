@@ -12,8 +12,10 @@ export const parseCallRecordingMeetingCardInput = (
     return undefined;
   }
 
-  const { callRecordingId, calendarEventId, startsAt, endsAt } =
-    value as Record<string, unknown>;
+  const callRecordingId: unknown = Reflect.get(value, 'callRecordingId');
+  const calendarEventId: unknown = Reflect.get(value, 'calendarEventId');
+  const startsAt: unknown = Reflect.get(value, 'startsAt');
+  const endsAt: unknown = Reflect.get(value, 'endsAt');
 
   if (
     !isNonEmptyString(callRecordingId) ||

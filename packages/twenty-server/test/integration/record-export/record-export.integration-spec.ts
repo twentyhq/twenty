@@ -1152,6 +1152,7 @@ describe('record export lifecycle (integration)', () => {
       value: companies[0].name,
       ruleGrants: { canReadRecords: true },
     });
+    await waitForAllJobsToFinish();
     const recordExport = await exportToCompletion(
       input,
       APPLE_JONY_MEMBER_ACCESS_TOKEN,
@@ -1265,7 +1266,6 @@ describe('record export lifecycle (integration)', () => {
           workspaceId: requester.workspace.id,
           userWorkspaceId: requester.userWorkspaceId,
           authProvider: AuthProviderEnum.Password,
-          origin: 'renewal_bridge',
         });
         sessionTokens.add(sessionToken);
         return sessionToken;
