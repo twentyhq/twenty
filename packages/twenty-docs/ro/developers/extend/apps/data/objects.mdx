@@ -200,6 +200,7 @@ O `formula` face ca un câmp să fie calculat: valoarea sa provine dintr-o expre
 
 * `formula.expression` citește câmpurile înregistrării după nume (`price * quantity`), părțile compuse cu un punct (`amount.amountMicros`), câmpurile unei înregistrări relaționate de tip many-to-one (`company.name`) și agregările pentru o relație one-to-many (`count(tasks)`, `sum(deals.amount.amountMicros, deals.stage == 'WON')`).
 * O formulă `CURRENCY` calculează suma în micros și necesită, de asemenea, `formula.currencyCodeExpression`, cum ar fi `"USD"` sau `amount.currencyCode`.
+* `formula.evaluation` este `QUERY_TIME` (calculată la fiecare citire) sau `STORED` (scrisă în coloană și recalculată în fundal; are valoarea `null` până când completarea retroactivă ajunge la o înregistrare). Dacă este omisă, numai o formulă cu o agregare este stocată, la fiecare sincronizare: scrieți `evaluation: 'STORED'` pentru a păstra stocată orice altă formulă. O formulă cu o agregare trebuie să fie `STORED` (altfel eșuează cu `AGGREGATE_IN_LIVE_FORMULA`), o formulă `STORED` nu poate citi `now` sau `updatedAt`, iar numai formulele `STORED` pot fi citite de alte formule, astfel încât o formulă citită de altele nu poate fi comutată la `QUERY_TIME`.
 * Un câmp de formulă nu poate fi unic, căutabil sau identificatorul etichetei obiectului.
 
 ```ts

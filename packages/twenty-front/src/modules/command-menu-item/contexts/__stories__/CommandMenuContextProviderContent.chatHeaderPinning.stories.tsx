@@ -41,7 +41,8 @@ const CHAT_CONTEXT_API: CommandMenuContextApi = {
 };
 
 const meta: Meta<typeof CommandMenuContextProviderContent> = {
-  title: 'Modules/CommandMenu/CommandMenuContextProviderContent/ChatHeaderPinning',
+  title:
+    'Modules/CommandMenu/CommandMenuContextProviderContent/ChatHeaderPinning',
   component: CommandMenuContextProviderContent,
   decorators: [MemoryRouterDecorator],
   args: {
