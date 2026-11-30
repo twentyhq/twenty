@@ -80,6 +80,7 @@ const ACCOUNT_OWNER_FIELD: ExpressionFieldNode = {
 
 const EMPLOYEES_FIELD: ExpressionFieldNode = {
   type: 'FIELD',
+  record: 'currentRecord',
   fieldUniversalIdentifier: 'employees-universal-identifier',
 };
 

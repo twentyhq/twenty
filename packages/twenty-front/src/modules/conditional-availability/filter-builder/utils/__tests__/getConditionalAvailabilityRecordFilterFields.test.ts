@@ -148,6 +148,7 @@ describe('getConditionalAvailabilityRecordFilterFields', () => {
         type: FieldMetadataType.NUMBER,
         field: {
           type: 'FIELD',
+          record: 'currentRecord',
           fieldUniversalIdentifier: employeesFieldUniversalIdentifier,
         },
       }),
@@ -158,6 +159,7 @@ describe('getConditionalAvailabilityRecordFilterFields', () => {
         type: FieldMetadataType.CURRENCY,
         field: {
           type: 'FIELD',
+          record: 'currentRecord',
           fieldUniversalIdentifier:
             annualRecurringRevenueFieldUniversalIdentifier,
           subFieldName: 'amountMicros',

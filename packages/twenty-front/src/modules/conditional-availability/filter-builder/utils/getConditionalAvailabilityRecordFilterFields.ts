@@ -1,4 +1,6 @@
 import { type ConditionalAvailabilityFilterField } from '@/conditional-availability/filter-builder/types/ConditionalAvailabilityFilterField';
+import { type ConditionalAvailabilityFilterOperator } from '@/conditional-availability/filter-builder/types/ConditionalAvailabilityFilterOperator';
+import { getConditionalAvailabilityFilterVariableOperators } from '@/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterVariableOperators';
 import { getConditionalAvailabilityWorkspaceMemberOptions } from '@/conditional-availability/filter-builder/utils/getConditionalAvailabilityWorkspaceMemberOptions';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { CURRENT_WORKSPACE_MEMBER_SELECTABLE_ITEM_ID } from '@/object-record/object-filter-dropdown/constants/CurrentWorkspaceMemberSelectableItemId';
@@ -46,6 +48,13 @@ export const getConditionalAvailabilityRecordFilterFields = ({
   const workspaceMemberOptions = [
     { value: CURRENT_WORKSPACE_MEMBER_SELECTABLE_ITEM_ID, label: t`Me` },
     ...getConditionalAvailabilityWorkspaceMemberOptions({ workspaceMembers }),
+  ];
+
+  const numberAndDateOperators: ConditionalAvailabilityFilterOperator[] = [
+    'is',
+    'isNot',
+    'greaterThanOrEqual',
+    'lessThanOrEqual',
   ];
 
   return objectMetadataItem.fields
@@ -106,7 +115,9 @@ export const getConditionalAvailabilityRecordFilterFields = ({
                   workspaceMemberIdField.universalIdentifier ??
                   workspaceMemberIdField.id,
               },
-              operators: ['is', 'isNot', 'isAnyOf', 'isNoneOf'],
+              operators: getConditionalAvailabilityFilterVariableOperators({
+                variable: 'currentWorkspaceMember',
+              }),
               options: workspaceMemberOptions,
             },
           ];
@@ -119,28 +130,13 @@ export const getConditionalAvailabilityRecordFilterFields = ({
         case FieldMetadataType.NUMERIC:
         case FieldMetadataType.DATE:
         case FieldMetadataType.DATE_TIME:
-          return [
-            {
-              ...filterField,
-              operators: [
-                'is',
-                'isNot',
-                'greaterThanOrEqual',
-                'lessThanOrEqual',
-              ],
-            },
-          ];
+          return [{ ...filterField, operators: numberAndDateOperators }];
         case FieldMetadataType.CURRENCY:
           return [
             {
               ...filterField,
               field: { ...field, subFieldName: 'amountMicros' },
-              operators: [
-                'is',
-                'isNot',
-                'greaterThanOrEqual',
-                'lessThanOrEqual',
-              ],
+              operators: numberAndDateOperators,
             },
           ];
         default:

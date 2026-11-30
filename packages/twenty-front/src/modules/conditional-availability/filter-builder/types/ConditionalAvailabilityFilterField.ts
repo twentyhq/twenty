@@ -15,10 +15,7 @@ export type ConditionalAvailabilityFilterField = {
       key: string;
       field: ExpressionFieldNode;
       type: FieldMetadataType;
-      operators: [
-        ConditionalAvailabilityFilterOperator,
-        ...ConditionalAvailabilityFilterOperator[],
-      ];
+      operators: ConditionalAvailabilityFilterOperator[];
       label: string;
       objectLabelSingular: string;
     }
