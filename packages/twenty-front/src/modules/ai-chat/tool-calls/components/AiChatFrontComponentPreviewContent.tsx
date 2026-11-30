@@ -54,8 +54,12 @@ export const AiChatFrontComponentPreviewContent = ({
   const colorScheme = useThemeColorScheme();
   const { loadFrontComponentApplicationTokenPair } =
     useFrontComponentApplicationTokenPair();
-  const { requestPermission, setPermission, isPermissionRequested } =
-    useAiChatPreviewMetadataPermission(draftId);
+  const {
+    previewRef,
+    requestPermission,
+    setPermission,
+    isPermissionRequested,
+  } = useAiChatPreviewMetadataPermission(draftId);
   const applicationId = preview?.applicationId;
   const queryMetadata = useMemo(
     () =>
@@ -82,7 +86,7 @@ export const AiChatFrontComponentPreviewContent = ({
   const [retryCount, setRetryCount] = useState(0);
 
   return (
-    <StyledPreview>
+    <StyledPreview ref={previewRef}>
       <AiChatFrontComponentPreviewEffect
         key={retryCount}
         loadPreview={loadPreview}

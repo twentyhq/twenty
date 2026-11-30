@@ -1,5 +1,5 @@
 import { useAtom, useStore } from 'jotai';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
 import { aiChatPreviewMetadataPermissionFamilyState } from '@/ai-chat/tool-calls/states/aiChatPreviewMetadataPermissionFamilyState';
@@ -16,11 +16,15 @@ export const useAiChatPreviewMetadataPermission = (draftId: string) => {
   const [isRequested, setIsRequested] = useState(false);
   const [signal, setSignal] = useState<AbortSignal>();
 
-  useEffect(() => {
+  const previewRef = useCallback((element: HTMLDivElement | null) => {
+    if (!isDefined(element)) {
+      return;
+    }
+
     const controller = new AbortController();
     setSignal(controller.signal);
     return () => controller.abort();
-  }, [permissionAtom]);
+  }, []);
 
   const requestPermission = useCallback(async () => {
     if (
@@ -52,6 +56,7 @@ export const useAiChatPreviewMetadataPermission = (draftId: string) => {
   }, [permissionAtom, sessionGeneration, signal, store]);
 
   return {
+    previewRef,
     requestPermission,
     setPermission,
     isPermissionRequested: isRequested && !isDefined(permission),

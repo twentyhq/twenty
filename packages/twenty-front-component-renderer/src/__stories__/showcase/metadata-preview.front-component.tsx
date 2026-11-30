@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { z } from 'zod';
 import { MetadataApiClient } from 'twenty-client-sdk/metadata';
+import { t } from 'twenty-sdk/front-component';
 import { defineFrontComponent } from 'twenty-sdk/define';
 
 const MetadataPreview = () => {
-  const [result, setResult] = useState('Loading');
+  const [result, setResult] = useState(() => t('Loading'));
   const showError = (error: unknown) => {
     setResult(error instanceof Error ? error.message : String(error));
   };
@@ -46,7 +47,7 @@ const MetadataPreview = () => {
   return (
     <div>
       <p>{result}</p>
-      <button onClick={load}>Reload stages</button>
+      <button onClick={load}>{t('Reload stages')}</button>
       <button
         onClick={async () => {
           try {
@@ -56,7 +57,7 @@ const MetadataPreview = () => {
           }
         }}
       >
-        Try mutation
+        {t('Try mutation')}
       </button>
     </div>
   );
