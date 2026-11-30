@@ -3,6 +3,7 @@ import { useLoadMetadataRelations } from '@/metadata-store/hooks/useLoadMetadata
 import { useMetadataStoreRelationLoading } from '@/metadata-store/hooks/useMetadataStoreRelationLoading';
 import { metadataStoreStatusFamilySelector } from '@/metadata-store/states/metadataStoreStatusFamilySelector';
 import { type LazyLoadedMetadataRelation } from '@/metadata-store/types/LazyLoadedMetadataRelation';
+import { computeDisplayedMetadataRelationParentIds } from '@/metadata-store/utils/computeDisplayedMetadataRelationParentIds';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useEffect, useState } from 'react';
@@ -23,12 +24,9 @@ export const useEnsureMetadataRelationLoaded = ({
   const { loadRelation, displayRelation } = useLoadMetadataRelations();
   const [failedLoadCount, setFailedLoadCount] = useState(0);
 
-  const displayedParentIds = [...new Set(parentIds.filter(isNonEmptyString))];
+  const { displayedParentIds, parentIdsWithoutRelation } =
+    computeDisplayedMetadataRelationParentIds({ parentIds, isRelationLoaded });
   const displayedParentIdsKey = displayedParentIds.join(',');
-
-  const parentIdsWithoutRelation = displayedParentIds.filter(
-    (parentId) => !isRelationLoaded(parentId),
-  );
 
   const parentIdsToLoadKey =
     relationStatus === 'up-to-date' ? parentIdsWithoutRelation.join(',') : '';

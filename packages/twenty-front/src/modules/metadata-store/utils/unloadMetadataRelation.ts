@@ -11,25 +11,32 @@ export const unloadMetadataRelation = ({
   relation: LazyLoadedMetadataRelation;
   parentIdsToKeep: Set<string>;
 }): MetadataRelationLoading => {
-  const parentIdsToUnload = Object.keys(relationLoading).filter(
-    (parentId) =>
-      !parentIdsToKeep.has(parentId) &&
-      isDefined(relationLoading[parentId]?.[relation]),
+  const parentIdsToUnload = new Set(
+    Object.keys(relationLoading).filter(
+      (parentId) =>
+        !parentIdsToKeep.has(parentId) &&
+        isDefined(relationLoading[parentId]?.[relation]),
+    ),
   );
 
-  if (parentIdsToUnload.length === 0) {
+  if (parentIdsToUnload.size === 0) {
     return relationLoading;
   }
 
-  const unloadedRelationLoading = { ...relationLoading };
+  const unloadedRelationLoading: MetadataRelationLoading = {};
 
-  for (const parentId of parentIdsToUnload) {
+  for (const [parentId, parentRelationLoading] of Object.entries(
+    relationLoading,
+  )) {
+    if (!parentIdsToUnload.has(parentId)) {
+      unloadedRelationLoading[parentId] = parentRelationLoading;
+      continue;
+    }
+
     const { [relation]: _unloadedRelation, ...otherRelations } =
-      unloadedRelationLoading[parentId] ?? {};
+      parentRelationLoading ?? {};
 
-    if (Object.keys(otherRelations).length === 0) {
-      delete unloadedRelationLoading[parentId];
-    } else {
+    if (Object.keys(otherRelations).length > 0) {
       unloadedRelationLoading[parentId] = otherRelations;
     }
   }
