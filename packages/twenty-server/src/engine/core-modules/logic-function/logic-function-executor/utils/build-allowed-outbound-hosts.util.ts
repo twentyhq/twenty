@@ -10,7 +10,6 @@ const getHostnameOrNull = (url: string): string | null => {
   }
 };
 
-// The function always reaches Twenty itself, through the SDK, on top of what the app declares.
 export const buildAllowedOutboundHosts = ({
   declaredAllowedOutboundHosts,
   twentyUrls,
