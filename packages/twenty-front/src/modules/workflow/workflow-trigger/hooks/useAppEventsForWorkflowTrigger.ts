@@ -1,5 +1,6 @@
 import { useQuery } from '@apollo/client/react';
 
+import { sortAppEventsByLabel } from '@/workflow/workflow-trigger/utils/sortAppEventsByLabel';
 import { FindManyEventMetadataDocument } from '~/generated-metadata/graphql';
 
 export const useAppEventsForWorkflowTrigger = () => {
@@ -7,7 +8,5 @@ export const useAppEventsForWorkflowTrigger = () => {
     fetchPolicy: 'cache-and-network',
   });
 
-  return [...(data?.findManyEventMetadata ?? [])].sort((left, right) =>
-    left.label.localeCompare(right.label),
-  );
+  return sortAppEventsByLabel(data?.findManyEventMetadata ?? []);
 };

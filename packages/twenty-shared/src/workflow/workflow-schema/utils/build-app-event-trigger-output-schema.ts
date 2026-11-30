@@ -20,11 +20,15 @@ const toLeafType = (type: InputJsonSchema['type']): LeafType => {
   }
 };
 
-const buildLeaf = (
-  label: string,
-  type: LeafType,
-  value: string | null = null,
-): Leaf => ({
+const buildLeaf = ({
+  label,
+  type,
+  value = null,
+}: {
+  label: string;
+  type: LeafType;
+  value?: string | null;
+}): Leaf => ({
   isLeaf: true,
   type,
   label,
@@ -38,9 +42,9 @@ export const buildAppEventTriggerOutputSchema = ({
   name: string;
   schema: Pick<InputJsonSchema, 'properties'>;
 }): BaseOutputSchemaV2 => ({
-  id: buildLeaf('Id', 'string'),
-  type: buildLeaf('Event', 'string', name),
-  occurredAt: buildLeaf('Occurred at', 'string'),
+  id: buildLeaf({ label: 'Id', type: 'string' }),
+  type: buildLeaf({ label: 'Event', type: 'string', value: name }),
+  occurredAt: buildLeaf({ label: 'Occurred at', type: 'string' }),
   properties: {
     isLeaf: false,
     type: 'object',
@@ -49,10 +53,10 @@ export const buildAppEventTriggerOutputSchema = ({
       Object.entries(schema.properties ?? {}).map(
         ([propertyName, propertySchema]) => [
           propertyName,
-          buildLeaf(
-            propertySchema.label ?? propertyName,
-            toLeafType(propertySchema.type),
-          ),
+          buildLeaf({
+            label: propertySchema.label ?? propertyName,
+            type: toLeafType(propertySchema.type),
+          }),
         ],
       ),
     ),

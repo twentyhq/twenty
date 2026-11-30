@@ -34,7 +34,7 @@ export const WorkflowEditTriggerAppEventForm = ({
       (event) => event.universalIdentifier === eventUniversalIdentifier,
     );
 
-    if (triggerOptions.readonly === true || !isDefined(appEvent)) {
+    if (triggerOptions.readonly || !isDefined(appEvent)) {
       return;
     }
 
@@ -51,7 +51,7 @@ export const WorkflowEditTriggerAppEventForm = ({
           dropdownId="workflow-edit-trigger-app-event"
           label={t`Event`}
           fullWidth
-          disabled={triggerOptions.readonly === true}
+          disabled={triggerOptions.readonly}
           value={trigger.settings.eventUniversalIdentifier}
           emptyOption={{ label: t`Select an event`, value: '' }}
           options={appEvents.map((appEvent) => ({

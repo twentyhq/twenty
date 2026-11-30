@@ -54,15 +54,13 @@ export const SidePanelWorkflowSelectTriggerTypeContent = () => {
     displayName: string;
     icon: string;
   }) => {
-    let updatedTrigger = trigger;
-
-    if (isDefined(flow.trigger)) {
-      updatedTrigger = {
-        ...updatedTrigger,
-        position: flow.trigger.position,
-        nextStepIds: flow.trigger.nextStepIds,
-      };
-    }
+    const updatedTrigger: WorkflowTrigger = isDefined(flow.trigger)
+      ? {
+          ...trigger,
+          position: flow.trigger.position,
+          nextStepIds: flow.trigger.nextStepIds,
+        }
+      : trigger;
 
     await updateTriggerNow(updatedTrigger);
 
