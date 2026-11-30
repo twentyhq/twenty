@@ -186,4 +186,66 @@ describe('createWebGlContextBudget', () => {
 
     expect(granted).toEqual(['p1', 'p2', 'n1', 'n2']);
   });
+
+  it('should take back the slot furthest off screen when a request waits', () => {
+    const { host, drain } = createFakeHost();
+    const budget = createWebGlContextBudget({ maxActive: 2, host });
+    const granted: string[] = [];
+    const reclaimed: string[] = [];
+    const heldAt = (name: string, distance: number) => ({
+      onGranted: () => granted.push(name),
+      reclaim: {
+        distanceFromViewport: () => distance,
+        onReclaimed: () => reclaimed.push(name),
+      },
+    });
+
+    budget.request(heldAt('near', 200));
+    budget.request(heldAt('far', 1200));
+    drain();
+    budget.request({ onGranted: () => granted.push('waiting') });
+    drain();
+
+    expect(reclaimed).toEqual(['far']);
+    expect(granted).toEqual(['near', 'far', 'waiting']);
+    expect(budget.getActiveCount()).toBe(2);
+    expect(budget.getPendingCount()).toBe(0);
+  });
+
+  it('should never take back a slot on screen', () => {
+    const { host, drain } = createFakeHost();
+    const budget = createWebGlContextBudget({ maxActive: 1, host });
+    const reclaimed: string[] = [];
+
+    budget.request({
+      onGranted: () => {},
+      reclaim: {
+        distanceFromViewport: () => 0,
+        onReclaimed: () => reclaimed.push('on screen'),
+      },
+    });
+    drain();
+    budget.request({ onGranted: () => {} });
+    drain();
+
+    expect(reclaimed).toEqual([]);
+    expect(budget.getPendingCount()).toBe(1);
+  });
+
+  it('should leave a taken-back slot settled when its owner settles later', () => {
+    const { host, drain } = createFakeHost();
+    const budget = createWebGlContextBudget({ maxActive: 1, host });
+
+    const settleFar = budget.request({
+      onGranted: () => {},
+      reclaim: { distanceFromViewport: () => 900, onReclaimed: () => {} },
+    });
+    drain();
+    budget.request({ onGranted: () => {} });
+    drain();
+    settleFar();
+
+    expect(budget.getActiveCount()).toBe(1);
+    expect(budget.getPendingCount()).toBe(0);
+  });
 });
