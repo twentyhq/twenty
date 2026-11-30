@@ -54,6 +54,8 @@ type BuildParticipantWriteQuery = (tables: {
   threadTable: string;
 }) => string;
 
+const ASSIGNMENT_UNREAD_READ_AT = `thread."lastActivityAt" - interval '1 microsecond'`;
+
 const NEXT_PARTICIPANT_UPDATED_AT = `GREATEST(clock_timestamp(), participant."updatedAt" + interval '1 millisecond')`;
 
 const ALL_MENTIONS_RESOLVED_AT = `GREATEST(participant."mentionsResolvedAt", participant."lastMentionedAt")`;
@@ -328,10 +330,13 @@ export class AgentChatThreadParticipantService {
       { ...args, threadIds: [threadId] },
       ({ participantTable, threadTable }) =>
         `INSERT INTO ${participantTable} AS participant ("threadId", "workspaceMemberId", "${IS_PRIVATE_COLUMN_NAME}", "lastReadAt")
-         SELECT thread.id, $2, true, CASE WHEN $3::boolean THEN thread."lastActivityAt" END
+         SELECT thread.id, $2, true, CASE WHEN $3::boolean THEN thread."lastActivityAt" ELSE ${ASSIGNMENT_UNREAD_READ_AT} END
          FROM ${threadTable} thread WHERE thread.id = $1
          ON CONFLICT ("threadId", "workspaceMemberId") DO UPDATE SET
-           "lastReadAt" = CASE WHEN $3::boolean THEN participant."lastReadAt" END,
+           "lastReadAt" = CASE
+             WHEN NOT $3::boolean AND participant."lastReadAt" > EXCLUDED."lastReadAt" THEN EXCLUDED."lastReadAt"
+             ELSE participant."lastReadAt"
+           END,
            "archivedAt" = NULL,
            "snoozedUntil" = NULL,
            "isSubscribed" = true,
@@ -419,8 +424,7 @@ export class AgentChatThreadParticipantService {
          FROM ${threadTable} thread
          WHERE thread.id = participant."threadId"
            AND participant."threadId" = $1 AND participant."workspaceMemberId" = $2
-           AND participant."lastReadAt" IS NULL
-           AND thread."lastActivityAt" <= participant."updatedAt"
+           AND participant."lastReadAt" = ${ASSIGNMENT_UNREAD_READ_AT}
          RETURNING participant.*`,
     );
   }
@@ -432,27 +436,43 @@ export class AgentChatThreadParticipantService {
     workspaceId: string;
     threadId: string;
   }): Promise<void> {
-    const followers = await this.threadRepository.query(
+    const writes = await this.threadRepository.query(
       workspaceId,
-      ({ manager, table }) =>
-        manager.query<{ workspaceMemberId: string }[]>(
-          `SELECT "workspaceMemberId" FROM ${table('agentChatThreadParticipant')}
-           WHERE "threadId" = $1 AND "isSubscribed" AND "lastReadAt" IS NOT NULL`,
+      async ({ manager, table }) => {
+        const followersBefore = await manager.query<
+          AgentChatThreadParticipantRow[]
+        >(
+          `SELECT ${PARTICIPANT_COLUMNS} FROM ${table('agentChatThreadParticipant')}
+           WHERE "threadId" = $1 AND "isSubscribed" AND "lastReadAt" IS NOT NULL
+           FOR UPDATE`,
           [threadId],
-        ),
+        );
+
+        if (followersBefore.length === 0) {
+          return [];
+        }
+
+        const followersAfter = await manager.query<
+          AgentChatThreadParticipantRow[]
+        >(
+          `UPDATE ${table('agentChatThreadParticipant')} AS participant
+           SET "lastReadAt" = NULL, "updatedAt" = ${NEXT_PARTICIPANT_UPDATED_AT}
+           WHERE id = ANY($1::uuid[])
+           RETURNING ${PARTICIPANT_COLUMNS}`,
+          [followersBefore.map(({ id }) => id)],
+        );
+        const followerBeforeById = new Map(
+          followersBefore.map((follower) => [follower.id, follower]),
+        );
+
+        return followersAfter.map((after) => ({
+          before: followerBeforeById.get(after.id) ?? null,
+          after,
+        }));
+      },
     );
 
-    for (const { workspaceMemberId } of followers) {
-      await this.write(
-        { workspaceId, workspaceMemberId, threadIds: [threadId] },
-        ({ participantTable }) =>
-          `UPDATE ${participantTable} AS participant
-           SET "lastReadAt" = NULL, "updatedAt" = ${NEXT_PARTICIPANT_UPDATED_AT}
-           WHERE "threadId" = $1 AND "workspaceMemberId" = $2
-             AND "isSubscribed" AND "lastReadAt" IS NOT NULL
-           RETURNING *`,
-      );
-    }
+    await this.emitParticipantWrites({ workspaceId, writes });
   }
 
   async isFollowing(args: AgentChatThreadAccessArgs): Promise<boolean> {

@@ -11,4 +11,8 @@ export const StyledNavigationDrawerAttentionDot = styled(
   &[data-attention='unread'] {
     background: ${themeCssVariables.font.color.tertiary};
   }
+
+  &[data-placement='inline'] {
+    position: static;
+  }
 `;

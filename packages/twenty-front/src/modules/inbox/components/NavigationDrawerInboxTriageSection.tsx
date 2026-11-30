@@ -1,4 +1,3 @@
-import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { type ReactNode } from 'react';
 import { isDefined } from 'twenty-shared/utils';
@@ -13,10 +12,6 @@ import { NavigationMenuSectionSeeMore } from '@/navigation-menu-item/display/sec
 import { StyledNavigationMenuSectionHiddenItems } from '@/navigation-menu-item/display/sections/components/StyledNavigationMenuSectionHiddenItems';
 import { getNavigationSectionVisibleItems } from '@/navigation-menu-item/display/utils/getNavigationSectionVisibleItems';
 import { CollapsibleNavigationDrawerSection } from '@/ui/navigation/navigation-drawer/components/CollapsibleNavigationDrawerSection';
-
-const StyledSectionAttentionDot = styled(StyledNavigationDrawerAttentionDot)`
-  position: static;
-`;
 
 const INBOX_TRIAGE_PRESET_FILTERS = [
   AGENT_CHAT_THREAD_PRESET_FILTER.OPEN,
@@ -71,8 +66,9 @@ export const NavigationDrawerInboxTriageSection = ({
       label={label ?? t`Triage`}
       collapsedLabelAccessory={
         isDefined(triageChatAttention) && (
-          <StyledSectionAttentionDot
+          <StyledNavigationDrawerAttentionDot
             data-attention={triageChatAttention}
+            data-placement="inline"
             aria-hidden="true"
           />
         )

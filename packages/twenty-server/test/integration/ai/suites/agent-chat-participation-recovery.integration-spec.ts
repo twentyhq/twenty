@@ -391,6 +391,12 @@ describe('Chat message participation with real storage', () => {
       [threadId],
     );
 
+    const [{ lastActivityAt: threadLastActivityAt }] =
+      await global.testDataSource.query<{ lastActivityAt: Date }[]>(
+        `SELECT "lastActivityAt" FROM "${context.schema}"."agentChatThread" WHERE id = $1`,
+        [threadId],
+      );
+
     for (const workspaceMemberId of [
       recipientWorkspaceMemberId,
       WORKSPACE_MEMBER_DATA_SEED_IDS.TIM,
@@ -400,12 +406,15 @@ describe('Chat message participation with real storage', () => {
       );
 
       expect(participant).toMatchObject({
-        lastReadAt: null,
         archivedAt: null,
         isSubscribed: true,
         lastMentionedAt: expect.anything(),
       });
       assertIsDefinedOrThrow(participant);
+      expect(
+        !isDefined(participant.lastReadAt) ||
+          new Date(participant.lastReadAt) < new Date(threadLastActivityAt),
+      ).toBe(true);
 
       const actions = emit.mock.calls
         .filter(

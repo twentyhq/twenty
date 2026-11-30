@@ -457,13 +457,20 @@ describe('Chat thread participant sharing, subscription and assignment through t
     expect(await readAssigneeId(threadId)).toBe(
       WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
     );
-    expect(
-      await findMyParticipant(threadId, APPLE_JONY_MEMBER_ACCESS_TOKEN),
-    ).toMatchObject({
+    const assigneeParticipant = await findMyParticipant(
+      threadId,
+      APPLE_JONY_MEMBER_ACCESS_TOKEN,
+    );
+    const { lastActivityAt } = await readThreadActivity(threadId);
+
+    expect(assigneeParticipant).toMatchObject({
       isSubscribed: true,
       archivedAt: null,
-      lastReadAt: null,
     });
+    expect(
+      !isDefined(assigneeParticipant?.lastReadAt) ||
+        new Date(assigneeParticipant.lastReadAt) < lastActivityAt,
+    ).toBe(true);
     expect(
       (await readThreadActivity(threadId)).writerWorkspaceMemberIds,
     ).toEqual([WORKSPACE_MEMBER_DATA_SEED_IDS.JONY]);
@@ -514,8 +521,13 @@ describe('Chat thread participant sharing, subscription and assignment through t
     await assign(threadId, WORKSPACE_MEMBER_DATA_SEED_IDS.JONY);
 
     expect(
-      await findMyParticipant(threadId, APPLE_JONY_MEMBER_ACCESS_TOKEN),
-    ).toMatchObject({ lastReadAt: null });
+      new Date(
+        (await findMyParticipant(threadId, APPLE_JONY_MEMBER_ACCESS_TOKEN))!
+          .lastReadAt!,
+      ).getTime(),
+    ).toBeLessThan(
+      (await readThreadActivity(threadId)).lastActivityAt.getTime(),
+    );
 
     await assign(threadId, null);
 
@@ -523,6 +535,25 @@ describe('Chat thread participant sharing, subscription and assignment through t
       (await findMyParticipant(threadId, APPLE_JONY_MEMBER_ACCESS_TOKEN))
         ?.lastReadAt,
     ).not.toBeNull();
+  });
+
+  it('keeps a chat the former assignee had not read unread once unassigned', async () => {
+    const threadId = await createTestThread();
+
+    await global.testDataSource.query(
+      `UPDATE ${SCHEMA}."agentChatThread" SET "lastActivityAt" = clock_timestamp() WHERE id = $1`,
+      [threadId],
+    );
+    await setShareWithJony(threadId, true);
+    await runInboxAction('UNREAD', threadId, {
+      token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+    });
+    await assign(threadId, WORKSPACE_MEMBER_DATA_SEED_IDS.JONY);
+    await assign(threadId, null);
+
+    expect(
+      await findMyParticipant(threadId, APPLE_JONY_MEMBER_ACCESS_TOKEN),
+    ).toMatchObject({ lastReadAt: null });
   });
 
   it('refuses to unsubscribe the assignee', async () => {

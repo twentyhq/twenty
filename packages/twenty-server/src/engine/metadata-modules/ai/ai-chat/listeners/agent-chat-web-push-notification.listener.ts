@@ -9,7 +9,7 @@ import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decora
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
 import { SEND_AGENT_CHAT_ASSIGNMENT_WEB_PUSH_NOTIFICATION_JOB_NAME } from 'src/engine/metadata-modules/ai/ai-chat/jobs/send-agent-chat-assignment-web-push-notification-job-name.constant';
-import { type SendAgentChatAssignmentWebPushNotificationJobData } from 'src/engine/metadata-modules/ai/ai-chat/jobs/send-agent-chat-assignment-web-push-notification-job.types';
+import { type SendAgentChatAssignmentWebPushNotificationJobData } from 'src/engine/metadata-modules/ai/ai-chat/jobs/send-agent-chat-assignment-web-push-notification-job.type';
 import { SEND_AGENT_CHAT_WEB_PUSH_NOTIFICATIONS_JOB_NAME } from 'src/engine/metadata-modules/ai/ai-chat/jobs/send-agent-chat-web-push-notifications-job-name.constant';
 import { type SendAgentChatWebPushNotificationsJobData } from 'src/engine/metadata-modules/ai/ai-chat/jobs/send-agent-chat-web-push-notifications-job.types';
 import { InboxObjectNamesResolverService } from 'src/engine/metadata-modules/ai/ai-history/services/inbox-object-names-resolver.service';
@@ -58,18 +58,23 @@ export class AgentChatWebPushNotificationListener {
     );
 
     const assignments = payload.events.flatMap(
-      ({ workspaceMemberId, properties: { before, after: thread } }) =>
-        isDefined(thread.assigneeId) &&
-        thread.assigneeId !== before?.assigneeId &&
-        thread.assigneeId !== workspaceMemberId
-          ? [
-              {
-                threadId: thread.id,
-                assigneeWorkspaceMemberId: thread.assigneeId,
-                assignerWorkspaceMemberId: workspaceMemberId ?? null,
-              },
-            ]
-          : [],
+      ({ workspaceMemberId, properties: { before, after: thread } }) => {
+        if (
+          !isDefined(thread.assigneeId) ||
+          thread.assigneeId === before?.assigneeId ||
+          thread.assigneeId === workspaceMemberId
+        ) {
+          return [];
+        }
+
+        return [
+          {
+            threadId: thread.id,
+            assigneeWorkspaceMemberId: thread.assigneeId,
+            assignerWorkspaceMemberId: workspaceMemberId ?? null,
+          },
+        ];
+      },
     );
 
     if (
