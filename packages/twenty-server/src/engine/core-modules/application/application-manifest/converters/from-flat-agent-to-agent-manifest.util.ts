@@ -13,20 +13,26 @@ const fromAgentTriggerToAgentTriggerManifest = ({
   isActive,
   instructions,
   ...trigger
-}: AgentTrigger): AgentTriggerManifest => ({
-  universalIdentifier: id,
-  ...(trigger.type === 'APP_EVENT'
-    ? {
-        type: 'EVENT' as const,
-        settings: {
-          on: 'appEvent' as const,
-          eventUniversalIdentifier: trigger.settings.eventUniversalIdentifier,
-        },
-      }
-    : trigger),
-  ...(isActive ? {} : { isActive }),
-  ...(isDefined(instructions) ? { instructions } : {}),
-});
+}: AgentTrigger): AgentTriggerManifest => {
+  const options = {
+    universalIdentifier: id,
+    ...(isActive ? {} : { isActive }),
+    ...(isDefined(instructions) ? { instructions } : {}),
+  };
+
+  if (trigger.type !== 'APP_EVENT') {
+    return { ...options, ...trigger };
+  }
+
+  return {
+    ...options,
+    type: 'EVENT',
+    settings: {
+      on: 'appEvent',
+      eventUniversalIdentifier: trigger.settings.eventUniversalIdentifier,
+    },
+  };
+};
 
 export const fromFlatAgentToAgentManifest = ({
   flatAgent,
