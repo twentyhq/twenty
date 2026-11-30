@@ -31,6 +31,7 @@ const connectionProvidersHandler = graphql.query(
             scope: 'USER',
             allowMultipleConnections: true,
             logoUrl: null,
+            hasConnectionCheck: false,
             oauth: null,
           },
         ],

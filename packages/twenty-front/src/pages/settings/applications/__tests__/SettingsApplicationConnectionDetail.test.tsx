@@ -136,6 +136,7 @@ describe('SettingsApplicationConnectionDetail', () => {
           scope: 'WORKSPACE',
           allowMultipleConnections: true,
           logoUrl: null,
+          hasConnectionCheck: false,
           oauth: {
             scopes: ['calendar.readonly'],
             isClientCredentialsConfigured: true,

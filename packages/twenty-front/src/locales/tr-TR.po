@@ -1859,10 +1859,10 @@ msgstr "İş akışını başlatan kişi için bir form açılır ve anında dol
 msgid "A form opens for the person who launches the workflow and is filled in on the spot. With this trigger, it only shows in the workflow run. To ask someone for an answer or an approval in their inbox, use a Send to Inbox step instead."
 msgstr "İş akışını başlatan kişi için bir form açılır ve yerinde doldurulur. Bu tetikleyiciyle yalnızca iş akışı çalıştırmasında gösterilir. Birinden gelen kutusunda yanıt veya onay istemek için bunun yerine Gelen Kutusuna Gönder adımını kullanın."
 
-#. js-lingui-id: QbGaDs
+#. js-lingui-id: y5w+uj
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
-msgid "A formula that aggregates related records is stored, so it cannot read \"{path}\". Aggregate in this field and read it from another formula."
-msgstr "İlgili kayıtları toplayan bir formül depolanır; bu nedenle \"{path}\" öğesini okuyamaz. Bu alanda toplayın ve başka bir formülden okuyun."
+msgid "A formula that aggregates related records must be stored"
+msgstr "İlgili kayıtları toplayan bir formül depolanmalıdır"
 
 #. js-lingui-id: 8fNMpo
 #: src/modules/activities/emails/components/ChatThreadComposer.tsx
@@ -1908,6 +1908,11 @@ msgstr "API anahtarı için bir rol seçilmelidir"
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
 msgid "A stored formula cannot read \"{path}\""
 msgstr "Depolanmış bir formül \"{path}\" öğesini okuyamaz"
+
+#. js-lingui-id: kUi9PS
+#: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
+msgid "A stored formula cannot read \"{path}\". Read it from a live formula instead."
+msgstr "Depolanan bir formül \"{path}\" öğesini okuyamaz. Bunun yerine canlı bir formülden okuyun."
 
 #. js-lingui-id: yfuxL8
 #: src/modules/page-layout/widgets/call-recording/utils/getCallRecordingStatusDisplayConfiguration.ts
@@ -2106,6 +2111,11 @@ msgstr "Eylem"
 #: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowSendChatMessageToolArguments.tsx
 msgid "Action arguments"
 msgstr "Eylem bağımsız değişkenleri"
+
+#. js-lingui-id: 7U5F+i
+#: src/modules/settings/applications/components/SettingsApplicationConnectionStatus.tsx
+msgid "Action needed"
+msgstr "Eylem gerekli"
 
 #. js-lingui-id: j6ogTf
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldOnClickActionForm.tsx
@@ -3273,6 +3283,11 @@ msgstr "Topla"
 #: src/modules/side-panel/pages/page-layout/constants/GraphTypeInformation.ts
 msgid "Aggregate Chart"
 msgstr ""
+
+#. js-lingui-id: Iqhast
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "Aggregates related records, so it is always stored and updated in the background"
+msgstr "İlgili kayıtları toplar; bu nedenle her zaman depolanır ve arka planda güncellenir"
 
 #. js-lingui-id: jsQZMk
 #: src/modules/navigation/hooks/useNavigationDrawerTabs.ts
@@ -6541,6 +6556,11 @@ msgstr "Sohbetler"
 msgid "check"
 msgstr "şunları kontrol edin"
 
+#. js-lingui-id: Bloatr
+#: src/modules/settings/applications/components/SettingsApplicationConnectionCheckBanner.tsx
+msgid "Check again"
+msgstr "Tekrar kontrol et"
+
 #. js-lingui-id: 10GIoH
 #: src/modules/advanced-text-editor/extensions/slash-command/DefaultSlashCommands.ts
 msgid "Check List"
@@ -7557,6 +7577,11 @@ msgstr "Örnek verilerle bileşen önizlemesi"
 msgid "Compose email"
 msgstr "E-posta oluştur"
 
+#. js-lingui-id: SmDRm6
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "Computation"
+msgstr "Hesaplama"
+
 #. js-lingui-id: LzmTuU
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
 msgid "Compute the amount from other fields, in micros: 1 unit is 1,000,000. Leave empty to enter values by hand."
@@ -7581,6 +7606,11 @@ msgstr "Bu alanı diğer alanlardan hesaplayın. Formül, tırnak içinde seçen
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminWorkspacesStatusSummaryCard.tsx
 msgid "Computed at"
 msgstr "Hesaplanma zamanı"
+
+#. js-lingui-id: ar9eMS
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "Computed on every read; other formulas cannot read it"
+msgstr "Her okumada hesaplanır; diğer formüller bunu okuyamaz"
 
 #. js-lingui-id: wpT1VN
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
@@ -14226,7 +14256,7 @@ msgstr "Alan"
 #. js-lingui-id: BpMv2v
 #: src/modules/object-record/record-field/ui/meta-types/input/components/RichTextFieldEditor.tsx
 msgid "Field \"{fieldName}\" not found"
-msgstr ""
+msgstr "\"{fieldName}\" alanı bulunamadı"
 
 #. js-lingui-id: cdSPqd
 #. placeholder {0}: fieldMetadata.name
@@ -14903,6 +14933,11 @@ msgstr "Formül para birimi"
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Formula fields"
 msgstr "Formül Alanları"
+
+#. js-lingui-id: WXHRe0
+#: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldIsUniqueForm.tsx
+msgid "Formula fields cannot be unique"
+msgstr "Formül alanları benzersiz olamaz"
 
 #. js-lingui-id: nm91BR
 #: src/pages/settings/communications/SettingsWorkspaceCommunicationGroupChannelDetail.tsx
@@ -24834,11 +24869,6 @@ msgstr "{target} öğesini oku, yaz ve sil"
 msgid "Read/Edit/Delete permissions"
 msgstr "Okuma/Düzenleme/Silme izinleri"
 
-#. js-lingui-id: +a9H8X
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaForm.tsx
-msgid "Reads related records, so the value is stored and updated in the background a few seconds after they change."
-msgstr "İlgili kayıtları okuduğundan, değer depolanır ve bunlar değiştikten birkaç saniye sonra arka planda güncellenir."
-
 #. js-lingui-id: VJScHU
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingArrangementDetailsModal.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingArrangementModal.tsx
@@ -29532,6 +29562,12 @@ msgstr "Depolama"
 msgid "Store the full URL or just the domain"
 msgstr "Tam URL'yi veya yalnızca alan adını saklayın"
 
+#. js-lingui-id: gyrwpD
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "Store the value"
+msgstr "Değeri depola"
+
 #. js-lingui-id: GGiaAW
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
 msgid "Strategy"
@@ -33191,6 +33227,11 @@ msgstr "{objectLabel} güncellendi"
 msgid "Updated Fields"
 msgstr "Güncellenen Alanlar"
 
+#. js-lingui-id: FTaApt
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "Updated in the background; other formulas can read it"
+msgstr "Arka planda güncellenir; diğer formüller bunu okuyabilir"
+
 #. js-lingui-id: xuCD/Q
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
@@ -34746,6 +34787,11 @@ msgstr "API anahtarının ne zaman süresi dolacak."
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeyDetail.tsx
 msgid "When the key will be disabled"
 msgstr "Anahtarın ne zaman devre dışı bırakılacağı"
+
+#. js-lingui-id: Ouvq7a
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "When the value of this formula is computed"
+msgstr "Bu formülün değeri hesaplandığında"
 
 #. js-lingui-id: kKHjOh
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts

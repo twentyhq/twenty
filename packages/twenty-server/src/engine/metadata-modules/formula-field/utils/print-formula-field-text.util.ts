@@ -4,6 +4,8 @@ import {
 } from 'twenty-shared/types';
 import { isDefined, printFieldMetadataFormula } from 'twenty-shared/utils';
 
+import { keepStoredFormulaEvaluation } from 'src/engine/metadata-modules/formula-field/utils/keep-stored-formula-evaluation.util';
+
 export const printFormulaFieldText = ({
   formula,
   fields,
@@ -23,5 +25,6 @@ export const printFormulaFieldText = ({
   return {
     expression,
     ...(isDefined(currencyCodeExpression) ? { currencyCodeExpression } : {}),
+    ...keepStoredFormulaEvaluation(formula?.evaluation),
   };
 };

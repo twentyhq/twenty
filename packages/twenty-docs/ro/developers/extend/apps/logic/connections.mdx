@@ -59,6 +59,9 @@ export default defineConnectionProvider({
   // Optional: a logic function in this app to run right after a connection is
   // removed. See "Run a logic function on disconnect".
   // onDisconnectLogicFunctionUniversalIdentifier: '4d5e6f70-...-...',
+  // Optional: a logic function in this app that checks what a connection can
+  // reach. See "Check what a connection can reach".
+  // checkConnectionLogicFunctionUniversalIdentifier: '5e6f7081-...-...',
 });
 ```
 
@@ -357,6 +360,53 @@ export default defineLogicFunction({
 Alți furnizori urmează același model, indiferent dacă endpointul lor „cine sunt eu” este REST sau GraphQL. Generați o excepție atunci când furnizorul respinge tokenul și returnați id-ul ca șir: convertiți id-urile numerice, precum id-urile de utilizator GitHub, cu `String(id)`.
 
 Identificarea este disponibilă în Twenty 2.48.0. Dacă aplicația dvs. se bazează pe aceasta, declarați `"engines": { "twenty": ">=2.48.0" }` în `package.json` al acesteia.
+
+</Accordion>
+
+<Accordion title="Verificați ce poate accesa o conexiune" description="Informați membrii când o conexiune are nevoie de mai mult acces">
+
+O conexiune poate fi validă și totuși să acceseze mai puțin decât are nevoie aplicația dvs.: o aplicație GitHub pe care membrul nu a instalat-o pe niciun cont, un tenant Microsoft care așteaptă consimțământul administratorului, domenii de aplicare pe care membrul le-a debifat în ecranul de consimțământ. Doar aplicația dvs. poate determina acest lucru, așadar declarați o verificare:
+
+```ts src/connection-providers/github-user-connection.ts
+export default defineConnectionProvider({
+  universalIdentifier: '...',
+  name: 'github-user',
+  displayName: 'GitHub',
+  type: 'oauth',
+  scope: 'USER',
+  oauth: {
+    /* ... */
+  },
+  checkConnectionLogicFunctionUniversalIdentifier: GITHUB_CHECK_CONNECTION_UNIVERSAL_IDENTIFIER,
+});
+```
+
+**Când se execută.** De fiecare dată când un membru vizualizează o pagină care listează conexiunile aplicației și din nou când alege **Verificați din nou** după ce urmează linkul unui rezultat către furnizor. Twenty verifică într-o singură solicitare toate conexiunile aplicației pe care acel membru le poate gestiona, omițându-le pe cele care necesită deja reconectare. Rulează ca acel membru, așa că apelează `getConnection(connectedAccountId)` pentru a obține un token nou. Twenty îi aplică o limitare de rată pentru fiecare membru și aplicație.
+
+```ts
+type CheckConnectionPayload = {
+  connectionProviderId: string;
+  connectionProviderName: string;
+  connectedAccountId: string;
+};
+```
+
+**Rezultat.** Aceeași structură ca o verificare a stării aplicației:
+
+```ts
+type CheckConnectionResult =
+  | { status: 'OK' }
+  | {
+      status: 'WARNING' | 'ERROR' | 'INFO';
+      title: string;
+      description?: string;
+      action?: { label: string; location?: string };
+    };
+```
+
+Un `WARNING` sau `ERROR` marchează rândul conexiunii ca necesitând acțiune și afișează titlul, descrierea și acțiunea ca banner deasupra conexiunilor. `action.location` poate fi o cale în Twenty sau un URL https pe propriile gazde ale furnizorului (punctele sale finale OAuth sau URL-ul său de resurse pentru `oauth-discovery`), astfel încât să poți trimite membrul să instaleze aplicația ta sau să acorde consimțământul la furnizor; orice alt link este eliminat. Dacă verificarea generează o eroare sau returnează orice altceva, nu se afișează nimic, așa că generează o eroare în loc să ghicești atunci când furnizorul nu poate răspunde.
+
+Câmpul este disponibil odată cu Twenty 2.66.0: declară `"engines": { "twenty": ">=2.66.0" }` în `package.json` al aplicației tale atunci când îl utilizezi.
 
 </Accordion>
 

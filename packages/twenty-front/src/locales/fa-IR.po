@@ -1859,10 +1859,10 @@ msgstr "فرمی برای شخصی که گردش کار را اجرا می‌ک�
 msgid "A form opens for the person who launches the workflow and is filled in on the spot. With this trigger, it only shows in the workflow run. To ask someone for an answer or an approval in their inbox, use a Send to Inbox step instead."
 msgstr "فرمی برای شخصی که گردش کار را اجرا می‌کند باز می‌شود و همان‌جا تکمیل می‌شود. با این ماشه، فقط در اجرای گردش کار نمایش داده می‌شود. برای درخواست پاسخ یا تأیید از کسی در صندوق ورودی او، به‌جای آن از مرحله «ارسال به صندوق ورودی» استفاده کنید."
 
-#. js-lingui-id: QbGaDs
+#. js-lingui-id: y5w+uj
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
-msgid "A formula that aggregates related records is stored, so it cannot read \"{path}\". Aggregate in this field and read it from another formula."
-msgstr "فرمولی که رکوردهای مرتبط را تجمیع می‌کند ذخیره می‌شود، بنابراین نمی‌تواند \"{path}\" را بخواند. در این فیلد تجمیع کنید و آن را از فرمول دیگری بخوانید."
+msgid "A formula that aggregates related records must be stored"
+msgstr "فرمولی که رکوردهای مرتبط را تجمیع می‌کند باید ذخیره شود"
 
 #. js-lingui-id: 8fNMpo
 #: src/modules/activities/emails/components/ChatThreadComposer.tsx
@@ -1908,6 +1908,11 @@ msgstr "باید نقشی برای کلید API انتخاب شود"
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
 msgid "A stored formula cannot read \"{path}\""
 msgstr "یک فرمول ذخیره‌شده نمی‌تواند \"{path}\" را بخواند"
+
+#. js-lingui-id: kUi9PS
+#: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
+msgid "A stored formula cannot read \"{path}\". Read it from a live formula instead."
+msgstr "یک فرمول ذخیره شده نمی‌تواند \"{path}\" را بخواند. به جای آن، آن را از یک فرمول زنده بخوانید."
 
 #. js-lingui-id: yfuxL8
 #: src/modules/page-layout/widgets/call-recording/utils/getCallRecordingStatusDisplayConfiguration.ts
@@ -2106,6 +2111,11 @@ msgstr "عمل"
 #: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowSendChatMessageToolArguments.tsx
 msgid "Action arguments"
 msgstr "آرگومان‌های اقدام"
+
+#. js-lingui-id: 7U5F+i
+#: src/modules/settings/applications/components/SettingsApplicationConnectionStatus.tsx
+msgid "Action needed"
+msgstr "نیاز به اقدام"
 
 #. js-lingui-id: j6ogTf
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldOnClickActionForm.tsx
@@ -3273,6 +3283,11 @@ msgstr "تجمیع"
 #: src/modules/side-panel/pages/page-layout/constants/GraphTypeInformation.ts
 msgid "Aggregate Chart"
 msgstr "نمودار تجمیعی"
+
+#. js-lingui-id: Iqhast
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "Aggregates related records, so it is always stored and updated in the background"
+msgstr "رکوردهای مرتبط را تجمیع می‌کند، بنابراین همیشه ذخیره می‌شود و در پس‌زمینه به‌روزرسانی می‌شود"
 
 #. js-lingui-id: jsQZMk
 #: src/modules/navigation/hooks/useNavigationDrawerTabs.ts
@@ -6541,6 +6556,11 @@ msgstr "چت‌ها"
 msgid "check"
 msgstr "بررسی"
 
+#. js-lingui-id: Bloatr
+#: src/modules/settings/applications/components/SettingsApplicationConnectionCheckBanner.tsx
+msgid "Check again"
+msgstr "دوباره بررسی کنید"
+
 #. js-lingui-id: 10GIoH
 #: src/modules/advanced-text-editor/extensions/slash-command/DefaultSlashCommands.ts
 msgid "Check List"
@@ -7557,6 +7577,11 @@ msgstr "پیش‌نمایش مؤلفه با داده‌های نمونه"
 msgid "Compose email"
 msgstr "نوشتن ایمیل"
 
+#. js-lingui-id: SmDRm6
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "Computation"
+msgstr "محاسبه"
+
 #. js-lingui-id: LzmTuU
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
 msgid "Compute the amount from other fields, in micros: 1 unit is 1,000,000. Leave empty to enter values by hand."
@@ -7581,6 +7606,11 @@ msgstr "این فیلد را از فیلدهای دیگر محاسبه کنید.
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminWorkspacesStatusSummaryCard.tsx
 msgid "Computed at"
 msgstr "محاسبه‌شده در"
+
+#. js-lingui-id: ar9eMS
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "Computed on every read; other formulas cannot read it"
+msgstr "در هر بار خواندن محاسبه می‌شود؛ فرمول‌های دیگر نمی‌توانند آن را بخوانند"
 
 #. js-lingui-id: wpT1VN
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
@@ -14226,7 +14256,7 @@ msgstr "فیلد"
 #. js-lingui-id: BpMv2v
 #: src/modules/object-record/record-field/ui/meta-types/input/components/RichTextFieldEditor.tsx
 msgid "Field \"{fieldName}\" not found"
-msgstr ""
+msgstr "فیلد \"{fieldName}\" یافت نشد"
 
 #. js-lingui-id: cdSPqd
 #. placeholder {0}: fieldMetadata.name
@@ -14903,6 +14933,11 @@ msgstr "ارز فرمول"
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Formula fields"
 msgstr "فیلدهای فرمولی"
+
+#. js-lingui-id: WXHRe0
+#: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldIsUniqueForm.tsx
+msgid "Formula fields cannot be unique"
+msgstr "فیلدهای فرمول نمی‌توانند یکتا باشند"
 
 #. js-lingui-id: nm91BR
 #: src/pages/settings/communications/SettingsWorkspaceCommunicationGroupChannelDetail.tsx
@@ -24834,11 +24869,6 @@ msgstr "خواندن، نوشتن و حذف {target}"
 msgid "Read/Edit/Delete permissions"
 msgstr "مجوزهای خواندن/ویرایش/حذف"
 
-#. js-lingui-id: +a9H8X
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaForm.tsx
-msgid "Reads related records, so the value is stored and updated in the background a few seconds after they change."
-msgstr "رکوردهای مرتبط را می‌خواند، بنابراین مقدار ذخیره می‌شود و چند ثانیه پس از تغییر آن‌ها، در پس‌زمینه به‌روزرسانی می‌شود."
-
 #. js-lingui-id: VJScHU
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingArrangementDetailsModal.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingArrangementModal.tsx
@@ -29532,6 +29562,12 @@ msgstr "فضای ذخیره‌سازی"
 msgid "Store the full URL or just the domain"
 msgstr "ذخیره URL کامل یا فقط دامنه"
 
+#. js-lingui-id: gyrwpD
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "Store the value"
+msgstr "مقدار را ذخیره کنید"
+
 #. js-lingui-id: GGiaAW
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
 msgid "Strategy"
@@ -33191,6 +33227,11 @@ msgstr "{objectLabel} به‌روزرسانی شد"
 msgid "Updated Fields"
 msgstr "فیلدهای به‌روزرسانی‌شده"
 
+#. js-lingui-id: FTaApt
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "Updated in the background; other formulas can read it"
+msgstr "در پس‌زمینه به‌روزرسانی می‌شود؛ فرمول‌های دیگر می‌توانند آن را بخوانند"
+
 #. js-lingui-id: xuCD/Q
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
@@ -34746,6 +34787,11 @@ msgstr "زمان انقضای کلید API."
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeyDetail.tsx
 msgid "When the key will be disabled"
 msgstr "زمانی که کلید غیرفعال خواهد شد"
+
+#. js-lingui-id: Ouvq7a
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "When the value of this formula is computed"
+msgstr "زمانی که مقدار این فرمول محاسبه می‌شود"
 
 #. js-lingui-id: kKHjOh
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts

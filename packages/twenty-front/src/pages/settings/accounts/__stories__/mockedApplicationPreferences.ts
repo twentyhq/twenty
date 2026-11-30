@@ -100,6 +100,7 @@ const FATHOM_CONNECTION_PROVIDER = {
   scope: 'USER',
   allowMultipleConnections: true,
   logoUrl: null,
+  hasConnectionCheck: false,
   oauth: {
     __typename: 'ApplicationConnectionProviderOAuthConfig',
     scopes: ['read'],

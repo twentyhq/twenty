@@ -87,6 +87,7 @@ const buildUserConnectionProvider = ({
   scope: ConnectionProviderScope.USER,
   allowMultipleConnections: true,
   logoUrl: null,
+  hasConnectionCheck: false,
   oauth: {
     __typename: 'ApplicationConnectionProviderOAuthConfig' as const,
     scopes: ['read'],

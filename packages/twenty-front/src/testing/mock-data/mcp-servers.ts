@@ -47,6 +47,7 @@ export const mockedMcpServerSignInConnectionProvider: ApplicationConnectionProvi
     scope: ConnectionProviderScope.USER,
     allowMultipleConnections: true,
     logoUrl: null,
+    hasConnectionCheck: false,
     oauth: null,
   };
 

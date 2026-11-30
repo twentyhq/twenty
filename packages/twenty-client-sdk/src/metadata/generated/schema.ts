@@ -528,6 +528,7 @@ export interface ApplicationConnectionProvider {
     allowMultipleConnections: Scalars['Boolean']
     applicationId: Scalars['String']
     displayName: Scalars['String']
+    hasConnectionCheck: Scalars['Boolean']
     id: Scalars['UUID']
     logoUrl?: Scalars['String']
     name: Scalars['String']
@@ -1444,6 +1445,12 @@ export interface ConnectedImapSmtpCaldavAccount {
     provider: Scalars['String']
     userWorkspaceId: Scalars['UUID']
     __typename: 'ConnectedImapSmtpCaldavAccount'
+}
+
+export interface ConnectionCheckResult {
+    connectedAccountId: Scalars['UUID']
+    result: ApplicationHealthCheckResult
+    __typename: 'ConnectionCheckResult'
 }
 
 export type ConnectionProviderScope = 'USER' | 'WORKSPACE'
@@ -2681,6 +2688,7 @@ export interface Mutation {
     rotateApplicationRegistrationClientSecret: RotateClientSecret
     runAgent: RunAgentResult
     runApplicationHealthCheck?: ApplicationHealthCheckResult
+    runConnectionChecks: ConnectionCheckResult[]
     runMyApplicationHealthCheck?: ApplicationHealthCheckResult
     saveImapSmtpCaldavAccount: ImapSmtpCaldavConnectionSuccess
     sendAppChannelMessage: SendAppChannelMessageOutput
@@ -5215,6 +5223,7 @@ export interface ApplicationConnectionProviderGenqlSelection{
     allowMultipleConnections?: boolean | number
     applicationId?: boolean | number
     displayName?: boolean | number
+    hasConnectionCheck?: boolean | number
     id?: boolean | number
     logoUrl?: boolean | number
     name?: boolean | number
@@ -6177,6 +6186,13 @@ export interface ConnectedImapSmtpCaldavAccountGenqlSelection{
     id?: boolean | number
     provider?: boolean | number
     userWorkspaceId?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface ConnectionCheckResultGenqlSelection{
+    connectedAccountId?: boolean | number
+    result?: ApplicationHealthCheckResultGenqlSelection
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -7657,6 +7673,7 @@ export interface MutationGenqlSelection{
     rotateApplicationRegistrationClientSecret?: (RotateClientSecretGenqlSelection & { __args: {id: Scalars['String']} })
     runAgent?: (RunAgentResultGenqlSelection & { __args: {input: RunAgentInput} })
     runApplicationHealthCheck?: (ApplicationHealthCheckResultGenqlSelection & { __args: {applicationId: Scalars['UUID']} })
+    runConnectionChecks?: (ConnectionCheckResultGenqlSelection & { __args: {applicationId: Scalars['UUID']} })
     runMyApplicationHealthCheck?: (ApplicationHealthCheckResultGenqlSelection & { __args: {applicationId: Scalars['UUID']} })
     saveImapSmtpCaldavAccount?: (ImapSmtpCaldavConnectionSuccessGenqlSelection & { __args: {connectionParameters: EmailAccountConnectionParameters, handle: Scalars['String'], id?: (Scalars['UUID'] | null)} })
     sendAppChannelMessage?: (SendAppChannelMessageOutputGenqlSelection & { __args: {input: SendAppChannelMessageInput} })
@@ -11075,6 +11092,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     export const isConnectedImapSmtpCaldavAccount = (obj?: { __typename?: any } | null): obj is ConnectedImapSmtpCaldavAccount => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isConnectedImapSmtpCaldavAccount"')
       return ConnectedImapSmtpCaldavAccount_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const ConnectionCheckResult_possibleTypes: string[] = ['ConnectionCheckResult']
+    export const isConnectionCheckResult = (obj?: { __typename?: any } | null): obj is ConnectionCheckResult => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isConnectionCheckResult"')
+      return ConnectionCheckResult_possibleTypes.includes(obj.__typename)
     }
     
 

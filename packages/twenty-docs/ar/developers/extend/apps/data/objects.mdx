@@ -191,6 +191,7 @@ export default defineObject({
 
 * يقرأ `formula.expression` حقول السجل حسب الاسم (`price * quantity`)، والأجزاء المركبة باستخدام نقطة (`amount.amountMicros`)، وحقول سجل ذي صلة بعلاقة متعدد إلى واحد (`company.name`)، ويحسب التجميعات عبر علاقة واحد إلى متعدد (`count(tasks)`, `sum(deals.amount.amountMicros, deals.stage == 'WON')`).
 * تحسب صيغة `CURRENCY` المبلغ بالميكرو، وتحتاج أيضًا إلى `formula.currencyCodeExpression`، مثل `"USD"` أو `amount.currencyCode`.
+* `formula.evaluation` إما `QUERY_TIME` (يُحسب عند كل قراءة) أو `STORED` (يُكتب في العمود ويُعاد حسابه في الخلفية؛ وتكون قراءته `null` إلى أن يصل الملء الخلفي الخاص به إلى سجل). عند تركه، لا تُخزَّن في كل مزامنة إلا صيغة تحتوي على تجميع: اكتب `evaluation: 'STORED'` للإبقاء على أي صيغة أخرى مخزّنة. يجب أن تكون الصيغة التي تحتوي على تجميع `STORED` (وإلا فستفشل مع `AGGREGATE_IN_LIVE_FORMULA`)، ولا يمكن لصيغة `STORED` قراءة `now` أو `updatedAt`، ولا يمكن قراءة صيغ أخرى إلا لصيغ `STORED`، لذا لا يمكن تبديل صيغة تقرؤها صيغ أخرى إلى `QUERY_TIME`.
 * لا يمكن أن يكون حقل الصيغة فريدًا أو قابلاً للبحث أو معرّف تسمية الكائن.
 
 ```ts

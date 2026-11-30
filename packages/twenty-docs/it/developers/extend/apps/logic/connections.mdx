@@ -59,6 +59,9 @@ export default defineConnectionProvider({
   // Optional: a logic function in this app to run right after a connection is
   // removed. See "Run a logic function on disconnect".
   // onDisconnectLogicFunctionUniversalIdentifier: '4d5e6f70-...-...',
+  // Optional: a logic function in this app that checks what a connection can
+  // reach. See "Check what a connection can reach".
+  // checkConnectionLogicFunctionUniversalIdentifier: '5e6f7081-...-...',
 });
 ```
 
@@ -357,6 +360,53 @@ export default defineLogicFunction({
 Altri provider seguono lo stesso schema, indipendentemente dal fatto che il loro endpoint "chi sono" sia REST o GraphQL. Lancia un'eccezione quando il provider rifiuta il token e restituisci l'id come stringa: converti gli id numerici, come gli id utente GitHub, con `String(id)`.
 
 L'identificazione è disponibile con Twenty 2.48.0. Se la tua app dipende da questa funzionalità, dichiara `"engines": { "twenty": ">=2.48.0" }` nel relativo `package.json`.
+
+</Accordion>
+
+<Accordion title="Verifica quali risorse può raggiungere una connessione" description="Informa i membri quando una connessione necessita di maggiore accesso">
+
+Una connessione può essere valida e raggiungere comunque meno risorse di quelle necessarie alla tua app: un'app GitHub che il membro non ha installato su alcun account, un tenant Microsoft in attesa del consenso dell'amministratore, ambiti che il membro non ha selezionato nella schermata del consenso. Solo la tua app può stabilirlo, quindi dichiara un controllo:
+
+```ts src/connection-providers/github-user-connection.ts
+export default defineConnectionProvider({
+  universalIdentifier: '...',
+  name: 'github-user',
+  displayName: 'GitHub',
+  type: 'oauth',
+  scope: 'USER',
+  oauth: {
+    /* ... */
+  },
+  checkConnectionLogicFunctionUniversalIdentifier: GITHUB_CHECK_CONNECTION_UNIVERSAL_IDENTIFIER,
+});
+```
+
+**Quando viene eseguito.** Ogni volta che un membro visualizza una pagina che elenca le connessioni dell'app e di nuovo quando sceglie **Verifica di nuovo** dopo aver seguito il link di un risultato al provider. Twenty verifica tutte le connessioni dell'app che il membro può gestire in un'unica richiesta, ignorando quelle che richiedono già una riconnessione. Viene eseguito come quel membro, quindi chiama `getConnection(connectedAccountId)` per ottenere un token aggiornato. Twenty applica un limite di frequenza per membro e app.
+
+```ts
+type CheckConnectionPayload = {
+  connectionProviderId: string;
+  connectionProviderName: string;
+  connectedAccountId: string;
+};
+```
+
+**Risultato.** Lo stesso formato di un controllo dello stato dell'app:
+
+```ts
+type CheckConnectionResult =
+  | { status: 'OK' }
+  | {
+      status: 'WARNING' | 'ERROR' | 'INFO';
+      title: string;
+      description?: string;
+      action?: { label: string; location?: string };
+    };
+```
+
+Un `WARNING` o `ERROR` contrassegna la riga della connessione come richiedente un'azione e mostra il titolo, la descrizione e l'azione come banner sopra le connessioni. `action.location` può essere un percorso all'interno di Twenty o un URL https sugli host del provider (i relativi endpoint OAuth o il relativo URL della risorsa per `oauth-discovery`), quindi puoi inviare il membro a installare la tua app o a concedere il consenso presso il provider; qualsiasi altro link viene eliminato. Se il controllo genera un'eccezione o restituisce qualsiasi altra cosa, non viene mostrato nulla; quindi genera un'eccezione anziché fare supposizioni quando il provider non può rispondere.
+
+Il campo è disponibile in Twenty 2.66.0: dichiara `"engines": { "twenty": ">=2.66.0" }` nel `package.json` della tua app quando lo utilizzi.
 
 </Accordion>
 

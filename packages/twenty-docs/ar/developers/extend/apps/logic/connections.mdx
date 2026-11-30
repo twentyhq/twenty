@@ -59,6 +59,9 @@ export default defineConnectionProvider({
   // Optional: a logic function in this app to run right after a connection is
   // removed. See "Run a logic function on disconnect".
   // onDisconnectLogicFunctionUniversalIdentifier: '4d5e6f70-...-...',
+  // Optional: a logic function in this app that checks what a connection can
+  // reach. See "Check what a connection can reach".
+  // checkConnectionLogicFunctionUniversalIdentifier: '5e6f7081-...-...',
 });
 ```
 
@@ -357,6 +360,53 @@ export default defineLogicFunction({
 يتبع الموفرون الآخرون النمط نفسه، سواء كانت نقطة نهاية "من أنا" الخاصة بهم REST أو GraphQL. أطلق استثناءً عندما يرفض الموفر الرمز، وأعد المعرّف كسلسلة نصية: حوّل المعرّفات الرقمية، مثل معرّفات مستخدمي GitHub، باستخدام `String(id)`.
 
 تتوفر ميزة التعريف في Twenty 2.48.0. إذا كان تطبيقك يعتمد عليها، فأعلن عن `"engines": { "twenty": ">=2.48.0" }` في `package.json` الخاص به.
+
+</Accordion>
+
+<Accordion title="تحقق مما يمكن لاتصال الوصول إليه" description="أبلغ الأعضاء عندما يحتاج اتصال إلى مزيد من الوصول">
+
+يمكن أن يكون الاتصال صالحًا ومع ذلك يصل إلى موارد أقل مما يحتاجه تطبيقك: تطبيق GitHub ثبّته العضو دون أي حساب، أو مستأجر Microsoft بانتظار موافقة المسؤول، أو نطاقات ألغى العضو تحديدها في شاشة الموافقة. يمكن لتطبيقك وحده معرفة ذلك، لذا عرّف عملية تحقق:
+
+```ts src/connection-providers/github-user-connection.ts
+export default defineConnectionProvider({
+  universalIdentifier: '...',
+  name: 'github-user',
+  displayName: 'GitHub',
+  type: 'oauth',
+  scope: 'USER',
+  oauth: {
+    /* ... */
+  },
+  checkConnectionLogicFunctionUniversalIdentifier: GITHUB_CHECK_CONNECTION_UNIVERSAL_IDENTIFIER,
+});
+```
+
+**متى يتم تشغيله.** كلما عرض عضو صفحة تسرد اتصالات التطبيق، ومرة أخرى عندما يختار **التحقق مرة أخرى** بعد اتباع رابط النتيجة إلى المزوّد. يتحقق Twenty من جميع اتصالات التطبيق التي يمكن لذلك العضو إدارتها في طلب واحد، متخطياً الاتصالات التي تحتاج بالفعل إلى إعادة الاتصال. يعمل بصفة ذلك العضو، لذا استدعِ `getConnection(connectedAccountId)` للحصول على رمز مميز جديد. يفرض Twenty حدوداً لمعدل الاستخدام عليه لكل عضو وتطبيق.
+
+```ts
+type CheckConnectionPayload = {
+  connectionProviderId: string;
+  connectionProviderName: string;
+  connectedAccountId: string;
+};
+```
+
+**النتيجة.** البنية نفسها التي لفحص صحة التطبيق:
+
+```ts
+type CheckConnectionResult =
+  | { status: 'OK' }
+  | {
+      status: 'WARNING' | 'ERROR' | 'INFO';
+      title: string;
+      description?: string;
+      action?: { label: string; location?: string };
+    };
+```
+
+تؤدي `WARNING` أو `ERROR` إلى وضع علامة على صف الاتصال بأنه يحتاج إلى إجراء، وتعرض العنوان والوصف والإجراء كشريط فوق الاتصالات. قد يكون `action.location` مساراً داخل Twenty أو عنوان URL عبر https على مضيفي الموفر أنفسهم (نقاط نهاية OAuth الخاصة به، أو عنوان URL لمورده من أجل `oauth-discovery`)، لذا يمكنك إرسال العضو لتثبيت تطبيقك أو منح الموافقة لدى الموفر؛ ويُهمل أي رابط آخر. إذا أطلق الفحص استثناءً أو أعاد أي شيء آخر، فلن يُعرض شيء، لذا استخدم throw بدلاً من التخمين عندما يتعذر على الموفر الإجابة.
+
+يتوفر الحقل مع Twenty 2.66.0: عرّف `"engines": { "twenty": ">=2.66.0" }` في `package.json` الخاص بتطبيقك عند استخدامه.
 
 </Accordion>
 

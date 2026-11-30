@@ -90,6 +90,7 @@ const meta: Meta<PageDecoratorArgs> = {
                   scope: 'WORKSPACE',
                   allowMultipleConnections: true,
                   logoUrl: null,
+                  hasConnectionCheck: false,
                   oauth: {
                     __typename: 'ApplicationConnectionProviderOAuthConfig',
                     scopes: GRANTED_SCOPES,

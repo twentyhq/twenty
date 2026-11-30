@@ -58,6 +58,7 @@ describe('SettingsApplicationConnectionsSection', () => {
           scope: 'WORKSPACE',
           allowMultipleConnections: true,
           logoUrl: null,
+          hasConnectionCheck: false,
           oauth: {
             scopes: ['calendar.readonly'],
             isClientCredentialsConfigured: false,
@@ -126,6 +127,7 @@ describe('SettingsApplicationConnectionsSection', () => {
           scope: 'WORKSPACE',
           allowMultipleConnections: true,
           logoUrl: null,
+          hasConnectionCheck: false,
           oauth: {
             scopes: ['calendar.readonly'],
             isClientCredentialsConfigured: true,
@@ -173,6 +175,7 @@ describe('SettingsApplicationConnectionsSection', () => {
           scope: 'WORKSPACE',
           allowMultipleConnections: true,
           logoUrl: null,
+          hasConnectionCheck: false,
           oauth: null,
         },
       ],
@@ -221,6 +224,7 @@ describe('SettingsApplicationConnectionsSection', () => {
     scope,
     allowMultipleConnections,
     logoUrl: null,
+    hasConnectionCheck: false,
     oauth: {
       scopes: ['calendar.readonly'],
       isClientCredentialsConfigured,

@@ -20,5 +20,6 @@ export type FrontendApplicationConnectionProvider = {
   scope: ConnectionProviderScope;
   allowMultipleConnections: boolean;
   logoUrl: string | null;
+  hasConnectionCheck: boolean;
   oauth: FrontendApplicationConnectionProviderOAuthConfig | null;
 };
