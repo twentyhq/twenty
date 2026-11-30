@@ -8,7 +8,7 @@ description: Declare your app's own events and emit them from logic functions.
 An **event** is something your app declares once and emits from a logic function each time it happens.
 
 <Note>
-**Beta.** Events can be declared, emitted, checked against their definition and used to trigger your app's logic functions and agents. Realtime delivery, storage, and triggering workflows from events are planned.
+**Beta.** Events can be declared, emitted, checked against their definition and used to trigger your app's logic functions and agents, and any workflow of the workspace. Realtime delivery and storage are planned.
 </Note>
 
 ## Declaring an event
@@ -134,6 +134,14 @@ export default defineAgent({
 - The run receives the event type, the time it occurred and its properties.
 - Only events your app declares can trigger its agents; syncing a trigger on any other event fails.
 - Each agent's triggers share its run limit. Once it is reached, the agent skips the occurrence and `emitEvent` still succeeds.
+
+## Triggering a workflow
+
+Every event your app declares shows up in the workflow builder, under **Apps** in the trigger list, labelled with its `label`. A workspace member picks it as the trigger of a workflow, and each emitted occurrence starts a run.
+
+- The steps read the occurrence as `{{trigger.id}}`, `{{trigger.occurredAt}}` and `{{trigger.properties.<name>}}`. The variable picker lists the properties from the event's `schema`, with their `label`.
+- Your app does not know which workflows listen. Put in `properties` only what any member who builds a workflow may see; prefer record ids to content, so workflows read records through their own permissions.
+- A run that cannot be queued is recorded as a failed run of that workflow, and `emitEvent` still succeeds.
 
 ## Limits
 
