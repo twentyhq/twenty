@@ -51,7 +51,10 @@ export class ConnectionProviderInteractiveFlowSessionService {
     reportedAccount: { externalAccountId, handle, accessToken },
     workspaceId,
   }: {
-    reportedAccount: InteractiveConnectionReportedAccount;
+    reportedAccount: Pick<
+      InteractiveConnectionReportedAccount,
+      'externalAccountId' | 'handle' | 'accessToken'
+    >;
     workspaceId: string;
   }): NonNullable<InteractiveConnectionFlowSession['pendingCompletion']> {
     return {
