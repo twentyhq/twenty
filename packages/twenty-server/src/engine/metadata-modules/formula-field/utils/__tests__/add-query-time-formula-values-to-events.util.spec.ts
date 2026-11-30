@@ -13,12 +13,13 @@ const buildEvent = (properties: ObjectRecordEvent['properties']) =>
     properties,
   }) as ObjectRecordEvent;
 
-const UPDATE_EVENT = buildEvent({
+const UPDATE_PROPERTIES = {
   before: { id: 'gadget-1', price: 2 },
   after: { id: 'gadget-1', price: 3 },
   updatedFields: ['price'],
   diff: { price: { before: 2, after: 3 } },
-});
+};
+const UPDATE_EVENT = buildEvent(UPDATE_PROPERTIES);
 
 describe('addQueryTimeFormulaValuesToEvents', () => {
   it('should add the query-time formulas the reader computes to the record after the write', async () => {
@@ -34,10 +35,10 @@ describe('addQueryTimeFormulaValuesToEvents', () => {
     });
 
     expect(event.properties).toEqual({
-      ...UPDATE_EVENT.properties,
+      ...UPDATE_PROPERTIES,
       after: { id: 'gadget-1', price: 3, total: 15 },
     });
-    expect(UPDATE_EVENT.properties.after).toEqual({ id: 'gadget-1', price: 3 });
+    expect(UPDATE_PROPERTIES.after).toEqual({ id: 'gadget-1', price: 3 });
   });
 
   it('should leave an event whose record the reader cannot read as it is', async () => {
