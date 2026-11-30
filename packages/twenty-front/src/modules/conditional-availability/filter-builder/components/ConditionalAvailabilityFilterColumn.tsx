@@ -9,6 +9,7 @@ import { type ConditionalAvailabilityFilter } from '@/conditional-availability/f
 import { type ConditionalAvailabilityFilterField } from '@/conditional-availability/filter-builder/types/ConditionalAvailabilityFilterField';
 import { type ConditionalAvailabilityFilterGroup } from '@/conditional-availability/filter-builder/types/ConditionalAvailabilityFilterGroup';
 import { findConditionalAvailabilityFilterField } from '@/conditional-availability/filter-builder/utils/findConditionalAvailabilityFilterField';
+import { getConditionalAvailabilityFilterOperators } from '@/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterOperators';
 import { AdvancedFilterSidePanelColumn } from '@/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelColumn';
 import { styled } from '@linaria/react';
 import { isDefined } from 'twenty-shared/utils';
@@ -58,22 +59,30 @@ export const ConditionalAvailabilityFilterColumn = ({
         filterFields={filterFields}
         filter={filter}
       />
-      <ConditionalAvailabilityFilterOperatorSelect
-        filterFields={filterFields}
-        filter={filter}
-      />
       {isDefined(selectedField) && 'field' in selectedField ? (
-        <ConditionalAvailabilityFilterFieldValueInput
-          key={selectedField.key}
-          filterFields={filterFields}
-          filter={filter}
-          type={selectedField.type}
-        />
+        <>
+          <ConditionalAvailabilityFilterOperatorSelect
+            filter={filter}
+            operators={selectedField.operators}
+          />
+          <ConditionalAvailabilityFilterFieldValueInput
+            key={selectedField.key}
+            filterFields={filterFields}
+            filter={filter}
+            type={selectedField.type}
+          />
+        </>
       ) : (
-        <ConditionalAvailabilityFilterValueInput
-          filterFields={filterFields}
-          filter={filter}
-        />
+        <>
+          <ConditionalAvailabilityFilterOperatorSelect
+            filter={filter}
+            operators={getConditionalAvailabilityFilterOperators({ filter })}
+          />
+          <ConditionalAvailabilityFilterValueInput
+            filterFields={filterFields}
+            filter={filter}
+          />
+        </>
       )}
     </AdvancedFilterSidePanelColumn>
   );

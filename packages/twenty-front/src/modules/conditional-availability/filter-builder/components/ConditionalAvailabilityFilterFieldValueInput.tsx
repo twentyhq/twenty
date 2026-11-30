@@ -3,28 +3,21 @@ import { useConditionalAvailabilityFilterBuilderContextOrThrow } from '@/conditi
 import { useUpdateConditionalAvailabilityFilterSettings } from '@/conditional-availability/filter-builder/hooks/useUpdateConditionalAvailabilityFilterSettings';
 import { type ConditionalAvailabilityFilter } from '@/conditional-availability/filter-builder/types/ConditionalAvailabilityFilter';
 import { type ConditionalAvailabilityFilterField } from '@/conditional-availability/filter-builder/types/ConditionalAvailabilityFilterField';
-import { type ConditionalAvailabilityFilterFieldType } from '@/conditional-availability/filter-builder/types/ConditionalAvailabilityFilterFieldType';
 import { updateConditionalAvailabilityFilter } from '@/conditional-availability/filter-builder/utils/updateConditionalAvailabilityFilter';
-import { FormBooleanFieldInput } from '@/object-record/record-field/ui/form-types/components/FormBooleanFieldInput';
-import { FormDateFieldInput } from '@/object-record/record-field/ui/form-types/components/FormDateFieldInput';
-import { FormDateTimeFieldInput } from '@/object-record/record-field/ui/form-types/components/FormDateTimeFieldInput';
+import { FormFieldInput } from '@/object-record/record-field/ui/components/FormFieldInput';
 import { FormNumberFieldInput } from '@/object-record/record-field/ui/form-types/components/FormNumberFieldInput';
-import { FormTextFieldInput } from '@/object-record/record-field/ui/form-types/components/FormTextFieldInput';
-import { useLingui } from '@lingui/react/macro';
-import { isBoolean, isNumber, isString } from '@sniptt/guards';
-import { type ExpressionLiteralNode } from 'twenty-shared/expression';
+import { isBoolean, isNonEmptyString, isNumber } from '@sniptt/guards';
 import { FieldMetadataType } from 'twenty-shared/types';
 import {
-  assertUnreachable,
   convertCurrencyAmountToCurrencyMicros,
   convertCurrencyMicrosToCurrencyAmount,
-  isDefined,
 } from 'twenty-shared/utils';
+import { type JsonValue } from 'type-fest';
 
 type ConditionalAvailabilityFilterFieldValueInputProps = {
   filterFields: ConditionalAvailabilityFilterField[];
   filter: ConditionalAvailabilityFilter;
-  type: ConditionalAvailabilityFilterFieldType;
+  type: FieldMetadataType;
 };
 
 export const ConditionalAvailabilityFilterFieldValueInput = ({
@@ -32,17 +25,17 @@ export const ConditionalAvailabilityFilterFieldValueInput = ({
   filter,
   type,
 }: ConditionalAvailabilityFilterFieldValueInputProps) => {
-  const { t } = useLingui();
   const { readonly } = useConditionalAvailabilityFilterBuilderContextOrThrow();
   const { updateConditionalAvailabilityFilterSettings } =
     useUpdateConditionalAvailabilityFilterSettings();
 
   const [value] = filter.values;
 
-  const handleValueChange = (
-    nextValue: ExpressionLiteralNode['value'] | null,
-  ) => {
-    const values = isDefined(nextValue) && nextValue !== '' ? [nextValue] : [];
+  const handleValueChange = (nextValue: JsonValue) => {
+    const values =
+      isNumber(nextValue) || isBoolean(nextValue) || isNonEmptyString(nextValue)
+        ? [nextValue]
+        : [];
 
     updateConditionalAvailabilityFilterSettings(
       (currentConditionalAvailabilityFilterGroup) =>
@@ -63,26 +56,6 @@ export const ConditionalAvailabilityFilterFieldValueInput = ({
           filter={filter}
         />
       );
-    case FieldMetadataType.TEXT:
-      return (
-        <FormTextFieldInput
-          defaultValue={isString(value) ? value : undefined}
-          onChange={handleValueChange}
-          readonly={readonly}
-          placeholder={t`Enter value`}
-        />
-      );
-    case FieldMetadataType.NUMBER:
-    case FieldMetadataType.NUMERIC:
-      return (
-        <FormNumberFieldInput
-          defaultValue={isNumber(value) ? value : undefined}
-          onChange={(number) =>
-            handleValueChange(isNumber(number) ? number : null)
-          }
-          readonly={readonly}
-        />
-      );
     case FieldMetadataType.CURRENCY:
       return (
         <FormNumberFieldInput
@@ -101,33 +74,14 @@ export const ConditionalAvailabilityFilterFieldValueInput = ({
           readonly={readonly}
         />
       );
-    case FieldMetadataType.BOOLEAN:
-      return (
-        <FormBooleanFieldInput
-          defaultValue={isBoolean(value) ? value : undefined}
-          onChange={(boolean) =>
-            handleValueChange(isBoolean(boolean) ? boolean : null)
-          }
-          readonly={readonly}
-        />
-      );
-    case FieldMetadataType.DATE:
-      return (
-        <FormDateFieldInput
-          defaultValue={isString(value) ? value : undefined}
-          onChange={handleValueChange}
-          readonly={readonly}
-        />
-      );
-    case FieldMetadataType.DATE_TIME:
-      return (
-        <FormDateTimeFieldInput
-          defaultValue={isString(value) ? value : undefined}
-          onChange={handleValueChange}
-          readonly={readonly}
-        />
-      );
     default:
-      return assertUnreachable(type);
+      return (
+        <FormFieldInput
+          field={{ type, label: '', metadata: { fieldName: '' } }}
+          defaultValue={value ?? null}
+          onChange={handleValueChange}
+          readonly={readonly}
+        />
+      );
   }
 };

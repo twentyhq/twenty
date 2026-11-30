@@ -4,6 +4,7 @@ import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/Enriche
 import { CURRENT_WORKSPACE_MEMBER_SELECTABLE_ITEM_ID } from '@/object-record/object-filter-dropdown/constants/CurrentWorkspaceMemberSelectableItemId';
 import { type PartialWorkspaceMember } from '@/settings/roles/types/RoleWithPartialMembers';
 import { t } from '@lingui/core/macro';
+import { type ExpressionFieldNode } from 'twenty-shared/expression';
 import {
   FieldMetadataType,
   StandardObjectNameSingular,
@@ -50,55 +51,34 @@ export const getConditionalAvailabilityRecordFilterFields = ({
   return objectMetadataItem.fields
     .filter((fieldMetadataItem) => fieldMetadataItem.isActive)
     .flatMap((fieldMetadataItem): ConditionalAvailabilityFilterField[] => {
-      const { type } = fieldMetadataItem;
       const fieldUniversalIdentifier =
         fieldMetadataItem.universalIdentifier ?? fieldMetadataItem.id;
 
+      const field: ExpressionFieldNode = {
+        type: 'FIELD',
+        fieldUniversalIdentifier,
+      };
+
       const filterField = {
         key: fieldUniversalIdentifier,
+        field,
+        type: fieldMetadataItem.type,
         objectLabelSingular: objectMetadataItem.labelSingular,
         label: fieldMetadataItem.label,
         Icon: getIcon(fieldMetadataItem.icon),
+        options: [],
       };
 
-      switch (type) {
+      switch (fieldMetadataItem.type) {
         case FieldMetadataType.SELECT:
           return [
             {
               ...filterField,
-              type,
-              field: { type: 'FIELD', fieldUniversalIdentifier },
+              operators: ['is', 'isNot', 'isAnyOf', 'isNoneOf'],
               options: (fieldMetadataItem.options ?? []).map((option) => ({
                 value: option.value,
                 label: option.label,
               })),
-            },
-          ];
-        case FieldMetadataType.TEXT:
-        case FieldMetadataType.NUMBER:
-        case FieldMetadataType.NUMERIC:
-        case FieldMetadataType.BOOLEAN:
-        case FieldMetadataType.DATE:
-        case FieldMetadataType.DATE_TIME:
-          return [
-            {
-              ...filterField,
-              type,
-              field: { type: 'FIELD', fieldUniversalIdentifier },
-              options: [],
-            },
-          ];
-        case FieldMetadataType.CURRENCY:
-          return [
-            {
-              ...filterField,
-              type,
-              field: {
-                type: 'FIELD',
-                fieldUniversalIdentifier,
-                subFieldName: 'amountMicros',
-              },
-              options: [],
             },
           ];
         case FieldMetadataType.RELATION: {
@@ -117,7 +97,6 @@ export const getConditionalAvailabilityRecordFilterFields = ({
           return [
             {
               ...filterField,
-              type,
               field: {
                 type: 'FIELD',
                 relationFieldUniversalIdentifier: fieldUniversalIdentifier,
@@ -125,10 +104,43 @@ export const getConditionalAvailabilityRecordFilterFields = ({
                   workspaceMemberIdField.universalIdentifier ??
                   workspaceMemberIdField.id,
               },
+              operators: ['is', 'isNot', 'isAnyOf', 'isNoneOf'],
               options: workspaceMemberOptions,
             },
           ];
         }
+        case FieldMetadataType.TEXT:
+          return [{ ...filterField, operators: ['is', 'isNot'] }];
+        case FieldMetadataType.BOOLEAN:
+          return [{ ...filterField, operators: ['is'] }];
+        case FieldMetadataType.NUMBER:
+        case FieldMetadataType.NUMERIC:
+        case FieldMetadataType.DATE:
+        case FieldMetadataType.DATE_TIME:
+          return [
+            {
+              ...filterField,
+              operators: [
+                'is',
+                'isNot',
+                'greaterThanOrEqual',
+                'lessThanOrEqual',
+              ],
+            },
+          ];
+        case FieldMetadataType.CURRENCY:
+          return [
+            {
+              ...filterField,
+              field: { ...field, subFieldName: 'amountMicros' },
+              operators: [
+                'is',
+                'isNot',
+                'greaterThanOrEqual',
+                'lessThanOrEqual',
+              ],
+            },
+          ];
         default:
           return [];
       }
