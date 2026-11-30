@@ -21,10 +21,10 @@ export const createDeadlineBoundFetch =
     });
 
     if (!response.ok) {
-      throw new TwentyApiHttpError(
-        `Twenty API answered ${response.status} ${response.statusText}: ${await response.text()}`,
-        response.status,
-      );
+      throw new TwentyApiHttpError({
+        message: `Twenty API answered ${response.status} ${response.statusText}: ${await response.text()}`,
+        status: response.status,
+      });
     }
 
     return response;
