@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 import { type ProposedToolCall } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
-import { IconCheck, IconTool, IconX } from 'twenty-ui/icon';
+import { IconTool } from 'twenty-ui/icon';
 import { useIcons } from 'twenty-ui/icon/provider';
 import { Button } from 'twenty-ui/primitives/input';
 import { type JsonValue } from 'type-fest';
@@ -51,6 +51,21 @@ export const AiChatToolCallApprovalArgumentsCard = ({
     }));
   };
 
+  const getHint = () => {
+    if (template === 'recordDelete') {
+      return t`It moves to Deleted, where you can restore it`;
+    }
+
+    if (template === 'generic') {
+      return proposal.summary;
+    }
+
+    return undefined;
+  };
+
+  const approveLabel =
+    proposal.toolLabel === proposal.toolName ? t`Run` : proposal.toolLabel;
+
   const hasRecordFields =
     (template === 'recordCreate' || template === 'recordUpdate') &&
     isDefined(objectNameSingular);
@@ -59,24 +74,21 @@ export const AiChatToolCallApprovalArgumentsCard = ({
     <AiChatToolCallApprovalCardLayout
       title={proposal.toolLabel}
       Icon={TitleIcon}
-      summary={proposal.summary}
+      hint={getHint()}
       actions={
         <>
           <Button
             size="sm"
-            variant="ghost"
-            startIcon={<IconX />}
             disabled={isAnswering}
             loading={pendingResponse?.decision === 'reject'}
             onClick={reject}
           >
-            {t`Reject`}
+            {template === 'recordDelete' ? t`Keep it` : t`Skip`}
           </Button>
           <Button
             size="sm"
             variant="solid"
-            color="accent"
-            startIcon={<IconCheck />}
+            color={template === 'recordDelete' ? 'danger' : 'accent'}
             disabled={isAnswering || !isDefined(toolArguments)}
             loading={pendingResponse?.decision === 'approve'}
             onClick={() => {
@@ -85,7 +97,7 @@ export const AiChatToolCallApprovalArgumentsCard = ({
               }
             }}
           >
-            {t`Approve`}
+            {approveLabel}
           </Button>
         </>
       }
@@ -94,11 +106,6 @@ export const AiChatToolCallApprovalArgumentsCard = ({
         <AiChatToolCallApprovalRecord
           objectNameSingular={objectNameSingular}
           recordId={recordId}
-          label={
-            template === 'recordDelete'
-              ? t`This record will be deleted:`
-              : t`Record:`
-          }
         />
       )}
       {hasRecordFields && (
