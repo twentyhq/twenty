@@ -15,6 +15,7 @@ import { FrontComponentSourcesPreloadEffect } from '@/front-components/component
 import { frontComponentApplicationTokenPairLoadErrorComponentState } from '@/front-components/states/frontComponentApplicationTokenPairLoadErrorComponentState';
 import { frontComponentInitialApplicationAccessTokenComponentState } from '@/front-components/states/frontComponentInitialApplicationAccessTokenComponentState';
 import { frontComponentSourcesPreloadComponentState } from '@/front-components/states/frontComponentSourcesPreloadComponentState';
+import { useWorkspaceSurfaceScopedComponentInstanceId } from '@/ui/layout/hooks/useWorkspaceSurfaceScopedComponentInstanceId';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { FindOneFrontComponentDocument } from '~/generated-metadata/graphql';
 
@@ -49,7 +50,9 @@ export const FrontComponentRenderer = ({
   errorFallback,
   shouldPreventPageZoom,
 }: FrontComponentRendererProps) => {
-  const frontComponentInstanceId = `${hostInstanceId}-${frontComponentId}`;
+  const frontComponentInstanceId = useWorkspaceSurfaceScopedComponentInstanceId(
+    `${hostInstanceId}-${frontComponentId}`,
+  );
 
   const { data, loading, error } = useQuery(FindOneFrontComponentDocument, {
     variables: { id: frontComponentId },
