@@ -9,7 +9,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
-import { OUTBOUND_HOST_GUARD_FILE_PATH } from 'src/engine/core-modules/logic-function/logic-function-drivers/constants/executor-file-path.constant';
+import { OUTBOUND_HOST_GUARD_FILE_PATH } from 'src/engine/core-modules/logic-function/logic-function-drivers/constants/outbound-host-guard-file-path.constant';
 import { LOGIC_FUNCTION_TIMEOUT_ERROR_TYPE } from 'src/engine/core-modules/logic-function/logic-function-drivers/constants/logic-function-timeout-error-type.constant';
 import { buildLocalChildProcessEnv } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/local/utils/build-local-child-process-env.util';
 import { buildLocalChildProcessNodeFlags } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/local/utils/build-local-child-process-node-flags.util';
