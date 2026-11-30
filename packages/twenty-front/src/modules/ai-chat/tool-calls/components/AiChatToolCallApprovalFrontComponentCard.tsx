@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { type ProposedToolCall } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
-import { IconCheck, IconX } from 'twenty-ui/icon';
+import { IconApps } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
 
 import { AiChatFrontComponentPreviewContent } from '@/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent';
@@ -65,29 +65,26 @@ const AiChatToolCallApprovalFrontComponentContent = ({
   return (
     <AiChatToolCallApprovalCardLayout
       title={proposal.toolLabel}
-      summary={proposal.summary}
+      Icon={IconApps}
       actions={
         <>
           <Button
             size="sm"
-            variant="ghost"
-            startIcon={<IconX />}
             disabled={isAnswering}
             loading={pendingResponse?.decision === 'reject'}
             onClick={reject}
           >
-            {t`Reject`}
+            {t`Skip`}
           </Button>
           <Button
             size="sm"
             variant="solid"
             color="accent"
-            startIcon={<IconCheck />}
             disabled={isAnswering || !canApprove}
             loading={pendingResponse?.decision === 'approve'}
             onClick={() => approve({ arguments: proposal.arguments })}
           >
-            {t`Approve`}
+            {t`Publish`}
           </Button>
         </>
       }

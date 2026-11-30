@@ -7,19 +7,20 @@ import { themeCssVariables } from 'twenty-ui/theme';
 import { parseAndValidateVariableFriendlyStringifiedJson } from '~/utils/parseAndValidateVariableFriendlyStringifiedJson';
 
 const StyledTextarea = styled(TextareaAutosize)`
-  background: ${themeCssVariables.background.transparent.lighter};
-  border: 1px solid ${themeCssVariables.border.color.light};
-  border-radius: ${themeCssVariables.border.radius.sm};
+  background: transparent;
+  border: none;
   color: ${themeCssVariables.font.color.primary};
   font-family: ${themeCssVariables.code.font.family};
   font-size: ${themeCssVariables.font.size.sm};
   line-height: 1.5;
   outline: none;
-  padding: ${themeCssVariables.spacing[2]};
+  padding: 0;
   resize: none;
 
   &:focus-visible {
-    border-color: ${themeCssVariables.color.blue};
+    border-radius: ${themeCssVariables.border.radius.xs};
+    outline: 1px solid ${themeCssVariables.color.blue};
+    outline-offset: ${themeCssVariables.spacing[1]};
   }
 `;
 

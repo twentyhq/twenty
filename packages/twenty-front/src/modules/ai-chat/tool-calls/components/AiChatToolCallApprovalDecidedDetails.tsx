@@ -75,7 +75,7 @@ export const AiChatToolCallApprovalDecidedDetails = ({
         Icon={isEmail ? IconMail : undefined}
         summary={isEmail ? undefined : proposal.summary}
       />
-      <StyledAiChatToolCallApprovalCardBody>
+      <StyledAiChatToolCallApprovalCardBody isBoxed={!isEmail}>
         {isEmail && (
           <AiChatApprovalEmailReview
             draft={readEmailDraftFromToolArguments(proposal.arguments)}
