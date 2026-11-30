@@ -3647,7 +3647,7 @@ export interface RowLevelPermissionPredicateGroup {
 
 export type RowLevelPermissionPredicateGroupLogicalOperator = 'AND' | 'OR'
 
-export type RowLevelPermissionPredicateOperand = 'CONTAINS' | 'DOES_NOT_CONTAIN' | 'GREATER_THAN_OR_EQUAL' | 'IS' | 'IS_AFTER' | 'IS_BEFORE' | 'IS_EMPTY' | 'IS_IN_FUTURE' | 'IS_IN_PAST' | 'IS_NOT' | 'IS_NOT_EMPTY' | 'IS_NOT_NULL' | 'IS_RELATIVE' | 'IS_TODAY' | 'LESS_THAN_OR_EQUAL' | 'VECTOR_SEARCH'
+export type RowLevelPermissionPredicateOperand = 'CONTAINS' | 'DOES_NOT_CONTAIN' | 'GREATER_THAN_OR_EQUAL' | 'IS' | 'IS_AFTER' | 'IS_BEFORE' | 'IS_BETWEEN' | 'IS_EMPTY' | 'IS_IN_FUTURE' | 'IS_IN_PAST' | 'IS_NOT' | 'IS_NOT_EMPTY' | 'IS_NOT_NULL' | 'IS_RELATIVE' | 'IS_TODAY' | 'LESS_THAN_OR_EQUAL' | 'VECTOR_SEARCH'
 
 export interface RowLevelPermissionRule {
     canCreateRecords: Scalars['Boolean']
@@ -4419,7 +4419,7 @@ export interface ViewFilterGroup {
 
 export type ViewFilterGroupLogicalOperator = 'AND' | 'NOT' | 'OR'
 
-export type ViewFilterOperand = 'CONTAINS' | 'DOES_NOT_CONTAIN' | 'GREATER_THAN_OR_EQUAL' | 'IS' | 'IS_AFTER' | 'IS_BEFORE' | 'IS_EMPTY' | 'IS_IN_FUTURE' | 'IS_IN_PAST' | 'IS_NOT' | 'IS_NOT_EMPTY' | 'IS_NOT_NULL' | 'IS_RELATIVE' | 'IS_TODAY' | 'LESS_THAN_OR_EQUAL' | 'VECTOR_SEARCH'
+export type ViewFilterOperand = 'CONTAINS' | 'DOES_NOT_CONTAIN' | 'GREATER_THAN_OR_EQUAL' | 'IS' | 'IS_AFTER' | 'IS_BEFORE' | 'IS_BETWEEN' | 'IS_EMPTY' | 'IS_IN_FUTURE' | 'IS_IN_PAST' | 'IS_NOT' | 'IS_NOT_EMPTY' | 'IS_NOT_NULL' | 'IS_RELATIVE' | 'IS_TODAY' | 'LESS_THAN_OR_EQUAL' | 'VECTOR_SEARCH'
 
 export interface ViewGroup {
     createdAt: Scalars['DateTime']
@@ -13945,6 +13945,7 @@ export const enumRowLevelPermissionPredicateOperand = {
    IS: 'IS' as const,
    IS_AFTER: 'IS_AFTER' as const,
    IS_BEFORE: 'IS_BEFORE' as const,
+   IS_BETWEEN: 'IS_BETWEEN' as const,
    IS_EMPTY: 'IS_EMPTY' as const,
    IS_IN_FUTURE: 'IS_IN_FUTURE' as const,
    IS_IN_PAST: 'IS_IN_PAST' as const,
@@ -14081,6 +14082,7 @@ export const enumViewFilterOperand = {
    IS: 'IS' as const,
    IS_AFTER: 'IS_AFTER' as const,
    IS_BEFORE: 'IS_BEFORE' as const,
+   IS_BETWEEN: 'IS_BETWEEN' as const,
    IS_EMPTY: 'IS_EMPTY' as const,
    IS_IN_FUTURE: 'IS_IN_FUTURE' as const,
    IS_IN_PAST: 'IS_IN_PAST' as const,
