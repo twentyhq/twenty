@@ -41,9 +41,11 @@ const isDecidedApprovalStatus = (
 export const AiChatToolCallApprovalStatusRenderer = ({
   toolPart,
   isStreaming,
+  isInRequestStack = false,
 }: {
   toolPart: ToolUIPart | DynamicToolUIPart;
   isStreaming: boolean;
+  isInRequestStack?: boolean;
 }) => {
   const { t } = useLingui();
   const isAskedInComposer = useIsAiChatToolCallAskedInComposer(
@@ -56,7 +58,7 @@ export const AiChatToolCallApprovalStatusRenderer = ({
   const { indexByName } = useToolDisplayContext();
   const { getIcons } = useIcons();
 
-  if (isAskedInComposer) {
+  if (isAskedInComposer && !isInRequestStack) {
     return null;
   }
 

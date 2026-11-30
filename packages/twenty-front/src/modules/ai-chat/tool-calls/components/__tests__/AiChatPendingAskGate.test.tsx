@@ -15,7 +15,7 @@ import { AiChatPendingAskGate } from '@/ai-chat/tool-calls/components/AiChatPend
 import { aiChatRecordApprovalAnsweringToolCallIdsFamilyState } from '@/ai-chat/tool-calls/states/aiChatRecordApprovalAnsweringToolCallIdsFamilyState';
 import { type AiChatPendingQuestion } from '@/ai-chat/tool-calls/types/AiChatPendingQuestion';
 
-const useAiChatPendingToolCalls = jest.fn();
+const useAiChatToolCallRequests = jest.fn();
 let displayedThreadId = 'thread-1';
 jest.mock('@/ai-chat/hooks/useAiChatInstanceOrThrow', () => ({
   useAiChatInstanceOrThrow: () => ({
@@ -24,9 +24,23 @@ jest.mock('@/ai-chat/hooks/useAiChatInstanceOrThrow', () => ({
     onThreadChange: () => {},
   }),
 }));
-jest.mock('@/ai-chat/tool-calls/hooks/useAiChatPendingToolCalls', () => ({
-  useAiChatPendingToolCalls: () => useAiChatPendingToolCalls(),
+jest.mock('@/ai-chat/tool-calls/hooks/useAiChatToolCallRequests', () => ({
+  useAiChatToolCallRequests: () => useAiChatToolCallRequests(),
 }));
+jest.mock(
+  '@/ai-chat/tool-calls/components/AiChatAnsweredToolCallRequest',
+  () => ({
+    AiChatAnsweredToolCallRequest: ({
+      toolPart,
+    }: {
+      toolPart: { toolCallId: string };
+    }) => (
+      <div role="group" aria-label="Answered request">
+        {toolPart.toolCallId}
+      </div>
+    ),
+  }),
+);
 jest.mock('@/ai-chat/tool-calls/components/AiChatQuestionCard', () => ({
   AiChatQuestionCard: ({
     pendingQuestion,
@@ -113,6 +127,27 @@ const buildQueuedApprovalPart = (toolCallId: string) => ({
   },
 });
 
+const toPendingRequest = <TPendingToolCall extends { toolCallId: string }>(
+  pendingToolCall: TPendingToolCall,
+) => ({
+  status: 'pending',
+  toolCallId: pendingToolCall.toolCallId,
+  pendingToolCall,
+});
+
+const toAnsweredRequest = (toolCallId: string) => ({
+  status: 'answered',
+  toolCallId,
+  toolPart: buildQueuedApprovalPart(toolCallId),
+});
+
+const mockPendingToolCalls = <TPendingToolCall extends { toolCallId: string }>(
+  pendingToolCalls: TPendingToolCall[],
+) =>
+  useAiChatToolCallRequests.mockReturnValue(
+    pendingToolCalls.map(toPendingRequest),
+  );
+
 const setDisplayedMessages = (messages: ExtendedUIMessage[]) =>
   getDefaultStore().set(
     aiChatThreadDisplayedMessagesFamilyState.atomFamily({
@@ -140,7 +175,7 @@ describe('AiChatPendingAskGate', () => {
   });
 
   it('shows the question the thread waits on in place of the composer', () => {
-    useAiChatPendingToolCalls.mockReturnValue([
+    mockPendingToolCalls([
       { toolCallId: 'call-1', kind: 'question', question: QUESTION },
     ]);
 
@@ -153,7 +188,7 @@ describe('AiChatPendingAskGate', () => {
   });
 
   it('keeps the composer usable under an email waiting for approval', () => {
-    useAiChatPendingToolCalls.mockReturnValue([EMAIL_APPROVAL]);
+    mockPendingToolCalls([EMAIL_APPROVAL]);
 
     renderGate();
 
@@ -164,9 +199,7 @@ describe('AiChatPendingAskGate', () => {
   });
 
   it('shows an approval a workflow waits on in place of the composer', () => {
-    useAiChatPendingToolCalls.mockReturnValue([
-      { ...EMAIL_APPROVAL, isPostedByWorkflow: true },
-    ]);
+    mockPendingToolCalls([{ ...EMAIL_APPROVAL, isPostedByWorkflow: true }]);
 
     renderGate();
 
@@ -188,7 +221,7 @@ describe('AiChatPendingAskGate', () => {
       groupName: 'Record approvals',
     },
   ])('$name', ({ answeringToolCallIds, groupName }) => {
-    useAiChatPendingToolCalls.mockReturnValue([RECORD_APPROVAL]);
+    mockPendingToolCalls([RECORD_APPROVAL]);
     getDefaultStore().set(
       aiChatRecordApprovalAnsweringToolCallIdsFamilyState.atomFamily({
         threadId: 'thread-1',
@@ -202,7 +235,7 @@ describe('AiChatPendingAskGate', () => {
   });
 
   it('shows a form to fill in place of the composer', () => {
-    useAiChatPendingToolCalls.mockReturnValue([
+    mockPendingToolCalls([
       {
         toolCallId: 'call-4',
         kind: 'form',
@@ -219,7 +252,7 @@ describe('AiChatPendingAskGate', () => {
   });
 
   it('steps through several requests, starting with the oldest', async () => {
-    useAiChatPendingToolCalls.mockReturnValue([
+    mockPendingToolCalls([
       EMAIL_APPROVAL,
       { toolCallId: 'call-3', kind: 'question', question: QUESTION },
     ]);
@@ -246,7 +279,7 @@ describe('AiChatPendingAskGate', () => {
   });
 
   it('says nothing runs until every request of a batch is answered', () => {
-    useAiChatPendingToolCalls.mockReturnValue([
+    mockPendingToolCalls([
       EMAIL_APPROVAL,
       { toolCallId: 'call-3', kind: 'question', question: QUESTION },
     ]);
@@ -259,7 +292,11 @@ describe('AiChatPendingAskGate', () => {
   });
 
   it('says approved requests wait on the last one left', () => {
-    useAiChatPendingToolCalls.mockReturnValue([EMAIL_APPROVAL]);
+    useAiChatToolCallRequests.mockReturnValue([
+      toAnsweredRequest('call-0'),
+      toAnsweredRequest('call-1'),
+      toPendingRequest(EMAIL_APPROVAL),
+    ]);
     setDisplayedMessages([
       {
         id: 'assistant-1',
@@ -276,17 +313,20 @@ describe('AiChatPendingAskGate', () => {
     expect(
       screen.getByText('Approved requests run once this one is answered'),
     ).toBeInTheDocument();
-    expect(screen.queryByText(/Request \d of/)).toBeNull();
+    expect(screen.getByText('Request 3 of 3')).toBeInTheDocument();
+    expect(
+      screen.getByRole('group', { name: 'Tool call approval' }),
+    ).toBeVisible();
   });
 
-  it('shows the request that took the place of an answered one', async () => {
+  it('moves on to the next request once the shown one is answered', async () => {
     const formRequest = {
       toolCallId: 'call-4',
       kind: 'form',
       fields: [{ name: 'closeDate', label: 'Close date', type: 'DATE' }],
     };
 
-    useAiChatPendingToolCalls.mockReturnValue([
+    mockPendingToolCalls([
       EMAIL_APPROVAL,
       { toolCallId: 'call-3', kind: 'question', question: QUESTION },
       formRequest,
@@ -295,7 +335,11 @@ describe('AiChatPendingAskGate', () => {
     const { rerender } = renderGate();
 
     await userEvent.click(screen.getByRole('button', { name: 'Next request' }));
-    useAiChatPendingToolCalls.mockReturnValue([EMAIL_APPROVAL, formRequest]);
+    useAiChatToolCallRequests.mockReturnValue([
+      toPendingRequest(EMAIL_APPROVAL),
+      toAnsweredRequest('call-3'),
+      toPendingRequest(formRequest),
+    ]);
     rerender(
       <I18nProvider i18n={i18n}>
         <AiChatPendingAskGate>
@@ -304,12 +348,67 @@ describe('AiChatPendingAskGate', () => {
       </I18nProvider>,
     );
 
-    expect(screen.getByText('Request 2 of 2')).toBeInTheDocument();
+    expect(screen.getByText('Request 3 of 3')).toBeInTheDocument();
     expect(screen.getByRole('group', { name: 'Form' })).toBeVisible();
   });
 
+  it('keeps an answered request in the stack to review it', async () => {
+    useAiChatToolCallRequests.mockReturnValue([
+      toAnsweredRequest('call-1'),
+      toPendingRequest(EMAIL_APPROVAL),
+    ]);
+
+    renderGate();
+
+    expect(screen.getByText('Request 2 of 2')).toBeInTheDocument();
+    expect(
+      screen.getByRole('group', { name: 'Tool call approval' }),
+    ).toBeVisible();
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Previous request' }),
+    );
+
+    expect(screen.getByText('Request 1 of 2')).toBeInTheDocument();
+    expect(
+      screen.getByRole('group', { name: 'Answered request' }),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole('group', { name: 'Tool call approval' }),
+    ).toBeNull();
+  });
+
+  it.each([
+    {
+      name: 'shows the record approvals left one by one once another request of the batch is answered',
+      answeringToolCallIds: [],
+      groupName: 'Tool call approval',
+    },
+    {
+      name: 'keeps the deck while it answers its own record approvals',
+      answeringToolCallIds: ['call-1', 'call-5', 'call-6'],
+      groupName: 'Record approvals',
+    },
+  ])('$name', ({ answeringToolCallIds, groupName }) => {
+    useAiChatToolCallRequests.mockReturnValue([
+      toAnsweredRequest('call-1'),
+      toPendingRequest(RECORD_APPROVAL),
+      toPendingRequest({ ...RECORD_APPROVAL, toolCallId: 'call-6' }),
+    ]);
+    getDefaultStore().set(
+      aiChatRecordApprovalAnsweringToolCallIdsFamilyState.atomFamily({
+        threadId: 'thread-1',
+      }),
+      answeringToolCallIds,
+    );
+
+    renderGate();
+
+    expect(screen.getByRole('group', { name: groupName })).toBeVisible();
+  });
+
   it('keeps an edited email draft once the question beside it is answered', async () => {
-    useAiChatPendingToolCalls.mockReturnValue([
+    mockPendingToolCalls([
       EMAIL_APPROVAL,
       { toolCallId: 'call-3', kind: 'question', question: QUESTION },
     ]);
@@ -320,7 +419,10 @@ describe('AiChatPendingAskGate', () => {
       screen.getByRole('textbox', { name: 'Email body' }),
       'See you Monday',
     );
-    useAiChatPendingToolCalls.mockReturnValue([EMAIL_APPROVAL]);
+    useAiChatToolCallRequests.mockReturnValue([
+      toPendingRequest(EMAIL_APPROVAL),
+      toAnsweredRequest('call-3'),
+    ]);
     rerender(
       <I18nProvider i18n={i18n}>
         <AiChatPendingAskGate>
@@ -336,7 +438,7 @@ describe('AiChatPendingAskGate', () => {
   });
 
   it('opens another conversation on its oldest request', async () => {
-    useAiChatPendingToolCalls.mockReturnValue([
+    mockPendingToolCalls([
       EMAIL_APPROVAL,
       { toolCallId: 'call-3', kind: 'question', question: QUESTION },
     ]);
@@ -346,7 +448,7 @@ describe('AiChatPendingAskGate', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Next request' }));
 
     displayedThreadId = 'thread-2';
-    useAiChatPendingToolCalls.mockReturnValue([
+    mockPendingToolCalls([
       { toolCallId: 'call-5', kind: 'question', question: QUESTION },
       EMAIL_APPROVAL,
     ]);
@@ -363,7 +465,7 @@ describe('AiChatPendingAskGate', () => {
   });
 
   it('opens a later batch of requests on its oldest one', async () => {
-    useAiChatPendingToolCalls.mockReturnValue([
+    mockPendingToolCalls([
       EMAIL_APPROVAL,
       { toolCallId: 'call-3', kind: 'question', question: QUESTION },
     ]);
@@ -379,9 +481,9 @@ describe('AiChatPendingAskGate', () => {
       );
 
     await userEvent.click(screen.getByRole('button', { name: 'Next request' }));
-    useAiChatPendingToolCalls.mockReturnValue([]);
+    mockPendingToolCalls([]);
     rerenderGate();
-    useAiChatPendingToolCalls.mockReturnValue([
+    mockPendingToolCalls([
       { toolCallId: 'call-6', kind: 'question', question: QUESTION },
       { ...EMAIL_APPROVAL, toolCallId: 'call-7' },
     ]);
@@ -392,7 +494,7 @@ describe('AiChatPendingAskGate', () => {
   });
 
   it('shows the composer once nothing is pending', () => {
-    useAiChatPendingToolCalls.mockReturnValue([]);
+    mockPendingToolCalls([]);
 
     renderGate();
 

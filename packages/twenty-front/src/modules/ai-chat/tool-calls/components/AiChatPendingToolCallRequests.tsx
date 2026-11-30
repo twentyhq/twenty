@@ -5,11 +5,14 @@ import { useState } from 'react';
 import { CountPager } from 'twenty-ui/components/navigation';
 import { themeCssVariables } from 'twenty-ui/theme';
 
+import { AiChatAnsweredToolCallRequest } from '@/ai-chat/tool-calls/components/AiChatAnsweredToolCallRequest';
 import { AiChatAskCard } from '@/ai-chat/tool-calls/components/AiChatAskCard';
 import { AiChatRecordApprovalDeck } from '@/ai-chat/tool-calls/components/AiChatRecordApprovalDeck';
+import { StyledAiChatAskCard } from '@/ai-chat/tool-calls/components/StyledAiChatAskCard';
 import { aiChatRecordApprovalAnsweringToolCallIdsFamilyState } from '@/ai-chat/tool-calls/states/aiChatRecordApprovalAnsweringToolCallIdsFamilyState';
 import { aiChatThreadHasQueuedToolCallFamilySelector } from '@/ai-chat/tool-calls/states/selectors/aiChatThreadHasQueuedToolCallFamilySelector';
-import { type AiChatPendingToolCall } from '@/ai-chat/tool-calls/types/AiChatPendingToolCall';
+import { type AiChatToolCallRequest } from '@/ai-chat/tool-calls/types/AiChatToolCallRequest';
+import { getCurrentAiChatToolCallRequestIndex } from '@/ai-chat/tool-calls/utils/getCurrentAiChatToolCallRequestIndex';
 import { isAiChatPendingRecordApproval } from '@/ai-chat/tool-calls/utils/isAiChatPendingRecordApproval';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
@@ -34,26 +37,24 @@ const StyledBatchHint = styled.div`
 `;
 
 type AiChatPendingToolCallRequestsProps = {
-  pendingToolCalls: AiChatPendingToolCall[];
+  toolCallRequests: AiChatToolCallRequest[];
 };
 
 type RequestSelection = {
   threadId: string | null;
   toolCallId: string | null;
-  index: number;
-  batchToolCallIds: string[];
+  isAnsweredWhenPicked: boolean;
 };
 
 export const AiChatPendingToolCallRequests = ({
-  pendingToolCalls,
+  toolCallRequests,
 }: AiChatPendingToolCallRequestsProps) => {
   const { t } = useLingui();
   const { threadId } = useAiChatInstanceOrThrow();
   const [selection, setSelection] = useState<RequestSelection>({
     threadId: null,
     toolCallId: null,
-    index: 0,
-    batchToolCallIds: [],
+    isAnsweredWhenPicked: false,
   });
 
   const aiChatRecordApprovalAnsweringToolCallIds = useAtomFamilyStateValue(
@@ -65,15 +66,25 @@ export const AiChatPendingToolCallRequests = ({
     { threadId },
   );
 
-  const requestCount = pendingToolCalls.length;
+  const pendingToolCalls = toolCallRequests.flatMap((toolCallRequest) =>
+    toolCallRequest.status === 'pending'
+      ? [toolCallRequest.pendingToolCall]
+      : [],
+  );
   const pendingRecordApprovals = pendingToolCalls.filter(
     isAiChatPendingRecordApproval,
   );
+  const isAnsweredByRecordApprovalDeck = toolCallRequests.every(
+    ({ status, toolCallId }) =>
+      status === 'pending' ||
+      aiChatRecordApprovalAnsweringToolCallIds.includes(toolCallId),
+  );
   const isReviewingRecordApprovals =
-    pendingRecordApprovals.length === requestCount &&
-    (requestCount > 1 ||
-      aiChatRecordApprovalAnsweringToolCallIds.includes(
-        pendingToolCalls[0].toolCallId,
+    pendingRecordApprovals.length === pendingToolCalls.length &&
+    isAnsweredByRecordApprovalDeck &&
+    (pendingToolCalls.length > 1 ||
+      pendingToolCalls.some(({ toolCallId }) =>
+        aiChatRecordApprovalAnsweringToolCallIds.includes(toolCallId),
       ));
 
   if (isReviewingRecordApprovals) {
@@ -82,33 +93,28 @@ export const AiChatPendingToolCallRequests = ({
     );
   }
 
-  const selectedIndex = pendingToolCalls.findIndex(
-    (pendingToolCall) => pendingToolCall.toolCallId === selection.toolCallId,
-  );
-  const isSameBatch =
-    selection.threadId === threadId &&
-    pendingToolCalls.some((pendingToolCall) =>
-      selection.batchToolCallIds.includes(pendingToolCall.toolCallId),
-    );
-  const previousIndex = isSameBatch ? selection.index : 0;
-  const currentIndex =
-    selectedIndex >= 0
-      ? selectedIndex
-      : Math.min(previousIndex, requestCount - 1);
+  const isSelectionOfThread = selection.threadId === threadId;
+  const currentIndex = getCurrentAiChatToolCallRequestIndex({
+    toolCallRequests,
+    selectedToolCallId: isSelectionOfThread ? selection.toolCallId : null,
+    isSelectedRequestAnsweredWhenPicked:
+      isSelectionOfThread && selection.isAnsweredWhenPicked,
+  });
+  const requestCount = toolCallRequests.length;
   const requestNumber = currentIndex + 1;
 
   const selectRequest = (index: number) =>
     setSelection({
       threadId,
-      toolCallId: pendingToolCalls[index].toolCallId,
-      index,
-      batchToolCallIds: pendingToolCalls.map(
-        (pendingToolCall) => pendingToolCall.toolCallId,
-      ),
+      toolCallId: toolCallRequests[index].toolCallId,
+      isAnsweredWhenPicked: toolCallRequests[index].status === 'answered',
     });
 
   const hasSeveralRequests = requestCount > 1;
-  const isLastRequestOfQueuedBatch = !hasSeveralRequests && hasQueuedToolCall;
+  const isLastRequestOfQueuedBatch =
+    pendingToolCalls.length === 1 &&
+    toolCallRequests[currentIndex]?.status === 'pending' &&
+    hasQueuedToolCall;
 
   return (
     <StyledRequests>
@@ -133,12 +139,20 @@ export const AiChatPendingToolCallRequests = ({
           </StyledBatchHint>
         </StyledStepper>
       )}
-      {pendingToolCalls.map((pendingToolCall, index) => (
-        <div key={pendingToolCall.toolCallId} hidden={index !== currentIndex}>
-          <AiChatAskCard
-            pendingToolCall={pendingToolCall}
-            isActive={index === currentIndex}
-          />
+      {toolCallRequests.map((toolCallRequest, index) => (
+        <div key={toolCallRequest.toolCallId} hidden={index !== currentIndex}>
+          {toolCallRequest.status === 'pending' ? (
+            <AiChatAskCard
+              pendingToolCall={toolCallRequest.pendingToolCall}
+              isActive={index === currentIndex}
+            />
+          ) : (
+            <StyledAiChatAskCard isPadded data-blocking-tool-card>
+              <AiChatAnsweredToolCallRequest
+                toolPart={toolCallRequest.toolPart}
+              />
+            </StyledAiChatAskCard>
+          )}
         </div>
       ))}
     </StyledRequests>

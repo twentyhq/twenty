@@ -14,9 +14,11 @@ import { useIsAiChatToolCallAskedInComposer } from '@/ai-chat/tool-calls/hooks/u
 export const AiChatFormStatusRenderer = ({
   toolPart,
   isStreaming,
+  isInRequestStack = false,
 }: {
   toolPart: ToolUIPart | DynamicToolUIPart;
   isStreaming: boolean;
+  isInRequestStack?: boolean;
 }) => {
   const { t } = useLingui();
   const isAskedInComposer = useIsAiChatToolCallAskedInComposer(
@@ -36,7 +38,7 @@ export const AiChatFormStatusRenderer = ({
     skipped: t`Form skipped`,
   };
 
-  if (isAskedInComposer) {
+  if (isAskedInComposer && !isInRequestStack) {
     return null;
   }
 
