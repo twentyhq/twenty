@@ -38,10 +38,11 @@ export default defineNavigationMenuItem({
   | `NavigationMenuItemType.FOLDER`      | Groups nested items under a label    | `name` (and child items reference the folder via `parentUniversalIdentifier`) |
   | `NavigationMenuItemType.OBJECT`      | Opens an object's default index page | `targetObjectUniversalIdentifier`                                             |
   | `NavigationMenuItemType.PAGE_LAYOUT` | Opens a standalone page layout       | `pageLayoutUniversalIdentifier`                                               |
-  | `NavigationMenuItemType.NATIVE_PAGE` | Opens a built-in page                | `nativePageKey`: `'workflows'` or `'agents'`                                  |
+  | `NavigationMenuItemType.NATIVE_PAGE` | Opens a built-in page                | `nativePageKey`: `'workflows'`, `'agents'` or a settings page key             |
 
 - `position` controls ordering in the sidebar.
 - A `NATIVE_PAGE` item is hidden from members who lack the page's permission (Workflows for `'workflows'`, AI for `'agents'`).
+- Settings page keys (`'settingsGeneral'`, `'settingsDataModel'`, `'settingsMembers'`, and so on) open a settings page. The built-in Settings section only accepts these items, and each one is hidden from members who lack that settings page's permission.
 - The enum also contains `NavigationMenuItemType.RECORD`, used internally for user-created record favorites, `NavigationMenuItemType.AGENT_CHAT_CHANNEL`, used for chat channels pinned to favorites, and `NavigationMenuItemType.WORKFLOW` and `NavigationMenuItemType.AGENT`, used for workflows and agents pinned to the sidebar. None of them is usable from an app manifest (there is no field to reference a record, a channel, a workflow or an agent).
 - `icon` and `color` are optional and customize how the entry looks.
 - `parentUniversalIdentifier` is also available on any item to nest it inside a `FOLDER`-type parent. The previous name, `folderUniversalIdentifier`, is deprecated but still accepted.
