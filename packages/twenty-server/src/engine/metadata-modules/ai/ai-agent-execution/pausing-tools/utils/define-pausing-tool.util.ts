@@ -47,18 +47,11 @@ export const definePausingTool = <
         : {}),
       ...(isDefined(toQueuedCompletion)
         ? {
-            toQueuedCompletion: ({
-              output,
-              workspaceMemberId,
-            }: {
-              output: Record<string, unknown>;
-              workspaceMemberId: string;
-            }) =>
+            toQueuedCompletion: (output: Record<string, unknown>) =>
               toQueuedCompletion({
                 output: outputSchema.parse(output),
                 input,
                 pendingToolOutput,
-                workspaceMemberId,
               }),
           }
         : {}),

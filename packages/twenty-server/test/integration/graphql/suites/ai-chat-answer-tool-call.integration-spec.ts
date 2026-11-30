@@ -15,6 +15,7 @@ import { type MessageQueueService } from 'src/engine/core-modules/message-queue/
 import { type ToolRegistryService } from 'src/engine/core-modules/tool-provider/services/tool-registry.service';
 import { getQueueToken } from 'src/engine/core-modules/message-queue/utils/get-queue-token.util';
 import { buildProposeToolCallPendingOutput } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/propose-tool-call.pausing-tool';
+import { type QueuedToolCallAnswer } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/types/queued-tool-call-answer.type';
 import { AgentMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-role.enum';
 import { type AgentChatInboxDeliveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-inbox-delivery.service';
 import { type AgentChatService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat.service';
@@ -35,6 +36,8 @@ const getInboxDeliveryService = () =>
   );
 const getAgentChatThreadService = () =>
   getAppProviderByClassName<AgentChatThreadService>('AgentChatThreadService');
+const getToolRegistryService = () =>
+  getAppProviderByClassName<ToolRegistryService>('ToolRegistryService');
 
 const workspaceId = SEED_APPLE_WORKSPACE_ID;
 const schema = getWorkspaceSchemaName(workspaceId);
@@ -47,11 +50,11 @@ const QUESTION = {
   options: [{ label: 'Pro' }, { label: 'Team' }],
 };
 
-const PROPOSAL_INPUT = {
+const buildProposalInput = (companyName: string) => ({
   toolName: 'create_company',
-  arguments: { name: 'Acme' },
-  summary: 'Create Acme',
-};
+  arguments: { name: companyName },
+  summary: `Create ${companyName}`,
+});
 
 describe('Answering a chat tool call', () => {
   const threadId = randomUUID();
@@ -101,23 +104,79 @@ describe('Answering a chat tool call', () => {
     return { assistantMessageId };
   };
 
-  const pauseOnProposal = async (toolCallId: string) => {
-    await pauseOnQuestions(toolCallId);
+  const pauseOnProposal = async (...toolCallIds: string[]) => {
+    await pauseOnQuestions(...toolCallIds);
+
+    for (const toolCallId of toolCallIds) {
+      const proposalInput = buildProposalInput(toolCallId);
+
+      await global.testDataSource.query(
+        `UPDATE "${schema}"."inboxMessagePart"
+         SET "toolName" = 'propose_tool_call', "toolInput" = $2::jsonb,
+           "toolOutput" = $3::jsonb
+         WHERE "toolCallId" = $1`,
+        [
+          toolCallId,
+          JSON.stringify(proposalInput),
+          JSON.stringify(
+            buildProposeToolCallPendingOutput(
+              buildFallbackProposedToolCall(proposalInput),
+            ),
+          ),
+        ],
+      );
+    }
+  };
+
+  const queueApprovalOf = async ({
+    toolCallId,
+    approverWorkspaceMemberId,
+  }: {
+    toolCallId: string;
+    approverWorkspaceMemberId: string;
+  }) => {
     await global.testDataSource.query(
       `UPDATE "${schema}"."inboxMessagePart"
-       SET "toolName" = 'propose_tool_call', "toolInput" = $2::jsonb,
-         "toolOutput" = $3::jsonb
+       SET "toolOutput" = jsonb_set("toolOutput", '{result,status}', '"queued"') || $2::jsonb
        WHERE "toolCallId" = $1`,
       [
         toolCallId,
-        JSON.stringify(PROPOSAL_INPUT),
-        JSON.stringify(
-          buildProposeToolCallPendingOutput(
-            buildFallbackProposedToolCall(PROPOSAL_INPUT),
-          ),
-        ),
+        JSON.stringify({
+          queuedAnswer: {
+            output: { decision: 'approve' },
+            workspaceMemberId: approverWorkspaceMemberId,
+            applicationId: null,
+          } satisfies QueuedToolCallAnswer,
+        }),
       ],
     );
+  };
+
+  const decideOn = ({
+    toolCallId,
+    decision,
+  }: {
+    toolCallId: string;
+    decision: 'approve' | 'reject';
+  }) =>
+    answerToolCall({
+      toolCall: { threadId, toolCallId },
+      response: { decision },
+    });
+
+  const mockToolExecution = () => {
+    const executeTool = jest
+      .spyOn(getToolRegistryService(), 'resolveAndExecute')
+      .mockClear()
+      .mockResolvedValue({
+        success: true,
+        message: 'Company created',
+        result: {},
+      });
+
+    spies.push(executeTool);
+
+    return executeTool;
   };
 
   const answerQuestions = (toolCallId: string) =>
@@ -342,11 +401,8 @@ describe('Answering a chat tool call', () => {
     await markAsMentioned();
 
     const acceptedMention = await readMentionState();
-    const toolRegistry = getAppProviderByClassName<ToolRegistryService>(
-      'ToolRegistryService',
-    );
     const executeTool = jest
-      .spyOn(toolRegistry, 'resolveAndExecute')
+      .spyOn(getToolRegistryService(), 'resolveAndExecute')
       .mockImplementationOnce(async () => {
         await expectMentionResolved();
         expect(await readToolCallStatus(toolCallId)).toBe('running');
@@ -390,6 +446,140 @@ describe('Answering a chat tool call', () => {
       status: 'rejected',
       decidedByWorkspaceMemberId: workspaceMemberId,
     });
+  });
+
+  it('runs approved calls only once every call of the step is answered, in proposal order', async () => {
+    await pauseOnProposal('batch-first', 'batch-last');
+    enqueueStream.mockClear();
+
+    const executeTool = mockToolExecution();
+
+    const first = await decideOn({
+      toolCallId: 'batch-last',
+      decision: 'approve',
+    });
+
+    expect(first.body.errors).toBeUndefined();
+    expect(first.body.data.answerToolCall.streamId).toBeNull();
+    expect(await readToolCallResult('batch-last')).toMatchObject({
+      status: 'queued',
+      decidedByWorkspaceMemberId: workspaceMemberId,
+    });
+    expect(await readToolCallStatus('batch-first')).toBe('pending');
+    expect(executeTool).not.toHaveBeenCalled();
+    expect(enqueueStream).not.toHaveBeenCalled();
+
+    const last = await decideOn({
+      toolCallId: 'batch-first',
+      decision: 'approve',
+    });
+
+    expect(last.body.errors).toBeUndefined();
+    expect(last.body.data.answerToolCall.streamId).toEqual(expect.any(String));
+    expect(
+      executeTool.mock.calls.map(([, toolArguments]) => toolArguments),
+    ).toEqual([{ name: 'batch-first' }, { name: 'batch-last' }]);
+
+    for (const toolCallId of ['batch-first', 'batch-last']) {
+      expect(await readToolCallResult(toolCallId)).toMatchObject({
+        status: 'approved',
+        decidedByWorkspaceMemberId: workspaceMemberId,
+      });
+    }
+
+    expect(await readPendingQuestionMessageId()).toBeNull();
+    expect(enqueueStream).toHaveBeenCalledTimes(1);
+
+    executeTool.mockRestore();
+  });
+
+  it('runs the queued approvals when the last answer of the step is a rejection', async () => {
+    await pauseOnProposal('rejection-last-approved', 'rejection-last-rejected');
+
+    const executeTool = mockToolExecution();
+
+    await decideOn({
+      toolCallId: 'rejection-last-approved',
+      decision: 'approve',
+    });
+
+    const last = await decideOn({
+      toolCallId: 'rejection-last-rejected',
+      decision: 'reject',
+    });
+
+    expect(last.body.errors).toBeUndefined();
+    expect(last.body.data.answerToolCall.streamId).toEqual(expect.any(String));
+    expect(executeTool).toHaveBeenCalledTimes(1);
+    expect(await readToolCallStatus('rejection-last-approved')).toBe(
+      'approved',
+    );
+    expect(await readToolCallStatus('rejection-last-rejected')).toBe(
+      'rejected',
+    );
+    expect(await readPendingQuestionMessageId()).toBeNull();
+
+    executeTool.mockRestore();
+  });
+
+  it('runs each queued approval as the member who approved it', async () => {
+    await pauseOnProposal('approved-by-jony', 'approved-by-jane');
+    await queueApprovalOf({
+      toolCallId: 'approved-by-jony',
+      approverWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+    });
+
+    const executeTool = mockToolExecution();
+
+    const last = await decideOn({
+      toolCallId: 'approved-by-jane',
+      decision: 'approve',
+    });
+
+    expect(last.body.errors).toBeUndefined();
+    expect(
+      executeTool.mock.calls.map(([, toolArguments, toolContext]) => [
+        toolArguments?.name,
+        toolContext.userWorkspaceId,
+      ]),
+    ).toEqual([
+      ['approved-by-jony', USER_WORKSPACE_DATA_SEED_IDS.JONY],
+      ['approved-by-jane', userWorkspaceId],
+    ]);
+    expect(await readToolCallResult('approved-by-jony')).toMatchObject({
+      status: 'approved',
+      decidedByWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+    });
+
+    executeTool.mockRestore();
+  });
+
+  it('does not run a queued approval whose approver no longer has access', async () => {
+    const formerMemberId = randomUUID();
+
+    await pauseOnProposal('approved-by-former-member', 'approved-last');
+    await queueApprovalOf({
+      toolCallId: 'approved-by-former-member',
+      approverWorkspaceMemberId: formerMemberId,
+    });
+
+    const executeTool = mockToolExecution();
+
+    const last = await decideOn({
+      toolCallId: 'approved-last',
+      decision: 'approve',
+    });
+
+    expect(last.body.errors).toBeUndefined();
+    expect(
+      executeTool.mock.calls.map(([, toolArguments]) => toolArguments),
+    ).toEqual([{ name: 'approved-last' }]);
+    expect(await readToolCallResult('approved-by-former-member')).toMatchObject(
+      { status: 'failed', decidedByWorkspaceMemberId: formerMemberId },
+    );
+    expect(await readToolCallStatus('approved-last')).toBe('approved');
+
+    executeTool.mockRestore();
   });
 
   it('answers the questions of a step in any order', async () => {
@@ -447,5 +637,35 @@ describe('Answering a chat tool call', () => {
     expect(JSON.stringify(lateAnswer.body.errors)).toContain(
       'TOOL_CALL_NOT_PENDING',
     );
+  });
+
+  it('cancels the queued approvals when a message is sent before every call is answered', async () => {
+    await pauseOnProposal('cancelled-approved', 'cancelled-pending');
+
+    const executeTool = mockToolExecution();
+
+    await decideOn({ toolCallId: 'cancelled-approved', decision: 'approve' });
+
+    expect(await readToolCallStatus('cancelled-approved')).toBe('queued');
+
+    const response = await makeMetadataApiRequest({
+      query: parse(
+        `mutation Send($threadId: UUID!, $text: String!, $messageId: UUID!) {
+          sendChatMessage(threadId: $threadId, text: $text, messageId: $messageId) { queued streamId }
+        }`,
+      ),
+      variables: { threadId, text: 'Never mind', messageId: randomUUID() },
+    });
+
+    expect(response.body.errors).toBeUndefined();
+    expect(await readPendingQuestionMessageId()).toBeNull();
+
+    for (const toolCallId of ['cancelled-approved', 'cancelled-pending']) {
+      expect(await readToolCallStatus(toolCallId)).toBe('skipped');
+    }
+
+    expect(executeTool).not.toHaveBeenCalled();
+
+    executeTool.mockRestore();
   });
 });

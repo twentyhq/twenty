@@ -11,6 +11,7 @@ import { AgentHistoryModule } from 'src/engine/metadata-modules/ai/ai-history/ai
 import { ToolCallAnswerResolver } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/resolvers/tool-call-answer.resolver';
 import { ToolCallAnswerRecorderService } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/services/tool-call-answer-recorder.service';
 import { ToolCallAnswerService } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/services/tool-call-answer.service';
+import { ToolCallCompletionService } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/services/tool-call-completion.service';
 import { PermissionsModule } from 'src/engine/permissions/permissions.module';
 
 // an answer resumes a chat here, or resolves the wake-up of the run or caller that waits on it
@@ -30,6 +31,7 @@ import { PermissionsModule } from 'src/engine/permissions/permissions.module';
     ToolCallAnswerService,
     ToolCallAnswerRecorderService,
     ToolCallAnswerResolver,
+    ToolCallCompletionService,
   ],
 })
 export class AiToolCallAnswerModule {}

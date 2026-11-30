@@ -72,17 +72,15 @@ export class ToolCallAnswerRecorderService {
     toolOutput: Record<string, unknown>;
     workspaceId: string;
   }): Promise<boolean> {
-    const claimedParts = await this.messagePartRepository.query(
-      workspaceId,
-      ({ manager, table }) =>
-        manager.query<{ id: string }[]>(
-          `WITH claimed_part AS (UPDATE ${table('agentMessagePart')} SET "toolOutput" = "toolOutput" || $2::jsonb, "updatedAt" = now()
-           WHERE id = $1 AND "toolOutput"->'result'->>'status' = 'queued' RETURNING id) SELECT id FROM claimed_part`,
-          [partId, JSON.stringify(toolOutput)],
-        ),
+    return this.messagePartRepository.query(workspaceId, ({ manager, table }) =>
+      this.claimToolPartWith({
+        manager,
+        table,
+        partId,
+        toolOutput,
+        status: 'queued',
+      }),
     );
-
-    return claimedParts.length === 1;
   }
 
   // only a still-pending call is claimed, so two answers never both run it
@@ -104,13 +102,15 @@ export class ToolCallAnswerRecorderService {
       workspaceId,
       workspaceMemberId,
       writeResponse: async ({ manager, table }) => {
-        const claimedParts = await manager.query<{ id: string }[]>(
-          `WITH claimed_part AS (UPDATE ${table('agentMessagePart')} SET "toolOutput" = "toolOutput" || $2::jsonb, "updatedAt" = now()
-           WHERE id = $1 AND "toolOutput"->'result'->>'status' = 'pending' RETURNING id) SELECT id FROM claimed_part`,
-          [partId, JSON.stringify(toolOutput)],
-        );
+        const isClaimed = await this.claimToolPartWith({
+          manager,
+          table,
+          partId,
+          toolOutput,
+          status: 'pending',
+        });
 
-        if (claimedParts.length !== 1) {
+        if (!isClaimed) {
           throw buildToolCallNotPendingException();
         }
       },
@@ -200,6 +200,26 @@ export class ToolCallAnswerRecorderService {
         messageId,
       });
     }
+  }
+
+  private async claimToolPartWith({
+    manager,
+    table,
+    partId,
+    toolOutput,
+    status,
+  }: Pick<AgentHistoryStorageContext, 'manager' | 'table'> & {
+    partId: string;
+    toolOutput: Record<string, unknown>;
+    status: 'pending' | 'queued';
+  }): Promise<boolean> {
+    const claimedParts = await manager.query<{ id: string }[]>(
+      `WITH claimed_part AS (UPDATE ${table('agentMessagePart')} SET "toolOutput" = "toolOutput" || $2::jsonb, "updatedAt" = now()
+       WHERE id = $1 AND "toolOutput"->'result'->>'status' = $3 RETURNING id) SELECT id FROM claimed_part`,
+      [partId, JSON.stringify(toolOutput), status],
+    );
+
+    return claimedParts.length === 1;
   }
 
   private async clearPendingQuestionWith({

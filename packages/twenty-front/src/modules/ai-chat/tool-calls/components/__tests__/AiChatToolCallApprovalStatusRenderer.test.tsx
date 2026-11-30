@@ -59,9 +59,6 @@ const renderDecidedStatus = ({
     },
   });
 
-const renderQueuedStatus = (decidedByWorkspaceMemberId: string) =>
-  renderDecidedStatus({ status: 'queued', decidedByWorkspaceMemberId });
-
 const setTeammateJulia = (
   name: WorkspaceMember['name'] = { firstName: 'Julia', lastName: 'Martin' },
 ) => {
@@ -93,7 +90,10 @@ describe('AiChatToolCallApprovalStatusRenderer', () => {
       id: 'member-me',
     });
 
-    renderQueuedStatus('member-me');
+    renderDecidedStatus({
+      status: 'queued',
+      decidedByWorkspaceMemberId: 'member-me',
+    });
 
     expect(
       screen.getByText('Approved, runs once every request is answered'),
@@ -104,7 +104,10 @@ describe('AiChatToolCallApprovalStatusRenderer', () => {
   it('names the teammate who approved a waiting call', () => {
     setTeammateJulia();
 
-    renderQueuedStatus('member-julia');
+    renderDecidedStatus({
+      status: 'queued',
+      decidedByWorkspaceMemberId: 'member-julia',
+    });
 
     expect(
       screen.getByText(

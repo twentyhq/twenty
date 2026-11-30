@@ -315,30 +315,20 @@ describe('PROPOSE_TOOL_CALL_PAUSING_TOOL', () => {
   });
 
   describe('in a batch', () => {
-    it('queues an approval with the member who gave it, without running anything', () => {
+    it('queues an approval without running anything', () => {
       const queuedCompletion = parseCall().toQueuedCompletion?.({
-        output: { decision: 'approve' },
-        workspaceMemberId: 'member-1',
+        decision: 'approve',
       });
 
       expect(queuedCompletion).toMatchObject({
-        toolResult: {
-          result: {
-            status: 'queued',
-            proposal: PROPOSAL,
-            decidedByWorkspaceMemberId: 'member-1',
-          },
-        },
+        toolResult: { result: { status: 'queued', proposal: PROPOSAL } },
         answerText: 'Approve "Move the Acme renewal to won".',
       });
     });
 
     it('does not queue a rejection, which runs nothing', () => {
       expect(
-        parseCall().toQueuedCompletion?.({
-          output: { decision: 'reject' },
-          workspaceMemberId: 'member-1',
-        }),
+        parseCall().toQueuedCompletion?.({ decision: 'reject' }),
       ).toBeUndefined();
     });
 
@@ -372,7 +362,7 @@ describe('PROPOSE_TOOL_CALL_PAUSING_TOOL', () => {
       });
     });
 
-    it('tells the agent a queued approval left by a new message was not run', () => {
+    it('tells the agent a queued approval cancelled before it ran was not run', () => {
       const cancelledToolResult = parseCall({
         success: true,
         result: { status: 'queued', proposal: PROPOSAL },

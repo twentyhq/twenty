@@ -35,7 +35,6 @@ export type PausingToolDefinition<TInput, TOutput> = {
     output: TOutput;
     input: TInput;
     pendingToolOutput: unknown;
-    workspaceMemberId: string;
   }) => PausingToolCompletion | undefined;
   toCancelledQueuedToolResult?: (
     input: TInput,
