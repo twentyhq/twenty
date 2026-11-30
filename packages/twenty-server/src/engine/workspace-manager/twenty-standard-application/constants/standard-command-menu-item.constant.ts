@@ -523,7 +523,7 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
     ),
     availabilityType: CommandMenuItemAvailabilityType.RECORD_SELECTION,
     conditionalAvailabilityExpression:
-      'numberOfSelectedRecords == 1 and (everyEquals(selectedRecords, "currentVersion.status", "ACTIVE") or includesEvery(selectedRecords, "statuses", "ACTIVE")) and noneDefined(selectedRecords, "deletedAt") and noneEquals(selectedRecords, "recordPermissions.canUpdate", false)',
+      'numberOfSelectedRecords == 1 and ((pageType == "RECORD_PAGE" and everyEquals(selectedRecords, "currentVersion.status", "ACTIVE")) or (pageType != "RECORD_PAGE" and includesEvery(selectedRecords, "statuses", "ACTIVE"))) and noneDefined(selectedRecords, "deletedAt") and noneEquals(selectedRecords, "recordPermissions.canUpdate", false)',
     availabilityObjectMetadataUniversalIdentifier: null,
     availabilityCoreObjectName: 'workflow',
     frontComponentUniversalIdentifier: null,
@@ -568,6 +568,29 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
     availabilityCoreObjectName: 'workflow',
     frontComponentUniversalIdentifier: null,
     engineComponentKey: EngineComponentKey.TEST_WORKFLOW,
+    hotKeys: null,
+  },
+  seeActiveVersionWorkflow: {
+    universalIdentifier: 'db6eaf9d-e68b-4830-8696-7bcd4727d37c',
+    label: i18nLabel(
+      msg({ message: `See Active Version`, context: 'commandMenuItem.label' }),
+    ),
+    icon: 'IconVersions',
+    isPinned: true,
+    position: 27,
+    shortLabel: i18nLabel(
+      msg({
+        message: `See Active Version`,
+        context: 'commandMenuItem.shortLabel',
+      }),
+    ),
+    availabilityType: CommandMenuItemAvailabilityType.RECORD_SELECTION,
+    conditionalAvailabilityExpression:
+      'pageType == "RECORD_PAGE" and numberOfSelectedRecords == 1 and includesEvery(selectedRecords, "statuses", "ACTIVE") and noneEquals(selectedRecords, "currentVersion.status", "ACTIVE") and noneDefined(selectedRecords, "deletedAt")',
+    availabilityObjectMetadataUniversalIdentifier: null,
+    availabilityCoreObjectName: 'workflow',
+    frontComponentUniversalIdentifier: null,
+    engineComponentKey: EngineComponentKey.SEE_ACTIVE_VERSION_WORKFLOW,
     hotKeys: null,
   },
   seeRunsWorkflow: {

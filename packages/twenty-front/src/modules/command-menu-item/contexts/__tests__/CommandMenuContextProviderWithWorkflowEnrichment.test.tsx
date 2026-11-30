@@ -17,7 +17,10 @@ import { type CommandMenuItemDefinition } from '@/command-menu-item/types/Comman
 import {
   type WorkflowAction,
   type WorkflowEmptyAction,
+  type WorkflowTrigger,
+  type WorkflowVersionStatus,
 } from '@/workflow/types/Workflow';
+import { mockedCommandMenuItems } from '~/testing/mock-data/generated/metadata/command-menu-items/mock-command-menu-items-data';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import {
   EngineComponentKey,
@@ -130,13 +133,23 @@ const buildEmptyStep = ({
 const renderWorkflowCommands = ({
   applicationId,
   steps = [],
+  commands = COMMANDS,
+  pageType = ContextStorePageType.Record,
+  currentVersionStatus = 'ACTIVE',
+  statuses = ['ACTIVE'],
+  trigger = null,
 }: {
   applicationId: string;
   steps?: WorkflowAction[];
+  commands?: CommandMenuItemDefinition[];
+  pageType?: ContextStorePageType;
+  currentVersionStatus?: WorkflowVersionStatus;
+  statuses?: WorkflowVersionStatus[];
+  trigger?: WorkflowTrigger | null;
 }) => {
   jest.mocked(useAtomStateValue).mockImplementation((state) => {
     if (state === commandMenuItemsSelector) {
-      return COMMANDS;
+      return commands;
     }
 
     if (state === inboxNamesByLegacyNameSelector) {
@@ -151,15 +164,15 @@ const renderWorkflowCommands = ({
       id: 'workflow',
       name: 'Workflow',
       applicationId,
-      statuses: ['ACTIVE'],
+      statuses,
       lastPublishedVersionId: 'version',
       versions: [],
       currentVersion: {
         __typename: 'WorkflowVersion',
         id: 'version',
         name: 'v1',
-        status: 'ACTIVE',
-        trigger: null,
+        status: currentVersionStatus,
+        trigger,
         steps,
         workflowId: 'workflow',
         createdAt: '2026-09-30T00:00:00.000Z',
@@ -176,7 +189,7 @@ const renderWorkflowCommands = ({
       selectedWorkflowRecordIds={['workflow']}
       commandMenuContextApi={{
         ...EMPTY_COMMAND_MENU_CONTEXT_API,
-        pageType: ContextStorePageType.Record,
+        pageType,
         numberOfSelectedRecords: 1,
         selectedRecords: [{ id: 'workflow' }],
         objectMetadataItem: {
@@ -244,6 +257,85 @@ describe('workflow command availability', () => {
 
     expect(
       screen.queryByRole('button', { name: 'Manual layout only' }),
+    ).not.toBeInTheDocument();
+  });
+});
+
+describe('workflow header commands follow the version on screen', () => {
+  const VERSION_COMMANDS = mockedCommandMenuItems
+    .filter(
+      ({ engineComponentKey }) =>
+        engineComponentKey === EngineComponentKey.ACTIVATE_WORKFLOW ||
+        engineComponentKey === EngineComponentKey.DEACTIVATE_WORKFLOW ||
+        engineComponentKey === EngineComponentKey.SEE_ACTIVE_VERSION_WORKFLOW,
+    )
+    .map((command) => ({
+      ...command,
+      availabilityObjectMetadataId: null,
+    })) as CommandMenuItemDefinition[];
+
+  const renderVersionCommands = ({
+    pageType,
+    currentVersionStatus,
+  }: {
+    pageType: ContextStorePageType;
+    currentVersionStatus: WorkflowVersionStatus;
+  }) =>
+    renderWorkflowCommands({
+      applicationId: 'workspace-application',
+      commands: VERSION_COMMANDS,
+      pageType,
+      currentVersionStatus,
+      statuses: ['ACTIVE', currentVersionStatus],
+      trigger: { type: 'MANUAL', settings: { outputSchema: {} } },
+      steps: [buildEmptyStep({ id: 'first' })],
+    });
+
+  it('offers Activate and See Active Version, not Deactivate, on a draft with an active version', () => {
+    renderVersionCommands({
+      pageType: ContextStorePageType.Record,
+      currentVersionStatus: 'DRAFT',
+    });
+
+    expect(
+      screen.getByRole('button', { name: 'Activate Workflow' }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole('button', { name: 'See Active Version' }),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole('button', { name: 'Deactivate Workflow' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('offers Deactivate on the active version', () => {
+    renderVersionCommands({
+      pageType: ContextStorePageType.Record,
+      currentVersionStatus: 'ACTIVE',
+    });
+
+    expect(
+      screen.getByRole('button', { name: 'Deactivate Workflow' }),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole('button', { name: 'Activate Workflow' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'See Active Version' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('still offers Deactivate from the list on a workflow with a draft', () => {
+    renderVersionCommands({
+      pageType: ContextStorePageType.Index,
+      currentVersionStatus: 'DRAFT',
+    });
+
+    expect(
+      screen.getByRole('button', { name: 'Deactivate Workflow' }),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole('button', { name: 'See Active Version' }),
     ).not.toBeInTheDocument();
   });
 });
