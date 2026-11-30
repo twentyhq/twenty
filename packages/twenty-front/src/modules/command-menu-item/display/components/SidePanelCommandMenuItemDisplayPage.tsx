@@ -16,6 +16,7 @@ import { useCommandMenuItemObjectSectionContext } from '@/command-menu-item/disp
 import { useCommandMenuItemSelectionSectionContext } from '@/command-menu-item/display/hooks/useCommandMenuItemSelectionSectionContext';
 import { useCommandMenuItemWorkspaceSectionContext } from '@/command-menu-item/display/hooks/useCommandMenuItemWorkspaceSectionContext';
 import { getCommandMenuDefaultSelectedItemId } from '@/command-menu-item/display/utils/getCommandMenuDefaultSelectedItemId';
+import { getCommandMenuSectionsInDisplayOrder } from '@/command-menu-item/display/utils/getCommandMenuSectionsInDisplayOrder';
 import { getCommandMenuInlineSearchRecordRows } from '@/command-menu-item/display/utils/getCommandMenuInlineSearchRecordRows';
 import { interpolateCommandMenuItemFields } from '@/command-menu-item/display/utils/interpolateCommandMenuItemFields';
 import { type CommandMenuItemSection } from '@/command-menu-item/types/CommandMenuItemSection';
@@ -41,7 +42,7 @@ import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useContext, useMemo, useState } from 'react';
-import { SidePanelPages } from 'twenty-shared/types';
+import { ContextStorePageType, SidePanelPages } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import {
   IconApps,
@@ -345,8 +346,10 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
     (section === 'SEARCH' &&
       (shouldDisplayNoRecordsFound || shouldDisplaySearchingRecords));
 
-  const displayedSections =
-    COMMAND_MENU_ITEM_SECTIONS_IN_DISPLAY_ORDER.filter(isSectionDisplayed);
+  const displayedSections = getCommandMenuSectionsInDisplayOrder({
+    isSettingsPage:
+      commandMenuContextApi.pageType === ContextStorePageType.Settings,
+  }).filter(isSectionDisplayed);
 
   const getSelectableSectionItemIds = (
     section: DisplayedCommandMenuItemSection,
