@@ -24,13 +24,14 @@ import {
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useContext, useMemo } from 'react';
 import { isString } from '@sniptt/guards';
+import { isDefined } from 'twenty-shared/utils';
 import { evaluateConditionalEvaluationExpression } from 'twenty-shared/conditional-evaluation';
 import {
   ContextStorePageType,
   type CommandMenuContextApi,
 } from 'twenty-shared/types';
 import {
-  type CommandMenuItemFieldsFragment,
+  CommandMenuItemAvailabilityType,
   EngineComponentKey,
 } from '~/generated-metadata/graphql';
 
@@ -63,9 +64,7 @@ type CommandMenuContextProviderContentProps = {
   children: React.ReactNode;
   commandMenuContextApi: CommandMenuContextApi;
   isInPreviewMode: boolean;
-  isCommandMenuItemAllowed?: (
-    commandMenuItem: CommandMenuItemFieldsFragment,
-  ) => boolean;
+  allowedRecordSelectionEngineComponentKeys?: EngineComponentKey[];
 };
 
 export const CommandMenuContextProviderContent = ({
@@ -74,7 +73,7 @@ export const CommandMenuContextProviderContent = ({
   children,
   commandMenuContextApi,
   isInPreviewMode,
-  isCommandMenuItemAllowed,
+  allowedRecordSelectionEngineComponentKeys,
 }: CommandMenuContextProviderContentProps) => {
   const isCoreWorkflow = commandMenuContextApi.coreObjectName === 'workflow';
   const isCoreWorkflowIndex =
@@ -136,7 +135,15 @@ export const CommandMenuContextProviderContent = ({
           !isCoreWorkflow ||
           !WORKSPACE_DEFINITION_COMMANDS.has(item.engineComponentKey),
       )
-      .filter((item) => isCommandMenuItemAllowed?.(item) ?? true)
+      .filter(
+        (item) =>
+          !isDefined(allowedRecordSelectionEngineComponentKeys) ||
+          item.availabilityType !==
+            CommandMenuItemAvailabilityType.RECORD_SELECTION ||
+          allowedRecordSelectionEngineComponentKeys.includes(
+            item.engineComponentKey,
+          ),
+      )
       .filter(
         (item) =>
           item.engineComponentKey !==
@@ -199,7 +206,7 @@ export const CommandMenuContextProviderContent = ({
     isInPreviewMode,
     isLayoutCustomizationAllowedOnCurrentPage,
     isCoreWorkflowIndex,
-    isCommandMenuItemAllowed,
+    allowedRecordSelectionEngineComponentKeys,
     inboxNamesByLegacyName.agentChatThread,
   ]);
 

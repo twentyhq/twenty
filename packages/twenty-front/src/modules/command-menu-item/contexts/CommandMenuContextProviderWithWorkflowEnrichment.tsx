@@ -1,45 +1,19 @@
 import { isThirdPartyApplication } from '@/applications/utils/isThirdPartyApplication';
 import { useCoreWorkflowVersionContent } from '@/object-core/workflows/hooks/useCoreWorkflowVersionContent';
+import { CORE_WORKFLOW_VERSION_LIFECYCLE_ENGINE_COMPONENT_KEYS } from '@/object-core/workflows/constants/CoreWorkflowVersionLifecycleEngineComponentKeys';
 import { getCoreWorkflowReadOnlyVersionIdOnScreen } from '@/object-core/workflows/utils/getCoreWorkflowReadOnlyVersionIdOnScreen';
+import { isCoreWorkflowVersionActivatable } from '@/object-core/workflows/utils/isCoreWorkflowVersionActivatable';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { isWorkflowLayoutManual } from '@/workflow/workflow-diagram/utils/isWorkflowLayoutManual';
 import { type CommandMenuContextApi } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { useLocation } from 'react-router-dom';
-import {
-  CommandMenuItemAvailabilityType,
-  type CommandMenuItemFieldsFragment,
-  EngineComponentKey,
-} from '~/generated-metadata/graphql';
 
 import { type CommandMenuContextType } from '@/command-menu-item/contexts/CommandMenuContext';
 import { useCoreWorkflowsWithCurrentVersions } from '@/command-menu-item/hooks/useCoreWorkflowsWithCurrentVersions';
 
 import { CommandMenuContextProviderContent } from './CommandMenuContextProviderContent';
-
-const isWorkflowVersionActivatable = ({
-  workflowVersion,
-  lastPublishedVersionId,
-}: {
-  workflowVersion: { id: string; status: string };
-  lastPublishedVersionId: string | null;
-}) =>
-  workflowVersion.status === 'DRAFT' ||
-  (workflowVersion.status === 'DEACTIVATED' &&
-    workflowVersion.id === lastPublishedVersionId);
-
-const WORKFLOW_VERSION_LIFECYCLE_COMMANDS = new Set<EngineComponentKey>([
-  EngineComponentKey.ACTIVATE_WORKFLOW,
-  EngineComponentKey.DEACTIVATE_WORKFLOW,
-]);
-
-const isAllowedOnReadOnlyWorkflowVersion = (
-  commandMenuItem: CommandMenuItemFieldsFragment,
-) =>
-  commandMenuItem.availabilityType !==
-    CommandMenuItemAvailabilityType.RECORD_SELECTION ||
-  WORKFLOW_VERSION_LIFECYCLE_COMMANDS.has(commandMenuItem.engineComponentKey);
 
 type CommandMenuContextProviderWithWorkflowEnrichmentProps = {
   displayType: CommandMenuContextType['displayType'];
@@ -124,8 +98,8 @@ export const CommandMenuContextProviderWithWorkflowEnrichment = ({
         currentVersion: {
           ...versionOnScreen,
           hasManualLayout: isWorkflowLayoutManual(versionOnScreen),
-          isActivatable: isWorkflowVersionActivatable({
-            workflowVersion: versionOnScreen,
+          isActivatable: isCoreWorkflowVersionActivatable({
+            coreWorkflowVersion: versionOnScreen,
             lastPublishedVersionId:
               workflowWithCurrentVersion.lastPublishedVersionId,
           }),
@@ -155,9 +129,9 @@ export const CommandMenuContextProviderWithWorkflowEnrichment = ({
         selectedRecords: enrichedSelectedRecords,
       }}
       isInPreviewMode={isInPreviewMode}
-      isCommandMenuItemAllowed={
+      allowedRecordSelectionEngineComponentKeys={
         isDefined(readOnlyVersionIdOnScreen)
-          ? isAllowedOnReadOnlyWorkflowVersion
+          ? CORE_WORKFLOW_VERSION_LIFECYCLE_ENGINE_COMPONENT_KEYS
           : undefined
       }
     >
