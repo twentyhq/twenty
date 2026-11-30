@@ -10,6 +10,7 @@ import {
   BillingException,
   BillingExceptionCode,
 } from 'src/engine/core-modules/billing/billing.exception';
+import { isInvoiceRetriesExhausted } from 'src/engine/core-modules/billing/utils/is-invoice-retries-exhausted.util';
 import { StripeSDKService } from 'src/engine/core-modules/billing/stripe/stripe-sdk/services/stripe-sdk.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 
@@ -41,16 +42,17 @@ export class StripeInvoiceService {
     return invoices.data;
   }
 
-  async listOpenInvoices(
-    stripeSubscriptionId: string,
-  ): Promise<Stripe.Invoice[]> {
-    return this.stripe.invoices
+  async hasExhaustedInvoice(stripeSubscriptionId: string): Promise<boolean> {
+    const openInvoices = await this.stripe.invoices
       .list({
         subscription: stripeSubscriptionId,
         status: 'open',
+        collection_method: 'charge_automatically',
         limit: 100,
       })
       .autoPagingToArray({ limit: 1000 });
+
+    return openInvoices.some(isInvoiceRetriesExhausted);
   }
 
   async finalizeInvoice(invoiceId: string): Promise<Stripe.Invoice> {

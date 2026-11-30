@@ -11,6 +11,7 @@ import { BillingWebhookInvoiceService } from 'src/engine/core-modules/billing-we
 import { BillingWebhookPriceService } from 'src/engine/core-modules/billing-webhook/services/billing-webhook-price.service';
 import { BillingWebhookProductService } from 'src/engine/core-modules/billing-webhook/services/billing-webhook-product.service';
 import { BillingWebhookSubscriptionScheduleService } from 'src/engine/core-modules/billing-webhook/services/billing-webhook-subscription-schedule.service';
+import { BillingWorkspaceActivationService } from 'src/engine/core-modules/billing-webhook/services/billing-workspace-activation.service';
 import { BillingWebhookSubscriptionService } from 'src/engine/core-modules/billing-webhook/services/billing-webhook-subscription.service';
 import { BillingModule } from 'src/engine/core-modules/billing/billing.module';
 import { CacheLockModule } from 'src/engine/core-modules/cache-lock/cache-lock.module';
@@ -60,6 +61,7 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     BillingWebhookCustomerService,
     BillingWebhookSubscriptionService,
     BillingWebhookSubscriptionScheduleService,
+    BillingWorkspaceActivationService,
     BillingEntitlementSyncService,
     BillingSyncEntitlementsCommand,
     BillingWebhookEntitlementService,

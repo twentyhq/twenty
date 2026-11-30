@@ -1,4 +1,4 @@
-import { isInvoiceRetriesExhausted } from 'src/engine/core-modules/billing-webhook/utils/is-invoice-retries-exhausted.util';
+import { isInvoiceRetriesExhausted } from 'src/engine/core-modules/billing/utils/is-invoice-retries-exhausted.util';
 
 const FAILED_FINAL_ATTEMPT = {
   status: 'open',
