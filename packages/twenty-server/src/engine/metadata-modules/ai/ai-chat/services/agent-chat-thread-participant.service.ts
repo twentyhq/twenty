@@ -12,6 +12,7 @@ import { AGENT_CHAT_THREAD_PARTICIPANT_COLUMN_NAMES } from 'src/engine/metadata-
 import { AGENT_CHAT_THREAD_ACTIVITY_COLUMNS } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-thread-activity-columns.constant';
 import { AGENT_CHAT_THREAD_SNOOZE_END_JOB_RETRY_OPTIONS } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-thread-snooze-end-job-retry-options.constant';
 import { AGENT_CHAT_THREAD_SNOOZE_END_RECHECK_MINIMUM_DELAY_MS } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-thread-snooze-end-recheck-minimum-delay-ms.constant';
+import { AGENT_CHAT_IS_IN_INBOX_PREDICATE } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-is-in-inbox-predicate.constant';
 import { AGENT_CHAT_CAN_ANSWER_PREDICATE } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-can-answer-predicate.constant';
 import { AGENT_CHAT_HAS_UNRESOLVED_MENTION_PREDICATE } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-has-unresolved-mention-predicate.constant';
 import { type AgentChatDirectMessageUnreadCountDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/agent-chat-direct-message-unread-count.dto';
@@ -59,8 +60,6 @@ type BuildParticipantWriteQuery = (tables: {
 const NEXT_PARTICIPANT_UPDATED_AT = `GREATEST(clock_timestamp(), participant."updatedAt" + interval '1 millisecond')`;
 
 const ALL_MENTIONS_RESOLVED_AT = `GREATEST(participant."mentionsResolvedAt", participant."lastMentionedAt")`;
-
-const IS_IN_INBOX = `(participant."isSubscribed" AND (participant."archivedAt" IS NULL OR thread."lastActivityAt" > participant."archivedAt"))`;
 
 const PARTICIPANT_LOCK_QUERY =
   'SELECT pg_advisory_xact_lock(hashtextextended($1, 0))';
@@ -657,7 +656,7 @@ export class AgentChatThreadParticipantService {
              FROM (${readableThreads.getQuery()}) thread
              JOIN ${table('agentChatThreadParticipant')} participant
                ON participant."threadId" = thread.id AND participant."workspaceMemberId" = :summaryWorkspaceMemberId
-             WHERE ${IS_IN_INBOX}
+             WHERE ${AGENT_CHAT_IS_IN_INBOX_PREDICATE}
            ),
            triage_thread AS (
              SELECT * FROM open_thread

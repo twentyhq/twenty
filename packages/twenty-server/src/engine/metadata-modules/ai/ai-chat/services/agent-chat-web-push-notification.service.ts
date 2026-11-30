@@ -232,34 +232,13 @@ export class AgentChatWebPushNotificationService {
     assigneeWorkspaceMemberId,
     assignerWorkspaceMemberId,
   }: SendAgentChatAssignmentWebPushNotificationJobData): Promise<void> {
-    const workspace = await this.coreEntityCacheService.get(
-      'workspaceEntity',
+    const thread = await this.findThreadToNotifyAssigneeOf({
       workspaceId,
-    );
-
-    if (workspace?.activationStatus !== WorkspaceActivationStatus.ACTIVE) {
-      return;
-    }
-
-    const thread = await this.threadRepository.findOne(workspaceId, {
-      where: { id: threadId },
+      threadId,
+      assigneeWorkspaceMemberId,
     });
 
-    if (
-      !isDefined(thread) ||
-      isDefined(thread.deletedAt) ||
-      thread.assigneeId !== assigneeWorkspaceMemberId
-    ) {
-      return;
-    }
-
-    const focusedWorkspaceMemberIds =
-      await this.tabPresenceService.findWorkspaceMemberIdsWithFocusedTab({
-        workspaceId,
-        workspaceMemberIds: [assigneeWorkspaceMemberId],
-      });
-
-    if (focusedWorkspaceMemberIds.has(assigneeWorkspaceMemberId)) {
+    if (!isDefined(thread)) {
       return;
     }
 
@@ -278,29 +257,12 @@ export class AgentChatWebPushNotificationService {
       return;
     }
 
-    const inboxNotificationSettings = (
-      await this.userWorkspaceService.findInboxNotificationSettingsByUserId({
-        workspaceId,
-        userIds: [assignee.userId],
-      })
-    )[assignee.userId];
+    const delivery = await this.findAssigneeDelivery({
+      workspaceId,
+      userId: assignee.userId,
+    });
 
-    if (
-      !isDefined(inboxNotificationSettings) ||
-      inboxNotificationSettings.inboxNotificationLevel ===
-        AGENT_CHAT_INBOX_NOTIFICATION_LEVEL.NONE
-    ) {
-      return;
-    }
-
-    const webPushSubscriptions = (
-      await this.webPushService.findWebPushSubscriptionsByUserId({
-        workspaceId,
-        userIds: [assignee.userId],
-      })
-    )[assignee.userId];
-
-    if (!isNonEmptyArray(webPushSubscriptions)) {
+    if (!isDefined(delivery)) {
       return;
     }
 
@@ -314,12 +276,92 @@ export class AgentChatWebPushNotificationService {
         recipientWorkspaceMemberId: assignee.id,
         assignerWorkspaceMemberId,
         workspaceMemberById,
-        isPreviewEnabled:
-          inboxNotificationSettings.isInboxNotificationPreviewEnabled,
+        isPreviewEnabled: delivery.isPreviewEnabled,
       }),
       isRenotifyForced: true,
-      webPushSubscriptions,
+      webPushSubscriptions: delivery.webPushSubscriptions,
     });
+  }
+
+  private async findThreadToNotifyAssigneeOf({
+    workspaceId,
+    threadId,
+    assigneeWorkspaceMemberId,
+  }: Pick<
+    SendAgentChatAssignmentWebPushNotificationJobData,
+    'workspaceId' | 'threadId' | 'assigneeWorkspaceMemberId'
+  >): Promise<AgentChatThreadWorkspaceEntity | null> {
+    const workspace = await this.coreEntityCacheService.get(
+      'workspaceEntity',
+      workspaceId,
+    );
+
+    if (workspace?.activationStatus !== WorkspaceActivationStatus.ACTIVE) {
+      return null;
+    }
+
+    const thread = await this.threadRepository.findOne(workspaceId, {
+      where: { id: threadId },
+    });
+
+    if (
+      !isDefined(thread) ||
+      isDefined(thread.deletedAt) ||
+      thread.assigneeId !== assigneeWorkspaceMemberId
+    ) {
+      return null;
+    }
+
+    const focusedWorkspaceMemberIds =
+      await this.tabPresenceService.findWorkspaceMemberIdsWithFocusedTab({
+        workspaceId,
+        workspaceMemberIds: [assigneeWorkspaceMemberId],
+      });
+
+    return focusedWorkspaceMemberIds.has(assigneeWorkspaceMemberId)
+      ? null
+      : thread;
+  }
+
+  private async findAssigneeDelivery({
+    workspaceId,
+    userId,
+  }: {
+    workspaceId: string;
+    userId: string;
+  }): Promise<{
+    isPreviewEnabled: boolean;
+    webPushSubscriptions: WebPushSubscriptionEntity[];
+  } | null> {
+    const inboxNotificationSettings = (
+      await this.userWorkspaceService.findInboxNotificationSettingsByUserId({
+        workspaceId,
+        userIds: [userId],
+      })
+    )[userId];
+
+    if (
+      !isDefined(inboxNotificationSettings) ||
+      inboxNotificationSettings.inboxNotificationLevel ===
+        AGENT_CHAT_INBOX_NOTIFICATION_LEVEL.NONE
+    ) {
+      return null;
+    }
+
+    const webPushSubscriptions = (
+      await this.webPushService.findWebPushSubscriptionsByUserId({
+        workspaceId,
+        userIds: [userId],
+      })
+    )[userId];
+
+    return isNonEmptyArray(webPushSubscriptions)
+      ? {
+          isPreviewEnabled:
+            inboxNotificationSettings.isInboxNotificationPreviewEnabled,
+          webPushSubscriptions,
+        }
+      : null;
   }
 
   private async sendWebPushNotificationToRecipient({

@@ -146,6 +146,23 @@ export const MainNavigationDrawerTabSwitcher = ({
           !isTabContentShown(isActive)
             ? getTabChatAttention(null)
             : null;
+        const getDrawerTabAriaLabel = () => {
+          if (!isUnread) {
+            return getNavigationMenuTabAttentionLabel({
+              tabName: label,
+              attention: homeChatAttention,
+            });
+          }
+
+          if (chatAttention === 'needs-you') {
+            return getNavigationMenuTabAttentionLabel({
+              tabName: label,
+              attention: 'needs-you',
+            });
+          }
+
+          return t`${label}, ${unreadOpenThreadCount} unread`;
+        };
 
         const drawerTabButton = (
           <MainNavigationDrawerTab
@@ -160,19 +177,7 @@ export const MainNavigationDrawerTabSwitcher = ({
             }
             shouldShowTooltip={shouldShowTooltips}
             isLabelHidden={isPinnedToBottom}
-            ariaLabel={
-              isUnread
-                ? chatAttention === 'needs-you'
-                  ? getNavigationMenuTabAttentionLabel({
-                      tabName: label,
-                      attention: 'needs-you',
-                    })
-                  : t`${label}, ${unreadOpenThreadCount} unread`
-                : getNavigationMenuTabAttentionLabel({
-                    tabName: label,
-                    attention: homeChatAttention,
-                  })
-            }
+            ariaLabel={getDrawerTabAriaLabel()}
             onClick={() => switchNavigationDrawerTab(drawerTab)}
             iconAccessory={
               <>

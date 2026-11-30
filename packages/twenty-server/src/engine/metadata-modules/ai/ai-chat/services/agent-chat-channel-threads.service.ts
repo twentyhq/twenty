@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { isDefined } from 'twenty-shared/utils';
 
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
+import { AGENT_CHAT_IS_IN_INBOX_PREDICATE } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-is-in-inbox-predicate.constant';
 import { AGENT_CHAT_HAS_UNRESOLVED_MENTION_PREDICATE } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-has-unresolved-mention-predicate.constant';
 import { AGENT_CHAT_CHANNEL_THREAD_PREDICATES } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-channel-thread-predicates.constant';
 import {
@@ -37,7 +38,7 @@ const NEEDS_INPUT = 'thread."pendingQuestionMessageId" IS NOT NULL';
 
 const IS_WORKSPACE_MEMBER_UNREAD = `(:channelThreadsWorkspaceMemberId::uuid IS NOT NULL AND ${IS_UNREAD})`;
 
-const IS_UNREAD_IN_MY_INBOX = `(participant."threadId" IS NOT NULL AND (participant."archivedAt" IS NULL OR COALESCE(thread."lastActivityAt" > participant."archivedAt", false)) AND ${IS_UNREAD})`;
+const IS_UNREAD_IN_MY_INBOX = `(${AGENT_CHAT_IS_IN_INBOX_PREDICATE} AND ${IS_UNREAD})`;
 
 type ReadableThreadsQuery = (readableThreads: {
   fromClause: string;
