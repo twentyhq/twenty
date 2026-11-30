@@ -8,6 +8,7 @@ import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-mana
 
 import { enrichRecordTableSchemaWithIsPrivate } from 'src/engine/permissions/private-record/utils/enrich-record-table-schema-with-is-private.util';
 import { getDeferrableRecordPermissionIndexDefinitions } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/get-deferrable-record-permission-index-definitions.util';
+import { enrichAccessGroupTableSchema } from 'src/engine/permissions/access-group/utils/enrich-access-group-table-schema.util';
 import { enrichRecordTableSchemaWithAccessGroupIds } from 'src/engine/permissions/access-group/utils/enrich-record-table-schema-with-access-group-ids.util';
 import { ALL_METADATA_ENTITY_BY_METADATA_NAME } from 'src/engine/metadata-modules/flat-entity/constant/all-metadata-entity-by-metadata-name.constant';
 import { isCompositeFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-composite-flat-field-metadata.util';
@@ -190,7 +191,10 @@ export class CreateObjectActionHandlerService extends WorkspaceMigrationRunnerAc
       objectMetadata: flatObjectMetadata,
       tableSchema: enrichRecordTableSchemaWithAccessGroupIds({
         objectMetadata: flatObjectMetadata,
-        tableSchema: { columnDefinitions, indexDefinitions: [] },
+        tableSchema: enrichAccessGroupTableSchema({
+          objectMetadata: flatObjectMetadata,
+          tableSchema: { columnDefinitions, indexDefinitions: [] },
+        }),
       }),
     });
 
@@ -200,6 +204,19 @@ export class CreateObjectActionHandlerService extends WorkspaceMigrationRunnerAc
       tableName,
       columnDefinitions: tableSchema.columnDefinitions,
     });
+
+    for (const index of tableSchema.indexDefinitions) {
+      if (!index.isUnique) {
+        continue;
+      }
+
+      await this.workspaceSchemaManagerService.indexManager.createIndex({
+        queryRunner,
+        schemaName,
+        tableName,
+        index,
+      });
+    }
   }
 
   protected override getDeferredOperation({
