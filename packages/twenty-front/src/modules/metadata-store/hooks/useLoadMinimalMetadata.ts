@@ -138,11 +138,6 @@ export const useLoadMinimalMetadata = () => {
         ),
       });
 
-      pruneRelationLoading({
-        metadataEntityKey: 'views',
-        existingIds: new Set(mergedViews.map((view) => view.id)),
-      });
-
       reloadObjectViews();
     }
 

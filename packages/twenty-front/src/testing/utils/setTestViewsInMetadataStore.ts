@@ -1,4 +1,3 @@
-import { LAZY_LOADED_METADATA_RELATIONS } from '@/metadata-store/constants/LazyLoadedMetadataRelations';
 import { metadataStoreRelationLoadingState } from '@/metadata-store/states/metadataStoreRelationLoadingState';
 import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
 import { splitViewWithRelated } from '@/metadata-store/utils/splitViewWithRelated';
@@ -67,21 +66,6 @@ export const setTestViewsInMetadataStore = (
     metadataStoreRelationLoadingState.atomFamily('objectMetadataItems'),
     Object.fromEntries(
       flatViews.map((flatView) => [flatView.objectMetadataId, { views: true }]),
-    ),
-  );
-
-  store.set(
-    metadataStoreRelationLoadingState.atomFamily('views'),
-    Object.fromEntries(
-      flatViews.map((flatView) => [
-        flatView.id,
-        Object.fromEntries(
-          LAZY_LOADED_METADATA_RELATIONS.views.map((relation) => [
-            relation,
-            true,
-          ]),
-        ),
-      ]),
     ),
   );
 };

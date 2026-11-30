@@ -94,12 +94,6 @@ export const useLoadObjectViews = () => {
           }
 
           markRelationsAsLoaded({
-            metadataEntityKey: 'views',
-            ids: flatViews.map((flatView) => flatView.id),
-            relations: LAZY_LOADED_METADATA_RELATIONS.views,
-          });
-
-          markRelationsAsLoaded({
             metadataEntityKey: 'objectMetadataItems',
             ids: [objectMetadataId],
             relations: LAZY_LOADED_METADATA_RELATIONS.objectMetadataItems,
