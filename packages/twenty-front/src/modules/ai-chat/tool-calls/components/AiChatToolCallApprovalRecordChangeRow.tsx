@@ -2,8 +2,10 @@ import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { isString } from '@sniptt/guards';
 import { useId, useState } from 'react';
+import { doNotTranslate } from 'twenty-shared/i18n';
 import { isDefined } from 'twenty-shared/utils';
-import { IconPencil } from 'twenty-ui/icon';
+import { LightIconButton } from 'twenty-ui/components/input';
+import { IconCheck, IconPencil } from 'twenty-ui/icon';
 import { useIcons } from 'twenty-ui/icon/provider';
 import { Field } from 'twenty-ui/primitives/input';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
@@ -36,11 +38,6 @@ const StyledRow = styled.div<{ isEditable: boolean }>`
     background: ${({ isEditable }) =>
       isEditable ? themeCssVariables.background.transparent.light : 'none'};
   }
-
-  &:focus-visible {
-    outline: 1px solid ${themeCssVariables.color.blue};
-    outline-offset: -1px;
-  }
 `;
 
 const StyledLabel = styled.span`
@@ -67,13 +64,11 @@ const StyledValue = styled.span`
   pointer-events: none;
 `;
 
-const StyledEditIcon = styled.span`
-  color: ${themeCssVariables.font.color.light};
+const StyledEditAction = styled.span`
   display: inline-flex;
 `;
 
 const StyledEditor = styled.div`
-  grid-column: 2 / -1;
   min-width: 0;
   padding: ${themeCssVariables.spacing[1]} 0;
 `;
@@ -82,12 +77,12 @@ const StyledPlaceholder = styled.span`
   color: ${themeCssVariables.font.color.light};
 `;
 
-const focusFirstInput = (editor: HTMLDivElement | null) =>
-  editor
-    ?.querySelector<HTMLElement>(
-      'input, textarea, [contenteditable], button, [tabindex="0"]',
-    )
-    ?.focus();
+const FOCUSABLE_ELEMENT_SELECTOR = doNotTranslate(
+  'input, textarea, [contenteditable], button, [tabindex="0"]',
+);
+
+const focusFirstFocusableElement = (container: HTMLElement | null) =>
+  container?.querySelector<HTMLElement>(FOCUSABLE_ELEMENT_SELECTOR)?.focus();
 
 type AiChatToolCallApprovalRecordChangeRowProps = {
   toolCallId: string;
@@ -113,7 +108,9 @@ export const AiChatToolCallApprovalRecordChangeRow = ({
   const { t } = useLingui();
   const theme = useTheme();
   const { getIcon } = useIcons();
-  const [isEditing, setIsEditing] = useState(false);
+  const [editingState, setEditingState] = useState<
+    'idle' | 'editing' | 'edited'
+  >('idle');
   const labelId = useId();
 
   if (!isDefined(fieldDefinition)) {
@@ -128,13 +125,16 @@ export const AiChatToolCallApprovalRecordChangeRow = ({
   }
 
   const FieldIcon = getIcon(fieldDefinition.iconName);
+  const fieldLabel = fieldDefinition.label;
   const isEditable = !readonly && isDefined(onChange);
 
   const startEditing = () => {
     if (isEditable) {
-      setIsEditing(true);
+      setEditingState('editing');
     }
   };
+
+  const stopEditing = () => setEditingState('edited');
 
   const renderValue = () => {
     if (!isDefined(value)) {
@@ -164,18 +164,23 @@ export const AiChatToolCallApprovalRecordChangeRow = ({
   const label = (
     <StyledLabel>
       <FieldIcon size={theme.icon.size.md} stroke={theme.icon.stroke.sm} />
-      <StyledLabelText id={labelId}>{fieldDefinition.label}</StyledLabelText>
+      <StyledLabelText id={labelId}>{fieldLabel}</StyledLabelText>
     </StyledLabel>
   );
 
-  if (isEditing && isDefined(onChange)) {
+  if (editingState === 'editing' && isDefined(onChange)) {
     return (
       <StyledRow isEditable={false}>
         {label}
         <StyledEditor
           role="group"
           aria-labelledby={labelId}
-          ref={focusFirstInput}
+          ref={focusFirstFocusableElement}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') {
+              stopEditing();
+            }
+          }}
         >
           <RecordFieldComponentInstanceContext.Provider
             value={{
@@ -196,24 +201,21 @@ export const AiChatToolCallApprovalRecordChangeRow = ({
             </Field.Root>
           </RecordFieldComponentInstanceContext.Provider>
         </StyledEditor>
+        <LightIconButton
+          size="sm"
+          emphasis="subtle"
+          aria-label={t`Done editing ${fieldLabel}`}
+          tooltip={t`Done`}
+          onClick={stopEditing}
+        >
+          <IconCheck />
+        </LightIconButton>
       </StyledRow>
     );
   }
 
   return (
-    <StyledRow
-      isEditable={isEditable}
-      role={isEditable ? 'button' : undefined}
-      tabIndex={isEditable ? 0 : undefined}
-      aria-label={isEditable ? t`Edit ${fieldDefinition.label}` : undefined}
-      onClick={startEditing}
-      onKeyDown={(event) => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          startEditing();
-        }
-      }}
-    >
+    <StyledRow isEditable={isEditable} onClick={startEditing}>
       {label}
       <StyledValue>
         <AiChatApprovalChangedValue
@@ -230,9 +232,21 @@ export const AiChatToolCallApprovalRecordChangeRow = ({
         />
       </StyledValue>
       {isEditable && (
-        <StyledEditIcon aria-hidden="true">
-          <IconPencil size={theme.icon.size.sm} />
-        </StyledEditIcon>
+        <StyledEditAction
+          ref={
+            editingState === 'edited' ? focusFirstFocusableElement : undefined
+          }
+        >
+          <LightIconButton
+            size="sm"
+            emphasis="subtle"
+            aria-label={t`Edit ${fieldLabel}`}
+            tooltip={t`Edit`}
+            onClick={startEditing}
+          >
+            <IconPencil />
+          </LightIconButton>
+        </StyledEditAction>
       )}
     </StyledRow>
   );

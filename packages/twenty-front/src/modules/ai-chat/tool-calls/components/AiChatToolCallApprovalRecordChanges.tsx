@@ -1,10 +1,11 @@
 import { styled } from '@linaria/react';
-import { capitalize, isPlainObject } from 'twenty-shared/utils';
+import { capitalize } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { type JsonValue } from 'type-fest';
 
 import { AiChatToolCallApprovalRecordChangeRow } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow';
 import { useToolCallApprovalFieldDefinitions } from '@/ai-chat/tool-calls/hooks/useToolCallApprovalFieldDefinitions';
+import { getProposedRecordFieldValue } from '@/ai-chat/tool-calls/utils/getProposedRecordFieldValue';
 import { UpsertRecordsInStoreEffect } from '@/object-record/record-store/components/UpsertRecordsInStoreEffect';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
@@ -35,27 +36,21 @@ export const AiChatToolCallApprovalRecordChanges = ({
   const { fieldDefinitionsByArgumentName } =
     useToolCallApprovalFieldDefinitions(objectNameSingular);
 
-  const recordStore = useAtomFamilyStateValue(
-    recordStoreFamilyState,
-    recordId,
-  );
+  const recordStore = useAtomFamilyStateValue(recordStoreFamilyState, recordId);
 
   const changedFieldNames = Object.keys(values).filter(
     (fieldName) => fieldName !== 'id',
   );
 
   const proposedValues = Object.fromEntries(
-    changedFieldNames.map((fieldName) => {
-      const value = values[fieldName];
-      const previousValue = recordStore?.[fieldName];
-
-      return [
-        fieldName,
-        isPlainObject(value) && isPlainObject(previousValue)
-          ? { ...previousValue, ...value }
-          : value,
-      ];
-    }),
+    changedFieldNames.map((fieldName) => [
+      fieldName,
+      getProposedRecordFieldValue({
+        fieldDefinition: fieldDefinitionsByArgumentName.get(fieldName),
+        proposedValue: values[fieldName],
+        currentValue: recordStore?.[fieldName],
+      }),
+    ]),
   );
 
   return (

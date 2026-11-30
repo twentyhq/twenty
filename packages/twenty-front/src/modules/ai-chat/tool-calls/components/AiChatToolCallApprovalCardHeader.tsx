@@ -31,9 +31,6 @@ const StyledIcon = styled.span`
 `;
 
 const StyledTitle = styled.span`
-  align-items: center;
-  display: inline-flex;
-  gap: ${themeCssVariables.spacing[1]};
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
