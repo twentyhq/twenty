@@ -17216,7 +17216,7 @@ msgstr "È prima"
 #. js-lingui-id: mayM2x
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Is between"
-msgstr ""
+msgstr "È compreso tra"
 
 #. js-lingui-id: Hte7bc
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts

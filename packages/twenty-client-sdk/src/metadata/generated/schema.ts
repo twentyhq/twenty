@@ -427,6 +427,7 @@ export interface Application {
     defaultRoleId?: Scalars['String']
     description?: Scalars['String']
     frontComponents: FrontComponent[]
+    functionsBaseUrl?: Scalars['String']
     grantRoleId?: Scalars['UUID']
     grantedIframeMediaPermissions: IframeMediaPermission[]
     healthCheckLogicFunctionId?: Scalars['UUID']
@@ -439,6 +440,7 @@ export interface Application {
     objects: Object[]
     packageJsonChecksum?: Scalars['String']
     packageJsonFileId?: Scalars['UUID']
+    primaryPublicDomainId?: Scalars['UUID']
     requestedIframeMediaPermissions: IframeMediaPermission[]
     requestedRoleId?: Scalars['UUID']
     runHealthCheckOnUserPreferences: Scalars['Boolean']
@@ -2698,6 +2700,7 @@ export interface Mutation {
     sendMessageCampaign: SendMessageCampaignOutputDTO
     sendMessageCampaignTest: SendEmailViaDomainOutput
     setAppKeyValue: AppKeyValue
+    setApplicationPrimaryPublicDomain: PublicDomain
     setBillingPartnerCode: BillingPartnerCode
     setEnterpriseKey: EnterpriseLicenseInfoDTO
     setRecordPrivate: RecordSharingDTO
@@ -3329,6 +3332,7 @@ export interface Query {
     exportApplication: ApplicationExport
     field: Field
     fields: FieldConnection
+    findApplicationPendingDeferredOperationCount: Scalars['Int']
     findApplicationRegistrationByClientId?: PublicApplicationRegistration
     findApplicationRegistrationByUniversalIdentifier?: ApplicationRegistration
     findApplicationRegistrationMonitoring: ApplicationMonitoring
@@ -5123,6 +5127,7 @@ export interface ApplicationGenqlSelection{
     defaultRoleId?: boolean | number
     description?: boolean | number
     frontComponents?: FrontComponentGenqlSelection
+    functionsBaseUrl?: boolean | number
     grantRoleId?: boolean | number
     grantedIframeMediaPermissions?: IframeMediaPermissionGenqlSelection
     healthCheckLogicFunctionId?: boolean | number
@@ -5135,6 +5140,7 @@ export interface ApplicationGenqlSelection{
     objects?: ObjectGenqlSelection
     packageJsonChecksum?: boolean | number
     packageJsonFileId?: boolean | number
+    primaryPublicDomainId?: boolean | number
     requestedIframeMediaPermissions?: IframeMediaPermissionGenqlSelection
     requestedRoleId?: boolean | number
     runHealthCheckOnUserPreferences?: boolean | number
@@ -7682,6 +7688,7 @@ export interface MutationGenqlSelection{
     sendMessageCampaign?: (SendMessageCampaignOutputDTOGenqlSelection & { __args: {input: SendMessageCampaignInput} })
     sendMessageCampaignTest?: (SendEmailViaDomainOutputGenqlSelection & { __args: {input: SendMessageCampaignTestInput} })
     setAppKeyValue?: (AppKeyValueGenqlSelection & { __args: {input: SetAppKeyValueInput} })
+    setApplicationPrimaryPublicDomain?: (PublicDomainGenqlSelection & { __args: {applicationId: Scalars['String'], publicDomainId: Scalars['String']} })
     setBillingPartnerCode?: (BillingPartnerCodeGenqlSelection & { __args: {partnerCode: Scalars['String']} })
     setEnterpriseKey?: (EnterpriseLicenseInfoDTOGenqlSelection & { __args: {enterpriseKey: Scalars['String']} })
     setRecordPrivate?: (RecordSharingDTOGenqlSelection & { __args: {isPrivate: Scalars['Boolean'], target: RecordTargetInput} })
@@ -8363,6 +8370,7 @@ export interface QueryGenqlSelection{
     filter: FieldFilter, 
     /** Limit or page results. */
     paging: CursorPaging} })
+    findApplicationPendingDeferredOperationCount?: { __args: {universalIdentifier: Scalars['String']} }
     findApplicationRegistrationByClientId?: (PublicApplicationRegistrationGenqlSelection & { __args: {clientId: Scalars['String']} })
     findApplicationRegistrationByUniversalIdentifier?: (ApplicationRegistrationGenqlSelection & { __args: {universalIdentifier: Scalars['String']} })
     findApplicationRegistrationMonitoring?: (ApplicationMonitoringGenqlSelection & { __args: {id: Scalars['String'], periodEnd?: (Scalars['DateTime'] | null), periodStart?: (Scalars['DateTime'] | null)} })
