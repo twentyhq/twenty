@@ -1,57 +1,25 @@
-import request from 'supertest';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
+import { mockCloudflareConfigured } from 'test/integration/route-trigger/utils/mock-cloudflare-configured.util';
 import {
   deletePublicDomains,
   insertPublicDomain,
 } from 'test/integration/route-trigger/utils/public-domain-rows.util';
-import { setupHttpResponseLogicFunctionApplication } from 'test/integration/route-trigger/utils/setup-http-response-logic-function-application.util';
-import { mockCloudflareConfigured } from 'test/integration/route-trigger/utils/mock-cloudflare-configured.util';
+import { requestFunctionsUrl } from 'test/integration/route-trigger/utils/request-functions-url.util';
+import { setupEchoFunctionsUrlApplication } from 'test/integration/route-trigger/utils/setup-echo-functions-url-application.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
-import { HTTPMethod } from 'twenty-shared/types';
 import { v4 as uuidv4 } from 'uuid';
 
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
-const ECHO_FUNCTIONS_URL_HANDLER =
-  'export const main = async () => ({ functionsUrl: process.env.TWENTY_FUNCTIONS_URL ?? null });\n';
-
-const setupEchoFunctionsUrlApplication = async () => {
-  const path = `/functions-url-${uuidv4()}`;
-
-  const application = await setupHttpResponseLogicFunctionApplication({
-    name: 'Route Functions Url App',
-    handlerCode: ECHO_FUNCTIONS_URL_HANDLER,
-    triggerSettings: {
-      httpRouteTriggerSettings: {
-        path,
-        httpMethod: HTTPMethod.GET,
-        isAuthRequired: false,
-      },
-    },
-  });
-
-  return { path, ...application };
-};
+const setupApplication = () =>
+  setupEchoFunctionsUrlApplication({ name: 'Route Functions Url App' });
 
 describe('RouteTrigger TWENTY_FUNCTIONS_URL (integration)', () => {
-  const baseUrl = `http://localhost:${APP_PORT}`;
-  const workspaceHost = `apple.localhost:${APP_PORT}`;
-
-  const requestFunctionsUrl = async (path: string) => {
-    const response = await request(baseUrl)
-      .get(`/s${path}`)
-      .set('Host', workspaceHost);
-
-    expect(response.status).toBe(200);
-
-    return response.body.functionsUrl;
-  };
-
   it('points at the validated public domain of the application', async () => {
     const publicDomain = `${uuidv4()}.example.com`;
     const { path, applicationId, applicationUniversalIdentifier } =
-      await setupEchoFunctionsUrlApplication();
+      await setupApplication();
 
     try {
       await insertPublicDomain({
@@ -72,7 +40,7 @@ describe('RouteTrigger TWENTY_FUNCTIONS_URL (integration)', () => {
   it('ignores a public domain that is not validated yet when Cloudflare is configured', async () => {
     const publicDomain = `${uuidv4()}.example.com`;
     const { path, applicationId, applicationUniversalIdentifier } =
-      await setupEchoFunctionsUrlApplication();
+      await setupApplication();
     const cloudflareConfigured = mockCloudflareConfigured();
 
     try {
@@ -96,7 +64,7 @@ describe('RouteTrigger TWENTY_FUNCTIONS_URL (integration)', () => {
     const olderPublicDomain = `older-${uuidv4()}.example.com`;
     const newerPublicDomain = `newer-${uuidv4()}.example.com`;
     const { path, applicationId, applicationUniversalIdentifier } =
-      await setupEchoFunctionsUrlApplication();
+      await setupApplication();
 
     try {
       await insertPublicDomain({
@@ -146,7 +114,7 @@ describe('RouteTrigger TWENTY_FUNCTIONS_URL (integration)', () => {
     const olderPublicDomain = `older-${uuidv4()}.example.com`;
     const primaryPublicDomain = `primary-${uuidv4()}.example.com`;
     const { path, applicationId, applicationUniversalIdentifier } =
-      await setupEchoFunctionsUrlApplication();
+      await setupApplication();
 
     try {
       await insertPublicDomain({
@@ -181,7 +149,7 @@ describe('RouteTrigger TWENTY_FUNCTIONS_URL (integration)', () => {
     const olderPublicDomain = `older-${uuidv4()}.example.com`;
     const primaryPublicDomain = `primary-${uuidv4()}.example.com`;
     const { path, applicationId, applicationUniversalIdentifier } =
-      await setupEchoFunctionsUrlApplication();
+      await setupApplication();
     const cloudflareConfigured = mockCloudflareConfigured();
 
     try {
@@ -217,7 +185,7 @@ describe('RouteTrigger TWENTY_FUNCTIONS_URL (integration)', () => {
   it('uses a public domain that is not validated yet when Cloudflare is not configured', async () => {
     const publicDomain = `${uuidv4()}.example.com`;
     const { path, applicationId, applicationUniversalIdentifier } =
-      await setupEchoFunctionsUrlApplication();
+      await setupApplication();
 
     try {
       await insertPublicDomain({
@@ -239,7 +207,7 @@ describe('RouteTrigger TWENTY_FUNCTIONS_URL (integration)', () => {
     const instancePublicDomain = `${uuidv4()}.localhost`;
     const publicDomain = `${uuidv4()}.example.com`;
     const { path, applicationId, applicationUniversalIdentifier } =
-      await setupEchoFunctionsUrlApplication();
+      await setupApplication();
 
     try {
       await insertPublicDomain({
