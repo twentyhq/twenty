@@ -46,7 +46,6 @@ import { LogicFunctionDriverFactory } from 'src/engine/core-modules/logic-functi
 import { type ExecutableFlatLogicFunction } from 'src/engine/core-modules/logic-function/logic-function-drivers/types/executable-flat-logic-function.type';
 import { LogicFunctionExecutionThrottleService } from 'src/engine/core-modules/logic-function/logic-function-execution-throttle/logic-function-execution-throttle.service';
 import { ALLOWED_OUTBOUND_HOSTS_ENV_VARIABLE_NAME } from 'src/engine/core-modules/logic-function/logic-function-executor/constants/allowed-outbound-hosts-env-variable-name.constant';
-import { PRESIGNED_STORAGE_HOST_PROBE_FILE_PATH } from 'src/engine/core-modules/logic-function/logic-function-executor/constants/presigned-storage-host-probe-file-path.constant';
 import { buildAllowedOutboundHosts } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/build-allowed-outbound-hosts.util';
 import { buildLogicFunctionErrorLogLine } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/build-logic-function-error-log-line.util';
 import { buildLogicFunctionExecutionUsage } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/build-logic-function-execution-usage.util';
@@ -637,11 +636,9 @@ export class LogicFunctionExecutorService {
     });
     const allowedOutboundHosts = buildAllowedOutboundHosts({
       declaredAllowedOutboundHosts: flatApplication.allowedOutboundHosts,
-      twentyUrls: [
-        serverUrl,
-        internalServerUrl,
-        functionsBaseUrl,
-        await this.buildPresignedStorageUrl(flatApplication),
+      twentyUrls: [serverUrl, internalServerUrl, functionsBaseUrl],
+      twentyHostnames: [
+        await this.getPresignedStorageHostname(flatApplication),
       ],
     });
 
@@ -719,9 +716,8 @@ export class LogicFunctionExecutorService {
     });
   }
 
-  // File downloads redirect to presigned URLs and uploads go straight to them, on a host
-  // only the signing client resolves (override, custom endpoint or the AWS default).
-  private async buildPresignedStorageUrl(
+  // File downloads redirect to presigned URLs and uploads go straight to them.
+  private async getPresignedStorageHostname(
     flatApplication: FlatApplication,
   ): Promise<string | null> {
     if (!isDefined(flatApplication.allowedOutboundHosts)) {
@@ -730,7 +726,7 @@ export class LogicFunctionExecutorService {
 
     return this.fileStorageDriverFactory
       .getCurrentDriver()
-      .getPresignedUrl({ filePath: PRESIGNED_STORAGE_HOST_PROBE_FILE_PATH });
+      .getPresignedUrlHostname();
   }
 
   private async publishLogicFunctionLogsToCli({

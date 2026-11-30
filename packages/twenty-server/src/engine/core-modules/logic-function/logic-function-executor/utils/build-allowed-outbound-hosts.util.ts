@@ -1,10 +1,13 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 
+// URL keeps the brackets of an IPv6 hostname; the guard compares hosts without them.
+const stripIpv6Brackets = (hostname: string): string =>
+  hostname.replace(/^\[|\]$/g, '');
+
 const getHostnameOrNull = (url: string): string | null => {
   try {
-    // URL keeps the brackets of an IPv6 hostname; the guard compares hosts without them.
-    return new URL(url).hostname.replace(/^\[|\]$/g, '');
+    return new URL(url).hostname;
   } catch {
     return null;
   }
@@ -13,18 +16,22 @@ const getHostnameOrNull = (url: string): string | null => {
 export const buildAllowedOutboundHosts = ({
   declaredAllowedOutboundHosts,
   twentyUrls,
+  twentyHostnames = [],
 }: {
   declaredAllowedOutboundHosts: string[] | null;
   twentyUrls: (string | null | undefined)[];
+  twentyHostnames?: (string | null)[];
 }): string[] | null => {
   if (!isDefined(declaredAllowedOutboundHosts)) {
     return null;
   }
 
-  const twentyHostnames = twentyUrls
+  const allTwentyHostnames = [
+    ...twentyUrls.filter(isNonEmptyString).map(getHostnameOrNull),
+    ...twentyHostnames,
+  ]
     .filter(isNonEmptyString)
-    .map(getHostnameOrNull)
-    .filter(isNonEmptyString);
+    .map(stripIpv6Brackets);
 
-  return [...new Set([...declaredAllowedOutboundHosts, ...twentyHostnames])];
+  return [...new Set([...declaredAllowedOutboundHosts, ...allTwentyHostnames])];
 };
