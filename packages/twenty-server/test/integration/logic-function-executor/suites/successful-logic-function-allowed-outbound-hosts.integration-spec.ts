@@ -105,14 +105,16 @@ describe('Logic function outbound traffic follows the app allowed hosts (integra
   let serverHostname: string;
 
   beforeAll(async () => {
-    markerServer = await startMarkerServer();
-
     await setupApplicationForSync({
       applicationUniversalIdentifier: APP_UNIVERSAL_IDENTIFIER,
       name: 'Allowed Outbound Hosts Execution App',
       description: 'App for testing allowed outbound hosts at run time',
       sourcePath: 'allowed-outbound-hosts-execution-test-app',
     });
+
+    jest.useRealTimers();
+
+    markerServer = await startMarkerServer();
 
     await uploadApplicationFile({
       applicationUniversalIdentifier: APP_UNIVERSAL_IDENTIFIER,
