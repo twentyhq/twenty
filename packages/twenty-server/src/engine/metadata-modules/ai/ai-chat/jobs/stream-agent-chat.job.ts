@@ -320,13 +320,6 @@ export class StreamAgentChatJob {
       this.recordTurnOutcome(finish.outcome, turnModelId);
 
       if (isDefined(finish.threadBefore)) {
-        await this.agentChatService.notifyThreadUsageUpdated({
-          threadBefore: finish.threadBefore,
-          workspaceMemberId:
-            authorizedConversation.authContext.workspaceMemberId,
-          workspaceId: data.workspaceId,
-        });
-
         const mentionedWorkspaceMemberIds =
           findAgentChatReplyMentionedWorkspaceMemberIds({
             replyParts: streamed.replyParts,
@@ -335,6 +328,7 @@ export class StreamAgentChatJob {
               authorizedConversation.authContext.workspaceMemberId,
           });
 
+        // the activity event below starts the web push, which reads the mentions written here
         if (
           isAiChatInboxEnabled &&
           isNonEmptyArray(mentionedWorkspaceMemberIds)
@@ -354,6 +348,13 @@ export class StreamAgentChatJob {
               ),
             );
         }
+
+        await this.agentChatService.notifyThreadUsageUpdated({
+          threadBefore: finish.threadBefore,
+          workspaceMemberId:
+            authorizedConversation.authContext.workspaceMemberId,
+          workspaceId: data.workspaceId,
+        });
       }
     }
   }
