@@ -4,10 +4,13 @@ import { isDefined } from 'twenty-shared/utils';
 import { type AsyncData } from '../types/AsyncData';
 import { getErrorMessage } from '../utils/getErrorMessage';
 
-export const useAsyncData = <TData>(
-  key: string | null,
-  load: () => Promise<TData>,
-): AsyncData<TData> | null => {
+export const useAsyncData = <TData>({
+  key,
+  load,
+}: {
+  key: string | null;
+  load: () => Promise<TData>;
+}): AsyncData<TData> | null => {
   const [state, setState] = useState<{
     key: string;
     data: AsyncData<TData>;

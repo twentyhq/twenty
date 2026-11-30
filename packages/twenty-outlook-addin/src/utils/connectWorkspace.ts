@@ -1,11 +1,11 @@
 import { type Session } from '../types/Session';
 import { createCodeChallenge } from './createCodeChallenge';
 import { createRandomToken } from './createRandomToken';
-import { fetchOAuthDiscovery } from './fetchOAuthDiscovery';
+import { fetchOAuthDiscoveryOrThrow } from './fetchOAuthDiscoveryOrThrow';
 import { getAuthCallbackUrl, getAuthStartUrl } from './getAuthDialogUrls';
-import { getAuthorizationCode } from './getAuthorizationCode';
+import { getAuthorizationCodeOrThrow } from './getAuthorizationCodeOrThrow';
 import { getOAuthClientId } from './getOAuthClientId';
-import { normalizeWorkspaceUrl } from './normalizeWorkspaceUrl';
+import { normalizeWorkspaceUrlOrThrow } from './normalizeWorkspaceUrlOrThrow';
 import { forgetOAuthClientId } from './oauthClientCache';
 import { openAuthorizationDialog } from './openAuthorizationDialog';
 import { requestTokens } from './requestTokens';
@@ -14,8 +14,8 @@ import { writeStoredSession } from './sessionStore';
 export const connectWorkspace = async (
   workspaceUrlInput: string,
 ): Promise<Session> => {
-  const issuer = normalizeWorkspaceUrl(workspaceUrlInput);
-  const discovery = await fetchOAuthDiscovery(issuer);
+  const issuer = normalizeWorkspaceUrlOrThrow(workspaceUrlInput);
+  const discovery = await fetchOAuthDiscoveryOrThrow(issuer);
   const redirectUri = getAuthCallbackUrl(window.location.origin);
   const clientId = await getOAuthClientId({ discovery, redirectUri });
 
@@ -34,7 +34,7 @@ export const connectWorkspace = async (
       }),
     );
 
-    const code = getAuthorizationCode({
+    const code = getAuthorizationCodeOrThrow({
       response,
       expectedState: state,
       discovery,

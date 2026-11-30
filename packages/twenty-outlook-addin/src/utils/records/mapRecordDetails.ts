@@ -91,7 +91,7 @@ export const mapRecordDetails = ({
     }
 
     if (!isDefined(field.relation)) {
-      const value = formatRecordFieldValue(field, rawValue);
+      const value = formatRecordFieldValue({ field, rawValue });
 
       if (isDefined(value)) {
         fields.push({
@@ -106,10 +106,10 @@ export const mapRecordDetails = ({
       continue;
     }
 
-    const targetObjectMetadata = findObjectMetadata(
+    const targetObjectMetadata = findObjectMetadata({
       objectMetadataItems,
-      field.relation.targetObjectMetadata.nameSingular,
-    );
+      objectName: field.relation.targetObjectMetadata.nameSingular,
+    });
 
     if (!isDefined(targetObjectMetadata)) {
       continue;
@@ -122,7 +122,7 @@ export const mapRecordDetails = ({
       }
 
       const records = readConnectionNodes(rawValue).map((node) =>
-        toRecordSummary(targetObjectMetadata, node),
+        toRecordSummary({ objectMetadata: targetObjectMetadata, record: node }),
       );
 
       if (records.length > 0) {
@@ -138,7 +138,10 @@ export const mapRecordDetails = ({
     }
 
     if (isPlainObject(rawValue)) {
-      const linkedRecord = toRecordSummary(targetObjectMetadata, rawValue);
+      const linkedRecord = toRecordSummary({
+        objectMetadata: targetObjectMetadata,
+        record: rawValue,
+      });
 
       fields.push({
         name: field.name,
@@ -152,7 +155,7 @@ export const mapRecordDetails = ({
   }
 
   return {
-    summary: toRecordSummary(objectMetadata, record),
+    summary: toRecordSummary({ objectMetadata, record }),
     createdAt: isNonEmptyString(record.createdAt) ? record.createdAt : null,
     emails,
     phones,

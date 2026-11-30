@@ -26,7 +26,10 @@ const resolveField = async ({
 
   if (isDefined(metadataField)) {
     const optionLabels = isDefined(metadataField.options)
-      ? formatOptionValues(field.rawValue, metadataField.options)
+      ? formatOptionValues({
+          rawValue: field.rawValue,
+          options: metadataField.options,
+        })
       : null;
 
     return {
@@ -36,7 +39,10 @@ const resolveField = async ({
     };
   }
 
-  const relationField = findRelationField(objectMetadata, field.name);
+  const relationField = findRelationField({
+    objectMetadata,
+    argumentName: field.name,
+  });
   const targetObjectMetadata = objectMetadataItems.find(
     ({ nameSingular }) =>
       nameSingular ===

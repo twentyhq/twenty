@@ -3,7 +3,7 @@ import { i18n } from '../shared/i18n';
 import { type AuthorizationResponse } from '../types/AuthorizationResponse';
 import { type OAuthDiscovery } from '../types/OAuthDiscovery';
 
-export const getAuthorizationCode = ({
+export const getAuthorizationCodeOrThrow = ({
   response,
   expectedState,
   discovery,

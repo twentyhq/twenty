@@ -13,7 +13,13 @@ type ChatStepsProps = {
   isLive: boolean;
 };
 
-const getStepLabel = (step: ChatToolStep, isLive: boolean) =>
+const getStepLabel = ({
+  step,
+  isLive,
+}: {
+  step: ChatToolStep;
+  isLive: boolean;
+}) =>
   getToolStepLabel({
     toolName: step.toolName,
     input: step.input,
@@ -26,7 +32,7 @@ export const ChatSteps = ({ steps, isLive }: ChatStepsProps) => {
   );
   const summary =
     steps.length === 1
-      ? getStepLabel(steps[0], isLive)
+      ? getStepLabel({ step: steps[0], isLive })
       : i18n._('{count} steps', { count: steps.length });
 
   return (
@@ -38,7 +44,9 @@ export const ChatSteps = ({ steps, isLive }: ChatStepsProps) => {
           <Loader />
         )}
         <span className="chat-steps-summary">
-          {!isDefined(activeStep) ? summary : getStepLabel(activeStep, isLive)}
+          {!isDefined(activeStep)
+            ? summary
+            : getStepLabel({ step: activeStep, isLive })}
         </span>
       </Collapsible.Trigger>
       <Collapsible.Panel>
@@ -53,7 +61,7 @@ export const ChatSteps = ({ steps, isLive }: ChatStepsProps) => {
                 ) : (
                   <IconCheck size={14} />
                 )}
-                <span>{getStepLabel(step, isLive)}</span>
+                <span>{getStepLabel({ step, isLive })}</span>
               </li>
             );
           })}

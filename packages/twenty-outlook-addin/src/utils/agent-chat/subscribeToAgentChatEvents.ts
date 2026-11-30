@@ -1,6 +1,6 @@
 import { createClient } from 'graphql-sse';
 import { type AgentChatSubscriptionEvent } from 'twenty-shared/ai';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { AGENT_CHAT_EVENT_SUBSCRIPTION } from '../../constants/AGENT_CHAT_DOCUMENTS';
 import { getGraphqlErrorMessage } from '../getGraphqlErrorMessage';
@@ -36,7 +36,7 @@ export const subscribeToAgentChatEvents = ({
     { query: AGENT_CHAT_EVENT_SUBSCRIPTION, variables: { threadId } },
     {
       next: ({ data, errors }) => {
-        if (isDefined(errors) && errors.length > 0) {
+        if (isNonEmptyArray(errors)) {
           onError(getGraphqlErrorMessage(errors[0]));
 
           return;

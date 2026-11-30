@@ -1,4 +1,4 @@
-import { isNonEmptyString } from '@sniptt/guards';
+import { isNonEmptyString, isNonEmptyArray } from '@sniptt/guards';
 import { useRef, useState } from 'react';
 import { IconSearch } from 'twenty-ui/icon';
 import { Loader } from 'twenty-ui/primitives/feedback';
@@ -26,10 +26,10 @@ export const SearchTab = ({ frontendUrl }: SearchTabProps) => {
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { currentPage, openPage, goBack } = usePageStack();
 
-  const results = useAsyncData(
-    isNonEmptyString(searchedText) ? searchedText : null,
-    () => searchRecords(searchedText),
-  );
+  const results = useAsyncData({
+    key: isNonEmptyString(searchedText) ? searchedText : null,
+    load: () => searchRecords(searchedText),
+  });
 
   const changeSearchInput = (value: string) => {
     setSearchInput(value);
@@ -92,22 +92,22 @@ export const SearchTab = ({ frontendUrl }: SearchTabProps) => {
               {results.errorMessage}
             </p>
           )}
-          {results?.status === 'loaded' &&
-            (results.data.length === 0 ? (
-              <p className="muted record-page-status">
-                {i18n._('No results for {searchedText}.', { searchedText })}
-              </p>
-            ) : (
-              <div className="search-results">
-                {results.data.map((record) => (
-                  <RecordRow
-                    key={`${record.objectName}/${record.id}`}
-                    record={record}
-                    onOpen={openRecord}
-                  />
-                ))}
-              </div>
-            ))}
+          {results?.status === 'loaded' && !isNonEmptyArray(results.data) && (
+            <p className="muted record-page-status">
+              {i18n._('No results for {searchedText}.', { searchedText })}
+            </p>
+          )}
+          {results?.status === 'loaded' && isNonEmptyArray(results.data) && (
+            <div className="search-results">
+              {results.data.map((record) => (
+                <RecordRow
+                  key={`${record.objectName}/${record.id}`}
+                  record={record}
+                  onOpen={openRecord}
+                />
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>

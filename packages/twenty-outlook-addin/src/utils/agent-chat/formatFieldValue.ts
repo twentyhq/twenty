@@ -18,34 +18,39 @@ const ADDRESS_FIELD_NAMES = [
 const truncate = (text: string) =>
   text.length > VALUE_MAX_LENGTH ? `${text.slice(0, VALUE_MAX_LENGTH)}…` : text;
 
-const readString = (record: Record<string, unknown>, key: string) =>
-  isNonEmptyString(record[key]) ? record[key] : null;
+const readString = ({
+  record,
+  key,
+}: {
+  record: Record<string, unknown>;
+  key: string;
+}) => (isNonEmptyString(record[key]) ? record[key] : null);
 
 const formatComposite = (record: Record<string, unknown>): string | null => {
-  const link = readString(record, 'primaryLinkUrl');
+  const link = readString({ record, key: 'primaryLinkUrl' });
 
   if (isDefined(link)) {
     return link.replace(/^https?:\/\//, '').replace(/\/$/, '');
   }
 
-  const email = readString(record, 'primaryEmail');
+  const email = readString({ record, key: 'primaryEmail' });
 
   if (isDefined(email)) {
     return email;
   }
 
-  const phone = readString(record, 'primaryPhoneNumber');
+  const phone = readString({ record, key: 'primaryPhoneNumber' });
 
   if (isDefined(phone)) {
-    const callingCode = readString(record, 'primaryPhoneCallingCode');
+    const callingCode = readString({ record, key: 'primaryPhoneCallingCode' });
 
     return !isDefined(callingCode) ? phone : `${callingCode} ${phone}`;
   }
 
   if ('firstName' in record || 'lastName' in record) {
     const fullName = [
-      readString(record, 'firstName'),
-      readString(record, 'lastName'),
+      readString({ record, key: 'firstName' }),
+      readString({ record, key: 'lastName' }),
     ]
       .filter(isNonEmptyString)
       .join(' ');
@@ -55,7 +60,7 @@ const formatComposite = (record: Record<string, unknown>): string | null => {
 
   if (typeof record.amountMicros === 'number') {
     const amount = record.amountMicros / 1_000_000;
-    const currencyCode = readString(record, 'currencyCode');
+    const currencyCode = readString({ record, key: 'currencyCode' });
 
     return !isDefined(currencyCode)
       ? String(amount)
@@ -63,7 +68,7 @@ const formatComposite = (record: Record<string, unknown>): string | null => {
   }
 
   const addressParts = ADDRESS_FIELD_NAMES.map((key) =>
-    readString(record, key),
+    readString({ record, key }),
   ).filter(isNonEmptyString);
 
   return addressParts.length > 0 ? addressParts.join(', ') : null;

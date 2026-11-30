@@ -52,7 +52,7 @@ export const fetchProposalTargetRecords = async ({
   const labels = edges
     .map((edge) =>
       isPlainObject(edge) && isPlainObject(edge.node)
-        ? getRecordLabel(objectMetadata, edge.node)
+        ? getRecordLabel({ objectMetadata, record: edge.node })
         : null,
     )
     .filter(isDefined);

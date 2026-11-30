@@ -43,7 +43,10 @@ export const fetchRecordDetails = async ({
   recordId: string;
 }): Promise<RecordDetails> => {
   const objectMetadataItems = await fetchObjectMetadata();
-  const objectMetadata = findObjectMetadata(objectMetadataItems, objectName);
+  const objectMetadata = findObjectMetadata({
+    objectMetadataItems,
+    objectName,
+  });
 
   // Both end up inside the query text, so anything unexpected is refused rather than escaped
   if (
@@ -58,7 +61,7 @@ export const fetchRecordDetails = async ({
   const record = await queryRecord({
     objectMetadata,
     recordId,
-    selection: buildRecordSelection(objectMetadata, objectMetadataItems),
+    selection: buildRecordSelection({ objectMetadata, objectMetadataItems }),
   }).catch(() =>
     queryRecord({
       objectMetadata,

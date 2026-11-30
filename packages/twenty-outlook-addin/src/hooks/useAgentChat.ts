@@ -135,7 +135,6 @@ export const useAgentChat = () => {
     [endTurn, recoverFromStreamFailure, refreshSavedMessages, reportError],
   );
 
-  // A dropped connection ends the turn here, so the pane never waits on events that cannot arrive
   const handleSubscriptionFailure = useCallback(
     (message: string) => {
       unsubscribeRef.current?.();
@@ -146,7 +145,6 @@ export const useAgentChat = () => {
     [endTurn],
   );
 
-  // Resolves on the first event, so a message is only sent once its reply can be heard
   const subscribeToThread = useCallback(
     async (threadId: string) => {
       const session = await requireFreshSession();
@@ -180,7 +178,6 @@ export const useAgentChat = () => {
               return;
             }
 
-            // Failing before the first event: the message is not sent at all
             settle();
             unsubscribeRef.current?.();
             unsubscribeRef.current = null;

@@ -4,7 +4,7 @@ import { getAvatarInitial } from 'twenty-ui/utilities';
 import { type RecordSummary } from '../../types/RecordSummary';
 
 type RecordAvatarProps = {
-  record: RecordSummary;
+  record: Pick<RecordSummary, 'imageUrl' | 'label' | 'objectName'>;
   size: 'md' | 'xl';
 };
 

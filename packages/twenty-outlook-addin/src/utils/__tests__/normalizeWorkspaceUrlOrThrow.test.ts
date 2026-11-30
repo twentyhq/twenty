@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'vitest';
 
-import { normalizeWorkspaceUrl } from '../normalizeWorkspaceUrl';
+import { normalizeWorkspaceUrlOrThrow } from '../normalizeWorkspaceUrlOrThrow';
 
-describe('normalizeWorkspaceUrl', () => {
+describe('normalizeWorkspaceUrlOrThrow', () => {
   it('adds https and drops the trailing slash', () => {
-    expect(normalizeWorkspaceUrl(' acme.twenty.com/ ')).toBe(
+    expect(normalizeWorkspaceUrlOrThrow(' acme.twenty.com/ ')).toBe(
       'https://acme.twenty.com',
     );
   });
 
   it('accepts plain http on localhost', () => {
-    expect(normalizeWorkspaceUrl('http://localhost:3000')).toBe(
+    expect(normalizeWorkspaceUrlOrThrow('http://localhost:3000')).toBe(
       'http://localhost:3000',
     );
   });
@@ -22,7 +22,7 @@ describe('normalizeWorkspaceUrl', () => {
     'https://user:pass@acme.twenty.com',
     'not a url',
   ])('rejects %s', (value) => {
-    expect(() => normalizeWorkspaceUrl(value)).toThrow(
+    expect(() => normalizeWorkspaceUrlOrThrow(value)).toThrow(
       'Enter your Twenty workspace URL',
     );
   });

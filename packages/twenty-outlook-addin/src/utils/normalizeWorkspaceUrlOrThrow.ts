@@ -3,7 +3,7 @@ import { i18n } from '../shared/i18n';
 
 const LOOPBACK_HOSTNAMES = ['localhost', '127.0.0.1'];
 
-export const normalizeWorkspaceUrl = (value: string): string => {
+export const normalizeWorkspaceUrlOrThrow = (value: string): string => {
   const trimmedValue = value.trim();
   const valueWithProtocol = /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmedValue)
     ? trimmedValue

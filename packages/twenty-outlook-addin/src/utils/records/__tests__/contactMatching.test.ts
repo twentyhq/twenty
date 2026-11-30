@@ -7,35 +7,37 @@ import { hasWebsiteDomain } from '../hasWebsiteDomain';
 describe('hasEmailAddress', () => {
   it('matches a whole primary or additional address, whatever the case', () => {
     expect(
-      hasEmailAddress(
-        { emails: { primaryEmail: 'BOB@acme.com', additionalEmails: [] } },
-        'bob@acme.com',
-      ),
+      hasEmailAddress({
+        record: {
+          emails: { primaryEmail: 'BOB@acme.com', additionalEmails: [] },
+        },
+        emailAddress: 'bob@acme.com',
+      }),
     ).toBe(true);
     expect(
-      hasEmailAddress(
-        {
+      hasEmailAddress({
+        record: {
           emails: {
             primaryEmail: 'robert@acme.com',
             additionalEmails: ['Bob@Acme.com'],
           },
         },
-        'bob@acme.com',
-      ),
+        emailAddress: 'bob@acme.com',
+      }),
     ).toBe(true);
   });
 
   it('rejects addresses that only contain the searched one', () => {
     expect(
-      hasEmailAddress(
-        {
+      hasEmailAddress({
+        record: {
           emails: {
             primaryEmail: 'xbob@acme.com',
             additionalEmails: ['bob@acme.com.br'],
           },
         },
-        'bob@acme.com',
-      ),
+        emailAddress: 'bob@acme.com',
+      }),
     ).toBe(false);
   });
 });
@@ -48,7 +50,10 @@ describe('hasWebsiteDomain', () => {
     ['https://acme.com.br', false],
   ])('%s is acme.com: %s', (url, expected) => {
     expect(
-      hasWebsiteDomain({ domainName: { primaryLinkUrl: url } }, 'acme.com'),
+      hasWebsiteDomain({
+        record: { domainName: { primaryLinkUrl: url } },
+        domain: 'acme.com',
+      }),
     ).toBe(expected);
   });
 

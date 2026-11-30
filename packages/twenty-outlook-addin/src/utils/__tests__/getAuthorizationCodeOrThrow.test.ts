@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { type OAuthDiscovery } from '../../types/OAuthDiscovery';
-import { getAuthorizationCode } from '../getAuthorizationCode';
+import { getAuthorizationCodeOrThrow } from '../getAuthorizationCodeOrThrow';
 import { parseAuthorizationResponse } from '../parseAuthorizationResponse';
 
 const discovery: OAuthDiscovery = {
@@ -13,13 +13,13 @@ const discovery: OAuthDiscovery = {
 };
 
 const getCode = (search: string) =>
-  getAuthorizationCode({
+  getAuthorizationCodeOrThrow({
     response: parseAuthorizationResponse(search),
     expectedState: 'expected-state',
     discovery,
   });
 
-describe('getAuthorizationCode', () => {
+describe('getAuthorizationCodeOrThrow', () => {
   it('returns the code when state and issuer match', () => {
     expect(
       getCode(

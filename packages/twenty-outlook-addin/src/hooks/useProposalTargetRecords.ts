@@ -16,15 +16,16 @@ export const useProposalTargetRecords = (proposal: ProposedToolCall) => {
     proposalRecordId: proposal.recordId,
   });
 
-  return useAsyncData(
-    isDefined(target) && isDefined(objectName)
-      ? JSON.stringify({ objectName, target })
-      : null,
-    async () => {
-      const objectMetadata = findObjectMetadata(
-        await fetchObjectMetadata(),
-        objectName ?? '',
-      );
+  return useAsyncData({
+    key:
+      isDefined(target) && isDefined(objectName)
+        ? JSON.stringify({ objectName, target })
+        : null,
+    load: async () => {
+      const objectMetadata = findObjectMetadata({
+        objectMetadataItems: await fetchObjectMetadata(),
+        objectName: objectName ?? '',
+      });
 
       if (!isDefined(objectMetadata) || !isDefined(target)) {
         throw new Error(i18n._('These records cannot be shown here.'));
@@ -32,5 +33,5 @@ export const useProposalTargetRecords = (proposal: ProposedToolCall) => {
 
       return fetchProposalTargetRecords({ objectMetadata, target });
     },
-  );
+  });
 };

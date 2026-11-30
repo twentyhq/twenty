@@ -7,14 +7,17 @@ import { findObjectMetadata } from './findObjectMetadata';
 import { isDisplayedField } from './isDisplayedField';
 
 // Related records are read only as far as their name: the page links to them instead
-const buildRelatedRecordSelection = (
-  objectMetadataItems: ObjectMetadata[],
-  targetObjectName: string,
-): string | null => {
-  const targetObjectMetadata = findObjectMetadata(
+const buildRelatedRecordSelection = ({
+  objectMetadataItems,
+  targetObjectName,
+}: {
+  objectMetadataItems: ObjectMetadata[];
+  targetObjectName: string;
+}): string | null => {
+  const targetObjectMetadata = findObjectMetadata({
     objectMetadataItems,
-    targetObjectName,
-  );
+    objectName: targetObjectName,
+  });
   const labelSelection = !isDefined(targetObjectMetadata)
     ? null
     : buildLabelSelection(targetObjectMetadata);
@@ -24,10 +27,13 @@ const buildRelatedRecordSelection = (
     : doNotTranslate(`{ id ${labelSelection} }`);
 };
 
-export const buildRecordSelection = (
-  objectMetadata: ObjectMetadata,
-  objectMetadataItems: ObjectMetadata[],
-): string => {
+export const buildRecordSelection = ({
+  objectMetadata,
+  objectMetadataItems,
+}: {
+  objectMetadata: ObjectMetadata;
+  objectMetadataItems: ObjectMetadata[];
+}): string => {
   const fieldSelections = objectMetadata.fieldsList
     .filter(isDisplayedField)
     .map((field) => {
@@ -39,10 +45,10 @@ export const buildRecordSelection = (
           : `${field.name} ${compositeSelection}`;
       }
 
-      const relatedSelection = buildRelatedRecordSelection(
+      const relatedSelection = buildRelatedRecordSelection({
         objectMetadataItems,
-        field.relation.targetObjectMetadata.nameSingular,
-      );
+        targetObjectName: field.relation.targetObjectMetadata.nameSingular,
+      });
 
       if (!isDefined(relatedSelection)) {
         return null;

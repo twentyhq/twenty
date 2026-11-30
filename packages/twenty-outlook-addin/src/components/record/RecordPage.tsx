@@ -26,9 +26,10 @@ export const RecordPage = ({
   frontendUrl,
   onOpenRecord,
 }: RecordPageProps) => {
-  const details = useAsyncData(`${target.objectName}/${target.recordId}`, () =>
-    fetchRecordDetails(target),
-  );
+  const details = useAsyncData({
+    key: `${target.objectName}/${target.recordId}`,
+    load: () => fetchRecordDetails(target),
+  });
 
   if (!isDefined(details) || details.status === 'loading') {
     return (

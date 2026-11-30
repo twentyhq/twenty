@@ -7,7 +7,7 @@ import { i18n } from '../shared/i18n';
 import { type CurrentWorkspace } from '../types/CurrentWorkspace';
 
 type TaskPaneHeaderProps = {
-  workspace: CurrentWorkspace;
+  workspace: Pick<CurrentWorkspace, 'name' | 'frontendUrl'>;
   onSignOut: () => void;
 };
 

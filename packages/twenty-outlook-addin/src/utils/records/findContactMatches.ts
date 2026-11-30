@@ -46,7 +46,7 @@ const queryRecords = async ({
   return data[connectionName].edges
     .map(({ node }) => node)
     .filter(isMatch)
-    .map((node) => toRecordSummary(objectMetadata, node));
+    .map((node) => toRecordSummary({ objectMetadata, record: node }));
 };
 
 export const findContactMatches = async (
@@ -59,8 +59,11 @@ export const findContactMatches = async (
   const people = await queryRecords({
     query: FIND_PEOPLE_BY_EMAIL_QUERY,
     connectionName: 'people',
-    objectMetadata: findObjectMetadata(objectMetadataItems, 'person'),
-    isMatch: (record) => hasEmailAddress(record, emailAddress),
+    objectMetadata: findObjectMetadata({
+      objectMetadataItems,
+      objectName: 'person',
+    }),
+    isMatch: (record) => hasEmailAddress({ record, emailAddress }),
     filter: {
       or: [
         { emails: { primaryEmail: { ilike: escapedAddress } } },
@@ -77,8 +80,11 @@ export const findContactMatches = async (
   const companies = await queryRecords({
     query: FIND_COMPANIES_BY_DOMAIN_QUERY,
     connectionName: 'companies',
-    objectMetadata: findObjectMetadata(objectMetadataItems, 'company'),
-    isMatch: (record) => hasWebsiteDomain(record, domain),
+    objectMetadata: findObjectMetadata({
+      objectMetadataItems,
+      objectName: 'company',
+    }),
+    isMatch: (record) => hasWebsiteDomain({ record, domain }),
     filter: {
       domainName: {
         primaryLinkUrl: { ilike: `%${escapeLikePattern(domain)}%` },

@@ -3,6 +3,5 @@ export type ProposalField = {
   label: string;
   value: string;
   rawValue: unknown;
-  // Cleared or left empty: shown explicitly, since approving still applies it
   isEmpty: boolean;
 };

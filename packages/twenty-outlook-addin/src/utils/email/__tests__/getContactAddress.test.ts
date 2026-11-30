@@ -2,7 +2,12 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { getContactAddress } from '../getContactAddress';
 
-const openEmail = (item: Record<string, unknown>) => {
+type OpenEmailFixture = {
+  from?: { displayName: string; emailAddress: string };
+  to?: { displayName: string; emailAddress: string }[];
+};
+
+const openEmail = (item: OpenEmailFixture) => {
   Object.assign(globalThis, {
     Office: {
       context: {

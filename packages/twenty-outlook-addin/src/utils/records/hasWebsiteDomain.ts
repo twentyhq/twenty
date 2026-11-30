@@ -4,10 +4,13 @@ import { isPlainObject } from 'twenty-shared/utils';
 import { getWebsiteHost } from './getWebsiteHost';
 
 // %acme.com% also matches notacme.com and acme.com.br, so the parsed host must be the domain itself
-export const hasWebsiteDomain = (
-  record: Record<string, unknown>,
-  domain: string,
-): boolean => {
+export const hasWebsiteDomain = ({
+  record,
+  domain,
+}: {
+  record: Record<string, unknown>;
+  domain: string;
+}): boolean => {
   const { domainName } = record;
 
   if (

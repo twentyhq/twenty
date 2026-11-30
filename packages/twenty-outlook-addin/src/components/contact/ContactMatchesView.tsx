@@ -26,9 +26,10 @@ export const ContactMatchesView = ({
   onAskAssistant,
 }: ContactMatchesViewProps) => {
   const { emailAddress } = contact;
-  const matches = useAsyncData(emailAddress, () =>
-    findContactMatches(emailAddress),
-  );
+  const matches = useAsyncData({
+    key: emailAddress,
+    load: () => findContactMatches(emailAddress),
+  });
 
   if (!isDefined(matches) || matches.status === 'loading') {
     return (

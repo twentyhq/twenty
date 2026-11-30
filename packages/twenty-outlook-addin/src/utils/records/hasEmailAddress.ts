@@ -2,10 +2,13 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { isPlainObject } from 'twenty-shared/utils';
 
 // The database filters are substring matches, so every result is checked for the exact address
-export const hasEmailAddress = (
-  record: Record<string, unknown>,
-  emailAddress: string,
-): boolean => {
+export const hasEmailAddress = ({
+  record,
+  emailAddress,
+}: {
+  record: Record<string, unknown>;
+  emailAddress: string;
+}): boolean => {
   const { emails } = record;
 
   if (!isPlainObject(emails)) {
