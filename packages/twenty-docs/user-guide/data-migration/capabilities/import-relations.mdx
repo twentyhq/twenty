@@ -43,12 +43,9 @@ Here, the Project is on the "one" side. Multiple records from different objects 
 <img src="/images/user-guide/fields/one-to-many-morph.png" style={{width:'100%'}}/>
 
 <Warning>
-**Import/Export limitation**: Relations that point to multiple object types (like Notes → People/Companies/Opportunities) are **not yet supported** in CSV import or export.
+**Import limitation**: Relations that point to multiple object types (like Notes → People/Companies/Opportunities) are **not yet supported** in CSV import. Only relations pointing to a single object type can be imported.
 
-- **Import**: Only one-to-many relations pointing to a single object type on each side can be imported
-- **Export**: On the "many" side, the linked record IDs are exported in one column per target object
-
-This is on our roadmap.
+Export does support them: on the "many" side, the linked record IDs are exported in one column per target object.
 </Warning>
 
 

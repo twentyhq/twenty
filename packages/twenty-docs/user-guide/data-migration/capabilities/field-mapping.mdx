@@ -27,7 +27,7 @@ For each column, you can:
 
 ## Field Type Compatibility
 
-Most field types available in the Data Model are supported for import. Files fields, Actor fields (such as **Created by**), relations that point to several object types, and the "many" side of a relation cannot be imported. For Rich Text fields, only the Markdown value is imported.
+Most field types available in the Data Model are supported for import. Files fields, Actor fields (such as **Created by**), relations that point to several object types, and one-to-many collection fields (such as **People** on a Company) cannot be imported. Many-to-one fields (such as **Company** on a Person) can be imported. For Rich Text fields, only the Markdown value is imported.
 
 You can also import `id` values to either assign a specific ID to new records or update existing ones.
 
