@@ -400,7 +400,6 @@ export class BillingWebhookInvoiceService {
       suspendedAt: new Date(),
     });
 
-    // Paying an overdue invoice of an active subscription emits no subscription event
     await this.billingWebhookSubscriptionService.syncWorkspaceActivation({
       workspaceId: workspace.id,
       stripeCustomerId: billingCustomer.stripeCustomerId,

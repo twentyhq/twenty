@@ -204,7 +204,6 @@ export class BillingSubscriptionService {
       { default_payment_method: stripePaymentMethodId },
     );
 
-    // Not gated on past_due/unpaid: an overdue invoice older than the latest one leaves the subscription active
     await this.stripeSubscriptionService.payOpenInvoices({
       stripeSubscriptionId: billingSubscription.stripeSubscriptionId,
       stripePaymentMethodId,

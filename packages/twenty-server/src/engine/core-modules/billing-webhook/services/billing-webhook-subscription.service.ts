@@ -410,8 +410,6 @@ export class BillingWebhookSubscriptionService {
     }
   }
 
-  // Stripe only marks a subscription unpaid when its latest invoice runs out of
-  // retries, so an older unpaid invoice is invisible in the subscription status
   private async findSubscriptionIdsWithExhaustedInvoice(
     liveSubscriptions: SubscriptionWithSchedule[],
   ): Promise<Set<string>> {
