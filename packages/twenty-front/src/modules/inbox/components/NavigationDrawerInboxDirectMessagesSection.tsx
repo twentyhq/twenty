@@ -20,6 +20,8 @@ type NavigationDrawerInboxDirectMessagesSectionProps = {
   onSelect: (threadId: string) => void;
   memberPicker: ReactNode;
   visibleItemLimit?: number | null;
+  hasMoreItemsToLoad?: boolean;
+  fetchMoreTrigger?: ReactNode;
 };
 
 export const NavigationDrawerInboxDirectMessagesSection = ({
@@ -28,6 +30,8 @@ export const NavigationDrawerInboxDirectMessagesSection = ({
   onSelect,
   memberPicker,
   visibleItemLimit,
+  hasMoreItemsToLoad = false,
+  fetchMoreTrigger,
 }: NavigationDrawerInboxDirectMessagesSectionProps) => {
   const { t } = useLingui();
   const isNavigationDrawerContentExpanded =
@@ -54,6 +58,7 @@ export const NavigationDrawerInboxDirectMessagesSection = ({
     } = getNavigationSectionVisibleItems({
       items: [...directMessages],
       visibleItemLimit,
+      hasMoreItemsToLoad,
     });
 
     return (
@@ -70,10 +75,12 @@ export const NavigationDrawerInboxDirectMessagesSection = ({
             hiddenItems={
               <StyledNavigationMenuSectionHiddenItems>
                 {hiddenDirectMessages.map(renderDirectMessage)}
+                {fetchMoreTrigger}
               </StyledNavigationMenuSectionHiddenItems>
             }
           />
         )}
+        {!hasHiddenItems && fetchMoreTrigger}
       </CollapsibleNavigationDrawerSection>
     );
   }

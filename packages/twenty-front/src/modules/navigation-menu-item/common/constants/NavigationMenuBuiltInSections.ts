@@ -38,7 +38,7 @@ export const NAVIGATION_MENU_BUILT_IN_SECTIONS = [
     color: 'blue',
     isAi: true,
     requiredPermissionFlag: PermissionFlagType.AI,
-    requiredFeatureFlag: FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
+    requiredFeatureFlags: [FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED],
   },
   {
     key: 'aiChatFavorites',
@@ -57,7 +57,7 @@ export const NAVIGATION_MENU_BUILT_IN_SECTIONS = [
     color: 'green',
     isAi: true,
     requiredPermissionFlag: PermissionFlagType.AI,
-    requiredFeatureFlag: FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
+    requiredFeatureFlags: [FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED],
   },
   {
     key: 'aiChatDirectMessages',
@@ -67,7 +67,10 @@ export const NAVIGATION_MENU_BUILT_IN_SECTIONS = [
     color: 'turquoise',
     isAi: true,
     requiredPermissionFlag: PermissionFlagType.AI,
-    requiredFeatureFlag: FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
+    requiredFeatureFlags: [
+      FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
+      FeatureFlagKey.IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED,
+    ],
   },
   {
     key: 'aiChatRecents',
