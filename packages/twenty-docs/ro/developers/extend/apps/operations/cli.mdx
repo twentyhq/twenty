@@ -36,7 +36,7 @@ Exemplele de mai jos folosesc `twenty`. Înlocuiți `twenty` cu `npx twenty@late
 | `local`         | Începeți, inspectați, opriți, actualizați și resetați mediul de dezvoltare locală      |
 | `doctor`        | Diagnosticați CLI-ul, SDK-ul aplicației și conexiunea la spațiul de lucru              |
 
-Fiecare comandă care comunică cu un spațiu de lucru acceptă `--remote \<name>` pentru a viza o conexiune salvată alta decât cea implicită și `--json` pentru ieșire structurată.
+Fiecare comandă care vorbește cu un spațiu de lucru acceptă `--remote \<name>` pentru a ținti o conexiune salvată alta decât cea implicită, și `--json` pentru ieșiri structurate (comenzi de streaming cum ar fi `app dev` și `app logs` utilizați în schimb `--format ndjson`).
 
 ## Conectarea la un spațiu de lucru
 
@@ -162,7 +162,7 @@ twenty app exec --pre-install
 twenty app exec --uninstall-hook
 ```
 
-Executarea funcțiilor necesită autentificare prin browser. Cheile API nu le pot executa.
+Funcțiile executate necesită permisiuni de conectare la browser și **Aplicații Spațiu de lucru** și **Fluxuri de lucru**. Cheile API nu le pot executa.
 
 ## Monitorizarea jurnalelor funcțiilor
 

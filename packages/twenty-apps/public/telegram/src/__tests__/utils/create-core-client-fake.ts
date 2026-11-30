@@ -21,6 +21,7 @@ type RequestRecord = {
   responseText?: { markdown: string | null };
   errorMessage?: string;
   feedback?: string;
+  deletedAt?: string;
 };
 
 type EqualityFilter = Record<string, { eq: string }>;
@@ -48,7 +49,7 @@ const REQUEST_FILTER_FIELDS = ['id', 'status', 'telegramUserId'] as const;
 
 type RequestFieldsFilter = Partial<
   Record<(typeof REQUEST_FILTER_FIELDS)[number], { eq: string }>
->;
+> & { deletedAt?: { is: 'NULL' } };
 
 const LINK_FILTER_FIELDS: (keyof LinkRecord)[] = [
   'id',
@@ -213,10 +214,14 @@ export const createCoreClientFake = ({
             mutation.updateTelegramAssistantRequests.__args;
           const claimed = state.requests.filter((request) => {
             if (!('and' in filter)) {
-              return REQUEST_FILTER_FIELDS.every(
-                (field) =>
-                  !isDefined(filter[field]) ||
-                  request[field] === filter[field].eq,
+              return (
+                (!isDefined(filter.deletedAt) ||
+                  !isDefined(request.deletedAt)) &&
+                REQUEST_FILTER_FIELDS.every(
+                  (field) =>
+                    !isDefined(filter[field]) ||
+                    request[field] === filter[field].eq,
+                )
               );
             }
 

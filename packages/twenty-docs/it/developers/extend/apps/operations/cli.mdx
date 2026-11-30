@@ -36,7 +36,7 @@ Gli esempi seguenti usano `twenty`. Sostituisci `twenty` con `npx twenty@latest`
 | `locale`         | Avviare, ispezionare, fermare, aggiornare e ripristinare un ambiente di sviluppo locale |
 | `doctor`         | Diagnostica la CLI, l'SDK dell'app e la connessione allo spazio di lavoro               |
 
-Ogni comando che comunica con uno spazio di lavoro accetta `--remote \<name>` per indirizzare una connessione salvata diversa da quella predefinita e `--json` per un output strutturato.
+Ogni comando che parla con un workspace accetta `--remote \<name>` per raggiungere una connessione salvata diversa da quella predefinita, e `--json` per l'output strutturato (i comandi di streaming come `app dev` e `app logs` usano `--format ndjson` invece).
 
 ## Connessione a uno spazio di lavoro
 
@@ -162,7 +162,7 @@ twenty app exec --pre-install
 twenty app exec --uninstall-hook
 ```
 
-L'esecuzione delle funzioni richiede l'accesso tramite browser. Le chiavi API non possono eseguirle.
+L'esecuzione delle funzioni richiede l'accesso al browser e i permessi **Workspace Apps** e **Workflows**. Le chiavi API non possono eseguirle.
 
 ## Monitoraggio dei log delle funzioni
 

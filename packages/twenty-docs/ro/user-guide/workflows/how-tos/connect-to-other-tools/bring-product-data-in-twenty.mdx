@@ -11,7 +11,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 2. **Code**: Interogați depozitul de date
 3. **Code** (opțional): Formatați datele ca tablou
 4. **Iterator**: Parcurgeți fiecare produs
-5. **Upsert Record**: Creați sau actualizați în Twenty
+5. **Creați sau actualizați înregistrarea**: Creați sau actualizați în douăzeci
 
 <img src="/images/user-guide/workflows/create_users_workflow.png" style={{width:'100%'}} />
 
@@ -150,20 +150,20 @@ Adăugați o acțiune **Iterator**:
 
 Aceasta parcurge fiecare produs din array.
 
-## Pasul 5: Efectuați upsert pentru fiecare înregistrare
+## Pasul 5: Creează sau actualizează fiecare înregistrare
 
-În interiorul iteratorului, adăugați o acțiune **Upsert Record**:
+În interiorul iteratorului, adăugați o acțiune **Creare sau Actualizare Înregistrare**:
 
-| Setare             | Valoare                                |
-| ------------------ | -------------------------------------- |
-| **Obiect**         | Obiectul dvs. Product personalizat     |
-| **Potrivire după** | ID extern sau SKU (identificator unic) |
-| **Nume**           | `{{iterator.item.name}}`               |
-| **SKU**            | `{{iterator.item.sku}}`                |
-| **Preț**           | `{{iterator.item.price}}`              |
+| Setare            | Valoare                                                                                           |
+| ----------------- | ------------------------------------------------------------------------------------------------- |
+| **Obiect**        | Obiectul dvs. Product personalizat                                                                |
+| **Câmpuri unice** | Arată câmpurile folosite pentru potrivire, cum ar fi ID extern sau SKU (câmpuri marcate ca unice) |
+| **Nume**          | `{{iterator.currentItem.name}}`                                                                   |
+| **SKU**           | `{{iterator.currentItem.sku}}`                                                                    |
+| **Preț**          | `{{iterator.currentItem.price}}`                                                                  |
 
 <Tip>
-Utilizați **Upsert** (actualizare sau creare) în loc să construiți ramuri separate pentru creare vs. actualizare. Se construiește mai rapid și este mai ușor de depanat.
+Utilizați **Creați sau actualizați înregistrarea** în loc să construiți ramuri separate pentru creare vs. actualizare. Se construiește mai rapid și este mai ușor de depanat.
 </Tip>
 
 ## Exemple de cazuri de utilizare
