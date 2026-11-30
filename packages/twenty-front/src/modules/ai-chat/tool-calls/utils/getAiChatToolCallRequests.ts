@@ -1,15 +1,15 @@
 import { isString } from '@sniptt/guards';
-import { getToolName, isToolUIPart } from 'ai';
+import { isToolUIPart } from 'ai';
 import {
   type ExtendedUIMessagePart,
-  PAUSING_TOOL_NAMES,
+  isPausingToolPart,
 } from 'twenty-shared/ai';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
 import { type AiChatToolCallRequest } from '@/ai-chat/tool-calls/types/AiChatToolCallRequest';
 import { parsePendingToolCall } from '@/ai-chat/tool-calls/utils/parsePendingToolCall';
 
-const toAiChatToolCallRequest = (
+const parseAiChatToolCallRequest = (
   part: ExtendedUIMessagePart,
 ): AiChatToolCallRequest | null => {
   const pendingToolCall = parsePendingToolCall(part);
@@ -24,7 +24,7 @@ const toAiChatToolCallRequest = (
 
   if (
     !isToolUIPart(part) ||
-    !PAUSING_TOOL_NAMES.has(getToolName(part)) ||
+    !isPausingToolPart(part) ||
     !isPlainObject(part.output) ||
     !isPlainObject(part.output.result) ||
     !isString(part.output.result.status) ||
@@ -39,7 +39,7 @@ const toAiChatToolCallRequest = (
 export const getAiChatToolCallRequests = (
   parts: ExtendedUIMessagePart[],
 ): AiChatToolCallRequest[] => {
-  const requests = parts.map(toAiChatToolCallRequest).filter(isDefined);
+  const requests = parts.map(parseAiChatToolCallRequest).filter(isDefined);
 
   return requests.some(({ status }) => status === 'pending') ? requests : [];
 };

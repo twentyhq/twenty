@@ -4,7 +4,6 @@ import { themeCssVariables } from 'twenty-ui/theme';
 
 import { AiChatPendingToolCallRequests } from '@/ai-chat/tool-calls/components/AiChatPendingToolCallRequests';
 import { useAiChatPendingToolCalls } from '@/ai-chat/tool-calls/hooks/useAiChatPendingToolCalls';
-import { useAiChatToolCallRequests } from '@/ai-chat/tool-calls/hooks/useAiChatToolCallRequests';
 
 const StyledInputStack = styled.div`
   display: flex;
@@ -34,7 +33,6 @@ type AiChatPendingAskGateProps = {
 export const AiChatPendingAskGate = ({
   children,
 }: AiChatPendingAskGateProps) => {
-  const toolCallRequests = useAiChatToolCallRequests();
   const pendingToolCalls = useAiChatPendingToolCalls();
   const hasPendingToolCalls = pendingToolCalls.length > 0;
   const isComposerShown = pendingToolCalls.every(
@@ -47,7 +45,7 @@ export const AiChatPendingAskGate = ({
     <StyledInputStack>
       {hasPendingToolCalls && (
         <StyledBlockingToolInset data-docked={isComposerShown || undefined}>
-          <AiChatPendingToolCallRequests toolCallRequests={toolCallRequests} />
+          <AiChatPendingToolCallRequests />
         </StyledBlockingToolInset>
       )}
       {isComposerShown && children}

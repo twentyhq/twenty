@@ -9,9 +9,10 @@ import { AiChatAnsweredToolCallRequest } from '@/ai-chat/tool-calls/components/A
 import { AiChatAskCard } from '@/ai-chat/tool-calls/components/AiChatAskCard';
 import { AiChatRecordApprovalDeck } from '@/ai-chat/tool-calls/components/AiChatRecordApprovalDeck';
 import { StyledAiChatAskCard } from '@/ai-chat/tool-calls/components/StyledAiChatAskCard';
+import { useAiChatPendingToolCalls } from '@/ai-chat/tool-calls/hooks/useAiChatPendingToolCalls';
+import { useAiChatToolCallRequests } from '@/ai-chat/tool-calls/hooks/useAiChatToolCallRequests';
 import { aiChatRecordApprovalAnsweringToolCallIdsFamilyState } from '@/ai-chat/tool-calls/states/aiChatRecordApprovalAnsweringToolCallIdsFamilyState';
 import { aiChatThreadHasQueuedToolCallFamilySelector } from '@/ai-chat/tool-calls/states/selectors/aiChatThreadHasQueuedToolCallFamilySelector';
-import { type AiChatToolCallRequest } from '@/ai-chat/tool-calls/types/AiChatToolCallRequest';
 import { getCurrentAiChatToolCallRequestIndex } from '@/ai-chat/tool-calls/utils/getCurrentAiChatToolCallRequestIndex';
 import { isAiChatPendingRecordApproval } from '@/ai-chat/tool-calls/utils/isAiChatPendingRecordApproval';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
@@ -36,23 +37,17 @@ const StyledBatchHint = styled.div`
   font-size: ${themeCssVariables.font.size.sm};
 `;
 
-type AiChatPendingToolCallRequestsProps = {
-  toolCallRequests: AiChatToolCallRequest[];
-};
-
 type RequestSelection = {
-  threadId: string | null;
   toolCallId: string | null;
   isAnsweredWhenPicked: boolean;
 };
 
-export const AiChatPendingToolCallRequests = ({
-  toolCallRequests,
-}: AiChatPendingToolCallRequestsProps) => {
+export const AiChatPendingToolCallRequests = () => {
   const { t } = useLingui();
   const { threadId } = useAiChatInstanceOrThrow();
+  const toolCallRequests = useAiChatToolCallRequests();
+  const pendingToolCalls = useAiChatPendingToolCalls();
   const [selection, setSelection] = useState<RequestSelection>({
-    threadId: null,
     toolCallId: null,
     isAnsweredWhenPicked: false,
   });
@@ -66,11 +61,6 @@ export const AiChatPendingToolCallRequests = ({
     { threadId },
   );
 
-  const pendingToolCalls = toolCallRequests.flatMap((toolCallRequest) =>
-    toolCallRequest.status === 'pending'
-      ? [toolCallRequest.pendingToolCall]
-      : [],
-  );
   const pendingRecordApprovals = pendingToolCalls.filter(
     isAiChatPendingRecordApproval,
   );
@@ -83,8 +73,8 @@ export const AiChatPendingToolCallRequests = ({
     pendingRecordApprovals.length === pendingToolCalls.length &&
     isAnsweredByRecordApprovalDeck &&
     (pendingToolCalls.length > 1 ||
-      pendingToolCalls.some(({ toolCallId }) =>
-        aiChatRecordApprovalAnsweringToolCallIds.includes(toolCallId),
+      aiChatRecordApprovalAnsweringToolCallIds.includes(
+        pendingToolCalls[0].toolCallId,
       ));
 
   if (isReviewingRecordApprovals) {
@@ -93,45 +83,40 @@ export const AiChatPendingToolCallRequests = ({
     );
   }
 
-  const isSelectionOfThread = selection.threadId === threadId;
   const currentIndex = getCurrentAiChatToolCallRequestIndex({
     toolCallRequests,
-    selectedToolCallId: isSelectionOfThread ? selection.toolCallId : null,
-    isSelectedRequestAnsweredWhenPicked:
-      isSelectionOfThread && selection.isAnsweredWhenPicked,
+    selectedToolCallId: selection.toolCallId,
+    isSelectedRequestAnsweredWhenPicked: selection.isAnsweredWhenPicked,
   });
   const requestCount = toolCallRequests.length;
   const requestNumber = currentIndex + 1;
 
   const selectRequest = (index: number) =>
     setSelection({
-      threadId,
       toolCallId: toolCallRequests[index].toolCallId,
       isAnsweredWhenPicked: toolCallRequests[index].status === 'answered',
     });
 
   const hasSeveralRequests = requestCount > 1;
   const isLastRequestOfQueuedBatch =
+    hasQueuedToolCall &&
     pendingToolCalls.length === 1 &&
-    toolCallRequests[currentIndex]?.status === 'pending' &&
-    hasQueuedToolCall;
+    toolCallRequests[currentIndex].status === 'pending';
 
   return (
     <StyledRequests>
-      {(hasSeveralRequests || isLastRequestOfQueuedBatch) && (
+      {hasSeveralRequests && (
         <StyledStepper>
-          {hasSeveralRequests && (
-            <CountPager
-              aria-label={t`Pending requests`}
-              index={currentIndex}
-              count={requestCount}
-              onIndexChange={selectRequest}
-              positionText={t`Request ${requestNumber} of ${requestCount}`}
-              positionPlacement="start"
-              previousLabel={t`Previous request`}
-              nextLabel={t`Next request`}
-            />
-          )}
+          <CountPager
+            aria-label={t`Pending requests`}
+            index={currentIndex}
+            count={requestCount}
+            onIndexChange={selectRequest}
+            positionText={t`Request ${requestNumber} of ${requestCount}`}
+            positionPlacement="start"
+            previousLabel={t`Previous request`}
+            nextLabel={t`Next request`}
+          />
           <StyledBatchHint>
             {isLastRequestOfQueuedBatch
               ? t`Approved requests run once this one is answered`

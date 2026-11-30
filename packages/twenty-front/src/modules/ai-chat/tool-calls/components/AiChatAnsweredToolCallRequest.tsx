@@ -1,5 +1,7 @@
 import { type DynamicToolUIPart, getToolName, type ToolUIPart } from 'ai';
 import {
+  ASK_QUESTION_TOOL_NAME,
+  ASK_QUESTIONS_TOOL_NAME,
   PROPOSE_TOOL_CALL_TOOL_NAME,
   REQUEST_FORM_TOOL_NAME,
 } from 'twenty-shared/ai';
@@ -16,6 +18,15 @@ export const AiChatAnsweredToolCallRequest = ({
   toolPart,
 }: AiChatAnsweredToolCallRequestProps) => {
   switch (getToolName(toolPart)) {
+    case ASK_QUESTION_TOOL_NAME:
+    case ASK_QUESTIONS_TOOL_NAME:
+      return (
+        <AiChatQuestionStatusRenderer
+          toolPart={toolPart}
+          isStreaming={false}
+          isInRequestStack
+        />
+      );
     case PROPOSE_TOOL_CALL_TOOL_NAME:
       return (
         <AiChatToolCallApprovalStatusRenderer
@@ -33,12 +44,6 @@ export const AiChatAnsweredToolCallRequest = ({
         />
       );
     default:
-      return (
-        <AiChatQuestionStatusRenderer
-          toolPart={toolPart}
-          isStreaming={false}
-          isInRequestStack
-        />
-      );
+      return null;
   }
 };

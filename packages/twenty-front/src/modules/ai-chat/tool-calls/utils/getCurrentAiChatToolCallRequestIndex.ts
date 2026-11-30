@@ -1,29 +1,21 @@
-import { isDefined } from 'twenty-shared/utils';
-
 import { type AiChatToolCallRequest } from '@/ai-chat/tool-calls/types/AiChatToolCallRequest';
-
-type AiChatToolCallRequestPosition = Pick<
-  AiChatToolCallRequest,
-  'status' | 'toolCallId'
->;
 
 export const getCurrentAiChatToolCallRequestIndex = ({
   toolCallRequests,
   selectedToolCallId,
   isSelectedRequestAnsweredWhenPicked,
 }: {
-  toolCallRequests: AiChatToolCallRequestPosition[];
+  toolCallRequests: Pick<AiChatToolCallRequest, 'status' | 'toolCallId'>[];
   selectedToolCallId: string | null;
   isSelectedRequestAnsweredWhenPicked: boolean;
 }): number => {
-  const isSelected = ({ toolCallId }: AiChatToolCallRequestPosition) =>
-    toolCallId === selectedToolCallId;
-  const selectedIndex = toolCallRequests.findIndex(isSelected);
-  const selectedRequest = toolCallRequests.find(isSelected);
+  const selectedIndex = toolCallRequests.findIndex(
+    ({ toolCallId }) => toolCallId === selectedToolCallId,
+  );
 
   if (
-    isDefined(selectedRequest) &&
-    (selectedRequest.status === 'pending' ||
+    selectedIndex >= 0 &&
+    (toolCallRequests[selectedIndex].status === 'pending' ||
       isSelectedRequestAnsweredWhenPicked)
   ) {
     return selectedIndex;
