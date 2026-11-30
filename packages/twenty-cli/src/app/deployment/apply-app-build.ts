@@ -40,6 +40,7 @@ export const applyAppBuild = async ({
   approvalSignal,
   beforeWrite,
   flushProgress,
+  shouldWaitForDeferredOperations = false,
 }: {
   build: ToolingBuild;
   appPath: string;
@@ -50,6 +51,7 @@ export const applyAppBuild = async ({
   approvalSignal?: AbortSignal;
   beforeWrite?: () => void;
   flushProgress?: () => Promise<void>;
+  shouldWaitForDeferredOperations?: boolean;
 }): Promise<AppApplyResult> => {
   const completedPhases: AppApplyPhase[] = ['build'];
   const upload: AppUploadProgress = {
@@ -230,17 +232,19 @@ export const applyAppBuild = async ({
       }),
     );
 
-  output.progress({
-    message: 'Waiting for the deferred operations to finish…',
-  });
+  if (shouldWaitForDeferredOperations) {
+    output.progress({
+      message: 'Waiting for the deferred operations to finish…',
+    });
 
-  await runPhase('deferredOperations', () =>
-    waitForAppDeferredOperations({
-      universalIdentifier: acknowledgedUniversalIdentifier,
-      target,
-      signal,
-    }),
-  );
+    await runPhase('deferredOperations', () =>
+      waitForAppDeferredOperations({
+        universalIdentifier: acknowledgedUniversalIdentifier,
+        target,
+        signal,
+      }),
+    );
+  }
 
   return {
     completedPhases,
