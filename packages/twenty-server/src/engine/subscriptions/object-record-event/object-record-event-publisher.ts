@@ -21,6 +21,7 @@ import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/typ
 import { type FlatFieldMetadataOptionMaps } from 'src/engine/metadata-modules/flat-field-metadata-option/types/flat-field-metadata-option-maps.type';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
+import { addQueryTimeFormulaValuesToEvents } from 'src/engine/metadata-modules/formula-field/utils/add-query-time-formula-values-to-events.util';
 import { RecordEventPermissionsReadService } from 'src/engine/permissions/record-event-permissions-read.service';
 import { EventStreamService } from 'src/engine/subscriptions/event-stream.service';
 import { SubscriptionService } from 'src/engine/subscriptions/subscription.service';
@@ -186,8 +187,21 @@ export class ObjectRecordEventPublisher {
         authContext: permissionsAuthContext,
         eventBatch: workspaceEventBatch,
       });
+    const subscriberWorkspaceAuthContext = this.findSubscriberAuthContext({
+      subscriberAuthContexts,
+      workspaceId: workspaceEventBatch.workspaceId,
+      userWorkspaceId,
+      applicationId: subscriberAuthContext.applicationId,
+    });
+    // Before matching, so a query filtering on a formula sees its value
+    const deliveredEvents = await this.addQueryTimeFormulaValuesAsSubscriber({
+      events: readableEvents,
+      objectMetadata: workspaceEventBatch.objectMetadata,
+      permissionsContext,
+      subscriberAuthContext: subscriberWorkspaceAuthContext,
+    });
 
-    for (const event of readableEvents) {
+    for (const event of deliveredEvents) {
       const { action } = parseEventNameOrThrow(workspaceEventBatch.name);
 
       const filteredEvent: ObjectRecordSubscriptionEvent = {
@@ -221,12 +235,7 @@ export class ObjectRecordEventPublisher {
             (matchedEvent) => matchedEvent.objectRecordEvent,
           ),
           workspaceId: workspaceEventBatch.workspaceId,
-          subscriberAuthContext: this.findSubscriberAuthContext({
-            subscriberAuthContexts,
-            workspaceId: workspaceEventBatch.workspaceId,
-            userWorkspaceId,
-            applicationId: subscriberAuthContext.applicationId,
-          }),
+          subscriberAuthContext: subscriberWorkspaceAuthContext,
           permissionsAuthContext,
         });
       } catch (error) {
@@ -248,6 +257,44 @@ export class ObjectRecordEventPublisher {
         eventStreamChannelId: streamChannelId,
         payload,
       });
+    }
+  }
+
+  private async addQueryTimeFormulaValuesAsSubscriber({
+    events,
+    objectMetadata,
+    permissionsContext: { flatFieldMetadataMaps },
+    subscriberAuthContext,
+  }: {
+    events: ObjectRecordEvent[];
+    objectMetadata: FlatObjectMetadata;
+    permissionsContext: StreamPermissionsContext;
+    subscriberAuthContext: Promise<WorkspaceAuthContext>;
+  }): Promise<ObjectRecordEvent[]> {
+    try {
+      const resolvedSubscriberAuthContext = await subscriberAuthContext;
+
+      return await this.workspaceOrmManager.executeInWorkspaceContext(
+        () =>
+          addQueryTimeFormulaValuesToEvents({
+            events,
+            repository: this.workspaceOrmManager.getRepository(
+              objectMetadata.nameSingular,
+            ),
+            flatObjectMetadata: objectMetadata,
+            flatFieldMetadataMaps,
+          }),
+        resolvedSubscriberAuthContext,
+      );
+    } catch (error) {
+      this.logger.warn(
+        `Failed to read query-time formulas for ${objectMetadata.nameSingular} subscription events, broadcasting without them: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+        error instanceof Error ? error.stack : undefined,
+      );
+
+      return events;
     }
   }
 

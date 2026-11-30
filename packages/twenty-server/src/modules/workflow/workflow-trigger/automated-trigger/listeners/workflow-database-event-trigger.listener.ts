@@ -22,6 +22,7 @@ import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-m
 import { buildFieldMapsFromFlatObjectMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/build-field-maps-from-flat-object-metadata.util';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { RecordEventPermissionsReadService } from 'src/engine/permissions/record-event-permissions-read.service';
+import { addQueryTimeFormulaValuesToEvents } from 'src/engine/metadata-modules/formula-field/utils/add-query-time-formula-values-to-events.util';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
@@ -157,6 +158,11 @@ export class WorkflowDatabaseEventTriggerListener {
       workspaceId,
     );
 
+    await this.enrichEventsWithQueryTimeFormulas({
+      payload,
+      flatObjectMetadata,
+      flatFieldMetadataMaps,
+    });
     await this.enrichRecordsWithRelations({
       records: payload.events.map((event) => event.properties.after),
       workspaceId,
@@ -179,6 +185,11 @@ export class WorkflowDatabaseEventTriggerListener {
       workspaceId,
     );
 
+    await this.enrichEventsWithQueryTimeFormulas({
+      payload,
+      flatObjectMetadata,
+      flatFieldMetadataMaps,
+    });
     await this.enrichRecordsWithRelations({
       records: payload.events.map((event) => event.properties.before),
       workspaceId,
@@ -237,6 +248,33 @@ export class WorkflowDatabaseEventTriggerListener {
       flatObjectMetadataMaps,
       flatFieldMetadataMaps,
     });
+  }
+
+  // Only the record as it is now: its previous formula values cannot be computed once it is written
+  private async enrichEventsWithQueryTimeFormulas<
+    TEvent extends ObjectRecordEvent,
+  >({
+    payload,
+    flatObjectMetadata,
+    flatFieldMetadataMaps,
+  }: {
+    payload: WorkspaceEventBatch<TEvent>;
+    flatObjectMetadata: FlatObjectMetadata;
+    flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
+  }) {
+    payload.events = await this.workspaceOrmManager.executeInWorkspaceContext(
+      () =>
+        addQueryTimeFormulaValuesToEvents({
+          events: payload.events,
+          repository:
+            this.workspaceOrmManager.getRepositoryWithoutPermissionChecks(
+              flatObjectMetadata.nameSingular,
+            ),
+          flatObjectMetadata,
+          flatFieldMetadataMaps,
+        }),
+      buildSystemAuthContext(payload.workspaceId),
+    );
   }
 
   private async enrichRecordsWithRelations({
