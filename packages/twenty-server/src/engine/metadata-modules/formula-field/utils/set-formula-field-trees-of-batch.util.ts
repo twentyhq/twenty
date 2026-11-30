@@ -1,8 +1,4 @@
-import {
-  getFieldMetadataFormulaTree,
-  isDefined,
-  isFormulaFieldMetadata,
-} from 'twenty-shared/utils';
+import { isDefined, isFormulaFieldMetadata } from 'twenty-shared/utils';
 
 import {
   type FormulaSourceUniversalFlatFieldMetadata,
@@ -84,13 +80,8 @@ export const setFormulaFieldTreesOfBatch = <
         },
       });
 
-      if (
-        !isDefined(
-          getFieldMetadataFormulaTree({
-            formula: compiledUniversalFlatFieldMetadata.formula,
-          }),
-        )
-      ) {
+      // The setter hands back the field it was given when it cannot compile it, tree included
+      if (compiledUniversalFlatFieldMetadata === universalFlatFieldMetadata) {
         stillUncompiledUniversalFlatFieldMetadatas.push(
           universalFlatFieldMetadata,
         );

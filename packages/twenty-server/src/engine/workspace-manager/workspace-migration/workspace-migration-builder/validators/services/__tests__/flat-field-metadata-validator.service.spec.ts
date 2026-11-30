@@ -62,40 +62,80 @@ const buildFeatureFlagsMap =
       {} as WorkspaceMigrationBuilderAdditionalCacheDataMaps['featureFlagsMap'],
     );
 
+const buildFlatFieldMetadataValidatorService = () =>
+  new FlatFieldMetadataValidatorService({
+    validateFlatFieldMetadataTypeSpecificities: () => [],
+  } as unknown as FlatFieldMetadataTypeValidatorService);
+
+const BUILD_ARGS = {
+  optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
+    ...createEmptyAllFlatEntityMaps(),
+    flatFieldMetadataMaps: TEXT_ONLY_FLAT_FIELD_METADATA_MAPS,
+    flatObjectMetadataMaps: FORMULA_FLAT_OBJECT_METADATA_MAPS_MOCK,
+  },
+  additionalCacheDataMaps: {
+    featureFlagsMap: buildFeatureFlagsMap(),
+    billingEntitlements: {},
+  },
+  workspaceId: v4(),
+  buildOptions: {
+    isSystemBuild: false,
+    applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
+    workspaceCustomApplicationUniversalIdentifier:
+      APPLICATION_UNIVERSAL_IDENTIFIER,
+    flatApplicationMaps: { byId: {}, idByUniversalIdentifier: {} },
+  },
+};
+
 const validateDoubledCountCreation = (
   finalFlatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>,
-) => {
-  const flatFieldMetadataTypeValidatorService = {
-    validateFlatFieldMetadataTypeSpecificities: () => [],
-  } as unknown as FlatFieldMetadataTypeValidatorService;
-
-  return new FlatFieldMetadataValidatorService(
-    flatFieldMetadataTypeValidatorService,
-  )
+) =>
+  buildFlatFieldMetadataValidatorService()
     .validateFlatFieldMetadataCreation({
+      ...BUILD_ARGS,
       flatEntityToValidate: doubledCount,
-      optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
-        ...createEmptyAllFlatEntityMaps(),
-        flatFieldMetadataMaps: TEXT_ONLY_FLAT_FIELD_METADATA_MAPS,
-        flatObjectMetadataMaps: FORMULA_FLAT_OBJECT_METADATA_MAPS_MOCK,
-      },
       finalFlatEntityMaps: finalFlatFieldMetadataMaps,
       remainingFlatEntityMapsToValidate: { byUniversalIdentifier: {} },
-      additionalCacheDataMaps: {
-        featureFlagsMap: buildFeatureFlagsMap(),
-        billingEntitlements: {},
-      },
-      workspaceId: v4(),
-      buildOptions: {
-        isSystemBuild: false,
-        applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
-        workspaceCustomApplicationUniversalIdentifier:
-          APPLICATION_UNIVERSAL_IDENTIFIER,
-        flatApplicationMaps: { byId: {}, idByUniversalIdentifier: {} },
+    })
+    .errors.map(({ message }) => message);
+
+const STOCK_VALUE_UNIVERSAL_IDENTIFIER = 'supplier-stock-value-uid';
+
+const stockValue =
+  FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK.byUniversalIdentifier[
+    STOCK_VALUE_UNIVERSAL_IDENTIFIER
+  ];
+
+if (!isDefined(stockValue)) {
+  throw new Error('Missing stockValue mock');
+}
+
+const stockValueReadingGadgetCount = setFormulaFieldTrees({
+  universalFlatFieldMetadata: {
+    ...stockValue,
+    formula: { expression: 'gadgetCount * 2 + count(gadgets)' },
+  },
+  universalFlatObjectMetadataMaps: FORMULA_FLAT_OBJECT_METADATA_MAPS_MOCK,
+  universalFlatFieldMetadataMaps: FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK,
+});
+
+const validateStockValueUpdate = (
+  finalFlatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>,
+) =>
+  buildFlatFieldMetadataValidatorService()
+    .validateFlatFieldMetadataUpdate({
+      ...BUILD_ARGS,
+      universalIdentifier: STOCK_VALUE_UNIVERSAL_IDENTIFIER,
+      flatEntityUpdate: { formula: stockValueReadingGadgetCount.formula },
+      finalFlatEntityMaps: {
+        ...finalFlatFieldMetadataMaps,
+        byUniversalIdentifier: {
+          ...finalFlatFieldMetadataMaps.byUniversalIdentifier,
+          [STOCK_VALUE_UNIVERSAL_IDENTIFIER]: stockValueReadingGadgetCount,
+        },
       },
     })
     .errors.map(({ message }) => message);
-};
 
 describe('FlatFieldMetadataValidatorService', () => {
   it('should let a new formula read a formula compiled again in the same build, before its update is validated', () => {
@@ -107,6 +147,18 @@ describe('FlatFieldMetadataValidatorService', () => {
   it('should refuse a new formula reading a formula that stays text', () => {
     expect(
       validateDoubledCountCreation(TEXT_ONLY_FLAT_FIELD_METADATA_MAPS),
+    ).toEqual([expect.stringContaining('Invalid formula: Unknown field')]);
+  });
+
+  it('should let an updated formula read a formula compiled again in the same build, whatever the update order', () => {
+    expect(
+      validateStockValueUpdate(FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK),
+    ).toEqual([]);
+  });
+
+  it('should refuse an updated formula reading a formula that stays text', () => {
+    expect(
+      validateStockValueUpdate(TEXT_ONLY_FLAT_FIELD_METADATA_MAPS),
     ).toEqual([expect.stringContaining('Invalid formula: Unknown field')]);
   });
 });
