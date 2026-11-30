@@ -22,8 +22,7 @@ const SEND_EMAIL_TOOL_FALLBACK_ENTRY: ToolIndexEntry = {
   category: 'ACTION',
 };
 const DATABASE_CRUD_TOOL_CATEGORY = 'DATABASE_CRUD';
-// Only create_one gets the inbox's record card. Updates need record ids the
-// planner is not given yet; deletes are never proposed.
+// Only create_one gets the inbox's record card; updates and deletes are never proposed.
 const RECORD_CREATE_TOOL_NAME_PREFIX = 'create_one_';
 const OBJECT_METADATA_PAGE_SIZE = 1000;
 const TOOL_INPUT_SCHEMA_FETCH_CONCURRENCY = 5;

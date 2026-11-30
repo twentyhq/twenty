@@ -141,6 +141,16 @@ describe('resolveFollowUpPlan', () => {
       },
     },
     {
+      case: 'an email only copies its recipients',
+      action: {
+        ...EMAIL_ACTION,
+        arguments: {
+          ...FOLLOW_UP_EMAIL_ARGUMENTS,
+          recipients: { to: ' ', cc: 'ana@customer.com' },
+        },
+      },
+    },
+    {
       case: 'an email has no recipient',
       action: {
         ...EMAIL_ACTION,

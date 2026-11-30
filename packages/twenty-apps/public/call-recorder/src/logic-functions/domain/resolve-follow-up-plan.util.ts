@@ -34,22 +34,13 @@ const collectStrings = (value: unknown): string[] => {
   return isDefined(record) ? Object.values(record).flatMap(collectStrings) : [];
 };
 
-const listEmailRecipients = (
-  actionArguments: Record<string, unknown>,
-): string[] => {
-  const recipients = asRecord(actionArguments.recipients);
-
-  return EMAIL_RECIPIENT_FIELD_NAMES.flatMap((fieldName) => {
-    const value = recipients?.[fieldName];
-
-    return isString(value)
-      ? value
-          .split(',')
-          .map((recipient) => recipient.trim().toLowerCase())
-          .filter(isNonEmptyString)
-      : [];
-  });
-};
+const splitEmailRecipients = (value: unknown): string[] =>
+  isString(value)
+    ? value
+        .split(',')
+        .map((recipient) => recipient.trim().toLowerCase())
+        .filter(isNonEmptyString)
+    : [];
 
 const hasOnlyKnownIds = ({
   actionArguments,
@@ -75,11 +66,14 @@ const hasOnlyKnownRecipients = ({
     return true;
   }
 
-  const recipients = listEmailRecipients(action.arguments);
+  const recipients = asRecord(action.arguments.recipients);
 
+  // The email composer refuses an email without a "to" recipient.
   return (
-    recipients.length > 0 &&
-    recipients.every((recipient) => knownEmails.has(recipient))
+    splitEmailRecipients(recipients?.to).length > 0 &&
+    EMAIL_RECIPIENT_FIELD_NAMES.flatMap((fieldName) =>
+      splitEmailRecipients(recipients?.[fieldName]),
+    ).every((recipient) => knownEmails.has(recipient))
   );
 };
 

@@ -90,6 +90,7 @@ describe('planCallRecordingFollowUps', () => {
       },
       droppedActionCount: 1,
     });
+    expect(runAgentMock).toHaveBeenCalledTimes(1);
     expect(runAgentMock).toHaveBeenCalledWith({
       agentUniversalIdentifier:
         CALL_RECORDING_FOLLOW_UP_PLANNER_AGENT_UNIVERSAL_IDENTIFIER,
