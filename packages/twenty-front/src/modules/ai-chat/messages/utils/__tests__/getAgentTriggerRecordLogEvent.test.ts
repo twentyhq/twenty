@@ -1,6 +1,19 @@
+import { isDefined } from 'twenty-shared/utils';
+
+import { AGENT_TRIGGER_RECORD_LOG_EVENTS } from '@/ai-chat/messages/constants/AgentTriggerRecordLogEvents';
 import { getAgentTriggerRecordLogEvent } from '@/ai-chat/messages/utils/getAgentTriggerRecordLogEvent';
+import { LOG_CONSOLE_RECORD_ACTIONS } from '@/log-console/constants/LogConsoleRecordActions';
 
 describe('getAgentTriggerRecordLogEvent', () => {
+  it('maps every action to an event the Log console knows', () => {
+    const unknownEvents = Object.values(AGENT_TRIGGER_RECORD_LOG_EVENTS).filter(
+      (event) =>
+        !isDefined(event) || !isDefined(LOG_CONSOLE_RECORD_ACTIONS[event]),
+    );
+
+    expect(unknownEvents).toEqual([]);
+  });
+
   it('maps a trigger action to its Log console event', () => {
     expect(
       getAgentTriggerRecordLogEvent({ eventAction: 'updated', hasDiff: true }),
