@@ -6,6 +6,7 @@ export type BrowsingContextFormField = {
 };
 
 export type BrowsingContextForm = {
+  id: string;
   label: string;
   fields: BrowsingContextFormField[];
   lastFocusedFieldName?: string;

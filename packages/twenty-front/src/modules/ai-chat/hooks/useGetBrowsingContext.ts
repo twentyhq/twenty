@@ -1,10 +1,9 @@
 import { t } from '@lingui/core/macro';
 import { useCallback } from 'react';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { type BrowsingContext } from '@/ai-chat/types/BrowsingContext';
 import { aiChatFormContextRegistrationsState } from '@/ai-chat/states/aiChatFormContextRegistrationsState';
-import { buildSettingsPageBrowsingContext } from '@/ai-chat/utils/buildSettingsPageBrowsingContext';
 import { getAiChatBrowsingContextType } from '@/ai-chat/utils/getAiChatBrowsingContextType';
 import { getAiChatContextStoreInstanceId } from '@/ai-chat/utils/getAiChatContextStoreInstanceId';
 import { readAiChatFormContexts } from '@/ai-chat/utils/readAiChatFormContexts';
@@ -25,35 +24,30 @@ import { getTabListInstanceIdFromPageLayoutId } from '@/page-layout/utils/getTab
 import { activeTabIdComponentState } from '@/ui/layout/tab-list/states/activeTabIdComponentState';
 import { useStore } from 'jotai';
 import { viewFromViewIdFamilySelector } from '@/views/states/selectors/viewFromViewIdFamilySelector';
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
-import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 export const useGetBrowsingContext = () => {
   const store = useStore();
-  const isCustomizableSidebarEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED,
-  );
 
   const getBrowsingContext = useCallback((): BrowsingContext | null => {
     const { pathname } = window.location;
 
     const isSidePanelOpened = store.get(isSidePanelOpenedState.atom);
-
-    if (isSettingsPath(pathname)) {
-      return buildSettingsPageBrowsingContext({
-        path: pathname,
-        forms: readAiChatFormContexts({
-          registrations: store.get(aiChatFormContextRegistrationsState.atom),
-          pathname,
-          isSidePanelOpened,
-        }),
-        isFormContextEnabled: isCustomizableSidebarEnabled,
-      });
-    }
-
     const currentSidePanelPage = store
       .get(sidePanelNavigationStackState.atom)
       .at(-1);
+
+    if (isSettingsPath(pathname)) {
+      const forms = readAiChatFormContexts({
+        registrations: store.get(aiChatFormContextRegistrationsState.atom),
+        pathname,
+        isSidePanelOpened,
+        currentSidePanelPage,
+      });
+
+      return isNonEmptyArray(forms)
+        ? { type: 'settingsPage', path: pathname, forms }
+        : { type: 'settingsPage', path: pathname };
+    }
 
     const instanceId = getAiChatContextStoreInstanceId({
       isOnAiChatPage: isCurrentPathAiChatPage(),
@@ -192,7 +186,7 @@ export const useGetBrowsingContext = () => {
     }
 
     return null;
-  }, [store, isCustomizableSidebarEnabled]);
+  }, [store]);
 
   return { getBrowsingContext };
 };

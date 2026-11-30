@@ -6,6 +6,7 @@ export type AiChatFormContextField = {
 };
 
 export type AiChatFormContext = {
+  id: string;
   label: string;
   fields: AiChatFormContextField[];
   lastFocusedFieldName?: string;

@@ -1,5 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
+import { useCallback } from 'react';
 import { FeatureFlagKey, FieldMetadataType } from 'twenty-shared/types';
 import { isFormulaFieldMetadataType } from 'twenty-shared/utils';
 import { Section } from 'twenty-ui/components/layout';
@@ -56,33 +57,30 @@ export const SettingsDataModelFieldFormulaSection = ({
     isFormulaFieldEnabled && isFormulaFieldMetadataType(fieldType);
   const isCurrencyFormula = fieldType === FieldMetadataType.CURRENCY;
 
+  const readFormulaFields = useCallback(() => {
+    if (!isFormulaEditable) {
+      return [];
+    }
+
+    const formulaFields = [
+      { name: 'formula' as const, label: t`Formula` },
+      ...(isCurrencyFormula
+        ? [{ name: 'formulaCurrencyCode' as const, label: t`Formula currency` }]
+        : []),
+    ];
+
+    return formulaFields.map(({ name, label }) => ({
+      name,
+      label,
+      value: getValues(name) ?? '',
+      isChanged: dirtyFields[name] === true,
+    }));
+  }, [isFormulaEditable, isCurrencyFormula, t, getValues, dirtyFields]);
+
   const { handleFieldFocus } = useRegisterAiChatFormContext({
     formId: `field-formula-${objectMetadataItem.id}-${existingFieldMetadataId ?? 'new'}`,
     label: t`Formula field`,
-    readFields: () => {
-      if (!isFormulaEditable) {
-        return [];
-      }
-
-      const formulaFields = [
-        { name: 'formula' as const, label: t`Formula` },
-        ...(isCurrencyFormula
-          ? [
-              {
-                name: 'formulaCurrencyCode' as const,
-                label: t`Formula currency`,
-              },
-            ]
-          : []),
-      ];
-
-      return formulaFields.map(({ name, label }) => ({
-        name,
-        label,
-        value: getValues(name) ?? '',
-        isChanged: dirtyFields[name] === true,
-      }));
-    },
+    readFields: readFormulaFields,
   });
 
   if (!isFormulaEditable) {

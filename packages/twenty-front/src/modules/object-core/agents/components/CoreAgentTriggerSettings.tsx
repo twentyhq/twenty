@@ -1,9 +1,9 @@
 import { useLingui } from '@lingui/react/macro';
 import { useStore } from 'jotai';
+import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
 import { useRegisterAiChatFormContext } from '@/ai-chat/hooks/useRegisterAiChatFormContext';
-
 import { CoreAgentTriggerForm } from '@/object-core/agents/components/CoreAgentTriggerForm';
 import { useCoreAgentDraft } from '@/object-core/agents/hooks/useCoreAgentDraft';
 import { useIsCoreAgentReadOnly } from '@/object-core/agents/hooks/useIsCoreAgentReadOnly';
@@ -34,36 +34,37 @@ export const CoreAgentTriggerSettings = ({
   const { t } = useLingui();
   const store = useStore();
 
+  const readTriggerFields = useCallback(() => {
+    const currentDraft =
+      store.get(coreAgentDraftFamilyState.atomFamily(agent.id)) ??
+      buildCoreAgentDraft(agent);
+    const condition = getCoreAgentTriggerCondition({
+      triggers: currentDraft.triggers,
+      triggerId,
+    });
+
+    if (!isDefined(condition)) {
+      return [];
+    }
+
+    const savedCondition =
+      getCoreAgentTriggerCondition({ triggers: agent.triggers, triggerId }) ??
+      '';
+
+    return [
+      {
+        name: 'condition',
+        label: t`Condition`,
+        value: condition,
+        isChanged: condition !== savedCondition,
+      },
+    ];
+  }, [store, agent, triggerId, t]);
+
   const { handleFieldFocus } = useRegisterAiChatFormContext({
     formId: `core-agent-trigger-${agent.id}-${triggerId}`,
     label: t`Agent trigger`,
-    readFields: () => {
-      const currentDraft =
-        store.get(coreAgentDraftFamilyState.atomFamily(agent.id)) ??
-        buildCoreAgentDraft(agent);
-      const condition = getCoreAgentTriggerCondition({
-        triggers: currentDraft.triggers,
-        triggerId,
-      });
-
-      if (!isDefined(condition)) {
-        return [];
-      }
-
-      return [
-        {
-          name: 'condition',
-          label: t`Condition`,
-          value: condition,
-          isChanged:
-            condition !==
-            (getCoreAgentTriggerCondition({
-              triggers: agent.triggers,
-              triggerId,
-            }) ?? ''),
-        },
-      ];
-    },
+    readFields: readTriggerFields,
   });
 
   const trigger = parseCoreAgentTriggers(draft.triggers).find(

@@ -1,6 +1,6 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
 import { Section } from 'twenty-ui/components/layout';
@@ -70,10 +70,8 @@ export const SettingsValidationRuleEditForm = ({
     setFormKey(validationRule.expression);
   }
 
-  const { handleFieldFocus } = useRegisterAiChatFormContext({
-    formId: `validation-rule-${validationRule.id}`,
-    label: t`Validation rule`,
-    readFields: () => [
+  const readValidationRuleFields = useCallback(
+    () => [
       {
         name: 'expression',
         label: t`Condition`,
@@ -87,6 +85,19 @@ export const SettingsValidationRuleEditForm = ({
         isChanged: isDefined(editedValues.message),
       },
     ],
+    [
+      t,
+      values.expression,
+      values.message,
+      editedValues.expression,
+      editedValues.message,
+    ],
+  );
+
+  const { handleFieldFocus } = useRegisterAiChatFormContext({
+    formId: `validation-rule-${validationRule.id}`,
+    label: t`Validation rule`,
+    readFields: readValidationRuleFields,
   });
 
   const handleChange = (nextValues: ValidationRuleFormValues) =>

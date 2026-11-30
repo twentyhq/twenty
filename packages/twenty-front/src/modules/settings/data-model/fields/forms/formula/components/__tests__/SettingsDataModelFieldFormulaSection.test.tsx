@@ -5,7 +5,8 @@ import { createStore, Provider } from 'jotai';
 import { type ReactNode } from 'react';
 import { FormProvider, useForm, type UseFormReturn } from 'react-hook-form';
 import { MemoryRouter } from 'react-router-dom';
-import { FieldMetadataType } from 'twenty-shared/types';
+import { FieldMetadataType, SidePanelPages } from 'twenty-shared/types';
+import { IconSparkles } from 'twenty-ui/icon';
 
 import { useGetBrowsingContext } from '@/ai-chat/hooks/useGetBrowsingContext';
 import { aiChatFormContextRegistrationsState } from '@/ai-chat/states/aiChatFormContextRegistrationsState';
@@ -15,6 +16,7 @@ import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { SettingsDataModelFieldFormulaSection } from '@/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection';
 import { type SettingsDataModelFieldFormulaFormValues } from '@/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaForm';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
+import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
 import {
   WorkspaceSurfaceContext,
   type WorkspaceSurfaceContextValue,
@@ -39,16 +41,21 @@ const SIDE_PANEL_SURFACE: WorkspaceSurfaceContextValue = {
   ownsRouteLocation: true,
 };
 
+const buildSidePanelPage = (page: SidePanelPages, pageId: string) => ({
+  page,
+  pageId,
+  pageTitle: '',
+  pageIcon: IconSparkles,
+});
+
 const companyObjectMetadataItem = getMockObjectMetadataItemOrThrow('company');
 
 type FormMethods = UseFormReturn<SettingsDataModelFieldFormulaFormValues>;
 
 const renderFormulaSection = ({
   surface = MAIN_SURFACE,
-  isCustomizableSidebarEnabled = true,
 }: {
   surface?: WorkspaceSurfaceContextValue;
-  isCustomizableSidebarEnabled?: boolean;
 } = {}) => {
   const store = createStore();
   const formRef: { current?: FormMethods } = {};
@@ -58,10 +65,6 @@ const renderFormulaSection = ({
     ...mockCurrentWorkspace,
     featureFlags: [
       { key: FeatureFlagKey.IS_FORMULA_FIELD_ENABLED, value: true },
-      {
-        key: FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED,
-        value: isCustomizableSidebarEnabled,
-      },
     ],
   });
   setTestObjectMetadataItemsInMetadataStore(
@@ -171,6 +174,7 @@ describe('SettingsDataModelFieldFormulaSection Ask AI form context', () => {
 
     expect(getForms()).toEqual([
       {
+        id: `field-formula-${companyObjectMetadataItem.id}-new`,
         label: 'Formula field',
         fields: [
           {
@@ -230,9 +234,25 @@ describe('SettingsDataModelFieldFormulaSection Ask AI form context', () => {
     const { getForms, store, typeUnsavedValue, unmountForm } =
       renderFormulaSection({ surface: SIDE_PANEL_SURFACE });
 
-    store.set(isSidePanelOpenedState.atom, true);
+    act(() => {
+      store.set(isSidePanelOpenedState.atom, true);
+    });
+    act(() => {
+      store.set(sidePanelNavigationStackState.atom, [
+        buildSidePanelPage(
+          SidePanelPages.RoutedPage,
+          SIDE_PANEL_SURFACE.instanceId,
+        ),
+      ]);
+    });
     typeUnsavedValue('formulaCurrencyCode', "'EUR'");
     focusEditor('Formula currency');
+
+    act(() => {
+      store.set(sidePanelNavigationStackState.atom, [
+        buildSidePanelPage(SidePanelPages.AskAI, 'ask-ai-page'),
+      ]);
+    });
     unmountForm();
 
     expect(getForms()?.[0]).toMatchObject({
@@ -245,23 +265,53 @@ describe('SettingsDataModelFieldFormulaSection Ask AI form context', () => {
       ]),
     });
 
-    store.set(isSidePanelOpenedState.atom, false);
-    store.set(
-      aiChatFormContextRegistrationsState.atom,
-      removeSidePanelAiChatFormContextRegistrations,
-    );
-    store.set(isSidePanelOpenedState.atom, true);
+    act(() => {
+      store.set(isSidePanelOpenedState.atom, false);
+    });
+    act(() => {
+      store.set(
+        aiChatFormContextRegistrationsState.atom,
+        removeSidePanelAiChatFormContextRegistrations,
+      );
+    });
+    act(() => {
+      store.set(isSidePanelOpenedState.atom, true);
+    });
 
     expect(getForms()).toBeUndefined();
   });
 
-  it('sends no form context when the customizable sidebar flag is off', () => {
-    const { getForms, typeUnsavedValue } = renderFormulaSection({
-      isCustomizableSidebarEnabled: false,
+  it('drops a side panel form once the panel moves to another page', () => {
+    const { getForms, store, typeUnsavedValue, unmountForm } =
+      renderFormulaSection({ surface: SIDE_PANEL_SURFACE });
+
+    act(() => {
+      store.set(isSidePanelOpenedState.atom, true);
+    });
+    act(() => {
+      store.set(sidePanelNavigationStackState.atom, [
+        buildSidePanelPage(
+          SidePanelPages.RoutedPage,
+          SIDE_PANEL_SURFACE.instanceId,
+        ),
+      ]);
+    });
+    typeUnsavedValue('formula', 'employees * 2 +');
+
+    act(() => {
+      store.set(sidePanelNavigationStackState.atom, [
+        buildSidePanelPage(SidePanelPages.ViewRecord, 'record-page'),
+      ]);
     });
 
-    typeUnsavedValue('formula', 'employees * 2 +');
-    focusEditor('Formula');
+    expect(getForms()).toBeUndefined();
+
+    unmountForm();
+    act(() => {
+      store.set(sidePanelNavigationStackState.atom, [
+        buildSidePanelPage(SidePanelPages.AskAI, 'ask-ai-page'),
+      ]);
+    });
 
     expect(getForms()).toBeUndefined();
   });

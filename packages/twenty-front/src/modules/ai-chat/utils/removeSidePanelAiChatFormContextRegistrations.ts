@@ -1,3 +1,5 @@
+import { isDefined } from 'twenty-shared/utils';
+
 import { type AiChatFormContextRegistration } from '@/ai-chat/types/AiChatFormContextRegistration';
 
 export const removeSidePanelAiChatFormContextRegistrations = (
@@ -5,6 +7,6 @@ export const removeSidePanelAiChatFormContextRegistrations = (
 ): Record<string, AiChatFormContextRegistration> =>
   Object.fromEntries(
     Object.entries(registrations).filter(
-      ([, registration]) => registration.surface !== 'side-panel',
+      ([, registration]) => !isDefined(registration.sidePanelPageId),
     ),
   );

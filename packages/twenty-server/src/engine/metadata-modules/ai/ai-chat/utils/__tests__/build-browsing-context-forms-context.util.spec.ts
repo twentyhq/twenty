@@ -1,6 +1,7 @@
 import { buildBrowsingContextFormsContext } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-browsing-context-forms-context.util';
 
 const currencyFormulaForm = {
+  id: 'field-formula-company-new',
   label: 'Formula field',
   fields: [
     {
@@ -23,7 +24,9 @@ describe('buildBrowsingContextFormsContext', () => {
   it('names each field and marks the last focused one', () => {
     const context = buildBrowsingContextFormsContext([currencyFormulaForm]);
 
-    expect(context).toContain('Form "Formula field":');
+    expect(context).toContain(
+      'Form "Formula field" (id "field-formula-company-new"):',
+    );
     expect(context).toContain(
       '- "Formula" ("formula", changed): "employees * 2 +"',
     );
@@ -35,6 +38,7 @@ describe('buildBrowsingContextFormsContext', () => {
   it('quotes values so they stay one escaped string', () => {
     const context = buildBrowsingContextFormsContext([
       {
+        id: 'validation-rule-1',
         label: 'Validation rule',
         fields: [
           {
@@ -63,6 +67,7 @@ describe('buildBrowsingContextFormsContext', () => {
   it('drops invalid fields and forms left without fields', () => {
     const context = buildBrowsingContextFormsContext([
       {
+        id: 'field-formula-company-new',
         label: 'Formula field',
         fields: [
           { name: 'formula', label: 'Formula', value: 42, isChanged: true },
@@ -84,7 +89,8 @@ describe('buildBrowsingContextFormsContext', () => {
     [],
     [null],
     [{ fields: currencyFormulaForm.fields }],
-    [{ label: 'Formula field', fields: 'formula' }],
+    [{ id: 'form', label: 'Formula field', fields: 'formula' }],
+    [{ label: 'Formula field', fields: currencyFormulaForm.fields }],
   ])('returns null for invalid forms %p', (forms) => {
     expect(buildBrowsingContextFormsContext(forms)).toBeNull();
   });
@@ -92,6 +98,7 @@ describe('buildBrowsingContextFormsContext', () => {
   it('caps value length', () => {
     const context = buildBrowsingContextFormsContext([
       {
+        id: 'validation-rule-1',
         label: 'Validation rule',
         fields: [
           {
@@ -110,6 +117,7 @@ describe('buildBrowsingContextFormsContext', () => {
 
   it('caps the number of forms, fields and the total length', () => {
     const buildForm = (index: number) => ({
+      id: `form-${index}`,
       label: `Form ${index}`,
       fields: Array.from({ length: 15 }, (_, fieldIndex) => ({
         name: `field${fieldIndex}`,
@@ -124,13 +132,14 @@ describe('buildBrowsingContextFormsContext', () => {
         Array.from({ length: 5 }, (_, index) => buildForm(index)),
       ) ?? '';
 
-    expect(context).toContain('Form "Form 2":');
-    expect(context).not.toContain('Form "Form 3":');
+    expect(context).toContain('Form "Form 2"');
+    expect(context).not.toContain('Form "Form 3"');
     expect(context).not.toContain('"field10"');
 
     const oversizedContext =
       buildBrowsingContextFormsContext([
         {
+          id: 'validation-rule-1',
           label: 'Validation rule',
           fields: Array.from({ length: 10 }, (_, fieldIndex) => ({
             name: `field${fieldIndex}`,
@@ -143,5 +152,6 @@ describe('buildBrowsingContextFormsContext', () => {
 
     expect(oversizedContext.length).toBeLessThan(6100);
     expect(oversizedContext).toContain('(remaining form values omitted)');
+    expect(oversizedContext).toContain('they mean the last focused field');
   });
 });
