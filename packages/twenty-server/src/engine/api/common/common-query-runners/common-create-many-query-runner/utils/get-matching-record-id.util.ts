@@ -17,10 +17,13 @@ import {
 const getTimestamp = (value: ConflictingFieldValue): number =>
   isDate(value) ? value.getTime() : Date.parse(String(value));
 
-const areConflictingFieldValuesEqual = (
-  existingValue: ConflictingFieldValue,
-  requestValue: ConflictingFieldValue,
-): boolean => {
+const areConflictingFieldValuesEqual = ({
+  existingValue,
+  requestValue,
+}: {
+  existingValue: ConflictingFieldValue;
+  requestValue: ConflictingFieldValue;
+}): boolean => {
   if (isDate(existingValue) || isDate(requestValue)) {
     return getTimestamp(existingValue) === getTimestamp(requestValue);
   }
@@ -61,7 +64,10 @@ export const getMatchingRecordId = (
 
           return (
             isDefined(existingFieldValue) &&
-            areConflictingFieldValuesEqual(existingFieldValue, value)
+            areConflictingFieldValuesEqual({
+              existingValue: existingFieldValue,
+              requestValue: value,
+            })
           );
         }),
       );
