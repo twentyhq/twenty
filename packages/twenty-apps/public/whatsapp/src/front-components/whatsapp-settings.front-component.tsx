@@ -7,6 +7,6 @@ export default defineFrontComponent({
   universalIdentifier: WHATSAPP_SETTINGS_FRONT_COMPONENT_UNIVERSAL_IDENTIFIER,
   name: 'whatsapp-settings',
   description:
-    'WhatsApp import, visibility, contact auto-creation and read status of the member connection.',
+    'WhatsApp import, visibility and contact auto-creation of the member connection.',
   component: WhatsappSettings,
 });
