@@ -1,7 +1,8 @@
 import { CONDITIONAL_AVAILABILITY_FILTER_VARIABLES } from '@/conditional-availability/filter-builder/constants/ConditionalAvailabilityFilterVariables';
 import { type ConditionalAvailabilityFilter } from '@/conditional-availability/filter-builder/types/ConditionalAvailabilityFilter';
+import { type ConditionalAvailabilityFilterField } from '@/conditional-availability/filter-builder/types/ConditionalAvailabilityFilterField';
 import { getConditionalAvailabilityFilterComparisonOperator } from '@/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterComparisonOperator';
-import { getConditionalAvailabilityFilterVariableOperators } from '@/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterVariableOperators';
+import { getConditionalAvailabilityFilterOperators } from '@/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterOperators';
 import { getConditionalAvailabilityFilterVariablePath } from '@/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterVariablePath';
 import { isConditionalAvailabilityFilterValueValid } from '@/conditional-availability/filter-builder/nodes-to-filters/utils/isConditionalAvailabilityFilterValueValid';
 import { CURRENT_WORKSPACE_MEMBER_SELECTABLE_ITEM_ID } from '@/object-record/object-filter-dropdown/constants/CurrentWorkspaceMemberSelectableItemId';
@@ -11,8 +12,10 @@ import { v4 } from 'uuid';
 
 export const convertConditionalAvailabilityComparisonNodeToFilter = ({
   node,
+  filterFields,
 }: {
   node: ConditionalEvaluationNode;
+  filterFields: ConditionalAvailabilityFilterField[];
 }): ConditionalAvailabilityFilter | null => {
   if (node.type !== 'COMPARISON') {
     return null;
@@ -67,8 +70,9 @@ export const convertConditionalAvailabilityComparisonNodeToFilter = ({
     return null;
   }
 
-  const operator = getConditionalAvailabilityFilterVariableOperators({
-    variable,
+  const operator = getConditionalAvailabilityFilterOperators({
+    filterFields,
+    filter: { variable, field },
   }).find(
     (candidateOperator) =>
       getConditionalAvailabilityFilterComparisonOperator({

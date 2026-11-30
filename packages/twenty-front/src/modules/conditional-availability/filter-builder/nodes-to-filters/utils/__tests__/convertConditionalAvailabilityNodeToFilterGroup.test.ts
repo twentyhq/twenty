@@ -72,7 +72,6 @@ const FILTER_FIELDS: ConditionalAvailabilityFilterField[] = [
     field: STAGE_FIELD,
     label: 'Stage',
     Icon: IconTag,
-    operators: ['is', 'isNot', 'isAnyOf', 'isNoneOf'],
     options: [],
   },
   {
@@ -81,7 +80,6 @@ const FILTER_FIELDS: ConditionalAvailabilityFilterField[] = [
     fieldType: FieldMetadataType.NUMBER,
     label: 'Employees',
     Icon: IconUsers,
-    operators: ['is', 'isNot', 'greaterThanOrEqual', 'lessThanOrEqual'],
     options: [],
   },
 ];

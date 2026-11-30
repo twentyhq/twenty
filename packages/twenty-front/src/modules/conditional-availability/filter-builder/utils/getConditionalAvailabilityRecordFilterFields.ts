@@ -1,5 +1,4 @@
 import { type ConditionalAvailabilityFilterField } from '@/conditional-availability/filter-builder/types/ConditionalAvailabilityFilterField';
-import { convertViewFilterOperandToConditionalAvailabilityFilterOperator } from '@/conditional-availability/filter-builder/utils/convertViewFilterOperandToConditionalAvailabilityFilterOperator';
 import { getConditionalAvailabilityWorkspaceMemberOptions } from '@/conditional-availability/filter-builder/utils/getConditionalAvailabilityWorkspaceMemberOptions';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { CURRENT_WORKSPACE_MEMBER_SELECTABLE_ITEM_ID } from '@/object-record/object-filter-dropdown/constants/CurrentWorkspaceMemberSelectableItemId';
@@ -10,11 +9,7 @@ import {
   FieldMetadataType,
   StandardObjectNameSingular,
 } from 'twenty-shared/types';
-import {
-  getFilterOperandsForFilterableFieldType,
-  getFilterTypeFromFieldType,
-  isDefined,
-} from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 import { type IconComponent } from 'twenty-ui/icon';
 import { RelationType } from '~/generated-metadata/graphql';
 
@@ -71,15 +66,6 @@ export const getConditionalAvailabilityRecordFilterFields = ({
         objectLabelSingular: objectMetadataItem.labelSingular,
         label: fieldMetadataItem.label,
         Icon: getIcon(fieldMetadataItem.icon),
-        operators: getFilterOperandsForFilterableFieldType({
-          filterType: getFilterTypeFromFieldType(fieldMetadataItem.type),
-        })
-          .map((viewFilterOperand) =>
-            convertViewFilterOperandToConditionalAvailabilityFilterOperator({
-              viewFilterOperand,
-            }),
-          )
-          .filter(isDefined),
         options: [],
       };
 
@@ -88,7 +74,6 @@ export const getConditionalAvailabilityRecordFilterFields = ({
           return [
             {
               ...filterField,
-              operators: [...filterField.operators, 'isAnyOf', 'isNoneOf'],
               options: (fieldMetadataItem.options ?? []).map((option) => ({
                 value: option.value,
                 label: option.label,
@@ -119,7 +104,6 @@ export const getConditionalAvailabilityRecordFilterFields = ({
                   workspaceMemberIdField.universalIdentifier ??
                   workspaceMemberIdField.id,
               },
-              operators: [...filterField.operators, 'isAnyOf', 'isNoneOf'],
               options: workspaceMemberOptions,
             },
           ];

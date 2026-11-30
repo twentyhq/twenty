@@ -18,7 +18,10 @@ export const convertConditionalAvailabilityNodeToFilterOrGroup = ({
   | ConditionalAvailabilityFilterGroup
   | null => {
   if (node.type !== 'GROUP') {
-    return convertConditionalAvailabilityComparisonNodeToFilter({ node });
+    return convertConditionalAvailabilityComparisonNodeToFilter({
+      node,
+      filterFields,
+    });
   }
 
   const { logicalOperator } = node;

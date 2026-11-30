@@ -61,7 +61,6 @@ describe('getConditionalAvailabilityRecordFilterFields', () => {
       },
       objectLabelSingular: opportunityObjectMetadataItem.labelSingular,
       label: 'Stage',
-      operators: ['is', 'isNot', 'isAnyOf', 'isNoneOf'],
     });
     expect(stageFilterField.options.map(({ value }) => value)).toContain('NEW');
   });
@@ -105,7 +104,6 @@ describe('getConditionalAvailabilityRecordFilterFields', () => {
         }),
       },
       objectLabelSingular: companyObjectMetadataItem.labelSingular,
-      operators: ['is', 'isNot', 'isAnyOf', 'isNoneOf'],
     });
     expect(
       accountOwnerFilterField.options.map(({ value, label }) => ({
@@ -119,24 +117,12 @@ describe('getConditionalAvailabilityRecordFilterFields', () => {
   });
 
   it.each([
-    {
-      name: 'name',
-      fieldType: FieldMetadataType.TEXT,
-      operators: ['is', 'isNot'],
-    },
-    {
-      name: 'employees',
-      fieldType: FieldMetadataType.NUMBER,
-      operators: ['is', 'isNot', 'greaterThanOrEqual', 'lessThanOrEqual'],
-    },
-    {
-      name: 'idealCustomerProfile',
-      fieldType: FieldMetadataType.BOOLEAN,
-      operators: ['is'],
-    },
+    { name: 'name', fieldType: FieldMetadataType.TEXT },
+    { name: 'employees', fieldType: FieldMetadataType.NUMBER },
+    { name: 'idealCustomerProfile', fieldType: FieldMetadataType.BOOLEAN },
   ])(
-    'should offer the $name field with the operators of its type',
-    ({ name, fieldType, operators }) => {
+    'should offer the $name field with its field type',
+    ({ name, fieldType }) => {
       const fieldUniversalIdentifier = getFieldUniversalIdentifierOrThrow({
         objectMetadataItem: companyObjectMetadataItem,
         name,
@@ -157,7 +143,6 @@ describe('getConditionalAvailabilityRecordFilterFields', () => {
             fieldUniversalIdentifier,
           },
           fieldType,
-          operators,
         }),
       );
     },
@@ -185,7 +170,6 @@ describe('getConditionalAvailabilityRecordFilterFields', () => {
           subFieldName: 'amountMicros',
         },
         fieldType: FieldMetadataType.CURRENCY,
-        operators: ['greaterThanOrEqual', 'lessThanOrEqual', 'is', 'isNot'],
       }),
     );
   });

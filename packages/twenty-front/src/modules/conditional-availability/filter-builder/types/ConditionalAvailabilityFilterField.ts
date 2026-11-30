@@ -1,4 +1,3 @@
-import { type ConditionalAvailabilityFilterOperator } from '@/conditional-availability/filter-builder/types/ConditionalAvailabilityFilterOperator';
 import { type ConditionalAvailabilityFilterVariable } from '@/conditional-availability/filter-builder/types/ConditionalAvailabilityFilterVariable';
 import { type ExpressionFieldNode } from 'twenty-shared/expression';
 import { type FieldMetadataType } from 'twenty-shared/types';
@@ -12,6 +11,5 @@ export type ConditionalAvailabilityFilterField = {
   objectLabelSingular?: string;
   label: string;
   Icon: IconComponent;
-  operators?: ConditionalAvailabilityFilterOperator[];
   options: SelectOption<string>[];
 };

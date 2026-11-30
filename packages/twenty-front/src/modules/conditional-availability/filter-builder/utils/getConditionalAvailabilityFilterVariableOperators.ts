@@ -14,11 +14,10 @@ export const getConditionalAvailabilityFilterVariableOperators = ({
     case 'currentRole':
       return ['isAnyOf', 'isNoneOf'];
     case 'currentWorkspaceMember':
+    case 'currentRecord':
       return ['is', 'isNot', 'isAnyOf', 'isNoneOf'];
     case 'device':
       return ['is'];
-    case 'currentRecord':
-      return ['is', 'isNot', 'greaterThanOrEqual', 'lessThanOrEqual'];
     default:
       return assertUnreachable(variable);
   }
