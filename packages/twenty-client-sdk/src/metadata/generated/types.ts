@@ -1217,6 +1217,9 @@ export default {
             "frontComponents": [
                 314
             ],
+            "functionsBaseUrl": [
+                4
+            ],
             "grantRoleId": [
                 578
             ],
@@ -1251,6 +1254,9 @@ export default {
                 4
             ],
             "packageJsonFileId": [
+                578
+            ],
+            "primaryPublicDomainId": [
                 578
             ],
             "requestedIframeMediaPermissions": [
@@ -9278,15 +9284,6 @@ export default {
                     ]
                 }
             ],
-            "runConnectionChecks": [
-                184,
-                {
-                    "applicationId": [
-                        578,
-                        "UUID!"
-                    ]
-                }
-            ],
             "runMyApplicationHealthCheck": [
                 84,
                 {
@@ -9422,6 +9419,19 @@ export default {
                     "input": [
                         531,
                         "SetAppKeyValueInput!"
+                    ]
+                }
+            ],
+            "setApplicationPrimaryPublicDomain": [
+                462,
+                {
+                    "applicationId": [
+                        4,
+                        "String!"
+                    ],
+                    "publicDomainId": [
+                        4,
+                        "String!"
                     ]
                 }
             ],
@@ -11960,6 +11970,15 @@ export default {
             ],
             "commandMenuItems": [
                 176
+            ],
+            "connectionChecks": [
+                184,
+                {
+                    "connectionProviderId": [
+                        578,
+                        "UUID!"
+                    ]
+                }
             ],
             "currentUser": [
                 682
