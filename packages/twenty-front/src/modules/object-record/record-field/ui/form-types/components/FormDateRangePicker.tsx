@@ -1,5 +1,6 @@
 import { FormDateFieldInput } from '@/object-record/record-field/ui/form-types/components/FormDateFieldInput';
 import { getDateRangeFilterValueFromDateFilterValue } from '@/object-record/object-filter-dropdown/utils/getDateRangeFilterValueFromDateFilterValue';
+import { applyDateRangeBoundChange } from '@/ui/input/components/internal/date/utils/applyDateRangeBoundChange';
 import { useUserTimezone } from '@/ui/input/components/internal/date/hooks/useUserTimezone';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
@@ -21,12 +22,14 @@ type FormDateRangePickerProps = {
   defaultValue?: string;
   onChange: (value: string) => void;
   readonly?: boolean;
+  timeZone?: string;
 };
 
 export const FormDateRangePicker = ({
   defaultValue,
   onChange,
   readonly,
+  timeZone,
 }: FormDateRangePickerProps) => {
   const { t } = useLingui();
   const { userTimezone } = useUserTimezone();
@@ -36,8 +39,15 @@ export const FormDateRangePicker = ({
 
   const dateRange = getDateRangeFilterValueFromDateFilterValue({
     value: defaultValue,
-    timeZone: userTimezone,
+    timeZone: timeZone ?? userTimezone,
   });
+
+  const remountBound = (bound: keyof DateRangeFilterValue) => {
+    setResetCountByBound((previousResetCountByBound) => ({
+      ...previousResetCountByBound,
+      [bound]: previousResetCountByBound[bound] + 1,
+    }));
+  };
 
   const handleBoundChange = ({
     bound,
@@ -47,30 +57,18 @@ export const FormDateRangePicker = ({
     date: string | null;
   }) => {
     if (!isDefined(date)) {
+      remountBound(bound);
       return;
     }
 
-    // The other bound follows rather than leaving a range that ends before it starts
-    const isCrossingOtherBound =
-      bound === 'start' ? date > dateRange.end : date < dateRange.start;
+    const { dateRange: nextDateRange, isCrossingOtherBound } =
+      applyDateRangeBoundChange({ dateRange, bound, date });
 
     if (isCrossingOtherBound) {
-      const otherBound = bound === 'start' ? 'end' : 'start';
-
-      // Form inputs keep their own draft: remount only the bound that moved without focus
-      setResetCountByBound((previousResetCountByBound) => ({
-        ...previousResetCountByBound,
-        [otherBound]: previousResetCountByBound[otherBound] + 1,
-      }));
+      remountBound(bound === 'start' ? 'end' : 'start');
     }
 
-    onChange(
-      stringifyDateRangeFilterValue(
-        isCrossingOtherBound
-          ? { start: date, end: date }
-          : { ...dateRange, [bound]: date },
-      ),
-    );
+    onChange(stringifyDateRangeFilterValue(nextDateRange));
   };
 
   return (

@@ -4,6 +4,7 @@ import { Temporal } from 'temporal-polyfill';
 import { useUpsertObjectFilterDropdownCurrentFilter } from '@/object-record/object-filter-dropdown/hooks/useUpsertObjectFilterDropdownCurrentFilter';
 import { fieldMetadataItemUsedInDropdownComponentSelector } from '@/object-record/object-filter-dropdown/states/fieldMetadataItemUsedInDropdownComponentSelector';
 import { objectFilterDropdownCurrentRecordFilterComponentState } from '@/object-record/object-filter-dropdown/states/objectFilterDropdownCurrentRecordFilterComponentState';
+import { convertDateTimeFilterValue } from '@/object-record/object-filter-dropdown/utils/convertDateTimeFilterValue';
 import { getDateRangeFilterValueFromDateFilterValue } from '@/object-record/object-filter-dropdown/utils/getDateRangeFilterValueFromDateFilterValue';
 import { selectedOperandInDropdownComponentState } from '@/object-record/object-filter-dropdown/states/selectedOperandInDropdownComponentState';
 import { useCreateEmptyRecordFilterFromFieldMetadataItem } from '@/object-record/record-filter/hooks/useCreateEmptyRecordFilterFromFieldMetadataItem';
@@ -108,6 +109,10 @@ export const useApplyObjectFilterDropdownOperand = () => {
           newRelativeDateFilter,
         );
       } else if (newOperand === RecordFilterOperand.IS_BETWEEN) {
+        if (isDefined(recordFilterToUpsert.rlsDynamicValue)) {
+          recordFilterToUpsert.rlsDynamicValue = null;
+        }
+
         recordFilterToUpsert.value = stringifyDateRangeFilterValue(
           getDateRangeFilterValueFromDateFilterValue({
             value: recordFilterToUpsert.value,
@@ -182,36 +187,4 @@ export const useApplyObjectFilterDropdownOperand = () => {
   return {
     applyObjectFilterDropdownOperand,
   };
-};
-
-const convertDateTimeFilterValue = (
-  currentValue: string,
-  targetOperand: RecordFilterOperand,
-  userTimezone: string,
-): string => {
-  const zonedDateToUse = Temporal.Now.zonedDateTimeISO(userTimezone);
-
-  if (targetOperand === RecordFilterOperand.IS) {
-    try {
-      const existingZoned = currentValue.includes(doNotTranslate('T'))
-        ? Temporal.Instant.from(currentValue).toZonedDateTimeISO(userTimezone)
-        : Temporal.PlainDate.from(currentValue).toZonedDateTime(userTimezone);
-
-      return existingZoned.toPlainDate().toString();
-    } catch {
-      return zonedDateToUse.toPlainDate().toString();
-    }
-  } else {
-    try {
-      const existingPlainDate = Temporal.PlainDate.from(currentValue);
-      const currentTime = zonedDateToUse.toPlainTime();
-      const zonedFromPlain = existingPlainDate.toZonedDateTime({
-        timeZone: userTimezone,
-        plainTime: currentTime,
-      });
-      return zonedFromPlain.toInstant().toString();
-    } catch {
-      return zonedDateToUse.toInstant().toString();
-    }
-  }
 };

@@ -3,6 +3,7 @@ import { DatePickerHeader } from '@/ui/input/components/internal/date/components
 import { DatePickerInput } from '@/ui/input/components/internal/date/components/DatePickerInput';
 import { DatePickerLoadingFallback } from '@/ui/input/components/internal/date/components/DatePickerLoadingFallback';
 import { StyledDatePickerContainer } from '@/ui/input/components/internal/date/components/StyledDatePickerContainer';
+import { applyDateRangeBoundChange } from '@/ui/input/components/internal/date/utils/applyDateRangeBoundChange';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
@@ -61,15 +62,7 @@ export const DateRangePicker = ({
       return;
     }
 
-    // The other bound follows rather than leaving a range that ends before it starts
-    const isCrossingOtherBound =
-      bound === 'start' ? date > dateRange.end : date < dateRange.start;
-
-    onChange(
-      isCrossingOtherBound
-        ? { start: date, end: date }
-        : { ...dateRange, [bound]: date },
-    );
+    onChange(applyDateRangeBoundChange({ dateRange, bound, date }).dateRange);
 
     if (bound === 'start') {
       setActiveBound('end');

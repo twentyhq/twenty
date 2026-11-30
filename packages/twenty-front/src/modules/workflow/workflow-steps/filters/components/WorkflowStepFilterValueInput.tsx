@@ -217,6 +217,7 @@ export const WorkflowStepFilterValueInput = ({
         defaultValue={stepFilter.value}
         onChange={handleValueChange}
         readonly={readonly}
+        timeZone={WORKFLOW_TIMEZONE}
       />
     );
   }
