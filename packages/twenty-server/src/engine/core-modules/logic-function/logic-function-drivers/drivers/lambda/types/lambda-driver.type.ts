@@ -5,7 +5,6 @@ import { type ApplicationDependencyFilesService } from 'src/engine/core-modules/
 import { type CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
 import { type CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
 import { type CacheStorageService } from 'src/engine/core-modules/cache-storage/services/cache-storage.service';
-import { type ExceptionHandlerService } from 'src/engine/core-modules/exception-handler/exception-handler.service';
 import { type LogicFunctionTranspileParams } from 'src/engine/core-modules/logic-function/logic-function-drivers/interfaces/logic-function-driver.interface';
 import { type LogicFunctionResourceService } from 'src/engine/core-modules/logic-function/logic-function-resource/logic-function-resource.service';
 import { type SdkClientArchiveService } from 'src/engine/core-modules/sdk-client/sdk-client-archive.service';
@@ -51,7 +50,6 @@ export type LambdaDriverOptions = LambdaConnectionOptions & {
   cacheStorageService: CacheStorageService;
   workspaceCacheService: WorkspaceCacheService;
   coreEntityCacheService: CoreEntityCacheService;
-  exceptionHandlerService: ExceptionHandlerService;
 };
 
 export type LambdaConnectionOptions = LambdaClientConfig & {

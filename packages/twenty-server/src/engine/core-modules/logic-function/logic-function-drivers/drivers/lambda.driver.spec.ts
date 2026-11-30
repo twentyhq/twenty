@@ -218,10 +218,6 @@ describe('LambdaDriver', () => {
       ).ApplicationDependencyFilesService.prototype,
       cacheStorageService,
       cacheLockService: new CacheLockService(cacheStorageService),
-      exceptionHandlerService: jest.createMockFromModule<
-        typeof import('src/engine/core-modules/exception-handler/exception-handler.service')
-      >('src/engine/core-modules/exception-handler/exception-handler.service')
-        .ExceptionHandlerService.prototype,
     });
   });
 

@@ -6,7 +6,6 @@ import {
   type CreateFunctionCommandInput,
   DeleteFunctionCommand,
   type GetFunctionCommandOutput,
-  ResourceConflictException,
   ResourceNotFoundException,
   TagResourceCommand,
   UpdateFunctionCodeCommand,
@@ -67,7 +66,7 @@ export class LambdaExecutorManagerService {
   constructor(
     private readonly options: Pick<
       LambdaDriverOptions,
-      'lambdaRole' | 'resourceTags' | 'exceptionHandlerService'
+      'lambdaRole' | 'resourceTags'
     >,
     private readonly awsClient: LambdaAwsClientService,
     private readonly layerManager: LambdaLayerManagerService,
@@ -111,21 +110,13 @@ export class LambdaExecutorManagerService {
   }
 
   async buildExecutor(context: ExecutorBuildContext): Promise<void> {
-    const { isUsable, lambdaExecutor } = await this.checkBuildStatus(context);
+    const { canSkip } = await this.checkBuildStatus(context);
 
-    if (!isUsable) {
-      await this.rebuildExecutor(context);
-
+    if (canSkip) {
       return;
     }
 
-    if (lambdaExecutor?.Configuration?.Runtime !== LOGIC_FUNCTION_RUNTIME) {
-      await this.moveExecutorRuntime(context.flatLogicFunction);
-    }
-  }
-
-  private async rebuildExecutor(context: ExecutorBuildContext): Promise<void> {
-    const lockKey = this.getBuildLockKey(context.flatLogicFunction);
+    const lockKey = `lambda-build:${getLambdaExecutorFunctionName(context.flatLogicFunction)}`;
 
     try {
       await this.cacheLockService.withLock(
@@ -136,10 +127,10 @@ export class LambdaExecutorManagerService {
           // see it. Without this, every queued waiter rebuilds again.
           const refreshedContext = await this.refreshBuildContext(context);
 
-          const { isUsable, lambdaExecutor } =
+          const { canSkip: canSkipAfterLock, lambdaExecutor } =
             await this.checkBuildStatus(refreshedContext);
 
-          if (isUsable) {
+          if (canSkipAfterLock) {
             return;
           }
 
@@ -166,11 +157,11 @@ export class LambdaExecutorManagerService {
 
       // Lock wait budget exhausted. If concurrent builds left the executor in
       // a usable state, proceed with the invocation instead of failing it.
-      const { isUsable } = await this.checkBuildStatus(
+      const { canSkip: isExecutorUsable } = await this.checkBuildStatus(
         await this.refreshBuildContext(context),
       );
 
-      if (!isUsable) {
+      if (!isExecutorUsable) {
         throw error;
       }
 
@@ -336,7 +327,7 @@ export class LambdaExecutorManagerService {
   }
 
   private async checkBuildStatus(context: ExecutorBuildContext): Promise<{
-    isUsable: boolean;
+    canSkip: boolean;
     lambdaExecutor: GetFunctionCommandOutput | undefined;
   }> {
     const { flatApplication } = context;
@@ -345,11 +336,14 @@ export class LambdaExecutorManagerService {
     );
 
     const isActive = lambdaExecutor?.Configuration?.State === 'Active';
+    const isOnCurrentRuntime =
+      lambdaExecutor?.Configuration?.Runtime === LOGIC_FUNCTION_RUNTIME;
 
     // A prebuilt function gets the current executor with its next bundle install.
-    const isUsable =
+    const canSkip =
       isDefined(lambdaExecutor) &&
       isActive &&
+      isOnCurrentRuntime &&
       (this.hasPrebuiltBundle(lambdaExecutor) ||
         (await this.isExecutorCodeCurrent(lambdaExecutor))) &&
       !flatApplication.isSdkLayerStale &&
@@ -358,63 +352,7 @@ export class LambdaExecutorManagerService {
         flatApplication,
       }));
 
-    return { isUsable, lambdaExecutor };
-  }
-
-  // Lambda keeps serving the previous runtime until an update succeeds, so a
-  // move that fails or finds the function busy is retried on a later run.
-  private async moveExecutorRuntime(
-    flatLogicFunction: ExecutableFlatLogicFunction,
-  ): Promise<void> {
-    const functionName = getLambdaExecutorFunctionName(flatLogicFunction);
-
-    try {
-      await this.cacheLockService.withLock(
-        async () => {
-          const lambdaClient = await this.awsClient.getLambdaClient();
-
-          await lambdaClient.send(
-            new UpdateFunctionConfigurationCommand({
-              FunctionName: functionName,
-              Runtime: LOGIC_FUNCTION_RUNTIME,
-            }),
-          );
-          await this.awsClient.waitFunctionUpdated(functionName);
-          await this.clearLambdaExecutorCache(flatLogicFunction);
-        },
-        this.getBuildLockKey(flatLogicFunction),
-        { ttl: BUILD_LOCK_TTL_MS, ms: 0, maxRetries: 1 },
-      );
-    } catch (error) {
-      if (
-        error instanceof CacheLockException &&
-        error.code === CacheLockExceptionCode.LOCK_ACQUISITION_TIMEOUT
-      ) {
-        return;
-      }
-
-      this.logger.warn(
-        `Function ${flatLogicFunction.id} stays on its previous runtime: ${error instanceof Error ? error.message : String(error)}`,
-      );
-
-      const isRetriedLater =
-        error instanceof ResourceConflictException ||
-        (error instanceof LogicFunctionException &&
-          error.code ===
-            LogicFunctionExceptionCode.LOGIC_FUNCTION_RATE_LIMITED);
-
-      if (!isRetriedLater) {
-        this.options.exceptionHandlerService.captureExceptions([error], {
-          workspace: { id: flatLogicFunction.workspaceId },
-        });
-      }
-    }
-  }
-
-  private getBuildLockKey(
-    flatLogicFunction: ExecutableFlatLogicFunction,
-  ): string {
-    return `lambda-build:${getLambdaExecutorFunctionName(flatLogicFunction)}`;
+    return { canSkip, lambdaExecutor };
   }
 
   private async ensureExecutor({
