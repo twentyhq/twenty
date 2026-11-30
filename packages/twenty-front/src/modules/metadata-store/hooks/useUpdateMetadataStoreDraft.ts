@@ -1,4 +1,6 @@
+import { LAZY_LOADED_METADATA_PARENT_KEYS } from '@/metadata-store/constants/LazyLoadedMetadataParentKeys';
 import { isMinimalMetadataReadyState } from '@/metadata-store/states/isMinimalMetadataReadyState';
+import { metadataStoreRelationLoadingState } from '@/metadata-store/states/metadataStoreRelationLoadingState';
 import {
   ALL_METADATA_ENTITY_KEYS,
   metadataStoreState,
@@ -6,7 +8,6 @@ import {
   type MetadataStoreItem,
 } from '@/metadata-store/states/metadataStoreState';
 import { type MetadataEntityTypeMap } from '@/metadata-store/types/MetadataEntityTypeMap';
-import { type MetadataStoreScope } from '@/metadata-store/types/MetadataStoreScope';
 import { getDraftOrCurrentMetadataItems } from '@/metadata-store/utils/getDraftOrCurrentMetadataItems';
 import { isMetadataStoreDraftConsistent } from '@/metadata-store/utils/isMetadataStoreDraftConsistent';
 import { useStore, type createStore } from 'jotai';
@@ -27,6 +28,10 @@ export const resetMetadataStore = (store: JotaiStore) => {
     store.set(metadataStoreState.atomFamily(key), EMPTY_ENTRY);
   }
 
+  for (const key of LAZY_LOADED_METADATA_PARENT_KEYS) {
+    store.set(metadataStoreRelationLoadingState.atomFamily(key), {});
+  }
+
   store.set(isMinimalMetadataReadyState.atom, false);
 };
 
@@ -40,7 +45,6 @@ const changeMetadataEntityAsUpToDate = (
     current: entry.draft,
     draft: [],
     status: 'up-to-date',
-    completeScopes: entry.completeScopes,
     currentCollectionHash:
       entry.draftCollectionHash ?? entry.currentCollectionHash,
     draftCollectionHash: undefined,
@@ -255,35 +259,6 @@ export const useUpdateMetadataStoreDraft = () => {
     [store],
   );
 
-  const updateCompleteScopeValues = useCallback(
-    ({
-      scope,
-      update,
-    }: {
-      scope: MetadataStoreScope;
-      update: (completeScopeValues: string[]) => string[];
-    }) => {
-      const entry = store.get(
-        metadataStoreState.atomFamily(scope.metadataEntityKey),
-      );
-      const completeScopeValues = entry.completeScopes?.[scope.field] ?? [];
-      const updatedCompleteScopeValues = update(completeScopeValues);
-
-      if (isDeeplyEqual(completeScopeValues, updatedCompleteScopeValues)) {
-        return;
-      }
-
-      store.set(metadataStoreState.atomFamily(scope.metadataEntityKey), {
-        ...entry,
-        completeScopes: {
-          ...entry.completeScopes,
-          [scope.field]: updatedCompleteScopeValues,
-        },
-      });
-    },
-    [store],
-  );
-
   const reset = useCallback(() => {
     resetMetadataStore(store);
   }, [store]);
@@ -294,7 +269,6 @@ export const useUpdateMetadataStoreDraft = () => {
     addToDraft,
     updateInDraft,
     removeFromDraft,
-    updateCompleteScopeValues,
     resetMetadataStore: reset,
   };
 };

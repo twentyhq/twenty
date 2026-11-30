@@ -1,9 +1,9 @@
+import { LAZY_LOADED_METADATA_RELATIONS } from '@/metadata-store/constants/LazyLoadedMetadataRelations';
+import { OBJECT_VIEWS_LOAD_RETRY_DELAY_IN_MS } from '@/metadata-store/constants/ObjectViewsLoadRetryDelayInMs';
 import { useLoadObjectViews } from '@/metadata-store/hooks/useLoadObjectViews';
-import { VIEWS_BY_OBJECT_METADATA_ID_SCOPE } from '@/metadata-store/constants/ViewsByObjectMetadataIdScope';
-import { metadataStoreCompleteScopeValuesFamilySelector } from '@/metadata-store/states/metadataStoreCompleteScopeValuesFamilySelector';
+import { useMetadataStoreRelationLoading } from '@/metadata-store/hooks/useMetadataStoreRelationLoading';
 import { metadataStoreStatusFamilySelector } from '@/metadata-store/states/metadataStoreStatusFamilySelector';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
-import { OBJECT_VIEWS_LOAD_RETRY_DELAY_IN_MS } from '@/metadata-store/constants/ObjectViewsLoadRetryDelayInMs';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useEffect, useState } from 'react';
 import { logError } from '~/utils/logError';
@@ -11,9 +11,8 @@ import { logError } from '~/utils/logError';
 export const useEnsureObjectViewsLoaded = (
   objectMetadataIds: (string | null | undefined)[],
 ) => {
-  const completeViewsObjectMetadataIds = useAtomFamilySelectorValue(
-    metadataStoreCompleteScopeValuesFamilySelector,
-    VIEWS_BY_OBJECT_METADATA_ID_SCOPE,
+  const { areRelationsLoaded } = useMetadataStoreRelationLoading(
+    'objectMetadataItems',
   );
   const viewsStatus = useAtomFamilySelectorValue(
     metadataStoreStatusFamilySelector,
@@ -22,19 +21,18 @@ export const useEnsureObjectViewsLoaded = (
   const { loadObjectViews } = useLoadObjectViews();
   const [failedLoadCount, setFailedLoadCount] = useState(0);
 
+  const objectMetadataIdsWithoutViews = [
+    ...new Set(objectMetadataIds.filter(isNonEmptyString)),
+  ].filter(
+    (objectMetadataId) =>
+      !areRelationsLoaded({
+        id: objectMetadataId,
+        relations: LAZY_LOADED_METADATA_RELATIONS.objectMetadataItems,
+      }),
+  );
+
   const objectMetadataIdsToLoadKey =
-    viewsStatus === 'up-to-date'
-      ? [
-          ...new Set(
-            objectMetadataIds
-              .filter(isNonEmptyString)
-              .filter(
-                (objectMetadataId) =>
-                  !completeViewsObjectMetadataIds.includes(objectMetadataId),
-              ),
-          ),
-        ].join(',')
-      : '';
+    viewsStatus === 'up-to-date' ? objectMetadataIdsWithoutViews.join(',') : '';
 
   useEffect(() => {
     if (!isNonEmptyString(objectMetadataIdsToLoadKey)) {
@@ -56,11 +54,9 @@ export const useEnsureObjectViewsLoaded = (
     return () => clearTimeout(retryTimeout);
   }, [objectMetadataIdsToLoadKey, loadObjectViews, failedLoadCount]);
 
-  const areObjectViewsLoaded = objectMetadataIds.every(
-    (objectMetadataId) =>
-      isNonEmptyString(objectMetadataId) &&
-      completeViewsObjectMetadataIds.includes(objectMetadataId),
-  );
+  const areObjectViewsLoaded =
+    objectMetadataIds.every(isNonEmptyString) &&
+    objectMetadataIdsWithoutViews.length === 0;
 
   return { areObjectViewsLoaded };
 };

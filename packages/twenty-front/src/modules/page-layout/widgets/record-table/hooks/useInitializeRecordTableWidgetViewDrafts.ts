@@ -1,3 +1,5 @@
+import { LAZY_LOADED_METADATA_RELATIONS } from '@/metadata-store/constants/LazyLoadedMetadataRelations';
+import { useMetadataStoreRelationLoading } from '@/metadata-store/hooks/useMetadataStoreRelationLoading';
 import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
 import { recordTableWidgetViewDraftComponentState } from '@/page-layout/states/recordTableWidgetViewDraftComponentState';
@@ -8,7 +10,6 @@ import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/h
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useEnsureObjectViewsLoaded } from '@/views/hooks/useEnsureObjectViewsLoaded';
-import { completeViewIdsSelector } from '@/views/states/selectors/completeViewIdsSelector';
 import { viewsSelector } from '@/views/states/selectors/viewsSelector';
 import { useStore } from 'jotai';
 import { useEffect } from 'react';
@@ -23,7 +24,8 @@ export const useInitializeRecordTableWidgetViewDrafts = () => {
   );
 
   const views = useAtomStateValue(viewsSelector);
-  const completeViewIds = useAtomStateValue(completeViewIdsSelector);
+  const { areRelationsLoaded: areViewRelationsLoaded } =
+    useMetadataStoreRelationLoading('views');
 
   useEnsureObjectViewsLoaded(
     getWidgetViewObjectMetadataIds({
@@ -54,7 +56,12 @@ export const useInitializeRecordTableWidgetViewDrafts = () => {
       buildMissingRecordTableWidgetViewDraftSnapshots({
         widgets: pageLayoutDraft.tabs.flatMap((tab) => tab.widgets),
         existingSnapshotsByWidgetId: store.get(recordTableWidgetViewDraftState),
-        views: views.filter((view) => completeViewIds.includes(view.id)),
+        views: views.filter((view) =>
+          areViewRelationsLoaded({
+            id: view.id,
+            relations: LAZY_LOADED_METADATA_RELATIONS.views,
+          }),
+        ),
       });
 
     if (Object.keys(missingSnapshotsByWidgetId).length === 0) {
@@ -74,7 +81,7 @@ export const useInitializeRecordTableWidgetViewDrafts = () => {
     isPageLayoutInEditMode,
     pageLayoutDraft,
     views,
-    completeViewIds,
+    areViewRelationsLoaded,
     recordTableWidgetViewDraftState,
     recordTableWidgetViewPersistedState,
     store,

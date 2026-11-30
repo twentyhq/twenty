@@ -1,12 +1,13 @@
 import { isCookieAuthActiveState } from '@/auth/states/isCookieAuthActiveState';
+import { LAZY_LOADED_METADATA_RELATIONS } from '@/metadata-store/constants/LazyLoadedMetadataRelations';
 import { OBJECT_VIEWS_LOAD_RETRY_DELAY_IN_MS } from '@/metadata-store/constants/ObjectViewsLoadRetryDelayInMs';
-import { VIEWS_BY_OBJECT_METADATA_ID_SCOPE } from '@/metadata-store/constants/ViewsByObjectMetadataIdScope';
 import { useReplaceViewsDraft } from '@/metadata-store/hooks/useReplaceViewsDraft';
 import { useUpdateMetadataStoreDraft } from '@/metadata-store/hooks/useUpdateMetadataStoreDraft';
-import { useUpdateViewsCompleteness } from '@/metadata-store/hooks/useUpdateViewsCompleteness';
+import { useUpdateMetadataStoreRelationLoading } from '@/metadata-store/hooks/useUpdateMetadataStoreRelationLoading';
+import { metadataStoreRelationLoadingState } from '@/metadata-store/states/metadataStoreRelationLoadingState';
 import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
+import { areMetadataRelationsLoaded } from '@/metadata-store/utils/areMetadataRelationsLoaded';
 import { getDraftOrCurrentMetadataItems } from '@/metadata-store/utils/getDraftOrCurrentMetadataItems';
-import { getMetadataStoreCompleteScopeValues } from '@/metadata-store/utils/getMetadataStoreCompleteScopeValues';
 import { replaceObjectViewsInStoredViews } from '@/metadata-store/utils/replaceObjectViewsInStoredViews';
 import { splitViewWithRelated } from '@/metadata-store/utils/splitViewWithRelated';
 import { useApolloClient } from '@apollo/client/react';
@@ -24,8 +25,22 @@ export const useLoadObjectViews = () => {
   const client = useApolloClient();
   const store = useStore();
   const { applyChanges } = useUpdateMetadataStoreDraft();
-  const { markObjectViewsAsComplete } = useUpdateViewsCompleteness();
+  const { markRelationsAsLoaded } = useUpdateMetadataStoreRelationLoading();
   const { replaceViewsDraft } = useReplaceViewsDraft();
+
+  const getObjectMetadataIdsWithLoadedViews = useCallback(() => {
+    const objectsRelationLoading = store.get(
+      metadataStoreRelationLoadingState.atomFamily('objectMetadataItems'),
+    );
+
+    return Object.keys(objectsRelationLoading).filter((objectMetadataId) =>
+      areMetadataRelationsLoaded({
+        relationLoading: objectsRelationLoading,
+        id: objectMetadataId,
+        relations: LAZY_LOADED_METADATA_RELATIONS.objectMetadataItems,
+      }),
+    );
+  }, [store]);
 
   const loadObjectViews = useCallback(
     (objectMetadataId: string): Promise<void> => {
@@ -78,9 +93,16 @@ export const useLoadObjectViews = () => {
             return;
           }
 
-          markObjectViewsAsComplete({
-            objectMetadataId,
-            viewIds: flatViews.map((flatView) => flatView.id),
+          markRelationsAsLoaded({
+            metadataEntityKey: 'views',
+            ids: flatViews.map((flatView) => flatView.id),
+            relations: LAZY_LOADED_METADATA_RELATIONS.views,
+          });
+
+          markRelationsAsLoaded({
+            metadataEntityKey: 'objectMetadataItems',
+            ids: [objectMetadataId],
+            relations: LAZY_LOADED_METADATA_RELATIONS.objectMetadataItems,
           });
         })
         .finally(() => {
@@ -93,7 +115,7 @@ export const useLoadObjectViews = () => {
 
       return load;
     },
-    [client, store, applyChanges, replaceViewsDraft, markObjectViewsAsComplete],
+    [client, store, applyChanges, replaceViewsDraft, markRelationsAsLoaded],
   );
 
   const reloadObjectViewsUntilLoaded = useCallback(
@@ -109,23 +131,17 @@ export const useLoadObjectViews = () => {
           await sleep(OBJECT_VIEWS_LOAD_RETRY_DELAY_IN_MS);
           shouldLoad =
             store.get(isCookieAuthActiveState.atom) &&
-            getMetadataStoreCompleteScopeValues({
-              store,
-              scope: VIEWS_BY_OBJECT_METADATA_ID_SCOPE,
-            }).includes(objectMetadataId);
+            getObjectMetadataIdsWithLoadedViews().includes(objectMetadataId);
         }
       }
     },
-    [store, loadObjectViews],
+    [store, loadObjectViews, getObjectMetadataIdsWithLoadedViews],
   );
 
   const reloadObjectViews = useCallback(async () => {
     const objectMetadataIdsToReload = [
       ...new Set([
-        ...getMetadataStoreCompleteScopeValues({
-          store,
-          scope: VIEWS_BY_OBJECT_METADATA_ID_SCOPE,
-        }),
+        ...getObjectMetadataIdsWithLoadedViews(),
         ...objectViewsLoadsInFlight.keys(),
       ]),
     ];
@@ -135,7 +151,7 @@ export const useLoadObjectViews = () => {
     await Promise.all(
       objectMetadataIdsToReload.map(reloadObjectViewsUntilLoaded),
     );
-  }, [store, reloadObjectViewsUntilLoaded]);
+  }, [getObjectMetadataIdsWithLoadedViews, reloadObjectViewsUntilLoaded]);
 
   return { loadObjectViews, reloadObjectViews };
 };
