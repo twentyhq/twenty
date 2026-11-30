@@ -52,7 +52,6 @@ export class AgentAppEventTriggerService {
       const runId = `appEvent.${occurrence.id}.${flatAgent.id}.${trigger.id}`;
       const claimKey = `agent-app-event-run:${workspaceId}:${runId}`;
 
-      // A retried emission of the same occurrence must not spend another run
       const hasClaimedOccurrence = await this.cacheStorage.setIfAbsent(
         claimKey,
         true,
