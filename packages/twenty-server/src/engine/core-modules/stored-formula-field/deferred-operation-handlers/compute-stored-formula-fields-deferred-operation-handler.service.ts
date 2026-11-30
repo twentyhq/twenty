@@ -66,5 +66,13 @@ export class ComputeStoredFormulaFieldsDeferredOperationHandlerService implement
         );
       }
     } while (isDefined(nextAfterRecordId));
+
+    await this.storedFormulaFieldComputationService.markRelatedRecordReadersDirty(
+      {
+        workspaceId,
+        objectMetadataId,
+        formulaFieldMetadataIds,
+      },
+    );
   }
 }

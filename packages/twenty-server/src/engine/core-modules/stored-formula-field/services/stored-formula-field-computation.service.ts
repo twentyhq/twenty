@@ -149,7 +149,7 @@ export class StoredFormulaFieldComputationService {
         });
       }
 
-      await this.markReadersOnOtherRecordsDirty({
+      await this.markRecordsLookingUpChangedRecordsDirty({
         workspaceId,
         flatObjectMetadata: resolvedColumnExpressions.flatObjectMetadata,
         changedFieldNamesByRecordId,
@@ -237,8 +237,60 @@ export class StoredFormulaFieldComputationService {
     }, buildSystemAuthContext(workspaceId));
   }
 
-  // The pass skips events, so the readers an update event would have marked are marked here
-  private async markReadersOnOtherRecordsDirty({
+  // Called once the whole object is computed: an aggregate reader marked per page would be written with partial values
+  async markRelatedRecordReadersDirty({
+    workspaceId,
+    objectMetadataId,
+    formulaFieldMetadataIds,
+  }: {
+    workspaceId: string;
+    objectMetadataId: string;
+    formulaFieldMetadataIds: string[];
+  }): Promise<void> {
+    await this.workspaceOrmManager.executeInWorkspaceContext(async () => {
+      const resolvedColumnExpressions = this.resolveColumnExpressions({
+        workspaceId,
+        objectMetadataId,
+        formulaFieldMetadataIds,
+      });
+
+      if (!isDefined(resolvedColumnExpressions)) {
+        return;
+      }
+
+      const { flatObjectMetadata, passes } = resolvedColumnExpressions;
+      const computedFieldNames = new Set(
+        passes.flatMap(({ columnExpressions }) =>
+          columnExpressions.map(({ fieldName }) => fieldName),
+        ),
+      );
+      const { flatObjectMetadataMaps, flatFieldMetadataMaps } =
+        getWorkspaceContext();
+      const { relatedRecordWatchPlansByObjectMetadataId } =
+        getStoredFormulaWatchPlans({
+          flatObjectMetadataMaps,
+          flatFieldMetadataMapsOrm: flatFieldMetadataMaps,
+        });
+      const relatedRecordWatchPlans = (
+        relatedRecordWatchPlansByObjectMetadataId[flatObjectMetadata.id] ?? []
+      ).filter(({ watchedFieldNames }) =>
+        [...watchedFieldNames].some((fieldName) =>
+          computedFieldNames.has(fieldName),
+        ),
+      );
+
+      for (const relatedRecordWatchPlan of relatedRecordWatchPlans) {
+        await this.markJoinColumnValuesDirty({
+          workspaceId,
+          flatObjectMetadata,
+          relatedRecordWatchPlan,
+        });
+      }
+    }, buildSystemAuthContext(workspaceId));
+  }
+
+  // The pass skips events, so the records looking up a changed record are marked here
+  private async markRecordsLookingUpChangedRecordsDirty({
     workspaceId,
     flatObjectMetadata,
     changedFieldNamesByRecordId,
@@ -249,90 +301,86 @@ export class StoredFormulaFieldComputationService {
   }): Promise<void> {
     const { flatObjectMetadataMaps, flatFieldMetadataMaps } =
       getWorkspaceContext();
-    const {
-      lookedUpRecordWatchPlansByObjectMetadataId,
-      relatedRecordWatchPlansByObjectMetadataId,
-    } = getStoredFormulaWatchPlans({
-      flatObjectMetadataMaps,
-      flatFieldMetadataMapsOrm: flatFieldMetadataMaps,
-    });
-    const findRecordIdsChangingWatchedFields = ({
-      watchedFieldNames,
-    }: StoredFormulaRecordWatchPlan): string[] =>
-      [...changedFieldNamesByRecordId]
-        .filter(([, changedFieldNames]) =>
-          [...changedFieldNames].some((fieldName) =>
-            watchedFieldNames.has(fieldName),
-          ),
-        )
-        .map(([recordId]) => recordId);
+    const { lookedUpRecordWatchPlansByObjectMetadataId } =
+      getStoredFormulaWatchPlans({
+        flatObjectMetadataMaps,
+        flatFieldMetadataMapsOrm: flatFieldMetadataMaps,
+      });
 
-    for (const lookedUpRecordWatchPlan of lookedUpRecordWatchPlansByObjectMetadataId[
-      flatObjectMetadata.id
-    ] ?? []) {
+    for (const {
+      objectMetadataId,
+      joinColumnName,
+      watchedFieldNames,
+    } of lookedUpRecordWatchPlansByObjectMetadataId[flatObjectMetadata.id] ??
+      []) {
       await this.markRecordsDirtyByJoinColumnValues({
         workspaceId,
-        objectMetadataId: lookedUpRecordWatchPlan.objectMetadataId,
-        joinColumnName: lookedUpRecordWatchPlan.joinColumnName,
-        joinColumnValues: findRecordIdsChangingWatchedFields(
-          lookedUpRecordWatchPlan,
-        ),
-      });
-    }
-
-    for (const relatedRecordWatchPlan of relatedRecordWatchPlansByObjectMetadataId[
-      flatObjectMetadata.id
-    ] ?? []) {
-      await this.storedFormulaFieldDirtyRecordService.markRecordsDirty({
-        workspaceId,
-        objectMetadataId: relatedRecordWatchPlan.objectMetadataId,
-        recordIds: await this.findJoinColumnValues({
-          flatObjectMetadata,
-          joinColumnName: relatedRecordWatchPlan.joinColumnName,
-          recordIds: findRecordIdsChangingWatchedFields(relatedRecordWatchPlan),
-        }),
+        objectMetadataId,
+        joinColumnName,
+        joinColumnValues: [...changedFieldNamesByRecordId]
+          .filter(([, changedFieldNames]) =>
+            [...changedFieldNames].some((fieldName) =>
+              watchedFieldNames.has(fieldName),
+            ),
+          )
+          .map(([recordId]) => recordId),
       });
     }
   }
 
-  private async findJoinColumnValues({
+  private async markJoinColumnValuesDirty({
+    workspaceId,
     flatObjectMetadata,
-    joinColumnName,
-    recordIds,
+    relatedRecordWatchPlan,
   }: {
+    workspaceId: string;
     flatObjectMetadata: FlatObjectMetadata;
-    joinColumnName: string;
-    recordIds: string[];
-  }): Promise<string[]> {
+    relatedRecordWatchPlan: StoredFormulaRecordWatchPlan;
+  }): Promise<void> {
     const recordRepository =
       this.workspaceOrmManager.getRepositoryWithoutPermissionChecks(
         flatObjectMetadata.nameSingular,
       );
-    const joinColumnValues = new Set<string>();
+    const joinColumn = quoteColumn(
+      COMPUTED_COLUMN_RECORD_ALIAS,
+      relatedRecordWatchPlan.joinColumnName,
+    );
+    let afterJoinColumnValue: string | undefined;
+    let joinColumnValues: string[] = [];
 
-    for (const recordIdsBatch of chunk(
-      recordIds,
-      STORED_FORMULA_FIELD_RECOMPUTE_BATCH_SIZE,
-    )) {
-      const rows = await recordRepository
+    do {
+      const joinColumnValuesQueryBuilder = recordRepository
         .createQueryBuilder(COMPUTED_COLUMN_RECORD_ALIAS)
         .withStoredColumnsOnly()
-        .select(
-          quoteColumn(COMPUTED_COLUMN_RECORD_ALIAS, joinColumnName),
-          'joinColumnValue',
-        )
-        .where(`${RECORD_ID_COLUMN} IN (:...recordIds)`, {
-          recordIds: recordIdsBatch,
-        })
-        .getRawMany<{ joinColumnValue: unknown }>();
+        .select(joinColumn, 'joinColumnValue')
+        .where(`${joinColumn} IS NOT NULL`)
+        .groupBy(joinColumn)
+        .orderBy(joinColumn, 'ASC')
+        .limit(STORED_FORMULA_FIELD_RECORDS_PER_RUN);
 
-      rows
+      if (isDefined(afterJoinColumnValue)) {
+        joinColumnValuesQueryBuilder.andWhere(
+          `${joinColumn} > :afterJoinColumnValue`,
+          { afterJoinColumnValue },
+        );
+      }
+
+      joinColumnValues = (
+        await joinColumnValuesQueryBuilder.getRawMany<{
+          joinColumnValue: unknown;
+        }>()
+      )
         .map(({ joinColumnValue }) => joinColumnValue)
-        .filter(isNonEmptyString)
-        .forEach((joinColumnValue) => joinColumnValues.add(joinColumnValue));
-    }
+        .filter(isNonEmptyString);
 
-    return [...joinColumnValues];
+      await this.storedFormulaFieldDirtyRecordService.markRecordsDirty({
+        workspaceId,
+        objectMetadataId: relatedRecordWatchPlan.objectMetadataId,
+        recordIds: joinColumnValues,
+      });
+
+      afterJoinColumnValue = joinColumnValues[joinColumnValues.length - 1];
+    } while (joinColumnValues.length === STORED_FORMULA_FIELD_RECORDS_PER_RUN);
   }
 
   private resolveColumnExpressions({

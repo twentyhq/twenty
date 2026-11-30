@@ -72,7 +72,7 @@ describe('buildStoredFormulaColumnExpressions', () => {
     ]);
   });
 
-  it('should compute only the requested formulas, in one pass when they do not read each other', () => {
+  it('should compute a requested formula alone when no stored formula of the record reads it', () => {
     expect(buildSupplierPasses(['supplier-doubled-count'])).toEqual([
       ['doubledCount'],
     ]);
