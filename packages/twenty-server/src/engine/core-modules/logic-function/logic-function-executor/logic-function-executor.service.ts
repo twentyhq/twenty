@@ -637,8 +637,11 @@ export class LogicFunctionExecutorService {
     const allowedOutboundHosts = buildAllowedOutboundHosts({
       declaredAllowedOutboundHosts: flatApplication.allowedOutboundHosts,
       twentyUrls: [serverUrl, internalServerUrl, functionsBaseUrl],
+      // File downloads redirect to presigned URLs and uploads go straight to them.
       twentyHostnames: [
-        await this.getPresignedStorageHostname(flatApplication),
+        await this.fileStorageDriverFactory
+          .getCurrentDriver()
+          .getPresignedUrlHostname(),
       ],
     });
 
@@ -714,19 +717,6 @@ export class LogicFunctionExecutorService {
       workspace: { id: workspaceId, subdomain: workspace.subdomain },
       flatApplication,
     });
-  }
-
-  // File downloads redirect to presigned URLs and uploads go straight to them.
-  private async getPresignedStorageHostname(
-    flatApplication: FlatApplication,
-  ): Promise<string | null> {
-    if (!isDefined(flatApplication.allowedOutboundHosts)) {
-      return null;
-    }
-
-    return this.fileStorageDriverFactory
-      .getCurrentDriver()
-      .getPresignedUrlHostname();
   }
 
   private async publishLogicFunctionLogsToCli({
