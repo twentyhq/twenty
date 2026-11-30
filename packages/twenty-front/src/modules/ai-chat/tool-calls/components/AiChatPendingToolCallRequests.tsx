@@ -2,7 +2,6 @@ import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThr
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
-import { isDefined } from 'twenty-shared/utils';
 import { CountPager } from 'twenty-ui/components/navigation';
 import { themeCssVariables } from 'twenty-ui/theme';
 
@@ -104,31 +103,35 @@ export const AiChatPendingToolCallRequests = ({
       ),
     });
 
-  const batchHint =
-    requestCount > 1
-      ? t`Nothing runs until every request is answered`
-      : queuedToolCallCount > 0
-        ? t`Approved requests run once this one is answered`
-        : null;
+  const hasSeveralRequests = requestCount > 1;
+  const isLastRequestOfQueuedBatch =
+    !hasSeveralRequests && queuedToolCallCount > 0;
 
   return (
     <StyledRequests>
-      {(requestCount > 1 || isDefined(batchHint)) && (
+      {(hasSeveralRequests || isLastRequestOfQueuedBatch) && (
         <StyledStepper>
-          {requestCount > 1 && (
-            <CountPager
-              aria-label={t`Pending requests`}
-              index={currentIndex}
-              count={requestCount}
-              onIndexChange={selectRequest}
-              positionText={t`Request ${requestNumber} of ${requestCount}`}
-              positionPlacement="start"
-              previousLabel={t`Previous request`}
-              nextLabel={t`Next request`}
-            />
+          {hasSeveralRequests && (
+            <>
+              <CountPager
+                aria-label={t`Pending requests`}
+                index={currentIndex}
+                count={requestCount}
+                onIndexChange={selectRequest}
+                positionText={t`Request ${requestNumber} of ${requestCount}`}
+                positionPlacement="start"
+                previousLabel={t`Previous request`}
+                nextLabel={t`Next request`}
+              />
+              <StyledBatchHint>
+                {t`Nothing runs until every request is answered`}
+              </StyledBatchHint>
+            </>
           )}
-          {isDefined(batchHint) && (
-            <StyledBatchHint>{batchHint}</StyledBatchHint>
+          {isLastRequestOfQueuedBatch && (
+            <StyledBatchHint>
+              {t`Approved requests run once this one is answered`}
+            </StyledBatchHint>
           )}
         </StyledStepper>
       )}

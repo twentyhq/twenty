@@ -39,7 +39,6 @@ export class AgentChatReplyExecutionPolicyService {
     userWorkspaceId: string;
     messageId?: string;
   }): Promise<boolean> {
-    // a turn without a member message, such as the agent resuming after an answer, has nothing to weigh
     if (!isDefined(messageId)) {
       return true;
     }

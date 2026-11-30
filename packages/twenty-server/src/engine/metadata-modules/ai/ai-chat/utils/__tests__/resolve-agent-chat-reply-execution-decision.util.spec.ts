@@ -6,7 +6,6 @@ import { resolveAgentChatReplyExecutionDecision } from 'src/engine/metadata-modu
 const DEFAULT_REPLY_CONTEXT = {
   isAssistantMentioned: false,
   isDirectAssistantChat: false,
-  isStructuredRequestContinuation: false,
 };
 
 const DEFAULT_EXECUTION = {
@@ -97,42 +96,5 @@ describe('resolveAgentChatReplyExecutionDecision', () => {
         isAssistantParticipant: false,
       }),
     ).toBe(AgentChatReplyExecutionDecision.SKIP);
-  });
-
-  it.each([
-    {
-      mode: AiChatAssistantMode.MENTION_ONLY,
-      expected: AgentChatReplyExecutionDecision.EXECUTE,
-    },
-    {
-      mode: AiChatAssistantMode.NEVER,
-      expected: AgentChatReplyExecutionDecision.SKIP,
-    },
-  ])('checks structured continuation against $mode', ({ mode, expected }) => {
-    expect(
-      resolveAgentChatReplyExecutionDecision({
-        ...DEFAULT_EXECUTION,
-        mode,
-        isAssistantParticipant: false,
-        context: {
-          ...DEFAULT_REPLY_CONTEXT,
-          isStructuredRequestContinuation: true,
-        },
-      }),
-    ).toBe(expected);
-  });
-
-  it('allows a structured continuation to use the current assistant-chat exemption', () => {
-    expect(
-      resolveAgentChatReplyExecutionDecision({
-        ...DEFAULT_EXECUTION,
-        mode: AiChatAssistantMode.NEVER,
-        audience: AgentChatAudience.ASSISTANT_CHAT,
-        context: {
-          ...DEFAULT_REPLY_CONTEXT,
-          isStructuredRequestContinuation: true,
-        },
-      }),
-    ).toBe(AgentChatReplyExecutionDecision.EXECUTE);
   });
 });

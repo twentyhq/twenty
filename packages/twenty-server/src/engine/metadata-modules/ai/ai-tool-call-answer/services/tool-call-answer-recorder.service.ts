@@ -63,7 +63,6 @@ export class ToolCallAnswerRecorderService {
     );
   }
 
-  // only a still-queued call is claimed, so a batch run twice never runs a call twice
   async claimQueuedToolCall({
     partId,
     toolOutput,

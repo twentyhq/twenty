@@ -102,8 +102,6 @@ export class AgentChatActorService {
     return { message, sender };
   }
 
-  // a turn without a message of its own, such as the one an answer resumes the agent in, is sent
-  // by the member who started it; an opening turn has none and falls back to the thread owner
   private async findTurnStarter({
     workspaceId,
     threadId,

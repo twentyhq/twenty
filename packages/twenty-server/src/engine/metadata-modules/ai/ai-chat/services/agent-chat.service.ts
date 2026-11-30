@@ -141,8 +141,6 @@ export class AgentChatService {
     };
   }
 
-  // the turn an answer resumes the agent in has no message, so it records who answered and from
-  // which application, as that message's sender would
   async insertAnswerTurn({
     threadId,
     workspaceId,

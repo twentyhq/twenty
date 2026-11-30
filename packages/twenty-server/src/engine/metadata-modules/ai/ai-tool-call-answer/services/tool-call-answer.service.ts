@@ -6,12 +6,12 @@ import { PermissionFlagType } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 
 import { ToolCallAnswerRecorderService } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/services/tool-call-answer-recorder.service';
+import { AuthException } from 'src/engine/core-modules/auth/auth.exception';
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
 import {
   withWorkspaceAuthContext,
   workspaceAuthContextStorage,
 } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
-import { type UserWorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { UserWorkspaceAuthContextService } from 'src/engine/core-modules/user-workspace/services/user-workspace-auth-context.service';
 import { type PendingWakeUpEntity } from 'src/engine/core-modules/pending-wake-up/entities/pending-wake-up.entity';
 import { PendingWakeUpOwnerHandlerRegistryService } from 'src/engine/core-modules/pending-wake-up/services/pending-wake-up-owner-handler-registry.service';
@@ -36,6 +36,7 @@ import { AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/s
 import { AgentChatTurnPreflightService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-turn-preflight.service';
 import { AgentChatService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat.service';
 import { formatErrorWithCause } from 'src/engine/metadata-modules/ai/ai-chat/utils/format-error-with-cause.util';
+import { resolveMessageSenderApplicationId } from 'src/engine/metadata-modules/ai/ai-chat/utils/resolve-message-sender-application-id.util';
 import { mapErrorToStreamError } from 'src/engine/metadata-modules/ai/ai-history/utils/map-error-to-stream-error.util';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { AgentConversationReaderService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-conversation-reader.service';
@@ -243,6 +244,10 @@ export class ToolCallAnswerService {
             queuedAnswer: {
               output: validation.output,
               workspaceMemberId: args.workspaceMemberId,
+              applicationId: resolveMessageSenderApplicationId({
+                workspaceId,
+                workspaceMemberId: args.workspaceMemberId,
+              }),
             } satisfies QueuedToolCallAnswer,
           },
           workspaceId,
@@ -326,7 +331,6 @@ export class ToolCallAnswerService {
               answeringUserWorkspaceId: userWorkspaceId,
             });
 
-            // a caller waiting on the step, such as a workflow, gets the call's outcome, not its queued state
             if (
               queuedToolPart.id === toolPart.id &&
               isDefined(queuedToolResult)
@@ -541,7 +545,6 @@ export class ToolCallAnswerService {
     });
   }
 
-  // a call queued by someone else runs as that member, with their permissions, not the last answerer's
   private async runQueuedToolCall({
     queuedToolPart,
     threadId,
@@ -609,23 +612,31 @@ export class ToolCallAnswerService {
       return undefined;
     }
 
-    const completion =
-      queuedAnswer.workspaceMemberId === answeringWorkspaceMemberId
-        ? await pausingToolCall.complete({
-            output: validation.output,
-            context: this.buildCompletionContext({
-              workspaceId,
-              userWorkspaceId: answeringUserWorkspaceId,
-              threadId,
-            }),
-          })
-        : await this.completeAsApprover({
-            pausingToolCall,
-            output: validation.output,
-            approverWorkspaceMemberId: queuedAnswer.workspaceMemberId,
-            threadId,
+    const isApprovedWithCurrentAccess =
+      queuedAnswer.workspaceMemberId === answeringWorkspaceMemberId &&
+      queuedAnswer.applicationId ===
+        resolveMessageSenderApplicationId({
+          workspaceId,
+          workspaceMemberId: answeringWorkspaceMemberId,
+        });
+
+    const completion = isApprovedWithCurrentAccess
+      ? await pausingToolCall.complete({
+          output: validation.output,
+          context: this.buildCompletionContext({
             workspaceId,
-          });
+            userWorkspaceId: answeringUserWorkspaceId,
+            threadId,
+          }),
+        })
+      : await this.completeAsApprover({
+          pausingToolCall,
+          output: validation.output,
+          approverWorkspaceMemberId: queuedAnswer.workspaceMemberId,
+          approverApplicationId: queuedAnswer.applicationId,
+          threadId,
+          workspaceId,
+        });
 
     const completedToolResult = addDecidedByToToolResult({
       toolResult: completion.toolResult,
@@ -649,26 +660,34 @@ export class ToolCallAnswerService {
     pausingToolCall,
     output,
     approverWorkspaceMemberId,
+    approverApplicationId,
     threadId,
     workspaceId,
   }: {
     pausingToolCall: PausingToolCall;
     output: Record<string, unknown>;
     approverWorkspaceMemberId: string;
+    approverApplicationId: string | null;
     threadId: string;
     workspaceId: string;
   }): Promise<PausingToolCompletion> {
-    let approverAuthContext: UserWorkspaceAuthContext;
+    const approverAuthContext = await this.userWorkspaceAuthContextService
+      .resolveWorkspaceMember({
+        workspaceId,
+        workspaceMemberId: approverWorkspaceMemberId,
+        applicationId: approverApplicationId,
+      })
+      .catch((error: unknown) => {
+        if (error instanceof AuthException) {
+          return null;
+        }
 
-    try {
-      approverAuthContext =
-        await this.userWorkspaceAuthContextService.resolveWorkspaceMember({
-          workspaceId,
-          workspaceMemberId: approverWorkspaceMemberId,
-        });
-    } catch {
+        throw error;
+      });
+
+    if (!isDefined(approverAuthContext)) {
       const error =
-        'The member who approved this call no longer has access to the workspace, so it was not run.';
+        'The member who approved this call, or the application they approved it from, no longer has access, so it was not run.';
 
       return pausingToolCall.complete({
         output,

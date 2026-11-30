@@ -406,7 +406,6 @@ describe('agent runs that wait (integration)', () => {
           assistantReplyContext: {
             isAssistantMentioned,
             isDirectAssistantChat: false,
-            isStructuredRequestContinuation: false,
           },
         });
 
@@ -573,7 +572,6 @@ describe('agent runs that wait (integration)', () => {
           assistantReplyContext: {
             isAssistantMentioned: true,
             isDirectAssistantChat: false,
-            isStructuredRequestContinuation: false,
           },
         });
 
@@ -607,7 +605,6 @@ describe('agent runs that wait (integration)', () => {
               assistantReplyContext: {
                 isAssistantMentioned: false,
                 isDirectAssistantChat: false,
-                isStructuredRequestContinuation: false,
               },
             });
 
@@ -715,7 +712,6 @@ describe('agent runs that wait (integration)', () => {
           assistantReplyContext: {
             isAssistantMentioned: true,
             isDirectAssistantChat: false,
-            isStructuredRequestContinuation: false,
           },
         });
         const executionContext =
@@ -914,7 +910,6 @@ describe('agent runs that wait (integration)', () => {
         assistantReplyContext: {
           isAssistantMentioned: true,
           isDirectAssistantChat: false,
-          isStructuredRequestContinuation: false,
         },
       });
 
