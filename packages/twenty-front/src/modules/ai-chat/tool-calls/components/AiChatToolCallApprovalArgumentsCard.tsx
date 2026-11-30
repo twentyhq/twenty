@@ -1,4 +1,3 @@
-import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 import { type ProposedToolCall } from 'twenty-shared/ai';
@@ -6,7 +5,6 @@ import { isDefined } from 'twenty-shared/utils';
 import { IconTool } from 'twenty-ui/icon';
 import { useIcons } from 'twenty-ui/icon/provider';
 import { Button } from 'twenty-ui/primitives/input';
-import { themeCssVariables } from 'twenty-ui/theme';
 import { type JsonValue } from 'type-fest';
 
 import { AiChatToolCallApprovalCardLayout } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalCardLayout';
@@ -16,13 +14,6 @@ import { AiChatToolCallApprovalRecordChanges } from '@/ai-chat/tool-calls/compon
 import { AiChatToolCallApprovalRecordFields } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordFields';
 import { useAnswerToolCallApproval } from '@/ai-chat/tool-calls/hooks/useAnswerToolCallApproval';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
-
-const StyledRecordUpdateTitle = styled.span`
-  align-items: center;
-  display: flex;
-  gap: ${themeCssVariables.spacing[1]};
-  min-width: 0;
-`;
 
 type AiChatToolCallApprovalArgumentsCardProps = {
   toolCallId: string;
@@ -87,19 +78,8 @@ export const AiChatToolCallApprovalArgumentsCard = ({
 
   return (
     <AiChatToolCallApprovalCardLayout
-      title={
-        isRecordUpdate ? (
-          <StyledRecordUpdateTitle>
-            {t`Update`}
-            <AiChatToolCallApprovalRecord
-              objectNameSingular={objectNameSingular}
-              recordId={recordId}
-            />
-          </StyledRecordUpdateTitle>
-        ) : (
-          proposal.toolLabel
-        )
-      }
+      title={isRecordUpdate ? t`Update` : proposal.toolLabel}
+      record={isRecordUpdate ? { objectNameSingular, recordId } : undefined}
       Icon={TitleIcon}
       hint={getHint()}
       actions={
