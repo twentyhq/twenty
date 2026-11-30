@@ -12,10 +12,8 @@ export const redactLogicFunctionExecuteResult = ({
   secretValues: string[];
 }): LogicFunctionExecuteResult => {
   // Drivers pass runtime failures through as received, so a field may be missing.
-  const redact = <TValue>(value: TValue): TValue =>
-    isString(value)
-      ? (redactSecretValues({ text: value, secretValues }) as TValue)
-      : value;
+  const redact = (value: string): string =>
+    isString(value) ? redactSecretValues({ text: value, secretValues }) : value;
 
   return {
     ...result,

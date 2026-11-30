@@ -162,7 +162,7 @@ describe('LambdaDriver', () => {
                 output: { ...egressInvokeOutput, $metadata: {} },
               };
             }
-            if (payload.isWarmUp === true && isDefined(warmUpInvokeOutput)) {
+            if (payload.isWarmUp && isDefined(warmUpInvokeOutput)) {
               return {
                 response: {},
                 output: { ...warmUpInvokeOutput, $metadata: {} },
