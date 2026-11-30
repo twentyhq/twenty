@@ -28,15 +28,10 @@ import { useWorkspaceSurfaceScopedComponentInstanceId } from '@/ui/layout/hooks/
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useLingui } from '@lingui/react/macro';
 import { getAppPath, getSettingsPath, isDefined } from 'twenty-shared/utils';
-import {
-  IconArrowUpRight,
-  IconAppWindow,
-  IconListDetails,
-  IconPlus,
-  IconSettings,
-} from 'twenty-ui/icon';
+import { IconArrowUpRight, IconPlus } from 'twenty-ui/icon';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
 import { SETTINGS_OBJECT_DETAIL_TABS } from '~/pages/settings/data-model/constants/SettingsObjectDetailTabs';
+import { useAvailableSettingsTabs } from '@/settings/hooks/useAvailableSettingsTabs';
 import { updatedObjectNamePluralState } from '@/settings/data-model/object-details/states/updatedObjectNamePluralState';
 
 const StyledContentContainer = styled.div`
@@ -78,6 +73,10 @@ export const SettingsObjectDetailPage = () => {
       tabsComponentInstanceId,
     ) ?? SETTINGS_OBJECT_DETAIL_TABS.TABS_IDS.FIELDS;
 
+  const availableTabs = useAvailableSettingsTabs(
+    SETTINGS_OBJECT_DETAIL_TABS.TABS,
+  );
+
   const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
@@ -107,29 +106,14 @@ export const SettingsObjectDetailPage = () => {
     ) : null;
   }
 
-  const tabs = [
-    {
-      id: SETTINGS_OBJECT_DETAIL_TABS.TABS_IDS.FIELDS,
-      title: t`Fields`,
-      Icon: IconListDetails,
-      hide: false,
-    },
-    {
-      id: SETTINGS_OBJECT_DETAIL_TABS.TABS_IDS.SETTINGS,
-      title: t`Settings`,
-      Icon: IconSettings,
-      hide: false,
-    },
-    {
-      id: SETTINGS_OBJECT_DETAIL_TABS.TABS_IDS.LAYOUT,
-      title: t`Layout`,
-      Icon: IconAppWindow,
-      hide:
-        objectMetadataItem.isRemote ||
+  const tabs = availableTabs.map((tab) => ({
+    ...tab,
+    hide:
+      tab.id === SETTINGS_OBJECT_DETAIL_TABS.TABS_IDS.LAYOUT &&
+      (objectMetadataItem.isRemote ||
         objectMetadataItem.nameSingular ===
-          StandardObjectNameSingular.Dashboard,
-    },
-  ];
+          StandardObjectNameSingular.Dashboard),
+  }));
 
   const renderActiveTabContent = () => {
     switch (activeTabId) {

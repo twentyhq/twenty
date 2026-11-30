@@ -10,6 +10,7 @@ export type SettingsTabDefinition = {
   title: MessageDescriptor;
   Icon: IconComponent;
   pill?: MessageDescriptor;
+  keywords?: MessageDescriptor[];
   settingsPermission?: PermissionFlagType;
   requiredFeatureFlag?: FeatureFlagKey;
 };

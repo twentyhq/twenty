@@ -154,10 +154,24 @@ describe('getSettingsSearchDestinations', () => {
       expect.arrayContaining([
         {
           id: 'settings-search-/settings/objects/pets',
-          path: '/settings/objects/pets',
+          path: '/settings/objects/pets#fields',
+          pathWithoutDefaultTab: '/settings/objects/pets',
           title: 'Pets',
           breadcrumbs: ['Workspace', 'Data model'],
-          keywords: ['Pet'],
+          keywords: ['Pet', 'Fields', 'Relations'],
+          objectNamePlural: 'pets',
+        },
+        {
+          id: 'settings-search-/settings/objects/pets#settings',
+          path: '/settings/objects/pets#settings',
+          title: 'Settings',
+          breadcrumbs: ['Workspace', 'Data model', 'Pets'],
+          keywords: [
+            'Validation rules',
+            'Related records',
+            'Manage indexes',
+            'Pet',
+          ],
           objectNamePlural: 'pets',
         },
         {
@@ -175,7 +189,9 @@ describe('getSettingsSearchDestinations', () => {
   it.each([
     ['usage limit', '/settings/billing/limits'],
     ['roles', '/settings/members#roles'],
-    ['companies', '/settings/objects/companies'],
+    ['companies', '/settings/objects/companies#fields'],
+    ['person validation', '/settings/objects/people#settings'],
+    ['people layout', '/settings/objects/people#layout'],
     ['people translation', '/settings/objects/people/object-translations'],
     ['person translation', '/settings/objects/people/object-translations'],
   ])('ranks the expected destination first for "%s"', (search, path) => {

@@ -101,6 +101,10 @@ export const getSettingsSearchDestinations = ({
           featureFlagsMap: availability.featureFlagsMap,
         });
 
+        const objectKeywords = isDefined(objectMetadataItem)
+          ? [objectMetadataItem.labelSingular]
+          : [];
+
         const pageDestination: SettingsSearchDestination = {
           id: `settings-search-${pagePath}`,
           path: pagePath,
@@ -108,9 +112,7 @@ export const getSettingsSearchDestinations = ({
           breadcrumbs,
           keywords: [
             ...(metadata.keywords ?? []).map((keyword) => i18n._(keyword)),
-            ...(isDefined(objectMetadataItem)
-              ? [objectMetadataItem.labelSingular]
-              : []),
+            ...objectKeywords,
           ],
           objectNamePlural: objectMetadataItem?.namePlural,
         };
@@ -124,14 +126,21 @@ export const getSettingsSearchDestinations = ({
             ...pageDestination,
             path: `${pagePath}#${defaultTab.id}`,
             pathWithoutDefaultTab: pagePath,
-            keywords: [...pageDestination.keywords, i18n._(defaultTab.title)],
+            keywords: [
+              ...pageDestination.keywords,
+              i18n._(defaultTab.title),
+              ...(defaultTab.keywords ?? []).map((keyword) => i18n._(keyword)),
+            ],
           },
           ...otherTabs.map((tab) => ({
             id: `settings-search-${pagePath}#${tab.id}`,
             path: `${pagePath}#${tab.id}`,
             title: i18n._(tab.title),
             breadcrumbs: [...breadcrumbs, title],
-            keywords: [],
+            keywords: [
+              ...(tab.keywords ?? []).map((keyword) => i18n._(keyword)),
+              ...objectKeywords,
+            ],
             objectNamePlural: objectMetadataItem?.namePlural,
           })),
         ];
