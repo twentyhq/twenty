@@ -60,6 +60,8 @@ export enum SidePanelPages {
   AssignAiChat = 'assign-ai-chat',
   AiChatParticipants = 'ai-chat-participants',
   AddAiChatParticipants = 'add-ai-chat-participants',
+  MoveAiChatToChannel = 'move-ai-chat-to-channel',
+  LinkAiChatToRecords = 'link-ai-chat-to-records',
   AiChatToolCall = 'ai-chat-tool-call',
   EditColumn = 'edit-column',
 }
