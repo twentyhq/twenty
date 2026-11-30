@@ -154,7 +154,11 @@ const INPUT = {
 };
 
 describe('LocalDriver', () => {
-  it.each([LogicFunctionRuntime.NODE18, LogicFunctionRuntime.NODE22])(
+  it.each([
+    LogicFunctionRuntime.NODE18,
+    LogicFunctionRuntime.NODE22,
+    LogicFunctionRuntime.NODE24,
+  ])(
     'builds Node code for %s with package imports external',
     async (targetRuntime) => {
       const driver = new LocalDriver(driverOptions);

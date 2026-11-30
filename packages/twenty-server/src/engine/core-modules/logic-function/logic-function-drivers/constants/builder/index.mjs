@@ -5,6 +5,7 @@ import { dirname, join, resolve } from 'path';
 import { build } from 'esbuild';
 
 const TEMPORARY_DIR = '/tmp';
+const SUPPORTED_TARGET_RUNTIMES = ['nodejs18.x', 'nodejs22.x', 'nodejs24.x'];
 
 const BANNER = {
   js: "import { createRequire as __createRequire } from 'module';\nconst require = __createRequire(import.meta.url);",
@@ -65,7 +66,7 @@ export const handler = async (event) => {
     throw new Error(`Unknown action: ${action}`);
   }
 
-  if (targetRuntime !== 'nodejs18.x' && targetRuntime !== 'nodejs22.x') {
+  if (!SUPPORTED_TARGET_RUNTIMES.includes(targetRuntime)) {
     throw new Error(`Unsupported target runtime: ${targetRuntime}`);
   }
 

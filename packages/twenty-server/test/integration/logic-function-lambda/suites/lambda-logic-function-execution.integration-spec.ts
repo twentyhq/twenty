@@ -1,8 +1,12 @@
 import { randomUUID } from 'crypto';
 
-import { ResourceNotFoundException } from '@aws-sdk/client-lambda';
+import {
+  ResourceNotFoundException,
+  waitUntilFunctionUpdatedV2,
+} from '@aws-sdk/client-lambda';
 import { DEPENDENCY_LAYER_FIXTURE } from 'test/integration/logic-function-lambda/constants/dependency-layer-fixture.constant';
 import { type FlociLambdaDriver } from 'test/integration/logic-function-lambda/types/floci-lambda-driver.type';
+import { clearCachedLambdaFunctions } from 'test/integration/logic-function-lambda/utils/clear-cached-lambda-functions.util';
 import { getWorkspaceCustomFlatApplication } from 'test/integration/logic-function-lambda/utils/get-workspace-custom-flat-application.util';
 import { publishDependencyLayerFixture } from 'test/integration/logic-function-lambda/utils/publish-dependency-layer-fixture.util';
 import { switchToFlociLambdaDriver } from 'test/integration/logic-function-lambda/utils/switch-to-floci-lambda-driver.util';
@@ -20,6 +24,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { NON_PERSISTED_EXECUTOR_NAME_PREFIXES } from 'src/engine/core-modules/logic-function/logic-function-drivers/constants/non-persisted-executor-name-prefixes';
 import { LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
+import { LAMBDA_RUNTIME } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-runtime.constant';
 import { getLambdaExecutorFunctionName } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-executor-function-name.util';
 import { type LogicFunctionExecutorService } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
 import { getWorkflowCodeStepLogicFunctionId } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/get-workflow-code-step-logic-function-id.util';
@@ -28,6 +33,7 @@ import { LogicFunctionExecutionStatus } from 'src/engine/metadata-modules/logic-
 import {
   LogicFunctionEntity,
   LogicFunctionExecutionMode,
+  LogicFunctionRuntime,
 } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { type LogicFunctionFromSourceService } from 'src/engine/metadata-modules/logic-function/services/logic-function-from-source.service';
@@ -62,6 +68,10 @@ const SLOW_SOURCE = `export const main = async (): Promise<object> => {
 const GREETING_CODE_STEP_SOURCE = `export const main = async (params: { name: string }): Promise<object> => ({
   greeting: \`Hi \${params.name}\`,
   literal: '{{trigger.name}}',
+});`;
+
+const NODE_VERSION_SOURCE = `export const main = async (): Promise<object> => ({
+  nodeMajorVersion: Number(process.versions.node.split('.')[0]),
 });`;
 
 const buildVersionedSource = (version: number) =>
@@ -271,6 +281,36 @@ describe('Logic functions on the Lambda driver (integration)', () => {
 
       expect(result.status).toBe(LogicFunctionExecutionStatus.SUCCESS);
       expect(result.data).toEqual({ version: 1 });
+    },
+    LAMBDA_TEST_TIMEOUT_MS,
+  );
+
+  it(
+    'moves a Lambda still on an older runtime onto the current one',
+    async () => {
+      const { lambdaClient } = flociLambdaDriver;
+      const logicFunctionId = await createLogicFunction({
+        sourceHandlerCode: NODE_VERSION_SOURCE,
+      });
+
+      await runLogicFunction(logicFunctionId);
+      await lambdaClient.updateFunctionConfiguration({
+        FunctionName: logicFunctionId,
+        Runtime: LogicFunctionRuntime.NODE22,
+      });
+      await waitUntilFunctionUpdatedV2(
+        { client: lambdaClient, maxWaitTime: 60 },
+        { FunctionName: logicFunctionId },
+      );
+      await clearCachedLambdaFunctions();
+
+      expect((await runLogicFunction(logicFunctionId)).data).toEqual({
+        nodeMajorVersion: 24,
+      });
+      expect(
+        (await lambdaClient.getFunction({ FunctionName: logicFunctionId }))
+          .Configuration?.Runtime,
+      ).toBe(LAMBDA_RUNTIME);
     },
     LAMBDA_TEST_TIMEOUT_MS,
   );

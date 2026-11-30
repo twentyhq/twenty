@@ -31,6 +31,7 @@ export const DEFAULT_LOGIC_FUNCTION_TIMEOUT_SECONDS = 300;
 export enum LogicFunctionRuntime {
   NODE18 = 'nodejs18.x',
   NODE22 = 'nodejs22.x',
+  NODE24 = 'nodejs24.x',
 }
 
 export enum LogicFunctionExecutionMode {
