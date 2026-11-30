@@ -48,6 +48,26 @@ const buildState = (
 });
 
 describe('buildMutationStatement', () => {
+  it('should join per-record values on id outside the guarded expression of an update', () => {
+    expect(
+      buildMutationStatement(
+        buildState({
+          setClauses: [
+            {
+              columnName: 'jobTitle',
+              valueExpression: '"_recordValues"."jobTitle"',
+            },
+          ],
+          recordValuesParameterName: 'recordValues',
+        }),
+      ),
+    ).toBe(
+      `UPDATE "${SCHEMA_NAME}"."person" AS "person" SET "jobTitle" = "_recordValues"."jobTitle" ` +
+        `FROM jsonb_populate_recordset(NULL::"${SCHEMA_NAME}"."person", :recordValues::jsonb) AS "_recordValues" ` +
+        'WHERE ((("person"."id" = :a) OR ("person"."id" = :b)) AND ("person"."ownerId" = :ownerId)) AND "person"."id" = "_recordValues"."id"',
+    );
+  });
+
   it('should keep row access conditions outside a user OR chain on an update', () => {
     expect(buildMutationStatement(buildState())).toBe(
       `UPDATE "${SCHEMA_NAME}"."person" AS "person" SET "jobTitle" = :jobTitle ` +

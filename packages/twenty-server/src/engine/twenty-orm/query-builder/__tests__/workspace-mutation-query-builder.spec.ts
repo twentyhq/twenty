@@ -210,6 +210,52 @@ describe('WorkspaceMutationQueryBuilder', () => {
     expect(values).toEqual(['Tech Lead', null, 'id-1']);
   });
 
+  it('should build an update that reads each record its own values from a JSON record set', () => {
+    const { selectQueryBuilder } = buildBuilders();
+
+    const [sql, values] = WorkspaceSelectQueryBuilder.toMutationQueryBuilder(
+      selectQueryBuilder.where('"person"."id" IN (:...ids)', {
+        ids: ['id-1', 'id-2'],
+      }),
+      'update',
+    )
+      .setPerRecord([
+        { id: 'id-1', jobTitle: 'Tech Lead' },
+        { id: 'id-2', jobTitle: null },
+      ])
+      .returning(['id'])
+      .getQueryAndParameters();
+
+    expect(sql).toBe(
+      `UPDATE "${SCHEMA_NAME}"."person" AS "person" ` +
+        'SET "jobTitle" = "_recordValues"."jobTitle", "updatedAt" = CURRENT_TIMESTAMP ' +
+        `FROM jsonb_populate_recordset(NULL::"${SCHEMA_NAME}"."person", $1::jsonb) AS "_recordValues" ` +
+        'WHERE (("person"."id" IN ($2, $3))) AND "person"."id" = "_recordValues"."id" ' +
+        'RETURNING "person"."id" AS "person_id"',
+    );
+    expect(values).toEqual([
+      JSON.stringify([
+        { id: 'id-1', jobTitle: 'Tech Lead' },
+        { id: 'id-2', jobTitle: null },
+      ]),
+      'id-1',
+      'id-2',
+    ]);
+  });
+
+  it('should reject a per-record update carrying no records', () => {
+    const { selectQueryBuilder } = buildBuilders();
+
+    expect(() =>
+      WorkspaceSelectQueryBuilder.toMutationQueryBuilder(
+        selectQueryBuilder.where('"person"."id" = :id', { id: 'id-1' }),
+        'update',
+      )
+        .setPerRecord([])
+        .getQueryAndParameters(),
+    ).toThrow(TwentyOrmException);
+  });
+
   it('should return formatted rows from execute', async () => {
     const { selectQueryBuilder, executedStatements } = buildBuilders({
       rows: [{ person_id: 'id-1' }, { person_id: 'id-2' }],

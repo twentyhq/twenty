@@ -1,8 +1,11 @@
+import { isDefined } from 'twenty-shared/utils';
+
 import { escapeIdentifier } from 'src/engine/workspace-manager/workspace-migration/utils/remove-sql-injection.util';
 import {
   TwentyOrmException,
   TwentyOrmExceptionCode,
 } from 'src/engine/twenty-orm/exceptions/twenty-orm.exception';
+import { MUTATION_RECORD_VALUES_ALIAS } from 'src/engine/twenty-orm/sql/constants/mutation-record-values-alias.constant';
 import { buildColumnResultAlias } from 'src/engine/twenty-orm/sql/utils/build-column-result-alias.util';
 import {
   quoteColumn,
@@ -27,6 +30,7 @@ export type MutationStatementState = {
   rowAccessConditions: string[];
   includeDeleted: boolean;
   returningColumns: string[];
+  recordValuesParameterName?: string;
 };
 
 const buildReturningClause = (state: MutationStatementState): string => {
@@ -44,10 +48,19 @@ const buildReturningClause = (state: MutationStatementState): string => {
   return `RETURNING ${expressions.join(', ')}`;
 };
 
-const buildTableReference = (state: MutationStatementState): string =>
+const buildQuotedTableName = (state: MutationStatementState): string =>
   `${escapeIdentifier(state.tableShape.schemaName)}.${escapeIdentifier(
     state.tableShape.tableName,
-  )} AS ${escapeIdentifier(state.alias)}`;
+  )}`;
+
+const buildTableReference = (state: MutationStatementState): string =>
+  `${buildQuotedTableName(state)} AS ${escapeIdentifier(state.alias)}`;
+
+const buildRecordValuesSource = (
+  state: MutationStatementState,
+  recordValuesParameterName: string,
+): string =>
+  `FROM jsonb_populate_recordset(NULL::${buildQuotedTableName(state)}, :${recordValuesParameterName}::jsonb) AS ${escapeIdentifier(MUTATION_RECORD_VALUES_ALIAS)}`;
 
 const buildSetClause = (state: MutationStatementState): string =>
   `SET ${state.setClauses
@@ -78,13 +91,28 @@ const buildWhereExpression = (state: MutationStatementState): string => {
     : liveRowPredicate;
 };
 
+const buildUpdateWhereExpression = (state: MutationStatementState): string => {
+  const whereExpression = buildWhereExpression(state);
+
+  if (!isDefined(state.recordValuesParameterName)) {
+    return whereExpression;
+  }
+
+  const recordValuesJoinPredicate = `${quoteColumn(state.alias, 'id')} = ${quoteColumn(MUTATION_RECORD_VALUES_ALIAS, 'id')}`;
+
+  return whereExpression.length > 0
+    ? `(${whereExpression}) AND ${recordValuesJoinPredicate}`
+    : recordValuesJoinPredicate;
+};
+
 export const buildMutationStatement = (
   state: MutationStatementState,
 ): string => {
-  const whereExpression = buildWhereExpression(state);
   const returningClause = buildReturningClause(state);
 
   if (state.kind === 'delete') {
+    const whereExpression = buildWhereExpression(state);
+
     return [
       `DELETE FROM ${buildTableReference(state)}`,
       whereExpression.length > 0 ? `WHERE ${whereExpression}` : '',
@@ -101,9 +129,14 @@ export const buildMutationStatement = (
     );
   }
 
+  const whereExpression = buildUpdateWhereExpression(state);
+
   return [
     `UPDATE ${buildTableReference(state)}`,
     buildSetClause(state),
+    isDefined(state.recordValuesParameterName)
+      ? buildRecordValuesSource(state, state.recordValuesParameterName)
+      : '',
     whereExpression.length > 0 ? `WHERE ${whereExpression}` : '',
     returningClause,
   ]

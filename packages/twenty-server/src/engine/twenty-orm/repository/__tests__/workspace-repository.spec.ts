@@ -179,7 +179,12 @@ const buildRepository = ({
   const getExecutedStatementKinds = () =>
     executedStatements.map(getStatementKind);
 
-  return { repository, getExecutedStatementKinds, emitDatabaseBatchEvent };
+  return {
+    repository,
+    executedStatements,
+    getExecutedStatementKinds,
+    emitDatabaseBatchEvent,
+  };
 };
 
 describe('WorkspaceRepository mutations', () => {
@@ -221,6 +226,120 @@ describe('WorkspaceRepository mutations', () => {
       ).rejects.toThrow('Cannot update multiple records with files field');
 
       expect(getExecutedStatementKinds()).toEqual(['SELECT']);
+    });
+  });
+
+  describe('updateMany', () => {
+    it('should write records that set the same columns in one statement', async () => {
+      const { repository, getExecutedStatementKinds } = buildRepository({
+        shouldSkipEventEmission: true,
+        statementResultsByKind: {
+          UPDATE: [[{ delivery_id: 'second-id' }, { delivery_id: 'first-id' }]],
+        },
+      });
+
+      const result = await repository.updateMany([
+        { criteria: 'first-id', partialEntity: { state: 'SENT' } },
+        { criteria: 'second-id', partialEntity: { state: 'LOST' } },
+      ]);
+
+      expect(getExecutedStatementKinds()).toEqual(['SELECT', 'UPDATE']);
+      expect(result.generatedMaps).toEqual([
+        { id: 'first-id' },
+        { id: 'second-id' },
+      ]);
+    });
+
+    it('should send the records of one statement in id order', async () => {
+      const { repository, executedStatements } = buildRepository({
+        shouldSkipEventEmission: true,
+      });
+
+      await repository.updateMany([
+        { criteria: 'second-id', partialEntity: { state: 'LOST' } },
+        { criteria: 'first-id', partialEntity: { state: 'SENT' } },
+      ]);
+
+      const updateStatement = executedStatements.find(
+        (statement) => getStatementKind(statement) === 'UPDATE',
+      );
+
+      expect(updateStatement?.values).toContain(
+        JSON.stringify([
+          { state: 'SENT', id: 'first-id' },
+          { state: 'LOST', id: 'second-id' },
+        ]),
+      );
+    });
+
+    it('should write records one by one when they set different columns', async () => {
+      const { repository, getExecutedStatementKinds } = buildRepository({
+        shouldSkipEventEmission: true,
+      });
+
+      await repository.updateMany([
+        { criteria: 'first-id', partialEntity: { state: 'SENT' } },
+        { criteria: 'second-id', partialEntity: { deletedAt: null } },
+      ]);
+
+      expect(getExecutedStatementKinds()).toEqual([
+        'SELECT',
+        'UPDATE',
+        'UPDATE',
+      ]);
+    });
+
+    it('should emit each record its own update event from one statement', async () => {
+      const { repository, getExecutedStatementKinds, emitDatabaseBatchEvent } =
+        buildRepository({
+          shouldSkipEventEmission: false,
+          statementResultsByKind: {
+            SELECT: [
+              [
+                { delivery_id: 'first-id', delivery_state: 'PENDING' },
+                { delivery_id: 'second-id', delivery_state: 'PENDING' },
+              ],
+              [
+                { delivery_id: 'first-id', delivery_state: 'SENT' },
+                { delivery_id: 'second-id', delivery_state: 'LOST' },
+              ],
+            ],
+            UPDATE: [
+              [{ delivery_id: 'first-id' }, { delivery_id: 'second-id' }],
+            ],
+          },
+        });
+
+      await repository.updateMany([
+        { criteria: 'first-id', partialEntity: { state: 'SENT' } },
+        { criteria: 'second-id', partialEntity: { state: 'LOST' } },
+      ]);
+
+      expect(getExecutedStatementKinds()).toEqual([
+        'SELECT',
+        'UPDATE',
+        'SELECT',
+      ]);
+      expect(emitDatabaseBatchEvent).toHaveBeenCalledWith(
+        expect.objectContaining({
+          events: [
+            expect.objectContaining({
+              recordId: 'first-id',
+              properties: expect.objectContaining({
+                before: expect.objectContaining({ state: 'PENDING' }),
+                after: expect.objectContaining({ state: 'SENT' }),
+              }),
+            }),
+            expect.objectContaining({
+              recordId: 'second-id',
+              properties: expect.objectContaining({
+                before: expect.objectContaining({ state: 'PENDING' }),
+                after: expect.objectContaining({ state: 'LOST' }),
+              }),
+            }),
+          ],
+        }),
+      );
     });
   });
 

@@ -3,7 +3,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type WorkspaceColumnShape } from 'src/engine/twenty-orm/table-shape/types/workspace-table-shape.type';
 
-const isJsonbFieldMetadataType = (
+export const isJsonbFieldMetadataType = (
   fieldMetadataType: FieldMetadataType,
 ): boolean =>
   fieldMetadataType === FieldMetadataType.RAW_JSON ||

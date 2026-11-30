@@ -5,9 +5,11 @@ import {
   TwentyOrmExceptionCode,
 } from 'src/engine/twenty-orm/exceptions/twenty-orm.exception';
 import { type QueryExecutor } from 'src/engine/workspace-query-executor/types/query-executor.type';
+import { MUTATION_RECORD_VALUES_ALIAS } from 'src/engine/twenty-orm/sql/constants/mutation-record-values-alias.constant';
 import {
   buildColumnNameByResultAlias,
   createRowToEntityMapper,
+  quoteColumn,
   type WhereClause,
 } from 'src/engine/twenty-orm/sql/utils/build-select-statement.util';
 import { compileTwentyOrmStatement } from 'src/engine/twenty-orm/utils/compile-twenty-orm-statement.util';
@@ -30,6 +32,8 @@ export type MutationQueryBuilderContext = {
   formatResult: <T>(records: unknown) => T;
 };
 
+export type MutationRecordValues = { id: string } & Record<string, unknown>;
+
 export type MutationResult = {
   // oxlint-disable-next-line typescript/no-explicit-any
   generatedMaps: any[];
@@ -46,6 +50,7 @@ export class WorkspaceMutationQueryBuilder {
   private readonly includeDeleted: boolean;
   private parameters: Record<string, unknown>;
   private setRecord: Record<string, unknown> = {};
+  private recordValues: MutationRecordValues[] | undefined;
   private returningColumns: string[] = [];
 
   constructor({
@@ -77,6 +82,12 @@ export class WorkspaceMutationQueryBuilder {
 
   set(record: Record<string, unknown>): this {
     this.setRecord = record;
+
+    return this;
+  }
+
+  setPerRecord(recordValues: MutationRecordValues[]): this {
+    this.recordValues = recordValues;
 
     return this;
   }
@@ -120,7 +131,13 @@ export class WorkspaceMutationQueryBuilder {
     parameters: Record<string, unknown>;
   } {
     const parameters = { ...this.parameters };
-    const setClauses = this.buildSetClauses(parameters);
+    const recordValues = this.kind === 'update' ? this.recordValues : undefined;
+    const recordValuesParameterName = isDefined(recordValues)
+      ? this.addParameter(parameters, JSON.stringify(recordValues))
+      : undefined;
+    const setClauses = isDefined(recordValues)
+      ? this.buildRecordValuesSetClauses(recordValues)
+      : this.buildSetClauses(parameters);
 
     const sql = buildMutationStatement({
       alias: this.alias,
@@ -131,9 +148,54 @@ export class WorkspaceMutationQueryBuilder {
       rowAccessConditions: this.rowAccessConditions,
       includeDeleted: this.includeDeleted,
       returningColumns: this.returningColumns,
+      recordValuesParameterName,
     });
 
     return { sql, parameters };
+  }
+
+  private addParameter(
+    parameters: Record<string, unknown>,
+    value: unknown,
+  ): string {
+    let parameterName = `ormSet_${mutationSetParameterSequence++}`;
+
+    while (parameterName in parameters) {
+      parameterName = `ormSet_${mutationSetParameterSequence++}`;
+    }
+
+    parameters[parameterName] = value;
+
+    return parameterName;
+  }
+
+  private buildRecordValuesSetClauses(
+    recordValues: MutationRecordValues[],
+  ): SetClause[] {
+    const [firstRecordValues] = recordValues;
+
+    if (!isDefined(firstRecordValues)) {
+      throw new TwentyOrmException(
+        `A per-record UPDATE on "${this.tableShape.nameSingular}" needs at least one record`,
+        TwentyOrmExceptionCode.INVALID_QUERY,
+      );
+    }
+
+    const columnNames = Object.keys(firstRecordValues).filter(
+      (columnName) => columnName !== 'id',
+    );
+    const setClauses = columnNames.map((columnName) => {
+      this.assertColumnExists(columnName);
+
+      return {
+        columnName,
+        valueExpression: quoteColumn(MUTATION_RECORD_VALUES_ALIAS, columnName),
+      };
+    });
+
+    return columnNames.includes(UPDATED_AT_COLUMN_NAME)
+      ? setClauses
+      : this.withUpdatedAtMaintenance(setClauses);
   }
 
   private buildSetClauses(parameters: Record<string, unknown>): SetClause[] {
@@ -172,16 +234,14 @@ export class WorkspaceMutationQueryBuilder {
         );
       }
 
-      let parameterName = `ormSet_${mutationSetParameterSequence++}`;
-
-      while (parameterName in parameters) {
-        parameterName = `ormSet_${mutationSetParameterSequence++}`;
-      }
-
-      parameters[parameterName] = serializeJsonbWriteValue(
-        this.tableShape.columnShapeByColumnName[columnName],
-        value,
+      const parameterName = this.addParameter(
+        parameters,
+        serializeJsonbWriteValue(
+          this.tableShape.columnShapeByColumnName[columnName],
+          value,
+        ),
       );
+
       setClauses.push({ columnName, valueExpression: `:${parameterName}` });
     }
 

@@ -137,6 +137,43 @@ describe('ORM v2 SQL injection invariants', () => {
           .getQuery(),
       ).toThrow('does not exist on');
     });
+
+    it.each(HOSTILE_VALUES)(
+      'should bind %j written per record instead of inlining it',
+      (hostileValue) => {
+        const queryBuilder = buildQueryBuilder(['id', 'name', 'deletedAt']);
+
+        const [text, values] =
+          WorkspaceSelectQueryBuilder.toMutationQueryBuilder(
+            queryBuilder.where('"person"."id" = :id', { id: 'id-1' }),
+            'update',
+          )
+            .setPerRecord([{ id: 'id-1', name: hostileValue }])
+            .returning(['id'])
+            .getQueryAndParameters();
+
+        expect(text).not.toContain(hostileValue);
+        expect(values).toContain(
+          JSON.stringify([{ id: 'id-1', name: hostileValue }]),
+        );
+      },
+    );
+
+    it('should reject a per-record column whose name did not come from the table shape', () => {
+      const queryBuilder = buildQueryBuilder(['id', 'name', 'deletedAt']);
+
+      expect(() =>
+        WorkspaceSelectQueryBuilder.toMutationQueryBuilder(
+          queryBuilder.where('"person"."id" = :id', { id: 'id-1' }),
+          'update',
+        )
+          .setPerRecord([
+            { id: 'id-1', "name\" = ''); DROP TABLE person; --": 'x' },
+          ])
+          .returning(['id'])
+          .getQuery(),
+      ).toThrow('does not exist on');
+    });
   });
 
   describe('identifiers', () => {
