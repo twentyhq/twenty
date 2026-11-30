@@ -84,10 +84,6 @@ export const computeOrderedMigrationActions = (
     ...aggregatedOrchestratorActionsReport.rowLevelPermissionRule.create,
     ...aggregatedOrchestratorActionsReport.rowLevelPermissionRule.update,
 
-    ...aggregatedOrchestratorActionsReport.fieldPermission.delete,
-    ...aggregatedOrchestratorActionsReport.fieldPermission.create,
-    ...aggregatedOrchestratorActionsReport.fieldPermission.update,
-
     ...aggregatedOrchestratorActionsReport.rolePermissionFlag.delete,
     ...aggregatedOrchestratorActionsReport.permissionFlag.delete,
     ...aggregatedOrchestratorActionsReport.permissionFlag.create,
@@ -147,6 +143,10 @@ export const computeOrderedMigrationActions = (
     ...aggregatedOrchestratorActionsReport.rowLevelPermissionPredicateGroup
       .update,
 
+    ...aggregatedOrchestratorActionsReport.fieldPermission.delete,
+    ...aggregatedOrchestratorActionsReport.fieldPermission.create,
+    ...aggregatedOrchestratorActionsReport.fieldPermission.update,
+
     ...aggregatedOrchestratorActionsReport.rowLevelPermissionPredicate.delete,
     ...aggregatedOrchestratorActionsReport.rowLevelPermissionPredicate.create,
     ...aggregatedOrchestratorActionsReport.rowLevelPermissionPredicate.update,
@@ -170,6 +170,9 @@ export const computeOrderedMigrationActions = (
     ...aggregatedOrchestratorActionsReport.messagingProvider.update,
     ...aggregatedOrchestratorActionsReport.mcpServer.create,
     ...aggregatedOrchestratorActionsReport.mcpServer.update,
+    ...aggregatedOrchestratorActionsReport.eventMetadata.delete,
+    ...aggregatedOrchestratorActionsReport.eventMetadata.create,
+    ...aggregatedOrchestratorActionsReport.eventMetadata.update,
     ...aggregatedOrchestratorActionsReport.timelineActivityType.delete,
     ...aggregatedOrchestratorActionsReport.timelineActivityType.create,
     ...aggregatedOrchestratorActionsReport.timelineActivityType.update,

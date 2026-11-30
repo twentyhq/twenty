@@ -91,7 +91,10 @@ export class WorkspaceMigrationRunnerService {
       ...new Set([
         ...withDerivedFieldMetadataMaps(allFlatEntityMapsKeys),
         ...(hasRolesPermissionsChanged || hasMorphRelationFieldChanged
-          ? ['rolesPermissions' as const]
+          ? [
+              'rolesPermissions' as const,
+              'rlsWorkspaceMemberRelationValueMaps' as const,
+            ]
           : []),
         ...(hasWorkflowVersionsChanged
           ? ['workflowAutomatedTriggerMaps' as const]
@@ -111,6 +114,9 @@ export class WorkspaceMigrationRunnerService {
       await this.workspaceMetadataVersionService.incrementMetadataVersion(
         workspaceId,
       );
+      await this.workspaceCacheService.flush(workspaceId, [
+        'flatWorkspaceMemberMaps',
+      ]);
     }
 
     this.logger.perfTimeEnd(

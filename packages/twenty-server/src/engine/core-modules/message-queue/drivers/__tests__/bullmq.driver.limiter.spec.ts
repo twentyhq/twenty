@@ -4,10 +4,10 @@ import {
   silenceDriverLogs,
 } from 'src/engine/core-modules/message-queue/drivers/__tests__/fairness-harness.test-util';
 import { URGENT_FAIR_PRIORITY } from 'src/engine/core-modules/message-queue/drivers/fairness/fair-priority.constant';
-import { buildQueueJobLimiter } from 'src/engine/core-modules/message-queue/utils/build-queue-job-limiter.util';
 import { MetricsKeys } from 'src/engine/core-modules/metrics/types/metrics-keys.type';
 
-const LIMITER = { key: 'workflow:W1', max: 2, durationMs: 1_000 };
+const GROUP_KEY = 'workflow';
+const GROUP_LIMITER = { max: 2, durationMs: 1_000 };
 
 describe('BullMQDriver limiter', () => {
   beforeAll(silenceDriverLogs);
@@ -18,7 +18,7 @@ describe('BullMQDriver limiter', () => {
 
   it('runs the first job immediately and delays the next ones by the interval', async () => {
     const harness = await createFairnessHarness({
-      isGroupLimiterEnabled: true,
+      groupLimiter: GROUP_LIMITER,
     });
     const labels = buildLabels({ prefix: 'H', count: 4 });
 
@@ -26,7 +26,7 @@ describe('BullMQDriver limiter', () => {
       labels,
       workspaceId: 'A',
       applicationUniversalIdentifier: 'H',
-      limiter: LIMITER,
+      groupKey: GROUP_KEY,
     });
 
     expect(labels.map((label) => harness.readDelay({ label }))).toEqual([
@@ -55,7 +55,7 @@ describe('BullMQDriver limiter', () => {
     jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate'] });
 
     const harness = await createFairnessHarness({
-      isGroupLimiterEnabled: true,
+      groupLimiter: GROUP_LIMITER,
     });
     const labels = buildLabels({ prefix: 'H', count: 3 });
 
@@ -63,7 +63,7 @@ describe('BullMQDriver limiter', () => {
       labels,
       workspaceId: 'A',
       applicationUniversalIdentifier: 'H',
-      limiter: LIMITER,
+      groupKey: GROUP_KEY,
     });
 
     expect(labels.map((label) => harness.readDelay({ label }))).toEqual([
@@ -73,9 +73,11 @@ describe('BullMQDriver limiter', () => {
     ]);
   });
 
-  it('gives each workspace and each application its own slots for the same key', async () => {
+  it('gives each workspace its own slots and shares them between its applications', async () => {
+    jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate'] });
+
     const harness = await createFairnessHarness({
-      isGroupLimiterEnabled: true,
+      groupLimiter: GROUP_LIMITER,
     });
     const scopes = [
       { prefix: 'A', workspaceId: 'A', applicationUniversalIdentifier: 'H' },
@@ -92,7 +94,7 @@ describe('BullMQDriver limiter', () => {
         labels: buildLabels({ prefix, count: 2 }),
         workspaceId,
         applicationUniversalIdentifier,
-        limiter: LIMITER,
+        groupKey: GROUP_KEY,
       });
     }
 
@@ -100,12 +102,73 @@ describe('BullMQDriver limiter', () => {
       ['A1', 'A2', 'B1', 'B2', 'Q1', 'Q2'].map((label) =>
         harness.readDelay({ label }),
       ),
-    ).toEqual([undefined, 500, undefined, 500, undefined, 500]);
+    ).toEqual([undefined, 500, undefined, 500, 1_000, 1_500]);
+  });
+
+  it('gives each group of a workspace its own slots', async () => {
+    jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate'] });
+
+    const harness = await createFairnessHarness({
+      groupLimiter: GROUP_LIMITER,
+    });
+
+    for (const [prefix, groupKey] of [
+      ['H', GROUP_KEY],
+      ['I', 'imports'],
+    ]) {
+      await harness.enqueueBulk({
+        labels: buildLabels({ prefix, count: 2 }),
+        workspaceId: 'A',
+        groupKey,
+      });
+    }
+
+    expect(
+      ['H1', 'H2', 'I1', 'I2'].map((label) => harness.readDelay({ label })),
+    ).toEqual([undefined, 500, undefined, 500]);
+  });
+
+  it('continues the slots a previous producer reserved for the group', async () => {
+    jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate'] });
+
+    const harness = await createFairnessHarness({
+      groupLimiter: GROUP_LIMITER,
+    });
+
+    await harness.reserveLimiterSlot({
+      slotKey: 'A:jobGroup:workflow',
+      delayMs: 2_000,
+    });
+    await harness.enqueueBulk({
+      labels: ['N1', 'N2'],
+      workspaceId: 'A',
+      groupKey: GROUP_KEY,
+    });
+
+    expect(harness.readDelay({ label: 'N1' })).toBe(2_000);
+    expect(harness.readDelay({ label: 'N2' })).toBe(2_500);
+  });
+
+  it('does not delay the jobs of a queue without a group limiter', async () => {
+    const harness = await createFairnessHarness();
+    const labels = buildLabels({ prefix: 'H', count: 3 });
+
+    await harness.enqueueBulk({
+      labels,
+      workspaceId: 'A',
+      groupKey: GROUP_KEY,
+    });
+
+    expect(labels.map((label) => harness.readDelay({ label }))).toEqual([
+      undefined,
+      undefined,
+      undefined,
+    ]);
   });
 
   it('starts pacing at the caller delay', async () => {
     const harness = await createFairnessHarness({
-      isGroupLimiterEnabled: true,
+      groupLimiter: GROUP_LIMITER,
     });
     const labels = buildLabels({ prefix: 'H', count: 4 });
 
@@ -113,7 +176,7 @@ describe('BullMQDriver limiter', () => {
       labels,
       workspaceId: 'A',
       applicationUniversalIdentifier: 'H',
-      limiter: LIMITER,
+      groupKey: GROUP_KEY,
       delay: 700,
     });
 
@@ -126,25 +189,25 @@ describe('BullMQDriver limiter', () => {
     jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate'] });
 
     const harness = await createFairnessHarness({
-      isGroupLimiterEnabled: true,
+      groupLimiter: GROUP_LIMITER,
     });
     const scope = { workspaceId: 'A', applicationUniversalIdentifier: 'H' };
 
     await harness.enqueue({
       label: 'R1',
       delay: 15_000,
-      limiter: LIMITER,
+      groupKey: GROUP_KEY,
       ...scope,
     });
-    await harness.enqueue({ label: 'N1', limiter: LIMITER, ...scope });
+    await harness.enqueue({ label: 'N1', groupKey: GROUP_KEY, ...scope });
 
     expect(harness.readDelay({ label: 'R1' })).toBe(15_000);
     expect(harness.readDelay({ label: 'N1' })).toBe(500);
   });
 
-  it('does not delay jobs without a limiter', async () => {
+  it('does not delay jobs without a group', async () => {
     const harness = await createFairnessHarness({
-      isGroupLimiterEnabled: true,
+      groupLimiter: GROUP_LIMITER,
     });
     const labels = buildLabels({ prefix: 'H', count: 3 });
 
@@ -152,7 +215,6 @@ describe('BullMQDriver limiter', () => {
       labels,
       workspaceId: 'A',
       applicationUniversalIdentifier: 'H',
-      limiter: buildQueueJobLimiter({ key: LIMITER.key, limiter: null }),
     });
 
     expect(labels.map((label) => harness.readDelay({ label }))).toEqual([
@@ -167,7 +229,7 @@ describe('BullMQDriver limiter', () => {
     jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate'] });
 
     const harness = await createFairnessHarness({
-      isGroupLimiterEnabled: true,
+      groupLimiter: GROUP_LIMITER,
     });
     const jobIds = ['job-1', 'job-2', 'job-3'];
 
@@ -176,21 +238,21 @@ describe('BullMQDriver limiter', () => {
       jobIds,
       workspaceId: 'A',
       applicationUniversalIdentifier: 'H',
-      limiter: LIMITER,
+      groupKey: GROUP_KEY,
     });
     await harness.enqueueBulk({
       labels: buildLabels({ prefix: 'R', count: 3 }),
       jobIds,
       workspaceId: 'A',
       applicationUniversalIdentifier: 'H',
-      limiter: LIMITER,
+      groupKey: GROUP_KEY,
     });
     await harness.enqueueBulk({
       labels: ['F1'],
       jobIds: ['job-4'],
       workspaceId: 'A',
       applicationUniversalIdentifier: 'H',
-      limiter: LIMITER,
+      groupKey: GROUP_KEY,
     });
 
     expect(harness.readDelay({ label: 'H3' })).toBe(1_000);
@@ -199,7 +261,7 @@ describe('BullMQDriver limiter', () => {
 
   it('only dedupes paced jobs against the delayed set', async () => {
     const harness = await createFairnessHarness({
-      isGroupLimiterEnabled: true,
+      groupLimiter: GROUP_LIMITER,
     });
     const scope = { workspaceId: 'A', applicationUniversalIdentifier: 'H' };
 
@@ -209,7 +271,7 @@ describe('BullMQDriver limiter', () => {
       label: 'P1',
       id: 'job',
       delay: 5_000,
-      limiter: LIMITER,
+      groupKey: GROUP_KEY,
       ...scope,
     });
 
@@ -219,7 +281,7 @@ describe('BullMQDriver limiter', () => {
 
   it('never paces the urgent lane', async () => {
     const harness = await createFairnessHarness({
-      isGroupLimiterEnabled: true,
+      groupLimiter: GROUP_LIMITER,
     });
 
     await harness.enqueueMany({
@@ -227,29 +289,9 @@ describe('BullMQDriver limiter', () => {
       workspaceId: 'A',
       applicationUniversalIdentifier: 'H',
       priority: URGENT_FAIR_PRIORITY,
-      limiter: LIMITER,
+      groupKey: GROUP_KEY,
     });
 
     expect(await harness.processAll()).toEqual(['U1', 'U2', 'U3', 'U4']);
-  });
-
-  it('does not pace when IS_WORKER_GROUP_LIMITER_ENABLED is off', async () => {
-    const harness = await createFairnessHarness();
-    const labels = buildLabels({ prefix: 'H', count: 4 });
-
-    await harness.enqueueBulk({
-      labels,
-      workspaceId: 'A',
-      applicationUniversalIdentifier: 'H',
-      limiter: LIMITER,
-    });
-
-    expect(labels.map((label) => harness.readDelay({ label }))).toEqual([
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-    ]);
-    expect(await harness.processAll()).toEqual(['H1', 'H2', 'H3', 'H4']);
   });
 });

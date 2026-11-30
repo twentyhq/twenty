@@ -135,6 +135,7 @@ export { ApplicationHealthStatus } from 'twenty-shared/application';
 export type { LogicFunctionConfig } from '@/sdk/define/common/types/loose-shared-types.type';
 export type {
   LogicFunctionHandler,
+  LogicFunctionJobFailureHandler,
   ServerRouteResolverResult,
 } from '@/sdk/define/logic-functions/logic-function-config';
 export type { ServerRouteDispatchResult } from 'twenty-shared/application';
@@ -158,6 +159,9 @@ export { defineConnectionProvider } from '@/sdk/define/connection-providers/defi
 export type { ConnectionProviderScope } from 'twenty-shared/application';
 export { defineMessagingProvider } from '@/sdk/define/messaging-providers/define-messaging-provider';
 export { defineMcpServer } from '@/sdk/define/mcp-servers/define-mcp-server';
+
+export { defineEvent } from '@/sdk/define/events/define-event';
+export type { EventManifest } from 'twenty-shared/application';
 
 export { defineNavigationMenuItem } from '@/sdk/define/navigation-menu-items/define-navigation-menu-item';
 
@@ -257,9 +261,9 @@ export {
   ViewFilterOperand,
   ViewFilterOperandDeprecated,
   ViewOpenRecordIn,
+  ViewPresetFilter,
   ViewSortDirection,
   ViewType,
-  ViewVisibility,
   WidgetType,
 } from 'twenty-shared/types';
 export type {

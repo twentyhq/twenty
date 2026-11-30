@@ -236,7 +236,10 @@
             {
               "key": "aiHowTos",
               "label": "How-Tos",
-              "pages": ["user-guide/ai/how-tos/ai-faq"]
+              "pages": [
+                "user-guide/ai/how-tos/ai-faq",
+                "user-guide/ai/how-tos/inbox-notifications"
+              ]
             }
           ]
         },
@@ -459,6 +462,7 @@
                 "developers/extend/apps/logic/connections",
                 "developers/extend/apps/logic/messaging-channels",
                 "developers/extend/apps/logic/inbox",
+                "developers/extend/apps/logic/events",
                 "developers/extend/apps/logic/credits"
               ]
             },

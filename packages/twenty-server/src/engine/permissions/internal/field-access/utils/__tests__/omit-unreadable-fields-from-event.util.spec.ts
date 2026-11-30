@@ -9,7 +9,6 @@ import { isDefined } from 'twenty-shared/utils';
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 import { addFlatEntityToFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/add-flat-entity-to-flat-entity-maps-or-throw.util';
 import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
-import { NO_RECORD_READ_RESTRICTIONS } from 'src/engine/permissions/constants/no-record-read-restrictions.constant';
 import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/get-flat-object-metadata.mock';
 import { omitUnreadableFieldsFromEvent } from 'src/engine/permissions/internal/field-access/utils/omit-unreadable-fields-from-event.util';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
@@ -73,6 +72,7 @@ type CompanyEventRecord = {
 };
 
 const updateEvent: ObjectRecordUpdateEvent<CompanyEventRecord> = {
+  eventId: 'event-1',
   recordId: 'record-1',
   userId: 'user-1',
   properties: {
@@ -123,7 +123,6 @@ const omit = ({
       nameSingular: 'company',
     }),
     recordsPermissions: buildRecordsPermissions(unreadableFields),
-    recordReadRestrictions: NO_RECORD_READ_RESTRICTIONS,
     unreadableFieldsOnMatchingRecords: [],
     metadataMaps: {
       flatFieldMetadataMaps,
@@ -160,6 +159,7 @@ describe('omitUnreadableFieldsFromEvent', () => {
         unreadableFields: [SALARY_FIELD_ID],
       }),
     ).toEqual({
+      eventId: 'event-1',
       recordId: 'record-1',
       userId: 'user-1',
       properties: {
@@ -197,6 +197,7 @@ describe('omitUnreadableFieldsFromEvent', () => {
 
   it('should keep a deleted record whose snapshot only sits in before', () => {
     const deleteEvent: ObjectRecordDestroyEvent<CompanyEventRecord> = {
+      eventId: 'event-2',
       recordId: 'record-1',
       properties: { before: { id: 'record-1', name: 'Old', salary: 100 } },
     };
@@ -211,6 +212,7 @@ describe('omitUnreadableFieldsFromEvent', () => {
 
   it('should drop the join column of an unreadable relation alongside its name', () => {
     const companyUpdateEvent: ObjectRecordUpdateEvent<CompanyEventRecord> = {
+      eventId: 'event-3',
       recordId: 'record-1',
       properties: {
         updatedFields: ['name', 'company', 'companyId'],
@@ -238,6 +240,7 @@ describe('omitUnreadableFieldsFromEvent', () => {
 
   it('should drop both join column spellings when settings rename it', () => {
     const ownerUpdateEvent: ObjectRecordUpdateEvent<CompanyEventRecord> = {
+      eventId: 'event-4',
       recordId: 'record-1',
       properties: {
         updatedFields: ['owner', 'ownerId'],

@@ -59,7 +59,7 @@ const meta: Meta<PageDecoratorArgs> = {
                 canBeUninstalled: true,
                 isUninstallBlockedByOtherWorkspaceInstallations: false,
                 autoUpgrade: false,
-                defaultRoleId: null,
+                requestedRoleId: null,
                 settingsCustomTabFrontComponentId: null,
                 healthCheckLogicFunctionId: null,
                 availablePackages: {},
@@ -89,6 +89,7 @@ const meta: Meta<PageDecoratorArgs> = {
                   displayName: 'Teams',
                   scope: 'WORKSPACE',
                   logoUrl: null,
+                  hasConnectionCheck: false,
                   oauth: {
                     __typename: 'ApplicationConnectionProviderOAuthConfig',
                     scopes: GRANTED_SCOPES,

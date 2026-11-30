@@ -15,7 +15,7 @@ import { OrderByArgProcessorService } from 'src/engine/api/common/common-args-pr
 import { OrderByWithGroupByArgProcessorService } from 'src/engine/api/common/common-args-processors/order-by-with-group-by-arg-processor/order-by-with-group-by-arg-processor.service';
 import { QueryRunnerArgsFactory } from 'src/engine/api/common/common-args-processors/query-runner-args.factory';
 import { ProcessNestedRelationsHelper } from 'src/engine/api/common/common-nested-relations-processor/process-nested-relations.helper';
-import { CommonRecordVisibilityService } from 'src/engine/api/common/common-record-visibility/common-record-visibility.service';
+import { CommonRecordReadCustomPermissionsService } from 'src/engine/api/common/common-record-read-custom-permissions/common-record-read-custom-permissions.service';
 import {
   CommonQueryRunnerException,
   CommonQueryRunnerExceptionCode,
@@ -38,10 +38,15 @@ import {
 import {
   CommonQueryExecutionResult,
   CommonQueryResult,
+  CommonQueryRunResult,
 } from 'src/engine/api/common/types/common-query-result.type';
+import { type CommonQueryResultProcessingArgs } from 'src/engine/api/common/types/common-query-result-processing-args.type';
+import { type CommonRelationsAggregatedValues } from 'src/engine/api/common/types/common-aggregated-values.type';
+import { type CommonSelection } from 'src/engine/api/common/types/common-selection.type';
 import { CommonSelectedFieldsResult } from 'src/engine/api/common/types/common-selected-fields-result.type';
 import { type NestedRelationsReadPathOptions } from 'src/engine/api/common/types/nested-relations-read-path-options.type';
-import { GraphqlQueryParser } from 'src/engine/api/graphql/graphql-query-runner/graphql-query-parsers/graphql-query.parser';
+import { CommonQueryParser } from 'src/engine/api/common/common-query-parsers/common-query.parser';
+import { buildColumnsToReturn } from 'src/engine/api/common/utils/build-columns-to-return';
 import { WorkspacePreQueryHookPayload } from 'src/engine/api/graphql/workspace-query-runner/workspace-query-hook/types/workspace-query-hook.type';
 import { WorkspaceQueryHookService } from 'src/engine/api/graphql/workspace-query-runner/workspace-query-hook/workspace-query-hook.service';
 import { isApplicationAuthContext } from 'src/engine/core-modules/auth/guards/is-application-auth-context.guard';
@@ -70,7 +75,6 @@ import { type MutationKind } from 'src/engine/twenty-orm/sql/utils/build-mutatio
 import { getWorkspaceContext } from 'src/engine/twenty-orm/storage/orm-workspace-context.storage';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
-import { addTimelineActivityObjectColumnsToSelect } from 'src/modules/timeline/utils/add-timeline-activity-object-columns-to-select.util';
 import { type RecordReadRestrictions } from 'src/engine/permissions/types/record-read-restrictions.type';
 import { RecordFieldPermissionsReadService } from 'src/engine/permissions/record-field-permissions-read.service';
 
@@ -104,7 +108,7 @@ export abstract class CommonBaseQueryRunnerService<
   @Inject()
   protected readonly commonResultGettersService: CommonResultGettersService;
   @Inject()
-  protected readonly commonRecordVisibilityService: CommonRecordVisibilityService;
+  protected readonly commonRecordReadCustomPermissionsService: CommonRecordReadCustomPermissionsService;
   @Inject()
   protected readonly usageLimitSpeedService: UsageLimitSpeedService;
   @Inject()
@@ -142,11 +146,11 @@ export abstract class CommonBaseQueryRunnerService<
 
     await this.validate(args, queryRunnerContext);
 
-    const commonQueryParser = new GraphqlQueryParser(
+    const commonQueryParser = new CommonQueryParser({
       flatObjectMetadata,
       flatObjectMetadataMaps,
       flatFieldMetadataMaps,
-    );
+    });
 
     const selectedFieldsResult = commonQueryParser.parseSelectedFields(
       args.selectedFields,
@@ -173,18 +177,20 @@ export abstract class CommonBaseQueryRunnerService<
       );
     }
 
-    const results = await this.workspaceOrmManager.executeInWorkspaceContext(
-      async () =>
-        this.executeQueryAndEnrichResults(
-          processedArgs,
-          queryRunnerContext,
-          commonQueryParser,
-        ),
-      authContext,
-    );
+    const { result, relationAggregatedValues } =
+      await this.workspaceOrmManager.executeInWorkspaceContext(
+        async () =>
+          this.executeQueryAndEnrichResults(
+            processedArgs,
+            queryRunnerContext,
+            commonQueryParser,
+          ),
+        authContext,
+      );
 
     return {
-      results,
+      results: result,
+      relationAggregatedValues,
       args: processedArgs,
     };
   }
@@ -192,7 +198,7 @@ export abstract class CommonBaseQueryRunnerService<
   protected abstract run(
     args: CommonExtendedInput<Args>,
     queryRunnerContext: CommonExtendedQueryRunnerContext,
-  ): Promise<Output>;
+  ): Promise<CommonQueryRunResult<Output>>;
 
   protected abstract validate(
     args: CommonInput<Args>,
@@ -205,18 +211,10 @@ export abstract class CommonBaseQueryRunnerService<
   ): Promise<CommonInput<Args>>;
 
   protected abstract processQueryResult(
-    queryResult: Output,
-    flatObjectMetadata: FlatObjectMetadata,
-    flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>,
-    flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>,
-    authContext: WorkspaceAuthContext,
+    args: CommonQueryResultProcessingArgs<Output>,
   ): Promise<Output>;
 
-  protected getResultRecords(results: Output): ObjectRecord[] {
-    return (
-      (Array.isArray(results) ? results : [results]) as ObjectRecord[]
-    ).filter(isDefined);
-  }
+  protected abstract getResultRecords(results: Output): ObjectRecord[];
 
   protected computeQueryComplexity(
     selectedFieldsResult: CommonSelectedFieldsResult,
@@ -225,7 +223,7 @@ export abstract class CommonBaseQueryRunnerService<
   ): number {
     const simpleFieldsComplexity = 1;
     const selectedFieldsComplexity =
-      simpleFieldsComplexity + (selectedFieldsResult.relationFieldsCount ?? 0);
+      simpleFieldsComplexity + selectedFieldsResult.relationFieldsCount;
 
     return selectedFieldsComplexity;
   }
@@ -242,7 +240,7 @@ export abstract class CommonBaseQueryRunnerService<
     } = queryRunnerContext;
 
     return computeMaxFieldCountPerRecord({
-      selectedFieldsResult,
+      selection: selectedFieldsResult,
       flatObjectMetadata,
       flatObjectMetadataMaps,
       flatFieldMetadataMaps,
@@ -273,36 +271,21 @@ export abstract class CommonBaseQueryRunnerService<
   private async executeQueryAndEnrichResults(
     processedArgs: CommonExtendedInput<Args>,
     queryRunnerContext: CommonBaseQueryRunnerContext,
-    commonQueryParser: GraphqlQueryParser,
-  ): Promise<Output> {
+    commonQueryParser: CommonQueryParser,
+  ): Promise<CommonQueryRunResult<Output>> {
     const extendedQueryRunnerContext =
       await this.prepareExtendedQueryRunnerContextWithGlobalDatasource(
         queryRunnerContext,
       );
 
-    const results = await this.run(
-      {
-        ...processedArgs,
-        selectedFieldsResult: {
-          ...processedArgs.selectedFieldsResult,
-          select: addTimelineActivityObjectColumnsToSelect({
-            select: processedArgs.selectedFieldsResult.select,
-            flatObjectMetadata: queryRunnerContext.flatObjectMetadata,
-            recordReadRestrictions:
-              extendedQueryRunnerContext.recordReadRestrictions,
-            flatObjectMetadataMaps: queryRunnerContext.flatObjectMetadataMaps,
-            flatFieldMetadataMaps: queryRunnerContext.flatFieldMetadataMaps,
-          }),
-        },
-      },
-      {
-        ...extendedQueryRunnerContext,
-        commonQueryParser,
-      },
-    );
+    const { result, relationAggregatedValues } = await this.run(processedArgs, {
+      ...extendedQueryRunnerContext,
+      commonQueryParser,
+    });
 
-    return this.enrichResultsWithGettersAndHooks({
-      results,
+    const enrichedResult = await this.enrichResultsWithGettersAndHooks({
+      results: result,
+      selection: processedArgs.selectedFieldsResult,
       operationName: this.operationName,
       authContext: extendedQueryRunnerContext.authContext,
       flatObjectMetadata: queryRunnerContext.flatObjectMetadata,
@@ -311,10 +294,13 @@ export abstract class CommonBaseQueryRunnerService<
       transactionScope: queryRunnerContext.transactionScope,
       recordReadRestrictions: extendedQueryRunnerContext.recordReadRestrictions,
     });
+
+    return { result: enrichedResult, relationAggregatedValues };
   }
 
   private async enrichResultsWithGettersAndHooks({
     results,
+    selection,
     operationName,
     authContext,
     flatObjectMetadata,
@@ -324,6 +310,7 @@ export abstract class CommonBaseQueryRunnerService<
     recordReadRestrictions,
   }: {
     results: Output;
+    selection: CommonSelection;
     operationName: CommonQueryNames;
     authContext: WorkspaceAuthContext;
     flatObjectMetadata: FlatObjectMetadata;
@@ -332,17 +319,19 @@ export abstract class CommonBaseQueryRunnerService<
     transactionScope: CommonBaseQueryRunnerContext['transactionScope'];
     recordReadRestrictions: RecordReadRestrictions;
   }): Promise<Output> {
-    const resultWithGetters = await this.processQueryResult(
-      results,
+    const resultWithGetters = await this.processQueryResult({
+      queryResult: results,
       flatObjectMetadata,
       flatObjectMetadataMaps,
       flatFieldMetadataMaps,
-      authContext,
-    );
+      workspaceId: authContext.workspace.id,
+      selection,
+    });
 
-    await this.commonRecordVisibilityService.applyVisibilityRestrictions({
+    await this.commonRecordReadCustomPermissionsService.applyToRecords({
       records: this.getResultRecords(resultWithGetters),
       flatObjectMetadata,
+      selection,
       flatObjectMetadataMaps,
       flatFieldMetadataMaps,
       authContext,
@@ -425,18 +414,32 @@ export abstract class CommonBaseQueryRunnerService<
   protected async runFilteredMutation({
     queryRunnerContext,
     filter,
-    columnsToReturn,
+    selection,
     kind,
     data,
+    shouldWriteAtLeastOneRecord,
   }: {
     queryRunnerContext: CommonExtendedQueryRunnerContext;
     filter: Partial<ObjectRecordFilter>;
-    columnsToReturn: string[];
+    selection: CommonSelection;
     kind: MutationKind;
     data?: Partial<ObjectRecord>;
-  }): Promise<ObjectRecord[]> {
-    const { flatObjectMetadata, commonQueryParser } = queryRunnerContext;
+    shouldWriteAtLeastOneRecord?: boolean;
+  }): Promise<CommonQueryRunResult<ObjectRecord[]>> {
+    const {
+      flatObjectMetadata,
+      flatObjectMetadataMaps,
+      flatFieldMetadataMaps,
+      commonQueryParser,
+    } = queryRunnerContext;
     const alias = flatObjectMetadata.nameSingular;
+
+    const columnsToReturn = buildColumnsToReturn({
+      selection,
+      flatObjectMetadata,
+      flatObjectMetadataMaps,
+      flatFieldMetadataMaps,
+    });
 
     if (isRecordFilterEmpty(filter)) {
       throw new CommonQueryRunnerException(
@@ -468,13 +471,22 @@ export abstract class CommonBaseQueryRunnerService<
         kind,
       });
 
-    return writeRepository.runMutation({
+    const records = await writeRepository.runMutation({
       selectQueryBuilder,
       rowLevelPermissionsApplied,
       kind,
       columnsToReturn,
       data: resolvedData,
+      shouldWriteAtLeastOneRecord,
     });
+
+    const relationAggregatedValues = await this.processNestedRelations({
+      records,
+      selection,
+      queryRunnerContext,
+    });
+
+    return { result: records, relationAggregatedValues };
   }
 
   protected async resolveNestedRelations({
@@ -537,6 +549,38 @@ export abstract class CommonBaseQueryRunnerService<
       }
 
       return columnKeyedRecord;
+    });
+  }
+
+  protected async processNestedRelations({
+    records,
+    selection,
+    queryRunnerContext,
+    limit = QUERY_MAX_RECORDS_FROM_RELATION,
+    repository,
+  }: {
+    records: ObjectRecord[];
+    selection: CommonSelection;
+    queryRunnerContext: Pick<
+      CommonExtendedQueryRunnerContext,
+      | 'flatObjectMetadataMaps'
+      | 'flatFieldMetadataMaps'
+      | 'flatObjectMetadata'
+      | 'authContext'
+    >;
+    limit?: number;
+    repository?: WorkspaceRepository;
+  }): Promise<CommonRelationsAggregatedValues> {
+    return this.processNestedRelationsHelper.processNestedRelations({
+      flatObjectMetadataMaps: queryRunnerContext.flatObjectMetadataMaps,
+      flatFieldMetadataMaps: queryRunnerContext.flatFieldMetadataMaps,
+      parentObjectMetadataItem: queryRunnerContext.flatObjectMetadata,
+      parentObjectRecords: records,
+      selection,
+      limit,
+      authContext: queryRunnerContext.authContext,
+      repository,
+      ...this.getNestedRelationsReadPathOptions(),
     });
   }
 

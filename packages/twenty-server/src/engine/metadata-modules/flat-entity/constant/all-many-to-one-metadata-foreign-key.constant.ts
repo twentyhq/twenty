@@ -38,6 +38,7 @@ export const ALL_MANY_TO_ONE_METADATA_FOREIGN_KEY = {
   agent: {
     workspace: null,
     application: null,
+    createdBy: null,
   },
   skill: {
     workspace: null,
@@ -114,6 +115,9 @@ export const ALL_MANY_TO_ONE_METADATA_FOREIGN_KEY = {
     },
     calendarEndFieldMetadata: {
       foreignKey: 'calendarEndFieldMetadataId',
+    },
+    listPinnedFieldMetadata: {
+      foreignKey: 'listPinnedFieldMetadataId',
     },
     kanbanAggregateOperationFieldMetadata: {
       foreignKey: 'kanbanAggregateOperationFieldMetadataId',
@@ -240,6 +244,9 @@ export const ALL_MANY_TO_ONE_METADATA_FOREIGN_KEY = {
     rowLevelPermissionRule: {
       foreignKey: 'rowLevelPermissionRuleId',
     },
+    sourceFieldMetadata: {
+      foreignKey: 'sourceFieldMetadataId',
+    },
   },
   pageLayout: {
     workspace: null,
@@ -281,6 +288,12 @@ export const ALL_MANY_TO_ONE_METADATA_FOREIGN_KEY = {
     },
     workspaceMemberFieldMetadata: {
       foreignKey: 'workspaceMemberFieldMetadataId',
+    },
+    workspaceMemberRelationFieldMetadata: {
+      foreignKey: 'workspaceMemberRelationFieldMetadataId',
+    },
+    workspaceMemberRelationFilterFieldMetadata: {
+      foreignKey: 'workspaceMemberRelationFilterFieldMetadataId',
     },
     objectMetadata: {
       foreignKey: 'objectMetadataId',
@@ -354,6 +367,9 @@ export const ALL_MANY_TO_ONE_METADATA_FOREIGN_KEY = {
     fieldMetadata: {
       foreignKey: 'fieldMetadataId',
     },
+    relationTargetFieldMetadata: {
+      foreignKey: 'relationTargetFieldMetadataId',
+    },
     view: {
       foreignKey: 'viewId',
     },
@@ -363,6 +379,10 @@ export const ALL_MANY_TO_ONE_METADATA_FOREIGN_KEY = {
     application: null,
   },
   messagingProvider: {
+    workspace: null,
+    application: null,
+  },
+  eventMetadata: {
     workspace: null,
     application: null,
   },

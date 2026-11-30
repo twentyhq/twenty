@@ -14,11 +14,9 @@ import { RecordBoardCardComponentInstanceContext } from '@/object-record/record-
 import { recordBoardCardIsExpandedComponentState } from '@/object-record/record-board/record-board-card/states/recordBoardCardIsExpandedComponentState';
 import { RecordCard } from '@/object-record/record-card/components/RecordCard';
 import { RecordDragMultiDragStack } from '@/object-record/record-drag/components/RecordDragMultiDragStack';
-import { draggedRecordIdsComponentState } from '@/object-record/record-drag/states/draggedRecordIdsComponentState';
 import { isRecordIdSecondaryDragMultipleComponentFamilyState } from '@/object-record/record-drag/states/isRecordIdSecondaryDragMultipleComponentFamilyState';
 import { useAtomComponentFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentFamilyStateValue';
 import { useAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentState';
-import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
 import { styled } from '@linaria/react';
 import { useContext } from 'react';
@@ -39,20 +37,13 @@ const StyledBoardCardWrapper = styled.div`
 `;
 
 export const RecordBoardCard = () => {
-  const { recordId, rowIndex, columnIndex, isDragOverlay } = useContext(
-    RecordBoardCardContext,
-  );
+  const { recordId, rowIndex, columnIndex, isDragOverlay, isMultiDragOverlay } =
+    useContext(RecordBoardCardContext);
 
   const isRecordIdSecondaryDragMultiple = useAtomComponentFamilyStateValue(
     isRecordIdSecondaryDragMultipleComponentFamilyState,
     { recordId },
   );
-
-  const draggedRecordIds = useAtomComponentStateValue(
-    draggedRecordIdsComponentState,
-  );
-
-  const isMultiDragOverlay = isDragOverlay && draggedRecordIds.length > 1;
 
   const { currentView } = useGetCurrentViewOnly();
 

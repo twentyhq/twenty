@@ -21,6 +21,7 @@ import { UpgradeMigrationService } from 'src/engine/core-modules/upgrade/service
 import { UpgradeSequenceReaderService } from 'src/engine/core-modules/upgrade/services/upgrade-sequence-reader.service';
 import { type UpgradeMigrationStatus } from 'src/engine/core-modules/upgrade/upgrade-migration.entity';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
+import { AgentChatChannelMetadataService } from 'src/engine/metadata-modules/agent-chat-channel/services/agent-chat-channel-metadata.service';
 import { ObjectMetadataEntity } from 'src/engine/metadata-modules/object-metadata/object-metadata.entity';
 import { RoleEntity } from 'src/engine/metadata-modules/role/role.entity';
 import { ViewEntity } from 'src/engine/metadata-modules/view/entities/view.entity';
@@ -52,6 +53,7 @@ import { seedUsers } from 'src/engine/workspace-manager/dev-seeder/core/utils/se
 import { createWorkspace } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-workspace.util';
 import { DevSeederAgentChatChannelWorkspaceService } from 'src/engine/workspace-manager/dev-seeder/data/services/dev-seeder-agent-chat-channel.workspace-service';
 import { DevSeederAgentChatPendingInputWorkspaceService } from 'src/engine/workspace-manager/dev-seeder/data/services/dev-seeder-agent-chat-pending-input.workspace-service';
+import { DevSeederAgentChatToolCallWorkspaceService } from 'src/engine/workspace-manager/dev-seeder/data/services/dev-seeder-agent-chat-tool-call.workspace-service';
 import { DevSeederDataService } from 'src/engine/workspace-manager/dev-seeder/data/services/dev-seeder-data.service';
 import { DevSeederWorkflowPendingInputWorkspaceService } from 'src/engine/workspace-manager/dev-seeder/data/services/dev-seeder-workflow-pending-input.workspace-service';
 import { DevSeederMetadataService } from 'src/engine/workspace-manager/dev-seeder/metadata/services/dev-seeder-metadata.service';
@@ -60,6 +62,7 @@ import { getSeedFrontComponentDefinitions } from 'src/engine/workspace-manager/s
 import { STANDARD_ROLE } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-role.constant';
 import { TwentyStandardApplicationService } from 'src/engine/workspace-manager/twenty-standard-application/services/twenty-standard-application.service';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
+import { TWENTY_CLI_APPLICATION_REGISTRATION } from 'src/engine/workspace-manager/twenty-standard-application/constants/twenty-cli-application-registration.constant';
 
 @Injectable()
 export class DevSeederWorkspaceService {
@@ -74,7 +77,9 @@ export class DevSeederWorkspaceService {
     private readonly devSeederDataService: DevSeederDataService,
     private readonly devSeederWorkflowPendingInputService: DevSeederWorkflowPendingInputWorkspaceService,
     private readonly devSeederAgentChatPendingInputService: DevSeederAgentChatPendingInputWorkspaceService,
+    private readonly devSeederAgentChatToolCallService: DevSeederAgentChatToolCallWorkspaceService,
     private readonly devSeederAgentChatChannelService: DevSeederAgentChatChannelWorkspaceService,
+    private readonly agentChatChannelMetadataService: AgentChatChannelMetadataService,
     private readonly applicationService: ApplicationService,
     private readonly applicationRegistrationService: ApplicationRegistrationService,
     private readonly workspaceCacheService: WorkspaceCacheService,
@@ -112,7 +117,9 @@ export class DevSeederWorkspaceService {
       initialCursor,
     });
 
-    await this.applicationRegistrationService.findOrCreateCliRegistration();
+    await this.applicationRegistrationService.findOrCreateBuiltInRegistrationOrThrow(
+      TWENTY_CLI_APPLICATION_REGISTRATION,
+    );
 
     const schemaName =
       await this.workspaceSchemaService.createWorkspaceDBSchema(workspaceId);
@@ -137,6 +144,10 @@ export class DevSeederWorkspaceService {
       {
         workspaceId,
       },
+    );
+
+    await this.agentChatChannelMetadataService.ensureChannelViewsExist(
+      workspaceId,
     );
 
     await this.sdkClientGenerationService.generateSdkClientForApplication({
@@ -221,6 +232,7 @@ export class DevSeederWorkspaceService {
 
     // Before the chat seed, whose owner grants then cover these threads too.
     await this.devSeederAgentChatPendingInputService.seed({ workspaceId });
+    await this.devSeederAgentChatToolCallService.seed({ workspaceId });
     await this.devSeederAgentChatChannelService.seed({ workspaceId });
 
     await this.seedAgentChat({
