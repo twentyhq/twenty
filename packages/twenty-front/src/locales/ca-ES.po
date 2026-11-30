@@ -9448,11 +9448,6 @@ msgstr "Versió actual"
 msgid "Current workspace member not found."
 msgstr "Membre de l'espai de treball actual no trobat."
 
-#. js-lingui-id: dUDTUc
-#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalCurrentValue.tsx
-msgid "Currently:"
-msgstr "Actualment:"
-
 #. js-lingui-id: mO0Peh
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
 msgid "Cursor"
@@ -11251,6 +11246,7 @@ msgid "Don't import events marked as private"
 msgstr "No importis esdeveniments marcats com a privats"
 
 #. js-lingui-id: DPfwMq
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow.tsx
 #: src/modules/inbox/components/InboxBulkActions.tsx
 #: src/modules/inbox/components/InboxThreadTriageButtons.tsx
 #: src/modules/inbox/constants/InboxChannelNavigationItems.ts
@@ -11265,6 +11261,11 @@ msgstr "Fet"
 #: src/modules/ai-chat/threads/components/AiChatThreadActivityTime.tsx
 msgid "Done {doneTime}"
 msgstr "Fet {doneTime}"
+
+#. js-lingui-id: yIorQG
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow.tsx
+msgid "Done editing {fieldLabel}"
+msgstr ""
 
 #. js-lingui-id: Wm78zZ
 #: src/modules/settings/experience/components/NumberFormatSelect.tsx
@@ -11592,6 +11593,7 @@ msgstr "eddy@gmail.com, @apple.com"
 
 #. js-lingui-id: ePK91l
 #: src/modules/activities/emails/recipients/components/EmailRecipientChipMenuContent.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow.tsx
 #: src/modules/navigation-menu-item/display/folder/components/NavigationMenuItemFolderNavigationDrawerItemDropdown.tsx
 #: src/modules/object-core/agents/constants/CoreAgentRecordAccessLevels.ts
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldMenuItem.tsx
@@ -11605,6 +11607,11 @@ msgstr "eddy@gmail.com, @apple.com"
 #: src/modules/views/view-picker/components/ViewPickerOptionDropdown.tsx
 msgid "Edit"
 msgstr "Edita"
+
+#. js-lingui-id: BD+87y
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow.tsx
+msgid "Edit {fieldLabel}"
+msgstr ""
 
 #. js-lingui-id: Fw7UIN
 #: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
@@ -12131,7 +12138,7 @@ msgstr "Empleats"
 #: src/modules/activities/timeline-activities/rows/main-object/components/EventRelationFieldDiffValues.tsx
 #: src/modules/activities/timeline-activities/rows/main-object/components/EventRelationFieldDiffValues.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatRecordApprovalReview.tsx
-#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalCurrentValue.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow.tsx
 #: src/modules/log-console/components/LogConsoleRecordChangeDetail.tsx
 #: src/modules/object-record/record-board/record-board-column/utils/getAggregateOperationShortLabel.ts
 #: src/modules/object-record/record-inline-cell/components/RecordInlineCellDisplayMode.tsx
@@ -24326,7 +24333,7 @@ msgid "Previous step"
 msgstr "Pas anterior"
 
 #. js-lingui-id: rLvhNs
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalRecordReview.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatApprovalChangedValue.tsx
 msgid "Previous value:"
 msgstr "Valor anterior:"
 
@@ -24529,7 +24536,7 @@ msgid "Property value"
 msgstr "Valor de la propietat"
 
 #. js-lingui-id: nHD0EI
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalRecordReview.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatApprovalChangedValue.tsx
 msgid "Proposed value:"
 msgstr "Valor proposat:"
 
@@ -33160,6 +33167,7 @@ msgid "update"
 msgstr "actualitza"
 
 #. js-lingui-id: EkH9pt
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
 #: src/modules/information-banner/components/billing/InformationBannerBillingSubscriptionPaused.tsx
 #: src/modules/settings/applications/components/SettingsApplicationsTableApplicationRow.tsx
 #: src/modules/settings/applications/components/SettingsApplicationStatusCell.tsx
