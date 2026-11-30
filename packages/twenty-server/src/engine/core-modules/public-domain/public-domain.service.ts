@@ -46,24 +46,26 @@ export class PublicDomainService {
   }): Promise<void> {
     const formattedDomain = domain.trim().toLowerCase();
 
-    await this.dnsManagerService.deleteHostnameSilently(formattedDomain, {
-      isPublicDomain: true,
-    });
-
     const publicDomain = await this.publicDomainRepository.findOne(
       workspace.id,
       { where: { domain: formattedDomain } },
     );
 
-    if (isDefined(publicDomain)) {
-      await this.unsetApplicationPrimaryPublicDomainIfMatching({
-        publicDomain,
-        workspaceId: workspace.id,
-      });
+    if (!isDefined(publicDomain)) {
+      return;
     }
 
+    await this.dnsManagerService.deleteHostnameSilently(formattedDomain, {
+      isPublicDomain: true,
+    });
+
+    await this.unsetApplicationPrimaryPublicDomainIfMatching({
+      publicDomain,
+      workspaceId: workspace.id,
+    });
+
     await this.publicDomainRepository.delete(workspace.id, {
-      domain: formattedDomain,
+      id: publicDomain.id,
     });
   }
 
