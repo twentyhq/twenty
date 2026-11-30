@@ -1,5 +1,6 @@
 import { useIsThirdPartyApplication } from '@/applications/hooks/useIsThirdPartyApplication';
 import { CoreWorkflowEditor } from '@/object-core/workflows/components/CoreWorkflowEditor';
+import { CoreWorkflowReadOnlyVersionOnScreenContext } from '@/object-core/workflows/contexts/CoreWorkflowReadOnlyVersionOnScreenContext';
 import { CoreWorkflowsPermissionGate } from '@/object-core/workflows/components/CoreWorkflowsPermissionGate';
 import { CoreObjectIdentifierBar } from '@/object-core/components/CoreObjectIdentifierBar';
 import { useRenameCoreWorkflow } from '@/object-core/workflows/hooks/useRenameCoreWorkflow';
@@ -172,7 +173,18 @@ const CoreWorkflowShowContent = ({
             ]}
             actionButton={
               <>
-                {!isDefined(requestedVersionId) && <RecordShowCommandMenu />}
+                <CoreWorkflowReadOnlyVersionOnScreenContext.Provider
+                  value={
+                    isDefined(requestedVersionId)
+                      ? {
+                          coreWorkflowId,
+                          coreWorkflowVersionId: requestedVersionId,
+                        }
+                      : undefined
+                  }
+                >
+                  <RecordShowCommandMenu />
+                </CoreWorkflowReadOnlyVersionOnScreenContext.Provider>
                 <SidePanelToggleButton />
               </>
             }

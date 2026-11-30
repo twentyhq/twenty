@@ -1,9 +1,11 @@
 import { isThirdPartyApplication } from '@/applications/utils/isThirdPartyApplication';
+import { CoreWorkflowReadOnlyVersionOnScreenContext } from '@/object-core/workflows/contexts/CoreWorkflowReadOnlyVersionOnScreenContext';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { isWorkflowLayoutManual } from '@/workflow/workflow-diagram/utils/isWorkflowLayoutManual';
 import { type CommandMenuContextApi } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
+import { useContext } from 'react';
 
 import { type CommandMenuContextType } from '@/command-menu-item/contexts/CommandMenuContext';
 import { useCoreWorkflowsWithCurrentVersions } from '@/command-menu-item/hooks/useCoreWorkflowsWithCurrentVersions';
@@ -28,6 +30,9 @@ export const CommandMenuContextProviderWithWorkflowEnrichment = ({
   isInPreviewMode,
 }: CommandMenuContextProviderWithWorkflowEnrichmentProps) => {
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
+  const readOnlyVersionOnScreen = useContext(
+    CoreWorkflowReadOnlyVersionOnScreenContext,
+  );
   const coreWorkflowsWithCurrentVersions = useCoreWorkflowsWithCurrentVersions(
     selectedWorkflowRecordIds,
   );
@@ -56,14 +61,33 @@ export const CommandMenuContextProviderWithWorkflowEnrichment = ({
         return record;
       }
 
+      const readOnlyVersionIdOnScreen =
+        readOnlyVersionOnScreen?.coreWorkflowId === record.id
+          ? readOnlyVersionOnScreen.coreWorkflowVersionId
+          : undefined;
+
+      const isShowingReadOnlyVersion = isDefined(readOnlyVersionIdOnScreen);
+
+      const versionOnScreen = isShowingReadOnlyVersion
+        ? workflowWithCurrentVersion.versions.find(
+            (version) => version.id === readOnlyVersionIdOnScreen,
+          )
+        : undefined;
+
+      if (isShowingReadOnlyVersion && !isDefined(versionOnScreen)) {
+        return record;
+      }
+
       return {
         ...record,
-        currentVersion: {
-          ...workflowWithCurrentVersion.currentVersion,
-          hasManualLayout: isWorkflowLayoutManual(
-            workflowWithCurrentVersion.currentVersion,
-          ),
-        },
+        currentVersion: isDefined(versionOnScreen)
+          ? { ...versionOnScreen, hasManualLayout: false }
+          : {
+              ...workflowWithCurrentVersion.currentVersion,
+              hasManualLayout: isWorkflowLayoutManual(
+                workflowWithCurrentVersion.currentVersion,
+              ),
+            },
         versions: workflowWithCurrentVersion.versions,
         statuses: workflowWithCurrentVersion.statuses,
         lastPublishedVersionId:
