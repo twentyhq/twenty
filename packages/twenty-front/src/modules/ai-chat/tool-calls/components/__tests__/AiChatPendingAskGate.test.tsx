@@ -131,9 +131,12 @@ const renderGate = () =>
   );
 
 describe('AiChatPendingAskGate', () => {
+  beforeEach(() => {
+    setDisplayedMessages([]);
+  });
+
   afterEach(() => {
     displayedThreadId = 'thread-1';
-    setDisplayedMessages([]);
   });
 
   it('shows the question the thread waits on in place of the composer', () => {
