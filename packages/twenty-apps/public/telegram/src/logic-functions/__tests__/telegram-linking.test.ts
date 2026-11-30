@@ -295,6 +295,21 @@ describe('connecting a Telegram account', () => {
     ]);
   });
 
+  it('links an account to one member when two members links are opened at once', async () => {
+    const first = await startLink();
+    const second = await startLink({ workspaceMemberId: 'member-2' });
+
+    const deliveries = await Promise.all([
+      deliver(buildMessageUpdate(`/start ${first.token}`)),
+      deliver(buildMessageUpdate(`/start ${second.token}`)),
+    ]);
+
+    expect(
+      deliveries.map((delivery) => delivery.handled?.outcome).sort(),
+    ).toEqual(['LINKED', 'LINKED_TO_ANOTHER_MEMBER']);
+    expect(coreFake.state.links).toHaveLength(1);
+  });
+
   it('lets a member connect the same account again', async () => {
     await deliver(buildMessageUpdate(`/start ${(await startLink()).token}`));
 
