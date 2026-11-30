@@ -90,8 +90,7 @@ describe('linkedinUpdateSettingsHandler', () => {
           selectedChats: [],
           contactAutoCreationPolicy: 'NONE',
           isNameMatchingEnabled: true,
-          areChatsMarkedAsRead: false,
-          isPersonEnrichmentEnabled: true,
+                  isPersonEnrichmentEnabled: true,
           visibility: 'METADATA',
         },
       }),
@@ -122,11 +121,11 @@ describe('linkedinUpdateSettingsHandler', () => {
 
     const view = await updateSettings({
       connectedAccountId: 'connection-id',
-      areChatsMarkedAsRead: true,
+      isNameMatchingEnabled: false,
     });
 
     expect(mocks.kvStore.get('linkedin-settings:connection-id')).toEqual(
-      expect.objectContaining({ areChatsMarkedAsRead: true }),
+      expect.objectContaining({ isNameMatchingEnabled: false }),
     );
     expect(mocks.kvStore.has('linkedin-settings:company-connection-id')).toBe(
       false,
@@ -151,19 +150,6 @@ describe('linkedinUpdateSettingsHandler', () => {
     ).rejects.toThrow('Connect your LinkedIn account first.');
     expect(mocks.kvStore.has('linkedin-settings:other-connection-id')).toBe(
       false,
-    );
-  });
-
-  it('saves whether chats opened in Twenty are marked as read on LinkedIn', async () => {
-    const view = await updateSettings({ areChatsMarkedAsRead: true });
-
-    expect(view).toEqual(
-      expect.objectContaining({
-        settings: expect.objectContaining({ areChatsMarkedAsRead: true }),
-      }),
-    );
-    expect(mocks.kvStore.get('linkedin-settings:connection-id')).toEqual(
-      expect.objectContaining({ areChatsMarkedAsRead: true }),
     );
   });
 
@@ -202,7 +188,6 @@ describe('linkedinUpdateSettingsHandler', () => {
   it.each([
     [{ importPolicy: 'ALL' }],
     [{ visibility: 'SHARE_EVERYTHING' }],
-    [{ areChatsMarkedAsRead: true }],
   ])('leaves the past conversations alone when saving %o', async (update) => {
     await updateSettings(update);
 

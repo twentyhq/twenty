@@ -54,6 +54,8 @@ export type { AppConnection } from '@/sdk/logic-function/connections/types/app-c
 export type {
   AuthorizeConnectionPayload,
   AuthorizeConnectionResult,
+  CheckConnectionPayload,
+  CheckConnectionResult,
   ConnectionCallbackPayload,
   ConnectionCallbackResult,
   IdentifyAccountPayload,
@@ -63,6 +65,10 @@ export type {
   SendAppMessagePayload,
   SendAppMessageRecipient,
   SendAppMessageResult,
+  StartAppConversationPayload,
+  StartAppConversationRecipient,
+  StartAppConversationResult,
+  StartAppConversationResultRecipient,
 } from 'twenty-shared/application';
 
 export { createMessageChannel } from '@/sdk/logic-function/messaging/create-message-channel';

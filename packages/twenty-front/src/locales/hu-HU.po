@@ -197,8 +197,6 @@ msgid "(selected: {selectedIconKey})"
 msgstr "(kiválasztva: {selectedIconKey})"
 
 #. js-lingui-id: ZBGbuw
-#: src/modules/ai-chat/thinking-steps/components/ThinkingToolStepRow.tsx
-#: src/modules/log-console/components/LogConsoleDetailPanel.tsx
 #: src/modules/object-record/record-field/ui/meta-types/display/components/JsonFieldDisplay.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/RawJsonFieldInput.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminChatToolCallPart.tsx
@@ -206,6 +204,7 @@ msgstr "(kiválasztva: {selectedIconKey})"
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminJobDetailsExpandable.tsx
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminJsonDataIndicatorHealthStatus.tsx
 #: src/modules/settings/event-logs/components/EventLogJsonCell.tsx
+#: src/modules/ui/layout/details/components/JsonSection.tsx
 #: src/modules/workflow/workflow-steps/components/WorkflowRunStepInputDetail.tsx
 #: src/modules/workflow/workflow-steps/components/WorkflowRunStepOutputDetail.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsToolCallRow.tsx
@@ -310,6 +309,12 @@ msgstr "{0, plural, one {# objektum} other {# objektum}}"
 #: src/modules/settings/components/SettingsMorphRelationMultiSelect.tsx
 msgid "{0, plural, one {# Object} other {# Objects}}"
 msgstr "{0, plural, one {# Objektum} other {# Objektumok}}"
+
+#. js-lingui-id: BPBz8e
+#. placeholder {0}: recordReferences.length
+#: src/modules/ai-chat/thinking-steps/components/ThinkingToolStepRecordsDetail.tsx
+msgid "{0, plural, one {# record} other {# records}}"
+msgstr "{0, plural, one {# rekord} other {# rekord}}"
 
 #. js-lingui-id: zHa4lw
 #. placeholder {0}: parts.length
@@ -1854,10 +1859,10 @@ msgstr "Űrlap nyílik meg a munkafolyamatot elindító személy számára, amel
 msgid "A form opens for the person who launches the workflow and is filled in on the spot. With this trigger, it only shows in the workflow run. To ask someone for an answer or an approval in their inbox, use a Send to Inbox step instead."
 msgstr "Egy űrlap nyílik meg a munkafolyamatot elindító személy számára, amelyet helyben tölthet ki. Ezzel az indítóval csak a munkafolyamat futtatásakor jelenik meg. Ha valakitől választ vagy jóváhagyást szeretne kérni a beérkező üzenetei között, használjon inkább egy Küldés a beérkezett üzenetek közé lépést."
 
-#. js-lingui-id: QbGaDs
+#. js-lingui-id: y5w+uj
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
-msgid "A formula that aggregates related records is stored, so it cannot read \"{path}\". Aggregate in this field and read it from another formula."
-msgstr "A kapcsolódó rekordokat összesítő képlet tárolva van, ezért nem tudja olvasni ezt: \"{path}\". Ebben a mezőben összesítsen, és egy másik képletből olvassa ki."
+msgid "A formula that aggregates related records must be stored"
+msgstr "A kapcsolódó rekordokat összesítő képletet tárolni kell"
 
 #. js-lingui-id: 8fNMpo
 #: src/modules/activities/emails/components/ChatThreadComposer.tsx
@@ -1903,6 +1908,11 @@ msgstr "Egy szerepet kell kiválasztani az API kulcshoz"
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
 msgid "A stored formula cannot read \"{path}\""
 msgstr "Egy tárolt képlet nem tudja olvasni ezt: \"{path}\""
+
+#. js-lingui-id: kUi9PS
+#: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
+msgid "A stored formula cannot read \"{path}\". Read it from a live formula instead."
+msgstr "Egy tárolt képlet nem tudja beolvasni a \"{path}\" értéket. Ehelyett egy élő képletből olvassa be."
 
 #. js-lingui-id: yfuxL8
 #: src/modules/page-layout/widgets/call-recording/utils/getCallRecordingStatusDisplayConfiguration.ts
@@ -2101,6 +2111,11 @@ msgstr "Művelet"
 #: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowSendChatMessageToolArguments.tsx
 msgid "Action arguments"
 msgstr "Műveletargumentumok"
+
+#. js-lingui-id: 7U5F+i
+#: src/modules/settings/applications/components/SettingsApplicationConnectionStatus.tsx
+msgid "Action needed"
+msgstr "Teendő szükséges"
 
 #. js-lingui-id: j6ogTf
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldOnClickActionForm.tsx
@@ -3269,6 +3284,11 @@ msgstr "Összegzés"
 msgid "Aggregate Chart"
 msgstr "Összesítő diagram"
 
+#. js-lingui-id: Iqhast
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "Aggregates related records, so it is always stored and updated in the background"
+msgstr "Kapcsolódó rekordokat összesít, ezért mindig tárolva van, és a háttérben frissül"
+
 #. js-lingui-id: jsQZMk
 #: src/modules/navigation/hooks/useNavigationDrawerTabs.ts
 #: src/modules/settings/admin-panel/hooks/useSettingsAdminTabs.ts
@@ -4066,11 +4086,6 @@ msgstr "és"
 msgid "And"
 msgstr "És"
 
-#. js-lingui-id: U/Q98U
-#: src/modules/ai-chat/thinking-steps/components/ToolRecordsWidget.tsx
-msgid "and {hiddenCount} more"
-msgstr "és további {hiddenCount}"
-
 #. js-lingui-id: 2qLe/y
 #: src/pages/settings/ai/components/SettingsAiAssistantCustomizeMenu.tsx
 #: src/pages/settings/ai/components/SettingsAiAssistantCustomizeMenu.tsx
@@ -4093,7 +4108,6 @@ msgid "Answered"
 msgstr "Megválaszolt"
 
 #. js-lingui-id: +qygei
-#: src/modules/ai-chat/tool-calls/components/AiChatQuestionStatusRenderer.tsx
 #: src/modules/workflow/workflow-variables/utils/generate/generateClassifyOutputSchema.ts
 msgid "Answers"
 msgstr "Válaszok"
@@ -4441,20 +4455,10 @@ msgstr "Az összes {pendingCardCount} jóváhagyása"
 msgid "Approve media access for {applicationName}?"
 msgstr "Médiához való hozzáférés jóváhagyása ennél: {applicationName}?"
 
-#. js-lingui-id: 7kb4LU
-#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
-msgid "Approved"
-msgstr "Jóváhagyva"
-
 #. js-lingui-id: UDlRcx
 #: src/modules/settings/security/components/approvedAccessDomains/SettingsSecurityApprovedAccessDomainValidationEffect.tsx
 msgid "Approved access domain validated"
 msgstr "Jóváhagyott hozzáférési tartomány megerősítve"
-
-#. js-lingui-id: nfUdWT
-#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
-msgid "Approved but it failed"
-msgstr "Jóváhagyva, de sikertelen"
 
 #. js-lingui-id: 9tggYj
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
@@ -4815,7 +4819,7 @@ msgid "Assigned to you"
 msgstr "Önhöz rendelve"
 
 #. js-lingui-id: ojKCLU
-#: src/modules/inbox/components/InboxThreadDetailsDropdown.tsx
+#: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
 #: src/modules/side-panel/pages/ai-chat-participants/components/SidePanelAiChatParticipantsPage.tsx
 msgid "Assignee"
 msgstr "Felelős"
@@ -5967,6 +5971,11 @@ msgstr "Naptár nézet"
 msgid "Calendar widget"
 msgstr "Naptár widget"
 
+#. js-lingui-id: oQhLzs
+#: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallPageContent.tsx
+msgid "Call ID"
+msgstr "Hívásazonosító"
+
 #. js-lingui-id: cHma9m
 #: src/modules/activities/calendar/components/CalendarEventCallRecorderAvatar.tsx
 msgid "Call recorder"
@@ -6341,12 +6350,6 @@ msgstr "Cellavezérlők"
 msgid "Change"
 msgstr "Módosítás"
 
-#. js-lingui-id: Ki4LtI
-#: src/modules/inbox/components/InboxThreadDetailsDropdown.tsx
-#: src/modules/inbox/components/InboxThreadDetailsDropdown.tsx
-msgid "Change assignee"
-msgstr "Felelős módosítása"
-
 #. js-lingui-id: VyTYmS
 #: src/modules/object-core/agents/components/CoreAgentAvatarPicker.tsx
 msgid "Change avatar"
@@ -6387,11 +6390,6 @@ msgstr "Jelszó megváltoztatása"
 #: src/pages/auth/PasswordReset.tsx
 msgid "Change Password"
 msgstr "Jelszó megváltoztatása"
-
-#. js-lingui-id: 98W3AT
-#: src/modules/inbox/components/AiChatThreadStatusField.tsx
-msgid "Change status in {scopeLabel}"
-msgstr "Állapot módosítása itt: {scopeLabel}"
 
 #. js-lingui-id: EYSFEW
 #: src/modules/settings/domains/components/SettingsSubdomain.tsx
@@ -6437,7 +6435,7 @@ msgstr "csatorna"
 
 #. js-lingui-id: HdE1If
 #: src/modules/ai-chat/composer/components/AiChatNewThreadRecipientPicker.tsx
-#: src/modules/inbox/components/InboxThreadDetailsDropdown.tsx
+#: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemTypeTooltip.tsx
 msgid "Channel"
 msgstr "Csatorna"
@@ -6468,6 +6466,7 @@ msgstr "Csatornák láthatósága API-kulcsok esetén"
 #: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
 #: src/modules/settings/roles/role-permissions/inbox-channels/components/SettingsRolePermissionsInboxChannelsSection.tsx
 #: src/modules/settings/workspace/components/SettingsWorkspaceEmailGroupSection.tsx
+#: src/modules/side-panel/pages/move-ai-chat-to-channel/components/SidePanelMoveAiChatToChannelPage.tsx
 msgid "Channels"
 msgstr "Csatornák"
 
@@ -6503,9 +6502,7 @@ msgid "Chat conversation"
 msgstr "Beszélgetés"
 
 #. js-lingui-id: vGzfNP
-#: src/modules/inbox/components/InboxThreadDetailsDropdown.tsx
-#: src/modules/inbox/components/InboxThreadDetailsDropdown.tsx
-#: src/modules/inbox/components/InboxThreadDetailsDropdown.tsx
+#: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
 msgid "Chat details"
 msgstr "Csevegés részletei"
 
@@ -6546,6 +6543,11 @@ msgstr "Beszélgetések"
 #: src/modules/advanced-text-editor/extensions/slash-command/DefaultSlashCommands.ts
 msgid "check"
 msgstr "ellenőrzés"
+
+#. js-lingui-id: Bloatr
+#: src/modules/settings/applications/components/SettingsApplicationConnectionCheckBanner.tsx
+msgid "Check again"
+msgstr "Ellenőrizze újra"
 
 #. js-lingui-id: 10GIoH
 #: src/modules/advanced-text-editor/extensions/slash-command/DefaultSlashCommands.ts
@@ -7247,9 +7249,7 @@ msgid "collapse"
 msgstr "összecsuk"
 
 #. js-lingui-id: H86f9p
-#: src/modules/ai-chat/thinking-steps/components/ThinkingToolStepRow.tsx
 #: src/modules/log-console/components/LogConsole.tsx
-#: src/modules/log-console/components/LogConsoleDetailPanel.tsx
 #: src/modules/object-record/record-field/ui/meta-types/display/components/JsonFieldDisplay.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/RawJsonFieldInput.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminChatToolCallPart.tsx
@@ -7257,6 +7257,7 @@ msgstr "összecsuk"
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminJobDetailsExpandable.tsx
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminJsonDataIndicatorHealthStatus.tsx
 #: src/modules/settings/event-logs/components/EventLogJsonCell.tsx
+#: src/modules/ui/layout/details/components/JsonSection.tsx
 #: src/modules/workflow/workflow-steps/components/WorkflowRunStepInputDetail.tsx
 #: src/modules/workflow/workflow-steps/components/WorkflowRunStepOutputDetail.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsToolCallRow.tsx
@@ -7528,6 +7529,7 @@ msgstr "kész"
 #: src/modules/object-core/components/CoreObjectRunsPerDayChart.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
+#: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallPageContent.tsx
 #: src/modules/workflow/workflow-diagram/utils/getWorkflowRunStatusTagProps.ts
 #: src/pages/settings/admin-panel/SettingsAdminInstanceStatus.tsx
 msgid "Completed"
@@ -7563,6 +7565,11 @@ msgstr "Komponens-előnézet mintaadatokkal"
 msgid "Compose email"
 msgstr "E-mail írása"
 
+#. js-lingui-id: SmDRm6
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "Computation"
+msgstr "Számítás"
+
 #. js-lingui-id: LzmTuU
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
 msgid "Compute the amount from other fields, in micros: 1 unit is 1,000,000. Leave empty to enter values by hand."
@@ -7587,6 +7594,11 @@ msgstr "Számítsa ki ezt a mezőt más mezők alapján. A képletnek az egyik l
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminWorkspacesStatusSummaryCard.tsx
 msgid "Computed at"
 msgstr "Számítás időpontja"
+
+#. js-lingui-id: ar9eMS
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "Computed on every read; other formulas cannot read it"
+msgstr "Minden olvasáskor kiszámítva; más képletek nem tudják olvasni"
 
 #. js-lingui-id: wpT1VN
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
@@ -7876,6 +7888,11 @@ msgstr "Csatlakoztasson Claude-hoz vagy Cursorhoz hasonló MI-asszisztenseket a 
 #: src/modules/activities/emails/components/EmptyInboxPlaceholder.tsx
 msgid "Connect an account"
 msgstr "Fiók csatlakoztatása"
+
+#. js-lingui-id: uvyCU0
+#: src/modules/page-layout/widgets/messages/components/WidgetActionMessageCompose.tsx
+msgid "Connect an email account"
+msgstr "E-mail-fiók csatlakoztatása"
 
 #. js-lingui-id: B+ajzf
 #: src/modules/activities/emails/components/EmptyInboxPlaceholder.tsx
@@ -8230,6 +8247,11 @@ msgstr "Cook"
 msgid "Cookie"
 msgstr "Süti"
 
+#. js-lingui-id: XQVCXB
+#: src/modules/ui/layout/details/components/JsonSection.tsx
+msgid "Copied as JSON"
+msgstr "JSON-ként másolva"
+
 #. js-lingui-id: FxVG/l
 #: src/hooks/useCopyToClipboard.tsx
 #: src/modules/settings/components/SettingsDnsRecordsTable.tsx
@@ -8244,7 +8266,6 @@ msgid "Copies a Cloudflare setup prompt for your AI coding tool"
 msgstr "Cloudflare-beállítási promptot másol MI-kódoló eszközéhez"
 
 #. js-lingui-id: he3ygx
-#: src/modules/log-console/components/LogConsoleDetailPanel.tsx
 #: src/modules/object-record/record-field/ui/hooks/useGetSecondaryFieldButton.ts
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldMenuItem.tsx
 #: src/modules/settings/developers/components/ApiKeyInput.tsx
@@ -8254,12 +8275,13 @@ msgstr "Cloudflare-beállítási promptot másol MI-kódoló eszközéhez"
 #: src/modules/settings/security/components/sso/SettingsSsoSamlForm.tsx
 #: src/modules/settings/two-factor-authentication/components/TwoFactorAuthenticationBackupCodesDisplay.tsx
 #: src/modules/settings/two-factor-authentication/components/TwoFactorAuthenticationRecoveryCodeDisplay.tsx
+#: src/modules/ui/layout/details/components/DetailMessageCard.tsx
 #: src/pages/settings/communications/SettingsWorkspaceCommunicationGroupChannelDetail.tsx
 msgid "Copy"
 msgstr "Másolás"
 
 #. js-lingui-id: Qv14oC
-#: src/modules/log-console/components/LogConsoleDetailPanel.tsx
+#: src/modules/ui/layout/details/components/JsonSection.tsx
 msgid "Copy as JSON"
 msgstr "Másolás JSON-ként"
 
@@ -8576,6 +8598,11 @@ msgstr "Nem sikerült futtatni a keresést."
 #: src/modules/object-core/workflows/hooks/useRenameCoreWorkflow.ts
 msgid "Could not save workflow"
 msgstr "Nem sikerült menteni a munkafolyamatot"
+
+#. js-lingui-id: g0DwAz
+#: src/modules/side-panel/pages/start-app-conversation/components/SidePanelStartAppConversationPage.tsx
+msgid "Could not start the conversation"
+msgstr "Nem sikerült elindítani a beszélgetést"
 
 #. js-lingui-id: p75IO8
 #: src/pages/settings/applications/components/SettingsClaimApplicationSection.tsx
@@ -10801,6 +10828,7 @@ msgstr "részletek"
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingArrangementDetailsModal.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingArrangementsSection.tsx
 #: src/modules/settings/event-logs/utils/getColumnsForEventLogTable.tsx
+#: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallPageContent.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationFrontComponentSettingsTab.tsx
@@ -10912,6 +10940,8 @@ msgstr "Közvetlen üzenet párazonosítója"
 
 #. js-lingui-id: 23aX1b
 #: src/modules/inbox/components/NavigationDrawerInboxDirectMessagesSection.tsx
+#: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
+#: src/modules/navigation-menu-item/display/built-in-sections/components/NavigationMenuAiChatDirectMessagesSection.tsx
 msgid "Direct messages"
 msgstr "Közvetlen üzenetek"
 
@@ -11200,7 +11230,6 @@ msgid "Don't import events marked as private"
 msgstr "Ne importálja a privátként megjelölt eseményeket"
 
 #. js-lingui-id: DPfwMq
-#: src/modules/inbox/components/AiChatThreadStatusField.tsx
 #: src/modules/inbox/components/InboxBulkActions.tsx
 #: src/modules/inbox/components/InboxThreadTriageButtons.tsx
 #: src/modules/inbox/constants/InboxChannelNavigationItems.ts
@@ -11312,7 +11341,7 @@ msgid "Draft an email to this company about "
 msgstr "E-mail-piszkozat készítése ennek a vállalatnak a következő témában: "
 
 #. js-lingui-id: DbAw4C
-#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalEmailCard.tsx
+#: src/modules/ai-chat/tool-calls/utils/getProposedToolCallLabel.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsEmailDetail.tsx
 msgid "Draft email"
 msgstr "E-mail piszkozat"
@@ -11672,11 +11701,6 @@ msgstr "Korlát szerkesztése"
 msgid "Edit link"
 msgstr "Link szerkesztése"
 
-#. js-lingui-id: WLw62E
-#: src/modules/inbox/components/InboxThreadDetailsDropdown.tsx
-msgid "Edit linked records"
-msgstr "Kapcsolt rekordok szerkesztése"
-
 #. js-lingui-id: pFCxAz
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleAllowsSection.tsx
 msgid "Edit matching {objectLabelPlural}"
@@ -11735,12 +11759,6 @@ msgstr "Kapcsolat szerkesztése"
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
 msgid "Edit rule"
 msgstr "Szabály szerkesztése"
-
-#. js-lingui-id: i5BTxr
-#: src/modules/ai-chat/threads/components/AiChatThreadLabelsField.tsx
-#: src/modules/ai-chat/threads/components/AiChatThreadLabelsField.tsx
-msgid "Edit shared labels"
-msgstr "Megosztott címkék szerkesztése"
 
 #. js-lingui-id: yYBXaf
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverridePanel.tsx
@@ -12101,8 +12119,6 @@ msgid "Empty"
 msgstr "Üres"
 
 #. js-lingui-id: OMbipf
-#: src/modules/ai-chat/thinking-steps/components/ThinkingToolStepRow.tsx
-#: src/modules/log-console/components/LogConsoleDetailPanel.tsx
 #: src/modules/object-record/record-field/ui/meta-types/display/components/JsonFieldDisplay.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/RawJsonFieldInput.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminChatToolCallPart.tsx
@@ -12110,6 +12126,7 @@ msgstr "Üres"
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminJobDetailsExpandable.tsx
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminJsonDataIndicatorHealthStatus.tsx
 #: src/modules/settings/event-logs/components/EventLogJsonCell.tsx
+#: src/modules/ui/layout/details/components/JsonSection.tsx
 #: src/modules/workflow/workflow-steps/components/WorkflowRunStepInputDetail.tsx
 #: src/modules/workflow/workflow-steps/components/WorkflowRunStepOutputDetail.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsToolCallRow.tsx
@@ -12120,8 +12137,6 @@ msgid "Empty Array"
 msgstr "Üres tömb"
 
 #. js-lingui-id: 3hSGoJ
-#: src/modules/ai-chat/thinking-steps/components/ThinkingToolStepRow.tsx
-#: src/modules/log-console/components/LogConsoleDetailPanel.tsx
 #: src/modules/object-record/record-field/ui/meta-types/display/components/JsonFieldDisplay.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/RawJsonFieldInput.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminChatToolCallPart.tsx
@@ -12129,6 +12144,7 @@ msgstr "Üres tömb"
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminJobDetailsExpandable.tsx
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminJsonDataIndicatorHealthStatus.tsx
 #: src/modules/settings/event-logs/components/EventLogJsonCell.tsx
+#: src/modules/ui/layout/details/components/JsonSection.tsx
 #: src/modules/workflow/workflow-steps/components/WorkflowRunStepInputDetail.tsx
 #: src/modules/workflow/workflow-steps/components/WorkflowRunStepOutputDetail.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsToolCallRow.tsx
@@ -12211,9 +12227,11 @@ msgid "End arrangement"
 msgstr "Megállapodás lezárása"
 
 #. js-lingui-id: IrI9pg
+#: src/modules/object-record/record-field/ui/form-types/components/FormDateRangePicker.tsx
 #: src/modules/settings/admin-panel/health-status/maintenance-mode/components/SettingsAdminMaintenanceMode.tsx
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
 #: src/modules/settings/event-logs/components/EventLogFilters.tsx
+#: src/modules/ui/input/components/internal/date/components/DateRangePicker.tsx
 msgid "End date"
 msgstr "Befejezés dátuma"
 
@@ -12711,6 +12729,7 @@ msgstr "Lágyított adatok törlése"
 #: src/modules/object-core/workflows/components/CoreWorkflowRecentFailedRuns.tsx
 #: src/modules/page-layout/widgets/components/PageLayoutWidgetErrorDisplay.tsx
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringIssuesTable.tsx
+#: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallPageContent.tsx
 #: src/modules/ui/feedback/toast/utils/getLocalizedToastProps.ts
 #: src/modules/validation-rules/components/SettingsValidationRuleForm.tsx
 #: src/modules/validation-rules/components/SettingsValidationRulePreview.tsx
@@ -12917,6 +12936,11 @@ msgstr "Európai Unió"
 #: src/modules/settings/ai/components/SettingsAiModelsTable.tsx
 msgid "Evaluation"
 msgstr "Értékelés"
+
+#. js-lingui-id: acLjIx
+#: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
+msgid "event"
+msgstr "esemény"
 
 #. js-lingui-id: 0pC/y6
 #: src/modules/log-console/constants/LogConsoleSecurityEventColumn.tsx
@@ -13230,8 +13254,6 @@ msgid "Exit import flow"
 msgstr "Kilépés importálási folyamatból"
 
 #. js-lingui-id: 1A3EXy
-#: src/modules/ai-chat/thinking-steps/components/ThinkingToolStepRow.tsx
-#: src/modules/log-console/components/LogConsoleDetailPanel.tsx
 #: src/modules/object-record/record-field/ui/meta-types/display/components/JsonFieldDisplay.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/RawJsonFieldInput.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminChatToolCallPart.tsx
@@ -13239,6 +13261,7 @@ msgstr "Kilépés importálási folyamatból"
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminJobDetailsExpandable.tsx
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminJsonDataIndicatorHealthStatus.tsx
 #: src/modules/settings/event-logs/components/EventLogJsonCell.tsx
+#: src/modules/ui/layout/details/components/JsonSection.tsx
 #: src/modules/workflow/workflow-steps/components/WorkflowRunStepInputDetail.tsx
 #: src/modules/workflow/workflow-steps/components/WorkflowRunStepOutputDetail.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsToolCallRow.tsx
@@ -13500,6 +13523,7 @@ msgstr "Arc"
 #: src/modules/ai-chat/message-content/components/CodeExecutionDisplay.tsx
 #: src/modules/ai-chat/threads/constants/AiChatThreadReasons.ts
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalOutcome.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 #: src/modules/object-core/agents/utils/getCoreAgentRunStatusLabelAndColor.ts
 #: src/modules/object-core/components/CoreObjectRunsPerDayChart.tsx
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApplicationMonitoringWorkspacesTable.tsx
@@ -13513,6 +13537,7 @@ msgstr "Arc"
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringFunctionsTable.tsx
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringVersionsTable.tsx
 #: src/modules/settings/emailing-domains/utils/getEmailingDomainStatusDisplay.ts
+#: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallPageContent.tsx
 #: src/modules/workflow/workflow-diagram/utils/getWorkflowRunStatusTagProps.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsEmailDetail.tsx
 #: src/pages/settings/admin-panel/SettingsAdminInstanceStatus.tsx
@@ -13794,7 +13819,7 @@ msgstr "Nem sikerült betölteni a számlázási csomagokat"
 
 #. js-lingui-id: mvgFp1
 #. placeholder {0}: error.message
-#: src/modules/front-components/components/FrontComponentRenderer.tsx
+#: src/modules/front-components/components/FrontComponentRendererContent.tsx
 msgid "Failed to load front component: {0}"
 msgstr "Nem sikerült betölteni a Front-komponenst: {0}"
 
@@ -14182,6 +14207,11 @@ msgstr "Funkciók"
 msgid "Features active until"
 msgstr "Funkciók aktívak eddig:"
 
+#. js-lingui-id: vi29BX
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails.tsx
+msgid "Feedback: {feedback}"
+msgstr "Visszajelzés: {feedback}"
+
 #. js-lingui-id: 2lOBKV
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
 msgid "field"
@@ -14202,6 +14232,11 @@ msgstr "mező"
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 msgid "Field"
 msgstr "Mező"
+
+#. js-lingui-id: BpMv2v
+#: src/modules/object-record/record-field/ui/meta-types/input/components/RichTextFieldEditor.tsx
+msgid "Field \"{fieldName}\" not found"
+msgstr "A(z) „{fieldName}” mező nem található"
 
 #. js-lingui-id: cdSPqd
 #. placeholder {0}: fieldMetadata.name
@@ -14452,6 +14487,7 @@ msgstr "fájlok"
 
 #. js-lingui-id: sER+bs
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
+#: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 msgid "Files"
 msgstr "Fájlok"
 
@@ -14757,20 +14793,10 @@ msgstr "Mappa/Címke importálása"
 msgid "Folders"
 msgstr "Mappák"
 
-#. js-lingui-id: 2z3uoE
-#: src/modules/inbox/components/AiChatThreadFollowersField.tsx
-msgid "Follow for me"
-msgstr "Követés helyettem"
-
 #. js-lingui-id: I7Exsw
 #: src/pages/settings/community/SettingsCommunity.tsx
 msgid "Follow us on X"
 msgstr "Kövessen minket X-en"
-
-#. js-lingui-id: y6sq5j
-#: src/modules/inbox/components/AiChatThreadFollowersField.tsx
-msgid "Following"
-msgstr "Követés"
 
 #. js-lingui-id: q3il6U
 #: src/modules/advanced-text-editor/utils/getAdvancedTextEditorTypographySettings.ts
@@ -14825,11 +14851,6 @@ msgstr "Űrlapadatok"
 msgid "Form skipped"
 msgstr "Űrlap kihagyva"
 
-#. js-lingui-id: 6vS9Zq
-#: src/modules/ai-chat/tool-calls/components/AiChatFormStatusRenderer.tsx
-msgid "Form submitted"
-msgstr "Űrlap elküldve"
-
 #. js-lingui-id: kI1qVD
 #: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
 #: src/modules/side-panel/pages/page-layout/components/__stories__/ChartSettings.stories.tsx
@@ -14882,6 +14903,11 @@ msgstr "Képlet pénzneme"
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Formula fields"
 msgstr "Képletmezők"
+
+#. js-lingui-id: WXHRe0
+#: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldIsUniqueForm.tsx
+msgid "Formula fields cannot be unique"
+msgstr "A képletmezők nem lehetnek egyediek"
 
 #. js-lingui-id: nm91BR
 #: src/pages/settings/communications/SettingsWorkspaceCommunicationGroupChannelDetail.tsx
@@ -16674,11 +16700,11 @@ msgid "Initial values"
 msgstr "Kezdeti értékek"
 
 #. js-lingui-id: XU5AOg
-#: src/modules/ai-chat/thinking-steps/components/ThinkingToolStepRow.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunDetails.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunsContent.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminChatToolCallPart.tsx
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTestTab.tsx
+#: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallPageContent.tsx
 #: src/modules/side-panel/pages/workflow/step/view-run/components/SidePanelWorkflowRunViewStepContent.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsAiAgentDetail.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsToolCallRow.tsx
@@ -17189,6 +17215,11 @@ msgstr "A következők bármelyike"
 msgid "Is before"
 msgstr "Előtte van"
 
+#. js-lingui-id: mayM2x
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
+msgid "Is between"
+msgstr "Közötte van"
+
 #. js-lingui-id: Hte7bc
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Is empty"
@@ -17577,11 +17608,6 @@ msgstr "A címke megadása kötelező"
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
 msgid "Label must contain at least one alphanumeric character"
 msgstr "A címkének legalább egy alfanumerikus karaktert kell tartalmaznia"
-
-#. js-lingui-id: h8DugX
-#: src/modules/ai-chat/threads/components/AiChatThreadLabelsField.tsx
-msgid "Labels"
-msgstr "Címkék"
 
 #. js-lingui-id: HkFcJS
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
@@ -18348,10 +18374,10 @@ msgstr "Link címkéje"
 msgid "Link Label"
 msgstr "Hivatkozás címkéje"
 
-#. js-lingui-id: 8uujEK
-#: src/modules/inbox/components/InboxThreadDetailsDropdown.tsx
-msgid "Link to a record"
-msgstr "Hivatkozás rekordra"
+#. js-lingui-id: xip50J
+#: src/modules/side-panel/hooks/useOpenAiChatThreadPageInSidePanel.ts
+msgid "Link to record"
+msgstr "Hivatkozás a rekordra"
 
 #. js-lingui-id: roAe2K
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -18360,15 +18386,20 @@ msgstr "Hivatkozás rekordra"
 msgid "Link URL"
 msgstr "Hivatkozás URL-je"
 
+#. js-lingui-id: jyIicI
+#: src/modules/side-panel/pages/link-ai-chat-to-records/components/SidePanelLinkAiChatToRecordsResults.tsx
+msgid "Linked"
+msgstr "Kapcsolva"
+
 #. js-lingui-id: fKQhnY
 #: src/modules/activities/timeline-activities/rows/generic/components/EventRowGenericLinked.tsx
 msgid "linked a {objectLabel}"
 msgstr "Összekapcsolt egy {objectLabel} elemet"
 
-#. js-lingui-id: tjNkJN
-#: src/modules/inbox/components/InboxThreadDetailsDropdown.tsx
-msgid "Linked to"
-msgstr "Kapcsolva ehhez"
+#. js-lingui-id: r4Q5V+
+#: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
+msgid "Linked records"
+msgstr "Kapcsolódó rekordok"
 
 #. js-lingui-id: tVNrrY
 #: src/modules/settings/data-model/constants/SettingsCompositeFieldTypeConfigs.ts
@@ -18675,11 +18706,6 @@ msgstr "Diagram zárolása"
 msgid "Log a new deal (company, amount, stage, expected close). Details: "
 msgstr "Rögzítsen egy új ügyletet (vállalat, összeg, szakasz, várható lezárás). Részletek: "
 
-#. js-lingui-id: RV6CK8
-#: src/modules/log-console/components/LogConsoleDetailPanel.tsx
-msgid "Log copied as JSON"
-msgstr "Napló JSON-ként másolva"
-
 #. js-lingui-id: FgAxTj
 #: src/modules/auth/sign-in-up/components/WorkspaceSelectionFooter.tsx
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownDefaultComponents.tsx
@@ -18819,7 +18845,7 @@ msgstr "ciklus"
 #. js-lingui-id: VKHG/4
 #: src/modules/auth/sign-in-up/components/internal/SignInUpTwoFactorAuthenticationVerification.tsx
 msgid "Lost your authenticator?"
-msgstr ""
+msgstr "Elvesztette a hitelesítő alkalmazását?"
 
 #. js-lingui-id: GpMARg
 #: src/pages/settings/ai/constants/SettingsAiAssistantFaceLabels.ts
@@ -19446,6 +19472,7 @@ msgstr "Egyesítés..."
 #: src/modules/log-console/constants/LogConsoleApplicationLogColumns.tsx
 #: src/modules/object-core/agents/components/CoreAgentTestForm.tsx
 #: src/modules/settings/event-logs/utils/getColumnsForEventLogTable.tsx
+#: src/modules/side-panel/pages/start-app-conversation/components/SidePanelStartAppConversationPage.tsx
 #: src/modules/validation-rules/components/SettingsValidationRuleForm.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowEditActionSendChatMessage.tsx
 msgid "Message"
@@ -19453,6 +19480,7 @@ msgstr "Üzenet"
 
 #. js-lingui-id: bCYjwr
 #: src/modules/activities/emails/components/ChatThreadComposer.tsx
+#: src/modules/side-panel/pages/start-app-conversation/components/SidePanelStartAppConversationPage.tsx
 msgid "Message {recipientName}"
 msgstr "Üzenet: {recipientName}"
 
@@ -19831,6 +19859,11 @@ msgstr "Több"
 msgid "More ({0})"
 msgstr "Továbbiak ({0})"
 
+#. js-lingui-id: 5iROXL
+#: src/modules/ui/layout/details/components/DetailMessageCard.tsx
+msgid "More ({hiddenMessageStackLineCount})"
+msgstr "Továbbiak ({hiddenMessageStackLineCount})"
+
 #. js-lingui-id: f0jmdR
 #: src/modules/page-layout/widgets/field/components/FieldWidgetShowMoreButton.tsx
 msgid "More ({remainingCount})"
@@ -19956,9 +19989,7 @@ msgid "Move to another tab"
 msgstr "Áthelyezés másik lapra"
 
 #. js-lingui-id: 8+TFzm
-#: src/modules/inbox/components/InboxThreadChannelPicker.tsx
-#: src/modules/inbox/components/InboxThreadChannelPicker.tsx
-#: src/modules/inbox/components/InboxThreadChannelPicker.tsx
+#: src/modules/side-panel/hooks/useOpenAiChatThreadPageInSidePanel.ts
 msgid "Move to channel"
 msgstr "Áthelyezés csatornába"
 
@@ -20409,6 +20440,7 @@ msgstr "Új cég"
 
 #. js-lingui-id: +HY5kX
 #: src/modules/page-layout/widgets/chat-threads/components/WidgetActionChatThreadCreate.tsx
+#: src/modules/side-panel/hooks/useOpenStartAppConversationInSidePanel.ts
 #: src/modules/side-panel/pages/ask-ai/components/SidePanelAskAiNewChatButton.tsx
 msgid "New conversation"
 msgstr "Új beszélgetés"
@@ -20941,9 +20973,14 @@ msgid "No calling code"
 msgstr "Hívókód nélkül"
 
 #. js-lingui-id: ydE3k+
-#: src/modules/inbox/components/InboxThreadChannelPicker.tsx
+#: src/modules/side-panel/pages/move-ai-chat-to-channel/components/SidePanelMoveAiChatToChannelPage.tsx
 msgid "No channel"
 msgstr "Nincs csatorna"
+
+#. js-lingui-id: BSl94+
+#: src/modules/side-panel/pages/move-ai-chat-to-channel/components/SidePanelMoveAiChatToChannelPage.tsx
+msgid "No channels match your search"
+msgstr "Egyetlen csatorna sem felel meg a keresésnek"
 
 #. js-lingui-id: GgZThR
 #: src/pages/onboarding/UpgradeFreeTrial.tsx
@@ -21234,11 +21271,6 @@ msgstr "Nem töröltek állást{errorDetails}"
 #: src/modules/settings/admin-panel/health-status/hooks/useRetryJobs.ts
 msgid "No jobs were retried{errorDetails}"
 msgstr "Nem újraindítottak állást{errorDetails}"
-
-#. js-lingui-id: VkcRtM
-#: src/modules/ai-chat/threads/components/AiChatThreadLabelsField.tsx
-msgid "No labels available"
-msgstr "Nincsenek elérhető címkék"
 
 #. js-lingui-id: CYafz+
 #: src/modules/settings/translations/components/MetadataTranslationsTable.tsx
@@ -21855,12 +21887,8 @@ msgid "Node settings"
 msgstr "Csomópont beállításai"
 
 #. js-lingui-id: EdQY6l
-#: src/modules/ai-chat/threads/components/AiChatThreadLabelsField.tsx
+#: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
 #: src/modules/ai/utils/getAiModelEffortLabel.ts
-#: src/modules/inbox/components/AiChatThreadFollowersField.tsx
-#: src/modules/inbox/components/InboxThreadDetailsDropdown.tsx
-#: src/modules/inbox/components/InboxThreadDetailsDropdown.tsx
-#: src/modules/inbox/components/InboxThreadDetailsDropdown.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownLayoutContent.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownListPinnedFieldContent.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownRecordGroupFieldsContent.tsx
@@ -22002,10 +22030,10 @@ msgstr "Nincs rögzítve"
 msgid "Not Recorded"
 msgstr "Nincs rögzítve"
 
-#. js-lingui-id: gnnpkq
+#. js-lingui-id: +05x1/
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
-msgid "Not run: the record changed since it was proposed"
-msgstr "Nem futott le: a rekord megváltozott a javaslat óta"
+msgid "Not run: the record changed"
+msgstr "Nem futott le: a rekord megváltozott"
 
 #. js-lingui-id: MTqQMG
 #: src/modules/settings/emailing-domains/utils/getVerificationRecordGroupStatusDisplay.ts
@@ -22643,7 +22671,6 @@ msgid "Open"
 msgstr "Megnyitás"
 
 #. js-lingui-id: zzFeSa
-#: src/modules/inbox/components/AiChatThreadStatusField.tsx
 #: src/modules/inbox/constants/InboxChannelNavigationItems.ts
 #: src/modules/inbox/constants/InboxThreadPresetFilterLabels.ts
 msgctxt "Inbox thread status"
@@ -22675,6 +22702,11 @@ msgstr "Nyissa meg az e-mail szerkesztőt a blokk beállításainak szerkesztés
 #: src/modules/side-panel/pages/email-block-settings/components/SidePanelEmailPageStylePage.tsx
 msgid "Open an email editor to edit the page style."
 msgstr "Nyissa meg az e-mail-szerkesztőt az oldalstílus szerkesztéséhez."
+
+#. js-lingui-id: JUmUGI
+#: src/pages/settings/applications/tabs/SettingsApplicationDetailGeneralTab.tsx
+msgid "Open app preferences"
+msgstr "Alkalmazásbeállítások megnyitása"
 
 #. js-lingui-id: JG4LoU
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldOnClickActionForm.tsx
@@ -22834,6 +22866,11 @@ msgstr "Nyissa meg a Twenty hivatalos ChatGPT integrációját a munkaterületé
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "Open webhook settings"
 msgstr "Webhook beállításainak megnyitása"
+
+#. js-lingui-id: oL8AXI
+#: src/modules/settings/app-preferences/components/SettingsAppPreferencesGeneralTab.tsx
+msgid "Open workspace settings"
+msgstr "Munkaterület-beállítások megnyitása"
 
 #. js-lingui-id: OV5wZZ
 #: src/modules/getting-started/components/GettingStartedOpenedSection.tsx
@@ -23190,9 +23227,9 @@ msgstr "Outlook"
 #. js-lingui-id: gh06VD
 #: src/modules/ai-chat/message-content/components/CodeExecutionDisplay.tsx
 #: src/modules/ai-chat/message-content/components/TerminalOutput.tsx
-#: src/modules/ai-chat/thinking-steps/components/ThinkingToolStepRow.tsx
 #: src/modules/logic-functions/components/LogicFunctionExecutionResult.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminChatToolCallPart.tsx
+#: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallPageContent.tsx
 #: src/modules/side-panel/pages/workflow/step/view-run/components/SidePanelWorkflowRunViewStepContent.tsx
 #: src/modules/workflow/components/WorkflowStepExecutionResult.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/AgentOutputSchemaBuilder.tsx
@@ -23413,6 +23450,7 @@ msgid "Parameters"
 msgstr "Paraméterek"
 
 #. js-lingui-id: MZHPuB
+#: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
 #: src/modules/side-panel/hooks/useOpenAiChatParticipantsInSidePanel.ts
 #: src/modules/side-panel/pages/ai-chat-participants/components/SidePanelAiChatParticipantsPage.tsx
 msgid "Participants"
@@ -24260,6 +24298,16 @@ msgstr "Előző érték:"
 msgid "Pricing"
 msgstr "Árazás"
 
+#. js-lingui-id: T/R+Qz
+#: src/modules/settings/domains/components/SettingsPublicDomainsListCard.tsx
+msgid "Primary"
+msgstr ""
+
+#. js-lingui-id: EaABPC
+#: src/modules/settings/domains/components/SettingPublicDomainRowDropdownMenu.tsx
+msgid "Primary domain updated"
+msgstr ""
+
 #. js-lingui-id: 0Ni6nR
 #: src/modules/object-record/record-field/ui/form-types/components/FormEmailsFieldInput.tsx
 #: src/modules/object-record/record-field/ui/form-types/components/FormEmailsFieldInput.tsx
@@ -24810,11 +24858,6 @@ msgstr "{target} olvasása, írása és törlése"
 msgid "Read/Edit/Delete permissions"
 msgstr "Olvasási/Szerkesztési/Törlési engedélyek"
 
-#. js-lingui-id: +a9H8X
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaForm.tsx
-msgid "Reads related records, so the value is stored and updated in the background a few seconds after they change."
-msgstr "Kapcsolódó rekordokat olvas be, ezért az érték tárolásra kerül, és a módosításuk után néhány másodperccel a háttérben frissül."
-
 #. js-lingui-id: VJScHU
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingArrangementDetailsModal.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingArrangementModal.tsx
@@ -24921,6 +24964,7 @@ msgstr "recipient@example.com"
 #: src/modules/activities/emails/components/ChatThreadNewMessage.tsx
 #: src/modules/ai-chat/composer/components/AiChatNewThreadRecipientField.tsx
 #: src/modules/side-panel/pages/send-campaign/components/SendCampaignForm.tsx
+#: src/modules/side-panel/pages/start-app-conversation/components/SidePanelStartAppConversationPage.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsEmailDetail.tsx
 msgid "Recipients"
 msgstr "Címzettek"
@@ -25126,6 +25170,7 @@ msgstr "Rekordszintű szűrő"
 
 #. js-lingui-id: jdetKb
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails.tsx
 msgid "Record:"
 msgstr "Rekord:"
 
@@ -25166,6 +25211,8 @@ msgstr "rekordok"
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
 #: src/modules/settings/usage/constants/UsageOperationTypeLabels.ts
+#: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallRecords.tsx
+#: src/modules/side-panel/pages/link-ai-chat-to-records/components/SidePanelLinkAiChatToRecordsResults.tsx
 #: src/modules/workflow/workflow-variables/utils/generate/computeStepOutputSchema.ts
 #: src/modules/workflow/workflow-variables/utils/generate/generateFindRecordsOutputSchema.ts
 #: src/pages/settings/data-model/constants/SettingsObjectTableMetadata.ts
@@ -25749,6 +25796,7 @@ msgstr "Megújulás dátuma"
 
 #. js-lingui-id: M7SqjM
 #: src/modules/inbox/components/InboxThreadTriageButtons.tsx
+#: src/modules/inbox/components/InboxThreadTriageButtons.tsx
 msgid "Reopen"
 msgstr "Újranyitás"
 
@@ -25847,6 +25895,11 @@ msgstr "{requestNumber}. kérés / {requestCount}"
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/HttpRequestExecutionResult.tsx
 msgid "Request Failed"
 msgstr "Kérés meghiúsult"
+
+#. js-lingui-id: yYlEZs
+#: src/modules/ai-chat/tool-calls/components/AiChatFormStatusRenderer.tsx
+msgid "Request form"
+msgstr "Kéreleműrlap"
 
 #. js-lingui-id: Vhxipp
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
@@ -26986,6 +27039,11 @@ msgstr "Keresés munkaterület neve, aldomain vagy azonosító alapján..."
 msgid "Search calendars"
 msgstr "Naptárak keresése"
 
+#. js-lingui-id: zIEXXG
+#: src/modules/side-panel/pages/move-ai-chat-to-channel/components/SidePanelMoveAiChatToChannelPage.tsx
+msgid "Search channels"
+msgstr "Csatornák keresése"
+
 #. js-lingui-id: kYSv2r
 #: src/modules/side-panel/components/SidePanelTopBar.tsx
 msgid "Search chat titles..."
@@ -27145,6 +27203,7 @@ msgstr "Keresés vagy kérdezés..."
 #: src/modules/ai-chat/composer/components/AiChatAddMenuRecordsPage.tsx
 #: src/modules/ai-chat/composer/components/AiChatAddMenuRecordsPage.tsx
 #: src/modules/object-record/record-picker/multiple-record-picker/components/MultipleRecordPickerSearchInput.tsx
+#: src/modules/side-panel/pages/link-ai-chat-to-records/components/SidePanelLinkAiChatToRecordsResults.tsx
 msgid "Search records"
 msgstr "Rekordok keresése"
 
@@ -27888,6 +27947,8 @@ msgid "Select your language and adjust the size of the interface"
 msgstr "Válaszd ki a nyelved, és állítsd be a felület méretét"
 
 #. js-lingui-id: ylXj1N
+#: src/modules/ai-chat/tool-calls/components/AiChatQuestionAnsweredDetails.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatQuestionAnsweredDetails.tsx
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordContent.tsx
 msgid "Selected"
 msgstr "Kijelölt"
@@ -27913,6 +27974,7 @@ msgstr "Kijelölés"
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalEmailCard.tsx
 #: src/modules/page-layout/widgets/email-thread/components/EmailThreadComposer.tsx
 #: src/modules/side-panel/pages/compose-email/components/SidePanelComposeEmailPage.tsx
+#: src/modules/side-panel/pages/start-app-conversation/components/SidePanelStartAppConversationPage.tsx
 msgid "Send"
 msgstr "Küldés"
 
@@ -27941,7 +28003,7 @@ msgstr "Kampány küldése"
 
 #. js-lingui-id: 65dxv8
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalEmailReviewDeck.tsx
-#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalEmailCard.tsx
+#: src/modules/ai-chat/tool-calls/utils/getProposedToolCallLabel.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsEmailDetail.tsx
 msgid "Send email"
 msgstr "E-mail küldése"
@@ -28179,6 +28241,11 @@ msgstr "Állítsa be: {placeholderForEmptyCell}"
 msgid "Set as default"
 msgstr "Beállítás alapértelmezettként"
 
+#. js-lingui-id: S43Y1A
+#: src/modules/settings/domains/components/SettingPublicDomainRowDropdownMenu.tsx
+msgid "Set as primary"
+msgstr ""
+
 #. js-lingui-id: ml98ku
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldMenuItem.tsx
 msgid "Set as Primary"
@@ -28405,12 +28472,6 @@ msgstr "Alkalmazások közötti megosztott fiókok"
 msgid "Shared by key, across runs"
 msgstr "Kulcs szerint megosztva, futtatások között"
 
-#. js-lingui-id: 11KprE
-#: src/modules/ai-chat/threads/components/AiChatThreadLabelsField.tsx
-#: src/modules/ai-chat/threads/components/AiChatThreadLabelsField.tsx
-msgid "Shared conversation labels"
-msgstr "Megosztott beszélgetéscímkék"
-
 #. js-lingui-id: JTP6zD
 #: src/pages/settings/communications/SettingsWorkspaceCommunicationGroupChannelDetail.tsx
 msgid "Shared email"
@@ -28528,10 +28589,25 @@ msgstr "Összes alkalmazás megjelenítése"
 msgid "Show all items"
 msgstr "Összes elem megjelenítése"
 
+#. js-lingui-id: JeyNFl
+#: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
+msgid "Show all linked records"
+msgstr "Összes kapcsolódó rekord megjelenítése"
+
+#. js-lingui-id: t3igCu
+#: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
+msgid "Show all participants"
+msgstr "Összes résztvevő megjelenítése"
+
 #. js-lingui-id: AgRM8y
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
 msgid "Show API values"
 msgstr "API-értékek megjelenítése"
+
+#. js-lingui-id: BowKyI
+#: src/modules/ai-chat/thinking-steps/components/ThinkingToolStepRow.tsx
+msgid "Show details"
+msgstr "Részletek megjelenítése"
 
 #. js-lingui-id: tAUYYP
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationFieldEditor.tsx
@@ -28964,7 +29040,6 @@ msgid "Snooze until {snoozedUntilLabel}"
 msgstr "Elhalasztás eddig: {snoozedUntilLabel}"
 
 #. js-lingui-id: rz6s8e
-#: src/modules/inbox/components/AiChatThreadStatusField.tsx
 #: src/modules/inbox/constants/InboxChannelNavigationItems.ts
 #: src/modules/inbox/constants/InboxThreadPresetFilterLabels.ts
 msgid "Snoozed"
@@ -29291,8 +29366,10 @@ msgid "Start a new Organization subscription."
 msgstr "Indítson új szervezeti előfizetést."
 
 #. js-lingui-id: WAjFYI
+#: src/modules/object-record/record-field/ui/form-types/components/FormDateRangePicker.tsx
 #: src/modules/settings/admin-panel/health-status/maintenance-mode/components/SettingsAdminMaintenanceMode.tsx
 #: src/modules/settings/event-logs/components/EventLogFilters.tsx
+#: src/modules/ui/input/components/internal/date/components/DateRangePicker.tsx
 msgid "Start date"
 msgstr "Kezdés dátuma"
 
@@ -29377,7 +29454,6 @@ msgstr "Statisztikák"
 
 #. js-lingui-id: uAQUqI
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalRecordReview.tsx
-#: src/modules/inbox/components/AiChatThreadStatusField.tsx
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/log-console/constants/LogConsoleWebhookStatusColumn.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunsContent.tsx
@@ -29396,6 +29472,7 @@ msgstr "Statisztikák"
 #: src/modules/settings/components/SettingsDnsRecordsTable.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectValidationRulesSection.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServersTable.tsx
+#: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallPageContent.tsx
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationClaims.tsx
 #: src/pages/settings/admin-panel/SettingsAdminIndicatorHealthStatus.tsx
 #: src/pages/settings/admin-panel/SettingsAdminInstanceStatus.tsx
@@ -29490,6 +29567,12 @@ msgstr "Tárolás"
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldLinksVariantForm.tsx
 msgid "Store the full URL or just the domain"
 msgstr "A teljes URL vagy csak a domain tárolása"
+
+#. js-lingui-id: gyrwpD
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "Store the value"
+msgstr "Érték tárolása"
 
 #. js-lingui-id: GGiaAW
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
@@ -30670,6 +30753,11 @@ msgstr "A PDF-et a Twenty előre aláírta, és az Ön jogi entitásával és fe
 msgid "The priority record keeps its identity"
 msgstr "A prioritást élvező rekord megtartja az azonosságát"
 
+#. js-lingui-id: cXfCXQ
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails.tsx
+msgid "The record changed since it was proposed, so nothing was run."
+msgstr "A rekord a javaslat óta megváltozott, ezért nem futott le semmi."
+
 #. js-lingui-id: Ir4tSJ
 #: src/modules/page-layout/widgets/call-recording/utils/getCallRecordingStatusDisplayConfiguration.ts
 msgid "The recorder is joining the call…"
@@ -31815,6 +31903,7 @@ msgstr "Túl sok rekord. Legfeljebb {maxRecordsString} engedélyezett"
 #. js-lingui-id: LYzbQ2
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
+#: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallPageContent.tsx
 msgid "Tool"
 msgstr "Eszköz"
 
@@ -31845,11 +31934,6 @@ msgstr "Eszköz létrehozva"
 #: src/pages/settings/ai/SettingsToolDetail.tsx
 msgid "Tool deleted"
 msgstr "Eszköz törölve"
-
-#. js-lingui-id: RO68oO
-#: src/modules/ai-chat/thinking-steps/components/ThinkingToolStepRow.tsx
-msgid "Tool details: {displayMessage}"
-msgstr "Eszköz részletei: {displayMessage}"
 
 #. js-lingui-id: YsAptn
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/WorkflowEditActionMcpTool.tsx
@@ -32555,11 +32639,6 @@ msgstr "Váratlan \"{token}\""
 msgid "Unexpected error in cron expression parsing"
 msgstr "Váratlan hiba a cron-kifejezés elemzésekor"
 
-#. js-lingui-id: 6Y7jUZ
-#: src/modules/inbox/components/AiChatThreadFollowersField.tsx
-msgid "Unfollow for me"
-msgstr "Követés megszüntetése számomra"
-
 #. js-lingui-id: fo0VXg
 #: src/modules/settings/application-monitoring/constants/ApplicationLogSourceLabels.ts
 #: src/modules/settings/applications/components/SettingsApplicationUninstallButton.tsx
@@ -33148,6 +33227,11 @@ msgstr "{objectLabel} frissítve"
 #: src/modules/workflow/workflow-variables/utils/generate/generateWaitForEventOutputSchema.ts
 msgid "Updated Fields"
 msgstr "Frissített mezők"
+
+#. js-lingui-id: FTaApt
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "Updated in the background; other formulas can read it"
+msgstr "A háttérben frissítve; más képletek tudják olvasni"
 
 #. js-lingui-id: xuCD/Q
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
@@ -34705,6 +34789,11 @@ msgstr "Mikor fog lejárni az API kulcs."
 msgid "When the key will be disabled"
 msgstr "Mikor kerül kikapcsolásra a kulcs"
 
+#. js-lingui-id: Ouvq7a
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "When the value of this formula is computed"
+msgstr "Amikor a képlet értéke kiszámításra kerül"
+
 #. js-lingui-id: kKHjOh
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "When your trial ends, you will be charged {priceLabel}."
@@ -35252,6 +35341,7 @@ msgstr "Írjon leírást"
 
 #. js-lingui-id: eWlz27
 #: src/modules/activities/emails/components/ChatThreadComposer.tsx
+#: src/modules/side-panel/pages/start-app-conversation/components/SidePanelStartAppConversationPage.tsx
 msgid "Write a message"
 msgstr "Üzenet írása"
 
@@ -35632,11 +35722,6 @@ msgstr "A kezelő megkapja ezt az objektumot. A body a kliens által küldött, 
 #: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
 msgid "Your handler receives this object. The body is empty because GET requests carry no payload."
 msgstr "A kezelő megkapja ezt az objektumot. A body üres, mert a GET kérések nem tartalmaznak payloadot."
-
-#. js-lingui-id: HCqgJ0
-#: src/modules/inbox/components/AiChatThreadStatusField.tsx
-msgid "Your inbox"
-msgstr "Beérkező üzenetei"
 
 #. js-lingui-id: RVi4Cv
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesAppsSection.tsx

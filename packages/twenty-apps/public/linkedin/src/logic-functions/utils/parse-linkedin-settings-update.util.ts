@@ -87,10 +87,6 @@ export const parseLinkedinSettingsUpdate = (
     update.isNameMatchingEnabled = body.isNameMatchingEnabled;
   }
 
-  if (isBoolean(body?.areChatsMarkedAsRead)) {
-    update.areChatsMarkedAsRead = body.areChatsMarkedAsRead;
-  }
-
   if (isBoolean(body?.isPersonEnrichmentEnabled)) {
     update.isPersonEnrichmentEnabled = body.isPersonEnrichmentEnabled;
   }

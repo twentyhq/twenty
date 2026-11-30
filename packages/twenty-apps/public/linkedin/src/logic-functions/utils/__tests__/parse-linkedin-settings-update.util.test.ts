@@ -4,21 +4,6 @@ import { parseLinkedinSettingsUpdate } from 'src/logic-functions/utils/parse-lin
 
 describe('parseLinkedinSettingsUpdate', () => {
   it.each([true, false])(
-    'keeps areChatsMarkedAsRead set to %s',
-    (areChatsMarkedAsRead) => {
-      expect(parseLinkedinSettingsUpdate({ areChatsMarkedAsRead })).toEqual({
-        areChatsMarkedAsRead,
-      });
-    },
-  );
-
-  it('drops an areChatsMarkedAsRead that is not a boolean', () => {
-    expect(
-      parseLinkedinSettingsUpdate({ areChatsMarkedAsRead: 'yes' }),
-    ).toEqual({});
-  });
-
-  it.each([true, false])(
     'keeps isPersonEnrichmentEnabled set to %s',
     (isPersonEnrichmentEnabled) => {
       expect(

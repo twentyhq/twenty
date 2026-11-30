@@ -5,6 +5,5 @@ export const DEFAULT_LINKEDIN_SETTINGS: LinkedinSettings = {
   selectedChats: [],
   contactAutoCreationPolicy: 'SENT',
   isNameMatchingEnabled: true,
-  areChatsMarkedAsRead: false,
   isPersonEnrichmentEnabled: true,
 };
