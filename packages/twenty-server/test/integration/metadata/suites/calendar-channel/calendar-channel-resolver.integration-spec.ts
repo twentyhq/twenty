@@ -220,5 +220,57 @@ describe('calendarChannelResolver (e2e)', () => {
         );
       }
     });
+
+    it('should stop reporting a first import as ongoing when sync is turned off', async () => {
+      const [originalCalendarChannel] = await global.testDataSource.query(
+        `SELECT "syncStatus", "syncedAt", "isSyncEnabled" FROM core."calendarChannel" WHERE id = $1`,
+        [CALENDAR_CHANNEL_DATA_SEED_IDS.JANE],
+      );
+
+      try {
+        await global.testDataSource.query(
+          `UPDATE core."calendarChannel" SET "syncStatus" = 'ONGOING', "syncedAt" = NULL, "isSyncEnabled" = true WHERE id = $1`,
+          [CALENDAR_CHANNEL_DATA_SEED_IDS.JANE],
+        );
+
+        const response = await makeMetadataApiRequest({
+          query: gql`
+            mutation UpdateCalendarChannel(
+              $input: UpdateCalendarChannelInput!
+            ) {
+              updateCalendarChannel(input: $input) {
+                id
+                isSyncEnabled
+                syncStatus
+              }
+            }
+          `,
+          variables: {
+            input: {
+              id: CALENDAR_CHANNEL_DATA_SEED_IDS.JANE,
+              update: { isSyncEnabled: false },
+            },
+          },
+        });
+
+        expect(response.body.errors).toBeUndefined();
+        expect(response.body.data.updateCalendarChannel.isSyncEnabled).toBe(
+          false,
+        );
+        expect(response.body.data.updateCalendarChannel.syncStatus).toBe(
+          'NOT_SYNCED',
+        );
+      } finally {
+        await global.testDataSource.query(
+          `UPDATE core."calendarChannel" SET "syncStatus" = $2, "syncedAt" = $3, "isSyncEnabled" = $4 WHERE id = $1`,
+          [
+            CALENDAR_CHANNEL_DATA_SEED_IDS.JANE,
+            originalCalendarChannel.syncStatus,
+            originalCalendarChannel.syncedAt,
+            originalCalendarChannel.isSyncEnabled,
+          ],
+        );
+      }
+    });
   });
 });

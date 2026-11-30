@@ -1,7 +1,10 @@
 import { UseGuards, UseInterceptors, UseFilters } from '@nestjs/common';
 import { Args, Mutation, Parent, Query, ResolveField } from '@nestjs/graphql';
 
-import { CalendarChannelSyncStage } from 'twenty-shared/types';
+import {
+  CalendarChannelSyncStage,
+  CalendarChannelSyncStatus,
+} from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
@@ -104,6 +107,22 @@ export class CalendarChannelResolver {
         userWorkspaceId,
         workspaceId: workspace.id,
       });
+
+    const isSyncTurnedOffWhileImporting =
+      input.update.isSyncEnabled === false &&
+      calendarChannel.syncStatus === CalendarChannelSyncStatus.ONGOING;
+
+    if (isSyncTurnedOffWhileImporting) {
+      await this.calendarChannelMetadataService.update({
+        id: input.id,
+        workspaceId: workspace.id,
+        data: {
+          syncStatus: isDefined(calendarChannel.syncedAt)
+            ? CalendarChannelSyncStatus.ACTIVE
+            : CalendarChannelSyncStatus.NOT_SYNCED,
+        },
+      });
+    }
 
     const updatedCalendarChannel =
       await this.calendarChannelMetadataService.update({

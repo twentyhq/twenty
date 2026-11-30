@@ -212,6 +212,56 @@ describe('messageChannelResolver (e2e)', () => {
       }
     });
 
+    it('should report an already synced channel as active when sync is turned off mid-sync', async () => {
+      const [originalMessageChannel] = await global.testDataSource.query(
+        `SELECT "syncStatus", "syncedAt", "isSyncEnabled" FROM core."messageChannel" WHERE id = $1`,
+        [MESSAGE_CHANNEL_DATA_SEED_IDS.JANE],
+      );
+
+      try {
+        await global.testDataSource.query(
+          `UPDATE core."messageChannel" SET "syncStatus" = 'ONGOING', "syncedAt" = now(), "isSyncEnabled" = true WHERE id = $1`,
+          [MESSAGE_CHANNEL_DATA_SEED_IDS.JANE],
+        );
+
+        const response = await makeMetadataApiRequest({
+          query: gql`
+            mutation UpdateMessageChannel($input: UpdateMessageChannelInput!) {
+              updateMessageChannel(input: $input) {
+                id
+                isSyncEnabled
+                syncStatus
+              }
+            }
+          `,
+          variables: {
+            input: {
+              id: MESSAGE_CHANNEL_DATA_SEED_IDS.JANE,
+              update: { isSyncEnabled: false },
+            },
+          },
+        });
+
+        expect(response.body.errors).toBeUndefined();
+        expect(response.body.data.updateMessageChannel.isSyncEnabled).toBe(
+          false,
+        );
+        expect(response.body.data.updateMessageChannel.syncStatus).toBe(
+          'ACTIVE',
+        );
+      } finally {
+        await global.testDataSource.query(
+          `UPDATE core."messageChannel" SET "syncStatus" = $2, "syncedAt" = $3, "isSyncEnabled" = $4 WHERE id = $1`,
+          [
+            MESSAGE_CHANNEL_DATA_SEED_IDS.JANE,
+            originalMessageChannel.syncStatus,
+            originalMessageChannel.syncedAt,
+            originalMessageChannel.isSyncEnabled,
+          ],
+        );
+      }
+    });
+
     it('should deny a member updating a workspace-shared group channel', async () => {
       const response = await makeMetadataApiRequestWithMemberRole({
         query: gql`

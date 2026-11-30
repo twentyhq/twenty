@@ -48,6 +48,7 @@ import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scope
 import {
   MessageChannelPendingGroupEmailsAction,
   MessageChannelSyncStage,
+  MessageChannelSyncStatus,
   MessageChannelType,
   MessageFolderPendingSyncAction,
 } from 'twenty-shared/types';
@@ -320,6 +321,22 @@ export class MessageChannelResolver {
           ? MessageChannelPendingGroupEmailsAction.GROUP_EMAILS_DELETION
           : MessageChannelPendingGroupEmailsAction.GROUP_EMAILS_IMPORT,
       );
+    }
+
+    const isSyncTurnedOffWhileImporting =
+      input.update.isSyncEnabled === false &&
+      messageChannel.syncStatus === MessageChannelSyncStatus.ONGOING;
+
+    if (isSyncTurnedOffWhileImporting) {
+      await this.messageChannelMetadataService.update({
+        id: input.id,
+        workspaceId: workspace.id,
+        data: {
+          syncStatus: isDefined(messageChannel.syncedAt)
+            ? MessageChannelSyncStatus.ACTIVE
+            : MessageChannelSyncStatus.NOT_SYNCED,
+        },
+      });
     }
 
     return this.messageChannelMetadataService.update({
