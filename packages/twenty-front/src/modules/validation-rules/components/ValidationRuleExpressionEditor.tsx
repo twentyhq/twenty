@@ -43,33 +43,30 @@ const SingleParagraphDocument = Document.extend({ content: 'paragraph' });
 
 const StyledAskAiButtonContainer = styled.div`
   position: absolute;
-  right: ${themeCssVariables.spacing[1]};
-  top: ${themeCssVariables.spacing[1]};
+  right: ${themeCssVariables.spacing[2]};
+  top: ${themeCssVariables.spacing[3]};
 `;
 
-const StyledEditor = styled.div<{ hasError: boolean }>`
-  background: ${themeCssVariables.background.transparent.lighter};
-  border: 1px solid
-    ${({ hasError }) =>
-      hasError
-        ? themeCssVariables.border.color.danger
-        : themeCssVariables.border.color.medium};
-  border-radius: ${themeCssVariables.border.radius.sm};
+const StyledEditorCardContent = styled(Card.Content)`
+  padding: 0;
+`;
+
+const StyledEditorMessage = styled.div`
+  padding: 0 ${themeCssVariables.spacing[4]} ${themeCssVariables.spacing[3]};
+`;
+
+const StyledEditor = styled.div`
   color: ${themeCssVariables.font.color.primary};
   font-family: ${themeCssVariables.code.font.family};
   font-size: ${themeCssVariables.font.size.md};
   position: relative;
 
-  &:focus-within {
-    border-color: ${themeCssVariables.color.blue};
-  }
-
   .tiptap {
     line-height: 24px;
     min-height: 56px;
     outline: none;
-    padding: ${themeCssVariables.spacing[2]} ${themeCssVariables.spacing[8]}
-      ${themeCssVariables.spacing[2]} ${themeCssVariables.spacing[3]};
+    padding: ${themeCssVariables.spacing[3]} ${themeCssVariables.spacing[8]}
+      ${themeCssVariables.spacing[3]} ${themeCssVariables.spacing[4]};
     white-space: pre-wrap;
     word-break: break-word;
 
@@ -288,24 +285,28 @@ export const ValidationRuleExpressionEditor = ({
 
   return (
     <>
-      <Card.Content divider>
+      <StyledEditorCardContent divider>
         <Field.Root>
-          <StyledEditor hasError={isDefined(errorMessage)}>
+          <StyledEditor>
             <EditorContent editor={editor} />
             <StyledAskAiButtonContainer>
               <SettingsValidationRuleAskAiButton />
             </StyledAskAiButtonContainer>
           </StyledEditor>
           {isDefined(errorMessage) && (
-            <Field.Error match role="alert">
-              {errorMessage}
-            </Field.Error>
+            <StyledEditorMessage>
+              <Field.Error match role="alert">
+                {errorMessage}
+              </Field.Error>
+            </StyledEditorMessage>
           )}
           {!isDefined(errorMessage) && isNonEmptyString(hint) && (
-            <Field.Description>{hint}</Field.Description>
+            <StyledEditorMessage>
+              <Field.Description>{hint}</Field.Description>
+            </StyledEditorMessage>
           )}
         </Field.Root>
-      </Card.Content>
+      </StyledEditorCardContent>
       <SettingsValidationRuleHelperPanel
         items={helperContext.items}
         highlightedIndex={highlightedIndex}
