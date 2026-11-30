@@ -39,10 +39,12 @@ export class AgentChatInboxParticipantWriterService {
   async writeParticipantInboxState({
     workspaceMemberIds,
     reason,
+    shouldKeepLastReadAt = false,
     ...access
   }: AgentChatThreadAccessArgs & {
     workspaceMemberIds: string[];
     reason: AgentChatInboxDeliveryReason;
+    shouldKeepLastReadAt?: boolean;
   }): Promise<void> {
     const participantWorkspaceMemberIds = [...new Set(workspaceMemberIds)];
 
@@ -81,6 +83,7 @@ export class AgentChatInboxParticipantWriterService {
             threadId,
             memberIds: participantWorkspaceMemberIds,
             reason,
+            shouldKeepLastReadAt,
             participantObjectMetadata,
           }),
         buildSystemAuthContext(workspaceId),
@@ -126,11 +129,13 @@ export class AgentChatInboxParticipantWriterService {
     threadId,
     memberIds: participantWorkspaceMemberIds,
     reason,
+    shouldKeepLastReadAt,
     participantObjectMetadata,
   }: Pick<AgentChatThreadAccessArgs, 'workspaceId' | 'threadId'> & {
     scope: WorkspaceTransactionScope;
     memberIds: string[];
     reason: AgentChatInboxDeliveryReason;
+    shouldKeepLastReadAt: boolean;
     participantObjectMetadata: FlatObjectMetadata;
   }): Promise<AgentChatThreadParticipantWrite[]> {
     const { agentChatThreadParticipant: participantObjectName } =
@@ -201,7 +206,7 @@ export class AgentChatInboxParticipantWriterService {
       await participantRepository.update(
         { id: participantBefore.id },
         {
-          lastReadAt: null,
+          ...(shouldKeepLastReadAt ? {} : { lastReadAt: null }),
           archivedAt: null,
           snoozedUntil: null,
           isSubscribed: true,

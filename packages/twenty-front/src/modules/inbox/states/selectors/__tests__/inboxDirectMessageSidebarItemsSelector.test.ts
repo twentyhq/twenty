@@ -2,6 +2,7 @@ import { createStore } from 'jotai';
 import { AgentChatThreadConversationType } from 'twenty-shared/ai';
 
 import { aiChatThreadParticipantsState } from '@/ai-chat/threads/states/aiChatThreadParticipantsState';
+import { inboxDirectMessageUnreadMessageCountsState } from '@/inbox/states/inboxDirectMessageUnreadMessageCountsState';
 import { inboxDirectMessageSidebarItemsSelector } from '@/inbox/states/selectors/inboxDirectMessageSidebarItemsSelector';
 import { setInboxThreadList } from '@/inbox/testing/setInboxThreadList';
 import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
@@ -87,7 +88,12 @@ describe('inboxDirectMessageSidebarItemsSelector', () => {
     ]);
 
     expect(store.get(inboxDirectMessageSidebarItemsSelector.atom)).toEqual([
-      { threadId: 'former-member-dm', peer: null, isUnread: false },
+      {
+        threadId: 'former-member-dm',
+        peer: null,
+        isUnread: false,
+        unreadMessageCount: 0,
+      },
       {
         threadId: 'older-dm',
         peer: {
@@ -97,11 +103,30 @@ describe('inboxDirectMessageSidebarItemsSelector', () => {
           email: 'alice@example.com',
         },
         isUnread: false,
+        unreadMessageCount: 0,
       },
     ]);
   });
 
-  it('marks a direct message unread when it has activity since the last read', () => {
+  it('shows the unread message count only while the direct message is unread', () => {
+    const buildParticipant = ({
+      threadId,
+      lastReadAt,
+    }: {
+      threadId: string;
+      lastReadAt: string;
+    }) => ({
+      __typename: 'AgentChatThreadParticipant' as const,
+      id: `${threadId}-participant`,
+      threadId,
+      lastReadAt,
+      archivedAt: null,
+      snoozedUntil: null,
+      isSubscribed: true,
+      lastMentionedAt: null,
+      mentionsResolvedAt: null,
+      updatedAt: lastReadAt,
+    });
     const store = setUpStore([
       buildThread({
         id: 'unread-dm',
@@ -109,29 +134,42 @@ describe('inboxDirectMessageSidebarItemsSelector', () => {
         conversationType: AgentChatThreadConversationType.DIRECT_MESSAGE,
         peerWorkspaceMemberId: PEER_MEMBER_ID,
       }),
+      buildThread({
+        id: 'read-dm',
+        lastActivityAt: '2026-11-01T10:00:00.000Z',
+        conversationType: AgentChatThreadConversationType.DIRECT_MESSAGE,
+        peerWorkspaceMemberId: PEER_MEMBER_ID,
+      }),
     ]);
     store.set(aiChatThreadParticipantsState.atom, {
       isLoaded: true,
       rowsByThreadId: {
-        'unread-dm': {
-          __typename: 'AgentChatThreadParticipant' as const,
-          id: 'participant',
+        'unread-dm': buildParticipant({
           threadId: 'unread-dm',
           lastReadAt: '2026-11-01T10:00:00.000Z',
-          archivedAt: null,
-          snoozedUntil: null,
-          isSubscribed: true,
-          lastMentionedAt: null,
-          mentionsResolvedAt: null,
-          updatedAt: '2026-11-01T10:00:00.000Z',
-        },
+        }),
+        'read-dm': buildParticipant({
+          threadId: 'read-dm',
+          lastReadAt: '2026-11-01T10:00:00.000Z',
+        }),
       },
+    });
+    store.set(inboxDirectMessageUnreadMessageCountsState.atom, {
+      'unread-dm': 3,
+      'read-dm': 2,
     });
 
     expect(
       store
         .get(inboxDirectMessageSidebarItemsSelector.atom)
-        .map(({ threadId, isUnread }) => ({ threadId, isUnread })),
-    ).toEqual([{ threadId: 'unread-dm', isUnread: true }]);
+        .map(({ threadId, isUnread, unreadMessageCount }) => ({
+          threadId,
+          isUnread,
+          unreadMessageCount,
+        })),
+    ).toEqual([
+      { threadId: 'unread-dm', isUnread: true, unreadMessageCount: 3 },
+      { threadId: 'read-dm', isUnread: false, unreadMessageCount: 0 },
+    ]);
   });
 });

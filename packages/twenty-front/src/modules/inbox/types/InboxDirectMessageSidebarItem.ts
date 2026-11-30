@@ -4,4 +4,5 @@ export type InboxDirectMessageSidebarItem = {
   threadId: string;
   peer: InboxDirectMessageMember | null;
   isUnread: boolean;
+  unreadMessageCount: number;
 };

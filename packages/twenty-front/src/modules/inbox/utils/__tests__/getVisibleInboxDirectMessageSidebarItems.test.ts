@@ -11,6 +11,7 @@ const buildDirectMessage = ({
   threadId,
   peer: null,
   isUnread,
+  unreadMessageCount: 0,
 });
 
 describe('getVisibleInboxDirectMessageSidebarItems', () => {

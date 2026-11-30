@@ -6,6 +6,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { getWorkspaceMemberNameOrEmail } from 'twenty-shared/workspace';
 
 import { aiChatThreadInboxStatusFamilySelector } from '@/ai-chat/threads/states/selectors/aiChatThreadInboxStatusFamilySelector';
+import { inboxDirectMessageUnreadMessageCountsState } from '@/inbox/states/inboxDirectMessageUnreadMessageCountsState';
 import { inboxRecentThreadsSelector } from '@/inbox/states/selectors/inboxRecentThreadsSelector';
 import { type InboxDirectMessageSidebarItem } from '@/inbox/types/InboxDirectMessageSidebarItem';
 import { sortAiChatThreadsByLastActivityDesc } from '@/ai-chat/threads/utils/sortAiChatThreadsByLastActivityDesc';
@@ -21,6 +22,9 @@ export const inboxDirectMessageSidebarItemsSelector = createAtomSelector<
   get: ({ get }) => {
     const currentWorkspaceMemberId = get(currentWorkspaceMemberState)?.id;
     const workspaceMembers = get(currentWorkspaceMembersState);
+    const unreadMessageCountsByThreadId = get(
+      inboxDirectMessageUnreadMessageCountsState,
+    );
     const directMessageThreads = get(inboxRecentThreadsSelector).filter(
       (thread) =>
         !isDefined(thread.deletedAt) &&
@@ -42,9 +46,17 @@ export const inboxDirectMessageSidebarItemsSelector = createAtomSelector<
           aiChatThreadInboxStatusFamilySelector,
           thread.id,
         );
+        const unreadMessageCount = isUnread
+          ? (unreadMessageCountsByThreadId[thread.id] ?? 0)
+          : 0;
 
         if (!isDefined(peerWorkspaceMember)) {
-          return { threadId: thread.id, peer: null, isUnread };
+          return {
+            threadId: thread.id,
+            peer: null,
+            isUnread,
+            unreadMessageCount,
+          };
         }
 
         return {
@@ -56,6 +68,7 @@ export const inboxDirectMessageSidebarItemsSelector = createAtomSelector<
             email: peerWorkspaceMember.userEmail,
           },
           isUnread,
+          unreadMessageCount,
         };
       },
     );

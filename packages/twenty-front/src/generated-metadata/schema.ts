@@ -128,6 +128,12 @@ export enum AgentChatChannelThreadStatus {
   SNOOZED = 'SNOOZED'
 }
 
+export type AgentChatDirectMessageUnreadCount = {
+  __typename?: 'AgentChatDirectMessageUnreadCount';
+  threadId: Scalars['UUID']['output'];
+  unreadMessageCount: Scalars['Int']['output'];
+};
+
 export type AgentChatEvent = {
   __typename?: 'AgentChatEvent';
   event: Scalars['JSON']['output'];
@@ -6324,6 +6330,7 @@ export type Query = {
   agentChatChannelSummaries: Array<AgentChatChannelSummary>;
   agentChatChannelThreadIds: AgentChatChannelThreadIds;
   agentChatChannels: Array<AgentChatChannel>;
+  agentChatDirectMessageUnreadCounts: Array<AgentChatDirectMessageUnreadCount>;
   agentChatOpenThreadsSummary: AgentChatOpenThreadsSummary;
   agentRunInsights: AgentRunInsights;
   agentRunSummaries: Array<AgentRunSummary>;

@@ -7,11 +7,13 @@ import { IS_PRIVATE_COLUMN_NAME } from 'src/engine/permissions/private-record/co
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
+import { AGENT_CHAT_CHANNEL_THREAD_PREDICATES } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-channel-thread-predicates.constant';
 import { AGENT_CHAT_THREAD_PARTICIPANT_COLUMN_NAMES } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-thread-participant-column-names.constant';
 import { AGENT_CHAT_THREAD_ACTIVITY_COLUMNS } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-thread-activity-columns.constant';
 import { AGENT_CHAT_THREAD_SNOOZE_END_JOB_RETRY_OPTIONS } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-thread-snooze-end-job-retry-options.constant';
 import { AGENT_CHAT_THREAD_SNOOZE_END_RECHECK_MINIMUM_DELAY_MS } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-thread-snooze-end-recheck-minimum-delay-ms.constant';
 import { AGENT_CHAT_HAS_UNRESOLVED_MENTION_PREDICATE } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-has-unresolved-mention-predicate.constant';
+import { type AgentChatDirectMessageUnreadCountDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/agent-chat-direct-message-unread-count.dto';
 import { type AgentChatOpenThreadsSummaryDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/agent-chat-open-threads-summary.dto';
 import { type AgentChatThreadParticipantDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/agent-chat-thread-participant.dto';
 import { AgentChatInboxAction } from 'src/engine/metadata-modules/ai/ai-chat/enums/agent-chat-inbox-action.enum';
@@ -30,6 +32,7 @@ import { buildAgentChatThreadActivitySetClause } from 'src/engine/metadata-modul
 import { buildAgentChatThreadParticipantLockKey } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-thread-participant-lock-key.util';
 import { throwAgentChatThreadNotFound } from 'src/engine/metadata-modules/ai/ai-chat/utils/throw-agent-chat-thread-not-found.util';
 import { findAgentChatSnoozeRemainingDelay } from 'src/engine/metadata-modules/ai/ai-chat/utils/find-agent-chat-snooze-remaining-delay.util';
+import { AgentMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-role.enum';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
 import {
@@ -626,6 +629,73 @@ export class AgentChatThreadParticipantService {
       });
 
     return summary;
+  }
+
+  async findDirectMessageUnreadCounts({
+    workspaceId,
+    workspaceMemberId,
+  }: Omit<AgentChatThreadAccessArgs, 'threadId'>): Promise<
+    AgentChatDirectMessageUnreadCountDTO[]
+  > {
+    const authContext = await this.sharingService.getAuthContextOrThrow({
+      workspaceId,
+      workspaceMemberId,
+    });
+
+    const {
+      table,
+      inboxObjectNamesByLegacyName: { agentChatThread: threadObjectName },
+    } = await this.storageService.getContext(workspaceId);
+
+    return this.workspaceOrmManager
+      .executeInWorkspaceContext(async () => {
+        const repository =
+          this.workspaceOrmManager.getRepository(threadObjectName);
+        const readableDirectMessages = await repository
+          .createQueryBuilder('thread')
+          .select([])
+          .addSelect('"thread"."id"', 'id')
+          .addSelect('"thread"."lastActivityAt"', 'lastActivityAt')
+          .where('"thread"."conversationType" = :directMessageType', {
+            directMessageType: AgentChatThreadConversationType.DIRECT_MESSAGE,
+          })
+          .applyRowLevelPermissions();
+
+        return repository.executeRaw<
+          Pick<
+            AgentChatDirectMessageUnreadCountDTO,
+            keyof AgentChatDirectMessageUnreadCountDTO
+          >
+        >(
+          `SELECT thread.id AS "threadId", COUNT(*)::int AS "unreadMessageCount"
+           FROM (${readableDirectMessages.getQuery()}) thread
+           JOIN ${table('agentChatThreadParticipant')} participant
+             ON participant."threadId" = thread.id AND participant."workspaceMemberId" = :unreadWorkspaceMemberId
+           JOIN ${table('agentMessage')} message
+             ON message."threadId" = thread.id
+             AND message."deletedAt" IS NULL
+             AND message.role <> :systemMessageRole
+             AND message."senderWorkspaceMemberId" IS DISTINCT FROM :unreadWorkspaceMemberId
+             AND (participant."lastReadAt" IS NULL OR message."createdAt" > participant."lastReadAt")
+           WHERE ${AGENT_CHAT_CHANNEL_THREAD_PREDICATES.IS_UNREAD}
+           GROUP BY thread.id`,
+          {
+            ...readableDirectMessages.getParameters(),
+            unreadWorkspaceMemberId: workspaceMemberId,
+            systemMessageRole: AgentMessageRole.SYSTEM,
+          },
+        );
+      }, authContext)
+      .catch((error: unknown) => {
+        if (
+          error instanceof PermissionsException &&
+          error.code === PermissionsExceptionCode.PERMISSION_DENIED
+        ) {
+          return [];
+        }
+
+        throw error;
+      });
   }
 
   private async scheduleSnoozeEnd({

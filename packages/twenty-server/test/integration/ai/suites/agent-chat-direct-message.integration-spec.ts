@@ -64,6 +64,23 @@ const READ_DIRECT_MESSAGE_REACTIONS = gql`
   }
 `;
 
+const FIND_DIRECT_MESSAGE_UNREAD_COUNTS = gql`
+  query FindDirectMessageUnreadCounts {
+    agentChatDirectMessageUnreadCounts {
+      threadId
+      unreadMessageCount
+    }
+  }
+`;
+
+const MARK_READ = gql`
+  mutation MarkRead($threadIds: [UUID!]!) {
+    updateAgentChatThreadInboxState(threadIds: $threadIds, action: READ) {
+      id
+    }
+  }
+`;
+
 const ADD_REACTION = gql`
   mutation AddReaction($messageId: UUID!, $emoji: String!) {
     addAgentChatMessageReaction(messageId: $messageId, emoji: $emoji) {
@@ -552,6 +569,66 @@ describe('Private text direct messages', () => {
       models.restore();
       await fileRepository.delete({ id: fileId });
     }
+  });
+
+  it('counts the messages the peer wrote since the member last read the pair', async () => {
+    const threadId = await openDirectMessage();
+    const findUnreadMessageCount = async (token: string) => {
+      const response = await makeMetadataApiRequest(
+        { query: FIND_DIRECT_MESSAGE_UNREAD_COUNTS },
+        token,
+      );
+
+      expect(response.body.errors).toBeUndefined();
+
+      const unreadCounts: { threadId: string; unreadMessageCount: number }[] =
+        response.body.data.agentChatDirectMessageUnreadCounts;
+
+      return unreadCounts.find(
+        (unreadCount) => unreadCount.threadId === threadId,
+      )?.unreadMessageCount;
+    };
+
+    for (const text of ['First', 'Second']) {
+      const response = await sendChatParticipationMessage({ threadId, text });
+
+      expect(response.body.errors).toBeUndefined();
+    }
+
+    expect(await findUnreadMessageCount(APPLE_JONY_MEMBER_ACCESS_TOKEN)).toBe(
+      2,
+    );
+    expect(
+      await findUnreadMessageCount(APPLE_JANE_ADMIN_ACCESS_TOKEN),
+    ).toBeUndefined();
+
+    await sendChatParticipationMessage({
+      threadId,
+      text: 'Reply',
+      token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+    });
+
+    expect(
+      await findUnreadMessageCount(APPLE_JONY_MEMBER_ACCESS_TOKEN),
+    ).toBeUndefined();
+    expect(await findUnreadMessageCount(APPLE_JANE_ADMIN_ACCESS_TOKEN)).toBe(1);
+
+    await makeMetadataApiRequest(
+      { query: MARK_READ, variables: { threadIds: [threadId] } },
+      APPLE_JANE_ADMIN_ACCESS_TOKEN,
+    );
+
+    expect(
+      await findUnreadMessageCount(APPLE_JANE_ADMIN_ACCESS_TOKEN),
+    ).toBeUndefined();
+
+    await sendChatParticipationMessage({
+      threadId,
+      text: 'After the read',
+      token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+    });
+
+    expect(await findUnreadMessageCount(APPLE_JANE_ADMIN_ACCESS_TOKEN)).toBe(1);
   });
 
   it('rejects a channel before creating a message', async () => {

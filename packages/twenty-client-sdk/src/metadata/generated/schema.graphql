@@ -104,6 +104,11 @@ enum AgentChatChannelThreadStatus {
   SNOOZED
 }
 
+type AgentChatDirectMessageUnreadCount {
+  threadId: UUID!
+  unreadMessageCount: Int!
+}
+
 type AgentChatEvent {
   event: JSON!
   threadId: String
@@ -4495,6 +4500,7 @@ type Query {
   agentChatChannelSummaries: [AgentChatChannelSummary!]!
   agentChatChannelThreadIds(after: String, assignment: AgentChatChannelAssignmentFilter, channelId: UUID!, filter: AgentChatChannelThreadFilter, first: Int, status: AgentChatChannelThreadStatus): AgentChatChannelThreadIds!
   agentChatChannels: [AgentChatChannel!]!
+  agentChatDirectMessageUnreadCounts: [AgentChatDirectMessageUnreadCount!]!
   agentChatOpenThreadsSummary: AgentChatOpenThreadsSummary!
   agentRunInsights(
     agentId: UUID!

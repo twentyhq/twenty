@@ -97,6 +97,12 @@ export interface AgentChatChannelThreadIds {
 
 export type AgentChatChannelThreadStatus = 'DONE' | 'OPEN' | 'SNOOZED'
 
+export interface AgentChatDirectMessageUnreadCount {
+    threadId: Scalars['UUID']
+    unreadMessageCount: Scalars['Int']
+    __typename: 'AgentChatDirectMessageUnreadCount'
+}
+
 export interface AgentChatEvent {
     event: Scalars['JSON']
     threadId?: Scalars['String']
@@ -3289,6 +3295,7 @@ export interface Query {
     agentChatChannelSummaries: AgentChatChannelSummary[]
     agentChatChannelThreadIds: AgentChatChannelThreadIds
     agentChatChannels: AgentChatChannel[]
+    agentChatDirectMessageUnreadCounts: AgentChatDirectMessageUnreadCount[]
     agentChatOpenThreadsSummary: AgentChatOpenThreadsSummary
     agentRunInsights: AgentRunInsights
     agentRunSummaries: AgentRunSummary[]
@@ -4768,6 +4775,13 @@ export interface AgentChatChannelThreadIdsGenqlSelection{
     endCursor?: boolean | number
     hasNextPage?: boolean | number
     threadIds?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface AgentChatDirectMessageUnreadCountGenqlSelection{
+    threadId?: boolean | number
+    unreadMessageCount?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -8319,6 +8333,7 @@ export interface QueryGenqlSelection{
     agentChatChannelSummaries?: AgentChatChannelSummaryGenqlSelection
     agentChatChannelThreadIds?: (AgentChatChannelThreadIdsGenqlSelection & { __args: {after?: (Scalars['String'] | null), assignment?: (AgentChatChannelAssignmentFilter | null), channelId: Scalars['UUID'], filter?: (AgentChatChannelThreadFilter | null), first?: (Scalars['Int'] | null), status?: (AgentChatChannelThreadStatus | null)} })
     agentChatChannels?: AgentChatChannelGenqlSelection
+    agentChatDirectMessageUnreadCounts?: AgentChatDirectMessageUnreadCountGenqlSelection
     agentChatOpenThreadsSummary?: AgentChatOpenThreadsSummaryGenqlSelection
     agentRunInsights?: (AgentRunInsightsGenqlSelection & { __args: {agentId: Scalars['UUID'], 
     /** IANA time zone the days are counted in */
@@ -10154,6 +10169,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     export const isAgentChatChannelThreadIds = (obj?: { __typename?: any } | null): obj is AgentChatChannelThreadIds => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isAgentChatChannelThreadIds"')
       return AgentChatChannelThreadIds_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const AgentChatDirectMessageUnreadCount_possibleTypes: string[] = ['AgentChatDirectMessageUnreadCount']
+    export const isAgentChatDirectMessageUnreadCount = (obj?: { __typename?: any } | null): obj is AgentChatDirectMessageUnreadCount => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isAgentChatDirectMessageUnreadCount"')
+      return AgentChatDirectMessageUnreadCount_possibleTypes.includes(obj.__typename)
     }
     
 
