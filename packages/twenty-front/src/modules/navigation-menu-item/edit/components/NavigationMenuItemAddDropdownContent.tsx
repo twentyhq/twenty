@@ -222,7 +222,7 @@ export const NavigationMenuItemAddDropdownContent = ({
   const isItemTypeList =
     step === 'main' && !isSearchingAllItems && !shouldShowHiddenItems;
 
-  const content = (
+  const addItemOptionList = (
     <>
       {groups
         .filter((group) => isNonEmptyArray(group.items))
@@ -285,9 +285,9 @@ export const NavigationMenuItemAddDropdownContent = ({
         />
         <Dropdown.Separator />
         {isItemTypeList ? (
-          content
+          addItemOptionList
         ) : (
-          <Dropdown.Section scrollable>{content}</Dropdown.Section>
+          <Dropdown.Section scrollable>{addItemOptionList}</Dropdown.Section>
         )}
       </Dropdown.Page>
     </>
