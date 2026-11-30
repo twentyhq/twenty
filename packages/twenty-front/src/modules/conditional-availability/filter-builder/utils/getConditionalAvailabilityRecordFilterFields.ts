@@ -64,7 +64,11 @@ export const getConditionalAvailabilityRecordFilterFields = ({
         return [
           {
             ...filterField,
-            field: { type: 'FIELD', fieldUniversalIdentifier },
+            field: {
+              type: 'FIELD',
+              record: 'currentRecord',
+              fieldUniversalIdentifier,
+            },
             options: (fieldMetadataItem.options ?? []).map((option) => ({
               value: option.value,
               label: option.label,
@@ -88,6 +92,7 @@ export const getConditionalAvailabilityRecordFilterFields = ({
           ...filterField,
           field: {
             type: 'FIELD',
+            record: 'currentRecord',
             relationFieldUniversalIdentifier: fieldUniversalIdentifier,
             fieldUniversalIdentifier:
               workspaceMemberIdField.universalIdentifier ??

@@ -51,6 +51,7 @@ describe('getConditionalAvailabilityRecordFilterFields', () => {
     expect(stageFilterField).toMatchObject({
       field: {
         type: 'FIELD',
+        record: 'currentRecord',
         fieldUniversalIdentifier: stageFieldUniversalIdentifier,
       },
       objectLabelSingular: opportunityObjectMetadataItem.labelSingular,
@@ -85,6 +86,7 @@ describe('getConditionalAvailabilityRecordFilterFields', () => {
     expect(accountOwnerFilterField).toMatchObject({
       field: {
         type: 'FIELD',
+        record: 'currentRecord',
         relationFieldUniversalIdentifier: accountOwnerFieldUniversalIdentifier,
         fieldUniversalIdentifier: getFieldUniversalIdentifierOrThrow({
           objectMetadataItem: workspaceMemberObjectMetadataItem,
