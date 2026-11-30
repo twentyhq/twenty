@@ -324,17 +324,20 @@ describe('app connections follow the provider scope', () => {
       expect(await readAccounts()).toHaveLength(1);
     });
 
-    it('counts an archived connection', async () => {
+    it('ignores an archived connection', async () => {
       await insertConnection({
-        providerName: 'single-user-provider',
+        providerName: 'single-workspace-provider',
+        userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.TIM,
         archivedAt: new Date(),
       });
 
-      const { errorMessage } = await authorize({
-        providerName: 'single-user-provider',
-      });
+      const errorMessage = await callback(
+        await authorizeOrThrow({ providerName: 'single-workspace-provider' }),
+        'after-archived-code',
+      );
 
-      expect(errorMessage).toContain('allows a single connection');
+      expect(errorMessage).toBeNull();
+      expect(await readAccounts()).toHaveLength(2);
     });
 
     it("ignores another member's connection on a USER provider", async () => {

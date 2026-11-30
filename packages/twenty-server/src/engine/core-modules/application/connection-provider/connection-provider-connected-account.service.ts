@@ -101,6 +101,7 @@ export class ConnectionProviderConnectedAccountService {
         connectionProviderId: provider.id,
         workspaceId,
         scope,
+        archivedAt: IsNull(),
         ...(scope === 'USER' && { userWorkspaceId }),
       },
     });

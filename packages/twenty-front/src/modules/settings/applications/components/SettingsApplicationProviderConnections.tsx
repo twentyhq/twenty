@@ -5,13 +5,18 @@ import { SettingsApplicationAddConnectionButton } from '@/settings/applications/
 import { SettingsApplicationConnectionChecks } from '@/settings/applications/components/SettingsApplicationConnectionChecks';
 import { canAddConnectionProviderConnection } from '@/settings/applications/utils/canAddConnectionProviderConnection';
 import { type ConnectedAccount } from '@/accounts/types/ConnectedAccount';
-import { isNonEmptyArray } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 type SettingsApplicationProviderConnectionsProps = {
   applicationId: string;
   connectionProvider: Pick<
     ApplicationWithPreferences['connectionProviders'][number],
-    'name' | 'type' | 'displayName' | 'logoUrl' | 'hasConnectionCheck' | 'allowMultipleConnections'
+    | 'name'
+    | 'type'
+    | 'displayName'
+    | 'logoUrl'
+    | 'hasConnectionCheck'
+    | 'allowMultipleConnections'
   >;
   connections: ConnectedAccount[];
   canStartAuthorization: boolean;
@@ -50,7 +55,9 @@ export const SettingsApplicationProviderConnections = ({
           canAddConnectionProviderConnection({
             allowMultipleConnections:
               connectionProvider.allowMultipleConnections,
-            connectionCount: connections.length,
+            connectionCount: connections.filter(
+              (connection) => !isDefined(connection.archivedAt),
+            ).length,
           }) && (
             <SettingsApplicationAddConnectionButton
               applicationId={applicationId}
