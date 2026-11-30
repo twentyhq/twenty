@@ -20,6 +20,7 @@ import { getCommandMenuSectionsInDisplayOrder } from '@/command-menu-item/displa
 import { getCommandMenuInlineSearchRecordRows } from '@/command-menu-item/display/utils/getCommandMenuInlineSearchRecordRows';
 import { interpolateCommandMenuItemFields } from '@/command-menu-item/display/utils/interpolateCommandMenuItemFields';
 import { type CommandMenuItemSection } from '@/command-menu-item/types/CommandMenuItemSection';
+import { type DisplayedCommandMenuItemSection } from '@/command-menu-item/types/DisplayedCommandMenuItemSection';
 import { getCommandMenuItemSectionPreview } from '@/command-menu-item/utils/getCommandMenuItemSectionPreview';
 import { groupCommandMenuItems } from '@/command-menu-item/utils/groupCommandMenuItems';
 import { groupCommandMenuItemsBySection } from '@/command-menu-item/utils/groupCommandMenuItemsBySection';
@@ -64,9 +65,6 @@ import {
   FeatureFlagKey,
   PermissionFlagType,
 } from '~/generated-metadata/graphql';
-
-type DisplayedCommandMenuItemSection =
-  (typeof COMMAND_MENU_ITEM_SECTIONS_IN_DISPLAY_ORDER)[number];
 
 const SECTION_ICONS: Record<DisplayedCommandMenuItemSection, IconComponent> = {
   SELECTION: IconCheckbox,
