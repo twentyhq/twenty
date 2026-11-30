@@ -39,8 +39,11 @@ const DESTINATIONS = [
   }),
 ];
 
-const search = (query: string) =>
-  searchSettingsDestinations({ destinations: DESTINATIONS, search: query }).map(
+const search = (
+  query: string,
+  destinations: SettingsSearchDestination[] = DESTINATIONS,
+) =>
+  searchSettingsDestinations({ destinations, search: query }).map(
     ({ id }) => id,
   );
 
@@ -65,25 +68,20 @@ describe('searchSettingsDestinations', () => {
   });
 
   it('weighs match quality above field and breaks ties shallow first', () => {
-    const rank = (query: string, destinations: SettingsSearchDestination[]) =>
-      searchSettingsDestinations({ destinations, search: query }).map(
-        ({ id }) => id,
-      );
-
     expect(
-      rank('roles', [
+      search('roles', [
         createDestination({ title: 'Roles', breadcrumbs: ['A', 'B'] }),
         createDestination({ title: 'Roles', breadcrumbs: ['A'] }),
       ]),
     ).toEqual(['A/Roles', 'A/B/Roles']);
     expect(
-      rank('model', [
+      search('model', [
         createDestination({ title: 'Remodeling', breadcrumbs: [] }),
         createDestination({ title: 'Fields', breadcrumbs: ['Model'] }),
       ]),
     ).toEqual(['Model/Fields', 'Remodeling']);
     expect(
-      rank('domain', [
+      search('domain', [
         createDestination({ title: 'Domein', breadcrumbs: [] }),
         createDestination({
           title: 'Hosting',
