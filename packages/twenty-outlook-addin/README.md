@@ -8,6 +8,8 @@ An Outlook add-in that opens one task pane next to an email, with three tabs:
 
 Passes 1 to 3 of the plan are done (sign-in, chat, record views). Compose mode and deployment remain; see [Next passes](#next-passes).
 
+![The Twenty pane in Outlook on the web, asking for approval before creating a company](docs/outlook-pane.png)
+
 ## Spike results (27 Nov 2026)
 
 ### Framing headers: the full Twenty app cannot be the base of the Record tab
@@ -71,6 +73,20 @@ Outlook task pane (this app, static HTTPS site)
 - The open email reaches the agent as an `<outlook_context>` block prepended to the first message about that email (`src/utils/email/buildOutlookContextBlock.ts`), and is stripped when the message is displayed. It also asks the agent to propose every write with `propose_tool_call`, which Twenty's chat pauses on until the person approves. A server-side `email` browsing context would be cleaner, but would only reach Cloud workspaces after a deploy.
 - Contact and Search pages are built from the workspace's data model (`objects` on `/metadata`), so they show custom objects and fields too. Twenty's mobile pages could not be reused: they are part of the web app and need its state and router. Each tab keeps its own page history.
 - Icons in `manifest.xml` point at app.twenty.com: Microsoft fetches them server side, so they cannot be served from localhost.
+
+## Installing once deployed
+
+Deployment means hosting the built pane at a stable HTTPS URL owned by Twenty and publishing a production `manifest.xml` that points at it. One manifest serves every workspace, Cloud or self-hosted, since the workspace URL is entered at sign-in. Users then get the add-in one of three ways:
+
+- **Microsoft Marketplace**, once listed: in Outlook, **Apps** (or **Get add-ins**) → search "Twenty" → **Add**.
+- **Pushed by an admin**: in the Microsoft 365 admin center, **Settings → Integrated apps**, deploy Twenty from the Marketplace or upload the manifest, and pick the users or groups. It shows up in their Outlook on its own, which can take up to a day.
+- **Manual install**: download the manifest and add it at https://aka.ms/olksideload → **My add-ins → Add a custom add-in → Add from file**. Organizations can turn this off.
+
+An add-in installed on a mailbox follows it to every Outlook client signed in to it. First use:
+
+1. Open an email, then **Apps → Twenty**. Pin the pane to keep it open from email to email.
+2. Enter the workspace URL, such as `acme.twenty.com` or a self-hosted address. Self-hosted servers must be on HTTPS: the pane cannot call an `http://` server from an HTTPS page.
+3. Sign in to Twenty in the popup and allow access. The session stays in the pane until the user signs out or the refresh token is revoked.
 
 ## Development
 
