@@ -378,13 +378,19 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
     ];
   };
 
-  const sectionSelectableItemIds = displayedSections.flatMap(
-    getSelectableSectionItemIds,
+  const sectionsBeforeSettingsSearch = isSettingsPage
+    ? displayedSections.filter((section) => section === 'ASK_AI')
+    : displayedSections;
+
+  const sectionsAfterSettingsSearch = displayedSections.filter(
+    (section) => !sectionsBeforeSettingsSearch.includes(section),
   );
 
-  const selectableItemIds = isSettingsPage
-    ? [...settingsSearchItemIds, ...sectionSelectableItemIds]
-    : [...sectionSelectableItemIds, ...settingsSearchItemIds];
+  const selectableItemIds = [
+    ...sectionsBeforeSettingsSearch.flatMap(getSelectableSectionItemIds),
+    ...settingsSearchItemIds,
+    ...sectionsAfterSettingsSearch.flatMap(getSelectableSectionItemIds),
+  ];
 
   const firstSectionCommandItemId = displayedSections
     .filter((section) => isSectionOpen(section))
@@ -524,6 +530,31 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
     return renderSectionCommandRows(section);
   };
 
+  const renderSection = (section: DisplayedCommandMenuItemSection) => (
+    <CommandMenuItemSectionGroup
+      heading={getSectionHeading(section)}
+      Icon={SECTION_ICONS[section]}
+      context={getSectionContext(section)}
+      collapsible={
+        COLLAPSIBLE_SECTIONS.includes(section)
+          ? {
+              headerItemId: getSectionHeaderItemId(section),
+              isOpen: isSectionOpen(section),
+              preview: getSectionPreview(section),
+              onToggle: () =>
+                setSectionOpen({
+                  section,
+                  isOpen: !isSectionOpen(section),
+                }),
+            }
+          : undefined
+      }
+      key={section}
+    >
+      {renderSectionRows(section)}
+    </CommandMenuItemSectionGroup>
+  );
+
   return (
     <>
       <ToastOnQueryErrorEffect error={searchRecordsError} />
@@ -531,40 +562,9 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
         selectableItemIds={selectableItemIds}
         defaultSelectedItemId={defaultSelectedItemId}
       >
-        {isSettingsPage && (
-          <CommandMenuSettingsSearchSection results={settingsSearchResults} />
-        )}
-        {displayedSections.map((section) => {
-          const heading = getSectionHeading(section);
-
-          return (
-            <CommandMenuItemSectionGroup
-              heading={heading}
-              Icon={SECTION_ICONS[section]}
-              context={getSectionContext(section)}
-              collapsible={
-                COLLAPSIBLE_SECTIONS.includes(section)
-                  ? {
-                      headerItemId: getSectionHeaderItemId(section),
-                      isOpen: isSectionOpen(section),
-                      preview: getSectionPreview(section),
-                      onToggle: () =>
-                        setSectionOpen({
-                          section,
-                          isOpen: !isSectionOpen(section),
-                        }),
-                    }
-                  : undefined
-              }
-              key={section}
-            >
-              {renderSectionRows(section)}
-            </CommandMenuItemSectionGroup>
-          );
-        })}
-        {!isSettingsPage && (
-          <CommandMenuSettingsSearchSection results={settingsSearchResults} />
-        )}
+        {sectionsBeforeSettingsSearch.map(renderSection)}
+        <CommandMenuSettingsSearchSection results={settingsSearchResults} />
+        {sectionsAfterSettingsSearch.map(renderSection)}
       </SidePanelList>
     </>
   );
