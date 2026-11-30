@@ -159,7 +159,7 @@ describe('getSettingsSearchDestinations', () => {
           path: '/settings/objects/people/object-translations',
           title: 'Translations',
           breadcrumbs: ['Workspace', 'Data model', 'People'],
-          keywords: ['Edit translations'],
+          keywords: ['Edit translations', 'Person'],
         },
       ]),
     );
@@ -170,6 +170,7 @@ describe('getSettingsSearchDestinations', () => {
     ['roles', '/settings/members#roles'],
     ['companies', '/settings/objects/companies'],
     ['people translation', '/settings/objects/people/object-translations'],
+    ['person translation', '/settings/objects/people/object-translations'],
   ])('ranks the expected destination first for "%s"', (search, path) => {
     expect(
       searchSettingsDestinations({ destinations: getDestinations(), search })[0]
