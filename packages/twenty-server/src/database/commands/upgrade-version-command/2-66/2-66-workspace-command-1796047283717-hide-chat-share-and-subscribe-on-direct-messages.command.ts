@@ -67,7 +67,7 @@ const buildDirectMessageAvailabilityUpdates = ({
     },
   );
 
-@RegisteredWorkspaceCommand('2.66.0', 1796041524774)
+@RegisteredWorkspaceCommand('2.66.0', 1796047283717)
 @Command({
   name: 'upgrade:2-66:hide-chat-share-and-subscribe-on-direct-messages',
   description:
