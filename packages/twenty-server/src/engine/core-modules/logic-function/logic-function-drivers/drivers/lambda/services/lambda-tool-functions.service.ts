@@ -66,6 +66,7 @@ import {
   type SdkClientGenerationLambdaFailureCode,
   type SdkClientGenerationLambdaResult,
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/sdk-client-generation-lambda.type';
+import { isLambdaRequestTimeout } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/is-lambda-request-timeout.util';
 import { buildHttpEgressHandlerBundle } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-http-egress-handler-bundle.util';
 import { buildHttpEgressRequestTooLargeResponse } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-http-egress-request-too-large-response.util';
 import { buildHttpEgressUnavailableResponse } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-http-egress-unavailable-response.util';
@@ -422,21 +423,22 @@ export class LambdaToolFunctionsService {
     { archive: Buffer } | { failureCode: SdkClientGenerationLambdaFailureCode }
   > {
     let functionName: string | undefined;
+    let abortSignal: AbortSignal | undefined;
 
     try {
       functionName = await this.ensureSdkClientGeneratorLambdaIsActive();
 
       const lambdaClient = await this.awsClient.getLambdaClient();
+
+      abortSignal = AbortSignal.timeout(
+        SDK_CLIENT_GENERATOR_LAMBDA_INVOKE_TIMEOUT_MS,
+      );
       const result = await lambdaClient.send(
         new InvokeCommand({
           FunctionName: functionName,
           Payload: serializedPayload,
         }),
-        {
-          abortSignal: AbortSignal.timeout(
-            SDK_CLIENT_GENERATOR_LAMBDA_INVOKE_TIMEOUT_MS,
-          ),
-        },
+        { abortSignal },
       );
 
       if (isDefined(result.FunctionError) || !isDefined(result.Payload)) {
@@ -471,7 +473,7 @@ export class LambdaToolFunctionsService {
 
       return {
         failureCode:
-          error instanceof Error && error.name === 'TimeoutError'
+          isDefined(abortSignal) && isLambdaRequestTimeout(error, abortSignal)
             ? 'TIMED_OUT'
             : 'INVOKE_FAILED',
       };
