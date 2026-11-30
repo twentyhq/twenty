@@ -406,6 +406,11 @@ const BillRule = styled.div`
   }
 `;
 
+// The total, centred on the bill, under the pile it sits on.
+const BillTotal = styled.div`
+  text-align: center;
+`;
+
 const Slider = styled.input`
   appearance: none;
   background: linear-gradient(
@@ -573,12 +578,12 @@ export function IntegratorLedger({ footnote, intro }: IntegratorLedgerProps) {
             </div>
           </BillLines>
           <BillRule />
-          <div>
+          <BillTotal>
             <FigureValue aria-live="polite" htmlFor="integrator-ledger-seats">
               {currency.format(shownCommission)}
             </FigureValue>
             <FigureLabel as="span">{i18n._(msg`Your commission`)}</FigureLabel>
-          </div>
+          </BillTotal>
         </Bill>
       </Panel>
     </Stack>
