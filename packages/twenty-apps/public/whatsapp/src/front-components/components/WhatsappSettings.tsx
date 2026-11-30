@@ -20,7 +20,6 @@ import { WhatsappAccountField } from 'src/front-components/components/WhatsappAc
 import { WhatsappContactAutoCreationSection } from 'src/front-components/components/WhatsappContactAutoCreationSection';
 import { WhatsappImportSection } from 'src/front-components/components/WhatsappImportSection';
 import { WhatsappSettingsSkeleton } from 'src/front-components/components/WhatsappSettingsSkeleton';
-import { WhatsappReadStatusSection } from 'src/front-components/components/WhatsappReadStatusSection';
 import { WhatsappVisibilitySection } from 'src/front-components/components/WhatsappVisibilitySection';
 import { OnMountEffect } from 'src/front-components/components/OnMountEffect';
 import { TimeoutEffect } from 'src/front-components/components/TimeoutEffect';
@@ -240,12 +239,6 @@ export const WhatsappSettings = () => {
               policy={view.settings.contactAutoCreationPolicy}
               onChange={(contactAutoCreationPolicy) =>
                 handleSettingsChange({ contactAutoCreationPolicy })
-              }
-            />
-            <WhatsappReadStatusSection
-              areChatsMarkedAsRead={view.settings.areChatsMarkedAsRead}
-              onChange={(areChatsMarkedAsRead) =>
-                handleSettingsChange({ areChatsMarkedAsRead })
               }
             />
           </>

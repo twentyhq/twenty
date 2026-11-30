@@ -143,6 +143,7 @@ export class DevSeederWorkspaceService {
     await this.twentyStandardApplicationService.synchronizeTwentyStandardApplicationOrThrow(
       {
         workspaceId,
+        shouldDeferActions: false,
       },
     );
 

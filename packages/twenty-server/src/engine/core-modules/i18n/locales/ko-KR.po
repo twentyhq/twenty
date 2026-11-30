@@ -10523,6 +10523,11 @@ msgstr "예약되었거나 전송 중인 캠페인만 취소할 수 있습니다
 msgid "Only a server administrator can manage recovery codes for this member."
 msgstr "서버 관리자만 이 구성원의 복구 코드를 관리할 수 있습니다."
 
+#. js-lingui-id: IaMNjk
+#: src/engine/core-modules/public-domain/public-domain.exception.ts
+msgid "Only a validated custom domain can be primary."
+msgstr ""
+
 #. js-lingui-id: VBcVkv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
 msgid "Only added columns can filter, sort or limit related records"
@@ -16228,6 +16233,11 @@ msgstr "이 애플리케이션의 해당 버전은 이 워크스페이스에 이
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-type-object.util.ts
 msgid "This view type is not available on this object"
 msgstr "이 객체에서는 이 보기 유형을 사용할 수 없습니다"
+
+#. js-lingui-id: 354vst
+#: src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service.ts
+msgid "This widget can only be added to record pages of objects it applies to."
+msgstr ""
 
 #. js-lingui-id: 2s7ieZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts

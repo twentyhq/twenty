@@ -10523,6 +10523,11 @@ msgstr "Slegs 'n geskeduleerde of gestuurde veldtog kan gekanselleer word."
 msgid "Only a server administrator can manage recovery codes for this member."
 msgstr "Slegs ’n bedieneradministrateur kan herstelkodes vir hierdie lid bestuur."
 
+#. js-lingui-id: IaMNjk
+#: src/engine/core-modules/public-domain/public-domain.exception.ts
+msgid "Only a validated custom domain can be primary."
+msgstr ""
+
 #. js-lingui-id: VBcVkv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
 msgid "Only added columns can filter, sort or limit related records"
@@ -16228,6 +16233,11 @@ msgstr "Hierdie weergawe van die toepassing is reeds in hierdie werkruimte geïn
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-type-object.util.ts
 msgid "This view type is not available on this object"
 msgstr "Hierdie aansigtipe is nie op hierdie objek beskikbaar nie"
+
+#. js-lingui-id: 354vst
+#: src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service.ts
+msgid "This widget can only be added to record pages of objects it applies to."
+msgstr ""
 
 #. js-lingui-id: 2s7ieZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts

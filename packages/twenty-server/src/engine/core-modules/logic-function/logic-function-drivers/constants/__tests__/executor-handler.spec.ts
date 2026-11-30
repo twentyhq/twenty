@@ -7,7 +7,7 @@ import { promisify } from 'node:util';
 import { PREBUILT_BUNDLE_FILE_NAME } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
 
 // This spec lives outside executor/ because that folder is copied whole into the Lambda zip.
-const EXECUTOR_HANDLER_PATH = join(__dirname, '..', 'executor', 'index.mjs');
+const EXECUTOR_DIRECTORY_PATH = join(__dirname, '..', 'executor');
 
 const PREBUILT_BUNDLE = `
 globalThis.bundleEvaluationCount = (globalThis.bundleEvaluationCount ?? 0) + 1;
@@ -58,10 +58,9 @@ describe('executor handler', () => {
   beforeEach(async () => {
     executorDirectory = await fs.mkdtemp(join(tmpdir(), 'executor-handler-'));
 
-    await fs.copyFile(
-      EXECUTOR_HANDLER_PATH,
-      join(executorDirectory, 'index.mjs'),
-    );
+    await fs.cp(EXECUTOR_DIRECTORY_PATH, executorDirectory, {
+      recursive: true,
+    });
     await fs.writeFile(
       join(executorDirectory, PREBUILT_BUNDLE_FILE_NAME),
       PREBUILT_BUNDLE,
