@@ -22,8 +22,6 @@ export const DEFAULT_CALL_RECORDING_FOLLOW_UP_PLANNER_PROMPT = [
   '  input schema exactly.',
   '- Use only the ids and email addresses listed under Attendees. Never write an',
   '  id or an address that is not listed there.',
-  "- When a tool creates several records at once, put all of an owner's",
-  '  records in one call instead of one call per record.',
   '- Write emails as the owner, in the language of the call: a short subject',
   '  and a plain text body that recaps what was agreed and the next steps.',
   '- "summary" says in one sentence what approving the action does, for',
