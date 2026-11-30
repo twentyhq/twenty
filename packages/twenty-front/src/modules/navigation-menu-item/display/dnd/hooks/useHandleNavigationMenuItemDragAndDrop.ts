@@ -10,8 +10,7 @@ import { navigationMenuItemsDraftState } from '@/navigation-menu-item/common/sta
 import { openNavigationMenuItemFolderIdsState } from '@/navigation-menu-item/common/states/openNavigationMenuItemFolderIdsState';
 import type { NavigationMenuItemSection } from '@/navigation-menu-item/common/types/NavigationMenuItemSection';
 import { canMoveBuiltInSectionToContainer } from '@/navigation-menu-item/common/utils/canMoveBuiltInSectionToContainer';
-import { isSettingsNativePageNavigationMenuItem } from '@/navigation-menu-item/common/utils/isSettingsNativePageNavigationMenuItem';
-import { isSettingsNavigationMenuSection } from '@/navigation-menu-item/common/utils/isSettingsNavigationMenuSection';
+import { isNavigationMenuItemPlacementAllowedForSettingsSection } from '@/navigation-menu-item/common/utils/isNavigationMenuItemPlacementAllowedForSettingsSection';
 import { canNavigationMenuItemBeDroppedIn } from '@/navigation-menu-item/common/utils/canNavigationMenuItemBeDroppedIn';
 import { computeNavigationMenuItemDropPlacement } from '@/navigation-menu-item/common/utils/computeNavigationMenuItemDropPlacement';
 import { resolveNavigationMenuItemDroppableId } from '@/navigation-menu-item/common/utils/resolveNavigationMenuItemDroppableId';
@@ -155,17 +154,15 @@ export const useHandleNavigationMenuItemDragAndDrop = (
       return null;
     }
 
-    const destinationParentId =
-      placement.parentId !== undefined
-        ? placement.parentId
-        : (draggedItem.parentId ?? null);
-    const isDestinationSettingsSection = isSettingsNavigationMenuSection(
-      allItems.find((item) => item.id === destinationParentId),
-    );
-
     if (
-      isSettingsNativePageNavigationMenuItem(draggedItem) !==
-      isDestinationSettingsSection
+      !isNavigationMenuItemPlacementAllowedForSettingsSection({
+        item: draggedItem,
+        destinationParentId:
+          placement.parentId !== undefined
+            ? placement.parentId
+            : (draggedItem.parentId ?? null),
+        items: allItems,
+      })
     ) {
       return null;
     }

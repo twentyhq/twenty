@@ -61,10 +61,13 @@ const useSettingsNavigationItems = (): SettingsNavigationSection[] => {
 
   const permissionFlagMap = useAtomStateValue(permissionFlagMapSelector);
 
-  const getSettingsPageItem = (
-    { label, path, Icon, requiredPermissionFlag }: SettingsPageDefinition,
+  const getSettingsPageItem = ({
+    settingsPage: { label, path, Icon, requiredPermissionFlag },
     isHiddenAtRuntime = false,
-  ): SettingsNavigationItem => ({
+  }: {
+    settingsPage: SettingsPageDefinition;
+    isHiddenAtRuntime?: boolean;
+  }): SettingsNavigationItem => ({
     label: t(label),
     path,
     Icon,
@@ -78,23 +81,37 @@ const useSettingsNavigationItems = (): SettingsNavigationSection[] => {
     {
       label: t`User`,
       items: [
-        getSettingsPageItem(SETTINGS_PAGE_DEFINITIONS.profile),
-        getSettingsPageItem(SETTINGS_PAGE_DEFINITIONS.experience),
-        getSettingsPageItem(SETTINGS_PAGE_DEFINITIONS.appPreferences),
+        getSettingsPageItem({
+          settingsPage: SETTINGS_PAGE_DEFINITIONS.profile,
+        }),
+        getSettingsPageItem({
+          settingsPage: SETTINGS_PAGE_DEFINITIONS.experience,
+        }),
+        getSettingsPageItem({
+          settingsPage: SETTINGS_PAGE_DEFINITIONS.appPreferences,
+        }),
       ],
     },
     {
       label: t`Workspace`,
       items: [
-        getSettingsPageItem(SETTINGS_PAGE_DEFINITIONS.general),
-        getSettingsPageItem(SETTINGS_PAGE_DEFINITIONS.dataModel),
-        getSettingsPageItem(SETTINGS_PAGE_DEFINITIONS.layout),
-        getSettingsPageItem(SETTINGS_PAGE_DEFINITIONS.members),
-        getSettingsPageItem(
-          SETTINGS_PAGE_DEFINITIONS.billing,
-          !isBillingEnabled,
-        ),
-        getSettingsPageItem(SETTINGS_PAGE_DEFINITIONS.developers),
+        getSettingsPageItem({
+          settingsPage: SETTINGS_PAGE_DEFINITIONS.general,
+        }),
+        getSettingsPageItem({
+          settingsPage: SETTINGS_PAGE_DEFINITIONS.dataModel,
+        }),
+        getSettingsPageItem({ settingsPage: SETTINGS_PAGE_DEFINITIONS.layout }),
+        getSettingsPageItem({
+          settingsPage: SETTINGS_PAGE_DEFINITIONS.members,
+        }),
+        getSettingsPageItem({
+          settingsPage: SETTINGS_PAGE_DEFINITIONS.billing,
+          isHiddenAtRuntime: !isBillingEnabled,
+        }),
+        getSettingsPageItem({
+          settingsPage: SETTINGS_PAGE_DEFINITIONS.developers,
+        }),
         // TODO: Re-enable when integrations page is ready
         // {
         //   label: t`Integrations`,
@@ -102,9 +119,13 @@ const useSettingsNavigationItems = (): SettingsNavigationSection[] => {
         //   Icon: IconApps,
         //   isHidden: !permissionFlagMap[PermissionFlagType.API_KEYS_AND_WEBHOOKS],
         // },
-        getSettingsPageItem(SETTINGS_PAGE_DEFINITIONS.applications),
-        getSettingsPageItem(SETTINGS_PAGE_DEFINITIONS.ai),
-        getSettingsPageItem(SETTINGS_PAGE_DEFINITIONS.communication),
+        getSettingsPageItem({
+          settingsPage: SETTINGS_PAGE_DEFINITIONS.applications,
+        }),
+        getSettingsPageItem({ settingsPage: SETTINGS_PAGE_DEFINITIONS.ai }),
+        getSettingsPageItem({
+          settingsPage: SETTINGS_PAGE_DEFINITIONS.communication,
+        }),
       ],
     },
     {
