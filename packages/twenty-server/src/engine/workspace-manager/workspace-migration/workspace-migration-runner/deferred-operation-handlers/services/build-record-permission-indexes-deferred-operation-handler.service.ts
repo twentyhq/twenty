@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { isDefined } from 'twenty-shared/utils';
 
-import { buildPrivateRecordIndexDefinition } from 'src/engine/permissions/internal/private-record/utils/build-private-record-index-definition.util';
+import { getDeferrableRecordPermissionIndexDefinitions } from 'src/engine/permissions/utils/get-deferrable-record-permission-index-definitions.util';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { WorkspaceSchemaManagerService } from 'src/engine/twenty-orm/workspace-schema-manager/workspace-schema-manager.service';
 import { DeferredWorkspaceOperationHandlerDecorator } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/deferred-operation-handlers/decorators/deferred-workspace-operation-handler.decorator';
@@ -12,8 +12,8 @@ import { type DeferredWorkspaceOperationPayload } from 'src/engine/workspace-man
 import { getWorkspaceSchemaContextForMigration } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/get-workspace-schema-context-for-migration.util';
 
 @Injectable()
-@DeferredWorkspaceOperationHandlerDecorator('build_privateRecordIndex')
-export class BuildPrivateRecordIndexDeferredOperationHandlerService implements DeferredWorkspaceOperationHandler<'build_privateRecordIndex'> {
+@DeferredWorkspaceOperationHandlerDecorator('build_recordPermissionIndexes')
+export class BuildRecordPermissionIndexesDeferredOperationHandlerService implements DeferredWorkspaceOperationHandler<'build_recordPermissionIndexes'> {
   readonly metadataNamesToLoad = ['objectMetadata' as const];
 
   constructor(
@@ -27,7 +27,7 @@ export class BuildPrivateRecordIndexDeferredOperationHandlerService implements D
     attempt,
     queryRunner,
   }: DeferredWorkspaceOperationExecutionArgs<
-    DeferredWorkspaceOperationPayload<'build_privateRecordIndex'>
+    DeferredWorkspaceOperationPayload<'build_recordPermissionIndexes'>
   >): Promise<void> {
     const flatObjectMetadata = findFlatEntityByIdInFlatEntityMaps({
       flatEntityMaps: flatObjectMetadataMaps,
@@ -42,23 +42,26 @@ export class BuildPrivateRecordIndexDeferredOperationHandlerService implements D
       workspaceId,
       objectMetadata: flatObjectMetadata,
     });
-    const index = buildPrivateRecordIndexDefinition({ objectMetadataId });
 
-    if (attempt > 1) {
-      await this.workspaceSchemaManagerService.indexManager.dropIndex({
+    for (const index of getDeferrableRecordPermissionIndexDefinitions({
+      objectMetadata: flatObjectMetadata,
+    })) {
+      if (attempt > 1) {
+        await this.workspaceSchemaManagerService.indexManager.dropIndex({
+          queryRunner,
+          schemaName,
+          indexName: index.name,
+          concurrently: true,
+        });
+      }
+
+      await this.workspaceSchemaManagerService.indexManager.createIndex({
         queryRunner,
         schemaName,
-        indexName: index.name,
+        tableName,
+        index,
         concurrently: true,
       });
     }
-
-    await this.workspaceSchemaManagerService.indexManager.createIndex({
-      queryRunner,
-      schemaName,
-      tableName,
-      index,
-      concurrently: true,
-    });
   }
 }
