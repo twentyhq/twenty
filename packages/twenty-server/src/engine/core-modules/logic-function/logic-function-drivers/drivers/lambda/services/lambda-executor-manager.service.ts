@@ -108,13 +108,17 @@ export class LambdaExecutorManagerService {
   }
 
   async buildExecutor(context: ExecutorBuildContext): Promise<void> {
-    const { canSkip } = await this.checkBuildStatus(context);
+    const { canSkip, lambdaExecutor } = await this.checkBuildStatus(context);
 
     if (canSkip) {
+      if (lambdaExecutor?.Configuration?.Runtime !== LOGIC_FUNCTION_RUNTIME) {
+        await this.moveExecutorRuntime(context.flatLogicFunction);
+      }
+
       return;
     }
 
-    const lockKey = `lambda-build:${getLambdaExecutorFunctionName(context.flatLogicFunction)}`;
+    const lockKey = this.getBuildLockKey(context.flatLogicFunction);
 
     try {
       await this.cacheLockService.withLock(
@@ -302,13 +306,10 @@ export class LambdaExecutorManagerService {
     );
 
     const isActive = lambdaExecutor?.Configuration?.State === 'Active';
-    const isOnCurrentRuntime =
-      lambdaExecutor?.Configuration?.Runtime === LOGIC_FUNCTION_RUNTIME;
 
     const canSkip =
       isDefined(lambdaExecutor) &&
       isActive &&
-      isOnCurrentRuntime &&
       !flatApplication.isSdkLayerStale &&
       (await this.layerManager.hasExpectedLayers({
         lambdaExecutor,
@@ -316,6 +317,50 @@ export class LambdaExecutorManagerService {
       }));
 
     return { canSkip, lambdaExecutor };
+  }
+
+  // Lambda keeps serving the previous runtime until an update succeeds, so a
+  // move that fails or finds the function busy is retried on a later run.
+  private async moveExecutorRuntime(
+    flatLogicFunction: ExecutableFlatLogicFunction,
+  ): Promise<void> {
+    const functionName = getLambdaExecutorFunctionName(flatLogicFunction);
+
+    try {
+      await this.cacheLockService.withLock(
+        async () => {
+          const lambdaClient = await this.awsClient.getLambdaClient();
+
+          await lambdaClient.send(
+            new UpdateFunctionConfigurationCommand({
+              FunctionName: functionName,
+              Runtime: LOGIC_FUNCTION_RUNTIME,
+            }),
+          );
+          await this.awsClient.waitFunctionUpdated(functionName);
+          await this.clearLambdaExecutorCache(flatLogicFunction);
+        },
+        this.getBuildLockKey(flatLogicFunction),
+        { ttl: BUILD_LOCK_TTL_MS, ms: 0, maxRetries: 1 },
+      );
+    } catch (error) {
+      if (
+        error instanceof CacheLockException &&
+        error.code === CacheLockExceptionCode.LOCK_ACQUISITION_TIMEOUT
+      ) {
+        return;
+      }
+
+      this.logger.warn(
+        `Function ${flatLogicFunction.id} stays on its previous runtime: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
+  }
+
+  private getBuildLockKey(
+    flatLogicFunction: ExecutableFlatLogicFunction,
+  ): string {
+    return `lambda-build:${getLambdaExecutorFunctionName(flatLogicFunction)}`;
   }
 
   private async ensureExecutor({
