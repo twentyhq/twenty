@@ -65,7 +65,12 @@ const renderDecidedStatus = ({
 const renderQueuedStatus = (decidedByWorkspaceMemberId: string) =>
   renderDecidedStatus({ status: 'queued', decidedByWorkspaceMemberId });
 
-const setTeammateJulia = () => {
+const setTeammateJulia = (
+  name: { firstName: string; lastName: string } = {
+    firstName: 'Julia',
+    lastName: 'Martin',
+  },
+) => {
   jotaiStore.set(currentWorkspaceMemberState.atom, {
     ...mockedWorkspaceMemberData,
     id: 'member-me',
@@ -74,7 +79,7 @@ const setTeammateJulia = () => {
     {
       id: 'member-julia',
       userId: 'user-julia',
-      name: { firstName: 'Julia', lastName: 'Martin' },
+      name,
       colorScheme: 'Light',
       locale: 'en',
       userEmail: 'julia@example.com',
@@ -127,6 +132,19 @@ describe('AiChatToolCallApprovalStatusRenderer', () => {
     renderDecidedStatus({ status, decidedByWorkspaceMemberId: 'member-julia' });
 
     expect(screen.getByText(message)).toBeInTheDocument();
+  });
+
+  it('names a teammate without a name by their email', () => {
+    setTeammateJulia({ firstName: '', lastName: '' });
+
+    renderDecidedStatus({
+      status: 'rejected',
+      decidedByWorkspaceMemberId: 'member-julia',
+    });
+
+    expect(
+      screen.getByText('Rejected by julia@example.com'),
+    ).toBeInTheDocument();
   });
 
   it('does not name me on a call I rejected', () => {

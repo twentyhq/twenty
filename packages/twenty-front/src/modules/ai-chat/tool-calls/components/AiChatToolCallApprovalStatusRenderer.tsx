@@ -6,6 +6,7 @@ import {
   type ProposeToolCallToolStatus,
 } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
+import { getWorkspaceMemberNameOrEmail } from 'twenty-shared/workspace';
 import { IconAlertTriangle, IconMail, IconTool } from 'twenty-ui/icon';
 import { themeCssVariables } from 'twenty-ui/theme';
 
@@ -19,6 +20,7 @@ import { useIsAiChatToolCallAskedInComposer } from '@/ai-chat/tool-calls/hooks/u
 import { TextWithChatReferences } from '@/ai-chat/message-content/components/TextWithChatReferences';
 import { getChatReferencePlainText } from '@/ai-chat/message-content/utils/getChatReferencePlainText';
 import { getToolIcon } from '@/ai/utils/getToolIcon';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 const IS_FAILURE_BY_DECIDED_APPROVAL_STATUS = {
   approved: false,
@@ -33,7 +35,6 @@ const isDecidedApprovalStatus = (
   status: ProposeToolCallToolStatus,
 ): status is DecidedApprovalStatus =>
   status in IS_FAILURE_BY_DECIDED_APPROVAL_STATUS;
-import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 export const AiChatToolCallApprovalStatusRenderer = ({
   toolPart,
@@ -97,9 +98,9 @@ export const AiChatToolCallApprovalStatusRenderer = ({
   const decider = currentWorkspaceMembers.find(
     (member) => member.id === result.decidedByWorkspaceMemberId,
   );
-  const deciderName = [decider?.name.firstName, decider?.name.lastName]
-    .filter(isNonEmptyString)
-    .join(' ');
+  const deciderName = isDefined(decider)
+    ? getWorkspaceMemberNameOrEmail(decider)
+    : '';
   const isDecidedByTeammate =
     isDefined(decider) &&
     decider.id !== currentWorkspaceMember?.id &&

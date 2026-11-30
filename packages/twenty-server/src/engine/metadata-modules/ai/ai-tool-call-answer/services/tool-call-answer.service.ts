@@ -29,6 +29,7 @@ import { readProposedToolCallAnswer } from 'src/engine/metadata-modules/ai/ai-ag
 import { AgentActorContextService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-actor-context.service';
 import { AgentChatActorService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-actor.service';
 import { AgentChatEventPublisherService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-event-publisher.service';
+import { AgentChatStreamHeartbeatService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-stream-heartbeat.service';
 import { AgentChatStreamRecoveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-stream-recovery.service';
 import { AgentChatStreamingService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-streaming.service';
 import { AgentChatThreadLifecycleService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-lifecycle.service';
@@ -81,6 +82,7 @@ export class ToolCallAnswerService {
     private readonly toolCallAnswerRecorderService: ToolCallAnswerRecorderService,
     private readonly agentChatStreamingService: AgentChatStreamingService,
     private readonly streamRecoveryService: AgentChatStreamRecoveryService,
+    private readonly streamHeartbeatService: AgentChatStreamHeartbeatService,
     private readonly threadService: AgentChatThreadService,
     private readonly actorService: AgentChatActorService,
     private readonly eventPublisherService: AgentChatEventPublisherService,
@@ -321,23 +323,33 @@ export class ToolCallAnswerService {
         if (queuedToolParts.length > 0) {
           isClaimedAsRunning = true;
 
-          for (const queuedToolPart of queuedToolParts) {
-            const queuedToolResult = await this.runQueuedToolCall({
-              queuedToolPart,
-              threadId,
-              messageId: toolPart.messageId,
-              workspaceId,
-              answeringWorkspaceMemberId: args.workspaceMemberId,
-              answeringUserWorkspaceId: userWorkspaceId,
-            });
+          const stopHeartbeat =
+            this.streamHeartbeatService.startRunning(streamId);
 
-            if (
-              queuedToolPart.id === toolPart.id &&
-              isDefined(queuedToolResult)
-            ) {
-              toolResult = queuedToolResult;
+          try {
+            for (const queuedToolPart of queuedToolParts) {
+              const queuedToolResult = await this.runQueuedToolCall({
+                queuedToolPart,
+                threadId,
+                messageId: toolPart.messageId,
+                workspaceId,
+                answeringWorkspaceMemberId: args.workspaceMemberId,
+                answeringUserWorkspaceId: userWorkspaceId,
+              });
+
+              if (
+                queuedToolPart.id === toolPart.id &&
+                isDefined(queuedToolResult)
+              ) {
+                toolResult = queuedToolResult;
+              }
             }
+          } finally {
+            stopHeartbeat();
           }
+
+          // back to the claim's lifetime, so the stream job has time to pick the stream up
+          await this.streamHeartbeatService.markClaimed(streamId);
 
           await this.toolCallAnswerRecorderService.clearPendingQuestion({
             threadId,
