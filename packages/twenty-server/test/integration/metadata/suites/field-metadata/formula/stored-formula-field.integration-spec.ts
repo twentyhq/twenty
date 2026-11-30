@@ -19,7 +19,7 @@ import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder
 const SUPPLIER_NAME_SINGULAR = 'storedFormulaSupplier';
 const GADGET_NAME_SINGULAR = 'storedFormulaGadget';
 const SUPPLIER_GQL_FIELDS =
-  'gadgetCount stockValue lastReleasedAt averagePrice weightedCount';
+  'gadgetCount stockValue lastReleasedAt averagePrice weightedCount doubledGadgetCount';
 
 describe('Stored formula fields', () => {
   let supplierObjectMetadataId: string;
@@ -53,11 +53,13 @@ describe('Stored formula fields', () => {
     name,
     type,
     expression,
+    evaluation,
   }: {
     objectMetadataId: string;
     name: string;
     type: FieldMetadataType;
     expression?: string;
+    evaluation?: 'STORED';
   }) => {
     const {
       data: { createOneField },
@@ -69,7 +71,9 @@ describe('Stored formula fields', () => {
         type,
         objectMetadataId,
         isLabelSyncedWithName: false,
-        ...(isNonEmptyString(expression) ? { formula: { expression } } : {}),
+        ...(isNonEmptyString(expression)
+          ? { formula: { expression, evaluation } }
+          : {}),
       },
       gqlFields: 'id formula',
     });
@@ -132,6 +136,23 @@ describe('Stored formula fields', () => {
     await waitForAllJobsToFinish();
 
     return readSupplierWithoutWaiting(id);
+  };
+
+  const findGadgetsOfSupplier = async (supplierId: string) => {
+    await waitForAllJobsToFinish();
+
+    return (
+      await runGraphqlOperation({
+        query: `query FindGadgets($supplierId: UUID!) {
+          storedFormulaGadgets(filter: { supplierId: { eq: $supplierId } }) {
+            edges { node { supplierGadgetCount supplierDoubledGadgetCount } }
+          }
+        }`,
+        variables: { supplierId },
+      })
+    ).storedFormulaGadgets.edges.map(
+      ({ node }: { node: Record<string, unknown> }) => node,
+    );
   };
 
   beforeAll(async () => {
@@ -231,6 +252,27 @@ describe('Stored formula fields', () => {
     expect(getFieldMetadataFormulaEvaluation(averagePriceField)).toBe(
       'QUERY_TIME',
     );
+
+    await createField({
+      objectMetadataId: supplierObjectMetadataId,
+      name: 'doubledGadgetCount',
+      type: FieldMetadataType.NUMBER,
+      expression: 'gadgetCount * 2',
+      evaluation: 'STORED',
+    });
+
+    for (const [name, expression] of [
+      ['supplierGadgetCount', 'supplier.gadgetCount'],
+      ['supplierDoubledGadgetCount', 'supplier.doubledGadgetCount'],
+    ]) {
+      await createField({
+        objectMetadataId: gadgetObjectMetadataId,
+        name,
+        type: FieldMetadataType.NUMBER,
+        expression,
+        evaluation: 'STORED',
+      });
+    }
   });
 
   afterAll(async () => {
@@ -259,6 +301,7 @@ describe('Stored formula fields', () => {
       lastReleasedAt: '2026-03-01T10:00:00.000Z',
       weightedCount: 4,
       averagePrice: 5,
+      doubledGadgetCount: 4,
     });
     expect(await findSupplier(secondSupplierId)).toMatchObject({
       gadgetCount: 0,
@@ -453,7 +496,7 @@ describe('Stored formula fields', () => {
     expect(await readSupplierUpdatedAt()).toBe(updatedAtBeforeRecompute);
   });
 
-  it('should backfill again when the expression changes', async () => {
+  it('should backfill again when the expression changes, and refresh the formulas reading it', async () => {
     const [{ id: gadgetCountFieldMetadataId }] =
       await global.testDataSource.query(
         `SELECT "id" FROM core."fieldMetadata" WHERE "objectMetadataId" = $1 AND "name" = 'gadgetCount'`,
@@ -473,7 +516,18 @@ describe('Stored formula fields', () => {
 
     expect(await findSupplier(firstSupplierId)).toMatchObject({
       gadgetCount: 1,
+      doubledGadgetCount: 2,
     });
+
+    const gadgetsOfFirstSupplier = await findGadgetsOfSupplier(firstSupplierId);
+
+    expect(gadgetsOfFirstSupplier).not.toHaveLength(0);
+    expect(gadgetsOfFirstSupplier).toEqual(
+      gadgetsOfFirstSupplier.map(() => ({
+        supplierGadgetCount: 1,
+        supplierDoubledGadgetCount: 2,
+      })),
+    );
   });
 
   it('should backfill a query-time formula once an edit makes it stored', async () => {

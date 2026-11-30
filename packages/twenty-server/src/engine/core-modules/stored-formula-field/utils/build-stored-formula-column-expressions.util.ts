@@ -14,6 +14,16 @@ export type StoredFormulaComputationPass = {
   lookupJoins: WorkspaceComputedLookupShape[];
 };
 
+const readsSameRecordFieldOf = (
+  { dependencies }: CompiledFormulaField,
+  fieldMetadataIds: ReadonlySet<string>,
+): boolean =>
+  dependencies.some(
+    ({ alias, fieldMetadataId }) =>
+      alias === COMPUTED_COLUMN_RECORD_ALIAS &&
+      fieldMetadataIds.has(fieldMetadataId),
+  );
+
 // A stored formula reading another one of the same record waits for a later pass, once that one is written
 const splitIntoDependencyOrderedPasses = (
   storedFormulaFields: CompiledFormulaField[],
@@ -28,12 +38,8 @@ const splitIntoDependencyOrderedPasses = (
       ),
     );
     const readyFormulaFields = remainingFormulaFields.filter(
-      ({ dependencies }) =>
-        !dependencies.some(
-          ({ alias, fieldMetadataId }) =>
-            alias === COMPUTED_COLUMN_RECORD_ALIAS &&
-            remainingFieldMetadataIds.has(fieldMetadataId),
-        ),
+      (formulaField) =>
+        !readsSameRecordFieldOf(formulaField, remainingFieldMetadataIds),
     );
     // Formulas cannot read each other in a cycle; this only guards against looping forever
     const pass =
@@ -50,6 +56,32 @@ const splitIntoDependencyOrderedPasses = (
   return passes;
 };
 
+const addSameRecordReaderFieldMetadataIds = ({
+  storedFormulaFields,
+  formulaFieldMetadataIds,
+}: {
+  storedFormulaFields: CompiledFormulaField[];
+  formulaFieldMetadataIds: Set<string>;
+}): Set<string> => {
+  const readerFieldMetadataIds = storedFormulaFields
+    .filter(
+      (formulaField) =>
+        !formulaFieldMetadataIds.has(formulaField.flatFieldMetadata.id) &&
+        readsSameRecordFieldOf(formulaField, formulaFieldMetadataIds),
+    )
+    .map(({ flatFieldMetadata }) => flatFieldMetadata.id);
+
+  return readerFieldMetadataIds.length === 0
+    ? formulaFieldMetadataIds
+    : addSameRecordReaderFieldMetadataIds({
+        storedFormulaFields,
+        formulaFieldMetadataIds: new Set([
+          ...formulaFieldMetadataIds,
+          ...readerFieldMetadataIds,
+        ]),
+      });
+};
+
 export const buildStoredFormulaColumnExpressions = ({
   formulaFieldMetadataIds,
   ...compilationArgs
@@ -62,11 +94,19 @@ export const buildStoredFormulaColumnExpressions = ({
 }): StoredFormulaComputationPass[] => {
   const { formulaFields, lookupShapes } =
     getCompiledObjectFormulaFields(compilationArgs);
-  const storedFormulaFields = formulaFields.filter(
-    ({ isStored, flatFieldMetadata }) =>
-      isStored &&
-      (!isDefined(formulaFieldMetadataIds) ||
-        formulaFieldMetadataIds.includes(flatFieldMetadata.id)),
+  const allStoredFormulaFields = formulaFields.filter(
+    ({ isStored }) => isStored,
+  );
+  const selectedFieldMetadataIds = isDefined(formulaFieldMetadataIds)
+    ? addSameRecordReaderFieldMetadataIds({
+        storedFormulaFields: allStoredFormulaFields,
+        formulaFieldMetadataIds: new Set(formulaFieldMetadataIds),
+      })
+    : undefined;
+  const storedFormulaFields = allStoredFormulaFields.filter(
+    ({ flatFieldMetadata }) =>
+      !isDefined(selectedFieldMetadataIds) ||
+      selectedFieldMetadataIds.has(flatFieldMetadata.id),
   );
 
   return splitIntoDependencyOrderedPasses(storedFormulaFields).map(

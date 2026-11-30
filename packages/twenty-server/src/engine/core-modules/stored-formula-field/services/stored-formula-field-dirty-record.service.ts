@@ -34,6 +34,14 @@ export class StoredFormulaFieldDirtyRecordService {
       return;
     }
 
+    await this.cacheStorageService.incrBy(
+      this.getKey({
+        prefix: 'dirty-mark-count',
+        workspaceId,
+        objectMetadataId,
+      }),
+      1,
+    );
     await this.cacheStorageService.setAdd(
       this.getKey({
         prefix: 'dirty-record-ids',
@@ -44,6 +52,40 @@ export class StoredFormulaFieldDirtyRecordService {
     );
 
     await this.scheduleRecompute({ workspaceId, objectMetadataId });
+  }
+
+  async getDirtyMarkCount({
+    workspaceId,
+    objectMetadataId,
+  }: RecomputeDirtyStoredFormulaRecordsJobData): Promise<number> {
+    const [dirtyMarkCount] = await this.cacheStorageService.mget<number>([
+      this.getKey({
+        prefix: 'dirty-mark-count',
+        workspaceId,
+        objectMetadataId,
+      }),
+    ]);
+
+    return dirtyMarkCount ?? 0;
+  }
+
+  async markProcessingRecordsDirty({
+    workspaceId,
+    objectMetadataId,
+  }: RecomputeDirtyStoredFormulaRecordsJobData): Promise<void> {
+    const processingRecordIds = await this.cacheStorageService.setMembers(
+      this.getKey({
+        prefix: 'processing-record-ids',
+        workspaceId,
+        objectMetadataId,
+      }),
+    );
+
+    await this.markRecordsDirty({
+      workspaceId,
+      objectMetadataId,
+      recordIds: processingRecordIds,
+    });
   }
 
   async popDirtyRecordIds({
@@ -156,7 +198,11 @@ export class StoredFormulaFieldDirtyRecordService {
     workspaceId,
     objectMetadataId,
   }: RecomputeDirtyStoredFormulaRecordsJobData & {
-    prefix: 'dirty-record-ids' | 'processing-record-ids' | 'recompute-running';
+    prefix:
+      | 'dirty-record-ids'
+      | 'dirty-mark-count'
+      | 'processing-record-ids'
+      | 'recompute-running';
   }): string {
     return `${prefix}:${workspaceId}:${objectMetadataId}`;
   }

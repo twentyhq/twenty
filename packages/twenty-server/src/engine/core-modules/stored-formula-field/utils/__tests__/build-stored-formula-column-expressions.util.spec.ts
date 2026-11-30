@@ -77,4 +77,11 @@ describe('buildStoredFormulaColumnExpressions', () => {
       ['doubledCount'],
     ]);
   });
+
+  it('should also compute the stored formulas of the same record reading a requested one', () => {
+    expect(buildSupplierPasses(['supplier-gadget-count'])).toEqual([
+      ['gadgetCount'],
+      ['doubledCount'],
+    ]);
+  });
 });

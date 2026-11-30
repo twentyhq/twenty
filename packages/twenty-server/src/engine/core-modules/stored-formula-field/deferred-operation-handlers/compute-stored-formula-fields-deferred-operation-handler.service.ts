@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { isDefined } from 'twenty-shared/utils';
 
 import { StoredFormulaFieldComputationService } from 'src/engine/core-modules/stored-formula-field/services/stored-formula-field-computation.service';
+import { StoredFormulaFieldDirtyRecordService } from 'src/engine/core-modules/stored-formula-field/services/stored-formula-field-dirty-record.service';
 import { DeferredWorkspaceOperationHandlerDecorator } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/deferred-operation-handlers/decorators/deferred-workspace-operation-handler.decorator';
 import { type DeferredWorkspaceOperationHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/deferred-operation-handlers/interfaces/deferred-workspace-operation-handler.interface';
 import { DeferredWorkspaceOperationRunnerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/services/deferred-workspace-operation-runner.service';
@@ -16,6 +17,7 @@ export class ComputeStoredFormulaFieldsDeferredOperationHandlerService implement
 
   constructor(
     private readonly storedFormulaFieldComputationService: StoredFormulaFieldComputationService,
+    private readonly storedFormulaFieldDirtyRecordService: StoredFormulaFieldDirtyRecordService,
     private readonly deferredWorkspaceOperationRunnerService: DeferredWorkspaceOperationRunnerService,
   ) {}
 
@@ -29,6 +31,12 @@ export class ComputeStoredFormulaFieldsDeferredOperationHandlerService implement
   }: DeferredWorkspaceOperationExecutionArgs<
     DeferredWorkspaceOperationPayload<'compute_storedFormulaFields'>
   >): Promise<void> {
+    // A live run already holding ids may compute them with the formula as it was before this change
+    await this.storedFormulaFieldDirtyRecordService.markProcessingRecordsDirty({
+      workspaceId,
+      objectMetadataId,
+    });
+
     let nextAfterRecordId: string | null = afterRecordId;
 
     do {
