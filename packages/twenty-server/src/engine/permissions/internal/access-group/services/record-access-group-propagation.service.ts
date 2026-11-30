@@ -31,6 +31,7 @@ export class RecordAccessGroupPropagationService {
     objectMetadataId,
     recordIds,
     fromRelatedObjectMetadataIds = [],
+    lockedRecordsRequeueCount,
   }: RecomputeRecordAccessGroupIdsOfRecordsJobData): Promise<void> {
     const changedRecordIds =
       await this.recordAccessGroupComputationService.recomputeRecordAccessGroupIdsOfRecords(
@@ -38,6 +39,8 @@ export class RecordAccessGroupPropagationService {
           workspaceId,
           objectMetadataId,
           recordIds,
+          fromRelatedObjectMetadataIds,
+          lockedRecordsRequeueCount,
         },
       );
 

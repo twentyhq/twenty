@@ -161,6 +161,7 @@ export class RecordAccessGroupRepository {
     resolvedRelatedRecordPaths,
     metadataMaps,
     recordIds,
+    isSkippingLockedRecords,
     transactionScope,
   }: {
     workspaceId: string;
@@ -173,10 +174,12 @@ export class RecordAccessGroupRepository {
       'rolesPermissions' | 'featureFlagsMap'
     >;
     recordIds: string[];
+    isSkippingLockedRecords: boolean;
     transactionScope?: RecordPermissionTransactionScope;
-  }): Promise<string[]> {
-    const updatedRows = await this.recordPermissionQueryService.execute<{
+  }): Promise<{ updatedRecordIds: string[]; skippedRecordIds: string[] }> {
+    const rows = await this.recordPermissionQueryService.execute<{
       id: string;
+      isSkipped: boolean;
     }>({
       workspaceId,
       transactionScope,
@@ -188,10 +191,18 @@ export class RecordAccessGroupRepository {
         resolvedRelatedRecordPaths,
         metadataMaps,
         recordIds,
+        isSkippingLockedRecords,
       }),
     });
 
-    return updatedRows.map(({ id }) => id);
+    return {
+      updatedRecordIds: rows
+        .filter(({ isSkipped }) => !isSkipped)
+        .map(({ id }) => id),
+      skippedRecordIds: rows
+        .filter(({ isSkipped }) => isSkipped)
+        .map(({ id }) => id),
+    };
   }
 
   async findRecordsFollowingRelatedRecordPaths({

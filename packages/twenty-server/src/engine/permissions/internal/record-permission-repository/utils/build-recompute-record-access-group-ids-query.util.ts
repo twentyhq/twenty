@@ -21,6 +21,7 @@ export const buildRecomputeRecordAccessGroupIdsQuery = ({
   resolvedRelatedRecordPaths,
   metadataMaps,
   recordIds,
+  isSkippingLockedRecords,
 }: {
   workspaceId: string;
   flatObjectMetadata: FlatObjectMetadata;
@@ -32,6 +33,7 @@ export const buildRecomputeRecordAccessGroupIdsQuery = ({
     'rolesPermissions' | 'featureFlagsMap'
   >;
   recordIds: string[];
+  isSkippingLockedRecords: boolean;
 }): SQLCondition => {
   const relatedRecordPathAccessGroupIdsExpressions =
     resolvedRelatedRecordPaths.map((resolvedPath, pathIndex) =>
@@ -50,8 +52,10 @@ export const buildRecomputeRecordAccessGroupIdsQuery = ({
   const accessGroupIdsColumn = escapeIdentifier(ACCESS_GROUP_IDS_COLUMN_NAME);
   const alias = escapeIdentifier(RECORD_ACCESS_GROUP_TABLE_ALIAS);
 
-  return {
-    sql: `UPDATE ${tableExpression} AS ${alias}
+  const targetRecordCondition = isSkippingLockedRecords
+    ? `${alias}."id" IN (SELECT "id" FROM "lockedRecord")`
+    : `${alias}."id" = ANY(:recordIds)`;
+  const updateSql = `UPDATE ${tableExpression} AS ${alias}
       SET ${accessGroupIdsColumn} = "recomputed"."accessGroupIds"
       FROM (
         SELECT ${alias}."id", ${buildRecordAccessGroupIdsExpression({
@@ -62,11 +66,28 @@ export const buildRecomputeRecordAccessGroupIdsQuery = ({
             relatedRecordPathAccessGroupIdsExpressions.map(({ sql }) => sql),
         })} AS "accessGroupIds"
         FROM ${tableExpression} AS ${alias}
-        WHERE ${alias}."id" = ANY(:recordIds)
+        WHERE ${targetRecordCondition}
       ) AS "recomputed"
       WHERE ${alias}."id" = "recomputed"."id"
         AND ${alias}.${accessGroupIdsColumn} IS DISTINCT FROM "recomputed"."accessGroupIds"
-      RETURNING ${alias}."id"`,
+      RETURNING ${alias}."id"`;
+
+  return {
+    sql: isSkippingLockedRecords
+      ? `WITH "lockedRecord" AS (
+        SELECT "id" FROM ${tableExpression}
+        WHERE "id" = ANY(:recordIds)
+        ORDER BY "id"
+        FOR NO KEY UPDATE SKIP LOCKED
+      ), "updatedRecord" AS (
+      ${updateSql}
+      )
+      SELECT "id", FALSE AS "isSkipped" FROM "updatedRecord"
+      UNION ALL
+      SELECT "id", TRUE AS "isSkipped" FROM ${tableExpression}
+      WHERE "id" = ANY(:recordIds)
+        AND "id" NOT IN (SELECT "id" FROM "lockedRecord")`
+      : `${updateSql}, FALSE AS "isSkipped"`,
     parameters: Object.assign(
       { recordIds },
       ...recordAccessGroupSQLConditions.map(
