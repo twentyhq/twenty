@@ -162,6 +162,8 @@ Control access to workspace settings in two ways:
 - Toggle **Settings All Access** to grant full access
 - Or enable specific permissions (e.g., API key generation, workspace preferences, role assignment, data model configuration, security settings, and workflow management)
 
+The **Developers** permission (manage API keys, webhooks, and apps) controls whether a member sees **Settings → Developers**. The default **Member** role doesn't include it.
+
 <Note>
 **Current limitation**: Access to workflow management is currently required to manually trigger workflows. This behavior may change in future releases.
 </Note>
@@ -186,6 +188,10 @@ Beyond workspace members, roles can also be assigned to **API Keys** and **AI Ag
 
 ### Assign a Role to an API Key
 
+Every API key has a role: you pick it when you create the key under **Settings → Developers → API**, and you can change it later from the key's page. Only roles with **Assignable to API Keys** enabled can be selected.
+
+You can also assign it from the role side:
+
 1. Go to **Settings → Members → Roles**
 2. Click on the role you want to assign
 3. Open the **Assignment** tab
@@ -196,7 +202,7 @@ Beyond workspace members, roles can also be assigned to **API Keys** and **AI Ag
 The API key will now inherit all permissions defined by that role. Any API calls made with this key will be restricted accordingly.
 
 <Note>
-API keys without an assigned role use default permissions. For tighter security, always assign a specific role to production API keys.
+To create or edit objects and fields through the Metadata API, the key's role needs the **Data model** settings permission. For tighter security, give production keys a role limited to what the integration actually needs.
 </Note>
 
 ### Assign a Role to an AI Agent
