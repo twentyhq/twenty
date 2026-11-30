@@ -36,6 +36,7 @@ import { buildExplicitObjectPermissionByObjectId } from 'src/engine/core-modules
 import { getDatabaseCrudToolFlatObjects } from 'src/engine/metadata-modules/ai/ai-agent/utils/get-database-crud-tool-flat-objects.util';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
+import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
 import { RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
 import { RecordFieldPermissionsReadService } from 'src/engine/permissions/record-field-permissions-read.service';
 import { RECORDS_TOOL_WIDGET_NAME, ToolCategory } from 'twenty-shared/ai';
@@ -44,6 +45,8 @@ import { type FlatFieldMetadataOptionMaps } from 'src/engine/metadata-modules/fl
 import { resolveFlatFieldMetadataOptions } from 'src/engine/metadata-modules/flat-field-metadata-option/utils/resolve-flat-field-metadata-options.util';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
+import { isMorphOrRelationFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-morph-or-relation-flat-field-metadata.util';
+import { type RelationTargetObjectMetadataForToolSchema } from 'src/engine/core-modules/record-crud/types/relation-target-object-metadata-for-tool-schema.type';
 
 @Injectable()
 export class DatabaseToolProvider implements ToolProvider {
@@ -141,6 +144,17 @@ export class DatabaseToolProvider implements ToolProvider {
         })
       : () => [];
 
+    const resolveRelationTargets = this.buildRelationTargetsResolver({
+      flatObjects: allFlatObjects,
+      resolveFields,
+      principals,
+      isReadExplicitlyGranted: (objectMetadataId) =>
+        !requireExplicitObjectGrants ||
+        (explicitPermissionByObjectId.get(objectMetadataId)
+          ?.canReadObjectRecords ??
+          false),
+    });
+
     for (const flatObject of allFlatObjects) {
       const explicitPermission = explicitPermissionByObjectId.get(
         flatObject.id,
@@ -226,6 +240,18 @@ export class DatabaseToolProvider implements ToolProvider {
       const shouldIncludeSchema = (name: string) =>
         includeSchemas && (!toolNames || toolNames.has(name));
 
+      // Kept to non-system objects: in direct MCP mode every schema is listed upfront
+      const relationTargetObjectMetadataById =
+        !flatObject.isSystem &&
+        [
+          `find_many_${snakePlural}`,
+          `group_by_${snakePlural}`,
+          `update_many_${snakePlural}`,
+          `delete_many_${snakePlural}`,
+        ].some(shouldIncludeSchema)
+          ? await resolveRelationTargets(fields)
+          : undefined;
+
       if (canReadRecords) {
         descriptors.push({
           name: `find_many_${snakePlural}`,
@@ -235,12 +261,13 @@ export class DatabaseToolProvider implements ToolProvider {
             this.i18nService,
             context.locale,
           ),
-          description: `Search for ${objectMetadata.labelPlural} records using flexible filtering criteria. Supports exact matches, pattern matching, ranges, and null checks. Use limit/offset for pagination and orderBy for sorting. Filter fields are top-level arguments — pass each field as its own key (e.g. { id: { eq: "record-id" } }; composite fields take their sub-field: { <field>: { <subField>: { ilike: "%ada%" } } }); do NOT wrap them in a "filter" object and do NOT place a bare operator like "ilike"/"eq" at the top level. Combine conditions with and/or/not. Returns an array of matching records with their full data, plus a "count" of total matches and a "hasNextPage" flag. When "hasNextPage" is true, more records match than were returned: continue with a higher offset (or increase the limit) before concluding a record is absent or answering count/enumeration questions.`,
+          description: `Search for ${objectMetadata.labelPlural} records using flexible filtering criteria. Supports exact matches, pattern matching, ranges, and null checks. Use limit/offset for pagination and orderBy for sorting. Filter fields are top-level arguments — pass each field as its own key (e.g. { id: { eq: "record-id" } }; composite fields take their sub-field: { <field>: { <subField>: { ilike: "%ada%" } } }; relations take a filter on the related record's fields, one relation deep: { <relation>: { name: { ilike: "%acme%" } } }); do NOT wrap them in a "filter" object and do NOT place a bare operator like "ilike"/"eq" at the top level. Combine conditions with and/or/not. Returns an array of matching records with their full data, plus a "count" of total matches and a "hasNextPage" flag. When "hasNextPage" is true, more records match than were returned: continue with a higher offset (or increase the limit) before concluding a record is absent or answering count/enumeration questions.`,
           category: ToolCategory.DATABASE_CRUD,
           ...(shouldIncludeSchema(`find_many_${snakePlural}`) && {
             inputSchema: generateFindToolInputSchema({
               objectMetadata,
               unreadableFieldMetadataIds,
+              relationTargetObjectMetadataById,
             }),
           }),
           executionRef: {
@@ -282,6 +309,7 @@ export class DatabaseToolProvider implements ToolProvider {
           ? generateGroupByToolInputSchema({
               objectMetadata,
               unreadableFieldMetadataIds,
+              relationTargetObjectMetadataById,
             })
           : null;
 
@@ -407,6 +435,7 @@ export class DatabaseToolProvider implements ToolProvider {
               objectMetadata,
               unreadableFieldMetadataIds,
               nonUpdatableFieldMetadataIds,
+              relationTargetObjectMetadataById,
             }),
           }),
           executionRef: {
@@ -487,6 +516,7 @@ export class DatabaseToolProvider implements ToolProvider {
             inputSchema: generateBulkDeleteToolInputSchema({
               objectMetadata,
               unreadableFieldMetadataIds,
+              relationTargetObjectMetadataById,
             }),
           }),
           executionRef: {
@@ -575,6 +605,93 @@ export class DatabaseToolProvider implements ToolProvider {
             workspaceCustomApplicationUniversalIdentifier,
           }),
         }));
+  }
+
+  // Relation filters expose the target's readable fields, so a target is only
+  // offered when its records are readable
+  private buildRelationTargetsResolver({
+    flatObjects,
+    resolveFields,
+    principals,
+    isReadExplicitlyGranted,
+  }: {
+    flatObjects: FlatObjectMetadata[];
+    resolveFields: (flatObject: FlatObjectMetadata) => FlatFieldMetadata[];
+    principals: PermissionsPrincipalsWithRolesContext;
+    isReadExplicitlyGranted: (objectMetadataId: string) => boolean;
+  }): (
+    fields: FlatFieldMetadata[],
+  ) => Promise<Map<string, RelationTargetObjectMetadataForToolSchema>> {
+    const flatObjectById = new Map(
+      flatObjects.map((flatObject) => [flatObject.id, flatObject]),
+    );
+    const relationTargetPromiseById = new Map<
+      string,
+      Promise<RelationTargetObjectMetadataForToolSchema | undefined>
+    >();
+
+    const resolveRelationTarget = async (
+      flatObject: FlatObjectMetadata,
+    ): Promise<RelationTargetObjectMetadataForToolSchema | undefined> => {
+      const objectQuestion = { principals, objectMetadataId: flatObject.id };
+
+      const canReadRecords =
+        isReadExplicitlyGranted(flatObject.id) &&
+        (await this.recordPermissionsReadService.canAccessSomeRecords({
+          ...objectQuestion,
+          operationType: 'read',
+        }));
+
+      if (!canReadRecords) {
+        return undefined;
+      }
+
+      return {
+        nameSingular: flatObject.nameSingular,
+        isSystem: flatObject.isSystem,
+        fields: resolveFields(flatObject),
+        unreadableFieldMetadataIds:
+          await this.recordFieldPermissionsReadService.findUnreadableFields(
+            objectQuestion,
+          ),
+      };
+    };
+
+    return async (fields) => {
+      const targetObjectMetadataIds = new Set(
+        fields
+          .filter(isMorphOrRelationFlatFieldMetadata)
+          .map((field) => field.relationTargetObjectMetadataId)
+          .filter(isDefined),
+      );
+
+      const relationTargetEntries = await Promise.all(
+        [...targetObjectMetadataIds].map(async (targetObjectMetadataId) => {
+          const flatObject = flatObjectById.get(targetObjectMetadataId);
+
+          if (!isDefined(flatObject)) {
+            return undefined;
+          }
+
+          if (!relationTargetPromiseById.has(targetObjectMetadataId)) {
+            relationTargetPromiseById.set(
+              targetObjectMetadataId,
+              resolveRelationTarget(flatObject),
+            );
+          }
+
+          const relationTarget = await relationTargetPromiseById.get(
+            targetObjectMetadataId,
+          );
+
+          return isDefined(relationTarget)
+            ? ([targetObjectMetadataId, relationTarget] as const)
+            : undefined;
+        }),
+      );
+
+      return new Map(relationTargetEntries.filter(isDefined));
+    };
   }
 
   private hasMatchingTool(

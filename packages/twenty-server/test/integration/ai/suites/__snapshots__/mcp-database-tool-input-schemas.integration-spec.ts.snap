@@ -964,6 +964,8 @@ exports[`MCP database tool input schemas should list the input schemas of the no
 }
 `;
 
+exports[`MCP database tool input schemas should list the input schemas of the note database tools: relation record filters 1`] = `{}`;
+
 exports[`MCP database tool input schemas should list the input schemas of the note database tools: update_many record filter 1`] = `
 {
   "properties": {
@@ -1960,6 +1962,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
       },
       "type": "object",
     },
+    "caretakers": {
+      "$ref": "petCareAgreement_RecordFilter",
+      "description": "Filter by fields of related petCareAgreement records (matches if at least one does)",
+    },
     "comments": {
       "properties": {
         "endsWith": {
@@ -2767,6 +2773,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
       },
       "type": "object",
     },
+    "polymorphicOwnerRocket": {
+      "$ref": "rocket_RecordFilter",
+      "description": "Filter by fields of the related rocket",
+    },
     "polymorphicOwnerRocketId": {
       "properties": {
         "eq": {
@@ -2797,6 +2807,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         },
       },
       "type": "object",
+    },
+    "polymorphicOwnerSurveyResult": {
+      "$ref": "surveyResult_RecordFilter",
+      "description": "Filter by fields of the related surveyResult",
     },
     "polymorphicOwnerSurveyResultId": {
       "properties": {
@@ -3312,6 +3326,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         },
       },
       "type": "object",
+    },
+    "caretakers": {
+      "$ref": "petCareAgreement_RecordFilter",
+      "description": "Filter by fields of related petCareAgreement records (matches if at least one does)",
     },
     "comments": {
       "properties": {
@@ -4543,6 +4561,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
       },
       "type": "object",
     },
+    "polymorphicOwnerRocket": {
+      "$ref": "rocket_RecordFilter",
+      "description": "Filter by fields of the related rocket",
+    },
     "polymorphicOwnerRocketId": {
       "properties": {
         "eq": {
@@ -4573,6 +4595,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         },
       },
       "type": "object",
+    },
+    "polymorphicOwnerSurveyResult": {
+      "$ref": "surveyResult_RecordFilter",
+      "description": "Filter by fields of the related surveyResult",
     },
     "polymorphicOwnerSurveyResultId": {
       "properties": {
@@ -5032,6 +5058,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
       },
       "type": "object",
     },
+    "caretakers": {
+      "$ref": "petCareAgreement_RecordFilter",
+      "description": "Filter by fields of related petCareAgreement records (matches if at least one does)",
+    },
     "comments": {
       "properties": {
         "endsWith": {
@@ -5397,6 +5427,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
       },
       "type": "object",
     },
+    "polymorphicOwnerRocket": {
+      "$ref": "rocket_RecordFilter",
+      "description": "Filter by fields of the related rocket",
+    },
     "polymorphicOwnerRocketId": {
       "properties": {
         "eq": {
@@ -5427,6 +5461,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         },
       },
       "type": "object",
+    },
+    "polymorphicOwnerSurveyResult": {
+      "$ref": "surveyResult_RecordFilter",
+      "description": "Filter by fields of the related surveyResult",
     },
     "polymorphicOwnerSurveyResultId": {
       "properties": {
@@ -5653,6 +5691,608 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     },
   },
   "type": "object",
+}
+`;
+
+exports[`MCP database tool input schemas should list the input schemas of the pet database tools: relation record filters 1`] = `
+{
+  "petCareAgreement_RecordFilter": {
+    "properties": {
+      "and": {
+        "description": "AND condition - matches if ALL filters match",
+        "items": {
+          "$ref": "petCareAgreement_RecordFilter",
+        },
+        "type": "array",
+      },
+      "caretakerCompanyId": {
+        "properties": {
+          "eq": {
+            "description": "Equals",
+            "format": "uuid",
+            "type": "string",
+          },
+          "in": {
+            "description": "In array of values",
+            "items": {
+              "format": "uuid",
+              "type": "string",
+            },
+            "type": "array",
+          },
+          "is": {
+            "description": "Is null or not null",
+            "enum": [
+              "NULL",
+              "NOT_NULL",
+            ],
+            "type": "string",
+          },
+          "neq": {
+            "description": "Not equals",
+            "format": "uuid",
+            "type": "string",
+          },
+        },
+        "type": "object",
+      },
+      "caretakerPersonId": {
+        "properties": {
+          "eq": {
+            "description": "Equals",
+            "format": "uuid",
+            "type": "string",
+          },
+          "in": {
+            "description": "In array of values",
+            "items": {
+              "format": "uuid",
+              "type": "string",
+            },
+            "type": "array",
+          },
+          "is": {
+            "description": "Is null or not null",
+            "enum": [
+              "NULL",
+              "NOT_NULL",
+            ],
+            "type": "string",
+          },
+          "neq": {
+            "description": "Not equals",
+            "format": "uuid",
+            "type": "string",
+          },
+        },
+        "type": "object",
+      },
+      "not": {
+        "$ref": "petCareAgreement_RecordFilter",
+        "description": "NOT condition - matches if the filter does NOT match",
+      },
+      "or": {
+        "description": "OR condition - matches if ANY of the filters match",
+        "items": {
+          "$ref": "petCareAgreement_RecordFilter",
+        },
+        "type": "array",
+      },
+      "petId": {
+        "properties": {
+          "eq": {
+            "description": "Equals",
+            "format": "uuid",
+            "type": "string",
+          },
+          "in": {
+            "description": "In array of values",
+            "items": {
+              "format": "uuid",
+              "type": "string",
+            },
+            "type": "array",
+          },
+          "is": {
+            "description": "Is null or not null",
+            "enum": [
+              "NULL",
+              "NOT_NULL",
+            ],
+            "type": "string",
+          },
+          "neq": {
+            "description": "Not equals",
+            "format": "uuid",
+            "type": "string",
+          },
+        },
+        "type": "object",
+      },
+    },
+    "type": "object",
+  },
+  "rocket_RecordFilter": {
+    "properties": {
+      "and": {
+        "description": "AND condition - matches if ALL filters match",
+        "items": {
+          "$ref": "rocket_RecordFilter",
+        },
+        "type": "array",
+      },
+      "helpedPetsId": {
+        "properties": {
+          "eq": {
+            "description": "Equals",
+            "format": "uuid",
+            "type": "string",
+          },
+          "in": {
+            "description": "In array of values",
+            "items": {
+              "format": "uuid",
+              "type": "string",
+            },
+            "type": "array",
+          },
+          "is": {
+            "description": "Is null or not null",
+            "enum": [
+              "NULL",
+              "NOT_NULL",
+            ],
+            "type": "string",
+          },
+          "neq": {
+            "description": "Not equals",
+            "format": "uuid",
+            "type": "string",
+          },
+        },
+        "type": "object",
+      },
+      "name": {
+        "properties": {
+          "endsWith": {
+            "description": "Ends with",
+            "type": "string",
+          },
+          "eq": {
+            "description": "Equals",
+            "type": "string",
+          },
+          "ilike": {
+            "description": "ILIKE (% wildcard, case-insensitive)",
+            "type": "string",
+          },
+          "in": {
+            "description": "In array",
+            "items": {
+              "type": "string",
+            },
+            "type": "array",
+          },
+          "is": {
+            "description": "Is null or not null",
+            "enum": [
+              "NULL",
+              "NOT_NULL",
+            ],
+            "type": "string",
+          },
+          "like": {
+            "description": "LIKE (% wildcard)",
+            "type": "string",
+          },
+          "neq": {
+            "description": "Not equals",
+            "type": "string",
+          },
+          "startsWith": {
+            "description": "Starts with",
+            "type": "string",
+          },
+        },
+        "type": "object",
+      },
+      "not": {
+        "$ref": "rocket_RecordFilter",
+        "description": "NOT condition - matches if the filter does NOT match",
+      },
+      "or": {
+        "description": "OR condition - matches if ANY of the filters match",
+        "items": {
+          "$ref": "rocket_RecordFilter",
+        },
+        "type": "array",
+      },
+    },
+    "type": "object",
+  },
+  "surveyResult_RecordFilter": {
+    "properties": {
+      "and": {
+        "description": "AND condition - matches if ALL filters match",
+        "items": {
+          "$ref": "surveyResult_RecordFilter",
+        },
+        "type": "array",
+      },
+      "averageEstimatedNumberOfAtomsInTheUniverse": {
+        "properties": {
+          "eq": {
+            "description": "Equals",
+            "type": "number",
+          },
+          "gt": {
+            "description": ">",
+            "type": "number",
+          },
+          "gte": {
+            "description": ">=",
+            "type": "number",
+          },
+          "in": {
+            "description": "In array",
+            "items": {
+              "type": "number",
+            },
+            "type": "array",
+          },
+          "is": {
+            "description": "Is null or not null",
+            "enum": [
+              "NULL",
+              "NOT_NULL",
+            ],
+            "type": "string",
+          },
+          "lt": {
+            "description": "<",
+            "type": "number",
+          },
+          "lte": {
+            "description": "<=",
+            "type": "number",
+          },
+          "neq": {
+            "description": "Not equals",
+            "type": "number",
+          },
+        },
+        "type": "object",
+      },
+      "comments": {
+        "properties": {
+          "endsWith": {
+            "description": "Ends with",
+            "type": "string",
+          },
+          "eq": {
+            "description": "Equals",
+            "type": "string",
+          },
+          "ilike": {
+            "description": "ILIKE (% wildcard, case-insensitive)",
+            "type": "string",
+          },
+          "in": {
+            "description": "In array",
+            "items": {
+              "type": "string",
+            },
+            "type": "array",
+          },
+          "is": {
+            "description": "Is null or not null",
+            "enum": [
+              "NULL",
+              "NOT_NULL",
+            ],
+            "type": "string",
+          },
+          "like": {
+            "description": "LIKE (% wildcard)",
+            "type": "string",
+          },
+          "neq": {
+            "description": "Not equals",
+            "type": "string",
+          },
+          "startsWith": {
+            "description": "Starts with",
+            "type": "string",
+          },
+        },
+        "type": "object",
+      },
+      "files": {
+        "properties": {
+          "ilike": {
+            "description": "ILIKE on the JSON text (% wildcard, case-insensitive)",
+            "type": "string",
+          },
+          "is": {
+            "description": "Is null or not null",
+            "enum": [
+              "NULL",
+              "NOT_NULL",
+            ],
+            "type": "string",
+          },
+          "like": {
+            "description": "LIKE on the JSON text (% wildcard)",
+            "type": "string",
+          },
+        },
+        "type": "object",
+      },
+      "helpedPetsId": {
+        "properties": {
+          "eq": {
+            "description": "Equals",
+            "format": "uuid",
+            "type": "string",
+          },
+          "in": {
+            "description": "In array of values",
+            "items": {
+              "format": "uuid",
+              "type": "string",
+            },
+            "type": "array",
+          },
+          "is": {
+            "description": "Is null or not null",
+            "enum": [
+              "NULL",
+              "NOT_NULL",
+            ],
+            "type": "string",
+          },
+          "neq": {
+            "description": "Not equals",
+            "format": "uuid",
+            "type": "string",
+          },
+        },
+        "type": "object",
+      },
+      "name": {
+        "properties": {
+          "endsWith": {
+            "description": "Ends with",
+            "type": "string",
+          },
+          "eq": {
+            "description": "Equals",
+            "type": "string",
+          },
+          "ilike": {
+            "description": "ILIKE (% wildcard, case-insensitive)",
+            "type": "string",
+          },
+          "in": {
+            "description": "In array",
+            "items": {
+              "type": "string",
+            },
+            "type": "array",
+          },
+          "is": {
+            "description": "Is null or not null",
+            "enum": [
+              "NULL",
+              "NOT_NULL",
+            ],
+            "type": "string",
+          },
+          "like": {
+            "description": "LIKE (% wildcard)",
+            "type": "string",
+          },
+          "neq": {
+            "description": "Not equals",
+            "type": "string",
+          },
+          "startsWith": {
+            "description": "Starts with",
+            "type": "string",
+          },
+        },
+        "type": "object",
+      },
+      "not": {
+        "$ref": "surveyResult_RecordFilter",
+        "description": "NOT condition - matches if the filter does NOT match",
+      },
+      "or": {
+        "description": "OR condition - matches if ANY of the filters match",
+        "items": {
+          "$ref": "surveyResult_RecordFilter",
+        },
+        "type": "array",
+      },
+      "participants": {
+        "properties": {
+          "eq": {
+            "description": "Equals",
+            "type": "number",
+          },
+          "gt": {
+            "description": ">",
+            "type": "number",
+          },
+          "gte": {
+            "description": ">=",
+            "type": "number",
+          },
+          "in": {
+            "description": "In array",
+            "items": {
+              "type": "number",
+            },
+            "type": "array",
+          },
+          "is": {
+            "description": "Is null or not null",
+            "enum": [
+              "NULL",
+              "NOT_NULL",
+            ],
+            "type": "string",
+          },
+          "lt": {
+            "description": "<",
+            "type": "number",
+          },
+          "lte": {
+            "description": "<=",
+            "type": "number",
+          },
+          "neq": {
+            "description": "Not equals",
+            "type": "number",
+          },
+        },
+        "type": "object",
+      },
+      "percentageOfCompletion": {
+        "properties": {
+          "eq": {
+            "description": "Equals",
+            "type": "number",
+          },
+          "gt": {
+            "description": ">",
+            "type": "number",
+          },
+          "gte": {
+            "description": ">=",
+            "type": "number",
+          },
+          "in": {
+            "description": "In array",
+            "items": {
+              "type": "number",
+            },
+            "type": "array",
+          },
+          "is": {
+            "description": "Is null or not null",
+            "enum": [
+              "NULL",
+              "NOT_NULL",
+            ],
+            "type": "string",
+          },
+          "lt": {
+            "description": "<",
+            "type": "number",
+          },
+          "lte": {
+            "description": "<=",
+            "type": "number",
+          },
+          "neq": {
+            "description": "Not equals",
+            "type": "number",
+          },
+        },
+        "type": "object",
+      },
+      "score": {
+        "properties": {
+          "eq": {
+            "description": "Equals",
+            "type": "number",
+          },
+          "gt": {
+            "description": ">",
+            "type": "number",
+          },
+          "gte": {
+            "description": ">=",
+            "type": "number",
+          },
+          "in": {
+            "description": "In array",
+            "items": {
+              "type": "number",
+            },
+            "type": "array",
+          },
+          "is": {
+            "description": "Is null or not null",
+            "enum": [
+              "NULL",
+              "NOT_NULL",
+            ],
+            "type": "string",
+          },
+          "lt": {
+            "description": "<",
+            "type": "number",
+          },
+          "lte": {
+            "description": "<=",
+            "type": "number",
+          },
+          "neq": {
+            "description": "Not equals",
+            "type": "number",
+          },
+        },
+        "type": "object",
+      },
+      "shortNotes": {
+        "properties": {
+          "endsWith": {
+            "description": "Ends with",
+            "type": "string",
+          },
+          "eq": {
+            "description": "Equals",
+            "type": "string",
+          },
+          "ilike": {
+            "description": "ILIKE (% wildcard, case-insensitive)",
+            "type": "string",
+          },
+          "in": {
+            "description": "In array",
+            "items": {
+              "type": "string",
+            },
+            "type": "array",
+          },
+          "is": {
+            "description": "Is null or not null",
+            "enum": [
+              "NULL",
+              "NOT_NULL",
+            ],
+            "type": "string",
+          },
+          "like": {
+            "description": "LIKE (% wildcard)",
+            "type": "string",
+          },
+          "neq": {
+            "description": "Not equals",
+            "type": "string",
+          },
+          "startsWith": {
+            "description": "Starts with",
+            "type": "string",
+          },
+        },
+        "type": "object",
+      },
+    },
+    "type": "object",
+  },
 }
 `;
 
@@ -5883,6 +6523,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
       },
       "type": "object",
     },
+    "caretakers": {
+      "$ref": "petCareAgreement_RecordFilter",
+      "description": "Filter by fields of related petCareAgreement records (matches if at least one does)",
+    },
     "comments": {
       "properties": {
         "endsWith": {
@@ -6248,6 +6892,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
       },
       "type": "object",
     },
+    "polymorphicOwnerRocket": {
+      "$ref": "rocket_RecordFilter",
+      "description": "Filter by fields of the related rocket",
+    },
     "polymorphicOwnerRocketId": {
       "properties": {
         "eq": {
@@ -6278,6 +6926,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         },
       },
       "type": "object",
+    },
+    "polymorphicOwnerSurveyResult": {
+      "$ref": "surveyResult_RecordFilter",
+      "description": "Filter by fields of the related surveyResult",
     },
     "polymorphicOwnerSurveyResultId": {
       "properties": {
@@ -7545,6 +8197,10 @@ exports[`MCP database tool input schemas should list the input schemas of the su
       },
       "type": "object",
     },
+    "helpedPets": {
+      "$ref": "pet_RecordFilter",
+      "description": "Filter by fields of the related pet",
+    },
     "helpedPetsId": {
       "properties": {
         "eq": {
@@ -7811,6 +8467,10 @@ exports[`MCP database tool input schemas should list the input schemas of the su
         "type": "object",
       },
       "type": "array",
+    },
+    "ownedPets": {
+      "$ref": "pet_RecordFilter",
+      "description": "Filter by fields of related pet records (matches if at least one does)",
     },
     "participants": {
       "properties": {
@@ -8508,6 +9168,10 @@ exports[`MCP database tool input schemas should list the input schemas of the su
       "minItems": 1,
       "type": "array",
     },
+    "helpedPets": {
+      "$ref": "pet_RecordFilter",
+      "description": "Filter by fields of the related pet",
+    },
     "helpedPetsId": {
       "properties": {
         "eq": {
@@ -8608,6 +9272,10 @@ exports[`MCP database tool input schemas should list the input schemas of the su
         "DESC",
       ],
       "type": "string",
+    },
+    "ownedPets": {
+      "$ref": "pet_RecordFilter",
+      "description": "Filter by fields of related pet records (matches if at least one does)",
     },
     "participants": {
       "properties": {
@@ -8912,6 +9580,10 @@ exports[`MCP database tool input schemas should list the input schemas of the su
       },
       "type": "object",
     },
+    "helpedPets": {
+      "$ref": "pet_RecordFilter",
+      "description": "Filter by fields of the related pet",
+    },
     "helpedPetsId": {
       "properties": {
         "eq": {
@@ -8997,6 +9669,10 @@ exports[`MCP database tool input schemas should list the input schemas of the su
         "$ref": "RecordFilter",
       },
       "type": "array",
+    },
+    "ownedPets": {
+      "$ref": "pet_RecordFilter",
+      "description": "Filter by fields of related pet records (matches if at least one does)",
     },
     "participants": {
       "properties": {
@@ -9179,6 +9855,859 @@ exports[`MCP database tool input schemas should list the input schemas of the su
 }
 `;
 
+exports[`MCP database tool input schemas should list the input schemas of the survey_result database tools: relation record filters 1`] = `
+{
+  "pet_RecordFilter": {
+    "properties": {
+      "age": {
+        "properties": {
+          "eq": {
+            "description": "Equals",
+            "type": "number",
+          },
+          "gt": {
+            "description": ">",
+            "type": "number",
+          },
+          "gte": {
+            "description": ">=",
+            "type": "number",
+          },
+          "in": {
+            "description": "In array",
+            "items": {
+              "type": "number",
+            },
+            "type": "array",
+          },
+          "is": {
+            "description": "Is null or not null",
+            "enum": [
+              "NULL",
+              "NOT_NULL",
+            ],
+            "type": "string",
+          },
+          "lt": {
+            "description": "<",
+            "type": "number",
+          },
+          "lte": {
+            "description": "<=",
+            "type": "number",
+          },
+          "neq": {
+            "description": "Not equals",
+            "type": "number",
+          },
+        },
+        "type": "object",
+      },
+      "and": {
+        "description": "AND condition - matches if ALL filters match",
+        "items": {
+          "$ref": "pet_RecordFilter",
+        },
+        "type": "array",
+      },
+      "averageCostOfKibblePerMonth": {
+        "properties": {
+          "amountMicros": {
+            "description": "Currency amount in micros (1 unit = 1,000,000 micros). Multiply the user-provided amount by 1,000,000 to build this filter.",
+            "properties": {
+              "eq": {
+                "description": "Equals",
+                "type": "number",
+              },
+              "gt": {
+                "description": ">",
+                "type": "number",
+              },
+              "gte": {
+                "description": ">=",
+                "type": "number",
+              },
+              "in": {
+                "description": "In array",
+                "items": {
+                  "type": "number",
+                },
+                "type": "array",
+              },
+              "is": {
+                "description": "Is null or not null",
+                "enum": [
+                  "NULL",
+                  "NOT_NULL",
+                ],
+                "type": "string",
+              },
+              "lt": {
+                "description": "<",
+                "type": "number",
+              },
+              "lte": {
+                "description": "<=",
+                "type": "number",
+              },
+              "neq": {
+                "description": "Not equals",
+                "type": "number",
+              },
+            },
+            "type": "object",
+          },
+          "currencyCode": {
+            "properties": {
+              "eq": {
+                "description": "Equals",
+                "type": "string",
+              },
+              "in": {
+                "description": "In array",
+                "items": {
+                  "type": "string",
+                },
+                "type": "array",
+              },
+              "is": {
+                "description": "Is null or not null",
+                "enum": [
+                  "NULL",
+                  "NOT_NULL",
+                ],
+                "type": "string",
+              },
+              "neq": {
+                "description": "Not equals",
+                "type": "string",
+              },
+            },
+            "type": "object",
+          },
+        },
+        "type": "object",
+      },
+      "bio": {
+        "properties": {
+          "endsWith": {
+            "description": "Ends with",
+            "type": "string",
+          },
+          "eq": {
+            "description": "Equals",
+            "type": "string",
+          },
+          "ilike": {
+            "description": "ILIKE (% wildcard, case-insensitive)",
+            "type": "string",
+          },
+          "in": {
+            "description": "In array",
+            "items": {
+              "type": "string",
+            },
+            "type": "array",
+          },
+          "is": {
+            "description": "Is null or not null",
+            "enum": [
+              "NULL",
+              "NOT_NULL",
+            ],
+            "type": "string",
+          },
+          "like": {
+            "description": "LIKE (% wildcard)",
+            "type": "string",
+          },
+          "neq": {
+            "description": "Not equals",
+            "type": "string",
+          },
+          "startsWith": {
+            "description": "Starts with",
+            "type": "string",
+          },
+        },
+        "type": "object",
+      },
+      "birthday": {
+        "properties": {
+          "eq": {
+            "description": "Equals (ISO datetime)",
+            "format": "date-time",
+            "type": "string",
+          },
+          "gt": {
+            "description": "> ISO datetime",
+            "format": "date-time",
+            "type": "string",
+          },
+          "gte": {
+            "description": ">= ISO datetime",
+            "format": "date-time",
+            "type": "string",
+          },
+          "in": {
+            "description": "In array (ISO datetimes)",
+            "items": {
+              "format": "date-time",
+              "type": "string",
+            },
+            "type": "array",
+          },
+          "is": {
+            "description": "Is null or not null",
+            "enum": [
+              "NULL",
+              "NOT_NULL",
+            ],
+            "type": "string",
+          },
+          "lt": {
+            "description": "< ISO datetime",
+            "format": "date-time",
+            "type": "string",
+          },
+          "lte": {
+            "description": "<= ISO datetime",
+            "format": "date-time",
+            "type": "string",
+          },
+          "neq": {
+            "description": "Not equals (ISO datetime)",
+            "format": "date-time",
+            "type": "string",
+          },
+        },
+        "type": "object",
+      },
+      "comments": {
+        "properties": {
+          "endsWith": {
+            "description": "Ends with",
+            "type": "string",
+          },
+          "eq": {
+            "description": "Equals",
+            "type": "string",
+          },
+          "ilike": {
+            "description": "ILIKE (% wildcard, case-insensitive)",
+            "type": "string",
+          },
+          "in": {
+            "description": "In array",
+            "items": {
+              "type": "string",
+            },
+            "type": "array",
+          },
+          "is": {
+            "description": "Is null or not null",
+            "enum": [
+              "NULL",
+              "NOT_NULL",
+            ],
+            "type": "string",
+          },
+          "like": {
+            "description": "LIKE (% wildcard)",
+            "type": "string",
+          },
+          "neq": {
+            "description": "Not equals",
+            "type": "string",
+          },
+          "startsWith": {
+            "description": "Starts with",
+            "type": "string",
+          },
+        },
+        "type": "object",
+      },
+      "extraData": {
+        "properties": {
+          "ilike": {
+            "description": "ILIKE on the JSON text (% wildcard, case-insensitive)",
+            "type": "string",
+          },
+          "is": {
+            "description": "Is null or not null",
+            "enum": [
+              "NULL",
+              "NOT_NULL",
+            ],
+            "type": "string",
+          },
+          "like": {
+            "description": "LIKE on the JSON text (% wildcard)",
+            "type": "string",
+          },
+        },
+        "type": "object",
+      },
+      "interestingFacts": {
+        "properties": {
+          "containsIlike": {
+            "description": "Contains case-insensitive substring",
+            "type": "string",
+          },
+          "is": {
+            "description": "Is null or not null",
+            "enum": [
+              "NULL",
+              "NOT_NULL",
+            ],
+            "type": "string",
+          },
+          "isEmptyArray": {
+            "description": "Is empty array",
+            "type": "boolean",
+          },
+        },
+        "type": "object",
+      },
+      "isGoodWithKids": {
+        "properties": {
+          "eq": {
+            "description": "Equals",
+            "type": "boolean",
+          },
+          "is": {
+            "description": "Is null or not null",
+            "enum": [
+              "NULL",
+              "NOT_NULL",
+            ],
+            "type": "string",
+          },
+        },
+        "type": "object",
+      },
+      "location": {
+        "properties": {
+          "addressCity": {
+            "properties": {
+              "eq": {
+                "description": "Equals",
+                "type": "string",
+              },
+              "ilike": {
+                "description": "ILIKE (% wildcard, case-insensitive)",
+                "type": "string",
+              },
+              "is": {
+                "description": "Is null or not null",
+                "enum": [
+                  "NULL",
+                  "NOT_NULL",
+                ],
+                "type": "string",
+              },
+              "like": {
+                "description": "LIKE (% wildcard)",
+                "type": "string",
+              },
+              "neq": {
+                "description": "Not equals",
+                "type": "string",
+              },
+            },
+            "type": "object",
+          },
+          "addressCountry": {
+            "properties": {
+              "eq": {
+                "description": "Equals",
+                "type": "string",
+              },
+              "ilike": {
+                "description": "ILIKE (% wildcard, case-insensitive)",
+                "type": "string",
+              },
+              "is": {
+                "description": "Is null or not null",
+                "enum": [
+                  "NULL",
+                  "NOT_NULL",
+                ],
+                "type": "string",
+              },
+              "like": {
+                "description": "LIKE (% wildcard)",
+                "type": "string",
+              },
+              "neq": {
+                "description": "Not equals",
+                "type": "string",
+              },
+            },
+            "type": "object",
+          },
+          "addressStreet1": {
+            "properties": {
+              "eq": {
+                "description": "Equals",
+                "type": "string",
+              },
+              "ilike": {
+                "description": "ILIKE (% wildcard, case-insensitive)",
+                "type": "string",
+              },
+              "is": {
+                "description": "Is null or not null",
+                "enum": [
+                  "NULL",
+                  "NOT_NULL",
+                ],
+                "type": "string",
+              },
+              "like": {
+                "description": "LIKE (% wildcard)",
+                "type": "string",
+              },
+              "neq": {
+                "description": "Not equals",
+                "type": "string",
+              },
+            },
+            "type": "object",
+          },
+        },
+        "type": "object",
+      },
+      "makesOwnerThinkOf": {
+        "properties": {
+          "firstName": {
+            "properties": {
+              "endsWith": {
+                "description": "Ends with",
+                "type": "string",
+              },
+              "eq": {
+                "description": "Equals",
+                "type": "string",
+              },
+              "ilike": {
+                "description": "ILIKE (% wildcard, case-insensitive)",
+                "type": "string",
+              },
+              "is": {
+                "description": "Is null or not null",
+                "enum": [
+                  "NULL",
+                  "NOT_NULL",
+                ],
+                "type": "string",
+              },
+              "like": {
+                "description": "LIKE (% wildcard)",
+                "type": "string",
+              },
+              "neq": {
+                "description": "Not equals",
+                "type": "string",
+              },
+              "startsWith": {
+                "description": "Starts with",
+                "type": "string",
+              },
+            },
+            "type": "object",
+          },
+          "lastName": {
+            "properties": {
+              "endsWith": {
+                "description": "Ends with",
+                "type": "string",
+              },
+              "eq": {
+                "description": "Equals",
+                "type": "string",
+              },
+              "ilike": {
+                "description": "ILIKE (% wildcard, case-insensitive)",
+                "type": "string",
+              },
+              "is": {
+                "description": "Is null or not null",
+                "enum": [
+                  "NULL",
+                  "NOT_NULL",
+                ],
+                "type": "string",
+              },
+              "like": {
+                "description": "LIKE (% wildcard)",
+                "type": "string",
+              },
+              "neq": {
+                "description": "Not equals",
+                "type": "string",
+              },
+              "startsWith": {
+                "description": "Starts with",
+                "type": "string",
+              },
+            },
+            "type": "object",
+          },
+        },
+        "type": "object",
+      },
+      "name": {
+        "properties": {
+          "endsWith": {
+            "description": "Ends with",
+            "type": "string",
+          },
+          "eq": {
+            "description": "Equals",
+            "type": "string",
+          },
+          "ilike": {
+            "description": "ILIKE (% wildcard, case-insensitive)",
+            "type": "string",
+          },
+          "in": {
+            "description": "In array",
+            "items": {
+              "type": "string",
+            },
+            "type": "array",
+          },
+          "is": {
+            "description": "Is null or not null",
+            "enum": [
+              "NULL",
+              "NOT_NULL",
+            ],
+            "type": "string",
+          },
+          "like": {
+            "description": "LIKE (% wildcard)",
+            "type": "string",
+          },
+          "neq": {
+            "description": "Not equals",
+            "type": "string",
+          },
+          "startsWith": {
+            "description": "Starts with",
+            "type": "string",
+          },
+        },
+        "type": "object",
+      },
+      "not": {
+        "$ref": "pet_RecordFilter",
+        "description": "NOT condition - matches if the filter does NOT match",
+      },
+      "or": {
+        "description": "OR condition - matches if ANY of the filters match",
+        "items": {
+          "$ref": "pet_RecordFilter",
+        },
+        "type": "array",
+      },
+      "pictures": {
+        "properties": {
+          "primaryLinkUrl": {
+            "properties": {
+              "eq": {
+                "description": "Equals",
+                "format": "uri",
+                "type": "string",
+              },
+              "ilike": {
+                "description": "ILIKE (% wildcard, case-insensitive)",
+                "type": "string",
+              },
+              "is": {
+                "description": "Is null or not null",
+                "enum": [
+                  "NULL",
+                  "NOT_NULL",
+                ],
+                "type": "string",
+              },
+              "like": {
+                "description": "LIKE (% wildcard)",
+                "type": "string",
+              },
+              "neq": {
+                "description": "Not equals",
+                "format": "uri",
+                "type": "string",
+              },
+            },
+            "type": "object",
+          },
+        },
+        "type": "object",
+      },
+      "polymorphicOwnerRocketId": {
+        "properties": {
+          "eq": {
+            "description": "Equals",
+            "format": "uuid",
+            "type": "string",
+          },
+          "in": {
+            "description": "In array of values",
+            "items": {
+              "format": "uuid",
+              "type": "string",
+            },
+            "type": "array",
+          },
+          "is": {
+            "description": "Is null or not null",
+            "enum": [
+              "NULL",
+              "NOT_NULL",
+            ],
+            "type": "string",
+          },
+          "neq": {
+            "description": "Not equals",
+            "format": "uuid",
+            "type": "string",
+          },
+        },
+        "type": "object",
+      },
+      "polymorphicOwnerSurveyResultId": {
+        "properties": {
+          "eq": {
+            "description": "Equals",
+            "format": "uuid",
+            "type": "string",
+          },
+          "in": {
+            "description": "In array of values",
+            "items": {
+              "format": "uuid",
+              "type": "string",
+            },
+            "type": "array",
+          },
+          "is": {
+            "description": "Is null or not null",
+            "enum": [
+              "NULL",
+              "NOT_NULL",
+            ],
+            "type": "string",
+          },
+          "neq": {
+            "description": "Not equals",
+            "format": "uuid",
+            "type": "string",
+          },
+        },
+        "type": "object",
+      },
+      "soundSwag": {
+        "properties": {
+          "eq": {
+            "description": "Equals",
+            "enum": [
+              "RATING_1",
+              "RATING_2",
+              "RATING_3",
+              "RATING_4",
+              "RATING_5",
+            ],
+            "type": "string",
+          },
+          "in": {
+            "description": "In array of values",
+            "items": {
+              "enum": [
+                "RATING_1",
+                "RATING_2",
+                "RATING_3",
+                "RATING_4",
+                "RATING_5",
+              ],
+              "type": "string",
+            },
+            "type": "array",
+          },
+          "is": {
+            "description": "Is null or not null",
+            "enum": [
+              "NULL",
+              "NOT_NULL",
+            ],
+            "type": "string",
+          },
+        },
+        "type": "object",
+      },
+      "species": {
+        "properties": {
+          "eq": {
+            "description": "Equals",
+            "enum": [
+              "DOG",
+              "CAT",
+              "BIRD",
+              "FISH",
+              "RABBIT",
+              "HAMSTER",
+            ],
+            "type": "string",
+          },
+          "in": {
+            "description": "In array of values",
+            "items": {
+              "enum": [
+                "DOG",
+                "CAT",
+                "BIRD",
+                "FISH",
+                "RABBIT",
+                "HAMSTER",
+              ],
+              "type": "string",
+            },
+            "type": "array",
+          },
+          "is": {
+            "description": "Is null or not null",
+            "enum": [
+              "NULL",
+              "NOT_NULL",
+            ],
+            "type": "string",
+          },
+          "neq": {
+            "description": "Not equals",
+            "enum": [
+              "DOG",
+              "CAT",
+              "BIRD",
+              "FISH",
+              "RABBIT",
+              "HAMSTER",
+            ],
+            "type": "string",
+          },
+        },
+        "type": "object",
+      },
+      "traits": {
+        "properties": {
+          "containsAny": {
+            "description": "Contains any of these values",
+            "items": {
+              "enum": [
+                "PLAYFUL",
+                "FRIENDLY",
+                "PROTECTIVE",
+                "SHY",
+                "BRAVE",
+                "CURIOUS",
+              ],
+              "type": "string",
+            },
+            "type": "array",
+          },
+          "is": {
+            "description": "Is null or not null",
+            "enum": [
+              "NULL",
+              "NOT_NULL",
+            ],
+            "type": "string",
+          },
+          "isEmptyArray": {
+            "description": "Is empty array",
+            "type": "boolean",
+          },
+        },
+        "type": "object",
+      },
+      "vetEmail": {
+        "properties": {
+          "primaryEmail": {
+            "properties": {
+              "eq": {
+                "description": "Equals",
+                "format": "email",
+                "type": "string",
+              },
+              "ilike": {
+                "description": "ILIKE (% wildcard, case-insensitive)",
+                "type": "string",
+              },
+              "is": {
+                "description": "Is null or not null",
+                "enum": [
+                  "NULL",
+                  "NOT_NULL",
+                ],
+                "type": "string",
+              },
+              "like": {
+                "description": "LIKE (% wildcard)",
+                "type": "string",
+              },
+              "neq": {
+                "description": "Not equals",
+                "format": "email",
+                "type": "string",
+              },
+            },
+            "type": "object",
+          },
+        },
+        "type": "object",
+      },
+      "vetPhone": {
+        "properties": {
+          "primaryPhoneNumber": {
+            "properties": {
+              "eq": {
+                "description": "Equals",
+                "type": "string",
+              },
+              "ilike": {
+                "description": "ILIKE (% wildcard, case-insensitive)",
+                "type": "string",
+              },
+              "is": {
+                "description": "Is null or not null",
+                "enum": [
+                  "NULL",
+                  "NOT_NULL",
+                ],
+                "type": "string",
+              },
+              "like": {
+                "description": "LIKE (% wildcard)",
+                "type": "string",
+              },
+              "neq": {
+                "description": "Not equals",
+                "type": "string",
+              },
+            },
+            "type": "object",
+          },
+        },
+        "type": "object",
+      },
+    },
+    "type": "object",
+  },
+}
+`;
+
 exports[`MCP database tool input schemas should list the input schemas of the survey_result database tools: update_many record filter 1`] = `
 {
   "properties": {
@@ -9298,6 +10827,10 @@ exports[`MCP database tool input schemas should list the input schemas of the su
       },
       "type": "object",
     },
+    "helpedPets": {
+      "$ref": "pet_RecordFilter",
+      "description": "Filter by fields of the related pet",
+    },
     "helpedPetsId": {
       "properties": {
         "eq": {
@@ -9383,6 +10916,10 @@ exports[`MCP database tool input schemas should list the input schemas of the su
         "$ref": "RecordFilter",
       },
       "type": "array",
+    },
+    "ownedPets": {
+      "$ref": "pet_RecordFilter",
+      "description": "Filter by fields of related pet records (matches if at least one does)",
     },
     "participants": {
       "properties": {
