@@ -48,6 +48,7 @@ import { type AgentRunExecutionContext } from 'src/engine/metadata-modules/ai/ai
 import { type ResolvedAgentRunPersona } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/resolved-agent-run-persona.type';
 import { type AgentToolLoadingStrategy } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-tool-loading-strategy.type';
 import { assertAgentResponseFormatHasOutputFieldsOrThrow } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/assert-agent-response-format-has-output-fields-or-throw.util';
+import { buildAgentRunCurrentDateSection } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-agent-run-current-date-section.util';
 import { buildStrictAgentResponseSchema } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-strict-agent-response-schema.util';
 import { getCallLevelProviderOptions } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/provider-options.util';
 import { replaceUnsupportedFileParts } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/replace-unsupported-file-parts.util';
@@ -197,7 +198,12 @@ export class AgentRunTurnService {
           registryAccess.type === 'catalog'
             ? buildToolCatalogSection(toolset.toolCatalog, [])
             : ''
-        }`,
+        }\n\n${buildAgentRunCurrentDateSection({
+          now: new Date(),
+          timeZone: isUserAuthContext(executionContext.authContext)
+            ? executionContext.authContext.workspaceMember.timeZone
+            : undefined,
+        })}`,
         messages: [
           ...(await convertToModelMessages(
             replaceUnsupportedFileParts(
