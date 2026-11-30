@@ -137,6 +137,8 @@ const LEDGER_ROW_GAP = 8;
 const BILL_OVERLAP = { narrow: 14, wide: 30 } as const;
 // The bill's padding, which the note beside it takes too.
 const BILL_PADDING = 6;
+// The bill's width (spacing steps): 400px, a note's measure.
+const BILL_WIDTH = 100;
 
 // No frame: the calculator is the section's content, not a widget in it.
 const Panel = styled.div`
@@ -238,10 +240,14 @@ const ModelFrame = styled.div`
     height: 400px;
   }
 
+  /* wide, centred on the bill (on the column's left edge, BILL_WIDTH wide),
+     so the pile runs past the note on both sides; the frame keeps the
+     column's width so the canvas never crops the pile */
   @container (min-width: 880px) {
     margin-bottom: calc(
       -1 * (${spacing(LEDGER_ROW_GAP)} + ${spacing(BILL_OVERLAP.wide)})
     );
+    margin-left: calc(${spacing(BILL_WIDTH / 2)} - 50%);
   }
 `;
 
@@ -323,6 +329,11 @@ const Bill = styled.div`
   border: 1px solid ${semanticColor.line};
   border-radius: ${radius(2)};
   grid-area: readout;
+  /* a note's width, so each line reads across; on the column's left edge,
+     the level cards' line */
+  justify-self: start;
+  max-width: ${spacing(BILL_WIDTH)};
+  width: 100%;
   /* laid over the pile's last row, as a note on a pile of coins */
   margin-top: calc(-1 * ${spacing(BILL_OVERLAP.narrow)});
   padding: ${spacing(BILL_PADDING)};
