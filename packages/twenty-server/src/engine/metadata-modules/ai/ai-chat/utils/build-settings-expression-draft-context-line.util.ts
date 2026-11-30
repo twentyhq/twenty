@@ -8,6 +8,7 @@ const SETTINGS_EXPRESSION_DRAFT_LABELS: Record<
 > = {
   validationRule: 'validation rule',
   formula: 'formula field',
+  formulaCurrencyCode: 'currency code formula of a currency field',
   agentTriggerCondition: 'agent trigger condition',
 };
 

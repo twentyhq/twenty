@@ -12,6 +12,15 @@ describe('buildSettingsExpressionDraftContextLine', () => {
     );
   });
 
+  it('names the currency code editor of a currency formula field', () => {
+    expect(
+      buildSettingsExpressionDraftContextLine({
+        kind: 'formulaCurrencyCode',
+        expression: "'EUR'",
+      }),
+    ).toContain('editing a currency code formula of a currency field');
+  });
+
   it('caps long expressions', () => {
     const line = buildSettingsExpressionDraftContextLine({
       kind: 'validationRule',

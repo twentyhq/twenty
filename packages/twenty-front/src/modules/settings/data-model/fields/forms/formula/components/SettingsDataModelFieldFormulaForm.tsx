@@ -97,7 +97,7 @@ export const SettingsDataModelFieldFormulaForm = ({
                 setValue('formulaEvaluation', 'STORED', { shouldDirty: true });
               }
             }}
-            draftKind="formula"
+            draftKind={name}
             compileExpression={(compilationArgs) =>
               compileFormulaExpression({ ...compilationArgs, evaluation })
             }

@@ -216,6 +216,12 @@ export const ValidationRuleExpressionEditor = ({
     ],
     content: initialContent,
     onCreate: () => setSettingsExpressionDraft(null),
+    onFocus: ({ editor: focusedEditor }) =>
+      setSettingsExpressionDraft({
+        kind: draftKind,
+        expression: getValidationRuleEditorText(focusedEditor.state.doc),
+        path: window.location.pathname,
+      }),
     onUpdate: ({ editor: updatedEditor }) => {
       const expression = getValidationRuleEditorText(updatedEditor.state.doc);
 
