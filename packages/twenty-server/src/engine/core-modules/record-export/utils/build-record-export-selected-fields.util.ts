@@ -3,13 +3,13 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type CommonSelectedFields } from 'src/engine/api/common/types/common-selected-fields-result.type';
 
-const addColumnToFields = (
-  fields: CommonSelectedFields['fields'],
-  {
-    fieldName,
-    subFieldName,
-  }: Pick<RecordExportColumn, 'fieldName' | 'subFieldName'>,
-): CommonSelectedFields['fields'] => {
+const addColumnToFields = ({
+  fields,
+  column: { fieldName, subFieldName },
+}: {
+  fields: CommonSelectedFields['fields'];
+  column: Pick<RecordExportColumn, 'fieldName' | 'subFieldName'>;
+}): CommonSelectedFields['fields'] => {
   if (!isDefined(subFieldName)) {
     return { ...fields, [fieldName]: true };
   }
@@ -33,7 +33,7 @@ export const buildRecordExportSelectedFields = (
       if (!isDefined(column.relationFieldName)) {
         return {
           ...selectedFields,
-          fields: addColumnToFields(selectedFields.fields, column),
+          fields: addColumnToFields({ fields: selectedFields.fields, column }),
         };
       }
 
@@ -46,10 +46,10 @@ export const buildRecordExportSelectedFields = (
           [column.relationFieldName]: {
             fieldName: column.relationFieldName,
             selectedFields: {
-              fields: addColumnToFields(
-                relation?.selectedFields.fields ?? {},
+              fields: addColumnToFields({
+                fields: relation?.selectedFields.fields ?? {},
                 column,
-              ),
+              }),
               aggregates: [],
               relations: {},
             },

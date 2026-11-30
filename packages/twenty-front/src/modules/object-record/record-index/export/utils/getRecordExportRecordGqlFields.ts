@@ -33,20 +33,23 @@ export const getRecordExportRecordGqlFields = ({
       }),
     },
     lookupTargets: viewFields
-      .map((viewField) => {
+      .map(({ fieldMetadataId, relationTargetFieldMetadataId }) => {
         const fieldMetadataItem = objectMetadataItem.fields.find(
-          findById(viewField.fieldMetadataId),
+          findById(fieldMetadataId),
         );
 
-        return isDefined(fieldMetadataItem) &&
-          isDefined(viewField.relationTargetFieldMetadataId)
-          ? getRelationLookupTarget({
-              relationFieldMetadataItem: fieldMetadataItem,
-              relationTargetFieldMetadataId:
-                viewField.relationTargetFieldMetadataId,
-              objectMetadataItems,
-            })
-          : undefined;
+        if (
+          !isDefined(fieldMetadataItem) ||
+          !isDefined(relationTargetFieldMetadataId)
+        ) {
+          return undefined;
+        }
+
+        return getRelationLookupTarget({
+          relationFieldMetadataItem: fieldMetadataItem,
+          relationTargetFieldMetadataId,
+          objectMetadataItems,
+        });
       })
       .filter(isDefined),
   });

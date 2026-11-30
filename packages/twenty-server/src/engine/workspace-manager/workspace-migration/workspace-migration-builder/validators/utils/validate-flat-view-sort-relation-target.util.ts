@@ -3,11 +3,11 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { ViewSortExceptionCode } from 'src/engine/metadata-modules/view-sort/exceptions/view-sort.exception';
 import { type FlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/types/failed-flat-entity-validation.type';
-import { resolveRelationTargetFlatFieldMetadata } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-relation-target-flat-field-metadata.util';
+import { resolveRelationTargetFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/resolve-relation-target-flat-field-metadata.util';
 import { type AllUniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/all-universal-flat-entity-maps.type';
 import { type UniversalFlatFieldMetadata } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-field-metadata.type';
 import { type UniversalFlatViewSort } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-view-sort.type';
-import { RELATION_TARGET_FLAT_FIELD_METADATA_FAILURE_REASON } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/constants/relation-target-flat-field-metadata-failure-reason.constant';
+import { RELATION_TARGET_FLAT_FIELD_METADATA_FAILURE_REASON } from 'src/engine/metadata-modules/flat-field-metadata/constants/relation-target-flat-field-metadata-failure-reason.constant';
 
 export const validateFlatViewSortRelationTarget = ({
   flatViewSort: { relationTargetFieldMetadataUniversalIdentifier },

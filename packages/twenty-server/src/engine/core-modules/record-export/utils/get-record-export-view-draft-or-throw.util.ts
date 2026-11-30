@@ -6,7 +6,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { type RecordExportParameters } from 'src/engine/core-modules/record-export/types/record-export-parameters.type';
 import { type ViewDraftInput } from 'src/engine/metadata-modules/view/dtos/inputs/view-draft.input';
 
-export const getRecordExportViewDraft = ({
+export const getRecordExportViewDraftOrThrow = ({
   fieldMetadataIds,
   view,
 }: Pick<

@@ -23,7 +23,7 @@ import { type RecordExportViewColumn } from 'src/engine/core-modules/record-expo
 import { buildRecordExportFields } from 'src/engine/core-modules/record-export/utils/build-record-export-fields.util';
 import { buildRecordExportSelectedFields } from 'src/engine/core-modules/record-export/utils/build-record-export-selected-fields.util';
 import { getRecordExportLocale } from 'src/engine/core-modules/record-export/utils/get-record-export-locale.util';
-import { getRecordExportViewDraft } from 'src/engine/core-modules/record-export/utils/get-record-export-view-draft.util';
+import { getRecordExportViewDraftOrThrow } from 'src/engine/core-modules/record-export/utils/get-record-export-view-draft-or-throw.util';
 import { ApplicationTranslationCatalogService } from 'src/engine/metadata-modules/application-translation-catalog/services/application-translation-catalog.service';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
@@ -38,7 +38,7 @@ import { computeViewDraftQueryParams } from 'src/engine/metadata-modules/view/ut
 import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
 import { RecordFieldPermissionsReadService } from 'src/engine/permissions/record-field-permissions-read.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
-import { resolveRelationTargetFlatFieldMetadata } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-relation-target-flat-field-metadata.util';
+import { resolveRelationTargetFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/resolve-relation-target-flat-field-metadata.util';
 
 @Injectable()
 export class RecordExportQueryService {
@@ -68,7 +68,7 @@ export class RecordExportQueryService {
       flatEntityMaps: flatObjectMetadataMaps,
       flatEntityId: parameters.objectMetadataId,
     });
-    const viewDraft = getRecordExportViewDraft(parameters);
+    const viewDraft = getRecordExportViewDraftOrThrow(parameters);
     const viewColumns = await this.resolveViewColumns({
       viewDraft,
       flatObjectMetadata,
@@ -112,7 +112,8 @@ export class RecordExportQueryService {
         }),
         parameters.filter ?? {},
       ]),
-      orderBy: [...viewOrderBy, ...(parameters.orderBy ?? [])],
+      // The view's order ends with the manual position, which must stay last
+      orderBy: [...(parameters.orderBy ?? []), ...viewOrderBy],
       queryRunnerContext: {
         authContext,
         flatObjectMetadata,

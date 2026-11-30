@@ -10,7 +10,7 @@ import { type UniversalFlatFieldMetadata } from 'src/engine/workspace-manager/wo
 import {
   RELATION_TARGET_FLAT_FIELD_METADATA_FAILURE_REASON,
   type RelationTargetFlatFieldMetadataFailureReason,
-} from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/constants/relation-target-flat-field-metadata-failure-reason.constant';
+} from 'src/engine/metadata-modules/flat-field-metadata/constants/relation-target-flat-field-metadata-failure-reason.constant';
 
 export const resolveRelationTargetFlatFieldMetadata = ({
   flatFieldMetadata,

@@ -1,9 +1,11 @@
-import { getRecordExportViewDraft } from 'src/engine/core-modules/record-export/utils/get-record-export-view-draft.util';
+import { getRecordExportViewDraftOrThrow } from 'src/engine/core-modules/record-export/utils/get-record-export-view-draft-or-throw.util';
 
-describe('getRecordExportViewDraft', () => {
+describe('getRecordExportViewDraftOrThrow', () => {
   it('reads a list of fields as a view showing only them', () => {
     expect(
-      getRecordExportViewDraft({ fieldMetadataIds: ['field-1', 'field-2'] }),
+      getRecordExportViewDraftOrThrow({
+        fieldMetadataIds: ['field-1', 'field-2'],
+      }),
     ).toEqual({
       viewFields: [
         { fieldMetadataId: 'field-1' },
@@ -20,13 +22,13 @@ describe('getRecordExportViewDraft', () => {
       anyFieldFilterValue: 'acme',
     };
 
-    expect(getRecordExportViewDraft({ view })).toBe(view);
+    expect(getRecordExportViewDraftOrThrow({ view })).toBe(view);
   });
 
   it.each([{}, { fieldMetadataIds: ['field-1'], view: { viewFields: [] } }])(
     'rejects anything but exactly one of them',
     (parameters) => {
-      expect(() => getRecordExportViewDraft(parameters)).toThrow(
+      expect(() => getRecordExportViewDraftOrThrow(parameters)).toThrow(
         'An export needs either a view or a list of fields.',
       );
     },

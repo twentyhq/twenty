@@ -6290,7 +6290,7 @@ export interface CreatePageLayoutTabInput {layoutMode?: (PageLayoutTabLayoutMode
 
 export interface CreatePageLayoutWidgetInput {conditionalAvailability?: (Scalars['JSON'] | null),configuration: Scalars['JSON'],objectMetadataId?: (Scalars['UUID'] | null),pageLayoutTabId: Scalars['UUID'],position?: (Scalars['JSON'] | null),title: Scalars['String'],type: WidgetType}
 
-export interface CreateRecordExportInput {fieldMetadataIds: Scalars['UUID'][],filter?: (Scalars['JSON'] | null),objectMetadataId: Scalars['UUID'],orderBy?: (Scalars['JSON'] | null)}
+export interface CreateRecordExportInput {fieldMetadataIds?: (Scalars['UUID'][] | null),filter?: (Scalars['JSON'] | null),objectMetadataId: Scalars['UUID'],orderBy?: (Scalars['JSON'] | null),timeZone?: (Scalars['String'] | null),view?: (ViewDraftInput | null)}
 
 export interface CreateRelatedRecordPathInput {firstFieldMetadataId?: (Scalars['UUID'] | null),isInherent?: (Scalars['Boolean'] | null),objectMetadataId?: (Scalars['UUID'] | null),secondFieldMetadataId?: (Scalars['UUID'] | null),thirdFieldMetadataId?: (Scalars['UUID'] | null)}
 
@@ -9720,6 +9720,16 @@ export interface ViewConfigurationGenqlSelection{
     __typename?: boolean | number
     __scalar?: boolean | number
 }
+
+export interface ViewDraftFieldInput {fieldMetadataId: Scalars['UUID'],label?: (Scalars['String'] | null),relationTargetFieldMetadataId?: (Scalars['UUID'] | null)}
+
+export interface ViewDraftFilterGroupInput {id: Scalars['UUID'],logicalOperator?: (ViewFilterGroupLogicalOperator | null),parentViewFilterGroupId?: (Scalars['UUID'] | null)}
+
+export interface ViewDraftFilterInput {fieldMetadataId: Scalars['UUID'],id?: (Scalars['UUID'] | null),operand: ViewFilterOperand,relationTargetFieldMetadataId?: (Scalars['UUID'] | null),subFieldName?: (Scalars['String'] | null),value: Scalars['JSON'],viewFilterGroupId?: (Scalars['UUID'] | null)}
+
+export interface ViewDraftInput {anyFieldFilterValue?: (Scalars['String'] | null),presetFilter?: (ViewPresetFilter | null),viewFields: ViewDraftFieldInput[],viewFilterGroups?: (ViewDraftFilterGroupInput[] | null),viewFilters?: (ViewDraftFilterInput[] | null),viewSorts?: (ViewDraftSortInput[] | null)}
+
+export interface ViewDraftSortInput {direction: ViewSortDirection,fieldMetadataId: Scalars['UUID'],relationTargetFieldMetadataId?: (Scalars['UUID'] | null),subFieldName?: (Scalars['String'] | null)}
 
 export interface ViewFieldGenqlSelection{
     aggregateOperation?: boolean | number

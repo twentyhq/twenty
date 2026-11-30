@@ -6,6 +6,7 @@ import { currentRecordFiltersComponentState } from '@/object-record/record-filte
 import { useRecordIndexExportParameters } from '@/object-record/record-index/export/hooks/useRecordIndexExportParameters';
 import { currentRecordSortsComponentState } from '@/object-record/record-sort/states/currentRecordSortsComponentState';
 import { renderHook } from '@testing-library/react';
+import { isDefined } from 'twenty-shared/utils';
 import {
   FeatureFlagKey,
   ViewFilterOperand,
@@ -25,22 +26,34 @@ jest.mock(
 describe('useRecordIndexExportParameters', () => {
   const person = getMockObjectMetadataItemOrThrow('person');
   const company = getMockObjectMetadataItemOrThrow('company');
-  const getField = (objectMetadataItem: typeof person, fieldName: string) => {
+  const getField = ({
+    objectMetadataItem,
+    fieldName,
+  }: {
+    objectMetadataItem: typeof person;
+    fieldName: string;
+  }) => {
     const field = objectMetadataItem.fields.find(
       ({ name }) => name === fieldName,
     );
 
-    if (!field) {
+    if (!isDefined(field)) {
       throw new Error(`Field ${fieldName} not found`);
     }
 
     return field;
   };
-  const name = getField(person, 'name');
-  const city = getField(person, 'city');
-  const emails = getField(person, 'emails');
-  const personCompany = getField(person, 'company');
-  const companyName = getField(company, 'name');
+  const name = getField({ objectMetadataItem: person, fieldName: 'name' });
+  const city = getField({ objectMetadataItem: person, fieldName: 'city' });
+  const emails = getField({ objectMetadataItem: person, fieldName: 'emails' });
+  const personCompany = getField({
+    objectMetadataItem: person,
+    fieldName: 'company',
+  });
+  const companyName = getField({
+    objectMetadataItem: company,
+    fieldName: 'name',
+  });
 
   const exportParameters = (selection: ContextStoreTargetedRecordsRule) => {
     const wrapper = getJestMetadataAndApolloMocksAndCommandMenuWrapper({

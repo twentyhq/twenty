@@ -138,7 +138,6 @@ export const useRecordIndexExportParameters = ({
       anyFieldFilterValue,
       presetFilter: currentView?.presetFilter,
     },
-    // The selection and the open record group narrow the rows of the view
     filter: combineFilters([
       recordGroupFilter,
       computeRecordExportSelectionFilter(contextStoreTargetedRecordsRule),

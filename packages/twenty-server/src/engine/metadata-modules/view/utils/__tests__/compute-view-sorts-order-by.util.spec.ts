@@ -106,13 +106,13 @@ const flatObjectMetadataMaps = [personObject, companyObject].reduce<
   createEmptyFlatEntityMaps(),
 );
 
-const computeOrderBy = (
-  viewSorts: Parameters<typeof computeViewSortsOrderBy>[0]['viewSorts'],
-  flatObjectMetadata: Pick<
-    FlatObjectMetadata,
-    'fieldIds' | 'isRemote'
-  > = personObject,
-) =>
+const computeOrderBy = ({
+  viewSorts,
+  flatObjectMetadata = personObject,
+}: {
+  viewSorts: Parameters<typeof computeViewSortsOrderBy>[0]['viewSorts'];
+  flatObjectMetadata?: Pick<FlatObjectMetadata, 'fieldIds' | 'isRemote'>;
+}) =>
   computeViewSortsOrderBy({
     viewSorts,
     flatObjectMetadata,
@@ -123,27 +123,31 @@ const computeOrderBy = (
 describe('computeViewSortsOrderBy', () => {
   it('orders by the sorted field itself, empty values last', () => {
     expect(
-      computeOrderBy([
-        {
-          fieldMetadataId: personNameField.id,
-          direction: ViewSortDirection.ASC,
-          subFieldName: null,
-          relationTargetFieldMetadataId: null,
-        },
-      ]),
+      computeOrderBy({
+        viewSorts: [
+          {
+            fieldMetadataId: personNameField.id,
+            direction: ViewSortDirection.ASC,
+            subFieldName: null,
+            relationTargetFieldMetadataId: null,
+          },
+        ],
+      }),
     ).toEqual([{ jobTitle: 'AscNullsLast' }]);
   });
 
   it('orders a composite field by its sub-fields', () => {
     expect(
-      computeOrderBy([
-        {
-          fieldMetadataId: personFullNameField.id,
-          direction: ViewSortDirection.ASC,
-          subFieldName: null,
-          relationTargetFieldMetadataId: null,
-        },
-      ]),
+      computeOrderBy({
+        viewSorts: [
+          {
+            fieldMetadataId: personFullNameField.id,
+            direction: ViewSortDirection.ASC,
+            subFieldName: null,
+            relationTargetFieldMetadataId: null,
+          },
+        ],
+      }),
     ).toEqual([
       { name: { firstName: 'AscNullsLast' } },
       { name: { lastName: 'AscNullsLast' } },
@@ -152,62 +156,73 @@ describe('computeViewSortsOrderBy', () => {
 
   it('orders a relation without a target by the related record label', () => {
     expect(
-      computeOrderBy([
-        {
-          fieldMetadataId: personCompanyField.id,
-          direction: ViewSortDirection.DESC,
-          subFieldName: null,
-          relationTargetFieldMetadataId: null,
-        },
-      ]),
+      computeOrderBy({
+        viewSorts: [
+          {
+            fieldMetadataId: personCompanyField.id,
+            direction: ViewSortDirection.DESC,
+            subFieldName: null,
+            relationTargetFieldMetadataId: null,
+          },
+        ],
+      }),
     ).toEqual([{ company: { name: 'DescNullsLast' } }]);
   });
 
   it('orders by a scalar field of the related record', () => {
     expect(
-      computeOrderBy([
-        {
-          fieldMetadataId: personCompanyField.id,
-          direction: ViewSortDirection.DESC,
-          subFieldName: null,
-          relationTargetFieldMetadataId: companyEmployeesField.id,
-        },
-      ]),
+      computeOrderBy({
+        viewSorts: [
+          {
+            fieldMetadataId: personCompanyField.id,
+            direction: ViewSortDirection.DESC,
+            subFieldName: null,
+            relationTargetFieldMetadataId: companyEmployeesField.id,
+          },
+        ],
+      }),
     ).toEqual([{ company: { employees: 'DescNullsLast' } }]);
   });
 
   it('orders by the selected sub-field of a composite field of the related record', () => {
     expect(
-      computeOrderBy([
-        {
-          fieldMetadataId: personCompanyField.id,
-          direction: ViewSortDirection.ASC,
-          subFieldName: 'addressCountry',
-          relationTargetFieldMetadataId: companyAddressField.id,
-        },
-      ]),
+      computeOrderBy({
+        viewSorts: [
+          {
+            fieldMetadataId: personCompanyField.id,
+            direction: ViewSortDirection.ASC,
+            subFieldName: 'addressCountry',
+            relationTargetFieldMetadataId: companyAddressField.id,
+          },
+        ],
+      }),
     ).toEqual([{ company: { address: { addressCountry: 'AscNullsLast' } } }]);
   });
 
   it('keeps manual order last for objects that have a position', () => {
     expect(
-      computeOrderBy([], {
-        fieldIds: [personNameField.id, personPositionField.id],
-        isRemote: false,
+      computeOrderBy({
+        viewSorts: [],
+        flatObjectMetadata: {
+          fieldIds: [personNameField.id, personPositionField.id],
+          isRemote: false,
+        },
       }),
     ).toEqual([{ position: 'AscNullsFirst' }]);
   });
 
   it('skips a sort whose field no longer exists', () => {
     expect(
-      computeOrderBy([
-        {
-          fieldMetadataId: 'deleted-field-id',
-          direction: ViewSortDirection.ASC,
-          subFieldName: null,
-          relationTargetFieldMetadataId: null,
-        },
-      ]),
+      computeOrderBy({
+        viewSorts: [
+          {
+            fieldMetadataId: 'deleted-field-id',
+            direction: ViewSortDirection.ASC,
+            subFieldName: null,
+            relationTargetFieldMetadataId: null,
+          },
+        ],
+      }),
     ).toEqual([]);
   });
 });

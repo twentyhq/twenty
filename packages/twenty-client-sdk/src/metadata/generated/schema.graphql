@@ -1937,10 +1937,12 @@ input CreatePageLayoutWidgetInput {
 }
 
 input CreateRecordExportInput {
-  fieldMetadataIds: [UUID!]!
+  fieldMetadataIds: [UUID!]
   filter: JSON
   objectMetadataId: UUID!
   orderBy: JSON
+  timeZone: String
+  view: ViewDraftInput
 }
 
 input CreateRelatedRecordPathInput {
@@ -6579,6 +6581,44 @@ enum ViewCalendarLayout {
 
 type ViewConfiguration {
   configurationType: WidgetConfigurationType!
+}
+
+input ViewDraftFieldInput {
+  fieldMetadataId: UUID!
+  label: String
+  relationTargetFieldMetadataId: UUID
+}
+
+input ViewDraftFilterGroupInput {
+  id: UUID!
+  logicalOperator: ViewFilterGroupLogicalOperator = AND
+  parentViewFilterGroupId: UUID
+}
+
+input ViewDraftFilterInput {
+  fieldMetadataId: UUID!
+  id: UUID
+  operand: ViewFilterOperand!
+  relationTargetFieldMetadataId: UUID
+  subFieldName: String
+  value: JSON!
+  viewFilterGroupId: UUID
+}
+
+input ViewDraftInput {
+  anyFieldFilterValue: String
+  presetFilter: ViewPresetFilter
+  viewFields: [ViewDraftFieldInput!]!
+  viewFilterGroups: [ViewDraftFilterGroupInput!]
+  viewFilters: [ViewDraftFilterInput!]
+  viewSorts: [ViewDraftSortInput!]
+}
+
+input ViewDraftSortInput {
+  direction: ViewSortDirection!
+  fieldMetadataId: UUID!
+  relationTargetFieldMetadataId: UUID
+  subFieldName: String
 }
 
 type ViewField {
