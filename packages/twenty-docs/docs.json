@@ -510,6 +510,7 @@
                   "developers/self-host/capabilities/docker-compose",
                   "developers/self-host/capabilities/setup",
                   "developers/self-host/capabilities/security",
+                  "developers/self-host/capabilities/key-rotation",
                   "developers/self-host/capabilities/upgrade-guide",
                   "developers/self-host/capabilities/troubleshooting"
                 ]
@@ -1141,6 +1142,7 @@
                 "pages": [
                   "fr/developers/self-host/capabilities/docker-compose",
                   "fr/developers/self-host/capabilities/setup",
+                  "fr/developers/self-host/capabilities/key-rotation",
                   "fr/developers/self-host/capabilities/upgrade-guide",
                   "fr/developers/self-host/capabilities/troubleshooting"
                 ]
@@ -1626,6 +1628,7 @@
                   "ar/developers/self-host/capabilities/docker-compose",
                   "ar/developers/self-host/capabilities/setup",
                   "ar/developers/self-host/capabilities/security",
+                  "ar/developers/self-host/capabilities/key-rotation",
                   "ar/developers/self-host/capabilities/upgrade-guide",
                   "ar/developers/self-host/capabilities/troubleshooting"
                 ]
@@ -2257,6 +2260,7 @@
                 "pages": [
                   "cs/developers/self-host/capabilities/docker-compose",
                   "cs/developers/self-host/capabilities/setup",
+                  "cs/developers/self-host/capabilities/key-rotation",
                   "cs/developers/self-host/capabilities/upgrade-guide",
                   "cs/developers/self-host/capabilities/troubleshooting"
                 ]
@@ -2709,6 +2713,7 @@
                 "pages": [
                   "de/developers/self-host/capabilities/docker-compose",
                   "de/developers/self-host/capabilities/setup",
+                  "de/developers/self-host/capabilities/key-rotation",
                   "de/developers/self-host/capabilities/upgrade-guide",
                   "de/developers/self-host/capabilities/troubleshooting"
                 ]
@@ -3192,6 +3197,7 @@
                   "es/developers/self-host/capabilities/docker-compose",
                   "es/developers/self-host/capabilities/setup",
                   "es/developers/self-host/capabilities/security",
+                  "es/developers/self-host/capabilities/key-rotation",
                   "es/developers/self-host/capabilities/upgrade-guide",
                   "es/developers/self-host/capabilities/troubleshooting"
                 ]
@@ -3856,6 +3862,7 @@
                   "it/developers/self-host/capabilities/docker-compose",
                   "it/developers/self-host/capabilities/setup",
                   "it/developers/self-host/capabilities/security",
+                  "it/developers/self-host/capabilities/key-rotation",
                   "it/developers/self-host/capabilities/upgrade-guide",
                   "it/developers/self-host/capabilities/troubleshooting"
                 ]
@@ -4487,6 +4494,7 @@
                 "pages": [
                   "ja/developers/self-host/capabilities/docker-compose",
                   "ja/developers/self-host/capabilities/setup",
+                  "ja/developers/self-host/capabilities/key-rotation",
                   "ja/developers/self-host/capabilities/upgrade-guide",
                   "ja/developers/self-host/capabilities/troubleshooting"
                 ]
@@ -4939,6 +4947,7 @@
                 "pages": [
                   "ko/developers/self-host/capabilities/docker-compose",
                   "ko/developers/self-host/capabilities/setup",
+                  "ko/developers/self-host/capabilities/key-rotation",
                   "ko/developers/self-host/capabilities/upgrade-guide",
                   "ko/developers/self-host/capabilities/troubleshooting"
                 ]
@@ -5391,6 +5400,7 @@
                 "pages": [
                   "pt/developers/self-host/capabilities/docker-compose",
                   "pt/developers/self-host/capabilities/setup",
+                  "pt/developers/self-host/capabilities/key-rotation",
                   "pt/developers/self-host/capabilities/upgrade-guide",
                   "pt/developers/self-host/capabilities/troubleshooting"
                 ]
@@ -5876,6 +5886,7 @@
                   "ro/developers/self-host/capabilities/docker-compose",
                   "ro/developers/self-host/capabilities/setup",
                   "ro/developers/self-host/capabilities/security",
+                  "ro/developers/self-host/capabilities/key-rotation",
                   "ro/developers/self-host/capabilities/upgrade-guide",
                   "ro/developers/self-host/capabilities/troubleshooting"
                 ]
@@ -6536,6 +6547,7 @@
                   "ru/developers/self-host/capabilities/docker-compose",
                   "ru/developers/self-host/capabilities/setup",
                   "ru/developers/self-host/capabilities/security",
+                  "ru/developers/self-host/capabilities/key-rotation",
                   "ru/developers/self-host/capabilities/upgrade-guide",
                   "ru/developers/self-host/capabilities/troubleshooting"
                 ]
@@ -7166,6 +7178,7 @@
                 "pages": [
                   "tr/developers/self-host/capabilities/docker-compose",
                   "tr/developers/self-host/capabilities/setup",
+                  "tr/developers/self-host/capabilities/key-rotation",
                   "tr/developers/self-host/capabilities/upgrade-guide",
                   "tr/developers/self-host/capabilities/troubleshooting"
                 ]
@@ -7618,6 +7631,7 @@
                 "pages": [
                   "zh/developers/self-host/capabilities/docker-compose",
                   "zh/developers/self-host/capabilities/setup",
+                  "zh/developers/self-host/capabilities/key-rotation",
                   "zh/developers/self-host/capabilities/upgrade-guide",
                   "zh/developers/self-host/capabilities/troubleshooting"
                 ]
