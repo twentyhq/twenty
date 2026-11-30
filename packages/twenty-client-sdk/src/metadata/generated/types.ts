@@ -4206,6 +4206,9 @@ export default {
             ]
         },
         "CreatePageLayoutTabInput": {
+            "conditionalAvailability": [
+                353
+            ],
             "layoutMode": [
                 439
             ],
@@ -11106,6 +11109,9 @@ export default {
             "applicationId": [
                 577
             ],
+            "conditionalAvailability": [
+                353
+            ],
             "createdAt": [
                 234
             ],
@@ -15351,6 +15357,9 @@ export default {
             ]
         },
         "UpdatePageLayoutTabInput": {
+            "conditionalAvailability": [
+                353
+            ],
             "icon": [
                 4
             ],
@@ -15368,6 +15377,9 @@ export default {
             ]
         },
         "UpdatePageLayoutTabWithWidgetsInput": {
+            "conditionalAvailability": [
+                353
+            ],
             "icon": [
                 4
             ],
