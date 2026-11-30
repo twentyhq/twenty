@@ -2,9 +2,13 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import { type EventOccurrence } from 'twenty-shared/application';
 
+import { InjectCacheStorage } from 'src/engine/core-modules/cache-storage/decorators/cache-storage.decorator';
+import { CacheStorageService } from 'src/engine/core-modules/cache-storage/services/cache-storage.service';
+import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
+import { AGENT_APP_EVENT_RUN_CLAIM_TTL_MS } from 'src/engine/metadata-modules/ai/ai-agent-trigger/constants/agent-app-event-run-claim-ttl-ms.const';
 import { RunAgentTriggerJob } from 'src/engine/metadata-modules/ai/ai-agent-trigger/jobs/run-agent-trigger.job';
 import { AgentTriggerThrottlerService } from 'src/engine/metadata-modules/ai/ai-agent-trigger/services/agent-trigger-throttler.service';
 import { type RunAgentTriggerJobData } from 'src/engine/metadata-modules/ai/ai-agent-trigger/types/run-agent-trigger-job-data.type';
@@ -20,6 +24,8 @@ export class AgentAppEventTriggerService {
     private readonly messageQueueService: MessageQueueService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly agentTriggerThrottlerService: AgentTriggerThrottlerService,
+    @InjectCacheStorage(CacheStorageNamespace.EngineWorkspace)
+    private readonly cacheStorage: CacheStorageService,
   ) {}
 
   async triggerAgents({
@@ -43,6 +49,20 @@ export class AgentAppEventTriggerService {
       applicationId,
       eventUniversalIdentifier,
     })) {
+      const runId = `appEvent.${occurrence.id}.${flatAgent.id}.${trigger.id}`;
+      const claimKey = `agent-app-event-run:${workspaceId}:${runId}`;
+
+      // A retried emission of the same occurrence must not spend another run
+      const isClaimed = await this.cacheStorage.setIfAbsent(
+        claimKey,
+        true,
+        AGENT_APP_EVENT_RUN_CLAIM_TTL_MS,
+      );
+
+      if (!isClaimed) {
+        continue;
+      }
+
       const grantedRunCount =
         await this.agentTriggerThrottlerService.consumeAvailableRuns({
           workspaceId,
@@ -51,6 +71,7 @@ export class AgentAppEventTriggerService {
         });
 
       if (grantedRunCount === 0) {
+        await this.cacheStorage.del(claimKey);
         this.logger.warn(
           `Run limit reached for agent ${flatAgent.id} in workspace ${workspaceId}: skipping trigger ${trigger.id}`,
         );
@@ -58,22 +79,33 @@ export class AgentAppEventTriggerService {
         continue;
       }
 
-      await this.messageQueueService.add<RunAgentTriggerJobData>(
-        RunAgentTriggerJob.name,
-        {
+      try {
+        await this.messageQueueService.add<RunAgentTriggerJobData>(
+          RunAgentTriggerJob.name,
+          {
+            workspaceId,
+            agentId: flatAgent.id,
+            triggerId: trigger.id,
+            payload: { type: 'APP_EVENT', occurrence },
+          },
+          {
+            id: runId,
+            doNotCheckDuplicatesBasedOnPrefix: true,
+            workspaceId,
+            applicationUniversalIdentifier:
+              flatAgent.applicationUniversalIdentifier,
+          },
+        );
+      } catch (error) {
+        await this.agentTriggerThrottlerService.refundRuns({
           workspaceId,
           agentId: flatAgent.id,
-          triggerId: trigger.id,
-          payload: { type: 'APP_EVENT', occurrence },
-        },
-        {
-          id: `appEvent.${occurrence.id}.${flatAgent.id}.${trigger.id}`,
-          doNotCheckDuplicatesBasedOnPrefix: true,
-          workspaceId,
-          applicationUniversalIdentifier:
-            flatAgent.applicationUniversalIdentifier,
-        },
-      );
+          runCount: 1,
+        });
+        await this.cacheStorage.del(claimKey);
+
+        throw error;
+      }
     }
   }
 }

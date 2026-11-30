@@ -7,6 +7,7 @@ import {
   ThrottlerException,
   ThrottlerExceptionCode,
 } from 'src/engine/core-modules/throttler/throttler.exception';
+import { REFUND_TOKEN_BUCKET_SCRIPT } from 'src/engine/core-modules/throttler/constants/refund-token-bucket-script.constant';
 import { TOKEN_BUCKET_THROTTLE_KEY_PREFIX } from 'src/engine/core-modules/throttler/constants/token-bucket-throttle-key-prefix.constant';
 import {
   TOKEN_BUCKETS_ALLOW_PARTIAL_ARG,
@@ -111,5 +112,17 @@ export class ThrottlerService {
     });
 
     return admittedCount;
+  }
+
+  async tokenBucketRefund(
+    key: string,
+    tokensToRefund: number,
+    maxTokens: number,
+  ): Promise<void> {
+    await this.cacheStorage.runScript({
+      script: REFUND_TOKEN_BUCKET_SCRIPT,
+      keys: [`${TOKEN_BUCKET_THROTTLE_KEY_PREFIX}:${key}`],
+      args: [String(tokensToRefund), String(maxTokens)],
+    });
   }
 }
