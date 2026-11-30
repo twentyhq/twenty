@@ -65,7 +65,11 @@ export const parseTelegramUpdate = (
   }
 
   const sender = { chatId: message.chat.id, user: message.from };
-  const text = (message.text ?? message.caption)?.trim() ?? '';
+  const attachment = getTelegramInboundAttachment(message);
+  const text =
+    (
+      message.text ?? (isDefined(attachment) ? message.caption : undefined)
+    )?.trim() ?? '';
   const token = START_WITH_TOKEN_PATTERN.exec(text)?.[1];
 
   if (isDefined(token)) {
@@ -81,6 +85,6 @@ export const parseTelegramUpdate = (
     ...sender,
     messageId: message.message_id,
     text,
-    attachment: getTelegramInboundAttachment(message),
+    attachment,
   };
 };

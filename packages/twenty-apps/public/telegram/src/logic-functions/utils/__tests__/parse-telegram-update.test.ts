@@ -128,6 +128,19 @@ describe('parseTelegramUpdate', () => {
     });
   });
 
+  it('ignores the caption of media it cannot read', () => {
+    expect(
+      parseTelegramUpdate({
+        message: {
+          message_id: 9,
+          chat: PRIVATE_CHAT,
+          from: USER,
+          caption: 'What does he say?',
+        },
+      }),
+    ).toMatchObject({ kind: 'MESSAGE', text: '', attachment: undefined });
+  });
+
   it('reads a user blocking the bot', () => {
     expect(
       parseTelegramUpdate({
