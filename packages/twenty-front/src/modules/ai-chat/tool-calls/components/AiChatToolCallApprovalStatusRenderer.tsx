@@ -6,7 +6,6 @@ import {
   type ProposeToolCallToolStatus,
 } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
-import { getWorkspaceMemberNameOrEmail } from 'twenty-shared/workspace';
 import { IconAlertTriangle, IconMail, IconTool } from 'twenty-ui/icon';
 import { themeCssVariables } from 'twenty-ui/theme';
 
@@ -19,6 +18,7 @@ import { StyledAiChatAskStatusDetail } from '@/ai-chat/tool-calls/components/Sty
 import { useIsAiChatToolCallAskedInComposer } from '@/ai-chat/tool-calls/hooks/useIsAiChatToolCallAskedInComposer';
 import { TextWithChatReferences } from '@/ai-chat/message-content/components/TextWithChatReferences';
 import { getChatReferencePlainText } from '@/ai-chat/message-content/utils/getChatReferencePlainText';
+import { getAiChatSenderLabel } from '@/ai-chat/utils/getAiChatSenderLabel';
 import { getToolIcon } from '@/ai/utils/getToolIcon';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
@@ -94,15 +94,18 @@ export const AiChatToolCallApprovalStatusRenderer = ({
     );
   }
 
-  const { status, proposal } = result;
-  const decider = currentWorkspaceMembers.find(
-    (member) => member.id === result.decidedByWorkspaceMemberId,
-  );
-  const teammateDeciderName =
-    isDefined(decider) && decider.id !== currentWorkspaceMember?.id
-      ? getWorkspaceMemberNameOrEmail(decider)
-      : undefined;
-  const isDecidedByTeammate = isNonEmptyString(teammateDeciderName);
+  const { status, proposal, decidedByWorkspaceMemberId } = result;
+  const isDecidedByTeammate =
+    isDefined(decidedByWorkspaceMemberId) &&
+    decidedByWorkspaceMemberId !== currentWorkspaceMember?.id;
+  const teammateDeciderName = isDecidedByTeammate
+    ? getAiChatSenderLabel({
+        sender: currentWorkspaceMembers.find(
+          (member) => member.id === decidedByWorkspaceMemberId,
+        ),
+        isCurrentWorkspaceMember: false,
+      })
+    : undefined;
 
   if (isDecidedApprovalStatus(status)) {
     const hasFailed = IS_FAILURE_BY_DECIDED_APPROVAL_STATUS[status];

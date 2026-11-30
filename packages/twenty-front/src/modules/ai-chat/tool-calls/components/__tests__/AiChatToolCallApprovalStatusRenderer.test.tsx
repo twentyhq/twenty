@@ -123,6 +123,17 @@ describe('AiChatToolCallApprovalStatusRenderer', () => {
     expect(screen.getByText('Rejected')).toBeInTheDocument();
   });
 
+  it('names a decider who left the workspace as a former member', () => {
+    setTeammateJulia();
+
+    renderDecidedStatus({
+      status: 'rejected',
+      decidedByWorkspaceMemberId: 'member-gone',
+    });
+
+    expect(screen.getByText('Rejected by Former member')).toBeInTheDocument();
+  });
+
   it('explains why a call could not be proposed', () => {
     renderStatus({
       state: 'output-available',

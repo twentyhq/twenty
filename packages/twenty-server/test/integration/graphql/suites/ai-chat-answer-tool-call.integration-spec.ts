@@ -134,13 +134,16 @@ describe('Answering a chat tool call', () => {
       )
     )[0].pendingQuestionMessageId;
 
-  const readToolCallStatus = async (toolCallId: string) =>
+  const readToolCallResult = async (toolCallId: string) =>
     (
       await global.testDataSource.query(
         `SELECT "toolOutput" FROM "${schema}"."agentMessagePart" WHERE "toolCallId" = $1`,
         [toolCallId],
       )
-    )[0]?.toolOutput?.result?.status;
+    )[0]?.toolOutput?.result;
+
+  const readToolCallStatus = async (toolCallId: string) =>
+    (await readToolCallResult(toolCallId))?.status;
 
   const markAsMentioned = async () => {
     const inboxDeliveryService = getInboxDeliveryService();
@@ -372,6 +375,21 @@ describe('Answering a chat tool call', () => {
     expect(participant.lastMentionedAt!.getTime()).toBeGreaterThan(
       participant.mentionsResolvedAt!.getTime(),
     );
+  });
+
+  it('records the member who decided on a proposed call', async () => {
+    await pauseOnProposal('call-decided');
+
+    const response = await answerToolCall({
+      toolCall: { threadId, toolCallId: 'call-decided' },
+      response: { decision: 'reject' },
+    });
+
+    expect(response.body.errors).toBeUndefined();
+    expect(await readToolCallResult('call-decided')).toMatchObject({
+      status: 'rejected',
+      decidedByWorkspaceMemberId: workspaceMemberId,
+    });
   });
 
   it('answers the questions of a step in any order', async () => {

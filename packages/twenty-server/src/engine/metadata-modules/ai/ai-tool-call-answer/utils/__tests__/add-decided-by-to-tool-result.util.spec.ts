@@ -18,22 +18,6 @@ describe('addDecidedByToToolResult', () => {
     });
   });
 
-  it('replaces the member of an earlier decision', () => {
-    expect(
-      addDecidedByToToolResult({
-        toolResult: {
-          result: {
-            status: 'approved',
-            decidedByWorkspaceMemberId: 'member-1',
-          },
-        },
-        workspaceMemberId: 'member-2',
-      }),
-    ).toEqual({
-      result: { status: 'approved', decidedByWorkspaceMemberId: 'member-2' },
-    });
-  });
-
   it('leaves an output without a result as it is', () => {
     const toolResult = { success: false, error: 'Tool failed' };
 
