@@ -5,6 +5,7 @@ import { CURRENT_WORKSPACE_MEMBER_SELECTABLE_ITEM_ID } from '@/object-record/obj
 import { type PartialWorkspaceMember } from '@/settings/roles/types/RoleWithPartialMembers';
 import { buildValidationRuleFieldDescriptors } from '@/validation-rules/utils/buildValidationRuleFieldDescriptors';
 import { t } from '@lingui/core/macro';
+import { type ExpressionFieldNode } from 'twenty-shared/expression';
 import {
   FieldMetadataType,
   StandardObjectNameSingular,
@@ -62,12 +63,20 @@ export const getConditionalAvailabilityRecordFilterFields = ({
         return [];
       }
 
+      const field: ExpressionFieldNode = {
+        type: 'FIELD',
+        record: 'currentRecord',
+        fieldUniversalIdentifier: fieldDescriptor.universalIdentifier,
+      };
+
       const filterField = {
         key: fieldDescriptor.universalIdentifier,
         variable: 'currentRecord' as const,
+        field,
         sectionLabel: objectMetadataItem.labelSingular,
         label: fieldMetadataItem.label,
         Icon: getIcon(fieldMetadataItem.icon),
+        options: [],
       };
 
       switch (fieldMetadataItem.type) {
@@ -75,11 +84,6 @@ export const getConditionalAvailabilityRecordFilterFields = ({
           return [
             {
               ...filterField,
-              field: {
-                type: 'FIELD',
-                record: 'currentRecord',
-                fieldUniversalIdentifier: fieldDescriptor.universalIdentifier,
-              },
               options: (fieldMetadataItem.options ?? []).map((option) => ({
                 value: option.value,
                 label: option.label,
@@ -117,6 +121,19 @@ export const getConditionalAvailabilityRecordFilterFields = ({
             },
           ];
         }
+        case FieldMetadataType.TEXT:
+        case FieldMetadataType.NUMBER:
+        case FieldMetadataType.BOOLEAN:
+        case FieldMetadataType.DATE:
+          return [{ ...filterField, fieldType: fieldMetadataItem.type }];
+        case FieldMetadataType.CURRENCY:
+          return [
+            {
+              ...filterField,
+              field: { ...field, subFieldName: 'amountMicros' },
+              fieldType: fieldMetadataItem.type,
+            },
+          ];
         default:
           return [];
       }
