@@ -231,6 +231,21 @@ describe('Query-time formula fields in events', () => {
         recordAfter: expect.objectContaining({ total: 12 }),
       },
     ]);
+
+    publishSpy.mockClear();
+
+    // Leaves the filter: the query still hears of it, or it would keep showing the record
+    await runGraphqlOperation(
+      `mutation { updateEventFormulaGadget(id: "${createEventFormulaGadget.id}", data: { quantity: 1 }) { id } }`,
+    );
+
+    expect(await waitForPublishedGadgetEvent(publishSpy)).toEqual([
+      {
+        queryIds: [EXPENSIVE_GADGETS_QUERY_ID],
+        action: 'updated',
+        recordAfter: expect.objectContaining({ total: 3 }),
+      },
+    ]);
   });
 
   it('should give a workflow triggered by a write the formula of the written record', async () => {

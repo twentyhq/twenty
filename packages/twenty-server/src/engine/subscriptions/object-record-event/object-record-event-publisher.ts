@@ -21,6 +21,8 @@ import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/typ
 import { type FlatFieldMetadataOptionMaps } from 'src/engine/metadata-modules/flat-field-metadata-option/types/flat-field-metadata-option-maps.type';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
+import { findQueryTimeFormulaFieldNames } from 'src/engine/metadata-modules/formula-field/utils/find-query-time-formula-field-names.util';
+import { doesRecordFilterReadFieldNames } from 'src/engine/subscriptions/utils/does-record-filter-read-field-names.util';
 import { addQueryTimeFormulaValuesToEvents } from 'src/engine/metadata-modules/formula-field/utils/add-query-time-formula-values-to-events.util';
 import { RecordEventPermissionsReadService } from 'src/engine/permissions/record-event-permissions-read.service';
 import { EventStreamService } from 'src/engine/subscriptions/event-stream.service';
@@ -187,19 +189,27 @@ export class ObjectRecordEventPublisher {
         authContext: permissionsAuthContext,
         eventBatch: workspaceEventBatch,
       });
-    const subscriberWorkspaceAuthContext = this.findSubscriberAuthContext({
-      subscriberAuthContexts,
-      workspaceId: workspaceEventBatch.workspaceId,
-      userWorkspaceId,
-      applicationId: subscriberAuthContext.applicationId,
+    const findSubscriberWorkspaceAuthContext = () =>
+      this.findSubscriberAuthContext({
+        subscriberAuthContexts,
+        workspaceId: workspaceEventBatch.workspaceId,
+        userWorkspaceId,
+        applicationId: subscriberAuthContext.applicationId,
+      });
+    const queryTimeFormulaFieldNames = findQueryTimeFormulaFieldNames({
+      flatObjectMetadata: workspaceEventBatch.objectMetadata,
+      flatFieldMetadataMaps: permissionsContext.flatFieldMetadataMaps,
     });
     // Before matching, so a query filtering on a formula sees its value
-    const deliveredEvents = await this.addQueryTimeFormulaValuesAsSubscriber({
-      events: readableEvents,
-      objectMetadata: workspaceEventBatch.objectMetadata,
-      permissionsContext,
-      subscriberAuthContext: subscriberWorkspaceAuthContext,
-    });
+    const deliveredEvents =
+      queryTimeFormulaFieldNames.length > 0 && readableEvents.length > 0
+        ? await this.addQueryTimeFormulaValuesAsSubscriber({
+            events: readableEvents,
+            objectMetadata: workspaceEventBatch.objectMetadata,
+            permissionsContext,
+            subscriberAuthContext: findSubscriberWorkspaceAuthContext(),
+          })
+        : readableEvents;
 
     for (const event of deliveredEvents) {
       const { action } = parseEventNameOrThrow(workspaceEventBatch.name);
@@ -215,6 +225,7 @@ export class ObjectRecordEventPublisher {
         event: filteredEvent,
         objectMetadata: workspaceEventBatch.objectMetadata,
         permissionsContext,
+        queryTimeFormulaFieldNames,
       });
 
       if (matchedQueryIds.length === 0) {
@@ -235,7 +246,7 @@ export class ObjectRecordEventPublisher {
             (matchedEvent) => matchedEvent.objectRecordEvent,
           ),
           workspaceId: workspaceEventBatch.workspaceId,
-          subscriberAuthContext: subscriberWorkspaceAuthContext,
+          subscriberAuthContext: findSubscriberWorkspaceAuthContext(),
           permissionsAuthContext,
         });
       } catch (error) {
@@ -465,11 +476,13 @@ export class ObjectRecordEventPublisher {
     event,
     objectMetadata,
     permissionsContext,
+    queryTimeFormulaFieldNames,
   }: {
     queries: Record<string, RecordOrMetadataGqlOperationSignature>;
     event: ObjectRecordSubscriptionEvent;
     objectMetadata: FlatObjectMetadata;
     permissionsContext: StreamPermissionsContext;
+    queryTimeFormulaFieldNames: string[];
   }): string[] {
     const matchedQueryIds: string[] = [];
 
@@ -484,6 +497,7 @@ export class ObjectRecordEventPublisher {
           event,
           objectMetadata,
           permissionsContext,
+          queryTimeFormulaFieldNames,
         })
       ) {
         matchedQueryIds.push(queryId);
@@ -498,11 +512,13 @@ export class ObjectRecordEventPublisher {
     event,
     objectMetadata,
     permissionsContext,
+    queryTimeFormulaFieldNames,
   }: {
     operationSignature: RecordGqlOperationSignature;
     event: ObjectRecordSubscriptionEvent;
     objectMetadata: FlatObjectMetadata;
     permissionsContext: StreamPermissionsContext;
+    queryTimeFormulaFieldNames: string[];
   }): boolean {
     if (operationSignature.objectNameSingular !== event.objectNameSingular) {
       return false;
@@ -534,16 +550,25 @@ export class ObjectRecordEventPublisher {
         ? [properties?.after, properties?.before].filter(isDefined)
         : [deliveredRecord];
 
-    return candidateRecords.some((record) =>
-      isRecordMatchingFilter({
-        record,
-        filter: queryFilter,
-        flatObjectMetadata: objectMetadata,
-        flatFieldMetadataMaps: permissionsContext.flatFieldMetadataMaps,
-        flatFieldMetadataOptionMaps:
-          permissionsContext.flatFieldMetadataOptionMaps,
-        shouldIgnoreSoftDeleteDefaultFilter,
-      }),
+    // Only the record after the write carries query-time formulas: whether another one matched a filter
+    // reading them is unknown, so the event is delivered and a record that left the filter is not kept
+    const isFilteringOnQueryTimeFormula = doesRecordFilterReadFieldNames({
+      filter: queryFilter,
+      fieldNames: queryTimeFormulaFieldNames,
+    });
+
+    return candidateRecords.some(
+      (record) =>
+        (isFilteringOnQueryTimeFormula && record !== properties?.after) ||
+        isRecordMatchingFilter({
+          record,
+          filter: queryFilter,
+          flatObjectMetadata: objectMetadata,
+          flatFieldMetadataMaps: permissionsContext.flatFieldMetadataMaps,
+          flatFieldMetadataOptionMaps:
+            permissionsContext.flatFieldMetadataOptionMaps,
+          shouldIgnoreSoftDeleteDefaultFilter,
+        }),
     );
   }
 

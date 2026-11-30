@@ -1,17 +1,13 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { type ObjectRecordEvent } from 'twenty-shared/database-events';
 import { type ObjectRecord } from 'twenty-shared/types';
-import {
-  isDefined,
-  isNonEmptyArray,
-  isQueryTimeFormulaFieldMetadata,
-} from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { In } from 'typeorm';
 
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { type OrmFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/orm-flat-field-metadata.type';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
-import { getFlatFieldsFromFlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/utils/get-flat-fields-for-flat-object-metadata.util';
+import { findQueryTimeFormulaFieldNames } from 'src/engine/metadata-modules/formula-field/utils/find-query-time-formula-field-names.util';
 import { type WorkspaceRepository } from 'src/engine/twenty-orm/repository/workspace-repository';
 
 const findRecordAfter = (event: ObjectRecordEvent): ObjectRecord | undefined =>
@@ -34,12 +30,10 @@ export const addQueryTimeFormulaValuesToEvents = async <
   flatObjectMetadata: FlatObjectMetadata;
   flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>;
 }): Promise<TEvent[]> => {
-  const queryTimeFormulaFieldNames = getFlatFieldsFromFlatObjectMetadata(
+  const queryTimeFormulaFieldNames = findQueryTimeFormulaFieldNames({
     flatObjectMetadata,
     flatFieldMetadataMaps,
-  )
-    .filter(isQueryTimeFormulaFieldMetadata)
-    .map(({ name }) => name);
+  });
   const recordIds = events
     .map((event) => findRecordAfter(event)?.id)
     .filter(isNonEmptyString);
