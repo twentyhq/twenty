@@ -271,6 +271,7 @@ export {
   IconLanguage,
   IconLayersLinked,
   IconLayout,
+  IconLayoutColumns,
   IconLayoutDashboard,
   IconLayoutGrid,
   IconLayoutGridAdd,
