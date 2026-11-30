@@ -8,7 +8,7 @@ import { type CallRecordingMeetingCardInput } from 'src/logic-functions/types/ca
 import { type InboxMessage } from 'src/logic-functions/types/inbox-message.type';
 import { formatUtcDateTime } from 'src/logic-functions/utils/format-utc-date-time.util';
 
-const FOLLOW_UP_QUESTION: NonNullable<InboxMessage['toolCall']> = {
+const FOLLOW_UP_QUESTION: NonNullable<InboxMessage['toolCalls']>[number] = {
   toolName: 'ask_question',
   input: {
     header: 'Follow-up',
@@ -51,12 +51,14 @@ export const buildCallRecordingRecapMessages = ({
     text: isDefined(formattedStartDateTime)
       ? `Your call on ${formattedStartDateTime} was recorded.`
       : 'Your call was recorded.',
-    toolCall: {
-      logicFunctionUniversalIdentifier:
-        SHOW_CALL_RECORDING_MEETING_CARD_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
-      input: meetingCardInput,
-      output: meetingCardInput,
-    },
+    toolCalls: [
+      {
+        logicFunctionUniversalIdentifier:
+          SHOW_CALL_RECORDING_MEETING_CARD_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
+        input: meetingCardInput,
+        output: meetingCardInput,
+      },
+    ],
   };
 
   const gist = extractCallRecordingSummaryGist(summaryMarkdown);
@@ -80,7 +82,7 @@ export const buildCallRecordingRecapMessages = ({
       ]
         .filter(isDefined)
         .join('\n\n'),
-      ...(isDefined(actionItems) ? { toolCall: FOLLOW_UP_QUESTION } : {}),
+      ...(isDefined(actionItems) ? { toolCalls: [FOLLOW_UP_QUESTION] } : {}),
     },
   ];
 };
