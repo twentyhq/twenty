@@ -5,4 +5,7 @@ export type SettingsSearchRouteMetadata = {
   title: MessageDescriptor;
   keywords?: MessageDescriptor[];
   isHiddenWhenBillingDisabled?: boolean;
-} & ({ section: MessageDescriptor } | { parentPath: SettingsPath });
+} & (
+  | { section: MessageDescriptor; parentPath?: never }
+  | { parentPath: SettingsPath }
+);
