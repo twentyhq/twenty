@@ -308,6 +308,8 @@ export const DOCUMENTATION_PATHS = {
     '/user-guide/data-migration/capabilities/import-relations',
   USER_GUIDE_DATA_MIGRATION_CAPABILITIES_UNIQUENESS_CONSTRAINTS:
     '/user-guide/data-migration/capabilities/uniqueness-constraints',
+  USER_GUIDE_DATA_MIGRATION_HOW_TOS_EXPORT_FAQ:
+    '/user-guide/data-migration/how-tos/export-faq',
   USER_GUIDE_DATA_MIGRATION_HOW_TOS_EXPORT_YOUR_DATA:
     '/user-guide/data-migration/how-tos/export-your-data',
   USER_GUIDE_DATA_MIGRATION_HOW_TOS_FIX_IMPORT_ERRORS:
@@ -418,6 +420,7 @@ export const DOCUMENTATION_PATHS = {
     '/user-guide/views-pipelines/how-tos/show-expected-amount-in-pipeline',
   USER_GUIDE_VIEWS_PIPELINES_HOW_TOS_TRACK_TIME_IN_STAGE:
     '/user-guide/views-pipelines/how-tos/track-time-in-stage',
+  USER_GUIDE_VIEWS_PIPELINES_OVERVIEW: '/user-guide/views-pipelines/overview',
   USER_GUIDE_WORKFLOWS_CAPABILITIES_SEND_EMAILS_FROM_WORKFLOWS:
     '/user-guide/workflows/capabilities/send-emails-from-workflows',
   USER_GUIDE_WORKFLOWS_CAPABILITIES_USE_BRANCHES_IN_WORKFLOWS:

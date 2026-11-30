@@ -94,6 +94,7 @@
                 "user-guide/data-migration/how-tos/update-existing-records-via-import",
                 "user-guide/data-migration/how-tos/fix-import-errors",
                 "user-guide/data-migration/how-tos/export-your-data",
+                "user-guide/data-migration/how-tos/export-faq",
                 "user-guide/data-migration/how-tos/import-data-via-api",
                 "user-guide/data-migration/how-tos/migrating-from-other-crms",
                 "user-guide/data-migration/how-tos/migrating-from-self-hosted-to-cloud"
@@ -258,6 +259,7 @@
                   "key": "layoutViews",
                   "label": "Views",
                   "pages": [
+                    "user-guide/views-pipelines/overview",
                     "user-guide/views-pipelines/capabilities/table-views",
                     "user-guide/views-pipelines/capabilities/kanban-views",
                     "user-guide/views-pipelines/capabilities/calendar-view",
