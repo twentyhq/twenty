@@ -26,7 +26,7 @@ Only replying from a shared inbox, not sending campaigns? You can skip the unsub
 Before you start, make sure you have:
 
 - **Access to your DNS provider**: the company where you manage your domain records, such as Cloudflare, GoDaddy, or Namecheap. This is not always the company you bought the domain from.
-- **The Workspace settings permission** in Twenty.
+- **The Workspace permission** on your role in Twenty.
 
 ## Part 1: Create the address in Twenty
 
@@ -149,8 +149,8 @@ The **DMARC policy** row always shows **Not set**. That is expected: Twenty sugg
 </Accordion>
 
 <Accordion title="The domain shows Failed">
-  Twenty stops checking a failed domain. Fix the records, then click **Check
-  verification**.
+  Fix the records, then click **Check verification** to check right away.
+  Twenty also retries failed domains every hour.
 </Accordion>
 
 <Accordion title="The domain shows Temporary Failure">
