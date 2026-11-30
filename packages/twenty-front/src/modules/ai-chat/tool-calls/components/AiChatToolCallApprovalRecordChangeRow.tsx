@@ -87,10 +87,11 @@ const focusFirstFocusableElement = (container: HTMLElement | null) =>
 type AiChatToolCallApprovalRecordChangeRowProps = {
   toolCallId: string;
   objectNameSingular: string;
-  previousRecordId?: string;
   fieldName: string;
   fieldDefinition?: FieldDefinition<FieldMetadata>;
   value: unknown;
+  previousRecordId?: string;
+  previousValue?: unknown;
   readonly: boolean;
   onChange?: (fieldName: string, value: JsonValue) => void;
 };
@@ -98,10 +99,11 @@ type AiChatToolCallApprovalRecordChangeRowProps = {
 export const AiChatToolCallApprovalRecordChangeRow = ({
   toolCallId,
   objectNameSingular,
-  previousRecordId,
   fieldName,
   fieldDefinition,
   value,
+  previousRecordId,
+  previousValue,
   readonly,
   onChange,
 }: AiChatToolCallApprovalRecordChangeRowProps) => {
@@ -136,18 +138,24 @@ export const AiChatToolCallApprovalRecordChangeRow = ({
 
   const stopEditing = () => setEditingState('edited');
 
-  const renderValue = () => {
-    if (!isDefined(value)) {
+  const renderFieldValue = ({
+    fieldValue,
+    valueRecordId,
+  }: {
+    fieldValue: unknown;
+    valueRecordId: string;
+  }) => {
+    if (!isDefined(fieldValue)) {
       return <StyledPlaceholder>{t`Empty`}</StyledPlaceholder>;
     }
 
-    if (isFieldRelationManyToOne(fieldDefinition) && isString(value)) {
+    if (isFieldRelationManyToOne(fieldDefinition) && isString(fieldValue)) {
       return (
         <AiChatToolCallApprovalRecord
           objectNameSingular={
             fieldDefinition.metadata.relationObjectMetadataNameSingular
           }
-          recordId={value}
+          recordId={fieldValue}
         />
       );
     }
@@ -155,7 +163,7 @@ export const AiChatToolCallApprovalRecordChangeRow = ({
     return (
       <AiChatToolCallApprovalFieldDisplay
         objectNameSingular={objectNameSingular}
-        recordId={toolCallId}
+        recordId={valueRecordId}
         fieldDefinition={fieldDefinition}
       />
     );
@@ -220,15 +228,17 @@ export const AiChatToolCallApprovalRecordChangeRow = ({
       <StyledValue>
         <AiChatApprovalChangedValue
           previousValue={
-            isDefined(previousRecordId) ? (
-              <AiChatToolCallApprovalFieldDisplay
-                objectNameSingular={objectNameSingular}
-                recordId={previousRecordId}
-                fieldDefinition={fieldDefinition}
-              />
-            ) : undefined
+            isDefined(previousRecordId)
+              ? renderFieldValue({
+                  fieldValue: previousValue,
+                  valueRecordId: previousRecordId,
+                })
+              : undefined
           }
-          value={renderValue()}
+          value={renderFieldValue({
+            fieldValue: value,
+            valueRecordId: toolCallId,
+          })}
         />
       </StyledValue>
       {isEditable && (

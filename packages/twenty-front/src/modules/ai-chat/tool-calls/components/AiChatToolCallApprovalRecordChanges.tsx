@@ -6,11 +6,7 @@ import { type JsonValue } from 'type-fest';
 import { AiChatToolCallApprovalRecordChangeRow } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow';
 import { useToolCallApprovalFieldDefinitions } from '@/ai-chat/tool-calls/hooks/useToolCallApprovalFieldDefinitions';
 import { getProposedRecordFieldValue } from '@/ai-chat/tool-calls/utils/getProposedRecordFieldValue';
-import { useGenerateDepthRecordGqlFieldsFromObject } from '@/object-record/graphql/record-gql-fields/hooks/useGenerateDepthRecordGqlFieldsFromObject';
-import { useFindOneRecord } from '@/object-record/hooks/useFindOneRecord';
 import { UpsertRecordsInStoreEffect } from '@/object-record/record-store/components/UpsertRecordsInStoreEffect';
-import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
-import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 
 const StyledRows = styled.div`
   display: flex;
@@ -21,8 +17,8 @@ const StyledRows = styled.div`
 type AiChatToolCallApprovalRecordChangesProps = {
   toolCallId: string;
   objectNameSingular: string;
-  recordId: string;
   values: Record<string, unknown>;
+  currentValues?: Record<string, unknown>;
   readonly: boolean;
   onChange?: (fieldName: string, value: JsonValue) => void;
 };
@@ -30,26 +26,17 @@ type AiChatToolCallApprovalRecordChangesProps = {
 export const AiChatToolCallApprovalRecordChanges = ({
   toolCallId,
   objectNameSingular,
-  recordId,
   values,
+  currentValues,
   readonly,
   onChange,
 }: AiChatToolCallApprovalRecordChangesProps) => {
   const { fieldDefinitionsByArgumentName } =
     useToolCallApprovalFieldDefinitions(objectNameSingular);
 
-  // relation fields show the related record as their old value, which needs depth 1
-  const { recordGqlFields } = useGenerateDepthRecordGqlFieldsFromObject({
-    objectNameSingular,
-    depth: 1,
-  });
-  const { record: currentRecord } = useFindOneRecord({
-    objectNameSingular,
-    objectRecordId: recordId,
-    recordGqlFields,
-  });
-
-  const recordStore = useAtomFamilyStateValue(recordStoreFamilyState, recordId);
+  const recordTypename = capitalize(objectNameSingular);
+  // kept apart from the live record, which this proposal-time snapshot must not overwrite
+  const currentValuesRecordId = `${toolCallId}-current`;
 
   const changedFieldNames = Object.keys(values).filter(
     (fieldName) => fieldName !== 'id',
@@ -61,7 +48,7 @@ export const AiChatToolCallApprovalRecordChanges = ({
       getProposedRecordFieldValue({
         fieldDefinition: fieldDefinitionsByArgumentName.get(fieldName),
         proposedValue: values[fieldName],
-        currentValue: recordStore?.[fieldName],
+        currentValue: currentValues?.[fieldName],
       }),
     ]),
   );
@@ -70,12 +57,16 @@ export const AiChatToolCallApprovalRecordChanges = ({
     <StyledRows>
       <UpsertRecordsInStoreEffect
         records={[
-          ...(isDefined(currentRecord) ? [currentRecord] : []),
-          {
-            ...proposedValues,
-            id: toolCallId,
-            __typename: capitalize(objectNameSingular),
-          },
+          { ...proposedValues, id: toolCallId, __typename: recordTypename },
+          ...(isDefined(currentValues)
+            ? [
+                {
+                  ...currentValues,
+                  id: currentValuesRecordId,
+                  __typename: recordTypename,
+                },
+              ]
+            : []),
         ]}
       />
       {changedFieldNames.map((fieldName) => (
@@ -83,10 +74,15 @@ export const AiChatToolCallApprovalRecordChanges = ({
           key={fieldName}
           toolCallId={toolCallId}
           objectNameSingular={objectNameSingular}
-          previousRecordId={recordId}
           fieldName={fieldName}
           fieldDefinition={fieldDefinitionsByArgumentName.get(fieldName)}
           value={proposedValues[fieldName]}
+          previousRecordId={
+            isDefined(currentValues) && fieldName in currentValues
+              ? currentValuesRecordId
+              : undefined
+          }
+          previousValue={currentValues?.[fieldName]}
           readonly={readonly}
           onChange={onChange}
         />

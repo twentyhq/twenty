@@ -135,8 +135,8 @@ export const AiChatToolCallApprovalArgumentsCard = ({
         <AiChatToolCallApprovalRecordChanges
           toolCallId={toolCallId}
           objectNameSingular={objectNameSingular}
-          recordId={recordId}
           values={toolArguments ?? proposal.arguments}
+          currentValues={proposal.currentValues}
           readonly={isAnswering}
           onChange={handleRecordFieldChange}
         />
