@@ -219,7 +219,7 @@ export const SettingsDataModelObjectAboutForm = ({
               value={value}
               onChange={(value) => {
                 onChange(capitalize(value));
-                if (isLabelSyncedWithName === true) {
+                if (isLabelSyncedWithName) {
                   fillNamesFromLabels(labelSingular, capitalize(value));
                 }
               }}
@@ -287,7 +287,7 @@ export const SettingsDataModelObjectAboutForm = ({
                 </Card.Root>
               )}
             />
-            <Collapsible.Root open={isLabelSyncedWithName === false}>
+            <Collapsible.Root open={!isLabelSyncedWithName}>
               <Collapsible.Panel dimension="height" containAnimation={false}>
                 <StyledApiNameInputsContainer>
                   {[
