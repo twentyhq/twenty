@@ -30,6 +30,6 @@
 - **Group chats need a contact.** A group is imported once at least one member is already a Person in Twenty.
 - **A group conversation shows on every member.** Each message of a group is linked to all its members whose number is known, so the conversation appears on the record of each of them. When contact auto-creation applies, a Person is created for every one of those members; a member WhatsApp only knows by their number is named after that number. Members of groups imported earlier are linked the next time the history is imported.
 - **Keep your phone online.** WhatsApp unlinks devices of a phone that stays offline for too long; the connection then asks to be reconnected with a new QR code.
-- **Settings are per member.** Import, visibility, contact auto-creation and read status live in **Settings → App preferences → WhatsApp → Sync** and apply to your own connection.
+- **Settings are per member.** Import, visibility and contact auto-creation live in **Settings → App preferences → WhatsApp → Sync** and apply to your own connection.
 
 Self-hosting or developing the app? See [SETUP.md](./SETUP.md).
