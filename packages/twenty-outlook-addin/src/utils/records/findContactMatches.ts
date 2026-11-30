@@ -1,3 +1,4 @@
+import { isNonEmptyArray } from '@sniptt/guards';
 import {
   FIND_COMPANIES_BY_DOMAIN_QUERY,
   FIND_PEOPLE_BY_EMAIL_QUERY,
@@ -10,6 +11,7 @@ import { fetchObjectMetadata } from '../metadata/fetchObjectMetadata';
 import { requestGraphql } from '../requestGraphql';
 import { requireFreshSession } from '../requireFreshSession';
 import { findObjectMetadata } from './findObjectMetadata';
+import { escapeLikePattern } from './escapeLikePattern';
 import { getCompanyDomain } from './getCompanyDomain';
 import { hasEmailAddress } from './hasEmailAddress';
 import { hasWebsiteDomain } from './hasWebsiteDomain';
@@ -53,29 +55,36 @@ export const findContactMatches = async (
   const objectMetadataItems = await fetchObjectMetadata();
   const domain = getCompanyDomain(emailAddress);
 
-  const [people, companies] = await Promise.all([
-    queryRecords({
-      query: FIND_PEOPLE_BY_EMAIL_QUERY,
-      connectionName: 'people',
-      objectMetadata: findObjectMetadata(objectMetadataItems, 'person'),
-      isMatch: (record) => hasEmailAddress(record, emailAddress),
-      filter: {
-        or: [
-          { emails: { primaryEmail: { ilike: emailAddress } } },
-          { emails: { additionalEmails: { ilike: `%${emailAddress}%` } } },
-        ],
+  const escapedAddress = escapeLikePattern(emailAddress);
+  const people = await queryRecords({
+    query: FIND_PEOPLE_BY_EMAIL_QUERY,
+    connectionName: 'people',
+    objectMetadata: findObjectMetadata(objectMetadataItems, 'person'),
+    isMatch: (record) => hasEmailAddress(record, emailAddress),
+    filter: {
+      or: [
+        { emails: { primaryEmail: { ilike: escapedAddress } } },
+        { emails: { additionalEmails: { ilike: `%${escapedAddress}%` } } },
+      ],
+    },
+  });
+
+  // The company is only a fallback, so a role that cannot read companies still finds people
+  if (isNonEmptyArray(people) || !isDefined(domain)) {
+    return { people, companies: [] };
+  }
+
+  const companies = await queryRecords({
+    query: FIND_COMPANIES_BY_DOMAIN_QUERY,
+    connectionName: 'companies',
+    objectMetadata: findObjectMetadata(objectMetadataItems, 'company'),
+    isMatch: (record) => hasWebsiteDomain(record, domain),
+    filter: {
+      domainName: {
+        primaryLinkUrl: { ilike: `%${escapeLikePattern(domain)}%` },
       },
-    }),
-    !isDefined(domain)
-      ? Promise.resolve([])
-      : queryRecords({
-          query: FIND_COMPANIES_BY_DOMAIN_QUERY,
-          connectionName: 'companies',
-          objectMetadata: findObjectMetadata(objectMetadataItems, 'company'),
-          isMatch: (record) => hasWebsiteDomain(record, domain),
-          filter: { domainName: { primaryLinkUrl: { ilike: `%${domain}%` } } },
-        }),
-  ]);
+    },
+  });
 
   return { people, companies };
 };

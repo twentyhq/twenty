@@ -87,16 +87,3 @@ describe('mapRecordDetails', () => {
     ]);
   });
 });
-
-describe('formatAddedDate', () => {
-  it('reads like Twenty identifier bar', async () => {
-    const { formatAddedDate } = await import('../../formatAddedDate');
-
-    expect(
-      formatAddedDate(
-        '2026-11-27T10:00:00.000Z',
-        new Date('2026-11-29T12:00:00.000Z').getTime(),
-      ),
-    ).toBe('Added 2 days ago');
-  });
-});

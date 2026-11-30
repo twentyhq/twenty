@@ -10,5 +10,5 @@ export type OpenEmail = {
   to: EmailContact[];
   cc: EmailContact[];
   receivedAt: string | null;
-  bodyExcerpt: string;
+  bodyExcerpt: string | null;
 };

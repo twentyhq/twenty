@@ -58,7 +58,7 @@ export const RecordPage = ({
           <span className="muted">
             {!isDefined(createdAt)
               ? summary.objectLabel
-              : `${summary.objectLabel} · ${formatAddedDate(createdAt)}`}
+              : `${summary.objectLabel} · ${formatAddedDate({ createdAt })}`}
           </span>
         </div>
       </header>

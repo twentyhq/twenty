@@ -3,6 +3,7 @@ import { Loader } from 'twenty-ui/primitives/feedback';
 
 import { useScrollIntoViewOnChange } from '../../hooks/useScrollIntoViewOnChange';
 import { i18n } from '../../shared/i18n';
+import { type PendingToolCallResponse } from '../../types/PendingToolCallResponse';
 import { ChatAssistantMessage } from './ChatAssistantMessage';
 import { ChatUserMessage } from './ChatUserMessage';
 
@@ -10,18 +11,18 @@ type ChatMessageListProps = {
   messages: ExtendedUIMessage[];
   liveMessageId: string | null;
   isWaitingForReply: boolean;
+  frontendUrl: string;
   isAnswerDisabled: boolean;
-  onApprove: (toolCallId: string) => void;
-  onReject: (toolCallId: string) => void;
+  onAnswer: (toolCallId: string, response: PendingToolCallResponse) => void;
 };
 
 export const ChatMessageList = ({
   messages,
   liveMessageId,
   isWaitingForReply,
+  frontendUrl,
   isAnswerDisabled,
-  onApprove,
-  onReject,
+  onAnswer,
 }: ChatMessageListProps) => {
   const endRef = useScrollIntoViewOnChange<HTMLDivElement>([
     messages,
@@ -38,9 +39,9 @@ export const ChatMessageList = ({
             key={message.id}
             message={message}
             isLive={message.id === liveMessageId}
+            frontendUrl={frontendUrl}
             isAnswerDisabled={isAnswerDisabled}
-            onApprove={onApprove}
-            onReject={onReject}
+            onAnswer={onAnswer}
           />
         ),
       )}

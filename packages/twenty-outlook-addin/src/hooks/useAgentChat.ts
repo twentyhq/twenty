@@ -3,7 +3,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   type AgentChatSubscriptionEvent,
   type ExtendedUIMessage,
-  type ToolCallApprovalResponse,
   isAgentChatTurnEndEvent,
 } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
@@ -11,6 +10,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { AGENT_CHAT_MODEL_ID } from '../constants/AGENT_CHAT_MODEL_ID';
 import { FIRST_EVENT_TIMEOUT_MS } from '../constants/FIRST_EVENT_TIMEOUT_MS';
 import { type AgentChatStatus } from '../types/AgentChatStatus';
+import { type PendingToolCallResponse } from '../types/PendingToolCallResponse';
 import { answerToolCall } from '../utils/agent-chat/answerToolCall';
 import { createChatThread } from '../utils/agent-chat/createChatThread';
 import { createLiveMessageStream } from '../utils/agent-chat/createLiveMessageStream';
@@ -254,8 +254,8 @@ export const useAgentChat = () => {
     [ensureSubscribedThread, status],
   );
 
-  const answerApproval = useCallback(
-    async (toolCallId: string, response: ToolCallApprovalResponse) => {
+  const answerPendingToolCall = useCallback(
+    async (toolCallId: string, response: PendingToolCallResponse) => {
       const threadId = threadIdRef.current;
 
       if (!isDefined(threadId) || status !== 'idle') {
@@ -324,7 +324,7 @@ export const useAgentChat = () => {
     status,
     errorMessage,
     sendMessage,
-    answerApproval,
+    answerPendingToolCall,
     startNewChat,
   };
 };

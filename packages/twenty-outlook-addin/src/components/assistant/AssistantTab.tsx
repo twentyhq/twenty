@@ -12,16 +12,17 @@ import { SkillChips } from './SkillChips';
 
 type AssistantTabProps = {
   chat: AgentChat;
+  frontendUrl: string;
 };
 
-export const AssistantTab = ({ chat }: AssistantTabProps) => {
+export const AssistantTab = ({ chat, frontendUrl }: AssistantTabProps) => {
   const {
     messages,
     liveMessageId,
     status,
     errorMessage,
     sendMessage,
-    answerApproval,
+    answerPendingToolCall,
     startNewChat,
   } = chat;
   const openEmailSubject = useOpenEmailSubject();
@@ -54,11 +55,9 @@ export const AssistantTab = ({ chat }: AssistantTabProps) => {
           liveMessageId={liveMessageId}
           isWaitingForReply={isWaitingForReply}
           isAnswerDisabled={isBusy}
-          onApprove={(toolCallId) =>
-            void answerApproval(toolCallId, { decision: 'approve' })
-          }
-          onReject={(toolCallId) =>
-            void answerApproval(toolCallId, { decision: 'reject' })
+          frontendUrl={frontendUrl}
+          onAnswer={(toolCallId, response) =>
+            void answerPendingToolCall(toolCallId, response)
           }
         />
       )}

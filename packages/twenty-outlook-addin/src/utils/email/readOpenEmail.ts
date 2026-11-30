@@ -18,15 +18,18 @@ export const readOpenEmail = async (): Promise<OpenEmail | null> => {
     return null;
   }
 
-  const body = await readEmailBody(item);
+  // Without its body the email is still worth sending as context; the agent is told it is missing
+  const body = await readEmailBody(item).catch(() => null);
 
   return {
     id,
     subject: item.subject,
-    from: item.from ? toContact(item.from) : null,
+    from: isDefined(item.from) ? toContact(item.from) : null,
     to: (item.to ?? []).map(toContact),
     cc: (item.cc ?? []).map(toContact),
     receivedAt: item.dateTimeCreated?.toISOString() ?? null,
-    bodyExcerpt: body.trim().slice(0, EMAIL_BODY_EXCERPT_MAX_LENGTH),
+    bodyExcerpt: isDefined(body)
+      ? body.trim().slice(0, EMAIL_BODY_EXCERPT_MAX_LENGTH)
+      : null,
   };
 };

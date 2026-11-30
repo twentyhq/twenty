@@ -11,7 +11,10 @@ import { useAsyncData } from './useAsyncData';
 
 export const useProposalTargetRecords = (proposal: ProposedToolCall) => {
   const objectName = getProposalObjectName(proposal);
-  const target = getProposalTarget(proposal.arguments);
+  const target = getProposalTarget({
+    proposalArguments: proposal.arguments,
+    proposalRecordId: proposal.recordId,
+  });
 
   return useAsyncData(
     isDefined(target) && isDefined(objectName)

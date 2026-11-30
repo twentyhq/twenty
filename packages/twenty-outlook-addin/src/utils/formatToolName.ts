@@ -1,5 +1,5 @@
 export const formatToolName = (toolName: string): string => {
-  const words = toolName.replaceAll('_', ' ').trim();
+  const spacedName = toolName.replaceAll('_', ' ').trim();
 
-  return words.charAt(0).toUpperCase() + words.slice(1);
+  return spacedName.charAt(0).toUpperCase() + spacedName.slice(1);
 };

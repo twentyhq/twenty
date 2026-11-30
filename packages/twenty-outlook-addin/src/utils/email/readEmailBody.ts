@@ -1,10 +1,20 @@
+import { i18n } from '../../shared/i18n';
+
 export const readEmailBody = (item: Office.MessageRead): Promise<string> =>
-  new Promise((resolve) => {
+  new Promise((resolve, reject) => {
     item.body.getAsync(Office.CoercionType.Text, (result) => {
-      resolve(
-        result.status === Office.AsyncResultStatus.Succeeded
-          ? result.value
-          : '',
+      if (result.status === Office.AsyncResultStatus.Succeeded) {
+        resolve(result.value);
+
+        return;
+      }
+
+      reject(
+        new Error(
+          i18n._('Outlook could not read this email ({reason}).', {
+            reason: result.error.message,
+          }),
+        ),
       );
     });
   });

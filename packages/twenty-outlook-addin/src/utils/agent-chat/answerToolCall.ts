@@ -1,6 +1,5 @@
-import { type ToolCallApprovalResponse } from 'twenty-shared/ai';
-
 import { ANSWER_TOOL_CALL_MUTATION } from '../../constants/AGENT_CHAT_DOCUMENTS';
+import { type PendingToolCallResponse } from '../../types/PendingToolCallResponse';
 import { requestGraphql } from '../requestGraphql';
 import { requireFreshSession } from '../requireFreshSession';
 
@@ -12,7 +11,7 @@ export const answerToolCall = async ({
 }: {
   threadId: string;
   toolCallId: string;
-  response: ToolCallApprovalResponse;
+  response: PendingToolCallResponse;
   modelId: string;
 }): Promise<string | null> => {
   const data = await requestGraphql<{

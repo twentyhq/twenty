@@ -33,7 +33,7 @@ export const buildOutlookContextBlock = (email: OpenEmail): string => {
     `Subject: ${email.subject}`,
     `Received: ${email.receivedAt ?? '-'}`,
     'Body:',
-    email.bodyExcerpt,
+    email.bodyExcerpt ?? '(Outlook could not read the body of this email)',
   ]).map(neutralizeTag);
 
   return [

@@ -4,10 +4,13 @@ import { type AuthorizationRequest } from '../types/AuthorizationRequest';
 export const getAuthCallbackUrl = (origin: string): string =>
   `${origin}${AUTH_DIALOG_PATHS.callback}`;
 
-export const getAuthStartUrl = (
-  origin: string,
-  { issuer, clientId, codeChallenge, state }: AuthorizationRequest,
-): string => {
+export const getAuthStartUrl = ({
+  origin,
+  issuer,
+  clientId,
+  codeChallenge,
+  state,
+}: AuthorizationRequest & { origin: string }): string => {
   const parameters = new URLSearchParams({
     issuer,
     clientId,

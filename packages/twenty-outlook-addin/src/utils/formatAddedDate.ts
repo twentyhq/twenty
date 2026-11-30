@@ -9,10 +9,13 @@ const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
   ['minute', 60],
 ];
 
-export const formatAddedDate = (
-  createdAt: string,
+export const formatAddedDate = ({
+  createdAt,
   now = Date.now(),
-): string => {
+}: {
+  createdAt: string;
+  now?: number;
+}): string => {
   const elapsedSeconds = (now - new Date(createdAt).getTime()) / 1000;
   const [unit, unitSeconds] = UNITS.find(
     ([, seconds]) => elapsedSeconds >= seconds,

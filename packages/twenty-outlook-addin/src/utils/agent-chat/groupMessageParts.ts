@@ -1,6 +1,7 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { getToolName, isToolUIPart } from 'ai';
 import {
+  ASK_QUESTION_TOOL_NAME,
   type ExtendedUIMessagePart,
   PROPOSE_TOOL_CALL_TOOL_NAME,
 } from 'twenty-shared/ai';
@@ -8,6 +9,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type ChatPartBlock } from '../../types/ChatPartBlock';
 import { getProposalResult } from './getProposalResult';
+import { getQuestionBlockData } from './getQuestionBlockData';
 
 export const groupMessageParts = (
   parts: ExtendedUIMessagePart[],
@@ -37,6 +39,26 @@ export const groupMessageParts = (
           key: part.toolCallId,
           toolCallId: part.toolCallId,
           result: proposalResult,
+        },
+      ];
+    }
+
+    const questionData =
+      toolName === ASK_QUESTION_TOOL_NAME
+        ? getQuestionBlockData({
+            input: part.input,
+            output: 'output' in part ? part.output : undefined,
+          })
+        : null;
+
+    if (isDefined(questionData)) {
+      return [
+        ...blocks,
+        {
+          type: 'question',
+          key: part.toolCallId,
+          toolCallId: part.toolCallId,
+          ...questionData,
         },
       ];
     }

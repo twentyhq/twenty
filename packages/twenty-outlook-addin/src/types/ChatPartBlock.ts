@@ -1,4 +1,9 @@
-import { type ProposeToolCallToolResult } from 'twenty-shared/ai';
+import {
+  type AskQuestionItem,
+  type AskQuestionResponse,
+  type AskQuestionToolStatus,
+  type ProposeToolCallToolResult,
+} from 'twenty-shared/ai';
 
 export type ChatToolStep = {
   toolCallId: string;
@@ -15,4 +20,12 @@ export type ChatPartBlock =
       key: string;
       toolCallId: string;
       result: ProposeToolCallToolResult;
+    }
+  | {
+      type: 'question';
+      key: string;
+      toolCallId: string;
+      question: AskQuestionItem;
+      status: AskQuestionToolStatus;
+      answer: AskQuestionResponse | null;
     };

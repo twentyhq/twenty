@@ -617,3 +617,40 @@
   flex-direction: column;
   padding: var(--t-spacing-2);
 }
+
+.question-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--t-spacing-1);
+  margin-top: var(--t-spacing-2);
+}
+
+.question-option {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--t-spacing-2);
+  border: 1px solid var(--t-border-color-medium);
+  border-radius: var(--t-border-radius-sm);
+  background: var(--t-background-primary);
+  color: var(--t-font-color-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.question-option:hover:not(:disabled),
+.question-option[aria-pressed='true'] {
+  border-color: var(--t-color-blue);
+}
+
+.question-free-text {
+  display: flex;
+  gap: var(--t-spacing-2);
+  margin-top: var(--t-spacing-2);
+}
+
+.question-free-text > :first-child {
+  flex: 1;
+  min-width: 0;
+}

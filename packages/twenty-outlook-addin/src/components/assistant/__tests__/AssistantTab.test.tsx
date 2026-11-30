@@ -11,7 +11,9 @@ import { type OpenEmail } from '../../../types/OpenEmail';
 import { useAgentChat } from '../../../hooks/useAgentChat';
 import { AssistantTab } from '../AssistantTab';
 
-const AssistantTabWithChat = () => <AssistantTab chat={useAgentChat()} />;
+const AssistantTabWithChat = () => (
+  <AssistantTab chat={useAgentChat()} frontendUrl="https://acme.twenty.com" />
+);
 
 const api = vi.hoisted(() => ({
   createChatThread: vi.fn(),
@@ -313,5 +315,55 @@ describe('AssistantTab', () => {
     expect(screen.getByText('Task created.')).toBeVisible();
     expect(screen.queryByText('Older state.')).not.toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Message' })).toBeEnabled();
+  });
+
+  it('answers a question from the agent and shows record mentions by name', async () => {
+    api.answerToolCall.mockResolvedValue('stream-3');
+
+    render(<AssistantTabWithChat />);
+
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'Message' }),
+      'Log a note{Enter}',
+    );
+    await waitFor(() => expect(api.sendChatMessage).toHaveBeenCalledTimes(1));
+
+    api.fetchChatMessages.mockResolvedValue([
+      userMessage('message-1', 'Log a note'),
+      assistantMessage('reply-1', [
+        {
+          type: 'text',
+          text: 'I found [[record:company:d4759253-de06-415b-bca6-ede94a586804:Acme]].',
+        },
+        {
+          type: 'tool-ask_question',
+          toolCallId: 'question-1',
+          state: 'output-available',
+          input: {
+            header: 'Note',
+            question: 'Which record should the note go on?',
+            options: [{ label: 'The person' }, { label: 'The company' }],
+          },
+          output: { success: true, result: { status: 'pending' } },
+        },
+      ]),
+    ]);
+
+    await act(async () => emitEvent({ type: 'stream-ended' }));
+
+    expect(await screen.findByRole('link', { name: 'Acme' })).toHaveAttribute(
+      'href',
+      'https://acme.twenty.com/object/company/d4759253-de06-415b-bca6-ede94a586804',
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'The company' }));
+
+    expect(api.answerToolCall).toHaveBeenCalledTimes(1);
+    expect(api.answerToolCall).toHaveBeenCalledWith({
+      threadId: 'thread-1',
+      toolCallId: 'question-1',
+      response: { selectedOptionIndices: [1] },
+      modelId: 'default-fast-model',
+    });
   });
 });

@@ -1,10 +1,13 @@
 import ReactMarkdown from 'react-markdown';
 
+import { replaceChatReferences } from '../../utils/agent-chat/replaceChatReferences';
+
 type ChatMarkdownProps = {
   text: string;
+  frontendUrl: string;
 };
 
-export const ChatMarkdown = ({ text }: ChatMarkdownProps) => (
+export const ChatMarkdown = ({ text, frontendUrl }: ChatMarkdownProps) => (
   <div className="chat-markdown">
     <ReactMarkdown
       components={{
@@ -15,7 +18,7 @@ export const ChatMarkdown = ({ text }: ChatMarkdownProps) => (
         ),
       }}
     >
-      {text}
+      {replaceChatReferences({ text, frontendUrl })}
     </ReactMarkdown>
   </div>
 );

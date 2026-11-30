@@ -25,7 +25,8 @@ export const connectWorkspace = async (
 
   try {
     const response = await openAuthorizationDialog(
-      getAuthStartUrl(window.location.origin, {
+      getAuthStartUrl({
+        origin: window.location.origin,
         issuer,
         clientId,
         codeChallenge,

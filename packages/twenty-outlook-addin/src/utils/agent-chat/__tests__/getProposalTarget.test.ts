@@ -14,7 +14,7 @@ describe('getProposalTarget', () => {
       data: { jobTitle: null },
     };
 
-    expect(getProposalTarget(proposalArguments)).toEqual({
+    expect(getProposalTarget({ proposalArguments })).toEqual({
       type: 'ids',
       ids: [recordId],
     });
@@ -26,19 +26,36 @@ describe('getProposalTarget', () => {
   it('reads the filter of a delete and the ids of a merge', () => {
     const filter = { id: { in: [recordId] } };
 
-    expect(getProposalTarget({ objectName: 'person', filter })).toEqual({
+    expect(
+      getProposalTarget({
+        proposalArguments: { objectName: 'person', filter },
+      }),
+    ).toEqual({
       type: 'filter',
       filter,
     });
     expect(
-      getProposalTarget({ objectName: 'person', ids: [recordId, recordId] }),
+      getProposalTarget({
+        proposalArguments: { objectName: 'person', ids: [recordId, recordId] },
+      }),
     ).toEqual({ type: 'ids', ids: [recordId, recordId] });
     expect(getProposalFields({ objectName: 'person', filter })).toEqual([]);
   });
 
+  it('falls back to the record the proposal itself names', () => {
+    expect(
+      getProposalTarget({
+        proposalArguments: { objectName: 'person' },
+        proposalRecordId: recordId,
+      }),
+    ).toEqual({ type: 'ids', ids: [recordId] });
+  });
+
   it('has no target when creating', () => {
     expect(
-      getProposalTarget({ objectName: 'person', records: [{ name: 'Ada' }] }),
+      getProposalTarget({
+        proposalArguments: { objectName: 'person', records: [{ name: 'Ada' }] },
+      }),
     ).toBeNull();
   });
 });
