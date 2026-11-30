@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { WorkspaceIteratorModule } from 'src/database/commands/command-runners/workspace-iterator.module';
-import { ActWorkflowHeaderCommandsOnVersionOnScreenCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-workspace-command-1796049149781-act-workflow-header-commands-on-version-on-screen.command';
+import { ActWorkflowHeaderCommandsOnVersionOnScreenCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-workspace-command-1796055244885-act-workflow-header-commands-on-version-on-screen.command';
 import { AddAiChatChannelAndRecordLinkCommandMenuItemsCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-workspace-command-1796028895963-add-ai-chat-channel-and-record-link-command-menu-items.command';
 import { MergeDuplicateCalendarEventsCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-workspace-command-1796033593774-merge-duplicate-calendar-events.command';
 import { ConvertInboxViewsToListViewsCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-workspace-command-1796041499735-convert-inbox-views-to-list-views.command';
