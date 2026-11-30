@@ -267,4 +267,41 @@ describe('getMatchingRecordId', () => {
       ),
     ).toThrow();
   });
+
+  describe('with a unique DATE_TIME field', () => {
+    const conflictingFieldGroups: ConflictingFieldGroup[] = [
+      {
+        baseFields: ['slotStartAt'],
+        conflictingProperties: [
+          { fullPath: 'slotStartAt', column: 'slotStartAt' },
+        ],
+      },
+    ];
+    const existingDateTimeRecords: PartialObjectRecordWithId[] = [
+      { id: 'slotId', slotStartAt: new Date('2026-01-02T03:04:05.000Z') },
+    ];
+
+    it.each(['2026-01-02T03:04:05Z', '2026-01-02T03:04:05.000Z'])(
+      'matches an existing Date value against the ISO string %s',
+      (slotStartAt) => {
+        expect(
+          getMatchingRecordId(
+            { slotStartAt },
+            conflictingFieldGroups,
+            existingDateTimeRecords,
+          ),
+        ).toBe('slotId');
+      },
+    );
+
+    it('returns undefined when the instants differ', () => {
+      expect(
+        getMatchingRecordId(
+          { slotStartAt: '2026-01-02T03:04:06Z' },
+          conflictingFieldGroups,
+          existingDateTimeRecords,
+        ),
+      ).toBeUndefined();
+    });
+  });
 });

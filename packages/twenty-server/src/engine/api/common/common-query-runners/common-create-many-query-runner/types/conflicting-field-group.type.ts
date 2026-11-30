@@ -1,4 +1,4 @@
-export type ConflictingFieldValue = string | number | boolean;
+export type ConflictingFieldValue = string | number | boolean | Date;
 
 export type ConflictingProperty = {
   fullPath: string;
