@@ -24,12 +24,20 @@ export const NavigationMenuSectionVisibleItemLimitEditor = ({
   const { t } = useLingui();
   const { updateItem } = useNavigationMenuItemEditController('workspace');
   const [value, setValue] = useState(visibleItemLimit?.toString() ?? '');
+  const [savedLimit, setSavedLimit] = useState(visibleItemLimit);
+
+  const saveLimit = (limit: number | null) => {
+    setSavedLimit(limit);
+    void updateItem(sectionId, { visibleItemLimit: limit });
+  };
+
+  const showSavedLimit = () => setValue(savedLimit?.toString() ?? '');
 
   const handleChange = (nextValue: string) => {
     setValue(nextValue);
 
     if (!isNonEmptyString(nextValue.trim())) {
-      void updateItem(sectionId, { visibleItemLimit: null });
+      saveLimit(null);
       return;
     }
 
@@ -39,15 +47,15 @@ export const NavigationMenuSectionVisibleItemLimitEditor = ({
       return;
     }
 
-    const limit = Math.min(
-      Math.max(
-        Math.floor(parsedValue),
-        NAVIGATION_MENU_SECTION_VISIBLE_ITEM_LIMIT_MIN,
+    saveLimit(
+      Math.min(
+        Math.max(
+          Math.floor(parsedValue),
+          NAVIGATION_MENU_SECTION_VISIBLE_ITEM_LIMIT_MIN,
+        ),
+        NAVIGATION_MENU_SECTION_VISIBLE_ITEM_LIMIT_MAX,
       ),
-      NAVIGATION_MENU_SECTION_VISIBLE_ITEM_LIMIT_MAX,
     );
-
-    void updateItem(sectionId, { visibleItemLimit: limit });
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -59,6 +67,7 @@ export const NavigationMenuSectionVisibleItemLimitEditor = ({
     }
 
     event.preventDefault();
+    showSavedLimit();
     onSubmit();
   };
 
@@ -76,6 +85,7 @@ export const NavigationMenuSectionVisibleItemLimitEditor = ({
         sizeVariant="sm"
         fullWidth
         onChange={handleChange}
+        onBlur={showSavedLimit}
         onKeyDown={handleKeyDown}
       />
     </DropdownMenuItemsContainer>
