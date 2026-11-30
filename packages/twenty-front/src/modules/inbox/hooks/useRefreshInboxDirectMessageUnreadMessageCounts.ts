@@ -2,6 +2,7 @@ import { useApolloClient } from '@apollo/client/react';
 import { useStore } from 'jotai';
 import { isDefined } from 'twenty-shared/utils';
 
+import { buildInboxDirectMessageUnreadMessageCountsByThreadId } from '@/inbox/utils/buildInboxDirectMessageUnreadMessageCountsByThreadId';
 import { inboxDirectMessageUnreadMessageCountsState } from '@/inbox/states/inboxDirectMessageUnreadMessageCountsState';
 import { GetAgentChatDirectMessageUnreadCountsDocument } from '~/generated-metadata/graphql';
 import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
@@ -29,12 +30,8 @@ export const useRefreshInboxDirectMessageUnreadMessageCounts = () => {
       return;
     }
 
-    const unreadMessageCountsByThreadId = Object.fromEntries(
-      unreadCounts.map(({ threadId, unreadMessageCount }) => [
-        threadId,
-        unreadMessageCount,
-      ]),
-    );
+    const unreadMessageCountsByThreadId =
+      buildInboxDirectMessageUnreadMessageCountsByThreadId(unreadCounts);
 
     if (
       !isDeeplyEqual(
