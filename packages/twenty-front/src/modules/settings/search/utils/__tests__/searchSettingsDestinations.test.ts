@@ -64,6 +64,36 @@ describe('searchSettingsDestinations', () => {
     ]);
   });
 
+  it('weighs match quality above field and breaks ties shallow first', () => {
+    const rank = (query: string, destinations: SettingsSearchDestination[]) =>
+      searchSettingsDestinations({ destinations, search: query }).map(
+        ({ id }) => id,
+      );
+
+    expect(
+      rank('roles', [
+        createDestination({ title: 'Roles', breadcrumbs: ['A', 'B'] }),
+        createDestination({ title: 'Roles', breadcrumbs: ['A'] }),
+      ]),
+    ).toEqual(['A/Roles', 'A/B/Roles']);
+    expect(
+      rank('model', [
+        createDestination({ title: 'Remodeling', breadcrumbs: [] }),
+        createDestination({ title: 'Fields', breadcrumbs: ['Model'] }),
+      ]),
+    ).toEqual(['Model/Fields', 'Remodeling']);
+    expect(
+      rank('domain', [
+        createDestination({ title: 'Domein', breadcrumbs: [] }),
+        createDestination({
+          title: 'Hosting',
+          breadcrumbs: [],
+          keywords: ['Domain'],
+        }),
+      ]),
+    ).toEqual(['Hosting', 'Domein']);
+  });
+
   it('tolerates one typo in words of five letters or more', () => {
     expect(search('limts')).toEqual(['Workspace/Billing/Limits']);
     expect(search('people translaton')).toEqual([
