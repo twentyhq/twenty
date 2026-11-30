@@ -1,7 +1,7 @@
 import { MANAGED_IFRAME_ENABLE_BUTTON_INSET_PX } from '@/media-access/constants/ManagedIframeEnableButtonInsetPx';
 import { autoUpdate, hide, offset, useFloating } from '@floating-ui/react';
 import { styled } from '@linaria/react';
-import { FRONT_COMPONENT_HOST_UI_CLASS_NAME } from 'twenty-front-component-renderer';
+import { FRONT_COMPONENT_HOST_UI_CLASS_NAME } from 'twenty-front-component-renderer/host-ui';
 import { Button } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 

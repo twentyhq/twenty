@@ -16,6 +16,11 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.mjs",
       "require": "./dist/index.cjs"
+    },
+    "./host-ui": {
+      "types": "./dist/host-ui.d.ts",
+      "import": "./dist/host-ui.mjs",
+      "require": "./dist/host-ui.cjs"
     }
   },
   "license": "AGPL-3.0",

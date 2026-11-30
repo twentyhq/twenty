@@ -38,7 +38,10 @@ export default defineConfig(() => {
       emptyOutDir: false,
       outDir: 'dist',
       lib: {
-        entry: 'src/index.ts',
+        entry: {
+          index: 'src/index.ts',
+          'host-ui': 'src/host-ui.ts',
+        },
         name: 'twenty-front-component-renderer',
       },
       rollupOptions: {
