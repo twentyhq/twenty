@@ -2,6 +2,19 @@ import { isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
 
 import { type TelegramAssistantTurn } from 'src/logic-functions/types/telegram-assistant-turn.type';
 
+const buildCurrentDateSection = (now: Date): string => {
+  const date = now.toLocaleDateString('en-US', {
+    timeZone: 'UTC',
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
+  const time = now.toISOString().slice(11, 16);
+
+  return `Today is ${date}, and it is ${time} UTC. Work out relative dates such as "tomorrow" or "next week" from this date.`;
+};
+
 const buildHistorySection = (history: TelegramAssistantTurn[]): string[] => {
   if (!isNonEmptyArray(history)) {
     return [];
@@ -44,14 +57,17 @@ export const buildTelegramAssistantInstructions = ({
   workspaceMemberId,
   timeoutSeconds,
   workspaceBaseUrl,
+  now,
 }: {
   history: TelegramAssistantTurn[];
   workspaceMemberId: string;
   timeoutSeconds: number;
   workspaceBaseUrl: string | undefined;
+  now: Date;
 }): string =>
   [
     `The member is told to wait if this run takes more than ${timeoutSeconds} seconds. Keep tool calls focused and reply as soon as you have enough to be useful.`,
+    buildCurrentDateSection(now),
     buildRecordReferenceSection(workspaceBaseUrl),
     buildPermissionSection(workspaceMemberId),
     ...buildHistorySection(history),

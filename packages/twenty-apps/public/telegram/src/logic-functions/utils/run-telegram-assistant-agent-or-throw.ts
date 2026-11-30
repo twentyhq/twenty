@@ -48,6 +48,7 @@ export const runTelegramAssistantAgentOrThrow = async ({
         workspaceMemberId,
         workspaceBaseUrl,
         timeoutSeconds: Math.ceil(remainingMs / 1000),
+        now: new Date(),
       }),
     }),
     timeoutMs: remainingMs,

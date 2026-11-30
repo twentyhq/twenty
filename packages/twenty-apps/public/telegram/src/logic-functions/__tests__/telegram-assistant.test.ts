@@ -173,6 +173,16 @@ describe('answering a question from Telegram', () => {
     });
   });
 
+  it('tells the agent the current date so it can resolve relative dates', async () => {
+    await send({ text: 'Create a task due tomorrow' });
+
+    expect(runAgentMock.mock.calls[0][0]).toMatchObject({
+      additionalInstructions: expect.stringContaining(
+        'Today is Thursday, November 26, 2026, and it is 10:00 UTC.',
+      ),
+    });
+  });
+
   it('answers a message once when Telegram delivers it twice at the same time', async () => {
     const outcomes = await Promise.all([
       send({ text: 'How many open deals?' }),
