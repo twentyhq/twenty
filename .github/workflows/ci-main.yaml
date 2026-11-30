@@ -35,6 +35,7 @@ jobs:
     secrets: inherit
     permissions:
       contents: read
+      issues: write
       pull-requests: write
       statuses: write
   emails:
