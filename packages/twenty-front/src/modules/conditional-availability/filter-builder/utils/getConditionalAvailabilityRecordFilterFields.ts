@@ -23,7 +23,10 @@ export const getConditionalAvailabilityRecordFilterFields = ({
     EnrichedObjectMetadataItem,
     'id' | 'nameSingular' | 'labelSingular' | 'fields'
   >[];
-  workspaceMembers: Pick<PartialWorkspaceMember, 'id' | 'name' | 'avatarUrl'>[];
+  workspaceMembers: Pick<
+    PartialWorkspaceMember,
+    'id' | 'name' | 'userEmail' | 'avatarUrl'
+  >[];
   getIcon: (iconKey?: string | null) => IconComponent;
 }): ConditionalAvailabilityFilterField[] => {
   const objectMetadataItem = objectMetadataItems.find(

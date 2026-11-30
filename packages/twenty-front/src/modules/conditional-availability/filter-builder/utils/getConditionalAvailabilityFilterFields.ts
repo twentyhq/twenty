@@ -11,7 +11,10 @@ export const getConditionalAvailabilityFilterFields = ({
   workspaceMembers,
 }: {
   roles: Pick<Role, 'canBeAssignedToUsers' | 'universalIdentifier' | 'label'>[];
-  workspaceMembers: Pick<PartialWorkspaceMember, 'id' | 'name' | 'avatarUrl'>[];
+  workspaceMembers: Pick<
+    PartialWorkspaceMember,
+    'id' | 'name' | 'userEmail' | 'avatarUrl'
+  >[];
 }): ConditionalAvailabilityFilterField[] => {
   const roleOptions = roles.flatMap((role) =>
     role.canBeAssignedToUsers && isDefined(role.universalIdentifier)

@@ -80,6 +80,7 @@ describe('getConditionalAvailabilityRecordFilterFields', () => {
           {
             id: 'workspace-member-1',
             name: { firstName: 'Jane', lastName: 'Doe' },
+            userEmail: 'jane@example.com',
             avatarUrl: null,
           },
         ],
