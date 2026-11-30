@@ -1,1 +1,0 @@
-export const INBOX_THREAD_MUTATION_CHUNK_SIZE = 50;

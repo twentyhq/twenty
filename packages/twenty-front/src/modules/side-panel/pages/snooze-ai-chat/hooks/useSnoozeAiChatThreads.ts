@@ -1,8 +1,8 @@
 import { useStore } from 'jotai';
 
-import { INBOX_THREAD_MUTATION_CHUNK_SIZE } from '@/ai-chat/threads/constants/InboxThreadMutationChunkSize';
 import { useSnoozeInboxThreadsInChannel } from '@/inbox/hooks/useSnoozeInboxThreadsInChannel';
 import { useUpdateAiChatThreadInboxState } from '@/ai-chat/threads/hooks/useUpdateAiChatThreadInboxState';
+import { DEFAULT_MUTATION_BATCH_SIZE } from '@/object-record/constants/DefaultMutationBatchSize';
 import { isSnoozeInboxForChannelComponentState } from '@/side-panel/states/isSnoozeInboxForChannelComponentState';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { AgentChatInboxAction } from '~/generated-metadata/graphql';
@@ -27,7 +27,7 @@ export const useSnoozeAiChatThreads = () => {
 
     for (const threadIdsChunk of arrayToChunks(
       threadIds,
-      INBOX_THREAD_MUTATION_CHUNK_SIZE,
+      DEFAULT_MUTATION_BATCH_SIZE,
     )) {
       if (isSnoozeInboxForChannel) {
         await snoozeInboxThreadsInChannel({
