@@ -7,6 +7,7 @@ import { useIcons } from 'twenty-ui/icon/provider';
 import { Button } from 'twenty-ui/primitives/input';
 import { type JsonValue } from 'type-fest';
 
+import { ACTION_TOOL_APPROVE_LABELS } from '@/ai/constants/ActionToolApproveLabels';
 import { AiChatToolCallApprovalCardLayout } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalCardLayout';
 import { AiChatToolCallApprovalGenericArguments } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalGenericArguments';
 import { AiChatToolCallApprovalRecord } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecord';
@@ -23,7 +24,7 @@ export const AiChatToolCallApprovalArgumentsCard = ({
   toolCallId,
   proposal,
 }: AiChatToolCallApprovalArgumentsCardProps) => {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const approval = useAnswerToolCallApproval({ toolCallId, proposal });
   const { pendingResponse, isAnswering, approve, reject } = approval;
 
@@ -63,8 +64,29 @@ export const AiChatToolCallApprovalArgumentsCard = ({
     return undefined;
   };
 
-  const approveLabel =
-    proposal.toolLabel === proposal.toolName ? t`Run` : proposal.toolLabel;
+  // generic labels can be raw identifiers (MCP, app tools), so only known actions name the button
+  const actionToolApproveLabel =
+    template === 'generic'
+      ? ACTION_TOOL_APPROVE_LABELS[proposal.toolName]
+      : undefined;
+  const isActionNamed =
+    template !== 'generic' || isDefined(actionToolApproveLabel);
+
+  const getApproveLabel = () => {
+    if (isDefined(actionToolApproveLabel)) {
+      return i18n._(actionToolApproveLabel);
+    }
+
+    return isActionNamed ? proposal.toolLabel : t`Approve`;
+  };
+
+  const getRejectLabel = () => {
+    if (template === 'recordDelete') {
+      return t`Keep it`;
+    }
+
+    return isActionNamed ? t`Skip` : t`Reject`;
+  };
 
   const hasRecordFields =
     (template === 'recordCreate' || template === 'recordUpdate') &&
@@ -83,7 +105,7 @@ export const AiChatToolCallApprovalArgumentsCard = ({
             loading={pendingResponse?.decision === 'reject'}
             onClick={reject}
           >
-            {template === 'recordDelete' ? t`Keep it` : t`Skip`}
+            {getRejectLabel()}
           </Button>
           <Button
             size="sm"
@@ -97,7 +119,7 @@ export const AiChatToolCallApprovalArgumentsCard = ({
               }
             }}
           >
-            {approveLabel}
+            {getApproveLabel()}
           </Button>
         </>
       }

@@ -59,6 +59,8 @@ For RECORD_TABLE widgets: create a dedicated view first with upsert_complete_vie
 
 For FRONT_COMPONENT widgets: pass configuration { configurationType: "FRONT_COMPONENT", frontComponentId } for an existing saved component that is available on the target page layout and object (see list_front_components). This places the component without changing its source or registration. Only place it when the user asks for it on this page layout.
 
+For TASKS widgets: pass type "TASKS" and configuration { configurationType: "TASKS" }. It shows the native task list of the open record, with status, due date and assignee, and lets users create tasks. Use it for a record's tasks instead of a RECORD_TABLE on task, which cannot be scoped to the open record. Only on record pages of objects with a taskTargets relation.
+
 See create_complete_dashboard for full configuration examples.`,
   category: ToolCategory.PAGE_LAYOUT,
   accessPolicy: PAGE_LAYOUT_TOOL_ACCESS_POLICY,
@@ -81,7 +83,7 @@ export class AddPageLayoutWidgetTool extends BaseTool<
     context,
   }: ToolExecuteArgs<typeof addPageLayoutWidgetSchema>): Promise<ToolOutput> {
     try {
-      await this.pageLayoutToolService.assertFrontComponentWidgetAvailableOnPageLayoutOrThrow(
+      await this.pageLayoutToolService.assertWidgetAvailableOnPageLayoutOrThrow(
         {
           configuration: parameters.configuration,
           pageLayoutTabId: parameters.pageLayoutTabId,

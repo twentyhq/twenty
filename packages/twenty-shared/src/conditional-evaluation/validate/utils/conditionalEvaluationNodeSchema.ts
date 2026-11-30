@@ -28,6 +28,17 @@ export const conditionalEvaluationNodeSchema: z.ZodType<ConditionalEvaluationNod
           ),
       }),
       z.strictObject({
+        type: z.literal('FIELD'),
+        record: z
+          .string()
+          .regex(CONDITIONAL_EVALUATION_IDENTIFIER_PATTERN)
+          .optional(),
+        fieldUniversalIdentifier: z.string().min(1),
+        relationFieldUniversalIdentifier: z.string().min(1).optional(),
+        subFieldName: z.string().min(1).optional(),
+        isPreviousValue: z.boolean().optional(),
+      }),
+      z.strictObject({
         type: z.literal('COMPARISON'),
         operator: expressionComparisonOperatorSchema,
         get left() {

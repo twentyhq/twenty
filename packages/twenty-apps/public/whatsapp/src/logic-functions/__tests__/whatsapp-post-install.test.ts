@@ -32,7 +32,7 @@ describe('whatsappPostInstallHandler', () => {
       { id: 'chose-selected' },
     ]);
     mocks.kvStore.set('whatsapp-settings:saved-other-setting', {
-      areChatsMarkedAsRead: true,
+      contactAutoCreationPolicy: 'NONE',
     });
     mocks.kvStore.set('whatsapp-settings:chose-selected', {
       importPolicy: 'SELECTED',
@@ -51,7 +51,7 @@ describe('whatsappPostInstallHandler', () => {
       importPolicy: 'ALL',
     });
     expect(mocks.kvStore.get('whatsapp-settings:saved-other-setting')).toEqual({
-      areChatsMarkedAsRead: true,
+      contactAutoCreationPolicy: 'NONE',
       importPolicy: 'ALL',
     });
     expect(mocks.kvStore.get('whatsapp-settings:chose-selected')).toEqual({
