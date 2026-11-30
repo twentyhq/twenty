@@ -44,7 +44,10 @@ export const SearchTab = ({ frontendUrl }: SearchTabProps) => {
     );
   };
 
-  const openRecord = ({ objectName, id }: RecordSummary) =>
+  const openRecord = ({
+    objectName,
+    id,
+  }: Pick<RecordSummary, 'objectName' | 'id'>) =>
     openPage({ objectName, recordId: id });
 
   return (

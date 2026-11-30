@@ -3,7 +3,6 @@ import { isPlainObject } from 'twenty-shared/utils';
 
 import { type ProposalTarget } from '../../types/ProposalTarget';
 
-// Updates, deletes and merges name their records by id or by filter, never by name
 export const getProposalTarget = ({
   proposalArguments,
   proposalRecordId,

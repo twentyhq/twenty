@@ -8,7 +8,7 @@ import { QuestionCard } from './QuestionCard';
 import { ToolCallApprovalCard } from './ToolCallApprovalCard';
 
 type ChatAssistantMessageProps = {
-  message: ExtendedUIMessage;
+  message: Pick<ExtendedUIMessage, 'parts'>;
   isLive: boolean;
   frontendUrl: string;
   isAnswerDisabled: boolean;
