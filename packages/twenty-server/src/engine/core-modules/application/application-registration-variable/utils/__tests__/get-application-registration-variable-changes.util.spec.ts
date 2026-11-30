@@ -1,28 +1,30 @@
 import { getApplicationRegistrationVariableChanges } from 'src/engine/core-modules/application/application-registration-variable/utils/get-application-registration-variable-changes.util';
-import { type PlaintextString } from 'src/engine/core-modules/secret-encryption/branded-strings/plaintext-string.type';
 
 describe('getApplicationRegistrationVariableChanges', () => {
   it('reports a new value and a new description', () => {
     expect(
       getApplicationRegistrationVariableChanges({
-        value: 'secret' as PlaintextString,
-        description: 'Client secret',
+        before: { value: 'old-secret', description: '' },
+        after: { value: 'new-secret', description: 'Client secret' },
       }),
     ).toEqual(['valueSet', 'description']);
   });
 
-  it('reports a cleared value even when a value is sent alongside', () => {
+  it('reports a value emptied by any means as cleared', () => {
     expect(
       getApplicationRegistrationVariableChanges({
-        value: 'secret' as PlaintextString,
-        resetValue: true,
+        before: { value: 'old-secret', description: '' },
+        after: { value: '', description: '' },
       }),
     ).toEqual(['valueCleared']);
   });
 
-  it('reports nothing for an empty update', () => {
+  it('reports nothing when the update leaves the variable as it was', () => {
     expect(
-      getApplicationRegistrationVariableChanges({ resetValue: false }),
+      getApplicationRegistrationVariableChanges({
+        before: { value: '', description: 'Client secret' },
+        after: { value: '', description: 'Client secret' },
+      }),
     ).toEqual([]);
   });
 });

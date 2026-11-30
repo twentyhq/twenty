@@ -132,8 +132,8 @@ export class ApplicationRegistrationVariableService {
     const updatedVariable = await this.applyVariableUpdate(input);
 
     await this.recordVariableUpdated({
-      variable: updatedVariable,
-      input,
+      previousVariable: variable,
+      updatedVariable,
       workspaceId,
       userId,
       source: isDefined(callingApplication) ? 'application' : 'workspace',
@@ -152,13 +152,13 @@ export class ApplicationRegistrationVariableService {
     workspaceId: string;
     userId: string;
   }): Promise<ApplicationRegistrationVariableDTO> {
-    await this.findVariableOrThrow(input.id);
+    const previousVariable = await this.findVariableOrThrow(input.id);
 
     const updatedVariable = await this.applyVariableUpdate(input);
 
     await this.recordVariableUpdated({
-      variable: updatedVariable,
-      input,
+      previousVariable,
+      updatedVariable,
       workspaceId,
       userId,
       source: 'adminPanel',
@@ -168,21 +168,42 @@ export class ApplicationRegistrationVariableService {
   }
 
   private async recordVariableUpdated({
-    variable,
-    input,
+    previousVariable,
+    updatedVariable,
     workspaceId,
     userId,
     source,
     callingApplicationId,
   }: {
-    variable: ApplicationRegistrationVariableEntity;
-    input: UpdateApplicationRegistrationVariableInput;
+    previousVariable: Pick<
+      ApplicationRegistrationVariableEntity,
+      'encryptedValue' | 'description'
+    >;
+    updatedVariable: Pick<
+      ApplicationRegistrationVariableEntity,
+      | 'id'
+      | 'key'
+      | 'isSecret'
+      | 'applicationRegistrationId'
+      | 'encryptedValue'
+      | 'description'
+    >;
     workspaceId: string;
     userId: string | undefined;
     source: ApplicationRegistrationVariableUpdatedTrackEvent['properties']['source'];
     callingApplicationId?: string;
   }): Promise<void> {
-    const changes = getApplicationRegistrationVariableChanges(input.update);
+    // Values are compared in memory only; the event never carries them.
+    const changes = getApplicationRegistrationVariableChanges({
+      before: {
+        value: this.decryptValue(previousVariable),
+        description: previousVariable.description,
+      },
+      after: {
+        value: this.decryptValue(updatedVariable),
+        description: updatedVariable.description,
+      },
+    });
 
     if (changes.length === 0) {
       return;
@@ -191,10 +212,10 @@ export class ApplicationRegistrationVariableService {
     await this.eventLogEmitterService
       .createContext({ workspaceId, userId })
       .insertWorkspaceEvent(APPLICATION_REGISTRATION_VARIABLE_UPDATED_EVENT, {
-        applicationRegistrationId: variable.applicationRegistrationId,
-        variableId: variable.id,
-        key: variable.key,
-        isSecret: variable.isSecret,
+        applicationRegistrationId: updatedVariable.applicationRegistrationId,
+        variableId: updatedVariable.id,
+        key: updatedVariable.key,
+        isSecret: updatedVariable.isSecret,
         changes,
         source,
         ...(isDefined(callingApplicationId) && { callingApplicationId }),
@@ -440,7 +461,7 @@ export class ApplicationRegistrationVariableService {
   }
 
   private decryptValue(
-    variable: ApplicationRegistrationVariableEntity,
+    variable: Pick<ApplicationRegistrationVariableEntity, 'encryptedValue'>,
   ): string {
     return this.encryptionService.decryptVersionedOrThrow(
       variable.encryptedValue,
