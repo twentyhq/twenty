@@ -22,7 +22,7 @@ Pe Twenty Cloud, crearea și atribuirea de roluri personalizate membrilor sau ch
 Pentru a crea un rol nou:
 
 1. Accesați **Setări → Membri → Roluri**
-2. Sub **Toate Rolurile**, faceți clic pe **+ Creează Rol**
+2. Sub **Toate rolurile**, apasă **+ Creează rolul**
 3. Introduceți un nume de rol
 4. În fila implicită **Permisiuni**, [configurați permisiunile](#customize-permissions)
 5. Faceți clic pe **Salvare** pentru a termina
@@ -33,11 +33,11 @@ Pentru a șterge un rol:
 
 1. Accesați **Setări → Membri → Roluri**
 2. Faceți clic pe rolul pe care doriți să-l eliminați
-3. Deschideți tab-ul **Setări**, apoi faceți clic pe **Șterge Rol**
+3. Deschide fila **Setări**, apoi apasă **Șterge rolul**
 4. Faceți clic pe **Confirmă** în fereastra modală
 
 <Note>
-Dacă un rol este șters, orice membru al workspace-ului alocat acestuia va fi reatribuit automat rolului implicit. Toate rolurile cu excepția rolului **Administrator** pot fi șterse. Trebuie să existe întotdeauna cel puțin un membru alocat rolului **Admin**.
+Dacă un rol este șters, orice membru al workspace-ului alocat acestuia va fi reatribuit automat rolului implicit. Rolurile **Administrator** si **Member** si rolul implicit curent nu pot fi sterse. Trebuie să existe întotdeauna cel puțin un membru alocat rolului **Admin**.
 </Note>
 
 ## Atribuiți Roluri Membrilor
@@ -59,8 +59,8 @@ Dacă un rol este șters, orice membru al workspace-ului alocat acestuia va fi r
 
 ### Setați Rolul Implicit
 
-1. Accesați **Setări → Membri → Roluri**
-2. În secțiunea **Opțiuni**, găsiți **Rol Implicit**
+1. Mergeți la **Setări → General → Securitate** (necesită permisiunea **Securitate** )
+2. În secțiunea **Altele\*\*\*\*Altele**, găsește **Roluri implicite**
 3. Selectați ce rol ar trebui să primească automat noii membri
 4. Noii membri ai workspace-ului vor primi acest rol când se alătură
 
@@ -78,33 +78,33 @@ Secțiunea **Obiecte** controlează ce poate face acest rol cu înregistrările 
 
 #### Stabiliți permisiunile implicite (Toate obiectele)
 
-Mai întâi, configurați permisiunile de bază care se aplică în mod implicit **tuturor obiectelor**:
+În primul rând, pe cardul **Toate obiectele**, folosește **Acțiuni permise** pentru a alege valoarea de referință care se aplică fiecărui obiect:
 
-| Permisiune                                         | Descriere                                                     |
-| -------------------------------------------------- | ------------------------------------------------------------- |
-| **Vezi înregistrări pentru toate obiectele**       | Vizualizați înregistrările în liste și pe paginile de detalii |
-| **Editează înregistrări pentru toate obiectele**   | Modificați înregistrările existente                           |
-| **Șterge înregistrări pentru toate obiectele**     | Ștergeți temporar înregistrările (pot fi restaurate)          |
-| **Distruge înregistrările pentru toate obiectele** | Ștergeți definitiv înregistrările                             |
+| Permisiune   | Descriere                                                     |
+| ------------ | ------------------------------------------------------------- |
+| **Vedere**   | Vizualizați înregistrările în liste și pe paginile de detalii |
+| **Editare**  | Modificați înregistrările existente                           |
+| **Șterge**   | Ștergeți temporar înregistrările (pot fi restaurate)          |
+| **Distruge** | Ștergeți definitiv înregistrările                             |
 
 Selectați sau deselectați în funcție de comportamentul implicit dorit pentru acest rol.
 
 <Note>
-**Exemplu — rol Intern**: Un intern ar trebui să poată vedea toate obiectele, dar să nu le poată edita în mod implicit. Activați "See Records on All Objects", dar lăsați "Edit Records on All Objects" debifat.
+**Exemplu — rol Intern**: Un intern ar trebui să poată vedea toate obiectele, dar să nu le poată edita în mod implicit. Selectați **vedere** dar lăsați **Editarea** deselectat.
 </Note>
 
 #### Adăugați excepții la nivel de obiect
 
-După setarea valorilor implicite, folosiți subsecțiunea **La nivel de obiect** pentru a adăuga reguli care suprascriu valorile implicite pentru obiecte specifice.
+După setare implicită, utilizați tabelul **Suprascrieri** pentru a suprascrie valorile implicite pentru anumite obiecte.
 
-Faceți clic pe **+ Add rule** și selectați un obiect pentru a crea o excepție.
+Faceți clic pe **Adăugați un obiect** și selectați un obiect pentru a crea o excepție, apoi extinceți-l pentru a alege acțiunile permise.
 
 **Exemple de reguli pentru un rol Intern:**
 
-| Regulă                                    | Efect                                                               |
-| ----------------------------------------- | ------------------------------------------------------------------- |
-| Opportunities → dezactivați "See Records" | Internul nu poate vedea deloc obiectul Opportunities                |
-| People → activați "Edit Records"          | Internul poate edita înregistrările People (dar nu și alte obiecte) |
+| Regulă                             | Efect                                                               |
+| ---------------------------------- | ------------------------------------------------------------------- |
+| Oportunități → debifați **Vedeți** | Internul nu poate vedea deloc obiectul Opportunities                |
+| Persoane → verifică **Editarea**   | Internul poate edita înregistrările People (dar nu și alte obiecte) |
 
 ### Permisiuni la Nivel de Rând
 
@@ -120,24 +120,18 @@ Permisiunile la nivel de rând îți permit să restricționezi ce înregistrăr
 * Managerii pot vedea toate înregistrările din regiunea lor
 * Agenții de suport pot vizualiza doar tichetele alocate lor
 
-Pentru a configura permisiunile la nivel de rând, deschide un rol, navighează la fila **Objects** și folosește secțiunea **Row-Level** pentru a defini condițiile de filtrare pentru un anumit obiect.
+Pentru a configura permisiunile de la nivelul rândurilor, deschide un rol, extinde un obiect în tabelul **Suprascrieri** al filei **Permisiuni** şi apasă pe **Regulă nouă**. Definiți **Condiția** pe care înregistrările care se potrivesc trebuie să le îndeplinească și ce regulă **permite**, apoi faceți clic pe **Terminare**.
 
 ### Permisiuni pentru câmpuri
 
-În cadrul fiecărei reguli la nivel de obiect, puteți merge mai departe și configura **permisiuni la nivel de câmp** pentru a controla accesul la câmpuri specifice.
-
-| Permisiune        | Descriere                     |
-| ----------------- | ----------------------------- |
-| **Vezi câmp**     | Vizualizați valoarea câmpului |
-| **Editează câmp** | Modificați valoarea câmpului  |
-| **Fără acces**    | Câmpul este complet ascuns    |
+În cadrul fiecărei suprascrieri de obiect, puteţi merge mai departe şi configura **permisiunile nivelului-câmp** pentru a controla accesul la anumite câmpuri. Pe rândurile **vezi** și **Editează**, deschide câmpurile picker (**Câmpuri pentru a vedea** sau **Câmpuri pentru editare**) și alege ce câmpuri poate vedea sau edita. Câmpurile rămase din **Câmpuri pentru a vedea** sunt ascunse; câmpurile rămase din **Câmpuri de editat** sunt doar pentru citire.
 
 **Exemplu — Restricționați câmpurile sensibile:**
 
 Pentru rolul Intern cu acces de editare la People, este posibil să doriți să restricționați anumite câmpuri:
 
-* People → Email → doar **Vezi câmp** (nu poate edita)
-* People → Address → **Fără acces** (complet ascuns)
+* Persoane → Email → eliminat din **Câmpuri de editat** (se poate vedea, nu se poate edita)
+* Persoane → Adresă → eliminată din **Câmpuri pentru a vedea** (complet ascuns)
 
 Acest lucru îi permite internului să editeze majoritatea câmpurilor People, protejând în același timp informațiile sensibile.
 
@@ -145,28 +139,26 @@ Acest lucru îi permite internului să editeze majoritatea câmpurilor People, p
 
 Permisiunile se propagă în cascadă de la general la specific:
 
-1. **All Objects** → stabilește configurația de bază pentru toate obiectele
-2. **Object-Level rules** → suprascriu configurația de bază pentru obiecte specifice
-3. **Field-Level rules** → suprascriu setarea la nivel de obiect pentru câmpuri specifice
+1. **Toate obiectele** → stabileşte valoarea de bază pentru toate obiectele
+2. **Suprascrieri** → suprascrie valoarea de bază pentru anumite obiecte
+3. **Câmpuri pentru a vedea / Câmpuri pentru a edita** → restrânge setarea obiectului pentru anumite câmpuri
 
 Setările mai specifice au întotdeauna prioritate.
 
 ### Gestionați Suprascrierile de Permisiuni
 
-Pentru a suprascrie permisiunile moștenite:
+Pentru a elimina o suprascriere, extindeți-o în tabelul **Suprascrieri** și faceți clic pe pictograma de gunoi (**Eliminați suprascriere**). Obiectul urmează apoi din nou **Toate obiectele**.
 
-1. Faceți clic pe **X** pentru a elimina regula moștenită
-2. Selectați permisiunile specifice dorite
-3. Faceți clic pe pictograma portocalie **Anulează** (săgeată circulară) pentru a reveni la modificări
-
-Când ați terminat, faceți clic pe **Finalizare**, apoi **Salvare** odată ce ați fost redirecționat la pagina rolului.
+Când terminați, apăsați **Salvează** pe pagina rolului.
 
 ### Permisiuni pentru Setările Workspace-ului
 
-Controlați accesul la setările workspace-ului în două moduri:
+Controlați accesul la setările spațiului de lucru în secțiunea **Layout**, în două moduri:
 
-* Comutați **Setări Tot Acces** pentru a oferi acces complet
-* Sau activați permisiuni specifice (de ex., generarea de chei API, preferințele workspace-ului, atribuirea de roluri, configurația modelului de date, setările de securitate și gestionarea fluxurilor de lucru)
+* Comută **Layout All Access** pentru a acorda acces complet
+* Sau activați permisiuni specifice: **Developers**, **Spațiu de lucru**, **Utilizatori**Roluri\*\*, **Modelul de date**, **Securitate**, **Fluxuri de lucru**, **SSO Bypass**, **Impersonate**, **Aplicații de Workspace Apps**, **Layouts**, **Billing** și **AI**
+
+Permisiunea **Dezvoltatori** (gestionarea cheilor API, webhookurilor și aplicațiilor) controlează dacă un membru vede **Setări → Dezvoltatori**. Rolul implicit **Membru** nu o include.
 
 <Note>
 **Limitare actuală**: Accesul la gestionarea fluxurilor de lucru este în prezent necesar pentru a declanșa manual fluxurile de lucru. Acest comportament se poate schimba în versiunile viitoare.
@@ -174,10 +166,10 @@ Controlați accesul la setările workspace-ului în două moduri:
 
 ### Permisiuni de Acțiune în Workspace
 
-Controlați accesul la acțiunile generale ale workspace-ului:
+Controlați accesul la acțiunile generale din spațiul de lucru în secțiunea **Logic**:
 
-* Comutați **Aplicare Tot Acces** pentru a oferi permisiuni complete
-* Sau activați acțiuni individuale cum ar fi **Trimite E-mail**, **Importă CSV** și **Exportă CSV**
+* Comută **Logic All Access** pentru a acorda permisiuni complete
+* Sau activați acțiuni individuale cum ar fi **Ask AI**, **Upload Files**, **Download Files**, **Send Email**, **Create Calendar Event**, **Interpretare Cod**, **Import CSV**, **Export CSV**, **Aplicații Utilizator**, **Editare Profil** și **Gestionare vizualizări**
 
 ## Atribuiți roluri cheilor API și AI Agenți
 
@@ -192,6 +184,10 @@ Pe lângă membrii workspace-ului, rolurile pot fi atribuite și cheilor API și
 
 ### Atribuiți un rol unei chei API
 
+Fiecare cheie API are un rol: îl alegi când creezi cheia în **Setări → Dezvoltatori → API** și îl poți schimba ulterior din pagina cheii. Pot fi selectate numai rolurile cu **Atribuibil cheilor API** activat.
+
+O poți atribui și din partea rolului:
+
 1. Accesați **Setări → Membri → Roluri**
 2. Faceți clic pe rolul pe care doriți să-l atribuiți
 3. Deschideți fila **Atribuire**
@@ -202,7 +198,7 @@ Pe lângă membrii workspace-ului, rolurile pot fi atribuite și cheilor API și
 Cheia API va moșteni acum toate permisiunile definite de acel rol. Orice apeluri API efectuate cu această cheie vor fi restricționate în consecință.
 
 <Note>
-Cheile API fără un rol atribuit folosesc permisiunile implicite. Pentru o securitate sporită, atribuiți întotdeauna un rol specific cheilor API din producție.
+Pentru a crea sau edita obiecte și câmpuri prin Metadata API, rolul cheii necesită permisiunea de setări **Model de date**. Pentru o securitate mai strictă, oferă cheilor de producție un rol limitat la ceea ce are nevoie efectiv integrarea.
 </Note>
 
 ### Atribuiți un rol unui agent AI
@@ -210,9 +206,11 @@ Cheile API fără un rol atribuit folosesc permisiunile implicite. Pentru o secu
 1. Accesați **Setări → Membri → Roluri**
 2. Faceți clic pe rolul pe care doriți să-l atribuiți
 3. Deschideți fila **Atribuire**
-4. În **AI Agents**, faceți clic pe **+ Assign to AI agent**
+4. În secțiunea **Agenti alocați**, faceți clic **+ Atribuiți agentului**
 5. Selectați agentul AI din listă
 6. Confirmați atribuirea
+
+Secţiunea **Agenti atribuiti** apare numai atunci când **Asignable to Agents** este activată în tab-ul **Setări** rolului.
 
 Agentul AI va putea accesa date și executa doar acțiunile permise de rolul său atribuit.
 

@@ -1095,9 +1095,9 @@ await createTimelineActivity({
 
 Twenty convertește identificatorii universali în ID-urile metadatelor specifice instalării, validează că tipul de activitate pe cronologie aparține aplicației apelante și captează metadatele sale de prezentare în noua activitate.
 
-Parametrii de intrare obligatorii sunt `timelineActivityTypeUniversalIdentifier`, `targetObjectUniversalIdentifier` și `targetRecordId`. De asemenea, puteți furniza `happensAt`, `properties` și `workspaceMemberId`. `happensAt` controlează poziția și ora afișată a evenimentului pe cronologie; în mod implicit, este momentul creării.
+Parametrii de intrare obligatorii sunt `timelineActivityTypeUniversalIdentifier`, `targetObjectUniversalIdentifier` și `targetRecordId`. De asemenea, puteți furniza `happensAt` și `properties`. `happensAt` controlează poziția și ora afișată a evenimentului pe cronologie; în mod implicit, este momentul creării.
 
-Pentru a asocia o altă înregistrare cu evenimentul, furnizați împreună `linkedRecordId` și `linkedObjectMetadataUniversalIdentifier`. În plus, puteți furniza `linkedRecordCachedName` ca alternativă istorică pentru afișare:
+Pentru a asocia o altă înregistrare cu evenimentul, furnizați `linkedRecordId` și `linkedObjectMetadataUniversalIdentifier` împreună:
 
 ```ts
 await createTimelineActivity({
@@ -1107,7 +1107,6 @@ await createTimelineActivity({
   targetRecordId: postCardId,
   linkedObjectMetadataUniversalIdentifier: RECIPIENT_UNIVERSAL_IDENTIFIER,
   linkedRecordId: recipientId,
-  linkedRecordCachedName: recipientName,
 });
 ```
 
@@ -1117,10 +1116,10 @@ Rolul funcției logice trebuie să aibă permisiunea de scriere pentru obiectul 
 
 Pachetul `twenty-client-sdk` oferă doi clienți GraphQL tipați pentru a interacționa cu API-ul Twenty din funcțiile de logică și componentele Front.
 
-| Client              | Importați                    | Endpoint                                                            | Generat?                     |
-| ------------------- | ---------------------------- | ------------------------------------------------------------------- | ---------------------------- |
-| `CoreApiClient`     | `twenty-client-sdk/core`     | `/graphql` — date ale spațiului de lucru (înregistrări, obiecte)    | Da, în timpul dev/build      |
-| `MetadataApiClient` | `twenty-client-sdk/metadata` | `/metadata` — configurarea spațiului de lucru, încărcări de fișiere | Nu, este livrat preconstruit |
+| Client              | Importați                    | Endpoint                                                            | Generat?                                    |
+| ------------------- | ---------------------------- | ------------------------------------------------------------------- | ------------------------------------------- |
+| `CoreApiClient`     | `twenty-client-sdk/core`     | `/graphql` — date ale spațiului de lucru (înregistrări, obiecte)    | Da, de `generate-client`, `apply` sau `dev` |
+| `MetadataApiClient` | `twenty-client-sdk/metadata` | `/metadata` — configurarea spațiului de lucru, încărcări de fișiere | Nu, este livrat preconstruit                |
 
 <AccordionGroup>
 <Accordion title="CoreApiClient" description="Interogați și modificați datele spațiului de lucru (înregistrări, obiecte)">

@@ -19,6 +19,8 @@ I flussi di lavoro iniziano sempre con un singolo attivatore che definisce quand
 * Attività, note e molti altri oggetti di sistema
 
 Questo consente potenti automazioni, come notificare i membri del team quando vengono creati eventi del calendario oppure elaborare automaticamente le email in arrivo.
+
+I flussi di lavoro possono attivare e cercare questi record, ma Creare, Aggiornare, Eliminare, e Crea o Aggiorna i passaggi Record non possono scrivere su Workspace Membri, Messaggi o Eventi di calendario.
 </Tip>
 
 ## Record Creato
@@ -42,7 +44,7 @@ Avvia il flusso di lavoro quando vengono apportate modifiche a un record esisten
 * Seleziona il tipo di oggetto
 * Specifica opzionalmente quali campi monitorare per le modifiche
 
-## Record Aggiornato o Creato
+## Il record è stato creato o aggiornato
 
 Avvia il flusso di lavoro quando un record viene creato o aggiornato in un oggetto selezionato.
 
@@ -79,7 +81,7 @@ Per la disponibilità **Single** e **Bulk**, i record selezionati saranno passat
 * **Singolo**: Il flusso di lavoro verrà eseguito dall'inizio alla fine quante volte ci sono record selezionati.
 
   <Note>
-    **Limite soft: 100 esecuzioni/minuto**. Oltre questa soglia, i flussi di lavoro rimangono nello stato "Not Started" e vengono elaborati gradualmente—o da un processo in background oppure quando un altro flusso di lavoro entra in coda. Questo significa che puoi selezionare più di 100 record con un attivatore Singolo; l'esecuzione sarà semplicemente più lenta.
+    **Limite soft: 100 esecuzioni/minuto**. Al di là di questo, viene eseguito aspettare in stato "Accodato" e iniziare gradualmente. Questo significa che puoi selezionare più di 100 record con un attivatore Singolo; l'esecuzione sarà semplicemente più lenta.
   </Note>
 
 * **Bulk**: Il flusso di lavoro verrà eseguito una volta, fornendo l'intero elenco di record come input. Questo significa che il flusso di lavoro deve contenere un'[azione Iteratore](/it/user-guide/workflows/capabilities/workflow-actions#iterator).
@@ -122,20 +124,25 @@ Avvia il flusso di lavoro quando viene ricevuta una richiesta GET o POST da un s
 
 **Configurazione**:
 
-* Il flusso di lavoro fornisce un URL webhook univoco: copialo e aggiungilo al tuo sistema esterno come endpoint da chiamare.
+* Il flusso di lavoro fornisce un URL webhook univoco (**URL dal vivo**) nel formato `{URL}/webhooks/workflows/{workspace ID}/{workflow ID}`. Copiarlo e aggiungerlo al sistema esterno come endpoint da chiamare.
+* Scegli il **metodo HTTP**: GET o POST.
 * Per le richieste POST, definisci la struttura del body prevista in modo che Twenty sappia quali dati aspettarsi. Aggiungi qui i campi che riceverai e che saranno necessari più avanti nel tuo flusso di lavoro.
 * Configura l'autenticazione (presto disponibile).
 
+<Note>
+L'URL inizia solo una volta che il flusso di lavoro è attivato. Prima di questo, utilizzare **Test** per eseguire il flusso di lavoro. Per il POST, la prova utilizza il corpo previsto come dati di campione.
+</Note>
+
 ## Scegliere l'attivatore giusto
 
-| Caso d'uso                            | Attivatore consigliato      |
-| ------------------------------------- | --------------------------- |
-| Nuovi lead da elaborare               | Record Creato               |
-| Modifiche ai dati da sincronizzare    | Record Aggiornato           |
-| Gestione dati da importazione/manuale | Record Aggiornato o Creato  |
-| Pulizia dopo l'eliminazione           | Record Eliminato            |
-| Azione avviata dall'utente            | Avvia Manualmente           |
-| Report ricorrenti                     | Su pianificazione           |
-| Integrazione esterna                  | Webhook o Su pianificazione |
+| Caso d'uso                            | Attivatore consigliato                |
+| ------------------------------------- | ------------------------------------- |
+| Nuovi lead da elaborare               | Record Creato                         |
+| Modifiche ai dati da sincronizzare    | Record Aggiornato                     |
+| Gestione dati da importazione/manuale | Il record è stato creato o aggiornato |
+| Pulizia dopo l'eliminazione           | Record Eliminato                      |
+| Azione avviata dall'utente            | Avvia Manualmente                     |
+| Report ricorrenti                     | Su pianificazione                     |
+| Integrazione esterna                  | Webhook o Su pianificazione           |
 
 <PageBanner illustration="section-apps-logic" />

@@ -24,40 +24,41 @@ Puteți:
 
 Widgeturile sunt elementele de bază din fiecare filă. Tipuri de widgeturi disponibile:
 
-| Widget                    | Ce afișează                                        |
-| ------------------------- | -------------------------------------------------- |
-| **Câmpuri**               | Câmpuri ale înregistrării, grupate sau individuale |
-| **Înregistrări asociate** | Tabel cu înregistrări legate printr-o relație      |
-| **Email-uri**             | Istoricul emailurilor din conturile conectate      |
-| **Calendar**              | Evenimente de calendar asociate înregistrării      |
-| **Cronologie**            | Istoricul activităților și evenimentelor           |
-| **Sarcini**               | Sarcini asociate                                   |
-| **Notițe**                | Notițe cu text îmbogățit                           |
-| **Fișiere**               | Atașamente de fișiere                              |
-| **Grafice**               | Date vizuale din înregistrări asociate             |
-| **iFrame**                | Conținut extern încorporat                         |
-| **Text îmbogățit**        | Conținut static sau descrieri                      |
+| Widget                    | Ce afișează                                                             |
+| ------------------------- | ----------------------------------------------------------------------- |
+| **Grup de câmpuri**       | Mai multe câmpuri din înregistrare                                      |
+| **Câmp**                  | Un singur câmp, cu formate de afișare potrivite tipului său             |
+| **Înregistrări asociate** | Înregistrări asociate printr-o relație, ca tabel, kanban sau alt aspect |
+| **Email-uri**             | Istoricul emailurilor din conturile conectate                           |
+| **Calendar**              | Evenimente de calendar asociate înregistrării                           |
+| **Cronologie**            | Istoricul activităților și evenimentelor                                |
+| **Sarcini**               | Sarcini asociate                                                        |
+| **Notițe**                | Note atașate înregistrării                                              |
+| **Fișiere**               | Atașamente de fișiere                                                   |
+| **Notă**                  | Text static partajat în toate paginile de înregistrare                  |
+
+Selectorul de widgeturi oferă **Grup de câmpuri**, **Câmp**, **Notă**, **Înregistrări asociate** și componente front-end din aplicațiile instalate. Celelalte widgeturi sunt incluse în aspectele implicite ale paginilor de înregistrare.
 
 ### Editarea înregistrărilor asociate
 
 Widgeturile de tabel și kanban pentru înregistrări asociate sunt editabile în mod implicit. Pentru a face unul doar pentru citire:
 
-1. Deschide editorul de dispunere a paginii de înregistrare
+1. Deschide editorul de aspect al paginii de înregistrare
 2. Selectează widgetul pentru înregistrări asociate
 3. Dezactivează **Permite editarea** din **Date și afișare**
 
-Pentru tabele, aceasta împiedică editarea celulelor. Pentru panourile kanban, aceasta împiedică editarea cardurilor, mutarea lor între coloane și crearea înregistrărilor. Permisiunile rolului se aplică în continuare atunci când editarea este permisă.
+Pentru tabele, acest lucru împiedică editarea celulelor. Pentru panourile kanban, acest lucru împiedică editarea cardurilor, mutarea lor între coloane și crearea înregistrărilor. Permisiunile de rol se aplică în continuare când editarea este permisă.
 
 ## Personalizarea unei pagini de înregistrare
 
 1. Deschideți orice înregistrare
-2. Apăsați `Cmd+K` și căutați "Edit record page layout"
+2. Apasă `Cmd+K` și caută **Editare aspect** (necesită permisiunea **Aspecte**)
 
 sau
 
-1. Mergi la Setări → Model de date → obiect ales de tine → Aspect
+1. Accesați Setări → Model de date → obiectul dorit → Aspect
 
-2. Faceți clic pe butonul "Personalizați pagina înregistrării" pentru acel obiect
+2. Fă clic pe **Personalizare** în cardul **Personalizați pagina de înregistrare** (obiectul necesită cel puțin o înregistrare)
 
 3. Acum sunteți în modul de personalizare:
    * **Adăugați widgeturi** din selectorul de widgeturi

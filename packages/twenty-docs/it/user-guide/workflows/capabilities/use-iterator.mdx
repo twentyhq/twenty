@@ -81,7 +81,7 @@ All'interno di Iterator, usa `{{iterator.currentItem}}` per accedere al record c
 | `{{iterator.currentItem.id}}`           | ID del record                                         |
 | `{{iterator.currentItem.email}}`        | Campo email                                           |
 | `{{iterator.currentItem.company.name}}` | Nome dell'azienda correlata                           |
-| `{{iterator.index}}`                    | Posizione corrente nell'array (indice a partire da 0) |
+| `{{iterator.currentItemIndex}}`         | Posizione corrente nell'array (indice a partire da 0) |
 
 Nel selettore di variabili, puoi esplorare un campo specifico dell'elemento corrente oppure scegliere **Use the whole item** per fare riferimento all'intero elemento corrente (`{{iterator.currentItem}}`). Selezionare l'intero elemento è utile quando vuoi passare un record completo direttamente a uno step a valle invece di ricostruirlo campo per campo.
 
@@ -130,7 +130,7 @@ Nel selettore di variabili, puoi esplorare un campo specifico dell'elemento corr
 
 ## Risoluzione dei problemi
 
-### "Iterator expects an array"
+### "Gli elementi di input dell'Iteratore devono essere un array"
 
 **Causa**: Hai passato un singolo record invece di un array.
 
@@ -165,7 +165,7 @@ Filter: {{searchRecords.length}} > 0
 
 * **Utilizzo dei crediti**: ogni iterazione consuma crediti per le sue azioni
 * **Tempo**: gli array di grandi dimensioni richiedono più tempo per essere elaborati
-* **Limiti**: prendi in considerazione l'esecuzione in batch di operazioni molto grandi
+* **Limiti**: Un Iteratore fallisce dopo 10.000 iterazioni. Considera le operazioni di batching molto grandi
 * **Limiti di frequenza**: le chiamate API esterne potrebbero raggiungere i limiti di frequenza con molte iterazioni
 
 ## Migliori Pratiche
