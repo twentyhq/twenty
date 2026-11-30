@@ -6,7 +6,7 @@ import { type SettingsSearchRouteMetadata } from '@/settings/search/types/Settin
 import { collectSettingsSearchRoutes } from '@/settings/search/utils/collectSettingsSearchRoutes';
 import { isSettingsSearchRouteAvailable } from '@/settings/search/utils/isSettingsSearchRouteAvailable';
 import { getAvailableSettingsTabs } from '@/settings/utils/getAvailableSettingsTabs';
-import { type I18n } from '@lingui/core';
+import { type I18n, type MessageDescriptor } from '@lingui/core';
 import { generatePath } from 'react-router-dom';
 import {
   getSettingsPath,
@@ -45,6 +45,9 @@ export const getSettingsSearchDestinations = ({
     objectMetadataItem: SettingsSearchObject | undefined;
   }) =>
     isDefined(title) ? i18n._(title) : (objectMetadataItem?.labelPlural ?? '');
+
+  const translateKeywords = (keywords: MessageDescriptor[] = []) =>
+    keywords.map((keyword) => i18n._(keyword));
 
   const getBreadcrumbs = ({
     metadata,
@@ -111,7 +114,7 @@ export const getSettingsSearchDestinations = ({
           title,
           breadcrumbs,
           keywords: [
-            ...(metadata.keywords ?? []).map((keyword) => i18n._(keyword)),
+            ...translateKeywords(metadata.keywords),
             ...objectKeywords,
           ],
           objectNamePlural: objectMetadataItem?.namePlural,
@@ -129,7 +132,7 @@ export const getSettingsSearchDestinations = ({
             keywords: [
               ...pageDestination.keywords,
               i18n._(defaultTab.title),
-              ...(defaultTab.keywords ?? []).map((keyword) => i18n._(keyword)),
+              ...translateKeywords(defaultTab.keywords),
             ],
           },
           ...otherTabs.map((tab) => ({
@@ -137,10 +140,7 @@ export const getSettingsSearchDestinations = ({
             path: `${pagePath}#${tab.id}`,
             title: i18n._(tab.title),
             breadcrumbs: [...breadcrumbs, title],
-            keywords: [
-              ...(tab.keywords ?? []).map((keyword) => i18n._(keyword)),
-              ...objectKeywords,
-            ],
+            keywords: [...translateKeywords(tab.keywords), ...objectKeywords],
             objectNamePlural: objectMetadataItem?.namePlural,
           })),
         ];
