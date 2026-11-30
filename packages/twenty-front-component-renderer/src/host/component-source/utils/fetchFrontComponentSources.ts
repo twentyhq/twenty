@@ -43,20 +43,21 @@ export const fetchFrontComponentSources = async ({
     isDefined(sharedDependenciesUrl) &&
     !isDefined(providedSharedDependenciesSource);
 
-  const [
-    componentSource,
-    prefetchedSdkClientSources,
-    prefetchedSharedDependenciesSource,
-  ] = await Promise.all([
-    providedComponentSource ??
-      fetchComponentSource({ url: componentUrl, headers }),
+  const sdkClientSourcesPrefetch =
     shouldPrefetchSdkClientSources && canFetchSdkClientSources
-      ? fetchSdkClientSources({ sdkClientUrls, headers })
-      : undefined,
+      ? Promise.allSettled([fetchSdkClientSources({ sdkClientUrls, headers })])
+      : undefined;
+
+  const sharedDependenciesSourcePrefetch =
     shouldPrefetchSharedDependenciesSource && canFetchSharedDependenciesSource
-      ? fetchComponentSource({ url: sharedDependenciesUrl, headers })
-      : undefined,
-  ]);
+      ? Promise.allSettled([
+          fetchComponentSource({ url: sharedDependenciesUrl, headers }),
+        ])
+      : undefined;
+
+  const componentSource =
+    providedComponentSource ??
+    (await fetchComponentSource({ url: componentUrl, headers }));
 
   const resolveSdkClientSources = async () => {
     if (
@@ -66,10 +67,17 @@ export const fetchFrontComponentSources = async ({
       return providedSdkClientSources;
     }
 
-    return (
-      prefetchedSdkClientSources ??
-      fetchSdkClientSources({ sdkClientUrls, headers })
-    );
+    if (!isDefined(sdkClientSourcesPrefetch)) {
+      return fetchSdkClientSources({ sdkClientUrls, headers });
+    }
+
+    const [sdkClientSourcesPrefetchResult] = await sdkClientSourcesPrefetch;
+
+    if (sdkClientSourcesPrefetchResult.status === 'rejected') {
+      throw sdkClientSourcesPrefetchResult.reason;
+    }
+
+    return sdkClientSourcesPrefetchResult.value;
   };
 
   const resolveSharedDependenciesSource = async () => {
@@ -80,10 +88,18 @@ export const fetchFrontComponentSources = async ({
       return providedSharedDependenciesSource;
     }
 
-    return (
-      prefetchedSharedDependenciesSource ??
-      fetchComponentSource({ url: sharedDependenciesUrl, headers })
-    );
+    if (!isDefined(sharedDependenciesSourcePrefetch)) {
+      return fetchComponentSource({ url: sharedDependenciesUrl, headers });
+    }
+
+    const [sharedDependenciesSourcePrefetchResult] =
+      await sharedDependenciesSourcePrefetch;
+
+    if (sharedDependenciesSourcePrefetchResult.status === 'rejected') {
+      throw sharedDependenciesSourcePrefetchResult.reason;
+    }
+
+    return sharedDependenciesSourcePrefetchResult.value;
   };
 
   const [sdkClientSources, sharedDependenciesSource] = await Promise.all([

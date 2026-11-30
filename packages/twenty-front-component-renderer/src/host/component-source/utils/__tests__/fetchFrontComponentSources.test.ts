@@ -113,7 +113,24 @@ describe('fetchFrontComponentSources', () => {
     });
   });
 
-  it('should fail when a prefetch fails', async () => {
+  it('should ignore a failed prefetch the component source does not import', async () => {
+    mockedFetchComponentSource.mockResolvedValue(SOURCE_WITHOUT_IMPORTS);
+    mockedFetchSdkClientSources.mockRejectedValue(new Error('unreachable'));
+
+    await expect(
+      fetchFrontComponentSources({
+        componentUrl: COMPONENT_URL,
+        sdkClientUrls: SDK_CLIENT_URLS,
+        shouldPrefetchSdkClientSources: true,
+      }),
+    ).resolves.toEqual({
+      componentSource: SOURCE_WITHOUT_IMPORTS,
+      sdkClientSources: undefined,
+      sharedDependenciesSource: undefined,
+    });
+  });
+
+  it('should fail when a prefetch the component source imports fails', async () => {
     mockedFetchComponentSource.mockResolvedValue(SOURCE_IMPORTING_SDK_CLIENT);
     mockedFetchSdkClientSources.mockRejectedValue(new Error('unreachable'));
 
