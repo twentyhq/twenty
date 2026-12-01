@@ -1,20 +1,22 @@
 import { pointerIntersection } from '@dnd-kit/collision';
 import { useDroppable } from '@dnd-kit/react';
-import { type ReactNode } from 'react';
+import { styled } from '@linaria/react';
 
-import { StyledNavigationMenuTabDropHighlight } from '@/navigation-menu-item/display/dnd/components/StyledNavigationMenuTabDropHighlight';
 import { NAVIGATION_MENU_TAB_DND_TYPE } from '@/navigation-menu-item/common/constants/NavigationMenuTabDndType';
 import { NAVIGATION_MENU_TAB_MORE_BUTTON_DROPPABLE_ID } from '@/navigation-menu-item/common/constants/NavigationMenuTabMoreButtonDroppableId';
+import { StyledNavigationMenuTabDropHighlight } from '@/navigation-menu-item/display/dnd/components/StyledNavigationMenuTabDropHighlight';
 
 const MORE_BUTTON_COLLISION_PRIORITY = 5;
 
-type NavigationMenuTabMoreButtonDropTargetProps = {
-  children: ReactNode;
-};
+const StyledMoreButtonDropOverlay = styled(
+  StyledNavigationMenuTabDropHighlight,
+)`
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+`;
 
-export const NavigationMenuTabMoreButtonDropTarget = ({
-  children,
-}: NavigationMenuTabMoreButtonDropTargetProps) => {
+export const NavigationMenuTabMoreButtonDropTarget = () => {
   const { ref, isDropTarget } = useDroppable({
     id: NAVIGATION_MENU_TAB_MORE_BUTTON_DROPPABLE_ID,
     accept: NAVIGATION_MENU_TAB_DND_TYPE,
@@ -23,11 +25,10 @@ export const NavigationMenuTabMoreButtonDropTarget = ({
   });
 
   return (
-    <StyledNavigationMenuTabDropHighlight
+    <StyledMoreButtonDropOverlay
       ref={ref}
+      aria-hidden="true"
       data-drag-over={isDropTarget}
-    >
-      {children}
-    </StyledNavigationMenuTabDropHighlight>
+    />
   );
 };

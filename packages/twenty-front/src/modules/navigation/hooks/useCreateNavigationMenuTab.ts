@@ -3,6 +3,7 @@ import { NavigationMenuItemType } from 'twenty-shared/types';
 
 import { NAVIGATION_MENU_TAB_ICON_DEFAULT } from '@/navigation-menu-item/common/constants/NavigationMenuTabIconDefault';
 import { currentNavigationMenuTabIdState } from '@/navigation-menu-item/common/states/currentNavigationMenuTabIdState';
+import { navigationMenuItemIdToRenameState } from '@/navigation-menu-item/common/states/navigationMenuItemIdToRenameState';
 import { useNavigationMenuItemEditController } from '@/navigation-menu-item/edit/hooks/useNavigationMenuItemEditController';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 
@@ -12,6 +13,9 @@ export const useCreateNavigationMenuTab = () => {
   const setCurrentNavigationMenuTabId = useSetAtomState(
     currentNavigationMenuTabIdState,
   );
+  const setNavigationMenuItemIdToRename = useSetAtomState(
+    navigationMenuItemIdToRenameState,
+  );
 
   const createNavigationMenuTab = () => {
     const tabId = createItem({
@@ -20,8 +24,7 @@ export const useCreateNavigationMenuTab = () => {
       icon: NAVIGATION_MENU_TAB_ICON_DEFAULT,
     });
     setCurrentNavigationMenuTabId(tabId);
-
-    return tabId;
+    setNavigationMenuItemIdToRename(tabId);
   };
 
   return { createNavigationMenuTab };

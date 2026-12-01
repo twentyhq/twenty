@@ -1,3 +1,4 @@
+import { styled } from '@linaria/react';
 import { lazy, type ReactNode, Suspense } from 'react';
 
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
@@ -8,6 +9,11 @@ const LazyNavigationMenuTabMoreButtonDropTarget = lazy(() =>
     (module) => ({ default: module.NavigationMenuTabMoreButtonDropTarget }),
   ),
 );
+
+const StyledMoreButtonContainer = styled.span`
+  display: flex;
+  position: relative;
+`;
 
 type MainNavigationDrawerMoreTabsDropTargetProps = {
   children: ReactNode;
@@ -20,15 +26,14 @@ export const MainNavigationDrawerMoreTabsDropTarget = ({
     isLayoutCustomizationModeEnabledState,
   );
 
-  if (!isLayoutCustomizationModeEnabled) {
-    return children;
-  }
-
   return (
-    <Suspense fallback={children}>
-      <LazyNavigationMenuTabMoreButtonDropTarget>
-        {children}
-      </LazyNavigationMenuTabMoreButtonDropTarget>
-    </Suspense>
+    <StyledMoreButtonContainer>
+      {children}
+      {isLayoutCustomizationModeEnabled && (
+        <Suspense fallback={null}>
+          <LazyNavigationMenuTabMoreButtonDropTarget />
+        </Suspense>
+      )}
+    </StyledMoreButtonContainer>
   );
 };

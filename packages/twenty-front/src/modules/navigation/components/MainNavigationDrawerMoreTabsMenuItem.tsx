@@ -8,12 +8,15 @@ import { useIcons } from 'twenty-ui/icon/provider';
 import { NAVIGATION_MENU_TAB_ICON_DEFAULT } from '@/navigation-menu-item/common/constants/NavigationMenuTabIconDefault';
 import { type NamedNavigationMenuItem } from '@/navigation-menu-item/common/types/NamedNavigationMenuItem';
 import { useGetNavigationMenuTabLabel } from '@/navigation-menu-item/display/hooks/useGetNavigationMenuTabLabel';
+import { navigationMenuItemIdToRenameState } from '@/navigation-menu-item/common/states/navigationMenuItemIdToRenameState';
+import { NavigationMenuItemDropdownOpenEffect } from '@/navigation-menu-item/edit/effect-components/NavigationMenuItemDropdownOpenEffect';
 import { NavigationMenuTabMenuContent } from '@/navigation-menu-item/edit/components/NavigationMenuTabMenuContent';
 import { SelectOptionIcon } from '@/ui/input/components/SelectOptionIcon';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
 import { DragDropItemSortableHandleRefContext } from '@/ui/utilities/drag-and-drop/context/DragDropItemSortableHandleRefContext';
+import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
 
 type MainNavigationDrawerMoreTabsMenuItemProps = {
   tab: Pick<NamedNavigationMenuItem, 'id' | 'name' | 'icon'>;
@@ -35,6 +38,9 @@ export const MainNavigationDrawerMoreTabsMenuItem = ({
   const getNavigationMenuTabLabel = useGetNavigationMenuTabLabel();
   const sortableHandleRef = useContext(DragDropItemSortableHandleRefContext);
   const [isTabMenuOpen, setIsTabMenuOpen] = useState(false);
+  const [navigationMenuItemIdToRename, setNavigationMenuItemIdToRename] =
+    useAtomState(navigationMenuItemIdToRenameState);
+  const tabMenuDropdownId = `navigation-menu-more-tab-menu-${tab.id}`;
   const tabLabel = getNavigationMenuTabLabel(tab);
 
   return (
@@ -51,10 +57,16 @@ export const MainNavigationDrawerMoreTabsMenuItem = ({
       actions={
         isEditable && (
           <DropdownRoot
-            dropdownId={`navigation-menu-more-tab-menu-${tab.id}`}
+            dropdownId={tabMenuDropdownId}
             type="menu"
             onOpenChange={setIsTabMenuOpen}
           >
+            {navigationMenuItemIdToRename === tab.id && (
+              <NavigationMenuItemDropdownOpenEffect
+                dropdownId={tabMenuDropdownId}
+                onOpen={() => setNavigationMenuItemIdToRename(null)}
+              />
+            )}
             <Dropdown.Trigger
               render={
                 <LightIconButton

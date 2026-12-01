@@ -6,8 +6,10 @@ import { IconChevronUp, IconPlus, IconSettings } from 'twenty-ui/icon';
 import { type InboxChatAttention } from '@/inbox/types/InboxChatAttention';
 import { type NamedNavigationMenuItem } from '@/navigation-menu-item/common/types/NamedNavigationMenuItem';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { navigationMenuItemIdToRenameState } from '@/navigation-menu-item/common/states/navigationMenuItemIdToRenameState';
 import { isNavigationMenuTabDraggingState } from '@/navigation-menu-item/common/states/isNavigationMenuTabDraggingState';
 import { MainNavigationDrawerMoreTabsMenuItem } from '@/navigation/components/MainNavigationDrawerMoreTabsMenuItem';
+import { MainNavigationDrawerMoreTabsOpenEffect } from '@/navigation/components/MainNavigationDrawerMoreTabsOpenEffect';
 import { MainNavigationDrawerMoreTabsDropTarget } from '@/navigation/components/MainNavigationDrawerMoreTabsDropTarget';
 import { MainNavigationDrawerSortableTab } from '@/navigation/components/MainNavigationDrawerSortableTab';
 import { MainNavigationDrawerTab } from '@/navigation/components/MainNavigationDrawerTab';
@@ -59,6 +61,13 @@ export const MainNavigationDrawerMoreTabsButton = ({
     isLayoutCustomizationModeEnabledState,
   );
 
+  const navigationMenuItemIdToRename = useAtomStateValue(
+    navigationMenuItemIdToRenameState,
+  );
+  const isRenamedTabHidden = hiddenTabs.some(
+    (tab) => tab.id === navigationMenuItemIdToRename,
+  );
+
   const label = t`More`;
   const hasTabItems = hiddenTabs.length > 0 || isSettingsInMenu;
   const isActive =
@@ -88,6 +97,9 @@ export const MainNavigationDrawerMoreTabsButton = ({
         }
       }}
     >
+      {isLayoutCustomizationModeEnabled && isRenamedTabHidden && (
+        <MainNavigationDrawerMoreTabsOpenEffect />
+      )}
       <MainNavigationDrawerMoreTabsDropTarget>
         <Dropdown.Trigger
           render={
@@ -124,6 +136,7 @@ export const MainNavigationDrawerMoreTabsButton = ({
             <Dropdown.Section>
               <Dropdown.OptionItem
                 startIcon={<SelectOptionIcon Icon={IconPlus} />}
+                closeOnSelect={false}
                 onSelect={createNavigationMenuTab}
               >
                 {t`Add tab`}
