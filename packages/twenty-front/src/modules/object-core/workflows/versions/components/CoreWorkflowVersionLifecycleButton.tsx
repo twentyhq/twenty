@@ -1,9 +1,11 @@
 import { useQuery } from '@apollo/client/react';
 import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
+import { useToast } from 'twenty-ui/components/feedback';
 import { Button } from 'twenty-ui/primitives/input';
 
 import { useIsThirdPartyApplication } from '@/applications/hooks/useIsThirdPartyApplication';
+import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
 import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
 import { useActivateWorkflowVersion } from '@/workflow/hooks/useActivateWorkflowVersion';
 import { useDeactivateWorkflowVersion } from '@/workflow/hooks/useDeactivateWorkflowVersion';
@@ -23,6 +25,7 @@ export const CoreWorkflowVersionLifecycleButton = ({
 }) => {
   const { t } = useLingui();
   const [isRunning, setIsRunning] = useState(false);
+  const { enqueueToast } = useToast();
   const apolloCoreClient = useApolloCoreClient();
   const { data } = useQuery(GetCoreWorkflowDocument, {
     client: apolloCoreClient,
@@ -57,6 +60,8 @@ export const CoreWorkflowVersionLifecycleButton = ({
           workflowVersionId: coreWorkflowVersionId,
         });
       }
+    } catch (error) {
+      enqueueToast(getToastOptionsFromError({ error }));
     } finally {
       setIsRunning(false);
     }

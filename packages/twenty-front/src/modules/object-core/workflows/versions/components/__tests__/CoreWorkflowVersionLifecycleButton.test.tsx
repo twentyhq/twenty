@@ -13,6 +13,7 @@ i18n.activate(SOURCE_LOCALE);
 
 const mockActivateWorkflowVersion = jest.fn();
 const mockDeactivateWorkflowVersion = jest.fn();
+const mockEnqueueToast = jest.fn();
 
 let mockIsApplicationManaged = false;
 
@@ -31,6 +32,9 @@ jest.mock('@/object-metadata/hooks/useApolloCoreClient', () => ({
 }));
 jest.mock('@/applications/hooks/useIsThirdPartyApplication', () => ({
   useIsThirdPartyApplication: () => mockIsApplicationManaged,
+}));
+jest.mock('twenty-ui/components/feedback', () => ({
+  useToast: () => ({ enqueueToast: mockEnqueueToast }),
 }));
 jest.mock('@/workflow/hooks/useActivateWorkflowVersion', () => ({
   useActivateWorkflowVersion: () => ({
@@ -90,6 +94,20 @@ describe('CoreWorkflowVersionLifecycleButton', () => {
     expect(mockActivateWorkflowVersion).toHaveBeenCalledWith({
       workflowVersionId: 'last-published',
     });
+  });
+
+  it('reports a failed deactivation', async () => {
+    mockDeactivateWorkflowVersion.mockRejectedValueOnce(new Error('Failed'));
+
+    renderButton({
+      coreWorkflowVersionId: 'last-published',
+      status: CoreWorkflowVersionStatus.ACTIVE,
+    });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Deactivate' }));
+
+    expect(mockEnqueueToast).toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Deactivate' })).toBeEnabled();
   });
 
   it('offers nothing on a workflow managed by an installed application', () => {
