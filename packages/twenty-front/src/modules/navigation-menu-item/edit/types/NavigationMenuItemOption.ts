@@ -7,7 +7,7 @@ export type NavigationMenuItemOption = {
   searchableValues?: string[];
   contextualText?: string;
   Icon?: IconComponent;
-  icon?: ReactNode;
+  icon?: ReactNode | ((isPreviewed: boolean) => ReactNode);
   onClick: () => void;
   isDisabled?: boolean;
   isAlreadyInSidebar?: boolean;

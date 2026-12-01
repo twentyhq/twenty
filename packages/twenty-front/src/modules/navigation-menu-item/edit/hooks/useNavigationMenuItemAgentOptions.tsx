@@ -36,8 +36,9 @@ export const useNavigationMenuItemAgentOptions = ({
     return {
       id: agent.id,
       label: agent.label,
-      icon: (
+      icon: (isPreviewed: boolean) => (
         <CoreAgentIcon
+          activity={isPreviewed ? 'idle' : 'static'}
           agentId={agent.id}
           avatarColor={agent.avatarColor}
           avatarShape={agent.avatarShape}

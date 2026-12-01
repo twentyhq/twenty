@@ -13,6 +13,7 @@ import { LightIconButton } from 'twenty-ui/components/input';
 import { Dropdown } from 'twenty-ui/components/navigation';
 
 import { AI_CHAT_ASSISTANT_AVATAR_SHAPE_LABELS } from '@/ai-chat/constants/AiChatAssistantAvatarShapeLabels';
+import { useAgentPickerPreview } from '@/object-core/agents/hooks/useAgentPickerPreview';
 import { useUpdateCoreAgentAvatar } from '@/object-core/agents/hooks/useUpdateCoreAgentAvatar';
 import { type CoreAgent } from '@/object-core/agents/types/CoreAgent';
 import { getCoreAgentAvatar } from '@/object-core/agents/utils/getCoreAgentAvatar';
@@ -45,6 +46,7 @@ export const CoreAgentAvatarPicker = ({
   size,
 }: CoreAgentAvatarPickerProps) => {
   const { t } = useLingui();
+  const { previewId, previewEvents } = useAgentPickerPreview();
   const colorLabels = useColorLabels();
   const { updateCoreAgentAvatar } = useUpdateCoreAgentAvatar(agent);
 
@@ -101,7 +103,13 @@ export const CoreAgentAvatarPicker = ({
         align="start"
         width={ICON_PICKER_DROPDOWN_CONTENT_WIDTH}
       >
-        <StyledPopupContent data-click-outside-id={dropdownId}>
+        <StyledPopupContent
+          data-click-outside-id={dropdownId}
+          onPointerMove={previewEvents.onPointerMove}
+          onPointerLeave={previewEvents.onPointerLeave}
+          onFocus={previewEvents.onFocus}
+          onBlur={previewEvents.onBlur}
+        >
           <Dropdown.SelectionGroup
             aria-label={t`Shape`}
             closeOnSelect={false}
@@ -116,6 +124,7 @@ export const CoreAgentAvatarPicker = ({
 
                 return (
                   <Dropdown.OptionItem
+                    data-agent-preview-id={avatarShape}
                     key={avatarShape}
                     aria-label={shapeLabel}
                     title={shapeLabel}
@@ -125,6 +134,9 @@ export const CoreAgentAvatarPicker = ({
                     render={
                       <LightIconButton size="md" aria-label={shapeLabel}>
                         <AssistantAvatar
+                          activity={
+                            previewId === avatarShape ? 'idle' : 'static'
+                          }
                           color={color}
                           shape={avatarShape}
                           size={16}
@@ -146,6 +158,7 @@ export const CoreAgentAvatarPicker = ({
             <Dropdown.Section columns={5}>
               {AI_CHAT_ASSISTANT_AVATAR_COLORS.map((avatarColor) => (
                 <Dropdown.OptionItem
+                  data-agent-preview-id={avatarColor}
                   key={avatarColor}
                   aria-label={colorLabels[avatarColor]}
                   title={colorLabels[avatarColor]}
@@ -158,6 +171,7 @@ export const CoreAgentAvatarPicker = ({
                       aria-label={colorLabels[avatarColor]}
                     >
                       <AssistantAvatar
+                        activity={previewId === avatarColor ? 'idle' : 'static'}
                         color={avatarColor}
                         shape={shape}
                         size={16}
