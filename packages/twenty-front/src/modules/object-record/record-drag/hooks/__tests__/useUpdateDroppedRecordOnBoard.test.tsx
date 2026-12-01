@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { Provider as JotaiProvider } from 'jotai';
-import { type ReactNode } from 'react';
+import { type ContextType, type ReactNode } from 'react';
 import { FieldMetadataType } from 'twenty-shared/types';
 
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
@@ -32,6 +32,10 @@ jest.mock('@/object-record/record-form/hooks/useCompleteRecordUpdate', () => ({
   }),
 }));
 
+type UpdateOneRecord = ContextType<
+  typeof RecordBoardContext
+>['updateOneRecord'];
+
 const instanceId = 'record-board-id';
 
 const stageField = {
@@ -55,9 +59,7 @@ const getLaneRecordIds = (recordGroupId: string) =>
 const getRecord = (recordId: string) =>
   jotaiStore.get(recordStoreFamilyState.atomFamily(recordId));
 
-const renderUpdateDroppedRecordOnBoard = (
-  updateOneRecord: () => Promise<unknown>,
-) => {
+const renderUpdateDroppedRecordOnBoard = (updateOneRecord: UpdateOneRecord) => {
   const Wrapper = ({ children }: { children: ReactNode }) => (
     <JotaiProvider store={jotaiStore}>
       <ViewComponentInstanceContext.Provider value={{ instanceId }}>
@@ -136,7 +138,9 @@ describe('useUpdateDroppedRecordOnBoard', () => {
   });
 
   it('should keep the card in the target lane when the update succeeds', async () => {
-    const result = renderUpdateDroppedRecordOnBoard(async () => ({}));
+    const updateOneRecord: jest.MockedFunction<UpdateOneRecord> = jest.fn();
+    updateOneRecord.mockResolvedValue({});
+    const result = renderUpdateDroppedRecordOnBoard(updateOneRecord);
 
     await act(() =>
       result.current.updateDroppedRecordOnBoard(
@@ -144,6 +148,12 @@ describe('useUpdateDroppedRecordOnBoard', () => {
         'MEETING',
       ),
     );
+
+    expect(updateOneRecord).toHaveBeenCalledTimes(1);
+    expect(updateOneRecord).toHaveBeenCalledWith({
+      idToUpdate: 'b',
+      updateOneRecordInput: { stage: 'MEETING', position: 2 },
+    });
 
     expect(getLaneRecordIds('new-group')).toEqual(['a', 'c']);
     expect(getLaneRecordIds('meeting-group')).toEqual(['d', 'b']);
