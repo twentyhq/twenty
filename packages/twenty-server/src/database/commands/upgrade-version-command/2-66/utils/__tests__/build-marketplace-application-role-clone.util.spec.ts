@@ -2,11 +2,11 @@ import {
   buildRequestedRoleFixture,
   NOW,
   WORKSPACE_CUSTOM_APPLICATION,
-} from 'src/database/commands/upgrade-version-command/2-67/utils/__tests__/marketplace-application-role.fixtures';
+} from 'src/database/commands/upgrade-version-command/2-66/utils/__tests__/marketplace-application-role.fixtures';
 import {
   buildMarketplaceApplicationRoleClone,
   computeMarketplaceApplicationRoleCloneLabel,
-} from 'src/database/commands/upgrade-version-command/2-67/utils/build-marketplace-application-role-clone.util';
+} from 'src/database/commands/upgrade-version-command/2-66/utils/build-marketplace-application-role-clone.util';
 
 const ASSIGNABILITY = {
   canBeAssignedToUsers: true,

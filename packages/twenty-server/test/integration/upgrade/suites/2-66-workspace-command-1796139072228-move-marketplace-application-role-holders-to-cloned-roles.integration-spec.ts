@@ -40,8 +40,8 @@ import { type Manifest } from 'twenty-shared/application';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { v4 as uuidv4 } from 'uuid';
 
-import { getMarketplaceApplicationRoleCloneUniversalIdentifier } from 'src/database/commands/upgrade-version-command/2-67/utils/build-marketplace-application-role-clone.util';
-import { type MoveMarketplaceApplicationRoleHoldersToClonedRolesCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-workspace-command-1796136969958-move-marketplace-application-role-holders-to-cloned-roles.command';
+import { getMarketplaceApplicationRoleCloneUniversalIdentifier } from 'src/database/commands/upgrade-version-command/2-66/utils/build-marketplace-application-role-clone.util';
+import { type MoveMarketplaceApplicationRoleHoldersToClonedRolesCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-workspace-command-1796139072228-move-marketplace-application-role-holders-to-cloned-roles.command';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
@@ -151,7 +151,7 @@ const findRoleRowsOwnedBy = (applicationId: string) =>
     [WORKSPACE_ID, applicationId],
   );
 
-describe('2-67 workspace command - move marketplace application role holders to cloned roles (integration)', () => {
+describe('2-66 workspace command - move marketplace application role holders to cloned roles (integration)', () => {
   const workspaceCacheService = () =>
     getAppProviderByClassName<WorkspaceCacheService>('WorkspaceCacheService');
 

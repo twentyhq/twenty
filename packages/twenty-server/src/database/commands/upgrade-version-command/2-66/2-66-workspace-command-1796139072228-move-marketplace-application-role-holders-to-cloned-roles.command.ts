@@ -7,14 +7,14 @@ import { v4 } from 'uuid';
 import { ProvisionedWorkspaceCommandRunner } from 'src/database/commands/command-runners/provisioned-workspace.command-runner';
 import { WorkspaceIteratorService } from 'src/database/commands/command-runners/workspace-iterator.service';
 import { type RunOnWorkspaceArgs } from 'src/database/commands/command-runners/workspace.command-runner';
-import { findMarketplaceFlatApplications } from 'src/database/commands/upgrade-version-command/2-67/utils/find-marketplace-flat-applications.util';
+import { findMarketplaceFlatApplications } from 'src/database/commands/upgrade-version-command/2-66/utils/find-marketplace-flat-applications.util';
 import {
   buildMarketplaceApplicationRoleMoveOperations,
   type MarketplaceApplicationRoleMove,
   type MarketplaceApplicationRoleMoveSummary,
   type PendingInvitation,
   planMarketplaceApplicationRoleMoves,
-} from 'src/database/commands/upgrade-version-command/2-67/utils/plan-marketplace-application-role-moves.util';
+} from 'src/database/commands/upgrade-version-command/2-66/utils/plan-marketplace-application-role-moves.util';
 import { AppTokenType } from 'src/engine/core-modules/app-token/app-token.entity';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
@@ -31,9 +31,9 @@ const formatSummary = (summary: MarketplaceApplicationRoleMoveSummary) =>
     `${summary.invitationsRepointed} invitation(s) repointed`,
   ].join('; ');
 
-@RegisteredWorkspaceCommand('2.67.0', 1796136969958)
+@RegisteredWorkspaceCommand('2.66.0', 1796139072228)
 @Command({
-  name: 'upgrade:2-67:move-marketplace-application-role-holders-to-cloned-roles',
+  name: 'upgrade:2-66:move-marketplace-application-role-holders-to-cloned-roles',
   description:
     'Move every holder of a marketplace app requested or agent role, other than its own agents, to a workspace-owned copy of the role, along with the workspace default role and pending invitations',
 })
