@@ -508,9 +508,9 @@ export const mockedCommandMenuItems: CommandMenuItemFieldsFragment[] =
     "pageLayoutId": null,
     "isActive": true,
     "frontComponent": null,
-    "label": "Deactivate Workflow",
+    "label": "Deactivate Active Version",
     "icon": "IconPlayerPause",
-    "shortLabel": "Deactivate",
+    "shortLabel": "Deactivate Active Version",
     "navigationTargetObjectMetadataId": null
   },
   {

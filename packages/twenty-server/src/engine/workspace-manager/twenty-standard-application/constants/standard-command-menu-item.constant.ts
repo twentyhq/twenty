@@ -513,13 +513,19 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
   deactivateWorkflow: {
     universalIdentifier: '57f21a06-a17a-47b1-a123-90d90dbdf0b7',
     label: i18nLabel(
-      msg({ message: `Deactivate Workflow`, context: 'commandMenuItem.label' }),
+      msg({
+        message: `Deactivate Active Version`,
+        context: 'commandMenuItem.label',
+      }),
     ),
     icon: 'IconPlayerPause',
     isPinned: true,
     position: 24,
     shortLabel: i18nLabel(
-      msg({ message: `Deactivate`, context: 'commandMenuItem.shortLabel' }),
+      msg({
+        message: `Deactivate Active Version`,
+        context: 'commandMenuItem.shortLabel',
+      }),
     ),
     availabilityType: CommandMenuItemAvailabilityType.RECORD_SELECTION,
     conditionalAvailabilityExpression:
