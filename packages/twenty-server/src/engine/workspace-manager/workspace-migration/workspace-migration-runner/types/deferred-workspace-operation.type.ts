@@ -1,5 +1,27 @@
 import { type FlatLogicFunction } from 'src/engine/metadata-modules/logic-function/types/flat-logic-function.type';
 
+type ObjectAccessGroupComputeStep = {
+  type: 'object';
+  objectMetadataId: string;
+  accessGroupIdChanges?: {
+    addedGroupHashes: string[];
+    removedCompactIds: number[];
+  };
+  plannedRecordCount: number;
+  computedRecordCount: number;
+  afterRecordId?: string;
+  isComputed: boolean;
+};
+
+type RecordsAccessGroupComputeStep = {
+  type: 'records';
+  objectMetadataId: string;
+  recordIds: string[];
+  fromRelatedObjectMetadataIds: string[];
+  lockedRetry?: { attemptCount: number; isExhausted: boolean };
+  isComputed: boolean;
+};
+
 type DeferredWorkspaceOperationPayloadByName = {
   build_index: { indexMetadataId: string };
   build_recordPermissionIndexes: { objectMetadataId: string };
@@ -10,23 +32,11 @@ type DeferredWorkspaceOperationPayloadByName = {
     coreWorkflowId: string;
     coreWorkflowVersionId?: string;
   };
-  compute_recordAccessGroupIds: {
-    objectComputes: {
-      objectMetadataId: string;
-      accessGroupIdChanges?: {
-        addedGroupHashes: string[];
-        removedCompactIds: number[];
-      };
-      plannedRecordCount: number;
-      computedRecordCount: number;
-      afterRecordId?: string;
-      recordIds?: string[];
-      fromRelatedObjectMetadataIds?: string[];
-      lockedAttemptCount?: number;
-      isLockedRetryExhausted?: boolean;
-      isComputed: boolean;
-    }[];
-  };
+  compute_recordAccessGroupIds:
+    | {
+        steps: (ObjectAccessGroupComputeStep | RecordsAccessGroupComputeStep)[];
+      }
+    | { objectComputes: Omit<ObjectAccessGroupComputeStep, 'type'>[] };
   compute_storedFormulaFields: {
     objectMetadataId: string;
     formulaFieldMetadataIds: string[];

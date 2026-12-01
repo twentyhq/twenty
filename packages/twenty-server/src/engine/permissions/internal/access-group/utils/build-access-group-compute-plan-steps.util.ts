@@ -1,7 +1,7 @@
 /* @license Enterprise */
 
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
-import { type AccessGroupComputePlanStep } from 'src/engine/permissions/internal/access-group/types/access-group-compute-plan-step.type';
+import { type ObjectAccessGroupComputePlanStep } from 'src/engine/permissions/internal/access-group/types/object-access-group-compute-plan-step.type';
 import { type AccessGroupWithoutCompactId } from 'src/engine/permissions/internal/access-group/types/access-group-without-compact-id.type';
 import { type AccessGroup } from 'src/engine/permissions/internal/access-group/types/access-group.type';
 import { type RecordAccessGroupComputationMetadataMaps } from 'src/engine/permissions/internal/access-group/types/record-access-group-computation-metadata-maps.type';
@@ -31,7 +31,7 @@ export const buildAccessGroupComputePlanSteps = ({
   relatedRecordPathTargetObjectMetadataIds: string[];
   metadataMaps: RecordAccessGroupComputationMetadataMaps;
 }): Pick<
-  AccessGroupComputePlanStep,
+  ObjectAccessGroupComputePlanStep,
   'objectMetadataId' | 'accessGroupIdChanges'
 >[] => {
   const isUsingRecordAccessGroups = (objectMetadataId: string) =>

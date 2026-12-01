@@ -8,6 +8,8 @@ import { AccessGroupPropagationPlanService } from 'src/engine/permissions/intern
 import { RecordAccessGroupComputationService } from 'src/engine/permissions/internal/access-group/services/record-access-group-computation.service';
 import { RecordAccessGroupPropagationService } from 'src/engine/permissions/internal/access-group/services/record-access-group-propagation.service';
 import { type AccessGroupComputePlanStep } from 'src/engine/permissions/internal/access-group/types/access-group-compute-plan-step.type';
+import { type ObjectAccessGroupComputePlanStep } from 'src/engine/permissions/internal/access-group/types/object-access-group-compute-plan-step.type';
+import { getAccessGroupComputePlanSteps } from 'src/engine/permissions/internal/access-group/utils/get-access-group-compute-plan-steps.util';
 import { buildRecordComputePlanSteps } from 'src/engine/permissions/internal/access-group/utils/build-record-compute-plan-steps.util';
 import {
   PermissionsException,
@@ -21,11 +23,11 @@ import { type DeferredWorkspaceOperationPayload } from 'src/engine/workspace-man
 const MAX_LOCKED_RECORDS_ATTEMPTS = 5;
 const LOCKED_RECORDS_FIRST_RETRY_DELAY_MILLISECONDS = 1_000;
 
-type LockedRetry = { lockedAt: number; attempt: number };
+type LockedRetryTiming = { lockedAt: number; attempt: number };
 
 type AddSteps = (
   steps: AccessGroupComputePlanStep[],
-  lockedRetry?: LockedRetry,
+  lockedRetryTiming?: LockedRetryTiming,
 ) => Promise<void>;
 
 @Injectable()
@@ -41,7 +43,7 @@ export class ComputeRecordAccessGroupIdsDeferredOperationHandlerService implemen
 
   async execute({
     workspaceId,
-    payload: { objectComputes },
+    payload,
   }: DeferredWorkspaceOperationExecutionArgs<
     DeferredWorkspaceOperationPayload<'compute_recordAccessGroupIds'>
   >): Promise<void> {
@@ -49,12 +51,12 @@ export class ComputeRecordAccessGroupIdsDeferredOperationHandlerService implemen
       workspaceId,
     );
 
-    const steps = [...objectComputes];
-    const lockedRetryByStep = new Map<
+    const steps = getAccessGroupComputePlanSteps(payload);
+    const lockedRetryTimingByStep = new Map<
       AccessGroupComputePlanStep,
-      LockedRetry
+      LockedRetryTiming
     >();
-    const addSteps: AddSteps = async (stepsToAdd, lockedRetry) => {
+    const addSteps: AddSteps = async (stepsToAdd, lockedRetryTiming) => {
       if (!isNonEmptyArray(stepsToAdd)) {
         return;
       }
@@ -65,9 +67,9 @@ export class ComputeRecordAccessGroupIdsDeferredOperationHandlerService implemen
       });
       steps.push(...stepsToAdd);
 
-      if (isDefined(lockedRetry)) {
+      if (isDefined(lockedRetryTiming)) {
         for (const stepToAdd of stepsToAdd) {
-          lockedRetryByStep.set(stepToAdd, lockedRetry);
+          lockedRetryTimingByStep.set(stepToAdd, lockedRetryTiming);
         }
       }
     };
@@ -81,11 +83,11 @@ export class ComputeRecordAccessGroupIdsDeferredOperationHandlerService implemen
       exhaustedRecordCount += await this.runStep({
         workspaceId,
         step,
-        lockedRetry: lockedRetryByStep.get(step),
+        lockedRetryTiming: lockedRetryTimingByStep.get(step),
         addSteps,
       });
 
-      await this.accessGroupPropagationPlanService.completeNextObjectCompute(
+      await this.accessGroupPropagationPlanService.completeNextStep(
         workspaceId,
       );
     }
@@ -100,37 +102,31 @@ export class ComputeRecordAccessGroupIdsDeferredOperationHandlerService implemen
 
   private async runStep({
     workspaceId,
-    step: {
-      objectMetadataId,
-      accessGroupIdChanges,
-      afterRecordId,
-      recordIds,
-      fromRelatedObjectMetadataIds,
-      lockedAttemptCount = 0,
-    },
-    lockedRetry,
+    step,
+    lockedRetryTiming,
     addSteps,
   }: {
     workspaceId: string;
     step: AccessGroupComputePlanStep;
-    lockedRetry: LockedRetry | undefined;
+    lockedRetryTiming: LockedRetryTiming | undefined;
     addSteps: AddSteps;
   }): Promise<number> {
-    if (!isDefined(recordIds)) {
+    if (step.type === 'object') {
       let exhaustedRecordCount = 0;
 
       await this.recomputeObjectStep({
         workspaceId,
-        objectMetadataId,
-        afterRecordId: afterRecordId ?? null,
-        accessGroupIdChanges,
+        objectMetadataId: step.objectMetadataId,
+        afterRecordId: step.afterRecordId ?? null,
+        accessGroupIdChanges: step.accessGroupIdChanges,
         onLockedRecordIds: async (lockedRecordIds) => {
           exhaustedRecordCount += await this.addLockedRecordSteps({
             workspaceId,
-            objectMetadataId,
+            objectMetadataId: step.objectMetadataId,
             lockedRecordIds,
-            lockedAttemptCount: 1,
-            attempt: 1,
+            fromRelatedObjectMetadataIds: [],
+            attemptCount: 1,
+            attemptInRun: 1,
             addSteps,
           });
         },
@@ -139,15 +135,15 @@ export class ComputeRecordAccessGroupIdsDeferredOperationHandlerService implemen
       return exhaustedRecordCount;
     }
 
-    await this.waitForLockedRetryDelay(lockedRetry);
+    await this.waitForLockedRetryDelay(lockedRetryTiming);
 
     const { followingRecords, lockedRecordIds } =
       await this.recordAccessGroupPropagationService.recomputeRecordAccessGroupIdsOfRecordsAndFindFollowingRecords(
         {
           workspaceId,
-          objectMetadataId,
-          recordIds,
-          fromRelatedObjectMetadataIds,
+          objectMetadataId: step.objectMetadataId,
+          recordIds: step.recordIds,
+          fromRelatedObjectMetadataIds: step.fromRelatedObjectMetadataIds,
         },
       );
 
@@ -155,11 +151,11 @@ export class ComputeRecordAccessGroupIdsDeferredOperationHandlerService implemen
 
     return this.addLockedRecordSteps({
       workspaceId,
-      objectMetadataId,
+      objectMetadataId: step.objectMetadataId,
       lockedRecordIds,
-      fromRelatedObjectMetadataIds,
-      lockedAttemptCount: lockedAttemptCount + 1,
-      attempt: (lockedRetry?.attempt ?? 0) + 1,
+      fromRelatedObjectMetadataIds: step.fromRelatedObjectMetadataIds,
+      attemptCount: (step.lockedRetry?.attemptCount ?? 0) + 1,
+      attemptInRun: (lockedRetryTiming?.attempt ?? 0) + 1,
       addSteps,
     });
   }
@@ -171,7 +167,7 @@ export class ComputeRecordAccessGroupIdsDeferredOperationHandlerService implemen
     accessGroupIdChanges,
     onLockedRecordIds,
   }: Pick<
-    AccessGroupComputePlanStep,
+    ObjectAccessGroupComputePlanStep,
     'objectMetadataId' | 'accessGroupIdChanges'
   > & {
     workspaceId: string;
@@ -202,58 +198,62 @@ export class ComputeRecordAccessGroupIdsDeferredOperationHandlerService implemen
     objectMetadataId,
     lockedRecordIds,
     fromRelatedObjectMetadataIds,
-    lockedAttemptCount,
-    attempt,
+    attemptCount,
+    attemptInRun,
     addSteps,
   }: {
     workspaceId: string;
     objectMetadataId: string;
     lockedRecordIds: string[];
-    fromRelatedObjectMetadataIds?: string[];
-    lockedAttemptCount: number;
-    attempt: number;
+    fromRelatedObjectMetadataIds: string[];
+    attemptCount: number;
+    attemptInRun: number;
     addSteps: AddSteps;
   }): Promise<number> {
     if (!isNonEmptyArray(lockedRecordIds)) {
       return 0;
     }
 
+    const isExhausted = attemptInRun >= MAX_LOCKED_RECORDS_ATTEMPTS;
     const lockedSteps = buildRecordComputePlanSteps([
       {
         objectMetadataId,
         recordIds: lockedRecordIds,
         fromRelatedObjectMetadataIds,
       },
-    ]).map((step) => ({ ...step, lockedAttemptCount }));
+    ]).map((step) => ({
+      ...step,
+      lockedRetry: { attemptCount, isExhausted },
+    }));
 
-    if (attempt < MAX_LOCKED_RECORDS_ATTEMPTS) {
-      await addSteps(lockedSteps, { lockedAt: Date.now(), attempt });
+    if (!isExhausted) {
+      await addSteps(lockedSteps, {
+        lockedAt: Date.now(),
+        attempt: attemptInRun,
+      });
 
       return 0;
     }
 
     await this.accessGroupPropagationPlanService.addStepsToInProgressPlan({
       workspaceId,
-      steps: lockedSteps.map((step) => ({
-        ...step,
-        isLockedRetryExhausted: true,
-      })),
+      steps: lockedSteps,
     });
 
     return lockedRecordIds.length;
   }
 
   private async waitForLockedRetryDelay(
-    lockedRetry: LockedRetry | undefined,
+    lockedRetryTiming: LockedRetryTiming | undefined,
   ): Promise<void> {
-    if (!isDefined(lockedRetry)) {
+    if (!isDefined(lockedRetryTiming)) {
       return;
     }
 
     const remainingDelay =
       LOCKED_RECORDS_FIRST_RETRY_DELAY_MILLISECONDS *
-        2 ** (lockedRetry.attempt - 1) -
-      (Date.now() - lockedRetry.lockedAt);
+        2 ** (lockedRetryTiming.attempt - 1) -
+      (Date.now() - lockedRetryTiming.lockedAt);
 
     if (remainingDelay > 0) {
       await new Promise((resolve) => setTimeout(resolve, remainingDelay));

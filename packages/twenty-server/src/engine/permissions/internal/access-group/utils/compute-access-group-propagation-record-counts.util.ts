@@ -3,23 +3,22 @@
 import { type AccessGroupComputePlanStep } from 'src/engine/permissions/internal/access-group/types/access-group-compute-plan-step.type';
 
 export const computeAccessGroupPropagationRecordCounts = (
-  objectComputes: Pick<
-    AccessGroupComputePlanStep,
-    'plannedRecordCount' | 'computedRecordCount' | 'isComputed'
-  >[],
+  steps: AccessGroupComputePlanStep[],
 ): { totalRecordCount: number; remainingRecordCount: number } =>
-  objectComputes.reduce(
-    (recordCounts, { plannedRecordCount, computedRecordCount, isComputed }) => {
-      const totalRecordCount = Math.max(
-        plannedRecordCount,
-        computedRecordCount,
-      );
+  steps.reduce(
+    (recordCounts, step) => {
+      const totalRecordCount =
+        step.type === 'records'
+          ? step.recordIds.length
+          : Math.max(step.plannedRecordCount, step.computedRecordCount);
+      const computedRecordCount =
+        step.type === 'records' ? 0 : step.computedRecordCount;
 
       return {
         totalRecordCount: recordCounts.totalRecordCount + totalRecordCount,
         remainingRecordCount:
           recordCounts.remainingRecordCount +
-          (isComputed ? 0 : totalRecordCount - computedRecordCount),
+          (step.isComputed ? 0 : totalRecordCount - computedRecordCount),
       };
     },
     { totalRecordCount: 0, remainingRecordCount: 0 },

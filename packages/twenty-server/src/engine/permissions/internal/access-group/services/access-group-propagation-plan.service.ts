@@ -12,6 +12,8 @@ import { RecordAccessGroupMetadataMapsService } from 'src/engine/permissions/int
 import { COMPUTE_RECORD_ACCESS_GROUP_IDS_OPERATION_NAME } from 'src/engine/permissions/internal/access-group/constants/compute-record-access-group-ids-operation-name.constant';
 import { type AccessGroupComputePlanStep } from 'src/engine/permissions/internal/access-group/types/access-group-compute-plan-step.type';
 import { type AccessGroupPropagationProgress } from 'src/engine/permissions/internal/access-group/types/access-group-propagation-progress.type';
+import { getAccessGroupComputePlanSteps } from 'src/engine/permissions/internal/access-group/utils/get-access-group-compute-plan-steps.util';
+import { type ObjectAccessGroupComputePlanStep } from 'src/engine/permissions/internal/access-group/types/object-access-group-compute-plan-step.type';
 import { buildRecordComputePlanSteps } from 'src/engine/permissions/internal/access-group/utils/build-record-compute-plan-steps.util';
 import { computeAccessGroupPropagationRecordCounts } from 'src/engine/permissions/internal/access-group/utils/compute-access-group-propagation-record-counts.util';
 import { areRecordAccessGroupComputesAlreadyPlanned } from 'src/engine/permissions/internal/access-group/utils/are-record-access-group-computes-already-planned.util';
@@ -40,7 +42,7 @@ export class AccessGroupPropagationPlanService {
   }: {
     workspaceId: string;
     steps: Pick<
-      AccessGroupComputePlanStep,
+      ObjectAccessGroupComputePlanStep,
       'objectMetadataId' | 'accessGroupIdChanges'
     >[];
   }): Promise<void> {
@@ -65,16 +67,15 @@ export class AccessGroupPropagationPlanService {
         .map(({ objectMetadataId }) => objectMetadataId);
       const areFullStepsAlreadyPlanned =
         areRecordAccessGroupComputesAlreadyPlanned({
-          waitingObjectMetadataIds: waitingComputePayloads.flatMap(
-            ({ objectComputes }) =>
-              objectComputes
-                .filter(
-                  ({ isComputed, accessGroupIdChanges, recordIds }) =>
-                    !isComputed &&
-                    !isDefined(accessGroupIdChanges) &&
-                    !isDefined(recordIds),
-                )
-                .map(({ objectMetadataId }) => objectMetadataId),
+          waitingObjectMetadataIds: waitingComputePayloads.flatMap((payload) =>
+            getAccessGroupComputePlanSteps(payload)
+              .filter(
+                (step) =>
+                  step.type === 'object' &&
+                  !step.isComputed &&
+                  !isDefined(step.accessGroupIdChanges),
+              )
+              .map(({ objectMetadataId }) => objectMetadataId),
           ),
           objectMetadataIds: fullStepObjectMetadataIds,
         });
@@ -107,7 +108,8 @@ export class AccessGroupPropagationPlanService {
         );
       await this.persistPlan({
         workspaceId,
-        objectComputes: stepsToPersist.map((step) => ({
+        steps: stepsToPersist.map((step) => ({
+          type: 'object' as const,
           ...step,
           plannedRecordCount:
             recordCountByObjectMetadataId.get(step.objectMetadataId) ?? 0,
@@ -131,7 +133,7 @@ export class AccessGroupPropagationPlanService {
       return;
     }
 
-    await this.persistPlan({ workspaceId, objectComputes: recordSteps });
+    await this.persistPlan({ workspaceId, steps: recordSteps });
   }
 
   async addStepsToInProgressPlan({
@@ -149,8 +151,8 @@ export class AccessGroupPropagationPlanService {
       {
         workspaceId,
         name: COMPUTE_RECORD_ACCESS_GROUP_IDS_OPERATION_NAME,
-        updatePayload: ({ objectComputes }) => ({
-          objectComputes: [...objectComputes, ...steps],
+        updatePayload: (payload) => ({
+          steps: [...getAccessGroupComputePlanSteps(payload), ...steps],
         }),
       },
     );
@@ -161,10 +163,14 @@ export class AccessGroupPropagationPlanService {
       {
         workspaceId,
         name: COMPUTE_RECORD_ACCESS_GROUP_IDS_OPERATION_NAME,
-        updatePayload: ({ objectComputes }) => ({
-          objectComputes: objectComputes.map(
-            ({ isLockedRetryExhausted: _isLockedRetryExhausted, ...step }) =>
-              step,
+        updatePayload: (payload) => ({
+          steps: getAccessGroupComputePlanSteps(payload).map((step) =>
+            step.type === 'records' && isDefined(step.lockedRetry)
+              ? {
+                  ...step,
+                  lockedRetry: { ...step.lockedRetry, isExhausted: false },
+                }
+              : step,
           ),
         }),
       },
@@ -180,23 +186,23 @@ export class AccessGroupPropagationPlanService {
     recordCount: number;
     afterRecordId: string;
   }): Promise<void> {
-    await this.updateNextObjectCompute({
+    await this.updateNextStep({
       workspaceId,
-      updateObjectCompute: (objectCompute) => ({
-        ...objectCompute,
-        computedRecordCount: objectCompute.computedRecordCount + recordCount,
-        afterRecordId,
-      }),
+      updateStep: (step) =>
+        step.type === 'object'
+          ? {
+              ...step,
+              computedRecordCount: step.computedRecordCount + recordCount,
+              afterRecordId,
+            }
+          : step,
     });
   }
 
-  async completeNextObjectCompute(workspaceId: string): Promise<void> {
-    await this.updateNextObjectCompute({
+  async completeNextStep(workspaceId: string): Promise<void> {
+    await this.updateNextStep({
       workspaceId,
-      updateObjectCompute: (objectCompute) => ({
-        ...objectCompute,
-        isComputed: true,
-      }),
+      updateStep: (step) => ({ ...step, isComputed: true }),
     });
   }
 
@@ -210,26 +216,26 @@ export class AccessGroupPropagationPlanService {
         statuses: ['PENDING', 'IN_PROGRESS'],
       });
 
-    const ruleChangePayloads = computePayloads.filter(({ objectComputes }) =>
-      objectComputes.some(({ recordIds }) => !isDefined(recordIds)),
-    );
+    const ruleChangeSteps = computePayloads
+      .map(getAccessGroupComputePlanSteps)
+      .filter((steps) => steps.some(({ type }) => type === 'object'));
 
     return {
       ...computeAccessGroupPropagationRecordCounts(
-        ruleChangePayloads.flatMap(({ objectComputes }) =>
-          objectComputes.filter(({ recordIds }) => !isDefined(recordIds)),
+        ruleChangeSteps.flatMap((steps) =>
+          steps.filter(({ type }) => type === 'object'),
         ),
       ),
-      isInProgress: isNonEmptyArray(ruleChangePayloads),
+      isInProgress: isNonEmptyArray(ruleChangeSteps),
     };
   }
 
   private async persistPlan({
     workspaceId,
-    objectComputes,
+    steps,
   }: {
     workspaceId: string;
-    objectComputes: AccessGroupComputePlanStep[];
+    steps: AccessGroupComputePlanStep[];
   }): Promise<void> {
     const queryRunner = this.coreDataSource.createQueryRunner();
 
@@ -241,7 +247,7 @@ export class AccessGroupPropagationPlanService {
         deferredOperations: [
           {
             name: COMPUTE_RECORD_ACCESS_GROUP_IDS_OPERATION_NAME,
-            payload: { objectComputes },
+            payload: { steps },
           },
         ],
         queryRunner,
@@ -253,36 +259,33 @@ export class AccessGroupPropagationPlanService {
     await this.deferredWorkspaceOperationRunnerService.enqueue(workspaceId);
   }
 
-  private async updateNextObjectCompute({
+  private async updateNextStep({
     workspaceId,
-    updateObjectCompute,
+    updateStep,
   }: {
     workspaceId: string;
-    updateObjectCompute: (
-      objectCompute: AccessGroupComputePlanStep,
+    updateStep: (
+      step: AccessGroupComputePlanStep,
     ) => AccessGroupComputePlanStep;
   }): Promise<void> {
     await this.deferredWorkspaceOperationRunnerService.updateInProgressOperationPayload(
       {
         workspaceId,
         name: COMPUTE_RECORD_ACCESS_GROUP_IDS_OPERATION_NAME,
-        updatePayload: ({ objectComputes }) => {
-          const nextObjectComputeIndex = objectComputes.findIndex(
-            ({ isComputed, isLockedRetryExhausted }) =>
-              !isComputed && !isLockedRetryExhausted,
+        updatePayload: (payload) => {
+          const steps = getAccessGroupComputePlanSteps(payload);
+          const nextStepIndex = steps.findIndex(
+            (step) =>
+              !step.isComputed &&
+              !(step.type === 'records' && step.lockedRetry?.isExhausted),
           );
 
           return {
-            objectComputes: objectComputes
-              .map((objectCompute, index) =>
-                index === nextObjectComputeIndex
-                  ? updateObjectCompute(objectCompute)
-                  : objectCompute,
+            steps: steps
+              .map((step, index) =>
+                index === nextStepIndex ? updateStep(step) : step,
               )
-              .filter(
-                ({ isComputed, recordIds }) =>
-                  !isComputed || !isDefined(recordIds),
-              ),
+              .filter((step) => !(step.type === 'records' && step.isComputed)),
           };
         },
       },
