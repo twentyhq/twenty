@@ -22,7 +22,6 @@ import { assertFindManyArgs } from 'src/engine/api/graphql/direct-execution/util
 import { type ResolverNameMapEntry } from 'src/engine/api/graphql/direct-execution/utils/build-resolver-name-map.util';
 import { extractArgumentsFromAst } from 'src/engine/api/graphql/direct-execution/utils/extract-arguments-from-ast.util';
 import { findOperationDefinition } from 'src/engine/api/graphql/direct-execution/utils/find-operation-definition.util';
-import { graphQLBuildFragmentMap } from 'src/engine/api/graphql/direct-execution/utils/graphql-build-fragment-map.util';
 import { graphQLBuildPartialResolveInfo } from 'src/engine/api/graphql/direct-execution/utils/graphql-build-partial-resolve-info.util';
 import { graphQLExtractTopLevelFields } from 'src/engine/api/graphql/direct-execution/utils/graphql-extract-top-level-fields.util';
 import { RESOLVER_METHOD_NAMES } from 'src/engine/api/graphql/workspace-resolver-builder/constants/resolver-method-names';
@@ -43,6 +42,24 @@ const parseDocumentOrThrow = (query: string): DocumentNode => {
   } catch {
     return throwInvalidExportQuery();
   }
+};
+
+// Fragments would be expanded before the export slot is held, and directives could change what the export reads
+const assertNoFragmentsOrDirectives = (document: DocumentNode) => {
+  visit(document, {
+    enter: (node) => {
+      if (
+        node.kind === Kind.FRAGMENT_DEFINITION ||
+        node.kind === Kind.FRAGMENT_SPREAD ||
+        node.kind === Kind.INLINE_FRAGMENT ||
+        node.kind === Kind.DIRECTIVE
+      ) {
+        throw new BadRequestException(
+          t`The export query cannot use fragments or directives.`,
+        );
+      }
+    },
+  });
 };
 
 // Arguments and selections are only checked while they are read, as direct execution skips validation
@@ -98,6 +115,9 @@ export const parseRecordExportQueryOrThrow = ({
   fieldSelections: GraphqlFieldSelection[];
 } => {
   const document = parseDocumentOrThrow(query);
+
+  assertNoFragmentsOrDirectives(document);
+
   const operation = findOperationOrThrow(document);
 
   const topLevelFields = graphQLExtractTopLevelFields(document, undefined);
@@ -116,7 +136,6 @@ export const parseRecordExportQueryOrThrow = ({
     topLevelFields.length !== 1 ||
     resolverEntry?.method !== RESOLVER_METHOD_NAMES.FIND_MANY ||
     !isDefined(field) ||
-    (field.directives?.length ?? 0) > 0 ||
     !isDefined(flatObjectMetadata)
   ) {
     return throwInvalidExportQuery();
@@ -166,7 +185,7 @@ export const parseRecordExportQueryOrThrow = ({
       fieldSelections: getGraphqlFieldSelections(
         graphQLBuildPartialResolveInfo({
           field,
-          fragmentMap: graphQLBuildFragmentMap(document),
+          fragmentMap: new Map(),
           variableValues,
         }),
       ),

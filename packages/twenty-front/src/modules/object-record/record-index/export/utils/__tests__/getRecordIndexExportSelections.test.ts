@@ -1,3 +1,4 @@
+import { getDefaultObjectPermissions } from '@/object-metadata/utils/getDefaultObjectPermissions';
 import { getRecordIndexExportSelections } from '@/object-record/record-index/export/utils/getRecordIndexExportSelections';
 import { AggregateOperations } from '@/object-record/record-table/constants/AggregateOperations';
 import { ViewType } from '@/views/types/ViewType';
@@ -62,7 +63,10 @@ describe('getRecordIndexExportSelections', () => {
   const relationScope = { filters: [], filterGroups: [], sorts: [], limit: 3 };
   const openDealsFilter = { stage: { in: ['NEW'] } };
 
-  const exportQuery = (isLookupColumnsEnabled: boolean) =>
+  const exportQuery = (
+    isLookupColumnsEnabled: boolean,
+    objectPermissionsByObjectMetadataId = {},
+  ) =>
     buildRecordExportQuery({
       objectNameSingular: 'person',
       objectNamePlural: 'people',
@@ -89,6 +93,7 @@ describe('getRecordIndexExportSelections', () => {
         objectMetadataItem: person,
         objectMetadataItems,
         isLookupColumnsEnabled,
+        objectPermissionsByObjectMetadataId,
         scopedRelationAliases: [],
       }),
     }).query;
@@ -97,6 +102,17 @@ describe('getRecordIndexExportSelections', () => {
     expect(exportQuery(true)).toContain(
       '{ node { id company { name employees } city companyId } }',
     );
+  });
+
+  it('leaves out lookup columns of records the user cannot read', () => {
+    expect(
+      exportQuery(true, {
+        [company.id]: {
+          ...getDefaultObjectPermissions(),
+          canReadAllRecords: false,
+        },
+      }),
+    ).toContain('{ node { id city companyId } }');
   });
 
   it('exports lookup columns as their plain relation while they are disabled', () => {
@@ -122,6 +138,7 @@ describe('getRecordIndexExportSelections', () => {
       objectMetadataItem: person,
       objectMetadataItems,
       isLookupColumnsEnabled: true,
+      objectPermissionsByObjectMetadataId: {},
       scopedRelationAliases: [
         {
           recordFieldId: 'open-deals-amount',
@@ -138,6 +155,7 @@ describe('getRecordIndexExportSelections', () => {
             aggregateGqlFieldName: 'sumAmountAmountMicros',
           },
           isRestricted: false,
+          reachedObjectMetadataItemIds: [opportunity.id],
         },
         {
           recordFieldId: 'open-deals',
@@ -149,6 +167,7 @@ describe('getRecordIndexExportSelections', () => {
           },
           relationObjectMetadataItem: opportunity,
           isRestricted: false,
+          reachedObjectMetadataItemIds: [opportunity.id],
         },
       ],
     });
@@ -203,6 +222,7 @@ describe('getRecordIndexExportSelections', () => {
         objectMetadataItem: person,
         objectMetadataItems,
         isLookupColumnsEnabled: true,
+        objectPermissionsByObjectMetadataId: {},
         scopedRelationAliases: [
           {
             recordFieldId: 'restricted',
@@ -212,6 +232,7 @@ describe('getRecordIndexExportSelections', () => {
             },
             relationObjectMetadataItem: opportunity,
             isRestricted: true,
+            reachedObjectMetadataItemIds: [opportunity.id],
           },
         ],
       }).map(({ fieldName }) => fieldName),
@@ -233,6 +254,7 @@ describe('getRecordIndexExportSelections', () => {
         objectMetadataItem: person,
         objectMetadataItems,
         isLookupColumnsEnabled: false,
+        objectPermissionsByObjectMetadataId: {},
         scopedRelationAliases: [],
       }).map(({ fieldName }) => fieldName),
     ).toEqual(['id', 'companyId']);
@@ -245,6 +267,7 @@ describe('getRecordIndexExportSelections', () => {
         objectMetadataItem: person,
         objectMetadataItems,
         isLookupColumnsEnabled: true,
+        objectPermissionsByObjectMetadataId: {},
         scopedRelationAliases: [],
         viewType,
         groupByFieldMetadataItemId: jobTitle.id,

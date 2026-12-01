@@ -1,6 +1,7 @@
 import { AggregateOperations } from '@/types/AggregateOperations';
 import { FieldMetadataType } from '@/types/FieldMetadataType';
 import { buildRecordExportColumns } from '@/utils/csv/buildRecordExportColumns';
+import { formatRecordExportRow } from '@/utils/csv/formatRecordExportRow';
 import { isDefined } from '@/utils/validation/isDefined';
 import {
   buildRecordExportFieldsFromSelection,
@@ -72,6 +73,18 @@ const personFields: Record<string, RecordExportSelectedField> = {
     name: 'city',
     label: 'City',
     type: FieldMetadataType.TEXT,
+  },
+  linkedinLink: {
+    kind: 'field',
+    name: 'linkedinLink',
+    label: 'Linkedin',
+    type: FieldMetadataType.LINKS,
+  },
+  avatarFile: {
+    kind: 'field',
+    name: 'avatarFile',
+    label: 'Avatar',
+    type: FieldMetadataType.FILES,
   },
   companyId: { kind: 'joinColumn', relationFieldLabel: 'Company' },
   company: {
@@ -162,6 +175,45 @@ describe('buildRecordExportFieldsFromSelection', () => {
         type: FieldMetadataType.UUID,
       },
     ]);
+  });
+
+  it('exports only the keys the query selects inside a value held in one cell', () => {
+    const columns = buildColumns([
+      selection({
+        fieldName: 'linkedinLink',
+        selections: [
+          selection({
+            fieldName: 'secondaryLinks',
+            selections: [selection({ fieldName: 'label' })],
+          }),
+        ],
+      }),
+      selection({
+        fieldName: 'avatarFile',
+        selections: [
+          selection({ fieldName: 'fileId' }),
+          selection({ fieldName: 'label' }),
+        ],
+      }),
+    ]);
+
+    expect(
+      formatRecordExportRow({
+        columns,
+        record: {
+          id: 'person-1',
+          linkedinLink: {
+            primaryLinkUrl: 'linkedin.com/in/ada',
+            secondaryLinks: [{ url: 'ada.dev', label: 'Blog' }],
+          },
+          avatarFile: [
+            { fileId: 'file-1', label: 'ada.png', url: 'https://signed' },
+          ],
+        },
+      }),
+    ).toBe(
+      'person-1,"[{""label"":""Blog""}]","[{""fileId"":""file-1"",""label"":""ada.png""}]"\n',
+    );
   });
 
   it('exports every sub-field of a composite field selected without any', () => {
