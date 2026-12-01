@@ -44,6 +44,8 @@ export class RecordExportResolver {
 
   @Subscription(() => RecordExportDTO, {
     resolve: (payload: RecordExportDTO) => payload,
+    deprecationReason:
+      'Use exportQueryResults, which exports the fields a findMany query selects, including fields of related records.',
   })
   async exportRecords(
     @Args('input') input: CreateRecordExportInput,
