@@ -96,7 +96,6 @@ const buildNoteQuery = ({
       },
     },
     recordIds: ['note-id'],
-    isSkippingLockedRecords: false,
   });
 
 describe('buildRecomputeRecordAccessGroupIdsQuery', () => {
@@ -110,7 +109,6 @@ describe('buildRecomputeRecordAccessGroupIdsQuery', () => {
         resolvedRelatedRecordPaths: [],
         metadataMaps: { featureFlagsMap: {}, rolesPermissions: {} },
         recordIds: ['note-id'],
-        isSkippingLockedRecords: false,
       }).sql,
     ).toContain(
       'ARRAY_REMOVE(CAST(ARRAY[7] AS integer[]), NULL) AS "accessGroupIds"',
@@ -180,7 +178,6 @@ describe('buildRecomputeRecordAccessGroupIdsQuery', () => {
       resolvedRelatedRecordPaths: [],
       metadataMaps: { featureFlagsMap: {}, rolesPermissions: {} },
       recordIds: ['note-id'],
-      isSkippingLockedRecords: true,
     });
 
     expect(sql).toContain('FOR NO KEY UPDATE SKIP LOCKED');

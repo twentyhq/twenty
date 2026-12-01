@@ -247,7 +247,6 @@ export class RecordAccessGroupComputationService {
       resolvedRelatedRecordPaths: feedingRelatedRecordPaths,
       metadataMaps,
       recordIds,
-      isSkippingLockedRecords: !isDefined(transactionScope),
       transactionScope,
     });
   }

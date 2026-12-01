@@ -1991,7 +1991,6 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
       steps: await recordAccessGroupWrite.recomputeAfterWrite({
         ...this.buildRecordAccessGroupWriteTarget(),
         ...args,
-        isInTransaction: this.options.isTransactional,
         transactionScope: this.buildRecordPermissionTransactionScope(),
       }),
     });

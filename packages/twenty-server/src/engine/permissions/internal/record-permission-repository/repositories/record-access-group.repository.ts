@@ -161,7 +161,6 @@ export class RecordAccessGroupRepository {
     resolvedRelatedRecordPaths,
     metadataMaps,
     recordIds,
-    isSkippingLockedRecords,
     transactionScope,
   }: {
     workspaceId: string;
@@ -174,7 +173,6 @@ export class RecordAccessGroupRepository {
       'rolesPermissions' | 'featureFlagsMap'
     >;
     recordIds: string[];
-    isSkippingLockedRecords: boolean;
     transactionScope?: RecordPermissionTransactionScope;
   }): Promise<{ changedRecordIds: string[]; lockedRecordIds: string[] }> {
     const rows = await this.recordPermissionQueryService.execute<{
@@ -191,7 +189,6 @@ export class RecordAccessGroupRepository {
         resolvedRelatedRecordPaths,
         metadataMaps,
         recordIds,
-        isSkippingLockedRecords,
       }),
     });
 

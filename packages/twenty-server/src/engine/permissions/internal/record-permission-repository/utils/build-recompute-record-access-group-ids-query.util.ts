@@ -21,7 +21,6 @@ export const buildRecomputeRecordAccessGroupIdsQuery = ({
   resolvedRelatedRecordPaths,
   metadataMaps,
   recordIds,
-  isSkippingLockedRecords,
 }: {
   workspaceId: string;
   flatObjectMetadata: FlatObjectMetadata;
@@ -33,7 +32,6 @@ export const buildRecomputeRecordAccessGroupIdsQuery = ({
     'rolesPermissions' | 'featureFlagsMap'
   >;
   recordIds: string[];
-  isSkippingLockedRecords: boolean;
 }): SQLCondition => {
   const relatedRecordPathAccessGroupIdsExpressions =
     resolvedRelatedRecordPaths.map((resolvedPath, pathIndex) =>
@@ -52,9 +50,6 @@ export const buildRecomputeRecordAccessGroupIdsQuery = ({
   const accessGroupIdsColumn = escapeIdentifier(ACCESS_GROUP_IDS_COLUMN_NAME);
   const alias = escapeIdentifier(RECORD_ACCESS_GROUP_TABLE_ALIAS);
 
-  const targetRecordCondition = isSkippingLockedRecords
-    ? `${alias}."id" IN (SELECT "id" FROM "lockedRecord")`
-    : `${alias}."id" = ANY(:recordIds)`;
   const updateSql = `UPDATE ${tableExpression} AS ${alias}
       SET ${accessGroupIdsColumn} = "recomputed"."accessGroupIds"
       FROM (
@@ -66,7 +61,7 @@ export const buildRecomputeRecordAccessGroupIdsQuery = ({
             relatedRecordPathAccessGroupIdsExpressions.map(({ sql }) => sql),
         })} AS "accessGroupIds"
         FROM ${tableExpression} AS ${alias}
-        WHERE ${targetRecordCondition}
+        WHERE ${alias}."id" IN (SELECT "id" FROM "lockedRecord")
       ) AS "recomputed"
       WHERE ${alias}."id" = "recomputed"."id"
         AND ${alias}.${accessGroupIdsColumn} IS DISTINCT FROM "recomputed"."accessGroupIds"
@@ -84,10 +79,6 @@ export const buildRecomputeRecordAccessGroupIdsQuery = ({
       ({ parameters }) => parameters,
     ),
   );
-
-  if (!isSkippingLockedRecords) {
-    return { sql: `${updateSql}, FALSE AS "isSkipped"`, parameters };
-  }
 
   return {
     sql: `WITH "lockedRecord" AS (

@@ -7,6 +7,7 @@ import { RecordAccessGroupComputationService } from 'src/engine/permissions/inte
 import { RecordAccessGroupPlanBuilderService } from 'src/engine/permissions/internal/access-group/services/record-access-group-plan-builder.service';
 import { type RecordAccessGroupPlanRecordStep } from 'src/engine/permissions/internal/access-group/types/record-access-group-plan-record-step.type';
 import { type RecordAccessGroupInMemoryPlanStep } from 'src/engine/permissions/internal/access-group/types/record-access-group-in-memory-plan-step.type';
+import { buildLockedRecordPlanSteps } from 'src/engine/permissions/internal/access-group/utils/build-locked-record-plan-steps.util';
 import { type RecordPermissionTransactionScope } from 'src/engine/permissions/types/record-permission-transaction-scope.type';
 
 @Injectable()
@@ -36,9 +37,14 @@ export class RecordAccessGroupInMemoryPlanExecutorService {
         continue;
       }
 
-      pendingSteps.push(
-        ...(await this.runStep({ workspaceId, step, transactionScope })),
-      );
+      const { nextSteps, lockedRecordSteps } = await this.runStep({
+        workspaceId,
+        step,
+        transactionScope,
+      });
+
+      pendingSteps.push(...nextSteps);
+      deferredSteps.push(...lockedRecordSteps);
     }
 
     return deferredSteps;
@@ -52,8 +58,11 @@ export class RecordAccessGroupInMemoryPlanExecutorService {
     workspaceId: string;
     step: RecordAccessGroupInMemoryPlanStep;
     transactionScope: RecordPermissionTransactionScope;
-  }): Promise<RecordAccessGroupPlanRecordStep[]> {
-    const { changedRecordIds } =
+  }): Promise<{
+    nextSteps: RecordAccessGroupPlanRecordStep[];
+    lockedRecordSteps: RecordAccessGroupPlanRecordStep[];
+  }> {
+    const { changedRecordIds, lockedRecordIds } =
       await this.recordAccessGroupComputationService.recomputeRecordAccessGroupIdsOfRecords(
         {
           workspaceId,
@@ -63,11 +72,19 @@ export class RecordAccessGroupInMemoryPlanExecutorService {
         },
       );
 
-    return this.recordAccessGroupPlanBuilderService.buildNextSteps({
-      workspaceId,
-      step,
-      changedRecordIds,
-      transactionScope,
-    });
+    return {
+      nextSteps: await this.recordAccessGroupPlanBuilderService.buildNextSteps({
+        workspaceId,
+        step,
+        changedRecordIds,
+        transactionScope,
+      }),
+      lockedRecordSteps: buildLockedRecordPlanSteps({
+        objectMetadataId: step.objectMetadataId,
+        lockedRecordIds,
+        fromRelatedObjectMetadataIds: step.fromRelatedObjectMetadataIds,
+        attemptCount: 1,
+      }),
+    };
   }
 }

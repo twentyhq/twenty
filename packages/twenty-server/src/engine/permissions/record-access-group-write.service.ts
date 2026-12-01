@@ -2,6 +2,8 @@
 
 import { Injectable } from '@nestjs/common';
 
+import { isDefined } from 'twenty-shared/utils';
+
 import { MAX_RECORDS_RECOMPUTED_IN_WRITE } from 'src/engine/permissions/internal/access-group/constants/max-records-recomputed-in-write.constant';
 import { RecordAccessGroupInMemoryPlanExecutorService } from 'src/engine/permissions/internal/access-group/services/record-access-group-in-memory-plan-executor.service';
 import { RecordAccessGroupPlanBuilderService } from 'src/engine/permissions/internal/access-group/services/record-access-group-plan-builder.service';
@@ -56,7 +58,6 @@ export class RecordAccessGroupWriteService {
     recordsBefore,
     updatedColumnNames,
     planBeforeRecordDeleted,
-    isInTransaction,
     transactionScope,
   }: {
     workspaceId: string;
@@ -66,7 +67,6 @@ export class RecordAccessGroupWriteService {
     recordsBefore: Record<string, unknown>[];
     updatedColumnNames?: string[];
     planBeforeRecordDeleted?: RecordAccessGroupPlanBeforeRecordDeleted;
-    isInTransaction: boolean;
     transactionScope: RecordPermissionTransactionScope;
   }): Promise<RecordAccessGroupInMemoryPlanStep[]> {
     const plan =
@@ -82,10 +82,6 @@ export class RecordAccessGroupWriteService {
           transactionScope,
         },
       ));
-
-    if (!isInTransaction) {
-      return plan;
-    }
 
     return this.recordAccessGroupInMemoryPlanExecutorService.executePlan({
       workspaceId,
@@ -125,9 +121,13 @@ export class RecordAccessGroupWriteService {
           : Infinity,
       });
 
-    afterCommit?.(() =>
-      this.persistPlan({ workspaceId, steps: deferredSteps }),
-    );
+    if (isDefined(afterCommit)) {
+      afterCommit(() => this.persistPlan({ workspaceId, steps: deferredSteps }));
+
+      return;
+    }
+
+    await this.persistPlan({ workspaceId, steps: deferredSteps });
   }
 
   async persistPlan({
