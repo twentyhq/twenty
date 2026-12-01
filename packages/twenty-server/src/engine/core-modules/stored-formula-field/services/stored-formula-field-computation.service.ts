@@ -22,7 +22,7 @@ import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager
 const RECORD_ID_COLUMN = quoteColumn(COMPUTED_COLUMN_RECORD_ALIAS, 'id');
 
 type RecomputeRecordsParameters = {
-  flatObjectMetadata: FlatObjectMetadata;
+  flatObjectMetadata: Pick<FlatObjectMetadata, 'nameSingular'>;
   recordIds: string[];
   shouldSkipEventEmission: boolean;
 };

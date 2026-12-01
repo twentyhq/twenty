@@ -1926,17 +1926,11 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
       await this.filesFieldSync.updateFileEntityRecords(filesFieldFileIds);
     }
 
-    const shouldReadRecordsAfterWrite =
-      kind !== 'delete' && !this.options.shouldSkipEventEmission;
     // By id: a record the write moved out of its own filter is still read, with the formulas the write computed
-    const recordsAfterWrite =
-      shouldReadRecordsAfterWrite && writtenRecordIds.length > 0
-        ? await this.buildIdsEventSnapshotQueryBuilder(
-            writtenRecordIds,
-          ).getMany<ObjectRecord>({ noFormatting: true })
-        : shouldReadRecordsAfterWrite
-          ? []
-          : undefined;
+    const recordsAfterWrite = await this.findRecordsAfterWrite({
+      kind,
+      writtenRecordIds,
+    });
 
     const writtenRecordIdSet = new Set(writtenRecordIds);
     const isWrittenRecord = ({ id }: ObjectRecord) =>
@@ -1965,6 +1959,26 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
     });
 
     return mutationResult.generatedMaps;
+  }
+
+  private async findRecordsAfterWrite({
+    kind,
+    writtenRecordIds,
+  }: {
+    kind: MutationKind;
+    writtenRecordIds: string[];
+  }): Promise<ObjectRecord[] | undefined> {
+    if (kind === 'delete' || this.options.shouldSkipEventEmission) {
+      return undefined;
+    }
+
+    if (writtenRecordIds.length === 0) {
+      return [];
+    }
+
+    return this.buildIdsEventSnapshotQueryBuilder(
+      writtenRecordIds,
+    ).getMany<ObjectRecord>({ noFormatting: true });
   }
 
   private async morphAndExecute({
