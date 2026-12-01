@@ -16,7 +16,6 @@ import { HalftoneModel } from '@/platform/visuals/rigs/HalftoneModel';
 import {
   color,
   DURATION,
-  mediaUp,
   EASING,
   FONT_WEIGHT,
   fontFamily,
@@ -41,7 +40,7 @@ const READOUT_ENTRANCE_DELAY_MS = 900;
 const MONEY_MODEL_SETTINGS = {
   ...INTEGRATOR_LEVEL_MODELS[0].settings,
   // frames the full pile in its stage, whatever the stage's height
-  previewDistance: 9.6,
+  previewDistance: 9,
   // a harder light, so each coin's top and rim part from its neighbours
   lighting: {
     intensity: 2.4,
@@ -74,10 +73,11 @@ const MONEY_MODEL_SETTINGS = {
 // One coin's size in the scene, small enough for the full pile to fit.
 const PILE_COIN_SIZE = { scaleTarget: 0.75 };
 
-// The pile: a mound of stacks on a honeycomb, tallest in the middle and
-// running down to single coins at the rim, all coins facing the same way.
+// The pile: a wide mound of stacks on a honeycomb, tallest in the middle
+// and running down to a few coins at the rim, all facing the same way. It
+// rises from its ground as the seats grow.
 const PILE_RINGS = 2;
-const PILE_PEAK = 5;
+const PILE_PEAK = 10;
 const PILE_PITCH = 1.2;
 
 // A fixed scatter, so the server and the browser draw the same pile.
@@ -106,7 +106,8 @@ const PILE_STACKS = Array.from(
           height: Math.max(
             1,
             Math.round(
-              PILE_PEAK * Math.sqrt(1 - reach ** 2) + scatter(seed) * 0.9,
+              PILE_PEAK * Math.sqrt(1 - 0.85 * reach ** 2) +
+                (scatter(seed) - 0.5) * 2,
             ),
           ),
           x: x + (scatter(seed + 1) - 0.5) * 0.2,
@@ -130,25 +131,21 @@ const PILE_PLACEMENTS = Array.from(
     })),
 ).flat();
 
-// How much of the pile shows: eased so a small book still shows a few.
+// How much of the pile shows: eased, and never under a quarter, so a small
+// book still shows a mound and the pile visibly rises with the seats.
 const pileFill = (seats: number): number => {
   const { minSeats, maxSeats } = INTEGRATOR_LEDGER;
   const seatProgress = (seats - minSeats) / (maxSeats - minSeats);
 
-  return 0.1 + 0.9 * seatProgress ** 0.6;
+  return 0.25 + 0.75 * seatProgress ** 0.6;
 };
 
 // The gap between the section's two rows (spacing steps).
 const LEDGER_ROW_GAP = 8;
-// The card's padding, as the home's illustration cards (spacing steps).
-const CARD_PADDING = 4;
-// The room over the bill's first line, which the note beside it takes too.
-const BILL_PADDING = 6;
-// The gap between the bill's lines, which the footnote's lines take too.
+// The gap between the legend, the slider and the seats, and between the
+// legend's lines (spacing steps); the slider's height.
+const NOTE_GAP = 6;
 const BILL_LINE_GAP = 2;
-// The gap between the rows the bill and the seats share, and the slider's
-// height, whose middle is its track (spacing steps).
-const BILL_ROW_GAP = 6;
 const SLIDER_HEIGHT = 6;
 
 // No frame: the calculator is the section's content, not a widget in it.
@@ -161,18 +158,15 @@ const Panel = styled.div`
   }
 
   /* Wide: the level cards' two columns, at the section's full width, so
-     the page keeps one measure. What it is faces the coins; what you set
-     faces the bill laid on them, on three rows they share (subgrid): the
-     legend with the bill's lines, the slider's track with its rule, the
-     count with its total. */
+     the page keeps one measure. The text on the left, what it is above and
+     what you set under it; on the right the pile, standing the full height
+     of the text, its total at its foot. */
   @container (min-width: 880px) {
     column-gap: ${spacing(4)};
     display: grid;
     grid-template-areas:
-      'intro card'
-      'note card'
-      'note card'
-      'note card';
+      'intro pile'
+      'note pile';
     grid-template-columns: repeat(2, minmax(0, 1fr));
     row-gap: ${spacing(LEDGER_ROW_GAP)};
 
@@ -232,75 +226,43 @@ const IntroArea = styled.div`
   grid-area: intro;
 `;
 
-// The commission's card, built as the home's illustration cards
-// (three-cards, IllustrationCard), without their outline: white, the card's
-// padding, the object on its stage, then the text under it. Its
-// column's width. Wide, it hands the section's rows down (subgrid), so the
-// bill still shares its rows with the seats.
-const LedgerCard = styled.div`
-  background-color: ${color('white')};
-  border-radius: ${radius(2)};
-  grid-area: card;
-  overflow: hidden;
-  /* no outline, so no inset at the sides: its lines run to the column's
-     edges, as the stepper's frame below */
-  padding-block: ${spacing(CARD_PADDING)};
-
-  @container (min-width: 880px) {
-    display: grid;
-    grid-template-rows: subgrid;
-  }
+// The pile and its total: wide, the full height of the text beside it,
+// the pile filling what the total leaves.
+const PileArea = styled.div`
+  display: flex;
+  flex-direction: column;
+  grid-area: pile;
 `;
 
-// The pile's stage, whole above the bill: the camera frames the full pile
-// in it at any height (MONEY_MODEL_SETTINGS). Wide, it runs down to the
-// bill's line, through the gap between the section's rows.
+// The pile's stage: the camera frames the full pile in it at any height
+// (MONEY_MODEL_SETTINGS).
 const ModelFrame = styled.div`
-  height: 235px;
+  height: 320px;
   width: 100%;
 
-  ${mediaUp('md')} {
-    height: 320px;
-  }
-
   @container (min-width: 880px) {
-    margin-bottom: calc(-1 * ${spacing(LEDGER_ROW_GAP)});
+    flex: 1;
+    height: auto;
+    min-height: 480px;
   }
 `;
 
-// Wide, the seats answer the bill row for row: the legend beside its
-// lines, line for line; the slider's track level with its rule; the count
-// and its name beside the total and its name, in the same figure style. On
-// a phone they read in their own order: count, slider, legend. The note
-// takes the bill's padding so text lines up with text, not with the card's
-// edge.
+// The total, centred under the pile it stands for.
+const PileTotal = styled.div`
+  text-align: center;
+`;
+
+// What the price rests on, the slider, then the seats you set. Wide, it
+// sits at the column's foot: the seats' count level with the total.
 const NoteArea = styled.div`
   grid-area: note;
 
   & > * + * {
-    margin-top: ${spacing(BILL_ROW_GAP)};
+    margin-top: ${spacing(NOTE_GAP)};
   }
 
   @container (min-width: 880px) {
-    display: grid;
-    grid-template-rows: subgrid;
-    /* the bill's room over its first line, and the card's padding at the foot */
-    padding-block: ${spacing(BILL_PADDING)} ${spacing(CARD_PADDING)};
-    row-gap: ${spacing(BILL_ROW_GAP)};
-
-    & > * + * {
-      margin-top: 0;
-    }
-
-    & > :first-child {
-      align-self: end;
-      grid-row: 3;
-    }
-
-    & > :last-child {
-      align-self: end;
-      grid-row: 1;
-    }
+    align-self: end;
   }
 `;
 
@@ -319,44 +281,8 @@ const FigureLabel = styled.label`
   display: block;
 `;
 
-// The commission as a bill, under the pile: its lines, a dotted rule, the
-// total last.
-const Bill = styled.div`
-  padding-top: ${spacing(BILL_PADDING)};
-
-  /* wide, the bill takes the rows it shares with the seats */
-  @container (min-width: 880px) {
-    display: grid;
-    grid-row: 2 / span 3;
-    grid-template-rows: subgrid;
-    row-gap: ${spacing(BILL_ROW_GAP)};
-
-    & > :last-child {
-      align-self: end;
-    }
-  }
-`;
-
-// Each line a label and its amount, set in the DS's Body.
-const BillLines = styled.dl`
-  & > div {
-    display: flex;
-    gap: ${spacing(4)};
-    justify-content: space-between;
-  }
-
-  & > div + div {
-    margin-top: ${spacing(BILL_LINE_GAP)};
-  }
-
-  & dd {
-    font-variant-numeric: tabular-nums;
-  }
-`;
-
-// The bill's legend, one short line per bill line and in the bill's line
-// gap, so each line faces one of the bill's. Each line is the level cards'
-// perk row: a blue icon in a frame one text line tall, then the text.
+// What the price rests on, one short line each. Each line is the level
+// cards' perk row: a blue icon in a frame one text line tall, then the text.
 const FootnoteLines = styled.ul`
   list-style: none;
   padding: 0;
@@ -392,23 +318,6 @@ const FOOTNOTE_ICONS = {
   share: IconPercentage,
   months: IconRepeat,
 } as const;
-
-// Wide, the rule shares its row with the slider: it sits at the track's
-// height, half the slider's, so the two lines run level.
-const BillRule = styled.div`
-  border-top: 1px dotted ${semanticColor.divider};
-  margin-block: ${spacing(BILL_ROW_GAP)};
-
-  @container (min-width: 880px) {
-    align-self: start;
-    margin-block: calc(${spacing(SLIDER_HEIGHT)} / 2) 0;
-  }
-`;
-
-// The total, centred on the bill, under the pile it sits on.
-const BillTotal = styled.div`
-  text-align: center;
-`;
 
 const Slider = styled.input`
   appearance: none;
@@ -455,7 +364,7 @@ const Slider = styled.input`
 `;
 
 type IntegratorLedgerProps = {
-  // the bill's legend: one short line per line of the bill, set beside it
+  // what the price rests on: one short line each, under the intro
   footnoteLines: readonly {
     icon: keyof typeof FOOTNOTE_ICONS;
     text: string;
@@ -503,26 +412,6 @@ export function IntegratorLedger({
       <Panel>
         <IntroArea style={cssVariableStyle({ '--row': 0 })}>{intro}</IntroArea>
         <NoteArea style={cssVariableStyle({ '--row': 1 })}>
-          <div>
-            <FigureLabel htmlFor="integrator-ledger-seats">
-              <Body as="span" muted size="sm">
-                {i18n._(msg`Seats you bring`)}
-              </Body>
-            </FigureLabel>
-            <FigureValue htmlFor="integrator-ledger-seats">{seats}</FigureValue>
-          </div>
-          <Slider
-            id="integrator-ledger-seats"
-            max={maxSeats}
-            min={minSeats}
-            onChange={handleSeatsChange}
-            step={INTEGRATOR_LEDGER.seatStep}
-            style={cssVariableStyle({
-              '--progress': `${seatProgress * 100}%`,
-            })}
-            type="range"
-            value={seats}
-          />
           <FootnoteLines>
             {footnoteLines.map(({ icon, text }) => {
               const LineIcon = FOOTNOTE_ICONS[icon];
@@ -539,8 +428,28 @@ export function IntegratorLedger({
               );
             })}
           </FootnoteLines>
+          <Slider
+            id="integrator-ledger-seats"
+            max={maxSeats}
+            min={minSeats}
+            onChange={handleSeatsChange}
+            step={INTEGRATOR_LEDGER.seatStep}
+            style={cssVariableStyle({
+              '--progress': `${seatProgress * 100}%`,
+            })}
+            type="range"
+            value={seats}
+          />
+          <div>
+            <FigureLabel htmlFor="integrator-ledger-seats">
+              <Body as="span" muted size="sm">
+                {i18n._(msg`Seats you bring`)}
+              </Body>
+            </FigureLabel>
+            <FigureValue htmlFor="integrator-ledger-seats">{seats}</FigureValue>
+          </div>
         </NoteArea>
-        <LedgerCard style={cssVariableStyle({ '--row': 2 })}>
+        <PileArea style={cssVariableStyle({ '--row': 2 })}>
           <ModelFrame>
             <HalftoneModel
               geometryOptions={PILE_COIN_SIZE}
@@ -548,73 +457,20 @@ export function IntegratorLedger({
               settings={MONEY_MODEL_SETTINGS}
               stack={{
                 placements: PILE_PLACEMENTS,
-                tilt: 0.5,
+                tilt: 0.3,
                 visible: Math.round(pileFill(seats) * PILE_PLACEMENTS.length),
               }}
             />
           </ModelFrame>
-          <Bill>
-            <BillLines>
-              <div>
-                <dt>
-                  <Body as="span" muted size="sm">
-                    {i18n._(msg`Seats`)}
-                  </Body>
-                </dt>
-                <dd>
-                  <Body as="span" size="sm">
-                    {seats}
-                  </Body>
-                </dd>
-              </div>
-              <div>
-                <dt>
-                  <Body as="span" muted size="sm">
-                    {i18n._(msg`Price per seat`)}
-                  </Body>
-                </dt>
-                <dd>
-                  <Body as="span" size="sm">
-                    {i18n._(msg`$${seatPricePerMonth} a month`)}
-                  </Body>
-                </dd>
-              </div>
-              <div>
-                <dt>
-                  <Body as="span" muted size="sm">
-                    {i18n._(msg`Your share`)}
-                  </Body>
-                </dt>
-                <dd>
-                  <Body as="span" size="sm">
-                    {Math.round(commissionRate * 100)}%
-                  </Body>
-                </dd>
-              </div>
-              <div>
-                <dt>
-                  <Body as="span" muted size="sm">
-                    {i18n._(msg`Paid for`)}
-                  </Body>
-                </dt>
-                <dd>
-                  <Body as="span" size="sm">
-                    {i18n._(msg`${months} months`)}
-                  </Body>
-                </dd>
-              </div>
-            </BillLines>
-            <BillRule />
-            <BillTotal>
-              <Body as="span" muted size="sm">
-                {i18n._(msg`Your commission`)}
-              </Body>
-              <FigureValue aria-live="polite" htmlFor="integrator-ledger-seats">
-                {currency.format(shownCommission)}
-              </FigureValue>
-            </BillTotal>
-          </Bill>
-        </LedgerCard>
+          <PileTotal>
+            <Body as="span" muted size="sm">
+              {i18n._(msg`Your commission`)}
+            </Body>
+            <FigureValue aria-live="polite" htmlFor="integrator-ledger-seats">
+              {currency.format(shownCommission)}
+            </FigureValue>
+          </PileTotal>
+        </PileArea>
       </Panel>
     </Stack>
   );
