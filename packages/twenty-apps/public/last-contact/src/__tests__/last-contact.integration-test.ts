@@ -29,6 +29,7 @@ import onOpportunityCreated from 'src/logic-functions/on-opportunity-created';
 import onOpportunityUpdated from 'src/logic-functions/on-opportunity-updated';
 import onPersonUpdated from 'src/logic-functions/on-person-updated';
 import { buildPersonAggregates } from 'src/utils/person-last-contact-aggregation';
+import { SEEDED_WORKSPACE_API_KEY } from 'src/__tests__/seeded-workspace-api-key';
 
 const calendarHandler = onCalendarInteraction.config.handler as (
   batch: unknown,
@@ -71,6 +72,11 @@ const calendarBatch = (
   buildBatch('calendarEventParticipant.updated', participantId, {
     updatedFields: ['personId'],
     after: { id: participantId, personId, calendarEventId },
+  });
+
+const createFixtureClient = (): CoreApiClient =>
+  new CoreApiClient({
+    headers: { Authorization: `Bearer ${SEEDED_WORKSPACE_API_KEY}` },
   });
 
 const DAY_IN_MS = 24 * 60 * 60 * 1000;
@@ -823,7 +829,7 @@ describe('last contact handlers', () => {
   };
 
   beforeAll(async () => {
-    const setupClient = new CoreApiClient();
+    const setupClient = createFixtureClient();
 
     // Channel visibility rules are synced in the background after the server starts
     await vi.waitFor(
@@ -842,7 +848,7 @@ describe('last contact handlers', () => {
   }, 420_000);
 
   beforeEach(() => {
-    client = new CoreApiClient();
+    client = createFixtureClient();
   });
 
   afterEach(async () => {
