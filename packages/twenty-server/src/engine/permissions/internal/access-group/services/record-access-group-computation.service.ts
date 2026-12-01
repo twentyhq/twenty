@@ -53,17 +53,16 @@ export class RecordAccessGroupComputationService {
   }: {
     workspaceId: string;
     objectMetadataId: string;
-  }): Promise<string[]> {
+  }): Promise<void> {
     const recordsToRecompute = await this.findRecordsToRecompute({
       workspaceId,
       objectMetadataId,
     });
 
     if (!isDefined(recordsToRecompute)) {
-      return [];
+      return;
     }
 
-    const lockedRecordIds: string[] = [];
     let recordIds = await this.findRecordIdsToRecompute({
       workspaceId,
       recordsToRecompute,
@@ -71,22 +70,17 @@ export class RecordAccessGroupComputationService {
     });
 
     while (isNonEmptyArray(recordIds)) {
-      const { lockedRecordIds: lockedRecordIdsOfPage } =
-        await this.recomputeRecordAccessGroupIdsOfRecords({
-          workspaceId,
-          objectMetadataId,
-          recordIds,
-        });
-
-      lockedRecordIds.push(...lockedRecordIdsOfPage);
+      await this.recomputeRecordAccessGroupIdsOfRecords({
+        workspaceId,
+        objectMetadataId,
+        recordIds,
+      });
       recordIds = await this.findRecordIdsToRecompute({
         workspaceId,
         recordsToRecompute,
         afterRecordId: recordIds[recordIds.length - 1],
       });
     }
-
-    return lockedRecordIds;
   }
 
   async findRecordsToRecompute({

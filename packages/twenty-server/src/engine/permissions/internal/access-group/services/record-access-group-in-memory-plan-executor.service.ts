@@ -63,7 +63,7 @@ export class RecordAccessGroupInMemoryPlanExecutorService {
         },
       );
 
-    return this.recordAccessGroupPlanService.buildStepsAfterAccessGroupChanged({
+    return this.recordAccessGroupPlanService.buildNextSteps({
       workspaceId,
       step,
       changedRecordIds,

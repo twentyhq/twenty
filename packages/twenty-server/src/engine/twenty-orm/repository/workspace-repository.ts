@@ -1943,7 +1943,7 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
     const { recordAccessGroupWrite, workspaceId } =
       this.options.internalContext;
 
-    await recordAccessGroupWrite.planRecompute({
+    await recordAccessGroupWrite.persistPlan({
       workspaceId,
       steps: await recordAccessGroupWrite.recomputeAfterWrite({
         ...this.buildRecordAccessGroupWriteTarget(),

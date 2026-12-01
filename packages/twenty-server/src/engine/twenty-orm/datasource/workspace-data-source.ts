@@ -116,9 +116,9 @@ export class WorkspaceDataSource {
           ),
         recomputeAfterWrite: (args) =>
           this.internalContext.recordAccessGroupWrite.recomputeAfterWrite(args),
-        planRecompute: async (args) => {
+        persistPlan: async (args) => {
           afterCommit(() =>
-            this.internalContext.recordAccessGroupWrite.planRecompute(args),
+            this.internalContext.recordAccessGroupWrite.persistPlan(args),
           );
         },
       },

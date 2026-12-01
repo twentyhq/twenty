@@ -46,7 +46,7 @@ export interface WorkspaceInternalContext {
     | 'isRecordsBeforeWriteRequired'
     | 'buildPlanBeforeRecordDeleted'
     | 'recomputeAfterWrite'
-    | 'planRecompute'
+    | 'persistPlan'
   >;
   recordStock: Pick<
     WorkspaceRecordStockService,

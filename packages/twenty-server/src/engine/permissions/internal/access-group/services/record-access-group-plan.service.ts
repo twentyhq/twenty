@@ -52,6 +52,17 @@ const resetLockedRetry = (
   };
 };
 
+const updateNextStep = (
+  steps: RecordAccessGroupPlanStep[],
+  updateStep: (step: RecordAccessGroupPlanStep) => RecordAccessGroupPlanStep,
+): RecordAccessGroupPlanStep[] => {
+  const nextStepIndex = steps.findIndex(isStepPending);
+
+  return steps.map((step, index) =>
+    index === nextStepIndex ? updateStep(step) : step,
+  );
+};
+
 const buildLockedRecordSteps = ({
   objectMetadataId,
   lockedRecordIds,
@@ -151,25 +162,22 @@ export class RecordAccessGroupPlanService {
       }));
     }
 
-    const relatedRecords =
-      await this.recordAccessGroupPropagationService.findRelatedRecordsAfterRecordUpdated(
-        {
-          workspaceId,
-          objectMetadataId,
-          writtenRecordIds,
-          changedRecordIds: isRecomputingWrittenRecords ? [] : writtenRecordIds,
-          recordsBefore,
-          updatedColumnNames,
-          transactionScope,
-        },
-      );
-
-    return buildRecordPlanSteps([
+    return [
       ...(isRecomputingWrittenRecords
-        ? [{ objectMetadataId, recordIds: writtenRecordIds }]
+        ? buildRecordPlanSteps([
+            { objectMetadataId, recordIds: writtenRecordIds },
+          ])
         : []),
-      ...relatedRecords,
-    ]);
+      ...(await this.buildStepsAfterRecordUpdated({
+        workspaceId,
+        objectMetadataId,
+        writtenRecordIds,
+        changedRecordIds: isRecomputingWrittenRecords ? [] : writtenRecordIds,
+        recordsBefore,
+        updatedColumnNames,
+        transactionScope,
+      })),
+    ];
   }
 
   async buildPlanBeforeRecordDeleted({
@@ -185,58 +193,29 @@ export class RecordAccessGroupPlanService {
     recordsBefore: Record<string, unknown>[];
     transactionScope: RecordPermissionTransactionScope;
   }): Promise<RecordAccessGroupPlanRecordStep[]> {
-    return buildRecordPlanSteps(
-      await this.recordAccessGroupPropagationService.findRelatedRecordsAfterRecordUpdated(
-        {
-          workspaceId,
-          objectMetadataId,
-          writtenRecordIds: recordIds,
-          changedRecordIds: recordIds,
-          recordsBefore,
-          transactionScope,
-        },
-      ),
-    );
+    return this.buildStepsAfterRecordUpdated({
+      workspaceId,
+      objectMetadataId,
+      writtenRecordIds: recordIds,
+      changedRecordIds: recordIds,
+      recordsBefore,
+      transactionScope,
+    });
   }
 
   async buildStepsAfterAccessGroupChanged({
     workspaceId,
-    step: {
-      objectMetadataId,
-      recordIds,
-      fromRelatedObjectMetadataIds,
-      writtenRecords,
-    },
+    objectMetadataId,
     changedRecordIds,
+    fromRelatedObjectMetadataIds,
     transactionScope,
   }: {
     workspaceId: string;
-    step: Pick<
-      RecordAccessGroupInMemoryPlanStep,
-      | 'objectMetadataId'
-      | 'recordIds'
-      | 'fromRelatedObjectMetadataIds'
-      | 'writtenRecords'
-    >;
+    objectMetadataId: string;
     changedRecordIds: string[];
+    fromRelatedObjectMetadataIds: string[];
     transactionScope?: RecordPermissionTransactionScope;
   }): Promise<RecordAccessGroupPlanRecordStep[]> {
-    if (isDefined(writtenRecords) && isDefined(transactionScope)) {
-      return buildRecordPlanSteps(
-        await this.recordAccessGroupPropagationService.findRelatedRecordsAfterRecordUpdated(
-          {
-            workspaceId,
-            objectMetadataId,
-            writtenRecordIds: recordIds,
-            changedRecordIds,
-            recordsBefore: writtenRecords.recordsBefore,
-            updatedColumnNames: writtenRecords.updatedColumnNames,
-            transactionScope,
-          },
-        ),
-      );
-    }
-
     return buildRecordPlanSteps(
       await this.recordAccessGroupPropagationService.findRelatedRecordsAfterAccessGroupChanged(
         {
@@ -248,6 +227,43 @@ export class RecordAccessGroupPlanService {
         },
       ),
     );
+  }
+
+  async buildNextSteps({
+    workspaceId,
+    step: {
+      objectMetadataId,
+      recordIds,
+      fromRelatedObjectMetadataIds,
+      writtenRecords,
+    },
+    changedRecordIds,
+    transactionScope,
+  }: {
+    workspaceId: string;
+    step: RecordAccessGroupInMemoryPlanStep;
+    changedRecordIds: string[];
+    transactionScope?: RecordPermissionTransactionScope;
+  }): Promise<RecordAccessGroupPlanRecordStep[]> {
+    if (isDefined(writtenRecords) && isDefined(transactionScope)) {
+      return this.buildStepsAfterRecordUpdated({
+        workspaceId,
+        objectMetadataId,
+        writtenRecordIds: recordIds,
+        changedRecordIds,
+        recordsBefore: writtenRecords.recordsBefore,
+        updatedColumnNames: writtenRecords.updatedColumnNames,
+        transactionScope,
+      });
+    }
+
+    return this.buildStepsAfterAccessGroupChanged({
+      workspaceId,
+      objectMetadataId,
+      changedRecordIds,
+      fromRelatedObjectMetadataIds,
+      transactionScope,
+    });
   }
 
   async persistRuleChangePlan({
@@ -377,17 +393,13 @@ export class RecordAccessGroupPlanService {
         statuses: ['PENDING', 'IN_PROGRESS'],
       });
 
-    const ruleChangeSteps = computePayloads
-      .map(({ steps }) => steps)
-      .filter((steps) => steps.some(({ type }) => type === 'object'));
+    const objectSteps = computePayloads.flatMap(({ steps }) =>
+      steps.filter(({ type }) => type === 'object'),
+    );
 
     return {
-      ...computeAccessGroupPropagationRecordCounts(
-        ruleChangeSteps.flatMap((steps) =>
-          steps.filter(({ type }) => type === 'object'),
-        ),
-      ),
-      isInProgress: isNonEmptyArray(ruleChangeSteps),
+      ...computeAccessGroupPropagationRecordCounts(objectSteps),
+      isInProgress: isNonEmptyArray(objectSteps),
     };
   }
 
@@ -416,11 +428,7 @@ export class RecordAccessGroupPlanService {
     lockedRecordIds: string[];
   }): Promise<void> {
     const stepsToAdd = [
-      ...(await this.buildStepsAfterAccessGroupChanged({
-        workspaceId,
-        step,
-        changedRecordIds,
-      })),
+      ...(await this.buildNextSteps({ workspaceId, step, changedRecordIds })),
       ...buildLockedRecordSteps({
         objectMetadataId: step.objectMetadataId,
         lockedRecordIds,
@@ -459,38 +467,29 @@ export class RecordAccessGroupPlanService {
 
     await this.updateSteps({
       workspaceId,
-      updateSteps: (steps) => {
-        const nextStepIndex = steps.findIndex(isStepPending);
-
-        return [
-          ...steps.map((step, index) =>
-            index === nextStepIndex && step.type === 'object'
-              ? {
-                  ...step,
-                  computedRecordCount:
-                    step.computedRecordCount + recordIds.length,
-                  afterRecordId: recordIds[recordIds.length - 1],
-                }
-              : step,
-          ),
-          ...lockedRecordSteps,
-        ];
-      },
+      updateSteps: (steps) => [
+        ...updateNextStep(steps, (step) =>
+          step.type === 'object'
+            ? {
+                ...step,
+                computedRecordCount:
+                  step.computedRecordCount + recordIds.length,
+                afterRecordId: recordIds[recordIds.length - 1],
+              }
+            : step,
+        ),
+        ...lockedRecordSteps,
+      ],
     });
   }
 
   async completeNextStep(workspaceId: string): Promise<void> {
     await this.updateSteps({
       workspaceId,
-      updateSteps: (steps) => {
-        const nextStepIndex = steps.findIndex(isStepPending);
-
-        return steps
-          .map((step, index) =>
-            index === nextStepIndex ? { ...step, isComputed: true } : step,
-          )
-          .filter((step) => !(step.type === 'record' && step.isComputed));
-      },
+      updateSteps: (steps) =>
+        updateNextStep(steps, (step) => ({ ...step, isComputed: true })).filter(
+          (step) => !(step.type === 'record' && step.isComputed),
+        ),
     });
   }
 
@@ -501,6 +500,22 @@ export class RecordAccessGroupPlanService {
           ? recordCount + step.recordIds.length
           : recordCount,
       0,
+    );
+  }
+
+  private async buildStepsAfterRecordUpdated(args: {
+    workspaceId: string;
+    objectMetadataId: string;
+    writtenRecordIds: string[];
+    changedRecordIds: string[];
+    recordsBefore: Record<string, unknown>[];
+    updatedColumnNames?: string[];
+    transactionScope: RecordPermissionTransactionScope;
+  }): Promise<RecordAccessGroupPlanRecordStep[]> {
+    return buildRecordPlanSteps(
+      await this.recordAccessGroupPropagationService.findRelatedRecordsAfterRecordUpdated(
+        args,
+      ),
     );
   }
 

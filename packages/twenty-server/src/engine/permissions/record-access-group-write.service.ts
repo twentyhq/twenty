@@ -103,12 +103,9 @@ export class RecordAccessGroupWriteService {
           await this.recordAccessGroupPlanService.buildStepsAfterAccessGroupChanged(
             {
               workspaceId,
-              step: {
-                objectMetadataId,
-                recordIds,
-                fromRelatedObjectMetadataIds: [],
-              },
+              objectMetadataId,
               changedRecordIds: recordIds,
+              fromRelatedObjectMetadataIds: [],
               transactionScope,
             },
           ),
@@ -119,11 +116,11 @@ export class RecordAccessGroupWriteService {
       });
 
     afterCommit?.(() =>
-      this.planRecompute({ workspaceId, steps: deferredSteps }),
+      this.persistPlan({ workspaceId, steps: deferredSteps }),
     );
   }
 
-  async planRecompute({
+  async persistPlan({
     workspaceId,
     steps,
   }: {
