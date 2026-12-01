@@ -2,25 +2,25 @@
 
 **Your WhatsApp conversations, on the people and companies they're about.**
 
-## ✨ What you get
+## What you get
 
 - **Every conversation in your CRM**
 - **Reply without leaving Twenty**
 - **Contacts created for you**
 - **Personal chats stay personal**: imported conversations are private by default
 
-## 💳 Billing
+## Billing
 
 **$7 per month** per connected WhatsApp account. Billing follows the number of connected accounts, so disconnecting one stops its charge.
 
-## 🚀 Get started
+## Get started
 
 1. Connect your WhatsApp in [Apps preferences](/settings/app-preferences).
 2. On your phone, open WhatsApp → **Settings → Linked devices → Link a device** and scan the QR code.
 
 Your 100 most recent conversations with people already in Twenty are imported right away, and new messages follow as they arrive.
 
-## 🔒 Privacy
+## Privacy
 
 Accounts are linked through [Unipile](https://www.unipile.com): it holds the WhatsApp linked-device session and relays messages and files between WhatsApp and Twenty. Disconnecting an account or uninstalling the app deletes that account from Unipile.
 
