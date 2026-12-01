@@ -9,7 +9,7 @@ import { HideChatShareAndSubscribeOnDirectMessagesCommand } from 'src/database/c
 import { MergeDuplicateCalendarEventsCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-workspace-command-1796033593774-merge-duplicate-calendar-events.command';
 import { ConvertInboxViewsToListViewsCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-workspace-command-1796041499735-convert-inbox-views-to-list-views.command';
 import { RemoveTwentyStandardApplicationRoleCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-workspace-command-1795791151025-remove-twenty-standard-application-role.command';
-import { RenameDeactivateWorkflowToDeactivateActiveVersionCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-workspace-command-1796121995851-rename-deactivate-workflow-to-deactivate-active-version.command';
+import { SplitDeactivateWorkflowCommandByVersionOnScreenCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-workspace-command-1796128296136-split-deactivate-workflow-command-by-version-on-screen.command';
 import { MoveAdminRoleToWorkspaceCustomApplicationCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-workspace-command-1796032929828-move-admin-role-to-workspace-custom-application.command';
 import { OpenInboxThreadsInSplitViewCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-workspace-command-1796055106543-open-inbox-threads-in-split-view.command';
 import { RenameAgentChatObjectsToInboxCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-workspace-command-1796058327987-rename-agent-chat-objects-to-inbox.command';
@@ -47,7 +47,7 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
     provideWorkspaceScopedRepository(CalendarChannelEntity),
     ConvertInboxViewsToListViewsCommand,
     OpenInboxThreadsInSplitViewCommand,
-    RenameDeactivateWorkflowToDeactivateActiveVersionCommand,
+    SplitDeactivateWorkflowCommandByVersionOnScreenCommand,
   ],
 })
 export class V2_66_UpgradeVersionCommandModule {}

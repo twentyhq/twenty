@@ -1,6 +1,6 @@
 import { isDefined } from 'twenty-shared/utils';
 
-import { buildDeactivateWorkflowLabelUpdate } from 'src/database/commands/upgrade-version-command/2-66/utils/build-deactivate-workflow-label-update.util';
+import { buildDeactivateVersionCommandUpdate } from 'src/database/commands/upgrade-version-command/2-66/utils/build-deactivate-version-command-update.util';
 import { type FlatCommandMenuItem } from 'src/engine/metadata-modules/flat-command-menu-item/types/flat-command-menu-item.type';
 import { STANDARD_COMMAND_MENU_ITEMS } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant';
 import { computeTwentyStandardApplicationAllFlatEntityMaps } from 'src/engine/workspace-manager/twenty-standard-application/utils/twenty-standard-application-all-flat-entity-maps.constant';
@@ -8,6 +8,10 @@ import { computeTwentyStandardApplicationAllFlatEntityMaps } from 'src/engine/wo
 const NOW = '2026-12-01T12:00:00.000Z';
 const DEACTIVATE_WORKFLOW_UNIVERSAL_IDENTIFIER =
   STANDARD_COMMAND_MENU_ITEMS.deactivateWorkflow.universalIdentifier;
+const FORMER_EXPRESSION =
+  'numberOfSelectedRecords == 1 and (everyEquals(selectedRecords, "currentVersion.status", "ACTIVE") or includesEvery(selectedRecords, "statuses", "ACTIVE")) and noneDefined(selectedRecords, "deletedAt") and noneEquals(selectedRecords, "recordPermissions.canUpdate", false)';
+const CURRENT_EXPRESSION =
+  'numberOfSelectedRecords == 1 and everyEquals(selectedRecords, "currentVersion.status", "ACTIVE") and noneDefined(selectedRecords, "deletedAt") and noneEquals(selectedRecords, "recordPermissions.canUpdate", false)';
 
 const { allFlatEntityMaps } = computeTwentyStandardApplicationAllFlatEntityMaps(
   {
@@ -20,9 +24,11 @@ const { allFlatEntityMaps } = computeTwentyStandardApplicationAllFlatEntityMaps(
 const buildDeactivateWorkflow = ({
   label,
   shortLabel,
+  conditionalAvailabilityExpression,
 }: {
   label: string;
   shortLabel: string;
+  conditionalAvailabilityExpression: string;
 }): FlatCommandMenuItem => {
   const deactivateWorkflow =
     allFlatEntityMaps.flatCommandMenuItemMaps.byUniversalIdentifier[
@@ -33,68 +39,81 @@ const buildDeactivateWorkflow = ({
     throw new Error('Standard Deactivate workflow command menu item missing');
   }
 
-  return { ...deactivateWorkflow, label, shortLabel };
+  return {
+    ...deactivateWorkflow,
+    label,
+    shortLabel,
+    conditionalAvailabilityExpression,
+  };
 };
 
 const buildUpdate = (deactivateWorkflow: FlatCommandMenuItem) =>
-  buildDeactivateWorkflowLabelUpdate({
+  buildDeactivateVersionCommandUpdate({
     flatCommandMenuItemByUniversalIdentifier: {
       [DEACTIVATE_WORKFLOW_UNIVERSAL_IDENTIFIER]: deactivateWorkflow,
     },
     now: NOW,
   });
 
-describe('buildDeactivateWorkflowLabelUpdate', () => {
-  it('renames the former standard labels', () => {
+describe('buildDeactivateVersionCommandUpdate', () => {
+  it('renames the former standard command and limits it to the active version on screen', () => {
     const deactivateWorkflow = buildDeactivateWorkflow({
       label: 'Deactivate Workflow',
       shortLabel: 'Deactivate',
+      conditionalAvailabilityExpression: FORMER_EXPRESSION,
     });
 
     expect(buildUpdate(deactivateWorkflow)).toEqual([
       {
         ...deactivateWorkflow,
-        label: 'Deactivate Active Version',
-        shortLabel: 'Deactivate Active Version',
+        label: 'Deactivate Version',
+        shortLabel: 'Deactivate Version',
+        conditionalAvailabilityExpression: CURRENT_EXPRESSION,
         updatedAt: NOW,
       },
     ]);
   });
 
-  it('keeps a customised label and still renames the standard short label', () => {
+  it('keeps customised fields and still updates the standard ones', () => {
     const deactivateWorkflow = buildDeactivateWorkflow({
       label: 'Pause',
       shortLabel: 'Deactivate',
+      conditionalAvailabilityExpression: 'isInSidePanel',
     });
 
     expect(buildUpdate(deactivateWorkflow)).toEqual([
       {
         ...deactivateWorkflow,
-        shortLabel: 'Deactivate Active Version',
+        shortLabel: 'Deactivate Version',
         updatedAt: NOW,
       },
     ]);
   });
 
-  it('skips items already renamed or fully customised', () => {
+  it('skips items already updated or fully customised', () => {
     expect(
       buildUpdate(
         buildDeactivateWorkflow({
-          label: 'Deactivate Active Version',
-          shortLabel: 'Deactivate Active Version',
+          label: 'Deactivate Version',
+          shortLabel: 'Deactivate Version',
+          conditionalAvailabilityExpression: CURRENT_EXPRESSION,
         }),
       ),
     ).toEqual([]);
     expect(
       buildUpdate(
-        buildDeactivateWorkflow({ label: 'Pause', shortLabel: 'Pause' }),
+        buildDeactivateWorkflow({
+          label: 'Pause',
+          shortLabel: 'Pause',
+          conditionalAvailabilityExpression: 'isInSidePanel',
+        }),
       ),
     ).toEqual([]);
   });
 
   it('skips workspaces without the item', () => {
     expect(
-      buildDeactivateWorkflowLabelUpdate({
+      buildDeactivateVersionCommandUpdate({
         flatCommandMenuItemByUniversalIdentifier: {},
         now: NOW,
       }),

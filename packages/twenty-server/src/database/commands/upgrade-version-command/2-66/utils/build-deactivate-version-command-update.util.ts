@@ -5,9 +5,14 @@ import { STANDARD_COMMAND_MENU_ITEMS } from 'src/engine/workspace-manager/twenty
 
 const FORMER_LABEL = 'Deactivate Workflow';
 const FORMER_SHORT_LABEL = 'Deactivate';
-const CURRENT_LABEL = 'Deactivate Active Version';
+const FORMER_EXPRESSION =
+  'numberOfSelectedRecords == 1 and (everyEquals(selectedRecords, "currentVersion.status", "ACTIVE") or includesEvery(selectedRecords, "statuses", "ACTIVE")) and noneDefined(selectedRecords, "deletedAt") and noneEquals(selectedRecords, "recordPermissions.canUpdate", false)';
 
-export const buildDeactivateWorkflowLabelUpdate = ({
+const CURRENT_LABEL = 'Deactivate Version';
+const CURRENT_EXPRESSION =
+  'numberOfSelectedRecords == 1 and everyEquals(selectedRecords, "currentVersion.status", "ACTIVE") and noneDefined(selectedRecords, "deletedAt") and noneEquals(selectedRecords, "recordPermissions.canUpdate", false)';
+
+export const buildDeactivateVersionCommandUpdate = ({
   flatCommandMenuItemByUniversalIdentifier,
   now,
 }: {
@@ -29,8 +34,14 @@ export const buildDeactivateWorkflowLabelUpdate = ({
   const shouldUpdateLabel = deactivateWorkflow.label === FORMER_LABEL;
   const shouldUpdateShortLabel =
     deactivateWorkflow.shortLabel === FORMER_SHORT_LABEL;
+  const shouldUpdateExpression =
+    deactivateWorkflow.conditionalAvailabilityExpression === FORMER_EXPRESSION;
 
-  if (!shouldUpdateLabel && !shouldUpdateShortLabel) {
+  if (
+    !shouldUpdateLabel &&
+    !shouldUpdateShortLabel &&
+    !shouldUpdateExpression
+  ) {
     return [];
   }
 
@@ -41,6 +52,9 @@ export const buildDeactivateWorkflowLabelUpdate = ({
       shortLabel: shouldUpdateShortLabel
         ? CURRENT_LABEL
         : deactivateWorkflow.shortLabel,
+      conditionalAvailabilityExpression: shouldUpdateExpression
+        ? CURRENT_EXPRESSION
+        : deactivateWorkflow.conditionalAvailabilityExpression,
       updatedAt: now,
     },
   ];

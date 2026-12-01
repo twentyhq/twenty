@@ -513,6 +513,29 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
   deactivateWorkflow: {
     universalIdentifier: '57f21a06-a17a-47b1-a123-90d90dbdf0b7',
     label: i18nLabel(
+      msg({ message: `Deactivate Version`, context: 'commandMenuItem.label' }),
+    ),
+    icon: 'IconPlayerPause',
+    isPinned: true,
+    position: 24,
+    shortLabel: i18nLabel(
+      msg({
+        message: `Deactivate Version`,
+        context: 'commandMenuItem.shortLabel',
+      }),
+    ),
+    availabilityType: CommandMenuItemAvailabilityType.RECORD_SELECTION,
+    conditionalAvailabilityExpression:
+      'numberOfSelectedRecords == 1 and everyEquals(selectedRecords, "currentVersion.status", "ACTIVE") and noneDefined(selectedRecords, "deletedAt") and noneEquals(selectedRecords, "recordPermissions.canUpdate", false)',
+    availabilityObjectMetadataUniversalIdentifier: null,
+    availabilityCoreObjectName: 'workflow',
+    frontComponentUniversalIdentifier: null,
+    engineComponentKey: EngineComponentKey.DEACTIVATE_WORKFLOW,
+    hotKeys: null,
+  },
+  deactivateActiveVersionWorkflow: {
+    universalIdentifier: '0537bb3a-d3b5-4260-83e1-6433f59c34e1',
+    label: i18nLabel(
       msg({
         message: `Deactivate Active Version`,
         context: 'commandMenuItem.label',
@@ -520,7 +543,7 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
     ),
     icon: 'IconPlayerPause',
     isPinned: true,
-    position: 24,
+    position: 27,
     shortLabel: i18nLabel(
       msg({
         message: `Deactivate Active Version`,
@@ -529,7 +552,7 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
     ),
     availabilityType: CommandMenuItemAvailabilityType.RECORD_SELECTION,
     conditionalAvailabilityExpression:
-      'numberOfSelectedRecords == 1 and (everyEquals(selectedRecords, "currentVersion.status", "ACTIVE") or includesEvery(selectedRecords, "statuses", "ACTIVE")) and noneDefined(selectedRecords, "deletedAt") and noneEquals(selectedRecords, "recordPermissions.canUpdate", false)',
+      'numberOfSelectedRecords == 1 and includesEvery(selectedRecords, "statuses", "ACTIVE") and noneEquals(selectedRecords, "currentVersion.status", "ACTIVE") and noneDefined(selectedRecords, "deletedAt") and noneEquals(selectedRecords, "recordPermissions.canUpdate", false)',
     availabilityObjectMetadataUniversalIdentifier: null,
     availabilityCoreObjectName: 'workflow',
     frontComponentUniversalIdentifier: null,
