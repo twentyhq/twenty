@@ -1,41 +1,31 @@
 import { Injectable } from '@nestjs/common';
 
 import chunk from 'lodash.chunk';
-import isEqual from 'lodash.isequal';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import {
+  getFieldMetadataFormulaEvaluation,
+  isDefined,
+} from 'twenty-shared/utils';
 
 import { StoredFormulaFieldDirtyRecordService } from 'src/engine/core-modules/stored-formula-field/services/stored-formula-field-dirty-record.service';
 import { StoredFormulaFieldStaleRecordService } from 'src/engine/core-modules/stored-formula-field/services/stored-formula-field-stale-record.service';
 import { STORED_FORMULA_FIELD_RECORDS_PER_RUN } from 'src/engine/core-modules/stored-formula-field/constants/stored-formula-field-records-per-run.constant';
 import { STORED_FORMULA_FIELD_RECOMPUTE_BATCH_SIZE } from 'src/engine/core-modules/stored-formula-field/constants/stored-formula-field-recompute-batch-size.constant';
-import {
-  buildStoredFormulaColumnExpressions,
-  type StoredFormulaComputationPass,
-} from 'src/engine/core-modules/stored-formula-field/utils/build-stored-formula-column-expressions.util';
-import { buildStoredFormulaRecordUpdate } from 'src/engine/core-modules/stored-formula-field/utils/build-stored-formula-record-update.util';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
+import { getFlatFieldsFromFlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/utils/get-flat-fields-for-flat-object-metadata.util';
 import { quoteColumn } from 'src/engine/twenty-orm/sql/utils/build-select-statement.util';
 import { getWorkspaceContext } from 'src/engine/twenty-orm/storage/orm-workspace-context.storage';
 import { COMPUTED_COLUMN_RECORD_ALIAS } from 'src/engine/twenty-orm/table-shape/constants/computed-column-record-alias.constant';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
-import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 
 const RECORD_ID_COLUMN = quoteColumn(COMPUTED_COLUMN_RECORD_ALIAS, 'id');
 
 type RecomputeRecordsParameters = {
   flatObjectMetadata: Pick<FlatObjectMetadata, 'nameSingular'>;
-  passes: StoredFormulaComputationPass[];
   recordIds: string[];
   shouldSkipEventEmission: boolean;
 };
-
-type RecomputeRecordsBatchParameters = Omit<
-  RecomputeRecordsParameters,
-  'passes'
-> &
-  StoredFormulaComputationPass;
 
 @Injectable()
 export class StoredFormulaFieldComputationService {
@@ -55,17 +45,14 @@ export class StoredFormulaFieldComputationService {
     recordIds: string[];
   }): Promise<void> {
     await this.workspaceOrmManager.executeInWorkspaceContext(async () => {
-      const resolvedColumnExpressions = this.resolveColumnExpressions({
-        workspaceId,
-        objectMetadataId,
-      });
+      const flatObjectMetadata = this.findFlatObjectMetadata(objectMetadataId);
 
-      if (!isDefined(resolvedColumnExpressions)) {
+      if (!isDefined(flatObjectMetadata)) {
         return;
       }
 
       await this.recomputeRecordsInBatches({
-        ...resolvedColumnExpressions,
+        flatObjectMetadata,
         recordIds,
         shouldSkipEventEmission: false,
       });
@@ -76,29 +63,21 @@ export class StoredFormulaFieldComputationService {
   async recomputeStoredFormulaFieldsOfNextRecords({
     workspaceId,
     objectMetadataId,
-    formulaFieldMetadataIds,
     afterRecordId,
   }: {
     workspaceId: string;
     objectMetadataId: string;
-    formulaFieldMetadataIds: string[];
     afterRecordId: string | null;
   }): Promise<string | null> {
     return this.workspaceOrmManager.executeInWorkspaceContext(async () => {
-      const resolvedColumnExpressions = this.resolveColumnExpressions({
-        workspaceId,
-        objectMetadataId,
-        formulaFieldMetadataIds,
-      });
+      const flatObjectMetadata = this.findFlatObjectMetadata(objectMetadataId);
 
-      if (!isDefined(resolvedColumnExpressions)) {
+      if (!isDefined(flatObjectMetadata)) {
         return null;
       }
 
       const recordIdsQueryBuilder = this.workspaceOrmManager
-        .getRepositoryWithoutPermissionChecks(
-          resolvedColumnExpressions.flatObjectMetadata.nameSingular,
-        )
+        .getRepositoryWithoutPermissionChecks(flatObjectMetadata.nameSingular)
         .createQueryBuilder(COMPUTED_COLUMN_RECORD_ALIAS)
         .withStoredColumnsOnly()
         .select(`${RECORD_ID_COLUMN}`, 'id')
@@ -116,13 +95,13 @@ export class StoredFormulaFieldComputationService {
       ).map(({ id }) => id);
 
       const writtenRecordIds = await this.recomputeRecordsInBatches({
-        ...resolvedColumnExpressions,
+        flatObjectMetadata,
         recordIds,
         // A full pass would otherwise fire an update event, webhook and workflow per record
         shouldSkipEventEmission: true,
       });
 
-      // A live recompute may have written a newer value meanwhile: re-checking writes only if one was overwritten
+      // A concurrent write may have been overwritten with a value computed before it: re-checking writes only then
       await this.storedFormulaFieldDirtyRecordService.markRecordsDirty({
         workspaceId,
         objectMetadataId,
@@ -131,9 +110,8 @@ export class StoredFormulaFieldComputationService {
 
       // Every record of the page, so a retry that finds its values already written still marks their readers
       await this.markRecordsReadingFormulasDirty({
-        ...resolvedColumnExpressions,
         workspaceId,
-        objectMetadataId,
+        flatObjectMetadata,
         recordIds,
       });
 
@@ -151,26 +129,27 @@ export class StoredFormulaFieldComputationService {
   // A backfill writes without events, so the formulas of other records reading these ones would never hear of it
   private async markRecordsReadingFormulasDirty({
     workspaceId,
-    objectMetadataId,
     flatObjectMetadata,
-    passes,
     recordIds,
-  }: Pick<RecomputeRecordsParameters, 'flatObjectMetadata' | 'passes'> & {
+  }: {
     workspaceId: string;
-    objectMetadataId: string;
+    flatObjectMetadata: FlatObjectMetadata;
     recordIds: string[];
   }): Promise<void> {
     const recordRepository =
       this.workspaceOrmManager.getRepositoryWithoutPermissionChecks(
         flatObjectMetadata.nameSingular,
       );
-    const updatedFields = [
-      ...new Set(
-        passes.flatMap(({ columnExpressions }) =>
-          columnExpressions.map(({ fieldName }) => fieldName),
+    const updatedFields = getFlatFieldsFromFlatObjectMetadata(
+      flatObjectMetadata,
+      getWorkspaceContext().flatFieldMetadataMaps,
+    )
+      .filter((flatFieldMetadata) =>
+        ['STORED', 'WRITE_TIME'].includes(
+          getFieldMetadataFormulaEvaluation(flatFieldMetadata) ?? '',
         ),
-      ),
-    ];
+      )
+      .map(({ name }) => name);
 
     for (const recordIdsBatch of chunk(
       recordIds,
@@ -186,7 +165,7 @@ export class StoredFormulaFieldComputationService {
 
       await this.storedFormulaFieldStaleRecordService.markStaleRecordsDirty({
         workspaceId,
-        objectMetadataId,
+        objectMetadataId: flatObjectMetadata.id,
         recordChanges: records.map((record) => ({
           recordId: record.id,
           properties: { after: record, updatedFields },
@@ -197,129 +176,38 @@ export class StoredFormulaFieldComputationService {
     }
   }
 
-  private resolveColumnExpressions({
-    workspaceId,
-    objectMetadataId,
-    formulaFieldMetadataIds,
-  }: {
-    workspaceId: string;
-    objectMetadataId: string;
-    formulaFieldMetadataIds?: string[];
-  }):
-    | {
-        flatObjectMetadata: FlatObjectMetadata;
-        passes: StoredFormulaComputationPass[];
-      }
-    | undefined {
-    const { flatObjectMetadataMaps, flatFieldMetadataMaps } =
-      getWorkspaceContext();
-    const flatObjectMetadata = findFlatEntityByIdInFlatEntityMaps({
+  private findFlatObjectMetadata(
+    objectMetadataId: string,
+  ): FlatObjectMetadata | undefined {
+    return findFlatEntityByIdInFlatEntityMaps({
       flatEntityId: objectMetadataId,
-      flatEntityMaps: flatObjectMetadataMaps,
+      flatEntityMaps: getWorkspaceContext().flatObjectMetadataMaps,
     });
-
-    if (!isDefined(flatObjectMetadata)) {
-      return undefined;
-    }
-
-    const passes = buildStoredFormulaColumnExpressions({
-      flatObjectMetadata,
-      flatObjectMetadataMaps,
-      flatFieldMetadataMaps,
-      schemaName: getWorkspaceSchemaName(workspaceId),
-      formulaFieldMetadataIds,
-    });
-
-    return isNonEmptyArray(passes) ? { flatObjectMetadata, passes } : undefined;
   }
 
   private async recomputeRecordsInBatches({
-    recordIds,
-    passes,
-    ...batchParameters
-  }: RecomputeRecordsParameters): Promise<string[]> {
-    const writtenRecordIds = new Set<string>();
-
-    for (const pass of passes) {
-      for (const recordIdsBatch of chunk(
-        recordIds,
-        STORED_FORMULA_FIELD_RECOMPUTE_BATCH_SIZE,
-      )) {
-        (
-          await this.recomputeRecordsBatch({
-            ...batchParameters,
-            ...pass,
-            recordIds: recordIdsBatch,
-          })
-        ).forEach((recordId) => writtenRecordIds.add(recordId));
-      }
-    }
-
-    return [...writtenRecordIds];
-  }
-
-  private async recomputeRecordsBatch({
     flatObjectMetadata,
-    columnExpressions,
-    lookupJoins,
     recordIds,
     shouldSkipEventEmission,
-  }: RecomputeRecordsBatchParameters): Promise<string[]> {
+  }: RecomputeRecordsParameters): Promise<string[]> {
     const recordRepository =
       this.workspaceOrmManager.getRepositoryWithoutPermissionChecks(
         flatObjectMetadata.nameSingular,
         { shouldSkipEventEmission },
       );
-    const valuesQueryBuilder = recordRepository
-      .createQueryBuilder(COMPUTED_COLUMN_RECORD_ALIAS)
-      .withStoredColumnsOnly()
-      .select(RECORD_ID_COLUMN, 'id')
-      .where(`${RECORD_ID_COLUMN} IN (:...recordIds)`, { recordIds });
+    const writtenRecordIds: string[] = [];
 
-    lookupJoins.forEach(({ relationFieldName, alias }) =>
-      valuesQueryBuilder.leftJoin(
-        `${COMPUTED_COLUMN_RECORD_ALIAS}.${relationFieldName}`,
-        alias,
-      ),
-    );
-
-    columnExpressions.forEach(({ columnName, expression }, columnIndex) =>
-      valuesQueryBuilder
-        .addSelect(
-          quoteColumn(COMPUTED_COLUMN_RECORD_ALIAS, columnName),
-          `stored${columnIndex}`,
-        )
-        .addSelect(expression, `value${columnIndex}`),
-    );
-
-    // Compared here rather than in SQL, so each expression is computed once per record
-    const staleRows = (
-      await valuesQueryBuilder.getRawMany<
-        { id: string } & Record<string, unknown>
-      >()
-    ).filter((row) =>
-      columnExpressions.some(
-        (_, columnIndex) =>
-          !isEqual(row[`stored${columnIndex}`], row[`value${columnIndex}`]),
-      ),
-    );
-
-    if (!isNonEmptyArray(staleRows)) {
-      return [];
+    for (const recordIdsBatch of chunk(
+      recordIds,
+      STORED_FORMULA_FIELD_RECOMPUTE_BATCH_SIZE,
+    )) {
+      writtenRecordIds.push(
+        ...(await recordRepository.recomputeStoredComputedColumns(
+          recordIdsBatch,
+        )),
+      );
     }
 
-    await recordRepository.updateMany(
-      staleRows.map((staleRow) => ({
-        criteria: staleRow.id,
-        partialEntity: buildStoredFormulaRecordUpdate({
-          columnExpressions,
-          values: columnExpressions.map(
-            (_, columnIndex) => staleRow[`value${columnIndex}`],
-          ),
-        }),
-      })),
-    );
-
-    return staleRows.map(({ id }) => id);
+    return writtenRecordIds;
   }
 }

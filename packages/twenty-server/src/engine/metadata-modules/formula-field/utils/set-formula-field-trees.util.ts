@@ -10,6 +10,7 @@ import {
   getFieldMetadataFormulaExpression,
   getFormulaEvaluationFromBindings,
   isDefined,
+  isFormulaExpressionComputableOnWrite,
   isFormulaFieldMetadata,
   parseExpressionNode,
   printFieldMetadataFormula,
@@ -118,7 +119,7 @@ export const setFormulaFieldTrees = <
     ...compiledExpression.bindings,
     ...compiledCurrencyCodeExpression?.bindings,
   };
-  // Left out, the evaluation stays stored once stored, so formulas reading this one keep reading it
+  // Left out, the value stays written to the column once it is, so formulas reading this one keep reading it
   const resolveEvaluation = (): FieldMetadataFormulaEvaluation => {
     if (isDefined(writtenFormula?.evaluation)) {
       return writtenFormula.evaluation;
@@ -126,11 +127,30 @@ export const setFormulaFieldTrees = <
 
     const isAggregating =
       getFormulaEvaluationFromBindings({ bindings, fields }) === 'STORED';
-    const wasStored =
-      getFieldMetadataFormulaEvaluation({ formula: existingFormula }) ===
-      'STORED';
+    const existingEvaluation = getFieldMetadataFormulaEvaluation({
+      formula: existingFormula,
+    });
+    // Computed on write only for as long as the record alone decides the value
+    const isStillComputableOnWrite =
+      existingEvaluation === 'WRITE_TIME' &&
+      [expression, currencyCodeExpression]
+        .filter(isDefined)
+        .every((formulaExpression) =>
+          isFormulaExpressionComputableOnWrite({
+            expression: formulaExpression,
+            fields,
+          }),
+        );
 
-    return isAggregating || wasStored ? 'STORED' : 'QUERY_TIME';
+    if (isStillComputableOnWrite) {
+      return 'WRITE_TIME';
+    }
+
+    return isAggregating ||
+      existingEvaluation === 'STORED' ||
+      existingEvaluation === 'WRITE_TIME'
+      ? 'STORED'
+      : 'QUERY_TIME';
   };
   const formula: FieldMetadataFormula = {
     tree: compiledExpression.tree,

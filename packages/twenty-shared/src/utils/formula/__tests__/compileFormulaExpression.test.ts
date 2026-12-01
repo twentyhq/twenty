@@ -191,6 +191,78 @@ describe('compileFormulaExpression', () => {
     ).toMatchObject({ isValid: true });
   });
 
+  it('should accept a formula computed on save that reads its own record', () => {
+    expect(
+      compileFormulaExpression({
+        expression: 'amount.amountMicros * 2',
+        fields: OPPORTUNITY_FIELDS,
+        evaluation: 'WRITE_TIME',
+      }),
+    ).toMatchObject({ isValid: true });
+  });
+
+  it('should reject a related record in a formula computed on save', () => {
+    expect(
+      compileFormulaExpression({
+        expression: 'company.name',
+        fields: OPPORTUNITY_FIELDS,
+        evaluation: 'WRITE_TIME',
+      }),
+    ).toMatchObject({
+      isValid: false,
+      errorCode: 'RELATED_RECORD_IN_WRITE_TIME_FORMULA',
+      errorParams: { fieldName: 'company' },
+    });
+    expect(
+      compileFormulaExpression({
+        expression: 'count(tasks)',
+        fields: OPPORTUNITY_FIELDS,
+        evaluation: 'WRITE_TIME',
+      }),
+    ).toMatchObject({
+      isValid: false,
+      errorCode: 'RELATED_RECORD_IN_WRITE_TIME_FORMULA',
+      errorParams: { fieldName: 'tasks' },
+    });
+  });
+
+  it('should reject a background formula in a formula computed on save', () => {
+    const compileOnSave = (formulaEvaluation: 'STORED' | 'WRITE_TIME') =>
+      compileFormulaExpression({
+        expression: 'taskCount + 1',
+        fields: [
+          ...OPPORTUNITY_FIELDS,
+          {
+            name: 'taskCount',
+            type: FieldMetadataType.NUMBER,
+            universalIdentifier: 'opportunity-task-count',
+            formulaEvaluation,
+          },
+        ],
+        evaluation: 'WRITE_TIME',
+      });
+
+    expect(compileOnSave('STORED')).toMatchObject({
+      isValid: false,
+      errorCode: 'BACKGROUND_FORMULA_IN_WRITE_TIME_FORMULA',
+      errorParams: { fieldName: 'taskCount' },
+    });
+    expect(compileOnSave('WRITE_TIME')).toMatchObject({ isValid: true });
+  });
+
+  it('should reject now in a formula computed on save', () => {
+    expect(
+      compileFormulaExpression({
+        expression: 'datePart(now, "DAY")',
+        fields: OPPORTUNITY_FIELDS,
+        evaluation: 'WRITE_TIME',
+      }),
+    ).toMatchObject({
+      isValid: false,
+      errorCode: 'NOT_SUPPORTED_IN_STORED_FORMULA',
+    });
+  });
+
   it('should reject a composite field read without naming its part', () => {
     expect(compile('amount * 2')).toMatchObject({
       isValid: false,

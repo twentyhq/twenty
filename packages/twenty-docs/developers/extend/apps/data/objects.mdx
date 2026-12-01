@@ -201,7 +201,12 @@ A `formula` makes a field computed: its value comes from an expression over othe
 
 - `formula.expression` reads fields of the record by name (`price * quantity`), composite parts with a dot (`amount.amountMicros`), fields of a many-to-one related record (`company.name`), and aggregates over a one-to-many relation (`count(tasks)`, `sum(deals.amount.amountMicros, deals.stage == 'WON')`).
 - A `CURRENCY` formula computes the amount in micros, and also needs `formula.currencyCodeExpression`, such as `"USD"` or `amount.currencyCode`.
-- `formula.evaluation` is `QUERY_TIME` (computed on every read) or `STORED` (written to the column and recomputed in the background; it reads `null` until its backfill reaches a record). Left out, only a formula with an aggregate is stored, on every sync: write `evaluation: 'STORED'` to keep any other formula stored. A formula with an aggregate must be `STORED` (otherwise it fails with `AGGREGATE_IN_LIVE_FORMULA`), a `STORED` formula cannot read `now` or `updatedAt`, and only `STORED` formulas can be read by other formulas, so a formula that others read cannot be switched to `QUERY_TIME`.
+- `formula.evaluation` says when the value is computed:
+  - `QUERY_TIME`: on every read. It is never written, so events, webhooks and workflow triggers do not carry it, and other formulas cannot read it.
+  - `WRITE_TIME`: by the write of its record. The saved record, its event and its triggers carry the value at once. It reads only fields of its own record: no relation, no `STORED` formula.
+  - `STORED`: in the background, a moment after a write. It is the only evaluation that reads related records, so a formula with an aggregate must be `STORED` (otherwise it fails with `AGGREGATE_IN_LIVE_FORMULA`).
+  - `WRITE_TIME` and `STORED` are written to the column: they read `null` on existing records until their backfill reaches them, and cannot read `now` or `updatedAt`. A formula that others read cannot be switched to `QUERY_TIME`, and one that `WRITE_TIME` formulas read must stay `WRITE_TIME`.
+  - Left out, only a formula with an aggregate is stored, on every sync: write `evaluation: 'WRITE_TIME'` or `evaluation: 'STORED'` to keep any other formula written to the column.
 - A formula field cannot be unique, searchable or the object's label identifier.
 
 ```ts

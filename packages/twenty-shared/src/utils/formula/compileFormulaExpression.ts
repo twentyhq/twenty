@@ -113,7 +113,35 @@ export const compileFormulaExpression = ({
     };
   }
 
-  const isStored = evaluation === 'STORED' || isAggregating;
+  if (evaluation === 'WRITE_TIME') {
+    const readFields = Object.values(compilation.bindings).map(
+      (universalIdentifier) =>
+        fields.find(
+          (field) => field.universalIdentifier === universalIdentifier,
+        ),
+    );
+    // Neither changes with a write of this record, so the value would go stale without one
+    const unsupportedField = readFields.find(
+      (field) =>
+        isDefined(field?.relationType) || field?.formulaEvaluation === 'STORED',
+    );
+
+    if (isDefined(unsupportedField)) {
+      return {
+        isValid: false,
+        errorMessage: isDefined(unsupportedField.relationType)
+          ? `A formula computed on save reads only its own record, and "${unsupportedField.name}" is a relation. Compute it in the background instead.`
+          : `A formula computed on save cannot read "${unsupportedField.name}", which is computed in the background. Compute it in the background too.`,
+        errorCode: isDefined(unsupportedField.relationType)
+          ? 'RELATED_RECORD_IN_WRITE_TIME_FORMULA'
+          : 'BACKGROUND_FORMULA_IN_WRITE_TIME_FORMULA',
+        errorParams: { fieldName: unsupportedField.name },
+      };
+    }
+  }
+
+  const isStored =
+    evaluation === 'STORED' || evaluation === 'WRITE_TIME' || isAggregating;
   // `now` moves without any record changing, so a stored value reading it would go stale
   const unsupportedPath = isStored
     ? paths.find((path) => path === VALIDATION_RULE_NOW_VARIABLE_NAME)

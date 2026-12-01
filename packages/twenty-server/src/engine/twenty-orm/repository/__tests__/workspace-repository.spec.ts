@@ -228,6 +228,9 @@ describe('WorkspaceRepository mutations', () => {
     it('should read the before- and after-image around an update', async () => {
       const { repository, getExecutedStatementKinds } = buildRepository({
         shouldSkipEventEmission: false,
+        statementResultsByKind: {
+          UPDATE: [[{ delivery_id: 'delivery-id' }]],
+        },
       });
 
       await repository.update({ id: 'delivery-id' }, { state: 'SENT' });
