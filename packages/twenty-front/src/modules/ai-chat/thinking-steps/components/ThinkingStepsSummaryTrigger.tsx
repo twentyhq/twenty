@@ -4,6 +4,8 @@ import { IconChevronRight } from 'twenty-ui/icon';
 import { Collapsible } from 'twenty-ui/primitives/layout';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
+import { AiChatFadeIn } from '@/ai-chat/components/AiChatFadeIn';
+
 const StyledSummaryButton = styled.button`
   align-items: center;
   background: none;
@@ -32,24 +34,6 @@ const StyledSummaryButton = styled.button`
   &[data-is-under-header] {
     margin-top: calc(-1 * ${themeCssVariables.spacing[2]});
     min-height: 20px;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    &[data-is-entering] {
-      animation: thinking-summary-enter
-        calc(${themeCssVariables.animation.duration.normal} * 1s) ease-out both;
-    }
-  }
-
-  @keyframes thinking-summary-enter {
-    from {
-      opacity: 0;
-      transform: translateY(-4px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
   }
 `;
 
@@ -94,20 +78,21 @@ export const ThinkingStepsSummaryTrigger = ({
   const theme = useTheme();
 
   return (
-    <Collapsible.Trigger
-      render={
-        <StyledSummaryButton
-          data-is-entering={isEntering || undefined}
-          data-is-under-header={isUnderHeader || undefined}
-        />
-      }
-    >
-      {label}
-      {hasChevron && (
-        <StyledChevronContainer>
-          <IconChevronRight size={theme.icon.size.sm} />
-        </StyledChevronContainer>
-      )}
-    </Collapsible.Trigger>
+    <AiChatFadeIn isAnimated={isEntering}>
+      <Collapsible.Trigger
+        render={
+          <StyledSummaryButton
+            data-is-under-header={isUnderHeader || undefined}
+          />
+        }
+      >
+        {label}
+        {hasChevron && (
+          <StyledChevronContainer>
+            <IconChevronRight size={theme.icon.size.sm} />
+          </StyledChevronContainer>
+        )}
+      </Collapsible.Trigger>
+    </AiChatFadeIn>
   );
 };

@@ -5,22 +5,14 @@ import { ThinkingOrbitLoaderIcon } from 'twenty-ui/icon';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 import { AiChatFadeIn } from '@/ai-chat/components/AiChatFadeIn';
-import { ShimmeringText } from '@/ai-chat/components/ShimmeringText';
 import { AiChatMessageAuthorHeader } from '@/ai-chat/messages/components/AiChatMessageAuthorHeader';
 import { AGENT_MESSAGE_ROLE } from '@/ai-chat/messages/constants/AgentMessageRole';
+import { ThinkingStepsStatus } from '@/ai-chat/thinking-steps/components/ThinkingStepsStatus';
+import { ThinkingStepsSummaryIndicator } from '@/ai-chat/thinking-steps/components/ThinkingStepsSummaryIndicator';
 import { type RenderAiChatAuthorHeader } from '@/ai-chat/thinking-steps/types/RenderAiChatAuthorHeader';
 
 const PENDING_ASSISTANT_MESSAGE_ID = 'pending-assistant-response';
-
-const StyledSeparator = styled.span`
-  color: ${themeCssVariables.font.color.light};
-`;
-
-const StyledLabel = styled(ShimmeringText)`
-  font-size: ${themeCssVariables.font.size.md};
-  line-height: inherit;
-  white-space: nowrap;
-`;
+const THINKING_LABEL_KEY = 'thinking';
 
 const StyledLoaderRow = styled.div`
   align-items: center;
@@ -43,10 +35,7 @@ export const AiChatThinkingPlaceholder = ({
   const theme = useTheme();
 
   const thinkingStatus = (
-    <>
-      <StyledSeparator>·</StyledSeparator>
-      <StyledLabel>{t`Thinking`}</StyledLabel>
-    </>
+    <ThinkingStepsStatus labelKey={THINKING_LABEL_KEY} label={t`Thinking`} />
   );
 
   if (isDefined(renderAuthorHeader)) {
@@ -69,7 +58,10 @@ export const AiChatThinkingPlaceholder = ({
       ) : (
         <StyledLoaderRow>
           <ThinkingOrbitLoaderIcon size={theme.icon.size.md} />
-          <StyledLabel>{t`Thinking`}</StyledLabel>
+          <ThinkingStepsSummaryIndicator
+            labelKey={THINKING_LABEL_KEY}
+            label={t`Thinking`}
+          />
         </StyledLoaderRow>
       )}
     </AiChatFadeIn>

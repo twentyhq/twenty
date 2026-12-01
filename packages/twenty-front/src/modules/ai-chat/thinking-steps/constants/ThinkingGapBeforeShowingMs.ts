@@ -1,1 +1,0 @@
-export const THINKING_GAP_BEFORE_SHOWING_MS = 400;
