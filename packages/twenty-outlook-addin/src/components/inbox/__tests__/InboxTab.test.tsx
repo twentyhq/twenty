@@ -49,19 +49,25 @@ describe('InboxTab', () => {
   beforeEach(() => {
     api.fetchInboxThreads.mockReset();
     api.updateInboxThreadState.mockReset();
-    api.fetchInboxThreads.mockImplementation(({ filter, after }) =>
-      Promise.resolve(
-        filter === 'needsInput'
-          ? { threads: [questionThread], endCursor: null, hasNextPage: false }
-          : after === 'cursor-1'
-            ? { threads: [olderThread], endCursor: null, hasNextPage: false }
-            : {
-                threads: [agentThread, directMessage],
-                endCursor: 'cursor-1',
-                hasNextPage: true,
-              },
-      ),
-    );
+    api.fetchInboxThreads.mockImplementation(async ({ filter, after }) => {
+      if (filter === 'needsInput') {
+        return {
+          threads: [questionThread],
+          endCursor: null,
+          hasNextPage: false,
+        };
+      }
+
+      if (after === 'cursor-1') {
+        return { threads: [olderThread], endCursor: null, hasNextPage: false };
+      }
+
+      return {
+        threads: [agentThread, directMessage],
+        endCursor: 'cursor-1',
+        hasNextPage: true,
+      };
+    });
     api.updateInboxThreadState.mockResolvedValue(undefined);
   });
 

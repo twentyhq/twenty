@@ -48,7 +48,6 @@ export const InboxTab = ({
     morePages.at(-1) ??
     (firstPage?.status === 'loaded' ? firstPage.data : null);
 
-  // A reload shows the server's current list, so earlier optimistic hides and pages are dropped
   const changeFilter = (nextFilter: InboxFilter) => {
     listVersionRef.current += 1;
     setFilter(nextFilter);
@@ -181,7 +180,7 @@ export const InboxTab = ({
             ))}
           </ul>
         )}
-        {lastPage?.hasNextPage === true && (
+        {lastPage?.hasNextPage && (
           <div className="inbox-load-more">
             <Button
               variant="outline"
