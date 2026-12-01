@@ -21,10 +21,13 @@ const COMPANY_ID = '20202020-0000-4000-8000-000000000001';
 const OPPORTUNITY_ID = '20202020-0000-4000-8000-000000000002';
 const NOTE_TARGET_ID = '20202020-0000-4000-8000-000000000003';
 
-const buildField = (
-  objectMetadataId: string,
-  name: string,
-): FlatFieldMetadata =>
+const buildField = ({
+  objectMetadataId,
+  name,
+}: {
+  objectMetadataId: string;
+  name: string;
+}): FlatFieldMetadata =>
   getFlatFieldMetadataMock({
     universalIdentifier: `${objectMetadataId}-${name}`,
     objectMetadataId,
@@ -32,9 +35,18 @@ const buildField = (
     name,
   });
 
-const COMPANY_NAME_FIELD = buildField(COMPANY_ID, 'name');
-const COMPANY_SALARY_FIELD = buildField(COMPANY_ID, 'salary');
-const OPPORTUNITY_NAME_FIELD = buildField(OPPORTUNITY_ID, 'name');
+const COMPANY_NAME_FIELD = buildField({
+  objectMetadataId: COMPANY_ID,
+  name: 'name',
+});
+const COMPANY_SALARY_FIELD = buildField({
+  objectMetadataId: COMPANY_ID,
+  name: 'salary',
+});
+const OPPORTUNITY_NAME_FIELD = buildField({
+  objectMetadataId: OPPORTUNITY_ID,
+  name: 'name',
+});
 
 const FLAT_OBJECTS: FlatObjectMetadata[] = [
   getFlatObjectMetadataMock({

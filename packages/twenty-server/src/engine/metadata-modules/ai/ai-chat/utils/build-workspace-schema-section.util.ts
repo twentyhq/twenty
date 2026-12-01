@@ -1,9 +1,7 @@
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
-import {
-  type WorkspaceSchemaField,
-  type WorkspaceSchemaObject,
-} from 'src/engine/metadata-modules/ai/ai-chat/types/workspace-schema-object.type';
+import { type WorkspaceSchemaField } from 'src/engine/metadata-modules/ai/ai-chat/types/workspace-schema-field.type';
+import { type WorkspaceSchemaObject } from 'src/engine/metadata-modules/ai/ai-chat/types/workspace-schema-object.type';
 
 // Objects past this budget are listed by name only, so hundreds of custom objects cannot flood the prompt
 const WORKSPACE_SCHEMA_MAX_CHARACTERS = 16_000;
