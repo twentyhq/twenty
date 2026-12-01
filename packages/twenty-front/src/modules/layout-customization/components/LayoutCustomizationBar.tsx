@@ -28,6 +28,7 @@ import { useCancelLayoutCustomization } from '@/layout-customization/hooks/useCa
 import { useIsLayoutCustomizationDirty } from '@/layout-customization/hooks/useIsLayoutCustomizationDirty';
 import { useSaveLayoutCustomization } from '@/layout-customization/hooks/useSaveLayoutCustomization';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { type LayoutCustomizationBarEdge } from '@/layout-customization/types/LayoutCustomizationBarEdge';
 import { getLayoutCustomizationBarSnappedOffset } from '@/layout-customization/utils/getLayoutCustomizationBarSnappedOffset';
 import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
 import { currentPageLayoutIdState } from '@/page-layout/states/currentPageLayoutIdState';
@@ -48,11 +49,14 @@ const StyledGooDefinitions = styled.svg`
 const StyledShapeLayer = styled(motion.div)`
   --t-corner-shape: round;
 
-  filter: url(#${LAYOUT_CUSTOMIZATION_BAR_GOO_FILTER_ID});
   inset: 0;
   pointer-events: none;
   position: absolute;
   z-index: ${RootStackingContextZIndices.LayoutCustomizationBar};
+
+  &[data-liquid] {
+    filter: url(#${LAYOUT_CUSTOMIZATION_BAR_GOO_FILTER_ID});
+  }
 `;
 
 const StyledEdge = styled.div`
@@ -110,9 +114,115 @@ const StyledContentLayer = styled(StyledAnchor)`
 `;
 
 const StyledShape = styled(motion.div)`
+  --layout-customization-bar-radius: calc(${themeCssVariables.spacing[9]} / 2);
+
   background: ${themeCssVariables.color.blue};
-  border-radius: ${themeCssVariables.border.radius.pill};
+  border-radius: var(--layout-customization-bar-radius);
   flex-shrink: 0;
+  position: relative;
+
+  &[data-docked-edge='top'] {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+
+  &[data-docked-edge='bottom'] {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  &[data-docked-edge='left'] {
+    border-bottom-left-radius: 0;
+    border-top-left-radius: 0;
+  }
+
+  &[data-docked-edge='right'] {
+    border-bottom-right-radius: 0;
+    border-top-right-radius: 0;
+  }
+`;
+
+const StyledFillet = styled.div`
+  --layout-customization-fillet: ${themeCssVariables.spacing[1]};
+
+  background: radial-gradient(
+    circle at var(--layout-customization-fillet-center),
+    transparent calc(var(--layout-customization-fillet) - 0.5px),
+    ${themeCssVariables.color.blue} var(--layout-customization-fillet)
+  );
+  height: var(--layout-customization-fillet);
+  position: absolute;
+  width: var(--layout-customization-fillet);
+
+  &[data-docked-edge='top'] {
+    top: 0;
+  }
+
+  &[data-docked-edge='bottom'] {
+    bottom: 0;
+  }
+
+  &[data-docked-edge='top'],
+  &[data-docked-edge='bottom'] {
+    &[data-side='start'] {
+      left: calc(-1 * var(--layout-customization-fillet));
+    }
+
+    &[data-side='end'] {
+      right: calc(-1 * var(--layout-customization-fillet));
+    }
+  }
+
+  &[data-docked-edge='left'] {
+    left: 0;
+  }
+
+  &[data-docked-edge='right'] {
+    right: 0;
+  }
+
+  &[data-docked-edge='left'],
+  &[data-docked-edge='right'] {
+    &[data-side='start'] {
+      top: calc(-1 * var(--layout-customization-fillet));
+    }
+
+    &[data-side='end'] {
+      bottom: calc(-1 * var(--layout-customization-fillet));
+    }
+  }
+
+  &[data-docked-edge='top'][data-side='start'] {
+    --layout-customization-fillet-center: 0 100%;
+  }
+
+  &[data-docked-edge='top'][data-side='end'] {
+    --layout-customization-fillet-center: 100% 100%;
+  }
+
+  &[data-docked-edge='bottom'][data-side='start'] {
+    --layout-customization-fillet-center: 0 0;
+  }
+
+  &[data-docked-edge='bottom'][data-side='end'] {
+    --layout-customization-fillet-center: 100% 0;
+  }
+
+  &[data-docked-edge='left'][data-side='start'] {
+    --layout-customization-fillet-center: 100% 0;
+  }
+
+  &[data-docked-edge='left'][data-side='end'] {
+    --layout-customization-fillet-center: 100% 100%;
+  }
+
+  &[data-docked-edge='right'][data-side='start'] {
+    --layout-customization-fillet-center: 0 0;
+  }
+
+  &[data-docked-edge='right'][data-side='end'] {
+    --layout-customization-fillet-center: 0 100%;
+  }
 `;
 
 const StyledIsland = styled(motion.div)`
@@ -211,6 +321,9 @@ const LayoutCustomizationBarContent = ({
   const contentLayerRef = useRef<HTMLDivElement>(null);
   const islandRef = useRef<HTMLDivElement>(null);
   const [islandSize, setIslandSize] = useState({ width: 0, height: 0 });
+  const [dockedEdge, setDockedEdge] =
+    useState<LayoutCustomizationBarEdge | null>('top');
+  const [isMoving, setIsMoving] = useState(false);
 
   const currentPageLayoutId = useAtomStateValue(currentPageLayoutIdState);
   const persistedPageLayout = useAtomValue(
@@ -237,9 +350,25 @@ const LayoutCustomizationBarContent = ({
     ease: 'easeOut' as const,
   };
 
-  const moveIslandTo = (offset: { x: number; y: number }) => {
-    animate(islandX, offset.x, transition);
-    animate(islandY, offset.y, transition);
+  const moveIslandTo = (
+    offset: { x: number; y: number },
+    edge: LayoutCustomizationBarEdge | null,
+  ) => {
+    setIsMoving(true);
+    setDockedEdge(null);
+
+    Promise.all([
+      animate(islandX, offset.x, transition),
+      animate(islandY, offset.y, transition),
+    ]).then(() => {
+      setDockedEdge(edge);
+      setIsMoving(false);
+    });
+  };
+
+  const handleDragStart = () => {
+    setIsMoving(true);
+    setDockedEdge(null);
   };
 
   const handleIslandResize = useCallback(() => {
@@ -253,15 +382,15 @@ const LayoutCustomizationBarContent = ({
   }, []);
 
   const handleDragEnd = () => {
-    moveIslandTo(
-      getLayoutCustomizationBarSnappedOffset({
-        offset: { x: islandX.get(), y: islandY.get() },
-        barSize: islandSize,
-        viewportSize,
-        gutter,
-        snapDistance: LAYOUT_CUSTOMIZATION_BAR_EDGE_SNAP_DISTANCE,
-      }),
-    );
+    const { x, y, edge } = getLayoutCustomizationBarSnappedOffset({
+      offset: { x: islandX.get(), y: islandY.get() },
+      barSize: islandSize,
+      viewportSize,
+      gutter,
+      snapDistance: LAYOUT_CUSTOMIZATION_BAR_EDGE_SNAP_DISTANCE,
+    });
+
+    moveIslandTo({ x, y }, edge);
   };
 
   const handleDragHandlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
@@ -281,7 +410,7 @@ const LayoutCustomizationBarContent = ({
             id={LAYOUT_CUSTOMIZATION_BAR_GOO_FILTER_ID}
             colorInterpolationFilters="sRGB"
           >
-            <feGaussianBlur in="SourceGraphic" stdDeviation="5" />
+            <feGaussianBlur in="SourceGraphic" stdDeviation="8" />
             <feColorMatrix
               mode="matrix"
               values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 60 -30"
@@ -292,6 +421,7 @@ const LayoutCustomizationBarContent = ({
         </defs>
       </StyledGooDefinitions>
       <StyledShapeLayer
+        data-liquid={isMoving || undefined}
         style={gutterStyle}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
@@ -304,13 +434,21 @@ const LayoutCustomizationBarContent = ({
         <StyledEdge data-edge="right" />
         <StyledAnchor>
           <StyledShape
+            data-docked-edge={dockedEdge ?? undefined}
             style={{
               x: islandX,
               y: islandY,
               width: islandSize.width,
               height: islandSize.height,
             }}
-          />
+          >
+            {isDefined(dockedEdge) && (
+              <>
+                <StyledFillet data-docked-edge={dockedEdge} data-side="start" />
+                <StyledFillet data-docked-edge={dockedEdge} data-side="end" />
+              </>
+            )}
+          </StyledShape>
         </StyledAnchor>
       </StyledShapeLayer>
       <StyledContentLayer ref={contentLayerRef} style={gutterStyle}>
@@ -323,6 +461,7 @@ const LayoutCustomizationBarContent = ({
           dragMomentum={false}
           dragElastic={0}
           dragConstraints={contentLayerRef}
+          onDragStart={handleDragStart}
           onDragEnd={handleDragEnd}
           style={{ x: islandX, y: islandY }}
           initial={{ opacity: 0 }}
@@ -338,7 +477,7 @@ const LayoutCustomizationBarContent = ({
             <StyledDragHandle
               aria-label={t`Move layout customization bar`}
               onPointerDown={handleDragHandlePointerDown}
-              onDoubleClick={() => moveIslandTo({ x: 0, y: 0 })}
+              onDoubleClick={() => moveIslandTo({ x: 0, y: 0 }, 'top')}
             >
               <IconGripVertical size={theme.icon.size.md} />
             </StyledDragHandle>

@@ -8,39 +8,39 @@ const baseArgs = {
 };
 
 describe('getLayoutCustomizationBarSnappedOffset', () => {
-  it('should snap back onto the top gutter when dropped close to it', () => {
+  it('should dock onto the top gutter when dropped close to it', () => {
     expect(
       getLayoutCustomizationBarSnappedOffset({
         ...baseArgs,
         offset: { x: 120, y: 25 },
       }),
-    ).toEqual({ x: 120, y: 0 });
+    ).toEqual({ x: 120, y: 0, edge: 'top' });
   });
 
-  it('should snap onto the bottom gutter when dropped close to it', () => {
+  it('should dock onto the bottom gutter when dropped close to it', () => {
     expect(
       getLayoutCustomizationBarSnappedOffset({
         ...baseArgs,
         offset: { x: 0, y: 730 },
       }),
-    ).toEqual({ x: 0, y: 800 - 4 * 2 - 36 });
+    ).toEqual({ x: 0, y: 800 - 4 * 2 - 36, edge: 'bottom' });
   });
 
-  it('should snap onto a side gutter when dropped close to it', () => {
+  it('should dock onto a side gutter when dropped close to it', () => {
     expect(
       getLayoutCustomizationBarSnappedOffset({
         ...baseArgs,
         offset: { x: -340, y: 300 },
       }),
-    ).toEqual({ x: 4 - 350, y: 300 });
+    ).toEqual({ x: 4 - 350, y: 300, edge: 'left' });
   });
 
-  it('should leave the bar where it is when dropped away from every edge', () => {
+  it('should leave the bar floating when dropped away from every edge', () => {
     expect(
       getLayoutCustomizationBarSnappedOffset({
         ...baseArgs,
         offset: { x: -100, y: 300 },
       }),
-    ).toEqual({ x: -100, y: 300 });
+    ).toEqual({ x: -100, y: 300, edge: null });
   });
 });
