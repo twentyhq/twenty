@@ -23,13 +23,13 @@ export const Default: Story = {
 
     await expect(
       canvas.getByText(
-        'We support your square PNGs, JPEGs and GIFs under 10MB',
+        'We support your square PNGs, JPEGs, GIFs and WebPs up to 10 MB',
       ),
     ).toBeVisible();
     await expect(canvas.getByRole('button', { name: 'Remove' })).toBeDisabled();
     await expect(
       canvasElement.querySelector('input[type="file"]'),
-    ).toHaveAttribute('accept', 'image/jpeg, image/png, image/gif');
+    ).toHaveAttribute('accept', 'image/jpeg, image/png, image/gif, image/webp');
   },
 };
 

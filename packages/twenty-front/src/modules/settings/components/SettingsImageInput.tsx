@@ -51,7 +51,7 @@ export const SettingsImageInput = ({
       enqueueToast({
         status: 'error',
         children: t`This file isn't a PNG, JPEG, GIF or WebP`,
-        description: t`Pick a square PNG, JPEG, GIF or WebP under ${maxSizeInMb} MB.`,
+        description: t`Pick a square PNG, JPEG, GIF or WebP up to ${maxSizeInMb} MB.`,
       });
       return;
     }
@@ -61,8 +61,8 @@ export const SettingsImageInput = ({
 
       enqueueToast({
         status: 'error',
-        children: t`This file is ${fileSize}`,
-        description: t`Pick a square PNG, JPEG, GIF or WebP under ${maxSizeInMb} MB.`,
+        children: t`This file is too large (${fileSize})`,
+        description: t`Pick a square PNG, JPEG, GIF or WebP up to ${maxSizeInMb} MB.`,
       });
       return;
     }
@@ -83,7 +83,7 @@ export const SettingsImageInput = ({
       uploadLabel={t`Upload`}
       removeLabel={t`Remove`}
       abortLabel={t`Abort`}
-      helperText={t`We support your square PNGs, JPEGs, GIFs and WebPs under ${maxSizeInMb} MB`}
+      helperText={t`We support your square PNGs, JPEGs, GIFs and WebPs up to ${maxSizeInMb} MB`}
     />
   );
 };

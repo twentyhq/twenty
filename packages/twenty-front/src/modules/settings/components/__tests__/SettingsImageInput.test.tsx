@@ -69,7 +69,9 @@ describe('SettingsImageInput', () => {
       }),
     );
 
-    expect(await screen.findByText('This file is 10.0 MB')).toBeInTheDocument();
+    expect(
+      await screen.findByText('This file is too large (10.0 MB)'),
+    ).toBeInTheDocument();
     expect(onFileSelect).not.toHaveBeenCalled();
   });
 
