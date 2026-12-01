@@ -28,7 +28,7 @@ const toMaps = <
   universalIdentifiersByApplicationId: {},
 });
 
-export const buildFlatRole = (
+const buildFlatRole = (
   overrides: Partial<FlatRole> & { universalIdentifier: string },
 ): FlatRole =>
   ({
@@ -91,7 +91,7 @@ export const buildFlatRoleTarget = (
     ...overrides,
   }) as FlatRoleTarget;
 
-// A requested role with every kind of permission row, all owned by the marketplace application
+// A requested role with a rule, its predicate group, predicate and rule-level field permission
 export const buildRequestedRoleFixture = () => {
   const owner = {
     applicationId: `${APPLICATION}-id`,
@@ -101,19 +101,6 @@ export const buildRequestedRoleFixture = () => {
     roleUniversalIdentifier: 'requested-role',
     createdAt: NOW,
     updatedAt: NOW,
-  };
-
-  const objectPermission = {
-    ...owner,
-    id: 'object-permission-id',
-    universalIdentifier: 'object-permission',
-    objectMetadataId: 'company-id',
-    objectMetadataUniversalIdentifier: 'company',
-    canReadObjectRecords: false,
-    canCreateObjectRecords: null,
-    canUpdateObjectRecords: false,
-    canSoftDeleteObjectRecords: null,
-    canDestroyObjectRecords: null,
   };
 
   const rule = {
@@ -130,18 +117,6 @@ export const buildRequestedRoleFixture = () => {
     rowLevelPermissionPredicateGroupUniversalIdentifiers: ['group'],
     rowLevelPermissionPredicateUniversalIdentifiers: ['predicate'],
     fieldPermissionUniversalIdentifiers: ['rule-field-permission'],
-  };
-
-  const personRule = {
-    ...rule,
-    id: 'person-rule-id',
-    universalIdentifier: 'person-rule',
-    objectMetadataId: 'person-id',
-    objectMetadataUniversalIdentifier: 'person',
-    canUpdateRecords: false,
-    rowLevelPermissionPredicateGroupUniversalIdentifiers: [],
-    rowLevelPermissionPredicateUniversalIdentifiers: [],
-    fieldPermissionUniversalIdentifiers: [],
   };
 
   const group = {
@@ -182,71 +157,40 @@ export const buildRequestedRoleFixture = () => {
     deletedAt: null,
   };
 
-  const fieldPermission = {
+  const ruleFieldPermission = {
     ...owner,
-    id: 'field-permission-id',
-    universalIdentifier: 'field-permission',
+    id: 'rule-field-permission-id',
+    universalIdentifier: 'rule-field-permission',
     objectMetadataId: 'company-id',
     objectMetadataUniversalIdentifier: 'company',
     fieldMetadataId: 'company-name-id',
     fieldMetadataUniversalIdentifier: 'company-name',
-    rowLevelPermissionPredicateGroupUniversalIdentifier: null,
-    rowLevelPermissionRuleUniversalIdentifier: null,
-    sourceFieldMetadataUniversalIdentifier: null,
-    canReadFieldValue: false,
-    canUpdateFieldValue: false,
-  };
-
-  const ruleFieldPermission = {
-    ...fieldPermission,
-    id: 'rule-field-permission-id',
-    universalIdentifier: 'rule-field-permission',
     rowLevelPermissionPredicateGroupUniversalIdentifier: 'group',
     rowLevelPermissionRuleUniversalIdentifier: 'rule',
+    sourceFieldMetadataUniversalIdentifier: null,
     canReadFieldValue: null,
-  };
-
-  const rolePermissionFlag = {
-    ...owner,
-    id: 'role-permission-flag-id',
-    universalIdentifier: 'role-permission-flag',
-    permissionFlagUniversalIdentifier: 'permission-flag',
-  };
-
-  const agentChatChannelRole = {
-    ...owner,
-    id: 'channel-role-id',
-    universalIdentifier: 'channel-role',
-    channelId: 'channel-id',
-    channelUniversalIdentifier: 'channel',
+    canUpdateFieldValue: false,
   };
 
   const requestedFlatRole = buildFlatRole({
     id: 'requested-role-id',
     universalIdentifier: 'requested-role',
     label: 'Requested role',
-    canReadAllObjectRecords: true,
-    objectPermissionUniversalIdentifiers: ['object-permission'],
-    fieldPermissionUniversalIdentifiers: [
-      'field-permission',
-      'rule-field-permission',
-    ],
-    rowLevelPermissionRuleUniversalIdentifiers: ['rule', 'person-rule'],
-    rolePermissionFlagUniversalIdentifiers: ['role-permission-flag'],
+    fieldPermissionUniversalIdentifiers: ['rule-field-permission'],
+    rowLevelPermissionRuleUniversalIdentifiers: ['rule'],
     rowLevelPermissionPredicateGroupUniversalIdentifiers: ['group'],
     rowLevelPermissionPredicateUniversalIdentifiers: ['predicate'],
-    agentChatChannelRoleUniversalIdentifiers: ['channel-role'],
   });
 
   const flatEntityMaps = {
     flatRoleMaps: toMaps([requestedFlatRole]),
-    flatObjectPermissionMaps: toMaps([objectPermission]),
-    flatFieldPermissionMaps: toMaps([fieldPermission, ruleFieldPermission]),
-    flatRolePermissionFlagMaps: toMaps([rolePermissionFlag]),
-    flatRowLevelPermissionRuleMaps: toMaps([rule, personRule]),
+    flatObjectPermissionMaps: toMaps([]),
+    flatFieldPermissionMaps: toMaps([ruleFieldPermission]),
+    flatRolePermissionFlagMaps: toMaps([]),
+    flatRowLevelPermissionRuleMaps: toMaps([rule]),
     flatRowLevelPermissionPredicateGroupMaps: toMaps([group]),
     flatRowLevelPermissionPredicateMaps: toMaps([predicate]),
-    flatAgentChatChannelRoleMaps: toMaps([agentChatChannelRole]),
+    flatAgentChatChannelRoleMaps: toMaps([]),
   } as unknown as MarketplaceApplicationRoleCloneFlatEntityMaps;
 
   return { requestedFlatRole, flatEntityMaps };
@@ -274,12 +218,3 @@ export const buildRoleTargetAndAgentMaps = ({
     AllFlatEntityMaps,
     'flatRoleTargetMaps' | 'flatAgentMaps'
   >;
-
-export const withFlatRoles = (
-  flatEntityMaps: MarketplaceApplicationRoleCloneFlatEntityMaps,
-  flatRoles: FlatRole[],
-): MarketplaceApplicationRoleCloneFlatEntityMaps =>
-  ({
-    ...flatEntityMaps,
-    flatRoleMaps: toMaps(flatRoles),
-  }) as unknown as MarketplaceApplicationRoleCloneFlatEntityMaps;
