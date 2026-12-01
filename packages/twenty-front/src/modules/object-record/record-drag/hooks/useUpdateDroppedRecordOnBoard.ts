@@ -189,6 +189,31 @@ export const useUpdateDroppedRecordOnBoard = () => {
           updateOneRecordInput,
         });
       } catch (error) {
+        const recordAfterFailedUpdate = store.get(
+          recordStoreFamilyState.atomFamily(recordId),
+        ) as Record<string, unknown> | null | undefined;
+
+        const isRecordStillWhereDropped =
+          recordAfterFailedUpdate?.[recordGroupColumnName] ===
+            targetRecordGroupValue &&
+          (!isDefined(newPosition) ||
+            recordAfterFailedUpdate?.position === newPosition);
+
+        if (!isRecordStillWhereDropped) {
+          throw error;
+        }
+
+        upsertRecordsInStore({
+          partialRecords: [
+            {
+              id: recordId,
+              __typename: recordTypename,
+              [recordGroupColumnName]: initialRecord[recordGroupColumnName],
+              position: initialRecord.position,
+            } as ObjectRecord,
+          ],
+        });
+
         if (!movingInsideSameRecordGroup) {
           store.set(
             recordIndexRecordIdsByGroupCallbackFamilyState(targetRecordGroupId),
@@ -202,28 +227,29 @@ export const useUpdateDroppedRecordOnBoard = () => {
           );
         }
 
+        const initialRecordGroupRecordIdsWithoutRecord = store
+          .get(
+            recordIndexRecordIdsByGroupCallbackFamilyState(
+              initialRecordGroupId,
+            ),
+          )
+          .filter((id) => id !== recordId);
+
         store.set(
           recordIndexRecordIdsByGroupCallbackFamilyState(initialRecordGroupId),
-          store
-            .get(
-              recordIndexRecordIdsByGroupCallbackFamilyState(
-                initialRecordGroupId,
+          isDefined(newPosition)
+            ? extractRecordPositions(
+                [...initialRecordGroupRecordIdsWithoutRecord, recordId],
+                store,
+              )
+                .sort(sortByProperty('position', 'asc'))
+                .map((record) => record.id)
+            : initialRecordGroupRecordIdsWithoutRecord.toSpliced(
+                indexOfDroppedRecordInInitialRecordGroup,
+                0,
+                recordId,
               ),
-            )
-            .filter((id) => id !== recordId)
-            .toSpliced(indexOfDroppedRecordInInitialRecordGroup, 0, recordId),
         );
-
-        upsertRecordsInStore({
-          partialRecords: [
-            {
-              id: recordId,
-              __typename: recordTypename,
-              [recordGroupColumnName]: initialRecord[recordGroupColumnName],
-              position: initialRecord.position,
-            } as ObjectRecord,
-          ],
-        });
 
         throw error;
       }

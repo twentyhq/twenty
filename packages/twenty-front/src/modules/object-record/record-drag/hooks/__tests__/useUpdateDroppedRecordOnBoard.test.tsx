@@ -187,4 +187,35 @@ describe('useUpdateDroppedRecordOnBoard', () => {
     expect(getLaneRecordIds('new-group')).toEqual(['a', 'b', 'c']);
     expect(getRecord('a')).toMatchObject({ stage: 'NEW', position: 1 });
   });
+  it('should leave the board alone when the card moved again before the update failed', async () => {
+    const result = renderUpdateDroppedRecordOnBoard(async () => {
+      jotaiStore.set(recordStoreFamilyState.atomFamily('b'), {
+        id: 'b',
+        stage: 'MEETING',
+        position: 0,
+        __typename: 'Opportunity',
+      });
+      jotaiStore.set(
+        recordIndexRecordIdsByGroupComponentFamilyState.atomFamily({
+          instanceId,
+          familyKey: 'meeting-group',
+        }),
+        ['b', 'd'],
+      );
+      throw new Error('User does not have permission.');
+    });
+
+    await act(() =>
+      expect(
+        result.current.updateDroppedRecordOnBoard(
+          { recordId: 'b', position: 2 },
+          'MEETING',
+        ),
+      ).rejects.toThrow(),
+    );
+
+    expect(getLaneRecordIds('new-group')).toEqual(['a', 'c']);
+    expect(getLaneRecordIds('meeting-group')).toEqual(['b', 'd']);
+    expect(getRecord('b')).toMatchObject({ stage: 'MEETING', position: 0 });
+  });
 });
