@@ -42,9 +42,7 @@ import {
   classifyAgentChatTurnOutcome,
   resolveSupersededTurnOutcome,
 } from 'src/engine/metadata-modules/ai/ai-chat/utils/classify-agent-chat-turn-outcome.util';
-import { findAwaitingCallText } from 'src/engine/metadata-modules/ai/ai-chat/utils/find-awaiting-call-text.util';
 import { hasReplyText } from 'src/engine/metadata-modules/ai/ai-chat/utils/has-reply-text.util';
-import { findLastMessageText } from 'src/engine/metadata-modules/ai/ai-chat/utils/find-last-message-text.util';
 import { formatErrorWithCause } from 'src/utils/format-error-with-cause.util';
 import {
   mapErrorToStreamError,
@@ -598,9 +596,6 @@ export class AgentTurnStreamService {
   }): Promise<AgentTurnFinish | null> {
     const threadId = claim?.threadId ?? null;
     const { replyParts, assistantMessageId } = result;
-    // a turn that only waits on the member still needs a preview in chat lists
-    const replyText =
-      findLastMessageText(replyParts) ?? findAwaitingCallText(replyParts);
     const hasText = hasReplyText(replyParts);
     const awaitingParts = findAwaitingPausingToolParts(replyParts);
     // without an answerable call nothing can resume the turn, so fail rather than wait forever
@@ -677,9 +672,9 @@ export class AgentTurnStreamService {
     const shouldRecordActivity =
       !isQuiet && (!isBackgroundRun || isAwaitingAnswer);
     const lastMessageText = shouldRecordActivity
-      ? await this.inboxThreadLastMessageTextService.toPlainText({
+      ? await this.inboxThreadLastMessageTextService.fromReplyParts({
           workspaceId,
-          markdown: replyText,
+          replyParts,
         })
       : null;
 
