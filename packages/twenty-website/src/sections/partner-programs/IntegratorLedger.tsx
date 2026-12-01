@@ -254,10 +254,12 @@ const ModelFrame = styled.div`
   }
 `;
 
-// The seats' name level with the bill's last line ("Paid for"), the
-// footnote with its total: the note takes the bill's padding so text lines
-// up with text, not with the card's edge. The middle row holds only the
-// slider's track and the bill's rule, so the bill keeps its own rhythm.
+// Wide, the seats answer the bill row for row: the footnote (what the
+// price is) beside its lines, its last line on "Paid for"; the slider's
+// track level with its rule; the count and its name beside the total and
+// its name, in the same figure style. On a phone they read in their own
+// order: count, slider, footnote. The note takes the bill's padding so
+// text lines up with text, not with the card's edge.
 const NoteArea = styled.div`
   grid-area: note;
 
@@ -275,9 +277,14 @@ const NoteArea = styled.div`
       margin-top: 0;
     }
 
-    & > :first-child,
+    & > :first-child {
+      align-self: end;
+      grid-row: 3;
+    }
+
     & > :last-child {
       align-self: end;
+      grid-row: 1;
     }
   }
 `;
@@ -423,7 +430,6 @@ export function IntegratorLedger({ footnote, intro }: IntegratorLedgerProps) {
   const { i18n } = useLingui();
   const [seats, setSeats] = useState(INTEGRATOR_LEDGER.defaultSeats);
   const [hasEntered, setHasEntered] = useState(false);
-
   // The readout counts up once, after the panel has landed.
   useEffect(() => {
     const timeoutId = window.setTimeout(
@@ -457,12 +463,12 @@ export function IntegratorLedger({ footnote, intro }: IntegratorLedgerProps) {
         <IntroArea style={cssVariableStyle({ '--row': 0 })}>{intro}</IntroArea>
         <NoteArea style={cssVariableStyle({ '--row': 1 })}>
           <div>
-            <FigureValue htmlFor="integrator-ledger-seats">{seats}</FigureValue>
             <FigureLabel htmlFor="integrator-ledger-seats">
               <Body as="span" muted size="sm">
                 {i18n._(msg`Seats you bring`)}
               </Body>
             </FigureLabel>
+            <FigureValue htmlFor="integrator-ledger-seats">{seats}</FigureValue>
           </div>
           <SliderTrack>
             <Slider
@@ -481,7 +487,9 @@ export function IntegratorLedger({ footnote, intro }: IntegratorLedgerProps) {
           <Body muted size="sm">
             {i18n._(
               msg`Estimate on the Organization plan at $${seatPricePerMonth} per seat per month, billed yearly.`,
-            )}{' '}
+            )}
+            {/* one sentence per line, in the paragraph's own leading */}
+            <br />
             {footnote}
           </Body>
         </NoteArea>
@@ -550,12 +558,12 @@ export function IntegratorLedger({ footnote, intro }: IntegratorLedgerProps) {
           </BillLines>
           <BillRule />
           <BillTotal>
-            <FigureValue aria-live="polite" htmlFor="integrator-ledger-seats">
-              {currency.format(shownCommission)}
-            </FigureValue>
             <Body as="span" muted size="sm">
               {i18n._(msg`Your commission`)}
             </Body>
+            <FigureValue aria-live="polite" htmlFor="integrator-ledger-seats">
+              {currency.format(shownCommission)}
+            </FigureValue>
           </BillTotal>
         </Bill>
       </Panel>
