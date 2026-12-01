@@ -15,12 +15,15 @@ export const useAsyncData = <TData>({
     key: string;
     data: AsyncData<TData>;
   } | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const loadRef = useRef(load);
 
   loadRef.current = load;
 
   useEffect(() => {
     if (!isDefined(key)) {
+      setState(null);
+
       return;
     }
 
@@ -39,7 +42,11 @@ export const useAsyncData = <TData>({
         if (isCurrent) {
           setState({
             key,
-            data: { status: 'failed', errorMessage: getErrorMessage(error) },
+            data: {
+              status: 'failed',
+              errorMessage: getErrorMessage(error),
+              retry: () => setAttempt((currentAttempt) => currentAttempt + 1),
+            },
           });
         }
       });
@@ -47,7 +54,7 @@ export const useAsyncData = <TData>({
     return () => {
       isCurrent = false;
     };
-  }, [key]);
+  }, [key, attempt]);
 
   if (!isDefined(key)) {
     return null;

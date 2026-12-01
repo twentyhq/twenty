@@ -19,7 +19,6 @@ export type FieldMetadata = {
   isSystem: boolean;
   isActive: boolean;
   options: FieldOption[] | null;
-  settings: { joinColumnName?: string | null } | null;
   relation: FieldRelation | null;
 };
 

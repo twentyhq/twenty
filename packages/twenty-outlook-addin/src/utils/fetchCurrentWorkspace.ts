@@ -1,4 +1,4 @@
-import { doNotTranslate } from '../shared/utils/doNotTranslate';
+import { doNotTranslate } from 'twenty-shared/i18n';
 import { type CurrentWorkspace } from '../types/CurrentWorkspace';
 import { type Session } from '../types/Session';
 import { requestGraphql } from './requestGraphql';

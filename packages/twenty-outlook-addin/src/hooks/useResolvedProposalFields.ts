@@ -30,6 +30,8 @@ export const useResolvedProposalFields = (
 
     let isCurrent = true;
 
+    setErrorMessage(null);
+
     fetchObjectMetadata()
       .then((objectMetadataItems) =>
         resolveProposalFields({

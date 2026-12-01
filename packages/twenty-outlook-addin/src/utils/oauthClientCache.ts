@@ -1,22 +1,38 @@
+import { isPlainObject } from 'twenty-shared/utils';
 import { z } from 'zod';
 
 import { OAUTH_CLIENTS_STORAGE_KEY } from '../constants/OAUTH_CLIENTS_STORAGE_KEY';
 
-const oauthClientCacheSchema = z.record(
-  z.string(),
-  z.object({ clientId: z.string().min(1), redirectUri: z.string() }),
-);
+const cachedClientSchema = z.object({
+  clientId: z.string().min(1),
+  redirectUri: z.string(),
+});
 
-type OAuthClientCache = z.infer<typeof oauthClientCacheSchema>;
+type OAuthClientCache = Record<string, z.infer<typeof cachedClientSchema>>;
 
+// Entries are checked one by one so a malformed entry cannot erase the other workspaces' clients
 const readOAuthClientCache = (): OAuthClientCache => {
-  try {
-    const rawValue = localStorage.getItem(OAUTH_CLIENTS_STORAGE_KEY);
+  let storedValue: unknown;
 
-    return oauthClientCacheSchema.parse(JSON.parse(rawValue ?? '{}'));
+  try {
+    storedValue = JSON.parse(
+      localStorage.getItem(OAUTH_CLIENTS_STORAGE_KEY) ?? '{}',
+    );
   } catch {
     return {};
   }
+
+  if (!isPlainObject(storedValue)) {
+    return {};
+  }
+
+  return Object.fromEntries(
+    Object.entries(storedValue).flatMap(([issuer, cachedClient]) => {
+      const parsedClient = cachedClientSchema.safeParse(cachedClient);
+
+      return parsedClient.success ? [[issuer, parsedClient.data]] : [];
+    }),
+  );
 };
 
 export const getCachedOAuthClientId = ({

@@ -1,5 +1,5 @@
 import { FieldMetadataType } from 'twenty-shared/types';
-import { doNotTranslate } from '../shared/utils/doNotTranslate';
+import { doNotTranslate } from 'twenty-shared/i18n';
 
 export const COMPOSITE_FIELD_SELECTIONS: Partial<
   Record<FieldMetadataType, string>

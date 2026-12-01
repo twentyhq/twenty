@@ -3,6 +3,7 @@ import { type AgentChatSubscriptionEvent } from 'twenty-shared/ai';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { AGENT_CHAT_EVENT_SUBSCRIPTION } from '../../constants/AGENT_CHAT_DOCUMENTS';
+import { getErrorMessage } from '../getErrorMessage';
 import { getGraphqlErrorMessage } from '../getGraphqlErrorMessage';
 import { requireFreshSession } from '../requireFreshSession';
 
@@ -49,7 +50,13 @@ export const subscribeToAgentChatEvents = ({
         }
       },
       error: (error) => {
-        onError(error instanceof Error ? error.message : String(error));
+        if (Array.isArray(error) && isNonEmptyArray(error)) {
+          onError(getGraphqlErrorMessage(error[0]));
+
+          return;
+        }
+
+        onError(getErrorMessage(error));
       },
       complete: () => {},
     },

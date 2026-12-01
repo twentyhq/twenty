@@ -4,6 +4,7 @@ import { type Session } from '../types/Session';
 import { requestTokens } from './requestTokens';
 import {
   clearStoredSession,
+  isStillStoredSession,
   readStoredSession,
   writeStoredSession,
 } from './sessionStore';
@@ -14,10 +15,6 @@ let inFlightRefresh: Promise<Session | null> | null = null;
 const isRejectedRefreshToken = (error: unknown) =>
   error instanceof TwentyRequestError &&
   (error.status === 400 || error.status === 401);
-
-// The person may sign out or connect again while a refresh is in flight: its result then belongs to no one
-const isStillStoredSession = (session: Session) =>
-  readStoredSession()?.refreshToken === session.refreshToken;
 
 const refreshStoredSession = async (session: Session) => {
   try {

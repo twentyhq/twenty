@@ -1,4 +1,6 @@
 import { OAUTH_SCOPE } from '../constants/OAUTH_SCOPE';
+import { i18n } from '../shared/i18n';
+import { isAllowedWorkspaceUrl } from './isAllowedWorkspaceUrl';
 
 export const buildAuthorizationUrl = ({
   authorizationEndpoint,
@@ -14,6 +16,10 @@ export const buildAuthorizationUrl = ({
   state: string;
 }): string => {
   const authorizationUrl = new URL(authorizationEndpoint);
+
+  if (!isAllowedWorkspaceUrl(authorizationUrl)) {
+    throw new Error(i18n._('Twenty returned an invalid OAuth configuration.'));
+  }
 
   const parameters = {
     client_id: clientId,

@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
-import { doNotTranslate } from '../shared/utils/doNotTranslate';
+import { doNotTranslate } from 'twenty-shared/i18n';
 import { isDarkColor } from '../utils/isDarkColor';
 
 type ColorScheme = 'light' | 'dark';

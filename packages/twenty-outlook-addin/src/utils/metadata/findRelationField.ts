@@ -1,9 +1,12 @@
-import { doNotTranslate } from '../../shared/utils/doNotTranslate';
+import {
+  computeRelationGqlFieldJoinColumnName,
+  isDefined,
+} from 'twenty-shared/utils';
+
 import {
   type FieldMetadata,
   type ObjectMetadata,
 } from '../../types/ObjectMetadata';
-import { isDefined } from 'twenty-shared/utils';
 
 // Relations are written through their join column, such as companyId for the company relation
 export const findRelationField = ({
@@ -16,6 +19,7 @@ export const findRelationField = ({
   objectMetadata.fieldsList.find(
     (field) =>
       isDefined(field.relation) &&
-      (field.settings?.joinColumnName ?? doNotTranslate(`${field.name}Id`)) ===
+      field.relation.type === 'MANY_TO_ONE' &&
+      computeRelationGqlFieldJoinColumnName({ name: field.name }) ===
         argumentName,
   );

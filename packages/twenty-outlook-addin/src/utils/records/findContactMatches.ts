@@ -4,6 +4,7 @@ import {
   FIND_PEOPLE_BY_EMAIL_QUERY,
 } from '../../constants/AGENT_CHAT_DOCUMENTS';
 import { escapeForIlike, isDefined } from 'twenty-shared/utils';
+import { GraphqlRequestError } from '../../errors/GraphqlRequestError';
 import { type ContactMatches } from '../../types/ContactMatches';
 import { type ObjectMetadata } from '../../types/ObjectMetadata';
 import { type RecordSummary } from '../../types/RecordSummary';
@@ -17,6 +18,13 @@ import { hasWebsiteDomain } from './hasWebsiteDomain';
 import { toRecordSummary } from './toRecordSummary';
 
 type Connection = { edges: { node: Record<string, unknown> }[] };
+
+// A bare %domain% also matches notacme.com, and those could fill the result page before the real company
+const getWebsitePatterns = (escapedDomain: string) =>
+  ['', 'www.', '%://', '%://www.'].flatMap((prefix) => [
+    `${prefix}${escapedDomain}`,
+    `${prefix}${escapedDomain}/%`,
+  ]);
 
 const queryRecords = async ({
   query,
@@ -66,12 +74,12 @@ export const findContactMatches = async (
     filter: {
       or: [
         { emails: { primaryEmail: { ilike: escapedAddress } } },
-        { emails: { additionalEmails: { ilike: `%${escapedAddress}%` } } },
+        // additionalEmails is a JSON array: the quotes make this match a whole address
+        { emails: { additionalEmails: { ilike: `%"${escapedAddress}"%` } } },
       ],
     },
   });
 
-  // The company is only a fallback, so a role that cannot read companies still finds people
   if (isNonEmptyArray(people) || !isDefined(domain)) {
     return { people, companies: [] };
   }
@@ -85,10 +93,17 @@ export const findContactMatches = async (
     }),
     isMatch: (record) => hasWebsiteDomain({ record, domain }),
     filter: {
-      domainName: {
-        primaryLinkUrl: { ilike: `%${escapeForIlike(domain)}%` },
-      },
+      or: getWebsitePatterns(escapeForIlike(domain)).map((pattern) => ({
+        domainName: { primaryLinkUrl: { ilike: pattern } },
+      })),
     },
+  }).catch((error: unknown) => {
+    // The company is only a fallback, so a role that cannot read companies still gets no matches
+    if (error instanceof GraphqlRequestError) {
+      return [];
+    }
+
+    throw error;
   });
 
   return { people, companies };

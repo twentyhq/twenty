@@ -15,14 +15,21 @@ export const formatAddedDate = ({
 }: {
   createdAt: string;
   now?: number;
-}): string => {
+}): string | null => {
   const elapsedSeconds = (now - new Date(createdAt).getTime()) / 1000;
+
+  if (!Number.isFinite(elapsedSeconds)) {
+    return null;
+  }
+
+  const absoluteSeconds = Math.abs(elapsedSeconds);
   const [unit, unitSeconds] = UNITS.find(
-    ([, seconds]) => elapsedSeconds >= seconds,
+    ([, seconds]) => absoluteSeconds >= seconds,
   ) ?? ['minute', 60];
+  const unitCount = Math.max(1, Math.floor(absoluteSeconds / unitSeconds));
   const relativeDate = new Intl.RelativeTimeFormat(i18n.locale, {
     numeric: 'auto',
-  }).format(-Math.max(1, Math.floor(elapsedSeconds / unitSeconds)), unit);
+  }).format(elapsedSeconds < 0 ? unitCount : -unitCount, unit);
 
   return i18n._('Added {relativeDate}', { relativeDate });
 };

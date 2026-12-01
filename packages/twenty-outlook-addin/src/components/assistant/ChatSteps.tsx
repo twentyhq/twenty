@@ -13,27 +13,76 @@ type ChatStepsProps = {
   isLive: boolean;
 };
 
+const isFailedStep = (step: ChatToolStep) => step.state === 'output-error';
+
 const getStepLabel = ({
   step,
   isLive,
 }: {
   step: ChatToolStep;
   isLive: boolean;
-}) =>
-  getToolStepLabel({
+}) => {
+  if (isFailedStep(step)) {
+    return i18n._('{label} failed', {
+      label: getToolStepLabel({
+        toolName: step.toolName,
+        input: step.input,
+        isFinished: false,
+      }),
+    });
+  }
+
+  return getToolStepLabel({
     toolName: step.toolName,
     input: step.input,
     isFinished: isToolStepFinished({ step, isLive }),
   });
+};
+
+const getStepIcon = ({
+  step,
+  isLive,
+}: {
+  step: ChatToolStep;
+  isLive: boolean;
+}) => {
+  if (isFailedStep(step)) {
+    return <IconAlertTriangle size={14} />;
+  }
+
+  return isToolStepFinished({ step, isLive }) ? (
+    <IconCheck size={14} />
+  ) : (
+    <Loader />
+  );
+};
+
+const getStepsSummary = ({
+  steps,
+  isLive,
+}: {
+  steps: ChatToolStep[];
+  isLive: boolean;
+}) => {
+  if (steps.length === 1) {
+    return getStepLabel({ step: steps[0], isLive });
+  }
+
+  const failedCount = steps.filter(isFailedStep).length;
+
+  return failedCount > 0
+    ? i18n._('{count} steps, {failedCount} failed', {
+        count: steps.length,
+        failedCount,
+      })
+    : i18n._('{count} steps', { count: steps.length });
+};
 
 export const ChatSteps = ({ steps, isLive }: ChatStepsProps) => {
   const activeStep = steps.findLast(
     (step) => !isToolStepFinished({ step, isLive }),
   );
-  const summary =
-    steps.length === 1
-      ? getStepLabel({ step: steps[0], isLive })
-      : i18n._('{count} steps', { count: steps.length });
+  const summary = getStepsSummary({ steps, isLive });
 
   return (
     <Collapsible.Root className="chat-steps">
@@ -51,20 +100,15 @@ export const ChatSteps = ({ steps, isLive }: ChatStepsProps) => {
       </Collapsible.Trigger>
       <Collapsible.Panel>
         <ul className="chat-steps-list">
-          {steps.map((step) => {
-            const isFailed = step.state === 'output-error';
-
-            return (
-              <li key={step.toolCallId}>
-                {isFailed ? (
-                  <IconAlertTriangle size={14} />
-                ) : (
-                  <IconCheck size={14} />
-                )}
-                <span>{getStepLabel({ step, isLive })}</span>
-              </li>
-            );
-          })}
+          {steps.map((step) => (
+            <li
+              key={step.toolCallId}
+              data-failed={isFailedStep(step) || undefined}
+            >
+              {getStepIcon({ step, isLive })}
+              <span>{getStepLabel({ step, isLive })}</span>
+            </li>
+          ))}
         </ul>
       </Collapsible.Panel>
     </Collapsible.Root>

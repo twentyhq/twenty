@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
+import { isDefined } from 'twenty-shared/utils';
 
 import { type SessionState } from '../types/SessionState';
 import { connectWorkspace } from '../utils/connectWorkspace';
 import { getErrorMessage } from '../utils/getErrorMessage';
 import { loadSignedInState } from '../utils/loadSignedInState';
-import { clearStoredSession } from '../utils/sessionStore';
+import { revokeSession } from '../utils/revokeSession';
+import { clearStoredSession, readStoredSession } from '../utils/sessionStore';
 
 export const useSession = () => {
   const [sessionState, setSessionState] = useState<SessionState>({
@@ -40,6 +42,13 @@ export const useSession = () => {
   }, []);
 
   const signOut = useCallback(() => {
+    const session = readStoredSession();
+
+    if (isDefined(session)) {
+      // Signing out must not wait on the network; a failed revoke leaves a token only this device had
+      void revokeSession(session).catch(() => undefined);
+    }
+
     clearStoredSession();
     setSessionState({ status: 'signed-out', errorMessage: null });
   }, []);

@@ -40,7 +40,9 @@ export const openAuthorizationDialog = (
             dialog.close();
 
             if (!('message' in event)) {
-              reject(new Error(i18n._('Twenty connection was canceled.')));
+              reject(
+                new Error(i18n._('The sign-in window stopped unexpectedly.')),
+              );
 
               return;
             }
@@ -49,8 +51,12 @@ export const openAuthorizationDialog = (
               resolve(
                 authorizationResponseSchema.parse(JSON.parse(event.message)),
               );
-            } catch {
-              reject(new Error(i18n._('Twenty connection was canceled.')));
+            } catch (error) {
+              reject(
+                new Error(i18n._('The sign-in window stopped unexpectedly.'), {
+                  cause: error,
+                }),
+              );
             }
           },
         );

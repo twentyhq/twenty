@@ -40,6 +40,12 @@ describe('getAuthorizationCodeOrThrow', () => {
     ).toThrow('different OAuth issuer');
   });
 
+  it('rejects a response without an issuer when the workspace sends one', () => {
+    expect(() => getCode('?code=abc&state=expected-state')).toThrow(
+      'different OAuth issuer',
+    );
+  });
+
   it('reports a denied consent as canceled', () => {
     expect(() =>
       getCode(

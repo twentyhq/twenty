@@ -85,6 +85,7 @@ describe('ContactTab', () => {
     render(
       <ContactTab
         frontendUrl="https://acme.twenty.com"
+        isAssistantBusy={false}
         onAskAssistant={vi.fn()}
       />,
     );
@@ -112,6 +113,7 @@ describe('ContactTab', () => {
     render(
       <ContactTab
         frontendUrl="https://acme.twenty.com"
+        isAssistantBusy={false}
         onAskAssistant={onAskAssistant}
       />,
     );

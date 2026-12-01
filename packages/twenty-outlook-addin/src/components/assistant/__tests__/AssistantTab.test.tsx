@@ -110,7 +110,10 @@ describe('AssistantTab', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     api.createChatThread.mockResolvedValue('thread-1');
-    api.sendChatMessage.mockResolvedValue(undefined);
+    api.sendChatMessage.mockResolvedValue({
+      queued: false,
+      streamId: 'stream-1',
+    });
     api.fetchChatMessages.mockResolvedValue([]);
     api.readOpenEmail.mockResolvedValue(openEmail);
     api.subscribe.mockImplementation(({ onEvent, onError }) => {
@@ -239,6 +242,13 @@ describe('AssistantTab', () => {
       'You do not have permission to use AI.',
     );
     expect(screen.getByRole('textbox', { name: 'Message' })).toBeEnabled();
+
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'Message' }),
+      'Hello again{Enter}',
+    );
+
+    await waitFor(() => expect(api.sendChatMessage).toHaveBeenCalledTimes(2));
   });
 
   it('reads the open email before waiting for the conversation to start', async () => {

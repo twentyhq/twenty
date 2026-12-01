@@ -1,0 +1,1 @@
+export const FORBIDDEN_ERROR_CODE = 'FORBIDDEN';

@@ -51,6 +51,7 @@ export const TaskPane = ({ workspace, onSignOut }: TaskPaneProps) => {
         <Tabs.Panel value="contact" className="task-pane-panel" keepMounted>
           <ContactTab
             frontendUrl={workspace.frontendUrl}
+            isAssistantBusy={chat.status !== 'idle'}
             onAskAssistant={askAssistant}
           />
         </Tabs.Panel>

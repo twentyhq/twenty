@@ -1,4 +1,5 @@
 import { type ExtendedUIMessage } from 'twenty-shared/ai';
+import { isDefined } from 'twenty-shared/utils';
 
 import { type PendingToolCallResponse } from '../../types/PendingToolCallResponse';
 import { groupMessageParts } from '../../utils/agent-chat/groupMessageParts';
@@ -46,10 +47,12 @@ export const ChatAssistantMessage = ({
               key={block.key}
               result={block.result}
               isAnswerDisabled={isAnswerDisabled}
-              onApprove={() =>
+              onApprove={(toolName) =>
                 onAnswer({
                   toolCallId: block.toolCallId,
-                  response: { decision: 'approve' },
+                  response: isDefined(toolName)
+                    ? { decision: 'approve', toolName }
+                    : { decision: 'approve' },
                 })
               }
               onReject={() =>

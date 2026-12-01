@@ -1,7 +1,7 @@
 import { isDefined } from 'twenty-shared/utils';
 import { FieldMetadataType } from 'twenty-shared/types';
 import { GRAPHQL_NAME_PATTERN } from '../../constants/GRAPHQL_NAME_PATTERN';
-import { doNotTranslate } from '../../shared/utils/doNotTranslate';
+import { doNotTranslate } from 'twenty-shared/i18n';
 import { type ObjectMetadata } from '../../types/ObjectMetadata';
 
 export const buildLabelSelection = (

@@ -21,6 +21,10 @@ export const writeStoredSession = (session: Session) => {
   localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
 };
 
+// Another pane may have signed out or connected again since this session was read
+export const isStillStoredSession = (session: Session) =>
+  readStoredSession()?.refreshToken === session.refreshToken;
+
 export const clearStoredSession = () => {
   localStorage.removeItem(SESSION_STORAGE_KEY);
 };

@@ -3,7 +3,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { FieldMetadataType } from 'twenty-shared/types';
 import { type FieldMetadata } from '../../types/ObjectMetadata';
 import { i18n } from '../../shared/i18n';
-import { doNotTranslate } from '../../shared/utils/doNotTranslate';
+import { doNotTranslate } from 'twenty-shared/i18n';
 import { formatFieldValue } from '../agent-chat/formatFieldValue';
 import { formatOptionValues } from '../metadata/formatOptionValues';
 
@@ -24,7 +24,8 @@ export const formatRecordFieldValue = ({
   if (
     isDefined(field.options) &&
     (field.type === FieldMetadataType.SELECT ||
-      field.type === FieldMetadataType.MULTI_SELECT)
+      field.type === FieldMetadataType.MULTI_SELECT ||
+      field.type === FieldMetadataType.RATING)
   ) {
     if (Array.isArray(rawValue) && rawValue.length === 0) {
       return null;

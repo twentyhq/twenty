@@ -14,38 +14,52 @@ const HIDDEN_ARGUMENT_NAMES = new Set([
   'filter',
 ]);
 
-const getReviewedValues = (
+type ReviewedGroup = {
+  label: string | null;
+  values: Record<string, unknown>;
+};
+
+const getReviewedGroups = (
   proposalArguments: Record<string, unknown>,
-): Record<string, unknown> => {
+): ReviewedGroup[] => {
   const { records, data } = proposalArguments;
 
   if (isPlainObject(data)) {
-    return data;
+    return [{ label: null, values: data }];
   }
 
-  const onlyRecord =
-    Array.isArray(records) && records.length === 1 ? records[0] : null;
-
-  if (isPlainObject(onlyRecord)) {
-    return onlyRecord;
+  if (!Array.isArray(records) || !records.every(isPlainObject)) {
+    return [{ label: null, values: proposalArguments }];
   }
 
-  return proposalArguments;
+  if (records.length === 1) {
+    return [{ label: null, values: records[0] }];
+  }
+
+  return records.map((values, index) => ({
+    label: i18n._('Record {number}', { number: index + 1 }),
+    values,
+  }));
 };
 
 export const getProposalFields = (
   proposalArguments: Record<string, unknown>,
 ): ProposalField[] =>
-  Object.entries(getReviewedValues(proposalArguments))
-    .filter(([name]) => !HIDDEN_ARGUMENT_NAMES.has(name))
-    .map(([name, rawValue]) => {
-      const value = formatFieldValue(rawValue, { isTruncated: false });
+  getReviewedGroups(proposalArguments).flatMap(
+    ({ label: groupLabel, values }, groupIndex) =>
+      Object.entries(values)
+        .filter(([name]) => !HIDDEN_ARGUMENT_NAMES.has(name))
+        .map(([name, rawValue]) => {
+          const value = formatFieldValue(rawValue, { isTruncated: false });
 
-      return {
-        name,
-        label: formatFieldName(name),
-        value: value ?? i18n._('Empty'),
-        rawValue,
-        isEmpty: !isDefined(value),
-      };
-    });
+          return {
+            key: `${groupIndex}-${name}`,
+            name,
+            groupLabel,
+            label: formatFieldName(name),
+            value: value ?? i18n._('Empty'),
+            rawValue,
+            isEmpty: !isDefined(value),
+          };
+        }),
+  );

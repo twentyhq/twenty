@@ -4,11 +4,14 @@ import { type SessionState } from '../types/SessionState';
 import { fetchCurrentWorkspace } from './fetchCurrentWorkspace';
 import { getErrorMessage } from './getErrorMessage';
 import { getFreshSession } from './getFreshSession';
-import { clearStoredSession } from './sessionStore';
+import { type Session } from '../types/Session';
+import { clearStoredSession, isStillStoredSession } from './sessionStore';
 
 export const loadSignedInState = async (): Promise<SessionState> => {
+  let session: Session | null = null;
+
   try {
-    const session = await getFreshSession();
+    session = await getFreshSession();
 
     if (!isDefined(session)) {
       return { status: 'signed-out', errorMessage: null };
@@ -19,7 +22,12 @@ export const loadSignedInState = async (): Promise<SessionState> => {
       workspace: await fetchCurrentWorkspace(session),
     };
   } catch (error) {
-    if (error instanceof TwentyRequestError && error.status === 401) {
+    if (
+      error instanceof TwentyRequestError &&
+      error.status === 401 &&
+      isDefined(session) &&
+      isStillStoredSession(session)
+    ) {
       clearStoredSession();
     }
 

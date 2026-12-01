@@ -1,6 +1,7 @@
-import { isNonEmptyArray } from '@sniptt/guards';
+import { isNonEmptyArray, isString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 
+import { GraphqlRequestError } from '../errors/GraphqlRequestError';
 import { i18n } from '../shared/i18n';
 import { type GraphqlEndpoint } from '../types/GraphqlEndpoint';
 import { type GraphqlError } from '../types/GraphqlError';
@@ -37,7 +38,13 @@ export const requestGraphql = async <TData>({
   );
 
   if (isNonEmptyArray(response.errors)) {
-    throw new Error(getGraphqlErrorMessage(response.errors[0]));
+    const [firstError] = response.errors;
+    const code = firstError.extensions?.code;
+
+    throw new GraphqlRequestError({
+      message: getGraphqlErrorMessage(firstError),
+      code: isString(code) ? code : undefined,
+    });
   }
 
   if (!isDefined(response.data)) {

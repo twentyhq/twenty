@@ -12,11 +12,13 @@ import { findContactMatches } from '../../utils/records/findContactMatches';
 import { EmptyState } from '../EmptyState';
 import { RecordPage } from '../record/RecordPage';
 import { RecordRow } from '../record/RecordRow';
+import { LoadError } from '../LoadError';
 
 type ContactMatchesViewProps = {
   contact: Pick<EmailContact, 'emailAddress' | 'displayName'>;
   frontendUrl: string;
   onOpenRecord: (record: RecordSummary) => void;
+  isAssistantBusy: boolean;
   onAskAssistant: (prompt: string) => void;
 };
 
@@ -24,6 +26,7 @@ export const ContactMatchesView = ({
   contact,
   frontendUrl,
   onOpenRecord,
+  isAssistantBusy,
   onAskAssistant,
 }: ContactMatchesViewProps) => {
   const { emailAddress } = contact;
@@ -42,9 +45,7 @@ export const ContactMatchesView = ({
 
   if (matches.status === 'failed') {
     return (
-      <p className="error-message record-page-status" role="alert">
-        {matches.errorMessage}
-      </p>
+      <LoadError errorMessage={matches.errorMessage} onRetry={matches.retry} />
     );
   }
 
@@ -86,6 +87,7 @@ export const ContactMatchesView = ({
       variant="outline"
       size="sm"
       startIcon={<IconSparkles />}
+      disabled={isAssistantBusy}
       onClick={() =>
         onAskAssistant(
           i18n._(

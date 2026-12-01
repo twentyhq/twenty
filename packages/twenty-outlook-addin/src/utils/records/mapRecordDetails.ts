@@ -9,22 +9,10 @@ import {
 } from '../../types/RecordDetails';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 import { findObjectMetadata } from './findObjectMetadata';
+import { readEmails } from './readEmails';
 import { formatRecordFieldValue } from './formatRecordFieldValue';
 import { isDisplayedField } from './isDisplayedField';
 import { toRecordSummary } from './toRecordSummary';
-
-const readEmails = (value: unknown): string[] => {
-  if (!isPlainObject(value)) {
-    return [];
-  }
-
-  const { primaryEmail, additionalEmails } = value;
-
-  return [
-    primaryEmail,
-    ...(Array.isArray(additionalEmails) ? additionalEmails : []),
-  ].filter(isNonEmptyString);
-};
 
 const readPhone = (value: unknown): string | null => {
   if (!isPlainObject(value)) {

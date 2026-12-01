@@ -1,8 +1,10 @@
 import { isDefined, isPlainObject, isValidUuid } from 'twenty-shared/utils';
 
+import { FORBIDDEN_ERROR_CODE } from '../../constants/FORBIDDEN_ERROR_CODE';
 import { GRAPHQL_NAME_PATTERN } from '../../constants/GRAPHQL_NAME_PATTERN';
+import { GraphqlRequestError } from '../../errors/GraphqlRequestError';
 import { i18n } from '../../shared/i18n';
-import { doNotTranslate } from '../../shared/utils/doNotTranslate';
+import { doNotTranslate } from 'twenty-shared/i18n';
 import { type ObjectMetadata } from '../../types/ObjectMetadata';
 import { type RecordDetails } from '../../types/RecordDetails';
 import { buildLabelSelection } from '../metadata/buildLabelSelection';
@@ -61,13 +63,20 @@ export const fetchRecordDetails = async ({
     objectMetadata,
     recordId,
     selection: buildRecordSelection({ objectMetadata, objectMetadataItems }),
-  }).catch(() =>
-    queryRecord({
+  }).catch((error: unknown) => {
+    if (
+      !(error instanceof GraphqlRequestError) ||
+      error.code !== FORBIDDEN_ERROR_CODE
+    ) {
+      throw error;
+    }
+
+    return queryRecord({
       objectMetadata,
       recordId,
       selection: `id ${buildLabelSelection(objectMetadata) ?? ''}`,
-    }),
-  );
+    });
+  });
 
   if (!isDefined(record)) {
     throw new Error(i18n._('This record no longer exists.'));

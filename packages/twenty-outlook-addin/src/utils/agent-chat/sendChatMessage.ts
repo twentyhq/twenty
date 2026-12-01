@@ -12,11 +12,15 @@ export const sendChatMessage = async ({
   messageId: string;
   text: string;
   modelId: string;
-}) => {
-  await requestGraphql({
+}): Promise<{ queued: boolean; streamId: string | null }> => {
+  const data = await requestGraphql<{
+    sendChatMessage: { queued: boolean; streamId: string | null };
+  }>({
     session: await requireFreshSession(),
     endpoint: 'metadata',
     query: SEND_CHAT_MESSAGE_MUTATION,
     variables: { threadId, messageId, text, modelId },
   });
+
+  return data.sendChatMessage;
 };

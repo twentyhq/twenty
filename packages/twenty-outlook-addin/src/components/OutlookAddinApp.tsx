@@ -13,32 +13,32 @@ export const OutlookAddinApp = () => {
 
   return (
     <AddinTheme>
-      <IconsProvider>
-        <>
-          {sessionState.status === 'restoring' && (
-            <EmptyState
-              icon={<IconRefresh />}
-              title={i18n._('Loading')}
-              description={i18n._('Restoring your Twenty session…')}
-            />
-          )}
-          {(sessionState.status === 'signed-out' ||
-            sessionState.status === 'connecting') && (
-            <ConnectWorkspace
-              isConnecting={sessionState.status === 'connecting'}
-              errorMessage={
-                sessionState.status === 'signed-out'
-                  ? sessionState.errorMessage
-                  : null
-              }
-              onConnect={(workspaceUrl) => void connect(workspaceUrl)}
-            />
-          )}
-          {sessionState.status === 'signed-in' && (
+      <>
+        {sessionState.status === 'restoring' && (
+          <EmptyState
+            icon={<IconRefresh />}
+            title={i18n._('Loading')}
+            description={i18n._('Restoring your Twenty session…')}
+          />
+        )}
+        {(sessionState.status === 'signed-out' ||
+          sessionState.status === 'connecting') && (
+          <ConnectWorkspace
+            isConnecting={sessionState.status === 'connecting'}
+            errorMessage={
+              sessionState.status === 'signed-out'
+                ? sessionState.errorMessage
+                : null
+            }
+            onConnect={(workspaceUrl) => void connect(workspaceUrl)}
+          />
+        )}
+        {sessionState.status === 'signed-in' && (
+          <IconsProvider>
             <TaskPane workspace={sessionState.workspace} onSignOut={signOut} />
-          )}
-        </>
-      </IconsProvider>
+          </IconsProvider>
+        )}
+      </>
     </AddinTheme>
   );
 };

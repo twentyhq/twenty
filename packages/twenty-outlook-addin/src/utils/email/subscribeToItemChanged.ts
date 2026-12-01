@@ -1,6 +1,6 @@
 import { isDefined } from 'twenty-shared/utils';
 
-import { doNotTranslate } from '../../shared/utils/doNotTranslate';
+import { doNotTranslate } from 'twenty-shared/i18n';
 const listeners = new Set<() => void>();
 
 // Nothing in the pane depends on it to work, but a pinned pane would stop following the open email

@@ -3,7 +3,7 @@ import 'twenty-ui/style.css';
 
 import { OutlookAddinApp } from '../components/OutlookAddinApp';
 import '../shared/i18n';
-import { doNotTranslate } from '../shared/utils/doNotTranslate';
+import { doNotTranslate } from 'twenty-shared/i18n';
 import './style.css';
 import { isDefined } from 'twenty-shared/utils';
 

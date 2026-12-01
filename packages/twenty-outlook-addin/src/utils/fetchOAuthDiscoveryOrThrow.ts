@@ -1,17 +1,26 @@
 import { i18n } from '../shared/i18n';
 import { type OAuthDiscovery } from '../types/OAuthDiscovery';
+import { oauthDiscoverySchema } from '../validation-schemas/oauthDiscoverySchema';
 import { requestJson } from './requestJson';
 
 export const fetchOAuthDiscoveryOrThrow = async (
   issuer: string,
 ): Promise<OAuthDiscovery> => {
-  const discovery = await requestJson<OAuthDiscovery>(
-    `${issuer}/.well-known/oauth-authorization-server`,
+  const parsedDiscovery = oauthDiscoverySchema.safeParse(
+    await requestJson<unknown>(
+      `${issuer}/.well-known/oauth-authorization-server`,
+    ),
   );
 
-  if (discovery.issuer !== issuer) {
+  if (!parsedDiscovery.success) {
+    throw new Error(i18n._('Twenty returned an invalid OAuth configuration.'), {
+      cause: parsedDiscovery.error,
+    });
+  }
+
+  if (parsedDiscovery.data.issuer !== issuer) {
     throw new Error(i18n._('Twenty returned a different OAuth issuer.'));
   }
 
-  return discovery;
+  return parsedDiscovery.data;
 };

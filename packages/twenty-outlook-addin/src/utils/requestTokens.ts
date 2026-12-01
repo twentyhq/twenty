@@ -1,5 +1,6 @@
 import { type Session } from '../types/Session';
-import { type TokenResponse } from '../types/TokenResponse';
+import { i18n } from '../shared/i18n';
+import { tokenResponseSchema } from '../validation-schemas/tokenResponseSchema';
 import { requestJson } from './requestJson';
 
 export const requestTokens = async ({
@@ -13,10 +14,20 @@ export const requestTokens = async ({
   tokenEndpoint: string;
   parameters: Record<string, string>;
 }): Promise<Session> => {
-  const tokens = await requestJson<TokenResponse>(tokenEndpoint, {
-    method: 'POST',
-    body: new URLSearchParams({ ...parameters, client_id: clientId }),
-  });
+  const parsedTokens = tokenResponseSchema.safeParse(
+    await requestJson<unknown>(tokenEndpoint, {
+      method: 'POST',
+      body: new URLSearchParams({ ...parameters, client_id: clientId }),
+    }),
+  );
+
+  if (!parsedTokens.success) {
+    throw new Error(i18n._('Twenty returned an invalid sign-in response.'), {
+      cause: parsedTokens.error,
+    });
+  }
+
+  const tokens = parsedTokens.data;
 
   return {
     issuer,

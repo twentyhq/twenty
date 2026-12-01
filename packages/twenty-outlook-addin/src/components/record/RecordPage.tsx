@@ -10,6 +10,7 @@ import { type RecordSummary } from '../../types/RecordSummary';
 import { formatAddedDate } from '../../utils/formatAddedDate';
 import { fetchRecordDetails } from '../../utils/records/fetchRecordDetails';
 import { getRecordUrl } from '../../utils/records/getRecordUrl';
+import { LoadError } from '../LoadError';
 import { FieldIcon } from './FieldIcon';
 import { RecordAvatar } from './RecordAvatar';
 import { RecordChip } from './RecordChip';
@@ -41,9 +42,7 @@ export const RecordPage = ({
 
   if (details.status === 'failed') {
     return (
-      <p className="error-message record-page-status" role="alert">
-        {details.errorMessage}
-      </p>
+      <LoadError errorMessage={details.errorMessage} onRetry={details.retry} />
     );
   }
 
@@ -57,9 +56,12 @@ export const RecordPage = ({
         <div className="record-identifier-text">
           <h2>{summary.label}</h2>
           <span className="muted">
-            {!isDefined(createdAt)
-              ? summary.objectLabel
-              : `${summary.objectLabel} · ${formatAddedDate({ createdAt })}`}
+            {[
+              summary.objectLabel,
+              isDefined(createdAt) ? formatAddedDate({ createdAt }) : null,
+            ]
+              .filter(isDefined)
+              .join(' · ')}
           </span>
         </div>
       </header>

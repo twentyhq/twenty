@@ -38,7 +38,11 @@ export const ChatComposer = ({ isDisabled, onSend }: ChatComposerProps) => {
         value={text}
         onValueChange={setText}
         onKeyDown={(event) => {
-          if (event.key === 'Enter' && !event.shiftKey) {
+          if (
+            event.key === 'Enter' &&
+            !event.shiftKey &&
+            !event.nativeEvent.isComposing
+          ) {
             event.preventDefault();
             send();
           }

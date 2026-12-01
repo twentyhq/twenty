@@ -4,7 +4,7 @@ import { isDefined, isPlainObject, pascalCase } from 'twenty-shared/utils';
 import { GRAPHQL_NAME_PATTERN } from '../../constants/GRAPHQL_NAME_PATTERN';
 import { TARGET_RECORDS_PREVIEW_LIMIT } from '../../constants/TARGET_RECORDS_PREVIEW_LIMIT';
 import { i18n } from '../../shared/i18n';
-import { doNotTranslate } from '../../shared/utils/doNotTranslate';
+import { doNotTranslate } from 'twenty-shared/i18n';
 import { type ObjectMetadata } from '../../types/ObjectMetadata';
 import { type ProposalTarget } from '../../types/ProposalTarget';
 import { type ProposalTargetRecords } from '../../types/ProposalTargetRecords';
@@ -57,11 +57,11 @@ export const fetchProposalTargetRecords = async ({
     )
     .filter(isDefined);
 
-  return {
-    labels,
-    totalCount:
-      isPlainObject(connection) && typeof connection.totalCount === 'number'
-        ? connection.totalCount
-        : labels.length,
-  };
+  if (!isPlainObject(connection) || typeof connection.totalCount !== 'number') {
+    throw new Error(
+      i18n._('Twenty did not say how many records this affects.'),
+    );
+  }
+
+  return { labels, totalCount: connection.totalCount };
 };

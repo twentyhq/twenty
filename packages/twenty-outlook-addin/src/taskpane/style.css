@@ -297,6 +297,13 @@
   overflow-wrap: anywhere;
 }
 
+.approval-card-fields .approval-card-group dt {
+  grid-column: 1 / -1;
+  margin-top: var(--t-spacing-2);
+  color: var(--t-font-color-primary);
+  font-weight: var(--t-font-weight-medium);
+}
+
 .approval-card-fields dd[data-empty] {
   color: var(--t-font-color-tertiary);
   font-style: italic;
@@ -415,6 +422,12 @@
   justify-content: center;
   padding: var(--t-spacing-6) var(--t-spacing-4);
   text-align: center;
+}
+
+.load-error {
+  flex-direction: column;
+  align-items: center;
+  gap: var(--t-spacing-2);
 }
 
 .record-page {

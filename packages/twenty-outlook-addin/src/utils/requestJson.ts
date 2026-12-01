@@ -1,6 +1,7 @@
 import { isNonEmptyString } from '@sniptt/guards';
-import { isPlainObject } from 'twenty-shared/utils';
+import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
+import { REQUEST_TIMEOUT_MS } from '../constants/REQUEST_TIMEOUT_MS';
 import { TwentyRequestError } from '../errors/TwentyRequestError';
 import { i18n } from '../shared/i18n';
 
@@ -19,7 +20,11 @@ export const requestJson = async <TResponse>(
   let response: Response;
 
   try {
-    response = await fetch(url, init);
+    // A hung request would otherwise block every caller sharing it, such as the token refresh
+    response = await fetch(url, {
+      ...init,
+      signal: init?.signal ?? AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    });
   } catch {
     throw new TwentyRequestError({
       message: i18n._(
@@ -38,6 +43,13 @@ export const requestJson = async <TResponse>(
       }),
       status: response.status,
       oauthError: readOAuthError(body),
+    });
+  }
+
+  if (!isDefined(body)) {
+    throw new TwentyRequestError({
+      message: i18n._('Twenty returned an invalid response.'),
+      status: response.status,
     });
   }
 

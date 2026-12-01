@@ -1,6 +1,6 @@
 import { isDefined } from 'twenty-shared/utils';
 import { COMPOSITE_FIELD_SELECTIONS } from '../../constants/COMPOSITE_FIELD_SELECTIONS';
-import { doNotTranslate } from '../../shared/utils/doNotTranslate';
+import { doNotTranslate } from 'twenty-shared/i18n';
 import { type ObjectMetadata } from '../../types/ObjectMetadata';
 import { buildLabelSelection } from '../metadata/buildLabelSelection';
 import { findObjectMetadata } from './findObjectMetadata';
@@ -43,6 +43,19 @@ export const buildRecordSelection = ({
         return !isDefined(compositeSelection)
           ? field.name
           : `${field.name} ${compositeSelection}`;
+      }
+
+      const targetObjectMetadata = findObjectMetadata({
+        objectMetadataItems,
+        objectName: field.relation.targetObjectMetadata.nameSingular,
+      });
+
+      // mapRecordDetails drops lists of system records, so they are not fetched either
+      if (
+        field.relation.type === 'ONE_TO_MANY' &&
+        (targetObjectMetadata?.isSystem ?? true)
+      ) {
+        return null;
       }
 
       const relatedSelection = buildRelatedRecordSelection({

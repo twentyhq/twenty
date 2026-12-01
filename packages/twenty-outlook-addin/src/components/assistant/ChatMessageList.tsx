@@ -1,7 +1,7 @@
 import { type ExtendedUIMessage } from 'twenty-shared/ai';
 import { Loader } from 'twenty-ui/primitives/feedback';
 
-import { useScrollIntoViewOnChange } from '../../hooks/useScrollIntoViewOnChange';
+import { useFollowLatestContent } from '../../hooks/useFollowLatestContent';
 import { i18n } from '../../shared/i18n';
 import { type PendingToolCallResponse } from '../../types/PendingToolCallResponse';
 import { ChatAssistantMessage } from './ChatAssistantMessage';
@@ -27,10 +27,10 @@ export const ChatMessageList = ({
   isAnswerDisabled,
   onAnswer,
 }: ChatMessageListProps) => {
-  const endRef = useScrollIntoViewOnChange<HTMLDivElement>([
-    messages,
-    isWaitingForReply,
-  ]);
+  const endRef = useFollowLatestContent<HTMLDivElement>({
+    turnKey: `${messages.length}-${isWaitingForReply}`,
+    contentKey: messages,
+  });
 
   return (
     <div className="chat-message-list" aria-live="polite">

@@ -76,12 +76,12 @@ export const QuestionCard = ({
       return;
     }
 
-    onAnswer({
-      selectedOptionIndices: selectedIndices,
-      ...(isNonEmptyString(trimmedFreeText)
-        ? { freeText: trimmedFreeText }
-        : {}),
-    });
+    // Twenty answers the agent with the typed text alone when there is one, so only that is sent
+    onAnswer(
+      isNonEmptyString(trimmedFreeText)
+        ? { selectedOptionIndices: [], freeText: trimmedFreeText }
+        : { selectedOptionIndices: selectedIndices },
+    );
   };
 
   return (

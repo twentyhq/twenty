@@ -5,7 +5,7 @@ import { Field, Input } from 'twenty-ui/primitives/input';
 import { isDefined } from 'twenty-shared/utils';
 
 import { i18n } from '../shared/i18n';
-import { doNotTranslate } from '../shared/utils/doNotTranslate';
+import { doNotTranslate } from 'twenty-shared/i18n';
 
 type ConnectWorkspaceProps = {
   isConnecting: boolean;

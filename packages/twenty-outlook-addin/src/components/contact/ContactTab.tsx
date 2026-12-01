@@ -12,6 +12,7 @@ import { ContactMatchesView } from './ContactMatchesView';
 
 type ContactTabProps = {
   frontendUrl: string;
+  isAssistantBusy: boolean;
   onAskAssistant: (prompt: string) => void;
 };
 
@@ -22,6 +23,7 @@ type ContactViewProps = ContactTabProps & {
 const ContactView = ({
   contact,
   frontendUrl,
+  isAssistantBusy,
   onAskAssistant,
 }: ContactViewProps) => {
   const { currentPage, openPage, goBack } = usePageStack();
@@ -49,6 +51,7 @@ const ContactView = ({
           contact={contact}
           frontendUrl={frontendUrl}
           onOpenRecord={openRecord}
+          isAssistantBusy={isAssistantBusy}
           onAskAssistant={onAskAssistant}
         />
       </div>

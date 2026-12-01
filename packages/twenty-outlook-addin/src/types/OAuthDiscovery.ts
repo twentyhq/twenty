@@ -1,7 +1,5 @@
-export type OAuthDiscovery = {
-  issuer: string;
-  authorization_endpoint: string;
-  token_endpoint: string;
-  registration_endpoint: string;
-  authorization_response_iss_parameter_supported?: boolean;
-};
+import { type z } from 'zod';
+
+import { type oauthDiscoverySchema } from '../validation-schemas/oauthDiscoverySchema';
+
+export type OAuthDiscovery = z.infer<typeof oauthDiscoverySchema>;

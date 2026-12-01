@@ -14,7 +14,6 @@ export const fieldMetadata = (
   isSystem: false,
   isActive: true,
   options: null,
-  settings: null,
   relation: null,
   ...overrides,
 });
@@ -58,7 +57,6 @@ export const PERSON_METADATA: ObjectMetadata = {
       name: 'company',
       label: 'Company',
       type: FieldMetadataType.RELATION,
-      settings: { joinColumnName: 'companyId' },
       relation: {
         type: 'MANY_TO_ONE',
         targetObjectMetadata: { nameSingular: 'company' },

@@ -1,5 +1,8 @@
 import { isString } from '@sniptt/guards';
-import { getChatReferenceSegments } from 'twenty-shared/ai';
+import {
+  getChatReferenceSegments,
+  isAgentChatAssistantReference,
+} from 'twenty-shared/ai';
 
 import { getRecordUrl } from '../records/getRecordUrl';
 
@@ -21,12 +24,16 @@ export const replaceChatReferences = ({
 
       const label = escapeLinkText(segment.displayName);
 
-      return segment.kind === 'record'
-        ? `[${label}](${getRecordUrl({
-            frontendUrl,
-            objectName: segment.objectNameSingular,
-            recordId: segment.recordId,
-          })})`
-        : label;
+      if (segment.kind !== 'record' || isAgentChatAssistantReference(segment)) {
+        return label;
+      }
+
+      const recordUrl = getRecordUrl({
+        frontendUrl,
+        objectName: segment.objectNameSingular,
+        recordId: segment.recordId,
+      });
+
+      return `[${label}](${recordUrl})`;
     })
     .join('');

@@ -1,73 +1,40 @@
-import { isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
+import { isNonEmptyArray } from '@sniptt/guards';
+import { Fragment } from 'react';
 import { type ProposeToolCallToolResult } from 'twenty-shared/ai';
-import {
-  IconAlertTriangle,
-  IconCheck,
-  IconShield,
-  IconX,
-} from 'twenty-ui/icon';
+import { IconCheck, IconShield } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
 import { isDefined } from 'twenty-shared/utils';
 
 import { i18n } from '../../shared/i18n';
 import { formatTargetRecords } from '../../utils/agent-chat/formatTargetRecords';
+import { getAlternativeToolLabel } from '../../utils/agent-chat/getAlternativeToolLabel';
 import { useProposalTargetRecords } from '../../hooks/useProposalTargetRecords';
 import { useResolvedProposalFields } from '../../hooks/useResolvedProposalFields';
+import { ApprovalOutcome } from './ApprovalOutcome';
 
 type ToolCallApprovalCardProps = {
   result: ProposeToolCallToolResult;
   isAnswerDisabled: boolean;
-  onApprove: () => void;
+  onApprove: (toolName?: string) => void;
   onReject: () => void;
 };
 
-const getOutcome = (status: ProposeToolCallToolResult['status']) => {
-  switch (status) {
-    case 'approved':
-    case 'running':
-      return { icon: <IconCheck size={14} />, label: i18n._('Approved') };
-    case 'rejected':
-      return { icon: <IconX size={14} />, label: i18n._('Rejected') };
-    case 'failed':
-    case 'conflict':
-      return {
-        icon: <IconAlertTriangle size={14} />,
-        label: i18n._('Failed'),
-      };
-    case 'skipped':
-      return { icon: <IconX size={14} />, label: i18n._('Skipped') };
-    default:
-      return null;
-  }
-};
-
-export const ToolCallApprovalCard = ({
-  result,
+const PendingApprovalCard = ({
+  result: { proposal },
   isAnswerDisabled,
   onApprove,
   onReject,
 }: ToolCallApprovalCardProps) => {
-  const { proposal, status } = result;
-  const outcome = getOutcome(status);
   const { fields, errorMessage: fieldsErrorMessage } =
     useResolvedProposalFields(proposal);
   const targetRecords = useProposalTargetRecords(proposal);
+  const alternatives = (proposal.alternativeToolNames ?? []).flatMap(
+    (toolName) => {
+      const label = getAlternativeToolLabel(toolName);
 
-  if (isDefined(outcome)) {
-    return (
-      <div className="approval-outcome" data-status={status}>
-        <div className="approval-outcome-line">
-          {outcome.icon}
-          <span>
-            {outcome.label} · {proposal.toolLabel}
-          </span>
-        </div>
-        {isNonEmptyString(result.error) && (
-          <p className="approval-outcome-error">{result.error}</p>
-        )}
-      </div>
-    );
-  }
+      return isDefined(label) ? [{ toolName, label }] : [];
+    },
+  );
 
   return (
     <section className="approval-card" aria-label={proposal.toolLabel}>
@@ -94,11 +61,19 @@ export const ToolCallApprovalCard = ({
                 </dd>
               </div>
             )}
-            {fields.map(({ name, label, value, isEmpty }) => (
-              <div key={name}>
-                <dt>{label}</dt>
-                <dd data-empty={isEmpty || undefined}>{value}</dd>
-              </div>
+            {fields.map(({ key, groupLabel, label, value, isEmpty }, index) => (
+              <Fragment key={key}>
+                {isDefined(groupLabel) &&
+                  groupLabel !== fields[index - 1]?.groupLabel && (
+                    <div className="approval-card-group">
+                      <dt>{groupLabel}</dt>
+                    </div>
+                  )}
+                <div>
+                  <dt>{label}</dt>
+                  <dd data-empty={isEmpty || undefined}>{value}</dd>
+                </div>
+              </Fragment>
             ))}
           </dl>
         )}
@@ -119,13 +94,24 @@ export const ToolCallApprovalCard = ({
         >
           {i18n._('Reject')}
         </Button>
+        {alternatives.map(({ toolName, label }) => (
+          <Button
+            key={toolName}
+            variant="outline"
+            size="sm"
+            disabled={isAnswerDisabled}
+            onClick={() => onApprove(toolName)}
+          >
+            {label}
+          </Button>
+        ))}
         <Button
           variant="solid"
           color="accent"
           size="sm"
           startIcon={<IconCheck />}
           disabled={isAnswerDisabled}
-          onClick={onApprove}
+          onClick={() => onApprove()}
         >
           {i18n._('Approve')}
         </Button>
@@ -133,3 +119,10 @@ export const ToolCallApprovalCard = ({
     </section>
   );
 };
+
+export const ToolCallApprovalCard = (props: ToolCallApprovalCardProps) =>
+  props.result.status === 'pending' ? (
+    <PendingApprovalCard {...props} />
+  ) : (
+    <ApprovalOutcome result={props.result} />
+  );

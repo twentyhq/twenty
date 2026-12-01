@@ -42,6 +42,7 @@ export const useAgentChat = () => {
   const liveStreamRef = useRef<LiveMessageStream | null>(null);
   const contextEmailIdRef = useRef<string | null>(null);
   const refreshSequenceRef = useRef(0);
+  const chatGenerationRef = useRef(0);
 
   // Several events can each start a fetch; only the latest one may replace the conversation
   const refreshSavedMessages = useCallback(async () => {
@@ -82,12 +83,13 @@ export const useAgentChat = () => {
 
     try {
       await refreshSavedMessages();
+      setLiveMessage(null);
+      setPendingUserMessage(null);
     } catch (error) {
+      // The optimistic messages stay until a refresh can replace them
       setErrorMessage(getErrorMessage(error));
     }
 
-    setLiveMessage(null);
-    setPendingUserMessage(null);
     setStatus('idle');
   }, [refreshSavedMessages]);
 
@@ -216,6 +218,7 @@ export const useAgentChat = () => {
       }
 
       const messageId = crypto.randomUUID();
+      const chatGeneration = chatGenerationRef.current;
 
       setStatus('sending');
       setErrorMessage(null);
@@ -232,7 +235,7 @@ export const useAgentChat = () => {
         const isNewEmailContext =
           isDefined(openEmail) && openEmail.id !== contextEmailIdRef.current;
 
-        await sendChatMessage({
+        const { queued, streamId } = await sendChatMessage({
           threadId,
           messageId,
           modelId,
@@ -241,14 +244,27 @@ export const useAgentChat = () => {
             : trimmedText,
         });
 
-        if (isNewEmailContext) {
+        if (chatGeneration !== chatGenerationRef.current) {
+          return;
+        }
+
+        // Without a body the context is sent again next turn, giving Outlook another chance to read it
+        if (isNewEmailContext && isDefined(openEmail.bodyExcerpt)) {
           contextEmailIdRef.current = openEmail.id;
         }
 
-        setStatus((currentStatus) =>
-          currentStatus === 'sending' ? 'replying' : currentStatus,
-        );
+        setStatus((currentStatus) => {
+          if (currentStatus !== 'sending') {
+            return currentStatus;
+          }
+
+          return queued || isDefined(streamId) ? 'replying' : 'idle';
+        });
       } catch (error) {
+        if (chatGeneration !== chatGenerationRef.current) {
+          return;
+        }
+
         setErrorMessage(getErrorMessage(error));
         setPendingUserMessage(null);
         setStatus('idle');
@@ -302,6 +318,7 @@ export const useAgentChat = () => {
   );
 
   const startNewChat = useCallback(() => {
+    chatGenerationRef.current += 1;
     unsubscribeRef.current?.();
     unsubscribeRef.current = null;
     liveStreamRef.current?.close();

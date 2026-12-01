@@ -27,7 +27,9 @@ export const TaskPaneHeader = ({
       variant="ghost"
       size="md"
       aria-label={i18n._('Open in Twenty')}
-      onClick={() => window.open(workspace.frontendUrl, '_blank', 'noopener')}
+      onClick={() =>
+        window.open(workspace.frontendUrl, '_blank', 'noopener,noreferrer')
+      }
     >
       <IconExternalLink />
     </IconButton>
