@@ -79,31 +79,38 @@ export const leavePrivateMetadataOutOfFlatEntityMaps = <
     return { fromFlatEntityMaps, toFlatEntityMaps };
   }
 
-  const isPrivateOrHasPrivateParent = ([universalIdentifier, flatEntity]: [
+  const hasPrivateParent = ([, flatEntity]: [
     string,
     ProbedFlatEntity | undefined,
   ]): boolean =>
-    privateUniversalIdentifiers.has(universalIdentifier) ||
-    (isDefined(flatEntity) &&
-      privateParentRelations.some((relation) => {
-        const parentUniversalIdentifier =
-          flatEntity[relation.universalForeignKey];
+    isDefined(flatEntity) &&
+    privateParentRelations.some((relation) => {
+      const parentUniversalIdentifier =
+        flatEntity[relation.universalForeignKey];
 
-        return (
-          isNonEmptyString(parentUniversalIdentifier) &&
-          privateUniversalIdentifiersByMetadataName[relation.metadataName].has(
-            parentUniversalIdentifier,
-          )
-        );
-      }));
+      return (
+        isNonEmptyString(parentUniversalIdentifier) &&
+        privateUniversalIdentifiersByMetadataName[relation.metadataName].has(
+          parentUniversalIdentifier,
+        )
+      );
+    });
+
+  const ownedEntriesToLeaveOut = Object.entries(
+    fromFlatEntityMaps.byUniversalIdentifier,
+  ).filter(
+    ([universalIdentifier, flatEntity]) =>
+      privateUniversalIdentifiers.has(universalIdentifier) ||
+      hasPrivateParent([universalIdentifier, flatEntity]),
+  );
+  const manifestEntriesWithPrivateParent = Object.entries(
+    toFlatEntityMaps.byUniversalIdentifier,
+  ).filter(hasPrivateParent);
 
   const universalIdentifiersToLeaveOut = new Set(
-    [
-      ...Object.entries(fromFlatEntityMaps.byUniversalIdentifier),
-      ...Object.entries(toFlatEntityMaps.byUniversalIdentifier),
-    ]
-      .filter(isPrivateOrHasPrivateParent)
-      .map(([universalIdentifier]) => universalIdentifier),
+    [...ownedEntriesToLeaveOut, ...manifestEntriesWithPrivateParent].map(
+      ([universalIdentifier]) => universalIdentifier,
+    ),
   );
 
   if (universalIdentifiersToLeaveOut.size === 0) {

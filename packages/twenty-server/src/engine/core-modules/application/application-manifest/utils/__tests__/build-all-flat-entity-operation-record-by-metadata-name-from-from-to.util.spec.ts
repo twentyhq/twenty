@@ -855,6 +855,24 @@ describe('buildAllFlatEntityOperationRecordByMetadataNameFromFromTo', () => {
       expect(result).toEqual({});
     });
 
+    it('keeps a manifest view that reuses the identifier of a private view the app does not own', () => {
+      const result = buildOperationRecord({
+        toAllUniversalFlatEntityMaps: allFlatEntityMapsWith(withView(VIEW)),
+        existingAllFlatEntityMaps: allFlatEntityMapsWith(
+          withView({
+            ...PRIVATE_VIEW,
+            applicationId: 'another-application-id',
+            applicationUniversalIdentifier:
+              'another-application-universal-identifier',
+          }),
+        ),
+      });
+
+      expect(
+        result.view?.flatEntityToCreate?.[VIEW.universalIdentifier],
+      ).toBeDefined();
+    });
+
     it('does not delete a private workflow or update its versions', () => {
       const result = buildOperationRecord({
         fromAllFlatEntityMaps: allFlatEntityMapsWith(
