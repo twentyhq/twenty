@@ -1,22 +1,21 @@
 import { getNavigationDrawerModeTransitionDirection } from '@/navigation/utils/getNavigationDrawerModeTransitionDirection';
-import { NAVIGATION_DRAWER_TABS } from '@/ui/navigation/states/navigationDrawerTabs';
 
 describe('getNavigationDrawerModeTransitionDirection', () => {
-  it('slides in from the right when moving to a later mode', () => {
+  it('slides in from the right when moving to a later tab', () => {
     expect(
       getNavigationDrawerModeTransitionDirection({
-        previousNavigationDrawerMode: NAVIGATION_DRAWER_TABS.NAVIGATION_MENU,
-        nextNavigationDrawerMode: NAVIGATION_DRAWER_TABS.SETTINGS,
+        previousPosition: 0,
+        nextPosition: 2,
         textDirection: 'ltr',
       }),
     ).toBe(1);
   });
 
-  it('slides in from the left when moving to an earlier mode', () => {
+  it('slides in from the left when moving to an earlier tab', () => {
     expect(
       getNavigationDrawerModeTransitionDirection({
-        previousNavigationDrawerMode: NAVIGATION_DRAWER_TABS.SETTINGS,
-        nextNavigationDrawerMode: NAVIGATION_DRAWER_TABS.AI_CHAT_HISTORY,
+        previousPosition: 3,
+        nextPosition: 1,
         textDirection: 'ltr',
       }),
     ).toBe(-1);
@@ -25,8 +24,8 @@ describe('getNavigationDrawerModeTransitionDirection', () => {
   it('mirrors the slide when the switcher is laid out right to left', () => {
     expect(
       getNavigationDrawerModeTransitionDirection({
-        previousNavigationDrawerMode: NAVIGATION_DRAWER_TABS.NAVIGATION_MENU,
-        nextNavigationDrawerMode: NAVIGATION_DRAWER_TABS.SETTINGS,
+        previousPosition: 0,
+        nextPosition: 2,
         textDirection: 'rtl',
       }),
     ).toBe(-1);
