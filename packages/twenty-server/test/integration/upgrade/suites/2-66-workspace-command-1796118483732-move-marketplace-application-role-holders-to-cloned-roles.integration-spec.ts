@@ -47,6 +47,7 @@ const APPLICATION_UNIVERSAL_IDENTIFIER = uuidv4();
 const REQUESTED_ROLE_UNIVERSAL_IDENTIFIER = uuidv4();
 const AGENT_ROLE_UNIVERSAL_IDENTIFIER = uuidv4();
 const STANDALONE_ROLE_UNIVERSAL_IDENTIFIER = uuidv4();
+const UNHELD_STANDALONE_ROLE_UNIVERSAL_IDENTIFIER = uuidv4();
 const AGENT_UNIVERSAL_IDENTIFIER = uuidv4();
 const COMPANY = STANDARD_OBJECTS.company;
 const WORKSPACE_SCHEMA = getWorkspaceSchemaName(WORKSPACE_ID);
@@ -101,6 +102,13 @@ const buildManifest = ({
               },
             ]
           : []),
+        {
+          universalIdentifier: UNHELD_STANDALONE_ROLE_UNIVERSAL_IDENTIFIER,
+          label: 'Role backfill unheld standalone role',
+          canBeAssignedToUsers: false,
+          canBeAssignedToApiKeys: false,
+          canBeAssignedToAgents: true,
+        },
       ],
       agents: [
         {
@@ -743,6 +751,17 @@ describe('2-66 workspace commands - marketplace application roles (integration)'
       }
     });
 
+    it('leaves a standalone role nobody holds with the application', async () => {
+      expect(
+        await findRoleByUniversalIdentifier(
+          UNHELD_STANDALONE_ROLE_UNIVERSAL_IDENTIFIER,
+        ),
+      ).toMatchObject({
+        label: 'Role backfill unheld standalone role',
+        applicationId,
+      });
+    });
+
     it('hands the standalone role over to the custom app with its member and rule', async () => {
       const [standaloneRole] = await query<{
         id: string;
@@ -814,6 +833,21 @@ describe('2-66 workspace commands - marketplace application roles (integration)'
           workspaceId: WORKSPACE_ID,
         }),
       ).toEqual(grantBefore);
+    });
+
+    it('copies the record shares again when a run stopped after moving the holders', async () => {
+      const clone = await findCloneRole('Role backfill requested role');
+
+      await query(
+        `DELETE FROM ${WORKSPACE_SCHEMA}."recordShare" WHERE "sourceId" = $1 AND "principalId" = $2`,
+        [RECORD_SHARE_SOURCE_ID, clone.id],
+      );
+
+      await runCommands();
+
+      expect((await findSharePrincipalIds()).sort()).toEqual(
+        [clone.id, roleIds.requested].sort(),
+      );
     });
 
     it('changes nothing on a second run', async () => {
