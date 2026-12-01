@@ -1,5 +1,6 @@
 import { DEFAULT_VIEW_GROUP_LOAD_LIMIT } from 'twenty-shared/constants';
 import {
+  AggregateOperations,
   FieldMetadataType,
   PageLayoutTabLayoutMode,
   PageLayoutType,
@@ -64,6 +65,8 @@ const NAME_VIEW_FIELD_ID = '44444444-4444-4444-8444-444444444441';
 const AMOUNT_VIEW_FIELD_ID = '44444444-4444-4444-8444-444444444442';
 const STAGE_VIEW_FIELD_ID = '44444444-4444-4444-8444-444444444443';
 const CLOSE_DATE_VIEW_FIELD_ID = '44444444-4444-4444-8444-444444444444';
+const COMPANY_OWNER_VIEW_FIELD_ID = '44444444-4444-4444-8444-444444444445';
+const COMPANY_SCOPE_FILTER_ID = '44444444-4444-4444-8444-444444444446';
 
 const AMOUNT_VIEW_FILTER_ID = '55555555-5555-4555-8555-555555555551';
 const STAGE_VIEW_FILTER_ID = '55555555-5555-4555-8555-555555555552';
@@ -296,8 +299,18 @@ const buildFlatViewField = ({
   fieldMetadataId,
   position,
   label = null,
+  ...columnSettings
 }: Pick<FlatViewField, 'id' | 'fieldMetadataId' | 'position'> &
-  Partial<Pick<FlatViewField, 'label'>>): FlatViewField => ({
+  Partial<
+    Pick<
+      FlatViewField,
+      | 'label'
+      | 'aggregateOperation'
+      | 'relationTargetFieldMetadataId'
+      | 'relationScope'
+      | 'isCanonical'
+    >
+  >): FlatViewField => ({
   id,
   universalIdentifier: id,
   workspaceId: WORKSPACE_ID,
@@ -326,6 +339,7 @@ const buildFlatViewField = ({
   createdAt: NOW,
   updatedAt: NOW,
   deletedAt: null,
+  ...columnSettings,
 });
 
 const buildFlatViewFilter = ({
@@ -411,7 +425,7 @@ const buildFlatViewSort = ({
   updatedAt: NOW,
 });
 
-const visibleWidgetViewState: WidgetViewState = {
+const visibleWidgetViewState = {
   status: 'VISIBLE',
   snapshot: {
     flatView: widgetFlatView,
@@ -491,7 +505,7 @@ const visibleWidgetViewState: WidgetViewState = {
       }),
     ],
   },
-};
+} satisfies WidgetViewState;
 
 const flatEntityMaps: PageLayoutWidgetViewToolMaps = {
   flatPageLayoutWidgetMaps: createEmptyFlatEntityMaps(),
@@ -568,7 +582,10 @@ const buildOutput = ({
     flatEntityMaps,
   });
 
-const buildVisibleViewOutput = () =>
+const buildVisibleViewOutput = (
+  activeViewFields: FlatViewField[] = visibleWidgetViewState.snapshot
+    .activeViewFields,
+) =>
   buildOutput({
     flatWidget: buildFieldWidget({
       id: RELATED_OPPORTUNITIES_WIDGET_ID,
@@ -580,7 +597,10 @@ const buildVisibleViewOutput = () =>
         viewId: WIDGET_VIEW_ID,
       },
     }),
-    widgetViewState: visibleWidgetViewState,
+    widgetViewState: {
+      ...visibleWidgetViewState,
+      snapshot: { ...visibleWidgetViewState.snapshot, activeViewFields },
+    },
   });
 
 describe('buildPageLayoutWidgetToolOutput', () => {
@@ -601,6 +621,85 @@ describe('buildPageLayoutWidgetToolOutput', () => {
         'amount',
         'stage',
       ]);
+    });
+
+    it('reports column totals, and extra relation columns with their target field and scope', () => {
+      const { view } = buildVisibleViewOutput([
+        buildFlatViewField({
+          id: AMOUNT_VIEW_FIELD_ID,
+          fieldMetadataId: OPPORTUNITY_AMOUNT_FIELD_ID,
+          position: 0,
+          aggregateOperation: AggregateOperations.SUM,
+        }),
+        buildFlatViewField({
+          id: COMPANY_OWNER_VIEW_FIELD_ID,
+          fieldMetadataId: OPPORTUNITY_COMPANY_FIELD_ID,
+          position: 1,
+          isCanonical: false,
+          relationTargetFieldMetadataId: COMPANY_ACCOUNT_OWNER_FIELD_ID,
+          relationScope: {
+            filters: [
+              {
+                id: COMPANY_SCOPE_FILTER_ID,
+                fieldMetadataId: COMPANY_ACCOUNT_OWNER_FIELD_ID,
+                operand: ViewFilterOperand.IS_NOT_EMPTY,
+                value: '',
+              },
+            ],
+            filterGroups: [],
+            sorts: [
+              {
+                fieldMetadataId: COMPANY_ACCOUNT_OWNER_FIELD_ID,
+                direction: ViewSortDirection.ASC,
+              },
+            ],
+            limit: 1,
+          },
+        }),
+      ]);
+
+      expect(view?.fields).toEqual([
+        expect.objectContaining({
+          fieldName: 'amount',
+          aggregateOperation: AggregateOperations.SUM,
+          relationTargetFieldName: null,
+          relationScope: null,
+        }),
+        {
+          fieldName: 'company',
+          label: 'Company',
+          isVisible: true,
+          size: 180,
+          aggregateOperation: null,
+          relationTargetFieldName: 'accountOwner',
+          relationScope: {
+            filters: [
+              {
+                id: COMPANY_SCOPE_FILTER_ID,
+                fieldName: 'accountOwner',
+                operand: ViewFilterOperand.IS_NOT_EMPTY,
+                value: '',
+                subFieldName: null,
+                relationTargetFieldName: null,
+                filterGroupId: null,
+              },
+            ],
+            filterGroups: [],
+            sorts: [
+              {
+                fieldName: 'accountOwner',
+                direction: ViewSortDirection.ASC,
+                subFieldName: null,
+                relationTargetFieldName: null,
+              },
+            ],
+            limit: 1,
+            aggregateOperation: null,
+          },
+          extraColumnId: COMPANY_OWNER_VIEW_FIELD_ID,
+        },
+      ]);
+      expect(view?.fields[0]).not.toHaveProperty('extraColumnId');
     });
 
     it('prefers the view field label over the field label', () => {

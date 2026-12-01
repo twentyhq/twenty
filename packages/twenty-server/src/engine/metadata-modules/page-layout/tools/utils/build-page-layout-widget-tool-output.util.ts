@@ -1,4 +1,7 @@
-import { PageLayoutType } from 'twenty-shared/types';
+import {
+  PageLayoutType,
+  type ViewFieldRelationScope,
+} from 'twenty-shared/types';
 import {
   isCurrentRecordViewFilter,
   isDefined,
@@ -13,6 +16,7 @@ import { sortByPositionInViewFilterGroup } from 'src/engine/metadata-modules/fla
 import { resolveEffectiveFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity.util';
 import { type PageLayoutWidgetViewToolContext } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-widget-view-tool-context.type';
 import {
+  type PageLayoutWidgetToolColumnRelationScopeOutput,
   type PageLayoutWidgetToolOutput,
   type PageLayoutWidgetToolViewOutput,
   type PageLayoutWidgetToolWidgetOutput,
@@ -103,6 +107,54 @@ const buildWidgetOutput = (
   };
 };
 
+const buildColumnRelationScopeOutput = (
+  relationScope: ViewFieldRelationScope,
+  toFieldName: (fieldMetadataId: string | null | undefined) => string | null,
+): PageLayoutWidgetToolColumnRelationScopeOutput => ({
+  filters: relationScope.filters.flatMap((filter) => {
+    const fieldName = toFieldName(filter.fieldMetadataId);
+
+    return isDefined(fieldName)
+      ? [
+          {
+            id: filter.id,
+            fieldName,
+            operand: filter.operand,
+            value: filter.value,
+            subFieldName: filter.subFieldName ?? null,
+            relationTargetFieldName: toFieldName(
+              filter.relationTargetFieldMetadataId,
+            ),
+            filterGroupId: filter.filterGroupId ?? null,
+          },
+        ]
+      : [];
+  }),
+  filterGroups: relationScope.filterGroups.map((filterGroup) => ({
+    id: filterGroup.id,
+    logicalOperator: filterGroup.logicalOperator,
+    parentFilterGroupId: filterGroup.parentFilterGroupId ?? null,
+  })),
+  sorts: relationScope.sorts.flatMap((sort) => {
+    const fieldName = toFieldName(sort.fieldMetadataId);
+
+    return isDefined(fieldName)
+      ? [
+          {
+            fieldName,
+            direction: sort.direction,
+            subFieldName: sort.subFieldName ?? null,
+            relationTargetFieldName: toFieldName(
+              sort.relationTargetFieldMetadataId,
+            ),
+          },
+        ]
+      : [];
+  }),
+  limit: relationScope.limit ?? null,
+  aggregateOperation: relationScope.aggregateOperation ?? null,
+});
+
 const buildViewOutput = (
   snapshot: WidgetViewSnapshot,
   flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>,
@@ -138,7 +190,7 @@ const buildViewOutput = (
         flatEntityMaps: flatFieldMetadataMaps,
       });
 
-      if (!isDefined(storedFlatFieldMetadata) || !viewField.isCanonical) {
+      if (!isDefined(storedFlatFieldMetadata)) {
         return [];
       }
 
@@ -157,6 +209,17 @@ const buildViewOutput = (
           label: viewField.label ?? flatFieldMetadata.label,
           isVisible: viewField.isVisible,
           size: viewField.size,
+          aggregateOperation: viewField.aggregateOperation,
+          relationTargetFieldName: toFieldName(
+            viewField.relationTargetFieldMetadataId,
+          ),
+          relationScope: isDefined(viewField.relationScope)
+            ? buildColumnRelationScopeOutput(
+                viewField.relationScope,
+                toFieldName,
+              )
+            : null,
+          ...(!viewField.isCanonical && { extraColumnId: viewField.id }),
         },
       ];
     }),

@@ -31,12 +31,26 @@ export const computeWidgetViewFieldsUpsert = ({
   flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
 }): UpsertViewWidgetViewFieldInput[] => {
   const duplicateFieldName = findDuplicateValue(
-    fields.map(({ fieldName }) => fieldName),
+    fields
+      .filter(({ extraColumnId }) => !isDefined(extraColumnId))
+      .map(({ fieldName }) => fieldName),
   );
 
   if (isDefined(duplicateFieldName)) {
     throw buildInvalidViewDataException(
       `Field "${duplicateFieldName}" is listed twice in fields.`,
+    );
+  }
+
+  const listedExtraColumnIds = fields
+    .map(({ extraColumnId }) => extraColumnId)
+    .filter(isDefined);
+
+  const duplicateExtraColumnId = findDuplicateValue(listedExtraColumnIds);
+
+  if (isDefined(duplicateExtraColumnId)) {
+    throw buildInvalidViewDataException(
+      `Extra column "${duplicateExtraColumnId}" is listed twice in fields.`,
     );
   }
 
@@ -53,13 +67,39 @@ export const computeWidgetViewFieldsUpsert = ({
     (viewField) => viewField.isCanonical,
   );
 
+  const extraViewFields = snapshot.activeViewFields.filter(
+    (viewField) => !viewField.isCanonical,
+  );
+
   const listedDrafts = fields.map<WidgetViewFieldDraft>(
-    ({ fieldName, isVisible, size }, index) => {
+    ({ fieldName, isVisible, size, extraColumnId }, index) => {
       const flatFieldMetadata = resolveWidgetViewFieldByNameOrThrow({
         fieldName,
         flatObjectMetadata: snapshot.flatObjectMetadata,
         flatFieldMetadataMaps,
       });
+
+      if (isDefined(extraColumnId)) {
+        const extraViewField = extraViewFields.find(
+          (viewField) =>
+            viewField.id === extraColumnId &&
+            viewField.fieldMetadataId === flatFieldMetadata.id,
+        );
+
+        if (!isDefined(extraViewField)) {
+          throw buildInvalidViewDataException(
+            `Field "${fieldName}" has no extra column "${extraColumnId}" in this widget's view. Send extraColumnId only as get_page_layout_widget returns it; new extra columns are added by the user in Edit Layout.`,
+          );
+        }
+
+        return {
+          viewFieldId: extraViewField.id,
+          fieldMetadataId: flatFieldMetadata.id,
+          isVisible: isVisible ?? true,
+          position: index + 1,
+          ...(isDefined(size) && { size }),
+        };
+      }
 
       const existingViewField = canonicalViewFields.find(
         (viewField) => viewField.fieldMetadataId === flatFieldMetadata.id,
@@ -87,19 +127,24 @@ export const computeWidgetViewFieldsUpsert = ({
   );
 
   const listedFieldMetadataIds = new Set(
-    listedDrafts.map((draft) => draft.fieldMetadataId),
+    listedDrafts
+      .filter((_draft, index) => !isDefined(fields[index].extraColumnId))
+      .map((draft) => draft.fieldMetadataId),
   );
 
-  const hiddenDrafts = canonicalViewFields
-    .filter(
+  const hiddenDrafts = [
+    ...canonicalViewFields.filter(
       (viewField) => !listedFieldMetadataIds.has(viewField.fieldMetadataId),
-    )
-    .map<WidgetViewFieldDraft>((viewField, index) => ({
-      viewFieldId: viewField.id,
-      fieldMetadataId: viewField.fieldMetadataId,
-      isVisible: false,
-      position: listedDrafts.length + 1 + index,
-    }));
+    ),
+    ...extraViewFields.filter(
+      (viewField) => !listedExtraColumnIds.includes(viewField.id),
+    ),
+  ].map<WidgetViewFieldDraft>((viewField, index) => ({
+    viewFieldId: viewField.id,
+    fieldMetadataId: viewField.fieldMetadataId,
+    isVisible: false,
+    position: listedDrafts.length + 1 + index,
+  }));
 
   const drafts = [...listedDrafts, ...hiddenDrafts];
   const { labelIdentifierFieldMetadataId } = snapshot.flatObjectMetadata;

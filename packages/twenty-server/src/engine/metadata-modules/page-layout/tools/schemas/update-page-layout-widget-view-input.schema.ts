@@ -25,6 +25,13 @@ const widgetViewFieldInputSchema = z.object({
     .positive()
     .optional()
     .describe('Column width in px; omit to keep the current width'),
+  extraColumnId: z
+    .string()
+    .uuid()
+    .optional()
+    .describe(
+      'Keep as returned by get_page_layout_widget on an extra column; omit on regular fields',
+    ),
 });
 
 const widgetViewFilterInputSchema = z.object({
@@ -125,7 +132,7 @@ export const updatePageLayoutWidgetViewInputSchema = z
       .array(widgetViewFieldInputSchema)
       .optional()
       .describe(
-        'Complete field list in display order: send view.fields from get_page_layout_widget, reordered or with isVisible toggled. Fields left out are hidden (never deleted); to hide one field, send the whole list with isVisible:false on it. The record name field always stays first and visible. Omit to leave fields untouched',
+        'Complete field list in display order: send view.fields from get_page_layout_widget, reordered or with isVisible toggled. Fields and extra columns left out are hidden (never deleted); to hide one, send the whole list with isVisible:false on it. Column totals, relation targets and scopes are kept as they are, and new extra columns are added by the user in Edit Layout. The record name field always stays first and visible. Omit to leave fields untouched',
       ),
     filters: z
       .array(widgetViewFilterInputSchema)
