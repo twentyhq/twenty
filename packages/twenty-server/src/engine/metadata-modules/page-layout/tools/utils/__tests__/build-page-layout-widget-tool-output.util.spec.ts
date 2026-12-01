@@ -453,6 +453,7 @@ const visibleWidgetViewState = {
         position: 3,
       }),
     ],
+    inactiveViewFields: [],
     viewFilters: [
       buildFlatViewFilter({
         id: STAGE_VIEW_FILTER_ID,

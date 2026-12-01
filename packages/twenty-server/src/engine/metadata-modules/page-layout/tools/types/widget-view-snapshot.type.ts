@@ -9,6 +9,7 @@ export type WidgetViewSnapshot = {
   flatView: FlatView;
   flatObjectMetadata: FlatObjectMetadata;
   activeViewFields: FlatViewField[];
+  inactiveViewFields: FlatViewField[];
   viewFilters: FlatViewFilter[];
   viewFilterGroups: FlatViewFilterGroup[];
   viewSorts: FlatViewSort[];

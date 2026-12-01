@@ -201,6 +201,7 @@ const computeUpdate = ({
         fieldIds: opportunityFields.map(({ id }) => id),
       }),
       activeViewFields: [],
+      inactiveViewFields: [],
       viewFilters: [],
       viewFilterGroups: [],
       viewSorts: [],

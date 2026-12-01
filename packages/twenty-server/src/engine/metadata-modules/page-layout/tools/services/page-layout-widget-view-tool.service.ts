@@ -225,6 +225,7 @@ export class PageLayoutWidgetViewToolService {
       flatView,
       flatObjectMetadata,
       activeViewFields: viewFields.filter((viewField) => viewField.isActive),
+      inactiveViewFields: viewFields.filter((viewField) => !viewField.isActive),
       viewFilters: findManyFlatEntityByIdInFlatEntityMaps({
         flatEntityIds: flatView.viewFilterIds,
         flatEntityMaps: flatEntityMaps.flatViewFilterMaps,

@@ -21,7 +21,10 @@ import {
   WidgetType,
 } from 'twenty-shared/types';
 
-import { type PageLayoutWidgetToolOutput } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-widget-tool-output.type';
+import {
+  type PageLayoutWidgetToolOutput,
+  type PageLayoutWidgetToolViewOutput,
+} from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-widget-tool-output.type';
 import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget/enums/field-display-mode.enum';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 
@@ -84,6 +87,17 @@ const expectWidgetViewUpdateToFail = async ({
     error: expect.stringContaining(errorSubstring),
   });
 };
+
+const toFieldVisibility = ({
+  fieldName,
+  isVisible,
+}: Pick<
+  PageLayoutWidgetToolViewOutput['fields'][number],
+  'fieldName' | 'isVisible'
+>) => ({
+  fieldName,
+  isVisible,
+});
 
 describe('MCP page layout tools (integration)', () => {
   let pageLayoutId: string;
@@ -370,6 +384,45 @@ describe('MCP page layout tools (integration)', () => {
       message: 'Failed to execute upsert_complete_view',
       error: expect.stringContaining(relatedRecordsWidgetId),
     });
+  });
+
+  it('should hide one field when view.fields is sent back with isVisible toggled', async () => {
+    await updateWidgetView({
+      widgetId: relatedRecordsWidgetId,
+      fields: [
+        { fieldName: 'name' },
+        { fieldName: 'amount' },
+        { fieldName: 'closeDate', isVisible: false },
+        { fieldName: 'stage' },
+      ],
+    });
+
+    const { view } = await getWidget(relatedRecordsWidgetId);
+
+    jestExpectToBeDefined(view);
+    expect(view.fields.map(toFieldVisibility)).toEqual([
+      { fieldName: 'name', isVisible: true },
+      { fieldName: 'amount', isVisible: true },
+      { fieldName: 'closeDate', isVisible: false },
+      { fieldName: 'stage', isVisible: true },
+    ]);
+
+    await updateWidgetView({
+      widgetId: relatedRecordsWidgetId,
+      fields: view.fields.map((field) =>
+        field.fieldName === 'amount' ? { ...field, isVisible: false } : field,
+      ),
+    });
+
+    const { view: updatedView } = await getWidget(relatedRecordsWidgetId);
+
+    jestExpectToBeDefined(updatedView);
+    expect(updatedView.fields.map(toFieldVisibility)).toEqual([
+      { fieldName: 'name', isVisible: true },
+      { fieldName: 'amount', isVisible: false },
+      { fieldName: 'closeDate', isVisible: false },
+      { fieldName: 'stage', isVisible: true },
+    ]);
   });
 
   it('should refuse to edit a regular KANBAN view shown by a widget and leave it unchanged', async () => {
