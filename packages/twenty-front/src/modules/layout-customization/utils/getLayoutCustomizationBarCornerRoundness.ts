@@ -6,9 +6,6 @@ type GetLayoutCustomizationBarCornerRoundnessParams = {
   ramp: number;
 };
 
-const clampRoundness = (distance: number, ramp: number) =>
-  Math.min(Math.max(distance / ramp, 0), 1);
-
 export const getLayoutCustomizationBarCornerRoundness = ({
   offset,
   maxOffset,
@@ -17,21 +14,18 @@ export const getLayoutCustomizationBarCornerRoundness = ({
   LayoutCustomizationBarCorner,
   number
 > => {
+  const clampRoundness = (distance: number) =>
+    Math.min(Math.max(distance / ramp, 0), 1);
+
   const distanceToTop = offset.y;
   const distanceToBottom = maxOffset.y - offset.y;
   const distanceToLeft = offset.x;
   const distanceToRight = maxOffset.x - offset.x;
 
   return {
-    topLeft: clampRoundness(Math.min(distanceToTop, distanceToLeft), ramp),
-    topRight: clampRoundness(Math.min(distanceToTop, distanceToRight), ramp),
-    bottomRight: clampRoundness(
-      Math.min(distanceToBottom, distanceToRight),
-      ramp,
-    ),
-    bottomLeft: clampRoundness(
-      Math.min(distanceToBottom, distanceToLeft),
-      ramp,
-    ),
+    topLeft: clampRoundness(Math.min(distanceToTop, distanceToLeft)),
+    topRight: clampRoundness(Math.min(distanceToTop, distanceToRight)),
+    bottomRight: clampRoundness(Math.min(distanceToBottom, distanceToRight)),
+    bottomLeft: clampRoundness(Math.min(distanceToBottom, distanceToLeft)),
   };
 };

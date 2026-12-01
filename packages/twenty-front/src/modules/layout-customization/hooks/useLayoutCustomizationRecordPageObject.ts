@@ -16,13 +16,17 @@ export const useLayoutCustomizationRecordPageObject = () => {
   );
   const objectMetadataItems = useAtomStateValue(objectMetadataItemsSelector);
 
-  const recordPageLayoutObject =
-    isDefined(currentPageLayoutId) &&
-    persistedPageLayout?.type === PageLayoutType.RECORD_PAGE
-      ? objectMetadataItems.find(
-          (item) => item.id === persistedPageLayout.objectMetadataId,
-        )
-      : undefined;
+  if (
+    !isDefined(currentPageLayoutId) ||
+    persistedPageLayout?.type !== PageLayoutType.RECORD_PAGE
+  ) {
+    return { currentPageLayoutId, recordPageLayoutObject: undefined };
+  }
 
-  return { currentPageLayoutId, recordPageLayoutObject };
+  return {
+    currentPageLayoutId,
+    recordPageLayoutObject: objectMetadataItems.find(
+      (item) => item.id === persistedPageLayout.objectMetadataId,
+    ),
+  };
 };
