@@ -2,7 +2,7 @@ import { styled } from '@linaria/react';
 import { plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { Collapsible } from 'twenty-ui/primitives/layout';
 import { Text } from 'twenty-ui/primitives/typography';
@@ -34,6 +34,17 @@ const StyledHeaderRow = styled.div`
   column-gap: ${themeCssVariables.spacing[2]};
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
+`;
+
+const StyledTimeSlot = styled.span`
+  display: inline-flex;
+  flex-shrink: 0;
+  position: relative;
+  white-space: nowrap;
+
+  [data-thinking-duration] {
+    cursor: default;
+  }
 `;
 
 const StyledStepsContentContainer = styled.div`
@@ -101,6 +112,32 @@ export const ThinkingStepsDisplay = ({
   const hasAuthorHeader = isDefined(renderAuthorHeader);
   const isSummaryInHeader = hasAuthorHeader && !hasOtherThinkingGroups;
 
+  const renderTimestamp = (timestamp?: ReactNode) => (
+    <StyledTimeSlot>
+      <AnimatePresence initial={false} mode="popLayout">
+        {(isExpanded || isDefined(timestamp)) && (
+          <motion.span
+            key={isExpanded ? 'duration' : 'timestamp'}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: shouldReduceMotion ? 0 : 0.1 }}
+            data-thinking-duration={isExpanded || undefined}
+            data-hover-card-ignore={isExpanded || undefined}
+          >
+            {isExpanded ? (
+              <Text render={<span />} size="sm" color="secondary">
+                {durationLabel}
+              </Text>
+            ) : (
+              timestamp
+            )}
+          </motion.span>
+        )}
+      </AnimatePresence>
+    </StyledTimeSlot>
+  );
+
   return (
     <Collapsible.Root
       open={isExpanded}
@@ -111,7 +148,14 @@ export const ThinkingStepsDisplay = ({
         <div>
           {hasAuthorHeader && (
             <ThinkingStepsHeaderTrigger
-              renderAuthorHeader={renderAuthorHeader}
+              renderAuthorHeader={(options) =>
+                renderAuthorHeader({
+                  ...options,
+                  renderTimestamp: isDefined(durationLabel)
+                    ? renderTimestamp
+                    : undefined,
+                })
+              }
               isWorking={isWorking}
               workingLabelKey={workingLabelKey}
               workingLabel={workingLabel}
@@ -133,25 +177,7 @@ export const ThinkingStepsDisplay = ({
             />
           )}
         </div>
-        <AnimatePresence initial={false}>
-          {isExpanded && isDefined(durationLabel) && (
-            <Text
-              render={
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: shouldReduceMotion ? 0 : 0.1 }}
-                />
-              }
-              size="sm"
-              color="secondary"
-              data-hover-card-ignore
-            >
-              {durationLabel}
-            </Text>
-          )}
-        </AnimatePresence>
+        {!hasAuthorHeader && isDefined(durationLabel) && renderTimestamp()}
       </StyledHeaderRow>
 
       <Collapsible.Panel>

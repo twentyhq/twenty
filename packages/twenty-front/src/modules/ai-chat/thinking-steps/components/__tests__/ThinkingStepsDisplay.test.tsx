@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createStore, Provider as JotaiProvider } from 'jotai';
 import { ThemeProvider } from 'twenty-ui/theme';
@@ -285,17 +285,25 @@ describe('ThinkingStepsDisplay', () => {
       isLastMessageStreaming: false,
       workDurationMs: 4_000,
       parts: [createToolPart()],
-      renderAuthorHeader: () => 'Ada',
+      renderAuthorHeader: ({ renderTimestamp }) => (
+        <>Ada {renderTimestamp?.('2:51 PM') ?? '2:51 PM'}</>
+      ),
     });
 
-    const header = screen.getByRole('button', { name: 'Ada' });
+    const header = screen.getByRole('button', { name: 'Ada 2:51 PM' });
 
     expect(screen.queryByText('Thought for 4s')).toBeNull();
     await userEvent.click(header);
+    await waitFor(() => expect(header).toHaveTextContent('Thought for 4s'));
+    await waitFor(() => expect(header).not.toHaveTextContent('2:51 PM'));
     await userEvent.click(screen.getByText('Thought for 4s'));
 
     expect(header).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.queryByRole('button', { name: 'Thought for 4s' })).toBeNull();
+    await userEvent.click(header);
+    await waitFor(() => expect(header).toHaveTextContent('2:51 PM'));
+    await waitFor(() =>
+      expect(screen.queryByText('Thought for 4s')).toBeNull(),
+    );
   });
 
   it('should render rows, then reasoning content once its row is expanded', async () => {

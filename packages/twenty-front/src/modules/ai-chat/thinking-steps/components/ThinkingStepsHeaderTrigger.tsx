@@ -44,6 +44,14 @@ export const ThinkingStepsHeaderTrigger = ({
 }: ThinkingStepsHeaderTriggerProps) => (
   <Collapsible.Trigger
     nativeButton={false}
+    onClick={(event) => {
+      if (
+        event.target instanceof Element &&
+        event.target.closest('[data-thinking-duration]')
+      ) {
+        event.preventBaseUIHandler();
+      }
+    }}
     render={
       <StyledHeaderTrigger data-hover-card-ignore data-thinking-steps-trigger />
     }

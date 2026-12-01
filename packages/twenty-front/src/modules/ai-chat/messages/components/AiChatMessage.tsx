@@ -252,13 +252,18 @@ export const AiChatMessage = ({
   const renderAuthorHeader: RenderAiChatAuthorHeader = ({
     isWorking,
     status,
+    renderTimestamp,
   }) => (
     <AiChatMessageAuthorHeader
       messageId={messageId}
       role={aiChatMessage.role}
       metadata={aiChatMessage.metadata}
-      createdAt={isWorking || hasTimeInBubble ? undefined : createdAt}
-      status={status}
+      createdAt={
+        isWorking || hasTimeInBubble || isDefined(renderTimestamp)
+          ? undefined
+          : createdAt
+      }
+      status={renderTimestamp?.(<ChatMessageTime date={createdAt} />) ?? status}
       activity={activity}
     />
   );
