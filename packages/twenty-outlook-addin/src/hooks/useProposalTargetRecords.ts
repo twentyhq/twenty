@@ -22,13 +22,21 @@ export const useProposalTargetRecords = (proposal: ProposedToolCall) => {
         ? JSON.stringify({ objectName, target })
         : null,
     load: async () => {
+      const recordsCannotBeShownError = new Error(
+        i18n._('These records cannot be shown here.'),
+      );
+
+      if (!isDefined(objectName) || !isDefined(target)) {
+        throw recordsCannotBeShownError;
+      }
+
       const objectMetadata = findObjectMetadata({
         objectMetadataItems: await fetchObjectMetadata(),
-        objectName: objectName ?? '',
+        objectName,
       });
 
-      if (!isDefined(objectMetadata) || !isDefined(target)) {
-        throw new Error(i18n._('These records cannot be shown here.'));
+      if (!isDefined(objectMetadata)) {
+        throw recordsCannotBeShownError;
       }
 
       return fetchProposalTargetRecords({ objectMetadata, target });

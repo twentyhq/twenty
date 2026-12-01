@@ -3,7 +3,7 @@ import {
   FIND_COMPANIES_BY_DOMAIN_QUERY,
   FIND_PEOPLE_BY_EMAIL_QUERY,
 } from '../../constants/AGENT_CHAT_DOCUMENTS';
-import { isDefined } from 'twenty-shared/utils';
+import { escapeForIlike, isDefined } from 'twenty-shared/utils';
 import { type ContactMatches } from '../../types/ContactMatches';
 import { type ObjectMetadata } from '../../types/ObjectMetadata';
 import { type RecordSummary } from '../../types/RecordSummary';
@@ -11,7 +11,6 @@ import { fetchObjectMetadata } from '../metadata/fetchObjectMetadata';
 import { requestGraphql } from '../requestGraphql';
 import { requireFreshSession } from '../requireFreshSession';
 import { findObjectMetadata } from './findObjectMetadata';
-import { escapeLikePattern } from './escapeLikePattern';
 import { getCompanyDomain } from './getCompanyDomain';
 import { hasEmailAddress } from './hasEmailAddress';
 import { hasWebsiteDomain } from './hasWebsiteDomain';
@@ -55,7 +54,7 @@ export const findContactMatches = async (
   const objectMetadataItems = await fetchObjectMetadata();
   const domain = getCompanyDomain(emailAddress);
 
-  const escapedAddress = escapeLikePattern(emailAddress);
+  const escapedAddress = escapeForIlike(emailAddress);
   const people = await queryRecords({
     query: FIND_PEOPLE_BY_EMAIL_QUERY,
     connectionName: 'people',
@@ -87,7 +86,7 @@ export const findContactMatches = async (
     isMatch: (record) => hasWebsiteDomain({ record, domain }),
     filter: {
       domainName: {
-        primaryLinkUrl: { ilike: `%${escapeLikePattern(domain)}%` },
+        primaryLinkUrl: { ilike: `%${escapeForIlike(domain)}%` },
       },
     },
   });
