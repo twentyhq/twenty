@@ -105,6 +105,7 @@ export const SingleRecordPickerMenuItemsWithSearch = ({
               focusId={focusId}
               pickableMorphItems={pickableMorphItems}
               onMorphItemSelected={onMorphItemSelected}
+              isSearchLoading={loading}
               {...{
                 EmptyIcon,
                 emptyLabel,
@@ -128,6 +129,7 @@ export const SingleRecordPickerMenuItemsWithSearch = ({
               focusId={focusId}
               pickableMorphItems={pickableMorphItems}
               onMorphItemSelected={onMorphItemSelected}
+              isSearchLoading={loading}
               {...{
                 EmptyIcon,
                 emptyLabel,

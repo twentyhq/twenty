@@ -15,6 +15,7 @@ type SelectableListProps = {
   selectableListInstanceId: string;
   focusId: string;
   shouldPreselectFirstItem?: boolean;
+  itemIdToPreselect?: string;
 };
 
 export const SelectableList = ({
@@ -25,6 +26,7 @@ export const SelectableList = ({
   onSelect,
   focusId,
   shouldPreselectFirstItem = true,
+  itemIdToPreselect,
 }: SelectableListProps) => {
   const [nativeItemRefs] = useState(() => new Map<string, HTMLElement>());
 
@@ -61,6 +63,7 @@ export const SelectableList = ({
     selectableItemIdArray,
     selectableItemIdMatrix,
     shouldPreselectFirstItem,
+    itemIdToPreselect,
   });
 
   return (

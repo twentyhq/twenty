@@ -1,7 +1,7 @@
 import { ListItemButton } from 'twenty-ui/components/navigation';
 import { SelectOptionIcon } from '@/ui/input/components/SelectOptionIcon';
 import { isDefined } from 'twenty-shared/utils';
-import { isUndefined } from '@sniptt/guards';
+import { isNonEmptyString, isUndefined } from '@sniptt/guards';
 import { Key } from 'ts-key-enum';
 
 import { SelectableList } from '@/ui/layout/selectable-list/components/SelectableList';
@@ -12,6 +12,7 @@ import { RecordPickerLoadingSkeletonList } from '@/object-record/record-picker/c
 import { RecordPickerNoRecordFoundMenuItem } from '@/object-record/record-picker/components/RecordPickerNoRecordFoundMenuItem';
 import { SingleRecordPickerMenuItem } from '@/object-record/record-picker/single-record-picker/components/SingleRecordPickerMenuItem';
 import { SingleRecordPickerComponentInstanceContext } from '@/object-record/record-picker/single-record-picker/states/contexts/SingleRecordPickerComponentInstanceContext';
+import { singleRecordPickerSearchFilterComponentState } from '@/object-record/record-picker/single-record-picker/states/singleRecordPickerSearchFilterComponentState';
 import { singleRecordPickerSelectedIdComponentState } from '@/object-record/record-picker/single-record-picker/states/singleRecordPickerSelectedIdComponentState';
 import { singleRecordPickerShouldShowInitialLoadingComponentState } from '@/object-record/record-picker/single-record-picker/states/singleRecordPickerShouldShowInitialLoadingComponentState';
 import { singleRecordPickerShouldShowSkeletonComponentState } from '@/object-record/record-picker/single-record-picker/states/singleRecordPickerShouldShowSkeletonComponentState';
@@ -33,6 +34,7 @@ export type SingleRecordPickerMenuItemsProps = {
   onCancel?: () => void;
   onMorphItemSelected: (morphItem?: RecordPickerPickableMorphItem) => void;
   focusId: string;
+  isSearchLoading?: boolean;
 };
 
 export const SingleRecordPickerMenuItems = ({
@@ -42,6 +44,7 @@ export const SingleRecordPickerMenuItems = ({
   onCancel,
   onMorphItemSelected,
   focusId,
+  isSearchLoading = false,
 }: SingleRecordPickerMenuItemsProps) => {
   const recordPickerComponentInstanceId =
     useAvailableComponentInstanceIdOrThrow(
@@ -90,6 +93,17 @@ export const SingleRecordPickerMenuItems = ({
     (morphItem) => morphItem.isMatchingSearchFilter,
   );
 
+  const singleRecordPickerSearchFilter = useAtomComponentStateValue(
+    singleRecordPickerSearchFilterComponentState,
+  );
+
+  const firstMatchingRecordId = itemsMatchingSearchFilter[0]?.recordId;
+
+  const shouldPreselectFirstMatch =
+    isNonEmptyString(singleRecordPickerSearchFilter) &&
+    !isSearchLoading &&
+    isDefined(firstMatchingRecordId);
+
   const searchHasNoResults = itemsMatchingSearchFilter.length === 0;
 
   const shouldShowInitialLoading =
@@ -100,8 +114,12 @@ export const SingleRecordPickerMenuItems = ({
       selectableListInstanceId={selectableListComponentInstanceId}
       selectableItemIdArray={selectableItemIds}
       focusId={focusId}
-      // The empty option leads, so preselecting it would make Enter detach the relation.
-      shouldPreselectFirstItem={!isDefined(emptyLabel)}
+      shouldPreselectFirstItem={
+        !isDefined(emptyLabel) || shouldPreselectFirstMatch
+      }
+      itemIdToPreselect={
+        isDefined(emptyLabel) ? firstMatchingRecordId : undefined
+      }
     >
       {emptyLabel && (
         <SelectableListItem

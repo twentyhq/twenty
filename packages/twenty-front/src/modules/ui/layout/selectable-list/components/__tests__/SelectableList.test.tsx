@@ -50,10 +50,12 @@ const TestItem = ({
 const TestMenu = ({
   onEnter,
   preselect,
+  itemIdToPreselect,
   onAction,
 }: {
   onEnter: (label: string) => void;
   preselect?: boolean;
+  itemIdToPreselect?: string;
   onAction?: (label: string) => void;
 }) => {
   const [search, setSearch] = useState('');
@@ -66,6 +68,7 @@ const TestMenu = ({
       focusId={FOCUS_ID}
       selectableItemIdArray={items}
       shouldPreselectFirstItem={preselect}
+      itemIdToPreselect={itemIdToPreselect}
     >
       <input
         aria-label="Search"
@@ -87,9 +90,11 @@ const TestMenu = ({
 
 const renderMenu = ({
   preselect,
+  itemIdToPreselect,
   onAction,
 }: {
   preselect?: boolean;
+  itemIdToPreselect?: string;
   onAction?: (label: string) => void;
 } = {}) => {
   const store = createStore();
@@ -110,7 +115,12 @@ const renderMenu = ({
   const renderResult = render(
     <StrictMode>
       <Provider store={store}>
-        <TestMenu onEnter={onEnter} preselect={preselect} onAction={onAction} />
+        <TestMenu
+          onEnter={onEnter}
+          preselect={preselect}
+          itemIdToPreselect={itemIdToPreselect}
+          onAction={onAction}
+        />
       </Provider>
     </StrictMode>,
   );
@@ -198,5 +208,14 @@ describe('SelectableList preselection', () => {
     expect(onEnter).not.toHaveBeenCalled();
     await user.keyboard('{ArrowDown}{Enter}');
     expect(onEnter).toHaveBeenCalledWith('Alpha');
+  });
+
+  it('preselects itemIdToPreselect instead of the first item', async () => {
+    const { user, onEnter } = renderMenu({ itemIdToPreselect: 'Beta' });
+    expect(
+      screen.getByRole('button', { name: 'Beta', pressed: true }),
+    ).toBeInTheDocument();
+    await user.keyboard('{Enter}');
+    expect(onEnter).toHaveBeenCalledWith('Beta');
   });
 });

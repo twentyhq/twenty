@@ -14,6 +14,7 @@ type UseSyncSelectableListItemsParams = {
   selectableItemIdArray?: string[];
   selectableItemIdMatrix?: string[][];
   shouldPreselectFirstItem: boolean;
+  itemIdToPreselect?: string;
 };
 
 export const useSyncSelectableListItems = ({
@@ -21,6 +22,7 @@ export const useSyncSelectableListItems = ({
   selectableItemIdArray,
   selectableItemIdMatrix,
   shouldPreselectFirstItem,
+  itemIdToPreselect,
 }: UseSyncSelectableListItemsParams) => {
   const store = useStore();
 
@@ -56,7 +58,7 @@ export const useSyncSelectableListItems = ({
 
     const itemIds =
       selectableItemIdArray ?? selectableItemIdMatrix?.flat() ?? [];
-    const firstItemId = itemIds[0];
+    const firstItemId = itemIdToPreselect ?? itemIds[0];
 
     if (!isDefined(firstItemId)) {
       resetSelectedItem();
@@ -78,6 +80,7 @@ export const useSyncSelectableListItems = ({
     selectableListInstanceId,
     setSelectableItemIds,
     shouldPreselectFirstItem,
+    itemIdToPreselect,
     resetSelectedItem,
     setSelectedItemId,
     store,
