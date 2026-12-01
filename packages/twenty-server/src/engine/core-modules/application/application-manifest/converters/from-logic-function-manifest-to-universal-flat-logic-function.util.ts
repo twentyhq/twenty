@@ -34,15 +34,8 @@ const resolveExecutionMode = ({
     universalIdentifier: logicFunctionManifest.universalIdentifier,
   });
 
+  // Fixed at creation: a Lambda holding a prebuilt bundle must only run PREBUILT.
   if (isDefined(existingFlatLogicFunction)) {
-    if (
-      existingFlatLogicFunction.executionMode ===
-        LogicFunctionExecutionMode.PREBUILT &&
-      !isNonEmptyString(logicFunctionManifest.builtHandlerChecksum)
-    ) {
-      return LogicFunctionExecutionMode.LIVE;
-    }
-
     return existingFlatLogicFunction.executionMode;
   }
 
