@@ -18,6 +18,7 @@ import { singleRecordPickerShouldShowInitialLoadingComponentState } from '@/obje
 import { singleRecordPickerShouldShowSkeletonComponentState } from '@/object-record/record-picker/single-record-picker/states/singleRecordPickerShouldShowSkeletonComponentState';
 import { getSingleRecordPickerSelectableListId } from '@/object-record/record-picker/single-record-picker/utils/getSingleRecordPickerSelectableListId';
 import { type RecordPickerPickableMorphItem } from '@/object-record/record-picker/types/RecordPickerPickableMorphItem';
+import { type SelectableListPreselection } from '@/ui/layout/selectable-list/types/SelectableListPreselection';
 import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
 import { isSelectedItemIdComponentFamilyState } from '@/ui/layout/selectable-list/states/isSelectedItemIdComponentFamilyState';
 import { useHotkeysOnFocusedElement } from '@/ui/utilities/hotkey/hooks/useHotkeysOnFocusedElement';
@@ -99,10 +100,13 @@ export const SingleRecordPickerMenuItems = ({
 
   const firstMatchingRecordId = itemsMatchingSearchFilter[0]?.recordId;
 
-  const shouldPreselectFirstMatch =
-    isNonEmptyString(singleRecordPickerSearchFilter) &&
-    !isSearchLoading &&
-    isDefined(firstMatchingRecordId);
+  const preselection: SelectableListPreselection = !isDefined(emptyLabel)
+    ? 'first-item'
+    : isNonEmptyString(singleRecordPickerSearchFilter) &&
+        !isSearchLoading &&
+        isDefined(firstMatchingRecordId)
+      ? { itemId: firstMatchingRecordId }
+      : 'none';
 
   const searchHasNoResults = itemsMatchingSearchFilter.length === 0;
 
@@ -114,12 +118,7 @@ export const SingleRecordPickerMenuItems = ({
       selectableListInstanceId={selectableListComponentInstanceId}
       selectableItemIdArray={selectableItemIds}
       focusId={focusId}
-      shouldPreselectFirstItem={
-        !isDefined(emptyLabel) || shouldPreselectFirstMatch
-      }
-      itemIdToPreselect={
-        isDefined(emptyLabel) ? firstMatchingRecordId : undefined
-      }
+      preselection={preselection}
     >
       {emptyLabel && (
         <SelectableListItem

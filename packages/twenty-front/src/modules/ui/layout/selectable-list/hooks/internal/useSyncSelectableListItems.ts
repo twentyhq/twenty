@@ -1,8 +1,10 @@
+import { isObject } from '@sniptt/guards';
 import { useStore } from 'jotai';
 import { useEffect } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 
+import { type SelectableListPreselection } from '@/ui/layout/selectable-list/types/SelectableListPreselection';
 import { useSelectableList } from '@/ui/layout/selectable-list/hooks/useSelectableList';
 import { selectableItemIdsComponentState } from '@/ui/layout/selectable-list/states/selectableItemIdsComponentState';
 import { selectedItemIdComponentState } from '@/ui/layout/selectable-list/states/selectedItemIdComponentState';
@@ -13,18 +15,21 @@ type UseSyncSelectableListItemsParams = {
   selectableListInstanceId: string;
   selectableItemIdArray?: string[];
   selectableItemIdMatrix?: string[][];
-  shouldPreselectFirstItem: boolean;
-  itemIdToPreselect?: string;
+  preselection: SelectableListPreselection;
 };
 
 export const useSyncSelectableListItems = ({
   selectableListInstanceId,
   selectableItemIdArray,
   selectableItemIdMatrix,
-  shouldPreselectFirstItem,
-  itemIdToPreselect,
+  preselection,
 }: UseSyncSelectableListItemsParams) => {
   const store = useStore();
+
+  const isPreselectionEnabled = preselection !== 'none';
+  const itemIdToPreselect = isObject(preselection)
+    ? preselection.itemId
+    : undefined;
 
   const { resetSelectedItem, setSelectedItemId } = useSelectableList(
     selectableListInstanceId,
@@ -52,7 +57,7 @@ export const useSyncSelectableListItems = ({
       setSelectableItemIds(arrayToChunks(selectableItemIdArray, 1));
     }
 
-    if (shouldPreselectFirstItem !== true) {
+    if (!isPreselectionEnabled) {
       return;
     }
 
@@ -79,7 +84,7 @@ export const useSyncSelectableListItems = ({
     selectableItemIdMatrix,
     selectableListInstanceId,
     setSelectableItemIds,
-    shouldPreselectFirstItem,
+    isPreselectionEnabled,
     itemIdToPreselect,
     resetSelectedItem,
     setSelectedItemId,
@@ -88,10 +93,10 @@ export const useSyncSelectableListItems = ({
 
   useEffect(
     () => () => {
-      if (shouldPreselectFirstItem) {
+      if (isPreselectionEnabled) {
         resetSelectedItem();
       }
     },
-    [resetSelectedItem, shouldPreselectFirstItem],
+    [resetSelectedItem, isPreselectionEnabled],
   );
 };
