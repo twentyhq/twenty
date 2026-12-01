@@ -18,6 +18,7 @@ export type BuildSystemPromptArguments = {
   workspaceInstructions?: string;
   userContext?: UserContext;
   threadMembers?: AgentChatThreadMember[];
+  canMentionThreadMembers?: boolean;
   userWorkspaceId: string;
   workspaceId: string;
   isWorkspaceSetupThread?: boolean;

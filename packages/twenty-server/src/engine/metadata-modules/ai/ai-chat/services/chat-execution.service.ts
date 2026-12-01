@@ -277,6 +277,9 @@ export class ChatExecutionService {
               workspace.aiAdditionalInstructions ?? undefined,
             userContext,
             threadMembers,
+            canMentionThreadMembers:
+              thread.conversationType !==
+              AgentChatThreadConversationType.DIRECT_MESSAGE,
             userWorkspaceId,
             workspaceId: workspace.id,
             isWorkspaceSetupThread,

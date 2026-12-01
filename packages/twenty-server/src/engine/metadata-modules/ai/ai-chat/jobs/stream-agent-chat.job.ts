@@ -15,6 +15,7 @@ import { Repository } from 'typeorm';
 import { type MessageQueueJobContext } from 'src/engine/core-modules/message-queue/interfaces/message-queue-job.interface';
 
 import { buildActorMetadataFromAuthContext } from 'src/engine/core-modules/actor/utils/build-actor-metadata-from-auth-context.util';
+import { ExceptionHandlerService } from 'src/engine/core-modules/exception-handler/exception-handler.service';
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { Process } from 'src/engine/core-modules/message-queue/decorators/process.decorator';
 import { Processor } from 'src/engine/core-modules/message-queue/decorators/processor.decorator';
@@ -77,6 +78,7 @@ export class StreamAgentChatJob {
     private readonly workspaceAiDataPolicyService: WorkspaceAiDataPolicyService,
     private readonly featureFlagService: FeatureFlagService,
     private readonly inboxDeliveryService: AgentChatInboxDeliveryService,
+    private readonly exceptionHandlerService: ExceptionHandlerService,
   ) {}
 
   @Process(STREAM_AGENT_CHAT_JOB_NAME)
@@ -343,9 +345,13 @@ export class StreamAgentChatJob {
               reason: AgentChatInboxDeliveryReason.MENTION,
             })
             .catch((error: unknown) =>
-              this.logger.warn(
-                `Could not deliver the mentions of reply ${streamed.assistantMessageId}: ${formatErrorWithCause(error)}`,
-              ),
+              this.exceptionHandlerService.captureExceptions([error], {
+                workspace: { id: data.workspaceId },
+                additionalData: {
+                  threadId: data.threadId,
+                  assistantMessageId: streamed.assistantMessageId,
+                },
+              }),
             );
         }
 

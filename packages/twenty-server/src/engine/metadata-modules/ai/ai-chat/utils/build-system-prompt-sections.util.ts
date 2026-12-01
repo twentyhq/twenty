@@ -28,6 +28,7 @@ export const buildSystemPromptSections = ({
   workspaceInstructions,
   userContext,
   threadMembers,
+  canMentionThreadMembers = false,
   userWorkspaceId,
   workspaceId,
   isWorkspaceSetupThread = false,
@@ -104,7 +105,10 @@ export const buildSystemPromptSections = ({
     isDefined(threadMembers) &&
       threadMembers.length > 1 && {
         title: 'Thread Members',
-        content: buildThreadMembersSection(threadMembers),
+        content: buildThreadMembersSection({
+          members: threadMembers,
+          canMention: canMentionThreadMembers,
+        }),
       },
   ];
 
