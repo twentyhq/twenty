@@ -5,7 +5,7 @@ import { type RecordAccessGroupPlanObjectStep } from 'src/engine/permissions/int
 import { type AccessGroupWithoutCompactId } from 'src/engine/permissions/internal/access-group/types/access-group-without-compact-id.type';
 import { type AccessGroup } from 'src/engine/permissions/internal/access-group/types/access-group.type';
 import { type RecordAccessGroupComputationMetadataMaps } from 'src/engine/permissions/internal/access-group/types/record-access-group-computation-metadata-maps.type';
-import { isObjectUsingRecordAccessGroups } from 'src/engine/permissions/internal/access-group/utils/is-object-using-record-access-groups.util';
+import { isObjectRestrictedByRecordAccessGroups } from 'src/engine/permissions/internal/access-group/utils/is-object-restricted-by-record-access-groups.util';
 import { planRecordAccessGroupComputes } from 'src/engine/permissions/internal/access-group/utils/plan-record-access-group-computes.util';
 import { findAccessGroupValueLookups } from 'src/engine/permissions/internal/access-group/value-lookup/utils/find-access-group-value-lookups.util';
 import { isAccessGroupSyncIncremental } from 'src/engine/permissions/internal/access-group/value-lookup/utils/is-access-group-sync-incremental.util';
@@ -34,13 +34,16 @@ export const buildRuleChangePlanSteps = ({
   RecordAccessGroupPlanObjectStep,
   'objectMetadataId' | 'accessGroupIdChanges'
 >[] => {
-  const isUsingRecordAccessGroups = (objectMetadataId: string) =>
-    isObjectUsingRecordAccessGroups({ ...metadataMaps, objectMetadataId });
+  const isRestrictedByRecordAccessGroups = (objectMetadataId: string) =>
+    isObjectRestrictedByRecordAccessGroups({
+      ...metadataMaps,
+      objectMetadataId,
+    });
   const planObjects = (objectMetadataIds: string[]) =>
     planRecordAccessGroupComputes({
       objectMetadataIds,
       resolvedRelatedRecordPaths: metadataMaps.resolvedRelatedRecordPaths,
-      isObjectUsingRecordAccessGroups: isUsingRecordAccessGroups,
+      isObjectRestrictedByRecordAccessGroups: isRestrictedByRecordAccessGroups,
     });
   const filterAccessGroupsOfObject = <
     TAccessGroup extends Pick<AccessGroup, 'objectMetadataId'>,
@@ -59,7 +62,7 @@ export const buildRuleChangePlanSteps = ({
     ...accessGroupsToInsert,
     ...staleAccessGroups,
   ].filter(({ objectMetadataId }) =>
-    isUsingRecordAccessGroups(objectMetadataId),
+    isRestrictedByRecordAccessGroups(objectMetadataId),
   );
   const changedObjectMetadataIds = [
     ...new Set(
@@ -87,7 +90,7 @@ export const buildRuleChangePlanSteps = ({
         !incrementalObjectMetadataIds.includes(objectMetadataId),
     ),
     ...relatedRecordPathTargetObjectMetadataIds.filter(
-      isUsingRecordAccessGroups,
+      isRestrictedByRecordAccessGroups,
     ),
   ]);
   const fullObjectMetadataIdSet = new Set(fullObjectMetadataIds);

@@ -24,7 +24,7 @@ import { RecordAccessGroupRepository } from 'src/engine/permissions/internal/rec
 import { type RecordPermissionTransactionScope } from 'src/engine/permissions/types/record-permission-transaction-scope.type';
 import { AccessGroupReadRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/access-group-read.repository';
 import { AccessGroupRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/access-group.repository';
-import { isObjectUsingRecordAccessGroups } from 'src/engine/permissions/internal/access-group/utils/is-object-using-record-access-groups.util';
+import { isObjectRestrictedByRecordAccessGroups } from 'src/engine/permissions/internal/access-group/utils/is-object-restricted-by-record-access-groups.util';
 import { findRelatedRecordPathsFeedingAccessGroups } from 'src/engine/permissions/internal/access-group/utils/find-related-record-paths-feeding-access-groups.util';
 import { RecordAccessGroupMetadataMapsService } from 'src/engine/permissions/internal/access-group/services/record-access-group-metadata-maps.service';
 import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
@@ -112,7 +112,10 @@ export class RecordAccessGroupComputationService {
       );
 
     if (
-      !isObjectUsingRecordAccessGroups({ ...metadataMaps, objectMetadataId })
+      !isObjectRestrictedByRecordAccessGroups({
+        ...metadataMaps,
+        objectMetadataId,
+      })
     ) {
       return undefined;
     }
@@ -198,7 +201,10 @@ export class RecordAccessGroupComputationService {
       await this.recordAccessGroupMetadataMapsService.find(workspaceId);
 
     if (
-      !isObjectUsingRecordAccessGroups({ ...metadataMaps, objectMetadataId })
+      !isObjectRestrictedByRecordAccessGroups({
+        ...metadataMaps,
+        objectMetadataId,
+      })
     ) {
       return { changedRecordIds: [], lockedRecordIds: [] };
     }
@@ -297,14 +303,14 @@ export class RecordAccessGroupComputationService {
     };
   }
 
-  async isObjectUsingRecordAccessGroups({
+  async isObjectRestrictedByRecordAccessGroups({
     workspaceId,
     objectMetadataId,
   }: {
     workspaceId: string;
     objectMetadataId: string;
   }): Promise<boolean> {
-    return isObjectUsingRecordAccessGroups({
+    return isObjectRestrictedByRecordAccessGroups({
       ...(await this.recordAccessGroupMetadataMapsService.find(workspaceId)),
       objectMetadataId,
     });

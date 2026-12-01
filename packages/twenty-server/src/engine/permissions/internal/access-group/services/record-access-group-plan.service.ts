@@ -16,7 +16,7 @@ import { type RecordAccessGroupPlanStep } from 'src/engine/permissions/internal/
 import { type AccessGroupPropagationProgress } from 'src/engine/permissions/internal/access-group/types/access-group-propagation-progress.type';
 import { type RecordAccessGroupPlanObjectStep } from 'src/engine/permissions/internal/access-group/types/record-access-group-plan-object-step.type';
 import { type RecordAccessGroupPlanRecordStep } from 'src/engine/permissions/internal/access-group/types/record-access-group-plan-record-step.type';
-import { isObjectUsingRecordAccessGroups } from 'src/engine/permissions/internal/access-group/utils/is-object-using-record-access-groups.util';
+import { isObjectRestrictedByRecordAccessGroups } from 'src/engine/permissions/internal/access-group/utils/is-object-restricted-by-record-access-groups.util';
 import { buildRecordPlanSteps } from 'src/engine/permissions/internal/access-group/utils/build-record-plan-steps.util';
 import { computeAccessGroupPropagationRecordCounts } from 'src/engine/permissions/internal/access-group/utils/compute-access-group-propagation-record-counts.util';
 import { areRecordAccessGroupComputesAlreadyPlanned } from 'src/engine/permissions/internal/access-group/utils/are-record-access-group-computes-already-planned.util';
@@ -53,7 +53,7 @@ export class RecordAccessGroupPlanService {
     workspaceId: string;
     objectMetadataId: string;
   }): Promise<boolean> {
-    return this.recordAccessGroupComputationService.isObjectUsingRecordAccessGroups(
+    return this.recordAccessGroupComputationService.isObjectRestrictedByRecordAccessGroups(
       { workspaceId, objectMetadataId },
     );
   }
@@ -91,7 +91,7 @@ export class RecordAccessGroupPlanService {
     if (
       isRecomputingWrittenRecords &&
       writtenRecordIds.length <= MAX_RECORDS_RECOMPUTED_IN_WRITE &&
-      (await this.recordAccessGroupComputationService.isObjectUsingRecordAccessGroups(
+      (await this.recordAccessGroupComputationService.isObjectRestrictedByRecordAccessGroups(
         { workspaceId, objectMetadataId },
       ))
     ) {
@@ -315,7 +315,10 @@ export class RecordAccessGroupPlanService {
       await this.recordAccessGroupMetadataMapsService.find(workspaceId);
     const stepsToPersist: RecordAccessGroupPlanRecordStep[] = steps
       .filter(({ objectMetadataId }) =>
-        isObjectUsingRecordAccessGroups({ ...metadataMaps, objectMetadataId }),
+        isObjectRestrictedByRecordAccessGroups({
+          ...metadataMaps,
+          objectMetadataId,
+        }),
       )
       .map(({ writtenRecords: _writtenRecords, ...step }) => step);
 
