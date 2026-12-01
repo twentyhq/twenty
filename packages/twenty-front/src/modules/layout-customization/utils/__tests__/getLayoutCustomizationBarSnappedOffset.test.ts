@@ -4,52 +4,46 @@ const baseArgs = {
   barSize: { width: 300, height: 36 },
   viewportSize: { width: 1000, height: 800 },
   gutter: 4,
-  snapDistance: 40,
+  cornerSnapDistance: 40,
 };
 
+const maxX = 1000 - 4 * 2 - 300;
+const maxY = 800 - 4 * 2 - 36;
+
 describe('getLayoutCustomizationBarSnappedOffset', () => {
-  it('should dock onto the top gutter when dropped close to it', () => {
+  it('should dock onto the closest edge when dropped in the middle', () => {
     expect(
       getLayoutCustomizationBarSnappedOffset({
         ...baseArgs,
-        offset: { x: 120, y: 25 },
+        offset: { x: 300, y: 200 },
       }),
-    ).toEqual({ x: 120, y: 0, edges: ['top'] });
+    ).toEqual({ x: 300, y: 0, edges: ['top'] });
   });
 
-  it('should dock onto the bottom gutter when dropped close to it', () => {
+  it('should dock onto a side when it is the closest edge', () => {
     expect(
       getLayoutCustomizationBarSnappedOffset({
         ...baseArgs,
-        offset: { x: 0, y: 730 },
+        offset: { x: maxX - 50, y: 400 },
       }),
-    ).toEqual({ x: 0, y: 800 - 4 * 2 - 36, edges: ['bottom'] });
+    ).toEqual({ x: maxX, y: 400, edges: ['right'] });
   });
 
-  it('should dock onto a side gutter when dropped close to it', () => {
+  it('should dock onto the bottom edge when dropped close to it', () => {
     expect(
       getLayoutCustomizationBarSnappedOffset({
         ...baseArgs,
-        offset: { x: -340, y: 300 },
+        offset: { x: 200, y: maxY - 10 },
       }),
-    ).toEqual({ x: 4 - 350, y: 300, edges: ['left'] });
+    ).toEqual({ x: 200, y: maxY, edges: ['bottom'] });
   });
 
-  it('should dock onto both gutters when dropped in a corner', () => {
+  it('should dock into a corner when dropped close to two edges', () => {
     expect(
       getLayoutCustomizationBarSnappedOffset({
         ...baseArgs,
-        offset: { x: -340, y: 10 },
+        offset: { x: 20, y: 10 },
       }),
-    ).toEqual({ x: 4 - 350, y: 0, edges: ['top', 'left'] });
-  });
-
-  it('should leave the bar floating when dropped away from every edge', () => {
-    expect(
-      getLayoutCustomizationBarSnappedOffset({
-        ...baseArgs,
-        offset: { x: -100, y: 300 },
-      }),
-    ).toEqual({ x: -100, y: 300, edges: [] });
+    ).toEqual({ x: 0, y: 0, edges: ['top', 'left'] });
   });
 });

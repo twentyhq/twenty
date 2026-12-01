@@ -7,6 +7,7 @@ import {
   useDragControls,
   useMotionValue,
   usePresence,
+  useReducedMotion,
 } from 'framer-motion';
 import { useAtomValue } from 'jotai';
 import {
@@ -24,7 +25,7 @@ import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 
 import { LayoutCustomizationBarMenuDropdown } from '@/layout-customization/components/LayoutCustomizationBarMenuDropdown';
 import { LayoutCustomizationBarResetConfirmationModal } from '@/layout-customization/components/LayoutCustomizationBarResetConfirmationModal';
-import { LAYOUT_CUSTOMIZATION_BAR_EDGE_SNAP_DISTANCE } from '@/layout-customization/constants/LayoutCustomizationBarEdgeSnapDistance';
+import { LAYOUT_CUSTOMIZATION_BAR_CORNER_SNAP_DISTANCE } from '@/layout-customization/constants/LayoutCustomizationBarCornerSnapDistance';
 import { LAYOUT_CUSTOMIZATION_BAR_GOO_FILTER_ID } from '@/layout-customization/constants/LayoutCustomizationBarGooFilterId';
 import { useCancelLayoutCustomization } from '@/layout-customization/hooks/useCancelLayoutCustomization';
 import { useIsLayoutCustomizationDirty } from '@/layout-customization/hooks/useIsLayoutCustomizationDirty';
@@ -142,13 +143,12 @@ const StyledAnchor = styled.div`
   box-sizing: border-box;
   display: flex;
   inset: 0;
-  justify-content: center;
+  justify-content: flex-start;
+  padding-left: var(--layout-customization-gutter);
   padding-top: var(--layout-customization-gutter);
   pointer-events: none;
   position: absolute;
 `;
-
-const StyledContentLayer = styled(StyledAnchor)``;
 
 const StyledShape = styled(motion.div)`
   background: ${themeCssVariables.color.blue};
@@ -358,6 +358,7 @@ const LayoutCustomizationBarContent = ({
   const [islandSize, setIslandSize] = useState({ width: 0, height: 0 });
   const [dockedEdges, setDockedEdges] = useState<LayoutCustomizationBarEdge[]>([
     'top',
+    'left',
   ]);
   const [isMoving, setIsMoving] = useState(false);
 
@@ -381,10 +382,11 @@ const LayoutCustomizationBarContent = ({
     ? t`${recordPageLayoutObject.labelPlural} layout edition`
     : t`Layout customization`;
 
-  const transition = {
-    duration: theme.animation.duration.normal,
-    ease: 'easeOut' as const,
-  };
+  const prefersReducedMotion = useReducedMotion();
+
+  const transition = prefersReducedMotion
+    ? { duration: 0 }
+    : { type: 'spring' as const, stiffness: 380, damping: 30 };
 
   const moveIslandTo = (
     offset: { x: number; y: number },
@@ -433,7 +435,7 @@ const LayoutCustomizationBarContent = ({
       barSize: islandSize,
       viewportSize,
       gutter,
-      snapDistance: LAYOUT_CUSTOMIZATION_BAR_EDGE_SNAP_DISTANCE,
+      cornerSnapDistance: LAYOUT_CUSTOMIZATION_BAR_CORNER_SNAP_DISTANCE,
     });
 
     moveIslandTo({ x, y }, edges);
@@ -498,7 +500,7 @@ const LayoutCustomizationBarContent = ({
           </StyledShape>
         </StyledAnchor>
       </StyledShapeLayer>
-      <StyledContentLayer ref={contentLayerRef}>
+      <StyledAnchor ref={contentLayerRef}>
         <StyledIsland
           ref={islandRef}
           data-globally-prevent-click-outside="true"
@@ -514,13 +516,15 @@ const LayoutCustomizationBarContent = ({
         >
           <Tooltip
             content={t`Drag to move`}
-            description={t`Double-click to put it back at the top`}
+            description={t`Double-click to put it back in the corner`}
             delay={TooltipDelay.mediumDelay}
           >
             <StyledDragHandle
               aria-label={t`Move layout customization bar`}
               onPointerDown={handleDragHandlePointerDown}
-              onDoubleClick={() => moveIslandTo({ x: 0, y: 0 }, ['top'])}
+              onDoubleClick={() =>
+                moveIslandTo({ x: 0, y: 0 }, ['top', 'left'])
+              }
             >
               <IconGripVertical size={theme.icon.size.md} />
             </StyledDragHandle>
@@ -557,7 +561,7 @@ const LayoutCustomizationBarContent = ({
           elementRef={islandRef}
           onDimensionChange={handleIslandResize}
         />
-      </StyledContentLayer>
+      </StyledAnchor>
     </StyledPresence>
   );
 };

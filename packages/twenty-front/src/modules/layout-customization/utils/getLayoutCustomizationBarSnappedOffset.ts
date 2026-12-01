@@ -5,54 +5,66 @@ type GetLayoutCustomizationBarSnappedOffsetArgs = {
   barSize: { width: number; height: number };
   viewportSize: { width: number; height: number };
   gutter: number;
-  snapDistance: number;
+  cornerSnapDistance: number;
 };
+
+const getClosestEdge = (
+  edges: LayoutCustomizationBarEdge[],
+  distances: Record<LayoutCustomizationBarEdge, number>,
+) =>
+  edges.reduce((closest, edge) =>
+    distances[edge] < distances[closest] ? edge : closest,
+  );
 
 export const getLayoutCustomizationBarSnappedOffset = ({
   offset,
   barSize,
   viewportSize,
   gutter,
-  snapDistance,
-}: GetLayoutCustomizationBarSnappedOffsetArgs): {
-  x: number;
-  y: number;
-  edges: LayoutCustomizationBarEdge[];
-} => {
-  const homeLeft = (viewportSize.width - barSize.width) / 2;
+  cornerSnapDistance,
+}: GetLayoutCustomizationBarSnappedOffsetArgs) => {
+  const maxX = viewportSize.width - gutter * 2 - barSize.width;
+  const maxY = viewportSize.height - gutter * 2 - barSize.height;
 
-  const left = homeLeft + offset.x;
-  const top = gutter + offset.y;
+  const distances: Record<LayoutCustomizationBarEdge, number> = {
+    top: offset.y,
+    bottom: maxY - offset.y,
+    left: offset.x,
+    right: maxX - offset.x,
+  };
 
-  const distanceToLeft = left - gutter;
-  const distanceToRight = viewportSize.width - gutter - (left + barSize.width);
-  const distanceToTop = top - gutter;
-  const distanceToBottom =
-    viewportSize.height - gutter - (top + barSize.height);
+  const closestVerticalEdge = getClosestEdge(['top', 'bottom'], distances);
+  const closestHorizontalEdge = getClosestEdge(['left', 'right'], distances);
+
+  const isVerticalEdgeClosest =
+    distances[closestVerticalEdge] <= distances[closestHorizontalEdge];
 
   const edges: LayoutCustomizationBarEdge[] = [];
-  let x = offset.x;
-  let y = offset.y;
 
-  if (Math.min(distanceToTop, distanceToBottom) < snapDistance) {
-    if (distanceToTop <= distanceToBottom) {
-      y = 0;
-      edges.push('top');
-    } else {
-      y = viewportSize.height - gutter * 2 - barSize.height;
-      edges.push('bottom');
-    }
+  if (
+    isVerticalEdgeClosest ||
+    distances[closestVerticalEdge] < cornerSnapDistance
+  ) {
+    edges.push(closestVerticalEdge);
   }
 
-  if (Math.min(distanceToLeft, distanceToRight) < snapDistance) {
-    if (distanceToLeft <= distanceToRight) {
-      x = gutter - homeLeft;
-      edges.push('left');
-    } else {
-      x = viewportSize.width - gutter - barSize.width - homeLeft;
-      edges.push('right');
-    }
+  if (
+    !isVerticalEdgeClosest ||
+    distances[closestHorizontalEdge] < cornerSnapDistance
+  ) {
+    edges.push(closestHorizontalEdge);
   }
+
+  const x = edges.includes('left')
+    ? 0
+    : edges.includes('right')
+      ? maxX
+      : offset.x;
+  const y = edges.includes('top')
+    ? 0
+    : edges.includes('bottom')
+      ? maxY
+      : offset.y;
 
   return { x, y, edges };
 };
