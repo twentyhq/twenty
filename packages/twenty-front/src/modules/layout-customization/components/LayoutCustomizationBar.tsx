@@ -1,6 +1,7 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import {
+  type MotionStyle,
   AnimatePresence,
   animate,
   motion,
@@ -8,6 +9,8 @@ import {
   useMotionValue,
   usePresence,
   useReducedMotion,
+  useSpring,
+  useTransform,
 } from 'framer-motion';
 import { useAtomValue } from 'jotai';
 import {
@@ -25,6 +28,7 @@ import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 
 import { LayoutCustomizationBarMenuDropdown } from '@/layout-customization/components/LayoutCustomizationBarMenuDropdown';
 import { LayoutCustomizationBarResetConfirmationModal } from '@/layout-customization/components/LayoutCustomizationBarResetConfirmationModal';
+import { LAYOUT_CUSTOMIZATION_BAR_CORNER_ROUNDNESS_RAMP } from '@/layout-customization/constants/LayoutCustomizationBarCornerRoundnessRamp';
 import { LAYOUT_CUSTOMIZATION_BAR_CORNER_SNAP_DISTANCE } from '@/layout-customization/constants/LayoutCustomizationBarCornerSnapDistance';
 import { LAYOUT_CUSTOMIZATION_BAR_GOO_FILTER_ID } from '@/layout-customization/constants/LayoutCustomizationBarGooFilterId';
 import { useCancelLayoutCustomization } from '@/layout-customization/hooks/useCancelLayoutCustomization';
@@ -32,6 +36,7 @@ import { useIsLayoutCustomizationDirty } from '@/layout-customization/hooks/useI
 import { useSaveLayoutCustomization } from '@/layout-customization/hooks/useSaveLayoutCustomization';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { type LayoutCustomizationBarEdge } from '@/layout-customization/types/LayoutCustomizationBarEdge';
+import { getLayoutCustomizationBarCornerRoundness } from '@/layout-customization/utils/getLayoutCustomizationBarCornerRoundness';
 import { getLayoutCustomizationBarFillets } from '@/layout-customization/utils/getLayoutCustomizationBarFillets';
 import { getLayoutCustomizationBarSnappedOffset } from '@/layout-customization/utils/getLayoutCustomizationBarSnappedOffset';
 import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
@@ -151,32 +156,29 @@ const StyledAnchor = styled.div`
 `;
 
 const StyledShape = styled(motion.div)`
-  background: ${themeCssVariables.color.blue};
-  border-radius: calc(
+  --layout-customization-bar-radius: calc(
     ${themeCssVariables.border.radius.md} + ${themeCssVariables.spacing['1.5']}
+  );
+
+  background: ${themeCssVariables.color.blue};
+  border-bottom-left-radius: calc(
+    var(--layout-customization-bar-radius) *
+      var(--layout-customization-bar-bottom-left-roundness, 1)
+  );
+  border-bottom-right-radius: calc(
+    var(--layout-customization-bar-radius) *
+      var(--layout-customization-bar-bottom-right-roundness, 1)
+  );
+  border-top-left-radius: calc(
+    var(--layout-customization-bar-radius) *
+      var(--layout-customization-bar-top-left-roundness, 1)
+  );
+  border-top-right-radius: calc(
+    var(--layout-customization-bar-radius) *
+      var(--layout-customization-bar-top-right-roundness, 1)
   );
   flex-shrink: 0;
   position: relative;
-
-  &[data-docked-top] {
-    border-top-left-radius: 0;
-    border-top-right-radius: 0;
-  }
-
-  &[data-docked-bottom] {
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
-  }
-
-  &[data-docked-left] {
-    border-bottom-left-radius: 0;
-    border-top-left-radius: 0;
-  }
-
-  &[data-docked-right] {
-    border-bottom-right-radius: 0;
-    border-top-right-radius: 0;
-  }
 `;
 
 const StyledFillet = styled.div`
@@ -404,6 +406,62 @@ const LayoutCustomizationBarContent = ({
     });
   };
 
+  const maxOffset = {
+    x: viewportSize.width - gutter * 2 - islandSize.width,
+    y: viewportSize.height - gutter * 2 - islandSize.height,
+  };
+
+  const cornerRoundnessSpring = prefersReducedMotion
+    ? { duration: 0 }
+    : { stiffness: 900, damping: 60 };
+
+  const getCornerRoundness = ([x, y]: number[]) =>
+    getLayoutCustomizationBarCornerRoundness({
+      offset: { x, y },
+      maxOffset,
+      ramp: LAYOUT_CUSTOMIZATION_BAR_CORNER_ROUNDNESS_RAMP,
+    });
+
+  const topLeftRoundness = useSpring(
+    useTransform(
+      [islandX, islandY],
+      (offset: number[]) => getCornerRoundness(offset).topLeft,
+    ),
+    cornerRoundnessSpring,
+  );
+  const topRightRoundness = useSpring(
+    useTransform(
+      [islandX, islandY],
+      (offset: number[]) => getCornerRoundness(offset).topRight,
+    ),
+    cornerRoundnessSpring,
+  );
+  const bottomRightRoundness = useSpring(
+    useTransform(
+      [islandX, islandY],
+      (offset: number[]) => getCornerRoundness(offset).bottomRight,
+    ),
+    cornerRoundnessSpring,
+  );
+  const bottomLeftRoundness = useSpring(
+    useTransform(
+      [islandX, islandY],
+      (offset: number[]) => getCornerRoundness(offset).bottomLeft,
+    ),
+    cornerRoundnessSpring,
+  );
+
+  const shapeStyle = {
+    x: islandX,
+    y: islandY,
+    width: islandSize.width,
+    height: islandSize.height,
+    '--layout-customization-bar-top-left-roundness': topLeftRoundness,
+    '--layout-customization-bar-top-right-roundness': topRightRoundness,
+    '--layout-customization-bar-bottom-right-roundness': bottomRightRoundness,
+    '--layout-customization-bar-bottom-left-roundness': bottomLeftRoundness,
+  } as MotionStyle;
+
   const handlePresenceAnimationEnd = (
     event: AnimationEvent<HTMLDivElement>,
   ) => {
@@ -478,18 +536,7 @@ const LayoutCustomizationBarContent = ({
         <StyledEdge data-edge="left" />
         <StyledEdge data-edge="right" />
         <StyledAnchor>
-          <StyledShape
-            data-docked-top={dockedEdges.includes('top') || undefined}
-            data-docked-bottom={dockedEdges.includes('bottom') || undefined}
-            data-docked-left={dockedEdges.includes('left') || undefined}
-            data-docked-right={dockedEdges.includes('right') || undefined}
-            style={{
-              x: islandX,
-              y: islandY,
-              width: islandSize.width,
-              height: islandSize.height,
-            }}
-          >
+          <StyledShape style={shapeStyle}>
             {getLayoutCustomizationBarFillets(dockedEdges).map((fillet) => (
               <StyledFillet
                 key={`${fillet.edge}-${fillet.side}`}
