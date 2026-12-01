@@ -58,13 +58,12 @@ export const ObjectOptionsDropdownLayoutContent = () => {
   );
 
   const toggleAndPersistIsCompactModeActive = async () => {
-    setRecordIndexIsCompact(!isCompactModeActive);
+    const updatedView = await updateCurrentView({
+      isCompact: !isCompactModeActive,
+    });
 
-    try {
-      await updateCurrentView({ isCompact: !isCompactModeActive });
-    } catch (error) {
-      setRecordIndexIsCompact(isCompactModeActive);
-      throw error;
+    if (isDefined(updatedView)) {
+      setRecordIndexIsCompact(updatedView.isCompact);
     }
   };
 

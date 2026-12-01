@@ -16,12 +16,7 @@ import { useGetAvailableFieldsForCalendar } from '@/views/view-picker/hooks/useG
 import { useGetAvailableFieldsToGroupRecordsBy } from '@/views/view-picker/hooks/useGetAvailableFieldsToGroupRecordsBy';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
-import {
-  assertUnreachable,
-  findById,
-  isDefined,
-  isViewCompactByDefault,
-} from 'twenty-shared/utils';
+import { assertUnreachable, findById, isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { ViewCalendarLayout } from '~/generated-metadata/graphql';
 
@@ -82,16 +77,16 @@ export const useSetViewTypeFromLayoutOptionsMenu = () => {
         throw new Error(doNotTranslate('No current view found'));
       }
 
-      const isCompactByDefault = isViewCompactByDefault(viewType);
-      const isCompact =
-        isCompactByDefault === isViewCompactByDefault(currentView.type)
-          ? currentView.isCompact
-          : isCompactByDefault;
-
-      setRecordIndexIsCompact(isCompact);
-
       const updateCurrentViewParams: Partial<GraphQLView> = {};
       updateCurrentViewParams.type = viewType;
+
+      const persistViewUpdate = async () => {
+        const updatedView = await updateCurrentView(updateCurrentViewParams);
+
+        if (isDefined(updatedView)) {
+          setRecordIndexIsCompact(updatedView.isCompact);
+        }
+      };
 
       switch (viewType) {
         case ViewType.KANBAN: {
@@ -115,7 +110,7 @@ export const useSetViewTypeFromLayoutOptionsMenu = () => {
           }
 
           setRecordIndexViewType(viewType);
-          await updateCurrentView(updateCurrentViewParams);
+          await persistViewUpdate();
           syncViewFieldsForViewType({ view: currentView, viewType });
           return;
         }
@@ -125,7 +120,7 @@ export const useSetViewTypeFromLayoutOptionsMenu = () => {
             updateCurrentViewParams.icon = viewTypeIconKeyMapping(viewType);
           }
           updateCurrentViewParams.mainGroupByFieldMetadataId = null;
-          await updateCurrentView(updateCurrentViewParams);
+          await persistViewUpdate();
           setRecordIndexViewType(viewType);
           syncViewFieldsForViewType({ view: currentView, viewType });
           return;
@@ -143,7 +138,6 @@ export const useSetViewTypeFromLayoutOptionsMenu = () => {
             {
               ...currentView,
               type: viewType,
-              isCompact,
               calendarFieldMetadataId,
               calendarEndFieldMetadataId: null,
               calendarLayout: ViewCalendarLayout.MONTH,
@@ -159,7 +153,7 @@ export const useSetViewTypeFromLayoutOptionsMenu = () => {
             calendarFieldMetadataId;
           updateCurrentViewParams.calendarEndFieldMetadataId = null;
           updateCurrentViewParams.mainGroupByFieldMetadataId = null;
-          return await updateCurrentView(updateCurrentViewParams);
+          return await persistViewUpdate();
         }
         case ViewType.INBOX:
         case ViewType.TABLE_WIDGET:

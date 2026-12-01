@@ -110,7 +110,7 @@ export const useUpdateCurrentView = () => {
       if (isDefined(currentViewId)) {
         const input = convertUpdateViewInputToGql(view);
 
-        await updateOneView({
+        const { data } = await updateOneView({
           variables: {
             id: currentViewId,
             input,
@@ -140,6 +140,8 @@ export const useUpdateCurrentView = () => {
         if (isDefined(view.type)) {
           setRecordIndexViewType(view.type);
         }
+
+        return data?.updateView;
       }
     },
     [
