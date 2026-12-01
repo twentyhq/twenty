@@ -1,38 +1,43 @@
 import { useState } from 'react';
-import { type AssistantAvatarProps } from '../../types/AssistantAvatarProps';
 import { ASSISTANT_AVATAR_FACE_ASSET_BY_FACE } from '../constants/assistantAvatarFaceAssetByFace.constant';
 import { AssistantAvatarLayer } from './AssistantAvatarLayer';
 import styles from './AssistantAvatarActivityFace.module.scss';
 
 const IDLE_FACES = ['happy', 'wink', 'surprised', 'sleepy', 'love'] as const;
 
-type AssistantAvatarActivityFaceProps = {
-  activity: Exclude<AssistantAvatarProps['activity'], undefined | 'static'>;
-};
-
-export const AssistantAvatarActivityFace = ({
-  activity,
-}: AssistantAvatarActivityFaceProps) => {
+export const AssistantAvatarActivityFace = () => {
   const [idleFaceIndex, setIdleFaceIndex] = useState(0);
-  const image =
-    ASSISTANT_AVATAR_FACE_ASSET_BY_FACE[
-      activity === 'idle' ? (IDLE_FACES[idleFaceIndex] ?? 'happy') : 'default'
-    ];
+  const idleFace = IDLE_FACES[idleFaceIndex] ?? 'happy';
 
   return (
-    <span
-      aria-hidden="true"
-      className={styles[activity]}
-      onAnimationIteration={
-        activity === 'idle'
-          ? () => setIdleFaceIndex((index) => (index + 1) % IDLE_FACES.length)
-          : undefined
-      }
-    >
-      <AssistantAvatarLayer image={image} className={styles.eyes} />
-      {activity === 'working' && (
-        <AssistantAvatarLayer image={image} className={styles.eyes} />
-      )}
+    <span aria-hidden="true" className={styles.root}>
+      <span
+        className={styles.idle}
+        onAnimationIteration={() =>
+          setIdleFaceIndex((index) => (index + 1) % IDLE_FACES.length)
+        }
+      >
+        <AssistantAvatarLayer
+          image={ASSISTANT_AVATAR_FACE_ASSET_BY_FACE[idleFace]}
+          className={styles.eyes}
+        />
+      </span>
+      <span className={styles.thinking}>
+        <AssistantAvatarLayer
+          image={ASSISTANT_AVATAR_FACE_ASSET_BY_FACE.default}
+          className={styles.eyes}
+        />
+      </span>
+      <span className={styles.working}>
+        <AssistantAvatarLayer
+          image={ASSISTANT_AVATAR_FACE_ASSET_BY_FACE.default}
+          className={styles.eyes}
+        />
+        <AssistantAvatarLayer
+          image={ASSISTANT_AVATAR_FACE_ASSET_BY_FACE.default}
+          className={styles.eyes}
+        />
+      </span>
     </span>
   );
 };

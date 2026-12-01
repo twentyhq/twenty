@@ -26,12 +26,9 @@ export const useAssistantAvatarPointerTracking = (enabled: boolean) => {
       const dy = pointer.y - (bounds.top + bounds.height / 2);
       // A soft radius keeps nearby motion gentle and caps the turn at the last Blender frame.
       const distance = Math.hypot(dx, dy, bounds.width * 3) || 1;
+      avatar.style.setProperty('--pointer-turn', String((5 * dx) / distance));
       avatar.style.setProperty(
-        '--assistant-avatar-turn',
-        String((5 * dx) / distance),
-      );
-      avatar.style.setProperty(
-        '--assistant-avatar-pitch',
+        '--pointer-pitch',
         `${(-18 * dy) / distance}deg`,
       );
       avatar.dataset.followingPointer = '';
@@ -50,8 +47,6 @@ export const useAssistantAvatarPointerTracking = (enabled: boolean) => {
         frame = undefined;
       }
       delete avatar.dataset.followingPointer;
-      avatar.style.removeProperty('--assistant-avatar-turn');
-      avatar.style.removeProperty('--assistant-avatar-pitch');
     };
 
     const onPointerMove = (event: PointerEvent) => {
@@ -83,6 +78,8 @@ export const useAssistantAvatarPointerTracking = (enabled: boolean) => {
       view.removeEventListener('scroll', schedulePose, true);
       motion.removeEventListener('change', resetPose);
       resetPose();
+      avatar.style.removeProperty('--pointer-turn');
+      avatar.style.removeProperty('--pointer-pitch');
     };
   }, [enabled]);
 

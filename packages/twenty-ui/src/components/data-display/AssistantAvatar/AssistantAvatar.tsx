@@ -1,7 +1,7 @@
 import { useMergedRefs } from '@base-ui/utils/useMergedRefs';
 import { isNonEmptyString } from '@sniptt/guards';
 import { clsx } from 'clsx';
-import { type CSSProperties } from 'react';
+import { type CSSProperties, useLayoutEffect, useState } from 'react';
 
 import { themeCssVariables } from '@ui/theme/themeCssVariables';
 import { useThemeColorScheme } from '@ui/theme/useThemeColorScheme';
@@ -33,6 +33,26 @@ export const AssistantAvatar = ({
 }: AssistantAvatarProps) => {
   const avatarRef = useAssistantAvatarPointerTracking(followsPointer);
   const mergedRef = useMergedRefs(avatarRef, ref);
+  useLayoutEffect(() => {
+    const avatar = avatarRef.current;
+    const initialActivity = avatar?.dataset.activity;
+    if (initialActivity !== 'thinking' && initialActivity !== 'working') {
+      return;
+    }
+    // The pending header and streamed message mount separately. Start both at the same pose.
+    const time = avatar?.ownerDocument.timeline?.currentTime;
+    if (typeof time === 'number') {
+      avatar?.style.setProperty('--assistant-avatar-head-delay', `${-time}ms`);
+    }
+  }, [avatarRef]);
+  const isActive = activity !== undefined && activity !== 'static';
+  const [hasBeenActive, setHasBeenActive] = useState(isActive);
+  if (isActive && !hasBeenActive) {
+    setHasBeenActive(true);
+  }
+  // Keep the loaded layers through the return to rest, even on a quick re-entry.
+  const hasTurnFrames =
+    (activity !== undefined && hasBeenActive) || followsPointer;
   const isDark = useThemeColorScheme() === 'dark';
   const hasAccessibleName =
     isNonEmptyString(ariaLabel) || isNonEmptyString(ariaLabelledBy);
@@ -46,7 +66,7 @@ export const AssistantAvatar = ({
     '--assistant-avatar-shade-color':
       themeCssVariables.color[`${color}${isDark ? 3 : 8}`],
     '--assistant-avatar-body-image': `url("${body.front}")`,
-    ...((followsPointer || (activity && activity !== 'static')) && {
+    ...((activity || followsPointer) && {
       '--assistant-avatar-turn-image': `url("${body.turn}")`,
       '--assistant-avatar-eye-depth': body.eyeDepth,
     }),
@@ -62,7 +82,7 @@ export const AssistantAvatar = ({
       // oxlint-disable-next-line react/jsx-props-no-spreading
       {...props}
       ref={mergedRef}
-      className={clsx(styles.root, className)}
+      className={clsx(styles.root, hasTurnFrames && styles.turns, className)}
       style={avatarStyle}
       data-shape={shape}
       data-color={color}
@@ -80,9 +100,7 @@ export const AssistantAvatar = ({
         image={ASSISTANT_AVATAR_FACE_ASSET_BY_FACE[face]}
         className={styles.face}
       />
-      {activity && activity !== 'static' && (
-        <AssistantAvatarActivityFace key={activity} activity={activity} />
-      )}
+      {activity && hasBeenActive && <AssistantAvatarActivityFace />}
       {!activity && isAnimated && (
         <AnimatedAssistantAvatarFace key={face} face={face} />
       )}

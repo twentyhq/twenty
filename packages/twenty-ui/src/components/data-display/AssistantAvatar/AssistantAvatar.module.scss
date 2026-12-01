@@ -29,7 +29,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .root[data-animated='true'] > .face {
+  .root:not([data-activity])[data-animated='true'] > .face {
     display: none;
   }
 }
@@ -46,64 +46,84 @@
   initial-value: 0deg;
 }
 
+@property --assistant-avatar-motion {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --assistant-avatar-pointer-weight {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .root[data-activity] > .face {
+    transition: opacity 140ms ease-out;
+  }
+
+  .root[data-activity]:not([data-activity='static']) > .face {
+    opacity: 0;
+  }
+
   @supports (mask-position: calc(round(nearest, 1.2, 1) * 10%) center) {
-    .root[data-following-pointer],
-    .root[data-activity='idle'],
-    .root[data-activity='thinking'],
-    .root[data-activity='working'] {
+    .root:where([data-activity]) .body,
+    .turns .body {
+      // The middle frame is the front view. Hover never needs to swap body assets.
+      mask-image: var(--assistant-avatar-turn-image);
+      mask-size: 1100% 100%;
+    }
+
+    .turns {
+      // Keep the head on one timeline as expressions and tool labels change.
       animation:
-        headTurn var(--turn-period) ease-in-out infinite,
-        verticalGlance calc(2.4 * var(--turn-period)) ease-in-out infinite;
+        headTurn 5s ease-in-out infinite,
+        verticalGlance 12s ease-in-out infinite;
+      animation-delay: var(--assistant-avatar-head-delay, 0s);
+      transition:
+        --assistant-avatar-motion 180ms ease-out,
+        --assistant-avatar-pointer-weight 140ms ease-out;
+      --auto-weight: calc(
+        var(--assistant-avatar-motion) *
+          (1 - var(--assistant-avatar-pointer-weight))
+      );
+      --turn: calc(
+        var(--assistant-avatar-turn) * var(--auto-weight) +
+          var(--pointer-turn, 0) * var(--assistant-avatar-pointer-weight)
+      );
+      --pitch: calc(
+        var(--assistant-avatar-pitch) * var(--auto-weight) +
+          var(--pointer-pitch, 0deg) * var(--assistant-avatar-pointer-weight)
+      );
+
+      &:not([data-activity]),
+      &[data-activity='static'] {
+        animation-play-state: paused;
+      }
+
+      &[data-activity]:not([data-activity='static']) {
+        --assistant-avatar-motion: 1;
+      }
 
       &[data-following-pointer] {
-        animation: none;
+        --assistant-avatar-pointer-weight: 1;
       }
 
       .body {
-        // Eleven Blender views run from -30 to +30 degrees in six-degree steps.
-        transform: rotateX(var(--assistant-avatar-pitch));
-        mask-image: var(--assistant-avatar-turn-image);
-        mask-size: 1100% 100%;
-        mask-position: calc(
-            50% + round(nearest, var(--assistant-avatar-turn), 1) * 10%
-          )
-          center;
+        transform: rotateX(var(--pitch));
+        mask-position: calc(50% + round(nearest, var(--turn), 1) * 10%) center;
       }
 
-      > :last-child {
-        --yaw: calc(var(--assistant-avatar-turn) * 6deg);
+      > :not(.body) {
+        --yaw: calc(var(--turn) * 6deg);
         translate: calc(sin(var(--yaw)) * var(--assistant-avatar-eye-depth))
           calc(
-            -1 * sin(var(--assistant-avatar-pitch)) * cos(var(--yaw)) *
+            -1 * sin(var(--pitch)) * cos(var(--yaw)) *
               var(--assistant-avatar-eye-depth)
           );
-        scale: cos(var(--yaw)) cos(var(--assistant-avatar-pitch));
+        scale: cos(var(--yaw)) cos(var(--pitch));
       }
-    }
-
-    .root[data-activity='idle'] {
-      --turn-period: 6s;
-      --first-pitch: 13deg;
-      --second-pitch: -12deg;
-      --first-turn: 4;
-      --second-turn: -3;
-    }
-
-    .root[data-activity='thinking'] {
-      --turn-period: 5s;
-      --first-pitch: 17deg;
-      --second-pitch: -9deg;
-      --first-turn: -5;
-      --second-turn: 2;
-    }
-
-    .root[data-activity='working'] {
-      --turn-period: 3.3s;
-      --first-pitch: -16deg;
-      --second-pitch: 9deg;
-      --first-turn: 3;
-      --second-turn: -3;
     }
   }
 }
@@ -117,11 +137,11 @@
   }
   26%,
   36% {
-    --assistant-avatar-turn: var(--first-turn);
+    --assistant-avatar-turn: 4;
   }
   73%,
   82% {
-    --assistant-avatar-turn: var(--second-turn);
+    --assistant-avatar-turn: -4;
   }
 }
 
@@ -136,10 +156,10 @@
   }
   20%,
   25% {
-    --assistant-avatar-pitch: var(--first-pitch);
+    --assistant-avatar-pitch: 15deg;
   }
   73%,
   77% {
-    --assistant-avatar-pitch: var(--second-pitch);
+    --assistant-avatar-pitch: -13deg;
   }
 }
