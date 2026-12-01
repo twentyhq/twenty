@@ -32,7 +32,6 @@ const StyledSummaryButton = styled.button`
   }
 
   &[data-is-under-header] {
-    margin-top: calc(-1 * ${themeCssVariables.spacing[2]});
     min-height: 20px;
   }
 `;

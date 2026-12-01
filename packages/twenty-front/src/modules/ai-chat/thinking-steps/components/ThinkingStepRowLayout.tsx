@@ -64,7 +64,6 @@ const StyledChevronContainer = styled.div`
 const StyledRowContainer = styled.div`
   display: flex;
   flex-direction: column;
-  gap: ${themeCssVariables.spacing[1]};
 `;
 
 const StyledRow = styled.div<{ isExpandable: boolean }>`
@@ -130,6 +129,7 @@ const StyledDetails = styled.div`
   padding-left: calc(
     ${themeCssVariables.icon.size.sm} * 1px + ${themeCssVariables.spacing[2]}
   );
+  padding-top: ${themeCssVariables.spacing[1]};
 `;
 
 type ThinkingStepRowLayoutProps = {
@@ -201,8 +201,8 @@ export const ThinkingStepRowLayout = ({
       )}
 
       {isExpandable && (
-        <Collapsible.Panel render={<StyledDetails />}>
-          {details}
+        <Collapsible.Panel>
+          <StyledDetails>{details}</StyledDetails>
         </Collapsible.Panel>
       )}
     </Collapsible.Root>

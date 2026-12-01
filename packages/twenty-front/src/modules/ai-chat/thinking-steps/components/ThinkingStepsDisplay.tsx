@@ -26,7 +26,6 @@ const StyledContainer = styled.div`
   display: flex;
   flex-direction: column;
   font-family: ${themeCssVariables.font.family};
-  gap: ${themeCssVariables.spacing[2]};
 `;
 
 const StyledStepsContentContainer = styled.div`
@@ -34,7 +33,7 @@ const StyledStepsContentContainer = styled.div`
   flex-direction: column;
   gap: ${themeCssVariables.spacing[2]};
   padding-bottom: ${themeCssVariables.spacing[2]};
-  padding-top: ${themeCssVariables.spacing[1]};
+  padding-top: ${themeCssVariables.spacing[3]};
 `;
 
 const ThinkingStepRow = ({
@@ -97,7 +96,7 @@ export const ThinkingStepsDisplay = ({
     <Collapsible.Root
       open={isExpanded}
       onOpenChange={setIsExpanded}
-      render={<StyledContainer />}
+      render={<StyledContainer data-thinking-steps />}
     >
       {hasAuthorHeader && (
         <ThinkingStepsHeaderTrigger

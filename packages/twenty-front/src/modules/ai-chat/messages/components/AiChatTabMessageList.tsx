@@ -103,6 +103,7 @@ export const AiChatTabMessageList = () => {
         scrollContainerElement: scrollWrapperElement,
         scrollContentElement: messageListContentElement,
         scrollBehavior: 'smooth',
+        manualResizeSelector: '[data-thinking-steps]',
       });
 
       return () => {
