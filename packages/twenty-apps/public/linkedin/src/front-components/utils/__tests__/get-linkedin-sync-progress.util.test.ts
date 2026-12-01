@@ -38,11 +38,11 @@ describe('getLinkedinSyncProgress', () => {
     ).toBe(99);
   });
 
-  it('is unknown when LinkedIn gave no total', () => {
+  it('starts at 0% while conversations are still being collected', () => {
     expect(
       getLinkedinSyncProgress(
         buildHistoryImport({ processedConversationCount: 40 }),
       ),
-    ).toBeUndefined();
+    ).toBe(0);
   });
 });
