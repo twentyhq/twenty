@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 
 import { type AssistantAvatarFace } from '../../types/AssistantAvatarFace';
+import { AssistantAvatarIdleEyes } from './AssistantAvatarIdleEyes';
 import { AssistantAvatarLayer } from './AssistantAvatarLayer';
 import styles from './AssistantAvatarActivityFace.module.scss';
 
@@ -8,6 +9,7 @@ type AssistantAvatarActivityFaceProps = {
   idleFace: AssistantAvatarFace;
   eyesClosed?: boolean;
   isPulsing: boolean;
+  isSmall: boolean;
   faceAssets: Record<AssistantAvatarFace, string>;
 };
 
@@ -16,6 +18,7 @@ export const AssistantAvatarActivityFace = ({
   idleFace,
   eyesClosed,
   isPulsing,
+  isSmall,
 }: AssistantAvatarActivityFaceProps) => {
   const busyEyesRef = useRef<HTMLSpanElement>(null);
 
@@ -39,11 +42,7 @@ export const AssistantAvatarActivityFace = ({
   return (
     <span aria-hidden="true" className={styles.root}>
       <span className={styles.idle} data-eyes-closed={eyesClosed || undefined}>
-        <AssistantAvatarLayer
-          pose={idleFace}
-          faceAssets={faceAssets}
-          className={styles.eyes}
-        />
+        <AssistantAvatarIdleEyes face={idleFace} isSmall={isSmall} />
       </span>
       {hasPulsed && (
         <span ref={busyEyesRef} className={styles.busy}>

@@ -12,17 +12,14 @@ import { type AssistantAvatarShape } from '../../types/AssistantAvatarShape';
 
 // Eye depth is measured from the projected eye centers in percent of the avatar size.
 export const ASSISTANT_AVATAR_BODY_ASSET_BY_SHAPE = {
-  arch: { image: arch, eyeDepthX: 25, eyeDepthY: 29 },
-  burst: { image: burst, eyeDepthX: 23, eyeDepthY: 25 },
-  circle: { image: circle, eyeDepthX: 36, eyeDepthY: 40 },
-  cloud: { image: cloud, eyeDepthX: 27, eyeDepthY: 30 },
-  clover: { image: clover, eyeDepthX: 29, eyeDepthY: 32 },
-  cookie: { image: cookie, eyeDepthX: 26, eyeDepthY: 29 },
-  flower: { image: flower, eyeDepthX: 27, eyeDepthY: 30 },
-  gem: { image: gem, eyeDepthX: 28, eyeDepthY: 31 },
-  hexagon: { image: hexagon, eyeDepthX: 25, eyeDepthY: 28 },
-  pill: { image: pill, eyeDepthX: 21, eyeDepthY: 27 },
-} satisfies Record<
-  AssistantAvatarShape,
-  { image: string; eyeDepthX: number; eyeDepthY: number }
->;
+  arch: { image: arch, eyeDepth: 29 },
+  burst: { image: burst, eyeDepth: 25 },
+  circle: { image: circle, eyeDepth: 40 },
+  cloud: { image: cloud, eyeDepth: 30 },
+  clover: { image: clover, eyeDepth: 31 },
+  cookie: { image: cookie, eyeDepth: 29 },
+  flower: { image: flower, eyeDepth: 30 },
+  gem: { image: gem, eyeDepth: 31 },
+  hexagon: { image: hexagon, eyeDepth: 28 },
+  pill: { image: pill, eyeDepth: 27 },
+} satisfies Record<AssistantAvatarShape, { image: string; eyeDepth: number }>;

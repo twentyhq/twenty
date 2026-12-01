@@ -153,20 +153,23 @@
       --pose-image: var(--assistant-avatar-turn-image);
       --frame-turn: round(nearest, var(--turn), 1);
       --frame-pitch: round(nearest, var(--pitch), 9deg);
+      --pose-yaw: calc(var(--frame-turn) * 6deg);
+      --eye-plane: rotateX(var(--frame-pitch)) rotateY(var(--pose-yaw))
+        translateZ(calc(var(--assistant-avatar-eye-depth) * 1cqw));
       --pose-row: calc(2 + var(--frame-pitch) / 9deg);
       --pose-x: calc(50% + var(--frame-turn) * 10%);
       // Keep the eyes travelling between baked views. Each bake already includes
       // the position and foreshortening at its own camera angle.
       --eye-offset-x: calc(
         (sin(var(--turn) * 6deg) - sin(var(--frame-turn) * 6deg)) *
-          var(--assistant-avatar-eye-depth-x) * 1cqw
+          var(--assistant-avatar-eye-depth) * 1cqw
       );
       --eye-offset-y: calc(
         (
             sin(var(--frame-pitch)) * cos(var(--frame-turn) * 6deg) -
               sin(var(--pitch)) * cos(var(--turn) * 6deg)
           ) *
-          var(--assistant-avatar-eye-depth-y) * 1cqh
+          var(--assistant-avatar-eye-depth) * 1cqh
       );
       --pose-body-y: calc(var(--pose-row) * 100% / 35.25);
       --pose-eye-inset: 18.75%;

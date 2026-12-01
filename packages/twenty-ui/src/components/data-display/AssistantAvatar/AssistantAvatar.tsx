@@ -88,8 +88,7 @@ export const AssistantAvatar = ({
       themeCssVariables.color[`${color}${isDark ? 3 : 8}`],
     '--assistant-avatar-body-image': `url("${body.image}")`,
     ...(poseImage && {
-      '--assistant-avatar-eye-depth-x': String(body.eyeDepthX),
-      '--assistant-avatar-eye-depth-y': String(body.eyeDepthY),
+      '--assistant-avatar-eye-depth': String(body.eyeDepth),
       '--assistant-avatar-turn-image': `url("${poseImage}")`,
     }),
     '--assistant-avatar-face-color':
@@ -126,6 +125,7 @@ export const AssistantAvatar = ({
       {hasBeenActive && (
         <AssistantAvatarActivityFace
           faceAssets={faceAssets}
+          isSmall={isSmall}
           idleFace={idlePose.expression ?? face}
           eyesClosed={idlePose.eyesClosed}
           isPulsing={allowsMotion && isPulsing}
