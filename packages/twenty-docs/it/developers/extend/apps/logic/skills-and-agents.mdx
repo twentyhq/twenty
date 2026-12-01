@@ -72,12 +72,12 @@ Punti chiave:
 * `responseFormat` (facoltativo) imposta il formato di output predefinito dell'agente. Per il testo in formato libero, il valore predefinito è `{ type: 'text' }`. Usa `{ type: 'json', schema }` per forzare un output JSON strutturato. Una chiamata a `runAgent()` o un passaggio AI di un workflow può richiedere un formato diverso, che ha la precedenza.
 * `roleUniversalIdentifier` (facoltativo) associa l'agente a un ruolo definito dalla tua app. Quel ruolo non deve concedere più del ruolo dell'applicazione, altrimenti la build non riesce; vedi [Ruoli degli agenti](/it/developers/extend/apps/config/roles#agent-roles).
 * `modelConfiguration` (facoltativo) attiva gli strumenti nativi del modello, come fa la pagina delle impostazioni dell'agente: `{ webSearch: { enabled: true }, twitterSearch: { enabled: true } }`. Ogni strumento funziona solo con i modelli che lo supportano. Omettilo per mantenerli disattivati.
-* `triggers` (facoltativo) esegue l'agente autonomamente, in base a una pianificazione o quando i record cambiano. Vedi [Attivatori dell'agente](#agent-triggers).
+* `triggers` (facoltativo) esegue l'agente autonomamente: in base a una pianificazione, quando i record cambiano o quando la tua app emette uno dei suoi [eventi](/it/developers/extend/apps/logic/events#triggering-an-agent). Vedi [Attivatori dell'agente](#agent-triggers).
 * `isSystem` (facoltativo, il valore predefinito è `false`) nasconde l'agente dagli elenchi di agenti, come gli agenti che Twenty crea per i passaggi IA dei workflow. Modifica solo ciò che viene visualizzato: gli agenti di un'app possono essere modificati solo tramite l'app, indipendentemente da quanto indica questo flag.
 
 #### Attivatori dell'agente
 
-Ogni attivatore avvia un'esecuzione visualizzata nelle esecuzioni dell'agente, insieme al record che l'ha attivata:
+Ogni trigger avvia un'esecuzione che appare tra le esecuzioni dell'agente, con il record o l'evento dell'app che l'ha attivata:
 
 ```ts src/agents/deal-watcher.ts
 import {
@@ -111,7 +111,7 @@ export default defineAgent({
 });
 ```
 
-Un attivatore `EVENT` accetta le stesse impostazioni delle [`eventTriggerSettings` di una funzione logica](/it/developers/extend/apps/logic/logic-functions#database-event-trigger-payload), tranne per il fatto che richiede un oggetto e un'azione. Il precedente attivatore `DATABASE_EVENT` con un `eventName` è ancora accettato. `instructions` (facoltativo) viene aggiunto al prompt dell'agente per le esecuzioni avviate dall'attivatore.
+Un attivatore `EVENT` accetta le stesse impostazioni delle [`eventTriggerSettings` di una funzione logica](/it/developers/extend/apps/logic/logic-functions#database-event-trigger-payload), tranne per il fatto che richiede un oggetto e un'azione. Con `on: 'appEvent'` e un `eventUniversalIdentifier`, viene invece eseguito in base a uno degli [eventi](/it/developers/extend/apps/logic/events#triggering-an-agent) della tua app, senza oggetto o azione, e la sua esecuzione riceve l'occorrenza dell'evento anziché un record. Il precedente attivatore `DATABASE_EVENT` con un `eventName` è ancora accettato. `instructions` (facoltativo) viene aggiunto al prompt dell'agente per le esecuzioni avviate dall'attivatore.
 
 Per impostazione predefinita, un agente restituisce testo in formato libero. Per ottenere un output strutturato, imposta `responseFormat` su `{ type: 'json' }` e fornisci uno `schema`:
 
