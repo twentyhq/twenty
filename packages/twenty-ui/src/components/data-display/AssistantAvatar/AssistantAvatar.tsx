@@ -32,13 +32,19 @@ export const AssistantAvatar = ({
     isNonEmptyString(ariaLabel) || isNonEmptyString(ariaLabelledBy);
   const isBrightPalette = color === 'sky' || color === 'yellow';
   const faceShade = isBrightPalette ? 11 : 10;
+  const body = ASSISTANT_AVATAR_BODY_ASSET_BY_SHAPE[shape];
   const avatarStyle: CSSProperties &
     Record<`--assistant-avatar-${string}`, string> = {
     '--assistant-avatar-body-color':
       themeCssVariables.color[`${color}${isDark ? 5 : 4}`],
     '--assistant-avatar-shade-color':
       themeCssVariables.color[`${color}${isDark ? 3 : 8}`],
-    '--assistant-avatar-body-image': `url("${ASSISTANT_AVATAR_BODY_ASSET_BY_SHAPE[shape]}")`,
+    '--assistant-avatar-body-image': `url("${body.front}")`,
+    ...(activity &&
+      activity !== 'static' && {
+        '--assistant-avatar-turn-image': `url("${body.turn}")`,
+        '--assistant-avatar-eye-depth': body.eyeDepth,
+      }),
     '--assistant-avatar-face-color':
       themeCssVariables.color[`${color}${faceShade}`],
     width: size,
@@ -56,6 +62,7 @@ export const AssistantAvatar = ({
       data-color={color}
       data-face={face}
       data-size={size}
+      data-activity={activity}
       data-animated={activity ? activity !== 'static' : isAnimated}
       role={hasAccessibleName ? 'img' : undefined}
       aria-label={ariaLabel}

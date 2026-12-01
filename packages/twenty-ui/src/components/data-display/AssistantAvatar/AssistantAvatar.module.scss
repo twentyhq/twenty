@@ -33,3 +33,70 @@
     display: none;
   }
 }
+
+@property --assistant-avatar-turn {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (mask-position: calc(round(nearest, 1.2, 1) * 10%) center) {
+    .root[data-activity='idle'],
+    .root[data-activity='thinking'],
+    .root[data-activity='working'] {
+      animation: headTurn var(--turn-period) ease-in-out infinite;
+
+      .body {
+        // Eleven Blender views run from -30 to +30 degrees in six-degree steps.
+        mask-image: var(--assistant-avatar-turn-image);
+        mask-size: 1100% 100%;
+        mask-position: calc(
+            50% + round(nearest, var(--assistant-avatar-turn), 1) * 10%
+          )
+          center;
+      }
+
+      > :last-child {
+        --yaw: calc(var(--assistant-avatar-turn) * 6deg);
+        translate: calc(sin(var(--yaw)) * var(--assistant-avatar-eye-depth)) 0;
+        scale: cos(var(--yaw)) 1;
+      }
+    }
+
+    .root[data-activity='idle'] {
+      --turn-period: 7s;
+      --first-turn: 4;
+      --second-turn: -3;
+    }
+
+    .root[data-activity='thinking'] {
+      --turn-period: 5.8s;
+      --first-turn: -5;
+      --second-turn: 2;
+    }
+
+    .root[data-activity='working'] {
+      --turn-period: 3.8s;
+      --first-turn: 3;
+      --second-turn: -3;
+    }
+  }
+}
+
+@keyframes headTurn {
+  0%,
+  9%,
+  52%,
+  100% {
+    --assistant-avatar-turn: 0;
+  }
+  26%,
+  36% {
+    --assistant-avatar-turn: var(--first-turn);
+  }
+  73%,
+  82% {
+    --assistant-avatar-turn: var(--second-turn);
+  }
+}
