@@ -45,7 +45,6 @@ import { deleteOneAgent } from 'test/integration/metadata/suites/agent/utils/del
 import { expectEventually } from 'test/integration/utils/expect-eventually.util';
 import { waitForDeferredWorkspaceOperationsOrThrow } from 'test/integration/utils/wait-for-deferred-workspace-operations-or-throw.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
-import { waitForDeferredWorkspaceOperationsOrThrow } from 'test/integration/utils/wait-for-deferred-workspace-operations-or-throw.util';
 import {
   buildAgentExecutionResult,
   buildWaitingAgentExecutionResult,
