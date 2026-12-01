@@ -16,6 +16,7 @@ import { type RecordAccessGroupPlanStep } from 'src/engine/permissions/internal/
 import { type AccessGroupPropagationProgress } from 'src/engine/permissions/internal/access-group/types/access-group-propagation-progress.type';
 import { type RecordAccessGroupPlanObjectStep } from 'src/engine/permissions/internal/access-group/types/record-access-group-plan-object-step.type';
 import { type RecordAccessGroupPlanRecordStep } from 'src/engine/permissions/internal/access-group/types/record-access-group-plan-record-step.type';
+import { isObjectUsingRecordAccessGroups } from 'src/engine/permissions/internal/access-group/utils/is-object-using-record-access-groups.util';
 import { buildRecordPlanSteps } from 'src/engine/permissions/internal/access-group/utils/build-record-plan-steps.util';
 import { computeAccessGroupPropagationRecordCounts } from 'src/engine/permissions/internal/access-group/utils/compute-access-group-propagation-record-counts.util';
 import { areRecordAccessGroupComputesAlreadyPlanned } from 'src/engine/permissions/internal/access-group/utils/are-record-access-group-computes-already-planned.util';
@@ -265,17 +266,13 @@ export class RecordAccessGroupPlanService {
     workspaceId: string;
     steps: RecordAccessGroupInMemoryPlanStep[];
   }): Promise<void> {
-    const stepsToPersist: RecordAccessGroupPlanRecordStep[] = [];
-
-    for (const { writtenRecords: _writtenRecords, ...step } of steps) {
-      if (
-        await this.recordAccessGroupComputationService.isObjectUsingRecordAccessGroups(
-          { workspaceId, objectMetadataId: step.objectMetadataId },
-        )
-      ) {
-        stepsToPersist.push(step);
-      }
-    }
+    const metadataMaps =
+      await this.recordAccessGroupMetadataMapsService.find(workspaceId);
+    const stepsToPersist: RecordAccessGroupPlanRecordStep[] = steps
+      .filter(({ objectMetadataId }) =>
+        isObjectUsingRecordAccessGroups({ ...metadataMaps, objectMetadataId }),
+      )
+      .map(({ writtenRecords: _writtenRecords, ...step }) => step);
 
     if (!isNonEmptyArray(stepsToPersist)) {
       return;
