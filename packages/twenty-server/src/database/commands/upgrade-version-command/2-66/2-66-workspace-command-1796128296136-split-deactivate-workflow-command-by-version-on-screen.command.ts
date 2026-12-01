@@ -1,5 +1,6 @@
 import { Command } from 'nest-commander';
 import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from 'twenty-shared/application';
+import { isDefined } from 'twenty-shared/utils';
 
 import { ProvisionedWorkspaceCommandRunner } from 'src/database/commands/command-runners/provisioned-workspace.command-runner';
 import { WorkspaceIteratorService } from 'src/database/commands/command-runners/workspace-iterator.service';
@@ -7,6 +8,7 @@ import { type RunOnWorkspaceArgs } from 'src/database/commands/command-runners/w
 import { buildDeactivateVersionCommandUpdate } from 'src/database/commands/upgrade-version-command/2-66/utils/build-deactivate-version-command-update.util';
 import { buildMissingStandardCommandMenuItemsToCreate } from 'src/database/commands/upgrade-version-command/utils/build-missing-standard-command-menu-items-to-create.util';
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
+import { resolveEffectiveFlatEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity-property.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { STANDARD_COMMAND_MENU_ITEMS } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
@@ -43,10 +45,13 @@ export class SplitDeactivateWorkflowCommandByVersionOnScreenCommand extends Prov
       flatCommandMenuItemMaps.byUniversalIdentifier[
         STANDARD_COMMAND_MENU_ITEMS.deactivateWorkflow.universalIdentifier
       ];
-    const isDeactivateWorkflowActive =
-      deactivateWorkflow?.overrides?.isActive ??
-      deactivateWorkflow?.isActive ??
-      true;
+    const isDeactivateWorkflowActive = isDefined(deactivateWorkflow)
+      ? resolveEffectiveFlatEntityProperty({
+          metadataName: 'commandMenuItem',
+          flatEntity: deactivateWorkflow,
+          property: 'isActive',
+        })
+      : true;
 
     const commandMenuItemsToCreate =
       buildMissingStandardCommandMenuItemsToCreate({
