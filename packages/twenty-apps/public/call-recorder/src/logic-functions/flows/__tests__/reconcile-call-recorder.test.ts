@@ -1060,6 +1060,173 @@ describe('reconcileCallRecorderForCalendarEventIds', () => {
     expect(recallBotCreateCalls()).toHaveLength(1);
   });
 
+  it('keeps the bot booked under a pre-canonical key instead of booking a second one', async () => {
+    const legacyCallRecordingId = computeCallRecordingIdForMeeting(
+      `link:us02web.zoom.us/j/123456789:${FUTURE_STARTS_AT}`,
+    );
+    const client = buildFakeCoreApiClient({
+      calendarEvents: [
+        buildCalendarEvent({
+          conferenceLink: {
+            primaryLinkUrl: 'https://us02web.zoom.us/j/123456789?pwd=abc',
+          },
+        }),
+      ],
+      callRecordings: [
+        {
+          id: legacyCallRecordingId,
+          title: 'Customer Sync',
+          status: 'SCHEDULED',
+          recordingRequestStatus: 'REQUESTED',
+          calendarEventId: 'calendar-event-1',
+          externalBotId: 'recall-bot-legacy',
+        },
+      ],
+    });
+
+    const result = await reconcileCallRecorderForCalendarEventIds({
+      client,
+      calendarEventIds: ['calendar-event-1'],
+      now: NOW,
+    });
+
+    expect(result).toEqual([
+      expect.objectContaining({
+        action: 'UPDATED',
+        callRecordingId: legacyCallRecordingId,
+      }),
+    ]);
+    expect(client.callRecordings).toEqual([
+      expect.objectContaining({
+        id: legacyCallRecordingId,
+        recordingRequestStatus: 'REQUESTED',
+        externalBotId: 'recall-bot-legacy',
+      }),
+    ]);
+    expect(recallBotCreateCalls()).toHaveLength(0);
+    expect(recallBotDeleteCalls()).toHaveLength(0);
+  });
+
+  it('books a bot for each Webex meeting that shared a pre-canonical key', async () => {
+    const legacyCallRecordingId = computeCallRecordingIdForMeeting(
+      `link:acme.webex.com/acme/j.php:${FUTURE_STARTS_AT}`,
+    );
+    const client = buildFakeCoreApiClient({
+      calendarEvents: [
+        buildCalendarEvent({
+          conferenceLink: {
+            primaryLinkUrl: 'https://acme.webex.com/acme/j.php?MTID=m111',
+          },
+        }),
+        buildCalendarEvent({
+          id: 'calendar-event-2',
+          title: 'Partner Sync',
+          iCalUid: 'partner-sync-uid',
+          conferenceLink: {
+            primaryLinkUrl: 'https://acme.webex.com/acme/j.php?MTID=m222',
+          },
+        }),
+      ],
+      callRecordings: [
+        {
+          id: legacyCallRecordingId,
+          title: 'Customer Sync',
+          status: 'SCHEDULED',
+          recordingRequestStatus: 'REQUESTED',
+          calendarEventId: 'calendar-event-1',
+          externalBotId: 'recall-bot-legacy',
+        },
+      ],
+    });
+
+    const result = await reconcileCallRecorderForCalendarEventIds({
+      client,
+      calendarEventIds: ['calendar-event-1', 'calendar-event-2'],
+      now: NOW,
+    });
+
+    expect(result).toHaveLength(2);
+    expect(result).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          action: 'UPDATED',
+          callRecordingId: legacyCallRecordingId,
+        }),
+        expect.objectContaining({
+          action: 'CREATED',
+          callRecordingId: computeCallRecordingIdForMeeting(
+            `link:acme.webex.com/acme/j.php?mtid=m222:${FUTURE_STARTS_AT}`,
+          ),
+        }),
+      ]),
+    );
+    expect(recallBotCreateCalls()).toHaveLength(1);
+    expect(JSON.parse(recallBotCreateCalls()[0][1].body ?? '')).toEqual(
+      expect.objectContaining({
+        meeting_url: 'https://acme.webex.com/acme/j.php?MTID=m222',
+      }),
+    );
+    expect(recallBotDeleteCalls()).toHaveLength(0);
+  });
+
+  it('books a fresh bot when a meeting booked under a pre-canonical key moves', async () => {
+    const NEW_STARTS_AT = '2026-01-01T17:00:00.000Z';
+    const legacyCallRecordingId = computeCallRecordingIdForMeeting(
+      `link:us02web.zoom.us/j/123456789:${FUTURE_STARTS_AT}`,
+    );
+    const client = buildFakeCoreApiClient({
+      calendarEvents: [
+        buildCalendarEvent({
+          startsAt: NEW_STARTS_AT,
+          endsAt: '2026-01-01T18:00:00.000Z',
+          conferenceLink: {
+            primaryLinkUrl: 'https://us02web.zoom.us/j/123456789',
+          },
+        }),
+      ],
+      callRecordings: [
+        {
+          id: legacyCallRecordingId,
+          title: 'Customer Sync',
+          status: 'SCHEDULED',
+          recordingRequestStatus: 'REQUESTED',
+          calendarEventId: 'calendar-event-1',
+          externalBotId: 'recall-bot-legacy',
+        },
+      ],
+    });
+
+    const result = await reconcileCallRecorderForCalendarEventIds({
+      client,
+      calendarEventIds: ['calendar-event-1'],
+      removedOccurrences: [
+        {
+          calendarEventId: 'calendar-event-1',
+          realMeetingKey: `link:zoom.us/j/123456789:${FUTURE_STARTS_AT}`,
+          startsAt: FUTURE_STARTS_AT,
+        },
+      ],
+      now: NOW,
+    });
+
+    expect(result).toEqual([
+      expect.objectContaining({
+        action: 'CANCELED',
+        callRecordingId: legacyCallRecordingId,
+      }),
+      expect.objectContaining({
+        action: 'CREATED',
+        callRecordingId: computeCallRecordingIdForMeeting(
+          `link:zoom.us/j/123456789:${NEW_STARTS_AT}`,
+        ),
+      }),
+    ]);
+    expect(recallBotDeleteCalls().map(([requestUrl]) => requestUrl)).toEqual([
+      `${RECALL_API_BASE_URL}/bot/recall-bot-legacy/`,
+    ]);
+    expect(recallBotCreateCalls()).toHaveLength(1);
+  });
+
   it('does not create a duplicate when a non-policy-managed open recording already exists', async () => {
     const client = buildFakeCoreApiClient({
       calendarEvents: [buildCalendarEvent()],
