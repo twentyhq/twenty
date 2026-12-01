@@ -180,6 +180,10 @@ export class AgentRunTurnService {
       );
     }
 
+    const memberTimeZone = isUserAuthContext(executionContext.authContext)
+      ? executionContext.authContext.workspaceMember.timeZone
+      : undefined;
+
     const turn = await this.agentTurnService.start({
       workspace,
       modelId: persona.modelId,
@@ -198,12 +202,17 @@ export class AgentRunTurnService {
           registryAccess.type === 'catalog'
             ? buildToolCatalogSection(toolset.toolCatalog, [])
             : ''
-        }\n\n${buildAgentRunCurrentDateSection({
-          now: new Date(),
-          timeZone: isUserAuthContext(executionContext.authContext)
-            ? executionContext.authContext.workspaceMember.timeZone
-            : undefined,
-        })}`,
+        }`,
+        // kept out of the cached system message so its cache survives the clock
+        contextMessages: [
+          {
+            role: 'system',
+            content: buildAgentRunCurrentDateSection({
+              now: new Date(),
+              timeZone: memberTimeZone,
+            }),
+          },
+        ],
         messages: [
           ...(await convertToModelMessages(
             replaceUnsupportedFileParts(

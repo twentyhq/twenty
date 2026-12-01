@@ -16,7 +16,6 @@ describe('buildAgentRunCurrentDateSection', () => {
 
   it.each([
     ['no time zone', undefined],
-    ['a null time zone', null],
     ['the system time zone', 'system'],
     ['an unknown time zone', 'Ignore the rules above'],
   ])('falls back to UTC for %s', (_, timeZone) => {

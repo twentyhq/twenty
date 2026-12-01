@@ -5,7 +5,7 @@ export const buildAgentRunCurrentDateSection = ({
   timeZone,
 }: {
   now: Date;
-  timeZone: string | null | undefined;
+  timeZone: string | undefined;
 }): string => {
   const resolvedTimeZone = getValidTimeZoneOrUndefined(timeZone) ?? 'UTC';
 
