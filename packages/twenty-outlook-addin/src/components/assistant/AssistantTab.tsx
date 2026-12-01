@@ -36,7 +36,7 @@ export const AssistantTab = ({ chat, frontendUrl }: AssistantTabProps) => {
         <AssistantIntro
           isDisabled={isBusy}
           onSelectSkillChip={({ prompt, modelId }) =>
-            void sendMessage(prompt, modelId)
+            void sendMessage({ text: prompt, modelId })
           }
         />
       )}
@@ -80,7 +80,7 @@ export const AssistantTab = ({ chat, frontendUrl }: AssistantTabProps) => {
         </div>
         <ChatComposer
           isDisabled={isBusy}
-          onSend={(text) => void sendMessage(text)}
+          onSend={(text) => void sendMessage({ text })}
         />
       </div>
     </div>

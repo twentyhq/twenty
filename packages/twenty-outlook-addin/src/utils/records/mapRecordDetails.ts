@@ -1,5 +1,6 @@
 import { isNonEmptyString } from '@sniptt/guards';
 
+import { FieldMetadataType } from 'twenty-shared/types';
 import { type ObjectMetadata } from '../../types/ObjectMetadata';
 import {
   type RecordDetails,
@@ -78,11 +79,11 @@ export const mapRecordDetails = ({
       continue;
     }
 
-    if (field.type === 'EMAILS') {
+    if (field.type === FieldMetadataType.EMAILS) {
       emails.push(...readEmails(rawValue));
     }
 
-    if (field.type === 'PHONES') {
+    if (field.type === FieldMetadataType.PHONES) {
       const phone = readPhone(rawValue);
 
       if (isDefined(phone)) {

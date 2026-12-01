@@ -22,7 +22,7 @@ export const TaskPane = ({ workspace, onSignOut }: TaskPaneProps) => {
 
   const askAssistant = (prompt: string) => {
     setTab('assistant');
-    void chat.sendMessage(prompt);
+    void chat.sendMessage({ text: prompt });
   };
 
   return (

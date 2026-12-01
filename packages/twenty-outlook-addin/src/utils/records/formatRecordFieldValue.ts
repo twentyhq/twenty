@@ -1,5 +1,6 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
+import { FieldMetadataType } from 'twenty-shared/types';
 import { type FieldMetadata } from '../../types/ObjectMetadata';
 import { i18n } from '../../shared/i18n';
 import { doNotTranslate } from '../../shared/utils/doNotTranslate';
@@ -22,7 +23,8 @@ export const formatRecordFieldValue = ({
 
   if (
     isDefined(field.options) &&
-    (field.type === 'SELECT' || field.type === 'MULTI_SELECT')
+    (field.type === FieldMetadataType.SELECT ||
+      field.type === FieldMetadataType.MULTI_SELECT)
   ) {
     if (Array.isArray(rawValue) && rawValue.length === 0) {
       return null;
@@ -34,12 +36,13 @@ export const formatRecordFieldValue = ({
     );
   }
 
-  if (field.type === 'BOOLEAN') {
+  if (field.type === FieldMetadataType.BOOLEAN) {
     return rawValue === true ? i18n._('Yes') : i18n._('No');
   }
 
   if (
-    (field.type === 'DATE' || field.type === 'DATE_TIME') &&
+    (field.type === FieldMetadataType.DATE ||
+      field.type === FieldMetadataType.DATE_TIME) &&
     typeof rawValue === 'string'
   ) {
     const date = new Date(rawValue);
@@ -49,7 +52,7 @@ export const formatRecordFieldValue = ({
     }
 
     // A DATE is a calendar day sent as yyyy-MM-dd (read as UTC midnight): show that day everywhere
-    return field.type === 'DATE'
+    return field.type === FieldMetadataType.DATE
       ? date.toLocaleDateString(i18n.locale, {
           timeZone: doNotTranslate('UTC'),
         })

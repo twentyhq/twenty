@@ -3,7 +3,6 @@ import {
   type AskQuestionItem,
   type AskQuestionResponse,
 } from 'twenty-shared/ai';
-import { isDefined } from 'twenty-shared/utils';
 
 export const formatQuestionAnswer = ({
   question,
@@ -13,10 +12,10 @@ export const formatQuestionAnswer = ({
   answer: AskQuestionResponse;
 }): string =>
   [
-    ...answer.selectedOptionIndices.map(
-      (index) => question.options[index]?.label,
-    ),
+    ...question.options
+      .filter((_option, index) => answer.selectedOptionIndices.includes(index))
+      .map(({ label }) => label),
     answer.freeText,
   ]
-    .filter((part) => isDefined(part) && isNonEmptyString(part))
+    .filter(isNonEmptyString)
     .join(', ');

@@ -202,7 +202,13 @@ export const useAgentChat = () => {
   }, [subscribeToThread]);
 
   const sendMessage = useCallback(
-    async (text: string, modelId: string = AGENT_CHAT_MODEL_ID) => {
+    async ({
+      text,
+      modelId = AGENT_CHAT_MODEL_ID,
+    }: {
+      text: string;
+      modelId?: string;
+    }) => {
       const trimmedText = text.trim();
 
       if (!isNonEmptyString(trimmedText) || status !== 'idle') {

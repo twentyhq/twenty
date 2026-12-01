@@ -1,3 +1,5 @@
+import { type FieldMetadataType } from 'twenty-shared/types';
+
 export type FieldOption = {
   value: string;
   label: string;
@@ -13,7 +15,7 @@ export type FieldMetadata = {
   name: string;
   label: string;
   icon: string | null;
-  type: string;
+  type: FieldMetadataType;
   isSystem: boolean;
   isActive: boolean;
   options: FieldOption[] | null;

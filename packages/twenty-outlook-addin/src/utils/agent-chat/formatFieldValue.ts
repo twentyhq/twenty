@@ -15,6 +15,12 @@ const ADDRESS_FIELD_NAMES = [
   'addressCountry',
 ];
 
+const joinNonEmptyValues = (values: (string | null)[]): string | null => {
+  const nonEmptyValues = values.filter(isNonEmptyString);
+
+  return nonEmptyValues.length > 0 ? nonEmptyValues.join(', ') : null;
+};
+
 const truncate = (text: string) =>
   text.length > VALUE_MAX_LENGTH ? `${text.slice(0, VALUE_MAX_LENGTH)}…` : text;
 
@@ -67,20 +73,17 @@ const formatComposite = (record: Record<string, unknown>): string | null => {
       : `${amount} ${currencyCode}`;
   }
 
-  const addressParts = ADDRESS_FIELD_NAMES.map((key) =>
-    readString({ record, key }),
-  ).filter(isNonEmptyString);
-
-  return addressParts.length > 0 ? addressParts.join(', ') : null;
+  return joinNonEmptyValues(
+    ADDRESS_FIELD_NAMES.map((key) => readString({ record, key })),
+  );
 };
 
 const formatOtherObject = (record: Record<string, unknown>): string | null => {
-  const values = Object.entries(record)
-    .filter(([key]) => key !== 'id' && !key.endsWith(ID_SUFFIX))
-    .map(([, nestedValue]) => formatFullValue(nestedValue))
-    .filter(isNonEmptyString);
-
-  return values.length > 0 ? values.join(', ') : null;
+  return joinNonEmptyValues(
+    Object.entries(record)
+      .filter(([key]) => key !== 'id' && !key.endsWith(ID_SUFFIX))
+      .map(([, nestedValue]) => formatFullValue(nestedValue)),
+  );
 };
 
 const formatFullValue = (value: unknown): string | null => {
@@ -93,9 +96,7 @@ const formatFullValue = (value: unknown): string | null => {
   }
 
   if (Array.isArray(value)) {
-    const items = value.map(formatFullValue).filter(isNonEmptyString);
-
-    return items.length > 0 ? items.join(', ') : null;
+    return joinNonEmptyValues(value.map(formatFullValue));
   }
 
   if (isPlainObject(value)) {

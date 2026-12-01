@@ -1,7 +1,5 @@
 import { isNonEmptyString } from '@sniptt/guards';
-import { isPlainObject } from 'twenty-shared/utils';
-
-import { getWebsiteHost } from './getWebsiteHost';
+import { isPlainObject, normalizeDomain } from 'twenty-shared/utils';
 
 // %acme.com% also matches notacme.com and acme.com.br, so the parsed host must be the domain itself
 export const hasWebsiteDomain = ({
@@ -21,5 +19,5 @@ export const hasWebsiteDomain = ({
     return false;
   }
 
-  return getWebsiteHost(domainName.primaryLinkUrl) === domain;
+  return normalizeDomain(domainName.primaryLinkUrl) === normalizeDomain(domain);
 };

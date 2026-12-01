@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { getWebsiteHost } from '../getWebsiteHost';
 import { hasEmailAddress } from '../hasEmailAddress';
 import { hasWebsiteDomain } from '../hasWebsiteDomain';
 
@@ -46,6 +45,8 @@ describe('hasWebsiteDomain', () => {
   it.each([
     ['https://www.acme.com/about', true],
     ['acme.com', true],
+    ['WWW.Acme.com.', true],
+    ['', false],
     ['https://notacme.com', false],
     ['https://acme.com.br', false],
   ])('%s is acme.com: %s', (url, expected) => {
@@ -55,10 +56,5 @@ describe('hasWebsiteDomain', () => {
         domain: 'acme.com',
       }),
     ).toBe(expected);
-  });
-
-  it('reads hosts from loose URLs', () => {
-    expect(getWebsiteHost('WWW.Navy.example')).toBe('navy.example');
-    expect(getWebsiteHost('')).toBeNull();
   });
 });
