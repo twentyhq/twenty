@@ -1,10 +1,14 @@
 import { useLingui } from '@lingui/react/macro';
+import { useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import { IconDotsVertical, IconPlus, IconSettings } from 'twenty-ui/icon';
 
 import { type InboxChatAttention } from '@/inbox/types/InboxChatAttention';
 import { type NamedNavigationMenuItem } from '@/navigation-menu-item/common/types/NamedNavigationMenuItem';
+import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { useGetNavigationMenuTabLabel } from '@/navigation-menu-item/display/hooks/useGetNavigationMenuTabLabel';
+import { NavigationMenuTabMenuContent } from '@/navigation-menu-item/edit/components/NavigationMenuTabMenuContent';
 import { isNavigationMenuTabDraggingState } from '@/navigation-menu-item/common/states/isNavigationMenuTabDraggingState';
 import { MainNavigationDrawerMoreTabsMenuItem } from '@/navigation/components/MainNavigationDrawerMoreTabsMenuItem';
 import { MainNavigationDrawerMoreTabsDropTarget } from '@/navigation/components/MainNavigationDrawerMoreTabsDropTarget';
@@ -20,6 +24,9 @@ import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+
+const MORE_TABS_ROOT_PAGE_ID = 'root';
+const MORE_TABS_EDIT_TAB_PAGE_ID = 'edit-tab';
 
 type MainNavigationDrawerMoreTabsButtonProps = {
   hiddenTabs: Pick<NamedNavigationMenuItem, 'id' | 'name' | 'icon'>[];
@@ -54,6 +61,12 @@ export const MainNavigationDrawerMoreTabsButton = ({
   const isNavigationMenuTabDragging = useAtomStateValue(
     isNavigationMenuTabDraggingState,
   );
+  const isLayoutCustomizationModeEnabled = useAtomStateValue(
+    isLayoutCustomizationModeEnabledState,
+  );
+  const getNavigationMenuTabLabel = useGetNavigationMenuTabLabel();
+  const [editedTabId, setEditedTabId] = useState<string | null>(null);
+  const editedTab = hiddenTabs.find((tab) => tab.id === editedTabId);
 
   const label = t`More`;
   const hasTabItems = hiddenTabs.length > 0 || isSettingsInMenu;
@@ -115,50 +128,71 @@ export const MainNavigationDrawerMoreTabsButton = ({
         width={GenericDropdownContentWidth.Medium}
         aria-label={t`More tabs`}
       >
-        {hasTabItems && (
-          <Dropdown.Section>
-            {hiddenTabs.map((tab, index) => (
-              <MainNavigationDrawerSortableTab
-                key={tab.id}
-                tabId={tab.id}
-                index={firstHiddenTabIndex + index}
-                isLastInGroup={index === hiddenTabs.length - 1}
-                isInMoreMenu
-              >
-                <MainNavigationDrawerMoreTabsMenuItem
-                  tab={tab}
-                  isSelected={tab.id === activeTabId}
-                  isDragging={isNavigationMenuTabDragging}
-                  onSelect={() => switchToNavigationMenuTab(tab.id)}
-                />
-              </MainNavigationDrawerSortableTab>
-            ))}
-            {isSettingsInMenu && (
-              <Dropdown.OptionItem
-                startIcon={<SelectOptionIcon Icon={IconSettings} />}
-                selected={isSettingsActive}
-                onSelect={() =>
-                  switchNavigationDrawerTab(NAVIGATION_DRAWER_TABS.SETTINGS)
-                }
-              >
-                {t`Settings`}
-              </Dropdown.OptionItem>
-            )}
-          </Dropdown.Section>
-        )}
-        {isAddTabInMenu && (
-          <>
-            {hasTabItems && <Dropdown.Separator />}
+        <Dropdown.Page id={MORE_TABS_ROOT_PAGE_ID}>
+          {hasTabItems && (
             <Dropdown.Section>
-              <Dropdown.OptionItem
-                startIcon={<SelectOptionIcon Icon={IconPlus} />}
-                onSelect={createNavigationMenuTab}
-              >
-                {t`Add tab`}
-              </Dropdown.OptionItem>
+              {hiddenTabs.map((tab, index) => (
+                <MainNavigationDrawerSortableTab
+                  key={tab.id}
+                  tabId={tab.id}
+                  index={firstHiddenTabIndex + index}
+                  isLastInGroup={index === hiddenTabs.length - 1}
+                  isInMoreMenu
+                >
+                  <MainNavigationDrawerMoreTabsMenuItem
+                    tab={tab}
+                    isSelected={tab.id === activeTabId}
+                    isDragging={isNavigationMenuTabDragging}
+                    onSelect={() => switchToNavigationMenuTab(tab.id)}
+                    onEdit={
+                      isLayoutCustomizationModeEnabled
+                        ? () => setEditedTabId(tab.id)
+                        : undefined
+                    }
+                    editPageId={MORE_TABS_EDIT_TAB_PAGE_ID}
+                  />
+                </MainNavigationDrawerSortableTab>
+              ))}
+              {isSettingsInMenu && (
+                <Dropdown.OptionItem
+                  startIcon={<SelectOptionIcon Icon={IconSettings} />}
+                  selected={isSettingsActive}
+                  onSelect={() =>
+                    switchNavigationDrawerTab(NAVIGATION_DRAWER_TABS.SETTINGS)
+                  }
+                >
+                  {t`Settings`}
+                </Dropdown.OptionItem>
+              )}
             </Dropdown.Section>
-          </>
-        )}
+          )}
+          {isAddTabInMenu && (
+            <>
+              {hasTabItems && <Dropdown.Separator />}
+              <Dropdown.Section>
+                <Dropdown.OptionItem
+                  startIcon={<SelectOptionIcon Icon={IconPlus} />}
+                  onSelect={createNavigationMenuTab}
+                >
+                  {t`Add tab`}
+                </Dropdown.OptionItem>
+              </Dropdown.Section>
+            </>
+          )}
+        </Dropdown.Page>
+        <Dropdown.Page id={MORE_TABS_EDIT_TAB_PAGE_ID}>
+          {isDefined(editedTab) && (
+            <>
+              <Dropdown.Back>
+                {getNavigationMenuTabLabel(editedTab)}
+              </Dropdown.Back>
+              <NavigationMenuTabMenuContent
+                key={editedTab.id}
+                tab={editedTab}
+              />
+            </>
+          )}
+        </Dropdown.Page>
       </DropdownContent>
     </DropdownRoot>
   );
