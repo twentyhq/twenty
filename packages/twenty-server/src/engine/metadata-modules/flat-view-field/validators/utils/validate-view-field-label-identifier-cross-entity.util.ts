@@ -2,27 +2,26 @@ import { msg, t } from '@lingui/core/macro';
 import { ViewType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
+import {
+  FlatEntityMapsException,
+  FlatEntityMapsExceptionCode,
+} from 'src/engine/metadata-modules/flat-entity/exceptions/flat-entity-maps.exception';
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
-import { findFlatEntityByUniversalIdentifierOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier-or-throw.util';
 import { ViewExceptionCode } from 'src/engine/metadata-modules/view/exceptions/view.exception';
 import { type OrchestratorFailureReport } from 'src/engine/workspace-manager/workspace-migration/types/workspace-migration-orchestrator.type';
 import { type AllUniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/all-universal-flat-entity-maps.type';
-import { type UniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-entity-maps.type';
-import { type UniversalFlatViewField } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-view-field.type';
 import { type UniversalDeleteViewFieldAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/view-field/types/workspace-migration-view-field-action.type';
 import { getEmptyFlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/utils/get-flat-entity-validation-error.util';
 
 export const validateViewFieldLabelIdentifierCrossEntity = ({
   optimisticUniversalFlatMaps,
   deletedViewFieldActions,
-  preDeletionFlatViewFieldMaps,
 }: {
   optimisticUniversalFlatMaps: Pick<
     AllUniversalFlatEntityMaps,
     'flatObjectMetadataMaps' | 'flatViewMaps' | 'flatViewFieldMaps'
   >;
   deletedViewFieldActions: UniversalDeleteViewFieldAction[];
-  preDeletionFlatViewFieldMaps: UniversalFlatEntityMaps<UniversalFlatViewField>;
 }): Pick<OrchestratorFailureReport, 'viewField'> => {
   const validationErrors: Pick<OrchestratorFailureReport, 'viewField'> = {
     viewField: [],
@@ -35,10 +34,14 @@ export const validateViewFieldLabelIdentifierCrossEntity = ({
   const alreadyCheckedViewUniversalIdentifiers = new Set<string>();
 
   for (const deleteAction of deletedViewFieldActions) {
-    const deletedViewField = findFlatEntityByUniversalIdentifierOrThrow({
-      universalIdentifier: deleteAction.universalIdentifier,
-      flatEntityMaps: preDeletionFlatViewFieldMaps,
-    });
+    const deletedViewField = deleteAction.flatEntity;
+
+    if (!isDefined(deletedViewField)) {
+      throw new FlatEntityMapsException(
+        `View field delete action is missing its flat entity (universalIdentifier: ${deleteAction.universalIdentifier}), should never occur`,
+        FlatEntityMapsExceptionCode.INTERNAL_SERVER_ERROR,
+      );
+    }
 
     const { viewUniversalIdentifier, fieldMetadataUniversalIdentifier } =
       deletedViewField;
