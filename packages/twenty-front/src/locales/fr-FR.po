@@ -768,7 +768,7 @@ msgstr "{connectedMemberCount, plural, =0 {Aucun membre connecté} one {Connect�
 #. js-lingui-id: +/1b4D
 #: src/modules/settings/applications/utils/getProviderConnectionCheckBanner.ts
 msgid "{connectionName}: {title}"
-msgstr ""
+msgstr "{connectionName} : {title}"
 
 #. js-lingui-id: 3gdGx+
 #: src/modules/settings/applications/hooks/useConnectApplicationWithApiKey.ts
@@ -901,7 +901,7 @@ msgstr ""
 #. js-lingui-id: iNBFMi
 #: src/modules/settings/applications/utils/getProviderConnectionCheckBanner.ts
 msgid "{failingConnectionCount, plural, one {{failingConnectionCount} {providerDisplayName} connection needs action} other {{failingConnectionCount} {providerDisplayName} connections need action}}"
-msgstr ""
+msgstr "{failingConnectionCount, plural, one {{failingConnectionCount} connexion {providerDisplayName} nécessite une action} other {{failingConnectionCount} connexions {providerDisplayName} nécessitent une action}}"
 
 #. js-lingui-id: bPZh8X
 #: src/modules/activities/timeline-activities/rows/main-object/components/EventRowMainObjectUpdated.tsx
@@ -4313,13 +4313,13 @@ msgstr "Espace de travail du propriétaire de l'application"
 #. js-lingui-id: i7gfzq
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "App registration ID"
-msgstr ""
+msgstr "ID d'enregistrement d'application"
 
 #. js-lingui-id: jtdMQ0
 #: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
 #: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
 msgid "App server variable updated"
-msgstr ""
+msgstr "Variable du serveur d'applications mise à jour"
 
 #. js-lingui-id: hIGwzP
 #: src/pages/settings/applications/tabs/SettingsApplicationFunctionDomainSection.tsx
@@ -11265,7 +11265,7 @@ msgstr "Terminé {doneTime}"
 #. js-lingui-id: yIorQG
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow.tsx
 msgid "Done editing {fieldLabel}"
-msgstr ""
+msgstr "Modification de {fieldLabel} terminée"
 
 #. js-lingui-id: Wm78zZ
 #: src/modules/settings/experience/components/NumberFormatSelect.tsx
@@ -11611,7 +11611,7 @@ msgstr "Éditer"
 #. js-lingui-id: BD+87y
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow.tsx
 msgid "Edit {fieldLabel}"
-msgstr ""
+msgstr "Modifier {fieldLabel}"
 
 #. js-lingui-id: Fw7UIN
 #: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
@@ -17358,7 +17358,7 @@ msgstr "URI de l'émetteur"
 #. js-lingui-id: fOKO4b
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
 msgid "It moves to Deleted, where you can restore it"
-msgstr ""
+msgstr "Il est déplacé vers Éléments supprimés, où vous pouvez le restaurer"
 
 #. js-lingui-id: Lj7sBL
 #: src/modules/localization/hooks/useLocaleOptions.ts
@@ -17536,7 +17536,7 @@ msgstr "Continuer à exécuter les nœuds suivants même si celui-ci échoue"
 #. js-lingui-id: RQElWR
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
 msgid "Keep it"
-msgstr ""
+msgstr "Le conserver"
 
 #. js-lingui-id: AHYRpC
 #: src/modules/settings/unsubscribers/utils/getUnsubscribePageTrackingCopy.ts
@@ -20291,16 +20291,9 @@ msgid "name@{emailDomain}"
 msgstr "nom@{emailDomain}"
 
 #. js-lingui-id: gwp5kP
-#: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemTypeTooltip.tsx
-#: src/modules/navigation-menu-item/edit/hooks/useNavigationMenuItemAddOptions.tsx
 msgid "Native page"
 msgstr "Page native"
-
-#. js-lingui-id: u7/nYk
-#: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
-msgid "Native pages"
-msgstr "Pages natives"
 
 #. js-lingui-id: JxC/pi
 #: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerManual.tsx
@@ -23084,7 +23077,7 @@ msgstr "Ou"
 #. js-lingui-id: LB8WVl
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionOtherOption.tsx
 msgid "Or write your own response"
-msgstr ""
+msgstr "Ou rédigez votre propre réponse"
 
 #. js-lingui-id: 4OE5Sf
 #: src/modules/advanced-text-editor/constants/RichTextColorDisplayNames.ts
@@ -24347,12 +24340,12 @@ msgstr "Tarifs"
 #. js-lingui-id: T/R+Qz
 #: src/modules/settings/domains/components/SettingsPublicDomainsListCard.tsx
 msgid "Primary"
-msgstr ""
+msgstr "Principal"
 
 #. js-lingui-id: EaABPC
 #: src/modules/settings/domains/components/SettingPublicDomainRowDropdownMenu.tsx
 msgid "Primary domain updated"
-msgstr ""
+msgstr "Domaine principal mis à jour"
 
 #. js-lingui-id: 0Ni6nR
 #: src/modules/object-record/record-field/ui/form-types/components/FormEmailsFieldInput.tsx
@@ -24602,7 +24595,7 @@ msgstr "Les sujets publics apparaissent sur la page de préférences des destina
 #. js-lingui-id: EEYbdt
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
 msgid "Publish"
-msgstr ""
+msgstr "Publier"
 
 #. js-lingui-id: zSYgxW
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationDistributionTab.tsx
@@ -26771,7 +26764,7 @@ msgstr "Enregistrer comme nouvelle vue"
 #. js-lingui-id: 0Fg/r7
 #: src/modules/ai/constants/ActionToolApproveLabels.ts
 msgid "Save campaign"
-msgstr ""
+msgstr "Enregistrer la campagne"
 
 #. js-lingui-id: VenpPu
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldSaveButton.tsx
@@ -28134,7 +28127,7 @@ msgstr "Envoyer maintenant"
 #. js-lingui-id: 4k2VbT
 #: src/modules/ai/constants/ActionToolApproveLabels.ts
 msgid "Send request"
-msgstr ""
+msgstr "Envoyer la requête"
 
 #. js-lingui-id: eus61c
 #: src/modules/settings/experience/components/BrowserNotificationPermissionCard.tsx
@@ -28307,7 +28300,7 @@ msgstr "Définir comme défaut"
 #. js-lingui-id: S43Y1A
 #: src/modules/settings/domains/components/SettingPublicDomainRowDropdownMenu.tsx
 msgid "Set as primary"
-msgstr ""
+msgstr "Définir comme principal"
 
 #. js-lingui-id: ml98ku
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldMenuItem.tsx
@@ -28508,7 +28501,7 @@ msgstr "Partager"
 #. js-lingui-id: ErsUGa
 #: src/modules/ai/constants/ActionToolApproveLabels.ts
 msgid "Share record"
-msgstr ""
+msgstr "Partager l'enregistrement"
 
 #. js-lingui-id: S1jlER
 #: src/modules/settings/privacy/components/SettingsPrivacySharingWithTwenty.tsx
@@ -33974,7 +33967,7 @@ msgstr "Valeurs avant suppression"
 #. js-lingui-id: dpc0qG
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "Variable"
-msgstr ""
+msgstr "Variable"
 
 #. js-lingui-id: M9lOpp
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
@@ -35830,7 +35823,7 @@ msgstr "Votre propre utilisation de l'IA, distincte des crédits de l'espace de 
 #. js-lingui-id: nFRjch
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionOtherOption.tsx
 msgid "Your own response"
-msgstr ""
+msgstr "Votre propre réponse"
 
 #. js-lingui-id: 8mfOAZ
 #: src/modules/settings/billing/components/AddPaymentMethodForm.tsx
