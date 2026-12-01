@@ -76,6 +76,7 @@ import { WorkspaceInvitationModule } from 'src/engine/core-modules/workspace-inv
 import { WorkspaceModule } from 'src/engine/core-modules/workspace/workspace.module';
 import { AiBillingModule } from 'src/engine/metadata-modules/ai/ai-billing/ai-billing.module';
 import { AiModelsModule } from 'src/engine/metadata-modules/ai/ai-models/ai-models.module';
+import { PageLayoutFilterModule } from 'src/engine/metadata-modules/page-layout-filter/page-layout-filter.module';
 import { PageLayoutModule } from 'src/engine/metadata-modules/page-layout/page-layout.module';
 import { RoleModule } from 'src/engine/metadata-modules/role/role.module';
 import { ChannelVisibilityModule } from 'src/engine/permissions/channel-visibility/channel-visibility.module';
@@ -183,6 +184,7 @@ import { StoredFormulaFieldModule } from 'src/engine/core-modules/stored-formula
     ApiKeyModule,
     DpaModule,
     PageLayoutModule,
+    PageLayoutFilterModule,
     ImpersonationModule,
     TrashCleanupModule,
     CodeInterpreterSessionCleanupModule,

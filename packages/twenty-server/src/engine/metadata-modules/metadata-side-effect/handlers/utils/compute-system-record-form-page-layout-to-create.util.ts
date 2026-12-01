@@ -65,6 +65,7 @@ export const computeSystemRecordFormPageLayoutToCreate = ({
     objectMetadataUniversalIdentifier: objectMetadata.universalIdentifier,
     navigationMenuItemUniversalIdentifiers: [],
     tabUniversalIdentifiers: [pageLayoutTabUniversalIdentifier],
+    filterUniversalIdentifiers: [],
     isSystemSideEffect: true,
     createdAt: now,
     updatedAt: now,

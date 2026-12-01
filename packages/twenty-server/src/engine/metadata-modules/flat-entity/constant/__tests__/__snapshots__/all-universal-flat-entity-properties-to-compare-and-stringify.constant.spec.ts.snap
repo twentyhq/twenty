@@ -323,6 +323,23 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY should ma
     ],
     "propertiesToStringify": [],
   },
+  "pageLayoutFilter": {
+    "propertiesToCompare": [
+      "label",
+      "icon",
+      "position",
+      "defaultValue",
+      "pageLayoutUniversalIdentifier",
+      "fieldMetadataUniversalIdentifier",
+      "deletedAt",
+      "isActive",
+      "overrides",
+    ],
+    "propertiesToStringify": [
+      "defaultValue",
+      "overrides",
+    ],
+  },
   "pageLayoutTab": {
     "propertiesToCompare": [
       "title",

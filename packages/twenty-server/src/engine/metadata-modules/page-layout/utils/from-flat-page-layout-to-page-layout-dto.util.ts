@@ -3,12 +3,13 @@ import { type PageLayoutDTO } from 'src/engine/metadata-modules/page-layout/dtos
 
 export const fromFlatPageLayoutToPageLayoutDto = (
   flatPageLayout: FlatPageLayout,
-): Omit<PageLayoutDTO, 'tabs'> => {
+): Omit<PageLayoutDTO, 'tabs' | 'filters'> => {
   const {
     createdAt,
     updatedAt,
     deletedAt,
     tabIds: _tabIds,
+    filterIds: _filterIds,
     defaultTabToFocusOnMobileAndSidePanelId,
     ...rest
   } = flatPageLayout;

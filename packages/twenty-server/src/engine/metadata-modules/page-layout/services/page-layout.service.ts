@@ -8,6 +8,7 @@ import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadat
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { findManyFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps.util';
+import { type FlatPageLayoutFilterMaps } from 'src/engine/metadata-modules/flat-page-layout-filter/types/flat-page-layout-filter-maps.type';
 import { type FlatPageLayoutTabMaps } from 'src/engine/metadata-modules/flat-page-layout-tab/types/flat-page-layout-tab-maps.type';
 import { type FlatPageLayoutWidgetMaps } from 'src/engine/metadata-modules/flat-page-layout-widget/types/flat-page-layout-widget-maps.type';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
@@ -57,6 +58,7 @@ export class PageLayoutService {
       flatPageLayoutMaps,
       flatPageLayoutTabMaps,
       flatPageLayoutWidgetMaps,
+      flatPageLayoutFilterMaps,
     } = await this.getPageLayoutFlatEntityMaps(workspaceId);
 
     const activeLayouts = Object.values(
@@ -72,6 +74,7 @@ export class PageLayoutService {
           layout,
           flatPageLayoutTabMaps,
           flatPageLayoutWidgetMaps,
+          flatPageLayoutFilterMaps,
         }),
       ),
     );
@@ -92,6 +95,7 @@ export class PageLayoutService {
       flatPageLayoutMaps,
       flatPageLayoutTabMaps,
       flatPageLayoutWidgetMaps,
+      flatPageLayoutFilterMaps,
     } = await this.getPageLayoutFlatEntityMaps(workspaceId);
 
     const activeLayouts = this.findActiveFlatPageLayouts({
@@ -107,6 +111,7 @@ export class PageLayoutService {
           layout,
           flatPageLayoutTabMaps,
           flatPageLayoutWidgetMaps,
+          flatPageLayoutFilterMaps,
         }),
       ),
     );
@@ -128,6 +133,7 @@ export class PageLayoutService {
       flatPageLayoutMaps,
       flatPageLayoutTabMaps,
       flatPageLayoutWidgetMaps,
+      flatPageLayoutFilterMaps,
     } = await this.getPageLayoutFlatEntityMaps(workspaceId);
     const activeLayouts = this.findActiveFlatPageLayouts({
       objectMetadataId,
@@ -147,6 +153,7 @@ export class PageLayoutService {
             layout,
             flatPageLayoutTabMaps,
             flatPageLayoutWidgetMaps,
+            flatPageLayoutFilterMaps,
           }),
         ),
       ),
@@ -165,6 +172,7 @@ export class PageLayoutService {
       flatPageLayoutMaps,
       flatPageLayoutTabMaps,
       flatPageLayoutWidgetMaps,
+      flatPageLayoutFilterMaps,
     } = await this.getPageLayoutFlatEntityMaps(workspaceId);
 
     const flatLayout = findFlatEntityByIdInFlatEntityMaps({
@@ -190,6 +198,7 @@ export class PageLayoutService {
         layout: flatLayout,
         flatPageLayoutTabMaps,
         flatPageLayoutWidgetMaps,
+        flatPageLayoutFilterMaps,
       }),
     );
   }
@@ -199,6 +208,7 @@ export class PageLayoutService {
     flatPageLayoutMaps: FlatPageLayoutMaps;
     flatPageLayoutTabMaps: FlatPageLayoutTabMaps;
     flatPageLayoutWidgetMaps: FlatPageLayoutWidgetMaps;
+    flatPageLayoutFilterMaps: FlatPageLayoutFilterMaps;
   }> {
     return this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
       {
@@ -208,6 +218,7 @@ export class PageLayoutService {
           'flatPageLayoutMaps',
           'flatPageLayoutTabMaps',
           'flatPageLayoutWidgetMaps',
+          'flatPageLayoutFilterMaps',
         ],
       },
     );

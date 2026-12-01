@@ -1,5 +1,8 @@
 import { isDefined } from 'twenty-shared/utils';
 
+import { type FlatPageLayoutFilterMaps } from 'src/engine/metadata-modules/flat-page-layout-filter/types/flat-page-layout-filter-maps.type';
+import { type FlatPageLayoutFilter } from 'src/engine/metadata-modules/flat-page-layout-filter/types/flat-page-layout-filter.type';
+import { reconstructFlatPageLayoutFilters } from 'src/engine/metadata-modules/flat-page-layout-filter/utils/reconstruct-flat-page-layout-filters.util';
 import { type FlatPageLayoutTabMaps } from 'src/engine/metadata-modules/flat-page-layout-tab/types/flat-page-layout-tab-maps.type';
 import { type FlatPageLayoutTab } from 'src/engine/metadata-modules/flat-page-layout-tab/types/flat-page-layout-tab.type';
 import { type FlatPageLayoutWidgetMaps } from 'src/engine/metadata-modules/flat-page-layout-widget/types/flat-page-layout-widget-maps.type';
@@ -13,6 +16,7 @@ export type FlatPageLayoutTabWithWidgets = FlatPageLayoutTab & {
 
 export type FlatPageLayoutWithTabsAndWidgets = FlatPageLayout & {
   tabs: FlatPageLayoutTabWithWidgets[];
+  filters: FlatPageLayoutFilter[];
 };
 
 const getResolvedPageLayoutTabId = (widget: FlatPageLayoutWidget): string =>
@@ -26,10 +30,12 @@ export const reconstructFlatPageLayoutWithTabsAndWidgets = ({
   layout,
   flatPageLayoutTabMaps,
   flatPageLayoutWidgetMaps,
+  flatPageLayoutFilterMaps,
 }: {
   layout: FlatPageLayout;
   flatPageLayoutTabMaps: FlatPageLayoutTabMaps;
   flatPageLayoutWidgetMaps: FlatPageLayoutWidgetMaps;
+  flatPageLayoutFilterMaps: FlatPageLayoutFilterMaps;
 }): FlatPageLayoutWithTabsAndWidgets => {
   const tabs = Object.values(flatPageLayoutTabMaps.byUniversalIdentifier)
     .filter(isDefined)
@@ -56,9 +62,16 @@ export const reconstructFlatPageLayoutWithTabsAndWidgets = ({
     };
   });
 
+  const filters = reconstructFlatPageLayoutFilters({
+    pageLayoutId: layout.id,
+    flatPageLayoutFilterMaps,
+  });
+
   return {
     ...layout,
     tabs: tabsWithWidgets,
     tabIds: tabsWithWidgets.map((tab) => tab.id),
+    filters,
+    filterIds: filters.map((filter) => filter.id),
   };
 };

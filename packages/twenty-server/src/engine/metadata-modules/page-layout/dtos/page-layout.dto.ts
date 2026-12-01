@@ -2,6 +2,7 @@ import { Field, ObjectType, registerEnumType } from '@nestjs/graphql';
 import { PageLayoutType, SerializedRelation } from 'twenty-shared/types';
 
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
+import { PageLayoutFilterDTO } from 'src/engine/metadata-modules/page-layout-filter/dtos/page-layout-filter.dto';
 import { PageLayoutTabDTO } from 'src/engine/metadata-modules/page-layout-tab/dtos/page-layout-tab.dto';
 
 registerEnumType(PageLayoutType, { name: 'PageLayoutType' });
@@ -25,6 +26,9 @@ export class PageLayoutDTO {
 
   @Field(() => [PageLayoutTabDTO], { nullable: true })
   tabs?: PageLayoutTabDTO[] | null;
+
+  @Field(() => [PageLayoutFilterDTO], { nullable: true })
+  filters?: PageLayoutFilterDTO[] | null;
 
   @Field(() => UUIDScalarType, { nullable: true })
   defaultTabToFocusOnMobileAndSidePanelId?: SerializedRelation;

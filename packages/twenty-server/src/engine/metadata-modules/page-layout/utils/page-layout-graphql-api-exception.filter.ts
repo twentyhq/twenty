@@ -5,6 +5,7 @@ import {
   Injectable,
 } from '@nestjs/common';
 
+import { PageLayoutFilterException } from 'src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception';
 import { PageLayoutTabException } from 'src/engine/metadata-modules/page-layout-tab/exceptions/page-layout-tab.exception';
 import { PageLayoutWidgetException } from 'src/engine/metadata-modules/page-layout-widget/exceptions/page-layout-widget.exception';
 import { PageLayoutException } from 'src/engine/metadata-modules/page-layout/exceptions/page-layout.exception';
@@ -14,6 +15,7 @@ import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager
 @Catch(
   PageLayoutException,
   PageLayoutTabException,
+  PageLayoutFilterException,
   PageLayoutWidgetException,
   WorkspaceMigrationBuilderException,
 )
@@ -23,6 +25,7 @@ export class PageLayoutGraphqlApiExceptionFilter implements ExceptionFilter {
     exception:
       | PageLayoutException
       | PageLayoutTabException
+      | PageLayoutFilterException
       | PageLayoutWidgetException
       | WorkspaceMigrationBuilderException,
     _host: ExecutionContext,

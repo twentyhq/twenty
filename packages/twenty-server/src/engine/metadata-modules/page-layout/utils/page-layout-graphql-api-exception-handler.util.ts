@@ -5,6 +5,10 @@ import {
   UserInputError,
 } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
 import {
+  PageLayoutFilterException,
+  PageLayoutFilterExceptionCode,
+} from 'src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception';
+import {
   PageLayoutTabException,
   PageLayoutTabExceptionCode,
 } from 'src/engine/metadata-modules/page-layout-tab/exceptions/page-layout-tab.exception';
@@ -44,6 +48,20 @@ export const pageLayoutGraphqlApiExceptionHandler = (error: Error) => {
       case PageLayoutTabExceptionCode.PAGE_LAYOUT_TAB_NOT_FOUND:
         throw new NotFoundError(error.message);
       case PageLayoutTabExceptionCode.INVALID_PAGE_LAYOUT_TAB_DATA:
+        throw new UserInputError(error.message, {
+          userFriendlyMessage: error.userFriendlyMessage,
+        });
+      default: {
+        return assertUnreachable(error.code);
+      }
+    }
+  }
+
+  if (error instanceof PageLayoutFilterException) {
+    switch (error.code) {
+      case PageLayoutFilterExceptionCode.PAGE_LAYOUT_FILTER_NOT_FOUND:
+        throw new NotFoundError(error.message);
+      case PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA:
         throw new UserInputError(error.message, {
           userFriendlyMessage: error.userFriendlyMessage,
         });

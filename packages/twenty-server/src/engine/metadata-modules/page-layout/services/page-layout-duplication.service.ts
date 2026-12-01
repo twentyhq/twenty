@@ -160,6 +160,7 @@ export class PageLayoutDuplicationService {
       flatPageLayoutMaps: recomputedFlatPageLayoutMaps,
       flatPageLayoutTabMaps: recomputedFlatPageLayoutTabMaps,
       flatPageLayoutWidgetMaps: recomputedFlatPageLayoutWidgetMaps,
+      flatPageLayoutFilterMaps: recomputedFlatPageLayoutFilterMaps,
     } = await this.getPageLayoutFlatEntityMaps(workspaceId);
 
     const newFlatLayoutWithTabsAndWidgets =
@@ -170,6 +171,7 @@ export class PageLayoutDuplicationService {
         }),
         flatPageLayoutTabMaps: recomputedFlatPageLayoutTabMaps,
         flatPageLayoutWidgetMaps: recomputedFlatPageLayoutWidgetMaps,
+        flatPageLayoutFilterMaps: recomputedFlatPageLayoutFilterMaps,
       });
 
     return fromFlatPageLayoutWithTabsAndWidgetsToPageLayoutDto(
@@ -185,6 +187,7 @@ export class PageLayoutDuplicationService {
           'flatPageLayoutMaps',
           'flatPageLayoutTabMaps',
           'flatPageLayoutWidgetMaps',
+          'flatPageLayoutFilterMaps',
           'flatObjectMetadataMaps',
           'flatFieldMetadataMaps',
           'flatFrontComponentMaps',

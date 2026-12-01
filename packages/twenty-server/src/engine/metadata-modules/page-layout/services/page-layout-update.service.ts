@@ -227,6 +227,7 @@ export class PageLayoutUpdateService {
       flatPageLayoutMaps: recomputedFlatPageLayoutMaps,
       flatPageLayoutTabMaps: recomputedFlatPageLayoutTabMaps,
       flatPageLayoutWidgetMaps: recomputedFlatPageLayoutWidgetMaps,
+      flatPageLayoutFilterMaps: recomputedFlatPageLayoutFilterMaps,
     } = await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
       {
         workspaceId,
@@ -234,6 +235,7 @@ export class PageLayoutUpdateService {
           'flatPageLayoutMaps',
           'flatPageLayoutTabMaps',
           'flatPageLayoutWidgetMaps',
+          'flatPageLayoutFilterMaps',
         ],
       },
     );
@@ -261,6 +263,7 @@ export class PageLayoutUpdateService {
         layout: flatLayout,
         flatPageLayoutTabMaps: recomputedFlatPageLayoutTabMaps,
         flatPageLayoutWidgetMaps: recomputedFlatPageLayoutWidgetMaps,
+        flatPageLayoutFilterMaps: recomputedFlatPageLayoutFilterMaps,
       }),
     );
   }
