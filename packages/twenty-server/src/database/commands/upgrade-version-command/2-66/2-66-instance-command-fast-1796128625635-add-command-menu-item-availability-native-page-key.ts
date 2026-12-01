@@ -3,7 +3,6 @@ import { type QueryRunner } from 'typeorm';
 import { RegisteredInstanceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-instance-command.decorator';
 import { type FastInstanceCommand } from 'src/engine/core-modules/upgrade/interfaces/fast-instance-command.interface';
 
-// Pods that booted before this command cannot see the new column, so the database keeps both columns in sync for every writer.
 const SYNC_AVAILABILITY_NATIVE_PAGE_KEY_FUNCTION = `
   CREATE OR REPLACE FUNCTION "core"."syncCommandMenuItemAvailabilityNativePageKey"()
   RETURNS trigger LANGUAGE plpgsql AS $function$
