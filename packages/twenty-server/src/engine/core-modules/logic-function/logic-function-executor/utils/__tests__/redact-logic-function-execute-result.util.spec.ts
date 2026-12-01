@@ -15,7 +15,7 @@ describe('redactLogicFunctionExecuteResult', () => {
           logs: `calling Recall with ${SECRET_VALUE}`,
           status: LogicFunctionExecutionStatus.ERROR,
           error: {
-            errorType: 'Error',
+            errorType: `RecallError ${SECRET_VALUE}`,
             errorMessage: `Recall rejected ${SECRET_VALUE}`,
             stackTrace: [`at request (${SECRET_VALUE})`, 'at handler'],
           },
@@ -29,7 +29,7 @@ describe('redactLogicFunctionExecuteResult', () => {
       logs: 'calling Recall with [REDACTED]',
       status: LogicFunctionExecutionStatus.ERROR,
       error: {
-        errorType: 'Error',
+        errorType: 'RecallError [REDACTED]',
         errorMessage: 'Recall rejected [REDACTED]',
         stackTrace: ['at request ([REDACTED])', 'at handler'],
       },

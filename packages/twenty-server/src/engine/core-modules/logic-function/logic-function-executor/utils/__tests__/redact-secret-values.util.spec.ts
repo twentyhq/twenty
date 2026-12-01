@@ -40,6 +40,17 @@ describe('redactSecretValues', () => {
     ).toBe('401 for Bearer [REDACTED]');
   });
 
+  it('redacts a secret as it appears in serialized JSON', () => {
+    const secretValue = 'pass"word\\value';
+
+    expect(
+      redactSecretValues({
+        text: JSON.stringify({ errorMessage: `bad password ${secretValue}` }),
+        secretValues: [secretValue],
+      }),
+    ).toBe('{"errorMessage":"bad password [REDACTED]"}');
+  });
+
   it('returns the text unchanged when there is no secret', () => {
     expect(
       redactSecretValues({ text: 'nothing to hide', secretValues: [] }),

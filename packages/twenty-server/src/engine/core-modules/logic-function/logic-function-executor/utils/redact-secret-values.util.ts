@@ -9,7 +9,15 @@ export const redactSecretValues = ({
   text: string;
   secretValues: string[];
 }): string =>
-  [...new Set(secretValues)]
+  [
+    ...new Set(
+      secretValues.flatMap((secretValue) => [
+        secretValue,
+        // Serialized output escapes quotes and backslashes, which changes the text to match.
+        JSON.stringify(secretValue).slice(1, -1),
+      ]),
+    ),
+  ]
     .filter(
       (secretValue) => secretValue.length >= MIN_REDACTED_SECRET_VALUE_LENGTH,
     )

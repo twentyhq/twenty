@@ -70,6 +70,46 @@ export class UserApplicationVariableValueService {
     });
   }
 
+  // A warm container can still hold another member's value from an earlier invocation.
+  async findSecretValuesOfAllMembers({
+    workspaceId,
+    applicationId,
+    flatApplicationVariableMaps,
+  }: ApplicationVariableTarget & {
+    flatApplicationVariableMaps?: FlatApplicationVariableMaps;
+  }): Promise<string[]> {
+    const flatSecretUserApplicationVariables = (
+      await this.findFlatUserApplicationVariables({
+        workspaceId,
+        applicationId,
+        flatApplicationVariableMaps,
+      })
+    ).filter(({ isSecret }) => isSecret);
+
+    if (!isNonEmptyArray(flatSecretUserApplicationVariables)) {
+      return [];
+    }
+
+    const { userApplicationVariableValueMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'userApplicationVariableValueMaps',
+      ]);
+
+    return flatSecretUserApplicationVariables.flatMap(({ id }) =>
+      Object.values(
+        userApplicationVariableValueMaps.byApplicationVariableId[id] ?? {},
+      )
+        .filter(isDefined)
+        .map((value) =>
+          this.applicationVariableService.getDisplayValue({
+            value,
+            workspaceId,
+            isSecret: false,
+          }),
+        ),
+    );
+  }
+
   async getPublicEnvVariables({
     workspaceId,
     applicationId,

@@ -214,7 +214,12 @@ describe('LogicFunctionExecutorService.warmUp', () => {
         },
         {
           provide: UserApplicationVariableValueService,
-          useValue: { getServerEnvVariables: jest.fn().mockResolvedValue({}) },
+          useValue: {
+            getServerEnvVariables: jest.fn().mockResolvedValue({}),
+            findSecretValuesOfAllMembers: jest
+              .fn()
+              .mockResolvedValue(['other-member-api-key']),
+          },
         },
         {
           provide: FileStorageDriverFactory,
@@ -255,6 +260,20 @@ describe('LogicFunctionExecutorService.warmUp', () => {
       }),
       secretValues: expect.arrayContaining(['application-access-token']),
     });
+  });
+
+  it("redacts other members' secret values, which a warm container may still hold", async () => {
+    const { logicFunctionExecutorService, driverWarmUp } =
+      await createWarmUpExecutorService();
+
+    await logicFunctionExecutorService.warmUp({
+      workspaceId: 'workspace-id',
+      logicFunctionId: 'logic-function-id',
+    });
+
+    const { secretValues } = driverWarmUp.mock.calls[0][0];
+
+    expect(secretValues).toContain('other-member-api-key');
   });
 
   it('does not warm up a function of a stopped application', async () => {

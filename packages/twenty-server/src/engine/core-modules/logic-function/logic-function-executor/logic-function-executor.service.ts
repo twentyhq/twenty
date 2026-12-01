@@ -734,11 +734,23 @@ export class LogicFunctionExecutorService {
       ...ENGINE_INJECTED_SECRET_ENV_VARIABLE_NAMES,
     ]);
 
+    const secretValuesOfAllMembers =
+      await this.userApplicationVariableValueService.findSecretValuesOfAllMembers(
+        {
+          workspaceId,
+          applicationId: flatApplication.id,
+          flatApplicationVariableMaps,
+        },
+      );
+
     return {
       envVariables,
-      secretValues: Object.entries(envVariables)
-        .filter(([key]) => secretKeys.has(key))
-        .map(([, value]) => value),
+      secretValues: [
+        ...Object.entries(envVariables)
+          .filter(([key]) => secretKeys.has(key))
+          .map(([, value]) => value),
+        ...secretValuesOfAllMembers,
+      ],
     };
   }
 
