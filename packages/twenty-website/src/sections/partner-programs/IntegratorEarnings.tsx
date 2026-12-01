@@ -11,23 +11,6 @@ export function IntegratorEarnings() {
   return (
     <SectionShell keepsTopRhythm rhythm="spacious" scheme="light">
       <IntegratorLedger
-        // one line per line of the bill, each saying what the one beside
-        // it rests on
-        footnoteLines={[
-          {
-            icon: 'seats',
-            text: i18n._(msg`Seats on the workspaces you set up`),
-          },
-          {
-            icon: 'plan',
-            text: i18n._(msg`Organization plan, billed yearly`),
-          },
-          {
-            icon: 'share',
-            text: i18n._(msg`On Organization and Enterprise plans`),
-          },
-          { icon: 'months', text: i18n._(msg`Every month for a year`) },
-        ]}
         intro={
           <SectionIntro>
             <Eyebrow>{i18n._(msg`Commission`)}</Eyebrow>

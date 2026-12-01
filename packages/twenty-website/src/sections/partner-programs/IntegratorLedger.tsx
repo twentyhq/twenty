@@ -2,6 +2,7 @@
 
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
+import { Plural, Trans } from '@lingui/react/macro';
 import { styled } from '@linaria/react';
 import {
   IconCalendar,
@@ -309,9 +310,13 @@ const FootnoteIconFrame = styled.span`
 
 const FOOTNOTE_ICON_SIZE_PX = 18;
 
-// Each legend line's icon, by the bill line it explains. Keys, not
-// components, since the section that writes the lines renders on the
-// server.
+// A legend line's figure: the line's text, in ink rather than muted, as the
+// bill set its amounts.
+const LegendFigure = styled.span`
+  color: ${semanticColor.ink};
+  font-variant-numeric: tabular-nums;
+`;
+
 const FOOTNOTE_ICONS = {
   seats: IconUsers,
   plan: IconCalendar,
@@ -364,19 +369,11 @@ const Slider = styled.input`
 `;
 
 type IntegratorLedgerProps = {
-  // what the price rests on: one short line each, under the intro
-  footnoteLines: readonly {
-    icon: keyof typeof FOOTNOTE_ICONS;
-    text: string;
-  }[];
   intro: ReactNode;
 };
 
 // Seats in, twelve months of commission out.
-export function IntegratorLedger({
-  footnoteLines,
-  intro,
-}: IntegratorLedgerProps) {
+export function IntegratorLedger({ intro }: IntegratorLedgerProps) {
   const { i18n } = useLingui();
   const [seats, setSeats] = useState(INTEGRATOR_LEDGER.defaultSeats);
   const [hasEntered, setHasEntered] = useState(false);
@@ -397,11 +394,57 @@ export function IntegratorLedger({
   );
   const shownCommission = useAnimatedNumber(hasEntered ? commission : 0);
   const seatProgress = (seats - minSeats) / (maxSeats - minSeats);
+  const sharePercent = Math.round(commissionRate * 100);
   const currency = new Intl.NumberFormat(i18n.locale, {
     style: 'currency',
     currency: 'USD',
     maximumFractionDigits: 0,
   });
+
+  // What the price rests on: each line leads with the figure it puts into
+  // the commission, in ink, and follows the slider.
+  const footnoteLines: {
+    icon: keyof typeof FOOTNOTE_ICONS;
+    text: ReactNode;
+  }[] = [
+    {
+      icon: 'seats',
+      text: (
+        <Trans>
+          <LegendFigure>
+            <Plural one="# seat" other="# seats" value={seats} />
+          </LegendFigure>{' '}
+          on the workspaces you set up
+        </Trans>
+      ),
+    },
+    {
+      icon: 'plan',
+      text: (
+        <Trans>
+          <LegendFigure>${seatPricePerMonth} a seat a month</LegendFigure> on
+          the Organization plan, billed yearly
+        </Trans>
+      ),
+    },
+    {
+      icon: 'share',
+      text: (
+        <Trans>
+          <LegendFigure>{sharePercent}%</LegendFigure> to you, on Organization
+          and Enterprise plans
+        </Trans>
+      ),
+    },
+    {
+      icon: 'months',
+      text: (
+        <Trans>
+          Paid every month for <LegendFigure>{months} months</LegendFigure>
+        </Trans>
+      ),
+    },
+  ];
 
   const handleSeatsChange = (event: ChangeEvent<HTMLInputElement>) => {
     setSeats(Number(event.target.value));
@@ -417,7 +460,7 @@ export function IntegratorLedger({
               const LineIcon = FOOTNOTE_ICONS[icon];
 
               return (
-                <FootnoteRow key={text}>
+                <FootnoteRow key={icon}>
                   <FootnoteIconFrame>
                     <LineIcon aria-hidden size={FOOTNOTE_ICON_SIZE_PX} />
                   </FootnoteIconFrame>
