@@ -7,6 +7,7 @@ exports[`registry-derived override property maps derives the overridable propert
     "icon",
     "avatarColor",
     "avatarShape",
+    "avatarFace",
     "description",
     "prompt",
     "modelId",

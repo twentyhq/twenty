@@ -42,10 +42,8 @@ export const SettingsAiAssistantCustomize = ({
           >
             <Card.Content>
               <SettingsAiAssistantChoiceContent
-                isPreviewingIdle={
-                  isHovered && !disabled && value.isAvatarAnimated
-                }
-                followsPointer={isCustom && !disabled && value.isAvatarAnimated}
+                isPreviewingIdle={isHovered && !disabled}
+                followsPointer={isCustom && !disabled}
                 value={value}
                 title={t`Customize`}
                 description={t`Shape, color, face`}

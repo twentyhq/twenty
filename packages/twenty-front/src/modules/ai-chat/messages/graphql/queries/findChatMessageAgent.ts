@@ -6,6 +6,7 @@ export const FIND_CHAT_MESSAGE_AGENT = gql`
       id
       label
       avatarShape
+      avatarFace
       avatarColor
     }
   }

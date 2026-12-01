@@ -121,7 +121,7 @@ export const AssistantAvatar = ({
     >
       <span aria-hidden="true" className={styles.body} />
       <AssistantAvatarLayer
-        image={faceAssets[face]}
+        faceAssets={faceAssets}
         pose={face}
         className={styles.face}
       />

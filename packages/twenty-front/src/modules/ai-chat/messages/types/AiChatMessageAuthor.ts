@@ -15,6 +15,7 @@ export type AiChatMessageAuthor<
       type: 'agent';
       agentId: string;
       avatarShape?: string | null;
+      avatarFace?: string | null;
       avatarColor?: string | null;
     }
   | {

@@ -1,8 +1,9 @@
+import { useAgentPickerPreview } from '@/object-core/agents/hooks/useAgentPickerPreview';
 import { useLingui } from '@lingui/react/macro';
 import { Dropdown } from 'twenty-ui/components/navigation';
-import { SettingsAiAssistantAvatarOptionPreview } from '~/pages/settings/ai/components/SettingsAiAssistantAvatarOptionPreview';
-import { SETTINGS_AI_ASSISTANT_COLOR_LABELS } from '~/pages/settings/ai/constants/SettingsAiAssistantColorLabels';
-import { SETTINGS_AI_ASSISTANT_FACE_LABELS } from '~/pages/settings/ai/constants/SettingsAiAssistantFaceLabels';
+import { AgentAvatarPickerOptionPreview } from '@/ai-chat/components/AgentAvatarPickerOptionPreview';
+import { AI_CHAT_ASSISTANT_AVATAR_COLOR_LABELS } from '@/ai-chat/constants/AiChatAssistantAvatarColorLabels';
+import { AI_CHAT_ASSISTANT_AVATAR_FACE_LABELS } from '@/ai-chat/constants/AiChatAssistantAvatarFaceLabels';
 import { AI_CHAT_ASSISTANT_AVATAR_SHAPE_LABELS } from '@/ai-chat/constants/AiChatAssistantAvatarShapeLabels';
 import {
   AI_CHAT_ASSISTANT_AVATAR_COLORS,
@@ -11,10 +12,13 @@ import {
   type AiChatAssistantProfile,
 } from 'twenty-shared/ai';
 
-type SettingsAiAssistantAvatarMenuPageProps = {
+type AgentAvatarPickerPageProps = {
   attribute: 'avatarShape' | 'avatarColor' | 'avatarFace';
   title: string;
-  value: AiChatAssistantProfile;
+  value: Pick<
+    AiChatAssistantProfile,
+    'avatarShape' | 'avatarColor' | 'avatarFace'
+  >;
   onChange: (
     value: Partial<
       Pick<AiChatAssistantProfile, 'avatarShape' | 'avatarColor' | 'avatarFace'>
@@ -23,14 +27,15 @@ type SettingsAiAssistantAvatarMenuPageProps = {
   disabled: boolean;
 };
 
-export const SettingsAiAssistantAvatarMenuPage = ({
+export const AgentAvatarPickerPage = ({
   attribute,
   title,
   value,
   onChange,
   disabled,
-}: SettingsAiAssistantAvatarMenuPageProps) => {
+}: AgentAvatarPickerPageProps) => {
   const { t } = useLingui();
+  const { previewId, previewEvents } = useAgentPickerPreview();
   const optionsByAttribute = {
     avatarShape: AI_CHAT_ASSISTANT_AVATAR_SHAPES.map((shape) => ({
       key: shape,
@@ -40,13 +45,13 @@ export const SettingsAiAssistantAvatarMenuPage = ({
     })),
     avatarColor: AI_CHAT_ASSISTANT_AVATAR_COLORS.map((color) => ({
       key: color,
-      label: t(SETTINGS_AI_ASSISTANT_COLOR_LABELS[color]),
+      label: t(AI_CHAT_ASSISTANT_AVATAR_COLOR_LABELS[color]),
       profile: { ...value, avatarColor: color },
       patch: { avatarColor: color },
     })),
     avatarFace: AI_CHAT_ASSISTANT_AVATAR_FACES.map((face) => ({
       key: face,
-      label: t(SETTINGS_AI_ASSISTANT_FACE_LABELS[face]),
+      label: t(AI_CHAT_ASSISTANT_AVATAR_FACE_LABELS[face]),
       profile: { ...value, avatarFace: face },
       patch: { avatarFace: face },
     })),
@@ -57,17 +62,26 @@ export const SettingsAiAssistantAvatarMenuPage = ({
       <Dropdown.Back aria-label={t`Back to customization`}>
         {title}
       </Dropdown.Back>
-      <Dropdown.Section>
+      <Dropdown.Section
+        onPointerMove={previewEvents.onPointerMove}
+        onPointerLeave={previewEvents.onPointerLeave}
+        onFocus={previewEvents.onFocus}
+        onBlur={previewEvents.onBlur}
+      >
         {optionsByAttribute[attribute].map((option) => (
           <Dropdown.OptionItem
             key={option.key}
+            data-agent-preview-id={option.key}
             selected={value[attribute] === option.key}
             disabled={disabled}
             closeOnSelect={false}
             onSelect={() => onChange(option.patch)}
             startIcon={
-              <SettingsAiAssistantAvatarOptionPreview
+              <AgentAvatarPickerOptionPreview
                 value={option.profile}
+                isPreviewingIdle={
+                  attribute === 'avatarShape' && previewId === option.key
+                }
                 isColorPreview={attribute === 'avatarColor'}
               />
             }

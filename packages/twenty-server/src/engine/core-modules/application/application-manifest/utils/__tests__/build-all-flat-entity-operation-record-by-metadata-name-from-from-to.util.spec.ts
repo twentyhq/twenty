@@ -154,6 +154,7 @@ const AGENT: FlatAgent = {
   icon: null,
   avatarColor: null,
   avatarShape: null,
+  avatarFace: null,
   description: null,
   prompt: 'Research the company',
   modelId: 'auto',

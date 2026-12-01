@@ -36,19 +36,19 @@ export const AssistantAvatarActivityFace = ({
       <span className={styles.idle} data-eyes-closed={eyesClosed || undefined}>
         <AssistantAvatarLayer
           pose={idleFace}
-          image={faceAssets[idleFace]}
+          faceAssets={faceAssets}
           className={styles.eyes}
         />
       </span>
       <span ref={workingEyesRef} className={styles.working}>
         <AssistantAvatarLayer
           pose="left"
-          image={faceAssets.default}
+          faceAssets={faceAssets}
           className={styles.eyes}
         />
         <AssistantAvatarLayer
           pose="right"
-          image={faceAssets.default}
+          faceAssets={faceAssets}
           className={styles.eyes}
         />
       </span>

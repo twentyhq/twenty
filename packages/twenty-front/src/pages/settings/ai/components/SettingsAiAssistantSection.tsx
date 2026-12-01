@@ -9,7 +9,7 @@ import { VisuallyHidden } from 'twenty-ui/primitives/accessibility';
 import { Radio, RadioGroup } from 'twenty-ui/primitives/input';
 import { SettingsAiAssistantChoiceContent } from '~/pages/settings/ai/components/SettingsAiAssistantChoiceContent';
 import { SettingsAiAssistantCustomize } from '~/pages/settings/ai/components/SettingsAiAssistantCustomize';
-import { SETTINGS_AI_ASSISTANT_COLOR_LABELS } from '~/pages/settings/ai/constants/SettingsAiAssistantColorLabels';
+import { AI_CHAT_ASSISTANT_AVATAR_COLOR_LABELS } from '@/ai-chat/constants/AiChatAssistantAvatarColorLabels';
 import { SETTINGS_AI_ASSISTANT_PRESETS } from '~/pages/settings/ai/constants/SettingsAiAssistantPresets';
 import { AI_CHAT_ASSISTANT_AVATAR_SHAPE_LABELS } from '@/ai-chat/constants/AiChatAssistantAvatarShapeLabels';
 import { type SettingsAiAssistantSectionProps } from '~/pages/settings/ai/types/SettingsAiAssistantSectionProps';
@@ -71,18 +71,12 @@ export const SettingsAiAssistantSection = ({
           >
             <SettingsAiAssistantChoiceContent
               isPreviewingIdle={
-                !isDisabled &&
-                value.isAvatarAnimated &&
-                hoveredPreset === preset.displayName
+                !isDisabled && hoveredPreset === preset.displayName
               }
-              followsPointer={
-                !isDisabled &&
-                value.isAvatarAnimated &&
-                selectedPreset === preset
-              }
+              followsPointer={!isDisabled && selectedPreset === preset}
               value={preset}
               title={preset.displayName}
-              description={t`${t(AI_CHAT_ASSISTANT_AVATAR_SHAPE_LABELS[preset.avatarShape])} · ${t(SETTINGS_AI_ASSISTANT_COLOR_LABELS[preset.avatarColor])}`}
+              description={t`${t(AI_CHAT_ASSISTANT_AVATAR_SHAPE_LABELS[preset.avatarShape])} · ${t(AI_CHAT_ASSISTANT_AVATAR_COLOR_LABELS[preset.avatarColor])}`}
             />
           </Radio>
         ))}

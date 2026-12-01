@@ -11,6 +11,18 @@ describe('getAiChatAssistantProfileSchema', () => {
     ).toEqual(DEFAULT_AI_CHAT_ASSISTANT_PROFILE);
   });
 
+  it('keeps the rest of a saved profile when replacing Sleepy', () => {
+    const profile = {
+      ...DEFAULT_AI_CHAT_ASSISTANT_PROFILE,
+      displayName: 'Scout',
+      avatarFace: 'sleepy',
+    };
+    expect(getAiChatAssistantProfileSchema().parse(profile)).toEqual({
+      ...profile,
+      avatarFace: 'curious',
+    });
+  });
+
   it('accepts and trims a display name at the maximum length', () => {
     const displayName = 'A'.repeat(AI_CHAT_ASSISTANT_DISPLAY_NAME_MAX_LENGTH);
 
@@ -68,6 +80,10 @@ describe('getAiChatAssistantProfileSchema', () => {
     { avatarColor: null },
     { avatarColor: 'violet' },
     { avatarFace: null },
+    { avatarFace: 'thinking' },
+    { avatarFace: 'working' },
+    { avatarFace: 'idle' },
+    { avatarFace: 'error' },
     { avatarFace: 'angry' },
     { isAvatarAnimated: null },
     { isAvatarAnimated: 'true' },

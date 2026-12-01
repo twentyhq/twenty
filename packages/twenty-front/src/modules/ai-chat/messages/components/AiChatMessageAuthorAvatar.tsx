@@ -26,6 +26,7 @@ export const AiChatMessageAuthorAvatar = ({
         <CoreAgentIcon
           agentId={author.agentId}
           avatarShape={author.avatarShape}
+          avatarFace={author.avatarFace}
           avatarColor={author.avatarColor}
           activity={activity}
           size={16}

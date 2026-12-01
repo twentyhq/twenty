@@ -362,6 +362,7 @@ import { DropViewDeletedAtFastInstanceCommand } from 'src/database/commands/upgr
 import { DropAgentChatChannelViewsFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1796044785368-drop-agent-chat-channel-views';
 import { AddApplicationAllowedOutboundHostsFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1796050306510-add-application-allowed-outbound-hosts';
 import { AddSplitViewObjectOpenRecordInFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1796051028339-add-split-view-object-open-record-in';
+import { AddFaceToAgentFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1796139062622-add-face-to-agent';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -726,4 +727,5 @@ export const INSTANCE_COMMANDS = [
   DropAgentChatChannelViewsFastInstanceCommand,
   AddApplicationAllowedOutboundHostsFastInstanceCommand,
   AddSplitViewObjectOpenRecordInFastInstanceCommand,
+  AddFaceToAgentFastInstanceCommand,
 ];

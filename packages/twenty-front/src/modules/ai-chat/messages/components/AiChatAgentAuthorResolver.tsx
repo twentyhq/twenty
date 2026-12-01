@@ -48,6 +48,7 @@ export const AiChatAgentAuthorResolver = ({
           agentName: data?.findOneAgent.label,
         }),
         avatarShape: data?.findOneAgent.avatarShape,
+        avatarFace: data?.findOneAgent.avatarFace,
         avatarColor: data?.findOneAgent.avatarColor,
       })}
     </>

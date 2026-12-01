@@ -11,6 +11,7 @@ type CoreAgentIconProps = {
   agentId?: string;
   avatarColor?: string | null;
   avatarShape?: string | null;
+  avatarFace?: string | null;
   size: AssistantAvatarSize;
   activity?: AssistantAvatarProps['activity'] | 'idle-on-row-hover';
 };
@@ -19,6 +20,7 @@ export const CoreAgentIcon = ({
   agentId,
   avatarColor,
   avatarShape,
+  avatarFace,
   activity,
   size,
 }: CoreAgentIconProps) => {
@@ -51,10 +53,11 @@ export const CoreAgentIcon = ({
     };
   }, [tracksRowHover]);
 
-  const { color, shape } = getCoreAgentAvatar({
+  const { color, shape, face } = getCoreAgentAvatar({
     agentId,
     avatarColor,
     avatarShape,
+    avatarFace,
   });
 
   return (
@@ -63,6 +66,7 @@ export const CoreAgentIcon = ({
       activity={tracksRowHover ? (isHovered ? 'idle' : 'static') : activity}
       color={color}
       shape={shape}
+      face={face}
       size={size}
     />
   );

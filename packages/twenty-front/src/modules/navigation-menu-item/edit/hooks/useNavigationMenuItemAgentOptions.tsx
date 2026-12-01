@@ -42,6 +42,7 @@ export const useNavigationMenuItemAgentOptions = ({
           agentId={agent.id}
           avatarColor={agent.avatarColor}
           avatarShape={agent.avatarShape}
+          avatarFace={agent.avatarFace}
           size={16}
         />
       ),

@@ -22,7 +22,10 @@ const StyledIconContainer = styled.span`
 `;
 
 type CoreAgentNameCellProps = {
-  agent: Pick<CoreAgent, 'id' | 'label' | 'avatarColor' | 'avatarShape'>;
+  agent: Pick<
+    CoreAgent,
+    'id' | 'label' | 'avatarColor' | 'avatarShape' | 'avatarFace'
+  >;
 };
 
 export const CoreAgentNameCell = ({ agent }: CoreAgentNameCellProps) => {
@@ -36,6 +39,7 @@ export const CoreAgentNameCell = ({ agent }: CoreAgentNameCellProps) => {
           agentId={agent.id}
           avatarColor={agent.avatarColor}
           avatarShape={agent.avatarShape}
+          avatarFace={agent.avatarFace}
           size={16}
         />
       </StyledIconContainer>

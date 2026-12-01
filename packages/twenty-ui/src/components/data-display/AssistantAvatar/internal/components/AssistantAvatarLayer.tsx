@@ -18,27 +18,57 @@ const POSE_ROW = {
 
 type AssistantAvatarLayerProps = {
   className?: string;
-  image: string;
-  pose?: AssistantAvatarFace | 'left' | 'right';
+  faceAssets: Record<AssistantAvatarFace, string>;
+  pose: AssistantAvatarFace | 'left' | 'right';
 };
 
 export const AssistantAvatarLayer = ({
   className,
-  image,
+  faceAssets,
   pose,
 }: AssistantAvatarLayerProps) => {
-  const style: CSSProperties &
-    Record<'--front-eye-image', string> &
-    Partial<Record<'--expression-row', string>> = {
-    '--front-eye-image': `url("${image}")`,
-    ...(pose && { '--expression-row': POSE_ROW[pose] }),
+  const renderLayer = (
+    asset: string,
+    row: keyof typeof POSE_ROW,
+    eye?: 'left' | 'right',
+  ) => {
+    const style: CSSProperties &
+      Record<'--front-eye-image', string> &
+      Record<'--expression-row', string> = {
+      '--front-eye-image': `url("${asset}")`,
+      '--expression-row': POSE_ROW[row],
+      ...(eye && {
+        clipPath:
+          eye === 'left'
+            ? 'inset(0 calc(100% - var(--pose-midline, 50%)) 0 0)'
+            : 'inset(0 0 0 var(--pose-midline, 50%))',
+      }),
+    };
+    return (
+      <span
+        aria-hidden="true"
+        className={clsx(styles.layer, styles.projected, className)}
+        style={style}
+      />
+    );
   };
 
-  return (
-    <span
-      aria-hidden="true"
-      className={clsx(styles.layer, pose && styles.projected, className)}
-      style={style}
-    />
+  if (pose === 'curious' || pose === 'playful') {
+    return (
+      <>
+        {renderLayer(
+          faceAssets[pose],
+          pose === 'curious' ? 'default' : 'happy',
+          'left',
+        )}
+        {pose === 'curious'
+          ? renderLayer(faceAssets.surprised, 'surprised', 'right')
+          : renderLayer(faceAssets.love, 'love', 'right')}
+      </>
+    );
+  }
+  return renderLayer(
+    faceAssets[pose === 'left' || pose === 'right' ? 'default' : pose],
+    pose,
   );
 };

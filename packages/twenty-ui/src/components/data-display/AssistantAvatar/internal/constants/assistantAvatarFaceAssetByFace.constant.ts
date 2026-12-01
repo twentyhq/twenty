@@ -11,6 +11,8 @@ import { type AssistantAvatarFace } from '../../types/AssistantAvatarFace';
 export const ASSISTANT_AVATAR_FACE_ASSET_BY_FACE = {
   default: defaultFace,
   happy,
+  curious: defaultFace,
+  playful: happy,
   love,
   sleepy,
   surprised,

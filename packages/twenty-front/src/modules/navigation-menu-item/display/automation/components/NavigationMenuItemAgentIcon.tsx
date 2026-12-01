@@ -18,6 +18,7 @@ export const NavigationMenuItemAgentIcon = ({
       agentId={navigationMenuItem.agentId ?? undefined}
       avatarColor={agent?.avatarColor}
       avatarShape={agent?.avatarShape}
+      avatarFace={agent?.avatarFace}
       size={16}
     />
   );

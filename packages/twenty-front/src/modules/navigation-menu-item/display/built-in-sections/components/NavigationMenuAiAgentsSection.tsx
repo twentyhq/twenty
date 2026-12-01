@@ -80,6 +80,7 @@ export const NavigationMenuAiAgentsSection = ({
               agentId={agent.id}
               avatarColor={agent.avatarColor}
               avatarShape={agent.avatarShape}
+              avatarFace={agent.avatarFace}
               size={16}
             />
           )}

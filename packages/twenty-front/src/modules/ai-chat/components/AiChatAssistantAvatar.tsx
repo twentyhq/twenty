@@ -15,16 +15,15 @@ export const AiChatAssistantAvatar = ({
   activity = 'static',
   followsPointer = false,
 }: AiChatAssistantAvatarProps) => {
-  const { avatarShape, avatarColor, avatarFace, isAvatarAnimated } =
-    useAiChatAssistantProfile();
+  const { avatarShape, avatarColor, avatarFace } = useAiChatAssistantProfile();
 
   return (
     <AssistantAvatar
       shape={avatarShape}
       color={avatarColor}
       face={avatarFace}
-      activity={isAvatarAnimated ? activity : 'static'}
-      followsPointer={isAvatarAnimated && followsPointer}
+      activity={activity}
+      followsPointer={followsPointer}
       size={size}
     />
   );
