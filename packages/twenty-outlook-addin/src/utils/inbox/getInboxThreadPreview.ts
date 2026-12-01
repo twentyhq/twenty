@@ -10,8 +10,15 @@ import { isDefined } from 'twenty-shared/utils';
 import { i18n } from '../../shared/i18n';
 import { stripContextBlocks } from '../agent-chat/stripContextBlocks';
 
-// The server cuts previews at a fixed length, which can leave half a [[record:…]] token
-const TRUNCATED_TRAILING_CHAT_REFERENCE_PATTERN = /\[\[[^\]]*$/;
+// The server cuts previews at a fixed length, which can leave half a [[record:…]] token.
+// Found by index rather than a regex, which CodeQL reports as slow on many brackets.
+const removeTruncatedTrailingReference = (text: string) => {
+  const lastReferenceStart = text.lastIndexOf('[[');
+
+  return lastReferenceStart !== -1 && !text.includes(']', lastReferenceStart)
+    ? text.slice(0, lastReferenceStart)
+    : text;
+};
 
 // Names are escaped before the markdown is read, so a name such as "A*B Corp" keeps its characters
 const getMentionLabel = (
@@ -30,10 +37,13 @@ export const getInboxThreadPreview = (
     return null;
   }
 
-  const markdown = getChatReferenceSegments(stripContextBlocks(lastMessageText))
-    .map((segment) => (isString(segment) ? segment : getMentionLabel(segment)))
-    .join('')
-    .replace(TRUNCATED_TRAILING_CHAT_REFERENCE_PATTERN, '');
+  const markdown = removeTruncatedTrailingReference(
+    getChatReferenceSegments(stripContextBlocks(lastMessageText))
+      .map((segment) =>
+        isString(segment) ? segment : getMentionLabel(segment),
+      )
+      .join(''),
+  );
 
   const preview = getPlainTextFromMarkdown(markdown)
     .replace(/\s+/g, ' ')
