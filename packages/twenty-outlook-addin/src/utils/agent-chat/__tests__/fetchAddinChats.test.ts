@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { rememberAddinChat } from '../addinChatStore';
 import { fetchAddinChats } from '../fetchAddinChats';
@@ -15,6 +15,10 @@ vi.mock('../../requireFreshSession', () => ({
 }));
 
 describe('fetchAddinChats', () => {
+  beforeEach(() => {
+    api.queryChatThreads.mockReset();
+  });
+
   it('asks for nothing when the add-in has not started a chat', async () => {
     await expect(fetchAddinChats()).resolves.toEqual({
       threads: [],

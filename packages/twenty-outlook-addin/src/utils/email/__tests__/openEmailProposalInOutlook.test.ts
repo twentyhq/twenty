@@ -23,6 +23,7 @@ const stubOutlook = ({ internetMessageId }: { internetMessageId: string }) => {
         item: {
           itemType: 'message',
           internetMessageId,
+          from: { emailAddress: 'Ada@acme.com' },
           displayReplyForm,
         },
       },
@@ -63,5 +64,20 @@ describe('openEmailProposalInOutlook', () => {
 
     expect(outlook.displayReplyForm).toHaveBeenCalledWith('<p>Hello</p>');
     expect(outlook.displayNewMessageForm).not.toHaveBeenCalled();
+  });
+
+  it('opens a new message when the reply changes its recipients', () => {
+    const outlook = stubOutlook({ internetMessageId: '<message-1@acme.com>' });
+
+    openEmailProposalInOutlook({
+      ...proposal,
+      cc: ['grace@acme.com'],
+      inReplyTo: 'message-1@acme.com',
+    });
+
+    expect(outlook.displayReplyForm).not.toHaveBeenCalled();
+    expect(outlook.displayNewMessageForm).toHaveBeenCalledWith(
+      expect.objectContaining({ ccRecipients: ['grace@acme.com'] }),
+    );
   });
 });

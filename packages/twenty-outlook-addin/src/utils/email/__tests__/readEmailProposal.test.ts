@@ -23,4 +23,25 @@ describe('readEmailProposal', () => {
       inReplyTo: '<message-1@acme.com>',
     });
   });
+
+  it('reads multi-line recipients, keeps unreadable ones and fills gaps', () => {
+    expect(
+      readEmailProposal({
+        recipients: {
+          to: 'ada@acme.com\nbob@navy.example',
+          bcc: 'grace@acme.com, not an address',
+        },
+        subject: 42,
+        body: { type: 'html', html: '<p>Hi</p>' },
+        inReplyTo: '',
+      }),
+    ).toEqual({
+      to: ['ada@acme.com', 'bob@navy.example'],
+      cc: [],
+      bcc: ['grace@acme.com', 'not an address'],
+      subject: '',
+      htmlBody: '<p>Hi</p>',
+      inReplyTo: null,
+    });
+  });
 });

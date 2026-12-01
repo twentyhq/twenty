@@ -80,6 +80,11 @@ const renderNode = (node: DocumentNode): string => {
     // Remote images would load while the person reviews the draft, so they are left out
     case TIPTAP_NODE_TYPES.IMAGE:
       return '';
+    case TIPTAP_NODE_TYPES.VARIABLE_TAG: {
+      const variable = isPlainObject(node.attrs) ? node.attrs.variable : null;
+
+      return isString(variable) ? escapeHtml(variable) : '';
+    }
     default: {
       const tag = isString(node.type) ? BLOCK_TAGS[node.type] : undefined;
 

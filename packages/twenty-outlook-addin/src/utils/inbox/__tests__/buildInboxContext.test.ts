@@ -42,6 +42,7 @@ describe('buildInboxContext', () => {
 
     expect(context.url).toBe('https://acme.twenty.com/inbox/thread-1');
     expect(context.messages).toHaveLength(INBOX_CONTEXT_LIMITS.messageCount);
+    expect(context.messages[0].text).toBe('Message 3');
     expect(context.messages.some(({ text }) => text === 'Hidden')).toBe(false);
     expect(context.messages.at(-1)?.text).toHaveLength(
       INBOX_CONTEXT_LIMITS.messageMaxLength + 1,

@@ -10,10 +10,14 @@ import { getErrorMessage } from '../../utils/getErrorMessage';
 
 type OpenInOutlookButtonProps = {
   proposalArguments: Record<string, unknown>;
+  isDisabled: boolean;
+  onOpened: () => void;
 };
 
 export const OpenInOutlookButton = ({
   proposalArguments,
+  isDisabled,
+  onOpened,
 }: OpenInOutlookButtonProps) => {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -22,6 +26,7 @@ export const OpenInOutlookButton = ({
 
     try {
       openEmailProposalInOutlook(readEmailProposal(proposalArguments));
+      onOpened();
     } catch (error) {
       setErrorMessage(getErrorMessage(error));
     }
@@ -33,6 +38,7 @@ export const OpenInOutlookButton = ({
         variant="outline"
         size="sm"
         startIcon={<IconExternalLink />}
+        disabled={isDisabled}
         onClick={openInOutlook}
       >
         {i18n._('Open in Outlook')}

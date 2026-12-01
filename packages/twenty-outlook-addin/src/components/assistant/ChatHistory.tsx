@@ -1,4 +1,4 @@
-import { isNonEmptyArray } from '@sniptt/guards';
+import { isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
 import { IconHistory } from 'twenty-ui/icon';
 import { Loader } from 'twenty-ui/primitives/feedback';
 import { Button } from 'twenty-ui/primitives/input';
@@ -69,7 +69,7 @@ export const ChatHistory = ({
                 <InboxThreadText
                   title={thread.title ?? i18n._('Untitled chat')}
                   preview={
-                    isDefined(thread.subject)
+                    isNonEmptyString(thread.subject)
                       ? i18n._('About: {subject}', { subject: thread.subject })
                       : getInboxThreadPreview(thread.lastMessageText)
                   }

@@ -20,6 +20,8 @@ type TaskPaneProps = {
 
 export const TaskPane = ({ workspace, onSignOut }: TaskPaneProps) => {
   const [tab, setTab] = useState<TaskPaneTab>('assistant');
+  // Lives here because other tabs hand work to the Assistant and must close the history
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const chat = useAgentChat();
 
   const openInboxThread = ({
@@ -27,6 +29,7 @@ export const TaskPane = ({ workspace, onSignOut }: TaskPaneProps) => {
     title,
   }: Pick<InboxThread, 'id' | 'title'>) => {
     setTab('assistant');
+    setIsHistoryOpen(false);
     void chat.startInboxConversation({
       threadId: id,
       title,
@@ -36,6 +39,7 @@ export const TaskPane = ({ workspace, onSignOut }: TaskPaneProps) => {
 
   const askAssistant = (prompt: string) => {
     setTab('assistant');
+    setIsHistoryOpen(false);
     void chat.sendMessage({ text: prompt });
   };
 
@@ -63,7 +67,12 @@ export const TaskPane = ({ workspace, onSignOut }: TaskPaneProps) => {
           <Tabs.Indicator />
         </Tabs.List>
         <Tabs.Panel value="assistant" className="task-pane-panel" keepMounted>
-          <AssistantTab chat={chat} frontendUrl={workspace.frontendUrl} />
+          <AssistantTab
+            chat={chat}
+            frontendUrl={workspace.frontendUrl}
+            isHistoryOpen={isHistoryOpen}
+            onHistoryOpenChange={setIsHistoryOpen}
+          />
         </Tabs.Panel>
         <Tabs.Panel value="contact" className="task-pane-panel" keepMounted>
           <ContactTab

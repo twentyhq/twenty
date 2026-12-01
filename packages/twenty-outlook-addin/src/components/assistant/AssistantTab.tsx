@@ -1,5 +1,4 @@
 import { IconButton } from 'twenty-ui/components/input';
-import { useState } from 'react';
 import { Button } from 'twenty-ui/primitives/input';
 import { IconHistory, IconInbox, IconMail, IconPlus } from 'twenty-ui/icon';
 import { isDefined } from 'twenty-shared/utils';
@@ -28,9 +27,16 @@ type AssistantTabProps = {
     | 'openConversation'
   >;
   frontendUrl: string;
+  isHistoryOpen: boolean;
+  onHistoryOpenChange: (isOpen: boolean) => void;
 };
 
-export const AssistantTab = ({ chat, frontendUrl }: AssistantTabProps) => {
+export const AssistantTab = ({
+  chat,
+  frontendUrl,
+  isHistoryOpen,
+  onHistoryOpenChange,
+}: AssistantTabProps) => {
   const {
     messages,
     liveMessageId,
@@ -45,15 +51,14 @@ export const AssistantTab = ({ chat, frontendUrl }: AssistantTabProps) => {
     openConversation,
   } = chat;
   const openEmailSubject = useOpenEmailSubject();
-  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
 
   const openPastConversation = (threadId: string) => {
-    setIsHistoryOpen(false);
+    onHistoryOpenChange(false);
     void openConversation(threadId);
   };
 
   const startFreshChat = () => {
-    setIsHistoryOpen(false);
+    onHistoryOpenChange(false);
     startNewChat();
   };
 
@@ -134,7 +139,7 @@ export const AssistantTab = ({ chat, frontendUrl }: AssistantTabProps) => {
               aria-label={i18n._('Chat history')}
               aria-pressed={isHistoryOpen}
               tooltip={i18n._('Chat history')}
-              onClick={() => setIsHistoryOpen((isOpen) => !isOpen)}
+              onClick={() => onHistoryOpenChange(!isHistoryOpen)}
             >
               <IconHistory />
             </IconButton>
@@ -155,7 +160,7 @@ export const AssistantTab = ({ chat, frontendUrl }: AssistantTabProps) => {
         <ChatComposer
           isDisabled={isBusy}
           onSend={(text) => {
-            setIsHistoryOpen(false);
+            onHistoryOpenChange(false);
 
             return sendMessage({ text });
           }}

@@ -56,10 +56,12 @@ export const ChatAssistantMessage = ({
                     : { decision: 'approve' },
                 })
               }
-              onReject={() =>
+              onReject={(feedback) =>
                 onAnswer({
                   toolCallId: block.toolCallId,
-                  response: { decision: 'reject' },
+                  response: isDefined(feedback)
+                    ? { decision: 'reject', feedback }
+                    : { decision: 'reject' },
                 })
               }
             />

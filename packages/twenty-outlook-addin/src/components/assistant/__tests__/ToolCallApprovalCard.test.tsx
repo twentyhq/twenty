@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { type ProposeToolCallToolResult } from 'twenty-shared/ai';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { OBJECT_METADATA_ITEMS } from '../../../testing/objectMetadataFixtures';
 import { ToolCallApprovalCard } from '../ToolCallApprovalCard';
@@ -33,6 +33,10 @@ const deleteProposal: ProposeToolCallToolResult = {
 };
 
 describe('ToolCallApprovalCard', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   beforeEach(() => {
     vi.clearAllMocks();
     api.fetchObjectMetadata.mockResolvedValue(OBJECT_METADATA_ITEMS);
@@ -71,6 +75,7 @@ describe('ToolCallApprovalCard', () => {
 
   it('offers to finish an email proposal in Outlook', async () => {
     const displayNewMessageForm = vi.fn();
+    const onReject = vi.fn();
 
     vi.stubGlobal('Office', {
       context: {
@@ -98,12 +103,16 @@ describe('ToolCallApprovalCard', () => {
         }}
         isAnswerDisabled={false}
         onApprove={vi.fn()}
-        onReject={vi.fn()}
+        onReject={onReject}
       />,
     );
 
     await userEvent.click(
       screen.getByRole('button', { name: 'Open in Outlook' }),
+    );
+
+    expect(onReject).toHaveBeenCalledWith(
+      expect.stringContaining('opened this email in Outlook'),
     );
 
     expect(displayNewMessageForm).toHaveBeenCalledWith(
@@ -113,7 +122,6 @@ describe('ToolCallApprovalCard', () => {
         htmlBody: '<p>Hello</p>',
       }),
     );
-    vi.unstubAllGlobals();
   });
 
   it('does not offer Outlook for other proposals', () => {
@@ -129,5 +137,53 @@ describe('ToolCallApprovalCard', () => {
     expect(
       screen.queryByRole('button', { name: 'Open in Outlook' }),
     ).not.toBeInTheDocument();
+  });
+
+  it('says why Outlook could not open the draft and keeps the card pending', async () => {
+    const onReject = vi.fn();
+
+    vi.stubGlobal('Office', {
+      context: {
+        mailbox: {
+          displayNewMessageForm: () => {
+            throw new Error('The subject is too long.');
+          },
+          item: null,
+        },
+        requirements: { isSetSupported: () => true },
+      },
+      MailboxEnums: { ItemType: { Message: 'message' } },
+    });
+
+    render(
+      <ToolCallApprovalCard
+        result={{
+          status: 'pending',
+          proposal: {
+            toolName: 'draft_email',
+            toolLabel: 'Draft email',
+            summary: 'Draft the follow-up',
+            arguments: {
+              recipients: { to: 'ada@acme.com' },
+              subject: 'Follow-up',
+              body: { type: 'text', text: 'Hello' },
+            },
+            template: 'email',
+          },
+        }}
+        isAnswerDisabled={false}
+        onApprove={vi.fn()}
+        onReject={onReject}
+      />,
+    );
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Open in Outlook' }),
+    );
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'The subject is too long.',
+    );
+    expect(onReject).not.toHaveBeenCalled();
   });
 });

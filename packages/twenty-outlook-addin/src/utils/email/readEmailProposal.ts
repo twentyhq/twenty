@@ -7,7 +7,10 @@ import { getEmailBodyHtml } from './getEmailBodyHtml';
 const readAddresses = (value: unknown): string[] =>
   isString(value)
     ? parseEmailAddressList(value.replace(/\r?\n/g, ','))
-        .map(({ address }) => address)
+        // An entry the parser cannot read is kept as written, so Outlook shows it to fix rather than dropping it
+        .map(({ address, name }) =>
+          isNonEmptyString(address) ? address : name,
+        )
         .filter(isNonEmptyString)
     : [];
 

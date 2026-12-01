@@ -70,8 +70,40 @@ describe('getEmailBodyHtml', () => {
     expect(
       getEmailBodyHtml({
         type: 'html',
-        html: '<p style="color:red" onclick="steal()">Hi <b>Ada</b><img src="https://tracker.example/x.png"></p><script>steal()</script><a href="javascript:steal()">link</a>',
+        html: '<p style="color:red" onclick="steal()">Hi <b>Ada</b><img src="https://tracker.example/x.png"></p><script>steal()</script><a href="javascript:steal()">link</a> <a href="https://acme.com/deck" target="_blank">deck</a>',
       }),
-    ).toBe('<p>Hi <b>Ada</b></p>link');
+    ).toBe('<p>Hi <b>Ada</b></p>link <a href="https://acme.com/deck">deck</a>');
+  });
+
+  it('keeps unlisted blocks on their own lines', () => {
+    expect(
+      getEmailBodyHtml({
+        type: 'html',
+        html: '<div>Hello</div><div>World</div>',
+      }),
+    ).toBe('<p>Hello</p><p>World</p>');
+  });
+
+  it('reads Windows line endings like Unix ones', () => {
+    expect(getEmailBodyHtml({ type: 'text', text: 'Hi,\r\n\r\nThanks' })).toBe(
+      '<p>Hi,</p><p>Thanks</p>',
+    );
+  });
+
+  it('keeps the text of a variable', () => {
+    expect(
+      getEmailBodyHtml({
+        type: 'doc',
+        content: [
+          {
+            type: 'paragraph',
+            content: [
+              { type: 'text', text: 'Hi ' },
+              { type: 'variableTag', attrs: { variable: '{{firstName}}' } },
+            ],
+          },
+        ],
+      }),
+    ).toBe('<p>Hi {{firstName}}</p>');
   });
 });

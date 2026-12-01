@@ -6,6 +6,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { i18n } from '../../shared/i18n';
 import { EMAIL_TOOL_NAMES } from '../../constants/EMAIL_TOOL_NAMES';
+import { OUTLOOK_HANDOFF_FEEDBACK } from '../../constants/OUTLOOK_HANDOFF_FEEDBACK';
 import { formatTargetRecords } from '../../utils/agent-chat/formatTargetRecords';
 import { canOpenEmailProposalInOutlook } from '../../utils/email/openEmailProposalInOutlook';
 import { getAlternativeToolLabel } from '../../utils/agent-chat/getAlternativeToolLabel';
@@ -18,7 +19,7 @@ type ToolCallApprovalCardProps = {
   result: ProposeToolCallToolResult;
   isAnswerDisabled: boolean;
   onApprove: (toolName?: string) => void;
-  onReject: () => void;
+  onReject: (feedback?: string) => void;
 };
 
 const PendingApprovalCard = ({
@@ -85,9 +86,15 @@ const PendingApprovalCard = ({
         {EMAIL_TOOL_NAMES.includes(proposal.toolName) &&
           canOpenEmailProposalInOutlook() && (
             <div className="approval-card-outlook">
-              <OpenInOutlookButton proposalArguments={proposal.arguments} />
+              <OpenInOutlookButton
+                proposalArguments={proposal.arguments}
+                isDisabled={isAnswerDisabled}
+                onOpened={() => onReject(OUTLOOK_HANDOFF_FEEDBACK)}
+              />
               <span className="muted">
-                {i18n._('Edit and send it yourself from Outlook.')}
+                {i18n._(
+                  'Opens it in Outlook for you to edit and send, and declines it here. Approve instead runs it from Twenty with your access.',
+                )}
               </span>
             </div>
           )}
@@ -97,7 +104,7 @@ const PendingApprovalCard = ({
           variant="ghost"
           size="sm"
           disabled={isAnswerDisabled}
-          onClick={onReject}
+          onClick={() => onReject()}
         >
           {i18n._('Reject')}
         </Button>

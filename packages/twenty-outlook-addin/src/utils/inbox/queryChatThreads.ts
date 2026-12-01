@@ -83,6 +83,8 @@ export const queryChatThreads = async ({
     ? connection.pageInfo
     : {};
 
+  const endCursor = readNullableString(pageInfo.endCursor);
+
   return {
     threads: connection.edges
       .map((edge: unknown) =>
@@ -91,7 +93,11 @@ export const queryChatThreads = async ({
           : null,
       )
       .filter(isDefined),
-    endCursor: readNullableString(pageInfo.endCursor),
-    hasNextPage: pageInfo.hasNextPage === true,
+    endCursor,
+    // A missing or repeated cursor would load the same page again
+    hasNextPage:
+      pageInfo.hasNextPage === true &&
+      isDefined(endCursor) &&
+      endCursor !== after,
   };
 };

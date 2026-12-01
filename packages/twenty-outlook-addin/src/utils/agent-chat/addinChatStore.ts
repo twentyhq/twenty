@@ -44,6 +44,12 @@ const readAddinChatsByIssuer = (): AddinChatsByIssuer => {
 export const readAddinChats = (issuer: string): AddinChat[] =>
   readAddinChatsByIssuer()[issuer] ?? [];
 
+export const forgetAddinChats = (issuer: string) => {
+  const { [issuer]: _forgottenChats, ...otherChats } = readAddinChatsByIssuer();
+
+  localStorage.setItem(ADDIN_CHATS_STORAGE_KEY, JSON.stringify(otherChats));
+};
+
 export const rememberAddinChat = ({
   issuer,
   chat,

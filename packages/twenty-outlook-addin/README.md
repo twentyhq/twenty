@@ -2,7 +2,7 @@
 
 An Outlook add-in that opens one task pane next to an email, with four tabs:
 
-- **Assistant**: chat with the workspace's Twenty agent about the open email, with an approval card before any write, and switch between past chats.
+- **Assistant**: chat with the workspace's Twenty agent about the open email, with an approval card before any write, and switch between the chats started from this add-in (kept on this device, cleared on sign-out; chats from Twenty's web app are not listed).
 - **Contact**: the sender's person and company records, as record pages you can navigate.
 - **Inbox**: the person's Twenty Inbox, with its filters; opening one starts a new Assistant chat about it, and conversations can be marked done or snoozed.
 - **Search**: Twenty's search across the workspace, opening the same record pages.

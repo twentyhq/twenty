@@ -1,3 +1,4 @@
+import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
 import { i18n } from '../../shared/i18n';
@@ -56,11 +57,16 @@ export const getProposalFields = (
       Object.entries(values)
         .filter(([name]) => !HIDDEN_ARGUMENT_NAMES.has(name))
         .map(([name, rawValue]) => {
-          const value =
+          const emailBodyText =
             name === EMAIL_BODY_ARGUMENT_NAME
-              ? (getEmailBodyText(rawValue) ??
-                formatFieldValue(rawValue, { isTruncated: false }))
-              : formatFieldValue(rawValue, { isTruncated: false });
+              ? getEmailBodyText(rawValue)
+              : null;
+          const formattedValue = isDefined(emailBodyText)
+            ? emailBodyText
+            : formatFieldValue(rawValue, { isTruncated: false });
+          const value = isNonEmptyString(formattedValue)
+            ? formattedValue
+            : null;
 
           return {
             key: `${groupIndex}-${name}`,

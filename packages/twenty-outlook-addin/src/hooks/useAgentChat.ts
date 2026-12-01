@@ -413,6 +413,11 @@ export const useAgentChat = () => {
 
       const chatGeneration = chatGenerationRef.current;
 
+      // Shown at once so the intro matches the Inbox item while its messages load; sent only once complete
+      setInboxContext(
+        buildInboxContext({ threadId, title, frontendUrl, messages: [] }),
+      );
+
       try {
         const context = buildInboxContext({
           threadId,

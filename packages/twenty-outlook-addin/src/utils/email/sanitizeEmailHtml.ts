@@ -26,6 +26,20 @@ const ALLOWED_TAGS = new Set([
 
 const DROPPED_TAGS = new Set(['script', 'style', 'img', 'iframe', 'object']);
 
+// Unlisted blocks become paragraphs, so <div>Hello</div><div>World</div> stays on two lines
+const PARAGRAPH_TAGS = new Set([
+  'div',
+  'section',
+  'article',
+  'header',
+  'footer',
+  'h4',
+  'h5',
+  'h6',
+  'tr',
+  'pre',
+]);
+
 const renderElement = (element: Element): string => {
   const tag = element.tagName.toLowerCase();
 
@@ -34,6 +48,10 @@ const renderElement = (element: Element): string => {
   }
 
   const children = Array.from(element.childNodes).map(renderChild).join('');
+
+  if (PARAGRAPH_TAGS.has(tag)) {
+    return `<p>${children}</p>`;
+  }
 
   if (!ALLOWED_TAGS.has(tag)) {
     return children;

@@ -13,6 +13,7 @@ export const getEmailBodyHtml = (body: unknown): string => {
 
   if (body.type === 'text' && isString(body.text)) {
     return body.text
+      .replace(/\r\n?/g, '\n')
       .split(/\n{2,}/)
       .map(
         (paragraph) =>

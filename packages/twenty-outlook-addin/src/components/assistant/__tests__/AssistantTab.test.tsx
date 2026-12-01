@@ -1,4 +1,5 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
+import { useState } from 'react';
 import userEvent from '@testing-library/user-event';
 import {
   type AgentChatSubscriptionEvent,
@@ -12,9 +13,18 @@ import { useAgentChat } from '../../../hooks/useAgentChat';
 import { readAddinChats } from '../../../utils/agent-chat/addinChatStore';
 import { AssistantTab } from '../AssistantTab';
 
-const AssistantTabWithChat = () => (
-  <AssistantTab chat={useAgentChat()} frontendUrl="https://acme.twenty.com" />
-);
+const AssistantTabWithChat = () => {
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+
+  return (
+    <AssistantTab
+      chat={useAgentChat()}
+      frontendUrl="https://acme.twenty.com"
+      isHistoryOpen={isHistoryOpen}
+      onHistoryOpenChange={setIsHistoryOpen}
+    />
+  );
+};
 
 const AssistantTabFromInbox = () => {
   const chat = useAgentChat();
@@ -33,7 +43,12 @@ const AssistantTabFromInbox = () => {
       >
         Open Inbox item
       </button>
-      <AssistantTab chat={chat} frontendUrl="https://acme.twenty.com" />
+      <AssistantTab
+        chat={chat}
+        frontendUrl="https://acme.twenty.com"
+        isHistoryOpen={false}
+        onHistoryOpenChange={() => {}}
+      />
     </>
   );
 };
@@ -148,6 +163,11 @@ describe('AssistantTab', () => {
     });
     api.fetchChatMessages.mockResolvedValue([]);
     api.readOpenEmail.mockResolvedValue(openEmail);
+    api.fetchAddinChats.mockResolvedValue({
+      threads: [],
+      endCursor: null,
+      hasNextPage: false,
+    });
     api.subscribe.mockImplementation(({ onEvent, onError }) => {
       emitEvent = onEvent;
       failSubscription = onError;
