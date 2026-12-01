@@ -1,6 +1,7 @@
 import { isNonEmptyString, isString } from '@sniptt/guards';
 import {
   buildRecordExportQuery,
+  computeRelationGqlFieldJoinColumnName,
   getRecordExportFieldSelections,
   isDefined,
   isPlainObject,
@@ -105,10 +106,23 @@ export const runDataExportCommand: CommandRun<TargetCommandContext> = async ({
         return exportedField;
       }),
     );
-    const selections = [...exportedFields].flatMap(
-      getRecordExportFieldSelections,
+    // A morph exports only the targets whose own field is still active
+    const activeMorphJoinColumnNames = new Set(
+      activeFields
+        .filter((field) => isDefined(field.morphId))
+        .map((field) => computeRelationGqlFieldJoinColumnName(field)),
     );
-    const query = buildRecordExportQuery({
+    const selections = [
+      { fieldName: 'id', selections: [] },
+      ...[...exportedFields].flatMap((field) =>
+        getRecordExportFieldSelections(field).filter(
+          ({ fieldName }) =>
+            !isDefined(field.morphId) ||
+            activeMorphJoinColumnNames.has(fieldName),
+        ),
+      ),
+    ];
+    const { query, variables } = buildRecordExportQuery({
       objectNameSingular: object.nameSingular,
       objectNamePlural: object.namePlural,
       selections,
@@ -143,7 +157,7 @@ export const runDataExportCommand: CommandRun<TargetCommandContext> = async ({
         exportQueryResults(input: $input) { id filename progress downloadPath errorMessage }
       }`,
       variables: {
-        input: { query, variables: { filter, orderBy } },
+        input: { query, variables: { ...variables, filter, orderBy } },
       },
       onConnected: async () => undefined,
       onData: async (data) => {

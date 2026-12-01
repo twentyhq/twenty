@@ -785,9 +785,14 @@ describe('record export lifecycle (integration)', () => {
         'must be a single findMany query',
       ],
       [
-        'a list of related records',
-        'query { companies { edges { node { people { edges { node { jobTitle } } } } } } }',
-        'cannot be exported yet',
+        'a relation of related records',
+        'query { companies { edges { node { people { edges { node { company { name } } } } } } } }',
+        'not their relations',
+      ],
+      [
+        'an aggregate related records do not have',
+        'query { companies { edges { node { people { sumJobTitle } } } } }',
+        'is not an aggregate of',
       ],
       [
         'a skipped query',
@@ -811,6 +816,63 @@ describe('record export lifecycle (integration)', () => {
       ],
     ])('rejects %s', async (_case, query, message) => {
       await expect(buildContext({ query })).rejects.toThrow(message);
+    });
+
+    describe('with related records', () => {
+      const relatedToken = v4();
+      const [companyWithPeople, companyWithoutPeople] = companies.slice(3, 5);
+      const relatedPeople = ['Lead A', 'Analyst', 'Lead B'].map((jobTitle) => ({
+        id: v4(),
+        jobTitle: `${relatedToken} ${jobTitle}`,
+        companyId: companyWithPeople.id,
+      }));
+
+      beforeAll(async () => {
+        const result = await createManyOperation({
+          objectMetadataSingularName: 'person',
+          objectMetadataPluralName: 'people',
+          data: relatedPeople,
+        });
+        expect(result.errors).toBeUndefined();
+      });
+
+      afterAll(async () => {
+        await makeGraphqlApiRequest(
+          destroyManyOperationFactory({
+            objectMetadataSingularName: 'person',
+            objectMetadataPluralName: 'people',
+            gqlFields: 'id',
+            filter: { id: { in: relatedPeople.map(({ id }) => id) } },
+          }),
+        );
+      });
+
+      it('exports a filtered count as a summary column and capped related records as a list column', async () => {
+        const recordExport = await exportToCompletion({
+          query: `query ExportCompanies($filter: CompanyFilterInput, $leads: PersonFilterInput) {
+            companies(filter: $filter, orderBy: [{ name: AscNullsFirst }]) {
+              edges { node {
+                name
+                leads: people(filter: $leads) { totalCount }
+                people(orderBy: [{ jobTitle: AscNullsFirst }], first: 2) { edges { node { jobTitle } } }
+              } }
+            }
+          }`,
+          variables: {
+            filter: {
+              id: { in: [companyWithPeople.id, companyWithoutPeople.id] },
+            },
+            leads: { jobTitle: { like: '%Lead%' } },
+          },
+        });
+        const response = await download(recordExport).expect(200);
+
+        expect(response.text.replace(/^\uFEFF/, '')).toBe(
+          'Id,Name,People › Count all,People › Job Title\n' +
+            `${companyWithPeople.id},${companyWithPeople.name},2,${relatedToken} Analyst; ${relatedToken} Lead A; +1\n` +
+            `${companyWithoutPeople.id},${companyWithoutPeople.name},0,\n`,
+        );
+      });
     });
 
     it('exports the fields of every aliased node selection', async () => {

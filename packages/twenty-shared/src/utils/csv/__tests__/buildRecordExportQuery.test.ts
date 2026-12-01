@@ -1,3 +1,4 @@
+import { type RecordGqlOperationOrderBy } from '@/types/RecordGqlOperationOrderBy';
 import { buildRecordExportQuery } from '@/utils/csv/buildRecordExportQuery';
 
 describe('buildRecordExportQuery', () => {
@@ -21,8 +22,106 @@ describe('buildRecordExportQuery', () => {
           },
         ],
       }),
-    ).toBe(
-      'query ExportRecords($filter: PersonFilterInput, $orderBy: [PersonOrderByInput]) { people(filter: $filter, orderBy: $orderBy) { edges { node { id name { firstName lastName } company { name } } } } }',
+    ).toEqual({
+      query:
+        'query ExportRecords($filter: PersonFilterInput, $orderBy: [PersonOrderByInput]) { people(filter: $filter, orderBy: $orderBy) { edges { node { id name { firstName lastName } company { name } } } } }',
+      variables: {},
+    });
+  });
+
+  it('passes the arguments of a related-record selection as variables', () => {
+    const filter = { stage: { in: ['NEW'] } };
+
+    expect(
+      buildRecordExportQuery({
+        objectNameSingular: 'company',
+        objectNamePlural: 'companies',
+        selections: [
+          {
+            fieldName: 'opportunities',
+            responseKey: 'opportunities_abc',
+            arguments: {
+              relationObjectNameSingular: 'opportunity',
+              filter,
+              first: 5,
+            },
+            selections: [
+              { fieldName: 'totalCount', selections: [] },
+              {
+                fieldName: 'edges',
+                selections: [
+                  {
+                    fieldName: 'node',
+                    selections: [{ fieldName: 'name', selections: [] }],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      }),
+    ).toEqual({
+      query:
+        'query ExportRecords($filter: CompanyFilterInput, $orderBy: [CompanyOrderByInput], $opportunities_abcFilter: OpportunityFilterInput, $opportunities_abcFirst: Int) { companies(filter: $filter, orderBy: $orderBy) { edges { node { opportunities_abc: opportunities(filter: $opportunities_abcFilter, first: $opportunities_abcFirst) { totalCount edges { node { name } } } } } } }',
+      variables: { opportunities_abcFilter: filter, opportunities_abcFirst: 5 },
+    });
+  });
+
+  it('passes the order of a related-record selection, and the arguments of nested selections', () => {
+    const orderBy: RecordGqlOperationOrderBy = [{ name: 'AscNullsFirst' }];
+    const { query, variables } = buildRecordExportQuery({
+      objectNameSingular: 'company',
+      objectNamePlural: 'companies',
+      selections: [
+        {
+          fieldName: 'people',
+          arguments: { relationObjectNameSingular: 'person', orderBy },
+          selections: [
+            {
+              fieldName: 'edges',
+              selections: [
+                {
+                  fieldName: 'node',
+                  selections: [
+                    {
+                      fieldName: 'taskTargets',
+                      arguments: {
+                        relationObjectNameSingular: 'taskTarget',
+                        first: 2,
+                      },
+                      selections: [{ fieldName: 'totalCount', selections: [] }],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+
+    expect(query).toContain(
+      '$peopleOrderBy: [PersonOrderByInput], $taskTargetsFirst: Int',
     );
+    expect(query).toContain(
+      'people(orderBy: $peopleOrderBy) { edges { node { taskTargets(first: $taskTargetsFirst) { totalCount } } } }',
+    );
+    expect(variables).toEqual({ peopleOrderBy: orderBy, taskTargetsFirst: 2 });
+  });
+
+  it('rejects two selections with arguments that would declare the same variables', () => {
+    const peopleWithFirst = (first: number) => ({
+      fieldName: 'people',
+      arguments: { relationObjectNameSingular: 'person', first },
+      selections: [{ fieldName: 'totalCount', selections: [] }],
+    });
+
+    expect(() =>
+      buildRecordExportQuery({
+        objectNameSingular: 'company',
+        objectNamePlural: 'companies',
+        selections: [peopleWithFirst(1), peopleWithFirst(2)],
+      }),
+    ).toThrow('give them distinct response keys');
   });
 });

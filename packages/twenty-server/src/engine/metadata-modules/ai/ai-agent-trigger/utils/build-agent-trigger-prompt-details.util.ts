@@ -78,6 +78,14 @@ export const buildAgentTriggerPromptDetails = ({
     return { ...trigger, type: 'CRON' };
   }
 
+  if (payload.type === 'APP_EVENT') {
+    return {
+      ...trigger,
+      type: 'APP_EVENT',
+      eventName: payload.occurrence.type,
+    };
+  }
+
   const { eventName, objectNameSingular, events } = payload;
   const { action } = parseEventNameOrThrow(eventName);
   const flatObjectMetadata = findFlatEntityByIdInFlatEntityMaps({

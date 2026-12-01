@@ -1,15 +1,82 @@
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
+import { getLabelIdentifierFieldMetadataItem } from '@/object-metadata/utils/getLabelIdentifierFieldMetadataItem';
 import { getRecordFieldLookupTarget } from '@/object-record/record-column-lookup/utils/getRecordFieldLookupTarget';
 import { isLookupTargetFieldReadable } from '@/object-record/record-column-lookup/utils/isLookupTargetFieldReadable';
+import { type ScopedRelationAlias } from '@/object-record/record-column-scope/types/ScopedRelationAlias';
 import { type RecordField } from '@/object-record/record-field/types/RecordField';
 import { isCanonicalRecordField } from '@/object-record/record-field/utils/isCanonicalRecordField';
+import { getRelationWithArgumentsFromRecordExportSelection } from '@/object-record/record-index/export/utils/getRelationWithArgumentsFromRecordExportSelection';
 import { ViewType } from '@/views/types/ViewType';
 import {
+  computeRelationWithArgumentsResponseKey,
   findById,
   getRecordExportFieldSelections,
   isDefined,
   type RecordExportSelection,
 } from 'twenty-shared/utils';
+
+type ExportedScopedRelationAlias = Pick<
+  ScopedRelationAlias,
+  | 'recordFieldId'
+  | 'relationWithArguments'
+  | 'relationObjectMetadataItem'
+  | 'lookupTarget'
+  | 'summary'
+  | 'scopedRelationJunction'
+  | 'isRestricted'
+>;
+
+const toScopedRelationSelections = ({
+  relationWithArguments: { relationFieldName, filter, orderBy, first },
+  relationObjectMetadataItem,
+  lookupTarget,
+  summary,
+}: ExportedScopedRelationAlias): RecordExportSelection[] => {
+  const listedFieldMetadataItem =
+    lookupTarget?.lookupTargetFieldMetadataItem ??
+    getLabelIdentifierFieldMetadataItem(relationObjectMetadataItem);
+
+  if (!isDefined(summary) && !isDefined(listedFieldMetadataItem)) {
+    return [];
+  }
+
+  const selection: RecordExportSelection = {
+    fieldName: relationFieldName,
+    arguments: {
+      relationObjectNameSingular: relationObjectMetadataItem.nameSingular,
+      filter,
+      orderBy,
+      first,
+    },
+    selections: isDefined(summary)
+      ? [{ fieldName: summary.aggregateGqlFieldName, selections: [] }]
+      : [
+          {
+            fieldName: 'edges',
+            selections: [
+              {
+                fieldName: 'node',
+                selections: isDefined(listedFieldMetadataItem)
+                  ? getRecordExportFieldSelections(listedFieldMetadataItem)
+                  : [],
+              },
+            ],
+          },
+        ],
+  };
+
+  return [
+    {
+      ...selection,
+      responseKey: computeRelationWithArgumentsResponseKey(
+        getRelationWithArgumentsFromRecordExportSelection(selection),
+      ),
+    },
+  ];
+};
+
+const getSelectionKey = ({ fieldName, responseKey }: RecordExportSelection) =>
+  responseKey ?? fieldName;
 
 // Fields of the same relation are selected together, where its first column stands
 const addSelection = (
@@ -17,7 +84,8 @@ const addSelection = (
   selection: RecordExportSelection,
 ): RecordExportSelection[] => {
   const existingSelection = selections.find(
-    ({ fieldName }) => fieldName === selection.fieldName,
+    (currentSelection) =>
+      getSelectionKey(currentSelection) === getSelectionKey(selection),
   );
 
   if (!isDefined(existingSelection)) {
@@ -42,19 +110,21 @@ export const getRecordIndexExportSelections = ({
   objectMetadataItem,
   objectMetadataItems,
   isLookupColumnsEnabled,
+  scopedRelationAliases,
   viewType = ViewType.TABLE,
   groupByFieldMetadataItemId,
 }: {
-  recordFields: Pick<
-    RecordField,
-    | 'fieldMetadataItemId'
-    | 'isCanonical'
-    | 'relationTargetFieldMetadataId'
-    | 'relationScope'
-  >[];
+  recordFields: (Pick<RecordField, 'fieldMetadataItemId'> &
+    Partial<
+      Pick<
+        RecordField,
+        'id' | 'isCanonical' | 'relationTargetFieldMetadataId' | 'relationScope'
+      >
+    >)[];
   objectMetadataItem: Pick<EnrichedObjectMetadataItem, 'fields'>;
   objectMetadataItems: EnrichedObjectMetadataItem[];
   isLookupColumnsEnabled: boolean;
+  scopedRelationAliases: ExportedScopedRelationAlias[];
   viewType?: ViewType;
   groupByFieldMetadataItemId?: string;
 }): RecordExportSelection[] =>
@@ -78,9 +148,24 @@ export const getRecordIndexExportSelections = ({
         return getRecordExportFieldSelections(fieldMetadataItem);
       }
 
-      // Filtered related-record and summary columns cannot be exported yet
-      if (isLookupColumnsEnabled && isDefined(recordField.relationScope)) {
-        return [];
+      const scopedRelationAlias = scopedRelationAliases.find(
+        ({ recordFieldId }) => recordFieldId === recordField.id,
+      );
+
+      if (isDefined(scopedRelationAlias)) {
+        if (scopedRelationAlias.isRestricted) {
+          return [];
+        }
+
+        // Lists through a join object reach their records through a further relation, which an export cannot list yet
+        if (
+          isDefined(scopedRelationAlias.scopedRelationJunction) &&
+          !isDefined(scopedRelationAlias.summary)
+        ) {
+          return [];
+        }
+
+        return toScopedRelationSelections(scopedRelationAlias);
       }
 
       const lookupTarget = getRecordFieldLookupTarget({

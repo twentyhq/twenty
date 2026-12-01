@@ -176,6 +176,24 @@ describe('LogicFunctionExecutorService.warmUp', () => {
                 byId: { [FLAT_APPLICATION.id]: FLAT_APPLICATION },
               },
               flatApplicationVariableMaps: {},
+              flatConnectionProviderMaps: {
+                byUniversalIdentifier: {
+                  'oauth-connection-provider-universal-identifier': {
+                    universalIdentifier:
+                      'oauth-connection-provider-universal-identifier',
+                    applicationId: FLAT_APPLICATION.id,
+                    oauthConfig: {
+                      clientIdVariable: 'PROVIDER_CLIENT_ID',
+                      clientSecretVariable: 'PROVIDER_CLIENT_SECRET',
+                    },
+                  },
+                },
+                universalIdentifiersByApplicationId: {
+                  [FLAT_APPLICATION.id]: [
+                    'oauth-connection-provider-universal-identifier',
+                  ],
+                },
+              },
             }),
           },
         },
@@ -197,14 +215,20 @@ describe('LogicFunctionExecutorService.warmUp', () => {
         },
         {
           provide: ApplicationRegistrationVariableService,
-          useValue: { getServerEnvVariables: jest.fn().mockResolvedValue({}) },
+          useValue: {
+            getServerEnvVariables: jest.fn().mockResolvedValue({
+              PROVIDER_CLIENT_ID: 'client-id',
+              PROVIDER_CLIENT_SECRET: 'client-secret',
+            }),
+          },
         },
         {
           provide: ApplicationVariableEntityService,
           useValue: {
-            getServerEnvVariables: jest
-              .fn()
-              .mockResolvedValue({ MY_VARIABLE: 'value' }),
+            getServerEnvVariables: jest.fn().mockResolvedValue({
+              MY_VARIABLE: 'value',
+              PROVIDER_CLIENT_SECRET: 'workspace-value',
+            }),
           },
         },
         {
@@ -249,6 +273,21 @@ describe('LogicFunctionExecutorService.warmUp', () => {
         APPLICATION_ID: FLAT_APPLICATION.id,
       }),
     });
+  });
+
+  it("keeps the application's OAuth client secrets out of its environment", async () => {
+    const { logicFunctionExecutorService, driverWarmUp } =
+      await createWarmUpExecutorService();
+
+    await logicFunctionExecutorService.warmUp({
+      workspaceId: 'workspace-id',
+      logicFunctionId: 'logic-function-id',
+    });
+
+    const { env } = driverWarmUp.mock.calls[0][0];
+
+    expect(env).toMatchObject({ PROVIDER_CLIENT_ID: 'client-id' });
+    expect(env).not.toHaveProperty('PROVIDER_CLIENT_SECRET');
   });
 
   it('does not warm up a function of a stopped application', async () => {

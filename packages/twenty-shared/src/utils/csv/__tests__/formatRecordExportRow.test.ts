@@ -1,3 +1,4 @@
+import { AggregateOperations } from '@/types/AggregateOperations';
 import { FieldMetadataType } from '@/types/FieldMetadataType';
 
 import { type RecordExportColumn } from '@/types/RecordExportColumn';
@@ -222,5 +223,125 @@ describe('formatRecordExportRow', () => {
     expect(formatRecordExportRow({ columns, record: { company: null } })).toBe(
       ',\n',
     );
+  });
+
+  const dealsList = { recordKey: 'deals', totalCountKey: 'dealsTotalCount' };
+  const dealNameColumn: RecordExportColumn = {
+    fieldName: 'name',
+    label: 'Deals › Name',
+    type: FieldMetadataType.TEXT,
+    relatedRecordList: dealsList,
+  };
+  const dealAmountColumn: RecordExportColumn = {
+    fieldName: 'amount',
+    label: 'Deals › Amount / Amount',
+    type: FieldMetadataType.CURRENCY,
+    subFieldName: 'amountMicros',
+    relatedRecordList: dealsList,
+  };
+
+  it('joins the values of related records and counts the ones the server left out', () => {
+    expect(
+      formatRecordExportRow({
+        columns: [dealNameColumn, dealAmountColumn],
+        record: {
+          deals: [
+            { name: 'Acme, renewal', amount: { amountMicros: 1500000 } },
+            { name: '', amount: { amountMicros: null } },
+            { name: 'Globex', amount: { amountMicros: 2000000 } },
+          ],
+          dealsTotalCount: 5,
+        },
+      }),
+    ).toBe('"Acme, renewal; Globex; +2",1.5; 2; +2\n');
+  });
+
+  it('keeps each related record at the same position in every cell of its list', () => {
+    expect(
+      formatRecordExportRow({
+        columns: [dealNameColumn, dealAmountColumn],
+        record: {
+          deals: [
+            { name: 'Acme', amount: { amountMicros: 1500000 } },
+            { name: '', amount: { amountMicros: 3000000 } },
+            { name: 'Globex', amount: { amountMicros: null } },
+          ],
+          dealsTotalCount: 3,
+        },
+      }),
+    ).toBe('Acme; ; Globex,1.5; 3; \n');
+  });
+
+  it('leaves an empty array blank in a list cell', () => {
+    expect(
+      formatRecordExportRow({
+        columns: [
+          dealNameColumn,
+          {
+            fieldName: 'tags',
+            label: 'Deals › Tags',
+            type: FieldMetadataType.MULTI_SELECT,
+            relatedRecordList: dealsList,
+          },
+        ],
+        record: {
+          deals: [
+            { name: 'Acme', tags: [] },
+            { name: 'Globex', tags: ['NEW'] },
+          ],
+        },
+      }),
+    ).toBe('Acme; Globex,"; [""NEW""]"\n');
+  });
+
+  it('exports summary values raw, with currency sums in amounts rather than micros', () => {
+    expect(
+      formatRecordExportRow({
+        columns: [
+          {
+            fieldName: 'dealsSumAmountAmountMicros',
+            label: 'Deals › Sum of Amount',
+            type: FieldMetadataType.CURRENCY,
+            aggregateOperation: AggregateOperations.SUM,
+          },
+          {
+            fieldName: 'dealsCountEmptyAmount',
+            label: 'Deals › Count empty of Amount',
+            type: FieldMetadataType.CURRENCY,
+            aggregateOperation: AggregateOperations.COUNT_EMPTY,
+          },
+          {
+            fieldName: 'dealsPercentageEmptyName',
+            label: 'Deals › Percent empty of Name',
+            type: FieldMetadataType.TEXT,
+            aggregateOperation: AggregateOperations.PERCENTAGE_EMPTY,
+          },
+        ],
+        record: {
+          dealsSumAmountAmountMicros: '12500000000',
+          dealsCountEmptyAmount: 3,
+          dealsPercentageEmptyName: 0.25,
+        },
+      }),
+    ).toBe('12500,3,0.25\n');
+    expect(
+      formatRecordExportRow({
+        columns: [
+          {
+            fieldName: 'dealsTotalCount',
+            label: 'Deals › Count all',
+            type: FieldMetadataType.NUMBER,
+            aggregateOperation: AggregateOperations.COUNT,
+          },
+          {
+            fieldName: 'dealsPercentageEmptyName',
+            label: 'Deals › Percent empty of Name',
+            type: FieldMetadataType.TEXT,
+            aggregateOperation: AggregateOperations.PERCENTAGE_EMPTY,
+          },
+        ],
+        record: {},
+      }),
+    ).toBe('0,\n');
   });
 });
