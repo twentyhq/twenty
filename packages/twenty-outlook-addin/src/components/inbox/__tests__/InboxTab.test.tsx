@@ -109,6 +109,7 @@ describe('InboxTab', () => {
     expect(screen.queryByText('Follow up with Acme')).not.toBeInTheDocument();
     expect(api.fetchInboxThreads).toHaveBeenLastCalledWith({
       filter: 'needsInput',
+      after: null,
     });
     expect(screen.getByRole('button', { name: 'Needs input' })).toHaveAttribute(
       'aria-pressed',

@@ -47,6 +47,9 @@ export const useAgentChat = () => {
   const [inboxContext, setInboxContext] = useState<InboxContext | null>(null);
   const inboxContextRef = useRef<InboxContext | null>(null);
   const isInboxContextSentRef = useRef(false);
+  // A reopened conversation keeps its own subject until the person adds the open email
+  const [isEmailContextPaused, setIsEmailContextPaused] = useState(false);
+  const isEmailContextPausedRef = useRef(false);
   const refreshSequenceRef = useRef(0);
   const chatGenerationRef = useRef(0);
 
@@ -239,9 +242,10 @@ export const useAgentChat = () => {
 
       try {
         // Read before any wait: a pinned pane may move to another email meanwhile
-        const openEmail = isDefined(conversationInboxContext)
-          ? null
-          : await readOpenEmail();
+        const openEmail =
+          isDefined(conversationInboxContext) || isEmailContextPausedRef.current
+            ? null
+            : await readOpenEmail();
         const threadId = await ensureSubscribedThread();
         const isNewInboxContext =
           isDefined(conversationInboxContext) && !isInboxContextSentRef.current;
@@ -372,6 +376,8 @@ export const useAgentChat = () => {
     inboxContextRef.current = null;
     isInboxContextSentRef.current = false;
     setInboxContext(null);
+    isEmailContextPausedRef.current = false;
+    setIsEmailContextPaused(false);
     setSavedMessages([]);
     setPendingUserMessage(null);
     setLiveMessage(null);
@@ -421,6 +427,47 @@ export const useAgentChat = () => {
     [resetChat],
   );
 
+  const openConversation = useCallback(
+    async (threadId: string) => {
+      if (
+        threadIdRef.current === threadId &&
+        isDefined(unsubscribeRef.current)
+      ) {
+        return;
+      }
+
+      resetChat();
+      threadIdRef.current = threadId;
+      isEmailContextPausedRef.current = true;
+      setIsEmailContextPaused(true);
+      setStatus('sending');
+
+      const chatGeneration = chatGenerationRef.current;
+
+      try {
+        await ensureSubscribedThread();
+        await refreshSavedMessages();
+      } catch (error) {
+        if (chatGeneration === chatGenerationRef.current) {
+          setErrorMessage(getErrorMessage(error));
+        }
+      }
+
+      if (chatGeneration === chatGenerationRef.current) {
+        setStatus((currentStatus) =>
+          currentStatus === 'sending' ? 'idle' : currentStatus,
+        );
+      }
+    },
+    [ensureSubscribedThread, refreshSavedMessages, resetChat],
+  );
+
+  const addOpenEmailContext = useCallback(() => {
+    contextEmailIdRef.current = null;
+    isEmailContextPausedRef.current = false;
+    setIsEmailContextPaused(false);
+  }, []);
+
   const startNewChat = useCallback(() => {
     resetChat();
     setStatus('idle');
@@ -440,6 +487,9 @@ export const useAgentChat = () => {
     sendMessage,
     answerPendingToolCall,
     inboxContext,
+    isEmailContextPaused,
+    addOpenEmailContext,
+    openConversation,
     startInboxConversation,
     startNewChat,
   };

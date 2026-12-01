@@ -118,7 +118,7 @@ describe('fetchInboxThreads', () => {
     api.fetchObjectMetadata.mockResolvedValue([]);
 
     await expect(fetchInboxThreads({ filter: 'active' })).rejects.toThrow(
-      'The Inbox is not available in this workspace.',
+      'Conversations are not available in this workspace.',
     );
   });
 });

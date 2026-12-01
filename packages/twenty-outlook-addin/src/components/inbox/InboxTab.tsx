@@ -1,17 +1,16 @@
 import { isNonEmptyArray } from '@sniptt/guards';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { IconInbox } from 'twenty-ui/icon';
 import { Loader } from 'twenty-ui/primitives/feedback';
 import { Button } from 'twenty-ui/primitives/input';
 import { isDefined } from 'twenty-shared/utils';
 
 import { INBOX_FILTERS } from '../../constants/INBOX_FILTERS';
-import { useAsyncData } from '../../hooks/useAsyncData';
+import { usePagedThreads } from '../../hooks/usePagedThreads';
 import { i18n } from '../../shared/i18n';
 import { type InboxFilter } from '../../types/InboxFilter';
 import { type InboxThread } from '../../types/InboxThread';
 import { type InboxThreadAction } from '../../types/InboxThreadAction';
-import { type InboxThreadsPage } from '../../types/InboxThreadsPage';
 import { getErrorMessage } from '../../utils/getErrorMessage';
 import { fetchInboxThreads } from '../../utils/inbox/fetchInboxThreads';
 import { getInboxFilterLabel } from '../../utils/inbox/getInboxFilterLabel';
@@ -35,54 +34,22 @@ export const InboxTab = ({
   const [filter, setFilter] = useState<InboxFilter>('active');
   const [triagedThreadIds, setTriagedThreadIds] = useState<string[]>([]);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [morePages, setMorePages] = useState<InboxThreadsPage[]>([]);
-  const [isLoadingMore, setIsLoadingMore] = useState(false);
-  const listVersionRef = useRef(0);
-
-  const firstPage = useAsyncData({
+  const {
+    firstPage,
+    threads,
+    hasNextPage,
+    isLoadingMore,
+    loadMore,
+    loadMoreErrorMessage,
+  } = usePagedThreads({
     key: filter,
-    load: () => fetchInboxThreads({ filter }),
+    loadPage: (after) => fetchInboxThreads({ filter, after }),
   });
 
-  const lastPage =
-    morePages.at(-1) ??
-    (firstPage?.status === 'loaded' ? firstPage.data : null);
-
   const changeFilter = (nextFilter: InboxFilter) => {
-    listVersionRef.current += 1;
     setFilter(nextFilter);
     setTriagedThreadIds([]);
-    setMorePages([]);
     setErrorMessage(null);
-  };
-
-  const loadMore = async () => {
-    if (!isDefined(lastPage?.endCursor)) {
-      return;
-    }
-
-    const listVersion = listVersionRef.current;
-
-    setIsLoadingMore(true);
-    setErrorMessage(null);
-
-    try {
-      const page = await fetchInboxThreads({
-        filter,
-        after: lastPage.endCursor,
-      });
-
-      // A page for a filter the person has since left is dropped
-      if (listVersion === listVersionRef.current) {
-        setMorePages((pages) => [...pages, page]);
-      }
-    } catch (error) {
-      if (listVersion === listVersionRef.current) {
-        setErrorMessage(getErrorMessage(error));
-      }
-    }
-
-    setIsLoadingMore(false);
   };
 
   const triageThread = async ({
@@ -109,11 +76,10 @@ export const InboxTab = ({
     }
   };
 
-  const loadedPages =
-    firstPage?.status === 'loaded' ? [firstPage.data, ...morePages] : [];
-  const visibleThreads = loadedPages
-    .flatMap(({ threads }) => threads)
-    .filter(({ id }) => !triagedThreadIds.includes(id));
+  const visibleThreads = threads.filter(
+    ({ id }) => !triagedThreadIds.includes(id),
+  );
+  const shownErrorMessage = errorMessage ?? loadMoreErrorMessage;
 
   return (
     <div className="inbox-tab">
@@ -134,9 +100,9 @@ export const InboxTab = ({
           </Button>
         ))}
       </div>
-      {isDefined(errorMessage) && (
+      {isDefined(shownErrorMessage) && (
         <p className="error-message inbox-error" role="alert">
-          {errorMessage}
+          {shownErrorMessage}
         </p>
       )}
       <div className="tab-scroll">
@@ -179,7 +145,7 @@ export const InboxTab = ({
             ))}
           </ul>
         )}
-        {lastPage?.hasNextPage && (
+        {hasNextPage && (
           <div className="inbox-load-more">
             <Button
               variant="outline"

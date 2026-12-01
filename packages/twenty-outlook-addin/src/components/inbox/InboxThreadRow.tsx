@@ -7,6 +7,7 @@ import { type InboxThread } from '../../types/InboxThread';
 import { formatRelativeTime } from '../../utils/formatAddedDate';
 import { getInboxThreadPreview } from '../../utils/inbox/getInboxThreadPreview';
 import { getInboxThreadUrl } from '../../utils/inbox/getInboxThreadUrl';
+import { InboxThreadText } from './InboxThreadText';
 
 type InboxThreadRowProps = {
   thread: InboxThread;
@@ -87,27 +88,3 @@ export const InboxThreadRow = ({
     </li>
   );
 };
-
-type InboxThreadTextProps = {
-  title: string;
-  preview: string | null;
-  lastActivity: string | null;
-};
-
-const InboxThreadText = ({
-  title,
-  preview,
-  lastActivity,
-}: InboxThreadTextProps) => (
-  <span className="record-row-text">
-    <span className="inbox-thread-heading">
-      <span className="record-row-label">{title}</span>
-      {isDefined(lastActivity) && (
-        <span className="record-row-type muted">{lastActivity}</span>
-      )}
-    </span>
-    {isDefined(preview) && (
-      <span className="inbox-thread-preview muted">{preview}</span>
-    )}
-  </span>
-);

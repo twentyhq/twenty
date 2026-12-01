@@ -44,6 +44,14 @@ const api = vi.hoisted(() => ({
   answerToolCall: vi.fn(),
   subscribe: vi.fn(),
   readOpenEmail: vi.fn(),
+  fetchRecentChats: vi.fn(),
+}));
+
+vi.mock('../../../utils/inbox/fetchRecentChats', () => ({
+  fetchRecentChats: api.fetchRecentChats,
+}));
+vi.mock('../../../hooks/useOpenEmailSubject', () => ({
+  useOpenEmailSubject: () => 'Renewal',
 }));
 
 vi.mock('../../../utils/agent-chat/createChatThread', () => ({
@@ -458,5 +466,68 @@ describe('AssistantTab', () => {
     expect(
       screen.getByRole('link', { name: 'Open in Twenty' }),
     ).toHaveAttribute('href', 'https://acme.twenty.com/inbox/inbox-thread-1');
+  });
+
+  it('reopens a past chat without the open email until asked for it', async () => {
+    api.fetchRecentChats.mockResolvedValue({
+      threads: [
+        {
+          id: 'thread-9',
+          title: 'Weekly report',
+          lastMessageText: 'Here is the report.',
+          lastActivityAt: null,
+          isDirectMessage: false,
+        },
+      ],
+      endCursor: null,
+      hasNextPage: false,
+    });
+    api.fetchChatMessages.mockImplementation(async (threadId: string) =>
+      threadId === 'thread-9'
+        ? [
+            userMessage({ id: 'old-1', text: 'Write the weekly report' }),
+            assistantMessage({
+              id: 'old-2',
+              parts: [{ type: 'text', text: 'Here is the report.' }],
+            }),
+          ]
+        : [],
+    );
+
+    render(<AssistantTabWithChat />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Chat history' }));
+    await userEvent.click(
+      await screen.findByRole('button', { name: /Weekly report/ }),
+    );
+
+    expect(await screen.findByText('Write the weekly report')).toBeVisible();
+
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'Message' }),
+      'Add the numbers{Enter}',
+    );
+    await waitFor(() => expect(api.sendChatMessage).toHaveBeenCalledTimes(1));
+
+    expect(api.sendChatMessage.mock.calls[0][0]).toMatchObject({
+      threadId: 'thread-9',
+      text: 'Add the numbers',
+    });
+    expect(api.readOpenEmail).not.toHaveBeenCalled();
+    expect(api.createChatThread).not.toHaveBeenCalled();
+
+    await act(async () => emitEvent({ type: 'stream-ended' }));
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Use the open email' }),
+    );
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'Message' }),
+      'Does this email change anything?{Enter}',
+    );
+    await waitFor(() => expect(api.sendChatMessage).toHaveBeenCalledTimes(2));
+
+    expect(api.sendChatMessage.mock.calls[1][0].text).toContain(
+      '<outlook_context>',
+    );
   });
 });

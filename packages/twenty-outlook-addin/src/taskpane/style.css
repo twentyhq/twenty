@@ -763,3 +763,16 @@
   margin-top: var(--t-spacing-3);
   font-size: var(--t-font-size-sm);
 }
+
+.assistant-footer-actions {
+  display: flex;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.chat-history {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-top: var(--t-spacing-2);
+}

@@ -1,11 +1,14 @@
 import { IconButton } from 'twenty-ui/components/input';
-import { IconInbox, IconMail, IconPlus } from 'twenty-ui/icon';
+import { useState } from 'react';
+import { Button } from 'twenty-ui/primitives/input';
+import { IconHistory, IconInbox, IconMail, IconPlus } from 'twenty-ui/icon';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type AgentChat } from '../../hooks/useAgentChat';
 import { useOpenEmailSubject } from '../../hooks/useOpenEmailSubject';
 import { i18n } from '../../shared/i18n';
 import { AssistantIntro } from './AssistantIntro';
+import { ChatHistory } from './ChatHistory';
 import { ChatComposer } from './ChatComposer';
 import { ChatMessageList } from './ChatMessageList';
 
@@ -20,6 +23,9 @@ type AssistantTabProps = {
     | 'answerPendingToolCall'
     | 'startNewChat'
     | 'inboxContext'
+    | 'isEmailContextPaused'
+    | 'addOpenEmailContext'
+    | 'openConversation'
   >;
   frontendUrl: string;
 };
@@ -34,8 +40,22 @@ export const AssistantTab = ({ chat, frontendUrl }: AssistantTabProps) => {
     answerPendingToolCall,
     startNewChat,
     inboxContext,
+    isEmailContextPaused,
+    addOpenEmailContext,
+    openConversation,
   } = chat;
   const openEmailSubject = useOpenEmailSubject();
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+
+  const openPastConversation = (threadId: string) => {
+    setIsHistoryOpen(false);
+    void openConversation(threadId);
+  };
+
+  const startFreshChat = () => {
+    setIsHistoryOpen(false);
+    startNewChat();
+  };
 
   const isBusy = status !== 'idle';
   // Covers the wait after an approval too, when the last message is still the assistant's card
@@ -43,7 +63,13 @@ export const AssistantTab = ({ chat, frontendUrl }: AssistantTabProps) => {
 
   return (
     <div className="assistant-tab">
-      {messages.length === 0 && (
+      {isHistoryOpen && (
+        <ChatHistory
+          isDisabled={isBusy}
+          onOpenConversation={openPastConversation}
+        />
+      )}
+      {!isHistoryOpen && messages.length === 0 && (
         <AssistantIntro
           inboxContext={inboxContext}
           isDisabled={isBusy}
@@ -52,7 +78,7 @@ export const AssistantTab = ({ chat, frontendUrl }: AssistantTabProps) => {
           }
         />
       )}
-      {messages.length > 0 && (
+      {!isHistoryOpen && messages.length > 0 && (
         <ChatMessageList
           messages={messages}
           liveMessageId={liveMessageId}
@@ -80,28 +106,59 @@ export const AssistantTab = ({ chat, frontendUrl }: AssistantTabProps) => {
               </a>
             </div>
           )}
-          {!isDefined(inboxContext) && isDefined(openEmailSubject) && (
-            <div className="assistant-email-context muted">
-              <IconMail size={14} />
-              <span>{openEmailSubject}</span>
-            </div>
-          )}
-          {(messages.length > 0 || isDefined(inboxContext)) && (
+          {!isDefined(inboxContext) &&
+            !isEmailContextPaused &&
+            isDefined(openEmailSubject) && (
+              <div className="assistant-email-context muted">
+                <IconMail size={14} />
+                <span>{openEmailSubject}</span>
+              </div>
+            )}
+          {!isDefined(inboxContext) &&
+            isEmailContextPaused &&
+            isDefined(openEmailSubject) && (
+              <Button
+                variant="ghost"
+                size="sm"
+                startIcon={<IconMail />}
+                disabled={isBusy}
+                onClick={addOpenEmailContext}
+              >
+                {i18n._('Use the open email')}
+              </Button>
+            )}
+          <div className="assistant-footer-actions">
             <IconButton
               variant="ghost"
               size="sm"
-              aria-label={i18n._('New chat')}
-              tooltip={i18n._('New chat')}
-              disabled={isBusy}
-              onClick={startNewChat}
+              aria-label={i18n._('Chat history')}
+              aria-pressed={isHistoryOpen}
+              tooltip={i18n._('Chat history')}
+              onClick={() => setIsHistoryOpen((isOpen) => !isOpen)}
             >
-              <IconPlus />
+              <IconHistory />
             </IconButton>
-          )}
+            {(messages.length > 0 || isDefined(inboxContext)) && (
+              <IconButton
+                variant="ghost"
+                size="sm"
+                aria-label={i18n._('New chat')}
+                tooltip={i18n._('New chat')}
+                disabled={isBusy}
+                onClick={startFreshChat}
+              >
+                <IconPlus />
+              </IconButton>
+            )}
+          </div>
         </div>
         <ChatComposer
           isDisabled={isBusy}
-          onSend={(text) => sendMessage({ text })}
+          onSend={(text) => {
+            setIsHistoryOpen(false);
+
+            return sendMessage({ text });
+          }}
         />
       </div>
     </div>
