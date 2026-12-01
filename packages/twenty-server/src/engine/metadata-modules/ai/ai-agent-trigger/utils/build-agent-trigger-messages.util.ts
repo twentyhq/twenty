@@ -1,7 +1,7 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { type AgentTriggerPromptDetails } from 'twenty-shared/ai';
 
-import { type AgentRunPromptMessage } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-prompt-message.type';
+import { type RunAgentMessageWithProviderMetadata } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/run-agent-message-with-provider-metadata.type';
 import { type AgentTriggerPayload } from 'src/engine/metadata-modules/ai/ai-agent-trigger/types/agent-trigger-payload.type';
 
 // Escaping "<" keeps a field value from closing the records tag and posing as instructions
@@ -31,7 +31,7 @@ export const buildAgentTriggerMessages = ({
   instructions: string | null;
   payload: AgentTriggerPayload;
   promptDetails: AgentTriggerPromptDetails;
-}): AgentRunPromptMessage[] => [
+}): RunAgentMessageWithProviderMetadata[] => [
   {
     role: 'user',
     content: [
