@@ -12,17 +12,13 @@ export const annotateGenericRecordTools = (tools: ToolSet): McpToolSet =>
       ([toolName, operation]): [string, McpAnnotatedTool][] => {
         const tool = tools[toolName];
 
-        return isDefined(tool)
-          ? [
-              [
-                toolName,
-                {
-                  ...tool,
-                  annotations: MCP_DATABASE_CRUD_TOOL_ANNOTATIONS[operation],
-                },
-              ],
-            ]
-          : [];
+        if (!isDefined(tool)) {
+          return [];
+        }
+
+        const annotations = MCP_DATABASE_CRUD_TOOL_ANNOTATIONS[operation];
+
+        return [[toolName, { ...tool, annotations }]];
       },
     ),
   );

@@ -1,4 +1,5 @@
 import { ToolCategory } from 'twenty-shared/ai';
+import { isDefined } from 'twenty-shared/utils';
 
 import { type ToolRegistryService } from 'src/engine/core-modules/tool-provider/services/tool-registry.service';
 import { GENERIC_RECORD_TOOL_NAMES } from 'src/engine/core-modules/tool-provider/tools/generic-record-tools.tool';
@@ -11,10 +12,13 @@ import { type SkillService } from 'src/engine/metadata-modules/skill/skill.servi
 
 const COMPANY_ID = '20202020-0000-4000-8000-000000000001';
 
-const buildCrudEntry = (
-  operation: 'find_one' | 'update_one' | 'create_one' | 'create_many',
-  approval?: ToolIndexEntry['approval'],
-): ToolIndexEntry => {
+const buildCrudEntry = ({
+  operation,
+  approval,
+}: {
+  operation: 'find_one' | 'update_one' | 'create_one' | 'create_many';
+  approval?: ToolIndexEntry['approval'];
+}): ToolIndexEntry => {
   const name = `${operation}_${operation.endsWith('_many') ? 'companies' : 'company'}`;
 
   return {
@@ -29,15 +33,21 @@ const buildCrudEntry = (
     },
     objectName: 'company',
     operation,
-    ...(approval ? { approval } : {}),
+    ...(isDefined(approval) && { approval }),
   };
 };
 
 const TOOL_CATALOG: ToolIndexEntry[] = [
-  buildCrudEntry('find_one'),
-  buildCrudEntry('update_one', { template: 'recordUpdate' }),
-  buildCrudEntry('create_one', { template: 'recordCreate' }),
-  buildCrudEntry('create_many'),
+  buildCrudEntry({ operation: 'find_one' }),
+  buildCrudEntry({
+    operation: 'update_one',
+    approval: { template: 'recordUpdate' },
+  }),
+  buildCrudEntry({
+    operation: 'create_one',
+    approval: { template: 'recordCreate' },
+  }),
+  buildCrudEntry({ operation: 'create_many' }),
 ];
 
 const buildAssistantToolset = async () => {

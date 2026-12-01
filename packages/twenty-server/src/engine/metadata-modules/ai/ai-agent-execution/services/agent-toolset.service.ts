@@ -31,6 +31,7 @@ import { findDatabaseCrudToolIndexEntry } from 'src/engine/core-modules/tool-pro
 import { resolveProposedToolCall } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/resolve-proposed-tool-call.util';
 import { type ExplicitObjectGrants } from 'src/engine/core-modules/tool-provider/interfaces/explicit-object-grants.type';
 import { createProposeToolCallTool } from 'src/engine/metadata-modules/ai/ai-agent-execution/tools/propose-tool-call.tool';
+import { narrowDatabaseCrudCallToOneRecord } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/narrow-database-crud-call-to-one-record.util';
 import { createAskQuestionTool } from 'src/engine/metadata-modules/ai/ai-chat/tools/ask-question.tool';
 import { createRequestFormTool } from 'src/engine/metadata-modules/ai/ai-chat/tools/request-form.tool';
 import { AiModelConfigService } from 'src/engine/metadata-modules/ai/ai-models/services/ai-model-config.service';
@@ -78,6 +79,8 @@ export type AgentToolset = {
   toolCatalog: ToolIndexEntry[];
   directToolNames: string[];
   offeredPausingToolNames: string[];
+  // per-object record tools the generic record tools replace, empty where they are not offered
+  perObjectRecordToolNames: ReadonlySet<string>;
 };
 
 type RegistryToolset = {
@@ -85,9 +88,10 @@ type RegistryToolset = {
   metaTools: ToolSet;
   toolCatalog: ToolIndexEntry[];
   isToolAllowed: (toolName: string) => boolean;
+  perObjectRecordToolNames: ReadonlySet<string>;
 };
 
-import { narrowDatabaseCrudCallToOneRecord } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/narrow-database-crud-call-to-one-record.util';
+const NO_TOOL_NAMES: ReadonlySet<string> = new Set();
 
 @Injectable()
 export class AgentToolsetService {
@@ -107,8 +111,13 @@ export class AgentToolsetService {
     waitTools = {},
     extraTools = {},
   }: AgentToolsetInput): Promise<AgentToolset> {
-    const { directTools, metaTools, toolCatalog, isToolAllowed } =
-      await this.buildRegistryToolset(registryAccess);
+    const {
+      directTools,
+      metaTools,
+      toolCatalog,
+      isToolAllowed,
+      perObjectRecordToolNames,
+    } = await this.buildRegistryToolset(registryAccess);
 
     const resolveProposal = async (
       proposedInput: ProposeToolCallToolInput,
@@ -177,6 +186,7 @@ export class AgentToolsetService {
       toolCatalog,
       directToolNames: Object.keys(sentTools),
       offeredPausingToolNames: Object.keys(pausingTools),
+      perObjectRecordToolNames,
     };
   }
 
@@ -189,6 +199,7 @@ export class AgentToolsetService {
         metaTools: {},
         toolCatalog: [],
         isToolAllowed: () => false,
+        perObjectRecordToolNames: NO_TOOL_NAMES,
       };
     }
 
@@ -258,6 +269,7 @@ export class AgentToolsetService {
           },
           toolCatalog,
           isToolAllowed,
+          perObjectRecordToolNames,
         };
       }
       case 'catalog': {
@@ -287,6 +299,7 @@ export class AgentToolsetService {
           }),
           toolCatalog,
           isToolAllowed,
+          perObjectRecordToolNames: NO_TOOL_NAMES,
         };
       }
       case 'granted': {
@@ -309,12 +322,13 @@ export class AgentToolsetService {
           metaTools: {},
           toolCatalog: [],
           isToolAllowed,
+          perObjectRecordToolNames: NO_TOOL_NAMES,
         };
       }
     }
   }
 
-  // Approval templates are keyed by per-object tool until twentyhq/core-team-issues#3229
+  // TODO(@FelixMalfait): drop once approval templates are keyed by operation (twentyhq/core-team-issues#3229)
   private async resolveGenericRecordToolProposal({
     input,
     toolCatalog,
