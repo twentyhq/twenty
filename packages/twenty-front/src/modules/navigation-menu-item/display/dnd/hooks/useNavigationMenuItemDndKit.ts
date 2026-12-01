@@ -2,6 +2,7 @@ import { isSortable } from '@dnd-kit/react/sortable';
 import { useCallback, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
+import { NAVIGATION_MENU_TAB_DND_TYPE } from '@/navigation-menu-item/common/constants/NavigationMenuTabDndType';
 import { NavigationSections } from '@/navigation-menu-item/common/constants/NavigationSections';
 import type { DraggableData } from '@/navigation-menu-item/common/types/NavigationMenuItemDndKitDraggableData';
 import type { NavigationMenuItemDropResult } from '@/navigation-menu-item/common/types/NavigationMenuItemDropResult';
@@ -192,8 +193,16 @@ export const useNavigationMenuItemDndKit = (
       isDefined(result.destination) &&
       isWorkspaceDroppable(result.destination.droppableId));
 
+  const isNavigationMenuTabDrag = (source: { type?: unknown } | null) =>
+    source?.type === NAVIGATION_MENU_TAB_DND_TYPE;
+
   const handleDragStart = (event: DragStartPayload) => {
     const { operation } = event;
+
+    if (isNavigationMenuTabDrag(operation.source)) {
+      return;
+    }
+
     setIsDragging(true);
     const source = operation.source;
     const sourceId = source?.data?.sourceDroppableId ?? null;
@@ -202,6 +211,11 @@ export const useNavigationMenuItemDndKit = (
 
   const handleDragOver = (event: DragOverPayload) => {
     const { source, target } = event.operation;
+
+    if (isNavigationMenuTabDrag(source)) {
+      return;
+    }
+
     const resolved = resolveDropTarget(target, getNavItemById, sectionType);
 
     if (!isDefined(resolved) || !isDefined(source) || !isSortable(source)) {
@@ -232,6 +246,10 @@ export const useNavigationMenuItemDndKit = (
     setSourceDroppableId(null);
     setActiveDropTargetId(null);
     setForbiddenDropTargetId(null);
+
+    if (isNavigationMenuTabDrag(source)) {
+      return;
+    }
 
     const dropResult = buildDropResult({
       source,
