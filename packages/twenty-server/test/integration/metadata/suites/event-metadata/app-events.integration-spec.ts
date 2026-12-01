@@ -1,4 +1,4 @@
-import { gql } from 'graphql-tag';
+import { emitAppEventQueryFactory } from 'test/integration/metadata/suites/event-metadata/utils/emit-app-event-query-factory.util';
 import { buildBaseManifest } from 'test/integration/metadata/suites/application/utils/build-base-manifest.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
@@ -17,15 +17,6 @@ const TEST_ROLE_ID = uuidv4();
 const MESSAGE_ADDED_EVENT_ID = uuidv4();
 // Emitting checks a record reference's format only, so no company has to exist
 const COMPANY_ID = uuidv4();
-
-const EMIT_APP_EVENT_MUTATION = gql`
-  mutation EmitAppEvent($input: EmitAppEventInput!) {
-    emitAppEvent(input: $input) {
-      id
-      occurredAt
-    }
-  }
-`;
 
 const MESSAGE_ADDED_EVENT: EventManifest = {
   universalIdentifier: MESSAGE_ADDED_EVENT_ID,
@@ -81,7 +72,7 @@ describe('app events (e2e)', () => {
     properties?: Record<string, unknown>;
   }) =>
     makeMetadataApiRequest(
-      { query: EMIT_APP_EVENT_MUTATION, variables: { input } },
+      emitAppEventQueryFactory({ input }),
       applicationToken,
     );
 
@@ -231,15 +222,12 @@ describe('app events (e2e)', () => {
 
   it('refuses a member acting through a front component token', async () => {
     const response = await makeMetadataApiRequest(
-      {
-        query: EMIT_APP_EVENT_MUTATION,
-        variables: {
-          input: {
-            event: 'messageAdded',
-            properties: { companyId: COMPANY_ID },
-          },
+      emitAppEventQueryFactory({
+        input: {
+          event: 'messageAdded',
+          properties: { companyId: COMPANY_ID },
         },
-      },
+      }),
       frontComponentToken,
     );
 

@@ -25,6 +25,7 @@ import { DatabaseEventAction } from '~/generated-metadata/graphql';
 
 const PERSISTED_OUTPUT_SCHEMA_TYPES = [
   'AI_AGENT',
+  'APP_EVENT',
   'CODE',
   'HTTP_REQUEST',
   'LOGIC_FUNCTION',

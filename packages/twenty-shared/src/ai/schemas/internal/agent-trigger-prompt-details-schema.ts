@@ -27,4 +27,10 @@ export const agentTriggerPromptDetailsSchema = z.discriminatedUnion('type', [
     agentId: z.string(),
     instructions: z.string().nullable(),
   }),
+  z.object({
+    type: z.literal('APP_EVENT'),
+    agentId: z.string(),
+    instructions: z.string().nullable(),
+    eventName: z.string(),
+  }),
 ]);
