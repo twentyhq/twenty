@@ -1,4 +1,5 @@
 import { type CoreApiClient } from 'twenty-client-sdk/core';
+import { isDefined } from 'twenty-sdk/utils';
 
 import { applyPersonInteractions } from 'src/utils/apply-person-interactions';
 import { collectMessageInteractions } from 'src/utils/collect-message-interactions';
@@ -23,7 +24,7 @@ export const applyMessageParticipantEvents = async (
   for (const event of events) {
     const { personId, messageId } = event.properties.after;
 
-    if (personId && messageId) {
+    if (isDefined(personId) && isDefined(messageId)) {
       linkByKey.set(`${personId}:${messageId}`, { personId, messageId });
     }
   }

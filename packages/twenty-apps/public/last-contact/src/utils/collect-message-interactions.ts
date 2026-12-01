@@ -145,12 +145,14 @@ const collectMessagesById = async (
   return messageById;
 };
 
-// Participants of app channels are not matched to team members, so the
-// channel association supplies the direction and owner they cannot.
-export const buildMessageInteraction = (
-  message: MessageNode | null | undefined,
-  participants: MessageParticipantNode[],
-): MessageInteraction | undefined => {
+// App channel participants are never team members, so the channel association gives direction and owner
+export const buildMessageInteraction = ({
+  message,
+  participants,
+}: {
+  message: MessageNode | null | undefined;
+  participants: MessageParticipantNode[];
+}): MessageInteraction | undefined => {
   const receivedAt = message?.receivedAt;
 
   if (!isDefined(receivedAt) || message?.isDraft) {
@@ -196,12 +198,12 @@ export const collectMessageInteractions = async (
   const interactionByMessageId = new Map<string, MessageInteraction>();
 
   for (const [messageId, participants] of participantsByMessageId) {
-    const interaction = buildMessageInteraction(
-      participants[0]?.message,
+    const interaction = buildMessageInteraction({
+      message: participants[0]?.message,
       participants,
-    );
+    });
 
-    if (interaction) {
+    if (isDefined(interaction)) {
       interactionByMessageId.set(messageId, interaction);
     }
   }
@@ -220,9 +222,9 @@ export const collectMessageInteractions = async (
   );
 
   for (const [messageId, message] of messageById) {
-    const interaction = buildMessageInteraction(message, []);
+    const interaction = buildMessageInteraction({ message, participants: [] });
 
-    if (interaction) {
+    if (isDefined(interaction)) {
       interactionByMessageId.set(messageId, interaction);
     }
   }

@@ -246,14 +246,21 @@ const collectCalendarOwners = async (
   return ownerByCalendarEventId;
 };
 
-const foldMessage = (
-  agg: PersonAgg,
-  email: EmailInteraction,
-  participants: MessageParticipantNode[],
-): void => {
-  const interaction = buildMessageInteraction(email.message, participants);
+const foldMessage = ({
+  agg,
+  email,
+  participants,
+}: {
+  agg: PersonAgg;
+  email: EmailInteraction;
+  participants: MessageParticipantNode[];
+}): void => {
+  const interaction = buildMessageInteraction({
+    message: email.message,
+    participants,
+  });
 
-  if (!interaction) {
+  if (!isDefined(interaction)) {
     return;
   }
 
@@ -339,11 +346,12 @@ export const buildPersonAggregates = async (
   };
 
   for (const email of emails) {
-    foldMessage(
-      aggFor(email.personId),
+    foldMessage({
+      agg: aggFor(email.personId),
       email,
-      teamMemberParticipantsByMessageId.get(email.messageId) ?? [],
-    );
+      participants:
+        teamMemberParticipantsByMessageId.get(email.messageId) ?? [],
+    });
   }
   for (const meeting of meetings) {
     foldMeeting(

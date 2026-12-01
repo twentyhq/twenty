@@ -12,8 +12,7 @@ import {
   type MessageParticipantEventRecord,
 } from 'src/utils/apply-message-interactions';
 
-// App channels (LinkedIn, WhatsApp...) can create participants already linked
-// to a person, which never fires the personId update on-email-interaction listens to.
+// App channels create participants already linked to a person, so no personId update fires
 const handler = async (
   batch: DatabaseEventBatchPayload<
     ObjectRecordCreateEvent<MessageParticipantEventRecord>
