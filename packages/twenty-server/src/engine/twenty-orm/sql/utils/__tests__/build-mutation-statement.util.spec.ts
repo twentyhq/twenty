@@ -58,12 +58,15 @@ describe('buildMutationStatement', () => {
               valueExpression: '"_recordValues"."jobTitle"',
             },
           ],
-          recordValuesParameterName: 'recordValues',
+          recordValues: {
+            columnNames: ['id', 'jobTitle'],
+            parameterRows: [['recordId', 'title']],
+          },
         }),
       ),
     ).toBe(
       `UPDATE "${SCHEMA_NAME}"."person" AS "person" SET "jobTitle" = "_recordValues"."jobTitle" ` +
-        `FROM jsonb_populate_recordset(NULL::"${SCHEMA_NAME}"."person", :recordValues::jsonb) AS "_recordValues" ` +
+        `FROM (VALUES (COALESCE(:recordId, (NULL::"${SCHEMA_NAME}"."person")."id"), COALESCE(:title, (NULL::"${SCHEMA_NAME}"."person")."jobTitle"))) AS "_recordValues" ("id", "jobTitle") ` +
         'WHERE ((("person"."id" = :a) OR ("person"."id" = :b)) AND ("person"."ownerId" = :ownerId)) AND "person"."id" = "_recordValues"."id"',
     );
   });

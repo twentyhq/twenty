@@ -21,6 +21,11 @@ export type SetClause = {
   valueExpression: string;
 };
 
+export type MutationRecordValuesSource = {
+  columnNames: string[];
+  parameterRows: string[][];
+};
+
 export type MutationStatementState = {
   alias: string;
   tableShape: WorkspaceTableShape;
@@ -30,7 +35,7 @@ export type MutationStatementState = {
   rowAccessConditions: string[];
   includeDeleted: boolean;
   returningColumns: string[];
-  recordValuesParameterName?: string;
+  recordValues?: MutationRecordValuesSource;
 };
 
 const buildReturningClause = (state: MutationStatementState): string => {
@@ -60,11 +65,27 @@ const buildTableReference = (state: MutationStatementState): string =>
 
 const buildRecordValuesSource = ({
   tableShape,
-  recordValuesParameterName,
-}: Pick<MutationStatementState, 'tableShape'> & {
-  recordValuesParameterName: string;
-}): string =>
-  `FROM jsonb_populate_recordset(NULL::${buildQuotedTableName({ tableShape })}, :${recordValuesParameterName}::jsonb) AS ${escapeIdentifier(MUTATION_RECORD_VALUES_ALIAS)}`;
+  recordValues: { columnNames, parameterRows },
+}: {
+  tableShape: WorkspaceTableShape;
+  recordValues: MutationRecordValuesSource;
+}): string => {
+  const columnIdentifiers = columnNames.map(escapeIdentifier);
+  const tableName = buildQuotedTableName({ tableShape });
+
+  // One typed row makes PostgreSQL infer every bound value's physical column type.
+  const rows = parameterRows.map((parameterNames, rowIndex) => {
+    const values = parameterNames.map((parameterName, columnIndex) =>
+      rowIndex === 0
+        ? `COALESCE(:${parameterName}, (NULL::${tableName}).${columnIdentifiers[columnIndex]})`
+        : `:${parameterName}`,
+    );
+
+    return `(${values.join(', ')})`;
+  });
+
+  return `FROM (VALUES ${rows.join(', ')}) AS ${escapeIdentifier(MUTATION_RECORD_VALUES_ALIAS)} (${columnIdentifiers.join(', ')})`;
+};
 
 const buildSetClause = (state: MutationStatementState): string =>
   `SET ${state.setClauses
@@ -98,7 +119,7 @@ const buildWhereExpression = (state: MutationStatementState): string => {
 const buildUpdateWhereExpression = (state: MutationStatementState): string => {
   const whereExpression = buildWhereExpression(state);
 
-  if (!isDefined(state.recordValuesParameterName)) {
+  if (!isDefined(state.recordValues)) {
     return whereExpression;
   }
 
@@ -138,10 +159,10 @@ export const buildMutationStatement = (
   return [
     `UPDATE ${buildTableReference(state)}`,
     buildSetClause(state),
-    isDefined(state.recordValuesParameterName)
+    isDefined(state.recordValues)
       ? buildRecordValuesSource({
           tableShape: state.tableShape,
-          recordValuesParameterName: state.recordValuesParameterName,
+          recordValues: state.recordValues,
         })
       : '',
     whereExpression.length > 0 ? `WHERE ${whereExpression}` : '',

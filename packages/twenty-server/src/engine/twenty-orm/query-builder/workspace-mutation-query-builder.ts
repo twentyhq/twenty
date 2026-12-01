@@ -17,6 +17,7 @@ import { serializeJsonbWriteValue } from 'src/engine/twenty-orm/sql/utils/serial
 import {
   buildMutationStatement,
   type MutationKind,
+  type MutationRecordValuesSource,
   type SetClause,
 } from 'src/engine/twenty-orm/sql/utils/build-mutation-statement.util';
 import { type WorkspaceTableShape } from 'src/engine/twenty-orm/table-shape/types/workspace-table-shape.type';
@@ -32,7 +33,14 @@ export type MutationQueryBuilderContext = {
   formatResult: <T>(records: unknown) => T;
 };
 
-export type MutationRecordValues = { id: string } & Record<string, unknown>;
+type MutationRecordValues = {
+  id: string;
+  setColumns: Record<string, unknown>;
+};
+
+export type MutationUpdateValues =
+  | Record<string, unknown>
+  | MutationRecordValues[];
 
 export type MutationResult = {
   // oxlint-disable-next-line typescript/no-explicit-any
@@ -49,8 +57,7 @@ export class WorkspaceMutationQueryBuilder {
   private readonly rowAccessConditions: string[];
   private readonly includeDeleted: boolean;
   private parameters: Record<string, unknown>;
-  private setRecord: Record<string, unknown> = {};
-  private recordValues: MutationRecordValues[] | undefined;
+  private updateValues: MutationUpdateValues = {};
   private returningColumns: string[] = [];
 
   constructor({
@@ -80,14 +87,8 @@ export class WorkspaceMutationQueryBuilder {
     this.parameters = { ...parameters };
   }
 
-  set(record: Record<string, unknown>): this {
-    this.setRecord = record;
-
-    return this;
-  }
-
-  setPerRecord(recordValues: MutationRecordValues[]): this {
-    this.recordValues = recordValues;
+  set(values: MutationUpdateValues): this {
+    this.updateValues = values;
 
     return this;
   }
@@ -131,13 +132,7 @@ export class WorkspaceMutationQueryBuilder {
     parameters: Record<string, unknown>;
   } {
     const parameters = { ...this.parameters };
-    const recordValues = this.kind === 'update' ? this.recordValues : undefined;
-    const recordValuesParameterName = isDefined(recordValues)
-      ? this.addParameter({ parameters, value: JSON.stringify(recordValues) })
-      : undefined;
-    const setClauses = isDefined(recordValues)
-      ? this.buildRecordValuesSetClauses(recordValues)
-      : this.buildSetClauses(parameters);
+    const { setClauses, recordValues } = this.buildMutationValues(parameters);
 
     const sql = buildMutationStatement({
       alias: this.alias,
@@ -148,118 +143,162 @@ export class WorkspaceMutationQueryBuilder {
       rowAccessConditions: this.rowAccessConditions,
       includeDeleted: this.includeDeleted,
       returningColumns: this.returningColumns,
-      recordValuesParameterName,
+      recordValues,
     });
 
     return { sql, parameters };
   }
 
-  private addParameter({
+  private bindColumnValue({
     parameters,
+    columnName,
     value,
   }: {
     parameters: Record<string, unknown>;
+    columnName: string;
     value: unknown;
   }): string {
+    if (typeof value === 'function') {
+      throw new TwentyOrmException(
+        `Function-valued updates are not supported on "${columnName}"`,
+        TwentyOrmExceptionCode.UNSUPPORTED_OPERATION,
+      );
+    }
+
     let parameterName = `ormSet_${mutationSetParameterSequence++}`;
 
     while (parameterName in parameters) {
       parameterName = `ormSet_${mutationSetParameterSequence++}`;
     }
 
-    parameters[parameterName] = value;
+    parameters[parameterName] = serializeJsonbWriteValue(
+      this.tableShape.columnShapeByColumnName[columnName],
+      value,
+    );
 
     return parameterName;
   }
 
-  private buildRecordValuesSetClauses(
-    recordValues: MutationRecordValues[],
-  ): SetClause[] {
-    const [firstRecordValues] = recordValues;
+  private bindRecordValues({
+    records,
+    parameters,
+  }: {
+    records: MutationRecordValues[];
+    parameters: Record<string, unknown>;
+  }): MutationRecordValuesSource {
+    const [firstRecord] = records;
 
-    if (!isDefined(firstRecordValues)) {
+    if (!isDefined(firstRecord)) {
       throw new TwentyOrmException(
         `A per-record UPDATE on "${this.tableShape.nameSingular}" needs at least one record`,
         TwentyOrmExceptionCode.INVALID_QUERY,
       );
     }
 
-    const columnNames = Object.keys(firstRecordValues).filter(
-      (columnName) => columnName !== 'id',
-    );
-    const setClauses = columnNames.map((columnName) => {
+    const updatedColumns = Object.keys(firstRecord.setColumns);
+    const columnNames = ['id', ...updatedColumns];
+
+    for (const columnName of columnNames) {
       this.assertColumnExists(columnName);
-
-      return {
-        columnName,
-        valueExpression: quoteColumn(MUTATION_RECORD_VALUES_ALIAS, columnName),
-      };
-    });
-
-    return columnNames.includes(UPDATED_AT_COLUMN_NAME)
-      ? setClauses
-      : this.withUpdatedAtMaintenance(setClauses);
-  }
-
-  private buildSetClauses(parameters: Record<string, unknown>): SetClause[] {
-    if (this.kind === 'delete') {
-      return [];
     }
 
-    if (this.kind === 'soft-delete') {
-      this.assertDeletedAtColumnExists();
-
-      return this.withUpdatedAtMaintenance([
-        {
-          columnName: DELETED_AT_COLUMN_NAME,
-          valueExpression: 'CURRENT_TIMESTAMP',
-        },
-      ]);
+    if (updatedColumns.includes('id')) {
+      throw new TwentyOrmException(
+        'A per-record UPDATE cannot change the matching id',
+        TwentyOrmExceptionCode.INVALID_QUERY,
+      );
     }
 
-    if (this.kind === 'restore') {
-      this.assertDeletedAtColumnExists();
-
-      return this.withUpdatedAtMaintenance([
-        { columnName: DELETED_AT_COLUMN_NAME, valueExpression: 'NULL' },
-      ]);
-    }
-
-    const setClauses: SetClause[] = [];
-
-    for (const [columnName, value] of Object.entries(this.setRecord)) {
-      this.assertColumnExists(columnName);
-
-      if (typeof value === 'function') {
+    const parameterRows = records.map(({ id, setColumns }) => {
+      if (
+        Object.keys(setColumns).length !== updatedColumns.length ||
+        !updatedColumns.every((columnName) =>
+          Object.prototype.hasOwnProperty.call(setColumns, columnName),
+        )
+      ) {
         throw new TwentyOrmException(
-          `Function-valued updates are not supported on "${columnName}"`,
-          TwentyOrmExceptionCode.UNSUPPORTED_OPERATION,
+          'Every record in a per-record UPDATE must set the same columns',
+          TwentyOrmExceptionCode.INVALID_QUERY,
         );
       }
 
-      const parameterName = this.addParameter({
-        parameters,
-        value: serializeJsonbWriteValue(
-          this.tableShape.columnShapeByColumnName[columnName],
-          value,
-        ),
-      });
+      return columnNames.map((columnName) =>
+        this.bindColumnValue({
+          parameters,
+          columnName,
+          value: columnName === 'id' ? id : setColumns[columnName],
+        }),
+      );
+    });
 
-      setClauses.push({ columnName, valueExpression: `:${parameterName}` });
+    return { columnNames, parameterRows };
+  }
+
+  private buildMutationValues(parameters: Record<string, unknown>): {
+    setClauses: SetClause[];
+    recordValues?: MutationRecordValuesSource;
+  } {
+    if (this.kind === 'delete') {
+      return { setClauses: [] };
     }
 
-    const callerSetUpdatedAt = Object.prototype.hasOwnProperty.call(
-      this.setRecord,
-      UPDATED_AT_COLUMN_NAME,
+    if (this.kind === 'soft-delete' || this.kind === 'restore') {
+      this.assertDeletedAtColumnExists();
+
+      return {
+        setClauses: this.withUpdatedAtMaintenance([
+          {
+            columnName: DELETED_AT_COLUMN_NAME,
+            valueExpression:
+              this.kind === 'soft-delete' ? 'CURRENT_TIMESTAMP' : 'NULL',
+          },
+        ]),
+      };
+    }
+
+    if (Array.isArray(this.updateValues)) {
+      const recordValues = this.bindRecordValues({
+        records: this.updateValues,
+        parameters,
+      });
+      const setClauses = recordValues.columnNames
+        .slice(1)
+        .map((columnName) => ({
+          columnName,
+          valueExpression: quoteColumn(
+            MUTATION_RECORD_VALUES_ALIAS,
+            columnName,
+          ),
+        }));
+
+      return {
+        recordValues,
+        setClauses: this.withUpdatedAtMaintenance(setClauses),
+      };
+    }
+
+    const setClauses = Object.entries(this.updateValues).map(
+      ([columnName, value]) => {
+        this.assertColumnExists(columnName);
+
+        const parameterName = this.bindColumnValue({
+          parameters,
+          columnName,
+          value,
+        });
+
+        return { columnName, valueExpression: `:${parameterName}` };
+      },
     );
 
-    return callerSetUpdatedAt
-      ? setClauses
-      : this.withUpdatedAtMaintenance(setClauses);
+    return { setClauses: this.withUpdatedAtMaintenance(setClauses) };
   }
 
   private withUpdatedAtMaintenance(setClauses: SetClause[]): SetClause[] {
     if (
+      setClauses.some(
+        ({ columnName }) => columnName === UPDATED_AT_COLUMN_NAME,
+      ) ||
       !isDefined(
         this.tableShape.columnShapeByColumnName[UPDATED_AT_COLUMN_NAME],
       )

@@ -1,94 +1,80 @@
-import { isArray, isBoolean, isDate, isNull, isString } from '@sniptt/guards';
-import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-import { type MutationRecordValues } from 'src/engine/twenty-orm/query-builder/workspace-mutation-query-builder';
-import { normalizeRecordId } from 'src/engine/twenty-orm/repository/utils/normalize-record-id.util';
-import { isJsonbFieldMetadataType } from 'src/engine/twenty-orm/sql/utils/serialize-jsonb-write-value.util';
+import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
+import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
+import { type FlatIndexMetadata } from 'src/engine/metadata-modules/flat-index-metadata/types/flat-index-metadata.type';
 import { type WorkspaceColumnShape } from 'src/engine/twenty-orm/table-shape/types/workspace-table-shape.type';
 
-const LONE_SURROGATE_PATTERN = /\p{Surrogate}/u;
-
-const isJsonScalarWriteValue = (value: unknown): boolean =>
-  isNull(value) ||
-  (isString(value) && !LONE_SURROGATE_PATTERN.test(value)) ||
-  isBoolean(value) ||
-  Number.isFinite(value);
-
-const isArrayColumn = ({ fieldMetadataType }: WorkspaceColumnShape): boolean =>
-  fieldMetadataType === FieldMetadataType.ARRAY ||
-  fieldMetadataType === FieldMetadataType.MULTI_SELECT;
-
-const isFourDigitYearDate = (value: Date): boolean => {
-  const year = value.getUTCFullYear();
-
-  return year >= 1 && year <= 9999;
-};
-
-const isJsonEquivalentWriteValue = ({
-  columnShape,
-  value,
-}: {
-  columnShape: WorkspaceColumnShape | undefined;
-  value: unknown;
-}): boolean => {
-  if (!isDefined(columnShape)) {
-    return false;
-  }
-
-  if (isJsonbFieldMetadataType(columnShape.fieldMetadataType)) {
-    return true;
-  }
-
-  if (isDate(value)) {
-    return (
-      columnShape.fieldMetadataType === FieldMetadataType.DATE_TIME &&
-      isFourDigitYearDate(value)
-    );
-  }
-
-  return (
-    isJsonScalarWriteValue(value) ||
-    (isArrayColumn(columnShape) &&
-      isArray(value) &&
-      value.every(isJsonScalarWriteValue))
-  );
-};
-
-const getSortedColumnNamesKey = (recordValues: MutationRecordValues): string =>
-  Object.keys(recordValues).sort().join(',');
+// Leave room under PostgreSQL's 65,535 bind limit for permission predicates.
+const MAX_BATCH_VALUE_PARAMETERS = 32_000;
 
 export const canUpdateRecordsInOneStatement = ({
-  recordValues,
+  records,
+  distinctUpdatedColumns,
   columnShapeByColumnName,
+  indexMetadataIds,
+  flatIndexMaps,
 }: {
-  recordValues: MutationRecordValues[];
-  columnShapeByColumnName: Record<string, WorkspaceColumnShape>;
+  records: { id: string }[];
+  distinctUpdatedColumns: string[][];
+  columnShapeByColumnName: Record<
+    string,
+    Pick<WorkspaceColumnShape, 'fieldMetadataId'>
+  >;
+  indexMetadataIds: string[];
+  flatIndexMaps: FlatEntityMaps<FlatIndexMetadata>;
 }): boolean => {
-  const [firstRecordValues] = recordValues;
+  const [updatedColumns] = distinctUpdatedColumns;
 
-  if (!isDefined(firstRecordValues)) {
+  if (
+    records.length < 2 ||
+    distinctUpdatedColumns.length !== 1 ||
+    updatedColumns.length === 0 ||
+    records.length * (updatedColumns.length + 1) > MAX_BATCH_VALUE_PARAMETERS ||
+    new Set(records.map(({ id }) => id)).size !== records.length
+  ) {
     return false;
   }
 
-  const firstColumnNamesKey = getSortedColumnNamesKey(firstRecordValues);
-  const hasUniqueRecordIds =
-    new Set(recordValues.map(({ id }) => normalizeRecordId(id))).size ===
-    recordValues.length;
+  const updatedFieldIds = new Set<string>();
 
-  return (
-    hasUniqueRecordIds &&
-    recordValues.every(
-      (singleRecordValues) =>
-        getSortedColumnNamesKey(singleRecordValues) === firstColumnNamesKey &&
-        Object.entries(singleRecordValues).every(
-          ([columnName, value]) =>
-            columnName === 'id' ||
-            isJsonEquivalentWriteValue({
-              columnShape: columnShapeByColumnName[columnName],
-              value,
-            }),
-        ),
-    )
-  );
+  for (const column of updatedColumns) {
+    const shape = columnShapeByColumnName[column];
+
+    if (!isDefined(shape)) {
+      return false;
+    }
+
+    updatedFieldIds.add(shape.fieldMetadataId);
+  }
+
+  if (isDefined(columnShapeByColumnName.updatedAt)) {
+    updatedFieldIds.add(columnShapeByColumnName.updatedAt.fieldMetadataId);
+  }
+
+  // Unique values can move between rows in input order. UPDATE can visit them in any order.
+  return indexMetadataIds.every((indexMetadataId) => {
+    const index = findFlatEntityByIdInFlatEntityMaps({
+      flatEntityId: indexMetadataId,
+      flatEntityMaps: flatIndexMaps,
+    });
+
+    if (!isDefined(index)) {
+      return false;
+    }
+
+    if (!index.isUnique) {
+      return true;
+    }
+
+    return (
+      (!isDefined(index.indexWhereClause) ||
+        (index.indexWhereClause === '"deletedAt" IS NULL' &&
+          !updatedColumns.includes('deletedAt'))) &&
+      index.flatIndexFieldMetadatas.length > 0 &&
+      index.flatIndexFieldMetadatas.every(
+        ({ fieldMetadataId }) => !updatedFieldIds.has(fieldMetadataId),
+      )
+    );
+  });
 };

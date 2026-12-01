@@ -148,14 +148,12 @@ describe('ORM v2 SQL injection invariants', () => {
             queryBuilder.where('"person"."id" = :id', { id: 'id-1' }),
             'update',
           )
-            .setPerRecord([{ id: 'id-1', name: hostileValue }])
+            .set([{ id: 'id-1', setColumns: { name: hostileValue } }])
             .returning(['id'])
             .getQueryAndParameters();
 
         expect(text).not.toContain(hostileValue);
-        expect(values).toContain(
-          JSON.stringify([{ id: 'id-1', name: hostileValue }]),
-        );
+        expect(values).toContain(hostileValue);
       },
     );
 
@@ -167,8 +165,11 @@ describe('ORM v2 SQL injection invariants', () => {
           queryBuilder.where('"person"."id" = :id', { id: 'id-1' }),
           'update',
         )
-          .setPerRecord([
-            { id: 'id-1', "name\" = ''); DROP TABLE person; --": 'x' },
+          .set([
+            {
+              id: 'id-1',
+              setColumns: { "name\" = ''); DROP TABLE person; --": 'x' },
+            },
           ])
           .returning(['id'])
           .getQuery(),

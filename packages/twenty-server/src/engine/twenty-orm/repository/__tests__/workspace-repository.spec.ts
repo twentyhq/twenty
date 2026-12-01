@@ -250,26 +250,24 @@ describe('WorkspaceRepository mutations', () => {
       ]);
     });
 
-    it('should send the records of one statement in id order', async () => {
+    it('should apply repeated writes to the same UUID in input order', async () => {
       const { repository, executedStatements } = buildRepository({
         shouldSkipEventEmission: true,
       });
+      const id = 'aabbccdd-eeff-4000-8000-0123456789ab';
 
       await repository.updateMany([
-        { criteria: 'second-id', partialEntity: { state: 'LOST' } },
-        { criteria: 'first-id', partialEntity: { state: 'SENT' } },
+        { criteria: id, partialEntity: { state: 'SENT' } },
+        { criteria: id.replace(/-/g, ''), partialEntity: { state: 'LOST' } },
       ]);
 
-      const updateStatement = executedStatements.find(
+      const updates = executedStatements.filter(
         (statement) => getStatementKind(statement) === 'UPDATE',
       );
 
-      expect(updateStatement?.values).toContain(
-        JSON.stringify([
-          { state: 'SENT', id: 'first-id' },
-          { state: 'LOST', id: 'second-id' },
-        ]),
-      );
+      expect(updates).toHaveLength(2);
+      expect(updates[0].values).toContain('SENT');
+      expect(updates[1].values).toContain('LOST');
     });
 
     it('should write records one by one when they set different columns', async () => {
@@ -289,51 +287,90 @@ describe('WorkspaceRepository mutations', () => {
       ]);
     });
 
-    it('should match a record written with an uppercase id to the lowercase id returned', async () => {
-      const { repository, emitDatabaseBatchEvent } = buildRepository({
-        shouldSkipEventEmission: false,
+    it.each([
+      'AABBCCDD-EEFF-4000-8000-0123456789AB',
+      '{aabb-ccdd-eeff-4000-8000-0123-4567-89ab}',
+      'aabbccddeeff400080000123456789ab',
+    ])(
+      'should match PostgreSQL UUID input %s to the returned record and its snapshots',
+      async (criteria) => {
+        const id = 'aabbccdd-eeff-4000-8000-0123456789ab';
+        const { repository, emitDatabaseBatchEvent } = buildRepository({
+          shouldSkipEventEmission: false,
+          statementResultsByKind: {
+            SELECT: [
+              [
+                {
+                  delivery_id: id,
+                  delivery_state: 'PENDING',
+                  delivery_updatedAt: '2026-01-01T00:00:00.000Z',
+                },
+              ],
+              [
+                {
+                  delivery_id: id,
+                  delivery_state: 'SENT',
+                  delivery_updatedAt: '2026-02-01T00:00:00.000Z',
+                },
+              ],
+            ],
+            UPDATE: [[{ delivery_id: id }]],
+          },
+        });
+
+        const result = await repository.updateMany([
+          { criteria, partialEntity: { state: 'SENT' } },
+        ]);
+
+        expect(result.generatedMaps).toEqual([{ id }]);
+        expect(emitDatabaseBatchEvent).toHaveBeenCalledWith(
+          expect.objectContaining({
+            events: [
+              expect.objectContaining({
+                recordId: id,
+                properties: expect.objectContaining({
+                  before: expect.objectContaining({ state: 'PENDING' }),
+                  after: expect.objectContaining({
+                    state: 'SENT',
+                    updatedAt: new Date('2026-02-01T00:00:00.000Z'),
+                  }),
+                }),
+              }),
+            ],
+          }),
+        );
+      },
+    );
+
+    it('should only write IDs returned by the permission-scoped lookup', async () => {
+      const writableId = 'aabbccdd-eeff-4000-8000-0123456789ab';
+      const { repository, executedStatements } = buildRepository({
+        shouldBypassPermissionChecks: false,
+        shouldSkipEventEmission: true,
         statementResultsByKind: {
           SELECT: [
-            [
-              {
-                delivery_id: 'first-id',
-                delivery_state: 'PENDING',
-                delivery_updatedAt: '2026-01-01T00:00:00.000Z',
-              },
-            ],
-            [
-              {
-                delivery_id: 'first-id',
-                delivery_state: 'SENT',
-                delivery_updatedAt: '2026-02-01T00:00:00.000Z',
-              },
-            ],
+            [{ delivery_id: writableId }],
+            [{ delivery_id: writableId, delivery_state: 'PENDING' }],
           ],
-          UPDATE: [[{ delivery_id: 'first-id' }]],
+          UPDATE: [[{ delivery_id: writableId }]],
         },
       });
 
       const result = await repository.updateMany([
-        { criteria: 'FIRST-ID', partialEntity: { state: 'SENT' } },
+        {
+          criteria: writableId.toUpperCase(),
+          partialEntity: { state: 'SENT' },
+        },
+        { criteria: 'denied-id', partialEntity: { state: 'LOST' } },
       ]);
 
-      expect(result.generatedMaps).toEqual([{ id: 'first-id' }]);
-      expect(emitDatabaseBatchEvent).toHaveBeenCalledWith(
-        expect.objectContaining({
-          events: [
-            expect.objectContaining({
-              recordId: 'first-id',
-              properties: expect.objectContaining({
-                before: expect.objectContaining({ state: 'PENDING' }),
-                after: expect.objectContaining({
-                  state: 'SENT',
-                  updatedAt: new Date('2026-02-01T00:00:00.000Z'),
-                }),
-              }),
-            }),
-          ],
-        }),
+      const update = executedStatements.find(
+        (statement) => getStatementKind(statement) === 'UPDATE',
       );
+
+      expect(result.generatedMaps).toEqual([{ id: writableId }]);
+      expect(update?.values).toContain('SENT');
+      expect(update?.values).not.toContain('LOST');
     });
 
     it('should emit each record its own update event from one statement', async () => {

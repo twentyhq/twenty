@@ -9,8 +9,10 @@ import {
   isDefined,
   isNonEmptyArray,
   listValidationRuleFieldNodes,
+  mapById,
 } from 'twenty-shared/utils';
 import {
+  Any,
   DeleteResult,
   In,
   InsertResult,
@@ -41,6 +43,7 @@ import { formatResult } from 'src/engine/twenty-orm/utils/format-result.util';
 import { formatTwentyOrmEventToDatabaseBatchEvent } from 'src/engine/twenty-orm/utils/format-twenty-orm-event-to-database-batch-event.util';
 import {
   getUpdateEventRecords,
+  mergeRecordWithUpdateValues,
   mergeRecordsWithUpdateValues,
 } from 'src/engine/twenty-orm/utils/merge-records-with-update-values.util';
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
@@ -85,11 +88,12 @@ import {
 } from 'src/engine/twenty-orm/repository/utils/resolve-save-and-upsert.util';
 import {
   getMutationEventColumnsToReturn,
+  mergeReturnedUpdateTimestamp,
   mergeReturnedUpdateTimestamps,
 } from 'src/engine/twenty-orm/repository/utils/update-event-records.util';
 import { canUpdateRecordsInOneStatement } from 'src/engine/twenty-orm/repository/utils/can-update-records-in-one-statement.util';
 import { normalizeRecordId } from 'src/engine/twenty-orm/repository/utils/normalize-record-id.util';
-import { type MutationRecordValues } from 'src/engine/twenty-orm/query-builder/workspace-mutation-query-builder';
+import { type MutationUpdateValues } from 'src/engine/twenty-orm/query-builder/workspace-mutation-query-builder';
 import { WorkspaceSelectQueryBuilder } from 'src/engine/twenty-orm/query-builder/workspace-select-query-builder';
 import { compileTwentyOrmStatement } from 'src/engine/twenty-orm/utils/compile-twenty-orm-statement.util';
 import { escapeIdentifier } from 'src/engine/workspace-manager/workspace-migration/utils/remove-sql-injection.util';
@@ -120,6 +124,12 @@ const OPERATION_TYPE_BY_MUTATION_KIND: Record<
   restore: 'softDelete',
   'soft-delete': 'softDelete',
   update: 'update',
+};
+
+type PreparedRecordUpdate = {
+  id: string;
+  setColumns: Record<string, unknown>;
+  recordBefore: ObjectRecord | undefined;
 };
 
 type WrittenRecordsValidator = {
@@ -1102,10 +1112,19 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
     generatedMaps: ObjectRecord[];
     raw: ObjectRecord[];
   }> {
+    const inputs = args.inputs.map(({ id, data }) => ({
+      id: normalizeRecordId(id),
+      data,
+    }));
+
     return this.runWithValidationRules({
-      inputRecordIds: args.inputs.map((input) => input.id),
+      inputRecordIds: inputs.map(mapById),
       write: (repository, writtenRecordsValidator) =>
-        repository.performBatchUpdate({ ...args, writtenRecordsValidator }),
+        repository.performBatchUpdate({
+          inputs,
+          columnsToReturn: args.columnsToReturn,
+          writtenRecordsValidator,
+        }),
     });
   }
 
@@ -1127,7 +1146,7 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
     }
 
     const writableRecordIds = await this.resolveWritableRecordIds({
-      ids: inputs.map((input) => input.id),
+      ids: inputs.map(mapById),
       operationType: 'update',
     });
     const writableInputs = inputs.filter((input) =>
@@ -1138,21 +1157,10 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
       return { identifiers: [], generatedMaps: [], raw: [] };
     }
 
-    const recordsBefore: ObjectRecord[] = [];
-    const recordsAfter: ObjectRecord[] = [];
-    const generatedMaps: ObjectRecord[] = [];
-    const updateEventColumnsToReturn = getMutationEventColumnsToReturn({
-      kind: 'update',
-      columnsToReturn,
-      tableShape: this.options.tableShape,
-    });
-
-    const existingRecordsMapById: Record<string, ObjectRecord> = {};
     const recordsBeforeQueryBuilder = this.buildIdsEventSnapshotQueryBuilder(
-      writableInputs.map((input) => input.id),
+      writableInputs.map(mapById),
     );
 
-    // Locking in id order keeps concurrent batches over the same rows from deadlocking
     if (writtenRecordsValidator?.shouldReadRecordsBeforeWrite) {
       recordsBeforeQueryBuilder.forUpdate().orderBy('id', 'ASC');
     }
@@ -1162,61 +1170,43 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
         noFormatting: true,
       });
     const rawRecordBeforeById = new Map(
-      rawRecordsBefore.map((rawRecordBefore) => [
-        normalizeRecordId(rawRecordBefore.id),
-        rawRecordBefore,
-      ]),
+      rawRecordsBefore.map((record) => [record.id, record]),
     );
-    const rawBeforeByInputIndex = writableInputs.map((input) => {
-      const rawRecordBefore = rawRecordBeforeById.get(
-        normalizeRecordId(input.id),
-      );
+    const existingRecords = this.formatResult<ObjectRecord[]>(rawRecordsBefore);
+    const existingRecordsMapById = Object.fromEntries(
+      existingRecords.map((record) => [record.id, record]),
+    );
 
-      return isDefined(rawRecordBefore) ? [rawRecordBefore] : [];
-    });
-
-    for (const formattedRecord of this.formatResult<ObjectRecord[]>(
-      rawRecordsBefore,
-    )) {
-      if (isDefined(formattedRecord.id)) {
-        existingRecordsMapById[formattedRecord.id] = formattedRecord;
-      }
-    }
-
-    let dataByInputIndex = writableInputs.map((input) => input.data);
+    let recordsToUpdate = writableInputs.map((input) => input.data);
     let filesFieldFileIds = null;
 
     const filesFieldDiff =
       this.filesFieldSync.computeFilesFieldDiffBeforeUpsert(
-        dataByInputIndex,
+        recordsToUpdate,
         this.options.tableShape.nameSingular,
         existingRecordsMapById,
       );
 
     if (isDefined(filesFieldDiff)) {
       const enriched = await this.filesFieldSync.enrichFilesFields({
-        entities: dataByInputIndex,
+        entities: recordsToUpdate,
         filesFieldDiffByEntityIndex: filesFieldDiff,
         workspaceId: this.options.internalContext.workspaceId,
         target: this.options.tableShape.nameSingular,
       });
 
       filesFieldFileIds = enriched.fileIds;
-      dataByInputIndex = enriched.entities as Partial<ObjectRecord>[];
+      recordsToUpdate = enriched.entities as Partial<ObjectRecord>[];
     }
 
-    const writtenRecords = dataByInputIndex.map((data) =>
-      this.formatWriteData(data),
-    );
+    const records = recordsToUpdate.map((data, index) => {
+      const id = writableInputs[index].id;
+      const { id: _id, ...setColumns } = this.formatWriteData(data);
 
-    const setColumnsByInputIndex = writtenRecords.map(
-      ({ id: _id, ...setColumns }) => setColumns,
-    );
-
+      return { id, setColumns, recordBefore: rawRecordBeforeById.get(id) };
+    });
     const distinctUpdatedColumns = uniqBy(
-      setColumnsByInputIndex.map((setColumns) =>
-        Object.keys(setColumns).sort(),
-      ),
+      records.map(({ setColumns }) => Object.keys(setColumns).sort()),
       (updatedColumns) => updatedColumns.join(','),
     );
 
@@ -1229,122 +1219,32 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
     }
 
     await this.validateRLSPredicatesForUpdatedRecords(
-      setColumnsByInputIndex.flatMap((setColumns, index) =>
-        rawBeforeByInputIndex[index].map((rawRecordBefore) => ({
-          rawRecordBefore,
-          setColumns,
-        })),
+      records.flatMap(({ setColumns, recordBefore }) =>
+        isDefined(recordBefore)
+          ? [{ setColumns, rawRecordBefore: recordBefore }]
+          : [],
       ),
     );
 
-    const updateInputs = async ({
-      inputIndexes,
-      mutation,
-    }: {
-      inputIndexes: number[];
-      mutation:
-        | { recordValues: MutationRecordValues[] }
-        | { setColumns: Record<string, unknown> };
-    }) => {
-      const selectQueryBuilder = this.createQueryBuilder().where({
-        id: In(inputIndexes.map((index) => writableInputs[index].id)),
+    const batches = canUpdateRecordsInOneStatement({
+      records,
+      distinctUpdatedColumns,
+      columnShapeByColumnName: this.options.tableShape.columnShapeByColumnName,
+      indexMetadataIds: this.options.flatObjectMetadata.indexMetadataIds,
+      flatIndexMaps: this.options.internalContext.flatIndexMaps,
+    })
+      ? [records]
+      : records.map((record) => [record]);
+
+    const { generatedMaps, recordsBefore, recordsAfter } =
+      await this.writeRecordBatches({
+        batches,
+        columnsToReturn,
       });
-
-      await this.applyRowLevelPermissionPredicates(
-        selectQueryBuilder,
-        'update',
-      );
-
-      const { generatedMaps: returnedRecords } = await this.morphAndExecute({
-        selectQueryBuilder,
-        kind: 'update',
-        columnsToReturn: updateEventColumnsToReturn,
-        ...mutation,
-      });
-      const returnedRecordById = new Map(
-        returnedRecords.map((returnedRecord) => [
-          normalizeRecordId(returnedRecord.id),
-          returnedRecord,
-        ]),
-      );
-      const rawRecordsAfterWrite =
-        this.options.shouldSkipEventEmission || returnedRecordById.size === 0
-          ? []
-          : await this.buildIdsEventSnapshotQueryBuilder([
-              ...returnedRecordById.keys(),
-            ]).getMany<ObjectRecord>({
-              noFormatting: true,
-            });
-      const rawRecordAfterWriteById = new Map(
-        rawRecordsAfterWrite.map((rawRecordAfterWrite) => [
-          normalizeRecordId(rawRecordAfterWrite.id),
-          rawRecordAfterWrite,
-        ]),
-      );
-
-      for (const index of inputIndexes) {
-        const recordId = normalizeRecordId(writableInputs[index].id);
-        const returnedRecord = returnedRecordById.get(recordId);
-        const rawRecordAfterWrite = rawRecordAfterWriteById.get(recordId);
-
-        if (!isDefined(returnedRecord)) {
-          continue;
-        }
-
-        generatedMaps.push(returnedRecord);
-        recordsBefore.push(...rawBeforeByInputIndex[index]);
-        recordsAfter.push(
-          ...mergeReturnedUpdateTimestamps(
-            mergeRecordsWithUpdateValues(
-              getUpdateEventRecords(
-                rawBeforeByInputIndex[index],
-                isDefined(rawRecordAfterWrite) ? [rawRecordAfterWrite] : [],
-              ),
-              setColumnsByInputIndex[index],
-            ),
-            [returnedRecord],
-          ),
-        );
-      }
-    };
-
-    const recordValues = writableInputs.map((input, index) => ({
-      ...setColumnsByInputIndex[index],
-      id: input.id,
-    }));
-    const inputIndexes = writableInputs.map((_, index) => index);
-
-    if (
-      canUpdateRecordsInOneStatement({
-        recordValues,
-        columnShapeByColumnName:
-          this.options.tableShape.columnShapeByColumnName,
-      })
-    ) {
-      const recordValuesSortedById = [...recordValues].sort(
-        (firstRecordValues, secondRecordValues) =>
-          normalizeRecordId(firstRecordValues.id) <
-          normalizeRecordId(secondRecordValues.id)
-            ? -1
-            : 1,
-      );
-
-      await updateInputs({
-        inputIndexes,
-        mutation: { recordValues: recordValuesSortedById },
-      });
-    } else {
-      for (const index of inputIndexes) {
-        await updateInputs({
-          inputIndexes: [index],
-          mutation: { setColumns: setColumnsByInputIndex[index] },
-        });
-      }
-    }
 
     await writtenRecordsValidator?.validate({
       writtenRecords: generatedMaps,
-      recordsBeforeWrite: Object.values(existingRecordsMapById),
+      recordsBeforeWrite: existingRecords,
     });
 
     await this.recomputeRecordAccessGroupIdsAfterWrite({
@@ -1367,6 +1267,85 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
       generatedMaps,
       raw: generatedMaps,
     };
+  }
+
+  private async writeRecordBatches({
+    batches,
+    columnsToReturn,
+  }: {
+    batches: PreparedRecordUpdate[][];
+    columnsToReturn: string[];
+  }) {
+    const recordsBefore: ObjectRecord[] = [];
+    const recordsAfter: ObjectRecord[] = [];
+    const generatedMaps: ObjectRecord[] = [];
+    const updateEventColumnsToReturn = getMutationEventColumnsToReturn({
+      kind: 'update',
+      columnsToReturn,
+      tableShape: this.options.tableShape,
+    });
+
+    for (const batch of batches) {
+      const selectQueryBuilder = this.createQueryBuilder().where({
+        id: Any(batch.map(mapById)),
+      });
+
+      await this.applyRowLevelPermissionPredicates(
+        selectQueryBuilder,
+        'update',
+      );
+
+      const { generatedMaps: returnedRecords } = await this.morphAndExecute({
+        selectQueryBuilder,
+        kind: 'update',
+        columnsToReturn: updateEventColumnsToReturn,
+        updateValues: batch.length === 1 ? batch[0].setColumns : batch,
+      });
+
+      if (!isNonEmptyArray(returnedRecords)) {
+        continue;
+      }
+
+      const returnedRecordById = new Map(
+        returnedRecords.map((record) => [record.id, record]),
+      );
+      const rawRecordsAfter = this.options.shouldSkipEventEmission
+        ? []
+        : await this.buildIdsEventSnapshotQueryBuilder(
+            returnedRecords.map(mapById),
+          ).getMany<ObjectRecord>({ noFormatting: true });
+      const rawRecordAfterById = new Map(
+        rawRecordsAfter.map((record) => [record.id, record]),
+      );
+
+      for (const { id, recordBefore, setColumns } of batch) {
+        const returnedRecord = returnedRecordById.get(id);
+
+        if (!isDefined(returnedRecord)) {
+          continue;
+        }
+
+        generatedMaps.push(returnedRecord);
+        if (!isDefined(recordBefore)) {
+          continue;
+        }
+
+        recordsBefore.push(recordBefore);
+        if (!this.options.shouldSkipEventEmission) {
+          recordsAfter.push(
+            mergeReturnedUpdateTimestamp({
+              eventRecord: mergeRecordWithUpdateValues(
+                rawRecordAfterById.get(id) ?? recordBefore,
+                setColumns,
+              ),
+              updatedAt: returnedRecord.updatedAt,
+            }),
+          );
+        }
+      }
+    }
+
+    return { generatedMaps, recordsBefore, recordsAfter };
   }
 
   private buildInsertRows(records: Partial<ObjectRecord>[]): {
@@ -1552,7 +1531,7 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
     return this.buildBypassingEventSelectQueryBuilder(
       this.options.tableShape.nameSingular,
     )
-      .where({ id: In(ids) })
+      .where({ id: Any(ids) })
       .withDeleted();
   }
 
@@ -1568,7 +1547,7 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
     }
 
     const queryBuilder = this.createQueryBuilder()
-      .where({ id: In(ids) })
+      .where({ id: Any(ids) })
       .withDeleted();
 
     await this.applyRowLevelPermissionPredicates(queryBuilder, operationType);
@@ -1859,7 +1838,7 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
         columnsToReturn,
         tableShape: this.options.tableShape,
       }),
-      setColumns,
+      updateValues: setColumns,
     });
 
     if (kind === 'delete') {
@@ -1933,14 +1912,12 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
     selectQueryBuilder,
     kind,
     columnsToReturn,
-    setColumns,
-    recordValues,
+    updateValues,
   }: {
     selectQueryBuilder: WorkspaceSelectQueryBuilder;
     kind: MutationKind;
     columnsToReturn: string[];
-    setColumns?: Record<string, unknown>;
-    recordValues?: MutationRecordValues[];
+    updateValues?: MutationUpdateValues;
   }): Promise<{ generatedMaps: ObjectRecord[] }> {
     const mutationQueryBuilder =
       WorkspaceSelectQueryBuilder.toMutationQueryBuilder(
@@ -1949,11 +1926,7 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
       );
 
     if (kind === 'update') {
-      if (isDefined(recordValues)) {
-        mutationQueryBuilder.setPerRecord(recordValues);
-      } else {
-        mutationQueryBuilder.set(setColumns ?? {});
-      }
+      mutationQueryBuilder.set(updateValues ?? {});
     }
 
     return mutationQueryBuilder.returning(columnsToReturn).execute();
