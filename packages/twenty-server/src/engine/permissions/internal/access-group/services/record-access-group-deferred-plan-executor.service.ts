@@ -6,7 +6,7 @@ import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { COMPUTE_RECORD_ACCESS_GROUP_IDS_OPERATION_NAME } from 'src/engine/permissions/internal/access-group/constants/compute-record-access-group-ids-operation-name.constant';
 import { RecordAccessGroupComputationService } from 'src/engine/permissions/internal/access-group/services/record-access-group-computation.service';
-import { RecordAccessGroupPropagationService } from 'src/engine/permissions/internal/access-group/services/record-access-group-propagation.service';
+import { RecordAccessGroupPlanService } from 'src/engine/permissions/internal/access-group/services/record-access-group-plan.service';
 import { type RecordAccessGroupPlanObjectStep } from 'src/engine/permissions/internal/access-group/types/record-access-group-plan-object-step.type';
 import { type RecordAccessGroupPlanRecordStep } from 'src/engine/permissions/internal/access-group/types/record-access-group-plan-record-step.type';
 import { type RecordAccessGroupPlanStep } from 'src/engine/permissions/internal/access-group/types/record-access-group-plan-step.type';
@@ -41,7 +41,7 @@ const resetLockedRetry = (
 export class RecordAccessGroupDeferredPlanExecutorService {
   constructor(
     private readonly recordAccessGroupComputationService: RecordAccessGroupComputationService,
-    private readonly recordAccessGroupPropagationService: RecordAccessGroupPropagationService,
+    private readonly recordAccessGroupPlanService: RecordAccessGroupPlanService,
     private readonly deferredWorkspaceOperationRunnerService: DeferredWorkspaceOperationRunnerService,
   ) {}
 
@@ -86,16 +86,13 @@ export class RecordAccessGroupDeferredPlanExecutorService {
 
   private async runRecordStep({
     workspaceId,
-    step: {
-      objectMetadataId,
-      recordIds,
-      fromRelatedObjectMetadataIds,
-      lockedRetry,
-    },
+    step,
   }: {
     workspaceId: string;
     step: RecordAccessGroupPlanRecordStep;
   }): Promise<void> {
+    const { objectMetadataId, fromRelatedObjectMetadataIds, lockedRetry } =
+      step;
     const remainingRetryDelay = (lockedRetry?.retryAt ?? 0) - Date.now();
 
     if (remainingRetryDelay > 0) {
@@ -104,22 +101,21 @@ export class RecordAccessGroupDeferredPlanExecutorService {
 
     const { changedRecordIds, lockedRecordIds } =
       await this.recordAccessGroupComputationService.recomputeRecordAccessGroupIdsOfRecords(
-        { workspaceId, objectMetadataId, recordIds },
-      );
-    const relatedRecords =
-      await this.recordAccessGroupPropagationService.findRelatedRecordsAfterRecompute(
         {
           workspaceId,
-          objectMetadataId,
-          changedRecordIds,
-          fromRelatedObjectMetadataIds,
+          objectMetadataId: step.objectMetadataId,
+          recordIds: step.recordIds,
         },
       );
 
     await this.addSteps({
       workspaceId,
       steps: [
-        ...buildRecordPlanSteps(relatedRecords),
+        ...(await this.recordAccessGroupPlanService.buildStepsAfterRecompute({
+          workspaceId,
+          step,
+          changedRecordIds,
+        })),
         ...this.buildLockedRecordSteps({
           objectMetadataId,
           lockedRecordIds,

@@ -175,6 +175,51 @@ export class RecordAccessGroupPlanService {
     );
   }
 
+  async buildStepsAfterRecompute({
+    workspaceId,
+    step: {
+      objectMetadataId,
+      recordIds,
+      fromRelatedObjectMetadataIds,
+      writtenRecords,
+    },
+    changedRecordIds,
+    transactionScope,
+  }: {
+    workspaceId: string;
+    step: RecordAccessGroupInMemoryPlanStep;
+    changedRecordIds: string[];
+    transactionScope?: RecordPermissionTransactionScope;
+  }): Promise<RecordAccessGroupPlanRecordStep[]> {
+    if (isDefined(writtenRecords) && isDefined(transactionScope)) {
+      return buildRecordPlanSteps(
+        await this.recordAccessGroupPropagationService.findRelatedRecordsAfterWrite(
+          {
+            workspaceId,
+            objectMetadataId,
+            writtenRecordIds: recordIds,
+            changedRecordIds,
+            recordsBefore: writtenRecords.recordsBefore,
+            updatedColumnNames: writtenRecords.updatedColumnNames,
+            transactionScope,
+          },
+        ),
+      );
+    }
+
+    return buildRecordPlanSteps(
+      await this.recordAccessGroupPropagationService.findRelatedRecordsAfterRecompute(
+        {
+          workspaceId,
+          objectMetadataId,
+          changedRecordIds,
+          fromRelatedObjectMetadataIds,
+          transactionScope,
+        },
+      ),
+    );
+  }
+
   async persistRuleChangePlan({
     workspaceId,
     steps,

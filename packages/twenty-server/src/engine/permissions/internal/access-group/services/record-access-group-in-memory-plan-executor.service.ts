@@ -2,21 +2,18 @@
 
 import { Injectable } from '@nestjs/common';
 
-import { isDefined } from 'twenty-shared/utils';
-
 import { MAX_RECORDS_RECOMPUTED_IN_WRITE } from 'src/engine/permissions/internal/access-group/constants/max-records-recomputed-in-write.constant';
 import { RecordAccessGroupComputationService } from 'src/engine/permissions/internal/access-group/services/record-access-group-computation.service';
-import { RecordAccessGroupPropagationService } from 'src/engine/permissions/internal/access-group/services/record-access-group-propagation.service';
+import { RecordAccessGroupPlanService } from 'src/engine/permissions/internal/access-group/services/record-access-group-plan.service';
+import { type RecordAccessGroupPlanRecordStep } from 'src/engine/permissions/internal/access-group/types/record-access-group-plan-record-step.type';
 import { type RecordAccessGroupInMemoryPlanStep } from 'src/engine/permissions/internal/access-group/types/record-access-group-in-memory-plan-step.type';
-import { buildRecordPlanSteps } from 'src/engine/permissions/internal/access-group/utils/build-record-plan-steps.util';
 import { type RecordPermissionTransactionScope } from 'src/engine/permissions/types/record-permission-transaction-scope.type';
-import { type RelatedRecords } from 'src/engine/permissions/types/related-records.type';
 
 @Injectable()
 export class RecordAccessGroupInMemoryPlanExecutorService {
   constructor(
     private readonly recordAccessGroupComputationService: RecordAccessGroupComputationService,
-    private readonly recordAccessGroupPropagationService: RecordAccessGroupPropagationService,
+    private readonly recordAccessGroupPlanService: RecordAccessGroupPlanService,
   ) {}
 
   async executePlan({
@@ -40,9 +37,7 @@ export class RecordAccessGroupInMemoryPlanExecutorService {
       }
 
       pendingSteps.push(
-        ...buildRecordPlanSteps(
-          await this.runStep({ workspaceId, step, transactionScope }),
-        ),
+        ...(await this.runStep({ workspaceId, step, transactionScope })),
       );
     }
 
@@ -51,45 +46,28 @@ export class RecordAccessGroupInMemoryPlanExecutorService {
 
   private async runStep({
     workspaceId,
-    step: {
-      objectMetadataId,
-      recordIds,
-      fromRelatedObjectMetadataIds,
-      writtenRecords,
-    },
+    step,
     transactionScope,
   }: {
     workspaceId: string;
     step: RecordAccessGroupInMemoryPlanStep;
     transactionScope: RecordPermissionTransactionScope;
-  }): Promise<RelatedRecords[]> {
+  }): Promise<RecordAccessGroupPlanRecordStep[]> {
     const { changedRecordIds } =
       await this.recordAccessGroupComputationService.recomputeRecordAccessGroupIdsOfRecords(
-        { workspaceId, objectMetadataId, recordIds, transactionScope },
-      );
-
-    if (isDefined(writtenRecords)) {
-      return this.recordAccessGroupPropagationService.findRelatedRecordsAfterWrite(
         {
           workspaceId,
-          objectMetadataId,
-          writtenRecordIds: recordIds,
-          changedRecordIds,
-          recordsBefore: writtenRecords.recordsBefore,
-          updatedColumnNames: writtenRecords.updatedColumnNames,
+          objectMetadataId: step.objectMetadataId,
+          recordIds: step.recordIds,
           transactionScope,
         },
       );
-    }
 
-    return this.recordAccessGroupPropagationService.findRelatedRecordsAfterRecompute(
-      {
-        workspaceId,
-        objectMetadataId,
-        changedRecordIds,
-        fromRelatedObjectMetadataIds,
-        transactionScope,
-      },
-    );
+    return this.recordAccessGroupPlanService.buildStepsAfterRecompute({
+      workspaceId,
+      step,
+      changedRecordIds,
+      transactionScope,
+    });
   }
 }
