@@ -73,7 +73,7 @@ export const selectMarketplaceApplicationRoles = ({
   };
 };
 
-// Read from role targets, since the 4a sync may already have turned the role flags off
+// Read from role targets, since an app sync since #30783 may already have turned the role flags off
 export const findOutsideHolderFlatRoleTargets = ({
   flatRole,
   flatRoleTargetMaps,

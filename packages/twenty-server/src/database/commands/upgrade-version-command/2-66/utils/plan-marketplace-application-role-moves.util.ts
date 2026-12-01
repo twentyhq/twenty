@@ -155,7 +155,7 @@ export const planMarketplaceApplicationRoleMoves = ({
           originalLabel: originalFlatRole.label,
           takenLabels,
         }),
-        // The 4a sync may already have turned the flags off, so the holders say what the clone must accept
+        // An app sync since #30783 may already have turned the flags off, so the holders say what the clone must accept
         assignability: {
           canBeAssignedToUsers:
             originalFlatRole.canBeAssignedToUsers ||
