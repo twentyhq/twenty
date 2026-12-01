@@ -19,6 +19,7 @@ import { computeAccessGroupPropagationRecordCounts } from 'src/engine/permission
 import { areRecordAccessGroupComputesAlreadyPlanned } from 'src/engine/permissions/internal/access-group/utils/are-record-access-group-computes-already-planned.util';
 import { RecordAccessGroupRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-access-group.repository';
 import { type RelatedRecords } from 'src/engine/permissions/types/related-records.type';
+import { type DeferredWorkspaceOperationPayload } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/deferred-workspace-operation.type';
 import { DeferredWorkspaceOperationRunnerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/services/deferred-workspace-operation-runner.service';
 import { TWENTY_STANDARD_APPLICATION } from 'src/engine/workspace-manager/twenty-standard-application/constants/twenty-standard-applications';
 
@@ -115,14 +116,15 @@ export class AccessGroupPropagationPlanService {
         );
       await this.persistPlan({
         workspaceId,
-        steps: stepsToPersist.map((step) => ({
-          type: 'object' as const,
-          ...step,
-          plannedRecordCount:
-            recordCountByObjectMetadataId.get(step.objectMetadataId) ?? 0,
-          computedRecordCount: 0,
-          isComputed: false,
-        })),
+        payload: {
+          objectComputes: stepsToPersist.map((step) => ({
+            ...step,
+            plannedRecordCount:
+              recordCountByObjectMetadataId.get(step.objectMetadataId) ?? 0,
+            computedRecordCount: 0,
+            isComputed: false,
+          })),
+        },
       });
     }, buildAccessGroupPropagationPlanLockKey(workspaceId));
   }
@@ -140,7 +142,7 @@ export class AccessGroupPropagationPlanService {
       return;
     }
 
-    await this.persistPlan({ workspaceId, steps: recordSteps });
+    await this.persistPlan({ workspaceId, payload: { steps: recordSteps } });
   }
 
   async addStepsToInProgressPlan({
@@ -308,10 +310,10 @@ export class AccessGroupPropagationPlanService {
 
   private async persistPlan({
     workspaceId,
-    steps,
+    payload,
   }: {
     workspaceId: string;
-    steps: AccessGroupComputePlanStep[];
+    payload: DeferredWorkspaceOperationPayload<'compute_recordAccessGroupIds'>;
   }): Promise<void> {
     const queryRunner = this.coreDataSource.createQueryRunner();
 
@@ -323,7 +325,7 @@ export class AccessGroupPropagationPlanService {
         deferredOperations: [
           {
             name: COMPUTE_RECORD_ACCESS_GROUP_IDS_OPERATION_NAME,
-            payload: { steps },
+            payload,
           },
         ],
         queryRunner,
