@@ -79,7 +79,7 @@ export const useAssistantAvatarIdleGesture = (
             steps = pickIdleGesture(face);
             advance();
           },
-          2100 + Math.random() * 3000,
+          900 + Math.random() * 1200,
         );
       }
     };
