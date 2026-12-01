@@ -1313,10 +1313,15 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
 
     this.emitMutationEvent({ kind: 'update', recordsBefore, recordsAfter });
 
+    const updatedRecords = await this.readComputedColumns({
+      records: generatedMaps,
+      columnNames: updateEventColumnsToReturn,
+    });
+
     return {
-      identifiers: generatedMaps.map((record) => ({ id: String(record.id) })),
-      generatedMaps,
-      raw: generatedMaps,
+      identifiers: updatedRecords.map((record) => ({ id: String(record.id) })),
+      generatedMaps: updatedRecords,
+      raw: updatedRecords,
     };
   }
 
