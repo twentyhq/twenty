@@ -8,22 +8,30 @@ import { getInboxViewChannelId } from '@/inbox/utils/getInboxViewChannelId';
 import { createAtomFamilySelector } from '@/ui/utilities/state/jotai/utils/createAtomFamilySelector';
 import { viewFromViewIdFamilySelector } from '@/views/states/selectors/viewFromViewIdFamilySelector';
 
+type InboxChannelIdOnScreenFamilyKey = {
+  contextStoreInstanceId: string;
+  surfaceContextStoreInstanceId: string;
+};
+
 export const inboxChannelIdOnScreenFamilySelector = createAtomFamilySelector<
   string | null,
-  string
+  InboxChannelIdOnScreenFamilyKey
 >({
   key: 'inboxChannelIdOnScreenFamilySelector',
   get:
-    (contextStoreInstanceId) =>
+    ({ contextStoreInstanceId, surfaceContextStoreInstanceId }) =>
     ({ get }) => {
       if (!isDefined(get(inboxRecordRouteObjectNamesSelector))) {
         return get(inboxSelectedChannelViewSelector)?.channelId ?? null;
       }
 
-      const contextStoreCurrentViewId = get(
-        contextStoreCurrentViewIdComponentState,
-        { instanceId: contextStoreInstanceId },
-      );
+      const contextStoreCurrentViewId =
+        get(contextStoreCurrentViewIdComponentState, {
+          instanceId: contextStoreInstanceId,
+        }) ??
+        get(contextStoreCurrentViewIdComponentState, {
+          instanceId: surfaceContextStoreInstanceId,
+        });
       const aiChatThreadObjectMetadataItem = get(
         aiChatThreadObjectMetadataItemSelector,
       );

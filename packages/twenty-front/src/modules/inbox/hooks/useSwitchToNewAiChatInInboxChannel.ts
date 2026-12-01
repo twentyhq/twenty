@@ -5,6 +5,7 @@ import { useSwitchToNewAiChat } from '@/ai-chat/composer/hooks/useSwitchToNewAiC
 import { inboxRecordRouteObjectNamesSelector } from '@/ai-chat/states/selectors/inboxRecordRouteObjectNamesSelector';
 import { useContextStoreInstanceId } from '@/context-store/hooks/useContextStoreInstanceId';
 import { inboxChannelIdOnScreenFamilySelector } from '@/inbox/states/selectors/inboxChannelIdOnScreenFamilySelector';
+import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
 import { isInboxPath } from '~/utils/isInboxPath';
@@ -14,6 +15,7 @@ export const useSwitchToNewAiChatInInboxChannel = (
 ) => {
   const store = useStore();
   const contextStoreInstanceId = useContextStoreInstanceId();
+  const workspaceSurface = useWorkspaceSurface();
   const isAiChatInboxEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
   );
@@ -35,9 +37,10 @@ export const useSwitchToNewAiChatInInboxChannel = (
       inboxChannelId:
         isAiChatInboxEnabled && isChannelOnScreenUsable
           ? store.get(
-              inboxChannelIdOnScreenFamilySelector.selectorFamily(
+              inboxChannelIdOnScreenFamilySelector.selectorFamily({
                 contextStoreInstanceId,
-              ),
+                surfaceContextStoreInstanceId: workspaceSurface.instanceId,
+              }),
             )
           : null,
     });
