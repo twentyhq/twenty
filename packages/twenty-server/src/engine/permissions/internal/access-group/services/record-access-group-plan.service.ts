@@ -30,6 +30,19 @@ const isPlanStepPending = (step: RecordAccessGroupPlanStep) =>
   !step.isComputed &&
   !(step.type === 'record' && step.lockedRetry?.isExhausted);
 
+const resetLockedRetry = (
+  step: RecordAccessGroupPlanStep,
+): RecordAccessGroupPlanStep => {
+  if (step.type !== 'record' || !isDefined(step.lockedRetry)) {
+    return step;
+  }
+
+  return {
+    ...step,
+    lockedRetry: { attemptCount: 0, retryAt: Date.now(), isExhausted: false },
+  };
+};
+
 const buildRecordAccessGroupPlanLockKey = (workspaceId: string) =>
   `access-group-propagation-plan:${workspaceId}`;
 
@@ -179,18 +192,7 @@ export class RecordAccessGroupPlanService {
         workspaceId,
         name: COMPUTE_RECORD_ACCESS_GROUP_IDS_OPERATION_NAME,
         updatePayload: (payload) => ({
-          steps: payload.steps.map((step) =>
-            step.type === 'record' && isDefined(step.lockedRetry)
-              ? {
-                  ...step,
-                  lockedRetry: {
-                    attemptCount: 0,
-                    retryAt: Date.now(),
-                    isExhausted: false,
-                  },
-                }
-              : step,
-          ),
+          steps: payload.steps.map(resetLockedRetry),
         }),
       },
     );
