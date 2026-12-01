@@ -6,7 +6,8 @@ import { useIsCurrentAiChatThreadReadOnly } from '@/ai-chat/threads/hooks/useIsC
 import { useAiChatSentMessageHandOff } from '@/ai-chat/messages/hooks/useAiChatSentMessageHandOff';
 import { styled } from '@linaria/react';
 import { getAiChatAvatarActivity } from '@/ai-chat/messages/utils/getAiChatAvatarActivity';
-import { type ReactNode, useState } from 'react';
+import { type PointerEvent, type ReactNode, useState } from 'react';
+import { useDebouncedCallback } from 'use-debounce';
 
 import { AGENT_MESSAGE_ROLE } from '@/ai-chat/messages/constants/AgentMessageRole';
 import { CHAT_GROUPED_MESSAGE_GAP } from '@/chat/constants/ChatGroupedMessageGap';
@@ -58,6 +59,8 @@ import { useIsTouchDevice } from 'twenty-ui/utilities';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
+
+const AVATAR_HOVER_DELAY_MS = 200;
 
 const StyledSender = styled.div`
   color: ${themeCssVariables.font.color.secondary};
@@ -146,6 +149,19 @@ export const AiChatMessage = ({
   onDelete,
 }: AiChatMessageProps) => {
   const [isHovered, setIsHovered] = useState(false);
+  const startAvatarHover = useDebouncedCallback(
+    () => setIsHovered(true),
+    AVATAR_HOVER_DELAY_MS,
+  );
+  const handlePointerEnter = (event: PointerEvent) => {
+    if (event.pointerType !== 'touch') {
+      startAvatarHover();
+    }
+  };
+  const handlePointerLeave = () => {
+    startAvatarHover.cancel();
+    setIsHovered(false);
+  };
   const { threadId } = useAiChatInstanceOrThrow();
   const { t } = useLingui();
   const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
@@ -339,12 +355,8 @@ export const AiChatMessage = ({
         isGroupedWithNext={isGroupedWithNext}
         data-hover-card={hasFloatingActions ? '' : undefined}
         tabIndex={hasFloatingActions && isTouchDevice ? -1 : undefined}
-        onPointerEnter={
-          isAssistant
-            ? (event) => setIsHovered(event.pointerType !== 'touch')
-            : undefined
-        }
-        onPointerLeave={isAssistant ? () => setIsHovered(false) : undefined}
+        onPointerEnter={isAssistant ? handlePointerEnter : undefined}
+        onPointerLeave={isAssistant ? handlePointerLeave : undefined}
         data-agent-chat-message-id={messageId}
       >
         {hasHeader &&
