@@ -41,6 +41,7 @@ import { AppBasePath, AppPath, SidePanelPages } from 'twenty-shared/types';
 import { isDefined, isSafeInternalPath } from 'twenty-shared/utils';
 import { usePageChangeEffectNavigateLocation } from '@/app/hooks/usePageChangeEffectNavigateLocation';
 import { getPageLayoutIdForLocation } from '@/app/utils/getPageLayoutIdForLocation';
+import { getRecordIndexObjectNamePluralFromPathname } from '@/app/utils/getRecordIndexObjectNamePluralFromPathname';
 import { isMatchingLocation } from '~/utils/isMatchingLocation';
 
 // TODO: break down into smaller functions and / or hooks
@@ -71,8 +72,8 @@ export const PageChangeEffect = () => {
 
   // TODO: make useResetRecordSelection accept an empty recordIndexId, then drop StandardObjectNamePlural.Person
   const objectNamePlural =
-    matchPath(AppPath.RecordIndexPage, location.pathname)?.params
-      .objectNamePlural ?? StandardObjectNamePlural.Person;
+    getRecordIndexObjectNamePluralFromPathname(location.pathname) ??
+    StandardObjectNamePlural.Person;
 
   const contextStoreCurrentViewId = useAtomComponentStateValue(
     contextStoreCurrentViewIdComponentState,
@@ -220,10 +221,13 @@ export const PageChangeEffect = () => {
       return;
     }
 
-    const isLeavingRecordIndexPage = !!matchPath(
-      AppPath.RecordIndexPage,
-      previousLocation,
-    );
+    const previousRecordIndexObjectNamePlural =
+      getRecordIndexObjectNamePluralFromPathname(previousLocation);
+
+    const isLeavingRecordIndexPage =
+      isDefined(previousRecordIndexObjectNamePlural) &&
+      previousRecordIndexObjectNamePlural !==
+        getRecordIndexObjectNamePluralFromPathname(location.pathname);
 
     if (isLeavingRecordIndexPage) {
       resetRecordSelection();
