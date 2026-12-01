@@ -165,6 +165,15 @@ describe('2-66 instance commands 1796128625635 and 1796128626635 - add and backf
       new: 'workflows',
     });
     expect(await findScope(newWriterId)).toEqual({ old: null, new: 'agents' });
+    expect(
+      await findScope(
+        await insertCopy({
+          sourceId: workflowId,
+          old: 'workflow',
+          new: 'agents',
+        }),
+      ),
+    ).toEqual({ old: null, new: 'agents' });
 
     await queryRunner.query(
       'UPDATE "core"."commandMenuItem" SET "availabilityCoreObjectName" = NULL WHERE id = $1',
