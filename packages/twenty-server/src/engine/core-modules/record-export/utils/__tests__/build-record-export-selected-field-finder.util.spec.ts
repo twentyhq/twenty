@@ -57,6 +57,7 @@ describe('buildRecordExportSelectedFieldFinder', () => {
     flatObjectMetadataMaps: toFlatEntityMaps([person, noteTarget]),
     flatFieldMetadataMaps: toFlatEntityMaps([head, personTarget]),
     translateField: (field) => field,
+    labelAggregate: ({ aggregateOperation }) => aggregateOperation,
   });
 
   it("labels a morph target's join column with the morph field's label", () => {
