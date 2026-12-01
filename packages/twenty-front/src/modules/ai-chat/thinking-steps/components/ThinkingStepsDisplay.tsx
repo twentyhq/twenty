@@ -57,6 +57,7 @@ export const ThinkingStepsDisplay = ({
   isTrailingWhileStreaming = false,
   workDurationMs,
   renderAuthorHeader,
+  hasOtherThinkingGroups = false,
 }: {
   messageId: string;
   renderItemIndex: number;
@@ -65,6 +66,7 @@ export const ThinkingStepsDisplay = ({
   isTrailingWhileStreaming?: boolean;
   workDurationMs?: number | null;
   renderAuthorHeader?: RenderAiChatAuthorHeader;
+  hasOtherThinkingGroups?: boolean;
 }) => {
   const { t } = useLingui();
   const [isExpanded, setIsExpanded] = useAtomFamilyState(
@@ -83,6 +85,7 @@ export const ThinkingStepsDisplay = ({
     ? t`Thought for ${formatRoundedDuration(workDurationMs)}`
     : plural(parts.length, { one: '# step', other: '# steps' });
   const hasAuthorHeader = isDefined(renderAuthorHeader);
+  const isSummaryInHeader = hasAuthorHeader && !hasOtherThinkingGroups;
 
   return (
     <Collapsible.Root
@@ -96,9 +99,10 @@ export const ThinkingStepsDisplay = ({
           isWorking={isWorking}
           workingLabelKey={workingLabelKey}
           workingLabel={workingLabel}
+          hasChevron={isSummaryInHeader && !isWorking}
         />
       )}
-      {(!hasAuthorHeader || !isWorking) && (
+      {(!hasAuthorHeader || (!isWorking && !isSummaryInHeader)) && (
         <ThinkingStepsSummaryTrigger
           label={
             <ThinkingStepsSummaryIndicator

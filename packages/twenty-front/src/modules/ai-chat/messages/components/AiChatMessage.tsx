@@ -43,7 +43,7 @@ import { isAiChatMessageOwn } from '@/ai-chat/messages/utils/isAiChatMessageOwn'
 import { getAiChatMessageText } from '@/ai-chat/messages/utils/getAiChatMessageText';
 import { parseAiChatMessageQuote } from '@/ai-chat/messages/utils/parseAiChatMessageQuote';
 import { getAiChatSenderLabel } from '@/ai-chat/utils/getAiChatSenderLabel';
-import { isSilentAiChatMessage } from '@/ai-chat/messages/utils/isSilentAiChatMessage';
+import { isHiddenAiChatMessage } from '@/ai-chat/messages/utils/isHiddenAiChatMessage';
 import { getAiChatMessageWorkDurationMs } from '@/ai-chat/messages/utils/getAiChatMessageWorkDurationMs';
 import { type AiChatError } from '@/ai-chat/types/AiChatError';
 import { type RenderAiChatAuthorHeader } from '@/ai-chat/thinking-steps/types/RenderAiChatAuthorHeader';
@@ -186,7 +186,7 @@ export const AiChatMessage = ({
 
   if (
     !isDefined(aiChatMessage) ||
-    (isSilentAiChatMessage(aiChatMessage) && !isDefined(error))
+    (isHiddenAiChatMessage(aiChatMessage) && !isDefined(error))
   ) {
     return null;
   }

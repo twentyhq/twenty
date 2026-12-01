@@ -105,6 +105,9 @@ export const AiChatMessagePartsRenderer = ({
   const firstThinkingStepsRenderItemIndex = renderItems.findIndex(
     (renderItem) => renderItem.type === 'thinking-steps',
   );
+  const hasSeveralThinkingGroups =
+    renderItems.filter((renderItem) => renderItem.type === 'thinking-steps')
+      .length > 1;
 
   if (!renderItems.length && !hasError) {
     const hasOnlyHiddenReasoning =
@@ -158,6 +161,7 @@ export const AiChatMessagePartsRenderer = ({
                     ? renderAuthorHeader
                     : undefined
                 }
+                hasOtherThinkingGroups={hasSeveralThinkingGroups}
               />
             ) : (
               <AiChatMessagePartRenderer
