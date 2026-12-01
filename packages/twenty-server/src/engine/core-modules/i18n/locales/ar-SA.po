@@ -1377,7 +1377,7 @@ msgstr "يوجد بالفعل وكيل بهذا الاسم."
 #. js-lingui-id: 6KvzX5
 #: src/engine/core-modules/application/utils/to-allowed-outbound-hosts-or-throw.util.ts
 msgid "An application can declare up to {MAX_ALLOWED_OUTBOUND_HOSTS} allowed outbound hosts"
-msgstr ""
+msgstr "يمكن للتطبيق الإعلان عن ما يصل إلى {MAX_ALLOWED_OUTBOUND_HOSTS} من المضيفين الصادرين المسموح بهم"
 
 #. js-lingui-id: uU52TI
 #: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
@@ -10531,7 +10531,7 @@ msgstr "لا يمكن سوى لمسؤول الخادم إدارة رموز ال�
 #. js-lingui-id: IaMNjk
 #: src/engine/core-modules/public-domain/public-domain.exception.ts
 msgid "Only a validated custom domain can be primary."
-msgstr ""
+msgstr "يمكن أن يكون النطاق المخصص الذي تم التحقق منه فقط نطاقًا أساسيًا."
 
 #. js-lingui-id: VBcVkv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
@@ -16242,7 +16242,7 @@ msgstr "نوع العرض هذا غير متاح على هذا الكائن"
 #. js-lingui-id: 354vst
 #: src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service.ts
 msgid "This widget can only be added to record pages of objects it applies to."
-msgstr ""
+msgstr "لا يمكن إضافة هذه الأداة إلا إلى صفحات سجلات الكائنات التي تنطبق عليها."
 
 #. js-lingui-id: 2s7ieZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts

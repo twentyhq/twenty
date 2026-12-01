@@ -27,7 +27,8 @@ is already being recorded is never cut short for credits.
 AI summaries use workspace AI credits, billed on the model's token usage — the
 cost scales with how much was said in the meeting, typically **$0.02–$0.06 per
 meeting** on default models. Set the `CALL_RECORDER_SUMMARY_ENABLED` app
-variable to `false` to turn summaries off.
+variable to `false` to turn summaries off. Planning follow-up actions, when
+turned on, also uses AI credits, once per recording.
 
 ## 🤖 The Recording Bot field
 
@@ -48,8 +49,14 @@ When Inbox is turned on, each member gets a one-time message in their inbox
 when a recording of theirs has its summary, with a link to it. Members who turn
 on **Recaps in my inbox** get a recap after each of their recorded calls
 instead: a card for the meeting, with its title and attendees as they are
-allowed to see them, then the action items and an offer to prepare the
-follow-up.
+allowed to see them, then the action items and the follow-up actions planned
+for them, such as an email to an attendee. Each action runs only once they
+approve it, with their own access and email account, and they can edit or
+discard it first. An agent plans these once per recording from the transcript
+and the notes, and the app keeps only the actions it can check. When none are
+planned, a recap with action items offers to prepare the follow-up instead.
+Follow-up actions start off: turn on **Follow-up actions** in the app
+settings, which needs **AI summaries** on, to plan them for the workspace.
 
 ## 👥 Calls on record pages
 

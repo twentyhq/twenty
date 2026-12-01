@@ -1377,7 +1377,7 @@ msgstr "この名前のエージェントはすでに存在します."
 #. js-lingui-id: 6KvzX5
 #: src/engine/core-modules/application/utils/to-allowed-outbound-hosts-or-throw.util.ts
 msgid "An application can declare up to {MAX_ALLOWED_OUTBOUND_HOSTS} allowed outbound hosts"
-msgstr ""
+msgstr "アプリケーションは最大 {MAX_ALLOWED_OUTBOUND_HOSTS} 個の許可されたアウトバウンドホストを宣言できます"
 
 #. js-lingui-id: uU52TI
 #: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
@@ -10531,7 +10531,7 @@ msgstr "このメンバーのリカバリーコードを管理できるのはサ
 #. js-lingui-id: IaMNjk
 #: src/engine/core-modules/public-domain/public-domain.exception.ts
 msgid "Only a validated custom domain can be primary."
-msgstr ""
+msgstr "検証済みのカスタムドメインのみをプライマリにできます。"
 
 #. js-lingui-id: VBcVkv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
@@ -16242,7 +16242,7 @@ msgstr "このビュータイプはこのオブジェクトでは利用できま
 #. js-lingui-id: 354vst
 #: src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service.ts
 msgid "This widget can only be added to record pages of objects it applies to."
-msgstr ""
+msgstr "このウィジェットは、適用対象のオブジェクトのレコードページにのみ追加できます。"
 
 #. js-lingui-id: 2s7ieZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts
