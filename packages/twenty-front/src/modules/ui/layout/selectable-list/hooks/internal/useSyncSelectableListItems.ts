@@ -58,9 +58,9 @@ export const useSyncSelectableListItems = ({
 
     const itemIds =
       selectableItemIdArray ?? selectableItemIdMatrix?.flat() ?? [];
-    const firstItemId = itemIdToPreselect ?? itemIds[0];
+    const itemIdToSelect = itemIdToPreselect ?? itemIds[0];
 
-    if (!isDefined(firstItemId)) {
+    if (!isDefined(itemIdToSelect)) {
       resetSelectedItem();
       return;
     }
@@ -72,7 +72,7 @@ export const useSyncSelectableListItems = ({
     );
 
     if (!isDefined(selectedItemId) || !itemIds.includes(selectedItemId)) {
-      setSelectedItemId(firstItemId);
+      setSelectedItemId(itemIdToSelect);
     }
   }, [
     selectableItemIdArray,
