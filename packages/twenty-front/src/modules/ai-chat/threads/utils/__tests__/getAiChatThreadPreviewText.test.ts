@@ -24,7 +24,6 @@ const getText = ({
     thread: { lastMessageText, lastMessageSenderWorkspaceMemberId },
     workspaceMembers: MEMBERS,
     currentWorkspaceMemberId: 'me',
-    assistantDisplayName: 'Scout',
   });
 
 describe('getAiChatThreadPreviewText', () => {
@@ -55,17 +54,16 @@ describe('getAiChatThreadPreviewText', () => {
     ).toBeNull();
   });
 
-  it('reads chat references and markdown as plain text', () => {
+  it('shows the stored text as is', () => {
     expect(
       getText({
         lastMessageSenderWorkspaceMemberId: null,
-        lastMessageText:
-          '## Ready\n- Linked to [[record:company:20202020-a305-41e7-8c72-ba44072a4c58:Airbnb]] **today**',
+        lastMessageText: '2. Renewal for <customer-id> is *due*',
       }),
-    ).toBe('Ready Linked to Airbnb today');
+    ).toBe('2. Renewal for <customer-id> is *due*');
   });
 
-  it('keeps replacement patterns in a reference name as written', () => {
+  it('turns mentions left in older previews into names', () => {
     expect(
       getText({
         lastMessageSenderWorkspaceMemberId: null,

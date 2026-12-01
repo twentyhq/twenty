@@ -1,4 +1,4 @@
-import { getAgentChatPreviewPlainText } from 'twenty-shared/ai';
+import { getChatReferencePlainText } from 'twenty-shared/ai';
 import { t } from '@lingui/core/macro';
 import { isDefined, isNonEmptyString } from 'twenty-shared/utils';
 
@@ -12,7 +12,6 @@ export const getAiChatThreadPreviewText = ({
   thread,
   workspaceMembers,
   currentWorkspaceMemberId,
-  assistantDisplayName,
 }: {
   thread: Pick<
     AiChatThreadRecord,
@@ -20,15 +19,15 @@ export const getAiChatThreadPreviewText = ({
   >;
   workspaceMembers: Pick<PartialWorkspaceMember, 'id' | 'name' | 'userEmail'>[];
   currentWorkspaceMemberId: string | undefined;
-  assistantDisplayName: string;
 }): string | null => {
-  const text = getAgentChatPreviewPlainText({
-    markdown: (thread.lastMessageText ?? '').replace(
+  const text = getChatReferencePlainText(
+    (thread.lastMessageText ?? '').replace(
       TRUNCATED_TRAILING_CHAT_REFERENCE_PATTERN,
       '',
     ),
-    assistantDisplayName,
-  });
+  )
+    .replace(/\s+/g, ' ')
+    .trim();
 
   if (!isNonEmptyString(text)) {
     return null;
