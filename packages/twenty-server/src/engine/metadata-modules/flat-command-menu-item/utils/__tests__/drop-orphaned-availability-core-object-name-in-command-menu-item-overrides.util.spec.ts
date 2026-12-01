@@ -10,17 +10,19 @@ describe('dropOrphanedAvailabilityCoreObjectNameInCommandMenuItemOverrides', () 
         [AUTHOR]: {
           isPinned: true,
           availabilityCoreObjectName: 'workflow',
-        } as never,
+        },
       }),
     ).toEqual({ [AUTHOR]: { isPinned: true } });
   });
 
   it('should keep entries that carry the native page key or no scope key', () => {
-    const overrides = {
+    const overrides: Parameters<
+      typeof dropOrphanedAvailabilityCoreObjectNameInCommandMenuItemOverrides
+    >[0] = {
       [AUTHOR]: {
         availabilityNativePageKey: 'agents',
         availabilityCoreObjectName: null,
-      } as never,
+      },
       [OTHER_AUTHOR]: { label: 'Run' },
     };
 

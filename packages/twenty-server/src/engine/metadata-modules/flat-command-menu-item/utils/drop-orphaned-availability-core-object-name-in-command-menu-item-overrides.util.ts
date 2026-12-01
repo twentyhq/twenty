@@ -4,20 +4,23 @@ import { type CommandMenuItemOverrides } from 'src/engine/metadata-modules/comma
 import { type AuthoredOverrides } from 'src/engine/metadata-modules/overrides/types/authored-overrides.type';
 import { mapAuthoredOverrideEntries } from 'src/engine/metadata-modules/overrides/utils/map-authored-override-entries.util';
 
-const LEGACY_AVAILABILITY_KEY = 'availabilityCoreObjectName';
+type CommandMenuItemOverridesWithLegacyAvailability =
+  CommandMenuItemOverrides & {
+    availabilityCoreObjectName?: string | null;
+  };
 
 const dropOrphanedLegacyAvailability = (
-  entry: CommandMenuItemOverrides,
-): CommandMenuItemOverrides => {
+  entry: CommandMenuItemOverridesWithLegacyAvailability,
+): CommandMenuItemOverridesWithLegacyAvailability => {
   if (
     'availabilityNativePageKey' in entry ||
-    !(LEGACY_AVAILABILITY_KEY in entry)
+    !('availabilityCoreObjectName' in entry)
   ) {
     return entry;
   }
 
-  const { [LEGACY_AVAILABILITY_KEY]: _legacyAvailability, ...rest } =
-    entry as CommandMenuItemOverrides & Record<string, unknown>;
+  const { availabilityCoreObjectName: _availabilityCoreObjectName, ...rest } =
+    entry;
 
   return rest;
 };
@@ -25,7 +28,7 @@ const dropOrphanedLegacyAvailability = (
 // TODO(@thomtrp): remove with the availabilityCoreObjectName column and its sync trigger
 export const dropOrphanedAvailabilityCoreObjectNameInCommandMenuItemOverrides =
   (
-    overrides: AuthoredOverrides<CommandMenuItemOverrides> | null,
+    overrides: AuthoredOverrides<CommandMenuItemOverridesWithLegacyAvailability> | null,
   ): AuthoredOverrides<CommandMenuItemOverrides> | null =>
     isDefined(overrides)
       ? mapAuthoredOverrideEntries({
