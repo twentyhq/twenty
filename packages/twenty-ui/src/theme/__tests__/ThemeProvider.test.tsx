@@ -160,6 +160,22 @@ it("points a scoped provider's accent tokens at its own palette", () => {
   ).toBe('var(--t-color-red9)');
 });
 
+it('keeps the outer accent inside a scoped provider without its own', () => {
+  render(
+    <ThemeProvider colorScheme="light" accentColor="red">
+      <ThemeProvider colorScheme="dark" applyToRoot={false}>
+        <span data-testid="scoped" />
+      </ThemeProvider>
+    </ThemeProvider>,
+  );
+
+  const scopeWrapper = screen.getByTestId('scoped').parentElement;
+
+  expect(scopeWrapper?.style.getPropertyValue('--t-accent-accent9')).toBe(
+    'var(--t-color-red9)',
+  );
+});
+
 const AccentReadout = () => {
   const theme = useTheme();
 
