@@ -6,7 +6,7 @@ import {
 } from 'twenty-shared/utils';
 import { type NavigationMenuItem } from '~/generated-metadata/graphql';
 
-import { hasNativePagePermission } from '@/navigation-menu-item/display/native-page/utils/hasNativePagePermission';
+import { isNativePageAvailable } from '@/navigation-menu-item/display/native-page/utils/isNativePageAvailable';
 import { getObjectMetadataForNavigationMenuItem } from '@/navigation-menu-item/display/object/utils/getObjectMetadataForNavigationMenuItem';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { getObjectPermissionsForObject } from '@/object-metadata/utils/getObjectPermissionsForObject';
@@ -15,6 +15,7 @@ import { type ViewWithRelations } from '@/views/types/ViewWithRelations';
 type IsNavigationMenuItemReadableArgs = {
   item: NavigationMenuItem;
   permissionFlagMap: Partial<Record<PermissionFlagType, boolean>>;
+  isBillingEnabled: boolean;
   objectMetadataItems: EnrichedObjectMetadataItem[];
   views: ViewWithRelations[];
   objectPermissionsByObjectMetadataId: Parameters<
@@ -25,6 +26,7 @@ type IsNavigationMenuItemReadableArgs = {
 export const isNavigationMenuItemReadable = ({
   item,
   permissionFlagMap,
+  isBillingEnabled,
   objectMetadataItems,
   views,
   objectPermissionsByObjectMetadataId,
@@ -48,7 +50,7 @@ export const isNavigationMenuItemReadable = ({
   }
 
   if (itemType === NavigationMenuItemType.NATIVE_PAGE) {
-    return hasNativePagePermission({ item, permissionFlagMap });
+    return isNativePageAvailable({ item, permissionFlagMap, isBillingEnabled });
   }
 
   if (

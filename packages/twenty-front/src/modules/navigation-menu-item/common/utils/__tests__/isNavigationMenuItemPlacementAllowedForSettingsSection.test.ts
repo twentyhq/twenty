@@ -12,6 +12,11 @@ const SETTINGS_PAGE = {
   nativePageKey: 'settingsMembers',
 };
 
+const WORKFLOWS_PAGE = {
+  type: NavigationMenuItemType.NATIVE_PAGE,
+  nativePageKey: 'workflows',
+};
+
 const LINK = { type: NavigationMenuItemType.LINK, nativePageKey: null };
 
 describe('isNavigationMenuItemPlacementAllowedForSettingsSection', () => {
@@ -37,6 +42,23 @@ describe('isNavigationMenuItemPlacementAllowedForSettingsSection', () => {
         items: ITEMS,
       }),
     ).toBe(false);
+  });
+
+  it('should keep non-settings native pages out of the settings section', () => {
+    expect(
+      isNavigationMenuItemPlacementAllowedForSettingsSection({
+        item: WORKFLOWS_PAGE,
+        destinationParentId: 'settings-section',
+        items: ITEMS,
+      }),
+    ).toBe(false);
+    expect(
+      isNavigationMenuItemPlacementAllowedForSettingsSection({
+        item: WORKFLOWS_PAGE,
+        destinationParentId: 'custom-section',
+        items: ITEMS,
+      }),
+    ).toBe(true);
   });
 
   it('should keep other items out of the settings section', () => {

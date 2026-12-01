@@ -57,7 +57,7 @@ export const AppNavigationDrawer = ({
 
   // The main navigation is the home page on mobile, not a drawer.
   if (isMobile && !isSettingsDrawer) {
-    return null;
+    return <IsSettingsOpenedFromNavigationMenuResetEffect />;
   }
 
   const shouldPinTabsToBottom = isCustomizableSidebarEnabled && !isMobile;

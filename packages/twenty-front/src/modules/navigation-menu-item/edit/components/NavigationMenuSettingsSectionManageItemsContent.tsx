@@ -12,7 +12,7 @@ import { normalizeSearchText } from 'twenty-ui/utilities';
 
 import { billingState } from '@/client-config/states/billingState';
 import { NATIVE_PAGE_NAVIGATION_MENU_ITEM_CONFIGS } from '@/navigation-menu-item/display/native-page/constants/NativePageNavigationMenuItemConfigs';
-import { hasNativePagePermission } from '@/navigation-menu-item/display/native-page/utils/hasNativePagePermission';
+import { isNativePageAvailable } from '@/navigation-menu-item/display/native-page/utils/isNativePageAvailable';
 import { useNavigationMenuItemEditController } from '@/navigation-menu-item/edit/hooks/useNavigationMenuItemEditController';
 import { useNavigationMenuItemMoveRemove } from '@/navigation-menu-item/edit/hooks/useNavigationMenuItemMoveRemove';
 import { permissionFlagMapSelector } from '@/settings/roles/states/permissionFlagMapSelector';
@@ -46,10 +46,12 @@ export const NavigationMenuSettingsSectionManageItemsContent = ({
   );
   const normalizedSearch = normalizeSearchText(search.trim());
 
-  const settingsPages = SETTINGS_NATIVE_PAGE_KEYS.filter(
-    (nativePageKey) =>
-      (nativePageKey !== 'settingsBilling' || isBillingEnabled) &&
-      hasNativePagePermission({ item: { nativePageKey }, permissionFlagMap }),
+  const settingsPages = SETTINGS_NATIVE_PAGE_KEYS.filter((nativePageKey) =>
+    isNativePageAvailable({
+      item: { nativePageKey },
+      permissionFlagMap,
+      isBillingEnabled,
+    }),
   )
     .map((nativePageKey) => {
       const { label, Icon } =

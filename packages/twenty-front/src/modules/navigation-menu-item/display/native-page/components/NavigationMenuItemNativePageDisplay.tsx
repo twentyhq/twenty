@@ -45,7 +45,7 @@ export const NavigationMenuItemNativePageDisplay = ({
       return editModeProps?.onEditModeClick;
     }
 
-    if (isDefined(settingsPagePath)) {
+    if (isDefined(settingsPagePath) && !isDragging) {
       return () => openSettingsPageFromNavigationMenu(settingsPagePath);
     }
 

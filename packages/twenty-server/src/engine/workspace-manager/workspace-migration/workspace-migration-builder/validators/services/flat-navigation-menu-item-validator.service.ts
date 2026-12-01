@@ -26,7 +26,7 @@ const NAVIGATION_MENU_ITEM_MAX_DEPTH =
 
 @Injectable()
 export class FlatNavigationMenuItemValidatorService {
-  private getTypeChangeValidationErrors({
+  private getHierarchyChangeValidationErrors({
     toFlatNavigationMenuItem,
     isParentUpdated,
     flatNavigationMenuItemMaps,
@@ -360,12 +360,17 @@ export class FlatNavigationMenuItemValidatorService {
     const parentUniversalIdentifierUpdate =
       flatEntityUpdate.parentUniversalIdentifier;
 
-    if (
+    const isTypeUpdated =
       isDefined(flatEntityUpdate.type) &&
-      flatEntityUpdate.type !== fromFlatNavigationMenuItem.type
-    ) {
+      flatEntityUpdate.type !== fromFlatNavigationMenuItem.type;
+    const isNativePageKeyUpdated =
+      isDefined(flatEntityUpdate.nativePageKey) &&
+      flatEntityUpdate.nativePageKey !==
+        fromFlatNavigationMenuItem.nativePageKey;
+
+    if (isTypeUpdated || isNativePageKeyUpdated) {
       validationResult.errors.push(
-        ...this.getTypeChangeValidationErrors({
+        ...this.getHierarchyChangeValidationErrors({
           toFlatNavigationMenuItem,
           isParentUpdated: isDefined(parentUniversalIdentifierUpdate),
           flatNavigationMenuItemMaps: optimisticFlatNavigationMenuItemMaps,

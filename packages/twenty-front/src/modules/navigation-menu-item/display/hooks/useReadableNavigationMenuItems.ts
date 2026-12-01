@@ -1,6 +1,7 @@
 import { type NavigationMenuItem } from '~/generated-metadata/graphql';
 import { isDefined } from 'twenty-shared/utils';
 
+import { billingState } from '@/client-config/states/billingState';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { isNavigationMenuItemFolder } from '@/navigation-menu-item/common/utils/isNavigationMenuItemFolder';
 import { isNavigationMenuItemReadable } from '@/navigation-menu-item/common/utils/isNavigationMenuItemReadable';
@@ -26,11 +27,14 @@ export const useReadableNavigationMenuItems = ({
   const views = useAtomStateValue(viewsSelector);
   const { objectPermissionsByObjectMetadataId } = useObjectPermissions();
   const permissionFlagMap = useAtomStateValue(permissionFlagMapSelector);
+  const isBillingEnabled =
+    useAtomStateValue(billingState)?.isBillingEnabled ?? false;
 
   const isItemReadable = (item: NavigationMenuItem) =>
     isNavigationMenuItemReadable({
       item,
       permissionFlagMap,
+      isBillingEnabled,
       objectMetadataItems,
       views,
       objectPermissionsByObjectMetadataId,

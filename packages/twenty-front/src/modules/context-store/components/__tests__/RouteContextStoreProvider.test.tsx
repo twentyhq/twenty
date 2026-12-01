@@ -7,8 +7,10 @@ import { type ReactNode } from 'react';
 import { MemoryRouter, Outlet, useRoutes } from 'react-router-dom';
 import { AppPath, SettingsPath } from 'twenty-shared/types';
 
+let mockIsSettingsDrawer = true;
+
 jest.mock('@/navigation/hooks/useIsSettingsDrawer', () => ({
-  useIsSettingsDrawer: () => true,
+  useIsSettingsDrawer: () => mockIsSettingsDrawer,
 }));
 
 jest.mock('@/navigation/hooks/useLastVisitedView', () => ({
@@ -211,6 +213,10 @@ const renderAt = (initialEntry: string, children: ReactNode) =>
   );
 
 describe('RouteContextStoreProvider', () => {
+  afterEach(() => {
+    mockIsSettingsDrawer = true;
+  });
+
   it('accepts a query-param view owned by the route object', () => {
     renderAt('/objects/companies?viewId=company-view', <MainSurfaceRoutes />);
 
@@ -313,6 +319,19 @@ describe('RouteContextStoreProvider', () => {
     expect(screen.getByTestId('route-context-store')).toHaveAttribute(
       'data-object-metadata-id',
       'company-object',
+    );
+  });
+
+  it('drops the object on settings pages shown in the main sidebar', () => {
+    mockIsSettingsDrawer = false;
+
+    renderAt(
+      '/settings/objects/companies/new-field/select',
+      <MainSurfaceRoutes />,
+    );
+
+    expect(screen.getByTestId('route-context-store')).not.toHaveAttribute(
+      'data-object-metadata-id',
     );
   });
 

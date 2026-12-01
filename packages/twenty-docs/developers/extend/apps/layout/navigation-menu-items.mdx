@@ -3,7 +3,7 @@ title: Navigation Menu Items
 description: Add custom entries to the workspace sidebar — links to saved views or external URLs.
 ---
 
-import { PageBanner } from "/snippets/page-banner.mdx"
+import { PageBanner } from '/snippets/page-banner.mdx';
 
 ## Overview
 
@@ -42,7 +42,7 @@ export default defineNavigationMenuItem({
 
 - `position` controls ordering in the sidebar.
 - A `NATIVE_PAGE` item is hidden from members who lack the page's permission (Workflows for `'workflows'`, AI for `'agents'`).
-- Settings page keys (`'settingsGeneral'`, `'settingsDataModel'`, `'settingsMembers'`, and so on) open a settings page. The built-in Settings section only accepts these items, and each one is hidden from members who lack that settings page's permission.
+- Settings page keys (`'settingsGeneral'`, `'settingsDataModel'`, `'settingsMembers'`, and so on) open a settings page. The built-in Settings section only accepts these items. A settings page that requires a permission (General, Members, Data model, and so on) is hidden from members who lack it; Profile and Experience are visible to everyone.
 - The enum also contains `NavigationMenuItemType.RECORD`, used internally for user-created record favorites, `NavigationMenuItemType.AGENT_CHAT_CHANNEL`, used for chat channels pinned to favorites, and `NavigationMenuItemType.WORKFLOW` and `NavigationMenuItemType.AGENT`, used for workflows and agents pinned to the sidebar. None of them is usable from an app manifest (there is no field to reference a record, a channel, a workflow or an agent).
 - `icon` and `color` are optional and customize how the entry looks.
 - `parentUniversalIdentifier` is also available on any item to nest it inside a `FOLDER`-type parent. The previous name, `folderUniversalIdentifier`, is deprecated but still accepted.
