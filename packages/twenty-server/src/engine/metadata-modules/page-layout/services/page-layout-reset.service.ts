@@ -5,6 +5,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
+import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { splitEntitiesByResetStrategy } from 'src/engine/metadata-modules/flat-entity/utils/split-entities-by-reset-strategy.util';
 import { type FlatPageLayoutTab } from 'src/engine/metadata-modules/flat-page-layout-tab/types/flat-page-layout-tab.type';
@@ -14,6 +15,8 @@ import { type FlatPageLayout } from 'src/engine/metadata-modules/flat-page-layou
 import { reconstructFlatPageLayoutWithTabsAndWidgets } from 'src/engine/metadata-modules/flat-page-layout/utils/reconstruct-flat-page-layout-with-tabs-and-widgets.util';
 import { type FlatViewFieldGroup } from 'src/engine/metadata-modules/flat-view-field-group/types/flat-view-field-group.type';
 import { type FlatViewField } from 'src/engine/metadata-modules/flat-view-field/types/flat-view-field.type';
+import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-view.type';
+import { findFlatViewVisibleToCaller } from 'src/engine/metadata-modules/flat-view/utils/find-flat-view-visible-to-caller.util';
 import { type PageLayoutTabDTO } from 'src/engine/metadata-modules/page-layout-tab/dtos/page-layout-tab.dto';
 import {
   PageLayoutTabException,
@@ -68,6 +71,7 @@ export class PageLayoutResetService {
       flatPageLayoutWidgetMaps,
       flatViewFieldGroupMaps,
       flatViewFieldMaps,
+      flatViewMaps,
     } =
       await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
@@ -76,6 +80,7 @@ export class PageLayoutResetService {
             'flatPageLayoutWidgetMaps',
             'flatViewFieldGroupMaps',
             'flatViewFieldMaps',
+            'flatViewMaps',
           ],
         },
       );
@@ -149,6 +154,7 @@ export class PageLayoutResetService {
           viewId,
           flatViewFieldGroupMaps,
           flatViewFieldMaps,
+          flatViewMaps,
           workspaceCustomApplicationUniversalIdentifier:
             workspaceCustomFlatApplication.universalIdentifier,
           now,
@@ -228,6 +234,7 @@ export class PageLayoutResetService {
       flatPageLayoutWidgetMaps,
       flatViewFieldGroupMaps,
       flatViewFieldMaps,
+      flatViewMaps,
     } =
       await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
@@ -237,6 +244,7 @@ export class PageLayoutResetService {
             'flatPageLayoutWidgetMaps',
             'flatViewFieldGroupMaps',
             'flatViewFieldMaps',
+            'flatViewMaps',
           ],
         },
       );
@@ -299,6 +307,7 @@ export class PageLayoutResetService {
       flatPageLayoutWidgetMaps,
       flatViewFieldGroupMaps,
       flatViewFieldMaps,
+      flatViewMaps,
       workspaceCustomApplicationUniversalIdentifier:
         workspaceCustomFlatApplication.universalIdentifier,
       now,
@@ -383,6 +392,7 @@ export class PageLayoutResetService {
       flatPageLayoutWidgetMaps,
       flatViewFieldGroupMaps,
       flatViewFieldMaps,
+      flatViewMaps,
     } =
       await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
@@ -393,6 +403,7 @@ export class PageLayoutResetService {
             'flatPageLayoutWidgetMaps',
             'flatViewFieldGroupMaps',
             'flatViewFieldMaps',
+            'flatViewMaps',
           ],
         },
       );
@@ -473,6 +484,7 @@ export class PageLayoutResetService {
         flatPageLayoutWidgetMaps,
         flatViewFieldGroupMaps,
         flatViewFieldMaps,
+        flatViewMaps,
         workspaceCustomApplicationUniversalIdentifier:
           workspaceCustomFlatApplication.universalIdentifier,
         now,
@@ -584,6 +596,7 @@ export class PageLayoutResetService {
     flatPageLayoutWidgetMaps,
     flatViewFieldGroupMaps,
     flatViewFieldMaps,
+    flatViewMaps,
     workspaceCustomApplicationUniversalIdentifier,
     now,
   }: {
@@ -597,6 +610,7 @@ export class PageLayoutResetService {
     flatViewFieldMaps: {
       byUniversalIdentifier: Record<string, FlatViewField | undefined>;
     };
+    flatViewMaps: FlatEntityMaps<FlatView>;
     workspaceCustomApplicationUniversalIdentifier: string;
     now: string;
   }): {
@@ -655,6 +669,7 @@ export class PageLayoutResetService {
         viewId,
         flatViewFieldGroupMaps,
         flatViewFieldMaps,
+        flatViewMaps,
         workspaceCustomApplicationUniversalIdentifier,
         now,
       });
@@ -734,6 +749,7 @@ export class PageLayoutResetService {
     viewId,
     flatViewFieldGroupMaps,
     flatViewFieldMaps,
+    flatViewMaps,
     workspaceCustomApplicationUniversalIdentifier,
     now,
   }: {
@@ -744,6 +760,7 @@ export class PageLayoutResetService {
     flatViewFieldMaps: {
       byUniversalIdentifier: Record<string, FlatViewField | undefined>;
     };
+    flatViewMaps: FlatEntityMaps<FlatView>;
     workspaceCustomApplicationUniversalIdentifier: string;
     now: string;
   }): {
@@ -752,6 +769,15 @@ export class PageLayoutResetService {
     viewFieldsToUpdate: FlatViewField[];
     viewFieldsToDelete: FlatViewField[];
   } {
+    if (!isDefined(findFlatViewVisibleToCaller({ viewId, flatViewMaps }))) {
+      return {
+        viewFieldGroupsToUpdate: [],
+        viewFieldGroupsToDelete: [],
+        viewFieldsToUpdate: [],
+        viewFieldsToDelete: [],
+      };
+    }
+
     const existingGroups = Object.values(
       flatViewFieldGroupMaps.byUniversalIdentifier,
     )
