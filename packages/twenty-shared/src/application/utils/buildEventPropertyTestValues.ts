@@ -30,10 +30,13 @@ const buildTestNumber = ({
   return roundedUp <= highest ? roundedUp : Math.floor(clamped);
 };
 
-const isAcceptedValue = (
-  propertySchema: InputJsonSchema,
-  value: unknown,
-): boolean =>
+const isAcceptedValue = ({
+  propertySchema,
+  value,
+}: {
+  propertySchema: InputJsonSchema;
+  value: unknown;
+}): boolean =>
   getEventPropertyValuesErrors({
     eventName: 'test',
     schema: { properties: { value: propertySchema } },
@@ -44,7 +47,7 @@ const buildTestValue = (propertySchema: InputJsonSchema): unknown => {
   if (isNonEmptyArray(propertySchema.enum)) {
     return (
       propertySchema.enum.find((allowedValue) =>
-        isAcceptedValue(propertySchema, allowedValue),
+        isAcceptedValue({ propertySchema, value: allowedValue }),
       ) ?? propertySchema.enum[0]
     );
   }
