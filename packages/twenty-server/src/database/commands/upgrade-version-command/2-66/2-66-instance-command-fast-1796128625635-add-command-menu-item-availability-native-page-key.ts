@@ -52,9 +52,8 @@ const SYNC_FUNCTION = `
   DECLARE
     "previousOverrides" jsonb := CASE WHEN TG_OP = 'UPDATE' THEN OLD."overrides" END;
   BEGIN
-    IF TG_OP = 'UPDATE'
-      AND NEW."availabilityObjectMetadataId" IS NOT NULL
-      AND NEW."availabilityObjectMetadataId" IS DISTINCT FROM OLD."availabilityObjectMetadataId" THEN
+    IF NEW."availabilityObjectMetadataId" IS NOT NULL
+      AND (TG_OP = 'INSERT' OR NEW."availabilityObjectMetadataId" IS DISTINCT FROM OLD."availabilityObjectMetadataId") THEN
       NEW."availabilityNativePageKey" := NULL;
     ELSIF TG_OP = 'UPDATE'
       AND NEW."availabilityNativePageKey" IS DISTINCT FROM OLD."availabilityNativePageKey" THEN
