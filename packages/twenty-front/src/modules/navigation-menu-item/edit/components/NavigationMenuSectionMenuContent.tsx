@@ -12,7 +12,6 @@ import {
 import { useIcons } from 'twenty-ui/icon/provider';
 import { isDefined } from 'twenty-shared/utils';
 
-import { NAVIGATION_MENU_SECTION_VISIBLE_ITEM_LIMIT_OPTIONS } from '@/navigation-menu-item/common/constants/NavigationMenuSectionVisibleItemLimitOptions';
 import { NAVIGATION_MENU_TAB_ICON_DEFAULT } from '@/navigation-menu-item/common/constants/NavigationMenuTabIconDefault';
 import { canMoveBuiltInSectionToContainer } from '@/navigation-menu-item/common/utils/canMoveBuiltInSectionToContainer';
 import { isNavigationMenuItemBuiltInSection } from '@/navigation-menu-item/common/utils/isNavigationMenuItemBuiltInSection';
@@ -21,8 +20,8 @@ import { useNavigationMenuItemsData } from '@/navigation-menu-item/display/hooks
 import { useWorkspaceNavigationMenuContainers } from '@/navigation-menu-item/display/hooks/useWorkspaceNavigationMenuContainers';
 import { NavigationMenuItemContainerNameEditor } from '@/navigation-menu-item/edit/components/NavigationMenuItemContainerNameEditor';
 import { NavigationMenuItemSelectableItem } from '@/navigation-menu-item/edit/components/NavigationMenuItemSelectableItem';
+import { NavigationMenuSectionVisibleItemLimitEditor } from '@/navigation-menu-item/edit/components/NavigationMenuSectionVisibleItemLimitEditor';
 import { useNavigationMenuContainerReorderOptions } from '@/navigation-menu-item/edit/hooks/useNavigationMenuContainerReorderOptions';
-import { useNavigationMenuItemEditController } from '@/navigation-menu-item/edit/hooks/useNavigationMenuItemEditController';
 import { useNavigationMenuItemMoveRemove } from '@/navigation-menu-item/edit/hooks/useNavigationMenuItemMoveRemove';
 import { type NavigationMenuItemOption } from '@/navigation-menu-item/edit/types/NavigationMenuItemOption';
 import { type NavigationMenuItem } from '~/generated-metadata/graphql';
@@ -53,7 +52,6 @@ export const NavigationMenuSectionMenuContent = ({
   const { goToPage } = useDropdownPage();
   const { workspaceNavigationMenuItems } = useNavigationMenuItemsData();
   const { remove, moveToFolder } = useNavigationMenuItemMoveRemove('workspace');
-  const { updateItem } = useNavigationMenuItemEditController('workspace');
   const tabs = useWorkspaceNavigationMenuContainers({
     type: NavigationMenuItemType.TAB,
     containerId: null,
@@ -74,11 +72,6 @@ export const NavigationMenuSectionMenuContent = ({
     isDefined(limit)
       ? plural(limit, { one: '# item', other: '# items' })
       : t`All items`;
-
-  const setVisibleItemLimit = (limit: number | null) => {
-    void updateItem(section.id, { visibleItemLimit: limit });
-    onClose();
-  };
 
   const canMoveTo = (containerId: string | null) =>
     containerId !== currentContainerId &&
@@ -185,20 +178,11 @@ export const NavigationMenuSectionMenuContent = ({
       {isVisibleItemLimitEditable && (
         <Dropdown.Page id="visible-item-limit">
           <Dropdown.Back>{t`Show`}</Dropdown.Back>
-          <Dropdown.Section scrollable>
-            {[...NAVIGATION_MENU_SECTION_VISIBLE_ITEM_LIMIT_OPTIONS, null].map(
-              (visibleItemLimitOption) => (
-                <Dropdown.OptionItem
-                  key={visibleItemLimitOption ?? 'all'}
-                  selected={visibleItemLimitOption === visibleItemLimit}
-                  indicator="check"
-                  onSelect={() => setVisibleItemLimit(visibleItemLimitOption)}
-                >
-                  {getVisibleItemLimitLabel(visibleItemLimitOption)}
-                </Dropdown.OptionItem>
-              ),
-            )}
-          </Dropdown.Section>
+          <NavigationMenuSectionVisibleItemLimitEditor
+            sectionId={section.id}
+            visibleItemLimit={visibleItemLimit}
+            onSubmit={onClose}
+          />
         </Dropdown.Page>
       )}
       <Dropdown.Page id="tabs">
