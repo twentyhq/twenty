@@ -4,6 +4,13 @@ import { AGENT_MESSAGE_ROLE } from '@/ai-chat/messages/constants/AgentMessageRol
 
 type GroupableAiChatMessage = Pick<ExtendedUIMessage, 'role' | 'metadata'>;
 
+const getSenderKey = ({ metadata }: GroupableAiChatMessage) =>
+  [
+    metadata?.senderWorkspaceMemberId ?? null,
+    metadata?.senderApplicationId ?? null,
+    metadata?.agentId ?? null,
+  ].join('|');
+
 export const areAiChatMessagesGrouped = ({
   previousMessage,
   message,
@@ -11,9 +18,7 @@ export const areAiChatMessagesGrouped = ({
   previousMessage: GroupableAiChatMessage;
   message: GroupableAiChatMessage;
 }): boolean =>
-  previousMessage.role === AGENT_MESSAGE_ROLE.USER &&
-  message.role === AGENT_MESSAGE_ROLE.USER &&
-  previousMessage.metadata?.senderWorkspaceMemberId ===
-    message.metadata?.senderWorkspaceMemberId &&
-  previousMessage.metadata?.senderApplicationId ===
-    message.metadata?.senderApplicationId;
+  previousMessage.role === message.role &&
+  (message.role === AGENT_MESSAGE_ROLE.USER ||
+    message.role === AGENT_MESSAGE_ROLE.ASSISTANT) &&
+  getSenderKey(previousMessage) === getSenderKey(message);

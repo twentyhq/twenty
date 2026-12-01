@@ -2,12 +2,16 @@ import { styled } from '@linaria/react';
 import { Collapsible } from 'twenty-ui/primitives/layout';
 import { themeCssVariables } from 'twenty-ui/theme';
 
+import { ThinkingStepsChevron } from '@/ai-chat/thinking-steps/components/ThinkingStepsChevron';
 import { ThinkingStepsStatus } from '@/ai-chat/thinking-steps/components/ThinkingStepsStatus';
 import { type RenderAiChatAuthorHeader } from '@/ai-chat/thinking-steps/types/RenderAiChatAuthorHeader';
+import { CHAT_MESSAGE_HEADER_HEIGHT } from '@/chat/constants/ChatMessageHeaderHeight';
 
 const StyledHeaderTrigger = styled.div`
   border-radius: ${themeCssVariables.border.radius.sm};
   cursor: pointer;
+  display: flex;
+  gap: ${themeCssVariables.spacing[1]};
   width: fit-content;
 
   &:focus-visible {
@@ -16,11 +20,18 @@ const StyledHeaderTrigger = styled.div`
   }
 `;
 
+const StyledChevronSlot = styled.span`
+  align-items: center;
+  display: flex;
+  height: ${CHAT_MESSAGE_HEADER_HEIGHT};
+`;
+
 type ThinkingStepsHeaderTriggerProps = {
   renderAuthorHeader: RenderAiChatAuthorHeader;
   isWorking: boolean;
   workingLabelKey: string;
   workingLabel: string;
+  hasChevron: boolean;
 };
 
 export const ThinkingStepsHeaderTrigger = ({
@@ -28,13 +39,22 @@ export const ThinkingStepsHeaderTrigger = ({
   isWorking,
   workingLabelKey,
   workingLabel,
+  hasChevron,
 }: ThinkingStepsHeaderTriggerProps) => (
-  <Collapsible.Trigger nativeButton={false} render={<StyledHeaderTrigger />}>
+  <Collapsible.Trigger
+    nativeButton={false}
+    render={<StyledHeaderTrigger data-thinking-steps-trigger />}
+  >
     {renderAuthorHeader({
       isWorking,
       status: isWorking ? (
         <ThinkingStepsStatus labelKey={workingLabelKey} label={workingLabel} />
       ) : undefined,
     })}
+    {hasChevron && (
+      <StyledChevronSlot>
+        <ThinkingStepsChevron isShownOnHover />
+      </StyledChevronSlot>
+    )}
   </Collapsible.Trigger>
 );
