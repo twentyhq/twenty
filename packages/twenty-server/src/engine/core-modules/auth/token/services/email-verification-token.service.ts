@@ -30,15 +30,7 @@ export class EmailVerificationTokenService {
     private readonly twentyConfigService: TwentyConfigService,
   ) {}
 
-  async generateToken({
-    userId,
-    email,
-    impersonatorUserWorkspaceId,
-  }: {
-    userId: string;
-    email: string;
-    impersonatorUserWorkspaceId?: string;
-  }): Promise<AuthToken> {
+  async generateToken(userId: string, email: string): Promise<AuthToken> {
     const expiresIn = this.twentyConfigService.get(
       'EMAIL_VERIFICATION_TOKEN_EXPIRES_IN',
     );
@@ -55,7 +47,7 @@ export class EmailVerificationTokenService {
       expiresAt,
       type: AppTokenType.EmailVerificationToken,
       value: hashedToken,
-      context: { email, impersonatorUserWorkspaceId },
+      context: { email },
     });
 
     await this.appTokenRepository.save(verificationToken);

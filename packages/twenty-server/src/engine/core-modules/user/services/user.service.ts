@@ -522,11 +522,9 @@ export class UserService {
   async updateEmailFromVerificationToken({
     userId,
     email,
-    impersonatorUserWorkspaceId,
   }: {
     userId: string;
     email: string;
-    impersonatorUserWorkspaceId?: string;
   }) {
     const user = await this.findUserByIdOrThrow(userId);
     const previousEmail = user.email;
@@ -554,7 +552,6 @@ export class UserService {
         action: 'email_changed',
         previousEmail,
         newEmail: email,
-        impersonatorUserWorkspaceId,
       });
     }
 
@@ -566,13 +563,11 @@ export class UserService {
     workspace,
     newEmail,
     verifyEmailRedirectPath,
-    impersonatorUserWorkspaceId,
   }: {
     user: AuthContextUser;
     workspace: WorkspaceEntity;
     newEmail: string;
     verifyEmailRedirectPath?: string;
-    impersonatorUserWorkspaceId?: string;
   }): Promise<void> {
     const normalizedEmail = newEmail.trim().toLowerCase();
 
@@ -615,7 +610,6 @@ export class UserService {
       await this.updateEmailFromVerificationToken({
         userId: user.id,
         email: normalizedEmail,
-        impersonatorUserWorkspaceId,
       });
 
       return;
@@ -657,7 +651,6 @@ export class UserService {
       locale: user.locale || SOURCE_LOCALE,
       verifyEmailRedirectPath,
       verificationTrigger: EmailVerificationTrigger.EMAIL_UPDATE,
-      impersonatorUserWorkspaceId,
     });
 
     this.emitUserEmailChangedEvent({
@@ -666,7 +659,6 @@ export class UserService {
       action: 'email_change_requested',
       previousEmail: user.email,
       newEmail: normalizedEmail,
-      impersonatorUserWorkspaceId,
     });
   }
 

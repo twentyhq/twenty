@@ -186,10 +186,6 @@ export const LOG_CONSOLE_SOURCES: LogConsoleSource[] = [
         label: msg`App registration ID`,
         getId: (entry) => entry.properties?.applicationRegistrationId,
       },
-      {
-        label: msg`Impersonator user workspace ID`,
-        getId: (entry) => entry.properties?.impersonatorUserWorkspaceId,
-      },
     ],
     getSeverity: (entry) => getLogConsoleSecurityEvent(entry)?.severity,
     getDetailTitle: (entry) => {

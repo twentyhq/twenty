@@ -10,7 +10,6 @@ export const userEmailChangedSchema = z.strictObject({
     action: z.enum(['email_change_requested', 'email_changed']),
     previousEmail: z.string(),
     newEmail: z.string(),
-    impersonatorUserWorkspaceId: z.string().optional(),
   }),
 });
 

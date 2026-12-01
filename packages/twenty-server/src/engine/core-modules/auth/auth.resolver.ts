@@ -378,8 +378,6 @@ export class AuthResolver {
       await this.userService.updateEmailFromVerificationToken({
         userId: appToken.user.id,
         email: appToken.context.email,
-        impersonatorUserWorkspaceId:
-          appToken.context.impersonatorUserWorkspaceId,
       });
     }
 
@@ -427,8 +425,6 @@ export class AuthResolver {
       await this.userService.updateEmailFromVerificationToken({
         userId: appToken.user.id,
         email: appToken.context.email,
-        impersonatorUserWorkspaceId:
-          appToken.context.impersonatorUserWorkspaceId,
       });
     }
 

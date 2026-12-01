@@ -126,18 +126,17 @@ describe('Impersonation - account operations (integration)', () => {
       });
     });
 
-    it('should change the impersonated user email', async () => {
-      const newEmail = `server-impersonated-${randomUUID()}@example.com`;
+    it('should refuse to change the impersonated user email', async () => {
+      const originalEmail = (await findUser(userId)).email;
 
-      const { data, errors } = await updateUserEmail({
-        input: { newEmail },
+      const { errors } = await updateUserEmail({
+        input: { newEmail: `impersonator-chosen-${randomUUID()}@example.com` },
         token: impersonationAccessToken,
-        expectToFail: false,
+        expectToFail: true,
       });
 
-      expect(errors).toBeUndefined();
-      expect(data.updateUserEmail).toBe(true);
-      expect((await findUser(userId)).email).toBe(newEmail);
+      expectRefusedByAccessPolicy(errors);
+      expect((await findUser(userId)).email).toBe(originalEmail);
     });
 
     it('should delete the impersonated user', async () => {

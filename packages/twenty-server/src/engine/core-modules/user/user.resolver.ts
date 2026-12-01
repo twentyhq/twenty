@@ -782,7 +782,7 @@ export class UserResolver {
       authPrincipals: {
         userSession: {
           standard: true,
-          impersonated: { server: true, workspace: false },
+          impersonated: false,
           playground: false,
           workspaceAgnostic: false,
         },
@@ -798,8 +798,6 @@ export class UserResolver {
     @Args() { newEmail, verifyEmailRedirectPath }: UpdateUserEmailInput,
     @AuthUser() user: AuthContextUser,
     @AuthWorkspace() workspace: WorkspaceEntity,
-    @AuthImpersonationContext()
-    impersonationContext: RawAuthContext['impersonationContext'],
   ) {
     const editableFields = workspace.editableProfileFields || [];
 
@@ -815,8 +813,6 @@ export class UserResolver {
       workspace,
       newEmail,
       verifyEmailRedirectPath,
-      impersonatorUserWorkspaceId:
-        impersonationContext?.impersonatorUserWorkspaceId,
     });
 
     return true;
