@@ -1,18 +1,20 @@
-import { OpenRecordIn } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { useResolveOpenRecordIn } from '@/object-record/record-index/hooks/useResolveOpenRecordIn';
+import { isRecordOpenedInSplitView } from '@/object-record/record-split-view/utils/isRecordOpenedInSplitView';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 
 export const useIsRecordOpenedInSplitView = (
   objectNameSingular: string | undefined,
 ) => {
-  const isInSidePanel = useWorkspaceSurface().type === 'side-panel';
+  const workspaceSurface = useWorkspaceSurface();
   const openRecordIn = useResolveOpenRecordIn(objectNameSingular ?? '');
 
   return (
     isDefined(objectNameSingular) &&
-    !isInSidePanel &&
-    openRecordIn === OpenRecordIn.SPLIT_VIEW
+    isRecordOpenedInSplitView({
+      openRecordIn,
+      workspaceSurfaceType: workspaceSurface.type,
+    })
   );
 };
