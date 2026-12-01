@@ -13,7 +13,12 @@ import { PageLayoutWidgetViewToolService } from 'src/engine/metadata-modules/pag
 import { type PageLayoutWidgetToolOutput } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-widget-tool-output.type';
 import { type PageLayoutWidgetViewToolContext } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-widget-view-tool-context.type';
 import { buildPageLayoutWidgetToolOutput } from 'src/engine/metadata-modules/page-layout/tools/utils/build-page-layout-widget-tool-output.util';
+import { computeWidgetViewFiltersUpsert } from 'src/engine/metadata-modules/page-layout/tools/utils/compute-widget-view-filters-upsert.util';
 import { computeWidgetViewSettingsUpdate } from 'src/engine/metadata-modules/page-layout/tools/utils/compute-widget-view-settings-update.util';
+import {
+  ViewException,
+  ViewExceptionCode,
+} from 'src/engine/metadata-modules/view/exceptions/view.exception';
 import { ViewWidgetUpsertService } from 'src/engine/metadata-modules/view/services/view-widget-upsert.service';
 
 const buildUpdatedMessage = ({
@@ -58,7 +63,7 @@ export class UpdatePageLayoutWidgetViewTool extends BaseTool<
     ToolOutput<PageLayoutWidgetToolOutput>
   > {
     const { workspaceId } = context;
-    const { widgetId, ...settingsInput } = input;
+    const { widgetId, filters, filterGroups, ...settingsInput } = input;
 
     const widgetContext =
       await this.pageLayoutWidgetViewToolService.loadContextOrThrow({
@@ -75,7 +80,7 @@ export class UpdatePageLayoutWidgetViewTool extends BaseTool<
       (value) => !isUndefined(value),
     );
 
-    if (!hasSettingsInput) {
+    if (!hasSettingsInput && [filters, filterGroups].every(isUndefined)) {
       return {
         success: true,
         message: 'No changes requested',
@@ -83,15 +88,28 @@ export class UpdatePageLayoutWidgetViewTool extends BaseTool<
       };
     }
 
-    const { flatFieldMetadataMaps } = widgetContext.flatEntityMaps;
+    if (isDefined(filterGroups) && !isDefined(filters)) {
+      throw new ViewException(
+        'filterGroups is only read together with filters. Send the complete filters list from get_page_layout_widget with it.',
+        ViewExceptionCode.INVALID_VIEW_DATA,
+      );
+    }
 
-    const viewSettings = computeWidgetViewSettingsUpdate({
-      input: settingsInput,
-      snapshot,
-      flatFieldMetadataMaps,
-    });
+    const { flatFieldMetadataMaps, flatObjectMetadataMaps } =
+      widgetContext.flatEntityMaps;
 
-    if (isEmptyObject(viewSettings)) {
+    const viewSettings = hasSettingsInput
+      ? computeWidgetViewSettingsUpdate({
+          input: settingsInput,
+          snapshot,
+          flatFieldMetadataMaps,
+        })
+      : {};
+
+    if (
+      isEmptyObject(viewSettings) &&
+      [filters, filterGroups].every(isUndefined)
+    ) {
       return {
         success: true,
         message: `Widget "${widgetContext.flatWidget.title}" already has these settings; nothing changed.`,
@@ -99,8 +117,22 @@ export class UpdatePageLayoutWidgetViewTool extends BaseTool<
       };
     }
 
+    const filtersUpsert = isDefined(filters)
+      ? computeWidgetViewFiltersUpsert({
+          filters,
+          filterGroups,
+          snapshot,
+          flatFieldMetadataMaps,
+          flatObjectMetadataMaps,
+        })
+      : undefined;
+
     await this.viewWidgetUpsertService.upsertViewWidget({
-      input: { widgetId, view: viewSettings },
+      input: {
+        widgetId,
+        ...(!isEmptyObject(viewSettings) && { view: viewSettings }),
+        ...(isDefined(filtersUpsert) && filtersUpsert),
+      },
       workspaceId,
     });
 

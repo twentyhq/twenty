@@ -372,6 +372,26 @@ describe('MCP page layout tools (integration)', () => {
     });
   });
 
+  it('should replace the user filters and keep the record scope', async () => {
+    expect(
+      await updateWidgetView({
+        widgetId: relatedRecordsWidgetId,
+        filters: [{ fieldName: 'name', operand: 'CONTAINS', value: 'acme' }],
+      }),
+    ).toMatchObject({
+      view: {
+        isScopedToCurrentRecord: true,
+        filters: [{ fieldName: 'name', operand: 'CONTAINS', value: 'acme' }],
+      },
+    });
+
+    await updateWidgetView({ widgetId: relatedRecordsWidgetId, filters: [] });
+
+    expect(await getWidget(relatedRecordsWidgetId)).toMatchObject({
+      view: { isScopedToCurrentRecord: true, filters: [] },
+    });
+  });
+
   it('should refuse to edit a regular KANBAN view shown by a widget and leave it unchanged', async () => {
     expect(await getWidget(plainKanbanWidgetId)).toMatchObject({
       widget: { id: plainKanbanWidgetId, layout: 'KANBAN' },
@@ -406,5 +426,49 @@ describe('MCP page layout tools (integration)', () => {
       toolArguments: { widgetId: accountOwnerWidgetId, layout: 'TABLE' },
       errorSubstring: 'can only be displayed as',
     });
+  });
+
+  it('should accept view.filters sent back unchanged with their null keys next to a new filter', async () => {
+    await updateWidgetView({
+      widgetId: relatedRecordsWidgetId,
+      filters: [{ fieldName: 'name', operand: 'CONTAINS', value: 'acme' }],
+    });
+
+    const { view } = await getWidget(relatedRecordsWidgetId);
+
+    jestExpectToBeDefined(view);
+    expect(view.filters).toEqual([
+      expect.objectContaining({
+        fieldName: 'name',
+        operand: 'CONTAINS',
+        value: 'acme',
+        subFieldName: null,
+        relationTargetFieldName: null,
+        filterGroupId: null,
+      }),
+    ]);
+
+    await updateWidgetView({
+      widgetId: relatedRecordsWidgetId,
+      filters: [...view.filters, { fieldName: 'amount', operand: 'IS_EMPTY' }],
+    });
+
+    const { view: updatedView } = await getWidget(relatedRecordsWidgetId);
+
+    jestExpectToBeDefined(updatedView);
+    expect(updatedView.isScopedToCurrentRecord).toBe(true);
+    expect(updatedView.filters).toHaveLength(2);
+    expect(updatedView.filters).toEqual(
+      expect.arrayContaining([
+        ...view.filters,
+        expect.objectContaining({
+          fieldName: 'amount',
+          operand: 'IS_EMPTY',
+          value: '',
+        }),
+      ]),
+    );
+
+    await updateWidgetView({ widgetId: relatedRecordsWidgetId, filters: [] });
   });
 });
