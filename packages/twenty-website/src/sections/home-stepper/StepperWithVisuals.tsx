@@ -1,15 +1,14 @@
 'use client';
 
-import { type MessageDescriptor } from '@lingui/core';
 import { styled } from '@linaria/react';
 import { type ComponentType } from 'react';
 
-import { HomeStepper } from '@/sections/home-stepper';
 import { color, EASING, REDUCED_MOTION } from '@/tokens';
 
-export type ProgramStepperStep = {
-  body: MessageDescriptor;
-  heading: MessageDescriptor;
+import { type StepperStep } from './data/stepper.data';
+import { HomeStepper } from './HomeStepper';
+
+export type StepperVisualStep = StepperStep & {
   // progress: how far the reader is through this step (0 to 1), only while
   // the stepper scrolls; visuals may ignore it.
   Visual: ComponentType<{ active: boolean; progress?: number }>;
@@ -39,7 +38,7 @@ const Slide = styled.div`
 `;
 
 // The home stepper's halftone backdrop, taken down to a light grey so the
-// program's panels come forward: the stage turns a pale grey and the dashes,
+// page's panels come forward: the stage turns a pale grey and the dashes,
 // inverted and faint, sit just darker than it.
 const LightBackdrop = styled.div`
   & [data-illustration='stepper-backdrop'] {
@@ -62,13 +61,17 @@ const stepProgress = (
   return localProgress;
 };
 
-type ProgramStepperProps = {
+type StepperWithVisualsProps = {
   anchorId?: string;
-  steps: readonly ProgramStepperStep[];
+  steps: readonly StepperVisualStep[];
 };
 
-// The home's stepper, steps and frame, with a partner program's own visuals.
-export function ProgramStepper({ anchorId, steps }: ProgramStepperProps) {
+// The home's stepper, steps and frame, with another page's own visuals:
+// one per step, in place of the home's Lottie.
+export function StepperWithVisuals({
+  anchorId,
+  steps,
+}: StepperWithVisualsProps) {
   return (
     <LightBackdrop>
       <HomeStepper

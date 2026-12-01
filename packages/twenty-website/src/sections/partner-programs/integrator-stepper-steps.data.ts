@@ -4,7 +4,7 @@ import { ApplyStepVisual } from './integrator-step-visuals/ApplyStepVisual';
 import { CommissionStepVisual } from './integrator-step-visuals/CommissionStepVisual';
 import { PartnerCodeStepVisual } from './integrator-step-visuals/PartnerCodeStepVisual';
 
-import { type ProgramStepperStep } from './ProgramStepper';
+import { type ProgramStepperStep } from './program-stepper-step';
 
 // The home stepper's form: a heading with its accent, one line under it.
 export const INTEGRATOR_STEPPER_STEPS: readonly ProgramStepperStep[] = [

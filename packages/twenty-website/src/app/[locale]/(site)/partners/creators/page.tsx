@@ -15,10 +15,10 @@ import {
   JsonLd,
 } from '@/platform/seo';
 import { AffiliateProgramFaq } from '@/sections/faq';
+import { StepperWithVisuals } from '@/sections/home-stepper';
 import { Menu } from '@/sections/menu';
 import {
   CREATOR_STEPPER_STEPS,
-  ProgramStepper,
   CreatorApplyButton,
   CreatorAudiences,
   CreatorReferralScene,
@@ -74,7 +74,7 @@ export default async function CreatorProgramPage({
           underMenu
         />
         <CreatorAudiences />
-        <ProgramStepper
+        <StepperWithVisuals
           anchorId={HOW_IT_WORKS_ANCHOR_ID}
           steps={CREATOR_STEPPER_STEPS}
         />

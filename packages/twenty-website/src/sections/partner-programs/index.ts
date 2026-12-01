@@ -6,7 +6,6 @@ export { ProgramExplainer } from './ProgramExplainer';
 export { ProgramHero } from './ProgramHero';
 export { CREATOR_HERO_BACKDROP } from './creator-hero-backdrop';
 export { ProgramHeroVisual } from './ProgramHeroVisual';
-export { ProgramStepper } from './ProgramStepper';
 export { INTEGRATOR_HERO_BACKDROP } from './integrator-hero-backdrop';
 export { INTEGRATOR_STEPPER_STEPS } from './integrator-stepper-steps.data';
 export { IntegratorApplyButton } from './IntegratorApplyButton';

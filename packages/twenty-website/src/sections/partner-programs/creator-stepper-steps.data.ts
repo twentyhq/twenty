@@ -5,7 +5,7 @@ import { CreatorLinkStepVisual } from './creator-step-visuals/CreatorLinkStepVis
 import { CreatorPayoutStepVisual } from './creator-step-visuals/CreatorPayoutStepVisual';
 import { CommissionStepVisual } from './integrator-step-visuals/CommissionStepVisual';
 
-import { type ProgramStepperStep } from './ProgramStepper';
+import { type ProgramStepperStep } from './program-stepper-step';
 
 // The home stepper's form: a heading with its accent, one line under it.
 export const CREATOR_STEPPER_STEPS: readonly ProgramStepperStep[] = [

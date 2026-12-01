@@ -15,10 +15,10 @@ import {
   JsonLd,
 } from '@/platform/seo';
 import { BecomePartnerFaq } from '@/sections/faq';
+import { StepperWithVisuals } from '@/sections/home-stepper';
 import { Menu } from '@/sections/menu';
 import {
   INTEGRATOR_STEPPER_STEPS,
-  ProgramStepper,
   IntegratorApplyButton,
   IntegratorEarnings,
   IntegratorLevelCards,
@@ -78,7 +78,7 @@ export default async function IntegratorProgramPage({
         />
         <IntegratorLevelCards levels={PARTNER_LEVELS} />
         <IntegratorEarnings />
-        <ProgramStepper
+        <StepperWithVisuals
           anchorId={HOW_IT_WORKS_ANCHOR_ID}
           steps={INTEGRATOR_STEPPER_STEPS}
         />
