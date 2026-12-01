@@ -85,6 +85,9 @@ export const buildWorkspaceSchemaSection = (
     }
 
     objectNamesWithoutFields.push(removed.objectName);
+    objectNamesWithoutFields.sort((nameA, nameB) =>
+      nameA.localeCompare(nameB, 'en'),
+    );
     section = render();
   }
 
