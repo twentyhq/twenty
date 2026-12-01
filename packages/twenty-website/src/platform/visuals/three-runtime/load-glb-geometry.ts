@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 import { createBoundedFailureCache } from '../engine/bounded-failure-cache';
+import { type GeometryPart } from './read-geometry-parts';
 
 export type LoadGlbGeometryOptions = {
   // Geometry is recentered and scaled so this value is its bounding-sphere
@@ -22,19 +23,6 @@ const FAILURE_CACHE_SIZE = 32;
 // to a 1x1 transparent PNG keeps GLB loads from fetching dead weight.
 const EMPTY_TEXTURE_DATA_URL =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO8B7Q8AAAAASUVORK5CYII=';
-
-// A run of vertices that came from one mesh of the GLB.
-export type GeometryPart = { start: number; count: number };
-
-// The parts of a geometry merged from several meshes; none for one mesh.
-export const readGeometryParts = (
-  geometry: THREE.BufferGeometry,
-): GeometryPart[] => {
-  const parts: unknown = geometry.userData.parts;
-  return Array.isArray(parts) && parts.length > 1
-    ? (parts as GeometryPart[])
-    : [];
-};
 
 const geometryCache = new Map<string, Promise<THREE.BufferGeometry>>();
 const failureCache = createBoundedFailureCache(FAILURE_CACHE_SIZE);

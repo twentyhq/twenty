@@ -5,7 +5,7 @@ import {
   type VisualFrame,
 } from '../engine/create-visual-frame-loop';
 import { createVisualRenderer } from '../three-runtime/create-visual-renderer';
-import { readGeometryParts } from '../three-runtime/load-glb-geometry';
+import { readGeometryParts } from '../three-runtime/read-geometry-parts';
 import { createPartFloat } from '../three-runtime/part-float';
 import { createRenderTarget } from './create-render-target';
 import { HALFTONE_CONSTANTS } from './halftone-constants';
