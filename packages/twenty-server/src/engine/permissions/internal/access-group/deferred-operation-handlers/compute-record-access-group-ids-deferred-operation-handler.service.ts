@@ -44,58 +44,15 @@ export class ComputeRecordAccessGroupIdsDeferredOperationHandlerService implemen
     const lockedAtByStep = new Map<AccessGroupComputePlanStep, number>();
 
     for (const step of steps) {
-      const {
-        objectMetadataId,
-        accessGroupIdChanges,
-        afterRecordId = null,
-        recordIds,
-        fromRelatedObjectMetadataIds,
-        lockedAttemptCount = 0,
-        isComputed,
-      } = step;
-
-      if (isComputed) {
+      if (step.isComputed) {
         continue;
       }
 
-      let stepsToAdd: AccessGroupComputePlanStep[];
-
-      if (isDefined(recordIds)) {
-        await this.waitForLockedRecordsRetryDelay(lockedAtByStep.get(step));
-
-        const { followingRecords, lockedRecordIds } =
-          await this.recordAccessGroupPropagationService.recomputeRecordAccessGroupIdsOfRecordsAndFindFollowingRecords(
-            {
-              workspaceId,
-              objectMetadataId,
-              recordIds,
-              fromRelatedObjectMetadataIds,
-            },
-          );
-
-        stepsToAdd = [
-          ...buildRecordComputePlanSteps(followingRecords),
-          ...this.buildLockedRecordSteps({
-            workspaceId,
-            objectMetadataId,
-            lockedRecordIds,
-            fromRelatedObjectMetadataIds,
-            attemptCount: lockedAttemptCount + 1,
-          }),
-        ];
-      } else {
-        stepsToAdd = this.buildLockedRecordSteps({
-          workspaceId,
-          objectMetadataId,
-          lockedRecordIds: await this.recomputeObjectStep({
-            workspaceId,
-            objectMetadataId,
-            afterRecordId,
-            accessGroupIdChanges,
-          }),
-          attemptCount: 1,
-        });
-      }
+      const stepsToAdd = await this.runStep({
+        workspaceId,
+        step,
+        lockedAt: lockedAtByStep.get(step),
+      });
 
       await this.accessGroupPropagationPlanService.addStepsToInProgressPlan({
         workspaceId,
@@ -115,6 +72,60 @@ export class ComputeRecordAccessGroupIdsDeferredOperationHandlerService implemen
         workspaceId,
       );
     }
+  }
+
+  private async runStep({
+    workspaceId,
+    step: {
+      objectMetadataId,
+      accessGroupIdChanges,
+      afterRecordId = null,
+      recordIds,
+      fromRelatedObjectMetadataIds,
+      lockedAttemptCount = 0,
+    },
+    lockedAt,
+  }: {
+    workspaceId: string;
+    step: AccessGroupComputePlanStep;
+    lockedAt: number | undefined;
+  }): Promise<AccessGroupComputePlanStep[]> {
+    if (!isDefined(recordIds)) {
+      return this.buildLockedRecordSteps({
+        workspaceId,
+        objectMetadataId,
+        lockedRecordIds: await this.recomputeObjectStep({
+          workspaceId,
+          objectMetadataId,
+          afterRecordId,
+          accessGroupIdChanges,
+        }),
+        attemptCount: 1,
+      });
+    }
+
+    await this.waitForLockedRecordsRetryDelay(lockedAt);
+
+    const { followingRecords, lockedRecordIds } =
+      await this.recordAccessGroupPropagationService.recomputeRecordAccessGroupIdsOfRecordsAndFindFollowingRecords(
+        {
+          workspaceId,
+          objectMetadataId,
+          recordIds,
+          fromRelatedObjectMetadataIds,
+        },
+      );
+
+    return [
+      ...buildRecordComputePlanSteps(followingRecords),
+      ...this.buildLockedRecordSteps({
+        workspaceId,
+        objectMetadataId,
+        lockedRecordIds,
+        fromRelatedObjectMetadataIds,
+        attemptCount: lockedAttemptCount + 1,
+      }),
+    ];
   }
 
   private async waitForLockedRecordsRetryDelay(
