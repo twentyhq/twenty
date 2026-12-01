@@ -15,7 +15,7 @@ import { MainNavigationDrawerAddTabButton } from '@/navigation/components/MainNa
 import { MainNavigationDrawerMoreTabsButton } from '@/navigation/components/MainNavigationDrawerMoreTabsButton';
 import { MainNavigationDrawerSidebarTab } from '@/navigation/components/MainNavigationDrawerSidebarTab';
 import { MainNavigationDrawerSortableTab } from '@/navigation/components/MainNavigationDrawerSortableTab';
-import { MainNavigationDrawerTabReorderEffect } from '@/navigation/components/MainNavigationDrawerTabReorderEffect';
+import { MainNavigationDrawerTabReorder } from '@/navigation/components/MainNavigationDrawerTabReorder';
 import { MainNavigationDrawerTab } from '@/navigation/components/MainNavigationDrawerTab';
 import { StyledNavigationDrawerAttentionDot } from '@/navigation/components/StyledNavigationDrawerAttentionDot';
 import { MainNavigationDrawerTabDropTarget } from '@/navigation/components/MainNavigationDrawerTabDropTarget';
@@ -181,7 +181,7 @@ export const MainNavigationDrawerTabSwitcher = ({
       role="group"
       aria-label={t`Navigation modes`}
     >
-      {isCustomizableSidebarEnabled && <MainNavigationDrawerTabReorderEffect />}
+      {isCustomizableSidebarEnabled && <MainNavigationDrawerTabReorder />}
       {isPinnedToBottom && (
         <NodeDimensionEffect
           elementRef={switcherRef}
@@ -272,6 +272,8 @@ export const MainNavigationDrawerTabSwitcher = ({
                 key={tab.id}
                 tabId={tab.id}
                 index={index}
+                isLastInGroup={index === visibleNavigationMenuTabs.length - 1}
+                isInMoreMenu={false}
               >
                 <MainNavigationDrawerTabDropTarget tabId={tab.id}>
                   <MainNavigationDrawerSidebarTab
@@ -297,6 +299,7 @@ export const MainNavigationDrawerTabSwitcher = ({
                 <MainNavigationDrawerMoreTabsButton
                   key="more-tabs"
                   hiddenTabs={hiddenNavigationMenuTabs}
+                  firstHiddenTabIndex={visibleNavigationMenuTabs.length}
                   activeTabId={activeNavigationMenuTab?.id ?? null}
                   isSettingsInMenu={isSettingsTabInMoreMenu}
                   isAddTabInMenu={isAddTabInMoreMenu}

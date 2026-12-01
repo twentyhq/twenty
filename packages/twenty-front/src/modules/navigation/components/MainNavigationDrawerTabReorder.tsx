@@ -9,7 +9,7 @@ const LazyNavigationMenuTabReorderEffect = lazy(() =>
   ),
 );
 
-export const MainNavigationDrawerTabReorderEffect = () => {
+export const MainNavigationDrawerTabReorder = () => {
   const isLayoutCustomizationModeEnabled = useAtomStateValue(
     isLayoutCustomizationModeEnabledState,
   );

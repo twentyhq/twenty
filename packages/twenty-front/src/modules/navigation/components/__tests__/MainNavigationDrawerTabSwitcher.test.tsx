@@ -50,12 +50,9 @@ jest.mock('@/navigation/components/MainNavigationDrawerSortableTab', () => ({
     children,
 }));
 
-jest.mock(
-  '@/navigation/components/MainNavigationDrawerTabReorderEffect',
-  () => ({
-    MainNavigationDrawerTabReorderEffect: () => null,
-  }),
-);
+jest.mock('@/navigation/components/MainNavigationDrawerTabReorder', () => ({
+  MainNavigationDrawerTabReorder: () => null,
+}));
 
 jest.mock('@/navigation/hooks/useCanCustomizeSidebar', () => ({
   useCanCustomizeSidebar: () => mockCanCustomizeSidebar,

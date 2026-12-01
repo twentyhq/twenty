@@ -1,17 +1,32 @@
+import { isDefined } from 'twenty-shared/utils';
+
 import { type NavigationMenuItem } from '~/generated-metadata/graphql';
 
 export const getReorderedNavigationMenuTabPositions = ({
   tabs,
-  fromIndex,
-  toIndex,
+  tabId,
+  beforeTabId,
 }: {
   tabs: Pick<NavigationMenuItem, 'id' | 'position'>[];
-  fromIndex: number;
-  toIndex: number;
+  tabId: string;
+  beforeTabId: string | null;
 }): Map<string, number> => {
-  const reorderedTabs = [...tabs];
-  const [movedTab] = reorderedTabs.splice(fromIndex, 1);
-  reorderedTabs.splice(toIndex, 0, movedTab);
+  const movedTab = tabs.find((tab) => tab.id === tabId);
+
+  if (!isDefined(movedTab) || beforeTabId === tabId) {
+    return new Map();
+  }
+
+  const reorderedTabs = tabs.filter((tab) => tab.id !== tabId);
+  const beforeTabIndex = reorderedTabs.findIndex(
+    (tab) => tab.id === beforeTabId,
+  );
+
+  reorderedTabs.splice(
+    beforeTabIndex === -1 ? reorderedTabs.length : beforeTabIndex,
+    0,
+    movedTab,
+  );
 
   return new Map(
     reorderedTabs.map((tab, index) => [tab.id, tabs[index].position]),

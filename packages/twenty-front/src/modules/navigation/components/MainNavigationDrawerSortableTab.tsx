@@ -12,12 +12,16 @@ const LazyNavigationMenuTabSortable = lazy(() =>
 type MainNavigationDrawerSortableTabProps = {
   tabId: string;
   index: number;
+  isLastInGroup: boolean;
+  isInMoreMenu: boolean;
   children: ReactNode;
 };
 
 export const MainNavigationDrawerSortableTab = ({
   tabId,
   index,
+  isLastInGroup,
+  isInMoreMenu,
   children,
 }: MainNavigationDrawerSortableTabProps) => {
   const isLayoutCustomizationModeEnabled = useAtomStateValue(
@@ -30,7 +34,12 @@ export const MainNavigationDrawerSortableTab = ({
 
   return (
     <Suspense fallback={children}>
-      <LazyNavigationMenuTabSortable tabId={tabId} index={index}>
+      <LazyNavigationMenuTabSortable
+        tabId={tabId}
+        index={index}
+        isLastInGroup={isLastInGroup}
+        isInMoreMenu={isInMoreMenu}
+      >
         {children}
       </LazyNavigationMenuTabSortable>
     </Suspense>

@@ -7,12 +7,28 @@ const tabs = [
 ];
 
 describe('getReorderedNavigationMenuTabPositions', () => {
-  it('moves a tab forward and hands it the slot it lands on', () => {
+  it('moves a tab before another and reuses the existing positions', () => {
     expect(
       getReorderedNavigationMenuTabPositions({
         tabs,
-        fromIndex: 0,
-        toIndex: 2,
+        tabId: 'ops',
+        beforeTabId: 'sales',
+      }),
+    ).toEqual(
+      new Map([
+        ['ops', 2],
+        ['sales', 5],
+        ['support', 9],
+      ]),
+    );
+  });
+
+  it('moves a tab to the end when there is no tab to insert before', () => {
+    expect(
+      getReorderedNavigationMenuTabPositions({
+        tabs,
+        tabId: 'sales',
+        beforeTabId: null,
       }),
     ).toEqual(
       new Map([
@@ -23,19 +39,13 @@ describe('getReorderedNavigationMenuTabPositions', () => {
     );
   });
 
-  it('moves a tab backward', () => {
+  it('changes nothing when a tab is dropped before itself', () => {
     expect(
       getReorderedNavigationMenuTabPositions({
         tabs,
-        fromIndex: 2,
-        toIndex: 0,
+        tabId: 'support',
+        beforeTabId: 'support',
       }),
-    ).toEqual(
-      new Map([
-        ['ops', 2],
-        ['sales', 5],
-        ['support', 9],
-      ]),
-    );
+    ).toEqual(new Map());
   });
 });
