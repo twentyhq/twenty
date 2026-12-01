@@ -131,7 +131,7 @@ describe('ThinkingStepsDisplay', () => {
       ],
     });
 
-    expect(screen.getByRole('button', { name: 'Thinking 2' })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: 'Thinking' })).toHaveAttribute(
       'aria-expanded',
       'false',
     );
@@ -209,7 +209,7 @@ describe('ThinkingStepsDisplay', () => {
     });
 
     expect(
-      screen.getByRole('button', { name: '1 step, 4s' }),
+      screen.getByRole('button', { name: 'Thought for 4s' }),
     ).toBeInTheDocument();
     expect(screen.queryByText('Thinking')).toBeNull();
   });
@@ -235,7 +235,9 @@ describe('ThinkingStepsDisplay', () => {
       workDurationMs: 83_000,
     });
 
-    expect(screen.getByRole('button', { name: '2 steps, 1m 23s' })).toBe(line);
+    expect(screen.getByRole('button', { name: 'Thought for 1m 23s' })).toBe(
+      line,
+    );
     expect(screen.queryByText('Thought')).toBeNull();
   });
 
@@ -266,7 +268,7 @@ describe('ThinkingStepsDisplay', () => {
       ],
     });
 
-    const summaryButton = screen.getByRole('button', { name: /^\d+ steps?/ });
+    const summaryButton = screen.getByRole('button', { name: /2 steps/i });
 
     expect(summaryButton).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByText('Thought')).toBeNull();
@@ -281,7 +283,7 @@ describe('ThinkingStepsDisplay', () => {
     });
 
     expect(
-      screen.getByRole('button', { name: '2 steps, 1m 23s' }),
+      screen.getByRole('button', { name: 'Thought for 1m 23s' }),
     ).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByText(/steps/i)).toBeNull();
   });
@@ -298,7 +300,7 @@ describe('ThinkingStepsDisplay', () => {
       ],
     });
 
-    const summaryButton = screen.getByRole('button', { name: /^\d+ steps?/ });
+    const summaryButton = screen.getByRole('button', { name: /2 steps/i });
 
     await userEvent.click(summaryButton);
 
@@ -319,7 +321,7 @@ describe('ThinkingStepsDisplay', () => {
       parts: [createToolPart()],
     });
 
-    await userEvent.click(screen.getByRole('button', { name: '1 step' }));
+    await userEvent.click(screen.getByRole('button', { name: /1 step/i }));
 
     expect(
       screen.getByRole('button', { name: 'Show details' }),
@@ -336,11 +338,11 @@ describe('ThinkingStepsDisplay', () => {
     };
     const { unmount } = renderThinkingStepsDisplay({ ...props, store });
 
-    await userEvent.click(screen.getByRole('button', { name: '1 step' }));
+    await userEvent.click(screen.getByRole('button', { name: /1 step/i }));
     unmount();
     renderThinkingStepsDisplay({ ...props, store });
 
-    expect(screen.getByRole('button', { name: '1 step' })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: /1 step/i })).toHaveAttribute(
       'aria-expanded',
       'true',
     );
@@ -355,7 +357,7 @@ describe('ThinkingStepsDisplay', () => {
       parts: [createToolPart({ errorText: '' })],
     });
 
-    await userEvent.click(screen.getByRole('button', { name: '1 step' }));
+    await userEvent.click(screen.getByRole('button', { name: /1 step/i }));
 
     expect(
       screen.getByRole('button', { name: 'Show details' }),
@@ -374,7 +376,7 @@ describe('ThinkingStepsDisplay', () => {
       ],
     });
 
-    await userEvent.click(screen.getByRole('button', { name: '1 step' }));
+    await userEvent.click(screen.getByRole('button', { name: /1 step/i }));
 
     expect(screen.getByText('Search provider unavailable')).toBeInTheDocument();
   });
@@ -402,7 +404,7 @@ describe('ThinkingStepsDisplay', () => {
 
     expect(screen.queryByText('Clearstreet')).toBeNull();
 
-    await userEvent.click(screen.getByRole('button', { name: '1 step' }));
+    await userEvent.click(screen.getByRole('button', { name: /1 step/i }));
 
     expect(screen.getByText('Clearstreet')).toBeInTheDocument();
   });
@@ -433,7 +435,7 @@ describe('ThinkingStepsDisplay', () => {
       ],
     });
 
-    await userEvent.click(screen.getByRole('button', { name: '1 step' }));
+    await userEvent.click(screen.getByRole('button', { name: /1 step/i }));
 
     expect(screen.getByText('2 records')).toBeInTheDocument();
     expect(screen.queryByText('Clearstreet')).toBeNull();
