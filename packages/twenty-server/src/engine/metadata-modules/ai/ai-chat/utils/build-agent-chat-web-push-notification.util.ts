@@ -5,6 +5,7 @@ import {
   AgentChatThreadConversationType,
   getAgentChatThreadDisplayLabel,
   getAgentChatWebPushNotificationTag,
+  getChatReferencePlainText,
 } from 'twenty-shared/ai';
 import { AppPath } from 'twenty-shared/types';
 import { getAppPath, isDefined } from 'twenty-shared/utils';
@@ -74,7 +75,7 @@ export const buildAgentChatWebPushNotification = ({
         ? threadLabel
         : i18n._(msg`${senderName} in ${threadLabel}`),
     body: isNonEmptyString(thread.lastMessageText)
-      ? thread.lastMessageText
+      ? getChatReferencePlainText(thread.lastMessageText)
       : newMessageLabel,
     url,
     tag,
