@@ -44,7 +44,7 @@ const ROLE_RELATED_FLAT_ENTITY_MAPS_KEYS = (
 @Command({
   name: 'upgrade:2-67:hand-over-marketplace-application-standalone-roles',
   description:
-    'Give the workspace custom app the roles a marketplace app declares that are neither its requested role nor used by its agents, when someone holds them, keeping their id, holders, rules and field permissions under a free label, and make the unused ones agent-only',
+    'Give the workspace custom app the roles a marketplace app declares that are neither its requested role nor used by its agents, when someone holds them, keeping their id, holders, rules and field permissions under a free label, and make the unused ones unassignable to members and API keys',
 })
 export class HandOverMarketplaceApplicationStandaloneRolesCommand extends ProvisionedWorkspaceCommandRunner {
   constructor(
@@ -132,7 +132,7 @@ export class HandOverMarketplaceApplicationStandaloneRolesCommand extends Provis
           const isWorkspaceDefaultRole = flatRole.id === workspaceDefaultRoleId;
           const isCarriedByInvitation = invitationRoleIds.has(flatRole.id);
 
-          // A role nobody holds stays with the app, agent-only as any later version must declare it
+          // A role nobody holds stays with the app, unassignable to members and API keys as any later version must declare it
           if (
             holderFlatRoleTargets.length === 0 &&
             !isWorkspaceDefaultRole &&
@@ -186,7 +186,7 @@ export class HandOverMarketplaceApplicationStandaloneRolesCommand extends Provis
 
     if (restrictedFlatRoles.length > 0) {
       this.logger.log(
-        `${isDryRun ? '[DRY RUN] ' : ''}Workspace ${workspaceId}: ${restrictedFlatRoles.length} unused standalone role(s) made agent-only (${restrictedFlatRoles.map(({ label }) => `"${label}"`).join(', ')})`,
+        `${isDryRun ? '[DRY RUN] ' : ''}Workspace ${workspaceId}: ${restrictedFlatRoles.length} unused standalone role(s) made unassignable to members and API keys (${restrictedFlatRoles.map(({ label }) => `"${label}"`).join(', ')})`,
       );
     }
 

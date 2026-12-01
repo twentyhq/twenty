@@ -127,6 +127,10 @@ describe('2-67 workspace command - hand over marketplace application standalone 
         `SELECT id, context FROM core."appToken" WHERE id = ANY($1) ORDER BY id`,
         [invitationIds],
       ),
+      metadataVersion: await query(
+        `SELECT "metadataVersion" FROM core."workspace" WHERE id = $1`,
+        [WORKSPACE_ID],
+      ),
     };
   };
 
@@ -164,7 +168,7 @@ describe('2-67 workspace command - hand over marketplace application standalone 
       USER_WORKSPACE_DATA_SEED_IDS.TIM,
     ))!;
 
-    // The state before 4a: the role assignable to members, with a rule and a field permission
+    // The state before #30783: the role assignable to members, with a rule and a field permission
     await query(
       `UPDATE core."role" SET "canBeAssignedToUsers" = true WHERE id = ANY($1)`,
       [[standaloneRoleId, invitedStandaloneRoleId, unheldStandaloneRoleId]],
@@ -329,7 +333,7 @@ describe('2-67 workspace command - hand over marketplace application standalone 
       ).toEqual([{ canBeAssignedToUsers: true }]);
     });
 
-    it('leaves a standalone role nobody holds with the application, agent-only, even with an expired invitation', async () => {
+    it('leaves a standalone role nobody holds with the application, unassignable to members and API keys, even with an expired invitation', async () => {
       expect(
         await findRoleByUniversalIdentifier(
           UNHELD_STANDALONE_ROLE_UNIVERSAL_IDENTIFIER,
