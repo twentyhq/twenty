@@ -156,10 +156,12 @@ export class RecordExportQueryService {
   }
 
   private buildExportFieldsFromSelectionOrThrow(
-    args: Parameters<typeof buildRecordExportFieldsFromSelection>[0],
+    selectionWithFinder: Parameters<
+      typeof buildRecordExportFieldsFromSelection
+    >[0],
   ) {
     try {
-      return buildRecordExportFieldsFromSelection(args);
+      return buildRecordExportFieldsFromSelection(selectionWithFinder);
     } catch (error) {
       if (error instanceof CustomError) {
         throw new BadRequestException(error.message);

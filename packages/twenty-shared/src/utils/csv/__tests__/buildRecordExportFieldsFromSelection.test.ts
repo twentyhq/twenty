@@ -128,6 +128,28 @@ describe('buildRecordExportFieldsFromSelection', () => {
     ]);
   });
 
+  it('exports a field selected more than once, through aliases, as one set of columns', () => {
+    expect(
+      buildColumns([
+        selection({ fieldName: 'city' }),
+        selection({
+          fieldName: 'name',
+          selections: [selection({ fieldName: 'lastName' })],
+        }),
+        selection({ fieldName: 'city' }),
+        selection({
+          fieldName: 'name',
+          selections: [
+            selection({ fieldName: 'lastName' }),
+            selection({ fieldName: 'firstName' }),
+          ],
+        }),
+      ])
+        .slice(1)
+        .map(({ label }) => label),
+    ).toEqual(['City', 'Name / Last Name', 'Name / First Name']);
+  });
+
   it('orders composite sub-field columns as the query selects them', () => {
     expect(
       buildColumns([

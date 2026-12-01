@@ -123,23 +123,27 @@ describe('buildRecordExportColumns', () => {
         type: FieldMetadataType.UUID,
         relationFieldName: 'company',
       },
-      expect.objectContaining({
+      {
         fieldName: 'domainName',
         label: 'Company › Domain / Link Label',
+        type: FieldMetadataType.LINKS,
         subFieldName: 'primaryLinkLabel',
         relationFieldName: 'company',
-      }),
-      expect.objectContaining({
+      },
+      {
         fieldName: 'domainName',
         label: 'Company › Domain / Link URL',
+        type: FieldMetadataType.LINKS,
         subFieldName: 'primaryLinkUrl',
         relationFieldName: 'company',
-      }),
-      expect.objectContaining({
+      },
+      {
         fieldName: 'domainName',
+        label: 'Company › Domain / Secondary Links',
+        type: FieldMetadataType.LINKS,
         subFieldName: 'secondaryLinks',
         relationFieldName: 'company',
-      }),
+      },
     ]);
   });
 });

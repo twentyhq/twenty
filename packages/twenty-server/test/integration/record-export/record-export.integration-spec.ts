@@ -811,6 +811,11 @@ describe('record export lifecycle (integration)', () => {
         'Argument not allowed: where',
       ],
       [
+        'a query using a variable it does not declare',
+        'query ($filter: PersonFilterInput) { people(filter: $fliter) { edges { node { id } } } }',
+        'uses fliter without declaring it',
+      ],
+      [
         'a query without a required variable',
         'query ($filter: PersonFilterInput!) { people(filter: $filter) { edges { node { id } } } }',
         'needs a value for filter',

@@ -8,6 +8,7 @@ import {
 
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
+import { findManyFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { buildFieldMapsFromFlatObjectMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/build-field-maps-from-flat-object-metadata.util';
 import { isMorphOrRelationFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-morph-or-relation-flat-field-metadata.util';
@@ -41,6 +42,23 @@ export const buildRecordExportSelectedFieldFinder = ({
         })
       : undefined;
 
+  const morphHeadLabelByMorphId = new Map(
+    findManyFlatEntityByIdInFlatEntityMaps({
+      flatEntityIds: flatObjectMetadata.fieldIds,
+      flatEntityMaps: flatFieldMetadataMaps,
+    })
+      .filter(isMorphRelationHead)
+      .map((morphHead) => [morphHead.morphId, translateField(morphHead).label]),
+  );
+
+  // Each morph target is a field of its own, but headers use the morph field's label, as the app shows it
+  const findRelationFieldLabel = (
+    field: Pick<FlatFieldMetadata, 'type' | 'morphId' | 'label'>,
+  ) =>
+    (field.type === FieldMetadataType.MORPH_RELATION && isDefined(field.morphId)
+      ? morphHeadLabelByMorphId.get(field.morphId)
+      : undefined) ?? field.label;
+
   // A morph field has one join column per target, named after the target object
   const findMorphTargetLabelSingular = (
     field: Pick<FlatFieldMetadata, 'type' | 'relationTargetObjectMetadataId'>,
@@ -70,7 +88,7 @@ export const buildRecordExportSelectedFieldFinder = ({
     if (isDefined(joinColumnField)) {
       return {
         kind: 'joinColumn',
-        relationFieldLabel: joinColumnField.label,
+        relationFieldLabel: findRelationFieldLabel(joinColumnField),
         morphTargetLabelSingular: findMorphTargetLabelSingular(joinColumnField),
       };
     }
@@ -106,7 +124,7 @@ export const buildRecordExportSelectedFieldFinder = ({
       kind: 'manyToOneRelation',
       name: field.name,
       label: computeRecordExportRelationLabel({
-        relationFieldLabel: field.label,
+        relationFieldLabel: findRelationFieldLabel(field),
         morphTargetLabelSingular: findMorphTargetLabelSingular(field),
       }),
       findTargetField: buildRecordExportSelectedFieldFinder({

@@ -44,6 +44,37 @@ const TYPENAME_FIELD_NAME = '__typename';
 const isTypenameSelection = ({ fieldName }: RecordExportSelection) =>
   fieldName === TYPENAME_FIELD_NAME;
 
+// Aliases can select a field more than once, and each field is still one set of columns
+const mergeSelections = (
+  selections: RecordExportSelection[],
+): RecordExportSelection[] =>
+  selections
+    .reduce<RecordExportSelection[]>((mergedSelections, selection) => {
+      const existingSelection = mergedSelections.find(
+        ({ fieldName }) => fieldName === selection.fieldName,
+      );
+
+      if (!isDefined(existingSelection)) {
+        return [...mergedSelections, selection];
+      }
+
+      return mergedSelections.map((mergedSelection) =>
+        mergedSelection === existingSelection
+          ? {
+              fieldName: mergedSelection.fieldName,
+              selections: [
+                ...mergedSelection.selections,
+                ...selection.selections,
+              ],
+            }
+          : mergedSelection,
+      );
+    }, [])
+    .map(({ fieldName, selections: subSelections }) => ({
+      fieldName,
+      selections: mergeSelections(subSelections),
+    }));
+
 const findSelectedFieldOrThrow = ({
   selection,
   findField,
@@ -114,7 +145,7 @@ export const buildRecordExportFieldsFromSelection = ({
   selections: RecordExportSelection[];
   findField: RecordExportSelectedFieldFinder;
 }): RecordExportField[] =>
-  selections
+  mergeSelections(selections)
     .filter((selection) => !isTypenameSelection(selection))
     .flatMap((selection): RecordExportField[] => {
       const selectedField = findSelectedFieldOrThrow({ selection, findField });

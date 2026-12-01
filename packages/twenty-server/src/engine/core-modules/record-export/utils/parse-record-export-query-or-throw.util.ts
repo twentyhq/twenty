@@ -1,7 +1,14 @@
 import { BadRequestException } from '@nestjs/common';
 
 import { t } from '@lingui/core/macro';
-import { type DocumentNode, Kind, OperationTypeNode, parse } from 'graphql';
+import {
+  type DocumentNode,
+  type FieldNode,
+  Kind,
+  OperationTypeNode,
+  parse,
+  visit,
+} from 'graphql';
 import { isDefined } from 'twenty-shared/utils';
 
 import { CommonQueryRunnerException } from 'src/engine/api/common/common-query-runners/errors/common-query-runner.exception';
@@ -50,6 +57,18 @@ const rethrowInvalidInputAsBadRequest = (error: unknown): never => {
   throw error;
 };
 
+const findVariableNames = (field: FieldNode): string[] => {
+  const variableNames: string[] = [];
+
+  visit(field, {
+    Variable: (variable) => {
+      variableNames.push(variable.name.value);
+    },
+  });
+
+  return variableNames;
+};
+
 const findOperationOrThrow = (document: DocumentNode) => {
   try {
     return findOperationDefinition(document, undefined);
@@ -68,7 +87,10 @@ export const parseRecordExportQueryOrThrow = ({
   query: string;
   variables?: Record<string, unknown>;
   graphQLResolverNameMap: Record<string, ResolverNameMapEntry>;
-  flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
+  flatObjectMetadataMaps: Pick<
+    FlatEntityMaps<FlatObjectMetadata>,
+    'byUniversalIdentifier'
+  >;
 }): {
   flatObjectMetadata: FlatObjectMetadata;
   filter?: ObjectRecordFilter;
@@ -100,11 +122,24 @@ export const parseRecordExportQueryOrThrow = ({
     return throwInvalidExportQuery();
   }
 
+  // Direct execution skips validation, and an argument without its variable would silently drop
+  const declaredVariableNames = new Set(
+    operation.variableDefinitions?.map(({ variable }) => variable.name.value),
+  );
+  const undeclaredVariableName = findVariableNames(field).find(
+    (variableName) => !declaredVariableNames.has(variableName),
+  );
+
+  if (isDefined(undeclaredVariableName)) {
+    throw new BadRequestException(
+      t`The export query uses ${undeclaredVariableName} without declaring it.`,
+    );
+  }
+
   const variableValues = applyGraphqlVariableDefaults(
     operation,
     variables ?? {},
   );
-  // Direct execution skips validation, and an argument without its variable would silently drop
   const missingVariableName = operation.variableDefinitions
     ?.filter(({ type }) => type.kind === Kind.NON_NULL_TYPE)
     .map(({ variable }) => variable.name.value)
