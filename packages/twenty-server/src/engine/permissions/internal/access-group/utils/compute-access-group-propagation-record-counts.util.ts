@@ -1,18 +1,18 @@
 /* @license Enterprise */
 
-import { type AccessGroupComputePlanStep } from 'src/engine/permissions/internal/access-group/types/access-group-compute-plan-step.type';
+import { type RecordAccessGroupPlanStep } from 'src/engine/permissions/internal/access-group/types/record-access-group-plan-step.type';
 
 export const computeAccessGroupPropagationRecordCounts = (
-  steps: AccessGroupComputePlanStep[],
+  steps: RecordAccessGroupPlanStep[],
 ): { totalRecordCount: number; remainingRecordCount: number } =>
   steps.reduce(
     (recordCounts, step) => {
       const totalRecordCount =
-        step.type === 'records'
+        step.type === 'record'
           ? step.recordIds.length
           : Math.max(step.plannedRecordCount, step.computedRecordCount);
       const computedRecordCount =
-        step.type === 'records' ? 0 : step.computedRecordCount;
+        step.type === 'record' ? 0 : step.computedRecordCount;
 
       return {
         totalRecordCount: recordCounts.totalRecordCount + totalRecordCount,

@@ -10,9 +10,8 @@ import {
   ACCESS_GROUP_SYNC_LOCK_OPTIONS,
   buildAccessGroupSyncLockKey,
 } from 'src/engine/permissions/internal/access-group/constants/access-group-sync-lock.constant';
-import { type AccessGroupRecordScan } from 'src/engine/permissions/internal/access-group/types/access-group-record-scan.type';
+import { type RecordsToRecompute } from 'src/engine/permissions/internal/access-group/types/records-to-recompute.type';
 import { type AccessGroup } from 'src/engine/permissions/internal/access-group/types/access-group.type';
-import { type RelatedRecords } from 'src/engine/permissions/types/related-records.type';
 import { findAccessGroupValueLookups } from 'src/engine/permissions/internal/access-group/value-lookup/utils/find-access-group-value-lookups.util';
 import { buildRecordAccessGroupSQLConditions } from 'src/engine/permissions/internal/access-group/utils/build-record-access-group-sql-conditions.util';
 import { buildAccessGroupValueLookupIdsExpression } from 'src/engine/permissions/internal/record-permission-repository/utils/build-access-group-value-lookup-ids-expression.util';
@@ -25,9 +24,6 @@ import { RecordAccessGroupRepository } from 'src/engine/permissions/internal/rec
 import { type RecordPermissionTransactionScope } from 'src/engine/permissions/types/record-permission-transaction-scope.type';
 import { AccessGroupReadRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/access-group-read.repository';
 import { AccessGroupRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/access-group.repository';
-import { findRlsRuleRelationPredicatesToObject } from 'src/engine/permissions/internal/access-group/utils/find-rls-rule-relation-predicates-to-object.util';
-import { findRelationJoinColumnsOrThrow } from 'src/engine/permissions/internal/rls/utils/find-relation-join-columns-or-throw.util';
-import { isRlsRuleRelationAffectedByUpdate } from 'src/engine/permissions/internal/access-group/utils/is-rls-rule-relation-affected-by-update.util';
 import { isObjectUsingRecordAccessGroups } from 'src/engine/permissions/internal/access-group/utils/is-object-using-record-access-groups.util';
 import { findRelatedRecordPathsFeedingAccessGroups } from 'src/engine/permissions/internal/access-group/utils/find-related-record-paths-feeding-access-groups.util';
 import { RecordAccessGroupMetadataMapsService } from 'src/engine/permissions/internal/access-group/services/record-access-group-metadata-maps.service';
@@ -63,19 +59,19 @@ export class RecordAccessGroupComputationService {
     workspaceId: string;
     objectMetadataId: string;
   }): Promise<string[]> {
-    const scan = await this.findObjectRecordScan({
+    const recordsToRecompute = await this.findRecordsToRecompute({
       workspaceId,
       objectMetadataId,
     });
 
-    if (!isDefined(scan)) {
+    if (!isDefined(recordsToRecompute)) {
       return [];
     }
 
     const lockedRecordIds: string[] = [];
-    let recordIds = await this.findNextRecordIdsOfScan({
+    let recordIds = await this.findRecordIdsToRecompute({
       workspaceId,
-      scan,
+      recordsToRecompute,
       afterRecordId: null,
     });
 
@@ -88,9 +84,9 @@ export class RecordAccessGroupComputationService {
         });
 
       lockedRecordIds.push(...recomputedRecordIds.lockedRecordIds);
-      recordIds = await this.findNextRecordIdsOfScan({
+      recordIds = await this.findRecordIdsToRecompute({
         workspaceId,
-        scan,
+        recordsToRecompute,
         afterRecordId: recordIds[recordIds.length - 1],
       });
     }
@@ -98,7 +94,7 @@ export class RecordAccessGroupComputationService {
     return lockedRecordIds;
   }
 
-  async findObjectRecordScan({
+  async findRecordsToRecompute({
     workspaceId,
     objectMetadataId,
     accessGroupIdChanges,
@@ -109,7 +105,7 @@ export class RecordAccessGroupComputationService {
       addedGroupHashes: string[];
       removedCompactIds: number[];
     };
-  }): Promise<AccessGroupRecordScan | undefined> {
+  }): Promise<RecordsToRecompute | undefined> {
     const metadataMaps =
       await this.recordAccessGroupMetadataMapsService.findAfterMarkingLocalCacheStale(
         workspaceId,
@@ -165,21 +161,21 @@ export class RecordAccessGroupComputationService {
     };
   }
 
-  async findNextRecordIdsOfScan({
+  async findRecordIdsToRecompute({
     workspaceId,
-    scan,
+    recordsToRecompute,
     afterRecordId,
   }: {
     workspaceId: string;
-    scan: AccessGroupRecordScan;
+    recordsToRecompute: RecordsToRecompute;
     afterRecordId: string | null;
   }): Promise<string[]> {
     return this.recordAccessGroupRepository.findRecordIds({
       workspaceId,
-      flatObjectMetadata: scan.flatObjectMetadata,
+      flatObjectMetadata: recordsToRecompute.flatObjectMetadata,
       afterRecordId,
       limit: RECOMPUTE_BATCH_SIZE,
-      recordSQLCondition: scan.recordSQLCondition,
+      recordSQLCondition: recordsToRecompute.recordSQLCondition,
     });
   }
 
@@ -312,115 +308,6 @@ export class RecordAccessGroupComputationService {
       ...(await this.recordAccessGroupMetadataMapsService.find(workspaceId)),
       objectMetadataId,
     });
-  }
-
-  async isObjectReferencedByRlsRuleRelation({
-    workspaceId,
-    objectMetadataId,
-  }: {
-    workspaceId: string;
-    objectMetadataId: string;
-  }): Promise<boolean> {
-    const metadataMaps =
-      await this.recordAccessGroupMetadataMapsService.find(workspaceId);
-
-    return isNonEmptyArray(
-      findRlsRuleRelationPredicatesToObject({
-        ...metadataMaps,
-        objectMetadataId,
-      }),
-    );
-  }
-
-  async findRelatedRecords({
-    workspaceId,
-    objectMetadataId,
-    recordIds,
-    recordsBefore,
-    updatedColumnNames,
-    transactionScope,
-  }: {
-    workspaceId: string;
-    objectMetadataId: string;
-    recordIds: string[];
-    recordsBefore: Record<string, unknown>[];
-    updatedColumnNames?: string[];
-    transactionScope: RecordPermissionTransactionScope;
-  }): Promise<RelatedRecords[]> {
-    const metadataMaps =
-      await this.recordAccessGroupMetadataMapsService.find(workspaceId);
-    const relationPredicates = findRlsRuleRelationPredicatesToObject({
-      ...metadataMaps,
-      objectMetadataId,
-    });
-
-    if (relationPredicates.length === 0) {
-      return [];
-    }
-
-    const targetFlatObjectMetadata = findFlatEntityByIdInFlatEntityMapsOrThrow({
-      flatEntityId: objectMetadataId,
-      flatEntityMaps: metadataMaps.flatObjectMetadataMaps,
-    });
-    const relatedRecords: RelatedRecords[] = [];
-
-    const relationFieldMetadataIds = new Set(
-      relationPredicates
-        .map(({ relationFieldMetadataId }) => relationFieldMetadataId)
-        .filter(isDefined),
-    );
-
-    for (const relationFieldMetadataId of relationFieldMetadataIds) {
-      const relationFieldMetadata = findFlatEntityByIdInFlatEntityMapsOrThrow({
-        flatEntityId: relationFieldMetadataId,
-        flatEntityMaps: metadataMaps.flatFieldMetadataMaps,
-      });
-
-      if (
-        isDefined(updatedColumnNames) &&
-        !isRlsRuleRelationAffectedByUpdate({
-          relationFieldMetadata,
-          comparedFieldMetadataIds: relationPredicates
-            .filter(
-              (predicate) =>
-                predicate.relationFieldMetadataId === relationFieldMetadataId,
-            )
-            .map(({ fieldMetadataId }) => fieldMetadataId),
-          updatedColumnNames,
-          targetFlatObjectMetadata,
-          flatFieldMetadataMaps: metadataMaps.flatFieldMetadataMaps,
-        })
-      ) {
-        continue;
-      }
-
-      const sourceFlatObjectMetadata =
-        findFlatEntityByIdInFlatEntityMapsOrThrow({
-          flatEntityId: relationFieldMetadata.objectMetadataId,
-          flatEntityMaps: metadataMaps.flatObjectMetadataMaps,
-        });
-      const { sourceColumnName, targetColumnName } =
-        findRelationJoinColumnsOrThrow({
-          relationFieldMetadata,
-          flatFieldMetadataMaps: metadataMaps.flatFieldMetadataMaps,
-        });
-
-      relatedRecords.push({
-        objectMetadataId: sourceFlatObjectMetadata.id,
-        recordIds: await this.recordAccessGroupRepository.findRelatedRecordIds({
-          workspaceId,
-          sourceFlatObjectMetadata,
-          targetFlatObjectMetadata,
-          sourceColumnName,
-          targetColumnName,
-          recordIds,
-          recordsBefore,
-          transactionScope,
-        }),
-      });
-    }
-
-    return relatedRecords;
   }
 
   private findAccessGroupsOfObjects({

@@ -3,16 +3,16 @@
 import chunk from 'lodash.chunk';
 
 import { RECOMPUTE_BATCH_SIZE } from 'src/engine/permissions/internal/access-group/constants/recompute-batch-size.constant';
-import { type RecordsAccessGroupComputePlanStep } from 'src/engine/permissions/internal/access-group/types/records-access-group-compute-plan-step.type';
+import { type RecordAccessGroupPlanRecordStep } from 'src/engine/permissions/internal/access-group/types/record-access-group-plan-record-step.type';
 import { type RelatedRecords } from 'src/engine/permissions/types/related-records.type';
 
-export const buildRecordComputePlanSteps = (
+export const buildRecordPlanSteps = (
   relatedRecords: RelatedRecords[],
-): RecordsAccessGroupComputePlanStep[] =>
+): RecordAccessGroupPlanRecordStep[] =>
   relatedRecords.flatMap(
     ({ objectMetadataId, recordIds, fromRelatedObjectMetadataIds = [] }) =>
       chunk(recordIds, RECOMPUTE_BATCH_SIZE).map((recordIdsBatch) => ({
-        type: 'records' as const,
+        type: 'record' as const,
         objectMetadataId,
         recordIds: recordIdsBatch,
         fromRelatedObjectMetadataIds,

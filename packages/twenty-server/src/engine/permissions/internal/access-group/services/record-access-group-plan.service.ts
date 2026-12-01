@@ -12,29 +12,29 @@ import { MetricsKeys } from 'src/engine/core-modules/metrics/types/metrics-keys.
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { RecordAccessGroupMetadataMapsService } from 'src/engine/permissions/internal/access-group/services/record-access-group-metadata-maps.service';
 import { COMPUTE_RECORD_ACCESS_GROUP_IDS_OPERATION_NAME } from 'src/engine/permissions/internal/access-group/constants/compute-record-access-group-ids-operation-name.constant';
-import { type AccessGroupComputePlanStep } from 'src/engine/permissions/internal/access-group/types/access-group-compute-plan-step.type';
+import { type RecordAccessGroupPlanStep } from 'src/engine/permissions/internal/access-group/types/record-access-group-plan-step.type';
 import { type AccessGroupPropagationProgress } from 'src/engine/permissions/internal/access-group/types/access-group-propagation-progress.type';
-import { type ObjectAccessGroupComputePlanStep } from 'src/engine/permissions/internal/access-group/types/object-access-group-compute-plan-step.type';
-import { buildRecordComputePlanSteps } from 'src/engine/permissions/internal/access-group/utils/build-record-compute-plan-steps.util';
+import { type RecordAccessGroupPlanObjectStep } from 'src/engine/permissions/internal/access-group/types/record-access-group-plan-object-step.type';
+import { type RecordAccessGroupPlanRecordStep } from 'src/engine/permissions/internal/access-group/types/record-access-group-plan-record-step.type';
+import { buildRecordPlanSteps } from 'src/engine/permissions/internal/access-group/utils/build-record-plan-steps.util';
 import { computeAccessGroupPropagationRecordCounts } from 'src/engine/permissions/internal/access-group/utils/compute-access-group-propagation-record-counts.util';
 import { areRecordAccessGroupComputesAlreadyPlanned } from 'src/engine/permissions/internal/access-group/utils/are-record-access-group-computes-already-planned.util';
 import { RecordAccessGroupRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-access-group.repository';
-import { type RelatedRecords } from 'src/engine/permissions/types/related-records.type';
 import { DeferredWorkspaceOperationRunnerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/services/deferred-workspace-operation-runner.service';
 import { TWENTY_STANDARD_APPLICATION } from 'src/engine/workspace-manager/twenty-standard-application/constants/twenty-standard-applications';
 
 const MAX_LOCKED_RECORDS_ATTEMPTS = 5;
 const LOCKED_RECORDS_FIRST_RETRY_DELAY_MILLISECONDS = 1_000;
 
-const isPlanStepPending = (step: AccessGroupComputePlanStep) =>
+const isPlanStepPending = (step: RecordAccessGroupPlanStep) =>
   !step.isComputed &&
-  !(step.type === 'records' && step.lockedRetry?.isExhausted);
+  !(step.type === 'record' && step.lockedRetry?.isExhausted);
 
-const buildAccessGroupPropagationPlanLockKey = (workspaceId: string) =>
+const buildRecordAccessGroupPlanLockKey = (workspaceId: string) =>
   `access-group-propagation-plan:${workspaceId}`;
 
 @Injectable()
-export class AccessGroupComputePlanService {
+export class RecordAccessGroupPlanService {
   constructor(
     @InjectDataSource()
     private readonly coreDataSource: DataSource,
@@ -45,13 +45,13 @@ export class AccessGroupComputePlanService {
     private readonly metricsService: MetricsService,
   ) {}
 
-  async persistPlanSteps({
+  async persistRuleChangePlan({
     workspaceId,
     steps,
   }: {
     workspaceId: string;
     steps: Pick<
-      ObjectAccessGroupComputePlanStep,
+      RecordAccessGroupPlanObjectStep,
       'objectMetadataId' | 'accessGroupIdChanges'
     >[];
   }): Promise<void> {
@@ -115,7 +115,7 @@ export class AccessGroupComputePlanService {
               .filter(isDefined),
           },
         );
-      await this.persistPlan({
+      await this.insertPlanRow({
         workspaceId,
         steps: stepsToPersist.map((step) => ({
           type: 'object' as const,
@@ -126,39 +126,37 @@ export class AccessGroupComputePlanService {
           isComputed: false,
         })),
       });
-    }, buildAccessGroupPropagationPlanLockKey(workspaceId));
+    }, buildRecordAccessGroupPlanLockKey(workspaceId));
   }
 
-  async persistRecordSteps({
+  async persistPlan({
     workspaceId,
-    relatedRecords,
+    steps,
   }: {
     workspaceId: string;
-    relatedRecords: RelatedRecords[];
+    steps: RecordAccessGroupPlanRecordStep[];
   }): Promise<void> {
-    const recordSteps = buildRecordComputePlanSteps(relatedRecords);
-
-    if (!isNonEmptyArray(recordSteps)) {
+    if (!isNonEmptyArray(steps)) {
       return;
     }
 
-    await this.persistPlan({ workspaceId, steps: recordSteps });
+    await this.insertPlanRow({ workspaceId, steps });
 
     this.metricsService.incrementCounterBy({
       key: MetricsKeys.AccessGroupRecomputeRecordsQueued,
-      amount: recordSteps.reduce(
+      amount: steps.reduce(
         (recordCount, { recordIds }) => recordCount + recordIds.length,
         0,
       ),
     });
   }
 
-  async addStepsToInProgressPlan({
+  async addSteps({
     workspaceId,
     steps,
   }: {
     workspaceId: string;
-    steps: AccessGroupComputePlanStep[];
+    steps: RecordAccessGroupPlanStep[];
   }): Promise<void> {
     if (!isNonEmptyArray(steps)) {
       return;
@@ -175,14 +173,14 @@ export class AccessGroupComputePlanService {
     );
   }
 
-  async resetLockedRetryExhaustion(workspaceId: string): Promise<void> {
+  async resetLockedRecordSteps(workspaceId: string): Promise<void> {
     await this.deferredWorkspaceOperationRunnerService.updateInProgressOperationPayload(
       {
         workspaceId,
         name: COMPUTE_RECORD_ACCESS_GROUP_IDS_OPERATION_NAME,
         updatePayload: (payload) => ({
           steps: payload.steps.map((step) =>
-            step.type === 'records' && isDefined(step.lockedRetry)
+            step.type === 'record' && isDefined(step.lockedRetry)
               ? {
                   ...step,
                   lockedRetry: {
@@ -200,7 +198,7 @@ export class AccessGroupComputePlanService {
 
   async findNextStep(
     workspaceId: string,
-  ): Promise<AccessGroupComputePlanStep | undefined> {
+  ): Promise<RecordAccessGroupPlanStep | undefined> {
     return (await this.findInProgressSteps(workspaceId)).find(
       isPlanStepPending,
     );
@@ -227,9 +225,9 @@ export class AccessGroupComputePlanService {
       isExhausted: attemptCount >= MAX_LOCKED_RECORDS_ATTEMPTS,
     };
 
-    await this.addStepsToInProgressPlan({
+    await this.addSteps({
       workspaceId,
-      steps: buildRecordComputePlanSteps([
+      steps: buildRecordPlanSteps([
         {
           objectMetadataId,
           recordIds: lockedRecordIds,
@@ -242,7 +240,7 @@ export class AccessGroupComputePlanService {
   async countExhaustedLockedRecords(workspaceId: string): Promise<number> {
     return (await this.findInProgressSteps(workspaceId)).reduce(
       (recordCount, step) =>
-        step.type === 'records' && step.lockedRetry?.isExhausted
+        step.type === 'record' && step.lockedRetry?.isExhausted
           ? recordCount + step.recordIds.length
           : recordCount,
       0,
@@ -304,7 +302,7 @@ export class AccessGroupComputePlanService {
 
   private async findInProgressSteps(
     workspaceId: string,
-  ): Promise<AccessGroupComputePlanStep[]> {
+  ): Promise<RecordAccessGroupPlanStep[]> {
     const payload =
       await this.deferredWorkspaceOperationRunnerService.findInProgressOperationPayload(
         {
@@ -316,12 +314,12 @@ export class AccessGroupComputePlanService {
     return isDefined(payload) ? payload.steps : [];
   }
 
-  private async persistPlan({
+  private async insertPlanRow({
     workspaceId,
     steps,
   }: {
     workspaceId: string;
-    steps: AccessGroupComputePlanStep[];
+    steps: RecordAccessGroupPlanStep[];
   }): Promise<void> {
     const queryRunner = this.coreDataSource.createQueryRunner();
 
@@ -350,9 +348,7 @@ export class AccessGroupComputePlanService {
     updateStep,
   }: {
     workspaceId: string;
-    updateStep: (
-      step: AccessGroupComputePlanStep,
-    ) => AccessGroupComputePlanStep;
+    updateStep: (step: RecordAccessGroupPlanStep) => RecordAccessGroupPlanStep;
   }): Promise<void> {
     await this.deferredWorkspaceOperationRunnerService.updateInProgressOperationPayload(
       {
@@ -367,7 +363,7 @@ export class AccessGroupComputePlanService {
               .map((step, index) =>
                 index === nextStepIndex ? updateStep(step) : step,
               )
-              .filter((step) => !(step.type === 'records' && step.isComputed)),
+              .filter((step) => !(step.type === 'record' && step.isComputed)),
           };
         },
       },

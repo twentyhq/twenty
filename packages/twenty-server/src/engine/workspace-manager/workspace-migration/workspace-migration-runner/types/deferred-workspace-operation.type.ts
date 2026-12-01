@@ -1,6 +1,6 @@
 import { type FlatLogicFunction } from 'src/engine/metadata-modules/logic-function/types/flat-logic-function.type';
 
-type ObjectAccessGroupComputeStep = {
+type RecordAccessGroupPlanObjectStep = {
   type: 'object';
   objectMetadataId: string;
   accessGroupIdChanges?: {
@@ -13,8 +13,8 @@ type ObjectAccessGroupComputeStep = {
   isComputed: boolean;
 };
 
-type RecordsAccessGroupComputeStep = {
-  type: 'records';
+type RecordAccessGroupPlanRecordStep = {
+  type: 'record';
   objectMetadataId: string;
   recordIds: string[];
   fromRelatedObjectMetadataIds: string[];
@@ -33,7 +33,10 @@ type DeferredWorkspaceOperationPayloadByName = {
     coreWorkflowVersionId?: string;
   };
   compute_recordAccessGroupIds: {
-    steps: (ObjectAccessGroupComputeStep | RecordsAccessGroupComputeStep)[];
+    steps: (
+      | RecordAccessGroupPlanObjectStep
+      | RecordAccessGroupPlanRecordStep
+    )[];
   };
   compute_storedFormulaFields: {
     objectMetadataId: string;

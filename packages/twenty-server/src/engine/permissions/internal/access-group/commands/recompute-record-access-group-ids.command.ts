@@ -9,7 +9,7 @@ import {
 } from 'src/database/commands/command-runners/provisioned-workspace.command-runner';
 import { WorkspaceIteratorService } from 'src/database/commands/command-runners/workspace-iterator.service';
 import { type RunOnWorkspaceArgs } from 'src/database/commands/command-runners/workspace.command-runner';
-import { AccessGroupComputePlanService } from 'src/engine/permissions/internal/access-group/services/access-group-compute-plan.service';
+import { RecordAccessGroupPlanService } from 'src/engine/permissions/internal/access-group/services/record-access-group-plan.service';
 import { RecordAccessGroupMetadataMapsService } from 'src/engine/permissions/internal/access-group/services/record-access-group-metadata-maps.service';
 import { isObjectUsingRecordAccessGroups } from 'src/engine/permissions/internal/access-group/utils/is-object-using-record-access-groups.util';
 import { planRecordAccessGroupComputes } from 'src/engine/permissions/internal/access-group/utils/plan-record-access-group-computes.util';
@@ -28,7 +28,7 @@ export class RecomputeRecordAccessGroupIdsCommand extends ProvisionedWorkspaceCo
   constructor(
     protected readonly workspaceIteratorService: WorkspaceIteratorService,
     private readonly recordAccessGroupMetadataMapsService: RecordAccessGroupMetadataMapsService,
-    private readonly accessGroupComputePlanService: AccessGroupComputePlanService,
+    private readonly recordAccessGroupPlanService: RecordAccessGroupPlanService,
   ) {
     super(workspaceIteratorService);
   }
@@ -87,7 +87,7 @@ export class RecomputeRecordAccessGroupIdsCommand extends ProvisionedWorkspaceCo
       return;
     }
 
-    await this.accessGroupComputePlanService.persistPlanSteps({
+    await this.recordAccessGroupPlanService.persistRuleChangePlan({
       workspaceId,
       steps: plannedObjectMetadataIds.map((objectMetadataId) => ({
         objectMetadataId,

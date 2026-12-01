@@ -7,7 +7,8 @@ import { RecomputeRecordAccessGroupIdsCommand } from 'src/engine/permissions/int
 import { ComputeRecordAccessGroupIdsDeferredOperationHandlerService } from 'src/engine/permissions/internal/access-group/deferred-operation-handlers/compute-record-access-group-ids-deferred-operation-handler.service';
 import { SyncAccessGroupsJob } from 'src/engine/permissions/internal/access-group/jobs/sync-access-groups.job';
 import { AccessGroupSyncListener } from 'src/engine/permissions/internal/access-group/listeners/access-group-sync.listener';
-import { AccessGroupComputePlanService } from 'src/engine/permissions/internal/access-group/services/access-group-compute-plan.service';
+import { RecordAccessGroupPlanExecutorService } from 'src/engine/permissions/internal/access-group/services/record-access-group-plan-executor.service';
+import { RecordAccessGroupPlanService } from 'src/engine/permissions/internal/access-group/services/record-access-group-plan.service';
 import { AccessGroupSyncSchedulerService } from 'src/engine/permissions/internal/access-group/services/access-group-sync-scheduler.service';
 import { RecordAccessGroupMetadataMapsService } from 'src/engine/permissions/internal/access-group/services/record-access-group-metadata-maps.service';
 import { RecordAccessGroupPropagationService } from 'src/engine/permissions/internal/access-group/services/record-access-group-propagation.service';
@@ -28,7 +29,8 @@ import { WorkspaceMigrationRunnerModule } from 'src/engine/workspace-manager/wor
     WorkspaceMigrationRunnerModule,
   ],
   providers: [
-    AccessGroupComputePlanService,
+    RecordAccessGroupPlanService,
+    RecordAccessGroupPlanExecutorService,
     RecordAccessGroupComputationService,
     RecordAccessGroupMetadataMapsService,
     RecordAccessGroupPropagationService,
@@ -41,7 +43,8 @@ import { WorkspaceMigrationRunnerModule } from 'src/engine/workspace-manager/wor
     RlsWorkspaceMemberRelationValueMapsCacheService,
   ],
   exports: [
-    AccessGroupComputePlanService,
+    RecordAccessGroupPlanService,
+    RecordAccessGroupPlanExecutorService,
     AccessGroupSyncSchedulerService,
     AccessGroupSyncService,
     RecordAccessGroupComputationService,

@@ -1945,7 +1945,7 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
 
     await recordAccessGroupPlan.planRecompute({
       workspaceId,
-      relatedRecords: await recordAccessGroupWrite.recomputeAfterWrite({
+      steps: await recordAccessGroupWrite.recomputeAfterWrite({
         ...this.buildRecordAccessGroupWriteTarget(),
         ...args,
         isInTransaction: this.options.isTransactional,
