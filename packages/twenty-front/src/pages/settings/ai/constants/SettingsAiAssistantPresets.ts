@@ -24,7 +24,7 @@ export const SETTINGS_AI_ASSISTANT_PRESETS = [
     displayName: doNotTranslate('Sage'),
     avatarShape: 'clover',
     avatarColor: 'green',
-    avatarFace: 'sleepy',
+    avatarFace: 'curious',
     isAvatarAnimated: false,
   },
   {

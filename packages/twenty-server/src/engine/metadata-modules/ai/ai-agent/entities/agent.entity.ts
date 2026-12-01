@@ -1,3 +1,4 @@
+import { ADD_FACE_TO_AGENT_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-67/add-face-to-agent-upgrade-command-name.constant';
 import {
   Column,
   CreateDateColumn,
@@ -27,6 +28,7 @@ import { NavigationMenuItemEntity } from 'src/engine/metadata-modules/navigation
 import {
   type AiChatAssistantAvatarColor,
   type AiChatAssistantAvatarShape,
+  type AiChatAssistantAvatarFace,
   AUTO_SELECT_WORKSPACE_DEFAULT_MODEL_ID,
 } from 'twenty-shared/ai';
 import { type AgentTrigger } from 'twenty-shared/application';
@@ -81,6 +83,12 @@ export class AgentEntity
   })
   @Column({ nullable: true, type: 'varchar' })
   avatarShape: AiChatAssistantAvatarShape | null;
+
+  @WasIntroducedInUpgrade({
+    upgradeCommandName: ADD_FACE_TO_AGENT_UPGRADE_COMMAND_NAME,
+  })
+  @Column({ nullable: true, type: 'varchar' })
+  avatarFace: AiChatAssistantAvatarFace | null;
 
   @Column({ nullable: true, type: 'text' })
   description: string | null;

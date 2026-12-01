@@ -16,6 +16,9 @@ export const getAiChatAssistantProfileSchema = () =>
       .refine(isValidChatReferenceLabel),
     avatarShape: z.enum(AI_CHAT_ASSISTANT_AVATAR_SHAPES),
     avatarColor: z.enum(AI_CHAT_ASSISTANT_AVATAR_COLORS),
-    avatarFace: z.enum(AI_CHAT_ASSISTANT_AVATAR_FACES),
+    avatarFace: z.union([
+      z.enum(AI_CHAT_ASSISTANT_AVATAR_FACES),
+      z.literal('sleepy').transform(() => 'curious' as const),
+    ]),
     isAvatarAnimated: z.boolean(),
   });

@@ -51,6 +51,7 @@ const meta: Meta<typeof NavigationMenuItemAddDropdown> = {
                   icon: null,
                   avatarColor: null,
                   avatarShape: null,
+                  avatarFace: null,
                   prompt: '',
                   modelId: 'auto',
                   responseFormat: null,

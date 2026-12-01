@@ -12,7 +12,7 @@ const SCOUT_PROFILE = {
   avatarShape: 'cookie',
   avatarColor: 'orange',
   avatarFace: 'wink',
-  isAvatarAnimated: false,
+  isAvatarAnimated: true,
 } as const;
 
 const meta = {
@@ -52,51 +52,25 @@ export const PresetSelection: Story = {
       canvas
         .getByRole('radio', { name: 'Ada' })
         .querySelector('[data-size="40"]'),
-    ).toHaveAttribute('data-activity', 'idle');
-    expect(
-      canvas
-        .getByRole('radio', { name: 'Scout' })
-        .querySelector('[data-size="40"]'),
     ).toHaveAttribute('data-activity', 'static');
-    await userEvent.click(canvas.getByRole('radio', { name: 'Scout' }));
+    const scout = canvas.getByRole('radio', { name: 'Scout' });
+    const scoutAvatar = scout.querySelector('[data-size="40"]');
+
+    await userEvent.hover(scout);
+    expect(scoutAvatar).toHaveAttribute('data-activity', 'idle');
+    expect(scout).not.toBeChecked();
+    expect(args.onChange).not.toHaveBeenCalled();
+    await userEvent.unhover(scout);
+    expect(scoutAvatar).toHaveAttribute('data-activity', 'static');
+
+    await userEvent.click(scout);
     expect(args.onChange).toHaveBeenCalledTimes(1);
     expect(args.onChange).toHaveBeenLastCalledWith(SCOUT_PROFILE);
     expect(canvas.getByRole('radio', { name: 'Scout' })).toBeChecked();
 
     await userEvent.click(customize);
-    const animate = await body.findByRole('switch', { name: 'Animate' });
-    const customPreview = customize.querySelector('[data-size="40"]');
-    const namePreview = body
-      .getByRole('dialog', { name: 'Customize assistant' })
-      .querySelector('[data-size="20"]');
-
-    expect(animate).not.toBeChecked();
-    expect(customPreview).toHaveAttribute('data-activity', 'static');
-    expect(namePreview).toHaveAttribute('data-activity', 'static');
-    await userEvent.click(animate);
-    expect(args.onChange).toHaveBeenCalledTimes(2);
-    expect(args.onChange).toHaveBeenLastCalledWith({
-      isAvatarAnimated: true,
-    });
-    expect(customize).toHaveAttribute('aria-pressed', 'true');
-    expect(canvas.getByRole('radio', { name: 'Scout' })).not.toBeChecked();
-    expect(animate).toBeChecked();
-    expect(customPreview).toHaveAttribute('data-activity', 'idle');
-    expect(namePreview).toHaveAttribute('data-activity', 'idle');
-    expect(
-      body
-        .getByRole('button', { name: /^Shape/ })
-        .querySelector('[data-size="16"]'),
-    ).toHaveAttribute('data-activity', 'static');
-
-    await userEvent.click(animate);
-    expect(args.onChange).toHaveBeenCalledTimes(3);
-    expect(args.onChange).toHaveBeenLastCalledWith({ isAvatarAnimated: false });
-    expect(customize).toHaveAttribute('aria-pressed', 'false');
-    expect(canvas.getByRole('radio', { name: 'Scout' })).toBeChecked();
-    expect(animate).not.toBeChecked();
-    expect(customPreview).toHaveAttribute('data-activity', 'static');
-    expect(namePreview).toHaveAttribute('data-activity', 'static');
+    await body.findByRole('button', { name: /^Face/ });
+    expect(body.queryByRole('switch', { name: 'Animate' })).toBeNull();
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(customize).toHaveFocus());
   },
@@ -169,14 +143,14 @@ export const CustomEditsAndReset: Story = {
     onChange.mockClear();
     await userEvent.click(body.getByRole('button', { name: /^Face/ }));
     await userEvent.click(
-      await body.findByRole('menuitemradio', { name: 'Happy' }),
+      await body.findByRole('menuitemradio', { name: 'Playful' }),
     );
     expect(onChange).toHaveBeenCalledOnce();
     await userEvent.click(
       body.getByRole('menuitem', { name: 'Back to customization' }),
     );
     expect(onChange).toHaveBeenCalledWith({
-      avatarFace: 'happy',
+      avatarFace: 'playful',
     });
     expect(customize).toHaveAttribute('aria-pressed', 'true');
     expect(body.getByRole('textbox', { name: 'Assistant name' })).toHaveValue(
@@ -264,7 +238,10 @@ export const Saving: Story = {
     expect(
       canvas.getByRole('radiogroup', { name: 'Assistant avatar' }),
     ).toHaveAttribute('aria-busy', 'true');
-    expect(canvas.getByRole('button', { name: 'Customize' })).toBeDisabled();
+    expect(canvas.getByRole('button', { name: 'Customize' })).toBeEnabled();
+    const scout = canvas.getByRole('radio', { name: 'Scout' });
+    expect(scout).not.toHaveAttribute('aria-disabled', 'true');
+    await userEvent.click(scout);
     expect(args.onChange).not.toHaveBeenCalled();
   },
 };
@@ -307,7 +284,7 @@ export const SavingWhileOpen: Story = {
     expect(
       body.getByRole('textbox', { name: 'Assistant name' }),
     ).toBeDisabled();
-    expect(customize).toBeDisabled();
+    expect(customize).toBeEnabled();
 
     await userEvent.keyboard('{Escape}');
     await waitFor(() =>
@@ -341,9 +318,10 @@ export const SavingNameKeepsNavigationClick: Story = {
 
     expect(args.onChange).toHaveBeenCalledOnce();
     expect(args.onChange).toHaveBeenCalledWith({ displayName: 'Adax' });
-    expect(
-      await body.findByRole('menuitemradio', { name: 'Cloud' }),
-    ).toBeDisabled();
+    const cloud = await body.findByRole('menuitemradio', { name: 'Cloud' });
+    expect(cloud).toHaveAttribute('aria-disabled', 'true');
+    await userEvent.click(cloud);
+    expect(args.onChange).toHaveBeenCalledOnce();
   },
 };
 
@@ -368,24 +346,8 @@ export const FailedChange: Story = {
     const customize = canvas.getByRole('button', { name: 'Customize' });
 
     await userEvent.click(customize);
-    const animate = await body.findByRole('switch', { name: 'Animate' });
-
-    await userEvent.click(animate);
-    expect(args.onChange).toHaveBeenCalledTimes(2);
-    expect(args.onChange).toHaveBeenLastCalledWith({
-      isAvatarAnimated: false,
-    });
-    expect(animate).toBeChecked();
-    expect(canvas.getByRole('radio', { name: 'Ada' })).toBeChecked();
-    expect(customize.querySelector('[data-size="40"]')).toHaveAttribute(
-      'data-activity',
-      'idle',
-    );
-    expect(
-      body
-        .getByRole('dialog', { name: 'Customize assistant' })
-        .querySelector('[data-size="20"]'),
-    ).toHaveAttribute('data-activity', 'idle');
+    await body.findByRole('button', { name: /^Face/ });
+    expect(body.queryByRole('switch', { name: 'Animate' })).toBeNull();
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(customize).toHaveFocus());
   },

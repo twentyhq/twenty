@@ -45,6 +45,7 @@ const SuggestionMenuInner = <TItem,>(
     range,
     getItemKey,
     renderItem,
+    highlightOnHover,
     selectedItemPreview,
     getItemSection,
     onKeyDown,
@@ -238,6 +239,15 @@ const SuggestionMenuInner = <TItem,>(
               <div
                 key={getItemKey(item)}
                 ref={isSelected ? activeItemRef : null}
+                onPointerMove={
+                  highlightOnHover
+                    ? (event) => {
+                        if (event.pointerType !== 'touch' && !isSelected) {
+                          setSelectedIndex(index);
+                        }
+                      }
+                    : undefined
+                }
                 onMouseDown={(event) => {
                   event.preventDefault();
                 }}
