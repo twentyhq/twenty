@@ -18,16 +18,34 @@ export class InFlightDeferredWorkspaceOperationsService {
     private readonly deferredWorkspaceOperationRepository: WorkspaceScopedRepository<DeferredWorkspaceOperationEntity>,
   ) {}
 
+  async hasSchemaAffectingOperationsInProgress(
+    workspaceId: string,
+  ): Promise<boolean> {
+    return (
+      (await this.countSchemaAffectingOperationsInProgress(workspaceId)) > 0
+    );
+  }
+
+  async countApplicationOperationsInProgress({
+    workspaceId,
+    applicationUniversalIdentifier,
+  }: {
+    workspaceId: string;
+    applicationUniversalIdentifier: string;
+  }): Promise<number> {
+    return this.deferredWorkspaceOperationRepository.count(workspaceId, {
+      where: {
+        status: In(['PENDING', 'IN_PROGRESS']),
+        applicationUniversalIdentifier,
+      },
+    });
+  }
+
   async throwIfSchemaAffectingOperationsAreInProgress(
     workspaceId: string,
   ): Promise<void> {
     const inProgressOperationCount =
-      await this.deferredWorkspaceOperationRepository.count(workspaceId, {
-        where: {
-          status: In(['PENDING', 'IN_PROGRESS']),
-          name: In([...SCHEMA_AFFECTING_DEFERRED_WORKSPACE_OPERATIONS]),
-        },
-      });
+      await this.countSchemaAffectingOperationsInProgress(workspaceId);
 
     if (inProgressOperationCount > 0) {
       throw new WorkspaceMigrationRunnerException({
@@ -35,5 +53,16 @@ export class InFlightDeferredWorkspaceOperationsService {
         code: WorkspaceMigrationRunnerExceptionCode.DEFERRED_WORKSPACE_MIGRATION_ACTIONS_IN_PROGRESS,
       });
     }
+  }
+
+  private countSchemaAffectingOperationsInProgress(
+    workspaceId: string,
+  ): Promise<number> {
+    return this.deferredWorkspaceOperationRepository.count(workspaceId, {
+      where: {
+        status: In(['PENDING', 'IN_PROGRESS']),
+        name: In([...SCHEMA_AFFECTING_DEFERRED_WORKSPACE_OPERATIONS]),
+      },
+    });
   }
 }

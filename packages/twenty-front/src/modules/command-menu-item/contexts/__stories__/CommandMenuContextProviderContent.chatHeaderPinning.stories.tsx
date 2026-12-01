@@ -8,6 +8,7 @@ import {
 } from 'twenty-shared/types';
 import { Badge } from 'twenty-ui/primitives/data-display';
 
+import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { EMPTY_COMMAND_MENU_CONTEXT_API } from '@/command-menu-item/constants/EmptyCommandMenuContextApi';
 import { CommandMenuContext } from '@/command-menu-item/contexts/CommandMenuContext';
 import { CommandMenuContextProviderContent } from '@/command-menu-item/contexts/CommandMenuContextProviderContent';
@@ -17,6 +18,7 @@ import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { EngineComponentKey } from '~/generated-metadata/graphql';
 import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorator';
 import { mockedCommandMenuItems } from '~/testing/mock-data/generated/metadata/command-menu-items/mock-command-menu-items-data';
+import { mockCurrentWorkspace } from '~/testing/mock-data/users';
 
 const PinStates = () => {
   const { commandMenuItems } = useContext(CommandMenuContext);
@@ -53,6 +55,7 @@ const meta: Meta<typeof CommandMenuContextProviderContent> = {
     children: <PinStates />,
   },
   beforeEach: () => {
+    jotaiStore.set(currentWorkspaceState.atom, mockCurrentWorkspace);
     jotaiStore.set(metadataStoreState.atomFamily('commandMenuItems'), {
       current: [
         {

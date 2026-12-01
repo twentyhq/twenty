@@ -1,13 +1,12 @@
 import { styled } from '@linaria/react';
-import { capitalize, isPlainObject } from 'twenty-shared/utils';
+import { capitalize, isDefined } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { type JsonValue } from 'type-fest';
 
 import { AiChatToolCallApprovalRecordChangeRow } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow';
 import { useToolCallApprovalFieldDefinitions } from '@/ai-chat/tool-calls/hooks/useToolCallApprovalFieldDefinitions';
+import { getProposedRecordFieldValue } from '@/ai-chat/tool-calls/utils/getProposedRecordFieldValue';
 import { UpsertRecordsInStoreEffect } from '@/object-record/record-store/components/UpsertRecordsInStoreEffect';
-import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
-import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 
 const StyledRows = styled.div`
   display: flex;
@@ -18,8 +17,8 @@ const StyledRows = styled.div`
 type AiChatToolCallApprovalRecordChangesProps = {
   toolCallId: string;
   objectNameSingular: string;
-  recordId?: string;
   values: Record<string, unknown>;
+  currentValues?: Record<string, unknown>;
   readonly: boolean;
   onChange?: (fieldName: string, value: JsonValue) => void;
 };
@@ -27,46 +26,47 @@ type AiChatToolCallApprovalRecordChangesProps = {
 export const AiChatToolCallApprovalRecordChanges = ({
   toolCallId,
   objectNameSingular,
-  recordId,
   values,
+  currentValues,
   readonly,
   onChange,
 }: AiChatToolCallApprovalRecordChangesProps) => {
   const { fieldDefinitionsByArgumentName } =
     useToolCallApprovalFieldDefinitions(objectNameSingular);
 
-  const recordStore = useAtomFamilyStateValue(
-    recordStoreFamilyState,
-    recordId ?? '',
-  );
+  const recordTypename = capitalize(objectNameSingular);
+  // kept apart from the live record, which this proposal-time snapshot must not overwrite
+  const currentValuesRecordId = `${toolCallId}-current`;
 
   const changedFieldNames = Object.keys(values).filter(
     (fieldName) => fieldName !== 'id',
   );
 
   const proposedValues = Object.fromEntries(
-    changedFieldNames.map((fieldName) => {
-      const value = values[fieldName];
-      const previousValue = recordStore?.[fieldName];
-
-      return [
-        fieldName,
-        isPlainObject(value) && isPlainObject(previousValue)
-          ? { ...previousValue, ...value }
-          : value,
-      ];
-    }),
+    changedFieldNames.map((fieldName) => [
+      fieldName,
+      getProposedRecordFieldValue({
+        fieldDefinition: fieldDefinitionsByArgumentName.get(fieldName),
+        proposedValue: values[fieldName],
+        currentValue: currentValues?.[fieldName],
+      }),
+    ]),
   );
 
   return (
     <StyledRows>
       <UpsertRecordsInStoreEffect
         records={[
-          {
-            ...proposedValues,
-            id: toolCallId,
-            __typename: capitalize(objectNameSingular),
-          },
+          { ...proposedValues, id: toolCallId, __typename: recordTypename },
+          ...(isDefined(currentValues)
+            ? [
+                {
+                  ...currentValues,
+                  id: currentValuesRecordId,
+                  __typename: recordTypename,
+                },
+              ]
+            : []),
         ]}
       />
       {changedFieldNames.map((fieldName) => (
@@ -74,10 +74,15 @@ export const AiChatToolCallApprovalRecordChanges = ({
           key={fieldName}
           toolCallId={toolCallId}
           objectNameSingular={objectNameSingular}
-          previousRecordId={recordId}
           fieldName={fieldName}
           fieldDefinition={fieldDefinitionsByArgumentName.get(fieldName)}
           value={proposedValues[fieldName]}
+          previousRecordId={
+            isDefined(currentValues) && fieldName in currentValues
+              ? currentValuesRecordId
+              : undefined
+          }
+          previousValue={currentValues?.[fieldName]}
           readonly={readonly}
           onChange={onChange}
         />

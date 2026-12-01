@@ -8,7 +8,8 @@ import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 const StyledPreviousValue = styled.del`
   color: ${themeCssVariables.font.color.tertiary};
-  flex-shrink: 0;
+  min-width: 0;
+  overflow: hidden;
 `;
 
 const StyledChangeIcon = styled.span`

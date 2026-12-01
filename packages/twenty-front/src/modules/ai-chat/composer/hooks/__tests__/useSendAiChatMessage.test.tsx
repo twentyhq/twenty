@@ -265,6 +265,7 @@ const renderAiChat = ({
       store.set(currentWorkspaceState.atom, {
         ...mockCurrentWorkspace,
         featureFlags: [
+          ...mockCurrentWorkspace.featureFlags,
           {
             key: FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
             value: isAiChatInboxEnabled,
@@ -398,7 +399,7 @@ describe('useSendAiChatMessage', () => {
         {
           ...getMockObjectMetadataItemOrThrow('note'),
           nameSingular: StandardObjectNameSingular.AgentChatThread,
-          namePlural: 'agentChatThreads',
+          namePlural: 'inboxThreads',
         },
       ],
     });

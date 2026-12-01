@@ -53,7 +53,7 @@ This creates limitations when singular and plural forms are the same, but it imp
 </Accordion>
 
 <Accordion title="Why are some field names protected?">
-Certain field names like `Type` or `Application` are reserved for system use. Choose alternative names like `Category` or `Classification` instead.
+Certain field names like `type` or `workflow` are reserved for system use. Choose alternative names like `Category` or `Classification` instead.
 </Accordion>
 
 <Accordion title="What happens when I deactivate a field?">
@@ -65,12 +65,12 @@ Certain field names like `Type` or `Application` are reserved for system use. Ch
 </Accordion>
 
 <Accordion title="Can I make a field required?">
-Currently, you cannot make custom fields required. All fields accept empty values. You can use workflows to enforce required fields by sending alerts or blocking actions when fields are empty.
+There is no required toggle on fields. On the Organization plan, add a [validation rule](/user-guide/data-model/capabilities/validation-rules) such as `not isEmpty(fieldName)` to block saves when a field is empty.
 </Accordion>
 
 <Accordion title="What's the difference between unique and required?">
 - **Unique**: No two records can have the same value in this field
-- **Required**: The field must have a value (not currently supported for custom fields)
+- **Required**: The field must have a value (set with a [validation rule](/user-guide/data-model/capabilities/validation-rules))
 </Accordion>
 
 <Accordion title="Can I create formula fields?">
@@ -82,7 +82,7 @@ Nested fields are coming in **H2 2026**. Currently, you can use workflows to bri
 </Accordion>
 
 <Accordion title="Can I reorder fields in objects?">
-Yes, go to Settings → Data model → object of your choice → Layout and click **Customize record page**. If this button is disabled, you must create a record.
+Yes, go to Settings → Data model → object of your choice → Layout and click **Customize** in the **Customize record page** card. If this button is disabled, you must create a record, or you need the **Layouts** permission.
 </Accordion>
 </AccordionGroup>
 
@@ -94,7 +94,7 @@ Yes! Self-referencing relations are supported and recommended for use cases like
 </Accordion>
 
 <Accordion title="Can I create many-to-many relationships?">
-Many-to-many relationships are coming in **H2 2026**. Currently, create an intermediate object with two one-to-many relationships as a workaround.
+Yes, with a junction object: an intermediate object with two one-to-many relationships. Twenty can then show the linked records directly. See [How to Create Many-to-Many Relations](/user-guide/data-model/how-tos/create-many-to-many-relations).
 
 For example, to link People and Projects (many-to-many), create a "Project Assignments" object with:
 - A relation to People (many assignments → one person)
@@ -130,7 +130,7 @@ Go to **Settings → Data Model** to view and edit all your objects and fields.
 </Accordion>
 
 <Accordion title="Why can't I see the Data Model under Settings?">
-Reach out to your workspace administrator. Data model access is usually restricted to administrators only.
+It requires the **Data Model** permission on your role. Reach out to your workspace administrator.
 </Accordion>
 </AccordionGroup>
 

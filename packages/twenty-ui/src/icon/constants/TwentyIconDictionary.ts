@@ -241,6 +241,17 @@ export const TWENTY_ICON_DICTIONARY = [
       'Representing the main navigation sidebar, a modal, or an open or close panel action.',
   },
   {
+    key: 'split-view',
+    label: 'Split View',
+    category: 'layouts',
+    iconName: 'IconLayoutColumns',
+    tablerName: 'layout-columns',
+    keywords: ['split view', 'list and record', 'two panes', 'master detail'],
+    useWhen:
+      'Representing a split view that keeps a list beside the open record.',
+    avoidWhen: 'Representing table columns, a side panel, or a dashboard grid.',
+  },
+  {
     key: 'command-menu-item',
     label: 'Command Menu Item',
     category: 'layouts',

@@ -30,7 +30,6 @@ import { LinkedinContactAutoCreationSection } from 'src/front-components/compone
 import { LinkedinImportSection } from 'src/front-components/components/LinkedinImportSection';
 import { LinkedinPeopleMatchingSection } from 'src/front-components/components/LinkedinPeopleMatchingSection';
 import { LinkedinSettingsSkeleton } from 'src/front-components/components/LinkedinSettingsSkeleton';
-import { LinkedinReadStatusSection } from 'src/front-components/components/LinkedinReadStatusSection';
 import { LinkedinVisibilitySection } from 'src/front-components/components/LinkedinVisibilitySection';
 import { OnMountEffect } from 'src/front-components/components/OnMountEffect';
 import { TimeoutEffect } from 'src/front-components/components/TimeoutEffect';
@@ -317,12 +316,6 @@ export const LinkedinSettings = () => {
               isNameMatchingEnabled={view.settings.isNameMatchingEnabled}
               onChange={(isNameMatchingEnabled) =>
                 handleSettingsChange({ isNameMatchingEnabled })
-              }
-            />
-            <LinkedinReadStatusSection
-              areChatsMarkedAsRead={view.settings.areChatsMarkedAsRead}
-              onChange={(areChatsMarkedAsRead) =>
-                handleSettingsChange({ areChatsMarkedAsRead })
               }
             />
           </Fragment>

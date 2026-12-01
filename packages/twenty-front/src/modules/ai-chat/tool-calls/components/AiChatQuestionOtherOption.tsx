@@ -19,17 +19,19 @@ const StyledPencilIcon = styled.span`
 
 type AiChatQuestionOtherOptionProps = {
   isMultiSelect: boolean;
+  isSelected: boolean;
   value: string;
   onChange: (value: string) => void;
-  onFocus: () => void;
+  onClick: () => void;
   onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => void;
 };
 
 export const AiChatQuestionOtherOption = ({
   isMultiSelect,
+  isSelected,
   value,
   onChange,
-  onFocus,
+  onClick,
   onKeyDown,
 }: AiChatQuestionOtherOptionProps) => {
   const { t } = useLingui();
@@ -43,6 +45,8 @@ export const AiChatQuestionOtherOption = ({
         <ListItem
           render={<label />}
           isContentFullWidth
+          selected={isSelected}
+          indicator="check"
           startIcon={
             <StyledPencilIcon aria-hidden="true">
               <IconPencil
@@ -59,10 +63,8 @@ export const AiChatQuestionOtherOption = ({
             value={value}
             onChange={(event) => onChange(event.target.value)}
             onKeyDown={onKeyDown}
-            onFocus={(event) => {
-              handleFieldFocus(event);
-              onFocus();
-            }}
+            onClick={onClick}
+            onFocus={handleFieldFocus}
             onBlur={handleFieldBlur}
           />
         </ListItem>

@@ -22,11 +22,11 @@ Exportați datele spațiului de lucru în CSV pentru copii de siguranță, rapor
 
 ### Limite de export
 
-* **Maxim 20.000 de înregistrări** pentru fiecare export
+* Un export se oprește dacă fișierul depășește **1 GB** sau necesită mai mult de **o oră** pentru a genera
 * Sunt exportate doar **coloanele vizibile**
 * Sunt exportate doar **înregistrările filtrate** (pe baza vizualizării curente)
 
-<Note>Pentru exporturi mai mari (20.000+ înregistrări), utilizați filtre pentru a exporta în loturi sau folosiți [API](/ro/developers/extend/api).</Note>
+<Note>Pentru exporturi foarte mari, utilizați filtrele pentru a exporta în loturi sau utilizați [API](/ro/developers/extend/api).</Note>
 
 ### Permisiuni
 
@@ -69,7 +69,7 @@ Dacă aveți nevoie doar de un subset de date:
 ## Pasul 3: Exportați datele
 
 1. Faceți clic pe pictograma **⋮** din dreapta sus a tabelului
-2. Selectați **Exportați vizualizarea**
+2. Selectați **Vizualizare Export**
 3. Alegeți unde să salvați fișierul CSV
 4. Așteptați finalizarea descărcării
 
@@ -124,9 +124,9 @@ Dacă exportați pentru a migra către un alt sistem:
 2. **Includeți câmpurile de ID** — acestea ajută la menținerea relațiilor
 3. **Documentați mapările câmpurilor** — notați cum câmpurile Twenty corespund sistemului țintă
 
-## Gestionarea seturilor de date mari (20.000+ înregistrări)
+## Manipularea bazelor de date mari
 
-Limita de export este de 20.000 de înregistrări. Pentru seturi de date mai mari:
+Un export se oprește dacă fișierul depășește 1 GB sau durează mai mult de o oră. Pentru seturi de date mai mari:
 
 ### Opțiunea 1: Export în loturi
 
@@ -159,7 +159,7 @@ Consultați: [Documentație API](/ro/developers/extend/api)
 Salvați vizualizări configurate special pentru export:
 
 1. Configurați coloanele și filtrele
-2. Faceți clic pe **Opțiuni pentru vizualizare** → **Salvați ca vizualizare nouă**
+2. Faceți clic pe **Salvați ca vizualizare nouă** (apare odată ce schimbați filtrele sau sortele)
 3. Denumiți-o "Export - [Scop]"
 
 ### Securizați-vă exporturile
@@ -187,8 +187,8 @@ Fișierele exportate pot conține date sensibile:
     Verificați filtrele. Exportul include doar înregistrările care se potrivesc filtrelor vizualizării curente. Eliminați filtrele pentru a exporta toate înregistrările.
   </Accordion>
 
-  <Accordion title="Pot exporta mai mult de 20.000 de înregistrări?">
-    Nu într-un singur export. Folosiți filtre pentru a exporta în loturi sau utilizați API-ul pentru seturi de date mai mari.
+  <Accordion title="Există o limită a dimensiunii exportului?">
+    Un export se oprește dacă fișierul depășește 1 GB sau are nevoie de mai mult de o oră pentru a genera. Folosiți filtre pentru a exporta în loturi sau utilizați API-ul pentru seturi de date mai mari.
   </Accordion>
 
   <Accordion title="În ce format este fișierul de export?">

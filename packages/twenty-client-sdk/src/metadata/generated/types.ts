@@ -1191,6 +1191,9 @@ export default {
             "frontComponents": [
                 313
             ],
+            "functionsBaseUrl": [
+                4
+            ],
             "grantRoleId": [
                 577
             ],
@@ -1225,6 +1228,9 @@ export default {
                 4
             ],
             "packageJsonFileId": [
+                577
+            ],
+            "primaryPublicDomainId": [
                 577
             ],
             "requestedIframeMediaPermissions": [
@@ -9252,15 +9258,6 @@ export default {
                     ]
                 }
             ],
-            "runConnectionChecks": [
-                183,
-                {
-                    "applicationId": [
-                        577,
-                        "UUID!"
-                    ]
-                }
-            ],
             "runMyApplicationHealthCheck": [
                 83,
                 {
@@ -9396,6 +9393,19 @@ export default {
                     "input": [
                         530,
                         "SetAppKeyValueInput!"
+                    ]
+                }
+            ],
+            "setApplicationPrimaryPublicDomain": [
+                461,
+                {
+                    "applicationId": [
+                        4,
+                        "String!"
+                    ],
+                    "publicDomainId": [
+                        4,
+                        "String!"
                     ]
                 }
             ],
@@ -11932,6 +11942,15 @@ export default {
             "commandMenuItems": [
                 175
             ],
+            "connectionChecks": [
+                183,
+                {
+                    "connectionProviderId": [
+                        577,
+                        "UUID!"
+                    ]
+                }
+            ],
             "currentUser": [
                 681
             ],
@@ -12015,6 +12034,15 @@ export default {
                     "paging": [
                         232,
                         "CursorPaging!"
+                    ]
+                }
+            ],
+            "findApplicationPendingDeferredOperationCount": [
+                2,
+                {
+                    "universalIdentifier": [
+                        4,
+                        "String!"
                     ]
                 }
             ],
