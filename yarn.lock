@@ -34550,12 +34550,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"marked@npm:^17.0.1":
-  version: 17.0.1
-  resolution: "marked@npm:17.0.1"
+"marked@npm:^17.0.6":
+  version: 17.0.6
+  resolution: "marked@npm:17.0.6"
   bin:
     marked: bin/marked.js
-  checksum: 10c0/0197337aad33882308cea52d2c86d7b830a89be729a4010a26a488ae1c224cdc7520b8cce056832a81a127fc39a3827f45e3865c1ff257324cb553cb06ce0e57
+  checksum: 10c0/77961fbb360511d6638491e097cb15b1ef5e643f27c25b9cd52aa3cd92e216fc3cda7dbfc6a10adb7922d1b38df132510df65de4afe6c53c7280772c9d4221bd
   languageName: node
   linkType: hard
 
@@ -44840,6 +44840,7 @@ __metadata:
     ts-morph: "npm:^25.0.0"
     tsc-alias: "npm:^1.8.16"
     tsx: "npm:^4.7.0"
+    twenty-client-sdk: "workspace:*"
     twenty-sdk: "workspace:*"
     twenty-shared: "workspace:*"
     twenty-ui: "workspace:*"
@@ -44991,7 +44992,7 @@ __metadata:
     lodash.isempty: "npm:^4.4.0"
     lodash.omit: "npm:^4.18.0"
     lodash.uniqby: "npm:^4.7.0"
-    marked: "npm:^17.0.1"
+    marked: "npm:^17.0.6"
     microdiff: "npm:^1.3.2"
     monaco-editor: "npm:0.52.2"
     monaco-editor-auto-typings: "npm:^0.4.5"
@@ -45031,6 +45032,7 @@ __metadata:
     transliteration: "npm:^2.3.5"
     ts-jest: "npm:^29.1.1"
     ts-key-enum: "npm:^2.0.12"
+    twenty-client-sdk: "workspace:*"
     twenty-front-component-renderer: "workspace:*"
     twenty-shared: "workspace:*"
     twenty-ui: "workspace:*"
@@ -45283,7 +45285,7 @@ __metadata:
     lodash.snakecase: "npm:4.1.1"
     lodash.uniq: "npm:^4.5.0"
     lodash.uniqby: "npm:^4.7.0"
-    marked: "npm:^17.0.1"
+    marked: "npm:^17.0.6"
     microdiff: "npm:1.4.0"
     mrmime: "npm:^2.0.1"
     ms: "npm:2.1.3"
@@ -45375,7 +45377,7 @@ __metadata:
     libphonenumber-js: "npm:^1.10.26"
     lodash.camelcase: "npm:^4.3.0"
     lodash.escaperegexp: "npm:^4.1.2"
-    marked: "npm:^17.0.1"
+    marked: "npm:^17.0.6"
     microdiff: "npm:^1.3.2"
     prettier: "npm:^3.1.1"
     qs: "npm:^6.15.2"

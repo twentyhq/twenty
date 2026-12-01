@@ -22,6 +22,7 @@ import {
   APPLICATION_UNIVERSAL_IDENTIFIER,
   MEETING_SLOT_REACHED_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
 } from 'src/constants/universal-identifiers';
+import applyInteractions from 'src/logic-functions/apply-interactions';
 import onCalendarInteraction from 'src/logic-functions/on-calendar-interaction';
 import onMeetingHorizonReached from 'src/logic-functions/on-meeting-horizon-reached';
 import onMeetingSlotReached from 'src/logic-functions/on-meeting-slot-reached';
@@ -32,18 +33,39 @@ import onPersonUpdated from 'src/logic-functions/on-person-updated';
 import { createPacedClient } from 'src/utils/create-paced-client';
 import { buildPersonAggregates } from 'src/utils/person-last-contact-aggregation';
 
-const calendarHandler = onCalendarInteraction.config.handler as (
-  batch: unknown,
-) => Promise<void>;
+type Handler = (payload: unknown) => Promise<void>;
+
+const applyInteractionsHandler = applyInteractions.config.handler as Handler;
+
+const withEnqueuedInteractionJob =
+  (enqueueHandler: Handler): Handler =>
+  async (batch) => {
+    const previousCallCount = enqueueJobsMock.mock.calls.length;
+
+    await enqueueHandler(batch);
+
+    for (const [input] of enqueueJobsMock.mock.calls.slice(previousCallCount)) {
+      if (
+        input.logicFunctionUniversalIdentifier ===
+        applyInteractions.config.universalIdentifier
+      ) {
+        await applyInteractionsHandler(input.jobs[0].payload);
+      }
+    }
+  };
+
+const calendarHandler = withEnqueuedInteractionJob(
+  onCalendarInteraction.config.handler as Handler,
+);
 const meetingSlotHandler = onMeetingSlotReached.config.handler as (payload: {
   slotStart: string;
   slotEnd: string;
 }) => Promise<void>;
 const meetingHorizonHandler = onMeetingHorizonReached.config
   .handler as () => Promise<void>;
-const emailHandler = onEmailInteraction.config.handler as (
-  batch: unknown,
-) => Promise<void>;
+const emailHandler = withEnqueuedInteractionJob(
+  onEmailInteraction.config.handler as Handler,
+);
 const opportunityCreatedHandler = onOpportunityCreated.config.handler as (
   batch: unknown,
 ) => Promise<void>;
@@ -1050,12 +1072,12 @@ describe('last contact handlers', () => {
     expect(
       (await getPersonLastContact(client, personId)).lastContactAt,
     ).toBeNull();
-    expect(enqueueJobsMock).toHaveBeenCalledTimes(1);
-    expect(enqueueJobsMock.mock.calls[0][0]).toMatchObject({
+    expect(enqueueJobsMock).toHaveBeenCalledTimes(2);
+    expect(enqueueJobsMock.mock.calls[1][0]).toMatchObject({
       logicFunctionUniversalIdentifier:
         MEETING_SLOT_REACHED_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
     });
-    const [{ payload }] = enqueueJobsMock.mock.calls[0][0].jobs;
+    const [{ payload }] = enqueueJobsMock.mock.calls[1][0].jobs;
     expect(asTime(payload.slotStart)).toBeLessThanOrEqual(asTime(startsAt)!);
     expect(asTime(payload.slotEnd)).toBeGreaterThan(asTime(startsAt)!);
   });
