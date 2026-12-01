@@ -216,7 +216,9 @@ export class AccessGroupPropagationPlanService {
 
     return {
       ...computeAccessGroupPropagationRecordCounts(
-        ruleChangePayloads.flatMap(({ objectComputes }) => objectComputes),
+        ruleChangePayloads.flatMap(({ objectComputes }) =>
+          objectComputes.filter(({ recordIds }) => !isDefined(recordIds)),
+        ),
       ),
       isInProgress: isNonEmptyArray(ruleChangePayloads),
     };
@@ -267,7 +269,7 @@ export class AccessGroupPropagationPlanService {
         updatePayload: ({ objectComputes }) => {
           const nextObjectComputeIndex = objectComputes.findIndex(
             ({ isComputed, isLockedRetryExhausted }) =>
-              !isComputed && isLockedRetryExhausted !== true,
+              !isComputed && !isLockedRetryExhausted,
           );
 
           return {
