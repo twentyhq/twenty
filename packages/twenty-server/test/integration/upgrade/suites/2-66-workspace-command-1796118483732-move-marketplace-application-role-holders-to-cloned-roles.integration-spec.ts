@@ -2,6 +2,7 @@ import { randomUUID } from 'crypto';
 
 import gql from 'graphql-tag';
 import { currentUser } from 'test/integration/graphql/suites/user-session/utils/current-user.util';
+import { sendInvitations } from 'test/integration/graphql/suites/user-session/utils/send-invitations.util';
 import { deleteUserFromWorkspace } from 'test/integration/graphql/suites/user-session/utils/delete-user-from-workspace.util';
 import { signUpInWorkspaceAndGetAccessToken } from 'test/integration/graphql/utils/sign-up-in-workspace-and-get-access-token.util';
 import { updateWorkspace } from 'test/integration/graphql/utils/update-workspace.util';
@@ -158,6 +159,7 @@ describe('2-66 workspace command - move marketplace application role holders to 
   let roleIds: { requested: string; agent: string };
   let initialRoleIds: Record<'workspaceDefault' | 'jony' | 'phil', string>;
   let apiKeyIds: string[] = [];
+  let invitationIds: Record<'pending' | 'onboarding' | 'expired', string>;
   const webhookIds: string[] = [];
   let channelId: string;
   let computedPermissionsBefore: Record<string, unknown>;
@@ -272,6 +274,42 @@ describe('2-66 workspace command - move marketplace application role holders to 
       webhookIds.push(response.body.data.createWebhook.id);
     }
 
+    const invitationEmails = {
+      pending: `role-backfill-${randomUUID()}@example.com`,
+      onboarding: `role-backfill-${randomUUID()}@example.com`,
+      expired: `role-backfill-${randomUUID()}@example.com`,
+    };
+    const { errors: invitationErrors } = await sendInvitations({
+      input: {
+        emails: Object.values(invitationEmails),
+        roleId: roleIds.requested,
+      },
+      expectToFail: false,
+    });
+
+    expect(invitationErrors).toBeUndefined();
+
+    const invitations = await query<{ id: string; email: string }>(
+      `SELECT id, context->>'email' AS email FROM core."appToken" WHERE "workspaceId" = $1 AND context->>'email' = ANY($2)`,
+      [WORKSPACE_ID, Object.values(invitationEmails)],
+    );
+    const findInvitationId = (email: string) =>
+      invitations.find((invitation) => invitation.email === email)!.id;
+
+    invitationIds = {
+      pending: findInvitationId(invitationEmails.pending),
+      onboarding: findInvitationId(invitationEmails.onboarding),
+      expired: findInvitationId(invitationEmails.expired),
+    };
+    await query(
+      `UPDATE core."appToken" SET type = 'ONBOARDING_INVITATION_TOKEN' WHERE id = $1`,
+      [invitationIds.onboarding],
+    );
+    await query(
+      `UPDATE core."appToken" SET "expiresAt" = now() - interval '1 day' WHERE id = $1`,
+      [invitationIds.expired],
+    );
+
     const channelResponse = await makeMetadataApiRequest({
       query: CREATE_CHANNEL,
       variables: {
@@ -331,6 +369,9 @@ describe('2-66 workspace command - move marketplace application role holders to 
     });
 
     await query(`DELETE FROM core."apiKey" WHERE id = ANY($1)`, [apiKeyIds]);
+    await query(`DELETE FROM core."appToken" WHERE id = ANY($1)`, [
+      Object.values(invitationIds),
+    ]);
     await query(
       `UPDATE core."workspace" SET "defaultRoleId" = $1 WHERE id = $2`,
       [initialRoleIds.workspaceDefault, WORKSPACE_ID],
@@ -451,6 +492,25 @@ describe('2-66 workspace command - move marketplace application role holders to 
       );
 
       expect(roleTarget.roleId).toBe(roleIds.agent);
+    });
+
+    it('repoints pending invitations to the clone, onboarding ones included, and leaves expired ones', async () => {
+      const cloneRoleId = (await findCloneRole('Role backfill requested role'))
+        .id;
+      const invitationRoleIds = await query<{ id: string; roleId: string }>(
+        `SELECT id, context->>'roleId' AS "roleId" FROM core."appToken" WHERE id = ANY($1)`,
+        [Object.values(invitationIds)],
+      );
+
+      expect(
+        Object.fromEntries(
+          invitationRoleIds.map(({ id, roleId }) => [id, roleId]),
+        ),
+      ).toEqual({
+        [invitationIds.pending]: cloneRoleId,
+        [invitationIds.onboarding]: cloneRoleId,
+        [invitationIds.expired]: roleIds.requested,
+      });
     });
 
     it('moves the workspace default role to the clone, and a new member joins on it', async () => {

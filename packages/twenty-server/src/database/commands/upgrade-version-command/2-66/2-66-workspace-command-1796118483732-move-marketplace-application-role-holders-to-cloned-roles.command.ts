@@ -225,9 +225,15 @@ export class MoveMarketplaceApplicationRoleHoldersToClonedRolesCommand extends P
   ): Promise<PendingInvitation[]> {
     return await this.coreDataSource.query(
       `SELECT id, context->>'roleId' AS "roleId" FROM core."appToken"
-       WHERE "workspaceId" = $1 AND type = $2 AND "deletedAt" IS NULL AND "revokedAt" IS NULL
-       AND context->>'roleId' IS NOT NULL`,
-      [workspaceId, AppTokenType.InvitationToken],
+       WHERE "workspaceId" = $1 AND type = ANY($2) AND "deletedAt" IS NULL AND "revokedAt" IS NULL
+       AND "expiresAt" > now() AND context->>'roleId' IS NOT NULL`,
+      [
+        workspaceId,
+        [
+          AppTokenType.InvitationToken,
+          AppTokenType.OnboardingInvitationToken,
+        ],
+      ],
     );
   }
 
