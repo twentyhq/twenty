@@ -268,7 +268,7 @@ export class ChatExecutionService {
             })
             .catch((error): WorkspaceSchemaObject[] => {
               this.logger.warn(
-                `Workspace schema unavailable: ${formatErrorWithCause(error)}`,
+                `Workspace schema unavailable for workspace ${workspace.id}: ${formatErrorWithCause(error)}`,
               );
 
               return [];
