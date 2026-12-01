@@ -24,11 +24,6 @@ const StyledAnsweredQuestion = styled.div`
     --thinking-step-prefix-color: ${themeCssVariables.font.color.primary};
     color: ${themeCssVariables.font.color.secondary};
   }
-
-  .dark & [data-thinking-step-row] > button:is(:hover, :focus-visible) {
-    --thinking-step-prefix-color: ${themeCssVariables.font.color.tertiary};
-    color: ${themeCssVariables.font.color.light};
-  }
 `;
 
 export const AiChatQuestionStatusRenderer = ({
