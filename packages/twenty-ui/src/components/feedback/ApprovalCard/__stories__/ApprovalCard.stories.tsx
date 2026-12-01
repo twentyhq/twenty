@@ -1,7 +1,8 @@
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 
 import { ApprovalCard } from '@ui/components/feedback/ApprovalCard/ApprovalCard';
-import { IconCalendarEvent, IconMail } from '@ui/icon';
+import { IconCalendarEvent, IconMail, IconUser } from '@ui/icon';
+import { Chip } from '@ui/primitives/data-display/Chip/Chip';
 import { Button } from '@ui/primitives/input/Button/Button';
 import { A11Y_DEFER_COLOR_CONTRAST, ComponentDecorator } from '@ui/testing';
 import { themeCssVariables } from '@ui/theme';
@@ -31,6 +32,23 @@ export const Display: Story = {
         <Button size="sm">{'Keep it'}</Button>
         <Button size="sm" variant="solid" color="danger">
           {'Decline'}
+        </Button>
+      </>
+    ),
+  },
+};
+
+export const TitleEndElement: Story = {
+  args: {
+    title: 'Update',
+    titleEndElement: <Chip>{'Ada Lovelace'}</Chip>,
+    icon: <IconUser size={themeCssVariables.icon.size.md} />,
+    children: 'Job title: Analyst → Lead engineer',
+    actions: (
+      <>
+        <Button size="sm">{'Skip'}</Button>
+        <Button size="sm" variant="solid" color="accent">
+          {'Update'}
         </Button>
       </>
     ),

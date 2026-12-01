@@ -8,6 +8,7 @@ import { type ApprovalCardProps } from './types/ApprovalCardProps';
 
 export const ApprovalCard = ({
   title,
+  titleEndElement,
   icon,
   hint,
   actions,
@@ -32,7 +33,10 @@ export const ApprovalCard = ({
                 {icon}
               </span>
             )}
-            <span className={styles.title}>{title}</span>
+            <span className={styles.titleContent}>
+              <span className={styles.title}>{title}</span>
+              {titleEndElement}
+            </span>
           </div>
           <div
             className={clsx(

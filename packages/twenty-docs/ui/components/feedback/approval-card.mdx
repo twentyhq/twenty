@@ -54,7 +54,7 @@ export const DeclineBookingCard = ({
 
 ## Content and actions
 
-The content sits in a white bordered box by default. Pass `isContentBoxed={false}` when the content draws its own surface, such as an email editor. The `actions` slot takes any nodes: name the primary button after the action it runs and put it last. Your application owns the labels, their translations and the loading and disabled states.
+Pass `titleEndElement` to show a short node right after the title, such as a chip for the record the action changes. The content sits in a white bordered box by default. Pass `isContentBoxed={false}` when the content draws its own surface, such as an email editor. The `actions` slot takes any nodes: name the primary button after the action it runs and put it last. Your application owns the labels, their translations and the loading and disabled states.
 
 In a front component, answer the approval with `useToolCallApproval()` from `twenty-sdk/front-component`. See [logic functions](/developers/extend/apps/logic/logic-functions).
 

@@ -41,6 +41,13 @@
   flex-shrink: 0;
 }
 
+.titleContent {
+  align-items: center;
+  display: flex;
+  gap: var(--t-spacing-1);
+  min-width: 0;
+}
+
 .title {
   min-width: 0;
   overflow: hidden;

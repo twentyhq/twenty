@@ -4,6 +4,8 @@ import { type ApprovalCard } from '../src/components/feedback/ApprovalCard/Appro
 
 export const APPROVAL_CARD_PROP_DESCRIPTIONS = {
   title: 'Name of the action waiting for a decision, truncated on one line.',
+  titleEndElement:
+    'Optional node shown right after the title, such as a record chip.',
   icon: 'Optional decorative icon node shown before the title.',
   hint: 'Optional supporting text shown at the start of the footer.',
   actions:

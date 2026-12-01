@@ -14612,6 +14612,13 @@
         "required": true,
         "defaultValue": null,
         "description": "Name of the action waiting for a decision, truncated on one line."
+      },
+      {
+        "name": "titleEndElement",
+        "type": "ReactNode",
+        "required": false,
+        "defaultValue": null,
+        "description": "Optional node shown right after the title, such as a record chip."
       }
     ]
   },
