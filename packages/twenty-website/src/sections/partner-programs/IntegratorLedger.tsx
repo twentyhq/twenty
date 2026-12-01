@@ -3,6 +3,12 @@
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { styled } from '@linaria/react';
+import {
+  IconCalendar,
+  IconPercentage,
+  IconRepeat,
+  IconUsers,
+} from '@tabler/icons-react';
 import { type ChangeEvent, type ReactNode, useEffect, useState } from 'react';
 
 import { useAnimatedNumber } from '@/platform/motion';
@@ -14,6 +20,7 @@ import {
   EASING,
   FONT_WEIGHT,
   fontFamily,
+  fontSize,
   paletteColorNumber,
   radius,
   REDUCED_MOTION,
@@ -137,6 +144,8 @@ const LEDGER_ROW_GAP = 8;
 const BILL_OVERLAP = { narrow: 14, wide: 30 } as const;
 // The bill's padding, which the note beside it takes too.
 const BILL_PADDING = 6;
+// The gap between the bill's lines, which the footnote's lines take too.
+const BILL_LINE_GAP = 2;
 // The bill's width (spacing steps): 400px, a note's measure.
 const BILL_WIDTH = 100;
 // The gap between the rows the bill and the seats share, and the slider's
@@ -255,7 +264,7 @@ const ModelFrame = styled.div`
 `;
 
 // Wide, the seats answer the bill row for row: the footnote (what the
-// price is) beside its lines, its last line on "Paid for"; the slider's
+// price is) beside its lines, line for line; the slider's
 // track level with its rule; the count and its name beside the total and
 // its name, in the same figure style. On a phone they read in their own
 // order: count, slider, footnote. The note takes the bill's padding so
@@ -351,13 +360,52 @@ const BillLines = styled.dl`
   }
 
   & > div + div {
-    margin-top: ${spacing(2)};
+    margin-top: ${spacing(BILL_LINE_GAP)};
   }
 
   & dd {
     font-variant-numeric: tabular-nums;
   }
 `;
+
+// The bill's legend, one short line per bill line and in the bill's line
+// gap, so each line faces one of the bill's. Each line is the level cards'
+// perk row: a blue icon in a frame one text line tall, then the text.
+const FootnoteLines = styled.ul`
+  list-style: none;
+  padding: 0;
+
+  & > * + * {
+    margin-top: ${spacing(BILL_LINE_GAP)};
+  }
+`;
+
+const FootnoteRow = styled.li`
+  align-items: start;
+  column-gap: ${spacing(3)};
+  display: grid;
+  grid-template-columns: ${spacing(7)} minmax(0, 1fr);
+`;
+
+const FootnoteIconFrame = styled.span`
+  align-items: center;
+  color: ${color('blue')};
+  display: flex;
+  height: calc(${fontSize(4)} * 1.55);
+  justify-content: center;
+`;
+
+const FOOTNOTE_ICON_SIZE_PX = 18;
+
+// Each legend line's icon, by the bill line it explains. Keys, not
+// components, since the section that writes the lines renders on the
+// server.
+const FOOTNOTE_ICONS = {
+  seats: IconUsers,
+  plan: IconCalendar,
+  share: IconPercentage,
+  months: IconRepeat,
+} as const;
 
 // Wide, the rule shares its row with the slider: it sits at the track's
 // height, half the slider's, so the two lines run level.
@@ -421,12 +469,19 @@ const Slider = styled.input`
 `;
 
 type IntegratorLedgerProps = {
-  footnote: string;
+  // the bill's legend: one short line per line of the bill, set beside it
+  footnoteLines: readonly {
+    icon: keyof typeof FOOTNOTE_ICONS;
+    text: string;
+  }[];
   intro: ReactNode;
 };
 
 // Seats in, twelve months of commission out.
-export function IntegratorLedger({ footnote, intro }: IntegratorLedgerProps) {
+export function IntegratorLedger({
+  footnoteLines,
+  intro,
+}: IntegratorLedgerProps) {
   const { i18n } = useLingui();
   const [seats, setSeats] = useState(INTEGRATOR_LEDGER.defaultSeats);
   const [hasEntered, setHasEntered] = useState(false);
@@ -484,14 +539,22 @@ export function IntegratorLedger({ footnote, intro }: IntegratorLedgerProps) {
               value={seats}
             />
           </SliderTrack>
-          <Body muted size="sm">
-            {i18n._(
-              msg`Estimate on the Organization plan at $${seatPricePerMonth} per seat per month, billed yearly.`,
-            )}
-            {/* one sentence per line, in the paragraph's own leading */}
-            <br />
-            {footnote}
-          </Body>
+          <FootnoteLines>
+            {footnoteLines.map(({ icon, text }) => {
+              const LineIcon = FOOTNOTE_ICONS[icon];
+
+              return (
+                <FootnoteRow key={text}>
+                  <FootnoteIconFrame>
+                    <LineIcon aria-hidden size={FOOTNOTE_ICON_SIZE_PX} />
+                  </FootnoteIconFrame>
+                  <Body as="span" muted size="sm">
+                    {text}
+                  </Body>
+                </FootnoteRow>
+              );
+            })}
+          </FootnoteLines>
         </NoteArea>
         <ModelFrame style={cssVariableStyle({ '--row': 2 })}>
           <HalftoneModel
