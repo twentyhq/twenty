@@ -42,7 +42,6 @@ export type CommandMenuItemOverrides = {
   availabilityType?: CommandMenuItemAvailabilityType;
   availabilityObjectMetadataId?: SerializedRelation | null;
   availabilityCoreObjectName?: CommandMenuCoreObjectName | null;
-  availabilityNativePageKey?: string | null;
   engineComponentKey?: EngineComponentKey;
   pageLayoutId?: SerializedRelation | null;
 };

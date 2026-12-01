@@ -6,9 +6,6 @@ import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/works
 
 type WorkspaceIdRow = { workspaceId: string };
 
-const nativePageKeyFromCoreObjectNameSql = (entry: string) =>
-  `CASE WHEN ${entry}->>'availabilityCoreObjectName' IN ('workflow', 'workflows') THEN 'workflows' END`;
-
 @RegisteredInstanceCommand('2.66.0', 1796128626635, { type: 'slow' })
 export class BackfillCommandMenuItemAvailabilityNativePageKeySlowInstanceCommand
   implements SlowInstanceCommand
@@ -16,8 +13,8 @@ export class BackfillCommandMenuItemAvailabilityNativePageKeySlowInstanceCommand
   constructor(private readonly workspaceCacheService: WorkspaceCacheService) {}
 
   async runDataMigration(dataSource: DataSource): Promise<void> {
-    const normalizedRows: WorkspaceIdRow[] = await dataSource.query(
-      `WITH normalized AS (
+    const movedRows: WorkspaceIdRow[] = await dataSource.query(
+      `WITH moved AS (
         UPDATE "core"."commandMenuItem"
           SET "availabilityNativePageKey" = CASE "availabilityCoreObjectName"
             WHEN 'agents' THEN 'agents'
@@ -25,7 +22,7 @@ export class BackfillCommandMenuItemAvailabilityNativePageKeySlowInstanceCommand
           END
           WHERE "availabilityCoreObjectName" IN ('workflows', 'agents')
           RETURNING "workspaceId"
-      ) SELECT DISTINCT "workspaceId" FROM normalized`,
+      ) SELECT DISTINCT "workspaceId" FROM moved`,
     );
 
     await dataSource.query(
@@ -36,39 +33,16 @@ export class BackfillCommandMenuItemAvailabilityNativePageKeySlowInstanceCommand
     );
 
     const overriddenRows: WorkspaceIdRow[] = await dataSource.query(
-      `WITH copied AS (
-        UPDATE "core"."commandMenuItem" SET "overrides" = CASE
-          WHEN "overrides" ? 'availabilityCoreObjectName'
-            THEN jsonb_build_object('availabilityNativePageKey', ${nativePageKeyFromCoreObjectNameSql('"overrides"')}) || "overrides"
-          ELSE (
-            SELECT jsonb_object_agg(
-              "author",
-              CASE
-                WHEN jsonb_typeof("entry") = 'object' AND "entry" ? 'availabilityCoreObjectName'
-                  THEN jsonb_build_object('availabilityNativePageKey', ${nativePageKeyFromCoreObjectNameSql('"entry"')}) || "entry"
-                ELSE "entry"
-              END
-            )
-            FROM jsonb_each("overrides") AS "authoredOverride"("author", "entry")
-          )
-        END
-        WHERE jsonb_typeof("overrides") = 'object'
-          AND (
-            "overrides" ? 'availabilityCoreObjectName'
-            OR EXISTS (
-              SELECT 1
-              FROM jsonb_each("overrides") AS "authoredOverride"("author", "entry")
-              WHERE jsonb_typeof("entry") = 'object' AND "entry" ? 'availabilityCoreObjectName'
-            )
-          )
-        RETURNING "workspaceId"
-      ) SELECT DISTINCT "workspaceId" FROM copied`,
+      `WITH synced AS (
+        UPDATE "core"."commandMenuItem"
+          SET "overrides" = "overrides"
+          WHERE strpos("overrides"::text, '"availabilityCoreObjectName"') > 0
+          RETURNING "workspaceId"
+      ) SELECT DISTINCT "workspaceId" FROM synced`,
     );
 
     const workspaceIds = new Set(
-      [...normalizedRows, ...overriddenRows].map(
-        ({ workspaceId }) => workspaceId,
-      ),
+      [...movedRows, ...overriddenRows].map(({ workspaceId }) => workspaceId),
     );
 
     for (const workspaceId of workspaceIds) {
@@ -82,31 +56,7 @@ export class BackfillCommandMenuItemAvailabilityNativePageKeySlowInstanceCommand
     return;
   }
 
-  public async down(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.query(
-      `UPDATE "core"."commandMenuItem" SET "overrides" = CASE
-        WHEN "overrides" ? 'availabilityCoreObjectName' OR "overrides" ? 'availabilityNativePageKey'
-          THEN "overrides" - 'availabilityNativePageKey'
-        ELSE (
-          SELECT jsonb_object_agg(
-            "author",
-            CASE
-              WHEN jsonb_typeof("entry") = 'object' THEN "entry" - 'availabilityNativePageKey'
-              ELSE "entry"
-            END
-          )
-          FROM jsonb_each("overrides") AS "authoredOverride"("author", "entry")
-        )
-      END
-      WHERE jsonb_typeof("overrides") = 'object'
-        AND (
-          "overrides" ? 'availabilityNativePageKey'
-          OR EXISTS (
-            SELECT 1
-            FROM jsonb_each("overrides") AS "authoredOverride"("author", "entry")
-            WHERE jsonb_typeof("entry") = 'object' AND "entry" ? 'availabilityNativePageKey'
-          )
-        )`,
-    );
+  public async down(_queryRunner: QueryRunner): Promise<void> {
+    return;
   }
 }

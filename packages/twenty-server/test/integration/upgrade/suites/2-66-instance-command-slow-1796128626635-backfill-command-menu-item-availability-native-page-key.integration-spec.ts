@@ -228,6 +228,54 @@ describe('2-66 instance commands 1796128625635 and 1796128626635 - add and backf
     expect(await findScope(oldWriterId)).toEqual({ old: null, new: null });
   });
 
+  it('keeps the override scope keys in sync whichever one a release writes', async () => {
+    const [workflowId] = await findItemIds('workflow');
+
+    await queryRunner.query(
+      'UPDATE "core"."commandMenuItem" SET overrides = $2::jsonb WHERE id = $1',
+      [
+        workflowId,
+        JSON.stringify({
+          [AUTHOR]: { isPinned: true, availabilityCoreObjectName: 'workflow' },
+        }),
+      ],
+    );
+
+    expect(await findOverrides(workflowId)).toEqual({
+      [AUTHOR]: {
+        isPinned: true,
+        availabilityCoreObjectName: 'workflow',
+        availabilityNativePageKey: 'workflows',
+      },
+    });
+
+    await queryRunner.query(
+      `UPDATE "core"."commandMenuItem"
+        SET overrides = jsonb_set(overrides, ARRAY[$2, 'availabilityNativePageKey'], '"agents"'::jsonb)
+        WHERE id = $1`,
+      [workflowId, AUTHOR],
+    );
+
+    expect(await findOverrides(workflowId)).toEqual({
+      [AUTHOR]: {
+        isPinned: true,
+        availabilityCoreObjectName: null,
+        availabilityNativePageKey: 'agents',
+      },
+    });
+
+    await queryRunner.query(
+      `UPDATE "core"."commandMenuItem"
+        SET overrides = overrides #- ARRAY[$2, 'availabilityCoreObjectName']
+        WHERE id = $1`,
+      [workflowId, AUTHOR],
+    );
+
+    expect(await findOverrides(workflowId)).toEqual({
+      [AUTHOR]: { isPinned: true },
+    });
+  });
+
   it('removes the column, the trigger and the copied overrides on down', async () => {
     const [legacyId] = await findItemIds('workflow');
 

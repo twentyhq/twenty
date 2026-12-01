@@ -3,9 +3,49 @@ import { type QueryRunner } from 'typeorm';
 import { RegisteredInstanceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-instance-command.decorator';
 import { type FastInstanceCommand } from 'src/engine/core-modules/upgrade/interfaces/fast-instance-command.interface';
 
-const SYNC_AVAILABILITY_NATIVE_PAGE_KEY_FUNCTION = `
+const SYNC_OVERRIDE_ENTRY_FUNCTION = `
+  CREATE OR REPLACE FUNCTION "core"."syncCommandMenuItemAvailabilityOverrideEntry"("newEntry" jsonb, "oldEntry" jsonb)
+  RETURNS jsonb LANGUAGE plpgsql AS $function$
+  BEGIN
+    IF jsonb_typeof("newEntry") IS DISTINCT FROM 'object' THEN
+      RETURN "newEntry";
+    END IF;
+
+    IF ("newEntry" -> 'availabilityNativePageKey') IS DISTINCT FROM ("oldEntry" -> 'availabilityNativePageKey') THEN
+      IF "newEntry" ? 'availabilityNativePageKey' THEN
+        RETURN "newEntry" || jsonb_build_object(
+          'availabilityCoreObjectName',
+          CASE "newEntry" ->> 'availabilityNativePageKey' WHEN 'workflows' THEN 'workflow' END
+        );
+      END IF;
+
+      RETURN "newEntry" - 'availabilityCoreObjectName';
+    END IF;
+
+    IF ("newEntry" -> 'availabilityCoreObjectName') IS DISTINCT FROM ("oldEntry" -> 'availabilityCoreObjectName')
+      OR ("newEntry" ? 'availabilityCoreObjectName' AND NOT "newEntry" ? 'availabilityNativePageKey') THEN
+      IF "newEntry" ? 'availabilityCoreObjectName' THEN
+        RETURN "newEntry" || jsonb_build_object(
+          'availabilityNativePageKey',
+          CASE
+            WHEN "newEntry" ->> 'availabilityCoreObjectName' IN ('workflow', 'workflows') THEN 'workflows'
+            WHEN "newEntry" ->> 'availabilityCoreObjectName' = 'agents' THEN 'agents'
+          END
+        );
+      END IF;
+
+      RETURN "newEntry" - 'availabilityNativePageKey';
+    END IF;
+
+    RETURN "newEntry";
+  END
+  $function$`;
+
+const SYNC_FUNCTION = `
   CREATE OR REPLACE FUNCTION "core"."syncCommandMenuItemAvailabilityNativePageKey"()
   RETURNS trigger LANGUAGE plpgsql AS $function$
+  DECLARE
+    "previousOverrides" jsonb := CASE WHEN TG_OP = 'UPDATE' THEN OLD."overrides" END;
   BEGIN
     IF TG_OP = 'UPDATE'
       AND NEW."availabilityObjectMetadataId" IS NOT NULL
@@ -24,6 +64,27 @@ const SYNC_AVAILABILITY_NATIVE_PAGE_KEY_FUNCTION = `
 
     NEW."availabilityCoreObjectName" := CASE NEW."availabilityNativePageKey" WHEN 'workflows' THEN 'workflow' END;
 
+    IF jsonb_typeof(NEW."overrides") = 'object' AND NEW."overrides" <> '{}'::jsonb THEN
+      IF NEW."overrides" ? 'availabilityCoreObjectName' OR NEW."overrides" ? 'availabilityNativePageKey' THEN
+        NEW."overrides" := "core"."syncCommandMenuItemAvailabilityOverrideEntry"(NEW."overrides", "previousOverrides");
+      ELSE
+        NEW."overrides" := (
+          SELECT jsonb_object_agg(
+            "author",
+            "core"."syncCommandMenuItemAvailabilityOverrideEntry"(
+              "entry",
+              CASE
+                WHEN "previousOverrides" ? 'availabilityCoreObjectName' OR "previousOverrides" ? 'availabilityNativePageKey'
+                  THEN "previousOverrides"
+                ELSE "previousOverrides" -> "author"
+              END
+            )
+          )
+          FROM jsonb_each(NEW."overrides") AS "authoredOverride"("author", "entry")
+        );
+      END IF;
+    END IF;
+
     RETURN NEW;
   END
   $function$`;
@@ -36,7 +97,8 @@ export class AddCommandMenuItemAvailabilityNativePageKeyFastInstanceCommand
     await queryRunner.query(
       'ALTER TABLE "core"."commandMenuItem" ADD COLUMN IF NOT EXISTS "availabilityNativePageKey" character varying',
     );
-    await queryRunner.query(SYNC_AVAILABILITY_NATIVE_PAGE_KEY_FUNCTION);
+    await queryRunner.query(SYNC_OVERRIDE_ENTRY_FUNCTION);
+    await queryRunner.query(SYNC_FUNCTION);
     await queryRunner.query(
       'DROP TRIGGER IF EXISTS "syncCommandMenuItemAvailabilityNativePageKey" ON "core"."commandMenuItem"',
     );
@@ -53,6 +115,31 @@ export class AddCommandMenuItemAvailabilityNativePageKeyFastInstanceCommand
     );
     await queryRunner.query(
       'DROP FUNCTION IF EXISTS "core"."syncCommandMenuItemAvailabilityNativePageKey"()',
+    );
+    await queryRunner.query(
+      'DROP FUNCTION IF EXISTS "core"."syncCommandMenuItemAvailabilityOverrideEntry"(jsonb, jsonb)',
+    );
+    await queryRunner.query(
+      `UPDATE "core"."commandMenuItem" SET "availabilityCoreObjectName" = 'agents'
+        WHERE "availabilityNativePageKey" = 'agents'`,
+    );
+    await queryRunner.query(
+      `UPDATE "core"."commandMenuItem" SET "overrides" = CASE
+        WHEN "overrides" ? 'availabilityCoreObjectName' OR "overrides" ? 'availabilityNativePageKey'
+          THEN "overrides" - 'availabilityNativePageKey'
+        ELSE (
+          SELECT jsonb_object_agg(
+            "author",
+            CASE
+              WHEN jsonb_typeof("entry") = 'object' THEN "entry" - 'availabilityNativePageKey'
+              ELSE "entry"
+            END
+          )
+          FROM jsonb_each("overrides") AS "authoredOverride"("author", "entry")
+        )
+      END
+      WHERE jsonb_typeof("overrides") = 'object'
+        AND strpos("overrides"::text, '"availabilityNativePageKey"') > 0`,
     );
     await queryRunner.query(
       'ALTER TABLE "core"."commandMenuItem" DROP COLUMN IF EXISTS "availabilityNativePageKey"',
