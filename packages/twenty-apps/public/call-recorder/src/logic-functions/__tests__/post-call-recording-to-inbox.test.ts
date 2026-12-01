@@ -1,5 +1,5 @@
-import { isUndefined } from '@sniptt/guards';
 import { RetryableLogicFunctionError } from 'twenty-sdk/logic-function';
+import { isDefined } from 'twenty-sdk/utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -255,37 +255,19 @@ const seed = ({
           userWorkspaceId: buildUserWorkspaceId(workspaceMemberId),
           workspaceMemberId,
           variables: [
-            ...(isUndefined(recapsValueByWorkspaceMemberId[workspaceMemberId])
-              ? []
-              : [
-                  {
-                    key: 'CALL_RECORDER_MEMBER_INBOX_RECAPS_ENABLED',
-                    value: recapsValueByWorkspaceMemberId[workspaceMemberId],
-                  },
-                ]),
-            ...(isUndefined(
-              followUpEmailsValueByWorkspaceMemberId[workspaceMemberId],
-            )
-              ? []
-              : [
-                  {
-                    key: 'CALL_RECORDER_MEMBER_FOLLOW_UP_EMAILS_ENABLED',
-                    value:
-                      followUpEmailsValueByWorkspaceMemberId[workspaceMemberId],
-                  },
-                ]),
-            ...(isUndefined(
-              followUpTasksValueByWorkspaceMemberId[workspaceMemberId],
-            )
-              ? []
-              : [
-                  {
-                    key: 'CALL_RECORDER_MEMBER_FOLLOW_UP_TASKS_ENABLED',
-                    value:
-                      followUpTasksValueByWorkspaceMemberId[workspaceMemberId],
-                  },
-                ]),
-          ],
+            {
+              key: 'CALL_RECORDER_MEMBER_INBOX_RECAPS_ENABLED',
+              value: recapsValueByWorkspaceMemberId[workspaceMemberId],
+            },
+            {
+              key: 'CALL_RECORDER_MEMBER_FOLLOW_UP_EMAILS_ENABLED',
+              value: followUpEmailsValueByWorkspaceMemberId[workspaceMemberId],
+            },
+            {
+              key: 'CALL_RECORDER_MEMBER_FOLLOW_UP_TASKS_ENABLED',
+              value: followUpTasksValueByWorkspaceMemberId[workspaceMemberId],
+            },
+          ].filter(({ value }) => isDefined(value)),
         }),
       ),
     };

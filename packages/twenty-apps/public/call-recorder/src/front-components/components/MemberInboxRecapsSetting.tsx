@@ -64,7 +64,9 @@ export const MemberInboxRecapsSetting = () => {
               }
               Icon={IconMail}
               title={t('Follow-up emails')}
-              description={t('Suggest emails to the attendees in your recaps.')}
+              description={t(
+                'Suggest emails to the attendees in your recaps, sent only once you approve them.',
+              )}
               disabled={!isEnabled}
               divider
             />
@@ -74,7 +76,9 @@ export const MemberInboxRecapsSetting = () => {
               }
               Icon={IconCheckbox}
               title={t('Follow-up tasks')}
-              description={t('Suggest tasks in your recaps.')}
+              description={t(
+                'Suggest tasks in your recaps, created only once you approve them.',
+              )}
               disabled={!isEnabled}
             />
           </>
