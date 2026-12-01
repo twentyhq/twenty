@@ -34,6 +34,7 @@ const DOMAIN_NAME_VIEW_FIELD_ID = '40000000-0000-4000-8000-000000000002';
 const EMPLOYEES_VIEW_FIELD_ID = '40000000-0000-4000-8000-000000000003';
 const CITY_VIEW_FIELD_ID = '40000000-0000-4000-8000-000000000004';
 const LINKEDIN_LINK_VIEW_FIELD_ID = '40000000-0000-4000-8000-000000000006';
+const EXTRA_EMPLOYEES_VIEW_FIELD_ID = '40000000-0000-4000-8000-000000000007';
 
 const buildField = ({
   id,
@@ -166,12 +167,14 @@ const buildViewField = ({
   position,
   isVisible = true,
   isActive = true,
+  isCanonical = true,
 }: {
   id: string;
   fieldMetadataId: string;
   position: number;
   isVisible?: boolean;
   isActive?: boolean;
+  isCanonical?: boolean;
 }): FlatViewField => ({
   id,
   universalIdentifier: id,
@@ -195,7 +198,7 @@ const buildViewField = ({
   label: null,
   isActive,
   isSystemSideEffect: false,
-  isCanonical: true,
+  isCanonical,
   overrides: null,
   universalOverrides: null,
   createdAt: CREATED_AT,
@@ -230,6 +233,22 @@ const removedLinkedinLinkViewField = buildViewField({
   position: 4,
   isActive: false,
 });
+
+const extraEmployeesViewField = buildViewField({
+  id: EXTRA_EMPLOYEES_VIEW_FIELD_ID,
+  fieldMetadataId: EMPLOYEES_FIELD_ID,
+  position: 5,
+  isCanonical: false,
+});
+
+const snapshotWithExtraColumn = () =>
+  buildSnapshot([
+    nameViewField,
+    domainNameViewField,
+    employeesViewField,
+    cityViewField,
+    extraEmployeesViewField,
+  ]);
 
 const buildSnapshot = (
   viewFields: FlatViewField[] = [
@@ -487,5 +506,124 @@ describe('computeWidgetViewFieldsUpsert', () => {
         flatFieldMetadataMaps,
       }),
     ).toThrow('Field "linkedinLink" was removed from this widget');
+  });
+  describe('extra columns', () => {
+    it('keeps an extra column at its listed position next to the regular column of the same field', () => {
+      const result = computeWidgetViewFieldsUpsert({
+        fields: [
+          { fieldName: 'name' },
+          { fieldName: 'employees' },
+          {
+            fieldName: 'employees',
+            extraColumnId: EXTRA_EMPLOYEES_VIEW_FIELD_ID,
+          },
+          { fieldName: 'domainName' },
+          { fieldName: 'city' },
+        ],
+        snapshot: snapshotWithExtraColumn(),
+        flatFieldMetadataMaps,
+      });
+
+      expect(result).toEqual([
+        { viewFieldId: NAME_VIEW_FIELD_ID, isVisible: true, position: 0 },
+        { viewFieldId: EMPLOYEES_VIEW_FIELD_ID, isVisible: true, position: 1 },
+        {
+          viewFieldId: EXTRA_EMPLOYEES_VIEW_FIELD_ID,
+          isVisible: true,
+          position: 2,
+        },
+        {
+          viewFieldId: DOMAIN_NAME_VIEW_FIELD_ID,
+          isVisible: true,
+          position: 3,
+        },
+        { viewFieldId: CITY_VIEW_FIELD_ID, isVisible: true, position: 4 },
+      ]);
+    });
+
+    it('hides an extra column left out of the list', () => {
+      const result = computeWidgetViewFieldsUpsert({
+        fields: [
+          { fieldName: 'name' },
+          { fieldName: 'employees' },
+          { fieldName: 'domainName' },
+          { fieldName: 'city' },
+        ],
+        snapshot: snapshotWithExtraColumn(),
+        flatFieldMetadataMaps,
+      });
+
+      expect(result).toContainEqual({
+        viewFieldId: EXTRA_EMPLOYEES_VIEW_FIELD_ID,
+        isVisible: false,
+        position: 4,
+      });
+    });
+
+    it('hides the regular column of a field when only its extra column is listed', () => {
+      const result = computeWidgetViewFieldsUpsert({
+        fields: [
+          { fieldName: 'name' },
+          {
+            fieldName: 'employees',
+            extraColumnId: EXTRA_EMPLOYEES_VIEW_FIELD_ID,
+          },
+        ],
+        snapshot: snapshotWithExtraColumn(),
+        flatFieldMetadataMaps,
+      });
+
+      expect(result).toEqual([
+        { viewFieldId: NAME_VIEW_FIELD_ID, isVisible: true, position: 0 },
+        {
+          viewFieldId: EXTRA_EMPLOYEES_VIEW_FIELD_ID,
+          isVisible: true,
+          position: 1,
+        },
+        {
+          viewFieldId: DOMAIN_NAME_VIEW_FIELD_ID,
+          isVisible: false,
+          position: 2,
+        },
+        { viewFieldId: EMPLOYEES_VIEW_FIELD_ID, isVisible: false, position: 3 },
+        { viewFieldId: CITY_VIEW_FIELD_ID, isVisible: false, position: 4 },
+      ]);
+    });
+
+    it('refuses an extraColumnId that is not an extra column of the listed field', () => {
+      expect(() =>
+        computeWidgetViewFieldsUpsert({
+          fields: [
+            { fieldName: 'name' },
+            { fieldName: 'city', extraColumnId: EXTRA_EMPLOYEES_VIEW_FIELD_ID },
+          ],
+          snapshot: snapshotWithExtraColumn(),
+          flatFieldMetadataMaps,
+        }),
+      ).toThrow(
+        `Field "city" has no extra column "${EXTRA_EMPLOYEES_VIEW_FIELD_ID}"`,
+      );
+    });
+
+    it('refuses an extra column listed twice', () => {
+      expect(() =>
+        computeWidgetViewFieldsUpsert({
+          fields: [
+            {
+              fieldName: 'employees',
+              extraColumnId: EXTRA_EMPLOYEES_VIEW_FIELD_ID,
+            },
+            {
+              fieldName: 'employees',
+              extraColumnId: EXTRA_EMPLOYEES_VIEW_FIELD_ID,
+            },
+          ],
+          snapshot: snapshotWithExtraColumn(),
+          flatFieldMetadataMaps,
+        }),
+      ).toThrow(
+        `Extra column "${EXTRA_EMPLOYEES_VIEW_FIELD_ID}" is listed twice in fields`,
+      );
+    });
   });
 });
