@@ -176,7 +176,7 @@ export class RecordAccessGroupRepository {
     recordIds: string[];
     isSkippingLockedRecords: boolean;
     transactionScope?: RecordPermissionTransactionScope;
-  }): Promise<{ updatedRecordIds: string[]; skippedRecordIds: string[] }> {
+  }): Promise<{ changedRecordIds: string[]; lockedRecordIds: string[] }> {
     const rows = await this.recordPermissionQueryService.execute<{
       id: string;
       isSkipped: boolean;
@@ -196,10 +196,10 @@ export class RecordAccessGroupRepository {
     });
 
     return {
-      updatedRecordIds: rows
+      changedRecordIds: rows
         .filter(({ isSkipped }) => !isSkipped)
         .map(({ id }) => id),
-      skippedRecordIds: rows
+      lockedRecordIds: rows
         .filter(({ isSkipped }) => isSkipped)
         .map(({ id }) => id),
     };

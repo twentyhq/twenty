@@ -30,11 +30,6 @@ import { RecordAccessGroupMetadataMapsService } from 'src/engine/permissions/int
 import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
 import { MetricsKeys } from 'src/engine/core-modules/metrics/types/metrics-keys.type';
 
-type RecomputedRecordIds = {
-  changedRecordIds: string[];
-  lockedRecordIds: string[];
-};
-
 type RecomputeInputs = {
   flatObjectMetadata: FlatObjectMetadata;
   feedingRelatedRecordPaths: ResolvedRelatedRecordPath[];
@@ -76,14 +71,14 @@ export class RecordAccessGroupComputationService {
     });
 
     while (isNonEmptyArray(recordIds)) {
-      const recomputedRecordIds =
+      const { lockedRecordIds: lockedRecordIdsOfPage } =
         await this.recomputeRecordAccessGroupIdsOfRecords({
           workspaceId,
           objectMetadataId,
           recordIds,
         });
 
-      lockedRecordIds.push(...recomputedRecordIds.lockedRecordIds);
+      lockedRecordIds.push(...lockedRecordIdsOfPage);
       recordIds = await this.findRecordIdsToRecompute({
         workspaceId,
         recordsToRecompute,
@@ -192,7 +187,7 @@ export class RecordAccessGroupComputationService {
     objectMetadataId: string;
     recordIds: string[];
     transactionScope?: RecordPermissionTransactionScope;
-  }): Promise<RecomputedRecordIds> {
+  }): Promise<{ changedRecordIds: string[]; lockedRecordIds: string[] }> {
     if (recordIds.length === 0) {
       return { changedRecordIds: [], lockedRecordIds: [] };
     }
@@ -232,41 +227,35 @@ export class RecordAccessGroupComputationService {
       accessGroupValueLookups.map(({ ruleShapeHash }) => ruleShapeHash),
     );
 
-    const { updatedRecordIds, skippedRecordIds } =
-      await this.recordAccessGroupRepository.updateRecordAccessGroupIds({
-        workspaceId,
+    return this.recordAccessGroupRepository.updateRecordAccessGroupIds({
+      workspaceId,
+      flatObjectMetadata,
+      recordAccessGroupSQLConditions: buildRecordAccessGroupSQLConditions({
         flatObjectMetadata,
-        recordAccessGroupSQLConditions: buildRecordAccessGroupSQLConditions({
-          flatObjectMetadata,
-          metadataMaps,
-          accessGroups: accessGroups.filter(
-            (accessGroup) =>
-              accessGroup.objectMetadataId === objectMetadataId &&
-              !lookupRuleShapeHashes.has(accessGroup.ruleShapeHash),
-          ),
-        }),
-        accessGroupValueLookupIdsSQLConditions: accessGroupValueLookups.map(
-          (lookup, lookupIndex) =>
-            buildAccessGroupValueLookupIdsExpression({
-              workspaceId,
-              flatObjectMetadata,
-              metadataMaps,
-              lookup,
-              lookupIndex,
-              accessGroups,
-            }),
-        ),
-        resolvedRelatedRecordPaths: feedingRelatedRecordPaths,
         metadataMaps,
-        recordIds,
-        isSkippingLockedRecords: !isDefined(transactionScope),
-        transactionScope,
-      });
-
-    return {
-      changedRecordIds: updatedRecordIds,
-      lockedRecordIds: skippedRecordIds,
-    };
+        accessGroups: accessGroups.filter(
+          (accessGroup) =>
+            accessGroup.objectMetadataId === objectMetadataId &&
+            !lookupRuleShapeHashes.has(accessGroup.ruleShapeHash),
+        ),
+      }),
+      accessGroupValueLookupIdsSQLConditions: accessGroupValueLookups.map(
+        (lookup, lookupIndex) =>
+          buildAccessGroupValueLookupIdsExpression({
+            workspaceId,
+            flatObjectMetadata,
+            metadataMaps,
+            lookup,
+            lookupIndex,
+            accessGroups,
+          }),
+      ),
+      resolvedRelatedRecordPaths: feedingRelatedRecordPaths,
+      metadataMaps,
+      recordIds,
+      isSkippingLockedRecords: !isDefined(transactionScope),
+      transactionScope,
+    });
   }
 
   private async findRecomputeInputs({
