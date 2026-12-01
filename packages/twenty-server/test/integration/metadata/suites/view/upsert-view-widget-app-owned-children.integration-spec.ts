@@ -3,6 +3,7 @@ import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
 import { upsertViewWidget } from 'test/integration/metadata/suites/view/utils/upsert-view-widget.util';
+import { isNonEmptyString } from '@sniptt/guards';
 import { type Manifest } from 'twenty-shared/application';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import {
@@ -105,16 +106,23 @@ const buildManifest = (): Manifest =>
     },
   });
 
-const findIdByUniversalIdentifier = async (
-  table: string,
-  universalIdentifier: string,
-): Promise<string | undefined> => {
+const findIdByUniversalIdentifierOrThrow = async ({
+  table,
+  universalIdentifier,
+}: {
+  table: string;
+  universalIdentifier: string;
+}): Promise<string> => {
   const [row] = await globalThis.testDataSource.query(
     `SELECT id FROM core."${table}" WHERE "universalIdentifier" = $1`,
     [universalIdentifier],
   );
 
-  return row?.id;
+  if (!isNonEmptyString(row?.id)) {
+    throw new Error(`No ${table} found for ${universalIdentifier}`);
+  }
+
+  return row.id;
 };
 
 const countViewChildren = async (viewId: string) => {
@@ -143,14 +151,14 @@ describe('upsertViewWidget on a view owned by an installed app', () => {
 
     await syncApplication({ manifest: buildManifest(), expectToFail: false });
 
-    widgetId = (await findIdByUniversalIdentifier(
-      'pageLayoutWidget',
-      TEST_WIDGET_ID,
-    )) as string;
-    viewId = (await findIdByUniversalIdentifier(
-      'view',
-      TEST_VIEW_ID,
-    )) as string;
+    widgetId = await findIdByUniversalIdentifierOrThrow({
+      table: 'pageLayoutWidget',
+      universalIdentifier: TEST_WIDGET_ID,
+    });
+    viewId = await findIdByUniversalIdentifierOrThrow({
+      table: 'view',
+      universalIdentifier: TEST_VIEW_ID,
+    });
   }, 60000);
 
   afterEach(async () => {
@@ -185,10 +193,10 @@ describe('upsertViewWidget on a view owned by an installed app', () => {
   }, 60000);
 
   it('deletes an app-owned filter while keeping its app-owned group', async () => {
-    const viewFilterGroupId = (await findIdByUniversalIdentifier(
-      'viewFilterGroup',
-      TEST_VIEW_FILTER_GROUP_ID,
-    )) as string;
+    const viewFilterGroupId = await findIdByUniversalIdentifierOrThrow({
+      table: 'viewFilterGroup',
+      universalIdentifier: TEST_VIEW_FILTER_GROUP_ID,
+    });
 
     const { errors } = await upsertViewWidget({
       expectToFail: false,
