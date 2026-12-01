@@ -21,7 +21,7 @@ export const JsonArrow = ({
 
   const iconColor =
     variant === 'blue'
-      ? themeCssVariables.accent.accent9
+      ? themeCssVariables.color.blue
       : variant === 'red'
         ? themeCssVariables.font.color.danger
         : themeCssVariables.font.color.secondary;
