@@ -112,20 +112,19 @@ export const AiChatToolCallApprovalStatusRenderer = ({
     const decidedDetailByStatus: Record<
       DecidedApprovalStatus,
       string | undefined
-    > = {
-      approved: isDecidedByTeammate
-        ? t`Approved by ${teammateDeciderName}`
-        : undefined,
-      rejected: isDecidedByTeammate
-        ? t`Rejected by ${teammateDeciderName}`
-        : t`Rejected`,
-      failed: isDecidedByTeammate
-        ? t`Failed, approved by ${teammateDeciderName}`
-        : t`Failed`,
-      conflict: isDecidedByTeammate
-        ? t`Not run: the record changed after ${teammateDeciderName} approved`
-        : t`Not run: the record changed`,
-    };
+    > = isDecidedByTeammate
+      ? {
+          approved: t`Approved by ${teammateDeciderName}`,
+          rejected: t`Rejected by ${teammateDeciderName}`,
+          failed: t`Failed, approved by ${teammateDeciderName}`,
+          conflict: t`Not run: the record changed after ${teammateDeciderName} approved`,
+        }
+      : {
+          approved: undefined,
+          rejected: t`Rejected`,
+          failed: t`Failed`,
+          conflict: t`Not run: the record changed`,
+        };
     const ToolIcon = getToolIcon(proposal.toolName);
 
     return (
