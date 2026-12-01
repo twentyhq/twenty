@@ -4,8 +4,6 @@ import { type IconComponent } from 'twenty-ui/icon';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 import { TextWithChatReferences } from '@/ai-chat/message-content/components/TextWithChatReferences';
-import { AiChatToolCallApprovalRecord } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecord';
-import { type AiChatToolCallApprovalCardRecord } from '@/ai-chat/tool-calls/types/AiChatToolCallApprovalCardRecord';
 
 const StyledHeader = styled.div`
   display: flex;
@@ -31,13 +29,6 @@ const StyledIcon = styled.span`
   flex-shrink: 0;
 `;
 
-const StyledTitleContent = styled.span`
-  align-items: center;
-  display: flex;
-  gap: ${themeCssVariables.spacing[1]};
-  min-width: 0;
-`;
-
 const StyledTitle = styled.span`
   min-width: 0;
   overflow: hidden;
@@ -52,14 +43,12 @@ const StyledSummary = styled.span`
 
 type AiChatToolCallApprovalCardHeaderProps = {
   title: string;
-  record?: AiChatToolCallApprovalCardRecord;
   Icon?: IconComponent;
   summary?: string;
 };
 
 export const AiChatToolCallApprovalCardHeader = ({
   title,
-  record,
   Icon,
   summary,
 }: AiChatToolCallApprovalCardHeaderProps) => {
@@ -73,15 +62,7 @@ export const AiChatToolCallApprovalCardHeader = ({
             <Icon size={theme.icon.size.md} />
           </StyledIcon>
         )}
-        <StyledTitleContent>
-          <StyledTitle>{title}</StyledTitle>
-          {isDefined(record) && (
-            <AiChatToolCallApprovalRecord
-              objectNameSingular={record.objectNameSingular}
-              recordId={record.recordId}
-            />
-          )}
-        </StyledTitleContent>
+        <StyledTitle>{title}</StyledTitle>
       </StyledTitleRow>
       {isDefined(summary) && (
         <StyledSummary>
