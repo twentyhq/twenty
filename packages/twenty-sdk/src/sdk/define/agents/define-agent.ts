@@ -7,15 +7,16 @@ import {
 import {
   AGENT_TRIGGER_EVENT_NAME_PATTERN,
   AGENT_TRIGGER_LIMITS,
-  AGENT_TRIGGER_TYPES,
   type AgentTriggerManifest,
   type AgentManifest,
+  isAppEventTriggerManifestSettings,
 } from 'twenty-shared/application';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 import { validate as uuidValidate } from 'uuid';
 
 import { type DefineEntity } from '@/sdk/define/common/types/define-entity.type';
 import { createValidationResult } from '@/sdk/define/common/utils/create-validation-result';
+import { getAppEventTriggerSettingsErrors } from '@/sdk/define/common/utils/get-app-event-trigger-settings-errors';
 import { getDatabaseEventTriggerSettingsErrors } from '@/sdk/define/common/utils/get-database-event-trigger-settings-errors';
 import { getRecordEventTriggerSettingsErrors } from '@/sdk/define/common/utils/get-record-event-trigger-settings-errors';
 
@@ -27,10 +28,11 @@ const MODEL_CAPABILITIES: Record<keyof ModelConfiguration, true> = {
 
 const MODEL_CAPABILITY_NAMES = new Set(Object.keys(MODEL_CAPABILITIES));
 
-// EVENT is stored as DATABASE_EVENT once its object and fields are resolved
+// EVENT is stored as DATABASE_EVENT or APP_EVENT; those stored types are not manifest types
 const AGENT_TRIGGER_MANIFEST_TYPES: AgentTriggerManifest['type'][] = [
   'EVENT',
-  ...AGENT_TRIGGER_TYPES,
+  'DATABASE_EVENT',
+  'CRON',
 ];
 
 const getAgentTriggerSettingsErrors = ({
@@ -49,6 +51,13 @@ const getAgentTriggerSettingsErrors = ({
   }
 
   if (trigger.type === 'EVENT') {
+    if (isAppEventTriggerManifestSettings(trigger.settings)) {
+      return getAppEventTriggerSettingsErrors({
+        settings: trigger.settings,
+        subject,
+      });
+    }
+
     return getRecordEventTriggerSettingsErrors({
       settings: trigger.settings,
       subject,

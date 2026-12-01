@@ -1084,6 +1084,11 @@ msgstr "Tác nhân \"{label}\" đã được lưu trữ hoặc thuộc về mộ
 msgid "Agent \"{label}\" is archived."
 msgstr "Tác tử \"{label}\" đã được lưu trữ."
 
+#. js-lingui-id: 53k9lg
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
+msgid "Agent app event trigger eventUniversalIdentifier must be a UUID"
+msgstr ""
+
 #. js-lingui-id: xPBilO
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
@@ -1373,6 +1378,11 @@ msgstr "Một tác nhân có tên này đã tồn tại"
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "An agent with this name already exists."
 msgstr "Một tác nhân có tên này đã tồn tại."
+
+#. js-lingui-id: 6KvzX5
+#: src/engine/core-modules/application/utils/to-allowed-outbound-hosts-or-throw.util.ts
+msgid "An application can declare up to {MAX_ALLOWED_OUTBOUND_HOSTS} allowed outbound hosts"
+msgstr "Một ứng dụng có thể khai báo tối đa {MAX_ALLOWED_OUTBOUND_HOSTS} máy chủ gửi đi được phép"
 
 #. js-lingui-id: uU52TI
 #: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
@@ -3278,6 +3288,11 @@ msgstr "Chọn một loại hoạt động dòng thời gian hiện có để gh
 #: src/engine/permissions/internal/record-share/utils/resolve-record-share-principal-or-throw.util.ts
 msgid "Choose one person or one role to share with."
 msgstr "Chọn một người hoặc một vai trò để chia sẻ cùng."
+
+#. js-lingui-id: Jofmpw
+#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
+msgid "Choose the app event that starts the workflow"
+msgstr ""
 
 #. js-lingui-id: 8+4T+u
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -7575,6 +7590,11 @@ msgstr "Bộ lọc không hợp lệ: hãy dùng \"{joinColumnName}\" để lọ
 msgid "Invalid formula: {errorMessage}"
 msgstr "Công thức không hợp lệ: {errorMessage}"
 
+#. js-lingui-id: zd7E0B
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
+msgid "Invalid formula: it could not be compiled together with the formulas it reads"
+msgstr ""
+
 #. js-lingui-id: uJjrgd
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Invalid formula: write it as text"
@@ -10526,7 +10546,7 @@ msgstr "Chỉ quản trị viên máy chủ mới có thể quản lý mã khôi
 #. js-lingui-id: IaMNjk
 #: src/engine/core-modules/public-domain/public-domain.exception.ts
 msgid "Only a validated custom domain can be primary."
-msgstr ""
+msgstr "Chỉ một miền tùy chỉnh đã được xác thực mới có thể là miền chính."
 
 #. js-lingui-id: VBcVkv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
@@ -16237,7 +16257,7 @@ msgstr "Loại chế độ xem này không khả dụng trên đối tượng n�
 #. js-lingui-id: 354vst
 #: src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service.ts
 msgid "This widget can only be added to record pages of objects it applies to."
-msgstr ""
+msgstr "Tiện ích này chỉ có thể được thêm vào các trang bản ghi của các đối tượng mà nó áp dụng."
 
 #. js-lingui-id: 2s7ieZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts

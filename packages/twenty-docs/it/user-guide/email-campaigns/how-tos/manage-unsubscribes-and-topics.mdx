@@ -21,6 +21,8 @@ Il link apre una pagina per annullare l'iscrizione sul tuo dominio, ad esempio `
 * **Nessun argomento pubblico**: le persone vedono un pulsante **Annulla iscrizione**.
 * **Argomenti pubblici**: le persone vedono una casella di controllo per ogni argomento. Possono deselezionare gli argomenti e fare clic su **Aggiorna**, oppure fare clic su **Annulla tutte le iscrizioni**.
 
+Se il tracciamento aperto o cliccato è attivato sotto **Impostazioni → Comunicazione → Tracciamento**, la pagina permette anche alle persone di non fare tracciamento, con gli stessi pulsanti **Update** e **Disiscriversi tutti**.
+
 L’annullamento dell’iscrizione ha effetto immediato. Twenty esclude quella persona dalle campagne successive.
 
 <img src="/images/user-guide/email-campaigns/unsubscribe-page-preview.png" style={{ width: '100%' }} />
@@ -53,7 +55,7 @@ I nuovi argomenti sono privati finché non attivi **Elencato nella pagina di ann
 
 ## Parte 2: usa un argomento in una campagna
 
-Nella scheda **Email** della campagna, scegli un argomento in **Argomento per l’annullamento dell’iscrizione**. Il campo viene visualizzato dopo aver creato il primo argomento.
+Nella scheda **Email** della campagna, scegli un argomento sotto **Argomento**. Il campo viene visualizzato dopo aver creato il primo argomento.
 
 Quando la campagna viene inviata, Twenty esclude:
 
@@ -66,16 +68,16 @@ Le persone che hanno annullato l’iscrizione solo a un altro argomento continua
 
 1. Vai a **Impostazioni → Comunicazione**.
 2. In **Annulla iscrizione**, fai clic su **Gestisci annullamenti dell’iscrizione**.
-3. Apri la scheda **Iscrizioni annullate**.
+3. Apri la scheda **Opzioni**.
 
-L’elenco mostra ogni indirizzo che non riceve più campagne:
+L'elenco mostra ogni indirizzo che non riceve più campagne, più indirizzi che hanno optato solo per il tracking:
 
-| Colonna             | Cosa mostra                                                                                                        |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| **Indirizzo email** | L’indirizzo che Twenty esclude.                                                                                    |
-| **Scope**           | **Tutte le email**, oppure l’argomento da cui hanno annullato l’iscrizione.                                        |
-| **Motivo**          | **Iscrizione annullata**, **Rimbalzo** (l’indirizzo non esiste) o **Reclamo** (hanno segnalato l’email come spam). |
-| **Data**            | Quando è successo.                                                                                                 |
+| Colonna             | Cosa mostra                                                                                                                  |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| **Indirizzo email** | L’indirizzo che Twenty esclude.                                                                                              |
+| **Scope**           | **Tutte le email**, l'argomento che hanno lasciato o **Si apre e fa clic solo**.                                             |
+| **Motivo**          | **Unsubscribed**, **Bounce** (l'indirizzo non esiste), **Complaint** (hanno segnalato l'email come spam) o **Tracking off**. |
+| **Data**            | Quando è successo.                                                                                                           |
 
 Usa la ricerca e i filtri per trovare un indirizzo, un motivo o un argomento.
 

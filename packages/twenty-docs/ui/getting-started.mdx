@@ -51,7 +51,7 @@ The component stylesheet includes a global reset. Review its effect when adding 
 
 ## Override styles
 
-Twenty UI puts component styles and the reset in the `twenty-ui` cascade layer. Styles you write outside a layer, such as a `className`, a CSS module, or a CSS-in-JS rule, override those layered rules regardless of selector specificity or import order. Theme stylesheets and the optional editor's global Monaco rules remain unlayered.
+Twenty UI puts component styles and the reset in the `twenty-ui` cascade layer. Styles you write outside a layer, such as a `className`, a CSS module, or a CSS-in-JS rule, override those layered rules regardless of selector specificity or import order. Theme stylesheets declare their variables in the same `twenty-ui` layer. The optional editor's global Monaco rules remain unlayered.
 
 Global element resets in your application are unlayered too, so they would override Twenty UI components. Declare a layer for them before Twenty UI's stylesheet loads:
 

@@ -21,7 +21,7 @@ On Twenty Cloud, creating and assigning custom roles to members or API keys requ
 To create a new role:
 
 1. Go to **Settings → Members → Roles**
-2. Under **All Roles**, click on **+ Create Role**
+2. Under **All roles**, click **+ Create Role**
 3. Enter a role name
 4. In the default **Permissions** tab, [configure permissions](#customize-permissions)
 5. Click **Save** to finish
@@ -32,11 +32,11 @@ To delete a role:
 
 1. Go to **Settings → Members → Roles**
 2. Click on the role you want to remove
-3. Open the **Settings** tab, then click **Delete Role**
+3. Open the **Settings** tab, then click **Delete role**
 4. Click **Confirm** in the modal
 
 <Note>
-If a role is deleted, any workspace member assigned to it will be automatically reassigned to the default role. All roles except the **Admin** role can be deleted. There must always be at least one member assigned to the **Admin** role.
+If a role is deleted, any workspace member assigned to it will be automatically reassigned to the default role. The **Admin** and **Member** roles and the current default role can't be deleted. There must always be at least one member assigned to the **Admin** role.
 </Note>
 
 ## Assign Roles to Members
@@ -55,8 +55,8 @@ If a role is deleted, any workspace member assigned to it will be automatically 
 6. Confirm the assignment
 
 ### Set Default Role
-1. Go to **Settings → Members → Roles**
-2. In the **Options** section, find **Default Role**
+1. Go to **Settings → General → Security** (requires the **Security** permission)
+2. In the **Other** section, find **Default Role**
 3. Select which role new members should automatically receive
 4. New workspace members will be assigned this role when they join
 
@@ -74,33 +74,33 @@ The **Objects** section controls what this role can do with records across your 
 
 #### Set Default Permissions (All Objects)
 
-First, configure the baseline permissions that apply to **all objects** by default:
+First, in the **All objects** card, use **Allowed actions** to pick the baseline that applies to every object:
 
 | Permission | Description |
 |------------|-------------|
-| **See Records on All Objects** | View records in lists and detail pages |
-| **Edit Records on All Objects** | Modify existing records |
-| **Delete Records on All Objects** | Soft-delete records (can be restored) |
-| **Destroy Records on All Objects** | Permanently delete records |
+| **See** | View records in lists and detail pages |
+| **Edit** | Modify existing records |
+| **Delete** | Soft-delete records (can be restored) |
+| **Destroy** | Permanently delete records |
 
 Select or unselect based on what should be the default behavior for this role.
 
 <Note>
-**Example — Intern role**: An intern should be able to see all objects but not edit them by default. Enable "See Records on All Objects" but leave "Edit Records on All Objects" unchecked.
+**Example — Intern role**: An intern should be able to see all objects but not edit them by default. Select **See** but leave **Edit** unselected.
 </Note>
 
 #### Add Object-Level Exceptions
 
-After setting defaults, use the **Object-Level** sub-section to add rules that override the defaults for specific objects.
+After setting defaults, use the **Overrides** table to override the defaults for specific objects.
 
-Click **+ Add rule** and select an object to create an exception.
+Click **Add object** and select an object to create an exception, then expand it to pick its allowed actions.
 
 **Example rules for an Intern role:**
 
 | Rule | Effect |
 |------|--------|
-| Opportunities → disable "See Records" | Intern cannot see the Opportunities object at all |
-| People → enable "Edit Records" | Intern can edit People records (but not other objects) |
+| Opportunities → uncheck **See** | Intern cannot see the Opportunities object at all |
+| People → check **Edit** | Intern can edit People records (but not other objects) |
 
 ### Row-Level Permissions
 
@@ -115,23 +115,17 @@ Row-level permissions let you restrict which individual records a role can see o
 - Managers can see all records in their region
 - Support agents can only view tickets assigned to them
 
-To configure row-level permissions, open a role, navigate to the **Objects** tab, and use the **Row-Level** section to define filter conditions for a specific object.
+To configure row-level permissions, open a role, expand an object in the **Overrides** table of the **Permissions** tab, and click **New rule**. Define the **Condition** that matching records must meet and what the rule **Allows**, then click **Finish**.
 
 ### Field Permissions
 
-Within each object-level rule, you can go further and configure **field-level permissions** to control access to specific fields.
-
-| Permission | Description |
-|------------|-------------|
-| **See Field** | View the field value |
-| **Edit Field** | Modify the field value |
-| **No Access** | Field is completely hidden |
+Within each object override, you can go further and configure **field-level permissions** to control access to specific fields. On the **See** and **Edit** rows, open the fields picker (**Fields to see** or **Fields to edit**) and choose which fields the role can see or edit. Fields left out of **Fields to see** are hidden; fields left out of **Fields to edit** are read-only.
 
 **Example — Restrict sensitive fields:**
 
 For the Intern role with People edit access, you might want to restrict certain fields:
-- People → Email → **See Field** only (cannot edit)
-- People → Address → **No Access** (completely hidden)
+- People → Email → removed from **Fields to edit** (can see, cannot edit)
+- People → Address → removed from **Fields to see** (completely hidden)
 
 This allows the intern to edit most People fields while protecting sensitive information.
 
@@ -139,28 +133,26 @@ This allows the intern to edit most People fields while protecting sensitive inf
 
 Permissions cascade from general to specific:
 
-1. **All Objects** → sets the baseline for all objects
-2. **Object-Level rules** → override the baseline for specific objects
-3. **Field-Level rules** → override the object setting for specific fields
+1. **All objects** → sets the baseline for all objects
+2. **Overrides** → override the baseline for specific objects
+3. **Fields to see / Fields to edit** → narrow the object setting for specific fields
 
 More specific settings always take precedence.
 
 ### Managing Permission Overrides
 
-To override inherited permissions:
+To remove an override, expand it in the **Overrides** table and click the trash icon (**Remove override**). The object then follows **All objects** again.
 
-1. Click **X** to remove the inherited rule
-2. Select the specific permissions you want
-3. Click the orange **Undo** icon (circular arrow) to revert changes
-
-When done, click **Finish**, then **Save** once redirected to the role page.
+When done, click **Save** on the role page.
 
 ### Workspace Settings Permissions
 
-Control access to workspace settings in two ways:
+Control access to workspace settings in the **Layout** section, in two ways:
 
-- Toggle **Settings All Access** to grant full access
-- Or enable specific permissions (e.g., API key generation, workspace preferences, role assignment, data model configuration, security settings, and workflow management)
+- Toggle **Layout All Access** to grant full access
+- Or enable specific permissions: **Developers**, **Workspace**, **Users**, **Roles**, **Data Model**, **Security**, **Workflows**, **SSO Bypass**, **Impersonate**, **Workspace Apps**, **Layouts**, **Billing** and **AI**
+
+The **Developers** permission (manage API keys, webhooks, and apps) controls whether a member sees **Settings → Developers**. The default **Member** role doesn't include it.
 
 <Note>
 **Current limitation**: Access to workflow management is currently required to manually trigger workflows. This behavior may change in future releases.
@@ -168,10 +160,10 @@ Control access to workspace settings in two ways:
 
 ### Workspace Action Permissions
 
-Control access to general workspace actions:
+Control access to general workspace actions in the **Logic** section:
 
-- Toggle **Application All Access** to grant full permissions
-- Or enable individual actions such as **Send Email**, **Import CSV**, and **Export CSV**
+- Toggle **Logic All Access** to grant full permissions
+- Or enable individual actions such as **Ask AI**, **Upload Files**, **Download Files**, **Send Email**, **Create Calendar Event**, **Code Interpreter**, **Import CSV**, **Export CSV**, **User Apps**, **Edit Profile** and **Manage Views**
 
 ## Assign Roles to API Keys and AI Agents
 
@@ -186,6 +178,10 @@ Beyond workspace members, roles can also be assigned to **API Keys** and **AI Ag
 
 ### Assign a Role to an API Key
 
+Every API key has a role: you pick it when you create the key under **Settings → Developers → API**, and you can change it later from the key's page. Only roles with **Assignable to API Keys** enabled can be selected.
+
+You can also assign it from the role side:
+
 1. Go to **Settings → Members → Roles**
 2. Click on the role you want to assign
 3. Open the **Assignment** tab
@@ -196,7 +192,7 @@ Beyond workspace members, roles can also be assigned to **API Keys** and **AI Ag
 The API key will now inherit all permissions defined by that role. Any API calls made with this key will be restricted accordingly.
 
 <Note>
-API keys without an assigned role use default permissions. For tighter security, always assign a specific role to production API keys.
+To create or edit objects and fields through the Metadata API, the key's role needs the **Data model** settings permission. For tighter security, give production keys a role limited to what the integration actually needs.
 </Note>
 
 ### Assign a Role to an AI Agent
@@ -204,9 +200,11 @@ API keys without an assigned role use default permissions. For tighter security,
 1. Go to **Settings → Members → Roles**
 2. Click on the role you want to assign
 3. Open the **Assignment** tab
-4. Under **AI Agents**, click **+ Assign to AI agent**
+4. In the **Assigned Agents** section, click **+ Assign to agent**
 5. Select the AI agent from the list
 6. Confirm the assignment
+
+The **Assigned Agents** section only appears when **Assignable to Agents** is turned on in the role's **Settings** tab.
 
 The AI agent will only be able to access data and perform actions allowed by its assigned role.
 

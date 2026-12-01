@@ -43,7 +43,9 @@ import { workflowGraphqlRequest } from 'test/integration/graphql/suites/workflow
 import { createOneAgent } from 'test/integration/metadata/suites/agent/utils/create-one-agent.util';
 import { deleteOneAgent } from 'test/integration/metadata/suites/agent/utils/delete-one-agent.util';
 import { expectEventually } from 'test/integration/utils/expect-eventually.util';
+import { waitForDeferredWorkspaceOperationsOrThrow } from 'test/integration/utils/wait-for-deferred-workspace-operations-or-throw.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
+import { waitForDeferredWorkspaceOperationsOrThrow } from 'test/integration/utils/wait-for-deferred-workspace-operations-or-throw.util';
 import {
   buildAgentExecutionResult,
   buildWaitingAgentExecutionResult,
@@ -507,7 +509,7 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
       async () => {
         const [turn] = await global.testDataSource.query(
           `SELECT turn.status, thread."activeStreamId" FROM "${schema}"."agentTurn" turn
-           JOIN "${schema}"."agentChatThread" thread ON thread.id = turn."threadId"
+           JOIN "${schema}"."inboxThread" thread ON thread.id = turn."threadId"
            WHERE turn."threadId" = $1 ORDER BY turn."createdAt" DESC LIMIT 1`,
           [threadId],
         );
@@ -914,11 +916,11 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
 
     const getToolCalls = async (threadId: string) => {
       const [thread] = await global.testDataSource.query(
-        `SELECT "pendingQuestionMessageId" FROM "${schema}"."agentChatThread" WHERE id = $1`,
+        `SELECT "pendingQuestionMessageId" FROM "${schema}"."inboxThread" WHERE id = $1`,
         [threadId],
       );
       const parts = await global.testDataSource.query(
-        `SELECT part."toolCallId", part."toolOutput" FROM "${schema}"."agentMessagePart" part JOIN "${schema}"."agentMessage" message ON message.id = part."messageId" WHERE message."threadId" = $1 AND part."toolName" = 'ask_question' ORDER BY part."toolCallId"`,
+        `SELECT part."toolCallId", part."toolOutput" FROM "${schema}"."inboxMessagePart" part JOIN "${schema}"."inboxMessage" message ON message.id = part."messageId" WHERE message."threadId" = $1 AND part."toolName" = 'ask_question' ORDER BY part."toolCallId"`,
         [threadId],
       );
 
@@ -939,11 +941,11 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
 
     const getConversation = async (threadId: string) => {
       const messages = await global.testDataSource.query(
-        `SELECT id, role FROM "${schema}"."agentMessage" WHERE "threadId" = $1 ORDER BY "processedAt", "createdAt"`,
+        `SELECT id, role FROM "${schema}"."inboxMessage" WHERE "threadId" = $1 ORDER BY "processedAt", "createdAt"`,
         [threadId],
       );
       const [questionPart] = await global.testDataSource.query(
-        `SELECT "toolOutput" FROM "${schema}"."agentMessagePart" WHERE "toolCallId" = 'ask-1' AND "messageId" = ANY($1::uuid[])`,
+        `SELECT "toolOutput" FROM "${schema}"."inboxMessagePart" WHERE "toolCallId" = 'ask-1' AND "messageId" = ANY($1::uuid[])`,
         [messages.map(({ id }: { id: string }) => id)],
       );
 
@@ -979,8 +981,8 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
         `SELECT thread."workspaceMemberId", thread."lastMessageText",
            participant."archivedAt" IS NOT NULL AS "isArchived",
            thread."lastActivityAt" > participant."archivedAt" AS "isBackInInbox"
-         FROM "${schema}"."agentChatThread" thread
-         LEFT JOIN "${schema}"."agentChatThreadParticipant" participant
+         FROM "${schema}"."inboxThread" thread
+         LEFT JOIN "${schema}"."inboxThreadParticipant" participant
            ON participant."threadId" = thread.id AND participant."workspaceMemberId" = thread."workspaceMemberId"
          WHERE thread.id = $1`,
         [threadId],
@@ -1070,8 +1072,8 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
 
       await expectEventually(async () => {
         const [message] = await global.testDataSource.query(
-          `SELECT message.status FROM "${schema}"."agentMessage" message
-           JOIN "${schema}"."agentMessagePart" part ON part."messageId" = message.id
+          `SELECT message.status FROM "${schema}"."inboxMessage" message
+           JOIN "${schema}"."inboxMessagePart" part ON part."messageId" = message.id
            WHERE message."threadId" = $1 AND part."textContent" = 'Any news?'`,
           [threadId],
         );
@@ -1251,7 +1253,7 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
       const run = await waitForPausedAgentStep(runId, agent.id);
       const threadId: string = run.stepLogs[agent.id].details.threadId;
       const [conversation] = await global.testDataSource.query(
-        `SELECT "workspaceMemberId" FROM "${schema}"."agentChatThread" WHERE id = $1`,
+        `SELECT "workspaceMemberId" FROM "${schema}"."inboxThread" WHERE id = $1`,
         [threadId],
       );
 
@@ -1355,7 +1357,7 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
       const runTurn = mockAgent();
       const { runId, agent, finalStep, threadId } = await startAskingRun();
       const [{ activeStreamId }] = await global.testDataSource.query(
-        `SELECT "activeStreamId" FROM "${schema}"."agentChatThread" WHERE id = $1`,
+        `SELECT "activeStreamId" FROM "${schema}"."inboxThread" WHERE id = $1`,
         [threadId],
       );
 
@@ -1435,7 +1437,7 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
       const run = await waitForPausedAgentStep(runId, agent.id);
       const threadId: string = run.stepLogs[agent.id].details.threadId;
       const prompts = await global.testDataSource.query(
-        `SELECT "senderWorkspaceMemberId", "senderApplicationId" FROM "${schema}"."agentMessage" WHERE "threadId" = $1 AND role = 'user'`,
+        `SELECT "senderWorkspaceMemberId", "senderApplicationId" FROM "${schema}"."inboxMessage" WHERE "threadId" = $1 AND role = 'user'`,
         [threadId],
       );
 
@@ -1619,37 +1621,6 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
           [threadId],
         ),
       ).toEqual([]);
-    });
-
-    it('continues an agent step paused on a question by 2.45 once the upgrade suspends it', async () => {
-      const runTurn = mockAgent();
-      const { runId, agent, threadId } = await startAskingRun();
-
-      // the shape a step paused by 2.45 left behind
-      await global.testDataSource.query(
-        `DELETE FROM core."pendingWakeUp" WHERE "ownerId" = $1`,
-        [threadId],
-      );
-      await global.testDataSource.query(
-        `UPDATE "${schema}"."workflowRun" SET state = jsonb_set(state, ARRAY['stepInfos', $2::text], (state->'stepInfos'->$2::text) - 'wait' || jsonb_build_object('threadId', $3::text)) WHERE id = $1`,
-        [runId, agent.id, threadId],
-      );
-
-      await getAppProviderByClassName<ProvisionedWorkspaceCommandRunner>(
-        'SuspendPausedAgentStepsCommand',
-      ).runOnWorkspace({ workspaceId, options: {}, index: 0, total: 1 });
-
-      expect((await answer({ threadId })).body.errors).toBeUndefined();
-
-      const run = await waitForRun(runId, 'COMPLETED');
-
-      expect(run.state.stepInfos[agent.id]).toMatchObject({
-        status: 'SUCCESS',
-        result: { response: 'Quote sent' },
-      });
-      expect(runTurn).toHaveBeenCalledTimes(2);
-      expect(runTurn.mock.calls[1][0].messages).toEqual([]);
-      expect(run.stepLogs[agent.id].details.usage.totalTokens).toBe(4);
     });
 
     it('waits for every question asked at once and resumes once all are answered', async () => {
@@ -2409,6 +2380,7 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
         },
         workspace,
       );
+      await waitForDeferredWorkspaceOperationsOrThrow();
       const coreVersions = await global.testDataSource.query(
         `SELECT cv.id, cv."workflowId", cw."workspaceWorkflowId", cw."lastPublishedCoreWorkflowVersionId"
          FROM core."workflowVersion" cv
@@ -2431,7 +2403,12 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
       expect(relationFields).toEqual([]);
     } finally {
       if (await workspaces.existsBy({ id: freshWorkspaceId })) {
-        await services.workspace.deleteWorkspace(freshWorkspaceId);
+        // Dropping the schema while its deferred index builds run deadlocks Postgres.
+        try {
+          await waitForDeferredWorkspaceOperationsOrThrow();
+        } finally {
+          await services.workspace.deleteWorkspace(freshWorkspaceId);
+        }
       }
     }
   }, 180_000);

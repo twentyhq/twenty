@@ -1079,6 +1079,11 @@ msgstr ""
 msgid "Agent \"{label}\" is archived."
 msgstr ""
 
+#. js-lingui-id: 53k9lg
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
+msgid "Agent app event trigger eventUniversalIdentifier must be a UUID"
+msgstr ""
+
 #. js-lingui-id: xPBilO
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
@@ -1367,6 +1372,11 @@ msgstr ""
 #. js-lingui-id: Wnol69
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "An agent with this name already exists."
+msgstr ""
+
+#. js-lingui-id: 6KvzX5
+#: src/engine/core-modules/application/utils/to-allowed-outbound-hosts-or-throw.util.ts
+msgid "An application can declare up to {MAX_ALLOWED_OUTBOUND_HOSTS} allowed outbound hosts"
 msgstr ""
 
 #. js-lingui-id: uU52TI
@@ -3272,6 +3282,11 @@ msgstr ""
 #. js-lingui-id: +eCqA7
 #: src/engine/permissions/internal/record-share/utils/resolve-record-share-principal-or-throw.util.ts
 msgid "Choose one person or one role to share with."
+msgstr ""
+
+#. js-lingui-id: Jofmpw
+#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
+msgid "Choose the app event that starts the workflow"
 msgstr ""
 
 #. js-lingui-id: 8+4T+u
@@ -7568,6 +7583,11 @@ msgstr ""
 #. js-lingui-id: QgIcr0
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Invalid formula: {errorMessage}"
+msgstr ""
+
+#. js-lingui-id: zd7E0B
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
+msgid "Invalid formula: it could not be compiled together with the formulas it reads"
 msgstr ""
 
 #. js-lingui-id: uJjrgd

@@ -39,18 +39,26 @@ describe('getConditionalAvailabilityFilterFields', () => {
     ]);
   });
 
-  it('should offer each workspace member under their full name', () => {
+  it('should offer each workspace member under their full name, or their email without a name', () => {
     const filterFields = getConditionalAvailabilityFilterFields({
       roles: [],
       workspaceMembers: [
         {
           id: 'workspace-member-1',
           name: { firstName: 'Jane', lastName: 'Doe' },
+          userEmail: 'jane@example.com',
           avatarUrl: null,
         },
         {
           id: 'workspace-member-2',
           name: { firstName: 'Tim', lastName: '' },
+          userEmail: 'tim@example.com',
+          avatarUrl: null,
+        },
+        {
+          id: 'workspace-member-3',
+          name: { firstName: '', lastName: '' },
+          userEmail: 'sam@example.com',
           avatarUrl: null,
         },
       ],
@@ -61,6 +69,7 @@ describe('getConditionalAvailabilityFilterFields', () => {
     ).toEqual([
       { value: 'workspace-member-1', label: 'Jane Doe' },
       { value: 'workspace-member-2', label: 'Tim' },
+      { value: 'workspace-member-3', label: 'sam@example.com' },
     ]);
   });
 

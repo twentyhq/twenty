@@ -117,6 +117,7 @@ const renderSettingsPage = async ({
     jotaiStore.set(currentWorkspaceState.atom, {
       ...mockCurrentWorkspace,
       featureFlags: [
+        ...mockCurrentWorkspace.featureFlags,
         {
           key: FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED,
           value: isCustomizableSidebarEnabled,

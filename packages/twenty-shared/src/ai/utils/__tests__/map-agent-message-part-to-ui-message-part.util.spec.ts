@@ -25,6 +25,26 @@ describe('mapAgentMessagePartToUIMessagePart', () => {
     });
   });
 
+  it('keeps only Twenty metadata on text parts', () => {
+    const twentyMetadata = { agentTrigger: { type: 'CRON' } };
+
+    expect(
+      mapAgentMessagePartToUIMessagePart({
+        type: 'text',
+        textContent: 'Started by a schedule',
+        orderIndex: 0,
+        providerMetadata: {
+          openai: { itemId: 'msg_123' },
+          twenty: twentyMetadata,
+        },
+      }),
+    ).toEqual({
+      type: 'text',
+      text: 'Started by a schedule',
+      providerMetadata: { twenty: twentyMetadata },
+    });
+  });
+
   it('maps reasoning stored without content to empty text', () => {
     expect(
       mapAgentMessagePartToUIMessagePart({

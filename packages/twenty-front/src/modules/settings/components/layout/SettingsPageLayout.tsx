@@ -81,11 +81,11 @@ export const SettingsPageLayout = ({
             actionButton={
               shouldShowHeaderCommands ? (
                 <>
-                  {actionButton}
                   <StandalonePageCommandMenu
                     pageType={ContextStorePageType.Settings}
                     isEditable={false}
                   />
+                  {actionButton}
                 </>
               ) : (
                 actionButton

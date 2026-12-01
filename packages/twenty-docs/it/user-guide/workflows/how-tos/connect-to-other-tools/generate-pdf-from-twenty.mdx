@@ -27,7 +27,7 @@ Prima di configurare il flusso di lavoro:
 ### Passaggio 1: Configura il trigger
 
 1. Vai su **Flussi di lavoro** e crea un nuovo flusso di lavoro
-2. Seleziona **Attivatore manuale**
+2. Seleziona **Lancia manualmente** come trigger, con **Single** disponibilità
 3. Scegli l'oggetto a cui vuoi allegare i PDF (ad es. **Company** o **Opportunity**)
 
 <Tip>
@@ -102,11 +102,12 @@ export const main = async (
   const response = await fetch(metadataGraphqlEndpoint, {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${authToken}`
+        Authorization: `Bearer ${authToken}`,
+        'Content-Type': 'application/json',
       },
-      body: {
+      body: JSON.stringify({
         query: fieldMetadataIdQuery,
-      }
+      }),
     });
   const result = await response.json();
   const uploadFileFieldMetadataId = result.data.objects.edges.find(object => object.node.nameSingular === 'attachment').node.fieldsList.find(field => field.name === 'file').id;
@@ -279,11 +280,10 @@ export const main = async (
 
 ### Passaggio 4: Testa e attiva
 
-1. Salva il flusso di lavoro
+1. Attivare il flusso di lavoro (i flussi di lavoro manuali appaiono solo sui record una volta attivati)
 2. Vai a un record di Company
-3. Fai clic sul menu **⋮** e seleziona il tuo flusso di lavoro
+3. Esegui il flusso di lavoro dal menu dei comandi (`Cmd+K`), o dal suo pulsante nella barra superiore se la **Navbar del trigger** è impostata su Pinned
 4. Controlla la sezione **Attachments** nel record per verificare che il PDF sia stato allegato
-5. Attiva il flusso di lavoro
 
 ## Integrazione con servizi di generazione PDF
 
@@ -294,7 +294,7 @@ Per creare preventivi o fatture dinamici:
 | Passaggio | Azione                       | Scopo                                                    |
 | --------- | ---------------------------- | -------------------------------------------------------- |
 | 1         | Attivatore manuale (Company) | L'utente avvia l'operazione su un record                 |
-| 2         | Cerca record                 | Ottieni i dettagli di Opportunity o delle righe articolo |
+| 2         | Cerca Record                 | Ottieni i dettagli di Opportunity o delle righe articolo |
 | 3         | Richiesta HTTP               | Chiama l'API di generazione PDF con i dati del record    |
 | 4         | Funzione logica              | Scarica e allega il PDF generato                         |
 

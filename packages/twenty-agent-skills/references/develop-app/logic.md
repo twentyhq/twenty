@@ -21,6 +21,7 @@ Other rules:
 - Return a bulk summary with per-record results for multi-record actions, including counts for success, no match, and failed records.
 - Prefer idempotent behavior for jobs and repeated invocations.
 - Read secrets through the application-config helper, not raw `process.env`.
+- Declare `allowedOutboundHosts` on `defineApplication` with every host the logic functions call (lowercase hostnames, or `*.example.com` for subdomains; no IPs, ports or paths; up to 50). Once declared, anything else fails with `ERR_OUTBOUND_HOST_NOT_ALLOWED` and UDP is refused; Twenty stays reachable. It stops ordinary exfiltration, not code written to get around it, so never present it as protection for secrets. Omit it only when the hosts are not known ahead of time. Requires `"engines": { "twenty": ">=2.66.0" }`.
 - An application variable declared with `scope: 'USER'` is in `process.env` with the value of the member who triggered the run, or its default until they set their own; a run nobody triggered (cron, install hooks) gets no user variables. That member is not always the one the run is about: a database event runs as whoever edited the record. For example, with a user `SLACK_TOKEN`, a function on opportunity update posts with the editor's token, not the opportunity owner's. When the run is about someone else or every member, read the values with `myUserApplicationVariables` through `new MetadataApiClient({ runAs: 'application' })`.
 - Twenty injects `TWENTY_API_URL`, `TWENTY_INTERNAL_API_URL` (only when the operator sets `SERVER_INTERNAL_URL`), `TWENTY_APP_ACCESS_TOKEN`, `TWENTY_APP_APPLICATION_ACCESS_TOKEN`, `TWENTY_API_KEY`, `TWENTY_FUNCTIONS_URL`, `TWENTY_SERVER_ROUTES_URL` and `APPLICATION_ID` into every run. Never declare an application or server variable with one of these names, or any other name starting with `TWENTY_`: the manifest is rejected on sync and publish.
 - Call Twenty through the generated clients or `RestApiClient`, which pick the right URL. With raw `fetch`, use `process.env.TWENTY_INTERNAL_API_URL || process.env.TWENTY_API_URL` for requests. Build URLs handed to browsers or other services, such as webhook URLs, from `TWENTY_API_URL` or `getServerRouteUrl`, never from `RestApiClient.resolveUrl`, which can return the internal URL in a logic function.
@@ -184,7 +185,10 @@ Events are in beta. To record that something happened in the app's domain, decla
 - `name` and property names are camelCase; an event name is unique within the app. Dotted names are reserved for events Twenty emits.
 - `schema` is an object schema in the tool trigger `inputSchema` format: property `type` is `string` (optionally `format: 'date-time'` or `'uuid'`), `number`, `integer`, `boolean` or `record` (with `objectUniversalIdentifier`), or left out for any JSON value. `required` lists the required properties. Properties are flat, up to 50.
 - `emitEvent({ event, properties, id })` names the event by `event` or by `eventUniversalIdentifier`, never both. Set `id` (jobId rules) when a retry could emit the same occurrence twice. It is refused when the event is not the app's, a property is undeclared or mistyped, or the payload exceeds 32 KB, and returns the occurrence `id` and `occurredAt`.
-- Nothing receives an occurrence yet: do not use an event to notify a person, a front component or another function.
+- To run a logic function of the same app on each occurrence, set its `eventTriggerSettings` to `{ on: 'appEvent', eventUniversalIdentifier }`. It receives the occurrence (`AppEventPayload`: `{ id, type, occurredAt, properties }`) as a queued job with no member, like a cron run. A trigger on an event the app does not declare fails to sync.
+- To run an agent of the same app on each occurrence, give it a trigger `{ type: 'EVENT', settings: { on: 'appEvent', eventUniversalIdentifier } }`. The run gets the event type, time and properties, and counts toward the agent's run limit.
+- Every declared event is also offered as a workflow trigger under **Apps** in the builder; runs receive the occurrence as `{{trigger.properties.<name>}}`. Any member who builds a workflow can see the properties, so include only what they may see and prefer record IDs to content.
+- Nothing else receives an occurrence yet: do not use an event to notify a person or a front component.
 
 Requires `"engines": { "twenty": ">=2.66.0" }`.
 
@@ -193,6 +197,7 @@ Requires `"engines": { "twenty": ">=2.66.0" }`.
 For third-party connections:
 
 - Keep secrets out of source and public assets.
+- An OAuth provider's client secret (the server variable named by `clientSecretVariable`) is only used by Twenty to exchange and refresh tokens: it is undefined in `process.env` in logic functions, while the client ID is still available. Do not read it, and do not skip a check such as webhook signature verification because it is missing.
 - Document required OAuth or API setup in the app README or listing.
 - Verify failure states for expired or missing credentials.
 - When the provider can say which account a token belongs to (team, organization, user), declare `identifyAccountLogicFunctionUniversalIdentifier` so a reconnect that authorizes a different account is refused instead of overwriting the connection. Write the handler as one request to the provider's "who am I" endpoint, return the id as a string (optionally with a `handle`, and a `name` that names a new connection, e.g. the account owner's full name; `name` requires `"engines": { "twenty": ">=2.66.0" }`), and return `{ externalAccountId: null }` when there is no stable id.

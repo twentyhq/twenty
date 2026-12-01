@@ -93,12 +93,13 @@ export default defineApplication({
 Key points:
 
 - `name` is the unique identifier string used in `listConnections({ providerName })` (kebab-case, must match `^[a-z][a-z0-9-]*$`).
-- `displayName` shows in the app's General tab and in the AI tool list.
+- `displayName` shows in the app's Overview tab and in the AI tool list.
 - `scope` decides who connects: `'WORKSPACE'` (the default) for connections shared with the whole workspace, `'USER'` for connections each member makes for themselves. See "Workspace or personal connections" below.
 - `logo` is a path to an asset bundled in your app's `public/` folder, served through the app's public assets. It is shown on the "Connect with" row; when omitted, the row shows no logo.
 - `clientIdVariable` / `clientSecretVariable` are **names**, not values — they must match keys declared in `defineApplication.serverVariables`. The actual `client_id` and `client_secret` are entered by the server admin through the app registration UI, never committed to your repo.
+- The client secret is only used by Twenty to exchange and refresh tokens: it is never passed to your logic functions, and `process.env[clientSecretVariable]` is undefined there. The client ID is still available.
 - Use `serverVariables` (not `applicationVariables`) — OAuth credentials are server-wide and one OAuth app per Twenty server.
-- Until both `serverVariables` are filled in, the app's General tab shows a "needs server admin" hint and the "Add connection" button is disabled.
+- Until both `serverVariables` are filled in, the app's Overview tab shows a "needs server admin" hint and the "Add connection" button is disabled.
 - `type` is `'oauth'` (with an `oauth` block), `'oauth-discovery'` (with an `oauthDiscovery` block, see below), `'custom'` (with a `custom` block, see "Custom connection flows") or `'api-key'` (no block, see "API key connections"). The discriminator is forward-compatible: future types will add new sub-config blocks alongside these.
 
 For a service that publishes its OAuth settings, such as a remote MCP server, declare `type: 'oauth-discovery'` with `oauthDiscovery: { resourceUrl }`, an HTTP or HTTPS URL. At connect time Twenty discovers the authorization server from the resource (RFC 9728), identifies itself with its client metadata document when the server supports it, otherwise registers a client dynamically, and refreshes tokens like any OAuth connection. No `serverVariables` are needed. Discovery ships with Twenty 2.59.0: if your app declares an `oauth-discovery` provider, declare `"engines": { "twenty": ">=2.59.0" }` in its `package.json`.
@@ -381,7 +382,7 @@ export default defineConnectionProvider({
 });
 ```
 
-**When it runs.** Whenever a member views a page that lists the app's connections, and again when they choose **Check again** after following a result's link to the provider. Twenty checks all of the app's connections that member can manage in one request, skipping those that already need reconnecting. It runs as that member, so call `getConnection(connectedAccountId)` to get a fresh token. Twenty rate-limits it per member and app.
+**When it runs.** Whenever a member views a page that lists the app's connections, and again when they choose **Check again** after following a result's link to the provider. Twenty checks all of the provider's connections that member can manage in one request, skipping those that already need reconnecting. It runs as that member, so call `getConnection(connectedAccountId)` to get a fresh token. Twenty rate-limits it per member and provider.
 
 ```ts
 type CheckConnectionPayload = {
@@ -397,7 +398,7 @@ type CheckConnectionPayload = {
 type CheckConnectionResult =
   | { status: 'OK' }
   | {
-      status: 'WARNING' | 'ERROR' | 'INFO';
+      status: 'SUCCESS' | 'INFO' | 'WARNING' | 'ERROR' | 'NEUTRAL';
       title: string;
       description?: string;
       action?: { label: string; location?: string };
