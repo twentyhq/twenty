@@ -56,6 +56,7 @@ import { isLogicFunctionRetryScheduled } from 'src/engine/core-modules/logic-fun
 import { redactLogicFunctionExecuteResult } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/redact-logic-function-execute-result.util';
 import { redactError } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/redact-error.util';
 import { redactSecretValues } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/redact-secret-values.util';
+import { removeOAuthClientSecretVariables } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/remove-oauth-client-secret-variables.util';
 import { LogicFunctionPrebuiltInstallService } from 'src/engine/core-modules/logic-function/logic-function-prebuilt-install/logic-function-prebuilt-install.service';
 import { SERVER_ROUTE_PATH } from 'src/engine/core-modules/server-route-trigger/constants/server-route-path.constant';
 import {
@@ -122,6 +123,7 @@ type ExecutionArgs = {
   executionMode?: LogicFunctionExecutionMode;
   workspaceDeletionRequestTimestamp?: string;
   retry?: LogicFunctionRetryContext;
+  withheldServerVariableNames?: string[];
 };
 
 type ExecutionAdmissionOptions = {
@@ -197,6 +199,7 @@ export class LogicFunctionExecutorService {
     workspaceDeletionRequestTimestamp?: string;
     retry?: LogicFunctionRetryContext;
     handlerName?: string;
+    withheldServerVariableNames?: string[];
   } & ExecutionAdmissionOptions): Promise<LogicFunctionExecuteResult> {
     const { flatApplication, flatLogicFunction, flatApplicationVariableMaps } =
       await this.getFlatEntitiesOrThrow({
@@ -365,6 +368,7 @@ export class LogicFunctionExecutorService {
     executionMode,
     workspaceDeletionRequestTimestamp,
     retry = { retryCount: 0, maxRetries: 0 },
+    withheldServerVariableNames,
   }: ExecutionArgs): Promise<LogicFunctionExecuteResult> {
     const { envVariables, secretValues } = await this.getExecutionEnvVariables({
       workspaceId,
@@ -373,6 +377,7 @@ export class LogicFunctionExecutorService {
       userId,
       userWorkspaceId,
       workspaceDeletionRequestTimestamp,
+      withheldServerVariableNames,
     });
 
     // A warm container can still hold another member's value from an earlier invocation.
@@ -641,6 +646,7 @@ export class LogicFunctionExecutorService {
     userId,
     userWorkspaceId,
     workspaceDeletionRequestTimestamp,
+    withheldServerVariableNames,
   }: {
     workspaceId: string;
     flatApplication: FlatApplication;
@@ -648,6 +654,7 @@ export class LogicFunctionExecutorService {
     userId?: string;
     userWorkspaceId?: string;
     workspaceDeletionRequestTimestamp?: string;
+    withheldServerVariableNames?: string[];
   }) {
     // Two tokens so a handler can choose per call which access it acts with.
     const hasTriggeringPerson = isDefined(userId) && isDefined(userWorkspaceId);
@@ -695,6 +702,10 @@ export class LogicFunctionExecutorService {
       ],
     });
 
+    const { flatConnectionProviderMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatConnectionProviderMaps',
+      ]);
     const { envVariables: serverVariables, secretKeys: secretServerKeys } =
       await this.applicationRegistrationVariableService.getServerEnvVariablesWithSecretKeys(
         {
@@ -717,11 +728,19 @@ export class LogicFunctionExecutorService {
             ? userWorkspaceId
             : undefined,
       });
+    const variables = removeOAuthClientSecretVariables({
+      variables: {
+        ...serverVariables,
+        ...workspaceVariables,
+        ...userVariables,
+      },
+      flatConnectionProviderMaps,
+      applicationId: flatApplication.id,
+      additionalClientSecretVariableNames: withheldServerVariableNames,
+    });
 
     const envVariables: Record<string, string> = {
-      ...serverVariables,
-      ...workspaceVariables,
-      ...userVariables,
+      ...variables,
       [DEFAULT_API_URL_NAME]: serverUrl,
       ...(isNonEmptyString(internalServerUrl)
         ? { [DEFAULT_INTERNAL_API_URL_NAME]: internalServerUrl }

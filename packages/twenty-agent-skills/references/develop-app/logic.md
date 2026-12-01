@@ -198,6 +198,7 @@ Requires `"engines": { "twenty": ">=2.66.0" }`.
 For third-party connections:
 
 - Keep secrets out of source and public assets.
+- An OAuth provider's client secret (the server variable named by `clientSecretVariable`) is only used by Twenty to exchange and refresh tokens: it is undefined in `process.env` in logic functions, while the client ID is still available. Do not read it, and do not skip a check such as webhook signature verification because it is missing.
 - Document required OAuth or API setup in the app README or listing.
 - Verify failure states for expired or missing credentials.
 - When the provider can say which account a token belongs to (team, organization, user), declare `identifyAccountLogicFunctionUniversalIdentifier` so a reconnect that authorizes a different account is refused instead of overwriting the connection. Write the handler as one request to the provider's "who am I" endpoint, return the id as a string (optionally with a `handle`, and a `name` that names a new connection, e.g. the account owner's full name; `name` requires `"engines": { "twenty": ">=2.66.0" }`), and return `{ externalAccountId: null }` when there is no stable id.
