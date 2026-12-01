@@ -98,7 +98,7 @@ const StyledItem = styled.button<StyledItemProps>`
       : `calc(${themeCssVariables.spacing[2]} - 1px)`};
   padding-right: ${({ hasRightOptions, isNavigationDrawerExpanded }) =>
     hasRightOptions && isNavigationDrawerExpanded
-      ? themeCssVariables.spacing['0.5']
+      ? `calc(${themeCssVariables.spacing['0.5']} - 1px)`
       : themeCssVariables.spacing[1]};
   padding-top: ${themeCssVariables.spacing[1]};
   pointer-events: ${({ isSoon, variant }) =>
@@ -208,7 +208,7 @@ const StyledRightOptionsVisbility = styled.div`
 
   &[data-visible='true'],
   .navigation-drawer-item:hover &,
-  .navigation-drawer-item:focus-within & {
+  .navigation-drawer-item:has(:focus-visible) & {
     clip-path: unset;
     display: flex;
     height: unset;

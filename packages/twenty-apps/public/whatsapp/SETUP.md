@@ -1,24 +1,20 @@
 # Setup
 
-WhatsApp accounts are connected through [Unipile](https://www.unipile.com) (API v2). On Twenty Cloud this is already configured; this guide is for self-hosted instances and local development.
+WhatsApp accounts are connected through [Unipile](https://www.unipile.com) (API v2). On Twenty Cloud this is already configured: only [Import rules and limits](#import-rules-and-limits) apply there. The rest of this guide is for self-hosted instances and local development.
 
 ## Prerequisites
 
 - Node.js (version in `.nvmrc`) and Yarn 4
-- A Twenty server on 2.61 or later
+- A Twenty server on 2.64 or later
 - A Unipile application on [dashboardv2.unipile.com](https://dashboardv2.unipile.com)
 - A public HTTPS URL reaching the Twenty server, so Unipile can deliver webhooks (a tunnel such as `cloudflared tunnel --url http://localhost:3000` in development)
 
 ## 1. Configure Unipile
 
 1. In your Unipile application, create an **Account key** (API keys → Account key). A service key also works but grants more than the app needs.
+   Optionally, also create a **Service key** (API keys → Service key). With it, each workspace links its accounts in its own Unipile Scope, so the same WhatsApp account can be connected in several workspaces. Without it, Unipile refuses an account already connected in another workspace with `Account already exists`.
 2. Add a webhook endpoint:
-   - **URL**: `https://<twenty-server>/webhooks/server/<resolver-id>`, where `<resolver-id>` is the `id` of the `whatsapp-webhook-resolver` logic function in the app's owner workspace:
-
-     ```graphql
-     query { findManyLogicFunctions { id name } }
-     ```
-
+   - **URL**: `https://<twenty-server>/webhooks/server/<application-registration-id>/c667f8d9-3b73-4319-b655-ccc0293631ec`, where `<application-registration-id>` is the last segment of the app's page URL under **Settings → Developers → Apps → My apps** (`/settings/developers/apps/<application-registration-id>`). URLs without the registration id are deprecated and will stop resolving.
    - **Events**: `message.new`, `account.status.disconnected`, `account.status.errored`
    - **Accounts**: leave empty so every connected account is covered, including future ones.
 
@@ -27,10 +23,11 @@ The LinkedIn app can share the same Unipile application: give each app its own w
 ## 2. Configure Twenty
 
 1. Install the app on its owner workspace; the webhook URL only answers once it is installed there.
-2. In **Settings → Applications → WhatsApp → Application registration**, set:
+2. Open WhatsApp under **Settings → Developers → Apps → My apps** and, in the **Config** tab, set these **Server Variables**:
    - `UNIPILE_API_KEY`: the Unipile account key
+   - `UNIPILE_SERVICE_API_KEY` (optional): the Unipile service key
    - `UNIPILE_WEBHOOK_SECRET`: the webhook endpoint's signing secret
-3. Members connect from **Settings → App preferences → WhatsApp**.
+3. Members connect from **Settings → Apps preferences → WhatsApp**.
 
 ## How it works
 
@@ -47,6 +44,20 @@ The LinkedIn app can share the same Unipile application: give each app its own w
 Participants are identified by their phone number, read from the `public_identifier` Unipile exposes or from a `…@s.whatsapp.net` id. Participants WhatsApp only identifies by a `…@lid` id have no known number and are left out.
 
 Everything that talks to Unipile lives in `src/unipile` and depends on nothing else in the app, so it can be shared with other Unipile-backed apps.
+
+## Import rules and limits
+
+- **Shared files are attached up to 25 MB.** Images, videos, voice notes and documents come with their message.
+- **People are matched on their phone number.** A message links to the Person whose **Phones** field holds the sender's number, calling code included. Add the number to a Person and their messages link to it.
+- **Hidden numbers are left out.** WhatsApp does not always share a participant's phone number, mostly in groups. Those participants are skipped, and a chat where nobody's number is known is not imported.
+- **Replies go to existing conversations.** You can reply from Twenty to any imported conversation, with files totaling up to 25 MB per reply once message attachments are enabled on your workspace. Starting a new conversation happens on WhatsApp.
+- **Only chats with people already in Twenty are imported by default.** WhatsApp mixes personal and work conversations, so a connection starts on **Contacts only**. Choose **All chats** in **Import** to bring everything in. Connections made before 0.2.0 stay on **All chats**.
+- **Recent history is imported on its own.** Linking your account imports the 100 most recent conversations for **Contacts only** or **All chats**, or your selected conversations (up to 200) for **Selected chats**, most recent first, and so does reconnecting it or changing what gets imported (import, contact auto-creation). Right after linking, WhatsApp is still handing over your history, so the first import can miss older conversations: reconnect the account to import again.
+- **You can pick the conversations to import.** In **Import**, choose **Selected chats** and tick the conversations Twenty should bring in: only those are imported, new messages and history alike, whoever is in them. The list shows your 200 most recent conversations at most, and up to 200 can be selected.
+- **Group chats need a contact.** With **All chats** or **Contacts only**, a group is imported once at least one member is already a Person in Twenty.
+- **A group conversation shows on every member.** Each message of a group is linked to its known-number members, up to Twenty's participant limit. When contact auto-creation applies, a Person is created for every one of those members; a member WhatsApp only knows by their number is named after that number. Members of groups imported earlier are linked the next time the history is imported.
+- **Keep your phone online.** WhatsApp unlinks devices of a phone that stays offline for too long; the connection then asks to be reconnected with a new QR code.
+- **Settings are per member.** Import, visibility and contact auto-creation live in **Settings → Apps preferences → WhatsApp → Sync** and apply to your own connection.
 
 ## Development
 

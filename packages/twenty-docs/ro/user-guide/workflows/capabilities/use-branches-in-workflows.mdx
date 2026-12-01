@@ -9,7 +9,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 În editorul de fluxuri de lucru, puteți crea mai multe căi (ramuri) care pornesc dintr-un singur nod. Acest lucru vă permite să creați automatizări complexe cu rezultate diferite.
 
-**Important**: Când rulează un flux de lucru, **toate ramurile se execută în paralel în mod implicit**. Nu există o logică "if/else" integrată pentru a alege o ramură în locul alteia — fiecare cale va rula simultan.
+**Important**: Când un flux de lucru rulează, **toate ramurile se execută în paralel în mod implicit**: fiecare cale pe care o desenezi dintr-un nod va rula simultan. Pentru a rula exact o cale, utilizaţi o acţiune **Dacă/altfel** (a se vedea [Sucursale](/ro/user-guide/workflows/capabilities/workflow-branches)) sau modelul de filtru de mai jos.
 
 ## Controlul ramurii care se execută
 

@@ -1,8 +1,7 @@
-import { useMemo, useState } from 'react';
 import { Button } from 'twenty-ui/primitives/input';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { FrontComponentSourceRenderer } from 'twenty-front-component-renderer';
+import { Suspense, useMemo, useState } from 'react';
 import { PageLayoutType } from 'twenty-shared/types';
 import { CustomError, isDefined } from 'twenty-shared/utils';
 import { Badge } from 'twenty-ui/primitives/data-display';
@@ -13,6 +12,8 @@ import { useFrontComponentApplicationTokenPair } from '@/front-components/hooks/
 import { createQueryFrontComponentPreviewMetadata } from '@/ai-chat/tool-calls/utils/createQueryFrontComponentPreviewMetadata';
 import { AiChatFrontComponentPreviewEffect } from '@/ai-chat/tool-calls/components/AiChatFrontComponentPreviewEffect';
 import { type useAiChatFrontComponentPreview } from '@/ai-chat/tool-calls/hooks/useAiChatFrontComponentPreview';
+import { FrontComponentSkeletonLoader } from '@/front-components/components/FrontComponentSkeletonLoader';
+import { LazyFrontComponentSourceRenderer } from '@/front-components/components/LazyFrontComponentSourceRenderer';
 
 const StyledPreview = styled.div`
   border: 1px solid ${themeCssVariables.border.color.medium};
@@ -85,6 +86,8 @@ export const AiChatFrontComponentPreviewContent = ({
   );
   const [retryCount, setRetryCount] = useState(0);
 
+  LazyFrontComponentSourceRenderer.preload();
+
   return (
     <StyledPreview ref={previewRef}>
       <AiChatFrontComponentPreviewEffect
@@ -125,18 +128,20 @@ export const AiChatFrontComponentPreviewContent = ({
             role="region"
             aria-label={t`Component preview with sample data`}
           >
-            <FrontComponentSourceRenderer
-              componentId={draftId}
-              componentSource={preview.componentSource}
-              sharedDependenciesSource={preview.sharedDependenciesSource}
-              mockQueryResult={preview.mockQueryResult}
-              queryMetadata={queryMetadata}
-              selectedRecordIds={preview.selectedRecordIds}
-              selectedObjectMetadata={preview.selectedObjectMetadata}
-              colorScheme={colorScheme}
-              onReady={reportPreviewRendered}
-              onError={reportPreviewError}
-            />
+            <Suspense fallback={<FrontComponentSkeletonLoader />}>
+              <LazyFrontComponentSourceRenderer
+                componentId={draftId}
+                componentSource={preview.componentSource}
+                sharedDependenciesSource={preview.sharedDependenciesSource}
+                mockQueryResult={preview.mockQueryResult}
+                queryMetadata={queryMetadata}
+                selectedRecordIds={preview.selectedRecordIds}
+                selectedObjectMetadata={preview.selectedObjectMetadata}
+                colorScheme={colorScheme}
+                onReady={reportPreviewRendered}
+                onError={reportPreviewError}
+              />
+            </Suspense>
           </StyledContent>
         </>
       )}

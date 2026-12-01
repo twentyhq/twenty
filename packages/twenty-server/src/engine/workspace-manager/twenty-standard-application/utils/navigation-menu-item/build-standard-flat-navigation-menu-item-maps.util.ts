@@ -35,6 +35,7 @@ const HOME_BUILT_IN_SECTION_NAMES = [
 const CHATS_TAB_SECTION_NAMES = [
   'chatsTabFavoriteChats',
   'chatsTabChannels',
+  'chatsTabDirectMessages',
   'chatsTabRecentChats',
 ] as const;
 
@@ -88,6 +89,10 @@ export const buildStandardFlatNavigationMenuItemMaps = ({
           universalIdentifier: sectionDefinition.universalIdentifier,
           name: null,
           builtInSectionKey: sectionDefinition.builtInSectionKey,
+          visibleItemLimit:
+            'visibleItemLimit' in sectionDefinition
+              ? sectionDefinition.visibleItemLimit
+              : null,
           position: sectionDefinition.position,
           parent,
           navigationMenuItemId: v4(),

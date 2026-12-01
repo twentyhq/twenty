@@ -9,11 +9,13 @@ const TEST_COMMAND_MENU_ID = 'test-cmd-menu-1';
 
 const mockCloseSidePanelMenu = jest.fn();
 const mockCloseDropdown = jest.fn();
+const mockUseAvailableComponentInstanceId = jest.fn();
 
 jest.mock(
-  '@/ui/utilities/state/component-state/hooks/useAvailableComponentInstanceIdOrThrow',
+  '@/ui/utilities/state/component-state/hooks/useAvailableComponentInstanceId',
   () => ({
-    useAvailableComponentInstanceIdOrThrow: () => TEST_COMMAND_MENU_ID,
+    useAvailableComponentInstanceId: () =>
+      mockUseAvailableComponentInstanceId(),
   }),
 );
 
@@ -85,6 +87,7 @@ const getWrapper =
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockUseAvailableComponentInstanceId.mockReturnValue(TEST_COMMAND_MENU_ID);
 });
 
 describe('useCloseCommandMenu', () => {
@@ -240,6 +243,37 @@ describe('useCloseCommandMenu', () => {
       expect(mockCloseDropdown).toHaveBeenCalledWith(
         `command-menu-dropdown-${TEST_COMMAND_MENU_ID}`,
       );
+    });
+  });
+
+  describe('when no command menu instance is in context', () => {
+    beforeEach(() => {
+      mockUseAvailableComponentInstanceId.mockReturnValue(null);
+    });
+
+    it('should do nothing for a page header', () => {
+      const wrapper = getWrapper({
+        containerType: CommandMenuItemContainerType.StandalonePageHeader,
+      });
+
+      const { result } = renderHook(() => useCloseCommandMenu(), { wrapper });
+
+      act(() => {
+        result.current.closeCommandMenu();
+      });
+
+      expect(mockCloseDropdown).not.toHaveBeenCalled();
+      expect(mockCloseSidePanelMenu).not.toHaveBeenCalled();
+    });
+
+    it('should throw for a dropdown', () => {
+      const wrapper = getWrapper({
+        containerType: CommandMenuItemContainerType.IndexPageDropdown,
+      });
+
+      expect(() =>
+        renderHook(() => useCloseCommandMenu(), { wrapper }),
+      ).toThrow('Instance id is not provided and cannot be found in context.');
     });
   });
 });

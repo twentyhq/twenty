@@ -36,7 +36,7 @@ export default defineCommandMenuItem({
 | `availabilityObjectUniversalIdentifier` | No | Restrict the command to pages of a specific object type (e.g. only on Company records) |
 | `availabilityCoreObjectName` | No | Restrict the command to the pages of a built-in core object instead of a workspace object. Only `'workflow'` is supported (the Workflows list and a workflow's page). Cannot be combined with `availabilityObjectUniversalIdentifier` |
 | `conditionalAvailabilityExpression` | No | A boolean expression that dynamically controls visibility (see below) |
-| `conditionalPinnedExpression` | No | A boolean expression that narrows `isPinned`: the command shows as a quick-action button only while it holds, and stays in the command menu otherwise. Same syntax and variables as `conditionalAvailabilityExpression` |
+| `conditionalPinnedExpression` | No | A boolean expression that narrows `isPinned`: the command shows as a quick-action button only while it holds, and stays in the command menu otherwise. Same variables as `conditionalAvailabilityExpression`, but written as a string (such as `'numberOfSelectedRecords >= 2'`): the typed helpers from `twenty-sdk/define` are only compiled inside `conditionalAvailabilityExpression` |
 
 ## Headless commands
 
@@ -99,7 +99,7 @@ These represent the current state of the page:
 | `targetObjectWritePermissions` | `object` | Write permissions for the target object |
 | `featureFlags` | `object` | Active feature flags |
 | `objectMetadataItem` | `object` | Metadata of the current object type |
-| `coreObjectName` | `string \| null` | Core object of the current page (`'workflow'` on the Workflows pages), otherwise `null` |
+| `coreObjectName` | `string \| null` | Core object of the current page (`'workflow'` on the Workflows pages), otherwise `null`. Not exported from `twenty-sdk/define`: use it in a string expression, such as `'coreObjectName == "workflow"'` |
 | `currentView` | `object \| null` | The view shown on an index page, as `{ id, universalIdentifier }`, otherwise `null` |
 | `hasAnySoftDeleteFilterOnView` | `boolean` | Whether the current view has a soft-delete filter |
 

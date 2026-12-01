@@ -12,11 +12,14 @@ export type {
   AgentTriggerType,
   AgentDatabaseEventTrigger,
   AgentCronTrigger,
+  AgentAppEventTrigger,
   AgentTrigger,
   AgentTriggerManifest,
 } from './agentTriggerType';
 export type { AiRunUsage } from './aiRunUsageType';
 export type { AppConnection } from './appConnectionType';
+export type { AppEventTriggerManifestSettings } from './appEventTriggerManifestSettingsType';
+export type { AppEventTriggerSettings } from './appEventTriggerSettingsType';
 export type { AppKeyValueScope } from './appKeyValueScopeType';
 export type { AppKeyValue } from './appKeyValueType';
 export type { ApplicationBillingPrice } from './applicationBillingPriceType';
@@ -81,6 +84,10 @@ export type {
   BillableOperationManifest,
   BillableOperations,
 } from './billableOperationsType';
+export type {
+  CheckConnectionPayload,
+  CheckConnectionResult,
+} from './checkConnectionType';
 export type { ConnectionProviderManifest } from './connectionProviderManifestType';
 export type { ConnectionProviderScope } from './connectionProviderScopeType';
 export type { ConnectionProviderType } from './connectionProviderType';
@@ -98,7 +105,13 @@ export { ASSETS_DIR } from './constants/AssetDirectory';
 export { CONNECTION_PROVIDER_SCOPES } from './constants/ConnectionProviderScopes';
 export { DEFAULT_CONNECTION_PROVIDER_SCOPE } from './constants/DefaultConnectionProviderScope';
 export { DEFAULT_SETTINGS_MENU_ITEM_POSITION } from './constants/DefaultSettingsMenuItemPosition';
+export { EMPTY_EVENT_SCHEMA } from './constants/EmptyEventSchema';
 export { EMPTY_YARN_LOCK_CONTENT } from './constants/EmptyYarnLockContent';
+export { EVENT_LIMITS } from './constants/EventLimits';
+export { EVENT_NAME_PATTERN } from './constants/EventNamePattern';
+export { EVENT_OCCURRENCE_ID_PATTERN } from './constants/EventOccurrenceIdPattern';
+export { EVENT_SCHEMA_PROPERTY_TYPES } from './constants/EventSchemaPropertyTypes';
+export { EVENT_SCHEMA_STRING_FORMATS } from './constants/EventSchemaStringFormats';
 export { FRONT_COMPONENT_SHARED_DEPENDENCIES_BUILT_PATH } from './constants/FrontComponentSharedDependenciesBuiltPath';
 export { FRONT_COMPONENT_SHARED_DEPENDENCIES_IMPORT_SPECIFIER } from './constants/FrontComponentSharedDependenciesImportSpecifier';
 export { FRONT_COMPONENT_WIDGET_PAGE_LAYOUT_TYPES } from './constants/FrontComponentWidgetPageLayoutTypes';
@@ -179,6 +192,7 @@ export { getViewSortUniversalIdentifier } from './deterministic-identifier/get-v
 export { getViewUniversalIdentifier } from './deterministic-identifier/get-view-universal-identifier.util';
 export { getWorkflowCommandMenuItemUniversalIdentifier } from './deterministic-identifier/get-workflow-command-menu-item-universal-identifier.util';
 export { getWorkflowVersionUniversalIdentifier } from './deterministic-identifier/get-workflow-version-universal-identifier.util';
+export type { EmitEventInput, EmitEventResult } from './emitEventType';
 export type {
   EnqueueJobOptions,
   EnqueueJobsLimiter,
@@ -192,6 +206,8 @@ export type {
   JobStatusResult,
 } from './enqueueJobType';
 export { SyncableEntity } from './enums/syncable-entities.enum';
+export type { EventManifest } from './eventManifestType';
+export type { EventOccurrence } from './eventOccurrenceType';
 export type { EventTriggerManifestSettings } from './eventTriggerManifestSettingsType';
 export type { FieldManifestOptions } from './fieldManifestOptionsType';
 export type {
@@ -219,6 +235,7 @@ export type {
 export type { InboxThreadRecordInput } from './inboxThreadRecordInputType';
 export type { IndexFieldManifest } from './indexFieldManifestType';
 export type { IndexManifest } from './indexManifestType';
+export { isAppEventTriggerManifestSettings } from './isAppEventTriggerManifestSettings';
 export { isApplicationBillingPrice } from './isApplicationBillingPrice';
 export { isApplicationBillingPriceAmount } from './isApplicationBillingPriceAmount';
 export { isApplicationBillingPriceCurrency } from './isApplicationBillingPriceCurrency';
@@ -334,6 +351,12 @@ export {
 } from './settingsMenuItemManifestType';
 export type { SkillManifest } from './skillManifestType';
 export type { SourceFileManifest } from './sourceFileManifestType';
+export type {
+  StartAppConversationRecipient,
+  StartAppConversationPayload,
+  StartAppConversationResultRecipient,
+  StartAppConversationResult,
+} from './startAppConversationType';
 export type { StoredCustomConnectionProviderConfig } from './storedCustomConnectionProviderConfigType';
 export type { StoredOAuthConnectionProviderConfig } from './storedOAuthConnectionProviderConfigType';
 export type { StoredOAuthDiscoveryConnectionProviderConfig } from './storedOAuthDiscoveryConnectionProviderConfigType';
@@ -355,6 +378,7 @@ export {
   serializeApplicationVariableValue,
   deserializeApplicationVariableValue,
 } from './utils/applicationVariableValueSerialization';
+export { buildEventPropertyTestValues } from './utils/buildEventPropertyTestValues';
 export type {
   ApplicationManifestRoleKind,
   ClassifiedApplicationManifestRoles,
@@ -384,6 +408,9 @@ export {
   ROLE_LEVEL_FLAG_BY_OBJECT_PERMISSION_ACTION,
   getEffectiveObjectPermissionsFromRoleManifest,
 } from './utils/getEffectiveObjectPermissionsFromRoleManifest';
+export { getEventDefinitionErrors } from './utils/getEventDefinitionErrors';
+export { getEventPropertyValuesErrors } from './utils/getEventPropertyValuesErrors';
+export { getEventSchemaRecordProperties } from './utils/getEventSchemaRecordProperties';
 export { getReachableObjectPermissionsFromRoleManifest } from './utils/getReachableObjectPermissionsFromRoleManifest';
 export { getRecordsPermissionsFromRoleManifest } from './utils/getRecordsPermissionsFromRoleManifest';
 export { getRoleManifestGrantsNotCoveredBy } from './utils/getRoleManifestGrantsNotCoveredBy';
@@ -410,7 +437,6 @@ export { normalizeMcpServerManifest } from './utils/normalizeMcpServerManifest';
 export { normalizeMessagingProviderManifest } from './utils/normalizeMessagingProviderManifest';
 export { normalizeNavigationMenuItemManifest } from './utils/normalizeNavigationMenuItemManifest';
 export { resolveManifestReferenceUniversalIdentifier } from './utils/resolveManifestReferenceUniversalIdentifier';
-export { resolveObjectPermissionValue } from './utils/resolveObjectPermissionValue';
 export { withDeprecatedConnectionProviderReferences } from './utils/withDeprecatedConnectionProviderReferences';
 export { withDeprecatedMcpServerReferences } from './utils/withDeprecatedMcpServerReferences';
 export { withDeprecatedMessagingProviderReferences } from './utils/withDeprecatedMessagingProviderReferences';

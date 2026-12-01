@@ -17,6 +17,7 @@ export enum MetricsKeys {
   WorkflowRunStartedDatabaseEventTrigger = 'workflow-run/started/database-event-trigger',
   WorkflowRunStartedCronTrigger = 'workflow-run/started/cron-trigger',
   WorkflowRunStartedWebhookTrigger = 'workflow-run/started/webhook-trigger',
+  WorkflowRunStartedAppEventTrigger = 'workflow-run/started/app-event-trigger',
   WorkflowRunStartedManualTrigger = 'workflow-run/started/manual-trigger',
   WorkflowRunCompleted = 'workflow-run/completed',
   WorkflowRunFailed = 'workflow-run/failed',

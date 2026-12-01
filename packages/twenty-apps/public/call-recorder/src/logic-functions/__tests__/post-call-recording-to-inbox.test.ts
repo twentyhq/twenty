@@ -1,23 +1,35 @@
 import { isUndefined } from '@sniptt/guards';
 import { RetryableLogicFunctionError } from 'twenty-sdk/logic-function';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import {
+  FOLLOW_UP_EMAIL_ARGUMENTS,
+  SEND_EMAIL_TOOL,
+  TRANSCRIPT,
+} from 'src/logic-functions/__tests__/follow-up-planner-fixtures';
 import { postCallRecordingToInboxHandler } from 'src/logic-functions/post-call-recording-to-inbox';
 
 const queryMock = vi.hoisted(() => vi.fn());
+const mutationMock = vi.hoisted(() => vi.fn());
+const runAgentMock = vi.hoisted(() => vi.fn());
 const metadataQueryMock = vi.hoisted(() => vi.fn());
 const sendInboxMessageMock = vi.hoisted(() => vi.fn());
 const inboxReferenceRecordMock = vi.hoisted(() => vi.fn());
 
 vi.mock('twenty-client-sdk/core', () => ({
   CoreApiClient: class {
-    query = queryMock;
+    constructor(private readonly options: unknown) {}
+
+    query = (query: object) => queryMock(query, this.options);
+    mutation = mutationMock;
   },
 }));
 
 vi.mock('twenty-client-sdk/metadata', () => ({
   MetadataApiClient: class {
-    query = metadataQueryMock;
+    constructor(private readonly options: unknown) {}
+
+    query = (query: object) => metadataQueryMock(query, this.options);
   },
 }));
 
@@ -25,6 +37,7 @@ vi.mock('twenty-sdk/logic-function', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   sendInboxMessage: sendInboxMessageMock,
   inboxReferenceRecord: inboxReferenceRecordMock,
+  runAgent: runAgentMock,
 }));
 
 const SUMMARY = '## Gist\nGood call.';
@@ -37,8 +50,30 @@ const CALL_RECORDING = {
   id: 'call-recording-1',
   calendarEventId: 'calendar-event-1',
   summary: { markdown: SUMMARY },
+  transcript: TRANSCRIPT,
   createdBy: { source: 'APPLICATION', name: 'Call Recorder' },
 };
+
+const SEND_PRICING_ACTION = {
+  owner: 'a1',
+  tool: 'send_email',
+  arguments: FOLLOW_UP_EMAIL_ARGUMENTS,
+  summary: 'Send the pricing to Ana',
+};
+
+const SEND_PRICING_PROPOSAL = {
+  toolName: 'propose_tool_call',
+  input: {
+    toolName: 'send_email',
+    arguments: FOLLOW_UP_EMAIL_ARGUMENTS,
+    summary: 'Send the pricing to Ana',
+  },
+};
+
+const buildPlannerResult = (actions: object[]) => ({
+  success: true,
+  result: { response: JSON.stringify({ actions }) },
+});
 
 type HandlerEvent = Parameters<typeof postCallRecordingToInboxHandler>[0];
 
@@ -57,6 +92,28 @@ const buildSummaryUpdateEvent = ({
       summary: { before: { markdown: before }, after: { markdown: after } },
     },
   },
+});
+
+const MEETING_CARD_INPUT = {
+  callRecordingId: 'call-recording-1',
+  calendarEventId: 'calendar-event-1',
+  startsAt: '2026-11-27T10:00:00.000Z',
+  endsAt: '2026-11-27T10:45:00.000Z',
+};
+
+const buildMeetingCardMessage = (workspaceMemberId: string) => ({
+  workspaceMemberIds: [workspaceMemberId],
+  threadKey: `call-recording-recap-call-recording-1-${workspaceMemberId}`,
+  idempotencyKey: `call-recording-meeting-card-call-recording-1-${workspaceMemberId}`,
+  title: 'Weekly sync',
+  text: 'Your call on Nov 27, 2026, 10:00 AM UTC was recorded.',
+  toolCalls: [
+    {
+      logicFunctionUniversalIdentifier: '8313058f-27fe-4281-b5a4-f5ee3cc54955',
+      input: MEETING_CARD_INPUT,
+      output: MEETING_CARD_INPUT,
+    },
+  ],
 });
 
 const buildCalendarChannelId = (workspaceMemberId: string): string =>
@@ -89,6 +146,8 @@ const seed = ({
   const calendarEvent = {
     id: 'calendar-event-1',
     title: calendarEventTitle,
+    startsAt: '2026-11-27T10:00:00.000Z',
+    endsAt: '2026-11-27T10:45:00.000Z',
     calendarChannelEventAssociations: {
       edges: calendarOwnerWorkspaceMemberIds.map((workspaceMemberId) => ({
         node: { calendarChannelId: buildCalendarChannelId(workspaceMemberId) },
@@ -105,6 +164,31 @@ const seed = ({
   queryMock.mockImplementation(async (query: object) => {
     if ('callRecordings' in query) {
       return { callRecordings: { edges: [{ node: callRecording }] } };
+    }
+
+    if ('calendarEventParticipants' in query) {
+      return {
+        calendarEventParticipants: {
+          pageInfo: { hasNextPage: false, endCursor: null },
+          edges: [
+            {
+              node: {
+                handle: 'alex@acme.com',
+                displayName: 'Alex Kim',
+                isOrganizer: true,
+                workspaceMemberId: 'member-1',
+              },
+            },
+            {
+              node: {
+                handle: 'ana@customer.com',
+                displayName: 'Ana Ruiz',
+                isOrganizer: false,
+              },
+            },
+          ],
+        },
+      };
     }
 
     return {
@@ -124,6 +208,27 @@ const seed = ({
           ],
         },
       };
+    }
+
+    if ('getToolIndex' in query) {
+      return {
+        getToolIndex: [
+          {
+            name: SEND_EMAIL_TOOL.name,
+            description: SEND_EMAIL_TOOL.description,
+            category: 'ACTION',
+            objectName: null,
+          },
+        ],
+      };
+    }
+
+    if ('objects' in query) {
+      return { objects: { edges: [] } };
+    }
+
+    if ('getToolInputSchema' in query) {
+      return { getToolInputSchema: SEND_EMAIL_TOOL.inputSchema };
     }
 
     if ('calendarChannels' in query) {
@@ -167,6 +272,15 @@ describe('post-call-recording-to-inbox logic function', () => {
     seed();
     inboxReferenceRecordMock.mockResolvedValue('[[record:call-recording-1]]');
     sendInboxMessageMock.mockResolvedValue({ threadId: 'thread-1' });
+    mutationMock.mockResolvedValue({
+      updateCallRecording: { id: 'call-recording-1' },
+    });
+    runAgentMock.mockResolvedValue(buildPlannerResult([]));
+    vi.stubEnv('CALL_RECORDER_FOLLOW_UP_ACTIONS_ENABLED', 'true');
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
   });
 
   it('sends each member who has the meeting on their calendar their own conversation', async () => {
@@ -243,12 +357,16 @@ describe('post-call-recording-to-inbox logic function', () => {
       await postCallRecordingToInboxHandler(buildSummaryUpdateEvent()),
     ).toMatchObject({ workspaceMemberCount: 3, recapWorkspaceMemberCount: 2 });
 
-    const recap = {
-      title: 'Weekly sync',
-      text: 'Good call.\n\n[[record:call-recording-1]]',
-    };
+    const recap = { title: 'Weekly sync', text: 'Good call.' };
 
     expect(sendInboxMessageMock.mock.calls).toEqual([
+      [
+        expect.objectContaining({
+          workspaceMemberIds: ['member-2'],
+          threadKey: 'call-recording-ready-member-2',
+        }),
+      ],
+      [buildMeetingCardMessage('member-1')],
       [
         {
           ...recap,
@@ -257,6 +375,7 @@ describe('post-call-recording-to-inbox logic function', () => {
           idempotencyKey: 'call-recording-recap-call-recording-1-member-1',
         },
       ],
+      [buildMeetingCardMessage('member-3')],
       [
         {
           ...recap,
@@ -264,12 +383,6 @@ describe('post-call-recording-to-inbox logic function', () => {
           threadKey: 'call-recording-recap-call-recording-1-member-3',
           idempotencyKey: 'call-recording-recap-call-recording-1-member-3',
         },
-      ],
-      [
-        expect.objectContaining({
-          workspaceMemberIds: ['member-2'],
-          threadKey: 'call-recording-ready-member-2',
-        }),
       ],
     ]);
   });
@@ -318,17 +431,143 @@ describe('post-call-recording-to-inbox logic function', () => {
 
     expect(sendInboxMessageMock).toHaveBeenCalledWith(
       expect.objectContaining({
-        text: 'Good call.\n\n**Action items**\n\n**Alex**\n- Send the pricing deck\n\n[[record:call-recording-1]]',
-        toolCall: expect.objectContaining({
-          input: expect.objectContaining({
-            options: [
-              { label: 'Create the follow-up tasks' },
-              { label: 'Draft a follow-up email' },
-            ],
+        text: 'Good call.\n\n**Action items**\n\n**Alex**\n- Send the pricing deck',
+        toolCalls: [
+          expect.objectContaining({
+            input: expect.objectContaining({
+              options: [
+                { label: 'Create the follow-up tasks' },
+                { label: 'Draft a follow-up email' },
+              ],
+            }),
           }),
-        }),
+        ],
       }),
     );
+  });
+
+  it('ends the recap on the actions planned for the member and saves the plan', async () => {
+    seed({
+      calendarOwnerWorkspaceMemberIds: ['member-1'],
+      recapsValueByWorkspaceMemberId: { 'member-1': 'true' },
+    });
+    runAgentMock.mockResolvedValue(buildPlannerResult([SEND_PRICING_ACTION]));
+
+    await postCallRecordingToInboxHandler(buildSummaryUpdateEvent());
+
+    expect(sendInboxMessageMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        text: 'Good call.',
+        toolCalls: [SEND_PRICING_PROPOSAL],
+      }),
+    );
+    expect(mutationMock).toHaveBeenCalledWith({
+      updateCallRecording: expect.objectContaining({
+        __args: {
+          id: 'call-recording-1',
+          data: {
+            followUpPlan: {
+              status: 'PLANNED',
+              proposalsByWorkspaceMemberId: {
+                'member-1': [SEND_PRICING_PROPOSAL.input],
+              },
+              droppedActionCount: 0,
+            },
+          },
+        },
+      }),
+    });
+  });
+
+  it("plans with the app's tools, whoever saved the summary", async () => {
+    seed({
+      calendarOwnerWorkspaceMemberIds: ['member-1'],
+      recapsValueByWorkspaceMemberId: { 'member-1': 'true' },
+    });
+
+    await postCallRecordingToInboxHandler(buildSummaryUpdateEvent());
+
+    expect(metadataQueryMock).toHaveBeenCalledWith(
+      expect.objectContaining({ getToolIndex: expect.anything() }),
+      expect.objectContaining({ runAs: 'application' }),
+    );
+    expect(queryMock).toHaveBeenCalledWith(
+      expect.objectContaining({ calendarEventParticipants: expect.anything() }),
+      expect.objectContaining({ runAs: 'application' }),
+    );
+    expect(runAgentMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('proposes the plan saved on the recording without planning again', async () => {
+    seed({
+      callRecording: {
+        ...CALL_RECORDING,
+        followUpPlan: {
+          status: 'PLANNED',
+          proposalsByWorkspaceMemberId: {
+            'member-1': [SEND_PRICING_PROPOSAL.input],
+          },
+          droppedActionCount: 0,
+        },
+      },
+      calendarOwnerWorkspaceMemberIds: ['member-1'],
+      recapsValueByWorkspaceMemberId: { 'member-1': 'true' },
+    });
+
+    await postCallRecordingToInboxHandler(buildSummaryUpdateEvent());
+
+    expect(runAgentMock).not.toHaveBeenCalled();
+    expect(mutationMock).not.toHaveBeenCalled();
+    expect(sendInboxMessageMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({ toolCalls: [SEND_PRICING_PROPOSAL] }),
+    );
+  });
+
+  it('offers the question instead when planning fails', async () => {
+    seed({
+      callRecording: {
+        ...CALL_RECORDING,
+        summary: {
+          markdown:
+            '## Gist\nGood call.\n\n## Action Items\n- Send the pricing',
+        },
+      },
+      calendarOwnerWorkspaceMemberIds: ['member-1'],
+      recapsValueByWorkspaceMemberId: { 'member-1': 'true' },
+    });
+    runAgentMock.mockRejectedValue(new Error('agent unavailable'));
+
+    await postCallRecordingToInboxHandler(buildSummaryUpdateEvent());
+
+    expect(sendInboxMessageMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        toolCalls: [expect.objectContaining({ toolName: 'ask_question' })],
+      }),
+    );
+    expect(mutationMock).not.toHaveBeenCalled();
+  });
+
+  it('plans nothing while follow-up actions are off for the workspace', async () => {
+    vi.stubEnv('CALL_RECORDER_FOLLOW_UP_ACTIONS_ENABLED', 'false');
+    seed({
+      calendarOwnerWorkspaceMemberIds: ['member-1'],
+      recapsValueByWorkspaceMemberId: { 'member-1': 'true' },
+    });
+
+    await postCallRecordingToInboxHandler(buildSummaryUpdateEvent());
+
+    expect(runAgentMock).not.toHaveBeenCalled();
+    expect(sendInboxMessageMock).toHaveBeenLastCalledWith(
+      expect.not.objectContaining({ toolCalls: expect.anything() }),
+    );
+  });
+
+  it('plans nothing when no member gets a recap', async () => {
+    seed({ calendarOwnerWorkspaceMemberIds: ['member-1'] });
+
+    await postCallRecordingToInboxHandler(buildSummaryUpdateEvent());
+
+    expect(runAgentMock).not.toHaveBeenCalled();
   });
 
   it('sends the action items alone when the summary has no gist', async () => {
@@ -347,7 +586,7 @@ describe('post-call-recording-to-inbox logic function', () => {
 
     expect(sendInboxMessageMock).toHaveBeenCalledWith(
       expect.objectContaining({
-        text: '**Action items**\n\n**Alex**\n- Send the pricing deck\n\n[[record:call-recording-1]]',
+        text: '**Action items**\n\n**Alex**\n- Send the pricing deck',
       }),
     );
   });
@@ -366,7 +605,7 @@ describe('post-call-recording-to-inbox logic function', () => {
     );
   });
 
-  it('sends a recap without a gist when the summary has none', async () => {
+  it('sends the meeting card alone when the summary has no gist and no action items', async () => {
     seed({
       callRecording: {
         ...CALL_RECORDING,
@@ -378,11 +617,58 @@ describe('post-call-recording-to-inbox logic function', () => {
 
     await postCallRecordingToInboxHandler(buildSummaryUpdateEvent());
 
-    expect(sendInboxMessageMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        text: 'Your call was recorded: [[record:call-recording-1]].',
-      }),
-    );
+    expect(sendInboxMessageMock.mock.calls).toEqual([
+      [buildMeetingCardMessage('member-1')],
+    ]);
+  });
+
+  it('reads no link to the recording when every recipient gets a recap', async () => {
+    seed({
+      calendarOwnerWorkspaceMemberIds: ['member-1'],
+      recapsValueByWorkspaceMemberId: { 'member-1': 'true' },
+    });
+
+    await postCallRecordingToInboxHandler(buildSummaryUpdateEvent());
+
+    expect(inboxReferenceRecordMock).not.toHaveBeenCalled();
+  });
+
+  it('skips a member who cannot receive the meeting card, recap included', async () => {
+    seed({
+      calendarOwnerWorkspaceMemberIds: ['member-1'],
+      recapsValueByWorkspaceMemberId: { 'member-1': 'true' },
+    });
+    sendInboxMessageMock.mockRejectedValueOnce(MEMBER_CANNOT_RECEIVE_ERROR);
+
+    expect(
+      await postCallRecordingToInboxHandler(buildSummaryUpdateEvent()),
+    ).toMatchObject({ outcome: 'sent', skippedWorkspaceMemberCount: 1 });
+    expect(sendInboxMessageMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('holds back the recap when the meeting card fails, so a retry keeps them in order', async () => {
+    seed({
+      calendarOwnerWorkspaceMemberIds: ['member-1', 'member-3'],
+      recapsValueByWorkspaceMemberId: {
+        'member-1': 'true',
+        'member-3': 'true',
+      },
+    });
+    sendInboxMessageMock.mockRejectedValueOnce(new Error('503'));
+
+    await expect(
+      postCallRecordingToInboxHandler(buildSummaryUpdateEvent()),
+    ).rejects.toBeInstanceOf(RetryableLogicFunctionError);
+    expect(
+      sendInboxMessageMock.mock.calls.map(([message]) => [
+        message.workspaceMemberIds[0],
+        message.idempotencyKey,
+      ]),
+    ).toEqual([
+      ['member-1', 'call-recording-meeting-card-call-recording-1-member-1'],
+      ['member-3', 'call-recording-meeting-card-call-recording-1-member-3'],
+      ['member-3', 'call-recording-recap-call-recording-1-member-3'],
+    ]);
   });
 
   it('sends when a summary replaces an unavailable one', async () => {
@@ -488,6 +774,22 @@ describe('post-call-recording-to-inbox logic function', () => {
       skippedWorkspaceMemberCount: 1,
     });
     expect(sendInboxMessageMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('still sends the recaps when the recording link cannot be built, then asks for a retry', async () => {
+    seed({
+      calendarOwnerWorkspaceMemberIds: ['member-1', 'member-2'],
+      recapsValueByWorkspaceMemberId: { 'member-1': 'true' },
+    });
+    inboxReferenceRecordMock.mockRejectedValue(new Error('reference failed'));
+
+    await expect(
+      postCallRecordingToInboxHandler(buildSummaryUpdateEvent()),
+    ).rejects.toBeInstanceOf(RetryableLogicFunctionError);
+    expect(sendInboxMessageMock.mock.calls).toEqual([
+      [buildMeetingCardMessage('member-1')],
+      [expect.objectContaining({ workspaceMemberIds: ['member-1'] })],
+    ]);
   });
 
   it('asks for a retry when a send fails, after trying every member', async () => {

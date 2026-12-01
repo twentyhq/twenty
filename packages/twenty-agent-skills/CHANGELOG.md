@@ -10,7 +10,13 @@ Entries reference the canonical skills (`create-app`, `develop-app`, `manage-app
 
 ### Changed
 
+- `develop-app`: noted that an OAuth provider's client secret no longer reaches logic functions.
+- `develop-app`: documented `allowedOutboundHosts` for restricting where logic functions connect.
+- `manage-app`: `twenty app apply` now waits for the deferred operations its sync started, and uninstall is refused while a background data model operation runs (`DEFERRED_WORKSPACE_MIGRATION_ACTIONS_IN_PROGRESS`).
+- `develop-app`: documented `checkConnectionLogicFunctionUniversalIdentifier` on connection providers, for telling members when a connection needs more access.
+- `develop-app`: documented `toolCalls` on `sendInboxMessage`, for an inbox message that ends on several actions, and marked `toolCall` deprecated.
 - `develop-app`: documented computed `formula` fields on the app data model.
+- `develop-app`: documented `formula.evaluation`, the choice between live and stored formulas.
 - `develop-app`: documented `cronTriggerSettings.spreadMs` for spreading crons across workspaces, the `enqueueJobs` `limiter` option and the `scheduledAt` job field.
 - `develop-app`: documented `isWorkEmail` from the new `twenty-sdk/email` entry for telling a company address from a personal one.
 - `develop-app`: replaced `daysSince` with the date functions `dateDiff`, `dateAdd`, `dateTrunc` and `datePart` in validation rule expressions.

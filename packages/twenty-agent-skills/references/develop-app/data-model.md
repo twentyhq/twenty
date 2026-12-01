@@ -114,6 +114,7 @@ A `formula` makes a field computed: records cannot write it. Set it on the field
 
 - `expression` reads the record's fields by name, composite parts with a dot (`amount.amountMicros`), many-to-one related fields (`company.name`) and aggregates over a one-to-many relation (`count(tasks)`, `sum(deals.amount.amountMicros, deals.stage == 'WON')`).
 - A `CURRENCY` formula computes micros and also needs `currencyCodeExpression`, such as `"USD"` or `amount.currencyCode`.
+- `evaluation` is `QUERY_TIME` (computed on every read) or `STORED` (written and recomputed in the background; `null` until its backfill reaches a record). Left out, only a formula with an aggregate is stored, on every sync: write `evaluation: 'STORED'` to keep any other formula stored. An aggregate must be `STORED` (otherwise `AGGREGATE_IN_LIVE_FORMULA`), a `STORED` formula cannot read `now` or `updatedAt`, and only `STORED` formulas can be read by other formulas.
 - A formula field cannot be unique, searchable or the label identifier.
 - Formula fields need the `IS_FORMULA_FIELD_ENABLED` feature flag; without it the sync fails with `Formula fields are not enabled for this workspace`.
 

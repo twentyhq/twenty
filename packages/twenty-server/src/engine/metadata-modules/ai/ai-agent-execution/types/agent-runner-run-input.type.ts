@@ -1,6 +1,5 @@
-import { type RunAgentMessage } from 'twenty-shared/application';
-
 import { type AgentRunCaller } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-caller.type';
+import { type RunAgentMessageWithProviderMetadata } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/run-agent-message-with-provider-metadata.type';
 import { type AgentRunConversation } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-conversation.type';
 import { type AgentRunExecutionContext } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-execution-context.type';
 import { type AgentRunSpec } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-spec.type';
@@ -20,7 +19,7 @@ export type AgentRunnerRunInput = {
   persona: ResolvedAgentRunPersona;
   // what the run is asked and who asked it; absent when the run continues its conversation without a new message
   prompt: {
-    messages: RunAgentMessage[];
+    messages: RunAgentMessageWithProviderMetadata[];
     senderWorkspaceMemberId: string | null;
     senderApplicationId: string | null;
   } | null;

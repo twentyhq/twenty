@@ -2,6 +2,7 @@ import {
   findAdminApplicationRegistrationVariables,
   updateAdminApplicationRegistrationVariable,
 } from 'test/integration/graphql/suites/admin-panel/utils/admin-application-registration-variable-api.util';
+import { findWorkspaceEvents } from 'test/integration/utils/find-workspace-events.util';
 import { isDefined } from 'twenty-shared/utils';
 
 import {
@@ -13,6 +14,11 @@ import {
   seedRegistrationOwnedByAnotherWorkspace,
   type SeededRegistration,
 } from 'test/integration/graphql/suites/admin-panel/utils/seed-registration-with-variables.util';
+
+import {
+  APPLICATION_REGISTRATION_VARIABLE_UPDATED_EVENT,
+  type ApplicationRegistrationVariableUpdatedTrackEvent,
+} from 'src/engine/core-modules/event-logs/emit/events/workspace-event/application-registration-variable/application-registration-variable-updated';
 
 describe('Admin panel application registration variables should succeed', () => {
   let registration: SeededRegistration;
@@ -95,5 +101,27 @@ describe('Admin panel application registration variables should succeed', () => 
     expect(await readEncryptedValue(registration.secretVariableId)).not.toBe(
       encryptedValueBeforeUpdate,
     );
+  });
+
+  it('should record which admin set which key, without the value', async () => {
+    const events = await findWorkspaceEvents<
+      ApplicationRegistrationVariableUpdatedTrackEvent['properties']
+    >({ event: APPLICATION_REGISTRATION_VARIABLE_UPDATED_EVENT });
+
+    const variableEvents = events.filter(
+      ({ properties }) =>
+        properties.variableId === registration.secretVariableId,
+    );
+
+    expect(variableEvents).toHaveLength(1);
+    expect(variableEvents[0].userId).not.toBe('');
+    expect(variableEvents[0].properties).toMatchObject({
+      applicationRegistrationId: registration.applicationRegistrationId,
+      key: 'ADMIN_SCOPE_API_KEY',
+      isSecret: true,
+      changes: ['valueSet'],
+      source: 'adminPanel',
+    });
+    expect(JSON.stringify(events)).not.toContain('admin-panel-rotated-value');
   });
 });

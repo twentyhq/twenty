@@ -7,6 +7,7 @@ import {
   type PageLayoutTabManifest,
   normalizePageLayoutTabManifest,
   getDeclaredLegacyRoleRecordsPermissionsKeys,
+  isAppEventTriggerManifestSettings,
   normalizeLegacyCompliantRoleManifest,
   serializeApplicationVariableValue,
 } from 'twenty-shared/application';
@@ -23,6 +24,7 @@ import { fromConnectionProviderManifestToUniversalFlatConnectionProvider } from 
 import { fromMcpServerManifestToUniversalFlatMcpServer } from 'src/engine/core-modules/application/application-manifest/converters/from-mcp-server-manifest-to-universal-flat-mcp-server.util';
 import { fromMessagingProviderManifestToUniversalFlatMessagingProviderOrThrow } from 'src/engine/core-modules/application/application-manifest/converters/from-messaging-provider-manifest-to-universal-flat-messaging-provider-or-throw.util';
 import { setFormulaFieldTreesThroughMutation } from 'src/engine/core-modules/application/application-manifest/utils/set-formula-field-trees-through-mutation.util';
+import { fromEventManifestToUniversalFlatEventMetadata } from 'src/engine/core-modules/application/application-manifest/converters/from-event-manifest-to-universal-flat-event-metadata.util';
 import { fromFieldManifestToUniversalFlatFieldMetadata } from 'src/engine/core-modules/application/application-manifest/converters/from-field-manifest-to-universal-flat-field-metadata.util';
 import { fromFrontComponentManifestToUniversalFlatFrontComponent } from 'src/engine/core-modules/application/application-manifest/converters/from-front-component-manifest-to-universal-flat-front-component.util';
 import { fromIndexManifestToUniversalFlatIndex } from 'src/engine/core-modules/application/application-manifest/converters/from-index-manifest-to-universal-flat-index.util';
@@ -53,6 +55,7 @@ import {
   ApplicationExceptionCode,
 } from 'src/engine/core-modules/application/application.exception';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
+import { assertAppEventIsDeclaredOrThrow } from 'src/engine/core-modules/application/application-manifest/utils/assert-app-event-is-declared-or-throw.util';
 import { buildDatabaseEventTriggerManifestLookup } from 'src/engine/core-modules/application/application-manifest/utils/build-database-event-trigger-manifest-lookup.util';
 import { resolveAgentTriggerManifestsOrThrow } from 'src/engine/core-modules/application/application-manifest/utils/resolve-agent-trigger-manifests-or-throw.util';
 import { resolveDatabaseEventTriggerManifestSettingsOrThrow } from 'src/engine/core-modules/application/application-manifest/utils/resolve-database-event-trigger-manifest-settings-or-throw.util';
@@ -240,27 +243,47 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
         existingFlatEntityMaps: existingAllFlatEntityMaps,
       });
 
+    const applicationEventUniversalIdentifiers = new Set(
+      (manifest.events ?? []).map(
+        (eventManifest) => eventManifest.universalIdentifier,
+      ),
+    );
+
     for (const logicFunctionManifest of manifest.logicFunctions) {
       // TODO: remove with the legacy databaseEventTriggerSettings / DATABASE_EVENT manifest form
       const eventTriggerSettings =
         logicFunctionManifest.eventTriggerSettings ??
         logicFunctionManifest.databaseEventTriggerSettings;
 
+      if (
+        isDefined(eventTriggerSettings) &&
+        isAppEventTriggerManifestSettings(eventTriggerSettings)
+      ) {
+        assertAppEventIsDeclaredOrThrow({
+          settings: eventTriggerSettings,
+          declaredEventUniversalIdentifiers:
+            applicationEventUniversalIdentifiers,
+          subject: `Logic function ${logicFunctionManifest.name ?? logicFunctionManifest.universalIdentifier}`,
+        });
+      }
+
       addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
         universalFlatEntity:
           fromLogicFunctionManifestToUniversalFlatLogicFunction({
-            logicFunctionManifest: isDefined(eventTriggerSettings)
-              ? {
-                  ...logicFunctionManifest,
-                  eventTriggerSettings: undefined,
-                  databaseEventTriggerSettings:
-                    resolveDatabaseEventTriggerManifestSettingsOrThrow({
-                      settings: eventTriggerSettings,
-                      lookup: databaseEventTriggerManifestLookup,
-                      subject: `Logic function ${logicFunctionManifest.name ?? logicFunctionManifest.universalIdentifier}`,
-                    }),
-                }
-              : logicFunctionManifest,
+            logicFunctionManifest:
+              isDefined(eventTriggerSettings) &&
+              !isAppEventTriggerManifestSettings(eventTriggerSettings)
+                ? {
+                    ...logicFunctionManifest,
+                    eventTriggerSettings: undefined,
+                    databaseEventTriggerSettings:
+                      resolveDatabaseEventTriggerManifestSettingsOrThrow({
+                        settings: eventTriggerSettings,
+                        lookup: databaseEventTriggerManifestLookup,
+                        subject: `Logic function ${logicFunctionManifest.name ?? logicFunctionManifest.universalIdentifier}`,
+                      }),
+                  }
+                : logicFunctionManifest,
             applicationUniversalIdentifier,
             applicationSourceType,
             existingFlatLogicFunctionMaps:
@@ -349,6 +372,18 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
           }),
         universalFlatEntityMapsToMutate:
           allUniversalFlatEntityMaps.flatRelatedRecordPathMaps,
+      });
+    }
+
+    for (const eventManifest of manifest.events ?? []) {
+      addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
+        universalFlatEntity: fromEventManifestToUniversalFlatEventMetadata({
+          eventManifest,
+          applicationUniversalIdentifier,
+          now,
+        }),
+        universalFlatEntityMapsToMutate:
+          allUniversalFlatEntityMaps.flatEventMetadataMaps,
       });
     }
 
@@ -490,6 +525,20 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
     }
 
     for (const agentManifest of manifest.agents ?? []) {
+      for (const trigger of agentManifest.triggers ?? []) {
+        if (
+          trigger.type !== 'CRON' &&
+          isAppEventTriggerManifestSettings(trigger.settings)
+        ) {
+          assertAppEventIsDeclaredOrThrow({
+            settings: trigger.settings,
+            declaredEventUniversalIdentifiers:
+              applicationEventUniversalIdentifiers,
+            subject: `Agent ${agentManifest.name}`,
+          });
+        }
+      }
+
       addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
         universalFlatEntity: fromAgentManifestToUniversalFlatAgent({
           agentManifest: {

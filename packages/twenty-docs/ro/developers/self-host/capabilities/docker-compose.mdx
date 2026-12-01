@@ -73,7 +73,7 @@ Urmați acești pași pentru o configurare manuală.
 
 3. **Actualizați `.env`**
 
-   Înlocuiți valoarea substituentului în fișierul dvs. .env cu tokenul generat:
+   Debifați linia `ENCRYPTION_KEY` din fișierul .env și înlocuiți valoarea substituentului cu token-ul generat:
 
    ```ini
    ENCRYPTION_KEY=random_string
@@ -83,7 +83,7 @@ Urmați acești pași pentru o configurare manuală.
 
 4. **Setați Parola pentru Postgres**
 
-   Actualizați valoarea `PG_DATABASE_PASSWORD` în fișierul .env cu o parolă puternică fără caractere speciale. Parola este inserată necodificată în URL-ul de conexiune Postgres, astfel încât caractere precum `@`, `/`, `#` sau `%` întrerup șirul de conexiune. Generați unul cu:
+   Uncomment the `PG_DATABASE_PASSWORD` line in the .env file and set it to a strong password without special characters. (Automatic Copy) Parola este inserată necodificată în URL-ul de conexiune Postgres, astfel încât caractere precum `@`, `/`, `#` sau `%` întrerup șirul de conexiune. Generați unul cu:
 
    ```bash
    openssl rand -hex 32
@@ -233,7 +233,7 @@ Copiile de rezervă regulate vă protejează datele CRM împotriva pierderii.
 ### Creați o copie de rezervă a bazei de date
 
 ```bash
-docker exec twenty-postgres pg_dump -U postgres twenty > backup_$(date +%Y%m%d).sql
+docker exec twenty-db-1 pg_dump -U postgres default > backup_$(date +%Y%m%d).sql
 ```
 
 ### Automatizați copiile de rezervă zilnice
@@ -241,7 +241,7 @@ docker exec twenty-postgres pg_dump -U postgres twenty > backup_$(date +%Y%m%d).
 Adăugați în crontab-ul dvs. (`crontab -e`):
 
 ```bash
-0 2 * * * docker exec twenty-postgres pg_dump -U postgres twenty > /backups/twenty_$(date +\%Y\%m\%d).sql
+0 2 * * * docker exec twenty-db-1 pg_dump -U postgres default > /backups/twenty_$(date +\%Y\%m\%d).sql
 ```
 
 ### Restaurare din copie de rezervă
@@ -255,7 +255,7 @@ docker compose stop server worker
 2. Restaurați baza de date:
 
 ```bash
-docker exec -i twenty-postgres psql -U postgres twenty < backup_20240115.sql
+docker exec -i twenty-db-1 psql -U postgres default < backup_20240115.sql
 ```
 
 3. Reporniți serviciile:

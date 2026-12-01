@@ -81,7 +81,7 @@ describe('filterAndSortNavigationMenuItems', () => {
   it('hides chat record items, which the chat menu lists', () => {
     const chatObjectMetadataItem = {
       id: 'chat-metadata-id',
-      nameSingular: 'agentChatThread',
+      nameSingular: 'inboxThread',
       isActive: true,
     } as EnrichedObjectMetadataItem;
     const chatRecordItem = {
