@@ -47,14 +47,14 @@ const getParentTypeErrors = ({
     return [];
   }
 
-  if (isDefined(parentBuiltInSectionKey)) {
-    if (
-      parentBuiltInSectionKey === 'settings' &&
-      isSettingsNativePage({ type, nativePageKey })
-    ) {
-      return [];
-    }
+  if (
+    parentBuiltInSectionKey === 'settings' &&
+    isSettingsNativePage({ type, nativePageKey })
+  ) {
+    return [];
+  }
 
+  if (isDefined(parentBuiltInSectionKey)) {
     return [
       {
         code: NavigationMenuItemExceptionCode.INVALID_NAVIGATION_MENU_ITEM_INPUT,
