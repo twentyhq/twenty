@@ -30,8 +30,7 @@ export class AiChatWorkspaceSchemaService {
     private readonly recordFieldPermissionsReadService: RecordFieldPermissionsReadService,
   ) {}
 
-  // Objects come from the tool catalog's find tools, so the schema lists exactly
-  // what the member can read through the record tools
+  // Objects come from the catalog's find tools, so the schema matches what the record tools can read
   async findQueryableObjects({
     workspaceId,
     authContext,
@@ -52,13 +51,16 @@ export class AiChatWorkspaceSchemaService {
         .filter(isDefined),
     );
 
-    const principals = isDefined(authContext)
-      ? await this.principalPermissionsReadService.resolvePermissionsPrincipals(
-          { authContext },
-        )
-      : undefined;
+    if (readableObjectNames.size === 0 || !isDefined(authContext)) {
+      return [];
+    }
 
-    if (readableObjectNames.size === 0 || !isDefined(principals)) {
+    const principals =
+      await this.principalPermissionsReadService.resolvePermissionsPrincipals({
+        authContext,
+      });
+
+    if (!isDefined(principals)) {
       return [];
     }
 
@@ -90,8 +92,8 @@ export class AiChatWorkspaceSchemaService {
       isMorphOrRelationFlatFieldMetadata(flatField) &&
       flatField.settings?.relationType === RelationType.ONE_TO_MANY &&
       isDefined(flatField.relationTargetObjectMetadataId) &&
-      flatObjectById.get(flatField.relationTargetObjectMetadataId)?.isSystem ===
-        true;
+      (flatObjectById.get(flatField.relationTargetObjectMetadataId)?.isSystem ??
+        false);
 
     return Promise.all(
       flatObjects
@@ -128,7 +130,9 @@ export class AiChatWorkspaceSchemaService {
                 !unreadableFieldMetadataIds.has(flatField.id) &&
                 !isOneToManyToSystemObject(flatField),
             )
-            .sort((fieldA, fieldB) => fieldA.name.localeCompare(fieldB.name));
+            .sort((fieldA, fieldB) =>
+              fieldA.name.localeCompare(fieldB.name, 'en'),
+            );
 
           const fields = flatFields.map((flatField): WorkspaceSchemaField => {
             if (isMorphOrRelationFlatFieldMetadata(flatField)) {

@@ -5,8 +5,7 @@ import {
   type WorkspaceSchemaObject,
 } from 'src/engine/metadata-modules/ai/ai-chat/types/workspace-schema-object.type';
 
-// Keeps a workspace with hundreds of custom objects from flooding the prompt: objects
-// past the budget are listed by name, and get_field_metadata gives their fields
+// Objects past this budget are listed by name only, so hundreds of custom objects cannot flood the prompt
 const WORKSPACE_SCHEMA_MAX_CHARACTERS = 16_000;
 
 const HEADER = `## Workspace Schema
@@ -40,10 +39,10 @@ export const buildWorkspaceSchemaSection = (
   }
 
   const sortedObjects = [...objects].sort((objectA, objectB) =>
-    objectA.nameSingular.localeCompare(objectB.nameSingular),
+    objectA.nameSingular.localeCompare(objectB.nameSingular, 'en'),
   );
 
-  const lines = [HEADER];
+  const linesWithFields: { objectName: string; line: string }[] = [];
   const objectNamesWithoutFields: string[] = [];
   let length = HEADER.length;
 
@@ -56,19 +55,38 @@ export const buildWorkspaceSchemaSection = (
 
     const line = formatObject(object);
 
-    if (length + line.length > WORKSPACE_SCHEMA_MAX_CHARACTERS) {
+    if (length + 1 + line.length > WORKSPACE_SCHEMA_MAX_CHARACTERS) {
       objectNamesWithoutFields.push(object.nameSingular);
 
       continue;
     }
 
-    lines.push(line);
-    length += line.length;
+    linesWithFields.push({ objectName: object.nameSingular, line });
+    length += 1 + line.length;
   }
 
-  if (isNonEmptyArray(objectNamesWithoutFields)) {
-    lines.push(`- Also queryable: ${objectNamesWithoutFields.join(', ')}`);
+  const render = () =>
+    [
+      HEADER,
+      ...linesWithFields.map(({ line }) => line),
+      ...(isNonEmptyArray(objectNamesWithoutFields)
+        ? [`- Also queryable: ${objectNamesWithoutFields.join(', ')}`]
+        : []),
+    ].join('\n');
+
+  let section = render();
+
+  // the names-only line must fit too, so objects give up their fields from the end
+  while (section.length > WORKSPACE_SCHEMA_MAX_CHARACTERS) {
+    const removed = linesWithFields.pop();
+
+    if (!isDefined(removed)) {
+      break;
+    }
+
+    objectNamesWithoutFields.push(removed.objectName);
+    section = render();
   }
 
-  return lines.join('\n');
+  return section;
 };

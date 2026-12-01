@@ -43,6 +43,7 @@ import { type AgentChatSender } from 'src/engine/metadata-modules/ai/ai-chat/typ
 import { type AgentChatAuthorizedConversation } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-authorized-conversation.type';
 import { type UploadedFileReference } from 'src/engine/metadata-modules/ai/ai-chat/types/uploaded-file-reference.type';
 import { AiChatWorkspaceSchemaService } from 'src/engine/metadata-modules/ai/ai-chat/services/ai-chat-workspace-schema.service';
+import { type WorkspaceSchemaObject } from 'src/engine/metadata-modules/ai/ai-chat/types/workspace-schema-object.type';
 import { buildFullSystemPrompt } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-full-system-prompt.util';
 import { buildWorkspaceSetupChatThreadId } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-workspace-setup-chat-thread-id.util';
 import { collectReferencedSkillIds } from 'src/engine/metadata-modules/ai/ai-chat/utils/collect-referenced-skill-ids.util';
@@ -250,11 +251,20 @@ export class ChatExecutionService {
 
         const [skillContext, workspaceSchema] = await Promise.all([
           executionProfile.loadSkillContext(),
-          this.aiChatWorkspaceSchemaService.findQueryableObjects({
-            workspaceId: workspace.id,
-            authContext,
-            toolCatalog: toolset.toolCatalog,
-          }),
+          // the schema only saves discovery calls, so a failure leaves the turn without it
+          this.aiChatWorkspaceSchemaService
+            .findQueryableObjects({
+              workspaceId: workspace.id,
+              authContext,
+              toolCatalog: toolset.toolCatalog,
+            })
+            .catch((error): WorkspaceSchemaObject[] => {
+              this.logger.warn(
+                `Workspace schema unavailable: ${formatErrorWithCause(error)}`,
+              );
+
+              return [];
+            }),
         ]);
         const { sharedSystemPrompt, conversationSystemPrompt } =
           buildFullSystemPrompt({

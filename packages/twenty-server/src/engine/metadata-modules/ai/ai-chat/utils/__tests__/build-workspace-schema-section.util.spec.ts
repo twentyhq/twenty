@@ -79,7 +79,7 @@ describe('buildWorkspaceSchemaSection', () => {
 
     const section = buildWorkspaceSchemaSection(largeObjects);
 
-    expect(section.length).toBeLessThan(18_000);
+    expect(section.length).toBeLessThanOrEqual(16_000);
     expect(section).toContain('- custom000 (');
     expect(section).toMatch(/- Also queryable: .*custom199/);
   });
