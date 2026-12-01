@@ -7,31 +7,24 @@ import {
 } from 'ai';
 
 import {
-  DATABASE_CRUD_OPERATIONS,
-  GENERIC_RECORD_TOOL_OPERATION_BY_NAME,
-} from 'twenty-shared/ai';
-
-import {
   EXECUTE_TOOL_TOOL_NAME,
   LEARN_TOOLS_TOOL_NAME,
 } from 'src/engine/core-modules/tool-provider/tools';
+import { GENERIC_RECORD_TOOL_NAMES } from 'src/engine/core-modules/tool-provider/tools/generic-record-tools.tool';
 
-const GENERIC_RECORD_TOOL_NAMES = Object.keys(
-  GENERIC_RECORD_TOOL_OPERATION_BY_NAME,
-);
+type ToolCallGuidanceContext = {
+  directlyCallableToolNames: ReadonlySet<string>;
+  // per-object names are matched exactly: metadata tools share their prefixes (create_many_object_metadata)
+  perObjectRecordToolNames: ReadonlySet<string>;
+};
 
-const isPerObjectRecordToolName = (toolName: string): boolean =>
-  DATABASE_CRUD_OPERATIONS.some((operation) =>
-    toolName.startsWith(`${operation}_`),
-  );
-
-const buildMetaToolGuidance = (
-  toolName: string,
-  directlyCallableToolNames: Set<string>,
-): string => {
-  // where the generic record tools are offered, per-object record tools are not reachable
+const buildMetaToolGuidance = ({
+  toolName,
+  directlyCallableToolNames,
+  perObjectRecordToolNames,
+}: ToolCallGuidanceContext & { toolName: string }): string => {
   if (
-    isPerObjectRecordToolName(toolName) &&
+    perObjectRecordToolNames.has(toolName) &&
     GENERIC_RECORD_TOOL_NAMES.every((name) =>
       directlyCallableToolNames.has(name),
     )
@@ -51,10 +44,11 @@ const buildMetaToolGuidance = (
 
 export const guideUncallableToolCallsToMetaTool = <
   TPart extends UIMessagePart<UIDataTypes, UITools>,
->(
-  parts: TPart[],
-  directlyCallableToolNames: Set<string>,
-): TPart[] =>
+>({
+  parts,
+  directlyCallableToolNames,
+  perObjectRecordToolNames,
+}: ToolCallGuidanceContext & { parts: TPart[] }): TPart[] =>
   parts.map((part) => {
     if (!isToolUIPart(part) || part.state !== 'output-error') {
       return part;
@@ -68,6 +62,6 @@ export const guideUncallableToolCallsToMetaTool = <
 
     return {
       ...part,
-      errorText: `${part.errorText ?? ''}${buildMetaToolGuidance(toolName, directlyCallableToolNames)}`,
+      errorText: `${part.errorText ?? ''}${buildMetaToolGuidance({ toolName, directlyCallableToolNames, perObjectRecordToolNames })}`,
     };
   });

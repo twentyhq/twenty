@@ -119,7 +119,6 @@ describe('getToolDisplayMessage', () => {
     );
   });
 
-
   describe('web_search', () => {
     it('should show finished message with query', () => {
       const message = getToolDisplayMessage({

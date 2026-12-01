@@ -1,8 +1,22 @@
 import { type ExtendedUIMessagePart } from 'twenty-shared/ai';
 
+import { GENERIC_RECORD_TOOL_NAMES } from 'src/engine/core-modules/tool-provider/tools/generic-record-tools.tool';
 import { guideUncallableToolCallsToMetaTool } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/guide-uncallable-tool-calls-to-meta-tool.util';
 
 const DIRECTLY_CALLABLE = new Set(['execute_tool', 'learn_tools']);
+
+const NO_GENERIC_TOOLS = {
+  directlyCallableToolNames: DIRECTLY_CALLABLE,
+  perObjectRecordToolNames: new Set<string>(),
+};
+
+const WITH_GENERIC_TOOLS = {
+  directlyCallableToolNames: new Set([
+    ...DIRECTLY_CALLABLE,
+    ...GENERIC_RECORD_TOOL_NAMES,
+  ]),
+  perObjectRecordToolNames: new Set(['find_many_people']),
+};
 
 const buildToolPart = (
   overrides: Record<string, unknown> = {},
@@ -21,10 +35,10 @@ const errorTextOf = (part: ExtendedUIMessagePart): string =>
 
 describe('guideUncallableToolCallsToMetaTool', () => {
   it('appends learn_tools -> execute_tool guidance for a direct call to an uncallable tool', () => {
-    const [part] = guideUncallableToolCallsToMetaTool(
-      [buildToolPart()],
-      DIRECTLY_CALLABLE,
-    );
+    const [part] = guideUncallableToolCallsToMetaTool({
+      parts: [buildToolPart()],
+      ...NO_GENERIC_TOOLS,
+    });
 
     expect(errorTextOf(part)).toContain(
       'learn_tools({ toolNames: ["extract_json_paths"] })',
@@ -35,43 +49,50 @@ describe('guideUncallableToolCallsToMetaTool', () => {
   });
 
   it('points per-object record tools to the generic record tools where those are offered', () => {
-    const [part] = guideUncallableToolCallsToMetaTool(
-      [
+    const [part] = guideUncallableToolCallsToMetaTool({
+      parts: [
         buildToolPart({
           type: 'tool-find_many_people',
           errorText: "Model tried to call unavailable tool 'find_many_people'.",
         }),
       ],
-      new Set([
-        ...DIRECTLY_CALLABLE,
-        'find_records',
-        'group_records',
-        'create_records',
-        'update_record',
-        'update_records',
-        'upsert_records',
-        'delete_records',
-        'merge_records',
-      ]),
-    );
+      ...WITH_GENERIC_TOOLS,
+    });
 
     expect(errorTextOf(part)).toContain(
-      'Record tools take the object as an argument',
+      'Record tools take the object as an argument: call find_records, group_records, create_records, update_record, update_records, upsert_records, delete_records, merge_records directly with objectName.',
     );
     expect(errorTextOf(part)).not.toContain('learn_tools');
   });
 
+  it('keeps learn_tools guidance for a metadata tool sharing a record operation prefix', () => {
+    const [part] = guideUncallableToolCallsToMetaTool({
+      parts: [
+        buildToolPart({
+          type: 'tool-create_many_object_metadata',
+          errorText:
+            "Model tried to call unavailable tool 'create_many_object_metadata'.",
+        }),
+      ],
+      ...WITH_GENERIC_TOOLS,
+    });
+
+    expect(errorTextOf(part)).toContain(
+      'learn_tools({ toolNames: ["create_many_object_metadata"] })',
+    );
+  });
+
   it('reads the tool name from a dynamic-tool part', () => {
-    const [part] = guideUncallableToolCallsToMetaTool(
-      [
+    const [part] = guideUncallableToolCallsToMetaTool({
+      parts: [
         buildToolPart({
           type: 'dynamic-tool',
           toolName: 'search_output',
           errorText: 'Tool execution was interrupted.',
         }),
       ],
-      DIRECTLY_CALLABLE,
-    );
+      ...NO_GENERIC_TOOLS,
+    });
 
     expect(errorTextOf(part)).toContain(
       'execute_tool({ toolName: "search_output", arguments: { ... } })',
@@ -85,7 +106,10 @@ describe('guideUncallableToolCallsToMetaTool', () => {
     });
 
     expect(
-      guideUncallableToolCallsToMetaTool([part], DIRECTLY_CALLABLE),
+      guideUncallableToolCallsToMetaTool({
+        parts: [part],
+        ...NO_GENERIC_TOOLS,
+      }),
     ).toEqual([part]);
   });
 
@@ -97,7 +121,10 @@ describe('guideUncallableToolCallsToMetaTool', () => {
     });
 
     expect(
-      guideUncallableToolCallsToMetaTool([part], DIRECTLY_CALLABLE),
+      guideUncallableToolCallsToMetaTool({
+        parts: [part],
+        ...NO_GENERIC_TOOLS,
+      }),
     ).toEqual([part]);
   });
 
@@ -105,7 +132,7 @@ describe('guideUncallableToolCallsToMetaTool', () => {
     const parts = [{ type: 'text', text: 'hello' }] as ExtendedUIMessagePart[];
 
     expect(
-      guideUncallableToolCallsToMetaTool(parts, DIRECTLY_CALLABLE),
+      guideUncallableToolCallsToMetaTool({ parts, ...NO_GENERIC_TOOLS }),
     ).toEqual(parts);
   });
 });

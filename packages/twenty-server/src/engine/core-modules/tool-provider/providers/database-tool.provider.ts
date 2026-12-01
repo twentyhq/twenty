@@ -45,8 +45,7 @@ import { resolveFlatFieldMetadataOptions } from 'src/engine/metadata-modules/fla
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 
-// Deprecated: the AI chat and MCP default mode use the generic record tools. Kept for agent runs,
-// MCP direct/meta modes and the code interpreter until they move (twentyhq/core-team-issues#3229)
+// Deprecated for the generic record tools; kept for agent runs, MCP direct/meta and the code interpreter (twentyhq/core-team-issues#3229)
 @Injectable()
 export class DatabaseToolProvider implements ToolProvider {
   readonly category = ToolCategory.DATABASE_CRUD;

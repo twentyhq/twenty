@@ -1,6 +1,7 @@
 import { ToolCategory } from 'twenty-shared/ai';
 
 import { type ToolRegistryService } from 'src/engine/core-modules/tool-provider/services/tool-registry.service';
+import { GENERIC_RECORD_TOOL_NAMES } from 'src/engine/core-modules/tool-provider/tools/generic-record-tools.tool';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
 import { executeToolFromToolSet } from 'src/engine/core-modules/tool-provider/utils/execute-tool-from-tool-set.util';
 import { AgentToolsetService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-toolset.service';
@@ -43,7 +44,9 @@ const buildAssistantToolset = async () => {
   const toolRegistry = {
     buildToolIndex: jest.fn().mockResolvedValue(TOOL_CATALOG),
     getToolsByName: jest.fn().mockResolvedValue({}),
-    getToolInfo: jest.fn().mockResolvedValue([]),
+    getToolInfo: jest.fn(async (toolNames: string[]) =>
+      toolNames.map((name) => ({ name })),
+    ),
     suggestSimilarToolNames: jest.fn().mockResolvedValue({}),
     spillToolOutputIfTooLarge: jest.fn(async (output) => output),
     resolveAndExecute: jest.fn().mockResolvedValue({
@@ -86,7 +89,7 @@ describe('AgentToolsetService assistant toolset', () => {
     const { tools } = await buildAssistantToolset();
 
     expect(Object.keys(tools)).toEqual(
-      expect.arrayContaining(['find_records', 'update_record', 'learn_tools']),
+      expect.arrayContaining([...GENERIC_RECORD_TOOL_NAMES, 'learn_tools']),
     );
     expect(Object.keys(tools)).not.toContain('find_one_company');
   });

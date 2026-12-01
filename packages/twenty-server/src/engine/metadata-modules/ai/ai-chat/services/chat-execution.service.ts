@@ -7,6 +7,7 @@ import {
   COMPLETE_WORKSPACE_SETUP_TOOL_NAME,
   type ExtendedUIMessage,
   REACT_TO_MESSAGE_TOOL_NAME,
+  ToolCategory,
 } from 'twenty-shared/ai';
 import { type APP_LOCALES } from 'twenty-shared/translations';
 import { AppPath, FeatureFlagKey } from 'twenty-shared/types';
@@ -224,10 +225,17 @@ export class ChatExecutionService {
         );
         const { contexts, conversation } = splitContextInstructions(
           await convertToModelMessages(
-            sanitizeMessagePartsForModel(
-              preparedMessages,
-              new Set(Object.keys(toolset.tools)),
-            ),
+            sanitizeMessagePartsForModel({
+              messages: preparedMessages,
+              directlyCallableToolNames: new Set(Object.keys(toolset.tools)),
+              perObjectRecordToolNames: new Set(
+                toolset.toolCatalog
+                  .filter(
+                    (entry) => entry.category === ToolCategory.DATABASE_CRUD,
+                  )
+                  .map((entry) => entry.name),
+              ),
+            }),
           ),
         );
 

@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import { writeFileSync } from 'node:fs';
 
+import { type LanguageModelV4ToolResultPart } from '@ai-sdk/provider';
 import gql from 'graphql-tag';
 import { TEST_AI_MODEL_ID } from 'test/integration/constants/test-ai-model-ids.constants';
 import { createOneAgent } from 'test/integration/metadata/suites/agent/utils/create-one-agent.util';
@@ -75,9 +76,8 @@ const mockAnsweringModel = (): ModelCall[] => {
   return calls;
 };
 
-// The model reads records once with a generic record tool, then answers
 const mockRecordReadingModel = (findRecordsInput: Record<string, unknown>) => {
-  const toolResults: unknown[] = [];
+  const toolResults: LanguageModelV4ToolResultPart[] = [];
   const model = createScriptedLanguageModel((options, callIndex) => {
     if (callIndex === 0) {
       return {
@@ -96,7 +96,12 @@ const mockRecordReadingModel = (findRecordsInput: Record<string, unknown>) => {
 
     toolResults.push(
       ...options.prompt.flatMap((message) =>
-        message.role === 'tool' ? message.content : [],
+        message.role === 'tool'
+          ? message.content.filter(
+              (part): part is LanguageModelV4ToolResultPart =>
+                part.type === 'tool-result',
+            )
+          : [],
       ),
     );
 
@@ -269,19 +274,56 @@ describe('what an agent turn offers the model (integration)', () => {
   });
 
   it('lets a chat turn read records with a generic record tool and a relation filter', async () => {
+    const [company] = await global.testDataSource.query(
+      `SELECT c.id, c.name FROM "${schema}"."company" c
+       JOIN "${schema}"."person" p ON p."companyId" = c.id AND p."deletedAt" IS NULL
+       WHERE c."deletedAt" IS NULL
+       GROUP BY c.id, c.name
+       HAVING count(*) BETWEEN 1 AND 50
+         AND (SELECT count(*) FROM "${schema}"."company" sameName
+              WHERE sameName.name = c.name AND sameName."deletedAt" IS NULL) = 1
+       ORDER BY c.name
+       LIMIT 1`,
+    );
+    const companyPeople: { id: string }[] = await global.testDataSource.query(
+      `SELECT id FROM "${schema}"."person" WHERE "companyId" = $1 AND "deletedAt" IS NULL`,
+      [company.id],
+    );
+    const companyPersonIds = companyPeople.map(({ id }) => id);
     const toolResults = mockRecordReadingModel({
       objectName: 'person',
       select: ['id'],
-      filter: { company: { name: { ilike: '%' } } },
-      limit: 1,
+      filter: { company: { name: { eq: company.name } } },
+      limit: 100,
     });
     const threadId = randomUUID();
 
     await sendChatMessageAndWaitForReply(threadId);
 
     expect(toolResults).toHaveLength(1);
-    expect(JSON.stringify(toolResults[0])).toContain('"success":true');
-    expect(JSON.stringify(toolResults[0])).toContain('recordReferences');
+    expect(toolResults[0].output).toMatchObject({
+      type: 'json',
+      value: {
+        success: true,
+        result: {
+          records: expect.arrayContaining(
+            companyPersonIds.map((id) => expect.objectContaining({ id })),
+          ),
+        },
+        recordReferences: expect.arrayContaining([
+          expect.objectContaining({
+            chatReference: expect.stringMatching(
+              new RegExp(
+                `^\\[\\[record:person:(${companyPersonIds.join('|')}):`,
+              ),
+            ),
+          }),
+        ]),
+      },
+    });
+    expect(JSON.stringify(toolResults[0].output)).toContain(
+      `"count":"${companyPersonIds.length}"`,
+    );
 
     await destroyAgentChatThread({ threadId });
   });

@@ -322,8 +322,7 @@ export const GENERIC_RECORD_TOOL_NAMES = GENERIC_RECORD_TOOL_FACTORIES.map(
   ({ name }) => name,
 );
 
-// Parses a call made with a generic record tool into the per-object operation it runs,
-// so a proposal for it can be shown and approved as that operation
+// Lets a proposal be shown and approved as the per-object operation it runs
 export const parseGenericRecordToolCall = async ({
   toolName,
   parameters,

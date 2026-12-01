@@ -31,11 +31,13 @@ describe('WORKSPACE_SETUP_SYSTEM_PROMPT', () => {
 
   it('should absorb the skill-then-tools working loop from the base prompt', () => {
     expect(prompt).toContain('load the relevant skill first with load_skills');
-    expect(prompt).toContain('learn_tools to discover the tool schemas');
+    expect(prompt).toContain('call learn_tools to discover its schema');
     expect(prompt).toContain(
       'Never call a specialized tool without loading its matching skill first',
     );
-    expect(prompt).toContain('the record tools are always loaded');
+    expect(prompt).toContain(
+      'Call the record tools directly: they are always loaded',
+    );
     expect(prompt).toContain('Skills are documentation');
   });
 

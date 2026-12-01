@@ -13,6 +13,9 @@ describe('annotateGenericRecordTools', () => {
     expect(tools.find_records.annotations.readOnlyHint).toBe(true);
     expect(tools.group_records.annotations.readOnlyHint).toBe(true);
     expect(tools.create_records.annotations.readOnlyHint).toBe(false);
-    expect(tools.delete_records.annotations.readOnlyHint).toBe(false);
+    expect(tools.delete_records.annotations).toMatchObject({
+      readOnlyHint: false,
+      destructiveHint: true,
+    });
   });
 });
