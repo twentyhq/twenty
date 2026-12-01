@@ -1,7 +1,5 @@
-import { useLocation } from 'react-router-dom';
-
 import { aiChatThreadParticipantsAreLoadedSelector } from '@/ai-chat/threads/states/selectors/aiChatThreadParticipantsAreLoadedSelector';
-import { inboxSelectedChannelViewSelector } from '@/inbox/states/selectors/inboxSelectedChannelViewSelector';
+import { useInboxChannelIdOnScreen } from '@/inbox/hooks/useInboxChannelIdOnScreen';
 import { inboxThreadStatusByThreadIdFamilySelector } from '@/inbox/states/selectors/inboxThreadStatusByThreadIdFamilySelector';
 import { getInboxThreadTriageStatus } from '@/inbox/utils/getInboxThreadTriageStatus';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
@@ -12,8 +10,6 @@ import {
   FeatureFlagKey,
   PermissionFlagType,
 } from '~/generated-metadata/graphql';
-import { inboxRecordRouteObjectNamesSelector } from '@/ai-chat/states/selectors/inboxRecordRouteObjectNamesSelector';
-import { isInboxPath } from '~/utils/isInboxPath';
 
 export const useInboxThreadTriage = ({
   threadId,
@@ -29,18 +25,9 @@ export const useInboxThreadTriage = ({
   const aiChatThreadParticipantsAreLoaded = useAtomStateValue(
     aiChatThreadParticipantsAreLoadedSelector,
   );
-  const location = useLocation();
-  const inboxRecordRouteObjectNames = useAtomStateValue(
-    inboxRecordRouteObjectNamesSelector,
-  );
-  const inboxSelectedChannelView = useAtomStateValue(
-    inboxSelectedChannelViewSelector,
-  );
-  const channelId = isInboxPath({
-    pathname: location.pathname,
-    inboxRecordRouteObjectNames,
-  })
-    ? (inboxSelectedChannelView?.channelId ?? null)
+  const { isInboxOnScreen, channelIdOnScreen } = useInboxChannelIdOnScreen();
+  const channelId = isInboxOnScreen
+    ? channelIdOnScreen
     : (channelIdOutsideInbox ?? null);
   const { [threadId]: inboxStatus } = useAtomFamilySelectorValue(
     inboxThreadStatusByThreadIdFamilySelector,
