@@ -1,7 +1,7 @@
 import { ListItemButton } from 'twenty-ui/components/navigation';
 import { SelectOptionIcon } from '@/ui/input/components/SelectOptionIcon';
 import { isDefined } from 'twenty-shared/utils';
-import { isNonEmptyString, isUndefined } from '@sniptt/guards';
+import { isUndefined } from '@sniptt/guards';
 import { Key } from 'ts-key-enum';
 
 import { SelectableList } from '@/ui/layout/selectable-list/components/SelectableList';
@@ -16,9 +16,9 @@ import { singleRecordPickerSearchFilterComponentState } from '@/object-record/re
 import { singleRecordPickerSelectedIdComponentState } from '@/object-record/record-picker/single-record-picker/states/singleRecordPickerSelectedIdComponentState';
 import { singleRecordPickerShouldShowInitialLoadingComponentState } from '@/object-record/record-picker/single-record-picker/states/singleRecordPickerShouldShowInitialLoadingComponentState';
 import { singleRecordPickerShouldShowSkeletonComponentState } from '@/object-record/record-picker/single-record-picker/states/singleRecordPickerShouldShowSkeletonComponentState';
+import { getSingleRecordPickerPreselection } from '@/object-record/record-picker/single-record-picker/utils/getSingleRecordPickerPreselection';
 import { getSingleRecordPickerSelectableListId } from '@/object-record/record-picker/single-record-picker/utils/getSingleRecordPickerSelectableListId';
 import { type RecordPickerPickableMorphItem } from '@/object-record/record-picker/types/RecordPickerPickableMorphItem';
-import { type SelectableListPreselection } from '@/ui/layout/selectable-list/types/SelectableListPreselection';
 import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
 import { isSelectedItemIdComponentFamilyState } from '@/ui/layout/selectable-list/states/isSelectedItemIdComponentFamilyState';
 import { useHotkeysOnFocusedElement } from '@/ui/utilities/hotkey/hooks/useHotkeysOnFocusedElement';
@@ -98,15 +98,12 @@ export const SingleRecordPickerMenuItems = ({
     singleRecordPickerSearchFilterComponentState,
   );
 
-  const firstMatchingRecordId = itemsMatchingSearchFilter[0]?.recordId;
-
-  const preselection: SelectableListPreselection = !isDefined(emptyLabel)
-    ? 'first-item'
-    : isNonEmptyString(singleRecordPickerSearchFilter) &&
-        !isSearchLoading &&
-        isDefined(firstMatchingRecordId)
-      ? { itemId: firstMatchingRecordId }
-      : 'none';
+  const preselection = getSingleRecordPickerPreselection({
+    hasEmptyOption: isDefined(emptyLabel),
+    searchFilter: singleRecordPickerSearchFilter,
+    isSearchLoading,
+    firstMatchingRecordId: itemsMatchingSearchFilter[0]?.recordId,
+  });
 
   const searchHasNoResults = itemsMatchingSearchFilter.length === 0;
 
