@@ -19,6 +19,7 @@ import {
   combineFilters,
   computeRecordGqlOperationFilter,
   isDefined,
+  isNonEmptyArray,
   turnAnyFieldFilterIntoRecordGqlFilter,
 } from 'twenty-shared/utils';
 
@@ -100,10 +101,9 @@ export const useFindManyRecordIndexTableParamsWithoutViewPresetFilter = ({
     objectMetadataItems,
   );
 
-  const orderBy =
-    currentRecordSorts.length > 0
-      ? sortsOrderBy
-      : [...recordIndexFallbackOrderBy, ...sortsOrderBy];
+  const orderBy = isNonEmptyArray(currentRecordSorts)
+    ? sortsOrderBy
+    : [...recordIndexFallbackOrderBy, ...sortsOrderBy];
 
   const combinedFilter = combineFilters([
     currentFilters,
