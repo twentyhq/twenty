@@ -1,3 +1,4 @@
+import { LAYOUT_CUSTOMIZATION_BAR_FILLET_SIDES } from '@/layout-customization/constants/LayoutCustomizationBarFilletSides';
 import { type LayoutCustomizationBarEdge } from '@/layout-customization/types/LayoutCustomizationBarEdge';
 import { type LayoutCustomizationBarFilletSide } from '@/layout-customization/types/LayoutCustomizationBarFilletSide';
 
@@ -15,9 +16,7 @@ export const getLayoutCustomizationBarFillets = (
   dockedEdges: LayoutCustomizationBarEdge[],
 ) =>
   dockedEdges.flatMap((edge) =>
-    (['start', 'end'] as const)
-      .filter(
-        (side) => !dockedEdges.includes(ADJACENT_EDGE_BY_SIDE[edge][side]),
-      )
-      .map((side) => ({ edge, side })),
+    LAYOUT_CUSTOMIZATION_BAR_FILLET_SIDES.filter(
+      (side) => !dockedEdges.includes(ADJACENT_EDGE_BY_SIDE[edge][side]),
+    ).map((side) => ({ edge, side })),
   );

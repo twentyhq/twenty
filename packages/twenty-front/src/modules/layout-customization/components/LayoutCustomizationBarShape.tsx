@@ -3,12 +3,15 @@ import { type MotionStyle, type MotionValue, motion } from 'framer-motion';
 import { type CSSProperties } from 'react';
 import { themeCssVariables } from 'twenty-ui/theme';
 
+import { LAYOUT_CUSTOMIZATION_BAR_EDGES } from '@/layout-customization/constants/LayoutCustomizationBarEdges';
 import { LAYOUT_CUSTOMIZATION_BAR_FILLET_PLACEMENTS } from '@/layout-customization/constants/LayoutCustomizationBarFilletPlacements';
 import { LAYOUT_CUSTOMIZATION_BAR_LIQUID_BLUR } from '@/layout-customization/constants/LayoutCustomizationBarLiquidBlur';
 import { LAYOUT_CUSTOMIZATION_BAR_LIQUID_FILTER_ID } from '@/layout-customization/constants/LayoutCustomizationBarLiquidFilterId';
 import { useLayoutCustomizationBarCornerRoundness } from '@/layout-customization/hooks/useLayoutCustomizationBarCornerRoundness';
+import { type LayoutCustomizationBarDimensions } from '@/layout-customization/types/LayoutCustomizationBarDimensions';
 import { type LayoutCustomizationBarEdge } from '@/layout-customization/types/LayoutCustomizationBarEdge';
 import { getLayoutCustomizationBarFillets } from '@/layout-customization/utils/getLayoutCustomizationBarFillets';
+import { getLayoutCustomizationBarMaxOffset } from '@/layout-customization/utils/getLayoutCustomizationBarMaxOffset';
 
 const StyledLiquidFilterDefinitions = styled.svg`
   height: 0;
@@ -88,20 +91,11 @@ const StyledFillet = styled.div`
   width: var(--layout-customization-fillet);
 `;
 
-const GUTTER_EDGES: LayoutCustomizationBarEdge[] = [
-  'top',
-  'bottom',
-  'left',
-  'right',
-];
-
-type Size = { width: number; height: number };
-
 type LayoutCustomizationBarShapeProps = {
   offsetX: MotionValue<number>;
   offsetY: MotionValue<number>;
-  barSize: Size;
-  viewportSize: Size;
+  barSize: LayoutCustomizationBarDimensions;
+  viewportSize: LayoutCustomizationBarDimensions;
   gutter: number;
   dockedEdges: LayoutCustomizationBarEdge[];
   isLiquid: boolean;
@@ -116,10 +110,11 @@ export const LayoutCustomizationBarShape = ({
   dockedEdges,
   isLiquid,
 }: LayoutCustomizationBarShapeProps) => {
-  const maxOffset = {
-    x: viewportSize.width - gutter * 2 - barSize.width,
-    y: viewportSize.height - gutter * 2 - barSize.height,
-  };
+  const maxOffset = getLayoutCustomizationBarMaxOffset({
+    barSize,
+    viewportSize,
+    gutter,
+  });
 
   const cornerArgs = { offsetX, offsetY, maxOffset };
   const topLeftRoundness = useLayoutCustomizationBarCornerRoundness({
@@ -172,7 +167,7 @@ export const LayoutCustomizationBarShape = ({
         </defs>
       </StyledLiquidFilterDefinitions>
       <StyledShapeLayer data-liquid={isLiquid || undefined}>
-        {GUTTER_EDGES.map((edge) => (
+        {LAYOUT_CUSTOMIZATION_BAR_EDGES.map((edge) => (
           <StyledGutter key={edge} data-edge={edge} />
         ))}
         <StyledShape style={shapeStyle}>

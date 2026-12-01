@@ -6,7 +6,6 @@ import {
   useDragControls,
   usePresence,
 } from 'framer-motion';
-import { useAtomValue } from 'jotai';
 import {
   type AnimationEvent,
   type CSSProperties,
@@ -16,27 +15,18 @@ import {
   useState,
 } from 'react';
 import { isDefined } from 'twenty-shared/utils';
-import { IconCheck, IconGripVertical, IconPaint } from 'twenty-ui/icon';
+import { IconGripVertical, IconPaint } from 'twenty-ui/icon';
 import { Tooltip } from 'twenty-ui/primitives/surfaces';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 
-import { LayoutCustomizationBarMenuDropdown } from '@/layout-customization/components/LayoutCustomizationBarMenuDropdown';
-import { LayoutCustomizationBarResetConfirmationModal } from '@/layout-customization/components/LayoutCustomizationBarResetConfirmationModal';
+import { LayoutCustomizationBarActions } from '@/layout-customization/components/LayoutCustomizationBarActions';
 import { LayoutCustomizationBarShape } from '@/layout-customization/components/LayoutCustomizationBarShape';
-import { useCancelLayoutCustomization } from '@/layout-customization/hooks/useCancelLayoutCustomization';
-import { useIsLayoutCustomizationDirty } from '@/layout-customization/hooks/useIsLayoutCustomizationDirty';
 import { useLayoutCustomizationBarDocking } from '@/layout-customization/hooks/useLayoutCustomizationBarDocking';
-import { useSaveLayoutCustomization } from '@/layout-customization/hooks/useSaveLayoutCustomization';
-import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
-import { currentPageLayoutIdState } from '@/page-layout/states/currentPageLayoutIdState';
-import { pageLayoutPersistedComponentState } from '@/page-layout/states/pageLayoutPersistedComponentState';
-import { SaveAndCancelButtons } from '@/settings/components/SaveAndCancelButtons/SaveAndCancelButtons';
+import { useLayoutCustomizationRecordPageObject } from '@/layout-customization/hooks/useLayoutCustomizationRecordPageObject';
 import { RootStackingContextZIndices } from '@/ui/layout/constants/RootStackingContextZIndices';
 import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
 import { NodeDimensionEffect } from '@/ui/utilities/dimensions/components/NodeDimensionEffect';
-import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { removeInterfaceZoomFromPagePoint } from '@/layout-customization/utils/removeInterfaceZoomFromPagePoint';
-import { PageLayoutType } from '~/generated-metadata/graphql';
 
 const StyledPresence = styled.div`
   animation: layout-customization-bar-fade-in
@@ -133,21 +123,6 @@ const StyledTitleText = styled.span`
   white-space: nowrap;
 `;
 
-const StyledActions = styled.div`
-  align-items: center;
-  display: flex;
-  flex-shrink: 0;
-  gap: ${themeCssVariables.spacing[1]};
-  margin-left: ${themeCssVariables.spacing[1]};
-`;
-
-const StyledSeparator = styled.div`
-  background: currentColor;
-  height: ${themeCssVariables.spacing[4]};
-  opacity: 0.3;
-  width: 1px;
-`;
-
 type LayoutCustomizationBarContentProps = {
   gutter: number;
 };
@@ -157,10 +132,6 @@ export const LayoutCustomizationBarContent = ({
 }: LayoutCustomizationBarContentProps) => {
   const theme = useTheme();
   const { t } = useLingui();
-
-  const { save, isSaving } = useSaveLayoutCustomization();
-  const { cancel } = useCancelLayoutCustomization();
-  const { isDirty } = useIsLayoutCustomizationDirty();
 
   const [isPresent, safeToRemove] = usePresence();
   const dragControls = useDragControls();
@@ -181,21 +152,7 @@ export const LayoutCustomizationBarContent = ({
 
   const isMeasured = viewportSize.width > 0 && barSize.width > 0;
 
-  const currentPageLayoutId = useAtomStateValue(currentPageLayoutIdState);
-  const persistedPageLayout = useAtomValue(
-    pageLayoutPersistedComponentState.atomFamily({
-      instanceId: currentPageLayoutId ?? '',
-    }),
-  );
-  const objectMetadataItems = useAtomStateValue(objectMetadataItemsSelector);
-
-  const recordPageLayoutObject =
-    isDefined(currentPageLayoutId) &&
-    persistedPageLayout?.type === PageLayoutType.RECORD_PAGE
-      ? objectMetadataItems.find(
-          (item) => item.id === persistedPageLayout.objectMetadataId,
-        )
-      : undefined;
+  const { recordPageLayoutObject } = useLayoutCustomizationRecordPageObject();
 
   const title = isDefined(recordPageLayoutObject)
     ? t`${recordPageLayoutObject.labelPlural} layout edition`
@@ -281,29 +238,7 @@ export const LayoutCustomizationBarContent = ({
             <IconPaint size={theme.icon.size.md} />
             <StyledTitleText>{title}</StyledTitleText>
           </StyledTitle>
-          <StyledActions>
-            {isDefined(recordPageLayoutObject) && (
-              <>
-                <LayoutCustomizationBarMenuDropdown />
-                <StyledSeparator />
-              </>
-            )}
-            <SaveAndCancelButtons
-              onSave={save}
-              onCancel={cancel}
-              isSaveDisabled={!isDirty || isSaving}
-              isCancelDisabled={isSaving}
-              isLoading={isSaving}
-              color="inherit"
-              saveIcon={IconCheck}
-            />
-          </StyledActions>
-          {isDefined(recordPageLayoutObject) &&
-            isDefined(currentPageLayoutId) && (
-              <LayoutCustomizationBarResetConfirmationModal
-                pageLayoutId={currentPageLayoutId}
-              />
-            )}
+          <LayoutCustomizationBarActions />
         </StyledBar>
       </MotionConfig>
       <NodeDimensionEffect

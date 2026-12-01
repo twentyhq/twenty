@@ -6,15 +6,17 @@ import { FileUploadProvider } from '@/file-upload/components/FileUploadProvider'
 import { InformationBannerIsImpersonating } from '@/information-banner/components/impersonate/InformationBannerIsImpersonating';
 import { KeyboardShortcutMenu } from '@/keyboard-shortcut-menu/components/KeyboardShortcutMenu';
 import { LayoutCustomizationBar } from '@/layout-customization/components/LayoutCustomizationBar';
-import { LayoutCustomizationViewportFitEffect } from '@/layout-customization/components/LayoutCustomizationViewportFitEffect';
 import { LAYOUT_CUSTOMIZATION_VIEWPORT_PADDING } from '@/layout-customization/constants/LayoutCustomizationViewportPadding';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { computeLayoutCustomizationFit } from '@/layout-customization/utils/computeLayoutCustomizationFit';
 import { MobileNavigationBar } from '@/navigation/components/MobileNavigationBar';
 import { PageDragDropProvider } from '@/navigation-menu-item/display/dnd/providers/PageDragDropProvider';
+import { NodeDimensionEffect } from '@/ui/utilities/dimensions/components/NodeDimensionEffect';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useIsMobile } from 'twenty-ui/utilities';
 import { styled } from '@linaria/react';
-import { useRef } from 'react';
+import { useCallback, useRef } from 'react';
+import { isDefined } from 'twenty-shared/utils';
 import { Outlet } from 'react-router-dom';
 import { themeCssVariables } from 'twenty-ui/theme';
 
@@ -123,6 +125,36 @@ export const DefaultLayout = () => {
 
   const isLayoutScaledDown = isLayoutCustomizationModeEnabled && !isMobile;
 
+  const handleViewportResize = useCallback(
+    ({ width, height }: { width: number; height: number }) => {
+      const viewport = viewportRef.current;
+
+      if (!isDefined(viewport)) {
+        return;
+      }
+
+      const { scaleX, scaleY } = computeLayoutCustomizationFit({
+        viewportWidth: width,
+        viewportHeight: height,
+        padding: LAYOUT_CUSTOMIZATION_VIEWPORT_PADDING,
+      });
+
+      viewport.style.setProperty(
+        '--layout-customization-offset',
+        `${LAYOUT_CUSTOMIZATION_VIEWPORT_PADDING}px`,
+      );
+      viewport.style.setProperty(
+        '--layout-customization-scale-x',
+        String(scaleX),
+      );
+      viewport.style.setProperty(
+        '--layout-customization-scale-y',
+        String(scaleY),
+      );
+    },
+    [],
+  );
+
   return (
     <>
       <FileUploadProvider>
@@ -130,7 +162,10 @@ export const DefaultLayout = () => {
           ref={viewportRef}
           data-layout-customization={isLayoutScaledDown || undefined}
         >
-          <LayoutCustomizationViewportFitEffect viewportRef={viewportRef} />
+          <NodeDimensionEffect
+            elementRef={viewportRef}
+            onDimensionChange={handleViewportResize}
+          />
           <StyledLayout
             data-layout-customization={isLayoutScaledDown || undefined}
           >

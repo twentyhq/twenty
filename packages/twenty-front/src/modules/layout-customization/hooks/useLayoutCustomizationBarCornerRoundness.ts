@@ -6,10 +6,8 @@ import {
 } from 'framer-motion';
 
 import { LAYOUT_CUSTOMIZATION_BAR_CORNER_ROUNDNESS_RAMP } from '@/layout-customization/constants/LayoutCustomizationBarCornerRoundnessRamp';
-import {
-  type LayoutCustomizationBarCorner,
-  getLayoutCustomizationBarCornerRoundness,
-} from '@/layout-customization/utils/getLayoutCustomizationBarCornerRoundness';
+import { type LayoutCustomizationBarCorner } from '@/layout-customization/types/LayoutCustomizationBarCorner';
+import { getLayoutCustomizationBarCornerRoundness } from '@/layout-customization/utils/getLayoutCustomizationBarCornerRoundness';
 
 type UseLayoutCustomizationBarCornerRoundnessArgs = {
   offsetX: MotionValue<number>;

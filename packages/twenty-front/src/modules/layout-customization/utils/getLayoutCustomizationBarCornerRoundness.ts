@@ -1,14 +1,10 @@
+import { type LayoutCustomizationBarCorner } from '@/layout-customization/types/LayoutCustomizationBarCorner';
+
 type GetLayoutCustomizationBarCornerRoundnessArgs = {
   offset: { x: number; y: number };
   maxOffset: { x: number; y: number };
   ramp: number;
 };
-
-export type LayoutCustomizationBarCorner =
-  | 'topLeft'
-  | 'topRight'
-  | 'bottomRight'
-  | 'bottomLeft';
 
 const clampRoundness = (distance: number, ramp: number) =>
   Math.min(Math.max(distance / ramp, 0), 1);

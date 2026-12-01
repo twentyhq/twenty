@@ -2,17 +2,17 @@ import { animate, useMotionValue, useReducedMotion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 
 import { LAYOUT_CUSTOMIZATION_BAR_CORNER_SNAP_DISTANCE } from '@/layout-customization/constants/LayoutCustomizationBarCornerSnapDistance';
+import { type LayoutCustomizationBarDimensions } from '@/layout-customization/types/LayoutCustomizationBarDimensions';
 import { type LayoutCustomizationBarEdge } from '@/layout-customization/types/LayoutCustomizationBarEdge';
 import { getLayoutCustomizationBarDockedOffset } from '@/layout-customization/utils/getLayoutCustomizationBarDockedOffset';
+import { getLayoutCustomizationBarMaxOffset } from '@/layout-customization/utils/getLayoutCustomizationBarMaxOffset';
 import { getLayoutCustomizationBarSnappedOffset } from '@/layout-customization/utils/getLayoutCustomizationBarSnappedOffset';
 
 const HOME_EDGES: LayoutCustomizationBarEdge[] = ['top', 'left'];
 
-type Size = { width: number; height: number };
-
 type UseLayoutCustomizationBarDockingArgs = {
-  barSize: Size;
-  viewportSize: Size;
+  barSize: LayoutCustomizationBarDimensions;
+  viewportSize: LayoutCustomizationBarDimensions;
   gutter: number;
 };
 
@@ -35,10 +35,11 @@ export const useLayoutCustomizationBarDocking = ({
 
     const docked = getLayoutCustomizationBarDockedOffset({
       offset: { x: offsetX.get(), y: offsetY.get() },
-      maxOffset: {
-        x: viewportSize.width - gutter * 2 - barSize.width,
-        y: viewportSize.height - gutter * 2 - barSize.height,
-      },
+      maxOffset: getLayoutCustomizationBarMaxOffset({
+        barSize,
+        viewportSize,
+        gutter,
+      }),
       edges: dockedEdges,
     });
 

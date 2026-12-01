@@ -1,9 +1,12 @@
+import { type LayoutCustomizationBarDimensions } from '@/layout-customization/types/LayoutCustomizationBarDimensions';
 import { type LayoutCustomizationBarEdge } from '@/layout-customization/types/LayoutCustomizationBarEdge';
+import { getLayoutCustomizationBarDockedOffset } from '@/layout-customization/utils/getLayoutCustomizationBarDockedOffset';
+import { getLayoutCustomizationBarMaxOffset } from '@/layout-customization/utils/getLayoutCustomizationBarMaxOffset';
 
 type GetLayoutCustomizationBarSnappedOffsetArgs = {
   offset: { x: number; y: number };
-  barSize: { width: number; height: number };
-  viewportSize: { width: number; height: number };
+  barSize: LayoutCustomizationBarDimensions;
+  viewportSize: LayoutCustomizationBarDimensions;
   gutter: number;
   cornerSnapDistance: number;
 };
@@ -23,14 +26,17 @@ export const getLayoutCustomizationBarSnappedOffset = ({
   gutter,
   cornerSnapDistance,
 }: GetLayoutCustomizationBarSnappedOffsetArgs) => {
-  const maxX = viewportSize.width - gutter * 2 - barSize.width;
-  const maxY = viewportSize.height - gutter * 2 - barSize.height;
+  const maxOffset = getLayoutCustomizationBarMaxOffset({
+    barSize,
+    viewportSize,
+    gutter,
+  });
 
   const distances: Record<LayoutCustomizationBarEdge, number> = {
     top: offset.y,
-    bottom: maxY - offset.y,
+    bottom: maxOffset.y - offset.y,
     left: offset.x,
-    right: maxX - offset.x,
+    right: maxOffset.x - offset.x,
   };
 
   const closestVerticalEdge = getClosestEdge(['top', 'bottom'], distances);
@@ -55,16 +61,8 @@ export const getLayoutCustomizationBarSnappedOffset = ({
     edges.push(closestHorizontalEdge);
   }
 
-  const x = edges.includes('left')
-    ? 0
-    : edges.includes('right')
-      ? maxX
-      : offset.x;
-  const y = edges.includes('top')
-    ? 0
-    : edges.includes('bottom')
-      ? maxY
-      : offset.y;
-
-  return { x, y, edges };
+  return {
+    ...getLayoutCustomizationBarDockedOffset({ offset, maxOffset, edges }),
+    edges,
+  };
 };
