@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { isDefined } from 'twenty-shared/utils';
 import { Dropdown } from 'twenty-ui/components/navigation';
-import { IconDotsVertical, IconPlus, IconSettings } from 'twenty-ui/icon';
+import { IconChevronUp, IconPlus, IconSettings } from 'twenty-ui/icon';
 
 import { type InboxChatAttention } from '@/inbox/types/InboxChatAttention';
 import { type NamedNavigationMenuItem } from '@/navigation-menu-item/common/types/NamedNavigationMenuItem';
@@ -92,7 +92,7 @@ export const MainNavigationDrawerMoreTabsButton = ({
         <Dropdown.Trigger
           render={
             <MainNavigationDrawerTab
-              Icon={IconDotsVertical}
+              Icon={IconChevronUp}
               label={label}
               isActive={isActive}
               isExpanded={isExpanded}
