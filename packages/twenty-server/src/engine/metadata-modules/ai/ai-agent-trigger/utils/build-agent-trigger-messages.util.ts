@@ -1,6 +1,7 @@
 import { isNonEmptyString } from '@sniptt/guards';
-import { type RunAgentMessage } from 'twenty-shared/application';
+import { type AgentTriggerPromptDetails } from 'twenty-shared/ai';
 
+import { type RunAgentMessageWithProviderMetadata } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/run-agent-message-with-provider-metadata.type';
 import { type AgentTriggerPayload } from 'src/engine/metadata-modules/ai/ai-agent-trigger/types/agent-trigger-payload.type';
 
 // Escaping "<" keeps a field value from closing the records tag and posing as instructions
@@ -33,10 +34,12 @@ const describeTriggerPayload = (payload: AgentTriggerPayload): string => {
 export const buildAgentTriggerMessages = ({
   instructions,
   payload,
+  promptDetails,
 }: {
   instructions: string | null;
   payload: AgentTriggerPayload;
-}): RunAgentMessage[] => [
+  promptDetails: AgentTriggerPromptDetails;
+}): RunAgentMessageWithProviderMetadata[] => [
   {
     role: 'user',
     content: [
@@ -45,5 +48,6 @@ export const buildAgentTriggerMessages = ({
         ? instructions
         : 'Act on this according to your system prompt.',
     ].join('\n\n'),
+    providerMetadata: { twenty: { agentTrigger: promptDetails } },
   },
 ];

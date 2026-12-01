@@ -60,7 +60,7 @@ export const CalendarEventLocationInput = ({
         autoComplete="off"
         aria-label={ariaLabel}
         placeholder={placeholder}
-        render={<Input variant="plain" />}
+        render={<Input variant="plain" hasFocusRing={false} />}
       />
       <PlaceAutocompleteSelect
         list={placeAutocompleteData}
