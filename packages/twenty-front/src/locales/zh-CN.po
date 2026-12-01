@@ -1435,6 +1435,11 @@ msgstr "{stepNumber}. 日历"
 msgid "{storedToolName} (not available to you)"
 msgstr "{storedToolName}（您无法使用）"
 
+#. js-lingui-id: NE1omc
+#: src/modules/navigation/components/MainNavigationDrawerMoreTabsMenuItem.tsx
+msgid "{tabLabel} tab actions"
+msgstr ""
+
 #. js-lingui-id: VfeUjs
 #: src/modules/navigation-menu-item/display/hooks/useGetNavigationMenuTabAttentionLabel.ts
 msgid "{tabName}, needs your input"
@@ -1680,11 +1685,6 @@ msgstr "0"
 msgid "0 */1 * * *"
 msgstr "0 */1 * * *"
 
-#. js-lingui-id: mLPvCl
-#: src/modules/navigation/constants/LogsSwitchPhrases.ts
-msgid "0 bugs"
-msgstr "0 个错误"
-
 #. js-lingui-id: gPLARo
 #: src/modules/onboarding/components/free-credits/OnboardingFreeCreditsPopoverContent.tsx
 msgid "1 credit is enough for one of these on average"
@@ -1773,11 +1773,6 @@ msgstr "2 年"
 msgid "2. Configure field"
 msgstr "2. 配置字段"
 
-#. js-lingui-id: 23g1gf
-#: src/modules/navigation/constants/LogsSwitchPhrases.ts
-msgid "200 OK"
-msgstr "200 OK"
-
 #. js-lingui-id: 8aH7ml
 #: src/modules/logic-functions/components/LogicFunctionExecutionResult.tsx
 msgid "200 OK - {duration}ms"
@@ -1820,11 +1815,6 @@ msgstr "30+"
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "4 credits/user/month"
 msgstr "每用户每月 4 积分"
-
-#. js-lingui-id: oaKnWD
-#: src/modules/navigation/constants/LogsSwitchPhrases.ts
-msgid "418 I'm a teapot"
-msgstr "418 我是茶壶"
 
 #. js-lingui-id: ts2Gq2
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -2164,6 +2154,7 @@ msgid "Actions in the command menu"
 msgstr "命令菜单中的操作"
 
 #. js-lingui-id: FQBaXG
+#: src/modules/object-core/workflows/versions/components/CoreWorkflowVersionLifecycleButton.tsx
 #: src/modules/settings/admin-panel/ai/components/SettingsAdminAI.tsx
 #: src/modules/settings/admin-panel/ai/components/SettingsAdminAI.tsx
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionRow.tsx
@@ -2832,6 +2823,7 @@ msgstr "添加汇总列"
 #. js-lingui-id: hjO0Mq
 #: src/modules/navigation/components/MainNavigationDrawerAddTabButton.tsx
 #: src/modules/navigation/components/MainNavigationDrawerAddTabButton.tsx
+#: src/modules/navigation/components/MainNavigationDrawerMoreTabsButton.tsx
 msgid "Add tab"
 msgstr "添加选项卡"
 
@@ -3870,6 +3862,11 @@ msgstr "允许通过微软的单点登录功能登录。"
 msgid "Allow media access for {applicationName}?"
 msgstr "允许 {applicationName} 访问媒体？"
 
+#. js-lingui-id: 42cV18
+#: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
+msgid "Allow metadata access"
+msgstr ""
+
 #. js-lingui-id: pf6MGm
 #: src/modules/settings/security/components/SettingsSecurityAuthBypassOptionsList.tsx
 msgid "Allow Microsoft-based login for users with SSO bypass permissions."
@@ -3899,6 +3896,11 @@ msgstr "允许通过共享邀请链接来邀请新用户。"
 #: src/modules/settings/experience/components/BrowserNotificationPermissionCard.tsx
 msgid "Allow this browser to show new inbox messages as notifications"
 msgstr "允许此浏览器将新的收件箱消息显示为通知"
+
+#. js-lingui-id: WlVkUG
+#: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
+msgid "Allow this preview to read workspace metadata, such as field names and options? The component can send that data to external services."
+msgstr ""
 
 #. js-lingui-id: JBjv4v
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
@@ -3948,6 +3950,11 @@ msgstr "已在侧边栏中"
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemSelectableItem.tsx
 msgid "Already in this section"
 msgstr "已在本节中"
+
+#. js-lingui-id: HAcLtF
+#: src/pages/settings/developers/components/SettingsDevelopersLogsSection.tsx
+msgid "Also available anywhere in the app from the command menu ({commandMenuShortcut}) or with {logConsoleShortcut}."
+msgstr ""
 
 #. js-lingui-id: u/DP73
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -4057,7 +4064,7 @@ msgstr "发生错误。"
 #. js-lingui-id: fK2RVN
 #: src/modules/object-core/agents/hooks/useGetCoreAgentTriggerDescription.ts
 msgid "An event emitted by this agent's app"
-msgstr ""
+msgstr "此代理的应用发出的事件"
 
 #. js-lingui-id: CKXJCD
 #: src/modules/object-record/record-index/export/utils/getRecordExportFields.ts
@@ -4309,7 +4316,7 @@ msgstr "应用删除成功"
 #. js-lingui-id: 1mPfpo
 #: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 msgid "App event"
-msgstr ""
+msgstr "应用事件"
 
 #. js-lingui-id: Oh+wHS
 #: src/modules/log-console/constants/LogConsoleSources.tsx
@@ -4496,6 +4503,11 @@ msgstr "批准 {applicationName} 访问媒体？"
 #: src/modules/settings/security/components/approvedAccessDomains/SettingsSecurityApprovedAccessDomainValidationEffect.tsx
 msgid "Approved access domain validated"
 msgstr "批准的访问域已验证"
+
+#. js-lingui-id: f6cHac
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
+msgid "Approved by {teammateDeciderName}"
+msgstr "由 {teammateDeciderName} 批准"
 
 #. js-lingui-id: 9tggYj
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
@@ -6668,11 +6680,6 @@ msgstr "简体中文"
 msgid "Chinese — Traditional"
 msgstr "繁体中文"
 
-#. js-lingui-id: 8ANnQ+
-#: src/modules/navigation/constants/LogsSwitchPhrases.ts
-msgid "chmod +x you"
-msgstr "chmod +x you"
-
 #. js-lingui-id: fb0Jyp
 #: src/modules/workflow/workflow-variables/utils/generate/generateClassifyOutputSchema.ts
 msgid "Choice"
@@ -7275,11 +7282,6 @@ msgstr "应用和工作流运行的代码"
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionCodeEditorTab.tsx
 msgid "Code your function"
 msgstr "编写您的功能"
-
-#. js-lingui-id: CYfIP5
-#: src/modules/navigation/constants/LogsSwitchPhrases.ts
-msgid "coffee.exe: on"
-msgstr "coffee.exe: on"
 
 #. js-lingui-id: ZjnNYv
 #: src/modules/advanced-text-editor/constants/RichTextBlockSlashCommands.ts
@@ -9729,6 +9731,7 @@ msgstr "自定义侧边栏"
 
 #. js-lingui-id: CZs1kG
 #: src/modules/navigation-menu-item/display/containers/components/NavigationMenuTabContent.tsx
+#: src/modules/navigation-menu-item/edit/components/NavigationMenuCustomizeSidebarMenuContent.tsx
 msgid "Customize tab"
 msgstr "自定义选项卡"
 
@@ -9822,7 +9825,7 @@ msgstr "仪表板复制成功"
 #. js-lingui-id: OFfvOb
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Dashboard filters"
-msgstr ""
+msgstr "仪表板筛选器"
 
 #. js-lingui-id: xLSe09
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
@@ -10053,6 +10056,7 @@ msgid "Days between triggers"
 msgstr "触发之间的天数"
 
 #. js-lingui-id: 5y3O+A
+#: src/modules/object-core/workflows/versions/components/CoreWorkflowVersionLifecycleButton.tsx
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionRow.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerDangerZone.tsx
@@ -10729,6 +10733,11 @@ msgstr "发送"
 msgid "Deny"
 msgstr "拒绝"
 
+#. js-lingui-id: 54JiGG
+#: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
+msgid "Deny access"
+msgstr ""
+
 #. js-lingui-id: Ssdrw4
 #: src/modules/settings/ai/components/SettingsAiModelsTable.tsx
 #: src/modules/settings/applications/components/SettingsApplicationVariableLabelRow.tsx
@@ -10760,7 +10769,7 @@ msgstr "描述一个 {objectLabel} 及其发生的变化"
 #. js-lingui-id: KiVyCa
 #: src/modules/object-core/agents/utils/getCoreAgentTestHint.ts
 msgid "Describe the event and its properties"
-msgstr ""
+msgstr "描述该事件及其属性"
 
 #. js-lingui-id: 3QTkmB
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentGenerateStepPromptTab.tsx
@@ -14199,6 +14208,11 @@ msgstr "无法上传文件：{fileName}"
 msgid "Failed to upload picture"
 msgstr "上传图片失败"
 
+#. js-lingui-id: DdVD/P
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
+msgid "Failed, approved by {teammateDeciderName}"
+msgstr "失败，已由 {teammateDeciderName} 批准"
+
 #. js-lingui-id: D98pOW
 #: src/modules/object-core/workflows/components/CoreWorkflowOverviewTab.tsx
 msgid "Failure rate"
@@ -14705,11 +14719,6 @@ msgstr "完成布局编辑以打开 AI"
 msgid "Finish editing the layout to open Inbox"
 msgstr "完成布局编辑以打开收件箱"
 
-#. js-lingui-id: 6cOXRd
-#: src/modules/navigation/components/MainNavigationDrawerTabSwitcher.tsx
-msgid "Finish editing the layout to open Settings"
-msgstr "完成布局编辑以打开设置"
-
 #. js-lingui-id: aFsDUw
 #: src/modules/navigation/components/MultiWorkspaceDropdown/MultiWorkspaceDropdownButton.tsx
 msgid "Finish editing the layout to open this menu"
@@ -14860,6 +14869,11 @@ msgstr "文件夹"
 #: src/pages/settings/community/SettingsCommunity.tsx
 msgid "Follow us on X"
 msgstr "在 X 上关注我们"
+
+#. js-lingui-id: 2LsdFn
+#: src/pages/settings/developers/components/SettingsDevelopersLogsSection.tsx
+msgid "Follow what happens in your workspace: record changes, app logs, webhook calls, security events and usage."
+msgstr ""
 
 #. js-lingui-id: q3il6U
 #: src/modules/advanced-text-editor/utils/getAdvancedTextEditorTypographySettings.ts
@@ -15885,11 +15899,6 @@ msgstr "健康状况"
 #: src/modules/localization/hooks/useLocaleOptions.ts
 msgid "Hebrew"
 msgstr "希伯来语"
-
-#. js-lingui-id: haUdlP
-#: src/modules/navigation/constants/LogsSwitchPhrases.ts
-msgid "hello, world"
-msgstr "你好，世界"
 
 #. js-lingui-id: c3XJ18
 #: src/modules/settings/experience/components/BrowserNotificationPermissionCard.tsx
@@ -18192,7 +18201,7 @@ msgstr "允许 {host} 使用您的麦克风和摄像头"
 #. js-lingui-id: fq9KTG
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it."
-msgstr ""
+msgstr "允许仪表板使用查看者可以更改的筛选器。每个筛选器都会应用于使用它的小组件。"
 
 #. js-lingui-id: aTNzjg
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
@@ -18550,6 +18559,11 @@ msgstr "列表"
 msgid "Listings"
 msgstr "列表"
 
+#. js-lingui-id: A/ArJw
+#: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
+msgid "Live metadata access was not granted for this preview."
+msgstr ""
+
 #. js-lingui-id: C5bVie
 #: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
 #: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerWebhookForm.tsx
@@ -18787,6 +18801,11 @@ msgstr "锁定图表"
 msgid "Log a new deal (company, amount, stage, expected close). Details: "
 msgstr "记录一笔新交易 (公司、金额、阶段、预计成交日期)。详细信息： "
 
+#. js-lingui-id: qLzdcJ
+#: src/pages/settings/developers/components/SettingsDevelopersLogsSection.tsx
+msgid "Log console"
+msgstr ""
+
 #. js-lingui-id: FgAxTj
 #: src/modules/auth/sign-in-up/components/WorkspaceSelectionFooter.tsx
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownDefaultComponents.tsx
@@ -18879,9 +18898,9 @@ msgstr "注销"
 
 #. js-lingui-id: w/bY7R
 #: src/modules/logic-functions/components/LogicFunctionLogs.tsx
-#: src/modules/navigation/hooks/useLogsSwitchTypingSequence.ts
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminJobDetailsExpandable.tsx
 #: src/modules/side-panel/pages/workflow/step/view-run/components/SidePanelWorkflowRunViewStepContent.tsx
+#: src/pages/settings/developers/components/SettingsDevelopersLogsSection.tsx
 #: src/pages/settings/general/SettingsGeneral.tsx
 msgid "Logs"
 msgstr "日志"
@@ -19931,6 +19950,7 @@ msgstr ""
 
 #. js-lingui-id: 2FYpfJ
 #: src/modules/ai-chat/usage/components/AiChatContextUsageButton.tsx
+#: src/modules/navigation/components/MainNavigationDrawerMoreTabsButton.tsx
 #: src/modules/ui/layout/tab-list/components/TabMoreButton.tsx
 msgid "More"
 msgstr "更多"
@@ -19997,6 +20017,11 @@ msgstr "更多选项"
 #: src/modules/ai-chat/messages/components/AiChatMessageReactionPickerContent.tsx
 msgid "More reactions"
 msgstr "更多回应"
+
+#. js-lingui-id: IG1VEv
+#: src/modules/navigation/components/MainNavigationDrawerMoreTabsButton.tsx
+msgid "More tabs"
+msgstr ""
 
 #. js-lingui-id: 7D4pqg
 #: src/modules/settings/data-model/constants/SettingsNonCompositeFieldTypeConfigs.ts
@@ -20679,7 +20704,7 @@ msgid "New SSO provider"
 msgstr "新 SSO 提供商"
 
 #. js-lingui-id: 3YvS+c
-#: src/modules/navigation/components/MainNavigationDrawerAddTabButton.tsx
+#: src/modules/navigation/hooks/useCreateNavigationMenuTab.ts
 #: src/modules/page-layout/components/PageLayoutTabListNewTabDropdownContent.tsx
 msgid "New tab"
 msgstr "新标签页"
@@ -22111,6 +22136,11 @@ msgstr "未录音"
 msgid "Not run: the record changed"
 msgstr "未运行：记录已更改"
 
+#. js-lingui-id: zKAk2O
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
+msgid "Not run: the record changed after {teammateDeciderName} approved"
+msgstr "未运行：{teammateDeciderName} 批准后，该记录已更改"
+
 #. js-lingui-id: MTqQMG
 #: src/modules/settings/emailing-domains/utils/getVerificationRecordGroupStatusDisplay.ts
 #: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
@@ -22217,11 +22247,6 @@ msgstr "现在"
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationGeneralInfo.tsx
 msgid "NPM"
 msgstr "NPM"
-
-#. js-lingui-id: TbACTY
-#: src/modules/navigation/constants/LogsSwitchPhrases.ts
-msgid "npm i confidence"
-msgstr "npm i confidence"
 
 #. js-lingui-id: OduKuG
 #: src/modules/settings/applications/components/SettingsApplicationAboutSidebar.tsx
@@ -22441,7 +22466,7 @@ msgstr "构成您的记录的对象、字段和索引。"
 #. js-lingui-id: tSPnfm
 #: src/modules/workflow/workflow-variables/constants/WorkflowPersistedOutputSchemaLabels.ts
 msgid "Occurred at"
-msgstr ""
+msgstr "发生时间"
 
 #. js-lingui-id: BwJKBw
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
@@ -22696,6 +22721,11 @@ msgstr "仅在 {remainingMonths} 和 {0}"
 #: src/modules/front-components/media-session/components/FrontComponentMediaPermissionModal.tsx
 msgid "Only members who can manage apps can grant access. Ask your workspace administrator."
 msgstr "只有可以管理应用的成员才能授予访问权限。请咨询您的工作区管理员。"
+
+#. js-lingui-id: PnIXht
+#: src/modules/ai-chat/tool-calls/utils/fetchFrontComponentPreviewMetadataQueryOrThrow.ts
+msgid "Only Metadata API queries are available in previews."
+msgstr ""
 
 #. js-lingui-id: G+ijJ2
 #: src/utils/cron-to-human/descriptors/getDayOfWeekDescription.ts
@@ -25468,6 +25498,11 @@ msgstr "拒绝"
 msgid "Rejected"
 msgstr "已拒绝"
 
+#. js-lingui-id: z87rMT
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
+msgid "Rejected by {teammateDeciderName}"
+msgstr "已被 {teammateDeciderName} 拒绝"
+
 #. js-lingui-id: bFZR4R
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
 msgid "related record path"
@@ -26267,6 +26302,7 @@ msgstr "保留期"
 #. js-lingui-id: 6gRgw8
 #: src/modules/activities/emails/components/ChatThreadPendingMessage.tsx
 #: src/modules/ai-chat/components/AiChatErrorMessage.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 #: src/modules/page-layout/widgets/call-recording-transcript/components/CallRecordingAudioPlayer.tsx
 #: src/modules/page-layout/widgets/call-recording-transcript/components/CallRecordingVideoPlayer.tsx
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobRowDropdownMenu.tsx
@@ -26545,11 +26581,6 @@ msgstr "行"
 #: src/modules/page-layout/widgets/record-table/types/RecordTableWidgetLayoutViewType.ts
 msgid "Rows and columns"
 msgstr "行和列"
-
-#. js-lingui-id: OIWtYf
-#: src/modules/navigation/constants/LogsSwitchPhrases.ts
-msgid "rubber duck: on"
-msgstr "橡皮鸭：开启"
 
 #. js-lingui-id: 7jTlsu
 #: src/modules/ui/input/hooks/useColorLabels.ts
@@ -27859,7 +27890,7 @@ msgstr "选择所有行"
 #. js-lingui-id: a6+167
 #: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerAppEventForm.tsx
 msgid "Select an event"
-msgstr ""
+msgstr "选择一个事件"
 
 #. js-lingui-id: hVPa4O
 #: src/modules/object-core/agents/components/CoreAgentRecordTriggerForm.tsx
@@ -28474,6 +28505,7 @@ msgstr "正在设置你的<0>数据库</0>..."
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalMergeReviewContent.tsx
 #: src/modules/ai-chat/usage/components/AiChatUserCreditsExhaustedBanner.tsx
 #: src/modules/command-menu-item/utils/getCommandMenuItemSubtitle.ts
+#: src/modules/navigation/components/MainNavigationDrawerMoreTabsButton.tsx
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownDefaultComponents.tsx
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownDefaultComponents.tsx
 #: src/modules/navigation/hooks/useNavigationDrawerTabs.ts
@@ -29540,7 +29572,7 @@ msgstr "自动启动"
 #. js-lingui-id: HkgQrr
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
 msgid "Started by the {eventName} app event"
-msgstr ""
+msgstr "由 {eventName} 应用事件启动"
 
 #. js-lingui-id: BWWnfa
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
@@ -30361,6 +30393,7 @@ msgid "Tab {tabNumber}: {0}"
 msgstr "选项卡 {tabNumber}：{0}"
 
 #. js-lingui-id: OqZEsq
+#: src/modules/navigation/components/MainNavigationDrawerMoreTabsMenuItem.tsx
 #: src/modules/navigation/components/MainNavigationDrawerSidebarTab.tsx
 msgid "Tab actions"
 msgstr "选项卡操作"
@@ -31282,7 +31315,7 @@ msgstr "该代理通常会针对该记录，在 {details} 时以“{label}”启
 #. js-lingui-id: fDXcFD
 #: src/modules/object-core/agents/utils/getCoreAgentTestHint.ts
 msgid "This agent normally starts when its app emits an event, with that event. Describe one to see how it handles it."
-msgstr ""
+msgstr "此代理通常会在其应用发出事件时由该事件启动。描述一个事件，看看它如何处理。"
 
 #. js-lingui-id: PGt3yj
 #: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx

@@ -14,6 +14,7 @@ vi.mock('twenty-client-sdk/core', () => ({
   }),
 }));
 
+import applyInteractions from '../apply-interactions';
 import onCalendarInteraction from '../on-calendar-interaction';
 
 const PERSON_ID = '11111111-1111-1111-1111-111111111111';
@@ -22,9 +23,20 @@ const NOW = '2026-06-12T12:00:00.000Z';
 const PAST_EVENT_STARTS_AT = '2026-06-10T09:00:00.000Z';
 const UPCOMING_EVENT_STARTS_AT = '2026-06-12T14:20:00.000Z';
 
-const handler = onCalendarInteraction.config.handler as (
+const enqueueHandler = onCalendarInteraction.config.handler as (
   batch: unknown,
 ) => Promise<void>;
+const applyHandler = applyInteractions.config.handler as (
+  payload: unknown,
+) => Promise<void>;
+
+const handler = async (batch: unknown): Promise<void> => {
+  await enqueueHandler(batch);
+
+  for (const [{ jobs }] of [...enqueueJobsMock.mock.calls]) {
+    await applyHandler(jobs[0].payload);
+  }
+};
 
 const buildPage = (nodes: Record<string, unknown>[]) => ({
   edges: nodes.map((node) => ({ node })),
@@ -160,8 +172,8 @@ describe('on-calendar-interaction handler', () => {
     );
 
     expect(mutationMock).not.toHaveBeenCalled();
-    expect(enqueueJobsMock).toHaveBeenCalledTimes(1);
-    expect(enqueueJobsMock.mock.calls[0][0].jobs[0].payload).toEqual({
+    expect(enqueueJobsMock).toHaveBeenCalledTimes(2);
+    expect(enqueueJobsMock.mock.calls[1][0].jobs[0].payload).toEqual({
       slotStart: '2026-06-12T14:20:00.000Z',
       slotEnd: '2026-06-12T14:25:00.000Z',
     });
@@ -177,5 +189,37 @@ describe('on-calendar-interaction handler', () => {
 
     expect(queryMock).not.toHaveBeenCalled();
     expect(mutationMock).not.toHaveBeenCalled();
+    expect(enqueueJobsMock).not.toHaveBeenCalled();
+  });
+
+  it('enqueues the batch as one job paced by the limiter', async () => {
+    await enqueueHandler(
+      buildBatch([
+        { personId: PERSON_ID, calendarEventId: CALENDAR_EVENT_ID },
+        { personId: PERSON_ID, calendarEventId: CALENDAR_EVENT_ID },
+      ]),
+    );
+
+    expect(queryMock).not.toHaveBeenCalled();
+    expect(enqueueJobsMock.mock.calls).toEqual([
+      [
+        {
+          logicFunctionUniversalIdentifier:
+            applyInteractions.config.universalIdentifier,
+          jobs: [
+            {
+              payload: {
+                kind: 'meeting',
+                links: [
+                  { personId: PERSON_ID, calendarEventId: CALENDAR_EVENT_ID },
+                ],
+              },
+            },
+          ],
+          limiter: { max: 20, durationMs: 60_000 },
+          retryLimit: 3,
+        },
+      ],
+    ]);
   });
 });

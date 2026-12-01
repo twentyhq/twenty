@@ -1,4 +1,5 @@
 import { findLogicFunctionUniversalIdentifiersToWarmUp } from 'src/engine/core-modules/logic-function/logic-function-warm-up/utils/find-logic-function-universal-identifiers-to-warm-up.util';
+import { type MetadataUniversalFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/metadata-universal-flat-entity.type';
 import {
   LogicFunctionExecutionMode,
   LOGIC_FUNCTION_RUNTIME,
@@ -62,11 +63,17 @@ describe('findLogicFunctionUniversalIdentifiersToWarmUp', () => {
           type: 'delete',
           metadataName: 'logicFunction',
           universalIdentifier: 'deleted',
+          flatEntity: {
+            universalIdentifier: 'deleted',
+          } as MetadataUniversalFlatEntity<'logicFunction'>,
         },
         {
           type: 'delete',
           metadataName: 'objectMetadata',
           universalIdentifier: 'object',
+          flatEntity: {
+            universalIdentifier: 'object',
+          } as MetadataUniversalFlatEntity<'objectMetadata'>,
         },
       ],
     };

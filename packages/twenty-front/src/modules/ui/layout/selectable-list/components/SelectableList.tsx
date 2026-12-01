@@ -5,6 +5,7 @@ import { useSelectableListHotKeys } from '@/ui/layout/selectable-list/hooks/inte
 import { useSyncSelectableListItems } from '@/ui/layout/selectable-list/hooks/internal/useSyncSelectableListItems';
 import { SelectableListNativeItemRefsContext } from '@/ui/layout/selectable-list/states/contexts/SelectableListNativeItemRefsContext';
 import { SelectableListComponentInstanceContext } from '@/ui/layout/selectable-list/states/contexts/SelectableListComponentInstanceContext';
+import { type SelectableListPreselection } from '@/ui/layout/selectable-list/types/SelectableListPreselection';
 import { SelectableListContextProvider } from '@/ui/layout/selectable-list/states/contexts/SelectableListContext';
 
 type SelectableListProps = {
@@ -14,7 +15,7 @@ type SelectableListProps = {
   onSelect?: (selected: string) => void;
   selectableListInstanceId: string;
   focusId: string;
-  shouldPreselectFirstItem?: boolean;
+  preselection?: SelectableListPreselection;
 };
 
 export const SelectableList = ({
@@ -24,7 +25,7 @@ export const SelectableList = ({
   selectableListInstanceId,
   onSelect,
   focusId,
-  shouldPreselectFirstItem = true,
+  preselection = 'first-item',
 }: SelectableListProps) => {
   const [nativeItemRefs] = useState(() => new Map<string, HTMLElement>());
 
@@ -60,7 +61,7 @@ export const SelectableList = ({
     selectableListInstanceId,
     selectableItemIdArray,
     selectableItemIdMatrix,
-    shouldPreselectFirstItem,
+    preselection,
   });
 
   return (
