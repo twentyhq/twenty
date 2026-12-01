@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -33,11 +33,35 @@ const directMessage: InboxThread = {
   isDirectMessage: true,
 };
 
+const questionThread: InboxThread = {
+  ...agentThread,
+  id: 'thread-3',
+  title: 'Which pipeline stage?',
+};
+
+const olderThread: InboxThread = {
+  ...agentThread,
+  id: 'thread-4',
+  title: 'Weekly report',
+};
+
 describe('InboxTab', () => {
   beforeEach(() => {
     api.fetchInboxThreads.mockReset();
     api.updateInboxThreadState.mockReset();
-    api.fetchInboxThreads.mockResolvedValue([agentThread, directMessage]);
+    api.fetchInboxThreads.mockImplementation(({ filter, after }) =>
+      Promise.resolve(
+        filter === 'needsInput'
+          ? { threads: [questionThread], endCursor: null, hasNextPage: false }
+          : after === 'cursor-1'
+            ? { threads: [olderThread], endCursor: null, hasNextPage: false }
+            : {
+                threads: [agentThread, directMessage],
+                endCursor: 'cursor-1',
+                hasNextPage: true,
+              },
+      ),
+    );
     api.updateInboxThreadState.mockResolvedValue(undefined);
   });
 
@@ -75,13 +99,35 @@ describe('InboxTab', () => {
     await screen.findByText('Follow up with Acme');
     await userEvent.click(screen.getByRole('button', { name: 'Needs input' }));
 
-    await waitFor(() =>
-      expect(api.fetchInboxThreads).toHaveBeenLastCalledWith('needsInput'),
-    );
+    expect(await screen.findByText('Which pipeline stage?')).toBeVisible();
+    expect(screen.queryByText('Follow up with Acme')).not.toBeInTheDocument();
+    expect(api.fetchInboxThreads).toHaveBeenLastCalledWith({
+      filter: 'needsInput',
+    });
     expect(screen.getByRole('button', { name: 'Needs input' })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
+  });
+
+  it('loads older conversations on demand', async () => {
+    render(
+      <InboxTab
+        frontendUrl="https://acme.twenty.com"
+        isAssistantBusy={false}
+        onOpenThread={vi.fn()}
+      />,
+    );
+
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Load more' }),
+    );
+
+    expect(await screen.findByText('Weekly report')).toBeVisible();
+    expect(screen.getByText('Follow up with Acme')).toBeVisible();
+    expect(
+      screen.queryByRole('button', { name: 'Load more' }),
+    ).not.toBeInTheDocument();
   });
 
   it('marks a conversation as done and takes it off the list', async () => {

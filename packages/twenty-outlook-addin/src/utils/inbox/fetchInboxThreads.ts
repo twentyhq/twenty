@@ -11,6 +11,7 @@ import { INBOX_THREADS_LIMIT } from '../../constants/INBOX_THREADS_LIMIT';
 import { i18n } from '../../shared/i18n';
 import { type InboxFilter } from '../../types/InboxFilter';
 import { type InboxThread } from '../../types/InboxThread';
+import { type InboxThreadsPage } from '../../types/InboxThreadsPage';
 import { fetchObjectMetadata } from '../metadata/fetchObjectMetadata';
 import { requestGraphql } from '../requestGraphql';
 import { requireFreshSession } from '../requireFreshSession';
@@ -34,9 +35,13 @@ const toInboxThread = (node: Record<string, unknown>): InboxThread | null =>
     : null;
 
 // Same filters and order as Twenty's Inbox list, read through the threads object
-export const fetchInboxThreads = async (
-  filter: InboxFilter,
-): Promise<InboxThread[]> => {
+export const fetchInboxThreads = async ({
+  filter,
+  after = null,
+}: {
+  filter: InboxFilter;
+  after?: string | null;
+}): Promise<InboxThreadsPage> => {
   const [objectMetadataItems, workspaceMemberId] = await Promise.all([
     fetchObjectMetadata(),
     fetchCurrentWorkspaceMemberId(),
@@ -58,7 +63,7 @@ export const fetchInboxThreads = async (
     session: await requireFreshSession(),
     endpoint: 'graphql',
     query: doNotTranslate(
-      `query OutlookAddinInboxThreads($filter: ${typeName}FilterInput, $orderBy: [${typeName}OrderByInput]) { ${namePlural}(filter: $filter, orderBy: $orderBy, first: ${INBOX_THREADS_LIMIT}) { edges { node { id title conversationType lastActivityAt lastMessageText } } } }`,
+      `query OutlookAddinInboxThreads($filter: ${typeName}FilterInput, $orderBy: [${typeName}OrderByInput], $after: String) { ${namePlural}(filter: $filter, orderBy: $orderBy, first: ${INBOX_THREADS_LIMIT}, after: $after) { pageInfo { hasNextPage endCursor } edges { node { id title conversationType lastActivityAt lastMessageText } } } }`,
     ),
     variables: {
       filter: {
@@ -71,20 +76,29 @@ export const fetchInboxThreads = async (
         ],
       },
       orderBy: [{ lastActivityAt: 'DescNullsLast' }],
+      after,
     },
   });
 
   const connection = data[namePlural];
 
   if (!isPlainObject(connection) || !Array.isArray(connection.edges)) {
-    return [];
+    return { threads: [], endCursor: null, hasNextPage: false };
   }
 
-  return connection.edges
-    .map((edge: unknown) =>
-      isPlainObject(edge) && isPlainObject(edge.node)
-        ? toInboxThread(edge.node)
-        : null,
-    )
-    .filter(isDefined);
+  const pageInfo = isPlainObject(connection.pageInfo)
+    ? connection.pageInfo
+    : {};
+
+  return {
+    threads: connection.edges
+      .map((edge: unknown) =>
+        isPlainObject(edge) && isPlainObject(edge.node)
+          ? toInboxThread(edge.node)
+          : null,
+      )
+      .filter(isDefined),
+    endCursor: readNullableString(pageInfo.endCursor),
+    hasNextPage: pageInfo.hasNextPage === true,
+  };
 };

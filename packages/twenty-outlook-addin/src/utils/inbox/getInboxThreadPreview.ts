@@ -1,10 +1,11 @@
-import { isNonEmptyString, isString } from '@sniptt/guards';
-import { getChatReferenceSegments } from 'twenty-shared/ai';
+import { isNonEmptyString } from '@sniptt/guards';
+import { getAgentChatPreviewPlainText } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
+import { i18n } from '../../shared/i18n';
 import { stripOutlookContextBlock } from '../email/stripOutlookContextBlock';
 
-// The last message may start with an Outlook context block and mention records as [[record:…]] tokens
+// Same plain-text preview as Twenty's Inbox, minus the Outlook context of messages sent from the add-in
 export const getInboxThreadPreview = (
   lastMessageText: string | null,
 ): string | null => {
@@ -12,11 +13,10 @@ export const getInboxThreadPreview = (
     return null;
   }
 
-  const preview = getChatReferenceSegments(
-    stripOutlookContextBlock(lastMessageText),
-  )
-    .map((segment) => (isString(segment) ? segment : segment.displayName))
-    .join('')
+  const preview = getAgentChatPreviewPlainText({
+    markdown: stripOutlookContextBlock(lastMessageText),
+    assistantDisplayName: i18n._('Assistant'),
+  })
     .replace(/\s+/g, ' ')
     .trim();
 

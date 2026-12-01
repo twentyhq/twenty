@@ -11,6 +11,7 @@ import { i18n } from '../../shared/i18n';
 import { type InboxFilter } from '../../types/InboxFilter';
 import { type InboxThread } from '../../types/InboxThread';
 import { type InboxThreadAction } from '../../types/InboxThreadAction';
+import { type InboxThreadsPage } from '../../types/InboxThreadsPage';
 import { getErrorMessage } from '../../utils/getErrorMessage';
 import { fetchInboxThreads } from '../../utils/inbox/fetchInboxThreads';
 import { getInboxFilterLabel } from '../../utils/inbox/getInboxFilterLabel';
@@ -34,17 +35,53 @@ export const InboxTab = ({
   const [filter, setFilter] = useState<InboxFilter>('active');
   const [triagedThreadIds, setTriagedThreadIds] = useState<string[]>([]);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [morePages, setMorePages] = useState<InboxThreadsPage[]>([]);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
 
-  const threads = useAsyncData({
+  const firstPage = useAsyncData({
     key: filter,
-    load: () => fetchInboxThreads(filter),
+    load: () => fetchInboxThreads({ filter }),
   });
+
+  const lastPage =
+    morePages.at(-1) ??
+    (firstPage?.status === 'loaded' ? firstPage.data : null);
+
+  // A reload shows the server's current list, so earlier optimistic hides and pages are dropped
+  const changeFilter = (nextFilter: InboxFilter) => {
+    setFilter(nextFilter);
+    setTriagedThreadIds([]);
+    setMorePages([]);
+    setErrorMessage(null);
+  };
+
+  const loadMore = async () => {
+    if (!isDefined(lastPage?.endCursor)) {
+      return;
+    }
+
+    setIsLoadingMore(true);
+    setErrorMessage(null);
+
+    try {
+      const page = await fetchInboxThreads({
+        filter,
+        after: lastPage.endCursor,
+      });
+
+      setMorePages((pages) => [...pages, page]);
+    } catch (error) {
+      setErrorMessage(getErrorMessage(error));
+    }
+
+    setIsLoadingMore(false);
+  };
 
   const triageThread = async ({
     thread,
     action,
   }: {
-    thread: InboxThread;
+    thread: Pick<InboxThread, 'id'>;
     action: InboxThreadAction;
   }) => {
     setErrorMessage(null);
@@ -65,8 +102,10 @@ export const InboxTab = ({
   };
 
   const visibleThreads =
-    threads?.status === 'loaded'
-      ? threads.data.filter(({ id }) => !triagedThreadIds.includes(id))
+    firstPage?.status === 'loaded'
+      ? [firstPage.data, ...morePages]
+          .flatMap(({ threads }) => threads)
+          .filter(({ id }) => !triagedThreadIds.includes(id))
       : [];
 
   return (
@@ -82,7 +121,7 @@ export const InboxTab = ({
             variant={inboxFilter === filter ? 'solid' : 'outline'}
             size="sm"
             aria-pressed={inboxFilter === filter}
-            onClick={() => setFilter(inboxFilter)}
+            onClick={() => changeFilter(inboxFilter)}
           >
             {getInboxFilterLabel(inboxFilter)}
           </Button>
@@ -94,18 +133,18 @@ export const InboxTab = ({
         </p>
       )}
       <div className="tab-scroll">
-        {threads?.status === 'loading' && (
+        {firstPage?.status === 'loading' && (
           <div className="record-page-status" role="status">
             <Loader />
           </div>
         )}
-        {threads?.status === 'failed' && (
+        {firstPage?.status === 'failed' && (
           <LoadError
-            errorMessage={threads.errorMessage}
-            onRetry={threads.retry}
+            errorMessage={firstPage.errorMessage}
+            onRetry={firstPage.retry}
           />
         )}
-        {threads?.status === 'loaded' && !isNonEmptyArray(visibleThreads) && (
+        {firstPage?.status === 'loaded' && !isNonEmptyArray(visibleThreads) && (
           <EmptyState
             icon={<IconInbox />}
             title={i18n._('All caught up')}
@@ -132,6 +171,18 @@ export const InboxTab = ({
               />
             ))}
           </ul>
+        )}
+        {lastPage?.hasNextPage === true && (
+          <div className="inbox-load-more">
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={isLoadingMore}
+              onClick={() => void loadMore()}
+            >
+              {isLoadingMore ? i18n._('Loading…') : i18n._('Load more')}
+            </Button>
+          </div>
         )}
       </div>
     </div>

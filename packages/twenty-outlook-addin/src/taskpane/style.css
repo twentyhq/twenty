@@ -743,3 +743,9 @@
   flex-shrink: 0;
   padding-right: var(--t-spacing-1);
 }
+
+.inbox-load-more {
+  display: flex;
+  justify-content: center;
+  padding: 0 var(--t-spacing-2) var(--t-spacing-3);
+}

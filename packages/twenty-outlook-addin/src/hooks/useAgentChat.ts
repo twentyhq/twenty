@@ -345,6 +345,13 @@ export const useAgentChat = () => {
 
   const openThread = useCallback(
     async (threadId: string) => {
+      if (
+        threadIdRef.current === threadId &&
+        isDefined(unsubscribeRef.current)
+      ) {
+        return;
+      }
+
       resetChat(threadId);
       setStatus('sending');
 
@@ -359,8 +366,11 @@ export const useAgentChat = () => {
         }
       }
 
+      // A turn may have started streaming meanwhile, and it owns the status then
       if (chatGeneration === chatGenerationRef.current) {
-        setStatus('idle');
+        setStatus((currentStatus) =>
+          currentStatus === 'sending' ? 'idle' : currentStatus,
+        );
       }
     },
     [ensureSubscribedThread, refreshSavedMessages, resetChat],

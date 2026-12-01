@@ -29,6 +29,14 @@ describe('getInboxThreadPreview', () => {
     );
   });
 
+  it('drops markdown and a mention cut off by the preview length', () => {
+    expect(
+      getInboxThreadPreview(
+        '**Done**: see [[record:company:d4759253-de06-415b-bca6',
+      ),
+    ).toBe('Done: see');
+  });
+
   it('returns nothing for an empty message', () => {
     expect(getInboxThreadPreview(null)).toBeNull();
     expect(getInboxThreadPreview('   ')).toBeNull();

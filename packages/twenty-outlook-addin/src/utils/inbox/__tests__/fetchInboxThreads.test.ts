@@ -43,6 +43,7 @@ describe('fetchInboxThreads', () => {
     api.fetchObjectMetadata.mockResolvedValue([threadMetadata('inboxThread')]);
     api.requestGraphql.mockResolvedValue({
       inboxThreads: {
+        pageInfo: { hasNextPage: true, endCursor: 'cursor-2' },
         edges: [
           {
             node: {
@@ -66,7 +67,9 @@ describe('fetchInboxThreads', () => {
       },
     });
 
-    await expect(fetchInboxThreads('assigned')).resolves.toEqual([
+    const page = await fetchInboxThreads({ filter: 'assigned' });
+
+    expect(page.threads).toEqual([
       {
         id: 'thread-1',
         title: 'Follow up with Acme',
@@ -82,6 +85,7 @@ describe('fetchInboxThreads', () => {
         isDirectMessage: true,
       },
     ]);
+    expect(page).toMatchObject({ endCursor: 'cursor-2', hasNextPage: true });
 
     const [{ query, variables }] = api.requestGraphql.mock.calls[0];
 
@@ -99,7 +103,12 @@ describe('fetchInboxThreads', () => {
     ]);
     api.requestGraphql.mockResolvedValue({ agentChatThreads: { edges: [] } });
 
-    await expect(fetchInboxThreads('active')).resolves.toEqual([]);
+    await expect(
+      fetchInboxThreads({ filter: 'active', after: 'cursor-1' }),
+    ).resolves.toEqual({ threads: [], endCursor: null, hasNextPage: false });
+    expect(api.requestGraphql.mock.calls[0][0].variables.after).toBe(
+      'cursor-1',
+    );
     expect(api.requestGraphql.mock.calls[0][0].query).toContain(
       'agentChatThreads(',
     );
@@ -108,7 +117,7 @@ describe('fetchInboxThreads', () => {
   it('says when the workspace has no inbox', async () => {
     api.fetchObjectMetadata.mockResolvedValue([]);
 
-    await expect(fetchInboxThreads('active')).rejects.toThrow(
+    await expect(fetchInboxThreads({ filter: 'active' })).rejects.toThrow(
       'The Inbox is not available in this workspace.',
     );
   });
