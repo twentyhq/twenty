@@ -9,8 +9,9 @@ import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomState
 const StyledFrame = styled(motion.div)`
   border: ${themeCssVariables.spacing['0.5']} solid
     ${themeCssVariables.color.blue};
+  border-radius: ${themeCssVariables.border.radius.md};
   box-sizing: border-box;
-  inset: 0;
+  inset: ${themeCssVariables.spacing[1]};
   pointer-events: none;
   position: absolute;
   z-index: ${RootStackingContextZIndices.LayoutCustomizationBar};
