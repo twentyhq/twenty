@@ -5,11 +5,14 @@ import { Button } from 'twenty-ui/primitives/input';
 import { isDefined } from 'twenty-shared/utils';
 
 import { i18n } from '../../shared/i18n';
+import { EMAIL_TOOL_NAMES } from '../../constants/EMAIL_TOOL_NAMES';
 import { formatTargetRecords } from '../../utils/agent-chat/formatTargetRecords';
+import { canOpenEmailProposalInOutlook } from '../../utils/email/openEmailProposalInOutlook';
 import { getAlternativeToolLabel } from '../../utils/agent-chat/getAlternativeToolLabel';
 import { useProposalTargetRecords } from '../../hooks/useProposalTargetRecords';
 import { useResolvedProposalFields } from '../../hooks/useResolvedProposalFields';
 import { ApprovalOutcome } from './ApprovalOutcome';
+import { OpenInOutlookButton } from './OpenInOutlookButton';
 
 type ToolCallApprovalCardProps = {
   result: ProposeToolCallToolResult;
@@ -80,6 +83,15 @@ const PendingApprovalCard = ({
             })}
           </p>
         )}
+        {EMAIL_TOOL_NAMES.includes(proposal.toolName) &&
+          canOpenEmailProposalInOutlook() && (
+            <div className="approval-card-outlook">
+              <OpenInOutlookButton proposalArguments={proposal.arguments} />
+              <span className="muted">
+                {i18n._('Edit and send it yourself from Outlook.')}
+              </span>
+            </div>
+          )}
       </div>
       <footer className="approval-card-actions">
         <Button

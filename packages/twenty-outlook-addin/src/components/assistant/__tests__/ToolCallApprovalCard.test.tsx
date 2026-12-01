@@ -68,4 +68,66 @@ describe('ToolCallApprovalCard', () => {
 
     expect(onApprove).toHaveBeenCalledTimes(1);
   });
+
+  it('offers to finish an email proposal in Outlook', async () => {
+    const displayNewMessageForm = vi.fn();
+
+    vi.stubGlobal('Office', {
+      context: {
+        mailbox: { displayNewMessageForm, item: null },
+        requirements: { isSetSupported: () => true },
+      },
+      MailboxEnums: { ItemType: { Message: 'message' } },
+    });
+
+    render(
+      <ToolCallApprovalCard
+        result={{
+          status: 'pending',
+          proposal: {
+            toolName: 'send_email',
+            toolLabel: 'Send email',
+            summary: 'Send the follow-up to Ada',
+            arguments: {
+              recipients: { to: 'ada@acme.com' },
+              subject: 'Follow-up',
+              body: { type: 'text', text: 'Hello' },
+            },
+            template: 'email',
+          },
+        }}
+        isAnswerDisabled={false}
+        onApprove={vi.fn()}
+        onReject={vi.fn()}
+      />,
+    );
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Open in Outlook' }),
+    );
+
+    expect(displayNewMessageForm).toHaveBeenCalledWith(
+      expect.objectContaining({
+        toRecipients: ['ada@acme.com'],
+        subject: 'Follow-up',
+        htmlBody: '<p>Hello</p>',
+      }),
+    );
+    vi.unstubAllGlobals();
+  });
+
+  it('does not offer Outlook for other proposals', () => {
+    render(
+      <ToolCallApprovalCard
+        result={deleteProposal}
+        isAnswerDisabled={false}
+        onApprove={vi.fn()}
+        onReject={vi.fn()}
+      />,
+    );
+
+    expect(
+      screen.queryByRole('button', { name: 'Open in Outlook' }),
+    ).not.toBeInTheDocument();
+  });
 });
