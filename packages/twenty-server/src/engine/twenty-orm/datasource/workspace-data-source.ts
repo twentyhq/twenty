@@ -101,10 +101,24 @@ export class WorkspaceDataSource {
             ),
           ),
       },
-      recordAccessGroupPlan: {
+      recordAccessGroupWrite: {
+        isWriteTransactionRequired: (args) =>
+          this.internalContext.recordAccessGroupWrite.isWriteTransactionRequired(
+            args,
+          ),
+        isRecordsBeforeWriteRequired: (args) =>
+          this.internalContext.recordAccessGroupWrite.isRecordsBeforeWriteRequired(
+            args,
+          ),
+        buildPlanBeforeDelete: (args) =>
+          this.internalContext.recordAccessGroupWrite.buildPlanBeforeDelete(
+            args,
+          ),
+        recomputeAfterWrite: (args) =>
+          this.internalContext.recordAccessGroupWrite.recomputeAfterWrite(args),
         planRecompute: async (args) => {
           afterCommit(() =>
-            this.internalContext.recordAccessGroupPlan.planRecompute(args),
+            this.internalContext.recordAccessGroupWrite.planRecompute(args),
           );
         },
       },

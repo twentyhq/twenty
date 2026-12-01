@@ -18,7 +18,7 @@ import { type AccessGroupWithoutCompactId } from 'src/engine/permissions/interna
 import { RecordAccessGroupPlanService } from 'src/engine/permissions/internal/access-group/services/record-access-group-plan.service';
 import { AccessGroupRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/access-group.repository';
 import { type SyncAccessGroupsJobData } from 'src/engine/permissions/internal/access-group/types/sync-access-groups-job-data.type';
-import { buildRecordAccessGroupPlanSteps } from 'src/engine/permissions/internal/access-group/utils/build-access-group-compute-plan-steps.util';
+import { buildRuleChangePlanSteps } from 'src/engine/permissions/internal/access-group/utils/build-rule-change-plan-steps.util';
 import { buildWorkspaceAccessGroups } from 'src/engine/permissions/internal/access-group/utils/build-workspace-access-groups.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
@@ -95,7 +95,7 @@ export class AccessGroupSyncService {
 
     await this.recordAccessGroupPlanService.persistRuleChangePlan({
       workspaceId,
-      steps: buildRecordAccessGroupPlanSteps({
+      steps: buildRuleChangePlanSteps({
         accessGroupsToInsert,
         staleAccessGroups,
         relatedRecordPathTargetObjectMetadataIds: isRelatedRecordPathChanged

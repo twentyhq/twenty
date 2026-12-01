@@ -20,7 +20,7 @@ type StaleAccessGroup = Pick<
   'compactId' | 'objectMetadataId' | 'ruleShapeHash'
 >;
 
-export const buildRecordAccessGroupPlanSteps = ({
+export const buildRuleChangePlanSteps = ({
   accessGroupsToInsert,
   staleAccessGroups,
   relatedRecordPathTargetObjectMetadataIds,

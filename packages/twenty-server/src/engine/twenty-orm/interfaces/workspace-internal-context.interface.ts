@@ -46,8 +46,8 @@ export interface WorkspaceInternalContext {
     | 'isRecordsBeforeWriteRequired'
     | 'buildPlanBeforeDelete'
     | 'recomputeAfterWrite'
+    | 'planRecompute'
   >;
-  recordAccessGroupPlan: Pick<RecordAccessGroupWriteService, 'planRecompute'>;
   recordStock: Pick<
     WorkspaceRecordStockService,
     'assertRecordStockAvailable' | 'acquireRecordStock' | 'releaseRecordStock'

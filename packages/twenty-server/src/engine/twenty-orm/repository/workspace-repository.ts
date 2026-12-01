@@ -1940,10 +1940,10 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
     updatedColumnNames?: string[];
     planBeforeDelete?: RecordAccessGroupPlanRecordStep[];
   }): Promise<void> {
-    const { recordAccessGroupWrite, recordAccessGroupPlan, workspaceId } =
+    const { recordAccessGroupWrite, workspaceId } =
       this.options.internalContext;
 
-    await recordAccessGroupPlan.planRecompute({
+    await recordAccessGroupWrite.planRecompute({
       workspaceId,
       steps: await recordAccessGroupWrite.recomputeAfterWrite({
         ...this.buildRecordAccessGroupWriteTarget(),
