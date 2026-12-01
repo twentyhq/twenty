@@ -2,7 +2,11 @@
 
 import { Injectable } from '@nestjs/common';
 
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import {
+  assertUnreachable,
+  isDefined,
+  isNonEmptyArray,
+} from 'twenty-shared/utils';
 
 import { RecordAccessGroupComputationService } from 'src/engine/permissions/internal/access-group/services/record-access-group-computation.service';
 import { RecordAccessGroupPlanService } from 'src/engine/permissions/internal/access-group/services/record-access-group-plan.service';
@@ -27,10 +31,15 @@ export class RecordAccessGroupDeferredPlanExecutorService {
       await this.recordAccessGroupPlanService.findNextStep(workspaceId);
 
     while (isDefined(step)) {
-      if (step.type === 'object') {
-        await this.runObjectStep({ workspaceId, step });
-      } else {
-        await this.runRecordStep({ workspaceId, step });
+      switch (step.type) {
+        case 'object':
+          await this.runObjectStep({ workspaceId, step });
+          break;
+        case 'record':
+          await this.runRecordStep({ workspaceId, step });
+          break;
+        default:
+          assertUnreachable(step);
       }
 
       await this.recordAccessGroupPlanService.completeNextStep(workspaceId);
