@@ -14,6 +14,12 @@ import { type RenderAiChatAuthorHeader } from '@/ai-chat/thinking-steps/types/Re
 const PENDING_ASSISTANT_MESSAGE_ID = 'pending-assistant-response';
 const THINKING_LABEL_KEY = 'thinking';
 
+const StyledPlainRow = styled.div`
+  align-items: center;
+  display: flex;
+  min-height: 24px;
+`;
+
 const StyledLoaderRow = styled.div`
   align-items: center;
   color: ${themeCssVariables.font.color.tertiary};
@@ -25,11 +31,13 @@ const StyledLoaderRow = styled.div`
 type AiChatThinkingPlaceholderProps = {
   renderAuthorHeader?: RenderAiChatAuthorHeader;
   hasPendingAuthorHeader?: boolean;
+  isPlain?: boolean;
 };
 
 export const AiChatThinkingPlaceholder = ({
   renderAuthorHeader,
   hasPendingAuthorHeader = false,
+  isPlain = false,
 }: AiChatThinkingPlaceholderProps) => {
   const { t } = useLingui();
   const theme = useTheme();
@@ -40,6 +48,19 @@ export const AiChatThinkingPlaceholder = ({
 
   if (isDefined(renderAuthorHeader)) {
     return renderAuthorHeader({ isWorking: true, status: thinkingStatus });
+  }
+
+  if (isPlain) {
+    return (
+      <AiChatFadeIn>
+        <StyledPlainRow>
+          <ThinkingStepsSummaryIndicator
+            labelKey={THINKING_LABEL_KEY}
+            label={t`Thinking`}
+          />
+        </StyledPlainRow>
+      </AiChatFadeIn>
+    );
   }
 
   return (

@@ -4,7 +4,7 @@ import { areAiChatMessagesGrouped } from '@/ai-chat/messages/utils/areAiChatMess
 import { getChatMessageDayKey } from '@/chat/utils/getChatMessageDayKey';
 import { getIsFirstChatMessageOfDayByIndex } from '@/chat/utils/getIsFirstChatMessageOfDayByIndex';
 import { isAiChatMessageTimeSharedWithNext } from '@/ai-chat/messages/utils/isAiChatMessageTimeSharedWithNext';
-import { isSilentAiChatMessage } from '@/ai-chat/messages/utils/isSilentAiChatMessage';
+import { isHiddenAiChatMessage } from '@/ai-chat/messages/utils/isHiddenAiChatMessage';
 import { aiChatThreadDisplayedMessagesFamilyState } from '@/ai-chat/states/display/aiChatThreadDisplayedMessagesFamilyState';
 import { workspaceMemberFormatPreferencesState } from '@/localization/states/workspaceMemberFormatPreferencesState';
 import { createAtomFamilySelector } from '@/ui/utilities/state/jotai/utils/createAtomFamilySelector';
@@ -17,7 +17,7 @@ export const aiChatMessageGroupPositionsFamilySelector =
       ({ get }) => {
         const messages = get(aiChatThreadDisplayedMessagesFamilyState, {
           threadId,
-        }).filter((message) => !isSilentAiChatMessage(message));
+        }).filter((message) => !isHiddenAiChatMessage(message));
         const firstUnreadMessageId = get(
           aiChatFirstUnreadMessageIdFamilySelector,
           threadId,

@@ -6,6 +6,7 @@ import { AiChatThinkingPlaceholder } from '@/ai-chat/messages/components/AiChatT
 import { aiChatThreadReplyErrorFamilyState } from '@/ai-chat/states/reply/aiChatThreadReplyErrorFamilyState';
 import { aiChatThreadIsStreamingFamilySelector } from '@/ai-chat/states/selectors/aiChatThreadIsStreamingFamilySelector';
 import { aiChatIsAssistantReplyPendingFamilySelector } from '@/ai-chat/messages/states/selectors/aiChatIsAssistantReplyPendingFamilySelector';
+import { aiChatIsLastVisibleMessageFromAssistantFamilySelector } from '@/ai-chat/messages/states/selectors/aiChatIsLastVisibleMessageFromAssistantFamilySelector';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
@@ -24,6 +25,10 @@ export const AiChatPendingResponseIndicator = () => {
   const aiChatThreadIsStreaming = useAtomFamilySelectorValue(
     aiChatThreadIsStreamingFamilySelector,
     { threadId },
+  );
+  const isLastVisibleMessageFromAssistant = useAtomFamilySelectorValue(
+    aiChatIsLastVisibleMessageFromAssistantFamilySelector,
+    threadId,
   );
   const aiChatThreadReplyError = useAtomFamilyStateValue(
     aiChatThreadReplyErrorFamilyState,
@@ -48,7 +53,10 @@ export const AiChatPendingResponseIndicator = () => {
   return (
     <StyledPendingResponseWrapper role="status">
       <AiChatThinkingPlaceholder
-        hasPendingAuthorHeader={isAiChatInboxEnabled}
+        hasPendingAuthorHeader={
+          isAiChatInboxEnabled && !isLastVisibleMessageFromAssistant
+        }
+        isPlain={isAiChatInboxEnabled && isLastVisibleMessageFromAssistant}
       />
     </StyledPendingResponseWrapper>
   );

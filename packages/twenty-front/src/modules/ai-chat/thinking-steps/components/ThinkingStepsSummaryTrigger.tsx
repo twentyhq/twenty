@@ -1,10 +1,10 @@
 import { styled } from '@linaria/react';
 import { type ReactNode } from 'react';
-import { IconChevronRight } from 'twenty-ui/icon';
 import { Collapsible } from 'twenty-ui/primitives/layout';
-import { themeCssVariables, useTheme } from 'twenty-ui/theme';
+import { themeCssVariables } from 'twenty-ui/theme';
 
 import { AiChatFadeIn } from '@/ai-chat/components/AiChatFadeIn';
+import { ThinkingStepsChevron } from '@/ai-chat/thinking-steps/components/ThinkingStepsChevron';
 
 const StyledSummaryButton = styled.button`
   align-items: center;
@@ -37,31 +37,6 @@ const StyledSummaryButton = styled.button`
   }
 `;
 
-const StyledChevronContainer = styled.div`
-  align-items: center;
-  display: flex;
-  flex-shrink: 0;
-  height: 16px;
-  justify-content: center;
-  opacity: 0;
-  transform: rotate(0deg);
-  transition:
-    opacity calc(${themeCssVariables.animation.duration.fast} * 1s) ease-in-out,
-    transform calc(${themeCssVariables.animation.duration.fast} * 1s)
-      ease-in-out;
-  width: 16px;
-
-  button:hover > &,
-  button:focus-visible > & {
-    opacity: 1;
-  }
-
-  [data-panel-open] & {
-    opacity: 1;
-    transform: rotate(90deg);
-  }
-`;
-
 type ThinkingStepsSummaryTriggerProps = {
   label: ReactNode;
   hasChevron: boolean;
@@ -74,26 +49,19 @@ export const ThinkingStepsSummaryTrigger = ({
   hasChevron,
   isUnderHeader,
   isEntering,
-}: ThinkingStepsSummaryTriggerProps) => {
-  const theme = useTheme();
-
-  return (
-    <AiChatFadeIn isAnimated={isEntering}>
-      <Collapsible.Trigger
-        render={
-          <StyledSummaryButton
-            data-hover-card-ignore
-            data-is-under-header={isUnderHeader || undefined}
-          />
-        }
-      >
-        {label}
-        {hasChevron && (
-          <StyledChevronContainer>
-            <IconChevronRight size={theme.icon.size.sm} />
-          </StyledChevronContainer>
-        )}
-      </Collapsible.Trigger>
-    </AiChatFadeIn>
-  );
-};
+}: ThinkingStepsSummaryTriggerProps) => (
+  <AiChatFadeIn isAnimated={isEntering}>
+    <Collapsible.Trigger
+      render={
+        <StyledSummaryButton
+          data-hover-card-ignore
+          data-thinking-steps-trigger
+          data-is-under-header={isUnderHeader || undefined}
+        />
+      }
+    >
+      {label}
+      {hasChevron && <ThinkingStepsChevron />}
+    </Collapsible.Trigger>
+  </AiChatFadeIn>
+);
