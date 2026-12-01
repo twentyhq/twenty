@@ -7,6 +7,7 @@ import { CORE_AGENT_ADDITIONAL_RECORD_TRIGGER_EVENTS } from '@/object-core/agent
 import { getWorkflowStepDisplayName } from '@/workflow/utils/getWorkflowStepDisplayName';
 import { splitWorkflowTriggerEventName } from '@/workflow/utils/splitWorkflowTriggerEventName';
 import { DATABASE_TRIGGER_TYPES } from '@/workflow/workflow-trigger/constants/DatabaseTriggerTypes';
+import { APP_EVENT_TRIGGER } from '@/workflow/workflow-trigger/constants/triggers/AppEventTrigger';
 import { CRON_TRIGGER } from '@/workflow/workflow-trigger/constants/triggers/CronTrigger';
 
 export const getCoreAgentTriggerTypeLabelAndIcon = (
@@ -23,7 +24,13 @@ export const getCoreAgentTriggerTypeLabelAndIcon = (
   }
 
   if (trigger.type === 'APP_EVENT') {
-    return { label: t`App event`, icon: 'IconApps' };
+    return {
+      label: getWorkflowStepDisplayName({
+        name: APP_EVENT_TRIGGER.defaultLabel,
+        type: APP_EVENT_TRIGGER.type,
+      }),
+      icon: APP_EVENT_TRIGGER.icon,
+    };
   }
 
   const { event } = splitWorkflowTriggerEventName(trigger.settings.eventName);

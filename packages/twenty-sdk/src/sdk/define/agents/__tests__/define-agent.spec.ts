@@ -296,7 +296,7 @@ describe('defineAgent', () => {
 
     expect(result.success).toBe(false);
     expect(result.errors).toEqual([
-      "Agent 'sales-assistant' trigger eventUniversalIdentifier must be the universalIdentifier of an event the app declares",
+      "Agent 'sales-assistant' trigger eventUniversalIdentifier must be a valid UUID",
     ]);
   });
 

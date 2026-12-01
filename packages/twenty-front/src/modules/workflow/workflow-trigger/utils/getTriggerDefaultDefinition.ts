@@ -78,11 +78,11 @@ export const getTriggerDefaultDefinition = ({
       };
     }
     case 'APP_EVENT': {
-      return {
-        ...baseTriggerDefinition,
-        type,
-        settings: { eventUniversalIdentifier: '', outputSchema: {} },
-      };
+      throw new Error(
+        doNotTranslate(
+          'App event triggers are built from the selected event, not from a default',
+        ),
+      );
     }
     default: {
       return assertUnreachable(type, `Unknown type: ${type}`);

@@ -14,9 +14,7 @@ export const getAppEventTriggerSettingsErrors = ({
   }
 
   if (!uuidValidate(settings.eventUniversalIdentifier)) {
-    return [
-      `${subject} eventUniversalIdentifier must be the universalIdentifier of an event the app declares`,
-    ];
+    return [`${subject} eventUniversalIdentifier must be a valid UUID`];
   }
 
   return [];

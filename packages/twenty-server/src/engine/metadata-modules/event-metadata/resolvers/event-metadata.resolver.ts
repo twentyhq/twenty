@@ -4,15 +4,18 @@ import { Query } from '@nestjs/graphql';
 import { isDefined } from 'twenty-shared/utils';
 
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
+import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
+import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
 import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { AllowSuspendedWorkspace } from 'src/engine/decorators/auth/allow-suspended-workspace.decorator';
+import { AuthApplication } from 'src/engine/decorators/auth/auth-application.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { type AccessPolicy } from 'src/engine/guards/types/access-policy.type';
 import { EventMetadataDTO } from 'src/engine/metadata-modules/event-metadata/dtos/event-metadata.dto';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
-// Mirrors LOGIC_FUNCTION_READ_ACCESS_POLICY; returns definitions only, never occurrences
+// Mirrors LOGIC_FUNCTION_READ_ACCESS_POLICY and its app scoping; returns definitions only
 const EVENT_METADATA_READ_ACCESS_POLICY: AccessPolicy = {
   authPrincipals: {
     userSession: {
@@ -36,7 +39,10 @@ export class EventMetadataResolver {
   @UseGuards(AccessPolicyGuard(EVENT_METADATA_READ_ACCESS_POLICY))
   @AllowSuspendedWorkspace()
   async findManyEventMetadata(
-    @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthWorkspace()
+    { id: workspaceId, workspaceCustomApplicationId }: WorkspaceEntity,
+    @AuthApplication({ allowUndefined: true })
+    callingApplication: FlatApplication | undefined,
   ): Promise<EventMetadataDTO[]> {
     const { flatEventMetadataMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
@@ -45,6 +51,14 @@ export class EventMetadataResolver {
 
     return Object.values(flatEventMetadataMaps.byUniversalIdentifier)
       .filter(isDefined)
+      .filter((flatEventMetadata) =>
+        canCallerReachApplication({
+          callingApplication,
+          applicationId: flatEventMetadata.applicationId,
+          operation: 'read',
+          workspaceCustomApplicationId,
+        }),
+      )
       .map((flatEventMetadata) => ({
         id: flatEventMetadata.id,
         universalIdentifier: flatEventMetadata.universalIdentifier,

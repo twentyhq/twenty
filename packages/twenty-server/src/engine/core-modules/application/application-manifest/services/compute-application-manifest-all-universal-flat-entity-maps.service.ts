@@ -527,7 +527,7 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
     for (const agentManifest of manifest.agents ?? []) {
       for (const trigger of agentManifest.triggers ?? []) {
         if (
-          trigger.type === 'EVENT' &&
+          trigger.type !== 'CRON' &&
           isAppEventTriggerManifestSettings(trigger.settings) &&
           !applicationEventUniversalIdentifiers.has(
             trigger.settings.eventUniversalIdentifier,

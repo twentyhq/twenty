@@ -22,7 +22,33 @@ const OCCURRENCE: EventOccurrence = {
 describe('WorkflowAppEventTriggerWorkspaceService', () => {
   const claims = new Set<string>();
   let enqueueTriggerOrFailRun: jest.Mock;
+  let getOrRecompute: jest.Mock;
   let service: WorkflowAppEventTriggerWorkspaceService;
+
+  const buildCacheMaps = ({
+    eventUniversalIdentifier = EVENT_UNIVERSAL_IDENTIFIER,
+    isInstallPending = false,
+  }: {
+    eventUniversalIdentifier?: string;
+    isInstallPending?: boolean;
+  } = {}) => ({
+    workflowAutomatedTriggerMaps: {
+      byWorkflowId: {
+        'workflow-id': {
+          workflowId: 'workflow-id',
+          coreWorkflowVersionId: 'workflow-version-id',
+          applicationId: APPLICATION_ID,
+          type: AutomatedTriggerType.APP_EVENT,
+          settings: { eventUniversalIdentifier },
+        },
+      },
+    },
+    flatApplicationMaps: {
+      byId: isInstallPending
+        ? { [APPLICATION_ID]: { id: APPLICATION_ID, version: null } }
+        : {},
+    },
+  });
 
   const triggerWorkflows = () =>
     service.triggerWorkflows({
@@ -50,24 +76,8 @@ describe('WorkflowAppEventTriggerWorkspaceService', () => {
       }),
     };
 
-    const workspaceCacheService = {
-      getOrRecompute: jest.fn().mockResolvedValue({
-        workflowAutomatedTriggerMaps: {
-          byWorkflowId: {
-            'workflow-id': {
-              workflowId: 'workflow-id',
-              coreWorkflowVersionId: 'workflow-version-id',
-              applicationId: APPLICATION_ID,
-              type: AutomatedTriggerType.APP_EVENT,
-              settings: {
-                eventUniversalIdentifier: EVENT_UNIVERSAL_IDENTIFIER,
-              },
-            },
-          },
-        },
-        flatApplicationMaps: { byId: {} },
-      }),
-    };
+    getOrRecompute = jest.fn().mockResolvedValue(buildCacheMaps());
+    const workspaceCacheService = { getOrRecompute };
 
     const module = await Test.createTestingModule({
       providers: [
@@ -92,9 +102,36 @@ describe('WorkflowAppEventTriggerWorkspaceService', () => {
     await triggerWorkflows();
 
     expect(enqueueTriggerOrFailRun).toHaveBeenCalledTimes(1);
-    expect(enqueueTriggerOrFailRun.mock.calls[0][0].jobData.payload).toEqual(
-      OCCURRENCE,
+    expect(enqueueTriggerOrFailRun).toHaveBeenCalledWith(
+      expect.objectContaining({
+        jobData: expect.objectContaining({ payload: OCCURRENCE }),
+        jobOptions: expect.objectContaining({
+          id: 'appEvent.occurrence-id.workflow-id',
+        }),
+      }),
     );
+  });
+
+  it('should not start a workflow listening to another event', async () => {
+    getOrRecompute.mockResolvedValue(
+      buildCacheMaps({
+        eventUniversalIdentifier: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+      }),
+    );
+
+    await triggerWorkflows();
+
+    expect(enqueueTriggerOrFailRun).not.toHaveBeenCalled();
+  });
+
+  it('should not start a workflow whose application is still installing', async () => {
+    getOrRecompute.mockResolvedValue(
+      buildCacheMaps({ isInstallPending: true }),
+    );
+
+    await triggerWorkflows();
+
+    expect(enqueueTriggerOrFailRun).not.toHaveBeenCalled();
   });
 
   it('should let a retried emission through when the queue refused the run', async () => {

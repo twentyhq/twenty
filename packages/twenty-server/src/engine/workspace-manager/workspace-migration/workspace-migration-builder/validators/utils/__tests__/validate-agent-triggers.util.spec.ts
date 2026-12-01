@@ -132,6 +132,11 @@ describe('validateAgentTriggers', () => {
         ],
       }),
     ).toHaveLength(1);
+    expect(
+      validateAgentTriggers({
+        triggers: [{ ...appEventTrigger, settings: JSON.parse('{}') }],
+      }),
+    ).toHaveLength(1);
   });
 
   it('should reject an unknown trigger type', () => {

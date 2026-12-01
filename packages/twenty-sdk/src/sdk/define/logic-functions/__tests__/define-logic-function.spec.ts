@@ -92,7 +92,7 @@ describe('defineLogicFunction', () => {
     });
 
     expect(result.errors).toEqual([
-      'Event trigger eventUniversalIdentifier must be the universalIdentifier of an event the app declares',
+      'Event trigger eventUniversalIdentifier must be a valid UUID',
     ]);
   });
 
@@ -162,6 +162,7 @@ describe('defineLogicFunction', () => {
     });
 
     expect(result.success).toBe(false);
+    expect(result.errors).toContain('Event trigger settings must be an object');
   });
 
   it('should error on trigger settings of the wrong type', () => {

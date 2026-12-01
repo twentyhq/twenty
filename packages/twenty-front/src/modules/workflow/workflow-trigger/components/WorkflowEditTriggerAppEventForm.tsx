@@ -10,6 +10,7 @@ import { useAppEventsForWorkflowTrigger } from '@/workflow/workflow-trigger/hook
 import { buildAppEventWorkflowTrigger } from '@/workflow/workflow-trigger/utils/buildAppEventWorkflowTrigger';
 import { getAppEventSelectOptions } from '@/workflow/workflow-trigger/utils/getAppEventSelectOptions';
 import { useLingui } from '@lingui/react/macro';
+import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 import { TRIGGER_STEP_ID } from 'twenty-shared/workflow';
 
@@ -33,10 +34,31 @@ export const WorkflowEditTriggerAppEventForm = ({
   const { t } = useLingui();
   const appEvents = useAppEventsForWorkflowTrigger();
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
+  const { eventUniversalIdentifier } = trigger.settings;
 
-  const handleEventChange = (eventUniversalIdentifier: string) => {
+  const eventOptions = getAppEventSelectOptions({
+    appEvents,
+    currentWorkspace,
+  }).map(({ applicationId, ...option }) => ({
+    ...option,
+    LeftComponent: <AppMenuItemIcon applicationId={applicationId} />,
+  }));
+
+  // Keep a saved event visible while events load or after its app is removed
+  const selectedEventOptions =
+    isNonEmptyString(eventUniversalIdentifier) &&
+    !eventOptions.some((option) => option.value === eventUniversalIdentifier)
+      ? [
+          {
+            label: trigger.name ?? eventUniversalIdentifier,
+            value: eventUniversalIdentifier,
+          },
+        ]
+      : [];
+
+  const handleEventChange = (selectedEventUniversalIdentifier: string) => {
     const appEvent = appEvents.find(
-      (event) => event.universalIdentifier === eventUniversalIdentifier,
+      (event) => event.universalIdentifier === selectedEventUniversalIdentifier,
     );
 
     if (triggerOptions.readonly || !isDefined(appEvent)) {
@@ -57,15 +79,9 @@ export const WorkflowEditTriggerAppEventForm = ({
           label={t`Event`}
           fullWidth
           disabled={triggerOptions.readonly}
-          value={trigger.settings.eventUniversalIdentifier}
+          value={eventUniversalIdentifier}
           emptyOption={{ label: t`Select an event`, value: '' }}
-          options={getAppEventSelectOptions({
-            appEvents,
-            currentWorkspace,
-          }).map(({ applicationId, ...option }) => ({
-            ...option,
-            LeftComponent: <AppMenuItemIcon applicationId={applicationId} />,
-          }))}
+          options={[...eventOptions, ...selectedEventOptions]}
           onChange={handleEventChange}
           withSearchInput
           dropdownSideOffset={4}

@@ -6,6 +6,7 @@ import {
   type EventOccurrence,
   getEventPropertyValuesErrors,
 } from 'twenty-shared/application';
+import { isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
 import {
@@ -91,11 +92,20 @@ export class ApplicationEventEmitterService {
       occurrence,
     };
 
-    await this.appEventTriggerService.triggerLogicFunctions(listenerTarget);
-    await this.agentAppEventTriggerService.triggerAgents(listenerTarget);
-    await this.workflowAppEventTriggerWorkspaceService.triggerWorkflows(
-      listenerTarget,
-    );
+    // A receiver that refuses the occurrence must not keep it from the others
+    const [refusal] = (
+      await Promise.allSettled([
+        this.appEventTriggerService.triggerLogicFunctions(listenerTarget),
+        this.agentAppEventTriggerService.triggerAgents(listenerTarget),
+        this.workflowAppEventTriggerWorkspaceService.triggerWorkflows(
+          listenerTarget,
+        ),
+      ])
+    ).filter((result) => result.status === 'rejected');
+
+    if (isDefined(refusal)) {
+      throw refusal.reason;
+    }
 
     return { id: occurrence.id, occurredAt: occurrence.occurredAt };
   }
