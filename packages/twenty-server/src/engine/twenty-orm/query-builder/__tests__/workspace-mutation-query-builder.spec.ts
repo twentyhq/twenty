@@ -234,8 +234,11 @@ describe('WorkspaceMutationQueryBuilder', () => {
     expect(sql).toBe(
       `UPDATE "${SCHEMA_NAME}"."person" AS "person" ` +
         'SET "jobTitle" = "_recordValues"."jobTitle", "updatedAt" = CURRENT_TIMESTAMP ' +
-        `FROM (VALUES (COALESCE($1, (NULL::"${SCHEMA_NAME}"."person")."id"), COALESCE($2, (NULL::"${SCHEMA_NAME}"."person")."jobTitle")), ($3, $4)) AS "_recordValues" ("id", "jobTitle") ` +
-        'WHERE (("person"."id" IN ($5, $6))) AND "person"."id" = "_recordValues"."id" ' +
+        `FROM (SELECT "_recordValues".* FROM (VALUES (COALESCE($1, (NULL::"${SCHEMA_NAME}"."person")."id"), COALESCE($2, (NULL::"${SCHEMA_NAME}"."person")."jobTitle")), ($3, $4)) AS "_recordValues" ("id", "jobTitle") ` +
+        `JOIN "${SCHEMA_NAME}"."person" AS "person" ON "person"."id" = "_recordValues"."id" ` +
+        'WHERE ("person"."id" IN ($5, $6)) ' +
+        'ORDER BY "person"."id" FOR NO KEY UPDATE OF "person") AS "_recordValues" ' +
+        'WHERE "person"."id" = "_recordValues"."id" ' +
         'RETURNING "person"."id" AS "person_id"',
     );
     expect(values).toEqual(['id-1', 'Tech Lead', 'id-2', null, 'id-1', 'id-2']);

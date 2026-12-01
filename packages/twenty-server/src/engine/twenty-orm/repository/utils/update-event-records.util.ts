@@ -23,7 +23,7 @@ export const mergeReturnedUpdateTimestamp = ({
   updatedAt,
 }: {
   eventRecord: ObjectRecord;
-  updatedAt: unknown;
+  updatedAt?: string | Date | null;
 }): ObjectRecord =>
   isDefined(updatedAt) ? { ...eventRecord, updatedAt } : eventRecord;
 

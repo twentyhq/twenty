@@ -116,18 +116,35 @@ const buildWhereExpression = (state: MutationStatementState): string => {
     : liveRowPredicate;
 };
 
-const buildUpdateWhereExpression = (state: MutationStatementState): string => {
+const buildUpdateFromAndWhereClauses = (
+  state: MutationStatementState,
+): string => {
   const whereExpression = buildWhereExpression(state);
+  const whereClause =
+    whereExpression.length > 0 ? `WHERE ${whereExpression}` : '';
 
   if (!isDefined(state.recordValues)) {
-    return whereExpression;
+    return whereClause;
   }
 
-  const recordValuesJoinPredicate = `${quoteColumn(state.alias, 'id')} = ${quoteColumn(MUTATION_RECORD_VALUES_ALIAS, 'id')}`;
+  const targetId = quoteColumn(state.alias, 'id');
+  const recordValuesAlias = escapeIdentifier(MUTATION_RECORD_VALUES_ALIAS);
+  const matchById = `${targetId} = ${quoteColumn(MUTATION_RECORD_VALUES_ALIAS, 'id')}`;
 
-  return whereExpression.length > 0
-    ? `(${whereExpression}) AND ${recordValuesJoinPredicate}`
-    : recordValuesJoinPredicate;
+  // Overlapping batches must acquire target row locks in the same order.
+  return [
+    `FROM (SELECT ${recordValuesAlias}.*`,
+    buildRecordValuesSource({
+      tableShape: state.tableShape,
+      recordValues: state.recordValues,
+    }),
+    `JOIN ${buildTableReference(state)} ON ${matchById}`,
+    whereClause,
+    `ORDER BY ${targetId} FOR NO KEY UPDATE OF ${escapeIdentifier(state.alias)}) AS ${recordValuesAlias}`,
+    `WHERE ${matchById}`,
+  ]
+    .filter((part) => part.length > 0)
+    .join(' ');
 };
 
 export const buildMutationStatement = (
@@ -154,18 +171,10 @@ export const buildMutationStatement = (
     );
   }
 
-  const whereExpression = buildUpdateWhereExpression(state);
-
   return [
     `UPDATE ${buildTableReference(state)}`,
     buildSetClause(state),
-    isDefined(state.recordValues)
-      ? buildRecordValuesSource({
-          tableShape: state.tableShape,
-          recordValues: state.recordValues,
-        })
-      : '',
-    whereExpression.length > 0 ? `WHERE ${whereExpression}` : '',
+    buildUpdateFromAndWhereClauses(state),
     returningClause,
   ]
     .filter((part) => part.length > 0)

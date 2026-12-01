@@ -344,6 +344,7 @@ describe('WorkspaceRepository mutations', () => {
 
     it('should only write IDs returned by the permission-scoped lookup', async () => {
       const writableId = 'aabbccdd-eeff-4000-8000-0123456789ab';
+      const deniedId = 'aabbccdd-eeff-4000-8000-0123456789ac';
       const { repository, executedStatements } = buildRepository({
         shouldBypassPermissionChecks: false,
         shouldSkipEventEmission: true,
@@ -361,16 +362,17 @@ describe('WorkspaceRepository mutations', () => {
           criteria: writableId.toUpperCase(),
           partialEntity: { state: 'SENT' },
         },
-        { criteria: 'denied-id', partialEntity: { state: 'LOST' } },
+        { criteria: deniedId, partialEntity: { state: 'LOST' } },
       ]);
 
-      const update = executedStatements.find(
+      const updates = executedStatements.filter(
         (statement) => getStatementKind(statement) === 'UPDATE',
       );
 
       expect(result.generatedMaps).toEqual([{ id: writableId }]);
-      expect(update?.values).toContain('SENT');
-      expect(update?.values).not.toContain('LOST');
+      expect(updates.map(({ values }) => values)).toEqual([
+        ['SENT', [writableId]],
+      ]);
     });
 
     it('should emit each record its own update event from one statement', async () => {

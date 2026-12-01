@@ -1196,7 +1196,7 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
       });
 
       filesFieldFileIds = enriched.fileIds;
-      recordsToUpdate = enriched.entities as Partial<ObjectRecord>[];
+      recordsToUpdate = enriched.entities;
     }
 
     const records = recordsToUpdate.map((data, index) => {

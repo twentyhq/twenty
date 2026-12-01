@@ -48,7 +48,7 @@ const buildState = (
 });
 
 describe('buildMutationStatement', () => {
-  it('should join per-record values on id outside the guarded expression of an update', () => {
+  it('should lock only the matching writable records in ID order for a per-record update', () => {
     expect(
       buildMutationStatement(
         buildState({
@@ -66,8 +66,11 @@ describe('buildMutationStatement', () => {
       ),
     ).toBe(
       `UPDATE "${SCHEMA_NAME}"."person" AS "person" SET "jobTitle" = "_recordValues"."jobTitle" ` +
-        `FROM (VALUES (COALESCE(:recordId, (NULL::"${SCHEMA_NAME}"."person")."id"), COALESCE(:title, (NULL::"${SCHEMA_NAME}"."person")."jobTitle"))) AS "_recordValues" ("id", "jobTitle") ` +
-        'WHERE ((("person"."id" = :a) OR ("person"."id" = :b)) AND ("person"."ownerId" = :ownerId)) AND "person"."id" = "_recordValues"."id"',
+        `FROM (SELECT "_recordValues".* FROM (VALUES (COALESCE(:recordId, (NULL::"${SCHEMA_NAME}"."person")."id"), COALESCE(:title, (NULL::"${SCHEMA_NAME}"."person")."jobTitle"))) AS "_recordValues" ("id", "jobTitle") ` +
+        `JOIN "${SCHEMA_NAME}"."person" AS "person" ON "person"."id" = "_recordValues"."id" ` +
+        'WHERE (("person"."id" = :a) OR ("person"."id" = :b)) AND ("person"."ownerId" = :ownerId) ' +
+        'ORDER BY "person"."id" FOR NO KEY UPDATE OF "person") AS "_recordValues" ' +
+        'WHERE "person"."id" = "_recordValues"."id"',
     );
   });
 
