@@ -261,6 +261,7 @@ export class LocalChildProcessRunnerService {
     timeoutMs,
     maxOutputLength,
   }: RunChildOptions) {
+    const startTime = Date.now();
     const child = spawn(process.execPath, [...nodeFlags, runnerPath], {
       cwd: executionDirectory,
       env,
@@ -335,7 +336,7 @@ export class LocalChildProcessRunnerService {
       this.killChildProcess(child);
       await closed;
     }
-    return { ...result, stdout, stderr };
+    return { ...result, stdout, stderr, durationMs: Date.now() - startTime };
   }
 
   private killChildProcess(child: ChildProcess) {
