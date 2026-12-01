@@ -93,7 +93,7 @@ describe('useOptimisticWorkspaceUpdate', () => {
       accentColor: 'violet',
       uiScale: 'Large',
     });
-    expectSavedInputs([{ accentColor: 'red', uiScale: 'Normal' }]);
+    expectSavedInputs([{ accentColor: 'red' }]);
 
     await act(async () => {
       redSave.succeed();
@@ -109,7 +109,7 @@ describe('useOptimisticWorkspaceUpdate', () => {
       uiScale: 'Large',
     });
     expectSavedInputs([
-      { accentColor: 'red', uiScale: 'Normal' },
+      { accentColor: 'red' },
       { accentColor: 'violet', uiScale: 'Large' },
     ]);
     expect(mockEnqueueToast).not.toHaveBeenCalled();
@@ -157,7 +157,7 @@ describe('useOptimisticWorkspaceUpdate', () => {
     });
 
     expect(store.get(currentWorkspaceState.atom)?.accentColor).toBe('blue');
-    expectSavedInputs([{ accentColor: 'red', uiScale: 'Normal' }]);
+    expectSavedInputs([{ accentColor: 'red' }]);
     expect(mockEnqueueToast).toHaveBeenCalledTimes(1);
   });
 });

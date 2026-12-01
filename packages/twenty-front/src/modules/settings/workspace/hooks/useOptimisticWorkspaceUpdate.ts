@@ -60,7 +60,7 @@ export const useOptimisticWorkspaceUpdate = () => {
 
     await saveAppearance({
       appearance: pendingAppearance,
-      lastSavedAppearance: appearance,
+      lastSavedAppearance: { ...lastSavedAppearance, ...appearance },
     });
   };
 
@@ -75,10 +75,7 @@ export const useOptimisticWorkspaceUpdate = () => {
         : undefined,
     };
     const pendingAppearance = store.get(pendingWorkspaceAppearanceState.atom);
-    const appearance = {
-      ...(pendingAppearance ?? storedAppearance),
-      ...update,
-    };
+    const appearance = { ...pendingAppearance, ...update };
 
     store.set(pendingWorkspaceAppearanceState.atom, appearance);
     setStoredAppearance(appearance);
