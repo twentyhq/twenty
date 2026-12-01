@@ -74,6 +74,7 @@ import {
   LogicFunctionExceptionCode,
 } from 'src/engine/metadata-modules/logic-function/logic-function.exception';
 import { FlatLogicFunction } from 'src/engine/metadata-modules/logic-function/types/flat-logic-function.type';
+import { isLogicFunctionReadyForPrebuiltInstall } from 'src/engine/metadata-modules/logic-function/utils/is-logic-function-ready-for-prebuilt-install.util';
 import { SubscriptionChannel } from 'src/engine/subscriptions/enums/subscription-channel.enum';
 import { SubscriptionService } from 'src/engine/subscriptions/subscription.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -375,7 +376,11 @@ export class LogicFunctionExecutorService {
     const effectiveExecutionMode =
       executionMode ?? flatLogicFunction.executionMode;
 
-    if (effectiveExecutionMode === LogicFunctionExecutionMode.PREBUILT) {
+    // Also before a live run, so a prebuilt function's executor code is only ever written by its bundle install.
+    if (
+      effectiveExecutionMode === LogicFunctionExecutionMode.PREBUILT ||
+      isLogicFunctionReadyForPrebuiltInstall(flatLogicFunction)
+    ) {
       await this.logicFunctionPrebuiltInstallService.ensurePrebuiltBundleInstalled(
         {
           flatLogicFunction,

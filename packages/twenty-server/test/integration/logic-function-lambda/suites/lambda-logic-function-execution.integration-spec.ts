@@ -513,6 +513,35 @@ describe('Logic functions on the Lambda driver (integration)', () => {
       },
       LAMBDA_TEST_TIMEOUT_MS,
     );
+
+    it(
+      'reinstalls the bundle before running a PREBUILT function on demand',
+      async () => {
+        const logicFunctionId =
+          await createPrebuiltLogicFunctionWithStaleExecutor();
+
+        expect(await runLogicFunction(logicFunctionId)).toMatchObject({
+          status: LogicFunctionExecutionStatus.SUCCESS,
+        });
+
+        const { checksum } = await getCoreRepository<LogicFunctionEntity>(
+          LogicFunctionEntity,
+        ).findOneByOrFail({ id: logicFunctionId });
+        const lambda = await getLambda(logicFunctionId);
+
+        expect(lambda.Configuration?.Description).toBe(
+          await getCurrentExecutorDescription(),
+        );
+        expect(lambda.Tags?.[LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG]).toBe(
+          checksum,
+        );
+        expect(await runStoredMode(logicFunctionId)).toMatchObject({
+          status: LogicFunctionExecutionStatus.SUCCESS,
+          data: { message: 'Hello, input: run and 1' },
+        });
+      },
+      LAMBDA_TEST_TIMEOUT_MS,
+    );
   });
 
   it(
