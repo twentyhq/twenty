@@ -100,12 +100,12 @@ export const keepFormulaSqlValueInRange = ({
 // Just past the largest magnitude kept, so a clamped value is told apart from a legitimate one
 const OUT_OF_RANGE_NUMBER_SQL = '1.0000001e300';
 
-// numeric holds magnitudes double precision cannot, and casting one raises: NULL past 1e300, 0 under 1e-300.
+// numeric holds magnitudes double precision cannot, and casting one raises: NULL past 1e300, 0 under 1e-320.
 // Written without CASE so the number, which may be a subquery over related records, is evaluated once.
 export const toDoublePrecision = (numberSql: string): string => {
   const clampedSql = `LEAST(GREATEST((${numberSql})::numeric, -${OUT_OF_RANGE_NUMBER_SQL}), ${OUT_OF_RANGE_NUMBER_SQL})`;
 
-  return `NULLIF(NULLIF(trim_scale(round(${clampedSql}, 300)), ${OUT_OF_RANGE_NUMBER_SQL}), -${OUT_OF_RANGE_NUMBER_SQL})::double precision`;
+  return `NULLIF(NULLIF(trim_scale(round(${clampedSql}, 320)), ${OUT_OF_RANGE_NUMBER_SQL}), -${OUT_OF_RANGE_NUMBER_SQL})::double precision`;
 };
 
 const isDateValue = ({ type }: Pick<FormulaSqlValue, 'type'>): boolean =>
