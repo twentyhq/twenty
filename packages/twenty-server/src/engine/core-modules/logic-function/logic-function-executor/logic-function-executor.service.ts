@@ -239,7 +239,7 @@ export class LogicFunctionExecutorService {
 
       await this.logicFunctionDriverFactory
         .getCurrentDriver()
-        .warmUp({ flatLogicFunction, env: envVariables });
+        .warmUp({ flatLogicFunction, flatApplication, env: envVariables });
     } catch (error) {
       this.logger.warn(
         `Failed to warm up logic function ${logicFunctionId} in workspace ${workspaceId}: ` +

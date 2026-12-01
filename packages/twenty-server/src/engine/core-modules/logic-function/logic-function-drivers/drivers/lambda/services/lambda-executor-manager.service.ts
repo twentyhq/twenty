@@ -187,11 +187,6 @@ export class LambdaExecutorManagerService {
     };
   }
 
-  async installPrebuiltBundle(context: ExecutorBuildContext): Promise<void> {
-    await this.buildExecutor(context);
-    await this.ensurePrebuiltBundleInstalled(context);
-  }
-
   async ensurePrebuiltBundleInstalled(
     context: ExecutorBuildContext,
   ): Promise<void> {

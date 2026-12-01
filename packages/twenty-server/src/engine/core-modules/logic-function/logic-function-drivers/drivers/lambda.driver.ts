@@ -30,7 +30,6 @@ import {
   type LogicFunctionDriver,
   type LogicFunctionExecuteParams,
   type LogicFunctionExecuteResult,
-  type LogicFunctionInstallPrebuiltBundleParams,
   type LogicFunctionTranspileParams,
   type LogicFunctionTranspileResult,
   type LogicFunctionWarmUpParams,
@@ -141,16 +140,13 @@ export class LambdaDriver implements LogicFunctionDriver {
     });
   }
 
-  async installPrebuiltBundle(
-    params: LogicFunctionInstallPrebuiltBundleParams,
-  ): Promise<void> {
-    await this.executorManager.installPrebuiltBundle(params);
-  }
-
   async warmUp({
     flatLogicFunction,
+    flatApplication,
     env,
   }: LogicFunctionWarmUpParams): Promise<void> {
+    await this.prepareExecutor({ flatLogicFunction, flatApplication });
+
     // No handlerName: an executor deployed before warm-up support then throws instead of running the handler.
     const warmUpPayload: LambdaDriverWarmUpPayload = {
       isWarmUp: true,
@@ -202,22 +198,7 @@ export class LambdaDriver implements LogicFunctionDriver {
     try {
       const buildStart = Date.now();
 
-      await this.executorManager.buildExecutor({
-        flatLogicFunction,
-        flatApplication,
-      });
-
-      if (executionMode === LogicFunctionExecutionMode.PREBUILT) {
-        await this.executorManager
-          .ensurePrebuiltBundleInstalled({ flatLogicFunction, flatApplication })
-          .catch((error) => {
-            throw toPrebuiltBundleInstallException({
-              error,
-              flatLogicFunction,
-            });
-          });
-      }
-
+      await this.prepareExecutor({ flatLogicFunction, flatApplication });
       buildExecutorMs = Date.now() - buildStart;
 
       currentPhase = LambdaExecutionPhase.FETCH_CODE;
@@ -362,6 +343,26 @@ export class LambdaDriver implements LogicFunctionDriver {
         `Lambda invocation failed for function '${flatLogicFunction.id}' during ${currentPhase}: ${error instanceof Error ? error.message : 'Unknown error'}`,
         LogicFunctionExceptionCode.LOGIC_FUNCTION_PLATFORM_EXECUTION_ERROR,
       );
+    }
+  }
+
+  private async prepareExecutor({
+    flatLogicFunction,
+    flatApplication,
+  }: Pick<LogicFunctionWarmUpParams, 'flatLogicFunction' | 'flatApplication'>) {
+    await this.executorManager.buildExecutor({
+      flatLogicFunction,
+      flatApplication,
+    });
+
+    if (
+      flatLogicFunction.executionMode === LogicFunctionExecutionMode.PREBUILT
+    ) {
+      await this.executorManager
+        .ensurePrebuiltBundleInstalled({ flatLogicFunction, flatApplication })
+        .catch((error) => {
+          throw toPrebuiltBundleInstallException({ error, flatLogicFunction });
+        });
     }
   }
 

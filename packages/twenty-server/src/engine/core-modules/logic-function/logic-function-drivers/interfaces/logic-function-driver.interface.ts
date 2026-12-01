@@ -37,16 +37,9 @@ export type LogicFunctionExecuteParams = {
   timeoutMs?: number;
 };
 
-export type LogicFunctionInstallPrebuiltBundleParams = {
+export type LogicFunctionWarmUpParams = {
   flatLogicFunction: ExecutableFlatLogicFunction;
   flatApplication: FlatApplication;
-};
-
-export type LogicFunctionWarmUpParams = {
-  flatLogicFunction: Pick<
-    ExecutableFlatLogicFunction,
-    'id' | 'executorNamePrefix'
-  >;
   env?: Record<string, string>;
 };
 
@@ -81,9 +74,6 @@ export interface LogicFunctionDriver {
   buildDependencies(
     params: BrowserDependenciesBuildParams,
   ): Promise<BrowserDependenciesBuildResult>;
-  installPrebuiltBundle(
-    params: LogicFunctionInstallPrebuiltBundleParams,
-  ): Promise<void>;
   warmUp(params: LogicFunctionWarmUpParams): Promise<void>;
   executeHttpRequest(request: HttpEgressRequest): Promise<HttpEgressResponse>;
 }

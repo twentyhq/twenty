@@ -18,9 +18,9 @@ import {
   type LogicFunctionDriver,
   type LogicFunctionExecuteParams,
   type LogicFunctionExecuteResult,
-  type LogicFunctionInstallPrebuiltBundleParams,
   type LogicFunctionTranspileParams,
   type LogicFunctionTranspileResult,
+  type LogicFunctionWarmUpParams,
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/interfaces/logic-function-driver.interface';
 import {
   type BrowserTranspileParams,
@@ -214,13 +214,32 @@ export class LocalDriver implements LogicFunctionDriver {
 
   async deleteApplicationResources(): Promise<void> {}
 
-  async installPrebuiltBundle(
-    params: LogicFunctionInstallPrebuiltBundleParams,
-  ): Promise<void> {
-    await this.prebuiltBundle.installPrebuiltBundle(params);
+  async warmUp({
+    flatLogicFunction,
+    flatApplication,
+  }: LogicFunctionWarmUpParams): Promise<void> {
+    await this.ensurePrebuiltBundleInstalled({
+      flatLogicFunction,
+      flatApplication,
+    });
   }
 
-  async warmUp(): Promise<void> {}
+  private async ensurePrebuiltBundleInstalled({
+    flatLogicFunction,
+    flatApplication,
+  }: Pick<LogicFunctionWarmUpParams, 'flatLogicFunction' | 'flatApplication'>) {
+    if (
+      flatLogicFunction.executionMode !== LogicFunctionExecutionMode.PREBUILT
+    ) {
+      return;
+    }
+
+    await this.prebuiltBundle
+      .installPrebuiltBundle({ flatLogicFunction, flatApplication })
+      .catch((error) => {
+        throw toPrebuiltBundleInstallException({ error, flatLogicFunction });
+      });
+  }
 
   async execute({
     flatLogicFunction,
@@ -242,13 +261,10 @@ export class LocalDriver implements LogicFunctionDriver {
       );
     }
 
-    if (executionMode === LogicFunctionExecutionMode.PREBUILT) {
-      await this.prebuiltBundle
-        .installPrebuiltBundle({ flatLogicFunction, flatApplication })
-        .catch((error) => {
-          throw toPrebuiltBundleInstallException({ error, flatLogicFunction });
-        });
-    }
+    await this.ensurePrebuiltBundleInstalled({
+      flatLogicFunction,
+      flatApplication,
+    });
 
     await this.layerManager.ensureDepsLayer(flatApplication);
     await this.layerManager.ensureSdkLayer(flatApplication);

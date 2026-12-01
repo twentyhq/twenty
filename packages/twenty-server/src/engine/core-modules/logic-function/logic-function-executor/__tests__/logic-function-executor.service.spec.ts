@@ -268,6 +268,7 @@ describe('LogicFunctionExecutorService.warmUp', () => {
 
     expect(driverWarmUp).toHaveBeenCalledWith({
       flatLogicFunction,
+      flatApplication: FLAT_APPLICATION,
       env: expect.objectContaining({
         MY_VARIABLE: 'value',
         APPLICATION_ID: FLAT_APPLICATION.id,
