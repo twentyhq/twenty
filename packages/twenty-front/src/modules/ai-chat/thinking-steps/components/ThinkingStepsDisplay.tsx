@@ -19,6 +19,7 @@ import { type RenderAiChatAuthorHeader } from '@/ai-chat/thinking-steps/types/Re
 import { type ThinkingStepPart } from '@/ai-chat/thinking-steps/types/ThinkingStepPart';
 import { isThinkingStepPartActive } from '@/ai-chat/thinking-steps/utils/isThinkingStepPartActive';
 import { useAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyState';
+import { EASE_OUT } from '@/ui/theme/constants/EaseOut';
 import { formatRoundedDuration } from '~/utils/format/formatRoundedDuration';
 
 const SUMMARY_LABEL_KEY = 'summary';
@@ -112,21 +113,26 @@ export const ThinkingStepsDisplay = ({
   const hasAuthorHeader = isDefined(renderAuthorHeader);
   const isSummaryInHeader = hasAuthorHeader && !hasOtherThinkingGroups;
 
+  const textOffset = shouldReduceMotion ? 0 : isExpanded ? 3 : -3;
+
   const renderTimestamp = (timestamp?: ReactNode) => (
     <StyledTimeSlot>
       <AnimatePresence initial={false} mode="popLayout">
         {(isExpanded || isDefined(timestamp)) && (
           <motion.span
             key={isExpanded ? 'duration' : 'timestamp'}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: shouldReduceMotion ? 0 : 0.1 }}
+            initial={{ opacity: 0, y: textOffset }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: textOffset }}
+            transition={{
+              duration: shouldReduceMotion ? 0 : 0.1,
+              ease: EASE_OUT,
+            }}
             data-thinking-duration={isExpanded || undefined}
             data-hover-card-ignore={isExpanded || undefined}
           >
             {isExpanded ? (
-              <Text render={<span />} size="sm" color="secondary">
+              <Text render={<span />} size="sm" color="tertiary">
                 {durationLabel}
               </Text>
             ) : (

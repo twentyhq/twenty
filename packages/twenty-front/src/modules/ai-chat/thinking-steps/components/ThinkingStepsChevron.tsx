@@ -15,6 +15,10 @@ const StyledChevronContainer = styled.span`
       ease-in-out;
   width: 16px;
 
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+
   &[data-is-shown-on-hover] {
     color: ${themeCssVariables.font.color.light};
     opacity: 0;
