@@ -1,3 +1,4 @@
+import { Temporal } from 'temporal-polyfill';
 import { RecordFilterOperand } from 'twenty-shared/types';
 
 import { convertDateTimeFilterValue } from '@/object-record/object-filter-dropdown/utils/convertDateTimeFilterValue';
@@ -23,14 +24,19 @@ describe('convertDateTimeFilterValue', () => {
     ).toBe('2026-12-01');
   });
 
-  it('turns a day into an instant on that day for other operands', () => {
+  it('turns a day into an instant on that day in the time zone for other operands', () => {
     const value = convertDateTimeFilterValue({
       value: '2026-12-01',
       targetOperand: RecordFilterOperand.IS_AFTER,
       timeZone: 'Europe/Paris',
     });
 
-    expect(value).toMatch(/^2026-1[12]-\d{2}T.*Z$/);
+    expect(
+      Temporal.Instant.from(value ?? '')
+        .toZonedDateTimeISO('Europe/Paris')
+        .toPlainDate()
+        .toString(),
+    ).toBe('2026-12-01');
   });
 
   it('keeps an instant for other operands', () => {
