@@ -24,9 +24,11 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { NON_PERSISTED_EXECUTOR_NAME_PREFIXES } from 'src/engine/core-modules/logic-function/logic-function-drivers/constants/non-persisted-executor-name-prefixes';
 import { LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
+import { LAMBDA_EXECUTOR_DESCRIPTION_PREFIX } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-executor-description-prefix.constant';
 import { getLambdaExecutorFunctionName } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-executor-function-name.util';
 import { type LogicFunctionExecutorService } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
 import { getWorkflowCodeStepLogicFunctionId } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/get-workflow-code-step-logic-function-id.util';
+import { getExecutorChecksum } from 'src/engine/core-modules/logic-function/logic-function-drivers/utils/get-executor-checksum';
 import { type SdkClientGenerationService } from 'src/engine/core-modules/sdk-client/sdk-client-generation.service';
 import { LogicFunctionExecutionStatus } from 'src/engine/metadata-modules/logic-function/dtos/logic-function-execution-result.dto';
 import {
@@ -430,6 +432,88 @@ describe('Logic functions on the Lambda driver (integration)', () => {
     },
     LAMBDA_TEST_TIMEOUT_MS,
   );
+
+  describe('on a Lambda holding a prebuilt bundle with a stale executor', () => {
+    const setExecutionMode = async (
+      logicFunctionId: string,
+      executionMode: LogicFunctionExecutionMode,
+    ) => {
+      await getCoreRepository<LogicFunctionEntity>(LogicFunctionEntity).update(
+        { id: logicFunctionId },
+        { executionMode },
+      );
+      await getAppProviderByClassName<WorkspaceCacheService>(
+        'WorkspaceCacheService',
+      ).invalidateAndRecompute(SEED_APPLE_WORKSPACE_ID, [
+        'flatLogicFunctionMaps',
+      ]);
+    };
+
+    const runStoredMode = (logicFunctionId: string) =>
+      getAppProviderByClassName<LogicFunctionExecutorService>(
+        'LogicFunctionExecutorService',
+      ).execute({
+        logicFunctionId,
+        workspaceId: SEED_APPLE_WORKSPACE_ID,
+        payload: { a: 'run', b: 1 },
+      });
+
+    const createPrebuiltLogicFunctionWithStaleExecutor = async () => {
+      const { lambdaClient } = flociLambdaDriver;
+      const logicFunctionId = await createLogicFunction();
+
+      await setExecutionMode(
+        logicFunctionId,
+        LogicFunctionExecutionMode.PREBUILT,
+      );
+      await runStoredMode(logicFunctionId);
+      await lambdaClient.updateFunctionConfiguration({
+        FunctionName: logicFunctionId,
+        Description: `${LAMBDA_EXECUTOR_DESCRIPTION_PREFIX}stale`,
+      });
+      await waitUntilFunctionUpdatedV2(
+        { client: lambdaClient, maxWaitTime: 60 },
+        { FunctionName: logicFunctionId },
+      );
+      await clearCachedLambdaFunctions();
+
+      return logicFunctionId;
+    };
+
+    const getLambda = (logicFunctionId: string) =>
+      flociLambdaDriver.lambdaClient.getFunction({
+        FunctionName: logicFunctionId,
+      });
+
+    const getCurrentExecutorDescription = async () =>
+      `${LAMBDA_EXECUTOR_DESCRIPTION_PREFIX}${await getExecutorChecksum()}`;
+
+    it(
+      'redeploys the executor before running a function switched to LIVE',
+      async () => {
+        const logicFunctionId =
+          await createPrebuiltLogicFunctionWithStaleExecutor();
+
+        await setExecutionMode(
+          logicFunctionId,
+          LogicFunctionExecutionMode.LIVE,
+        );
+
+        expect(await runStoredMode(logicFunctionId)).toMatchObject({
+          status: LogicFunctionExecutionStatus.SUCCESS,
+          data: { message: 'Hello, input: run and 1' },
+        });
+
+        const lambda = await getLambda(logicFunctionId);
+
+        expect(lambda.Configuration?.Description).toBe(
+          await getCurrentExecutorDescription(),
+        );
+        expect(lambda.Tags?.[LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG]).toBe('');
+      },
+      LAMBDA_TEST_TIMEOUT_MS,
+    );
+  });
 
   it(
     'deletes its Lambda when the logic function is deleted',

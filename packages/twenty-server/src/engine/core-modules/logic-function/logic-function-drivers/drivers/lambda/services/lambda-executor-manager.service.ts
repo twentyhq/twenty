@@ -36,7 +36,10 @@ import {
   PREBUILT_INSTALL_LOCK_TTL_MS,
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
 import { LAMBDA_EXECUTOR_DESCRIPTION_PREFIX } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-executor-description-prefix.constant';
-import { LOGIC_FUNCTION_RUNTIME } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
+import {
+  LogicFunctionExecutionMode,
+  LOGIC_FUNCTION_RUNTIME,
+} from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import { type LambdaDriverOptions } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/lambda-driver.type';
 import { type LambdaExecutorReference } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/lambda-executor-reference.type';
 import { type LambdaAwsClientService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-aws-client.service';
@@ -55,9 +58,13 @@ import {
 import { type ExecutableFlatLogicFunction } from 'src/engine/core-modules/logic-function/logic-function-drivers/types/executable-flat-logic-function.type';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
-type ExecutorBuildContext = {
+type ExecutorContext = {
   flatLogicFunction: ExecutableFlatLogicFunction;
   flatApplication: FlatApplication;
+};
+
+type ExecutorBuildContext = ExecutorContext & {
+  executionMode: LogicFunctionExecutionMode;
 };
 
 export class LambdaExecutorManagerService {
@@ -189,7 +196,7 @@ export class LambdaExecutorManagerService {
     };
   }
 
-  async installPrebuiltBundle(context: ExecutorBuildContext): Promise<void> {
+  async installPrebuiltBundle(context: ExecutorContext): Promise<void> {
     const { flatLogicFunction, flatApplication } = context;
 
     if (!isNonEmptyString(flatLogicFunction.checksum)) {
@@ -202,7 +209,10 @@ export class LambdaExecutorManagerService {
     const checksum = flatLogicFunction.checksum;
     const functionName = getLambdaExecutorFunctionName(flatLogicFunction);
 
-    await this.buildExecutor(context);
+    await this.buildExecutor({
+      ...context,
+      executionMode: LogicFunctionExecutionMode.PREBUILT,
+    });
 
     await this.cacheLockService.withLock(
       async () => {
@@ -302,7 +312,12 @@ export class LambdaExecutorManagerService {
       return null;
     }
 
-    return lambdaExecutor.Tags?.[LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG] ?? null;
+    const installedBundleChecksum =
+      lambdaExecutor.Tags?.[LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG];
+
+    return isNonEmptyString(installedBundleChecksum)
+      ? installedBundleChecksum
+      : null;
   }
 
   private async buildExecutorDescription(): Promise<string> {
@@ -321,16 +336,34 @@ export class LambdaExecutorManagerService {
   private hasPrebuiltBundle(
     lambdaExecutor: Pick<GetFunctionCommandOutput, 'Tags'>,
   ) {
-    return isDefined(
+    return isNonEmptyString(
       lambdaExecutor.Tags?.[LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG],
     );
+  }
+
+  private async isExecutorCodeStale({
+    lambdaExecutor,
+    executionMode,
+  }: {
+    lambdaExecutor: Pick<GetFunctionCommandOutput, 'Configuration' | 'Tags'>;
+    executionMode: LogicFunctionExecutionMode;
+  }): Promise<boolean> {
+    // A prebuilt run reinstalls its bundle with the current executor first.
+    if (
+      executionMode === LogicFunctionExecutionMode.PREBUILT &&
+      this.hasPrebuiltBundle(lambdaExecutor)
+    ) {
+      return false;
+    }
+
+    return !(await this.isExecutorCodeCurrent(lambdaExecutor));
   }
 
   private async checkBuildStatus(context: ExecutorBuildContext): Promise<{
     canSkip: boolean;
     lambdaExecutor: GetFunctionCommandOutput | undefined;
   }> {
-    const { flatApplication } = context;
+    const { flatApplication, executionMode } = context;
     const lambdaExecutor = await this.getLambdaExecutor(
       context.flatLogicFunction,
     );
@@ -339,13 +372,11 @@ export class LambdaExecutorManagerService {
     const isOnCurrentRuntime =
       lambdaExecutor?.Configuration?.Runtime === LOGIC_FUNCTION_RUNTIME;
 
-    // A prebuilt function gets the current executor with its next bundle install.
     const canSkip =
       isDefined(lambdaExecutor) &&
       isActive &&
       isOnCurrentRuntime &&
-      (this.hasPrebuiltBundle(lambdaExecutor) ||
-        (await this.isExecutorCodeCurrent(lambdaExecutor))) &&
+      !(await this.isExecutorCodeStale({ lambdaExecutor, executionMode })) &&
       !flatApplication.isSdkLayerStale &&
       (await this.layerManager.hasExpectedLayers({
         lambdaExecutor,
@@ -358,6 +389,7 @@ export class LambdaExecutorManagerService {
   private async ensureExecutor({
     flatLogicFunction,
     flatApplication,
+    executionMode,
     lambdaExecutor,
   }: ExecutorBuildContext & {
     lambdaExecutor: GetFunctionCommandOutput | undefined;
@@ -423,11 +455,17 @@ export class LambdaExecutorManagerService {
       return;
     }
 
-    const shouldRedeployExecutorCode =
-      !this.hasPrebuiltBundle(lambdaExecutor) &&
-      !(await this.isExecutorCodeCurrent(lambdaExecutor));
+    const shouldRedeployExecutorCode = await this.isExecutorCodeStale({
+      lambdaExecutor,
+      executionMode,
+    });
+    const functionArn = lambdaExecutor.Configuration?.FunctionArn;
 
     if (shouldRedeployExecutorCode) {
+      if (this.hasPrebuiltBundle(lambdaExecutor)) {
+        await this.clearPrebuiltBundleChecksum(functionArn);
+      }
+
       await this.updateExecutorCode(functionName);
       await this.awsClient.waitFunctionUpdated(functionName);
     }
@@ -442,8 +480,6 @@ export class LambdaExecutorManagerService {
     });
     await this.awsClient.waitFunctionUpdated(functionName);
 
-    const functionArn = lambdaExecutor.Configuration?.FunctionArn;
-
     if (isDefined(sdkClientCoreChecksum) && isNonEmptyString(functionArn)) {
       const lambdaClient = await this.awsClient.getLambdaClient();
 
@@ -454,6 +490,20 @@ export class LambdaExecutorManagerService {
         }),
       );
     }
+  }
+
+  // Emptied rather than untagged: the server role has lambda:TagResource but not lambda:UntagResource.
+  private async clearPrebuiltBundleChecksum(
+    functionArn: string | undefined,
+  ): Promise<void> {
+    const lambdaClient = await this.awsClient.getLambdaClient();
+
+    await lambdaClient.send(
+      new TagResourceCommand({
+        Resource: functionArn,
+        Tags: { [LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG]: '' },
+      }),
+    );
   }
 
   private async updateExecutorCode(functionName: string): Promise<void> {

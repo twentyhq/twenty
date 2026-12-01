@@ -211,6 +211,7 @@ export class LambdaDriver implements LogicFunctionDriver {
       await this.executorManager.buildExecutor({
         flatLogicFunction,
         flatApplication,
+        executionMode,
       });
       buildExecutorMs = Date.now() - buildStart;
 
