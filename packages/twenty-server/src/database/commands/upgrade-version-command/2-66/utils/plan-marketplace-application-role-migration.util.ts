@@ -40,6 +40,7 @@ export type MarketplaceApplicationRoleMigrationPlan = {
 
 export type MarketplaceApplicationRoleMigrationSummary = {
   rolesCloned: number;
+  channelAccessesCopied: number;
   membersMoved: number;
   apiKeysMoved: number;
   webhooksMoved: number;
@@ -276,6 +277,7 @@ export const buildMarketplaceApplicationRoleOperations = ({
   const applicationOperations: OperationsByMetadataName = {};
   const summary: MarketplaceApplicationRoleMigrationSummary = {
     rolesCloned: 0,
+    channelAccessesCopied: 0,
     membersMoved: 0,
     apiKeysMoved: 0,
     webhooksMoved: 0,
@@ -331,6 +333,12 @@ export const buildMarketplaceApplicationRoleOperations = ({
           'rowLevelPermissionPredicate',
           { toCreate: clone.rowLevelPermissionPredicates },
         );
+        addOperations(
+          workspaceCustomApplicationOperations,
+          'agentChatChannelRole',
+          { toCreate: clone.agentChatChannelRoles },
+        );
+        summary.channelAccessesCopied += clone.agentChatChannelRoles.length;
       }
 
       addOperations(workspaceCustomApplicationOperations, 'roleTarget', {

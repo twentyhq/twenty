@@ -197,6 +197,10 @@ describe('buildMarketplaceApplicationRoleOperations', () => {
       workspaceCustomApplicationOperations.rowLevelPermissionRule
         ?.flatEntityToCreate,
     ).toHaveLength(2);
+    expect(
+      workspaceCustomApplicationOperations.agentChatChannelRole
+        ?.flatEntityToCreate,
+    ).toHaveLength(1);
 
     expect(applicationOperations.role?.flatEntityToUpdate).toEqual([
       expect.objectContaining({
@@ -210,6 +214,7 @@ describe('buildMarketplaceApplicationRoleOperations', () => {
 
     expect(summary).toEqual({
       rolesCloned: 1,
+      channelAccessesCopied: 1,
       membersMoved: 1,
       apiKeysMoved: 1,
       webhooksMoved: 1,

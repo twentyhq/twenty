@@ -21,6 +21,10 @@ import {
   deleteWebhook,
 } from 'test/integration/metadata/suites/utils/webhook-test.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
+import {
+  CREATE_CHANNEL,
+  DELETE_CHANNEL,
+} from 'test/integration/graphql/suites/chat-channel/utils/chat-channel-test.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { type Manifest } from 'twenty-shared/application';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
@@ -34,6 +38,7 @@ import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev
 import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
 import { TWENTY_STANDARD_APPLICATION } from 'src/engine/workspace-manager/twenty-standard-application/constants/twenty-standard-applications';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 
 jest.setTimeout(240000);
 
@@ -44,6 +49,8 @@ const AGENT_ROLE_UNIVERSAL_IDENTIFIER = uuidv4();
 const STANDALONE_ROLE_UNIVERSAL_IDENTIFIER = uuidv4();
 const AGENT_UNIVERSAL_IDENTIFIER = uuidv4();
 const COMPANY = STANDARD_OBJECTS.company;
+const WORKSPACE_SCHEMA = getWorkspaceSchemaName(WORKSPACE_ID);
+const RECORD_SHARE_SOURCE_ID = uuidv4();
 
 const ROLE_CACHE_KEYS = [
   'flatRoleMaps',
@@ -232,6 +239,23 @@ const findRuleGrants = (roleId: string) =>
     [roleId],
   );
 
+const findChannelRoleIds = async (channelId: string) =>
+  (
+    await query<{ roleId: string }>(
+      `SELECT "roleId" FROM core."inboxChannelRole" WHERE "channelId" = $1 ORDER BY "roleId"`,
+      [channelId],
+    )
+  ).map(({ roleId }) => roleId);
+
+const findSharePrincipalIds = async () =>
+  (
+    await query<{ principalId: string }>(
+      `SELECT "principalId" FROM ${WORKSPACE_SCHEMA}."recordShare"
+       WHERE "sourceId" = $1 AND "deletedAt" IS NULL ORDER BY "principalId"`,
+      [RECORD_SHARE_SOURCE_ID],
+    )
+  ).map(({ principalId }) => principalId);
+
 const findWorkspaceDefaultRoleId = async () => {
   const [workspace] = await query<{ defaultRoleId: string }>(
     `SELECT "defaultRoleId" FROM core."workspace" WHERE id = $1`,
@@ -291,6 +315,7 @@ describe('2-66 workspace commands - marketplace application roles (integration)'
   >;
   let apiKeyIds: string[] = [];
   const webhookIds: string[] = [];
+  let channelId: string;
   let computedPermissionsBefore: Record<string, unknown>;
   let restrictionSnapshotsBefore: Record<string, unknown>;
 
@@ -426,6 +451,34 @@ describe('2-66 workspace commands - marketplace application roles (integration)'
       webhookIds.push(response.body.data.createWebhook.id);
     }
 
+    const channelResponse = await makeMetadataApiRequest({
+      query: CREATE_CHANNEL,
+      variables: {
+        input: {
+          name: `Role backfill ${randomUUID()}`,
+          roleIds: [roleIds.requested],
+        },
+      },
+    });
+
+    expect(channelResponse.body.errors).toBeUndefined();
+    channelId = channelResponse.body.data.createAgentChatChannel.id;
+
+    const [company] = await query<{ id: string }>(
+      `SELECT id FROM ${WORKSPACE_SCHEMA}."company" WHERE "deletedAt" IS NULL LIMIT 1`,
+    );
+
+    await query(
+      `INSERT INTO ${WORKSPACE_SCHEMA}."recordShare" ("objectMetadataId", "recordId", "principalId", "principalType", "accessLevel", "rowCause", "sourceId")
+       VALUES ($1, $2, $3, 'ROLE', 'READ', 'MANUAL', $4)`,
+      [
+        await findMetadataId('objectMetadata', COMPANY.universalIdentifier),
+        company.id,
+        roleIds.requested,
+        RECORD_SHARE_SOURCE_ID,
+      ],
+    );
+
     await query(
       `UPDATE core."workspace" SET "defaultRoleId" = $1 WHERE id = $2`,
       [roleIds.requested, WORKSPACE_ID],
@@ -462,6 +515,15 @@ describe('2-66 workspace commands - marketplace application roles (integration)'
     for (const webhookId of webhookIds) {
       await deleteWebhook({ id: webhookId });
     }
+
+    await makeMetadataApiRequest({
+      query: DELETE_CHANNEL,
+      variables: { channelId },
+    });
+    await query(
+      `DELETE FROM ${WORKSPACE_SCHEMA}."recordShare" WHERE "sourceId" = $1`,
+      [RECORD_SHARE_SOURCE_ID],
+    );
 
     await query(`DELETE FROM core."apiKey" WHERE id = ANY($1)`, [apiKeyIds]);
     await query(
@@ -505,6 +567,8 @@ describe('2-66 workspace commands - marketplace application roles (integration)'
     expect(await findRoleTargetRoleIds()).toEqual(roleTargetsBefore);
     expect(await findWorkspaceDefaultRoleId()).toBe(roleIds.requested);
     expect(await findCloneRole('Role backfill requested role')).toBeUndefined();
+    expect(await findChannelRoleIds(channelId)).toEqual([roleIds.requested]);
+    expect(await findSharePrincipalIds()).toEqual([roleIds.requested]);
     expect(await countRestrictions(roleIds.requested)).toEqual({
       rules: 1,
       groups: 1,
@@ -587,6 +651,17 @@ describe('2-66 workspace commands - marketplace application roles (integration)'
           roleIds[kind],
         );
       }
+    });
+
+    it('opens the original inbox channels and record shares to the clone too', async () => {
+      const clone = await findCloneRole('Role backfill requested role');
+
+      expect(
+        (await findChannelRoleIds(channelId)).sort(),
+      ).toEqual([clone.id, roleIds.requested].sort());
+      expect((await findSharePrincipalIds()).sort()).toEqual(
+        [clone.id, roleIds.requested].sort(),
+      );
     });
 
     it('keeps the application own agent on the original agent role', async () => {
@@ -752,6 +827,8 @@ describe('2-66 workspace commands - marketplace application roles (integration)'
 
     it('changes nothing on a second run', async () => {
       const roleTargetsBefore = await findRoleTargetRoleIds();
+      const channelRoleIdsBefore = await findChannelRoleIds(channelId);
+      const sharePrincipalIdsBefore = await findSharePrincipalIds();
       const rolesBefore = await query(
         `SELECT * FROM core."role" WHERE "workspaceId" = $1 ORDER BY id`,
         [WORKSPACE_ID],
@@ -760,6 +837,8 @@ describe('2-66 workspace commands - marketplace application roles (integration)'
       await runCommands();
 
       expect(await findRoleTargetRoleIds()).toEqual(roleTargetsBefore);
+      expect(await findChannelRoleIds(channelId)).toEqual(channelRoleIdsBefore);
+      expect(await findSharePrincipalIds()).toEqual(sharePrincipalIdsBefore);
       expect(
         await query(
           `SELECT * FROM core."role" WHERE "workspaceId" = $1 ORDER BY id`,

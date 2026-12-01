@@ -1,6 +1,7 @@
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { Command } from 'nest-commander';
+import { RecordSharePrincipalType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { DataSource } from 'typeorm';
 import { v4 } from 'uuid';
@@ -22,11 +23,13 @@ import { type FlatApplication } from 'src/engine/core-modules/application/types/
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
 import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
+import { escapeIdentifier } from 'src/engine/workspace-manager/workspace-migration/utils/remove-sql-injection.util';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
 const formatSummary = (summary: MarketplaceApplicationRoleMigrationSummary) =>
   [
-    `${summary.rolesCloned} role(s) cloned`,
+    `${summary.rolesCloned} role(s) cloned with ${summary.channelAccessesCopied} inbox channel access(es)`,
     `holders moved: ${summary.membersMoved} member(s), ${summary.apiKeysMoved} API key(s), ${summary.webhooksMoved} webhook(s), ${summary.agentsMoved} agent(s)`,
     `${summary.defaultRolesMoved} default role(s) moved`,
     `${summary.invitationsRepointed} invitation(s) repointed`,
@@ -121,6 +124,7 @@ export class MoveMarketplaceApplicationRoleHoldersToClonedRolesCommand extends P
       flatRowLevelPermissionRuleMaps,
       flatRowLevelPermissionPredicateMaps,
       flatRowLevelPermissionPredicateGroupMaps,
+      flatAgentChatChannelRoleMaps,
     } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
       'flatRoleMaps',
       'flatRoleTargetMaps',
@@ -131,6 +135,7 @@ export class MoveMarketplaceApplicationRoleHoldersToClonedRolesCommand extends P
       'flatRowLevelPermissionRuleMaps',
       'flatRowLevelPermissionPredicateMaps',
       'flatRowLevelPermissionPredicateGroupMaps',
+      'flatAgentChatChannelRoleMaps',
     ]);
 
     const now = new Date().toISOString();
@@ -149,6 +154,7 @@ export class MoveMarketplaceApplicationRoleHoldersToClonedRolesCommand extends P
         flatRowLevelPermissionRuleMaps,
         flatRowLevelPermissionPredicateMaps,
         flatRowLevelPermissionPredicateGroupMaps,
+        flatAgentChatChannelRoleMaps,
       },
       flatRoleTargetMaps,
       flatAgentMaps,
@@ -200,6 +206,18 @@ export class MoveMarketplaceApplicationRoleHoldersToClonedRolesCommand extends P
       }
     }
 
+    const recordSharesCopied = await this.copyRoleRecordShares({
+      workspaceId,
+      plans,
+      isDryRun,
+    });
+
+    if (recordSharesCopied > 0) {
+      this.logger.log(
+        `${isDryRun ? '[DRY RUN] ' : ''}Workspace ${workspaceId}, application ${flatApplication.universalIdentifier}: ${recordSharesCopied} record share(s) copied to the cloned roles`,
+      );
+    }
+
     if (!isDryRun && hasWorkspaceReferencesToRepoint) {
       await this.repointWorkspaceReferences({ workspaceId, plans });
     }
@@ -248,6 +266,55 @@ export class MoveMarketplaceApplicationRoleHoldersToClonedRolesCommand extends P
        AND context->>'roleId' IS NOT NULL`,
       [workspaceId, AppTokenType.InvitationToken],
     );
+  }
+
+  // The original keeps its shares for the app's own agents, so the clone gets copies rather than the rows themselves
+  private async copyRoleRecordShares({
+    workspaceId,
+    plans,
+    isDryRun,
+  }: {
+    workspaceId: string;
+    plans: MarketplaceApplicationRoleMigrationPlan[];
+    isDryRun: boolean;
+  }): Promise<number> {
+    const recordShareTable = `${escapeIdentifier(getWorkspaceSchemaName(workspaceId))}."recordShare"`;
+    let copiedCount = 0;
+
+    for (const { originalFlatRole, holderMove } of plans) {
+      if (!isDefined(holderMove)) {
+        continue;
+      }
+
+      if (isDryRun) {
+        const [{ count }] = await this.coreDataSource.query(
+          `SELECT count(*)::int AS count FROM ${recordShareTable}
+           WHERE "principalType" = $1 AND "principalId" = $2 AND "deletedAt" IS NULL`,
+          [RecordSharePrincipalType.ROLE, originalFlatRole.id],
+        );
+
+        copiedCount += count;
+        continue;
+      }
+
+      const copiedRecordShares = await this.coreDataSource.query(
+        `INSERT INTO ${recordShareTable}
+           ("objectMetadataId", "recordId", "principalId", "principalType", "accessLevel", "rowCause", "sourceId")
+         SELECT "objectMetadataId", "recordId", $1, "principalType", "accessLevel", "rowCause", "sourceId"
+         FROM ${recordShareTable}
+         WHERE "principalType" = $2 AND "principalId" = $3 AND "deletedAt" IS NULL
+         ON CONFLICT DO NOTHING RETURNING id`,
+        [
+          holderMove.cloneRoleId,
+          RecordSharePrincipalType.ROLE,
+          originalFlatRole.id,
+        ],
+      );
+
+      copiedCount += copiedRecordShares.length;
+    }
+
+    return copiedCount;
   }
 
   private async repointWorkspaceReferences({

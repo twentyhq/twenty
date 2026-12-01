@@ -12,7 +12,7 @@ import {
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
 
-const WORKSPACE_ID = 'workspace-id';
+const WORKSPACE_ID = '3b8e6458-5fc1-4e63-8563-008ccddaa6db';
 
 const buildWorkspaceCacheMaps = (
   requestedRoleOverrides: Partial<FlatRole> = {},
@@ -75,11 +75,13 @@ const buildDependencies = (
   },
   coreEntityCacheService: { invalidate: jest.fn() },
   coreDataSource: {
-    query: jest.fn(async (sql: string) =>
-      sql.includes('FROM core."workspace"')
-        ? [{ defaultRoleId: 'requested-role-id' }]
-        : [],
-    ),
+    query: jest.fn<Promise<unknown[]>, [string, unknown[]?]>(async (sql) => {
+      if (sql.includes('FROM core."workspace"')) {
+        return [{ defaultRoleId: 'requested-role-id' }];
+      }
+
+      return sql.includes('count(*)') ? [{ count: 0 }] : [];
+    }),
     transaction: jest.fn(),
   },
 });
@@ -113,7 +115,7 @@ const buildHandoverCommand = (
     dependencies.coreDataSource as never,
   );
 
-const isWrite = (sql: string) => sql.trimStart().startsWith('UPDATE');
+const isWrite = (sql: string) => /^\s*(UPDATE|INSERT)/.test(sql);
 
 describe('MoveMarketplaceApplicationRoleHoldersToClonedRolesCommand', () => {
   it('validates both builds without running them, and writes nothing, on a dry run', async () => {
@@ -153,16 +155,37 @@ describe('MoveMarketplaceApplicationRoleHoldersToClonedRolesCommand', () => {
       runOptions(false) as never,
     );
 
-    const [defaultRoleUpdate] =
-      dependencies.coreDataSource.query.mock.calls.filter(([sql]) =>
-        isWrite(sql),
-      );
-
-    expect(defaultRoleUpdate[0]).toContain('SET "defaultRoleId"');
+    expect(
+      dependencies.coreDataSource.query.mock.calls.some(([sql]) =>
+        sql.includes('SET "defaultRoleId"'),
+      ),
+    ).toBe(true);
     expect(dependencies.coreEntityCacheService.invalidate).toHaveBeenCalledWith(
       'workspaceEntity',
       WORKSPACE_ID,
     );
+  });
+
+  it('copies the record shares of the original role to the clone', async () => {
+    const dependencies = buildDependencies(buildWorkspaceCacheMaps());
+
+    await buildCloneCommand(dependencies).runOnWorkspace(
+      runOptions(false) as never,
+    );
+
+    const [shareCopy] = dependencies.coreDataSource.query.mock.calls.filter(
+      ([sql]) => sql.includes('INSERT INTO'),
+    );
+    const [shareCopySql, shareCopyParameters] = shareCopy;
+
+    expect(shareCopySql).toContain('"recordShare"');
+    expect(shareCopySql).toContain('ON CONFLICT DO NOTHING');
+    expect(shareCopyParameters).toEqual([
+      expect.any(String),
+      'ROLE',
+      'requested-role-id',
+    ]);
+    expect(shareCopyParameters?.[0]).not.toBe('requested-role-id');
   });
 
   it('does nothing once the roles are migrated', async () => {

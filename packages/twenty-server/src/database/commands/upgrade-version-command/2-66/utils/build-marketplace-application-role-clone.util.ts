@@ -17,7 +17,10 @@ import { getUniversalFlatEntityEmptyForeignKeyAggregators } from 'src/engine/wor
 
 export type MarketplaceApplicationRoleCloneFlatEntityMaps =
   ApplicationGrantRoleFlatEntityMaps &
-    Pick<AllFlatEntityMaps, 'flatRowLevelPermissionRuleMaps'>;
+    Pick<
+      AllFlatEntityMaps,
+      'flatRowLevelPermissionRuleMaps' | 'flatAgentChatChannelRoleMaps'
+    >;
 
 export type MarketplaceApplicationRoleClone = {
   role: MetadataUniversalFlatEntity<'role'> & { id: string };
@@ -27,6 +30,7 @@ export type MarketplaceApplicationRoleClone = {
   rowLevelPermissionRules: MetadataUniversalFlatEntity<'rowLevelPermissionRule'>[];
   rowLevelPermissionPredicateGroups: MetadataUniversalFlatEntity<'rowLevelPermissionPredicateGroup'>[];
   rowLevelPermissionPredicates: MetadataUniversalFlatEntity<'rowLevelPermissionPredicate'>[];
+  agentChatChannelRoles: MetadataUniversalFlatEntity<'agentChatChannelRole'>[];
 };
 
 type CloneAssignability = Pick<
@@ -161,6 +165,16 @@ export const buildMarketplaceApplicationRoleClone = ({
       },
     });
 
+  const agentChatChannelRoles = Object.values(
+    getSubUniversalFlatEntityByUniversalIdentifiersMapsOrThrow({
+      universalFlatEntityMaps: flatEntityMaps.flatAgentChatChannelRoleMaps,
+      universalIdentifiers:
+        originalFlatRole.agentChatChannelRoleUniversalIdentifiers,
+    }).byUniversalIdentifier,
+  )
+    .filter(isDefined)
+    .map((source) => copy('agentChatChannelRole', source));
+
   const rowLevelPermissionRules = Object.values(
     getSubUniversalFlatEntityByUniversalIdentifiersMapsOrThrow({
       universalFlatEntityMaps: flatEntityMaps.flatRowLevelPermissionRuleMaps,
@@ -211,5 +225,6 @@ export const buildMarketplaceApplicationRoleClone = ({
     rowLevelPermissionPredicates: toValues(
       rolePermissionUniversalFlatEntityMaps.flatRowLevelPermissionPredicateMaps,
     ),
+    agentChatChannelRoles,
   };
 };

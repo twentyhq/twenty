@@ -76,6 +76,7 @@ export class HandOverMarketplaceApplicationStandaloneRolesCommand extends Provis
       'flatRowLevelPermissionRuleMaps',
       'flatRowLevelPermissionPredicateGroupMaps',
       'flatRowLevelPermissionPredicateMaps',
+      'flatAgentChatChannelRoleMaps',
     ]);
 
     const handovers: StandaloneRoleHandover[] = [];

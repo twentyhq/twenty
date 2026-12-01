@@ -12,7 +12,8 @@ export type StandaloneRoleHandoverTableName =
   | 'rolePermissionFlag'
   | 'rowLevelPermissionRule'
   | 'rowLevelPermissionPredicateGroup'
-  | 'rowLevelPermissionPredicate';
+  | 'rowLevelPermissionPredicate'
+  | 'inboxChannelRole';
 
 export type StandaloneRoleHandoverRow = {
   tableName: StandaloneRoleHandoverTableName;
@@ -33,6 +34,7 @@ export type StandaloneRoleHandoverFlatEntityMaps = Pick<
   | 'flatRowLevelPermissionRuleMaps'
   | 'flatRowLevelPermissionPredicateGroupMaps'
   | 'flatRowLevelPermissionPredicateMaps'
+  | 'flatAgentChatChannelRoleMaps'
 >;
 
 export const getHandedOverRoleUniversalIdentifier = ({
@@ -69,7 +71,14 @@ export const planStandaloneRoleHandover = ({
     tableName: StandaloneRoleHandoverTableName,
     flatEntityMaps: {
       byUniversalIdentifier: Partial<
-        Record<string, { id: string; universalIdentifier: string }>
+        Record<
+          string,
+          {
+            id: string;
+            universalIdentifier: string;
+            applicationUniversalIdentifier: string;
+          }
+        >
       >;
     },
     universalIdentifiers: string[],
@@ -80,6 +89,11 @@ export const planStandaloneRoleHandover = ({
           flatEntityMaps.byUniversalIdentifier[universalIdentifier],
       )
       .filter(isDefined)
+      .filter(
+        ({ applicationUniversalIdentifier }) =>
+          applicationUniversalIdentifier ===
+          flatRole.applicationUniversalIdentifier,
+      )
       .map(({ id, universalIdentifier }) => ({
         tableName,
         id,
@@ -126,6 +140,11 @@ export const planStandaloneRoleHandover = ({
         'rowLevelPermissionPredicate',
         flatEntityMaps.flatRowLevelPermissionPredicateMaps,
         flatRole.rowLevelPermissionPredicateUniversalIdentifiers,
+      ),
+      ...toRows(
+        'inboxChannelRole',
+        flatEntityMaps.flatAgentChatChannelRoleMaps,
+        flatRole.agentChatChannelRoleUniversalIdentifiers,
       ),
     ],
   };

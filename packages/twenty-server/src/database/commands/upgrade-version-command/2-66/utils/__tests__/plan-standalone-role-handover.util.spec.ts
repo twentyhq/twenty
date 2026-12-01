@@ -31,7 +31,36 @@ describe('planStandaloneRoleHandover', () => {
       ['rowLevelPermissionRule', 'person-rule-id'],
       ['rowLevelPermissionPredicateGroup', 'group-id'],
       ['rowLevelPermissionPredicate', 'predicate-id'],
+      ['inboxChannelRole', 'channel-role-id'],
     ]);
+  });
+
+  it('leaves the rows another application owns on the role', () => {
+    const { requestedFlatRole, flatEntityMaps } = buildRequestedRoleFixture();
+    const objectPermission =
+      flatEntityMaps.flatObjectPermissionMaps.byUniversalIdentifier[
+        'object-permission'
+      ];
+
+    if (objectPermission === undefined) {
+      throw new Error('fixture is missing its object permission');
+    }
+
+    flatEntityMaps.flatObjectPermissionMaps.byUniversalIdentifier[
+      'object-permission'
+    ] = {
+      ...objectPermission,
+      applicationUniversalIdentifier: WORKSPACE_CUSTOM_APPLICATION,
+    };
+
+    expect(
+      planStandaloneRoleHandover({
+        flatRole: requestedFlatRole,
+        workspaceCustomApplicationUniversalIdentifier:
+          WORKSPACE_CUSTOM_APPLICATION,
+        flatEntityMaps,
+      }).rows.map(({ tableName }) => tableName),
+    ).not.toContain('objectPermission');
   });
 
   it('gives the role and its rows new universal identifiers, the same on every run', () => {

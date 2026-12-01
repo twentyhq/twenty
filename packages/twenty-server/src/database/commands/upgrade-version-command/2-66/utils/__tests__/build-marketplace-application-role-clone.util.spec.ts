@@ -52,7 +52,7 @@ describe('buildMarketplaceApplicationRoleClone', () => {
     expect(role).not.toHaveProperty('applicationId');
   });
 
-  it('copies every permission row, rules and rule-level field permissions included', () => {
+  it('copies every permission row, rules, rule-level field permissions and inbox channel access included', () => {
     const clone = buildClone();
 
     expect(clone.objectPermissions).toHaveLength(1);
@@ -61,6 +61,9 @@ describe('buildMarketplaceApplicationRoleClone', () => {
     expect(clone.rowLevelPermissionRules).toHaveLength(2);
     expect(clone.rowLevelPermissionPredicateGroups).toHaveLength(1);
     expect(clone.rowLevelPermissionPredicates).toHaveLength(1);
+    expect(clone.agentChatChannelRoles).toEqual([
+      expect.objectContaining({ channelUniversalIdentifier: 'channel' }),
+    ]);
 
     const allRows = [
       ...clone.objectPermissions,
@@ -69,6 +72,7 @@ describe('buildMarketplaceApplicationRoleClone', () => {
       ...clone.rowLevelPermissionRules,
       ...clone.rowLevelPermissionPredicateGroups,
       ...clone.rowLevelPermissionPredicates,
+      ...clone.agentChatChannelRoles,
     ];
 
     for (const row of allRows) {

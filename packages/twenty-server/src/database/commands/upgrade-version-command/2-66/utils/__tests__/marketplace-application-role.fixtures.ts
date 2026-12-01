@@ -213,6 +213,14 @@ export const buildRequestedRoleFixture = () => {
     permissionFlagUniversalIdentifier: 'permission-flag',
   };
 
+  const agentChatChannelRole = {
+    ...owner,
+    id: 'channel-role-id',
+    universalIdentifier: 'channel-role',
+    channelId: 'channel-id',
+    channelUniversalIdentifier: 'channel',
+  };
+
   const requestedFlatRole = buildFlatRole({
     id: 'requested-role-id',
     universalIdentifier: 'requested-role',
@@ -227,6 +235,7 @@ export const buildRequestedRoleFixture = () => {
     rolePermissionFlagUniversalIdentifiers: ['role-permission-flag'],
     rowLevelPermissionPredicateGroupUniversalIdentifiers: ['group'],
     rowLevelPermissionPredicateUniversalIdentifiers: ['predicate'],
+    agentChatChannelRoleUniversalIdentifiers: ['channel-role'],
   });
 
   const flatEntityMaps = {
@@ -237,6 +246,7 @@ export const buildRequestedRoleFixture = () => {
     flatRowLevelPermissionRuleMaps: toMaps([rule, personRule]),
     flatRowLevelPermissionPredicateGroupMaps: toMaps([group]),
     flatRowLevelPermissionPredicateMaps: toMaps([predicate]),
+    flatAgentChatChannelRoleMaps: toMaps([agentChatChannelRole]),
   } as unknown as MarketplaceApplicationRoleCloneFlatEntityMaps;
 
   return { requestedFlatRole, flatEntityMaps };
