@@ -24,6 +24,10 @@ const StyledRowLabel = styled.div<{ isError: boolean }>`
   white-space: nowrap;
 `;
 
+const StyledLabelPrefix = styled.span`
+  color: ${themeCssVariables.font.color.secondary};
+`;
+
 const StyledIconContainer = styled.div`
   align-items: center;
   color: ${themeCssVariables.font.color.light};
@@ -135,6 +139,7 @@ const StyledDetails = styled.div`
 type ThinkingStepRowLayoutProps = {
   icon: ReactNode;
   label: string;
+  labelPrefix?: string;
   isActive: boolean;
   detail?: ReactNode;
   isError?: boolean;
@@ -146,6 +151,7 @@ type ThinkingStepRowLayoutProps = {
 export const ThinkingStepRowLayout = ({
   icon,
   label,
+  labelPrefix,
   isActive,
   detail,
   details,
@@ -165,7 +171,19 @@ export const ThinkingStepRowLayout = ({
               <StyledShimmeringLabel>{label}</StyledShimmeringLabel>
             ) : (
               <OverflowingTextWithTooltip
-                text={label}
+                text={
+                  labelPrefix ? (
+                    <>
+                      <StyledLabelPrefix>{labelPrefix}</StyledLabelPrefix>{' '}
+                      {label}
+                    </>
+                  ) : (
+                    label
+                  )
+                }
+                tooltipContent={
+                  labelPrefix ? `${labelPrefix} ${label}`.trim() : label
+                }
                 tooltipDelay={TooltipDelay.shortDelay}
               />
             )}

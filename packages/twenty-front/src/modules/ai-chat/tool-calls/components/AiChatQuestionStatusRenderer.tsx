@@ -91,17 +91,23 @@ export const AiChatQuestionStatusRenderer = ({
       ? headers.join(', ')
       : getChatReferencePlainText(entries[0]?.question.question ?? '');
 
-  const label = !isNonEmptyString(summary)
+  const labelPrefix = !isNonEmptyString(summary)
     ? t`Question answered`
     : entries.length > 1
-      ? t`Questions answered: ${summary}`
-      : t`Question answered: ${summary}`;
+      ? t`Questions answered:`
+      : t`Question answered:`;
 
   return (
     <StyledAnsweredQuestion>
       <ThinkingStepRowLayout
-        icon={<IconHelpCircle size={14} />}
-        label={label}
+        icon={
+          <IconHelpCircle
+            size={14}
+            color={themeCssVariables.font.color.secondary}
+          />
+        }
+        labelPrefix={labelPrefix}
+        label={summary}
         isActive={false}
         details={<AiChatQuestionAnsweredDetails entries={entries} />}
       />
