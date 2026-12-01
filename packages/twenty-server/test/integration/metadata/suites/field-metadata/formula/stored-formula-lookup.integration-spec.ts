@@ -1,6 +1,7 @@
 import gql from 'graphql-tag';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
 import { createOneFieldMetadata } from 'test/integration/metadata/suites/field-metadata/utils/create-one-field-metadata.util';
+import { updateOneFieldMetadata } from 'test/integration/metadata/suites/field-metadata/utils/update-one-field-metadata.util';
 import { createOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/create-one-object-metadata.util';
 import { createRelationBetweenObjects } from 'test/integration/metadata/suites/object-metadata/utils/create-relation-between-objects.util';
 import { deleteOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/delete-one-object-metadata.util';
@@ -16,6 +17,7 @@ describe('Stored formula fields reading a to-one lookup', () => {
   let northRegionId: string;
   let southRegionId: string;
   let supplierId: string;
+  let regionWeightedCountFieldMetadataId: string;
 
   const runGraphqlOperation = async ({
     query,
@@ -158,6 +160,8 @@ describe('Stored formula fields reading a to-one lookup', () => {
     });
 
     expect(getFieldMetadataFormulaEvaluation(createOneField)).toBe('STORED');
+
+    regionWeightedCountFieldMetadataId = createOneField.id;
   });
 
   afterAll(async () => {
@@ -217,5 +221,77 @@ describe('Stored formula fields reading a to-one lookup', () => {
     });
 
     expect(await findRegionWeightedCount()).toBe(2);
+  });
+
+  it('should recompute the stored formulas reading a stored formula whose expression changes', async () => {
+    await createOneFieldMetadata({
+      expectToFail: false,
+      input: {
+        name: 'supplierWeight',
+        label: 'supplierWeight',
+        type: FieldMetadataType.NUMBER,
+        objectMetadataId: gadgetObjectMetadataId,
+        isLabelSyncedWithName: false,
+        formula: {
+          expression: 'supplier.regionWeightedCount',
+          evaluation: 'STORED',
+        },
+      },
+      gqlFields: 'id',
+    });
+    await createOneFieldMetadata({
+      expectToFail: false,
+      input: {
+        name: 'supplierWeightTotal',
+        label: 'supplierWeightTotal',
+        type: FieldMetadataType.NUMBER,
+        objectMetadataId: regionObjectMetadataId,
+        isLabelSyncedWithName: false,
+        formula: { expression: 'sum(suppliers.regionWeightedCount)' },
+      },
+      gqlFields: 'id',
+    });
+
+    const findDependentValues = async () => {
+      await waitForAllJobsToFinish();
+
+      const { lookupFormulaGadgets, lookupFormulaRegion } =
+        await runGraphqlOperation({
+          query: `query FindDependents($regionId: UUID!) {
+            lookupFormulaGadgets { edges { node { supplierWeight } } }
+            lookupFormulaRegion(filter: { id: { eq: $regionId } }) { supplierWeightTotal }
+          }`,
+          variables: { regionId: southRegionId },
+        });
+
+      return {
+        supplierWeights: lookupFormulaGadgets.edges.map(
+          ({ node }: { node: { supplierWeight: number | null } }) =>
+            node.supplierWeight,
+        ),
+        supplierWeightTotal: lookupFormulaRegion.supplierWeightTotal,
+      };
+    };
+
+    expect(await findDependentValues()).toEqual({
+      supplierWeights: [2, 2],
+      supplierWeightTotal: 2,
+    });
+
+    await updateOneFieldMetadata({
+      expectToFail: false,
+      input: {
+        idToUpdate: regionWeightedCountFieldMetadataId,
+        updatePayload: {
+          formula: { expression: 'count(gadgets) * region.rate * 10' },
+        },
+      },
+      gqlFields: 'id',
+    });
+
+    expect(await findDependentValues()).toEqual({
+      supplierWeights: [20, 20],
+      supplierWeightTotal: 20,
+    });
   });
 });

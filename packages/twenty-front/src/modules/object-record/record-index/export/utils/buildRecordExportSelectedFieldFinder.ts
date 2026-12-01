@@ -1,5 +1,6 @@
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
+import { buildRecordExportAggregateFinder } from '@/object-record/record-index/export/utils/buildRecordExportAggregateFinder';
 import { getRecordExportSubFieldLabels } from '@/object-record/record-index/export/utils/getRecordExportSubFieldLabels';
 import { FieldMetadataType, RelationType } from 'twenty-shared/types';
 import {
@@ -125,20 +126,36 @@ export const buildRecordExportSelectedFieldFinder = ({
 
     if (
       fieldMetadataItem.type !== FieldMetadataType.RELATION ||
-      fieldMetadataItem.relation?.type !== RelationType.MANY_TO_ONE ||
       !isDefined(targetObjectMetadataItem)
     ) {
       return { kind: 'unsupported', label: fieldMetadataItem.label };
     }
 
-    return {
-      kind: 'manyToOneRelation',
-      name: fieldMetadataItem.name,
-      label: fieldMetadataItem.label,
-      findTargetField: buildRecordExportSelectedFieldFinder({
-        objectMetadataItem: targetObjectMetadataItem,
-        objectMetadataItems,
-      }),
-    };
+    const findTargetField = buildRecordExportSelectedFieldFinder({
+      objectMetadataItem: targetObjectMetadataItem,
+      objectMetadataItems,
+    });
+
+    switch (fieldMetadataItem.relation?.type) {
+      case RelationType.MANY_TO_ONE:
+        return {
+          kind: 'manyToOneRelation',
+          name: fieldMetadataItem.name,
+          label: fieldMetadataItem.label,
+          findTargetField,
+        };
+      case RelationType.ONE_TO_MANY:
+        return {
+          kind: 'oneToManyRelation',
+          name: fieldMetadataItem.name,
+          label: fieldMetadataItem.label,
+          findTargetField,
+          findAggregate: buildRecordExportAggregateFinder(
+            targetObjectMetadataItem,
+          ),
+        };
+      default:
+        return { kind: 'unsupported', label: fieldMetadataItem.label };
+    }
   };
 };

@@ -30,6 +30,7 @@ import {
   type RecordExport,
   type RecordExportProgress,
 } from 'src/engine/core-modules/record-export/types/record-export.type';
+import { addRelationAggregatesToRecord } from 'src/engine/core-modules/record-export/utils/add-relation-aggregates-to-record.util';
 import { getRecordExportLocale } from 'src/engine/core-modules/record-export/utils/get-record-export-locale.util';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
@@ -229,10 +230,11 @@ export class GenerateRecordExportJob {
           context.queryRunnerContext.authContext,
         );
       }
-      const { results } = await this.recordExportQueryService.readPage({
-        context,
-        after,
-      });
+      const { results, relationAggregatedValues } =
+        await this.recordExportQueryService.readPage({
+          context,
+          after,
+        });
       await this.recordExportWorkspaceService.assertPermissionsUnchanged(
         recordExport,
       );
@@ -241,7 +243,13 @@ export class GenerateRecordExportJob {
         signal,
       );
       for (const record of results.records) {
-        const row = formatRecordExportRow({ columns: context.columns, record });
+        const row = formatRecordExportRow({
+          columns: context.columns,
+          record: addRelationAggregatesToRecord({
+            record,
+            relationAggregatedValues,
+          }),
+        });
         progress.size += Buffer.byteLength(row);
         if (progress.size > RECORD_EXPORT_MAX_FILE_BYTES) {
           throw new RecordExportException(

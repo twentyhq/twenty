@@ -32,40 +32,59 @@ vi.mock('node:fs/promises', async (importOriginal) => {
 const EXPORT_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const CSV = '\uFEFFId,Name\nrecord-1,Acme\n';
 const DOWNLOAD_PATH = `/file/record-export/${EXPORT_ID}?token=private.signed.token`;
-const field = (name: string, type: string, overrides = {}) => ({
+const field = ({
+  name,
+  ...overrides
+}: {
+  name: string;
+  type: string;
+  [property: string]: unknown;
+}) => ({
   id: `field-${name}`,
   universalIdentifier: `field-${name}`,
   morphId: null,
   name,
-  type,
   isActive: true,
   isSystem: false,
   relation: null,
   morphRelations: null,
   ...overrides,
 });
+const morphRelation = (nameSingular: string, namePlural: string) => ({
+  type: 'MANY_TO_ONE',
+  targetObjectMetadata: { nameSingular, namePlural },
+});
 const fields = [
-  field('name', 'TEXT'),
-  field('employees', 'NUMBER'),
-  field('domainName', 'LINKS'),
-  field('accountOwner', 'RELATION', { relation: { type: 'MANY_TO_ONE' } }),
-  field('people', 'RELATION', { relation: { type: 'ONE_TO_MANY' } }),
-  ...['target', 'targetPerson'].map((name) =>
-    field(name, 'MORPH_RELATION', {
+  field({ name: 'name', type: 'TEXT' }),
+  field({ name: 'employees', type: 'NUMBER' }),
+  field({ name: 'domainName', type: 'LINKS' }),
+  field({
+    name: 'accountOwner',
+    type: 'RELATION',
+    relation: { type: 'MANY_TO_ONE' },
+  }),
+  field({
+    name: 'people',
+    type: 'RELATION',
+    relation: { type: 'ONE_TO_MANY' },
+  }),
+  ...[
+    { name: 'target' },
+    { name: 'targetPerson' },
+    { name: 'targetOpportunity', isActive: false },
+  ].map((morphField) =>
+    field({
+      ...morphField,
+      type: 'MORPH_RELATION',
       morphId: 'field-target',
       morphRelations: [
-        {
-          type: 'MANY_TO_ONE',
-          targetObjectMetadata: {
-            nameSingular: 'person',
-            namePlural: 'people',
-          },
-        },
+        morphRelation('person', 'people'),
+        morphRelation('opportunity', 'opportunities'),
       ],
     }),
   ),
-  field('position', 'POSITION', { isSystem: true }),
-  field('inactive', 'TEXT', { isActive: false }),
+  field({ name: 'position', type: 'POSITION', isSystem: true }),
+  field({ name: 'inactive', type: 'TEXT', isActive: false }),
 ];
 const next = (data: unknown) =>
   `event: next\ndata: ${JSON.stringify(data)}\n\n`;
@@ -263,7 +282,7 @@ describe('twenty data export', () => {
     )!;
     expect(JSON.parse(subscription.body).variables.input).toEqual({
       query:
-        'query ExportRecords($filter: CompanyFilterInput, $orderBy: [CompanyOrderByInput]) { companies(filter: $filter, orderBy: $orderBy) { edges { node { name employees } } } }',
+        'query ExportRecords($filter: CompanyFilterInput, $orderBy: [CompanyOrderByInput]) { companies(filter: $filter, orderBy: $orderBy) { edges { node { id name employees } } } }',
       variables: {
         filter: {
           and: [{ employees: { gte: '5000' } }, { name: { neq: 'Other' } }],
@@ -355,18 +374,29 @@ describe('twenty data export', () => {
       request.body.includes('subscription ExportQueryResults'),
     )!;
     expect(JSON.parse(subscription.body).variables.input.query).toContain(
-      '{ node { accountOwnerId domainName { primaryLinkLabel primaryLinkUrl secondaryLinks } employees name targetPersonId } }',
+      '{ node { id accountOwnerId domainName { primaryLinkLabel primaryLinkUrl secondaryLinks } employees name targetPersonId } }',
     );
   });
 
-  it('exports a morph target field through its morph field', async () => {
-    const result = await run('--fields', 'targetPerson', '--format', 'json');
+  it.each([
+    [
+      'a morph target field through its active targets',
+      'targetPerson',
+      '{ node { id targetPersonId } }',
+    ],
+    [
+      'only the id when every field is a one-to-many relation',
+      'people',
+      '{ node { id } }',
+    ],
+  ])('exports %s', async (_, fieldNames, expectedNode) => {
+    const result = await run('--fields', fieldNames, '--format', 'json');
     expect(result.exitCode).toBe(0);
     const subscription = server.requests.find((request) =>
       request.body.includes('subscription ExportQueryResults'),
     )!;
     expect(JSON.parse(subscription.body).variables.input.query).toContain(
-      '{ node { targetPersonId } }',
+      expectedNode,
     );
   });
 

@@ -43,6 +43,7 @@ import { workflowGraphqlRequest } from 'test/integration/graphql/suites/workflow
 import { createOneAgent } from 'test/integration/metadata/suites/agent/utils/create-one-agent.util';
 import { deleteOneAgent } from 'test/integration/metadata/suites/agent/utils/delete-one-agent.util';
 import { expectEventually } from 'test/integration/utils/expect-eventually.util';
+import { waitForDeferredWorkspaceOperationsOrThrow } from 'test/integration/utils/wait-for-deferred-workspace-operations-or-throw.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import {
   buildAgentExecutionResult,
@@ -2378,6 +2379,7 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
         },
         workspace,
       );
+      await waitForDeferredWorkspaceOperationsOrThrow();
       const coreVersions = await global.testDataSource.query(
         `SELECT cv.id, cv."workflowId", cw."workspaceWorkflowId", cw."lastPublishedCoreWorkflowVersionId"
          FROM core."workflowVersion" cv
@@ -2400,7 +2402,12 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
       expect(relationFields).toEqual([]);
     } finally {
       if (await workspaces.existsBy({ id: freshWorkspaceId })) {
-        await services.workspace.deleteWorkspace(freshWorkspaceId);
+        // Dropping the schema while its deferred index builds run deadlocks Postgres.
+        try {
+          await waitForDeferredWorkspaceOperationsOrThrow();
+        } finally {
+          await services.workspace.deleteWorkspace(freshWorkspaceId);
+        }
       }
     }
   }, 180_000);
