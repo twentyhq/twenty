@@ -1,6 +1,15 @@
 import { CoreApiClient } from 'twenty-client-sdk/core';
 import { MetadataApiClient } from 'twenty-client-sdk/metadata';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 
 const { enqueueJobsMock } = vi.hoisted(() => ({ enqueueJobsMock: vi.fn() }));
 vi.mock('twenty-sdk/logic-function', async (importOriginal) => ({
@@ -453,8 +462,84 @@ describe('App installation', () => {
   });
 });
 
+type InteractionSeedAccess = {
+  roleId: string;
+  apiKeyId: string;
+  token: string;
+};
+
+const INTERACTION_SEED_API_KEY_EXPIRES_AT = new Date(
+  Date.now() + DAY_IN_MS,
+).toISOString();
+
+// Roles assignable to users can no longer write messages or calendar events,
+// so the suite seeds them through a role reserved for API keys.
+const createInteractionSeedAccess = async (): Promise<InteractionSeedAccess> => {
+  const client = new MetadataApiClient();
+  const label = `[test-last-contact] seed ${Date.now()}`;
+
+  const { createOneRole } = await client.mutation({
+    createOneRole: {
+      __args: {
+        createRoleInput: {
+          label,
+          canReadAllObjectRecords: true,
+          canUpdateAllObjectRecords: true,
+          canSoftDeleteAllObjectRecords: true,
+          canDestroyAllObjectRecords: true,
+          canBeAssignedToUsers: false,
+          canBeAssignedToAgents: false,
+          canBeAssignedToApiKeys: true,
+        },
+      },
+      id: true,
+    },
+  });
+  const roleId = requireId(createOneRole?.id, 'createOneRole');
+
+  const { createApiKey } = await client.mutation({
+    createApiKey: {
+      __args: {
+        input: {
+          name: label,
+          expiresAt: INTERACTION_SEED_API_KEY_EXPIRES_AT,
+          roleId,
+        },
+      },
+      id: true,
+    },
+  });
+  const apiKeyId = requireId(createApiKey?.id, 'createApiKey');
+
+  const { generateApiKeyToken } = await client.mutation({
+    generateApiKeyToken: {
+      __args: { apiKeyId, expiresAt: INTERACTION_SEED_API_KEY_EXPIRES_AT },
+      token: true,
+    },
+  });
+
+  return {
+    roleId,
+    apiKeyId,
+    token: requireId(generateApiKeyToken?.token, 'generateApiKeyToken'),
+  };
+};
+
+const deleteInteractionSeedAccess = async ({
+  roleId,
+  apiKeyId,
+}: InteractionSeedAccess): Promise<void> => {
+  const client = new MetadataApiClient();
+
+  await client.mutation({
+    revokeApiKey: { __args: { input: { id: apiKeyId } }, id: true },
+  });
+  await client.mutation({ deleteOneRole: { __args: { roleId } } });
+};
+
 describe('last contact handlers', () => {
   let client: CoreApiClient;
+  let interactionSeedAccess: InteractionSeedAccess | undefined;
 
   const createdParticipantIds: string[] = [];
   const createdMessageParticipantIds: string[] = [];
@@ -550,7 +635,20 @@ describe('last contact handlers', () => {
     return calendarEventId;
   };
 
+  beforeAll(async () => {
+    interactionSeedAccess = await createInteractionSeedAccess();
+  });
+
+  afterAll(async () => {
+    vi.unstubAllEnvs();
+
+    if (interactionSeedAccess !== undefined) {
+      await deleteInteractionSeedAccess(interactionSeedAccess);
+    }
+  });
+
   beforeEach(() => {
+    vi.stubEnv('TWENTY_APP_ACCESS_TOKEN', interactionSeedAccess?.token);
     client = new CoreApiClient();
   });
 
