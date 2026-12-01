@@ -4,7 +4,6 @@ import { type CSSProperties } from 'react';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { LAYOUT_CUSTOMIZATION_BAR_EDGES } from '@/layout-customization/constants/LayoutCustomizationBarEdges';
-import { LAYOUT_CUSTOMIZATION_BAR_FILLET_PLACEMENTS } from '@/layout-customization/constants/LayoutCustomizationBarFilletPlacements';
 import { LAYOUT_CUSTOMIZATION_BAR_LIQUID_BLUR } from '@/layout-customization/constants/LayoutCustomizationBarLiquidBlur';
 import { LAYOUT_CUSTOMIZATION_BAR_LIQUID_FILTER_ID } from '@/layout-customization/constants/LayoutCustomizationBarLiquidFilterId';
 import { useLayoutCustomizationBarCornerRoundness } from '@/layout-customization/hooks/useLayoutCustomizationBarCornerRoundness';
@@ -172,22 +171,9 @@ export const LayoutCustomizationBarShape = ({
         ))}
         <StyledShape style={shapeStyle}>
           {getLayoutCustomizationBarFillets(dockedEdges).map(
-            ({ edge, side }) => {
-              const placement =
-                LAYOUT_CUSTOMIZATION_BAR_FILLET_PLACEMENTS[edge][side];
-
-              return (
-                <StyledFillet
-                  key={`${edge}-${side}`}
-                  style={
-                    {
-                      ...placement.position,
-                      '--layout-customization-fillet-center': placement.center,
-                    } as CSSProperties
-                  }
-                />
-              );
-            },
+            ({ key, style }) => (
+              <StyledFillet key={key} style={style as CSSProperties} />
+            ),
           )}
         </StyledShape>
       </StyledShapeLayer>
