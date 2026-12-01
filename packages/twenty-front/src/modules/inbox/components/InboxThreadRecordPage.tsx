@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { IconButton } from 'twenty-ui/components/input';
-import { IconChevronLeft, IconX } from 'twenty-ui/icon';
+import { IconChevronLeft } from 'twenty-ui/icon';
 import { useIsMobile } from 'twenty-ui/utilities';
 
 import { AI_CHAT_NEW_THREAD_PATH_SEGMENT } from '@/ai-chat/constants/AiChatNewThreadPathSegment';
@@ -20,27 +20,30 @@ export const InboxThreadRecordPage = ({
   const isMobile = useIsMobile();
   const { navigateToInboxThread } = useNavigateToInboxThread();
 
-  const closeButton = (
+  const backToInboxButton = isMobile ? (
     <IconButton
       size="sm"
       variant="outline"
       onClick={() => navigateToInboxThread({ threadId: null })}
-      aria-label={isMobile ? t`Back to inbox` : t`Close`}
+      aria-label={t`Back to inbox`}
     >
-      {isMobile ? <IconChevronLeft /> : <IconX />}
+      <IconChevronLeft />
     </IconButton>
-  );
+  ) : undefined;
 
   if (threadId === AI_CHAT_NEW_THREAD_PATH_SEGMENT) {
     return (
       <AiChatNewThreadPageContent
         headerIcon={<RecordSplitViewListToggle />}
-        headerActions={isMobile ? closeButton : undefined}
+        headerActions={backToInboxButton}
       />
     );
   }
 
   return (
-    <InboxThreadPageContent threadId={threadId} headerActions={closeButton} />
+    <InboxThreadPageContent
+      threadId={threadId}
+      headerActions={backToInboxButton}
+    />
   );
 };
