@@ -12,7 +12,7 @@ import { type HttpEgressResponse } from 'src/engine/core-modules/tool/tools/http
 import { type LogicFunctionExecutionStatus } from 'src/engine/metadata-modules/logic-function/dtos/logic-function-execution-result.dto';
 import {
   type LogicFunctionExecutionMode,
-  type LogicFunctionRuntime,
+  type LOGIC_FUNCTION_RUNTIME,
 } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import { type ExecutableFlatLogicFunction } from 'src/engine/core-modules/logic-function/logic-function-drivers/types/executable-flat-logic-function.type';
 
@@ -56,7 +56,7 @@ export type LogicFunctionWarmUpParams = {
 };
 
 export type LogicFunctionTranspileParams = {
-  targetRuntime: LogicFunctionRuntime;
+  targetRuntime: typeof LOGIC_FUNCTION_RUNTIME;
   sourceCode: string;
   sourceFileName: string;
   builtFileName: string;

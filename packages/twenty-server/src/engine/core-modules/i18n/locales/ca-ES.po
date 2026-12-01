@@ -1374,6 +1374,11 @@ msgstr "Ja existeix un agent amb aquest nom"
 msgid "An agent with this name already exists."
 msgstr "Ja existeix un agent amb aquest nom."
 
+#. js-lingui-id: 6KvzX5
+#: src/engine/core-modules/application/utils/to-allowed-outbound-hosts-or-throw.util.ts
+msgid "An application can declare up to {MAX_ALLOWED_OUTBOUND_HOSTS} allowed outbound hosts"
+msgstr "Una aplicació pot declarar fins a {MAX_ALLOWED_OUTBOUND_HOSTS} amfitrions de sortida permesos"
+
 #. js-lingui-id: uU52TI
 #: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
 msgid "An application can only start its own workflows."
@@ -10526,7 +10531,7 @@ msgstr "Només un administrador del servidor pot gestionar els codis de recupera
 #. js-lingui-id: IaMNjk
 #: src/engine/core-modules/public-domain/public-domain.exception.ts
 msgid "Only a validated custom domain can be primary."
-msgstr ""
+msgstr "Només un domini personalitzat validat pot ser principal."
 
 #. js-lingui-id: VBcVkv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
@@ -16233,6 +16238,11 @@ msgstr "Aquesta versió de l'aplicació ja està instal·lada en aquest espai de
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-type-object.util.ts
 msgid "This view type is not available on this object"
 msgstr "Aquest tipus de vista no està disponible en aquest objecte"
+
+#. js-lingui-id: 354vst
+#: src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service.ts
+msgid "This widget can only be added to record pages of objects it applies to."
+msgstr "Aquest giny només es pot afegir a les pàgines de registre dels objectes als quals s'aplica."
 
 #. js-lingui-id: 2s7ieZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts

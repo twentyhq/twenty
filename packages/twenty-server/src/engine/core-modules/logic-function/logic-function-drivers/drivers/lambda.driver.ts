@@ -21,6 +21,7 @@ import {
   LambdaExecutionPhase,
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/lambda-driver.type';
 import { HTTP_EGRESS_UNAVAILABLE_ERROR_CODE } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-http-egress-unavailable-response.util';
+import { isLambdaRequestTimeout } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/is-lambda-request-timeout.util';
 import { buildLogicFunctionTimeoutResult } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-logic-function-timeout-result.util';
 import { getLambdaExecutorFunctionName } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-executor-function-name.util';
 import { parseLambdaLogResult } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/parse-lambda-log-result.util';
@@ -209,6 +210,7 @@ export class LambdaDriver implements LogicFunctionDriver {
     let currentPhase: LambdaExecutionPhase = LambdaExecutionPhase.BUILD;
     let buildExecutorMs = 0;
     let getBuiltCodeMs = 0;
+    let invokeAbortSignal: AbortSignal | undefined;
 
     try {
       const buildStart = Date.now();
@@ -261,8 +263,11 @@ export class LambdaDriver implements LogicFunctionDriver {
       const lambdaClient = await this.awsClient.getLambdaClient();
 
       const invokeStart = Date.now();
+
+      invokeAbortSignal = AbortSignal.timeout(timeoutMs);
+
       const result = await lambdaClient
-        .send(command, { abortSignal: AbortSignal.timeout(timeoutMs) })
+        .send(command, { abortSignal: invokeAbortSignal })
         .catch(async (error) => {
           await this.executorManager.clearLambdaExecutorCache(
             flatLogicFunction,
@@ -312,7 +317,9 @@ export class LambdaDriver implements LogicFunctionDriver {
       const phaseTiming = `phase=${currentPhase} buildMs=${buildExecutorMs} fetchCodeMs=${getBuiltCodeMs}`;
 
       const isTimeoutError =
-        error instanceof Error && error.name === 'TimeoutError';
+        (isDefined(invokeAbortSignal) &&
+          isLambdaRequestTimeout(error, invokeAbortSignal)) ||
+        (error instanceof Error && error.name === 'TimeoutError');
 
       if (isTimeoutError && currentPhase === LambdaExecutionPhase.INVOKE) {
         // User-level outcome (function ran too long), not a platform error: return, don't throw.

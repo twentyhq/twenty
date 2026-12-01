@@ -1,6 +1,7 @@
 import { type ConditionalAvailabilityFilterVariable } from '@/conditional-availability/filter-builder/types/ConditionalAvailabilityFilterVariable';
-import { isNonEmptyString } from '@sniptt/guards';
+import { isBoolean, isNonEmptyString, isNumber } from '@sniptt/guards';
 import { CONDITIONAL_EVALUATION_DEVICES } from 'twenty-shared/conditional-evaluation';
+import { type ExpressionLiteralNode } from 'twenty-shared/expression';
 import { assertUnreachable } from 'twenty-shared/utils';
 
 export const isConditionalAvailabilityFilterValueValid = ({
@@ -8,12 +9,14 @@ export const isConditionalAvailabilityFilterValueValid = ({
   value,
 }: {
   variable: ConditionalAvailabilityFilterVariable;
-  value: string;
+  value: ExpressionLiteralNode['value'];
 }): boolean => {
   switch (variable) {
     case 'currentRole':
     case 'currentWorkspaceMember':
       return isNonEmptyString(value);
+    case 'currentRecord':
+      return isNonEmptyString(value) || isNumber(value) || isBoolean(value);
     case 'device':
       return CONDITIONAL_EVALUATION_DEVICES.some((device) => device === value);
     default:

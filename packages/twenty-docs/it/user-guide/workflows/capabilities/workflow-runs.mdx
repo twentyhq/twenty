@@ -14,23 +14,25 @@ Un'**Esecuzione** è una registrazione dell'esecuzione di un flusso di lavoro. O
 ### Dall'editor del flusso di lavoro
 
 1. Apri il flusso di lavoro che desideri monitorare
-2. Fai clic sul pannello **Esecuzioni** a destra
+2. Apri la scheda **Esecuzioni**
 3. Visualizza un elenco delle esecuzioni recenti con il relativo stato
 
 ### Dalla vista Esecuzioni dei flussi di lavoro
 
-1. Vai a **Esecuzioni dei flussi di lavoro** nella barra laterale
+1. Vai a **Esecuzioni del workflow** nella cartella **Automazioni** della barra laterale
 2. Visualizza le esecuzioni in tutti i flussi di lavoro
 3. Filtra per stato, flusso di lavoro o data
 
 ## Stati delle esecuzioni
 
-| Stato             | Descrizione                                                                                       |
-| ----------------- | ------------------------------------------------------------------------------------------------- |
-| **In esecuzione** | Il flusso di lavoro è in esecuzione                                                               |
-| **Completato**    | Il flusso di lavoro è terminato correttamente                                                     |
-| **Non riuscito**  | Il flusso di lavoro ha riscontrato un errore ed è stato interrotto                                |
-| **In attesa**     | Il flusso di lavoro è in pausa (ad es., in attesa di un'azione Ritardo o dell'invio di un modulo) |
+| Stato                | Descrizione                                                                                          |
+| -------------------- | ---------------------------------------------------------------------------------------------------- |
+| **Accodato**         | Il workflow è in coda e in attesa di avviarsi                                                        |
+| **In esecuzione**    | Il workflow è attualmente in esecuzione, anche mentre attende un'azione Delay o l'invio di un modulo |
+| **Completato**       | Il flusso di lavoro è terminato correttamente                                                        |
+| **Non riuscito**     | Il flusso di lavoro ha riscontrato un errore ed è stato interrotto                                   |
+| **Arresto in corso** | È stato richiesto un arresto e l'esecuzione sta terminando                                           |
+| **Interrotto**       | Il workflow è stato interrotto con il comando **Interrompi**                                         |
 
 ## Dettagli dell'esecuzione
 
@@ -71,6 +73,7 @@ Problemi comuni:
 
 Se un'esecuzione non riesce, puoi:
 
+* Seleziona l'esecuzione e usa **Riprova** per eseguire nuovamente i relativi passaggi non riusciti. Riprova riutilizza le impostazioni salvate con quell'esecuzione, quindi le modifiche alla configurazione si applicano solo alle nuove esecuzioni
 * Correggere il problema di base e attendere il trigger successivo
 * Per i flussi di lavoro manuali, attiva nuovamente il flusso con gli stessi dati o con dati aggiornati
 * Rivedere la logica del flusso di lavoro per evitare errori futuri
@@ -79,8 +82,8 @@ Se un'esecuzione non riesce, puoi:
 
 ### Gestire La Cronologia Esegui
 
-* Le corse sono mantenute per riferimento storico
-* Le corse molto vecchie possono essere archiviate automaticamente
+* Le esecuzioni completate e non riuscite vengono eliminate automaticamente dopo 14 giorni
+* Per ogni workflow vengono conservate solo le 1.000 esecuzioni completate o non riuscite più recenti
 * Esporta i dati di esecuzione se hai bisogno di mantenere i record
 
 ### Monitoraggio Delle Migliori Pratiche

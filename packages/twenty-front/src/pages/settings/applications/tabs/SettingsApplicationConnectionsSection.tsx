@@ -61,9 +61,8 @@ export const SettingsApplicationConnectionsSection = ({
             shouldShowMissingCredentialsBanner={!canStartAuthorization}
           >
             <SettingsApplicationConnectionChecks
-              applicationId={applicationId}
+              connectionProvider={provider}
               connections={providerConnections}
-              hasConnectionCheck={provider.hasConnectionCheck}
             />
             {providerConnections.length > 0 && (
               <Table>

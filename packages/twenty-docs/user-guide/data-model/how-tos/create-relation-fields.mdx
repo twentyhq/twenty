@@ -29,8 +29,8 @@ See [Relation Fields](/user-guide/data-model/capabilities/relation-fields) for r
 2. Select the object where you want the relation (typically the "many" side)
 3. Click **+ New Field**
 4. Select **Relation** as the field type
-5. Choose the **target object**
-6. Select **One-to-Many** or **Many-to-One**
+5. Choose the target object in **Object destination**
+6. In **Relation type**, select **Has many** (one-to-many) or **Belongs to one** (many-to-one)
 7. Enter field names for **both sides** of the relation
 8. Click **Save**
 
@@ -39,7 +39,7 @@ See [Relation Fields](/user-guide/data-model/capabilities/relation-fields) for r
 - Go to **Settings → Data Model → People**
 - Add a Relation field
 - Target: **Companies**
-- Type: **Many-to-One**
+- Relation type: **Belongs to one** (many-to-one)
 - Field on People: **Company**
 - Field on Companies: **Employees**
 

@@ -13,6 +13,7 @@ import { TELEGRAM_DISCONNECTED_TEXT } from 'src/logic-functions/constants/telegr
 import { TELEGRAM_LINK_CONFLICT_TEXT } from 'src/logic-functions/constants/telegram-link-conflict-text';
 import { TELEGRAM_LINK_EXPIRED_TEXT } from 'src/logic-functions/constants/telegram-link-expired-text';
 import { TELEGRAM_LINK_TOKEN_TTL_MS } from 'src/logic-functions/constants/telegram-link-token-ttl-ms';
+import { TELEGRAM_LINKED_TO_ANOTHER_MEMBER_TEXT } from 'src/logic-functions/constants/telegram-linked-to-another-member-text';
 import { TELEGRAM_NOT_CONNECTED_TEXT } from 'src/logic-functions/constants/telegram-not-connected-text';
 import { telegramStartUserLinkHandler } from 'src/logic-functions/telegram-start-user-link';
 import { telegramUpdateHandler } from 'src/logic-functions/telegram-update-handler';
@@ -272,15 +273,86 @@ describe('connecting a Telegram account', () => {
     ).toEqual({ outcome: 'LINKED' });
   });
 
-  it('moves the account to another member of the same workspace', async () => {
+  it('keeps an account linked to another member until it disconnects', async () => {
     await deliver(buildMessageUpdate(`/start ${(await startLink()).token}`));
 
     const { token } = await startLink({ workspaceMemberId: 'member-2' });
+    const conflict = await deliver(buildMessageUpdate(`/start ${token}`));
+
+    expect(conflict.handled).toEqual({ outcome: 'LINKED_TO_ANOTHER_MEMBER' });
+    expect(coreFake.state.links).toEqual([
+      expect.objectContaining({ id: 'link-1', workspaceMemberId: 'member-1' }),
+    ]);
+    expect(lastSentText()).toBe(TELEGRAM_LINKED_TO_ANOTHER_MEMBER_TEXT);
+
+    await deliver(buildMessageUpdate('/disconnect'));
+
+    const retry = await deliver(buildMessageUpdate(`/start ${token}`));
+
+    expect(retry.handled).toEqual({ outcome: 'LINKED' });
+    expect(coreFake.state.links).toEqual([
+      expect.objectContaining({ workspaceMemberId: 'member-2' }),
+    ]);
+  });
+
+  it('links an account to one member when two members links are opened at once', async () => {
+    const first = await startLink();
+    const second = await startLink({ workspaceMemberId: 'member-2' });
+
+    const deliveries = await Promise.all([
+      deliver(buildMessageUpdate(`/start ${first.token}`)),
+      deliver(buildMessageUpdate(`/start ${second.token}`)),
+    ]);
+
+    expect(
+      deliveries.map((delivery) => delivery.handled?.outcome).sort(),
+    ).toEqual(['LINKED', 'LINKED_TO_ANOTHER_MEMBER']);
+    expect(coreFake.state.links).toHaveLength(1);
+  });
+
+  it('keeps the link usable when the account is saved where it cannot be read back', async () => {
+    const { token } = await startLink();
+
+    coreFake.state.links.push({
+      id: 'hidden-link',
+      telegramUserId: `${TELEGRAM_USER.id}`,
+      workspaceMemberId: 'member-2',
+    });
+    const query = coreFake.client.query;
+    const querySpy = vi
+      .spyOn(coreFake.client, 'query')
+      .mockImplementation(async (request) =>
+        'telegramUserLinks' in request
+          ? {
+              telegramUserLinks: {
+                edges: [],
+                pageInfo: { hasNextPage: false, endCursor: null },
+              },
+            }
+          : query(request),
+      );
+
+    await expect(
+      deliver(buildMessageUpdate(`/start ${token}`)),
+    ).rejects.toThrow('duplicate key');
+
+    querySpy.mockRestore();
+    coreFake.state.links = [];
+
+    const { handled } = await deliver(buildMessageUpdate(`/start ${token}`));
+
+    expect(handled).toEqual({ outcome: 'LINKED' });
+  });
+
+  it('lets a member connect the same account again', async () => {
+    await deliver(buildMessageUpdate(`/start ${(await startLink()).token}`));
+
+    const { token } = await startLink();
     const { handled } = await deliver(buildMessageUpdate(`/start ${token}`));
 
     expect(handled).toEqual({ outcome: 'LINKED' });
     expect(coreFake.state.links).toEqual([
-      expect.objectContaining({ id: 'link-1', workspaceMemberId: 'member-2' }),
+      expect.objectContaining({ id: 'link-1', workspaceMemberId: 'member-1' }),
     ]);
   });
 

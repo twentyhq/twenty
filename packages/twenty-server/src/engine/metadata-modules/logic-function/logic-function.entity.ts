@@ -28,10 +28,7 @@ import { type JsonbProperty } from 'src/engine/workspace-manager/workspace-migra
 
 export const DEFAULT_LOGIC_FUNCTION_TIMEOUT_SECONDS = 300;
 
-export enum LogicFunctionRuntime {
-  NODE18 = 'nodejs18.x',
-  NODE22 = 'nodejs22.x',
-}
+export const LOGIC_FUNCTION_RUNTIME = 'nodejs26.x';
 
 export enum LogicFunctionExecutionMode {
   LIVE = 'LIVE',
@@ -63,8 +60,9 @@ export class LogicFunctionEntity
   @Column({ nullable: true, type: 'varchar' })
   description: string | null;
 
-  @Column({ nullable: false, default: LogicFunctionRuntime.NODE22 })
-  runtime: LogicFunctionRuntime;
+  // Informational: the Lambda driver runs every function on LOGIC_FUNCTION_RUNTIME.
+  @Column({ nullable: false, default: LOGIC_FUNCTION_RUNTIME })
+  runtime: string;
 
   @Column({ nullable: false, default: DEFAULT_LOGIC_FUNCTION_TIMEOUT_SECONDS })
   @Check(`"timeoutSeconds" >= 1 AND "timeoutSeconds" <= 900`)
