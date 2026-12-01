@@ -439,7 +439,15 @@ const createCalendarEvent = async (
   if (participants.length > 0) {
     await client.mutation({
       destroyCalendarEventParticipants: {
-        __args: { filter: { calendarEventId: { eq: id } } },
+        __args: {
+          filter: {
+            id: {
+              in: participants.map(
+                (participant: { id: string }) => participant.id,
+              ),
+            },
+          },
+        },
         id: true,
       },
     });
@@ -552,7 +560,15 @@ const createMessage = async (
   if (participants.length > 0) {
     await client.mutation({
       destroyMessageParticipants: {
-        __args: { filter: { messageId: { eq: id } } },
+        __args: {
+          filter: {
+            id: {
+              in: participants.map(
+                (participant: { id: string }) => participant.id,
+              ),
+            },
+          },
+        },
         id: true,
       },
     });
