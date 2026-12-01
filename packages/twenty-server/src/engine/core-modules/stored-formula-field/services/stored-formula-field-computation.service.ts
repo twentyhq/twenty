@@ -2,7 +2,6 @@ import { Injectable } from '@nestjs/common';
 
 import chunk from 'lodash.chunk';
 import isEqual from 'lodash.isequal';
-import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { StoredFormulaFieldDirtyRecordService } from 'src/engine/core-modules/stored-formula-field/services/stored-formula-field-dirty-record.service';
@@ -141,8 +140,8 @@ export class StoredFormulaFieldComputationService {
 
       await beforeWritingPage(recordIds[recordIds.length - 1]);
 
-      const dirtyMarkCountBeforeRead =
-        await this.storedFormulaFieldDirtyRecordService.getDirtyMarkCount({
+      const dirtyMarkVersionBeforeRead =
+        await this.storedFormulaFieldDirtyRecordService.getDirtyMarkVersion({
           workspaceId,
           objectMetadataId,
         });
@@ -154,14 +153,14 @@ export class StoredFormulaFieldComputationService {
         shouldSkipEventEmission: true,
       });
 
-      const dirtyMarkCountAfterWrite =
-        await this.storedFormulaFieldDirtyRecordService.getDirtyMarkCount({
+      const dirtyMarkVersionAfterWrite =
+        await this.storedFormulaFieldDirtyRecordService.getDirtyMarkVersion({
           workspaceId,
           objectMetadataId,
         });
 
       // A record marked dirty meanwhile may have been recomputed by a live run, then overwritten by this page
-      if (dirtyMarkCountAfterWrite !== dirtyMarkCountBeforeRead) {
+      if (dirtyMarkVersionAfterWrite !== dirtyMarkVersionBeforeRead) {
         await this.storedFormulaFieldDirtyRecordService.markRecordsDirty({
           workspaceId,
           objectMetadataId,
@@ -403,11 +402,9 @@ export class StoredFormulaFieldComputationService {
 
       joinColumnValues = (
         await joinColumnValuesQueryBuilder.getRawMany<{
-          joinColumnValue: unknown;
+          joinColumnValue: string;
         }>()
-      )
-        .map(({ joinColumnValue }) => joinColumnValue)
-        .filter(isNonEmptyString);
+      ).map(({ joinColumnValue }) => joinColumnValue);
 
       await this.storedFormulaFieldDirtyRecordService.markRecordsDirty({
         workspaceId,

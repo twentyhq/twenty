@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
-import { isNonEmptyArray } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { v4 } from 'uuid';
 
 import { InjectCacheStorage } from 'src/engine/core-modules/cache-storage/decorators/cache-storage.decorator';
 import { CacheStorageService } from 'src/engine/core-modules/cache-storage/services/cache-storage.service';
@@ -10,6 +11,7 @@ import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queu
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
 import { POP_DIRTY_RECORDS_INTO_PROCESSING_SCRIPT } from 'src/engine/core-modules/stored-formula-field/constants/pop-dirty-records-into-processing-script.constant';
 import { RECOMPUTE_DIRTY_STORED_FORMULA_RECORDS_JOB_NAME } from 'src/engine/core-modules/stored-formula-field/constants/recompute-dirty-stored-formula-records-job-name.constant';
+import { STORED_FORMULA_FIELD_DIRTY_MARK_VERSION_TTL_MS } from 'src/engine/core-modules/stored-formula-field/constants/stored-formula-field-dirty-mark-version-ttl-ms.constant';
 import { STORED_FORMULA_FIELD_RECOMPUTE_RUN_TTL_MS } from 'src/engine/core-modules/stored-formula-field/constants/stored-formula-field-recompute-run-ttl-ms.constant';
 import { STORED_FORMULA_FIELD_RECOMPUTE_DEBOUNCE_MS } from 'src/engine/core-modules/stored-formula-field/constants/stored-formula-field-recompute-debounce-ms.constant';
 import { type RecomputeDirtyStoredFormulaRecordsJobData } from 'src/engine/core-modules/stored-formula-field/types/recompute-dirty-stored-formula-records-job-data.type';
@@ -34,13 +36,14 @@ export class StoredFormulaFieldDirtyRecordService {
       return;
     }
 
-    await this.cacheStorageService.incrBy(
+    await this.cacheStorageService.set(
       this.getKey({
-        prefix: 'dirty-mark-count',
+        prefix: 'dirty-mark-version',
         workspaceId,
         objectMetadataId,
       }),
-      1,
+      v4(),
+      STORED_FORMULA_FIELD_DIRTY_MARK_VERSION_TTL_MS,
     );
     await this.cacheStorageService.setAdd(
       this.getKey({
@@ -54,19 +57,32 @@ export class StoredFormulaFieldDirtyRecordService {
     await this.scheduleRecompute({ workspaceId, objectMetadataId });
   }
 
-  async getDirtyMarkCount({
+  // A version recreated after a flush or expiry never equals one read before, so it reads as a change
+  async getDirtyMarkVersion({
     workspaceId,
     objectMetadataId,
-  }: RecomputeDirtyStoredFormulaRecordsJobData): Promise<number> {
-    const [dirtyMarkCount] = await this.cacheStorageService.mget<number>([
-      this.getKey({
-        prefix: 'dirty-mark-count',
-        workspaceId,
-        objectMetadataId,
-      }),
-    ]);
+  }: RecomputeDirtyStoredFormulaRecordsJobData): Promise<string> {
+    const dirtyMarkVersionKey = this.getKey({
+      prefix: 'dirty-mark-version',
+      workspaceId,
+      objectMetadataId,
+    });
+    const dirtyMarkVersion =
+      await this.cacheStorageService.get<string>(dirtyMarkVersionKey);
 
-    return dirtyMarkCount ?? 0;
+    if (isDefined(dirtyMarkVersion)) {
+      return dirtyMarkVersion;
+    }
+
+    const createdDirtyMarkVersion = v4();
+
+    await this.cacheStorageService.set(
+      dirtyMarkVersionKey,
+      createdDirtyMarkVersion,
+      STORED_FORMULA_FIELD_DIRTY_MARK_VERSION_TTL_MS,
+    );
+
+    return createdDirtyMarkVersion;
   }
 
   async markProcessingRecordsDirty({
@@ -200,7 +216,7 @@ export class StoredFormulaFieldDirtyRecordService {
   }: RecomputeDirtyStoredFormulaRecordsJobData & {
     prefix:
       | 'dirty-record-ids'
-      | 'dirty-mark-count'
+      | 'dirty-mark-version'
       | 'processing-record-ids'
       | 'recompute-running';
   }): string {

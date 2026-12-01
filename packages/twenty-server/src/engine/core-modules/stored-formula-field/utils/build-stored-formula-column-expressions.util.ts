@@ -1,4 +1,4 @@
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { type StoredFormulaColumnExpression } from 'src/engine/core-modules/stored-formula-field/types/stored-formula-column-expression.type';
 import { type CompiledFormulaField } from 'src/engine/metadata-modules/formula-field/types/compiled-formula-field.type';
@@ -80,15 +80,17 @@ const addSameRecordReaderFieldMetadataIds = ({
     )
     .map(({ flatFieldMetadata }) => flatFieldMetadata.id);
 
-  return readerFieldMetadataIds.length === 0
-    ? formulaFieldMetadataIds
-    : addSameRecordReaderFieldMetadataIds({
-        storedFormulaFields,
-        formulaFieldMetadataIds: new Set([
-          ...formulaFieldMetadataIds,
-          ...readerFieldMetadataIds,
-        ]),
-      });
+  if (!isNonEmptyArray(readerFieldMetadataIds)) {
+    return formulaFieldMetadataIds;
+  }
+
+  return addSameRecordReaderFieldMetadataIds({
+    storedFormulaFields,
+    formulaFieldMetadataIds: new Set([
+      ...formulaFieldMetadataIds,
+      ...readerFieldMetadataIds,
+    ]),
+  });
 };
 
 export const buildStoredFormulaColumnExpressions = ({

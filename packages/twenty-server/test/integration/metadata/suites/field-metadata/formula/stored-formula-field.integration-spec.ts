@@ -12,6 +12,8 @@ import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs
 import { FieldMetadataType, RelationType } from 'twenty-shared/types';
 import { getFieldMetadataFormulaEvaluation } from 'twenty-shared/utils';
 
+import { type CacheStorageService } from 'src/engine/core-modules/cache-storage/services/cache-storage.service';
+import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
 import { STORED_FORMULA_FIELD_RECOMPUTE_DEBOUNCE_MS } from 'src/engine/core-modules/stored-formula-field/constants/stored-formula-field-recompute-debounce-ms.constant';
 import { type StoredFormulaFieldComputationService } from 'src/engine/core-modules/stored-formula-field/services/stored-formula-field-computation.service';
 import { type StoredFormulaFieldDirtyRecordService } from 'src/engine/core-modules/stored-formula-field/services/stored-formula-field-dirty-record.service';
@@ -436,6 +438,38 @@ describe('Stored formula fields', () => {
     expect(await findSupplier(firstSupplierId)).toMatchObject({
       gadgetCount: 2,
     });
+  });
+
+  it('should never repeat a dirty-mark version once a cache flush removes it', async () => {
+    const storedFormulaFieldDirtyRecordService =
+      getAppProviderByClassName<StoredFormulaFieldDirtyRecordService>(
+        'StoredFormulaFieldDirtyRecordService',
+      );
+    const storedFormulaFieldCacheStorage = global.app.get<CacheStorageService>(
+      CacheStorageNamespace.EngineStoredFormulaField,
+    );
+    const runScope = {
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+      objectMetadataId: supplierObjectMetadataId,
+    };
+    const markOnceAfterFlush = async () => {
+      await storedFormulaFieldCacheStorage.del(
+        `dirty-mark-version:${SEED_APPLE_WORKSPACE_ID}:${supplierObjectMetadataId}`,
+      );
+      await storedFormulaFieldDirtyRecordService.markRecordsDirty({
+        ...runScope,
+        recordIds: [firstSupplierId],
+      });
+
+      return storedFormulaFieldDirtyRecordService.getDirtyMarkVersion(runScope);
+    };
+
+    const firstVersion = await markOnceAfterFlush();
+    const secondVersion = await markOnceAfterFlush();
+
+    expect(secondVersion).not.toEqual(firstVersion);
+
+    await waitForAllJobsToFinish();
   });
 
   it('should recompute a record marked dirty while another recompute is running', async () => {
