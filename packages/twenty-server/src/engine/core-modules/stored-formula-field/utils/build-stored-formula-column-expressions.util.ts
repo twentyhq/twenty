@@ -14,6 +14,16 @@ export type StoredFormulaComputationPass = {
   lookupJoins: WorkspaceComputedLookupShape[];
 };
 
+const readsSameRecordField = (
+  { dependencies }: CompiledFormulaField,
+  fieldMetadataIds: ReadonlySet<string>,
+): boolean =>
+  dependencies.some(
+    ({ alias, fieldMetadataId }) =>
+      alias === COMPUTED_COLUMN_RECORD_ALIAS &&
+      fieldMetadataIds.has(fieldMetadataId),
+  );
+
 // A stored formula reading another one of the same record waits for a later pass, once that one is written
 const splitIntoDependencyOrderedPasses = (
   storedFormulaFields: CompiledFormulaField[],
@@ -28,12 +38,8 @@ const splitIntoDependencyOrderedPasses = (
       ),
     );
     const readyFormulaFields = remainingFormulaFields.filter(
-      ({ dependencies }) =>
-        !dependencies.some(
-          ({ alias, fieldMetadataId }) =>
-            alias === COMPUTED_COLUMN_RECORD_ALIAS &&
-            remainingFieldMetadataIds.has(fieldMetadataId),
-        ),
+      (formulaField) =>
+        !readsSameRecordField(formulaField, remainingFieldMetadataIds),
     );
     // Formulas cannot read each other in a cycle; this only guards against looping forever
     const pass =
@@ -50,6 +56,35 @@ const splitIntoDependencyOrderedPasses = (
   return passes;
 };
 
+const selectStoredFormulaFields = ({
+  storedFormulaFields,
+  formulaFieldMetadataIds,
+}: {
+  storedFormulaFields: CompiledFormulaField[];
+  formulaFieldMetadataIds?: string[];
+}): CompiledFormulaField[] => {
+  if (!isDefined(formulaFieldMetadataIds)) {
+    return storedFormulaFields;
+  }
+
+  const selectedFieldMetadataIds = new Set(formulaFieldMetadataIds);
+  let previousSize: number;
+
+  do {
+    previousSize = selectedFieldMetadataIds.size;
+
+    for (const formulaField of storedFormulaFields) {
+      if (readsSameRecordField(formulaField, selectedFieldMetadataIds)) {
+        selectedFieldMetadataIds.add(formulaField.flatFieldMetadata.id);
+      }
+    }
+  } while (selectedFieldMetadataIds.size > previousSize);
+
+  return storedFormulaFields.filter(({ flatFieldMetadata }) =>
+    selectedFieldMetadataIds.has(flatFieldMetadata.id),
+  );
+};
+
 export const buildStoredFormulaColumnExpressions = ({
   formulaFieldMetadataIds,
   ...compilationArgs
@@ -62,12 +97,10 @@ export const buildStoredFormulaColumnExpressions = ({
 }): StoredFormulaComputationPass[] => {
   const { formulaFields, lookupShapes } =
     getCompiledObjectFormulaFields(compilationArgs);
-  const storedFormulaFields = formulaFields.filter(
-    ({ isStored, flatFieldMetadata }) =>
-      isStored &&
-      (!isDefined(formulaFieldMetadataIds) ||
-        formulaFieldMetadataIds.includes(flatFieldMetadata.id)),
-  );
+  const storedFormulaFields = selectStoredFormulaFields({
+    storedFormulaFields: formulaFields.filter(({ isStored }) => isStored),
+    formulaFieldMetadataIds,
+  });
 
   return splitIntoDependencyOrderedPasses(storedFormulaFields).map(
     (passFormulaFields) => {
