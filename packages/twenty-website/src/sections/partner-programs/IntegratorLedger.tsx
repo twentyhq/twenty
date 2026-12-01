@@ -165,8 +165,8 @@ const Panel = styled.div`
   /* Wide: the level cards' two columns, at the section's full width, so
      the page keeps one measure. What it is faces the coins; what you set
      faces the bill laid on them, on three rows they share (subgrid): the
-     count with the bill's lines, the slider's track with its rule, the
-     footnote with its total. */
+     legend with the bill's lines, the slider's track with its rule, the
+     count with its total. */
   @container (min-width: 880px) {
     column-gap: ${spacing(4)};
     display: grid;
@@ -204,16 +204,6 @@ const Panel = styled.div`
     to {
       opacity: 1;
       transform: none;
-    }
-  }
-
-  @keyframes integratorLedgerColumnIn {
-    from {
-      clip-path: inset(100% 0 0 0);
-    }
-
-    to {
-      clip-path: inset(0 0 0 0);
     }
   }
 
@@ -263,12 +253,12 @@ const ModelFrame = styled.div`
   }
 `;
 
-// Wide, the seats answer the bill row for row: the footnote (what the
-// price is) beside its lines, line for line; the slider's
-// track level with its rule; the count and its name beside the total and
-// its name, in the same figure style. On a phone they read in their own
-// order: count, slider, footnote. The note takes the bill's padding so
-// text lines up with text, not with the card's edge.
+// Wide, the seats answer the bill row for row: the legend beside its
+// lines, line for line; the slider's track level with its rule; the count
+// and its name beside the total and its name, in the same figure style. On
+// a phone they read in their own order: count, slider, legend. The note
+// takes the bill's padding so text lines up with text, not with the card's
+// edge.
 const NoteArea = styled.div`
   grid-area: note;
 
@@ -299,10 +289,6 @@ const NoteArea = styled.div`
 `;
 
 // The count and the bill's total share one figure style.
-const SliderTrack = styled.div`
-  position: relative;
-`;
-
 const FigureValue = styled.output`
   ${typeRampDeclarations('headingLg')}
   color: ${semanticColor.ink};
@@ -317,9 +303,9 @@ const FigureLabel = styled.label`
   display: block;
 `;
 
-// The commission as a bill: the level cards' card (radius), on the grey
-// the light section's cards take, its lines over the level cards' dotted
-// rule, the total last.
+// The commission as a bill: the level cards' card (radius and line), in
+// white on the pile, its lines over the level cards' dotted rule, the
+// total last.
 const Bill = styled.div`
   background-color: ${color('white')};
   border: 1px solid ${semanticColor.line};
@@ -525,20 +511,18 @@ export function IntegratorLedger({
             </FigureLabel>
             <FigureValue htmlFor="integrator-ledger-seats">{seats}</FigureValue>
           </div>
-          <SliderTrack>
-            <Slider
-              id="integrator-ledger-seats"
-              max={maxSeats}
-              min={minSeats}
-              onChange={handleSeatsChange}
-              step={INTEGRATOR_LEDGER.seatStep}
-              style={cssVariableStyle({
-                '--progress': `${seatProgress * 100}%`,
-              })}
-              type="range"
-              value={seats}
-            />
-          </SliderTrack>
+          <Slider
+            id="integrator-ledger-seats"
+            max={maxSeats}
+            min={minSeats}
+            onChange={handleSeatsChange}
+            step={INTEGRATOR_LEDGER.seatStep}
+            style={cssVariableStyle({
+              '--progress': `${seatProgress * 100}%`,
+            })}
+            type="range"
+            value={seats}
+          />
           <FootnoteLines>
             {footnoteLines.map(({ icon, text }) => {
               const LineIcon = FOOTNOTE_ICONS[icon];
