@@ -1682,6 +1682,18 @@ export interface EventLogRecord {
 
 export type EventLogTable = 'APPLICATION_LOG' | 'OBJECT_EVENT' | 'PAGEVIEW' | 'USAGE_EVENT' | 'WORKSPACE_EVENT'
 
+export interface EventMetadata {
+    applicationId: Scalars['UUID']
+    description?: Scalars['String']
+    icon?: Scalars['String']
+    id: Scalars['UUID']
+    label: Scalars['String']
+    name: Scalars['String']
+    schema: Scalars['JSON']
+    universalIdentifier: Scalars['UUID']
+    __typename: 'EventMetadata'
+}
+
 export interface EventSubscription {
     eventStreamId: Scalars['String']
     metadataEvents: MetadataEvent[]
@@ -3343,6 +3355,7 @@ export interface Query {
     findManyAgents: Agent[]
     findManyApplicationRegistrations: ApplicationRegistration[]
     findManyApplications: Application[]
+    findManyEventMetadata: EventMetadata[]
     findManyLogicFunctions: LogicFunction[]
     findManyMarketplaceApps: MarketplaceApp[]
     findManyPublicDomains: PublicDomain[]
@@ -6616,6 +6629,19 @@ export interface EventLogRecordGenqlSelection{
     __scalar?: boolean | number
 }
 
+export interface EventMetadataGenqlSelection{
+    applicationId?: boolean | number
+    description?: boolean | number
+    icon?: boolean | number
+    id?: boolean | number
+    label?: boolean | number
+    name?: boolean | number
+    schema?: boolean | number
+    universalIdentifier?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
 export interface EventSubscriptionGenqlSelection{
     eventStreamId?: boolean | number
     metadataEvents?: MetadataEventGenqlSelection
@@ -8381,6 +8407,7 @@ export interface QueryGenqlSelection{
     findManyAgents?: AgentGenqlSelection
     findManyApplicationRegistrations?: ApplicationRegistrationGenqlSelection
     findManyApplications?: ApplicationGenqlSelection
+    findManyEventMetadata?: EventMetadataGenqlSelection
     findManyLogicFunctions?: LogicFunctionGenqlSelection
     findManyMarketplaceApps?: (MarketplaceAppGenqlSelection & { __args?: {universalIdentifiers?: (Scalars['String'][] | null)} })
     findManyPublicDomains?: PublicDomainGenqlSelection
@@ -11322,6 +11349,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     export const isEventLogRecord = (obj?: { __typename?: any } | null): obj is EventLogRecord => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isEventLogRecord"')
       return EventLogRecord_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const EventMetadata_possibleTypes: string[] = ['EventMetadata']
+    export const isEventMetadata = (obj?: { __typename?: any } | null): obj is EventMetadata => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isEventMetadata"')
+      return EventMetadata_possibleTypes.includes(obj.__typename)
     }
     
 

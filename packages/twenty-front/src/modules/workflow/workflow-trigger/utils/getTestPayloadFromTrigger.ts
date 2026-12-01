@@ -1,4 +1,5 @@
 import { type WorkflowTrigger } from '@/workflow/types/Workflow';
+import { getAppEventTestPayload } from '@/workflow/workflow-trigger/utils/getAppEventTestPayload';
 import { assertUnreachable } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 
@@ -9,6 +10,9 @@ export const getTestPayloadFromTrigger = (
     case 'MANUAL':
     case 'CRON': {
       return undefined;
+    }
+    case 'APP_EVENT': {
+      return getAppEventTestPayload(trigger.settings.outputSchema);
     }
     case 'WEBHOOK': {
       if (trigger.settings.httpMethod === 'POST') {

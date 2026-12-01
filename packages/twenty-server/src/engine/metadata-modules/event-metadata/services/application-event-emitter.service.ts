@@ -15,6 +15,7 @@ import {
 import { findApplicationFlatEventMetadataOrThrow } from 'src/engine/metadata-modules/event-metadata/utils/find-application-flat-event-metadata-or-throw.util';
 import { AgentAppEventTriggerService } from 'src/engine/metadata-modules/ai/ai-agent-trigger/services/agent-app-event-trigger.service';
 import { AppEventTriggerService } from 'src/engine/core-modules/logic-function/logic-function-trigger/triggers/app-event/app-event-trigger.service';
+import { WorkflowAppEventTriggerWorkspaceService } from 'src/modules/workflow/workflow-trigger/automated-trigger/workspace-services/workflow-app-event-trigger.workspace-service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 @Injectable()
@@ -23,6 +24,7 @@ export class ApplicationEventEmitterService {
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly appEventTriggerService: AppEventTriggerService,
     private readonly agentAppEventTriggerService: AgentAppEventTriggerService,
+    private readonly workflowAppEventTriggerWorkspaceService: WorkflowAppEventTriggerWorkspaceService,
   ) {}
 
   async emit({
@@ -91,6 +93,9 @@ export class ApplicationEventEmitterService {
 
     await this.appEventTriggerService.triggerLogicFunctions(listenerTarget);
     await this.agentAppEventTriggerService.triggerAgents(listenerTarget);
+    await this.workflowAppEventTriggerWorkspaceService.triggerWorkflows(
+      listenerTarget,
+    );
 
     return { id: occurrence.id, occurredAt: occurrence.occurredAt };
   }
