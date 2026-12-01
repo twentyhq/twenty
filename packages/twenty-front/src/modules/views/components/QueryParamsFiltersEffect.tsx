@@ -6,7 +6,7 @@ import { useRecordIndexContextOrThrow } from '@/object-record/record-index/conte
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { useFiltersFromQueryParams } from '@/views/hooks/internal/useFiltersFromQueryParams';
 import { useHasFiltersInQueryParams } from '@/views/hooks/internal/useHasFiltersInQueryParams';
-import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
+import { useIsCurrentViewReadyForQueryParams } from '@/views/hooks/internal/useIsCurrentViewReadyForQueryParams';
 import { useMapViewFiltersToFilters } from '@/views/hooks/useMapViewFiltersToFilters';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -15,11 +15,9 @@ export const QueryParamsFiltersEffect = () => {
     useFiltersFromQueryParams();
   const { hasFiltersQueryParams } = useHasFiltersInQueryParams();
 
-  const { currentView } = useGetCurrentViewOnly();
-
   const { mapViewFiltersToRecordFilters } = useMapViewFiltersToFilters();
 
-  const { recordIndexId, objectMetadataItem } = useRecordIndexContextOrThrow();
+  const { recordIndexId } = useRecordIndexContextOrThrow();
   const setCurrentRecordFilters = useSetAtomComponentState(
     currentRecordFiltersComponentState,
     recordIndexId,
@@ -29,14 +27,11 @@ export const QueryParamsFiltersEffect = () => {
     recordIndexId,
   );
 
-  const currentViewObjectMetadataItemIsDifferentFromUrlObjectMetadataItem =
-    currentView?.objectMetadataId !== objectMetadataItem.id;
+  const isCurrentViewReadyForQueryParams =
+    useIsCurrentViewReadyForQueryParams();
 
   useEffect(() => {
-    if (
-      !hasFiltersQueryParams ||
-      currentViewObjectMetadataItemIsDifferentFromUrlObjectMetadataItem
-    ) {
+    if (!hasFiltersQueryParams || !isCurrentViewReadyForQueryParams) {
       return;
     }
 
@@ -75,7 +70,7 @@ export const QueryParamsFiltersEffect = () => {
 
     loadFiltersFromQueryParams();
   }, [
-    currentViewObjectMetadataItemIsDifferentFromUrlObjectMetadataItem,
+    isCurrentViewReadyForQueryParams,
     mapViewFiltersToRecordFilters,
     getFiltersFromQueryParams,
     getFilterGroupsFromQueryParams,

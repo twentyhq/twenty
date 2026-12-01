@@ -3,26 +3,21 @@ import { useSearchParams } from 'react-router-dom';
 
 import { useHasFiltersInQueryParams } from '@/views/hooks/internal/useHasFiltersInQueryParams';
 import { useSortsFromQueryParams } from '@/views/hooks/internal/useSortsFromQueryParams';
-import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
+import { useIsCurrentViewReadyForQueryParams } from '@/views/hooks/internal/useIsCurrentViewReadyForQueryParams';
 
 export const QueryParamsCleanupEffect = () => {
   const { hasFiltersQueryParams } = useHasFiltersInQueryParams();
-  const { hasSortsQueryParams, objectMetadataItem } = useSortsFromQueryParams();
-
-  const { currentView } = useGetCurrentViewOnly();
+  const { hasSortsQueryParams } = useSortsFromQueryParams();
 
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [hasCleanedQueryParams, setHasCleanedQueryParams] = useState(false);
 
-  const currentViewObjectMetadataItemIsDifferentFromUrlObjectMetadataItem =
-    currentView?.objectMetadataId !== objectMetadataItem.id;
+  const isCurrentViewReadyForQueryParams =
+    useIsCurrentViewReadyForQueryParams();
 
   useEffect(() => {
-    if (
-      currentViewObjectMetadataItemIsDifferentFromUrlObjectMetadataItem ||
-      hasCleanedQueryParams
-    ) {
+    if (!isCurrentViewReadyForQueryParams || hasCleanedQueryParams) {
       return;
     }
 
@@ -46,7 +41,7 @@ export const QueryParamsCleanupEffect = () => {
     setSearchParams(newParams, { replace: true });
     setHasCleanedQueryParams(true);
   }, [
-    currentViewObjectMetadataItemIsDifferentFromUrlObjectMetadataItem,
+    isCurrentViewReadyForQueryParams,
     hasFiltersQueryParams,
     hasSortsQueryParams,
     hasCleanedQueryParams,

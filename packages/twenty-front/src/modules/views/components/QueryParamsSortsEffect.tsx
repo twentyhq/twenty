@@ -1,11 +1,12 @@
 import { useEffect } from 'react';
 
 import { useSortsFromQueryParams } from '@/views/hooks/internal/useSortsFromQueryParams';
+import { useIsCurrentViewReadyForQueryParams } from '@/views/hooks/internal/useIsCurrentViewReadyForQueryParams';
 import { useApplyViewSortsToCurrentRecordSorts } from '@/views/hooks/useApplyViewSortsToCurrentRecordSorts';
 import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
 
 export const QueryParamsSortsEffect = () => {
-  const { hasSortsQueryParams, getSortsFromQueryParams, objectMetadataItem } =
+  const { hasSortsQueryParams, getSortsFromQueryParams } =
     useSortsFromQueryParams();
 
   const { currentView } = useGetCurrentViewOnly();
@@ -13,14 +14,11 @@ export const QueryParamsSortsEffect = () => {
   const { applyViewSortsToCurrentRecordSorts } =
     useApplyViewSortsToCurrentRecordSorts();
 
-  const currentViewObjectMetadataItemIsDifferentFromUrlObjectMetadataItem =
-    currentView?.objectMetadataId !== objectMetadataItem.id;
+  const isCurrentViewReadyForQueryParams =
+    useIsCurrentViewReadyForQueryParams();
 
   useEffect(() => {
-    if (
-      !hasSortsQueryParams ||
-      currentViewObjectMetadataItemIsDifferentFromUrlObjectMetadataItem
-    ) {
+    if (!hasSortsQueryParams || !isCurrentViewReadyForQueryParams) {
       return;
     }
 
@@ -37,7 +35,7 @@ export const QueryParamsSortsEffect = () => {
     hasSortsQueryParams,
     getSortsFromQueryParams,
     applyViewSortsToCurrentRecordSorts,
-    currentViewObjectMetadataItemIsDifferentFromUrlObjectMetadataItem,
+    isCurrentViewReadyForQueryParams,
     currentView?.id,
   ]);
 
