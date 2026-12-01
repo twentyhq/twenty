@@ -61,10 +61,8 @@ export class RecordAccessGroupPropagationService {
     objectMetadataId,
     recordIds,
     transactionScope,
-  }: {
+  }: Pick<RelatedRecords, 'objectMetadataId' | 'recordIds'> & {
     workspaceId: string;
-    objectMetadataId: string;
-    recordIds: string[];
     transactionScope: RecordPermissionTransactionScope;
   }): Promise<void> {
     const recordsToPlan = await this.recomputeRelatedRecordsInWrite({

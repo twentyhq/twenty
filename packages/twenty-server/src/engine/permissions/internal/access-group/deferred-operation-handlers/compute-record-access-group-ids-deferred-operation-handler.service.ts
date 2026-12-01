@@ -85,23 +85,15 @@ export class ComputeRecordAccessGroupIdsDeferredOperationHandlerService implemen
           }),
         ];
       } else {
-        const lockedRecordIds = isDefined(accessGroupIdChanges)
-          ? await this.recordAccessGroupComputationService.recomputeRecordAccessGroupIdsAffectedByAccessGroupIdChanges(
-              {
-                workspaceId,
-                objectMetadataId,
-                afterRecordId,
-                ...accessGroupIdChanges,
-              },
-            )
-          : await this.recordAccessGroupComputationService.recomputeRecordAccessGroupIdsOfAllObjectRecords(
-              { workspaceId, objectMetadataId, afterRecordId },
-            );
-
         stepsToAdd = this.buildLockedRecordSteps({
           workspaceId,
           objectMetadataId,
-          lockedRecordIds,
+          lockedRecordIds: await this.recomputeObjectStep({
+            workspaceId,
+            objectMetadataId,
+            afterRecordId,
+            accessGroupIdChanges,
+          }),
           attemptCount: 1,
         });
       }
@@ -116,6 +108,34 @@ export class ComputeRecordAccessGroupIdsDeferredOperationHandlerService implemen
         workspaceId,
       );
     }
+  }
+
+  private async recomputeObjectStep({
+    workspaceId,
+    objectMetadataId,
+    afterRecordId,
+    accessGroupIdChanges,
+  }: Pick<
+    AccessGroupComputePlanStep,
+    'objectMetadataId' | 'accessGroupIdChanges'
+  > & {
+    workspaceId: string;
+    afterRecordId: string | null;
+  }): Promise<string[]> {
+    if (isDefined(accessGroupIdChanges)) {
+      return this.recordAccessGroupComputationService.recomputeRecordAccessGroupIdsAffectedByAccessGroupIdChanges(
+        {
+          workspaceId,
+          objectMetadataId,
+          afterRecordId,
+          ...accessGroupIdChanges,
+        },
+      );
+    }
+
+    return this.recordAccessGroupComputationService.recomputeRecordAccessGroupIdsOfAllObjectRecords(
+      { workspaceId, objectMetadataId, afterRecordId },
+    );
   }
 
   private buildLockedRecordSteps({
