@@ -34,6 +34,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Breaking Changes
 
+- **An OAuth connection provider's client secret no longer reaches logic functions.** The server variable named by `clientSecretVariable` is now undefined in `process.env`; Twenty still uses it to exchange and refresh tokens, and the variable named by `clientIdVariable` is still passed. An app that read its client secret in code must stop doing so, and must not treat the missing value as a reason to skip a check such as webhook signature verification. This is server behaviour, so it applies to every version of an app as soon as its server is upgraded.
+
 - **Date comparisons in rule expressions now compare values rather than timestamp spellings.** `==` and `!=` compare a date with a date-time by UTC calendar day; two date-times compare as instants for equality and ordering, including equivalent offsets and fractional-second precision. Existing rules and trigger conditions that relied on strict string equality or lexicographic timestamp ordering can change result.
 
 - **`ruleExpression.daysSince` is removed; use `ruleExpression.dateDiff(field, ruleExpression.now, 'DAY')`.** `dateDiff` gives the same whole UTC days, and also minutes, hours, weeks, months, quarters or years. `daysSince` is also removed from string expressions. Update existing rules to `dateDiff(date, now, 'DAY')` before upgrading.

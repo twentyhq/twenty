@@ -133,16 +133,30 @@ Avvia il flusso di lavoro quando viene ricevuta una richiesta GET o POST da un s
 L'URL inizia solo una volta che il flusso di lavoro è attivato. Prima di questo, utilizzare **Test** per eseguire il flusso di lavoro. Per il POST, la prova utilizza il corpo previsto come dati di campione.
 </Note>
 
+## Evento dell'app
+
+Avvia il workflow quando un'app installata segnala uno dei suoi eventi, ad esempio la ricezione di un messaggio. Gli eventi di ogni app sono elencati in **App** nel selettore dei trigger e vengono visualizzati solo quando un'app installata dichiara degli eventi.
+
+**Configurazione:**:
+
+* Seleziona l'evento. Ogni opzione mostra l'app da cui proviene.
+* Le proprietà dell'evento sono disponibili per i passaggi successivi come variabili, ad esempio `{{trigger.properties.text}}`, insieme a `{{trigger.occurredAt}}`.
+
+<Note>
+**Test** esegue il workflow con un evento di esempio creato dalle proprietà dichiarate dall'app.
+</Note>
+
 ## Scegliere l'attivatore giusto
 
-| Caso d'uso                            | Attivatore consigliato                |
-| ------------------------------------- | ------------------------------------- |
-| Nuovi lead da elaborare               | Record Creato                         |
-| Modifiche ai dati da sincronizzare    | Record Aggiornato                     |
-| Gestione dati da importazione/manuale | Il record è stato creato o aggiornato |
-| Pulizia dopo l'eliminazione           | Record Eliminato                      |
-| Azione avviata dall'utente            | Avvia Manualmente                     |
-| Report ricorrenti                     | Su pianificazione                     |
-| Integrazione esterna                  | Webhook o Su pianificazione           |
+| Caso d'uso                                    | Attivatore consigliato                |
+| --------------------------------------------- | ------------------------------------- |
+| Nuovi lead da elaborare                       | Record Creato                         |
+| Modifiche ai dati da sincronizzare            | Record Aggiornato                     |
+| Gestione dati da importazione/manuale         | Il record è stato creato o aggiornato |
+| Pulizia dopo l'eliminazione                   | Record Eliminato                      |
+| Azione avviata dall'utente                    | Avvia Manualmente                     |
+| Report ricorrenti                             | Su pianificazione                     |
+| Integrazione esterna                          | Webhook o Su pianificazione           |
+| Si è verificato qualcosa in un'app installata | Evento dell'app                       |
 
 <PageBanner illustration="section-apps-logic" />
