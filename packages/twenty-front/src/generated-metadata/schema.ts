@@ -2728,6 +2728,7 @@ export enum FeatureFlagKey {
   IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS = 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS',
   IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED = 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED',
   IS_CUSTOMIZABLE_SIDEBAR_ENABLED = 'IS_CUSTOMIZABLE_SIDEBAR_ENABLED',
+  IS_DASHBOARD_FILTERS_ENABLED = 'IS_DASHBOARD_FILTERS_ENABLED',
   IS_FORMULA_FIELD_ENABLED = 'IS_FORMULA_FIELD_ENABLED',
   IS_INBOX_OBJECT_NAMING_ENABLED = 'IS_INBOX_OBJECT_NAMING_ENABLED',
   IS_INTERNAL_IMPORT_COLUMN_ENABLED = 'IS_INTERNAL_IMPORT_COLUMN_ENABLED',
@@ -4010,7 +4011,6 @@ export type Mutation = {
   rotateApplicationRegistrationClientSecret: RotateClientSecret;
   runAgent: RunAgentResult;
   runApplicationHealthCheck?: Maybe<ApplicationHealthCheckResult>;
-  runConnectionChecks: Array<ConnectionCheckResult>;
   runMyApplicationHealthCheck?: Maybe<ApplicationHealthCheckResult>;
   saveImapSmtpCaldavAccount: ImapSmtpCaldavConnectionSuccess;
   sendAppChannelMessage: SendAppChannelMessageOutput;
@@ -5090,11 +5090,6 @@ export type MutationRunApplicationHealthCheckArgs = {
 };
 
 
-export type MutationRunConnectionChecksArgs = {
-  applicationId: Scalars['UUID']['input'];
-};
-
-
 export type MutationRunMyApplicationHealthCheckArgs = {
   applicationId: Scalars['UUID']['input'];
 };
@@ -5894,6 +5889,7 @@ export type ObjectMetadataCommandMenuItemPayload = {
 export enum ObjectOpenRecordIn {
   RECORD_PAGE = 'RECORD_PAGE',
   SIDE_PANEL = 'SIDE_PANEL',
+  SPLIT_VIEW = 'SPLIT_VIEW',
   USER_CHOICE = 'USER_CHOICE'
 }
 
@@ -6005,7 +6001,8 @@ export type OnboardingStepSuccess = {
 
 export enum OpenRecordIn {
   RECORD_PAGE = 'RECORD_PAGE',
-  SIDE_PANEL = 'SIDE_PANEL'
+  SIDE_PANEL = 'SIDE_PANEL',
+  SPLIT_VIEW = 'SPLIT_VIEW'
 }
 
 export type PageInfo = {
@@ -6362,6 +6359,7 @@ export type Query = {
   checkWorkspaceSubdomainAvailability: SubdomainAvailabilityDto;
   commandMenuItem?: Maybe<CommandMenuItem>;
   commandMenuItems: Array<CommandMenuItem>;
+  connectionChecks: Array<ConnectionCheckResult>;
   currentUser: User;
   currentUserApplicationAuthorizations: Array<ApplicationAuthorization>;
   currentUserSessions: Array<UserSession>;
@@ -6625,6 +6623,11 @@ export type QueryCheckWorkspaceSubdomainAvailabilityArgs = {
 
 export type QueryCommandMenuItemArgs = {
   id: Scalars['UUID']['input'];
+};
+
+
+export type QueryConnectionChecksArgs = {
+  connectionProviderId: Scalars['UUID']['input'];
 };
 
 

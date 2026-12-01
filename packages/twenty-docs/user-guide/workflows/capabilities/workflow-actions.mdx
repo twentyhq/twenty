@@ -37,7 +37,7 @@ Modifies an existing record in a selected object.
 - Select the target object
 - Choose the specific record to update.
   - You can either choose a fixed record, using the drop down menu displaying all available records.
-  - Or you can have the record dynamically selected, by designating a record found in a previous step, using the `(x+)`. You cannot search for the record based on different criteria at this stage. If you've not yet identified the record, add a `Search Record` step before this `Update Record` step.
+  - Or you can have the record dynamically selected, by designating a record found in a previous step, using the `(x+)`. You cannot search for the record based on different criteria at this stage. If you've not yet identified the record, add a `Search Records` step before this `Update Record` step.
 - Select fields to modify and enter new values
 
 **Output**: The updated record data is available for use in subsequent steps.
@@ -67,14 +67,14 @@ Finds records within a selected object using filter conditions.
 </Note>
 
 **Best Practice**: Use [branches](/user-guide/workflows/capabilities/workflow-branches) after Search Records to handle "found" vs "not found" scenarios.
-### Upsert Record
+### Create or Update Record
 Creates a new record or updates an existing one based on matching criteria. This is useful when you're not sure if a record already exists.
 
 <img src="/images/user-guide/workflows/upsert_double_identifier.png" style={{width:'100%'}}/>
 
 **Configuration**:
 - Select the target object
-- Note which fields can be used for matching: email for People, domain for Companies, ID for any object, or any field marked as Unique. You'll need to populate at least one of these below.
+- Note which fields can be used for matching (listed under **Unique fields**): email for People, domain for Companies, ID for any object, or any field marked as Unique. You'll need to populate at least one of these below.
 - Fill out the field values. Do not forget to populate at least one of the unique identifiers.
 <Note>
 **Matching usually works even better when adding only one unique identifier.** For example, the screenshot below will match companies based on their domain. The ID is not necessarily needed.
@@ -102,12 +102,12 @@ Picks a single record out of a list of candidates, using a distribution strategy
 | Strategy | Description |
 |---|---|
 | **Random** | Picks one candidate at random |
-| **Round Robin** | Cycles through candidates in order, remembering its position between runs |
-| **Load Balanced** | Picks the candidate currently linked to the fewest records on a field you choose (e.g., the sales rep with the fewest linked opportunities) |
+| **Round robin** | Cycles through candidates in order, remembering its position between runs |
+| **Load balanced** | Picks the candidate currently linked to the fewest records on a field you choose (e.g., the sales rep with the fewest linked opportunities) |
 
-- For **Load Balanced**, select the object and field used to count existing load per candidate
+- For **Load balanced**, select the object in **Balance by** and the field in **Count by** used to count existing load per candidate
 <Note>
-Load Balanced counts every linked record on that field, regardless of status, for example, all opportunities linked to a rep, not just open ones.
+Load balanced counts every linked record on that field, regardless of status, for example, all opportunities linked to a rep, not just open ones.
 </Note>
 
 **Output**: The picked record is available for use in subsequent steps.
@@ -149,14 +149,14 @@ Pauses workflow execution for a specified duration or until a specific date/time
 
 | Type | Description |
 |------|-------------|
-| **Duration** | Wait for a specific amount of time (days, hours, minutes, seconds) |
-| **Scheduled Date** | Wait until a specific date and time |
+| **After a set amount of time** | Wait for a specific amount of time (days, hours, minutes, seconds) |
+| **At a specific date or time** | Wait until a specific date and time |
 
-**Configuration for Duration**:
+**Configuration for After a set amount of time**:
 - Set days, hours, minutes, and/or seconds
 - Combine multiple units (e.g., 2 days and 4 hours)
 
-**Configuration for Scheduled Date**:
+**Configuration for At a specific date or time**:
 - Select a date and time
 - Can reference a date field from a previous step (e.g., follow up 3 days after a meeting)
 
@@ -180,20 +180,17 @@ The scheduled date cannot be in the past. If a date field from a previous step i
 Sends an email from your workflow. This is great for templated group emails. Emails will look like the ones you send from your mailbox.
 It's not suited for newsletters (which require richer formatting) or automated email sequences.
 
-**Prerequisites**: Add an email account in Settings → Accounts
+**Prerequisites**: Add an email account in Settings → Apps preferences
 
 **Configuration**:
-- Select the sender email account
+- Select the sender email account in **From**
 <Note>
-You can only send emails from mailboxes synced to your own Twenty account. Sending from other team members' mailboxes (e.g., the account owner's email) is on the roadmap.
+The **From** list shows mailboxes connected to your own Twenty account. To send from a teammate's mailbox, set **From** to a workspace member variable (for example, the record owner): the workflow uses that member's first connected account that can send email, and fails if they have none.
 </Note>
 
 For all the following steps, you can reference variables from previous steps for personalization.
 
-- Enter recipient email address.
-<Note>
-Only one recipient is possible at the moment.
-</Note>
+- Enter recipient email addresses in **To**, separated by commas. Use **Advanced options** to add **CC**, **BCC**, or **In-Reply-To**.
 - Set subject line.
 - Compose message body. You can format links, create numbered lists, bullet point lists, and add attachments.
 <Note>
@@ -204,6 +201,10 @@ Adding HTML signatures is not possible at the moment.
 Creates a draft email instead of sending it. Same configuration as Send Email, but the message is saved to the connected mailbox's Drafts folder for manual review and sending, rather than going out automatically.
 
 **Configuration**: Same fields as [Send Email](#send-email) — sender account, recipient, subject, and body.
+
+<Note>
+Drafting needs extra access to your Google or Microsoft mailbox. If the step shows **Missing email draft permission**, click **Reauthorize** to grant it.
+</Note>
 
 **Use case**: AI- or workflow-generated emails you want a human to review before they go out.
 
@@ -228,7 +229,7 @@ Opens a form for the person who launches the workflow, to collect input on the s
 </Warning>
 **Configuration**:
 - Configure the fields that users will be asked to fill. For each field, choose
-  - a type among text, number, date, a given record, a select field. Fields from all objects are available for selection.
+  - a type among text, number, date, a given record, a select or multi-select field. Fields from all objects are available for selection.
   - a label
   - a default value under `Placeholder` (optional)
 - Edit the form title
@@ -254,7 +255,7 @@ The fields cannot be made mandatory.
 ### Code
 Runs custom JavaScript within your workflow.
 
-Behind the scenes, each Code action is backed by its own **logic function** — a server-side TypeScript function that runs on the Twenty platform. When you add a Code action, Twenty creates a dedicated logic function for that step and exposes its editor inline, so the code you write lives with the workflow.
+Behind the scenes, each Code action runs on the **logic function** runtime: server-side TypeScript that runs on the Twenty platform. The code you write in the inline editor is stored in the step itself, so it lives with the workflow.
 
 **Configuration**:
 - Access variables from previous steps. You can edit the variables' names dynamically.
@@ -313,8 +314,8 @@ Sends a request to an external API as part of your workflow.
 Runs an AI agent within your workflow to perform intelligent tasks.
 
 **Configuration**:
-- **Agent**: Select an existing AI agent or use the default agent
-- **Prompt**: Write the instruction for the AI agent
+- **Generate** (under **AI** in the action list): choose the model, write the **Prompt**, and set what the step can access in its **Permissions** tab
+- Or pick one of your agents (under **Agents**): the agent sets the instructions, model, and permissions, and you write the **Prompt**
 - Reference variables from previous steps in the prompt
 
 **What AI Agents can do**:
@@ -331,7 +332,7 @@ AI Agent actions consume workflow credits based on the AI model used. See [Workf
 </Note>
 
 <Note>
-AI agents respect role-based permissions. You can assign specific roles to agents under **Settings → Members → Roles** to control what data they can access. See [Permissions](/user-guide/permissions-access/capabilities/permissions) for details.
+AI steps respect permissions. A **Generate** step can only access what its **Permissions** tab grants; an agent step runs with its agent's role. See [Permissions](/user-guide/permissions-access/capabilities/permissions) for details.
 </Note>
 
 ### Classify

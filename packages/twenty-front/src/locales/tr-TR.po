@@ -384,6 +384,12 @@ msgstr "{0, plural, one {koltuk} other {koltuk}}"
 msgid "{0, plural, one {Send invite} other {Send # invites}}"
 msgstr "{0, plural, one {Davetiye gönder} other {# davetiye gönder}}"
 
+#. js-lingui-id: ZibzHZ
+#. placeholder {0}: records.length
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
+msgid "{0, plural, one {Started when # record changed} other {Started when # records changed}}"
+msgstr "{0, plural, one {# kayıt değiştiğinde başlatıldı} other {# kayıt değiştiğinde başlatıldı}}"
+
 #. js-lingui-id: xpxT5R
 #. placeholder {0}: tools.length
 #: src/modules/settings/mcp-servers/hooks/useSyncMcpServerTools.ts
@@ -765,6 +771,11 @@ msgstr "{channelName} bağlantısı kesildi."
 msgid "{connectedMemberCount, plural, =0 {No members connected} one {Connected by # member} other {Connected by # members}}"
 msgstr "{connectedMemberCount, plural, =0 {Bağlı üye yok} one {# üye bağlandı} other {# üye bağlandı}}"
 
+#. js-lingui-id: +/1b4D
+#: src/modules/settings/applications/utils/getProviderConnectionCheckBanner.ts
+msgid "{connectionName}: {title}"
+msgstr "{connectionName}: {title}"
+
 #. js-lingui-id: 3gdGx+
 #: src/modules/settings/applications/hooks/useConnectApplicationWithApiKey.ts
 msgid "{connectionProviderDisplayName} connected"
@@ -892,6 +903,11 @@ msgstr "{emoji} {reactors} tarafından"
 #: src/pages/settings/admin-panel/SettingsAdminWorkspacesStatus.tsx
 msgid "{failedCount, plural, one {# workspace failed} other {# workspaces failed}}"
 msgstr ""
+
+#. js-lingui-id: iNBFMi
+#: src/modules/settings/applications/utils/getProviderConnectionCheckBanner.ts
+msgid "{failingConnectionCount, plural, one {{failingConnectionCount} {providerDisplayName} connection needs action} other {{failingConnectionCount} {providerDisplayName} connections need action}}"
+msgstr "{failingConnectionCount, plural, one {{failingConnectionCount} {providerDisplayName} bağlantısı işlem gerektiriyor} other {{failingConnectionCount} {providerDisplayName} bağlantısı işlem gerektiriyor}}"
 
 #. js-lingui-id: bPZh8X
 #: src/modules/activities/timeline-activities/rows/main-object/components/EventRowMainObjectUpdated.tsx
@@ -3654,6 +3670,7 @@ msgstr "Tek gereken e-posta adresleri."
 
 #. js-lingui-id: J3EsIX
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuSectionMenuContent.tsx
+#: src/modules/navigation-menu-item/edit/components/NavigationMenuSectionVisibleItemLimitEditor.tsx
 msgid "All items"
 msgstr "Tüm öğeler"
 
@@ -4300,6 +4317,17 @@ msgstr "Uygulama İşlemi"
 msgid "App owner workspace"
 msgstr "Uygulama sahibi çalışma alanı"
 
+#. js-lingui-id: i7gfzq
+#: src/modules/log-console/constants/LogConsoleSources.tsx
+msgid "App registration ID"
+msgstr "Uygulama kayıt kimliği"
+
+#. js-lingui-id: jtdMQ0
+#: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
+#: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
+msgid "App server variable updated"
+msgstr "Uygulama sunucusu değişkeni güncellendi"
+
 #. js-lingui-id: hIGwzP
 #: src/pages/settings/applications/tabs/SettingsApplicationFunctionDomainSection.tsx
 msgid "App URL"
@@ -4441,7 +4469,6 @@ msgstr "Onay incelemesi"
 
 #. js-lingui-id: Z7ZXbT
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
-#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
 msgid "Approve"
 msgstr "Onayla"
 
@@ -8927,6 +8954,7 @@ msgid "Create date field"
 msgstr "Tarih alanı oluştur"
 
 #. js-lingui-id: PybJS2
+#: src/modules/ai/constants/ActionToolApproveLabels.ts
 #: src/modules/side-panel/pages/compose-calendar-event/components/SidePanelComposeCalendarEventPage.tsx
 msgid "Create event"
 msgstr "Etkinlik oluştur"
@@ -9407,7 +9435,8 @@ msgid "Current subscription state and line items"
 msgstr "Mevcut abonelik durumu ve kalemleri"
 
 #. js-lingui-id: GvB/Ni
-#: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterFieldSelect.tsx
+#: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
+#: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
 msgid "Current user"
 msgstr "Geçerli kullanıcı"
 
@@ -9425,11 +9454,6 @@ msgstr "Mevcut sürüm"
 #: src/modules/settings/profile/components/DeleteAccount.tsx
 msgid "Current workspace member not found."
 msgstr "Geçerli çalışma alanı üyesi bulunamadı."
-
-#. js-lingui-id: dUDTUc
-#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalCurrentValue.tsx
-msgid "Currently:"
-msgstr "Şu anda:"
 
 #. js-lingui-id: mO0Peh
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
@@ -9783,6 +9807,11 @@ msgstr "Gösterge Paneli"
 #: src/modules/command-menu-item/engine-command/record/single-record/dashboard/components/DuplicateDashboardSingleRecordCommand.tsx
 msgid "Dashboard duplicated successfully"
 msgstr "Gösterge paneli başarıyla çoğaltıldı"
+
+#. js-lingui-id: OFfvOb
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Dashboard filters"
+msgstr ""
 
 #. js-lingui-id: xLSe09
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
@@ -10770,7 +10799,7 @@ msgid "Description provided by the application"
 msgstr "Uygulama tarafından sağlanan açıklama"
 
 #. js-lingui-id: BBqGS9
-#: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.tsx
+#: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
 #: src/modules/side-panel/pages/page-layout/hooks/useVisibilityLabels.ts
 msgid "Desktop"
 msgstr "Masaüstü"
@@ -10882,9 +10911,8 @@ msgid "Development instance"
 msgstr "Geliştirme örneği"
 
 #. js-lingui-id: PEHQTf
-#: src/modules/conditional-availability/filter-builder/components/__stories__/ConditionalAvailabilityFilterBuilder.stories.tsx
-#: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterFieldSelect.tsx
-#: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.tsx
+#: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
+#: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
 msgid "Device"
 msgstr "Cihaz"
 
@@ -10940,6 +10968,8 @@ msgstr "Doğrudan mesaj çifti kimliği"
 
 #. js-lingui-id: 23aX1b
 #: src/modules/inbox/components/NavigationDrawerInboxDirectMessagesSection.tsx
+#: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
+#: src/modules/navigation-menu-item/display/built-in-sections/components/NavigationMenuAiChatDirectMessagesSection.tsx
 msgid "Direct messages"
 msgstr "Doğrudan mesajlar"
 
@@ -11228,6 +11258,7 @@ msgid "Don't import events marked as private"
 msgstr "Özel olarak işaretlenmiş etkinlikleri içe aktarma"
 
 #. js-lingui-id: DPfwMq
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow.tsx
 #: src/modules/inbox/components/InboxBulkActions.tsx
 #: src/modules/inbox/components/InboxThreadTriageButtons.tsx
 #: src/modules/inbox/constants/InboxChannelNavigationItems.ts
@@ -11242,6 +11273,11 @@ msgstr "Bitti"
 #: src/modules/ai-chat/threads/components/AiChatThreadActivityTime.tsx
 msgid "Done {doneTime}"
 msgstr "Tamamlandı {doneTime}"
+
+#. js-lingui-id: yIorQG
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow.tsx
+msgid "Done editing {fieldLabel}"
+msgstr "{fieldLabel} düzenlemesi tamamlandı"
 
 #. js-lingui-id: Wm78zZ
 #: src/modules/settings/experience/components/NumberFormatSelect.tsx
@@ -11569,6 +11605,7 @@ msgstr "eddy@gmail.com, @apple.com"
 
 #. js-lingui-id: ePK91l
 #: src/modules/activities/emails/recipients/components/EmailRecipientChipMenuContent.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow.tsx
 #: src/modules/navigation-menu-item/display/folder/components/NavigationMenuItemFolderNavigationDrawerItemDropdown.tsx
 #: src/modules/object-core/agents/constants/CoreAgentRecordAccessLevels.ts
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldMenuItem.tsx
@@ -11582,6 +11619,11 @@ msgstr "eddy@gmail.com, @apple.com"
 #: src/modules/views/view-picker/components/ViewPickerOptionDropdown.tsx
 msgid "Edit"
 msgstr "Düzenle"
+
+#. js-lingui-id: BD+87y
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow.tsx
+msgid "Edit {fieldLabel}"
+msgstr "{fieldLabel} Düzenle"
 
 #. js-lingui-id: Fw7UIN
 #: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
@@ -11789,6 +11831,11 @@ msgstr "Araçları düzenle"
 #: src/modules/settings/translations/components/SettingsTranslationsCard.tsx
 msgid "Edit translations"
 msgstr "Çevirileri düzenle"
+
+#. js-lingui-id: kpOb8q
+#: src/modules/side-panel/pages/ai-chat-prompt-details/components/SidePanelAiChatPromptDetailsEditTriggerFooter.tsx
+msgid "Edit trigger"
+msgstr "Tetikleyiciyi düzenle"
 
 #. js-lingui-id: 8TA4hU
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
@@ -12108,8 +12155,8 @@ msgstr "Çalışanlar"
 #: src/modules/activities/timeline-activities/rows/main-object/components/EventRelationFieldDiffValues.tsx
 #: src/modules/activities/timeline-activities/rows/main-object/components/EventRelationFieldDiffValues.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatRecordApprovalReview.tsx
-#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalCurrentValue.tsx
-#: src/modules/log-console/components/LogConsoleRecordChangeDetail.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow.tsx
+#: src/modules/log-console/components/LogConsoleRecordChangeFieldValue.tsx
 #: src/modules/object-record/record-board/record-board-column/utils/getAggregateOperationShortLabel.ts
 #: src/modules/object-record/record-inline-cell/components/RecordInlineCellDisplayMode.tsx
 #: src/modules/validation-rules/components/SettingsValidationRulePreview.tsx
@@ -14875,6 +14922,7 @@ msgstr "Formatlar"
 #: src/modules/ai-chat/threads/hooks/useAiChatThreadDisplayLabel.ts
 #: src/modules/ai-chat/utils/getAiChatSenderLabel.ts
 #: src/modules/inbox/components/InboxDirectMessageTitle.tsx
+#: src/modules/inbox/components/InboxThreadSenderChip.tsx
 #: src/modules/inbox/components/NavigationDrawerInboxDirectMessageItem.tsx
 msgid "Former member"
 msgstr "Eski üye"
@@ -15528,6 +15576,7 @@ msgid "Gray"
 msgstr "Gri"
 
 #. js-lingui-id: FJWI9L
+#: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterOperatorLabel.ts
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Greater than or equal"
 msgstr "Büyük veya eşit"
@@ -16678,7 +16727,7 @@ msgid "Info"
 msgstr "Bilgi"
 
 #. js-lingui-id: nSkB8g
-#: src/modules/ai-chat/tool-calls/components/AiChatQuestionCard.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatQuestionOptionItem.tsx
 msgid "Information"
 msgstr "Bilgi"
 
@@ -16890,6 +16939,7 @@ msgstr "AI için Talimat"
 
 #. js-lingui-id: NxHkkp
 #: src/modules/object-core/agents/components/CoreAgentSettingsContent.tsx
+#: src/modules/side-panel/pages/ai-chat-prompt-details/components/SidePanelAiChatPromptDetailsPageContent.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentGenerateStepPromptTab.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowEditActionFormBuilder.tsx
 #: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
@@ -17324,6 +17374,11 @@ msgstr "Yalıtım"
 msgid "Issuer URI"
 msgstr "Yetkilendiren URI"
 
+#. js-lingui-id: fOKO4b
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
+msgid "It moves to Deleted, where you can restore it"
+msgstr "Silinenler'e taşınır, buradan geri yükleyebilirsiniz"
+
 #. js-lingui-id: Lj7sBL
 #: src/modules/localization/hooks/useLocaleOptions.ts
 msgid "Italian"
@@ -17496,6 +17551,11 @@ msgstr "Kanban bileşeni"
 #: src/modules/side-panel/pages/workflow/step/settings/components/SidePanelWorkflowStepSettingsContent.tsx
 msgid "Keep executing the next nodes even if this one fails"
 msgstr "Bu düğüm başarısız olsa bile sonraki düğümleri yürütmeye devam et"
+
+#. js-lingui-id: RQElWR
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
+msgid "Keep it"
+msgstr "Sakla"
 
 #. js-lingui-id: AHYRpC
 #: src/modules/settings/unsubscribers/utils/getUnsubscribePageTrackingCopy.ts
@@ -18092,6 +18152,7 @@ msgid "Less"
 msgstr "Daha az"
 
 #. js-lingui-id: 8PPI2g
+#: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterOperatorLabel.ts
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Less than or equal"
 msgstr "Küçük veya eşit"
@@ -18110,6 +18171,11 @@ msgstr "{host}'un mikrofonunuzu kullanmasına izin ver"
 #: src/modules/marketplace/utils/buildApplicationIframeMediaPermissionSummary.ts
 msgid "Let {host} use your microphone and camera"
 msgstr "{host}'un mikrofonunuzu ve kameranızı kullanmasına izin ver"
+
+#. js-lingui-id: fq9KTG
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it."
+msgstr ""
 
 #. js-lingui-id: aTNzjg
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
@@ -19275,6 +19341,7 @@ msgid "me"
 msgstr "ben"
 
 #. js-lingui-id: upbzgm
+#: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityRecordFilterFields.ts
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownActorSelect.tsx
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownRecordSelect.tsx
 #: src/modules/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInput.tsx
@@ -19673,7 +19740,7 @@ msgid "Mission accomplished!"
 msgstr "Görev tamamlandı!"
 
 #. js-lingui-id: dMsM20
-#: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.tsx
+#: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
 #: src/modules/side-panel/pages/page-layout/hooks/useVisibilityLabels.ts
 msgid "Mobile"
 msgstr "Mobil"
@@ -20248,16 +20315,9 @@ msgid "name@{emailDomain}"
 msgstr "name@{emailDomain}"
 
 #. js-lingui-id: gwp5kP
-#: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemTypeTooltip.tsx
-#: src/modules/navigation-menu-item/edit/hooks/useNavigationMenuItemAddOptions.tsx
 msgid "Native page"
 msgstr "Yerel sayfa"
-
-#. js-lingui-id: u7/nYk
-#: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
-msgid "Native pages"
-msgstr "Yerel sayfalar"
 
 #. js-lingui-id: JxC/pi
 #: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerManual.tsx
@@ -20654,6 +20714,7 @@ msgid "Newsletters"
 msgstr "Bültenler"
 
 #. js-lingui-id: hXzOVo
+#: src/modules/ai-chat/tool-calls/components/AiChatQuestionCard.tsx
 #: src/modules/auth/sign-in-up/components/internal/SignInUpTwoFactorAuthenticationProvision.tsx
 #: src/modules/getting-started/components/GettingStartedStepCard.tsx
 #: src/modules/page-layout/widgets/graph/components/GraphWidgetLegend.tsx
@@ -22197,6 +22258,11 @@ msgstr "Günlükleri saklamak için gün sayısı ({minEventLogRetentionInDays}-
 msgid "Number of decimals"
 msgstr "Ondalık basamak sayısı"
 
+#. js-lingui-id: TpxSkr
+#: src/modules/navigation-menu-item/edit/components/NavigationMenuSectionVisibleItemLimitEditor.tsx
+msgid "Number of items to show"
+msgstr "Gösterilecek öğe sayısı"
+
 #. js-lingui-id: Dh3U6L
 #: src/modules/activities/calendar/components/CalendarEventComposerRecurrenceFields.tsx
 msgid "Number of occurrences"
@@ -23037,6 +23103,11 @@ msgstr "veya"
 msgid "Or"
 msgstr "Veya"
 
+#. js-lingui-id: LB8WVl
+#: src/modules/ai-chat/tool-calls/components/AiChatQuestionOtherOption.tsx
+msgid "Or write your own response"
+msgstr "Veya kendi yanıtınızı yazın"
+
 #. js-lingui-id: 4OE5Sf
 #: src/modules/advanced-text-editor/constants/RichTextColorDisplayNames.ts
 #: src/modules/ui/input/hooks/useColorLabels.ts
@@ -23117,7 +23188,6 @@ msgid "Original message unavailable"
 msgstr "Orijinal mesaj kullanılamıyor"
 
 #. js-lingui-id: /IX/7x
-#: src/modules/ai-chat/tool-calls/components/AiChatQuestionOtherOption.tsx
 #: src/modules/command-menu-item/edit/components/SidePanelCommandMenuItemEditPage.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/object-core/components/CoreObjectRunsPerDayChart.tsx
@@ -24287,7 +24357,7 @@ msgid "Previous step"
 msgstr "Önceki adım"
 
 #. js-lingui-id: rLvhNs
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalRecordReview.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatApprovalChangedValue.tsx
 msgid "Previous value:"
 msgstr "Önceki değer:"
 
@@ -24299,12 +24369,12 @@ msgstr "Fiyatlandırma"
 #. js-lingui-id: T/R+Qz
 #: src/modules/settings/domains/components/SettingsPublicDomainsListCard.tsx
 msgid "Primary"
-msgstr ""
+msgstr "Birincil"
 
 #. js-lingui-id: EaABPC
 #: src/modules/settings/domains/components/SettingPublicDomainRowDropdownMenu.tsx
 msgid "Primary domain updated"
-msgstr ""
+msgstr "Birincil alan adı güncellendi"
 
 #. js-lingui-id: 0Ni6nR
 #: src/modules/object-record/record-field/ui/form-types/components/FormEmailsFieldInput.tsx
@@ -24453,6 +24523,8 @@ msgid "Profile Picture"
 msgstr ""
 
 #. js-lingui-id: W9uQXX
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptNotice.tsx
+#: src/modules/side-panel/pages/ai-chat-prompt-details/components/SidePanelAiChatPromptDetailsPageContent.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPromptField.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowEditActionAiAgent.tsx
 msgid "Prompt"
@@ -24490,7 +24562,7 @@ msgid "Property value"
 msgstr "Özellik değeri"
 
 #. js-lingui-id: nHD0EI
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalRecordReview.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatApprovalChangedValue.tsx
 msgid "Proposed value:"
 msgstr "Önerilen değer:"
 
@@ -24550,6 +24622,11 @@ msgstr "Genel varlıklar"
 #: src/pages/settings/communications/SettingsWorkspaceUnsubscribeTopicDetail.tsx
 msgid "Public topics appear on the recipient preferences page."
 msgstr "Genel konular, alıcı tercihleri sayfasında görünür."
+
+#. js-lingui-id: EEYbdt
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
+msgid "Publish"
+msgstr "Yayımla"
 
 #. js-lingui-id: zSYgxW
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationDistributionTab.tsx
@@ -24973,7 +25050,7 @@ msgid "Recipients are recounted at send time. You can cancel until then."
 msgstr "Alıcılar gönderim sırasında yeniden sayılır. O zamana kadar iptal edebilirsiniz."
 
 #. js-lingui-id: WEYdDv
-#: src/modules/ai-chat/tool-calls/components/AiChatQuestionCard.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatQuestionOptionItem.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatSchedulingSlots.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminChatAskQuestionsQuestion.tsx
 msgid "Recommended"
@@ -25167,7 +25244,6 @@ msgid "Record-level filter"
 msgstr "Kayıt düzeyi filtresi"
 
 #. js-lingui-id: jdetKb
-#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails.tsx
 msgid "Record:"
 msgstr "Kayıt:"
@@ -25359,7 +25435,6 @@ msgstr "Resmî {appName} olarak Twenty'ye kaydedildi"
 
 #. js-lingui-id: 1t/NnN
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
-#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
 msgid "Reject"
 msgstr "Reddet"
 
@@ -26302,8 +26377,7 @@ msgid "role"
 msgstr "rol"
 
 #. js-lingui-id: GDvlUT
-#: src/modules/conditional-availability/filter-builder/components/__stories__/ConditionalAvailabilityFilterBuilder.stories.tsx
-#: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.tsx
+#: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
 #: src/modules/settings/developers/components/SettingsApiKeysTable.tsx
 #: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
 #: src/modules/settings/members/components/MemberPermissionsTab.tsx
@@ -26513,6 +26587,7 @@ msgid "Run AI agents"
 msgstr "Yapay zekâ ajanlarını çalıştır"
 
 #. js-lingui-id: jaxldt
+#: src/modules/ai/constants/ActionToolApproveLabels.ts
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 msgid "Run code"
 msgstr "Kodu çalıştır"
@@ -26708,6 +26783,7 @@ msgstr "Temsilciyi kaydet"
 
 #. js-lingui-id: 8tM8+a
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalEmailCard.tsx
+#: src/modules/ai/constants/ActionToolApproveLabels.ts
 msgid "Save as draft"
 msgstr "Taslak olarak kaydet"
 
@@ -26715,6 +26791,11 @@ msgstr "Taslak olarak kaydet"
 #: src/modules/views/components/UpdateViewButtonGroup.tsx
 msgid "Save as new view"
 msgstr "Yeni görünüm olarak kaydet"
+
+#. js-lingui-id: 0Fg/r7
+#: src/modules/ai/constants/ActionToolApproveLabels.ts
+msgid "Save campaign"
+msgstr "Kampanyayı kaydet"
 
 #. js-lingui-id: VenpPu
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldSaveButton.tsx
@@ -26853,6 +26934,7 @@ msgstr "SDK"
 #: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
 #: src/modules/command-menu-item/engine-command/constants/EngineComponentKeyHeadlessComponentMap.tsx
 #: src/modules/command-menu-item/engine-command/constants/EngineComponentKeyHeadlessComponentMap.tsx
+#: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterValueInput.tsx
 #: src/modules/navigation/components/MainNavigationDrawerSearchField.tsx
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownWorkspacesListComponents.tsx
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownWorkspacesListComponents.tsx
@@ -27701,6 +27783,7 @@ msgid "Select a valid target"
 msgstr "Geçerli bir hedef seçin"
 
 #. js-lingui-id: jL3gox
+#: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterValueInput.tsx
 #: src/modules/object-record/record-field/ui/form-types/components/FormBooleanFieldInput.tsx
 msgid "Select a value"
 msgstr "Bir değer seç"
@@ -27969,6 +28052,7 @@ msgstr "Seçim"
 #. js-lingui-id: JlFcis
 #: src/modules/activities/emails/components/ChatThreadComposer.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalEmailReviewDeck.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatQuestionCard.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalEmailCard.tsx
 #: src/modules/page-layout/widgets/email-thread/components/EmailThreadComposer.tsx
 #: src/modules/side-panel/pages/compose-email/components/SidePanelComposeEmailPage.tsx
@@ -28002,6 +28086,7 @@ msgstr "Kampanya gönder"
 #. js-lingui-id: 65dxv8
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalEmailReviewDeck.tsx
 #: src/modules/ai-chat/tool-calls/utils/getProposedToolCallLabel.ts
+#: src/modules/ai/constants/ActionToolApproveLabels.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsEmailDetail.tsx
 msgid "Send email"
 msgstr "E-posta gönder"
@@ -28057,7 +28142,6 @@ msgstr "Daha sonra gönder"
 
 #. js-lingui-id: pi1oME
 #: src/modules/ai-chat/composer/components/AiChatSendMessageButton.tsx
-#: src/modules/ai-chat/tool-calls/components/AiChatQuestionCard.tsx
 msgid "Send message"
 msgstr "Mesaj gönder"
 
@@ -28070,6 +28154,11 @@ msgstr "Şimdi gönder"
 #: src/modules/activities/emails/utils/buildCampaignSendButtonTitle.ts
 msgid "Send Now"
 msgstr "Şimdi Gönder"
+
+#. js-lingui-id: 4k2VbT
+#: src/modules/ai/constants/ActionToolApproveLabels.ts
+msgid "Send request"
+msgstr "İstek gönder"
 
 #. js-lingui-id: eus61c
 #: src/modules/settings/experience/components/BrowserNotificationPermissionCard.tsx
@@ -28242,7 +28331,7 @@ msgstr "Varsayılan olarak ayarla"
 #. js-lingui-id: S43Y1A
 #: src/modules/settings/domains/components/SettingPublicDomainRowDropdownMenu.tsx
 msgid "Set as primary"
-msgstr ""
+msgstr "Birincil yap"
 
 #. js-lingui-id: ml98ku
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldMenuItem.tsx
@@ -28440,6 +28529,11 @@ msgstr "Şekil, renk, yüz"
 msgid "Share"
 msgstr "Paylaş"
 
+#. js-lingui-id: ErsUGa
+#: src/modules/ai/constants/ActionToolApproveLabels.ts
+msgid "Share record"
+msgstr "Kaydı paylaş"
+
 #. js-lingui-id: S1jlER
 #: src/modules/settings/privacy/components/SettingsPrivacySharingWithTwenty.tsx
 msgid "Share session replays and AI conversations to help us improve Twenty"
@@ -28603,6 +28697,7 @@ msgid "Show API values"
 msgstr "API değerlerini göster"
 
 #. js-lingui-id: BowKyI
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptNotice.tsx
 #: src/modules/ai-chat/thinking-steps/components/ThinkingToolStepRow.tsx
 msgid "Show details"
 msgstr "Ayrıntıları göster"
@@ -28901,6 +28996,8 @@ msgstr "Beceriler"
 #: src/modules/ai-chat/tool-calls/components/AiChatFormCardContent.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionCard.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatTimePickerCard.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
 #: src/modules/onboarding/components/OnboardingSkipButton.tsx
 msgid "Skip"
 msgstr "Atla"
@@ -29296,6 +29393,7 @@ msgstr "Birden çok değeri ayır"
 
 #. js-lingui-id: /xCSTz
 #: src/modules/inbox/constants/InboxLayoutOptions.ts
+#: src/modules/navigation/constants/OpenRecordInOptions.ts
 msgid "Split view"
 msgstr "Bölünmüş görünüm"
 
@@ -29404,10 +29502,55 @@ msgstr "Aboneliğinizi Başlatın"
 msgid "Started"
 msgstr "Başlatıldı"
 
+#. js-lingui-id: NdUAxF
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
+msgid "Started automatically"
+msgstr "Otomatik olarak başlatıldı"
+
+#. js-lingui-id: BWWnfa
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
+msgid "Started on schedule"
+msgstr "Zamanlamaya göre başlatıldı"
+
 #. js-lingui-id: hTX65V
 #: src/modules/settings/emailing-domains/components/SettingsEmailingDomainVerifyButton.tsx
 msgid "Started verification process"
 msgstr "Doğrulama süreci başlatıldı"
+
+#. js-lingui-id: Bk0CUE
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
+msgid "Started when {recordChip} changed"
+msgstr "{recordChip} değiştirildiğinde başlatıldı"
+
+#. js-lingui-id: 1fDKLQ
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
+msgid "Started when {recordChip} was created"
+msgstr "{recordChip} oluşturulduğunda başlatıldı"
+
+#. js-lingui-id: uz8DnA
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
+msgid "Started when {recordChip} was created or updated"
+msgstr "{recordChip} oluşturulduğunda veya güncellendiğinde başlatıldı"
+
+#. js-lingui-id: A1SBb1
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
+msgid "Started when {recordChip} was deleted"
+msgstr "{recordChip} silindiğinde başlatıldı"
+
+#. js-lingui-id: vKg/B/
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
+msgid "Started when {recordChip} was permanently deleted"
+msgstr "{recordChip} kalıcı olarak silindiğinde başlatıldı"
+
+#. js-lingui-id: Zp5yru
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
+msgid "Started when {recordChip} was restored"
+msgstr "{recordChip} geri yüklendiğinde başlatıldı"
+
+#. js-lingui-id: xmVPwF
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
+msgid "Started when {recordChip} was updated"
+msgstr "{recordChip} güncellendiğinde başlatıldı"
 
 #. js-lingui-id: rCIXU9
 #: src/modules/settings/billing/components/internal/SettingsBillingSubscriptionInfoCard.tsx
@@ -31458,11 +31601,6 @@ msgstr "Bu kayıt silindi"
 msgid "This record no longer exists or you cannot see it."
 msgstr "Bu kayıt artık mevcut değil veya onu göremiyorsunuz."
 
-#. js-lingui-id: TG0qsx
-#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
-msgid "This record will be deleted:"
-msgstr "Bu kayıt silinecek:"
-
 #. js-lingui-id: BifDEA
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
 msgid "This role is assigned to these {roleTargetDisplayName}."
@@ -32158,6 +32296,7 @@ msgid "Trialing"
 msgstr "Deneme sürecinde"
 
 #. js-lingui-id: H2Sfhg
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptNotice.tsx
 #: src/modules/getting-started/components/GettingStartedWorkflowPreview.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunSource.tsx
 #: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
@@ -32501,11 +32640,6 @@ msgstr "Herhangi bir şey yazın veya komutlar için / tuşuna basın"
 msgid "Type anything..."
 msgstr "Bir şeyler yazın..."
 
-#. js-lingui-id: SILT51
-#: src/modules/ai-chat/tool-calls/components/AiChatQuestionOtherOption.tsx
-msgid "Type your own answer here"
-msgstr "Cevabınızı buraya yazın"
-
 #. js-lingui-id: CzFF8d
 #. placeholder {0}: record.type
 #: src/modules/settings/emailing-domains/utils/buildEmailingDomainAiSetupPrompt.ts
@@ -32757,6 +32891,7 @@ msgstr "Bilinmeyen hata"
 
 #. js-lingui-id: IU3aCs
 #: src/modules/ai-chat/hooks/useGetBrowsingContext.ts
+#: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterFieldSelect.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/utils/getRowLevelPermissionRuleLabel.ts
 msgid "Unknown field"
 msgstr "Bilinmeyen alan"
@@ -33105,6 +33240,7 @@ msgid "update"
 msgstr "güncelle"
 
 #. js-lingui-id: EkH9pt
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
 #: src/modules/information-banner/components/billing/InformationBannerBillingSubscriptionPaused.tsx
 #: src/modules/settings/applications/components/SettingsApplicationsTableApplicationRow.tsx
 #: src/modules/settings/applications/components/SettingsApplicationStatusCell.tsx
@@ -33903,6 +34039,11 @@ msgstr "Değerler"
 #: src/modules/log-console/constants/LogConsoleRecordActions.ts
 msgid "Values before deletion"
 msgstr "Silme öncesi değerler"
+
+#. js-lingui-id: dpc0qG
+#: src/modules/log-console/constants/LogConsoleSources.tsx
+msgid "Variable"
+msgstr "Değişken"
 
 #. js-lingui-id: M9lOpp
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
@@ -35236,8 +35377,7 @@ msgid "Workspace logo upload failed"
 msgstr "Çalışma alanı logosu yükleme başarısız oldu"
 
 #. js-lingui-id: CbGxon
-#: src/modules/conditional-availability/filter-builder/components/__stories__/ConditionalAvailabilityFilterBuilder.stories.tsx
-#: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.tsx
+#: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
 #: src/modules/settings/roles/components/SettingsRolesTableRow.tsx
 msgid "Workspace member"
@@ -35755,6 +35895,11 @@ msgstr "Diğer etkinlikleriniz"
 #: src/modules/ai-chat/usage/components/AiChatContextUsageButton.tsx
 msgid "Your own AI usage, separate from the workspace credits"
 msgstr "Çalışma alanı kredilerinden ayrı, kendi yapay zeka kullanımınız"
+
+#. js-lingui-id: nFRjch
+#: src/modules/ai-chat/tool-calls/components/AiChatQuestionOtherOption.tsx
+msgid "Your own response"
+msgstr "Kendi yanıtınız"
 
 #. js-lingui-id: 8mfOAZ
 #: src/modules/settings/billing/components/AddPaymentMethodForm.tsx

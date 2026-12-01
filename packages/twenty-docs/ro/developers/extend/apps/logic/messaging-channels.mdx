@@ -25,7 +25,6 @@ Creați canalul o dată pentru fiecare cont conectat, din hook-ul `onConnect` al
 
 ```ts src/logic-functions/handlers/linkedin-register-connection-handler.ts
 import { createMessageChannel, getConnection } from 'twenty-sdk/logic-function';
-import { MessageChannelVisibility } from 'twenty-shared/types';
 
 export const linkedinRegisterConnectionHandler = async (payload: {
   connectedAccountId: string;
@@ -39,7 +38,7 @@ export const linkedinRegisterConnectionHandler = async (payload: {
     displayName: profile.name,
     // LinkedIn DMs are personal, so other members see participants and dates
     // but not subjects or bodies.
-    visibility: MessageChannelVisibility.METADATA,
+    visibility: 'METADATA',
   });
 
   return { channelId: channel.id };
@@ -76,7 +75,6 @@ După ce canalul există, `ingestMessages` scrie conversațiile în acesta. Grup
 
 ```ts src/logic-functions/handlers/linkedin-inbound-handler.ts
 import { ingestMessages } from 'twenty-sdk/logic-function';
-import { MessageParticipantRole } from 'twenty-shared/types';
 
 export const linkedinInboundHandler = async (payload: LinkedinWebhookPayload) => {
   const ingested = await ingestMessages({
@@ -88,12 +86,12 @@ export const linkedinInboundHandler = async (payload: LinkedinWebhookPayload) =>
       receivedAt: new Date(event.createdAt),
       participants: [
         {
-          role: MessageParticipantRole.FROM,
+          role: 'FROM',
           handle: event.sender.memberUrn,
           displayName: event.sender.name,
         },
         ...event.recipients.map((recipient) => ({
-          role: MessageParticipantRole.TO,
+          role: 'TO' as const,
           handle: recipient.memberUrn,
           displayName: recipient.name,
         })),
@@ -165,14 +163,14 @@ Un participant neasociat mută conversația pe pagina fără înregistrare, astf
 Când identificatorii furnizorului sunt valori pe care oamenii le stochează deja într-un contact — un număr de telefon, un URL de profil, un nume de utilizator — specifică acel câmp atunci când creezi canalul:
 
 ```ts
-import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
+import { STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'twenty-sdk/define';
 
 await createMessageChannel({
   connectedAccountId: connection.id,
   handle: '+33612345678',
-  visibility: MessageChannelVisibility.METADATA,
+  visibility: 'METADATA',
   participantHandleFieldUniversalIdentifier:
-    STANDARD_OBJECTS.person.fields.phones.universalIdentifier,
+    STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person.fields.phones.universalIdentifier,
 });
 ```
 
@@ -193,7 +191,7 @@ Fără un câmp declarat, **aplicația dvs. trebuie să specifice cine este un p
 ```ts
 participants: [
   {
-    role: MessageParticipantRole.FROM,
+    role: 'FROM',
     handle: event.sender.memberUrn,
     displayName: event.sender.name,
     personId: await resolvePersonIdFromLinkedinUrn(event.sender.memberUrn),
@@ -440,7 +438,6 @@ import {
   listMessageChannels,
   syncMessageFolders,
 } from 'twenty-sdk/logic-function';
-import { MessageChannelVisibility } from 'twenty-shared/types';
 
 import {
   HELPDESK_BACKFILL_FOLDER_UNIVERSAL_IDENTIFIER,
@@ -462,7 +459,7 @@ export default defineLogicFunction({
       (await createMessageChannel({
         connectedAccountId,
         handle: connection.handle,
-        visibility: MessageChannelVisibility.SHARE_EVERYTHING,
+        visibility: 'SHARE_EVERYTHING',
       }));
 
     const folders = await syncMessageFolders({

@@ -1,6 +1,6 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { FrontComponentSourceRenderer } from 'twenty-front-component-renderer';
+import { Suspense } from 'react';
 import { PageLayoutType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { Badge } from 'twenty-ui/primitives/data-display';
@@ -8,6 +8,8 @@ import { themeCssVariables, useThemeColorScheme } from 'twenty-ui/theme';
 
 import { AiChatFrontComponentPreviewEffect } from '@/ai-chat/tool-calls/components/AiChatFrontComponentPreviewEffect';
 import { type useAiChatFrontComponentPreview } from '@/ai-chat/tool-calls/hooks/useAiChatFrontComponentPreview';
+import { FrontComponentSkeletonLoader } from '@/front-components/components/FrontComponentSkeletonLoader';
+import { LazyFrontComponentSourceRenderer } from '@/front-components/components/LazyFrontComponentSourceRenderer';
 
 const StyledPreview = styled.div`
   border: 1px solid ${themeCssVariables.border.color.medium};
@@ -48,6 +50,8 @@ export const AiChatFrontComponentPreviewContent = ({
   const { t } = useLingui();
   const colorScheme = useThemeColorScheme();
 
+  LazyFrontComponentSourceRenderer.preload();
+
   return (
     <StyledPreview>
       <AiChatFrontComponentPreviewEffect loadPreview={loadPreview} />
@@ -73,17 +77,19 @@ export const AiChatFrontComponentPreviewContent = ({
             role="region"
             aria-label={t`Component preview with sample data`}
           >
-            <FrontComponentSourceRenderer
-              componentId={draftId}
-              componentSource={preview.componentSource}
-              sharedDependenciesSource={preview.sharedDependenciesSource}
-              mockQueryResult={preview.mockQueryResult}
-              selectedRecordIds={preview.selectedRecordIds}
-              selectedObjectMetadata={preview.selectedObjectMetadata}
-              colorScheme={colorScheme}
-              onReady={reportPreviewRendered}
-              onError={reportPreviewError}
-            />
+            <Suspense fallback={<FrontComponentSkeletonLoader />}>
+              <LazyFrontComponentSourceRenderer
+                componentId={draftId}
+                componentSource={preview.componentSource}
+                sharedDependenciesSource={preview.sharedDependenciesSource}
+                mockQueryResult={preview.mockQueryResult}
+                selectedRecordIds={preview.selectedRecordIds}
+                selectedObjectMetadata={preview.selectedObjectMetadata}
+                colorScheme={colorScheme}
+                onReady={reportPreviewRendered}
+                onError={reportPreviewError}
+              />
+            </Suspense>
           </StyledContent>
         </>
       )}

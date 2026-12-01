@@ -25,7 +25,7 @@ import { Navigate, useParams } from 'react-router-dom';
 import { SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath, isDefined } from 'twenty-shared/utils';
 import { Section } from 'twenty-ui/components/layout';
-import { IconCalendarEvent, IconMail, IconSettings } from 'twenty-ui/icon';
+import { IconCalendarEvent, IconInfoCircle, IconMail } from 'twenty-ui/icon';
 
 export const SettingsBuiltInAccountApp = () => {
   const { t } = useLingui();
@@ -63,7 +63,7 @@ export const SettingsBuiltInAccountApp = () => {
     });
 
   const tabs = [
-    { id: 'general', title: t`General`, Icon: IconSettings },
+    { id: 'general', title: t`Overview`, Icon: IconInfoCircle },
     isEmailsTabVisible
       ? { id: 'emails', title: t`Emails`, Icon: IconMail }
       : undefined,

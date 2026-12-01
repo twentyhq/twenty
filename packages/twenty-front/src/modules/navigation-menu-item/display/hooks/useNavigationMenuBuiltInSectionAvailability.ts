@@ -22,15 +22,17 @@ export const useNavigationMenuBuiltInSectionAvailability = () => {
       return false;
     }
 
-    const { requiredPermissionFlag, requiredFeatureFlag } = builtInSection;
+    const { requiredPermissionFlag, requiredFeatureFlags = [] } =
+      builtInSection;
 
     const hasRequiredPermission =
       !isDefined(requiredPermissionFlag) ||
       permissionFlagMap[requiredPermissionFlag];
-    const hasRequiredFeature =
-      !isDefined(requiredFeatureFlag) || featureFlagsMap[requiredFeatureFlag];
+    const hasRequiredFeatures = requiredFeatureFlags.every(
+      (requiredFeatureFlag) => featureFlagsMap[requiredFeatureFlag],
+    );
 
-    return hasRequiredPermission && hasRequiredFeature;
+    return hasRequiredPermission && hasRequiredFeatures;
   };
 
   return { isBuiltInSectionAvailable };

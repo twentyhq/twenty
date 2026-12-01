@@ -9,6 +9,7 @@ import { ApplicationStopService } from 'src/engine/core-modules/application/appl
 import { ApplicationVariableEntityService } from 'src/engine/core-modules/application/application-variable/application-variable.service';
 import { UserApplicationVariableValueService } from 'src/engine/core-modules/application/application-variable/user-application-variable-value.service';
 import { ApplicationTokenService } from 'src/engine/core-modules/auth/token/services/application-token.service';
+import { FileStorageDriverFactory } from 'src/engine/core-modules/file-storage/file-storage-driver.factory';
 import { LogicFunctionDriverFactory } from 'src/engine/core-modules/logic-function/logic-function-drivers/logic-function-driver.factory';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { LogicFunctionExecutionThrottleService } from 'src/engine/core-modules/logic-function/logic-function-execution-throttle/logic-function-execution-throttle.service';
@@ -209,6 +210,14 @@ describe('LogicFunctionExecutorService.warmUp', () => {
         {
           provide: UserApplicationVariableValueService,
           useValue: { getServerEnvVariables: jest.fn().mockResolvedValue({}) },
+        },
+        {
+          provide: FileStorageDriverFactory,
+          useValue: {
+            getCurrentDriver: () => ({
+              getPresignedUrlHostname: jest.fn().mockResolvedValue(null),
+            }),
+          },
         },
       ],
     })

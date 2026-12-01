@@ -27,7 +27,7 @@ import {
   isDefined,
   isNonEmptyArray,
 } from 'twenty-shared/utils';
-import { IconDeviceFloppy, IconSettings, IconVariable } from 'twenty-ui/icon';
+import { IconDeviceFloppy, IconInfoCircle, IconVariable } from 'twenty-ui/icon';
 import { useIcons } from 'twenty-ui/icon/provider';
 import { Button } from 'twenty-ui/primitives/input';
 import {
@@ -106,8 +106,8 @@ export const SettingsApplicationPreferencesDetail = ({
   const tabs: SingleTabProps[] = [
     {
       id: SETTINGS_GENERAL_TAB_ID,
-      title: t`General`,
-      Icon: IconSettings,
+      title: t`Overview`,
+      Icon: IconInfoCircle,
     },
     ...(hasVariablesTab
       ? [
