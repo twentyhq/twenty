@@ -342,7 +342,7 @@ export interface AiSystemPromptSection {
     __typename: 'AiSystemPromptSection'
 }
 
-export type AllMetadataName = 'agent' | 'agentChatChannel' | 'agentChatChannelRole' | 'applicationVariable' | 'commandMenuItem' | 'connectionProvider' | 'eventMetadata' | 'fieldMetadata' | 'fieldMetadataOption' | 'fieldPermission' | 'frontComponent' | 'index' | 'logicFunction' | 'mcpServer' | 'messagingProvider' | 'navigationMenuItem' | 'objectMetadata' | 'objectPermission' | 'pageLayout' | 'pageLayoutTab' | 'pageLayoutWidget' | 'permissionFlag' | 'relatedRecordPath' | 'role' | 'rolePermissionFlag' | 'roleTarget' | 'rowLevelPermissionPredicate' | 'rowLevelPermissionPredicateGroup' | 'rowLevelPermissionRule' | 'searchFieldMetadata' | 'settingsMenuItem' | 'skill' | 'timelineActivityType' | 'validationRule' | 'view' | 'viewField' | 'viewFieldGroup' | 'viewFilter' | 'viewFilterGroup' | 'viewGroup' | 'viewSort' | 'webhook' | 'workflow' | 'workflowVersion'
+export type AllMetadataName = 'agent' | 'agentChatChannel' | 'agentChatChannelRole' | 'applicationVariable' | 'commandMenuItem' | 'connectionProvider' | 'eventMetadata' | 'fieldMetadata' | 'fieldMetadataOption' | 'fieldPermission' | 'frontComponent' | 'index' | 'logicFunction' | 'mcpServer' | 'messagingProvider' | 'navigationMenuItem' | 'objectMetadata' | 'objectPermission' | 'pageLayout' | 'pageLayoutFilter' | 'pageLayoutTab' | 'pageLayoutWidget' | 'permissionFlag' | 'relatedRecordPath' | 'role' | 'rolePermissionFlag' | 'roleTarget' | 'rowLevelPermissionPredicate' | 'rowLevelPermissionPredicateGroup' | 'rowLevelPermissionRule' | 'searchFieldMetadata' | 'settingsMenuItem' | 'skill' | 'timelineActivityType' | 'validationRule' | 'view' | 'viewField' | 'viewFieldGroup' | 'viewFilter' | 'viewFilterGroup' | 'viewGroup' | 'viewSort' | 'webhook' | 'workflow' | 'workflowVersion'
 
 export interface Analytics {
     /** Boolean that confirms query was dispatched */
@@ -2550,6 +2550,7 @@ export interface Mutation {
     createOneObject: Object
     createOneRole: Role
     createPageLayout: PageLayout
+    createPageLayoutFilter: PageLayoutFilter
     createPageLayoutTab: PageLayoutTab
     createPageLayoutWidget: PageLayoutWidget
     createPublicDomain: PublicDomain
@@ -2611,6 +2612,7 @@ export interface Mutation {
     deleteWebhook: Webhook
     deleteWorkspaceInvitation: Scalars['String']
     destroyPageLayout: Scalars['Boolean']
+    destroyPageLayoutFilter: Scalars['Boolean']
     destroyPageLayoutTab: Scalars['Boolean']
     destroyPageLayoutWidget: Scalars['Boolean']
     destroyView: Scalars['Boolean']
@@ -2765,6 +2767,7 @@ export interface Mutation {
     updateOneObject: Object
     updateOneRole: Role
     updatePageLayout: PageLayout
+    updatePageLayoutFilter: PageLayoutFilter
     updatePageLayoutTab: PageLayoutTab
     updatePageLayoutWidget: PageLayoutWidget
     updatePageLayoutWithTabsAndWidgets: PageLayout
@@ -3041,6 +3044,7 @@ export interface PageLayout {
     createdAt: Scalars['DateTime']
     defaultTabToFocusOnMobileAndSidePanelId?: Scalars['UUID']
     deletedAt?: Scalars['DateTime']
+    filters?: PageLayoutFilter[]
     id: Scalars['UUID']
     isFirstTabPinned: Scalars['Boolean']
     isSystemSideEffect: Scalars['Boolean']
@@ -3051,6 +3055,29 @@ export interface PageLayout {
     universalIdentifier: Scalars['UUID']
     updatedAt: Scalars['DateTime']
     __typename: 'PageLayout'
+}
+
+export interface PageLayoutFilter {
+    applicationId: Scalars['UUID']
+    createdAt: Scalars['DateTime']
+    defaultValue?: PageLayoutFilterDefaultValue
+    deletedAt?: Scalars['DateTime']
+    fieldMetadataId: Scalars['UUID']
+    icon?: Scalars['String']
+    id: Scalars['UUID']
+    isActive: Scalars['Boolean']
+    label: Scalars['String']
+    pageLayoutId: Scalars['UUID']
+    position: Scalars['Float']
+    universalIdentifier: Scalars['UUID']
+    updatedAt: Scalars['DateTime']
+    __typename: 'PageLayoutFilter'
+}
+
+export interface PageLayoutFilterDefaultValue {
+    operand: ViewFilterOperand
+    value: Scalars['String']
+    __typename: 'PageLayoutFilterDefaultValue'
 }
 
 export interface PageLayoutTab {
@@ -3370,6 +3397,8 @@ export interface Query {
     getJobs: JobStatus[]
     getLogicFunctionSourceCode?: Scalars['String']
     getPageLayout?: PageLayout
+    getPageLayoutFilter: PageLayoutFilter
+    getPageLayoutFilters: PageLayoutFilter[]
     getPageLayoutTab: PageLayoutTab
     getPageLayoutTabs: PageLayoutTab[]
     getPageLayoutWidget: PageLayoutWidget
@@ -6284,6 +6313,8 @@ export interface CreateOneObjectInput {
 /** The object to create */
 object: CreateObjectInput}
 
+export interface CreatePageLayoutFilterInput {defaultValue?: (PageLayoutFilterDefaultValueInput | null),fieldMetadataId: Scalars['UUID'],icon?: (Scalars['String'] | null),label: Scalars['String'],pageLayoutId: Scalars['UUID'],position?: (Scalars['Float'] | null)}
+
 export interface CreatePageLayoutInput {name: Scalars['String'],objectMetadataId?: (Scalars['UUID'] | null),type?: (PageLayoutType | null)}
 
 export interface CreatePageLayoutTabInput {layoutMode?: (PageLayoutTabLayoutMode | null),pageLayoutId: Scalars['UUID'],position?: (Scalars['Float'] | null),title: Scalars['String']}
@@ -7538,6 +7569,7 @@ export interface MutationGenqlSelection{
     createOneObject?: (ObjectGenqlSelection & { __args: {input: CreateOneObjectInput} })
     createOneRole?: (RoleGenqlSelection & { __args: {createRoleInput: CreateRoleInput} })
     createPageLayout?: (PageLayoutGenqlSelection & { __args: {input: CreatePageLayoutInput} })
+    createPageLayoutFilter?: (PageLayoutFilterGenqlSelection & { __args: {input: CreatePageLayoutFilterInput} })
     createPageLayoutTab?: (PageLayoutTabGenqlSelection & { __args: {input: CreatePageLayoutTabInput} })
     createPageLayoutWidget?: (PageLayoutWidgetGenqlSelection & { __args: {input: CreatePageLayoutWidgetInput} })
     createPublicDomain?: (PublicDomainGenqlSelection & { __args: {applicationId: Scalars['String'], domain: Scalars['String']} })
@@ -7599,6 +7631,7 @@ export interface MutationGenqlSelection{
     deleteWebhook?: (WebhookGenqlSelection & { __args: {id: Scalars['UUID']} })
     deleteWorkspaceInvitation?: { __args: {appTokenId: Scalars['String']} }
     destroyPageLayout?: { __args: {id: Scalars['String']} }
+    destroyPageLayoutFilter?: { __args: {id: Scalars['String']} }
     destroyPageLayoutTab?: { __args: {id: Scalars['String']} }
     destroyPageLayoutWidget?: { __args: {id: Scalars['String']} }
     destroyView?: { __args: {id: Scalars['String']} }
@@ -7753,6 +7786,7 @@ export interface MutationGenqlSelection{
     updateOneObject?: (ObjectGenqlSelection & { __args: {input: UpdateOneObjectInput} })
     updateOneRole?: (RoleGenqlSelection & { __args: {updateRoleInput: UpdateRoleInput} })
     updatePageLayout?: (PageLayoutGenqlSelection & { __args: {id: Scalars['String'], input: UpdatePageLayoutInput} })
+    updatePageLayoutFilter?: (PageLayoutFilterGenqlSelection & { __args: {id: Scalars['String'], input: UpdatePageLayoutFilterInput} })
     updatePageLayoutTab?: (PageLayoutTabGenqlSelection & { __args: {id: Scalars['String'], input: UpdatePageLayoutTabInput} })
     updatePageLayoutWidget?: (PageLayoutWidgetGenqlSelection & { __args: {id: Scalars['String'], input: UpdatePageLayoutWidgetInput} })
     updatePageLayoutWithTabsAndWidgets?: (PageLayoutGenqlSelection & { __args: {id: Scalars['String'], input: UpdatePageLayoutWithTabsInput} })
@@ -8046,6 +8080,7 @@ export interface PageLayoutGenqlSelection{
     createdAt?: boolean | number
     defaultTabToFocusOnMobileAndSidePanelId?: boolean | number
     deletedAt?: boolean | number
+    filters?: PageLayoutFilterGenqlSelection
     id?: boolean | number
     isFirstTabPinned?: boolean | number
     isSystemSideEffect?: boolean | number
@@ -8058,6 +8093,33 @@ export interface PageLayoutGenqlSelection{
     __typename?: boolean | number
     __scalar?: boolean | number
 }
+
+export interface PageLayoutFilterGenqlSelection{
+    applicationId?: boolean | number
+    createdAt?: boolean | number
+    defaultValue?: PageLayoutFilterDefaultValueGenqlSelection
+    deletedAt?: boolean | number
+    fieldMetadataId?: boolean | number
+    icon?: boolean | number
+    id?: boolean | number
+    isActive?: boolean | number
+    label?: boolean | number
+    pageLayoutId?: boolean | number
+    position?: boolean | number
+    universalIdentifier?: boolean | number
+    updatedAt?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface PageLayoutFilterDefaultValueGenqlSelection{
+    operand?: boolean | number
+    value?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface PageLayoutFilterDefaultValueInput {operand: ViewFilterOperand,value: Scalars['String']}
 
 export interface PageLayoutTabGenqlSelection{
     applicationId?: boolean | number
@@ -8408,6 +8470,8 @@ export interface QueryGenqlSelection{
     getJobs?: (JobStatusGenqlSelection & { __args: {jobIds: Scalars['String'][]} })
     getLogicFunctionSourceCode?: { __args: {input: LogicFunctionIdInput} }
     getPageLayout?: (PageLayoutGenqlSelection & { __args: {id: Scalars['String']} })
+    getPageLayoutFilter?: (PageLayoutFilterGenqlSelection & { __args: {id: Scalars['String']} })
+    getPageLayoutFilters?: (PageLayoutFilterGenqlSelection & { __args: {pageLayoutId: Scalars['String']} })
     getPageLayoutTab?: (PageLayoutTabGenqlSelection & { __args: {id: Scalars['String']} })
     getPageLayoutTabs?: (PageLayoutTabGenqlSelection & { __args: {pageLayoutId: Scalars['String']} })
     getPageLayoutWidget?: (PageLayoutWidgetGenqlSelection & { __args: {id: Scalars['String']} })
@@ -9250,6 +9314,8 @@ update: UpdateNavigationMenuItemInput}
 export interface UpdateOneObjectInput {
 /** The id of the object to update */
 id: Scalars['UUID'],update: UpdateObjectPayload}
+
+export interface UpdatePageLayoutFilterInput {defaultValue?: (PageLayoutFilterDefaultValueInput | null),icon?: (Scalars['String'] | null),label?: (Scalars['String'] | null),position?: (Scalars['Float'] | null)}
 
 export interface UpdatePageLayoutInput {name?: (Scalars['String'] | null),objectMetadataId?: (Scalars['UUID'] | null),type?: (PageLayoutType | null)}
 
@@ -12062,6 +12128,22 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     
 
 
+    const PageLayoutFilter_possibleTypes: string[] = ['PageLayoutFilter']
+    export const isPageLayoutFilter = (obj?: { __typename?: any } | null): obj is PageLayoutFilter => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isPageLayoutFilter"')
+      return PageLayoutFilter_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const PageLayoutFilterDefaultValue_possibleTypes: string[] = ['PageLayoutFilterDefaultValue']
+    export const isPageLayoutFilterDefaultValue = (obj?: { __typename?: any } | null): obj is PageLayoutFilterDefaultValue => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isPageLayoutFilterDefaultValue"')
+      return PageLayoutFilterDefaultValue_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
     const PageLayoutTab_possibleTypes: string[] = ['PageLayoutTab']
     export const isPageLayoutTab = (obj?: { __typename?: any } | null): obj is PageLayoutTab => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isPageLayoutTab"')
@@ -13251,6 +13333,7 @@ export const enumAllMetadataName = {
    objectMetadata: 'objectMetadata' as const,
    objectPermission: 'objectPermission' as const,
    pageLayout: 'pageLayout' as const,
+   pageLayoutFilter: 'pageLayoutFilter' as const,
    pageLayoutTab: 'pageLayoutTab' as const,
    pageLayoutWidget: 'pageLayoutWidget' as const,
    permissionFlag: 'permissionFlag' as const,

@@ -417,6 +417,7 @@ enum AllMetadataName {
   objectMetadata
   objectPermission
   pageLayout
+  pageLayoutFilter
   pageLayoutTab
   pageLayoutWidget
   permissionFlag
@@ -1911,6 +1912,15 @@ input CreateOneIndexInput {
 input CreateOneObjectInput {
   """The object to create"""
   object: CreateObjectInput!
+}
+
+input CreatePageLayoutFilterInput {
+  defaultValue: PageLayoutFilterDefaultValueInput
+  fieldMetadataId: UUID!
+  icon: String
+  label: String!
+  pageLayoutId: UUID!
+  position: Float
 }
 
 input CreatePageLayoutInput {
@@ -3684,6 +3694,7 @@ type Mutation {
   createOneObject(input: CreateOneObjectInput!): Object!
   createOneRole(createRoleInput: CreateRoleInput!): Role!
   createPageLayout(input: CreatePageLayoutInput!): PageLayout!
+  createPageLayoutFilter(input: CreatePageLayoutFilterInput!): PageLayoutFilter!
   createPageLayoutTab(input: CreatePageLayoutTabInput!): PageLayoutTab!
   createPageLayoutWidget(input: CreatePageLayoutWidgetInput!): PageLayoutWidget!
   createPublicDomain(applicationId: String!, domain: String!): PublicDomain!
@@ -3745,6 +3756,7 @@ type Mutation {
   deleteWebhook(id: UUID!): Webhook!
   deleteWorkspaceInvitation(appTokenId: String!): String!
   destroyPageLayout(id: String!): Boolean!
+  destroyPageLayoutFilter(id: String!): Boolean!
   destroyPageLayoutTab(id: String!): Boolean!
   destroyPageLayoutWidget(id: String!): Boolean!
   destroyView(id: String!): Boolean!
@@ -3894,6 +3906,7 @@ type Mutation {
   updateOneObject(input: UpdateOneObjectInput!): Object!
   updateOneRole(updateRoleInput: UpdateRoleInput!): Role!
   updatePageLayout(id: String!, input: UpdatePageLayoutInput!): PageLayout!
+  updatePageLayoutFilter(id: String!, input: UpdatePageLayoutFilterInput!): PageLayoutFilter!
   updatePageLayoutTab(id: String!, input: UpdatePageLayoutTabInput!): PageLayoutTab!
   updatePageLayoutWidget(id: String!, input: UpdatePageLayoutWidgetInput!): PageLayoutWidget!
   updatePageLayoutWithTabsAndWidgets(id: String!, input: UpdatePageLayoutWithTabsInput!): PageLayout!
@@ -4221,6 +4234,7 @@ type PageLayout {
   createdAt: DateTime!
   defaultTabToFocusOnMobileAndSidePanelId: UUID
   deletedAt: DateTime
+  filters: [PageLayoutFilter!]
   id: UUID!
   isFirstTabPinned: Boolean!
   isSystemSideEffect: Boolean!
@@ -4230,6 +4244,32 @@ type PageLayout {
   type: PageLayoutType!
   universalIdentifier: UUID!
   updatedAt: DateTime!
+}
+
+type PageLayoutFilter {
+  applicationId: UUID!
+  createdAt: DateTime!
+  defaultValue: PageLayoutFilterDefaultValue
+  deletedAt: DateTime
+  fieldMetadataId: UUID!
+  icon: String
+  id: UUID!
+  isActive: Boolean!
+  label: String!
+  pageLayoutId: UUID!
+  position: Float!
+  universalIdentifier: UUID!
+  updatedAt: DateTime!
+}
+
+type PageLayoutFilterDefaultValue {
+  operand: ViewFilterOperand!
+  value: String!
+}
+
+input PageLayoutFilterDefaultValueInput {
+  operand: ViewFilterOperand!
+  value: String!
 }
 
 type PageLayoutTab {
@@ -4593,6 +4633,8 @@ type Query {
   getJobs(jobIds: [String!]!): [JobStatus!]!
   getLogicFunctionSourceCode(input: LogicFunctionIdInput!): String
   getPageLayout(id: String!): PageLayout
+  getPageLayoutFilter(id: String!): PageLayoutFilter!
+  getPageLayoutFilters(pageLayoutId: String!): [PageLayoutFilter!]!
   getPageLayoutTab(id: String!): PageLayoutTab!
   getPageLayoutTabs(pageLayoutId: String!): [PageLayoutTab!]!
   getPageLayoutWidget(id: String!): PageLayoutWidget!
@@ -5775,6 +5817,13 @@ input UpdateOneObjectInput {
   """The id of the object to update"""
   id: UUID!
   update: UpdateObjectPayload!
+}
+
+input UpdatePageLayoutFilterInput {
+  defaultValue: PageLayoutFilterDefaultValueInput
+  icon: String
+  label: String
+  position: Float
 }
 
 input UpdatePageLayoutInput {

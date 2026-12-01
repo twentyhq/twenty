@@ -449,6 +449,7 @@ export enum AllMetadataName {
   objectMetadata = 'objectMetadata',
   objectPermission = 'objectPermission',
   pageLayout = 'pageLayout',
+  pageLayoutFilter = 'pageLayoutFilter',
   pageLayoutTab = 'pageLayoutTab',
   pageLayoutWidget = 'pageLayoutWidget',
   permissionFlag = 'permissionFlag',
@@ -2032,6 +2033,15 @@ export type CreateOneIndexInput = {
 export type CreateOneObjectInput = {
   /** The object to create */
   object: CreateObjectInput;
+};
+
+export type CreatePageLayoutFilterInput = {
+  defaultValue?: InputMaybe<PageLayoutFilterDefaultValueInput>;
+  fieldMetadataId: Scalars['UUID']['input'];
+  icon?: InputMaybe<Scalars['String']['input']>;
+  label: Scalars['String']['input'];
+  pageLayoutId: Scalars['UUID']['input'];
+  position?: InputMaybe<Scalars['Float']['input']>;
 };
 
 export type CreatePageLayoutInput = {
@@ -3872,6 +3882,7 @@ export type Mutation = {
   createOneObject: Object;
   createOneRole: Role;
   createPageLayout: PageLayout;
+  createPageLayoutFilter: PageLayoutFilter;
   createPageLayoutTab: PageLayoutTab;
   createPageLayoutWidget: PageLayoutWidget;
   createPublicDomain: PublicDomain;
@@ -3933,6 +3944,7 @@ export type Mutation = {
   deleteWebhook: Webhook;
   deleteWorkspaceInvitation: Scalars['String']['output'];
   destroyPageLayout: Scalars['Boolean']['output'];
+  destroyPageLayoutFilter: Scalars['Boolean']['output'];
   destroyPageLayoutTab: Scalars['Boolean']['output'];
   destroyPageLayoutWidget: Scalars['Boolean']['output'];
   destroyView: Scalars['Boolean']['output'];
@@ -4087,6 +4099,7 @@ export type Mutation = {
   updateOneObject: Object;
   updateOneRole: Role;
   updatePageLayout: PageLayout;
+  updatePageLayoutFilter: PageLayoutFilter;
   updatePageLayoutTab: PageLayoutTab;
   updatePageLayoutWidget: PageLayoutWidget;
   updatePageLayoutWithTabsAndWidgets: PageLayout;
@@ -4437,6 +4450,11 @@ export type MutationCreatePageLayoutArgs = {
 };
 
 
+export type MutationCreatePageLayoutFilterArgs = {
+  input: CreatePageLayoutFilterInput;
+};
+
+
 export type MutationCreatePageLayoutTabArgs = {
   input: CreatePageLayoutTabInput;
 };
@@ -4735,6 +4753,11 @@ export type MutationDeleteWorkspaceInvitationArgs = {
 
 
 export type MutationDestroyPageLayoutArgs = {
+  id: Scalars['String']['input'];
+};
+
+
+export type MutationDestroyPageLayoutFilterArgs = {
   id: Scalars['String']['input'];
 };
 
@@ -5491,6 +5514,12 @@ export type MutationUpdatePageLayoutArgs = {
 };
 
 
+export type MutationUpdatePageLayoutFilterArgs = {
+  id: Scalars['String']['input'];
+  input: UpdatePageLayoutFilterInput;
+};
+
+
 export type MutationUpdatePageLayoutTabArgs = {
   id: Scalars['String']['input'];
   input: UpdatePageLayoutTabInput;
@@ -6023,6 +6052,7 @@ export type PageLayout = {
   createdAt: Scalars['DateTime']['output'];
   defaultTabToFocusOnMobileAndSidePanelId?: Maybe<Scalars['UUID']['output']>;
   deletedAt?: Maybe<Scalars['DateTime']['output']>;
+  filters?: Maybe<Array<PageLayoutFilter>>;
   id: Scalars['UUID']['output'];
   isFirstTabPinned: Scalars['Boolean']['output'];
   isSystemSideEffect: Scalars['Boolean']['output'];
@@ -6032,6 +6062,34 @@ export type PageLayout = {
   type: PageLayoutType;
   universalIdentifier: Scalars['UUID']['output'];
   updatedAt: Scalars['DateTime']['output'];
+};
+
+export type PageLayoutFilter = {
+  __typename?: 'PageLayoutFilter';
+  applicationId: Scalars['UUID']['output'];
+  createdAt: Scalars['DateTime']['output'];
+  defaultValue?: Maybe<PageLayoutFilterDefaultValue>;
+  deletedAt?: Maybe<Scalars['DateTime']['output']>;
+  fieldMetadataId: Scalars['UUID']['output'];
+  icon?: Maybe<Scalars['String']['output']>;
+  id: Scalars['UUID']['output'];
+  isActive: Scalars['Boolean']['output'];
+  label: Scalars['String']['output'];
+  pageLayoutId: Scalars['UUID']['output'];
+  position: Scalars['Float']['output'];
+  universalIdentifier: Scalars['UUID']['output'];
+  updatedAt: Scalars['DateTime']['output'];
+};
+
+export type PageLayoutFilterDefaultValue = {
+  __typename?: 'PageLayoutFilterDefaultValue';
+  operand: ViewFilterOperand;
+  value: Scalars['String']['output'];
+};
+
+export type PageLayoutFilterDefaultValueInput = {
+  operand: ViewFilterOperand;
+  value: Scalars['String']['input'];
 };
 
 export type PageLayoutTab = {
@@ -6409,6 +6467,8 @@ export type Query = {
   getJobs: Array<JobStatus>;
   getLogicFunctionSourceCode?: Maybe<Scalars['String']['output']>;
   getPageLayout?: Maybe<PageLayout>;
+  getPageLayoutFilter: PageLayoutFilter;
+  getPageLayoutFilters: Array<PageLayoutFilter>;
   getPageLayoutTab: PageLayoutTab;
   getPageLayoutTabs: Array<PageLayoutTab>;
   getPageLayoutWidget: PageLayoutWidget;
@@ -6802,6 +6862,16 @@ export type QueryGetLogicFunctionSourceCodeArgs = {
 
 export type QueryGetPageLayoutArgs = {
   id: Scalars['String']['input'];
+};
+
+
+export type QueryGetPageLayoutFilterArgs = {
+  id: Scalars['String']['input'];
+};
+
+
+export type QueryGetPageLayoutFiltersArgs = {
+  pageLayoutId: Scalars['String']['input'];
 };
 
 
@@ -8238,6 +8308,13 @@ export type UpdateOneObjectInput = {
   /** The id of the object to update */
   id: Scalars['UUID']['input'];
   update: UpdateObjectPayload;
+};
+
+export type UpdatePageLayoutFilterInput = {
+  defaultValue?: InputMaybe<PageLayoutFilterDefaultValueInput>;
+  icon?: InputMaybe<Scalars['String']['input']>;
+  label?: InputMaybe<Scalars['String']['input']>;
+  position?: InputMaybe<Scalars['Float']['input']>;
 };
 
 export type UpdatePageLayoutInput = {
