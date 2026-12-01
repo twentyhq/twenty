@@ -145,17 +145,13 @@ describe('record export lifecycle (integration)', () => {
       retryAttempts: 0,
     });
     connections.push(connection);
+    const [inputType, subscriptionName] =
+      'query' in parameters
+        ? ['ExportQueryResultsInput', 'exportQueryResults']
+        : ['CreateRecordExportInput', 'exportRecords'];
     const events = connection.iterate<{ exportRecords: RecordExportDTO }>({
-      // Both export subscriptions answer under one response key
-      query:
-        'query' in parameters
-          ? `subscription ExportRecords($input: ExportQueryResultsInput!) {
-        exportRecords: exportQueryResults(input: $input) {
-          id filename progress downloadPath errorMessage
-        }
-      }`
-          : `subscription ExportRecords($input: CreateRecordExportInput!) {
-        exportRecords(input: $input) {
+      query: `subscription ExportRecords($input: ${inputType}!) {
+        exportRecords: ${subscriptionName}(input: $input) {
           id filename progress downloadPath errorMessage
         }
       }`,

@@ -108,7 +108,7 @@ const findSelectedFieldOrThrow = ({
   return selectedField;
 };
 
-const toScalarExportField = ({
+const toScalarExportFieldOrThrow = ({
   selection,
   selectedField,
 }: {
@@ -171,7 +171,7 @@ export const buildRecordExportFieldsFromSelection = ({
       const selectedField = findSelectedFieldOrThrow({ selection, findField });
 
       if (selectedField.kind !== 'manyToOneRelation') {
-        return [toScalarExportField({ selection, selectedField })];
+        return [toScalarExportFieldOrThrow({ selection, selectedField })];
       }
 
       const targetSelections = selection.selections.filter(
@@ -202,7 +202,7 @@ export const buildRecordExportFieldsFromSelection = ({
           );
         }
 
-        const targetExportField = toScalarExportField({
+        const targetExportField = toScalarExportFieldOrThrow({
           selection: targetSelection,
           selectedField: targetField,
         });
