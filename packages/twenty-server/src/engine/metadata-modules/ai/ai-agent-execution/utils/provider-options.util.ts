@@ -15,8 +15,7 @@ type CacheModel = Pick<AiModelConfig, 'sdkPackage' | 'modelFamily'>;
 
 const BEDROCK_CACHE_POINT = { cachePoint: { type: 'default' } };
 
-// Marks the system prompt as its own cache entry: the call-level breakpoint alone only
-// caches the whole prompt, which no other conversation shares
+// The call-level breakpoint caches the whole prompt only; this lets conversations share the system prompt
 export const getCacheProviderOptions = (
   model: CacheModel,
 ): ProviderOptions | undefined => {
