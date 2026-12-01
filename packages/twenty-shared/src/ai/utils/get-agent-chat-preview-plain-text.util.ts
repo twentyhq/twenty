@@ -41,6 +41,28 @@ const getChatReferenceDisplayName = ({
       : reference.displayName,
   );
 
+const replaceChatReferencePlaceholder = ({
+  plainText,
+  segment,
+  segmentIndex,
+  assistantDisplayName,
+}: {
+  plainText: string;
+  segment: string | ChatReferenceMatch;
+  segmentIndex: number;
+  assistantDisplayName: string;
+}): string => {
+  if (isString(segment)) {
+    return plainText;
+  }
+
+  return plainText
+    .split(getChatReferencePlaceholder(segmentIndex))
+    .join(
+      getChatReferenceDisplayName({ reference: segment, assistantDisplayName }),
+    );
+};
+
 export const getAgentChatPreviewPlainText = ({
   markdown,
   assistantDisplayName,
@@ -63,14 +85,12 @@ export const getAgentChatPreviewPlainText = ({
   return segments
     .reduce<string>(
       (plainText, segment, segmentIndex) =>
-        isString(segment)
-          ? plainText
-          : plainText.split(getChatReferencePlaceholder(segmentIndex)).join(
-              getChatReferenceDisplayName({
-                reference: segment,
-                assistantDisplayName,
-              }),
-            ),
+        replaceChatReferencePlaceholder({
+          plainText,
+          segment,
+          segmentIndex,
+          assistantDisplayName,
+        }),
       getPlainTextFromMarkdown(markdownWithPlaceholders),
     )
     .replace(/\s+/g, ' ')
