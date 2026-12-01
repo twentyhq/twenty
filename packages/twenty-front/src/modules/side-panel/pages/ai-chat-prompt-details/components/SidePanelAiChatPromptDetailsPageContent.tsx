@@ -66,7 +66,6 @@ export const SidePanelAiChatPromptDetailsPageContent = ({
     );
   }
 
-  // the trigger runner sends its prompt as the agent's application
   const agentApplicationId = aiChatMessage.metadata?.senderApplicationId;
 
   return (
