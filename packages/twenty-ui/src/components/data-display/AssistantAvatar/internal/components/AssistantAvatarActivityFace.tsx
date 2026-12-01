@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 
 import { type AssistantAvatarFace } from '../../types/AssistantAvatarFace';
 import { AssistantAvatarLayer } from './AssistantAvatarLayer';
@@ -18,6 +18,11 @@ export const AssistantAvatarActivityFace = ({
   isPulsing,
 }: AssistantAvatarActivityFaceProps) => {
   const busyEyesRef = useRef<HTMLSpanElement>(null);
+
+  const [hasPulsed, setHasPulsed] = useState(isPulsing);
+  if (isPulsing && !hasPulsed) {
+    setHasPulsed(true);
+  }
 
   useLayoutEffect(() => {
     if (!isPulsing || !busyEyesRef.current) return;
@@ -40,18 +45,20 @@ export const AssistantAvatarActivityFace = ({
           className={styles.eyes}
         />
       </span>
-      <span ref={busyEyesRef} className={styles.busy}>
-        <AssistantAvatarLayer
-          pose="left"
-          faceAssets={faceAssets}
-          className={styles.eyes}
-        />
-        <AssistantAvatarLayer
-          pose="right"
-          faceAssets={faceAssets}
-          className={styles.eyes}
-        />
-      </span>
+      {hasPulsed && (
+        <span ref={busyEyesRef} className={styles.busy}>
+          <AssistantAvatarLayer
+            pose="left"
+            faceAssets={faceAssets}
+            className={styles.eyes}
+          />
+          <AssistantAvatarLayer
+            pose="right"
+            faceAssets={faceAssets}
+            className={styles.eyes}
+          />
+        </span>
+      )}
     </span>
   );
 };

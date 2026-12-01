@@ -59,8 +59,10 @@ export const AssistantAvatar = ({
     setHasBeenActive(true);
   }
   const allowsMotion = useMediaQuery('(prefers-reduced-motion: no-preference)');
+  const isSmall = size <= 16;
   const poseImage = useAssistantAvatarPoseImage(
     shape,
+    isSmall,
     allowsMotion && (hasBeenActive || followsPointer),
   );
   const idlePose = useAssistantAvatarIdleGesture(
@@ -72,10 +74,9 @@ export const AssistantAvatar = ({
     isNonEmptyString(ariaLabel) || isNonEmptyString(ariaLabelledBy);
   const isBrightPalette = color === 'sky' || color === 'yellow';
   const faceShade = isBrightPalette ? 11 : 10;
-  const faceAssets =
-    size <= 16
-      ? SMALL_ASSISTANT_AVATAR_FACE_ASSET_BY_FACE
-      : ASSISTANT_AVATAR_FACE_ASSET_BY_FACE;
+  const faceAssets = isSmall
+    ? SMALL_ASSISTANT_AVATAR_FACE_ASSET_BY_FACE
+    : ASSISTANT_AVATAR_FACE_ASSET_BY_FACE;
   const body = ASSISTANT_AVATAR_BODY_ASSET_BY_SHAPE[shape];
   const avatarStyle: CSSProperties &
     Record<`--assistant-avatar-${string}`, string> = {

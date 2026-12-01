@@ -7,40 +7,42 @@ const loaders = import.meta.glob<string>('./assets/pose-*.webp', {
   import: 'default',
   query: '?url',
 });
-const loaded = new Map<AssistantAvatarShape, string>();
-const pending = new Map<AssistantAvatarShape, Promise<void>>();
+const loaded = new Map<string, string>();
+const pending = new Map<string, Promise<void>>();
 
-const loadPose = async (shape: AssistantAvatarShape) => {
-  if (loaded.has(shape)) return;
-  const existing = pending.get(shape);
+const loadPose = async (path: string) => {
+  if (loaded.has(path)) return;
+  const existing = pending.get(path);
   if (existing) return existing;
 
-  const load = loaders[`./assets/pose-${shape}.webp`];
-  if (!load) throw new Error(`Missing avatar pose sheet for ${shape}`);
+  const load = loaders[path];
+  if (!load) throw new Error(`Missing avatar pose sheet at ${path}`);
 
   const promise = load()
     .then(async (url) => {
       const image = new Image();
       image.src = url;
       await image.decode();
-      loaded.set(shape, url);
+      loaded.set(path, url);
     })
-    .finally(() => pending.delete(shape));
-  pending.set(shape, promise);
+    .finally(() => pending.delete(path));
+  pending.set(path, promise);
   return promise;
 };
 
 export const useAssistantAvatarPoseImage = (
   shape: AssistantAvatarShape,
+  isSmall: boolean,
   enabled: boolean,
 ) => {
   const rerender = useForcedRerendering();
-  const poseImage = enabled ? loaded.get(shape) : undefined;
+  const path = `./assets/pose-${shape}${isSmall ? '-small' : ''}.webp`;
+  const poseImage = enabled ? loaded.get(path) : undefined;
 
   useEffect(() => {
     if (!enabled || poseImage) return;
     let active = true;
-    void loadPose(shape)
+    void loadPose(path)
       .then(() => {
         if (active) rerender();
       })
@@ -50,7 +52,7 @@ export const useAssistantAvatarPoseImage = (
     return () => {
       active = false;
     };
-  }, [shape, enabled, poseImage, rerender]);
+  }, [path, enabled, poseImage, rerender]);
 
   return poseImage;
 };
