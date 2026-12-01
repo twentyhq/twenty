@@ -514,7 +514,7 @@ const LayoutCustomizationBarContent = ({
         >
           <Tooltip
             content={t`Drag to move`}
-            description={t`Drop it near an edge to dock it`}
+            description={t`Double-click to put it back at the top`}
             delay={TooltipDelay.mediumDelay}
           >
             <StyledDragHandle
