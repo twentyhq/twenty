@@ -429,65 +429,91 @@ export class AgentChatThreadParticipantService {
     );
   }
 
-  async markFollowersUnreadIfNothingNewSince({
+  async endChannelSnoozeForFollowers({
     workspaceId,
     threadId,
-    since,
+    snoozedUntil,
   }: {
     workspaceId: string;
     threadId: string;
-    since: string;
-  }): Promise<void> {
-    const writes = await this.threadRepository.query(
+    snoozedUntil: string;
+  }): Promise<boolean> {
+    const { isEnded, writes } = await this.threadRepository.query(
       workspaceId,
       async ({ manager, table }) => {
         const [thread] = await manager.query<
           { isWithoutActivitySince: boolean }[]
         >(
-          `SELECT ("lastActivityAt" IS NULL OR "lastActivityAt" <= $2::timestamptz) AS "isWithoutActivitySince"
-           FROM ${table('agentChatThread')} WHERE id = $1
+          `SELECT ("lastActivityAt" IS NULL OR "lastActivityAt" <= "channelArchivedAt") AS "isWithoutActivitySince"
+           FROM ${table('agentChatThread')}
+           WHERE id = $1 AND "channelSnoozedUntil" = $2 AND "channelArchivedAt" IS NOT NULL
            FOR UPDATE`,
-          [threadId, since],
+          [threadId, snoozedUntil],
         );
 
-        if (!isDefined(thread) || !thread.isWithoutActivitySince) {
-          return [];
+        if (!isDefined(thread)) {
+          return { isEnded: false, writes: [] };
         }
 
-        const followersBefore = await manager.query<
-          AgentChatThreadParticipantRow[]
-        >(
-          `SELECT ${PARTICIPANT_COLUMNS} FROM ${table('agentChatThreadParticipant')}
-           WHERE "threadId" = $1 AND "isSubscribed" AND "lastReadAt" IS NOT NULL
-           FOR UPDATE`,
+        const followerWrites = thread.isWithoutActivitySince
+          ? await this.markFollowersUnreadInTransaction({
+              manager,
+              table,
+              threadId,
+            })
+          : [];
+
+        await manager.query(
+          `UPDATE ${table('agentChatThread')}
+           SET "channelArchivedAt" = NULL, "updatedAt" = now()
+           WHERE id = $1`,
           [threadId],
         );
 
-        if (followersBefore.length === 0) {
-          return [];
-        }
-
-        const followersAfter = await manager.query<
-          AgentChatThreadParticipantRow[]
-        >(
-          `UPDATE ${table('agentChatThreadParticipant')} AS participant
-           SET "lastReadAt" = NULL, "updatedAt" = ${NEXT_PARTICIPANT_UPDATED_AT}
-           WHERE id = ANY($1::uuid[])
-           RETURNING ${PARTICIPANT_COLUMNS}`,
-          [followersBefore.map(({ id }) => id)],
-        );
-        const followerBeforeById = new Map(
-          followersBefore.map((follower) => [follower.id, follower]),
-        );
-
-        return followersAfter.map((after) => ({
-          before: followerBeforeById.get(after.id) ?? null,
-          after,
-        }));
+        return { isEnded: true, writes: followerWrites };
       },
     );
 
     await this.emitParticipantWrites({ workspaceId, writes });
+
+    return isEnded;
+  }
+
+  private async markFollowersUnreadInTransaction({
+    manager,
+    table,
+    threadId,
+  }: Pick<AgentHistoryStorageContext, 'manager' | 'table'> & {
+    threadId: string;
+  }): Promise<AgentChatThreadParticipantWrite[]> {
+    const followersBefore = await manager.query<
+      AgentChatThreadParticipantRow[]
+    >(
+      `SELECT ${PARTICIPANT_COLUMNS} FROM ${table('agentChatThreadParticipant')}
+       WHERE "threadId" = $1 AND "isSubscribed" AND "lastReadAt" IS NOT NULL
+       FOR UPDATE`,
+      [threadId],
+    );
+
+    if (followersBefore.length === 0) {
+      return [];
+    }
+
+    const followersAfter = await manager.query<AgentChatThreadParticipantRow[]>(
+      `UPDATE ${table('agentChatThreadParticipant')} AS participant
+       SET "lastReadAt" = NULL, "updatedAt" = ${NEXT_PARTICIPANT_UPDATED_AT}
+       WHERE id = ANY($1::uuid[])
+       RETURNING ${PARTICIPANT_COLUMNS}`,
+      [followersBefore.map(({ id }) => id)],
+    );
+    const followerBeforeById = new Map(
+      followersBefore.map((follower) => [follower.id, follower]),
+    );
+
+    return followersAfter.map((after) => ({
+      before: followerBeforeById.get(after.id) ?? null,
+      after,
+    }));
   }
 
   async isFollowing(args: AgentChatThreadAccessArgs): Promise<boolean> {
