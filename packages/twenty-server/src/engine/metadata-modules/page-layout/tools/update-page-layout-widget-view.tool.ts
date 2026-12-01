@@ -14,6 +14,7 @@ import { type PageLayoutWidgetToolOutput } from 'src/engine/metadata-modules/pag
 import { type PageLayoutWidgetViewToolContext } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-widget-view-tool-context.type';
 import { buildPageLayoutWidgetToolOutput } from 'src/engine/metadata-modules/page-layout/tools/utils/build-page-layout-widget-tool-output.util';
 import { computeWidgetViewSettingsUpdate } from 'src/engine/metadata-modules/page-layout/tools/utils/compute-widget-view-settings-update.util';
+import { computeWidgetViewSortsUpsert } from 'src/engine/metadata-modules/page-layout/tools/utils/compute-widget-view-sorts-upsert.util';
 import { ViewWidgetUpsertService } from 'src/engine/metadata-modules/view/services/view-widget-upsert.service';
 
 const buildUpdatedMessage = ({
@@ -58,7 +59,7 @@ export class UpdatePageLayoutWidgetViewTool extends BaseTool<
     ToolOutput<PageLayoutWidgetToolOutput>
   > {
     const { workspaceId } = context;
-    const { widgetId, ...settingsInput } = input;
+    const { widgetId, sorts, ...settingsInput } = input;
 
     const widgetContext =
       await this.pageLayoutWidgetViewToolService.loadContextOrThrow({
@@ -75,7 +76,7 @@ export class UpdatePageLayoutWidgetViewTool extends BaseTool<
       (value) => !isUndefined(value),
     );
 
-    if (!hasSettingsInput) {
+    if (!hasSettingsInput && isUndefined(sorts)) {
       return {
         success: true,
         message: 'No changes requested',
@@ -85,13 +86,15 @@ export class UpdatePageLayoutWidgetViewTool extends BaseTool<
 
     const { flatFieldMetadataMaps } = widgetContext.flatEntityMaps;
 
-    const viewSettings = computeWidgetViewSettingsUpdate({
-      input: settingsInput,
-      snapshot,
-      flatFieldMetadataMaps,
-    });
+    const viewSettings = hasSettingsInput
+      ? computeWidgetViewSettingsUpdate({
+          input: settingsInput,
+          snapshot,
+          flatFieldMetadataMaps,
+        })
+      : {};
 
-    if (isEmptyObject(viewSettings)) {
+    if (isEmptyObject(viewSettings) && isUndefined(sorts)) {
       return {
         success: true,
         message: `Widget "${widgetContext.flatWidget.title}" already has these settings; nothing changed.`,
@@ -100,7 +103,17 @@ export class UpdatePageLayoutWidgetViewTool extends BaseTool<
     }
 
     await this.viewWidgetUpsertService.upsertViewWidget({
-      input: { widgetId, view: viewSettings },
+      input: {
+        widgetId,
+        ...(!isEmptyObject(viewSettings) && { view: viewSettings }),
+        ...(isDefined(sorts) && {
+          viewSorts: computeWidgetViewSortsUpsert({
+            sorts,
+            snapshot,
+            flatFieldMetadataMaps,
+          }),
+        }),
+      },
       workspaceId,
     });
 

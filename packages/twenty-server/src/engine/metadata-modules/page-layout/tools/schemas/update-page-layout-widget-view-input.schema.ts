@@ -1,7 +1,12 @@
-import { ViewCalendarLayout } from 'twenty-shared/types';
+import { ViewCalendarLayout, ViewSortDirection } from 'twenty-shared/types';
 import { z } from 'zod';
 
 import { RECORD_TABLE_WIDGET_LAYOUTS } from 'src/engine/metadata-modules/page-layout/tools/constants/record-table-widget-layouts.constant';
+
+const widgetViewSortInputSchema = z.object({
+  fieldName: z.string().trim().min(1).describe('Field name on view.objectName'),
+  direction: z.enum(ViewSortDirection),
+});
 
 export const updatePageLayoutWidgetViewInputSchema = z
   .object({
@@ -42,6 +47,14 @@ export const updatePageLayoutWidgetViewInputSchema = z
         ViewCalendarLayout.MONTH,
       ])
       .optional()
-      .describe('Edit Layout "Calendar view", CALENDAR only; defaults to MONTH'),
+      .describe(
+        'Edit Layout "Calendar view", CALENDAR only; defaults to MONTH',
+      ),
+    sorts: z
+      .array(widgetViewSortInputSchema)
+      .optional()
+      .describe(
+        'Edit Layout "Sort": complete sort set in priority order: REPLACES all sorts; [] clears them. Existing sorts keep their priority and new ones go after them; to reorder, send [] first, then the complete list',
+      ),
   })
   .strict();

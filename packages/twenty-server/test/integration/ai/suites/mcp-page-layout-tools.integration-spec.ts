@@ -17,6 +17,7 @@ import {
   PageLayoutTabLayoutMode,
   PageLayoutType,
   ViewFilterOperand,
+  ViewSortDirection,
   ViewType,
   WidgetType,
 } from 'twenty-shared/types';
@@ -405,6 +406,49 @@ describe('MCP page layout tools (integration)', () => {
     await expectWidgetViewUpdateToFail({
       toolArguments: { widgetId: accountOwnerWidgetId, layout: 'TABLE' },
       errorSubstring: 'can only be displayed as',
+    });
+  });
+
+  it('should keep sorts in the order sent and require clearing them before a reorder', async () => {
+    const closeDateDescending = {
+      fieldName: 'closeDate',
+      direction: ViewSortDirection.DESC,
+    };
+    const nameAscending = {
+      fieldName: 'name',
+      direction: ViewSortDirection.ASC,
+    };
+
+    await updateWidgetView({ widgetId: relatedRecordsWidgetId, sorts: [] });
+    await updateWidgetView({
+      widgetId: relatedRecordsWidgetId,
+      sorts: [closeDateDescending, nameAscending],
+    });
+
+    expect(await getWidget(relatedRecordsWidgetId)).toMatchObject({
+      view: { sorts: [closeDateDescending, nameAscending] },
+    });
+
+    await expectWidgetViewUpdateToFail({
+      toolArguments: {
+        widgetId: relatedRecordsWidgetId,
+        sorts: [nameAscending, closeDateDescending],
+      },
+      errorSubstring: 'send sorts [] first',
+    });
+
+    expect(await getWidget(relatedRecordsWidgetId)).toMatchObject({
+      view: { sorts: [closeDateDescending, nameAscending] },
+    });
+
+    await updateWidgetView({ widgetId: relatedRecordsWidgetId, sorts: [] });
+    await updateWidgetView({
+      widgetId: relatedRecordsWidgetId,
+      sorts: [nameAscending, closeDateDescending],
+    });
+
+    expect(await getWidget(relatedRecordsWidgetId)).toMatchObject({
+      view: { sorts: [nameAscending, closeDateDescending] },
     });
   });
 });
