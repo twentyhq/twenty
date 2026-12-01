@@ -45,6 +45,8 @@ const records = [
   { recordId: 'record-jane', label: 'Jane Roe' },
 ];
 
+const allRecordIds = records.map(({ recordId }) => recordId);
+
 const toPickableMorphItems = (
   recordIds: string[],
 ): RecordPickerPickableMorphItem[] =>
@@ -83,16 +85,19 @@ const renderPicker = () => {
     }),
   );
 
-  const setRecords = (recordIds: string[], loading: boolean) =>
+  const setRecords = ({
+    recordIds,
+    loading,
+  }: {
+    recordIds: string[];
+    loading: boolean;
+  }) =>
     mockUseSingleRecordPickerRecords.mockReturnValue({
       pickableMorphItems: toPickableMorphItems(recordIds),
       loading,
     });
 
-  setRecords(
-    records.map(({ recordId }) => recordId),
-    false,
-  );
+  setRecords({ recordIds: allRecordIds, loading: false });
 
   const onMorphItemSelected = jest.fn();
 
@@ -116,10 +121,7 @@ const renderPicker = () => {
   const { rerender, unmount } = render(renderPickerElement());
 
   const typeSearch = (searchFilter: string) => {
-    setRecords(
-      records.map(({ recordId }) => recordId),
-      true,
-    );
+    setRecords({ recordIds: allRecordIds, loading: true });
     act(() => {
       store.set(
         singleRecordPickerSearchFilterComponentState.atomFamily({ instanceId }),
@@ -130,7 +132,7 @@ const renderPicker = () => {
   };
 
   const receiveResults = (recordIds: string[]) => {
-    setRecords(recordIds, false);
+    setRecords({ recordIds, loading: false });
     rerender(renderPickerElement());
   };
 
@@ -197,7 +199,7 @@ describe('SingleRecordPickerMenuItemsWithSearch', () => {
     receiveResults(['record-jane']);
 
     typeSearch('');
-    receiveResults(records.map(({ recordId }) => recordId));
+    receiveResults(allRecordIds);
 
     await user.keyboard('{Enter}');
 
@@ -227,10 +229,7 @@ describe('SingleRecordPickerMenuItemsWithSearch', () => {
         '',
       );
     });
-    setRecords(
-      records.map(({ recordId }) => recordId),
-      false,
-    );
+    setRecords({ recordIds: allRecordIds, loading: false });
 
     render(renderPickerElement());
 
@@ -260,10 +259,7 @@ describe('SingleRecordPickerMenuItemsWithSearch', () => {
 
     await user.keyboard('{ArrowDown}');
 
-    setRecords(
-      records.map(({ recordId }) => recordId),
-      true,
-    );
+    setRecords({ recordIds: allRecordIds, loading: true });
     await user.type(screen.getByRole('textbox', { name: 'Search' }), 'jane');
     receiveResults(['record-jane']);
 
