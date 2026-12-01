@@ -103,7 +103,7 @@ export const ShowSetsTheVisibleItemLimit: Story = {
       name: 'Number of items to show',
     });
     await userEvent.clear(visibleItemLimitInput);
-    await userEvent.type(visibleItemLimitInput, '3');
+    await userEvent.type(visibleItemLimitInput, '3{Enter}');
 
     await waitFor(() =>
       expect(
@@ -111,6 +111,11 @@ export const ShowSetsTheVisibleItemLimit: Story = {
           .get(navigationMenuItemsDraftState.atom)
           ?.find(({ id }) => id === CUSTOM_SECTION.id)?.visibleItemLimit,
       ).toBe(3),
+    );
+    await waitFor(() =>
+      expect(
+        body.queryByRole('spinbutton', { name: 'Number of items to show' }),
+      ).not.toBeInTheDocument(),
     );
   },
 };
