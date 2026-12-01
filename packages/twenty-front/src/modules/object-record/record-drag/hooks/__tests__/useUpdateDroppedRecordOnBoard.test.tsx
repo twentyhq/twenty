@@ -45,6 +45,7 @@ const stageField = getMockFieldMetadataItemOrThrow({
 const recordGroups = [
   { id: 'new-group', value: 'NEW' },
   { id: 'meeting-group', value: 'MEETING' },
+  { id: 'won-group', value: 'WON' },
 ];
 
 const getLaneRecordIds = (recordGroupId: string) =>
@@ -267,5 +268,50 @@ describe('useUpdateDroppedRecordOnBoard', () => {
     expect(getLaneRecordIds('new-group')).toEqual(['a', 'c']);
     expect(getLaneRecordIds('meeting-group')).toEqual(['d', 'b']);
     expect(getRecord('b')).toMatchObject({ stage: 'MEETING', position: 2 });
+  });
+  it('should move the card back to its first lane when two pending drops both fail', async () => {
+    const rejectUpdates: ((error: Error) => void)[] = [];
+    const updateOneRecord: jest.MockedFunction<UpdateOneRecord> = jest.fn(
+      () =>
+        new Promise((_resolve, reject) => {
+          rejectUpdates.push(reject);
+        }),
+    );
+
+    const result = renderUpdateDroppedRecordOnBoard(updateOneRecord);
+
+    const drops: Promise<void>[] = [];
+
+    await act(async () => {
+      drops.push(
+        result.current.updateDroppedRecordOnBoard(
+          { recordId: 'b', position: 2 },
+          'MEETING',
+        ),
+      );
+    });
+
+    await act(async () => {
+      drops.push(
+        result.current.updateDroppedRecordOnBoard(
+          { recordId: 'b', position: 2 },
+          'WON',
+        ),
+      );
+    });
+
+    drops.forEach((drop) => drop.catch(() => {}));
+
+    await act(async () => {
+      rejectUpdates[1](new Error('User does not have permission.'));
+      await expect(drops[1]).rejects.toThrow();
+      rejectUpdates[0](new Error('User does not have permission.'));
+      await expect(drops[0]).rejects.toThrow();
+    });
+
+    expect(getLaneRecordIds('new-group')).toEqual(['a', 'b', 'c']);
+    expect(getLaneRecordIds('meeting-group')).toEqual(['d']);
+    expect(getLaneRecordIds('won-group')).toEqual([]);
+    expect(getRecord('b')).toMatchObject({ stage: 'NEW', position: 2 });
   });
 });

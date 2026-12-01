@@ -182,6 +182,9 @@ export const useUpdateDroppedRecordOnBoard = () => {
       });
 
       const dropId = Symbol(recordId);
+      const previousDropId = store.get(
+        latestBoardDropIdFamilyState.atomFamily(recordId),
+      );
       store.set(latestBoardDropIdFamilyState.atomFamily(recordId), dropId);
 
       try {
@@ -255,6 +258,11 @@ export const useUpdateDroppedRecordOnBoard = () => {
         store.set(
           recordIndexRecordIdsByGroupCallbackFamilyState(initialRecordGroupId),
           restoredInitialRecordGroupRecordIds,
+        );
+
+        store.set(
+          latestBoardDropIdFamilyState.atomFamily(recordId),
+          previousDropId,
         );
 
         throw error;
