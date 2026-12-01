@@ -37,7 +37,6 @@ export const AiChatToolCallApprovalArgumentsCard = ({
 
   const { template, objectNameSingular, recordId } = proposal;
 
-  // a new id per mount, so field errors left by an earlier mount never block approval
   const recordCreateFormInstanceId = useId();
 
   const isAnyRecordCreateFieldInputInError =
