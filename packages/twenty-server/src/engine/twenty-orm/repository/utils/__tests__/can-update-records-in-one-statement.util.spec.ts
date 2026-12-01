@@ -4,10 +4,13 @@ import { type MutationRecordValues } from 'src/engine/twenty-orm/query-builder/w
 import { canUpdateRecordsInOneStatement } from 'src/engine/twenty-orm/repository/utils/can-update-records-in-one-statement.util';
 import { type WorkspaceColumnShape } from 'src/engine/twenty-orm/table-shape/types/workspace-table-shape.type';
 
-const buildColumnShape = (
-  columnName: string,
-  fieldMetadataType: FieldMetadataType,
-): WorkspaceColumnShape => ({
+const buildColumnShape = ({
+  columnName,
+  fieldMetadataType,
+}: Pick<
+  WorkspaceColumnShape,
+  'columnName' | 'fieldMetadataType'
+>): WorkspaceColumnShape => ({
   columnName,
   fieldMetadataId: `field-${columnName}`,
   fieldName: columnName,
@@ -15,13 +18,34 @@ const buildColumnShape = (
 });
 
 const COLUMN_SHAPE_BY_COLUMN_NAME = {
-  id: buildColumnShape('id', FieldMetadataType.UUID),
-  name: buildColumnShape('name', FieldMetadataType.TEXT),
-  score: buildColumnShape('score', FieldMetadataType.NUMBER),
-  tags: buildColumnShape('tags', FieldMetadataType.ARRAY),
-  closeDate: buildColumnShape('closeDate', FieldMetadataType.DATE),
-  closedAt: buildColumnShape('closedAt', FieldMetadataType.DATE_TIME),
-  settings: buildColumnShape('settings', FieldMetadataType.RAW_JSON),
+  id: buildColumnShape({
+    columnName: 'id',
+    fieldMetadataType: FieldMetadataType.UUID,
+  }),
+  name: buildColumnShape({
+    columnName: 'name',
+    fieldMetadataType: FieldMetadataType.TEXT,
+  }),
+  score: buildColumnShape({
+    columnName: 'score',
+    fieldMetadataType: FieldMetadataType.NUMBER,
+  }),
+  tags: buildColumnShape({
+    columnName: 'tags',
+    fieldMetadataType: FieldMetadataType.ARRAY,
+  }),
+  closeDate: buildColumnShape({
+    columnName: 'closeDate',
+    fieldMetadataType: FieldMetadataType.DATE,
+  }),
+  closedAt: buildColumnShape({
+    columnName: 'closedAt',
+    fieldMetadataType: FieldMetadataType.DATE_TIME,
+  }),
+  settings: buildColumnShape({
+    columnName: 'settings',
+    fieldMetadataType: FieldMetadataType.RAW_JSON,
+  }),
 };
 
 const canUpdate = (recordValues: MutationRecordValues[]) =>
@@ -86,6 +110,10 @@ describe('canUpdateRecordsInOneStatement', () => {
     ['a date past year 9999', new Date('+010000-01-01T00:00:00Z')],
   ])('should refuse %s on a date-time column', (_, value) => {
     expect(canUpdate([{ id: 'one', closedAt: value }])).toBe(false);
+  });
+
+  it('should refuse an array on a column that is not an array column', () => {
+    expect(canUpdate([{ id: 'one', name: ['Acme'] }])).toBe(false);
   });
 
   it('should accept any value on a JSON column', () => {

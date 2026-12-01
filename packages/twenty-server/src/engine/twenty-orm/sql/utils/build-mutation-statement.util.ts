@@ -48,22 +48,23 @@ const buildReturningClause = (state: MutationStatementState): string => {
   return `RETURNING ${expressions.join(', ')}`;
 };
 
-const buildQuotedTableName = (state: MutationStatementState): string =>
-  `${escapeIdentifier(state.tableShape.schemaName)}.${escapeIdentifier(
-    state.tableShape.tableName,
+const buildQuotedTableName = ({
+  tableShape,
+}: Pick<MutationStatementState, 'tableShape'>): string =>
+  `${escapeIdentifier(tableShape.schemaName)}.${escapeIdentifier(
+    tableShape.tableName,
   )}`;
 
 const buildTableReference = (state: MutationStatementState): string =>
   `${buildQuotedTableName(state)} AS ${escapeIdentifier(state.alias)}`;
 
 const buildRecordValuesSource = ({
-  state,
+  tableShape,
   recordValuesParameterName,
-}: {
-  state: MutationStatementState;
+}: Pick<MutationStatementState, 'tableShape'> & {
   recordValuesParameterName: string;
 }): string =>
-  `FROM jsonb_populate_recordset(NULL::${buildQuotedTableName(state)}, :${recordValuesParameterName}::jsonb) AS ${escapeIdentifier(MUTATION_RECORD_VALUES_ALIAS)}`;
+  `FROM jsonb_populate_recordset(NULL::${buildQuotedTableName({ tableShape })}, :${recordValuesParameterName}::jsonb) AS ${escapeIdentifier(MUTATION_RECORD_VALUES_ALIAS)}`;
 
 const buildSetClause = (state: MutationStatementState): string =>
   `SET ${state.setClauses
@@ -139,7 +140,7 @@ export const buildMutationStatement = (
     buildSetClause(state),
     isDefined(state.recordValuesParameterName)
       ? buildRecordValuesSource({
-          state,
+          tableShape: state.tableShape,
           recordValuesParameterName: state.recordValuesParameterName,
         })
       : '',

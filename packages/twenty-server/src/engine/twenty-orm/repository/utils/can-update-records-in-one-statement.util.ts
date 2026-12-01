@@ -15,6 +15,10 @@ const isJsonScalarWriteValue = (value: unknown): boolean =>
   isBoolean(value) ||
   Number.isFinite(value);
 
+const isArrayColumn = ({ fieldMetadataType }: WorkspaceColumnShape): boolean =>
+  fieldMetadataType === FieldMetadataType.ARRAY ||
+  fieldMetadataType === FieldMetadataType.MULTI_SELECT;
+
 const isFourDigitYearDate = (value: Date): boolean => {
   const year = value.getUTCFullYear();
 
@@ -45,7 +49,9 @@ const isJsonEquivalentWriteValue = ({
 
   return (
     isJsonScalarWriteValue(value) ||
-    (isArray(value) && value.every(isJsonScalarWriteValue))
+    (isArrayColumn(columnShape) &&
+      isArray(value) &&
+      value.every(isJsonScalarWriteValue))
   );
 };
 
