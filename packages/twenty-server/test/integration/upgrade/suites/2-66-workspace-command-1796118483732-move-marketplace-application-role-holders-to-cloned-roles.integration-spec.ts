@@ -25,14 +25,21 @@ import {
   CREATE_CHANNEL,
   DELETE_CHANNEL,
 } from 'test/integration/graphql/suites/chat-channel/utils/chat-channel-test.util';
+import {
+  countRestrictions,
+  findRoleByUniversalIdentifier,
+  findRoleOfUserWorkspace,
+  insertRestrictions,
+  query,
+  ROLE_CACHE_KEYS,
+  withoutIds,
+} from 'test/integration/upgrade/utils/marketplace-application-role-test.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { type Manifest } from 'twenty-shared/application';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
-import { isDefined } from 'twenty-shared/utils';
 import { v4 as uuidv4 } from 'uuid';
 
 import { type MoveMarketplaceApplicationRoleHoldersToClonedRolesCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-workspace-command-1796118483732-move-marketplace-application-role-holders-to-cloned-roles.command';
-import { type HandOverMarketplaceApplicationStandaloneRolesCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-workspace-command-1796118483733-hand-over-marketplace-application-standalone-roles.command';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
@@ -45,28 +52,10 @@ const WORKSPACE_ID = SEED_APPLE_WORKSPACE_ID;
 const APPLICATION_UNIVERSAL_IDENTIFIER = uuidv4();
 const REQUESTED_ROLE_UNIVERSAL_IDENTIFIER = uuidv4();
 const AGENT_ROLE_UNIVERSAL_IDENTIFIER = uuidv4();
-const STANDALONE_ROLE_UNIVERSAL_IDENTIFIER = uuidv4();
-const UNHELD_STANDALONE_ROLE_UNIVERSAL_IDENTIFIER = uuidv4();
 const AGENT_UNIVERSAL_IDENTIFIER = uuidv4();
 const COMPANY = STANDARD_OBJECTS.company;
 
-const ROLE_CACHE_KEYS = [
-  'flatRoleMaps',
-  'flatRoleTargetMaps',
-  'flatObjectPermissionMaps',
-  'flatFieldPermissionMaps',
-  'flatRolePermissionFlagMaps',
-  'flatRowLevelPermissionRuleMaps',
-  'flatRowLevelPermissionPredicateGroupMaps',
-  'flatRowLevelPermissionPredicateMaps',
-  'rolesPermissions',
-] as const;
-
-const buildManifest = ({
-  withStandaloneRole,
-}: {
-  withStandaloneRole: boolean;
-}): Manifest =>
+const buildManifest = (): Manifest =>
   buildBaseManifest({
     appId: APPLICATION_UNIVERSAL_IDENTIFIER,
     roleId: REQUESTED_ROLE_UNIVERSAL_IDENTIFIER,
@@ -88,24 +77,6 @@ const buildManifest = ({
           canBeAssignedToAgents: true,
           canReadAllObjectRecords: true,
         },
-        ...(withStandaloneRole
-          ? [
-              {
-                universalIdentifier: STANDALONE_ROLE_UNIVERSAL_IDENTIFIER,
-                label: 'Role backfill standalone role',
-                canBeAssignedToUsers: false,
-                canBeAssignedToApiKeys: false,
-                canBeAssignedToAgents: true,
-              },
-            ]
-          : []),
-        {
-          universalIdentifier: UNHELD_STANDALONE_ROLE_UNIVERSAL_IDENTIFIER,
-          label: 'Role backfill unheld standalone role',
-          canBeAssignedToUsers: false,
-          canBeAssignedToApiKeys: false,
-          canBeAssignedToAgents: true,
-        },
       ],
       agents: [
         {
@@ -118,82 +89,6 @@ const buildManifest = ({
       ],
     },
   });
-
-const query = <TRow = Record<string, unknown>>(
-  sql: string,
-  parameters: unknown[] = [],
-): Promise<TRow[]> => globalThis.testDataSource.query(sql, parameters);
-
-const findRoleByUniversalIdentifier = async (universalIdentifier: string) => {
-  const [role] = await query<{
-    id: string;
-    label: string;
-    applicationId: string;
-    canBeAssignedToUsers: boolean;
-    canBeAssignedToApiKeys: boolean;
-    canBeAssignedToAgents: boolean;
-  }>(
-    `SELECT id, label, "applicationId", "canBeAssignedToUsers", "canBeAssignedToApiKeys", "canBeAssignedToAgents"
-     FROM core."role" WHERE "workspaceId" = $1 AND "universalIdentifier" = $2`,
-    [WORKSPACE_ID, universalIdentifier],
-  );
-
-  return role;
-};
-
-const findMetadataId = async (
-  tableName: 'objectMetadata' | 'fieldMetadata',
-  universalIdentifier: string,
-) => {
-  const [row] = await query<{ id: string }>(
-    `SELECT id FROM core."${tableName}" WHERE "workspaceId" = $1 AND "universalIdentifier" = $2`,
-    [WORKSPACE_ID, universalIdentifier],
-  );
-
-  return row.id;
-};
-
-// What 4a now refuses: rules, predicates and field permissions on a marketplace app role
-const insertRestrictions = async ({
-  roleId,
-  applicationId,
-}: {
-  roleId: string;
-  applicationId: string;
-}) => {
-  const companyId = await findMetadataId(
-    'objectMetadata',
-    COMPANY.universalIdentifier,
-  );
-  const companyNameId = await findMetadataId(
-    'fieldMetadata',
-    COMPANY.fields.name.universalIdentifier,
-  );
-  const ruleId = uuidv4();
-  const groupId = uuidv4();
-  const owner = [WORKSPACE_ID, applicationId, roleId, companyId];
-
-  await query(
-    `INSERT INTO core."fieldPermission" (id, "universalIdentifier", "workspaceId", "applicationId", "roleId", "objectMetadataId", "fieldMetadataId", "canUpdateFieldValue")
-     VALUES ($1, $2, $3, $4, $5, $6, $7, false)`,
-    [uuidv4(), uuidv4(), ...owner, companyNameId],
-  );
-  await query(
-    `INSERT INTO core."rowLevelPermissionRule" (id, "universalIdentifier", "workspaceId", "applicationId", "roleId", "objectMetadataId", "canReadRecords", "canUpdateRecords")
-     VALUES ($1, $2, $3, $4, $5, $6, true, true)`,
-    [ruleId, uuidv4(), ...owner],
-  );
-  await query(
-    `INSERT INTO core."rowLevelPermissionPredicateGroup" (id, "universalIdentifier", "workspaceId", "applicationId", "roleId", "objectMetadataId", "rowLevelPermissionRuleId", "logicalOperator")
-     VALUES ($1, $2, $3, $4, $5, $6, $7, 'AND')`,
-    [groupId, uuidv4(), ...owner, ruleId],
-  );
-  await query(
-    `INSERT INTO core."rowLevelPermissionPredicate" (id, "universalIdentifier", "workspaceId", "applicationId", "roleId", "objectMetadataId", "fieldMetadataId", operand, value, "rowLevelPermissionPredicateGroupId", "rowLevelPermissionRuleId")
-     VALUES ($1, $2, $3, $4, $5, $6, $7, 'CONTAINS', '"Acme"', $8, $9)`,
-    [uuidv4(), uuidv4(), ...owner, companyNameId, groupId, ruleId],
-  );
-};
 
 const createApiKey = async (roleId: string): Promise<string> => {
   const response = await makeMetadataApiRequest({
@@ -223,19 +118,6 @@ const findRoleTargetRoleIds = async () =>
     `SELECT id, "roleId" FROM core."roleTarget" WHERE "workspaceId" = $1 ORDER BY id`,
     [WORKSPACE_ID],
   );
-
-const countRestrictions = async (roleId: string) => {
-  const [counts] = await query<Record<string, number>>(
-    `SELECT
-       (SELECT count(*)::int FROM core."rowLevelPermissionRule" WHERE "roleId" = $1) AS rules,
-       (SELECT count(*)::int FROM core."rowLevelPermissionPredicateGroup" WHERE "roleId" = $1) AS groups,
-       (SELECT count(*)::int FROM core."rowLevelPermissionPredicate" WHERE "roleId" = $1) AS predicates,
-       (SELECT count(*)::int FROM core."fieldPermission" WHERE "roleId" = $1) AS "fieldPermissions"`,
-    [roleId],
-  );
-
-  return counts;
-};
 
 const findRuleGrants = (roleId: string) =>
   query(
@@ -267,71 +149,30 @@ const findRoleRowsOwnedBy = (applicationId: string) =>
     [WORKSPACE_ID, applicationId],
   );
 
-const ID_KEYS = new Set([
-  'id',
-  'roleId',
-  'universalIdentifier',
-  'rowLevelPermissionPredicateGroupId',
-  'parentRowLevelPermissionPredicateGroupId',
-  'rowLevelPermissionRuleId',
-  'ruleId',
-  'applicationId',
-  'workspaceId',
-  'createdAt',
-  'updatedAt',
-  'deletedAt',
-]);
-
-const withoutIds = (value: unknown): unknown => {
-  if (Array.isArray(value)) {
-    return value.map(withoutIds);
-  }
-
-  if (isDefined(value) && typeof value === 'object') {
-    return Object.fromEntries(
-      Object.entries(value)
-        .filter(([key]) => !ID_KEYS.has(key))
-        .map(([key, entry]) => [key, withoutIds(entry)]),
-    );
-  }
-
-  return value;
-};
-
-describe('2-66 workspace commands - marketplace application roles (integration)', () => {
+describe('2-66 workspace command - move marketplace application role holders to cloned roles (integration)', () => {
   const workspaceCacheService = () =>
     getAppProviderByClassName<WorkspaceCacheService>('WorkspaceCacheService');
 
   let applicationId: string;
   let workspaceCustomApplicationId: string;
-  let roleIds: { requested: string; agent: string; standalone: string };
-  let initialRoleIds: Record<
-    'workspaceDefault' | 'jony' | 'phil' | 'tim',
-    string
-  >;
+  let roleIds: { requested: string; agent: string };
+  let initialRoleIds: Record<'workspaceDefault' | 'jony' | 'phil', string>;
   let apiKeyIds: string[] = [];
   const webhookIds: string[] = [];
   let channelId: string;
   let computedPermissionsBefore: Record<string, unknown>;
   let restrictionSnapshotsBefore: Record<string, unknown>;
 
-  const runCommands = async (options: { dryRun?: boolean } = {}) => {
-    for (const className of [
+  const runCommand = (options: { dryRun?: boolean } = {}) =>
+    getAppProviderByClassName<MoveMarketplaceApplicationRoleHoldersToClonedRolesCommand>(
       'MoveMarketplaceApplicationRoleHoldersToClonedRolesCommand',
-      'HandOverMarketplaceApplicationStandaloneRolesCommand',
-    ]) {
-      await getAppProviderByClassName<
-        | MoveMarketplaceApplicationRoleHoldersToClonedRolesCommand
-        | HandOverMarketplaceApplicationStandaloneRolesCommand
-      >(className).runOnWorkspace({
-        workspaceId: WORKSPACE_ID,
-        options,
-        index: 0,
-        total: 1,
-        dataSource: global.testDataSource,
-      });
-    }
-  };
+    ).runOnWorkspace({
+      workspaceId: WORKSPACE_ID,
+      options,
+      index: 0,
+      total: 1,
+      dataSource: global.testDataSource,
+    });
 
   const findCloneRole = (originalLabel: string) =>
     query<{
@@ -344,17 +185,6 @@ describe('2-66 workspace commands - marketplace application roles (integration)'
        FROM core."role" WHERE "workspaceId" = $1 AND label = $2`,
       [WORKSPACE_ID, `${originalLabel} copy`],
     ).then(([role]) => role);
-
-  const findRoleOfUserWorkspace = async (userWorkspaceId: string) => {
-    const [roleTarget] = await query<{ roleId: string }>(
-      `SELECT "roleTarget"."roleId" FROM core."roleTarget" AS "roleTarget"
-       JOIN core."role" AS role ON role.id = "roleTarget"."roleId"
-       WHERE "roleTarget"."userWorkspaceId" = $1 AND NOT role."isSystemSideEffect"`,
-      [userWorkspaceId],
-    );
-
-    return roleTarget?.roleId;
-  };
 
   const snapshotRestrictions = async (roleId: string) => ({
     ...(await findRolePermissionSnapshot(roleId)),
@@ -372,7 +202,7 @@ describe('2-66 workspace commands - marketplace application roles (integration)'
     });
 
     const { errors } = await syncApplication({
-      manifest: buildManifest({ withStandaloneRole: true }),
+      manifest: buildManifest(),
       expectToFail: false,
     });
 
@@ -390,16 +220,12 @@ describe('2-66 workspace commands - marketplace application roles (integration)'
       agent: (await findRoleByUniversalIdentifier(
         AGENT_ROLE_UNIVERSAL_IDENTIFIER,
       ))!.id,
-      standalone: (await findRoleByUniversalIdentifier(
-        STANDALONE_ROLE_UNIVERSAL_IDENTIFIER,
-      ))!.id,
     };
 
     initialRoleIds = {
       workspaceDefault: await findWorkspaceDefaultRoleId(),
       jony: (await findRoleOfUserWorkspace(USER_WORKSPACE_DATA_SEED_IDS.JONY))!,
       phil: (await findRoleOfUserWorkspace(USER_WORKSPACE_DATA_SEED_IDS.PHIL))!,
-      tim: (await findRoleOfUserWorkspace(USER_WORKSPACE_DATA_SEED_IDS.TIM))!,
     };
 
     // The state before 4a: roles assignable to everyone, with rules and field permissions
@@ -419,7 +245,6 @@ describe('2-66 workspace commands - marketplace application roles (integration)'
     for (const [workspaceMemberId, roleId] of [
       [WORKSPACE_MEMBER_DATA_SEED_IDS.JONY, roleIds.requested],
       [WORKSPACE_MEMBER_DATA_SEED_IDS.PHIL, roleIds.agent],
-      [WORKSPACE_MEMBER_DATA_SEED_IDS.TIM, roleIds.standalone],
     ]) {
       const { errors: assignmentErrors } = await updateWorkspaceMemberRole({
         input: { workspaceMemberId, roleId },
@@ -481,7 +306,6 @@ describe('2-66 workspace commands - marketplace application roles (integration)'
     computedPermissionsBefore = {
       requested: withoutIds(rolesPermissions[roleIds.requested]),
       agent: withoutIds(rolesPermissions[roleIds.agent]),
-      standalone: withoutIds(rolesPermissions[roleIds.standalone]),
     };
     restrictionSnapshotsBefore = {
       requested: await snapshotRestrictions(roleIds.requested),
@@ -493,7 +317,6 @@ describe('2-66 workspace commands - marketplace application roles (integration)'
     for (const [workspaceMemberId, roleId] of [
       [WORKSPACE_MEMBER_DATA_SEED_IDS.JONY, initialRoleIds.jony],
       [WORKSPACE_MEMBER_DATA_SEED_IDS.PHIL, initialRoleIds.phil],
-      [WORKSPACE_MEMBER_DATA_SEED_IDS.TIM, initialRoleIds.tim],
     ]) {
       await updateWorkspaceMemberRole({ input: { workspaceMemberId, roleId } });
     }
@@ -513,7 +336,7 @@ describe('2-66 workspace commands - marketplace application roles (integration)'
       [initialRoleIds.workspaceDefault, WORKSPACE_ID],
     );
     await query(
-      `DELETE FROM core."role" WHERE "workspaceId" = $1 AND (label LIKE 'Role backfill % copy' OR label = 'Role backfill standalone role')`,
+      `DELETE FROM core."role" WHERE "workspaceId" = $1 AND label LIKE 'Role backfill % copy'`,
       [WORKSPACE_ID],
     );
     await cleanupApplicationAndAppRegistration({
@@ -528,7 +351,7 @@ describe('2-66 workspace commands - marketplace application roles (integration)'
   it('writes nothing on a dry run', async () => {
     const roleTargetsBefore = await findRoleTargetRoleIds();
 
-    await runCommands({ dryRun: true });
+    await runCommand({ dryRun: true });
 
     expect(await findRoleTargetRoleIds()).toEqual(roleTargetsBefore);
     expect(await findWorkspaceDefaultRoleId()).toBe(roleIds.requested);
@@ -540,16 +363,9 @@ describe('2-66 workspace commands - marketplace application roles (integration)'
       predicates: 1,
       fieldPermissions: 1,
     });
-    expect(
-      (
-        await findRoleByUniversalIdentifier(
-          STANDALONE_ROLE_UNIVERSAL_IDENTIFIER,
-        )
-      )?.applicationId,
-    ).toBe(applicationId);
   });
 
-  describe('once the commands ran', () => {
+  describe('once the command ran', () => {
     let rolesOwnedByCustomAppBefore: unknown[];
     let rolesOwnedByStandardBefore: unknown[];
     let grantBefore: unknown;
@@ -571,7 +387,7 @@ describe('2-66 workspace commands - marketplace application roles (integration)'
         workspaceId: WORKSPACE_ID,
       });
 
-      await runCommands();
+      await runCommand();
     });
 
     it('moves every holder of the requested and agent roles to a clone with the same computed permissions', async () => {
@@ -689,77 +505,19 @@ describe('2-66 workspace commands - marketplace application roles (integration)'
       }
     });
 
-    it('leaves a standalone role nobody holds with the application', async () => {
-      expect(
-        await findRoleByUniversalIdentifier(
-          UNHELD_STANDALONE_ROLE_UNIVERSAL_IDENTIFIER,
-        ),
-      ).toMatchObject({
-        label: 'Role backfill unheld standalone role',
-        applicationId,
-      });
-    });
-
-    it('hands the standalone role over to the custom app with its member and rule', async () => {
-      const [standaloneRole] = await query<{
-        id: string;
-        applicationId: string;
-        universalIdentifier: string;
-        label: string;
-      }>(
-        `SELECT id, "applicationId", "universalIdentifier", label FROM core."role" WHERE id = $1`,
-        [roleIds.standalone],
-      );
-
-      expect(standaloneRole.applicationId).toBe(workspaceCustomApplicationId);
-      expect(standaloneRole.label).toBe('Role backfill standalone role copy');
-      expect(standaloneRole.universalIdentifier).not.toBe(
-        STANDALONE_ROLE_UNIVERSAL_IDENTIFIER,
-      );
-      expect(
-        await findRoleOfUserWorkspace(USER_WORKSPACE_DATA_SEED_IDS.TIM),
-      ).toBe(roleIds.standalone);
-      expect(await countRestrictions(roleIds.standalone)).toEqual({
-        rules: 1,
-        groups: 1,
-        predicates: 1,
-        fieldPermissions: 1,
-      });
-
-      const rowOwners = await query<{ applicationId: string }>(
-        `SELECT "applicationId" FROM core."rowLevelPermissionRule" WHERE "roleId" = $1
-         UNION ALL SELECT "applicationId" FROM core."fieldPermission" WHERE "roleId" = $1`,
-        [roleIds.standalone],
-      );
-
-      expect(new Set(rowOwners.map((row) => row.applicationId))).toEqual(
-        new Set([workspaceCustomApplicationId]),
-      );
-
-      const { rolesPermissions } = await workspaceCacheService().getOrRecompute(
-        WORKSPACE_ID,
-        ['rolesPermissions'],
-      );
-
-      expect(withoutIds(rolesPermissions[roleIds.standalone])).toEqual(
-        computedPermissionsBefore.standalone,
-      );
-    });
-
     it('leaves the grant, the custom app roles and the twenty-standard roles untouched', async () => {
       const twentyStandardApplicationId =
         (await findApplicationIdByUniversalIdentifier({
           universalIdentifier: TWENTY_STANDARD_APPLICATION.universalIdentifier,
         }))!;
-      const clonesAndHandedOverRoleIds = new Set([
-        roleIds.standalone,
+      const cloneRoleIds = new Set([
         (await findCloneRole('Role backfill requested role')).id,
         (await findCloneRole('Role backfill agent role')).id,
       ]);
 
       expect(
         (await findRoleRowsOwnedBy(workspaceCustomApplicationId)).filter(
-          (role) => !clonesAndHandedOverRoleIds.has(role.id as string),
+          (role) => !cloneRoleIds.has(role.id as string),
         ),
       ).toEqual(rolesOwnedByCustomAppBefore);
       expect(await findRoleRowsOwnedBy(twentyStandardApplicationId)).toEqual(
@@ -781,7 +539,7 @@ describe('2-66 workspace commands - marketplace application roles (integration)'
         [WORKSPACE_ID],
       );
 
-      await runCommands();
+      await runCommand();
 
       expect(await findRoleTargetRoleIds()).toEqual(roleTargetsBefore);
       expect(await findChannelRoleIds(channelId)).toEqual(channelRoleIdsBefore);
@@ -793,26 +551,13 @@ describe('2-66 workspace commands - marketplace application roles (integration)'
       ).toEqual(rolesBefore);
     });
 
-    it('lets the application sync again while it still declares its standalone role, which cleans up the originals', async () => {
+    it('lets the application sync again, which cleans up the originals', async () => {
       const { errors } = await syncApplication({
-        manifest: buildManifest({ withStandaloneRole: true }),
+        manifest: buildManifest(),
         expectToFail: false,
       });
 
       expect(errors).toBeUndefined();
-      expect(
-        await findRoleByUniversalIdentifier(
-          STANDALONE_ROLE_UNIVERSAL_IDENTIFIER,
-        ),
-      ).toMatchObject({
-        label: 'Role backfill standalone role',
-        applicationId,
-      });
-      expect(
-        await query(`SELECT "applicationId" FROM core."role" WHERE id = $1`, [
-          roleIds.standalone,
-        ]),
-      ).toEqual([{ applicationId: workspaceCustomApplicationId }]);
 
       for (const roleId of [roleIds.requested, roleIds.agent]) {
         expect(await countRestrictions(roleId)).toEqual({

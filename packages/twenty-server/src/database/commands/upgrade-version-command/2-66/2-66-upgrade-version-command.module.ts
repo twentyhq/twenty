@@ -10,7 +10,6 @@ import { MergeDuplicateCalendarEventsCommand } from 'src/database/commands/upgra
 import { ConvertInboxViewsToListViewsCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-workspace-command-1796041499735-convert-inbox-views-to-list-views.command';
 import { RemoveTwentyStandardApplicationRoleCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-workspace-command-1795791151025-remove-twenty-standard-application-role.command';
 import { MoveMarketplaceApplicationRoleHoldersToClonedRolesCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-workspace-command-1796118483732-move-marketplace-application-role-holders-to-cloned-roles.command';
-import { HandOverMarketplaceApplicationStandaloneRolesCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-workspace-command-1796118483733-hand-over-marketplace-application-standalone-roles.command';
 import { MoveAdminRoleToWorkspaceCustomApplicationCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-workspace-command-1796032929828-move-admin-role-to-workspace-custom-application.command';
 import { OpenInboxThreadsInSplitViewCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-workspace-command-1796055106543-open-inbox-threads-in-split-view.command';
 import { RenameAgentChatObjectsToInboxCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-workspace-command-1796058327987-rename-agent-chat-objects-to-inbox.command';
@@ -51,7 +50,6 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
     ConvertInboxViewsToListViewsCommand,
     OpenInboxThreadsInSplitViewCommand,
     MoveMarketplaceApplicationRoleHoldersToClonedRolesCommand,
-    HandOverMarketplaceApplicationStandaloneRolesCommand,
   ],
 })
 export class V2_66_UpgradeVersionCommandModule {}
