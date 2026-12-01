@@ -4,23 +4,37 @@ import { type AllMetadataName } from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
 import { v5 } from 'uuid';
 
-import {
-  type ApplicationGrantRoleFlatEntityMaps,
-  findRolePermissionUniversalFlatEntityMaps,
-} from 'src/engine/core-modules/application/application-grant-role/utils/build-application-grant-role-from-to-flat-entity-maps.util';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type MetadataFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/metadata-flat-entity.type';
 import { type MetadataUniversalFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/metadata-universal-flat-entity.type';
+import { type SyncableFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-from.type';
+import { type UniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-entity-maps.type';
 import { getSubUniversalFlatEntityByUniversalIdentifiersMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/get-sub-universal-flat-entity-by-universal-identifiers-maps-or-throw.util';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
 import { getUniversalFlatEntityEmptyForeignKeyAggregators } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/utils/reset-universal-flat-entity-foreign-key-aggregators.util';
 
-export type MarketplaceApplicationRoleCloneFlatEntityMaps =
-  ApplicationGrantRoleFlatEntityMaps &
-    Pick<
-      AllFlatEntityMaps,
-      'flatRowLevelPermissionRuleMaps' | 'flatAgentChatChannelRoleMaps'
-    >;
+export type MarketplaceApplicationRoleCloneFlatEntityMaps = Pick<
+  AllFlatEntityMaps,
+  | 'flatRoleMaps'
+  | 'flatObjectPermissionMaps'
+  | 'flatFieldPermissionMaps'
+  | 'flatRolePermissionFlagMaps'
+  | 'flatRowLevelPermissionRuleMaps'
+  | 'flatRowLevelPermissionPredicateGroupMaps'
+  | 'flatRowLevelPermissionPredicateMaps'
+  | 'flatAgentChatChannelRoleMaps'
+>;
+
+const findRoleRows = <TFlatEntity extends SyncableFlatEntity>(
+  flatEntityMaps: UniversalFlatEntityMaps<TFlatEntity>,
+  universalIdentifiers: string[],
+): TFlatEntity[] =>
+  Object.values(
+    getSubUniversalFlatEntityByUniversalIdentifiersMapsOrThrow<TFlatEntity>({
+      universalFlatEntityMaps: flatEntityMaps,
+      universalIdentifiers,
+    }).byUniversalIdentifier,
+  ).filter(isDefined);
 
 export type MarketplaceApplicationRoleClone = {
   role: MetadataUniversalFlatEntity<'role'> & { id: string };
@@ -120,77 +134,69 @@ export const buildMarketplaceApplicationRoleClone = ({
       updatedAt: now,
     }) as unknown as MetadataUniversalFlatEntity<T>;
 
-  const rolePermissionUniversalFlatEntityMaps =
-    findRolePermissionUniversalFlatEntityMaps({
-      flatRole: originalFlatRole,
-      flatEntityMaps,
-      mappers: {
-        objectPermission: (source) => copy('objectPermission', source),
-        rolePermissionFlag: (source) => copy('rolePermissionFlag', source),
-        fieldPermission: (source) => ({
-          ...copy('fieldPermission', source),
-          rowLevelPermissionPredicateGroupUniversalIdentifier: toCloneReference(
-            source.rowLevelPermissionPredicateGroupUniversalIdentifier,
-          ),
-          rowLevelPermissionRuleUniversalIdentifier: toCloneReference(
-            source.rowLevelPermissionRuleUniversalIdentifier,
-          ),
-        }),
-        rowLevelPermissionPredicateGroup: (source) =>
-          isDefined(source.deletedAt)
-            ? undefined
-            : {
-                ...copy('rowLevelPermissionPredicateGroup', source),
-                parentRowLevelPermissionPredicateGroupUniversalIdentifier:
-                  toCloneReference(
-                    source.parentRowLevelPermissionPredicateGroupUniversalIdentifier,
-                  ),
-                rowLevelPermissionRuleUniversalIdentifier: toCloneReference(
-                  source.rowLevelPermissionRuleUniversalIdentifier,
-                ),
-              },
-        rowLevelPermissionPredicate: (source) =>
-          isDefined(source.deletedAt)
-            ? undefined
-            : {
-                ...copy('rowLevelPermissionPredicate', source),
-                rowLevelPermissionPredicateGroupUniversalIdentifier:
-                  toCloneReference(
-                    source.rowLevelPermissionPredicateGroupUniversalIdentifier,
-                  ),
-                rowLevelPermissionRuleUniversalIdentifier: toCloneReference(
-                  source.rowLevelPermissionRuleUniversalIdentifier,
-                ),
-              },
-      },
-    });
+  const objectPermissions = findRoleRows(
+    flatEntityMaps.flatObjectPermissionMaps,
+    originalFlatRole.objectPermissionUniversalIdentifiers,
+  ).map((source) => copy('objectPermission', source));
 
-  const agentChatChannelRoles = Object.values(
-    getSubUniversalFlatEntityByUniversalIdentifiersMapsOrThrow({
-      universalFlatEntityMaps: flatEntityMaps.flatAgentChatChannelRoleMaps,
-      universalIdentifiers:
-        originalFlatRole.agentChatChannelRoleUniversalIdentifiers,
-    }).byUniversalIdentifier,
+  const rolePermissionFlags = findRoleRows(
+    flatEntityMaps.flatRolePermissionFlagMaps,
+    originalFlatRole.rolePermissionFlagUniversalIdentifiers,
+  ).map((source) => copy('rolePermissionFlag', source));
+
+  const fieldPermissions = findRoleRows(
+    flatEntityMaps.flatFieldPermissionMaps,
+    originalFlatRole.fieldPermissionUniversalIdentifiers,
+  ).map((source) => ({
+    ...copy('fieldPermission', source),
+    rowLevelPermissionPredicateGroupUniversalIdentifier: toCloneReference(
+      source.rowLevelPermissionPredicateGroupUniversalIdentifier,
+    ),
+    rowLevelPermissionRuleUniversalIdentifier: toCloneReference(
+      source.rowLevelPermissionRuleUniversalIdentifier,
+    ),
+  }));
+
+  const rowLevelPermissionRules = findRoleRows(
+    flatEntityMaps.flatRowLevelPermissionRuleMaps,
+    originalFlatRole.rowLevelPermissionRuleUniversalIdentifiers,
+  ).map((source) => copy('rowLevelPermissionRule', source));
+
+  const rowLevelPermissionPredicateGroups = findRoleRows(
+    flatEntityMaps.flatRowLevelPermissionPredicateGroupMaps,
+    originalFlatRole.rowLevelPermissionPredicateGroupUniversalIdentifiers,
   )
-    .filter(isDefined)
-    .map((source) => copy('agentChatChannelRole', source));
+    .filter(({ deletedAt }) => !isDefined(deletedAt))
+    .map((source) => ({
+      ...copy('rowLevelPermissionPredicateGroup', source),
+      parentRowLevelPermissionPredicateGroupUniversalIdentifier:
+        toCloneReference(
+          source.parentRowLevelPermissionPredicateGroupUniversalIdentifier,
+        ),
+      rowLevelPermissionRuleUniversalIdentifier: toCloneReference(
+        source.rowLevelPermissionRuleUniversalIdentifier,
+      ),
+    }));
 
-  const rowLevelPermissionRules = Object.values(
-    getSubUniversalFlatEntityByUniversalIdentifiersMapsOrThrow({
-      universalFlatEntityMaps: flatEntityMaps.flatRowLevelPermissionRuleMaps,
-      universalIdentifiers:
-        originalFlatRole.rowLevelPermissionRuleUniversalIdentifiers,
-    }).byUniversalIdentifier,
+  const rowLevelPermissionPredicates = findRoleRows(
+    flatEntityMaps.flatRowLevelPermissionPredicateMaps,
+    originalFlatRole.rowLevelPermissionPredicateUniversalIdentifiers,
   )
-    .filter(isDefined)
-    .map((source) => copy('rowLevelPermissionRule', source));
+    .filter(({ deletedAt }) => !isDefined(deletedAt))
+    .map((source) => ({
+      ...copy('rowLevelPermissionPredicate', source),
+      rowLevelPermissionPredicateGroupUniversalIdentifier: toCloneReference(
+        source.rowLevelPermissionPredicateGroupUniversalIdentifier,
+      ),
+      rowLevelPermissionRuleUniversalIdentifier: toCloneReference(
+        source.rowLevelPermissionRuleUniversalIdentifier,
+      ),
+    }));
 
-  const toValues = <TUniversalFlatEntity>(universalFlatEntityMaps: {
-    byUniversalIdentifier: Partial<Record<string, TUniversalFlatEntity>>;
-  }) =>
-    Object.values(universalFlatEntityMaps.byUniversalIdentifier).filter(
-      isDefined,
-    );
+  const agentChatChannelRoles = findRoleRows(
+    flatEntityMaps.flatAgentChatChannelRoleMaps,
+    originalFlatRole.agentChatChannelRoleUniversalIdentifiers,
+  ).map((source) => copy('agentChatChannelRole', source));
 
   return {
     role: {
@@ -209,22 +215,12 @@ export const buildMarketplaceApplicationRoleClone = ({
       createdAt: now,
       updatedAt: now,
     } as unknown as MarketplaceApplicationRoleClone['role'],
-    objectPermissions: toValues(
-      rolePermissionUniversalFlatEntityMaps.flatObjectPermissionMaps,
-    ),
-    fieldPermissions: toValues(
-      rolePermissionUniversalFlatEntityMaps.flatFieldPermissionMaps,
-    ),
-    rolePermissionFlags: toValues(
-      rolePermissionUniversalFlatEntityMaps.flatRolePermissionFlagMaps,
-    ),
+    objectPermissions,
+    fieldPermissions,
+    rolePermissionFlags,
     rowLevelPermissionRules,
-    rowLevelPermissionPredicateGroups: toValues(
-      rolePermissionUniversalFlatEntityMaps.flatRowLevelPermissionPredicateGroupMaps,
-    ),
-    rowLevelPermissionPredicates: toValues(
-      rolePermissionUniversalFlatEntityMaps.flatRowLevelPermissionPredicateMaps,
-    ),
+    rowLevelPermissionPredicateGroups,
+    rowLevelPermissionPredicates,
     agentChatChannelRoles,
   };
 };

@@ -1,6 +1,7 @@
+import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
-import { isMarketplaceApplication } from 'src/engine/core-modules/application/application-manifest/utils/is-marketplace-application.util';
+import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type FlatApplicationCacheMaps } from 'src/engine/core-modules/application/types/flat-application-cache-maps.type';
 
@@ -16,9 +17,10 @@ export const findMarketplaceFlatApplications = ({
     .filter(
       (flatApplication) =>
         !isDefined(flatApplication.deletedAt) &&
-        isMarketplaceApplication({
-          universalIdentifier: flatApplication.universalIdentifier,
-          sourceType: flatApplication.sourceType,
-          workspaceCustomApplicationUniversalIdentifier,
-        }),
+        flatApplication.universalIdentifier !==
+          workspaceCustomApplicationUniversalIdentifier &&
+        flatApplication.universalIdentifier !==
+          TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER &&
+        flatApplication.sourceType !==
+          ApplicationRegistrationSourceType.OAUTH_ONLY,
     );

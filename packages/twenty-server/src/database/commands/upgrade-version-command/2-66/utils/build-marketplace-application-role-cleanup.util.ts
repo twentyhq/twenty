@@ -2,7 +2,7 @@ import omit from 'lodash.omit';
 import { getObjectPermissionUniversalIdentifier } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
-import { addLegacyRowLevelPermissionRuleGrantsToGrantRoleObjectPermissions } from 'src/engine/core-modules/application/application-grant-role/utils/add-legacy-row-level-permission-rule-grants-to-grant-role-object-permissions.util';
+import { addRuleGrantsToObjectPermissions } from 'src/database/commands/upgrade-version-command/2-66/utils/add-rule-grants-to-object-permissions.util';
 import { type MarketplaceApplicationRoleCloneFlatEntityMaps } from 'src/database/commands/upgrade-version-command/2-66/utils/build-marketplace-application-role-clone.util';
 import { type MetadataUniversalFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/metadata-universal-flat-entity.type';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
@@ -76,29 +76,25 @@ export const buildMarketplaceApplicationRoleCleanup = ({
     ]),
   );
 
-  const objectPermissions =
-    addLegacyRowLevelPermissionRuleGrantsToGrantRoleObjectPermissions({
-      grantRoleFlatObjectPermissions: existingObjectPermissions,
-      requestedRoleFlatRowLevelPermissionRules: rules,
-      buildGrantRoleFlatObjectPermission: ({
-        objectMetadataUniversalIdentifier,
-        grants,
-      }) => ({
-        universalIdentifier: getObjectPermissionUniversalIdentifier({
-          applicationUniversalIdentifier:
-            originalFlatRole.applicationUniversalIdentifier,
-          roleUniversalIdentifier: originalFlatRole.universalIdentifier,
-          objectUniversalIdentifier: objectMetadataUniversalIdentifier,
-        }),
+  const objectPermissions = addRuleGrantsToObjectPermissions({
+    objectPermissions: existingObjectPermissions,
+    rowLevelPermissionRules: rules,
+    buildObjectPermission: ({ objectMetadataUniversalIdentifier, grants }) => ({
+      universalIdentifier: getObjectPermissionUniversalIdentifier({
         applicationUniversalIdentifier:
           originalFlatRole.applicationUniversalIdentifier,
         roleUniversalIdentifier: originalFlatRole.universalIdentifier,
-        objectMetadataUniversalIdentifier,
-        ...grants,
-        createdAt: now,
-        updatedAt: now,
+        objectUniversalIdentifier: objectMetadataUniversalIdentifier,
       }),
-    });
+      applicationUniversalIdentifier:
+        originalFlatRole.applicationUniversalIdentifier,
+      roleUniversalIdentifier: originalFlatRole.universalIdentifier,
+      objectMetadataUniversalIdentifier,
+      ...grants,
+      createdAt: now,
+      updatedAt: now,
+    }),
+  });
 
   const objectPermissionsToCreate: UniversalFlatObjectPermission[] = [];
   const objectPermissionsToUpdate: UniversalFlatObjectPermission[] = [];

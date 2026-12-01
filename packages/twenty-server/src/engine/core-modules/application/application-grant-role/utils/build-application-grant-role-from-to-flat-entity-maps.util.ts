@@ -113,7 +113,7 @@ const mapUniversalFlatEntityMaps = <
       .filter(isDefined),
   );
 
-export const findRolePermissionUniversalFlatEntityMaps = ({
+const findRolePermissionUniversalFlatEntityMaps = ({
   flatRole,
   flatEntityMaps,
   mappers,
