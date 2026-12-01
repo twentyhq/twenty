@@ -62,16 +62,14 @@ export const useAssistantAvatarPointerTracking = (enabled: boolean) => {
         '--assistant-avatar-pointer-pitch',
         `${pitch}deg`,
       );
-      if (avatar.hasAttribute('data-eyes-lead')) {
-        avatar.style.setProperty(
-          '--assistant-avatar-gaze-turn',
-          String(gazeTurn - turn),
-        );
-        avatar.style.setProperty(
-          '--assistant-avatar-gaze-pitch',
-          `${gazePitch - pitch}deg`,
-        );
-      }
+      avatar.style.setProperty(
+        '--assistant-avatar-gaze-turn',
+        String(gazeTurn - turn),
+      );
+      avatar.style.setProperty(
+        '--assistant-avatar-gaze-pitch',
+        `${gazePitch - pitch}deg`,
+      );
       avatar.dataset.followingPointer = '';
     };
 

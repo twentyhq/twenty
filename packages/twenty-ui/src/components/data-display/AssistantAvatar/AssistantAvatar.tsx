@@ -38,7 +38,7 @@ export const AssistantAvatar = ({
   'aria-hidden': ariaHidden,
   ...props
 }: AssistantAvatarProps) => {
-  const avatarRef = useAssistantAvatarPointerTracking(Boolean(followsPointer));
+  const avatarRef = useAssistantAvatarPointerTracking(followsPointer);
   const mergedRef = useMergedRefs(avatarRef, ref);
   const isPulsing = activity === 'thinking' || activity === 'working';
   const wasPulsingOnMount = useRef(isPulsing);
@@ -63,7 +63,7 @@ export const AssistantAvatar = ({
   const allowsMotion = useMediaQuery('(prefers-reduced-motion: no-preference)');
   const poseImage = useAssistantAvatarPoseImage(
     shape,
-    allowsMotion && (hasActivityLayers || Boolean(followsPointer)),
+    allowsMotion && (hasActivityLayers || followsPointer),
   );
   const idlePose = useAssistantAvatarIdleGesture(
     face,
@@ -111,7 +111,7 @@ export const AssistantAvatar = ({
       data-color={color}
       data-face={face}
       data-size={size}
-      data-eyes-lead={followsPointer === 'eyes-first' || undefined}
+      data-tracks-pointer={followsPointer || undefined}
       data-activity={activity}
       data-animated={activity ? isActive : isAnimated}
       role={hasAccessibleName ? 'img' : undefined}

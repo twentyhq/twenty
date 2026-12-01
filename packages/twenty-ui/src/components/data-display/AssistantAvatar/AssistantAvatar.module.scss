@@ -105,7 +105,7 @@
         --assistant-avatar-idle-pitch 500ms ease-in-out,
         --assistant-avatar-pointer-weight 140ms ease-out;
 
-      &[data-eyes-lead] {
+      &[data-tracks-pointer] {
         --eye-lead-x: clamp(
           -1cqw,
           calc(
@@ -170,9 +170,8 @@
       );
       --eye-offset-y: calc(
         (
-            sin(var(--frame-pitch)) *
-              cos(var(--frame-turn) * 6deg) - sin(var(--pitch)) *
-              cos(var(--turn) * 6deg)
+            sin(var(--frame-pitch)) * cos(var(--frame-turn) * 6deg) -
+              sin(var(--pitch)) * cos(var(--turn) * 6deg)
           ) *
           var(--assistant-avatar-eye-depth-y) * 1cqh
       );
@@ -190,7 +189,7 @@
         --assistant-avatar-love-row: 35;
       }
 
-      &[data-eyes-lead] {
+      &[data-tracks-pointer] {
         mask: var(--pose-image) var(--pose-x) var(--pose-body-y) / 1100% 3625%
           no-repeat;
       }
@@ -201,7 +200,7 @@
         mask-size: 1100% 3625%;
       }
 
-      &[data-eyes-lead] .body {
+      &[data-tracks-pointer] .body {
         mask: none;
 
         &::after {
