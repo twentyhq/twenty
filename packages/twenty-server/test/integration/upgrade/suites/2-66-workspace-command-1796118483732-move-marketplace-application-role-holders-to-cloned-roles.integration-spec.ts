@@ -146,7 +146,7 @@ const findWorkspaceDefaultRoleId = async () => {
 };
 
 const findRoleRowsOwnedBy = (applicationId: string) =>
-  query(
+  query<{ id: string }>(
     `SELECT * FROM core."role" WHERE "workspaceId" = $1 AND "applicationId" = $2 ORDER BY id`,
     [WORKSPACE_ID, applicationId],
   );
@@ -244,7 +244,7 @@ describe('2-66 workspace command - move marketplace application role holders to 
       phil: (await findRoleOfUserWorkspace(USER_WORKSPACE_DATA_SEED_IDS.PHIL))!,
     };
 
-    // The state before 4a: roles assignable to everyone, with rules and field permissions
+    // The state before #30783: roles assignable to everyone, with rules and field permissions
     await query(
       `UPDATE core."role" SET "canBeAssignedToUsers" = true, "canBeAssignedToApiKeys" = true WHERE id = ANY($1)`,
       [Object.values(roleIds)],
@@ -602,7 +602,7 @@ describe('2-66 workspace command - move marketplace application role holders to 
 
       expect(
         (await findRoleRowsOwnedBy(workspaceCustomApplicationId)).filter(
-          (role) => !cloneRoleIds.has(role.id as string),
+          (role) => !cloneRoleIds.has(role.id),
         ),
       ).toEqual(rolesOwnedByCustomAppBefore);
       expect(await findRoleRowsOwnedBy(twentyStandardApplicationId)).toEqual(

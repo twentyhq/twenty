@@ -191,17 +191,17 @@ export const planMarketplaceApplicationRoleMoves = ({
 
 const addCreatedAndUpdatedEntities = <
   TMetadataName extends keyof AllFlatEntityOperationByMetadataName,
->(
-  operations: AllFlatEntityOperationByMetadataName,
-  metadataName: TMetadataName,
-  {
-    toCreate = [],
-    toUpdate = [],
-  }: {
-    toCreate?: MetadataUniversalFlatEntity<TMetadataName>[];
-    toUpdate?: MetadataUniversalFlatEntity<TMetadataName>[];
-  },
-) => {
+>({
+  operations,
+  metadataName,
+  toCreate = [],
+  toUpdate = [],
+}: {
+  operations: AllFlatEntityOperationByMetadataName;
+  metadataName: TMetadataName;
+  toCreate?: MetadataUniversalFlatEntity<TMetadataName>[];
+  toUpdate?: MetadataUniversalFlatEntity<TMetadataName>[];
+}) => {
   if (toCreate.length === 0 && toUpdate.length === 0) {
     return;
   }
@@ -269,35 +269,51 @@ export const buildMarketplaceApplicationRoleMoveOperations = ({
     if (isDefined(clone)) {
       summary.rolesCloned++;
       summary.channelAccessesCopied += clone.agentChatChannelRoles.length;
-      addCreatedAndUpdatedEntities(operations, 'role', {
+      addCreatedAndUpdatedEntities({
+        operations,
+        metadataName: 'role',
         toCreate: [clone.role],
       });
-      addCreatedAndUpdatedEntities(operations, 'objectPermission', {
+      addCreatedAndUpdatedEntities({
+        operations,
+        metadataName: 'objectPermission',
         toCreate: clone.objectPermissions,
       });
-      addCreatedAndUpdatedEntities(operations, 'fieldPermission', {
+      addCreatedAndUpdatedEntities({
+        operations,
+        metadataName: 'fieldPermission',
         toCreate: clone.fieldPermissions,
       });
-      addCreatedAndUpdatedEntities(operations, 'rolePermissionFlag', {
+      addCreatedAndUpdatedEntities({
+        operations,
+        metadataName: 'rolePermissionFlag',
         toCreate: clone.rolePermissionFlags,
       });
-      addCreatedAndUpdatedEntities(operations, 'rowLevelPermissionRule', {
+      addCreatedAndUpdatedEntities({
+        operations,
+        metadataName: 'rowLevelPermissionRule',
         toCreate: clone.rowLevelPermissionRules,
       });
-      addCreatedAndUpdatedEntities(
+      addCreatedAndUpdatedEntities({
         operations,
-        'rowLevelPermissionPredicateGroup',
-        { toCreate: clone.rowLevelPermissionPredicateGroups },
-      );
-      addCreatedAndUpdatedEntities(operations, 'rowLevelPermissionPredicate', {
+        metadataName: 'rowLevelPermissionPredicateGroup',
+        toCreate: clone.rowLevelPermissionPredicateGroups,
+      });
+      addCreatedAndUpdatedEntities({
+        operations,
+        metadataName: 'rowLevelPermissionPredicate',
         toCreate: clone.rowLevelPermissionPredicates,
       });
-      addCreatedAndUpdatedEntities(operations, 'agentChatChannelRole', {
+      addCreatedAndUpdatedEntities({
+        operations,
+        metadataName: 'agentChatChannelRole',
         toCreate: clone.agentChatChannelRoles,
       });
     }
 
-    addCreatedAndUpdatedEntities(operations, 'roleTarget', {
+    addCreatedAndUpdatedEntities({
+      operations,
+      metadataName: 'roleTarget',
       toUpdate: holderFlatRoleTargets.map((flatRoleTarget) =>
         toMovedFlatRoleTarget({
           flatRoleTarget,

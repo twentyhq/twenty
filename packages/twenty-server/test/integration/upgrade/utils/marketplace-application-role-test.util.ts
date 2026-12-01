@@ -43,10 +43,13 @@ export const findRoleByUniversalIdentifier = async (
   return role;
 };
 
-export const findMetadataId = async (
-  tableName: 'objectMetadata' | 'fieldMetadata',
-  universalIdentifier: string,
-) => {
+export const findMetadataId = async ({
+  tableName,
+  universalIdentifier,
+}: {
+  tableName: 'objectMetadata' | 'fieldMetadata';
+  universalIdentifier: string;
+}) => {
   const [row] = await query<{ id: string }>(
     `SELECT id FROM core."${tableName}" WHERE "workspaceId" = $1 AND "universalIdentifier" = $2`,
     [WORKSPACE_ID, universalIdentifier],
@@ -74,14 +77,14 @@ export const insertRestrictions = async ({
   roleId: string;
   applicationId: string;
 }) => {
-  const companyId = await findMetadataId(
-    'objectMetadata',
-    COMPANY.universalIdentifier,
-  );
-  const companyNameId = await findMetadataId(
-    'fieldMetadata',
-    COMPANY.fields.name.universalIdentifier,
-  );
+  const companyId = await findMetadataId({
+    tableName: 'objectMetadata',
+    universalIdentifier: COMPANY.universalIdentifier,
+  });
+  const companyNameId = await findMetadataId({
+    tableName: 'fieldMetadata',
+    universalIdentifier: COMPANY.fields.name.universalIdentifier,
+  });
   const ruleId = uuidv4();
   const groupId = uuidv4();
   const owner = [WORKSPACE_ID, applicationId, roleId, companyId];

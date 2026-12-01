@@ -91,7 +91,6 @@ export const buildFlatRoleTarget = (
     ...overrides,
   }) as FlatRoleTarget;
 
-// A requested role with a rule, its predicate group, predicate and rule-level field permission
 export const buildRequestedRoleFixture = () => {
   const owner = {
     applicationId: `${APPLICATION}-id`,
