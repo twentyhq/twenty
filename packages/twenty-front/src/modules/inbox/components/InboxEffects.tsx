@@ -58,6 +58,7 @@ export const InboxEffects = () => {
           />
         )}
       {isInboxAvailable &&
+        isDefined(inboxRecordRouteObjectNames) &&
         isInboxPath({ pathname, inboxRecordRouteObjectNames }) &&
         isDefined(aiChatThreadObjectMetadataItem) && (
           <InboxViewLiveUpdateEffect
