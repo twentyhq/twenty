@@ -99,7 +99,7 @@ export const ShowSetsTheVisibleItemLimit: Story = {
       await canvas.findByRole('button', { name: 'Section actions' }),
     );
     await userEvent.click(await body.findByRole('menuitem', { name: /Show/ }));
-    const visibleItemLimitInput = await body.findByRole('textbox', {
+    const visibleItemLimitInput = await body.findByRole('spinbutton', {
       name: 'Number of items to show',
     });
     await userEvent.clear(visibleItemLimitInput);
