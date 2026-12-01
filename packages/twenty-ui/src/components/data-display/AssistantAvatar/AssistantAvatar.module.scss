@@ -96,8 +96,42 @@
       transition:
         --assistant-avatar-motion 180ms ease-out,
         --assistant-avatar-pointer-weight 140ms ease-out,
-        --assistant-avatar-pointer-turn 100ms ease-out,
-        --assistant-avatar-pointer-pitch 125ms ease-out;
+        --assistant-avatar-pointer-turn var(--turn-response, 100ms) ease-out,
+        --assistant-avatar-pointer-pitch var(--pitch-response, 125ms) ease-out;
+      --assistant-avatar-pointer-turn: var(--assistant-avatar-target-turn, 0);
+      --assistant-avatar-pointer-pitch: var(
+        --assistant-avatar-target-pitch,
+        0deg
+      );
+
+      &[data-eyes-lead] {
+        --turn-response: 180ms;
+        --pitch-response: 205ms;
+        --eye-lead-x: clamp(
+          -3%,
+          calc(
+            (
+                var(--assistant-avatar-target-turn, 0) - var(
+                    --assistant-avatar-pointer-turn
+                  )
+              ) *
+              var(--assistant-avatar-pointer-weight) * 1%
+          ),
+          3%
+        );
+        --eye-lead-y: clamp(
+          -2.5%,
+          calc(
+            (
+                sin(var(--assistant-avatar-pointer-pitch)) - sin(
+                    var(--assistant-avatar-target-pitch, 0deg)
+                  )
+              ) *
+              var(--assistant-avatar-pointer-weight) * 12%
+          ),
+          2.5%
+        );
+      }
       --auto-weight: calc(
         var(--assistant-avatar-motion) *
           (1 - var(--assistant-avatar-pointer-weight))
@@ -133,10 +167,13 @@
 
       > :not(.body) {
         --yaw: calc(var(--turn) * 6deg);
-        translate: calc(sin(var(--yaw)) * var(--assistant-avatar-eye-depth))
+        translate: calc(
+            sin(var(--yaw)) * var(--assistant-avatar-eye-depth) +
+              var(--eye-lead-x, 0%)
+          )
           calc(
             -1 * sin(var(--pitch)) * cos(var(--yaw)) *
-              var(--assistant-avatar-eye-depth)
+              var(--assistant-avatar-eye-depth) + var(--eye-lead-y, 0%)
           );
         scale: cos(var(--yaw)) cos(var(--pitch));
       }

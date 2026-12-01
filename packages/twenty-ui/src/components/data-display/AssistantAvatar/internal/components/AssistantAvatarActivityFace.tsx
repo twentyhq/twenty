@@ -1,11 +1,17 @@
 import { useState } from 'react';
-import { ASSISTANT_AVATAR_FACE_ASSET_BY_FACE } from '../constants/assistantAvatarFaceAssetByFace.constant';
+import { type AssistantAvatarFace } from '../../types/AssistantAvatarFace';
 import { AssistantAvatarLayer } from './AssistantAvatarLayer';
 import styles from './AssistantAvatarActivityFace.module.scss';
 
 const IDLE_FACES = ['happy', 'wink', 'surprised', 'sleepy', 'love'] as const;
 
-export const AssistantAvatarActivityFace = () => {
+type AssistantAvatarActivityFaceProps = {
+  faceAssets: Record<AssistantAvatarFace, string>;
+};
+
+export const AssistantAvatarActivityFace = ({
+  faceAssets,
+}: AssistantAvatarActivityFaceProps) => {
   const [idleFaceIndex, setIdleFaceIndex] = useState(0);
   const idleFace = IDLE_FACES[idleFaceIndex] ?? 'happy';
 
@@ -18,17 +24,17 @@ export const AssistantAvatarActivityFace = () => {
         }
       >
         <AssistantAvatarLayer
-          image={ASSISTANT_AVATAR_FACE_ASSET_BY_FACE[idleFace]}
+          image={faceAssets[idleFace]}
           className={styles.eyes}
         />
       </span>
       <span className={styles.working}>
         <AssistantAvatarLayer
-          image={ASSISTANT_AVATAR_FACE_ASSET_BY_FACE.default}
+          image={faceAssets.default}
           className={styles.eyes}
         />
         <AssistantAvatarLayer
-          image={ASSISTANT_AVATAR_FACE_ASSET_BY_FACE.default}
+          image={faceAssets.default}
           className={styles.eyes}
         />
       </span>

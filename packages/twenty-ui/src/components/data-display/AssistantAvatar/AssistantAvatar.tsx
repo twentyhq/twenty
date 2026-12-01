@@ -11,7 +11,10 @@ import { AssistantAvatarActivityFace } from './internal/components/AssistantAvat
 import { AnimatedAssistantAvatarFace } from './internal/components/AnimatedAssistantAvatarFace';
 import { AssistantAvatarLayer } from './internal/components/AssistantAvatarLayer';
 import { ASSISTANT_AVATAR_BODY_ASSET_BY_SHAPE } from './internal/constants/assistantAvatarBodyAssetByShape.constant';
-import { ASSISTANT_AVATAR_FACE_ASSET_BY_FACE } from './internal/constants/assistantAvatarFaceAssetByFace.constant';
+import {
+  ASSISTANT_AVATAR_FACE_ASSET_BY_FACE,
+  SMALL_ASSISTANT_AVATAR_FACE_ASSET_BY_FACE,
+} from './internal/constants/assistantAvatarFaceAssetByFace.constant';
 import { useAssistantAvatarPointerTracking } from './internal/useAssistantAvatarPointerTracking';
 import { type AssistantAvatarProps } from './types/AssistantAvatarProps';
 
@@ -31,7 +34,7 @@ export const AssistantAvatar = ({
   'aria-hidden': ariaHidden,
   ...props
 }: AssistantAvatarProps) => {
-  const avatarRef = useAssistantAvatarPointerTracking(followsPointer);
+  const avatarRef = useAssistantAvatarPointerTracking(Boolean(followsPointer));
   const mergedRef = useMergedRefs(avatarRef, ref);
   useLayoutEffect(() => {
     const avatar = avatarRef.current;
@@ -58,6 +61,10 @@ export const AssistantAvatar = ({
     isNonEmptyString(ariaLabel) || isNonEmptyString(ariaLabelledBy);
   const isBrightPalette = color === 'sky' || color === 'yellow';
   const faceShade = isBrightPalette ? 11 : 10;
+  const faceAssets =
+    size <= 16
+      ? SMALL_ASSISTANT_AVATAR_FACE_ASSET_BY_FACE
+      : ASSISTANT_AVATAR_FACE_ASSET_BY_FACE;
   const body = ASSISTANT_AVATAR_BODY_ASSET_BY_SHAPE[shape];
   const avatarStyle: CSSProperties &
     Record<`--assistant-avatar-${string}`, string> = {
@@ -88,6 +95,7 @@ export const AssistantAvatar = ({
       data-color={color}
       data-face={face}
       data-size={size}
+      data-eyes-lead={followsPointer === 'eyes-first' || undefined}
       data-activity={activity}
       data-animated={activity ? activity !== 'static' : isAnimated}
       role={hasAccessibleName ? 'img' : undefined}
@@ -96,13 +104,16 @@ export const AssistantAvatar = ({
       aria-hidden={ariaHidden ?? (hasAccessibleName ? undefined : true)}
     >
       <span aria-hidden="true" className={styles.body} />
-      <AssistantAvatarLayer
-        image={ASSISTANT_AVATAR_FACE_ASSET_BY_FACE[face]}
-        className={styles.face}
-      />
-      {activity && hasBeenActive && <AssistantAvatarActivityFace />}
+      <AssistantAvatarLayer image={faceAssets[face]} className={styles.face} />
+      {activity && hasBeenActive && (
+        <AssistantAvatarActivityFace faceAssets={faceAssets} />
+      )}
       {!activity && isAnimated && (
-        <AnimatedAssistantAvatarFace key={face} face={face} />
+        <AnimatedAssistantAvatarFace
+          key={face}
+          face={face}
+          faceAssets={faceAssets}
+        />
       )}
     </span>
   );
