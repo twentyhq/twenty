@@ -10,6 +10,7 @@ import { currentRecordFiltersComponentState } from '@/object-record/record-filte
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { useResolveOpenRecordIn } from '@/object-record/record-index/hooks/useResolveOpenRecordIn';
 import { currentRecordSortsComponentState } from '@/object-record/record-sort/states/currentRecordSortsComponentState';
+import { RECORD_SPLIT_VIEW_RECORD_CONTEXT_STORE_INSTANCE_ID } from '@/object-record/record-split-view/constants/RecordSplitViewRecordContextStoreInstanceId';
 import { useIsRecordOpenedInSplitView } from '@/object-record/record-split-view/hooks/useIsRecordOpenedInSplitView';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
@@ -130,6 +131,8 @@ export const useOpenRecordFromIndexView = () => {
       };
 
       if (isRecordOpenedInSplitView) {
+        setParentViewOn(RECORD_SPLIT_VIEW_RECORD_CONTEXT_STORE_INSTANCE_ID);
+
         navigate(
           AppPath.RecordSplitViewPage,
           {
@@ -160,6 +163,7 @@ export const useOpenRecordFromIndexView = () => {
       recordIndexId,
       objectNameSingular,
       objectMetadataItem.id,
+      objectMetadataItem.namePlural,
       navigate,
       openRecordInSidePanel,
       openRecordIn,
