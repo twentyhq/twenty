@@ -1,5 +1,11 @@
 import { isNonEmptyString, isString } from '@sniptt/guards';
-import { isDefined, isPlainObject, isValidUuid } from 'twenty-shared/utils';
+import {
+  buildRecordExportQuery,
+  getRecordExportFieldSelections,
+  isDefined,
+  isPlainObject,
+  isValidUuid,
+} from 'twenty-shared/utils';
 
 import {
   readBooleanOption,
@@ -81,16 +87,31 @@ export const runDataExportCommand: CommandRun<TargetCommandContext> = async ({
         'Select between 1 and 500 active fields with --fields.',
       );
     }
-    const fieldMetadataIds = names.map((name) => {
-      const field = fields.find(
-        (field) => field.name === name && field.isActive,
-      );
-      if (!isDefined(field)) {
-        throw invalidInput(
-          `No active field named ${name} on ${object.namePlural}. Use twenty metadata field list ${object.namePlural}.`,
-        );
-      }
-      return field.id;
+    const activeFields = fields.filter((field) => field.isActive);
+    // The API also lists each morph target as a field; the head its morphId names exports every target
+    const exportedFields = new Set(
+      names.map((name) => {
+        const field = activeFields.find((field) => field.name === name);
+        const exportedField = isDefined(field?.morphId)
+          ? activeFields.find(
+              (morphHead) => morphHead.universalIdentifier === field.morphId,
+            )
+          : field;
+        if (!isDefined(exportedField)) {
+          throw invalidInput(
+            `No active field named ${name} on ${object.namePlural}. Use twenty metadata field list ${object.namePlural}.`,
+          );
+        }
+        return exportedField;
+      }),
+    );
+    const selections = [...exportedFields].flatMap(
+      getRecordExportFieldSelections,
+    );
+    const query = buildRecordExportQuery({
+      objectNameSingular: object.nameSingular,
+      objectNamePlural: object.namePlural,
+      selections,
     });
     await output.event(
       'start',
@@ -118,23 +139,18 @@ export const runDataExportCommand: CommandRun<TargetCommandContext> = async ({
       signal,
       interruptionHint:
         'Run the export again. Interrupted exports cannot be resumed.',
-      query: `subscription ExportRecords($input: CreateRecordExportInput!) {
-        exportRecords(input: $input) { id filename progress downloadPath errorMessage }
+      query: `subscription ExportQueryResults($input: ExportQueryResultsInput!) {
+        exportQueryResults(input: $input) { id filename progress downloadPath errorMessage }
       }`,
       variables: {
-        input: {
-          objectMetadataId: object.id,
-          fieldMetadataIds,
-          filter,
-          orderBy,
-        },
+        input: { query, variables: { filter, orderBy } },
       },
       onConnected: async () => undefined,
       onData: async (data) => {
-        if (!isPlainObject(data) || !isPlainObject(data.exportRecords)) {
+        if (!isPlainObject(data) || !isPlainObject(data.exportQueryResults)) {
           throw invalidExport();
         }
-        const update = data.exportRecords;
+        const update = data.exportQueryResults;
         if (
           !isString(update.id) ||
           !isValidUuid(update.id) ||
