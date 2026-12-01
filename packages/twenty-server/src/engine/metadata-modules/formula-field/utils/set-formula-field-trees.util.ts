@@ -31,7 +31,6 @@ export const setFormulaFieldTrees = <
   universalFlatFieldMetadata,
   universalFlatObjectMetadataMaps,
   universalFlatFieldMetadataMaps,
-  pendingUniversalFlatFieldMetadatas = [],
   existingFormula,
 }: {
   universalFlatFieldMetadata: TUniversalFlatFieldMetadata;
@@ -45,14 +44,9 @@ export const setFormulaFieldTrees = <
       Record<string, FormulaSourceUniversalFlatFieldMetadata>
     >;
   };
-  pendingUniversalFlatFieldMetadatas?: FormulaSourceUniversalFlatFieldMetadata[];
   existingFormula?: FieldMetadataFormula | null;
 }): TUniversalFlatFieldMetadata => {
-  const {
-    formula: writtenFormula,
-    universalIdentifier,
-    name,
-  } = universalFlatFieldMetadata;
+  const { formula: writtenFormula, name } = universalFlatFieldMetadata;
   const universalFlatObjectMetadata =
     universalFlatObjectMetadataMaps.byUniversalIdentifier[
       universalFlatFieldMetadata.objectMetadataUniversalIdentifier
@@ -70,12 +64,6 @@ export const setFormulaFieldTrees = <
     universalFlatObjectMetadata,
     universalFlatObjectMetadataMaps,
     universalFlatFieldMetadataMaps,
-    pendingUniversalFlatFieldMetadatas:
-      pendingUniversalFlatFieldMetadatas.filter(
-        (pendingUniversalFlatFieldMetadata) =>
-          pendingUniversalFlatFieldMetadata.universalIdentifier !==
-          universalIdentifier,
-      ),
   }).filter((formulaFieldDescriptor) => formulaFieldDescriptor.name !== name);
   const { expression, currencyCodeExpression } = isDefined(
     getFieldMetadataFormulaExpression({ formula: writtenFormula }),
