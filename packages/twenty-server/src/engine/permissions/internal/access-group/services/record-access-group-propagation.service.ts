@@ -30,8 +30,11 @@ export class RecordAccessGroupPropagationService {
     objectMetadataId,
     recordIds,
     fromRelatedObjectMetadataIds = [],
-  }: RelatedRecords & { workspaceId: string }): Promise<RelatedRecords[]> {
-    const changedRecordIds =
+  }: RelatedRecords & { workspaceId: string }): Promise<{
+    followingRecords: RelatedRecords[];
+    lockedRecordIds: string[];
+  }> {
+    const { changedRecordIds, lockedRecordIds } =
       await this.recordAccessGroupComputationService.recomputeRecordAccessGroupIdsOfRecords(
         {
           workspaceId,
@@ -40,14 +43,17 @@ export class RecordAccessGroupPropagationService {
         },
       );
 
-    return this.findRecordsFollowingRelatedRecordPaths({
-      workspaceId,
-      objectMetadataId,
-      changedRecordIds,
-      writtenRecordIds: changedRecordIds,
-      recordsBefore: [],
-      fromRelatedObjectMetadataIds,
-    });
+    return {
+      followingRecords: await this.findRecordsFollowingRelatedRecordPaths({
+        workspaceId,
+        objectMetadataId,
+        changedRecordIds,
+        writtenRecordIds: changedRecordIds,
+        recordsBefore: [],
+        fromRelatedObjectMetadataIds,
+      }),
+      lockedRecordIds,
+    };
   }
 
   async recomputeRecordsFollowingRelatedRecordPathsInWrite({
@@ -115,7 +121,7 @@ export class RecordAccessGroupPropagationService {
         continue;
       }
 
-      const changedRecordIds =
+      const { changedRecordIds } =
         await this.recordAccessGroupComputationService.recomputeRecordAccessGroupIdsOfRecords(
           { workspaceId, objectMetadataId, recordIds, transactionScope },
         );

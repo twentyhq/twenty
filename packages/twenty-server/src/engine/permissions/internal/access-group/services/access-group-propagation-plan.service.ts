@@ -131,26 +131,7 @@ export class AccessGroupPropagationPlanService {
       return;
     }
 
-    await this.cacheLockService.withLock(async () => {
-      const isAddedToPendingPlan =
-        await this.deferredWorkspaceOperationRunnerService.updateLatestPendingOperationPayload(
-          {
-            workspaceId,
-            name: COMPUTE_RECORD_ACCESS_GROUP_IDS_OPERATION_NAME,
-            updatePayload: ({ objectComputes }) => ({
-              objectComputes: [...objectComputes, ...recordSteps],
-            }),
-          },
-        );
-
-      if (isAddedToPendingPlan) {
-        await this.deferredWorkspaceOperationRunnerService.enqueue(workspaceId);
-
-        return;
-      }
-
-      await this.persistPlan({ workspaceId, objectComputes: recordSteps });
-    }, buildAccessGroupPropagationPlanLockKey(workspaceId));
+    await this.persistPlan({ workspaceId, objectComputes: recordSteps });
   }
 
   async addStepsToInProgressPlan({
@@ -214,13 +195,15 @@ export class AccessGroupPropagationPlanService {
         statuses: ['PENDING', 'IN_PROGRESS'],
       });
 
-    const objectSteps = computePayloads.flatMap(({ objectComputes }) =>
-      objectComputes.filter(({ recordIds }) => !isDefined(recordIds)),
+    const ruleChangePayloads = computePayloads.filter(({ objectComputes }) =>
+      objectComputes.some(({ recordIds }) => !isDefined(recordIds)),
     );
 
     return {
-      ...computeAccessGroupPropagationRecordCounts(objectSteps),
-      isInProgress: isNonEmptyArray(objectSteps),
+      ...computeAccessGroupPropagationRecordCounts(
+        ruleChangePayloads.flatMap(({ objectComputes }) => objectComputes),
+      ),
+      isInProgress: isNonEmptyArray(ruleChangePayloads),
     };
   }
 

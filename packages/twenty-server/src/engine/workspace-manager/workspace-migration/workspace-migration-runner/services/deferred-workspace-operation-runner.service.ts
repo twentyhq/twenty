@@ -257,43 +257,6 @@ export class DeferredWorkspaceOperationRunnerService {
     );
   }
 
-  async updateLatestPendingOperationPayload<
-    TName extends DeferredWorkspaceOperationName,
-  >({
-    workspaceId,
-    name,
-    updatePayload,
-  }: {
-    workspaceId: string;
-    name: TName;
-    updatePayload: (
-      payload: DeferredWorkspaceOperationPayload<TName>,
-    ) => DeferredWorkspaceOperationPayload<TName>;
-  }): Promise<boolean> {
-    const latestPendingOperation =
-      await this.deferredWorkspaceOperationRepository.findOne(workspaceId, {
-        where: { name, status: 'PENDING' },
-        order: { createdAt: 'DESC', position: 'DESC' },
-      });
-
-    if (
-      !isDefined(latestPendingOperation) ||
-      !isDeferredWorkspaceOperationNamed(latestPendingOperation, name)
-    ) {
-      return false;
-    }
-
-    const updateResult = await this.deferredWorkspaceOperationRepository.update(
-      workspaceId,
-      { id: latestPendingOperation.id, status: 'PENDING' },
-      {
-        payload: updatePayload(latestPendingOperation.payload),
-      } as QueryDeepPartialEntity<DeferredWorkspaceOperationEntity>,
-    );
-
-    return updateResult.affected === 1;
-  }
-
   async enqueue(workspaceId: string): Promise<void> {
     try {
       await this.messageQueueService.add<RunDeferredWorkspaceOperationsJobData>(

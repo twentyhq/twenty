@@ -110,7 +110,7 @@ export class RecordAccessGroupWriteService {
       isRecomputingWrittenRecords &&
       writtenRecordIds.length <= MAX_RECORDS_RECOMPUTED_IN_WRITE;
 
-    const changedRecordIds = isRecomputingInWrite
+    const { changedRecordIds } = isRecomputingInWrite
       ? await this.recordAccessGroupComputationService.recomputeRecordAccessGroupIdsOfRecords(
           {
             workspaceId,
@@ -119,7 +119,7 @@ export class RecordAccessGroupWriteService {
             transactionScope,
           },
         )
-      : [];
+      : { changedRecordIds: [] };
     const relatedRecords = relatedRecordsBeforeDelete ?? [
       ...(await this.recordAccessGroupComputationService.findRelatedRecords({
         workspaceId,

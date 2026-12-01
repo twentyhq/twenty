@@ -2,16 +2,25 @@
 
 import { Injectable } from '@nestjs/common';
 
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
+import { ExceptionHandlerService } from 'src/engine/core-modules/exception-handler/exception-handler.service';
 import { AccessGroupPropagationPlanService } from 'src/engine/permissions/internal/access-group/services/access-group-propagation-plan.service';
 import { RecordAccessGroupComputationService } from 'src/engine/permissions/internal/access-group/services/record-access-group-computation.service';
 import { RecordAccessGroupPropagationService } from 'src/engine/permissions/internal/access-group/services/record-access-group-propagation.service';
+import { type AccessGroupComputePlanStep } from 'src/engine/permissions/internal/access-group/types/access-group-compute-plan-step.type';
 import { buildRecordComputePlanSteps } from 'src/engine/permissions/internal/access-group/utils/build-record-compute-plan-steps.util';
+import {
+  PermissionsException,
+  PermissionsExceptionCode,
+} from 'src/engine/permissions/permissions.exception';
 import { DeferredWorkspaceOperationHandlerDecorator } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/deferred-operation-handlers/decorators/deferred-workspace-operation-handler.decorator';
 import { type DeferredWorkspaceOperationHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/deferred-operation-handlers/interfaces/deferred-workspace-operation-handler.interface';
 import { type DeferredWorkspaceOperationExecutionArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/deferred-workspace-operation-execution-args.type';
 import { type DeferredWorkspaceOperationPayload } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/deferred-workspace-operation.type';
+
+const MAX_LOCKED_RECORDS_ATTEMPTS = 5;
+const LOCKED_RECORDS_RETRY_DELAY_MILLISECONDS = 2_000;
 
 @Injectable()
 @DeferredWorkspaceOperationHandlerDecorator('compute_recordAccessGroupIds')
@@ -22,6 +31,7 @@ export class ComputeRecordAccessGroupIdsDeferredOperationHandlerService implemen
     private readonly recordAccessGroupComputationService: RecordAccessGroupComputationService,
     private readonly recordAccessGroupPropagationService: RecordAccessGroupPropagationService,
     private readonly accessGroupPropagationPlanService: AccessGroupPropagationPlanService,
+    private readonly exceptionHandlerService: ExceptionHandlerService,
   ) {}
 
   async execute({
@@ -38,14 +48,23 @@ export class ComputeRecordAccessGroupIdsDeferredOperationHandlerService implemen
       afterRecordId = null,
       recordIds,
       fromRelatedObjectMetadataIds,
+      lockedAttemptCount = 0,
       isComputed,
     } of steps) {
       if (isComputed) {
         continue;
       }
 
+      let stepsToAdd: AccessGroupComputePlanStep[];
+
       if (isDefined(recordIds)) {
-        const followingSteps = buildRecordComputePlanSteps(
+        if (lockedAttemptCount > 0) {
+          await new Promise((resolve) =>
+            setTimeout(resolve, LOCKED_RECORDS_RETRY_DELAY_MILLISECONDS),
+          );
+        }
+
+        const { followingRecords, lockedRecordIds } =
           await this.recordAccessGroupPropagationService.recomputeRecordAccessGroupIdsOfRecordsAndFindFollowingRecords(
             {
               workspaceId,
@@ -53,31 +72,89 @@ export class ComputeRecordAccessGroupIdsDeferredOperationHandlerService implemen
               recordIds,
               fromRelatedObjectMetadataIds,
             },
-          ),
-        );
+          );
 
-        await this.accessGroupPropagationPlanService.addStepsToInProgressPlan({
-          workspaceId,
-          steps: followingSteps,
-        });
-        steps.push(...followingSteps);
-      } else if (isDefined(accessGroupIdChanges)) {
-        await this.recordAccessGroupComputationService.recomputeRecordAccessGroupIdsAffectedByAccessGroupIdChanges(
-          {
+        stepsToAdd = [
+          ...buildRecordComputePlanSteps(followingRecords),
+          ...this.buildLockedRecordSteps({
             workspaceId,
             objectMetadataId,
-            afterRecordId,
-            ...accessGroupIdChanges,
-          },
-        );
+            lockedRecordIds,
+            fromRelatedObjectMetadataIds,
+            attemptCount: lockedAttemptCount + 1,
+          }),
+        ];
       } else {
-        await this.recordAccessGroupComputationService.recomputeRecordAccessGroupIdsOfAllObjectRecords(
-          { workspaceId, objectMetadataId, afterRecordId },
-        );
+        const lockedRecordIds = isDefined(accessGroupIdChanges)
+          ? await this.recordAccessGroupComputationService.recomputeRecordAccessGroupIdsAffectedByAccessGroupIdChanges(
+              {
+                workspaceId,
+                objectMetadataId,
+                afterRecordId,
+                ...accessGroupIdChanges,
+              },
+            )
+          : await this.recordAccessGroupComputationService.recomputeRecordAccessGroupIdsOfAllObjectRecords(
+              { workspaceId, objectMetadataId, afterRecordId },
+            );
+
+        stepsToAdd = this.buildLockedRecordSteps({
+          workspaceId,
+          objectMetadataId,
+          lockedRecordIds,
+          attemptCount: 1,
+        });
       }
+
+      await this.accessGroupPropagationPlanService.addStepsToInProgressPlan({
+        workspaceId,
+        steps: stepsToAdd,
+      });
+      steps.push(...stepsToAdd);
+
       await this.accessGroupPropagationPlanService.completeNextObjectCompute(
         workspaceId,
       );
     }
+  }
+
+  private buildLockedRecordSteps({
+    workspaceId,
+    objectMetadataId,
+    lockedRecordIds,
+    fromRelatedObjectMetadataIds,
+    attemptCount,
+  }: {
+    workspaceId: string;
+    objectMetadataId: string;
+    lockedRecordIds: string[];
+    fromRelatedObjectMetadataIds?: string[];
+    attemptCount: number;
+  }): AccessGroupComputePlanStep[] {
+    if (!isNonEmptyArray(lockedRecordIds)) {
+      return [];
+    }
+
+    if (attemptCount >= MAX_LOCKED_RECORDS_ATTEMPTS) {
+      this.exceptionHandlerService.captureExceptions(
+        [
+          new PermissionsException(
+            `Record access group recompute gave up on ${lockedRecordIds.length} record(s) of object ${objectMetadataId} still locked after ${attemptCount} attempts`,
+            PermissionsExceptionCode.RECORD_PERMISSION_QUERY_FAILED,
+          ),
+        ],
+        { workspace: { id: workspaceId } },
+      );
+
+      return [];
+    }
+
+    return buildRecordComputePlanSteps([
+      {
+        objectMetadataId,
+        recordIds: lockedRecordIds,
+        fromRelatedObjectMetadataIds,
+      },
+    ]).map((step) => ({ ...step, lockedAttemptCount: attemptCount }));
   }
 }

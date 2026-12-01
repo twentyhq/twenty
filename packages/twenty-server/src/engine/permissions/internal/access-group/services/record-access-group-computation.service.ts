@@ -5,7 +5,6 @@ import { Injectable } from '@nestjs/common';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
-import { ExceptionHandlerService } from 'src/engine/core-modules/exception-handler/exception-handler.service';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
 import {
   ACCESS_GROUP_SYNC_LOCK_OPTIONS,
@@ -35,19 +34,17 @@ import { RecordAccessGroupMetadataMapsService } from 'src/engine/permissions/int
 import { AccessGroupPropagationPlanService } from 'src/engine/permissions/internal/access-group/services/access-group-propagation-plan.service';
 import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
 import { MetricsKeys } from 'src/engine/core-modules/metrics/types/metrics-keys.type';
-import {
-  PermissionsException,
-  PermissionsExceptionCode,
-} from 'src/engine/permissions/permissions.exception';
+
+type RecomputedRecordIds = {
+  changedRecordIds: string[];
+  lockedRecordIds: string[];
+};
 
 type RecomputeInputs = {
   flatObjectMetadata: FlatObjectMetadata;
   feedingRelatedRecordPaths: ResolvedRelatedRecordPath[];
   accessGroups: AccessGroup[];
 };
-
-const MAX_LOCKED_RECORDS_ATTEMPTS = 5;
-const LOCKED_RECORDS_RETRY_DELAY_MILLISECONDS = 2_000;
 
 @Injectable()
 export class RecordAccessGroupComputationService {
@@ -58,7 +55,6 @@ export class RecordAccessGroupComputationService {
     private readonly recordAccessGroupRepository: RecordAccessGroupRepository,
     private readonly recordAccessGroupMetadataMapsService: RecordAccessGroupMetadataMapsService,
     private readonly accessGroupPropagationPlanService: AccessGroupPropagationPlanService,
-    private readonly exceptionHandlerService: ExceptionHandlerService,
     private readonly metricsService: MetricsService,
   ) {}
 
@@ -70,8 +66,8 @@ export class RecordAccessGroupComputationService {
     workspaceId: string;
     objectMetadataId: string;
     afterRecordId?: string | null;
-  }): Promise<void> {
-    await this.recomputeRecordAccessGroupIdsOfMatchingRecords({
+  }): Promise<string[]> {
+    return this.recomputeRecordAccessGroupIdsOfMatchingRecords({
       workspaceId,
       objectMetadataId,
       afterRecordId,
@@ -91,7 +87,7 @@ export class RecordAccessGroupComputationService {
     addedGroupHashes: string[];
     removedCompactIds: number[];
     afterRecordId?: string | null;
-  }): Promise<void> {
+  }): Promise<string[]> {
     const addedCompactIds = isNonEmptyArray(addedGroupHashes)
       ? await this.cacheLockService.withLock(
           () =>
@@ -104,7 +100,7 @@ export class RecordAccessGroupComputationService {
         )
       : [];
 
-    await this.recomputeRecordAccessGroupIdsOfMatchingRecords({
+    return this.recomputeRecordAccessGroupIdsOfMatchingRecords({
       workspaceId,
       objectMetadataId,
       afterRecordId,
@@ -136,9 +132,9 @@ export class RecordAccessGroupComputationService {
     objectMetadataId: string;
     recordIds: string[];
     transactionScope?: RecordPermissionTransactionScope;
-  }): Promise<string[]> {
+  }): Promise<RecomputedRecordIds> {
     if (recordIds.length === 0) {
-      return [];
+      return { changedRecordIds: [], lockedRecordIds: [] };
     }
 
     const metadataMaps =
@@ -147,7 +143,7 @@ export class RecordAccessGroupComputationService {
     if (
       !isObjectUsingRecordAccessGroups({ ...metadataMaps, objectMetadataId })
     ) {
-      return [];
+      return { changedRecordIds: [], lockedRecordIds: [] };
     }
 
     this.metricsService.incrementCounterBy({
@@ -173,14 +169,8 @@ export class RecordAccessGroupComputationService {
       accessGroupValueLookups.map(({ ruleShapeHash }) => ruleShapeHash),
     );
 
-    const updateRecordAccessGroupIds = ({
-      recordIdsToUpdate,
-      isSkippingLockedRecords,
-    }: {
-      recordIdsToUpdate: string[];
-      isSkippingLockedRecords: boolean;
-    }) =>
-      this.recordAccessGroupRepository.updateRecordAccessGroupIds({
+    const { updatedRecordIds, skippedRecordIds } =
+      await this.recordAccessGroupRepository.updateRecordAccessGroupIds({
         workspaceId,
         flatObjectMetadata,
         recordAccessGroupSQLConditions: buildRecordAccessGroupSQLConditions({
@@ -205,55 +195,15 @@ export class RecordAccessGroupComputationService {
         ),
         resolvedRelatedRecordPaths: feedingRelatedRecordPaths,
         metadataMaps,
-        recordIds: recordIdsToUpdate,
-        isSkippingLockedRecords,
+        recordIds,
+        isSkippingLockedRecords: !isDefined(transactionScope),
         transactionScope,
       });
 
-    if (isDefined(transactionScope)) {
-      const { updatedRecordIds } = await updateRecordAccessGroupIds({
-        recordIdsToUpdate: recordIds,
-        isSkippingLockedRecords: false,
-      });
-
-      return updatedRecordIds;
-    }
-
-    const changedRecordIds: string[] = [];
-    let lockedRecordIds = recordIds;
-
-    for (let attempt = 1; attempt <= MAX_LOCKED_RECORDS_ATTEMPTS; attempt++) {
-      if (attempt > 1) {
-        await new Promise((resolve) =>
-          setTimeout(resolve, LOCKED_RECORDS_RETRY_DELAY_MILLISECONDS),
-        );
-      }
-
-      const { updatedRecordIds, skippedRecordIds } =
-        await updateRecordAccessGroupIds({
-          recordIdsToUpdate: lockedRecordIds,
-          isSkippingLockedRecords: true,
-        });
-
-      changedRecordIds.push(...updatedRecordIds);
-      lockedRecordIds = skippedRecordIds;
-
-      if (!isNonEmptyArray(lockedRecordIds)) {
-        return changedRecordIds;
-      }
-    }
-
-    this.exceptionHandlerService.captureExceptions(
-      [
-        new PermissionsException(
-          `Record access group recompute gave up on ${lockedRecordIds.length} record(s) of object ${objectMetadataId} still locked after ${MAX_LOCKED_RECORDS_ATTEMPTS} attempts`,
-          PermissionsExceptionCode.RECORD_PERMISSION_QUERY_FAILED,
-        ),
-      ],
-      { workspace: { id: workspaceId } },
-    );
-
-    return changedRecordIds;
+    return {
+      changedRecordIds: updatedRecordIds,
+      lockedRecordIds: skippedRecordIds,
+    };
   }
 
   private async recomputeRecordAccessGroupIdsOfMatchingRecords({
@@ -270,7 +220,7 @@ export class RecordAccessGroupComputationService {
         metadataMaps: RecordAccessGroupComputationMetadataMaps;
       },
     ) => SQLCondition | undefined;
-  }): Promise<void> {
+  }): Promise<string[]> {
     const metadataMaps =
       await this.recordAccessGroupMetadataMapsService.findAfterMarkingLocalCacheStale(
         workspaceId,
@@ -279,7 +229,7 @@ export class RecordAccessGroupComputationService {
     if (
       !isObjectUsingRecordAccessGroups({ ...metadataMaps, objectMetadataId })
     ) {
-      return;
+      return [];
     }
 
     const recomputeInputs = await this.findRecomputeInputs({
@@ -300,16 +250,20 @@ export class RecordAccessGroupComputationService {
         recordSQLCondition,
       });
 
+    const lockedRecordIds: string[] = [];
     let recordIds = await findNextRecordIds(afterRecordId);
 
     while (isNonEmptyArray(recordIds)) {
       const lastRecordId = recordIds[recordIds.length - 1];
 
-      await this.recomputeRecordAccessGroupIdsOfRecords({
-        workspaceId,
-        objectMetadataId,
-        recordIds,
-      });
+      const recomputedRecordIds =
+        await this.recomputeRecordAccessGroupIdsOfRecords({
+          workspaceId,
+          objectMetadataId,
+          recordIds,
+        });
+
+      lockedRecordIds.push(...recomputedRecordIds.lockedRecordIds);
       await this.accessGroupPropagationPlanService.trackComputedRecords({
         workspaceId,
         recordCount: recordIds.length,
@@ -318,6 +272,8 @@ export class RecordAccessGroupComputationService {
 
       recordIds = await findNextRecordIds(lastRecordId);
     }
+
+    return lockedRecordIds;
   }
 
   private async findRecomputeInputs({
