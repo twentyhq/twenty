@@ -310,7 +310,7 @@ export class StoredFormulaFieldComputationService {
     changedFieldNamesByRecordId,
   }: {
     workspaceId: string;
-    flatObjectMetadata: FlatObjectMetadata;
+    flatObjectMetadata: Pick<FlatObjectMetadata, 'id'>;
     changedFieldNamesByRecordId: Map<string, Set<string>>;
   }): Promise<void> {
     const { flatObjectMetadataMaps, flatFieldMetadataMaps } =
@@ -348,7 +348,7 @@ export class StoredFormulaFieldComputationService {
     relatedRecordWatchPlan,
   }: {
     workspaceId: string;
-    flatObjectMetadata: FlatObjectMetadata;
+    flatObjectMetadata: Pick<FlatObjectMetadata, 'nameSingular'>;
     relatedRecordWatchPlan: StoredFormulaRecordWatchPlan;
   }): Promise<void> {
     const recordRepository =
