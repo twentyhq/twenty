@@ -770,6 +770,22 @@ describe('post-call-recording-to-inbox logic function', () => {
     expect(sendInboxMessageMock).toHaveBeenCalledTimes(2);
   });
 
+  it('still sends the recaps when the recording link cannot be built, then asks for a retry', async () => {
+    seed({
+      calendarOwnerWorkspaceMemberIds: ['member-1', 'member-2'],
+      recapsValueByWorkspaceMemberId: { 'member-1': 'true' },
+    });
+    inboxReferenceRecordMock.mockRejectedValue(new Error('reference failed'));
+
+    await expect(
+      postCallRecordingToInboxHandler(buildSummaryUpdateEvent()),
+    ).rejects.toBeInstanceOf(RetryableLogicFunctionError);
+    expect(sendInboxMessageMock.mock.calls).toEqual([
+      [buildMeetingCardMessage('member-1')],
+      [expect.objectContaining({ workspaceMemberIds: ['member-1'] })],
+    ]);
+  });
+
   it('asks for a retry when a send fails, after trying every member', async () => {
     sendInboxMessageMock.mockRejectedValueOnce(new Error('503'));
 

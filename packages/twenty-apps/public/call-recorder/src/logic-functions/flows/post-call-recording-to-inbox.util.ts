@@ -149,12 +149,18 @@ export const postCallRecordingToInbox = async ({
   const recordingReadyWorkspaceMemberIds = workspaceMemberIds.filter(
     (workspaceMemberId) => !hasInboxRecaps(workspaceMemberId),
   );
-  // Sent first, so members without recaps do not wait for the plan.
+  // Sent first, so members without recaps do not wait for the plan; a failure
+  // here only fails these sends, so the recaps still go out.
   const recordingReadyResult = isNonEmptyArray(recordingReadyWorkspaceMemberIds)
     ? await sendRecordingReadyMessages({
         callRecordingId: callRecording.id,
         workspaceMemberIds: recordingReadyWorkspaceMemberIds,
-      })
+      }).catch((error: unknown) => ({
+        skippedWorkspaceMemberIds: [],
+        failedSends: recordingReadyWorkspaceMemberIds.map(
+          (workspaceMemberId) => ({ workspaceMemberId, error }),
+        ),
+      }))
     : { skippedWorkspaceMemberIds: [], failedSends: [] };
   const followUpPlan =
     isCallRecorderFollowUpActionsEnabled() &&
