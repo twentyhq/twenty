@@ -4498,6 +4498,11 @@ msgstr "هل توافق على وصول {applicationName} إلى الوسائط�
 msgid "Approved access domain validated"
 msgstr "تم التحقق من نطاق الوصول الموافق عليه"
 
+#. js-lingui-id: f6cHac
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
+msgid "Approved by {teammateDeciderName}"
+msgstr ""
+
 #. js-lingui-id: 9tggYj
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
 msgid "Approved Domains"
@@ -14201,6 +14206,11 @@ msgstr "فشل رفع الملف: {fileName}"
 msgid "Failed to upload picture"
 msgstr "فشل في تحميل الصورة"
 
+#. js-lingui-id: DdVD/P
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
+msgid "Failed, approved by {teammateDeciderName}"
+msgstr ""
+
 #. js-lingui-id: D98pOW
 #: src/modules/object-core/workflows/components/CoreWorkflowOverviewTab.tsx
 msgid "Failure rate"
@@ -22113,6 +22123,11 @@ msgstr "غير مسجل"
 msgid "Not run: the record changed"
 msgstr "لم يتم التشغيل: تغيّر السجل"
 
+#. js-lingui-id: zKAk2O
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
+msgid "Not run: the record changed after {teammateDeciderName} approved"
+msgstr ""
+
 #. js-lingui-id: MTqQMG
 #: src/modules/settings/emailing-domains/utils/getVerificationRecordGroupStatusDisplay.ts
 #: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
@@ -25469,6 +25484,11 @@ msgstr "رفض"
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 msgid "Rejected"
 msgstr "مرفوض"
+
+#. js-lingui-id: z87rMT
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
+msgid "Rejected by {teammateDeciderName}"
+msgstr ""
 
 #. js-lingui-id: bFZR4R
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts

@@ -4498,6 +4498,11 @@ msgstr "Povolit přístup k médiím pro {applicationName}?"
 msgid "Approved access domain validated"
 msgstr "Schválená přístupová doména ověřena"
 
+#. js-lingui-id: f6cHac
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
+msgid "Approved by {teammateDeciderName}"
+msgstr ""
+
 #. js-lingui-id: 9tggYj
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
 msgid "Approved Domains"
@@ -14201,6 +14206,11 @@ msgstr "Nepodařilo se nahrát soubor: {fileName}"
 msgid "Failed to upload picture"
 msgstr "Nepodařilo se nahrát obrázek"
 
+#. js-lingui-id: DdVD/P
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
+msgid "Failed, approved by {teammateDeciderName}"
+msgstr ""
+
 #. js-lingui-id: D98pOW
 #: src/modules/object-core/workflows/components/CoreWorkflowOverviewTab.tsx
 msgid "Failure rate"
@@ -22113,6 +22123,11 @@ msgstr "Nezaznamenáno"
 msgid "Not run: the record changed"
 msgstr "Nespouštěno: záznam se změnil"
 
+#. js-lingui-id: zKAk2O
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
+msgid "Not run: the record changed after {teammateDeciderName} approved"
+msgstr ""
+
 #. js-lingui-id: MTqQMG
 #: src/modules/settings/emailing-domains/utils/getVerificationRecordGroupStatusDisplay.ts
 #: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
@@ -25469,6 +25484,11 @@ msgstr "Zamítnout"
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 msgid "Rejected"
 msgstr "Zamítnuto"
+
+#. js-lingui-id: z87rMT
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
+msgid "Rejected by {teammateDeciderName}"
+msgstr ""
 
 #. js-lingui-id: bFZR4R
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
