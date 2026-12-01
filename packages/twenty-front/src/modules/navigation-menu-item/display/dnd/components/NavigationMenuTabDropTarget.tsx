@@ -4,6 +4,7 @@ import { styled } from '@linaria/react';
 import { type ReactNode, useContext } from 'react';
 import { themeCssVariables } from 'twenty-ui/theme';
 
+import { NAVIGATION_MENU_TAB_DND_TYPE } from '@/navigation-menu-item/common/constants/NavigationMenuTabDndType';
 import { NAVIGATION_MENU_ITEM_APPEND_INDEX } from '@/navigation-menu-item/common/constants/NavigationMenuItemAppendIndex';
 import { NavigationDropTargetContext } from '@/navigation-menu-item/common/contexts/NavigationDropTargetContext';
 import type { DroppableData } from '@/navigation-menu-item/common/types/NavigationMenuItemDndKitDroppableData';
@@ -50,6 +51,7 @@ export const NavigationMenuTabDropTarget = ({
     id,
     collisionPriority: TAB_DROP_TARGET_COLLISION_PRIORITY,
     collisionDetector: pointerIntersection,
+    accept: (source) => source.type !== NAVIGATION_MENU_TAB_DND_TYPE,
     data,
   });
 

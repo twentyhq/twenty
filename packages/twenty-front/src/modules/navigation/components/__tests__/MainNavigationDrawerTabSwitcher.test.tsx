@@ -3,6 +3,7 @@ import { createStore, Provider as JotaiProvider } from 'jotai';
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
 import { act, render, screen } from '@testing-library/react';
+import { type ReactNode } from 'react';
 import userEvent from '@testing-library/user-event';
 import { IconComment, IconHome, IconSettings } from 'twenty-ui/icon';
 
@@ -41,6 +42,18 @@ jest.mock(
   '@/navigation-menu-item/edit/hooks/useNavigationMenuItemEditController',
   () => ({
     useNavigationMenuItemEditController: () => ({ createItem: jest.fn() }),
+  }),
+);
+
+jest.mock('@/navigation/components/MainNavigationDrawerSortableTab', () => ({
+  MainNavigationDrawerSortableTab: ({ children }: { children: ReactNode }) =>
+    children,
+}));
+
+jest.mock(
+  '@/navigation/components/MainNavigationDrawerTabReorderEffect',
+  () => ({
+    MainNavigationDrawerTabReorderEffect: () => null,
   }),
 );
 

@@ -14,6 +14,8 @@ import { useWorkspaceNavigationMenuContainers } from '@/navigation-menu-item/dis
 import { MainNavigationDrawerAddTabButton } from '@/navigation/components/MainNavigationDrawerAddTabButton';
 import { MainNavigationDrawerMoreTabsButton } from '@/navigation/components/MainNavigationDrawerMoreTabsButton';
 import { MainNavigationDrawerSidebarTab } from '@/navigation/components/MainNavigationDrawerSidebarTab';
+import { MainNavigationDrawerSortableTab } from '@/navigation/components/MainNavigationDrawerSortableTab';
+import { MainNavigationDrawerTabReorderEffect } from '@/navigation/components/MainNavigationDrawerTabReorderEffect';
 import { MainNavigationDrawerTab } from '@/navigation/components/MainNavigationDrawerTab';
 import { StyledNavigationDrawerAttentionDot } from '@/navigation/components/StyledNavigationDrawerAttentionDot';
 import { MainNavigationDrawerTabDropTarget } from '@/navigation/components/MainNavigationDrawerTabDropTarget';
@@ -179,6 +181,7 @@ export const MainNavigationDrawerTabSwitcher = ({
       role="group"
       aria-label={t`Navigation modes`}
     >
+      {isCustomizableSidebarEnabled && <MainNavigationDrawerTabReorderEffect />}
       {isPinnedToBottom && (
         <NodeDimensionEffect
           elementRef={switcherRef}
@@ -261,24 +264,30 @@ export const MainNavigationDrawerTabSwitcher = ({
           <MainNavigationDrawerTabDropTarget key={drawerTab} tabId={null}>
             {drawerTabButton}
           </MainNavigationDrawerTabDropTarget>,
-          ...visibleNavigationMenuTabs.map((tab) => {
+          ...visibleNavigationMenuTabs.map((tab, index) => {
             const isTabActive = activeNavigationMenuTab?.id === tab.id;
 
             return (
-              <MainNavigationDrawerTabDropTarget key={tab.id} tabId={tab.id}>
-                <MainNavigationDrawerSidebarTab
-                  tab={tab}
-                  isActive={isTabActive}
-                  isExpanded={isExpanded}
-                  shouldShowTooltip={shouldShowTooltips}
-                  isLabelHidden={isPinnedToBottom}
-                  attention={
-                    isTabContentShown(isTabActive)
-                      ? null
-                      : getTabChatAttention(tab.id)
-                  }
-                />
-              </MainNavigationDrawerTabDropTarget>
+              <MainNavigationDrawerSortableTab
+                key={tab.id}
+                tabId={tab.id}
+                index={index}
+              >
+                <MainNavigationDrawerTabDropTarget tabId={tab.id}>
+                  <MainNavigationDrawerSidebarTab
+                    tab={tab}
+                    isActive={isTabActive}
+                    isExpanded={isExpanded}
+                    shouldShowTooltip={shouldShowTooltips}
+                    isLabelHidden={isPinnedToBottom}
+                    attention={
+                      isTabContentShown(isTabActive)
+                        ? null
+                        : getTabChatAttention(tab.id)
+                    }
+                  />
+                </MainNavigationDrawerTabDropTarget>
+              </MainNavigationDrawerSortableTab>
             );
           }),
           ...(hiddenNavigationMenuTabs.length > 0 ||
