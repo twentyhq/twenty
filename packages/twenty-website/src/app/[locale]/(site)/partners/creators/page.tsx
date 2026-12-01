@@ -24,7 +24,7 @@ import {
   CreatorReferralScene,
   ProgramHero,
 } from '@/sections/partner-programs';
-import { Button } from '@/ui';
+import { Button, Signoff } from '@/ui';
 
 export const generateMetadata = buildRouteMetadata('partnersCreators');
 
@@ -78,6 +78,15 @@ export default async function CreatorProgramPage({
           anchorId={HOW_IT_WORKS_ANCHOR_ID}
           steps={CREATOR_STEPPER_STEPS}
         />
+        <Signoff
+          body={i18n._(
+            msg`Earn 20% on every team you bring to Twenty, every month for a year.`,
+          )}
+          heading={i18n._(msg`Ready to become *a Twenty creator?*`)}
+          scheme="light"
+        >
+          <CreatorApplyButton />
+        </Signoff>
         <AffiliateProgramFaq
           actions={
             <>
