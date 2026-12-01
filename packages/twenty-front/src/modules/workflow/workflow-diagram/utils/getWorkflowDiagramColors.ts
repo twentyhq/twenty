@@ -82,7 +82,7 @@ export const getWorkflowDiagramColors = ({
         selected: {
           background: themeCssVariables.accent.accent2,
           borderColor: themeCssVariables.accent.accent9,
-          color: themeCssVariables.tag.text.blue,
+          color: themeCssVariables.accent.accent11,
           titleColor: themeCssVariables.font.color.primary,
           tagBackground: themeCssVariables.border.color.strong,
         },

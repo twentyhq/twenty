@@ -65,7 +65,7 @@
 
   .root[data-checked]:not([data-disabled]):not([data-readonly]):hover .control {
     background-color: var(--t-accent-accent9);
-    outline-color: var(--t-color-transparent-blue2);
+    outline-color: var(--t-accent-transparent);
   }
 }
 
