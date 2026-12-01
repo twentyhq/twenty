@@ -49,4 +49,25 @@ describe('preallocateWorkflowReferenceIds', () => {
       undefined,
     );
   });
+
+  it('does not hand out the id of a private agent', () => {
+    const installed = createEmptyAllFlatEntityMaps();
+    installed.flatAgentMaps.byUniversalIdentifier.researcher = {
+      universalIdentifier: 'researcher',
+      id: 'installed-researcher',
+      isPrivate: true,
+    } as FlatAgent;
+
+    const proposed = createEmptyAllFlatEntityMaps();
+    proposed.flatAgentMaps.byUniversalIdentifier.researcher = {
+      universalIdentifier: 'researcher',
+    } as FlatAgent;
+
+    const ids = preallocateWorkflowReferenceIds({
+      fromAllFlatEntityMaps: installed,
+      toAllUniversalFlatEntityMaps: proposed,
+    });
+
+    expect(ids.agent).toEqual({});
+  });
 });

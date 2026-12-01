@@ -34,8 +34,16 @@ export const preallocateWorkflowReferenceIds = ({
         fromAllFlatEntityMaps.flatLogicFunctionMaps.byUniversalIdentifier,
     }),
     agent: preallocateIds({
-      toByUniversalIdentifier:
-        toAllUniversalFlatEntityMaps.flatAgentMaps.byUniversalIdentifier,
+      toByUniversalIdentifier: Object.fromEntries(
+        Object.entries(
+          toAllUniversalFlatEntityMaps.flatAgentMaps.byUniversalIdentifier,
+        ).filter(
+          ([universalIdentifier]) =>
+            fromAllFlatEntityMaps.flatAgentMaps.byUniversalIdentifier[
+              universalIdentifier
+            ]?.isPrivate !== true,
+        ),
+      ),
       fromByUniversalIdentifier:
         fromAllFlatEntityMaps.flatAgentMaps.byUniversalIdentifier,
     }),
