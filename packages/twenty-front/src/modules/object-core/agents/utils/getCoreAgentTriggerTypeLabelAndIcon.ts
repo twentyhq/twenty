@@ -22,6 +22,10 @@ export const getCoreAgentTriggerTypeLabelAndIcon = (
     };
   }
 
+  if (trigger.type === 'APP_EVENT') {
+    return { label: t`App event`, icon: 'IconApps' };
+  }
+
   const { event } = splitWorkflowTriggerEventName(trigger.settings.eventName);
   const databaseTriggerType = DATABASE_TRIGGER_TYPES.find(
     (triggerType) => triggerType.event === event,

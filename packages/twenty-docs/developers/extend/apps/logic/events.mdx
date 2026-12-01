@@ -8,7 +8,7 @@ description: Declare your app's own events and emit them from logic functions.
 An **event** is something your app declares once and emits from a logic function each time it happens.
 
 <Note>
-**Beta.** Events can be declared, emitted, checked against their definition and used to trigger your app's logic functions. Realtime delivery, storage, and triggering agents or workflows from events are planned.
+**Beta.** Events can be declared, emitted, checked against their definition and used to trigger your app's logic functions and agents. Realtime delivery, storage, and triggering workflows from events are planned.
 </Note>
 
 ## Declaring an event
@@ -105,6 +105,35 @@ export default defineLogicFunction({
 - Only events your app declares can trigger its functions; syncing a trigger on any other event fails.
 - The run is queued like a background job and follows the function's `retryLimit`. It has no member: it acts with the app's own token, like a cron run.
 - When Twenty cannot queue the runs, for instance once your app hits its job rate limit, `emitEvent` fails with the reason.
+
+## Triggering an agent
+
+An agent of your app runs each time one of your app's events is emitted when one of its triggers names the event:
+
+```ts src/agents/reply-assistant.ts
+import { defineAgent } from 'twenty-sdk/define';
+
+import { MESSAGE_ADDED_EVENT_UNIVERSAL_IDENTIFIER } from 'src/events/message-added.event';
+
+export default defineAgent({
+  ...,
+  triggers: [
+    {
+      universalIdentifier: '8b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e',
+      type: 'EVENT',
+      settings: {
+        on: 'appEvent',
+        eventUniversalIdentifier: MESSAGE_ADDED_EVENT_UNIVERSAL_IDENTIFIER,
+      },
+      instructions: 'Reply to this message.',
+    },
+  ],
+});
+```
+
+- The run receives the event type, the time it occurred and its properties.
+- Only events your app declares can trigger its agents; syncing a trigger on any other event fails.
+- Each agent's triggers share its run limit. Once it is reached, the agent skips the occurrence and `emitEvent` still succeeds.
 
 ## Limits
 
