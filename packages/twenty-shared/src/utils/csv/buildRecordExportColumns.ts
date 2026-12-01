@@ -18,7 +18,7 @@ export const buildRecordExportColumns = (
     type: FieldMetadataType;
     relationType?: RelationType;
     subFieldLabels?: Record<string, string>;
-    // Narrows a composite field to these sub-fields; columns keep the composite's own order
+    // Narrows a composite field to these sub-fields, in this order
     subFieldNames?: string[];
     relationFieldName?: string;
   }[],
@@ -70,18 +70,20 @@ export const buildRecordExportColumns = (
         ];
       }
 
-      return Object.entries(subFields)
-        .filter(
-          ([subFieldName]) =>
-            !isDefined(field.subFieldNames) ||
-            field.subFieldNames.includes(subFieldName),
-        )
-        .map(([subFieldName, label]) => ({
-          fieldName: field.name,
-          label: `${field.label} / ${field.subFieldLabels?.[subFieldName] ?? label}`,
-          type: field.type,
-          subFieldName,
-          ...relationPath,
-        }));
+      const subFieldEntries = isDefined(field.subFieldNames)
+        ? field.subFieldNames.flatMap((subFieldName) =>
+            isDefined(subFields[subFieldName])
+              ? [[subFieldName, subFields[subFieldName]] as const]
+              : [],
+          )
+        : Object.entries(subFields);
+
+      return subFieldEntries.map(([subFieldName, label]) => ({
+        fieldName: field.name,
+        label: `${field.label} / ${field.subFieldLabels?.[subFieldName] ?? label}`,
+        type: field.type,
+        subFieldName,
+        ...relationPath,
+      }));
     }),
 ];

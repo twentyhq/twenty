@@ -7,7 +7,6 @@ import {
 
 import { useLazyFetchAllRecords } from '@/object-record/hooks/useLazyFetchAllRecords';
 import { currentRecordFieldsComponentState } from '@/object-record/record-field/states/currentRecordFieldsComponentState';
-import { ViewType } from '@/views/types/ViewType';
 import {
   buildRecordExportColumns,
   formatRecordExportHeader,
@@ -118,7 +117,6 @@ describe('useRecordData', () => {
             pageSize: 30,
             callback,
             delayMs: 0,
-            viewType: ViewType.KANBAN,
           }),
         {
           wrapper: Wrapper,
@@ -160,9 +158,12 @@ describe('useRecordData', () => {
       });
 
       await waitFor(() => {
-        expect(callback).toHaveBeenCalledWith(
-          expect.objectContaining({ rows: [mockPerson] }),
-        );
+        expect(callback).toHaveBeenCalledWith({
+          rows: [mockPerson],
+          fields: expect.arrayContaining([
+            expect.objectContaining({ name: 'id' }),
+          ]),
+        });
       });
     });
   });

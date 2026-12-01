@@ -88,7 +88,10 @@ export const getRecordIndexExportSelections = ({
 }: {
   recordFields: Pick<
     RecordField,
-    'fieldMetadataItemId' | 'isCanonical' | 'relationTargetFieldMetadataId'
+    | 'fieldMetadataItemId'
+    | 'isCanonical'
+    | 'relationTargetFieldMetadataId'
+    | 'relationScope'
   >[];
   objectMetadataItem: Pick<EnrichedObjectMetadataItem, 'fields'>;
   objectMetadataItems: EnrichedObjectMetadataItem[];
@@ -116,6 +119,11 @@ export const getRecordIndexExportSelections = ({
         return toOwnColumnSelections(fieldMetadataItem);
       }
 
+      // Filtered related-record and summary columns cannot be exported yet
+      if (isLookupColumnsEnabled && isDefined(recordField.relationScope)) {
+        return [];
+      }
+
       const lookupTarget = getRecordFieldLookupTarget({
         recordField,
         fieldMetadataItem,
@@ -123,11 +131,12 @@ export const getRecordIndexExportSelections = ({
         isLookupColumnsEnabled,
       });
 
-      // Filtered related-record and summary columns cannot be exported yet
-      if (
-        !isDefined(lookupTarget) ||
-        !isLookupTargetFieldReadable(lookupTarget)
-      ) {
+      // Without a lookup target the table renders the column as its plain field
+      if (!isDefined(lookupTarget)) {
+        return toOwnColumnSelections(fieldMetadataItem);
+      }
+
+      if (!isLookupTargetFieldReadable(lookupTarget)) {
         return [];
       }
 

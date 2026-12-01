@@ -801,6 +801,16 @@ describe('record export lifecycle (integration)', () => {
         'cannot be exported yet',
       ],
       [
+        'a skipped query',
+        'query { people @skip(if: true) { edges { node { id } } } }',
+        'must be a single findMany query',
+      ],
+      [
+        'an argument findMany does not take',
+        'query { people(where: {}) { edges { node { id } } } }',
+        'Argument not allowed: where',
+      ],
+      [
         'a query without a required variable',
         'query ($filter: PersonFilterInput!) { people(filter: $filter) { edges { node { id } } } }',
         'needs a value for filter',

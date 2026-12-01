@@ -4,20 +4,23 @@ import { isLookupColumnsEnabledSelector } from '@/object-record/record-column-lo
 import { visibleRecordFieldsComponentSelector } from '@/object-record/record-field/states/visibleRecordFieldsComponentSelector';
 import { getRecordIndexExportSelections } from '@/object-record/record-index/export/utils/getRecordIndexExportSelections';
 import { recordIndexGroupFieldMetadataItemComponentState } from '@/object-record/record-index/states/recordIndexGroupFieldMetadataComponentState';
+import { recordIndexViewTypeState } from '@/object-record/record-index/states/recordIndexViewTypeState';
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { ViewType } from '@/views/types/ViewType';
 
 export const useRecordIndexExportSelections = ({
   objectMetadataItem,
   recordIndexId,
-  viewType = ViewType.TABLE,
 }: {
   objectMetadataItem: EnrichedObjectMetadataItem;
   recordIndexId: string;
-  viewType?: ViewType;
 }) => {
+  const recordIndexViewType = useAtomComponentStateValue(
+    recordIndexViewTypeState,
+    recordIndexId,
+  );
+
   const recordIndexGroupFieldMetadataItem = useAtomComponentStateValue(
     recordIndexGroupFieldMetadataItemComponentState,
     recordIndexId,
@@ -39,7 +42,7 @@ export const useRecordIndexExportSelections = ({
     objectMetadataItem,
     objectMetadataItems,
     isLookupColumnsEnabled,
-    viewType,
+    viewType: recordIndexViewType,
     groupByFieldMetadataItemId: recordIndexGroupFieldMetadataItem?.id,
   });
 };

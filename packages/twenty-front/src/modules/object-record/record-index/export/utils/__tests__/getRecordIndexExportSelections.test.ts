@@ -82,8 +82,33 @@ describe('getRecordIndexExportSelections', () => {
     );
   });
 
-  it('leaves out lookup columns while they are disabled', () => {
-    expect(exportQuery(false)).toContain('{ node { id city companyId } }');
+  it('exports lookup columns as their plain relation while they are disabled', () => {
+    expect(exportQuery(false)).toContain('{ node { id companyId city } }');
+  });
+
+  it('leaves out scoped columns, which render as the plain relation while lookups are disabled', () => {
+    const exportSelections = (isLookupColumnsEnabled: boolean) =>
+      getRecordIndexExportSelections({
+        recordFields: [
+          {
+            fieldMetadataItemId: personCompany.id,
+            isCanonical: false,
+            relationTargetFieldMetadataId: companyName.id,
+            relationScope: {
+              filters: [],
+              filterGroups: [],
+              sorts: [],
+              limit: 3,
+            },
+          },
+        ],
+        objectMetadataItem: person,
+        objectMetadataItems,
+        isLookupColumnsEnabled,
+      }).map(({ fieldName }) => fieldName);
+
+    expect(exportSelections(true)).toEqual(['id']);
+    expect(exportSelections(false)).toEqual(['id', 'companyId']);
   });
 
   it('adds the group-by field of a board, which the board may hide', () => {

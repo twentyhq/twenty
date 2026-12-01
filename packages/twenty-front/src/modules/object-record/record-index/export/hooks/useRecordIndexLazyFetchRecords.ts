@@ -13,7 +13,6 @@ import { useFilterValueDependencies } from '@/object-record/record-filter/hooks/
 import { useFindManyRecordIndexTableParams } from '@/object-record/record-index/hooks/useFindManyRecordIndexTableParams';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { ViewType } from '@/views/types/ViewType';
 import { useCurrentViewPresetFilterAsRecordGqlOperationFilter } from '@/views/hooks/useCurrentViewPresetFilterAsRecordGqlOperationFilter';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { useRecordIndexExportSelections } from '@/object-record/record-index/export/hooks/useRecordIndexExportSelections';
@@ -35,7 +34,6 @@ export type UseRecordDataOptions = {
     rows: ObjectRecord[];
     fields: ReturnType<typeof buildRecordExportFieldsFromSelection>;
   }) => void | Promise<void>;
-  viewType?: ViewType;
   onMoreRecords?: () => Promise<void>;
   abortSignal?: AbortSignal;
 };
@@ -47,14 +45,12 @@ export const useRecordIndexLazyFetchRecords = ({
   pageSize = EXPORT_TABLE_DATA_DEFAULT_PAGE_SIZE,
   recordIndexId,
   callback,
-  viewType = ViewType.TABLE,
   onMoreRecords,
   abortSignal,
 }: UseRecordDataOptions) => {
   const selections = useRecordIndexExportSelections({
     objectMetadataItem,
     recordIndexId,
-    viewType,
   });
 
   const { objectMetadataItems } = useObjectMetadataItems();
@@ -108,14 +104,6 @@ export const useRecordIndexLazyFetchRecords = ({
     ? findManyRecordsParams.filter
     : contextStoreFilter;
 
-  const fields = buildRecordExportFieldsFromSelection({
-    selections,
-    findField: buildRecordExportSelectedFieldFinder({
-      objectMetadataItem,
-      objectMetadataItems,
-    }),
-  });
-
   const { progress, isDownloading, fetchAllRecords, fetchFirstPage } =
     useLazyFetchAllRecords({
       ...findManyRecordsParams,
@@ -128,6 +116,15 @@ export const useRecordIndexLazyFetchRecords = ({
     });
 
   const getTableData = async () => {
+    // Throws for a column it cannot export, so it runs on export rather than on render
+    const fields = buildRecordExportFieldsFromSelection({
+      selections,
+      findField: buildRecordExportSelectedFieldFinder({
+        objectMetadataItem,
+        objectMetadataItems,
+      }),
+    });
+
     if (isDefined(onMoreRecords)) {
       const firstPage = await fetchFirstPage();
 

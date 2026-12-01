@@ -83,16 +83,16 @@ export const buildRecordExportSelectedFieldFinder = ({
   const activeFields = objectMetadataItem.fields.filter(
     (fieldMetadataItem) => fieldMetadataItem.isActive,
   );
-  const joinColumns = activeFields.reduce<Record<string, JoinColumn>>(
-    (joinColumnsByName, fieldMetadataItem) => ({
-      ...joinColumnsByName,
-      ...findJoinColumns({ fieldMetadataItem, objectMetadataItems }),
-    }),
-    {},
+  const joinColumns = new Map(
+    activeFields.flatMap((fieldMetadataItem) =>
+      Object.entries(
+        findJoinColumns({ fieldMetadataItem, objectMetadataItems }),
+      ),
+    ),
   );
 
   return (gqlFieldName): RecordExportSelectedField | undefined => {
-    const joinColumn = joinColumns[gqlFieldName];
+    const joinColumn = joinColumns.get(gqlFieldName);
 
     if (isDefined(joinColumn)) {
       return { kind: 'joinColumn', ...joinColumn };

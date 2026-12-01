@@ -50,7 +50,6 @@ export const useRecordIndexExportRecords = ({
   objectMetadataItem,
   pageSize = EXPORT_TABLE_DATA_DEFAULT_PAGE_SIZE,
   recordIndexId,
-  viewType,
   onMoreRecords,
   abortSignal,
 }: UseExportTableDataOptions) => {
@@ -68,7 +67,6 @@ export const useRecordIndexExportRecords = ({
     pageSize,
     recordIndexId,
     callback: downloadCsv,
-    viewType,
     onMoreRecords,
     abortSignal,
   });

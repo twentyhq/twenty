@@ -9,7 +9,6 @@ import { useFilterValueDependencies } from '@/object-record/record-filter/hooks/
 import { useFindManyRecordIndexTableParams } from '@/object-record/record-index/hooks/useFindManyRecordIndexTableParams';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { ViewType } from '@/views/types/ViewType';
 import { useCurrentViewPresetFilterAsRecordGqlOperationFilter } from '@/views/hooks/useCurrentViewPresetFilterAsRecordGqlOperationFilter';
 import { useRecordIndexExportSelections } from '@/object-record/record-index/export/hooks/useRecordIndexExportSelections';
 import { buildRecordExportQuery } from 'twenty-shared/utils';
@@ -18,16 +17,13 @@ import { type ExportQueryResultsInput } from '~/generated-metadata/graphql';
 export const useRecordIndexExportParameters = ({
   objectMetadataItem,
   recordIndexId,
-  viewType = ViewType.TABLE,
 }: {
   objectMetadataItem: EnrichedObjectMetadataItem;
   recordIndexId: string;
-  viewType?: ViewType;
 }): ExportQueryResultsInput => {
   const selections = useRecordIndexExportSelections({
     objectMetadataItem,
     recordIndexId,
-    viewType,
   });
 
   const contextStoreTargetedRecordsRule = useAtomComponentStateValue(

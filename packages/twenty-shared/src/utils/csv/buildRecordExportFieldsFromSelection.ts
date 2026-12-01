@@ -123,35 +123,46 @@ export const buildRecordExportFieldsFromSelection = ({
         return [toScalarExportField({ selection, selectedField })];
       }
 
-      return selection.selections
-        .filter((targetSelection) => !isTypenameSelection(targetSelection))
-        .map((targetSelection) => {
-          const targetField = findSelectedFieldOrThrow({
-            selection: targetSelection,
-            findField: selectedField.findTargetField,
-          });
+      const targetSelections = selection.selections.filter(
+        (targetSelection) => !isTypenameSelection(targetSelection),
+      );
 
-          if (targetField.kind === 'manyToOneRelation') {
-            throw new CustomError(
-              doNotTranslate(
-                `"${selectedField.label}" can only export fields of its related record, not their relations`,
-              ),
-              'RECORD_EXPORT_UNSUPPORTED_FIELD',
-            );
-          }
+      if (targetSelections.length === 0) {
+        throw new CustomError(
+          doNotTranslate(
+            `"${selectedField.label}" needs at least one field of its related record`,
+          ),
+          'RECORD_EXPORT_EMPTY_RELATION_SELECTION',
+        );
+      }
 
-          const targetExportField = toScalarExportField({
-            selection: targetSelection,
-            selectedField: targetField,
-          });
-
-          return {
-            ...targetExportField,
-            label: computeLookupColumnLabel({
-              relationFieldLabel: selectedField.label,
-              lookupTargetFieldLabel: targetExportField.label,
-            }),
-            relationFieldName: selectedField.name,
-          };
+      return targetSelections.map((targetSelection) => {
+        const targetField = findSelectedFieldOrThrow({
+          selection: targetSelection,
+          findField: selectedField.findTargetField,
         });
+
+        if (targetField.kind === 'manyToOneRelation') {
+          throw new CustomError(
+            doNotTranslate(
+              `"${selectedField.label}" can only export fields of its related record, not their relations`,
+            ),
+            'RECORD_EXPORT_UNSUPPORTED_FIELD',
+          );
+        }
+
+        const targetExportField = toScalarExportField({
+          selection: targetSelection,
+          selectedField: targetField,
+        });
+
+        return {
+          ...targetExportField,
+          label: computeLookupColumnLabel({
+            relationFieldLabel: selectedField.label,
+            lookupTargetFieldLabel: targetExportField.label,
+          }),
+          relationFieldName: selectedField.name,
+        };
+      });
     });

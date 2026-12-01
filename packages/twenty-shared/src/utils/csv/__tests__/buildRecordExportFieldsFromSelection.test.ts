@@ -128,6 +128,23 @@ describe('buildRecordExportFieldsFromSelection', () => {
     ]);
   });
 
+  it('orders composite sub-field columns as the query selects them', () => {
+    expect(
+      buildColumns([
+        selection({
+          fieldName: 'name',
+          selections: [
+            selection({ fieldName: 'lastName' }),
+            selection({ fieldName: 'firstName' }),
+          ],
+        }),
+      ]).slice(1),
+    ).toEqual([
+      expect.objectContaining({ subFieldName: 'lastName' }),
+      expect.objectContaining({ subFieldName: 'firstName' }),
+    ]);
+  });
+
   it.each([
     [
       [selection({ fieldName: 'unknown' })],
@@ -155,6 +172,15 @@ describe('buildRecordExportFieldsFromSelection', () => {
         }),
       ],
       'not their relations',
+    ],
+    [
+      [
+        selection({
+          fieldName: 'company',
+          selections: [selection({ fieldName: '__typename' })],
+        }),
+      ],
+      'needs at least one field of its related record',
     ],
   ])('rejects a selection it cannot export', (selections, message) => {
     expect(() => buildColumns(selections)).toThrow(message);

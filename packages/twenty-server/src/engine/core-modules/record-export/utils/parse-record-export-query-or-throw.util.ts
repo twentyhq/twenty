@@ -4,6 +4,8 @@ import { t } from '@lingui/core/macro';
 import { type DocumentNode, Kind, OperationTypeNode, parse } from 'graphql';
 import { isDefined } from 'twenty-shared/utils';
 
+import { CommonQueryRunnerException } from 'src/engine/api/common/common-query-runners/errors/common-query-runner.exception';
+import { GraphqlDirectExecutionException } from 'src/engine/api/graphql/direct-execution/errors/graphql-direct-execution.exception';
 import {
   type ObjectRecordFilter,
   type ObjectRecordOrderBy,
@@ -34,6 +36,18 @@ const parseDocumentOrThrow = (query: string): DocumentNode => {
   } catch {
     return throwInvalidExportQuery();
   }
+};
+
+// Arguments and selections are only checked while they are read, as direct execution skips validation
+const rethrowInvalidInputAsBadRequest = (error: unknown): never => {
+  if (
+    error instanceof GraphqlDirectExecutionException ||
+    error instanceof CommonQueryRunnerException
+  ) {
+    throw new BadRequestException(error.message);
+  }
+
+  throw error;
 };
 
 const findOperationOrThrow = (document: DocumentNode) => {
@@ -80,6 +94,7 @@ export const parseRecordExportQueryOrThrow = ({
     topLevelFields.length !== 1 ||
     resolverEntry?.method !== RESOLVER_METHOD_NAMES.FIND_MANY ||
     !isDefined(field) ||
+    (field.directives?.length ?? 0) > 0 ||
     !isDefined(flatObjectMetadata)
   ) {
     return throwInvalidExportQuery();
@@ -101,23 +116,27 @@ export const parseRecordExportQueryOrThrow = ({
     );
   }
 
-  const args: unknown = extractArgumentsFromAst(
-    field.arguments,
-    variableValues,
-  );
+  try {
+    const args: unknown = extractArgumentsFromAst(
+      field.arguments,
+      variableValues,
+    );
 
-  assertFindManyArgs(args);
+    assertFindManyArgs(args);
 
-  return {
-    flatObjectMetadata,
-    filter: args.filter,
-    orderBy: args.orderBy,
-    fieldSelections: getGraphqlFieldSelections(
-      graphQLBuildPartialResolveInfo({
-        field,
-        fragmentMap: graphQLBuildFragmentMap(document),
-        variableValues,
-      }),
-    ),
-  };
+    return {
+      flatObjectMetadata,
+      filter: args.filter,
+      orderBy: args.orderBy,
+      fieldSelections: getGraphqlFieldSelections(
+        graphQLBuildPartialResolveInfo({
+          field,
+          fragmentMap: graphQLBuildFragmentMap(document),
+          variableValues,
+        }),
+      ),
+    };
+  } catch (error) {
+    return rethrowInvalidInputAsBadRequest(error);
+  }
 };
