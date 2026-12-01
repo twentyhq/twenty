@@ -3,7 +3,7 @@ import { type ObjectRecordsPermissions } from 'twenty-shared/types';
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 import { addFlatEntityToFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/add-flat-entity-to-flat-entity-maps-or-throw.util';
 import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/get-flat-object-metadata.mock';
-import { isObjectUsingRecordAccessGroups } from 'src/engine/permissions/internal/access-group/utils/is-object-using-record-access-groups.util';
+import { isObjectRestrictedByRecordAccessGroups } from 'src/engine/permissions/internal/access-group/utils/is-object-restricted-by-record-access-groups.util';
 import { PERMISSION_STORAGE_OBJECT_UNIVERSAL_IDENTIFIERS } from 'src/engine/permissions/constants/permission-storage-object-universal-identifiers.constant';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
 
@@ -56,10 +56,10 @@ const ROLE_WITH_RULE = buildRole({
   ],
 });
 
-describe('isObjectUsingRecordAccessGroups', () => {
+describe('isObjectRestrictedByRecordAccessGroups', () => {
   it('should not use record access groups when no role has a rule on the object', () => {
     expect(
-      isObjectUsingRecordAccessGroups({
+      isObjectRestrictedByRecordAccessGroups({
         rolesPermissions: { admin: buildRole(allRecords) },
         flatObjectMetadataMaps,
         resolvedRelatedRecordPaths: [],
@@ -70,7 +70,7 @@ describe('isObjectUsingRecordAccessGroups', () => {
 
   it('should use record access groups once one role has a rule on the object', () => {
     expect(
-      isObjectUsingRecordAccessGroups({
+      isObjectRestrictedByRecordAccessGroups({
         rolesPermissions: {
           admin: buildRole(allRecords),
           sales: ROLE_WITH_RULE,
@@ -84,7 +84,7 @@ describe('isObjectUsingRecordAccessGroups', () => {
 
   it('should not use record access groups on a permission storage object', () => {
     expect(
-      isObjectUsingRecordAccessGroups({
+      isObjectRestrictedByRecordAccessGroups({
         rolesPermissions: { sales: ROLE_WITH_RULE },
         flatObjectMetadataMaps: addFlatEntityToFlatEntityMapsOrThrow({
           flatEntity: getFlatObjectMetadataMock({
@@ -102,7 +102,7 @@ describe('isObjectUsingRecordAccessGroups', () => {
 
   it('should not use record access groups on an object that no longer exists', () => {
     expect(
-      isObjectUsingRecordAccessGroups({
+      isObjectRestrictedByRecordAccessGroups({
         rolesPermissions: { sales: ROLE_WITH_RULE },
         flatObjectMetadataMaps: createEmptyFlatEntityMaps(),
         resolvedRelatedRecordPaths: [],

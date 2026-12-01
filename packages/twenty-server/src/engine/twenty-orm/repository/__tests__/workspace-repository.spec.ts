@@ -130,10 +130,10 @@ const buildRepository = ({
       recordAccessGroupWrite: {
         isWriteTransactionRequired: jest.fn().mockResolvedValue(false),
         isRecordsBeforeWriteRequired: jest.fn().mockResolvedValue(false),
-        findRelatedRecordsBeforeDelete: jest.fn().mockResolvedValue([]),
+        buildPlanBeforeRecordDeleted: jest.fn().mockResolvedValue([]),
+        persistPlan: jest.fn(),
         recomputeAfterWrite: jest.fn().mockResolvedValue([]),
       },
-      recordAccessGroupQueue: { queueRecompute: jest.fn() },
       recordStock: {
         assertRecordStockAvailable: jest.fn(),
         acquireRecordStock: jest.fn(),

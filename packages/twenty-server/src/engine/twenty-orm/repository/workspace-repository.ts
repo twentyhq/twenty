@@ -24,7 +24,7 @@ import { DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/da
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { isRecordStockTrackedObject } from 'src/engine/core-modules/usage-limit/utils/is-record-stock-tracked-object.util';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
-import { type RelatedRecords } from 'src/engine/permissions/types/related-records.type';
+import { type RecordAccessGroupPlanBeforeRecordDeleted } from 'src/engine/permissions/types/record-access-group-plan-before-record-deleted.type';
 import {
   PermissionsException,
   PermissionsExceptionCode,
@@ -1806,9 +1806,9 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
       );
     }
 
-    const relatedRecordsBeforeDelete =
+    const planBeforeRecordDeleted =
       kind === 'delete'
-        ? await this.options.internalContext.recordAccessGroupWrite.findRelatedRecordsBeforeDelete(
+        ? await this.options.internalContext.recordAccessGroupWrite.buildPlanBeforeRecordDeleted(
             {
               ...this.buildRecordAccessGroupWriteTarget(),
               recordIds: recordsBefore
@@ -1855,7 +1855,7 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
       updatedColumnNames: isDefined(setColumns)
         ? Object.keys(setColumns)
         : undefined,
-      relatedRecordsBeforeDelete,
+      planBeforeRecordDeleted,
     });
 
     if (isDefined(filesFieldFileIds)) {
@@ -1981,14 +1981,14 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
     isRecomputingWrittenRecords: boolean;
     recordsBefore: ObjectRecord[];
     updatedColumnNames?: string[];
-    relatedRecordsBeforeDelete?: RelatedRecords[];
+    planBeforeRecordDeleted?: RecordAccessGroupPlanBeforeRecordDeleted;
   }): Promise<void> {
-    const { recordAccessGroupWrite, recordAccessGroupQueue, workspaceId } =
+    const { recordAccessGroupWrite, workspaceId } =
       this.options.internalContext;
 
-    await recordAccessGroupQueue.queueRecompute({
+    await recordAccessGroupWrite.persistPlan({
       workspaceId,
-      recordsToQueue: await recordAccessGroupWrite.recomputeAfterWrite({
+      steps: await recordAccessGroupWrite.recomputeAfterWrite({
         ...this.buildRecordAccessGroupWriteTarget(),
         ...args,
         transactionScope: this.buildRecordPermissionTransactionScope(),
