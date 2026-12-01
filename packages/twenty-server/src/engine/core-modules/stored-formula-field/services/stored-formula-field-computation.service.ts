@@ -129,72 +129,26 @@ export class StoredFormulaFieldComputationService {
         recordIds: writtenRecordIds,
       });
 
-      // Every record of the page, so a retry that finds its values already written still marks their readers
-      await this.markRecordsReadingFormulasDirty({
-        ...resolvedColumnExpressions,
+      const isLastPage =
+        recordIds.length < STORED_FORMULA_FIELD_RECORDS_PER_RUN;
+
+      await this.storedFormulaFieldStaleRecordService.markBackfillReadersDirty({
         workspaceId,
-        objectMetadataId,
+        flatObjectMetadata: resolvedColumnExpressions.flatObjectMetadata,
         recordIds,
+        computedFieldNames: resolvedColumnExpressions.passes.flatMap(
+          ({ columnExpressions }) =>
+            columnExpressions.map(({ fieldName }) => fieldName),
+        ),
+        isLastPage,
       });
 
-      const hasMoreRecords =
-        recordIds.length === STORED_FORMULA_FIELD_RECORDS_PER_RUN;
-
-      if (!hasMoreRecords) {
+      if (isLastPage) {
         return null;
       }
 
       return recordIds[recordIds.length - 1];
     }, buildSystemAuthContext(workspaceId));
-  }
-
-  // A backfill writes without events, so the formulas of other records reading these ones would never hear of it
-  private async markRecordsReadingFormulasDirty({
-    workspaceId,
-    objectMetadataId,
-    flatObjectMetadata,
-    passes,
-    recordIds,
-  }: Pick<RecomputeRecordsParameters, 'flatObjectMetadata' | 'passes'> & {
-    workspaceId: string;
-    objectMetadataId: string;
-    recordIds: string[];
-  }): Promise<void> {
-    const recordRepository =
-      this.workspaceOrmManager.getRepositoryWithoutPermissionChecks(
-        flatObjectMetadata.nameSingular,
-      );
-    const updatedFields = [
-      ...new Set(
-        passes.flatMap(({ columnExpressions }) =>
-          columnExpressions.map(({ fieldName }) => fieldName),
-        ),
-      ),
-    ];
-
-    for (const recordIdsBatch of chunk(
-      recordIds,
-      STORED_FORMULA_FIELD_RECOMPUTE_BATCH_SIZE,
-    )) {
-      const records = await recordRepository
-        .createQueryBuilder(COMPUTED_COLUMN_RECORD_ALIAS)
-        .withStoredColumnsOnly()
-        .where(`${RECORD_ID_COLUMN} IN (:...recordIds)`, {
-          recordIds: recordIdsBatch,
-        })
-        .getMany<Record<string, unknown> & { id: string }>();
-
-      await this.storedFormulaFieldStaleRecordService.markStaleRecordsDirty({
-        workspaceId,
-        objectMetadataId,
-        recordChanges: records.map((record) => ({
-          recordId: record.id,
-          properties: { after: record, updatedFields },
-        })),
-        isRecordUpdate: true,
-        staleRecordKinds: ['related', 'lookingUp'],
-      });
-    }
   }
 
   private resolveColumnExpressions({
