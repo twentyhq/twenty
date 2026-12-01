@@ -3,7 +3,6 @@ import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { RecordIndexContainerGater } from '@/object-record/record-index/components/RecordIndexContainerGater';
 import { RecordIndexSkeletonLoader } from '@/object-record/record-index/components/RecordIndexSkeletonLoader';
-import { SplitView } from '@/object-record/record-split-view/components/SplitView';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { PageContainer } from '@/ui/layout/page/components/PageContainer';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
@@ -62,19 +61,9 @@ export const RecordIndexPage = () => {
     return <RecordIndexContainerGater />;
   }
 
-  if (isUndefined(routeObjectMetadataItem)) {
-    return (
-      <PageContainer>
-        <RecordIndexContainerGater />
-      </PageContainer>
-    );
-  }
-
   return (
     <PageContainer>
-      <SplitView objectMetadataItem={routeObjectMetadataItem}>
-        <RecordIndexContainerGater />
-      </SplitView>
+      <RecordIndexContainerGater />
     </PageContainer>
   );
 };

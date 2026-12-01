@@ -2,6 +2,7 @@ import { CommandMenuForMobile } from '@/command-menu/components/CommandMenuForMo
 import { useCommandMenuHotKeys } from '@/command-menu/hooks/useCommandMenuHotKeys';
 import { RouteContextStoreProvider } from '@/context-store/components/RouteContextStoreProvider';
 import { LogConsole } from '@/log-console/components/LogConsole';
+import { SplitView } from '@/object-record/record-split-view/components/SplitView';
 import { SidePanelForDesktop } from '@/side-panel/components/SidePanelForDesktop';
 import { SidePanelPathUrlSyncEffect } from '@/side-panel/routing/components/SidePanelPathUrlSyncEffect';
 import { useIsMobile } from 'twenty-ui/utilities';
@@ -64,12 +65,14 @@ export const MainAppLayoutWithSidePanel = () => {
     <StyledRow>
       <RouteContextStoreProvider />
       <SidePanelPathUrlSyncEffect />
-      <StyledMainColumn>
-        <StyledContent>
-          <Outlet />
-        </StyledContent>
-        <LogConsole />
-      </StyledMainColumn>
+      <SplitView>
+        <StyledMainColumn>
+          <StyledContent>
+            <Outlet />
+          </StyledContent>
+          <LogConsole />
+        </StyledMainColumn>
+      </SplitView>
       {isMobile ? <CommandMenuForMobile /> : <SidePanelForDesktop />}
     </StyledRow>
   );

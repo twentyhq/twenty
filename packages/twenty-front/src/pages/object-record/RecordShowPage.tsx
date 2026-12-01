@@ -7,7 +7,6 @@ import { NavigatePreservingSearchAndHash } from '@/app/routing/components/Naviga
 import { findCoreObjectShowPage } from '@/object-core/utils/findCoreObjectShowPage';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { RecordShowPageContent } from '@/object-record/record-show/components/RecordShowPageContent';
-import { SplitView } from '@/object-record/record-split-view/components/SplitView';
 import { SplitViewPaneContext } from '@/object-record/record-split-view/contexts/SplitViewPaneContext';
 import { useIsRecordOpenedInSplitView } from '@/object-record/record-split-view/hooks/useIsRecordOpenedInSplitView';
 import { getSplitViewPath } from '@/object-record/record-split-view/utils/getSplitViewPath';
@@ -71,25 +70,13 @@ export const RecordShowPage = () => {
 
   const CoreObjectShowPage = findCoreObjectShowPage(objectNameSingular);
 
-  const recordShowContent =
-    isDefined(CoreObjectShowPage) && isDefined(objectRecordId) ? (
-      <CoreObjectShowPage objectRecordId={objectRecordId} />
-    ) : (
-      <RecordShowPageContent
-        parameters={{ objectNameSingular, objectRecordId }}
-      />
-    );
-
-  if (
-    workspaceSurface.type === 'side-panel' ||
-    !isDefined(routeObjectMetadataItem)
-  ) {
-    return recordShowContent;
+  if (isDefined(CoreObjectShowPage) && isDefined(objectRecordId)) {
+    return <CoreObjectShowPage objectRecordId={objectRecordId} />;
   }
 
   return (
-    <SplitView objectMetadataItem={routeObjectMetadataItem}>
-      {recordShowContent}
-    </SplitView>
+    <RecordShowPageContent
+      parameters={{ objectNameSingular, objectRecordId }}
+    />
   );
 };

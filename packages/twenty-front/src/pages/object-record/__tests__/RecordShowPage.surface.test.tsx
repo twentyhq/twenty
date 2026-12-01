@@ -1,8 +1,6 @@
 import { WorkspaceSurfaceContext } from '@/ui/layout/contexts/WorkspaceSurfaceContext';
 import { RecordShowPage } from '~/pages/object-record/RecordShowPage';
 import { render, screen } from '@testing-library/react';
-import { type ReactElement } from 'react';
-import { MemoryRouter } from 'react-router-dom';
 
 let mockObjectMetadataItems = [{ nameSingular: 'person' }];
 let mockParameters = {
@@ -18,9 +16,6 @@ let mockRecordResource: {
   loading: false,
   error: undefined,
 };
-
-const renderInRouter = (element: ReactElement) =>
-  render(<MemoryRouter>{element}</MemoryRouter>);
 
 jest.mock('react-router-dom', () => ({
   ...jest.requireActual('react-router-dom'),
@@ -155,7 +150,7 @@ describe('RecordShowPage workspace surface composition', () => {
       objectRecordId: 'workspace-workflow-1',
     };
 
-    renderInRouter(<RecordShowPage />);
+    render(<RecordShowPage />);
 
     expect(screen.getByTestId('core-object-show-page')).toHaveTextContent(
       'workspace-workflow-1',
@@ -164,7 +159,7 @@ describe('RecordShowPage workspace surface composition', () => {
   });
 
   it('keeps the existing main-page chrome and canonical renderer', () => {
-    renderInRouter(<RecordShowPage />);
+    render(<RecordShowPage />);
 
     expect(screen.getByTestId('record-contexts')).toHaveAttribute(
       'data-component-instance-id',
@@ -179,7 +174,7 @@ describe('RecordShowPage workspace surface composition', () => {
   });
 
   it('uses the canonical renderer and header on a secondary surface', () => {
-    renderInRouter(
+    render(
       <WorkspaceSurfaceContext.Provider
         value={{
           type: 'side-panel',
@@ -207,7 +202,7 @@ describe('RecordShowPage workspace surface composition', () => {
   it('renders a panel-local fallback for a removed object', () => {
     mockObjectMetadataItems = [];
 
-    renderInRouter(
+    render(
       <WorkspaceSurfaceContext.Provider
         value={{
           type: 'side-panel',
@@ -239,7 +234,7 @@ describe('RecordShowPage workspace surface composition', () => {
   ])('contains a $label record resource in the panel', ({ resource }) => {
     mockRecordResource = resource;
 
-    renderInRouter(
+    render(
       <WorkspaceSurfaceContext.Provider
         value={{
           type: 'side-panel',
@@ -271,7 +266,7 @@ describe('RecordShowPage workspace surface composition', () => {
   ])('contains a $label record resource on the main page', ({ resource }) => {
     mockRecordResource = resource;
 
-    renderInRouter(<RecordShowPage />);
+    render(<RecordShowPage />);
 
     expect(screen.getByTestId('route-unavailable')).toBeInTheDocument();
     expect(screen.queryByTestId('record-renderer')).not.toBeInTheDocument();
@@ -280,7 +275,7 @@ describe('RecordShowPage workspace surface composition', () => {
   it('keeps the main page while its record is loading', () => {
     mockRecordResource = { record: undefined, loading: true, error: undefined };
 
-    renderInRouter(<RecordShowPage />);
+    render(<RecordShowPage />);
 
     expect(screen.getByTestId('record-renderer')).toBeInTheDocument();
     expect(screen.queryByTestId('route-unavailable')).not.toBeInTheDocument();

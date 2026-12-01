@@ -6,7 +6,7 @@ import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 import { useIsMobile } from 'twenty-ui/utilities';
 
 import { AppNavigatorContext } from '@/app/contexts/AppNavigatorContext';
-import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
+import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objectMetadataItemFamilySelector';
 import { SplitViewPaneNavigatorProvider } from '@/object-record/record-split-view/components/SplitViewPaneNavigatorProvider';
 import { SplitViewSecondPane } from '@/object-record/record-split-view/components/SplitViewSecondPane';
 import { RECORD_SPLIT_VIEW_LIST_PANE_WIDTH } from '@/object-record/record-split-view/constants/RecordSplitViewListPaneWidth';
@@ -16,22 +16,15 @@ import {
 } from '@/object-record/record-split-view/contexts/SplitViewPaneContext';
 import { splitViewHiddenPaneFamilyState } from '@/object-record/record-split-view/states/splitViewHiddenPaneFamilyState';
 import { type SplitViewPane } from '@/object-record/record-split-view/types/SplitViewPane';
-import { type SplitViewPaneLocation } from '@/object-record/record-split-view/types/SplitViewPaneLocation';
 import { type SplitViewPaneLocations } from '@/object-record/record-split-view/types/SplitViewPaneLocations';
 import { getSplitViewPaneLocations } from '@/object-record/record-split-view/utils/getSplitViewPaneLocations';
+import { getSplitViewPaneObjectName } from '@/object-record/record-split-view/utils/getSplitViewPaneObjectName';
+import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyState';
-
-const StyledSplitView = styled.div`
-  display: flex;
-  flex: 1;
-  min-height: 0;
-  min-width: 0;
-  overflow: hidden;
-`;
 
 const StyledPane = styled.div`
   display: flex;
-  flex: 1;
+  flex: 1 1 0;
   min-height: 0;
   min-width: 0;
 
@@ -42,38 +35,39 @@ const StyledPane = styled.div`
   &[data-is-hidden='true'] {
     display: none;
   }
+
+  @media print {
+    display: block;
+    min-height: auto;
+    min-width: auto;
+  }
 `;
 
 const getOtherPane = (pane: SplitViewPane): SplitViewPane =>
   pane === 'first' ? 'second' : 'first';
 
-const getPaneLocation = ({
-  pane,
-  paneLocations,
-}: {
-  pane: SplitViewPane;
-  paneLocations: SplitViewPaneLocations;
-}): SplitViewPaneLocation =>
-  pane === 'first'
-    ? paneLocations.firstPaneLocation
-    : paneLocations.secondPaneLocation;
-
 type SplitViewProps = {
-  objectMetadataItem: Pick<EnrichedObjectMetadataItem, 'id'>;
   children: ReactNode;
 };
 
-export const SplitView = ({ objectMetadataItem, children }: SplitViewProps) => {
+export const SplitView = ({ children }: SplitViewProps) => {
   const location = useLocation();
   const isMobile = useIsMobile();
   const appNavigator = useContext(AppNavigatorContext);
-  const parentSplitViewPane = useContext(SplitViewPaneContext);
-  const [hiddenPane, setHiddenPane] = useAtomFamilyState(
-    splitViewHiddenPaneFamilyState,
-    objectMetadataItem.id,
-  );
 
   const paneLocations = getSplitViewPaneLocations(location);
+  const firstPaneObjectName = isDefined(paneLocations)
+    ? getSplitViewPaneObjectName(paneLocations.firstPaneLocation.pathname)
+    : null;
+
+  const firstPaneObjectMetadataItem = useAtomFamilySelectorValue(
+    objectMetadataItemFamilySelector,
+    firstPaneObjectName ?? { objectName: '', objectNameType: 'plural' },
+  );
+  const [hiddenPane, setHiddenPane] = useAtomFamilyState(
+    splitViewHiddenPaneFamilyState,
+    firstPaneObjectMetadataItem?.id ?? '',
+  );
 
   const getPaneContextValue = (
     pane: SplitViewPane,
@@ -91,10 +85,10 @@ export const SplitView = ({ objectMetadataItem, children }: SplitViewProps) => {
       closePane: () => {
         assertIsDefinedOrThrow(appNavigator);
 
-        const otherPaneLocation = getPaneLocation({
-          pane: otherPane,
-          paneLocations: splitViewPaneLocations,
-        });
+        const otherPaneLocation =
+          otherPane === 'first'
+            ? splitViewPaneLocations.firstPaneLocation
+            : splitViewPaneLocations.secondPaneLocation;
 
         appNavigator.push(
           `${otherPaneLocation.pathname}${otherPaneLocation.search}${otherPaneLocation.hash}`,
@@ -120,7 +114,7 @@ export const SplitView = ({ objectMetadataItem, children }: SplitViewProps) => {
     );
 
   return (
-    <StyledSplitView>
+    <>
       <StyledPane
         data-is-hidden={
           isDefined(paneLocations) && (isMobile || hiddenPane === 'first')
@@ -135,7 +129,7 @@ export const SplitView = ({ objectMetadataItem, children }: SplitViewProps) => {
             value={
               isDefined(paneLocations)
                 ? getPaneContextValue('first', paneLocations)
-                : parentSplitViewPane
+                : null
             }
           >
             {children}
@@ -152,6 +146,6 @@ export const SplitView = ({ objectMetadataItem, children }: SplitViewProps) => {
           />
         </StyledPane>
       )}
-    </StyledSplitView>
+    </>
   );
 };
