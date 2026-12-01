@@ -4,6 +4,7 @@ import { type DynamicToolUIPart, type ToolUIPart } from 'ai';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 import { LightIconButton } from 'twenty-ui/components/input';
 import { IconTerminal } from 'twenty-ui/icon';
+import { useIcons } from 'twenty-ui/icon/provider';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThrow';
@@ -13,7 +14,7 @@ import { getThinkingStepLabel } from '@/ai-chat/thinking-steps/utils/getThinking
 import { getToolPartError } from '@/ai-chat/thinking-steps/utils/getToolPartError';
 import { getToolRecordOutput } from '@/ai-chat/thinking-steps/utils/getToolRecordOutput';
 import { useToolDisplayContext } from '@/ai/hooks/useToolDisplayContext';
-import { getToolIcon } from '@/ai/utils/getToolIcon';
+import { getToolDisplayIcon } from '@/ai/utils/getToolDisplayIcon';
 import { unwrapToolPartInput } from '@/ai/utils/tool-display/unwrapToolPartInput';
 import { useOpenAiChatToolCallInSidePanel } from '@/side-panel/hooks/useOpenAiChatToolCallInSidePanel';
 
@@ -31,8 +32,9 @@ export const ThinkingToolStepRow = ({
   const { toolName } = unwrapToolPartInput(part);
   const displayContext = useToolDisplayContext();
   const { openAiChatToolCallInSidePanel } = useOpenAiChatToolCallInSidePanel();
+  const { getIcon } = useIcons();
 
-  const ToolIcon = getToolIcon(toolName);
+  const ToolIcon = getToolDisplayIcon({ toolName, displayContext, getIcon });
   const displayMessage = getThinkingStepLabel({
     part,
     isActive,

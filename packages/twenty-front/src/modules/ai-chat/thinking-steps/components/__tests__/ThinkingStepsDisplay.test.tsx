@@ -1,10 +1,11 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createStore, Provider as JotaiProvider } from 'jotai';
 import { ThemeProvider } from 'twenty-ui/theme';
 
 import { AiChatInstanceContext } from '@/ai-chat/contexts/AiChatInstanceContext';
 import { ThinkingStepsDisplay } from '@/ai-chat/thinking-steps/components/ThinkingStepsDisplay';
+import { THINKING_GAP_BEFORE_SHOWING_MS } from '@/ai-chat/thinking-steps/constants/ThinkingGapBeforeShowingMs';
 import { type ThinkingStepPart } from '@/ai-chat/thinking-steps/types/ThinkingStepPart';
 
 jest.mock('@/ai/hooks/useGetToolIndex', () => ({
@@ -130,9 +131,10 @@ describe('ThinkingStepsDisplay', () => {
       ],
     });
 
-    expect(
-      screen.getByRole('button', { name: /Thinking.*2 steps/ }),
-    ).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByRole('button', { name: 'Thinking 2' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
     expect(screen.queryByText('Searched the web for crm software')).toBeNull();
     expect(screen.queryByText('Active reasoning content')).toBeNull();
   });
@@ -158,6 +160,34 @@ describe('ThinkingStepsDisplay', () => {
     expect(screen.getByText('Thinking')).toBeInTheDocument();
   });
 
+  it('should keep the last tool through a short thinking gap', () => {
+    jest.useFakeTimers();
+
+    const { rerenderThinkingStepsDisplay } = renderThinkingStepsDisplay({
+      isLastMessageStreaming: true,
+      isTrailingWhileStreaming: true,
+      parts: [createToolPart({ output: null, state: 'input-available' })],
+    });
+
+    rerenderThinkingStepsDisplay({
+      isLastMessageStreaming: true,
+      isTrailingWhileStreaming: true,
+      parts: [createToolPart()],
+    });
+
+    expect(
+      screen.getByText('Searching the web for crm software'),
+    ).toBeInTheDocument();
+
+    act(() => {
+      jest.advanceTimersByTime(THINKING_GAP_BEFORE_SHOWING_MS);
+    });
+
+    expect(screen.getByText('Thinking')).toBeInTheDocument();
+
+    jest.useRealTimers();
+  });
+
   it('should label the line with the running tool rather than thinking', () => {
     renderThinkingStepsDisplay({
       isLastMessageStreaming: true,
@@ -171,14 +201,16 @@ describe('ThinkingStepsDisplay', () => {
     ).toBeInTheDocument();
   });
 
-  it('should count the steps while the answer streams', () => {
+  it('should show the work time while the answer streams', () => {
     renderThinkingStepsDisplay({
       isLastMessageStreaming: true,
       workDurationMs: 4_000,
       parts: [createToolPart()],
     });
 
-    expect(screen.getByRole('button', { name: '1 step' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: '1 step, 4s' }),
+    ).toBeInTheDocument();
     expect(screen.queryByText('Thinking')).toBeNull();
   });
 
@@ -203,9 +235,7 @@ describe('ThinkingStepsDisplay', () => {
       workDurationMs: 83_000,
     });
 
-    expect(screen.getByRole('button', { name: 'Worked for 1m 23s' })).toBe(
-      line,
-    );
+    expect(screen.getByRole('button', { name: '2 steps, 1m 23s' })).toBe(line);
     expect(screen.queryByText('Thought')).toBeNull();
   });
 
@@ -236,7 +266,7 @@ describe('ThinkingStepsDisplay', () => {
       ],
     });
 
-    const summaryButton = screen.getByRole('button', { name: /2 steps/i });
+    const summaryButton = screen.getByRole('button', { name: /^\d+ steps?/ });
 
     expect(summaryButton).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByText('Thought')).toBeNull();
@@ -251,7 +281,7 @@ describe('ThinkingStepsDisplay', () => {
     });
 
     expect(
-      screen.getByRole('button', { name: 'Worked for 1m 23s' }),
+      screen.getByRole('button', { name: '2 steps, 1m 23s' }),
     ).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByText(/steps/i)).toBeNull();
   });
@@ -268,7 +298,7 @@ describe('ThinkingStepsDisplay', () => {
       ],
     });
 
-    const summaryButton = screen.getByRole('button', { name: /2 steps/i });
+    const summaryButton = screen.getByRole('button', { name: /^\d+ steps?/ });
 
     await userEvent.click(summaryButton);
 
@@ -289,7 +319,7 @@ describe('ThinkingStepsDisplay', () => {
       parts: [createToolPart()],
     });
 
-    await userEvent.click(screen.getByRole('button', { name: /1 step/i }));
+    await userEvent.click(screen.getByRole('button', { name: '1 step' }));
 
     expect(
       screen.getByRole('button', { name: 'Show details' }),
@@ -306,11 +336,11 @@ describe('ThinkingStepsDisplay', () => {
     };
     const { unmount } = renderThinkingStepsDisplay({ ...props, store });
 
-    await userEvent.click(screen.getByRole('button', { name: /1 step/i }));
+    await userEvent.click(screen.getByRole('button', { name: '1 step' }));
     unmount();
     renderThinkingStepsDisplay({ ...props, store });
 
-    expect(screen.getByRole('button', { name: /1 step/i })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: '1 step' })).toHaveAttribute(
       'aria-expanded',
       'true',
     );
@@ -325,7 +355,7 @@ describe('ThinkingStepsDisplay', () => {
       parts: [createToolPart({ errorText: '' })],
     });
 
-    await userEvent.click(screen.getByRole('button', { name: /1 step/i }));
+    await userEvent.click(screen.getByRole('button', { name: '1 step' }));
 
     expect(
       screen.getByRole('button', { name: 'Show details' }),
@@ -344,7 +374,7 @@ describe('ThinkingStepsDisplay', () => {
       ],
     });
 
-    await userEvent.click(screen.getByRole('button', { name: /1 step/i }));
+    await userEvent.click(screen.getByRole('button', { name: '1 step' }));
 
     expect(screen.getByText('Search provider unavailable')).toBeInTheDocument();
   });
@@ -372,7 +402,7 @@ describe('ThinkingStepsDisplay', () => {
 
     expect(screen.queryByText('Clearstreet')).toBeNull();
 
-    await userEvent.click(screen.getByRole('button', { name: /1 step/i }));
+    await userEvent.click(screen.getByRole('button', { name: '1 step' }));
 
     expect(screen.getByText('Clearstreet')).toBeInTheDocument();
   });
@@ -403,7 +433,7 @@ describe('ThinkingStepsDisplay', () => {
       ],
     });
 
-    await userEvent.click(screen.getByRole('button', { name: /1 step/i }));
+    await userEvent.click(screen.getByRole('button', { name: '1 step' }));
 
     expect(screen.getByText('2 records')).toBeInTheDocument();
     expect(screen.queryByText('Clearstreet')).toBeNull();

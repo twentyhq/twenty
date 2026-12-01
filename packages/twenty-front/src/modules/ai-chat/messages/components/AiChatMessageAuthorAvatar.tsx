@@ -7,14 +7,16 @@ import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 
 type AiChatMessageAuthorAvatarProps = {
   author: AiChatMessageAuthor;
+  isAnimated?: boolean;
 };
 
 export const AiChatMessageAuthorAvatar = ({
   author,
+  isAnimated,
 }: AiChatMessageAuthorAvatarProps) => {
   switch (author.type) {
     case 'builtInAssistant':
-      return <AiChatAssistantAvatar />;
+      return <AiChatAssistantAvatar isAnimated={isAnimated} />;
     case 'application':
       return <AppChip applicationId={author.applicationId} chipOnly rounded />;
     case 'agent':

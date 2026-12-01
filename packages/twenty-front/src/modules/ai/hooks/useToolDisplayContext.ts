@@ -28,6 +28,7 @@ export const useToolDisplayContext = (): ToolDisplayContext => {
           {
             category: entry.category as ToolCategory,
             objectName: entry.objectName,
+            icon: entry.icon,
           },
         ]),
       ),

@@ -5,6 +5,7 @@ import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/Enriche
 type ToolIndexInfo = {
   category: ToolCategory;
   objectName?: string | null;
+  icon?: string | null;
 };
 
 export type ToolDisplayContext = {

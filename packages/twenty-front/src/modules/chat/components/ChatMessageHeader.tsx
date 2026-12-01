@@ -32,12 +32,14 @@ type ChatMessageHeaderProps = {
   avatar: ReactNode;
   name: string;
   createdAt?: Date | string;
+  status?: ReactNode;
 };
 
 export const ChatMessageHeader = ({
   avatar,
   name,
   createdAt,
+  status,
 }: ChatMessageHeaderProps) => {
   return (
     <StyledHeader>
@@ -52,6 +54,7 @@ export const ChatMessageHeader = ({
         >
           {name}
         </Text>
+        {status}
         {isDefined(createdAt) && (
           <StyledTime>
             <ChatMessageTime date={createdAt} />

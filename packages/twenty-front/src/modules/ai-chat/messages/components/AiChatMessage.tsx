@@ -18,6 +18,7 @@ import { ChatMessageDaySeparator } from '@/chat/components/ChatMessageDaySeparat
 import { AiChatMessageAuthorHeader } from '@/ai-chat/messages/components/AiChatMessageAuthorHeader';
 import { AiChatToolsOnlyTurn } from '@/ai-chat/messages/components/AiChatToolsOnlyTurn';
 import { useHasAiChatMessageFinishedStreamingInView } from '@/ai-chat/messages/hooks/useHasAiChatMessageFinishedStreamingInView';
+import { useAiChatMessageStreamEndedAt } from '@/ai-chat/messages/hooks/useAiChatMessageStreamEndedAt';
 import { isToolsOnlyAiChatMessage } from '@/ai-chat/messages/utils/isToolsOnlyAiChatMessage';
 import { AiChatMessageReplyQuote } from '@/ai-chat/messages/components/AiChatMessageReplyQuote';
 import { AiChatMessagePartsRenderer } from '@/ai-chat/messages/components/AiChatMessagePartsRenderer';
@@ -48,6 +49,7 @@ import { getAiChatSenderLabel } from '@/ai-chat/utils/getAiChatSenderLabel';
 import { isSilentAiChatMessage } from '@/ai-chat/messages/utils/isSilentAiChatMessage';
 import { getAiChatMessageWorkDurationMs } from '@/ai-chat/messages/utils/getAiChatMessageWorkDurationMs';
 import { type AiChatError } from '@/ai-chat/types/AiChatError';
+import { type RenderAiChatAuthorHeader } from '@/ai-chat/thinking-steps/types/RenderAiChatAuthorHeader';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 import { isExtendedFileUIPart } from 'twenty-shared/ai';
@@ -185,6 +187,10 @@ export const AiChatMessage = ({
       isStreaming: isLastMessageStreaming,
     },
   );
+  const streamEndedAt = useAiChatMessageStreamEndedAt({
+    messageId,
+    isStreaming: isLastMessageStreaming,
+  });
 
   if (
     !isDefined(aiChatMessage) ||
@@ -271,9 +277,25 @@ export const AiChatMessage = ({
     isDefined(error) && aiChatMessage.role === AGENT_MESSAGE_ROLE.ASSISTANT;
   const isToolsOnlyTurn =
     isAiChatInboxEnabled &&
+    !hasHeader &&
     !isLastMessageStreaming &&
     !shouldShowError &&
     isToolsOnlyAiChatMessage(aiChatMessage);
+  const isHeaderRenderedWithParts = hasHeader && !isUser;
+
+  const renderAuthorHeader: RenderAiChatAuthorHeader = ({
+    isWorking,
+    status,
+  }) => (
+    <AiChatMessageAuthorHeader
+      messageId={messageId}
+      role={aiChatMessage.role}
+      metadata={aiChatMessage.metadata}
+      createdAt={isWorking || hasTimeInBubble ? undefined : createdAt}
+      status={status}
+      isAvatarAnimated={isWorking ? true : undefined}
+    />
+  );
 
   const messageText = getAiChatMessageText(aiChatMessage);
   const messageQuote =
@@ -298,7 +320,11 @@ export const AiChatMessage = ({
       workDurationMs={getAiChatMessageWorkDurationMs({
         metadata: aiChatMessage.metadata,
         isStreaming: isLastMessageStreaming,
+        streamEndedAt,
       })}
+      renderAuthorHeader={
+        isHeaderRenderedWithParts ? renderAuthorHeader : undefined
+      }
     />
   );
 
@@ -334,14 +360,10 @@ export const AiChatMessage = ({
         tabIndex={hasFloatingActions && isTouchDevice ? -1 : undefined}
         data-agent-chat-message-id={messageId}
       >
-        {hasHeader && !isToolsOnlyTurn && (
-          <AiChatMessageAuthorHeader
-            messageId={messageId}
-            role={aiChatMessage.role}
-            metadata={aiChatMessage.metadata}
-            createdAt={hasTimeInBubble ? undefined : createdAt}
-          />
-        )}
+        {hasHeader &&
+          !isToolsOnlyTurn &&
+          !isHeaderRenderedWithParts &&
+          renderAuthorHeader({ isWorking: false })}
         {!isAiChatInboxEnabled && isUser && isDefined(senderId) && (
           <StyledSender>
             {getAiChatSenderLabel({

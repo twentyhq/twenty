@@ -215,3 +215,127 @@ export const ToolWithSeveralRecords: Story = {
     expect(canvas.queryByText('Microsoft')).toBeNull();
   },
 };
+
+const MULTI_TOOL_PARTS = [
+  {
+    type: 'dynamic-tool' as const,
+    toolName: 'find_many_companies',
+    toolCallId: 'find-companies-call',
+    state: 'output-available' as const,
+    input: {},
+    output: { message: 'Found 3 company records' },
+  },
+  {
+    type: 'dynamic-tool' as const,
+    toolName: 'find_many_people',
+    toolCallId: 'find-people-call',
+    state: 'output-available' as const,
+    input: {},
+    output: { message: 'Found 5 person records' },
+  },
+  {
+    type: 'dynamic-tool' as const,
+    toolName: 'create_one_task',
+    toolCallId: 'create-task-call',
+    state: 'output-available' as const,
+    input: {},
+    output: { message: 'Record created successfully in task' },
+  },
+];
+
+const TOOL_INDEX_MOCKS = {
+  handlers: [
+    graphql.query('GetToolIndex', () =>
+      HttpResponse.json({
+        data: {
+          getToolIndex: [
+            {
+              __typename: 'ToolIndexEntry',
+              name: 'find_many_companies',
+              label: 'Find companies',
+              description: '',
+              category: 'DATABASE_CRUD',
+              objectName: 'company',
+              icon: 'IconBuildingSkyscraper',
+              widgetName: null,
+              frontComponentId: null,
+            },
+            {
+              __typename: 'ToolIndexEntry',
+              name: 'find_many_people',
+              label: 'Find people',
+              description: '',
+              category: 'DATABASE_CRUD',
+              objectName: 'person',
+              icon: 'IconUser',
+              widgetName: null,
+              frontComponentId: null,
+            },
+            {
+              __typename: 'ToolIndexEntry',
+              name: 'create_one_task',
+              label: 'Create task',
+              description: '',
+              category: 'DATABASE_CRUD',
+              objectName: 'task',
+              icon: 'IconCheckbox',
+              widgetName: null,
+              frontComponentId: null,
+            },
+            {
+              __typename: 'ToolIndexEntry',
+              name: 'draft_email',
+              label: 'Draft email',
+              description: '',
+              category: 'ACTION',
+              objectName: null,
+              icon: 'IconPlayerPlay',
+              widgetName: null,
+              frontComponentId: null,
+            },
+          ],
+        },
+      }),
+    ),
+    ...graphqlMocks.handlers,
+  ],
+};
+
+export const WhileUsingTools: Story = {
+  decorators: RECORD_TOOL_DECORATORS,
+  parameters: { msw: TOOL_INDEX_MOCKS },
+  args: {
+    isLastMessageStreaming: true,
+    parts: [
+      ...MULTI_TOOL_PARTS,
+      {
+        type: 'dynamic-tool',
+        toolName: 'draft_email',
+        toolCallId: 'draft-email-call',
+        state: 'input-available',
+        input: {},
+      },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    expect(
+      await canvas.findByRole('button', { name: /Drafting email/ }),
+    ).toBeVisible();
+  },
+};
+
+export const FinishedWithTools: Story = {
+  decorators: RECORD_TOOL_DECORATORS,
+  parameters: { msw: TOOL_INDEX_MOCKS },
+  args: {
+    workDurationMs: 12_000,
+    parts: MULTI_TOOL_PARTS,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    expect(
+      await canvas.findByRole('button', { name: '3 steps, 12s' }),
+    ).toBeVisible();
+  },
+};
