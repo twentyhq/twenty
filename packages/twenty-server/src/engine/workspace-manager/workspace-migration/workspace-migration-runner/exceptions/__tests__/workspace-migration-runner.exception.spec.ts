@@ -2,6 +2,7 @@ import { FieldMetadataType } from 'twenty-shared/types';
 
 import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
 import { getFlatIndexMetadataMock } from 'src/engine/metadata-modules/flat-index-metadata/__mocks__/get-flat-index-metadata.mock';
+import { type MetadataUniversalFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/metadata-universal-flat-entity.type';
 import { type AllUniversalWorkspaceMigrationAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration-action-common.type';
 import {
   WorkspaceMigrationRunnerException,
@@ -36,6 +37,9 @@ describe('WorkspaceMigrationRunnerException', () => {
       type: 'delete',
       metadataName: 'pageLayout',
       universalIdentifier: 'uid-page-layout',
+      flatEntity: {
+        universalIdentifier: 'uid-page-layout',
+      } as MetadataUniversalFlatEntity<'pageLayout'>,
     };
 
     const exception = new WorkspaceMigrationRunnerException({

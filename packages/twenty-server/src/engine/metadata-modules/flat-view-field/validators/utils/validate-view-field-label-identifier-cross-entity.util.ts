@@ -2,10 +2,6 @@ import { msg, t } from '@lingui/core/macro';
 import { ViewType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-import {
-  FlatEntityMapsException,
-  FlatEntityMapsExceptionCode,
-} from 'src/engine/metadata-modules/flat-entity/exceptions/flat-entity-maps.exception';
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
 import { ViewExceptionCode } from 'src/engine/metadata-modules/view/exceptions/view.exception';
 import { type OrchestratorFailureReport } from 'src/engine/workspace-manager/workspace-migration/types/workspace-migration-orchestrator.type';
@@ -35,14 +31,6 @@ export const validateViewFieldLabelIdentifierCrossEntity = ({
 
   for (const deleteAction of deletedViewFieldActions) {
     const deletedViewField = deleteAction.flatEntity;
-
-    if (!isDefined(deletedViewField)) {
-      throw new FlatEntityMapsException(
-        `View field delete action is missing its flat entity (universalIdentifier: ${deleteAction.universalIdentifier}), should never occur`,
-        FlatEntityMapsExceptionCode.INTERNAL_SERVER_ERROR,
-      );
-    }
-
     const { viewUniversalIdentifier, fieldMetadataUniversalIdentifier } =
       deletedViewField;
 
