@@ -31,10 +31,10 @@ describe('getAgentChatPreviewPlainText', () => {
     expect(
       getAgentChatPreviewPlainText({
         markdown:
-          'Call [[record:company:20202020-a305-41e7-8c72-ba44072a4c58:Foo *Bar* [EU]]]',
+          'Call [[record:company:20202020-a305-41e7-8c72-ba44072a4c58:Foo *Bar* [EU]]] at [[record:company:20202020-0000-4000-8000-000000000002:https://acme.com]]',
         assistantDisplayName: 'Scout',
       }),
-    ).toBe('Call Foo *Bar* [EU]');
+    ).toBe('Call Foo *Bar* [EU] at https://acme.com');
   });
 
   it('drops a reference cut short at the end of the text', () => {
