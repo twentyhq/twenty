@@ -188,6 +188,23 @@ describe('ThinkingStepsDisplay', () => {
     jest.useRealTimers();
   });
 
+  it('should keep thinking while a wrapped tool call is still being written', () => {
+    renderThinkingStepsDisplay({
+      isLastMessageStreaming: true,
+      parts: [
+        createToolPart({
+          type: 'tool-execute_tool',
+          input: {},
+          output: null,
+          state: 'input-streaming',
+        }),
+      ],
+    });
+
+    expect(screen.getByText('Thinking')).toBeInTheDocument();
+    expect(screen.queryByText(/execute_tool/)).toBeNull();
+  });
+
   it('should label the line with the running tool rather than thinking', () => {
     renderThinkingStepsDisplay({
       isLastMessageStreaming: true,

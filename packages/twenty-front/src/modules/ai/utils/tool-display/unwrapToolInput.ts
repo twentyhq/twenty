@@ -1,6 +1,7 @@
 import { GENERIC_RECORD_TOOL_OPERATION_BY_NAME } from 'twenty-shared/ai';
 import { z } from 'zod';
 
+import { EXECUTE_TOOL_NAME } from '@/ai/constants/ExecuteToolName';
 import { type ToolInput } from '@/ai/types/ToolInput';
 import { isGenericRecordToolName } from '@/ai/utils/tool-display/isGenericRecordToolName';
 
@@ -23,27 +24,29 @@ export const unwrapToolInput = ({
   toolInput: ToolInput;
   toolName: string;
 } => {
-  if (isGenericRecordToolName(toolName)) {
+  const normalizedToolName = toolName.replace(/^functions\./, '');
+
+  if (isGenericRecordToolName(normalizedToolName)) {
     const parsed = GenericRecordToolInputSchema.safeParse(input);
 
     if (!parsed.success) {
-      return { toolInput: input, toolName };
+      return { toolInput: input, toolName: normalizedToolName };
     }
 
     return {
       toolInput: input,
-      toolName: `${GENERIC_RECORD_TOOL_OPERATION_BY_NAME[toolName]}_${parsed.data.objectName}`,
+      toolName: `${GENERIC_RECORD_TOOL_OPERATION_BY_NAME[normalizedToolName]}_${parsed.data.objectName}`,
     };
   }
 
-  if (toolName !== 'execute_tool') {
-    return { toolInput: input, toolName };
+  if (normalizedToolName !== EXECUTE_TOOL_NAME) {
+    return { toolInput: input, toolName: normalizedToolName };
   }
 
   const parsed = ExecuteToolSchema.safeParse(input);
 
   if (!parsed.success) {
-    return { toolInput: input, toolName };
+    return { toolInput: input, toolName: normalizedToolName };
   }
 
   return {

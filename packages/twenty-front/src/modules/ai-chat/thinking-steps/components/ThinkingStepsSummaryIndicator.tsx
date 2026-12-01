@@ -27,14 +27,24 @@ const StyledShimmeringLabel = styled(ShimmeringText)`
   white-space: nowrap;
 `;
 
+const StyledLabel = styled.span`
+  font-size: ${themeCssVariables.font.size.md};
+  line-height: inherit;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+`;
+
 type ThinkingStepsSummaryIndicatorProps = {
   labelKey: string;
   label: string;
+  isShimmering?: boolean;
 };
 
 export const ThinkingStepsSummaryIndicator = ({
   labelKey,
   label,
+  isShimmering = true,
 }: ThinkingStepsSummaryIndicatorProps) => {
   const theme = useTheme();
   const shouldReduceMotion = useReducedMotion();
@@ -52,7 +62,11 @@ export const ThinkingStepsSummaryIndicator = ({
             ease: EASE_OUT,
           }}
         >
-          <StyledShimmeringLabel>{label}</StyledShimmeringLabel>
+          {isShimmering ? (
+            <StyledShimmeringLabel>{label}</StyledShimmeringLabel>
+          ) : (
+            <StyledLabel>{label}</StyledLabel>
+          )}
         </StyledLabelFace>
       </AnimatePresence>
     </StyledLabelWindow>

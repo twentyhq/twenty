@@ -17,7 +17,9 @@ import { type RenderAiChatAuthorHeader } from '@/ai-chat/thinking-steps/types/Re
 import { type ThinkingStepPart } from '@/ai-chat/thinking-steps/types/ThinkingStepPart';
 import { getThinkingStepLabel } from '@/ai-chat/thinking-steps/utils/getThinkingStepLabel';
 import { isThinkingStepPartActive } from '@/ai-chat/thinking-steps/utils/isThinkingStepPartActive';
+import { EXECUTE_TOOL_NAME } from '@/ai/constants/ExecuteToolName';
 import { useToolDisplayContext } from '@/ai/hooks/useToolDisplayContext';
+import { unwrapToolPartInput } from '@/ai/utils/tool-display/unwrapToolPartInput';
 import { useAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyState';
 import { formatRoundedDuration } from '~/utils/format/formatRoundedDuration';
 
@@ -171,14 +173,20 @@ export const ThinkingStepsDisplay = ({
     (isDefined(activePart) || isTrailingWhileStreaming);
   const [wasWorkingOnMount] = useState(isWorking);
 
+  const labelledActivePart =
+    isDefined(activePart) &&
+    activePart.type !== 'reasoning' &&
+    unwrapToolPartInput(activePart).toolName === EXECUTE_TOOL_NAME
+      ? undefined
+      : activePart;
   const activeToolPart = useLingeringActiveToolPart({
     activeToolPart:
-      isDefined(activePart) && activePart.type !== 'reasoning'
-        ? activePart
+      isDefined(labelledActivePart) && labelledActivePart.type !== 'reasoning'
+        ? labelledActivePart
         : undefined,
     isWorking,
   });
-  const workingLabelPart = activeToolPart ?? activePart;
+  const workingLabelPart = activeToolPart ?? labelledActivePart;
   const workingLabel = isDefined(workingLabelPart)
     ? getThinkingStepLabel({
         part: workingLabelPart,
@@ -225,22 +233,32 @@ export const ThinkingStepsDisplay = ({
         <Collapsible.Trigger
           render={
             <StyledSummaryButton
-              data-is-entering={wasWorkingOnMount && !isWorking}
+              data-is-entering={
+                hasAuthorHeader && wasWorkingOnMount ? true : undefined
+              }
               data-is-under-header={hasAuthorHeader || undefined}
             />
           }
         >
-          {isWorking ? (
-            workingIndicator
+          {hasAuthorHeader ? (
+            <Text render={<span />} size="md" weight="regular">
+              {summaryLabel}
+            </Text>
           ) : (
-            <>
-              <Text render={<span />} size="md" weight="regular">
-                {summaryLabel}
-              </Text>
-              <StyledChevronContainer>
-                <IconChevronRight size={theme.icon.size.sm} />
-              </StyledChevronContainer>
-            </>
+            <ThinkingStepsSummaryIndicator
+              labelKey={
+                isWorking
+                  ? (activeToolPart?.toolCallId ?? 'thinking')
+                  : 'summary'
+              }
+              label={isWorking ? workingLabel : summaryLabel}
+              isShimmering={isWorking}
+            />
+          )}
+          {!isWorking && (
+            <StyledChevronContainer>
+              <IconChevronRight size={theme.icon.size.sm} />
+            </StyledChevronContainer>
           )}
         </Collapsible.Trigger>
       )}

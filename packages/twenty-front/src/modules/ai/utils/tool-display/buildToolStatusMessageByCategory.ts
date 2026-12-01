@@ -1,4 +1,5 @@
 import { i18n } from '@lingui/core';
+import { t } from '@lingui/core/macro';
 import { ToolCategory } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -40,7 +41,15 @@ export const buildToolStatusMessageByCategory = ({
     });
   }
 
-  const label = displayContext.labelByName.get(toolName) ?? toolName;
+  const label = displayContext.labelByName.get(toolName);
+
+  if (!isDefined(label)) {
+    return pickStatusLabel({
+      isFinished,
+      loadingLabel: t`Using a tool`,
+      completedLabel: t`Used a tool`,
+    });
+  }
 
   return buildGenericToolStatusMessage({ label, isFinished });
 };
