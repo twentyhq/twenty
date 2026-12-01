@@ -8,6 +8,27 @@ import { recordPageLayoutByObjectMetadataIdFamilySelector } from '@/page-layout/
 
 const DASHBOARD_NAME_SINGULAR = StandardObjectNameSingular.Dashboard;
 
+const getRecordPageObjectName = (pathname: string) => {
+  const objectNameSingular = matchPath(AppPath.RecordShowPage, pathname)?.params
+    .objectNameSingular;
+
+  if (isDefined(objectNameSingular)) {
+    return {
+      objectName: objectNameSingular,
+      objectNameType: 'singular' as const,
+    };
+  }
+
+  const objectNamePlural = matchPath(AppPath.RecordSplitViewPage, pathname)
+    ?.params.objectNamePlural;
+
+  if (isDefined(objectNamePlural)) {
+    return { objectName: objectNamePlural, objectNameType: 'plural' as const };
+  }
+
+  return null;
+};
+
 export const getPageLayoutIdForLocation = ({
   location,
   store,
@@ -15,23 +36,17 @@ export const getPageLayoutIdForLocation = ({
   location: Location;
   store: ReturnType<typeof getDefaultStore>;
 }): string | null => {
-  const recordShowMatch = matchPath(AppPath.RecordShowPage, location.pathname);
+  const recordPageObjectName = getRecordPageObjectName(location.pathname);
 
-  if (isDefined(recordShowMatch?.params.objectNameSingular)) {
-    const objectNameSingular = recordShowMatch.params.objectNameSingular;
-
-    if (objectNameSingular === DASHBOARD_NAME_SINGULAR) {
-      return null;
-    }
-
+  if (isDefined(recordPageObjectName)) {
     const objectMetadataItem = store.get(
-      objectMetadataItemFamilySelector.selectorFamily({
-        objectName: objectNameSingular,
-        objectNameType: 'singular',
-      }),
+      objectMetadataItemFamilySelector.selectorFamily(recordPageObjectName),
     );
 
-    if (!isDefined(objectMetadataItem)) {
+    if (
+      !isDefined(objectMetadataItem) ||
+      objectMetadataItem.nameSingular === DASHBOARD_NAME_SINGULAR
+    ) {
       return null;
     }
 
