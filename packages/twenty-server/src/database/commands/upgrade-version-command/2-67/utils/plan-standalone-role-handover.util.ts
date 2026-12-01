@@ -40,7 +40,7 @@ export type StandaloneRoleHandoverFlatEntityMaps = Pick<
   | 'flatRoleTargetMaps'
 >;
 
-const getHandedOverRoleUniversalIdentifier = ({
+export const getHandedOverRoleUniversalIdentifier = ({
   originalRoleUniversalIdentifier,
   workspaceCustomApplicationUniversalIdentifier,
 }: {

@@ -16,6 +16,8 @@ import {
 } from 'test/integration/upgrade/utils/marketplace-application-role-test.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { type Manifest } from 'twenty-shared/application';
+import { SystemPermissionFlag } from 'twenty-shared/constants';
+import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { v4 as uuidv4 } from 'uuid';
 
 import { type HandOverMarketplaceApplicationStandaloneRolesCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-workspace-command-1796137516104-hand-over-marketplace-application-standalone-roles.command';
@@ -50,10 +52,22 @@ const MANIFEST: Manifest = buildBaseManifest({
         universalIdentifier: REQUESTED_ROLE_UNIVERSAL_IDENTIFIER,
         label: 'Role hand-over requested role',
       },
-      buildStandaloneRole(
-        STANDALONE_ROLE_UNIVERSAL_IDENTIFIER,
-        STANDALONE_ROLE_LABEL,
-      ),
+      {
+        ...buildStandaloneRole(
+          STANDALONE_ROLE_UNIVERSAL_IDENTIFIER,
+          STANDALONE_ROLE_LABEL,
+        ),
+        objectPermissions: [
+          {
+            objectUniversalIdentifier:
+              STANDARD_OBJECTS.company.universalIdentifier,
+            canReadObjectRecords: true,
+          },
+        ],
+        permissionFlagUniversalIdentifiers: [
+          SystemPermissionFlag.READ_PRIVATE_CHANNELS,
+        ],
+      },
       buildStandaloneRole(
         UNHELD_STANDALONE_ROLE_UNIVERSAL_IDENTIFIER,
         'Role hand-over unheld standalone role',
@@ -249,13 +263,16 @@ describe('2-67 workspace command - hand over marketplace application standalone 
       });
 
       const rowOwners = await query<{ applicationId: string }>(
-        `SELECT "applicationId" FROM core."rowLevelPermissionRule" WHERE "roleId" = $1
+        `SELECT "applicationId" FROM core."objectPermission" WHERE "roleId" = $1
+         UNION ALL SELECT "applicationId" FROM core."rolePermissionFlag" WHERE "roleId" = $1
+         UNION ALL SELECT "applicationId" FROM core."rowLevelPermissionRule" WHERE "roleId" = $1
          UNION ALL SELECT "applicationId" FROM core."rowLevelPermissionPredicateGroup" WHERE "roleId" = $1
          UNION ALL SELECT "applicationId" FROM core."rowLevelPermissionPredicate" WHERE "roleId" = $1
          UNION ALL SELECT "applicationId" FROM core."fieldPermission" WHERE "roleId" = $1`,
         [standaloneRoleId],
       );
 
+      expect(rowOwners).toHaveLength(6);
       expect(new Set(rowOwners.map((row) => row.applicationId))).toEqual(
         new Set([workspaceCustomApplicationId]),
       );
@@ -315,6 +332,22 @@ describe('2-67 workspace command - hand over marketplace application standalone 
       expect((await findRole(standaloneRoleId)).applicationId).toBe(
         workspaceCustomApplicationId,
       );
+    });
+
+    it('changes nothing when run again after the application declared the roles again', async () => {
+      const rolesBefore = await query(
+        `SELECT * FROM core."role" WHERE "workspaceId" = $1 ORDER BY id`,
+        [WORKSPACE_ID],
+      );
+
+      await runCommand();
+
+      expect(
+        await query(
+          `SELECT * FROM core."role" WHERE "workspaceId" = $1 ORDER BY id`,
+          [WORKSPACE_ID],
+        ),
+      ).toEqual(rolesBefore);
     });
   });
 });

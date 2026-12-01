@@ -9,6 +9,7 @@ import { WorkspaceIteratorService } from 'src/database/commands/command-runners/
 import { type RunOnWorkspaceArgs } from 'src/database/commands/command-runners/workspace.command-runner';
 import { findMarketplaceFlatApplications } from 'src/database/commands/upgrade-version-command/2-66/utils/find-marketplace-flat-applications.util';
 import {
+  getHandedOverRoleUniversalIdentifier,
   planStandaloneRoleHandover,
   type StandaloneRoleHandover,
 } from 'src/database/commands/upgrade-version-command/2-67/utils/plan-standalone-role-handover.util';
@@ -104,12 +105,24 @@ export class HandOverMarketplaceApplicationStandaloneRolesCommand extends Provis
     const handovers: StandaloneRoleHandover[] = [];
 
     for (const flatApplication of marketplaceFlatApplications) {
-      const { standaloneFlatRoles } = selectMarketplaceApplicationRoles({
+      // A role the app declared again after an earlier hand-over stays with it, as its copy already exists
+      const standaloneFlatRoles = selectMarketplaceApplicationRoles({
         flatApplication,
         flatRoleMaps,
         flatRoleTargetMaps,
         flatAgentMaps,
-      });
+      }).standaloneFlatRoles.filter(
+        (flatRole) =>
+          !isDefined(
+            flatRoleMaps.byUniversalIdentifier[
+              getHandedOverRoleUniversalIdentifier({
+                originalRoleUniversalIdentifier: flatRole.universalIdentifier,
+                workspaceCustomApplicationUniversalIdentifier:
+                  workspaceCustomFlatApplication.universalIdentifier,
+              })
+            ],
+          ),
+      );
 
       if (standaloneFlatRoles.length === 0) {
         continue;
@@ -146,18 +159,19 @@ export class HandOverMarketplaceApplicationStandaloneRolesCommand extends Provis
     await this.coreDataSource.transaction(async (entityManager) => {
       for (const { flatRole, label, rows } of handovers) {
         await entityManager.query(
-          `UPDATE core."role" SET label = $1 WHERE id = $2 AND "workspaceId" = $3`,
-          [label, flatRole.id, workspaceId],
+          `UPDATE core."role" SET label = $1 WHERE id = $2 AND "workspaceId" = $3 AND "applicationId" = $4`,
+          [label, flatRole.id, workspaceId, flatRole.applicationId],
         );
 
         for (const { tableName, id, universalIdentifier } of rows) {
           await entityManager.query(
-            `UPDATE core."${tableName}" SET "applicationId" = $1, "universalIdentifier" = $2 WHERE id = $3 AND "workspaceId" = $4`,
+            `UPDATE core."${tableName}" SET "applicationId" = $1, "universalIdentifier" = $2 WHERE id = $3 AND "workspaceId" = $4 AND "applicationId" = $5`,
             [
               workspaceCustomFlatApplication.id,
               universalIdentifier,
               id,
               workspaceId,
+              flatRole.applicationId,
             ],
           );
         }
