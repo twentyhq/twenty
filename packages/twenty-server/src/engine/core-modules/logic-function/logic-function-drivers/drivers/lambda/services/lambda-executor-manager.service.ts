@@ -113,9 +113,9 @@ export class LambdaExecutorManagerService {
   }
 
   async buildExecutor(context: ExecutorBuildContext): Promise<void> {
-    const { canSkip } = await this.checkBuildStatus(context);
+    const { isUpToDate } = await this.getExecutorState(context);
 
-    if (canSkip) {
+    if (isUpToDate) {
       return;
     }
 
@@ -130,10 +130,10 @@ export class LambdaExecutorManagerService {
           // see it. Without this, every queued waiter rebuilds again.
           const refreshedContext = await this.refreshBuildContext(context);
 
-          const { canSkip: canSkipAfterLock, lambdaExecutor } =
-            await this.checkBuildStatus(refreshedContext);
+          const { isUpToDate: isUpToDateAfterLock, lambdaExecutor } =
+            await this.getExecutorState(refreshedContext);
 
-          if (canSkipAfterLock) {
+          if (isUpToDateAfterLock) {
             return;
           }
 
@@ -160,7 +160,7 @@ export class LambdaExecutorManagerService {
 
       // Lock wait budget exhausted. If concurrent builds left the executor in
       // a usable state, proceed with the invocation instead of failing it.
-      const { canSkip: isExecutorUsable } = await this.checkBuildStatus(
+      const { isUpToDate: isExecutorUsable } = await this.getExecutorState(
         await this.refreshBuildContext(context),
       );
 
@@ -324,8 +324,8 @@ export class LambdaExecutorManagerService {
     );
   }
 
-  private async checkBuildStatus(context: ExecutorBuildContext): Promise<{
-    canSkip: boolean;
+  private async getExecutorState(context: ExecutorBuildContext): Promise<{
+    isUpToDate: boolean;
     lambdaExecutor: GetFunctionCommandOutput | undefined;
   }> {
     const { flatApplication, flatLogicFunction } = context;
@@ -335,7 +335,7 @@ export class LambdaExecutorManagerService {
     const isOnCurrentRuntime =
       lambdaExecutor?.Configuration?.Runtime === LOGIC_FUNCTION_RUNTIME;
 
-    const canSkip =
+    const isUpToDate =
       isDefined(lambdaExecutor) &&
       isActive &&
       isOnCurrentRuntime &&
@@ -346,7 +346,7 @@ export class LambdaExecutorManagerService {
         flatApplication,
       }));
 
-    return { canSkip, lambdaExecutor };
+    return { isUpToDate, lambdaExecutor };
   }
 
   private async ensureExecutor({
