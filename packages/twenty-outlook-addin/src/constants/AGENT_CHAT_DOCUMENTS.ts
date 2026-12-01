@@ -35,3 +35,11 @@ export const FIND_PEOPLE_BY_EMAIL_QUERY = doNotTranslate(
 export const FIND_COMPANIES_BY_DOMAIN_QUERY = doNotTranslate(
   'query OutlookAddinFindCompanies($filter: CompanyFilterInput) { companies(filter: $filter, first: 20) { edges { node { id name domainName { primaryLinkUrl } } } } }',
 );
+
+export const CURRENT_WORKSPACE_MEMBER_QUERY = doNotTranslate(
+  'query OutlookAddinCurrentWorkspaceMember { currentUser { workspaceMember { id } } }',
+);
+
+export const UPDATE_INBOX_THREAD_STATE_MUTATION = doNotTranslate(
+  'mutation OutlookAddinUpdateInboxThreadState($threadIds: [UUID!]!, $action: AgentChatInboxAction!, $snoozedUntil: DateTime) { updateAgentChatThreadInboxState(threadIds: $threadIds, action: $action, snoozedUntil: $snoozedUntil) { id } }',
+);

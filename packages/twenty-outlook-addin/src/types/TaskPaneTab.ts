@@ -1,1 +1,1 @@
-export type TaskPaneTab = 'assistant' | 'contact' | 'search';
+export type TaskPaneTab = 'assistant' | 'contact' | 'inbox' | 'search';

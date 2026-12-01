@@ -1,3 +1,5 @@
+import { isDefined } from 'twenty-shared/utils';
+
 import { i18n } from '../shared/i18n';
 
 const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
@@ -9,14 +11,14 @@ const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
   ['minute', 60],
 ];
 
-export const formatAddedDate = ({
-  createdAt,
+export const formatRelativeTime = ({
+  timestamp,
   now = Date.now(),
 }: {
-  createdAt: string;
+  timestamp: string;
   now?: number;
 }): string | null => {
-  const elapsedSeconds = (now - new Date(createdAt).getTime()) / 1000;
+  const elapsedSeconds = (now - new Date(timestamp).getTime()) / 1000;
 
   if (!Number.isFinite(elapsedSeconds)) {
     return null;
@@ -27,9 +29,22 @@ export const formatAddedDate = ({
     ([, seconds]) => absoluteSeconds >= seconds,
   ) ?? ['minute', 60];
   const unitCount = Math.max(1, Math.floor(absoluteSeconds / unitSeconds));
-  const relativeDate = new Intl.RelativeTimeFormat(i18n.locale, {
+
+  return new Intl.RelativeTimeFormat(i18n.locale, {
     numeric: 'auto',
   }).format(elapsedSeconds < 0 ? unitCount : -unitCount, unit);
+};
 
-  return i18n._('Added {relativeDate}', { relativeDate });
+export const formatAddedDate = ({
+  createdAt,
+  now,
+}: {
+  createdAt: string;
+  now?: number;
+}): string | null => {
+  const relativeDate = formatRelativeTime({ timestamp: createdAt, now });
+
+  return isDefined(relativeDate)
+    ? i18n._('Added {relativeDate}', { relativeDate })
+    : null;
 };

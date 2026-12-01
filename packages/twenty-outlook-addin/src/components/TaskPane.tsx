@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { IconSearch, IconSparkles, IconUser } from 'twenty-ui/icon';
+import { IconInbox, IconSearch, IconSparkles, IconUser } from 'twenty-ui/icon';
 import { Tabs } from 'twenty-ui/primitives/navigation';
 
 import { useAgentChat } from '../hooks/useAgentChat';
@@ -8,6 +8,7 @@ import { type CurrentWorkspace } from '../types/CurrentWorkspace';
 import { type TaskPaneTab } from '../types/TaskPaneTab';
 import { AssistantTab } from './assistant/AssistantTab';
 import { ContactTab } from './contact/ContactTab';
+import { InboxTab } from './inbox/InboxTab';
 import { SearchTab } from './search/SearchTab';
 import { TaskPaneHeader } from './TaskPaneHeader';
 
@@ -19,6 +20,11 @@ type TaskPaneProps = {
 export const TaskPane = ({ workspace, onSignOut }: TaskPaneProps) => {
   const [tab, setTab] = useState<TaskPaneTab>('assistant');
   const chat = useAgentChat();
+
+  const openThread = (threadId: string) => {
+    setTab('assistant');
+    void chat.openThread(threadId);
+  };
 
   const askAssistant = (prompt: string) => {
     setTab('assistant');
@@ -40,6 +46,9 @@ export const TaskPane = ({ workspace, onSignOut }: TaskPaneProps) => {
           <Tabs.Tab value="contact" startIcon={<IconUser />}>
             {i18n._('Contact')}
           </Tabs.Tab>
+          <Tabs.Tab value="inbox" startIcon={<IconInbox />}>
+            {i18n._('Inbox')}
+          </Tabs.Tab>
           <Tabs.Tab value="search" startIcon={<IconSearch />}>
             {i18n._('Search')}
           </Tabs.Tab>
@@ -53,6 +62,13 @@ export const TaskPane = ({ workspace, onSignOut }: TaskPaneProps) => {
             frontendUrl={workspace.frontendUrl}
             isAssistantBusy={chat.status !== 'idle'}
             onAskAssistant={askAssistant}
+          />
+        </Tabs.Panel>
+        <Tabs.Panel value="inbox" className="task-pane-panel">
+          <InboxTab
+            frontendUrl={workspace.frontendUrl}
+            isAssistantBusy={chat.status !== 'idle'}
+            onOpenThread={openThread}
           />
         </Tabs.Panel>
         <Tabs.Panel value="search" className="task-pane-panel" keepMounted>

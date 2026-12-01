@@ -1,0 +1,10 @@
+import { AGENT_CHAT_THREAD_PRESET_FILTER } from 'twenty-shared/ai';
+
+import { type InboxFilter } from '../types/InboxFilter';
+
+export const INBOX_FILTERS: InboxFilter[] = [
+  AGENT_CHAT_THREAD_PRESET_FILTER.OPEN,
+  AGENT_CHAT_THREAD_PRESET_FILTER.NEEDS_INPUT,
+  AGENT_CHAT_THREAD_PRESET_FILTER.MENTIONS,
+  AGENT_CHAT_THREAD_PRESET_FILTER.ASSIGNED_TO_ME,
+];

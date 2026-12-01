@@ -329,17 +329,47 @@ export const useAgentChat = () => {
     liveStreamRef.current = null;
   }, []);
 
+  const resetChat = useCallback(
+    (threadId: string | null) => {
+      chatGenerationRef.current += 1;
+      closeConnections();
+      threadIdRef.current = threadId;
+      contextEmailIdRef.current = null;
+      setSavedMessages([]);
+      setPendingUserMessage(null);
+      setLiveMessage(null);
+      setErrorMessage(null);
+    },
+    [closeConnections],
+  );
+
+  const openThread = useCallback(
+    async (threadId: string) => {
+      resetChat(threadId);
+      setStatus('sending');
+
+      const chatGeneration = chatGenerationRef.current;
+
+      try {
+        await ensureSubscribedThread();
+        await refreshSavedMessages();
+      } catch (error) {
+        if (chatGeneration === chatGenerationRef.current) {
+          setErrorMessage(getErrorMessage(error));
+        }
+      }
+
+      if (chatGeneration === chatGenerationRef.current) {
+        setStatus('idle');
+      }
+    },
+    [ensureSubscribedThread, refreshSavedMessages, resetChat],
+  );
+
   const startNewChat = useCallback(() => {
-    chatGenerationRef.current += 1;
-    closeConnections();
-    threadIdRef.current = null;
-    contextEmailIdRef.current = null;
-    setSavedMessages([]);
-    setPendingUserMessage(null);
-    setLiveMessage(null);
+    resetChat(null);
     setStatus('idle');
-    setErrorMessage(null);
-  }, [closeConnections]);
+  }, [resetChat]);
 
   useEffect(() => closeConnections, [closeConnections]);
 
@@ -354,6 +384,7 @@ export const useAgentChat = () => {
     errorMessage,
     sendMessage,
     answerPendingToolCall,
+    openThread,
     startNewChat,
   };
 };
