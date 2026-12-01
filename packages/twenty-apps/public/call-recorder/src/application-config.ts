@@ -238,7 +238,7 @@ export default defineApplication({
         CALL_RECORDER_FOLLOW_UP_ACTIONS_ENABLED_APP_VARIABLE_UNIVERSAL_IDENTIFIER,
       label: 'Follow-up actions',
       description:
-        'Whether inbox recaps end on follow-up actions, such as emails and tasks, that an AI agent plans from the call for each member to approve. Set to false to avoid AI credit usage.',
+        'Whether inbox recaps end on follow-up actions, such as emails and tasks, that an AI agent plans from the call for each member to approve. Uses AI credits.',
       isSecret: false,
       type: FieldType.BOOLEAN,
       value: DEFAULT_CALL_RECORDER_FOLLOW_UP_ACTIONS_ENABLED,

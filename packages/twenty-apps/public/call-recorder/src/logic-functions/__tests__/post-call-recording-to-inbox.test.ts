@@ -284,6 +284,7 @@ describe('post-call-recording-to-inbox logic function', () => {
       updateCallRecording: { id: 'call-recording-1' },
     });
     runAgentMock.mockResolvedValue(buildPlannerResult([]));
+    vi.stubEnv('CALL_RECORDER_FOLLOW_UP_ACTIONS_ENABLED', 'true');
   });
 
   afterEach(() => {

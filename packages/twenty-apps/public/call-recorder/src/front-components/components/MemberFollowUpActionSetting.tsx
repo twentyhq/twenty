@@ -1,11 +1,8 @@
-import { useState } from 'react';
 import { type IconComponent } from 'twenty-ui/icon';
 
 import { SettingsOptionCardContentSwitch } from 'src/front-components/components/SettingsOptionCardContentSwitch';
-import { useAutosaveApplicationVariable } from 'src/front-components/hooks/use-autosave-application-variable';
-import { getApplicationVariableValue } from 'src/front-components/utils/get-application-variable-value.util';
+import { useMemberBooleanSetting } from 'src/front-components/hooks/use-member-boolean-setting';
 import { DEFAULT_MEMBER_FOLLOW_UP_ACTIONS_ENABLED } from 'src/logic-functions/constants/default-member-follow-up-actions-enabled';
-import { parseBooleanApplicationVariableValue } from 'src/logic-functions/utils/parse-boolean-application-variable-value.util';
 
 type MemberFollowUpActionSettingProps = {
   variableKey: string;
@@ -24,24 +21,10 @@ export const MemberFollowUpActionSetting = ({
   disabled,
   divider,
 }: MemberFollowUpActionSettingProps) => {
-  const [isSavedEnabled, setIsSavedEnabled] = useState(() =>
-    parseBooleanApplicationVariableValue({
-      rawValue: getApplicationVariableValue(variableKey),
-      defaultValue: DEFAULT_MEMBER_FOLLOW_UP_ACTIONS_ENABLED,
-    }),
-  );
-  const [isEnabled, setIsEnabled] = useState(isSavedEnabled);
-  const { saveImmediately } = useAutosaveApplicationVariable({
+  const { isEnabled, handleChange } = useMemberBooleanSetting({
     variableKey,
-    scope: 'USER',
-    onSaveSuccess: (savedValue) => setIsSavedEnabled(savedValue === 'true'),
-    onSaveError: () => setIsEnabled(isSavedEnabled),
+    defaultValue: DEFAULT_MEMBER_FOLLOW_UP_ACTIONS_ENABLED,
   });
-
-  const handleChange = (checked: boolean) => {
-    setIsEnabled(checked);
-    saveImmediately(checked ? 'true' : 'false');
-  };
 
   return (
     <SettingsOptionCardContentSwitch
