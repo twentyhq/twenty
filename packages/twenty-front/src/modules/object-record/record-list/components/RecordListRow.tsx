@@ -7,13 +7,13 @@ import { recordIndexIsCompactComponentState } from '@/object-record/record-index
 import { recordIndexListPinnedFieldMetadataIdComponentState } from '@/object-record/record-index/states/recordIndexListPinnedFieldMetadataIdComponentState';
 import { useOpenRecordFromIndexView } from '@/object-record/record-index/hooks/useOpenRecordFromIndexView';
 import { RecordListRowField } from '@/object-record/record-list/components/RecordListRowField';
+import { RecordListRowSecondLineFields } from '@/object-record/record-list/components/RecordListRowSecondLineFields';
 import { RECORD_LIST_ROW_FIELD_MAX_WIDTH } from '@/object-record/record-list/constants/RecordListRowFieldMaxWidth';
 import { RECORD_LIST_ROW_LABEL_IDENTIFIER_WIDTH } from '@/object-record/record-list/constants/RecordListRowLabelIdentifierWidth';
 import { RECORD_LIST_ROW_OVERFLOW_CHIP_SLOT_WIDTH } from '@/object-record/record-list/constants/RecordListRowOverflowChipSlotWidth';
 import { recordListRowWidthComponentState } from '@/object-record/record-list/states/recordListRowWidthComponentState';
 import { computeRecordListDisplayedFields } from '@/object-record/record-list/utils/computeRecordListDisplayedFields';
 import { getRecordListRowPinnedFieldDefinition } from '@/object-record/record-list/utils/getRecordListRowPinnedFieldDefinition';
-import { isRecordListRowFieldDisplayedAsText } from '@/object-record/record-list/utils/isRecordListRowFieldDisplayedAsText';
 import { isRecordListRowFieldValueEmpty } from '@/object-record/record-list/utils/isRecordListRowFieldValueEmpty';
 import { useOpenRecordContextMenu } from '@/object-record/record-selection/hooks/useOpenRecordContextMenu';
 import { useResetRecordSelection } from '@/object-record/record-selection/hooks/useResetRecordSelection';
@@ -28,7 +28,7 @@ import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAto
 import { styled } from '@linaria/react';
 import { plural } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
-import { Fragment, type MouseEvent, type Ref, useContext } from 'react';
+import { type MouseEvent, type Ref, useContext } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { Chip } from 'twenty-ui/primitives/data-display';
 import { themeCssVariables } from 'twenty-ui/theme';
@@ -36,7 +36,8 @@ import { useLingui } from '@lingui/react/macro';
 
 const StyledRowContainer = styled.div<{ $isCompact: boolean }>`
   cursor: pointer;
-  padding-bottom: ${({ $isCompact }) => ($isCompact ? '2px' : '0')};
+  padding-bottom: ${({ $isCompact }) =>
+    $isCompact ? themeCssVariables.spacing[0.5] : '0'};
 
   &:hover > div {
     background: ${themeCssVariables.background.transparent.lighter};
@@ -81,38 +82,29 @@ const StyledOverflowChipContainer = styled.div`
   width: ${RECORD_LIST_ROW_OVERFLOW_CHIP_SLOT_WIDTH}px;
 `;
 
-const StyledTwoLineRow = styled.div`
+const StyledTwoLineRow = styled.div<{ $hasPinnedField: boolean }>`
+  align-content: center;
   align-items: center;
   border-bottom: 1px solid ${themeCssVariables.border.color.light};
-  box-sizing: border-box;
-  display: flex;
-  gap: ${themeCssVariables.spacing[3]};
-  height: 65px;
-  padding: 0 6px;
+  box-sizing: content-box;
+  column-gap: ${themeCssVariables.spacing[3]};
+  display: grid;
+  grid-auto-rows: ${themeCssVariables.spacing[5]};
+  grid-template-columns: ${({ $hasPinnedField }) =>
+    $hasPinnedField ? 'minmax(0, 1fr) auto' : 'minmax(0, 1fr)'};
+  height: ${themeCssVariables.spacing[16]};
+  padding: 0 ${themeCssVariables.spacing[1.5]};
+  row-gap: ${themeCssVariables.spacing[1]};
 `;
 
-const StyledTwoLineColumn = styled.div<{ $isPinnedField?: boolean }>`
-  align-items: ${({ $isPinnedField }) =>
-    $isPinnedField ? 'flex-end' : 'stretch'};
-  display: flex;
-  flex: ${({ $isPinnedField }) => ($isPinnedField ? '0 0 auto' : '1 1 0')};
-  flex-direction: column;
-  gap: ${themeCssVariables.spacing[1]};
-  min-width: 0;
-`;
-
-const StyledLine = styled.div`
+const StyledSecondLine = styled.div`
   align-items: center;
   display: flex;
   gap: ${themeCssVariables.spacing[1]};
-  height: ${themeCssVariables.spacing[5]};
+  grid-column: 1;
+  grid-row: 2;
   min-width: 0;
   overflow: hidden;
-`;
-
-const StyledFieldSeparator = styled.span`
-  color: ${themeCssVariables.font.color.light};
-  flex-shrink: 0;
 `;
 
 const StyledSecondLineOverflowChipContainer = styled.div`
@@ -361,47 +353,24 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
           </StyledFieldsContainer>
         </StyledRow>
       ) : (
-        <StyledTwoLineRow>
-          <StyledTwoLineColumn>
-            <StyledLine>{recordChip}</StyledLine>
-            {hasSecondLine && (
-              <StyledLine>
-                {displayedRecordFields.map(
-                  ({ recordField, fieldDefinition }, index) => (
-                    <Fragment key={recordField.id}>
-                      {index > 0 && (
-                        <StyledFieldSeparator aria-hidden>
-                          {isRecordListRowFieldDisplayedAsText(
-                            displayedRecordFields[index - 1].fieldDefinition,
-                          ) &&
-                            isRecordListRowFieldDisplayedAsText(
-                              fieldDefinition,
-                            ) &&
-                            '·'}
-                        </StyledFieldSeparator>
-                      )}
-                      <RecordListRowField
-                        recordId={recordId}
-                        fieldMetadataItemId={recordField.fieldMetadataItemId}
-                        fieldDefinition={fieldDefinition}
-                        maxWidth={displayedFieldsLayout.displayedFieldMaxWidth}
-                      />
-                    </Fragment>
-                  ),
-                )}
-                {hiddenFieldCount > 0 && (
-                  <StyledSecondLineOverflowChipContainer>
-                    {overflowChip}
-                  </StyledSecondLineOverflowChipContainer>
-                )}
-              </StyledLine>
-            )}
-          </StyledTwoLineColumn>
-          {isListPinnedFieldDisplayedAtRowEnd && (
-            <StyledTwoLineColumn $isPinnedField>
-              <StyledLine>{pinnedField}</StyledLine>
-              {hasSecondLine && <StyledLine />}
-            </StyledTwoLineColumn>
+        <StyledTwoLineRow $hasPinnedField={isListPinnedFieldDisplayedAtRowEnd}>
+          <StyledRecordChipContainer>{recordChip}</StyledRecordChipContainer>
+          {pinnedField}
+          {hasSecondLine && (
+            <StyledSecondLine>
+              <RecordListRowSecondLineFields
+                recordId={recordId}
+                displayedRecordFields={displayedRecordFields}
+                displayedFieldMaxWidth={
+                  displayedFieldsLayout.displayedFieldMaxWidth
+                }
+              />
+              {hiddenFieldCount > 0 && (
+                <StyledSecondLineOverflowChipContainer>
+                  {overflowChip}
+                </StyledSecondLineOverflowChipContainer>
+              )}
+            </StyledSecondLine>
           )}
         </StyledTwoLineRow>
       )}
