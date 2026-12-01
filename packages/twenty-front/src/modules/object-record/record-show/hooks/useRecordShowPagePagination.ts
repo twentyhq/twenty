@@ -10,7 +10,6 @@ import {
 
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
 import { useFindManyRecords } from '@/object-record/hooks/useFindManyRecords';
-import { useIsRecordOpenedInSplitView } from '@/object-record/record-split-view/hooks/useIsRecordOpenedInSplitView';
 import { lastShowPageRecordIdState } from '@/object-record/record-field/ui/states/lastShowPageRecordId';
 import { computeCursorArgFilter } from '@/object-record/graphql/utils/computeCursorArgFilter';
 import { extractOrderByFieldNames } from '@/object-record/graphql/utils/extractOrderByFieldNames';
@@ -64,9 +63,6 @@ export const useRecordShowPagePagination = (
   const { objectMetadataItem } = useObjectMetadataItem({
     objectNameSingular,
   });
-
-  const isRecordOpenedInSplitView =
-    useIsRecordOpenedInSplitView(objectNameSingular);
 
   const { filter, orderBy, isSoftDeleteFilterActive } =
     useQueryVariablesFromParentView({
@@ -193,23 +189,14 @@ export const useRecordShowPagePagination = (
 
   // oxlint-disable-next-line twenty/no-navigate-prefer-link
   const navigateToRecord = (targetRecordId: string) => {
-    const recordPath = isRecordOpenedInSplitView
-      ? getAppPath(
-          AppPath.RecordSplitViewPage,
-          {
-            objectNamePlural: objectMetadataItem.namePlural,
-            objectRecordId: targetRecordId,
-          },
-          { viewId: viewIdQueryParam },
-        )
-      : getAppPath(
-          AppPath.RecordShowPage,
-          { objectNameSingular, objectRecordId: targetRecordId },
-          { viewId: viewIdQueryParam },
-        );
+    const destinationPath = `${getAppPath(
+      AppPath.RecordShowPage,
+      { objectNameSingular, objectRecordId: targetRecordId },
+      { viewId: viewIdQueryParam },
+    )}${location.hash}`;
 
     navigate(
-      `${recordPath}${location.hash}`,
+      destinationPath,
       ownsSidePanelRoute ? { replace: true } : undefined,
     );
   };

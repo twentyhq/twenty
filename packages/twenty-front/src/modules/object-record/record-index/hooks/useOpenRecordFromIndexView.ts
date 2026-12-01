@@ -10,7 +10,8 @@ import { currentRecordFiltersComponentState } from '@/object-record/record-filte
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { useResolveOpenRecordIn } from '@/object-record/record-index/hooks/useResolveOpenRecordIn';
 import { currentRecordSortsComponentState } from '@/object-record/record-sort/states/currentRecordSortsComponentState';
-import { RECORD_SPLIT_VIEW_RECORD_CONTEXT_STORE_INSTANCE_ID } from '@/object-record/record-split-view/constants/RecordSplitViewRecordContextStoreInstanceId';
+import { SPLIT_VIEW_SECOND_PANE_INSTANCE_ID } from '@/object-record/record-split-view/constants/SplitViewSecondPaneInstanceId';
+import { useOpenRecordBesideList } from '@/object-record/record-split-view/hooks/useOpenRecordBesideList';
 import { isRecordOpenedInSplitView } from '@/object-record/record-split-view/utils/isRecordOpenedInSplitView';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
@@ -28,6 +29,7 @@ export const useOpenRecordFromIndexView = () => {
   const workspaceSurface = useWorkspaceSurface();
 
   const openRecordIn = useResolveOpenRecordIn(objectNameSingular);
+  const { openRecordBesideList } = useOpenRecordBesideList();
 
   const currentRecordFilters = useAtomComponentStateCallbackState(
     currentRecordFiltersComponentState,
@@ -134,16 +136,15 @@ export const useOpenRecordFromIndexView = () => {
           workspaceSurfaceType: workspaceSurface.type,
         })
       ) {
-        setParentViewOn(RECORD_SPLIT_VIEW_RECORD_CONTEXT_STORE_INSTANCE_ID);
+        const recordPane = openRecordBesideList({
+          objectMetadataItem,
+          recordId,
+          listViewId: viewQueryParams.viewId,
+        });
 
-        navigate(
-          AppPath.RecordSplitViewPage,
-          {
-            objectNamePlural: objectMetadataItem.namePlural,
-            objectRecordId: recordId,
-          },
-          viewQueryParams,
-        );
+        if (recordPane === 'second') {
+          setParentViewOn(SPLIT_VIEW_SECOND_PANE_INSTANCE_ID);
+        }
 
         return;
       }
@@ -165,11 +166,11 @@ export const useOpenRecordFromIndexView = () => {
       contextStoreCurrentViewId,
       recordIndexId,
       objectNameSingular,
-      objectMetadataItem.id,
-      objectMetadataItem.namePlural,
+      objectMetadataItem,
       navigate,
       openRecordInSidePanel,
       openRecordIn,
+      openRecordBesideList,
       closeSidePanelMenu,
       store,
       workspaceSurface.type,

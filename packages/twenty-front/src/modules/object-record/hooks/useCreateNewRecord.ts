@@ -5,6 +5,7 @@ import { useRecordCreationForm } from '@/object-record/record-form/hooks/useReco
 import { useCreateOneRecord } from '@/object-record/hooks/useCreateOneRecord';
 import { getFieldMetadataItemGqlFieldName } from '@/object-metadata/utils/getFieldMetadataItemGqlFieldName';
 import { useResolveOpenRecordIn } from '@/object-record/record-index/hooks/useResolveOpenRecordIn';
+import { useOpenRecordBesideList } from '@/object-record/record-split-view/hooks/useOpenRecordBesideList';
 import { isRecordOpenedInSplitView } from '@/object-record/record-split-view/utils/isRecordOpenedInSplitView';
 import { useUpsertRecordsInStore } from '@/object-record/record-store/hooks/useUpsertRecordsInStore';
 import { newRecordTitleCellToOpenState } from '@/object-record/record-title-cell/states/newRecordTitleCellToOpenState';
@@ -50,6 +51,7 @@ export const useCreateNewRecord = ({
   const { requestRecordCreation } = useRecordCreationForm();
 
   const navigate = useNavigateApp();
+  const { openRecordBesideList } = useOpenRecordBesideList();
 
   const { buildRecordInputFromRLSPredicates } =
     useBuildRecordInputFromRLSPredicates({
@@ -156,10 +158,7 @@ export const useCreateNewRecord = ({
             workspaceSurfaceType: workspaceSurface.type,
           })
         ) {
-          navigate(AppPath.RecordSplitViewPage, {
-            objectNamePlural: objectMetadataItem.namePlural,
-            objectRecordId: recordId,
-          });
+          openRecordBesideList({ objectMetadataItem, recordId });
 
           return createdRecord;
         }
@@ -178,6 +177,7 @@ export const useCreateNewRecord = ({
       createAndStoreRecord,
       store,
       navigate,
+      openRecordBesideList,
       objectMetadataItem,
       openRecordInSidePanel,
       openRecordIn,
