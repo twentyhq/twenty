@@ -3,6 +3,7 @@ import { destroyOneOperationFactory } from 'test/integration/graphql/utils/destr
 import { findManyOperationFactory } from 'test/integration/graphql/utils/find-many-operation-factory.util';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
 import { findWorkspaceCustomApplicationId } from 'test/integration/metadata/suites/application-default-role/utils/find-application-default-role.util';
+import { findCalendarEventIdOfChannel } from 'test/integration/permissions/channel-visibility/utils/find-calendar-event-id-of-channel.util';
 import { findCurrentUserObjectRecordsPermissions } from 'test/integration/permissions/channel-visibility/utils/find-current-user-object-records-permissions.util';
 import { findObjectMetadataIdByName } from 'test/integration/utils/find-object-metadata-id-by-name.util';
 import { generateAppleAdminApplicationTokenPair } from 'test/integration/utils/generate-apple-admin-application-token-pair.util';
@@ -58,28 +59,6 @@ const destroyRecord = async ({
   );
 
   expect(response.body.errors).toBeUndefined();
-};
-
-const findCalendarEventIdOfChannel = async (
-  calendarChannelId: string,
-): Promise<string> => {
-  const response = await makeGraphqlApiRequest(
-    findManyOperationFactory({
-      objectMetadataSingularName: 'calendarEvent',
-      objectMetadataPluralName: 'calendarEvents',
-      gqlFields: 'id',
-      filter: {
-        calendarChannelEventAssociations: {
-          calendarChannelId: { eq: calendarChannelId },
-        },
-      },
-    }),
-    APPLE_JANE_ADMIN_ACCESS_TOKEN,
-  );
-
-  expect(response.body.errors).toBeUndefined();
-
-  return response.body.data.calendarEvents.edges[0].node.id;
 };
 
 const setJonyChannelVisibility = (visibility: string) =>
