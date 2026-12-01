@@ -22,12 +22,6 @@ export const AssistantAvatarActivityFace = () => {
           className={styles.eyes}
         />
       </span>
-      <span className={styles.thinking}>
-        <AssistantAvatarLayer
-          image={ASSISTANT_AVATAR_FACE_ASSET_BY_FACE.default}
-          className={styles.eyes}
-        />
-      </span>
       <span className={styles.working}>
         <AssistantAvatarLayer
           image={ASSISTANT_AVATAR_FACE_ASSET_BY_FACE.default}

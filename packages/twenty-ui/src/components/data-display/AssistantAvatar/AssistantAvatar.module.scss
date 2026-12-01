@@ -46,6 +46,18 @@
   initial-value: 0deg;
 }
 
+@property --assistant-avatar-pointer-turn {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --assistant-avatar-pointer-pitch {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 0deg;
+}
+
 @property --assistant-avatar-motion {
   syntax: '<number>';
   inherits: true;
@@ -78,23 +90,27 @@
     .turns {
       // Keep the head on one timeline as expressions and tool labels change.
       animation:
-        headTurn 5s ease-in-out infinite,
-        verticalGlance 12s ease-in-out infinite;
+        headTurn 6.4s cubic-bezier(0.35, 0, 0.2, 1) infinite,
+        verticalGlance 10.7s ease-in-out infinite;
       animation-delay: var(--assistant-avatar-head-delay, 0s);
       transition:
         --assistant-avatar-motion 180ms ease-out,
-        --assistant-avatar-pointer-weight 140ms ease-out;
+        --assistant-avatar-pointer-weight 140ms ease-out,
+        --assistant-avatar-pointer-turn 100ms ease-out,
+        --assistant-avatar-pointer-pitch 125ms ease-out;
       --auto-weight: calc(
         var(--assistant-avatar-motion) *
           (1 - var(--assistant-avatar-pointer-weight))
       );
       --turn: calc(
         var(--assistant-avatar-turn) * var(--auto-weight) +
-          var(--pointer-turn, 0) * var(--assistant-avatar-pointer-weight)
+          var(--assistant-avatar-pointer-turn) *
+          var(--assistant-avatar-pointer-weight)
       );
       --pitch: calc(
         var(--assistant-avatar-pitch) * var(--auto-weight) +
-          var(--pointer-pitch, 0deg) * var(--assistant-avatar-pointer-weight)
+          var(--assistant-avatar-pointer-pitch) *
+          var(--assistant-avatar-pointer-weight)
       );
 
       &:not([data-activity]),
@@ -130,36 +146,50 @@
 
 @keyframes headTurn {
   0%,
-  9%,
-  52%,
+  12%,
   100% {
     --assistant-avatar-turn: 0;
   }
-  26%,
-  36% {
+  21% {
     --assistant-avatar-turn: 4;
   }
-  73%,
-  82% {
-    --assistant-avatar-turn: -4;
+  26%,
+  36% {
+    --assistant-avatar-turn: 3.4;
+  }
+  49%,
+  57% {
+    --assistant-avatar-turn: 0.3;
+  }
+  68%,
+  75% {
+    --assistant-avatar-turn: -2.8;
+  }
+  84% {
+    --assistant-avatar-turn: -1.6;
+  }
+  94% {
+    --assistant-avatar-turn: 0;
   }
 }
 
 @keyframes verticalGlance {
   0%,
-  12%,
-  32%,
-  65%,
-  84%,
+  15%,
+  42%,
+  63%,
+  94%,
   100% {
     --assistant-avatar-pitch: 0deg;
   }
-  20%,
-  25% {
-    --assistant-avatar-pitch: 15deg;
+  22% {
+    --assistant-avatar-pitch: 13deg;
   }
-  73%,
+  29% {
+    --assistant-avatar-pitch: 10deg;
+  }
+  72%,
   77% {
-    --assistant-avatar-pitch: -13deg;
+    --assistant-avatar-pitch: -9deg;
   }
 }
