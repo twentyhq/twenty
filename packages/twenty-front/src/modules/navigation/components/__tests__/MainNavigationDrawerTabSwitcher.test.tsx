@@ -223,9 +223,15 @@ describe('MainNavigationDrawerTabSwitcher', () => {
     );
   });
 
+  it('hides Settings while editing the layout', () => {
+    renderTabSwitcher({ isLayoutCustomizationModeEnabled: true });
+
+    expect(
+      screen.queryByRole('button', { name: 'Settings' }),
+    ).not.toBeInTheDocument();
+  });
+
   it.each([
-    [true, 'Settings', NAVIGATION_DRAWER_TABS.SETTINGS],
-    [false, 'Settings', NAVIGATION_DRAWER_TABS.SETTINGS],
     [true, 'AI', NAVIGATION_DRAWER_TABS.AI_CHAT_HISTORY],
     [false, 'AI', NAVIGATION_DRAWER_TABS.AI_CHAT_HISTORY],
   ] as const)(

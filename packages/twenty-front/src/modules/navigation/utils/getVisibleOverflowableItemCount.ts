@@ -1,20 +1,20 @@
-export const getVisibleNavigationMenuTabCount = ({
+export const getVisibleOverflowableItemCount = ({
   availableWidth,
   itemWidth,
   gap,
-  navigationMenuTabCount,
+  overflowableItemCount,
   fixedItemCount,
 }: {
   availableWidth: number;
   itemWidth: number;
   gap: number;
-  navigationMenuTabCount: number;
+  overflowableItemCount: number;
   fixedItemCount: number;
 }) => {
   const slotCount = Math.floor((availableWidth + gap) / (itemWidth + gap));
 
-  if (fixedItemCount + navigationMenuTabCount <= slotCount) {
-    return navigationMenuTabCount;
+  if (fixedItemCount + overflowableItemCount <= slotCount) {
+    return overflowableItemCount;
   }
 
   const moreButtonCount = 1;

@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { isDefined } from 'twenty-shared/utils';
 import { Dropdown } from 'twenty-ui/components/navigation';
-import { IconDotsVertical } from 'twenty-ui/icon';
+import { IconDotsVertical, IconSettings } from 'twenty-ui/icon';
 import { useIcons } from 'twenty-ui/icon/provider';
 
 import { type InboxChatAttention } from '@/inbox/types/InboxChatAttention';
@@ -12,6 +12,7 @@ import { MainNavigationDrawerTab } from '@/navigation/components/MainNavigationD
 import { StyledNavigationDrawerAttentionDot } from '@/navigation/components/StyledNavigationDrawerAttentionDot';
 import { useSwitchNavigationDrawerTab } from '@/navigation/hooks/useSwitchNavigationDrawerTab';
 import { SelectOptionIcon } from '@/ui/input/components/SelectOptionIcon';
+import { NAVIGATION_DRAWER_TABS } from '@/ui/navigation/states/navigationDrawerTabs';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
@@ -21,6 +22,8 @@ const MORE_TABS_DROPDOWN_ID = 'navigation-drawer-more-tabs';
 type MainNavigationDrawerMoreTabsButtonProps = {
   hiddenTabs: Pick<NamedNavigationMenuItem, 'id' | 'name' | 'icon'>[];
   activeTabId: string | null;
+  isSettingsInMenu: boolean;
+  isSettingsActive: boolean;
   isExpanded: boolean;
   shouldShowTooltip: boolean;
   isLabelHidden: boolean;
@@ -30,6 +33,8 @@ type MainNavigationDrawerMoreTabsButtonProps = {
 export const MainNavigationDrawerMoreTabsButton = ({
   hiddenTabs,
   activeTabId,
+  isSettingsInMenu,
+  isSettingsActive,
   isExpanded,
   shouldShowTooltip,
   isLabelHidden,
@@ -38,10 +43,13 @@ export const MainNavigationDrawerMoreTabsButton = ({
   const { t } = useLingui();
   const { getIcon } = useIcons();
   const getNavigationMenuTabLabel = useGetNavigationMenuTabLabel();
-  const { switchToNavigationMenuTab } = useSwitchNavigationDrawerTab();
+  const { switchNavigationDrawerTab, switchToNavigationMenuTab } =
+    useSwitchNavigationDrawerTab();
 
   const label = t`More`;
-  const isActive = hiddenTabs.some((tab) => tab.id === activeTabId);
+  const isActive =
+    hiddenTabs.some((tab) => tab.id === activeTabId) ||
+    (isSettingsInMenu && isSettingsActive);
   const attention =
     hiddenTabs
       .map((tab) => getTabAttention(tab.id))
@@ -93,6 +101,17 @@ export const MainNavigationDrawerMoreTabsButton = ({
               {getNavigationMenuTabLabel(tab)}
             </Dropdown.OptionItem>
           ))}
+          {isSettingsInMenu && (
+            <Dropdown.OptionItem
+              startIcon={<SelectOptionIcon Icon={IconSettings} />}
+              selected={isSettingsActive}
+              onSelect={() =>
+                switchNavigationDrawerTab(NAVIGATION_DRAWER_TABS.SETTINGS)
+              }
+            >
+              {t`Settings`}
+            </Dropdown.OptionItem>
+          )}
         </Dropdown.Section>
       </DropdownContent>
     </DropdownRoot>

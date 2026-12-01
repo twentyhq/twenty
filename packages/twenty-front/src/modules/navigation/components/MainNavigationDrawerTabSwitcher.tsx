@@ -21,13 +21,10 @@ import { useActiveNavigationDrawerTab } from '@/navigation/hooks/useActiveNaviga
 import { useIsNavigationDrawerContentExpanded } from '@/ui/navigation/navigation-drawer/hooks/useIsNavigationDrawerContentExpanded';
 import { useNavigationDrawerTabs } from '@/navigation/hooks/useNavigationDrawerTabs';
 import { useSwitchNavigationDrawerTab } from '@/navigation/hooks/useSwitchNavigationDrawerTab';
-import { getVisibleNavigationMenuTabCount } from '@/navigation/utils/getVisibleNavigationMenuTabCount';
+import { getVisibleOverflowableItemCount } from '@/navigation/utils/getVisibleOverflowableItemCount';
 import { NAVIGATION_DRAWER_COLLAPSED_BUTTON_SIZE } from '@/ui/navigation/navigation-drawer/constants/NavigationDrawerCollapsedButtonSize';
 import { NodeDimensionEffect } from '@/ui/utilities/dimensions/components/NodeDimensionEffect';
-import {
-  type NavigationDrawerActiveTab,
-  NAVIGATION_DRAWER_TABS,
-} from '@/ui/navigation/states/navigationDrawerTabs';
+import { NAVIGATION_DRAWER_TABS } from '@/ui/navigation/states/navigationDrawerTabs';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
@@ -112,17 +109,9 @@ export const MainNavigationDrawerTabSwitcher = ({
     [],
   );
 
-  const getDisabledDrawerTabTooltip = (
-    drawerTab: NavigationDrawerActiveTab,
-  ) => {
-    if (drawerTab === NAVIGATION_DRAWER_TABS.SETTINGS) {
-      return t`Finish editing the layout to open Settings`;
-    }
-
-    return isAiChatInboxEnabled
-      ? t`Finish editing the layout to open Inbox`
-      : t`Finish editing the layout to open AI`;
-  };
+  const disabledAiTabTooltip = isAiChatInboxEnabled
+    ? t`Finish editing the layout to open Inbox`
+    : t`Finish editing the layout to open AI`;
 
   const isOnlyOneTabVisible =
     drawerTabs.length + navigationMenuTabs.length <= 1;
@@ -139,31 +128,38 @@ export const MainNavigationDrawerTabSwitcher = ({
   const shouldShowTooltips = (!isExpanded && !isMobile) || isPinnedToBottom;
   const shouldCollapseOverflowingTabs =
     isPinnedToBottom && isExpanded && isDefined(switcherWidth);
-  const fixedItemCount =
-    drawerTabs.length + (isLayoutCustomizationModeEnabled ? 1 : 0);
-  const visibleNavigationMenuTabCount = shouldCollapseOverflowingTabs
-    ? getVisibleNavigationMenuTabCount({
+  const isSettingsTabShown =
+    !isLayoutCustomizationModeEnabled &&
+    drawerTabs.some(({ tab }) => tab === NAVIGATION_DRAWER_TABS.SETTINGS);
+  const fixedDrawerTabs = drawerTabs.filter(
+    ({ tab }) => tab !== NAVIGATION_DRAWER_TABS.SETTINGS,
+  );
+  const overflowableItemCount =
+    navigationMenuTabs.length + (isSettingsTabShown ? 1 : 0);
+  const visibleOverflowableItemCount = shouldCollapseOverflowingTabs
+    ? getVisibleOverflowableItemCount({
         availableWidth: switcherWidth,
         itemWidth: NAVIGATION_DRAWER_COLLAPSED_BUTTON_SIZE,
         gap: switcherGap,
-        navigationMenuTabCount: navigationMenuTabs.length,
-        fixedItemCount,
+        overflowableItemCount,
+        fixedItemCount:
+          fixedDrawerTabs.length + (isLayoutCustomizationModeEnabled ? 1 : 0),
       })
-    : navigationMenuTabs.length;
-  const activeNavigationMenuTabIndex = navigationMenuTabs.findIndex(
-    (tab) => tab.id === activeNavigationMenuTab?.id,
+    : overflowableItemCount;
+  const visibleNavigationMenuTabs = navigationMenuTabs.slice(
+    0,
+    visibleOverflowableItemCount,
   );
-  const isActiveTabOverflowing =
-    visibleNavigationMenuTabCount > 0 &&
-    activeNavigationMenuTabIndex >= visibleNavigationMenuTabCount;
-  const visibleNavigationMenuTabs = isActiveTabOverflowing
-    ? [
-        ...navigationMenuTabs.slice(0, visibleNavigationMenuTabCount - 1),
-        navigationMenuTabs[activeNavigationMenuTabIndex],
-      ]
-    : navigationMenuTabs.slice(0, visibleNavigationMenuTabCount);
-  const hiddenNavigationMenuTabs = navigationMenuTabs.filter(
-    (tab) => !visibleNavigationMenuTabs.includes(tab),
+  const hiddenNavigationMenuTabs = navigationMenuTabs.slice(
+    visibleOverflowableItemCount,
+  );
+  const isSettingsTabVisible =
+    isSettingsTabShown &&
+    visibleOverflowableItemCount > navigationMenuTabs.length;
+  const isSettingsTabInMoreMenu = isSettingsTabShown && !isSettingsTabVisible;
+  const displayedDrawerTabs = drawerTabs.filter(
+    ({ tab }) =>
+      tab !== NAVIGATION_DRAWER_TABS.SETTINGS || isSettingsTabVisible,
   );
   const isTabContentShown = (isActive: boolean) => isActive && isExpanded;
 
@@ -181,7 +177,7 @@ export const MainNavigationDrawerTabSwitcher = ({
           onDimensionChange={handleSwitcherDimensionChange}
         />
       )}
-      {drawerTabs.map(({ Icon, label, tab: drawerTab }) => {
+      {displayedDrawerTabs.map(({ Icon, label, tab: drawerTab }) => {
         const isActive =
           drawerTab === activeNavigationDrawerTab &&
           !(
@@ -195,7 +191,7 @@ export const MainNavigationDrawerTabSwitcher = ({
           unreadOpenThreadCount > 0 &&
           !isActive;
         const isDisabled =
-          drawerTab !== NAVIGATION_DRAWER_TABS.NAVIGATION_MENU &&
+          drawerTab === NAVIGATION_DRAWER_TABS.AI_CHAT_HISTORY &&
           isLayoutCustomizationModeEnabled;
         const homeChatAttention =
           drawerTab === NAVIGATION_DRAWER_TABS.NAVIGATION_MENU &&
@@ -211,9 +207,7 @@ export const MainNavigationDrawerTabSwitcher = ({
             isActive={isActive}
             isExpanded={isExpanded}
             isDisabled={isDisabled}
-            tooltip={
-              isDisabled ? getDisabledDrawerTabTooltip(drawerTab) : label
-            }
+            tooltip={isDisabled ? disabledAiTabTooltip : label}
             shouldShowTooltip={shouldShowTooltips}
             isLabelHidden={isPinnedToBottom}
             ariaLabel={
@@ -279,12 +273,17 @@ export const MainNavigationDrawerTabSwitcher = ({
               </MainNavigationDrawerTabDropTarget>
             );
           }),
-          ...(hiddenNavigationMenuTabs.length > 0
+          ...(hiddenNavigationMenuTabs.length > 0 || isSettingsTabInMoreMenu
             ? [
                 <MainNavigationDrawerMoreTabsButton
                   key="more-tabs"
                   hiddenTabs={hiddenNavigationMenuTabs}
                   activeTabId={activeNavigationMenuTab?.id ?? null}
+                  isSettingsInMenu={isSettingsTabInMoreMenu}
+                  isSettingsActive={
+                    activeNavigationDrawerTab ===
+                    NAVIGATION_DRAWER_TABS.SETTINGS
+                  }
                   isExpanded={isExpanded}
                   shouldShowTooltip={shouldShowTooltips}
                   isLabelHidden={isPinnedToBottom}
