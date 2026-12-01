@@ -84,7 +84,7 @@ const StyledDot = styled.span<{ isReached: boolean }>`
   align-self: center;
   background: ${({ isReached }) =>
     isReached
-      ? // oxlint-disable-next-line twenty/no-hardcoded-colors -- Dots must remain translucent white over the blue track in both themes.
+      ? // oxlint-disable-next-line twenty/no-hardcoded-colors -- Dots must remain translucent white over the accent track in both themes.
         'rgba(255, 255, 255, 0.386)'
       : themeCssVariables.border.color.strong};
   border-radius: ${themeCssVariables.border.radius.rounded};

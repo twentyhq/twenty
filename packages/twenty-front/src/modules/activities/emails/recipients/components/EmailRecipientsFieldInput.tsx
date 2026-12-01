@@ -60,9 +60,7 @@ const StyledRowContainer = styled.div<{ $isDropTarget: boolean }>`
   align-content: flex-start;
   align-items: center;
   background-color: ${({ $isDropTarget }) =>
-    $isDropTarget
-      ? themeCssVariables.accent.transparent
-      : 'transparent'};
+    $isDropTarget ? themeCssVariables.accent.transparent : 'transparent'};
   border-radius: ${themeCssVariables.border.radius.sm};
   box-sizing: border-box;
   cursor: text;
