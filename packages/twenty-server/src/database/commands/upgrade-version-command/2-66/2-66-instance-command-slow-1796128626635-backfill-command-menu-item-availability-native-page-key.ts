@@ -1,9 +1,7 @@
 import { type DataSource, type QueryRunner } from 'typeorm';
 
-import {
-  copyCommandMenuItemAvailabilityToNativePageKeyOverride,
-  removeCommandMenuItemNativePageKeyOverride,
-} from 'src/database/commands/upgrade-version-command/2-66/utils/copy-command-menu-item-availability-to-native-page-key-override.util';
+import { copyCommandMenuItemAvailabilityToNativePageKeyOverride } from 'src/database/commands/upgrade-version-command/2-66/utils/copy-command-menu-item-availability-to-native-page-key-override.util';
+import { removeCommandMenuItemNativePageKeyOverride } from 'src/database/commands/upgrade-version-command/2-66/utils/remove-command-menu-item-native-page-key-override.util';
 import { RegisteredInstanceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-instance-command.decorator';
 import { type SlowInstanceCommand } from 'src/engine/core-modules/upgrade/interfaces/slow-instance-command.interface';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -11,7 +9,7 @@ import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/works
 type CommandMenuItemOverridesRow = {
   id: string;
   workspaceId: string;
-  overrides: unknown;
+  overrides: Record<string, unknown> | null;
 };
 
 @RegisteredInstanceCommand('2.66.0', 1796128626635, { type: 'slow' })
@@ -61,7 +59,9 @@ export class BackfillCommandMenuItemAvailabilityNativePageKeySlowInstanceCommand
     matchedKey,
   }: {
     queryRunnerOrDataSource: DataSource | QueryRunner;
-    rewrite: (overrides: unknown) => unknown;
+    rewrite: (
+      overrides: Record<string, unknown> | null,
+    ) => Record<string, unknown> | null;
     matchedKey: string;
   }): Promise<Set<string>> {
     const rows: CommandMenuItemOverridesRow[] =

@@ -1,7 +1,5 @@
-import {
-  copyCommandMenuItemAvailabilityToNativePageKeyOverride,
-  removeCommandMenuItemNativePageKeyOverride,
-} from 'src/database/commands/upgrade-version-command/2-66/utils/copy-command-menu-item-availability-to-native-page-key-override.util';
+import { copyCommandMenuItemAvailabilityToNativePageKeyOverride } from 'src/database/commands/upgrade-version-command/2-66/utils/copy-command-menu-item-availability-to-native-page-key-override.util';
+import { removeCommandMenuItemNativePageKeyOverride } from 'src/database/commands/upgrade-version-command/2-66/utils/remove-command-menu-item-native-page-key-override.util';
 
 const CUSTOM_APPLICATION = 'f9bf8ba5-3329-4569-85a2-0d1f55ec8b3a';
 const OTHER_APPLICATION = '2a0e1d4c-6f3b-4c2e-9a51-8d7e6f5c4b3a';
