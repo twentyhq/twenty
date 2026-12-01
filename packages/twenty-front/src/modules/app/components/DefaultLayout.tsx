@@ -65,7 +65,7 @@ const StyledLayout = styled.div`
   }
 
   &[data-layout-customization] {
-    border-radius: ${themeCssVariables.border.radius.md};
+    border-radius: ${themeCssVariables.border.radius.sm};
     height: var(--layout-customization-height);
     transform: translate(
         var(--layout-customization-offset),
@@ -106,7 +106,6 @@ const StyledMainContainer = styled.div`
   display: flex;
   flex: 0 1 100%;
   min-width: 0;
-  position: relative;
 
   @media print {
     display: block;
@@ -166,13 +165,18 @@ export const DefaultLayout = () => {
                     <AppErrorBoundary FallbackComponent={AppPageErrorFallback}>
                       <Outlet />
                     </AppErrorBoundary>
-                    <LayoutCustomizationBar />
                   </StyledMainContainer>
                 </PageDragDropProvider>
               </StyledPageContainer>
               {isMobile && <MobileNavigationBar />}
             </AppErrorBoundary>
           </StyledLayout>
+          <LayoutCustomizationBar
+            gutter={
+              isLayoutScaledDown ? LAYOUT_CUSTOMIZATION_VIEWPORT_PADDING : 0
+            }
+            viewportSize={viewportSize}
+          />
         </StyledViewport>
       </FileUploadProvider>
     </>
