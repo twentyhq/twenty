@@ -2,6 +2,7 @@ import { styled } from '@linaria/react';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { type ComponentProps, useRef } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { DirectionProvider } from 'twenty-ui/primitives/layout';
 import { ComponentDecorator } from 'twenty-ui/testing';
 
 import { RecordSplitViewListPane } from '@/object-record/record-split-view/components/RecordSplitViewListPane';
@@ -114,5 +115,31 @@ export const LeavesRoomForTheRecord: Story = {
     await expect(resizeHandle).toHaveAttribute('aria-valuenow', '380');
     await expect(listPane).toHaveStyle({ width: '380px' });
     await expect(jotaiStore.get(companyListPaneWidthAtom)).toBe(400);
+  },
+};
+
+export const ResizesRightToLeft: Story = {
+  decorators: [
+    (Story) => (
+      <DirectionProvider direction="rtl">
+        <div dir="rtl">
+          <Story />
+        </div>
+      </DirectionProvider>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const listPane = canvas.getByRole('region', { name: 'Companies' });
+    const resizeHandle = canvas.getByRole('separator', {
+      name: 'Resize list',
+    });
+
+    await userEvent.tab();
+    await expect(resizeHandle).toHaveFocus();
+
+    await userEvent.keyboard('{ArrowLeft}');
+    await expect(resizeHandle).toHaveAttribute('aria-valuenow', '410');
+    await expect(listPane).toHaveStyle({ width: '410px' });
   },
 };

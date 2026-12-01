@@ -113,7 +113,7 @@ export const RecordSplitViewListPane = ({
             onDimensionChange={handleSplitViewDimensionChange}
           />
           <ResizeHandle
-            edge="right"
+            axis="x"
             placement="gap"
             min={RECORD_SPLIT_VIEW_LIST_PANE_CONSTRAINTS.min}
             max={maxListPaneWidth}
