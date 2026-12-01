@@ -5,6 +5,8 @@ import {
   PRIVATE_AGENT,
   PRIVATE_VIEW,
   PRIVATE_WORKFLOW,
+  RECORD_TABLE_WIDGET_UNIVERSAL_IDENTIFIER,
+  recordTableWidgetOn,
   ROLE_TARGET,
   SHARED_VIEW,
   viewNavigationMenuItem,
@@ -45,13 +47,13 @@ const findFailureReport = (toAllUniversalFlatEntityMaps: AllFlatEntityMaps) => {
 const notFoundFailure = ({
   metadataName,
   universalIdentifier,
-  parentMetadataName,
-  parentUniversalIdentifier,
+  referencedMetadataName,
+  referencedUniversalIdentifier,
 }: {
   metadataName: string;
   universalIdentifier: string;
-  parentMetadataName: string;
-  parentUniversalIdentifier: string;
+  referencedMetadataName: string;
+  referencedUniversalIdentifier: string;
 }) => ({
   type: 'create',
   metadataName,
@@ -59,7 +61,7 @@ const notFoundFailure = ({
   errors: [
     expect.objectContaining({
       code: FlatEntityMapsExceptionCode.ENTITY_NOT_FOUND,
-      message: `${parentMetadataName} "${parentUniversalIdentifier}" not found`,
+      message: `${referencedMetadataName} "${referencedUniversalIdentifier}" not found`,
     }),
   ],
 });
@@ -76,8 +78,8 @@ describe('throwOnManifestReferencesToPrivateMetadata', () => {
       notFoundFailure({
         metadataName: 'navigationMenuItem',
         universalIdentifier: NAVIGATION_MENU_ITEM.universalIdentifier,
-        parentMetadataName: 'view',
-        parentUniversalIdentifier: PRIVATE_VIEW.universalIdentifier,
+        referencedMetadataName: 'view',
+        referencedUniversalIdentifier: PRIVATE_VIEW.universalIdentifier,
       }),
     ]);
   });
@@ -98,8 +100,8 @@ describe('throwOnManifestReferencesToPrivateMetadata', () => {
       notFoundFailure({
         metadataName: 'roleTarget',
         universalIdentifier: ROLE_TARGET.universalIdentifier,
-        parentMetadataName: 'agent',
-        parentUniversalIdentifier: PRIVATE_AGENT.universalIdentifier,
+        referencedMetadataName: 'agent',
+        referencedUniversalIdentifier: PRIVATE_AGENT.universalIdentifier,
       }),
     ]);
   });
@@ -113,8 +115,25 @@ describe('throwOnManifestReferencesToPrivateMetadata', () => {
       notFoundFailure({
         metadataName: 'workflowVersion',
         universalIdentifier: WORKFLOW_VERSION.universalIdentifier,
-        parentMetadataName: 'workflow',
-        parentUniversalIdentifier: PRIVATE_WORKFLOW.universalIdentifier,
+        referencedMetadataName: 'workflow',
+        referencedUniversalIdentifier: PRIVATE_WORKFLOW.universalIdentifier,
+      }),
+    ]);
+  });
+
+  it('reports a widget configured with a private view as not found', () => {
+    const report = findFailureReport(
+      buildAllFlatEntityMaps({
+        pageLayoutWidgets: [recordTableWidgetOn(PRIVATE_VIEW)],
+      }),
+    );
+
+    expect(report?.pageLayoutWidget).toEqual([
+      notFoundFailure({
+        metadataName: 'pageLayoutWidget',
+        universalIdentifier: RECORD_TABLE_WIDGET_UNIVERSAL_IDENTIFIER,
+        referencedMetadataName: 'view',
+        referencedUniversalIdentifier: PRIVATE_VIEW.universalIdentifier,
       }),
     ]);
   });
@@ -134,6 +153,7 @@ describe('throwOnManifestReferencesToPrivateMetadata', () => {
       buildAllFlatEntityMaps({
         views: [SHARED_VIEW],
         navigationMenuItems: [viewNavigationMenuItem(SHARED_VIEW)],
+        pageLayoutWidgets: [recordTableWidgetOn(SHARED_VIEW)],
       }),
     );
 

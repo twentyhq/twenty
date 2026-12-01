@@ -1,6 +1,6 @@
 import { type PrivatableMetadataName } from 'src/engine/permissions/metadata-permissions/types/privatable-metadata-name.type';
 
-export type PrivatableParentRelation = {
+export type PrivatableReference = {
   metadataName: PrivatableMetadataName;
-  universalForeignKey: string;
+  getUniversalIdentifier: (flatEntity: Record<string, unknown>) => unknown;
 };

@@ -1,33 +1,30 @@
 import { isNonEmptyString } from '@sniptt/guards';
 
-import { type PrivatableParentRelation } from 'src/engine/core-modules/application/application-manifest/types/privatable-parent-relation.type';
+import { type PrivatableReference } from 'src/engine/core-modules/application/application-manifest/types/privatable-reference.type';
 import { type PrivateUniversalIdentifiersByMetadataName } from 'src/engine/core-modules/application/application-manifest/types/private-universal-identifiers-by-metadata-name.type';
 import { type PrivatableMetadataName } from 'src/engine/permissions/metadata-permissions/types/privatable-metadata-name.type';
 
-export const findPrivateParentUniversalIdentifier = ({
+export const findPrivateReference = ({
   flatEntity,
-  privatableParentRelations,
+  privatableReferences,
   privateUniversalIdentifiersByMetadataName,
 }: {
   flatEntity: Record<string, unknown>;
-  privatableParentRelations: PrivatableParentRelation[];
+  privatableReferences: PrivatableReference[];
   privateUniversalIdentifiersByMetadataName: PrivateUniversalIdentifiersByMetadataName;
 }):
   | { metadataName: PrivatableMetadataName; universalIdentifier: string }
   | undefined => {
-  for (const {
-    metadataName,
-    universalForeignKey,
-  } of privatableParentRelations) {
-    const parentUniversalIdentifier = flatEntity[universalForeignKey];
+  for (const { metadataName, getUniversalIdentifier } of privatableReferences) {
+    const universalIdentifier = getUniversalIdentifier(flatEntity);
 
     if (
-      isNonEmptyString(parentUniversalIdentifier) &&
+      isNonEmptyString(universalIdentifier) &&
       privateUniversalIdentifiersByMetadataName[metadataName].has(
-        parentUniversalIdentifier,
+        universalIdentifier,
       )
     ) {
-      return { metadataName, universalIdentifier: parentUniversalIdentifier };
+      return { metadataName, universalIdentifier };
     }
   }
 

@@ -3,8 +3,8 @@ import { ALL_METADATA_NAME } from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type PrivateUniversalIdentifiersByMetadataName } from 'src/engine/core-modules/application/application-manifest/types/private-universal-identifiers-by-metadata-name.type';
-import { findPrivateParentUniversalIdentifier } from 'src/engine/core-modules/application/application-manifest/utils/find-private-parent-universal-identifier.util';
-import { getPrivatableParentRelations } from 'src/engine/core-modules/application/application-manifest/utils/get-privatable-parent-relations.util';
+import { findPrivateReference } from 'src/engine/core-modules/application/application-manifest/utils/find-private-reference.util';
+import { getPrivatableReferences } from 'src/engine/core-modules/application/application-manifest/utils/get-privatable-references.util';
 import { FlatEntityMapsExceptionCode } from 'src/engine/metadata-modules/flat-entity/exceptions/flat-entity-maps.exception';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
@@ -23,12 +23,12 @@ export const throwOnManifestReferencesToPrivateMetadata = ({
   let hasFailure = false;
 
   for (const metadataName of Object.values(ALL_METADATA_NAME)) {
-    const privatableParentRelations = getPrivatableParentRelations({
+    const privatableReferences = getPrivatableReferences({
       metadataName,
       privateUniversalIdentifiersByMetadataName,
     });
 
-    if (privatableParentRelations.length === 0) {
+    if (privatableReferences.length === 0) {
       continue;
     }
 
@@ -38,13 +38,13 @@ export const throwOnManifestReferencesToPrivateMetadata = ({
     for (const flatEntity of Object.values(
       flatEntityMaps.byUniversalIdentifier,
     ).filter(isDefined)) {
-      const privateParent = findPrivateParentUniversalIdentifier({
+      const privateReference = findPrivateReference({
         flatEntity,
-        privatableParentRelations,
+        privatableReferences,
         privateUniversalIdentifiersByMetadataName,
       });
 
-      if (!isDefined(privateParent)) {
+      if (!isDefined(privateReference)) {
         continue;
       }
 
@@ -62,9 +62,9 @@ export const throwOnManifestReferencesToPrivateMetadata = ({
             errors: [
               {
                 code: FlatEntityMapsExceptionCode.ENTITY_NOT_FOUND,
-                message: `${privateParent.metadataName} "${privateParent.universalIdentifier}" not found`,
-                userFriendlyMessage: msg`Referenced ${privateParent.metadataName} not found`,
-                value: privateParent.universalIdentifier,
+                message: `${privateReference.metadataName} "${privateReference.universalIdentifier}" not found`,
+                userFriendlyMessage: msg`Referenced ${privateReference.metadataName} not found`,
+                value: privateReference.universalIdentifier,
               },
             ],
           },

@@ -4,6 +4,7 @@ import {
   PRIVATE_AGENT,
   PRIVATE_VIEW,
   PRIVATE_WORKFLOW,
+  recordTableWidgetOn,
   ROLE_TARGET,
   SHARED_AGENT,
   SHARED_VIEW,
@@ -102,6 +103,19 @@ describe('removePrivateMetadataFromAllFlatEntityMaps', () => {
     expect(result.flatNavigationMenuItemMaps.byUniversalIdentifier).toEqual({});
   });
 
+  it('removes a widget configured with a private view', () => {
+    const result = removePrivateMetadata({
+      applicationAllFlatEntityMaps: buildAllFlatEntityMaps({
+        pageLayoutWidgets: [recordTableWidgetOn(PRIVATE_VIEW)],
+      }),
+      existingAllFlatEntityMaps: buildAllFlatEntityMaps({
+        views: [PRIVATE_VIEW],
+      }),
+    });
+
+    expect(result.flatPageLayoutWidgetMaps.byUniversalIdentifier).toEqual({});
+  });
+
   it('removes a private workflow and its versions', () => {
     const result = removePrivateMetadata({
       applicationAllFlatEntityMaps: buildAllFlatEntityMaps({
@@ -119,6 +133,7 @@ describe('removePrivateMetadataFromAllFlatEntityMaps', () => {
       agents: [SHARED_AGENT],
       views: [SHARED_VIEW],
       navigationMenuItems: [viewNavigationMenuItem(SHARED_VIEW)],
+      pageLayoutWidgets: [recordTableWidgetOn(SHARED_VIEW)],
     });
 
     expect(removePrivateMetadata({ applicationAllFlatEntityMaps })).toBe(

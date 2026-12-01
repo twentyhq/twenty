@@ -12,7 +12,13 @@ import { destroyOneView } from 'test/integration/metadata/suites/view/utils/dest
 import { jestExpectToBeDefined } from 'test/utils/jest-expect-to-be-defined.util.test';
 import { type Manifest } from 'twenty-shared/application';
 import { STANDARD_OBJECTS, type SyncAction } from 'twenty-shared/metadata';
-import { NavigationMenuItemType, ViewType } from 'twenty-shared/types';
+import {
+  NavigationMenuItemType,
+  PageLayoutTabLayoutMode,
+  PageLayoutType,
+  ViewType,
+  WidgetType,
+} from 'twenty-shared/types';
 import { v4 } from 'uuid';
 
 import { WORKSPACE_CUSTOM_APPLICATION_NAME } from 'src/engine/core-modules/application/constants/workspace-custom-application.constant';
@@ -211,6 +217,61 @@ describe('workspace Custom application sync with private metadata', () => {
 
     expect(
       errors?.[0]?.extensions?.errors?.navigationMenuItem?.[0]?.errors?.[0],
+    ).toMatchObject({
+      code: 'ENTITY_NOT_FOUND',
+      message: `view "${privateView.universalIdentifier}" not found`,
+    });
+  }, 60000);
+
+  it('reports a widget configured with a private view as not found', async () => {
+    const manifest = await exportCustomApplicationManifest();
+
+    const { errors } = await syncApplication({
+      manifest: {
+        ...manifest,
+        pageLayouts: [
+          ...manifest.pageLayouts,
+          {
+            universalIdentifier: v4(),
+            name: 'Dashboard on a private view',
+            type: PageLayoutType.DASHBOARD,
+            tabs: [
+              {
+                universalIdentifier: v4(),
+                title: 'Records',
+                position: 0,
+                layoutMode: PageLayoutTabLayoutMode.GRID,
+                widgets: [
+                  {
+                    universalIdentifier: v4(),
+                    title: 'Private records',
+                    type: WidgetType.RECORD_TABLE,
+                    objectUniversalIdentifier:
+                      STANDARD_OBJECTS.person.universalIdentifier,
+                    position: {
+                      layoutMode: PageLayoutTabLayoutMode.GRID,
+                      row: 0,
+                      column: 0,
+                      rowSpan: 4,
+                      columnSpan: 6,
+                    },
+                    configuration: {
+                      configurationType: 'RECORD_TABLE',
+                      viewUniversalIdentifier: privateView.universalIdentifier,
+                    },
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      dryRun: true,
+      expectToFail: true,
+    });
+
+    expect(
+      errors?.[0]?.extensions?.errors?.pageLayoutWidget?.[0]?.errors?.[0],
     ).toMatchObject({
       code: 'ENTITY_NOT_FOUND',
       message: `view "${privateView.universalIdentifier}" not found`,

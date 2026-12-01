@@ -1,20 +1,27 @@
 import { DEFAULT_VIEW_GROUP_LOAD_LIMIT } from 'twenty-shared/constants';
 import {
   NavigationMenuItemType,
+  PageLayoutTabLayoutMode,
+  PageLayoutType,
   ViewOpenRecordIn,
   ViewType,
+  WidgetType,
 } from 'twenty-shared/types';
 
+import { fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget } from 'src/engine/core-modules/application/application-manifest/converters/from-page-layout-widget-manifest-to-universal-flat-page-layout-widget.util';
 import { addAllFlatEntitiesToFlatEntityMaps } from 'src/engine/core-modules/application/application-manifest/utils/__tests__/add-all-flat-entities-to-flat-entity-maps.test-util';
+import { normalizePageLayoutTabManifestOrThrow } from 'src/engine/core-modules/application/application-manifest/utils/__tests__/normalize-page-layout-tab-manifest-or-throw.test-util';
 import { WorkflowVersionStatus } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
 import { type FlatAgent } from 'src/engine/metadata-modules/flat-agent/types/flat-agent.type';
 import { createEmptyAllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-all-flat-entity-maps.constant';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type FlatNavigationMenuItem } from 'src/engine/metadata-modules/flat-navigation-menu-item/types/flat-navigation-menu-item.type';
+import { type FlatPageLayoutWidget } from 'src/engine/metadata-modules/flat-page-layout-widget/types/flat-page-layout-widget.type';
 import { type FlatRoleTarget } from 'src/engine/metadata-modules/flat-role-target/types/flat-role-target.type';
 import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-view.type';
 import { type FlatWorkflow } from 'src/engine/metadata-modules/flat-workflow/types/flat-workflow.type';
 import { type FlatWorkflowVersion } from 'src/engine/metadata-modules/flat-workflow-version/types/flat-workflow-version.type';
+import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 
 const SYNCABLE = {
   applicationId: 'application-id',
@@ -210,6 +217,52 @@ export const viewNavigationMenuItem = (
   viewUniversalIdentifier: flatView.universalIdentifier,
 });
 
+const PAGE_LAYOUT_TAB_UNIVERSAL_IDENTIFIER =
+  'page-layout-tab-universal-identifier';
+
+export const RECORD_TABLE_WIDGET_UNIVERSAL_IDENTIFIER =
+  'page-layout-widget-universal-identifier';
+
+export const recordTableWidgetOn = (
+  flatView: FlatView,
+): FlatPageLayoutWidget => ({
+  ...fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget({
+    pageLayoutWidgetManifest: normalizePageLayoutTabManifestOrThrow({
+      pageLayoutTabManifest: {
+        universalIdentifier: PAGE_LAYOUT_TAB_UNIVERSAL_IDENTIFIER,
+        title: 'Records',
+        position: 0,
+        layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
+        widgets: [
+          {
+            universalIdentifier: RECORD_TABLE_WIDGET_UNIVERSAL_IDENTIFIER,
+            title: 'Records',
+            type: WidgetType.RECORD_TABLE,
+            configuration: {
+              configurationType: 'RECORD_TABLE',
+              viewUniversalIdentifier: flatView.universalIdentifier,
+            },
+          },
+        ],
+      },
+      pageLayoutType: PageLayoutType.DASHBOARD,
+    }).widgets[0],
+    pageLayoutTabUniversalIdentifier: PAGE_LAYOUT_TAB_UNIVERSAL_IDENTIFIER,
+    applicationUniversalIdentifier: SYNCABLE.applicationUniversalIdentifier,
+    now: SYNCABLE.createdAt,
+  }),
+  id: 'page-layout-widget-id',
+  workspaceId: SYNCABLE.workspaceId,
+  applicationId: SYNCABLE.applicationId,
+  pageLayoutTabId: 'page-layout-tab-id',
+  objectMetadataId: null,
+  configuration: {
+    configurationType: WidgetConfigurationType.RECORD_TABLE,
+    viewId: flatView.id,
+  },
+  overrides: null,
+});
+
 export const buildAllFlatEntityMaps = ({
   agents = [],
   views = [],
@@ -217,6 +270,7 @@ export const buildAllFlatEntityMaps = ({
   workflowVersions = [],
   roleTargets = [],
   navigationMenuItems = [],
+  pageLayoutWidgets = [],
 }: {
   agents?: FlatAgent[];
   views?: FlatView[];
@@ -224,6 +278,7 @@ export const buildAllFlatEntityMaps = ({
   workflowVersions?: FlatWorkflowVersion[];
   roleTargets?: FlatRoleTarget[];
   navigationMenuItems?: FlatNavigationMenuItem[];
+  pageLayoutWidgets?: FlatPageLayoutWidget[];
 }): AllFlatEntityMaps => {
   const allFlatEntityMaps = createEmptyAllFlatEntityMaps();
 
@@ -252,6 +307,10 @@ export const buildAllFlatEntityMaps = ({
     flatNavigationMenuItemMaps: addAllFlatEntitiesToFlatEntityMaps({
       flatEntities: navigationMenuItems,
       flatEntityMaps: allFlatEntityMaps.flatNavigationMenuItemMaps,
+    }),
+    flatPageLayoutWidgetMaps: addAllFlatEntitiesToFlatEntityMaps({
+      flatEntities: pageLayoutWidgets,
+      flatEntityMaps: allFlatEntityMaps.flatPageLayoutWidgetMaps,
     }),
   };
 };

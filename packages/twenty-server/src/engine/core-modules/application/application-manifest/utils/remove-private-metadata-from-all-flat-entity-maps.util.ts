@@ -2,8 +2,8 @@ import { ALL_METADATA_NAME } from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type PrivateUniversalIdentifiersByMetadataName } from 'src/engine/core-modules/application/application-manifest/types/private-universal-identifiers-by-metadata-name.type';
-import { findPrivateParentUniversalIdentifier } from 'src/engine/core-modules/application/application-manifest/utils/find-private-parent-universal-identifier.util';
-import { getPrivatableParentRelations } from 'src/engine/core-modules/application/application-manifest/utils/get-privatable-parent-relations.util';
+import { findPrivateReference } from 'src/engine/core-modules/application/application-manifest/utils/find-private-reference.util';
+import { getPrivatableReferences } from 'src/engine/core-modules/application/application-manifest/utils/get-privatable-references.util';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
 import { isPrivatableMetadataName } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-metadata-name.util';
@@ -61,14 +61,14 @@ export const removePrivateMetadataFromAllFlatEntityMaps = ({
       const privateUniversalIdentifiers = isPrivatableMetadataName(metadataName)
         ? privateUniversalIdentifiersByMetadataName[metadataName]
         : new Set<string>();
-      const privatableParentRelations = getPrivatableParentRelations({
+      const privatableReferences = getPrivatableReferences({
         metadataName,
         privateUniversalIdentifiersByMetadataName,
       });
 
       if (
         privateUniversalIdentifiers.size === 0 &&
-        privatableParentRelations.length === 0
+        privatableReferences.length === 0
       ) {
         return filteredAllFlatEntityMaps;
       }
@@ -83,9 +83,9 @@ export const removePrivateMetadataFromAllFlatEntityMaps = ({
             (flatEntity) =>
               privateUniversalIdentifiers.has(flatEntity.universalIdentifier) ||
               isDefined(
-                findPrivateParentUniversalIdentifier({
+                findPrivateReference({
                   flatEntity,
-                  privatableParentRelations,
+                  privatableReferences,
                   privateUniversalIdentifiersByMetadataName,
                 }),
               ),
