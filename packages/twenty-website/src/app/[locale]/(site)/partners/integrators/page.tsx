@@ -27,7 +27,7 @@ import {
   ProgramHero,
 } from '@/sections/partner-programs';
 import { PartnerTestimonials } from '@/sections/testimonials';
-import { Button } from '@/ui';
+import { Button, Signoff } from '@/ui';
 
 export const generateMetadata = buildRouteMetadata('partnersIntegrators');
 
@@ -83,6 +83,15 @@ export default async function IntegratorProgramPage({
           steps={INTEGRATOR_STEPPER_STEPS}
         />
         <PartnerTestimonials />
+        <Signoff
+          body={i18n._(
+            msg`Earn 20% on every client you bring, every month for a year.`,
+          )}
+          heading={i18n._(msg`Ready to become *a Twenty integrator?*`)}
+          scheme="muted"
+        >
+          <IntegratorApplyButton />
+        </Signoff>
         <BecomePartnerFaq
           actions={
             <>
