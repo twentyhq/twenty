@@ -142,6 +142,8 @@ export class AccessGroupComputePlanService {
       return;
     }
 
+    await this.persistPlan({ workspaceId, steps: recordSteps });
+
     this.metricsService.incrementCounterBy({
       key: MetricsKeys.AccessGroupRecomputeRecordsQueued,
       amount: recordSteps.reduce(
@@ -149,8 +151,6 @@ export class AccessGroupComputePlanService {
         0,
       ),
     });
-
-    await this.persistPlan({ workspaceId, steps: recordSteps });
   }
 
   async addStepsToInProgressPlan({
