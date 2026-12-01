@@ -91,6 +91,11 @@ jest.mock('react-router-dom', () => ({
   useMatches: jest.fn(),
 }));
 
+const RECORD_INDEX_LOCATIONS = [
+  AppPath.RecordIndexPage,
+  AppPath.RecordSplitViewPage,
+];
+
 const setupMockUseLocation = ({
   loc,
   objectNamePlural,
@@ -118,7 +123,7 @@ const setupMockUseLocation = ({
       id: 'route',
       pathname,
       params:
-        loc === AppPath.RecordIndexPage && !isMatchedByDedicatedRoute
+        RECORD_INDEX_LOCATIONS.includes(loc) && !isMatchedByDedicatedRoute
           ? { objectNamePlural: objectNamePlural ?? 'default-object' }
           : {},
       data: undefined,
@@ -386,6 +391,7 @@ const testCases: {
   { loc: AppPath.RecordSplitViewPage, isLogged: true, isWorkspaceSuspended: false, onboardingStatus: OnboardingStatus.SYNC_EMAIL, res: AppPath.SyncEmails },
   { loc: AppPath.RecordSplitViewPage, isLogged: true, isWorkspaceSuspended: false, onboardingStatus: OnboardingStatus.INVITE_TEAM, res: AppPath.InviteTeam },
   { loc: AppPath.RecordSplitViewPage, isLogged: true, isWorkspaceSuspended: false, onboardingStatus: OnboardingStatus.COMPLETED, res: undefined },
+  { loc: AppPath.RecordSplitViewPage, isLogged: true, isWorkspaceSuspended: false, onboardingStatus: OnboardingStatus.COMPLETED, res: AppPath.NotFound, objectNamePluralFromParams: 'non-existing-object', objectNamePluralFromMetadata: 'existing-object' },
 
   { loc: AppPath.WorkflowIndexPage, isLogged: true, isWorkspaceSuspended: false, onboardingStatus: OnboardingStatus.PLAN_REQUIRED, res: AppPath.PlanRequired },
   { loc: AppPath.WorkflowIndexPage, isLogged: true, isWorkspaceSuspended: true, onboardingStatus: OnboardingStatus.COMPLETED, res: getSettingsPath(SettingsPath.Billing) },
@@ -535,7 +541,7 @@ describe('usePageChangeEffectNavigateLocation', () => {
       });
       setupMockState(
         objectNamePluralFromMetadata ??
-          (loc === AppPath.RecordIndexPage ? 'default-object' : undefined),
+          (RECORD_INDEX_LOCATIONS.includes(loc) ? 'default-object' : undefined),
         verifyEmailRedirectPath,
         returnToPath,
         undefined,
@@ -557,6 +563,7 @@ describe('usePageChangeEffectNavigateLocation', () => {
               .length) +
           ['nonExistingObjectInParam', 'existingObjectInParam:false'].length +
           ['nonExistingObjectInParam:metadataNotReady'].length +
+          ['splitView:nonExistingObjectInParam'].length +
           ['dedicatedObjectsRoute'].length +
           ['caseWithRedirectionToVerifyEmailRedirectPath', 'caseWithout']
             .length +

@@ -207,7 +207,10 @@ export const usePageChangeEffectNavigateLocation = () => {
 
   if (
     isMinimalMetadataReady &&
-    isMatchingLocation(location, AppPath.RecordIndexPage) &&
+    someMatchingLocationOf([
+      AppPath.RecordIndexPage,
+      AppPath.RecordSplitViewPage,
+    ]) &&
     isNonEmptyString(objectNamePlural) &&
     !isDefined(objectMetadataItem)
   ) {
