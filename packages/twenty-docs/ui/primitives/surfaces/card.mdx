@@ -91,6 +91,21 @@ export const ImportSections = () => (
 );
 ```
 
+## Docking
+
+A host can dock a card onto the surface below it, such as a composer, by setting two CSS variables on an ancestor:
+
+```css
+.composer-dock {
+  --dock-bottom-border-width: 0;
+  --dock-bottom-radius: 0;
+}
+```
+
+`Card.Root` reads them for its bottom border width and its two bottom corner radii. Only the outermost card under the host docks: every card resets both variables on its direct children, so a nested card keeps its own border and radius. Components built on `Card.Root`, such as [AskCard](/ui/components/feedback/ask-card), dock the same way.
+
+<StoryEmbed storyId="ui-surfaces-card--docked" title="Docked card" height={200} />
+
 ## Interactive composition
 
 Choose a native button for an action or an anchor for navigation through `render`. Supply target-specific attributes such as `type`, `disabled`, `href`, and `target` on that element. The actual owner supplies its keyboard, focus, disabled, and link behavior. Card does not add those behaviors to a display `div`.

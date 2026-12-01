@@ -16,15 +16,9 @@ const StyledBlockingToolInset = styled.div`
   width: 100%;
 
   &[data-docked] {
-    --approval-card-bottom-border-width: 0;
-    --approval-card-bottom-radius: 0;
+    --dock-bottom-border-width: 0;
+    --dock-bottom-radius: 0;
     padding: 0 ${themeCssVariables.spacing[2]};
-  }
-
-  &[data-docked] [data-blocking-tool-card] {
-    border-bottom: 0;
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
   }
 `;
 

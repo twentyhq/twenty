@@ -1,38 +1,37 @@
-// Inherited so a host can dock the card above another surface, even when an app renders it
-.root {
-  --approval-card-radius: calc(var(--t-border-radius-md) + var(--t-spacing-1));
+// AskCard always passes fullWidth, so data-full-width lifts these above .card in any stylesheet order
+.root[data-full-width] {
+  --card-border-radius: calc(var(--t-border-radius-md) + var(--t-spacing-1));
 
   background-color: var(--t-background-transparent-lighter);
-  border: 1px solid var(--t-border-color-medium);
-  border-bottom-width: var(--approval-card-bottom-border-width, 1px);
-  border-radius: var(--approval-card-radius);
-  border-end-end-radius: var(
-    --approval-card-bottom-radius,
-    var(--approval-card-radius)
-  );
-  border-end-start-radius: var(
-    --approval-card-bottom-radius,
-    var(--approval-card-radius)
-  );
-  box-sizing: border-box;
+  color: inherit;
+  overflow: visible;
+}
+
+.layout {
   display: flex;
   flex-direction: column;
-  font-family: var(--t-font-family);
   gap: var(--t-spacing-2);
   padding: var(--t-spacing-2);
-  width: 100%;
+}
+
+.layoutUnpadded {
+  gap: 0;
+  padding: 0;
 }
 
 .header {
-  align-items: center;
-  color: var(--t-font-color-primary);
   display: flex;
-  font-size: var(--t-font-size-md);
-  font-weight: var(--t-font-weight-medium);
+  flex-direction: column;
+  gap: var(--t-spacing-0_5);
+  padding-inline-start: var(--t-spacing-1);
+}
+
+.titleRow {
+  align-items: center;
+  display: flex;
   gap: var(--t-spacing-2);
   min-height: var(--t-spacing-6);
   min-width: 0;
-  padding-inline-start: var(--t-spacing-1);
 }
 
 .icon {
@@ -41,25 +40,44 @@
   flex-shrink: 0;
 }
 
+// The title typography stays off the row so headerEndElement keeps its own weight
 .titleContent {
   align-items: center;
+  color: var(--t-font-color-primary);
   display: flex;
+  font-size: var(--t-font-size-md);
+  font-weight: var(--t-font-weight-medium);
   gap: var(--t-spacing-1);
   min-width: 0;
 }
 
 .title {
   min-width: 0;
+}
+
+.titleTruncated {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.content {
-  // Stops a card nested in the content from docking with its parent
-  --approval-card-bottom-border-width: initial;
-  --approval-card-bottom-radius: initial;
+.titleWrapped {
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
 
+.headerEnd {
+  display: flex;
+  flex-shrink: 0;
+  margin-inline-start: auto;
+}
+
+.description {
+  color: var(--t-font-color-secondary);
+  overflow-wrap: anywhere;
+}
+
+.content {
   background-color: var(--t-background-primary);
   border: 1px solid var(--t-border-color-medium);
   border-radius: var(--t-border-radius-sm);
@@ -71,9 +89,8 @@
   padding: var(--t-spacing-2);
 }
 
-.contentPlain {
-  background-color: transparent;
-  border: none;
+.contentFlush {
+  gap: 0;
   padding: 0;
 }
 

@@ -9,15 +9,32 @@
   --card-header-border-width: initial;
   --card-content-padding: initial;
   --card-footer-padding: initial;
+  --card-border-radius: initial;
 
   background-color: var(--card-background-color, transparent);
   border: 1px solid var(--t-border-color-medium);
-  border-radius: var(--t-border-radius-md);
+  // A host docks the outermost card onto the surface below by setting --dock-bottom-*
+  border-bottom-width: var(--dock-bottom-border-width, 1px);
+  border-radius: var(--card-border-radius, var(--t-border-radius-md));
+  border-end-end-radius: var(
+    --dock-bottom-radius,
+    var(--card-border-radius, var(--t-border-radius-md))
+  );
+  border-end-start-radius: var(
+    --dock-bottom-radius,
+    var(--card-border-radius, var(--t-border-radius-md))
+  );
   color: var(--t-font-color-secondary);
   font-size: inherit;
   font-weight: inherit;
   overflow: hidden;
   width: auto;
+
+  // Cards inside a card never dock
+  > * {
+    --dock-bottom-border-width: initial;
+    --dock-bottom-radius: initial;
+  }
 
   &[data-border-style='dashed'] {
     border-style: dashed;

@@ -1,0 +1,126 @@
+---
+title: AskCard
+description: Card that asks a person for a decision, an answer or a form, with the answering buttons in its footer.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
+import AskCardReference from '/snippets/ui/generated/components/feedback/ask-card.mdx';
+
+## Overview
+
+`AskCard` is the card the AI chat shows while it waits for a person: an action to approve, a question to answer or a form to fill in. It has a header with a title and an optional icon, a content area showing what the person reviews, and a footer with an optional hint and the buttons that answer. Front components that draw a tool's approval card use it so their card matches the built-in ones.
+
+<StoryEmbed
+  storyId="ui-feedback-askcard--display"
+  title="AskCard example"
+  height={220}
+/>
+
+## Usage
+
+```tsx
+import { AskCard } from 'twenty-ui/components/feedback';
+import { IconCalendarEvent } from 'twenty-ui/icon';
+import { Button } from 'twenty-ui/primitives/input';
+
+export const DeclineBookingCard = ({
+  onKeep,
+  onDecline,
+}: {
+  onKeep: () => void;
+  onDecline: () => void;
+}) => (
+  <AskCard
+    title="Decline booking"
+    icon={<IconCalendarEvent size={16} />}
+    hint="The guest gets a cancellation email"
+    actions={
+      <>
+        <Button size="sm" onClick={onKeep}>
+          Keep it
+        </Button>
+        <Button size="sm" variant="solid" color="danger" onClick={onDecline}>
+          Decline
+        </Button>
+      </>
+    }
+  >
+    Intro call with Ada, Tuesday 10:00
+  </AskCard>
+);
+```
+
+Most cards need only `title`, `icon`, `hint`, `actions` and the content.
+
+## Header
+
+The title truncates on one line. Pass `isTitleTruncated={false}` for a title that must wrap, such as a question. `titleEndElement` sits right after the title with the title's typography and stays visible while the title truncates, such as a chip for the record the action changes. `headerEndElement` sits at the end of the row with its own typography, such as a pager. `description` adds a line under the title. Leave every header slot empty for a card without a header.
+
+```tsx
+import { useState } from 'react';
+import { AskCard } from 'twenty-ui/components/feedback';
+import { CountPager } from 'twenty-ui/components/navigation';
+import { IconHelpCircle } from 'twenty-ui/icon';
+import { Button } from 'twenty-ui/primitives/input';
+
+const QUESTIONS = [
+  'Which team should own the follow-up with Ada?',
+  'When should we call her back?',
+];
+
+export const FollowUpQuestions = ({ onSend }: { onSend: () => void }) => {
+  const [questionIndex, setQuestionIndex] = useState(0);
+
+  return (
+    <AskCard
+      title={QUESTIONS[questionIndex]}
+      icon={<IconHelpCircle size={16} />}
+      isTitleTruncated={false}
+      headerEndElement={
+        <CountPager
+          aria-label="Questions"
+          index={questionIndex}
+          count={QUESTIONS.length}
+          onIndexChange={setQuestionIndex}
+          positionText={`${questionIndex + 1}/${QUESTIONS.length}`}
+          previousLabel="Previous question"
+          nextLabel="Next question"
+        />
+      }
+      actions={
+        <Button size="sm" variant="solid" color="accent" onClick={onSend}>
+          Send
+        </Button>
+      }
+    >
+      Pick an answer or write your own.
+    </AskCard>
+  );
+};
+```
+
+## Content
+
+The content sits in a white bordered box with inner spacing by default. Use `contentVariant="boxedFlush"` for a list that draws its own rows edge to edge inside the box, and `contentVariant="plain"` for content that draws its own surface, such as an email editor. Several plain children are spaced like sections. Pass `isPadded={false}` for sections that run edge to edge, such as answered questions separated by dividers.
+
+## Outcome and footer
+
+`outcome` nodes sit under the content, spaced like sections, such as the feedback left on a decision. The footer appears only when you pass `hint` or `actions`. Name the primary button after the action it runs and put it last. Your application owns the labels, their translations and the loading and disabled states.
+
+In a front component, answer the approval with `useToolCallApproval()` from `twenty-sdk/front-component`. See [logic functions](/developers/extend/apps/logic/logic-functions).
+
+## Docking
+
+`AskCard` is built on [Card](/ui/primitives/surfaces/card), so a host docks it onto the surface below by setting `--dock-bottom-border-width` and `--dock-bottom-radius` on an ancestor. The AI chat does this above its composer. Cards nested in an `AskCard` never dock.
+
+## Native integration
+
+Native attributes, `className`, `style`, and `ref` target the root `div`, a `Card.Root`. Use `render` to compose a different root element. Unlike a plain `Card.Root`, the root inherits its text color and does not clip its content. The icon is decorative and hidden from assistive technology.
+
+## Props
+
+<AskCardReference />
+
+<PageBanner illustration="card-page-messaging-channels" />

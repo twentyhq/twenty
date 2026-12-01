@@ -1,4 +1,4 @@
-import { type ComponentProps, useId } from 'react';
+import { type ComponentProps, type CSSProperties, useId } from 'react';
 import { Heading, Text } from '@ui/primitives/typography';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { ComponentDecorator } from '@ui/testing';
@@ -33,6 +33,27 @@ export const Display: Story = {
 export const Compact: Story = {
   args: { variant: 'compact' },
   parameters: { container: { width: 480 } },
+};
+
+const DOCKED_HOST_STYLE = {
+  '--dock-bottom-border-width': '0',
+  '--dock-bottom-radius': '0',
+} as CSSProperties;
+
+export const Docked: Story = {
+  parameters: { container: { width: 480 } },
+  render: (args) => (
+    <div style={DOCKED_HOST_STYLE}>
+      <Card.Root {...args} fullWidth>
+        <Card.Header>Customer import</Card.Header>
+        <Card.Content>
+          <Card.Root>
+            <Card.Content>A nested card keeps its own edges.</Card.Content>
+          </Card.Root>
+        </Card.Content>
+      </Card.Root>
+    </div>
+  ),
 };
 
 const CardDisplayExample = (props: ComponentProps<typeof Card.Root>) => {

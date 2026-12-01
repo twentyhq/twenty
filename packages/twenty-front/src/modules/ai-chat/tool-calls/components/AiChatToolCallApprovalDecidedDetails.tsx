@@ -7,16 +7,15 @@ import {
 } from 'twenty-shared/ai';
 import { type FrontComponentToolCallStatus } from 'twenty-sdk/front-component';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
+import { AskCard } from 'twenty-ui/components/feedback';
 import { IconMail } from 'twenty-ui/icon';
-import { themeCssVariables } from 'twenty-ui/theme';
+import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
+import { TextWithChatReferences } from '@/ai-chat/message-content/components/TextWithChatReferences';
 import { AiChatApprovalEmailReview } from '@/ai-chat/tool-calls/components/AiChatApprovalEmailReview';
-import { AiChatToolCallApprovalCardHeader } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalCardHeader';
 import { AiChatToolCallApprovalGenericArguments } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalGenericArguments';
 import { AiChatToolCallApprovalRecord } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecord';
 import { AiChatToolCallApprovalRecordFields } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordFields';
-import { StyledAiChatAskCard } from '@/ai-chat/tool-calls/components/StyledAiChatAskCard';
-import { StyledAiChatToolCallApprovalCardBody } from '@/ai-chat/tool-calls/components/StyledAiChatToolCallApprovalCardBody';
 import { getProposedToolCallLabel } from '@/ai-chat/tool-calls/utils/getProposedToolCallLabel';
 import { readEmailDraftFromToolArguments } from '@/ai-chat/tool-calls/utils/readEmailDraftFromToolArguments';
 
@@ -54,6 +53,7 @@ export const AiChatToolCallApprovalDecidedDetails = ({
   result,
 }: AiChatToolCallApprovalDecidedDetailsProps) => {
   const { t } = useLingui();
+  const theme = useTheme();
   const { proposal, status, feedback, error } = result;
   const outcomeError =
     error ??
@@ -69,54 +69,58 @@ export const AiChatToolCallApprovalDecidedDetails = ({
   const isDeletedRecord = template === 'recordDelete' && status === 'approved';
 
   return (
-    <StyledAiChatAskCard isPadded>
-      <AiChatToolCallApprovalCardHeader
-        title={getProposedToolCallLabel(proposal)}
-        Icon={isEmail ? IconMail : undefined}
-        summary={isEmail ? undefined : proposal.summary}
-      />
-      <StyledAiChatToolCallApprovalCardBody isBoxed={!isEmail}>
-        {isEmail && (
-          <AiChatApprovalEmailReview
-            draft={readEmailDraftFromToolArguments(proposal.arguments)}
-            onDraftChange={() => {}}
-            disabled
-          />
-        )}
-        {isDefined(objectNameSingular) &&
-          isDefined(recordId) &&
-          !isDeletedRecord && (
-            <AiChatToolCallApprovalRecord
-              objectNameSingular={objectNameSingular}
-              recordId={recordId}
-              label={t`Record:`}
-            />
+    <AskCard
+      title={getProposedToolCallLabel(proposal)}
+      icon={isEmail ? <IconMail size={theme.icon.size.md} /> : undefined}
+      description={
+        isEmail ? undefined : <TextWithChatReferences text={proposal.summary} />
+      }
+      contentVariant={isEmail ? 'plain' : 'boxed'}
+      outcome={
+        <>
+          {isNonEmptyString(feedback) && (
+            <StyledNote isError={false}>{t`Feedback: ${feedback}`}</StyledNote>
           )}
-        {hasRecordFields && (
-          <AiChatToolCallApprovalRecordFields
+          {isNonEmptyString(outcomeError) && (
+            <StyledNote isError>{outcomeError}</StyledNote>
+          )}
+        </>
+      }
+    >
+      {isEmail && (
+        <AiChatApprovalEmailReview
+          draft={readEmailDraftFromToolArguments(proposal.arguments)}
+          onDraftChange={() => {}}
+          disabled
+        />
+      )}
+      {isDefined(objectNameSingular) &&
+        isDefined(recordId) &&
+        !isDeletedRecord && (
+          <AiChatToolCallApprovalRecord
             objectNameSingular={objectNameSingular}
-            values={proposal.arguments}
-            readonly
-            onChange={() => {}}
+            recordId={recordId}
+            label={t`Record:`}
           />
         )}
-        {!isEmail && !hasRecordFields && template !== 'recordDelete' && (
-          <AiChatToolCallApprovalGenericArguments
-            toolCallId={toolCallId}
-            toolName={proposal.toolName}
-            toolArguments={proposal.arguments}
-            status={FRONT_COMPONENT_STATUS_BY_APPROVAL_STATUS[status]}
-            output={isPlainObject(result.output) ? result.output : undefined}
-            errorText={error}
-          />
-        )}
-      </StyledAiChatToolCallApprovalCardBody>
-      {isNonEmptyString(feedback) && (
-        <StyledNote isError={false}>{t`Feedback: ${feedback}`}</StyledNote>
+      {hasRecordFields && (
+        <AiChatToolCallApprovalRecordFields
+          objectNameSingular={objectNameSingular}
+          values={proposal.arguments}
+          readonly
+          onChange={() => {}}
+        />
       )}
-      {isNonEmptyString(outcomeError) && (
-        <StyledNote isError>{outcomeError}</StyledNote>
+      {!isEmail && !hasRecordFields && template !== 'recordDelete' && (
+        <AiChatToolCallApprovalGenericArguments
+          toolCallId={toolCallId}
+          toolName={proposal.toolName}
+          toolArguments={proposal.arguments}
+          status={FRONT_COMPONENT_STATUS_BY_APPROVAL_STATUS[status]}
+          output={isPlainObject(result.output) ? result.output : undefined}
+          errorText={error}
+        />
       )}
-    </StyledAiChatAskCard>
+    </AskCard>
   );
 };

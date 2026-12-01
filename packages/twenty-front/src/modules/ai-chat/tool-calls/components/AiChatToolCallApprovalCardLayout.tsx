@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react';
 import { isDefined } from 'twenty-shared/utils';
-import { ApprovalCard } from 'twenty-ui/components/feedback';
+import { AskCard } from 'twenty-ui/components/feedback';
 import { type IconComponent } from 'twenty-ui/icon';
 import { useTheme } from 'twenty-ui/theme';
 
@@ -32,7 +32,7 @@ export const AiChatToolCallApprovalCardLayout = ({
   const { handleFieldFocus, handleFieldBlur } = useAiChatAskCardFieldFocus();
 
   return (
-    <ApprovalCard
+    <AskCard
       title={title}
       titleEndElement={
         isDefined(record) ? (
@@ -47,11 +47,11 @@ export const AiChatToolCallApprovalCardLayout = ({
         isDefined(hint) ? <TextWithChatReferences text={hint} /> : undefined
       }
       actions={actions}
-      isContentBoxed={isContentBoxed}
+      contentVariant={isContentBoxed ? 'boxed' : 'plain'}
       onFocus={handleFieldFocus}
       onBlur={handleFieldBlur}
     >
       {children}
-    </ApprovalCard>
+    </AskCard>
   );
 };

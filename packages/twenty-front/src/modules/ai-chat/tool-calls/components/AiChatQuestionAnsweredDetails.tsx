@@ -6,11 +6,11 @@ import {
   type AskQuestionItem,
   type AskQuestionResponse,
 } from 'twenty-shared/ai';
+import { AskCard } from 'twenty-ui/components/feedback';
 import { IconCheck } from 'twenty-ui/icon';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 import { TextWithChatReferences } from '@/ai-chat/message-content/components/TextWithChatReferences';
-import { StyledAiChatAskCard } from '@/ai-chat/tool-calls/components/StyledAiChatAskCard';
 import { getQuestionOptionNumberIcon } from '@/ai-chat/tool-calls/utils/getQuestionOptionNumberIcon';
 
 const StyledQuestionSection = styled.div`
@@ -80,7 +80,7 @@ export const AiChatQuestionAnsweredDetails = ({
   const theme = useTheme();
 
   return (
-    <StyledAiChatAskCard>
+    <AskCard isPadded={false} contentVariant="plain">
       {entries.map(({ question, answer }, entryIndex) => {
         const selectedOptionIndices = answer?.selectedOptionIndices ?? [];
         const freeText = answer?.freeText?.trim();
@@ -139,6 +139,6 @@ export const AiChatQuestionAnsweredDetails = ({
           </Fragment>
         );
       })}
-    </StyledAiChatAskCard>
+    </AskCard>
   );
 };

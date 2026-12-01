@@ -7,8 +7,9 @@
  *                              |___/
  */
 
-export { ApprovalCard } from './ApprovalCard/ApprovalCard';
-export type { ApprovalCardProps } from './ApprovalCard/types/ApprovalCardProps';
+export { AskCard } from './AskCard/AskCard';
+export type { AskCardContentVariant } from './AskCard/types/AskCardContentVariant';
+export type { AskCardProps } from './AskCard/types/AskCardProps';
 export { Callout } from './Callout/Callout';
 export type { CalloutActionProps } from './Callout/types/CalloutActionProps';
 export type { CalloutColor } from './Callout/types/CalloutColor';
