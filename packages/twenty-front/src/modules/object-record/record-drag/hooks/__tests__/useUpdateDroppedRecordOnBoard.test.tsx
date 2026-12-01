@@ -1,0 +1,190 @@
+import { act, renderHook } from '@testing-library/react';
+import { Provider as JotaiProvider } from 'jotai';
+import { type ReactNode } from 'react';
+import { FieldMetadataType } from 'twenty-shared/types';
+
+import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
+import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
+import { RecordBoardContext } from '@/object-record/record-board/contexts/RecordBoardContext';
+import { useUpdateDroppedRecordOnBoard } from '@/object-record/record-drag/hooks/useUpdateDroppedRecordOnBoard';
+import { recordGroupDefinitionFamilyState } from '@/object-record/record-group/states/recordGroupDefinitionFamilyState';
+import { recordGroupIdsComponentState } from '@/object-record/record-group/states/recordGroupIdsComponentState';
+import {
+  type RecordGroupDefinition,
+  RecordGroupDefinitionType,
+} from '@/object-record/record-group/types/RecordGroupDefinition';
+import { recordIndexRecordIdsByGroupComponentFamilyState } from '@/object-record/record-index/states/recordIndexRecordIdsByGroupComponentFamilyState';
+import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
+import {
+  jotaiStore,
+  resetJotaiStore,
+} from '@/ui/utilities/state/jotai/jotaiStore';
+import { ViewComponentInstanceContext } from '@/views/states/contexts/ViewComponentInstanceContext';
+import { getDefaultObjectPermissions } from '@/object-metadata/utils/getDefaultObjectPermissions';
+
+jest.mock('@/object-record/record-form/hooks/useCompleteRecordUpdate', () => ({
+  useCompleteRecordUpdate: () => ({
+    completeRecordUpdate: async ({
+      updateInput,
+    }: {
+      updateInput: Record<string, unknown>;
+    }) => updateInput,
+  }),
+}));
+
+const instanceId = 'record-board-id';
+
+const stageField = {
+  name: 'stage',
+  type: FieldMetadataType.SELECT,
+} as FieldMetadataItem;
+
+const recordGroups = [
+  { id: 'new-group', value: 'NEW' },
+  { id: 'meeting-group', value: 'MEETING' },
+];
+
+const getLaneRecordIds = (recordGroupId: string) =>
+  jotaiStore.get(
+    recordIndexRecordIdsByGroupComponentFamilyState.atomFamily({
+      instanceId,
+      familyKey: recordGroupId,
+    }),
+  );
+
+const getRecord = (recordId: string) =>
+  jotaiStore.get(recordStoreFamilyState.atomFamily(recordId));
+
+const renderUpdateDroppedRecordOnBoard = (
+  updateOneRecord: () => Promise<unknown>,
+) => {
+  const Wrapper = ({ children }: { children: ReactNode }) => (
+    <JotaiProvider store={jotaiStore}>
+      <ViewComponentInstanceContext.Provider value={{ instanceId }}>
+        <RecordBoardContext.Provider
+          value={{
+            objectMetadataItem: {
+              id: 'opportunity-id',
+              nameSingular: 'opportunity',
+            } as EnrichedObjectMetadataItem,
+            selectFieldMetadataItem: stageField,
+            createOneRecord: () => {},
+            updateOneRecord,
+            deleteOneRecord: async () => {},
+            recordBoardId: instanceId,
+            objectPermissions: getDefaultObjectPermissions(),
+          }}
+        >
+          {children}
+        </RecordBoardContext.Provider>
+      </ViewComponentInstanceContext.Provider>
+    </JotaiProvider>
+  );
+
+  return renderHook(() => useUpdateDroppedRecordOnBoard(), {
+    wrapper: Wrapper,
+  }).result;
+};
+
+describe('useUpdateDroppedRecordOnBoard', () => {
+  beforeEach(() => {
+    resetJotaiStore();
+
+    jotaiStore.set(
+      recordGroupIdsComponentState.atomFamily({ instanceId }),
+      recordGroups.map(({ id }) => id),
+    );
+
+    recordGroups.forEach(({ id, value }, position) =>
+      jotaiStore.set(recordGroupDefinitionFamilyState.atomFamily(id), {
+        id,
+        value,
+        position,
+        type: RecordGroupDefinitionType.Value,
+        title: value,
+        color: 'blue',
+        isVisible: true,
+      } as RecordGroupDefinition),
+    );
+
+    jotaiStore.set(
+      recordIndexRecordIdsByGroupComponentFamilyState.atomFamily({
+        instanceId,
+        familyKey: 'new-group',
+      }),
+      ['a', 'b', 'c'],
+    );
+    jotaiStore.set(
+      recordIndexRecordIdsByGroupComponentFamilyState.atomFamily({
+        instanceId,
+        familyKey: 'meeting-group',
+      }),
+      ['d'],
+    );
+
+    [
+      { id: 'a', stage: 'NEW', position: 1 },
+      { id: 'b', stage: 'NEW', position: 2 },
+      { id: 'c', stage: 'NEW', position: 3 },
+      { id: 'd', stage: 'MEETING', position: 1 },
+    ].forEach((record) =>
+      jotaiStore.set(recordStoreFamilyState.atomFamily(record.id), {
+        ...record,
+        __typename: 'Opportunity',
+      }),
+    );
+  });
+
+  it('should keep the card in the target lane when the update succeeds', async () => {
+    const result = renderUpdateDroppedRecordOnBoard(async () => ({}));
+
+    await act(() =>
+      result.current.updateDroppedRecordOnBoard(
+        { recordId: 'b', position: 2 },
+        'MEETING',
+      ),
+    );
+
+    expect(getLaneRecordIds('new-group')).toEqual(['a', 'c']);
+    expect(getLaneRecordIds('meeting-group')).toEqual(['d', 'b']);
+    expect(getRecord('b')).toMatchObject({ stage: 'MEETING', position: 2 });
+  });
+
+  it('should move the card back to its original lane when the update fails', async () => {
+    const updateError = new Error('User does not have permission.');
+    const result = renderUpdateDroppedRecordOnBoard(async () => {
+      throw updateError;
+    });
+
+    await act(() =>
+      expect(
+        result.current.updateDroppedRecordOnBoard(
+          { recordId: 'b', position: 2 },
+          'MEETING',
+        ),
+      ).rejects.toBe(updateError),
+    );
+
+    expect(getLaneRecordIds('new-group')).toEqual(['a', 'b', 'c']);
+    expect(getLaneRecordIds('meeting-group')).toEqual(['d']);
+    expect(getRecord('b')).toMatchObject({ stage: 'NEW', position: 2 });
+  });
+
+  it('should restore the original order when a move inside the same lane fails', async () => {
+    const result = renderUpdateDroppedRecordOnBoard(async () => {
+      throw new Error('User does not have permission.');
+    });
+
+    await act(() =>
+      expect(
+        result.current.updateDroppedRecordOnBoard(
+          { recordId: 'a', position: 4 },
+          'NEW',
+        ),
+      ).rejects.toThrow(),
+    );
+
+    expect(getLaneRecordIds('new-group')).toEqual(['a', 'b', 'c']);
+    expect(getRecord('a')).toMatchObject({ stage: 'NEW', position: 1 });
+  });
+});

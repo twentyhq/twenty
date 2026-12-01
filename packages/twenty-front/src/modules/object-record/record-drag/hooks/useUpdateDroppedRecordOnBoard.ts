@@ -168,24 +168,65 @@ export const useUpdateDroppedRecordOnBoard = () => {
         );
       }
 
+      const recordTypename =
+        (initialRecord as { __typename?: string })?.__typename ?? 'Record';
+
       upsertRecordsInStore({
         partialRecords: [
           {
             ...initialRecord,
             id: recordId,
-            __typename:
-              (initialRecord as { __typename?: string })?.__typename ??
-              'Record',
+            __typename: recordTypename,
             [recordGroupColumnName]: targetRecordGroupValue,
             ...(isDefined(newPosition) && { position: newPosition }),
           } as ObjectRecord,
         ],
       });
 
-      updateOneRecord({
-        idToUpdate: recordId,
-        updateOneRecordInput,
-      });
+      try {
+        await updateOneRecord({
+          idToUpdate: recordId,
+          updateOneRecordInput,
+        });
+      } catch (error) {
+        if (!movingInsideSameRecordGroup) {
+          store.set(
+            recordIndexRecordIdsByGroupCallbackFamilyState(targetRecordGroupId),
+            store
+              .get(
+                recordIndexRecordIdsByGroupCallbackFamilyState(
+                  targetRecordGroupId,
+                ),
+              )
+              .filter((id) => id !== recordId),
+          );
+        }
+
+        store.set(
+          recordIndexRecordIdsByGroupCallbackFamilyState(initialRecordGroupId),
+          store
+            .get(
+              recordIndexRecordIdsByGroupCallbackFamilyState(
+                initialRecordGroupId,
+              ),
+            )
+            .filter((id) => id !== recordId)
+            .toSpliced(indexOfDroppedRecordInInitialRecordGroup, 0, recordId),
+        );
+
+        upsertRecordsInStore({
+          partialRecords: [
+            {
+              id: recordId,
+              __typename: recordTypename,
+              [recordGroupColumnName]: initialRecord[recordGroupColumnName],
+              position: initialRecord.position,
+            } as ObjectRecord,
+          ],
+        });
+
+        throw error;
+      }
     },
     [
       completeRecordUpdate,
