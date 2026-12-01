@@ -12,13 +12,13 @@ export const useIsRecordOpenedInSplitView = (
   const isInSidePanel = useWorkspaceSurface().type === 'side-panel';
   const openRecordIn = useResolveOpenRecordIn(objectMetadataItem.nameSingular);
 
-  const isCoreObjectRoute = isDefined(
+  const hasCoreObjectShowPage = isDefined(
     findCoreObjectShowPage(objectMetadataItem.nameSingular),
   );
 
   return (
     !isInSidePanel &&
-    !isCoreObjectRoute &&
+    !hasCoreObjectShowPage &&
     openRecordIn === OpenRecordIn.SPLIT_VIEW
   );
 };
