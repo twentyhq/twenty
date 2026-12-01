@@ -65,7 +65,7 @@ describe('WorkspaceRepository.updateMany', () => {
     await cleanupTestObject(objectMetadataId);
   });
 
-  it('stores long composite columns and returns canonical ids in input order', () =>
+  it('stores long composite columns and returns records in input order', () =>
     withRepository(async (repository) => {
       const firstId = randomUUID();
       const secondId = randomUUID();
@@ -82,7 +82,7 @@ describe('WorkspaceRepository.updateMany', () => {
 
       const result = await repository.updateMany([
         {
-          criteria: firstId.replace(/-/g, ''),
+          criteria: firstId,
           partialEntity: { [EMAIL_FIELD_NAME]: firstEmail },
         },
         {

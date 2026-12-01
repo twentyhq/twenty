@@ -258,7 +258,7 @@ describe('WorkspaceRepository mutations', () => {
 
       await repository.updateMany([
         { criteria: id, partialEntity: { state: 'SENT' } },
-        { criteria: id.replace(/-/g, ''), partialEntity: { state: 'LOST' } },
+        { criteria: id, partialEntity: { state: 'LOST' } },
       ]);
 
       const updates = executedStatements.filter(
@@ -287,61 +287,6 @@ describe('WorkspaceRepository mutations', () => {
       ]);
     });
 
-    it.each([
-      'AABBCCDD-EEFF-4000-8000-0123456789AB',
-      '{aabb-ccdd-eeff-4000-8000-0123-4567-89ab}',
-      'aabbccddeeff400080000123456789ab',
-    ])(
-      'should match PostgreSQL UUID input %s to the returned record and its snapshots',
-      async (criteria) => {
-        const id = 'aabbccdd-eeff-4000-8000-0123456789ab';
-        const { repository, emitDatabaseBatchEvent } = buildRepository({
-          shouldSkipEventEmission: false,
-          statementResultsByKind: {
-            SELECT: [
-              [
-                {
-                  delivery_id: id,
-                  delivery_state: 'PENDING',
-                  delivery_updatedAt: '2026-01-01T00:00:00.000Z',
-                },
-              ],
-              [
-                {
-                  delivery_id: id,
-                  delivery_state: 'SENT',
-                  delivery_updatedAt: '2026-02-01T00:00:00.000Z',
-                },
-              ],
-            ],
-            UPDATE: [[{ delivery_id: id }]],
-          },
-        });
-
-        const result = await repository.updateMany([
-          { criteria, partialEntity: { state: 'SENT' } },
-        ]);
-
-        expect(result.generatedMaps).toEqual([{ id }]);
-        expect(emitDatabaseBatchEvent).toHaveBeenCalledWith(
-          expect.objectContaining({
-            events: [
-              expect.objectContaining({
-                recordId: id,
-                properties: expect.objectContaining({
-                  before: expect.objectContaining({ state: 'PENDING' }),
-                  after: expect.objectContaining({
-                    state: 'SENT',
-                    updatedAt: new Date('2026-02-01T00:00:00.000Z'),
-                  }),
-                }),
-              }),
-            ],
-          }),
-        );
-      },
-    );
-
     it('should only write IDs returned by the permission-scoped lookup', async () => {
       const writableId = 'aabbccdd-eeff-4000-8000-0123456789ab';
       const deniedId = 'aabbccdd-eeff-4000-8000-0123456789ac';
@@ -359,7 +304,7 @@ describe('WorkspaceRepository mutations', () => {
 
       const result = await repository.updateMany([
         {
-          criteria: writableId.toUpperCase(),
+          criteria: writableId,
           partialEntity: { state: 'SENT' },
         },
         { criteria: deniedId, partialEntity: { state: 'LOST' } },

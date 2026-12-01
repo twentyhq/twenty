@@ -92,7 +92,6 @@ import {
   mergeReturnedUpdateTimestamps,
 } from 'src/engine/twenty-orm/repository/utils/update-event-records.util';
 import { canUpdateRecordsInOneStatement } from 'src/engine/twenty-orm/repository/utils/can-update-records-in-one-statement.util';
-import { normalizeRecordId } from 'src/engine/twenty-orm/repository/utils/normalize-record-id.util';
 import { type MutationUpdateValues } from 'src/engine/twenty-orm/query-builder/workspace-mutation-query-builder';
 import { WorkspaceSelectQueryBuilder } from 'src/engine/twenty-orm/query-builder/workspace-select-query-builder';
 import { compileTwentyOrmStatement } from 'src/engine/twenty-orm/utils/compile-twenty-orm-statement.util';
@@ -1112,19 +1111,10 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
     generatedMaps: ObjectRecord[];
     raw: ObjectRecord[];
   }> {
-    const inputs = args.inputs.map(({ id, data }) => ({
-      id: normalizeRecordId(id),
-      data,
-    }));
-
     return this.runWithValidationRules({
-      inputRecordIds: inputs.map(mapById),
+      inputRecordIds: args.inputs.map(mapById),
       write: (repository, writtenRecordsValidator) =>
-        repository.performBatchUpdate({
-          inputs,
-          columnsToReturn: args.columnsToReturn,
-          writtenRecordsValidator,
-        }),
+        repository.performBatchUpdate({ ...args, writtenRecordsValidator }),
     });
   }
 
