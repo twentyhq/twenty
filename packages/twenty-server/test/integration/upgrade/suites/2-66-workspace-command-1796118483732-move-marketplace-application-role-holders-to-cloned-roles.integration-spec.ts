@@ -653,9 +653,9 @@ describe('2-66 workspace commands - marketplace application roles (integration)'
     it('opens the original inbox channels and record shares to the clone too', async () => {
       const clone = await findCloneRole('Role backfill requested role');
 
-      expect(
-        (await findChannelRoleIds(channelId)).sort(),
-      ).toEqual([clone.id, roleIds.requested].sort());
+      expect((await findChannelRoleIds(channelId)).sort()).toEqual(
+        [clone.id, roleIds.requested].sort(),
+      );
       expect((await findSharePrincipalIds()).sort()).toEqual(
         [clone.id, roleIds.requested].sort(),
       );
