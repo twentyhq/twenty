@@ -204,6 +204,24 @@ describe('buildRecordExportFieldsFromSelection', () => {
       ],
       'needs at least one field of its related record',
     ],
+    [
+      [
+        selection({
+          fieldName: 'name',
+          selections: [selection({ fieldName: 'constructor' })],
+        }),
+      ],
+      'is not a sub-field of',
+    ],
+    [
+      [
+        selection({
+          fieldName: 'city',
+          selections: [selection({ fieldName: 'bogus' })],
+        }),
+      ],
+      'is not a sub-field of',
+    ],
   ])('rejects a selection it cannot export', (selections, message) => {
     expect(() => buildColumns(selections)).toThrow(message);
   });

@@ -27,26 +27,34 @@ const toFieldSelection = (
   ).map((subFieldName) => ({ fieldName: subFieldName, selections: [] })),
 });
 
+const toScalarSelections = (fieldNames: string[]): RecordExportSelection[] =>
+  fieldNames.map((fieldName) => ({ fieldName, selections: [] }));
+
 // A relation column exports its join columns, as relations are re-imported by id
 const toOwnColumnSelections = (
   fieldMetadataItem: FieldMetadataItem,
 ): RecordExportSelection[] => {
   if (fieldMetadataItem.type === FieldMetadataType.RELATION) {
-    return fieldMetadataItem.relation?.type === RelationType.MANY_TO_ONE
-      ? getRelationIdFieldNames(fieldMetadataItem).map((fieldName) => ({
-          fieldName,
-          selections: [],
-        }))
-      : [];
+    if (fieldMetadataItem.relation?.type !== RelationType.MANY_TO_ONE) {
+      return [];
+    }
+
+    return toScalarSelections(getRelationIdFieldNames(fieldMetadataItem));
   }
 
   if (fieldMetadataItem.type === FieldMetadataType.MORPH_RELATION) {
-    return getRelationIdFieldNames({
-      ...fieldMetadataItem,
-      morphRelations: (fieldMetadataItem.morphRelations ?? []).filter(
-        (morphRelation) => morphRelation.type === RelationType.MANY_TO_ONE,
-      ),
-    }).map((fieldName) => ({ fieldName, selections: [] }));
+    const manyToOneMorphRelations = (
+      fieldMetadataItem.morphRelations ?? []
+    ).filter(
+      (morphRelation) => morphRelation.type === RelationType.MANY_TO_ONE,
+    );
+
+    return toScalarSelections(
+      getRelationIdFieldNames({
+        ...fieldMetadataItem,
+        morphRelations: manyToOneMorphRelations,
+      }),
+    );
   }
 
   return [toFieldSelection(fieldMetadataItem)];

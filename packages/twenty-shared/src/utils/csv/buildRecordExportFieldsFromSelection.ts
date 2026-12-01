@@ -1,4 +1,5 @@
 import { doNotTranslate } from '@/i18n/do-not-translate';
+import { COMPOSITE_FIELD_SUB_FIELD_LABELS } from '@/constants/CompositeFieldSubFieldLabels';
 import { FieldMetadataType } from '@/types/FieldMetadataType';
 import { type buildRecordExportColumns } from '@/utils/csv/buildRecordExportColumns';
 import { computeRecordExportJoinColumnLabel } from '@/utils/csv/computeRecordExportJoinColumnLabel';
@@ -38,6 +39,10 @@ export type RecordExportSelectedField =
 export type RecordExportSelectedFieldFinder = (
   gqlFieldName: string,
 ) => RecordExportSelectedField | undefined;
+
+const FIELD_SUB_FIELD_LABELS: Partial<
+  Record<FieldMetadataType, Record<string, string>>
+> = COMPOSITE_FIELD_SUB_FIELD_LABELS;
 
 const TYPENAME_FIELD_NAME = '__typename';
 
@@ -127,6 +132,21 @@ const toScalarExportField = ({
   const subFieldNames = selection.selections
     .filter((subSelection) => !isTypenameSelection(subSelection))
     .map(({ fieldName }) => fieldName);
+  const knownSubFieldNames = new Set(
+    Object.keys(FIELD_SUB_FIELD_LABELS[selectedField.type] ?? {}),
+  );
+  const unknownSubFieldName = subFieldNames.find(
+    (subFieldName) => !knownSubFieldNames.has(subFieldName),
+  );
+
+  if (isDefined(unknownSubFieldName)) {
+    throw new CustomError(
+      doNotTranslate(
+        `"${unknownSubFieldName}" is not a sub-field of "${selectedField.label}"`,
+      ),
+      'RECORD_EXPORT_UNKNOWN_FIELD',
+    );
+  }
 
   return {
     name: selectedField.name,

@@ -11,6 +11,26 @@ const FIELD_SUB_FIELD_LABELS: Partial<
   Record<FieldMetadataType, Record<string, string>>
 > = COMPOSITE_FIELD_SUB_FIELD_LABELS;
 
+const findSubFieldEntries = ({
+  subFields,
+  subFieldNames,
+}: {
+  subFields: Record<string, string>;
+  subFieldNames?: string[];
+}): [string, string][] => {
+  if (!isDefined(subFieldNames)) {
+    return Object.entries(subFields);
+  }
+
+  const subFieldLabelByName = new Map(Object.entries(subFields));
+
+  return [...new Set(subFieldNames)].flatMap((subFieldName) => {
+    const subFieldLabel = subFieldLabelByName.get(subFieldName);
+
+    return isDefined(subFieldLabel) ? [[subFieldName, subFieldLabel]] : [];
+  });
+};
+
 export const buildRecordExportColumns = (
   fields: {
     name: string;
@@ -70,15 +90,10 @@ export const buildRecordExportColumns = (
         ];
       }
 
-      const subFieldEntries = isDefined(field.subFieldNames)
-        ? field.subFieldNames.flatMap((subFieldName) =>
-            isDefined(subFields[subFieldName])
-              ? [[subFieldName, subFields[subFieldName]] as const]
-              : [],
-          )
-        : Object.entries(subFields);
-
-      return subFieldEntries.map(([subFieldName, label]) => ({
+      return findSubFieldEntries({
+        subFields,
+        subFieldNames: field.subFieldNames,
+      }).map(([subFieldName, label]) => ({
         fieldName: field.name,
         label: `${field.label} / ${field.subFieldLabels?.[subFieldName] ?? label}`,
         type: field.type,
