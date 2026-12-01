@@ -1,9 +1,9 @@
 import { isString } from '@sniptt/guards';
 
-import { TRUNCATED_CHAT_REFERENCE_REGEX } from '@/ai/constants/truncated-chat-reference-regex.const';
 import { type ChatReferenceMatch } from '@/ai/types/ChatReferenceMatch';
 import { getChatReferenceSegments } from '@/ai/utils/get-chat-reference-segments.util';
 import { isAgentChatAssistantReference } from '@/ai/utils/is-agent-chat-assistant-reference.util';
+import { removeTruncatedChatReference } from '@/ai/utils/remove-truncated-chat-reference.util';
 
 const getChatReferencePreviewName = ({
   reference,
@@ -23,7 +23,7 @@ export const getAgentChatReferencePreviewText = ({
   text: string;
   assistantDisplayName: string;
 }): string =>
-  getChatReferenceSegments(text.replace(TRUNCATED_CHAT_REFERENCE_REGEX, ''))
+  getChatReferenceSegments(removeTruncatedChatReference(text))
     .map((segment) =>
       isString(segment)
         ? segment

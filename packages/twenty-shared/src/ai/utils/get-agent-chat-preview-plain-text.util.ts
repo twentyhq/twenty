@@ -1,9 +1,9 @@
 import { isString } from '@sniptt/guards';
 
-import { TRUNCATED_CHAT_REFERENCE_REGEX } from '@/ai/constants/truncated-chat-reference-regex.const';
 import { type ChatReferenceMatch } from '@/ai/types/ChatReferenceMatch';
 import { getChatReferenceSegments } from '@/ai/utils/get-chat-reference-segments.util';
 import { isAgentChatAssistantReference } from '@/ai/utils/is-agent-chat-assistant-reference.util';
+import { removeTruncatedChatReference } from '@/ai/utils/remove-truncated-chat-reference.util';
 import { getPlainTextFromMarkdown } from '@/markdown/utils/get-plain-text-from-markdown.util';
 
 const AGENT_CHAT_PREVIEW_MARKDOWN_MAX_LENGTH = 1_000;
@@ -17,9 +17,9 @@ const CHAT_REFERENCE_PLACEHOLDER_MARKER_REGEX = new RegExp(
 
 const cutAgentChatPreviewMarkdown = (markdown: string): string =>
   markdown.length > AGENT_CHAT_PREVIEW_MARKDOWN_MAX_LENGTH
-    ? markdown
-        .slice(0, AGENT_CHAT_PREVIEW_MARKDOWN_MAX_LENGTH)
-        .replace(TRUNCATED_CHAT_REFERENCE_REGEX, '')
+    ? removeTruncatedChatReference(
+        markdown.slice(0, AGENT_CHAT_PREVIEW_MARKDOWN_MAX_LENGTH),
+      )
     : markdown;
 
 const removeChatReferencePlaceholderMarkers = (text: string): string =>

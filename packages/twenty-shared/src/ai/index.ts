@@ -66,7 +66,6 @@ export { REACT_TO_MESSAGE_TOOL_NAME } from './constants/react-to-message-tool-na
 export { REQUEST_FORM_TOOL_NAME } from './constants/request-form-tool-name.const';
 export { SEARCH_RECORDS_TOOL_NAME } from './constants/search-records-tool-name.const';
 export { ToolCategory } from './constants/tool-category.const';
-export { TRUNCATED_CHAT_REFERENCE_REGEX } from './constants/truncated-chat-reference-regex.const';
 export { agentRunSummarySchema } from './schemas/agent-run-summary-schema';
 export { agentTriggerPromptDetailsSchema } from './schemas/agent-trigger-prompt-details-schema';
 export { agentTriggerRecordValuesSchema } from './schemas/agent-trigger-record-values-schema';
@@ -202,6 +201,7 @@ export { parseAgentChatAssistantReferenceBody } from './utils/parse-agent-chat-a
 export { parseAiModelVariantId } from './utils/parse-ai-model-variant-id.util';
 export { parseChatReferenceBody } from './utils/parse-chat-reference-body.util';
 export { parseChatReferences } from './utils/parse-chat-references.util';
+export { removeTruncatedChatReference } from './utils/remove-truncated-chat-reference.util';
 export { replaceMalformedChatReferencesWithDisplayName } from './utils/replace-malformed-chat-references-with-display-name.util';
 export { turnAgentChatThreadPresetFilterIntoThreadFieldsRecordGqlOperationFilter } from './utils/turn-agent-chat-thread-preset-filter-into-thread-fields-record-gql-operation-filter.util';
 export { turnChannelInboxViewPresetFilterIntoRecordGqlOperationFilter } from './utils/turn-channel-inbox-view-preset-filter-into-record-gql-operation-filter.util';
