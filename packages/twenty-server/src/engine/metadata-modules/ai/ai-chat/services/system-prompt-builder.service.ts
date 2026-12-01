@@ -63,7 +63,7 @@ export class SystemPromptBuilderService {
       ],
     );
 
-    const sections = buildSystemPromptSections({
+    const { sharedSections, conversationSections } = buildSystemPromptSections({
       assistantDisplayName: isAiChatInboxEnabled
         ? assistantProfile.displayName
         : undefined,
@@ -77,10 +77,14 @@ export class SystemPromptBuilderService {
       userWorkspaceId,
       workspaceId,
       canAttachConversationToRecords: isAiChatInboxEnabled,
-    }).map((section) => ({
-      ...section,
-      estimatedTokenCount: estimateTokenCount(section.content),
-    }));
+    });
+
+    const sections = [...sharedSections, ...conversationSections].map(
+      (section) => ({
+        ...section,
+        estimatedTokenCount: estimateTokenCount(section.content),
+      }),
+    );
 
     return {
       sections,
