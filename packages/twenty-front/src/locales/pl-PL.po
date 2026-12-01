@@ -388,7 +388,7 @@ msgstr "{0, plural, one {Wyślij zaproszenie} few {Wyślij # zaproszenia} many {
 #. placeholder {0}: records.length
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
 msgid "{0, plural, one {Started when # record changed} other {Started when # records changed}}"
-msgstr ""
+msgstr "{0, plural, one {Uruchomiono, gdy zmienił się # rekord} few {Uruchomiono, gdy zmieniły się # rekordy} many {Uruchomiono, gdy zmieniło się # rekordów} other {Uruchomiono, gdy zmieniło się # rekordu}}"
 
 #. js-lingui-id: xpxT5R
 #. placeholder {0}: tools.length
@@ -11830,7 +11830,7 @@ msgstr "Edytuj tłumaczenia"
 #. js-lingui-id: kpOb8q
 #: src/modules/side-panel/pages/ai-chat-prompt-details/components/SidePanelAiChatPromptDetailsEditTriggerFooter.tsx
 msgid "Edit trigger"
-msgstr ""
+msgstr "Edytuj wyzwalacz"
 
 #. js-lingui-id: 8TA4hU
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
@@ -22251,7 +22251,7 @@ msgstr "Liczba miejsc po przecinku"
 #. js-lingui-id: TpxSkr
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuSectionVisibleItemLimitEditor.tsx
 msgid "Number of items to show"
-msgstr ""
+msgstr "Liczba elementów do wyświetlenia"
 
 #. js-lingui-id: Dh3U6L
 #: src/modules/activities/calendar/components/CalendarEventComposerRecurrenceFields.tsx
@@ -29495,12 +29495,12 @@ msgstr "Rozpoczęto"
 #. js-lingui-id: NdUAxF
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
 msgid "Started automatically"
-msgstr ""
+msgstr "Uruchomiono automatycznie"
 
 #. js-lingui-id: BWWnfa
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
 msgid "Started on schedule"
-msgstr ""
+msgstr "Uruchomiono zgodnie z harmonogramem"
 
 #. js-lingui-id: hTX65V
 #: src/modules/settings/emailing-domains/components/SettingsEmailingDomainVerifyButton.tsx
@@ -29510,37 +29510,37 @@ msgstr "Rozpoczęto proces weryfikacji"
 #. js-lingui-id: Bk0CUE
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
 msgid "Started when {recordChip} changed"
-msgstr ""
+msgstr "Uruchomiono, gdy zmieniono {recordChip}"
 
 #. js-lingui-id: 1fDKLQ
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
 msgid "Started when {recordChip} was created"
-msgstr ""
+msgstr "Uruchomiono, gdy utworzono {recordChip}"
 
 #. js-lingui-id: uz8DnA
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
 msgid "Started when {recordChip} was created or updated"
-msgstr ""
+msgstr "Uruchomiono, gdy utworzono lub zaktualizowano {recordChip}"
 
 #. js-lingui-id: A1SBb1
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
 msgid "Started when {recordChip} was deleted"
-msgstr ""
+msgstr "Uruchomiono, gdy usunięto {recordChip}"
 
 #. js-lingui-id: vKg/B/
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
 msgid "Started when {recordChip} was permanently deleted"
-msgstr ""
+msgstr "Uruchomiono, gdy trwale usunięto {recordChip}"
 
 #. js-lingui-id: Zp5yru
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
 msgid "Started when {recordChip} was restored"
-msgstr ""
+msgstr "Uruchomiono, gdy przywrócono {recordChip}"
 
 #. js-lingui-id: xmVPwF
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
 msgid "Started when {recordChip} was updated"
-msgstr ""
+msgstr "Uruchomiono, gdy zaktualizowano {recordChip}"
 
 #. js-lingui-id: rCIXU9
 #: src/modules/settings/billing/components/internal/SettingsBillingSubscriptionInfoCard.tsx

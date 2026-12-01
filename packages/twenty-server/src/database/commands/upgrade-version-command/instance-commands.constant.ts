@@ -363,7 +363,8 @@ import { DropAgentChatChannelViewsFastInstanceCommand } from 'src/database/comma
 import { AddApplicationAllowedOutboundHostsFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1796050306510-add-application-allowed-outbound-hosts';
 import { AddSplitViewObjectOpenRecordInFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1796051028339-add-split-view-object-open-record-in';
 import { SetLogicFunctionRuntimeDefaultToNodejs26FastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1796055516864-set-logic-function-runtime-default-to-nodejs26';
-import { RenameCommandMenuItemAvailabilityCoreObjectNameToNativePageKeySlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-slow-1796077840725-rename-command-menu-item-availability-core-object-name-to-native-page-key';
+import { AddCommandMenuItemAvailabilityNativePageKeyFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1796128625635-add-command-menu-item-availability-native-page-key';
+import { BackfillCommandMenuItemAvailabilityNativePageKeySlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-slow-1796128626635-backfill-command-menu-item-availability-native-page-key';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -729,5 +730,6 @@ export const INSTANCE_COMMANDS = [
   AddApplicationAllowedOutboundHostsFastInstanceCommand,
   AddSplitViewObjectOpenRecordInFastInstanceCommand,
   SetLogicFunctionRuntimeDefaultToNodejs26FastInstanceCommand,
-  RenameCommandMenuItemAvailabilityCoreObjectNameToNativePageKeySlowInstanceCommand,
+  AddCommandMenuItemAvailabilityNativePageKeyFastInstanceCommand,
+  BackfillCommandMenuItemAvailabilityNativePageKeySlowInstanceCommand,
 ];

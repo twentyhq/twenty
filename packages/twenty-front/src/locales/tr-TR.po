@@ -388,7 +388,7 @@ msgstr "{0, plural, one {Davetiye gönder} other {# davetiye gönder}}"
 #. placeholder {0}: records.length
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
 msgid "{0, plural, one {Started when # record changed} other {Started when # records changed}}"
-msgstr ""
+msgstr "{0, plural, one {# kayıt değiştiğinde başlatıldı} other {# kayıt değiştiğinde başlatıldı}}"
 
 #. js-lingui-id: xpxT5R
 #. placeholder {0}: tools.length
@@ -11830,7 +11830,7 @@ msgstr "Çevirileri düzenle"
 #. js-lingui-id: kpOb8q
 #: src/modules/side-panel/pages/ai-chat-prompt-details/components/SidePanelAiChatPromptDetailsEditTriggerFooter.tsx
 msgid "Edit trigger"
-msgstr ""
+msgstr "Tetikleyiciyi düzenle"
 
 #. js-lingui-id: 8TA4hU
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
@@ -22251,7 +22251,7 @@ msgstr "Ondalık basamak sayısı"
 #. js-lingui-id: TpxSkr
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuSectionVisibleItemLimitEditor.tsx
 msgid "Number of items to show"
-msgstr ""
+msgstr "Gösterilecek öğe sayısı"
 
 #. js-lingui-id: Dh3U6L
 #: src/modules/activities/calendar/components/CalendarEventComposerRecurrenceFields.tsx
@@ -29495,12 +29495,12 @@ msgstr "Başlatıldı"
 #. js-lingui-id: NdUAxF
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
 msgid "Started automatically"
-msgstr ""
+msgstr "Otomatik olarak başlatıldı"
 
 #. js-lingui-id: BWWnfa
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
 msgid "Started on schedule"
-msgstr ""
+msgstr "Zamanlamaya göre başlatıldı"
 
 #. js-lingui-id: hTX65V
 #: src/modules/settings/emailing-domains/components/SettingsEmailingDomainVerifyButton.tsx
@@ -29510,37 +29510,37 @@ msgstr "Doğrulama süreci başlatıldı"
 #. js-lingui-id: Bk0CUE
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
 msgid "Started when {recordChip} changed"
-msgstr ""
+msgstr "{recordChip} değiştirildiğinde başlatıldı"
 
 #. js-lingui-id: 1fDKLQ
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
 msgid "Started when {recordChip} was created"
-msgstr ""
+msgstr "{recordChip} oluşturulduğunda başlatıldı"
 
 #. js-lingui-id: uz8DnA
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
 msgid "Started when {recordChip} was created or updated"
-msgstr ""
+msgstr "{recordChip} oluşturulduğunda veya güncellendiğinde başlatıldı"
 
 #. js-lingui-id: A1SBb1
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
 msgid "Started when {recordChip} was deleted"
-msgstr ""
+msgstr "{recordChip} silindiğinde başlatıldı"
 
 #. js-lingui-id: vKg/B/
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
 msgid "Started when {recordChip} was permanently deleted"
-msgstr ""
+msgstr "{recordChip} kalıcı olarak silindiğinde başlatıldı"
 
 #. js-lingui-id: Zp5yru
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
 msgid "Started when {recordChip} was restored"
-msgstr ""
+msgstr "{recordChip} geri yüklendiğinde başlatıldı"
 
 #. js-lingui-id: xmVPwF
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
 msgid "Started when {recordChip} was updated"
-msgstr ""
+msgstr "{recordChip} güncellendiğinde başlatıldı"
 
 #. js-lingui-id: rCIXU9
 #: src/modules/settings/billing/components/internal/SettingsBillingSubscriptionInfoCard.tsx

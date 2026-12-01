@@ -12,7 +12,7 @@ type CommandMenuItemScopeRow = {
   conditionalAvailabilityExpression: string | null;
 };
 
-describe('2-66 slow instance command 1796077840725 - rename command menu item availability core object name to native page key (integration)', () => {
+describe('2-62 workspace command 1795427773230 - move workflow privacy command menu items to isPrivate, on a legacy availability scope (integration)', () => {
   const setCommandMenuItem = async ({
     availabilityNativePageKey,
     conditionalAvailabilityExpression,
@@ -55,7 +55,7 @@ describe('2-66 slow instance command 1796077840725 - rename command menu item av
     });
   });
 
-  it('lets an earlier workspace command update an item that still holds the scope from before the rename', async () => {
+  it('updates an item whose availability still holds the legacy workflow value', async () => {
     await setCommandMenuItem({
       availabilityNativePageKey: 'workflow',
       conditionalAvailabilityExpression: MAKE_WORKFLOW_PRIVATE.legacyExpression,

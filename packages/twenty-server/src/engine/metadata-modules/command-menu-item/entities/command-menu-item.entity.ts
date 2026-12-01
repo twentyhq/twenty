@@ -21,7 +21,7 @@ import { ADD_COMMAND_MENU_ITEM_TARGET_OBJECT_METADATA_UPGRADE_COMMAND_NAME } fro
 import { ADD_COMMAND_MENU_ITEM_CONDITIONAL_PINNED_EXPRESSION_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-39/add-command-menu-item-conditional-pinned-expression-upgrade-command-name.constant';
 import { ADD_CORE_VERSION_POINTERS_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-41/add-core-version-pointers-upgrade-command-name.constant';
 import { ADD_COMMAND_MENU_ITEM_AVAILABILITY_CORE_OBJECT_NAME_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-56/add-command-menu-item-availability-core-object-name-upgrade-command-name.constant';
-import { RENAME_COMMAND_MENU_ITEM_AVAILABILITY_CORE_OBJECT_NAME_TO_NATIVE_PAGE_KEY_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-66/rename-command-menu-item-availability-core-object-name-to-native-page-key-upgrade-command-name.constant';
+import { ADD_COMMAND_MENU_ITEM_AVAILABILITY_NATIVE_PAGE_KEY_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-66/add-command-menu-item-availability-native-page-key-upgrade-command-name.constant';
 import { WasIntroducedInUpgrade } from 'src/engine/core-modules/upgrade/decorators/was-introduced-in-upgrade.decorator';
 import { WasRenamedInUpgrade } from 'src/engine/core-modules/upgrade/decorators/was-renamed-in-upgrade.decorator';
 import { type PathCommandMenuItemPayload } from 'src/engine/metadata-modules/command-menu-item/dtos/types/path-command-menu-item-payload.type';
@@ -156,7 +156,7 @@ export class CommandMenuItemEntity
     {
       previousName: 'availabilityCoreObjectName',
       upgradeCommandName:
-        RENAME_COMMAND_MENU_ITEM_AVAILABILITY_CORE_OBJECT_NAME_TO_NATIVE_PAGE_KEY_UPGRADE_COMMAND_NAME,
+        ADD_COMMAND_MENU_ITEM_AVAILABILITY_NATIVE_PAGE_KEY_UPGRADE_COMMAND_NAME,
     },
   ])
   @Column({ nullable: true, type: 'varchar' })
