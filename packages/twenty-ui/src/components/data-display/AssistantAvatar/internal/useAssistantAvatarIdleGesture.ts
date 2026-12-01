@@ -29,7 +29,7 @@ const REACTIONS = [
 
 const pickIdleGesture = (face: AssistantAvatarFace): IdleStep[] => {
   const choice = Math.random();
-  if (choice < 0.52) return [BLINK];
+  if (choice < 0.46) return [BLINK];
 
   if (choice < 0.82) {
     return [
@@ -79,7 +79,7 @@ export const useAssistantAvatarIdleGesture = (
             steps = pickIdleGesture(face);
             advance();
           },
-          2800 + Math.random() * 4000,
+          2100 + Math.random() * 3000,
         );
       }
     };
