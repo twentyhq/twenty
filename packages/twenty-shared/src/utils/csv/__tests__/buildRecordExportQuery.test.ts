@@ -1,3 +1,4 @@
+import { type RecordGqlOperationOrderBy } from '@/types/RecordGqlOperationOrderBy';
 import { buildRecordExportQuery } from '@/utils/csv/buildRecordExportQuery';
 
 describe('buildRecordExportQuery', () => {
@@ -67,7 +68,7 @@ describe('buildRecordExportQuery', () => {
   });
 
   it('passes the order of a related-record selection, and the arguments of nested selections', () => {
-    const orderBy = [{ name: 'AscNullsFirst' }];
+    const orderBy: RecordGqlOperationOrderBy = [{ name: 'AscNullsFirst' }];
     const { query, variables } = buildRecordExportQuery({
       objectNameSingular: 'company',
       objectNamePlural: 'companies',
