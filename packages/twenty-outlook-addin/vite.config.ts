@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { type Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 
 const DEV_CERTS_DIRECTORY = join(homedir(), '.office-addin-dev-certs');
@@ -11,9 +12,7 @@ const getDevHttpsOptions = () => {
   const keyPath = join(DEV_CERTS_DIRECTORY, 'localhost.key');
 
   if (!existsSync(certificatePath) || !existsSync(keyPath)) {
-    throw new Error(
-      'No localhost certificate found. Run `yarn certs:install` once, then `yarn dev` again.',
-    );
+    return undefined;
   }
 
   return {
@@ -23,7 +22,21 @@ const getDevHttpsOptions = () => {
   };
 };
 
+// Checked when the dev server starts, not when tools such as knip or Vitest load this config
+const requireDevHttps = (): Plugin => ({
+  name: 'require-dev-https',
+  apply: (_config, { command, mode }) => command === 'serve' && mode !== 'test',
+  configureServer: (server) => {
+    if (server.config.server.https === undefined) {
+      throw new Error(
+        'No localhost certificate found. Run `yarn certs:install` once, then `yarn dev` again.',
+      );
+    }
+  },
+});
+
 export default defineConfig(({ command, mode }) => ({
+  plugins: [requireDevHttps()],
   build: {
     outDir: 'dist',
     emptyOutDir: true,
@@ -38,7 +51,6 @@ export default defineConfig(({ command, mode }) => ({
   server: {
     port: 3030,
     strictPort: true,
-    // Vitest also runs as serve, and CI has no localhost certificate
     https:
       command === 'serve' && mode !== 'test' ? getDevHttpsOptions() : undefined,
   },
