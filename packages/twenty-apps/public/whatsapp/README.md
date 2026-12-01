@@ -5,7 +5,7 @@
 ## What you get
 
 - **WhatsApp conversations in your CRM**: reply without leaving Twenty
-- **Contacts created for you**
+- **Contacts can be created automatically**
 - **Personal chats stay personal**: imported conversations are private by default
 
 ## Billing
