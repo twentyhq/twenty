@@ -166,7 +166,7 @@ export class CommandMenuItemEntity
     insert: false,
     update: false,
   })
-  availabilityNativePageKey: WasRemovedInUpgrade<string | null>;
+  availabilityNativePageKey: WasRemovedInUpgrade<string> | null;
 
   @WasIntroducedInUpgrade({
     upgradeCommandName:
