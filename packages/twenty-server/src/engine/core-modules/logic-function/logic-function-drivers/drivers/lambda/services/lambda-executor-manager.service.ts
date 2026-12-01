@@ -28,6 +28,7 @@ import {
   EXECUTOR_LAMBDA_MEMORY_MB,
   EXECUTOR_LAMBDA_TIMEOUT_SECONDS,
   LAMBDA_EPHEMERAL_STORAGE_MB,
+  LAMBDA_NO_PREBUILT_BUNDLE_CHECKSUM,
   LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG,
   LAMBDA_SDK_CLIENT_CHECKSUM_TAG,
   PREBUILT_BUNDLE_FILE_NAME,
@@ -312,12 +313,7 @@ export class LambdaExecutorManagerService {
       return null;
     }
 
-    const installedBundleChecksum =
-      lambdaExecutor.Tags?.[LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG];
-
-    return isNonEmptyString(installedBundleChecksum)
-      ? installedBundleChecksum
-      : null;
+    return this.getPrebuiltBundleChecksum(lambdaExecutor);
   }
 
   private async buildExecutorDescription(): Promise<string> {
@@ -333,12 +329,22 @@ export class LambdaExecutorManagerService {
     );
   }
 
+  private getPrebuiltBundleChecksum(
+    lambdaExecutor: Pick<GetFunctionCommandOutput, 'Tags'>,
+  ): string | null {
+    const prebuiltBundleChecksum =
+      lambdaExecutor.Tags?.[LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG];
+
+    return isDefined(prebuiltBundleChecksum) &&
+      prebuiltBundleChecksum !== LAMBDA_NO_PREBUILT_BUNDLE_CHECKSUM
+      ? prebuiltBundleChecksum
+      : null;
+  }
+
   private hasPrebuiltBundle(
     lambdaExecutor: Pick<GetFunctionCommandOutput, 'Tags'>,
   ) {
-    return isNonEmptyString(
-      lambdaExecutor.Tags?.[LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG],
-    );
+    return isDefined(this.getPrebuiltBundleChecksum(lambdaExecutor));
   }
 
   private async isExecutorCodeStale({
@@ -492,7 +498,7 @@ export class LambdaExecutorManagerService {
     }
   }
 
-  // Emptied rather than untagged: the server role has lambda:TagResource but not lambda:UntagResource.
+  // Set to none rather than removed: the server role has lambda:TagResource but not lambda:UntagResource.
   private async clearPrebuiltBundleChecksum(
     functionArn: string | undefined,
   ): Promise<void> {
@@ -501,7 +507,10 @@ export class LambdaExecutorManagerService {
     await lambdaClient.send(
       new TagResourceCommand({
         Resource: functionArn,
-        Tags: { [LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG]: '' },
+        Tags: {
+          [LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG]:
+            LAMBDA_NO_PREBUILT_BUNDLE_CHECKSUM,
+        },
       }),
     );
   }

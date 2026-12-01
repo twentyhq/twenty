@@ -23,7 +23,10 @@ import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs
 import { isDefined } from 'twenty-shared/utils';
 
 import { NON_PERSISTED_EXECUTOR_NAME_PREFIXES } from 'src/engine/core-modules/logic-function/logic-function-drivers/constants/non-persisted-executor-name-prefixes';
-import { LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
+import {
+  LAMBDA_NO_PREBUILT_BUNDLE_CHECKSUM,
+  LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG,
+} from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
 import { LAMBDA_EXECUTOR_DESCRIPTION_PREFIX } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-executor-description-prefix.constant';
 import { getLambdaExecutorFunctionName } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-executor-function-name.util';
 import { type LogicFunctionExecutorService } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
@@ -509,7 +512,9 @@ describe('Logic functions on the Lambda driver (integration)', () => {
         expect(lambda.Configuration?.Description).toBe(
           await getCurrentExecutorDescription(),
         );
-        expect(lambda.Tags?.[LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG]).toBe('');
+        expect(lambda.Tags?.[LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG]).toBe(
+          LAMBDA_NO_PREBUILT_BUNDLE_CHECKSUM,
+        );
       },
       LAMBDA_TEST_TIMEOUT_MS,
     );
