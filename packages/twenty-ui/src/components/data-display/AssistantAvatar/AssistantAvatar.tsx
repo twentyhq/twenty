@@ -31,6 +31,10 @@ export const AssistantAvatar = ({
   const avatarStyle: CSSProperties &
     Record<`--assistant-avatar-${string}`, string> = {
     '--assistant-avatar-body-color': themeCssVariables.color[`${color}4`],
+    '--assistant-avatar-dark-body-color': themeCssVariables.color[`${color}5`],
+    '--assistant-avatar-shade-color': themeCssVariables.color[`${color}8`],
+    '--assistant-avatar-dark-shade-color': themeCssVariables.color[`${color}3`],
+    '--assistant-avatar-body-image': `url("${ASSISTANT_AVATAR_BODY_ASSET_BY_SHAPE[shape]}")`,
     '--assistant-avatar-face-color':
       themeCssVariables.color[`${color}${faceShade}`],
     width: size,
@@ -54,10 +58,7 @@ export const AssistantAvatar = ({
       aria-labelledby={ariaLabelledBy}
       aria-hidden={ariaHidden ?? (hasAccessibleName ? undefined : true)}
     >
-      <AssistantAvatarLayer
-        image={ASSISTANT_AVATAR_BODY_ASSET_BY_SHAPE[shape]}
-        className={styles.body}
-      />
+      <span aria-hidden="true" className={styles.body} />
       <AssistantAvatarLayer
         image={ASSISTANT_AVATAR_FACE_ASSET_BY_FACE[face]}
         className={styles.face}

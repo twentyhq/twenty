@@ -6,7 +6,28 @@
 }
 
 .body {
-  background-color: var(--assistant-avatar-body-color);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-color: light-dark(
+    var(--assistant-avatar-body-color),
+    var(--assistant-avatar-dark-body-color)
+  );
+  mask: var(--assistant-avatar-body-image) center / contain no-repeat;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: light-dark(
+      var(--assistant-avatar-shade-color),
+      var(--assistant-avatar-dark-shade-color)
+    );
+    opacity: 0.58;
+    // Alpha holds the silhouette. Luminance holds the Blender shading.
+    mask: inherit;
+    mask-mode: luminance;
+  }
 }
 
 .face {
