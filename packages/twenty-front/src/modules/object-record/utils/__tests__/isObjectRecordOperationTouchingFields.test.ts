@@ -18,22 +18,31 @@ describe('isObjectRecordOperationTouchingFields', () => {
     ).toBe(expected);
   });
 
-  it('counts an update of many records when one of them touches a watched field', () => {
-    expect(
-      isObjectRecordOperationTouchingFields({
-        operation: {
-          type: 'update-many',
-          result: {
-            updateInputs: [
-              { recordId: 'first', updatedFields: [{ lastReadAt: null }] },
-              { recordId: 'second', updatedFields: [{ archivedAt: null }] },
-            ],
+  it.each([
+    ['one of them touches a watched field', [{ archivedAt: null }], true],
+    ['none of them touches a watched field', [{ lastReadAt: null }], false],
+  ])(
+    'tells an update of many records apart when %s',
+    (_, secondRecordUpdatedFields, expected) => {
+      expect(
+        isObjectRecordOperationTouchingFields({
+          operation: {
+            type: 'update-many',
+            result: {
+              updateInputs: [
+                { recordId: 'first', updatedFields: [{ lastReadAt: null }] },
+                {
+                  recordId: 'second',
+                  updatedFields: secondRecordUpdatedFields,
+                },
+              ],
+            },
           },
-        },
-        fieldNames: FIELD_NAMES,
-      }),
-    ).toBe(true);
-  });
+          fieldNames: FIELD_NAMES,
+        }),
+      ).toBe(expected);
+    },
+  );
 
   it('counts every operation that adds or removes records', () => {
     expect(
