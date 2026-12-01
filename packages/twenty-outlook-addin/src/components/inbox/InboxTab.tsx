@@ -109,12 +109,11 @@ export const InboxTab = ({
     }
   };
 
-  const visibleThreads =
-    firstPage?.status === 'loaded'
-      ? [firstPage.data, ...morePages]
-          .flatMap(({ threads }) => threads)
-          .filter(({ id }) => !triagedThreadIds.includes(id))
-      : [];
+  const loadedPages =
+    firstPage?.status === 'loaded' ? [firstPage.data, ...morePages] : [];
+  const visibleThreads = loadedPages
+    .flatMap(({ threads }) => threads)
+    .filter(({ id }) => !triagedThreadIds.includes(id));
 
   return (
     <div className="inbox-tab">

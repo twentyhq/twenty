@@ -22,7 +22,10 @@ export const TaskPane = ({ workspace, onSignOut }: TaskPaneProps) => {
   const [tab, setTab] = useState<TaskPaneTab>('assistant');
   const chat = useAgentChat();
 
-  const openInboxThread = ({ id, title }: InboxThread) => {
+  const openInboxThread = ({
+    id,
+    title,
+  }: Pick<InboxThread, 'id' | 'title'>) => {
     setTab('assistant');
     void chat.startInboxConversation({
       threadId: id,
