@@ -482,6 +482,11 @@ Twenty supporta le funzioni logiche per i workflow e l'interprete del codice per
 LOGIC_FUNCTION_TYPE=LOCAL  # default when NODE_ENV=development
 ```
 
+Il driver locale esegue ogni esecuzione nel proprio processo figlio Node.js sull'host. Due variabili d'ambiente, lette all'avvio, limitano ciò che utilizzano:
+
+* `LOGIC_FUNCTION_LOCAL_MAX_CONCURRENT_EXECUTIONS` (predefinito `5`): processi figlio in esecuzione contemporaneamente in ciascun processo server o worker. Le ulteriori esecuzioni attendono uno slot libero. Anche le build dei componenti front-end utilizzano questi slot. Un processo figlio inattivo occupa circa 50 MB; dimensiona la memoria per il caso peggiore di slot × `LOGIC_FUNCTION_LOCAL_MAX_OLD_SPACE_SIZE_MB`, più l'overhead del processo.
+* `LOGIC_FUNCTION_LOCAL_MAX_OLD_SPACE_SIZE_MB` (predefinito `512`): limite dell'heap di ciascun processo figlio della funzione logica. Le build dei componenti front-end non sono soggette a questo limite dell'heap.
+
 **Per la produzione (AWS):**
 
 ```bash
