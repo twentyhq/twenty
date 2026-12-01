@@ -1,3 +1,4 @@
+import { TOTAL_COUNT_GQL_FIELD_NAME } from 'twenty-shared/constants';
 import {
   AggregateOperations,
   FieldMetadataType,
@@ -30,8 +31,6 @@ type RecordExportFieldFinderContext = {
     aggregateFieldLabel?: string;
   }) => string;
 };
-
-const TOTAL_COUNT_GQL_FIELD_NAME = 'totalCount';
 
 export const buildRecordExportSelectedFieldFinder = ({
   flatObjectMetadata,

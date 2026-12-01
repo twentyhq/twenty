@@ -157,17 +157,22 @@ describe('getRecordIndexExportSelections', () => {
       {
         fieldName: personOpportunities.name,
         responseKey: expect.stringMatching(/^pointOfContactForOpportunities_/),
-        arguments: { filter: openDealsFilter, first: 1 },
-        relationObjectNameSingular: 'opportunity',
+        arguments: {
+          relationObjectNameSingular: 'opportunity',
+          filter: openDealsFilter,
+          first: 1,
+        },
         selections: [{ fieldName: 'sumAmountAmountMicros', selections: [] }],
       },
       {
         fieldName: personOpportunities.name,
         responseKey: expect.stringMatching(/^pointOfContactForOpportunities_/),
-        arguments: { filter: openDealsFilter, first: 3 },
-        relationObjectNameSingular: 'opportunity',
+        arguments: {
+          relationObjectNameSingular: 'opportunity',
+          filter: openDealsFilter,
+          first: 3,
+        },
         selections: [
-          { fieldName: 'totalCount', selections: [] },
           {
             fieldName: 'edges',
             selections: [
@@ -184,7 +189,7 @@ describe('getRecordIndexExportSelections', () => {
     ]);
   });
 
-  it('leaves out restricted scoped columns and lists through a join object', () => {
+  it('leaves out restricted scoped columns', () => {
     expect(
       getRecordIndexExportSelections({
         recordFields: [

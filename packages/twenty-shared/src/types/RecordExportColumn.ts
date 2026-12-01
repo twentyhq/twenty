@@ -7,7 +7,7 @@ export type RecordExportColumn = {
   type: FieldMetadataType;
   subFieldName?: string;
   relationFieldName?: string;
-  // The relation holds a list of records, joined into one cell
-  relatedRecordList?: { totalCountKey: string };
+  // The record holds a list of related records under recordKey, joined into one cell
+  relatedRecordList?: { recordKey: string; totalCountKey: string };
   aggregateOperation?: `${AggregateOperations}`;
 };

@@ -39,8 +39,11 @@ describe('buildRecordExportQuery', () => {
           {
             fieldName: 'opportunities',
             responseKey: 'opportunities_abc',
-            relationObjectNameSingular: 'opportunity',
-            arguments: { filter, first: 5 },
+            arguments: {
+              relationObjectNameSingular: 'opportunity',
+              filter,
+              first: 5,
+            },
             selections: [
               { fieldName: 'totalCount', selections: [] },
               {
@@ -61,5 +64,47 @@ describe('buildRecordExportQuery', () => {
         'query ExportRecords($filter: CompanyFilterInput, $orderBy: [CompanyOrderByInput], $opportunities_abcFilter: OpportunityFilterInput, $opportunities_abcFirst: Int) { companies(filter: $filter, orderBy: $orderBy) { edges { node { opportunities_abc: opportunities(filter: $opportunities_abcFilter, first: $opportunities_abcFirst) { totalCount edges { node { name } } } } } } }',
       variables: { opportunities_abcFilter: filter, opportunities_abcFirst: 5 },
     });
+  });
+
+  it('passes the order of a related-record selection, and the arguments of nested selections', () => {
+    const orderBy = [{ name: 'AscNullsFirst' }];
+    const { query, variables } = buildRecordExportQuery({
+      objectNameSingular: 'company',
+      objectNamePlural: 'companies',
+      selections: [
+        {
+          fieldName: 'people',
+          arguments: { relationObjectNameSingular: 'person', orderBy },
+          selections: [
+            {
+              fieldName: 'edges',
+              selections: [
+                {
+                  fieldName: 'node',
+                  selections: [
+                    {
+                      fieldName: 'taskTargets',
+                      arguments: {
+                        relationObjectNameSingular: 'taskTarget',
+                        first: 2,
+                      },
+                      selections: [{ fieldName: 'totalCount', selections: [] }],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+
+    expect(query).toContain(
+      '$peopleOrderBy: [PersonOrderByInput], $taskTargetsFirst: Int',
+    );
+    expect(query).toContain(
+      'people(orderBy: $peopleOrderBy) { edges { node { taskTargets(first: $taskTargetsFirst) { totalCount } } } }',
+    );
+    expect(variables).toEqual({ peopleOrderBy: orderBy, taskTargetsFirst: 2 });
   });
 });

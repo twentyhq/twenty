@@ -1,5 +1,6 @@
+import { TOTAL_COUNT_GQL_FIELD_NAME } from 'twenty-shared/constants';
 import { type RecordGqlFieldsRelationWithArguments } from 'twenty-shared/types';
-import { type RecordExportSelection } from 'twenty-shared/utils';
+import { isDefined, type RecordExportSelection } from 'twenty-shared/utils';
 
 // Related records export their own fields and composite sub-fields only, never further relations
 const getRelatedRecordGqlFields = (selections: RecordExportSelection[]) =>
@@ -20,18 +21,31 @@ export const getRelationWithArgumentsFromRecordExportSelection = ({
   arguments: relationArguments,
   selections,
 }: RecordExportSelection): RecordGqlFieldsRelationWithArguments => {
-  const nodeSelections = selections
-    .filter((selection) => selection.fieldName === 'edges')
+  const edgeSelections = selections.filter(
+    (selection) => selection.fieldName === 'edges',
+  );
+  const nodeSelections = edgeSelections
     .flatMap((edgeSelection) => edgeSelection.selections)
     .filter((edgeSelection) => edgeSelection.fieldName === 'node')
     .flatMap((nodeSelection) => nodeSelection.selections);
+  const filter = relationArguments?.filter;
+  const orderBy = relationArguments?.orderBy;
+  const first = relationArguments?.first;
 
   return {
     relationFieldName: fieldName,
-    ...relationArguments,
-    aggregateGqlFieldNames: selections
-      .filter((selection) => selection.fieldName !== 'edges')
-      .map((selection) => selection.fieldName),
+    ...(isDefined(filter) && { filter }),
+    ...(isDefined(orderBy) && { orderBy }),
+    ...(isDefined(first) && { first }),
+    // A list ends with the count of the related records it leaves out
+    aggregateGqlFieldNames: [
+      ...new Set([
+        ...selections
+          .filter((selection) => selection.fieldName !== 'edges')
+          .map((selection) => selection.fieldName),
+        ...(edgeSelections.length > 0 ? [TOTAL_COUNT_GQL_FIELD_NAME] : []),
+      ]),
+    ],
     recordGqlFields: {
       id: true,
       ...getRelatedRecordGqlFields(nodeSelections),

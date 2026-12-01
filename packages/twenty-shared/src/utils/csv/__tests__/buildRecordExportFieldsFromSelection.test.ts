@@ -219,7 +219,7 @@ describe('buildRecordExportFieldsFromSelection', () => {
     ]);
   });
 
-  it('exports the edges of related records as list columns, counting the left-out ones with totalCount', () => {
+  it('exports the edges of related records as list columns, with totalCount as its own column', () => {
     expect(
       buildColumns([
         selection({
@@ -244,8 +244,16 @@ describe('buildRecordExportFieldsFromSelection', () => {
         fieldName: 'name',
         label: 'Deals › Name',
         type: FieldMetadataType.TEXT,
-        relationFieldName: 'deals_abc',
-        relatedRecordList: { totalCountKey: 'deals_abcTotalCount' },
+        relatedRecordList: {
+          recordKey: 'deals_abc',
+          totalCountKey: 'deals_abcTotalCount',
+        },
+      },
+      {
+        fieldName: 'deals_abcTotalCount',
+        label: 'Deals › Count all',
+        type: FieldMetadataType.NUMBER,
+        aggregateOperation: AggregateOperations.COUNT,
       },
     ]);
   });

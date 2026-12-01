@@ -1,5 +1,6 @@
 import { doNotTranslate } from '@/i18n/do-not-translate';
 import { COMPOSITE_FIELD_SUB_FIELD_LABELS } from '@/constants/CompositeFieldSubFieldLabels';
+import { TOTAL_COUNT_GQL_FIELD_NAME } from '@/constants/TotalCountGqlFieldName';
 import { type AggregateOperations } from '@/types/AggregateOperations';
 import { FieldMetadataType } from '@/types/FieldMetadataType';
 import { type RecordGqlOperationFilter } from '@/types/RecordGqlOperationFilter';
@@ -14,6 +15,8 @@ import { computeLookupColumnLabel } from '@/utils/views/computeLookupColumnLabel
 type RecordExportField = Parameters<typeof buildRecordExportColumns>[0][number];
 
 export type RecordExportRelationArguments = {
+  // Names the argument types when the query is printed
+  relationObjectNameSingular: string;
   filter?: RecordGqlOperationFilter;
   orderBy?: RecordGqlOperationOrderBy;
   first?: number;
@@ -25,8 +28,6 @@ export type RecordExportSelection = {
   // The key the record holds the field under, when it differs from the field name
   responseKey?: string;
   arguments?: RecordExportRelationArguments;
-  // Names the argument types when the query is printed
-  relationObjectNameSingular?: string;
 };
 
 export type RecordExportAggregate = {
@@ -75,8 +76,6 @@ const FIELD_SUB_FIELD_LABELS: Partial<
 > = COMPOSITE_FIELD_SUB_FIELD_LABELS;
 
 const TYPENAME_FIELD_NAME = '__typename';
-
-const TOTAL_COUNT_GQL_FIELD_NAME = 'totalCount';
 
 const isTypenameSelection = ({ fieldName }: RecordExportSelection) =>
   fieldName === TYPENAME_FIELD_NAME;
@@ -251,21 +250,22 @@ const buildRelatedRecordExportFieldsOrThrow = ({
   });
 };
 
-// Aggregates become summary columns and edges become list columns; with edges, totalCount only counts what a list leaves out
-const buildRelatedRecordsExportFieldsOrThrow = ({
-  selection,
-  selectedField,
+const buildRelatedRecordListExportFieldsOrThrow = ({
+  relationRecordKey,
+  relationLabel,
+  edgeSelections,
+  findTargetField,
 }: {
-  selection: RecordExportSelection;
-  selectedField: Extract<
-    RecordExportSelectedField,
-    { kind: 'oneToManyRelation' }
-  >;
+  relationRecordKey: string;
+  relationLabel: string;
+  edgeSelections: RecordExportSelection[];
+  findTargetField: RecordExportSelectedFieldFinder;
 }): RecordExportField[] => {
-  const relationRecordKey = getRecordKey(selection);
-  const connectionSelections = withoutTypename(selection.selections);
-  const nodeSelections = connectionSelections
-    .filter(({ fieldName }) => fieldName === 'edges')
+  if (edgeSelections.length === 0) {
+    return [];
+  }
+
+  const nodeSelections = edgeSelections
     .flatMap(({ selections }) => withoutTypename(selections))
     .flatMap((edgeSelection) => {
       if (edgeSelection.fieldName !== 'node') {
@@ -279,16 +279,42 @@ const buildRelatedRecordsExportFieldsOrThrow = ({
 
       return withoutTypename(edgeSelection.selections);
     });
-  const hasEdges = connectionSelections.some(
+  const relatedRecordList = {
+    recordKey: relationRecordKey,
+    totalCountKey: getRelationAggregateRecordKey({
+      relationRecordKey,
+      aggregateGqlFieldName: TOTAL_COUNT_GQL_FIELD_NAME,
+    }),
+  };
+
+  return buildRelatedRecordExportFieldsOrThrow({
+    relationLabel,
+    targetSelections: nodeSelections,
+    findTargetField,
+  }).map((listField) => ({ ...listField, relatedRecordList }));
+};
+
+// Edges become list columns and every other selected field a summary column
+const buildRelatedRecordsExportFieldsOrThrow = ({
+  selection,
+  selectedField,
+}: {
+  selection: RecordExportSelection;
+  selectedField: Extract<
+    RecordExportSelectedField,
+    { kind: 'oneToManyRelation' }
+  >;
+}): RecordExportField[] => {
+  const relationRecordKey = getRecordKey(selection);
+  const connectionSelections = withoutTypename(selection.selections);
+  const edgeSelections = connectionSelections.filter(
     ({ fieldName }) => fieldName === 'edges',
   );
   const aggregateSelections = connectionSelections.filter(
-    ({ fieldName }) =>
-      fieldName !== 'edges' &&
-      !(hasEdges && fieldName === TOTAL_COUNT_GQL_FIELD_NAME),
+    ({ fieldName }) => fieldName !== 'edges',
   );
 
-  if (!hasEdges && aggregateSelections.length === 0) {
+  if (connectionSelections.length === 0) {
     throw new CustomError(
       doNotTranslate(
         `"${selectedField.label}" needs its edges or at least one aggregate`,
@@ -297,22 +323,12 @@ const buildRelatedRecordsExportFieldsOrThrow = ({
     );
   }
 
-  const listFields = hasEdges
-    ? buildRelatedRecordExportFieldsOrThrow({
-        relationLabel: selectedField.label,
-        targetSelections: nodeSelections,
-        findTargetField: selectedField.findTargetField,
-      }).map((listField) => ({
-        ...listField,
-        relationFieldName: relationRecordKey,
-        relatedRecordList: {
-          totalCountKey: getRelationAggregateRecordKey({
-            relationRecordKey,
-            aggregateGqlFieldName: TOTAL_COUNT_GQL_FIELD_NAME,
-          }),
-        },
-      }))
-    : [];
+  const listFields = buildRelatedRecordListExportFieldsOrThrow({
+    relationRecordKey,
+    relationLabel: selectedField.label,
+    edgeSelections,
+    findTargetField: selectedField.findTargetField,
+  });
 
   const aggregateFields = aggregateSelections.map(({ fieldName }) => {
     const aggregate = selectedField.findAggregate(fieldName);

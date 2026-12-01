@@ -9,40 +9,40 @@ type RelationArgumentVariable = {
   value: unknown;
 };
 
+const getSelectionKey = ({ fieldName, responseKey }: RecordExportSelection) =>
+  responseKey ?? fieldName;
+
 // Arguments go in as variables because some filter values are enums, which inline JSON cannot express
-const getRelationArgumentVariables = ({
-  responseKey,
-  arguments: relationArguments,
-  relationObjectNameSingular,
-}: RecordExportSelection): RelationArgumentVariable[] => {
-  if (
-    !isDefined(responseKey) ||
-    !isDefined(relationArguments) ||
-    !isDefined(relationObjectNameSingular)
-  ) {
+const getRelationArgumentVariables = (
+  selection: RecordExportSelection,
+): RelationArgumentVariable[] => {
+  if (!isDefined(selection.arguments)) {
     return [];
   }
 
+  const { relationObjectNameSingular, filter, orderBy, first } =
+    selection.arguments;
   const typeName = capitalize(relationObjectNameSingular);
+  const variablePrefix = getSelectionKey(selection);
 
   return [
     {
       argumentName: 'filter',
-      variableName: `${responseKey}Filter`,
+      variableName: `${variablePrefix}Filter`,
       variableType: `${typeName}FilterInput`,
-      value: relationArguments.filter,
+      value: filter,
     },
     {
       argumentName: 'orderBy',
-      variableName: `${responseKey}OrderBy`,
+      variableName: `${variablePrefix}OrderBy`,
       variableType: `[${typeName}OrderByInput]`,
-      value: relationArguments.orderBy,
+      value: orderBy,
     },
     {
       argumentName: 'first',
-      variableName: `${responseKey}First`,
+      variableName: `${variablePrefix}First`,
       variableType: 'Int',
-      value: relationArguments.first,
+      value: first,
     },
   ].filter(({ value }) => isDefined(value));
 };
@@ -55,17 +55,27 @@ const collectRelationArgumentVariables = (
     ...collectRelationArgumentVariables(selection.selections),
   ]);
 
-const serializeSelection = (selection: RecordExportSelection): string => {
+const serializeSelectionHead = (selection: RecordExportSelection): string => {
+  const fieldWithAlias = isDefined(selection.responseKey)
+    ? `${selection.responseKey}: ${selection.fieldName}`
+    : selection.fieldName;
   const argumentVariables = getRelationArgumentVariables(selection);
-  const head =
-    argumentVariables.length > 0
-      ? `${selection.responseKey}: ${selection.fieldName}(${argumentVariables
-          .map(
-            ({ argumentName, variableName }) =>
-              `${argumentName}: $${variableName}`,
-          )
-          .join(', ')})`
-      : selection.fieldName;
+
+  if (argumentVariables.length === 0) {
+    return fieldWithAlias;
+  }
+
+  const serializedArguments = argumentVariables
+    .map(
+      ({ argumentName, variableName }) => `${argumentName}: $${variableName}`,
+    )
+    .join(', ');
+
+  return `${fieldWithAlias}(${serializedArguments})`;
+};
+
+const serializeSelection = (selection: RecordExportSelection): string => {
+  const head = serializeSelectionHead(selection);
 
   return selection.selections.length > 0
     ? `${head} { ${serializeSelections(selection.selections)} }`

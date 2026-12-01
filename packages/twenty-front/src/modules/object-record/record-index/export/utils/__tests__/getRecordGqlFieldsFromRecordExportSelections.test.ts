@@ -45,10 +45,12 @@ describe('getRecordGqlFieldsFromRecordExportSelections', () => {
         {
           fieldName: 'pointOfContactForOpportunities',
           responseKey,
-          arguments: { filter: { stage: { in: ['NEW'] } }, first: 3 },
-          relationObjectNameSingular: 'opportunity',
+          arguments: {
+            relationObjectNameSingular: 'opportunity',
+            filter: { stage: { in: ['NEW'] } },
+            first: 3,
+          },
           selections: [
-            { fieldName: 'totalCount', selections: [] },
             {
               fieldName: 'edges',
               selections: [

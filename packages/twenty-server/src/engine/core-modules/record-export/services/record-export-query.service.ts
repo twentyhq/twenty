@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 
 import { t } from '@lingui/core/macro';
+import { TOTAL_COUNT_GQL_FIELD_NAME } from 'twenty-shared/constants';
 import {
   buildRecordExportColumns,
   buildRecordExportFieldsFromSelection,
@@ -26,8 +27,8 @@ import { parseRecordExportQueryOrThrow } from 'src/engine/core-modules/record-ex
 import { getRecordExportLocale } from 'src/engine/core-modules/record-export/utils/get-record-export-locale.util';
 import { toRecordExportSelections } from 'src/engine/core-modules/record-export/utils/to-record-export-selections.util';
 import { I18nService } from 'src/engine/core-modules/i18n/i18n.service';
-import { getAggregateOperationLabel } from 'src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util';
-import { getAggregateValueLabel } from 'src/modules/dashboard/chart-data/utils/get-aggregate-value-label.util';
+import { getAggregateOperationLabel } from 'src/engine/utils/get-aggregate-operation-label.util';
+import { getAggregateValueLabel } from 'src/engine/utils/get-aggregate-value-label.util';
 import { ApplicationTranslationCatalogService } from 'src/engine/metadata-modules/application-translation-catalog/services/application-translation-catalog.service';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
 import { buildObjectIdByNameMaps } from 'src/engine/metadata-modules/flat-object-metadata/utils/build-object-id-by-name-maps.util';
@@ -152,10 +153,8 @@ export class RecordExportQueryService {
 
     // A list cell ends with the count of the related records the server left out
     const listedRelationRecordKeys = new Set(
-      columns.flatMap(({ relatedRecordList, relationFieldName }) =>
-        isDefined(relatedRecordList) && isDefined(relationFieldName)
-          ? [relationFieldName]
-          : [],
+      columns.flatMap(({ relatedRecordList }) =>
+        isDefined(relatedRecordList) ? [relatedRecordList.recordKey] : [],
       ),
     );
 
@@ -178,7 +177,7 @@ export class RecordExportQueryService {
                       aggregates: [
                         ...new Set([
                           ...relation.selectedFields.aggregates,
-                          'totalCount',
+                          TOTAL_COUNT_GQL_FIELD_NAME,
                         ]),
                       ],
                     },

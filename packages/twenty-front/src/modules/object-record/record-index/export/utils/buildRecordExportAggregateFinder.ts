@@ -11,7 +11,6 @@ import {
   typedObjectEntries,
 } from 'twenty-shared/utils';
 
-// Labels aggregates as the summary columns of the table do
 export const buildRecordExportAggregateFinder = (
   relationObjectMetadataItem: Pick<EnrichedObjectMetadataItem, 'fields'>,
 ): ((aggregateGqlFieldName: string) => RecordExportAggregate | undefined) => {

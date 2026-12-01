@@ -225,26 +225,25 @@ describe('formatRecordExportRow', () => {
     );
   });
 
+  const dealsList = { recordKey: 'deals', totalCountKey: 'dealsTotalCount' };
+  const dealNameColumn: RecordExportColumn = {
+    fieldName: 'name',
+    label: 'Deals › Name',
+    type: FieldMetadataType.TEXT,
+    relatedRecordList: dealsList,
+  };
+  const dealAmountColumn: RecordExportColumn = {
+    fieldName: 'amount',
+    label: 'Deals › Amount / Amount',
+    type: FieldMetadataType.CURRENCY,
+    subFieldName: 'amountMicros',
+    relatedRecordList: dealsList,
+  };
+
   it('joins the values of related records and counts the ones the server left out', () => {
     expect(
       formatRecordExportRow({
-        columns: [
-          {
-            fieldName: 'name',
-            label: 'Deals › Name',
-            type: FieldMetadataType.TEXT,
-            relationFieldName: 'deals',
-            relatedRecordList: { totalCountKey: 'dealsTotalCount' },
-          },
-          {
-            fieldName: 'amount',
-            label: 'Deals › Amount / Amount',
-            type: FieldMetadataType.CURRENCY,
-            subFieldName: 'amountMicros',
-            relationFieldName: 'deals',
-            relatedRecordList: { totalCountKey: 'dealsTotalCount' },
-          },
-        ],
+        columns: [dealNameColumn, dealAmountColumn],
         record: {
           deals: [
             { name: 'Acme, renewal', amount: { amountMicros: 1500000 } },
@@ -255,6 +254,22 @@ describe('formatRecordExportRow', () => {
         },
       }),
     ).toBe('"Acme, renewal; Globex; +2",1.5; 2; +2\n');
+  });
+
+  it('keeps each related record at the same position in every cell of its list', () => {
+    expect(
+      formatRecordExportRow({
+        columns: [dealNameColumn, dealAmountColumn],
+        record: {
+          deals: [
+            { name: 'Acme', amount: { amountMicros: 1500000 } },
+            { name: '', amount: { amountMicros: 3000000 } },
+            { name: 'Globex', amount: { amountMicros: null } },
+          ],
+          dealsTotalCount: 3,
+        },
+      }),
+    ).toBe('Acme; ; Globex,1.5; 3; \n');
   });
 
   it('exports summary values raw, with currency sums in amounts rather than micros', () => {

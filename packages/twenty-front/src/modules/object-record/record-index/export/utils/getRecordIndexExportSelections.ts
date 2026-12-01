@@ -2,7 +2,6 @@ import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/Enriche
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { getLabelIdentifierFieldMetadataItem } from '@/object-metadata/utils/getLabelIdentifierFieldMetadataItem';
 import { getRelationIdFieldNames } from '@/object-metadata/utils/getRelationIdFieldNames';
-import { TOTAL_COUNT_GQL_FIELD_NAME } from '@/object-record/constants/TotalCountGqlFieldName';
 import { getRecordFieldLookupTarget } from '@/object-record/record-column-lookup/utils/getRecordFieldLookupTarget';
 import { isLookupTargetFieldReadable } from '@/object-record/record-column-lookup/utils/isLookupTargetFieldReadable';
 import { type ScopedRelationAlias } from '@/object-record/record-column-scope/types/ScopedRelationAlias';
@@ -76,7 +75,6 @@ type ExportedScopedRelationAlias = Pick<
   | 'isRestricted'
 >;
 
-// A summary selects its aggregate and a list its related records, with the column's scope as arguments
 const toScopedRelationSelections = ({
   relationWithArguments: { relationFieldName, filter, orderBy, first },
   relationObjectMetadataItem,
@@ -93,12 +91,15 @@ const toScopedRelationSelections = ({
 
   const selection: RecordExportSelection = {
     fieldName: relationFieldName,
-    arguments: { filter, orderBy, first },
-    relationObjectNameSingular: relationObjectMetadataItem.nameSingular,
+    arguments: {
+      relationObjectNameSingular: relationObjectMetadataItem.nameSingular,
+      filter,
+      orderBy,
+      first,
+    },
     selections: isDefined(summary)
       ? [{ fieldName: summary.aggregateGqlFieldName, selections: [] }]
       : [
-          { fieldName: TOTAL_COUNT_GQL_FIELD_NAME, selections: [] },
           {
             fieldName: 'edges',
             selections: [
@@ -201,12 +202,19 @@ export const getRecordIndexExportSelections = ({
       );
 
       if (isDefined(scopedRelationAlias)) {
+        if (scopedRelationAlias.isRestricted) {
+          return [];
+        }
+
         // Lists through a join object reach their records through a further relation, which an export cannot list yet
-        return scopedRelationAlias.isRestricted ||
-          (isDefined(scopedRelationAlias.scopedRelationJunction) &&
-            !isDefined(scopedRelationAlias.summary))
-          ? []
-          : toScopedRelationSelections(scopedRelationAlias);
+        if (
+          isDefined(scopedRelationAlias.scopedRelationJunction) &&
+          !isDefined(scopedRelationAlias.summary)
+        ) {
+          return [];
+        }
+
+        return toScopedRelationSelections(scopedRelationAlias);
       }
 
       const lookupTarget = getRecordFieldLookupTarget({
