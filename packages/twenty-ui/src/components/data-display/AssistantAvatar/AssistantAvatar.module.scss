@@ -95,9 +95,15 @@
       animation-delay: var(--assistant-avatar-head-delay, 0s);
       transition:
         --assistant-avatar-motion 180ms ease-out,
-        --assistant-avatar-idle-turn 350ms cubic-bezier(0.35, 0, 0.2, 1),
-        --assistant-avatar-idle-pitch 410ms ease-in-out,
+        --assistant-avatar-idle-turn 350ms cubic-bezier(0.35, 0, 0.2, 1)
+          var(--idle-return-delay, 0ms),
+        --assistant-avatar-idle-pitch 410ms ease-in-out
+          var(--idle-return-delay, 0ms),
         --assistant-avatar-pointer-weight 140ms ease-out;
+
+      &[data-idle-expression] {
+        --idle-return-delay: 100ms;
+      }
 
       &[data-tracks-pointer] {
         --eye-lead-x: clamp(

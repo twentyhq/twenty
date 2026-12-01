@@ -111,6 +111,7 @@ export const AssistantAvatar = ({
       data-size={size}
       data-tracks-pointer={followsPointer || undefined}
       data-activity={activity}
+      data-idle-expression={idlePose.expression}
       role={hasAccessibleName ? 'img' : undefined}
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledBy}
