@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react';
 
-import { useMediaQuery } from '@ui/utilities/responsive/hooks/useMediaQuery';
-
 import { type AssistantAvatarShape } from '../types/AssistantAvatarShape';
 
 const loaders = import.meta.glob<string>('./assets/pose-*.webp', {
@@ -35,13 +33,12 @@ export const useAssistantAvatarPoseImage = (
   shape: AssistantAvatarShape,
   enabled: boolean,
 ) => {
-  const allowsMotion = useMediaQuery('(prefers-reduced-motion: no-preference)');
   const [ready, setReady] = useState<{
     shape: AssistantAvatarShape;
     url: string;
   }>();
   useEffect(() => {
-    if (!enabled || !allowsMotion || loaded.has(shape)) return;
+    if (!enabled || loaded.has(shape)) return;
     let active = true;
     void loadPose(shape)
       .then((url) => {
@@ -53,9 +50,9 @@ export const useAssistantAvatarPoseImage = (
     return () => {
       active = false;
     };
-  }, [shape, enabled, allowsMotion]);
+  }, [shape, enabled]);
 
-  return enabled && allowsMotion
+  return enabled
     ? ready?.shape === shape
       ? ready.url
       : loaded.get(shape)

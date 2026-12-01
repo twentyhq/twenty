@@ -6,6 +6,8 @@ import { type CSSProperties, useLayoutEffect, useState } from 'react';
 import { themeCssVariables } from '@ui/theme/themeCssVariables';
 import { useThemeColorScheme } from '@ui/theme/useThemeColorScheme';
 
+import { useMediaQuery } from '@ui/utilities/responsive/hooks/useMediaQuery';
+
 import styles from './AssistantAvatar.module.scss';
 import { AssistantAvatarActivityFace } from './internal/components/AssistantAvatarActivityFace';
 import { AnimatedAssistantAvatarFace } from './internal/components/AnimatedAssistantAvatarFace';
@@ -15,6 +17,7 @@ import {
   ASSISTANT_AVATAR_FACE_ASSET_BY_FACE,
   SMALL_ASSISTANT_AVATAR_FACE_ASSET_BY_FACE,
 } from './internal/constants/assistantAvatarFaceAssetByFace.constant';
+import { useAssistantAvatarIdleGesture } from './internal/useAssistantAvatarIdleGesture';
 import { useAssistantAvatarPoseImage } from './internal/useAssistantAvatarPoseImage';
 import { useAssistantAvatarPointerTracking } from './internal/useAssistantAvatarPointerTracking';
 import { type AssistantAvatarProps } from './types/AssistantAvatarProps';
@@ -57,7 +60,15 @@ export const AssistantAvatar = ({
   // Keep the loaded layers through the return to rest, even on a quick re-entry.
   const hasTurnFrames =
     (activity !== undefined && hasBeenActive) || followsPointer;
-  const poseImage = useAssistantAvatarPoseImage(shape, Boolean(hasTurnFrames));
+  const allowsMotion = useMediaQuery('(prefers-reduced-motion: no-preference)');
+  const poseImage = useAssistantAvatarPoseImage(
+    shape,
+    Boolean(hasTurnFrames) && allowsMotion,
+  );
+  const idlePose = useAssistantAvatarIdleGesture(
+    face,
+    activity === 'idle' && allowsMotion,
+  );
   const isDark = useThemeColorScheme() === 'dark';
   const hasAccessibleName =
     isNonEmptyString(ariaLabel) || isNonEmptyString(ariaLabelledBy);
@@ -70,6 +81,8 @@ export const AssistantAvatar = ({
   const body = ASSISTANT_AVATAR_BODY_ASSET_BY_SHAPE[shape];
   const avatarStyle: CSSProperties &
     Record<`--assistant-avatar-${string}`, string> = {
+    '--assistant-avatar-idle-turn': String(idlePose.turn ?? 0),
+    '--assistant-avatar-idle-pitch': `${idlePose.pitch ?? 0}deg`,
     '--assistant-avatar-body-color':
       themeCssVariables.color[`${color}${isDark ? 5 : 4}`],
     '--assistant-avatar-shade-color':
@@ -111,7 +124,11 @@ export const AssistantAvatar = ({
         className={styles.face}
       />
       {activity && hasBeenActive && (
-        <AssistantAvatarActivityFace faceAssets={faceAssets} />
+        <AssistantAvatarActivityFace
+          faceAssets={faceAssets}
+          idleFace={idlePose.expression ?? face}
+          eyesClosed={idlePose.eyesClosed}
+        />
       )}
       {!activity && isAnimated && (
         <AnimatedAssistantAvatarFace

@@ -37,7 +37,15 @@
 
   .idle {
     transform-origin: center var(--pose-blink-origin, 50%);
-    animation: changeExpression 2s ease-in-out -100ms infinite paused;
+    transition:
+      transform 110ms ease-out,
+      opacity 140ms ease-out,
+      visibility 0s 140ms;
+
+    &[data-eyes-closed] {
+      transform: scaleY(0.18);
+      transition-duration: 75ms, 140ms, 0s;
+    }
   }
 
   .working .eyes {
@@ -52,20 +60,8 @@
     transform-origin: 62.5% var(--pose-pulse-origin, 50%);
   }
 
-  [data-activity='idle'] .idle,
   :is([data-activity='thinking'], [data-activity='working']) .working .eyes {
     animation-play-state: running;
-  }
-}
-
-@keyframes changeExpression {
-  0%,
-  100% {
-    transform: scaleY(0.25);
-  }
-  5%,
-  95% {
-    transform: scaleY(1);
   }
 }
 

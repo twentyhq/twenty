@@ -46,6 +46,18 @@
   initial-value: 0deg;
 }
 
+@property --assistant-avatar-idle-turn {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --assistant-avatar-idle-pitch {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 0deg;
+}
+
 @property --assistant-avatar-pointer-turn {
   syntax: '<number>';
   inherits: true;
@@ -88,6 +100,8 @@
       animation-delay: var(--assistant-avatar-head-delay, 0s);
       transition:
         --assistant-avatar-motion 180ms ease-out,
+        --assistant-avatar-idle-turn 440ms cubic-bezier(0.35, 0, 0.2, 1),
+        --assistant-avatar-idle-pitch 500ms ease-in-out,
         --assistant-avatar-pointer-weight 140ms ease-out,
         --assistant-avatar-pointer-turn var(--turn-response, 100ms) ease-out,
         --assistant-avatar-pointer-pitch var(--pitch-response, 125ms) ease-out;
@@ -131,21 +145,26 @@
       );
       --turn: calc(
         var(--assistant-avatar-turn) * var(--auto-weight) +
+          var(--assistant-avatar-idle-turn) *
+          (1 - var(--assistant-avatar-pointer-weight)) +
           var(--assistant-avatar-pointer-turn) *
           var(--assistant-avatar-pointer-weight)
       );
       --pitch: calc(
         var(--assistant-avatar-pitch) * var(--auto-weight) +
+          var(--assistant-avatar-idle-pitch) *
+          (1 - var(--assistant-avatar-pointer-weight)) +
           var(--assistant-avatar-pointer-pitch) *
           var(--assistant-avatar-pointer-weight)
       );
 
       &:not([data-activity]),
-      &[data-activity='static'] {
+      &[data-activity='static'],
+      &[data-activity='idle'] {
         animation-play-state: paused;
       }
 
-      &[data-activity]:not([data-activity='static']) {
+      &:is([data-activity='thinking'], [data-activity='working']) {
         --assistant-avatar-motion: 1;
       }
 
