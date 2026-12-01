@@ -14,8 +14,8 @@ Twenty applica l'unicità su determinati campi per prevenire record duplicati e 
 
 | Oggetto                    | Campi univoci                            |
 | -------------------------- | ---------------------------------------- |
-| **Persone**                | `id`, `email`                            |
-| **Aziende**                | `id`, `domain`                           |
+| **Persone**                | `id`, **Emails** (email principale)      |
+| **Aziende**                | `id`, **Nome Dominio**                   |
 | **Oggetti personalizzati** | Solo `id` (per impostazione predefinita) |
 
 <Note>Il campo `id` è l'identificatore interno di Twenty, generato automaticamente per ciascun record. Utilizza il formato UUID (ad es., `c776ee49-f608-4a77-8cc8-6fe96ae1e43f`).</Note>
@@ -53,7 +53,7 @@ Se il valore di un campo univoco corrisponde a un record esistente, quel record 
 <Warning>
 **I record eliminati contano ai fini dell'unicità.**
 
-I record eliminati in modo non definitivo (visibili in Menu Comandi → Vedi record eliminati) sono inclusi nei controlli di unicità. Se importi un record con lo stesso valore univoco di un record eliminato, il record eliminato verrà **ripristinato** con i nuovi dati.
+I record Soft-deleted (visibili in Menu Comando → Vedi cancellati [Object]) sono inclusi nei controlli di unicità. Se importi un record con lo stesso valore univoco di un record eliminato, il record eliminato verrà **ripristinato** con i nuovi dati.
 </Warning>
 
 ## Rilevamento dei duplicati durante l'importazione

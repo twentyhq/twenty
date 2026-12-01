@@ -106,6 +106,7 @@ export const CalendarEventComposerFields = ({
         <ComposerFieldRow label={t`Title`}>
           <Input
             variant="plain"
+            hasFocusRing={false}
             type="text"
             aria-label={t`Title`}
             placeholder={t`Add an event title`}

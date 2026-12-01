@@ -2689,7 +2689,6 @@ export interface Mutation {
     rotateApplicationRegistrationClientSecret: RotateClientSecret
     runAgent: RunAgentResult
     runApplicationHealthCheck?: ApplicationHealthCheckResult
-    runConnectionChecks: ConnectionCheckResult[]
     runMyApplicationHealthCheck?: ApplicationHealthCheckResult
     saveImapSmtpCaldavAccount: ImapSmtpCaldavConnectionSuccess
     sendAppChannelMessage: SendAppChannelMessageOutput
@@ -2938,7 +2937,7 @@ export interface ObjectMetadataCommandMenuItemPayload {
     __typename: 'ObjectMetadataCommandMenuItemPayload'
 }
 
-export type ObjectOpenRecordIn = 'RECORD_PAGE' | 'SIDE_PANEL' | 'USER_CHOICE'
+export type ObjectOpenRecordIn = 'RECORD_PAGE' | 'SIDE_PANEL' | 'SPLIT_VIEW' | 'USER_CHOICE'
 
 export interface ObjectPermission {
     canDestroyObjectRecords?: Scalars['Boolean']
@@ -3023,7 +3022,7 @@ export interface OnboardingStepSuccess {
     __typename: 'OnboardingStepSuccess'
 }
 
-export type OpenRecordIn = 'RECORD_PAGE' | 'SIDE_PANEL'
+export type OpenRecordIn = 'RECORD_PAGE' | 'SIDE_PANEL' | 'SPLIT_VIEW'
 
 export interface PageInfo {
     /** The cursor of the last returned record. */
@@ -3321,6 +3320,7 @@ export interface Query {
     checkWorkspaceSubdomainAvailability: SubdomainAvailabilityDTO
     commandMenuItem?: CommandMenuItem
     commandMenuItems: CommandMenuItem[]
+    connectionChecks: ConnectionCheckResult[]
     currentUser: User
     currentUserApplicationAuthorizations: ApplicationAuthorization[]
     currentUserSessions: UserSession[]
@@ -7677,7 +7677,6 @@ export interface MutationGenqlSelection{
     rotateApplicationRegistrationClientSecret?: (RotateClientSecretGenqlSelection & { __args: {id: Scalars['String']} })
     runAgent?: (RunAgentResultGenqlSelection & { __args: {input: RunAgentInput} })
     runApplicationHealthCheck?: (ApplicationHealthCheckResultGenqlSelection & { __args: {applicationId: Scalars['UUID']} })
-    runConnectionChecks?: (ConnectionCheckResultGenqlSelection & { __args: {applicationId: Scalars['UUID']} })
     runMyApplicationHealthCheck?: (ApplicationHealthCheckResultGenqlSelection & { __args: {applicationId: Scalars['UUID']} })
     saveImapSmtpCaldavAccount?: (ImapSmtpCaldavConnectionSuccessGenqlSelection & { __args: {connectionParameters: EmailAccountConnectionParameters, handle: Scalars['String'], id?: (Scalars['UUID'] | null)} })
     sendAppChannelMessage?: (SendAppChannelMessageOutputGenqlSelection & { __args: {input: SendAppChannelMessageInput} })
@@ -8353,6 +8352,7 @@ export interface QueryGenqlSelection{
     checkWorkspaceSubdomainAvailability?: (SubdomainAvailabilityDTOGenqlSelection & { __args: {subdomain: Scalars['String']} })
     commandMenuItem?: (CommandMenuItemGenqlSelection & { __args: {id: Scalars['UUID']} })
     commandMenuItems?: CommandMenuItemGenqlSelection
+    connectionChecks?: (ConnectionCheckResultGenqlSelection & { __args: {connectionProviderId: Scalars['UUID']} })
     currentUser?: UserGenqlSelection
     currentUserApplicationAuthorizations?: ApplicationAuthorizationGenqlSelection
     currentUserSessions?: UserSessionGenqlSelection
@@ -13838,6 +13838,7 @@ export const enumNavigationMenuItemType = {
 export const enumObjectOpenRecordIn = {
    RECORD_PAGE: 'RECORD_PAGE' as const,
    SIDE_PANEL: 'SIDE_PANEL' as const,
+   SPLIT_VIEW: 'SPLIT_VIEW' as const,
    USER_CHOICE: 'USER_CHOICE' as const
 }
 
@@ -13864,7 +13865,8 @@ export const enumOnboardingStatus = {
 
 export const enumOpenRecordIn = {
    RECORD_PAGE: 'RECORD_PAGE' as const,
-   SIDE_PANEL: 'SIDE_PANEL' as const
+   SIDE_PANEL: 'SIDE_PANEL' as const,
+   SPLIT_VIEW: 'SPLIT_VIEW' as const
 }
 
 export const enumPageLayoutTabLayoutMode = {

@@ -11,7 +11,7 @@ import {
 } from 'src/logic-functions/__tests__/follow-up-planner-fixtures';
 import { buildFollowUpPlannerPrompt } from 'src/logic-functions/domain/build-follow-up-planner-prompt.util';
 
-const buildPrompt = (transcript: unknown) =>
+const buildPrompt = (transcript: typeof TRANSCRIPT) =>
   buildFollowUpPlannerPrompt({
     title: 'Pricing call',
     startsAt: '2026-11-27T10:00:00.000Z',

@@ -9,6 +9,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
+import { OUTBOUND_HOST_GUARD_FILE_PATH } from 'src/engine/core-modules/logic-function/logic-function-drivers/constants/outbound-host-guard-file-path.constant';
 import { LOGIC_FUNCTION_TIMEOUT_ERROR_TYPE } from 'src/engine/core-modules/logic-function/logic-function-drivers/constants/logic-function-timeout-error-type.constant';
 import { buildLocalChildProcessEnv } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/local/utils/build-local-child-process-env.util';
 import { buildLocalChildProcessNodeFlags } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/local/utils/build-local-child-process-node-flags.util';
@@ -80,6 +81,10 @@ export class LocalChildProcessRunnerService {
     }
 
     const runnerPath = join(dir, '__runner.cjs');
+    // The child may only read its own directory, so the guard travels with the runner.
+    const outboundHostGuardPath = join(dir, '__outbound-host-guard.mjs');
+
+    await fs.copyFile(OUTBOUND_HOST_GUARD_FILE_PATH, outboundHostGuardPath);
     const handlerAccessor = `mod?.${handlerName.split('.').join('?.')}`;
     const code = `
       // Auto-generated. Do not edit.
@@ -87,6 +92,15 @@ export class LocalChildProcessRunnerService {
 
       (async () => {
         try {
+          if (process.env.TWENTY_ALLOWED_OUTBOUND_HOSTS) {
+            const { claimOutboundHostGuardOrThrow } = await import(
+              pathToFileURL(${JSON.stringify(outboundHostGuardPath)}).href
+            );
+            claimOutboundHostGuardOrThrow().restrict(
+              JSON.parse(process.env.TWENTY_ALLOWED_OUTBOUND_HOSTS),
+            );
+          }
+
           const builtUrl = pathToFileURL(${JSON.stringify(builtFileAbsPath)});
           const mod = await import(builtUrl.href);
           const handlerFn = ${handlerAccessor};

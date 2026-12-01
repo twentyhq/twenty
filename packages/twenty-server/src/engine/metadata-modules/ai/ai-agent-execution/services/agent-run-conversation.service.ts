@@ -5,11 +5,11 @@ import {
   type ExtendedFileUIPart,
   type ExtendedUIMessagePart,
 } from 'twenty-shared/ai';
-import { type RunAgentMessage } from 'twenty-shared/application';
 import { type ActorMetadata } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { In } from 'typeorm';
 
+import { type RunAgentMessageWithProviderMetadata } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/run-agent-message-with-provider-metadata.type';
 import { AgentChatStreamRecoveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-stream-recovery.service';
 import { AgentMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-role.enum';
 import { AgentMessageStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-status.enum';
@@ -100,7 +100,7 @@ export class AgentRunConversationService {
     senderWorkspaceMemberId: string | null;
     senderApplicationId: string | null;
     createdBy: ActorMetadata;
-    messages: RunAgentMessage[];
+    messages: RunAgentMessageWithProviderMetadata[];
     queuedMessageIds?: string[];
     requiresQueuedMessages?: boolean;
   }): Promise<{
@@ -183,7 +183,9 @@ export class AgentRunConversationService {
     });
   }
 
-  private buildMessageParts(message: RunAgentMessage): ExtendedUIMessagePart[] {
+  private buildMessageParts(
+    message: RunAgentMessageWithProviderMetadata,
+  ): ExtendedUIMessagePart[] {
     const fileParts = (message.attachments ?? []).map(
       (attachment): ExtendedFileUIPart => ({
         type: 'file',
@@ -196,7 +198,13 @@ export class AgentRunConversationService {
 
     return [
       ...(isNonEmptyString(message.content)
-        ? [{ type: 'text' as const, text: message.content }]
+        ? [
+            {
+              type: 'text' as const,
+              text: message.content,
+              providerMetadata: message.providerMetadata,
+            },
+          ]
         : []),
       ...fileParts,
     ];

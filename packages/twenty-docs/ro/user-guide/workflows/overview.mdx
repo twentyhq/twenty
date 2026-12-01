@@ -23,9 +23,13 @@ Recomandăm construirea automatizărilor pentru două scopuri principale:
 
 ### Pasul 1: Creați un flux de lucru nou
 
-1. Accesați **Workflows**, accesibil sub celelalte obiecte
-2. Faceți clic pe **+ Înregistrare nouă**
+1. Du-te la **Fluxuri de lucru** în folderul **Automări** al barei
+2. Click **New Workflow**
 3. Dați un nume fluxului de lucru
+
+<Note>
+Ai nevoie de un rol cu permisiunea **Fluxuri de lucru** pentru a vedea și edita fluxurile de lucru. Cere unui administrator să-l acorde sub **Setări → Membri → Roluri**.
+</Note>
 
 ### Pasul 2: Adăugați un declanșator
 
@@ -46,7 +50,7 @@ După declanșator, adăugați una sau mai multe acțiuni:
 * **Actualizare înregistrare**: Modificați datele înregistrării existente
 * **Ștergere înregistrare**: Eliminați înregistrări din obiecte
 * **Căutare înregistrări**: Găsiți înregistrări care corespund criteriilor
-* **Upsert înregistrare**: Creați sau actualizați pe baza criteriilor de potrivire
+* **Creați sau actualizați înregistrarea**: Creați sau actualizați pe baza criteriilor care se potrivesc
 * **Iterator**: Parcurgeți tablouri de înregistrări
 * **Filtru**: Controlați care înregistrări continuă
 * **Întârziere**: Așteptați înainte de a continua (durată sau dată programată)
@@ -54,15 +58,15 @@ După declanșator, adăugați una sau mai multe acțiuni:
 * **Cod**: Rulați JavaScript personalizat
 * **Solicitare HTTP**: Apelați API-uri externe
 * **Formular**: Obțineți date de intrare de la utilizatori în interfața Twenty în momentul execuției
-* **Agent AI**: Rulați sarcini AI inteligente
+* **AI Agent** (**Genereaza**, sau unul dintre agenţii dumneavoastră): Executaţi sarcini AI inteligente
 
 <img src="/images/user-guide/workflows/workflow_actions.png" style={{width:'100%'}} />
 
 ### Pasul 4: Testați și activați
 
-1. Utilizați butonul **Test** pentru a rula fluxul de lucru cu date de probă
+1. Utilizați butonul **Test** pentru a rula fluxul de lucru cu date eșantion (disponibile pentru declanșatoare manuale cu disponibilitate globală, programare și factori de declanșare Webhook)
 2. Examinați rezultatele pentru a vă asigura că funcționează conform așteptărilor
-3. Comutați fluxul de lucru pe **Activ** când este gata
+3. Faceți clic **Activat** când sunteți gata
 
 ## Cele mai bune practici ale fluxurilor de lucru
 

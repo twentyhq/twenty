@@ -41,9 +41,12 @@ import { EventLogEmitterService } from 'src/engine/core-modules/event-logs/emit/
 import { LOGIC_FUNCTION_EXECUTED_EVENT } from 'src/engine/core-modules/event-logs/emit/events/workspace-event/logic-function/logic-function-executed';
 import { EventLogLiveService } from 'src/engine/core-modules/event-logs/live/event-log-live.service';
 import { parseApplicationLogLines } from 'src/engine/core-modules/event-logs/producers/application-log/parse-application-log-lines';
+import { FileStorageDriverFactory } from 'src/engine/core-modules/file-storage/file-storage-driver.factory';
 import { LogicFunctionDriverFactory } from 'src/engine/core-modules/logic-function/logic-function-drivers/logic-function-driver.factory';
 import { type ExecutableFlatLogicFunction } from 'src/engine/core-modules/logic-function/logic-function-drivers/types/executable-flat-logic-function.type';
 import { LogicFunctionExecutionThrottleService } from 'src/engine/core-modules/logic-function/logic-function-execution-throttle/logic-function-execution-throttle.service';
+import { ALLOWED_OUTBOUND_HOSTS_ENV_VARIABLE_NAME } from 'src/engine/core-modules/logic-function/logic-function-executor/constants/allowed-outbound-hosts-env-variable-name.constant';
+import { buildAllowedOutboundHosts } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/build-allowed-outbound-hosts.util';
 import { buildLogicFunctionErrorLogLine } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/build-logic-function-error-log-line.util';
 import { buildLogicFunctionExecutionUsage } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/build-logic-function-execution-usage.util';
 import { buildLogicFunctionRunMetricEvent } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/build-logic-function-run-metric-event.util';
@@ -147,6 +150,7 @@ export class LogicFunctionExecutorService {
     private readonly workspaceDomainsService: WorkspaceDomainsService,
     private readonly applicationStopService: ApplicationStopService,
     private readonly coreEntityCacheService: CoreEntityCacheService,
+    private readonly fileStorageDriverFactory: FileStorageDriverFactory,
     @InjectRepository(WorkspaceEntity)
     private readonly workspaceRepository: Repository<WorkspaceEntity>,
   ) {}
@@ -637,6 +641,16 @@ export class LogicFunctionExecutorService {
       workspaceId,
       flatApplication,
     });
+    const allowedOutboundHosts = buildAllowedOutboundHosts({
+      declaredAllowedOutboundHosts: flatApplication.allowedOutboundHosts,
+      twentyUrls: [serverUrl, internalServerUrl, functionsBaseUrl],
+      // File downloads redirect to presigned URLs and uploads go straight to them.
+      twentyHostnames: [
+        await this.fileStorageDriverFactory
+          .getCurrentDriver()
+          .getPresignedUrlHostname(),
+      ],
+    });
 
     const { flatConnectionProviderMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
@@ -692,6 +706,12 @@ export class LogicFunctionExecutorService {
         ? `${serverUrl}/${SERVER_ROUTE_PATH}/${flatApplication.applicationRegistrationId}`
         : '',
       APPLICATION_ID: flatApplication.id,
+      ...(isDefined(allowedOutboundHosts)
+        ? {
+            [ALLOWED_OUTBOUND_HOSTS_ENV_VARIABLE_NAME]:
+              JSON.stringify(allowedOutboundHosts),
+          }
+        : {}),
     };
   }
 

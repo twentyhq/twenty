@@ -27,8 +27,8 @@ Puteți importa date pentru orice obiect folosind fișiere CSV, XLSX sau XLS. Fi
 ### Pași
 
 1. Navigați la obiectul în care doriți să importați date
-2. Faceți clic pe pictograma **⋮** din dreapta sus (acesta este Command Menu) și faceți clic pe **Import records**
-3. Descărcați fișierul-șablon pentru a vă asigura că datele sunt în formatul așteptat
+2. Faceți clic pe pictograma **⋮** din dreapta sus (acesta este Command Menu) și faceți clic pe **Import [Object]** (de exemplu, **Import People**)
+3. Faceți clic pe **Download sample** pentru a obține un fișier în formatul așteptat
 4. Încărcați fișierul CSV formatat
 5. Mapați coloanele la câmpurile din Twenty
 6. Revizuiți erorile (evidențiate cu galben) și corectați-le, editând direct în interfața utilizator
@@ -36,9 +36,9 @@ Puteți importa date pentru orice obiect folosind fișiere CSV, XLSX sau XLS. Fi
 
 ### Importă relații între obiecte
 
-Puteți importa relații între obiecte folosind funcția de import CSV. Trebuie să faceți referire la obiectul înrudit folosind un câmp unic al acestuia: `id`, `email` pentru Persoane și membri ai spațiului de lucru, `domain` pentru companii, orice alt câmp setat ca unic în modelul de date pentru orice alt obiect.
+Puteți importa relații între obiecte folosind funcția de import CSV. Trebuie să faceți referire la obiectul asociat utilizând un câmp unic din acest obiect: `id`, adresa de e-mail principală pentru People, adresa de e-mail a utilizatorului pentru Workspace Members, numele de domeniu pentru Companies, orice alt câmp setat ca unic în modelul de date pentru orice alt obiect.
 
-<Note>**Înregistrările șterse contează pentru unicitate.** Înregistrările șterse soft (vizibile în Command Menu → See deleted records) sunt incluse în verificările de unicitate. Dacă importați o înregistrare cu aceeași valoare unică ca o înregistrare ștearsă, înregistrarea ștearsă va fi restaurată.</Note>
+<Note>**Înregistrările șterse sunt luate în calcul pentru unicitate.** Înregistrările șterse logic (vizibile în Command Menu → See deleted [Object]) sunt incluse în verificările de unicitate. Dacă importați o înregistrare cu aceeași valoare unică ca o înregistrare ștearsă, înregistrarea ștearsă va fi restaurată.</Note>
 
 <Warning>
 **Ordinea importului contează!**
@@ -62,12 +62,12 @@ Exportați datele spațiului de lucru pentru copii de siguranță, raportare sau
 
 1. Navigați la obiectul pe care doriți să-l exportați
 2. Configurați vizualizarea cu coloanele de care aveți nevoie
-3. Faceți clic pe **⋮** → **Export view**
+3. Faceți clic pe **⋮** → **Export View**
 4. Salvați fișierul CSV
 
 <Note>**Se exportă doar coloanele vizibile.** Fișierul CSV va conține doar coloanele afișate în vizualizarea curentă. Adăugați sau ascundeți coloane înainte de export pentru a controla ce date sunt incluse.</Note>
 
-<Note>**Limite de export**: Până la 20.000 de înregistrări pe export.</Note>
+<Note>**Limite de export**: Un export se oprește dacă fișierul depășește 1 GB sau dacă generarea acestuia durează mai mult de o oră.</Note>
 
 ## Permisiuni
 
