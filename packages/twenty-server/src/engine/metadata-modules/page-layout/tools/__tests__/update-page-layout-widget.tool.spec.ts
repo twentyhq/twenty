@@ -1,13 +1,19 @@
 import { Test } from '@nestjs/testing';
 import {
   AggregateOperations,
+  FeatureFlagKey,
   PageLayoutTabLayoutMode,
   ViewFilterOperand,
   WidgetType,
 } from 'twenty-shared/types';
 
+import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
+import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
+import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { PageLayoutToolService } from 'src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service';
+import { PageLayoutWidgetViewToolService } from 'src/engine/metadata-modules/page-layout/tools/services/page-layout-widget-view-tool.service';
 import { PageLayoutWidgetService } from 'src/engine/metadata-modules/page-layout-widget/services/page-layout-widget.service';
+import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget/enums/field-display-mode.enum';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 import { UpdatePageLayoutWidgetTool } from 'src/engine/metadata-modules/page-layout/tools/update-page-layout-widget.tool';
 
@@ -49,6 +55,17 @@ const buildDeps = () => ({
       ]),
     }),
   },
+  pageLayoutWidgetViewToolService: {
+    loadContextOrThrow: jest.fn(),
+  },
+  featureFlagService: {
+    isFeatureEnabled: jest.fn().mockResolvedValue(false),
+  },
+  workspaceManyOrAllFlatEntityMapsCacheService: {
+    getOrRecomputeManyOrAllFlatEntityMaps: jest
+      .fn()
+      .mockResolvedValue({ flatRoleMaps: createEmptyFlatEntityMaps() }),
+  },
 });
 
 const createTool = async (deps: ReturnType<typeof buildDeps>) => {
@@ -59,6 +76,15 @@ const createTool = async (deps: ReturnType<typeof buildDeps>) => {
       {
         provide: PageLayoutWidgetService,
         useValue: deps.pageLayoutWidgetService,
+      },
+      {
+        provide: PageLayoutWidgetViewToolService,
+        useValue: deps.pageLayoutWidgetViewToolService,
+      },
+      { provide: FeatureFlagService, useValue: deps.featureFlagService },
+      {
+        provide: WorkspaceManyOrAllFlatEntityMapsCacheService,
+        useValue: deps.workspaceManyOrAllFlatEntityMapsCacheService,
       },
     ],
   }).compile();
@@ -176,5 +202,96 @@ describe('update_page_layout_widget tool', () => {
       .updateData as Record<string, unknown>;
 
     expect(updateData).toEqual({ title: 'Renamed widget' });
+  });
+
+  it('refuses fieldDisplayMode sent together with configuration', async () => {
+    const deps = buildDeps();
+    const tool = await createTool(deps);
+
+    const result = await tool.execute({
+      context: { workspaceId: WORKSPACE_ID },
+      input: tool.inputSchema.parse({
+        widgetId: WIDGET_ID,
+        fieldDisplayMode: FieldDisplayMode.CARD,
+        configuration: {
+          configurationType: WidgetConfigurationType.AGGREGATE_CHART,
+          aggregateFieldName: 'amount',
+          aggregateOperation: AggregateOperations.SUM,
+          displayDataLabel: false,
+        },
+      }),
+    });
+
+    expect(result).toMatchObject({
+      success: false,
+      error: 'Send fieldDisplayMode and isUIEditable without configuration.',
+    });
+    expect(
+      deps.pageLayoutWidgetViewToolService.loadContextOrThrow,
+    ).not.toHaveBeenCalled();
+    expect(deps.pageLayoutWidgetService.update).not.toHaveBeenCalled();
+  });
+
+  it('refuses a visibility with neither device nor roles', async () => {
+    const deps = buildDeps();
+    const tool = await createTool(deps);
+
+    const result = await tool.execute({
+      context: { workspaceId: WORKSPACE_ID },
+      input: tool.inputSchema.parse({ widgetId: WIDGET_ID, visibility: {} }),
+    });
+
+    expect(result).toMatchObject({
+      success: false,
+      error:
+        'visibility needs device or roles; use null to show the widget to everyone.',
+    });
+    expect(deps.pageLayoutWidgetService.update).not.toHaveBeenCalled();
+  });
+
+  it('refuses role visibility when conditional availability is not enabled', async () => {
+    const deps = buildDeps();
+    const tool = await createTool(deps);
+
+    const result = await tool.execute({
+      context: { workspaceId: WORKSPACE_ID },
+      input: tool.inputSchema.parse({
+        widgetId: WIDGET_ID,
+        visibility: { roles: ['Sales'] },
+      }),
+    });
+
+    expect(result).toMatchObject({
+      success: false,
+      error:
+        'Role-based visibility is not enabled in this workspace; only device is available.',
+    });
+    expect(deps.featureFlagService.isFeatureEnabled).toHaveBeenCalledWith(
+      FeatureFlagKey.IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED,
+      WORKSPACE_ID,
+    );
+    expect(deps.pageLayoutWidgetService.update).not.toHaveBeenCalled();
+  });
+
+  it('refuses a role label that matches no assignable role when conditional availability is enabled', async () => {
+    const deps = buildDeps();
+
+    deps.featureFlagService.isFeatureEnabled.mockResolvedValue(true);
+
+    const tool = await createTool(deps);
+
+    const result = await tool.execute({
+      context: { workspaceId: WORKSPACE_ID },
+      input: tool.inputSchema.parse({
+        widgetId: WIDGET_ID,
+        visibility: { device: 'DESKTOP', roles: ['Sales'] },
+      }),
+    });
+
+    expect(result.success).toBe(false);
+    expect(result.error).toContain(
+      'Role "Sales" not found or not assignable to members.',
+    );
+    expect(deps.pageLayoutWidgetService.update).not.toHaveBeenCalled();
   });
 });

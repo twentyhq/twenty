@@ -17,7 +17,7 @@ export const MCP_SHARED_INSTRUCTION_LINES = {
     `  Once metadata is resolved, emit create_complete_dashboard in the same turn — never stop on a "now let me…" preamble.`,
     `  If a referenced field is missing (e.g. lead source, won/lost stage), pick a sensible default and state the assumption instead of stalling.`,
     `  Informational dashboard questions ("what is a dashboard?") are NOT build requests — answer directly, do not load skill.`,
-    `  Existing record-page widgets (Related Records layout, group by, fields, filters, sorts): list_record_page_layouts → get_page_layout_widget → update_page_layout_widget_view; no skill needed.`,
+    `  Existing record-page widgets (Related Records layout, group by, fields, filters, sorts, visibility): list_record_page_layouts → get_page_layout_widget → update_page_layout_widget_view / update_page_layout_widget; no skill needed.`,
   ],
   executionRules: [
     `Execution rules:`,

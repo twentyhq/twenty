@@ -47,6 +47,7 @@ const TASK_TASK_TARGETS_FIELD_ID = '20202020-0000-4000-8000-000000000017';
 const TASK_TARGET_TASK_FIELD_ID = '20202020-0000-4000-8000-000000000018';
 const TASK_TARGET_TARGET_COMPANY_FIELD_ID =
   '20202020-0000-4000-8000-000000000019';
+const COMPANY_EMPLOYEES_FIELD_ID = '20202020-0000-4000-8000-000000000020';
 const PAGE_LAYOUT_ID = '20202020-0000-4000-8000-000000000021';
 const PAGE_LAYOUT_TAB_ID = '20202020-0000-4000-8000-000000000022';
 const WIDGET_ID = '20202020-0000-4000-8000-000000000023';
@@ -89,6 +90,13 @@ const companyFlatFieldMetadatas = [
     objectMetadataId: COMPANY_OBJECT_ID,
     type: FieldMetadataType.TEXT,
     name: 'name',
+  }),
+  getFlatFieldMetadataMock({
+    id: COMPANY_EMPLOYEES_FIELD_ID,
+    universalIdentifier: COMPANY_EMPLOYEES_FIELD_ID,
+    objectMetadataId: COMPANY_OBJECT_ID,
+    type: FieldMetadataType.NUMBER,
+    name: 'employees',
   }),
 ];
 
@@ -352,6 +360,37 @@ describe('getWidgetViewUnavailableReason', () => {
       ).toContain('can only be displayed as FIELD, EDITOR');
     });
 
+    it('points a field widget with several display modes to update_page_layout_widget fieldDisplayMode', () => {
+      expect(
+        getWidgetViewUnavailableReason(
+          buildContext({
+            flatWidget: buildFieldWidget({
+              fieldMetadataId: COMPANY_NAME_FIELD_ID,
+              fieldDisplayMode: FieldDisplayMode.FIELD,
+            }),
+          }),
+        ),
+      ).toContain(
+        'Change its layout with update_page_layout_widget fieldDisplayMode.',
+      );
+    });
+
+    it('does not offer a display mode switch for a field widget that can only be displayed as FIELD', () => {
+      const reason = getWidgetViewUnavailableReason(
+        buildContext({
+          flatWidget: buildFieldWidget({
+            fieldMetadataId: COMPANY_EMPLOYEES_FIELD_ID,
+            fieldDisplayMode: FieldDisplayMode.FIELD,
+          }),
+        }),
+      );
+
+      expect(reason).toContain(
+        'can only be displayed as FIELD; it has no view settings.',
+      );
+      expect(reason).not.toContain('update_page_layout_widget');
+    });
+
     it('says a junction widget to a morph relation can only be displayed as FIELD or CARD', () => {
       expect(
         getWidgetViewUnavailableReason(
@@ -395,7 +434,7 @@ describe('getWidgetViewUnavailableReason', () => {
 
       expect(reason).toContain(`Widget "${WIDGET_TITLE}" is shown as CARD`);
       expect(reason).toContain(
-        'Ask the user to switch it back to Layout > Table in Edit Layout',
+        `{"widgetId":"${WIDGET_ID}","fieldDisplayMode":"TABLE"}`,
       );
     });
 
