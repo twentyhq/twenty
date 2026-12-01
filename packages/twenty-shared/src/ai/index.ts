@@ -67,6 +67,8 @@ export { REACT_TO_MESSAGE_TOOL_NAME } from './constants/react-to-message-tool-na
 export { REQUEST_FORM_TOOL_NAME } from './constants/request-form-tool-name.const';
 export { ToolCategory } from './constants/tool-category.const';
 export { agentRunSummarySchema } from './schemas/agent-run-summary-schema';
+export { agentTriggerPromptDetailsSchema } from './schemas/agent-trigger-prompt-details-schema';
+export { agentTriggerRecordValuesSchema } from './schemas/agent-trigger-record-values-schema';
 export { getAiChatAssistantProfileSchema } from './schemas/get-ai-chat-assistant-profile-schema';
 export type { AgentChatInboxAction } from './types/AgentChatInboxAction';
 export type { AgentChatInboxState } from './types/AgentChatInboxState';
@@ -87,6 +89,8 @@ export type {
 } from './types/AgentResponseSchema';
 export type { AgentRunSummary } from './types/AgentRunSummary';
 export type { AgentRunToolCallLog } from './types/AgentRunToolCallLog';
+export type { AgentTriggerPromptDetails } from './types/AgentTriggerPromptDetails';
+export type { AgentTriggerRecordChange } from './types/AgentTriggerRecordChange';
 export type { AiChatAssistantAvatarColor } from './types/AiChatAssistantAvatarColor';
 export type { AiChatAssistantAvatarFace } from './types/AiChatAssistantAvatarFace';
 export type { AiChatAssistantAvatarShape } from './types/AiChatAssistantAvatarShape';
