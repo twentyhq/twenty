@@ -116,7 +116,6 @@ type ExecutionArgs = {
   payload: object;
   userId?: string;
   userWorkspaceId?: string;
-  executionMode?: LogicFunctionExecutionMode;
   workspaceDeletionRequestTimestamp?: string;
   retry?: LogicFunctionRetryContext;
   withheldServerVariableNames?: string[];
@@ -191,7 +190,6 @@ export class LogicFunctionExecutorService {
     payload: object;
     userId?: string;
     userWorkspaceId?: string;
-    executionMode?: LogicFunctionExecutionMode;
     workspaceDeletionRequestTimestamp?: string;
     retry?: LogicFunctionRetryContext;
     handlerName?: string;
@@ -353,7 +351,6 @@ export class LogicFunctionExecutorService {
     payload,
     userId,
     userWorkspaceId,
-    executionMode,
     workspaceDeletionRequestTimestamp,
     retry = { retryCount: 0, maxRetries: 0 },
     withheldServerVariableNames,
@@ -377,10 +374,9 @@ export class LogicFunctionExecutorService {
 
     const driver = this.logicFunctionDriverFactory.getCurrentDriver();
 
-    const effectiveExecutionMode =
-      executionMode ?? flatLogicFunction.executionMode;
-
-    if (effectiveExecutionMode === LogicFunctionExecutionMode.PREBUILT) {
+    if (
+      flatLogicFunction.executionMode === LogicFunctionExecutionMode.PREBUILT
+    ) {
       await this.logicFunctionPrebuiltInstallService.ensurePrebuiltBundleInstalled(
         {
           flatLogicFunction,
@@ -399,7 +395,6 @@ export class LogicFunctionExecutorService {
         context,
         env: envVariables,
         timeoutMs: flatLogicFunction.timeoutSeconds * 1_000,
-        forceExecutionMode: effectiveExecutionMode,
       });
     } catch (error) {
       this.logger.error(
@@ -407,7 +402,7 @@ export class LogicFunctionExecutorService {
           `functionId=${flatLogicFunction.id}, ` +
           `workspaceId=${workspaceId}, ` +
           `driver=${driver.constructor.name}, ` +
-          `mode=${effectiveExecutionMode}: ` +
+          `mode=${flatLogicFunction.executionMode}: ` +
           `${error instanceof Error ? error.message : String(error)}`,
         error instanceof Error ? error.stack : undefined,
       );

@@ -35,14 +35,6 @@ const resolveExecutionMode = ({
   });
 
   if (isDefined(existingFlatLogicFunction)) {
-    if (
-      existingFlatLogicFunction.executionMode ===
-        LogicFunctionExecutionMode.PREBUILT &&
-      !isNonEmptyString(logicFunctionManifest.builtHandlerChecksum)
-    ) {
-      return LogicFunctionExecutionMode.LIVE;
-    }
-
     return existingFlatLogicFunction.executionMode;
   }
 
@@ -132,7 +124,7 @@ export const fromLogicFunctionManifestToUniversalFlatLogicFunction = ({
     sourceHandlerPath: logicFunctionManifest.sourceHandlerPath,
     builtHandlerPath: logicFunctionManifest.builtHandlerPath,
     handlerName: logicFunctionManifest.handlerName,
-    checksum: logicFunctionManifest.builtHandlerChecksum,
+    checksum: logicFunctionManifest.builtHandlerChecksum ?? null,
     cronTriggerSettings: logicFunctionManifest.cronTriggerSettings ?? null,
     ...toStoredEventTriggerSettings(eventTriggerSettings),
     httpRouteTriggerSettings:
