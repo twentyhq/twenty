@@ -431,7 +431,9 @@ export const useAgentChat = () => {
           setInboxContext(context);
         }
       } catch (error) {
+        // Without its messages the conversation is not shown as an Inbox one, matching what the next send carries
         if (chatGeneration === chatGenerationRef.current) {
+          setInboxContext(null);
           setErrorMessage(getErrorMessage(error));
         }
       }

@@ -17,37 +17,77 @@ const isEmailBody = (body: unknown) =>
     (body.type === 'html' && isString(body.html)) ||
     body.type === TIPTAP_NODE_TYPES.DOCUMENT);
 
+const readListItem = ({
+  item,
+  marker,
+  depth,
+}: {
+  item: Element;
+  marker: string;
+  depth: number;
+}): string => {
+  const ownText = Array.from(item.childNodes)
+    .filter(
+      (child) =>
+        !(child instanceof Element) ||
+        !LIST_TAGS.has(child.tagName.toLowerCase()),
+    )
+    .map((child) => readText({ node: child, depth }))
+    .join('')
+    .trim();
+  const nestedLists = Array.from(item.children)
+    .filter((child) => LIST_TAGS.has(child.tagName.toLowerCase()))
+    .map((nestedList) => readListItems({ list: nestedList, depth: depth + 1 }))
+    .join('');
+
+  return `${LIST_INDENT.repeat(depth)}${marker} ${ownText}\n${nestedLists}`;
+};
+
+// Every child of a list is read, so text or lists placed outside an item still show
 const readListItems = ({
   list,
   depth,
 }: {
   list: Element;
   depth: number;
-}): string =>
-  Array.from(list.children)
-    .filter((child) => child.tagName.toLowerCase() === 'li')
-    .map((item, index) => {
-      const marker =
-        list.tagName.toLowerCase() === 'ol' ? `${index + 1}.` : '•';
-      const ownText = Array.from(item.childNodes)
-        .filter(
-          (child) =>
-            !(child instanceof Element) ||
-            !LIST_TAGS.has(child.tagName.toLowerCase()),
-        )
-        .map((child) => readText({ node: child, depth }))
-        .join('')
-        .trim();
-      const nestedLists = Array.from(item.children)
-        .filter((child) => LIST_TAGS.has(child.tagName.toLowerCase()))
-        .map((nestedList) =>
-          readListItems({ list: nestedList, depth: depth + 1 }),
-        )
-        .join('');
+}): string => {
+  const isOrdered = list.tagName.toLowerCase() === 'ol';
+  let itemNumber = 0;
 
-      return `${LIST_INDENT.repeat(depth)}${marker} ${ownText}\n${nestedLists}`;
+  return Array.from(list.childNodes)
+    .map((child) => {
+      if (!(child instanceof Element)) {
+        const text = (child.textContent ?? '').trim();
+
+        return isNonEmptyString(text)
+          ? `${LIST_INDENT.repeat(depth)}${text}\n`
+          : '';
+      }
+
+      const tag = child.tagName.toLowerCase();
+
+      if (tag === 'li') {
+        itemNumber += 1;
+
+        return readListItem({
+          item: child,
+          marker: isOrdered ? `${itemNumber}.` : '•',
+          depth,
+        });
+      }
+
+      if (LIST_TAGS.has(tag)) {
+        return readListItems({ list: child, depth: depth + 1 });
+      }
+
+      const text = readText({ node: child, depth }).trim();
+
+      return isNonEmptyString(text)
+        ? `${LIST_INDENT.repeat(depth)}${text}\n`
+        : '';
     })
     .join('');
+};
 
 const readText = ({ node, depth }: { node: Node; depth: number }): string => {
   if (node.nodeType === Node.TEXT_NODE) {
@@ -66,6 +106,10 @@ const readText = ({ node, depth }: { node: Node; depth: number }): string => {
 
   if (LIST_TAGS.has(tag)) {
     return `${readListItems({ list: node, depth })}\n`;
+  }
+
+  if (tag === 'li') {
+    return readListItem({ item: node, marker: '•', depth });
   }
 
   const text = Array.from(node.childNodes)

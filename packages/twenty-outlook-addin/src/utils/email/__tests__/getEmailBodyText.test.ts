@@ -51,6 +51,15 @@ describe('getEmailBodyText', () => {
     );
   });
 
+  it('keeps list content placed outside items and stray items', () => {
+    expect(
+      getEmailBodyText({
+        type: 'html',
+        html: '<ul>Intro<li>Pricing</li><ul><li>Seats</li></ul></ul><li>Timeline</li><li>Budget</li>',
+      }),
+    ).toBe('Intro\n• Pricing\n  • Seats\n\n• Timeline\n• Budget');
+  });
+
   it('reads an empty body as empty rather than as its stored shape', () => {
     expect(getEmailBodyText({ type: 'text', text: '' })).toBe('');
   });

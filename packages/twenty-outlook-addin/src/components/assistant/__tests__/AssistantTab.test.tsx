@@ -565,4 +565,26 @@ describe('AssistantTab', () => {
       { threadId: 'thread-1', subject: 'Renewal' },
     ]);
   });
+
+  it('falls back to the open email when an Inbox item cannot be loaded', async () => {
+    api.fetchChatMessages.mockRejectedValue(new Error('Thread not found'));
+
+    render(<AssistantTabFromInbox />);
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Open Inbox item' }),
+    );
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Thread not found',
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Summarize' }));
+    await waitFor(() => expect(api.sendChatMessage).toHaveBeenCalledTimes(1));
+
+    const firstText: string = api.sendChatMessage.mock.calls[0][0].text;
+
+    expect(firstText).toContain('<outlook_context>');
+    expect(firstText).not.toContain('<inbox_context>');
+  });
 });
