@@ -40,15 +40,24 @@
   initial-value: 0;
 }
 
+@property --assistant-avatar-pitch {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 0deg;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   @supports (mask-position: calc(round(nearest, 1.2, 1) * 10%) center) {
     .root[data-activity='idle'],
     .root[data-activity='thinking'],
     .root[data-activity='working'] {
-      animation: headTurn var(--turn-period) ease-in-out infinite;
+      animation:
+        headTurn var(--turn-period) ease-in-out infinite,
+        verticalGlance calc(2.4 * var(--turn-period)) ease-in-out infinite;
 
       .body {
         // Eleven Blender views run from -30 to +30 degrees in six-degree steps.
+        transform: rotateX(var(--assistant-avatar-pitch));
         mask-image: var(--assistant-avatar-turn-image);
         mask-size: 1100% 100%;
         mask-position: calc(
@@ -59,25 +68,35 @@
 
       > :last-child {
         --yaw: calc(var(--assistant-avatar-turn) * 6deg);
-        translate: calc(sin(var(--yaw)) * var(--assistant-avatar-eye-depth)) 0;
-        scale: cos(var(--yaw)) 1;
+        translate: calc(sin(var(--yaw)) * var(--assistant-avatar-eye-depth))
+          calc(
+            -1 * sin(var(--assistant-avatar-pitch)) * cos(var(--yaw)) *
+              var(--assistant-avatar-eye-depth)
+          );
+        scale: cos(var(--yaw)) cos(var(--assistant-avatar-pitch));
       }
     }
 
     .root[data-activity='idle'] {
-      --turn-period: 7s;
+      --turn-period: 6s;
+      --first-pitch: 13deg;
+      --second-pitch: -12deg;
       --first-turn: 4;
       --second-turn: -3;
     }
 
     .root[data-activity='thinking'] {
-      --turn-period: 5.8s;
+      --turn-period: 5s;
+      --first-pitch: 17deg;
+      --second-pitch: -9deg;
       --first-turn: -5;
       --second-turn: 2;
     }
 
     .root[data-activity='working'] {
-      --turn-period: 3.8s;
+      --turn-period: 3.3s;
+      --first-pitch: -16deg;
+      --second-pitch: 9deg;
       --first-turn: 3;
       --second-turn: -3;
     }
@@ -98,5 +117,24 @@
   73%,
   82% {
     --assistant-avatar-turn: var(--second-turn);
+  }
+}
+
+@keyframes verticalGlance {
+  0%,
+  12%,
+  32%,
+  65%,
+  84%,
+  100% {
+    --assistant-avatar-pitch: 0deg;
+  }
+  20%,
+  25% {
+    --assistant-avatar-pitch: var(--first-pitch);
+  }
+  73%,
+  77% {
+    --assistant-avatar-pitch: var(--second-pitch);
   }
 }
