@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useForcedRerendering } from '@base-ui/utils/useForcedRerendering';
+import { useEffect } from 'react';
 
 import { type AssistantAvatarShape } from '../types/AssistantAvatarShape';
 
@@ -7,9 +8,10 @@ const loaders = import.meta.glob<string>('./assets/pose-*.webp', {
   query: '?url',
 });
 const loaded = new Map<AssistantAvatarShape, string>();
-const pending = new Map<AssistantAvatarShape, Promise<string>>();
+const pending = new Map<AssistantAvatarShape, Promise<void>>();
 
-const loadPose = (shape: AssistantAvatarShape) => {
+const loadPose = async (shape: AssistantAvatarShape) => {
+  if (loaded.has(shape)) return;
   const existing = pending.get(shape);
   if (existing) return existing;
 
@@ -22,7 +24,6 @@ const loadPose = (shape: AssistantAvatarShape) => {
       image.src = url;
       await image.decode();
       loaded.set(shape, url);
-      return url;
     })
     .finally(() => pending.delete(shape));
   pending.set(shape, promise);
@@ -33,16 +34,15 @@ export const useAssistantAvatarPoseImage = (
   shape: AssistantAvatarShape,
   enabled: boolean,
 ) => {
-  const [ready, setReady] = useState<{
-    shape: AssistantAvatarShape;
-    url: string;
-  }>();
+  const rerender = useForcedRerendering();
+  const poseImage = enabled ? loaded.get(shape) : undefined;
+
   useEffect(() => {
-    if (!enabled || loaded.has(shape)) return;
+    if (!enabled || poseImage) return;
     let active = true;
     void loadPose(shape)
-      .then((url) => {
-        if (active) setReady({ shape, url });
+      .then(() => {
+        if (active) rerender();
       })
       .catch(() => {
         // The front artwork stays visible if the pose artwork cannot load.
@@ -50,11 +50,7 @@ export const useAssistantAvatarPoseImage = (
     return () => {
       active = false;
     };
-  }, [shape, enabled]);
+  }, [shape, enabled, poseImage, rerender]);
 
-  return enabled
-    ? ready?.shape === shape
-      ? ready.url
-      : loaded.get(shape)
-    : undefined;
+  return poseImage;
 };

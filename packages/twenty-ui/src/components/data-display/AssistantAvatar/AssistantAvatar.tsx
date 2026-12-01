@@ -1,7 +1,7 @@
 import { useMergedRefs } from '@base-ui/utils/useMergedRefs';
 import { isNonEmptyString } from '@sniptt/guards';
 import { clsx } from 'clsx';
-import { type CSSProperties, useLayoutEffect, useState } from 'react';
+import { type CSSProperties, useLayoutEffect, useRef, useState } from 'react';
 
 import { themeCssVariables } from '@ui/theme/themeCssVariables';
 import { useThemeColorScheme } from '@ui/theme/useThemeColorScheme';
@@ -40,16 +40,17 @@ export const AssistantAvatar = ({
 }: AssistantAvatarProps) => {
   const avatarRef = useAssistantAvatarPointerTracking(Boolean(followsPointer));
   const mergedRef = useMergedRefs(avatarRef, ref);
+  const isPulsing = activity === 'thinking' || activity === 'working';
+  const wasPulsingOnMount = useRef(isPulsing);
   useLayoutEffect(() => {
     const avatar = avatarRef.current;
-    const initialActivity = avatar?.dataset.activity;
-    if (initialActivity !== 'thinking' && initialActivity !== 'working') {
+    if (!avatar || !wasPulsingOnMount.current) {
       return;
     }
     // The pending header and streamed message mount separately. Start both at the same pose.
-    const time = avatar?.ownerDocument.timeline?.currentTime;
+    const time = avatar.ownerDocument.timeline?.currentTime;
     if (typeof time === 'number') {
-      avatar?.style.setProperty('--assistant-avatar-head-delay', `${-time}ms`);
+      avatar.style.setProperty('--assistant-avatar-head-delay', `${-time}ms`);
     }
   }, [avatarRef]);
   const isActive = activity !== undefined && activity !== 'static';
@@ -58,12 +59,11 @@ export const AssistantAvatar = ({
     setHasBeenActive(true);
   }
   // Keep the loaded layers through the return to rest, even on a quick re-entry.
-  const hasTurnFrames =
-    (activity !== undefined && hasBeenActive) || followsPointer;
+  const hasActivityLayers = activity !== undefined && hasBeenActive;
   const allowsMotion = useMediaQuery('(prefers-reduced-motion: no-preference)');
   const poseImage = useAssistantAvatarPoseImage(
     shape,
-    Boolean(hasTurnFrames) && allowsMotion,
+    allowsMotion && (hasActivityLayers || Boolean(followsPointer)),
   );
   const idlePose = useAssistantAvatarIdleGesture(
     face,
@@ -113,7 +113,7 @@ export const AssistantAvatar = ({
       data-size={size}
       data-eyes-lead={followsPointer === 'eyes-first' || undefined}
       data-activity={activity}
-      data-animated={activity ? activity !== 'static' : isAnimated}
+      data-animated={activity ? isActive : isAnimated}
       role={hasAccessibleName ? 'img' : undefined}
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledBy}
@@ -125,14 +125,12 @@ export const AssistantAvatar = ({
         pose={face}
         className={styles.face}
       />
-      {activity && hasBeenActive && (
+      {hasActivityLayers && (
         <AssistantAvatarActivityFace
           faceAssets={faceAssets}
           idleFace={idlePose.expression ?? face}
           eyesClosed={idlePose.eyesClosed}
-          isPulsing={
-            allowsMotion && (activity === 'thinking' || activity === 'working')
-          }
+          isPulsing={allowsMotion && isPulsing}
         />
       )}
       {!activity && isAnimated && (
