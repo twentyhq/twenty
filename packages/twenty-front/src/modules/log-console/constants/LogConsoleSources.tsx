@@ -22,6 +22,7 @@ import {
   IconHistory,
   IconKey,
   IconLink,
+  IconMail,
   IconStatusChange,
   IconSum,
   IconTerminal,
@@ -135,6 +136,7 @@ export const LOG_CONSOLE_SOURCES: LogConsoleSource[] = [
           'ServerAdminAccessChanged',
           'ApplicationRegistrationVariableUpdated',
           'User Signup',
+          'UserEmailChanged',
           'Custom Domain Activated',
           'Custom Domain Deactivated',
         ]),
@@ -166,6 +168,16 @@ export const LOG_CONSOLE_SOURCES: LogConsoleSource[] = [
           />
         ),
       },
+      {
+        label: msg`Previous email`,
+        Icon: IconMail,
+        renderValue: (entry) => entry.properties?.previousEmail,
+      },
+      {
+        label: msg`New email`,
+        Icon: IconMail,
+        renderValue: (entry) => entry.properties?.newEmail,
+      },
     ],
     idFields: [
       { label: msg`User ID`, getId: (entry) => entry.userId },
@@ -173,6 +185,10 @@ export const LOG_CONSOLE_SOURCES: LogConsoleSource[] = [
       {
         label: msg`App registration ID`,
         getId: (entry) => entry.properties?.applicationRegistrationId,
+      },
+      {
+        label: msg`Impersonator user workspace ID`,
+        getId: (entry) => entry.properties?.impersonatorUserWorkspaceId,
       },
     ],
     getSeverity: (entry) => getLogConsoleSecurityEvent(entry)?.severity,

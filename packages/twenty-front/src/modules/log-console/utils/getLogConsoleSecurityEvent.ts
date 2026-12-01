@@ -50,6 +50,17 @@ export const getLogConsoleSecurityEvent = (
       };
     case 'User Signup':
       return { label: msg`Signed up`, color: 'green' };
+    case 'email_change_requested':
+      return {
+        label: msg`Email change requested`,
+        color: 'orange',
+      };
+    case 'email_changed':
+      return {
+        label: msg`Email changed`,
+        color: 'orange',
+        severity: 'warning',
+      };
     case 'Custom Domain Activated':
       return {
         label: msg`Custom domain activated`,
