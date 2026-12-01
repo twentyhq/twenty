@@ -474,10 +474,10 @@ Twenty supports logic functions for workflows and the code interpreter for AI da
 LOGIC_FUNCTION_TYPE=LOCAL  # default when NODE_ENV=development
 ```
 
-The local driver runs each execution in its own Node.js child process on the host. Two variables bound what they use:
+The local driver runs each execution in its own Node.js child process on the host. Two environment variables, read at startup, bound what they use:
 
 - `LOGIC_FUNCTION_LOCAL_MAX_CONCURRENT_EXECUTIONS` (default `5`): child processes running at once in each server or worker process. Further executions wait for a free slot. Plan for at least 50 MB of memory per slot.
-- `LOGIC_FUNCTION_LOCAL_MAX_OLD_SPACE_SIZE_MB` (default `512`): heap limit of each child process.
+- `LOGIC_FUNCTION_LOCAL_MAX_OLD_SPACE_SIZE_MB` (default `512`): heap limit of each logic function child process. Front component builds are not capped.
 
 **For production (AWS):**
 ```bash

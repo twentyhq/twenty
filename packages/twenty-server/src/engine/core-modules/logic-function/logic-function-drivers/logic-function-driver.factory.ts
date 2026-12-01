@@ -49,10 +49,6 @@ export class LogicFunctionDriverFactory extends DriverFactoryBase<LogicFunctionD
       return `lambda|${this.configGroupHashService.computeHash(ConfigVariablesGroup.LOGIC_FUNCTION_CONFIG)}`;
     }
 
-    if (driverType === LogicFunctionDriverType.LOCAL) {
-      return `local|${this.twentyConfigService.get('LOGIC_FUNCTION_LOCAL_MAX_CONCURRENT_EXECUTIONS')}|${this.twentyConfigService.get('LOGIC_FUNCTION_LOCAL_MAX_OLD_SPACE_SIZE_MB')}`;
-    }
-
     return driverType;
   }
 

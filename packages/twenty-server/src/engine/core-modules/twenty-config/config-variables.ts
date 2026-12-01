@@ -7,6 +7,7 @@ import {
   IsEnum,
   IsIn,
   IsInt,
+  Min,
   IsNotEmpty,
   IsOptional,
   IsString,
@@ -817,8 +818,11 @@ export class ConfigVariables {
     description:
       'Maximum number of child processes the local driver runs at once in each server or worker process. Further executions wait for a free slot',
     type: ConfigVariableType.NUMBER,
+    isEnvOnly: true,
   })
   @CastToPositiveNumber()
+  @IsInt()
+  @Min(1)
   LOGIC_FUNCTION_LOCAL_MAX_CONCURRENT_EXECUTIONS = 5;
 
   @ConfigVariablesMetadata({
@@ -826,8 +830,11 @@ export class ConfigVariables {
     description:
       'Heap limit in MB of each logic function child process run by the local driver',
     type: ConfigVariableType.NUMBER,
+    isEnvOnly: true,
   })
   @CastToPositiveNumber()
+  @IsInt()
+  @Min(1)
   LOGIC_FUNCTION_LOCAL_MAX_OLD_SPACE_SIZE_MB = 512;
 
   @ConfigVariablesMetadata({
