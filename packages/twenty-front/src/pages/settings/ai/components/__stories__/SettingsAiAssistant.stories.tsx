@@ -53,12 +53,17 @@ export const PresetSelection: Story = {
         .getByRole('radio', { name: 'Ada' })
         .querySelector('[data-size="40"]'),
     ).toHaveAttribute('data-animated', 'false');
-    expect(
-      canvas
-        .getByRole('radio', { name: 'Scout' })
-        .querySelector('[data-size="40"]'),
-    ).toHaveAttribute('data-animated', 'false');
-    await userEvent.click(canvas.getByRole('radio', { name: 'Scout' }));
+    const scout = canvas.getByRole('radio', { name: 'Scout' });
+    const scoutAvatar = scout.querySelector('[data-size="40"]');
+
+    await userEvent.hover(scout);
+    expect(scoutAvatar).toHaveAttribute('data-activity', 'idle');
+    expect(scout).not.toBeChecked();
+    expect(args.onChange).not.toHaveBeenCalled();
+    await userEvent.unhover(scout);
+    expect(scoutAvatar).toHaveAttribute('data-activity', 'static');
+
+    await userEvent.click(scout);
     expect(args.onChange).toHaveBeenCalledTimes(1);
     expect(args.onChange).toHaveBeenLastCalledWith(SCOUT_PROFILE);
     expect(canvas.getByRole('radio', { name: 'Scout' })).toBeChecked();

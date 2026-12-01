@@ -13,6 +13,7 @@ type SettingsAiAssistantChoiceContentProps = {
   title: string;
   description: string;
   isCustomize?: boolean;
+  isPreviewingIdle: boolean;
 };
 
 const StyledContent = styled.div`
@@ -63,6 +64,7 @@ export const SettingsAiAssistantChoiceContent = ({
   title,
   description,
   isCustomize = false,
+  isPreviewingIdle,
 }: SettingsAiAssistantChoiceContentProps) => (
   <StyledContent>
     <StyledPreview>
@@ -70,6 +72,7 @@ export const SettingsAiAssistantChoiceContent = ({
         shape={value.avatarShape}
         color={value.avatarColor}
         face={value.avatarFace}
+        activity={isPreviewingIdle ? 'idle' : 'static'}
         size={40}
       />
       {isCustomize && (
