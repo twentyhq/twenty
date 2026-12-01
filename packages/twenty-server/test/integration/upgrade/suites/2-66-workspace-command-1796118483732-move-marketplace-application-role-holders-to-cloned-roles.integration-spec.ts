@@ -483,6 +483,11 @@ describe('2-66 workspace commands - marketplace application roles (integration)'
       `UPDATE core."workspace" SET "defaultRoleId" = $1 WHERE id = $2`,
       [roleIds.requested, WORKSPACE_ID],
     );
+    // What an app sync since #30783 leaves: the requested role agent-only while it is still the default role
+    await query(
+      `UPDATE core."role" SET "canBeAssignedToUsers" = false, "canBeAssignedToApiKeys" = false WHERE id = $1`,
+      [roleIds.requested],
+    );
     await workspaceCacheService().invalidateAndRecompute(WORKSPACE_ID, [
       ...ROLE_CACHE_KEYS,
     ]);
@@ -541,22 +546,6 @@ describe('2-66 workspace commands - marketplace application roles (integration)'
       ...ROLE_CACHE_KEYS,
     ]);
     jest.useFakeTimers();
-  });
-
-  it('refuses a sync that would make the workspace default role agent-only, naming the role', async () => {
-    const { errors } = await syncApplication({
-      manifest: buildManifest({ withStandaloneRole: true }),
-      expectToFail: true,
-    });
-
-    expect(JSON.stringify(errors)).toContain(
-      'Role \\"Role backfill requested role\\" is the workspace default role',
-    );
-    expect(
-      await findRoleByUniversalIdentifier(REQUESTED_ROLE_UNIVERSAL_IDENTIFIER),
-    ).toMatchObject({
-      canBeAssignedToUsers: true,
-    });
   });
 
   it('writes nothing on a dry run', async () => {
