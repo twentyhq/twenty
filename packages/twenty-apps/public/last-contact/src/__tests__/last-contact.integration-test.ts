@@ -1,5 +1,6 @@
 import { CoreApiClient } from 'twenty-client-sdk/core';
 import { MetadataApiClient } from 'twenty-client-sdk/metadata';
+import { isDefined } from 'twenty-sdk/utils';
 import {
   afterAll,
   afterEach,
@@ -472,8 +473,7 @@ const INTERACTION_SEED_API_KEY_EXPIRES_AT = new Date(
   Date.now() + DAY_IN_MS,
 ).toISOString();
 
-// Roles assignable to users can no longer write messages or calendar events,
-// so the suite seeds them through a role reserved for API keys.
+// Roles assignable to users cannot write messages or calendar events.
 const createInteractionSeedAccess = async (): Promise<InteractionSeedAccess> => {
   const client = new MetadataApiClient();
   const label = `[test-last-contact] seed ${Date.now()}`;
@@ -642,13 +642,17 @@ describe('last contact handlers', () => {
   afterAll(async () => {
     vi.unstubAllEnvs();
 
-    if (interactionSeedAccess !== undefined) {
+    if (isDefined(interactionSeedAccess)) {
       await deleteInteractionSeedAccess(interactionSeedAccess);
     }
   });
 
   beforeEach(() => {
-    vi.stubEnv('TWENTY_APP_ACCESS_TOKEN', interactionSeedAccess?.token);
+    if (!isDefined(interactionSeedAccess)) {
+      throw new Error('Interaction seed access was not created');
+    }
+
+    vi.stubEnv('TWENTY_APP_ACCESS_TOKEN', interactionSeedAccess.token);
     client = new CoreApiClient();
   });
 
