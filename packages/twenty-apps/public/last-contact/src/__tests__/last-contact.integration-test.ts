@@ -1,6 +1,15 @@
 import { CoreApiClient } from 'twenty-client-sdk/core';
 import { MetadataApiClient } from 'twenty-client-sdk/metadata';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { isDefined } from 'twenty-sdk/utils';
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 
 const { enqueueJobsMock } = vi.hoisted(() => ({ enqueueJobsMock: vi.fn() }));
 vi.mock('twenty-sdk/logic-function', async (importOriginal) => ({
@@ -170,16 +179,154 @@ const getRelatedLastContact = async (
   };
 };
 
+type CalendarEventParticipantSnapshot = {
+  id: string;
+  handle?: string | null;
+  displayName?: string | null;
+  isOrganizer?: boolean | null;
+  personId?: string | null;
+  workspaceMemberId?: string | null;
+};
+
+type MessageParticipantSnapshot = {
+  id: string;
+  role?: string | null;
+  handle?: string | null;
+  displayName?: string | null;
+  personId?: string | null;
+  workspaceMemberId?: string | null;
+};
+
+type BorrowedCalendarEvent = {
+  id: string;
+  startsAt: string | null;
+  endsAt: string | null;
+  isCanceled: boolean | null;
+  participants: CalendarEventParticipantSnapshot[];
+};
+
+type BorrowedMessage = {
+  id: string;
+  receivedAt: string | null;
+  isDraft: boolean | null;
+  participants: MessageParticipantSnapshot[];
+};
+
+const CALENDAR_EVENT_PARTICIPANT_SELECTION = {
+  id: true,
+  handle: true,
+  displayName: true,
+  isOrganizer: true,
+  personId: true,
+  workspaceMemberId: true,
+};
+
+const MESSAGE_PARTICIPANT_SELECTION = {
+  id: true,
+  role: true,
+  handle: true,
+  displayName: true,
+  personId: true,
+  workspaceMemberId: true,
+};
+
+// API keys can no longer create messages or calendar events, so tests borrow seeded ones and restore them
+const availableCalendarEventIds: string[] = [];
+const availableMessageIds: string[] = [];
+const borrowedCalendarEvents: BorrowedCalendarEvent[] = [];
+const borrowedMessages: BorrowedMessage[] = [];
+
+const discoverSeededRecords = async (client: CoreApiClient): Promise<void> => {
+  const { calendarEvents } = await client.query({
+    calendarEvents: {
+      __args: { first: 200 },
+      edges: { node: { id: true } },
+    },
+  });
+
+  availableCalendarEventIds.push(
+    ...(calendarEvents?.edges ?? []).map(
+      (edge: { node: { id: string } }) => edge.node.id,
+    ),
+  );
+
+  // An outgoing association or an account owner would decide direction and owner instead of the test's participants
+  const { messageChannelMessageAssociations } = await client.query({
+    messageChannelMessageAssociations: {
+      __args: {
+        filter: {
+          direction: { eq: 'INCOMING' },
+          accountOwnerId: { is: 'NULL' },
+        },
+        first: 200,
+      },
+      edges: { node: { messageId: true } },
+    },
+  });
+
+  const messageIds: string[] = (messageChannelMessageAssociations?.edges ?? [])
+    .map((edge: { node: { messageId?: string | null } }) => edge.node.messageId)
+    .filter((messageId: string | null | undefined): messageId is string =>
+      isDefined(messageId),
+    );
+
+  availableMessageIds.push(...new Set(messageIds));
+};
+
+const takeSeededId = (ids: string[], what: string): string => {
+  const id = ids.shift();
+
+  if (!isDefined(id)) {
+    throw new Error(`No seeded ${what} left to borrow`);
+  }
+
+  return id;
+};
+
 const createCalendarEvent = async (
   client: CoreApiClient,
   { startsAt, isCanceled = false }: { startsAt: string; isCanceled?: boolean },
 ): Promise<string> => {
-  const result = await client.mutation({
-    createCalendarEvent: {
+  const id = takeSeededId(availableCalendarEventIds, 'calendar event');
+  const { calendarEvent } = await client.query({
+    calendarEvent: {
+      __args: { filter: { id: { eq: id } } },
+      startsAt: true,
+      endsAt: true,
+      isCanceled: true,
+      calendarEventParticipants: {
+        edges: { node: CALENDAR_EVENT_PARTICIPANT_SELECTION },
+      },
+    },
+  });
+  const participants = (
+    calendarEvent?.calendarEventParticipants?.edges ?? []
+  ).map((edge: { node: CalendarEventParticipantSnapshot }) => edge.node);
+
+  borrowedCalendarEvents.push({
+    id,
+    startsAt: calendarEvent?.startsAt ?? null,
+    endsAt: calendarEvent?.endsAt ?? null,
+    isCanceled: calendarEvent?.isCanceled ?? null,
+    participants,
+  });
+
+  for (const participant of participants) {
+    await client.mutation({
+      destroyCalendarEventParticipant: {
+        __args: { id: participant.id },
+        id: true,
+      },
+    });
+  }
+
+  await client.mutation({
+    updateCalendarEvent: {
       __args: {
+        id,
         data: {
-          title: `[test-last-contact] event ${Date.now()}`,
           startsAt,
+          endsAt: new Date(Date.parse(startsAt) + 60 * 60 * 1000).toISOString(),
           isCanceled,
         },
       },
@@ -187,7 +334,7 @@ const createCalendarEvent = async (
     },
   });
 
-  return requireId(result.createCalendarEvent?.id, 'createCalendarEvent');
+  return id;
 };
 
 const createCalendarEventParticipant = async (
@@ -253,19 +400,74 @@ const createMessage = async (
   client: CoreApiClient,
   { receivedAt }: { receivedAt: string },
 ): Promise<string> => {
-  const result = await client.mutation({
-    createMessage: {
-      __args: {
-        data: {
-          subject: `[test-last-contact] message ${Date.now()}`,
-          receivedAt,
-        },
-      },
+  const id = takeSeededId(availableMessageIds, 'message');
+  const { message } = await client.query({
+    message: {
+      __args: { filter: { id: { eq: id } } },
+      receivedAt: true,
+      isDraft: true,
+      messageParticipants: { edges: { node: MESSAGE_PARTICIPANT_SELECTION } },
+    },
+  });
+  const participants = (message?.messageParticipants?.edges ?? []).map(
+    (edge: { node: MessageParticipantSnapshot }) => edge.node,
+  );
+
+  borrowedMessages.push({
+    id,
+    receivedAt: message?.receivedAt ?? null,
+    isDraft: message?.isDraft ?? null,
+    participants,
+  });
+
+  for (const participant of participants) {
+    await client.mutation({
+      destroyMessageParticipant: { __args: { id: participant.id }, id: true },
+    });
+  }
+
+  await client.mutation({
+    updateMessage: {
+      __args: { id, data: { receivedAt, isDraft: false } },
       id: true,
     },
   });
 
-  return requireId(result.createMessage?.id, 'createMessage');
+  return id;
+};
+
+const restoreBorrowedRecords = async (client: CoreApiClient): Promise<void> => {
+  for (const { id, participants, ...data } of borrowedCalendarEvents) {
+    await client.mutation({
+      updateCalendarEvent: { __args: { id, data }, id: true },
+    });
+
+    for (const participant of participants) {
+      await client.mutation({
+        createCalendarEventParticipant: {
+          __args: { data: { ...participant, calendarEventId: id } },
+          id: true,
+        },
+      });
+    }
+  }
+  borrowedCalendarEvents.length = 0;
+
+  for (const { id, participants, ...data } of borrowedMessages) {
+    await client.mutation({
+      updateMessage: { __args: { id, data }, id: true },
+    });
+
+    for (const participant of participants) {
+      await client.mutation({
+        createMessageParticipant: {
+          __args: { data: { ...participant, messageId: id } },
+          id: true,
+        },
+      });
+    }
+  }
+  borrowedMessages.length = 0;
 };
 
 const createMessageParticipant = async (
@@ -550,6 +752,24 @@ describe('last contact handlers', () => {
     return calendarEventId;
   };
 
+  beforeAll(async () => {
+    const setupClient = new CoreApiClient();
+
+    // Channel visibility rules are synced in the background after the server starts
+    await vi.waitFor(
+      () =>
+        setupClient.query({
+          messages: { __args: { first: 1 }, edges: { node: { id: true } } },
+          calendarEvents: {
+            __args: { first: 1 },
+            edges: { node: { id: true } },
+          },
+        }),
+      { timeout: 180_000, interval: 2_000 },
+    );
+    await discoverSeededRecords(setupClient);
+  }, 240_000);
+
   beforeEach(() => {
     client = new CoreApiClient();
   });
@@ -571,19 +791,9 @@ describe('last contact handlers', () => {
     }
     createdMessageParticipantIds.length = 0;
 
-    for (const id of createdCalendarEventIds) {
-      await client
-        .mutation({ destroyCalendarEvent: { __args: { id }, id: true } })
-        .catch(() => {});
-    }
     createdCalendarEventIds.length = 0;
-
-    for (const id of createdMessageIds) {
-      await client
-        .mutation({ destroyMessage: { __args: { id }, id: true } })
-        .catch(() => {});
-    }
     createdMessageIds.length = 0;
+    await restoreBorrowedRecords(client);
 
     for (const id of createdOpportunityIds) {
       await client
