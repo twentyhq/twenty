@@ -35,6 +35,8 @@ export const useLayoutCustomizationBarDocking = ({
   const [dockedEdges, setDockedEdges] =
     useState<LayoutCustomizationBarEdge[]>(HOME_EDGES);
   const [isMoving, setIsMoving] = useState(false);
+  const [targetEdges, setTargetEdges] =
+    useState<LayoutCustomizationBarEdge[]>(HOME_EDGES);
 
   const maxOffset = getLayoutCustomizationBarMaxOffset({
     barSize,
@@ -58,12 +60,14 @@ export const useLayoutCustomizationBarDocking = ({
   }, [maxOffset.x, maxOffset.y, dockedEdges, isMoving, offsetX, offsetY]);
 
   const startMoving = () => {
+    setTargetEdges([]);
     setIsMoving(true);
     setDockedEdges([]);
   };
 
   const moveTo = ({ offset, edges }: MoveToParams) => {
     startMoving();
+    setTargetEdges(edges);
 
     const transition = prefersReducedMotion
       ? { duration: 0 }
@@ -73,6 +77,13 @@ export const useLayoutCustomizationBarDocking = ({
       animate(offsetX, offset.x, transition),
       animate(offsetY, offset.y, transition),
     ]).then(() => {
+      const isInterrupted =
+        offsetX.get() !== offset.x || offsetY.get() !== offset.y;
+
+      if (isInterrupted) {
+        return;
+      }
+
       setDockedEdges(edges);
       setIsMoving(false);
     });
@@ -93,7 +104,7 @@ export const useLayoutCustomizationBarDocking = ({
   const dockToEdge = (edge: LayoutCustomizationBarEdge) => {
     const edges = [
       edge,
-      ...dockedEdges.filter(
+      ...targetEdges.filter(
         (dockedEdge) =>
           isVerticalAxisEdge(dockedEdge) !== isVerticalAxisEdge(edge),
       ),
