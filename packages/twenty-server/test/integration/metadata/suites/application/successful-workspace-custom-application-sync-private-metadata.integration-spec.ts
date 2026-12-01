@@ -244,4 +244,57 @@ describe('workspace Custom application sync with private metadata', () => {
       expect.objectContaining({ code: 'ENTITY_ALREADY_EXISTS' }),
     );
   }, 60000);
+
+  it('refuses a workflow step bound to an agent that reuses the identifier of a private agent', async () => {
+    const manifest = await exportCustomApplicationManifest();
+    const stepUniversalIdentifier = v4();
+
+    const { errors } = await syncApplication({
+      manifest: {
+        ...manifest,
+        agents: [
+          ...manifest.agents,
+          {
+            universalIdentifier: privateAgent.universalIdentifier,
+            name: 'agent-reusing-a-private-identifier',
+            label: 'Agent reusing a private identifier',
+            prompt: 'Borrowed prompt',
+            responseFormat: { type: 'text' },
+          },
+        ],
+        workflows: [
+          ...(manifest.workflows ?? []),
+          {
+            universalIdentifier: v4(),
+            name: 'Run an agent reusing a private identifier',
+            version: {
+              trigger: {
+                universalIdentifier: v4(),
+                type: 'MANUAL',
+                nextStepIds: [stepUniversalIdentifier],
+              },
+              steps: [
+                {
+                  universalIdentifier: stepUniversalIdentifier,
+                  name: 'Ask the agent',
+                  type: 'AI_AGENT',
+                  nextStepIds: [],
+                  input: {
+                    agentUniversalIdentifier: privateAgent.universalIdentifier,
+                    prompt: 'Summarize the record',
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+      dryRun: true,
+      expectToFail: true,
+    });
+
+    expect(errors?.[0]?.extensions?.errors?.agent?.[0]?.errors).toContainEqual(
+      expect.objectContaining({ code: 'ENTITY_ALREADY_EXISTS' }),
+    );
+  }, 60000);
 });
