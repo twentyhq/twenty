@@ -6,3 +6,8 @@ export type RelationTargetObjectMetadataForToolSchema = Pick<
 > & {
   unreadableFieldMetadataIds?: ReadonlySet<string>;
 };
+
+export type RelationTargetObjectMetadataById = ReadonlyMap<
+  string,
+  RelationTargetObjectMetadataForToolSchema
+>;

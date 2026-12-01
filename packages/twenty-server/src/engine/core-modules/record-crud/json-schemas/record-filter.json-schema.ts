@@ -9,18 +9,16 @@ import { isFilterableRelationFieldMetadata } from 'src/engine/api/common/common-
 import { generateFieldFilterJsonSchema } from 'src/engine/core-modules/record-crud/json-schemas/field-filters.json-schema';
 import { type JsonSchemaDefinitions } from 'src/engine/core-modules/record-crud/types/json-schema-definitions.type';
 import { type ObjectMetadataForToolSchema } from 'src/engine/core-modules/record-crud/types/object-metadata-for-tool-schema.type';
-import { type RelationTargetObjectMetadataForToolSchema } from 'src/engine/core-modules/record-crud/types/relation-target-object-metadata-for-tool-schema.type';
+import {
+  type RelationTargetObjectMetadataById,
+  type RelationTargetObjectMetadataForToolSchema,
+} from 'src/engine/core-modules/record-crud/types/relation-target-object-metadata-for-tool-schema.type';
 import { referenceJsonSchemaDefinition } from 'src/engine/core-modules/record-crud/utils/reference-json-schema-definition.util';
 import { computeMorphOrRelationFieldJoinColumnName } from 'src/engine/metadata-modules/field-metadata/utils/compute-morph-or-relation-field-join-column-name.util';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { isMorphOrRelationFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-morph-or-relation-flat-field-metadata.util';
 
 const RECORD_FILTER_NAME = 'RecordFilter';
-
-type RelationTargetObjectMetadataById = ReadonlyMap<
-  string,
-  RelationTargetObjectMetadataForToolSchema
->;
 
 const buildLogicalFilterProperties = (
   recordFilterReference: JSONSchema7,
@@ -64,8 +62,7 @@ const buildRelationFilterProperty = ({
   );
   const isOneToMany = field.settings?.relationType === RelationType.ONE_TO_MANY;
 
-  // System targets of one-to-many relations are junction and activity objects
-  // (taskTargets, timelineActivities): costly in schema size, rarely a lookup
+  // One-to-many system targets (taskTargets, timelineActivities) are junctions: costly, rarely a lookup
   if (!isDefined(relationTarget) || (isOneToMany && relationTarget.isSystem)) {
     return undefined;
   }

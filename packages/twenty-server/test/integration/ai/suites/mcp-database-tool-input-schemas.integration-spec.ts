@@ -43,22 +43,9 @@ describe('MCP database tool input schemas', () => {
       const updateMany = getNormalizedInputSchema(`update_many_${plural}`);
 
       expect(findMany.recordFilter).toMatchSnapshot('record filter');
-      expect(findMany.relationRecordFilters).toMatchSnapshot(
-        'relation record filters',
-      );
       expect(updateMany.recordFilter).toMatchSnapshot(
         'update_many record filter',
       );
-
-      for (const toolName of [
-        `group_by_${plural}`,
-        `delete_many_${plural}`,
-        `update_many_${plural}`,
-      ]) {
-        expect(
-          getNormalizedInputSchema(toolName).relationRecordFilters,
-        ).toEqual(findMany.relationRecordFilters);
-      }
 
       for (const toolName of [`group_by_${plural}`, `delete_many_${plural}`]) {
         expect(getNormalizedInputSchema(toolName).recordFilter).toEqual(

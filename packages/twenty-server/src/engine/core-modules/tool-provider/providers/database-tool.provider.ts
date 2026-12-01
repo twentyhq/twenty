@@ -46,7 +46,7 @@ import { resolveFlatFieldMetadataOptions } from 'src/engine/metadata-modules/fla
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { isMorphOrRelationFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-morph-or-relation-flat-field-metadata.util';
-import { type RelationTargetObjectMetadataForToolSchema } from 'src/engine/core-modules/record-crud/types/relation-target-object-metadata-for-tool-schema.type';
+import { type RelationTargetObjectMetadataById } from 'src/engine/core-modules/record-crud/types/relation-target-object-metadata-for-tool-schema.type';
 
 @Injectable()
 export class DatabaseToolProvider implements ToolProvider {
@@ -607,8 +607,7 @@ export class DatabaseToolProvider implements ToolProvider {
         }));
   }
 
-  // Relation filters expose the target's readable fields, so a target is only
-  // offered when its records are readable
+  // Relation filters expose the target's fields, so only targets the role can read are offered
   private buildRelationTargetsResolver({
     flatObjects,
     resolveFields,
@@ -621,71 +620,49 @@ export class DatabaseToolProvider implements ToolProvider {
     isReadExplicitlyGranted: (objectMetadataId: string) => boolean;
   }): (
     fields: FlatFieldMetadata[],
-  ) => Promise<Map<string, RelationTargetObjectMetadataForToolSchema>> {
+  ) => Promise<RelationTargetObjectMetadataById> {
     const flatObjectById = new Map(
       flatObjects.map((flatObject) => [flatObject.id, flatObject]),
     );
-    const relationTargetPromiseById = new Map<
-      string,
-      Promise<RelationTargetObjectMetadataForToolSchema | undefined>
-    >();
-
-    const resolveRelationTarget = async (
-      flatObject: FlatObjectMetadata,
-    ): Promise<RelationTargetObjectMetadataForToolSchema | undefined> => {
-      const objectQuestion = { principals, objectMetadataId: flatObject.id };
-
-      const canReadRecords =
-        isReadExplicitlyGranted(flatObject.id) &&
-        (await this.recordPermissionsReadService.canAccessSomeRecords({
-          ...objectQuestion,
-          operationType: 'read',
-        }));
-
-      if (!canReadRecords) {
-        return undefined;
-      }
-
-      return {
-        nameSingular: flatObject.nameSingular,
-        isSystem: flatObject.isSystem,
-        fields: resolveFields(flatObject),
-        unreadableFieldMetadataIds:
-          await this.recordFieldPermissionsReadService.findUnreadableFields(
-            objectQuestion,
-          ),
-      };
-    };
 
     return async (fields) => {
-      const targetObjectMetadataIds = new Set(
+      const targetFlatObjects = new Set(
         fields
           .filter(isMorphOrRelationFlatFieldMetadata)
-          .map((field) => field.relationTargetObjectMetadataId)
-          .filter(isDefined),
+          .map((field) =>
+            flatObjectById.get(field.relationTargetObjectMetadataId),
+          )
+          .filter(isDefined)
+          .filter((flatObject) => isReadExplicitlyGranted(flatObject.id)),
       );
 
       const relationTargetEntries = await Promise.all(
-        [...targetObjectMetadataIds].map(async (targetObjectMetadataId) => {
-          const flatObject = flatObjectById.get(targetObjectMetadataId);
+        [...targetFlatObjects].map(async (flatObject) => {
+          const objectQuestion = {
+            principals,
+            objectMetadataId: flatObject.id,
+          };
+          const [canReadRecords, unreadableFieldMetadataIds] =
+            await Promise.all([
+              this.recordPermissionsReadService.canAccessSomeRecords({
+                ...objectQuestion,
+                operationType: 'read',
+              }),
+              this.recordFieldPermissionsReadService.findUnreadableFields(
+                objectQuestion,
+              ),
+            ]);
 
-          if (!isDefined(flatObject)) {
-            return undefined;
-          }
-
-          if (!relationTargetPromiseById.has(targetObjectMetadataId)) {
-            relationTargetPromiseById.set(
-              targetObjectMetadataId,
-              resolveRelationTarget(flatObject),
-            );
-          }
-
-          const relationTarget = await relationTargetPromiseById.get(
-            targetObjectMetadataId,
-          );
-
-          return isDefined(relationTarget)
-            ? ([targetObjectMetadataId, relationTarget] as const)
+          return canReadRecords
+            ? ([
+                flatObject.id,
+                {
+                  nameSingular: flatObject.nameSingular,
+                  isSystem: flatObject.isSystem,
+                  fields: resolveFields(flatObject),
+                  unreadableFieldMetadataIds,
+                },
+              ] as const)
             : undefined;
         }),
       );

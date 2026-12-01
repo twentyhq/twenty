@@ -644,16 +644,13 @@ describe('MCP tool execution (integration)', () => {
     const toIds = ({ records }: FoundRecords) => records.map(({ id }) => id);
 
     it('should advertise a filter on the related company in the find_many_people schema', async () => {
-      const inputSchema = (await learnToolSchema(TOOL_NAMES.findPeople)) as {
-        properties: Record<string, unknown>;
-        $defs: Record<string, { properties: Record<string, unknown> }>;
-      };
-
-      expect(inputSchema.properties.company).toMatchObject({
-        $ref: '#/$defs/company_RecordFilter',
-      });
-      expect(inputSchema.$defs.company_RecordFilter.properties.name).toEqual({
-        $ref: '#/$defs/TextFilter',
+      expect(await learnToolSchema(TOOL_NAMES.findPeople)).toMatchObject({
+        properties: { company: { $ref: '#/$defs/company_RecordFilter' } },
+        $defs: {
+          company_RecordFilter: {
+            properties: { name: { $ref: '#/$defs/TextFilter' } },
+          },
+        },
       });
     });
 

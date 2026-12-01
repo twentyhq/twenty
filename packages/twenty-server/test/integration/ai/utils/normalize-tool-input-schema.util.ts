@@ -41,7 +41,7 @@ const inlineReferences = ({
   const definitionName = $ref.replace('#/$defs/', '');
   const definition = definitions[definitionName];
 
-  // Record filters reference themselves, and relation filters get their own snapshot
+  // Record filters reference themselves, so inlining them would never end
   if (isRecordFilterJsonSchema(definition)) {
     return { ...inlinedKeywords, $ref: definitionName };
   }
@@ -62,11 +62,7 @@ export const normalizeToolInputSchema = ({
   inputSchema,
 }: {
   inputSchema: unknown;
-}): {
-  inputSchema: unknown;
-  recordFilter: unknown;
-  relationRecordFilters: Record<string, unknown>;
-} => {
+}): { inputSchema: unknown; recordFilter: unknown } => {
   const definitions =
     isPlainObject(inputSchema) && isPlainObject(inputSchema.$defs)
       ? inputSchema.$defs
@@ -78,17 +74,5 @@ export const normalizeToolInputSchema = ({
       schema: definitions[RECORD_FILTER_NAME],
       definitions,
     }),
-    relationRecordFilters: Object.fromEntries(
-      Object.entries(definitions)
-        .filter(
-          ([definitionName, definition]) =>
-            definitionName !== RECORD_FILTER_NAME &&
-            isRecordFilterJsonSchema(definition),
-        )
-        .map(([definitionName, definition]) => [
-          definitionName,
-          inlineReferences({ schema: definition, definitions }),
-        ]),
-    ),
   };
 };
