@@ -57,6 +57,7 @@ export class EmailVerificationService {
     verifyEmailRedirectPath,
     affiliatePartnerName,
     verificationTrigger = EmailVerificationTrigger.SIGN_UP,
+    impersonatorUserWorkspaceId,
   }: {
     userId: string;
     email: string;
@@ -65,13 +66,18 @@ export class EmailVerificationService {
     verifyEmailRedirectPath?: string;
     affiliatePartnerName?: string;
     verificationTrigger?: EmailVerificationTrigger;
+    impersonatorUserWorkspaceId?: string;
   }) {
     if (!this.twentyConfigService.get('IS_EMAIL_VERIFICATION_REQUIRED')) {
       return { success: false };
     }
 
     const { token: emailVerificationToken } =
-      await this.emailVerificationTokenService.generateToken(userId, email);
+      await this.emailVerificationTokenService.generateToken({
+        userId,
+        email,
+        impersonatorUserWorkspaceId,
+      });
 
     const linkPathnameAndSearchParams = {
       pathname: AppPath.VerifyEmail,

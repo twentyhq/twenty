@@ -519,13 +519,22 @@ export class UserService {
     return savedUser;
   }
 
-  async updateEmailFromVerificationToken(
-    userId: string,
-    email: string,
-    impersonatorUserWorkspaceId?: string,
-  ) {
+  async updateEmailFromVerificationToken({
+    userId,
+    email,
+    impersonatorUserWorkspaceId,
+  }: {
+    userId: string;
+    email: string;
+    impersonatorUserWorkspaceId?: string;
+  }) {
     const user = await this.findUserByIdOrThrow(userId);
     const previousEmail = user.email;
+
+    const userWorkspaces = await this.userWorkspaceRepository.find({
+      where: { userId: user.id },
+      select: { workspaceId: true },
+    });
 
     user.email = email;
 
@@ -536,11 +545,6 @@ export class UserService {
     await this.enqueueWorkspaceMemberEmailUpdate({
       userId: user.id,
       email,
-    });
-
-    const userWorkspaces = await this.userWorkspaceRepository.find({
-      where: { userId: user.id },
-      select: { workspaceId: true },
     });
 
     for (const { workspaceId } of userWorkspaces) {
@@ -608,11 +612,11 @@ export class UserService {
     }
 
     if (!this.twentyConfigService.get('IS_EMAIL_VERIFICATION_REQUIRED')) {
-      await this.updateEmailFromVerificationToken(
-        user.id,
-        normalizedEmail,
+      await this.updateEmailFromVerificationToken({
+        userId: user.id,
+        email: normalizedEmail,
         impersonatorUserWorkspaceId,
-      );
+      });
 
       return;
     }
@@ -653,6 +657,7 @@ export class UserService {
       locale: user.locale || SOURCE_LOCALE,
       verifyEmailRedirectPath,
       verificationTrigger: EmailVerificationTrigger.EMAIL_UPDATE,
+      impersonatorUserWorkspaceId,
     });
 
     this.emitUserEmailChangedEvent({

@@ -111,5 +111,6 @@ export class AppTokenEntity {
     authProvider?: AuthProviderEnum;
     issuedByUserId?: string;
     twoFactorAuthenticationMethodId?: string;
+    impersonatorUserWorkspaceId?: string;
   } | null;
 }
