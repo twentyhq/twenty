@@ -18,7 +18,7 @@
 1. Connect your WhatsApp in [Apps preferences](/settings/app-preferences).
 2. On your phone, open WhatsApp → **Settings → Linked devices → Link a device** and scan the QR code.
 
-Your 100 most recent conversations are imported right away, and new messages follow as they arrive.
+Your 100 most recent conversations with people already in Twenty are imported right away, and new messages follow as they arrive.
 
 ## 🔒 Privacy
 
