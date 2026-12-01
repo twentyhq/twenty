@@ -2402,8 +2402,11 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
     } finally {
       if (await workspaces.existsBy({ id: freshWorkspaceId })) {
         // Dropping the schema while its deferred index builds run deadlocks Postgres.
-        await waitForDeferredWorkspaceOperationsOrThrow();
-        await services.workspace.deleteWorkspace(freshWorkspaceId);
+        try {
+          await waitForDeferredWorkspaceOperationsOrThrow();
+        } finally {
+          await services.workspace.deleteWorkspace(freshWorkspaceId);
+        }
       }
     }
   }, 180_000);
