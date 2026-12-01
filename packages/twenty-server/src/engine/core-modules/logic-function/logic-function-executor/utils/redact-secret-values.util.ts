@@ -1,3 +1,4 @@
+import { escapeRegularExpression } from 'src/engine/twenty-orm/sql/utils/escape-regular-expression.util';
 import { JSON_WEB_TOKEN_PATTERN } from 'src/engine/core-modules/logic-function/logic-function-executor/constants/json-web-token-pattern.constant';
 import { MIN_REDACTED_SECRET_VALUE_LENGTH } from 'src/engine/core-modules/logic-function/logic-function-executor/constants/min-redacted-secret-value-length.constant';
 import { REDACTED_SECRET_VALUE } from 'src/engine/core-modules/logic-function/logic-function-executor/constants/redacted-secret-value.constant';
@@ -8,8 +9,8 @@ export const redactSecretValues = ({
 }: {
   text: string;
   secretValues: string[];
-}): string =>
-  [
+}): string => {
+  const matchedValues = [
     ...new Set(
       secretValues.flatMap((secretValue) => [
         secretValue,
@@ -22,10 +23,16 @@ export const redactSecretValues = ({
       (secretValue) => secretValue.length >= MIN_REDACTED_SECRET_VALUE_LENGTH,
     )
     // Longest first, so a secret containing another is redacted whole.
-    .sort((left, right) => right.length - left.length)
-    .reduce(
-      (redactedText, secretValue) =>
-        redactedText.split(secretValue).join(REDACTED_SECRET_VALUE),
-      text,
-    )
-    .replace(JSON_WEB_TOKEN_PATTERN, REDACTED_SECRET_VALUE);
+    .sort((left, right) => right.length - left.length);
+
+  // One pass over the text, however many values there are.
+  const pattern = new RegExp(
+    [
+      ...matchedValues.map(escapeRegularExpression),
+      JSON_WEB_TOKEN_PATTERN.source,
+    ].join('|'),
+    'g',
+  );
+
+  return text.replace(pattern, REDACTED_SECRET_VALUE);
+};

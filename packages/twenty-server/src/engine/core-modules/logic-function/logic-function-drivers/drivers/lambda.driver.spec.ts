@@ -266,6 +266,7 @@ describe('LambdaDriver', () => {
     await driver.warmUp({
       flatLogicFunction: { id: 'logic-function-id' },
       env: { MY_VARIABLE: 'value' },
+      secretValues: [],
     });
 
     expect(functionNames).toEqual(['logic-function-id']);

@@ -70,7 +70,6 @@ export class UserApplicationVariableValueService {
     });
   }
 
-  // A warm container can still hold another member's value from an earlier invocation.
   async findSecretValuesOfAllMembers({
     workspaceId,
     applicationId,
@@ -100,13 +99,20 @@ export class UserApplicationVariableValueService {
         userApplicationVariableValueMaps.byApplicationVariableId[id] ?? {},
       )
         .filter(isDefined)
-        .map((value) =>
-          this.applicationVariableService.getDisplayValue({
-            value,
-            workspaceId,
-            isSecret: false,
-          }),
-        ),
+        .flatMap((value) => {
+          // Only used to redact, so one unreadable value must not fail every run in the workspace.
+          try {
+            return [
+              this.applicationVariableService.getDisplayValue({
+                value,
+                workspaceId,
+                isSecret: false,
+              }),
+            ];
+          } catch {
+            return [];
+          }
+        }),
     );
   }
 

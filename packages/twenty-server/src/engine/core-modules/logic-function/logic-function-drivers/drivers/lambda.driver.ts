@@ -156,7 +156,7 @@ export class LambdaDriver implements LogicFunctionDriver {
   async warmUp({
     flatLogicFunction,
     env,
-    secretValues = [],
+    secretValues,
   }: LogicFunctionWarmUpParams): Promise<void> {
     // No handlerName: an executor deployed before warm-up support then throws instead of running the handler.
     const warmUpPayload: LambdaDriverWarmUpPayload = {

@@ -54,6 +54,7 @@ import { buildLogicFunctionRunMetricEvent } from 'src/engine/core-modules/logic-
 import { buildWorkflowCodeStepFlatLogicFunction } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/build-workflow-code-step-flat-logic-function.util';
 import { isLogicFunctionRetryScheduled } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/is-logic-function-retry-scheduled.util';
 import { redactLogicFunctionExecuteResult } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/redact-logic-function-execute-result.util';
+import { redactError } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/redact-error.util';
 import { redactSecretValues } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/redact-secret-values.util';
 import { LogicFunctionPrebuiltInstallService } from 'src/engine/core-modules/logic-function/logic-function-prebuilt-install/logic-function-prebuilt-install.service';
 import { SERVER_ROUTE_PATH } from 'src/engine/core-modules/server-route-trigger/constants/server-route-path.constant';
@@ -374,6 +375,19 @@ export class LogicFunctionExecutorService {
       workspaceDeletionRequestTimestamp,
     });
 
+    // A warm container can still hold another member's value from an earlier invocation.
+    // Read only when there is output to redact, since it decrypts every member's values.
+    const getRedactionSecretValues = async () => [
+      ...secretValues,
+      ...(await this.userApplicationVariableValueService.findSecretValuesOfAllMembers(
+        {
+          workspaceId,
+          applicationId: flatApplication.id,
+          flatApplicationVariableMaps,
+        },
+      )),
+    ];
+
     const context = await this.buildExecutionContext({
       workspaceId,
       retry,
@@ -408,27 +422,32 @@ export class LogicFunctionExecutorService {
         forceExecutionMode: effectiveExecutionMode,
       });
     } catch (error) {
+      const redactionSecretValues = await getRedactionSecretValues();
+      const redactedError = redactError({
+        error,
+        secretValues: redactionSecretValues,
+      });
+
       this.logger.error(
         `Logic function execution failed: ` +
           `functionId=${flatLogicFunction.id}, ` +
           `workspaceId=${workspaceId}, ` +
           `driver=${driver.constructor.name}, ` +
-          `mode=${effectiveExecutionMode}: ` +
-          redactSecretValues({
-            text: error instanceof Error ? error.message : String(error),
-            secretValues,
-          }),
-        error instanceof Error && isDefined(error.stack)
-          ? redactSecretValues({ text: error.stack, secretValues })
-          : undefined,
+          `mode=${effectiveExecutionMode}: ${redactedError.message}`,
+        redactedError.stack,
       );
-      throw error;
+      throw redactedError;
     }
 
-    resultLogicFunction = redactLogicFunctionExecuteResult({
-      result: resultLogicFunction,
-      secretValues,
-    });
+    if (
+      isNonEmptyString(resultLogicFunction.logs) ||
+      isDefined(resultLogicFunction.error)
+    ) {
+      resultLogicFunction = redactLogicFunctionExecuteResult({
+        result: resultLogicFunction,
+        secretValues: await getRedactionSecretValues(),
+      });
+    }
 
     await this.handleExecutionResult({
       result: resultLogicFunction,
@@ -734,23 +753,11 @@ export class LogicFunctionExecutorService {
       ...ENGINE_INJECTED_SECRET_ENV_VARIABLE_NAMES,
     ]);
 
-    const secretValuesOfAllMembers =
-      await this.userApplicationVariableValueService.findSecretValuesOfAllMembers(
-        {
-          workspaceId,
-          applicationId: flatApplication.id,
-          flatApplicationVariableMaps,
-        },
-      );
-
     return {
       envVariables,
-      secretValues: [
-        ...Object.entries(envVariables)
-          .filter(([key]) => secretKeys.has(key))
-          .map(([, value]) => value),
-        ...secretValuesOfAllMembers,
-      ],
+      secretValues: Object.entries(envVariables)
+        .filter(([key]) => secretKeys.has(key))
+        .map(([, value]) => value),
     };
   }
 
