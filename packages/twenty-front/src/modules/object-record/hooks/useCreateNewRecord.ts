@@ -5,6 +5,7 @@ import { useRecordCreationForm } from '@/object-record/record-form/hooks/useReco
 import { useCreateOneRecord } from '@/object-record/hooks/useCreateOneRecord';
 import { getFieldMetadataItemGqlFieldName } from '@/object-metadata/utils/getFieldMetadataItemGqlFieldName';
 import { useResolveOpenRecordIn } from '@/object-record/record-index/hooks/useResolveOpenRecordIn';
+import { isRecordOpenedInSplitView } from '@/object-record/record-split-view/utils/isRecordOpenedInSplitView';
 import { useUpsertRecordsInStore } from '@/object-record/record-store/hooks/useUpsertRecordsInStore';
 import { newRecordTitleCellToOpenState } from '@/object-record/record-title-cell/states/newRecordTitleCellToOpenState';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
@@ -149,7 +150,12 @@ export const useCreateNewRecord = ({
 
         closeSidePanelMenu();
 
-        if (openRecordIn === OpenRecordIn.SPLIT_VIEW) {
+        if (
+          isRecordOpenedInSplitView({
+            openRecordIn,
+            workspaceSurfaceType: workspaceSurface.type,
+          })
+        ) {
           navigate(AppPath.RecordSplitViewPage, {
             objectNamePlural: objectMetadataItem.namePlural,
             objectRecordId: recordId,
