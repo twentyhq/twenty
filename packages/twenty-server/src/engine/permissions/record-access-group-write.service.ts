@@ -6,7 +6,7 @@ import { MAX_RECORDS_RECOMPUTED_IN_WRITE } from 'src/engine/permissions/internal
 import { RecordAccessGroupInMemoryPlanExecutorService } from 'src/engine/permissions/internal/access-group/services/record-access-group-in-memory-plan-executor.service';
 import { RecordAccessGroupPlanService } from 'src/engine/permissions/internal/access-group/services/record-access-group-plan.service';
 import { type RecordAccessGroupInMemoryPlanStep } from 'src/engine/permissions/internal/access-group/types/record-access-group-in-memory-plan-step.type';
-import { type RecordAccessGroupPlanRecordStep } from 'src/engine/permissions/internal/access-group/types/record-access-group-plan-record-step.type';
+import { type RecordAccessGroupPlanBeforeDelete } from 'src/engine/permissions/types/record-access-group-plan-before-delete.type';
 import { type RecordPermissionTransactionScope } from 'src/engine/permissions/types/record-permission-transaction-scope.type';
 
 @Injectable()
@@ -36,7 +36,7 @@ export class RecordAccessGroupWriteService {
     recordIds: string[];
     recordsBefore: Record<string, unknown>[];
     transactionScope: RecordPermissionTransactionScope;
-  }): Promise<RecordAccessGroupPlanRecordStep[]> {
+  }): Promise<RecordAccessGroupPlanBeforeDelete> {
     return this.recordAccessGroupPlanService.buildPlanBeforeDelete(args);
   }
 
@@ -57,7 +57,7 @@ export class RecordAccessGroupWriteService {
     isRecomputingWrittenRecords: boolean;
     recordsBefore: Record<string, unknown>[];
     updatedColumnNames?: string[];
-    planBeforeDelete?: RecordAccessGroupPlanRecordStep[];
+    planBeforeDelete?: RecordAccessGroupPlanBeforeDelete;
     isInTransaction: boolean;
     transactionScope: RecordPermissionTransactionScope;
   }): Promise<RecordAccessGroupInMemoryPlanStep[]> {

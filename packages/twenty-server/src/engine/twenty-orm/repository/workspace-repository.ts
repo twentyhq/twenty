@@ -22,7 +22,7 @@ import { DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/da
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { isRecordStockTrackedObject } from 'src/engine/core-modules/usage-limit/utils/is-record-stock-tracked-object.util';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
-import { type RecordAccessGroupPlanRecordStep } from 'src/engine/permissions/internal/access-group/types/record-access-group-plan-record-step.type';
+import { type RecordAccessGroupPlanBeforeDelete } from 'src/engine/permissions/types/record-access-group-plan-before-delete.type';
 import {
   PermissionsException,
   PermissionsExceptionCode,
@@ -1938,7 +1938,7 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
     isRecomputingWrittenRecords: boolean;
     recordsBefore: ObjectRecord[];
     updatedColumnNames?: string[];
-    planBeforeDelete?: RecordAccessGroupPlanRecordStep[];
+    planBeforeDelete?: RecordAccessGroupPlanBeforeDelete;
   }): Promise<void> {
     const { recordAccessGroupWrite, workspaceId } =
       this.options.internalContext;

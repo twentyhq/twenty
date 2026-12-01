@@ -86,7 +86,10 @@ export class RecordAccessGroupDeferredPlanExecutorService {
     step: { objectMetadataId, accessGroupIdChanges, afterRecordId },
   }: {
     workspaceId: string;
-    step: RecordAccessGroupPlanObjectStep;
+    step: Pick<
+      RecordAccessGroupPlanObjectStep,
+      'objectMetadataId' | 'accessGroupIdChanges' | 'afterRecordId'
+    >;
   }): Promise<void> {
     const recordsToRecompute =
       await this.recordAccessGroupComputationService.findRecordsToRecompute({
