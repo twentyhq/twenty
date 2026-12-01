@@ -25,10 +25,10 @@ const LOCKED_RECORDS_FIRST_RETRY_DELAY_MILLISECONDS = 1_000;
 
 type LockedRetryTiming = { lockedAt: number; attempt: number };
 
-type AddSteps = (
-  steps: AccessGroupComputePlanStep[],
-  lockedRetryTiming?: LockedRetryTiming,
-) => Promise<void>;
+type AddSteps = (args: {
+  stepsToAdd: AccessGroupComputePlanStep[];
+  lockedRetryTiming?: LockedRetryTiming;
+}) => Promise<void>;
 
 @Injectable()
 @DeferredWorkspaceOperationHandlerDecorator('compute_recordAccessGroupIds')
@@ -56,7 +56,7 @@ export class ComputeRecordAccessGroupIdsDeferredOperationHandlerService implemen
       AccessGroupComputePlanStep,
       LockedRetryTiming
     >();
-    const addSteps: AddSteps = async (stepsToAdd, lockedRetryTiming) => {
+    const addSteps: AddSteps = async ({ stepsToAdd, lockedRetryTiming }) => {
       if (!isNonEmptyArray(stepsToAdd)) {
         return;
       }
@@ -147,7 +147,9 @@ export class ComputeRecordAccessGroupIdsDeferredOperationHandlerService implemen
         },
       );
 
-    await addSteps(buildRecordComputePlanSteps(followingRecords));
+    await addSteps({
+      stepsToAdd: buildRecordComputePlanSteps(followingRecords),
+    });
 
     return this.addLockedRecordSteps({
       workspaceId,
@@ -227,9 +229,12 @@ export class ComputeRecordAccessGroupIdsDeferredOperationHandlerService implemen
     }));
 
     if (!isExhausted) {
-      await addSteps(lockedSteps, {
-        lockedAt: Date.now(),
-        attempt: attemptInRun,
+      await addSteps({
+        stepsToAdd: lockedSteps,
+        lockedRetryTiming: {
+          lockedAt: Date.now(),
+          attempt: attemptInRun,
+        },
       });
 
       return 0;
