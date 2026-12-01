@@ -83,7 +83,9 @@ export const AiChatSuggestedPrompts = ({
 
   return (
     <StyledContainer isCentered={isCentered}>
-      {isCentered && <AiChatAssistantAvatar activity="idle" size={40} />}
+      {isCentered && (
+        <AiChatAssistantAvatar activity="idle" followsPointer size={40} />
+      )}
       <StyledTitle isCentered={isCentered}>
         {isCentered ? t`How can I help you?` : t`What can I help you with?`}
       </StyledTitle>

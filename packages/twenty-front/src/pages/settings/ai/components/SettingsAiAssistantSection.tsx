@@ -75,6 +75,11 @@ export const SettingsAiAssistantSection = ({
                 value.isAvatarAnimated &&
                 hoveredPreset === preset.displayName
               }
+              followsPointer={
+                !isDisabled &&
+                value.isAvatarAnimated &&
+                selectedPreset === preset
+              }
               value={preset}
               title={preset.displayName}
               description={t`${t(AI_CHAT_ASSISTANT_AVATAR_SHAPE_LABELS[preset.avatarShape])} · ${t(SETTINGS_AI_ASSISTANT_COLOR_LABELS[preset.avatarColor])}`}

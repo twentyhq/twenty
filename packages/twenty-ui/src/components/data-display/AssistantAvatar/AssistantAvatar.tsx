@@ -1,3 +1,4 @@
+import { useMergedRefs } from '@base-ui/utils/useMergedRefs';
 import { isNonEmptyString } from '@sniptt/guards';
 import { clsx } from 'clsx';
 import { type CSSProperties } from 'react';
@@ -11,6 +12,7 @@ import { AnimatedAssistantAvatarFace } from './internal/components/AnimatedAssis
 import { AssistantAvatarLayer } from './internal/components/AssistantAvatarLayer';
 import { ASSISTANT_AVATAR_BODY_ASSET_BY_SHAPE } from './internal/constants/assistantAvatarBodyAssetByShape.constant';
 import { ASSISTANT_AVATAR_FACE_ASSET_BY_FACE } from './internal/constants/assistantAvatarFaceAssetByFace.constant';
+import { useAssistantAvatarPointerTracking } from './internal/useAssistantAvatarPointerTracking';
 import { type AssistantAvatarProps } from './types/AssistantAvatarProps';
 
 export const AssistantAvatar = ({
@@ -19,6 +21,8 @@ export const AssistantAvatar = ({
   face = 'default',
   size = 24,
   isAnimated = false,
+  followsPointer = false,
+  ref,
   activity,
   className,
   style,
@@ -27,6 +31,8 @@ export const AssistantAvatar = ({
   'aria-hidden': ariaHidden,
   ...props
 }: AssistantAvatarProps) => {
+  const avatarRef = useAssistantAvatarPointerTracking(followsPointer);
+  const mergedRef = useMergedRefs(avatarRef, ref);
   const isDark = useThemeColorScheme() === 'dark';
   const hasAccessibleName =
     isNonEmptyString(ariaLabel) || isNonEmptyString(ariaLabelledBy);
@@ -40,11 +46,10 @@ export const AssistantAvatar = ({
     '--assistant-avatar-shade-color':
       themeCssVariables.color[`${color}${isDark ? 3 : 8}`],
     '--assistant-avatar-body-image': `url("${body.front}")`,
-    ...(activity &&
-      activity !== 'static' && {
-        '--assistant-avatar-turn-image': `url("${body.turn}")`,
-        '--assistant-avatar-eye-depth': body.eyeDepth,
-      }),
+    ...((followsPointer || (activity && activity !== 'static')) && {
+      '--assistant-avatar-turn-image': `url("${body.turn}")`,
+      '--assistant-avatar-eye-depth': body.eyeDepth,
+    }),
     '--assistant-avatar-face-color':
       themeCssVariables.color[`${color}${faceShade}`],
     width: size,
@@ -56,6 +61,7 @@ export const AssistantAvatar = ({
     <span
       // oxlint-disable-next-line react/jsx-props-no-spreading
       {...props}
+      ref={mergedRef}
       className={clsx(styles.root, className)}
       style={avatarStyle}
       data-shape={shape}

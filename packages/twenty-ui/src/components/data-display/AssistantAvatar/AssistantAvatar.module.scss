@@ -48,12 +48,17 @@
 
 @media (prefers-reduced-motion: no-preference) {
   @supports (mask-position: calc(round(nearest, 1.2, 1) * 10%) center) {
+    .root[data-following-pointer],
     .root[data-activity='idle'],
     .root[data-activity='thinking'],
     .root[data-activity='working'] {
       animation:
         headTurn var(--turn-period) ease-in-out infinite,
         verticalGlance calc(2.4 * var(--turn-period)) ease-in-out infinite;
+
+      &[data-following-pointer] {
+        animation: none;
+      }
 
       .body {
         // Eleven Blender views run from -30 to +30 degrees in six-degree steps.

@@ -14,6 +14,7 @@ type SettingsAiAssistantChoiceContentProps = {
   description: string;
   isCustomize?: boolean;
   isPreviewingIdle: boolean;
+  followsPointer: boolean;
 };
 
 const StyledContent = styled.div`
@@ -65,6 +66,7 @@ export const SettingsAiAssistantChoiceContent = ({
   description,
   isCustomize = false,
   isPreviewingIdle,
+  followsPointer,
 }: SettingsAiAssistantChoiceContentProps) => (
   <StyledContent>
     <StyledPreview>
@@ -72,6 +74,7 @@ export const SettingsAiAssistantChoiceContent = ({
         shape={value.avatarShape}
         color={value.avatarColor}
         face={value.avatarFace}
+        followsPointer={followsPointer}
         activity={isPreviewingIdle ? 'idle' : 'static'}
         size={40}
       />

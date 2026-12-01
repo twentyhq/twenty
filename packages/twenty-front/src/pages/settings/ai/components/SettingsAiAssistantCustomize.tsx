@@ -45,6 +45,7 @@ export const SettingsAiAssistantCustomize = ({
                 isPreviewingIdle={
                   isHovered && !disabled && value.isAvatarAnimated
                 }
+                followsPointer={isCustom && !disabled && value.isAvatarAnimated}
                 value={value}
                 title={t`Customize`}
                 description={t`Shape, color, face`}
