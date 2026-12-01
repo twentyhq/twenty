@@ -268,12 +268,6 @@ export class LambdaExecutorManagerService {
           );
 
           await this.clearLambdaExecutorCache(flatLogicFunction);
-        } catch (error) {
-          this.logger.error(
-            `Failed to install prebuilt bundle for function ${flatLogicFunction.id}: ${error instanceof Error ? error.message : String(error)}`,
-            error instanceof Error ? error.stack : undefined,
-          );
-          throw error;
         } finally {
           await temporaryDirManager.clean();
         }
