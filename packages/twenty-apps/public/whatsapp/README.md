@@ -2,24 +2,24 @@
 
 **Your WhatsApp conversations, on the people and companies they're about.**
 
-## ✨ What you get
+## What you get
 
 - **WhatsApp messages in Twenty**: every message you send or receive lands on the Person with that phone number and on their Company, next to their emails
 - **Shared files included**: images, videos, voice notes and documents up to 25 MB are attached to their message
 - **Replies from Twenty**: answer a WhatsApp conversation from its thread in Twenty, sent from your own WhatsApp account
 - **Linked like WhatsApp Desktop**: each teammate scans a QR code with their phone, no password to type
 
-## 💳 Billing
+## Billing
 
 **$7 per month** per connected WhatsApp account. Billing follows the number of connected accounts, so disconnecting one stops its charge.
 
-## 🚀 Get started
+## Get started
 
 1. Install **WhatsApp** from **Settings → Applications**.
 2. Each member opens **Settings → App preferences → WhatsApp** and clicks **Add connection**: a QR code shows up.
 3. On their phone, they open WhatsApp → **Settings → Linked devices → Link a device** and scan the code.
 
-## 📌 Heads up
+## Heads up
 
 - **People are matched on their phone number.** A message links to the Person whose **Phones** field holds the sender's number, calling code included. Add the number to a Person and their messages link to it.
 - **Hidden numbers are left out.** WhatsApp does not always share a participant's phone number, mostly in groups. Those participants are skipped, and a chat where nobody's number is known is not imported.

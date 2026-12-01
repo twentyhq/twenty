@@ -2,23 +2,23 @@
 
 **Your LinkedIn conversations, on the people and companies they're about.**
 
-## ✨ What you get
+## What you get
 
 - **LinkedIn messages in Twenty**: every message you send or receive lands on the matching Person and Company, next to their emails
 - **Shared files included**: images, videos, voice notes and documents up to 25 MB are attached to their message
 - **Replies from Twenty**: answer a LinkedIn conversation from its thread in Twenty, sent from your own LinkedIn account
 - **Your own accounts**: each teammate connects their own LinkedIn accounts in a few clicks, a personal and a company one alike
 
-## 💳 Billing
+## Billing
 
 **$7 per month** per connected LinkedIn account. Billing follows the number of connected accounts, so disconnecting one stops its charge.
 
-## 🚀 Get started
+## Get started
 
 1. Install **LinkedIn** from **Settings → Applications**.
 2. Each member opens **Settings → App preferences → LinkedIn**, clicks **Add connection** and signs in to LinkedIn. Click it again to connect another LinkedIn account.
 
-## 📌 Heads up
+## Heads up
 
 - **Replies go to existing conversations.** You can reply from Twenty to any imported conversation, with files of up to 25 MB each once message attachments are enabled on your workspace. Starting a new conversation happens on LinkedIn.
 - **Recent history is imported on its own.** Connecting your account imports your 50 most recent conversations, most recent first, and so does reconnecting it or changing what gets imported (import, contact auto-creation, people matching). LinkedIn allows about 100 profile lookups a day per account: the import keeps part of them for new messages and, once its share is used, resumes the next day.
