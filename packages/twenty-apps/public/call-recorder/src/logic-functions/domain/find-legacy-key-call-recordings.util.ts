@@ -3,7 +3,7 @@ import { computeLegacyRealMeetingKey } from 'src/logic-functions/domain/compute-
 import { type CalendarEventRecord } from 'src/logic-functions/types/calendar-event-record.type';
 import { type CallRecordingRecord } from 'src/logic-functions/types/call-recording-record.type';
 
-export const findLegacyKeyCallRecording = ({
+export const findLegacyKeyCallRecordings = ({
   callRecordingId,
   meetingCalendarEvents,
   meetingCallRecordings,
@@ -14,7 +14,7 @@ export const findLegacyKeyCallRecording = ({
     'id' | 'conferenceLinkUrl' | 'iCalUid' | 'startsAt'
   >[];
   meetingCallRecordings: CallRecordingRecord[];
-}): CallRecordingRecord | undefined => {
+}): CallRecordingRecord[] => {
   const legacyCallRecordingIds = new Set(
     meetingCalendarEvents.map((calendarEvent) =>
       computeCallRecordingIdForMeeting(
@@ -32,7 +32,7 @@ export const findLegacyKeyCallRecording = ({
     .sort((firstCallRecording, secondCallRecording) =>
       firstCallRecording.id.localeCompare(secondCallRecording.id),
     )
-    .find(
+    .filter(
       (callRecording) =>
         callRecording.id !== callRecordingId &&
         legacyCallRecordingIds.has(callRecording.id),

@@ -27,7 +27,7 @@ export const normalizeConferenceLinkUrl = (
   const query =
     queryStartIndex === -1 ? '' : withoutFragment.slice(queryStartIndex + 1);
 
-  if (hostAndPath === '') {
+  if (!isNonEmptyString(hostAndPath)) {
     return undefined;
   }
 
@@ -39,7 +39,7 @@ export const normalizeConferenceLinkUrl = (
     return `${zoomDomain}/${pathKind === 'w' ? 'w' : 'j'}/${meetingId}`;
   }
 
-  if (WEBEX_JOIN_PAGE_PATTERN.test(hostAndPath) && query !== '') {
+  if (WEBEX_JOIN_PAGE_PATTERN.test(hostAndPath) && isNonEmptyString(query)) {
     const webexMeetingTrackingId = new URLSearchParams(query).get('mtid');
 
     return isNonEmptyString(webexMeetingTrackingId)

@@ -60,22 +60,14 @@ describe('computeRealMeetingKey', () => {
     expect(fromFirstAttendee).toBe(fromSecondAttendee);
   });
 
-  it('produces the same key for a Zoom meeting whose copies use different subdomains', () => {
-    expect(
-      computeRealMeetingKey(
-        buildInput({
-          conferenceLinkUrl: 'https://us02web.zoom.us/j/123?pwd=abc',
-        }),
-      ),
-    ).toBe(
-      computeRealMeetingKey(
-        buildInput({
-          calendarEventId: 'calendar-event-2',
-          conferenceLinkUrl: 'https://zoom.us/j/123',
-        }),
-      ),
-    );
-  });
+  it.each(['https://us02web.zoom.us/j/123?pwd=abc', 'https://zoom.us/j/123'])(
+    'keys the Zoom link %s by its meeting id',
+    (conferenceLinkUrl) => {
+      expect(computeRealMeetingKey(buildInput({ conferenceLinkUrl }))).toBe(
+        `link:zoom.us/j/123:${STARTS_AT}`,
+      );
+    },
+  );
 
   it('produces distinct keys for two Webex meetings on the same site at the same time', () => {
     expect(
