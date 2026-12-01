@@ -1,7 +1,6 @@
 import { NavigationMenuItemType } from 'twenty-shared/types';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { useCallback, useRef, useState } from 'react';
 import { Badge } from 'twenty-ui/primitives/data-display';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { isDefined } from 'twenty-shared/utils';
@@ -23,8 +22,7 @@ import { useActiveNavigationDrawerTab } from '@/navigation/hooks/useActiveNaviga
 import { useIsNavigationDrawerContentExpanded } from '@/ui/navigation/navigation-drawer/hooks/useIsNavigationDrawerContentExpanded';
 import { useNavigationDrawerTabs } from '@/navigation/hooks/useNavigationDrawerTabs';
 import { useSwitchNavigationDrawerTab } from '@/navigation/hooks/useSwitchNavigationDrawerTab';
-import { getVisibleOverflowableItemCount } from '@/navigation/utils/getVisibleOverflowableItemCount';
-import { NAVIGATION_DRAWER_COLLAPSED_BUTTON_SIZE } from '@/ui/navigation/navigation-drawer/constants/NavigationDrawerCollapsedButtonSize';
+import { useNavigationDrawerTabOverflow } from '@/navigation/hooks/useNavigationDrawerTabOverflow';
 import { NodeDimensionEffect } from '@/ui/utilities/dimensions/components/NodeDimensionEffect';
 import { NAVIGATION_DRAWER_TABS } from '@/ui/navigation/states/navigationDrawerTabs';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -97,22 +95,23 @@ export const MainNavigationDrawerTabSwitcher = ({
   const isCustomizableSidebarEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED,
   );
-  const switcherRef = useRef<HTMLDivElement>(null);
-  const [switcherWidth, setSwitcherWidth] = useState<number | null>(null);
-  const [switcherGap, setSwitcherGap] = useState(0);
-
-  const handleSwitcherDimensionChange = useCallback(
-    ({ width }: { width: number }) => {
-      setSwitcherWidth(width);
-
-      if (isDefined(switcherRef.current)) {
-        setSwitcherGap(
-          parseFloat(getComputedStyle(switcherRef.current).columnGap) || 0,
-        );
-      }
-    },
-    [],
-  );
+  const {
+    switcherRef,
+    handleSwitcherDimensionChange,
+    visibleNavigationMenuTabs,
+    hiddenNavigationMenuTabs,
+    displayedDrawerTabs,
+    isSettingsTabInMoreMenu,
+    isAddTabButtonVisible,
+    isAddTabInMoreMenu,
+  } = useNavigationDrawerTabOverflow({
+    drawerTabs,
+    navigationMenuTabs,
+    isPinnedToBottom,
+    isExpanded,
+    isLayoutCustomizationModeEnabled,
+    isCustomizableSidebarEnabled,
+  });
 
   const disabledAiTabTooltip = isAiChatInboxEnabled
     ? t`Finish editing the layout to open Inbox`
@@ -131,46 +130,6 @@ export const MainNavigationDrawerTabSwitcher = ({
   }
 
   const shouldShowTooltips = (!isExpanded && !isMobile) || isPinnedToBottom;
-  const shouldCollapseOverflowingTabs =
-    isPinnedToBottom && isExpanded && isDefined(switcherWidth);
-  const isSettingsTabShown =
-    !isLayoutCustomizationModeEnabled &&
-    drawerTabs.some(({ tab }) => tab === NAVIGATION_DRAWER_TABS.SETTINGS);
-  const fixedDrawerTabs = drawerTabs.filter(
-    ({ tab }) => tab !== NAVIGATION_DRAWER_TABS.SETTINGS,
-  );
-  const isAddTabButtonShown =
-    isLayoutCustomizationModeEnabled && isCustomizableSidebarEnabled;
-  const overflowableItemCount =
-    navigationMenuTabs.length +
-    (isSettingsTabShown ? 1 : 0) +
-    (isAddTabButtonShown ? 1 : 0);
-  const visibleOverflowableItemCount = shouldCollapseOverflowingTabs
-    ? getVisibleOverflowableItemCount({
-        availableWidth: switcherWidth,
-        itemWidth: NAVIGATION_DRAWER_COLLAPSED_BUTTON_SIZE,
-        gap: switcherGap,
-        overflowableItemCount,
-        fixedItemCount: fixedDrawerTabs.length,
-      })
-    : overflowableItemCount;
-  const visibleNavigationMenuTabs = navigationMenuTabs.slice(
-    0,
-    visibleOverflowableItemCount,
-  );
-  const hiddenNavigationMenuTabs = navigationMenuTabs.slice(
-    visibleOverflowableItemCount,
-  );
-  const isTrailingItemVisible =
-    visibleOverflowableItemCount > navigationMenuTabs.length;
-  const isSettingsTabVisible = isSettingsTabShown && isTrailingItemVisible;
-  const isSettingsTabInMoreMenu = isSettingsTabShown && !isTrailingItemVisible;
-  const isAddTabButtonVisible = isAddTabButtonShown && isTrailingItemVisible;
-  const isAddTabInMoreMenu = isAddTabButtonShown && !isTrailingItemVisible;
-  const displayedDrawerTabs = drawerTabs.filter(
-    ({ tab }) =>
-      tab !== NAVIGATION_DRAWER_TABS.SETTINGS || isSettingsTabVisible,
-  );
   const isTabContentShown = (isActive: boolean) => isActive && isExpanded;
 
   return (

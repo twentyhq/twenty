@@ -1,5 +1,4 @@
 import { pointerIntersection } from '@dnd-kit/collision';
-import { useSortable } from '@dnd-kit/react/sortable';
 import { styled } from '@linaria/react';
 import { type ReactNode } from 'react';
 import { themeCssVariables } from 'twenty-ui/theme';
@@ -8,27 +7,16 @@ import { NAVIGATION_MENU_TAB_DND_GROUPS } from '@/navigation-menu-item/common/co
 import { NAVIGATION_MENU_TAB_DND_TYPE } from '@/navigation-menu-item/common/constants/NavigationMenuTabDndType';
 import { navigationMenuTabDropTargetKeyState } from '@/navigation-menu-item/common/states/navigationMenuTabDropTargetKeyState';
 import { getNavigationMenuTabDropTargetKey } from '@/navigation-menu-item/common/utils/getNavigationMenuTabDropTargetKey';
-import { DragDropItemSortableHandleRefContext } from '@/ui/utilities/drag-and-drop/context/DragDropItemSortableHandleRefContext';
-import { DND_KIT_PLUGINS_WITHOUT_OPTIMISTIC } from '@/ui/utilities/drag-and-drop/constants/DndKitPluginsWithoutOptimistic';
-import { DRAG_SOURCE_OPACITY } from '@/ui/utilities/drag-and-drop/constants/DragSourceOpacity';
-import { type DragDropItemData } from '@/ui/utilities/drag-and-drop/types/DragDropItemData';
-import { preventNativeDragStart } from '@/ui/utilities/drag-and-drop/utils/preventNativeDragStart';
+import { DragDropItemSortableCell } from '@/ui/utilities/drag-and-drop/components/DragDropItemSortableCell';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
-const SORTABLE_COLLISION_PRIORITY = 3;
-
-const StyledSortableTab = styled.span`
-  cursor: grab;
+const StyledDropIndicator = styled.span`
   display: flex;
   min-width: 0;
   position: relative;
 
   &[data-in-more-menu='true'] {
     min-width: 100%;
-  }
-
-  &[data-drag-source='true'] {
-    opacity: ${DRAG_SOURCE_OPACITY};
   }
 
   &::before {
@@ -93,31 +81,8 @@ export const NavigationMenuTabSortable = ({
   const group = isInMoreMenu
     ? NAVIGATION_MENU_TAB_DND_GROUPS.MORE_MENU
     : NAVIGATION_MENU_TAB_DND_GROUPS.TAB_BAR;
-  const data: DragDropItemData = {
-    droppableId: group,
-    index,
-    orientation: isInMoreMenu ? 'horizontal' : 'vertical',
-  };
-
-  const { ref, handleRef, isDragSource } = useSortable({
-    id: tabId,
-    index,
-    group,
-    type: NAVIGATION_MENU_TAB_DND_TYPE,
-    accept: NAVIGATION_MENU_TAB_DND_TYPE,
-    collisionPriority: SORTABLE_COLLISION_PRIORITY,
-    collisionDetector: pointerIntersection,
-    data,
-    transition: null,
-    plugins: DND_KIT_PLUGINS_WITHOUT_OPTIMISTIC,
-    feedback: 'clone',
-  });
 
   const getDropIndicator = () => {
-    if (isDragSource) {
-      return undefined;
-    }
-
     if (
       navigationMenuTabDropTargetKey ===
       getNavigationMenuTabDropTargetKey({ droppableId: group, index })
@@ -136,17 +101,25 @@ export const NavigationMenuTabSortable = ({
   };
 
   return (
-    <StyledSortableTab
-      ref={ref}
-      data-navigation-menu-tab-sortable
-      data-in-more-menu={isInMoreMenu}
-      data-drag-source={isDragSource}
-      data-drop-indicator={getDropIndicator()}
-      onDragStart={preventNativeDragStart}
+    <DragDropItemSortableCell
+      id={tabId}
+      index={index}
+      group={group}
+      type={NAVIGATION_MENU_TAB_DND_TYPE}
+      accept={NAVIGATION_MENU_TAB_DND_TYPE}
+      collisionDetector={pointerIntersection}
+      orientation={isInMoreMenu ? 'horizontal' : 'vertical'}
+      hasTransition={false}
+      fadeSourceWhileDragging
+      fill
     >
-      <DragDropItemSortableHandleRefContext.Provider value={handleRef}>
+      <StyledDropIndicator
+        data-navigation-menu-tab-sortable
+        data-in-more-menu={isInMoreMenu}
+        data-drop-indicator={getDropIndicator()}
+      >
         {children}
-      </DragDropItemSortableHandleRefContext.Provider>
-    </StyledSortableTab>
+      </StyledDropIndicator>
+    </DragDropItemSortableCell>
   );
 };

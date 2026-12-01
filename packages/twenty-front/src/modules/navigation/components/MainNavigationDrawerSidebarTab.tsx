@@ -13,7 +13,7 @@ import { type NamedNavigationMenuItem } from '@/navigation-menu-item/common/type
 import { type InboxChatAttention } from '@/inbox/types/InboxChatAttention';
 import { useGetNavigationMenuTabLabel } from '@/navigation-menu-item/display/hooks/useGetNavigationMenuTabLabel';
 import { useGetNavigationMenuTabAttentionLabel } from '@/navigation-menu-item/display/hooks/useGetNavigationMenuTabAttentionLabel';
-import { NavigationMenuCustomizeTabMenuContent } from '@/navigation-menu-item/edit/components/NavigationMenuCustomizeTabMenuContent';
+import { NavigationMenuCustomizeSidebarMenuContent } from '@/navigation-menu-item/edit/components/NavigationMenuCustomizeSidebarMenuContent';
 import { NavigationMenuTabMenuContent } from '@/navigation-menu-item/edit/components/NavigationMenuTabMenuContent';
 import { NavigationMenuItemDropdownOpenEffect } from '@/navigation-menu-item/edit/effect-components/NavigationMenuItemDropdownOpenEffect';
 import { MainNavigationDrawerTab } from '@/navigation/components/MainNavigationDrawerTab';
@@ -174,7 +174,7 @@ export const MainNavigationDrawerSidebarTab = ({
         {isLayoutCustomizationModeEnabled ? (
           <NavigationMenuTabMenuContent tab={tab} />
         ) : (
-          <NavigationMenuCustomizeTabMenuContent tabId={tab.id} />
+          <NavigationMenuCustomizeSidebarMenuContent tabId={tab.id} />
         )}
       </DropdownContent>
     </DropdownRoot>

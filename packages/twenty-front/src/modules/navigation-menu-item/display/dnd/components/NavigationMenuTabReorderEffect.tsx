@@ -3,33 +3,28 @@ import { useStore } from 'jotai';
 import { NavigationMenuItemType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-import { NAVIGATION_MENU_TAB_DND_GROUPS } from '@/navigation-menu-item/common/constants/NavigationMenuTabDndGroups';
 import { NAVIGATION_MENU_TAB_DND_TYPE } from '@/navigation-menu-item/common/constants/NavigationMenuTabDndType';
 import { NAVIGATION_MENU_TAB_MORE_BUTTON_DROPPABLE_ID } from '@/navigation-menu-item/common/constants/NavigationMenuTabMoreButtonDroppableId';
 import { isNavigationMenuTabDraggingState } from '@/navigation-menu-item/common/states/isNavigationMenuTabDraggingState';
 import { navigationMenuItemsDraftState } from '@/navigation-menu-item/common/states/navigationMenuItemsDraftState';
 import { navigationMenuTabDropTargetKeyState } from '@/navigation-menu-item/common/states/navigationMenuTabDropTargetKeyState';
-import { getNavigationMenuTabDropTargetKey } from '@/navigation-menu-item/common/utils/getNavigationMenuTabDropTargetKey';
+import { computeDndReorderPosition } from '@/navigation-menu-item/common/utils/computeDndReorderPosition';
 import { getNavigationMenuContainersInDisplayOrder } from '@/navigation-menu-item/common/utils/getNavigationMenuContainersInDisplayOrder';
-import { getReorderedNavigationMenuTabPositions } from '@/navigation-menu-item/common/utils/getReorderedNavigationMenuTabPositions';
+import { getNavigationMenuTabDropTargetKey } from '@/navigation-menu-item/common/utils/getNavigationMenuTabDropTargetKey';
+import { resolveNavigationMenuTabDrop } from '@/navigation-menu-item/display/dnd/utils/resolveNavigationMenuTabDrop';
+import { useNavigationMenuItemEditController } from '@/navigation-menu-item/edit/hooks/useNavigationMenuItemEditController';
 import { NAVIGATION_DRAWER_MORE_TABS_DROPDOWN_ID } from '@/navigation/constants/NavigationDrawerMoreTabsDropdownId';
 import { useOpenDropdown } from '@/ui/layout/dropdown/hooks/useOpenDropdown';
 import { type DragDropItemData } from '@/ui/utilities/drag-and-drop/types/DragDropItemData';
-import { type DragDropProviderDropTarget } from '@/ui/utilities/drag-and-drop/types/DragDropProviderDropTarget';
-import { resolveDropFromPointer } from '@/ui/utilities/drag-and-drop/utils/resolveDropFromPointer';
+import { type DragDropProviderDragEndEvent } from '@/ui/utilities/drag-and-drop/types/DragDropProviderDragEndEvent';
 
-type TabDragOperation = {
-  source: { type?: unknown; id: unknown } | null;
-  target: unknown;
-  position: { current: { x: number; y: number } };
-};
+type NavigationMenuTabDragOperation =
+  DragDropProviderDragEndEvent<DragDropItemData>['operation'];
 
 export const NavigationMenuTabReorderEffect = () => {
   const store = useStore();
   const { openDropdown } = useOpenDropdown();
-
-  const isTabDrag = (operation: TabDragOperation) =>
-    operation.source?.type === NAVIGATION_MENU_TAB_DND_TYPE;
+  const { updateItem } = useNavigationMenuItemEditController('workspace');
 
   const getTabsInDisplayOrder = () =>
     getNavigationMenuContainersInDisplayOrder({
@@ -38,72 +33,56 @@ export const NavigationMenuTabReorderEffect = () => {
       containerId: null,
     });
 
-  const getResolvedDrop = (operation: TabDragOperation) => {
-    const target =
-      operation.target as DragDropProviderDropTarget<DragDropItemData>;
+  const getTabDrop = ({
+    source,
+    target,
+    position,
+  }: NavigationMenuTabDragOperation) => {
+    const sourceIndex = source?.data?.index;
 
-    if (!isDefined(target)) {
+    if (
+      source?.type !== NAVIGATION_MENU_TAB_DND_TYPE ||
+      !isDefined(sourceIndex)
+    ) {
       return null;
     }
 
-    if (target.id === NAVIGATION_MENU_TAB_MORE_BUTTON_DROPPABLE_ID) {
-      return {
-        droppableId: NAVIGATION_MENU_TAB_MORE_BUTTON_DROPPABLE_ID,
-        dropTargetIndex: getTabsInDisplayOrder().length,
-      };
-    }
-
-    const resolvedDrop = resolveDropFromPointer({
+    return resolveNavigationMenuTabDrop({
       target,
-      pointer: operation.position.current,
-      getDroppableItemCount: () => getTabsInDisplayOrder().length,
+      pointer: position.current,
+      sourceIndex,
+      tabCount: getTabsInDisplayOrder().length,
     });
-    const targetIndex = target.data?.index;
-
-    if (
-      resolvedDrop?.droppableId !== NAVIGATION_MENU_TAB_DND_GROUPS.MORE_MENU ||
-      !isDefined(targetIndex)
-    ) {
-      return resolvedDrop;
-    }
-
-    return {
-      ...resolvedDrop,
-      dropTargetIndex:
-        resolvedDrop.dropTargetIndex === targetIndex
-          ? targetIndex + 1
-          : targetIndex,
-    };
   };
 
-  const updateDropTarget = (operation: TabDragOperation) => {
-    if (!isTabDrag(operation)) {
+  const updateDropTargetKey = (operation: NavigationMenuTabDragOperation) => {
+    if (operation.source?.type !== NAVIGATION_MENU_TAB_DND_TYPE) {
       return;
     }
 
-    const resolvedDrop = getResolvedDrop(operation);
+    const tabDrop = getTabDrop(operation);
 
     store.set(
       navigationMenuTabDropTargetKeyState.atom,
-      isDefined(resolvedDrop)
+      isDefined(tabDrop)
         ? getNavigationMenuTabDropTargetKey({
-            droppableId: resolvedDrop.droppableId,
-            index: resolvedDrop.dropTargetIndex,
+            droppableId: tabDrop.droppableId,
+            index: tabDrop.dropTargetIndex,
           })
         : null,
     );
   };
 
-  useDragDropMonitor({
+  useDragDropMonitor<DragDropItemData>({
     onDragStart: ({ operation }) => {
-      if (isTabDrag(operation)) {
+      if (operation.source?.type === NAVIGATION_MENU_TAB_DND_TYPE) {
         store.set(isNavigationMenuTabDraggingState.atom, true);
       }
     },
-    onDragOver: ({ operation }) => updateDropTarget(operation),
-    onDragMove: ({ operation }) => updateDropTarget(operation),
+    onDragOver: ({ operation }) => updateDropTargetKey(operation),
+    onDragMove: ({ operation }) => updateDropTargetKey(operation),
     onDragEnd: ({ operation, canceled }) => {
-      if (!isTabDrag(operation)) {
+      if (operation.source?.type !== NAVIGATION_MENU_TAB_DND_TYPE) {
         return;
       }
 
@@ -112,34 +91,22 @@ export const NavigationMenuTabReorderEffect = () => {
         store.set(isNavigationMenuTabDraggingState.atom, false),
       );
 
-      const dropIndex = getResolvedDrop(operation)?.dropTargetIndex;
-      const draft = store.get(navigationMenuItemsDraftState.atom);
+      const tabDrop = getTabDrop(operation);
+      const tabId = String(operation.source.id);
 
-      if (canceled || !isDefined(dropIndex) || !isDefined(draft)) {
-        return;
-      }
-
-      const tabs = getTabsInDisplayOrder();
-      const reorderedPositions = getReorderedNavigationMenuTabPositions({
-        tabs,
-        tabId: String(operation.source?.id),
-        beforeTabId: tabs[dropIndex]?.id ?? null,
-      });
-
-      if (reorderedPositions.size > 0) {
-        store.set(
-          navigationMenuItemsDraftState.atom,
-          draft.map((item) => {
-            const position = reorderedPositions.get(item.id);
-
-            return isDefined(position) ? { ...item, position } : item;
+      if (!canceled && isDefined(tabDrop)) {
+        void updateItem(tabId, {
+          position: computeDndReorderPosition({
+            sortedList: getTabsInDisplayOrder(),
+            draggableId: tabId,
+            destinationIndex: tabDrop.dropTargetIndex,
           }),
-        );
+        });
       }
 
-      const target = operation.target as { id?: unknown } | null;
-
-      if (target?.id === NAVIGATION_MENU_TAB_MORE_BUTTON_DROPPABLE_ID) {
+      if (
+        operation.target?.id === NAVIGATION_MENU_TAB_MORE_BUTTON_DROPPABLE_ID
+      ) {
         requestAnimationFrame(() =>
           openDropdown({
             dropdownComponentInstanceIdFromProps:
