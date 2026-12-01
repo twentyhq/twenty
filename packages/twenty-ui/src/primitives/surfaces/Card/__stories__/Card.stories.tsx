@@ -5,6 +5,7 @@ import { ComponentDecorator } from '@ui/testing';
 
 import { Button } from '@ui/primitives/input/Button/Button';
 import { Card } from '@ui/primitives/surfaces/Card/Card';
+import { themeCssVariables } from '@ui/theme';
 
 const meta: Meta<typeof Card.Root> = {
   title: 'UI/Surfaces/Card',
@@ -38,20 +39,30 @@ export const Compact: Story = {
 const DOCKED_HOST_STYLE = {
   '--dock-bottom-border-width': '0',
   '--dock-bottom-radius': '0',
+  padding: `0 ${themeCssVariables.spacing[2]}`,
 } as CSSProperties;
+
+const COMPOSER_STYLE: CSSProperties = {
+  border: `1px solid ${themeCssVariables.border.color.medium}`,
+  borderRadius: themeCssVariables.border.radius.md,
+  height: 64,
+};
 
 export const Docked: Story = {
   parameters: { container: { width: 480 } },
   render: (args) => (
-    <div style={DOCKED_HOST_STYLE}>
-      <Card.Root {...args} fullWidth>
-        <Card.Header>Customer import</Card.Header>
-        <Card.Content>
-          <Card.Root>
-            <Card.Content>A nested card keeps its own edges.</Card.Content>
-          </Card.Root>
-        </Card.Content>
-      </Card.Root>
+    <div>
+      <div style={DOCKED_HOST_STYLE}>
+        <Card.Root {...args} fullWidth>
+          <Card.Header>Customer import</Card.Header>
+          <Card.Content>
+            <Card.Root>
+              <Card.Content>A nested card keeps its own edges.</Card.Content>
+            </Card.Root>
+          </Card.Content>
+        </Card.Root>
+      </div>
+      <div style={COMPOSER_STYLE} />
     </div>
   ),
 };

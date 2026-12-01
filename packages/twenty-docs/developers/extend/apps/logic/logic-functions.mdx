@@ -871,7 +871,7 @@ const { approve, reject, canAnswer, pendingDecision } = useToolCallApproval();
 </AskCard>;
 ```
 
-`approve(arguments?)` runs the tool with the arguments you pass, or with what the agent proposed when you pass none. `reject()` skips the call. If the component cannot load or crashes, the chat shows the standard card instead. The chat docks the outermost card your component renders, an `AskCard` or any `Card`, onto its composer, so render one card at the top level.
+`approve(arguments?)` runs the tool with the arguments you pass, or with what the agent proposed when you pass none. `reject()` skips the call. If the component cannot load or crashes, the chat shows the standard card instead. The chat docks every top-level card your component renders, an `AskCard` or any `Card`, onto its composer, so render a single card at the top level.
 
 Both `input` and `output` are typed `Record<string, unknown>`, so narrow each field before you use it rather than casting. That matters most for anything you hand to the DOM: a value you drop into an `href` without checking it is a string is a link the tool's output controls.
 
