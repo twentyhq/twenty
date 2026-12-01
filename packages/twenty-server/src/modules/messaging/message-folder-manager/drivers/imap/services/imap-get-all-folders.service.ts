@@ -55,7 +55,7 @@ export class ImapGetAllFoldersService implements MessageFolderDriver {
       return folders;
     } catch (error) {
       this.logger.error(
-        `Failed to get IMAP folders for account ${connectedAccount.handle}:`,
+        `Failed to get IMAP folders for connected account ${connectedAccount.id}:`,
         error,
       );
 
