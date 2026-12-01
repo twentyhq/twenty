@@ -68,7 +68,7 @@ export default defineLogicFunction({
     POST_CALL_RECORDING_TO_INBOX_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
   name: 'post-call-recording-to-inbox',
   description:
-    'Posts a message in the inbox of each workspace member of a meeting the first time a recording of theirs gets a summary, once per member. Members who get recaps also get the follow-up actions planned for them, to approve, edit or discard. Does nothing while Inbox is off.',
+    'Posts a message in the inbox of each workspace member of a meeting the first time a recording of theirs gets a summary, once per member. When Follow-up actions is on, members who get recaps also get the follow-up actions planned for them, to approve, edit or discard. Does nothing while Inbox is off.',
   timeoutSeconds: POST_CALL_RECORDING_TO_INBOX_TIMEOUT_SECONDS,
   handler: postCallRecordingToInboxHandler,
   databaseEventTriggerSettings: {

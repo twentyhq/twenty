@@ -18,7 +18,9 @@ const inboxReferenceRecordMock = vi.hoisted(() => vi.fn());
 
 vi.mock('twenty-client-sdk/core', () => ({
   CoreApiClient: class {
-    query = queryMock;
+    constructor(private readonly options: unknown) {}
+
+    query = (query: object) => queryMock(query, this.options);
     mutation = mutationMock;
   },
 }));
@@ -487,6 +489,10 @@ describe('post-call-recording-to-inbox logic function', () => {
 
     expect(metadataQueryMock).toHaveBeenCalledWith(
       expect.objectContaining({ getToolIndex: expect.anything() }),
+      expect.objectContaining({ runAs: 'application' }),
+    );
+    expect(queryMock).toHaveBeenCalledWith(
+      expect.objectContaining({ calendarEventParticipants: expect.anything() }),
       expect.objectContaining({ runAs: 'application' }),
     );
     expect(runAgentMock).toHaveBeenCalledTimes(1);
