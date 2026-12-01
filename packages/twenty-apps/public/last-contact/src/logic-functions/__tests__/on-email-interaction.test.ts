@@ -34,7 +34,6 @@ const applyHandler = applyMessageInteractions.config.handler as (
   payload: unknown,
 ) => Promise<void>;
 
-// Runs the handler, then the paced job it enqueued, as the queue would.
 const handler = async (batch: unknown): Promise<void> => {
   await enqueueHandler(batch);
 

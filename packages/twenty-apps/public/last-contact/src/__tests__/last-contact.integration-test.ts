@@ -36,7 +36,6 @@ import { buildPersonAggregates } from 'src/utils/person-last-contact-aggregation
 
 type Handler = (payload: unknown) => Promise<void>;
 
-// Runs an event handler, then the paced job it enqueued, as the queue would.
 const withEnqueuedJob =
   (
     enqueueHandler: Handler,
