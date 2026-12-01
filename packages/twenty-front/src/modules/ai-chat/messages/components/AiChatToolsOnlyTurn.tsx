@@ -1,6 +1,5 @@
 import { styled } from '@linaria/react';
 import { type ReactNode } from 'react';
-import { type AssistantAvatarProps } from 'twenty-ui/components/data-display';
 import { type ExtendedUIMessage } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
@@ -35,14 +34,12 @@ const StyledContent = styled.div`
 `;
 
 type AiChatToolsOnlyTurnProps = {
-  activity?: AssistantAvatarProps['activity'];
   message: Pick<ExtendedUIMessage, 'id' | 'role' | 'metadata'>;
   hasTrailingSpace: boolean;
   children: ReactNode;
 };
 
 export const AiChatToolsOnlyTurn = ({
-  activity,
   message,
   hasTrailingSpace,
   children,
@@ -55,10 +52,7 @@ export const AiChatToolsOnlyTurn = ({
         {isDefined(author) && (
           <AiChatMessageAuthorResolver author={author}>
             {(resolvedAuthor) => (
-              <AiChatMessageAuthorAvatar
-                author={resolvedAuthor}
-                activity={activity}
-              />
+              <AiChatMessageAuthorAvatar author={resolvedAuthor} />
             )}
           </AiChatMessageAuthorResolver>
         )}

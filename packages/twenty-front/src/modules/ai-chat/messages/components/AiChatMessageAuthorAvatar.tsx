@@ -1,3 +1,7 @@
+import { useAtomValue } from 'jotai';
+import { useContext } from 'react';
+
+import { AiChatMessageAvatarActivityContext } from '@/ai-chat/contexts/AiChatMessageAvatarActivityContext';
 import { type AssistantAvatarProps } from 'twenty-ui/components/data-display';
 import { CoreAgentIcon } from '@/object-core/agents/components/CoreAgentIcon';
 import { Avatar } from 'twenty-ui/primitives/data-display';
@@ -14,8 +18,13 @@ type AiChatMessageAuthorAvatarProps = {
 
 export const AiChatMessageAuthorAvatar = ({
   author,
-  activity,
+  activity: activityOverride,
 }: AiChatMessageAuthorAvatarProps) => {
+  const messageActivity = useAtomValue(
+    useContext(AiChatMessageAvatarActivityContext),
+  );
+  const activity = activityOverride ?? messageActivity;
+
   switch (author.type) {
     case 'builtInAssistant':
       return <AiChatAssistantAvatar activity={activity} />;
