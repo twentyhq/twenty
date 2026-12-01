@@ -23,4 +23,5 @@ export type PageLayoutWidgetViewToolContext = {
   widgetViewIdResolution: WidgetViewIdResolution;
   widgetViewState: WidgetViewState | undefined;
   flatEntityMaps: PageLayoutWidgetViewToolMaps;
+  isWidgetConditionalAvailabilityEnabled: boolean;
 };

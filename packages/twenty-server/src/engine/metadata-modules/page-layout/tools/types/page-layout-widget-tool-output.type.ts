@@ -9,6 +9,7 @@ import {
 
 import { type FlatPageLayoutWidget } from 'src/engine/metadata-modules/flat-page-layout-widget/types/flat-page-layout-widget.type';
 import { type PageLayoutWidgetLayout } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-widget-layout.type';
+import { type PageLayoutWidgetVisibility } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-widget-visibility.type';
 import { type RecordTableWidgetLayout } from 'src/engine/metadata-modules/page-layout/tools/types/record-table-widget-layout.type';
 import { type ViewFilterValue } from 'src/engine/metadata-modules/view-filter/types/view-filter-value.type';
 
@@ -23,6 +24,7 @@ export type PageLayoutWidgetToolWidgetOutput = Pick<
   fieldName: string | null;
   nestedRelationFieldName: string | null;
   isUIEditable: boolean | null;
+  visibility: PageLayoutWidgetVisibility;
   configuration: Record<string, unknown>;
 };
 

@@ -512,6 +512,7 @@ const flatEntityMaps: PageLayoutWidgetViewToolMaps = {
   flatViewFilterMaps: createEmptyFlatEntityMaps(),
   flatViewFilterGroupMaps: createEmptyFlatEntityMaps(),
   flatViewSortMaps: createEmptyFlatEntityMaps(),
+  flatRoleMaps: createEmptyFlatEntityMaps(),
 };
 
 const buildFlatWidget = ({
@@ -570,6 +571,7 @@ const buildOutput = ({
     widgetViewIdResolution: resolveWidgetViewId(flatWidget),
     widgetViewState,
     flatEntityMaps,
+    isWidgetConditionalAvailabilityEnabled: false,
   });
 
 const buildVisibleViewOutput = (

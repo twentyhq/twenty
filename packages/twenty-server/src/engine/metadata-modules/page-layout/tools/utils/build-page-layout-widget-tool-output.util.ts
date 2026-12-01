@@ -24,6 +24,7 @@ import {
 import { type WidgetViewSnapshot } from 'src/engine/metadata-modules/page-layout/tools/types/widget-view-snapshot.type';
 import { getFieldNameById } from 'src/engine/metadata-modules/page-layout/tools/utils/get-field-name-by-id.util';
 import { getPageLayoutWidgetLayout } from 'src/engine/metadata-modules/page-layout/tools/utils/get-page-layout-widget-layout.util';
+import { getPageLayoutWidgetVisibility } from 'src/engine/metadata-modules/page-layout/tools/utils/get-page-layout-widget-visibility.util';
 import { getRecordTableWidgetLayoutFromViewType } from 'src/engine/metadata-modules/page-layout/tools/utils/get-record-table-widget-layout-from-view-type.util';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 
@@ -94,6 +95,12 @@ const buildWidgetOutput = (
       flatFieldMetadataMaps,
     }),
     isUIEditable: getIsUIEditable(context),
+    visibility: getPageLayoutWidgetVisibility({
+      flatWidget,
+      flatRoleMaps: flatEntityMaps.flatRoleMaps,
+      isWidgetConditionalAvailabilityEnabled:
+        context.isWidgetConditionalAvailabilityEnabled,
+    }),
     configuration: Object.fromEntries(
       Object.entries(flatWidget.configuration).filter(
         ([key]) => key !== 'viewId',

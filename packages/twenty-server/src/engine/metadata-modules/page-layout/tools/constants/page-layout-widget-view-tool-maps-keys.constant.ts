@@ -9,4 +9,5 @@ export const PAGE_LAYOUT_WIDGET_VIEW_TOOL_MAPS_KEYS = [
   'flatViewFilterMaps',
   'flatViewFilterGroupMaps',
   'flatViewSortMaps',
+  'flatRoleMaps',
 ] as const;

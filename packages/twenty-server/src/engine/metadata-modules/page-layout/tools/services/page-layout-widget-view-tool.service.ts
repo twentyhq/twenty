@@ -1,7 +1,9 @@
 import { Injectable } from '@nestjs/common';
 
+import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
+import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { findManyFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps.util';
@@ -26,6 +28,7 @@ import { isViewVisibleToCaller } from 'src/engine/metadata-modules/view/utils/is
 export class PageLayoutWidgetViewToolService {
   constructor(
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
+    private readonly featureFlagService: FeatureFlagService,
   ) {}
 
   async loadContextOrThrow({
@@ -117,6 +120,11 @@ export class PageLayoutWidgetViewToolService {
             })
           : undefined,
       flatEntityMaps,
+      isWidgetConditionalAvailabilityEnabled:
+        await this.featureFlagService.isFeatureEnabled(
+          FeatureFlagKey.IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED,
+          workspaceId,
+        ),
     };
   }
 

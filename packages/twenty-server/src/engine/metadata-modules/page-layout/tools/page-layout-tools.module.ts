@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 
+import { FeatureFlagModule } from 'src/engine/core-modules/feature-flag/feature-flag.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 import { PlaceFrontComponentTool } from 'src/engine/metadata-modules/page-layout/tools/place-front-component.tool';
 import { ListRecordPageLayoutsTool } from 'src/engine/metadata-modules/page-layout/tools/list-record-page-layouts.tool';
@@ -17,6 +18,7 @@ import { PageLayoutToolService } from './services/page-layout-tool.service';
 
 @Module({
   imports: [
+    FeatureFlagModule,
     WorkspaceCacheModule,
     PageLayoutModule,
     PageLayoutTabModule,

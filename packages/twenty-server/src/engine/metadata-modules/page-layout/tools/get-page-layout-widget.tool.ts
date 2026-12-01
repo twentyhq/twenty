@@ -21,7 +21,7 @@ const getPageLayoutWidgetSchema = z.object({
 @DefineTool({
   name: 'get_page_layout_widget',
   isReadOnly: true,
-  description: `Read one page-layout widget's full configuration: title, placement, Layout (FIELD, CARD, EDITOR, TABLE, KANBAN, LIST, CALENDAR), Allow editing (isUIEditable) and, for Related Records and record table widgets, the embedded view: group by, hide empty groups, calendar settings, fields (columns) with order, visibility, column total (aggregateOperation), the field shown from related records (relationTargetFieldName) and the scope applied to those related records (relationScope: filters, filterGroups, sorts, limit, and aggregateOperation when the cell shows an aggregate of them instead of the records), filters, filter groups and sorts.
+  description: `Read one page-layout widget's full configuration: title, placement, Layout (FIELD, CARD, EDITOR, TABLE, KANBAN, LIST, CALENDAR), Allow editing (isUIEditable), Visibility and, for Related Records and record table widgets, the embedded view: group by, hide empty groups, calendar settings, fields (columns) with order, visibility, column total (aggregateOperation), the field shown from related records (relationTargetFieldName) and the scope applied to those related records (relationScope: filters, filterGroups, sorts, limit, and aggregateOperation when the cell shows an aggregate of them instead of the records), filters, filter groups and sorts.
 
 Extra columns, a relation field shown again with another target field or scope, carry extraColumnId. View field names refer to view.objectName, the related object (e.g. opportunity on a company page). The filter that scopes a Related Records widget to the open record is never listed; isScopedToCurrentRecord reports it.
 
