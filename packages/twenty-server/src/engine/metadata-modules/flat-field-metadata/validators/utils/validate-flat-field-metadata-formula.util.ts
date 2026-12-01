@@ -355,13 +355,6 @@ export const validateFlatFieldMetadataFormula = ({
     formula: existingFormula,
   });
   const evaluation = getFieldMetadataFormulaEvaluation({ formula });
-  const isMadeLive =
-    isDefined(existingEvaluation) &&
-    existingEvaluation !== 'QUERY_TIME' &&
-    evaluation === 'QUERY_TIME';
-  // Also a plain field becoming a formula: formulas computed on write may already read it
-  const isMovedToBackground =
-    existingEvaluation !== 'STORED' && evaluation === 'STORED';
   const findReadingFormulaFieldNames = ({
     shouldKeepWriteTimeOnly,
   }: {
@@ -386,42 +379,41 @@ export const validateFlatFieldMetadataFormula = ({
       )
       .map((readingField) => readingField.name);
 
-  if (isMadeLive) {
+  // A plain field counts too: formulas may already read it before it becomes a formula
+  if (evaluation === 'QUERY_TIME' && existingEvaluation !== 'QUERY_TIME') {
     const readingFormulaFieldNames = findReadingFormulaFieldNames({
       shouldKeepWriteTimeOnly: false,
     });
+    const readingFormulaFieldNamesText = readingFormulaFieldNames.join(', ');
 
-    if (readingFormulaFieldNames.length > 0) {
-      const readingFormulaFieldNamesText = readingFormulaFieldNames.join(', ');
-
-      return [
-        {
-          code: FieldMetadataExceptionCode.INVALID_FIELD_INPUT,
-          message: `Other formulas read this one, so it must stay stored: ${readingFormulaFieldNamesText}`,
-          userFriendlyMessage: msg`Other formulas read this one, so it must stay stored: ${readingFormulaFieldNamesText}`,
-          value: readingFormulaFieldNames,
-        },
-      ];
-    }
+    return readingFormulaFieldNames.length === 0
+      ? []
+      : [
+          {
+            code: FieldMetadataExceptionCode.INVALID_FIELD_INPUT,
+            message: `Other formulas read this one, so it must stay stored: ${readingFormulaFieldNamesText}`,
+            userFriendlyMessage: msg`Other formulas read this one, so it must stay stored: ${readingFormulaFieldNamesText}`,
+            value: readingFormulaFieldNames,
+          },
+        ];
   }
 
-  if (isMovedToBackground) {
+  if (evaluation === 'STORED' && existingEvaluation !== 'STORED') {
     const readingFormulaFieldNames = findReadingFormulaFieldNames({
       shouldKeepWriteTimeOnly: true,
     });
+    const readingFormulaFieldNamesText = readingFormulaFieldNames.join(', ');
 
-    if (readingFormulaFieldNames.length > 0) {
-      const readingFormulaFieldNamesText = readingFormulaFieldNames.join(', ');
-
-      return [
-        {
-          code: FieldMetadataExceptionCode.INVALID_FIELD_INPUT,
-          message: `Formulas computed on save read this one, so it must stay computed on save: ${readingFormulaFieldNamesText}`,
-          userFriendlyMessage: msg`Formulas computed on save read this one, so it must stay computed on save: ${readingFormulaFieldNamesText}`,
-          value: readingFormulaFieldNames,
-        },
-      ];
-    }
+    return readingFormulaFieldNames.length === 0
+      ? []
+      : [
+          {
+            code: FieldMetadataExceptionCode.INVALID_FIELD_INPUT,
+            message: `Formulas computed on save read this one, so it must stay computed on save: ${readingFormulaFieldNamesText}`,
+            userFriendlyMessage: msg`Formulas computed on save read this one, so it must stay computed on save: ${readingFormulaFieldNamesText}`,
+            value: readingFormulaFieldNames,
+          },
+        ];
   }
 
   return [];

@@ -130,7 +130,6 @@ export const setFormulaFieldTrees = <
     const existingEvaluation = getFieldMetadataFormulaEvaluation({
       formula: existingFormula,
     });
-    // Computed on write only for as long as the record alone decides the value
     const isStillComputableOnWrite =
       existingEvaluation === 'WRITE_TIME' &&
       [expression, currencyCodeExpression]
@@ -146,11 +145,10 @@ export const setFormulaFieldTrees = <
       return 'WRITE_TIME';
     }
 
-    return isAggregating ||
-      existingEvaluation === 'STORED' ||
-      existingEvaluation === 'WRITE_TIME'
-      ? 'STORED'
-      : 'QUERY_TIME';
+    const wasWrittenToColumn =
+      existingEvaluation === 'STORED' || existingEvaluation === 'WRITE_TIME';
+
+    return isAggregating || wasWrittenToColumn ? 'STORED' : 'QUERY_TIME';
   };
   const formula: FieldMetadataFormula = {
     tree: compiledExpression.tree,

@@ -21,7 +21,11 @@ export class ComputeStoredFormulaFieldsDeferredOperationHandlerService implement
 
   async execute({
     workspaceId,
-    payload: { objectMetadataId, afterRecordId = null },
+    payload: {
+      objectMetadataId,
+      formulaFieldMetadataIds,
+      afterRecordId = null,
+    },
   }: DeferredWorkspaceOperationExecutionArgs<
     DeferredWorkspaceOperationPayload<'compute_storedFormulaFields'>
   >): Promise<void> {
@@ -33,6 +37,7 @@ export class ComputeStoredFormulaFieldsDeferredOperationHandlerService implement
           {
             workspaceId,
             objectMetadataId,
+            formulaFieldMetadataIds,
             afterRecordId: nextAfterRecordId,
           },
         );

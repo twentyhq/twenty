@@ -26,6 +26,7 @@ type RecomputeRecordsParameters = {
   flatObjectMetadata: Pick<FlatObjectMetadata, 'nameSingular'>;
   recordIds: string[];
   shouldSkipEventEmission: boolean;
+  formulaFieldMetadataIds?: string[];
 };
 
 @Injectable()
@@ -64,10 +65,12 @@ export class StoredFormulaFieldComputationService {
   async recomputeStoredFormulaFieldsOfNextRecords({
     workspaceId,
     objectMetadataId,
+    formulaFieldMetadataIds,
     afterRecordId,
   }: {
     workspaceId: string;
     objectMetadataId: string;
+    formulaFieldMetadataIds: string[];
     afterRecordId: string | null;
   }): Promise<string | null> {
     return this.workspaceOrmManager.executeInWorkspaceContext(async () => {
@@ -77,10 +80,12 @@ export class StoredFormulaFieldComputationService {
         return null;
       }
 
-      const storedFormulaFieldNames =
-        this.findStoredFormulaFieldNames(flatObjectMetadata);
+      const storedFormulaFieldNames = this.findStoredFormulaFieldNames({
+        flatObjectMetadata,
+        formulaFieldMetadataIds,
+      });
 
-      // Its last written formula may be gone by the time the backfill runs
+      // The formula may be gone, or computed on read, by the time the backfill runs
       if (!isNonEmptyArray(storedFormulaFieldNames)) {
         return null;
       }
@@ -106,6 +111,7 @@ export class StoredFormulaFieldComputationService {
       const writtenRecordIds = await this.recomputeRecordsInBatches({
         flatObjectMetadata,
         recordIds,
+        formulaFieldMetadataIds,
         // A full pass would otherwise fire an update event, webhook and workflow per record
         shouldSkipEventEmission: true,
       });
@@ -144,7 +150,7 @@ export class StoredFormulaFieldComputationService {
     recordIds,
   }: {
     workspaceId: string;
-    flatObjectMetadata: FlatObjectMetadata;
+    flatObjectMetadata: Pick<FlatObjectMetadata, 'id' | 'nameSingular'>;
     storedFormulaFieldNames: string[];
     recordIds: string[];
   }): Promise<void> {
@@ -178,17 +184,23 @@ export class StoredFormulaFieldComputationService {
     }
   }
 
-  private findStoredFormulaFieldNames(
-    flatObjectMetadata: FlatObjectMetadata,
-  ): string[] {
+  private findStoredFormulaFieldNames({
+    flatObjectMetadata,
+    formulaFieldMetadataIds,
+  }: {
+    flatObjectMetadata: FlatObjectMetadata;
+    formulaFieldMetadataIds: string[];
+  }): string[] {
     return getFlatFieldsFromFlatObjectMetadata(
       flatObjectMetadata,
       getWorkspaceContext().flatFieldMetadataMaps,
     )
-      .filter((flatFieldMetadata) =>
-        ['STORED', 'WRITE_TIME'].includes(
-          getFieldMetadataFormulaEvaluation(flatFieldMetadata) ?? '',
-        ),
+      .filter(
+        (flatFieldMetadata) =>
+          formulaFieldMetadataIds.includes(flatFieldMetadata.id) &&
+          ['STORED', 'WRITE_TIME'].includes(
+            getFieldMetadataFormulaEvaluation(flatFieldMetadata) ?? '',
+          ),
       )
       .map(({ name }) => name);
   }
@@ -206,6 +218,7 @@ export class StoredFormulaFieldComputationService {
     flatObjectMetadata,
     recordIds,
     shouldSkipEventEmission,
+    formulaFieldMetadataIds,
   }: RecomputeRecordsParameters): Promise<string[]> {
     const recordRepository =
       this.workspaceOrmManager.getRepositoryWithoutPermissionChecks(
@@ -219,9 +232,10 @@ export class StoredFormulaFieldComputationService {
       STORED_FORMULA_FIELD_RECOMPUTE_BATCH_SIZE,
     )) {
       writtenRecordIds.push(
-        ...(await recordRepository.recomputeStoredComputedColumns(
-          recordIdsBatch,
-        )),
+        ...(await recordRepository.recomputeStoredComputedColumns({
+          recordIds: recordIdsBatch,
+          fieldMetadataIds: formulaFieldMetadataIds,
+        })),
       );
     }
 

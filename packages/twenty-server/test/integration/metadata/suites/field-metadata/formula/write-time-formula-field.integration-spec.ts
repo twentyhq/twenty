@@ -3,6 +3,11 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
 import { createOneFieldMetadata } from 'test/integration/metadata/suites/field-metadata/utils/create-one-field-metadata.util';
 import { updateOneFieldMetadata } from 'test/integration/metadata/suites/field-metadata/utils/update-one-field-metadata.util';
+import { createOneRole } from 'test/integration/metadata/suites/role/utils/create-one-role.util';
+import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delete-one-role.util';
+import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/find-one-role-by-label.util';
+import { updateWorkspaceMemberRole } from 'test/integration/metadata/suites/role/utils/update-workspace-member-role.util';
+import { upsertRowLevelPermissionRules } from 'test/integration/metadata/suites/row-level-permission-predicate/utils/upsert-row-level-permission-rules.util';
 import { createOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/create-one-object-metadata.util';
 import { createRelationBetweenObjects } from 'test/integration/metadata/suites/object-metadata/utils/create-relation-between-objects.util';
 import { deleteOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/delete-one-object-metadata.util';
@@ -17,14 +22,15 @@ import {
   type FieldMetadataFormulaEvaluation,
   FieldMetadataType,
   RelationType,
+  RowLevelPermissionPredicateGroupLogicalOperator,
+  RowLevelPermissionPredicateOperand,
 } from 'twenty-shared/types';
-import {
-  getFieldMetadataFormulaEvaluation,
-  isDefined,
-} from 'twenty-shared/utils';
+import { getFieldMetadataFormulaEvaluation } from 'twenty-shared/utils';
+import { v4 } from 'uuid';
 
 import { DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/database-event-action';
 import { type WorkspaceEventEmitter } from 'src/engine/workspace-event-emitter/workspace-event-emitter';
+import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 
 const SUPPLIER_NAME_SINGULAR = 'writeTimeFormulaSupplier';
 const GADGET_NAME_SINGULAR = 'writeTimeFormulaGadget';
@@ -35,6 +41,7 @@ describe('Formula fields computed on write', () => {
   let supplierId: string;
   let existingGadgetId: string;
   let gadgetId: string;
+  let totalFieldMetadataId: string;
 
   const createObject = async (nameSingular: string): Promise<string> => {
     const {
@@ -126,25 +133,28 @@ describe('Formula fields computed on write', () => {
       })
     ).writeTimeFormulaGadget;
 
-  const spyOnGadgetUpdatedFields = () => {
+  const spyOnGadgetUpdateEvents = () => {
     const emitEventSpy = jest.spyOn(
       getAppProviderByClassName<WorkspaceEventEmitter>('WorkspaceEventEmitter'),
       'emitDatabaseBatchEvent',
     );
 
-    return (): string[][] =>
-      emitEventSpy.mock.calls.flatMap(([databaseBatchEvent]) =>
-        databaseBatchEvent?.objectMetadataNameSingular ===
-          GADGET_NAME_SINGULAR &&
-        databaseBatchEvent.action === DatabaseEventAction.UPDATED
-          ? databaseBatchEvent.events.flatMap(({ properties }) =>
-              'updatedFields' in properties &&
-              isDefined(properties.updatedFields)
-                ? [properties.updatedFields]
-                : [],
-            )
-          : [],
-      );
+    return () =>
+      emitEventSpy.mock.calls
+        .map(([databaseBatchEvent]) => databaseBatchEvent)
+        .filter(
+          (databaseBatchEvent) =>
+            databaseBatchEvent?.objectMetadataNameSingular ===
+              GADGET_NAME_SINGULAR &&
+            databaseBatchEvent.action === DatabaseEventAction.UPDATED,
+        )
+        .flatMap((databaseBatchEvent) =>
+          (databaseBatchEvent?.events ?? []).map(({ properties }) => ({
+            updatedFields:
+              'updatedFields' in properties ? properties.updatedFields : [],
+            after: 'after' in properties ? properties.after : undefined,
+          })),
+        );
   };
 
   beforeAll(async () => {
@@ -175,7 +185,6 @@ describe('Formula fields computed on write', () => {
       })
     ).createWriteTimeFormulaSupplier.id;
 
-    // Created before the formulas, so its first values come from the backfill
     existingGadgetId = (
       await runGraphqlOperation({
         query: `mutation CreateGadget($data: WriteTimeFormulaGadgetCreateInput!) {
@@ -193,6 +202,8 @@ describe('Formula fields computed on write', () => {
     });
 
     expect(getFieldMetadataFormulaEvaluation(totalField)).toBe('WRITE_TIME');
+
+    totalFieldMetadataId = totalField.id;
 
     const doubledTotalField = await createField({
       objectMetadataId: gadgetObjectMetadataId,
@@ -254,7 +265,7 @@ describe('Formula fields computed on write', () => {
   it('should return the new values of an update and carry them in its single event', async () => {
     await waitForAllJobsToFinish();
 
-    const findGadgetUpdatedFields = spyOnGadgetUpdatedFields();
+    const findGadgetUpdateEvents = spyOnGadgetUpdateEvents();
     const { updateWriteTimeFormulaGadget } = await runGraphqlOperation({
       query: `mutation UpdateGadget($id: UUID!) {
         updateWriteTimeFormulaGadget(id: $id, data: { quantity: 4 }) { total doubledTotal }
@@ -269,13 +280,20 @@ describe('Formula fields computed on write', () => {
 
     await waitForAllJobsToFinish();
 
-    expect(findGadgetUpdatedFields()).toEqual([
-      expect.arrayContaining(['quantity', 'total', 'doubledTotal']),
+    expect(findGadgetUpdateEvents()).toEqual([
+      {
+        updatedFields: expect.arrayContaining([
+          'quantity',
+          'total',
+          'doubledTotal',
+        ]),
+        after: expect.objectContaining({ total: 20, doubledTotal: 40 }),
+      },
     ]);
   });
 
   it('should carry the formulas in the event of an update that moves the record out of its filter', async () => {
-    const findGadgetUpdatedFields = spyOnGadgetUpdatedFields();
+    const findGadgetUpdateEvents = spyOnGadgetUpdateEvents();
 
     await runGraphqlOperation({
       query: `mutation {
@@ -284,8 +302,15 @@ describe('Formula fields computed on write', () => {
     });
     await waitForAllJobsToFinish();
 
-    expect(findGadgetUpdatedFields()).toEqual([
-      expect.arrayContaining(['quantity', 'total', 'doubledTotal']),
+    expect(findGadgetUpdateEvents()).toEqual([
+      {
+        updatedFields: expect.arrayContaining([
+          'quantity',
+          'total',
+          'doubledTotal',
+        ]),
+        after: expect.objectContaining({ total: 30, doubledTotal: 60 }),
+      },
     ]);
     expect(await readGadget(gadgetId)).toMatchObject({
       total: 30,
@@ -370,6 +395,112 @@ describe('Formula fields computed on write', () => {
     });
 
     expect(await readSupplierGadgetTotal()).toBe(60);
+  });
+
+  describe('for a role whose rule reads a formula computed on write', () => {
+    let roleId: string;
+    let originalMemberRoleId: string;
+
+    const updateGadgetQuantityAsMember = (quantity: number) =>
+      makeGraphqlApiRequest(
+        {
+          query: gql(`mutation UpdateGadget($id: UUID!, $quantity: Float) {
+            updateWriteTimeFormulaGadget(id: $id, data: { quantity: $quantity }) { id total }
+          }`),
+          variables: { id: gadgetId, quantity },
+        },
+        APPLE_JONY_MEMBER_ACCESS_TOKEN,
+      );
+
+    beforeAll(async () => {
+      const { data } = await createOneRole({
+        expectToFail: false,
+        input: {
+          label: 'Edit gadgets under a total',
+          description: 'Edit gadgets under a total',
+          canReadAllObjectRecords: true,
+          canUpdateAllObjectRecords: false,
+          canSoftDeleteAllObjectRecords: false,
+          canDestroyAllObjectRecords: false,
+        },
+      });
+
+      roleId = data.createOneRole.id;
+
+      await upsertRowLevelPermissionRules({
+        expectToFail: false,
+        input: {
+          roleId,
+          objectMetadataId: gadgetObjectMetadataId,
+          rules: [
+            {
+              canReadRecords: true,
+              canUpdateRecords: true,
+              canSoftDeleteRecords: false,
+              predicateGroups: [
+                {
+                  id: v4(),
+                  logicalOperator:
+                    RowLevelPermissionPredicateGroupLogicalOperator.AND,
+                  predicates: [
+                    {
+                      id: v4(),
+                      fieldMetadataId: totalFieldMetadataId,
+                      operand:
+                        RowLevelPermissionPredicateOperand.LESS_THAN_OR_EQUAL,
+                      value: 100,
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      });
+
+      originalMemberRoleId = (await findOneRoleByLabel({ label: 'Member' })).id;
+
+      await updateWorkspaceMemberRole({
+        expectToFail: false,
+        input: {
+          roleId,
+          workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+        },
+      });
+    });
+
+    afterAll(async () => {
+      await updateWorkspaceMemberRole({
+        expectToFail: false,
+        input: {
+          roleId: originalMemberRoleId,
+          workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+        },
+      });
+      await deleteOneRole({
+        expectToFail: false,
+        input: { idToDelete: roleId },
+      });
+    });
+
+    it('should let the role make a change that keeps the formula inside its rule', async () => {
+      const response = await updateGadgetQuantityAsMember(8);
+
+      expect(response.body.errors).toBeUndefined();
+      expect(response.body.data.updateWriteTimeFormulaGadget.total).toBe(80);
+    });
+
+    it('should refuse a change that takes the formula outside its rule, and save none of it', async () => {
+      const response = await updateGadgetQuantityAsMember(50);
+
+      expect(response.body.errors?.[0]?.message).toBe(
+        'Updated record does not satisfy row-level security constraints of your current role',
+      );
+      expect(await readGadget(gadgetId)).toMatchObject({
+        quantity: 8,
+        total: 80,
+      });
+    });
   });
 
   it('should backfill again when the expression changes', async () => {

@@ -15,6 +15,7 @@ import { escapeIdentifier } from 'src/engine/workspace-manager/workspace-migrati
 const TARGET_ALIAS = 'target';
 const UPDATED_AT_COLUMN_NAME = 'updatedAt';
 const SOURCE_ALIAS = 'source';
+const COMPUTED_ALIAS = 'computed';
 
 export const STORED_COMPUTED_COLUMNS_RECORD_IDS_PARAMETER = 'recordIds';
 
@@ -59,9 +60,10 @@ export const buildStoredComputedColumnsUpdateStatement = ({
         ? [`${escapeIdentifier(UPDATED_AT_COLUMN_NAME)} = CURRENT_TIMESTAMP`]
         : []),
     ].join(', ')}`,
-    `FROM ${computedTableSource} AS ${escapeIdentifier(SOURCE_ALIAS)}`,
-    `WHERE ${quoteColumn(SOURCE_ALIAS, 'id')} = ANY(:${STORED_COMPUTED_COLUMNS_RECORD_IDS_PARAMETER})`,
-    `AND ${quoteColumn(TARGET_ALIAS, 'id')} = ${quoteColumn(SOURCE_ALIAS, 'id')}`,
+    // OFFSET 0 keeps the planner from inlining the source, which would compute each expression once to compare and once to write
+    `FROM (SELECT * FROM ${computedTableSource} AS ${escapeIdentifier(COMPUTED_ALIAS)}`,
+    `WHERE ${quoteColumn(COMPUTED_ALIAS, 'id')} = ANY(:${STORED_COMPUTED_COLUMNS_RECORD_IDS_PARAMETER}) OFFSET 0) AS ${escapeIdentifier(SOURCE_ALIAS)}`,
+    `WHERE ${quoteColumn(TARGET_ALIAS, 'id')} = ${quoteColumn(SOURCE_ALIAS, 'id')}`,
     // A deleted record is recomputed when it is restored
     ...(tableShape.hasDeletedAtColumn
       ? [`AND ${quoteColumn(TARGET_ALIAS, 'deletedAt')} IS NULL`]

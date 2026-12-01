@@ -1,5 +1,4 @@
-// QUERY_TIME is computed in SQL on every read; the two others are written to the column:
-// WRITE_TIME by the write of its record, STORED by a background job a moment later
+// Computed on every read, by the write of the record, or by a background job a moment after it
 export const FIELD_METADATA_FORMULA_EVALUATIONS = [
   'QUERY_TIME',
   'WRITE_TIME',

@@ -708,21 +708,15 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
   }
 
   async restore(criteria: MutationCriteria): Promise<UpdateResult> {
-    const restore = (repository: WorkspaceRepository<TEntity>) =>
-      repository.runMutation({
-        selectQueryBuilder: applyMutationCriteriaToQueryBuilder(
-          repository.createQueryBuilder(),
-          criteria,
-        ),
-        rowLevelPermissionsApplied: false,
-        kind: 'restore',
-        columnsToReturn: ['id'],
-      });
-    // A restore recomputes the formulas computed on write, so both are saved, or neither
-    const records =
-      this.getWriteTimeComputedColumnNames().length > 0
-        ? await this.runAtomically(restore)
-        : await restore(this);
+    const records = await this.runMutation({
+      selectQueryBuilder: applyMutationCriteriaToQueryBuilder(
+        this.createQueryBuilder(),
+        criteria,
+      ),
+      rowLevelPermissionsApplied: false,
+      kind: 'restore',
+      columnsToReturn: ['id'],
+    });
 
     return this.buildUpdateResult(records);
   }
@@ -1053,16 +1047,9 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
       updatedColumns: insertedColumns,
     });
 
-    if (!this.options.shouldBypassPermissionChecks) {
-      await this.options.internalContext.recordPermissions.assertCreatedRecordsMatchRowLevelPermissionsOrThrow(
-        {
-          principals: this.resolvePermissionsPrincipalsOrThrow(),
-          objectMetadataId: this.options.flatObjectMetadata.id,
-          records: this.formatResult<ObjectRecord[]>(formattedRecords),
-          transactionScope: this.buildRecordPermissionTransactionScope(),
-        },
-      );
-    }
+    await this.assertCreatedRecordsMatchRowLevelPermissions(
+      this.formatResult<ObjectRecord[]>(formattedRecords),
+    );
 
     await this.assertRecordStockAvailable(recordsToInsert.length);
 
@@ -1079,6 +1066,11 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
 
     // Before validation, so a rule reading a formula computed on write checks its new value
     await this.writeWriteTimeComputedColumns(insertedIds);
+    await this.assertCreatedRecordsMatchRowLevelPermissions(
+      this.formatResult<ObjectRecord[]>(
+        await this.findRecordsWithWriteTimeComputedColumns(insertedIds),
+      ),
+    );
 
     await writtenRecordsValidator?.validate({
       writtenRecords: rawRows,
@@ -1289,6 +1281,16 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
         ),
       );
     }
+
+    const updatedRecordIds = new Set(generatedMaps.map(({ id }) => id));
+
+    await this.validateRLSPredicatesForWriteTimeComputedColumns(
+      setColumnsByInputIndex.flatMap((setColumns, index) =>
+        rawBeforeByInputIndex[index]
+          .filter(({ id }) => updatedRecordIds.has(id))
+          .map((rawRecordBefore) => ({ rawRecordBefore, setColumns })),
+      ),
+    );
 
     await writtenRecordsValidator?.validate({
       writtenRecords: generatedMaps,
@@ -1545,22 +1547,34 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
     data?: Partial<ObjectRecord>;
     shouldWriteAtLeastOneRecord?: boolean;
   }): Promise<ObjectRecord[]> {
-    const writtenRecords = await this.runMutationOnStoredColumns(args);
+    const runMutation = async (
+      repository: WorkspaceRepository<TEntity>,
+    ): Promise<ObjectRecord[]> => {
+      const writtenRecords = await repository.runMutationOnStoredColumns({
+        ...args,
+        selectQueryBuilder:
+          repository === this
+            ? args.selectQueryBuilder
+            : args.selectQueryBuilder.clone(repository.options.executor),
+      });
 
-    if (args.kind === 'delete') {
-      return writtenRecords;
-    }
+      if (args.kind === 'delete') {
+        return writtenRecords;
+      }
 
-    return this.readComputedColumns({
-      records: writtenRecords,
-      columnNames: args.columnsToReturn,
-    });
-  }
+      return repository.readComputedColumns({
+        records: writtenRecords,
+        columnNames: args.columnsToReturn,
+      });
+    };
+    const isComputingOnWrite =
+      (args.kind === 'update' || args.kind === 'restore') &&
+      this.getWriteTimeComputedColumnNames().length > 0;
 
-  private getStoredComputedColumnNames(): string[] {
-    return getComputedColumnPassColumnNames(
-      this.options.tableShape.storedComputedColumnPasses,
-    );
+    // One transaction for the write, its formulas and their read-back: a concurrent write cannot slip in between
+    return isComputingOnWrite
+      ? this.runAtomically(runMutation)
+      : runMutation(this);
   }
 
   private getWriteTimeComputedColumnNames(): string[] {
@@ -1578,7 +1592,6 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
     ].filter((columnName) => columnNames.includes(columnName));
   }
 
-  // Part of the write of these records, so its result, its event and its validation carry the values
   private async writeWriteTimeComputedColumns(
     recordIds: string[],
   ): Promise<void> {
@@ -1629,20 +1642,62 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
   }
 
   // For the background job: one statement per pass, written and announced only for the records whose value changes
-  async recomputeStoredComputedColumns(recordIds: string[]): Promise<string[]> {
-    if (this.getStoredComputedColumnNames().length === 0) {
+  async recomputeStoredComputedColumns({
+    recordIds,
+    fieldMetadataIds,
+  }: {
+    recordIds: string[];
+    // Left out, every formula written to a column is recomputed
+    fieldMetadataIds?: string[];
+  }): Promise<string[]> {
+    const { columnShapeByColumnName, storedComputedColumnPasses = [] } =
+      this.options.tableShape;
+    const computedColumnPasses = storedComputedColumnPasses
+      .map((storedComputedColumnPass) => ({
+        ...storedComputedColumnPass,
+        computedColumnShapes:
+          storedComputedColumnPass.computedColumnShapes.filter(
+            ({ columnName }) =>
+              !isDefined(fieldMetadataIds) ||
+              fieldMetadataIds.includes(
+                columnShapeByColumnName[columnName]?.fieldMetadataId,
+              ),
+          ),
+      }))
+      .filter(({ computedColumnShapes }) => computedColumnShapes.length > 0);
+
+    if (computedColumnPasses.length === 0 || recordIds.length === 0) {
       return [];
     }
 
     // A retry finds nothing left to write, so a write committed without its access refresh would never get it
     return this.runAtomically((repository) =>
-      repository.recomputeStoredComputedColumnsAndRefreshAccess(recordIds),
+      repository.recomputeComputedColumnPassesAndRefreshAccess({
+        computedColumnPasses,
+        recordIds,
+      }),
     );
   }
 
-  private async recomputeStoredComputedColumnsAndRefreshAccess(
-    recordIds: string[],
-  ): Promise<string[]> {
+  private async recomputeComputedColumnPassesAndRefreshAccess({
+    computedColumnPasses,
+    recordIds,
+  }: {
+    computedColumnPasses: WorkspaceStoredComputedColumnPass[];
+    recordIds: string[];
+  }): Promise<string[]> {
+    const { schemaName, tableName } = this.options.tableShape;
+    const computedColumnNames =
+      getComputedColumnPassColumnNames(computedColumnPasses);
+
+    // Waits for a concurrent write of these records, so each pass computes from what that write committed
+    await this.executeRaw(
+      `SELECT "id" FROM ${escapeIdentifier(schemaName)}.${escapeIdentifier(
+        tableName,
+      )} WHERE "id" = ANY(:recordIds) ORDER BY "id" FOR UPDATE`,
+      { recordIds },
+    );
+
     const canSkipBeforeImage =
       this.options.shouldSkipEventEmission &&
       !(await this.options.internalContext.recordAccessGroupWrite.isRecordsBeforeWriteRequired(
@@ -1654,8 +1709,7 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
           recordIds,
         ).getMany<ObjectRecord>({ noFormatting: true });
     const writtenRecordIds = await this.writeComputedColumnPasses({
-      computedColumnPasses:
-        this.options.tableShape.storedComputedColumnPasses ?? [],
+      computedColumnPasses,
       recordIds,
       shouldMaintainUpdatedAt: true,
     });
@@ -1673,7 +1727,7 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
       writtenRecordIds,
       isRecomputingWrittenRecords: true,
       recordsBefore: writtenRecordsBefore,
-      updatedColumnNames: this.getStoredComputedColumnNames(),
+      updatedColumnNames: computedColumnNames,
     });
 
     if (!this.options.shouldSkipEventEmission) {
@@ -1957,6 +2011,14 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
       await this.writeWriteTimeComputedColumns(writtenRecordIds);
     }
 
+    if (kind === 'update' && isDefined(setColumns)) {
+      await this.validateRLSPredicatesForWriteTimeComputedColumns(
+        recordsBefore
+          .filter(({ id }) => writtenRecordIds.includes(id))
+          .map((rawRecordBefore) => ({ rawRecordBefore, setColumns })),
+      );
+    }
+
     if (isDefined(writtenRecordsValidator)) {
       await writtenRecordsValidator.validate({
         writtenRecords: mutationResult.generatedMaps,
@@ -2091,6 +2153,83 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
         selectedColumns: columnsToReturn,
         updatedColumns,
       },
+    );
+  }
+
+  private async assertCreatedRecordsMatchRowLevelPermissions(
+    records: ObjectRecord[],
+  ): Promise<void> {
+    if (this.options.shouldBypassPermissionChecks || records.length === 0) {
+      return;
+    }
+
+    await this.options.internalContext.recordPermissions.assertCreatedRecordsMatchRowLevelPermissionsOrThrow(
+      {
+        principals: this.resolvePermissionsPrincipalsOrThrow(),
+        objectMetadataId: this.options.flatObjectMetadata.id,
+        records,
+        transactionScope: this.buildRecordPermissionTransactionScope(),
+      },
+    );
+  }
+
+  private async findRecordsWithWriteTimeComputedColumns(
+    recordIds: string[],
+  ): Promise<ObjectRecord[]> {
+    if (
+      this.options.shouldBypassPermissionChecks ||
+      this.getWriteTimeComputedColumnNames().length === 0 ||
+      recordIds.length === 0
+    ) {
+      return [];
+    }
+
+    return this.buildIdsEventSnapshotQueryBuilder(
+      recordIds,
+    ).getMany<ObjectRecord>({ noFormatting: true });
+  }
+
+  // Row-level rules are first checked before the write, when a formula computed on write still has its old value
+  private async validateRLSPredicatesForWriteTimeComputedColumns(
+    updates: {
+      rawRecordBefore: ObjectRecord;
+      setColumns: Record<string, unknown>;
+    }[],
+  ): Promise<void> {
+    const writeTimeComputedColumnNames = this.getWriteTimeComputedColumnNames();
+    const rawRecordAfterById = new Map(
+      (
+        await this.findRecordsWithWriteTimeComputedColumns(
+          updates.map(({ rawRecordBefore }) => rawRecordBefore.id),
+        )
+      ).map((rawRecordAfter) => [rawRecordAfter.id, rawRecordAfter]),
+    );
+
+    if (rawRecordAfterById.size === 0) {
+      return;
+    }
+
+    await this.validateRLSPredicatesForUpdatedRecords(
+      updates.flatMap(({ rawRecordBefore, setColumns }) => {
+        const rawRecordAfter = rawRecordAfterById.get(rawRecordBefore.id);
+
+        return isDefined(rawRecordAfter)
+          ? [
+              {
+                rawRecordBefore,
+                setColumns: {
+                  ...setColumns,
+                  ...Object.fromEntries(
+                    writeTimeComputedColumnNames.map((columnName) => [
+                      columnName,
+                      rawRecordAfter[columnName],
+                    ]),
+                  ),
+                },
+              },
+            ]
+          : [];
+      }),
     );
   }
 

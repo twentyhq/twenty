@@ -6,19 +6,24 @@ import { type DeferredWorkspaceOperationPayload } from 'src/engine/workspace-man
 export const getDeferredStoredFormulaFieldsComputation = ({
   flatFieldMetadata,
 }: {
-  flatFieldMetadata: Pick<FlatFieldMetadata, 'objectMetadataId' | 'formula'>;
+  flatFieldMetadata: Pick<
+    FlatFieldMetadata,
+    'id' | 'objectMetadataId' | 'formula'
+  >;
 }):
   | {
       name: 'compute_storedFormulaFields';
       payload: DeferredWorkspaceOperationPayload<'compute_storedFormulaFields'>;
     }
   | undefined =>
-  // Both are written to the column, so the records already there need their value
   ['STORED', 'WRITE_TIME'].includes(
     getFieldMetadataFormulaEvaluation(flatFieldMetadata) ?? '',
   )
     ? {
         name: 'compute_storedFormulaFields' as const,
-        payload: { objectMetadataId: flatFieldMetadata.objectMetadataId },
+        payload: {
+          objectMetadataId: flatFieldMetadata.objectMetadataId,
+          formulaFieldMetadataIds: [flatFieldMetadata.id],
+        },
       }
     : undefined;

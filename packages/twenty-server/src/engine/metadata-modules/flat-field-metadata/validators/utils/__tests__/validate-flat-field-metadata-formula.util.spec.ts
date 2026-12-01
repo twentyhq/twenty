@@ -581,10 +581,13 @@ describe('validateFlatFieldMetadataFormula', () => {
       name: 'netPrice',
       readFieldUniversalIdentifier: 'gadget-price-uid',
     });
-    const validateMovingNetPrice = (
-      evaluation: 'STORED' | 'WRITE_TIME',
+    const validateMovingNetPrice = ({
+      evaluation,
       existingFormula = netPrice.formula,
-    ) =>
+    }: {
+      evaluation: 'QUERY_TIME' | 'STORED' | 'WRITE_TIME';
+      existingFormula?: typeof netPrice.formula;
+    }) =>
       validate({
         flatFieldMetadataToValidate: {
           name: 'netPrice',
@@ -602,19 +605,34 @@ describe('validateFlatFieldMetadataFormula', () => {
         },
       });
 
-    expect(validateMovingNetPrice('STORED')).toEqual([
+    const mustStayComputedOnSave = [
       {
         message:
           'Formulas computed on save read this one, so it must stay computed on save: roundedPrice',
       },
-    ]);
-    expect(validateMovingNetPrice('WRITE_TIME')).toEqual([]);
-    // A plain field that formulas computed on save read, turned into a background formula
-    expect(validateMovingNetPrice('STORED', null)).toEqual([
+    ];
+    const mustStayStored = [
       {
         message:
-          'Formulas computed on save read this one, so it must stay computed on save: roundedPrice',
+          'Other formulas read this one, so it must stay stored: roundedPrice',
       },
-    ]);
+    ];
+
+    expect(validateMovingNetPrice({ evaluation: 'WRITE_TIME' })).toEqual([]);
+    expect(validateMovingNetPrice({ evaluation: 'STORED' })).toEqual(
+      mustStayComputedOnSave,
+    );
+    expect(validateMovingNetPrice({ evaluation: 'QUERY_TIME' })).toEqual(
+      mustStayStored,
+    );
+    expect(
+      validateMovingNetPrice({ evaluation: 'STORED', existingFormula: null }),
+    ).toEqual(mustStayComputedOnSave);
+    expect(
+      validateMovingNetPrice({
+        evaluation: 'QUERY_TIME',
+        existingFormula: null,
+      }),
+    ).toEqual(mustStayStored);
   });
 });
