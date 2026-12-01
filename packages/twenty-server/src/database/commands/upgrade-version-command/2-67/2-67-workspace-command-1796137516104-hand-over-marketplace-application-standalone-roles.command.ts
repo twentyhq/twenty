@@ -20,6 +20,7 @@ import {
 } from 'src/database/commands/upgrade-version-command/2-66/utils/select-marketplace-application-roles.util';
 import { AppTokenType } from 'src/engine/core-modules/app-token/app-token.entity';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
+import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
 import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
 import { WorkspaceMetadataVersionService } from 'src/engine/metadata-modules/workspace-metadata-version/services/workspace-metadata-version.service';
@@ -43,7 +44,7 @@ const ROLE_RELATED_FLAT_ENTITY_MAPS_KEYS = (
 @Command({
   name: 'upgrade:2-67:hand-over-marketplace-application-standalone-roles',
   description:
-    'Give the workspace custom app the roles a marketplace app declares that are neither its requested role nor used by its agents, when someone holds them, keeping their id, holders, rules and field permissions under a free label',
+    'Give the workspace custom app the roles a marketplace app declares that are neither its requested role nor used by its agents, when someone holds them, keeping their id, holders, rules and field permissions under a free label, and make the unused ones agent-only',
 })
 export class HandOverMarketplaceApplicationStandaloneRolesCommand extends ProvisionedWorkspaceCommandRunner {
   constructor(
@@ -110,6 +111,7 @@ export class HandOverMarketplaceApplicationStandaloneRolesCommand extends Provis
         .map(({ label }) => label),
     );
     const handovers: StandaloneRoleHandover[] = [];
+    const restrictedFlatRoles: FlatRole[] = [];
 
     for (const flatApplication of marketplaceFlatApplications) {
       const { standaloneFlatRoles, ownAgentUniversalIdentifiers } =
@@ -130,12 +132,19 @@ export class HandOverMarketplaceApplicationStandaloneRolesCommand extends Provis
           const isWorkspaceDefaultRole = flatRole.id === workspaceDefaultRoleId;
           const isCarriedByInvitation = invitationRoleIds.has(flatRole.id);
 
-          // A role nobody holds stays with the app, which may keep declaring it
+          // A role nobody holds stays with the app, agent-only as any later version must declare it
           if (
             holderFlatRoleTargets.length === 0 &&
             !isWorkspaceDefaultRole &&
             !isCarriedByInvitation
           ) {
+            if (
+              flatRole.canBeAssignedToUsers ||
+              flatRole.canBeAssignedToApiKeys
+            ) {
+              restrictedFlatRoles.push(flatRole);
+            }
+
             return [];
           }
 
@@ -175,11 +184,28 @@ export class HandOverMarketplaceApplicationStandaloneRolesCommand extends Provis
       handovers.push(...applicationHandovers);
     }
 
-    if (isDryRun || handovers.length === 0) {
+    if (restrictedFlatRoles.length > 0) {
+      this.logger.log(
+        `${isDryRun ? '[DRY RUN] ' : ''}Workspace ${workspaceId}: ${restrictedFlatRoles.length} unused standalone role(s) made agent-only (${restrictedFlatRoles.map(({ label }) => `"${label}"`).join(', ')})`,
+      );
+    }
+
+    if (
+      isDryRun ||
+      (handovers.length === 0 && restrictedFlatRoles.length === 0)
+    ) {
       return;
     }
 
     await this.coreDataSource.transaction(async (entityManager) => {
+      if (restrictedFlatRoles.length > 0) {
+        await entityManager.query(
+          `UPDATE core."role" SET "canBeAssignedToUsers" = false, "canBeAssignedToApiKeys" = false
+           WHERE id = ANY($1) AND "workspaceId" = $2`,
+          [restrictedFlatRoles.map(({ id }) => id), workspaceId],
+        );
+      }
+
       for (const { flatRole, label, assignability, rows } of handovers) {
         await entityManager.query(
           `UPDATE core."role" SET label = $1, "canBeAssignedToUsers" = $2, "canBeAssignedToApiKeys" = $3, "canBeAssignedToAgents" = $4

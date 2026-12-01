@@ -329,7 +329,7 @@ describe('2-67 workspace command - hand over marketplace application standalone 
       ).toEqual([{ canBeAssignedToUsers: true }]);
     });
 
-    it('leaves a standalone role nobody holds with the application, even with an expired invitation', async () => {
+    it('leaves a standalone role nobody holds with the application, agent-only, even with an expired invitation', async () => {
       expect(
         await findRoleByUniversalIdentifier(
           UNHELD_STANDALONE_ROLE_UNIVERSAL_IDENTIFIER,
@@ -337,6 +337,9 @@ describe('2-67 workspace command - hand over marketplace application standalone 
       ).toMatchObject({
         label: 'Role hand-over unheld standalone role',
         applicationId,
+        canBeAssignedToUsers: false,
+        canBeAssignedToApiKeys: false,
+        canBeAssignedToAgents: true,
       });
     });
 
