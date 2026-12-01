@@ -10,7 +10,7 @@ import { NAVIGATION_MENU_TAB_MORE_BUTTON_DROPPABLE_ID } from '@/navigation-menu-
 const MORE_BUTTON_COLLISION_PRIORITY = 5;
 
 const StyledMoreButtonDropTarget = styled.span`
-  border-radius: ${themeCssVariables.border.radius.smRound};
+  border-radius: ${themeCssVariables.border.radius.mdRound};
   display: flex;
   transition: box-shadow 150ms ease-in-out;
 

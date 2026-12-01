@@ -13,7 +13,7 @@ import { getNavigationMenuItemListDroppableId } from '@/navigation-menu-item/com
 const TAB_DROP_TARGET_COLLISION_PRIORITY = 5;
 
 const StyledTabDropTarget = styled.span`
-  border-radius: ${themeCssVariables.border.radius.smRound};
+  border-radius: ${themeCssVariables.border.radius.mdRound};
   display: flex;
   min-width: 0;
   transition: box-shadow 150ms ease-in-out;
