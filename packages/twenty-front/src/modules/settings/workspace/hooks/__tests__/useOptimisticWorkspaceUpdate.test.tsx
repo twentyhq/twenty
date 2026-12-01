@@ -8,12 +8,15 @@ import { type WorkspaceAppearance } from '@/settings/workspace/types/WorkspaceAp
 import { mockCurrentWorkspace } from '~/testing/mock-data/users';
 
 const mockUpdateWorkspace = jest.fn();
+const mockEnqueueToast = jest.fn();
 
 jest.mock('@apollo/client/react', () => ({
   useMutation: () => [mockUpdateWorkspace],
 }));
 
-jest.mock('~/utils/logError', () => ({ logError: jest.fn() }));
+jest.mock('twenty-ui/components/feedback', () => ({
+  useToast: () => ({ enqueueToast: mockEnqueueToast }),
+}));
 
 const renderOptimisticUpdate = () => {
   const store = createStore();
@@ -70,44 +73,10 @@ const expectSavedInputs = (inputs: WorkspaceAppearance[]) => {
 describe('useOptimisticWorkspaceUpdate', () => {
   afterEach(() => {
     mockUpdateWorkspace.mockReset();
+    mockEnqueueToast.mockReset();
   });
 
-  it('sends a newer color only after the pending save settles', async () => {
-    const { store, updateWorkspaceOptimistically } = renderOptimisticUpdate();
-    const redSave = pendingSave();
-    const violetSave = pendingSave();
-
-    let savesPromise: Promise<void> = Promise.resolve();
-
-    act(() => {
-      savesPromise = updateWorkspaceOptimistically({
-        update: { accentColor: 'red' },
-        rollback: { accentColor: 'blue' },
-      });
-      void updateWorkspaceOptimistically({
-        update: { accentColor: 'violet' },
-        rollback: { accentColor: 'red' },
-      });
-    });
-
-    expect(store.get(currentWorkspaceState.atom)?.accentColor).toBe('violet');
-    expectSavedInputs([{ accentColor: 'red' }]);
-
-    await act(async () => {
-      redSave.succeed();
-    });
-
-    expectSavedInputs([{ accentColor: 'red' }, { accentColor: 'violet' }]);
-
-    await act(async () => {
-      violetSave.succeed();
-      await savesPromise;
-    });
-
-    expect(store.get(currentWorkspaceState.atom)?.accentColor).toBe('violet');
-  });
-
-  it('merges picks made during a pending save into one request', async () => {
+  it('sends picks made during a pending save once it settles', async () => {
     const { store, updateWorkspaceOptimistically } = renderOptimisticUpdate();
     const redSave = pendingSave();
     const queuedSave = pendingSave();
@@ -115,23 +84,16 @@ describe('useOptimisticWorkspaceUpdate', () => {
     let savesPromise: Promise<void> = Promise.resolve();
 
     act(() => {
-      savesPromise = updateWorkspaceOptimistically({
-        update: { accentColor: 'red' },
-        rollback: { accentColor: 'blue' },
-      });
-      void updateWorkspaceOptimistically({
-        update: { accentColor: 'violet' },
-        rollback: { accentColor: 'red' },
-      });
-      void updateWorkspaceOptimistically({
-        update: { uiScale: 'Large' },
-        rollback: { uiScale: 'Normal' },
-      });
-      void updateWorkspaceOptimistically({
-        update: { accentColor: 'grass' },
-        rollback: { accentColor: 'violet' },
-      });
+      savesPromise = updateWorkspaceOptimistically({ accentColor: 'red' });
+      void updateWorkspaceOptimistically({ accentColor: 'violet' });
+      void updateWorkspaceOptimistically({ uiScale: 'Large' });
     });
+
+    expect(store.get(currentWorkspaceState.atom)).toMatchObject({
+      accentColor: 'violet',
+      uiScale: 'Large',
+    });
+    expectSavedInputs([{ accentColor: 'red', uiScale: 'Normal' }]);
 
     await act(async () => {
       redSave.succeed();
@@ -143,16 +105,17 @@ describe('useOptimisticWorkspaceUpdate', () => {
     });
 
     expect(store.get(currentWorkspaceState.atom)).toMatchObject({
-      accentColor: 'grass',
+      accentColor: 'violet',
       uiScale: 'Large',
     });
     expectSavedInputs([
-      { accentColor: 'red' },
-      { accentColor: 'grass', uiScale: 'Large' },
+      { accentColor: 'red', uiScale: 'Normal' },
+      { accentColor: 'violet', uiScale: 'Large' },
     ]);
+    expect(mockEnqueueToast).not.toHaveBeenCalled();
   });
 
-  it('restores a color that saved before a later save failed', async () => {
+  it('restores the last saved appearance and warns when a save fails', async () => {
     const { store, updateWorkspaceOptimistically } = renderOptimisticUpdate();
     const redSave = pendingSave();
     const violetSave = pendingSave();
@@ -160,14 +123,8 @@ describe('useOptimisticWorkspaceUpdate', () => {
     let savesPromise: Promise<void> = Promise.resolve();
 
     act(() => {
-      savesPromise = updateWorkspaceOptimistically({
-        update: { accentColor: 'red' },
-        rollback: { accentColor: 'blue' },
-      });
-      void updateWorkspaceOptimistically({
-        update: { accentColor: 'violet' },
-        rollback: { accentColor: 'red' },
-      });
+      savesPromise = updateWorkspaceOptimistically({ accentColor: 'red' });
+      void updateWorkspaceOptimistically({ accentColor: 'violet' });
     });
 
     await act(async () => {
@@ -180,38 +137,27 @@ describe('useOptimisticWorkspaceUpdate', () => {
     });
 
     expect(store.get(currentWorkspaceState.atom)?.accentColor).toBe('red');
+    expect(mockEnqueueToast).toHaveBeenCalledTimes(1);
   });
 
-  it('restores the last saved color when every save fails', async () => {
+  it('drops queued picks when the first save fails', async () => {
     const { store, updateWorkspaceOptimistically } = renderOptimisticUpdate();
     const redSave = pendingSave();
-    const violetSave = pendingSave();
 
     let savesPromise: Promise<void> = Promise.resolve();
 
     act(() => {
-      savesPromise = updateWorkspaceOptimistically({
-        update: { accentColor: 'red' },
-        rollback: { accentColor: 'blue' },
-      });
-      void updateWorkspaceOptimistically({
-        update: { accentColor: 'violet' },
-        rollback: { accentColor: 'red' },
-      });
+      savesPromise = updateWorkspaceOptimistically({ accentColor: 'red' });
+      void updateWorkspaceOptimistically({ accentColor: 'violet' });
     });
 
     await act(async () => {
       redSave.fail();
-    });
-
-    expect(store.get(currentWorkspaceState.atom)?.accentColor).toBe('violet');
-
-    await act(async () => {
-      violetSave.fail();
       await savesPromise;
     });
 
     expect(store.get(currentWorkspaceState.atom)?.accentColor).toBe('blue');
-    expectSavedInputs([{ accentColor: 'red' }, { accentColor: 'violet' }]);
+    expectSavedInputs([{ accentColor: 'red', uiScale: 'Normal' }]);
+    expect(mockEnqueueToast).toHaveBeenCalledTimes(1);
   });
 });

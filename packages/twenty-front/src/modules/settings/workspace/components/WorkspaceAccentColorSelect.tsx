@@ -33,10 +33,7 @@ export const WorkspaceAccentColorSelect = () => {
       return;
     }
 
-    void updateWorkspaceOptimistically({
-      update: { accentColor: color },
-      rollback: { accentColor },
-    });
+    void updateWorkspaceOptimistically({ accentColor: color });
   };
 
   return (
