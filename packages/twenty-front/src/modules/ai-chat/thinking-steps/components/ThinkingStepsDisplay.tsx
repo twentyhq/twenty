@@ -8,7 +8,6 @@ import { themeCssVariables } from 'twenty-ui/theme';
 
 import { ThinkingReasoningStepRow } from '@/ai-chat/thinking-steps/components/ThinkingReasoningStepRow';
 import { ThinkingStepsHeaderTrigger } from '@/ai-chat/thinking-steps/components/ThinkingStepsHeaderTrigger';
-import { ThinkingStepsLingeringToolPartEffect } from '@/ai-chat/thinking-steps/components/ThinkingStepsLingeringToolPartEffect';
 import { ThinkingStepsSummaryIndicator } from '@/ai-chat/thinking-steps/components/ThinkingStepsSummaryIndicator';
 import { ThinkingStepsSummaryTrigger } from '@/ai-chat/thinking-steps/components/ThinkingStepsSummaryTrigger';
 import { ThinkingToolStepRow } from '@/ai-chat/thinking-steps/components/ThinkingToolStepRow';
@@ -72,17 +71,12 @@ export const ThinkingStepsDisplay = ({
     thinkingStepsIsExpandedFamilyState,
     { messageId, renderItemIndex },
   );
-  const {
-    isWorking,
-    workingLabelKey,
-    workingLabel,
-    isLingeringToolPartExpiring,
-    clearLingeringToolPart,
-  } = useThinkingStepsWorkingLabel({
-    parts,
-    isLastMessageStreaming,
-    isTrailingWhileStreaming,
-  });
+  const { isWorking, workingLabelKey, workingLabel } =
+    useThinkingStepsWorkingLabel({
+      parts,
+      isLastMessageStreaming,
+      isTrailingWhileStreaming,
+    });
   const [wasWorkingOnMount] = useState(isWorking);
 
   const summaryLabel = isDefined(workDurationMs)
@@ -96,20 +90,12 @@ export const ThinkingStepsDisplay = ({
       onOpenChange={setIsExpanded}
       render={<StyledContainer data-hover-card-ignore />}
     >
-      <ThinkingStepsLingeringToolPartEffect
-        isLingeringToolPartExpiring={isLingeringToolPartExpiring}
-        clearLingeringToolPart={clearLingeringToolPart}
-      />
       {hasAuthorHeader && (
         <ThinkingStepsHeaderTrigger
           renderAuthorHeader={renderAuthorHeader}
           isWorking={isWorking}
-          workingIndicator={
-            <ThinkingStepsSummaryIndicator
-              labelKey={workingLabelKey}
-              label={workingLabel}
-            />
-          }
+          workingLabelKey={workingLabelKey}
+          workingLabel={workingLabel}
         />
       )}
       {(!hasAuthorHeader || !isWorking) && (

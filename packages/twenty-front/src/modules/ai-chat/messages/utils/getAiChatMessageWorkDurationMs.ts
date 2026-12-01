@@ -4,26 +4,6 @@ import { isDefined } from 'twenty-shared/utils';
 
 const MINIMUM_WORK_DURATION_MS = 1000;
 
-const getWorkEndedAtMs = ({
-  finishedAt,
-  isStreaming,
-  streamEndedAt,
-}: {
-  finishedAt?: string | null;
-  isStreaming: boolean;
-  streamEndedAt?: number | null;
-}): number | null => {
-  if (isNonEmptyString(finishedAt)) {
-    return new Date(finishedAt).getTime();
-  }
-
-  if (isStreaming) {
-    return Date.now();
-  }
-
-  return isDefined(streamEndedAt) ? streamEndedAt : null;
-};
-
 export const getAiChatMessageWorkDurationMs = ({
   metadata,
   isStreaming,
@@ -34,21 +14,25 @@ export const getAiChatMessageWorkDurationMs = ({
   streamEndedAt?: number | null;
 }): number | null => {
   const startedAt = metadata?.startedAt;
+  const finishedAt = metadata?.finishedAt;
 
   if (!isNonEmptyString(startedAt)) {
     return null;
   }
 
-  const endedAtMs = getWorkEndedAtMs({
-    finishedAt: metadata?.finishedAt,
-    isStreaming,
-    streamEndedAt,
-  });
-
-  if (!isDefined(endedAtMs)) {
+  if (
+    !isNonEmptyString(finishedAt) &&
+    !isStreaming &&
+    !isDefined(streamEndedAt)
+  ) {
     return null;
   }
 
+  const endedAtMs = isNonEmptyString(finishedAt)
+    ? new Date(finishedAt).getTime()
+    : isStreaming
+      ? Date.now()
+      : (streamEndedAt ?? Date.now());
   const durationMs = endedAtMs - new Date(startedAt).getTime();
 
   return durationMs >= MINIMUM_WORK_DURATION_MS ? durationMs : null;

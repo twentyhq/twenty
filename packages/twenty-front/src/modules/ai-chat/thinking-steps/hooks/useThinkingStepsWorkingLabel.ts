@@ -1,13 +1,14 @@
 import { useLingui } from '@lingui/react/macro';
 import { isDefined } from 'twenty-shared/utils';
 
-import { useLingeringActiveToolPart } from '@/ai-chat/thinking-steps/hooks/useLingeringActiveToolPart';
 import { type ThinkingStepPart } from '@/ai-chat/thinking-steps/types/ThinkingStepPart';
 import { getThinkingStepLabel } from '@/ai-chat/thinking-steps/utils/getThinkingStepLabel';
 import { isThinkingStepPartActive } from '@/ai-chat/thinking-steps/utils/isThinkingStepPartActive';
 import { EXECUTE_TOOL_NAME } from '@/ai/constants/ExecuteToolName';
 import { useToolDisplayContext } from '@/ai/hooks/useToolDisplayContext';
 import { unwrapToolPartInput } from '@/ai/utils/tool-display/unwrapToolPartInput';
+
+const THINKING_LABEL_KEY = 'thinking';
 
 export const useThinkingStepsWorkingLabel = ({
   parts,
@@ -28,35 +29,26 @@ export const useThinkingStepsWorkingLabel = ({
     isLastMessageStreaming &&
     (isDefined(activePart) || isTrailingWhileStreaming);
 
+  const activeToolPart =
+    isDefined(activePart) && activePart.type !== 'reasoning'
+      ? activePart
+      : undefined;
   const isUnresolvedToolCall =
-    isDefined(activePart) &&
-    activePart.type !== 'reasoning' &&
-    unwrapToolPartInput(activePart).toolName === EXECUTE_TOOL_NAME;
-  const labelledActivePart = isUnresolvedToolCall ? undefined : activePart;
-
-  const {
-    lingeringToolPart,
-    isLingeringToolPartExpiring,
-    clearLingeringToolPart,
-  } = useLingeringActiveToolPart({
-    activeToolPart:
-      labelledActivePart?.type === 'reasoning' ? undefined : labelledActivePart,
-    isWorking,
-  });
-
-  const workingLabelPart = lingeringToolPart ?? labelledActivePart;
+    isDefined(activeToolPart) &&
+    unwrapToolPartInput(activeToolPart).toolName === EXECUTE_TOOL_NAME;
+  const labelledPart = isUnresolvedToolCall ? undefined : activePart;
 
   return {
     isWorking,
-    workingLabelKey: lingeringToolPart?.toolCallId ?? 'thinking',
-    workingLabel: isDefined(workingLabelPart)
+    workingLabelKey: isUnresolvedToolCall
+      ? THINKING_LABEL_KEY
+      : (activeToolPart?.toolCallId ?? THINKING_LABEL_KEY),
+    workingLabel: isDefined(labelledPart)
       ? getThinkingStepLabel({
-          part: workingLabelPart,
+          part: labelledPart,
           isActive: true,
           displayContext,
         })
       : t`Thinking`,
-    isLingeringToolPartExpiring,
-    clearLingeringToolPart,
   };
 };

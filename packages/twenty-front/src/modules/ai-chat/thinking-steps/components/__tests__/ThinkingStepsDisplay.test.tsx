@@ -1,11 +1,10 @@
-import { act, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createStore, Provider as JotaiProvider } from 'jotai';
 import { ThemeProvider } from 'twenty-ui/theme';
 
 import { AiChatInstanceContext } from '@/ai-chat/contexts/AiChatInstanceContext';
 import { ThinkingStepsDisplay } from '@/ai-chat/thinking-steps/components/ThinkingStepsDisplay';
-import { THINKING_GAP_BEFORE_SHOWING_MS } from '@/ai-chat/thinking-steps/constants/ThinkingGapBeforeShowingMs';
 import { type ThinkingStepPart } from '@/ai-chat/thinking-steps/types/ThinkingStepPart';
 
 jest.mock('@/ai/hooks/useGetToolIndex', () => ({
@@ -158,34 +157,6 @@ describe('ThinkingStepsDisplay', () => {
     });
 
     expect(screen.getByText('Thinking')).toBeInTheDocument();
-  });
-
-  it('should keep the last tool through a short thinking gap', () => {
-    jest.useFakeTimers();
-
-    const { rerenderThinkingStepsDisplay } = renderThinkingStepsDisplay({
-      isLastMessageStreaming: true,
-      isTrailingWhileStreaming: true,
-      parts: [createToolPart({ output: null, state: 'input-available' })],
-    });
-
-    rerenderThinkingStepsDisplay({
-      isLastMessageStreaming: true,
-      isTrailingWhileStreaming: true,
-      parts: [createToolPart()],
-    });
-
-    expect(
-      screen.getByText('Searching the web for crm software'),
-    ).toBeInTheDocument();
-
-    act(() => {
-      jest.advanceTimersByTime(THINKING_GAP_BEFORE_SHOWING_MS);
-    });
-
-    expect(screen.getByText('Thinking')).toBeInTheDocument();
-
-    jest.useRealTimers();
   });
 
   it('should keep thinking while a wrapped tool call is still being written', () => {

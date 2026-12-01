@@ -1,8 +1,8 @@
 import { styled } from '@linaria/react';
-import { type ReactNode } from 'react';
 import { Collapsible } from 'twenty-ui/primitives/layout';
 import { themeCssVariables } from 'twenty-ui/theme';
 
+import { ThinkingStepsStatus } from '@/ai-chat/thinking-steps/components/ThinkingStepsStatus';
 import { type RenderAiChatAuthorHeader } from '@/ai-chat/thinking-steps/types/RenderAiChatAuthorHeader';
 
 const StyledHeaderTrigger = styled.div`
@@ -16,29 +16,24 @@ const StyledHeaderTrigger = styled.div`
   }
 `;
 
-const StyledStatusSeparator = styled.span`
-  color: ${themeCssVariables.font.color.light};
-`;
-
 type ThinkingStepsHeaderTriggerProps = {
   renderAuthorHeader: RenderAiChatAuthorHeader;
   isWorking: boolean;
-  workingIndicator: ReactNode;
+  workingLabelKey: string;
+  workingLabel: string;
 };
 
 export const ThinkingStepsHeaderTrigger = ({
   renderAuthorHeader,
   isWorking,
-  workingIndicator,
+  workingLabelKey,
+  workingLabel,
 }: ThinkingStepsHeaderTriggerProps) => (
   <Collapsible.Trigger nativeButton={false} render={<StyledHeaderTrigger />}>
     {renderAuthorHeader({
       isWorking,
       status: isWorking ? (
-        <>
-          <StyledStatusSeparator>·</StyledStatusSeparator>
-          {workingIndicator}
-        </>
+        <ThinkingStepsStatus labelKey={workingLabelKey} label={workingLabel} />
       ) : undefined,
     })}
   </Collapsible.Trigger>
