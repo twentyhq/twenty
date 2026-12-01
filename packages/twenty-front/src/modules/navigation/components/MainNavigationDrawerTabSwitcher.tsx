@@ -1,6 +1,7 @@
 import { NavigationMenuItemType } from 'twenty-shared/types';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
+import { useCallback, useRef, useState } from 'react';
 import { Badge } from 'twenty-ui/primitives/data-display';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { isDefined } from 'twenty-shared/utils';
@@ -10,8 +11,8 @@ import { useActiveNavigationMenuTab } from '@/navigation-menu-item/display/hooks
 import { useGetNavigationMenuTabAttentionLabel } from '@/navigation-menu-item/display/hooks/useGetNavigationMenuTabAttentionLabel';
 import { useNavigationMenuChatAttention } from '@/navigation-menu-item/display/hooks/useNavigationMenuChatAttention';
 import { useWorkspaceNavigationMenuContainers } from '@/navigation-menu-item/display/hooks/useWorkspaceNavigationMenuContainers';
-import { NAVIGATION_MENU_TAB_MAX_COUNT } from '@/navigation-menu-item/common/constants/NavigationMenuTabMaxCount';
 import { MainNavigationDrawerAddTabButton } from '@/navigation/components/MainNavigationDrawerAddTabButton';
+import { MainNavigationDrawerMoreTabsButton } from '@/navigation/components/MainNavigationDrawerMoreTabsButton';
 import { MainNavigationDrawerSidebarTab } from '@/navigation/components/MainNavigationDrawerSidebarTab';
 import { MainNavigationDrawerTab } from '@/navigation/components/MainNavigationDrawerTab';
 import { StyledNavigationDrawerAttentionDot } from '@/navigation/components/StyledNavigationDrawerAttentionDot';
@@ -20,6 +21,9 @@ import { useActiveNavigationDrawerTab } from '@/navigation/hooks/useActiveNaviga
 import { useIsNavigationDrawerContentExpanded } from '@/ui/navigation/navigation-drawer/hooks/useIsNavigationDrawerContentExpanded';
 import { useNavigationDrawerTabs } from '@/navigation/hooks/useNavigationDrawerTabs';
 import { useSwitchNavigationDrawerTab } from '@/navigation/hooks/useSwitchNavigationDrawerTab';
+import { getVisibleNavigationMenuTabCount } from '@/navigation/utils/getVisibleNavigationMenuTabCount';
+import { NAVIGATION_DRAWER_COLLAPSED_BUTTON_SIZE } from '@/ui/navigation/navigation-drawer/constants/NavigationDrawerCollapsedButtonSize';
+import { NodeDimensionEffect } from '@/ui/utilities/dimensions/components/NodeDimensionEffect';
 import {
   type NavigationDrawerActiveTab,
   NAVIGATION_DRAWER_TABS,
@@ -43,6 +47,8 @@ const StyledSwitcher = styled.div<{
       : 'none'};
   box-sizing: border-box;
   display: flex;
+  flex: ${({ isExpanded, isPinnedToBottom }) =>
+    isExpanded && isPinnedToBottom ? '1 1 0' : '0 1 auto'};
   flex-direction: ${({ isExpanded }) => (isExpanded ? 'row' : 'column')};
   gap: ${({ isExpanded }) =>
     isExpanded
@@ -81,7 +87,6 @@ export const MainNavigationDrawerTabSwitcher = ({
     type: NavigationMenuItemType.TAB,
     containerId: null,
   });
-  const tabCountIncludingHome = navigationMenuTabs.length + 1;
   const activeNavigationMenuTab = useActiveNavigationMenuTab();
   const { getTabChatAttention, unreadOpenThreadCount } =
     useNavigationMenuChatAttention();
@@ -89,6 +94,22 @@ export const MainNavigationDrawerTabSwitcher = ({
     useGetNavigationMenuTabAttentionLabel();
   const isAiChatInboxEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
+  );
+  const switcherRef = useRef<HTMLDivElement>(null);
+  const [switcherWidth, setSwitcherWidth] = useState<number | null>(null);
+  const [switcherGap, setSwitcherGap] = useState(0);
+
+  const handleSwitcherDimensionChange = useCallback(
+    ({ width }: { width: number }) => {
+      setSwitcherWidth(width);
+
+      if (isDefined(switcherRef.current)) {
+        setSwitcherGap(
+          parseFloat(getComputedStyle(switcherRef.current).columnGap) || 0,
+        );
+      }
+    },
+    [],
   );
 
   const getDisabledDrawerTabTooltip = (
@@ -116,15 +137,50 @@ export const MainNavigationDrawerTabSwitcher = ({
   }
 
   const shouldShowTooltips = (!isExpanded && !isMobile) || isPinnedToBottom;
+  const shouldCollapseOverflowingTabs =
+    isPinnedToBottom && isExpanded && isDefined(switcherWidth);
+  const fixedItemCount =
+    drawerTabs.length + (isLayoutCustomizationModeEnabled ? 1 : 0);
+  const visibleNavigationMenuTabCount = shouldCollapseOverflowingTabs
+    ? getVisibleNavigationMenuTabCount({
+        availableWidth: switcherWidth,
+        itemWidth: NAVIGATION_DRAWER_COLLAPSED_BUTTON_SIZE,
+        gap: switcherGap,
+        navigationMenuTabCount: navigationMenuTabs.length,
+        fixedItemCount,
+      })
+    : navigationMenuTabs.length;
+  const activeNavigationMenuTabIndex = navigationMenuTabs.findIndex(
+    (tab) => tab.id === activeNavigationMenuTab?.id,
+  );
+  const isActiveTabOverflowing =
+    visibleNavigationMenuTabCount > 0 &&
+    activeNavigationMenuTabIndex >= visibleNavigationMenuTabCount;
+  const visibleNavigationMenuTabs = isActiveTabOverflowing
+    ? [
+        ...navigationMenuTabs.slice(0, visibleNavigationMenuTabCount - 1),
+        navigationMenuTabs[activeNavigationMenuTabIndex],
+      ]
+    : navigationMenuTabs.slice(0, visibleNavigationMenuTabCount);
+  const hiddenNavigationMenuTabs = navigationMenuTabs.filter(
+    (tab) => !visibleNavigationMenuTabs.includes(tab),
+  );
   const isTabContentShown = (isActive: boolean) => isActive && isExpanded;
 
   return (
     <StyledSwitcher
+      ref={switcherRef}
       isExpanded={isExpanded}
       isPinnedToBottom={isPinnedToBottom}
       role="group"
       aria-label={t`Navigation modes`}
     >
+      {isPinnedToBottom && (
+        <NodeDimensionEffect
+          elementRef={switcherRef}
+          onDimensionChange={handleSwitcherDimensionChange}
+        />
+      )}
       {drawerTabs.map(({ Icon, label, tab: drawerTab }) => {
         const isActive =
           drawerTab === activeNavigationDrawerTab &&
@@ -203,7 +259,7 @@ export const MainNavigationDrawerTabSwitcher = ({
           <MainNavigationDrawerTabDropTarget key={drawerTab} tabId={null}>
             {drawerTabButton}
           </MainNavigationDrawerTabDropTarget>,
-          ...navigationMenuTabs.map((tab) => {
+          ...visibleNavigationMenuTabs.map((tab) => {
             const isTabActive = activeNavigationMenuTab?.id === tab.id;
 
             return (
@@ -223,8 +279,20 @@ export const MainNavigationDrawerTabSwitcher = ({
               </MainNavigationDrawerTabDropTarget>
             );
           }),
-          ...(isLayoutCustomizationModeEnabled &&
-          tabCountIncludingHome < NAVIGATION_MENU_TAB_MAX_COUNT
+          ...(hiddenNavigationMenuTabs.length > 0
+            ? [
+                <MainNavigationDrawerMoreTabsButton
+                  key="more-tabs"
+                  hiddenTabs={hiddenNavigationMenuTabs}
+                  activeTabId={activeNavigationMenuTab?.id ?? null}
+                  isExpanded={isExpanded}
+                  shouldShowTooltip={shouldShowTooltips}
+                  isLabelHidden={isPinnedToBottom}
+                  getTabAttention={getTabChatAttention}
+                />,
+              ]
+            : []),
+          ...(isLayoutCustomizationModeEnabled
             ? [
                 <MainNavigationDrawerAddTabButton
                   key="add-tab"
