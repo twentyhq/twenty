@@ -4,6 +4,7 @@ import chunk from 'lodash.chunk';
 import {
   getFieldMetadataFormulaEvaluation,
   isDefined,
+  isNonEmptyArray,
 } from 'twenty-shared/utils';
 
 import { StoredFormulaFieldDirtyRecordService } from 'src/engine/core-modules/stored-formula-field/services/stored-formula-field-dirty-record.service';
@@ -76,6 +77,13 @@ export class StoredFormulaFieldComputationService {
         return null;
       }
 
+      const storedFormulaFieldNames =
+        this.findStoredFormulaFieldNames(flatObjectMetadata);
+
+      if (!isNonEmptyArray(storedFormulaFieldNames)) {
+        return null;
+      }
+
       const recordIdsQueryBuilder = this.workspaceOrmManager
         .getRepositoryWithoutPermissionChecks(flatObjectMetadata.nameSingular)
         .createQueryBuilder(COMPUTED_COLUMN_RECORD_ALIAS)
@@ -112,6 +120,7 @@ export class StoredFormulaFieldComputationService {
       await this.markRecordsReadingFormulasDirty({
         workspaceId,
         flatObjectMetadata,
+        storedFormulaFieldNames,
         recordIds,
       });
 
@@ -130,26 +139,18 @@ export class StoredFormulaFieldComputationService {
   private async markRecordsReadingFormulasDirty({
     workspaceId,
     flatObjectMetadata,
+    storedFormulaFieldNames,
     recordIds,
   }: {
     workspaceId: string;
     flatObjectMetadata: FlatObjectMetadata;
+    storedFormulaFieldNames: string[];
     recordIds: string[];
   }): Promise<void> {
     const recordRepository =
       this.workspaceOrmManager.getRepositoryWithoutPermissionChecks(
         flatObjectMetadata.nameSingular,
       );
-    const updatedFields = getFlatFieldsFromFlatObjectMetadata(
-      flatObjectMetadata,
-      getWorkspaceContext().flatFieldMetadataMaps,
-    )
-      .filter(
-        (flatFieldMetadata) =>
-          getFieldMetadataFormulaEvaluation(flatFieldMetadata) === 'STORED',
-      )
-      .map(({ name }) => name);
-
     for (const recordIdsBatch of chunk(
       recordIds,
       STORED_FORMULA_FIELD_RECOMPUTE_BATCH_SIZE,
@@ -167,12 +168,26 @@ export class StoredFormulaFieldComputationService {
         objectMetadataId: flatObjectMetadata.id,
         recordChanges: records.map((record) => ({
           recordId: record.id,
-          properties: { after: record, updatedFields },
+          properties: { after: record, updatedFields: storedFormulaFieldNames },
         })),
         isRecordUpdate: true,
         staleRecordKinds: ['related', 'lookingUp'],
       });
     }
+  }
+
+  private findStoredFormulaFieldNames(
+    flatObjectMetadata: FlatObjectMetadata,
+  ): string[] {
+    return getFlatFieldsFromFlatObjectMetadata(
+      flatObjectMetadata,
+      getWorkspaceContext().flatFieldMetadataMaps,
+    )
+      .filter(
+        (flatFieldMetadata) =>
+          getFieldMetadataFormulaEvaluation(flatFieldMetadata) === 'STORED',
+      )
+      .map(({ name }) => name);
   }
 
   private findFlatObjectMetadata(

@@ -1081,7 +1081,10 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
       await this.filesFieldSync.updateFileEntityRecords(filesFieldFileIds);
     }
 
-    const generatedMaps = this.formatResult<ObjectRecord[]>(rawRows);
+    const generatedMaps = await this.readComputedColumns({
+      records: this.formatResult<ObjectRecord[]>(rawRows),
+      columnNames: columnsToReturn,
+    });
 
     await this.recomputeRecordAccessGroupIdsAfterWrite({
       writtenRecordIds: insertedIds,

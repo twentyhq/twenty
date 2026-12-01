@@ -21,7 +21,7 @@ export class StoredFormulaFieldRecordEventListener {
     private readonly storedFormulaFieldStaleRecordService: StoredFormulaFieldStaleRecordService,
   ) {}
 
-  // Own formulas are computed by the write and only re-checked here; no record looks a new one up yet
+  // The write computed own formulas: marking re-checks them against a concurrent write. Nothing looks up a new record yet
   @OnDatabaseBatchEvent('*', DatabaseEventAction.CREATED)
   async handleRecordsCreated(batch: RecordEventBatch): Promise<void> {
     await this.markStaleRecordsDirty({

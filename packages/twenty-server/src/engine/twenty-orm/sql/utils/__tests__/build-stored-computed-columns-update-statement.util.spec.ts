@@ -112,4 +112,40 @@ describe('buildStoredComputedColumnsUpdateStatement', () => {
       ].join(' '),
     );
   });
+
+  it('should compare every column of the pass at once, and not filter a table that has no deletedAt', () => {
+    const statement = buildStoredComputedColumnsUpdateStatement({
+      tableShape: buildTableShape({
+        nameSingular: 'region',
+        columnNames: ['id', 'rate', 'doubleRate', 'tripleRate'],
+        overrides: { hasDeletedAtColumn: false },
+      }),
+      storedComputedColumnPass: {
+        computedColumnShapes: [
+          {
+            columnName: 'doubleRate',
+            sqlType: 'double precision',
+            expression: '"record"."rate" * 2',
+            dependencies: [{ alias: 'record', fieldMetadataId: 'region-rate' }],
+          },
+          {
+            columnName: 'tripleRate',
+            sqlType: 'double precision',
+            expression: '"record"."rate" * 3',
+            dependencies: [{ alias: 'record', fieldMetadataId: 'region-rate' }],
+          },
+        ],
+        computedLookupShapes: [],
+      },
+      getTableShape: () => REGION_TABLE_SHAPE,
+    });
+
+    expect(statement).toContain(
+      'SET "doubleRate" = "source"."doubleRate", "tripleRate" = "source"."tripleRate"',
+    );
+    expect(statement).toContain(
+      'AND ("target"."doubleRate", "target"."tripleRate") IS DISTINCT FROM ("source"."doubleRate", "source"."tripleRate")',
+    );
+    expect(statement).not.toContain('"deletedAt"');
+  });
 });
