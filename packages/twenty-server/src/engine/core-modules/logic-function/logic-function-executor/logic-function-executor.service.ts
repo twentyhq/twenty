@@ -225,13 +225,6 @@ export class LogicFunctionExecutorService {
     const warmUpParams = await this.getWarmUpParams({
       workspaceId,
       logicFunctionId,
-    }).catch((error) => {
-      this.logger.warn(
-        `Skipping warm-up of logic function ${logicFunctionId} in workspace ${workspaceId}: ` +
-          `${error instanceof Error ? error.message : String(error)}`,
-      );
-
-      return undefined;
     });
 
     if (!isDefined(warmUpParams)) {
@@ -249,20 +242,32 @@ export class LogicFunctionExecutorService {
   }: {
     workspaceId: string;
     logicFunctionId: string;
-  }): Promise<LogicFunctionWarmUpParams> {
-    const { flatApplication, flatLogicFunction, flatApplicationVariableMaps } =
-      await this.getFlatEntitiesOrThrow({ workspaceId, logicFunctionId });
+  }): Promise<LogicFunctionWarmUpParams | null> {
+    try {
+      const {
+        flatApplication,
+        flatLogicFunction,
+        flatApplicationVariableMaps,
+      } = await this.getFlatEntitiesOrThrow({ workspaceId, logicFunctionId });
 
-    await this.assertApplicationNotStopped(flatApplication);
+      await this.assertApplicationNotStopped(flatApplication);
 
-    // The bundle's module scope may read process.env, and real executions reuse the warmed module.
-    const envVariables = await this.getExecutionEnvVariables({
-      workspaceId,
-      flatApplication,
-      flatApplicationVariableMaps,
-    });
+      // The bundle's module scope may read process.env, and real executions reuse the warmed module.
+      const envVariables = await this.getExecutionEnvVariables({
+        workspaceId,
+        flatApplication,
+        flatApplicationVariableMaps,
+      });
 
-    return { flatLogicFunction, flatApplication, env: envVariables };
+      return { flatLogicFunction, flatApplication, env: envVariables };
+    } catch (error) {
+      this.logger.warn(
+        `Skipping warm-up of logic function ${logicFunctionId} in workspace ${workspaceId}: ` +
+          `${error instanceof Error ? error.message : String(error)}`,
+      );
+
+      return null;
+    }
   }
 
   // The build runs after admission so a rejected run never spends a compilation
