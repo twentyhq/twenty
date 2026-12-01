@@ -1,6 +1,7 @@
 import { styled } from '@linaria/react';
 import { plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { Collapsible } from 'twenty-ui/primitives/layout';
@@ -76,6 +77,7 @@ export const ThinkingStepsDisplay = ({
   hasOtherThinkingGroups?: boolean;
 }) => {
   const { t } = useLingui();
+  const shouldReduceMotion = useReducedMotion();
   const [isExpanded, setIsExpanded] = useAtomFamilyState(
     thinkingStepsIsExpandedFamilyState,
     { messageId, renderItemIndex },
@@ -131,11 +133,25 @@ export const ThinkingStepsDisplay = ({
             />
           )}
         </div>
-        {isExpanded && isDefined(durationLabel) && (
-          <Text size="sm" color="tertiary" data-hover-card-ignore>
-            {durationLabel}
-          </Text>
-        )}
+        <AnimatePresence initial={false}>
+          {isExpanded && isDefined(durationLabel) && (
+            <Text
+              render={
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: shouldReduceMotion ? 0 : 0.1 }}
+                />
+              }
+              size="sm"
+              color="secondary"
+              data-hover-card-ignore
+            >
+              {durationLabel}
+            </Text>
+          )}
+        </AnimatePresence>
       </StyledHeaderRow>
 
       <Collapsible.Panel>
