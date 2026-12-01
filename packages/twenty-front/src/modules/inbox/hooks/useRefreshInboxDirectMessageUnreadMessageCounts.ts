@@ -18,6 +18,7 @@ export const useRefreshInboxDirectMessageUnreadMessageCounts = () => {
         .query({
           query: GetAgentChatDirectMessageUnreadCountsDocument,
           fetchPolicy: 'network-only',
+          context: { queryDeduplication: false },
         })
         .catch((error) => {
           logError(error);

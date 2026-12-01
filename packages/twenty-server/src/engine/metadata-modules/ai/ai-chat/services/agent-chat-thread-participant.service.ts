@@ -450,7 +450,7 @@ export class AgentChatThreadParticipantService {
           [threadId, since],
         );
 
-        if (!thread?.isWithoutActivitySince) {
+        if (!isDefined(thread) || !thread.isWithoutActivitySince) {
           return [];
         }
 

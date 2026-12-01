@@ -73,6 +73,7 @@ describe('Chat thread participant sharing, subscription and assignment through t
     expect(new Date(member!.archivedAt!).getTime()).toBeLessThan(
       lastActivityAt!.getTime(),
     );
+    expect(member?.lastReadAt).toEqual(expect.any(String));
     expect(new Date(member!.lastReadAt!).getTime()).toBeLessThan(
       lastActivityAt!.getTime(),
     );
@@ -534,7 +535,7 @@ describe('Chat thread participant sharing, subscription and assignment through t
     expect(
       (await findMyParticipant(threadId, APPLE_JONY_MEMBER_ACCESS_TOKEN))
         ?.lastReadAt,
-    ).not.toBeNull();
+    ).toEqual(expect.any(String));
   });
 
   it('keeps a chat the former assignee had not read unread once unassigned', async () => {

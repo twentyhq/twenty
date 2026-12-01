@@ -555,10 +555,15 @@ export class AgentChatThreadService {
       await this.threadRepository.query(args.workspaceId, writeAssignment);
     }
 
+    await this.threadRecordEventService.emitThreadUpdated({
+      workspaceId: args.workspaceId,
+      threadBefore: thread,
+      actorWorkspaceMemberId: args.workspaceMemberId,
+    });
+
     if (
       isDefined(thread.assigneeId) &&
-      thread.assigneeId !== assigneeWorkspaceMemberId &&
-      thread.assigneeId !== args.workspaceMemberId
+      thread.assigneeId !== assigneeWorkspaceMemberId
     ) {
       await this.participantService.restoreReadAfterUnassignment({
         workspaceId: args.workspaceId,
@@ -566,12 +571,6 @@ export class AgentChatThreadService {
         workspaceMemberId: thread.assigneeId,
       });
     }
-
-    await this.threadRecordEventService.emitThreadUpdated({
-      workspaceId: args.workspaceId,
-      threadBefore: thread,
-      actorWorkspaceMemberId: args.workspaceMemberId,
-    });
   }
 
   async moveToChannel({

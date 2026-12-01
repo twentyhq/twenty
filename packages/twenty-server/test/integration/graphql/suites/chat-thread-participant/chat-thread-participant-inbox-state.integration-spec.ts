@@ -174,11 +174,7 @@ describe('Chat thread participant inbox state through the authenticated API', ()
       { action: 'updated', updatedFields: ['lastReadAt', 'updatedAt'] },
       {
         action: 'updated',
-        updatedFields: expect.arrayContaining([
-          'archivedAt',
-          'lastReadAt',
-          'updatedAt',
-        ]),
+        updatedFields: ['archivedAt', 'lastReadAt', 'updatedAt'],
       },
     ]);
   });
@@ -278,7 +274,7 @@ describe('Chat thread participant inbox state through the authenticated API', ()
     expect(findParticipantEvents(eventSpy, threadId)).toEqual([
       {
         action: 'updated',
-        updatedFields: expect.arrayContaining(['archivedAt', 'updatedAt']),
+        updatedFields: ['archivedAt', 'lastReadAt', 'updatedAt'],
       },
     ]);
   });

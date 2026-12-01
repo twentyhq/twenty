@@ -5,7 +5,7 @@ import { AGENT_CHAT_THREAD_PRESET_FILTER } from 'twenty-shared/ai';
 
 import { NavigationDrawerInboxTriageItem } from '@/inbox/components/NavigationDrawerInboxTriageItem';
 import { INBOX_TRIAGE_NAVIGATION_SECTION_ID } from '@/inbox/constants/InboxTriageNavigationSectionId';
-import { useInboxChatAttention } from '@/inbox/hooks/useInboxChatAttention';
+import { getInboxChatAttentions } from '@/inbox/utils/getInboxChatAttentions';
 import { useInboxOpenThreadsSummary } from '@/inbox/hooks/useInboxOpenThreadsSummary';
 import { StyledNavigationDrawerAttentionDot } from '@/navigation/components/StyledNavigationDrawerAttentionDot';
 import { NavigationMenuSectionSeeMore } from '@/navigation-menu-item/display/sections/components/NavigationMenuSectionSeeMore';
@@ -31,9 +31,12 @@ export const NavigationDrawerInboxTriageSection = ({
   headerAction,
 }: NavigationDrawerInboxTriageSectionProps) => {
   const { t } = useLingui();
+  const inboxOpenThreadsSummary = useInboxOpenThreadsSummary();
   const { unreadTriageThreadCount, hasUnreadOpenThread } =
-    useInboxOpenThreadsSummary();
-  const { triageChatAttention } = useInboxChatAttention();
+    inboxOpenThreadsSummary;
+  const { triageChatAttention } = getInboxChatAttentions(
+    inboxOpenThreadsSummary,
+  );
   const {
     visibleItems: visiblePresetFilters,
     hiddenItems: hiddenPresetFilters,
@@ -69,7 +72,12 @@ export const NavigationDrawerInboxTriageSection = ({
           <StyledNavigationDrawerAttentionDot
             data-attention={triageChatAttention}
             data-placement="inline"
-            aria-hidden="true"
+            role="img"
+            aria-label={
+              triageChatAttention === 'needs-you'
+                ? t`Needs your attention`
+                : t`Unread`
+            }
           />
         )
       }

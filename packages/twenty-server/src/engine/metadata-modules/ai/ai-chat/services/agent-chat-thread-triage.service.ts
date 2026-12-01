@@ -248,6 +248,19 @@ export class AgentChatThreadTriageService {
       return;
     }
 
+    if (
+      isDefined(threadBefore.channelArchivedAt) &&
+      isDefined(threadBefore.channelSnoozedUntil) &&
+      new Date(threadBefore.channelSnoozedUntil).getTime() ===
+        new Date(snoozedUntil).getTime()
+    ) {
+      await this.participantService.markFollowersUnreadIfNothingNewSince({
+        workspaceId,
+        threadId,
+        since: threadBefore.channelArchivedAt,
+      });
+    }
+
     // A snooze the channel replaced or cleared since has nothing to end
     const endedThreadIds = await this.threadRepository.query(
       workspaceId,
@@ -273,14 +286,6 @@ export class AgentChatThreadTriageService {
       workspaceId,
       threadBefore,
     });
-
-    if (isDefined(threadBefore.channelArchivedAt)) {
-      await this.participantService.markFollowersUnreadIfNothingNewSince({
-        workspaceId,
-        threadId,
-        since: threadBefore.channelArchivedAt,
-      });
-    }
   }
 
   // Queued before the write, so no saved snooze lacks its end; the end of a

@@ -266,7 +266,9 @@ export const findParticipantEvents = (
         .map(({ properties }) => ({
           action: batchEvent!.action,
           updatedFields:
-            'updatedFields' in properties ? properties.updatedFields : [],
+            'updatedFields' in properties
+              ? [...properties.updatedFields].sort()
+              : [],
         })),
     );
 
