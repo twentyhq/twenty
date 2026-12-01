@@ -20,7 +20,7 @@ const StyledUnknownField = styled.div`
 `;
 
 type AiChatToolCallApprovalRecordCreateFieldsProps = {
-  toolCallId: string;
+  formInstanceId: string;
   objectNameSingular: string;
   values: Record<string, unknown>;
   readonly: boolean;
@@ -28,7 +28,7 @@ type AiChatToolCallApprovalRecordCreateFieldsProps = {
 };
 
 export const AiChatToolCallApprovalRecordCreateFields = ({
-  toolCallId,
+  formInstanceId,
   objectNameSingular,
   values,
   readonly,
@@ -101,7 +101,7 @@ export const AiChatToolCallApprovalRecordCreateFields = ({
         draftRecord={draftRecord}
         onFieldValueChange={onChange}
         onFieldValueClear={(argumentName) => onChange(argumentName, null)}
-        formInstanceId={toolCallId}
+        formInstanceId={formInstanceId}
       />
       {unknownArgumentNames.map((argumentName) => (
         <StyledUnknownField key={argumentName}>

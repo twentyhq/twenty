@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { type ProposedToolCall } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 import { IconTool } from 'twenty-ui/icon';
@@ -37,8 +37,14 @@ export const AiChatToolCallApprovalArgumentsCard = ({
 
   const { template, objectNameSingular, recordId } = proposal;
 
+  // a new id per mount, so field errors left by an earlier mount never block approval
+  const recordCreateFormInstanceId = useId();
+
   const isAnyRecordCreateFieldInputInError =
-    useIsAnyRecordCreateFieldInputInError({ toolCallId, objectNameSingular });
+    useIsAnyRecordCreateFieldInputInError({
+      formInstanceId: recordCreateFormInstanceId,
+      objectNameSingular,
+    });
 
   const { getIcon } = useIcons();
   const { objectMetadataItems } = useObjectMetadataItems();
@@ -163,7 +169,7 @@ export const AiChatToolCallApprovalArgumentsCard = ({
         )}
       {hasRecordFields && (
         <AiChatToolCallApprovalRecordCreateFields
-          toolCallId={toolCallId}
+          formInstanceId={recordCreateFormInstanceId}
           objectNameSingular={objectNameSingular}
           values={toolArguments ?? proposal.arguments}
           readonly={isAnswering}

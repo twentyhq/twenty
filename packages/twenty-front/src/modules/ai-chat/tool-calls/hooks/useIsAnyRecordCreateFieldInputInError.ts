@@ -7,10 +7,10 @@ import { recordFieldInputIsFieldInErrorComponentState } from '@/object-record/re
 import { getRecordFormFieldInputInstanceId } from '@/object-record/record-form/utils/getRecordFormFieldInputInstanceId';
 
 export const useIsAnyRecordCreateFieldInputInError = ({
-  toolCallId,
+  formInstanceId,
   objectNameSingular,
 }: {
-  toolCallId: string;
+  formInstanceId: string;
   objectNameSingular?: string;
 }) => {
   const store = useStore();
@@ -36,7 +36,7 @@ export const useIsAnyRecordCreateFieldInputInError = ({
         store.get(
           recordFieldInputIsFieldInErrorComponentState.atomFamily({
             instanceId: getRecordFormFieldInputInstanceId({
-              formInstanceId: toolCallId,
+              formInstanceId,
               fieldMetadataId: fieldMetadataItem.id,
             }),
           }),
