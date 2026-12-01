@@ -1,0 +1,220 @@
+import { PageLayoutType } from 'twenty-shared/types';
+import {
+  isCurrentRecordViewFilter,
+  isDefined,
+  isNonEmptyArray,
+} from 'twenty-shared/utils';
+
+import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
+import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
+import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
+import { isFlatPageLayoutWidgetConfigurationOfType } from 'src/engine/metadata-modules/flat-page-layout-widget/utils/is-flat-page-layout-widget-configuration-of-type.util';
+import { sortByPositionInViewFilterGroup } from 'src/engine/metadata-modules/flat-view/utils/sort-by-position-in-view-filter-group.util';
+import { resolveEffectiveFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity.util';
+import { type PageLayoutWidgetViewToolContext } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-widget-view-tool-context.type';
+import {
+  type PageLayoutWidgetToolOutput,
+  type PageLayoutWidgetToolViewOutput,
+  type PageLayoutWidgetToolWidgetOutput,
+} from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-widget-tool-output.type';
+import { type WidgetViewSnapshot } from 'src/engine/metadata-modules/page-layout/tools/types/widget-view-snapshot.type';
+import { canPageLayoutWidgetHaveEmbeddedView } from 'src/engine/metadata-modules/page-layout/tools/utils/can-page-layout-widget-have-embedded-view.util';
+import { getFieldNameById } from 'src/engine/metadata-modules/page-layout/tools/utils/get-field-name-by-id.util';
+import { getPageLayoutWidgetLayout } from 'src/engine/metadata-modules/page-layout/tools/utils/get-page-layout-widget-layout.util';
+import { getPageLayoutWidgetVisibility } from 'src/engine/metadata-modules/page-layout/tools/utils/get-page-layout-widget-visibility.util';
+import { getRecordTableWidgetLayoutFromViewType } from 'src/engine/metadata-modules/page-layout/tools/utils/get-record-table-widget-layout-from-view-type.util';
+import { getWidgetViewUnavailableReason } from 'src/engine/metadata-modules/page-layout/tools/utils/get-widget-view-unavailable-reason.util';
+import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
+
+const getIsUIEditable = ({
+  flatWidget,
+  pageLayout,
+}: PageLayoutWidgetViewToolContext): boolean | null => {
+  if (
+    isFlatPageLayoutWidgetConfigurationOfType(
+      flatWidget,
+      WidgetConfigurationType.FIELD,
+    )
+  ) {
+    return flatWidget.configuration.isUIEditable ?? true;
+  }
+
+  if (
+    isFlatPageLayoutWidgetConfigurationOfType(
+      flatWidget,
+      WidgetConfigurationType.RECORD_TABLE,
+    )
+  ) {
+    return (
+      flatWidget.configuration.isUIEditable ??
+      pageLayout.type === PageLayoutType.RECORD_PAGE
+    );
+  }
+
+  return null;
+};
+
+const buildWidgetOutput = (
+  context: PageLayoutWidgetViewToolContext,
+): PageLayoutWidgetToolWidgetOutput => {
+  const { flatWidget, pageLayout, widgetViewIdResolution, flatEntityMaps } =
+    context;
+  const { flatFieldMetadataMaps } = flatEntityMaps;
+
+  const fieldConfiguration = isFlatPageLayoutWidgetConfigurationOfType(
+    flatWidget,
+    WidgetConfigurationType.FIELD,
+  )
+    ? flatWidget.configuration
+    : undefined;
+
+  return {
+    id: flatWidget.id,
+    title: flatWidget.title,
+    type: flatWidget.type,
+    pageLayoutId: pageLayout.id,
+    pageLayoutType: pageLayout.type,
+    pageLayoutTabId: flatWidget.pageLayoutTabId,
+    position: flatWidget.position,
+    pageObjectName: pageLayout.flatObjectMetadata?.nameSingular ?? null,
+    layout: getPageLayoutWidgetLayout({
+      flatWidget,
+      widgetViewIdResolution,
+      flatViewMaps: flatEntityMaps.flatViewMaps,
+    }),
+    fieldName: getFieldNameById({
+      fieldMetadataId: fieldConfiguration?.fieldMetadataId,
+      flatFieldMetadataMaps,
+    }),
+    nestedRelationFieldName: getFieldNameById({
+      fieldMetadataId: fieldConfiguration?.nestedRelationFieldMetadataId,
+      flatFieldMetadataMaps,
+    }),
+    isUIEditable: getIsUIEditable(context),
+    visibility: getPageLayoutWidgetVisibility({
+      flatWidget,
+      flatRoleMaps: flatEntityMaps.flatRoleMaps,
+    }),
+    configuration: Object.fromEntries(
+      Object.entries(flatWidget.configuration).filter(
+        ([key]) => key !== 'viewId',
+      ),
+    ),
+  };
+};
+
+const buildViewOutput = (
+  snapshot: WidgetViewSnapshot,
+  flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>,
+): PageLayoutWidgetToolViewOutput => {
+  const { flatView, flatObjectMetadata } = snapshot;
+  const toFieldName = (fieldMetadataId: string | null | undefined) =>
+    getFieldNameById({ fieldMetadataId, flatFieldMetadataMaps });
+
+  const anchorFilters = snapshot.viewFilters.filter(isCurrentRecordViewFilter);
+  const userFilters = sortByPositionInViewFilterGroup(
+    snapshot.viewFilters.filter(
+      (viewFilter) => !isCurrentRecordViewFilter(viewFilter),
+    ),
+  );
+
+  return {
+    objectName: flatObjectMetadata.nameSingular,
+    layout: getRecordTableWidgetLayoutFromViewType(flatView.type) ?? 'TABLE',
+    mainGroupByFieldName: toFieldName(flatView.mainGroupByFieldMetadataId),
+    shouldHideEmptyGroups: flatView.shouldHideEmptyGroups,
+    calendarFieldName: toFieldName(flatView.calendarFieldMetadataId),
+    calendarEndFieldName: toFieldName(flatView.calendarEndFieldMetadataId),
+    calendarLayout: flatView.calendarLayout,
+    kanbanAggregateOperation: flatView.kanbanAggregateOperation,
+    kanbanAggregateOperationFieldName: toFieldName(
+      flatView.kanbanAggregateOperationFieldMetadataId,
+    ),
+    kanbanColumnWidth: flatView.kanbanColumnWidth,
+    isScopedToCurrentRecord: isNonEmptyArray(anchorFilters),
+    fields: snapshot.activeViewFields.flatMap((viewField) => {
+      const storedFlatFieldMetadata = findFlatEntityByIdInFlatEntityMaps({
+        flatEntityId: viewField.fieldMetadataId,
+        flatEntityMaps: flatFieldMetadataMaps,
+      });
+
+      if (!isDefined(storedFlatFieldMetadata) || !viewField.isCanonical) {
+        return [];
+      }
+
+      const flatFieldMetadata = resolveEffectiveFlatEntity({
+        metadataName: 'fieldMetadata',
+        flatEntity: storedFlatFieldMetadata,
+      });
+
+      if (!flatFieldMetadata.isActive) {
+        return [];
+      }
+
+      return [
+        {
+          fieldName: flatFieldMetadata.name,
+          label: viewField.label ?? flatFieldMetadata.label,
+          isVisible: viewField.isVisible,
+          size: viewField.size,
+        },
+      ];
+    }),
+    filters: userFilters.flatMap((viewFilter) => {
+      const fieldName = toFieldName(viewFilter.fieldMetadataId);
+
+      return isDefined(fieldName)
+        ? [
+            {
+              id: viewFilter.id,
+              fieldName,
+              operand: viewFilter.operand,
+              value: viewFilter.value,
+              subFieldName: viewFilter.subFieldName,
+              relationTargetFieldName: toFieldName(
+                viewFilter.relationTargetFieldMetadataId,
+              ),
+              filterGroupId: viewFilter.viewFilterGroupId,
+            },
+          ]
+        : [];
+    }),
+    filterGroups: sortByPositionInViewFilterGroup(
+      snapshot.viewFilterGroups,
+    ).map((viewFilterGroup) => ({
+      id: viewFilterGroup.id,
+      logicalOperator: viewFilterGroup.logicalOperator,
+      parentFilterGroupId: viewFilterGroup.parentViewFilterGroupId ?? null,
+    })),
+    sorts: snapshot.viewSorts.flatMap((viewSort) => {
+      const fieldName = toFieldName(viewSort.fieldMetadataId);
+
+      return isDefined(fieldName)
+        ? [{ fieldName, direction: viewSort.direction }]
+        : [];
+    }),
+  };
+};
+
+export const buildPageLayoutWidgetToolOutput = (
+  context: PageLayoutWidgetViewToolContext,
+): PageLayoutWidgetToolOutput => {
+  const { widgetViewState, flatEntityMaps } = context;
+
+  const isViewWidget = canPageLayoutWidgetHaveEmbeddedView(context);
+
+  return {
+    widget: buildWidgetOutput(context),
+    view:
+      widgetViewState?.status === 'VISIBLE'
+        ? buildViewOutput(
+            widgetViewState.snapshot,
+            flatEntityMaps.flatFieldMetadataMaps,
+          )
+        : null,
+    viewUnavailableReason:
+      widgetViewState?.status === 'VISIBLE' || !isViewWidget
+        ? null
+        : getWidgetViewUnavailableReason(context),
+  };
+};

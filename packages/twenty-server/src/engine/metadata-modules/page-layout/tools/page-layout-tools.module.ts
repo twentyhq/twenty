@@ -11,6 +11,10 @@ import { WorkspaceManyOrAllFlatEntityMapsCacheModule } from 'src/engine/metadata
 import { PageLayoutTabModule } from 'src/engine/metadata-modules/page-layout-tab/page-layout-tab.module';
 import { PageLayoutWidgetModule } from 'src/engine/metadata-modules/page-layout-widget/page-layout-widget.module';
 import { PageLayoutModule } from 'src/engine/metadata-modules/page-layout/page-layout.module';
+import { GetPageLayoutWidgetTool } from 'src/engine/metadata-modules/page-layout/tools/get-page-layout-widget.tool';
+import { PageLayoutWidgetViewToolService } from 'src/engine/metadata-modules/page-layout/tools/services/page-layout-widget-view-tool.service';
+import { UpdatePageLayoutWidgetViewTool } from 'src/engine/metadata-modules/page-layout/tools/update-page-layout-widget-view.tool';
+import { ViewModule } from 'src/engine/metadata-modules/view/view.module';
 import { PageLayoutToolService } from './services/page-layout-tool.service';
 
 @Module({
@@ -20,6 +24,7 @@ import { PageLayoutToolService } from './services/page-layout-tool.service';
     PageLayoutTabModule,
     PageLayoutWidgetModule,
     WorkspaceManyOrAllFlatEntityMapsCacheModule,
+    ViewModule,
   ],
   providers: [
     PlaceFrontComponentTool,
@@ -28,7 +33,10 @@ import { PageLayoutToolService } from './services/page-layout-tool.service';
     UpdatePageLayoutWidgetTool,
     AddPageLayoutWidgetTool,
     AddPageLayoutTabTool,
+    GetPageLayoutWidgetTool,
+    UpdatePageLayoutWidgetViewTool,
     PageLayoutToolService,
+    PageLayoutWidgetViewToolService,
   ],
   exports: [PageLayoutToolService],
 })

@@ -1,4 +1,4 @@
-import { isCurrentRecordViewFilter } from '@/page-layout/widgets/record-table/utils/isCurrentRecordViewFilter';
+import { isCurrentRecordViewFilter } from '@/utils/views/isCurrentRecordViewFilter';
 
 describe('isCurrentRecordViewFilter', () => {
   it('matches a filter on the current record', () => {
@@ -10,6 +10,24 @@ describe('isCurrentRecordViewFilter', () => {
         }),
       }),
     ).toBe(true);
+  });
+
+  it('matches a filter on the current record stored as an object', () => {
+    expect(
+      isCurrentRecordViewFilter({
+        value: {
+          isCurrentRecordSelected: true,
+          selectedRecordIds: [],
+        },
+      }),
+    ).toBe(true);
+  });
+
+  it.each([
+    { selectedRecordIds: ['record-id'] },
+    { selectedRecordIds: [], isCurrentRecordSelected: false },
+  ])('does not match the relation filter object %j', (value) => {
+    expect(isCurrentRecordViewFilter({ value })).toBe(false);
   });
 
   it.each([

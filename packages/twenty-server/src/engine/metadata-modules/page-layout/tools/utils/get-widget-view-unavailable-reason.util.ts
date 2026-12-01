@@ -1,0 +1,108 @@
+import { PageLayoutType } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
+
+import { isFlatPageLayoutWidgetConfigurationOfType } from 'src/engine/metadata-modules/flat-page-layout-widget/utils/is-flat-page-layout-widget-configuration-of-type.util';
+import { PAGE_LAYOUT_WIDGET_LAYOUT_BY_FIELD_DISPLAY_MODE } from 'src/engine/metadata-modules/page-layout/tools/constants/page-layout-widget-layout-by-field-display-mode.constant';
+import { type PageLayoutWidgetViewToolContext } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-widget-view-tool-context.type';
+import { getFieldWidgetDisplayModeOptions } from 'src/engine/metadata-modules/page-layout/tools/utils/get-field-widget-display-mode-options.util';
+import { getRecordTableWidgetLayoutFromViewType } from 'src/engine/metadata-modules/page-layout/tools/utils/get-record-table-widget-layout-from-view-type.util';
+import { isRestorableFieldWidgetView } from 'src/engine/metadata-modules/page-layout/tools/utils/is-restorable-field-widget-view.util';
+import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget/enums/field-display-mode.enum';
+import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
+
+const buildNoEmbeddedViewReason = ({
+  flatWidget,
+  pageLayout,
+}: PageLayoutWidgetViewToolContext) => {
+  if (pageLayout.type !== PageLayoutType.RECORD_PAGE) {
+    return `Widget "${flatWidget.title}" has no embedded view yet, so a tool cannot set its layout. Ask the user to open the widget in Edit Layout and pick its data source once; this tool can change it afterwards.`;
+  }
+
+  const recordLabel = isDefined(pageLayout.flatObjectMetadata)
+    ? `a ${pageLayout.flatObjectMetadata.labelSingular} record`
+    : 'a record';
+
+  return `Widget "${flatWidget.title}" has no embedded view yet, so a tool cannot set its layout. Ask the user to open Edit Layout on ${recordLabel}, select the widget and pick Layout > Table (or Kanban, List, Calendar) once; this tool can change it afterwards.`;
+};
+
+const buildFieldWidgetReason = (
+  context: PageLayoutWidgetViewToolContext,
+  fieldDisplayMode: FieldDisplayMode,
+  storedViewId: string | undefined,
+): string => {
+  const { flatWidget, flatEntityMaps } = context;
+
+  if (
+    !isFlatPageLayoutWidgetConfigurationOfType(
+      flatWidget,
+      WidgetConfigurationType.FIELD,
+    )
+  ) {
+    return buildNoEmbeddedViewReason(context);
+  }
+
+  const fieldWidgetDisplayModeOptions = getFieldWidgetDisplayModeOptions({
+    fieldMetadataId: flatWidget.configuration.fieldMetadataId,
+    flatFieldMetadataMaps: flatEntityMaps.flatFieldMetadataMaps,
+  });
+
+  if (!isDefined(fieldWidgetDisplayModeOptions)) {
+    return `The field shown by widget "${flatWidget.title}" no longer exists.`;
+  }
+
+  const { flatFieldMetadata, availableDisplayModes } =
+    fieldWidgetDisplayModeOptions;
+
+  if (
+    !isDefined(flatWidget.configuration.nestedRelationFieldMetadataId) &&
+    !availableDisplayModes.includes(FieldDisplayMode.TABLE)
+  ) {
+    return `Widget "${flatWidget.title}" shows field "${flatFieldMetadata.name}" (${flatFieldMetadata.type}), which can only be displayed as ${availableDisplayModes.join(', ')}; it has no view settings.`;
+  }
+
+  if (
+    !isRestorableFieldWidgetView({
+      storedViewId,
+      relationFlatFieldMetadata: flatFieldMetadata,
+      flatEntityMaps,
+    })
+  ) {
+    return buildNoEmbeddedViewReason(context);
+  }
+
+  return `Widget "${flatWidget.title}" is shown as ${PAGE_LAYOUT_WIDGET_LAYOUT_BY_FIELD_DISPLAY_MODE[fieldDisplayMode]}. Ask the user to switch it back to Layout > Table in Edit Layout; this tool can change the view afterwards.`;
+};
+
+export const getWidgetViewUnavailableReason = (
+  context: PageLayoutWidgetViewToolContext,
+): string => {
+  const { flatWidget, widgetViewIdResolution, widgetViewState } = context;
+
+  switch (widgetViewIdResolution.status) {
+    case 'NOT_VIEW_WIDGET':
+      return `Widget "${flatWidget.title}" is a ${flatWidget.type} widget. Only Related Records widgets (type FIELD in a Table, Kanban, List or Calendar layout) and record table widgets have view settings.`;
+    case 'INLINE_FIELD':
+      return buildFieldWidgetReason(
+        context,
+        widgetViewIdResolution.fieldDisplayMode,
+        widgetViewIdResolution.storedViewId,
+      );
+    case 'NO_VIEW':
+      return buildFieldWidgetReason(context, FieldDisplayMode.TABLE, undefined);
+    case 'VIEW_BACKED':
+      switch (widgetViewState?.status) {
+        case 'PRIVATE':
+          return `The view behind widget "${flatWidget.title}" is private to another user.`;
+        case 'NOT_WIDGET_VIEW': {
+          const { flatView } = widgetViewState;
+          const layout =
+            getRecordTableWidgetLayoutFromViewType(flatView.type) ??
+            flatView.type;
+
+          return `Widget "${flatWidget.title}" uses view "${flatView.name}" (id ${flatView.id}), a regular ${layout} view that also appears in its object's view list, not a widget view. update_page_layout_widget_view only edits widget views; edit this one with upsert_complete_view {"id":"${flatView.id}"}, checking get_views first if other widgets or users may rely on it.`;
+        }
+        default:
+          return buildNoEmbeddedViewReason(context);
+      }
+  }
+};

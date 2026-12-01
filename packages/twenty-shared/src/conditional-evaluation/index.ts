@@ -15,6 +15,7 @@ export type { ConditionalEvaluationDevice } from './common/types/ConditionalEval
 export type { ConditionalEvaluationMetadataName } from './common/types/ConditionalEvaluationMetadataName';
 export type { ConditionalEvaluationNode } from './common/types/ConditionalEvaluationNode';
 export type { ConditionalEvaluationVariableName } from './common/types/ConditionalEvaluationVariableName';
+export { buildCurrentRoleConditionalEvaluationNode } from './common/utils/buildCurrentRoleConditionalEvaluationNode';
 export { buildDeviceConditionalEvaluationNode } from './common/utils/buildDeviceConditionalEvaluationNode';
 export { createArrayPropertyCheck } from './common/utils/createArrayPropertyCheck';
 export { joinConditionalEvaluationNodes } from './common/utils/joinConditionalEvaluationNodes';
