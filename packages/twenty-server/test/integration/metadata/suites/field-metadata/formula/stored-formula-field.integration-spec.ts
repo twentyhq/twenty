@@ -13,11 +13,18 @@ import { FieldMetadataType, RelationType } from 'twenty-shared/types';
 import { getFieldMetadataFormulaEvaluation } from 'twenty-shared/utils';
 
 import { STORED_FORMULA_FIELD_RECOMPUTE_DEBOUNCE_MS } from 'src/engine/core-modules/stored-formula-field/constants/stored-formula-field-recompute-debounce-ms.constant';
+import { type StoredFormulaFieldComputationService } from 'src/engine/core-modules/stored-formula-field/services/stored-formula-field-computation.service';
 import { type StoredFormulaFieldDirtyRecordService } from 'src/engine/core-modules/stored-formula-field/services/stored-formula-field-dirty-record.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
+import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 
 const SUPPLIER_NAME_SINGULAR = 'storedFormulaSupplier';
 const GADGET_NAME_SINGULAR = 'storedFormulaGadget';
+type GadgetSupplierCounts = {
+  supplierGadgetCount: number | null;
+  supplierDoubledGadgetCount: number | null;
+};
+
 const SUPPLIER_GQL_FIELDS =
   'gadgetCount stockValue lastReleasedAt averagePrice weightedCount doubledGadgetCount';
 
@@ -151,7 +158,7 @@ describe('Stored formula fields', () => {
         variables: { supplierId },
       })
     ).storedFormulaGadgets.edges.map(
-      ({ node }: { node: Record<string, unknown> }) => node,
+      ({ node }: { node: GadgetSupplierCounts }) => node,
     );
   };
 
@@ -517,6 +524,41 @@ describe('Stored formula fields', () => {
     expect(await findSupplier(firstSupplierId)).toMatchObject({
       gadgetCount: 1,
       doubledGadgetCount: 2,
+    });
+
+    const gadgetsOfFirstSupplier = await findGadgetsOfSupplier(firstSupplierId);
+
+    expect(gadgetsOfFirstSupplier).not.toHaveLength(0);
+    expect(gadgetsOfFirstSupplier).toEqual(
+      gadgetsOfFirstSupplier.map(() => ({
+        supplierGadgetCount: 1,
+        supplierDoubledGadgetCount: 2,
+      })),
+    );
+  });
+
+  it('should refresh the lookups of a page that a failed backfill attempt wrote', async () => {
+    const [{ id: gadgetCountFieldMetadataId }] =
+      await global.testDataSource.query(
+        `SELECT "id" FROM core."fieldMetadata" WHERE "objectMetadataId" = $1 AND "name" = 'gadgetCount'`,
+        [supplierObjectMetadataId],
+      );
+
+    await global.testDataSource.query(
+      `UPDATE "${getWorkspaceSchemaName(SEED_APPLE_WORKSPACE_ID)}"."_${GADGET_NAME_SINGULAR}"
+       SET "supplierGadgetCount" = NULL, "supplierDoubledGadgetCount" = NULL
+       WHERE "supplierId" = $1`,
+      [firstSupplierId],
+    );
+
+    await getAppProviderByClassName<StoredFormulaFieldComputationService>(
+      'StoredFormulaFieldComputationService',
+    ).recomputeStoredFormulaFieldsOfNextRecords({
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+      objectMetadataId: supplierObjectMetadataId,
+      formulaFieldMetadataIds: [gadgetCountFieldMetadataId],
+      afterRecordId: null,
+      isRetryingFailedPage: true,
     });
 
     const gadgetsOfFirstSupplier = await findGadgetsOfSupplier(firstSupplierId);

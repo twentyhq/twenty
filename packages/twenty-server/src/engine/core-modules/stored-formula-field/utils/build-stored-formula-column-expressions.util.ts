@@ -14,10 +14,13 @@ export type StoredFormulaComputationPass = {
   lookupJoins: WorkspaceComputedLookupShape[];
 };
 
-const readsSameRecordFieldOf = (
-  { dependencies }: CompiledFormulaField,
-  fieldMetadataIds: ReadonlySet<string>,
-): boolean =>
+const readsSameRecordFieldOf = ({
+  formulaField: { dependencies },
+  fieldMetadataIds,
+}: {
+  formulaField: Pick<CompiledFormulaField, 'dependencies'>;
+  fieldMetadataIds: ReadonlySet<string>;
+}): boolean =>
   dependencies.some(
     ({ alias, fieldMetadataId }) =>
       alias === COMPUTED_COLUMN_RECORD_ALIAS &&
@@ -39,7 +42,10 @@ const splitIntoDependencyOrderedPasses = (
     );
     const readyFormulaFields = remainingFormulaFields.filter(
       (formulaField) =>
-        !readsSameRecordFieldOf(formulaField, remainingFieldMetadataIds),
+        !readsSameRecordFieldOf({
+          formulaField,
+          fieldMetadataIds: remainingFieldMetadataIds,
+        }),
     );
     // Formulas cannot read each other in a cycle; this only guards against looping forever
     const pass =
@@ -67,7 +73,10 @@ const addSameRecordReaderFieldMetadataIds = ({
     .filter(
       (formulaField) =>
         !formulaFieldMetadataIds.has(formulaField.flatFieldMetadata.id) &&
-        readsSameRecordFieldOf(formulaField, formulaFieldMetadataIds),
+        readsSameRecordFieldOf({
+          formulaField,
+          fieldMetadataIds: formulaFieldMetadataIds,
+        }),
     )
     .map(({ flatFieldMetadata }) => flatFieldMetadata.id);
 

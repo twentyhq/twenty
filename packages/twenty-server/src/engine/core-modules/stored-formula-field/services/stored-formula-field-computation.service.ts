@@ -26,6 +26,15 @@ import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/ge
 
 const RECORD_ID_COLUMN = quoteColumn(COMPUTED_COLUMN_RECORD_ALIAS, 'id');
 
+const getComputedFieldNames = (
+  passes: StoredFormulaComputationPass[],
+): Set<string> =>
+  new Set(
+    passes.flatMap(({ columnExpressions }) =>
+      columnExpressions.map(({ fieldName }) => fieldName),
+    ),
+  );
+
 type RecomputeRecordsParameters = {
   flatObjectMetadata: Pick<FlatObjectMetadata, 'nameSingular'>;
   passes: StoredFormulaComputationPass[];
@@ -84,11 +93,13 @@ export class StoredFormulaFieldComputationService {
     objectMetadataId,
     formulaFieldMetadataIds,
     afterRecordId,
+    isRetryingFailedPage,
   }: {
     workspaceId: string;
     objectMetadataId: string;
     formulaFieldMetadataIds: string[];
     afterRecordId: string | null;
+    isRetryingFailedPage: boolean;
   }): Promise<string | null> {
     return this.workspaceOrmManager.executeInWorkspaceContext(async () => {
       const resolvedColumnExpressions = this.resolveColumnExpressions({
@@ -149,10 +160,17 @@ export class StoredFormulaFieldComputationService {
         });
       }
 
+      const computedFieldNames = getComputedFieldNames(
+        resolvedColumnExpressions.passes,
+      );
+
       await this.markRecordsLookingUpChangedRecordsDirty({
         workspaceId,
         flatObjectMetadata: resolvedColumnExpressions.flatObjectMetadata,
-        changedFieldNamesByRecordId,
+        // A failed attempt may have written this page without marking its readers, so its writes no longer show as changes
+        changedFieldNamesByRecordId: isRetryingFailedPage
+          ? new Map(recordIds.map((recordId) => [recordId, computedFieldNames]))
+          : changedFieldNamesByRecordId,
       });
 
       const hasMoreRecords =
@@ -259,11 +277,7 @@ export class StoredFormulaFieldComputationService {
       }
 
       const { flatObjectMetadata, passes } = resolvedColumnExpressions;
-      const computedFieldNames = new Set(
-        passes.flatMap(({ columnExpressions }) =>
-          columnExpressions.map(({ fieldName }) => fieldName),
-        ),
-      );
+      const computedFieldNames = getComputedFieldNames(passes);
       const { flatObjectMetadataMaps, flatFieldMetadataMaps } =
         getWorkspaceContext();
       const { relatedRecordWatchPlansByObjectMetadataId } =

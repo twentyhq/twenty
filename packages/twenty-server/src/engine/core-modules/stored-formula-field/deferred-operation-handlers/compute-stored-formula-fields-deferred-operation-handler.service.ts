@@ -28,6 +28,7 @@ export class ComputeStoredFormulaFieldsDeferredOperationHandlerService implement
       formulaFieldMetadataIds,
       afterRecordId = null,
     },
+    attempt,
   }: DeferredWorkspaceOperationExecutionArgs<
     DeferredWorkspaceOperationPayload<'compute_storedFormulaFields'>
   >): Promise<void> {
@@ -38,6 +39,7 @@ export class ComputeStoredFormulaFieldsDeferredOperationHandlerService implement
     });
 
     let nextAfterRecordId: string | null = afterRecordId;
+    let isRetryingFailedPage = attempt > 1;
 
     do {
       nextAfterRecordId =
@@ -47,8 +49,10 @@ export class ComputeStoredFormulaFieldsDeferredOperationHandlerService implement
             objectMetadataId,
             formulaFieldMetadataIds,
             afterRecordId: nextAfterRecordId,
+            isRetryingFailedPage,
           },
         );
+      isRetryingFailedPage = false;
 
       const checkpointRecordId = nextAfterRecordId;
 
