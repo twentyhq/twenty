@@ -12,6 +12,7 @@ export const updateOneViewSort = async ({
   input,
   gqlFields,
   expectToFail,
+  token,
 }: PerformMetadataQueryParams<UpdateViewSortInput>): CommonResponseBody<{
   updateViewSort: ViewSortDTO;
 }> => {
@@ -20,7 +21,7 @@ export const updateOneViewSort = async ({
     gqlFields,
   });
 
-  const response = await makeMetadataApiRequest(graphqlOperation);
+  const response = await makeMetadataApiRequest(graphqlOperation, token);
 
   if (expectToFail === true) {
     warnIfNoErrorButExpectedToFail({

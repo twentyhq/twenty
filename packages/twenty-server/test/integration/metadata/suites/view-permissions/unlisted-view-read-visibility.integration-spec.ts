@@ -17,6 +17,23 @@ import { ErrorCode } from 'src/engine/core-modules/graphql/utils/graphql-errors.
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
+const setViewIsPrivate = async ({
+  viewId,
+  isPrivate,
+}: {
+  viewId: string;
+  isPrivate: boolean;
+}) => {
+  await global.testDataSource.query(
+    `UPDATE core."view" SET "isPrivate" = $2 WHERE id = $1`,
+    [viewId, isPrivate],
+  );
+
+  await getAppProviderByClassName<WorkspaceCacheService>(
+    'WorkspaceCacheService',
+  ).invalidateAndRecompute(SEED_APPLE_WORKSPACE_ID, ['flatViewMaps']);
+};
+
 const findViewOrErrorCode = async ({
   viewId,
   token,
@@ -101,20 +118,16 @@ describe('unlisted view read visibility (integration)', () => {
 
     ownerlessViewFilterGroupId = data.createViewFilterGroup.id;
 
-    await global.testDataSource.query(
-      `UPDATE core."view" SET "isPrivate" = true WHERE id = $1`,
-      [ownerlessViewId],
-    );
-
-    await getAppProviderByClassName<WorkspaceCacheService>(
-      'WorkspaceCacheService',
-    ).invalidateAndRecompute(SEED_APPLE_WORKSPACE_ID, ['flatViewMaps']);
+    await setViewIsPrivate({ viewId: ownerlessViewId, isPrivate: true });
   });
 
   afterAll(async () => {
-    for (const viewId of [unlistedViewId, ownerlessViewId]) {
-      await destroyOneView({ viewId });
-    }
+    await destroyOneView({
+      viewId: unlistedViewId,
+      token: APPLE_PHIL_GUEST_ACCESS_TOKEN,
+    });
+    await setViewIsPrivate({ viewId: ownerlessViewId, isPrivate: false });
+    await destroyOneView({ viewId: ownerlessViewId });
   });
 
   it('should return an unlisted view to its creator', async () => {

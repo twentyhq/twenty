@@ -59,6 +59,23 @@ export class ViewSortService {
         },
       );
 
+    if (
+      !isDefined(
+        findFlatViewVisibleToCaller({
+          viewId: createViewSortInput.viewId,
+          flatViewMaps,
+        }),
+      )
+    ) {
+      throw new ViewSortException(
+        generateViewSortExceptionMessage(
+          ViewSortExceptionMessageKey.VIEW_NOT_FOUND,
+          createViewSortInput.viewId,
+        ),
+        ViewSortExceptionCode.VIEW_NOT_FOUND,
+      );
+    }
+
     const flatViewSortToCreate = fromCreateViewSortInputToFlatViewSortToCreate({
       createViewSortInput,
       flatApplication: workspaceCustomFlatApplication,
@@ -123,17 +140,22 @@ export class ViewSortService {
     const {
       flatViewSortMaps: existingFlatViewSortMaps,
       flatFieldMetadataMaps,
-    } =
-      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-        {
-          workspaceId,
-          flatMapsKeys: ['flatViewSortMaps', 'flatFieldMetadataMaps'],
-        },
-      );
+      flatViewMaps,
+    } = await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+      {
+        workspaceId,
+        flatMapsKeys: [
+          'flatViewSortMaps',
+          'flatFieldMetadataMaps',
+          'flatViewMaps',
+        ],
+      },
+    );
 
     const optimisticallyUpdatedFlatViewSort =
       fromUpdateViewSortInputToFlatViewSortToUpdateOrThrow({
         flatViewSortMaps: existingFlatViewSortMaps,
+        flatViewMaps,
         flatFieldMetadataMaps,
         updateViewSortInput,
       });
@@ -206,11 +228,11 @@ export class ViewSortService {
         },
       );
 
-    const { flatViewSortMaps: existingFlatViewSortMaps } =
+    const { flatViewSortMaps: existingFlatViewSortMaps, flatViewMaps } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
           workspaceId,
-          flatMapsKeys: ['flatViewSortMaps'],
+          flatMapsKeys: ['flatViewSortMaps', 'flatViewMaps'],
         },
       );
 
@@ -218,6 +240,7 @@ export class ViewSortService {
       fromDestroyViewSortInputToFlatViewSortOrThrow({
         destroyViewSortInput,
         flatViewSortMaps: existingFlatViewSortMaps,
+        flatViewMaps,
       });
 
     const existingFlatViewSort = findFlatEntityByUniversalIdentifierOrThrow({

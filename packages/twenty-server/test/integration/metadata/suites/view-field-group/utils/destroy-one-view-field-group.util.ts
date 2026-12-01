@@ -12,6 +12,7 @@ export const destroyOneViewFieldGroup = async ({
   input,
   gqlFields,
   expectToFail,
+  token,
 }: PerformMetadataQueryParams<DestroyViewFieldGroupInput>): CommonResponseBody<{
   destroyViewFieldGroup: ViewFieldGroupDTO;
 }> => {
@@ -20,7 +21,7 @@ export const destroyOneViewFieldGroup = async ({
     gqlFields,
   });
 
-  const response = await makeMetadataApiRequest(graphqlOperation);
+  const response = await makeMetadataApiRequest(graphqlOperation, token);
 
   if (expectToFail === true) {
     warnIfNoErrorButExpectedToFail({

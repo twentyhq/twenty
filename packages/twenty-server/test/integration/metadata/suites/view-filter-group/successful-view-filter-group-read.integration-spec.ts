@@ -223,6 +223,7 @@ describe('View Filter Group read should succeed', () => {
       await destroyOneView({
         viewId: unlistedView.viewId,
         expectToFail: false,
+        token,
       });
     }
   });

@@ -1,0 +1,309 @@
+import { VIEW_CHILD_READS } from 'test/integration/constants/view-child-reads.constants';
+import { createOneViewFieldGroup } from 'test/integration/metadata/suites/view-field-group/utils/create-one-view-field-group.util';
+import { destroyOneViewFieldGroup } from 'test/integration/metadata/suites/view-field-group/utils/destroy-one-view-field-group.util';
+import { updateOneViewFieldGroup } from 'test/integration/metadata/suites/view-field-group/utils/update-one-view-field-group.util';
+import { createOneViewField } from 'test/integration/metadata/suites/view-field/utils/create-one-view-field.util';
+import { destroyOneViewField } from 'test/integration/metadata/suites/view-field/utils/destroy-one-view-field.util';
+import { updateOneViewField } from 'test/integration/metadata/suites/view-field/utils/update-one-view-field.util';
+import { createOneViewFilterGroup } from 'test/integration/metadata/suites/view-filter-group/utils/create-one-view-filter-group.util';
+import { destroyOneViewFilterGroup } from 'test/integration/metadata/suites/view-filter-group/utils/destroy-one-view-filter-group.util';
+import { updateOneViewFilterGroup } from 'test/integration/metadata/suites/view-filter-group/utils/update-one-view-filter-group.util';
+import { createOneViewFilter } from 'test/integration/metadata/suites/view-filter/utils/create-one-view-filter.util';
+import { destroyOneViewFilter } from 'test/integration/metadata/suites/view-filter/utils/destroy-one-view-filter.util';
+import { updateOneViewFilter } from 'test/integration/metadata/suites/view-filter/utils/update-one-view-filter.util';
+import { createOneViewGroup } from 'test/integration/metadata/suites/view-group/utils/create-one-view-group.util';
+import { destroyOneViewGroup } from 'test/integration/metadata/suites/view-group/utils/destroy-one-view-group.util';
+import { updateOneViewGroup } from 'test/integration/metadata/suites/view-group/utils/update-one-view-group.util';
+import { getViewNonCreatorCallers } from 'test/integration/metadata/suites/view-permissions/utils/get-view-non-creator-callers.util';
+import { createOneViewSort } from 'test/integration/metadata/suites/view-sort/utils/create-one-view-sort.util';
+import { destroyOneViewSort } from 'test/integration/metadata/suites/view-sort/utils/destroy-one-view-sort.util';
+import { updateOneViewSort } from 'test/integration/metadata/suites/view-sort/utils/update-one-view-sort.util';
+import { createViewWithChildren } from 'test/integration/metadata/suites/view/utils/create-view-with-children.util';
+import { destroyOneView } from 'test/integration/metadata/suites/view/utils/destroy-one-view.util';
+import { findOneView } from 'test/integration/metadata/suites/view/utils/find-one-view.util';
+import { findViewChild } from 'test/integration/metadata/suites/view/utils/find-view-child.util';
+import { updateOneView } from 'test/integration/metadata/suites/view/utils/update-one-view.util';
+import { findFieldMetadataIdByName } from 'test/integration/utils/find-field-metadata-id-by-name.util';
+import { findObjectMetadataIdByName } from 'test/integration/utils/find-object-metadata-id-by-name.util';
+import {
+  ViewFilterGroupLogicalOperator,
+  ViewFilterOperand,
+  ViewSortDirection,
+} from 'twenty-shared/types';
+
+import {
+  type BaseGraphQLError,
+  ErrorCode,
+} from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
+
+const UNLISTED_VIEW_NAME = 'Guest private opportunities mutations';
+
+type MutationResponse = Promise<{ errors: BaseGraphQLError[] }>;
+
+type ViewChildMutations = {
+  childName: string;
+  create: (args: {
+    viewId: string;
+    fieldMetadataIdByName: Record<string, string>;
+    token: string;
+  }) => MutationResponse;
+  update: (args: { id: string; token: string }) => MutationResponse;
+  destroy: (args: { id: string; token: string }) => MutationResponse;
+};
+
+const VIEW_CHILD_MUTATIONS: ViewChildMutations[] = [
+  {
+    childName: 'view field',
+    create: ({ viewId, fieldMetadataIdByName, token }) =>
+      createOneViewField({
+        input: { viewId, fieldMetadataId: fieldMetadataIdByName.amount },
+        gqlFields: 'id',
+        expectToFail: true,
+        token,
+      }),
+    update: ({ id, token }) =>
+      updateOneViewField({
+        input: { id, update: { isVisible: false } },
+        gqlFields: 'id',
+        expectToFail: true,
+        token,
+      }),
+    destroy: ({ id, token }) =>
+      destroyOneViewField({
+        input: { id },
+        gqlFields: 'id',
+        expectToFail: true,
+        token,
+      }),
+  },
+  {
+    childName: 'view filter',
+    create: ({ viewId, fieldMetadataIdByName, token }) =>
+      createOneViewFilter({
+        input: {
+          viewId,
+          fieldMetadataId: fieldMetadataIdByName.name,
+          operand: ViewFilterOperand.CONTAINS,
+          value: 'other',
+        },
+        gqlFields: 'id',
+        expectToFail: true,
+        token,
+      }),
+    update: ({ id, token }) =>
+      updateOneViewFilter({
+        input: { id, update: { value: 'changed' } },
+        gqlFields: 'id',
+        expectToFail: true,
+        token,
+      }),
+    destroy: ({ id, token }) =>
+      destroyOneViewFilter({
+        input: { id },
+        gqlFields: 'id',
+        expectToFail: true,
+        token,
+      }),
+  },
+  {
+    childName: 'view sort',
+    create: ({ viewId, fieldMetadataIdByName, token }) =>
+      createOneViewSort({
+        input: {
+          viewId,
+          fieldMetadataId: fieldMetadataIdByName.amount,
+          direction: ViewSortDirection.ASC,
+        },
+        gqlFields: 'id',
+        expectToFail: true,
+        token,
+      }),
+    update: ({ id, token }) =>
+      updateOneViewSort({
+        input: { id, update: { direction: ViewSortDirection.DESC } },
+        gqlFields: 'id',
+        expectToFail: true,
+        token,
+      }),
+    destroy: ({ id, token }) =>
+      destroyOneViewSort({ input: { id }, expectToFail: true, token }),
+  },
+  {
+    childName: 'view group',
+    create: ({ viewId, token }) =>
+      createOneViewGroup({
+        input: { viewId, fieldValue: 'OTHER', isVisible: true, position: 99 },
+        gqlFields: 'id',
+        expectToFail: true,
+        token,
+      }),
+    update: ({ id, token }) =>
+      updateOneViewGroup({
+        input: { id, update: { isVisible: false } },
+        gqlFields: 'id',
+        expectToFail: true,
+        token,
+      }),
+    destroy: ({ id, token }) =>
+      destroyOneViewGroup({
+        input: { id },
+        gqlFields: 'id',
+        expectToFail: true,
+        token,
+      }),
+  },
+  {
+    childName: 'view filter group',
+    create: ({ viewId, token }) =>
+      createOneViewFilterGroup({
+        input: {
+          viewId,
+          logicalOperator: ViewFilterGroupLogicalOperator.OR,
+          positionInViewFilterGroup: 1,
+        },
+        gqlFields: 'id',
+        expectToFail: true,
+        token,
+      }),
+    update: ({ id, token }) =>
+      updateOneViewFilterGroup({
+        id,
+        input: { logicalOperator: ViewFilterGroupLogicalOperator.OR },
+        gqlFields: 'id',
+        expectToFail: true,
+        token,
+      }),
+    destroy: ({ id, token }) =>
+      destroyOneViewFilterGroup({ id, expectToFail: true, token }),
+  },
+  {
+    childName: 'view field group',
+    create: ({ viewId, token }) =>
+      createOneViewFieldGroup({
+        input: { viewId, name: 'Other group', position: 2, isVisible: true },
+        gqlFields: 'id',
+        expectToFail: true,
+        token,
+      }),
+    update: ({ id, token }) =>
+      updateOneViewFieldGroup({
+        input: { id, update: { name: 'Renamed group' } },
+        gqlFields: 'id',
+        expectToFail: true,
+        token,
+      }),
+    destroy: ({ id, token }) =>
+      destroyOneViewFieldGroup({
+        input: { id },
+        gqlFields: 'id',
+        expectToFail: true,
+        token,
+      }),
+  },
+];
+
+const getErrorCode = ({ errors }: { errors: BaseGraphQLError[] }) =>
+  errors?.[0]?.extensions?.code;
+
+describe('unlisted view mutation visibility (integration)', () => {
+  let unlistedViewId: string;
+  let childIdByChildName: Record<string, string>;
+  let fieldMetadataIdByName: Record<string, string>;
+
+  beforeAll(async () => {
+    ({ viewId: unlistedViewId, childIdByChildName } =
+      await createViewWithChildren({
+        name: UNLISTED_VIEW_NAME,
+        isPrivate: true,
+        token: APPLE_PHIL_GUEST_ACCESS_TOKEN,
+      }));
+
+    const objectMetadataId = await findObjectMetadataIdByName('opportunity');
+
+    fieldMetadataIdByName = Object.fromEntries(
+      await Promise.all(
+        ['name', 'amount'].map(async (fieldName) => [
+          fieldName,
+          await findFieldMetadataIdByName({ objectMetadataId, fieldName }),
+        ]),
+      ),
+    );
+  });
+
+  afterAll(async () => {
+    await destroyOneView({
+      viewId: unlistedViewId,
+      token: APPLE_PHIL_GUEST_ACCESS_TOKEN,
+    });
+  });
+
+  describe.each(getViewNonCreatorCallers())('for $caller', ({ token }) => {
+    it('should not find the view to update or destroy', async () => {
+      const responses = [
+        await updateOneView({
+          viewId: unlistedViewId,
+          input: { id: unlistedViewId, name: 'Renamed' },
+          gqlFields: 'id',
+          expectToFail: true,
+          token,
+        }),
+        await destroyOneView({
+          viewId: unlistedViewId,
+          expectToFail: true,
+          token,
+        }),
+      ];
+
+      expect(responses.map(getErrorCode)).toEqual([
+        ErrorCode.NOT_FOUND,
+        ErrorCode.NOT_FOUND,
+      ]);
+    });
+
+    it.each(VIEW_CHILD_MUTATIONS)(
+      'should not find the view to create, update or destroy a $childName',
+      async ({ childName, create, update, destroy }) => {
+        const id = childIdByChildName[childName];
+        const responses = [
+          await create({
+            viewId: unlistedViewId,
+            fieldMetadataIdByName,
+            token,
+          }),
+          await update({ id, token }),
+          await destroy({ id, token }),
+        ];
+
+        expect(responses.map(getErrorCode)).toEqual([
+          ErrorCode.NOT_FOUND,
+          ErrorCode.NOT_FOUND,
+          ErrorCode.NOT_FOUND,
+        ]);
+      },
+    );
+  });
+
+  it('should leave the view and its children to the creator', async () => {
+    const token = APPLE_PHIL_GUEST_ACCESS_TOKEN;
+    const { data } = await findOneView({
+      viewId: unlistedViewId,
+      gqlFields: 'id name',
+      expectToFail: false,
+      token,
+    });
+
+    expect(data.getView).toEqual({
+      id: unlistedViewId,
+      name: UNLISTED_VIEW_NAME,
+    });
+
+    for (const { childName, oneQueryName } of VIEW_CHILD_READS) {
+      const childId = childIdByChildName[childName];
+
+      expect(await findViewChild({ oneQueryName, childId, token })).toEqual({
+        child: { id: childId },
+        errorCode: undefined,
+      });
+    }
+  });
+});
