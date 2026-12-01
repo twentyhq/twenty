@@ -45,6 +45,12 @@ const ROLE_ID = '55555555-5555-4555-8555-555555555555';
 const APPLICATION_ID = '66666666-6666-4666-8666-666666666666';
 const SKILL_ID = '88888888-8888-4888-8888-888888888888';
 const UNKNOWN_ID = '77777777-7777-4777-8777-777777777777';
+const SETTINGS_REFERENCE_KINDS: ChatReferenceIdentity['kind'][] = [
+  'object',
+  'field',
+  'role',
+  'skill',
+];
 
 const allCompaniesView = {
   id: VIEW_ID,
@@ -226,6 +232,7 @@ const clickChip = (label: string) => {
 describe('ChatReferenceChip', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    openRoutedPageInSidePanelMock.mockReturnValue('side-panel-page-id');
   });
 
   it.each(referenceCases)(
@@ -256,7 +263,7 @@ describe('ChatReferenceChip', () => {
   it.each(
     referenceCases.filter(
       ({ reference }) =>
-        reference.kind !== 'record' && reference.kind !== 'app',
+        reference.kind === 'records' || reference.kind === 'view',
     ),
   )(
     'should open a $reference.kind reference beside the chat instead of navigating',
@@ -273,6 +280,37 @@ describe('ChatReferenceChip', () => {
       expect(screen.getByTestId('location-probe')).toHaveTextContent('/chat');
     },
   );
+
+  it.each(
+    referenceCases.filter(({ reference }) =>
+      SETTINGS_REFERENCE_KINDS.includes(reference.kind),
+    ),
+  )(
+    'should navigate to the $reference.kind settings page from the chat',
+    ({ reference, href }) => {
+      renderWithReferences(<ChatReferenceChip reference={reference} />, {
+        initialPath: '/chat',
+      });
+
+      clickChip(reference.displayName);
+
+      expect(openRoutedPageInSidePanelMock).not.toHaveBeenCalled();
+      expect(screen.getByTestId('location-probe')).toHaveTextContent(href);
+    },
+  );
+
+  it('should navigate when the side panel cannot show the page', () => {
+    openRoutedPageInSidePanelMock.mockReturnValue(null);
+    const { reference, href } = findCase('records');
+
+    renderWithReferences(<ChatReferenceChip reference={reference} />, {
+      initialPath: '/chat',
+    });
+
+    clickChip(reference.displayName);
+
+    expect(screen.getByTestId('location-probe')).toHaveTextContent(href);
+  });
 
   it('should open a record only when its reference is clicked', async () => {
     renderWithReferences(

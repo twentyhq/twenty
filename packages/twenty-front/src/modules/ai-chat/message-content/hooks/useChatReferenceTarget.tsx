@@ -1,6 +1,7 @@
 import { type ChatReferenceIdentity } from 'twenty-shared/ai';
 import { isNonEmptyString } from '@sniptt/guards';
 import { type ReactNode } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { AppPath, SettingsPath } from 'twenty-shared/types';
 import {
   assertUnreachable,
@@ -14,6 +15,7 @@ import { Avatar } from 'twenty-ui/primitives/data-display';
 import { useTheme } from 'twenty-ui/theme';
 
 import { CHAT_REFERENCE_PERMISSION_FLAG_BY_KIND } from '@/ai-chat/message-content/constants/ChatReferencePermissionFlagByKind';
+import { useOpenSettingsPage } from '@/ai-chat/message-content/hooks/useOpenSettingsPage';
 import { useIsAiChatArtifactSurface } from '@/ai-chat/hooks/useIsAiChatArtifactSurface';
 import { ObjectMetadataIcon } from '@/object-metadata/components/ObjectMetadataIcon';
 import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objectMetadataItemFamilySelector';
@@ -49,6 +51,8 @@ export const useChatReferenceTarget = (
   const isAiChatArtifactSurface = useIsAiChatArtifactSurface();
   const { openRecordInSidePanel } = useOpenRecordInSidePanel();
   const { openRoutedPageInSidePanel } = useOpenRoutedPageInSidePanel();
+  const navigate = useNavigate();
+  const { openSettingsPage } = useOpenSettingsPage();
   const permissionFlagMap = useAtomStateValue(permissionFlagMapSelector);
   const requiredPermissionFlag =
     CHAT_REFERENCE_PERMISSION_FLAG_BY_KIND[reference.kind];
@@ -126,28 +130,20 @@ export const useChatReferenceTarget = (
           ),
         };
       }
-      case 'object':
+      case 'object': {
+        const ObjectIcon = getIcon(
+          objectMetadataItem?.icon ?? PROPOSED_OBJECT_METADATA_ICON,
+        );
+
         return {
           path: isDefined(objectMetadataItem)
             ? getSettingsPath(SettingsPath.ObjectDetail, {
                 objectNamePlural: objectMetadataItem.namePlural,
               })
             : undefined,
-          leftComponent: (
-            <ObjectMetadataIcon
-              objectMetadataItem={
-                objectMetadataItem ?? {
-                  icon: PROPOSED_OBJECT_METADATA_ICON,
-                  nameSingular: reference.objectNameSingular,
-                  color: null,
-                  isSystem: false,
-                }
-              }
-              size={iconSize}
-              stroke={iconStroke}
-            />
-          ),
+          leftComponent: <ObjectIcon size={iconSize} stroke={iconStroke} />,
         };
+      }
       case 'field': {
         const fieldMetadataItem = objectMetadataItem?.fields.find(
           (field) => field.name === reference.fieldName,
@@ -216,18 +212,33 @@ export const useChatReferenceTarget = (
     }
   };
 
-  const getOpenArtifact = (path: string): (() => void) | undefined => {
+  const getReferenceClickHandler = (path: string): (() => void) | undefined => {
     switch (reference.kind) {
-      case 'record':
-        return () =>
-          openRecordInSidePanel({
-            recordId: reference.recordId,
-            objectNameSingular: reference.objectNameSingular,
-          });
+      case 'object':
+      case 'field':
+      case 'role':
       case 'app':
-        return undefined;
+      case 'skill':
+        return () => openSettingsPage(path);
+      case 'record':
+        return isAiChatArtifactSurface
+          ? () =>
+              openRecordInSidePanel({
+                recordId: reference.recordId,
+                objectNameSingular: reference.objectNameSingular,
+              })
+          : undefined;
+      case 'records':
+      case 'view':
+        return isAiChatArtifactSurface
+          ? () => {
+              if (!isDefined(openRoutedPageInSidePanel({ path }))) {
+                navigate(path);
+              }
+            }
+          : undefined;
       default:
-        return () => openRoutedPageInSidePanel({ path });
+        return assertUnreachable(reference);
     }
   };
 
@@ -242,9 +253,6 @@ export const useChatReferenceTarget = (
   return {
     ...destination,
     to,
-    onClick:
-      isAiChatArtifactSurface && isNonEmptyString(to)
-        ? getOpenArtifact(to)
-        : undefined,
+    onClick: isNonEmptyString(to) ? getReferenceClickHandler(to) : undefined,
   };
 };
