@@ -42,6 +42,7 @@ import { createCompleteWorkspaceSetupTool } from 'src/engine/metadata-modules/ai
 import { type AgentChatSender } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-sender.type';
 import { type AgentChatAuthorizedConversation } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-authorized-conversation.type';
 import { type UploadedFileReference } from 'src/engine/metadata-modules/ai/ai-chat/types/uploaded-file-reference.type';
+import { AiChatWorkspaceSchemaService } from 'src/engine/metadata-modules/ai/ai-chat/services/ai-chat-workspace-schema.service';
 import { buildFullSystemPrompt } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-full-system-prompt.util';
 import { buildWorkspaceSetupChatThreadId } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-workspace-setup-chat-thread-id.util';
 import { collectReferencedSkillIds } from 'src/engine/metadata-modules/ai/ai-chat/utils/collect-referenced-skill-ids.util';
@@ -123,6 +124,7 @@ export class ChatExecutionService {
     private readonly agentChatMessageReactionService: AgentChatMessageReactionService,
     private readonly featureFlagService: FeatureFlagService,
     private readonly agentTurnService: AgentTurnService,
+    private readonly aiChatWorkspaceSchemaService: AiChatWorkspaceSchemaService,
   ) {}
 
   async streamChat({
@@ -246,7 +248,14 @@ export class ChatExecutionService {
           onCompaction();
         }
 
-        const skillContext = await executionProfile.loadSkillContext();
+        const [skillContext, workspaceSchema] = await Promise.all([
+          executionProfile.loadSkillContext(),
+          this.aiChatWorkspaceSchemaService.findQueryableObjects({
+            workspaceId: workspace.id,
+            authContext,
+            toolCatalog: toolset.toolCatalog,
+          }),
+        ]);
         const { sharedSystemPrompt, conversationSystemPrompt } =
           buildFullSystemPrompt({
             assistantDisplayName: executionProfile.assistantDisplayName,
@@ -261,6 +270,7 @@ export class ChatExecutionService {
               : undefined,
             workspaceInstructions:
               workspace.aiAdditionalInstructions ?? undefined,
+            workspaceSchema,
             userContext,
             userWorkspaceId,
             workspaceId: workspace.id,
