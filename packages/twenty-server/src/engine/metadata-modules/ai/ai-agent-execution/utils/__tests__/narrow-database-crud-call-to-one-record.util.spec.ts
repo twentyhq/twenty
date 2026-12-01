@@ -1,6 +1,7 @@
 import { narrowDatabaseCrudCallToOneRecord } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/narrow-database-crud-call-to-one-record.util';
 
 const RECORD_ID = '20202020-0000-4000-8000-000000000001';
+const OTHER_RECORD_ID = '20202020-0000-4000-8000-000000000002';
 
 describe('narrowDatabaseCrudCallToOneRecord', () => {
   it('should turn a one-record create into create_one', () => {
@@ -31,7 +32,7 @@ describe('narrowDatabaseCrudCallToOneRecord', () => {
     },
     {
       operation: 'delete_many' as const,
-      args: { filter: { id: { in: [RECORD_ID, RECORD_ID] } } },
+      args: { filter: { id: { in: [RECORD_ID, OTHER_RECORD_ID] } } },
     },
     {
       operation: 'delete_many' as const,
