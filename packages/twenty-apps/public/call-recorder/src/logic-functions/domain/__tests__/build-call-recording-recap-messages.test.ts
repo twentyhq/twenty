@@ -12,9 +12,11 @@ const SEND_PRICING: FollowUpProposal = {
 const buildRecap = ({
   summaryMarkdown,
   followUpProposals,
+  isFollowUpToolEnabled = () => true,
 }: {
   summaryMarkdown: string;
   followUpProposals: FollowUpProposal[];
+  isFollowUpToolEnabled?: (toolName: string) => boolean;
 }) => {
   const [, recapMessage] = buildCallRecordingRecapMessages({
     callRecordingId: 'call-recording-1',
@@ -27,6 +29,7 @@ const buildRecap = ({
     },
     summaryMarkdown,
     followUpProposals,
+    isFollowUpToolEnabled,
   });
 
   return recapMessage;
@@ -65,6 +68,34 @@ describe('buildCallRecordingRecapMessages', () => {
         followUpProposals: [],
       })?.toolCalls,
     ).toEqual([expect.objectContaining({ toolName: 'ask_question' })]);
+  });
+
+  it('offers only the kinds of follow-up the member left on', () => {
+    expect(
+      buildRecap({
+        summaryMarkdown:
+          '## Gist\nGood call.\n\n## Action Items\n- Send the pricing',
+        followUpProposals: [],
+        isFollowUpToolEnabled: (toolName) => toolName !== 'create_one_task',
+      })?.toolCalls,
+    ).toEqual([
+      expect.objectContaining({
+        input: expect.objectContaining({
+          options: [{ label: 'Draft a follow-up email' }],
+        }),
+      }),
+    ]);
+  });
+
+  it('asks nothing when the member turned every kind of follow-up off', () => {
+    expect(
+      buildRecap({
+        summaryMarkdown:
+          '## Gist\nGood call.\n\n## Action Items\n- Send the pricing',
+        followUpProposals: [],
+        isFollowUpToolEnabled: () => false,
+      }),
+    ).toEqual(expect.not.objectContaining({ toolCalls: expect.anything() }));
   });
 
   it('sends the actions alone when the summary has no gist and no action items', () => {

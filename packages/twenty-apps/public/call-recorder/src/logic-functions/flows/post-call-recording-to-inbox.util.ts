@@ -244,6 +244,11 @@ export const postCallRecordingToInbox = async ({
           workspaceMemberId,
           memberVariables: getMemberVariables(workspaceMemberId),
         }),
+        isFollowUpToolEnabled: (toolName) =>
+          isFollowUpToolEnabledForMember({
+            toolName,
+            memberVariables: getMemberVariables(workspaceMemberId),
+          }),
       }),
   });
   const failedSends = [

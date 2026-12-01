@@ -1,6 +1,8 @@
 import { isNonEmptyArray } from '@sniptt/guards';
 import { isDefined } from 'twenty-sdk/utils';
 
+import { CREATE_ONE_TASK_TOOL_NAME } from 'src/constants/create-one-task-tool-name';
+import { SEND_EMAIL_TOOL_NAME } from 'src/constants/send-email-tool-name';
 import { SHOW_CALL_RECORDING_MEETING_CARD_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { INBOX_MESSAGE_TOOL_CALLS_MAX_COUNT } from 'src/logic-functions/constants/inbox-message-tool-calls-max-count';
 import { extractCallRecordingSummaryActionItems } from 'src/logic-functions/domain/extract-call-recording-summary-action-items.util';
@@ -15,16 +17,30 @@ type InboxToolCall = NonNullable<InboxMessage['toolCalls']>[number];
 
 const FOLLOW_UPS_TEXT = 'Here are the follow-ups from the call.';
 
-const FOLLOW_UP_QUESTION: InboxToolCall = {
-  toolName: 'ask_question',
-  input: {
-    header: 'Follow-up',
-    question: 'Do you want a hand with the follow-up?',
-    options: [
-      { label: 'Create the follow-up tasks' },
-      { label: 'Draft a follow-up email' },
-    ],
-  },
+const FOLLOW_UP_QUESTION_OPTIONS = [
+  { toolName: CREATE_ONE_TASK_TOOL_NAME, label: 'Create the follow-up tasks' },
+  { toolName: SEND_EMAIL_TOOL_NAME, label: 'Draft a follow-up email' },
+];
+
+const buildFollowUpQuestions = (
+  isFollowUpToolEnabled: (toolName: string) => boolean,
+): InboxToolCall[] => {
+  const options = FOLLOW_UP_QUESTION_OPTIONS.filter(({ toolName }) =>
+    isFollowUpToolEnabled(toolName),
+  ).map(({ label }) => ({ label }));
+
+  return isNonEmptyArray(options)
+    ? [
+        {
+          toolName: 'ask_question',
+          input: {
+            header: 'Follow-up',
+            question: 'Do you want a hand with the follow-up?',
+            options,
+          },
+        },
+      ]
+    : [];
 };
 
 const buildProposalToolCalls = (
@@ -38,15 +54,17 @@ const buildProposalToolCalls = (
 const buildRecapToolCalls = ({
   followUpProposals,
   hasActionItems,
+  isFollowUpToolEnabled,
 }: {
   followUpProposals: FollowUpProposal[];
   hasActionItems: boolean;
+  isFollowUpToolEnabled: (toolName: string) => boolean;
 }): InboxToolCall[] => {
   if (isNonEmptyArray(followUpProposals)) {
     return buildProposalToolCalls(followUpProposals);
   }
 
-  return hasActionItems ? [FOLLOW_UP_QUESTION] : [];
+  return hasActionItems ? buildFollowUpQuestions(isFollowUpToolEnabled) : [];
 };
 
 export const buildCallRecordingRecapMessages = ({
@@ -55,6 +73,7 @@ export const buildCallRecordingRecapMessages = ({
   calendarEvent,
   summaryMarkdown,
   followUpProposals,
+  isFollowUpToolEnabled,
 }: {
   callRecordingId: string;
   workspaceMemberId: string;
@@ -64,6 +83,7 @@ export const buildCallRecordingRecapMessages = ({
   >;
   summaryMarkdown: string;
   followUpProposals: FollowUpProposal[];
+  isFollowUpToolEnabled: (toolName: string) => boolean;
 }): InboxMessage[] => {
   const threadKey = `call-recording-recap-${callRecordingId}-${workspaceMemberId}`;
   const title = calendarEvent.title ?? 'Call recap';
@@ -105,6 +125,7 @@ export const buildCallRecordingRecapMessages = ({
       INBOX_MESSAGE_TOOL_CALLS_MAX_COUNT,
     ),
     hasActionItems: isDefined(actionItems),
+    isFollowUpToolEnabled,
   });
 
   if (!isNonEmptyArray(notes) && !isNonEmptyArray(recapToolCalls)) {
