@@ -66,6 +66,7 @@ export { REACT_TO_MESSAGE_TOOL_NAME } from './constants/react-to-message-tool-na
 export { REQUEST_FORM_TOOL_NAME } from './constants/request-form-tool-name.const';
 export { SEARCH_RECORDS_TOOL_NAME } from './constants/search-records-tool-name.const';
 export { ToolCategory } from './constants/tool-category.const';
+export { TRUNCATED_CHAT_REFERENCE_REGEX } from './constants/truncated-chat-reference-regex.const';
 export { agentRunSummarySchema } from './schemas/agent-run-summary-schema';
 export { agentTriggerPromptDetailsSchema } from './schemas/agent-trigger-prompt-details-schema';
 export { agentTriggerRecordValuesSchema } from './schemas/agent-trigger-record-values-schema';

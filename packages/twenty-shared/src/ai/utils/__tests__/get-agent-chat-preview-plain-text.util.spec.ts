@@ -45,4 +45,28 @@ describe('getAgentChatPreviewPlainText', () => {
       }),
     ).toBe('Search for [[ in the contract');
   });
+
+  it('cuts long markdown before parsing it', () => {
+    expect(
+      getAgentChatPreviewPlainText({
+        markdown: '>'.repeat(5_000),
+        assistantDisplayName: 'Scout',
+      }),
+    ).toBe('');
+    expect(
+      getAgentChatPreviewPlainText({
+        markdown: '_a'.repeat(25_000),
+        assistantDisplayName: 'Scout',
+      }).length,
+    ).toBeLessThanOrEqual(1_000);
+  });
+
+  it('drops a mention the cut splits', () => {
+    expect(
+      getAgentChatPreviewPlainText({
+        markdown: `${'a'.repeat(990)} [[record:company:20202020-a305-41e7-8c72-ba44072a4c58:Acme]]`,
+        assistantDisplayName: 'Scout',
+      }),
+    ).toBe('a'.repeat(990));
+  });
 });
