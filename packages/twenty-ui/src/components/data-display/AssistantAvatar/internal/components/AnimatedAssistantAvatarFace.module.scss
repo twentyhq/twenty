@@ -27,13 +27,13 @@ $love-duration: 1660ms;
 }
 
 .leftEye {
-  clip-path: inset(0 50% 0 0);
+  clip-path: inset(0 calc(100% - var(--pose-midline, 50%)) 0 0);
   transform-origin: 37.5% 50%;
 }
 
 .rightEye,
 .wink {
-  clip-path: inset(0 0 0 50%);
+  clip-path: inset(0 0 0 var(--pose-midline, 50%));
   transform-origin: 62.5% 50%;
 }
 

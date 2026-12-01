@@ -15,6 +15,7 @@ import {
   ASSISTANT_AVATAR_FACE_ASSET_BY_FACE,
   SMALL_ASSISTANT_AVATAR_FACE_ASSET_BY_FACE,
 } from './internal/constants/assistantAvatarFaceAssetByFace.constant';
+import { useAssistantAvatarPoseImage } from './internal/useAssistantAvatarPoseImage';
 import { useAssistantAvatarPointerTracking } from './internal/useAssistantAvatarPointerTracking';
 import { type AssistantAvatarProps } from './types/AssistantAvatarProps';
 
@@ -56,6 +57,7 @@ export const AssistantAvatar = ({
   // Keep the loaded layers through the return to rest, even on a quick re-entry.
   const hasTurnFrames =
     (activity !== undefined && hasBeenActive) || followsPointer;
+  const poseImage = useAssistantAvatarPoseImage(shape, Boolean(hasTurnFrames));
   const isDark = useThemeColorScheme() === 'dark';
   const hasAccessibleName =
     isNonEmptyString(ariaLabel) || isNonEmptyString(ariaLabelledBy);
@@ -72,10 +74,9 @@ export const AssistantAvatar = ({
       themeCssVariables.color[`${color}${isDark ? 5 : 4}`],
     '--assistant-avatar-shade-color':
       themeCssVariables.color[`${color}${isDark ? 3 : 8}`],
-    '--assistant-avatar-body-image': `url("${body.front}")`,
-    ...((activity || followsPointer) && {
-      '--assistant-avatar-turn-image': `url("${body.turn}")`,
-      '--assistant-avatar-eye-depth': body.eyeDepth,
+    '--assistant-avatar-body-image': `url("${body}")`,
+    ...(poseImage && {
+      '--assistant-avatar-turn-image': `url("${poseImage}")`,
     }),
     '--assistant-avatar-face-color':
       themeCssVariables.color[`${color}${faceShade}`],
@@ -89,7 +90,7 @@ export const AssistantAvatar = ({
       // oxlint-disable-next-line react/jsx-props-no-spreading
       {...props}
       ref={mergedRef}
-      className={clsx(styles.root, hasTurnFrames && styles.turns, className)}
+      className={clsx(styles.root, poseImage && styles.turns, className)}
       style={avatarStyle}
       data-shape={shape}
       data-color={color}
@@ -104,7 +105,11 @@ export const AssistantAvatar = ({
       aria-hidden={ariaHidden ?? (hasAccessibleName ? undefined : true)}
     >
       <span aria-hidden="true" className={styles.body} />
-      <AssistantAvatarLayer image={faceAssets[face]} className={styles.face} />
+      <AssistantAvatarLayer
+        image={faceAssets[face]}
+        pose={face}
+        className={styles.face}
+      />
       {activity && hasBeenActive && (
         <AssistantAvatarActivityFace faceAssets={faceAssets} />
       )}

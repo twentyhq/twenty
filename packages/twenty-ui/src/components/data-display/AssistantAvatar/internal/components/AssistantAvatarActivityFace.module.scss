@@ -36,19 +36,20 @@
   }
 
   .idle {
+    transform-origin: center var(--pose-blink-origin, 50%);
     animation: changeExpression 2s ease-in-out -100ms infinite paused;
   }
 
   .working .eyes {
     animation: pulse 1.1s ease-in-out infinite paused;
-    clip-path: inset(0 50% 0 0);
-    transform-origin: 37.5% 50%;
+    clip-path: var(--pose-eye-clip, inset(0 50% 0 0));
+    transform-origin: 37.5% var(--pose-pulse-origin, 50%);
   }
 
   .working .eyes + .eyes {
     animation-delay: -550ms;
-    clip-path: inset(0 0 0 50%);
-    transform-origin: 62.5% 50%;
+    clip-path: var(--pose-eye-clip, inset(0 0 0 50%));
+    transform-origin: 62.5% var(--pose-pulse-origin, 50%);
   }
 
   [data-activity='idle'] .idle,

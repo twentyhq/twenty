@@ -79,14 +79,7 @@
     opacity: 0;
   }
 
-  @supports (mask-position: calc(round(nearest, 1.2, 1) * 10%) center) {
-    .root:where([data-activity]) .body,
-    .turns .body {
-      // The middle frame is the front view. Hover never needs to swap body assets.
-      mask-image: var(--assistant-avatar-turn-image);
-      mask-size: 1100% 100%;
-    }
-
+  @supports (mask-position: calc(round(nearest, 1deg / 9deg, 1) * 10%) center) {
     .turns {
       // Keep the head on one timeline as expressions and tool labels change.
       animation:
@@ -160,22 +153,37 @@
         --assistant-avatar-pointer-weight: 1;
       }
 
+      // The sheet starts with five full-height body rows, then cropped eye rows.
+      --pose-image: var(--assistant-avatar-turn-image);
+      --pose-row: calc(2 + round(nearest, var(--pitch) / 9deg, 1));
+      --pose-x: calc(50% + round(nearest, var(--turn), 1) * 10%);
+      --pose-body-y: calc(var(--pose-row) * 64 / 2256 * 100%);
+      --pose-eye-inset: 18.75%;
+      --pose-eye-size: 1100% 5800%;
+      --pose-eye-clip: none;
+      --pose-midline: calc(50% + sin(calc(var(--turn) * 6deg)) * 36%);
+      --pose-blink-origin: calc(50% - sin(var(--pitch)) * 32%);
+      --pose-pulse-origin: calc(50% - sin(var(--pitch)) * 51.2%);
+
+      &[data-size='14'],
+      &[data-size='16'] {
+        --assistant-avatar-surprised-row: 30;
+        --assistant-avatar-love-row: 35;
+      }
+
+      &[data-eyes-lead] {
+        mask: var(--pose-image) var(--pose-x) var(--pose-body-y) / 1100% 3625%
+          no-repeat;
+      }
+
       .body {
-        transform: rotateX(var(--pitch));
-        mask-position: calc(50% + round(nearest, var(--turn), 1) * 10%) center;
+        mask-image: var(--pose-image);
+        mask-position: var(--pose-x) var(--pose-body-y);
+        mask-size: 1100% 3625%;
       }
 
       > :not(.body) {
-        --yaw: calc(var(--turn) * 6deg);
-        translate: calc(
-            sin(var(--yaw)) * var(--assistant-avatar-eye-depth) +
-              var(--eye-lead-x, 0%)
-          )
-          calc(
-            -1 * sin(var(--pitch)) * cos(var(--yaw)) *
-              var(--assistant-avatar-eye-depth) + var(--eye-lead-y, 0%)
-          );
-        scale: cos(var(--yaw)) cos(var(--pitch));
+        translate: var(--eye-lead-x, 0%) var(--eye-lead-y, 0%);
       }
     }
   }

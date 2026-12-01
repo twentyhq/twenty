@@ -24,16 +24,19 @@ export const AssistantAvatarActivityFace = ({
         }
       >
         <AssistantAvatarLayer
+          pose={idleFace}
           image={faceAssets[idleFace]}
           className={styles.eyes}
         />
       </span>
       <span className={styles.working}>
         <AssistantAvatarLayer
+          pose="left"
           image={faceAssets.default}
           className={styles.eyes}
         />
         <AssistantAvatarLayer
+          pose="right"
           image={faceAssets.default}
           className={styles.eyes}
         />

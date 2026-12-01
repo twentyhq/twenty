@@ -15,20 +15,27 @@ export const AnimatedAssistantAvatarFace = ({
   face,
   faceAssets,
 }: AnimatedAssistantAvatarFaceProps) => {
-  const eyeAsset = faceAssets[face === 'wink' ? 'default' : face];
+  const eyeFace = face === 'wink' ? 'default' : face;
+  const eyeAsset = faceAssets[eyeFace];
 
   return (
     <span aria-hidden="true" className={styles.root} data-face={face}>
       <AssistantAvatarLayer
         image={eyeAsset}
+        pose={eyeFace}
         className={clsx(styles.eye, styles.leftEye)}
       />
       <AssistantAvatarLayer
         image={eyeAsset}
+        pose={eyeFace}
         className={clsx(styles.eye, styles.rightEye)}
       />
       {face === 'wink' && (
-        <AssistantAvatarLayer image={faceAssets.wink} className={styles.wink} />
+        <AssistantAvatarLayer
+          image={faceAssets.wink}
+          pose="wink"
+          className={styles.wink}
+        />
       )}
       {face === 'sleepy' && (
         <span
