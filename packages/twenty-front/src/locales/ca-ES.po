@@ -1438,7 +1438,7 @@ msgstr "{storedToolName} (no disponible per a tu)"
 #. js-lingui-id: NE1omc
 #: src/modules/navigation/components/MainNavigationDrawerMoreTabsMenuItem.tsx
 msgid "{tabLabel} tab actions"
-msgstr ""
+msgstr "Accions de la pestanya {tabLabel}"
 
 #. js-lingui-id: VfeUjs
 #: src/modules/navigation-menu-item/display/hooks/useGetNavigationMenuTabAttentionLabel.ts
@@ -3865,7 +3865,7 @@ msgstr "Voleu permetre l'accés als mitjans per a {applicationName}?"
 #. js-lingui-id: 42cV18
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Allow metadata access"
-msgstr ""
+msgstr "Permet l'accés a les metadades"
 
 #. js-lingui-id: pf6MGm
 #: src/modules/settings/security/components/SettingsSecurityAuthBypassOptionsList.tsx
@@ -3900,7 +3900,7 @@ msgstr "Permet que aquest navegador mostri els missatges nous de la safata d'ent
 #. js-lingui-id: WlVkUG
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Allow this preview to read workspace metadata, such as field names and options? The component can send that data to external services."
-msgstr ""
+msgstr "Permetre que aquesta previsualització llegeixi les metadades de l'espai de treball, com ara els noms dels camps i les opcions? El component pot enviar aquestes dades a serveis externs."
 
 #. js-lingui-id: JBjv4v
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
@@ -3954,7 +3954,7 @@ msgstr "Ja és en aquesta secció"
 #. js-lingui-id: HAcLtF
 #: src/pages/settings/developers/components/SettingsDevelopersLogsSection.tsx
 msgid "Also available anywhere in the app from the command menu ({commandMenuShortcut}) or with {logConsoleShortcut}."
-msgstr ""
+msgstr "També disponible des de qualsevol lloc de l'aplicació, des del menú d'ordres ({commandMenuShortcut}) o amb {logConsoleShortcut}."
 
 #. js-lingui-id: u/DP73
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -10736,7 +10736,7 @@ msgstr "Rebutja"
 #. js-lingui-id: 54JiGG
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Deny access"
-msgstr ""
+msgstr "Denega l'accés"
 
 #. js-lingui-id: Ssdrw4
 #: src/modules/settings/ai/components/SettingsAiModelsTable.tsx
@@ -14873,7 +14873,7 @@ msgstr "Segueix-nos a X"
 #. js-lingui-id: 2LsdFn
 #: src/pages/settings/developers/components/SettingsDevelopersLogsSection.tsx
 msgid "Follow what happens in your workspace: record changes, app logs, webhook calls, security events and usage."
-msgstr ""
+msgstr "Feu un seguiment del que passa al vostre espai de treball: canvis de registres, registres de l'aplicació, crides de webhook, esdeveniments de seguretat i ús."
 
 #. js-lingui-id: q3il6U
 #: src/modules/advanced-text-editor/utils/getAdvancedTextEditorTypographySettings.ts
@@ -18562,7 +18562,7 @@ msgstr "Llistats"
 #. js-lingui-id: A/ArJw
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Live metadata access was not granted for this preview."
-msgstr ""
+msgstr "No s'ha concedit accés a les metadades en temps real per a aquesta previsualització."
 
 #. js-lingui-id: C5bVie
 #: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
@@ -18804,7 +18804,7 @@ msgstr "Registra una nova oportunitat (empresa, import, etapa, tancament previst
 #. js-lingui-id: qLzdcJ
 #: src/pages/settings/developers/components/SettingsDevelopersLogsSection.tsx
 msgid "Log console"
-msgstr ""
+msgstr "Consola de registres"
 
 #. js-lingui-id: FgAxTj
 #: src/modules/auth/sign-in-up/components/WorkspaceSelectionFooter.tsx
@@ -20021,7 +20021,7 @@ msgstr "Més reaccions"
 #. js-lingui-id: IG1VEv
 #: src/modules/navigation/components/MainNavigationDrawerMoreTabsButton.tsx
 msgid "More tabs"
-msgstr ""
+msgstr "Més pestanyes"
 
 #. js-lingui-id: 7D4pqg
 #: src/modules/settings/data-model/constants/SettingsNonCompositeFieldTypeConfigs.ts
@@ -22725,7 +22725,7 @@ msgstr "Només els membres que poden gestionar aplicacions poden concedir accés
 #. js-lingui-id: PnIXht
 #: src/modules/ai-chat/tool-calls/utils/fetchFrontComponentPreviewMetadataQueryOrThrow.ts
 msgid "Only Metadata API queries are available in previews."
-msgstr ""
+msgstr "Només hi ha consultes de l'API de metadades disponibles a les previsualitzacions."
 
 #. js-lingui-id: G+ijJ2
 #: src/utils/cron-to-human/descriptors/getDayOfWeekDescription.ts

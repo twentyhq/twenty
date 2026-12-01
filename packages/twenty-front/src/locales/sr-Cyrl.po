@@ -1438,7 +1438,7 @@ msgstr "{storedToolName} (није вам доступно)"
 #. js-lingui-id: NE1omc
 #: src/modules/navigation/components/MainNavigationDrawerMoreTabsMenuItem.tsx
 msgid "{tabLabel} tab actions"
-msgstr ""
+msgstr "Радње на картици {tabLabel}"
 
 #. js-lingui-id: VfeUjs
 #: src/modules/navigation-menu-item/display/hooks/useGetNavigationMenuTabAttentionLabel.ts
@@ -3865,7 +3865,7 @@ msgstr "Дозволити приступ медијима за {applicationName
 #. js-lingui-id: 42cV18
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Allow metadata access"
-msgstr ""
+msgstr "Дозволи приступ метаподацима"
 
 #. js-lingui-id: pf6MGm
 #: src/modules/settings/security/components/SettingsSecurityAuthBypassOptionsList.tsx
@@ -3900,7 +3900,7 @@ msgstr "Дозволите овом прегледачу да приказује
 #. js-lingui-id: WlVkUG
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Allow this preview to read workspace metadata, such as field names and options? The component can send that data to external services."
-msgstr ""
+msgstr "Дозволити овом прегледу да чита метаподатке радног простора, као што су називи поља и опције? Компонента може да пошаље те податке спољним услугама."
 
 #. js-lingui-id: JBjv4v
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
@@ -3954,7 +3954,7 @@ msgstr "Већ је у овом одељку"
 #. js-lingui-id: HAcLtF
 #: src/pages/settings/developers/components/SettingsDevelopersLogsSection.tsx
 msgid "Also available anywhere in the app from the command menu ({commandMenuShortcut}) or with {logConsoleShortcut}."
-msgstr ""
+msgstr "Такође је доступно било где у апликацији из менија команди ({commandMenuShortcut}) или помоћу {logConsoleShortcut}."
 
 #. js-lingui-id: u/DP73
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -10736,7 +10736,7 @@ msgstr "Одбиј"
 #. js-lingui-id: 54JiGG
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Deny access"
-msgstr ""
+msgstr "Одбиј приступ"
 
 #. js-lingui-id: Ssdrw4
 #: src/modules/settings/ai/components/SettingsAiModelsTable.tsx
@@ -14873,7 +14873,7 @@ msgstr "Запратите нас на X"
 #. js-lingui-id: 2LsdFn
 #: src/pages/settings/developers/components/SettingsDevelopersLogsSection.tsx
 msgid "Follow what happens in your workspace: record changes, app logs, webhook calls, security events and usage."
-msgstr ""
+msgstr "Пратите шта се дешава у вашем радном простору: промене записа, евиденције апликације, webhook позиве, безбедносне догађаје и коришћење."
 
 #. js-lingui-id: q3il6U
 #: src/modules/advanced-text-editor/utils/getAdvancedTextEditorTypographySettings.ts
@@ -18562,7 +18562,7 @@ msgstr "Огласи"
 #. js-lingui-id: A/ArJw
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Live metadata access was not granted for this preview."
-msgstr ""
+msgstr "Приступ метаподацима уживо није одобрен за овај преглед."
 
 #. js-lingui-id: C5bVie
 #: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
@@ -18804,7 +18804,7 @@ msgstr "Евидентирајте нови договор (компанија, 
 #. js-lingui-id: qLzdcJ
 #: src/pages/settings/developers/components/SettingsDevelopersLogsSection.tsx
 msgid "Log console"
-msgstr ""
+msgstr "Конзола евиденције"
 
 #. js-lingui-id: FgAxTj
 #: src/modules/auth/sign-in-up/components/WorkspaceSelectionFooter.tsx
@@ -20021,7 +20021,7 @@ msgstr "Још реакција"
 #. js-lingui-id: IG1VEv
 #: src/modules/navigation/components/MainNavigationDrawerMoreTabsButton.tsx
 msgid "More tabs"
-msgstr ""
+msgstr "Још картица"
 
 #. js-lingui-id: 7D4pqg
 #: src/modules/settings/data-model/constants/SettingsNonCompositeFieldTypeConfigs.ts
@@ -22725,7 +22725,7 @@ msgstr "Само чланови који могу да управљају апл
 #. js-lingui-id: PnIXht
 #: src/modules/ai-chat/tool-calls/utils/fetchFrontComponentPreviewMetadataQueryOrThrow.ts
 msgid "Only Metadata API queries are available in previews."
-msgstr ""
+msgstr "У прегледима су доступни само Metadata API упити."
 
 #. js-lingui-id: G+ijJ2
 #: src/utils/cron-to-human/descriptors/getDayOfWeekDescription.ts

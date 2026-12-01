@@ -1438,7 +1438,7 @@ msgstr "{storedToolName} (δεν είναι διαθέσιμο σε εσάς)"
 #. js-lingui-id: NE1omc
 #: src/modules/navigation/components/MainNavigationDrawerMoreTabsMenuItem.tsx
 msgid "{tabLabel} tab actions"
-msgstr ""
+msgstr "Ενέργειες καρτέλας {tabLabel}"
 
 #. js-lingui-id: VfeUjs
 #: src/modules/navigation-menu-item/display/hooks/useGetNavigationMenuTabAttentionLabel.ts
@@ -3865,7 +3865,7 @@ msgstr "Να επιτρέπεται η πρόσβαση σε πολυμέσα γ
 #. js-lingui-id: 42cV18
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Allow metadata access"
-msgstr ""
+msgstr "Να επιτρέπεται η πρόσβαση σε μεταδεδομένα"
 
 #. js-lingui-id: pf6MGm
 #: src/modules/settings/security/components/SettingsSecurityAuthBypassOptionsList.tsx
@@ -3900,7 +3900,7 @@ msgstr "Να επιτρέπεται σε αυτό το πρόγραμμα περ
 #. js-lingui-id: WlVkUG
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Allow this preview to read workspace metadata, such as field names and options? The component can send that data to external services."
-msgstr ""
+msgstr "Να επιτρέπεται σε αυτή την προεπισκόπηση να διαβάζει μεταδεδομένα χώρου εργασίας, όπως ονόματα πεδίων και επιλογές; Το στοιχείο μπορεί να στείλει αυτά τα δεδομένα σε εξωτερικές υπηρεσίες."
 
 #. js-lingui-id: JBjv4v
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
@@ -3954,7 +3954,7 @@ msgstr "Ήδη σε αυτή την ενότητα"
 #. js-lingui-id: HAcLtF
 #: src/pages/settings/developers/components/SettingsDevelopersLogsSection.tsx
 msgid "Also available anywhere in the app from the command menu ({commandMenuShortcut}) or with {logConsoleShortcut}."
-msgstr ""
+msgstr "Διαθέσιμο επίσης οπουδήποτε στην εφαρμογή από το μενού εντολών ({commandMenuShortcut}) ή με το {logConsoleShortcut}."
 
 #. js-lingui-id: u/DP73
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -10736,7 +10736,7 @@ msgstr "Απόρριψη"
 #. js-lingui-id: 54JiGG
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Deny access"
-msgstr ""
+msgstr "Άρνηση πρόσβασης"
 
 #. js-lingui-id: Ssdrw4
 #: src/modules/settings/ai/components/SettingsAiModelsTable.tsx
@@ -14873,7 +14873,7 @@ msgstr "Ακολουθήστε μας στο X"
 #. js-lingui-id: 2LsdFn
 #: src/pages/settings/developers/components/SettingsDevelopersLogsSection.tsx
 msgid "Follow what happens in your workspace: record changes, app logs, webhook calls, security events and usage."
-msgstr ""
+msgstr "Παρακολουθήστε τι συμβαίνει στον χώρο εργασίας σας: αλλαγές εγγραφών, αρχεία καταγραφής εφαρμογής, κλήσεις webhook, συμβάντα ασφαλείας και χρήση."
 
 #. js-lingui-id: q3il6U
 #: src/modules/advanced-text-editor/utils/getAdvancedTextEditorTypographySettings.ts
@@ -18562,7 +18562,7 @@ msgstr "Καταχωρήσεις"
 #. js-lingui-id: A/ArJw
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Live metadata access was not granted for this preview."
-msgstr ""
+msgstr "Δεν παραχωρήθηκε πρόσβαση σε ζωντανά μεταδεδομένα για αυτή την προεπισκόπηση."
 
 #. js-lingui-id: C5bVie
 #: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
@@ -18804,7 +18804,7 @@ msgstr "Καταχωρίστε μια νέα συμφωνία (εταιρεία,
 #. js-lingui-id: qLzdcJ
 #: src/pages/settings/developers/components/SettingsDevelopersLogsSection.tsx
 msgid "Log console"
-msgstr ""
+msgstr "Κονσόλα καταγραφών"
 
 #. js-lingui-id: FgAxTj
 #: src/modules/auth/sign-in-up/components/WorkspaceSelectionFooter.tsx
@@ -20021,7 +20021,7 @@ msgstr "Περισσότερες αντιδράσεις"
 #. js-lingui-id: IG1VEv
 #: src/modules/navigation/components/MainNavigationDrawerMoreTabsButton.tsx
 msgid "More tabs"
-msgstr ""
+msgstr "Περισσότερες καρτέλες"
 
 #. js-lingui-id: 7D4pqg
 #: src/modules/settings/data-model/constants/SettingsNonCompositeFieldTypeConfigs.ts
@@ -22725,7 +22725,7 @@ msgstr "Μόνο μέλη που μπορούν να διαχειρίζοντα�
 #. js-lingui-id: PnIXht
 #: src/modules/ai-chat/tool-calls/utils/fetchFrontComponentPreviewMetadataQueryOrThrow.ts
 msgid "Only Metadata API queries are available in previews."
-msgstr ""
+msgstr "Μόνο ερωτήματα API μεταδεδομένων είναι διαθέσιμα στις προεπισκοπήσεις."
 
 #. js-lingui-id: G+ijJ2
 #: src/utils/cron-to-human/descriptors/getDayOfWeekDescription.ts
