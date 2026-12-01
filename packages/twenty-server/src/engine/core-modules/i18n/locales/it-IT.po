@@ -7580,6 +7580,11 @@ msgstr "Filtro non valido: usa \\\"{joinColumnName}\\\" per filtrare in base a q
 msgid "Invalid formula: {errorMessage}"
 msgstr "Formula non valida: {errorMessage}"
 
+#. js-lingui-id: zd7E0B
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
+msgid "Invalid formula: it could not be compiled together with the formulas it reads"
+msgstr ""
+
 #. js-lingui-id: uJjrgd
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Invalid formula: write it as text"

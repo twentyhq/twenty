@@ -25,7 +25,7 @@ type WorkflowEditActionCodeFieldsProps = {
   functionInput: FunctionInput;
   path?: string[];
   readonly?: boolean;
-  onInputChange?: (value: any, path: string[]) => void | Promise<void>;
+  onInputChange?: (value: unknown, path: string[]) => void | Promise<void>;
   VariablePicker?: VariablePickerComponent;
   fullWidth?: boolean;
   inputSchema?: InputSchema;
