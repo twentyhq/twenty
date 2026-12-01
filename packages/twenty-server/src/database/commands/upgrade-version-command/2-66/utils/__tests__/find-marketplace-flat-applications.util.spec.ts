@@ -19,7 +19,7 @@ const buildFlatApplication = (
   }) as FlatApplication;
 
 describe('findMarketplaceFlatApplications', () => {
-  it('keeps npm, tarball and local apps, and exempts the custom app, twenty-standard, OAuth-only and deleted apps', () => {
+  it('keeps npm, tarball, local and bundled apps, and exempts the custom app, twenty-standard, OAuth-only and deleted apps', () => {
     const flatApplications = [
       buildFlatApplication('npm-application'),
       buildFlatApplication('tarball-application', {
@@ -27,6 +27,9 @@ describe('findMarketplaceFlatApplications', () => {
       }),
       buildFlatApplication('local-application', {
         sourceType: ApplicationRegistrationSourceType.LOCAL,
+      }),
+      buildFlatApplication('bundled-application', {
+        sourceType: ApplicationRegistrationSourceType.BUNDLED,
       }),
       buildFlatApplication(WORKSPACE_CUSTOM_APPLICATION, {
         sourceType: ApplicationRegistrationSourceType.LOCAL,
@@ -55,6 +58,11 @@ describe('findMarketplaceFlatApplications', () => {
         workspaceCustomApplicationUniversalIdentifier:
           WORKSPACE_CUSTOM_APPLICATION,
       }).map(({ universalIdentifier }) => universalIdentifier),
-    ).toEqual(['npm-application', 'tarball-application', 'local-application']);
+    ).toEqual([
+      'npm-application',
+      'tarball-application',
+      'local-application',
+      'bundled-application',
+    ]);
   });
 });
