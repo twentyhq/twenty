@@ -12,11 +12,13 @@ import {
   type KeyboardEvent,
   type PointerEvent,
   useCallback,
+  useId,
   useRef,
   useState,
 } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { IconGripVertical, IconPaint } from 'twenty-ui/icon';
+import { VisuallyHidden } from 'twenty-ui/primitives/accessibility';
 import { Tooltip } from 'twenty-ui/primitives/surfaces';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 
@@ -57,6 +59,10 @@ const StyledPresence = styled.div`
     &[data-exiting] {
       animation-duration: 1ms;
     }
+  }
+
+  @media print {
+    display: none;
   }
 
   @keyframes layout-customization-bar-fade-in {
@@ -157,6 +163,7 @@ export const LayoutCustomizationBarContent = ({
   const dragControls = useDragControls();
   const presenceRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
+  const dragHandleDescriptionId = useId();
   const [viewportSize, setViewportSize] = useState({ width: 0, height: 0 });
   const [barSize, setBarSize] = useState({ width: 0, height: 0 });
 
@@ -275,6 +282,7 @@ export const LayoutCustomizationBarContent = ({
               type="button"
               aria-label={t`Move layout customization bar`}
               aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight Home"
+              aria-describedby={dragHandleDescriptionId}
               onPointerDown={handleDragHandlePointerDown}
               onKeyDown={handleDragHandleKeyDown}
               onDoubleClick={returnHome}
@@ -282,6 +290,9 @@ export const LayoutCustomizationBarContent = ({
               <IconGripVertical size={theme.icon.size.md} />
             </StyledDragHandle>
           </Tooltip>
+          <VisuallyHidden id={dragHandleDescriptionId}>
+            {t`Use the arrow keys to dock it to an edge, or Home to put it back in the corner`}
+          </VisuallyHidden>
           <StyledTitle>
             <IconPaint size={theme.icon.size.md} />
             <StyledTitleText>{title}</StyledTitleText>
