@@ -1,6 +1,5 @@
 import { styled } from '@linaria/react';
 import { type MotionStyle, type MotionValue, motion } from 'framer-motion';
-import { type CSSProperties } from 'react';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { LAYOUT_CUSTOMIZATION_BAR_EDGES } from '@/layout-customization/constants/LayoutCustomizationBarEdges';
@@ -9,7 +8,6 @@ import { LAYOUT_CUSTOMIZATION_BAR_LIQUID_FILTER_ID } from '@/layout-customizatio
 import { useLayoutCustomizationBarCornerRoundness } from '@/layout-customization/hooks/useLayoutCustomizationBarCornerRoundness';
 import { type LayoutCustomizationBarDimensions } from '@/layout-customization/types/LayoutCustomizationBarDimensions';
 import { type LayoutCustomizationBarEdge } from '@/layout-customization/types/LayoutCustomizationBarEdge';
-import { getLayoutCustomizationBarFillets } from '@/layout-customization/utils/getLayoutCustomizationBarFillets';
 
 const StyledLiquidFilterDefinitions = styled.svg`
   height: 0;
@@ -53,6 +51,10 @@ const StyledShape = styled(motion.div)`
   --layout-customization-bar-radius: calc(
     ${themeCssVariables.border.radius.md} + ${themeCssVariables.spacing['1.5']}
   );
+  --layout-customization-fillet: ${themeCssVariables.spacing['1.5']};
+  --layout-customization-fillet-outside: calc(
+    -1 * var(--layout-customization-fillet)
+  );
 
   background: ${themeCssVariables.color.blue};
   border-bottom-left-radius: calc(
@@ -74,19 +76,75 @@ const StyledShape = styled(motion.div)`
   left: var(--layout-customization-gutter);
   position: absolute;
   top: var(--layout-customization-gutter);
-`;
 
-const StyledFillet = styled.div`
-  --layout-customization-fillet: ${themeCssVariables.spacing['1.5']};
+  &[data-docked-edges]::before,
+  &[data-docked-edges]::after {
+    background: radial-gradient(
+      circle at var(--layout-customization-fillet-center),
+      transparent calc(var(--layout-customization-fillet) - 0.5px),
+      ${themeCssVariables.color.blue} var(--layout-customization-fillet)
+    );
+    content: '';
+    height: var(--layout-customization-fillet);
+    position: absolute;
+    width: var(--layout-customization-fillet);
+  }
 
-  background: radial-gradient(
-    circle at var(--layout-customization-fillet-center),
-    transparent calc(var(--layout-customization-fillet) - 0.5px),
-    ${themeCssVariables.color.blue} var(--layout-customization-fillet)
-  );
-  height: var(--layout-customization-fillet);
-  position: absolute;
-  width: var(--layout-customization-fillet);
+  &[data-docked-edges='top']::before,
+  &[data-docked-edges~='top'][data-docked-edges~='right']::before {
+    --layout-customization-fillet-center: 0 100%;
+    left: var(--layout-customization-fillet-outside);
+    top: 0;
+  }
+
+  &[data-docked-edges='top']::after,
+  &[data-docked-edges~='top'][data-docked-edges~='left']::before {
+    --layout-customization-fillet-center: 100% 100%;
+    right: var(--layout-customization-fillet-outside);
+    top: 0;
+  }
+
+  &[data-docked-edges='bottom']::before,
+  &[data-docked-edges~='bottom'][data-docked-edges~='right']::before {
+    --layout-customization-fillet-center: 0 0;
+    bottom: 0;
+    left: var(--layout-customization-fillet-outside);
+  }
+
+  &[data-docked-edges='bottom']::after,
+  &[data-docked-edges~='bottom'][data-docked-edges~='left']::before {
+    --layout-customization-fillet-center: 100% 0;
+    bottom: 0;
+    right: var(--layout-customization-fillet-outside);
+  }
+
+  &[data-docked-edges='left']::before,
+  &[data-docked-edges~='bottom'][data-docked-edges~='left']::after {
+    --layout-customization-fillet-center: 100% 0;
+    left: 0;
+    top: var(--layout-customization-fillet-outside);
+  }
+
+  &[data-docked-edges='left']::after,
+  &[data-docked-edges~='top'][data-docked-edges~='left']::after {
+    --layout-customization-fillet-center: 100% 100%;
+    bottom: var(--layout-customization-fillet-outside);
+    left: 0;
+  }
+
+  &[data-docked-edges='right']::before,
+  &[data-docked-edges~='bottom'][data-docked-edges~='right']::after {
+    --layout-customization-fillet-center: 0 0;
+    right: 0;
+    top: var(--layout-customization-fillet-outside);
+  }
+
+  &[data-docked-edges='right']::after,
+  &[data-docked-edges~='top'][data-docked-edges~='right']::after {
+    --layout-customization-fillet-center: 0 100%;
+    bottom: var(--layout-customization-fillet-outside);
+    right: 0;
+  }
 `;
 
 type LayoutCustomizationBarShapeProps = {
@@ -160,13 +218,10 @@ export const LayoutCustomizationBarShape = ({
         {LAYOUT_CUSTOMIZATION_BAR_EDGES.map((edge) => (
           <StyledGutter key={edge} data-edge={edge} />
         ))}
-        <StyledShape style={shapeStyle}>
-          {getLayoutCustomizationBarFillets(dockedEdges).map(
-            ({ key, style }) => (
-              <StyledFillet key={key} style={style as CSSProperties} />
-            ),
-          )}
-        </StyledShape>
+        <StyledShape
+          style={shapeStyle}
+          data-docked-edges={dockedEdges.join(' ') || undefined}
+        />
       </StyledShapeLayer>
     </>
   );

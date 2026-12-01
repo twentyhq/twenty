@@ -11,16 +11,6 @@ type GetLayoutCustomizationBarSnappedOffsetParams = {
   cornerSnapDistance: number;
 };
 
-type GetClosestEdgeParams = {
-  edges: LayoutCustomizationBarEdge[];
-  distances: Record<LayoutCustomizationBarEdge, number>;
-};
-
-const getClosestEdge = ({ edges, distances }: GetClosestEdgeParams) =>
-  edges.reduce((closest, edge) =>
-    distances[edge] < distances[closest] ? edge : closest,
-  );
-
 export const getLayoutCustomizationBarSnappedOffset = ({
   offset,
   barSize,
@@ -41,14 +31,8 @@ export const getLayoutCustomizationBarSnappedOffset = ({
     right: maxOffset.x - offset.x,
   };
 
-  const closestVerticalEdge = getClosestEdge({
-    edges: ['top', 'bottom'],
-    distances,
-  });
-  const closestHorizontalEdge = getClosestEdge({
-    edges: ['left', 'right'],
-    distances,
-  });
+  const closestVerticalEdge = offset.y <= maxOffset.y / 2 ? 'top' : 'bottom';
+  const closestHorizontalEdge = offset.x <= maxOffset.x / 2 ? 'left' : 'right';
 
   const isVerticalEdgeClosest =
     distances[closestVerticalEdge] <= distances[closestHorizontalEdge];
