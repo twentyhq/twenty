@@ -14,4 +14,5 @@ export type AssistantAvatarProps = Omit<
   face?: AssistantAvatarFace;
   size?: AssistantAvatarSize;
   isAnimated?: boolean;
+  activity?: 'static' | 'idle' | 'thinking' | 'working';
 };

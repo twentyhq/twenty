@@ -2,7 +2,8 @@ import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThr
 import { styled } from '@linaria/react';
 import { isDefined } from 'twenty-shared/utils';
 
-import { AiChatInitialLoadingIndicator } from '@/ai-chat/messages/components/AiChatInitialLoadingIndicator';
+import { AiChatAssistantAvatar } from '@/ai-chat/components/AiChatAssistantAvatar';
+import { useLingui } from '@lingui/react/macro';
 import { aiChatThreadReplyErrorFamilyState } from '@/ai-chat/states/reply/aiChatThreadReplyErrorFamilyState';
 import { aiChatThreadIsStreamingFamilySelector } from '@/ai-chat/states/selectors/aiChatThreadIsStreamingFamilySelector';
 import { aiChatIsAssistantReplyPendingFamilySelector } from '@/ai-chat/messages/states/selectors/aiChatIsAssistantReplyPendingFamilySelector';
@@ -16,6 +17,7 @@ const StyledPendingResponseWrapper = styled.div`
 `;
 
 export const AiChatPendingResponseIndicator = () => {
+  const { t } = useLingui();
   const { threadId } = useAiChatInstanceOrThrow();
   const aiChatIsAssistantReplyPending = useAtomFamilySelectorValue(
     aiChatIsAssistantReplyPendingFamilySelector,
@@ -42,8 +44,8 @@ export const AiChatPendingResponseIndicator = () => {
   }
 
   return (
-    <StyledPendingResponseWrapper>
-      <AiChatInitialLoadingIndicator />
+    <StyledPendingResponseWrapper role="status" aria-label={t`Thinking`}>
+      <AiChatAssistantAvatar activity="thinking" />
     </StyledPendingResponseWrapper>
   );
 };

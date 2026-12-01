@@ -51,7 +51,7 @@ export const SettingsAiAssistantSection = ({
           );
 
           if (isDefined(preset)) {
-            onChange(preset);
+            onChange({ ...preset, isAvatarAnimated: value.isAvatarAnimated });
           }
         }}
       >

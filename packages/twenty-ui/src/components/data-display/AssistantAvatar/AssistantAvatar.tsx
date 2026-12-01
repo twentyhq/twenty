@@ -6,6 +6,7 @@ import { themeCssVariables } from '@ui/theme/themeCssVariables';
 import { useThemeColorScheme } from '@ui/theme/useThemeColorScheme';
 
 import styles from './AssistantAvatar.module.scss';
+import { AssistantAvatarActivityFace } from './internal/components/AssistantAvatarActivityFace';
 import { AnimatedAssistantAvatarFace } from './internal/components/AnimatedAssistantAvatarFace';
 import { AssistantAvatarLayer } from './internal/components/AssistantAvatarLayer';
 import { ASSISTANT_AVATAR_BODY_ASSET_BY_SHAPE } from './internal/constants/assistantAvatarBodyAssetByShape.constant';
@@ -18,6 +19,7 @@ export const AssistantAvatar = ({
   face = 'default',
   size = 24,
   isAnimated = false,
+  activity,
   className,
   style,
   'aria-label': ariaLabel,
@@ -54,7 +56,7 @@ export const AssistantAvatar = ({
       data-color={color}
       data-face={face}
       data-size={size}
-      data-animated={isAnimated}
+      data-animated={activity ? activity !== 'static' : isAnimated}
       role={hasAccessibleName ? 'img' : undefined}
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledBy}
@@ -65,7 +67,12 @@ export const AssistantAvatar = ({
         image={ASSISTANT_AVATAR_FACE_ASSET_BY_FACE[face]}
         className={styles.face}
       />
-      {isAnimated && <AnimatedAssistantAvatarFace key={face} face={face} />}
+      {activity && activity !== 'static' && (
+        <AssistantAvatarActivityFace key={activity} activity={activity} />
+      )}
+      {!activity && isAnimated && (
+        <AnimatedAssistantAvatarFace key={face} face={face} />
+      )}
     </span>
   );
 };

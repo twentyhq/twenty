@@ -217,7 +217,10 @@ export const AssistantProfileSaveAndRetry: Story = {
     );
     expect(canvas.queryByRole('alert')).not.toBeInTheDocument();
     expect(fixture.saveAssistantProfile).toHaveBeenLastCalledWith({
-      aiChatAssistantProfile: SETTINGS_AI_ASSISTANT_PRESETS[1],
+      aiChatAssistantProfile: {
+        ...SETTINGS_AI_ASSISTANT_PRESETS[1],
+        isAvatarAnimated: true,
+      },
     });
 
     await waitFor(() => expect(customize).not.toBeDisabled());

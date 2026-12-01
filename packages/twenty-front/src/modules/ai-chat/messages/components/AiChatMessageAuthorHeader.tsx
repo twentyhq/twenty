@@ -1,3 +1,4 @@
+import { type AssistantAvatarProps } from 'twenty-ui/components/data-display';
 import { type ExtendedUIMessage } from 'twenty-shared/ai';
 
 import { AiChatMessageAuthorAvatar } from '@/ai-chat/messages/components/AiChatMessageAuthorAvatar';
@@ -8,6 +9,7 @@ import { ChatMessageHeader } from '@/chat/components/ChatMessageHeader';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 type AiChatMessageAuthorHeaderProps = {
+  activity?: AssistantAvatarProps['activity'];
   messageId: string;
   role: ExtendedUIMessage['role'];
   metadata: ExtendedUIMessage['metadata'];
@@ -15,6 +17,7 @@ type AiChatMessageAuthorHeaderProps = {
 };
 
 export const AiChatMessageAuthorHeader = ({
+  activity,
   messageId,
   role,
   metadata,
@@ -32,7 +35,12 @@ export const AiChatMessageAuthorHeader = ({
     <AiChatMessageAuthorResolver author={author}>
       {(resolvedAuthor) => (
         <ChatMessageHeader
-          avatar={<AiChatMessageAuthorAvatar author={resolvedAuthor} />}
+          avatar={
+            <AiChatMessageAuthorAvatar
+              author={resolvedAuthor}
+              activity={activity}
+            />
+          }
           name={resolvedAuthor.name}
           createdAt={createdAt}
         />

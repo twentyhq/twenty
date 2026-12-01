@@ -1281,6 +1281,8 @@ export const ConfiguredAssistantIdentity: Story = {
                 __typename: 'Agent',
                 id: CUSTOM_AGENT_ID,
                 label: 'Sales assistant',
+                avatarShape: 'gem',
+                avatarColor: 'turquoise',
               },
             },
           });
