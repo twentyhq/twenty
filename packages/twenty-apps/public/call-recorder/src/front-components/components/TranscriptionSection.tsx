@@ -18,7 +18,9 @@ import { SETTINGS_TEXTAREA_ROWS } from 'src/front-components/constants/settings-
 import { useAutosaveApplicationVariable } from 'src/front-components/hooks/use-autosave-application-variable';
 import { getApplicationVariableValue } from 'src/front-components/utils/get-application-variable-value.util';
 import { serializeRichTextMarkdown } from 'src/front-components/utils/serialize-rich-text-markdown.util';
+import { DEFAULT_CALL_RECORDER_FOLLOW_UP_ACTIONS_ENABLED } from 'src/logic-functions/constants/default-call-recorder-follow-up-actions-enabled';
 import { extractRichTextMarkdown } from 'src/logic-functions/utils/extract-rich-text-markdown.util';
+import { parseBooleanApplicationVariableValue } from 'src/logic-functions/utils/parse-boolean-application-variable-value.util';
 
 export const TranscriptionSection = () => {
   const providerTitleId = useId();
@@ -35,9 +37,12 @@ export const TranscriptionSection = () => {
   );
   const [areFollowUpActionsEnabled, setAreFollowUpActionsEnabled] = useState(
     () =>
-      getApplicationVariableValue(
-        CALL_RECORDER_FOLLOW_UP_ACTIONS_ENABLED_ROW.variableKey,
-      ) === 'true',
+      parseBooleanApplicationVariableValue({
+        rawValue: getApplicationVariableValue(
+          CALL_RECORDER_FOLLOW_UP_ACTIONS_ENABLED_ROW.variableKey,
+        ),
+        defaultValue: DEFAULT_CALL_RECORDER_FOLLOW_UP_ACTIONS_ENABLED,
+      }),
   );
   const [promptMarkdown, setPromptMarkdown] = useState(
     () =>

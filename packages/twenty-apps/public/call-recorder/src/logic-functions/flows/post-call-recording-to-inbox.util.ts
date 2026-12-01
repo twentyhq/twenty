@@ -15,6 +15,7 @@ import { getWorkspaceMemberIdsWithInboxRecaps } from 'src/logic-functions/domain
 import { isCallRecordingCreatedByCallRecorder } from 'src/logic-functions/domain/is-call-recording-created-by-call-recorder.util';
 import { isCallRecordingSummaryAvailable } from 'src/logic-functions/domain/is-call-recording-summary-available.util';
 import { getCallRecordingFollowUpPlan } from 'src/logic-functions/flows/get-call-recording-follow-up-plan.util';
+import { type CalendarEventRecord } from 'src/logic-functions/types/calendar-event-record.type';
 import { type CallRecordingFollowUpPlan } from 'src/logic-functions/types/call-recording-follow-up-plan.type';
 import { type FollowUpProposal } from 'src/logic-functions/types/follow-up-proposal.type';
 import { createCoreApiClientRunningAsApplication } from 'src/logic-functions/utils/create-core-api-client-running-as-application.util';
@@ -52,28 +53,69 @@ const getFollowUpProposals = ({
 const buildRecordingReadyMessageKey = (workspaceMemberId: string): string =>
   `call-recording-ready-${workspaceMemberId}`;
 
-const sendRecordingReadyMessages = async ({
+const sendRecordingReadyMessages = ({
   callRecordingId,
   workspaceMemberIds,
 }: {
   callRecordingId: string;
   workspaceMemberIds: string[];
-}) => {
-  const callRecordingReference = await inboxReferenceRecord({
+}) =>
+  inboxReferenceRecord({
     objectNameSingular: 'callRecording',
     recordId: callRecordingId,
-  });
+  })
+    .then((callRecordingReference) =>
+      sendInboxMessageToEachMember({
+        workspaceMemberIds,
+        buildMessages: (workspaceMemberId) => [
+          {
+            threadKey: buildRecordingReadyMessageKey(workspaceMemberId),
+            idempotencyKey: buildRecordingReadyMessageKey(workspaceMemberId),
+            title: 'Your call recording is ready',
+            text: `Your call was recorded: ${callRecordingReference}. Open it to read the summary and the transcript.`,
+          },
+        ],
+      }),
+    )
+    // A missing link fails these sends only, so the recaps still go out.
+    .catch((error: unknown) => ({
+      skippedWorkspaceMemberIds: [],
+      failedSends: workspaceMemberIds.map((workspaceMemberId) => ({
+        workspaceMemberId,
+        error,
+      })),
+    }));
 
-  return sendInboxMessageToEachMember({
-    workspaceMemberIds,
-    buildMessages: (workspaceMemberId) => [
-      {
-        threadKey: buildRecordingReadyMessageKey(workspaceMemberId),
-        idempotencyKey: buildRecordingReadyMessageKey(workspaceMemberId),
-        title: 'Your call recording is ready',
-        text: `Your call was recorded: ${callRecordingReference}. Open it to read the summary and the transcript.`,
-      },
-    ],
+const getFollowUpPlanForRecaps = async ({
+  callRecording,
+  summaryMarkdown,
+  calendarEvent,
+  recapWorkspaceMemberIds,
+}: {
+  callRecording: { id: string; followUpPlan: unknown };
+  summaryMarkdown: string;
+  calendarEvent: CalendarEventRecord;
+  recapWorkspaceMemberIds: string[];
+}): Promise<CallRecordingFollowUpPlan | undefined> => {
+  if (
+    !isCallRecorderFollowUpActionsEnabled() ||
+    !isNonEmptyArray(recapWorkspaceMemberIds)
+  ) {
+    return undefined;
+  }
+
+  return getCallRecordingFollowUpPlan({
+    // The app proposes the actions, so it plans with its own tools whoever saved the summary.
+    client: createCoreApiClientRunningAsApplication(),
+    metadataClient: new MetadataApiClient({
+      runAs: 'application',
+      fetch: fetchWithRateLimitRetry,
+    }),
+    callRecordingId: callRecording.id,
+    savedFollowUpPlan: callRecording.followUpPlan,
+    summaryMarkdown,
+    calendarEvent,
+    recipientWorkspaceMemberIds: new Set(recapWorkspaceMemberIds),
   });
 };
 
@@ -149,36 +191,19 @@ export const postCallRecordingToInbox = async ({
   const recordingReadyWorkspaceMemberIds = workspaceMemberIds.filter(
     (workspaceMemberId) => !hasInboxRecaps(workspaceMemberId),
   );
-  // Sent first, so members without recaps do not wait for the plan; a failure
-  // here only fails these sends, so the recaps still go out.
+  // Sent first, so members without recaps do not wait for the plan.
   const recordingReadyResult = isNonEmptyArray(recordingReadyWorkspaceMemberIds)
     ? await sendRecordingReadyMessages({
         callRecordingId: callRecording.id,
         workspaceMemberIds: recordingReadyWorkspaceMemberIds,
-      }).catch((error: unknown) => ({
-        skippedWorkspaceMemberIds: [],
-        failedSends: recordingReadyWorkspaceMemberIds.map(
-          (workspaceMemberId) => ({ workspaceMemberId, error }),
-        ),
-      }))
+      })
     : { skippedWorkspaceMemberIds: [], failedSends: [] };
-  const followUpPlan =
-    isCallRecorderFollowUpActionsEnabled() &&
-    isNonEmptyArray(recapWorkspaceMemberIds)
-      ? await getCallRecordingFollowUpPlan({
-          // The app proposes the actions, so it plans with its own tools whoever saved the summary.
-          client: createCoreApiClientRunningAsApplication(),
-          metadataClient: new MetadataApiClient({
-            runAs: 'application',
-            fetch: fetchWithRateLimitRetry,
-          }),
-          callRecordingId: callRecording.id,
-          savedFollowUpPlan: callRecording.followUpPlan,
-          summaryMarkdown,
-          calendarEvent,
-          recipientWorkspaceMemberIds: new Set(recapWorkspaceMemberIds),
-        })
-      : undefined;
+  const followUpPlan = await getFollowUpPlanForRecaps({
+    callRecording,
+    summaryMarkdown,
+    calendarEvent,
+    recapWorkspaceMemberIds,
+  });
   const recapResult = await sendInboxMessageToEachMember({
     workspaceMemberIds: recapWorkspaceMemberIds,
     buildMessages: (workspaceMemberId) =>
