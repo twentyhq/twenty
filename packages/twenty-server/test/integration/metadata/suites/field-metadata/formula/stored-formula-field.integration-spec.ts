@@ -7,6 +7,7 @@ import { createOneObjectMetadata } from 'test/integration/metadata/suites/object
 import { createRelationBetweenObjects } from 'test/integration/metadata/suites/object-metadata/utils/create-relation-between-objects.util';
 import { deleteOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/delete-one-object-metadata.util';
 import { updateOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/update-one-object-metadata.util';
+import { expectEventually } from 'test/integration/utils/expect-eventually.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
 import { FieldMetadataType, RelationType } from 'twenty-shared/types';
@@ -15,6 +16,9 @@ import { getFieldMetadataFormulaEvaluation } from 'twenty-shared/utils';
 import { STORED_FORMULA_FIELD_RECOMPUTE_DEBOUNCE_MS } from 'src/engine/core-modules/stored-formula-field/constants/stored-formula-field-recompute-debounce-ms.constant';
 import { type StoredFormulaFieldComputationService } from 'src/engine/core-modules/stored-formula-field/services/stored-formula-field-computation.service';
 import { type StoredFormulaFieldDirtyRecordService } from 'src/engine/core-modules/stored-formula-field/services/stored-formula-field-dirty-record.service';
+import { type WorkspaceRepository } from 'src/engine/twenty-orm/repository/workspace-repository';
+import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
+import { type WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/database-event-action';
 import { type WorkspaceEventEmitter } from 'src/engine/workspace-event-emitter/workspace-event-emitter';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
@@ -612,5 +616,93 @@ describe('Stored formula fields', () => {
     expect(await findSupplier(firstSupplierId)).toMatchObject({
       averagePrice: 1,
     });
+  });
+
+  it('should repair a live write computed with the previous formula expression', async () => {
+    const { id: totalFieldId } = await createField({
+      objectMetadataId: gadgetObjectMetadataId,
+      name: 'total',
+      type: FieldMetadataType.NUMBER,
+      expression: 'quantity * 2',
+      evaluation: 'STORED',
+    });
+    const gadgetId = await createGadget({ name: 'In flight', quantity: 5 });
+    const otherGadgetId = await createGadget({
+      name: 'Backfilled',
+      quantity: 1,
+    });
+    const readTotal = async (id: string) =>
+      (
+        await runGraphqlOperation({
+          query: `query FindTotal($id: UUID!) {
+          storedFormulaGadget(filter: { id: { eq: $id } }) { total }
+        }`,
+          variables: { id },
+        })
+      ).storedFormulaGadget.total;
+
+    await waitForAllJobsToFinish();
+    expect(await readTotal(gadgetId)).toBe(10);
+    expect(await readTotal(otherGadgetId)).toBe(2);
+
+    const workspaceOrmManager = getAppProviderByClassName<WorkspaceOrmManager>(
+      'WorkspaceOrmManager',
+    );
+    const repositoryPrototype: WorkspaceRepository =
+      await workspaceOrmManager.executeInWorkspaceContext(
+        () =>
+          Object.getPrototypeOf(
+            workspaceOrmManager.getRepositoryWithoutPermissionChecks(
+              GADGET_NAME_SINGULAR,
+            ),
+          ),
+        buildSystemAuthContext(SEED_APPLE_WORKSPACE_ID),
+      );
+    const updateMany = repositoryPrototype.updateMany;
+    let resumeOldWrite!: () => void;
+    const canWrite = new Promise<void>((resolve) => {
+      resumeOldWrite = resolve;
+    });
+    const liveWrite = jest
+      .spyOn(repositoryPrototype, 'updateMany')
+      .mockImplementationOnce(async function (
+        this: WorkspaceRepository,
+        inputs,
+      ) {
+        await canWrite;
+        return updateMany.call(this, inputs);
+      });
+
+    try {
+      await updateGadget({ id: gadgetId, data: { quantity: 2 } });
+      await expectEventually(() =>
+        expect(liveWrite).toHaveBeenCalledWith([
+          expect.objectContaining({
+            criteria: gadgetId,
+            partialEntity: expect.objectContaining({ total: 4 }),
+          }),
+        ]),
+      );
+
+      await updateOneFieldMetadata({
+        expectToFail: false,
+        input: {
+          idToUpdate: totalFieldId,
+          updatePayload: { formula: { expression: 'quantity * 5' } },
+        },
+        gqlFields: 'id',
+      });
+
+      // The other record shows that the backfill ran. This one already holds the new result.
+      await expectEventually(async () =>
+        expect(await readTotal(otherGadgetId)).toBe(5),
+      );
+      expect(await readTotal(gadgetId)).toBe(10);
+    } finally {
+      resumeOldWrite();
+    }
+
+    await waitForAllJobsToFinish();
+    expect(await readTotal(gadgetId)).toBe(10);
   });
 });
