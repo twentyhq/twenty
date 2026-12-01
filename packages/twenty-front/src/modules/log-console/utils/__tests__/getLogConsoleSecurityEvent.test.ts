@@ -17,7 +17,6 @@ describe('getLogConsoleSecurityEvent', () => {
         event: 'UserEmailChanged',
         timestamp: '2026-12-01T10:00:00.000Z',
         properties: {
-          action: 'email_changed',
           previousEmail: 'old@example.com',
           newEmail: 'new@example.com',
         },

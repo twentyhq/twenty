@@ -22,7 +22,6 @@ import { type AuthContextUser } from 'src/engine/core-modules/auth/types/auth-co
 import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
 import { USER_EMAIL_CHANGED_EVENT } from 'src/engine/core-modules/event-logs/emit/events/workspace-event/user/user-email-changed';
 import { EventLogEmitterService } from 'src/engine/core-modules/event-logs/emit/event-log-emitter.service';
-import { type TrackEventProperties } from 'src/engine/core-modules/event-logs/emit/events.type';
 import { VERIFICATION_EMAIL_SENDING_THROTTLE } from 'src/engine/core-modules/email-verification/constants/verification-email-sending-throttle.constant';
 import { EmailVerificationTrigger } from 'src/engine/core-modules/email-verification/email-verification.constants';
 import { EmailVerificationService } from 'src/engine/core-modules/email-verification/services/email-verification.service';
@@ -546,13 +545,12 @@ export class UserService {
     });
 
     for (const { workspaceId } of userWorkspaces) {
-      this.emitUserEmailChangedEvent({
-        workspaceId,
-        userId: user.id,
-        action: 'email_changed',
-        previousEmail,
-        newEmail: email,
-      });
+      void this.eventLogEmitterService
+        .createContext({ workspaceId, userId: user.id })
+        .insertWorkspaceEvent(USER_EMAIL_CHANGED_EVENT, {
+          previousEmail,
+          newEmail: email,
+        });
     }
 
     return updatedUser;
@@ -652,27 +650,6 @@ export class UserService {
       verifyEmailRedirectPath,
       verificationTrigger: EmailVerificationTrigger.EMAIL_UPDATE,
     });
-
-    this.emitUserEmailChangedEvent({
-      workspaceId: workspace.id,
-      userId: user.id,
-      action: 'email_change_requested',
-      previousEmail: user.email,
-      newEmail: normalizedEmail,
-    });
-  }
-
-  private emitUserEmailChangedEvent({
-    workspaceId,
-    userId,
-    ...properties
-  }: {
-    workspaceId: string;
-    userId: string;
-  } & TrackEventProperties<typeof USER_EMAIL_CHANGED_EVENT>): void {
-    void this.eventLogEmitterService
-      .createContext({ workspaceId, userId })
-      .insertWorkspaceEvent(USER_EMAIL_CHANGED_EVENT, properties);
   }
 
   async enqueueWorkspaceMemberEmailUpdate(
