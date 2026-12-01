@@ -21,8 +21,13 @@ export const redactLogicFunctionExecuteResult = ({
     ...(isDefined(result.error) && {
       error: {
         ...result.error,
-        // Lambda reports Error.name here, which library code can set to anything.
-        errorType: redact(result.error.errorType),
+        // Never withheld: retries are decided from it. Lambda takes it from Error.name, which code can set.
+        errorType: isString(result.error.errorType)
+          ? redactSecretValues({
+              text: result.error.errorType,
+              secretValues: secretValues ?? [],
+            })
+          : result.error.errorType,
         errorMessage: redact(result.error.errorMessage),
         stackTrace: Array.isArray(result.error.stackTrace)
           ? result.error.stackTrace.map(redact)

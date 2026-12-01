@@ -1,3 +1,5 @@
+import { isDefined } from 'twenty-shared/utils';
+
 import { escapeRegularExpression } from 'src/engine/twenty-orm/sql/utils/escape-regular-expression.util';
 import { JSON_WEB_TOKEN_PATTERN } from 'src/engine/core-modules/logic-function/logic-function-executor/constants/json-web-token-pattern.constant';
 import { MIN_REDACTED_SECRET_VALUE_LENGTH } from 'src/engine/core-modules/logic-function/logic-function-executor/constants/min-redacted-secret-value-length.constant';
@@ -11,7 +13,7 @@ export const redactSecretValues = ({
   // null: the full list could not be read, so no text is shown.
   secretValues: string[] | null;
 }): string => {
-  if (secretValues === null) {
+  if (!isDefined(secretValues)) {
     return text.length === 0 ? text : REDACTED_SECRET_VALUE;
   }
 

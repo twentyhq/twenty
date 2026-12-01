@@ -79,4 +79,29 @@ describe('redactLogicFunctionExecuteResult', () => {
       errorMessage: 'Out of memory near [REDACTED]',
     });
   });
+
+  it('keeps the error type when the output is withheld, so a retryable error is still retried', () => {
+    const { logs, error } = redactLogicFunctionExecuteResult({
+      result: {
+        data: null,
+        duration: 12,
+        billedDurationMs: 12,
+        logs: `calling Recall with ${SECRET_VALUE}`,
+        status: LogicFunctionExecutionStatus.ERROR,
+        error: {
+          errorType: 'RetryableLogicFunctionError',
+          errorMessage: `Recall rejected ${SECRET_VALUE}`,
+          stackTrace: [`at request (${SECRET_VALUE})`],
+        },
+      },
+      secretValues: null,
+    });
+
+    expect(logs).toBe('[REDACTED]');
+    expect(error).toEqual({
+      errorType: 'RetryableLogicFunctionError',
+      errorMessage: '[REDACTED]',
+      stackTrace: ['[REDACTED]'],
+    });
+  });
 });
