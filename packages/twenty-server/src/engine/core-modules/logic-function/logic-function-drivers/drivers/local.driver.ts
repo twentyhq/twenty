@@ -70,7 +70,10 @@ export class LocalDriver implements LogicFunctionDriver {
       options.sdkClientArchiveService,
       options.workspaceCacheService,
     );
-    this.childProcessRunner = new LocalChildProcessRunnerService();
+    this.childProcessRunner = new LocalChildProcessRunnerService({
+      maxConcurrentExecutions: options.maxConcurrentExecutions,
+      maxOldSpaceSizeMb: options.maxOldSpaceSizeMb,
+    });
     this.prebuiltBundle = new LocalPrebuiltBundleService(
       options.cacheLockService,
       options.logicFunctionResourceService,

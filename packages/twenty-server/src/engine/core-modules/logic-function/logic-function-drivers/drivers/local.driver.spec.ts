@@ -49,6 +49,8 @@ const driverOptions: LocalDriverOptions = {
     typeof import('src/engine/core-modules/secure-http-client/secure-http-client.service')
   >('src/engine/core-modules/secure-http-client/secure-http-client.service')
     .SecureHttpClientService.prototype,
+  maxConcurrentExecutions: 5,
+  maxOldSpaceSizeMb: 512,
 };
 
 const mockBuilderOptions = {
@@ -570,5 +572,72 @@ describe('LocalDriver.execute', () => {
     });
 
     expect(result.data).toEqual({ outcome: 'ERR_OUTBOUND_HOST_NOT_ALLOWED' });
+  });
+
+  it('waits for a free slot before starting another child process', async () => {
+    jest
+      .spyOn(LocalLayerManagerService.prototype, 'ensureDepsLayer')
+      .mockResolvedValue(undefined);
+    jest
+      .spyOn(LocalLayerManagerService.prototype, 'ensureSdkLayer')
+      .mockResolvedValue(undefined);
+    jest
+      .spyOn(LocalChildProcessRunnerService.prototype, 'assembleNodeModules')
+      .mockResolvedValue(undefined);
+    jest
+      .spyOn(
+        driverOptions.logicFunctionResourceService,
+        'copyBuiltCodeInMemory',
+      )
+      .mockImplementation(async ({ inMemoryDestinationPath }) => {
+        const builtHandlerPath = join(inMemoryDestinationPath, 'handler.mjs');
+
+        await writeFile(
+          builtHandlerPath,
+          `export const handler = async () => {
+            const startedAt = Date.now();
+            await new Promise((resolve) => setTimeout(resolve, 300));
+            return { startedAt, endedAt: Date.now() };
+          };`,
+        );
+
+        return builtHandlerPath;
+      });
+
+    const driver = new LocalDriver({
+      ...driverOptions,
+      maxConcurrentExecutions: 1,
+    });
+    const execute = () =>
+      driver.execute({
+        flatLogicFunction: {
+          id: 'logic-function-id',
+          workspaceId: 'workspace-id',
+          executionMode: LogicFunctionExecutionMode.LIVE,
+          handlerName: 'handler',
+          builtHandlerPath: 'handler.mjs',
+        } as never,
+        flatApplication: {
+          universalIdentifier: 'application-universal-identifier',
+          workspaceId: 'workspace-id',
+        } as never,
+        payload: {},
+        context: {
+          retryCount: 0,
+          maxRetries: 0,
+          workspaceId: 'workspace-id',
+          userWorkspaceId: null,
+          workspaceMemberId: null,
+        },
+        timeoutMs: 10_000,
+      });
+
+    const executionWindows = (await Promise.all([execute(), execute()]))
+      .map(({ data }) => data as { startedAt: number; endedAt: number })
+      .sort((first, second) => first.startedAt - second.startedAt);
+
+    expect(executionWindows[1].startedAt).toBeGreaterThanOrEqual(
+      executionWindows[0].endedAt,
+    );
   });
 });

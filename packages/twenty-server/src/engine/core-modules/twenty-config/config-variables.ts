@@ -814,6 +814,24 @@ export class ConfigVariables {
 
   @ConfigVariablesMetadata({
     group: ConfigVariablesGroup.LOGIC_FUNCTION_CONFIG,
+    description:
+      'Maximum number of child processes the local driver runs at once in each server or worker process. Further executions wait for a free slot',
+    type: ConfigVariableType.NUMBER,
+  })
+  @CastToPositiveNumber()
+  LOGIC_FUNCTION_LOCAL_MAX_CONCURRENT_EXECUTIONS = 5;
+
+  @ConfigVariablesMetadata({
+    group: ConfigVariablesGroup.LOGIC_FUNCTION_CONFIG,
+    description:
+      'Heap limit in MB of each logic function child process run by the local driver',
+    type: ConfigVariableType.NUMBER,
+  })
+  @CastToPositiveNumber()
+  LOGIC_FUNCTION_LOCAL_MAX_OLD_SPACE_SIZE_MB = 512;
+
+  @ConfigVariablesMetadata({
+    group: ConfigVariablesGroup.LOGIC_FUNCTION_CONFIG,
     description: 'Region for AWS Lambda functions',
     type: ConfigVariableType.STRING,
   })
