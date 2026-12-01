@@ -74,7 +74,6 @@ import {
   LogicFunctionExceptionCode,
 } from 'src/engine/metadata-modules/logic-function/logic-function.exception';
 import { FlatLogicFunction } from 'src/engine/metadata-modules/logic-function/types/flat-logic-function.type';
-import { isLogicFunctionReadyForPrebuiltInstall } from 'src/engine/metadata-modules/logic-function/utils/is-logic-function-ready-for-prebuilt-install.util';
 import { SubscriptionChannel } from 'src/engine/subscriptions/enums/subscription-channel.enum';
 import { SubscriptionService } from 'src/engine/subscriptions/subscription.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -116,7 +115,6 @@ type ExecutionArgs = {
   payload: object;
   userId?: string;
   userWorkspaceId?: string;
-  executionMode?: LogicFunctionExecutionMode;
   workspaceDeletionRequestTimestamp?: string;
   retry?: LogicFunctionRetryContext;
 };
@@ -190,7 +188,6 @@ export class LogicFunctionExecutorService {
     payload: object;
     userId?: string;
     userWorkspaceId?: string;
-    executionMode?: LogicFunctionExecutionMode;
     workspaceDeletionRequestTimestamp?: string;
     retry?: LogicFunctionRetryContext;
     handlerName?: string;
@@ -351,7 +348,6 @@ export class LogicFunctionExecutorService {
     payload,
     userId,
     userWorkspaceId,
-    executionMode,
     workspaceDeletionRequestTimestamp,
     retry = { retryCount: 0, maxRetries: 0 },
   }: ExecutionArgs): Promise<LogicFunctionExecuteResult> {
@@ -373,13 +369,8 @@ export class LogicFunctionExecutorService {
 
     const driver = this.logicFunctionDriverFactory.getCurrentDriver();
 
-    const effectiveExecutionMode =
-      executionMode ?? flatLogicFunction.executionMode;
-
-    // Also before a live run, so a prebuilt function's executor code is only ever written by its bundle install.
     if (
-      effectiveExecutionMode === LogicFunctionExecutionMode.PREBUILT ||
-      isLogicFunctionReadyForPrebuiltInstall(flatLogicFunction)
+      flatLogicFunction.executionMode === LogicFunctionExecutionMode.PREBUILT
     ) {
       await this.logicFunctionPrebuiltInstallService.ensurePrebuiltBundleInstalled(
         {
@@ -399,7 +390,6 @@ export class LogicFunctionExecutorService {
         context,
         env: envVariables,
         timeoutMs: flatLogicFunction.timeoutSeconds * 1_000,
-        forceExecutionMode: effectiveExecutionMode,
       });
     } catch (error) {
       this.logger.error(
@@ -407,7 +397,7 @@ export class LogicFunctionExecutorService {
           `functionId=${flatLogicFunction.id}, ` +
           `workspaceId=${workspaceId}, ` +
           `driver=${driver.constructor.name}, ` +
-          `mode=${effectiveExecutionMode}: ` +
+          `mode=${flatLogicFunction.executionMode}: ` +
           `${error instanceof Error ? error.message : String(error)}`,
         error instanceof Error ? error.stack : undefined,
       );

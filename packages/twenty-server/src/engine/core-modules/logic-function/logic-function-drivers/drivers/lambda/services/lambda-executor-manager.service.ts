@@ -59,13 +59,9 @@ import {
 import { type ExecutableFlatLogicFunction } from 'src/engine/core-modules/logic-function/logic-function-drivers/types/executable-flat-logic-function.type';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
-type ExecutorContext = {
+type ExecutorBuildContext = {
   flatLogicFunction: ExecutableFlatLogicFunction;
   flatApplication: FlatApplication;
-};
-
-type ExecutorBuildContext = ExecutorContext & {
-  executionMode: LogicFunctionExecutionMode;
 };
 
 export class LambdaExecutorManagerService {
@@ -197,7 +193,7 @@ export class LambdaExecutorManagerService {
     };
   }
 
-  async installPrebuiltBundle(context: ExecutorContext): Promise<void> {
+  async installPrebuiltBundle(context: ExecutorBuildContext): Promise<void> {
     const { flatLogicFunction, flatApplication } = context;
 
     if (!isNonEmptyString(flatLogicFunction.checksum)) {
@@ -210,10 +206,7 @@ export class LambdaExecutorManagerService {
     const checksum = flatLogicFunction.checksum;
     const functionName = getLambdaExecutorFunctionName(flatLogicFunction);
 
-    await this.buildExecutor({
-      ...context,
-      executionMode: LogicFunctionExecutionMode.PREBUILT,
-    });
+    await this.buildExecutor(context);
 
     await this.cacheLockService.withLock(
       async () => {
@@ -354,7 +347,7 @@ export class LambdaExecutorManagerService {
     lambdaExecutor: Pick<GetFunctionCommandOutput, 'Configuration' | 'Tags'>;
     executionMode: LogicFunctionExecutionMode;
   }): Promise<boolean> {
-    // A prebuilt run reinstalls its bundle with the current executor first.
+    // A prebuilt function reinstalls its bundle with the current executor before each run.
     if (
       executionMode === LogicFunctionExecutionMode.PREBUILT &&
       this.hasPrebuiltBundle(lambdaExecutor)
@@ -369,10 +362,8 @@ export class LambdaExecutorManagerService {
     canSkip: boolean;
     lambdaExecutor: GetFunctionCommandOutput | undefined;
   }> {
-    const { flatApplication, executionMode } = context;
-    const lambdaExecutor = await this.getLambdaExecutor(
-      context.flatLogicFunction,
-    );
+    const { flatApplication, flatLogicFunction } = context;
+    const lambdaExecutor = await this.getLambdaExecutor(flatLogicFunction);
 
     const isActive = lambdaExecutor?.Configuration?.State === 'Active';
     const isOnCurrentRuntime =
@@ -382,7 +373,10 @@ export class LambdaExecutorManagerService {
       isDefined(lambdaExecutor) &&
       isActive &&
       isOnCurrentRuntime &&
-      !(await this.isExecutorCodeStale({ lambdaExecutor, executionMode })) &&
+      !(await this.isExecutorCodeStale({
+        lambdaExecutor,
+        executionMode: flatLogicFunction.executionMode,
+      })) &&
       !flatApplication.isSdkLayerStale &&
       (await this.layerManager.hasExpectedLayers({
         lambdaExecutor,
@@ -395,7 +389,6 @@ export class LambdaExecutorManagerService {
   private async ensureExecutor({
     flatLogicFunction,
     flatApplication,
-    executionMode,
     lambdaExecutor,
   }: ExecutorBuildContext & {
     lambdaExecutor: GetFunctionCommandOutput | undefined;
@@ -463,7 +456,7 @@ export class LambdaExecutorManagerService {
 
     const shouldRedeployExecutorCode = await this.isExecutorCodeStale({
       lambdaExecutor,
-      executionMode,
+      executionMode: flatLogicFunction.executionMode,
     });
     const functionArn = lambdaExecutor.Configuration?.FunctionArn;
 
