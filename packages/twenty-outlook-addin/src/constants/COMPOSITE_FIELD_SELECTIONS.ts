@@ -7,7 +7,7 @@ export const COMPOSITE_FIELD_SELECTIONS: Partial<
   [FieldMetadataType.FULL_NAME]: '{ firstName lastName }',
   [FieldMetadataType.EMAILS]: '{ primaryEmail additionalEmails }',
   [FieldMetadataType.PHONES]:
-    '{ primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode }',
+    '{ primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones }',
   [FieldMetadataType.LINKS]: '{ primaryLinkUrl primaryLinkLabel }',
   [FieldMetadataType.CURRENCY]: '{ amountMicros currencyCode }',
   [FieldMetadataType.ADDRESS]:

@@ -26,7 +26,6 @@ const getAddinOriginOrThrow = (addinUrl: string): string => {
   return url.origin;
 };
 
-// The checked-in manifest targets the dev server; a hosted build swaps its origin and id
 export const buildProductionManifest = ({
   manifest,
   addinUrl,

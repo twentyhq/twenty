@@ -1,3 +1,5 @@
+import { isDefined } from 'twenty-shared/utils';
+
 export class IntersectionObserverStub implements IntersectionObserver {
   static instances: IntersectionObserverStub[] = [];
 
@@ -6,14 +8,16 @@ export class IntersectionObserverStub implements IntersectionObserver {
   readonly thresholds = [0];
   readonly callback: IntersectionObserverCallback;
   isConnected = false;
+  observedTarget: Element | null = null;
 
   constructor(callback: IntersectionObserverCallback) {
     this.callback = callback;
     IntersectionObserverStub.instances.push(this);
   }
 
-  observe() {
+  observe(target: Element) {
     this.isConnected = true;
+    this.observedTarget = target;
   }
 
   unobserve() {}
@@ -27,7 +31,7 @@ export class IntersectionObserverStub implements IntersectionObserver {
   }
 
   setIntersecting(isIntersecting: boolean) {
-    if (!this.isConnected) {
+    if (!this.isConnected || !isDefined(this.observedTarget)) {
       return;
     }
 
@@ -41,7 +45,7 @@ export class IntersectionObserverStub implements IntersectionObserver {
           boundingClientRect: emptyRect,
           intersectionRect: emptyRect,
           rootBounds: null,
-          target: document.body,
+          target: this.observedTarget,
           time: 0,
         },
       ],

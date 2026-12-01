@@ -77,7 +77,7 @@ Outlook task pane (this app, static HTTPS site)
 
 ## Hosting
 
-The pane is static files. `ADDIN_URL` builds them together with a production manifest for that host:
+The pane is static files. From `packages/twenty-outlook-addin`, `ADDIN_URL` builds them together with a production manifest for that host:
 
 ```sh
 ADDIN_URL=https://outlook.example.com yarn build   # dist/, including dist/manifest.xml
