@@ -37,6 +37,14 @@ describe('getInboxThreadPreview', () => {
     ).toBe('Done: see');
   });
 
+  it('keeps markdown characters in record names', () => {
+    expect(
+      getInboxThreadPreview(
+        'Created [[record:company:d4759253-de06-415b-bca6-ede94a586804:A*B Corp*]]',
+      ),
+    ).toBe('Created A*B Corp*');
+  });
+
   it('returns nothing for an empty message', () => {
     expect(getInboxThreadPreview(null)).toBeNull();
     expect(getInboxThreadPreview('   ')).toBeNull();

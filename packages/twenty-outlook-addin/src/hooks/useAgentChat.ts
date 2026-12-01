@@ -292,6 +292,8 @@ export const useAgentChat = () => {
         return;
       }
 
+      const chatGeneration = chatGenerationRef.current;
+
       setStatus('sending');
       setErrorMessage(null);
 
@@ -306,6 +308,11 @@ export const useAgentChat = () => {
         });
 
         await refreshSavedMessages();
+
+        if (chatGeneration !== chatGenerationRef.current) {
+          return;
+        }
+
         // A fast reply may already have ended its turn while this was refreshing
         setStatus((currentStatus) => {
           if (currentStatus !== 'sending') {
@@ -315,6 +322,10 @@ export const useAgentChat = () => {
           return !isDefined(streamId) ? 'idle' : 'replying';
         });
       } catch (error) {
+        if (chatGeneration !== chatGenerationRef.current) {
+          return;
+        }
+
         setErrorMessage(getErrorMessage(error));
         setStatus('idle');
       }

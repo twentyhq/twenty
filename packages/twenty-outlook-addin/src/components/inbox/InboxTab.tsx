@@ -1,5 +1,5 @@
 import { isNonEmptyArray } from '@sniptt/guards';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { IconInbox } from 'twenty-ui/icon';
 import { Loader } from 'twenty-ui/primitives/feedback';
 import { Button } from 'twenty-ui/primitives/input';
@@ -37,6 +37,7 @@ export const InboxTab = ({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [morePages, setMorePages] = useState<InboxThreadsPage[]>([]);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const listVersionRef = useRef(0);
 
   const firstPage = useAsyncData({
     key: filter,
@@ -49,6 +50,7 @@ export const InboxTab = ({
 
   // A reload shows the server's current list, so earlier optimistic hides and pages are dropped
   const changeFilter = (nextFilter: InboxFilter) => {
+    listVersionRef.current += 1;
     setFilter(nextFilter);
     setTriagedThreadIds([]);
     setMorePages([]);
@@ -60,6 +62,8 @@ export const InboxTab = ({
       return;
     }
 
+    const listVersion = listVersionRef.current;
+
     setIsLoadingMore(true);
     setErrorMessage(null);
 
@@ -69,9 +73,14 @@ export const InboxTab = ({
         after: lastPage.endCursor,
       });
 
-      setMorePages((pages) => [...pages, page]);
+      // A page for a filter the person has since left is dropped
+      if (listVersion === listVersionRef.current) {
+        setMorePages((pages) => [...pages, page]);
+      }
     } catch (error) {
-      setErrorMessage(getErrorMessage(error));
+      if (listVersion === listVersionRef.current) {
+        setErrorMessage(getErrorMessage(error));
+      }
     }
 
     setIsLoadingMore(false);
