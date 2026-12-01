@@ -1,12 +1,4 @@
-import { type FieldMetadataType } from 'twenty-shared/types';
-
-export type WorkspaceSchemaField = {
-  name: string;
-  type: FieldMetadataType;
-  relationTargetObjectName?: string;
-  isToMany?: boolean;
-  optionValues?: string[];
-};
+import { type WorkspaceSchemaField } from 'src/engine/metadata-modules/ai/ai-chat/types/workspace-schema-field.type';
 
 export type WorkspaceSchemaObject = {
   nameSingular: string;

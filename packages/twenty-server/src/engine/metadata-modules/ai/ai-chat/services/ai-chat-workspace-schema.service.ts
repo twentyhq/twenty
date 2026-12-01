@@ -10,10 +10,8 @@ import {
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { getFieldOptionValues } from 'src/engine/core-modules/record-crud/utils/get-field-option-values.util';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
-import {
-  type WorkspaceSchemaField,
-  type WorkspaceSchemaObject,
-} from 'src/engine/metadata-modules/ai/ai-chat/types/workspace-schema-object.type';
+import { type WorkspaceSchemaField } from 'src/engine/metadata-modules/ai/ai-chat/types/workspace-schema-field.type';
+import { type WorkspaceSchemaObject } from 'src/engine/metadata-modules/ai/ai-chat/types/workspace-schema-object.type';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { resolveFlatFieldMetadataOptions } from 'src/engine/metadata-modules/flat-field-metadata-option/utils/resolve-flat-field-metadata-options.util';
 import { isMorphOrRelationFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-morph-or-relation-flat-field-metadata.util';
