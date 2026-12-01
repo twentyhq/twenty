@@ -28,6 +28,13 @@ const StyledContainer = styled.div`
   font-family: ${themeCssVariables.font.family};
 `;
 
+const StyledHeaderRow = styled.div`
+  align-items: start;
+  column-gap: ${themeCssVariables.spacing[2]};
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+`;
+
 const StyledStepsContentContainer = styled.div`
   display: flex;
   flex-direction: column;
@@ -98,37 +105,41 @@ export const ThinkingStepsDisplay = ({
       onOpenChange={setIsExpanded}
       render={<StyledContainer data-thinking-steps />}
     >
-      {hasAuthorHeader && (
-        <ThinkingStepsHeaderTrigger
-          renderAuthorHeader={renderAuthorHeader}
-          isWorking={isWorking}
-          workingLabelKey={workingLabelKey}
-          workingLabel={workingLabel}
-          hasChevron={isSummaryInHeader && !isWorking}
-        />
-      )}
-      {(!hasAuthorHeader || (!isWorking && !isSummaryInHeader)) && (
-        <ThinkingStepsSummaryTrigger
-          label={
-            <ThinkingStepsSummaryIndicator
-              labelKey={isWorking ? workingLabelKey : SUMMARY_LABEL_KEY}
-              label={isWorking ? workingLabel : summaryLabel}
-              isShimmering={isWorking}
+      <StyledHeaderRow>
+        <div>
+          {hasAuthorHeader && (
+            <ThinkingStepsHeaderTrigger
+              renderAuthorHeader={renderAuthorHeader}
+              isWorking={isWorking}
+              workingLabelKey={workingLabelKey}
+              workingLabel={workingLabel}
+              hasChevron={isSummaryInHeader && !isWorking}
             />
-          }
-          hasChevron={!isWorking}
-          isUnderHeader={hasAuthorHeader}
-          isEntering={hasAuthorHeader && wasWorkingOnMount}
-        />
-      )}
+          )}
+          {(!hasAuthorHeader || (!isWorking && !isSummaryInHeader)) && (
+            <ThinkingStepsSummaryTrigger
+              label={
+                <ThinkingStepsSummaryIndicator
+                  labelKey={isWorking ? workingLabelKey : SUMMARY_LABEL_KEY}
+                  label={isWorking ? workingLabel : summaryLabel}
+                  isShimmering={isWorking}
+                />
+              }
+              hasChevron={!isWorking}
+              isUnderHeader={hasAuthorHeader}
+              isEntering={hasAuthorHeader && wasWorkingOnMount}
+            />
+          )}
+        </div>
+        {isExpanded && isDefined(durationLabel) && (
+          <Text size="sm" color="tertiary" data-hover-card-ignore>
+            {durationLabel}
+          </Text>
+        )}
+      </StyledHeaderRow>
 
       <Collapsible.Panel>
         <StyledStepsContentContainer data-hover-card-ignore>
-          {isDefined(durationLabel) && (
-            <Text size="sm" color="tertiary">
-              {durationLabel}
-            </Text>
-          )}
           {parts.map((part, index) => (
             <ThinkingStepRow
               key={index}

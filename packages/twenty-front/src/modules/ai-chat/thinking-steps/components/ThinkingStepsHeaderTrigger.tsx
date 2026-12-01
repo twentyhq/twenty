@@ -12,6 +12,7 @@ const StyledHeaderTrigger = styled.div`
   cursor: pointer;
   display: flex;
   gap: ${themeCssVariables.spacing[1]};
+  max-width: 100%;
   width: fit-content;
 
   &:focus-visible {
