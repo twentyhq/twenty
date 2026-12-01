@@ -15,7 +15,10 @@ import {
   withoutIds,
 } from 'test/integration/upgrade/utils/marketplace-application-role-test.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
-import { type Manifest } from 'twenty-shared/application';
+import {
+  getRolePermissionFlagUniversalIdentifier,
+  type Manifest,
+} from 'twenty-shared/application';
 import { SystemPermissionFlag } from 'twenty-shared/constants';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { v4 as uuidv4 } from 'uuid';
@@ -88,6 +91,7 @@ describe('2-67 workspace command - hand over marketplace application standalone 
 
   let applicationId: string;
   let workspaceCustomApplicationId: string;
+  let workspaceCustomApplicationUniversalIdentifier: string;
   let standaloneRoleId: string;
   let unheldStandaloneRoleId: string;
   let initialTimRoleId: string;
@@ -151,6 +155,11 @@ describe('2-67 workspace command - hand over marketplace application standalone 
       universalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
     }))!;
     workspaceCustomApplicationId = await findWorkspaceCustomApplicationId();
+    [{ universalIdentifier: workspaceCustomApplicationUniversalIdentifier }] =
+      await query<{ universalIdentifier: string }>(
+        `SELECT "universalIdentifier" FROM core."application" WHERE id = $1`,
+        [workspaceCustomApplicationId],
+      );
     standaloneRoleId = (await findRoleByUniversalIdentifier(
       STANDALONE_ROLE_UNIVERSAL_IDENTIFIER,
     ))!.id;
@@ -273,6 +282,22 @@ describe('2-67 workspace command - hand over marketplace application standalone 
       );
 
       expect(rowOwners).toHaveLength(6);
+      expect(
+        await query(
+          `SELECT "universalIdentifier" FROM core."rolePermissionFlag" WHERE "roleId" = $1`,
+          [standaloneRoleId],
+        ),
+      ).toEqual([
+        {
+          universalIdentifier: getRolePermissionFlagUniversalIdentifier({
+            applicationUniversalIdentifier:
+              workspaceCustomApplicationUniversalIdentifier,
+            roleUniversalIdentifier: handedOverRole.universalIdentifier,
+            permissionFlagUniversalIdentifier:
+              SystemPermissionFlag.READ_PRIVATE_CHANNELS,
+          }),
+        },
+      ]);
       expect(new Set(rowOwners.map((row) => row.applicationId))).toEqual(
         new Set([workspaceCustomApplicationId]),
       );

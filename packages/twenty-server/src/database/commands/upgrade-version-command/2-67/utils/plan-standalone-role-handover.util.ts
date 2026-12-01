@@ -1,9 +1,14 @@
-import { computeDeterministicUuid } from 'twenty-shared/application';
+import {
+  computeDeterministicUuid,
+  getRolePermissionFlagUniversalIdentifier,
+} from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 import { v5 } from 'uuid';
 
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
+import { CHANNEL_RECORD_RULE_UNIVERSAL_IDENTIFIER_SEEDS } from 'src/engine/permissions/channel-visibility/constants/channel-record-rule-universal-identifier-seeds.constant';
+import { getChannelRecordRuleUniversalIdentifier } from 'src/engine/permissions/channel-visibility/utils/get-channel-record-rule-universal-identifier.util';
 
 export type StandaloneRoleHandoverTableName =
   | 'role'
@@ -72,21 +77,44 @@ export const planStandaloneRoleHandover = ({
       workspaceCustomApplicationUniversalIdentifier,
     });
 
-  const toRows = (
+  // Rows whose identifier the sync or 2.64 derives from the role keep that derivation, so they are still recognized
+  const deriveChannelRecordRuleUniversalIdentifier =
+    (kind: 'rule' | 'group' | 'predicate') =>
+    ({ universalIdentifier }: { universalIdentifier: string }) => {
+      const ruleUniversalIdentifierSeed =
+        CHANNEL_RECORD_RULE_UNIVERSAL_IDENTIFIER_SEEDS.find(
+          (seed) =>
+            getChannelRecordRuleUniversalIdentifier({
+              ruleUniversalIdentifierSeed: seed,
+              roleUniversalIdentifier: flatRole.universalIdentifier,
+              kind,
+            }) === universalIdentifier,
+        );
+
+      return isDefined(ruleUniversalIdentifierSeed)
+        ? getChannelRecordRuleUniversalIdentifier({
+            ruleUniversalIdentifierSeed,
+            roleUniversalIdentifier: handedOverRoleUniversalIdentifier,
+            kind,
+          })
+        : undefined;
+    };
+
+  const toRows = <
+    TFlatEntity extends {
+      id: string;
+      universalIdentifier: string;
+      applicationUniversalIdentifier: string;
+    },
+  >(
     tableName: StandaloneRoleHandoverTableName,
     flatEntityMaps: {
-      byUniversalIdentifier: Partial<
-        Record<
-          string,
-          {
-            id: string;
-            universalIdentifier: string;
-            applicationUniversalIdentifier: string;
-          }
-        >
-      >;
+      byUniversalIdentifier: Partial<Record<string, TFlatEntity>>;
     },
     universalIdentifiers: string[],
+    deriveUniversalIdentifier: (
+      flatEntity: TFlatEntity,
+    ) => string | undefined = () => undefined,
   ): StandaloneRoleHandoverRow[] =>
     universalIdentifiers
       .map(
@@ -99,13 +127,12 @@ export const planStandaloneRoleHandover = ({
           applicationUniversalIdentifier ===
           flatRole.applicationUniversalIdentifier,
       )
-      .map(({ id, universalIdentifier }) => ({
+      .map((flatEntity) => ({
         tableName,
-        id,
-        universalIdentifier: v5(
-          universalIdentifier,
-          handedOverRoleUniversalIdentifier,
-        ),
+        id: flatEntity.id,
+        universalIdentifier:
+          deriveUniversalIdentifier(flatEntity) ??
+          v5(flatEntity.universalIdentifier, handedOverRoleUniversalIdentifier),
       }));
 
   return {
@@ -131,21 +158,31 @@ export const planStandaloneRoleHandover = ({
         'rolePermissionFlag',
         flatEntityMaps.flatRolePermissionFlagMaps,
         flatRole.rolePermissionFlagUniversalIdentifiers,
+        ({ permissionFlagUniversalIdentifier }) =>
+          getRolePermissionFlagUniversalIdentifier({
+            applicationUniversalIdentifier:
+              workspaceCustomApplicationUniversalIdentifier,
+            roleUniversalIdentifier: handedOverRoleUniversalIdentifier,
+            permissionFlagUniversalIdentifier,
+          }),
       ),
       ...toRows(
         'rowLevelPermissionRule',
         flatEntityMaps.flatRowLevelPermissionRuleMaps,
         flatRole.rowLevelPermissionRuleUniversalIdentifiers,
+        deriveChannelRecordRuleUniversalIdentifier('rule'),
       ),
       ...toRows(
         'rowLevelPermissionPredicateGroup',
         flatEntityMaps.flatRowLevelPermissionPredicateGroupMaps,
         flatRole.rowLevelPermissionPredicateGroupUniversalIdentifiers,
+        deriveChannelRecordRuleUniversalIdentifier('group'),
       ),
       ...toRows(
         'rowLevelPermissionPredicate',
         flatEntityMaps.flatRowLevelPermissionPredicateMaps,
         flatRole.rowLevelPermissionPredicateUniversalIdentifiers,
+        deriveChannelRecordRuleUniversalIdentifier('predicate'),
       ),
       ...toRows(
         'inboxChannelRole',

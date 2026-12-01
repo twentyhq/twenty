@@ -32,6 +32,10 @@ const ROLE_RELATED_FLAT_ENTITY_MAPS_KEYS = (
     'rowLevelPermissionPredicate',
     'rowLevelPermissionPredicateGroup',
     'agentChatChannelRole',
+    'agentChatChannel',
+    'fieldMetadata',
+    'objectMetadata',
+    'permissionFlag',
   ] as const
 ).map(getMetadataFlatEntityMapsKey);
 
