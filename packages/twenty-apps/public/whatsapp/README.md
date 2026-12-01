@@ -4,11 +4,28 @@
 
 ## ✨ What you get
 
-- **Every conversation in your CRM**: WhatsApp messages land on the Person with that phone number and on their Company, next to their emails
-- **Reply without leaving Twenty**: answer from the conversation's thread, files included, sent from your own WhatsApp account
-- **Contacts created for you**: the people you message on WhatsApp become People in Twenty
-- **Personal chats stay personal**: only conversations with people already in Twenty are imported by default, and you can hand-pick the rest
-- **Linked like WhatsApp Desktop**: each teammate scans a QR code with their phone, no password to type
+- **Every conversation in your CRM**
+- **Reply without leaving Twenty**
+- **Contacts created for you**
+- **Personal chats stay personal**: imported conversations are private by default
+
+## 💳 Billing
+
+**$7 per month** per connected WhatsApp account. Billing follows the number of connected accounts, so disconnecting one stops its charge.
+
+## 🚀 Get started
+
+1. Connect your WhatsApp in [Apps preferences](/settings/app-preferences).
+2. On your phone, open WhatsApp → **Settings → Linked devices → Link a device** and scan the QR code.
+
+Your WhatsApp conversations, on the people and companies they're about.**
+
+## ✨ What you get
+
+- **Every conversation in your CRM**
+- **Reply without leaving Twenty**
+- **Contacts created for you**
+- **Personal chats stay personal**: imported conversations are private by default
 
 ## 💳 Billing
 
