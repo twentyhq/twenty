@@ -6,7 +6,7 @@ export const getAppEventTriggerSettingsErrors = ({
   settings,
   subject,
 }: {
-  settings: AppEventTriggerManifestSettings;
+  settings: Pick<AppEventTriggerManifestSettings, 'eventUniversalIdentifier'>;
   subject: string;
 }): string[] => {
   if (!isPlainObject(settings)) {
