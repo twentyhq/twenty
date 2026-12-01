@@ -1,8 +1,12 @@
 import { randomUUID } from 'crypto';
 
-import { ResourceNotFoundException } from '@aws-sdk/client-lambda';
+import {
+  ResourceNotFoundException,
+  waitUntilFunctionUpdatedV2,
+} from '@aws-sdk/client-lambda';
 import { DEPENDENCY_LAYER_FIXTURE } from 'test/integration/logic-function-lambda/constants/dependency-layer-fixture.constant';
 import { type FlociLambdaDriver } from 'test/integration/logic-function-lambda/types/floci-lambda-driver.type';
+import { clearCachedLambdaFunctions } from 'test/integration/logic-function-lambda/utils/clear-cached-lambda-functions.util';
 import { getWorkspaceCustomFlatApplication } from 'test/integration/logic-function-lambda/utils/get-workspace-custom-flat-application.util';
 import { publishDependencyLayerFixture } from 'test/integration/logic-function-lambda/utils/publish-dependency-layer-fixture.util';
 import { switchToFlociLambdaDriver } from 'test/integration/logic-function-lambda/utils/switch-to-floci-lambda-driver.util';
@@ -28,6 +32,7 @@ import { LogicFunctionExecutionStatus } from 'src/engine/metadata-modules/logic-
 import {
   LogicFunctionEntity,
   LogicFunctionExecutionMode,
+  LOGIC_FUNCTION_RUNTIME,
 } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { type LogicFunctionFromSourceService } from 'src/engine/metadata-modules/logic-function/services/logic-function-from-source.service';
@@ -62,6 +67,10 @@ const SLOW_SOURCE = `export const main = async (): Promise<object> => {
 const GREETING_CODE_STEP_SOURCE = `export const main = async (params: { name: string }): Promise<object> => ({
   greeting: \`Hi \${params.name}\`,
   literal: '{{trigger.name}}',
+});`;
+
+const NODE_VERSION_SOURCE = `export const main = async (): Promise<object> => ({
+  nodeMajorVersion: Number(process.versions.node.split('.')[0]),
 });`;
 
 const buildVersionedSource = (version: number) =>
@@ -276,6 +285,36 @@ describe('Logic functions on the Lambda driver (integration)', () => {
   );
 
   it(
+    'moves a Lambda still on an older runtime onto the current one',
+    async () => {
+      const { lambdaClient } = flociLambdaDriver;
+      const logicFunctionId = await createLogicFunction({
+        sourceHandlerCode: NODE_VERSION_SOURCE,
+      });
+
+      await runLogicFunction(logicFunctionId);
+      await lambdaClient.updateFunctionConfiguration({
+        FunctionName: logicFunctionId,
+        Runtime: 'nodejs22.x',
+      });
+      await waitUntilFunctionUpdatedV2(
+        { client: lambdaClient, maxWaitTime: 60 },
+        { FunctionName: logicFunctionId },
+      );
+      await clearCachedLambdaFunctions();
+
+      expect((await runLogicFunction(logicFunctionId)).data).toEqual({
+        nodeMajorVersion: 26,
+      });
+      expect(
+        (await lambdaClient.getFunction({ FunctionName: logicFunctionId }))
+          .Configuration?.Runtime,
+      ).toBe(LOGIC_FUNCTION_RUNTIME);
+    },
+    LAMBDA_TEST_TIMEOUT_MS,
+  );
+
+  it(
     'moves every function of the application to a regenerated SDK client',
     async () => {
       const firstLogicFunctionId = await createLogicFunction({
@@ -388,6 +427,39 @@ describe('Logic functions on the Lambda driver (integration)', () => {
         (await lambdaClient.getFunction({ FunctionName: logicFunctionId }))
           .Configuration?.LastModified,
       ).toBe(installedLambda.Configuration?.LastModified);
+    },
+    LAMBDA_TEST_TIMEOUT_MS,
+  );
+
+  it(
+    'runs a PREBUILT function on demand from its installed bundle',
+    async () => {
+      const logicFunctionId = await createLogicFunction();
+      const logicFunctionRepository =
+        getCoreRepository<LogicFunctionEntity>(LogicFunctionEntity);
+
+      await logicFunctionRepository.update(
+        { id: logicFunctionId },
+        { executionMode: LogicFunctionExecutionMode.PREBUILT },
+      );
+      await getAppProviderByClassName<WorkspaceCacheService>(
+        'WorkspaceCacheService',
+      ).invalidateAndRecompute(SEED_APPLE_WORKSPACE_ID, [
+        'flatLogicFunctionMaps',
+      ]);
+
+      expect(await runLogicFunction(logicFunctionId)).toMatchObject({
+        status: LogicFunctionExecutionStatus.SUCCESS,
+      });
+
+      const { checksum } = await logicFunctionRepository.findOneByOrFail({
+        id: logicFunctionId,
+      });
+      const lambda = await flociLambdaDriver.lambdaClient.getFunction({
+        FunctionName: logicFunctionId,
+      });
+
+      expect(lambda.Tags?.[LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG]).toBe(checksum);
     },
     LAMBDA_TEST_TIMEOUT_MS,
   );

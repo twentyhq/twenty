@@ -1084,6 +1084,11 @@ msgstr "عامل «{label}» بایگانی شده است یا به مرحله �
 msgid "Agent \"{label}\" is archived."
 msgstr "عامل \"{label}\" بایگانی شده است."
 
+#. js-lingui-id: 53k9lg
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
+msgid "Agent app event trigger eventUniversalIdentifier must be a UUID"
+msgstr ""
+
 #. js-lingui-id: xPBilO
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
@@ -1373,6 +1378,11 @@ msgstr "عاملی با این نام از قبل وجود دارد"
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "An agent with this name already exists."
 msgstr "عاملی با این نام از قبل وجود دارد."
+
+#. js-lingui-id: 6KvzX5
+#: src/engine/core-modules/application/utils/to-allowed-outbound-hosts-or-throw.util.ts
+msgid "An application can declare up to {MAX_ALLOWED_OUTBOUND_HOSTS} allowed outbound hosts"
+msgstr "یک برنامه می‌تواند تا {MAX_ALLOWED_OUTBOUND_HOSTS} میزبان خروجی مجاز اعلام کند"
 
 #. js-lingui-id: uU52TI
 #: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
@@ -3278,6 +3288,11 @@ msgstr "یک نوع فعالیت خط زمانی موجود را برای باز
 #: src/engine/permissions/internal/record-share/utils/resolve-record-share-principal-or-throw.util.ts
 msgid "Choose one person or one role to share with."
 msgstr "یک شخص یا یک نقش را برای اشتراک گذاری انتخاب کنید."
+
+#. js-lingui-id: Jofmpw
+#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
+msgid "Choose the app event that starts the workflow"
+msgstr ""
 
 #. js-lingui-id: 8+4T+u
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -7575,6 +7590,11 @@ msgstr "فیلتر نامعتبر: برای فیلتر کردن بر اساس ا
 msgid "Invalid formula: {errorMessage}"
 msgstr "فرمول نامعتبر: {errorMessage}"
 
+#. js-lingui-id: zd7E0B
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
+msgid "Invalid formula: it could not be compiled together with the formulas it reads"
+msgstr ""
+
 #. js-lingui-id: uJjrgd
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Invalid formula: write it as text"
@@ -10526,7 +10546,7 @@ msgstr "فقط یک مدیر سرور می تواند کدهای بازیابی 
 #. js-lingui-id: IaMNjk
 #: src/engine/core-modules/public-domain/public-domain.exception.ts
 msgid "Only a validated custom domain can be primary."
-msgstr ""
+msgstr "فقط یک دامنه سفارشی تأییدشده می‌تواند اصلی باشد."
 
 #. js-lingui-id: VBcVkv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
@@ -16233,6 +16253,11 @@ msgstr "این نسخه از برنامه از قبل در این فضای کا�
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-type-object.util.ts
 msgid "This view type is not available on this object"
 msgstr "این نوع نما در این شیء در دسترس نیست"
+
+#. js-lingui-id: 354vst
+#: src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service.ts
+msgid "This widget can only be added to record pages of objects it applies to."
+msgstr "این ویجت فقط می‌تواند به صفحه‌های رکوردِ اشیایی که برای آن‌ها اعمال می‌شود اضافه شود."
 
 #. js-lingui-id: 2s7ieZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts

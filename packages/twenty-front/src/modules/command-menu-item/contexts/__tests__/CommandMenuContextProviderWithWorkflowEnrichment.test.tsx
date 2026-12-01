@@ -140,7 +140,7 @@ const renderWorkflowCommands = ({
     }
 
     if (state === inboxNamesByLegacyNameSelector) {
-      return { agentChatThread: 'agentChatThread' };
+      return { agentChatThread: 'inboxThread' };
     }
 
     return state === currentWorkspaceState ? CURRENT_WORKSPACE : null;

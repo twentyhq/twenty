@@ -19,6 +19,7 @@ import { resolveSyncedApplicationCapabilities } from 'src/engine/core-modules/ap
 import { resolveSyncedApplicationIframeMediaPermissions } from 'src/engine/core-modules/application/utils/resolve-synced-application-iframe-media-permissions.util';
 import { toApplicationCapabilities } from 'src/engine/core-modules/application/utils/to-application-capabilities.util';
 import { toApplicationBillingPricesOrThrow } from 'src/engine/core-modules/application/utils/to-application-billing-prices-or-throw.util';
+import { toAllowedOutboundHostsOrThrow } from 'src/engine/core-modules/application/utils/to-allowed-outbound-hosts-or-throw.util';
 import { toRequestedIframeMediaPermissionsOrThrow } from 'src/engine/core-modules/application/utils/to-requested-iframe-media-permissions-or-throw.util';
 import { ApplicationManifestMigrationService } from 'src/engine/core-modules/application/application-manifest/application-manifest-migration.service';
 import { ApplicationUninstallService } from 'src/engine/core-modules/application/application-manifest/services/application-uninstall.service';
@@ -99,6 +100,7 @@ export class ApplicationSyncService {
     toRequestedIframeMediaPermissionsOrThrow(
       manifest.application.requestedIframeMediaPermissions,
     );
+    toAllowedOutboundHostsOrThrow(manifest.application.allowedOutboundHosts);
     toApplicationBillingPricesOrThrow(manifest.application.billing?.prices);
 
     const ownerFlatApplication: FlatApplication = dryRun
@@ -212,6 +214,9 @@ export class ApplicationSyncService {
       ),
       grantedIframeMediaPermissions: toRequestedIframeMediaPermissionsOrThrow(
         manifest.application.requestedIframeMediaPermissions,
+      ),
+      allowedOutboundHosts: toAllowedOutboundHostsOrThrow(
+        manifest.application.allowedOutboundHosts,
       ),
       logicFunctionLayerId: null,
       requestedRoleId: null,
@@ -332,6 +337,9 @@ export class ApplicationSyncService {
             requestedIframeMediaPermissions:
               manifest.application.requestedIframeMediaPermissions,
           }),
+        allowedOutboundHosts: toAllowedOutboundHostsOrThrow(
+          manifest.application.allowedOutboundHosts,
+        ),
         frontComponentSharedDependenciesChecksum,
         frontComponentSharedDependenciesBuiltPath,
         applicationRegistrationId: resolvedRegistrationId,

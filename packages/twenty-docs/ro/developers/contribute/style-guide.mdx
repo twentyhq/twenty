@@ -98,7 +98,7 @@ export const Page = () => {
 * **`type` în loc de `interface`** — mai flexibil, mai ușor de compus
 * **Șiruri literale în loc de enum-uri** — cu excepția enum-urilor generate de GraphQL codegen și a API-urilor interne ale bibliotecii
 * **Fără `any`** — TypeScript strict este impus
-* **Fără importuri de tip** — folosește importuri obișnuite (impus de Oxlint `typescript/consistent-type-imports`)
+* **Import de tip integrat** — `import { type Foo } din '...'' pentru importurile numai de tip (impuse de Oxlint `typescript/consistent-type-imports\`)
 * **Folosește [Zod](https://github.com/colinhacks/zod)** pentru validarea în timp de execuție a obiectelor netipizate
 
 ## JavaScript
@@ -134,10 +134,13 @@ const StyledButton = styled.button`
 `;
 
 // ✅ Good
+import { styled } from '@linaria/react';
+import { themeCssVariables } from 'twenty-ui/theme';
+
 const StyledButton = styled.button`
-  color: ${({ theme }) => theme.font.color.primary};
-  font-size: ${({ theme }) => theme.font.size.md};
-  margin-left: ${({ theme }) => theme.spacing(1)};
+  color: ${themeCssVariables.font.color.primary};
+  font-size: ${themeCssVariables.font.size.md};
+  margin-left: ${themeCssVariables.spacing[1]};
 `;
 ```
 
@@ -151,7 +154,7 @@ import { Foo } from '../../../../../testing/decorators/Foo';
 
 // ✅ Good
 import { Foo } from '~/testing/decorators/Foo';
-import { Bar } from '@/modules/bar/components/Bar';
+import { Bar } from '@/bar/components/Bar';
 ```
 
 ## Structura folderelor

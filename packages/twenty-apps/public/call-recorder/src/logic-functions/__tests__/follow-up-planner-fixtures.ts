@@ -5,7 +5,6 @@ export const ALEX_WORKSPACE_MEMBER_ID = '6f1c0b52-4d9e-4b8a-9f7e-1a2b3c4d5e01';
 export const SAM_WORKSPACE_MEMBER_ID = '6f1c0b52-4d9e-4b8a-9f7e-1a2b3c4d5e02';
 export const ANA_PERSON_ID = '0a8d3e2f-7b6c-4a5d-8e9f-0a1b2c3d4e03';
 
-// Alex organizes and gets the recap, Sam is a member without one, Ana is the customer.
 export const ATTENDEES: FollowUpAttendee[] = [
   {
     name: 'Alex Kim',
@@ -61,6 +60,23 @@ export const SEND_EMAIL_TOOL: ProposableFollowUpTool = {
   },
 };
 
+export const CREATE_ONE_TASK_TOOL: ProposableFollowUpTool = {
+  name: 'create_one_task',
+  description: 'Create a new Task record.',
+  inputSchema: {
+    type: 'object',
+    properties: {
+      title: { type: 'string' },
+      assigneeId: { type: 'string' },
+      status: { $ref: '#/$defs/taskStatus' },
+    },
+    required: ['title'],
+    $defs: {
+      taskStatus: { type: 'string', enum: ['TODO', 'IN_PROGRESS', 'DONE'] },
+    },
+  },
+};
+
 export const TRANSCRIPT = [
   {
     participant: { name: 'Ana Ruiz' },
@@ -77,3 +93,12 @@ export const TRANSCRIPT = [
     ],
   },
 ];
+
+export const FOLLOW_UP_EMAIL_ARGUMENTS = {
+  recipients: { to: 'ana@customer.com', cc: '', bcc: '' },
+  subject: 'Pricing from today',
+  body: {
+    type: 'text',
+    text: 'Hi Ana,\n\nHere is the pricing. Reach me at alex@acme.com.\n\nAlex',
+  },
+};

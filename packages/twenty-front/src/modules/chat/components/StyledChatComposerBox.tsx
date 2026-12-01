@@ -15,9 +15,4 @@ export const StyledChatComposerBox = styled.div`
   gap: ${CHAT_COMPOSER_BOX_GAP};
   padding: ${themeCssVariables.spacing[2]};
   width: 100%;
-
-  &:focus-within {
-    border-color: ${themeCssVariables.color.blue};
-    box-shadow: 0px 0px 0px 3px ${themeCssVariables.color.transparent.blue2};
-  }
 `;

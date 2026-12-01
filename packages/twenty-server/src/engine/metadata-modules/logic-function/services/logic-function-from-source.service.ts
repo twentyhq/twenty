@@ -15,7 +15,10 @@ import { CreateLogicFunctionFromSourceInput } from 'src/engine/metadata-modules/
 import { LogicFunctionExecutionResultDTO } from 'src/engine/metadata-modules/logic-function/dtos/logic-function-execution-result.dto';
 import { LogicFunctionDTO } from 'src/engine/metadata-modules/logic-function/dtos/logic-function.dto';
 import { type UpdateLogicFunctionFromSourceInput } from 'src/engine/metadata-modules/logic-function/dtos/update-logic-function-from-source.input';
-import { LogicFunctionExecutionMode } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
+import {
+  LogicFunctionExecutionMode,
+  LOGIC_FUNCTION_RUNTIME,
+} from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import {
   LogicFunctionException,
   LogicFunctionExceptionCode,
@@ -364,7 +367,7 @@ export class LogicFunctionFromSourceService {
     }
 
     const { builtCode } = await this.logicFunctionExecutorService.transpile({
-      targetRuntime: flatLogicFunction.runtime,
+      targetRuntime: LOGIC_FUNCTION_RUNTIME,
       sourceCode,
       sourceFileName: flatLogicFunction.sourceHandlerPath,
       builtFileName: flatLogicFunction.builtHandlerPath,
@@ -420,7 +423,6 @@ export class LogicFunctionFromSourceService {
       payload,
       userId,
       userWorkspaceId,
-      executionMode: LogicFunctionExecutionMode.LIVE,
     });
 
     return fromLogicFunctionExecuteResultToDTO(result);

@@ -6,6 +6,10 @@ const StyledTableFooter = styled.div`
   display: flex;
   justify-content: flex-end;
   padding: ${themeCssVariables.spacing[2]} 0;
+
+  *:has(> [data-table-row]:last-child > [data-table-header]) + & {
+    border-top: none;
+  }
 `;
 
 export { StyledTableFooter as TableFooter };
