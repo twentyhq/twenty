@@ -28,6 +28,8 @@ import {
   EXECUTOR_LAMBDA_MEMORY_MB,
   EXECUTOR_LAMBDA_TIMEOUT_SECONDS,
   LAMBDA_EPHEMERAL_STORAGE_MB,
+  LAMBDA_EXECUTOR_VERSION,
+  LAMBDA_EXECUTOR_VERSION_TAG,
   LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG,
   LAMBDA_SDK_CLIENT_CHECKSUM_TAG,
   PREBUILT_BUNDLE_FILE_NAME,
@@ -35,7 +37,10 @@ import {
   PREBUILT_INSTALL_LOCK_RETRY_MS,
   PREBUILT_INSTALL_LOCK_TTL_MS,
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
-import { LOGIC_FUNCTION_RUNTIME } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
+import {
+  LogicFunctionExecutionMode,
+  LOGIC_FUNCTION_RUNTIME,
+} from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import { type LambdaDriverOptions } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/lambda-driver.type';
 import { type LambdaExecutorReference } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/lambda-executor-reference.type';
 import { type LambdaAwsClientService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-aws-client.service';
@@ -263,6 +268,7 @@ export class LambdaExecutorManagerService {
               Resource: functionArn,
               Tags: {
                 [LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG]: checksum,
+                [LAMBDA_EXECUTOR_VERSION_TAG]: String(LAMBDA_EXECUTOR_VERSION),
               },
             }),
           );
@@ -286,21 +292,47 @@ export class LambdaExecutorManagerService {
   ): Promise<string | null> {
     const lambdaExecutor = await this.getLambdaExecutor(flatLogicFunction);
 
-    if (!isDefined(lambdaExecutor)) {
+    if (!isDefined(lambdaExecutor) || this.isExecutorOutdated(lambdaExecutor)) {
       return null;
     }
 
     return lambdaExecutor.Tags?.[LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG] ?? null;
   }
 
+  // A Lambda on a newer executor, left by a newer pod during a rollout, is used as is.
+  private isExecutorOutdated(
+    lambdaExecutor: Pick<GetFunctionCommandOutput, 'Tags'>,
+  ): boolean {
+    const deployedVersion = Number(
+      lambdaExecutor.Tags?.[LAMBDA_EXECUTOR_VERSION_TAG],
+    );
+
+    return (
+      !Number.isInteger(deployedVersion) ||
+      deployedVersion < LAMBDA_EXECUTOR_VERSION
+    );
+  }
+
+  // A PREBUILT function gets the current executor from its bundle install, which runs first.
+  private shouldRedeployExecutorCode({
+    flatLogicFunction,
+    lambdaExecutor,
+  }: {
+    flatLogicFunction: ExecutableFlatLogicFunction;
+    lambdaExecutor: Pick<GetFunctionCommandOutput, 'Tags'>;
+  }): boolean {
+    return (
+      flatLogicFunction.executionMode !== LogicFunctionExecutionMode.PREBUILT &&
+      this.isExecutorOutdated(lambdaExecutor)
+    );
+  }
+
   private async checkBuildStatus(context: ExecutorBuildContext): Promise<{
     canSkip: boolean;
     lambdaExecutor: GetFunctionCommandOutput | undefined;
   }> {
-    const { flatApplication } = context;
-    const lambdaExecutor = await this.getLambdaExecutor(
-      context.flatLogicFunction,
-    );
+    const { flatApplication, flatLogicFunction } = context;
+    const lambdaExecutor = await this.getLambdaExecutor(flatLogicFunction);
 
     const isActive = lambdaExecutor?.Configuration?.State === 'Active';
     const isOnCurrentRuntime =
@@ -310,6 +342,7 @@ export class LambdaExecutorManagerService {
       isDefined(lambdaExecutor) &&
       isActive &&
       isOnCurrentRuntime &&
+      !this.shouldRedeployExecutorCode({ flatLogicFunction, lambdaExecutor }) &&
       !flatApplication.isSdkLayerStale &&
       (await this.layerManager.hasExpectedLayers({
         lambdaExecutor,
@@ -387,6 +420,16 @@ export class LambdaExecutorManagerService {
       return;
     }
 
+    const shouldRedeployExecutorCode = this.shouldRedeployExecutorCode({
+      flatLogicFunction,
+      lambdaExecutor,
+    });
+
+    if (shouldRedeployExecutorCode) {
+      await this.updateExecutorCode(functionName);
+      await this.awsClient.waitFunctionUpdated(functionName);
+    }
+
     await this.updateExecutorConfiguration({
       flatLogicFunction,
       depsLayerArn,
@@ -395,16 +438,43 @@ export class LambdaExecutorManagerService {
     await this.awsClient.waitFunctionUpdated(functionName);
 
     const functionArn = lambdaExecutor.Configuration?.FunctionArn;
+    const tags: Record<string, string> = {
+      ...(isDefined(sdkClientCoreChecksum)
+        ? { [LAMBDA_SDK_CLIENT_CHECKSUM_TAG]: sdkClientCoreChecksum }
+        : {}),
+      ...(shouldRedeployExecutorCode
+        ? { [LAMBDA_EXECUTOR_VERSION_TAG]: String(LAMBDA_EXECUTOR_VERSION) }
+        : {}),
+    };
 
-    if (isDefined(sdkClientCoreChecksum) && isNonEmptyString(functionArn)) {
+    if (Object.keys(tags).length > 0 && isNonEmptyString(functionArn)) {
       const lambdaClient = await this.awsClient.getLambdaClient();
 
       await lambdaClient.send(
-        new TagResourceCommand({
-          Resource: functionArn,
-          Tags: { [LAMBDA_SDK_CLIENT_CHECKSUM_TAG]: sdkClientCoreChecksum },
+        new TagResourceCommand({ Resource: functionArn, Tags: tags }),
+      );
+    }
+  }
+
+  private async updateExecutorCode(functionName: string): Promise<void> {
+    const temporaryDirManager = new TemporaryDirManager();
+    const { sourceTemporaryDir, lambdaZipPath } =
+      await temporaryDirManager.init();
+
+    try {
+      await copyExecutor(sourceTemporaryDir);
+      await createZipFile(sourceTemporaryDir, lambdaZipPath);
+
+      const lambdaClient = await this.awsClient.getLambdaClient();
+
+      await lambdaClient.send(
+        new UpdateFunctionCodeCommand({
+          FunctionName: functionName,
+          ZipFile: await fs.readFile(lambdaZipPath),
         }),
       );
+    } finally {
+      await temporaryDirManager.clean();
     }
   }
 
@@ -463,10 +533,13 @@ export class LambdaExecutorManagerService {
         Timeout: EXECUTOR_LAMBDA_TIMEOUT_SECONDS,
         MemorySize: EXECUTOR_LAMBDA_MEMORY_MB,
         EphemeralStorage: { Size: LAMBDA_EPHEMERAL_STORAGE_MB },
-        Tags: buildLambdaResourceTags({
-          resourceTags: this.options.resourceTags,
-          sdkClientCoreChecksum,
-        }),
+        Tags: {
+          ...buildLambdaResourceTags({
+            resourceTags: this.options.resourceTags,
+            sdkClientCoreChecksum,
+          }),
+          [LAMBDA_EXECUTOR_VERSION_TAG]: String(LAMBDA_EXECUTOR_VERSION),
+        },
       };
 
       const lambdaClient = await this.awsClient.getLambdaClient();
