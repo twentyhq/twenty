@@ -1,6 +1,5 @@
 import { type LayoutCustomizationBarEdge } from '@/layout-customization/types/LayoutCustomizationBarEdge';
-
-type LayoutCustomizationBarFilletSide = 'start' | 'end';
+import { type LayoutCustomizationBarFilletSide } from '@/layout-customization/types/LayoutCustomizationBarFilletSide';
 
 const ADJACENT_EDGE_BY_SIDE: Record<
   LayoutCustomizationBarEdge,

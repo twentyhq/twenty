@@ -6,16 +6,15 @@ import { FileUploadProvider } from '@/file-upload/components/FileUploadProvider'
 import { InformationBannerIsImpersonating } from '@/information-banner/components/impersonate/InformationBannerIsImpersonating';
 import { KeyboardShortcutMenu } from '@/keyboard-shortcut-menu/components/KeyboardShortcutMenu';
 import { LayoutCustomizationBar } from '@/layout-customization/components/LayoutCustomizationBar';
+import { LayoutCustomizationViewportFitEffect } from '@/layout-customization/components/LayoutCustomizationViewportFitEffect';
 import { LAYOUT_CUSTOMIZATION_VIEWPORT_PADDING } from '@/layout-customization/constants/LayoutCustomizationViewportPadding';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
-import { computeLayoutCustomizationFit } from '@/layout-customization/utils/computeLayoutCustomizationFit';
 import { MobileNavigationBar } from '@/navigation/components/MobileNavigationBar';
 import { PageDragDropProvider } from '@/navigation-menu-item/display/dnd/providers/PageDragDropProvider';
-import { NodeDimensionEffect } from '@/ui/utilities/dimensions/components/NodeDimensionEffect';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useIsMobile } from 'twenty-ui/utilities';
 import { styled } from '@linaria/react';
-import { type CSSProperties, useRef, useState } from 'react';
+import { useRef } from 'react';
 import { Outlet } from 'react-router-dom';
 import { themeCssVariables } from 'twenty-ui/theme';
 
@@ -121,24 +120,8 @@ export const DefaultLayout = () => {
     isLayoutCustomizationModeEnabledState,
   );
   const viewportRef = useRef<HTMLDivElement>(null);
-  const [viewportSize, setViewportSize] = useState({ width: 0, height: 0 });
 
-  const isLayoutScaledDown =
-    isLayoutCustomizationModeEnabled && !isMobile && viewportSize.width > 0;
-
-  const layoutFit = computeLayoutCustomizationFit({
-    viewportWidth: viewportSize.width,
-    viewportHeight: viewportSize.height,
-    padding: LAYOUT_CUSTOMIZATION_VIEWPORT_PADDING,
-  });
-
-  const layoutFitStyle = isLayoutScaledDown
-    ? ({
-        '--layout-customization-offset': `${LAYOUT_CUSTOMIZATION_VIEWPORT_PADDING}px`,
-        '--layout-customization-scale-x': layoutFit.scaleX,
-        '--layout-customization-scale-y': layoutFit.scaleY,
-      } as CSSProperties)
-    : undefined;
+  const isLayoutScaledDown = isLayoutCustomizationModeEnabled && !isMobile;
 
   return (
     <>
@@ -147,13 +130,9 @@ export const DefaultLayout = () => {
           ref={viewportRef}
           data-layout-customization={isLayoutScaledDown || undefined}
         >
-          <NodeDimensionEffect
-            elementRef={viewportRef}
-            onDimensionChange={setViewportSize}
-          />
+          <LayoutCustomizationViewportFitEffect viewportRef={viewportRef} />
           <StyledLayout
             data-layout-customization={isLayoutScaledDown || undefined}
-            style={layoutFitStyle}
           >
             <AppErrorBoundary FallbackComponent={AppFullScreenErrorFallback}>
               <InformationBannerIsImpersonating />
@@ -172,10 +151,7 @@ export const DefaultLayout = () => {
             </AppErrorBoundary>
           </StyledLayout>
           <LayoutCustomizationBar
-            gutter={
-              isLayoutScaledDown ? LAYOUT_CUSTOMIZATION_VIEWPORT_PADDING : 0
-            }
-            viewportSize={viewportSize}
+            gutter={isMobile ? 0 : LAYOUT_CUSTOMIZATION_VIEWPORT_PADDING}
           />
         </StyledViewport>
       </FileUploadProvider>
