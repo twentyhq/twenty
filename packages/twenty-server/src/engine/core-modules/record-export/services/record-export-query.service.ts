@@ -21,6 +21,7 @@ import {
   type RecordExportQueryParameters,
 } from 'src/engine/core-modules/record-export/types/record-export-parameters.type';
 import { type RecordExportQueryContext } from 'src/engine/core-modules/record-export/types/record-export-query-context.type';
+import { findRecordExportApplicationIds } from 'src/engine/core-modules/record-export/utils/find-record-export-application-ids.util';
 import { buildRecordExportSelectedFieldFinder } from 'src/engine/core-modules/record-export/utils/build-record-export-selected-field-finder.util';
 import { expandMorphRelationExportFields } from 'src/engine/core-modules/record-export/utils/expand-morph-relation-export-fields.util';
 import { parseRecordExportQueryOrThrow } from 'src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util';
@@ -95,23 +96,6 @@ export class RecordExportQueryService {
         graphQLResolverNameMap,
         flatObjectMetadataMaps,
       });
-    const getI18nContext =
-      await this.applicationTranslationCatalogService.getI18nContextByApplicationId(
-        {
-          applicationIds: [
-            ...new Set(
-              Object.values(flatFieldMetadataMaps.byUniversalIdentifier)
-                .filter(isDefined)
-                .map((field) => field.applicationId),
-            ),
-          ],
-          locale: getRecordExportLocale(authContext),
-          workspaceId: authContext.workspace.id,
-        },
-      );
-    const i18n = this.i18nService.getI18nInstance(
-      getRecordExportLocale(authContext),
-    );
     // Aliases can select edges and node more than once
     const nodeSelections = fieldSelections
       .filter(({ fieldName }) => fieldName === 'edges')
@@ -119,6 +103,24 @@ export class RecordExportQueryService {
         selections.filter(({ fieldName }) => fieldName === 'node'),
       )
       .flatMap(({ selections }) => selections);
+    const getI18nContext =
+      await this.applicationTranslationCatalogService.getI18nContextByApplicationId(
+        {
+          applicationIds: findRecordExportApplicationIds({
+            flatObjectMetadata,
+            selectedFieldNames: nodeSelections.map(
+              ({ fieldName }) => fieldName,
+            ),
+            flatObjectMetadataMaps,
+            flatFieldMetadataMaps,
+          }),
+          locale: getRecordExportLocale(authContext),
+          workspaceId: authContext.workspace.id,
+        },
+      );
+    const i18n = this.i18nService.getI18nInstance(
+      getRecordExportLocale(authContext),
+    );
     const columns = buildRecordExportColumns(
       this.buildExportFieldsFromSelectionOrThrow({
         selections: toRecordExportSelections(nodeSelections),

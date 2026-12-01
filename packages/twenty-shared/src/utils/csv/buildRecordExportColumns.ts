@@ -41,6 +41,8 @@ export const buildRecordExportColumns = (
     subFieldLabels?: Record<string, string>;
     // Narrows a composite field to these sub-fields, in this order
     subFieldNames?: string[];
+    selectedKeys?: string[];
+    subFieldSelectedKeys?: Record<string, string[]>;
     relationFieldName?: string;
     relatedRecordList?: RecordExportColumn['relatedRecordList'];
     aggregateOperation?: `${AggregateOperations}`;
@@ -107,6 +109,9 @@ export const buildRecordExportColumns = (
             fieldName: field.name,
             label: field.label,
             type: field.type,
+            ...(isDefined(field.selectedKeys) && {
+              selectedKeys: field.selectedKeys,
+            }),
             ...relationPath,
           },
         ];
@@ -120,6 +125,9 @@ export const buildRecordExportColumns = (
         label: `${field.label} / ${field.subFieldLabels?.[subFieldName] ?? label}`,
         type: field.type,
         subFieldName,
+        ...(isDefined(field.subFieldSelectedKeys?.[subFieldName]) && {
+          selectedKeys: field.subFieldSelectedKeys[subFieldName],
+        }),
         ...relationPath,
       }));
     }),

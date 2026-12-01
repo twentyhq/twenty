@@ -1,6 +1,8 @@
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { getLabelIdentifierFieldMetadataItem } from '@/object-metadata/utils/getLabelIdentifierFieldMetadataItem';
+import { type ObjectPermissionsByObjectMetadataId } from '@/object-metadata/types/ObjectPermissionsByObjectMetadataId';
+import { getObjectPermissionsForObject } from '@/object-metadata/utils/getObjectPermissionsForObject';
 import { getRelationIdFieldNames } from '@/object-metadata/utils/getRelationIdFieldNames';
 import { getRecordFieldLookupTarget } from '@/object-record/record-column-lookup/utils/getRecordFieldLookupTarget';
 import { isLookupTargetFieldReadable } from '@/object-record/record-column-lookup/utils/isLookupTargetFieldReadable';
@@ -12,6 +14,7 @@ import { ViewType } from '@/views/types/ViewType';
 import { COMPOSITE_FIELD_SUB_FIELD_LABELS } from 'twenty-shared/constants';
 import { FieldMetadataType, RelationType } from 'twenty-shared/types';
 import {
+  canAccessThroughAllRecordsOrRlsPermission,
   computeRelationWithArgumentsResponseKey,
   findById,
   isDefined,
@@ -73,6 +76,7 @@ type ExportedScopedRelationAlias = Pick<
   | 'summary'
   | 'scopedRelationJunction'
   | 'isRestricted'
+  | 'reachedObjectMetadataItemIds'
 >;
 
 const toScopedRelationSelections = ({
@@ -160,6 +164,7 @@ export const getRecordIndexExportSelections = ({
   objectMetadataItems,
   isLookupColumnsEnabled,
   scopedRelationAliases,
+  objectPermissionsByObjectMetadataId,
   viewType = ViewType.TABLE,
   groupByFieldMetadataItemId,
 }: {
@@ -174,10 +179,21 @@ export const getRecordIndexExportSelections = ({
   objectMetadataItems: EnrichedObjectMetadataItem[];
   isLookupColumnsEnabled: boolean;
   scopedRelationAliases: ExportedScopedRelationAlias[];
+  objectPermissionsByObjectMetadataId: ObjectPermissionsByObjectMetadataId;
   viewType?: ViewType;
   groupByFieldMetadataItemId?: string;
-}): RecordExportSelection[] =>
-  [
+}): RecordExportSelection[] => {
+  // The browser leaves out relations to records the user cannot read, so the export query must too
+  const isObjectReadable = (objectMetadataItemId: string) =>
+    canAccessThroughAllRecordsOrRlsPermission({
+      objectRecordsPermissions: getObjectPermissionsForObject(
+        objectPermissionsByObjectMetadataId,
+        objectMetadataItemId,
+      ),
+      operationType: 'read',
+    });
+
+  return [
     ...recordFields,
     // A board groups by a field it may hide, which the export still needs
     ...(viewType === ViewType.KANBAN && isDefined(groupByFieldMetadataItemId)
@@ -202,7 +218,12 @@ export const getRecordIndexExportSelections = ({
       );
 
       if (isDefined(scopedRelationAlias)) {
-        if (scopedRelationAlias.isRestricted) {
+        if (
+          scopedRelationAlias.isRestricted ||
+          !scopedRelationAlias.reachedObjectMetadataItemIds.every(
+            isObjectReadable,
+          )
+        ) {
           return [];
         }
 
@@ -229,7 +250,10 @@ export const getRecordIndexExportSelections = ({
         return toOwnColumnSelections(fieldMetadataItem);
       }
 
-      if (!isLookupTargetFieldReadable(lookupTarget)) {
+      if (
+        !isLookupTargetFieldReadable(lookupTarget) ||
+        !isObjectReadable(lookupTarget.relationObjectMetadataItem.id)
+      ) {
         return [];
       }
 
@@ -243,3 +267,4 @@ export const getRecordIndexExportSelections = ({
       ];
     })
     .reduce(addSelection, [{ fieldName: 'id', selections: [] }]);
+};

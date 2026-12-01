@@ -774,6 +774,25 @@ describe('record export lifecycle (integration)', () => {
       });
     };
 
+    it('keeps only the keys a query selects inside files and composite sub-fields', async () => {
+      const { columns } = await buildContext({
+        query:
+          'query { people { edges { node { avatarFile { fileId label } linkedinLink { secondaryLinks { label } } } } } }',
+      });
+
+      expect(columns.slice(1)).toEqual([
+        expect.objectContaining({
+          fieldName: 'avatarFile',
+          selectedKeys: ['fileId', 'label'],
+        }),
+        expect.objectContaining({
+          fieldName: 'linkedinLink',
+          subFieldName: 'secondaryLinks',
+          selectedKeys: ['label'],
+        }),
+      ]);
+    });
+
     it.each([
       ['not GraphQL', 'people {', 'must be a single findMany query'],
       [
@@ -804,7 +823,17 @@ describe('record export lifecycle (integration)', () => {
       [
         'a skipped query',
         'query { people @skip(if: true) { edges { node { id } } } }',
-        'must be a single findMany query',
+        'cannot use fragments or directives',
+      ],
+      [
+        'a query excluded through its root fragment',
+        'query { ...Root @include(if: false) } fragment Root on Query { people { edges { node { id } } } }',
+        'cannot use fragments or directives',
+      ],
+      [
+        'a nested fragment',
+        'query { people { edges { node { ...Person } } } } fragment Person on Person { id }',
+        'cannot use fragments or directives',
       ],
       [
         'an argument findMany does not take',
