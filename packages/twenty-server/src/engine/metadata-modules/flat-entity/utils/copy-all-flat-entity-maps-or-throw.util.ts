@@ -11,8 +11,6 @@ import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/typ
 import { type MetadataFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/metadata-flat-entity.type';
 import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
 
-// The build swaps entries in byUniversalIdentifier but never mutates an entity or
-// writes the id indexes, so only that index is copied (for...in beats spread here)
 const copyFlatEntityMaps = <TFlatEntity extends SyncableFlatEntity>(
   flatEntityMaps: FlatEntityMaps<TFlatEntity>,
 ): FlatEntityMaps<TFlatEntity> => {

@@ -197,8 +197,6 @@ export class WorkspaceMigrationFlatEntityMapsService {
     allRelatedFlatEntityMaps,
     allMetadataNameCacheToCompute,
   }: ComputeFromToAllFlatEntityMapsAndBuildOptionsArgs) {
-    // The workspace custom application can edit anything in the workspace, so it
-    // is validated against all of it rather than against the applications it references
     const dependencyAllFlatEntityMaps =
       applicationUniversalIdentifier ===
       workspaceCustomApplicationUniversalIdentifier
