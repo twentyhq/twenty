@@ -16,28 +16,32 @@ export class RecordAccessGroupWriteService {
     private readonly recordAccessGroupInMemoryPlanExecutorService: RecordAccessGroupInMemoryPlanExecutorService,
   ) {}
 
-  async isWriteTransactionRequired(args: {
+  async isWriteTransactionRequired(input: {
     workspaceId: string;
     objectMetadataId: string;
   }): Promise<boolean> {
-    return this.recordAccessGroupPlanService.isWriteTransactionRequired(args);
+    return this.recordAccessGroupPlanService.isWriteTransactionRequired(input);
   }
 
-  async isRecordsBeforeWriteRequired(args: {
+  async isRecordsBeforeWriteRequired(input: {
     workspaceId: string;
     objectMetadataId: string;
   }): Promise<boolean> {
-    return this.recordAccessGroupPlanService.isRecordsBeforeWriteRequired(args);
+    return this.recordAccessGroupPlanService.isRecordsBeforeWriteRequired(
+      input,
+    );
   }
 
-  async buildPlanBeforeRecordDeleted(args: {
+  async buildPlanBeforeRecordDeleted(input: {
     workspaceId: string;
     objectMetadataId: string;
     recordIds: string[];
     recordsBefore: Record<string, unknown>[];
     transactionScope: RecordPermissionTransactionScope;
   }): Promise<RecordAccessGroupPlanBeforeRecordDeleted> {
-    return this.recordAccessGroupPlanService.buildPlanBeforeRecordDeleted(args);
+    return this.recordAccessGroupPlanService.buildPlanBeforeRecordDeleted(
+      input,
+    );
   }
 
   async recomputeAfterWrite({

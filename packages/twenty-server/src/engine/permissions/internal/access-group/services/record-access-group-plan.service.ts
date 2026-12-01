@@ -504,13 +504,13 @@ export class RecordAccessGroupPlanService {
   }
 
   private async buildStepsAfterRecordUpdated(
-    args: Parameters<
+    input: Parameters<
       RecordAccessGroupPropagationService['findRelatedRecordsAfterRecordUpdated']
     >[0],
   ): Promise<RecordAccessGroupPlanRecordStep[]> {
     return buildRecordPlanSteps(
       await this.recordAccessGroupPropagationService.findRelatedRecordsAfterRecordUpdated(
-        args,
+        input,
       ),
     );
   }
