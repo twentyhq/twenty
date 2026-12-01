@@ -42,7 +42,7 @@ const listRecordPageLayoutsSchema = z.object({
   name: 'list_record_page_layouts',
   isReadOnly: true,
   description:
-    "Find record-page layouts, active tabs and widgets for an object (singular or plural name): tab ids, layout modes, widget ids, titles and each widget's Layout (e.g. KANBAN). Use it to locate a widget to edit, and for place_front_component positions. Layouts are shared by every record of the object.",
+    "Find record-page layouts, active tabs and widgets for an object (singular or plural name): tab ids, layout modes, widget ids, titles and each widget's Layout (e.g. KANBAN). Use it to locate a widget to read with get_page_layout_widget or edit, and for place_front_component positions. Layouts are shared by every record of the object.",
   category: ToolCategory.PAGE_LAYOUT,
   accessPolicy: PAGE_LAYOUT_READ_ACCESS_POLICY,
   icon: 'IconAppWindow',

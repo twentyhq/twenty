@@ -6,6 +6,7 @@ import { destroyOnePageLayoutWidget } from 'test/integration/metadata/suites/pag
 import { updateOnePageLayoutWidget } from 'test/integration/metadata/suites/page-layout-widget/utils/update-one-page-layout-widget.util';
 import { createOnePageLayout } from 'test/integration/metadata/suites/page-layout/utils/create-one-page-layout.util';
 import { destroyOnePageLayout } from 'test/integration/metadata/suites/page-layout/utils/destroy-one-page-layout.util';
+import { createOneViewFilter } from 'test/integration/metadata/suites/view-filter/utils/create-one-view-filter.util';
 import { createOneView } from 'test/integration/metadata/suites/view/utils/create-one-view.util';
 import { destroyOneView } from 'test/integration/metadata/suites/view/utils/destroy-one-view.util';
 import { findFieldMetadataIdByName } from 'test/integration/utils/find-field-metadata-id-by-name.util';
@@ -14,14 +15,18 @@ import { jestExpectToBeDefined } from 'test/utils/jest-expect-to-be-defined.util
 import {
   PageLayoutTabLayoutMode,
   PageLayoutType,
+  ViewFilterOperand,
   ViewType,
   WidgetType,
 } from 'twenty-shared/types';
 
+import { type PageLayoutWidgetToolOutput } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-widget-tool-output.type';
 import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget/enums/field-display-mode.enum';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 
 const NAME_PREFIX = 'MCP page layout tools';
+const CURRENT_RECORD_FILTER_VALUE =
+  '{"isCurrentRecordSelected":true,"selectedRecordIds":[]}';
 
 type ListedRecordPageLayout = {
   id: string;
@@ -48,6 +53,12 @@ const runPageLayoutTool = async <TResult>({
   return output.result;
 };
 
+const getWidget = (widgetId: string) =>
+  runPageLayoutTool<PageLayoutWidgetToolOutput>({
+    toolName: 'get_page_layout_widget',
+    toolArguments: { widgetId },
+  });
+
 describe('MCP page layout tools (integration)', () => {
   let pageLayoutId: string;
   let pageLayoutTabId: string;
@@ -67,6 +78,10 @@ describe('MCP page layout tools (integration)', () => {
     const stageFieldMetadataId = await findFieldMetadataIdByName({
       objectMetadataId: opportunityObjectMetadataId,
       fieldName: 'stage',
+    });
+    const companyFieldMetadataId = await findFieldMetadataIdByName({
+      objectMetadataId: opportunityObjectMetadataId,
+      fieldName: 'company',
     });
 
     const { data: layoutData } = await createOnePageLayout({
@@ -99,6 +114,16 @@ describe('MCP page layout tools (integration)', () => {
     });
 
     viewId = viewData.createView.id;
+
+    await createOneViewFilter({
+      expectToFail: false,
+      input: {
+        viewId,
+        fieldMetadataId: companyFieldMetadataId,
+        operand: ViewFilterOperand.IS,
+        value: CURRENT_RECORD_FILTER_VALUE,
+      },
+    });
 
     const createFieldWidget = async ({
       title,
@@ -214,5 +239,24 @@ describe('MCP page layout tools (integration)', () => {
       ]),
     );
     expect(listedWidgets?.map(({ id }) => id)).not.toContain(inactiveWidgetId);
+  });
+
+  it('should read the embedded view without listing its record scope filter', async () => {
+    expect(await getWidget(relatedRecordsWidgetId)).toMatchObject({
+      widget: {
+        id: relatedRecordsWidgetId,
+        pageObjectName: 'company',
+        layout: 'KANBAN',
+        fieldName: 'opportunities',
+      },
+      view: {
+        objectName: 'opportunity',
+        layout: 'KANBAN',
+        mainGroupByFieldName: 'stage',
+        isScopedToCurrentRecord: true,
+        filters: [],
+      },
+      viewUnavailableReason: null,
+    });
   });
 });
