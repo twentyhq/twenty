@@ -37,13 +37,12 @@ describe('getAgentChatPreviewPlainText', () => {
     ).toBe('Call Foo *Bar* [EU] at https://acme.com');
   });
 
-  it('drops a reference cut short at the end of the text', () => {
+  it('keeps an opening bracket pair that starts no reference', () => {
     expect(
       getAgentChatPreviewPlainText({
-        markdown:
-          'Ask [[record:workspaceMember:20202020-0000-4000-8000-000000000001:Jane Austen]] about [[record:company:20202020-0000-4000-8000-0000',
+        markdown: 'Search for [[ in the contract',
         assistantDisplayName: 'Scout',
       }),
-    ).toBe('Ask Jane Austen about');
+    ).toBe('Search for [[ in the contract');
   });
 });

@@ -74,4 +74,14 @@ describe('getAiChatThreadPreviewText', () => {
       }),
     ).toBe('Contact A$&B $$ Co next');
   });
+
+  it('drops a reference cut short at the end of a stored preview', () => {
+    expect(
+      getText({
+        lastMessageSenderWorkspaceMemberId: null,
+        lastMessageText:
+          'Ask [[record:workspaceMember:20202020-0000-4000-8000-000000000001:Jane Austen]] about [[record:company:20202020-0000-4000-8000-0000',
+      }),
+    ).toBe('Ask Jane Austen about');
+  });
 });

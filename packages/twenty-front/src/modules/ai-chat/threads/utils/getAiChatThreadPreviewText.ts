@@ -6,6 +6,8 @@ import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRec
 import { getAiChatSenderLabel } from '@/ai-chat/utils/getAiChatSenderLabel';
 import { type PartialWorkspaceMember } from '@/settings/roles/types/RoleWithPartialMembers';
 
+const TRUNCATED_TRAILING_CHAT_REFERENCE_PATTERN = /\[\[[^\]]*$/;
+
 export const getAiChatThreadPreviewText = ({
   thread,
   workspaceMembers,
@@ -21,7 +23,10 @@ export const getAiChatThreadPreviewText = ({
   assistantDisplayName: string;
 }): string | null => {
   const text = getAgentChatPreviewPlainText({
-    markdown: thread.lastMessageText ?? '',
+    markdown: (thread.lastMessageText ?? '').replace(
+      TRUNCATED_TRAILING_CHAT_REFERENCE_PATTERN,
+      '',
+    ),
     assistantDisplayName,
   });
 

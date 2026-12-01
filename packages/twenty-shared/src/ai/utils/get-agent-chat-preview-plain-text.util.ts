@@ -6,8 +6,6 @@ import { isAgentChatAssistantReference } from '@/ai/utils/is-agent-chat-assistan
 import { getPlainTextFromMarkdown } from '@/markdown/utils/get-plain-text-from-markdown.util';
 import { isDefined } from '@/utils/validation/isDefined';
 
-const TRUNCATED_TRAILING_CHAT_REFERENCE_PATTERN = /\[\[[^\]]*$/;
-
 const CHAT_REFERENCE_PLACEHOLDER_START = '\uE000';
 const CHAT_REFERENCE_PLACEHOLDER_END = '\uE001';
 const CHAT_REFERENCE_PLACEHOLDER_REGEX = new RegExp(
@@ -41,8 +39,7 @@ export const getAgentChatPreviewPlainText = ({
         ? segment
         : `${CHAT_REFERENCE_PLACEHOLDER_START}${index}${CHAT_REFERENCE_PLACEHOLDER_END}`,
     )
-    .join('')
-    .replace(TRUNCATED_TRAILING_CHAT_REFERENCE_PATTERN, '');
+    .join('');
 
   return getPlainTextFromMarkdown(markdownWithPlaceholders).replace(
     CHAT_REFERENCE_PLACEHOLDER_REGEX,
