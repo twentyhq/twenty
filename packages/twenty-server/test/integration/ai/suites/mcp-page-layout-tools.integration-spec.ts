@@ -59,6 +59,12 @@ const getWidget = (widgetId: string) =>
     toolArguments: { widgetId },
   });
 
+const updateWidget = (toolArguments: Record<string, unknown>) =>
+  runPageLayoutTool<object>({
+    toolName: 'update_page_layout_widget',
+    toolArguments,
+  });
+
 describe('MCP page layout tools (integration)', () => {
   let pageLayoutId: string;
   let pageLayoutTabId: string;
@@ -257,6 +263,29 @@ describe('MCP page layout tools (integration)', () => {
         filters: [],
       },
       viewUnavailableReason: null,
+    });
+  });
+
+  it('should show the widget on mobile only, then to everyone', async () => {
+    expect(
+      await updateWidget({
+        widgetId: relatedRecordsWidgetId,
+        visibility: { device: 'MOBILE' },
+      }),
+    ).toMatchObject({
+      visibility: { mode: 'CONDITIONS', device: 'MOBILE', roles: [] },
+    });
+
+    expect(await getWidget(relatedRecordsWidgetId)).toMatchObject({
+      widget: {
+        visibility: { mode: 'CONDITIONS', device: 'MOBILE', roles: [] },
+      },
+    });
+
+    await updateWidget({ widgetId: relatedRecordsWidgetId, visibility: null });
+
+    expect(await getWidget(relatedRecordsWidgetId)).toMatchObject({
+      widget: { visibility: { mode: 'EVERYONE' } },
     });
   });
 });
