@@ -957,6 +957,10 @@ export class ViewWidgetUpsertService {
             },
           });
 
+        const createdAt = new Date(
+          new Date(now).getTime() + sortsToCreate.length,
+        ).toISOString();
+
         sortsToCreate.push({
           id: sortId,
           workspaceId,
@@ -970,8 +974,8 @@ export class ViewWidgetUpsertService {
           direction: inputSort.direction ?? ViewSortDirection.ASC,
           relationTargetFieldMetadataId: null,
           relationTargetFieldMetadataUniversalIdentifier: null,
-          createdAt: now,
-          updatedAt: now,
+          createdAt,
+          updatedAt: createdAt,
           deletedAt: null,
         });
       } else {
