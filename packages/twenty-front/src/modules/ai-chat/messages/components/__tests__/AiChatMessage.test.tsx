@@ -1,8 +1,7 @@
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 
-import { type RenderAiChatAuthorHeader } from '@/ai-chat/thinking-steps/types/RenderAiChatAuthorHeader';
 import userEvent from '@testing-library/user-event';
 import { Provider as JotaiProvider } from 'jotai';
 import { type ExtendedUIMessage } from 'twenty-shared/ai';
@@ -33,22 +32,12 @@ import {
 i18n.load({ [SOURCE_LOCALE]: messages });
 i18n.activate(SOURCE_LOCALE);
 
-jest.mock('@/ai-chat/messages/components/AiChatMessagePartsRenderer', () => ({
-  AiChatMessagePartsRenderer: ({
-    messageParts,
-    renderAuthorHeader,
-  }: {
-    messageParts: ExtendedUIMessage['parts'];
-    renderAuthorHeader?: RenderAiChatAuthorHeader;
-  }) => (
-    <>
-      {renderAuthorHeader?.({ isWorking: false })}
-      {messageParts.map((part) => (part.type === 'text' ? part.text : null))}
-    </>
-  ),
+jest.mock('@/ai/hooks/useGetToolIndex', () => ({
+  useGetToolIndex: () => ({ toolIndex: [] }),
 }));
 
 jest.mock('@/ai-chat/message-content/components/LazyMarkdownRenderer', () => ({
+  LazyMarkdownContent: ({ text }: { text: string }) => <>{text}</>,
   LazyMarkdownRenderer: ({ text }: { text: string }) => <>{text}</>,
 }));
 
@@ -190,12 +179,14 @@ const renderMessage = ({
   currentWorkspaceMemberId,
   error,
   hasComposerQuote = false,
+  continuationMessageId,
 }: {
   messageId: string;
   isAiChatInboxEnabled: boolean;
   currentWorkspaceMemberId?: string;
   error?: Error;
   hasComposerQuote?: boolean;
+  continuationMessageId?: string;
 }) => {
   jotaiStore.set(
     currentWorkspaceMemberState.atom,
@@ -248,6 +239,9 @@ const renderMessage = ({
       <I18nProvider i18n={i18n}>
         <AiChatTestInstance>
           <AiChatMessage messageId={messageId} error={error} />
+          {isDefined(continuationMessageId) && (
+            <AiChatMessage messageId={continuationMessageId} />
+          )}
           {hasComposerQuote && <AiChatComposerQuote />}
         </AiChatTestInstance>
       </I18nProvider>
@@ -260,6 +254,85 @@ describe('AiChatMessage', () => {
     jest.clearAllMocks();
     resetJotaiStore();
     jotaiStore.set(currentWorkspaceMemberState.atom, null);
+  });
+
+  it('keeps resumed activity in the original header after a structured answer', async () => {
+    const question = {
+      question: 'Create a company?',
+      options: [{ label: 'Yes' }, { label: 'No' }],
+    };
+    const continuationId = 'resumed-reply';
+    renderMessage({
+      messageId: BUILT_IN_ASSISTANT_MESSAGE.id,
+      continuationMessageId: continuationId,
+      isAiChatInboxEnabled: true,
+    });
+    act(() => {
+      jotaiStore.set(
+        aiChatThreadDisplayedMessagesFamilyState.atomFamily({
+          threadId: THREAD_ID,
+        }),
+        [
+          USER_MESSAGE,
+          {
+            ...BUILT_IN_ASSISTANT_MESSAGE,
+            parts: [
+              { type: 'reasoning', text: 'Before the question', state: 'done' },
+              { type: 'text', text: 'I’ll check the CRM.' },
+              {
+                type: 'tool-ask_question',
+                toolCallId: 'question',
+                state: 'output-available',
+                input: question,
+                output: {
+                  success: true,
+                  result: {
+                    question,
+                    status: 'answered',
+                    answer: { selectedOptionIndices: [0] },
+                  },
+                },
+              },
+            ],
+            metadata: {
+              ...BUILT_IN_ASSISTANT_MESSAGE.metadata,
+              startedAt: '2026-10-15T08:00:05Z',
+              finishedAt: '2026-10-15T08:00:08Z',
+            },
+          },
+          {
+            ...USER_MESSAGE,
+            id: 'answered-question',
+            metadata: {
+              ...USER_MESSAGE.metadata,
+              isStructuredRequestAnswer: true,
+            },
+          },
+          {
+            ...BUILT_IN_ASSISTANT_MESSAGE,
+            id: continuationId,
+            parts: [
+              { type: 'reasoning', text: 'After the answer', state: 'done' },
+              { type: 'text', text: 'Created the company.' },
+            ],
+            metadata: {
+              ...BUILT_IN_ASSISTANT_MESSAGE.metadata,
+              startedAt: '2026-10-15T08:02:00Z',
+              finishedAt: '2026-10-15T08:02:04Z',
+            },
+          },
+        ],
+      );
+    });
+
+    expect(screen.getByText('Create a company?')).toBeVisible();
+    expect(screen.getByText('Created the company.')).toBeVisible();
+    expect(screen.queryByRole('button', { name: /Thought for/ })).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: /Ada/ }));
+    await waitFor(() =>
+      expect(screen.getByText('Thought for 7s')).toBeVisible(),
+    );
+    expect(screen.getAllByRole('button', { name: 'Thought' })).toHaveLength(2);
   });
 
   it('heads a member message with their name', () => {

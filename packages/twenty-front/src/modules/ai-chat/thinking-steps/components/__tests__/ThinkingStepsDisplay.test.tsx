@@ -1,10 +1,11 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createStore, Provider as JotaiProvider } from 'jotai';
 import { ThemeProvider } from 'twenty-ui/theme';
 
 import { AiChatInstanceContext } from '@/ai-chat/contexts/AiChatInstanceContext';
 import { ThinkingStepsDisplay } from '@/ai-chat/thinking-steps/components/ThinkingStepsDisplay';
+import { type RenderAiChatAuthorHeader } from '@/ai-chat/thinking-steps/types/RenderAiChatAuthorHeader';
 import { type ThinkingStepPart } from '@/ai-chat/thinking-steps/types/ThinkingStepPart';
 
 jest.mock('@/ai/hooks/useGetToolIndex', () => ({
@@ -75,6 +76,7 @@ type ThinkingStepsDisplayTestProps = {
   isLastMessageStreaming: boolean;
   isTrailingWhileStreaming?: boolean;
   workDurationMs?: number | null;
+  renderAuthorHeader?: RenderAiChatAuthorHeader;
 };
 
 const buildThinkingStepsDisplay = ({
@@ -83,6 +85,7 @@ const buildThinkingStepsDisplay = ({
   parts,
   isTrailingWhileStreaming = false,
   workDurationMs,
+  renderAuthorHeader,
 }: ThinkingStepsDisplayTestProps & {
   store: ReturnType<typeof createStore>;
 }) => (
@@ -91,11 +94,11 @@ const buildThinkingStepsDisplay = ({
       <AiChatInstanceContext.Provider value={AI_CHAT_INSTANCE}>
         <ThinkingStepsDisplay
           messageId="thinking-steps-test-message"
-          renderItemIndex={0}
           parts={parts}
           isLastMessageStreaming={isLastMessageStreaming}
           isTrailingWhileStreaming={isTrailingWhileStreaming}
           workDurationMs={workDurationMs}
+          renderAuthorHeader={renderAuthorHeader}
         />
       </AiChatInstanceContext.Provider>
     </ThemeProvider>
@@ -274,6 +277,31 @@ describe('ThinkingStepsDisplay', () => {
       screen.getByRole('button', { name: 'Thought for 1m 23s' }),
     ).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByText(/steps/i)).toBeNull();
+  });
+
+  it('collapses the steps and restores the timestamp when the duration is clicked', async () => {
+    renderThinkingStepsDisplay({
+      isLastMessageStreaming: false,
+      workDurationMs: 4_000,
+      parts: [createToolPart()],
+      renderAuthorHeader: ({ renderTimestamp }) => (
+        <>Ada {renderTimestamp?.('2:51 PM') ?? '2:51 PM'}</>
+      ),
+    });
+
+    const header = screen.getByRole('button', { name: 'Ada 2:51 PM' });
+
+    expect(screen.queryByText('Thought for 4s')).toBeNull();
+    await userEvent.click(header);
+    await waitFor(() => expect(header).toHaveTextContent('Thought for 4s'));
+    await waitFor(() => expect(header).not.toHaveTextContent('2:51 PM'));
+    await userEvent.click(screen.getByText('Thought for 4s'));
+
+    expect(header).toHaveAttribute('aria-expanded', 'false');
+    await waitFor(() => expect(header).toHaveTextContent('2:51 PM'));
+    await waitFor(() =>
+      expect(screen.queryByText('Thought for 4s')).toBeNull(),
+    );
   });
 
   it('should render rows, then reasoning content once its row is expanded', async () => {

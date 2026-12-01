@@ -1,9 +1,11 @@
 import { styled } from '@linaria/react';
 import { plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
-import { useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { type ReactNode } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { Collapsible } from 'twenty-ui/primitives/layout';
+import { Text } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { ThinkingReasoningStepRow } from '@/ai-chat/thinking-steps/components/ThinkingReasoningStepRow';
@@ -16,7 +18,9 @@ import { thinkingStepsIsExpandedFamilyState } from '@/ai-chat/thinking-steps/sta
 import { type RenderAiChatAuthorHeader } from '@/ai-chat/thinking-steps/types/RenderAiChatAuthorHeader';
 import { type ThinkingStepPart } from '@/ai-chat/thinking-steps/types/ThinkingStepPart';
 import { isThinkingStepPartActive } from '@/ai-chat/thinking-steps/utils/isThinkingStepPartActive';
+import { CHAT_MESSAGE_HEADER_HEIGHT } from '@/chat/constants/ChatMessageHeaderHeight';
 import { useAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyState';
+import { EASE_OUT } from '@/ui/theme/constants/EaseOut';
 import { formatRoundedDuration } from '~/utils/format/formatRoundedDuration';
 
 const SUMMARY_LABEL_KEY = 'summary';
@@ -25,7 +29,22 @@ const StyledContainer = styled.div`
   display: flex;
   flex-direction: column;
   font-family: ${themeCssVariables.font.family};
-  gap: ${themeCssVariables.spacing[2]};
+`;
+
+const StyledTimeSlot = styled.span`
+  align-items: center;
+  display: inline-grid;
+  flex-shrink: 0;
+  height: ${CHAT_MESSAGE_HEADER_HEIGHT};
+  justify-items: start;
+  line-height: ${CHAT_MESSAGE_HEADER_HEIGHT};
+  position: relative;
+  text-align: start;
+  white-space: nowrap;
+`;
+
+const StyledTimeLabel = styled(motion.span)`
+  grid-area: 1 / 1;
 `;
 
 const StyledStepsContentContainer = styled.div`
@@ -33,7 +52,7 @@ const StyledStepsContentContainer = styled.div`
   flex-direction: column;
   gap: ${themeCssVariables.spacing[2]};
   padding-bottom: ${themeCssVariables.spacing[2]};
-  padding-top: ${themeCssVariables.spacing[1]};
+  padding-top: ${themeCssVariables.spacing[3]};
 `;
 
 const ThinkingStepRow = ({
@@ -51,79 +70,116 @@ const ThinkingStepRow = ({
 
 export const ThinkingStepsDisplay = ({
   messageId,
-  renderItemIndex,
   parts,
+  latestThinkingSteps = parts,
   isLastMessageStreaming,
   isTrailingWhileStreaming = false,
   workDurationMs,
   renderAuthorHeader,
-  hasOtherThinkingGroups = false,
 }: {
   messageId: string;
-  renderItemIndex: number;
   parts: ThinkingStepPart[];
+  latestThinkingSteps?: ThinkingStepPart[];
   isLastMessageStreaming: boolean;
   isTrailingWhileStreaming?: boolean;
   workDurationMs?: number | null;
   renderAuthorHeader?: RenderAiChatAuthorHeader;
-  hasOtherThinkingGroups?: boolean;
 }) => {
   const { t } = useLingui();
+  const shouldReduceMotion = useReducedMotion();
   const [isExpanded, setIsExpanded] = useAtomFamilyState(
     thinkingStepsIsExpandedFamilyState,
-    { messageId, renderItemIndex },
+    messageId,
   );
   const { isWorking, workingLabelKey, workingLabel } =
     useThinkingStepsWorkingLabel({
-      parts,
+      parts: latestThinkingSteps,
       isLastMessageStreaming,
       isTrailingWhileStreaming,
     });
-  const [wasWorkingOnMount] = useState(isWorking);
 
-  const summaryLabel = isDefined(workDurationMs)
-    ? t`Thought for ${formatRoundedDuration(workDurationMs)}`
-    : plural(parts.length, { one: '# step', other: '# steps' });
+  const durationLabel =
+    !isWorking && isDefined(workDurationMs)
+      ? t`Thought for ${formatRoundedDuration(workDurationMs)}`
+      : undefined;
   const hasAuthorHeader = isDefined(renderAuthorHeader);
-  const isSummaryInHeader = hasAuthorHeader && !hasOtherThinkingGroups;
+  const renderTimestamp = (timestamp: ReactNode) => (
+    <StyledTimeSlot>
+      <AnimatePresence initial={false} mode="popLayout">
+        <StyledTimeLabel
+          key={isExpanded ? 'duration' : 'timestamp'}
+          initial={{ opacity: 0, clipPath: 'inset(0 100% 0 0)' }}
+          animate={{ opacity: 1, clipPath: 'inset(0 0% 0 0)' }}
+          exit={{ opacity: 0 }}
+          transition={{
+            type: 'tween',
+            duration: shouldReduceMotion ? 0 : 0.1,
+            ease: EASE_OUT,
+          }}
+        >
+          {isExpanded ? (
+            <Text render={<span />} size="sm" color="tertiary">
+              {durationLabel}
+            </Text>
+          ) : (
+            timestamp
+          )}
+        </StyledTimeLabel>
+      </AnimatePresence>
+    </StyledTimeSlot>
+  );
 
   return (
     <Collapsible.Root
       open={isExpanded}
       onOpenChange={setIsExpanded}
-      render={<StyledContainer data-hover-card-ignore />}
+      render={<StyledContainer data-thinking-steps />}
     >
       {hasAuthorHeader && (
         <ThinkingStepsHeaderTrigger
-          renderAuthorHeader={renderAuthorHeader}
+          renderAuthorHeader={(options) =>
+            renderAuthorHeader({
+              ...options,
+              renderTimestamp: isDefined(durationLabel)
+                ? renderTimestamp
+                : undefined,
+            })
+          }
           isWorking={isWorking}
           workingLabelKey={workingLabelKey}
           workingLabel={workingLabel}
-          hasChevron={isSummaryInHeader && !isWorking}
+          hasChevron={parts.length > 0}
+          isExpanded={isExpanded}
         />
       )}
-      {(!hasAuthorHeader || (!isWorking && !isSummaryInHeader)) && (
+      {!hasAuthorHeader && (
         <ThinkingStepsSummaryTrigger
           label={
             <ThinkingStepsSummaryIndicator
               labelKey={isWorking ? workingLabelKey : SUMMARY_LABEL_KEY}
-              label={isWorking ? workingLabel : summaryLabel}
+              label={
+                isWorking
+                  ? workingLabel
+                  : (durationLabel ??
+                    plural(parts.length, { one: '# step', other: '# steps' }))
+              }
               isShimmering={isWorking}
             />
           }
-          hasChevron={!isWorking}
-          isUnderHeader={hasAuthorHeader}
-          isEntering={hasAuthorHeader && wasWorkingOnMount}
+          hasChevron={parts.length > 0}
         />
       )}
 
       <Collapsible.Panel>
-        <StyledStepsContentContainer>
+        <StyledStepsContentContainer data-hover-card-ignore>
           {parts.map((part, index) => (
             <ThinkingStepRow
               key={index}
               part={part}
-              isActive={isThinkingStepPartActive(part, isLastMessageStreaming)}
+              isActive={
+                index >= parts.length - latestThinkingSteps.length &&
+                isThinkingStepPartActive(part, isLastMessageStreaming)
+              }
             />
           ))}
         </StyledStepsContentContainer>

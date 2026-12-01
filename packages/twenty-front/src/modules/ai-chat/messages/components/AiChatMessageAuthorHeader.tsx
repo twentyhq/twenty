@@ -44,6 +44,11 @@ export const AiChatMessageAuthorHeader = ({
             />
           }
           name={resolvedAuthor.name}
+          ignoreMessageHoverOnName={
+            resolvedAuthor.type === 'builtInAssistant' ||
+            resolvedAuthor.type === 'agent' ||
+            (resolvedAuthor.type === 'unknown' && role === 'assistant')
+          }
           createdAt={createdAt}
           status={status}
         />

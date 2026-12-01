@@ -1,3 +1,4 @@
+import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { type DynamicToolUIPart, type ToolUIPart } from 'ai';
@@ -6,6 +7,7 @@ import {
   type AskQuestionToolResult,
 } from 'twenty-shared/ai';
 import { IconHelpCircle } from 'twenty-ui/icon';
+import { themeCssVariables } from 'twenty-ui/theme';
 
 import { ThinkingStepRowLayout } from '@/ai-chat/thinking-steps/components/ThinkingStepRowLayout';
 import { AiChatAskStatusRow } from '@/ai-chat/tool-calls/components/AiChatAskStatusRow';
@@ -14,6 +16,15 @@ import { useIsAiChatToolCallAskedInComposer } from '@/ai-chat/tool-calls/hooks/u
 import { TextWithChatReferences } from '@/ai-chat/message-content/components/TextWithChatReferences';
 import { getChatReferencePlainText } from '@/ai-chat/message-content/utils/getChatReferencePlainText';
 import { getAskedQuestionEntries } from '@/ai-chat/tool-calls/utils/getAskedQuestionEntries';
+
+const StyledAnsweredQuestion = styled.div`
+  padding-bottom: ${themeCssVariables.spacing[1]};
+
+  & [data-thinking-step-row] > button:is(:hover, :focus-visible) {
+    --thinking-step-prefix-color: ${themeCssVariables.font.color.primary};
+    color: ${themeCssVariables.font.color.secondary};
+  }
+`;
 
 export const AiChatQuestionStatusRenderer = ({
   toolPart,
@@ -80,17 +91,32 @@ export const AiChatQuestionStatusRenderer = ({
   }
 
   const headers = entries.map(({ question }) => question.header);
-  const label =
+  const summary =
     entries.length > 1 && headers.every(isNonEmptyString)
       ? headers.join(', ')
       : getChatReferencePlainText(entries[0]?.question.question ?? '');
 
+  const labelPrefix = !isNonEmptyString(summary)
+    ? t`Question answered`
+    : entries.length > 1
+      ? t`Questions answered:`
+      : t`Question answered:`;
+
   return (
-    <ThinkingStepRowLayout
-      icon={<IconHelpCircle size={14} />}
-      label={label}
-      isActive={false}
-      details={<AiChatQuestionAnsweredDetails entries={entries} />}
-    />
+    <StyledAnsweredQuestion>
+      <ThinkingStepRowLayout
+        alignWithAvatar
+        icon={
+          <IconHelpCircle
+            size={14}
+            color={`var(--thinking-step-prefix-color, ${themeCssVariables.font.color.secondary})`}
+          />
+        }
+        labelPrefix={labelPrefix}
+        label={summary}
+        isActive={false}
+        details={<AiChatQuestionAnsweredDetails entries={entries} />}
+      />
+    </StyledAnsweredQuestion>
   );
 };

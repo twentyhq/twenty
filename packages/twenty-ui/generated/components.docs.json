@@ -15891,8 +15891,15 @@
         "name": "size",
         "type": "string | number",
         "required": false,
-        "defaultValue": "14",
+        "defaultValue": "16",
         "description": "Width and height in pixels."
+      },
+      {
+        "name": "stroke",
+        "type": "string | number",
+        "required": false,
+        "defaultValue": "1.6",
+        "description": "Stroke width of the orbit path."
       }
     ]
   },
