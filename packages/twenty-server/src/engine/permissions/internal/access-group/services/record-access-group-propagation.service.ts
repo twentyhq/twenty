@@ -6,6 +6,7 @@ import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { MAX_RECORDS_RECOMPUTED_IN_WRITE } from 'src/engine/permissions/internal/access-group/constants/max-records-recomputed-in-write.constant';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
+import { AccessGroupComputePlanService } from 'src/engine/permissions/internal/access-group/services/access-group-compute-plan.service';
 import { RecordAccessGroupComputationService } from 'src/engine/permissions/internal/access-group/services/record-access-group-computation.service';
 import { RecordAccessGroupMetadataMapsService } from 'src/engine/permissions/internal/access-group/services/record-access-group-metadata-maps.service';
 import { type RecordAccessGroupComputationMetadataMaps } from 'src/engine/permissions/internal/access-group/types/record-access-group-computation-metadata-maps.type';
@@ -21,6 +22,7 @@ import { type RelatedRecords } from 'src/engine/permissions/types/related-record
 export class RecordAccessGroupPropagationService {
   constructor(
     private readonly recordAccessGroupComputationService: RecordAccessGroupComputationService,
+    private readonly accessGroupComputePlanService: AccessGroupComputePlanService,
     private readonly recordAccessGroupMetadataMapsService: RecordAccessGroupMetadataMapsService,
     private readonly recordAccessGroupRepository: RecordAccessGroupRepository,
   ) {}
@@ -84,9 +86,10 @@ export class RecordAccessGroupPropagationService {
 
     if (isDefined(afterCommit) && isNonEmptyArray(recordsToPlan)) {
       afterCommit(() =>
-        this.recordAccessGroupComputationService.planRecomputeRecordAccessGroupIdsOfRecords(
-          { workspaceId, relatedRecords: recordsToPlan },
-        ),
+        this.accessGroupComputePlanService.persistRecordSteps({
+          workspaceId,
+          relatedRecords: recordsToPlan,
+        }),
       );
     }
   }

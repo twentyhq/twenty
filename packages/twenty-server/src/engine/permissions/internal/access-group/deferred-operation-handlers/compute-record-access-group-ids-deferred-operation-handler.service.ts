@@ -2,9 +2,9 @@
 
 import { Injectable } from '@nestjs/common';
 
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
-import { AccessGroupPropagationPlanService } from 'src/engine/permissions/internal/access-group/services/access-group-propagation-plan.service';
+import { AccessGroupComputePlanService } from 'src/engine/permissions/internal/access-group/services/access-group-compute-plan.service';
 import { RecordAccessGroupComputationService } from 'src/engine/permissions/internal/access-group/services/record-access-group-computation.service';
 import { RecordAccessGroupPropagationService } from 'src/engine/permissions/internal/access-group/services/record-access-group-propagation.service';
 import { type AccessGroupComputePlanStep } from 'src/engine/permissions/internal/access-group/types/access-group-compute-plan-step.type';
@@ -28,7 +28,7 @@ export class ComputeRecordAccessGroupIdsDeferredOperationHandlerService implemen
   constructor(
     private readonly recordAccessGroupComputationService: RecordAccessGroupComputationService,
     private readonly recordAccessGroupPropagationService: RecordAccessGroupPropagationService,
-    private readonly accessGroupPropagationPlanService: AccessGroupPropagationPlanService,
+    private readonly accessGroupComputePlanService: AccessGroupComputePlanService,
   ) {}
 
   async execute({
@@ -36,25 +36,22 @@ export class ComputeRecordAccessGroupIdsDeferredOperationHandlerService implemen
   }: DeferredWorkspaceOperationExecutionArgs<
     DeferredWorkspaceOperationPayload<'compute_recordAccessGroupIds'>
   >): Promise<void> {
-    await this.accessGroupPropagationPlanService.resetLockedRetryExhaustion(
+    await this.accessGroupComputePlanService.resetLockedRetryExhaustion(
       workspaceId,
     );
 
     let step =
-      await this.accessGroupPropagationPlanService.findNextStep(workspaceId);
+      await this.accessGroupComputePlanService.findNextStep(workspaceId);
 
     while (isDefined(step)) {
       await this.runStep({ workspaceId, step });
-      await this.accessGroupPropagationPlanService.completeNextStep(
-        workspaceId,
-      );
+      await this.accessGroupComputePlanService.completeNextStep(workspaceId);
 
-      step =
-        await this.accessGroupPropagationPlanService.findNextStep(workspaceId);
+      step = await this.accessGroupComputePlanService.findNextStep(workspaceId);
     }
 
     const exhaustedRecordCount =
-      await this.accessGroupPropagationPlanService.countExhaustedLockedRecords(
+      await this.accessGroupComputePlanService.countExhaustedLockedRecords(
         workspaceId,
       );
 
@@ -89,22 +86,54 @@ export class ComputeRecordAccessGroupIdsDeferredOperationHandlerService implemen
     workspaceId: string;
     step: ObjectAccessGroupComputePlanStep;
   }): Promise<void> {
-    if (isDefined(accessGroupIdChanges)) {
-      await this.recordAccessGroupComputationService.recomputeRecordAccessGroupIdsAffectedByAccessGroupIdChanges(
-        {
-          workspaceId,
-          objectMetadataId,
-          afterRecordId: afterRecordId ?? null,
-          ...accessGroupIdChanges,
-        },
-      );
+    const scan =
+      await this.recordAccessGroupComputationService.findObjectRecordScan({
+        workspaceId,
+        objectMetadataId,
+        accessGroupIdChanges,
+      });
 
+    if (!isDefined(scan)) {
       return;
     }
 
-    await this.recordAccessGroupComputationService.recomputeRecordAccessGroupIdsOfAllObjectRecords(
-      { workspaceId, objectMetadataId, afterRecordId: afterRecordId ?? null },
-    );
+    let recordIds =
+      await this.recordAccessGroupComputationService.findNextRecordIdsOfScan({
+        workspaceId,
+        scan,
+        afterRecordId: afterRecordId ?? null,
+      });
+
+    while (isNonEmptyArray(recordIds)) {
+      const lastRecordId = recordIds[recordIds.length - 1];
+      const { lockedRecordIds } =
+        await this.recordAccessGroupComputationService.recomputeRecordAccessGroupIdsOfRecords(
+          { workspaceId, objectMetadataId, recordIds },
+        );
+
+      if (isNonEmptyArray(lockedRecordIds)) {
+        await this.accessGroupComputePlanService.addLockedRecordSteps({
+          workspaceId,
+          objectMetadataId,
+          lockedRecordIds,
+          fromRelatedObjectMetadataIds: [],
+          attemptCount: 1,
+        });
+      }
+
+      await this.accessGroupComputePlanService.trackComputedRecords({
+        workspaceId,
+        recordCount: recordIds.length,
+        afterRecordId: lastRecordId,
+      });
+
+      recordIds =
+        await this.recordAccessGroupComputationService.findNextRecordIdsOfScan({
+          workspaceId,
+          scan,
+          afterRecordId: lastRecordId,
+        });
+    }
   }
 
   private async runRecordsStep({
@@ -135,13 +164,13 @@ export class ComputeRecordAccessGroupIdsDeferredOperationHandlerService implemen
         },
       );
 
-    await this.accessGroupPropagationPlanService.addStepsToInProgressPlan({
+    await this.accessGroupComputePlanService.addStepsToInProgressPlan({
       workspaceId,
       steps: buildRecordComputePlanSteps(followingRecords),
     });
 
     if (lockedRecordIds.length > 0) {
-      await this.accessGroupPropagationPlanService.addLockedRecordSteps({
+      await this.accessGroupComputePlanService.addLockedRecordSteps({
         workspaceId,
         objectMetadataId,
         lockedRecordIds,

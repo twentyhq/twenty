@@ -47,7 +47,7 @@ export interface WorkspaceInternalContext {
     | 'findRelatedRecordsBeforeDelete'
     | 'recomputeAfterWrite'
   >;
-  recordAccessGroupQueue: Pick<RecordAccessGroupWriteService, 'queueRecompute'>;
+  recordAccessGroupPlan: Pick<RecordAccessGroupWriteService, 'planRecompute'>;
   recordStock: Pick<
     WorkspaceRecordStockService,
     'assertRecordStockAvailable' | 'acquireRecordStock' | 'releaseRecordStock'

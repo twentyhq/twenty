@@ -10,6 +10,7 @@ import {
   ACCESS_GROUP_SYNC_LOCK_OPTIONS,
   buildAccessGroupSyncLockKey,
 } from 'src/engine/permissions/internal/access-group/constants/access-group-sync-lock.constant';
+import { type AccessGroupRecordScan } from 'src/engine/permissions/internal/access-group/types/access-group-record-scan.type';
 import { type AccessGroup } from 'src/engine/permissions/internal/access-group/types/access-group.type';
 import { type RelatedRecords } from 'src/engine/permissions/types/related-records.type';
 import { findAccessGroupValueLookups } from 'src/engine/permissions/internal/access-group/value-lookup/utils/find-access-group-value-lookups.util';
@@ -20,7 +21,6 @@ import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object
 import { type RecordAccessGroupComputationMetadataMaps } from 'src/engine/permissions/internal/access-group/types/record-access-group-computation-metadata-maps.type';
 import { buildAccessGroupIdChangesRecordSQLCondition } from 'src/engine/permissions/internal/record-permission-repository/utils/build-access-group-id-changes-record-sql-condition.util';
 import { type ResolvedRelatedRecordPath } from 'src/engine/permissions/internal/related-record-path/types/resolved-related-record-path.type';
-import { type SQLCondition } from 'src/engine/permissions/types/sql-condition.type';
 import { RecordAccessGroupRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-access-group.repository';
 import { type RecordPermissionTransactionScope } from 'src/engine/permissions/types/record-permission-transaction-scope.type';
 import { AccessGroupReadRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/access-group-read.repository';
@@ -31,7 +31,6 @@ import { isRlsRuleRelationAffectedByUpdate } from 'src/engine/permissions/intern
 import { isObjectUsingRecordAccessGroups } from 'src/engine/permissions/internal/access-group/utils/is-object-using-record-access-groups.util';
 import { findRelatedRecordPathsFeedingAccessGroups } from 'src/engine/permissions/internal/access-group/utils/find-related-record-paths-feeding-access-groups.util';
 import { RecordAccessGroupMetadataMapsService } from 'src/engine/permissions/internal/access-group/services/record-access-group-metadata-maps.service';
-import { AccessGroupPropagationPlanService } from 'src/engine/permissions/internal/access-group/services/access-group-propagation-plan.service';
 import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
 import { MetricsKeys } from 'src/engine/core-modules/metrics/types/metrics-keys.type';
 
@@ -54,71 +53,133 @@ export class RecordAccessGroupComputationService {
     private readonly accessGroupReadRepository: AccessGroupReadRepository,
     private readonly recordAccessGroupRepository: RecordAccessGroupRepository,
     private readonly recordAccessGroupMetadataMapsService: RecordAccessGroupMetadataMapsService,
-    private readonly accessGroupPropagationPlanService: AccessGroupPropagationPlanService,
     private readonly metricsService: MetricsService,
   ) {}
 
   async recomputeRecordAccessGroupIdsOfAllObjectRecords({
     workspaceId,
     objectMetadataId,
-    afterRecordId = null,
   }: {
     workspaceId: string;
     objectMetadataId: string;
-    afterRecordId?: string | null;
-  }): Promise<void> {
-    await this.recomputeRecordAccessGroupIdsOfMatchingRecords({
+  }): Promise<string[]> {
+    const scan = await this.findObjectRecordScan({
       workspaceId,
       objectMetadataId,
-      afterRecordId,
-      buildRecordSQLCondition: () => undefined,
     });
+
+    if (!isDefined(scan)) {
+      return [];
+    }
+
+    const lockedRecordIds: string[] = [];
+    let recordIds = await this.findNextRecordIdsOfScan({
+      workspaceId,
+      scan,
+      afterRecordId: null,
+    });
+
+    while (isNonEmptyArray(recordIds)) {
+      const recomputedRecordIds =
+        await this.recomputeRecordAccessGroupIdsOfRecords({
+          workspaceId,
+          objectMetadataId,
+          recordIds,
+        });
+
+      lockedRecordIds.push(...recomputedRecordIds.lockedRecordIds);
+      recordIds = await this.findNextRecordIdsOfScan({
+        workspaceId,
+        scan,
+        afterRecordId: recordIds[recordIds.length - 1],
+      });
+    }
+
+    return lockedRecordIds;
   }
 
-  async recomputeRecordAccessGroupIdsAffectedByAccessGroupIdChanges({
+  async findObjectRecordScan({
     workspaceId,
     objectMetadataId,
-    addedGroupHashes,
-    removedCompactIds,
-    afterRecordId = null,
+    accessGroupIdChanges,
   }: {
     workspaceId: string;
     objectMetadataId: string;
-    addedGroupHashes: string[];
-    removedCompactIds: number[];
-    afterRecordId?: string | null;
-  }): Promise<void> {
-    const addedCompactIds = isNonEmptyArray(addedGroupHashes)
+    accessGroupIdChanges?: {
+      addedGroupHashes: string[];
+      removedCompactIds: number[];
+    };
+  }): Promise<AccessGroupRecordScan | undefined> {
+    const metadataMaps =
+      await this.recordAccessGroupMetadataMapsService.findAfterMarkingLocalCacheStale(
+        workspaceId,
+      );
+
+    if (
+      !isObjectUsingRecordAccessGroups({ ...metadataMaps, objectMetadataId })
+    ) {
+      return undefined;
+    }
+
+    const { flatObjectMetadata, feedingRelatedRecordPaths, accessGroups } =
+      await this.findRecomputeInputs({
+        workspaceId,
+        objectMetadataId,
+        metadataMaps,
+      });
+
+    if (!isDefined(accessGroupIdChanges)) {
+      return {
+        objectMetadataId,
+        flatObjectMetadata,
+        recordSQLCondition: undefined,
+      };
+    }
+
+    const addedCompactIds = isNonEmptyArray(
+      accessGroupIdChanges.addedGroupHashes,
+    )
       ? await this.cacheLockService.withLock(
           () =>
             this.accessGroupReadRepository.findCompactIdsByGroupHashes({
               workspaceId,
-              groupHashes: addedGroupHashes,
+              groupHashes: accessGroupIdChanges.addedGroupHashes,
             }),
           buildAccessGroupSyncLockKey(workspaceId),
           ACCESS_GROUP_SYNC_LOCK_OPTIONS,
         )
       : [];
 
-    await this.recomputeRecordAccessGroupIdsOfMatchingRecords({
-      workspaceId,
+    return {
       objectMetadataId,
-      afterRecordId,
-      buildRecordSQLCondition: ({
+      flatObjectMetadata,
+      recordSQLCondition: buildAccessGroupIdChangesRecordSQLCondition({
+        workspaceId,
         flatObjectMetadata,
-        metadataMaps,
-        feedingRelatedRecordPaths,
+        addedCompactIds,
+        removedCompactIds: accessGroupIdChanges.removedCompactIds,
+        resolvedRelatedRecordPaths: feedingRelatedRecordPaths,
         accessGroups,
-      }) =>
-        buildAccessGroupIdChangesRecordSQLCondition({
-          workspaceId,
-          flatObjectMetadata,
-          addedCompactIds,
-          removedCompactIds,
-          resolvedRelatedRecordPaths: feedingRelatedRecordPaths,
-          accessGroups,
-          metadataMaps,
-        }),
+        metadataMaps,
+      }),
+    };
+  }
+
+  async findNextRecordIdsOfScan({
+    workspaceId,
+    scan,
+    afterRecordId,
+  }: {
+    workspaceId: string;
+    scan: AccessGroupRecordScan;
+    afterRecordId: string | null;
+  }): Promise<string[]> {
+    return this.recordAccessGroupRepository.findRecordIds({
+      workspaceId,
+      flatObjectMetadata: scan.flatObjectMetadata,
+      afterRecordId,
+      limit: RECOMPUTE_BATCH_SIZE,
+      recordSQLCondition: scan.recordSQLCondition,
     });
   }
 
@@ -206,82 +267,6 @@ export class RecordAccessGroupComputationService {
     };
   }
 
-  private async recomputeRecordAccessGroupIdsOfMatchingRecords({
-    workspaceId,
-    objectMetadataId,
-    afterRecordId,
-    buildRecordSQLCondition,
-  }: {
-    workspaceId: string;
-    objectMetadataId: string;
-    afterRecordId: string | null;
-    buildRecordSQLCondition: (
-      recomputeInputs: RecomputeInputs & {
-        metadataMaps: RecordAccessGroupComputationMetadataMaps;
-      },
-    ) => SQLCondition | undefined;
-  }): Promise<void> {
-    const metadataMaps =
-      await this.recordAccessGroupMetadataMapsService.findAfterMarkingLocalCacheStale(
-        workspaceId,
-      );
-
-    if (
-      !isObjectUsingRecordAccessGroups({ ...metadataMaps, objectMetadataId })
-    ) {
-      return;
-    }
-
-    const recomputeInputs = await this.findRecomputeInputs({
-      workspaceId,
-      objectMetadataId,
-      metadataMaps,
-    });
-    const recordSQLCondition = buildRecordSQLCondition({
-      ...recomputeInputs,
-      metadataMaps,
-    });
-    const findNextRecordIds = (nextAfterRecordId: string | null) =>
-      this.recordAccessGroupRepository.findRecordIds({
-        workspaceId,
-        flatObjectMetadata: recomputeInputs.flatObjectMetadata,
-        afterRecordId: nextAfterRecordId,
-        limit: RECOMPUTE_BATCH_SIZE,
-        recordSQLCondition,
-      });
-
-    let recordIds = await findNextRecordIds(afterRecordId);
-
-    while (isNonEmptyArray(recordIds)) {
-      const lastRecordId = recordIds[recordIds.length - 1];
-
-      const { lockedRecordIds } =
-        await this.recomputeRecordAccessGroupIdsOfRecords({
-          workspaceId,
-          objectMetadataId,
-          recordIds,
-        });
-
-      if (isNonEmptyArray(lockedRecordIds)) {
-        await this.accessGroupPropagationPlanService.addLockedRecordSteps({
-          workspaceId,
-          objectMetadataId,
-          lockedRecordIds,
-          fromRelatedObjectMetadataIds: [],
-          attemptCount: 1,
-        });
-      }
-
-      await this.accessGroupPropagationPlanService.trackComputedRecords({
-        workspaceId,
-        recordCount: recordIds.length,
-        afterRecordId: lastRecordId,
-      });
-
-      recordIds = await findNextRecordIds(lastRecordId);
-    }
-  }
-
   private async findRecomputeInputs({
     workspaceId,
     objectMetadataId,
@@ -314,27 +299,6 @@ export class RecordAccessGroupComputationService {
         transactionScope,
       }),
     };
-  }
-
-  async planRecomputeRecordAccessGroupIdsOfRecords({
-    workspaceId,
-    relatedRecords,
-  }: {
-    workspaceId: string;
-    relatedRecords: RelatedRecords[];
-  }): Promise<void> {
-    this.metricsService.incrementCounterBy({
-      key: MetricsKeys.AccessGroupRecomputeRecordsQueued,
-      amount: relatedRecords.reduce(
-        (recordCount, { recordIds }) => recordCount + recordIds.length,
-        0,
-      ),
-    });
-
-    await this.accessGroupPropagationPlanService.persistRecordSteps({
-      workspaceId,
-      relatedRecords,
-    });
   }
 
   async isObjectUsingRecordAccessGroups({

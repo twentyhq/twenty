@@ -64,7 +64,7 @@ export class WorkspaceDataSourceService {
       recordPermissions: this.recordPermissionsReadService,
       recordFieldPermissions: this.recordFieldPermissionsReadService,
       recordAccessGroupWrite: this.recordAccessGroupWriteService,
-      recordAccessGroupQueue: this.recordAccessGroupWriteService,
+      recordAccessGroupPlan: this.recordAccessGroupWriteService,
       coreDataSource: this.coreDataSource,
     };
   }

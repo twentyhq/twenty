@@ -15,7 +15,7 @@ import {
 } from 'src/engine/permissions/internal/access-group/constants/access-group-sync-lock.constant';
 import { ACCESS_GROUP_TYPES } from 'src/engine/permissions/internal/access-group/constants/access-group-types.constant';
 import { type AccessGroupWithoutCompactId } from 'src/engine/permissions/internal/access-group/types/access-group-without-compact-id.type';
-import { AccessGroupPropagationPlanService } from 'src/engine/permissions/internal/access-group/services/access-group-propagation-plan.service';
+import { AccessGroupComputePlanService } from 'src/engine/permissions/internal/access-group/services/access-group-compute-plan.service';
 import { AccessGroupRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/access-group.repository';
 import { type SyncAccessGroupsJobData } from 'src/engine/permissions/internal/access-group/types/sync-access-groups-job-data.type';
 import { buildAccessGroupComputePlanSteps } from 'src/engine/permissions/internal/access-group/utils/build-access-group-compute-plan-steps.util';
@@ -31,7 +31,7 @@ export class AccessGroupSyncService {
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly accessGroupRepository: AccessGroupRepository,
     private readonly recordAccessGroupMetadataMapsService: RecordAccessGroupMetadataMapsService,
-    private readonly accessGroupPropagationPlanService: AccessGroupPropagationPlanService,
+    private readonly accessGroupComputePlanService: AccessGroupComputePlanService,
     private readonly metricsService: MetricsService,
   ) {}
 
@@ -93,7 +93,7 @@ export class AccessGroupSyncService {
     const metadataMaps =
       await this.recordAccessGroupMetadataMapsService.find(workspaceId);
 
-    await this.accessGroupPropagationPlanService.persistPlanSteps({
+    await this.accessGroupComputePlanService.persistPlanSteps({
       workspaceId,
       steps: buildAccessGroupComputePlanSteps({
         accessGroupsToInsert,

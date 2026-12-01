@@ -3,6 +3,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { MAX_RECORDS_RECOMPUTED_IN_WRITE } from 'src/engine/permissions/internal/access-group/constants/max-records-recomputed-in-write.constant';
+import { AccessGroupComputePlanService } from 'src/engine/permissions/internal/access-group/services/access-group-compute-plan.service';
 import { RecordAccessGroupPropagationService } from 'src/engine/permissions/internal/access-group/services/record-access-group-propagation.service';
 import { RecordAccessGroupComputationService } from 'src/engine/permissions/internal/access-group/services/record-access-group-computation.service';
 import { type RelatedRecords } from 'src/engine/permissions/types/related-records.type';
@@ -13,6 +14,7 @@ export class RecordAccessGroupWriteService {
   constructor(
     private readonly recordAccessGroupComputationService: RecordAccessGroupComputationService,
     private readonly recordAccessGroupPropagationService: RecordAccessGroupPropagationService,
+    private readonly accessGroupComputePlanService: AccessGroupComputePlanService,
   ) {}
 
   async isWriteTransactionRequired({
@@ -156,30 +158,31 @@ export class RecordAccessGroupWriteService {
       : recordsToPlan;
   }
 
-  async queueRecompute({
+  async planRecompute({
     workspaceId,
-    recordsToQueue,
+    relatedRecords,
   }: {
     workspaceId: string;
-    recordsToQueue: RelatedRecords[];
+    relatedRecords: RelatedRecords[];
   }): Promise<void> {
     const recordsToPlan: RelatedRecords[] = [];
 
-    for (const relatedRecords of recordsToQueue) {
+    for (const relatedRecordsOfObject of relatedRecords) {
       if (
         await this.recordAccessGroupComputationService.isObjectUsingRecordAccessGroups(
           {
             workspaceId,
-            objectMetadataId: relatedRecords.objectMetadataId,
+            objectMetadataId: relatedRecordsOfObject.objectMetadataId,
           },
         )
       ) {
-        recordsToPlan.push(relatedRecords);
+        recordsToPlan.push(relatedRecordsOfObject);
       }
     }
 
-    await this.recordAccessGroupComputationService.planRecomputeRecordAccessGroupIdsOfRecords(
-      { workspaceId, relatedRecords: recordsToPlan },
-    );
+    await this.accessGroupComputePlanService.persistRecordSteps({
+      workspaceId,
+      relatedRecords: recordsToPlan,
+    });
   }
 }

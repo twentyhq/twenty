@@ -101,10 +101,10 @@ export class WorkspaceDataSource {
             ),
           ),
       },
-      recordAccessGroupQueue: {
-        queueRecompute: async (args) => {
+      recordAccessGroupPlan: {
+        planRecompute: async (args) => {
           afterCommit(() =>
-            this.internalContext.recordAccessGroupQueue.queueRecompute(args),
+            this.internalContext.recordAccessGroupPlan.planRecompute(args),
           );
         },
       },

@@ -7,6 +7,8 @@ import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { DataSource } from 'typeorm';
 
 import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
+import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
+import { MetricsKeys } from 'src/engine/core-modules/metrics/types/metrics-keys.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { RecordAccessGroupMetadataMapsService } from 'src/engine/permissions/internal/access-group/services/record-access-group-metadata-maps.service';
 import { COMPUTE_RECORD_ACCESS_GROUP_IDS_OPERATION_NAME } from 'src/engine/permissions/internal/access-group/constants/compute-record-access-group-ids-operation-name.constant';
@@ -32,7 +34,7 @@ const buildAccessGroupPropagationPlanLockKey = (workspaceId: string) =>
   `access-group-propagation-plan:${workspaceId}`;
 
 @Injectable()
-export class AccessGroupPropagationPlanService {
+export class AccessGroupComputePlanService {
   constructor(
     @InjectDataSource()
     private readonly coreDataSource: DataSource,
@@ -40,6 +42,7 @@ export class AccessGroupPropagationPlanService {
     private readonly deferredWorkspaceOperationRunnerService: DeferredWorkspaceOperationRunnerService,
     private readonly recordAccessGroupMetadataMapsService: RecordAccessGroupMetadataMapsService,
     private readonly recordAccessGroupRepository: RecordAccessGroupRepository,
+    private readonly metricsService: MetricsService,
   ) {}
 
   async persistPlanSteps({
@@ -138,6 +141,14 @@ export class AccessGroupPropagationPlanService {
     if (!isNonEmptyArray(recordSteps)) {
       return;
     }
+
+    this.metricsService.incrementCounterBy({
+      key: MetricsKeys.AccessGroupRecomputeRecordsQueued,
+      amount: recordSteps.reduce(
+        (recordCount, { recordIds }) => recordCount + recordIds.length,
+        0,
+      ),
+    });
 
     await this.persistPlan({ workspaceId, steps: recordSteps });
   }
