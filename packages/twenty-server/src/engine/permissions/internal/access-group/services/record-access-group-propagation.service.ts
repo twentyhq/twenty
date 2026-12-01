@@ -65,6 +65,7 @@ export class RecordAccessGroupPropagationService {
     workspaceId: string;
     transactionScope: RecordPermissionTransactionScope;
   }): Promise<void> {
+    const { afterCommit } = transactionScope;
     const recordsToPlan = await this.recomputeRelatedRecordsInWrite({
       workspaceId,
       relatedRecords: await this.findRecordsFollowingRelatedRecordPaths({
@@ -76,34 +77,30 @@ export class RecordAccessGroupPropagationService {
         transactionScope,
       }),
       transactionScope,
+      maxRecordsRecomputedInWrite: isDefined(afterCommit)
+        ? MAX_RECORDS_RECOMPUTED_IN_WRITE
+        : Infinity,
     });
 
-    if (!isNonEmptyArray(recordsToPlan)) {
-      return;
-    }
-
-    const planRecompute = () =>
-      this.recordAccessGroupComputationService.planRecomputeRecordAccessGroupIdsOfRecords(
-        { workspaceId, relatedRecords: recordsToPlan },
+    if (isDefined(afterCommit) && isNonEmptyArray(recordsToPlan)) {
+      afterCommit(() =>
+        this.recordAccessGroupComputationService.planRecomputeRecordAccessGroupIdsOfRecords(
+          { workspaceId, relatedRecords: recordsToPlan },
+        ),
       );
-
-    if (isDefined(transactionScope.afterCommit)) {
-      transactionScope.afterCommit(planRecompute);
-
-      return;
     }
-
-    await planRecompute();
   }
 
   async recomputeRelatedRecordsInWrite({
     workspaceId,
     relatedRecords,
     transactionScope,
+    maxRecordsRecomputedInWrite = MAX_RECORDS_RECOMPUTED_IN_WRITE,
   }: {
     workspaceId: string;
     relatedRecords: RelatedRecords[];
     transactionScope: RecordPermissionTransactionScope;
+    maxRecordsRecomputedInWrite?: number;
   }): Promise<RelatedRecords[]> {
     const recordsToPlan: RelatedRecords[] = [];
 
@@ -114,7 +111,7 @@ export class RecordAccessGroupPropagationService {
         fromRelatedObjectMetadataIds = [],
       } = relatedRecordsOfObject;
 
-      if (recordIds.length > MAX_RECORDS_RECOMPUTED_IN_WRITE) {
+      if (recordIds.length > maxRecordsRecomputedInWrite) {
         recordsToPlan.push(relatedRecordsOfObject);
         continue;
       }
@@ -137,6 +134,7 @@ export class RecordAccessGroupPropagationService {
             transactionScope,
           }),
           transactionScope,
+          maxRecordsRecomputedInWrite,
         })),
       );
     }

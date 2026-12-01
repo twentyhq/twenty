@@ -23,6 +23,7 @@ type DeferredWorkspaceOperationPayloadByName = {
       recordIds?: string[];
       fromRelatedObjectMetadataIds?: string[];
       lockedAttemptCount?: number;
+      isLockedRetryExhausted?: boolean;
       isComputed: boolean;
     }[];
   };

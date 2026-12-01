@@ -95,6 +95,7 @@ export class RecordAccessGroupWriteService {
     recordsBefore,
     updatedColumnNames,
     relatedRecordsBeforeDelete,
+    isInTransaction,
     transactionScope,
   }: {
     workspaceId: string;
@@ -104,6 +105,7 @@ export class RecordAccessGroupWriteService {
     recordsBefore: Record<string, unknown>[];
     updatedColumnNames?: string[];
     relatedRecordsBeforeDelete?: RelatedRecords[];
+    isInTransaction: boolean;
     transactionScope: RecordPermissionTransactionScope;
   }): Promise<RelatedRecords[]> {
     const isRecomputingInWrite =
@@ -143,10 +145,11 @@ export class RecordAccessGroupWriteService {
       )),
     ];
 
-    const recordsToPlan =
-      await this.recordAccessGroupPropagationService.recomputeRelatedRecordsInWrite(
-        { workspaceId, relatedRecords, transactionScope },
-      );
+    const recordsToPlan = isInTransaction
+      ? await this.recordAccessGroupPropagationService.recomputeRelatedRecordsInWrite(
+          { workspaceId, relatedRecords, transactionScope },
+        )
+      : relatedRecords;
 
     return isRecomputingWrittenRecords && !isRecomputingInWrite
       ? [{ objectMetadataId, recordIds: writtenRecordIds }, ...recordsToPlan]

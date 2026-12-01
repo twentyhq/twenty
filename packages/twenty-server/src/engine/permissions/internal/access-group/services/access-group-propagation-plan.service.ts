@@ -156,6 +156,21 @@ export class AccessGroupPropagationPlanService {
     );
   }
 
+  async resetLockedRetryExhaustion(workspaceId: string): Promise<void> {
+    await this.deferredWorkspaceOperationRunnerService.updateInProgressOperationPayload(
+      {
+        workspaceId,
+        name: COMPUTE_RECORD_ACCESS_GROUP_IDS_OPERATION_NAME,
+        updatePayload: ({ objectComputes }) => ({
+          objectComputes: objectComputes.map(
+            ({ isLockedRetryExhausted: _isLockedRetryExhausted, ...step }) =>
+              step,
+          ),
+        }),
+      },
+    );
+  }
+
   async trackComputedRecords({
     workspaceId,
     recordCount,
@@ -251,7 +266,8 @@ export class AccessGroupPropagationPlanService {
         name: COMPUTE_RECORD_ACCESS_GROUP_IDS_OPERATION_NAME,
         updatePayload: ({ objectComputes }) => {
           const nextObjectComputeIndex = objectComputes.findIndex(
-            ({ isComputed }) => !isComputed,
+            ({ isComputed, isLockedRetryExhausted }) =>
+              !isComputed && isLockedRetryExhausted !== true,
           );
 
           return {

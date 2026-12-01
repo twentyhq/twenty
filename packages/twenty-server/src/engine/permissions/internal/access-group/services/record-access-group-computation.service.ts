@@ -40,6 +40,8 @@ type RecomputedRecordIds = {
   lockedRecordIds: string[];
 };
 
+type OnLockedRecordIds = (lockedRecordIds: string[]) => Promise<void>;
+
 type RecomputeInputs = {
   flatObjectMetadata: FlatObjectMetadata;
   feedingRelatedRecordPaths: ResolvedRelatedRecordPath[];
@@ -62,15 +64,18 @@ export class RecordAccessGroupComputationService {
     workspaceId,
     objectMetadataId,
     afterRecordId = null,
+    onLockedRecordIds,
   }: {
     workspaceId: string;
     objectMetadataId: string;
     afterRecordId?: string | null;
-  }): Promise<string[]> {
-    return this.recomputeRecordAccessGroupIdsOfMatchingRecords({
+    onLockedRecordIds?: OnLockedRecordIds;
+  }): Promise<void> {
+    await this.recomputeRecordAccessGroupIdsOfMatchingRecords({
       workspaceId,
       objectMetadataId,
       afterRecordId,
+      onLockedRecordIds,
       buildRecordSQLCondition: () => undefined,
     });
   }
@@ -81,13 +86,15 @@ export class RecordAccessGroupComputationService {
     addedGroupHashes,
     removedCompactIds,
     afterRecordId = null,
+    onLockedRecordIds,
   }: {
     workspaceId: string;
     objectMetadataId: string;
     addedGroupHashes: string[];
     removedCompactIds: number[];
     afterRecordId?: string | null;
-  }): Promise<string[]> {
+    onLockedRecordIds?: OnLockedRecordIds;
+  }): Promise<void> {
     const addedCompactIds = isNonEmptyArray(addedGroupHashes)
       ? await this.cacheLockService.withLock(
           () =>
@@ -100,10 +107,11 @@ export class RecordAccessGroupComputationService {
         )
       : [];
 
-    return this.recomputeRecordAccessGroupIdsOfMatchingRecords({
+    await this.recomputeRecordAccessGroupIdsOfMatchingRecords({
       workspaceId,
       objectMetadataId,
       afterRecordId,
+      onLockedRecordIds,
       buildRecordSQLCondition: ({
         flatObjectMetadata,
         metadataMaps,
@@ -210,17 +218,19 @@ export class RecordAccessGroupComputationService {
     workspaceId,
     objectMetadataId,
     afterRecordId,
+    onLockedRecordIds,
     buildRecordSQLCondition,
   }: {
     workspaceId: string;
     objectMetadataId: string;
     afterRecordId: string | null;
+    onLockedRecordIds?: OnLockedRecordIds;
     buildRecordSQLCondition: (
       recomputeInputs: RecomputeInputs & {
         metadataMaps: RecordAccessGroupComputationMetadataMaps;
       },
     ) => SQLCondition | undefined;
-  }): Promise<string[]> {
+  }): Promise<void> {
     const metadataMaps =
       await this.recordAccessGroupMetadataMapsService.findAfterMarkingLocalCacheStale(
         workspaceId,
@@ -229,7 +239,7 @@ export class RecordAccessGroupComputationService {
     if (
       !isObjectUsingRecordAccessGroups({ ...metadataMaps, objectMetadataId })
     ) {
-      return [];
+      return;
     }
 
     const recomputeInputs = await this.findRecomputeInputs({
@@ -250,20 +260,22 @@ export class RecordAccessGroupComputationService {
         recordSQLCondition,
       });
 
-    const lockedRecordIds: string[] = [];
     let recordIds = await findNextRecordIds(afterRecordId);
 
     while (isNonEmptyArray(recordIds)) {
       const lastRecordId = recordIds[recordIds.length - 1];
 
-      const recomputedRecordIds =
+      const { lockedRecordIds } =
         await this.recomputeRecordAccessGroupIdsOfRecords({
           workspaceId,
           objectMetadataId,
           recordIds,
         });
 
-      lockedRecordIds.push(...recomputedRecordIds.lockedRecordIds);
+      if (isNonEmptyArray(lockedRecordIds)) {
+        await onLockedRecordIds?.(lockedRecordIds);
+      }
+
       await this.accessGroupPropagationPlanService.trackComputedRecords({
         workspaceId,
         recordCount: recordIds.length,
@@ -272,8 +284,6 @@ export class RecordAccessGroupComputationService {
 
       recordIds = await findNextRecordIds(lastRecordId);
     }
-
-    return lockedRecordIds;
   }
 
   private async findRecomputeInputs({
