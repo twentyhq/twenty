@@ -25,12 +25,12 @@ const RATIO_AGGREGATE_OPERATIONS = new Set<`${AggregateOperations}`>([
   AggregateOperations.PERCENTAGE_NOT_EMPTY,
 ]);
 
-const isAmountMicros = (
-  column: Pick<
-    RecordExportColumn,
-    'type' | 'aggregateOperation' | 'subFieldName'
-  >,
-) =>
+type NormalizedColumn = Pick<
+  RecordExportColumn,
+  'type' | 'aggregateOperation' | 'subFieldName'
+>;
+
+const isAmountMicros = (column: NormalizedColumn) =>
   column.type === FieldMetadataType.CURRENCY &&
   (isDefined(column.aggregateOperation)
     ? !COUNT_AGGREGATE_OPERATIONS.has(column.aggregateOperation) &&
@@ -41,10 +41,7 @@ const normalizeValue = ({
   column,
   value,
 }: {
-  column: Pick<
-    RecordExportColumn,
-    'type' | 'aggregateOperation' | 'subFieldName'
-  >;
+  column: NormalizedColumn;
   value: unknown;
 }): unknown => {
   // A record without related records gets no aggregate back, which counts none of them

@@ -8,6 +8,7 @@ import {
   formatRecordExportHeader,
   formatRecordExportRow,
   isDefined,
+  isPlainObject,
 } from 'twenty-shared/utils';
 
 import { FileStorageService } from 'src/engine/core-modules/file-storage/services/file-storage.service';
@@ -152,14 +153,16 @@ export class GenerateRecordExportJob {
       flatObjectMetadata: queryRunnerContext.flatObjectMetadata,
       flatObjectMetadataMaps: queryRunnerContext.flatObjectMetadataMaps,
       flatFieldMetadataMaps: queryRunnerContext.flatFieldMetadataMaps,
-    }) as Record<string, unknown>[];
+    });
 
-    return nodes.map((node) =>
-      toRecordExportRow({
-        node,
-        connectionResponseKeys: rowFormat.connectionResponseKeys,
-      }),
-    );
+    return (Array.isArray(nodes) ? nodes : [])
+      .filter(isPlainObject)
+      .map((node) =>
+        toRecordExportRow({
+          node,
+          connectionResponseKeys: rowFormat.connectionResponseKeys,
+        }),
+      );
   }
 
   private createAbortSignal(

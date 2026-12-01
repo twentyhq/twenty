@@ -34,10 +34,29 @@ const keyByFieldName = (
   selections: fieldSelection.selections.map(keyByFieldName),
 });
 
-const hasSelection = (
-  fieldSelections: GraphqlFieldSelection[],
-  fieldName: string,
-) => fieldSelections.some((selection) => selection.fieldName === fieldName);
+const hasSelection = ({
+  fieldSelections,
+  fieldName,
+}: {
+  fieldSelections: GraphqlFieldSelection[];
+  fieldName: string;
+}) => fieldSelections.some((selection) => selection.fieldName === fieldName);
+
+const withTotalCount = (
+  fieldSelection: GraphqlFieldSelection,
+): GraphqlFieldSelection =>
+  hasSelection({
+    fieldSelections: fieldSelection.selections,
+    fieldName: TOTAL_COUNT_GQL_FIELD_NAME,
+  })
+    ? fieldSelection
+    : {
+        ...fieldSelection,
+        selections: [
+          ...fieldSelection.selections,
+          toSelection(TOTAL_COUNT_GQL_FIELD_NAME),
+        ],
+      };
 
 // Rows are shaped by findMany's own formatter; every row starts with its id, and a list cell ends with the count it leaves out
 export const buildRecordExportRowFormat = ({
@@ -53,7 +72,9 @@ export const buildRecordExportRowFormat = ({
     flatFieldMetadataMaps,
     flatObjectMetadata,
   );
-  const isOneToManyRelation = ({ fieldName }: GraphqlFieldSelection) => {
+  const isOneToManyRelation = ({
+    fieldName,
+  }: Pick<GraphqlFieldSelection, 'fieldName'>) => {
     const field = findFlatEntityByIdInFlatEntityMaps({
       flatEntityId: fieldIdByName[fieldName],
       flatEntityMaps: flatFieldMetadataMaps,
@@ -65,22 +86,20 @@ export const buildRecordExportRowFormat = ({
       field.settings.relationType === RelationType.ONE_TO_MANY
     );
   };
-  const fieldSelections = nodeSelections.map(keyByFieldName).map((selection) =>
-    isOneToManyRelation(selection) &&
-    hasSelection(selection.selections, 'edges') &&
-    !hasSelection(selection.selections, TOTAL_COUNT_GQL_FIELD_NAME)
-      ? {
-          ...selection,
-          selections: [
-            ...selection.selections,
-            toSelection(TOTAL_COUNT_GQL_FIELD_NAME),
-          ],
-        }
-      : selection,
-  );
+  const fieldSelections = nodeSelections
+    .map(keyByFieldName)
+    .map((selection) =>
+      isOneToManyRelation(selection) &&
+      hasSelection({
+        fieldSelections: selection.selections,
+        fieldName: 'edges',
+      })
+        ? withTotalCount(selection)
+        : selection,
+    );
 
   return {
-    fieldSelections: hasSelection(fieldSelections, 'id')
+    fieldSelections: hasSelection({ fieldSelections, fieldName: 'id' })
       ? fieldSelections
       : [toSelection('id'), ...fieldSelections],
     connectionResponseKeys: fieldSelections
