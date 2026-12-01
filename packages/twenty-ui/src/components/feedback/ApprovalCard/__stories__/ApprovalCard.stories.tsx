@@ -14,11 +14,12 @@ import { Button } from '@ui/primitives/input/Button/Button';
 import { A11Y_DEFER_COLOR_CONTRAST, ComponentDecorator } from '@ui/testing';
 import { themeCssVariables } from '@ui/theme';
 
-const DOCKED_HOST_STYLE = {
+const DOCKED_HOST_STYLE: CSSProperties &
+  Record<`--dock-bottom-${string}`, string> = {
   '--dock-bottom-border-width': '0',
   '--dock-bottom-radius': '0',
   padding: `0 ${themeCssVariables.spacing[2]}`,
-} as CSSProperties;
+};
 
 const COMPOSER_STYLE: CSSProperties = {
   border: `1px solid ${themeCssVariables.border.color.medium}`,

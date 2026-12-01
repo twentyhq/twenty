@@ -577,16 +577,15 @@ export const StretchedControlLabel: Story = {
   },
 };
 
+const DOCKED_HOST_STYLE: CSSProperties &
+  Record<`--dock-bottom-${string}`, string> = {
+  '--dock-bottom-border-width': '0',
+  '--dock-bottom-radius': '0',
+};
+
 export const DockedEdges: Story = {
   render: () => (
-    <div
-      style={
-        {
-          '--dock-bottom-border-width': '0',
-          '--dock-bottom-radius': '0',
-        } as CSSProperties
-      }
-    >
+    <div style={DOCKED_HOST_STYLE}>
       <Card.Root fullWidth role="region" aria-label="Docked card">
         <Card.Content>
           <Card.Root role="region" aria-label="Nested card">

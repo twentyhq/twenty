@@ -43,7 +43,7 @@ export const ApprovalCard = ({
                     {icon}
                   </span>
                 )}
-                <span className={styles.titleContent}>
+                <div className={styles.titleContent}>
                   {isRenderableSlot(title) && (
                     <span
                       className={clsx(
@@ -57,9 +57,9 @@ export const ApprovalCard = ({
                     </span>
                   )}
                   {titleEndElement}
-                </span>
+                </div>
                 {isRenderableSlot(headerEndElement) && (
-                  <span className={styles.headerEnd}>{headerEndElement}</span>
+                  <div className={styles.headerEnd}>{headerEndElement}</div>
                 )}
               </div>
             )}

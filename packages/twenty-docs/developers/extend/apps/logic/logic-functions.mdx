@@ -852,7 +852,12 @@ const { approve, reject, canAnswer, pendingDecision } = useToolCallApproval();
   title="Decline booking"
   actions={
     <>
-      <Button size="sm" disabled={!canAnswer} onClick={() => reject()}>
+      <Button
+        size="sm"
+        disabled={!canAnswer}
+        loading={pendingDecision === 'reject'}
+        onClick={() => reject()}
+      >
         Keep it
       </Button>
       <Button
