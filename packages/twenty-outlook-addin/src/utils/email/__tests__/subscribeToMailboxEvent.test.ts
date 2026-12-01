@@ -1,7 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type * as SubscribeToMailboxEventModule from '../subscribeToMailboxEvent';
+
 type SubscribeToMailboxEvent =
-  typeof import('../subscribeToMailboxEvent').subscribeToMailboxEvent;
+  typeof SubscribeToMailboxEventModule.subscribeToMailboxEvent;
 
 type HandlerResult = { status: string; error?: Error };
 
