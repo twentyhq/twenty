@@ -105,7 +105,7 @@ const restoreOverrideEntrySql = (entry: string) =>
     ELSE ${entry} - 'availabilityNativePageKey'
   END`;
 
-@RegisteredInstanceCommand('2.66.0', 1796128625635)
+@RegisteredInstanceCommand('2.67.0', 1796128625635)
 export class AddCommandMenuItemAvailabilityNativePageKeyFastInstanceCommand
   implements FastInstanceCommand
 {

@@ -1,8 +1,8 @@
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { type DataSource, type QueryRunner } from 'typeorm';
 
-import { AddCommandMenuItemAvailabilityNativePageKeyFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1796128625635-add-command-menu-item-availability-native-page-key';
-import { BackfillCommandMenuItemAvailabilityNativePageKeySlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-slow-1796128626635-backfill-command-menu-item-availability-native-page-key';
+import { AddCommandMenuItemAvailabilityNativePageKeyFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-fast-1796128625635-add-command-menu-item-availability-native-page-key';
+import { BackfillCommandMenuItemAvailabilityNativePageKeySlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-slow-1796128626635-backfill-command-menu-item-availability-native-page-key';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
@@ -10,7 +10,7 @@ const AUTHOR = 'f9bf8ba5-3329-4569-85a2-0d1f55ec8b3a';
 
 type ScopeRow = { old: string | null; new: string | null };
 
-describe('2-66 instance commands 1796128625635 and 1796128626635 - add and backfill command menu item availabilityNativePageKey (integration)', () => {
+describe('2-67 instance commands 1796128625635 and 1796128626635 - add and backfill command menu item availabilityNativePageKey (integration)', () => {
   const fastCommand =
     new AddCommandMenuItemAvailabilityNativePageKeyFastInstanceCommand();
   let slowCommand: BackfillCommandMenuItemAvailabilityNativePageKeySlowInstanceCommand;

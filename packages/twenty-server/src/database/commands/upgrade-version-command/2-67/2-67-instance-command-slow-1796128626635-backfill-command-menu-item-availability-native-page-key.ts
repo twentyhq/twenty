@@ -6,7 +6,7 @@ import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/works
 
 type WorkspaceIdRow = { workspaceId: string };
 
-@RegisteredInstanceCommand('2.66.0', 1796128626635, { type: 'slow' })
+@RegisteredInstanceCommand('2.67.0', 1796128626635, { type: 'slow' })
 export class BackfillCommandMenuItemAvailabilityNativePageKeySlowInstanceCommand
   implements SlowInstanceCommand
 {
