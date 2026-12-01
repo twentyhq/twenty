@@ -5,6 +5,7 @@ import { FieldMetadataType } from '@/types/FieldMetadataType';
 import { type RecordExportColumn } from '@/types/RecordExportColumn';
 import { formatValueForCSV } from '@/utils/csv/formatValueForCSV';
 import { sanitizeValueForCSVExport } from '@/utils/csv/sanitizeValueForCSVExport';
+import { isNonEmptyArray } from '@/utils/array/isNonEmptyArray';
 import { isPlainObject } from '@/utils/typeguard/isPlainObject';
 import { isDefined } from '@/utils/validation/isDefined';
 
@@ -96,7 +97,7 @@ const readFieldValue = ({
 const isEmptyListItem = (value: unknown) =>
   !isDefined(value) ||
   (isString(value) && !isNonEmptyString(value)) ||
-  (Array.isArray(value) && value.length === 0);
+  (Array.isArray(value) && !isNonEmptyArray(value));
 
 const getRelatedRecords = ({
   record,
@@ -147,11 +148,11 @@ const findListedRecordsByRecordKey = ({
 };
 
 const toListItemText = (value: unknown): string => {
-  if (isString(value)) {
-    return value;
+  if (isEmptyListItem(value)) {
+    return '';
   }
 
-  return isDefined(value) ? JSON.stringify(value) : '';
+  return isString(value) ? value : JSON.stringify(value);
 };
 
 const readRelatedRecordListValue = ({

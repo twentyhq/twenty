@@ -1,6 +1,7 @@
 import { AggregateOperations } from '@/types/AggregateOperations';
 import { FieldMetadataType } from '@/types/FieldMetadataType';
 import { buildRecordExportColumns } from '@/utils/csv/buildRecordExportColumns';
+import { isDefined } from '@/utils/validation/isDefined';
 import {
   buildRecordExportFieldsFromSelection,
   type RecordExportSelectedField,
@@ -18,7 +19,7 @@ const selection = ({
 }): RecordExportSelection => ({
   fieldName,
   selections,
-  ...(responseKey !== undefined && { responseKey }),
+  ...(isDefined(responseKey) && { responseKey }),
 });
 
 const companyFields: Record<string, RecordExportSelectedField> = {
@@ -43,6 +44,7 @@ const companyFields: Record<string, RecordExportSelectedField> = {
 };
 
 const opportunityFields: Record<string, RecordExportSelectedField> = {
+  id: { kind: 'field', name: 'id', label: 'Id', type: FieldMetadataType.UUID },
   name: {
     kind: 'field',
     name: 'name',
@@ -256,6 +258,29 @@ describe('buildRecordExportFieldsFromSelection', () => {
         aggregateOperation: AggregateOperations.COUNT,
       },
     ]);
+  });
+
+  it('exports the ids of related records as a list column', () => {
+    expect(
+      buildColumns([
+        selection({
+          fieldName: 'pointOfContactForOpportunities',
+          selections: [
+            selection({
+              fieldName: 'edges',
+              selections: [
+                selection({
+                  fieldName: 'node',
+                  selections: [selection({ fieldName: 'id' })],
+                }),
+              ],
+            }),
+          ],
+        }),
+      ])
+        .slice(1)
+        .map(({ label }) => label),
+    ).toEqual(['Deals › Id']);
   });
 
   it('keeps two selections of one relation with different arguments apart', () => {

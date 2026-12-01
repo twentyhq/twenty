@@ -1,4 +1,9 @@
-import { type RecordExportSelection } from '@/utils/csv/buildRecordExportFieldsFromSelection';
+import { doNotTranslate } from '@/i18n/do-not-translate';
+import {
+  type RecordExportRelationArguments,
+  type RecordExportSelection,
+} from '@/utils/csv/buildRecordExportFieldsFromSelection';
+import { CustomError } from '@/utils/errors/CustomError';
 import { capitalize } from '@/utils/strings/capitalize';
 import { isDefined } from '@/utils/validation/isDefined';
 
@@ -6,15 +11,23 @@ type RelationArgumentVariable = {
   argumentName: string;
   variableName: string;
   variableType: string;
-  value: unknown;
+  value: NonNullable<
+    RecordExportRelationArguments['filter' | 'orderBy' | 'first']
+  >;
 };
 
-const getSelectionKey = ({ fieldName, responseKey }: RecordExportSelection) =>
+const getSelectionKey = ({
+  fieldName,
+  responseKey,
+}: Pick<RecordExportSelection, 'fieldName' | 'responseKey'>) =>
   responseKey ?? fieldName;
 
 // Arguments go in as variables because some filter values are enums, which inline JSON cannot express
 const getRelationArgumentVariables = (
-  selection: RecordExportSelection,
+  selection: Pick<
+    RecordExportSelection,
+    'fieldName' | 'responseKey' | 'arguments'
+  >,
 ): RelationArgumentVariable[] => {
   if (!isDefined(selection.arguments)) {
     return [];
@@ -25,26 +38,46 @@ const getRelationArgumentVariables = (
   const typeName = capitalize(relationObjectNameSingular);
   const variablePrefix = getSelectionKey(selection);
 
+  const toVariable = ({
+    argumentName,
+    variableSuffix,
+    variableType,
+    value,
+  }: Omit<RelationArgumentVariable, 'variableName' | 'value'> & {
+    variableSuffix: string;
+    value: RelationArgumentVariable['value'] | undefined;
+  }): RelationArgumentVariable[] =>
+    isDefined(value)
+      ? [
+          {
+            argumentName,
+            variableName: `${variablePrefix}${variableSuffix}`,
+            variableType,
+            value,
+          },
+        ]
+      : [];
+
   return [
-    {
+    ...toVariable({
       argumentName: 'filter',
-      variableName: `${variablePrefix}Filter`,
+      variableSuffix: 'Filter',
       variableType: `${typeName}FilterInput`,
       value: filter,
-    },
-    {
+    }),
+    ...toVariable({
       argumentName: 'orderBy',
-      variableName: `${variablePrefix}OrderBy`,
+      variableSuffix: 'OrderBy',
       variableType: `[${typeName}OrderByInput]`,
       value: orderBy,
-    },
-    {
+    }),
+    ...toVariable({
       argumentName: 'first',
-      variableName: `${variablePrefix}First`,
+      variableSuffix: 'First',
       variableType: 'Int',
       value: first,
-    },
-  ].filter(({ value }) => isDefined(value));
+    }),
+  ];
 };
 
 const collectRelationArgumentVariables = (
@@ -97,6 +130,21 @@ export const buildRecordExportQuery = ({
   const typeName = capitalize(objectNameSingular);
   const relationArgumentVariables =
     collectRelationArgumentVariables(selections);
+  const variableNames = relationArgumentVariables.map(
+    ({ variableName }) => variableName,
+  );
+  const duplicateVariableName = variableNames.find(
+    (variableName, index) => variableNames.indexOf(variableName) !== index,
+  );
+
+  if (isDefined(duplicateVariableName)) {
+    throw new CustomError(
+      doNotTranslate(
+        `Two selections with arguments would both declare $${duplicateVariableName}: give them distinct response keys`,
+      ),
+      'RECORD_EXPORT_DUPLICATE_RELATION_ARGUMENTS',
+    );
+  }
   const variableDefinitions = [
     `$filter: ${typeName}FilterInput`,
     `$orderBy: [${typeName}OrderByInput]`,

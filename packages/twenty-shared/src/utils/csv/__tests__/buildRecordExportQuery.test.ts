@@ -108,4 +108,20 @@ describe('buildRecordExportQuery', () => {
     );
     expect(variables).toEqual({ peopleOrderBy: orderBy, taskTargetsFirst: 2 });
   });
+
+  it('rejects two selections with arguments that would declare the same variables', () => {
+    const peopleWithFirst = (first: number) => ({
+      fieldName: 'people',
+      arguments: { relationObjectNameSingular: 'person', first },
+      selections: [{ fieldName: 'totalCount', selections: [] }],
+    });
+
+    expect(() =>
+      buildRecordExportQuery({
+        objectNameSingular: 'company',
+        objectNamePlural: 'companies',
+        selections: [peopleWithFirst(1), peopleWithFirst(2)],
+      }),
+    ).toThrow('give them distinct response keys');
+  });
 });

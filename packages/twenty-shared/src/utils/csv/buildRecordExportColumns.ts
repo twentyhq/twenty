@@ -53,7 +53,10 @@ export const buildRecordExportColumns = (
   },
   ...fields
     .filter(
-      (field) => isDefined(field.relationFieldName) || field.name !== 'id',
+      (field) =>
+        isDefined(field.relationFieldName) ||
+        isDefined(field.relatedRecordList) ||
+        field.name !== 'id',
     )
     .flatMap((field): RecordExportColumn[] => {
       const relationPath = {

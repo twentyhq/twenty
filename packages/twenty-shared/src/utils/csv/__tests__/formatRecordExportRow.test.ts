@@ -272,6 +272,28 @@ describe('formatRecordExportRow', () => {
     ).toBe('Acme; ; Globex,1.5; 3; \n');
   });
 
+  it('leaves an empty array blank in a list cell', () => {
+    expect(
+      formatRecordExportRow({
+        columns: [
+          dealNameColumn,
+          {
+            fieldName: 'tags',
+            label: 'Deals › Tags',
+            type: FieldMetadataType.MULTI_SELECT,
+            relatedRecordList: dealsList,
+          },
+        ],
+        record: {
+          deals: [
+            { name: 'Acme', tags: [] },
+            { name: 'Globex', tags: ['NEW'] },
+          ],
+        },
+      }),
+    ).toBe('Acme; Globex,"; [""NEW""]"\n');
+  });
+
   it('exports summary values raw, with currency sums in amounts rather than micros', () => {
     expect(
       formatRecordExportRow({
