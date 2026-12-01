@@ -10,8 +10,10 @@ import { findManyObjectMetadata } from 'test/integration/metadata/suites/object-
 import { createOneView } from 'test/integration/metadata/suites/view/utils/create-one-view.util';
 import { destroyOneView } from 'test/integration/metadata/suites/view/utils/destroy-one-view.util';
 import { jestExpectToBeDefined } from 'test/utils/jest-expect-to-be-defined.util.test';
-import { type SyncAction } from 'twenty-shared/metadata';
-import { ViewType } from 'twenty-shared/types';
+import { type Manifest } from 'twenty-shared/application';
+import { STANDARD_OBJECTS, type SyncAction } from 'twenty-shared/metadata';
+import { NavigationMenuItemType, ViewType } from 'twenty-shared/types';
+import { v4 } from 'uuid';
 
 import { WORKSPACE_CUSTOM_APPLICATION_NAME } from 'src/engine/core-modules/application/constants/workspace-custom-application.constant';
 
@@ -121,13 +123,21 @@ describe('workspace Custom application sync with private metadata', () => {
     await destroyOneView({ expectToFail: false, viewId: sharedView.id });
   });
 
-  it('deletes a shared view missing from the manifest and leaves private views, agents and workflows alone', async () => {
-    const { data: exportData } = await exportApplication({
+  const exportCustomApplicationManifest = async (): Promise<Manifest> => {
+    const { data } = await exportApplication({
       universalIdentifier: customApplicationUniversalIdentifier,
       expectToFail: false,
     });
-    const { manifest } = exportData.exportApplication;
 
+    return data.exportApplication.manifest;
+  };
+
+  it('deletes a shared view missing from the manifest and leaves private views, agents and workflows alone', async () => {
+    const manifest = await exportCustomApplicationManifest();
+
+    expect(
+      manifest.views.map(({ universalIdentifier }) => universalIdentifier),
+    ).not.toContain(privateView.universalIdentifier);
     expect(
       manifest.agents.map(({ universalIdentifier }) => universalIdentifier),
     ).not.toContain(privateAgent.universalIdentifier);
@@ -137,17 +147,12 @@ describe('workspace Custom application sync with private metadata', () => {
       ),
     ).not.toContain(privateWorkflow.universalIdentifier);
 
-    const removedViewUniversalIdentifiers = [
-      sharedView.universalIdentifier,
-      privateView.universalIdentifier,
-    ];
-
     const { data, errors } = await syncApplication({
       manifest: {
         ...manifest,
         views: manifest.views.filter(
           ({ universalIdentifier }) =>
-            !removedViewUniversalIdentifiers.includes(universalIdentifier),
+            universalIdentifier !== sharedView.universalIdentifier,
         ),
       },
       dryRun: true,
@@ -182,5 +187,61 @@ describe('workspace Custom application sync with private metadata', () => {
       }),
     );
     expect(actions.filter(touchesPrivateMetadata)).toEqual([]);
+  }, 60000);
+
+  it('reports a navigation item on a private view as not found', async () => {
+    const manifest = await exportCustomApplicationManifest();
+
+    const { errors } = await syncApplication({
+      manifest: {
+        ...manifest,
+        navigationMenuItems: [
+          ...manifest.navigationMenuItems,
+          {
+            universalIdentifier: v4(),
+            type: NavigationMenuItemType.VIEW,
+            position: 0,
+            viewUniversalIdentifier: privateView.universalIdentifier,
+          },
+        ],
+      },
+      dryRun: true,
+      expectToFail: true,
+    });
+
+    expect(
+      errors?.[0]?.extensions?.errors?.navigationMenuItem?.[0]?.errors?.[0],
+    ).toMatchObject({
+      code: 'ENTITY_NOT_FOUND',
+      message: `view "${privateView.universalIdentifier}" not found`,
+    });
+  }, 60000);
+
+  it('refuses a manifest view that reuses the identifier of a private view', async () => {
+    const manifest = await exportCustomApplicationManifest();
+
+    const { errors } = await syncApplication({
+      manifest: {
+        ...manifest,
+        views: [
+          ...manifest.views,
+          {
+            universalIdentifier: privateView.universalIdentifier,
+            name: 'View reusing a private identifier',
+            objectUniversalIdentifier:
+              STANDARD_OBJECTS.person.universalIdentifier,
+            type: ViewType.TABLE,
+            icon: 'IconUser',
+            position: 0,
+          },
+        ],
+      },
+      dryRun: true,
+      expectToFail: true,
+    });
+
+    expect(errors?.[0]?.extensions?.errors?.view?.[0]?.errors).toContainEqual(
+      expect.objectContaining({ code: 'ENTITY_ALREADY_EXISTS' }),
+    );
   }, 60000);
 });

@@ -1,0 +1,82 @@
+import { msg } from '@lingui/core/macro';
+import { ALL_METADATA_NAME } from 'twenty-shared/metadata';
+import { isDefined } from 'twenty-shared/utils';
+
+import { type PrivateUniversalIdentifiersByMetadataName } from 'src/engine/core-modules/application/application-manifest/types/private-universal-identifiers-by-metadata-name.type';
+import { findPrivateParentUniversalIdentifier } from 'src/engine/core-modules/application/application-manifest/utils/find-private-parent-universal-identifier.util';
+import { getPrivatableParentRelations } from 'src/engine/core-modules/application/application-manifest/utils/get-privatable-parent-relations.util';
+import { FlatEntityMapsExceptionCode } from 'src/engine/metadata-modules/flat-entity/exceptions/flat-entity-maps.exception';
+import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
+import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
+import { EMPTY_ORCHESTRATOR_FAILURE_REPORT } from 'src/engine/workspace-manager/workspace-migration/constant/empty-orchestrator-failure-report.constant';
+import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
+import { pushToOrchestratorFailureReport } from 'src/engine/workspace-manager/workspace-migration/utils/merge-orchestrator-failure-reports.util';
+
+export const throwOnManifestReferencesToPrivateMetadata = ({
+  toAllUniversalFlatEntityMaps,
+  privateUniversalIdentifiersByMetadataName,
+}: {
+  toAllUniversalFlatEntityMaps: AllFlatEntityMaps;
+  privateUniversalIdentifiersByMetadataName: PrivateUniversalIdentifiersByMetadataName;
+}): void => {
+  const report = EMPTY_ORCHESTRATOR_FAILURE_REPORT();
+  let hasFailure = false;
+
+  for (const metadataName of Object.values(ALL_METADATA_NAME)) {
+    const privatableParentRelations = getPrivatableParentRelations({
+      metadataName,
+      privateUniversalIdentifiersByMetadataName,
+    });
+
+    if (privatableParentRelations.length === 0) {
+      continue;
+    }
+
+    const flatEntityMaps =
+      toAllUniversalFlatEntityMaps[getMetadataFlatEntityMapsKey(metadataName)];
+
+    for (const flatEntity of Object.values(
+      flatEntityMaps.byUniversalIdentifier,
+    ).filter(isDefined)) {
+      const privateParent = findPrivateParentUniversalIdentifier({
+        flatEntity,
+        privatableParentRelations,
+        privateUniversalIdentifiersByMetadataName,
+      });
+
+      if (!isDefined(privateParent)) {
+        continue;
+      }
+
+      hasFailure = true;
+      pushToOrchestratorFailureReport({
+        report,
+        metadataName,
+        items: [
+          {
+            type: 'create',
+            metadataName,
+            flatEntityMinimalInformation: {
+              universalIdentifier: flatEntity.universalIdentifier,
+            },
+            errors: [
+              {
+                code: FlatEntityMapsExceptionCode.ENTITY_NOT_FOUND,
+                message: `${privateParent.metadataName} "${privateParent.universalIdentifier}" not found`,
+                userFriendlyMessage: msg`Referenced ${privateParent.metadataName} not found`,
+                value: privateParent.universalIdentifier,
+              },
+            ],
+          },
+        ],
+      });
+    }
+  }
+
+  if (hasFailure) {
+    throw new WorkspaceMigrationBuilderException(
+      { status: 'fail', report },
+      'Manifest references metadata that does not exist',
+    );
+  }
+};

@@ -1,8 +1,8 @@
 import { isDefined } from 'twenty-shared/utils';
 
+import { type PrivateUniversalIdentifiersByMetadataName } from 'src/engine/core-modules/application/application-manifest/types/private-universal-identifiers-by-metadata-name.type';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { getEffectiveViewIsPrivate } from 'src/engine/metadata-modules/view/utils/get-effective-view-is-private.util';
-import { type PrivatableMetadataName } from 'src/engine/permissions/metadata-permissions/types/privatable-metadata-name.type';
 
 const collectPrivateUniversalIdentifiers = <
   TFlatEntity extends { universalIdentifier: string },
@@ -27,7 +27,7 @@ export const getPrivateUniversalIdentifiersByMetadataName = ({
 }: Pick<
   AllFlatEntityMaps,
   'flatViewMaps' | 'flatWorkflowMaps' | 'flatAgentMaps'
->): Record<PrivatableMetadataName, Set<string>> => ({
+>): PrivateUniversalIdentifiersByMetadataName => ({
   view: collectPrivateUniversalIdentifiers({
     byUniversalIdentifier: flatViewMaps.byUniversalIdentifier,
     isPrivate: (flatView) => getEffectiveViewIsPrivate(flatView),

@@ -1,0 +1,142 @@
+import { getPrivateUniversalIdentifiersByMetadataName } from 'src/engine/core-modules/application/application-manifest/utils/get-private-universal-identifiers-by-metadata-name.util';
+import {
+  buildAllFlatEntityMaps,
+  NAVIGATION_MENU_ITEM,
+  PRIVATE_AGENT,
+  PRIVATE_VIEW,
+  PRIVATE_WORKFLOW,
+  ROLE_TARGET,
+  SHARED_VIEW,
+  viewNavigationMenuItem,
+  WORKFLOW_VERSION,
+} from 'src/engine/core-modules/application/application-manifest/utils/__tests__/private-metadata-flat-entities.test-util';
+import { throwOnManifestReferencesToPrivateMetadata } from 'src/engine/core-modules/application/application-manifest/utils/throw-on-manifest-references-to-private-metadata.util';
+import { FlatEntityMapsExceptionCode } from 'src/engine/metadata-modules/flat-entity/exceptions/flat-entity-maps.exception';
+import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
+import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
+
+const PRIVATE_UNIVERSAL_IDENTIFIERS_BY_METADATA_NAME =
+  getPrivateUniversalIdentifiersByMetadataName(
+    buildAllFlatEntityMaps({
+      views: [PRIVATE_VIEW],
+      agents: [PRIVATE_AGENT],
+      workflows: [PRIVATE_WORKFLOW],
+    }),
+  );
+
+const findFailureReport = (toAllUniversalFlatEntityMaps: AllFlatEntityMaps) => {
+  try {
+    throwOnManifestReferencesToPrivateMetadata({
+      toAllUniversalFlatEntityMaps,
+      privateUniversalIdentifiersByMetadataName:
+        PRIVATE_UNIVERSAL_IDENTIFIERS_BY_METADATA_NAME,
+    });
+  } catch (error) {
+    if (error instanceof WorkspaceMigrationBuilderException) {
+      return error.failedWorkspaceMigrationBuildResult.report;
+    }
+
+    throw error;
+  }
+
+  return undefined;
+};
+
+const notFoundFailure = ({
+  metadataName,
+  universalIdentifier,
+  parentMetadataName,
+  parentUniversalIdentifier,
+}: {
+  metadataName: string;
+  universalIdentifier: string;
+  parentMetadataName: string;
+  parentUniversalIdentifier: string;
+}) => ({
+  type: 'create',
+  metadataName,
+  flatEntityMinimalInformation: { universalIdentifier },
+  errors: [
+    expect.objectContaining({
+      code: FlatEntityMapsExceptionCode.ENTITY_NOT_FOUND,
+      message: `${parentMetadataName} "${parentUniversalIdentifier}" not found`,
+    }),
+  ],
+});
+
+describe('throwOnManifestReferencesToPrivateMetadata', () => {
+  it('reports a navigation item on a private view as not found', () => {
+    const report = findFailureReport(
+      buildAllFlatEntityMaps({
+        navigationMenuItems: [viewNavigationMenuItem(PRIVATE_VIEW)],
+      }),
+    );
+
+    expect(report?.navigationMenuItem).toEqual([
+      notFoundFailure({
+        metadataName: 'navigationMenuItem',
+        universalIdentifier: NAVIGATION_MENU_ITEM.universalIdentifier,
+        parentMetadataName: 'view',
+        parentUniversalIdentifier: PRIVATE_VIEW.universalIdentifier,
+      }),
+    ]);
+  });
+
+  it('reports a role assignment to a private agent as not found', () => {
+    const report = findFailureReport(
+      buildAllFlatEntityMaps({
+        roleTargets: [
+          {
+            ...ROLE_TARGET,
+            agentUniversalIdentifier: PRIVATE_AGENT.universalIdentifier,
+          },
+        ],
+      }),
+    );
+
+    expect(report?.roleTarget).toEqual([
+      notFoundFailure({
+        metadataName: 'roleTarget',
+        universalIdentifier: ROLE_TARGET.universalIdentifier,
+        parentMetadataName: 'agent',
+        parentUniversalIdentifier: PRIVATE_AGENT.universalIdentifier,
+      }),
+    ]);
+  });
+
+  it('reports a version of a private workflow as not found', () => {
+    const report = findFailureReport(
+      buildAllFlatEntityMaps({ workflowVersions: [WORKFLOW_VERSION] }),
+    );
+
+    expect(report?.workflowVersion).toEqual([
+      notFoundFailure({
+        metadataName: 'workflowVersion',
+        universalIdentifier: WORKFLOW_VERSION.universalIdentifier,
+        parentMetadataName: 'workflow',
+        parentUniversalIdentifier: PRIVATE_WORKFLOW.universalIdentifier,
+      }),
+    ]);
+  });
+
+  it('leaves a manifest entity that reuses a private identifier to the uniqueness validation', () => {
+    const report = findFailureReport(
+      buildAllFlatEntityMaps({
+        views: [{ ...PRIVATE_VIEW, isPrivate: false }],
+      }),
+    );
+
+    expect(report).toBeUndefined();
+  });
+
+  it('accepts references to shared metadata', () => {
+    const report = findFailureReport(
+      buildAllFlatEntityMaps({
+        views: [SHARED_VIEW],
+        navigationMenuItems: [viewNavigationMenuItem(SHARED_VIEW)],
+      }),
+    );
+
+    expect(report).toBeUndefined();
+  });
+});
