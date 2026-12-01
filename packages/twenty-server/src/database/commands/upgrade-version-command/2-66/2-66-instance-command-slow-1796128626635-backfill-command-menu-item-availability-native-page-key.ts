@@ -37,6 +37,7 @@ export class BackfillCommandMenuItemAvailabilityNativePageKeySlowInstanceCommand
         UPDATE "core"."commandMenuItem"
           SET "overrides" = "overrides"
           WHERE strpos("overrides"::text, '"availabilityCoreObjectName"') > 0
+            OR strpos("overrides"::text, '"availabilityNativePageKey"') > 0
           RETURNING "workspaceId"
       ) SELECT DISTINCT "workspaceId" FROM synced`,
     );

@@ -6,38 +6,43 @@ import { type FastInstanceCommand } from 'src/engine/core-modules/upgrade/interf
 const SYNC_OVERRIDE_ENTRY_FUNCTION = `
   CREATE OR REPLACE FUNCTION "core"."syncCommandMenuItemAvailabilityOverrideEntry"("newEntry" jsonb, "oldEntry" jsonb)
   RETURNS jsonb LANGUAGE plpgsql AS $function$
+  DECLARE
+    "nativePageKey" text;
   BEGIN
     IF jsonb_typeof("newEntry") IS DISTINCT FROM 'object' THEN
       RETURN "newEntry";
     END IF;
 
-    IF ("newEntry" -> 'availabilityNativePageKey') IS DISTINCT FROM ("oldEntry" -> 'availabilityNativePageKey') THEN
-      IF "newEntry" ? 'availabilityNativePageKey' THEN
-        RETURN "newEntry" || jsonb_build_object(
-          'availabilityCoreObjectName',
-          CASE "newEntry" ->> 'availabilityNativePageKey' WHEN 'workflows' THEN 'workflow' END
-        );
-      END IF;
-
-      RETURN "newEntry" - 'availabilityCoreObjectName';
+    IF "newEntry" ->> 'availabilityObjectMetadataId' IS NOT NULL
+      AND ("newEntry" -> 'availabilityObjectMetadataId') IS DISTINCT FROM ("oldEntry" -> 'availabilityObjectMetadataId') THEN
+      RETURN "newEntry" || '{"availabilityNativePageKey": null, "availabilityCoreObjectName": null}'::jsonb;
     END IF;
 
-    IF ("newEntry" -> 'availabilityCoreObjectName') IS DISTINCT FROM ("oldEntry" -> 'availabilityCoreObjectName')
-      OR ("newEntry" ? 'availabilityCoreObjectName' AND NOT "newEntry" ? 'availabilityNativePageKey') THEN
-      IF "newEntry" ? 'availabilityCoreObjectName' THEN
-        RETURN "newEntry" || jsonb_build_object(
-          'availabilityNativePageKey',
-          CASE
-            WHEN "newEntry" ->> 'availabilityCoreObjectName' IN ('workflow', 'workflows') THEN 'workflows'
-            WHEN "newEntry" ->> 'availabilityCoreObjectName' = 'agents' THEN 'agents'
-          END
-        );
-      END IF;
-
+    IF "newEntry" ? 'availabilityNativePageKey'
+      AND ("newEntry" -> 'availabilityNativePageKey') IS DISTINCT FROM ("oldEntry" -> 'availabilityNativePageKey') THEN
+      "nativePageKey" := "newEntry" ->> 'availabilityNativePageKey';
+    ELSIF NOT "newEntry" ? 'availabilityCoreObjectName' AND "oldEntry" ? 'availabilityCoreObjectName' THEN
       RETURN "newEntry" - 'availabilityNativePageKey';
+    ELSIF "newEntry" ? 'availabilityCoreObjectName' THEN
+      IF "newEntry" ? 'availabilityNativePageKey'
+        AND ("newEntry" -> 'availabilityCoreObjectName') IS NOT DISTINCT FROM ("oldEntry" -> 'availabilityCoreObjectName') THEN
+        "nativePageKey" := "newEntry" ->> 'availabilityNativePageKey';
+      ELSE
+        "nativePageKey" := CASE
+          WHEN "newEntry" ->> 'availabilityCoreObjectName' IN ('workflow', 'workflows') THEN 'workflows'
+          WHEN "newEntry" ->> 'availabilityCoreObjectName' = 'agents' THEN 'agents'
+        END;
+      END IF;
+    ELSIF "newEntry" ? 'availabilityNativePageKey' THEN
+      "nativePageKey" := "newEntry" ->> 'availabilityNativePageKey';
+    ELSE
+      RETURN "newEntry";
     END IF;
 
-    RETURN "newEntry";
+    RETURN "newEntry" || jsonb_build_object(
+      'availabilityNativePageKey', "nativePageKey",
+      'availabilityCoreObjectName', CASE "nativePageKey" WHEN 'workflows' THEN 'workflow' END
+    );
   END
   $function$`;
 
@@ -89,6 +94,12 @@ const SYNC_FUNCTION = `
   END
   $function$`;
 
+const restoreOverrideEntrySql = (entry: string) =>
+  `CASE WHEN ${entry} ->> 'availabilityNativePageKey' = 'agents'
+    THEN (${entry} - 'availabilityNativePageKey') || '{"availabilityCoreObjectName": "agents"}'::jsonb
+    ELSE ${entry} - 'availabilityNativePageKey'
+  END`;
+
 @RegisteredInstanceCommand('2.66.0', 1796128625635)
 export class AddCommandMenuItemAvailabilityNativePageKeyFastInstanceCommand
   implements FastInstanceCommand
@@ -126,12 +137,12 @@ export class AddCommandMenuItemAvailabilityNativePageKeyFastInstanceCommand
     await queryRunner.query(
       `UPDATE "core"."commandMenuItem" SET "overrides" = CASE
         WHEN "overrides" ? 'availabilityCoreObjectName' OR "overrides" ? 'availabilityNativePageKey'
-          THEN "overrides" - 'availabilityNativePageKey'
+          THEN ${restoreOverrideEntrySql('"overrides"')}
         ELSE (
           SELECT jsonb_object_agg(
             "author",
             CASE
-              WHEN jsonb_typeof("entry") = 'object' THEN "entry" - 'availabilityNativePageKey'
+              WHEN jsonb_typeof("entry") = 'object' THEN ${restoreOverrideEntrySql('"entry"')}
               ELSE "entry"
             END
           )
