@@ -9803,6 +9803,11 @@ msgstr ""
 msgid "Dashboard duplicated successfully"
 msgstr ""
 
+#. js-lingui-id: OFfvOb
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Dashboard filters"
+msgstr ""
+
 #. js-lingui-id: xLSe09
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Dashboard widget"
@@ -18124,6 +18129,11 @@ msgstr ""
 #. js-lingui-id: kpTkNv
 #: src/modules/marketplace/utils/buildApplicationIframeMediaPermissionSummary.ts
 msgid "Let {host} use your microphone and camera"
+msgstr ""
+
+#. js-lingui-id: fq9KTG
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it."
 msgstr ""
 
 #. js-lingui-id: aTNzjg
