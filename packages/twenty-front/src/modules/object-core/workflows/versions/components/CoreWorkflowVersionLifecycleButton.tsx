@@ -29,6 +29,7 @@ export const CoreWorkflowVersionLifecycleButton = ({
   const apolloCoreClient = useApolloCoreClient();
   const { data } = useQuery(GetCoreWorkflowDocument, {
     client: apolloCoreClient,
+    fetchPolicy: 'cache-and-network',
     variables: { coreWorkflowId: workflowId },
   });
   const coreWorkflow = data?.coreWorkflow;
