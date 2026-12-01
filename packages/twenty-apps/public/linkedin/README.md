@@ -4,8 +4,7 @@
 
 ## What you get
 
-- **Every conversation in your CRM**
-- **Reply without leaving Twenty**
+- **LinkedIn conversations in your CRM**: reply without leaving Twenty
 - **Contacts created for you**
 - **Personal chats stay personal**: imported conversations are private by default
 
@@ -15,7 +14,7 @@
 
 ## Get started
 
-1. Connect your LinkedIn in [Apps preferences](/settings/app-preferences).
+1. Install **LinkedIn** from **Settings → Apps**, then connect it in [Apps preferences](/settings/app-preferences).
 
 Your 50 most recent conversations are imported right away, and new messages follow as they arrive.
 
