@@ -1,0 +1,31 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Page layout filter mutations when the dashboard filters flag is off should refuse createPageLayoutFilter 1`] = `
+{
+  "extensions": {
+    "code": "FORBIDDEN",
+    "userFriendlyMessage": "An error occurred.",
+  },
+  "message": "Feature flag "IS_DASHBOARD_FILTERS_ENABLED" is not enabled for this workspace",
+}
+`;
+
+exports[`Page layout filter mutations when the dashboard filters flag is off should refuse destroyPageLayoutFilter 1`] = `
+{
+  "extensions": {
+    "code": "FORBIDDEN",
+    "userFriendlyMessage": "An error occurred.",
+  },
+  "message": "Feature flag "IS_DASHBOARD_FILTERS_ENABLED" is not enabled for this workspace",
+}
+`;
+
+exports[`Page layout filter mutations when the dashboard filters flag is off should refuse updatePageLayoutFilter 1`] = `
+{
+  "extensions": {
+    "code": "FORBIDDEN",
+    "userFriendlyMessage": "An error occurred.",
+  },
+  "message": "Feature flag "IS_DASHBOARD_FILTERS_ENABLED" is not enabled for this workspace",
+}
+`;

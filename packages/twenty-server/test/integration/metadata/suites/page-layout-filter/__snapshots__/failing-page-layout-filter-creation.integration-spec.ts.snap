@@ -1,0 +1,235 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Page layout filter creation should fail when fieldMetadataId references a non-existent field 1`] = `
+{
+  "extensions": {
+    "code": "NOT_FOUND",
+    "subCode": "RELATION_UNIVERSAL_IDENTIFIER_NOT_FOUND",
+    "userFriendlyMessage": "An error occurred.",
+  },
+  "message": "Could not find fieldMetadata for given fieldMetadataId",
+  "name": "NotFoundError",
+}
+`;
+
+exports[`Page layout filter creation should fail when label is empty 1`] = `
+{
+  "extensions": {
+    "code": "METADATA_VALIDATION_FAILED",
+    "errors": {
+      "pageLayoutFilter": [
+        {
+          "errors": [
+            {
+              "code": "INVALID_PAGE_LAYOUT_FILTER_DATA",
+              "message": "Page layout filter label is required",
+              "userFriendlyMessage": "Filter label is required",
+            },
+          ],
+          "flatEntityMinimalInformation": {
+            "label": "",
+            "universalIdentifier": Any<String>,
+          },
+          "metadataName": "pageLayoutFilter",
+          "status": "fail",
+          "type": "create",
+        },
+      ],
+    },
+    "message": "Validation failed for 1 pageLayoutFilter",
+    "summary": {
+      "pageLayoutFilter": 1,
+      "totalErrors": 1,
+    },
+    "userFriendlyMessage": "Filter label is required",
+  },
+  "message": "Multiple validation errors occurred while creating page layout filter",
+  "name": "GraphQLError",
+}
+`;
+
+exports[`Page layout filter creation should fail when label is missing 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "http": {
+      "status": 400,
+    },
+    "userFriendlyMessage": "An error occurred.",
+  },
+  "message": "Field "label" of required type "String!" was not provided.",
+  "name": "GraphQLError",
+}
+`;
+
+exports[`Page layout filter creation should fail when pageLayoutId references a non-existent layout 1`] = `
+{
+  "extensions": {
+    "code": "NOT_FOUND",
+    "subCode": "RELATION_UNIVERSAL_IDENTIFIER_NOT_FOUND",
+    "userFriendlyMessage": "An error occurred.",
+  },
+  "message": "Could not find pageLayout for given pageLayoutId",
+  "name": "NotFoundError",
+}
+`;
+
+exports[`Page layout filter creation should fail when the default value is not a string 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "http": {
+      "status": 400,
+    },
+    "userFriendlyMessage": "An error occurred.",
+  },
+  "message": "String cannot represent a non string value: 42",
+  "name": "GraphQLError",
+}
+`;
+
+exports[`Page layout filter creation should fail when the default value is not valid for its operand 1`] = `
+{
+  "extensions": {
+    "code": "METADATA_VALIDATION_FAILED",
+    "errors": {
+      "pageLayoutFilter": [
+        {
+          "errors": [
+            {
+              "code": "INVALID_VIEW_FILTER_DATA",
+              "message": "Value "not-a-date" is not valid for operand "IS_AFTER" on field type "DATE_TIME". Expected an ISO date time, e.g. "2026-01-31T00:00:00Z"",
+              "userFriendlyMessage": "Filter value is not valid for this operand",
+            },
+          ],
+          "flatEntityMinimalInformation": {
+            "label": "Created at",
+            "universalIdentifier": Any<String>,
+          },
+          "metadataName": "pageLayoutFilter",
+          "status": "fail",
+          "type": "create",
+        },
+      ],
+    },
+    "message": "Validation failed for 1 pageLayoutFilter",
+    "summary": {
+      "pageLayoutFilter": 1,
+      "totalErrors": 1,
+    },
+    "userFriendlyMessage": "Filter value is not valid for this operand",
+  },
+  "message": "Multiple validation errors occurred while creating page layout filter",
+  "name": "GraphQLError",
+}
+`;
+
+exports[`Page layout filter creation should fail when the default value operand is not supported by the source field 1`] = `
+{
+  "extensions": {
+    "code": "METADATA_VALIDATION_FAILED",
+    "errors": {
+      "pageLayoutFilter": [
+        {
+          "errors": [
+            {
+              "code": "INVALID_VIEW_FILTER_DATA",
+              "message": "Operand "IS_AFTER" is not supported on field type "TEXT". Supported operands: CONTAINS, DOES_NOT_CONTAIN, IS, IS_NOT, IS_EMPTY, IS_NOT_EMPTY.",
+              "userFriendlyMessage": "Filter operand is not supported for this field type",
+            },
+          ],
+          "flatEntityMinimalInformation": {
+            "label": "Company name",
+            "universalIdentifier": Any<String>,
+          },
+          "metadataName": "pageLayoutFilter",
+          "status": "fail",
+          "type": "create",
+        },
+      ],
+    },
+    "message": "Validation failed for 1 pageLayoutFilter",
+    "summary": {
+      "pageLayoutFilter": 1,
+      "totalErrors": 1,
+    },
+    "userFriendlyMessage": "Filter operand is not supported for this field type",
+  },
+  "message": "Multiple validation errors occurred while creating page layout filter",
+  "name": "GraphQLError",
+}
+`;
+
+exports[`Page layout filter creation should fail when the page layout is a record page 1`] = `
+{
+  "extensions": {
+    "code": "METADATA_VALIDATION_FAILED",
+    "errors": {
+      "pageLayoutFilter": [
+        {
+          "errors": [
+            {
+              "code": "INVALID_PAGE_LAYOUT_FILTER_DATA",
+              "message": "Page layout filters are not supported on RECORD_PAGE page layouts",
+              "userFriendlyMessage": "Filters can only be added to dashboards and standalone pages",
+              "value": "RECORD_PAGE",
+            },
+          ],
+          "flatEntityMinimalInformation": {
+            "label": "Company name",
+            "universalIdentifier": Any<String>,
+          },
+          "metadataName": "pageLayoutFilter",
+          "status": "fail",
+          "type": "create",
+        },
+      ],
+    },
+    "message": "Validation failed for 1 pageLayoutFilter",
+    "summary": {
+      "pageLayoutFilter": 1,
+      "totalErrors": 1,
+    },
+    "userFriendlyMessage": "Filters can only be added to dashboards and standalone pages",
+  },
+  "message": "Multiple validation errors occurred while creating page layout filter",
+  "name": "GraphQLError",
+}
+`;
+
+exports[`Page layout filter creation should fail when the source field type cannot be filtered 1`] = `
+{
+  "extensions": {
+    "code": "METADATA_VALIDATION_FAILED",
+    "errors": {
+      "pageLayoutFilter": [
+        {
+          "errors": [
+            {
+              "code": "INVALID_PAGE_LAYOUT_FILTER_DATA",
+              "message": "Field type POSITION cannot be used as a page layout filter source",
+              "userFriendlyMessage": "This field type cannot be filtered",
+              "value": "POSITION",
+            },
+          ],
+          "flatEntityMinimalInformation": {
+            "label": "Position",
+            "universalIdentifier": Any<String>,
+          },
+          "metadataName": "pageLayoutFilter",
+          "status": "fail",
+          "type": "create",
+        },
+      ],
+    },
+    "message": "Validation failed for 1 pageLayoutFilter",
+    "summary": {
+      "pageLayoutFilter": 1,
+      "totalErrors": 1,
+    },
+    "userFriendlyMessage": "This field type cannot be filtered",
+  },
+  "message": "Multiple validation errors occurred while creating page layout filter",
+  "name": "GraphQLError",
+}
+`;
