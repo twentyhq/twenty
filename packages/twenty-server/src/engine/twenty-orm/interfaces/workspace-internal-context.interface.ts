@@ -44,7 +44,7 @@ export interface WorkspaceInternalContext {
     RecordAccessGroupWriteService,
     | 'isWriteTransactionRequired'
     | 'isRecordsBeforeWriteRequired'
-    | 'findRelatedRecordsBeforeDelete'
+    | 'buildPlanBeforeDelete'
     | 'recomputeAfterWrite'
   >;
   recordAccessGroupPlan: Pick<RecordAccessGroupWriteService, 'planRecompute'>;

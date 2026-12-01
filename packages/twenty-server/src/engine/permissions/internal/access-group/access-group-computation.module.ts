@@ -7,7 +7,8 @@ import { RecomputeRecordAccessGroupIdsCommand } from 'src/engine/permissions/int
 import { ComputeRecordAccessGroupIdsDeferredOperationHandlerService } from 'src/engine/permissions/internal/access-group/deferred-operation-handlers/compute-record-access-group-ids-deferred-operation-handler.service';
 import { SyncAccessGroupsJob } from 'src/engine/permissions/internal/access-group/jobs/sync-access-groups.job';
 import { AccessGroupSyncListener } from 'src/engine/permissions/internal/access-group/listeners/access-group-sync.listener';
-import { RecordAccessGroupPlanExecutorService } from 'src/engine/permissions/internal/access-group/services/record-access-group-plan-executor.service';
+import { RecordAccessGroupDeferredPlanExecutorService } from 'src/engine/permissions/internal/access-group/services/record-access-group-deferred-plan-executor.service';
+import { RecordAccessGroupInMemoryPlanExecutorService } from 'src/engine/permissions/internal/access-group/services/record-access-group-in-memory-plan-executor.service';
 import { RecordAccessGroupPlanService } from 'src/engine/permissions/internal/access-group/services/record-access-group-plan.service';
 import { AccessGroupSyncSchedulerService } from 'src/engine/permissions/internal/access-group/services/access-group-sync-scheduler.service';
 import { RecordAccessGroupMetadataMapsService } from 'src/engine/permissions/internal/access-group/services/record-access-group-metadata-maps.service';
@@ -30,7 +31,8 @@ import { WorkspaceMigrationRunnerModule } from 'src/engine/workspace-manager/wor
   ],
   providers: [
     RecordAccessGroupPlanService,
-    RecordAccessGroupPlanExecutorService,
+    RecordAccessGroupDeferredPlanExecutorService,
+    RecordAccessGroupInMemoryPlanExecutorService,
     RecordAccessGroupComputationService,
     RecordAccessGroupMetadataMapsService,
     RecordAccessGroupPropagationService,
@@ -44,7 +46,8 @@ import { WorkspaceMigrationRunnerModule } from 'src/engine/workspace-manager/wor
   ],
   exports: [
     RecordAccessGroupPlanService,
-    RecordAccessGroupPlanExecutorService,
+    RecordAccessGroupDeferredPlanExecutorService,
+    RecordAccessGroupInMemoryPlanExecutorService,
     AccessGroupSyncSchedulerService,
     AccessGroupSyncService,
     RecordAccessGroupComputationService,

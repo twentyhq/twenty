@@ -19,29 +19,14 @@ import { type RecordAccessGroupPlanRecordStep } from 'src/engine/permissions/int
 import { buildRecordPlanSteps } from 'src/engine/permissions/internal/access-group/utils/build-record-plan-steps.util';
 import { computeAccessGroupPropagationRecordCounts } from 'src/engine/permissions/internal/access-group/utils/compute-access-group-propagation-record-counts.util';
 import { areRecordAccessGroupComputesAlreadyPlanned } from 'src/engine/permissions/internal/access-group/utils/are-record-access-group-computes-already-planned.util';
+import { MAX_RECORDS_RECOMPUTED_IN_WRITE } from 'src/engine/permissions/internal/access-group/constants/max-records-recomputed-in-write.constant';
+import { RecordAccessGroupComputationService } from 'src/engine/permissions/internal/access-group/services/record-access-group-computation.service';
+import { RecordAccessGroupPropagationService } from 'src/engine/permissions/internal/access-group/services/record-access-group-propagation.service';
+import { type RecordAccessGroupInMemoryPlanStep } from 'src/engine/permissions/internal/access-group/types/record-access-group-in-memory-plan-step.type';
+import { type RecordPermissionTransactionScope } from 'src/engine/permissions/types/record-permission-transaction-scope.type';
 import { RecordAccessGroupRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-access-group.repository';
 import { DeferredWorkspaceOperationRunnerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/services/deferred-workspace-operation-runner.service';
 import { TWENTY_STANDARD_APPLICATION } from 'src/engine/workspace-manager/twenty-standard-application/constants/twenty-standard-applications';
-
-const MAX_LOCKED_RECORDS_ATTEMPTS = 5;
-const LOCKED_RECORDS_FIRST_RETRY_DELAY_MILLISECONDS = 1_000;
-
-const isPlanStepPending = (step: RecordAccessGroupPlanStep) =>
-  !step.isComputed &&
-  !(step.type === 'record' && step.lockedRetry?.isExhausted);
-
-const resetLockedRetry = (
-  step: RecordAccessGroupPlanStep,
-): RecordAccessGroupPlanStep => {
-  if (step.type !== 'record' || !isDefined(step.lockedRetry)) {
-    return step;
-  }
-
-  return {
-    ...step,
-    lockedRetry: { attemptCount: 0, retryAt: Date.now(), isExhausted: false },
-  };
-};
 
 const buildRecordAccessGroupPlanLockKey = (workspaceId: string) =>
   `access-group-propagation-plan:${workspaceId}`;
@@ -56,7 +41,138 @@ export class RecordAccessGroupPlanService {
     private readonly recordAccessGroupMetadataMapsService: RecordAccessGroupMetadataMapsService,
     private readonly recordAccessGroupRepository: RecordAccessGroupRepository,
     private readonly metricsService: MetricsService,
+    private readonly recordAccessGroupComputationService: RecordAccessGroupComputationService,
+    private readonly recordAccessGroupPropagationService: RecordAccessGroupPropagationService,
   ) {}
+
+  async isWriteTransactionRequired({
+    workspaceId,
+    objectMetadataId,
+  }: {
+    workspaceId: string;
+    objectMetadataId: string;
+  }): Promise<boolean> {
+    return this.recordAccessGroupComputationService.isObjectUsingRecordAccessGroups(
+      { workspaceId, objectMetadataId },
+    );
+  }
+
+  async isRecordsBeforeWriteRequired({
+    workspaceId,
+    objectMetadataId,
+  }: {
+    workspaceId: string;
+    objectMetadataId: string;
+  }): Promise<boolean> {
+    return this.recordAccessGroupPropagationService.isObjectPropagating({
+      workspaceId,
+      objectMetadataId,
+    });
+  }
+
+  async buildPlanAfterWrite({
+    workspaceId,
+    objectMetadataId,
+    writtenRecordIds,
+    isRecomputingWrittenRecords,
+    recordsBefore,
+    updatedColumnNames,
+    transactionScope,
+  }: {
+    workspaceId: string;
+    objectMetadataId: string;
+    writtenRecordIds: string[];
+    isRecomputingWrittenRecords: boolean;
+    recordsBefore: Record<string, unknown>[];
+    updatedColumnNames?: string[];
+    transactionScope: RecordPermissionTransactionScope;
+  }): Promise<RecordAccessGroupInMemoryPlanStep[]> {
+    if (
+      isRecomputingWrittenRecords &&
+      writtenRecordIds.length <= MAX_RECORDS_RECOMPUTED_IN_WRITE &&
+      (await this.recordAccessGroupComputationService.isObjectUsingRecordAccessGroups(
+        { workspaceId, objectMetadataId },
+      ))
+    ) {
+      return buildRecordPlanSteps([
+        { objectMetadataId, recordIds: writtenRecordIds },
+      ]).map((step) => ({
+        ...step,
+        writtenRecords: { recordsBefore, updatedColumnNames },
+      }));
+    }
+
+    const relatedRecords =
+      await this.recordAccessGroupPropagationService.findRelatedRecordsAfterWrite(
+        {
+          workspaceId,
+          objectMetadataId,
+          writtenRecordIds,
+          changedRecordIds: isRecomputingWrittenRecords ? [] : writtenRecordIds,
+          recordsBefore,
+          updatedColumnNames,
+          transactionScope,
+        },
+      );
+
+    return buildRecordPlanSteps([
+      ...(isRecomputingWrittenRecords
+        ? [{ objectMetadataId, recordIds: writtenRecordIds }]
+        : []),
+      ...relatedRecords,
+    ]);
+  }
+
+  async buildPlanBeforeDelete({
+    workspaceId,
+    objectMetadataId,
+    recordIds,
+    recordsBefore,
+    transactionScope,
+  }: {
+    workspaceId: string;
+    objectMetadataId: string;
+    recordIds: string[];
+    recordsBefore: Record<string, unknown>[];
+    transactionScope: RecordPermissionTransactionScope;
+  }): Promise<RecordAccessGroupPlanRecordStep[]> {
+    return buildRecordPlanSteps(
+      await this.recordAccessGroupPropagationService.findRelatedRecordsAfterWrite(
+        {
+          workspaceId,
+          objectMetadataId,
+          writtenRecordIds: recordIds,
+          changedRecordIds: recordIds,
+          recordsBefore,
+          transactionScope,
+        },
+      ),
+    );
+  }
+
+  async buildPlanAfterSystemWrite({
+    workspaceId,
+    objectMetadataId,
+    recordIds,
+    transactionScope,
+  }: {
+    workspaceId: string;
+    objectMetadataId: string;
+    recordIds: string[];
+    transactionScope: RecordPermissionTransactionScope;
+  }): Promise<RecordAccessGroupPlanRecordStep[]> {
+    return buildRecordPlanSteps(
+      await this.recordAccessGroupPropagationService.findRelatedRecordsAfterRecompute(
+        {
+          workspaceId,
+          objectMetadataId,
+          changedRecordIds: recordIds,
+          fromRelatedObjectMetadataIds: [],
+          transactionScope,
+        },
+      ),
+    );
+  }
 
   async persistRuleChangePlan({
     workspaceId,
@@ -147,134 +263,32 @@ export class RecordAccessGroupPlanService {
     steps,
   }: {
     workspaceId: string;
-    steps: RecordAccessGroupPlanRecordStep[];
+    steps: RecordAccessGroupInMemoryPlanStep[];
   }): Promise<void> {
-    if (!isNonEmptyArray(steps)) {
+    const stepsToPersist: RecordAccessGroupPlanRecordStep[] = [];
+
+    for (const { writtenRecords: _writtenRecords, ...step } of steps) {
+      if (
+        await this.recordAccessGroupComputationService.isObjectUsingRecordAccessGroups(
+          { workspaceId, objectMetadataId: step.objectMetadataId },
+        )
+      ) {
+        stepsToPersist.push(step);
+      }
+    }
+
+    if (!isNonEmptyArray(stepsToPersist)) {
       return;
     }
 
-    await this.insertPlanRow({ workspaceId, steps });
+    await this.insertPlanRow({ workspaceId, steps: stepsToPersist });
 
     this.metricsService.incrementCounterBy({
       key: MetricsKeys.AccessGroupRecomputeRecordsQueued,
-      amount: steps.reduce(
+      amount: stepsToPersist.reduce(
         (recordCount, { recordIds }) => recordCount + recordIds.length,
         0,
       ),
-    });
-  }
-
-  async addSteps({
-    workspaceId,
-    steps,
-  }: {
-    workspaceId: string;
-    steps: RecordAccessGroupPlanStep[];
-  }): Promise<void> {
-    if (!isNonEmptyArray(steps)) {
-      return;
-    }
-
-    await this.deferredWorkspaceOperationRunnerService.updateInProgressOperationPayload(
-      {
-        workspaceId,
-        name: COMPUTE_RECORD_ACCESS_GROUP_IDS_OPERATION_NAME,
-        updatePayload: (payload) => ({
-          steps: [...payload.steps, ...steps],
-        }),
-      },
-    );
-  }
-
-  async resetLockedRecordSteps(workspaceId: string): Promise<void> {
-    await this.deferredWorkspaceOperationRunnerService.updateInProgressOperationPayload(
-      {
-        workspaceId,
-        name: COMPUTE_RECORD_ACCESS_GROUP_IDS_OPERATION_NAME,
-        updatePayload: (payload) => ({
-          steps: payload.steps.map(resetLockedRetry),
-        }),
-      },
-    );
-  }
-
-  async findNextStep(
-    workspaceId: string,
-  ): Promise<RecordAccessGroupPlanStep | undefined> {
-    return (await this.findInProgressSteps(workspaceId)).find(
-      isPlanStepPending,
-    );
-  }
-
-  async addLockedRecordSteps({
-    workspaceId,
-    objectMetadataId,
-    lockedRecordIds,
-    fromRelatedObjectMetadataIds,
-    attemptCount,
-  }: {
-    workspaceId: string;
-    objectMetadataId: string;
-    lockedRecordIds: string[];
-    fromRelatedObjectMetadataIds: string[];
-    attemptCount: number;
-  }): Promise<void> {
-    const lockedRetry = {
-      attemptCount,
-      retryAt:
-        Date.now() +
-        LOCKED_RECORDS_FIRST_RETRY_DELAY_MILLISECONDS * 2 ** (attemptCount - 1),
-      isExhausted: attemptCount >= MAX_LOCKED_RECORDS_ATTEMPTS,
-    };
-
-    await this.addSteps({
-      workspaceId,
-      steps: buildRecordPlanSteps([
-        {
-          objectMetadataId,
-          recordIds: lockedRecordIds,
-          fromRelatedObjectMetadataIds,
-        },
-      ]).map((step) => ({ ...step, lockedRetry })),
-    });
-  }
-
-  async countExhaustedLockedRecords(workspaceId: string): Promise<number> {
-    return (await this.findInProgressSteps(workspaceId)).reduce(
-      (recordCount, step) =>
-        step.type === 'record' && step.lockedRetry?.isExhausted
-          ? recordCount + step.recordIds.length
-          : recordCount,
-      0,
-    );
-  }
-
-  async trackComputedRecords({
-    workspaceId,
-    recordCount,
-    afterRecordId,
-  }: {
-    workspaceId: string;
-    recordCount: number;
-    afterRecordId: string;
-  }): Promise<void> {
-    await this.updateNextStep({
-      workspaceId,
-      updateStep: (step) =>
-        step.type === 'object'
-          ? {
-              ...step,
-              computedRecordCount: step.computedRecordCount + recordCount,
-              afterRecordId,
-            }
-          : step,
-    });
-  }
-
-  async completeNextStep(workspaceId: string): Promise<void> {
-    await this.updateNextStep({
-      workspaceId,
-      updateStep: (step) => ({ ...step, isComputed: true }),
     });
   }
 
@@ -300,20 +314,6 @@ export class RecordAccessGroupPlanService {
       ),
       isInProgress: isNonEmptyArray(ruleChangeSteps),
     };
-  }
-
-  private async findInProgressSteps(
-    workspaceId: string,
-  ): Promise<RecordAccessGroupPlanStep[]> {
-    const payload =
-      await this.deferredWorkspaceOperationRunnerService.findInProgressOperationPayload(
-        {
-          workspaceId,
-          name: COMPUTE_RECORD_ACCESS_GROUP_IDS_OPERATION_NAME,
-        },
-      );
-
-    return isDefined(payload) ? payload.steps : [];
   }
 
   private async insertPlanRow({
@@ -343,32 +343,5 @@ export class RecordAccessGroupPlanService {
     }
 
     await this.deferredWorkspaceOperationRunnerService.enqueue(workspaceId);
-  }
-
-  private async updateNextStep({
-    workspaceId,
-    updateStep,
-  }: {
-    workspaceId: string;
-    updateStep: (step: RecordAccessGroupPlanStep) => RecordAccessGroupPlanStep;
-  }): Promise<void> {
-    await this.deferredWorkspaceOperationRunnerService.updateInProgressOperationPayload(
-      {
-        workspaceId,
-        name: COMPUTE_RECORD_ACCESS_GROUP_IDS_OPERATION_NAME,
-        updatePayload: (payload) => {
-          const steps = payload.steps;
-          const nextStepIndex = steps.findIndex(isPlanStepPending);
-
-          return {
-            steps: steps
-              .map((step, index) =>
-                index === nextStepIndex ? updateStep(step) : step,
-              )
-              .filter((step) => !(step.type === 'record' && step.isComputed)),
-          };
-        },
-      },
-    );
   }
 }

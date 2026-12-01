@@ -60,8 +60,11 @@ export class PrivateRecordSystemWriteService {
       transactionScope,
     });
 
-    await this.recordAccessGroupWriteService.recomputeRelatedRecordsAfterSystemWrite(
-      { workspaceId, objectMetadataId, recordIds, transactionScope },
-    );
+    await this.recordAccessGroupWriteService.recomputeAfterSystemWrite({
+      workspaceId,
+      objectMetadataId,
+      recordIds,
+      transactionScope,
+    });
   }
 }

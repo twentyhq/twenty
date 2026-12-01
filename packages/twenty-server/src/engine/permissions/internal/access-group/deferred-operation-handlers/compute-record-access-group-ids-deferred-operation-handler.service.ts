@@ -2,7 +2,7 @@
 
 import { Injectable } from '@nestjs/common';
 
-import { RecordAccessGroupPlanExecutorService } from 'src/engine/permissions/internal/access-group/services/record-access-group-plan-executor.service';
+import { RecordAccessGroupDeferredPlanExecutorService } from 'src/engine/permissions/internal/access-group/services/record-access-group-deferred-plan-executor.service';
 import { DeferredWorkspaceOperationHandlerDecorator } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/deferred-operation-handlers/decorators/deferred-workspace-operation-handler.decorator';
 import { type DeferredWorkspaceOperationHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/deferred-operation-handlers/interfaces/deferred-workspace-operation-handler.interface';
 import { type DeferredWorkspaceOperationExecutionArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/deferred-workspace-operation-execution-args.type';
@@ -14,7 +14,7 @@ export class ComputeRecordAccessGroupIdsDeferredOperationHandlerService implemen
   readonly metadataNamesToLoad = ['objectMetadata' as const];
 
   constructor(
-    private readonly recordAccessGroupPlanExecutorService: RecordAccessGroupPlanExecutorService,
+    private readonly recordAccessGroupDeferredPlanExecutorService: RecordAccessGroupDeferredPlanExecutorService,
   ) {}
 
   async execute({
@@ -22,7 +22,7 @@ export class ComputeRecordAccessGroupIdsDeferredOperationHandlerService implemen
   }: DeferredWorkspaceOperationExecutionArgs<
     DeferredWorkspaceOperationPayload<'compute_recordAccessGroupIds'>
   >): Promise<void> {
-    await this.recordAccessGroupPlanExecutorService.executePersistedPlan(
+    await this.recordAccessGroupDeferredPlanExecutorService.executePlan(
       workspaceId,
     );
   }

@@ -22,7 +22,7 @@ import { DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/da
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { isRecordStockTrackedObject } from 'src/engine/core-modules/usage-limit/utils/is-record-stock-tracked-object.util';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
-import { type RelatedRecords } from 'src/engine/permissions/types/related-records.type';
+import { type RecordAccessGroupPlanRecordStep } from 'src/engine/permissions/internal/access-group/types/record-access-group-plan-record-step.type';
 import {
   PermissionsException,
   PermissionsExceptionCode,
@@ -1763,9 +1763,9 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
       );
     }
 
-    const relatedRecordsBeforeDelete =
+    const planBeforeDelete =
       kind === 'delete'
-        ? await this.options.internalContext.recordAccessGroupWrite.findRelatedRecordsBeforeDelete(
+        ? await this.options.internalContext.recordAccessGroupWrite.buildPlanBeforeDelete(
             {
               ...this.buildRecordAccessGroupWriteTarget(),
               recordIds: recordsBefore
@@ -1812,7 +1812,7 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
       updatedColumnNames: isDefined(setColumns)
         ? Object.keys(setColumns)
         : undefined,
-      relatedRecordsBeforeDelete,
+      planBeforeDelete,
     });
 
     if (isDefined(filesFieldFileIds)) {
@@ -1938,7 +1938,7 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
     isRecomputingWrittenRecords: boolean;
     recordsBefore: ObjectRecord[];
     updatedColumnNames?: string[];
-    relatedRecordsBeforeDelete?: RelatedRecords[];
+    planBeforeDelete?: RecordAccessGroupPlanRecordStep[];
   }): Promise<void> {
     const { recordAccessGroupWrite, recordAccessGroupPlan, workspaceId } =
       this.options.internalContext;
