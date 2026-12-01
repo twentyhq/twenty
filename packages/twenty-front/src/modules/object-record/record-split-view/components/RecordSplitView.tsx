@@ -1,5 +1,6 @@
 import { styled } from '@linaria/react';
 import { type ReactNode } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { AppPath } from 'twenty-shared/types';
 import { getAppPath, isDefined } from 'twenty-shared/utils';
 
@@ -11,6 +12,7 @@ import { RecordSplitViewContext } from '@/object-record/record-split-view/contex
 import { useIsRecordOpenedInSplitView } from '@/object-record/record-split-view/hooks/useIsRecordOpenedInSplitView';
 import { isRecordSplitViewListShownFamilyState } from '@/object-record/record-split-view/states/isRecordSplitViewListShownFamilyState';
 import { useAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyState';
+import { useNavigateApp } from '~/hooks/useNavigateApp';
 
 const StyledSplitView = styled.div`
   display: flex;
@@ -52,6 +54,8 @@ export const RecordSplitView = ({
     isRecordSplitViewListShownFamilyState,
     objectMetadataItem.id,
   );
+  const navigateApp = useNavigateApp();
+  const [searchParams] = useSearchParams();
 
   if (isDefined(objectRecordId) && !isRecordOpenedInSplitView) {
     return (
@@ -79,6 +83,12 @@ export const RecordSplitView = ({
           value={{
             isListShown,
             toggleList: () => setIsListShown(!isListShown),
+            closeRecord: () =>
+              navigateApp(
+                AppPath.RecordIndexPage,
+                { objectNamePlural: objectMetadataItem.namePlural },
+                Object.fromEntries(searchParams),
+              ),
           }}
         >
           <RecordSplitViewRecordPane
