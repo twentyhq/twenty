@@ -674,6 +674,15 @@ export class AgentTurnStreamService {
       };
     }
 
+    const shouldRecordActivity =
+      !isQuiet && (!isBackgroundRun || isAwaitingAnswer);
+    const lastMessageText = shouldRecordActivity
+      ? await this.inboxThreadLastMessageTextService.toPlainText({
+          workspaceId,
+          markdown: replyText,
+        })
+      : null;
+
     await this.conversationWriterService.upsertAssistantMessage({
       workspaceId,
       id: assistantMessageId,
@@ -683,19 +692,12 @@ export class AgentTurnStreamService {
       parts: replyParts,
     });
 
-    const shouldRecordActivity =
-      !isQuiet && (!isBackgroundRun || isAwaitingAnswer);
     const totalsUpdate = await updateAgentChatThreadUsage({
       repository: this.threadRepository,
       workspaceId,
       threadId: claim.threadId,
       streamId: claim.streamId,
-      lastMessageText: shouldRecordActivity
-        ? await this.inboxThreadLastMessageTextService.toPlainText({
-            workspaceId,
-            markdown: replyText,
-          })
-        : null,
+      lastMessageText,
       shouldRecordActivity,
       usage: {
         contextWindowTokens: result.modelConfig?.contextWindowTokens ?? null,
@@ -712,7 +714,7 @@ export class AgentTurnStreamService {
           .recordThreadActivity({
             workspaceId,
             threadId: claim.threadId,
-            text: replyText,
+            text: lastMessageText,
           })
           .catch((error: unknown) =>
             this.logger.warn(
