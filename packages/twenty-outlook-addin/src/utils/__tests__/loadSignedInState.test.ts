@@ -15,6 +15,7 @@ const session: Session = {
   issuer: 'https://acme.twenty.com',
   clientId: 'client-id',
   tokenEndpoint: 'https://acme.twenty.com/oauth/token',
+  revocationEndpoint: null,
   accessToken: 'access',
   refreshToken: 'refresh',
   expiresAt: Date.now() + 3_600_000,
@@ -43,6 +44,24 @@ describe('loadSignedInState', () => {
       errorMessage: 'Your Twenty session has ended. Connect again.',
     });
     expect(readStoredSession()).toBeNull();
+  });
+
+  it('says the session ended when Twenty refuses its refresh token', async () => {
+    writeStoredSession({ ...session, expiresAt: Date.now() - 1000 });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(JSON.stringify({ error: 'invalid_grant' }), {
+          status: 400,
+        }),
+      ),
+    );
+
+    await expect(loadSignedInState()).resolves.toEqual({
+      status: 'signed-out',
+      errorMessage: 'Your Twenty session has ended. Connect again.',
+    });
+    vi.unstubAllGlobals();
   });
 
   it('keeps the session on other errors', async () => {

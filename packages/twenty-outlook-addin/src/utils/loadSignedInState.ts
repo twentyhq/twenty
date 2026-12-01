@@ -6,16 +6,28 @@ import { fetchCurrentWorkspace } from './fetchCurrentWorkspace';
 import { getErrorMessage } from './getErrorMessage';
 import { getFreshSession } from './getFreshSession';
 import { type Session } from '../types/Session';
-import { clearStoredSession, isStillStoredSession } from './sessionStore';
+import {
+  clearStoredSession,
+  isStillStoredSession,
+  readStoredSession,
+} from './sessionStore';
+
+const getSessionEndedMessage = () =>
+  i18n._('Your Twenty session has ended. Connect again.');
 
 export const loadSignedInState = async (): Promise<SessionState> => {
   let session: Session | null = null;
+  const hadStoredSession = isDefined(readStoredSession());
 
   try {
     session = await getFreshSession();
 
+    // A stored session that comes back empty was refused at refresh, so the person is told why
     if (!isDefined(session)) {
-      return { status: 'signed-out', errorMessage: null };
+      return {
+        status: 'signed-out',
+        errorMessage: hadStoredSession ? getSessionEndedMessage() : null,
+      };
     }
 
     return {
@@ -33,10 +45,7 @@ export const loadSignedInState = async (): Promise<SessionState> => {
     }
 
     if (error instanceof TwentyRequestError && error.status === 401) {
-      return {
-        status: 'signed-out',
-        errorMessage: i18n._('Your Twenty session has ended. Connect again.'),
-      };
+      return { status: 'signed-out', errorMessage: getSessionEndedMessage() };
     }
 
     return { status: 'signed-out', errorMessage: getErrorMessage(error) };

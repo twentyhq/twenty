@@ -22,6 +22,7 @@ const refreshStoredSession = async (session: Session) => {
       issuer: session.issuer,
       clientId: session.clientId,
       tokenEndpoint: session.tokenEndpoint,
+      revocationEndpoint: session.revocationEndpoint,
       parameters: {
         grant_type: 'refresh_token',
         refresh_token: session.refreshToken,

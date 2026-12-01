@@ -12,6 +12,7 @@ const expiredSession: Session = {
   issuer: 'https://acme.twenty.com',
   clientId: 'client-id',
   tokenEndpoint: 'https://acme.twenty.com/oauth/token',
+  revocationEndpoint: null,
   accessToken: 'old-access',
   refreshToken: 'old-refresh',
   expiresAt: Date.now() - 1000,

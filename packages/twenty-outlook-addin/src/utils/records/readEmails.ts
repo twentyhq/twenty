@@ -11,5 +11,8 @@ export const readEmails = (value: unknown): string[] => {
   return [
     primaryEmail,
     ...(Array.isArray(additionalEmails) ? additionalEmails : []),
-  ].filter(isNonEmptyString);
+  ]
+    .filter(isNonEmptyString)
+    .map((address) => address.trim())
+    .filter(isNonEmptyString);
 };

@@ -44,6 +44,7 @@ export const connectWorkspace = async (
       issuer,
       clientId,
       tokenEndpoint: discovery.token_endpoint,
+      revocationEndpoint: discovery.revocation_endpoint ?? null,
       parameters: {
         grant_type: 'authorization_code',
         code,

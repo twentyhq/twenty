@@ -24,7 +24,11 @@ export const useFollowLatestContent = <TElement extends HTMLElement>({
       ([entry]) => {
         isNearBottomRef.current = entry.isIntersecting;
       },
-      { rootMargin: `0px 0px ${NEAR_BOTTOM_MARGIN_PX}px 0px` },
+      // The list scrolls inside the pane, so the margin applies to it rather than to the viewport
+      {
+        root: end.parentElement,
+        rootMargin: `0px 0px ${NEAR_BOTTOM_MARGIN_PX}px 0px`,
+      },
     );
 
     observer.observe(end);

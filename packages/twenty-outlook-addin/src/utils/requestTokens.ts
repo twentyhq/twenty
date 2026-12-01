@@ -7,11 +7,13 @@ export const requestTokens = async ({
   issuer,
   clientId,
   tokenEndpoint,
+  revocationEndpoint,
   parameters,
 }: {
   issuer: string;
   clientId: string;
   tokenEndpoint: string;
+  revocationEndpoint: string | null;
   parameters: Record<string, string>;
 }): Promise<Session> => {
   const parsedTokens = tokenResponseSchema.safeParse(
@@ -33,6 +35,7 @@ export const requestTokens = async ({
     issuer,
     clientId,
     tokenEndpoint,
+    revocationEndpoint,
     accessToken: tokens.access_token,
     refreshToken: tokens.refresh_token,
     expiresAt: Date.now() + tokens.expires_in * 1000,
