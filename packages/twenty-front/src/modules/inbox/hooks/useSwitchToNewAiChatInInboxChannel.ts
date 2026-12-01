@@ -31,7 +31,7 @@ export const useSwitchToNewAiChatInInboxChannel = (
         inboxRecordRouteObjectNames,
       });
 
-    switchToNewAiChat({
+    return switchToNewAiChat({
       inboxChannelId:
         isAiChatInboxEnabled && isChannelOnScreenUsable
           ? store.get(
