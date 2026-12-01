@@ -71,21 +71,27 @@ const SYNC_FUNCTION = `
 
     IF jsonb_typeof(NEW."overrides") = 'object' AND NEW."overrides" <> '{}'::jsonb THEN
       IF NEW."overrides" ? 'availabilityCoreObjectName' OR NEW."overrides" ? 'availabilityNativePageKey' THEN
-        NEW."overrides" := "core"."syncCommandMenuItemAvailabilityOverrideEntry"(NEW."overrides", "previousOverrides");
+        NEW."overrides" := NULLIF(
+          "core"."syncCommandMenuItemAvailabilityOverrideEntry"(NEW."overrides", "previousOverrides"),
+          '{}'::jsonb
+        );
       ELSE
         NEW."overrides" := (
-          SELECT jsonb_object_agg(
-            "author",
-            "core"."syncCommandMenuItemAvailabilityOverrideEntry"(
-              "entry",
-              CASE
-                WHEN "previousOverrides" ? 'availabilityCoreObjectName' OR "previousOverrides" ? 'availabilityNativePageKey'
-                  THEN "previousOverrides"
-                ELSE "previousOverrides" -> "author"
-              END
-            )
-          )
-          FROM jsonb_each(NEW."overrides") AS "authoredOverride"("author", "entry")
+          SELECT jsonb_object_agg("author", "syncedEntry")
+          FROM (
+            SELECT
+              "author",
+              "core"."syncCommandMenuItemAvailabilityOverrideEntry"(
+                "entry",
+                CASE
+                  WHEN "previousOverrides" ? 'availabilityCoreObjectName' OR "previousOverrides" ? 'availabilityNativePageKey'
+                    THEN "previousOverrides"
+                  ELSE "previousOverrides" -> "author"
+                END
+              ) AS "syncedEntry"
+            FROM jsonb_each(NEW."overrides") AS "authoredOverride"("author", "entry")
+          ) AS "syncedOverrides"
+          WHERE "syncedEntry" <> '{}'::jsonb
         );
       END IF;
     END IF;
