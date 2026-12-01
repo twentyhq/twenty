@@ -205,6 +205,27 @@ describe('Formula fields', () => {
     });
   });
 
+  it('should read a number too large for the column as empty and one too small as zero', async () => {
+    const tenToThePowerOfTwoHundred = `1${'0'.repeat(200)}`;
+
+    await createFormulaField({
+      objectMetadataId: gadgetObjectMetadataId,
+      name: 'overflowingTotal',
+      type: FieldMetadataType.NUMBER,
+      expression: `price * ${tenToThePowerOfTwoHundred} * ${tenToThePowerOfTwoHundred}`,
+    });
+    await createFormulaField({
+      objectMetadataId: gadgetObjectMetadataId,
+      name: 'underflowingTotal',
+      type: FieldMetadataType.NUMBER,
+      expression: `price / ${tenToThePowerOfTwoHundred} / ${tenToThePowerOfTwoHundred}`,
+    });
+
+    expect(
+      await findGadget('total overflowingTotal underflowingTotal'),
+    ).toEqual({ total: 50, overflowingTotal: null, underflowingTotal: 0 });
+  });
+
   it('should not expose the values a formula read when they were not selected', async () => {
     expect(await findGadget('id supplierLabel')).toEqual({
       id: gadgetId,
