@@ -8,8 +8,13 @@ export const redactSecretValues = ({
   secretValues,
 }: {
   text: string;
-  secretValues: string[];
+  // null: the full list could not be read, so no text is shown.
+  secretValues: string[] | null;
 }): string => {
+  if (secretValues === null) {
+    return text.length === 0 ? text : REDACTED_SECRET_VALUE;
+  }
+
   const matchedValues = [
     ...new Set(
       secretValues.flatMap((secretValue) => [

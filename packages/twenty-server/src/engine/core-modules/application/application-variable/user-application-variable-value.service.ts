@@ -115,7 +115,7 @@ export class UserApplicationVariableValueService {
             ];
           } catch {
             this.logger.warn(
-              `Skipped an unreadable value of application variable ${id} while collecting values to redact`,
+              `Skipped an unreadable value of application variable ${id} in workspace ${workspaceId} while collecting values to redact`,
             );
 
             return [];

@@ -63,6 +63,12 @@ describe('redactSecretValues', () => {
     ).toBe('token [REDACTED]');
   });
 
+  it('withholds the whole text when the list of secrets could not be read', () => {
+    expect(
+      redactSecretValues({ text: 'output with a secret', secretValues: null }),
+    ).toBe('[REDACTED]');
+  });
+
   it('returns the text unchanged when there is no secret', () => {
     expect(
       redactSecretValues({ text: 'nothing to hide', secretValues: [] }),

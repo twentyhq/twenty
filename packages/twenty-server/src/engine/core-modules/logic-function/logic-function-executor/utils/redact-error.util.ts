@@ -7,7 +7,7 @@ export const redactError = ({
   secretValues,
 }: {
   error: unknown;
-  secretValues: string[];
+  secretValues: string[] | null;
 }): Error => {
   if (!(error instanceof Error)) {
     return new Error(redactSecretValues({ text: String(error), secretValues }));

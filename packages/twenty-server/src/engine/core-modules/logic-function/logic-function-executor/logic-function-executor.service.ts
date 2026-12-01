@@ -376,23 +376,26 @@ export class LogicFunctionExecutorService {
     });
 
     // A warm container can still hold another member's value from an earlier invocation.
-    const getRedactionSecretValues = async (): Promise<string[]> => {
-      const secretValuesOfAllMembers =
-        await this.userApplicationVariableValueService
-          .findSecretValuesOfAllMembers({
-            workspaceId,
-            applicationId: flatApplication.id,
-            flatApplicationVariableMaps,
-          })
-          .catch((error: unknown) => {
-            this.logger.warn(
-              `Could not read member secret values to redact function ${flatLogicFunction.id}: ${error instanceof Error ? error.name : 'unknown error'}`,
-            );
+    const getRedactionSecretValues = async (): Promise<string[] | null> => {
+      try {
+        return [
+          ...secretValues,
+          ...(await this.userApplicationVariableValueService.findSecretValuesOfAllMembers(
+            {
+              workspaceId,
+              applicationId: flatApplication.id,
+              flatApplicationVariableMaps,
+            },
+          )),
+        ];
+      } catch (error) {
+        // Withholds the run's output rather than show it partly redacted.
+        this.logger.warn(
+          `Could not read member secret values to redact function ${flatLogicFunction.id} in workspace ${workspaceId}: ${error instanceof Error ? error.name : 'unknown error'}`,
+        );
 
-            return [];
-          });
-
-      return [...secretValues, ...secretValuesOfAllMembers];
+        return null;
+      }
     };
 
     const context = await this.buildExecutionContext({

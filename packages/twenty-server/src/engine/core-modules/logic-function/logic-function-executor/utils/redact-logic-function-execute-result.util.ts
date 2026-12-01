@@ -9,7 +9,7 @@ export const redactLogicFunctionExecuteResult = ({
   secretValues,
 }: {
   result: LogicFunctionExecuteResult;
-  secretValues: string[];
+  secretValues: string[] | null;
 }): LogicFunctionExecuteResult => {
   // Drivers pass runtime failures through as received, so a field may be missing.
   const redact = (value: string): string =>
