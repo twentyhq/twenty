@@ -503,15 +503,11 @@ export class RecordAccessGroupPlanService {
     );
   }
 
-  private async buildStepsAfterRecordUpdated(args: {
-    workspaceId: string;
-    objectMetadataId: string;
-    writtenRecordIds: string[];
-    changedRecordIds: string[];
-    recordsBefore: Record<string, unknown>[];
-    updatedColumnNames?: string[];
-    transactionScope: RecordPermissionTransactionScope;
-  }): Promise<RecordAccessGroupPlanRecordStep[]> {
+  private async buildStepsAfterRecordUpdated(
+    args: Parameters<
+      RecordAccessGroupPropagationService['findRelatedRecordsAfterRecordUpdated']
+    >[0],
+  ): Promise<RecordAccessGroupPlanRecordStep[]> {
     return buildRecordPlanSteps(
       await this.recordAccessGroupPropagationService.findRelatedRecordsAfterRecordUpdated(
         args,
