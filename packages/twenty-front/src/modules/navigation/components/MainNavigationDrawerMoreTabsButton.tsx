@@ -56,6 +56,7 @@ export const MainNavigationDrawerMoreTabsButton = ({
   );
 
   const label = t`More`;
+  const hasTabItems = hiddenTabs.length > 0 || isSettingsInMenu;
   const isActive =
     hiddenTabs.some((tab) => tab.id === activeTabId) ||
     (isSettingsInMenu && isSettingsActive);
@@ -114,43 +115,50 @@ export const MainNavigationDrawerMoreTabsButton = ({
         width={GenericDropdownContentWidth.Medium}
         aria-label={t`More tabs`}
       >
-        <Dropdown.Section>
-          {hiddenTabs.map((tab, index) => (
-            <MainNavigationDrawerSortableTab
-              key={tab.id}
-              tabId={tab.id}
-              index={firstHiddenTabIndex + index}
-              isLastInGroup={index === hiddenTabs.length - 1}
-              isInMoreMenu
-            >
-              <MainNavigationDrawerMoreTabsMenuItem
-                tab={tab}
-                isSelected={tab.id === activeTabId}
-                isDragging={isNavigationMenuTabDragging}
-                onSelect={() => switchToNavigationMenuTab(tab.id)}
-              />
-            </MainNavigationDrawerSortableTab>
-          ))}
-          {isSettingsInMenu && (
-            <Dropdown.OptionItem
-              startIcon={<SelectOptionIcon Icon={IconSettings} />}
-              selected={isSettingsActive}
-              onSelect={() =>
-                switchNavigationDrawerTab(NAVIGATION_DRAWER_TABS.SETTINGS)
-              }
-            >
-              {t`Settings`}
-            </Dropdown.OptionItem>
-          )}
-          {isAddTabInMenu && (
-            <Dropdown.OptionItem
-              startIcon={<SelectOptionIcon Icon={IconPlus} />}
-              onSelect={createNavigationMenuTab}
-            >
-              {t`Add tab`}
-            </Dropdown.OptionItem>
-          )}
-        </Dropdown.Section>
+        {hasTabItems && (
+          <Dropdown.Section>
+            {hiddenTabs.map((tab, index) => (
+              <MainNavigationDrawerSortableTab
+                key={tab.id}
+                tabId={tab.id}
+                index={firstHiddenTabIndex + index}
+                isLastInGroup={index === hiddenTabs.length - 1}
+                isInMoreMenu
+              >
+                <MainNavigationDrawerMoreTabsMenuItem
+                  tab={tab}
+                  isSelected={tab.id === activeTabId}
+                  isDragging={isNavigationMenuTabDragging}
+                  onSelect={() => switchToNavigationMenuTab(tab.id)}
+                />
+              </MainNavigationDrawerSortableTab>
+            ))}
+            {isSettingsInMenu && (
+              <Dropdown.OptionItem
+                startIcon={<SelectOptionIcon Icon={IconSettings} />}
+                selected={isSettingsActive}
+                onSelect={() =>
+                  switchNavigationDrawerTab(NAVIGATION_DRAWER_TABS.SETTINGS)
+                }
+              >
+                {t`Settings`}
+              </Dropdown.OptionItem>
+            )}
+          </Dropdown.Section>
+        )}
+        {isAddTabInMenu && (
+          <>
+            {hasTabItems && <Dropdown.Separator />}
+            <Dropdown.Section>
+              <Dropdown.OptionItem
+                startIcon={<SelectOptionIcon Icon={IconPlus} />}
+                onSelect={createNavigationMenuTab}
+              >
+                {t`Add tab`}
+              </Dropdown.OptionItem>
+            </Dropdown.Section>
+          </>
+        )}
       </DropdownContent>
     </DropdownRoot>
   );
