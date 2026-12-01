@@ -4,6 +4,7 @@ import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSe
 import { useContextStoreObjectMetadataItemOrThrow } from '@/context-store/hooks/useContextStoreObjectMetadataItemOrThrow';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { useLoadRecordIndexStates } from '@/object-record/record-index/hooks/useLoadRecordIndexStates';
+import { recordIndexIsCompactComponentState } from '@/object-record/record-index/states/recordIndexIsCompactComponentState';
 import { recordIndexViewTypeState } from '@/object-record/record-index/states/recordIndexViewTypeState';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { useCanPersistViewChanges } from '@/views/hooks/useCanPersistViewChanges';
@@ -28,6 +29,9 @@ export const useUpdateCurrentView = () => {
   const { loadRecordIndexStates } = useLoadRecordIndexStates();
   const setRecordIndexViewType = useSetAtomComponentState(
     recordIndexViewTypeState,
+  );
+  const setRecordIndexIsCompact = useSetAtomComponentState(
+    recordIndexIsCompactComponentState,
   );
 
   const store = useStore();
@@ -141,7 +145,11 @@ export const useUpdateCurrentView = () => {
           setRecordIndexViewType(view.type);
         }
 
-        return data?.updateView;
+        const updatedView = data?.updateView;
+
+        if (isDefined(updatedView)) {
+          setRecordIndexIsCompact(updatedView.isCompact);
+        }
       }
     },
     [
@@ -151,6 +159,7 @@ export const useUpdateCurrentView = () => {
       loadRecordIndexStates,
       objectMetadataItem,
       setRecordIndexViewType,
+      setRecordIndexIsCompact,
       store,
       updateOneView,
     ],

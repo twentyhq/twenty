@@ -2,7 +2,6 @@ import { ListItemButton } from 'twenty-ui/components/navigation';
 import { useObjectOptionsDropdown } from '@/object-record/object-options-dropdown/hooks/useObjectOptionsDropdown';
 import { useSetViewTypeFromLayoutOptionsMenu } from '@/object-record/object-options-dropdown/hooks/useSetViewTypeFromLayoutOptionsMenu';
 import { recordIndexCalendarLayoutComponentState } from '@/object-record/record-index/states/recordIndexCalendarLayoutComponentState';
-import { recordIndexIsCompactComponentState } from '@/object-record/record-index/states/recordIndexIsCompactComponentState';
 import { recordIndexListPinnedFieldMetadataIdComponentState } from '@/object-record/record-index/states/recordIndexListPinnedFieldMetadataIdComponentState';
 import { recordIndexGroupFieldMetadataItemComponentState } from '@/object-record/record-index/states/recordIndexGroupFieldMetadataComponentState';
 import { SelectOptionIcon } from '@/ui/input/components/SelectOptionIcon';
@@ -16,9 +15,9 @@ import { SelectableList } from '@/ui/layout/selectable-list/components/Selectabl
 import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
 import { selectedItemIdComponentState } from '@/ui/layout/selectable-list/states/selectedItemIdComponentState';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
-import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
 import { useUpdateCurrentView } from '@/views/hooks/useUpdateCurrentView';
+import { type GraphQLView } from '@/views/types/GraphQLView';
 import {
   getViewTypeLabel,
   ViewType,
@@ -27,6 +26,7 @@ import {
 import { useGetAvailableFieldsForCalendar } from '@/views/view-picker/hooks/useGetAvailableFieldsForCalendar';
 import { useGetAvailableFieldsToGroupRecordsBy } from '@/views/view-picker/hooks/useGetAvailableFieldsToGroupRecordsBy';
 import { useLingui } from '@lingui/react/macro';
+import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { SettingsRow } from 'twenty-ui/components/settings';
@@ -53,19 +53,17 @@ export const ObjectOptionsDropdownLayoutContent = () => {
 
   const isCompactModeActive = currentView?.isCompact ?? false;
 
-  const setRecordIndexIsCompact = useSetAtomComponentState(
-    recordIndexIsCompactComponentState,
+  const setAndPersistIsCompactModeActive = useCallback(
+    (isCompactModeActive: boolean, view: GraphQLView | undefined) => {
+      if (!view) {
+        return;
+      }
+      updateCurrentView({
+        isCompact: isCompactModeActive,
+      });
+    },
+    [updateCurrentView],
   );
-
-  const toggleAndPersistIsCompactModeActive = async () => {
-    const updatedView = await updateCurrentView({
-      isCompact: !isCompactModeActive,
-    });
-
-    if (isDefined(updatedView)) {
-      setRecordIndexIsCompact(updatedView.isCompact);
-    }
-  };
 
   const recordIndexCalendarLayout = useAtomComponentStateValue(
     recordIndexCalendarLayoutComponentState,
@@ -357,12 +355,22 @@ export const ObjectOptionsDropdownLayoutContent = () => {
                 )}
                 <SelectableListItem
                   itemId="Compact view"
-                  onEnter={toggleAndPersistIsCompactModeActive}
+                  onEnter={() => {
+                    setAndPersistIsCompactModeActive(
+                      !isCompactModeActive,
+                      currentView,
+                    );
+                  }}
                 >
                   <SettingsRow
                     focused={selectedItemId === 'Compact view'}
                     startElement={<IconBaselineDensitySmall />}
-                    onCheckedChange={toggleAndPersistIsCompactModeActive}
+                    onCheckedChange={() =>
+                      setAndPersistIsCompactModeActive(
+                        !isCompactModeActive,
+                        currentView,
+                      )
+                    }
                     checked={isCompactModeActive}
                   >{t`Compact view`}</SettingsRow>
                 </SelectableListItem>

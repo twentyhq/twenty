@@ -3,7 +3,6 @@ import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/
 
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { useLoadRecordIndexStates } from '@/object-record/record-index/hooks/useLoadRecordIndexStates';
-import { recordIndexIsCompactComponentState } from '@/object-record/record-index/states/recordIndexIsCompactComponentState';
 import { recordIndexViewTypeState } from '@/object-record/record-index/states/recordIndexViewTypeState';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { useUpdateCurrentView } from '@/views/hooks/useUpdateCurrentView';
@@ -24,9 +23,6 @@ export const useSetViewTypeFromLayoutOptionsMenu = () => {
   const { updateCurrentView } = useUpdateCurrentView();
   const setRecordIndexViewType = useSetAtomComponentState(
     recordIndexViewTypeState,
-  );
-  const setRecordIndexIsCompact = useSetAtomComponentState(
-    recordIndexIsCompactComponentState,
   );
   const { availableFieldsForGrouping } =
     useGetAvailableFieldsToGroupRecordsBy();
@@ -80,14 +76,6 @@ export const useSetViewTypeFromLayoutOptionsMenu = () => {
       const updateCurrentViewParams: Partial<GraphQLView> = {};
       updateCurrentViewParams.type = viewType;
 
-      const persistViewUpdate = async () => {
-        const updatedView = await updateCurrentView(updateCurrentViewParams);
-
-        if (isDefined(updatedView)) {
-          setRecordIndexIsCompact(updatedView.isCompact);
-        }
-      };
-
       switch (viewType) {
         case ViewType.KANBAN: {
           const mainGroupByFieldMetadataId = resolveMainGroupByFieldMetadataId({
@@ -110,7 +98,7 @@ export const useSetViewTypeFromLayoutOptionsMenu = () => {
           }
 
           setRecordIndexViewType(viewType);
-          await persistViewUpdate();
+          await updateCurrentView(updateCurrentViewParams);
           syncViewFieldsForViewType({ view: currentView, viewType });
           return;
         }
@@ -120,7 +108,7 @@ export const useSetViewTypeFromLayoutOptionsMenu = () => {
             updateCurrentViewParams.icon = viewTypeIconKeyMapping(viewType);
           }
           updateCurrentViewParams.mainGroupByFieldMetadataId = null;
-          await persistViewUpdate();
+          await updateCurrentView(updateCurrentViewParams);
           setRecordIndexViewType(viewType);
           syncViewFieldsForViewType({ view: currentView, viewType });
           return;
@@ -153,7 +141,7 @@ export const useSetViewTypeFromLayoutOptionsMenu = () => {
             calendarFieldMetadataId;
           updateCurrentViewParams.calendarEndFieldMetadataId = null;
           updateCurrentViewParams.mainGroupByFieldMetadataId = null;
-          return await persistViewUpdate();
+          return await updateCurrentView(updateCurrentViewParams);
         }
         case ViewType.INBOX:
         case ViewType.TABLE_WIDGET:
@@ -171,7 +159,6 @@ export const useSetViewTypeFromLayoutOptionsMenu = () => {
     [
       availableFieldsForGrouping,
       setRecordIndexViewType,
-      setRecordIndexIsCompact,
       store,
       updateCurrentView,
       availableFieldsForCalendar,
