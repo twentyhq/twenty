@@ -44,6 +44,7 @@ import { createOneAgent } from 'test/integration/metadata/suites/agent/utils/cre
 import { deleteOneAgent } from 'test/integration/metadata/suites/agent/utils/delete-one-agent.util';
 import { expectEventually } from 'test/integration/utils/expect-eventually.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
+import { waitForDeferredWorkspaceOperationsOrThrow } from 'test/integration/utils/wait-for-deferred-workspace-operations-or-throw.util';
 import {
   buildAgentExecutionResult,
   buildWaitingAgentExecutionResult,
@@ -2400,6 +2401,8 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
       expect(relationFields).toEqual([]);
     } finally {
       if (await workspaces.existsBy({ id: freshWorkspaceId })) {
+        // Dropping the schema while its deferred index builds run deadlocks Postgres.
+        await waitForDeferredWorkspaceOperationsOrThrow();
         await services.workspace.deleteWorkspace(freshWorkspaceId);
       }
     }
