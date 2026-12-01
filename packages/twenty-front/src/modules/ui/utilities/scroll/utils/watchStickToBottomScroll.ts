@@ -3,9 +3,11 @@ const BOTTOM_THRESHOLD_IN_PX = 8;
 export const watchStickToBottomScroll = ({
   scrollContainerElement,
   scrollContentElement,
+  scrollBehavior = 'instant',
 }: {
   scrollContainerElement: HTMLElement;
   scrollContentElement: HTMLElement;
+  scrollBehavior?: ScrollBehavior;
 }) => {
   let isPinnedToBottom = true;
   let lastScrollTop = scrollContainerElement.scrollTop;
@@ -26,7 +28,14 @@ export const watchStickToBottomScroll = ({
   // Media loads after its message renders, so heights change without a new message
   const resizeObserver = new ResizeObserver(() => {
     if (isPinnedToBottom) {
-      scrollContainerElement.scrollTop = scrollContainerElement.scrollHeight;
+      if (scrollBehavior === 'smooth') {
+        scrollContainerElement.scrollTo({
+          top: scrollContainerElement.scrollHeight,
+          behavior: 'smooth',
+        });
+      } else {
+        scrollContainerElement.scrollTop = scrollContainerElement.scrollHeight;
+      }
     }
   });
 

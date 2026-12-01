@@ -102,6 +102,7 @@ export const AiChatTabMessageList = () => {
       const stopSticking = watchStickToBottomScroll({
         scrollContainerElement: scrollWrapperElement,
         scrollContentElement: messageListContentElement,
+        scrollBehavior: 'smooth',
       });
 
       return () => {
