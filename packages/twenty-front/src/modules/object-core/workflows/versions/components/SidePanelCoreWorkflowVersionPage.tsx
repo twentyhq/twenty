@@ -41,24 +41,21 @@ export const SidePanelCoreWorkflowVersionPage = () => {
 
   return (
     <StyledContainer>
-      <StyledActions>
-        <StyledSpacer />
-        {isDefined(coreWorkflowVersion.coreWorkflowId) && (
-          <>
+      {isDefined(coreWorkflowVersion.coreWorkflowId) &&
+        coreWorkflowVersion.status !== CoreWorkflowVersionStatus.DRAFT && (
+          <StyledActions>
+            <StyledSpacer />
             <CoreWorkflowVersionLifecycleButton
               workflowId={coreWorkflowVersion.coreWorkflowId}
               coreWorkflowVersionId={coreWorkflowVersionId}
               status={coreWorkflowVersion.status}
             />
-            {coreWorkflowVersion.status !== CoreWorkflowVersionStatus.DRAFT && (
-              <CoreWorkflowVersionRestoreButton
-                workflowId={coreWorkflowVersion.coreWorkflowId}
-                coreWorkflowVersionId={coreWorkflowVersionId}
-              />
-            )}
-          </>
+            <CoreWorkflowVersionRestoreButton
+              workflowId={coreWorkflowVersion.coreWorkflowId}
+              coreWorkflowVersionId={coreWorkflowVersionId}
+            />
+          </StyledActions>
         )}
-      </StyledActions>
       <CoreWorkflowVersionCard coreWorkflowVersionId={coreWorkflowVersionId} />
     </StyledContainer>
   );

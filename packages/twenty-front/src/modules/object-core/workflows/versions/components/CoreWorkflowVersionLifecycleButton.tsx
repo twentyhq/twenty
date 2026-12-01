@@ -2,6 +2,7 @@ import { useQuery } from '@apollo/client/react';
 import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 import { useToast } from 'twenty-ui/components/feedback';
+import { isDefined } from 'twenty-shared/utils';
 import { Button } from 'twenty-ui/primitives/input';
 
 import { useIsThirdPartyApplication } from '@/applications/hooks/useIsThirdPartyApplication';
@@ -44,7 +45,11 @@ export const CoreWorkflowVersionLifecycleButton = ({
     status === CoreWorkflowVersionStatus.DEACTIVATED &&
     coreWorkflow?.lastPublishedCoreWorkflowVersionId === coreWorkflowVersionId;
 
-  if (isApplicationManaged || (!isActive && !isActivatable)) {
+  if (
+    !isDefined(coreWorkflow) ||
+    isApplicationManaged ||
+    (!isActive && !isActivatable)
+  ) {
     return null;
   }
 

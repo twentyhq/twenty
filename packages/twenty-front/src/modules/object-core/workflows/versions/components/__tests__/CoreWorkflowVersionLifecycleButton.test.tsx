@@ -16,15 +16,18 @@ const mockDeactivateWorkflowVersion = jest.fn();
 const mockEnqueueToast = jest.fn();
 
 let mockIsApplicationManaged = false;
+let mockIsWorkflowLoaded = true;
 
 jest.mock('@apollo/client/react', () => ({
   useQuery: () => ({
-    data: {
-      coreWorkflow: {
-        lastPublishedCoreWorkflowVersionId: 'last-published',
-        applicationId: 'application',
-      },
-    },
+    data: mockIsWorkflowLoaded
+      ? {
+          coreWorkflow: {
+            lastPublishedCoreWorkflowVersionId: 'last-published',
+            applicationId: 'application',
+          },
+        }
+      : undefined,
   }),
 }));
 jest.mock('@/object-metadata/hooks/useApolloCoreClient', () => ({
@@ -68,6 +71,7 @@ describe('CoreWorkflowVersionLifecycleButton', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockIsApplicationManaged = false;
+    mockIsWorkflowLoaded = true;
   });
 
   it('deactivates the active version', async () => {
@@ -108,6 +112,17 @@ describe('CoreWorkflowVersionLifecycleButton', () => {
 
     expect(mockEnqueueToast).toHaveBeenCalled();
     expect(screen.getByRole('button', { name: 'Deactivate' })).toBeEnabled();
+  });
+
+  it('offers nothing until the workflow is loaded', () => {
+    mockIsWorkflowLoaded = false;
+
+    renderButton({
+      coreWorkflowVersionId: 'last-published',
+      status: CoreWorkflowVersionStatus.ACTIVE,
+    });
+
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
   it('offers nothing on a workflow managed by an installed application', () => {

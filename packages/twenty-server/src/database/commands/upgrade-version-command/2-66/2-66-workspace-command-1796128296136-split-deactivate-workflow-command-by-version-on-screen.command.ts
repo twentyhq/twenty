@@ -8,6 +8,7 @@ import { buildDeactivateVersionCommandUpdate } from 'src/database/commands/upgra
 import { buildMissingStandardCommandMenuItemsToCreate } from 'src/database/commands/upgrade-version-command/utils/build-missing-standard-command-menu-items-to-create.util';
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { STANDARD_COMMAND_MENU_ITEMS } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
@@ -38,6 +39,11 @@ export class SplitDeactivateWorkflowCommandByVersionOnScreenCommand extends Prov
 
     const now = new Date().toISOString();
 
+    const isDeactivateWorkflowActive =
+      flatCommandMenuItemMaps.byUniversalIdentifier[
+        STANDARD_COMMAND_MENU_ITEMS.deactivateWorkflow.universalIdentifier
+      ]?.isActive ?? true;
+
     const commandMenuItemsToCreate =
       buildMissingStandardCommandMenuItemsToCreate({
         commandMenuItemNames: ['deactivateActiveVersionWorkflow'],
@@ -46,7 +52,10 @@ export class SplitDeactivateWorkflowCommandByVersionOnScreenCommand extends Prov
         flatObjectMetadataMaps,
         workspaceId,
         now,
-      });
+      }).map((commandMenuItem) => ({
+        ...commandMenuItem,
+        isActive: isDeactivateWorkflowActive,
+      }));
 
     const commandMenuItemsToUpdate = buildDeactivateVersionCommandUpdate({
       flatCommandMenuItemByUniversalIdentifier:
