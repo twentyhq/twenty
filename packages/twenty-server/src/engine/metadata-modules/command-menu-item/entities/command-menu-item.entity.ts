@@ -174,7 +174,7 @@ export class CommandMenuItemEntity
     insert: false,
     update: false,
   })
-  availabilityCoreObjectName: WasRemovedInUpgrade<string> | null;
+  availabilityCoreObjectName: WasRemovedInUpgrade<string | null>;
 
   @WasIntroducedInUpgrade({
     upgradeCommandName:

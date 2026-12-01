@@ -45,7 +45,11 @@ export const fromUpdateCommandMenuItemInputToFlatCommandMenuItemToUpdateOrThrow 
       );
     }
 
-    const { id: _id, ...inputUpdates } = updateCommandMenuItemInput;
+    const {
+      id: _id,
+      availabilityCoreObjectName: _availabilityCoreObjectName,
+      ...inputUpdates
+    } = updateCommandMenuItemInput;
 
     // An item has a single availability target; setting one clears the other, overrides included.
     const updates = {
