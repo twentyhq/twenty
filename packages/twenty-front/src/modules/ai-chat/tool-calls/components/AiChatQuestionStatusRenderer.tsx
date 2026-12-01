@@ -18,8 +18,17 @@ import { getChatReferencePlainText } from '@/ai-chat/message-content/utils/getCh
 import { getAskedQuestionEntries } from '@/ai-chat/tool-calls/utils/getAskedQuestionEntries';
 
 const StyledAnsweredQuestion = styled.div`
-  --thinking-step-icon-width: ${themeCssVariables.spacing[4]};
   padding-bottom: ${themeCssVariables.spacing[1]};
+
+  & [data-thinking-step-row] > button:is(:hover, :focus-visible) {
+    --thinking-step-prefix-color: ${themeCssVariables.font.color.primary};
+    color: ${themeCssVariables.font.color.secondary};
+  }
+
+  .dark & [data-thinking-step-row] > button:is(:hover, :focus-visible) {
+    --thinking-step-prefix-color: ${themeCssVariables.font.color.tertiary};
+    color: ${themeCssVariables.font.color.light};
+  }
 `;
 
 export const AiChatQuestionStatusRenderer = ({
@@ -101,10 +110,11 @@ export const AiChatQuestionStatusRenderer = ({
   return (
     <StyledAnsweredQuestion>
       <ThinkingStepRowLayout
+        alignWithAvatar
         icon={
           <IconHelpCircle
             size={14}
-            color={themeCssVariables.font.color.secondary}
+            color={`var(--thinking-step-prefix-color, ${themeCssVariables.font.color.secondary})`}
           />
         }
         labelPrefix={labelPrefix}

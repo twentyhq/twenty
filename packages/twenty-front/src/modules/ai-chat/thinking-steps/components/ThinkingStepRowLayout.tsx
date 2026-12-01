@@ -25,7 +25,10 @@ const StyledRowLabel = styled.div<{ isError: boolean }>`
 `;
 
 const StyledLabelPrefix = styled.span`
-  color: ${themeCssVariables.font.color.secondary};
+  color: var(
+    --thinking-step-prefix-color,
+    ${themeCssVariables.font.color.secondary}
+  );
 `;
 
 const StyledIconContainer = styled.div`
@@ -71,6 +74,10 @@ const StyledChevronContainer = styled.div`
 const StyledRowContainer = styled.div`
   display: flex;
   flex-direction: column;
+
+  &[data-align-with-avatar] {
+    --thinking-step-icon-width: ${themeCssVariables.spacing[4]};
+  }
 `;
 
 const StyledRow = styled.div<{ isExpandable: boolean }>`
@@ -147,6 +154,7 @@ type ThinkingStepRowLayoutProps = {
   icon: ReactNode;
   label: string;
   labelPrefix?: string;
+  alignWithAvatar?: boolean;
   isActive: boolean;
   detail?: ReactNode;
   isError?: boolean;
@@ -159,6 +167,7 @@ export const ThinkingStepRowLayout = ({
   icon,
   label,
   labelPrefix,
+  alignWithAvatar,
   isActive,
   detail,
   details,
@@ -214,7 +223,11 @@ export const ThinkingStepRowLayout = ({
       open={isExpanded}
       onOpenChange={setIsExpanded}
       render={
-        <StyledRowContainer data-thinking-step-row data-hover-card-ignore />
+        <StyledRowContainer
+          data-thinking-step-row
+          data-hover-card-ignore
+          data-align-with-avatar={alignWithAvatar || undefined}
+        />
       }
     >
       {isExpandable ? (
