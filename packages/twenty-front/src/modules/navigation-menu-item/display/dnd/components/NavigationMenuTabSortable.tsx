@@ -64,11 +64,11 @@ const StyledSortableTab = styled.span`
   }
 
   &[data-in-more-menu='true'][data-drop-indicator='before']::before {
-    top: -1px;
+    bottom: -1px;
   }
 
   &[data-in-more-menu='true'][data-drop-indicator='after']::before {
-    bottom: -1px;
+    top: -1px;
   }
 `;
 

@@ -3,6 +3,7 @@ import { useStore } from 'jotai';
 import { NavigationMenuItemType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
+import { NAVIGATION_MENU_TAB_DND_GROUPS } from '@/navigation-menu-item/common/constants/NavigationMenuTabDndGroups';
 import { NAVIGATION_MENU_TAB_DND_TYPE } from '@/navigation-menu-item/common/constants/NavigationMenuTabDndType';
 import { NAVIGATION_MENU_TAB_MORE_BUTTON_DROPPABLE_ID } from '@/navigation-menu-item/common/constants/NavigationMenuTabMoreButtonDroppableId';
 import { isNavigationMenuTabDraggingState } from '@/navigation-menu-item/common/states/isNavigationMenuTabDraggingState';
@@ -52,11 +53,27 @@ export const NavigationMenuTabReorderEffect = () => {
       };
     }
 
-    return resolveDropFromPointer({
+    const resolvedDrop = resolveDropFromPointer({
       target,
       pointer: operation.position.current,
       getDroppableItemCount: () => getTabsInDisplayOrder().length,
     });
+    const targetIndex = target.data?.index;
+
+    if (
+      resolvedDrop?.droppableId !== NAVIGATION_MENU_TAB_DND_GROUPS.MORE_MENU ||
+      !isDefined(targetIndex)
+    ) {
+      return resolvedDrop;
+    }
+
+    return {
+      ...resolvedDrop,
+      dropTargetIndex:
+        resolvedDrop.dropTargetIndex === targetIndex
+          ? targetIndex + 1
+          : targetIndex,
+    };
   };
 
   const updateDropTarget = (operation: TabDragOperation) => {
