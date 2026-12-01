@@ -4,6 +4,8 @@ import { PageLayoutType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type PageLayoutWidgetDTO } from 'src/engine/metadata-modules/page-layout-widget/dtos/page-layout-widget.dto';
+import { type PageLayoutWidgetLayout } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-widget-layout.type';
+import { getListedPageLayoutWidgetDetails } from 'src/engine/metadata-modules/page-layout/tools/utils/get-listed-page-layout-widget-details.util';
 import { type PageLayoutTabDTO } from 'src/engine/metadata-modules/page-layout-tab/dtos/page-layout-tab.dto';
 import { type PageLayoutDTO } from 'src/engine/metadata-modules/page-layout/dtos/page-layout.dto';
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
@@ -22,7 +24,13 @@ import {
 type RecordPageLayoutResult = Pick<PageLayoutDTO, 'id' | 'name'> & {
   objectMetadataId: string;
   tabs: (Pick<PageLayoutTabDTO, 'id' | 'title' | 'layoutMode'> & {
-    widgets: Pick<PageLayoutWidgetDTO, 'id' | 'title' | 'type' | 'position'>[];
+    widgets: (Pick<
+      PageLayoutWidgetDTO,
+      'id' | 'title' | 'type' | 'position'
+    > & {
+      layout: PageLayoutWidgetLayout | null;
+      fieldName: string | null;
+    })[];
   })[];
 };
 
@@ -34,7 +42,7 @@ const listRecordPageLayoutsSchema = z.object({
   name: 'list_record_page_layouts',
   isReadOnly: true,
   description:
-    'Find existing record-page layouts and active tabs for an object by its singular or plural name. Returns tab IDs, layout modes and widget positions for place_front_component. These layouts are shared by records of that object.',
+    "Find record-page layouts, active tabs and widgets for an object (singular or plural name): tab ids, layout modes, widget ids, titles and each widget's Layout (e.g. KANBAN). Use it to locate a widget to edit, and for place_front_component positions. Layouts are shared by every record of the object.",
   category: ToolCategory.PAGE_LAYOUT,
   accessPolicy: PAGE_LAYOUT_READ_ACCESS_POLICY,
   icon: 'IconAppWindow',
@@ -58,11 +66,21 @@ export class ListRecordPageLayoutsTool extends BaseTool<
     ToolOutput<{ layouts: RecordPageLayoutResult[] }>
   > {
     try {
-      const { flatObjectMetadataMaps } =
+      const {
+        flatObjectMetadataMaps,
+        flatPageLayoutWidgetMaps,
+        flatViewMaps,
+        flatFieldMetadataMaps,
+      } =
         await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
           {
             workspaceId: context.workspaceId,
-            flatMapsKeys: ['flatObjectMetadataMaps'],
+            flatMapsKeys: [
+              'flatObjectMetadataMaps',
+              'flatPageLayoutWidgetMaps',
+              'flatViewMaps',
+              'flatFieldMetadataMaps',
+            ],
           },
         );
       const objectMetadataId = getObjectMetadataIdByName({
@@ -101,12 +119,20 @@ export class ListRecordPageLayoutsTool extends BaseTool<
                   title,
                   layoutMode,
                   widgets:
-                    widgets?.map(({ id, title, type, position }) => ({
-                      id,
-                      title,
-                      type,
-                      position,
-                    })) ?? [],
+                    widgets
+                      ?.filter((widget) => widget.isActive)
+                      .map(({ id, title, type, position }) => ({
+                        id,
+                        title,
+                        type,
+                        position,
+                        ...getListedPageLayoutWidgetDetails({
+                          widgetId: id,
+                          flatPageLayoutWidgetMaps,
+                          flatViewMaps,
+                          flatFieldMetadataMaps,
+                        }),
+                      })) ?? [],
                 })) ?? [],
           })),
         },

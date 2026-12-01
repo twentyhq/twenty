@@ -5,7 +5,6 @@ import {
   ViewFilterGroupLogicalOperator,
   ViewFilterOperand,
   ViewSortDirection,
-  ViewType,
 } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
@@ -19,8 +18,7 @@ import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/
 import { resolveEffectiveFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity.util';
 import { resolveEntityRelationUniversalIdentifiers } from 'src/engine/metadata-modules/flat-entity/utils/resolve-entity-relation-universal-identifiers.util';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
-import { isFlatPageLayoutWidgetConfigurationOfType } from 'src/engine/metadata-modules/flat-page-layout-widget/utils/is-flat-page-layout-widget-configuration-of-type.util';
-import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget/enums/field-display-mode.enum';
+import { resolveWidgetViewId } from 'src/engine/metadata-modules/page-layout-widget/utils/resolve-widget-view-id.util';
 import { DEFAULT_VIEW_FIELD_SIZE } from 'src/engine/metadata-modules/flat-view-field/constants/default-view-field-size.constant';
 import { type FlatViewField } from 'src/engine/metadata-modules/flat-view-field/types/flat-view-field.type';
 import { fromViewFieldOverridesToUniversalOverrides } from 'src/engine/metadata-modules/flat-view-field/utils/from-view-field-overrides-to-universal-overrides.util';
@@ -31,7 +29,6 @@ import { getDefaultViewFilterOperand } from 'src/engine/metadata-modules/flat-vi
 import { type FlatViewSort } from 'src/engine/metadata-modules/flat-view-sort/types/flat-view-sort.type';
 import { type FlatViewMaps } from 'src/engine/metadata-modules/flat-view/types/flat-view-maps.type';
 import { fromUpdateViewInputToFlatViewToUpdateOrThrow } from 'src/engine/metadata-modules/flat-view/utils/from-update-view-input-to-flat-view-to-update-or-throw.util';
-import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 import { isCallerOverridingEntity } from 'src/engine/metadata-modules/overrides/utils/is-caller-overriding-entity.util';
 import { sanitizeOverridableEntityInput } from 'src/engine/metadata-modules/overrides/utils/sanitize-overridable-entity-input.util';
 import { type UpsertViewWidgetViewFieldInput } from 'src/engine/metadata-modules/view/dtos/inputs/upsert-view-widget-view-field.input';
@@ -39,6 +36,7 @@ import { type UpsertViewWidgetViewFilterGroupInput } from 'src/engine/metadata-m
 import { type UpsertViewWidgetViewFilterInput } from 'src/engine/metadata-modules/view/dtos/inputs/upsert-view-widget-view-filter.input';
 import { type UpsertViewWidgetViewSortInput } from 'src/engine/metadata-modules/view/dtos/inputs/upsert-view-widget-view-sort.input';
 import { type UpsertViewWidgetInput } from 'src/engine/metadata-modules/view/dtos/inputs/upsert-view-widget.input';
+import { RECORD_TABLE_WIDGET_VIEW_TYPES } from 'src/engine/metadata-modules/view/constants/record-table-widget-view-types.constant';
 import { ViewEntity } from 'src/engine/metadata-modules/view/entities/view.entity';
 import {
   ViewException,
@@ -74,13 +72,6 @@ const EMPTY_SORT_OPS = {
   sortsToUpdate: [] as FlatViewSort[],
   sortsToRemove: [] as FlatViewSort[],
 };
-
-const ALLOWED_WIDGET_VIEW_TYPES: ViewType[] = [
-  ViewType.TABLE_WIDGET,
-  ViewType.KANBAN_WIDGET,
-  ViewType.LIST_WIDGET,
-  ViewType.CALENDAR_WIDGET,
-];
 
 @Injectable()
 export class ViewWidgetUpsertService {
@@ -146,35 +137,23 @@ export class ViewWidgetUpsertService {
       );
     }
 
-    const isRecordTableWidget = isFlatPageLayoutWidgetConfigurationOfType(
-      widget,
-      WidgetConfigurationType.RECORD_TABLE,
-    );
+    const widgetViewIdResolution = resolveWidgetViewId(widget);
 
-    const isFieldTableWidget =
-      isFlatPageLayoutWidgetConfigurationOfType(
-        widget,
-        WidgetConfigurationType.FIELD,
-      ) && widget.configuration.fieldDisplayMode === FieldDisplayMode.TABLE;
+    if (widgetViewIdResolution.status === 'NO_VIEW') {
+      throw new ViewException(
+        t`Record table widget has no associated view`,
+        ViewExceptionCode.VIEW_WIDGET_NOT_FOUND,
+      );
+    }
 
-    if (!isRecordTableWidget && !isFieldTableWidget) {
+    if (widgetViewIdResolution.status !== 'VIEW_BACKED') {
       throw new ViewException(
         t`Record table widget not found`,
         ViewExceptionCode.VIEW_WIDGET_NOT_FOUND,
       );
     }
 
-    const viewId =
-      'viewId' in widget.configuration
-        ? widget.configuration.viewId
-        : undefined;
-
-    if (!isDefined(viewId)) {
-      throw new ViewException(
-        t`Record table widget has no associated view`,
-        ViewExceptionCode.VIEW_WIDGET_NOT_FOUND,
-      );
-    }
+    const { viewId } = widgetViewIdResolution;
 
     const flatView = findFlatEntityByIdInFlatEntityMaps({
       flatEntityId: viewId,
@@ -200,7 +179,7 @@ export class ViewWidgetUpsertService {
     if (isDefined(input.view)) {
       if (
         isDefined(input.view.type) &&
-        !ALLOWED_WIDGET_VIEW_TYPES.includes(input.view.type)
+        !RECORD_TABLE_WIDGET_VIEW_TYPES.includes(input.view.type)
       ) {
         throw new ViewException(
           t`Widget views must use a widget view type`,
