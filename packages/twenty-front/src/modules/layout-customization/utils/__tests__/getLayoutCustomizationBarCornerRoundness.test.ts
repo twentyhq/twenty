@@ -40,7 +40,17 @@ describe('getLayoutCustomizationBarCornerRoundness', () => {
         offset: { x: 300, y: -5 },
         maxOffset,
         ramp,
-      }).topLeft,
-    ).toBe(0);
+      }),
+    ).toEqual({ topLeft: 0, topRight: 0, bottomRight: 1, bottomLeft: 1 });
+  });
+
+  it('should keep corners square when the spring overshoots past the far corner', () => {
+    expect(
+      getLayoutCustomizationBarCornerRoundness({
+        offset: { x: 605, y: 705 },
+        maxOffset,
+        ramp,
+      }),
+    ).toEqual({ topLeft: 1, topRight: 0, bottomRight: 0, bottomLeft: 0 });
   });
 });

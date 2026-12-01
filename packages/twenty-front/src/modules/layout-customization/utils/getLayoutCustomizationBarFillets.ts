@@ -2,33 +2,31 @@ import { LAYOUT_CUSTOMIZATION_BAR_FILLET_SIDES } from '@/layout-customization/co
 import { type LayoutCustomizationBarEdge } from '@/layout-customization/types/LayoutCustomizationBarEdge';
 import { type LayoutCustomizationBarFilletSide } from '@/layout-customization/types/LayoutCustomizationBarFilletSide';
 
-const isHorizontalEdge = (edge: LayoutCustomizationBarEdge) =>
-  edge === 'top' || edge === 'bottom';
+type FilletPosition = {
+  edge: LayoutCustomizationBarEdge;
+  side: LayoutCustomizationBarFilletSide;
+};
 
-const getAdjacentEdge = (
-  edge: LayoutCustomizationBarEdge,
-  side: LayoutCustomizationBarFilletSide,
-): LayoutCustomizationBarEdge =>
-  isHorizontalEdge(edge)
-    ? side === 'start'
-      ? 'left'
-      : 'right'
-    : side === 'start'
-      ? 'top'
-      : 'bottom';
+const ADJACENT_EDGES: Record<
+  LayoutCustomizationBarEdge,
+  Record<LayoutCustomizationBarFilletSide, LayoutCustomizationBarEdge>
+> = {
+  top: { start: 'left', end: 'right' },
+  bottom: { start: 'left', end: 'right' },
+  left: { start: 'top', end: 'bottom' },
+  right: { start: 'top', end: 'bottom' },
+};
 
-const getFilletStyle = (
-  edge: LayoutCustomizationBarEdge,
-  side: LayoutCustomizationBarFilletSide,
-) => {
+const getFilletStyle = ({ edge, side }: FilletPosition) => {
   const alongEdge = side === 'start' ? '0' : '100%';
   const awayFromGutter = edge === 'top' || edge === 'left' ? '100%' : '0';
+  const isHorizontalEdge = edge === 'top' || edge === 'bottom';
 
   return {
     [edge]: '0',
-    [getAdjacentEdge(edge, side)]:
+    [ADJACENT_EDGES[edge][side]]:
       'calc(-1 * var(--layout-customization-fillet))',
-    '--layout-customization-fillet-center': isHorizontalEdge(edge)
+    '--layout-customization-fillet-center': isHorizontalEdge
       ? `${alongEdge} ${awayFromGutter}`
       : `${awayFromGutter} ${alongEdge}`,
   };
@@ -39,9 +37,9 @@ export const getLayoutCustomizationBarFillets = (
 ) =>
   dockedEdges.flatMap((edge) =>
     LAYOUT_CUSTOMIZATION_BAR_FILLET_SIDES.filter(
-      (side) => !dockedEdges.includes(getAdjacentEdge(edge, side)),
+      (side) => !dockedEdges.includes(ADJACENT_EDGES[edge][side]),
     ).map((side) => ({
       key: `${edge}-${side}`,
-      style: getFilletStyle(edge, side),
+      style: getFilletStyle({ edge, side }),
     })),
   );

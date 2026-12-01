@@ -1,27 +1,50 @@
 import { type LayoutCustomizationBarEdge } from '@/layout-customization/types/LayoutCustomizationBarEdge';
 
-type GetLayoutCustomizationBarDockedOffsetArgs = {
+type GetLayoutCustomizationBarDockedOffsetParams = {
   offset: { x: number; y: number };
   maxOffset: { x: number; y: number };
   edges: LayoutCustomizationBarEdge[];
 };
 
-const clampOffset = (value: number, max: number) =>
-  Math.min(Math.max(value, 0), Math.max(max, 0));
+type GetDockedAxisOffsetParams = {
+  offset: number;
+  maxOffset: number;
+  isDockedToStart: boolean;
+  isDockedToEnd: boolean;
+};
+
+const getDockedAxisOffset = ({
+  offset,
+  maxOffset,
+  isDockedToStart,
+  isDockedToEnd,
+}: GetDockedAxisOffsetParams) => {
+  if (isDockedToStart) {
+    return 0;
+  }
+
+  if (isDockedToEnd) {
+    return maxOffset;
+  }
+
+  return Math.min(Math.max(offset, 0), maxOffset);
+};
 
 export const getLayoutCustomizationBarDockedOffset = ({
   offset,
   maxOffset,
   edges,
-}: GetLayoutCustomizationBarDockedOffsetArgs) => ({
-  x: edges.includes('left')
-    ? 0
-    : edges.includes('right')
-      ? maxOffset.x
-      : clampOffset(offset.x, maxOffset.x),
-  y: edges.includes('top')
-    ? 0
-    : edges.includes('bottom')
-      ? maxOffset.y
-      : clampOffset(offset.y, maxOffset.y),
+}: GetLayoutCustomizationBarDockedOffsetParams) => ({
+  x: getDockedAxisOffset({
+    offset: offset.x,
+    maxOffset: maxOffset.x,
+    isDockedToStart: edges.includes('left'),
+    isDockedToEnd: edges.includes('right'),
+  }),
+  y: getDockedAxisOffset({
+    offset: offset.y,
+    maxOffset: maxOffset.y,
+    isDockedToStart: edges.includes('top'),
+    isDockedToEnd: edges.includes('bottom'),
+  }),
 });

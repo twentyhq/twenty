@@ -3,7 +3,7 @@ import { type LayoutCustomizationBarEdge } from '@/layout-customization/types/La
 import { getLayoutCustomizationBarDockedOffset } from '@/layout-customization/utils/getLayoutCustomizationBarDockedOffset';
 import { getLayoutCustomizationBarMaxOffset } from '@/layout-customization/utils/getLayoutCustomizationBarMaxOffset';
 
-type GetLayoutCustomizationBarSnappedOffsetArgs = {
+type GetLayoutCustomizationBarSnappedOffsetParams = {
   offset: { x: number; y: number };
   barSize: LayoutCustomizationBarDimensions;
   viewportSize: LayoutCustomizationBarDimensions;
@@ -11,10 +11,12 @@ type GetLayoutCustomizationBarSnappedOffsetArgs = {
   cornerSnapDistance: number;
 };
 
-const getClosestEdge = (
-  edges: LayoutCustomizationBarEdge[],
-  distances: Record<LayoutCustomizationBarEdge, number>,
-) =>
+type GetClosestEdgeParams = {
+  edges: LayoutCustomizationBarEdge[];
+  distances: Record<LayoutCustomizationBarEdge, number>;
+};
+
+const getClosestEdge = ({ edges, distances }: GetClosestEdgeParams) =>
   edges.reduce((closest, edge) =>
     distances[edge] < distances[closest] ? edge : closest,
   );
@@ -25,7 +27,7 @@ export const getLayoutCustomizationBarSnappedOffset = ({
   viewportSize,
   gutter,
   cornerSnapDistance,
-}: GetLayoutCustomizationBarSnappedOffsetArgs) => {
+}: GetLayoutCustomizationBarSnappedOffsetParams) => {
   const maxOffset = getLayoutCustomizationBarMaxOffset({
     barSize,
     viewportSize,
@@ -39,8 +41,14 @@ export const getLayoutCustomizationBarSnappedOffset = ({
     right: maxOffset.x - offset.x,
   };
 
-  const closestVerticalEdge = getClosestEdge(['top', 'bottom'], distances);
-  const closestHorizontalEdge = getClosestEdge(['left', 'right'], distances);
+  const closestVerticalEdge = getClosestEdge({
+    edges: ['top', 'bottom'],
+    distances,
+  });
+  const closestHorizontalEdge = getClosestEdge({
+    edges: ['left', 'right'],
+    distances,
+  });
 
   const isVerticalEdgeClosest =
     distances[closestVerticalEdge] <= distances[closestHorizontalEdge];

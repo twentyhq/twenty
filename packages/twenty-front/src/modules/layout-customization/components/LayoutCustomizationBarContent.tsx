@@ -9,6 +9,7 @@ import {
 import {
   type AnimationEvent,
   type CSSProperties,
+  type KeyboardEvent,
   type PointerEvent,
   useCallback,
   useRef,
@@ -23,10 +24,20 @@ import { LayoutCustomizationBarActions } from '@/layout-customization/components
 import { LayoutCustomizationBarShape } from '@/layout-customization/components/LayoutCustomizationBarShape';
 import { useLayoutCustomizationBarDocking } from '@/layout-customization/hooks/useLayoutCustomizationBarDocking';
 import { useLayoutCustomizationRecordPageObject } from '@/layout-customization/hooks/useLayoutCustomizationRecordPageObject';
+import { type LayoutCustomizationBarEdge } from '@/layout-customization/types/LayoutCustomizationBarEdge';
+import { removeInterfaceZoomFromPagePoint } from '@/layout-customization/utils/removeInterfaceZoomFromPagePoint';
 import { RootStackingContextZIndices } from '@/ui/layout/constants/RootStackingContextZIndices';
 import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
 import { NodeDimensionEffect } from '@/ui/utilities/dimensions/components/NodeDimensionEffect';
-import { removeInterfaceZoomFromPagePoint } from '@/layout-customization/utils/removeInterfaceZoomFromPagePoint';
+
+const KEYBOARD_DOCKING_EDGES: Partial<
+  Record<string, LayoutCustomizationBarEdge>
+> = {
+  ArrowUp: 'top',
+  ArrowDown: 'bottom',
+  ArrowLeft: 'left',
+  ArrowRight: 'right',
+};
 
 const StyledPresence = styled.div`
   animation: layout-customization-bar-fade-in
@@ -83,21 +94,30 @@ const StyledBar = styled(motion.div)`
   user-select: none;
 `;
 
-const StyledDragHandle = styled.div`
+const StyledDragHandle = styled.button`
   align-items: center;
+  background: none;
+  border: none;
   border-radius: ${themeCssVariables.border.radius.pill};
+  color: inherit;
   cursor: grab;
   display: flex;
   flex-shrink: 0;
   height: ${themeCssVariables.spacing[6]};
   justify-content: center;
   opacity: 0.7;
+  padding: 0;
   touch-action: none;
   width: ${themeCssVariables.spacing[5]};
 
-  &:hover {
+  &:hover,
+  &:focus-visible {
     background: ${themeCssVariables.background.transparent.light};
     opacity: 1;
+  }
+
+  &:focus-visible {
+    outline: 1px solid currentColor;
   }
 
   &:active {
@@ -143,10 +163,12 @@ export const LayoutCustomizationBarContent = ({
   const {
     offsetX,
     offsetY,
+    maxOffset,
     dockedEdges,
     isMoving,
     startMoving,
     dockToClosestEdge,
+    dockToEdge,
     returnHome,
   } = useLayoutCustomizationBarDocking({ barSize, viewportSize, gutter });
 
@@ -178,9 +200,28 @@ export const LayoutCustomizationBarContent = ({
     safeToRemove?.();
   };
 
-  const handleDragHandlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
+  const handleDragHandlePointerDown = (
+    event: PointerEvent<HTMLButtonElement>,
+  ) => {
     event.preventDefault();
     dragControls.start(event);
+  };
+
+  const handleDragHandleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    const edge = KEYBOARD_DOCKING_EDGES[event.key];
+
+    if (event.key !== 'Home' && !isDefined(edge)) {
+      return;
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
+
+    if (isDefined(edge)) {
+      dockToEdge(edge);
+    } else {
+      returnHome();
+    }
   };
 
   return (
@@ -201,8 +242,7 @@ export const LayoutCustomizationBarContent = ({
           offsetX={offsetX}
           offsetY={offsetY}
           barSize={barSize}
-          viewportSize={viewportSize}
-          gutter={gutter}
+          maxOffset={maxOffset}
           dockedEdges={dockedEdges}
           isLiquid={isMoving}
         />
@@ -216,7 +256,12 @@ export const LayoutCustomizationBarContent = ({
           dragListener={false}
           dragMomentum={false}
           dragElastic={0}
-          dragConstraints={presenceRef}
+          dragConstraints={{
+            left: 0,
+            top: 0,
+            right: maxOffset.x,
+            bottom: maxOffset.y,
+          }}
           onDragStart={startMoving}
           onDragEnd={dockToClosestEdge}
           style={{ x: offsetX, y: offsetY }}
@@ -227,8 +272,11 @@ export const LayoutCustomizationBarContent = ({
             delay={TooltipDelay.mediumDelay}
           >
             <StyledDragHandle
+              type="button"
               aria-label={t`Move layout customization bar`}
+              aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight Home"
               onPointerDown={handleDragHandlePointerDown}
+              onKeyDown={handleDragHandleKeyDown}
               onDoubleClick={returnHome}
             >
               <IconGripVertical size={theme.icon.size.md} />

@@ -1,6 +1,6 @@
 import { type LayoutCustomizationBarCorner } from '@/layout-customization/types/LayoutCustomizationBarCorner';
 
-type GetLayoutCustomizationBarCornerRoundnessArgs = {
+type GetLayoutCustomizationBarCornerRoundnessParams = {
   offset: { x: number; y: number };
   maxOffset: { x: number; y: number };
   ramp: number;
@@ -13,7 +13,7 @@ export const getLayoutCustomizationBarCornerRoundness = ({
   offset,
   maxOffset,
   ramp,
-}: GetLayoutCustomizationBarCornerRoundnessArgs): Record<
+}: GetLayoutCustomizationBarCornerRoundnessParams): Record<
   LayoutCustomizationBarCorner,
   number
 > => {

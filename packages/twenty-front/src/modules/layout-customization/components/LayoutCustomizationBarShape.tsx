@@ -10,7 +10,6 @@ import { useLayoutCustomizationBarCornerRoundness } from '@/layout-customization
 import { type LayoutCustomizationBarDimensions } from '@/layout-customization/types/LayoutCustomizationBarDimensions';
 import { type LayoutCustomizationBarEdge } from '@/layout-customization/types/LayoutCustomizationBarEdge';
 import { getLayoutCustomizationBarFillets } from '@/layout-customization/utils/getLayoutCustomizationBarFillets';
-import { getLayoutCustomizationBarMaxOffset } from '@/layout-customization/utils/getLayoutCustomizationBarMaxOffset';
 
 const StyledLiquidFilterDefinitions = styled.svg`
   height: 0;
@@ -94,8 +93,7 @@ type LayoutCustomizationBarShapeProps = {
   offsetX: MotionValue<number>;
   offsetY: MotionValue<number>;
   barSize: LayoutCustomizationBarDimensions;
-  viewportSize: LayoutCustomizationBarDimensions;
-  gutter: number;
+  maxOffset: { x: number; y: number };
   dockedEdges: LayoutCustomizationBarEdge[];
   isLiquid: boolean;
 };
@@ -104,32 +102,25 @@ export const LayoutCustomizationBarShape = ({
   offsetX,
   offsetY,
   barSize,
-  viewportSize,
-  gutter,
+  maxOffset,
   dockedEdges,
   isLiquid,
 }: LayoutCustomizationBarShapeProps) => {
-  const maxOffset = getLayoutCustomizationBarMaxOffset({
-    barSize,
-    viewportSize,
-    gutter,
-  });
-
-  const cornerArgs = { offsetX, offsetY, maxOffset };
+  const cornerParams = { offsetX, offsetY, maxOffset };
   const topLeftRoundness = useLayoutCustomizationBarCornerRoundness({
-    ...cornerArgs,
+    ...cornerParams,
     corner: 'topLeft',
   });
   const topRightRoundness = useLayoutCustomizationBarCornerRoundness({
-    ...cornerArgs,
+    ...cornerParams,
     corner: 'topRight',
   });
   const bottomRightRoundness = useLayoutCustomizationBarCornerRoundness({
-    ...cornerArgs,
+    ...cornerParams,
     corner: 'bottomRight',
   });
   const bottomLeftRoundness = useLayoutCustomizationBarCornerRoundness({
-    ...cornerArgs,
+    ...cornerParams,
     corner: 'bottomLeft',
   });
 

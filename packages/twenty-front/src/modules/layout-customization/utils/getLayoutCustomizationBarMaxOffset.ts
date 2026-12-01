@@ -1,6 +1,6 @@
 import { type LayoutCustomizationBarDimensions } from '@/layout-customization/types/LayoutCustomizationBarDimensions';
 
-type GetLayoutCustomizationBarMaxOffsetArgs = {
+type GetLayoutCustomizationBarMaxOffsetParams = {
   barSize: LayoutCustomizationBarDimensions;
   viewportSize: LayoutCustomizationBarDimensions;
   gutter: number;
@@ -10,7 +10,7 @@ export const getLayoutCustomizationBarMaxOffset = ({
   barSize,
   viewportSize,
   gutter,
-}: GetLayoutCustomizationBarMaxOffsetArgs) => ({
-  x: viewportSize.width - gutter * 2 - barSize.width,
-  y: viewportSize.height - gutter * 2 - barSize.height,
+}: GetLayoutCustomizationBarMaxOffsetParams) => ({
+  x: Math.max(viewportSize.width - gutter * 2 - barSize.width, 0),
+  y: Math.max(viewportSize.height - gutter * 2 - barSize.height, 0),
 });

@@ -9,7 +9,7 @@ import { LAYOUT_CUSTOMIZATION_BAR_CORNER_ROUNDNESS_RAMP } from '@/layout-customi
 import { type LayoutCustomizationBarCorner } from '@/layout-customization/types/LayoutCustomizationBarCorner';
 import { getLayoutCustomizationBarCornerRoundness } from '@/layout-customization/utils/getLayoutCustomizationBarCornerRoundness';
 
-type UseLayoutCustomizationBarCornerRoundnessArgs = {
+type UseLayoutCustomizationBarCornerRoundnessParams = {
   offsetX: MotionValue<number>;
   offsetY: MotionValue<number>;
   maxOffset: { x: number; y: number };
@@ -21,7 +21,7 @@ export const useLayoutCustomizationBarCornerRoundness = ({
   offsetY,
   maxOffset,
   corner,
-}: UseLayoutCustomizationBarCornerRoundnessArgs) => {
+}: UseLayoutCustomizationBarCornerRoundnessParams) => {
   const prefersReducedMotion = useReducedMotion();
 
   const roundness = useTransform(

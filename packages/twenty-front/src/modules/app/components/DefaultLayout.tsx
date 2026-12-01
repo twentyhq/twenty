@@ -34,9 +34,13 @@ const StyledViewport = styled.div`
   }
 
   @media print {
-    background: ${themeCssVariables.background.primary};
     height: auto;
     overflow: visible;
+
+    &,
+    &[data-layout-customization] {
+      background: ${themeCssVariables.background.primary};
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -82,6 +86,11 @@ const StyledLayout = styled.div`
     height: auto;
     min-height: 100%;
     overflow: visible;
+
+    &[data-layout-customization] {
+      border-radius: 0;
+      transform: none;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
