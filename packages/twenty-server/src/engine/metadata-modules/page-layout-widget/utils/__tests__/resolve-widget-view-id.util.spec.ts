@@ -81,7 +81,7 @@ describe('resolveWidgetViewId', () => {
     ).toEqual({ status: 'NO_VIEW' });
   });
 
-  it('should report a field widget in card mode as inline even when it stores a view', () => {
+  it('should report a field widget in card mode as inline and keep its stored view', () => {
     expect(
       resolveWidgetViewId(
         buildFlatWidget({
@@ -94,10 +94,11 @@ describe('resolveWidgetViewId', () => {
     ).toEqual({
       status: 'INLINE_FIELD',
       fieldDisplayMode: FieldDisplayMode.CARD,
+      storedViewId: VIEW_ID,
     });
   });
 
-  it('should report a field widget in field mode as inline', () => {
+  it('should report a field widget in field mode without a view as inline with no stored view', () => {
     expect(
       resolveWidgetViewId(
         buildFlatWidget({
@@ -109,6 +110,7 @@ describe('resolveWidgetViewId', () => {
     ).toEqual({
       status: 'INLINE_FIELD',
       fieldDisplayMode: FieldDisplayMode.FIELD,
+      storedViewId: undefined,
     });
   });
 

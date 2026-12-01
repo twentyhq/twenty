@@ -34,7 +34,11 @@ export const resolveWidgetViewId = (
   const { fieldDisplayMode, viewId } = widget.configuration;
 
   if (fieldDisplayMode !== FieldDisplayMode.TABLE) {
-    return { status: 'INLINE_FIELD', fieldDisplayMode };
+    return {
+      status: 'INLINE_FIELD',
+      fieldDisplayMode,
+      storedViewId: isNonEmptyString(viewId) ? viewId : undefined,
+    };
   }
 
   return isNonEmptyString(viewId)

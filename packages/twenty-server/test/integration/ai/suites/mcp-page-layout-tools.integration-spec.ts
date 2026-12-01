@@ -63,8 +63,11 @@ describe('MCP page layout tools (integration)', () => {
   let pageLayoutId: string;
   let pageLayoutTabId: string;
   let viewId: string;
+  let plainKanbanViewId: string;
   let relatedRecordsWidgetId: string;
   let cardWidgetId: string;
+  let plainKanbanWidgetId: string;
+  let accountOwnerWidgetId: string;
   let inactiveWidgetId: string;
 
   beforeAll(async () => {
@@ -74,6 +77,10 @@ describe('MCP page layout tools (integration)', () => {
     const opportunitiesFieldMetadataId = await findFieldMetadataIdByName({
       objectMetadataId: companyObjectMetadataId,
       fieldName: 'opportunities',
+    });
+    const accountOwnerFieldMetadataId = await findFieldMetadataIdByName({
+      objectMetadataId: companyObjectMetadataId,
+      fieldName: 'accountOwner',
     });
     const stageFieldMetadataId = await findFieldMetadataIdByName({
       objectMetadataId: opportunityObjectMetadataId,
@@ -124,6 +131,19 @@ describe('MCP page layout tools (integration)', () => {
         value: CURRENT_RECORD_FILTER_VALUE,
       },
     });
+
+    const { data: plainKanbanViewData } = await createOneView({
+      expectToFail: false,
+      input: {
+        name: `${NAME_PREFIX} opportunities pipeline`,
+        objectMetadataId: opportunityObjectMetadataId,
+        icon: 'IconLayoutKanban',
+        type: ViewType.KANBAN,
+        mainGroupByFieldMetadataId: stageFieldMetadataId,
+      },
+    });
+
+    plainKanbanViewId = plainKanbanViewData.createView.id;
 
     const createFieldWidget = async ({
       title,
@@ -177,9 +197,22 @@ describe('MCP page layout tools (integration)', () => {
       fieldMetadataId: opportunitiesFieldMetadataId,
       fieldDisplayMode: FieldDisplayMode.CARD,
     });
+    plainKanbanWidgetId = await createFieldWidget({
+      title: `${NAME_PREFIX} opportunities pipeline`,
+      row: 2,
+      fieldMetadataId: opportunitiesFieldMetadataId,
+      fieldDisplayMode: FieldDisplayMode.TABLE,
+      widgetViewId: plainKanbanViewId,
+    });
+    accountOwnerWidgetId = await createFieldWidget({
+      title: `${NAME_PREFIX} account owner card`,
+      row: 3,
+      fieldMetadataId: accountOwnerFieldMetadataId,
+      fieldDisplayMode: FieldDisplayMode.CARD,
+    });
     inactiveWidgetId = await createFieldWidget({
       title: `${NAME_PREFIX} inactive cards`,
-      row: 2,
+      row: 4,
       fieldMetadataId: opportunitiesFieldMetadataId,
       fieldDisplayMode: FieldDisplayMode.CARD,
     });
@@ -194,6 +227,8 @@ describe('MCP page layout tools (integration)', () => {
     for (const widgetId of [
       relatedRecordsWidgetId,
       cardWidgetId,
+      plainKanbanWidgetId,
+      accountOwnerWidgetId,
       inactiveWidgetId,
     ]) {
       await destroyOnePageLayoutWidget({
@@ -201,7 +236,9 @@ describe('MCP page layout tools (integration)', () => {
         input: { id: widgetId },
       });
     }
-    await destroyOneView({ expectToFail: false, viewId });
+    for (const createdViewId of [viewId, plainKanbanViewId]) {
+      await destroyOneView({ expectToFail: false, viewId: createdViewId });
+    }
     await destroyOnePageLayoutTab({
       expectToFail: false,
       input: { id: pageLayoutTabId },
@@ -256,6 +293,22 @@ describe('MCP page layout tools (integration)', () => {
         isScopedToCurrentRecord: true,
         filters: [],
       },
+      viewUnavailableReason: null,
+    });
+  });
+
+  it('should name the regular KANBAN view a widget shows', async () => {
+    expect(await getWidget(plainKanbanWidgetId)).toMatchObject({
+      widget: { id: plainKanbanWidgetId, layout: 'KANBAN' },
+      view: null,
+      viewUnavailableReason: expect.stringContaining('regular KANBAN view'),
+    });
+  });
+
+  it('should give no view reason for a field that can only be shown inline', async () => {
+    expect(await getWidget(accountOwnerWidgetId)).toMatchObject({
+      widget: { layout: 'CARD', fieldName: 'accountOwner' },
+      view: null,
       viewUnavailableReason: null,
     });
   });

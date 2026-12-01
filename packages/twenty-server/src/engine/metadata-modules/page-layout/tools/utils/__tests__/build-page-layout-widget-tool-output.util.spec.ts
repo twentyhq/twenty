@@ -59,6 +59,7 @@ const OPPORTUNITY_STAGE_FIELD_ID = '22222222-2222-4222-8222-222222222226';
 const OPPORTUNITY_CLOSE_DATE_FIELD_ID = '22222222-2222-4222-8222-222222222227';
 
 const WIDGET_VIEW_ID = '33333333-3333-4333-8333-333333333331';
+const REGULAR_VIEW_ID = '33333333-3333-4333-8333-333333333332';
 
 const NAME_VIEW_FIELD_ID = '44444444-4444-4444-8444-444444444441';
 const AMOUNT_VIEW_FIELD_ID = '44444444-4444-4444-8444-444444444442';
@@ -81,6 +82,7 @@ const NAME_VIEW_SORT_ID = '77777777-7777-4777-8777-777777777771';
 const AMOUNT_VIEW_SORT_ID = '77777777-7777-4777-8777-777777777772';
 
 const RELATED_OPPORTUNITIES_WIDGET_ID = '88888888-8888-4888-8888-888888888881';
+const ACCOUNT_OWNER_WIDGET_ID = '88888888-8888-4888-8888-888888888882';
 const WEBSITE_WIDGET_ID = '88888888-8888-4888-8888-888888888883';
 
 const ANCHOR_VALUE = '{"isCurrentRecordSelected":true,"selectedRecordIds":[]}';
@@ -284,6 +286,12 @@ const widgetFlatView = buildFlatView({
   id: WIDGET_VIEW_ID,
   name: 'Opportunities',
   type: ViewType.TABLE_WIDGET,
+});
+
+const regularFlatView = buildFlatView({
+  id: REGULAR_VIEW_ID,
+  name: 'All Opportunities',
+  type: ViewType.TABLE,
 });
 
 const buildFlatViewField = ({
@@ -507,7 +515,7 @@ const flatEntityMaps: PageLayoutWidgetViewToolMaps = {
     opportunityFlatObjectMetadata,
   ]),
   flatFieldMetadataMaps: buildFlatEntityMaps(flatFields),
-  flatViewMaps: buildFlatEntityMaps([widgetFlatView]),
+  flatViewMaps: buildFlatEntityMaps([widgetFlatView, regularFlatView]),
   flatViewFieldMaps: createEmptyFlatEntityMaps(),
   flatViewFilterMaps: createEmptyFlatEntityMaps(),
   flatViewFilterGroupMaps: createEmptyFlatEntityMaps(),
@@ -755,6 +763,24 @@ describe('buildPageLayoutWidgetToolOutput', () => {
   });
 
   describe('without a visible widget view', () => {
+    it('gives no view and no reason for a many-to-one relation field widget in card mode', () => {
+      const output = buildOutput({
+        flatWidget: buildFieldWidget({
+          id: ACCOUNT_OWNER_WIDGET_ID,
+          title: 'Account Owner',
+          configuration: {
+            configurationType: WidgetConfigurationType.FIELD,
+            fieldMetadataId: COMPANY_ACCOUNT_OWNER_FIELD_ID,
+            fieldDisplayMode: FieldDisplayMode.CARD,
+          },
+        }),
+        widgetViewState: undefined,
+      });
+
+      expect(output.view).toBeNull();
+      expect(output.viewUnavailableReason).toBeNull();
+    });
+
     it('gives no view and no reason for an iframe widget', () => {
       const output = buildOutput({
         flatWidget: buildFlatWidget({
@@ -790,6 +816,30 @@ describe('buildPageLayoutWidgetToolOutput', () => {
       expect(output.view).toBeNull();
       expect(output.viewUnavailableReason).toContain(
         'Widget "Opportunities" has no embedded view yet',
+      );
+    });
+
+    it('explains that a widget using a regular view is edited with upsert_complete_view', () => {
+      const output = buildOutput({
+        flatWidget: buildFieldWidget({
+          id: RELATED_OPPORTUNITIES_WIDGET_ID,
+          title: 'Opportunities',
+          configuration: {
+            configurationType: WidgetConfigurationType.FIELD,
+            fieldMetadataId: COMPANY_OPPORTUNITIES_FIELD_ID,
+            fieldDisplayMode: FieldDisplayMode.TABLE,
+            viewId: REGULAR_VIEW_ID,
+          },
+        }),
+        widgetViewState: {
+          status: 'NOT_WIDGET_VIEW',
+          flatView: regularFlatView,
+        },
+      });
+
+      expect(output.view).toBeNull();
+      expect(output.viewUnavailableReason).toContain(
+        `uses view "All Opportunities" (id ${REGULAR_VIEW_ID}), a regular TABLE view`,
       );
     });
   });

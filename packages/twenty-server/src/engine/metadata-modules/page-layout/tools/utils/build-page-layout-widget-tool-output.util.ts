@@ -22,9 +22,11 @@ import {
   type PageLayoutWidgetToolWidgetOutput,
 } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-widget-tool-output.type';
 import { type WidgetViewSnapshot } from 'src/engine/metadata-modules/page-layout/tools/types/widget-view-snapshot.type';
+import { canPageLayoutWidgetHaveEmbeddedView } from 'src/engine/metadata-modules/page-layout/tools/utils/can-page-layout-widget-have-embedded-view.util';
 import { getFieldNameById } from 'src/engine/metadata-modules/page-layout/tools/utils/get-field-name-by-id.util';
 import { getPageLayoutWidgetLayout } from 'src/engine/metadata-modules/page-layout/tools/utils/get-page-layout-widget-layout.util';
 import { getRecordTableWidgetLayoutFromViewType } from 'src/engine/metadata-modules/page-layout/tools/utils/get-record-table-widget-layout-from-view-type.util';
+import { getWidgetViewUnavailableReason } from 'src/engine/metadata-modules/page-layout/tools/utils/get-widget-view-unavailable-reason.util';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 
 const getIsUIEditable = ({
@@ -263,12 +265,9 @@ const buildViewOutput = ({
 export const buildPageLayoutWidgetToolOutput = (
   context: PageLayoutWidgetViewToolContext,
 ): PageLayoutWidgetToolOutput => {
-  const {
-    flatWidget,
-    widgetViewIdResolution,
-    widgetViewState,
-    flatEntityMaps,
-  } = context;
+  const { widgetViewState, flatEntityMaps } = context;
+
+  const isViewWidget = canPageLayoutWidgetHaveEmbeddedView(context);
 
   return {
     widget: buildWidgetOutput(context),
@@ -280,9 +279,8 @@ export const buildPageLayoutWidgetToolOutput = (
           })
         : null,
     viewUnavailableReason:
-      widgetViewState?.status === 'VISIBLE' ||
-      widgetViewIdResolution.status === 'NOT_VIEW_WIDGET'
+      widgetViewState?.status === 'VISIBLE' || !isViewWidget
         ? null
-        : `Widget "${flatWidget.title}" has no embedded view yet, or its view cannot be read.`,
+        : getWidgetViewUnavailableReason(context),
   };
 };
