@@ -3,13 +3,13 @@ import { useStore } from 'jotai';
 import { RecordBoardContext } from '@/object-record/record-board/contexts/RecordBoardContext';
 import { useCompleteRecordUpdate } from '@/object-record/record-form/hooks/useCompleteRecordUpdate';
 import { extractRecordPositions } from '@/object-record/record-drag/utils/extractRecordPositions';
+import { sortRecordIdsByPosition } from '@/object-record/record-drag/utils/sortRecordIdsByPosition';
 import { recordGroupDefinitionsComponentSelector } from '@/object-record/record-group/states/selectors/recordGroupDefinitionsComponentSelector';
 import { type RecordGroupDefinition } from '@/object-record/record-group/types/RecordGroupDefinition';
 import { getFieldMetadataItemGqlFieldName } from '@/object-metadata/utils/getFieldMetadataItemGqlFieldName';
 import { recordIndexRecordIdsByGroupComponentFamilyState } from '@/object-record/record-index/states/recordIndexRecordIdsByGroupComponentFamilyState';
 import { useUpsertRecordsInStore } from '@/object-record/record-store/hooks/useUpsertRecordsInStore';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
-import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { useAtomComponentFamilyStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentFamilyStateCallbackState';
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { useCallback, useContext } from 'react';
@@ -48,7 +48,7 @@ export const useUpdateDroppedRecordOnBoard = () => {
     ) => {
       const initialRecord = store.get(
         recordStoreFamilyState.atomFamily(recordId),
-      ) as Record<string, unknown> | null | undefined;
+      );
 
       if (!isDefined(initialRecord)) {
         return;
@@ -168,18 +168,15 @@ export const useUpdateDroppedRecordOnBoard = () => {
         );
       }
 
-      const recordTypename =
-        (initialRecord as { __typename?: string })?.__typename ?? 'Record';
-
       upsertRecordsInStore({
         partialRecords: [
           {
             ...initialRecord,
             id: recordId,
-            __typename: recordTypename,
+            __typename: initialRecord.__typename ?? 'Record',
             [recordGroupColumnName]: targetRecordGroupValue,
             ...(isDefined(newPosition) && { position: newPosition }),
-          } as ObjectRecord,
+          },
         ],
       });
 
@@ -191,7 +188,7 @@ export const useUpdateDroppedRecordOnBoard = () => {
       } catch (error) {
         const recordAfterFailedUpdate = store.get(
           recordStoreFamilyState.atomFamily(recordId),
-        ) as Record<string, unknown> | null | undefined;
+        );
 
         const isRecordStillWhereDropped =
           recordAfterFailedUpdate?.[recordGroupColumnName] ===
@@ -207,10 +204,10 @@ export const useUpdateDroppedRecordOnBoard = () => {
           partialRecords: [
             {
               id: recordId,
-              __typename: recordTypename,
+              __typename: initialRecord.__typename ?? 'Record',
               [recordGroupColumnName]: initialRecord[recordGroupColumnName],
               position: initialRecord.position,
-            } as ObjectRecord,
+            },
           ],
         });
 
@@ -235,20 +232,20 @@ export const useUpdateDroppedRecordOnBoard = () => {
           )
           .filter((id) => id !== recordId);
 
+        const restoredInitialRecordGroupRecordIds = isDefined(newPosition)
+          ? sortRecordIdsByPosition(
+              [...initialRecordGroupRecordIdsWithoutRecord, recordId],
+              store,
+            )
+          : initialRecordGroupRecordIdsWithoutRecord.toSpliced(
+              indexOfDroppedRecordInInitialRecordGroup,
+              0,
+              recordId,
+            );
+
         store.set(
           recordIndexRecordIdsByGroupCallbackFamilyState(initialRecordGroupId),
-          isDefined(newPosition)
-            ? extractRecordPositions(
-                [...initialRecordGroupRecordIdsWithoutRecord, recordId],
-                store,
-              )
-                .sort(sortByProperty('position', 'asc'))
-                .map((record) => record.id)
-            : initialRecordGroupRecordIdsWithoutRecord.toSpliced(
-                indexOfDroppedRecordInInitialRecordGroup,
-                0,
-                recordId,
-              ),
+          restoredInitialRecordGroupRecordIds,
         );
 
         throw error;

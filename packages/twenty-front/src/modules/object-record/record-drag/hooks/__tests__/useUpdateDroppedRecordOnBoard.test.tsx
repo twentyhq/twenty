@@ -1,18 +1,12 @@
 import { act, renderHook } from '@testing-library/react';
 import { Provider as JotaiProvider } from 'jotai';
 import { type ContextType, type ReactNode } from 'react';
-import { FieldMetadataType } from 'twenty-shared/types';
 
-import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
-import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { RecordBoardContext } from '@/object-record/record-board/contexts/RecordBoardContext';
 import { useUpdateDroppedRecordOnBoard } from '@/object-record/record-drag/hooks/useUpdateDroppedRecordOnBoard';
 import { recordGroupDefinitionFamilyState } from '@/object-record/record-group/states/recordGroupDefinitionFamilyState';
 import { recordGroupIdsComponentState } from '@/object-record/record-group/states/recordGroupIdsComponentState';
-import {
-  type RecordGroupDefinition,
-  RecordGroupDefinitionType,
-} from '@/object-record/record-group/types/RecordGroupDefinition';
+import { RecordGroupDefinitionType } from '@/object-record/record-group/types/RecordGroupDefinition';
 import { recordIndexRecordIdsByGroupComponentFamilyState } from '@/object-record/record-index/states/recordIndexRecordIdsByGroupComponentFamilyState';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
 import {
@@ -21,6 +15,8 @@ import {
 } from '@/ui/utilities/state/jotai/jotaiStore';
 import { ViewComponentInstanceContext } from '@/views/states/contexts/ViewComponentInstanceContext';
 import { getDefaultObjectPermissions } from '@/object-metadata/utils/getDefaultObjectPermissions';
+import { getMockFieldMetadataItemOrThrow } from '~/testing/utils/getMockFieldMetadataItemOrThrow';
+import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 
 jest.mock('@/object-record/record-form/hooks/useCompleteRecordUpdate', () => ({
   useCompleteRecordUpdate: () => ({
@@ -38,10 +34,13 @@ type UpdateOneRecord = ContextType<
 
 const instanceId = 'record-board-id';
 
-const stageField = {
-  name: 'stage',
-  type: FieldMetadataType.SELECT,
-} as FieldMetadataItem;
+const opportunityObjectMetadataItem =
+  getMockObjectMetadataItemOrThrow('opportunity');
+
+const stageField = getMockFieldMetadataItemOrThrow({
+  objectMetadataItem: opportunityObjectMetadataItem,
+  fieldName: 'stage',
+});
 
 const recordGroups = [
   { id: 'new-group', value: 'NEW' },
@@ -65,10 +64,7 @@ const renderUpdateDroppedRecordOnBoard = (updateOneRecord: UpdateOneRecord) => {
       <ViewComponentInstanceContext.Provider value={{ instanceId }}>
         <RecordBoardContext.Provider
           value={{
-            objectMetadataItem: {
-              id: 'opportunity-id',
-              nameSingular: 'opportunity',
-            } as EnrichedObjectMetadataItem,
+            objectMetadataItem: opportunityObjectMetadataItem,
             selectFieldMetadataItem: stageField,
             createOneRecord: () => {},
             updateOneRecord,
@@ -106,7 +102,7 @@ describe('useUpdateDroppedRecordOnBoard', () => {
         title: value,
         color: 'blue',
         isVisible: true,
-      } as RecordGroupDefinition),
+      }),
     );
 
     jotaiStore.set(
