@@ -52,10 +52,13 @@ const resetLockedRetry = (
   };
 };
 
-const updateNextStep = (
-  steps: RecordAccessGroupPlanStep[],
-  updateStep: (step: RecordAccessGroupPlanStep) => RecordAccessGroupPlanStep,
-): RecordAccessGroupPlanStep[] => {
+const updateNextStep = ({
+  steps,
+  updateStep,
+}: {
+  steps: RecordAccessGroupPlanStep[];
+  updateStep: (step: RecordAccessGroupPlanStep) => RecordAccessGroupPlanStep;
+}): RecordAccessGroupPlanStep[] => {
   const nextStepIndex = steps.findIndex(isStepPending);
 
   return steps.map((step, index) =>
@@ -468,16 +471,18 @@ export class RecordAccessGroupPlanService {
     await this.updateSteps({
       workspaceId,
       updateSteps: (steps) => [
-        ...updateNextStep(steps, (step) =>
-          step.type === 'object'
-            ? {
-                ...step,
-                computedRecordCount:
-                  step.computedRecordCount + recordIds.length,
-                afterRecordId: recordIds[recordIds.length - 1],
-              }
-            : step,
-        ),
+        ...updateNextStep({
+          steps,
+          updateStep: (step) =>
+            step.type === 'object'
+              ? {
+                  ...step,
+                  computedRecordCount:
+                    step.computedRecordCount + recordIds.length,
+                  afterRecordId: recordIds[recordIds.length - 1],
+                }
+              : step,
+        }),
         ...lockedRecordSteps,
       ],
     });
@@ -487,9 +492,10 @@ export class RecordAccessGroupPlanService {
     await this.updateSteps({
       workspaceId,
       updateSteps: (steps) =>
-        updateNextStep(steps, (step) => ({ ...step, isComputed: true })).filter(
-          (step) => !(step.type === 'record' && step.isComputed),
-        ),
+        updateNextStep({
+          steps,
+          updateStep: (step) => ({ ...step, isComputed: true }),
+        }).filter((step) => !(step.type === 'record' && step.isComputed)),
     });
   }
 
