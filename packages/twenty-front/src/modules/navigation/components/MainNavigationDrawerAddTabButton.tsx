@@ -1,15 +1,10 @@
 import { useLingui } from '@lingui/react/macro';
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
-import { NavigationMenuItemType } from 'twenty-shared/types';
-import { FeatureFlagKey } from '~/generated-metadata/graphql';
 import { IconPlus } from 'twenty-ui/icon';
 
-import { NAVIGATION_MENU_TAB_ICON_DEFAULT } from '@/navigation-menu-item/common/constants/NavigationMenuTabIconDefault';
-import { currentNavigationMenuTabIdState } from '@/navigation-menu-item/common/states/currentNavigationMenuTabIdState';
 import { navigationMenuItemIdToRenameState } from '@/navigation-menu-item/common/states/navigationMenuItemIdToRenameState';
-import { useNavigationMenuItemEditController } from '@/navigation-menu-item/edit/hooks/useNavigationMenuItemEditController';
-import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { MainNavigationDrawerTab } from '@/navigation/components/MainNavigationDrawerTab';
+import { useCreateNavigationMenuTab } from '@/navigation/hooks/useCreateNavigationMenuTab';
+import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 
 type MainNavigationDrawerAddTabButtonProps = {
   isExpanded: boolean;
@@ -23,30 +18,14 @@ export const MainNavigationDrawerAddTabButton = ({
   isLabelHidden,
 }: MainNavigationDrawerAddTabButtonProps) => {
   const { t } = useLingui();
-  const isCustomizableSidebarEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED,
-  );
-  const { createItem } = useNavigationMenuItemEditController('workspace');
-  const setCurrentNavigationMenuTabId = useSetAtomState(
-    currentNavigationMenuTabIdState,
-  );
+  const { createNavigationMenuTab } = useCreateNavigationMenuTab();
   const setNavigationMenuItemIdToRename = useSetAtomState(
     navigationMenuItemIdToRenameState,
   );
 
   const handleClick = () => {
-    const tabId = createItem({
-      type: NavigationMenuItemType.TAB,
-      name: t`New tab`,
-      icon: NAVIGATION_MENU_TAB_ICON_DEFAULT,
-    });
-    setCurrentNavigationMenuTabId(tabId);
-    setNavigationMenuItemIdToRename(tabId);
+    setNavigationMenuItemIdToRename(createNavigationMenuTab());
   };
-
-  if (!isCustomizableSidebarEnabled) {
-    return null;
-  }
 
   return (
     <MainNavigationDrawerTab

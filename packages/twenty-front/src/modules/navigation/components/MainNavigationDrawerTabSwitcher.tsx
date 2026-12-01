@@ -92,6 +92,9 @@ export const MainNavigationDrawerTabSwitcher = ({
   const isAiChatInboxEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
   );
+  const isCustomizableSidebarEnabled = useIsFeatureEnabled(
+    FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED,
+  );
   const switcherRef = useRef<HTMLDivElement>(null);
   const [switcherWidth, setSwitcherWidth] = useState<number | null>(null);
   const [switcherGap, setSwitcherGap] = useState(0);
@@ -134,16 +137,19 @@ export const MainNavigationDrawerTabSwitcher = ({
   const fixedDrawerTabs = drawerTabs.filter(
     ({ tab }) => tab !== NAVIGATION_DRAWER_TABS.SETTINGS,
   );
+  const isAddTabButtonShown =
+    isLayoutCustomizationModeEnabled && isCustomizableSidebarEnabled;
   const overflowableItemCount =
-    navigationMenuTabs.length + (isSettingsTabShown ? 1 : 0);
+    navigationMenuTabs.length +
+    (isSettingsTabShown ? 1 : 0) +
+    (isAddTabButtonShown ? 1 : 0);
   const visibleOverflowableItemCount = shouldCollapseOverflowingTabs
     ? getVisibleOverflowableItemCount({
         availableWidth: switcherWidth,
         itemWidth: NAVIGATION_DRAWER_COLLAPSED_BUTTON_SIZE,
         gap: switcherGap,
         overflowableItemCount,
-        fixedItemCount:
-          fixedDrawerTabs.length + (isLayoutCustomizationModeEnabled ? 1 : 0),
+        fixedItemCount: fixedDrawerTabs.length,
       })
     : overflowableItemCount;
   const visibleNavigationMenuTabs = navigationMenuTabs.slice(
@@ -153,10 +159,12 @@ export const MainNavigationDrawerTabSwitcher = ({
   const hiddenNavigationMenuTabs = navigationMenuTabs.slice(
     visibleOverflowableItemCount,
   );
-  const isSettingsTabVisible =
-    isSettingsTabShown &&
+  const isTrailingItemVisible =
     visibleOverflowableItemCount > navigationMenuTabs.length;
-  const isSettingsTabInMoreMenu = isSettingsTabShown && !isSettingsTabVisible;
+  const isSettingsTabVisible = isSettingsTabShown && isTrailingItemVisible;
+  const isSettingsTabInMoreMenu = isSettingsTabShown && !isTrailingItemVisible;
+  const isAddTabButtonVisible = isAddTabButtonShown && isTrailingItemVisible;
+  const isAddTabInMoreMenu = isAddTabButtonShown && !isTrailingItemVisible;
   const displayedDrawerTabs = drawerTabs.filter(
     ({ tab }) =>
       tab !== NAVIGATION_DRAWER_TABS.SETTINGS || isSettingsTabVisible,
@@ -273,13 +281,16 @@ export const MainNavigationDrawerTabSwitcher = ({
               </MainNavigationDrawerTabDropTarget>
             );
           }),
-          ...(hiddenNavigationMenuTabs.length > 0 || isSettingsTabInMoreMenu
+          ...(hiddenNavigationMenuTabs.length > 0 ||
+          isSettingsTabInMoreMenu ||
+          isAddTabInMoreMenu
             ? [
                 <MainNavigationDrawerMoreTabsButton
                   key="more-tabs"
                   hiddenTabs={hiddenNavigationMenuTabs}
                   activeTabId={activeNavigationMenuTab?.id ?? null}
                   isSettingsInMenu={isSettingsTabInMoreMenu}
+                  isAddTabInMenu={isAddTabInMoreMenu}
                   isSettingsActive={
                     activeNavigationDrawerTab ===
                     NAVIGATION_DRAWER_TABS.SETTINGS
@@ -291,7 +302,7 @@ export const MainNavigationDrawerTabSwitcher = ({
                 />,
               ]
             : []),
-          ...(isLayoutCustomizationModeEnabled
+          ...(isAddTabButtonVisible
             ? [
                 <MainNavigationDrawerAddTabButton
                   key="add-tab"
