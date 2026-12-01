@@ -4058,7 +4058,7 @@ msgstr "حدث خطأ."
 #. js-lingui-id: fK2RVN
 #: src/modules/object-core/agents/hooks/useGetCoreAgentTriggerDescription.ts
 msgid "An event emitted by this agent's app"
-msgstr ""
+msgstr "حدث صادر عن تطبيق هذا الوكيل"
 
 #. js-lingui-id: CKXJCD
 #: src/modules/object-record/record-index/export/utils/getRecordExportFields.ts
@@ -4310,7 +4310,7 @@ msgstr "تم حذف التطبيق بنجاح"
 #. js-lingui-id: 1mPfpo
 #: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 msgid "App event"
-msgstr ""
+msgstr "حدث التطبيق"
 
 #. js-lingui-id: Oh+wHS
 #: src/modules/log-console/constants/LogConsoleSources.tsx
@@ -4501,7 +4501,7 @@ msgstr "تم التحقق من نطاق الوصول الموافق عليه"
 #. js-lingui-id: f6cHac
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 msgid "Approved by {teammateDeciderName}"
-msgstr ""
+msgstr "تمت الموافقة بواسطة {teammateDeciderName}"
 
 #. js-lingui-id: 9tggYj
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
@@ -9828,7 +9828,7 @@ msgstr "تم تكرار لوحة القيادة بنجاح"
 #. js-lingui-id: OFfvOb
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Dashboard filters"
-msgstr ""
+msgstr "عوامل تصفية لوحة التحكم"
 
 #. js-lingui-id: xLSe09
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
@@ -10767,7 +10767,7 @@ msgstr "صِف {objectLabel} وما الذي تغيّر فيه"
 #. js-lingui-id: KiVyCa
 #: src/modules/object-core/agents/utils/getCoreAgentTestHint.ts
 msgid "Describe the event and its properties"
-msgstr ""
+msgstr "صِف الحدث وخصائصه"
 
 #. js-lingui-id: 3QTkmB
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentGenerateStepPromptTab.tsx
@@ -14209,7 +14209,7 @@ msgstr "فشل في تحميل الصورة"
 #. js-lingui-id: DdVD/P
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 msgid "Failed, approved by {teammateDeciderName}"
-msgstr ""
+msgstr "فشل، وافق عليه {teammateDeciderName}"
 
 #. js-lingui-id: D98pOW
 #: src/modules/object-core/workflows/components/CoreWorkflowOverviewTab.tsx
@@ -18204,7 +18204,7 @@ msgstr "السماح لـ {host} باستخدام الميكروفون والك�
 #. js-lingui-id: fq9KTG
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it."
-msgstr ""
+msgstr "اسمح للوحات التحكم بأن تحتوي على عوامل تصفية يمكن للمشاهدين تغييرها. ينطبق كل عامل تصفية على عناصر واجهة المستخدم التي تستخدمه."
 
 #. js-lingui-id: aTNzjg
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
@@ -22126,7 +22126,7 @@ msgstr "لم يتم التشغيل: تغيّر السجل"
 #. js-lingui-id: zKAk2O
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 msgid "Not run: the record changed after {teammateDeciderName} approved"
-msgstr ""
+msgstr "لم يتم التشغيل: تغيّر السجل بعد موافقة {teammateDeciderName}"
 
 #. js-lingui-id: MTqQMG
 #: src/modules/settings/emailing-domains/utils/getVerificationRecordGroupStatusDisplay.ts
@@ -22458,7 +22458,7 @@ msgstr "الكائنات والحقول والفهارس التي تشكل سج�
 #. js-lingui-id: tSPnfm
 #: src/modules/workflow/workflow-variables/constants/WorkflowPersistedOutputSchemaLabels.ts
 msgid "Occurred at"
-msgstr ""
+msgstr "حدث في"
 
 #. js-lingui-id: BwJKBw
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
@@ -25488,7 +25488,7 @@ msgstr "مرفوض"
 #. js-lingui-id: z87rMT
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 msgid "Rejected by {teammateDeciderName}"
-msgstr ""
+msgstr "رُفض بواسطة {teammateDeciderName}"
 
 #. js-lingui-id: bFZR4R
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
@@ -27881,7 +27881,7 @@ msgstr "تحديد كل الصفوف"
 #. js-lingui-id: a6+167
 #: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerAppEventForm.tsx
 msgid "Select an event"
-msgstr ""
+msgstr "اختر حدثًا"
 
 #. js-lingui-id: hVPa4O
 #: src/modules/object-core/agents/components/CoreAgentRecordTriggerForm.tsx
@@ -29562,7 +29562,7 @@ msgstr "بدأ تلقائيًا"
 #. js-lingui-id: HkgQrr
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
 msgid "Started by the {eventName} app event"
-msgstr ""
+msgstr "بدأ بواسطة حدث التطبيق {eventName}"
 
 #. js-lingui-id: BWWnfa
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
@@ -31304,7 +31304,7 @@ msgstr "يبدأ هذا الوكيل عادةً عند “{label}” لـ {detai
 #. js-lingui-id: fDXcFD
 #: src/modules/object-core/agents/utils/getCoreAgentTestHint.ts
 msgid "This agent normally starts when its app emits an event, with that event. Describe one to see how it handles it."
-msgstr ""
+msgstr "يبدأ هذا الوكيل عادةً عندما يُصدر تطبيقه حدثًا. صِف حدثًا لمعرفة كيفية تعامله معه."
 
 #. js-lingui-id: PGt3yj
 #: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx

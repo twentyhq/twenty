@@ -4058,7 +4058,7 @@ msgstr "Տեղի ունեցավ սխալ։"
 #. js-lingui-id: fK2RVN
 #: src/modules/object-core/agents/hooks/useGetCoreAgentTriggerDescription.ts
 msgid "An event emitted by this agent's app"
-msgstr ""
+msgstr "Այս գործակալի հավելվածի կողմից թողարկված իրադարձություն"
 
 #. js-lingui-id: CKXJCD
 #: src/modules/object-record/record-index/export/utils/getRecordExportFields.ts
@@ -4310,7 +4310,7 @@ msgstr "Հավելվածը հաջողությամբ ջնջվեց"
 #. js-lingui-id: 1mPfpo
 #: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 msgid "App event"
-msgstr ""
+msgstr "Հավելվածի իրադարձություն"
 
 #. js-lingui-id: Oh+wHS
 #: src/modules/log-console/constants/LogConsoleSources.tsx
@@ -4501,7 +4501,7 @@ msgstr "Հաստատված մուտքի դոմենը վավերացվեց"
 #. js-lingui-id: f6cHac
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 msgid "Approved by {teammateDeciderName}"
-msgstr ""
+msgstr "Հաստատվել է {teammateDeciderName}-ի կողմից"
 
 #. js-lingui-id: 9tggYj
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
@@ -9828,7 +9828,7 @@ msgstr "Վահանակը հաջողությամբ կրկնօրինակվեց"
 #. js-lingui-id: OFfvOb
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Dashboard filters"
-msgstr ""
+msgstr "Վահանակի զտիչներ"
 
 #. js-lingui-id: xLSe09
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
@@ -10767,7 +10767,7 @@ msgstr "Նկարագրեք {objectLabel}-ը և թե ինչ է փոխվել դր�
 #. js-lingui-id: KiVyCa
 #: src/modules/object-core/agents/utils/getCoreAgentTestHint.ts
 msgid "Describe the event and its properties"
-msgstr ""
+msgstr "Նկարագրեք իրադարձությունը և դրա հատկությունները"
 
 #. js-lingui-id: 3QTkmB
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentGenerateStepPromptTab.tsx
@@ -14209,7 +14209,7 @@ msgstr "Չհաջողվեց վերբեռնել նկարը"
 #. js-lingui-id: DdVD/P
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 msgid "Failed, approved by {teammateDeciderName}"
-msgstr ""
+msgstr "Չհաջողվեց, հաստատվել է {teammateDeciderName}-ի կողմից"
 
 #. js-lingui-id: D98pOW
 #: src/modules/object-core/workflows/components/CoreWorkflowOverviewTab.tsx
@@ -18204,7 +18204,7 @@ msgstr "Թույլատրել {host}-ին օգտագործել ձեր խոսափ�
 #. js-lingui-id: fq9KTG
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it."
-msgstr ""
+msgstr "Թույլ տվեք վահանակներին ունենալ զտիչներ, որոնք դիտողները կարող են փոխել։ Յուրաքանչյուր զտիչ կիրառվում է այն օգտագործող վիջեթների նկատմամբ։"
 
 #. js-lingui-id: aTNzjg
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
@@ -22126,7 +22126,7 @@ msgstr "Չի գործարկվել. գրառումը փոխվել է"
 #. js-lingui-id: zKAk2O
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 msgid "Not run: the record changed after {teammateDeciderName} approved"
-msgstr ""
+msgstr "Չի գործարկվել. գրառումը փոխվել է {teammateDeciderName}-ի հաստատումից հետո"
 
 #. js-lingui-id: MTqQMG
 #: src/modules/settings/emailing-domains/utils/getVerificationRecordGroupStatusDisplay.ts
@@ -22458,7 +22458,7 @@ msgstr "Օբյեկտներ, դաշտեր և ինդեքսներ, որոնք ձև�
 #. js-lingui-id: tSPnfm
 #: src/modules/workflow/workflow-variables/constants/WorkflowPersistedOutputSchemaLabels.ts
 msgid "Occurred at"
-msgstr ""
+msgstr "Տեղի է ունեցել"
 
 #. js-lingui-id: BwJKBw
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
@@ -25488,7 +25488,7 @@ msgstr "Մերժված"
 #. js-lingui-id: z87rMT
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 msgid "Rejected by {teammateDeciderName}"
-msgstr ""
+msgstr "Մերժվել է {teammateDeciderName}-ի կողմից"
 
 #. js-lingui-id: bFZR4R
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
@@ -27881,7 +27881,7 @@ msgstr "Ընտրել բոլոր տողերը"
 #. js-lingui-id: a6+167
 #: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerAppEventForm.tsx
 msgid "Select an event"
-msgstr ""
+msgstr "Ընտրեք իրադարձություն"
 
 #. js-lingui-id: hVPa4O
 #: src/modules/object-core/agents/components/CoreAgentRecordTriggerForm.tsx
@@ -29562,7 +29562,7 @@ msgstr "Ավտոմատ կերպով մեկնարկվել է"
 #. js-lingui-id: HkgQrr
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
 msgid "Started by the {eventName} app event"
-msgstr ""
+msgstr "Սկսվել է {eventName} հավելվածի իրադարձությամբ"
 
 #. js-lingui-id: BWWnfa
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
@@ -31304,7 +31304,7 @@ msgstr "Այս գործակալը սովորաբար սկսվում է “{label
 #. js-lingui-id: fDXcFD
 #: src/modules/object-core/agents/utils/getCoreAgentTestHint.ts
 msgid "This agent normally starts when its app emits an event, with that event. Describe one to see how it handles it."
-msgstr ""
+msgstr "Այս գործակալը սովորաբար սկսվում է, երբ իր հավելվածը թողարկում է իրադարձություն՝ այդ իրադարձությամբ։ Նկարագրեք մեկը՝ տեսնելու, թե ինչպես է այն մշակում այն։"
 
 #. js-lingui-id: PGt3yj
 #: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx

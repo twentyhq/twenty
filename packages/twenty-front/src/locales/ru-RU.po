@@ -4058,7 +4058,7 @@ msgstr "Произошла ошибка."
 #. js-lingui-id: fK2RVN
 #: src/modules/object-core/agents/hooks/useGetCoreAgentTriggerDescription.ts
 msgid "An event emitted by this agent's app"
-msgstr ""
+msgstr "Событие, отправляемое приложением этого агента"
 
 #. js-lingui-id: CKXJCD
 #: src/modules/object-record/record-index/export/utils/getRecordExportFields.ts
@@ -4310,7 +4310,7 @@ msgstr "Приложение успешно удалено"
 #. js-lingui-id: 1mPfpo
 #: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 msgid "App event"
-msgstr ""
+msgstr "Событие приложения"
 
 #. js-lingui-id: Oh+wHS
 #: src/modules/log-console/constants/LogConsoleSources.tsx
@@ -4501,7 +4501,7 @@ msgstr "Подтверждённый домен доступа подтверж�
 #. js-lingui-id: f6cHac
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 msgid "Approved by {teammateDeciderName}"
-msgstr ""
+msgstr "Одобрено пользователем {teammateDeciderName}"
 
 #. js-lingui-id: 9tggYj
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
@@ -9828,7 +9828,7 @@ msgstr "Панель управления успешно дублирована"
 #. js-lingui-id: OFfvOb
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Dashboard filters"
-msgstr ""
+msgstr "Фильтры панели управления"
 
 #. js-lingui-id: xLSe09
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
@@ -10767,7 +10767,7 @@ msgstr "Опишите {objectLabel} и что в нём изменилось"
 #. js-lingui-id: KiVyCa
 #: src/modules/object-core/agents/utils/getCoreAgentTestHint.ts
 msgid "Describe the event and its properties"
-msgstr ""
+msgstr "Опишите событие и его свойства"
 
 #. js-lingui-id: 3QTkmB
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentGenerateStepPromptTab.tsx
@@ -14209,7 +14209,7 @@ msgstr "Не удалось загрузить изображение"
 #. js-lingui-id: DdVD/P
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 msgid "Failed, approved by {teammateDeciderName}"
-msgstr ""
+msgstr "Сбой, одобрено {teammateDeciderName}"
 
 #. js-lingui-id: D98pOW
 #: src/modules/object-core/workflows/components/CoreWorkflowOverviewTab.tsx
@@ -18204,7 +18204,7 @@ msgstr "Разрешить {host} использовать ваш микрофо
 #. js-lingui-id: fq9KTG
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it."
-msgstr ""
+msgstr "Разрешить панелям управления иметь фильтры, которые могут изменять пользователи с правом просмотра. Каждый фильтр применяется к виджетам, которые его используют."
 
 #. js-lingui-id: aTNzjg
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
@@ -22126,7 +22126,7 @@ msgstr "Не выполнено: запись изменена"
 #. js-lingui-id: zKAk2O
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 msgid "Not run: the record changed after {teammateDeciderName} approved"
-msgstr ""
+msgstr "Не выполнено: запись была изменена после одобрения от {teammateDeciderName}"
 
 #. js-lingui-id: MTqQMG
 #: src/modules/settings/emailing-domains/utils/getVerificationRecordGroupStatusDisplay.ts
@@ -22458,7 +22458,7 @@ msgstr "Объекты, поля и индексы, определяющие в�
 #. js-lingui-id: tSPnfm
 #: src/modules/workflow/workflow-variables/constants/WorkflowPersistedOutputSchemaLabels.ts
 msgid "Occurred at"
-msgstr ""
+msgstr "Произошло в"
 
 #. js-lingui-id: BwJKBw
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
@@ -25488,7 +25488,7 @@ msgstr "Отклонено"
 #. js-lingui-id: z87rMT
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 msgid "Rejected by {teammateDeciderName}"
-msgstr ""
+msgstr "Отклонено пользователем {teammateDeciderName}"
 
 #. js-lingui-id: bFZR4R
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
@@ -27881,7 +27881,7 @@ msgstr "Выбрать все строки"
 #. js-lingui-id: a6+167
 #: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerAppEventForm.tsx
 msgid "Select an event"
-msgstr ""
+msgstr "Выберите событие"
 
 #. js-lingui-id: hVPa4O
 #: src/modules/object-core/agents/components/CoreAgentRecordTriggerForm.tsx
@@ -29562,7 +29562,7 @@ msgstr "Запущено автоматически"
 #. js-lingui-id: HkgQrr
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
 msgid "Started by the {eventName} app event"
-msgstr ""
+msgstr "Запущено событием приложения {eventName}"
 
 #. js-lingui-id: BWWnfa
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
@@ -31304,7 +31304,7 @@ msgstr "Этот агент обычно запускается для «{label}
 #. js-lingui-id: fDXcFD
 #: src/modules/object-core/agents/utils/getCoreAgentTestHint.ts
 msgid "This agent normally starts when its app emits an event, with that event. Describe one to see how it handles it."
-msgstr ""
+msgstr "Этот агент обычно запускается, когда его приложение генерирует событие. Опишите событие, чтобы увидеть, как агент его обрабатывает."
 
 #. js-lingui-id: PGt3yj
 #: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx

@@ -4058,7 +4058,7 @@ msgstr "Ett fel inträffade."
 #. js-lingui-id: fK2RVN
 #: src/modules/object-core/agents/hooks/useGetCoreAgentTriggerDescription.ts
 msgid "An event emitted by this agent's app"
-msgstr ""
+msgstr "En händelse som skickas av den här agentens app"
 
 #. js-lingui-id: CKXJCD
 #: src/modules/object-record/record-index/export/utils/getRecordExportFields.ts
@@ -4310,7 +4310,7 @@ msgstr "App borttagen framgångsrikt"
 #. js-lingui-id: 1mPfpo
 #: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 msgid "App event"
-msgstr ""
+msgstr "Apphändelse"
 
 #. js-lingui-id: Oh+wHS
 #: src/modules/log-console/constants/LogConsoleSources.tsx
@@ -4501,7 +4501,7 @@ msgstr "Godkänd åtkomstdomän validerad"
 #. js-lingui-id: f6cHac
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 msgid "Approved by {teammateDeciderName}"
-msgstr ""
+msgstr "Godkänd av {teammateDeciderName}"
 
 #. js-lingui-id: 9tggYj
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
@@ -9828,7 +9828,7 @@ msgstr "Instrumentpanelen duplicerades framgångsrikt"
 #. js-lingui-id: OFfvOb
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Dashboard filters"
-msgstr ""
+msgstr "Instrumentpanelsfilter"
 
 #. js-lingui-id: xLSe09
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
@@ -10767,7 +10767,7 @@ msgstr "Beskriv en {objectLabel} och vad som ändrades på den"
 #. js-lingui-id: KiVyCa
 #: src/modules/object-core/agents/utils/getCoreAgentTestHint.ts
 msgid "Describe the event and its properties"
-msgstr ""
+msgstr "Beskriv händelsen och dess egenskaper"
 
 #. js-lingui-id: 3QTkmB
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentGenerateStepPromptTab.tsx
@@ -14209,7 +14209,7 @@ msgstr "Misslyckades med att ladda upp bild"
 #. js-lingui-id: DdVD/P
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 msgid "Failed, approved by {teammateDeciderName}"
-msgstr ""
+msgstr "Misslyckades, godkänd av {teammateDeciderName}"
 
 #. js-lingui-id: D98pOW
 #: src/modules/object-core/workflows/components/CoreWorkflowOverviewTab.tsx
@@ -18204,7 +18204,7 @@ msgstr "Låt {host} använda din mikrofon och kamera"
 #. js-lingui-id: fq9KTG
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it."
-msgstr ""
+msgstr "Låt instrumentpaneler ha filter som tittare kan ändra. Varje filter tillämpas på widgetarna som använder det."
 
 #. js-lingui-id: aTNzjg
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
@@ -22128,7 +22128,7 @@ msgstr "Inte körd: posten ändrades"
 #. js-lingui-id: zKAk2O
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 msgid "Not run: the record changed after {teammateDeciderName} approved"
-msgstr ""
+msgstr "Kördes inte: posten ändrades efter att {teammateDeciderName} godkände"
 
 #. js-lingui-id: MTqQMG
 #: src/modules/settings/emailing-domains/utils/getVerificationRecordGroupStatusDisplay.ts
@@ -22460,7 +22460,7 @@ msgstr "Objekt, fält och index som formar dina poster."
 #. js-lingui-id: tSPnfm
 #: src/modules/workflow/workflow-variables/constants/WorkflowPersistedOutputSchemaLabels.ts
 msgid "Occurred at"
-msgstr ""
+msgstr "Inträffade den"
 
 #. js-lingui-id: BwJKBw
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
@@ -25490,7 +25490,7 @@ msgstr "Avvisad"
 #. js-lingui-id: z87rMT
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 msgid "Rejected by {teammateDeciderName}"
-msgstr ""
+msgstr "Avvisad av {teammateDeciderName}"
 
 #. js-lingui-id: bFZR4R
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
@@ -27885,7 +27885,7 @@ msgstr "Välj alla rader"
 #. js-lingui-id: a6+167
 #: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerAppEventForm.tsx
 msgid "Select an event"
-msgstr ""
+msgstr "Välj en händelse"
 
 #. js-lingui-id: hVPa4O
 #: src/modules/object-core/agents/components/CoreAgentRecordTriggerForm.tsx
@@ -29566,7 +29566,7 @@ msgstr "Startades automatiskt"
 #. js-lingui-id: HkgQrr
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
 msgid "Started by the {eventName} app event"
-msgstr ""
+msgstr "Startad av apphändelsen {eventName}"
 
 #. js-lingui-id: BWWnfa
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
@@ -31312,7 +31312,7 @@ msgstr "Den här agenten startar normalt på ”{label}” för {details}, med d
 #. js-lingui-id: fDXcFD
 #: src/modules/object-core/agents/utils/getCoreAgentTestHint.ts
 msgid "This agent normally starts when its app emits an event, with that event. Describe one to see how it handles it."
-msgstr ""
+msgstr "Den här agenten startar normalt när dess app skickar ut en händelse, och då med den händelsen. Beskriv en sådan för att se hur den hanterar den."
 
 #. js-lingui-id: PGt3yj
 #: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx

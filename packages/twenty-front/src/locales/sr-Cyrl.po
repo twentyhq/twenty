@@ -4058,7 +4058,7 @@ msgstr "Дошло је до грешке."
 #. js-lingui-id: fK2RVN
 #: src/modules/object-core/agents/hooks/useGetCoreAgentTriggerDescription.ts
 msgid "An event emitted by this agent's app"
-msgstr ""
+msgstr "Догађај који емитује апликација овог агента"
 
 #. js-lingui-id: CKXJCD
 #: src/modules/object-record/record-index/export/utils/getRecordExportFields.ts
@@ -4310,7 +4310,7 @@ msgstr "Апликација успешно обрисана"
 #. js-lingui-id: 1mPfpo
 #: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 msgid "App event"
-msgstr ""
+msgstr "Догађај апликације"
 
 #. js-lingui-id: Oh+wHS
 #: src/modules/log-console/constants/LogConsoleSources.tsx
@@ -4501,7 +4501,7 @@ msgstr "Потврђен одобрен приступни домен"
 #. js-lingui-id: f6cHac
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 msgid "Approved by {teammateDeciderName}"
-msgstr ""
+msgstr "Одобрио/ла је {teammateDeciderName}"
 
 #. js-lingui-id: 9tggYj
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
@@ -9828,7 +9828,7 @@ msgstr "Контролна табла је успешно дуплирана"
 #. js-lingui-id: OFfvOb
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Dashboard filters"
-msgstr ""
+msgstr "Филтери контролне табле"
 
 #. js-lingui-id: xLSe09
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
@@ -10767,7 +10767,7 @@ msgstr "Опишите {objectLabel} и шта се на њему промени
 #. js-lingui-id: KiVyCa
 #: src/modules/object-core/agents/utils/getCoreAgentTestHint.ts
 msgid "Describe the event and its properties"
-msgstr ""
+msgstr "Опишите догађај и његова својства"
 
 #. js-lingui-id: 3QTkmB
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentGenerateStepPromptTab.tsx
@@ -14209,7 +14209,7 @@ msgstr "Није успело отпремање слике"
 #. js-lingui-id: DdVD/P
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 msgid "Failed, approved by {teammateDeciderName}"
-msgstr ""
+msgstr "Неуспешно, одобрио/одобрила {teammateDeciderName}"
 
 #. js-lingui-id: D98pOW
 #: src/modules/object-core/workflows/components/CoreWorkflowOverviewTab.tsx
@@ -18204,7 +18204,7 @@ msgstr "Дозволите да {host} користи ваш микрофон и
 #. js-lingui-id: fq9KTG
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it."
-msgstr ""
+msgstr "Омогућите контролним таблама филтере које приказиваоци могу да мењају. Сваки филтер се примењује на виџете који га користе."
 
 #. js-lingui-id: aTNzjg
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
@@ -22126,7 +22126,7 @@ msgstr "Није покренуто: запис је измењен"
 #. js-lingui-id: zKAk2O
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 msgid "Not run: the record changed after {teammateDeciderName} approved"
-msgstr ""
+msgstr "Није покренуто: запис је измењен након што је {teammateDeciderName} одобрио/одобрила"
 
 #. js-lingui-id: MTqQMG
 #: src/modules/settings/emailing-domains/utils/getVerificationRecordGroupStatusDisplay.ts
@@ -22458,7 +22458,7 @@ msgstr "Објекти, поља и индекси који обликују в�
 #. js-lingui-id: tSPnfm
 #: src/modules/workflow/workflow-variables/constants/WorkflowPersistedOutputSchemaLabels.ts
 msgid "Occurred at"
-msgstr ""
+msgstr "Десило се у"
 
 #. js-lingui-id: BwJKBw
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
@@ -25488,7 +25488,7 @@ msgstr "Одбијено"
 #. js-lingui-id: z87rMT
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 msgid "Rejected by {teammateDeciderName}"
-msgstr ""
+msgstr "Одбио/одбила {teammateDeciderName}"
 
 #. js-lingui-id: bFZR4R
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
@@ -27881,7 +27881,7 @@ msgstr "Изаберите све редове"
 #. js-lingui-id: a6+167
 #: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerAppEventForm.tsx
 msgid "Select an event"
-msgstr ""
+msgstr "Изаберите догађај"
 
 #. js-lingui-id: hVPa4O
 #: src/modules/object-core/agents/components/CoreAgentRecordTriggerForm.tsx
@@ -29562,7 +29562,7 @@ msgstr "Аутоматски покренуто"
 #. js-lingui-id: HkgQrr
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
 msgid "Started by the {eventName} app event"
-msgstr ""
+msgstr "Покренуто догађајем апликације {eventName}"
 
 #. js-lingui-id: BWWnfa
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
@@ -31304,7 +31304,7 @@ msgstr "Овај агент се обично покреће на „{label}“ 
 #. js-lingui-id: fDXcFD
 #: src/modules/object-core/agents/utils/getCoreAgentTestHint.ts
 msgid "This agent normally starts when its app emits an event, with that event. Describe one to see how it handles it."
-msgstr ""
+msgstr "Овај агент се обично покреће када његова апликација емитује догађај, тим догађајем. Опишите један да бисте видели како га обрађује."
 
 #. js-lingui-id: PGt3yj
 #: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx

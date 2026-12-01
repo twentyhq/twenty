@@ -1087,7 +1087,7 @@ msgstr "L'agent \"{label}\" est archivé."
 #. js-lingui-id: 53k9lg
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
 msgid "Agent app event trigger eventUniversalIdentifier must be a UUID"
-msgstr ""
+msgstr "L’eventUniversalIdentifier du déclencheur d’événement de l’application Agent doit être un UUID"
 
 #. js-lingui-id: xPBilO
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -3292,7 +3292,7 @@ msgstr "Choisissez une personne ou un rôle avec qui partager."
 #. js-lingui-id: Jofmpw
 #: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
 msgid "Choose the app event that starts the workflow"
-msgstr ""
+msgstr "Choisissez l’événement de l’application qui démarre le workflow"
 
 #. js-lingui-id: 8+4T+u
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -4502,19 +4502,19 @@ msgstr "Désactiver"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Deactivate Active Version"
-msgstr ""
+msgstr "Désactiver la version active"
 
 #. js-lingui-id: /3lRlI
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Deactivate Active Version"
-msgstr ""
+msgstr "Désactiver la version active"
 
 #. js-lingui-id: 1Elnw6
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Deactivate Version"
-msgstr ""
+msgstr "Désactiver la version"
 
 #. js-lingui-id: 3jX0AP
 #: src/engine/metadata-modules/view-field-group/constants/standard-view-field-group-names.ts
@@ -7605,7 +7605,7 @@ msgstr "Formule invalide : {errorMessage}"
 #. js-lingui-id: zd7E0B
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Invalid formula: it could not be compiled together with the formulas it reads"
-msgstr ""
+msgstr "Formule non valide : elle n’a pas pu être compilée avec les formules qu’elle lit"
 
 #. js-lingui-id: uJjrgd
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
