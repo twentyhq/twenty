@@ -18,8 +18,8 @@ const copyOverrideEntry = (
 };
 
 export const copyCommandMenuItemAvailabilityToNativePageKeyOverride = (
-  overrides: unknown,
-): unknown => {
+  overrides: Record<string, unknown> | null,
+): Record<string, unknown> | null => {
   if (!isPlainObject(overrides)) {
     return overrides;
   }
@@ -32,31 +32,6 @@ export const copyCommandMenuItemAvailabilityToNativePageKeyOverride = (
     Object.entries(overrides).map(([author, entry]) => [
       author,
       isPlainObject(entry) ? copyOverrideEntry(entry) : entry,
-    ]),
-  );
-};
-
-export const removeCommandMenuItemNativePageKeyOverride = (
-  overrides: unknown,
-): unknown => {
-  if (!isPlainObject(overrides)) {
-    return overrides;
-  }
-
-  const removeFromEntry = (entry: Record<string, unknown>) => {
-    const { [NATIVE_PAGE_KEY_KEY]: _nativePageKey, ...rest } = entry;
-
-    return rest;
-  };
-
-  if (CORE_OBJECT_NAME_KEY in overrides || NATIVE_PAGE_KEY_KEY in overrides) {
-    return removeFromEntry(overrides);
-  }
-
-  return Object.fromEntries(
-    Object.entries(overrides).map(([author, entry]) => [
-      author,
-      isPlainObject(entry) ? removeFromEntry(entry) : entry,
     ]),
   );
 };
