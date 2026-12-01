@@ -20,7 +20,7 @@ import {
   type LogicFunctionExecuteResult,
   type LogicFunctionTranspileParams,
   type LogicFunctionTranspileResult,
-  type LogicFunctionPrepareParams,
+  type LogicFunctionEnsureExecutorUpToDateParams,
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/interfaces/logic-function-driver.interface';
 import {
   type BrowserTranspileParams,
@@ -215,10 +215,10 @@ export class LocalDriver implements LogicFunctionDriver {
 
   async warmUp(): Promise<void> {}
 
-  async prepare({
+  async ensureExecutorUpToDate({
     flatLogicFunction,
     flatApplication,
-  }: LogicFunctionPrepareParams): Promise<void> {
+  }: LogicFunctionEnsureExecutorUpToDateParams): Promise<void> {
     if (
       flatLogicFunction.executionMode !== LogicFunctionExecutionMode.PREBUILT
     ) {
@@ -252,7 +252,7 @@ export class LocalDriver implements LogicFunctionDriver {
       );
     }
 
-    await this.prepare({ flatLogicFunction, flatApplication });
+    await this.ensureExecutorUpToDate({ flatLogicFunction, flatApplication });
 
     await this.layerManager.ensureDepsLayer(flatApplication);
     await this.layerManager.ensureSdkLayer(flatApplication);

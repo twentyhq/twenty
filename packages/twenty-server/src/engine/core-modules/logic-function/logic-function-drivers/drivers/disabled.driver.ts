@@ -45,7 +45,7 @@ export class DisabledDriver implements LogicFunctionDriver {
     );
   }
 
-  async prepare(): Promise<void> {}
+  async ensureExecutorUpToDate(): Promise<void> {}
 
   async warmUp(): Promise<void> {}
 

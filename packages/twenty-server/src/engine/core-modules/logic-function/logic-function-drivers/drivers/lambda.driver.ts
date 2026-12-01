@@ -32,7 +32,7 @@ import {
   type LogicFunctionExecuteResult,
   type LogicFunctionTranspileParams,
   type LogicFunctionTranspileResult,
-  type LogicFunctionPrepareParams,
+  type LogicFunctionEnsureExecutorUpToDateParams,
   type LogicFunctionWarmUpParams,
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/interfaces/logic-function-driver.interface';
 import {
@@ -141,10 +141,10 @@ export class LambdaDriver implements LogicFunctionDriver {
     });
   }
 
-  async prepare({
+  async ensureExecutorUpToDate({
     flatLogicFunction,
     flatApplication,
-  }: LogicFunctionPrepareParams): Promise<void> {
+  }: LogicFunctionEnsureExecutorUpToDateParams): Promise<void> {
     await this.executorManager.buildExecutor({
       flatLogicFunction,
       flatApplication,
@@ -221,7 +221,7 @@ export class LambdaDriver implements LogicFunctionDriver {
     try {
       const buildStart = Date.now();
 
-      await this.prepare({ flatLogicFunction, flatApplication });
+      await this.ensureExecutorUpToDate({ flatLogicFunction, flatApplication });
       buildExecutorMs = Date.now() - buildStart;
 
       currentPhase = LambdaExecutionPhase.FETCH_CODE;

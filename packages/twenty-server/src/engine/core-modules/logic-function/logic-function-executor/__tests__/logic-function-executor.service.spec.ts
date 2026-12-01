@@ -134,13 +134,11 @@ describe('LogicFunctionExecutorService.executeBuiltCode', () => {
 describe('LogicFunctionExecutorService.warmUp', () => {
   const createWarmUpExecutorService = async ({
     isApplicationStopped = false,
-    isApplicationStoppedAfterPreparation = isApplicationStopped,
-    driverPrepare = jest.fn().mockResolvedValue(undefined),
+    driverEnsureExecutorUpToDate = jest.fn().mockResolvedValue(undefined),
     driverWarmUp = jest.fn().mockResolvedValue(undefined),
   }: {
     isApplicationStopped?: boolean;
-    isApplicationStoppedAfterPreparation?: boolean;
-    driverPrepare?: jest.Mock;
+    driverEnsureExecutorUpToDate?: jest.Mock;
     driverWarmUp?: jest.Mock;
   } = {}) => {
     const flatLogicFunction = {
@@ -156,7 +154,7 @@ describe('LogicFunctionExecutorService.warmUp', () => {
           provide: LogicFunctionDriverFactory,
           useValue: {
             getCurrentDriver: () => ({
-              prepare: driverPrepare,
+              ensureExecutorUpToDate: driverEnsureExecutorUpToDate,
               warmUp: driverWarmUp,
             }),
           },
@@ -166,8 +164,7 @@ describe('LogicFunctionExecutorService.warmUp', () => {
           useValue: {
             isApplicationStopped: jest
               .fn()
-              .mockResolvedValueOnce(isApplicationStopped)
-              .mockResolvedValue(isApplicationStoppedAfterPreparation),
+              .mockResolvedValue(isApplicationStopped),
           },
         },
         {
@@ -263,16 +260,16 @@ describe('LogicFunctionExecutorService.warmUp', () => {
         LogicFunctionExecutorService,
       ),
       flatLogicFunction,
-      driverPrepare,
+      driverEnsureExecutorUpToDate,
       driverWarmUp,
     };
   };
 
-  it('prepares the function, then warms it up with the variables a real execution would get', async () => {
+  it('brings the executor up to date, then warms it up with the variables a real execution would get', async () => {
     const {
       logicFunctionExecutorService,
       flatLogicFunction,
-      driverPrepare,
+      driverEnsureExecutorUpToDate,
       driverWarmUp,
     } = await createWarmUpExecutorService();
 
@@ -281,7 +278,7 @@ describe('LogicFunctionExecutorService.warmUp', () => {
       logicFunctionId: 'logic-function-id',
     });
 
-    expect(driverPrepare).toHaveBeenCalledWith({
+    expect(driverEnsureExecutorUpToDate).toHaveBeenCalledWith({
       flatLogicFunction,
       flatApplication: FLAT_APPLICATION,
     });
@@ -309,38 +306,28 @@ describe('LogicFunctionExecutorService.warmUp', () => {
     expect(env).not.toHaveProperty('PROVIDER_CLIENT_SECRET');
   });
 
-  it('does not prepare or warm up a function of a stopped application', async () => {
-    const { logicFunctionExecutorService, driverPrepare, driverWarmUp } =
-      await createWarmUpExecutorService({ isApplicationStopped: true });
+  it('brings the executor up to date but does not warm up a function of a stopped application', async () => {
+    const {
+      logicFunctionExecutorService,
+      driverEnsureExecutorUpToDate,
+      driverWarmUp,
+    } = await createWarmUpExecutorService({ isApplicationStopped: true });
 
     await logicFunctionExecutorService.warmUp({
       workspaceId: 'workspace-id',
       logicFunctionId: 'logic-function-id',
     });
 
-    expect(driverPrepare).not.toHaveBeenCalled();
+    expect(driverEnsureExecutorUpToDate).toHaveBeenCalled();
     expect(driverWarmUp).not.toHaveBeenCalled();
   });
 
-  it('does not warm up a function whose application was stopped while it was prepared', async () => {
-    const { logicFunctionExecutorService, driverPrepare, driverWarmUp } =
-      await createWarmUpExecutorService({
-        isApplicationStoppedAfterPreparation: true,
-      });
-
-    await logicFunctionExecutorService.warmUp({
-      workspaceId: 'workspace-id',
-      logicFunctionId: 'logic-function-id',
-    });
-
-    expect(driverPrepare).toHaveBeenCalled();
-    expect(driverWarmUp).not.toHaveBeenCalled();
-  });
-
-  it('rethrows a failed preparation so the warm-up job retries it', async () => {
+  it('rethrows a failed executor update so the warm-up job retries it', async () => {
     const { logicFunctionExecutorService, driverWarmUp } =
       await createWarmUpExecutorService({
-        driverPrepare: jest.fn().mockRejectedValue(new Error('Lambda down')),
+        driverEnsureExecutorUpToDate: jest
+          .fn()
+          .mockRejectedValue(new Error('Lambda down')),
       });
 
     await expect(

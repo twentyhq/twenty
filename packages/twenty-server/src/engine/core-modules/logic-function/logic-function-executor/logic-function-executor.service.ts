@@ -25,7 +25,7 @@ import {
   type LogicFunctionExecuteResult,
   type LogicFunctionTranspileParams,
   type LogicFunctionTranspileResult,
-  type LogicFunctionPrepareParams,
+  type LogicFunctionEnsureExecutorUpToDateParams,
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/interfaces/logic-function-driver.interface';
 
 import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
@@ -214,7 +214,7 @@ export class LogicFunctionExecutorService {
     });
   }
 
-  // Preparation failures reach the warm-up job so it retries them, throttled installs included.
+  // Executor update failures reach the warm-up job so it retries them, throttled installs included.
   async warmUp({
     workspaceId,
     logicFunctionId,
@@ -234,9 +234,9 @@ export class LogicFunctionExecutorService {
     const { flatLogicFunction, flatApplication, env } = warmUpParams;
     const driver = this.logicFunctionDriverFactory.getCurrentDriver();
 
-    await driver.prepare({ flatLogicFunction, flatApplication });
+    await driver.ensureExecutorUpToDate({ flatLogicFunction, flatApplication });
 
-    // Preparing can take minutes, and a stopped app must not run its bundle's top-level code.
+    // Checked right before the invoke: ensuring the executor can take minutes.
     if (
       await this.applicationStopService.isApplicationStopped(
         flatApplication.universalIdentifier,
@@ -255,7 +255,10 @@ export class LogicFunctionExecutorService {
     workspaceId: string;
     logicFunctionId: string;
   }): Promise<
-    (LogicFunctionPrepareParams & { env: Record<string, string> }) | null
+    | (LogicFunctionEnsureExecutorUpToDateParams & {
+        env: Record<string, string>;
+      })
+    | null
   > {
     try {
       const {
@@ -263,8 +266,6 @@ export class LogicFunctionExecutorService {
         flatLogicFunction,
         flatApplicationVariableMaps,
       } = await this.getFlatEntitiesOrThrow({ workspaceId, logicFunctionId });
-
-      await this.assertApplicationNotStopped(flatApplication);
 
       // The bundle's module scope may read process.env, and real executions reuse the warmed module.
       const envVariables = await this.getExecutionEnvVariables({
