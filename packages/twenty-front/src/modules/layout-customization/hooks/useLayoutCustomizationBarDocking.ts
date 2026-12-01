@@ -1,8 +1,9 @@
 import { animate, useMotionValue, useReducedMotion } from 'framer-motion';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { LAYOUT_CUSTOMIZATION_BAR_CORNER_SNAP_DISTANCE } from '@/layout-customization/constants/LayoutCustomizationBarCornerSnapDistance';
 import { type LayoutCustomizationBarEdge } from '@/layout-customization/types/LayoutCustomizationBarEdge';
+import { getLayoutCustomizationBarDockedOffset } from '@/layout-customization/utils/getLayoutCustomizationBarDockedOffset';
 import { getLayoutCustomizationBarSnappedOffset } from '@/layout-customization/utils/getLayoutCustomizationBarSnappedOffset';
 
 const HOME_EDGES: LayoutCustomizationBarEdge[] = ['top', 'left'];
@@ -26,6 +27,24 @@ export const useLayoutCustomizationBarDocking = ({
   const [dockedEdges, setDockedEdges] =
     useState<LayoutCustomizationBarEdge[]>(HOME_EDGES);
   const [isMoving, setIsMoving] = useState(false);
+
+  useEffect(() => {
+    if (isMoving || dockedEdges.length === 0) {
+      return;
+    }
+
+    const docked = getLayoutCustomizationBarDockedOffset({
+      offset: { x: offsetX.get(), y: offsetY.get() },
+      maxOffset: {
+        x: viewportSize.width - gutter * 2 - barSize.width,
+        y: viewportSize.height - gutter * 2 - barSize.height,
+      },
+      edges: dockedEdges,
+    });
+
+    offsetX.set(docked.x);
+    offsetY.set(docked.y);
+  }, [barSize, viewportSize, gutter, dockedEdges, isMoving, offsetX, offsetY]);
 
   const startMoving = () => {
     setIsMoving(true);

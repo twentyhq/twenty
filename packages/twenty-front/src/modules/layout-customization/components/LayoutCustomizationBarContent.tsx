@@ -1,6 +1,11 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { motion, useDragControls, usePresence } from 'framer-motion';
+import {
+  MotionConfig,
+  motion,
+  useDragControls,
+  usePresence,
+} from 'framer-motion';
 import { useAtomValue } from 'jotai';
 import {
   type AnimationEvent,
@@ -30,6 +35,7 @@ import { RootStackingContextZIndices } from '@/ui/layout/constants/RootStackingC
 import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
 import { NodeDimensionEffect } from '@/ui/utilities/dimensions/components/NodeDimensionEffect';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { removeInterfaceZoomFromPagePoint } from '@/layout-customization/utils/removeInterfaceZoomFromPagePoint';
 import { PageLayoutType } from '~/generated-metadata/graphql';
 
 const StyledPresence = styled.div`
@@ -244,60 +250,62 @@ export const LayoutCustomizationBarContent = ({
           isLiquid={isMoving}
         />
       )}
-      <StyledBar
-        ref={barRef}
-        data-globally-prevent-click-outside="true"
-        drag
-        dragControls={dragControls}
-        dragListener={false}
-        dragMomentum={false}
-        dragElastic={0}
-        dragConstraints={presenceRef}
-        onDragStart={startMoving}
-        onDragEnd={dockToClosestEdge}
-        style={{ x: offsetX, y: offsetY }}
-      >
-        <Tooltip
-          content={t`Drag to move`}
-          description={t`Double-click to put it back in the corner`}
-          delay={TooltipDelay.mediumDelay}
+      <MotionConfig transformPagePoint={removeInterfaceZoomFromPagePoint}>
+        <StyledBar
+          ref={barRef}
+          data-globally-prevent-click-outside="true"
+          drag
+          dragControls={dragControls}
+          dragListener={false}
+          dragMomentum={false}
+          dragElastic={0}
+          dragConstraints={presenceRef}
+          onDragStart={startMoving}
+          onDragEnd={dockToClosestEdge}
+          style={{ x: offsetX, y: offsetY }}
         >
-          <StyledDragHandle
-            aria-label={t`Move layout customization bar`}
-            onPointerDown={handleDragHandlePointerDown}
-            onDoubleClick={returnHome}
+          <Tooltip
+            content={t`Drag to move`}
+            description={t`Double-click to put it back in the corner`}
+            delay={TooltipDelay.mediumDelay}
           >
-            <IconGripVertical size={theme.icon.size.md} />
-          </StyledDragHandle>
-        </Tooltip>
-        <StyledTitle>
-          <IconPaint size={theme.icon.size.md} />
-          <StyledTitleText>{title}</StyledTitleText>
-        </StyledTitle>
-        <StyledActions>
-          {isDefined(recordPageLayoutObject) && (
-            <>
-              <LayoutCustomizationBarMenuDropdown />
-              <StyledSeparator />
-            </>
-          )}
-          <SaveAndCancelButtons
-            onSave={save}
-            onCancel={cancel}
-            isSaveDisabled={!isDirty || isSaving}
-            isCancelDisabled={isSaving}
-            isLoading={isSaving}
-            color="inherit"
-            saveIcon={IconCheck}
-          />
-        </StyledActions>
-        {isDefined(recordPageLayoutObject) &&
-          isDefined(currentPageLayoutId) && (
-            <LayoutCustomizationBarResetConfirmationModal
-              pageLayoutId={currentPageLayoutId}
+            <StyledDragHandle
+              aria-label={t`Move layout customization bar`}
+              onPointerDown={handleDragHandlePointerDown}
+              onDoubleClick={returnHome}
+            >
+              <IconGripVertical size={theme.icon.size.md} />
+            </StyledDragHandle>
+          </Tooltip>
+          <StyledTitle>
+            <IconPaint size={theme.icon.size.md} />
+            <StyledTitleText>{title}</StyledTitleText>
+          </StyledTitle>
+          <StyledActions>
+            {isDefined(recordPageLayoutObject) && (
+              <>
+                <LayoutCustomizationBarMenuDropdown />
+                <StyledSeparator />
+              </>
+            )}
+            <SaveAndCancelButtons
+              onSave={save}
+              onCancel={cancel}
+              isSaveDisabled={!isDirty || isSaving}
+              isCancelDisabled={isSaving}
+              isLoading={isSaving}
+              color="inherit"
+              saveIcon={IconCheck}
             />
-          )}
-      </StyledBar>
+          </StyledActions>
+          {isDefined(recordPageLayoutObject) &&
+            isDefined(currentPageLayoutId) && (
+              <LayoutCustomizationBarResetConfirmationModal
+                pageLayoutId={currentPageLayoutId}
+              />
+            )}
+        </StyledBar>
+      </MotionConfig>
       <NodeDimensionEffect
         elementRef={barRef}
         onDimensionChange={handleBarResize}
