@@ -2,11 +2,8 @@ import { useForcedRerendering } from '@base-ui/utils/useForcedRerendering';
 import { useEffect } from 'react';
 
 import { type AssistantAvatarShape } from '../types/AssistantAvatarShape';
+import { loadAssistantAvatarPoseUrl } from './loadAssistantAvatarPoseUrl';
 
-const loaders = import.meta.glob<string>('./assets/pose-*.webp', {
-  import: 'default',
-  query: '?url',
-});
 const loaded = new Map<string, string>();
 const pending = new Map<string, Promise<void>>();
 
@@ -15,11 +12,10 @@ const loadPose = async (path: string) => {
   const existing = pending.get(path);
   if (existing) return existing;
 
-  const load = loaders[path];
-  if (!load) throw new Error(`Missing avatar pose sheet at ${path}`);
-
-  const promise = load()
+  const promise = loadAssistantAvatarPoseUrl(path)
     .then(async (url) => {
+      if (!url) throw new Error(`Missing avatar pose sheet at ${path}`);
+
       const image = new Image();
       image.src = url;
       await image.decode();
