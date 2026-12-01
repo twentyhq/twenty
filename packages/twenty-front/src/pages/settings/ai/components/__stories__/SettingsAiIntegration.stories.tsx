@@ -210,7 +210,7 @@ export const AssistantProfileSaveAndRetry: Story = {
     await userEvent.click(canvas.getByRole('link', { name: 'Overview' }));
     const customize = await canvas.findByRole('button', { name: 'Customize' });
 
-    expect(customize).toBeDisabled();
+    expect(customize).toBeEnabled();
     fixture.resumeSave();
     await waitFor(() =>
       expect(canvas.getByRole('radio', { name: 'Scout' })).toBeChecked(),
@@ -223,7 +223,11 @@ export const AssistantProfileSaveAndRetry: Story = {
       },
     });
 
-    await waitFor(() => expect(customize).not.toBeDisabled());
+    await waitFor(() =>
+      expect(
+        canvas.getByRole('radiogroup', { name: 'Assistant avatar' }),
+      ).toHaveAttribute('aria-busy', 'false'),
+    );
     await userEvent.click(customize);
     await userEvent.clear(
       await body.findByRole('textbox', { name: 'Assistant name' }),
@@ -232,7 +236,11 @@ export const AssistantProfileSaveAndRetry: Story = {
     await waitFor(() =>
       expect(customize).toHaveAttribute('aria-pressed', 'true'),
     );
-    await waitFor(() => expect(customize).not.toBeDisabled());
+    await waitFor(() =>
+      expect(
+        canvas.getByRole('radiogroup', { name: 'Assistant avatar' }),
+      ).toHaveAttribute('aria-busy', 'false'),
+    );
     expect(fixture.saveAssistantProfile).toHaveBeenLastCalledWith({
       aiChatAssistantProfile: { displayName: 'Nimbus' },
     });

@@ -31,7 +31,6 @@ export const SettingsAiAssistantSection = ({
     value,
     presets: SETTINGS_AI_ASSISTANT_PRESETS,
   });
-  const isDisabled = disabled || isSaving;
 
   return (
     <Section.Root aria-busy={isSaving}>
@@ -45,7 +44,8 @@ export const SettingsAiAssistantSection = ({
         aria-busy={isSaving}
         aria-describedby={hasError ? errorId : undefined}
         value={selectedPreset?.displayName ?? null}
-        disabled={isDisabled}
+        disabled={disabled}
+        readOnly={isSaving}
         onValueChange={(displayName) => {
           const preset = SETTINGS_AI_ASSISTANT_PRESETS.find(
             (profile) => profile.displayName === displayName,
@@ -71,9 +71,9 @@ export const SettingsAiAssistantSection = ({
           >
             <SettingsAiAssistantChoiceContent
               isPreviewingIdle={
-                !isDisabled && hoveredPreset === preset.displayName
+                !disabled && hoveredPreset === preset.displayName
               }
-              followsPointer={!isDisabled && selectedPreset === preset}
+              followsPointer={!disabled && selectedPreset === preset}
               value={preset}
               title={preset.displayName}
               description={t`${t(AI_CHAT_ASSISTANT_AVATAR_SHAPE_LABELS[preset.avatarShape])} · ${t(AI_CHAT_ASSISTANT_AVATAR_COLOR_LABELS[preset.avatarColor])}`}
@@ -83,7 +83,8 @@ export const SettingsAiAssistantSection = ({
         <SettingsAiAssistantCustomize
           value={value}
           onChange={onChange}
-          disabled={isDisabled}
+          disabled={disabled}
+          isSaving={isSaving}
           isCustom={!isDefined(selectedPreset)}
           describedBy={hasError ? errorId : undefined}
         />

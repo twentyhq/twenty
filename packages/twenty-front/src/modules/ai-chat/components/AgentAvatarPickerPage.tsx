@@ -73,9 +73,13 @@ export const AgentAvatarPickerPage = ({
             key={option.key}
             data-agent-preview-id={option.key}
             selected={value[attribute] === option.key}
-            disabled={disabled}
+            aria-disabled={disabled || undefined}
             closeOnSelect={false}
-            onSelect={() => onChange(option.patch)}
+            onSelect={() => {
+              if (!disabled && value[attribute] !== option.key) {
+                onChange(option.patch);
+              }
+            }}
             startIcon={
               <AgentAvatarPickerOptionPreview
                 value={option.profile}

@@ -10,6 +10,7 @@ type SettingsAiAssistantCustomizeProps = {
   value: AiChatAssistantProfile;
   onChange: (value: Partial<AiChatAssistantProfile>) => void;
   disabled: boolean;
+  isSaving: boolean;
   isCustom: boolean;
   describedBy?: string;
 };
@@ -18,6 +19,7 @@ export const SettingsAiAssistantCustomize = ({
   value,
   onChange,
   disabled,
+  isSaving,
   isCustom,
   describedBy,
 }: SettingsAiAssistantCustomizeProps) => {
@@ -62,7 +64,7 @@ export const SettingsAiAssistantCustomize = ({
         <SettingsAiAssistantCustomizeMenu
           value={value}
           onChange={onChange}
-          disabled={disabled}
+          disabled={disabled || isSaving}
         />
       </Dropdown.Content>
     </Dropdown.Root>

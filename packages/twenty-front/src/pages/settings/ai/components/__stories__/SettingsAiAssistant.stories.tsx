@@ -238,7 +238,10 @@ export const Saving: Story = {
     expect(
       canvas.getByRole('radiogroup', { name: 'Assistant avatar' }),
     ).toHaveAttribute('aria-busy', 'true');
-    expect(canvas.getByRole('button', { name: 'Customize' })).toBeDisabled();
+    expect(canvas.getByRole('button', { name: 'Customize' })).toBeEnabled();
+    const scout = canvas.getByRole('radio', { name: 'Scout' });
+    expect(scout).not.toHaveAttribute('aria-disabled', 'true');
+    await userEvent.click(scout);
     expect(args.onChange).not.toHaveBeenCalled();
   },
 };
@@ -281,7 +284,7 @@ export const SavingWhileOpen: Story = {
     expect(
       body.getByRole('textbox', { name: 'Assistant name' }),
     ).toBeDisabled();
-    expect(customize).toBeDisabled();
+    expect(customize).toBeEnabled();
 
     await userEvent.keyboard('{Escape}');
     await waitFor(() =>
@@ -315,9 +318,10 @@ export const SavingNameKeepsNavigationClick: Story = {
 
     expect(args.onChange).toHaveBeenCalledOnce();
     expect(args.onChange).toHaveBeenCalledWith({ displayName: 'Adax' });
-    expect(
-      await body.findByRole('menuitemradio', { name: 'Cloud' }),
-    ).toBeDisabled();
+    const cloud = await body.findByRole('menuitemradio', { name: 'Cloud' });
+    expect(cloud).toHaveAttribute('aria-disabled', 'true');
+    await userEvent.click(cloud);
+    expect(args.onChange).toHaveBeenCalledOnce();
   },
 };
 
