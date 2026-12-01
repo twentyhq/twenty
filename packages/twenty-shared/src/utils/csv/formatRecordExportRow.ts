@@ -79,6 +79,33 @@ const readSubFieldValue = ({
   return isPlainObject(value) ? value[subFieldName] : undefined;
 };
 
+const keepSelectedKeys = ({
+  value,
+  selectedKeys,
+}: {
+  value: unknown;
+  selectedKeys?: string[];
+}): unknown => {
+  if (!isDefined(selectedKeys)) {
+    return value;
+  }
+
+  const pickSelectedKeys = (item: unknown) =>
+    isPlainObject(item)
+      ? Object.fromEntries(
+          selectedKeys
+            .filter((selectedKey) =>
+              Object.prototype.hasOwnProperty.call(item, selectedKey),
+            )
+            .map((selectedKey) => [selectedKey, item[selectedKey]]),
+        )
+      : item;
+
+  return Array.isArray(value)
+    ? value.map(pickSelectedKeys)
+    : pickSelectedKeys(value);
+};
+
 const readFieldValue = ({
   column,
   record,
@@ -88,9 +115,12 @@ const readFieldValue = ({
 }): unknown =>
   normalizeValue({
     column,
-    value: readSubFieldValue({
-      value: isPlainObject(record) ? record[column.fieldName] : undefined,
-      subFieldName: column.subFieldName,
+    value: keepSelectedKeys({
+      value: readSubFieldValue({
+        value: isPlainObject(record) ? record[column.fieldName] : undefined,
+        subFieldName: column.subFieldName,
+      }),
+      selectedKeys: column.selectedKeys,
     }),
   });
 

@@ -146,6 +146,9 @@ const findSelectedFieldOrThrow = ({
   return selectedField;
 };
 
+const withoutTypename = (selections: RecordExportSelection[]) =>
+  selections.filter((selection) => !isTypenameSelection(selection));
+
 const toScalarExportFieldOrThrow = ({
   selection,
   selectedField,
@@ -167,12 +170,21 @@ const toScalarExportFieldOrThrow = ({
     };
   }
 
-  const subFieldNames = selection.selections
-    .filter((subSelection) => !isTypenameSelection(subSelection))
-    .map(({ fieldName }) => fieldName);
-  const knownSubFieldNames = new Set(
-    Object.keys(FIELD_SUB_FIELD_LABELS[selectedField.type] ?? {}),
-  );
+  const subSelections = withoutTypename(selection.selections);
+  const subFieldNames = subSelections.map(({ fieldName }) => fieldName);
+  const subFieldLabels = FIELD_SUB_FIELD_LABELS[selectedField.type];
+
+  // Files are objects the CSV keeps in one cell, with only the keys the query selects
+  if (selectedField.type === FieldMetadataType.FILES) {
+    return {
+      name: selectedField.name,
+      label: selectedField.label,
+      type: selectedField.type,
+      ...(subFieldNames.length > 0 && { selectedKeys: subFieldNames }),
+    };
+  }
+
+  const knownSubFieldNames = new Set(Object.keys(subFieldLabels ?? {}));
   const unknownSubFieldName = subFieldNames.find(
     (subFieldName) => !knownSubFieldNames.has(subFieldName),
   );
@@ -186,17 +198,27 @@ const toScalarExportFieldOrThrow = ({
     );
   }
 
+  const subFieldSelectedKeys = Object.fromEntries(
+    subSelections.flatMap(({ fieldName, selections }) => {
+      const selectedKeys = withoutTypename(selections).map(
+        (keySelection) => keySelection.fieldName,
+      );
+
+      return selectedKeys.length > 0 ? [[fieldName, selectedKeys]] : [];
+    }),
+  );
+
   return {
     name: selectedField.name,
     label: selectedField.label,
     type: selectedField.type,
     subFieldLabels: selectedField.subFieldLabels,
     ...(subFieldNames.length > 0 && { subFieldNames }),
+    ...(Object.keys(subFieldSelectedKeys).length > 0 && {
+      subFieldSelectedKeys,
+    }),
   };
 };
-
-const withoutTypename = (selections: RecordExportSelection[]) =>
-  selections.filter((selection) => !isTypenameSelection(selection));
 
 // A related record exports its own fields only, as one column per field
 const buildRelatedRecordExportFieldsOrThrow = ({
