@@ -70,32 +70,22 @@ describe('buildCallRecordingRecapMessages', () => {
     ).toEqual([expect.objectContaining({ toolName: 'ask_question' })]);
   });
 
-  it('offers only the kinds of follow-up the member left on', () => {
-    expect(
-      buildRecap({
-        summaryMarkdown:
-          '## Gist\nGood call.\n\n## Action Items\n- Send the pricing',
-        followUpProposals: [],
-        isFollowUpToolEnabled: (toolName) => toolName !== 'create_one_task',
-      })?.toolCalls,
-    ).toEqual([
-      expect.objectContaining({
-        input: expect.objectContaining({
-          options: [{ label: 'Draft a follow-up email' }],
-        }),
-      }),
-    ]);
-  });
+  it.each([
+    [
+      'only one kind of follow-up is left on',
+      (toolName: string) => toolName !== 'create_one_task',
+    ],
+    ['every kind of follow-up is off', () => false],
+  ])('asks nothing when %s', (_, isFollowUpToolEnabled) => {
+    const recap = buildRecap({
+      summaryMarkdown:
+        '## Gist\nGood call.\n\n## Action Items\n- Send the pricing',
+      followUpProposals: [],
+      isFollowUpToolEnabled,
+    });
 
-  it('asks nothing when the member turned every kind of follow-up off', () => {
-    expect(
-      buildRecap({
-        summaryMarkdown:
-          '## Gist\nGood call.\n\n## Action Items\n- Send the pricing',
-        followUpProposals: [],
-        isFollowUpToolEnabled: () => false,
-      }),
-    ).toEqual(expect.not.objectContaining({ toolCalls: expect.anything() }));
+    expect(recap?.text).toContain('Send the pricing');
+    expect(recap?.toolCalls).toBeUndefined();
   });
 
   it('sends the actions alone when the summary has no gist and no action items', () => {

@@ -29,18 +29,21 @@ const buildFollowUpQuestions = (
     isFollowUpToolEnabled(toolName),
   ).map(({ label }) => ({ label }));
 
-  return isNonEmptyArray(options)
-    ? [
-        {
-          toolName: 'ask_question',
-          input: {
-            header: 'Follow-up',
-            question: 'Do you want a hand with the follow-up?',
-            options,
-          },
-        },
-      ]
-    : [];
+  // ask_question takes 2 to 4 options.
+  if (options.length < 2) {
+    return [];
+  }
+
+  return [
+    {
+      toolName: 'ask_question',
+      input: {
+        header: 'Follow-up',
+        question: 'Do you want a hand with the follow-up?',
+        options,
+      },
+    },
+  ];
 };
 
 const buildProposalToolCalls = (

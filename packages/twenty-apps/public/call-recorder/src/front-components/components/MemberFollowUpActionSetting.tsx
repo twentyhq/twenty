@@ -24,16 +24,18 @@ export const MemberFollowUpActionSetting = ({
   disabled,
   divider,
 }: MemberFollowUpActionSettingProps) => {
-  const [isEnabled, setIsEnabled] = useState(() =>
+  const [isSavedEnabled, setIsSavedEnabled] = useState(() =>
     parseBooleanApplicationVariableValue({
       rawValue: getApplicationVariableValue(variableKey),
       defaultValue: DEFAULT_MEMBER_FOLLOW_UP_ACTIONS_ENABLED,
     }),
   );
+  const [isEnabled, setIsEnabled] = useState(isSavedEnabled);
   const { saveImmediately } = useAutosaveApplicationVariable({
     variableKey,
     scope: 'USER',
-    onSaveError: (value) => setIsEnabled(value !== 'true'),
+    onSaveSuccess: (savedValue) => setIsSavedEnabled(savedValue === 'true'),
+    onSaveError: () => setIsEnabled(isSavedEnabled),
   });
 
   const handleChange = (checked: boolean) => {
