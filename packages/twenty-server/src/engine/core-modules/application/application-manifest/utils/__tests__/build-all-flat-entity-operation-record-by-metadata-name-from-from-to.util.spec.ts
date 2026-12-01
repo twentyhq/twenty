@@ -1,10 +1,14 @@
+import { DEFAULT_VIEW_GROUP_LOAD_LIMIT } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 import {
   CommandMenuItemAvailabilityType,
   NavigationMenuItemType,
   PageLayoutType,
+  ViewOpenRecordIn,
+  ViewType,
 } from 'twenty-shared/types';
 
+import { WorkflowVersionStatus } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
 import { buildAllFlatEntityOperationRecordByMetadataNameFromFromTo } from 'src/engine/core-modules/application/application-manifest/utils/build-all-flat-entity-operation-record-by-metadata-name-from-from-to.util';
 import { EngineComponentKey } from 'src/engine/metadata-modules/command-menu-item/enums/engine-component-key.enum';
 import { type FlatCommandMenuItem } from 'src/engine/metadata-modules/flat-command-menu-item/types/flat-command-menu-item.type';
@@ -362,15 +366,59 @@ const PRIVATE_AGENT: FlatAgent = {
   createdByUserWorkspaceId: MEMBER_USER_WORKSPACE_ID,
 };
 
-const VIEW = {
+const VIEW: FlatView = {
   ...SYNCABLE,
   id: 'view-id',
   universalIdentifier: 'view-universal-identifier',
   name: 'All companies',
+  objectMetadataId: 'object-metadata-id',
+  objectMetadataUniversalIdentifier: 'object-metadata-universal-identifier',
+  type: ViewType.TABLE,
+  key: null,
+  icon: 'IconList',
+  position: 0,
+  isCompact: false,
+  openRecordIn: ViewOpenRecordIn.SIDE_PANEL,
+  kanbanAggregateOperation: null,
+  kanbanAggregateOperationFieldMetadataId: null,
+  kanbanAggregateOperationFieldMetadataUniversalIdentifier: null,
+  calendarLayout: null,
+  calendarFieldMetadataId: null,
+  calendarFieldMetadataUniversalIdentifier: null,
+  calendarEndFieldMetadataId: null,
+  calendarEndFieldMetadataUniversalIdentifier: null,
+  listPinnedFieldMetadataId: null,
+  listPinnedFieldMetadataUniversalIdentifier: null,
+  mainGroupByFieldMetadataId: null,
+  mainGroupByFieldMetadataUniversalIdentifier: null,
+  shouldHideEmptyGroups: false,
+  shouldDisplayGroupsAsTabs: false,
+  kanbanColumnWidth: null,
+  groupLoadLimit: DEFAULT_VIEW_GROUP_LOAD_LIMIT,
+  anyFieldFilterValue: null,
+  presetFilter: null,
   isPrivate: false,
+  isActive: true,
+  isSystemSideEffect: false,
   createdByUserWorkspaceId: null,
   overrides: null,
-} as FlatView;
+  universalOverrides: null,
+  viewFieldIds: [],
+  viewFieldUniversalIdentifiers: [],
+  viewFieldGroupIds: [],
+  viewFieldGroupUniversalIdentifiers: [],
+  viewFilterIds: [],
+  viewFilterUniversalIdentifiers: [],
+  viewSortIds: [],
+  viewSortUniversalIdentifiers: [],
+  viewGroupIds: [],
+  viewGroupUniversalIdentifiers: [],
+  viewFilterGroupIds: [],
+  viewFilterGroupUniversalIdentifiers: [],
+  navigationMenuItemIds: [],
+  navigationMenuItemUniversalIdentifiers: [],
+  deletedAt: null,
+};
 
 const PRIVATE_VIEW: FlatView = {
   ...VIEW,
@@ -378,23 +426,33 @@ const PRIVATE_VIEW: FlatView = {
   createdByUserWorkspaceId: MEMBER_USER_WORKSPACE_ID,
 };
 
-const PRIVATE_WORKFLOW = {
+const PRIVATE_WORKFLOW: FlatWorkflow = {
   ...SYNCABLE,
   id: 'workflow-id',
   universalIdentifier: 'workflow-universal-identifier',
   name: 'Follow up',
+  versionDefinitionHash: null,
+  lastPublishedCoreWorkflowVersionId: null,
+  workspaceWorkflowId: 'workspace-workflow-id',
+  isSystem: false,
   isPrivate: true,
   createdByUserWorkspaceId: MEMBER_USER_WORKSPACE_ID,
-} as FlatWorkflow;
+  navigationMenuItemIds: [],
+  navigationMenuItemUniversalIdentifiers: [],
+};
 
-const WORKFLOW_VERSION = {
+const WORKFLOW_VERSION: FlatWorkflowVersion = {
   ...SYNCABLE,
   id: 'workflow-version-id',
   universalIdentifier: 'workflow-version-universal-identifier',
+  status: WorkflowVersionStatus.DRAFT,
+  triggers: null,
   steps: null,
+  workflowId: null,
+  isSystemSideEffect: false,
   coreWorkflowId: PRIVATE_WORKFLOW.id,
   coreWorkflowUniversalIdentifier: PRIVATE_WORKFLOW.universalIdentifier,
-} as FlatWorkflowVersion;
+};
 
 const viewNavigationMenuItem = (
   flatView: FlatView,
@@ -785,7 +843,12 @@ describe('buildAllFlatEntityOperationRecordByMetadataNameFromFromTo', () => {
           withNavigationMenuItem(viewNavigationMenuItem(PRIVATE_VIEW)),
         ),
         existingAllFlatEntityMaps: allFlatEntityMapsWith(
-          withView(PRIVATE_VIEW),
+          withView({
+            ...PRIVATE_VIEW,
+            applicationId: 'another-application-id',
+            applicationUniversalIdentifier:
+              'another-application-universal-identifier',
+          }),
         ),
       });
 

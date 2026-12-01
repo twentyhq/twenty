@@ -127,6 +127,16 @@ describe('workspace Custom application sync with private metadata', () => {
       expectToFail: false,
     });
     const { manifest } = exportData.exportApplication;
+
+    expect(
+      manifest.agents.map(({ universalIdentifier }) => universalIdentifier),
+    ).not.toContain(privateAgent.universalIdentifier);
+    expect(
+      (manifest.workflows ?? []).map(
+        ({ universalIdentifier }) => universalIdentifier,
+      ),
+    ).not.toContain(privateWorkflow.universalIdentifier);
+
     const removedViewUniversalIdentifiers = [
       sharedView.universalIdentifier,
       privateView.universalIdentifier,
