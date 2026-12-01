@@ -79,7 +79,7 @@ export class ComputeRecordAccessGroupIdsDeferredOperationHandlerService implemen
     step: {
       objectMetadataId,
       accessGroupIdChanges,
-      afterRecordId = null,
+      afterRecordId,
       recordIds,
       fromRelatedObjectMetadataIds,
       lockedAttemptCount = 0,
@@ -97,7 +97,7 @@ export class ComputeRecordAccessGroupIdsDeferredOperationHandlerService implemen
         lockedRecordIds: await this.recomputeObjectStep({
           workspaceId,
           objectMetadataId,
-          afterRecordId,
+          afterRecordId: afterRecordId ?? null,
           accessGroupIdChanges,
         }),
         attemptCount: 1,
