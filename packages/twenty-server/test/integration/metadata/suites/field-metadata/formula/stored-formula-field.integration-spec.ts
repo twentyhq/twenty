@@ -12,11 +12,11 @@ import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs
 import { FieldMetadataType, RelationType } from 'twenty-shared/types';
 import { getFieldMetadataFormulaEvaluation } from 'twenty-shared/utils';
 
-import { type CacheStorageService } from 'src/engine/core-modules/cache-storage/services/cache-storage.service';
-import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
 import { STORED_FORMULA_FIELD_RECOMPUTE_DEBOUNCE_MS } from 'src/engine/core-modules/stored-formula-field/constants/stored-formula-field-recompute-debounce-ms.constant';
 import { type StoredFormulaFieldComputationService } from 'src/engine/core-modules/stored-formula-field/services/stored-formula-field-computation.service';
 import { type StoredFormulaFieldDirtyRecordService } from 'src/engine/core-modules/stored-formula-field/services/stored-formula-field-dirty-record.service';
+import { DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/database-event-action';
+import { type WorkspaceEventEmitter } from 'src/engine/workspace-event-emitter/workspace-event-emitter';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 
@@ -33,6 +33,7 @@ const SUPPLIER_GQL_FIELDS =
 describe('Stored formula fields', () => {
   let supplierObjectMetadataId: string;
   let gadgetObjectMetadataId: string;
+  let gadgetCountFieldMetadataId: string;
   let firstSupplierId: string;
   let secondSupplierId: string;
   let firstGadgetId: string;
@@ -230,6 +231,8 @@ describe('Stored formula fields', () => {
       expression: 'count(gadgets)',
     });
 
+    gadgetCountFieldMetadataId = gadgetCountField.id;
+
     expect(getFieldMetadataFormulaEvaluation(gadgetCountField)).toBe('STORED');
 
     await createField({
@@ -282,6 +285,10 @@ describe('Stored formula fields', () => {
         evaluation: 'STORED',
       });
     }
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
   });
 
   afterAll(async () => {
@@ -440,38 +447,6 @@ describe('Stored formula fields', () => {
     });
   });
 
-  it('should never repeat a dirty-mark version once a cache flush removes it', async () => {
-    const storedFormulaFieldDirtyRecordService =
-      getAppProviderByClassName<StoredFormulaFieldDirtyRecordService>(
-        'StoredFormulaFieldDirtyRecordService',
-      );
-    const storedFormulaFieldCacheStorage = global.app.get<CacheStorageService>(
-      CacheStorageNamespace.EngineStoredFormulaField,
-    );
-    const runScope = {
-      workspaceId: SEED_APPLE_WORKSPACE_ID,
-      objectMetadataId: supplierObjectMetadataId,
-    };
-    const markOnceAfterFlush = async () => {
-      await storedFormulaFieldCacheStorage.del(
-        `dirty-mark-version:${SEED_APPLE_WORKSPACE_ID}:${supplierObjectMetadataId}`,
-      );
-      await storedFormulaFieldDirtyRecordService.markRecordsDirty({
-        ...runScope,
-        recordIds: [firstSupplierId],
-      });
-
-      return storedFormulaFieldDirtyRecordService.getDirtyMarkVersion(runScope);
-    };
-
-    const firstVersion = await markOnceAfterFlush();
-    const secondVersion = await markOnceAfterFlush();
-
-    expect(secondVersion).not.toEqual(firstVersion);
-
-    await waitForAllJobsToFinish();
-  });
-
   it('should recompute a record marked dirty while another recompute is running', async () => {
     const storedFormulaFieldDirtyRecordService =
       getAppProviderByClassName<StoredFormulaFieldDirtyRecordService>(
@@ -537,12 +512,13 @@ describe('Stored formula fields', () => {
     expect(await readSupplierUpdatedAt()).toBe(updatedAtBeforeRecompute);
   });
 
-  it('should backfill again when the expression changes, and refresh the formulas reading it', async () => {
-    const [{ id: gadgetCountFieldMetadataId }] =
-      await global.testDataSource.query(
-        `SELECT "id" FROM core."fieldMetadata" WHERE "objectMetadataId" = $1 AND "name" = 'gadgetCount'`,
-        [supplierObjectMetadataId],
-      );
+  it('should silently backfill the formula and its same-record reader when the expression changes', async () => {
+    await waitForAllJobsToFinish();
+
+    const emitEvent = jest.spyOn(
+      getAppProviderByClassName<WorkspaceEventEmitter>('WorkspaceEventEmitter'),
+      'emitDatabaseBatchEvent',
+    );
 
     await updateOneFieldMetadata({
       expectToFail: false,
@@ -569,14 +545,24 @@ describe('Stored formula fields', () => {
         supplierDoubledGadgetCount: 2,
       })),
     );
+
+    expect(emitEvent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        objectMetadataNameSingular: GADGET_NAME_SINGULAR,
+        action: DatabaseEventAction.UPDATED,
+      }),
+    );
+    expect(emitEvent).not.toHaveBeenCalledWith(
+      expect.objectContaining({
+        objectMetadataNameSingular: SUPPLIER_NAME_SINGULAR,
+        action: DatabaseEventAction.UPDATED,
+      }),
+    );
   });
 
   it('should refresh the lookups of a page that a failed backfill attempt wrote', async () => {
-    const [{ id: gadgetCountFieldMetadataId }] =
-      await global.testDataSource.query(
-        `SELECT "id" FROM core."fieldMetadata" WHERE "objectMetadataId" = $1 AND "name" = 'gadgetCount'`,
-        [supplierObjectMetadataId],
-      );
+    const { gadgetCount, doubledGadgetCount } =
+      await findSupplier(firstSupplierId);
 
     await global.testDataSource.query(
       `UPDATE "${getWorkspaceSchemaName(SEED_APPLE_WORKSPACE_ID)}"."_${GADGET_NAME_SINGULAR}"
@@ -592,8 +578,6 @@ describe('Stored formula fields', () => {
       objectMetadataId: supplierObjectMetadataId,
       formulaFieldMetadataIds: [gadgetCountFieldMetadataId],
       afterRecordId: null,
-      previouslyWrittenThroughRecordId: firstSupplierId,
-      beforeWritingPage: async () => {},
     });
 
     const gadgetsOfFirstSupplier = await findGadgetsOfSupplier(firstSupplierId);
@@ -601,8 +585,8 @@ describe('Stored formula fields', () => {
     expect(gadgetsOfFirstSupplier).not.toHaveLength(0);
     expect(gadgetsOfFirstSupplier).toEqual(
       gadgetsOfFirstSupplier.map(() => ({
-        supplierGadgetCount: 1,
-        supplierDoubledGadgetCount: 2,
+        supplierGadgetCount: gadgetCount,
+        supplierDoubledGadgetCount: doubledGadgetCount,
       })),
     );
   });

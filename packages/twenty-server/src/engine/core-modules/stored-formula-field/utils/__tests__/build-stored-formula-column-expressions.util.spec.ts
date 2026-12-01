@@ -10,37 +10,53 @@ import {
   FORMULA_SUPPLIER_FLAT_OBJECT_METADATA_MOCK,
 } from 'src/engine/metadata-modules/formula-field/__mocks__/formula-field-flat-entity-maps.mock';
 
-const DOUBLED_COUNT_FLAT_FIELD_METADATA = getFlatFieldMetadataMock({
-  id: 'supplier-doubled-count',
-  universalIdentifier: 'supplier-doubled-count-uid',
-  name: 'doubledCount',
-  type: FieldMetadataType.NUMBER,
-  objectMetadataId: FORMULA_SUPPLIER_FLAT_OBJECT_METADATA_MOCK.id,
-  objectMetadataUniversalIdentifier:
-    FORMULA_SUPPLIER_FLAT_OBJECT_METADATA_MOCK.universalIdentifier,
-  formula: {
-    tree: {
-      type: 'ARITHMETIC',
-      operator: 'MULTIPLY',
-      left: {
-        type: 'FIELD',
-        fieldUniversalIdentifier: 'supplier-gadget-count-uid',
+const buildDoubledField = (
+  name: string,
+  sourceFieldUniversalIdentifier: string,
+) =>
+  getFlatFieldMetadataMock({
+    id: `supplier-${name}`,
+    universalIdentifier: `supplier-${name}-uid`,
+    name,
+    type: FieldMetadataType.NUMBER,
+    objectMetadataId: FORMULA_SUPPLIER_FLAT_OBJECT_METADATA_MOCK.id,
+    objectMetadataUniversalIdentifier:
+      FORMULA_SUPPLIER_FLAT_OBJECT_METADATA_MOCK.universalIdentifier,
+    formula: {
+      tree: {
+        type: 'ARITHMETIC',
+        operator: 'MULTIPLY',
+        left: {
+          type: 'FIELD',
+          fieldUniversalIdentifier: sourceFieldUniversalIdentifier,
+        },
+        right: { type: 'LITERAL', value: 2 },
       },
-      right: { type: 'LITERAL', value: 2 },
+      evaluation: 'STORED',
     },
-    evaluation: 'STORED',
-  },
-});
+  });
+
+const DOUBLED_COUNT = buildDoubledField(
+  'doubledCount',
+  'supplier-gadget-count-uid',
+);
+const QUADRUPLED_COUNT = buildDoubledField(
+  'quadrupledCount',
+  DOUBLED_COUNT.universalIdentifier,
+);
+const DERIVED_COUNT_FIELDS = [QUADRUPLED_COUNT, DOUBLED_COUNT];
 
 const SUPPLIER_FLAT_OBJECT_METADATA = {
   ...FORMULA_SUPPLIER_FLAT_OBJECT_METADATA_MOCK,
   fieldIds: [
     ...FORMULA_SUPPLIER_FLAT_OBJECT_METADATA_MOCK.fieldIds,
-    DOUBLED_COUNT_FLAT_FIELD_METADATA.id,
+    ...DERIVED_COUNT_FIELDS.map(({ id }) => id),
   ],
   fieldUniversalIdentifiers: [
     ...FORMULA_SUPPLIER_FLAT_OBJECT_METADATA_MOCK.fieldUniversalIdentifiers,
-    DOUBLED_COUNT_FLAT_FIELD_METADATA.universalIdentifier,
+    ...DERIVED_COUNT_FIELDS.map(
+      ({ universalIdentifier }) => universalIdentifier,
+    ),
   ],
 };
 
@@ -55,7 +71,7 @@ const buildSupplierPasses = (formulaFieldMetadataIds?: string[]) =>
       flatEntityMaps: createEmptyFlatEntityMaps(),
     }),
     flatFieldMetadataMaps: addAllFlatEntitiesToFlatEntityMaps({
-      flatEntities: [DOUBLED_COUNT_FLAT_FIELD_METADATA],
+      flatEntities: DERIVED_COUNT_FIELDS,
       flatEntityMaps: FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK,
     }),
     schemaName: 'workspace',
@@ -69,19 +85,21 @@ describe('buildStoredFormulaColumnExpressions', () => {
     expect(buildSupplierPasses()).toEqual([
       ['gadgetCount', 'stockValue'],
       ['doubledCount'],
+      ['quadrupledCount'],
     ]);
   });
 
   it('should compute a requested formula alone when no stored formula of the record reads it', () => {
-    expect(buildSupplierPasses(['supplier-doubled-count'])).toEqual([
-      ['doubledCount'],
+    expect(buildSupplierPasses([QUADRUPLED_COUNT.id])).toEqual([
+      ['quadrupledCount'],
     ]);
   });
 
-  it('should also compute the stored formulas of the same record reading a requested one', () => {
+  it('should compute direct and transitive same-record readers in dependency order', () => {
     expect(buildSupplierPasses(['supplier-gadget-count'])).toEqual([
       ['gadgetCount'],
       ['doubledCount'],
+      ['quadrupledCount'],
     ]);
   });
 });

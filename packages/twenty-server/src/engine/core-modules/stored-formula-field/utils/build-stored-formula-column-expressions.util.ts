@@ -1,4 +1,4 @@
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 
 import { type StoredFormulaColumnExpression } from 'src/engine/core-modules/stored-formula-field/types/stored-formula-column-expression.type';
 import { type CompiledFormulaField } from 'src/engine/metadata-modules/formula-field/types/compiled-formula-field.type';
@@ -14,13 +14,10 @@ export type StoredFormulaComputationPass = {
   lookupJoins: WorkspaceComputedLookupShape[];
 };
 
-const readsSameRecordFieldOf = ({
-  formulaField: { dependencies },
-  fieldMetadataIds,
-}: {
-  formulaField: Pick<CompiledFormulaField, 'dependencies'>;
-  fieldMetadataIds: ReadonlySet<string>;
-}): boolean =>
+const readsSameRecordField = (
+  { dependencies }: CompiledFormulaField,
+  fieldMetadataIds: ReadonlySet<string>,
+): boolean =>
   dependencies.some(
     ({ alias, fieldMetadataId }) =>
       alias === COMPUTED_COLUMN_RECORD_ALIAS &&
@@ -42,10 +39,7 @@ const splitIntoDependencyOrderedPasses = (
     );
     const readyFormulaFields = remainingFormulaFields.filter(
       (formulaField) =>
-        !readsSameRecordFieldOf({
-          formulaField,
-          fieldMetadataIds: remainingFieldMetadataIds,
-        }),
+        !readsSameRecordField(formulaField, remainingFieldMetadataIds),
     );
     // Formulas cannot read each other in a cycle; this only guards against looping forever
     const pass =
@@ -62,35 +56,33 @@ const splitIntoDependencyOrderedPasses = (
   return passes;
 };
 
-const addSameRecordReaderFieldMetadataIds = ({
+const selectStoredFormulaFields = ({
   storedFormulaFields,
   formulaFieldMetadataIds,
 }: {
   storedFormulaFields: CompiledFormulaField[];
-  formulaFieldMetadataIds: Set<string>;
-}): Set<string> => {
-  const readerFieldMetadataIds = storedFormulaFields
-    .filter(
-      (formulaField) =>
-        !formulaFieldMetadataIds.has(formulaField.flatFieldMetadata.id) &&
-        readsSameRecordFieldOf({
-          formulaField,
-          fieldMetadataIds: formulaFieldMetadataIds,
-        }),
-    )
-    .map(({ flatFieldMetadata }) => flatFieldMetadata.id);
-
-  if (!isNonEmptyArray(readerFieldMetadataIds)) {
-    return formulaFieldMetadataIds;
+  formulaFieldMetadataIds?: string[];
+}): CompiledFormulaField[] => {
+  if (!isDefined(formulaFieldMetadataIds)) {
+    return storedFormulaFields;
   }
 
-  return addSameRecordReaderFieldMetadataIds({
-    storedFormulaFields,
-    formulaFieldMetadataIds: new Set([
-      ...formulaFieldMetadataIds,
-      ...readerFieldMetadataIds,
-    ]),
-  });
+  const selectedFieldMetadataIds = new Set(formulaFieldMetadataIds);
+  let previousSize: number;
+
+  do {
+    previousSize = selectedFieldMetadataIds.size;
+
+    for (const formulaField of storedFormulaFields) {
+      if (readsSameRecordField(formulaField, selectedFieldMetadataIds)) {
+        selectedFieldMetadataIds.add(formulaField.flatFieldMetadata.id);
+      }
+    }
+  } while (selectedFieldMetadataIds.size > previousSize);
+
+  return storedFormulaFields.filter(({ flatFieldMetadata }) =>
+    selectedFieldMetadataIds.has(flatFieldMetadata.id),
+  );
 };
 
 export const buildStoredFormulaColumnExpressions = ({
@@ -105,20 +97,10 @@ export const buildStoredFormulaColumnExpressions = ({
 }): StoredFormulaComputationPass[] => {
   const { formulaFields, lookupShapes } =
     getCompiledObjectFormulaFields(compilationArgs);
-  const allStoredFormulaFields = formulaFields.filter(
-    ({ isStored }) => isStored,
-  );
-  const selectedFieldMetadataIds = isDefined(formulaFieldMetadataIds)
-    ? addSameRecordReaderFieldMetadataIds({
-        storedFormulaFields: allStoredFormulaFields,
-        formulaFieldMetadataIds: new Set(formulaFieldMetadataIds),
-      })
-    : undefined;
-  const storedFormulaFields = allStoredFormulaFields.filter(
-    ({ flatFieldMetadata }) =>
-      !isDefined(selectedFieldMetadataIds) ||
-      selectedFieldMetadataIds.has(flatFieldMetadata.id),
-  );
+  const storedFormulaFields = selectStoredFormulaFields({
+    storedFormulaFields: formulaFields.filter(({ isStored }) => isStored),
+    formulaFieldMetadataIds,
+  });
 
   return splitIntoDependencyOrderedPasses(storedFormulaFields).map(
     (passFormulaFields) => {
