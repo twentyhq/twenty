@@ -73,7 +73,7 @@ export default defineApplicationRole({
       canDestroyObjectRecords: false,
     },
     {
-      // Lets the recap propose follow-up tasks; a member still approves each one.
+      // The inbox only takes proposals the app could run itself; members approve and run each task.
       objectUniversalIdentifier:
         STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.task.universalIdentifier,
       canReadObjectRecords: true,
