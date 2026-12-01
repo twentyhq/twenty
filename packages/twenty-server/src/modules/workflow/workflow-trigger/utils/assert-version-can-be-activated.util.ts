@@ -1,3 +1,5 @@
+import { isString } from '@sniptt/guards';
+import { isPlainObject, isValidUuid } from 'twenty-shared/utils';
 import { msg } from '@lingui/core/macro';
 
 import {
@@ -104,6 +106,9 @@ function assertTriggerSettingsAreValid(
     case WorkflowTriggerType.CRON:
       assertCronTriggerSettingsAreValid(settings);
       break;
+    case WorkflowTriggerType.APP_EVENT:
+      assertAppEventTriggerSettingsAreValid(settings);
+      break;
     default:
       throw new WorkflowTriggerException(
         'Invalid trigger type for enabling workflow trigger',
@@ -112,6 +117,25 @@ function assertTriggerSettingsAreValid(
           userFriendlyMessage: msg`Invalid trigger type for enabling workflow trigger`,
         },
       );
+  }
+}
+
+function assertAppEventTriggerSettingsAreValid(settings: unknown) {
+  const eventUniversalIdentifier = isPlainObject(settings)
+    ? settings.eventUniversalIdentifier
+    : undefined;
+
+  if (
+    !isString(eventUniversalIdentifier) ||
+    !isValidUuid(eventUniversalIdentifier)
+  ) {
+    throw new WorkflowTriggerException(
+      'No event for app event trigger',
+      WorkflowTriggerExceptionCode.INVALID_WORKFLOW_TRIGGER,
+      {
+        userFriendlyMessage: msg`Choose the app event that starts the workflow`,
+      },
+    );
   }
 }
 

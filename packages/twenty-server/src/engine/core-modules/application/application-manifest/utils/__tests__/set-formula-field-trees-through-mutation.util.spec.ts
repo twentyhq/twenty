@@ -3,23 +3,52 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { setFormulaFieldTreesThroughMutation } from 'src/engine/core-modules/application/application-manifest/utils/set-formula-field-trees-through-mutation.util';
 import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
+import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK } from 'src/engine/metadata-modules/formula-field/__mocks__/formula-field-flat-entity-maps.mock';
 
 const buildManifestField = ({
   name,
   expression,
+  objectMetadataUniversalIdentifier = 'gadget-object-uid',
 }: {
   name: string;
   expression?: string;
+  objectMetadataUniversalIdentifier?: string;
 }) =>
   getFlatFieldMetadataMock({
     universalIdentifier: `manifest-${name}-uid`,
     name,
     type: FieldMetadataType.NUMBER,
-    objectMetadataId: 'gadget-object',
-    objectMetadataUniversalIdentifier: 'gadget-object-uid',
+    objectMetadataId: objectMetadataUniversalIdentifier,
+    objectMetadataUniversalIdentifier,
     formula: isDefined(expression) ? { expression } : null,
   });
+
+const buildManifestSupplierField = (
+  field: Omit<
+    Parameters<typeof buildManifestField>[0],
+    'objectMetadataUniversalIdentifier'
+  >,
+) =>
+  buildManifestField({
+    ...field,
+    objectMetadataUniversalIdentifier: 'supplier-object-uid',
+  });
+
+const setTreesOf = (manifestFields: FlatFieldMetadata[]) => {
+  const universalFlatFieldMetadataMapsToMutate = {
+    byUniversalIdentifier: Object.fromEntries(
+      manifestFields.map((field) => [field.universalIdentifier, field]),
+    ),
+  };
+
+  setFormulaFieldTreesThroughMutation({
+    existingFlatFieldMetadataMaps: FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK,
+    universalFlatFieldMetadataMapsToMutate,
+  });
+
+  return universalFlatFieldMetadataMapsToMutate.byUniversalIdentifier;
+};
 
 describe('setFormulaFieldTreesThroughMutation', () => {
   it('should build the tree of a manifest formula from workspace fields and fields of the same manifest', () => {
@@ -28,21 +57,8 @@ describe('setFormulaFieldTreesThroughMutation', () => {
       name: 'netPrice',
       expression: 'price - discount',
     });
-    const universalFlatFieldMetadataMapsToMutate = {
-      byUniversalIdentifier: {
-        [discount.universalIdentifier]: discount,
-        [netPrice.universalIdentifier]: netPrice,
-      },
-    };
 
-    setFormulaFieldTreesThroughMutation({
-      existingFlatFieldMetadataMaps: FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK,
-      universalFlatFieldMetadataMapsToMutate,
-    });
-
-    expect(
-      universalFlatFieldMetadataMapsToMutate.byUniversalIdentifier,
-    ).toMatchObject({
+    expect(setTreesOf([discount, netPrice])).toMatchObject({
       [discount.universalIdentifier]: { formula: null },
       [netPrice.universalIdentifier]: {
         formula: {
@@ -62,4 +78,125 @@ describe('setFormulaFieldTreesThroughMutation', () => {
       },
     });
   });
+
+  it.each([
+    { order: 'before the formula it reads', isReadingFormulaFirst: true },
+    { order: 'after the formula it reads', isReadingFormulaFirst: false },
+  ])(
+    'should store a manifest formula reading another stored formula of the manifest, listed $order',
+    ({ isReadingFormulaFirst }) => {
+      const ownCount = buildManifestSupplierField({
+        name: 'ownCount',
+        expression: 'count(gadgets)',
+      });
+      const rollupCount = buildManifestSupplierField({
+        name: 'rollupCount',
+        expression: 'ownCount + coalesce(sum(gadgets.quantity), 0)',
+      });
+
+      expect(
+        setTreesOf(
+          isReadingFormulaFirst
+            ? [rollupCount, ownCount]
+            : [ownCount, rollupCount],
+        ),
+      ).toMatchObject({
+        [ownCount.universalIdentifier]: {
+          formula: { tree: expect.any(Object), evaluation: 'STORED' },
+        },
+        [rollupCount.universalIdentifier]: {
+          formula: {
+            tree: {
+              type: 'ARITHMETIC',
+              operator: 'ADD',
+              left: {
+                type: 'FIELD',
+                fieldUniversalIdentifier: ownCount.universalIdentifier,
+              },
+            },
+            evaluation: 'STORED',
+          },
+        },
+      });
+    },
+  );
+
+  it('should store a chain of three manifest formulas listed from the last one read', () => {
+    const doubledCount = buildManifestSupplierField({
+      name: 'doubledCount',
+      expression: 'rollupCount * 2 + count(gadgets)',
+    });
+    const rollupCount = buildManifestSupplierField({
+      name: 'rollupCount',
+      expression: 'ownCount + count(gadgets)',
+    });
+    const ownCount = buildManifestSupplierField({
+      name: 'ownCount',
+      expression: 'count(gadgets)',
+    });
+
+    const formulas = Object.values(
+      setTreesOf([doubledCount, rollupCount, ownCount]),
+    ).map((field) => field.formula);
+
+    expect(formulas).toEqual([
+      expect.objectContaining({ evaluation: 'STORED' }),
+      expect.objectContaining({ evaluation: 'STORED' }),
+      expect.objectContaining({ evaluation: 'STORED' }),
+    ]);
+  });
+
+  it('should override a workspace formula with the manifest copy of the same field', () => {
+    const gadgetCount = getFlatFieldMetadataMock({
+      ...FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK.byUniversalIdentifier[
+        'supplier-gadget-count-uid'
+      ],
+      universalIdentifier: 'supplier-gadget-count-uid',
+      objectMetadataId: 'supplier-object',
+      type: FieldMetadataType.NUMBER,
+      formula: { expression: 'count(gadgets)' },
+    });
+    const doubledCount = buildManifestSupplierField({
+      name: 'doubledCount',
+      expression: 'gadgetCount * 2 + count(gadgets)',
+    });
+
+    expect(setTreesOf([doubledCount, gadgetCount])).toMatchObject({
+      [doubledCount.universalIdentifier]: {
+        formula: { tree: expect.any(Object), evaluation: 'STORED' },
+      },
+    });
+  });
+
+  it.each([
+    {
+      reason: 'formulas reading each other',
+      fields: [
+        buildManifestSupplierField({
+          name: 'left',
+          expression: 'right + count(gadgets)',
+        }),
+        buildManifestSupplierField({
+          name: 'right',
+          expression: 'left + count(gadgets)',
+        }),
+      ],
+    },
+    {
+      reason: 'a formula reading a live formula',
+      fields: [
+        buildManifestField({ name: 'tax', expression: 'price * 0.2' }),
+        buildManifestField({ name: 'taxTwice', expression: 'tax * 2' }),
+      ],
+    },
+  ])(
+    'should leave $reason as text, for the validator to report',
+    ({ fields }) => {
+      const [, readingField] = fields;
+
+      expect(
+        setTreesOf(fields)[readingField.universalIdentifier]?.formula,
+      ).toEqual(readingField.formula);
+    },
+  );
 });
