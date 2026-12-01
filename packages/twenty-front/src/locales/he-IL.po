@@ -384,6 +384,12 @@ msgstr ""
 msgid "{0, plural, one {Send invite} other {Send # invites}}"
 msgstr "{0, plural, one {שלח הזמנה} two {שלח # הזמנות} other {שלח # הזמנות}}"
 
+#. js-lingui-id: ZibzHZ
+#. placeholder {0}: records.length
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
+msgid "{0, plural, one {Started when # record changed} other {Started when # records changed}}"
+msgstr "{0, plural, one {הופעל כאשר # רשומה השתנתה} two {הופעל כאשר # רשומות השתנו} other {הופעל כאשר # רשומות השתנו}}"
+
 #. js-lingui-id: xpxT5R
 #. placeholder {0}: tools.length
 #: src/modules/settings/mcp-servers/hooks/useSyncMcpServerTools.ts
@@ -765,6 +771,11 @@ msgstr "{channelName} מנותק."
 msgid "{connectedMemberCount, plural, =0 {No members connected} one {Connected by # member} other {Connected by # members}}"
 msgstr "{connectedMemberCount, plural, =0 {אין חברים מחוברים} one {מחובר על ידי חבר אחד} two {מחובר על ידי שני חברים} other {מחובר על ידי # חברים}}"
 
+#. js-lingui-id: +/1b4D
+#: src/modules/settings/applications/utils/getProviderConnectionCheckBanner.ts
+msgid "{connectionName}: {title}"
+msgstr "{connectionName}: {title}"
+
 #. js-lingui-id: 3gdGx+
 #: src/modules/settings/applications/hooks/useConnectApplicationWithApiKey.ts
 msgid "{connectionProviderDisplayName} connected"
@@ -892,6 +903,11 @@ msgstr "{emoji} מאת {reactors}"
 #: src/pages/settings/admin-panel/SettingsAdminWorkspacesStatus.tsx
 msgid "{failedCount, plural, one {# workspace failed} other {# workspaces failed}}"
 msgstr "{failedCount, plural, one {# מרחב עבודה נכשל} two {# מרחבי עבודה נכשלו} many {# מרחבי עבודה נכשלו} other {# מרחבי עבודה נכשלו}}"
+
+#. js-lingui-id: iNBFMi
+#: src/modules/settings/applications/utils/getProviderConnectionCheckBanner.ts
+msgid "{failingConnectionCount, plural, one {{failingConnectionCount} {providerDisplayName} connection needs action} other {{failingConnectionCount} {providerDisplayName} connections need action}}"
+msgstr "{failingConnectionCount, plural, one {{failingConnectionCount} חיבור של {providerDisplayName} דורש פעולה} two {{failingConnectionCount} חיבורים של {providerDisplayName} דורשים פעולה} other {{failingConnectionCount} חיבורים של {providerDisplayName} דורשים פעולה}}"
 
 #. js-lingui-id: bPZh8X
 #: src/modules/activities/timeline-activities/rows/main-object/components/EventRowMainObjectUpdated.tsx
@@ -3654,6 +3670,7 @@ msgstr "כל מה שנדרש הוא האימייל שלהם."
 
 #. js-lingui-id: J3EsIX
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuSectionMenuContent.tsx
+#: src/modules/navigation-menu-item/edit/components/NavigationMenuSectionVisibleItemLimitEditor.tsx
 msgid "All items"
 msgstr "כל הפריטים"
 
@@ -4300,6 +4317,17 @@ msgstr "פעולת אפליקציה"
 msgid "App owner workspace"
 msgstr "מרחב העבודה של בעלי האפליקציה"
 
+#. js-lingui-id: i7gfzq
+#: src/modules/log-console/constants/LogConsoleSources.tsx
+msgid "App registration ID"
+msgstr "מזהה רישום האפליקציה"
+
+#. js-lingui-id: jtdMQ0
+#: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
+#: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
+msgid "App server variable updated"
+msgstr "משתנה שרת האפליקציה עודכן"
+
 #. js-lingui-id: hIGwzP
 #: src/pages/settings/applications/tabs/SettingsApplicationFunctionDomainSection.tsx
 msgid "App URL"
@@ -4441,7 +4469,6 @@ msgstr "סקירת אישור"
 
 #. js-lingui-id: Z7ZXbT
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
-#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
 msgid "Approve"
 msgstr "אשר"
 
@@ -8927,6 +8954,7 @@ msgid "Create date field"
 msgstr "צור שדה תאריך"
 
 #. js-lingui-id: PybJS2
+#: src/modules/ai/constants/ActionToolApproveLabels.ts
 #: src/modules/side-panel/pages/compose-calendar-event/components/SidePanelComposeCalendarEventPage.tsx
 msgid "Create event"
 msgstr "צור אירוע"
@@ -9407,7 +9435,8 @@ msgid "Current subscription state and line items"
 msgstr "מצב המנוי הנוכחי ופריטי שורה"
 
 #. js-lingui-id: GvB/Ni
-#: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterFieldSelect.tsx
+#: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
+#: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
 msgid "Current user"
 msgstr "המשתמש הנוכחי"
 
@@ -9425,11 +9454,6 @@ msgstr "גרסה נוכחית"
 #: src/modules/settings/profile/components/DeleteAccount.tsx
 msgid "Current workspace member not found."
 msgstr "חבר המרחב הנוכחי לא נמצא."
-
-#. js-lingui-id: dUDTUc
-#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalCurrentValue.tsx
-msgid "Currently:"
-msgstr "נוכחי:"
 
 #. js-lingui-id: mO0Peh
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
@@ -10770,7 +10794,7 @@ msgid "Description provided by the application"
 msgstr "תיאור המסופק על ידי היישום"
 
 #. js-lingui-id: BBqGS9
-#: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.tsx
+#: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
 #: src/modules/side-panel/pages/page-layout/hooks/useVisibilityLabels.ts
 msgid "Desktop"
 msgstr "מחשב שולחני"
@@ -10882,9 +10906,8 @@ msgid "Development instance"
 msgstr "מופע פיתוח"
 
 #. js-lingui-id: PEHQTf
-#: src/modules/conditional-availability/filter-builder/components/__stories__/ConditionalAvailabilityFilterBuilder.stories.tsx
-#: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterFieldSelect.tsx
-#: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.tsx
+#: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
+#: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
 msgid "Device"
 msgstr "מכשיר"
 
@@ -11230,6 +11253,7 @@ msgid "Don't import events marked as private"
 msgstr "אל תייבא אירועים המסומנים כפרטיים"
 
 #. js-lingui-id: DPfwMq
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow.tsx
 #: src/modules/inbox/components/InboxBulkActions.tsx
 #: src/modules/inbox/components/InboxThreadTriageButtons.tsx
 #: src/modules/inbox/constants/InboxChannelNavigationItems.ts
@@ -11244,6 +11268,11 @@ msgstr "בוצע"
 #: src/modules/ai-chat/threads/components/AiChatThreadActivityTime.tsx
 msgid "Done {doneTime}"
 msgstr "הושלם {doneTime}"
+
+#. js-lingui-id: yIorQG
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow.tsx
+msgid "Done editing {fieldLabel}"
+msgstr "סיום עריכת {fieldLabel}"
 
 #. js-lingui-id: Wm78zZ
 #: src/modules/settings/experience/components/NumberFormatSelect.tsx
@@ -11571,6 +11600,7 @@ msgstr "eddy@gmail.com, @apple.com"
 
 #. js-lingui-id: ePK91l
 #: src/modules/activities/emails/recipients/components/EmailRecipientChipMenuContent.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow.tsx
 #: src/modules/navigation-menu-item/display/folder/components/NavigationMenuItemFolderNavigationDrawerItemDropdown.tsx
 #: src/modules/object-core/agents/constants/CoreAgentRecordAccessLevels.ts
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldMenuItem.tsx
@@ -11584,6 +11614,11 @@ msgstr "eddy@gmail.com, @apple.com"
 #: src/modules/views/view-picker/components/ViewPickerOptionDropdown.tsx
 msgid "Edit"
 msgstr "ערוך"
+
+#. js-lingui-id: BD+87y
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow.tsx
+msgid "Edit {fieldLabel}"
+msgstr "עריכת {fieldLabel}"
 
 #. js-lingui-id: Fw7UIN
 #: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
@@ -11791,6 +11826,11 @@ msgstr "ערוך כלים"
 #: src/modules/settings/translations/components/SettingsTranslationsCard.tsx
 msgid "Edit translations"
 msgstr "עריכת תרגומים"
+
+#. js-lingui-id: kpOb8q
+#: src/modules/side-panel/pages/ai-chat-prompt-details/components/SidePanelAiChatPromptDetailsEditTriggerFooter.tsx
+msgid "Edit trigger"
+msgstr "עריכת טריגר"
 
 #. js-lingui-id: 8TA4hU
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
@@ -12110,8 +12150,8 @@ msgstr "עובדים"
 #: src/modules/activities/timeline-activities/rows/main-object/components/EventRelationFieldDiffValues.tsx
 #: src/modules/activities/timeline-activities/rows/main-object/components/EventRelationFieldDiffValues.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatRecordApprovalReview.tsx
-#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalCurrentValue.tsx
-#: src/modules/log-console/components/LogConsoleRecordChangeDetail.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow.tsx
+#: src/modules/log-console/components/LogConsoleRecordChangeFieldValue.tsx
 #: src/modules/object-record/record-board/record-board-column/utils/getAggregateOperationShortLabel.ts
 #: src/modules/object-record/record-inline-cell/components/RecordInlineCellDisplayMode.tsx
 #: src/modules/validation-rules/components/SettingsValidationRulePreview.tsx
@@ -14877,6 +14917,7 @@ msgstr "פורמטים"
 #: src/modules/ai-chat/threads/hooks/useAiChatThreadDisplayLabel.ts
 #: src/modules/ai-chat/utils/getAiChatSenderLabel.ts
 #: src/modules/inbox/components/InboxDirectMessageTitle.tsx
+#: src/modules/inbox/components/InboxThreadSenderChip.tsx
 #: src/modules/inbox/components/NavigationDrawerInboxDirectMessageItem.tsx
 msgid "Former member"
 msgstr "חבר לשעבר"
@@ -15530,6 +15571,7 @@ msgid "Gray"
 msgstr "אפור"
 
 #. js-lingui-id: FJWI9L
+#: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterOperatorLabel.ts
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Greater than or equal"
 msgstr ""
@@ -16680,7 +16722,7 @@ msgid "Info"
 msgstr "מידע"
 
 #. js-lingui-id: nSkB8g
-#: src/modules/ai-chat/tool-calls/components/AiChatQuestionCard.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatQuestionOptionItem.tsx
 msgid "Information"
 msgstr "מידע"
 
@@ -16892,6 +16934,7 @@ msgstr "הוראה לבינה מלאכותית"
 
 #. js-lingui-id: NxHkkp
 #: src/modules/object-core/agents/components/CoreAgentSettingsContent.tsx
+#: src/modules/side-panel/pages/ai-chat-prompt-details/components/SidePanelAiChatPromptDetailsPageContent.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentGenerateStepPromptTab.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowEditActionFormBuilder.tsx
 #: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
@@ -17326,6 +17369,11 @@ msgstr "בידוד"
 msgid "Issuer URI"
 msgstr "כתובת URI של יוצא לאור"
 
+#. js-lingui-id: fOKO4b
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
+msgid "It moves to Deleted, where you can restore it"
+msgstr "הוא עובר אל נמחקו, שם ניתן לשחזר אותו"
+
 #. js-lingui-id: Lj7sBL
 #: src/modules/localization/hooks/useLocaleOptions.ts
 msgid "Italian"
@@ -17498,6 +17546,11 @@ msgstr "וידג'ט קנבן"
 #: src/modules/side-panel/pages/workflow/step/settings/components/SidePanelWorkflowStepSettingsContent.tsx
 msgid "Keep executing the next nodes even if this one fails"
 msgstr "המשך להפעיל את הצמתים הבאים גם אם צומת זה נכשל."
+
+#. js-lingui-id: RQElWR
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
+msgid "Keep it"
+msgstr "השאר אותו"
 
 #. js-lingui-id: AHYRpC
 #: src/modules/settings/unsubscribers/utils/getUnsubscribePageTrackingCopy.ts
@@ -18094,6 +18147,7 @@ msgid "Less"
 msgstr "פחות"
 
 #. js-lingui-id: 8PPI2g
+#: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterOperatorLabel.ts
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Less than or equal"
 msgstr ""
@@ -19277,6 +19331,7 @@ msgid "me"
 msgstr "אני"
 
 #. js-lingui-id: upbzgm
+#: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityRecordFilterFields.ts
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownActorSelect.tsx
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownRecordSelect.tsx
 #: src/modules/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInput.tsx
@@ -19675,7 +19730,7 @@ msgid "Mission accomplished!"
 msgstr "המשימה הושלמה!"
 
 #. js-lingui-id: dMsM20
-#: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.tsx
+#: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
 #: src/modules/side-panel/pages/page-layout/hooks/useVisibilityLabels.ts
 msgid "Mobile"
 msgstr "נייד"
@@ -20250,16 +20305,9 @@ msgid "name@{emailDomain}"
 msgstr "name@{emailDomain}"
 
 #. js-lingui-id: gwp5kP
-#: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemTypeTooltip.tsx
-#: src/modules/navigation-menu-item/edit/hooks/useNavigationMenuItemAddOptions.tsx
 msgid "Native page"
 msgstr "דף מובנה"
-
-#. js-lingui-id: u7/nYk
-#: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
-msgid "Native pages"
-msgstr "דפים מובנים"
 
 #. js-lingui-id: JxC/pi
 #: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerManual.tsx
@@ -20656,6 +20704,7 @@ msgid "Newsletters"
 msgstr "ניוזלטרים"
 
 #. js-lingui-id: hXzOVo
+#: src/modules/ai-chat/tool-calls/components/AiChatQuestionCard.tsx
 #: src/modules/auth/sign-in-up/components/internal/SignInUpTwoFactorAuthenticationProvision.tsx
 #: src/modules/getting-started/components/GettingStartedStepCard.tsx
 #: src/modules/page-layout/widgets/graph/components/GraphWidgetLegend.tsx
@@ -22199,6 +22248,11 @@ msgstr "מספר הימים לשמירת יומנים ({minEventLogRetentionInDa
 msgid "Number of decimals"
 msgstr "מספר ספרות עשרוניות"
 
+#. js-lingui-id: TpxSkr
+#: src/modules/navigation-menu-item/edit/components/NavigationMenuSectionVisibleItemLimitEditor.tsx
+msgid "Number of items to show"
+msgstr "מספר הפריטים להצגה"
+
 #. js-lingui-id: Dh3U6L
 #: src/modules/activities/calendar/components/CalendarEventComposerRecurrenceFields.tsx
 msgid "Number of occurrences"
@@ -23039,6 +23093,11 @@ msgstr "או"
 msgid "Or"
 msgstr "או"
 
+#. js-lingui-id: LB8WVl
+#: src/modules/ai-chat/tool-calls/components/AiChatQuestionOtherOption.tsx
+msgid "Or write your own response"
+msgstr "או כתבו תגובה משלכם"
+
 #. js-lingui-id: 4OE5Sf
 #: src/modules/advanced-text-editor/constants/RichTextColorDisplayNames.ts
 #: src/modules/ui/input/hooks/useColorLabels.ts
@@ -23119,7 +23178,6 @@ msgid "Original message unavailable"
 msgstr "ההודעה המקורית אינה זמינה"
 
 #. js-lingui-id: /IX/7x
-#: src/modules/ai-chat/tool-calls/components/AiChatQuestionOtherOption.tsx
 #: src/modules/command-menu-item/edit/components/SidePanelCommandMenuItemEditPage.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/object-core/components/CoreObjectRunsPerDayChart.tsx
@@ -24289,7 +24347,7 @@ msgid "Previous step"
 msgstr "השלב הקודם"
 
 #. js-lingui-id: rLvhNs
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalRecordReview.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatApprovalChangedValue.tsx
 msgid "Previous value:"
 msgstr "ערך קודם:"
 
@@ -24301,12 +24359,12 @@ msgstr "תמחור"
 #. js-lingui-id: T/R+Qz
 #: src/modules/settings/domains/components/SettingsPublicDomainsListCard.tsx
 msgid "Primary"
-msgstr ""
+msgstr "ראשי"
 
 #. js-lingui-id: EaABPC
 #: src/modules/settings/domains/components/SettingPublicDomainRowDropdownMenu.tsx
 msgid "Primary domain updated"
-msgstr ""
+msgstr "הדומיין הראשי עודכן"
 
 #. js-lingui-id: 0Ni6nR
 #: src/modules/object-record/record-field/ui/form-types/components/FormEmailsFieldInput.tsx
@@ -24455,6 +24513,8 @@ msgid "Profile Picture"
 msgstr ""
 
 #. js-lingui-id: W9uQXX
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptNotice.tsx
+#: src/modules/side-panel/pages/ai-chat-prompt-details/components/SidePanelAiChatPromptDetailsPageContent.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPromptField.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowEditActionAiAgent.tsx
 msgid "Prompt"
@@ -24492,7 +24552,7 @@ msgid "Property value"
 msgstr "ערך המאפיין"
 
 #. js-lingui-id: nHD0EI
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalRecordReview.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatApprovalChangedValue.tsx
 msgid "Proposed value:"
 msgstr "ערך מוצע:"
 
@@ -24552,6 +24612,11 @@ msgstr "נכסים ציבוריים"
 #: src/pages/settings/communications/SettingsWorkspaceUnsubscribeTopicDetail.tsx
 msgid "Public topics appear on the recipient preferences page."
 msgstr "נושאים ציבוריים מופיעים בדף העדפות הנמען."
+
+#. js-lingui-id: EEYbdt
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
+msgid "Publish"
+msgstr "פרסום"
 
 #. js-lingui-id: zSYgxW
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationDistributionTab.tsx
@@ -24975,7 +25040,7 @@ msgid "Recipients are recounted at send time. You can cancel until then."
 msgstr "הנמענים נספרים מחדש בעת השליחה. ניתן לבטל עד אז."
 
 #. js-lingui-id: WEYdDv
-#: src/modules/ai-chat/tool-calls/components/AiChatQuestionCard.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatQuestionOptionItem.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatSchedulingSlots.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminChatAskQuestionsQuestion.tsx
 msgid "Recommended"
@@ -25169,7 +25234,6 @@ msgid "Record-level filter"
 msgstr "מסנן ברמת הרשומה"
 
 #. js-lingui-id: jdetKb
-#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails.tsx
 msgid "Record:"
 msgstr "רשומה:"
@@ -25361,7 +25425,6 @@ msgstr "רשום ב-Twenty בתור {appName} הרשמי"
 
 #. js-lingui-id: 1t/NnN
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
-#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
 msgid "Reject"
 msgstr "דחה"
 
@@ -26304,8 +26367,7 @@ msgid "role"
 msgstr "תפקיד"
 
 #. js-lingui-id: GDvlUT
-#: src/modules/conditional-availability/filter-builder/components/__stories__/ConditionalAvailabilityFilterBuilder.stories.tsx
-#: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.tsx
+#: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
 #: src/modules/settings/developers/components/SettingsApiKeysTable.tsx
 #: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
 #: src/modules/settings/members/components/MemberPermissionsTab.tsx
@@ -26515,6 +26577,7 @@ msgid "Run AI agents"
 msgstr "הפעלת סוכני AI"
 
 #. js-lingui-id: jaxldt
+#: src/modules/ai/constants/ActionToolApproveLabels.ts
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 msgid "Run code"
 msgstr "הפעלת קוד"
@@ -26710,6 +26773,7 @@ msgstr "שמור סוכן"
 
 #. js-lingui-id: 8tM8+a
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalEmailCard.tsx
+#: src/modules/ai/constants/ActionToolApproveLabels.ts
 msgid "Save as draft"
 msgstr "שמור כטיוטה"
 
@@ -26717,6 +26781,11 @@ msgstr "שמור כטיוטה"
 #: src/modules/views/components/UpdateViewButtonGroup.tsx
 msgid "Save as new view"
 msgstr "שמור כתצוגה חדשה"
+
+#. js-lingui-id: 0Fg/r7
+#: src/modules/ai/constants/ActionToolApproveLabels.ts
+msgid "Save campaign"
+msgstr "שמור קמפיין"
 
 #. js-lingui-id: VenpPu
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldSaveButton.tsx
@@ -26855,6 +26924,7 @@ msgstr "SDK"
 #: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
 #: src/modules/command-menu-item/engine-command/constants/EngineComponentKeyHeadlessComponentMap.tsx
 #: src/modules/command-menu-item/engine-command/constants/EngineComponentKeyHeadlessComponentMap.tsx
+#: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterValueInput.tsx
 #: src/modules/navigation/components/MainNavigationDrawerSearchField.tsx
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownWorkspacesListComponents.tsx
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownWorkspacesListComponents.tsx
@@ -27703,6 +27773,7 @@ msgid "Select a valid target"
 msgstr "בחר יעד חוקי"
 
 #. js-lingui-id: jL3gox
+#: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterValueInput.tsx
 #: src/modules/object-record/record-field/ui/form-types/components/FormBooleanFieldInput.tsx
 msgid "Select a value"
 msgstr "בחר ערך"
@@ -27971,6 +28042,7 @@ msgstr "בחירה"
 #. js-lingui-id: JlFcis
 #: src/modules/activities/emails/components/ChatThreadComposer.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalEmailReviewDeck.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatQuestionCard.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalEmailCard.tsx
 #: src/modules/page-layout/widgets/email-thread/components/EmailThreadComposer.tsx
 #: src/modules/side-panel/pages/compose-email/components/SidePanelComposeEmailPage.tsx
@@ -28004,6 +28076,7 @@ msgstr "שלח קמפיין"
 #. js-lingui-id: 65dxv8
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalEmailReviewDeck.tsx
 #: src/modules/ai-chat/tool-calls/utils/getProposedToolCallLabel.ts
+#: src/modules/ai/constants/ActionToolApproveLabels.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsEmailDetail.tsx
 msgid "Send email"
 msgstr "שליחת דוא\"ל"
@@ -28059,7 +28132,6 @@ msgstr "שלח מאוחר יותר"
 
 #. js-lingui-id: pi1oME
 #: src/modules/ai-chat/composer/components/AiChatSendMessageButton.tsx
-#: src/modules/ai-chat/tool-calls/components/AiChatQuestionCard.tsx
 msgid "Send message"
 msgstr "שלח הודעה"
 
@@ -28072,6 +28144,11 @@ msgstr "שלח עכשיו"
 #: src/modules/activities/emails/utils/buildCampaignSendButtonTitle.ts
 msgid "Send Now"
 msgstr "שלח כעת"
+
+#. js-lingui-id: 4k2VbT
+#: src/modules/ai/constants/ActionToolApproveLabels.ts
+msgid "Send request"
+msgstr "שלח בקשה"
 
 #. js-lingui-id: eus61c
 #: src/modules/settings/experience/components/BrowserNotificationPermissionCard.tsx
@@ -28244,7 +28321,7 @@ msgstr "הגדר כברירת מחדל"
 #. js-lingui-id: S43Y1A
 #: src/modules/settings/domains/components/SettingPublicDomainRowDropdownMenu.tsx
 msgid "Set as primary"
-msgstr ""
+msgstr "הגדר כראשי"
 
 #. js-lingui-id: ml98ku
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldMenuItem.tsx
@@ -28442,6 +28519,11 @@ msgstr "צורה, צבע, פנים"
 msgid "Share"
 msgstr "שתף"
 
+#. js-lingui-id: ErsUGa
+#: src/modules/ai/constants/ActionToolApproveLabels.ts
+msgid "Share record"
+msgstr "שתף רשומה"
+
 #. js-lingui-id: S1jlER
 #: src/modules/settings/privacy/components/SettingsPrivacySharingWithTwenty.tsx
 msgid "Share session replays and AI conversations to help us improve Twenty"
@@ -28605,6 +28687,7 @@ msgid "Show API values"
 msgstr "הצג ערכי API"
 
 #. js-lingui-id: BowKyI
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptNotice.tsx
 #: src/modules/ai-chat/thinking-steps/components/ThinkingToolStepRow.tsx
 msgid "Show details"
 msgstr "הצגת פרטים"
@@ -28903,6 +28986,8 @@ msgstr "מיומנויות"
 #: src/modules/ai-chat/tool-calls/components/AiChatFormCardContent.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionCard.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatTimePickerCard.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
 #: src/modules/onboarding/components/OnboardingSkipButton.tsx
 msgid "Skip"
 msgstr ""
@@ -29298,6 +29383,7 @@ msgstr "פיצול ערכים מרובים"
 
 #. js-lingui-id: /xCSTz
 #: src/modules/inbox/constants/InboxLayoutOptions.ts
+#: src/modules/navigation/constants/OpenRecordInOptions.ts
 msgid "Split view"
 msgstr "תצוגה מפוצלת"
 
@@ -29406,10 +29492,55 @@ msgstr "התחל את המנוי שלך"
 msgid "Started"
 msgstr "התחיל"
 
+#. js-lingui-id: NdUAxF
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
+msgid "Started automatically"
+msgstr "התחיל באופן אוטומטי"
+
+#. js-lingui-id: BWWnfa
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
+msgid "Started on schedule"
+msgstr "התחיל לפי לוח זמנים"
+
 #. js-lingui-id: hTX65V
 #: src/modules/settings/emailing-domains/components/SettingsEmailingDomainVerifyButton.tsx
 msgid "Started verification process"
 msgstr "התחלת תהליך אימות"
+
+#. js-lingui-id: Bk0CUE
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
+msgid "Started when {recordChip} changed"
+msgstr "התחיל כאשר {recordChip} השתנתה"
+
+#. js-lingui-id: 1fDKLQ
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
+msgid "Started when {recordChip} was created"
+msgstr "התחיל כאשר {recordChip} נוצרה"
+
+#. js-lingui-id: uz8DnA
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
+msgid "Started when {recordChip} was created or updated"
+msgstr "התחיל כאשר {recordChip} נוצרה או עודכנה"
+
+#. js-lingui-id: A1SBb1
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
+msgid "Started when {recordChip} was deleted"
+msgstr "התחיל כאשר {recordChip} נמחקה"
+
+#. js-lingui-id: vKg/B/
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
+msgid "Started when {recordChip} was permanently deleted"
+msgstr "התחיל כאשר {recordChip} נמחקה לצמיתות"
+
+#. js-lingui-id: Zp5yru
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
+msgid "Started when {recordChip} was restored"
+msgstr "התחיל כאשר {recordChip} שוחזרה"
+
+#. js-lingui-id: xmVPwF
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
+msgid "Started when {recordChip} was updated"
+msgstr "התחיל כאשר {recordChip} עודכנה"
 
 #. js-lingui-id: rCIXU9
 #: src/modules/settings/billing/components/internal/SettingsBillingSubscriptionInfoCard.tsx
@@ -31460,11 +31591,6 @@ msgstr "רשומה זו נמחקה"
 msgid "This record no longer exists or you cannot see it."
 msgstr "רשומה זו אינה קיימת עוד או שאין לך אפשרות לראות אותה."
 
-#. js-lingui-id: TG0qsx
-#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
-msgid "This record will be deleted:"
-msgstr "רשומה זו תימחק:"
-
 #. js-lingui-id: BifDEA
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
 msgid "This role is assigned to these {roleTargetDisplayName}."
@@ -32160,6 +32286,7 @@ msgid "Trialing"
 msgstr "בתקופת ניסיון"
 
 #. js-lingui-id: H2Sfhg
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptNotice.tsx
 #: src/modules/getting-started/components/GettingStartedWorkflowPreview.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunSource.tsx
 #: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
@@ -32503,11 +32630,6 @@ msgstr "הקלד משהו או לחץ על / לפקודות"
 msgid "Type anything..."
 msgstr "הקלד כל דבר..."
 
-#. js-lingui-id: SILT51
-#: src/modules/ai-chat/tool-calls/components/AiChatQuestionOtherOption.tsx
-msgid "Type your own answer here"
-msgstr "הקלד כאן את התשובה שלך"
-
 #. js-lingui-id: CzFF8d
 #. placeholder {0}: record.type
 #: src/modules/settings/emailing-domains/utils/buildEmailingDomainAiSetupPrompt.ts
@@ -32759,6 +32881,7 @@ msgstr "שגיאה לא ידועה"
 
 #. js-lingui-id: IU3aCs
 #: src/modules/ai-chat/hooks/useGetBrowsingContext.ts
+#: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterFieldSelect.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/utils/getRowLevelPermissionRuleLabel.ts
 msgid "Unknown field"
 msgstr "שדה לא ידוע"
@@ -33107,6 +33230,7 @@ msgid "update"
 msgstr "עדכן"
 
 #. js-lingui-id: EkH9pt
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
 #: src/modules/information-banner/components/billing/InformationBannerBillingSubscriptionPaused.tsx
 #: src/modules/settings/applications/components/SettingsApplicationsTableApplicationRow.tsx
 #: src/modules/settings/applications/components/SettingsApplicationStatusCell.tsx
@@ -33905,6 +34029,11 @@ msgstr "ערכים"
 #: src/modules/log-console/constants/LogConsoleRecordActions.ts
 msgid "Values before deletion"
 msgstr "ערכים לפני המחיקה"
+
+#. js-lingui-id: dpc0qG
+#: src/modules/log-console/constants/LogConsoleSources.tsx
+msgid "Variable"
+msgstr "משתנה"
 
 #. js-lingui-id: M9lOpp
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
@@ -35238,8 +35367,7 @@ msgid "Workspace logo upload failed"
 msgstr "העלאת לוגו סביבת העבודה נכשלה"
 
 #. js-lingui-id: CbGxon
-#: src/modules/conditional-availability/filter-builder/components/__stories__/ConditionalAvailabilityFilterBuilder.stories.tsx
-#: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.tsx
+#: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
 #: src/modules/settings/roles/components/SettingsRolesTableRow.tsx
 msgid "Workspace member"
@@ -35757,6 +35885,11 @@ msgstr "האירועים האחרים שלך"
 #: src/modules/ai-chat/usage/components/AiChatContextUsageButton.tsx
 msgid "Your own AI usage, separate from the workspace credits"
 msgstr "השימוש האישי שלך ב-AI, בנפרד מהקרדיטים של סביבת העבודה"
+
+#. js-lingui-id: nFRjch
+#: src/modules/ai-chat/tool-calls/components/AiChatQuestionOtherOption.tsx
+msgid "Your own response"
+msgstr "התשובה שלך"
 
 #. js-lingui-id: 8mfOAZ
 #: src/modules/settings/billing/components/AddPaymentMethodForm.tsx

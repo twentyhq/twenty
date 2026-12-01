@@ -1374,6 +1374,11 @@ msgstr "'n Agent met hierdie naam bestaan reeds"
 msgid "An agent with this name already exists."
 msgstr "'n Agent met hierdie naam bestaan reeds."
 
+#. js-lingui-id: 6KvzX5
+#: src/engine/core-modules/application/utils/to-allowed-outbound-hosts-or-throw.util.ts
+msgid "An application can declare up to {MAX_ALLOWED_OUTBOUND_HOSTS} allowed outbound hosts"
+msgstr "'n Toepassing kan tot {MAX_ALLOWED_OUTBOUND_HOSTS} toegelate uitgaande gashere verklaar"
+
 #. js-lingui-id: uU52TI
 #: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
 msgid "An application can only start its own workflows."
@@ -10526,7 +10531,7 @@ msgstr "Slegs ’n bedieneradministrateur kan herstelkodes vir hierdie lid bestu
 #. js-lingui-id: IaMNjk
 #: src/engine/core-modules/public-domain/public-domain.exception.ts
 msgid "Only a validated custom domain can be primary."
-msgstr ""
+msgstr "Slegs ’n gevalideerde pasgemaakte domein kan primêr wees."
 
 #. js-lingui-id: VBcVkv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
@@ -16237,7 +16242,7 @@ msgstr "Hierdie aansigtipe is nie op hierdie objek beskikbaar nie"
 #. js-lingui-id: 354vst
 #: src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service.ts
 msgid "This widget can only be added to record pages of objects it applies to."
-msgstr ""
+msgstr "Hierdie legstuk kan slegs by rekordbladsye gevoeg word van voorwerpe waarop dit van toepassing is."
 
 #. js-lingui-id: 2s7ieZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts

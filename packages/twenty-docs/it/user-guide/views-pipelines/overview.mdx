@@ -11,7 +11,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 Le viste sono configurazioni salvate che determinano come vengono visualizzati i tuoi dati. Ogni vista può avere:
 
-* **Layout**: Tabella, Kanban o Calendario
+* **Layout**: Tabella, Kanban, Calendario o Elenco
 * **Filtri**: quali record mostrare
 * **Ordinamento**: come vengono ordinati i record
 * **Campi**: quali colonne sono visibili
@@ -47,18 +47,17 @@ Esistono due modi per creare una nuova visualizzazione.
 1. Vai a qualsiasi oggetto (Persone, Aziende, ecc.)
 2. Fai clic sul nome della vista in alto a sinistra (mostra la vista corrente con una freccia a discesa)
 3. Fai clic su **+ Aggiungi vista**
-4. Dai un nome alla vista e fai clic su **Crea**
-5. Scegli un layout (Tabella, Kanban o Calendario) in **Opzioni**
-6. Aggiungi filtri e ordinamento secondo necessità
-7. Puoi scegliere quali campi visualizzare e riordinarli
-8. Clicca su **Salva**
+4. Assegna un nome alla vista, scegli un **Tipo di vista** (Tabella, Kanban, Calendario o Elenco) e fai clic su **Crea**
+5. Aggiungi filtri e ordinamento secondo necessità
+6. Puoi scegliere quali campi visualizzare e riordinarli
+7. Fai clic su **Aggiorna vista** per salvare i filtri e l'ordinamento
 
 <VimeoEmbed videoId="1145648745" title="Dimostrazione video" />
 
 ### Inizia modificando una vista esistente
 
 1. Vai a qualsiasi oggetto (Persone, Aziende, ecc.)
-2. Scegli un layout (Tabella, Kanban o Calendario) in **Opzioni** e aggiungi filtri e ordinamenti secondo le necessità
+2. Aggiungi filtri e ordinamento secondo necessità (il layout della vista predefinita non può essere modificato; modificalo in **Opzioni → Layout** dopo aver creato la nuova vista)
 3. Fai clic su **Salva come nuova vista**
 4. Dai un nome alla vista e fai clic su **Crea**
 5. Continua a modificare la nuova vista
@@ -72,7 +71,7 @@ Esistono due modi per creare una nuova visualizzazione.
 
 1. Seleziona la vista dal menu a discesa
 2. Apporta le tue modifiche (filtri, ordinamento, colonne)
-3. Fai clic su **Salva** per aggiornare la vista
+3. Fai clic su **Aggiorna vista** per salvare i filtri e l'ordinamento
 
 ### Rinomina una vista o cambia la sua icona
 
@@ -80,7 +79,7 @@ Esistono due modi per creare una nuova visualizzazione.
 2. Fai clic sul menu **⋮** accanto al nome della vista
 3. Seleziona **Modifica**
 4. Modifica il nome o l'icona
-5. Clicca su **Salva**
+5. Premi **Invio** o fai clic sulla freccia indietro per salvare
 
 ### Riordina le viste
 
@@ -104,7 +103,6 @@ Fissa le viste usate di frequente per un accesso rapido:
 2. Fai clic sul menu a discesa della vista
 3. Fai clic sul menu **⋮** accanto alla vista
 4. Seleziona **Elimina**
-5. Conferma l'eliminazione
 
 <Warning>
 Le viste eliminate non possono essere ripristinate. Assicurati di volerla rimuovere prima di confermare.
@@ -123,7 +121,7 @@ Per modificare la visibilità:
    * **Unlisted**: visibile solo a te
 
 <Note>
-La visibilità delle viste predefinite "Tutti [Nome oggetto]" non può essere modificata.
+La visibilità delle viste predefinite "Tutti [Nome oggetto]" non può essere modificata. Per rendere una vista **Workspace** è necessaria l'autorizzazione **Gestisci viste**; senza di essa, le viste create non sono elencate.
 </Note>
 
 ## Prossimi Passi

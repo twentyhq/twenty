@@ -36,6 +36,7 @@ import {
   PREBUILT_INSTALL_LOCK_TTL_MS,
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
 import { LAMBDA_EXECUTOR_DESCRIPTION_PREFIX } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-executor-description-prefix.constant';
+import { LOGIC_FUNCTION_RUNTIME } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import { type LambdaDriverOptions } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/lambda-driver.type';
 import { type LambdaExecutorReference } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/lambda-executor-reference.type';
 import { type LambdaAwsClientService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-aws-client.service';
@@ -335,11 +336,14 @@ export class LambdaExecutorManagerService {
     );
 
     const isActive = lambdaExecutor?.Configuration?.State === 'Active';
+    const isOnCurrentRuntime =
+      lambdaExecutor?.Configuration?.Runtime === LOGIC_FUNCTION_RUNTIME;
 
     // A prebuilt function gets the current executor with its next bundle install.
     const canSkip =
       isDefined(lambdaExecutor) &&
       isActive &&
+      isOnCurrentRuntime &&
       (this.hasPrebuiltBundle(lambdaExecutor) ||
         (await this.isExecutorCodeCurrent(lambdaExecutor))) &&
       !flatApplication.isSdkLayerStale &&
@@ -491,7 +495,7 @@ export class LambdaExecutorManagerService {
       new UpdateFunctionConfigurationCommand({
         FunctionName: getLambdaExecutorFunctionName(flatLogicFunction),
         Layers: [depsLayerArn, sdkLayerArn],
-        Runtime: flatLogicFunction.runtime,
+        Runtime: LOGIC_FUNCTION_RUNTIME,
         Timeout: EXECUTOR_LAMBDA_TIMEOUT_SECONDS,
         MemorySize: EXECUTOR_LAMBDA_MEMORY_MB,
         Description: description,
@@ -529,7 +533,7 @@ export class LambdaExecutorManagerService {
         Layers: [depsLayerArn, sdkLayerArn],
         Handler: 'index.handler',
         Role: this.options.lambdaRole,
-        Runtime: flatLogicFunction.runtime,
+        Runtime: LOGIC_FUNCTION_RUNTIME,
         Timeout: EXECUTOR_LAMBDA_TIMEOUT_SECONDS,
         MemorySize: EXECUTOR_LAMBDA_MEMORY_MB,
         EphemeralStorage: { Size: LAMBDA_EPHEMERAL_STORAGE_MB },

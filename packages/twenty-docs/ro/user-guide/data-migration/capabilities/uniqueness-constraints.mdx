@@ -12,11 +12,11 @@ Twenty impune unicitatea pentru anumite câmpuri pentru a preveni înregistrări
 
 ## Câmpuri unice implicite
 
-| Obiect                    | Câmpuri unice        |
-| ------------------------- | -------------------- |
-| **Persoane**              | `id`, `email`        |
-| **Companii**              | `id`, `domain`       |
-| **Obiecte personalizate** | doar `id` (implicit) |
+| Obiect                    | Câmpuri unice                    |
+| ------------------------- | -------------------------------- |
+| **Persoane**              | `id`, **Emails** (e-mail primar) |
+| **Companii**              | `id`, **Nume de domeniu**        |
+| **Obiecte personalizate** | doar `id` (implicit)             |
 
 <Note>Câmpul `id` este identificatorul intern al Twenty, generat automat pentru fiecare înregistrare. Acesta folosește formatul UUID (de ex., `c776ee49-f608-4a77-8cc8-6fe96ae1e43f`).</Note>
 
@@ -53,7 +53,7 @@ Dacă valoarea unui câmp unic se potrivește cu o înregistrare existentă, ace
 <Warning>
 **Înregistrările șterse logic se iau în calcul pentru unicitate.**
 
-Înregistrările șterse logic (vizibile în Command Menu → See deleted records) sunt incluse în verificările de unicitate. Dacă importați o înregistrare cu aceeași valoare unică ca o înregistrare ștearsă, înregistrarea ștearsă va fi **restaurată** cu noile date.
+Înregistrările soft-șterse (vizibile în Command Menu → Vezi șterse [Object]) sunt incluse în verificările unicității. Dacă importați o înregistrare cu aceeași valoare unică ca o înregistrare ștearsă, înregistrarea ștearsă va fi **restaurată** cu noile date.
 </Warning>
 
 ## Detectarea duplicatelor în timpul importului

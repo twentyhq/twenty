@@ -98,7 +98,7 @@ export const Page = () => {
 * **`type` invece di `interface`** — più flessibile, più facile da comporre
 * **Letterali di stringa invece degli enum** — tranne per gli enum generati da GraphQL codegen e le API interne della libreria
 * **Niente `any`** — TypeScript rigoroso applicato
-* **Niente import di tipo** — usa import normali (applicato da Oxlint `typescript/consistent-type-imports`)
+* **Inline type imports** — `import { type Foo } from '...'` for type only import (enforced by Oxlint `typescript/consistent-type-imports`)
 * **Usa [Zod](https://github.com/colinhacks/zod)** per la validazione a runtime di oggetti non tipizzati
 
 ## JavaScript
@@ -134,10 +134,13 @@ const StyledButton = styled.button`
 `;
 
 // ✅ Good
+import { styled } from '@linaria/react';
+import { themeCssVariables } from 'twenty-ui/theme';
+
 const StyledButton = styled.button`
-  color: ${({ theme }) => theme.font.color.primary};
-  font-size: ${({ theme }) => theme.font.size.md};
-  margin-left: ${({ theme }) => theme.spacing(1)};
+  color: ${themeCssVariables.font.color.primary};
+  font-size: ${themeCssVariables.font.size.md};
+  margin-left: ${themeCssVariables.spacing[1]};
 `;
 ```
 
@@ -151,7 +154,7 @@ import { Foo } from '../../../../../testing/decorators/Foo';
 
 // ✅ Good
 import { Foo } from '~/testing/decorators/Foo';
-import { Bar } from '@/modules/bar/components/Bar';
+import { Bar } from '@/bar/components/Bar';
 ```
 
 ## Struttura delle cartelle

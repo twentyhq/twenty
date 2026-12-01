@@ -282,7 +282,7 @@ Note:
 
 Quando esegui lo scaffolding di una nuova app, la CLI crea un file di ruolo predefinito dichiarato con `defineApplicationRole()`:
 
-```ts src/roles/default-role.ts
+```ts src/default-role.ts
 import { defineApplicationRole } from 'twenty-sdk/define';
 
 export const DEFAULT_ROLE_UNIVERSAL_IDENTIFIER =
@@ -298,8 +298,8 @@ export default defineApplicationRole({
   canBeAssignedToApiKeys: false,
   recordsPermissions: {
     canReadAllRecords: true,
-    canUpdateAllRecords: false,
-    canSoftDeleteAllRecords: false,
+    canUpdateAllRecords: true,
+    canSoftDeleteAllRecords: true,
     canDestroyAllRecords: false,
   },
   permissionFlagUniversalIdentifiers: [],
@@ -320,7 +320,7 @@ Il ruolo dell'applicazione è ciò che un workspace esamina quando installa la t
 
 ## Migliori Pratiche
 
-* Parti dal ruolo generato dallo scaffold, poi restringilo progressivamente: il ruolo predefinito concede un ampio accesso in lettura, che raramente è ciò che vuoi in produzione.
+* Iniziare dal ruolo impalcato, poi progressivamente limitarlo — le sovvenzioni di default leggere, aggiorna e cancella l'accesso su ogni oggetto, che raramente è quello che vuoi in produzione.
 * Elenca in `recordsPermissions.objects` solo gli oggetti di cui le tue funzioni hanno effettivamente bisogno.
 * `permissionFlagUniversalIdentifiers` controllano l'accesso alle funzionalità a livello di piattaforma. Mantienili al minimo.
 * Un flag di autorizzazione dichiarato dalla tua app con `definePermissionFlag()` ha un `permissionType`: `'tool'` (il valore predefinito) per una funzionalità che può essere concessa a un agente o a un utente, `'settings'` per un flag che sblocca un'area delle impostazioni.
