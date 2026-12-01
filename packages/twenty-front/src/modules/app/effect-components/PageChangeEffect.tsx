@@ -70,10 +70,12 @@ export const PageChangeEffect = () => {
   const pageChangeEffectNavigateLocation =
     usePageChangeEffectNavigateLocation();
 
+  const recordIndexObjectNamePlural =
+    getRecordIndexObjectNamePluralFromPathname(location.pathname);
+
   // TODO: make useResetRecordSelection accept an empty recordIndexId, then drop StandardObjectNamePlural.Person
   const objectNamePlural =
-    getRecordIndexObjectNamePluralFromPathname(location.pathname) ??
-    StandardObjectNamePlural.Person;
+    recordIndexObjectNamePlural ?? StandardObjectNamePlural.Person;
 
   const contextStoreCurrentViewId = useAtomComponentStateValue(
     contextStoreCurrentViewIdComponentState,
@@ -226,8 +228,7 @@ export const PageChangeEffect = () => {
 
     const isLeavingRecordIndexPage =
       isDefined(previousRecordIndexObjectNamePlural) &&
-      previousRecordIndexObjectNamePlural !==
-        getRecordIndexObjectNamePluralFromPathname(location.pathname);
+      previousRecordIndexObjectNamePlural !== recordIndexObjectNamePlural;
 
     if (isLeavingRecordIndexPage) {
       resetRecordSelection();
@@ -243,8 +244,7 @@ export const PageChangeEffect = () => {
     }
 
     switch (true) {
-      case isMatchingLocation(location, AppPath.RecordIndexPage) ||
-        isMatchingLocation(location, AppPath.RecordSplitViewPage) ||
+      case isDefined(recordIndexObjectNamePlural) ||
         isMatchingLocation(location, AppPath.WorkflowIndexPage) ||
         isMatchingLocation(location, AppPath.AgentIndexPage): {
         resetFocusStackToRecordIndex();
@@ -463,6 +463,7 @@ export const PageChangeEffect = () => {
   }, [
     location,
     previousLocation,
+    recordIndexObjectNamePlural,
     contextStoreCurrentViewType,
     resetRecordSelection,
     unfocusRecordTableRow,
