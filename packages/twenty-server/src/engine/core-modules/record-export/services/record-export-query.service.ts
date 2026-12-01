@@ -24,6 +24,10 @@ import { buildRecordExportSelectedFieldFinder } from 'src/engine/core-modules/re
 import { expandMorphRelationExportFields } from 'src/engine/core-modules/record-export/utils/expand-morph-relation-export-fields.util';
 import { parseRecordExportQueryOrThrow } from 'src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util';
 import { getRecordExportLocale } from 'src/engine/core-modules/record-export/utils/get-record-export-locale.util';
+import { toRecordExportSelections } from 'src/engine/core-modules/record-export/utils/to-record-export-selections.util';
+import { I18nService } from 'src/engine/core-modules/i18n/i18n.service';
+import { getAggregateOperationLabel } from 'src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util';
+import { getAggregateValueLabel } from 'src/modules/dashboard/chart-data/utils/get-aggregate-value-label.util';
 import { ApplicationTranslationCatalogService } from 'src/engine/metadata-modules/application-translation-catalog/services/application-translation-catalog.service';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
 import { buildObjectIdByNameMaps } from 'src/engine/metadata-modules/flat-object-metadata/utils/build-object-id-by-name-maps.util';
@@ -36,6 +40,7 @@ export class RecordExportQueryService {
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly commonFindManyQueryRunnerService: CommonFindManyQueryRunnerService,
     private readonly applicationTranslationCatalogService: ApplicationTranslationCatalogService,
+    private readonly i18nService: I18nService,
   ) {}
 
   async buildContext({
@@ -103,6 +108,9 @@ export class RecordExportQueryService {
           workspaceId: authContext.workspace.id,
         },
       );
+    const i18n = this.i18nService.getI18nInstance(
+      getRecordExportLocale(authContext),
+    );
     // Aliases can select edges and node more than once
     const nodeSelections = fieldSelections
       .filter(({ fieldName }) => fieldName === 'edges')
@@ -112,7 +120,7 @@ export class RecordExportQueryService {
       .flatMap(({ selections }) => selections);
     const columns = buildRecordExportColumns(
       this.buildExportFieldsFromSelectionOrThrow({
-        selections: nodeSelections,
+        selections: toRecordExportSelections(nodeSelections),
         findField: buildRecordExportSelectedFieldFinder({
           flatObjectMetadata,
           flatObjectMetadataMaps,
@@ -123,6 +131,14 @@ export class RecordExportQueryService {
               flatEntity: field,
               i18nContext: getI18nContext(field.applicationId),
             }),
+          labelAggregate: ({ aggregateOperation, aggregateFieldLabel }) =>
+            isDefined(aggregateFieldLabel)
+              ? getAggregateValueLabel({
+                  aggregateOperation,
+                  aggregateFieldLabel,
+                  i18n,
+                })
+              : i18n._(getAggregateOperationLabel(aggregateOperation)),
         }),
       }),
     );
@@ -134,6 +150,15 @@ export class RecordExportQueryService {
       flatFieldMetadataMaps,
     });
 
+    // A list cell ends with the count of the related records the server left out
+    const listedRelationRecordKeys = new Set(
+      columns.flatMap(({ relatedRecordList, relationFieldName }) =>
+        isDefined(relatedRecordList) && isDefined(relationFieldName)
+          ? [relationFieldName]
+          : [],
+      ),
+    );
+
     return {
       columns,
       // The count is read separately, and every row starts with its id
@@ -141,6 +166,27 @@ export class RecordExportQueryService {
         ...selectedFields,
         fields: { ...selectedFields.fields, id: true },
         aggregates: [],
+        relations: Object.fromEntries(
+          Object.entries(selectedFields.relations).map(
+            ([relationRecordKey, relation]) => [
+              relationRecordKey,
+              listedRelationRecordKeys.has(relationRecordKey)
+                ? {
+                    ...relation,
+                    selectedFields: {
+                      ...relation.selectedFields,
+                      aggregates: [
+                        ...new Set([
+                          ...relation.selectedFields.aggregates,
+                          'totalCount',
+                        ]),
+                      ],
+                    },
+                  }
+                : relation,
+            ],
+          ),
+        ),
       },
       filter,
       orderBy,

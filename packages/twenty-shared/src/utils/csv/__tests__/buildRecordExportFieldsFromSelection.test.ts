@@ -1,3 +1,4 @@
+import { AggregateOperations } from '@/types/AggregateOperations';
 import { FieldMetadataType } from '@/types/FieldMetadataType';
 import { buildRecordExportColumns } from '@/utils/csv/buildRecordExportColumns';
 import {
@@ -9,10 +10,16 @@ import {
 const selection = ({
   fieldName,
   selections = [],
+  responseKey,
 }: {
   fieldName: string;
   selections?: RecordExportSelection[];
-}): RecordExportSelection => ({ fieldName, selections });
+  responseKey?: string;
+}): RecordExportSelection => ({
+  fieldName,
+  selections,
+  ...(responseKey !== undefined && { responseKey }),
+});
 
 const companyFields: Record<string, RecordExportSelectedField> = {
   name: {
@@ -31,6 +38,21 @@ const companyFields: Record<string, RecordExportSelectedField> = {
     kind: 'manyToOneRelation',
     name: 'accountOwner',
     label: 'Account Owner',
+    findTargetField: () => undefined,
+  },
+};
+
+const opportunityFields: Record<string, RecordExportSelectedField> = {
+  name: {
+    kind: 'field',
+    name: 'name',
+    label: 'Name',
+    type: FieldMetadataType.TEXT,
+  },
+  company: {
+    kind: 'manyToOneRelation',
+    name: 'company',
+    label: 'Company',
     findTargetField: () => undefined,
   },
 };
@@ -57,6 +79,25 @@ const personFields: Record<string, RecordExportSelectedField> = {
     findTargetField: (gqlFieldName) => companyFields[gqlFieldName],
   },
   opportunities: { kind: 'unsupported', label: 'Opportunities' },
+  pointOfContactForOpportunities: {
+    kind: 'oneToManyRelation',
+    name: 'pointOfContactForOpportunities',
+    label: 'Deals',
+    findTargetField: (gqlFieldName) => opportunityFields[gqlFieldName],
+    findAggregate: (aggregateGqlFieldName) =>
+      ({
+        totalCount: {
+          aggregateOperation: AggregateOperations.COUNT,
+          label: 'Count all',
+          type: FieldMetadataType.NUMBER,
+        },
+        sumAmountAmountMicros: {
+          aggregateOperation: AggregateOperations.SUM,
+          label: 'Sum of Amount',
+          type: FieldMetadataType.CURRENCY,
+        },
+      })[aggregateGqlFieldName],
+  },
 };
 
 const buildColumns = (selections: RecordExportSelection[]) =>
@@ -150,6 +191,84 @@ describe('buildRecordExportFieldsFromSelection', () => {
     ).toEqual(['City', 'Name / Last Name', 'Name / First Name']);
   });
 
+  it('exports the aggregates of related records as summary columns', () => {
+    expect(
+      buildColumns([
+        selection({
+          fieldName: 'pointOfContactForOpportunities',
+          responseKey: 'deals_abc',
+          selections: [
+            selection({ fieldName: 'totalCount' }),
+            selection({ fieldName: 'sumAmountAmountMicros' }),
+          ],
+        }),
+      ]).slice(1),
+    ).toEqual([
+      {
+        fieldName: 'deals_abcTotalCount',
+        label: 'Deals › Count all',
+        type: FieldMetadataType.NUMBER,
+        aggregateOperation: AggregateOperations.COUNT,
+      },
+      {
+        fieldName: 'deals_abcSumAmountAmountMicros',
+        label: 'Deals › Sum of Amount',
+        type: FieldMetadataType.CURRENCY,
+        aggregateOperation: AggregateOperations.SUM,
+      },
+    ]);
+  });
+
+  it('exports the edges of related records as list columns, counting the left-out ones with totalCount', () => {
+    expect(
+      buildColumns([
+        selection({
+          fieldName: 'pointOfContactForOpportunities',
+          responseKey: 'deals_abc',
+          selections: [
+            selection({ fieldName: 'totalCount' }),
+            selection({
+              fieldName: 'edges',
+              selections: [
+                selection({
+                  fieldName: 'node',
+                  selections: [selection({ fieldName: 'name' })],
+                }),
+              ],
+            }),
+          ],
+        }),
+      ]).slice(1),
+    ).toEqual([
+      {
+        fieldName: 'name',
+        label: 'Deals › Name',
+        type: FieldMetadataType.TEXT,
+        relationFieldName: 'deals_abc',
+        relatedRecordList: { totalCountKey: 'deals_abcTotalCount' },
+      },
+    ]);
+  });
+
+  it('keeps two selections of one relation with different arguments apart', () => {
+    expect(
+      buildColumns([
+        selection({
+          fieldName: 'pointOfContactForOpportunities',
+          responseKey: 'deals_open',
+          selections: [selection({ fieldName: 'totalCount' })],
+        }),
+        selection({
+          fieldName: 'pointOfContactForOpportunities',
+          responseKey: 'deals_won',
+          selections: [selection({ fieldName: 'totalCount' })],
+        }),
+      ])
+        .slice(1)
+        .map(({ fieldName }) => fieldName),
+    ).toEqual(['deals_openTotalCount', 'deals_wonTotalCount']);
+  });
+
   it('orders composite sub-field columns as the query selects them', () => {
     expect(
       buildColumns([
@@ -203,6 +322,43 @@ describe('buildRecordExportFieldsFromSelection', () => {
         }),
       ],
       'needs at least one field of its related record',
+    ],
+    [
+      [
+        selection({
+          fieldName: 'pointOfContactForOpportunities',
+          selections: [selection({ fieldName: 'maxAmountAmountMicros' })],
+        }),
+      ],
+      'is not an aggregate of',
+    ],
+    [
+      [selection({ fieldName: 'pointOfContactForOpportunities' })],
+      'needs its edges or at least one aggregate',
+    ],
+    [
+      [
+        selection({
+          fieldName: 'pointOfContactForOpportunities',
+          selections: [
+            selection({
+              fieldName: 'edges',
+              selections: [
+                selection({
+                  fieldName: 'node',
+                  selections: [
+                    selection({
+                      fieldName: 'company',
+                      selections: [selection({ fieldName: 'name' })],
+                    }),
+                  ],
+                }),
+              ],
+            }),
+          ],
+        }),
+      ],
+      'not their relations',
     ],
     [
       [

@@ -1,10 +1,17 @@
-import { FieldMetadataType, RelationType } from 'twenty-shared/types';
+import {
+  AggregateOperations,
+  FieldMetadataType,
+  RelationType,
+} from 'twenty-shared/types';
 import {
   computeRecordExportRelationLabel,
   isDefined,
   isMorphRelationHead,
+  type RecordExportAggregate,
   type RecordExportSelectedFieldFinder,
 } from 'twenty-shared/utils';
+
+import { getAvailableAggregationsFromObjectFields } from 'src/engine/api/graphql/workspace-schema-builder/utils/get-available-aggregations-from-object-fields.util';
 
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
@@ -18,7 +25,13 @@ type RecordExportFieldFinderContext = {
   flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
   flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
   translateField: (field: FlatFieldMetadata) => FlatFieldMetadata;
+  labelAggregate: (aggregate: {
+    aggregateOperation: AggregateOperations;
+    aggregateFieldLabel?: string;
+  }) => string;
 };
+
+const TOTAL_COUNT_GQL_FIELD_NAME = 'totalCount';
 
 export const buildRecordExportSelectedFieldFinder = ({
   flatObjectMetadata,
@@ -26,8 +39,12 @@ export const buildRecordExportSelectedFieldFinder = ({
 }: RecordExportFieldFinderContext & {
   flatObjectMetadata: FlatObjectMetadata;
 }): RecordExportSelectedFieldFinder => {
-  const { flatObjectMetadataMaps, flatFieldMetadataMaps, translateField } =
-    context;
+  const {
+    flatObjectMetadataMaps,
+    flatFieldMetadataMaps,
+    translateField,
+    labelAggregate,
+  } = context;
   const { fieldIdByName, fieldIdByJoinColumnName } =
     buildFieldMapsFromFlatObjectMetadata(
       flatFieldMetadataMaps,
@@ -80,6 +97,52 @@ export const buildRecordExportSelectedFieldFinder = ({
       : undefined;
   };
 
+  const buildAggregateFinder = (
+    relationTargetObject: FlatObjectMetadata,
+  ): ((aggregateGqlFieldName: string) => RecordExportAggregate | undefined) => {
+    const activeTargetFields = findManyFlatEntityByIdInFlatEntityMaps({
+      flatEntityIds: relationTargetObject.fieldIds,
+      flatEntityMaps: flatFieldMetadataMaps,
+    })
+      .filter((targetField) => targetField.isActive)
+      .map(translateField);
+    const aggregationByGqlFieldName = new Map(
+      Object.entries(
+        getAvailableAggregationsFromObjectFields(activeTargetFields),
+      ),
+    );
+
+    return (aggregateGqlFieldName) => {
+      if (aggregateGqlFieldName === TOTAL_COUNT_GQL_FIELD_NAME) {
+        return {
+          aggregateOperation: AggregateOperations.COUNT,
+          label: labelAggregate({
+            aggregateOperation: AggregateOperations.COUNT,
+          }),
+          type: FieldMetadataType.NUMBER,
+        };
+      }
+
+      const aggregation = aggregationByGqlFieldName.get(aggregateGqlFieldName);
+      const aggregatedField = activeTargetFields.find(
+        ({ name }) => name === aggregation?.fromField,
+      );
+
+      if (!isDefined(aggregation) || !isDefined(aggregatedField)) {
+        return undefined;
+      }
+
+      return {
+        aggregateOperation: aggregation.aggregateOperation,
+        label: labelAggregate({
+          aggregateOperation: aggregation.aggregateOperation,
+          aggregateFieldLabel: aggregatedField.label,
+        }),
+        type: aggregation.fromFieldType,
+      };
+    };
+  };
+
   return (gqlFieldName) => {
     const joinColumnField = findActiveField(
       fieldIdByJoinColumnName[gqlFieldName],
@@ -112,21 +175,36 @@ export const buildRecordExportSelectedFieldFinder = ({
       field.relationTargetObjectMetadataId,
     );
 
-    if (
-      field.settings.relationType !== RelationType.MANY_TO_ONE ||
-      isMorphRelationHead(field) ||
-      !isDefined(relationTargetObject)
-    ) {
+    if (isMorphRelationHead(field) || !isDefined(relationTargetObject)) {
+      return { kind: 'unsupported', label: field.label };
+    }
+
+    const relationLabel = computeRecordExportRelationLabel({
+      relationFieldLabel: findRelationFieldLabel(field),
+      morphTargetLabelSingular: findMorphTargetLabelSingular(field),
+    });
+
+    if (field.settings.relationType === RelationType.ONE_TO_MANY) {
+      return {
+        kind: 'oneToManyRelation',
+        name: field.name,
+        label: relationLabel,
+        findTargetField: buildRecordExportSelectedFieldFinder({
+          ...context,
+          flatObjectMetadata: relationTargetObject,
+        }),
+        findAggregate: buildAggregateFinder(relationTargetObject),
+      };
+    }
+
+    if (field.settings.relationType !== RelationType.MANY_TO_ONE) {
       return { kind: 'unsupported', label: field.label };
     }
 
     return {
       kind: 'manyToOneRelation',
       name: field.name,
-      label: computeRecordExportRelationLabel({
-        relationFieldLabel: findRelationFieldLabel(field),
-        morphTargetLabelSingular: findMorphTargetLabelSingular(field),
-      }),
+      label: relationLabel,
       findTargetField: buildRecordExportSelectedFieldFinder({
         ...context,
         flatObjectMetadata: relationTargetObject,

@@ -1,14 +1,79 @@
 import { type RecordExportSelection } from '@/utils/csv/buildRecordExportFieldsFromSelection';
 import { capitalize } from '@/utils/strings/capitalize';
+import { isDefined } from '@/utils/validation/isDefined';
+
+type RelationArgumentVariable = {
+  argumentName: string;
+  variableName: string;
+  variableType: string;
+  value: unknown;
+};
+
+// Arguments go in as variables because some filter values are enums, which inline JSON cannot express
+const getRelationArgumentVariables = ({
+  responseKey,
+  arguments: relationArguments,
+  relationObjectNameSingular,
+}: RecordExportSelection): RelationArgumentVariable[] => {
+  if (
+    !isDefined(responseKey) ||
+    !isDefined(relationArguments) ||
+    !isDefined(relationObjectNameSingular)
+  ) {
+    return [];
+  }
+
+  const typeName = capitalize(relationObjectNameSingular);
+
+  return [
+    {
+      argumentName: 'filter',
+      variableName: `${responseKey}Filter`,
+      variableType: `${typeName}FilterInput`,
+      value: relationArguments.filter,
+    },
+    {
+      argumentName: 'orderBy',
+      variableName: `${responseKey}OrderBy`,
+      variableType: `[${typeName}OrderByInput]`,
+      value: relationArguments.orderBy,
+    },
+    {
+      argumentName: 'first',
+      variableName: `${responseKey}First`,
+      variableType: 'Int',
+      value: relationArguments.first,
+    },
+  ].filter(({ value }) => isDefined(value));
+};
+
+const collectRelationArgumentVariables = (
+  selections: RecordExportSelection[],
+): RelationArgumentVariable[] =>
+  selections.flatMap((selection) => [
+    ...getRelationArgumentVariables(selection),
+    ...collectRelationArgumentVariables(selection.selections),
+  ]);
+
+const serializeSelection = (selection: RecordExportSelection): string => {
+  const argumentVariables = getRelationArgumentVariables(selection);
+  const head =
+    argumentVariables.length > 0
+      ? `${selection.responseKey}: ${selection.fieldName}(${argumentVariables
+          .map(
+            ({ argumentName, variableName }) =>
+              `${argumentName}: $${variableName}`,
+          )
+          .join(', ')})`
+      : selection.fieldName;
+
+  return selection.selections.length > 0
+    ? `${head} { ${serializeSelections(selection.selections)} }`
+    : head;
+};
 
 const serializeSelections = (selections: RecordExportSelection[]): string =>
-  selections
-    .map(({ fieldName, selections: subSelections }) =>
-      subSelections.length > 0
-        ? `${fieldName} { ${serializeSelections(subSelections)} }`
-        : fieldName,
-    )
-    .join(' ');
+  selections.map(serializeSelection).join(' ');
 
 export const buildRecordExportQuery = ({
   objectNameSingular,
@@ -18,8 +83,25 @@ export const buildRecordExportQuery = ({
   objectNameSingular: string;
   objectNamePlural: string;
   selections: RecordExportSelection[];
-}): string => {
+}): { query: string; variables: Record<string, unknown> } => {
   const typeName = capitalize(objectNameSingular);
+  const relationArgumentVariables =
+    collectRelationArgumentVariables(selections);
+  const variableDefinitions = [
+    `$filter: ${typeName}FilterInput`,
+    `$orderBy: [${typeName}OrderByInput]`,
+    ...relationArgumentVariables.map(
+      ({ variableName, variableType }) => `$${variableName}: ${variableType}`,
+    ),
+  ].join(', ');
 
-  return `query ExportRecords($filter: ${typeName}FilterInput, $orderBy: [${typeName}OrderByInput]) { ${objectNamePlural}(filter: $filter, orderBy: $orderBy) { edges { node { ${serializeSelections(selections)} } } } }`;
+  return {
+    query: `query ExportRecords(${variableDefinitions}) { ${objectNamePlural}(filter: $filter, orderBy: $orderBy) { edges { node { ${serializeSelections(selections)} } } } }`,
+    variables: Object.fromEntries(
+      relationArgumentVariables.map(({ variableName, value }) => [
+        variableName,
+        value,
+      ]),
+    ),
+  };
 };

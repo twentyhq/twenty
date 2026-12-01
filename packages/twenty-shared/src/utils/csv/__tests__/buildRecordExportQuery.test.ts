@@ -21,8 +21,45 @@ describe('buildRecordExportQuery', () => {
           },
         ],
       }),
-    ).toBe(
-      'query ExportRecords($filter: PersonFilterInput, $orderBy: [PersonOrderByInput]) { people(filter: $filter, orderBy: $orderBy) { edges { node { id name { firstName lastName } company { name } } } } }',
-    );
+    ).toEqual({
+      query:
+        'query ExportRecords($filter: PersonFilterInput, $orderBy: [PersonOrderByInput]) { people(filter: $filter, orderBy: $orderBy) { edges { node { id name { firstName lastName } company { name } } } } }',
+      variables: {},
+    });
+  });
+
+  it('passes the arguments of a related-record selection as variables', () => {
+    const filter = { stage: { in: ['NEW'] } };
+
+    expect(
+      buildRecordExportQuery({
+        objectNameSingular: 'company',
+        objectNamePlural: 'companies',
+        selections: [
+          {
+            fieldName: 'opportunities',
+            responseKey: 'opportunities_abc',
+            relationObjectNameSingular: 'opportunity',
+            arguments: { filter, first: 5 },
+            selections: [
+              { fieldName: 'totalCount', selections: [] },
+              {
+                fieldName: 'edges',
+                selections: [
+                  {
+                    fieldName: 'node',
+                    selections: [{ fieldName: 'name', selections: [] }],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      }),
+    ).toEqual({
+      query:
+        'query ExportRecords($filter: CompanyFilterInput, $orderBy: [CompanyOrderByInput], $opportunities_abcFilter: OpportunityFilterInput, $opportunities_abcFirst: Int) { companies(filter: $filter, orderBy: $orderBy) { edges { node { opportunities_abc: opportunities(filter: $opportunities_abcFilter, first: $opportunities_abcFirst) { totalCount edges { node { name } } } } } } }',
+      variables: { opportunities_abcFilter: filter, opportunities_abcFirst: 5 },
+    });
   });
 });

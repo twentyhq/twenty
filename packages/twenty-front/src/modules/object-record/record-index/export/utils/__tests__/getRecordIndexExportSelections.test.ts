@@ -1,4 +1,5 @@
 import { getRecordIndexExportSelections } from '@/object-record/record-index/export/utils/getRecordIndexExportSelections';
+import { AggregateOperations } from '@/object-record/record-table/constants/AggregateOperations';
 import { ViewType } from '@/views/types/ViewType';
 import { buildRecordExportQuery, isDefined } from 'twenty-shared/utils';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
@@ -45,6 +46,21 @@ describe('getRecordIndexExportSelections', () => {
     objectMetadataItem: company,
     fieldName: 'employees',
   });
+  const opportunity = getMockObjectMetadataItemOrThrow('opportunity');
+  const personOpportunities = findFieldOrThrow({
+    objectMetadataItem: person,
+    fieldName: 'pointOfContactForOpportunities',
+  });
+  const opportunityName = findFieldOrThrow({
+    objectMetadataItem: opportunity,
+    fieldName: 'name',
+  });
+  const opportunityAmount = findFieldOrThrow({
+    objectMetadataItem: opportunity,
+    fieldName: 'amount',
+  });
+  const relationScope = { filters: [], filterGroups: [], sorts: [], limit: 3 };
+  const openDealsFilter = { stage: { in: ['NEW'] } };
 
   const exportQuery = (isLookupColumnsEnabled: boolean) =>
     buildRecordExportQuery({
@@ -73,8 +89,9 @@ describe('getRecordIndexExportSelections', () => {
         objectMetadataItem: person,
         objectMetadataItems,
         isLookupColumnsEnabled,
+        scopedRelationAliases: [],
       }),
-    });
+    }).query;
 
   it('selects own columns, relation ids and lookup fields, leaving out columns it cannot export yet', () => {
     expect(exportQuery(true)).toContain(
@@ -86,29 +103,134 @@ describe('getRecordIndexExportSelections', () => {
     expect(exportQuery(false)).toContain('{ node { id companyId city } }');
   });
 
-  it('leaves out scoped columns, which render as the plain relation while lookups are disabled', () => {
-    const exportSelections = (isLookupColumnsEnabled: boolean) =>
+  it('selects the aggregate of a summary column and the records of a list column, with their scope as arguments', () => {
+    const selections = getRecordIndexExportSelections({
+      recordFields: [
+        {
+          id: 'open-deals-amount',
+          fieldMetadataItemId: personOpportunities.id,
+          isCanonical: false,
+          relationScope,
+        },
+        {
+          id: 'open-deals',
+          fieldMetadataItemId: personOpportunities.id,
+          isCanonical: false,
+          relationScope,
+        },
+      ],
+      objectMetadataItem: person,
+      objectMetadataItems,
+      isLookupColumnsEnabled: true,
+      scopedRelationAliases: [
+        {
+          recordFieldId: 'open-deals-amount',
+          relationWithArguments: {
+            relationFieldName: personOpportunities.name,
+            filter: openDealsFilter,
+            first: 1,
+            recordGqlFields: { id: true },
+          },
+          relationObjectMetadataItem: opportunity,
+          summary: {
+            aggregateOperation: AggregateOperations.SUM,
+            aggregatedFieldMetadataItem: opportunityAmount,
+            aggregateGqlFieldName: 'sumAmountAmountMicros',
+          },
+          isRestricted: false,
+        },
+        {
+          recordFieldId: 'open-deals',
+          relationWithArguments: {
+            relationFieldName: personOpportunities.name,
+            filter: openDealsFilter,
+            first: 3,
+            recordGqlFields: { id: true },
+          },
+          relationObjectMetadataItem: opportunity,
+          isRestricted: false,
+        },
+      ],
+    });
+
+    expect(selections.slice(1)).toEqual([
+      {
+        fieldName: personOpportunities.name,
+        responseKey: expect.stringMatching(/^pointOfContactForOpportunities_/),
+        arguments: { filter: openDealsFilter, first: 1 },
+        relationObjectNameSingular: 'opportunity',
+        selections: [{ fieldName: 'sumAmountAmountMicros', selections: [] }],
+      },
+      {
+        fieldName: personOpportunities.name,
+        responseKey: expect.stringMatching(/^pointOfContactForOpportunities_/),
+        arguments: { filter: openDealsFilter, first: 3 },
+        relationObjectNameSingular: 'opportunity',
+        selections: [
+          { fieldName: 'totalCount', selections: [] },
+          {
+            fieldName: 'edges',
+            selections: [
+              {
+                fieldName: 'node',
+                selections: [
+                  { fieldName: opportunityName.name, selections: [] },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ]);
+  });
+
+  it('leaves out restricted scoped columns and lists through a join object', () => {
+    expect(
       getRecordIndexExportSelections({
         recordFields: [
           {
-            fieldMetadataItemId: personCompany.id,
+            id: 'restricted',
+            fieldMetadataItemId: personOpportunities.id,
             isCanonical: false,
-            relationTargetFieldMetadataId: companyName.id,
-            relationScope: {
-              filters: [],
-              filterGroups: [],
-              sorts: [],
-              limit: 3,
-            },
+            relationScope,
           },
         ],
         objectMetadataItem: person,
         objectMetadataItems,
-        isLookupColumnsEnabled,
-      }).map(({ fieldName }) => fieldName);
+        isLookupColumnsEnabled: true,
+        scopedRelationAliases: [
+          {
+            recordFieldId: 'restricted',
+            relationWithArguments: {
+              relationFieldName: personOpportunities.name,
+              recordGqlFields: { id: true },
+            },
+            relationObjectMetadataItem: opportunity,
+            isRestricted: true,
+          },
+        ],
+      }).map(({ fieldName }) => fieldName),
+    ).toEqual(['id']);
+  });
 
-    expect(exportSelections(true)).toEqual(['id']);
-    expect(exportSelections(false)).toEqual(['id', 'companyId']);
+  it('exports a scoped column without its scope as the plain relation', () => {
+    expect(
+      getRecordIndexExportSelections({
+        recordFields: [
+          {
+            id: 'scoped-company',
+            fieldMetadataItemId: personCompany.id,
+            isCanonical: false,
+            relationTargetFieldMetadataId: companyName.id,
+            relationScope,
+          },
+        ],
+        objectMetadataItem: person,
+        objectMetadataItems,
+        isLookupColumnsEnabled: false,
+        scopedRelationAliases: [],
+      }).map(({ fieldName }) => fieldName),
+    ).toEqual(['id', 'companyId']);
   });
 
   it('adds the group-by field of a board, which the board may hide', () => {
@@ -118,6 +240,7 @@ describe('getRecordIndexExportSelections', () => {
         objectMetadataItem: person,
         objectMetadataItems,
         isLookupColumnsEnabled: true,
+        scopedRelationAliases: [],
         viewType,
         groupByFieldMetadataItemId: jobTitle.id,
       }).map(({ fieldName }) => fieldName);

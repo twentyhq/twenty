@@ -1,4 +1,5 @@
 import { COMPOSITE_FIELD_SUB_FIELD_LABELS } from '@/constants/CompositeFieldSubFieldLabels';
+import { type AggregateOperations } from '@/types/AggregateOperations';
 import { doNotTranslate } from '@/i18n/do-not-translate';
 import { FieldMetadataType } from '@/types/FieldMetadataType';
 import { type RecordExportColumn } from '@/types/RecordExportColumn';
@@ -41,6 +42,8 @@ export const buildRecordExportColumns = (
     // Narrows a composite field to these sub-fields, in this order
     subFieldNames?: string[];
     relationFieldName?: string;
+    relatedRecordList?: RecordExportColumn['relatedRecordList'];
+    aggregateOperation?: `${AggregateOperations}`;
   }[],
 ): RecordExportColumn[] => [
   {
@@ -53,9 +56,25 @@ export const buildRecordExportColumns = (
       (field) => isDefined(field.relationFieldName) || field.name !== 'id',
     )
     .flatMap((field): RecordExportColumn[] => {
-      const relationPath = isDefined(field.relationFieldName)
-        ? { relationFieldName: field.relationFieldName }
-        : {};
+      const relationPath = {
+        ...(isDefined(field.relationFieldName) && {
+          relationFieldName: field.relationFieldName,
+        }),
+        ...(isDefined(field.relatedRecordList) && {
+          relatedRecordList: field.relatedRecordList,
+        }),
+      };
+
+      if (isDefined(field.aggregateOperation)) {
+        return [
+          {
+            fieldName: field.name,
+            label: field.label,
+            type: field.type,
+            aggregateOperation: field.aggregateOperation,
+          },
+        ];
+      }
 
       if (
         field.type === FieldMetadataType.RELATION ||
