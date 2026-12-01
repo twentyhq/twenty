@@ -32,6 +32,7 @@ export const CoreAgentNameCell = ({ agent }: CoreAgentNameCellProps) => {
     <StyledContainer>
       <StyledIconContainer>
         <CoreAgentIcon
+          activity="idle-on-row-hover"
           agentId={agent.id}
           avatarColor={agent.avatarColor}
           avatarShape={agent.avatarShape}

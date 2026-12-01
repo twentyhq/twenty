@@ -55,8 +55,12 @@ export const CoreAgentAvatarPicker = ({
   });
   const dropdownId = `core-agent-avatar-picker-${agent.id}`;
 
+  const avatar = (
+    <AssistantAvatar activity="idle" color={color} shape={shape} size={size} />
+  );
+
   if (isReadOnly) {
-    return <AssistantAvatar color={color} shape={shape} size={size} />;
+    return avatar;
   }
 
   const handleShapeChange = (value: string | null) => {
@@ -88,7 +92,7 @@ export const CoreAgentAvatarPicker = ({
       <Dropdown.Trigger
         render={
           <StyledAvatarButton type="button" aria-label={t`Change avatar`}>
-            <AssistantAvatar color={color} shape={shape} size={size} />
+            {avatar}
           </StyledAvatarButton>
         }
       />

@@ -14,6 +14,7 @@ export const NavigationMenuItemAgentIcon = ({
 
   return (
     <CoreAgentIcon
+      activity="idle-on-row-hover"
       agentId={navigationMenuItem.agentId ?? undefined}
       avatarColor={agent?.avatarColor}
       avatarShape={agent?.avatarShape}
