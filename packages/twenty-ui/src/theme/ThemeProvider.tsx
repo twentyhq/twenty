@@ -35,6 +35,7 @@ export const ThemeProvider = ({
   const isScoped = isDefined(overrides) || !applyToRoot;
 
   const parentThemeContext = React.useContext(ThemeContext);
+  const resolvedAccentColor = accentColor ?? parentThemeContext.accentColor;
   const resolvedProvidedTheme = React.useMemo(
     () =>
       isDefined(providedTheme)
@@ -101,7 +102,7 @@ export const ThemeProvider = ({
     setScopeContainer(isScoped ? wrapperRef.current : null);
   }, [
     colorScheme,
-    accentColor,
+    resolvedAccentColor,
     applyToRoot,
     isScoped,
     overridesKey,
@@ -133,8 +134,13 @@ export const ThemeProvider = ({
   const theme = explicitTheme ?? cssTheme ?? parentThemeContext.theme;
 
   const contextValue = React.useMemo<ThemeContextType>(
-    () => ({ theme, colorScheme, explicitTheme }),
-    [theme, colorScheme, explicitTheme],
+    () => ({
+      theme,
+      colorScheme,
+      explicitTheme,
+      accentColor: resolvedAccentColor,
+    }),
+    [theme, colorScheme, explicitTheme, resolvedAccentColor],
   );
 
   if (!isScoped) {
@@ -146,8 +152,11 @@ export const ThemeProvider = ({
   }
 
   const scopeStyle = {
-    ...(isDefined(accentColor)
-      ? getAccentCssVariables({ accentColor, colorScheme })
+    ...(isDefined(resolvedAccentColor)
+      ? getAccentCssVariables({
+          accentColor: resolvedAccentColor,
+          colorScheme,
+        })
       : {}),
     ...overrides,
   } as React.CSSProperties;
