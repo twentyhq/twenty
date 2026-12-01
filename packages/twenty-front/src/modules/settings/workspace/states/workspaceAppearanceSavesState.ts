@@ -2,16 +2,14 @@ import { type WorkspaceAppearance } from '@/settings/workspace/types/WorkspaceAp
 import { createAtomState } from '@/ui/utilities/state/jotai/utils/createAtomState';
 
 export const workspaceAppearanceSavesState = createAtomState<{
-  pendingCount: number;
-  lastSequence: number;
-  confirmedSequenceByField: Partial<Record<keyof WorkspaceAppearance, number>>;
+  isSaving: boolean;
+  queued: WorkspaceAppearance;
   confirmed: WorkspaceAppearance;
 }>({
   key: 'workspaceAppearanceSavesState',
   defaultValue: {
-    pendingCount: 0,
-    lastSequence: 0,
-    confirmedSequenceByField: {},
+    isSaving: false,
+    queued: {},
     confirmed: {},
   },
 });
