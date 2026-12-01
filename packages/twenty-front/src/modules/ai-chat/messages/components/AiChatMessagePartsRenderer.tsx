@@ -1,4 +1,5 @@
 import { styled } from '@linaria/react';
+import { isDefined } from 'twenty-shared/utils';
 import { isToolUIPart } from 'ai';
 import {
   type ExtendedUIMessagePart,
@@ -7,6 +8,7 @@ import {
 } from 'twenty-shared/ai';
 import { themeCssVariables } from 'twenty-ui/theme';
 
+import { AiChatFadeIn } from '@/ai-chat/components/AiChatFadeIn';
 import { AiChatMessagePartRenderer } from '@/ai-chat/messages/components/AiChatMessagePartRenderer';
 import { AiChatThinkingPlaceholder } from '@/ai-chat/messages/components/AiChatThinkingPlaceholder';
 import { type AiChatMessageRenderItem } from '@/ai-chat/messages/types/AiChatMessageRenderItem';
@@ -25,22 +27,6 @@ const StyledMessagePartsContainer = styled.div`
   display: flex;
   flex-direction: column;
   gap: ${themeCssVariables.spacing[2]};
-
-  @media (prefers-reduced-motion: no-preference) {
-    &[data-is-streaming] > :not(:first-child) {
-      animation: message-part-fade-in
-        calc(${themeCssVariables.animation.duration.normal} * 1s) ease-out both;
-    }
-  }
-
-  @keyframes message-part-fade-in {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
 `;
 
 export const AiChatMessagePartsRenderer = ({
@@ -116,7 +102,7 @@ export const AiChatMessagePartsRenderer = ({
     : visibleRenderItems;
 
   const lastRenderItemIndex = renderItems.length - 1;
-  const lastThinkingStepsRenderItemIndex = renderItems.findLastIndex(
+  const firstThinkingStepsRenderItemIndex = renderItems.findIndex(
     (renderItem) => renderItem.type === 'thinking-steps',
   );
 
@@ -135,49 +121,54 @@ export const AiChatMessagePartsRenderer = ({
 
   const isAuthorHeaderInThinkingSteps =
     renderItems[0]?.type === 'thinking-steps';
+  const isAuthorHeaderRenderedSeparately =
+    isDefined(renderAuthorHeader) && !isAuthorHeaderInThinkingSteps;
 
   return (
     <div>
-      <StyledMessagePartsContainer
-        data-replay-ignore-mutations="true"
-        data-is-streaming={isLastMessageStreaming || undefined}
-      >
-        {!isAuthorHeaderInThinkingSteps &&
-          renderAuthorHeader?.({ isWorking: false })}
-        {renderItems.map((renderItem, index) =>
-          renderItem.type === 'thinking-steps' ? (
-            <ThinkingStepsDisplay
-              key={index}
-              messageId={messageId}
-              renderItemIndex={index}
-              parts={renderItem.parts}
-              isLastMessageStreaming={isLastMessageStreaming}
-              isTrailingWhileStreaming={
-                isLastMessageStreaming &&
-                !hasError &&
-                index === lastRenderItemIndex
-              }
-              workDurationMs={
-                index === lastThinkingStepsRenderItemIndex
-                  ? workDurationMs
-                  : null
-              }
-              renderAuthorHeader={
-                index === 0 && isAuthorHeaderInThinkingSteps
-                  ? renderAuthorHeader
-                  : undefined
-              }
-            />
-          ) : (
-            <AiChatMessagePartRenderer
-              key={index}
-              part={renderItem.part}
-              frontComponentIdByToolName={frontComponentIdByToolName}
-              isStreaming={isLastMessageStreaming}
-              isUserMessage={isUserMessage}
-            />
-          ),
-        )}
+      <StyledMessagePartsContainer data-replay-ignore-mutations="true">
+        {isAuthorHeaderRenderedSeparately &&
+          renderAuthorHeader({ isWorking: false })}
+        {renderItems.map((renderItem, index) => (
+          <AiChatFadeIn
+            key={index}
+            isAnimated={
+              isLastMessageStreaming &&
+              (index > 0 || isAuthorHeaderRenderedSeparately)
+            }
+          >
+            {renderItem.type === 'thinking-steps' ? (
+              <ThinkingStepsDisplay
+                messageId={messageId}
+                renderItemIndex={index}
+                parts={renderItem.parts}
+                isLastMessageStreaming={isLastMessageStreaming}
+                isTrailingWhileStreaming={
+                  isLastMessageStreaming &&
+                  !hasError &&
+                  index === lastRenderItemIndex
+                }
+                workDurationMs={
+                  index === firstThinkingStepsRenderItemIndex
+                    ? workDurationMs
+                    : null
+                }
+                renderAuthorHeader={
+                  index === 0 && isAuthorHeaderInThinkingSteps
+                    ? renderAuthorHeader
+                    : undefined
+                }
+              />
+            ) : (
+              <AiChatMessagePartRenderer
+                part={renderItem.part}
+                frontComponentIdByToolName={frontComponentIdByToolName}
+                isStreaming={isLastMessageStreaming}
+                isUserMessage={isUserMessage}
+              />
+            )}
+          </AiChatFadeIn>
+        ))}
       </StyledMessagePartsContainer>
     </div>
   );

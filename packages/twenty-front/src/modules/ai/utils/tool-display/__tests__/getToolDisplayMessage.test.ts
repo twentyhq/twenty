@@ -340,7 +340,7 @@ describe('getToolDisplayMessage', () => {
         displayContext: emptyDisplayContext,
       });
 
-      expect(message).toBe('Using a tool');
+      expect(message).toBe('Running Some tool');
     });
   });
 
@@ -551,7 +551,7 @@ describe('getToolDisplayMessage', () => {
       expect(message).toContain('Create Dashboard');
     });
 
-    it('should use a generic label when label map has no entry', () => {
+    it('should humanize the tool name when label map has no entry', () => {
       const message = getToolDisplayMessage({
         input: {},
         toolName: 'create_complete_dashboard',
@@ -559,7 +559,7 @@ describe('getToolDisplayMessage', () => {
         displayContext: emptyDisplayContext,
       });
 
-      expect(message).toBe('Used a tool');
+      expect(message).toBe('Ran Create complete dashboard');
     });
 
     it('should use default Ran/Running for action tools without custom status labels', () => {
@@ -697,7 +697,7 @@ describe('getToolDisplayMessage', () => {
       expect(message).toBe('Ran Search Companies');
     });
 
-    it('should unwrap execute_tool and use a generic label without one', () => {
+    it('should unwrap execute_tool and humanize the inner tool name', () => {
       const message = getToolDisplayMessage({
         input: { toolName: 'find_many_companies', arguments: { limit: 10 } },
         toolName: 'execute_tool',
@@ -705,7 +705,7 @@ describe('getToolDisplayMessage', () => {
         displayContext: emptyDisplayContext,
       });
 
-      expect(message).toBe('Used a tool');
+      expect(message).toBe('Ran Find many companies');
     });
 
     it('should unwrap execute_tool called with a functions. prefix', () => {

@@ -17,8 +17,7 @@ import { getFieldFilesValueFromFilePart } from '@/chat/utils/getFieldFilesValueF
 import { ChatMessageDaySeparator } from '@/chat/components/ChatMessageDaySeparator';
 import { AiChatMessageAuthorHeader } from '@/ai-chat/messages/components/AiChatMessageAuthorHeader';
 import { AiChatToolsOnlyTurn } from '@/ai-chat/messages/components/AiChatToolsOnlyTurn';
-import { useHasAiChatMessageFinishedStreamingInView } from '@/ai-chat/messages/hooks/useHasAiChatMessageFinishedStreamingInView';
-import { useAiChatMessageStreamEndedAt } from '@/ai-chat/messages/hooks/useAiChatMessageStreamEndedAt';
+import { useAiChatMessageStreamingSnapshot } from '@/ai-chat/messages/hooks/useAiChatMessageStreamingSnapshot';
 import { isToolsOnlyAiChatMessage } from '@/ai-chat/messages/utils/isToolsOnlyAiChatMessage';
 import { AiChatMessageReplyQuote } from '@/ai-chat/messages/components/AiChatMessageReplyQuote';
 import { AiChatMessagePartsRenderer } from '@/ai-chat/messages/components/AiChatMessagePartsRenderer';
@@ -179,16 +178,11 @@ export const AiChatMessage = ({
     aiChatMessageReactionsFamilyState,
     { messageId },
   );
-  const hasFinishedStreamingInView = useHasAiChatMessageFinishedStreamingInView(
-    {
+  const { hasFinishedStreamingInView, streamEndedAt } =
+    useAiChatMessageStreamingSnapshot({
       messageId,
       isStreaming: isLastMessageStreaming,
-    },
-  );
-  const streamEndedAt = useAiChatMessageStreamEndedAt({
-    messageId,
-    isStreaming: isLastMessageStreaming,
-  });
+    });
 
   if (
     !isDefined(aiChatMessage) ||

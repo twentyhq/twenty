@@ -4,28 +4,13 @@ import { isDefined } from 'twenty-shared/utils';
 import { ThinkingOrbitLoaderIcon } from 'twenty-ui/icon';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
+import { AiChatFadeIn } from '@/ai-chat/components/AiChatFadeIn';
 import { ShimmeringText } from '@/ai-chat/components/ShimmeringText';
 import { AiChatMessageAuthorHeader } from '@/ai-chat/messages/components/AiChatMessageAuthorHeader';
 import { AGENT_MESSAGE_ROLE } from '@/ai-chat/messages/constants/AgentMessageRole';
 import { type RenderAiChatAuthorHeader } from '@/ai-chat/thinking-steps/types/RenderAiChatAuthorHeader';
 
 const PENDING_ASSISTANT_MESSAGE_ID = 'pending-assistant-response';
-
-const StyledPlaceholder = styled.div`
-  @media (prefers-reduced-motion: no-preference) {
-    animation: thinking-placeholder-fade-in
-      calc(${themeCssVariables.animation.duration.normal} * 1s) ease-out both;
-  }
-
-  @keyframes thinking-placeholder-fade-in {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-`;
 
 const StyledSeparator = styled.span`
   color: ${themeCssVariables.font.color.light};
@@ -69,7 +54,7 @@ export const AiChatThinkingPlaceholder = ({
   }
 
   return (
-    <StyledPlaceholder>
+    <AiChatFadeIn>
       {hasPendingAuthorHeader ? (
         <AiChatMessageAuthorHeader
           messageId={PENDING_ASSISTANT_MESSAGE_ID}
@@ -87,6 +72,6 @@ export const AiChatThinkingPlaceholder = ({
           <StyledLabel>{t`Thinking`}</StyledLabel>
         </StyledLoaderRow>
       )}
-    </StyledPlaceholder>
+    </AiChatFadeIn>
   );
 };

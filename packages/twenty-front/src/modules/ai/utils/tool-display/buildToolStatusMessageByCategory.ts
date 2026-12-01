@@ -3,10 +3,12 @@ import { t } from '@lingui/core/macro';
 import { ToolCategory } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
+import { EXECUTE_TOOL_NAME } from '@/ai/constants/ExecuteToolName';
 import { ACTION_TOOL_STATUS_LABELS } from '@/ai/constants/ActionToolStatusLabels';
 import { type ToolDisplayContext } from '@/ai/types/ToolDisplayContext';
 import { buildCrudToolStatusMessage } from '@/ai/utils/tool-display/buildCrudToolStatusMessage';
 import { buildGenericToolStatusMessage } from '@/ai/utils/tool-display/buildGenericToolStatusMessage';
+import { humanizeToolName } from '@/ai/utils/tool-display/humanizeToolName';
 import { pickStatusLabel } from '@/ai/utils/tool-display/pickStatusLabel';
 
 export const buildToolStatusMessageByCategory = ({
@@ -43,7 +45,7 @@ export const buildToolStatusMessageByCategory = ({
 
   const label = displayContext.labelByName.get(toolName);
 
-  if (!isDefined(label)) {
+  if (!isDefined(label) && toolName === EXECUTE_TOOL_NAME) {
     return pickStatusLabel({
       isFinished,
       loadingLabel: t`Using a tool`,
@@ -51,5 +53,8 @@ export const buildToolStatusMessageByCategory = ({
     });
   }
 
-  return buildGenericToolStatusMessage({ label, isFinished });
+  return buildGenericToolStatusMessage({
+    label: label ?? humanizeToolName(toolName),
+    isFinished,
+  });
 };
