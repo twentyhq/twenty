@@ -9,6 +9,7 @@ import { SyncAccessGroupsJob } from 'src/engine/permissions/internal/access-grou
 import { AccessGroupSyncListener } from 'src/engine/permissions/internal/access-group/listeners/access-group-sync.listener';
 import { RecordAccessGroupDeferredPlanExecutorService } from 'src/engine/permissions/internal/access-group/services/record-access-group-deferred-plan-executor.service';
 import { RecordAccessGroupInMemoryPlanExecutorService } from 'src/engine/permissions/internal/access-group/services/record-access-group-in-memory-plan-executor.service';
+import { RecordAccessGroupPlanBuilderService } from 'src/engine/permissions/internal/access-group/services/record-access-group-plan-builder.service';
 import { RecordAccessGroupPlanService } from 'src/engine/permissions/internal/access-group/services/record-access-group-plan.service';
 import { AccessGroupSyncSchedulerService } from 'src/engine/permissions/internal/access-group/services/access-group-sync-scheduler.service';
 import { RecordAccessGroupMetadataMapsService } from 'src/engine/permissions/internal/access-group/services/record-access-group-metadata-maps.service';
@@ -30,6 +31,7 @@ import { WorkspaceMigrationRunnerModule } from 'src/engine/workspace-manager/wor
     WorkspaceMigrationRunnerModule,
   ],
   providers: [
+    RecordAccessGroupPlanBuilderService,
     RecordAccessGroupPlanService,
     RecordAccessGroupDeferredPlanExecutorService,
     RecordAccessGroupInMemoryPlanExecutorService,
@@ -45,6 +47,7 @@ import { WorkspaceMigrationRunnerModule } from 'src/engine/workspace-manager/wor
     RlsWorkspaceMemberRelationValueMapsCacheService,
   ],
   exports: [
+    RecordAccessGroupPlanBuilderService,
     RecordAccessGroupPlanService,
     RecordAccessGroupInMemoryPlanExecutorService,
     AccessGroupSyncSchedulerService,

@@ -4,6 +4,7 @@ import { Injectable } from '@nestjs/common';
 
 import { MAX_RECORDS_RECOMPUTED_IN_WRITE } from 'src/engine/permissions/internal/access-group/constants/max-records-recomputed-in-write.constant';
 import { RecordAccessGroupInMemoryPlanExecutorService } from 'src/engine/permissions/internal/access-group/services/record-access-group-in-memory-plan-executor.service';
+import { RecordAccessGroupPlanBuilderService } from 'src/engine/permissions/internal/access-group/services/record-access-group-plan-builder.service';
 import { RecordAccessGroupPlanService } from 'src/engine/permissions/internal/access-group/services/record-access-group-plan.service';
 import { type RecordAccessGroupInMemoryPlanStep } from 'src/engine/permissions/internal/access-group/types/record-access-group-in-memory-plan-step.type';
 import { type RecordAccessGroupPlanBeforeRecordDeleted } from 'src/engine/permissions/types/record-access-group-plan-before-record-deleted.type';
@@ -12,6 +13,7 @@ import { type RecordPermissionTransactionScope } from 'src/engine/permissions/ty
 @Injectable()
 export class RecordAccessGroupWriteService {
   constructor(
+    private readonly recordAccessGroupPlanBuilderService: RecordAccessGroupPlanBuilderService,
     private readonly recordAccessGroupPlanService: RecordAccessGroupPlanService,
     private readonly recordAccessGroupInMemoryPlanExecutorService: RecordAccessGroupInMemoryPlanExecutorService,
   ) {}
@@ -20,14 +22,16 @@ export class RecordAccessGroupWriteService {
     workspaceId: string;
     objectMetadataId: string;
   }): Promise<boolean> {
-    return this.recordAccessGroupPlanService.isWriteTransactionRequired(input);
+    return this.recordAccessGroupPlanBuilderService.isWriteTransactionRequired(
+      input,
+    );
   }
 
   async isRecordsBeforeWriteRequired(input: {
     workspaceId: string;
     objectMetadataId: string;
   }): Promise<boolean> {
-    return this.recordAccessGroupPlanService.isRecordsBeforeWriteRequired(
+    return this.recordAccessGroupPlanBuilderService.isRecordsBeforeWriteRequired(
       input,
     );
   }
@@ -39,7 +43,7 @@ export class RecordAccessGroupWriteService {
     recordsBefore: Record<string, unknown>[];
     transactionScope: RecordPermissionTransactionScope;
   }): Promise<RecordAccessGroupPlanBeforeRecordDeleted> {
-    return this.recordAccessGroupPlanService.buildPlanBeforeRecordDeleted(
+    return this.recordAccessGroupPlanBuilderService.buildPlanBeforeRecordDeleted(
       input,
     );
   }
@@ -67,15 +71,17 @@ export class RecordAccessGroupWriteService {
   }): Promise<RecordAccessGroupInMemoryPlanStep[]> {
     const plan =
       planBeforeRecordDeleted ??
-      (await this.recordAccessGroupPlanService.buildPlanAfterRecordUpdated({
-        workspaceId,
-        objectMetadataId,
-        writtenRecordIds,
-        isRecomputingWrittenRecords,
-        recordsBefore,
-        updatedColumnNames,
-        transactionScope,
-      }));
+      (await this.recordAccessGroupPlanBuilderService.buildPlanAfterRecordUpdated(
+        {
+          workspaceId,
+          objectMetadataId,
+          writtenRecordIds,
+          isRecomputingWrittenRecords,
+          recordsBefore,
+          updatedColumnNames,
+          transactionScope,
+        },
+      ));
 
     if (!isInTransaction) {
       return plan;
@@ -104,7 +110,7 @@ export class RecordAccessGroupWriteService {
       await this.recordAccessGroupInMemoryPlanExecutorService.executePlan({
         workspaceId,
         steps:
-          await this.recordAccessGroupPlanService.buildStepsAfterAccessGroupChanged(
+          await this.recordAccessGroupPlanBuilderService.buildStepsAfterAccessGroupChanged(
             {
               workspaceId,
               objectMetadataId,

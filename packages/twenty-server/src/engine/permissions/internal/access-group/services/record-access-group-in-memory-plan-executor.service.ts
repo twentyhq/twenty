@@ -4,7 +4,7 @@ import { Injectable } from '@nestjs/common';
 
 import { MAX_RECORDS_RECOMPUTED_IN_WRITE } from 'src/engine/permissions/internal/access-group/constants/max-records-recomputed-in-write.constant';
 import { RecordAccessGroupComputationService } from 'src/engine/permissions/internal/access-group/services/record-access-group-computation.service';
-import { RecordAccessGroupPlanService } from 'src/engine/permissions/internal/access-group/services/record-access-group-plan.service';
+import { RecordAccessGroupPlanBuilderService } from 'src/engine/permissions/internal/access-group/services/record-access-group-plan-builder.service';
 import { type RecordAccessGroupPlanRecordStep } from 'src/engine/permissions/internal/access-group/types/record-access-group-plan-record-step.type';
 import { type RecordAccessGroupInMemoryPlanStep } from 'src/engine/permissions/internal/access-group/types/record-access-group-in-memory-plan-step.type';
 import { type RecordPermissionTransactionScope } from 'src/engine/permissions/types/record-permission-transaction-scope.type';
@@ -13,7 +13,7 @@ import { type RecordPermissionTransactionScope } from 'src/engine/permissions/ty
 export class RecordAccessGroupInMemoryPlanExecutorService {
   constructor(
     private readonly recordAccessGroupComputationService: RecordAccessGroupComputationService,
-    private readonly recordAccessGroupPlanService: RecordAccessGroupPlanService,
+    private readonly recordAccessGroupPlanBuilderService: RecordAccessGroupPlanBuilderService,
   ) {}
 
   async executePlan({
@@ -63,7 +63,7 @@ export class RecordAccessGroupInMemoryPlanExecutorService {
         },
       );
 
-    return this.recordAccessGroupPlanService.buildNextSteps({
+    return this.recordAccessGroupPlanBuilderService.buildNextSteps({
       workspaceId,
       step,
       changedRecordIds,
