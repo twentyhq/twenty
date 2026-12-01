@@ -25,7 +25,12 @@ const RATIO_AGGREGATE_OPERATIONS = new Set<`${AggregateOperations}`>([
   AggregateOperations.PERCENTAGE_NOT_EMPTY,
 ]);
 
-const isAmountMicros = (column: RecordExportColumn) =>
+const isAmountMicros = (
+  column: Pick<
+    RecordExportColumn,
+    'type' | 'aggregateOperation' | 'subFieldName'
+  >,
+) =>
   column.type === FieldMetadataType.CURRENCY &&
   (isDefined(column.aggregateOperation)
     ? !COUNT_AGGREGATE_OPERATIONS.has(column.aggregateOperation) &&
@@ -36,7 +41,10 @@ const normalizeValue = ({
   column,
   value,
 }: {
-  column: RecordExportColumn;
+  column: Pick<
+    RecordExportColumn,
+    'type' | 'aggregateOperation' | 'subFieldName'
+  >;
   value: unknown;
 }): unknown => {
   // A record without related records gets no aggregate back, which counts none of them
@@ -79,33 +87,6 @@ const readSubFieldValue = ({
   return isPlainObject(value) ? value[subFieldName] : undefined;
 };
 
-const keepSelectedKeys = ({
-  value,
-  selectedKeys,
-}: {
-  value: unknown;
-  selectedKeys?: string[];
-}): unknown => {
-  if (!isDefined(selectedKeys)) {
-    return value;
-  }
-
-  const pickSelectedKeys = (item: unknown) =>
-    isPlainObject(item)
-      ? Object.fromEntries(
-          selectedKeys
-            .filter((selectedKey) =>
-              Object.prototype.hasOwnProperty.call(item, selectedKey),
-            )
-            .map((selectedKey) => [selectedKey, item[selectedKey]]),
-        )
-      : item;
-
-  return Array.isArray(value)
-    ? value.map(pickSelectedKeys)
-    : pickSelectedKeys(value);
-};
-
 const readFieldValue = ({
   column,
   record,
@@ -115,12 +96,9 @@ const readFieldValue = ({
 }): unknown =>
   normalizeValue({
     column,
-    value: keepSelectedKeys({
-      value: readSubFieldValue({
-        value: isPlainObject(record) ? record[column.fieldName] : undefined,
-        subFieldName: column.subFieldName,
-      }),
-      selectedKeys: column.selectedKeys,
+    value: readSubFieldValue({
+      value: isPlainObject(record) ? record[column.fieldName] : undefined,
+      subFieldName: column.subFieldName,
     }),
   });
 
