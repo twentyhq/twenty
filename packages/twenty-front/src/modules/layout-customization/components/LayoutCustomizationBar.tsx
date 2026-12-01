@@ -520,7 +520,7 @@ const LayoutCustomizationBarContent = ({
             id={LAYOUT_CUSTOMIZATION_BAR_GOO_FILTER_ID}
             colorInterpolationFilters="sRGB"
           >
-            <feGaussianBlur in="SourceGraphic" stdDeviation="8" />
+            <feGaussianBlur in="SourceGraphic" stdDeviation="4" />
             <feColorMatrix
               mode="matrix"
               values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 60 -30"
