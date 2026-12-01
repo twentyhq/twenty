@@ -84,9 +84,6 @@ export interface LogicFunctionDriver {
   installPrebuiltBundle(
     params: LogicFunctionInstallPrebuiltBundleParams,
   ): Promise<void>;
-  getInstalledBundleChecksum(
-    flatLogicFunction: ExecutableFlatLogicFunction,
-  ): Promise<string | null>;
   warmUp(params: LogicFunctionWarmUpParams): Promise<void>;
   executeHttpRequest(request: HttpEgressRequest): Promise<HttpEgressResponse>;
 }

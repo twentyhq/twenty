@@ -54,6 +54,7 @@ import {
   LogicFunctionExceptionCode,
 } from 'src/engine/metadata-modules/logic-function/logic-function.exception';
 import { type ExecutableFlatLogicFunction } from 'src/engine/core-modules/logic-function/logic-function-drivers/types/executable-flat-logic-function.type';
+import { toPrebuiltBundleInstallException } from 'src/engine/core-modules/logic-function/logic-function-drivers/utils/to-prebuilt-bundle-install-exception';
 import { isLogicFunctionReadyForPrebuiltInstall } from 'src/engine/metadata-modules/logic-function/utils/is-logic-function-ready-for-prebuilt-install.util';
 
 export {
@@ -146,12 +147,6 @@ export class LambdaDriver implements LogicFunctionDriver {
     await this.executorManager.installPrebuiltBundle(params);
   }
 
-  async getInstalledBundleChecksum(
-    flatLogicFunction: ExecutableFlatLogicFunction,
-  ): Promise<string | null> {
-    return this.executorManager.getInstalledBundleChecksum(flatLogicFunction);
-  }
-
   async warmUp({
     flatLogicFunction,
     env,
@@ -211,6 +206,18 @@ export class LambdaDriver implements LogicFunctionDriver {
         flatLogicFunction,
         flatApplication,
       });
+
+      if (executionMode === LogicFunctionExecutionMode.PREBUILT) {
+        await this.executorManager
+          .ensurePrebuiltBundleInstalled({ flatLogicFunction, flatApplication })
+          .catch((error) => {
+            throw toPrebuiltBundleInstallException({
+              error,
+              flatLogicFunction,
+            });
+          });
+      }
+
       buildExecutorMs = Date.now() - buildStart;
 
       currentPhase = LambdaExecutionPhase.FETCH_CODE;

@@ -52,10 +52,6 @@ export class DisabledDriver implements LogicFunctionDriver {
     );
   }
 
-  async getInstalledBundleChecksum(): Promise<string | null> {
-    return null;
-  }
-
   async warmUp(): Promise<void> {}
 
   // Disabling logic functions must not disable workflow HTTP steps.

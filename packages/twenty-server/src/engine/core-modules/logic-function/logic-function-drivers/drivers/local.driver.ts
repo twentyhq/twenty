@@ -51,6 +51,7 @@ import { executeHttpEgressRequest } from 'src/engine/core-modules/tool/tools/htt
 import { type SecureHttpClientService } from 'src/engine/core-modules/secure-http-client/secure-http-client.service';
 import { type HttpEgressRequest } from 'src/engine/core-modules/tool/tools/http-tool/types/http-egress-request.type';
 import { type HttpEgressResponse } from 'src/engine/core-modules/tool/tools/http-tool/types/http-egress-response.type';
+import { toPrebuiltBundleInstallException } from 'src/engine/core-modules/logic-function/logic-function-drivers/utils/to-prebuilt-bundle-install-exception';
 
 export { type LocalDriverOptions } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/local/types/local-driver.type';
 
@@ -219,12 +220,6 @@ export class LocalDriver implements LogicFunctionDriver {
     await this.prebuiltBundle.installPrebuiltBundle(params);
   }
 
-  async getInstalledBundleChecksum(
-    flatLogicFunction: FlatLogicFunction,
-  ): Promise<string | null> {
-    return this.prebuiltBundle.getInstalledBundleChecksum(flatLogicFunction);
-  }
-
   async warmUp(): Promise<void> {}
 
   async execute({
@@ -245,6 +240,14 @@ export class LocalDriver implements LogicFunctionDriver {
         `Cannot run logic function '${flatLogicFunction.id}' in PREBUILT mode: bundle is not installed`,
         LogicFunctionExceptionCode.LOGIC_FUNCTION_PREBUILT_BUNDLE_NOT_INSTALLED,
       );
+    }
+
+    if (executionMode === LogicFunctionExecutionMode.PREBUILT) {
+      await this.prebuiltBundle
+        .installPrebuiltBundle({ flatLogicFunction, flatApplication })
+        .catch((error) => {
+          throw toPrebuiltBundleInstallException({ error, flatLogicFunction });
+        });
     }
 
     await this.layerManager.ensureDepsLayer(flatApplication);

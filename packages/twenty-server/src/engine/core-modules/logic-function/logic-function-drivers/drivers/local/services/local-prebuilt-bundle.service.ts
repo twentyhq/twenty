@@ -42,6 +42,12 @@ export class LocalPrebuiltBundleService {
 
     const checksum = flatLogicFunction.checksum;
 
+    if (
+      (await this.getInstalledBundleChecksum(flatLogicFunction)) === checksum
+    ) {
+      return;
+    }
+
     await this.cacheLockService.withLock(
       async () => {
         if (
@@ -88,7 +94,7 @@ export class LocalPrebuiltBundleService {
     );
   }
 
-  async getInstalledBundleChecksum(
+  private async getInstalledBundleChecksum(
     flatLogicFunction: FlatLogicFunction,
   ): Promise<string | null> {
     try {
