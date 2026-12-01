@@ -32,6 +32,7 @@ import {
   type LogicFunctionExecuteResult,
   type LogicFunctionTranspileParams,
   type LogicFunctionTranspileResult,
+  type LogicFunctionPrepareParams,
   type LogicFunctionWarmUpParams,
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/interfaces/logic-function-driver.interface';
 import {
@@ -140,22 +141,38 @@ export class LambdaDriver implements LogicFunctionDriver {
     });
   }
 
-  async warmUp({
+  async prepare({
     flatLogicFunction,
     flatApplication,
+  }: LogicFunctionPrepareParams): Promise<void> {
+    await this.executorManager.buildExecutor({
+      flatLogicFunction,
+      flatApplication,
+    });
+
+    if (
+      flatLogicFunction.executionMode === LogicFunctionExecutionMode.PREBUILT
+    ) {
+      await this.executorManager
+        .ensurePrebuiltBundleInstalled({ flatLogicFunction, flatApplication })
+        .catch((error) => {
+          throw toPrebuiltBundleInstallException({ error, flatLogicFunction });
+        });
+    }
+  }
+
+  async warmUp({
+    flatLogicFunction,
     env,
   }: LogicFunctionWarmUpParams): Promise<void> {
-    await this.ensureLambdaReady({ flatLogicFunction, flatApplication });
-
     // No handlerName: an executor deployed before warm-up support then throws instead of running the handler.
     const warmUpPayload: LambdaDriverWarmUpPayload = {
       isWarmUp: true,
       env: env ?? {},
     };
 
-    const lambdaClient = await this.awsClient.getLambdaClient();
-
     try {
+      const lambdaClient = await this.awsClient.getLambdaClient();
       const result = await lambdaClient.send(
         new InvokeCommand({
           FunctionName: getLambdaExecutorFunctionName(flatLogicFunction),
@@ -204,7 +221,7 @@ export class LambdaDriver implements LogicFunctionDriver {
     try {
       const buildStart = Date.now();
 
-      await this.ensureLambdaReady({ flatLogicFunction, flatApplication });
+      await this.prepare({ flatLogicFunction, flatApplication });
       buildExecutorMs = Date.now() - buildStart;
 
       currentPhase = LambdaExecutionPhase.FETCH_CODE;
@@ -349,26 +366,6 @@ export class LambdaDriver implements LogicFunctionDriver {
         `Lambda invocation failed for function '${flatLogicFunction.id}' during ${currentPhase}: ${error instanceof Error ? error.message : 'Unknown error'}`,
         LogicFunctionExceptionCode.LOGIC_FUNCTION_PLATFORM_EXECUTION_ERROR,
       );
-    }
-  }
-
-  private async ensureLambdaReady({
-    flatLogicFunction,
-    flatApplication,
-  }: Pick<LogicFunctionWarmUpParams, 'flatLogicFunction' | 'flatApplication'>) {
-    await this.executorManager.buildExecutor({
-      flatLogicFunction,
-      flatApplication,
-    });
-
-    if (
-      flatLogicFunction.executionMode === LogicFunctionExecutionMode.PREBUILT
-    ) {
-      await this.executorManager
-        .ensurePrebuiltBundleInstalled({ flatLogicFunction, flatApplication })
-        .catch((error) => {
-          throw toPrebuiltBundleInstallException({ error, flatLogicFunction });
-        });
     }
   }
 

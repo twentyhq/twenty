@@ -37,9 +37,16 @@ export type LogicFunctionExecuteParams = {
   timeoutMs?: number;
 };
 
-export type LogicFunctionWarmUpParams = {
+export type LogicFunctionPrepareParams = {
   flatLogicFunction: ExecutableFlatLogicFunction;
   flatApplication: FlatApplication;
+};
+
+export type LogicFunctionWarmUpParams = {
+  flatLogicFunction: Pick<
+    ExecutableFlatLogicFunction,
+    'id' | 'executorNamePrefix'
+  >;
   env?: Record<string, string>;
 };
 
@@ -74,6 +81,7 @@ export interface LogicFunctionDriver {
   buildDependencies(
     params: BrowserDependenciesBuildParams,
   ): Promise<BrowserDependenciesBuildResult>;
+  prepare(params: LogicFunctionPrepareParams): Promise<void>;
   warmUp(params: LogicFunctionWarmUpParams): Promise<void>;
   executeHttpRequest(request: HttpEgressRequest): Promise<HttpEgressResponse>;
 }

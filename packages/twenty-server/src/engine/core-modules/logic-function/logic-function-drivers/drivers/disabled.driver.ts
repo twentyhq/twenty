@@ -45,6 +45,8 @@ export class DisabledDriver implements LogicFunctionDriver {
     );
   }
 
+  async prepare(): Promise<void> {}
+
   async warmUp(): Promise<void> {}
 
   // Disabling logic functions must not disable workflow HTTP steps.

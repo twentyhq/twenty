@@ -25,7 +25,7 @@ import {
   type LogicFunctionExecuteResult,
   type LogicFunctionTranspileParams,
   type LogicFunctionTranspileResult,
-  type LogicFunctionWarmUpParams,
+  type LogicFunctionPrepareParams,
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/interfaces/logic-function-driver.interface';
 
 import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
@@ -231,9 +231,21 @@ export class LogicFunctionExecutorService {
       return;
     }
 
-    await this.logicFunctionDriverFactory
-      .getCurrentDriver()
-      .warmUp(warmUpParams);
+    const { flatLogicFunction, flatApplication, env } = warmUpParams;
+    const driver = this.logicFunctionDriverFactory.getCurrentDriver();
+
+    await driver.prepare({ flatLogicFunction, flatApplication });
+
+    // Preparing can take minutes, and a stopped app must not run its bundle's top-level code.
+    if (
+      await this.applicationStopService.isApplicationStopped(
+        flatApplication.universalIdentifier,
+      )
+    ) {
+      return;
+    }
+
+    await driver.warmUp({ flatLogicFunction, env });
   }
 
   private async getWarmUpParams({
@@ -242,7 +254,9 @@ export class LogicFunctionExecutorService {
   }: {
     workspaceId: string;
     logicFunctionId: string;
-  }): Promise<LogicFunctionWarmUpParams | null> {
+  }): Promise<
+    (LogicFunctionPrepareParams & { env: Record<string, string> }) | null
+  > {
     try {
       const {
         flatApplication,

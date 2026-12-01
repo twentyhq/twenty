@@ -20,7 +20,7 @@ import {
   type LogicFunctionExecuteResult,
   type LogicFunctionTranspileParams,
   type LogicFunctionTranspileResult,
-  type LogicFunctionWarmUpParams,
+  type LogicFunctionPrepareParams,
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/interfaces/logic-function-driver.interface';
 import {
   type BrowserTranspileParams,
@@ -213,20 +213,12 @@ export class LocalDriver implements LogicFunctionDriver {
 
   async deleteApplicationResources(): Promise<void> {}
 
-  async warmUp({
-    flatLogicFunction,
-    flatApplication,
-  }: LogicFunctionWarmUpParams): Promise<void> {
-    await this.ensurePrebuiltBundleInstalled({
-      flatLogicFunction,
-      flatApplication,
-    });
-  }
+  async warmUp(): Promise<void> {}
 
-  private async ensurePrebuiltBundleInstalled({
+  async prepare({
     flatLogicFunction,
     flatApplication,
-  }: Pick<LogicFunctionWarmUpParams, 'flatLogicFunction' | 'flatApplication'>) {
+  }: LogicFunctionPrepareParams): Promise<void> {
     if (
       flatLogicFunction.executionMode !== LogicFunctionExecutionMode.PREBUILT
     ) {
@@ -260,10 +252,7 @@ export class LocalDriver implements LogicFunctionDriver {
       );
     }
 
-    await this.ensurePrebuiltBundleInstalled({
-      flatLogicFunction,
-      flatApplication,
-    });
+    await this.prepare({ flatLogicFunction, flatApplication });
 
     await this.layerManager.ensureDepsLayer(flatApplication);
     await this.layerManager.ensureSdkLayer(flatApplication);
