@@ -27,6 +27,14 @@ describe('resolveCommandMenuItemAvailabilityNativePageKeyAlias', () => {
     ).toEqual({ availabilityNativePageKey: null });
   });
 
+  it('should reject an unknown alias instead of dropping the scope', () => {
+    expect(() =>
+      resolveCommandMenuItemAvailabilityNativePageKeyAlias({
+        availabilityCoreObjectName: 'agent',
+      }),
+    ).toThrow('Unknown availabilityCoreObjectName agent');
+  });
+
   it('should accept both fields when they match', () => {
     expect(
       resolveCommandMenuItemAvailabilityNativePageKeyAlias({

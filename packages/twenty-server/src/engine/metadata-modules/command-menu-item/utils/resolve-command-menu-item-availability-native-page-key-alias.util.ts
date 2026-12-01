@@ -3,6 +3,7 @@ import {
   DEPRECATED_COMMAND_MENU_CORE_OBJECT_NAME_ALIAS,
   type NativePageKey,
 } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 
 import {
   CommandMenuItemException,
@@ -13,7 +14,7 @@ import {
 export const resolveCommandMenuItemAvailabilityNativePageKeyAlias = <
   TInput extends {
     availabilityNativePageKey?: NativePageKey | null;
-    availabilityCoreObjectName?: 'workflow' | null;
+    availabilityCoreObjectName?: string | null;
   },
 >(
   input: TInput,
@@ -24,11 +25,23 @@ export const resolveCommandMenuItemAvailabilityNativePageKeyAlias = <
     return inputWithoutCoreObjectName;
   }
 
-  const aliasedNativePageKey =
-    availabilityCoreObjectName ===
-    DEPRECATED_COMMAND_MENU_CORE_OBJECT_NAME_ALIAS.coreObjectName
-      ? DEPRECATED_COMMAND_MENU_CORE_OBJECT_NAME_ALIAS.nativePageKey
-      : null;
+  if (
+    isDefined(availabilityCoreObjectName) &&
+    availabilityCoreObjectName !==
+      DEPRECATED_COMMAND_MENU_CORE_OBJECT_NAME_ALIAS.coreObjectName
+  ) {
+    throw new CommandMenuItemException(
+      `Unknown availabilityCoreObjectName ${availabilityCoreObjectName}`,
+      CommandMenuItemExceptionCode.INVALID_COMMAND_MENU_ITEM_INPUT,
+      {
+        userFriendlyMessage: msg`Unknown availabilityCoreObjectName. It is deprecated, use availabilityNativePageKey.`,
+      },
+    );
+  }
+
+  const aliasedNativePageKey = isDefined(availabilityCoreObjectName)
+    ? DEPRECATED_COMMAND_MENU_CORE_OBJECT_NAME_ALIAS.nativePageKey
+    : null;
 
   if (
     inputWithoutCoreObjectName.availabilityNativePageKey !== undefined &&
