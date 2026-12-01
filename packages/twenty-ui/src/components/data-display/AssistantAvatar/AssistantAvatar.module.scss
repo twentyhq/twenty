@@ -5,17 +5,6 @@
   vertical-align: middle;
 }
 
-.body,
-.face {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  mask-repeat: no-repeat;
-  mask-position: center;
-  mask-size: contain;
-  mask-mode: alpha;
-}
-
 .body {
   background-color: var(--assistant-avatar-body-color);
 }

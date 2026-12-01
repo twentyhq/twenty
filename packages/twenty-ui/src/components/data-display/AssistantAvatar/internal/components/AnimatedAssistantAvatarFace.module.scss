@@ -8,8 +8,6 @@ $sleepy-duration: 2710ms;
 $love-duration: 1660ms;
 
 .root,
-.eye,
-.wink,
 .sleepSymbol {
   position: absolute;
   inset: 0;
@@ -24,10 +22,6 @@ $love-duration: 1660ms;
 .wink,
 .sleepSymbol {
   background-color: var(--assistant-avatar-face-color);
-  mask-repeat: no-repeat;
-  mask-position: center;
-  mask-size: contain;
-  mask-mode: alpha;
   animation-timing-function: ease-in-out;
   animation-iteration-count: infinite;
 }
@@ -49,6 +43,10 @@ $love-duration: 1660ms;
 }
 
 .sleepSymbol {
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+  mask-mode: alpha;
   transform-origin: 77.50016% 24.00098%;
 }
 
