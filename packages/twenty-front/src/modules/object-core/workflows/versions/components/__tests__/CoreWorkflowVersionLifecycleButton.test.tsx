@@ -82,6 +82,8 @@ describe('CoreWorkflowVersionLifecycleButton', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Deactivate' }));
 
+    expect(mockDeactivateWorkflowVersion).toHaveBeenCalledTimes(1);
+
     expect(mockDeactivateWorkflowVersion).toHaveBeenCalledWith({
       workflowVersionId: 'last-published',
     });
@@ -94,6 +96,8 @@ describe('CoreWorkflowVersionLifecycleButton', () => {
     });
 
     await userEvent.click(screen.getByRole('button', { name: 'Activate' }));
+
+    expect(mockActivateWorkflowVersion).toHaveBeenCalledTimes(1);
 
     expect(mockActivateWorkflowVersion).toHaveBeenCalledWith({
       workflowVersionId: 'last-published',
@@ -110,7 +114,7 @@ describe('CoreWorkflowVersionLifecycleButton', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Deactivate' }));
 
-    expect(mockEnqueueToast).toHaveBeenCalled();
+    expect(mockEnqueueToast).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('button', { name: 'Deactivate' })).toBeEnabled();
   });
 
