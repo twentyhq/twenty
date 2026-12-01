@@ -1,6 +1,6 @@
 # Setup
 
-LinkedIn accounts are connected through [Unipile](https://www.unipile.com) (API v2). On Twenty Cloud this is already configured; this guide is for self-hosted instances and local development.
+LinkedIn accounts are connected through [Unipile](https://www.unipile.com) (API v2). On Twenty Cloud this is already configured: only [Import rules and limits](#import-rules-and-limits) applies there. The rest of this guide is for self-hosted instances and local development.
 
 ## Prerequisites
 
@@ -44,6 +44,17 @@ The WhatsApp app can share the same Unipile application: give each app its own w
 Unipile only exposes internal `ACo…` profile ids on messages, so the app looks up each participant's public profile URL once and caches it. LinkedIn limits profile lookups to roughly 100 a day per account.
 
 Everything that talks to Unipile lives in `src/unipile` and depends on nothing else in the app, so it can be shared with other Unipile-backed apps.
+
+## Import rules and limits
+
+- **Shared files are attached up to 25 MB.** Images, videos, voice notes and documents come with their message.
+- **Replies go to existing conversations.** You can reply from Twenty to any imported conversation, with files of up to 25 MB each once message attachments are enabled on your workspace. Starting a new conversation happens on LinkedIn.
+- **Recent history is imported on its own.** Connecting your account imports your 50 most recent conversations, most recent first, and so does reconnecting it or changing what gets imported (import, contact auto-creation, people matching). LinkedIn allows about 100 profile lookups a day per account: the import keeps part of them for new messages and, once its share is used, resumes the next day.
+- **You can pick the conversations to import.** In **Import**, choose **Selected chats** and tick the conversations Twenty should bring in: only those are imported, new messages and history alike, whoever is in them. The list shows your 200 most recent conversations at most, and up to 200 can be selected.
+- **Contacts only and group chats start from names.** There, a participant's LinkedIn profile is first looked up only when a Person has the same first and last name, so a contact saved under another name is not recognized until their LinkedIn URL is known. Once a contact is found and contact auto-creation applies, the other participants are looked up too, so they can be created.
+- **A group conversation shows on every member.** Each message of a group is linked to all its members, so the conversation appears on the record of each of them. Members of groups imported earlier are linked the next time the history is imported.
+- **Namesakes are not guessed.** When several People share a participant's name, nobody is linked: add the LinkedIn URL to the right Person and their messages link to it.
+- **Settings are per connection.** Import, visibility, contact auto-creation and people matching live in **Settings → Apps preferences → LinkedIn → Sync** and apply to one of your connections: with several, pick the one to configure at the top of the page.
 
 ## Development
 
