@@ -1007,7 +1007,9 @@ export class ViewWidgetUpsertService {
           direction: inputSort.direction ?? ViewSortDirection.ASC,
           relationTargetFieldMetadataId: null,
           relationTargetFieldMetadataUniversalIdentifier: null,
-          createdAt: now,
+          createdAt: new Date(
+            new Date(now).getTime() + sortsToCreate.length,
+          ).toISOString(),
           updatedAt: now,
           deletedAt: null,
         });

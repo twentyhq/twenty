@@ -233,7 +233,7 @@ export class UpsertCompleteViewTool extends BaseTool<
 
       if (isDefined(widget)) {
         throw new ViewException(
-          `View "${existingView.name}" belongs to widget "${widget.title}" (${widget.id}). Use get_page_layout_widget and update_page_layout_widget_view with that widget id to change its layout, group by or calendar settings. Its fields, filters and sorts are changed by the user in the widget's Edit Layout.`,
+          `View "${existingView.name}" belongs to widget "${widget.title}" (${widget.id}). Change it with get_page_layout_widget and update_page_layout_widget_view using that widget id.`,
           ViewExceptionCode.INVALID_VIEW_DATA,
         );
       }

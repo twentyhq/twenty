@@ -13,7 +13,14 @@ import { PageLayoutWidgetViewToolService } from 'src/engine/metadata-modules/pag
 import { type PageLayoutWidgetToolOutput } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-widget-tool-output.type';
 import { type PageLayoutWidgetViewToolContext } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-widget-view-tool-context.type';
 import { buildPageLayoutWidgetToolOutput } from 'src/engine/metadata-modules/page-layout/tools/utils/build-page-layout-widget-tool-output.util';
+import { computeWidgetViewFieldsUpsert } from 'src/engine/metadata-modules/page-layout/tools/utils/compute-widget-view-fields-upsert.util';
+import { computeWidgetViewFiltersUpsert } from 'src/engine/metadata-modules/page-layout/tools/utils/compute-widget-view-filters-upsert.util';
 import { computeWidgetViewSettingsUpdate } from 'src/engine/metadata-modules/page-layout/tools/utils/compute-widget-view-settings-update.util';
+import { computeWidgetViewSortsUpsert } from 'src/engine/metadata-modules/page-layout/tools/utils/compute-widget-view-sorts-upsert.util';
+import {
+  ViewException,
+  ViewExceptionCode,
+} from 'src/engine/metadata-modules/view/exceptions/view.exception';
 import { ViewWidgetUpsertService } from 'src/engine/metadata-modules/view/services/view-widget-upsert.service';
 
 const buildUpdatedMessage = ({
@@ -29,7 +36,7 @@ const buildUpdatedMessage = ({
   name: 'update_page_layout_widget_view',
   isDestructive: true,
   description:
-    "Change the embedded view of a Related Records widget (record page widget of type FIELD in a Table, Kanban, List or Calendar layout) or of a record table widget (dashboards or record pages). Edit Layout labels map to: Layout → layout; Group by → mainGroupByFieldName (null = None, required for KANBAN); Hide empty groups → shouldHideEmptyGroups; Date field / Calendar view → calendarFieldName / calendarLayout. Title and placement → update_page_layout_widget. Fields, Filter, Sort, the Field, Card or Editor layouts, Allow editing and Visibility are changed by the user in Edit Layout. Call get_page_layout_widget first: field names resolve against its view.objectName, not the page's object. Omitted keys stay unchanged. Changes apply to this widget on every record of the page's object. Never edit *_WIDGET views with upsert_complete_view or other view tools.",
+    "Change the embedded view of a Related Records widget (record page widget of type FIELD in a Table, Kanban, List or Calendar layout) or of a record table widget (dashboards or record pages). Edit Layout labels map to: Layout → layout; Group by → mainGroupByFieldName (null = None, required for KANBAN); Hide empty groups → shouldHideEmptyGroups; Date field / Calendar view → calendarFieldName / calendarLayout; Fields → fields; Filter → filters (+ filterGroups); Sort → sorts. Title and placement → update_page_layout_widget. The Field, Card or Editor layouts, Allow editing and Visibility are changed by the user in Edit Layout. Call get_page_layout_widget first: field names resolve against its view.objectName, not the page's object. Omitted keys stay unchanged; fields, filters and sorts each replace their whole set. Changes apply to this widget on every record of the page's object. Never edit *_WIDGET views with upsert_complete_view or other view tools.",
   category: ToolCategory.PAGE_LAYOUT,
   accessPolicy: PAGE_LAYOUT_TOOL_ACCESS_POLICY,
   icon: 'IconAppWindow',
@@ -53,7 +60,8 @@ export class UpdatePageLayoutWidgetViewTool extends BaseTool<
     ToolOutput<PageLayoutWidgetToolOutput>
   > {
     const { workspaceId } = context;
-    const { widgetId, ...settingsInput } = input;
+    const { widgetId, fields, filters, filterGroups, sorts, ...settingsInput } =
+      input;
 
     const widgetContext =
       await this.pageLayoutWidgetViewToolService.loadContextOrThrow({
@@ -70,7 +78,10 @@ export class UpdatePageLayoutWidgetViewTool extends BaseTool<
       (value) => !isUndefined(value),
     );
 
-    if (!hasSettingsInput) {
+    if (
+      !hasSettingsInput &&
+      [fields, filters, filterGroups, sorts].every(isUndefined)
+    ) {
       return {
         success: true,
         message: 'No changes requested',
@@ -78,18 +89,53 @@ export class UpdatePageLayoutWidgetViewTool extends BaseTool<
       };
     }
 
-    const { flatFieldMetadataMaps } = widgetContext.flatEntityMaps;
+    if (isDefined(filterGroups) && !isDefined(filters)) {
+      throw new ViewException(
+        'filterGroups is only read together with filters. Send the complete filters list from get_page_layout_widget with it.',
+        ViewExceptionCode.INVALID_VIEW_DATA,
+      );
+    }
 
-    const viewSettings = computeWidgetViewSettingsUpdate({
-      input: settingsInput,
-      snapshot,
-      flatFieldMetadataMaps,
-    });
+    const { flatFieldMetadataMaps, flatObjectMetadataMaps } =
+      widgetContext.flatEntityMaps;
+
+    const viewSettings = hasSettingsInput
+      ? computeWidgetViewSettingsUpdate({
+          input: settingsInput,
+          snapshot,
+          flatFieldMetadataMaps,
+        })
+      : {};
+
+    const filtersUpsert = isDefined(filters)
+      ? computeWidgetViewFiltersUpsert({
+          filters,
+          filterGroups,
+          snapshot,
+          flatFieldMetadataMaps,
+          flatObjectMetadataMaps,
+        })
+      : undefined;
 
     await this.viewWidgetUpsertService.upsertViewWidget({
       input: {
         widgetId,
         ...(!isEmptyObject(viewSettings) && { view: viewSettings }),
+        ...(isDefined(fields) && {
+          viewFields: computeWidgetViewFieldsUpsert({
+            fields,
+            snapshot,
+            flatFieldMetadataMaps,
+          }),
+        }),
+        ...(isDefined(filtersUpsert) && filtersUpsert),
+        ...(isDefined(sorts) && {
+          viewSorts: computeWidgetViewSortsUpsert({
+            sorts,
+            snapshot,
+            flatFieldMetadataMaps,
+          }),
+        }),
       },
       workspaceId,
     });

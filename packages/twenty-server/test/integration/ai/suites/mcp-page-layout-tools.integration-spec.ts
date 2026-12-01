@@ -16,11 +16,15 @@ import {
   PageLayoutTabLayoutMode,
   PageLayoutType,
   ViewFilterOperand,
+  ViewSortDirection,
   ViewType,
   WidgetType,
 } from 'twenty-shared/types';
 
-import { type PageLayoutWidgetToolOutput } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-widget-tool-output.type';
+import {
+  type PageLayoutWidgetToolOutput,
+  type PageLayoutWidgetToolViewOutput,
+} from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-widget-tool-output.type';
 import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget/enums/field-display-mode.enum';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 
@@ -79,6 +83,14 @@ const expectWidgetViewUpdateToFail = async ({
     error: expect.stringContaining(errorSubstring),
   });
 };
+
+const toFieldVisibility = ({
+  fieldName,
+  isVisible,
+}: PageLayoutWidgetToolViewOutput['fields'][number]) => ({
+  fieldName,
+  isVisible,
+});
 
 describe('MCP page layout tools (integration)', () => {
   let pageLayoutId: string;
@@ -337,6 +349,65 @@ describe('MCP page layout tools (integration)', () => {
     });
   });
 
+  it('should replace the user filters and keep the record scope', async () => {
+    expect(
+      await updateWidgetView({
+        widgetId: relatedRecordsWidgetId,
+        filters: [{ fieldName: 'name', operand: 'CONTAINS', value: 'acme' }],
+      }),
+    ).toMatchObject({
+      view: {
+        isScopedToCurrentRecord: true,
+        filters: [{ fieldName: 'name', operand: 'CONTAINS', value: 'acme' }],
+      },
+    });
+
+    await updateWidgetView({ widgetId: relatedRecordsWidgetId, filters: [] });
+
+    expect(await getWidget(relatedRecordsWidgetId)).toMatchObject({
+      view: { isScopedToCurrentRecord: true, filters: [] },
+    });
+  });
+
+  it('should hide one field when view.fields is sent back with isVisible toggled', async () => {
+    await updateWidgetView({
+      widgetId: relatedRecordsWidgetId,
+      fields: [
+        { fieldName: 'name' },
+        { fieldName: 'amount' },
+        { fieldName: 'closeDate', isVisible: false },
+        { fieldName: 'stage' },
+      ],
+    });
+
+    const { view } = await getWidget(relatedRecordsWidgetId);
+
+    jestExpectToBeDefined(view);
+    expect(view.fields.map(toFieldVisibility)).toEqual([
+      { fieldName: 'name', isVisible: true },
+      { fieldName: 'amount', isVisible: true },
+      { fieldName: 'closeDate', isVisible: false },
+      { fieldName: 'stage', isVisible: true },
+    ]);
+
+    await updateWidgetView({
+      widgetId: relatedRecordsWidgetId,
+      fields: view.fields.map((field) =>
+        field.fieldName === 'amount' ? { ...field, isVisible: false } : field,
+      ),
+    });
+
+    const { view: updatedView } = await getWidget(relatedRecordsWidgetId);
+
+    jestExpectToBeDefined(updatedView);
+    expect(updatedView.fields.map(toFieldVisibility)).toEqual([
+      { fieldName: 'name', isVisible: true },
+      { fieldName: 'amount', isVisible: false },
+      { fieldName: 'closeDate', isVisible: false },
+      { fieldName: 'stage', isVisible: true },
+    ]);
+  });
+
   it('should refuse to edit a regular KANBAN view shown by a widget and leave it unchanged', async () => {
     expect(await getWidget(plainKanbanWidgetId)).toMatchObject({
       widget: { id: plainKanbanWidgetId, layout: 'KANBAN' },
@@ -371,5 +442,92 @@ describe('MCP page layout tools (integration)', () => {
       toolArguments: { widgetId: accountOwnerWidgetId, layout: 'TABLE' },
       errorSubstring: 'can only be displayed as',
     });
+  });
+
+  it('should keep sorts in the order sent and require clearing them before a reorder', async () => {
+    const closeDateDescending = {
+      fieldName: 'closeDate',
+      direction: ViewSortDirection.DESC,
+    };
+    const nameAscending = {
+      fieldName: 'name',
+      direction: ViewSortDirection.ASC,
+    };
+
+    await updateWidgetView({ widgetId: relatedRecordsWidgetId, sorts: [] });
+    await updateWidgetView({
+      widgetId: relatedRecordsWidgetId,
+      sorts: [closeDateDescending, nameAscending],
+    });
+
+    expect(await getWidget(relatedRecordsWidgetId)).toMatchObject({
+      view: { sorts: [closeDateDescending, nameAscending] },
+    });
+
+    await expectWidgetViewUpdateToFail({
+      toolArguments: {
+        widgetId: relatedRecordsWidgetId,
+        sorts: [nameAscending, closeDateDescending],
+      },
+      errorSubstring: 'send sorts [] first',
+    });
+
+    expect(await getWidget(relatedRecordsWidgetId)).toMatchObject({
+      view: { sorts: [closeDateDescending, nameAscending] },
+    });
+
+    await updateWidgetView({ widgetId: relatedRecordsWidgetId, sorts: [] });
+    await updateWidgetView({
+      widgetId: relatedRecordsWidgetId,
+      sorts: [nameAscending, closeDateDescending],
+    });
+
+    expect(await getWidget(relatedRecordsWidgetId)).toMatchObject({
+      view: { sorts: [nameAscending, closeDateDescending] },
+    });
+  });
+
+  it('should accept view.filters sent back unchanged with their null keys next to a new filter', async () => {
+    await updateWidgetView({
+      widgetId: relatedRecordsWidgetId,
+      filters: [{ fieldName: 'name', operand: 'CONTAINS', value: 'acme' }],
+    });
+
+    const { view } = await getWidget(relatedRecordsWidgetId);
+
+    jestExpectToBeDefined(view);
+    expect(view.filters).toEqual([
+      expect.objectContaining({
+        fieldName: 'name',
+        operand: 'CONTAINS',
+        value: 'acme',
+        subFieldName: null,
+        relationTargetFieldName: null,
+        filterGroupId: null,
+      }),
+    ]);
+
+    await updateWidgetView({
+      widgetId: relatedRecordsWidgetId,
+      filters: [...view.filters, { fieldName: 'amount', operand: 'IS_EMPTY' }],
+    });
+
+    const { view: updatedView } = await getWidget(relatedRecordsWidgetId);
+
+    jestExpectToBeDefined(updatedView);
+    expect(updatedView.isScopedToCurrentRecord).toBe(true);
+    expect(updatedView.filters).toHaveLength(2);
+    expect(updatedView.filters).toEqual(
+      expect.arrayContaining([
+        ...view.filters,
+        expect.objectContaining({
+          fieldName: 'amount',
+          operand: 'IS_EMPTY',
+          value: '',
+        }),
+      ]),
+    );
+
+    await updateWidgetView({ widgetId: relatedRecordsWidgetId, filters: [] });
   });
 });

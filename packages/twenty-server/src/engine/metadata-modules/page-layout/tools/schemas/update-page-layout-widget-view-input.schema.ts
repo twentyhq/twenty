@@ -1,7 +1,87 @@
-import { ViewCalendarLayout } from 'twenty-shared/types';
+import {
+  ViewCalendarLayout,
+  ViewFilterGroupLogicalOperator,
+  ViewSortDirection,
+} from 'twenty-shared/types';
 import { z } from 'zod';
 
 import { RECORD_TABLE_WIDGET_LAYOUTS } from 'src/engine/metadata-modules/page-layout/tools/constants/record-table-widget-layouts.constant';
+import {
+  viewFilterOperandInputSchema,
+  viewFilterValueInputSchema,
+} from 'src/engine/metadata-modules/view-filter/tools/schemas/view-filter-operand-and-value-input.schema';
+
+const widgetViewFieldInputSchema = z.object({
+  fieldName: z.string().trim().min(1).describe('Field name on view.objectName'),
+  isVisible: z
+    .boolean()
+    .optional()
+    .describe(
+      'false keeps the field hidden at this position; defaults to true',
+    ),
+  size: z
+    .number()
+    .int()
+    .positive()
+    .optional()
+    .describe('Column width in px; omit to keep the current width'),
+});
+
+const widgetViewFilterInputSchema = z.object({
+  id: z
+    .string()
+    .optional()
+    .describe(
+      'Filter id from get_page_layout_widget to keep that filter; omit for a new one',
+    ),
+  fieldName: z.string().trim().min(1).describe('Field name on view.objectName'),
+  operand: viewFilterOperandInputSchema,
+  value: viewFilterValueInputSchema
+    .optional()
+    .describe(
+      `${viewFilterValueInputSchema.description} Omit for operands that take no value (IS_EMPTY, IS_NOT_EMPTY, IS_IN_PAST, IS_TODAY...). CURRENCY values are in currency units (10000 = 10k), not micros, even with subFieldName amountMicros.`,
+    ),
+  subFieldName: z
+    .string()
+    .nullable()
+    .optional()
+    .describe('Composite sub-field, e.g. amountMicros, addressCity, firstName'),
+  relationTargetFieldName: z
+    .string()
+    .nullable()
+    .optional()
+    .describe(
+      'Relation filters only: field of the related record to filter on',
+    ),
+  filterGroupId: z
+    .string()
+    .nullable()
+    .optional()
+    .describe(
+      'id of a group in filterGroups; omit for a top-level filter (top-level filters combine with AND)',
+    ),
+});
+
+const widgetViewFilterGroupInputSchema = z.object({
+  id: z
+    .string()
+    .trim()
+    .min(1)
+    .describe(
+      'Existing group id from get_page_layout_widget, or a new key such as "g1"',
+    ),
+  logicalOperator: z.enum(ViewFilterGroupLogicalOperator),
+  parentFilterGroupId: z
+    .string()
+    .nullable()
+    .optional()
+    .describe('id of the top-level group; omit for the top-level group'),
+});
+
+const widgetViewSortInputSchema = z.object({
+  fieldName: z.string().trim().min(1).describe('Field name on view.objectName'),
+  direction: z.enum(ViewSortDirection),
+});
 
 export const updatePageLayoutWidgetViewInputSchema = z
   .object({
@@ -41,5 +121,29 @@ export const updatePageLayoutWidgetViewInputSchema = z
       ])
       .optional()
       .describe('CALENDAR only; defaults to MONTH'),
+    fields: z
+      .array(widgetViewFieldInputSchema)
+      .optional()
+      .describe(
+        'Complete field list in display order: send view.fields from get_page_layout_widget, reordered or with isVisible toggled. Fields left out are hidden (never deleted); to hide one field, send the whole list with isVisible:false on it. The record name field always stays first and visible. Omit to leave fields untouched',
+      ),
+    filters: z
+      .array(widgetViewFilterInputSchema)
+      .optional()
+      .describe(
+        'Complete filter set: REPLACES all filters and filter groups; [] clears them. The filter scoping the widget to the open record is kept automatically. Values: SELECT ["OPTION"], RELATION {"selectedRecordIds":[...]}, "" for IS_EMPTY/IS_NOT_EMPTY',
+      ),
+    filterGroups: z
+      .array(widgetViewFilterGroupInputSchema)
+      .optional()
+      .describe(
+        'Groups used by filters[].filterGroupId; only read together with filters; at most one top-level group and one nesting level',
+      ),
+    sorts: z
+      .array(widgetViewSortInputSchema)
+      .optional()
+      .describe(
+        'Complete sort set in priority order: REPLACES all sorts; [] clears them. Existing sorts keep their priority and new ones go after them; to reorder, send [] first, then the complete list',
+      ),
   })
   .strict();
