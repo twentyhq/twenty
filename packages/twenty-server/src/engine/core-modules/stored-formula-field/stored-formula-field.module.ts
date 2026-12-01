@@ -5,6 +5,7 @@ import { RecomputeDirtyStoredFormulaRecordsJob } from 'src/engine/core-modules/s
 import { StoredFormulaFieldRecordEventListener } from 'src/engine/core-modules/stored-formula-field/listeners/stored-formula-field-record-event.listener';
 import { StoredFormulaFieldComputationService } from 'src/engine/core-modules/stored-formula-field/services/stored-formula-field-computation.service';
 import { StoredFormulaFieldDirtyRecordService } from 'src/engine/core-modules/stored-formula-field/services/stored-formula-field-dirty-record.service';
+import { StoredFormulaFieldStaleRecordService } from 'src/engine/core-modules/stored-formula-field/services/stored-formula-field-stale-record.service';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 import { WorkspaceMigrationRunnerModule } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/workspace-migration-runner.module';
 
@@ -13,6 +14,7 @@ import { WorkspaceMigrationRunnerModule } from 'src/engine/workspace-manager/wor
   providers: [
     StoredFormulaFieldComputationService,
     StoredFormulaFieldDirtyRecordService,
+    StoredFormulaFieldStaleRecordService,
     StoredFormulaFieldRecordEventListener,
     ComputeStoredFormulaFieldsDeferredOperationHandlerService,
     RecomputeDirtyStoredFormulaRecordsJob,
