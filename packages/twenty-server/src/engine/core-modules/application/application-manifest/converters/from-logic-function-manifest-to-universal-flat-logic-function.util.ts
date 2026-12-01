@@ -34,7 +34,6 @@ const resolveExecutionMode = ({
     universalIdentifier: logicFunctionManifest.universalIdentifier,
   });
 
-  // Fixed at creation: a Lambda holding a prebuilt bundle must only run PREBUILT.
   if (isDefined(existingFlatLogicFunction)) {
     return existingFlatLogicFunction.executionMode;
   }
@@ -125,7 +124,6 @@ export const fromLogicFunctionManifestToUniversalFlatLogicFunction = ({
     sourceHandlerPath: logicFunctionManifest.sourceHandlerPath,
     builtHandlerPath: logicFunctionManifest.builtHandlerPath,
     handlerName: logicFunctionManifest.handlerName,
-    // null, not undefined: the sync diff skips undefined, so the PREBUILT validation would never see a missing checksum.
     checksum: logicFunctionManifest.builtHandlerChecksum ?? null,
     cronTriggerSettings: logicFunctionManifest.cronTriggerSettings ?? null,
     ...toStoredEventTriggerSettings(eventTriggerSettings),

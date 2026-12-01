@@ -59,7 +59,6 @@ const buildManifest = (builtHandlerChecksum: string | undefined): Manifest =>
       logicFunctions: [
         {
           ...logicFunctionManifest,
-          // Crafted manifests skip the SDK's types.
           builtHandlerChecksum: builtHandlerChecksum as string,
         },
       ],
