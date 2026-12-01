@@ -94,7 +94,6 @@ const buildThinkingStepsDisplay = ({
       <AiChatInstanceContext.Provider value={AI_CHAT_INSTANCE}>
         <ThinkingStepsDisplay
           messageId="thinking-steps-test-message"
-          renderItemIndex={0}
           parts={parts}
           isLastMessageStreaming={isLastMessageStreaming}
           isTrailingWhileStreaming={isTrailingWhileStreaming}

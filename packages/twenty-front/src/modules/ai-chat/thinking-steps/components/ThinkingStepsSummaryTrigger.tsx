@@ -3,7 +3,6 @@ import { type ReactNode } from 'react';
 import { Collapsible } from 'twenty-ui/primitives/layout';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-import { AiChatFadeIn } from '@/ai-chat/components/AiChatFadeIn';
 import { ThinkingStepsChevron } from '@/ai-chat/thinking-steps/components/ThinkingStepsChevron';
 
 const StyledSummaryButton = styled.button`
@@ -30,37 +29,23 @@ const StyledSummaryButton = styled.button`
     outline: 2px solid ${themeCssVariables.color.blue};
     outline-offset: 2px;
   }
-
-  &[data-is-under-header] {
-    min-height: 20px;
-  }
 `;
 
 type ThinkingStepsSummaryTriggerProps = {
   label: ReactNode;
   hasChevron: boolean;
-  isUnderHeader: boolean;
-  isEntering: boolean;
 };
 
 export const ThinkingStepsSummaryTrigger = ({
   label,
   hasChevron,
-  isUnderHeader,
-  isEntering,
 }: ThinkingStepsSummaryTriggerProps) => (
-  <AiChatFadeIn isAnimated={isEntering}>
-    <Collapsible.Trigger
-      render={
-        <StyledSummaryButton
-          data-hover-card-ignore
-          data-thinking-steps-trigger
-          data-is-under-header={isUnderHeader || undefined}
-        />
-      }
-    >
-      {label}
-      {hasChevron && <ThinkingStepsChevron />}
-    </Collapsible.Trigger>
-  </AiChatFadeIn>
+  <Collapsible.Trigger
+    render={
+      <StyledSummaryButton data-hover-card-ignore data-thinking-steps-trigger />
+    }
+  >
+    {label}
+    {hasChevron && <ThinkingStepsChevron />}
+  </Collapsible.Trigger>
 );

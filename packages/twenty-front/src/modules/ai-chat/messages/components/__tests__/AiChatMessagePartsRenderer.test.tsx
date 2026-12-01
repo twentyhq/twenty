@@ -169,7 +169,7 @@ describe('AiChatMessagePartsRenderer', () => {
     );
   });
 
-  it('should give the work duration to the first group of thinking steps only', () => {
+  it('shows one timed activity section above the reply even when text separates the steps', () => {
     const messageParts = [
       {
         type: 'reasoning',
@@ -195,14 +195,15 @@ describe('AiChatMessagePartsRenderer', () => {
 
     renderAssistantRenderer(messageParts, { workDurationMs: 83_000 });
 
-    const thinkingStepsDisplays = screen.getAllByTestId(
-      'thinking-steps-display',
-    );
-
-    expect(thinkingStepsDisplays[0]).toHaveTextContent(
-      'thinking-1-worked-83000',
-    );
-    expect(thinkingStepsDisplays[1]).toHaveTextContent(/^thinking-1$/);
+    const activity = screen.getByTestId('thinking-steps-display');
+    expect(activity).toHaveTextContent('thinking-2-worked-83000');
+    expect(
+      screen.getAllByText(/thinking-2|Intermediate answer|Final answer/),
+    ).toEqual([
+      activity,
+      screen.getByText('Intermediate answer'),
+      screen.getByText('Final answer'),
+    ]);
   });
 
   it('should show data-code-execution during streaming and hide the tool part to avoid duplicates', () => {

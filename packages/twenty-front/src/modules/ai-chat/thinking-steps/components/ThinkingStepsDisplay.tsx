@@ -2,7 +2,7 @@ import { styled } from '@linaria/react';
 import { plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { Collapsible } from 'twenty-ui/primitives/layout';
 import { Text } from 'twenty-ui/primitives/typography';
@@ -70,28 +70,24 @@ const ThinkingStepRow = ({
 
 export const ThinkingStepsDisplay = ({
   messageId,
-  renderItemIndex,
   parts,
   isLastMessageStreaming,
   isTrailingWhileStreaming = false,
   workDurationMs,
   renderAuthorHeader,
-  hasOtherThinkingGroups = false,
 }: {
   messageId: string;
-  renderItemIndex: number;
   parts: ThinkingStepPart[];
   isLastMessageStreaming: boolean;
   isTrailingWhileStreaming?: boolean;
   workDurationMs?: number | null;
   renderAuthorHeader?: RenderAiChatAuthorHeader;
-  hasOtherThinkingGroups?: boolean;
 }) => {
   const { t } = useLingui();
   const shouldReduceMotion = useReducedMotion();
   const [isExpanded, setIsExpanded] = useAtomFamilyState(
     thinkingStepsIsExpandedFamilyState,
-    { messageId, renderItemIndex },
+    messageId,
   );
   const { isWorking, workingLabelKey, workingLabel } =
     useThinkingStepsWorkingLabel({
@@ -99,19 +95,12 @@ export const ThinkingStepsDisplay = ({
       isLastMessageStreaming,
       isTrailingWhileStreaming,
     });
-  const [wasWorkingOnMount] = useState(isWorking);
 
   const durationLabel =
     !isWorking && isDefined(workDurationMs)
       ? t`Thought for ${formatRoundedDuration(workDurationMs)}`
       : undefined;
   const hasAuthorHeader = isDefined(renderAuthorHeader);
-  const summaryLabel =
-    (!isExpanded || !hasAuthorHeader) && isDefined(durationLabel)
-      ? durationLabel
-      : plural(parts.length, { one: '# step', other: '# steps' });
-  const isSummaryInHeader = hasAuthorHeader && !hasOtherThinkingGroups;
-
   const renderTimestamp = (timestamp: ReactNode) => (
     <StyledTimeSlot>
       <AnimatePresence initial={false} mode="popLayout">
@@ -157,22 +146,25 @@ export const ThinkingStepsDisplay = ({
           isWorking={isWorking}
           workingLabelKey={workingLabelKey}
           workingLabel={workingLabel}
-          hasChevron={isSummaryInHeader && !isWorking}
+          hasChevron={parts.length > 0}
           isExpanded={isExpanded}
         />
       )}
-      {(!hasAuthorHeader || (!isWorking && !isSummaryInHeader)) && (
+      {!hasAuthorHeader && (
         <ThinkingStepsSummaryTrigger
           label={
             <ThinkingStepsSummaryIndicator
               labelKey={isWorking ? workingLabelKey : SUMMARY_LABEL_KEY}
-              label={isWorking ? workingLabel : summaryLabel}
+              label={
+                isWorking
+                  ? workingLabel
+                  : (durationLabel ??
+                    plural(parts.length, { one: '# step', other: '# steps' }))
+              }
               isShimmering={isWorking}
             />
           }
-          hasChevron={!isWorking}
-          isUnderHeader={hasAuthorHeader}
-          isEntering={hasAuthorHeader && wasWorkingOnMount}
+          hasChevron={parts.length > 0}
         />
       )}
 
