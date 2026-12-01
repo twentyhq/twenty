@@ -87,8 +87,10 @@ export const AssistantAvatar = ({
       themeCssVariables.color[`${color}${isDark ? 5 : 4}`],
     '--assistant-avatar-shade-color':
       themeCssVariables.color[`${color}${isDark ? 3 : 8}`],
-    '--assistant-avatar-body-image': `url("${body}")`,
+    '--assistant-avatar-body-image': `url("${body.image}")`,
     ...(poseImage && {
+      '--assistant-avatar-eye-depth-x': String(body.eyeDepthX),
+      '--assistant-avatar-eye-depth-y': String(body.eyeDepthY),
       '--assistant-avatar-turn-image': `url("${poseImage}")`,
     }),
     '--assistant-avatar-face-color':

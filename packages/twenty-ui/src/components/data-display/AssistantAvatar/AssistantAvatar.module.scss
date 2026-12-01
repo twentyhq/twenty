@@ -93,6 +93,7 @@
 
   @supports (mask-position: calc(round(nearest, 1deg / 9deg, 1) * 10%) center) {
     .turns {
+      container-type: size;
       // Keep the head on one timeline as expressions and tool labels change.
       animation:
         headTurn 6.4s cubic-bezier(0.35, 0, 0.2, 1) infinite,
@@ -102,41 +103,24 @@
         --assistant-avatar-motion 180ms ease-out,
         --assistant-avatar-idle-turn 440ms cubic-bezier(0.35, 0, 0.2, 1),
         --assistant-avatar-idle-pitch 500ms ease-in-out,
-        --assistant-avatar-pointer-weight 140ms ease-out,
-        --assistant-avatar-pointer-turn var(--turn-response, 100ms) ease-out,
-        --assistant-avatar-pointer-pitch var(--pitch-response, 125ms) ease-out;
-      --assistant-avatar-pointer-turn: var(--assistant-avatar-target-turn, 0);
-      --assistant-avatar-pointer-pitch: var(
-        --assistant-avatar-target-pitch,
-        0deg
-      );
+        --assistant-avatar-pointer-weight 140ms ease-out;
 
       &[data-eyes-lead] {
-        --turn-response: 180ms;
-        --pitch-response: 205ms;
         --eye-lead-x: clamp(
-          -3%,
+          -1cqw,
           calc(
-            (
-                var(--assistant-avatar-target-turn, 0) - var(
-                    --assistant-avatar-pointer-turn
-                  )
-              ) *
-              var(--assistant-avatar-pointer-weight) * 1%
+            var(--assistant-avatar-gaze-turn, 0) *
+              var(--assistant-avatar-pointer-weight) * 0.6cqw
           ),
-          3%
+          1cqw
         );
         --eye-lead-y: clamp(
-          -2.5%,
+          -1cqh,
           calc(
-            (
-                sin(var(--assistant-avatar-pointer-pitch)) - sin(
-                    var(--assistant-avatar-target-pitch, 0deg)
-                  )
-              ) *
-              var(--assistant-avatar-pointer-weight) * 12%
+            -1 * sin(var(--assistant-avatar-gaze-pitch, 0deg)) *
+              var(--assistant-avatar-pointer-weight) * 9cqh
           ),
-          2.5%
+          1cqh
         );
       }
       --auto-weight: calc(
@@ -174,9 +158,25 @@
 
       // The sheet starts with five full-height body rows, then cropped eye rows.
       --pose-image: var(--assistant-avatar-turn-image);
-      --pose-row: calc(2 + round(nearest, var(--pitch) / 9deg, 1));
-      --pose-x: calc(50% + round(nearest, var(--turn), 1) * 10%);
-      --pose-body-y: calc(var(--pose-row) * 64 / 2256 * 100%);
+      --frame-turn: round(nearest, var(--turn), 1);
+      --frame-pitch: round(nearest, var(--pitch), 9deg);
+      --pose-row: calc(2 + var(--frame-pitch) / 9deg);
+      --pose-x: calc(50% + var(--frame-turn) * 10%);
+      // Keep the eyes travelling between baked views. Each bake already includes
+      // the position and foreshortening at its own camera angle.
+      --eye-offset-x: calc(
+        (sin(var(--turn) * 6deg) - sin(var(--frame-turn) * 6deg)) *
+          var(--assistant-avatar-eye-depth-x) * 1cqw
+      );
+      --eye-offset-y: calc(
+        (
+            sin(var(--frame-pitch)) *
+              cos(var(--frame-turn) * 6deg) - sin(var(--pitch)) *
+              cos(var(--turn) * 6deg)
+          ) *
+          var(--assistant-avatar-eye-depth-y) * 1cqh
+      );
+      --pose-body-y: calc(var(--pose-row) * 100% / 35.25);
       --pose-eye-inset: 18.75%;
       --pose-eye-size: 1100% 5800%;
       --pose-eye-clip: none;
@@ -201,8 +201,18 @@
         mask-size: 1100% 3625%;
       }
 
+      &[data-eyes-lead] .body {
+        mask: none;
+
+        &::after {
+          mask: var(--pose-image) var(--pose-x) var(--pose-body-y) / 1100% 3625%
+            no-repeat luminance;
+        }
+      }
+
       > :not(.body) {
-        translate: var(--eye-lead-x, 0%) var(--eye-lead-y, 0%);
+        translate: calc(var(--eye-offset-x) + var(--eye-lead-x, 0px))
+          calc(var(--eye-offset-y) + var(--eye-lead-y, 0px));
       }
     }
   }
