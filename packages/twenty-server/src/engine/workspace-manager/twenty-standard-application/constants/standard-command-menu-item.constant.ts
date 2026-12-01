@@ -542,7 +542,7 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
       }),
     ),
     icon: 'IconPlayerPause',
-    isPinned: true,
+    isPinned: false,
     position: 27,
     shortLabel: i18nLabel(
       msg({

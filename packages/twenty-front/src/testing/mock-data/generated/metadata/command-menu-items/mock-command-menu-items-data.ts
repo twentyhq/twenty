@@ -521,7 +521,7 @@ export const mockedCommandMenuItems: CommandMenuItemFieldsFragment[] =
     "frontComponentId": null,
     "engineComponentKey": "DEACTIVATE_WORKFLOW",
     "position": 27,
-    "isPinned": true,
+    "isPinned": false,
     "payload": null,
     "hotKeys": null,
     "conditionalAvailabilityExpression": "numberOfSelectedRecords == 1 and includesEvery(selectedRecords, \"statuses\", \"ACTIVE\") and noneEquals(selectedRecords, \"currentVersion.status\", \"ACTIVE\") and noneDefined(selectedRecords, \"deletedAt\") and noneEquals(selectedRecords, \"recordPermissions.canUpdate\", false)",
