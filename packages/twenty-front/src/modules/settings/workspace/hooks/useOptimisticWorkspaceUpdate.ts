@@ -1,6 +1,10 @@
 import { useMutation } from '@apollo/client/react';
 import { useStore } from 'jotai';
 import { isDefined } from 'twenty-shared/utils';
+import {
+  isWorkspaceAccentColor,
+  isWorkspaceUiScale,
+} from 'twenty-shared/workspace';
 import { useToast } from 'twenty-ui/components/feedback';
 
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
@@ -63,8 +67,12 @@ export const useOptimisticWorkspaceUpdate = () => {
   const updateWorkspaceOptimistically = async (update: WorkspaceAppearance) => {
     const currentWorkspace = store.get(currentWorkspaceState.atom);
     const storedAppearance: WorkspaceAppearance = {
-      accentColor: currentWorkspace?.accentColor,
-      uiScale: currentWorkspace?.uiScale,
+      accentColor: isWorkspaceAccentColor(currentWorkspace?.accentColor)
+        ? currentWorkspace.accentColor
+        : undefined,
+      uiScale: isWorkspaceUiScale(currentWorkspace?.uiScale)
+        ? currentWorkspace.uiScale
+        : undefined,
     };
     const pendingAppearance = store.get(pendingWorkspaceAppearanceState.atom);
     const appearance = {

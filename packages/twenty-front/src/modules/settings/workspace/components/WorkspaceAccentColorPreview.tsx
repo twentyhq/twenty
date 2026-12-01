@@ -96,7 +96,8 @@ const StyledHalftone = styled.div`
   inset-inline: 0;
   mask-size: 100% 100%;
   position: absolute;
-  top: ${WORKSPACE_COVER_HALFTONE_TOP_OFFSET}px;
+  top: 0;
+  translate: 0 ${WORKSPACE_COVER_HALFTONE_TOP_OFFSET};
 `;
 
 const StyledWindow = styled.div`
@@ -185,7 +186,7 @@ export const WorkspaceAccentColorPreview = () => {
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
 
   return (
-    <StyledFrame aria-hidden>
+    <StyledFrame aria-hidden inert>
       <StyledHalftone style={{ maskImage: `url(${WorkspaceCoverHalftone})` }} />
       <StyledWindow>
         <StyledPageBar>

@@ -7,7 +7,6 @@ import {
 import { ColorSample } from 'twenty-ui/primitives/data-display';
 
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
-import { SETTINGS_SELECT_DROPDOWN_WIDTH } from '@/settings/constants/SettingsSelectDropdownWidth';
 import { useOptimisticWorkspaceUpdate } from '@/settings/workspace/hooks/useOptimisticWorkspaceUpdate';
 import { Select } from '@/ui/input/components/Select';
 import { useColorLabels } from '@/ui/input/hooks/useColorLabels';
@@ -39,7 +38,6 @@ export const WorkspaceAccentColorSelect = () => {
   return (
     <Select<WorkspaceAccentColor>
       dropdownId="workspace-accent-color-select"
-      dropdownWidth={SETTINGS_SELECT_DROPDOWN_WIDTH}
       dropdownWidthAuto
       fullWidth
       needIconCheck
