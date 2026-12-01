@@ -23,11 +23,9 @@ const { allFlatEntityMaps } = computeTwentyStandardApplicationAllFlatEntityMaps(
 
 const buildDeactivateWorkflow = ({
   label,
-  shortLabel,
   conditionalAvailabilityExpression,
 }: {
   label: string;
-  shortLabel: string;
   conditionalAvailabilityExpression: string;
 }): FlatCommandMenuItem => {
   const deactivateWorkflow =
@@ -42,7 +40,6 @@ const buildDeactivateWorkflow = ({
   return {
     ...deactivateWorkflow,
     label,
-    shortLabel,
     conditionalAvailabilityExpression,
   };
 };
@@ -59,7 +56,6 @@ describe('buildDeactivateVersionCommandUpdate', () => {
   it('renames the former standard command and limits it to the active version on screen', () => {
     const deactivateWorkflow = buildDeactivateWorkflow({
       label: 'Deactivate Workflow',
-      shortLabel: 'Deactivate',
       conditionalAvailabilityExpression: FORMER_EXPRESSION,
     });
 
@@ -67,7 +63,6 @@ describe('buildDeactivateVersionCommandUpdate', () => {
       {
         ...deactivateWorkflow,
         label: 'Deactivate Version',
-        shortLabel: 'Deactivate Version',
         conditionalAvailabilityExpression: CURRENT_EXPRESSION,
         updatedAt: NOW,
       },
@@ -77,14 +72,13 @@ describe('buildDeactivateVersionCommandUpdate', () => {
   it('keeps customised fields and still updates the standard ones', () => {
     const deactivateWorkflow = buildDeactivateWorkflow({
       label: 'Pause',
-      shortLabel: 'Deactivate',
-      conditionalAvailabilityExpression: 'isInSidePanel',
+      conditionalAvailabilityExpression: FORMER_EXPRESSION,
     });
 
     expect(buildUpdate(deactivateWorkflow)).toEqual([
       {
         ...deactivateWorkflow,
-        shortLabel: 'Deactivate Version',
+        conditionalAvailabilityExpression: CURRENT_EXPRESSION,
         updatedAt: NOW,
       },
     ]);
@@ -95,7 +89,6 @@ describe('buildDeactivateVersionCommandUpdate', () => {
       buildUpdate(
         buildDeactivateWorkflow({
           label: 'Deactivate Version',
-          shortLabel: 'Deactivate Version',
           conditionalAvailabilityExpression: CURRENT_EXPRESSION,
         }),
       ),
@@ -104,7 +97,6 @@ describe('buildDeactivateVersionCommandUpdate', () => {
       buildUpdate(
         buildDeactivateWorkflow({
           label: 'Pause',
-          shortLabel: 'Pause',
           conditionalAvailabilityExpression: 'isInSidePanel',
         }),
       ),

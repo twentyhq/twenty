@@ -510,7 +510,7 @@ export const mockedCommandMenuItems: CommandMenuItemFieldsFragment[] =
     "frontComponent": null,
     "label": "Deactivate Version",
     "icon": "IconPlayerPause",
-    "shortLabel": "Deactivate Version",
+    "shortLabel": "Deactivate",
     "navigationTargetObjectMetadataId": null
   },
   {

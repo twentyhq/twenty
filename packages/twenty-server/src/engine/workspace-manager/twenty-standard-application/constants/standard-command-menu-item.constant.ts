@@ -519,10 +519,7 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
     isPinned: true,
     position: 24,
     shortLabel: i18nLabel(
-      msg({
-        message: `Deactivate Version`,
-        context: 'commandMenuItem.shortLabel',
-      }),
+      msg({ message: `Deactivate`, context: 'commandMenuItem.shortLabel' }),
     ),
     availabilityType: CommandMenuItemAvailabilityType.RECORD_SELECTION,
     conditionalAvailabilityExpression:
