@@ -768,7 +768,7 @@ msgstr ""
 #. js-lingui-id: +/1b4D
 #: src/modules/settings/applications/utils/getProviderConnectionCheckBanner.ts
 msgid "{connectionName}: {title}"
-msgstr ""
+msgstr "{connectionName}: {title}"
 
 #. js-lingui-id: 3gdGx+
 #: src/modules/settings/applications/hooks/useConnectApplicationWithApiKey.ts
@@ -901,7 +901,7 @@ msgstr "{failedCount, plural, one {# werkruimte het misluk} other {# werkruimtes
 #. js-lingui-id: iNBFMi
 #: src/modules/settings/applications/utils/getProviderConnectionCheckBanner.ts
 msgid "{failingConnectionCount, plural, one {{failingConnectionCount} {providerDisplayName} connection needs action} other {{failingConnectionCount} {providerDisplayName} connections need action}}"
-msgstr ""
+msgstr "{failingConnectionCount, plural, one {{failingConnectionCount} {providerDisplayName}-verbinding vereis aandag} other {{failingConnectionCount} {providerDisplayName}-verbindings vereis aandag}}"
 
 #. js-lingui-id: bPZh8X
 #: src/modules/activities/timeline-activities/rows/main-object/components/EventRowMainObjectUpdated.tsx
@@ -3664,6 +3664,7 @@ msgstr "Al wat nodig is, is hul e-pos."
 
 #. js-lingui-id: J3EsIX
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuSectionMenuContent.tsx
+#: src/modules/navigation-menu-item/edit/components/NavigationMenuSectionVisibleItemLimitEditor.tsx
 msgid "All items"
 msgstr "Alle items"
 
@@ -4313,13 +4314,13 @@ msgstr "Werksruimte van toepassingseienaar"
 #. js-lingui-id: i7gfzq
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "App registration ID"
-msgstr ""
+msgstr "App-registrasie-ID"
 
 #. js-lingui-id: jtdMQ0
 #: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
 #: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
 msgid "App server variable updated"
-msgstr ""
+msgstr "App-bedienerveranderlike opgedateer"
 
 #. js-lingui-id: hIGwzP
 #: src/pages/settings/applications/tabs/SettingsApplicationFunctionDomainSection.tsx
@@ -11265,7 +11266,7 @@ msgstr "Klaar {doneTime}"
 #. js-lingui-id: yIorQG
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow.tsx
 msgid "Done editing {fieldLabel}"
-msgstr ""
+msgstr "Klaar met redigering van {fieldLabel}"
 
 #. js-lingui-id: Wm78zZ
 #: src/modules/settings/experience/components/NumberFormatSelect.tsx
@@ -11611,7 +11612,7 @@ msgstr "Redigeer"
 #. js-lingui-id: BD+87y
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow.tsx
 msgid "Edit {fieldLabel}"
-msgstr ""
+msgstr "Wysig {fieldLabel}"
 
 #. js-lingui-id: Fw7UIN
 #: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
@@ -14905,6 +14906,7 @@ msgstr "Formate"
 #: src/modules/ai-chat/threads/hooks/useAiChatThreadDisplayLabel.ts
 #: src/modules/ai-chat/utils/getAiChatSenderLabel.ts
 #: src/modules/inbox/components/InboxDirectMessageTitle.tsx
+#: src/modules/inbox/components/InboxThreadSenderChip.tsx
 #: src/modules/inbox/components/NavigationDrawerInboxDirectMessageItem.tsx
 msgid "Former member"
 msgstr "Voormalige lid"
@@ -17358,7 +17360,7 @@ msgstr "Uitreiker URI"
 #. js-lingui-id: fOKO4b
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
 msgid "It moves to Deleted, where you can restore it"
-msgstr ""
+msgstr "Dit skuif na Geskrap, waar jy dit kan herstel"
 
 #. js-lingui-id: Lj7sBL
 #: src/modules/localization/hooks/useLocaleOptions.ts
@@ -17536,7 +17538,7 @@ msgstr "Gaan voort om die volgende nodusse uit te voer selfs al misluk hierdie e
 #. js-lingui-id: RQElWR
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
 msgid "Keep it"
-msgstr ""
+msgstr "Behou dit"
 
 #. js-lingui-id: AHYRpC
 #: src/modules/settings/unsubscribers/utils/getUnsubscribePageTrackingCopy.ts
@@ -20291,16 +20293,9 @@ msgid "name@{emailDomain}"
 msgstr "naam@{emailDomain}"
 
 #. js-lingui-id: gwp5kP
-#: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemTypeTooltip.tsx
-#: src/modules/navigation-menu-item/edit/hooks/useNavigationMenuItemAddOptions.tsx
 msgid "Native page"
 msgstr "Inheemse bladsy"
-
-#. js-lingui-id: u7/nYk
-#: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
-msgid "Native pages"
-msgstr "Inheemse bladsye"
 
 #. js-lingui-id: JxC/pi
 #: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerManual.tsx
@@ -22241,6 +22236,11 @@ msgstr "Aantal dae om logboeke te behou ({minEventLogRetentionInDays}-{maxEventL
 msgid "Number of decimals"
 msgstr "Aantal desimale"
 
+#. js-lingui-id: TpxSkr
+#: src/modules/navigation-menu-item/edit/components/NavigationMenuSectionVisibleItemLimitEditor.tsx
+msgid "Number of items to show"
+msgstr ""
+
 #. js-lingui-id: Dh3U6L
 #: src/modules/activities/calendar/components/CalendarEventComposerRecurrenceFields.tsx
 msgid "Number of occurrences"
@@ -23084,7 +23084,7 @@ msgstr "Of"
 #. js-lingui-id: LB8WVl
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionOtherOption.tsx
 msgid "Or write your own response"
-msgstr ""
+msgstr "Of skryf jou eie antwoord"
 
 #. js-lingui-id: 4OE5Sf
 #: src/modules/advanced-text-editor/constants/RichTextColorDisplayNames.ts
@@ -24347,12 +24347,12 @@ msgstr "Pryse"
 #. js-lingui-id: T/R+Qz
 #: src/modules/settings/domains/components/SettingsPublicDomainsListCard.tsx
 msgid "Primary"
-msgstr ""
+msgstr "Primêr"
 
 #. js-lingui-id: EaABPC
 #: src/modules/settings/domains/components/SettingPublicDomainRowDropdownMenu.tsx
 msgid "Primary domain updated"
-msgstr ""
+msgstr "Primêre domein opgedateer"
 
 #. js-lingui-id: 0Ni6nR
 #: src/modules/object-record/record-field/ui/form-types/components/FormEmailsFieldInput.tsx
@@ -24602,7 +24602,7 @@ msgstr "Openbare onderwerpe verskyn op die ontvanger-voorkeurebladsy."
 #. js-lingui-id: EEYbdt
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
 msgid "Publish"
-msgstr ""
+msgstr "Publiseer"
 
 #. js-lingui-id: zSYgxW
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationDistributionTab.tsx
@@ -26771,7 +26771,7 @@ msgstr "Stoor as nuwe aansig"
 #. js-lingui-id: 0Fg/r7
 #: src/modules/ai/constants/ActionToolApproveLabels.ts
 msgid "Save campaign"
-msgstr ""
+msgstr "Stoor veldtog"
 
 #. js-lingui-id: VenpPu
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldSaveButton.tsx
@@ -28134,7 +28134,7 @@ msgstr "Stuur nou"
 #. js-lingui-id: 4k2VbT
 #: src/modules/ai/constants/ActionToolApproveLabels.ts
 msgid "Send request"
-msgstr ""
+msgstr "Stuur versoek"
 
 #. js-lingui-id: eus61c
 #: src/modules/settings/experience/components/BrowserNotificationPermissionCard.tsx
@@ -28307,7 +28307,7 @@ msgstr "Stel as verstek"
 #. js-lingui-id: S43Y1A
 #: src/modules/settings/domains/components/SettingPublicDomainRowDropdownMenu.tsx
 msgid "Set as primary"
-msgstr ""
+msgstr "Stel as primêr"
 
 #. js-lingui-id: ml98ku
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldMenuItem.tsx
@@ -28508,7 +28508,7 @@ msgstr "Deel"
 #. js-lingui-id: ErsUGa
 #: src/modules/ai/constants/ActionToolApproveLabels.ts
 msgid "Share record"
-msgstr ""
+msgstr "Deel rekord"
 
 #. js-lingui-id: S1jlER
 #: src/modules/settings/privacy/components/SettingsPrivacySharingWithTwenty.tsx
@@ -33972,7 +33972,7 @@ msgstr "Waardes voor uitvee"
 #. js-lingui-id: dpc0qG
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "Variable"
-msgstr ""
+msgstr "Veranderlike"
 
 #. js-lingui-id: M9lOpp
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
@@ -35828,7 +35828,7 @@ msgstr "Jou eie KI-gebruik, afsonderlik van die werkruimte-krediete"
 #. js-lingui-id: nFRjch
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionOtherOption.tsx
 msgid "Your own response"
-msgstr ""
+msgstr "Jou eie antwoord"
 
 #. js-lingui-id: 8mfOAZ
 #: src/modules/settings/billing/components/AddPaymentMethodForm.tsx
