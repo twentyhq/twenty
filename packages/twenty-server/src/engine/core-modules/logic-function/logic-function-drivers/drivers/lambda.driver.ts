@@ -186,9 +186,8 @@ export class LambdaDriver implements LogicFunctionDriver {
     context,
     env,
     timeoutMs = 900_000,
-    forceExecutionMode,
   }: LogicFunctionExecuteParams): Promise<LogicFunctionExecuteResult> {
-    const executionMode = forceExecutionMode ?? flatLogicFunction.executionMode;
+    const { executionMode } = flatLogicFunction;
 
     if (
       executionMode === LogicFunctionExecutionMode.PREBUILT &&

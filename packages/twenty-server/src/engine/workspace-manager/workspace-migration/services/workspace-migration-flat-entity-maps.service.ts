@@ -12,6 +12,7 @@ import {
 import { AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { AllFlatEntityOperationRecordByMetadataName } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-operation-record-by-metadata-name.type';
 import { MetadataUniversalFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/metadata-universal-flat-entity.type';
+import { copyAllFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/copy-all-flat-entity-maps-or-throw.util';
 import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
 import { getMetadataRelatedMetadataNamesForValidation } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-related-metadata-names-for-validation.util';
 import { getSubAllFlatEntityMapsByApplicationIdsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/get-sub-all-flat-entity-maps-by-application-ids-or-throw.util';
@@ -39,6 +40,7 @@ export type FlatEntityMapsBundle = {
 type ComputeFromToAllFlatEntityMapsAndBuildOptionsArgs = {
   allFlatEntityOperationRecordByMetadataName: AllFlatEntityOperationRecordByMetadataName;
   applicationUniversalIdentifier: string;
+  workspaceCustomApplicationUniversalIdentifier: string;
 } & FlatEntityMapsBundle;
 
 @Injectable()
@@ -86,6 +88,7 @@ export class WorkspaceMigrationFlatEntityMapsService {
   computeFromToAllFlatEntityMapsAndBuildOptions({
     allFlatEntityOperationRecordByMetadataName,
     applicationUniversalIdentifier,
+    workspaceCustomApplicationUniversalIdentifier,
     flatApplicationMaps,
     allRelatedFlatEntityMaps,
     allMetadataNameCacheToCompute,
@@ -100,6 +103,7 @@ export class WorkspaceMigrationFlatEntityMapsService {
       this.computeDependencyAndAdditionalCacheDataMaps({
         allFlatEntityOperationRecordByMetadataName,
         applicationUniversalIdentifier,
+        workspaceCustomApplicationUniversalIdentifier,
         flatApplicationMaps,
         allRelatedFlatEntityMaps,
         allMetadataNameCacheToCompute,
@@ -188,23 +192,28 @@ export class WorkspaceMigrationFlatEntityMapsService {
   private computeDependencyAndAdditionalCacheDataMaps({
     allFlatEntityOperationRecordByMetadataName,
     applicationUniversalIdentifier,
+    workspaceCustomApplicationUniversalIdentifier,
     flatApplicationMaps,
     allRelatedFlatEntityMaps,
     allMetadataNameCacheToCompute,
   }: ComputeFromToAllFlatEntityMapsAndBuildOptionsArgs) {
-    const applicationIds = this.computeAllInvolvedApplicationIds({
-      allFlatEntityOperationRecordByMetadataName,
-      flatApplicationMaps,
-      applicationUniversalIdentifier,
-      allRelatedFlatEntityMaps,
-    });
-
     const dependencyAllFlatEntityMaps =
-      getSubAllFlatEntityMapsByApplicationIdsOrThrow({
-        applicationIds,
-        metadataNames: allMetadataNameCacheToCompute,
-        fromAllFlatEntityMaps: allRelatedFlatEntityMaps,
-      });
+      applicationUniversalIdentifier ===
+      workspaceCustomApplicationUniversalIdentifier
+        ? copyAllFlatEntityMapsOrThrow({
+            metadataNames: allMetadataNameCacheToCompute,
+            fromAllFlatEntityMaps: allRelatedFlatEntityMaps,
+          })
+        : getSubAllFlatEntityMapsByApplicationIdsOrThrow({
+            applicationIds: this.computeAllInvolvedApplicationIds({
+              allFlatEntityOperationRecordByMetadataName,
+              flatApplicationMaps,
+              applicationUniversalIdentifier,
+              allRelatedFlatEntityMaps,
+            }),
+            metadataNames: allMetadataNameCacheToCompute,
+            fromAllFlatEntityMaps: allRelatedFlatEntityMaps,
+          });
 
     restrictFieldMetadataOptionsToSliceOptionRowsThroughMutation({
       allFlatEntityMapsToMutate: dependencyAllFlatEntityMaps,

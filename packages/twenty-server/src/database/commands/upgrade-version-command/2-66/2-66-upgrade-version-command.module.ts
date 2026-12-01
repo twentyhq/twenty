@@ -13,8 +13,10 @@ import { SplitDeactivateWorkflowCommandByVersionOnScreenCommand } from 'src/data
 import { MoveAdminRoleToWorkspaceCustomApplicationCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-workspace-command-1796032929828-move-admin-role-to-workspace-custom-application.command';
 import { OpenInboxThreadsInSplitViewCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-workspace-command-1796055106543-open-inbox-threads-in-split-view.command';
 import { RenameAgentChatObjectsToInboxCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-workspace-command-1796058327987-rename-agent-chat-objects-to-inbox.command';
+import { MoveMarketplaceApplicationRoleHoldersToClonedRolesCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-workspace-command-1796139072228-move-marketplace-application-role-holders-to-cloned-roles.command';
 import { ApplicationGrantRoleModule } from 'src/engine/core-modules/application/application-grant-role/application-grant-role.module';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
+import { CoreEntityCacheModule } from 'src/engine/core-entity-cache/core-entity-cache.module';
 import { FeatureFlagModule } from 'src/engine/core-modules/feature-flag/feature-flag.module';
 import { CalendarChannelEntity } from 'src/engine/metadata-modules/calendar-channel/entities/calendar-channel.entity';
 import { WorkspaceMetadataVersionModule } from 'src/engine/metadata-modules/workspace-metadata-version/workspace-metadata-version.module';
@@ -27,6 +29,7 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
   imports: [
     ApplicationGrantRoleModule,
     ApplicationModule,
+    CoreEntityCacheModule,
     FeatureFlagModule,
     TypeOrmModule.forFeature([CalendarChannelEntity]),
     WorkspaceCacheModule,
@@ -48,6 +51,7 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
     ConvertInboxViewsToListViewsCommand,
     OpenInboxThreadsInSplitViewCommand,
     SplitDeactivateWorkflowCommandByVersionOnScreenCommand,
+    MoveMarketplaceApplicationRoleHoldersToClonedRolesCommand,
   ],
 })
 export class V2_66_UpgradeVersionCommandModule {}

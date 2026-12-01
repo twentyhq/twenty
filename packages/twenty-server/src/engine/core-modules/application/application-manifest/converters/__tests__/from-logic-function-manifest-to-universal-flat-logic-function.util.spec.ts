@@ -162,7 +162,7 @@ describe('fromLogicFunctionManifestToUniversalFlatLogicFunction', () => {
   });
 
   it.each([['empty', ''] as const, ['undefined', undefined] as const])(
-    'should demote an already synced PREBUILT function to LIVE when the manifest has an %s checksum',
+    'should keep an already synced function PREBUILT when the manifest has an %s checksum',
     (_label, builtHandlerChecksum) => {
       const result = convert({
         logicFunctionManifest: buildLogicFunctionManifest({
@@ -174,7 +174,7 @@ describe('fromLogicFunctionManifestToUniversalFlatLogicFunction', () => {
         ),
       });
 
-      expect(result.executionMode).toBe(LogicFunctionExecutionMode.LIVE);
+      expect(result.executionMode).toBe(LogicFunctionExecutionMode.PREBUILT);
     },
   );
 
