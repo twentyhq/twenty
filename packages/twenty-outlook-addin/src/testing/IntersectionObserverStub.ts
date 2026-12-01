@@ -9,11 +9,21 @@ export class IntersectionObserverStub {
     IntersectionObserverStub.instances.push(this);
   }
 
-  observe() {}
+  isConnected = false;
 
-  disconnect() {}
+  observe() {
+    this.isConnected = true;
+  }
+
+  disconnect() {
+    this.isConnected = false;
+  }
 
   setIntersecting(isIntersecting: boolean) {
+    if (!this.isConnected) {
+      return;
+    }
+
     this.callback(
       [{ isIntersecting } as IntersectionObserverEntry],
       this as unknown as IntersectionObserver,

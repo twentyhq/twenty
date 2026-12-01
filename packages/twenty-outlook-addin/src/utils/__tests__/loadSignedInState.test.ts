@@ -24,6 +24,7 @@ const session: Session = {
 describe('loadSignedInState', () => {
   afterEach(() => {
     api.fetchCurrentWorkspace.mockReset();
+    vi.unstubAllGlobals();
   });
 
   it('is signed out without a stored session', async () => {
@@ -61,7 +62,6 @@ describe('loadSignedInState', () => {
       status: 'signed-out',
       errorMessage: 'Your Twenty session has ended. Connect again.',
     });
-    vi.unstubAllGlobals();
   });
 
   it('keeps the session on other errors', async () => {

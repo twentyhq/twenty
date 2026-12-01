@@ -40,4 +40,15 @@ describe('useFollowLatestContent', () => {
     rerender(<ChatEnd turnKey={2} contentKey="Hello there" />);
     expect(scrollIntoView).toHaveBeenCalledTimes(4);
   });
+
+  it('stops observing once unmounted', () => {
+    const { unmount } = render(<ChatEnd turnKey={1} contentKey="Hello" />);
+    const [observer] = IntersectionObserverStub.instances;
+
+    expect(observer.isConnected).toBe(true);
+
+    unmount();
+
+    expect(observer.isConnected).toBe(false);
+  });
 });
