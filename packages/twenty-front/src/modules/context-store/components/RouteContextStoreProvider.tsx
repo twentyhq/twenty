@@ -56,7 +56,8 @@ export const RouteContextStoreProvider = () => {
   );
   const isRecordIndexPage =
     isCoreWorkflowIndexPage ||
-    isMatchingLocation(location, AppPath.RecordIndexPage);
+    isMatchingLocation(location, AppPath.RecordIndexPage) ||
+    isMatchingLocation(location, AppPath.RecordSplitViewPage);
   const isCoreWorkflowShowPage = isMatchingLocation(
     location,
     AppPath.WorkflowCoreShowPage,

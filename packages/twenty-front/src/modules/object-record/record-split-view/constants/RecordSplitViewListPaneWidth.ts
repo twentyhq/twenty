@@ -1,0 +1,1 @@
+export const RECORD_SPLIT_VIEW_LIST_PANE_WIDTH = 400;
