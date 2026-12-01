@@ -36,10 +36,11 @@ export const AssistantLabel = () => (
 | خاصية        | القيم                                                                                      | الإعداد الافتراضي   |
 | ------------ | ------------------------------------------------------------------------------------------ | ------------------- |
 | `shape`      | `circle`, `cookie`, `cloud`, `clover`, `flower`, `burst`, `pill`, `arch`, `gem`, `hexagon` | `circle`            |
-| `face`       | `default`, `happy`, `wink`, `surprised`, `sleepy`, `love`                                  | `الإعداد الافتراضي` |
+| `face`       | `default`, `happy`, `wink`, `surprised`, `curious`, `playful`, `love`, `sleepy`                                  | `الإعداد الافتراضي` |
 | `اللون`      | `blue`, `sky`, `turquoise`, `green`, `yellow`, `orange`, `red`, `pink`, `purple`, `gray`   | `أزرق`              |
 | `الحجم`      | `14`, `16`, `20`, `24`, `40` بكسل                                                          | `24`                |
-| `isAnimated` | `true`, `false`                                                                            | `خاطئ`              |
+| `activity` | `static`, `idle`, `busy` | `static` |
+| `followsPointer` | `true`, `false` | `false` |
 
 يستخدم الجسم والوجه رموز النسق الخاصة بلوحة الألوان المحددة ويتبعان النسق الفاتح أو الداكن المحيط. عيّن `size` لشخصية مربعة. تستهدف السمات والأحداث الأصلية و`className` و`style` و`ref` عنصر span الخارجي؛ وتتجاوز الأنماط الصريحة أبعاده وإعدادات لوحة الألوان الافتراضية.
 
@@ -57,23 +58,23 @@ export const CustomAssistant = () => (
 );
 ```
 
-## الرسوم المتحركة في وضع السكون
+## النشاط
 
-عيّن `isAnimated` لتشغيل حلقة السكون للتعبير المحدد. يرمش Default ويلقي نظرات جانبية، ويرفع Happy عينيه، ويغلق Wink عينًا واحدة، ويوسّع Surprised عينيه، ويُظهر Sleepy علامة نوم عائمة، وتنبض عينا Love على شكل قلب. يبقى الجسم ثابتًا.
+عند استخدام `activity="idle"`، يحتفظ الأفاتار بتعبيره المختار بين الرمشات والنظرات والتغييرات الوجيزة في التعبير. استخدم `activity="busy"` أثناء التفكير واستدعاء الأدوات. تنبض العينان بالتناوب بينما يدور الرأس.
 
 ```tsx
 import { AssistantAvatar } from 'twenty-ui/components/data-display';
 
 export const AnimatedAssistant = () => (
-  <AssistantAvatar face="happy" isAnimated aria-label="Workspace assistant" />
+  <AssistantAvatar face="happy" activity="idle" aria-label="Workspace assistant" />
 );
 ```
 
 <StoryEmbed storyId="ui-components-data-display-assistantavatar--idle-faces" title="الرسوم المتحركة في وضع السكون لكل تعبير" height={180} />
 
-الرسوم المتحركة معطلة افتراضيًا. عيّن `isAnimated={false}` لعرض التعبير الثابت، بما في ذلك الغمزة الظاهرة. عندما يفضّل المتصفح تقليل الحركة، يعرض المكوّن التعبير الثابت حتى عند تمكين `isAnimated`. ينطبق التفضيل أيضًا إذا تغيّر أثناء عرض الشخصية.
+القيمة الافتراضية هي `static`. للتوافق مع الإصدارات السابقة، تختار الخاصية `isAnimated` حالة `idle` عندما تكون قيمتها صحيحة وحالة `static` عندما تكون خاطئة. تكون الأولوية للقيمة الصريحة للخاصية `activity`.
 
-يتحكم التطبيق في مفتاح تبديل الرسوم المتحركة. تتحكم هذه الخاصية في العرض في وضع السكون ولا تمثل الاستماع أو التحدث أو التفكير أو أي نشاط آخر للمساعد.
+فعّل `followsPointer` كي تتبع العينان مؤشر الفأرة قبل أن يلحق بهما الرأس. عند تفعيل تقليل الحركة، يظهر التعبير المختار دون حركة.
 
 ## إمكانية الوصول
 

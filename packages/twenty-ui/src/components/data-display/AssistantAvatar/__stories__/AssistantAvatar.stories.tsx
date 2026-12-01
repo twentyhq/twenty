@@ -29,14 +29,15 @@ const meta = {
     face: 'default',
     color: 'blue',
     size: 24,
-    isAnimated: false,
+    activity: 'static',
   },
   argTypes: {
     shape: { control: 'select', options: ASSISTANT_AVATAR_SHAPES },
     face: { control: 'select', options: ASSISTANT_AVATAR_FACES },
     color: { control: 'select', options: ASSISTANT_AVATAR_COLORS },
     size: { control: 'select', options: ASSISTANT_AVATAR_SIZES },
-    isAnimated: { control: 'boolean' },
+    activity: { control: 'select', options: ['static', 'idle', 'busy'] },
+    isAnimated: { table: { disable: true } },
   },
 } satisfies Meta<typeof AssistantAvatar>;
 
@@ -46,14 +47,14 @@ type Story = StoryObj<typeof meta>;
 
 export const Display: Story = {
   decorators: [ComponentDecorator],
-  render: ({ shape, face, color, size, isAnimated }) => (
+  render: ({ shape, face, color, size, activity }) => (
     <Text style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
       <AssistantAvatar
         shape={shape}
         face={face}
         color={color}
         size={size}
-        isAnimated={isAnimated}
+        activity={activity}
       />
       <Text>Workspace assistant</Text>
     </Text>
@@ -63,13 +64,13 @@ export const Display: Story = {
 export const ShapesAndFaces: CatalogStory<Story, typeof AssistantAvatar> = {
   args: { color: 'blue', size: 40 },
   decorators: [CatalogDecorator],
-  render: ({ shape, face, color, size, isAnimated }) => (
+  render: ({ shape, face, color, size, activity }) => (
     <AssistantAvatar
       shape={shape}
       face={face}
       color={color}
       size={size}
-      isAnimated={isAnimated}
+      activity={activity}
       aria-label={`${shape} ${face}`}
     />
   ),
@@ -102,13 +103,13 @@ export const ShapesAndFacesDark: typeof ShapesAndFaces = {
 export const PaletteAndSizes: CatalogStory<Story, typeof AssistantAvatar> = {
   args: { shape: 'cloud', face: 'happy' },
   decorators: [CatalogDecorator],
-  render: ({ shape, face, color, size, isAnimated }) => (
+  render: ({ shape, face, color, size, activity }) => (
     <AssistantAvatar
       shape={shape}
       face={face}
       color={color}
       size={size}
-      isAnimated={isAnimated}
+      activity={activity}
       aria-label={`${color} ${size}`}
     />
   ),
@@ -130,8 +131,9 @@ export const PaletteAndSizes: CatalogStory<Story, typeof AssistantAvatar> = {
       options: { elementContainer: { width: 56 } },
     },
   },
-  play: async ({ canvasElement }) => {
+  play: async ({ canvasElement, globals }) => {
     const canvas = within(canvasElement);
+    const bodyShade = globals.colorScheme === 'dark' ? 5 : 4;
 
     for (const color of ASSISTANT_AVATAR_COLORS) {
       for (const size of ASSISTANT_AVATAR_SIZES) {
@@ -143,7 +145,7 @@ export const PaletteAndSizes: CatalogStory<Story, typeof AssistantAvatar> = {
         await expect(bounds.height).toBe(size);
         await expect(
           style.getPropertyValue('--assistant-avatar-body-color').trim(),
-        ).toBe(style.getPropertyValue(`--t-color-${color}4`).trim());
+        ).toBe(style.getPropertyValue(`--t-color-${color}${bodyShade}`).trim());
         const isBrightPalette = color === 'sky' || color === 'yellow';
         const faceShade = isBrightPalette ? 11 : 10;
 
@@ -162,15 +164,15 @@ export const PaletteAndSizesDark: typeof PaletteAndSizes = {
 };
 
 export const IdleFaces: CatalogStory<Story, typeof AssistantAvatar> = {
-  args: { size: 40, isAnimated: true },
+  args: { size: 40, activity: 'idle' },
   decorators: [CatalogDecorator],
-  render: ({ shape, face, color, size, isAnimated }) => (
+  render: ({ shape, face, color, size, activity }) => (
     <AssistantAvatar
       shape={shape}
       face={face}
       color={color}
       size={size}
-      isAnimated={isAnimated}
+      activity={activity}
       aria-label={face}
     />
   ),
@@ -195,28 +197,14 @@ export const IdleFacesDark: typeof IdleFaces = {
   globals: { colorScheme: 'dark' },
 };
 
-export const IdleMotion: typeof IdleFaces = {
-  ...IdleFaces,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const isMotionEnabled = !window.matchMedia(
-      '(prefers-reduced-motion: reduce)',
-    ).matches;
-
-    for (const face of ASSISTANT_AVATAR_FACES) {
-      const avatar = canvas.getByRole('img', { name: face });
-
-      await expect(avatar).toBeVisible();
-      await expect(avatar.getAnimations({ subtree: true }).length > 0).toBe(
-        isMotionEnabled,
-      );
-    }
-  },
+export const Busy: Story = {
+  ...Display,
+  args: { size: 40, activity: 'busy' },
 };
 
 export const StaticFaces: typeof IdleFaces = {
   ...IdleFaces,
-  args: { size: 40, isAnimated: false },
+  args: { size: 40, activity: 'static' },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -230,18 +218,20 @@ export const StaticFaces: typeof IdleFaces = {
 };
 
 const ControlledAnimationExample = () => {
-  const [isAnimated, setIsAnimated] = useState(false);
+  const [activity, setActivity] = useState<'static' | 'idle'>('static');
 
   return (
     <Text style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
       <AssistantAvatar
         face="wink"
         size={40}
-        isAnimated={isAnimated}
+        activity={activity}
         aria-label="Workspace assistant"
       />
-      <Button onClick={() => setIsAnimated(!isAnimated)}>
-        {isAnimated ? 'Stop animation' : 'Animate assistant'}
+      <Button
+        onClick={() => setActivity(activity === 'idle' ? 'static' : 'idle')}
+      >
+        {activity === 'idle' ? 'Stop animation' : 'Animate assistant'}
       </Button>
     </Text>
   );
@@ -253,22 +243,15 @@ export const ControlledAnimation: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const avatar = canvas.getByRole('img', { name: 'Workspace assistant' });
-    const isMotionEnabled = !window.matchMedia(
-      '(prefers-reduced-motion: reduce)',
-    ).matches;
-
-    await expect(avatar.getAnimations({ subtree: true })).toHaveLength(0);
     await userEvent.click(
       canvas.getByRole('button', { name: 'Animate assistant' }),
     );
-    await expect(avatar.getAnimations({ subtree: true }).length > 0).toBe(
-      isMotionEnabled,
-    );
+    await expect(avatar).toHaveAttribute('data-activity', 'idle');
     await expect(canvas.getAllByRole('img')).toHaveLength(1);
     await userEvent.click(
       canvas.getByRole('button', { name: 'Stop animation' }),
     );
-    await expect(avatar.getAnimations({ subtree: true })).toHaveLength(0);
+    await expect(avatar).toHaveAttribute('data-activity', 'static');
     await expect(avatar).toHaveAttribute('data-face', 'wink');
   },
 };

@@ -29,6 +29,11 @@ export default defineConfig(() => {
     resolve: {
       tsconfigPaths: true,
       alias: {
+        // Front components ship as self-contained modules without an asset host.
+        './loadAssistantAvatarPoseUrl': path.resolve(
+          __dirname,
+          'src/components/data-display/AssistantAvatar/internal/loadStandaloneAssistantAvatarPoseUrl.ts',
+        ),
         '@ui/': path.resolve(__dirname, 'src') + '/',
         '@assets/': path.resolve(__dirname, 'src/assets') + '/',
         '@styles/': path.resolve(__dirname, 'src/styles') + '/',
