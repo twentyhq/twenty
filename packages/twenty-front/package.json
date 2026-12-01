@@ -124,7 +124,7 @@
     "lodash.isempty": "^4.4.0",
     "lodash.omit": "^4.18.0",
     "lodash.uniqby": "^4.7.0",
-    "marked": "^17.0.1",
+    "marked": "^17.0.6",
     "microdiff": "^1.3.2",
     "papaparse": "^5.4.1",
     "pluralize": "^8.0.0",
