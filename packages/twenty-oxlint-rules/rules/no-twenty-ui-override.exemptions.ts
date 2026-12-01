@@ -217,11 +217,6 @@ export const TWENTY_UI_OVERRIDE_EXEMPTIONS = [
   },
   {
     filePath:
-      'packages/twenty-front/src/modules/validation-rules/components/ValidationRuleExpressionEditor.tsx',
-    reason: 'Unpadded Card.Content so the expression input fills the card',
-  },
-  {
-    filePath:
       'packages/twenty-front/src/modules/workflow/workflow-diagram/workflow-edges/components/WorkflowDiagramEdgeButtonGroup.tsx',
     reason: 'React Flow nodrag and nopan classes on ButtonGroup',
   },

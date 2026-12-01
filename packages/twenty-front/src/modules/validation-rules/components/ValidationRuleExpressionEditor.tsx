@@ -15,7 +15,6 @@ import {
   isDefined,
 } from 'twenty-shared/utils';
 import { Field } from 'twenty-ui/primitives/input';
-import { Card } from 'twenty-ui/primitives/surfaces';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { FORM_FIELD_PLACEHOLDER_STYLES } from '@/ui/input/constants/FormFieldPlaceholderStyles';
@@ -47,8 +46,19 @@ const StyledAskAiButtonContainer = styled.div`
   top: ${themeCssVariables.spacing[3]};
 `;
 
-const StyledEditorCardContent = styled(Card.Content)`
-  padding: 0;
+const StyledEditorSection = styled.div<{ hasError: boolean }>`
+  background: ${themeCssVariables.background.secondary};
+  border-bottom: 1px solid ${themeCssVariables.border.color.medium};
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+  box-shadow: ${({ hasError }) =>
+    hasError
+      ? `inset 0 0 0 1px ${themeCssVariables.border.color.danger}`
+      : 'none'};
+
+  &:focus-within {
+    box-shadow: inset 0 0 0 1px ${themeCssVariables.color.blue};
+  }
 `;
 
 const StyledEditorMessage = styled.div`
@@ -285,7 +295,7 @@ export const ValidationRuleExpressionEditor = ({
 
   return (
     <>
-      <StyledEditorCardContent divider>
+      <StyledEditorSection hasError={isDefined(errorMessage)}>
         <Field.Root>
           <StyledEditor>
             <EditorContent editor={editor} />
@@ -306,7 +316,7 @@ export const ValidationRuleExpressionEditor = ({
             </StyledEditorMessage>
           )}
         </Field.Root>
-      </StyledEditorCardContent>
+      </StyledEditorSection>
       <SettingsValidationRuleHelperPanel
         items={helperContext.items}
         highlightedIndex={highlightedIndex}
