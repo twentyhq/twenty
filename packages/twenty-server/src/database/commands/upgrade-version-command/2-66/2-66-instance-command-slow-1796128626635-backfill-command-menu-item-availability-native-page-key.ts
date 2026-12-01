@@ -22,20 +22,32 @@ export class BackfillCommandMenuItemAvailabilityNativePageKeySlowInstanceCommand
   constructor(private readonly workspaceCacheService: WorkspaceCacheService) {}
 
   async runDataMigration(dataSource: DataSource): Promise<void> {
-    await dataSource.query(
-      `UPDATE "core"."commandMenuItem"
-        SET "availabilityCoreObjectName" = 'workflow',
-          "availabilityNativePageKey" = 'workflows'
-        WHERE "availabilityCoreObjectName" IN ('workflow', 'workflows')
-          AND ("availabilityCoreObjectName" <> 'workflow'
-            OR "availabilityNativePageKey" IS DISTINCT FROM 'workflows')`,
+    const normalizedRows: { workspaceId: string }[] = await dataSource.query(
+      `WITH normalized AS (
+        UPDATE "core"."commandMenuItem"
+          SET "availabilityCoreObjectName" = 'workflow'
+          WHERE "availabilityCoreObjectName" = 'workflows'
+          RETURNING "workspaceId"
+      ) SELECT DISTINCT "workspaceId" FROM normalized`,
     );
 
-    const workspaceIds = await this.rewriteOverrides({
+    await dataSource.query(
+      `UPDATE "core"."commandMenuItem"
+        SET "availabilityNativePageKey" = 'workflows'
+        WHERE "availabilityCoreObjectName" = 'workflow'
+          AND "availabilityNativePageKey" IS DISTINCT FROM 'workflows'`,
+    );
+
+    const overriddenWorkspaceIds = await this.rewriteOverrides({
       queryRunnerOrDataSource: dataSource,
       rewrite: copyCommandMenuItemAvailabilityToNativePageKeyOverride,
       matchedKey: 'availabilityCoreObjectName',
     });
+
+    const workspaceIds = new Set([
+      ...normalizedRows.map(({ workspaceId }) => workspaceId),
+      ...overriddenWorkspaceIds,
+    ]);
 
     for (const workspaceId of workspaceIds) {
       await this.workspaceCacheService.flush(workspaceId, [
@@ -78,6 +90,8 @@ export class BackfillCommandMenuItemAvailabilityNativePageKeySlowInstanceCommand
     const workspaceIds = new Set<string>();
 
     for (const { id, workspaceId, overrides } of rows) {
+      workspaceIds.add(workspaceId);
+
       let currentOverrides = overrides;
 
       for (let attempt = 0; attempt < MAX_REWRITE_ATTEMPTS; attempt++) {
@@ -105,7 +119,6 @@ export class BackfillCommandMenuItemAvailabilityNativePageKeySlowInstanceCommand
           );
 
         if (updatedRows.length > 0) {
-          workspaceIds.add(workspaceId);
           break;
         }
 
