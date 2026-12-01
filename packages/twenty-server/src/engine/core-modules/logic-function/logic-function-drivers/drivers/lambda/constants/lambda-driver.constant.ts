@@ -30,7 +30,6 @@ export const SDK_LAYER_PREFIX_IN_ZIP = 'nodejs/node_modules/twenty-client-sdk';
 
 export const LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG = 'twenty:bundle-checksum';
 export const LAMBDA_EXECUTOR_VERSION_TAG = 'twenty:executor-version';
-// Bump with any change under constants/executor; lambda-executor-version.spec.ts fails until you do.
 export const LAMBDA_EXECUTOR_VERSION = 1;
 export const LAMBDA_SDK_CLIENT_CHECKSUM_TAG = 'twenty:sdk-client-checksum';
 export const PREBUILT_BUNDLE_FILE_NAME = 'prebuilt-logic-function.mjs';
