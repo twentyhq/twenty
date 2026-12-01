@@ -68,8 +68,8 @@ const StyledLayout = styled.div`
     border-radius: ${themeCssVariables.border.radius.md};
     height: var(--layout-customization-height);
     transform: translate(
-        ${LAYOUT_CUSTOMIZATION_VIEWPORT_PADDING}px,
-        ${LAYOUT_CUSTOMIZATION_VIEWPORT_PADDING}px
+        var(--layout-customization-offset),
+        var(--layout-customization-offset)
       )
       scale(var(--layout-customization-scale));
     width: var(--layout-customization-width);
@@ -134,6 +134,7 @@ export const DefaultLayout = () => {
 
   const layoutFitStyle = isLayoutScaledDown
     ? ({
+        '--layout-customization-offset': `${LAYOUT_CUSTOMIZATION_VIEWPORT_PADDING}px`,
         '--layout-customization-scale': layoutFit.scale,
         '--layout-customization-width': `${layoutFit.width}px`,
         '--layout-customization-height': `${layoutFit.height}px`,
