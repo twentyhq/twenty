@@ -6,9 +6,11 @@ import {
   motion,
   useDragControls,
   useMotionValue,
+  usePresence,
 } from 'framer-motion';
 import { useAtomValue } from 'jotai';
 import {
+  type AnimationEvent,
   type CSSProperties,
   type PointerEvent,
   useCallback,
@@ -47,11 +49,49 @@ const StyledGooDefinitions = styled.svg`
   width: 0;
 `;
 
-const StyledShapeLayer = styled(motion.div)`
+const StyledPresence = styled.div`
+  animation: layout-customization-bar-fade-in
+    calc(${themeCssVariables.animation.duration.normal} * 1s) ease-out both;
   inset: 0;
   pointer-events: none;
   position: absolute;
   z-index: ${RootStackingContextZIndices.LayoutCustomizationBar};
+
+  &[data-exiting] {
+    animation: layout-customization-bar-fade-out
+      calc(${themeCssVariables.animation.duration.normal} * 1s) ease-out both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &,
+    &[data-exiting] {
+      animation-duration: 1ms;
+    }
+  }
+
+  @keyframes layout-customization-bar-fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes layout-customization-bar-fade-out {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+`;
+
+const StyledShapeLayer = styled.div`
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
 
   &[data-liquid] {
     filter: url(#${LAYOUT_CUSTOMIZATION_BAR_GOO_FILTER_ID});
@@ -108,9 +148,7 @@ const StyledAnchor = styled.div`
   position: absolute;
 `;
 
-const StyledContentLayer = styled(StyledAnchor)`
-  z-index: ${RootStackingContextZIndices.LayoutCustomizationBar};
-`;
+const StyledContentLayer = styled(StyledAnchor)``;
 
 const StyledShape = styled(motion.div)`
   background: ${themeCssVariables.color.blue};
@@ -311,6 +349,7 @@ const LayoutCustomizationBarContent = ({
   const { cancel } = useCancelLayoutCustomization();
   const { isDirty } = useIsLayoutCustomizationDirty();
 
+  const [isPresent, safeToRemove] = usePresence();
   const dragControls = useDragControls();
   const islandX = useMotionValue(0);
   const islandY = useMotionValue(0);
@@ -363,6 +402,16 @@ const LayoutCustomizationBarContent = ({
     });
   };
 
+  const handlePresenceAnimationEnd = (
+    event: AnimationEvent<HTMLDivElement>,
+  ) => {
+    if (event.target !== event.currentTarget || isPresent) {
+      return;
+    }
+
+    safeToRemove?.();
+  };
+
   const handleDragStart = () => {
     setIsMoving(true);
     setDockedEdges([]);
@@ -400,7 +449,11 @@ const LayoutCustomizationBarContent = ({
   } as CSSProperties;
 
   return (
-    <>
+    <StyledPresence
+      style={gutterStyle}
+      data-exiting={!isPresent || undefined}
+      onAnimationEnd={handlePresenceAnimationEnd}
+    >
       <StyledGooDefinitions aria-hidden>
         <defs>
           <filter
@@ -417,14 +470,7 @@ const LayoutCustomizationBarContent = ({
           </filter>
         </defs>
       </StyledGooDefinitions>
-      <StyledShapeLayer
-        data-liquid={isMoving || undefined}
-        style={gutterStyle}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={transition}
-      >
+      <StyledShapeLayer data-liquid={isMoving || undefined}>
         <StyledEdge data-edge="top" />
         <StyledEdge data-edge="bottom" />
         <StyledEdge data-edge="left" />
@@ -452,7 +498,7 @@ const LayoutCustomizationBarContent = ({
           </StyledShape>
         </StyledAnchor>
       </StyledShapeLayer>
-      <StyledContentLayer ref={contentLayerRef} style={gutterStyle}>
+      <StyledContentLayer ref={contentLayerRef}>
         <StyledIsland
           ref={islandRef}
           data-globally-prevent-click-outside="true"
@@ -465,10 +511,6 @@ const LayoutCustomizationBarContent = ({
           onDragStart={handleDragStart}
           onDragEnd={handleDragEnd}
           style={{ x: islandX, y: islandY }}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={transition}
         >
           <Tooltip
             content={t`Drag to move`}
@@ -516,7 +558,7 @@ const LayoutCustomizationBarContent = ({
           onDimensionChange={handleIslandResize}
         />
       </StyledContentLayer>
-    </>
+    </StyledPresence>
   );
 };
 

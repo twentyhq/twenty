@@ -66,13 +66,14 @@ const StyledLayout = styled.div`
 
   &[data-layout-customization] {
     border-radius: ${themeCssVariables.border.radius.sm};
-    height: var(--layout-customization-height);
     transform: translate(
         var(--layout-customization-offset),
         var(--layout-customization-offset)
       )
-      scale(var(--layout-customization-scale));
-    width: var(--layout-customization-width);
+      scale(
+        var(--layout-customization-scale-x),
+        var(--layout-customization-scale-y)
+      );
   }
 
   @media print {
@@ -134,9 +135,8 @@ export const DefaultLayout = () => {
   const layoutFitStyle = isLayoutScaledDown
     ? ({
         '--layout-customization-offset': `${LAYOUT_CUSTOMIZATION_VIEWPORT_PADDING}px`,
-        '--layout-customization-scale': layoutFit.scale,
-        '--layout-customization-width': `${layoutFit.width}px`,
-        '--layout-customization-height': `${layoutFit.height}px`,
+        '--layout-customization-scale-x': layoutFit.scaleX,
+        '--layout-customization-scale-y': layoutFit.scaleY,
       } as CSSProperties)
     : undefined;
 

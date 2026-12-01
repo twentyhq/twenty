@@ -4,25 +4,15 @@ describe('computeLayoutCustomizationFit', () => {
   it('should leave the same padding on every side once scaled', () => {
     const viewportWidth = 1440;
     const viewportHeight = 900;
-    const padding = 12;
+    const padding = 4;
 
-    const { scale, width, height } = computeLayoutCustomizationFit({
+    const { scaleX, scaleY } = computeLayoutCustomizationFit({
       viewportWidth,
       viewportHeight,
       padding,
     });
 
-    expect(width * scale).toBeCloseTo(viewportWidth - padding * 2);
-    expect(height * scale).toBeCloseTo(viewportHeight - padding * 2);
-  });
-
-  it('should scale by the tighter axis', () => {
-    const { scale } = computeLayoutCustomizationFit({
-      viewportWidth: 400,
-      viewportHeight: 1000,
-      padding: 20,
-    });
-
-    expect(scale).toBeCloseTo(0.9);
+    expect(viewportWidth * scaleX).toBeCloseTo(viewportWidth - padding * 2);
+    expect(viewportHeight * scaleY).toBeCloseTo(viewportHeight - padding * 2);
   });
 });
