@@ -27,11 +27,11 @@ describe('getAgentChatPreviewPlainText', () => {
     ).toBe('@Ada asked Ada and @Scout');
   });
 
-  it('keeps literal punctuation in record names', () => {
+  it('keeps record names as written, with their spaces collapsed', () => {
     expect(
       getAgentChatPreviewPlainText({
         markdown:
-          'Call [[record:company:20202020-a305-41e7-8c72-ba44072a4c58:Foo *Bar* [EU]]] at [[record:company:20202020-0000-4000-8000-000000000002:https://acme.com]]',
+          'Call [[record:company:20202020-a305-41e7-8c72-ba44072a4c58:Foo  *Bar* [EU] ]] at [[record:company:20202020-0000-4000-8000-000000000002:https://acme.com]]',
         assistantDisplayName: 'Scout',
       }),
     ).toBe('Call Foo *Bar* [EU] at https://acme.com');
@@ -68,5 +68,15 @@ describe('getAgentChatPreviewPlainText', () => {
         assistantDisplayName: 'Scout',
       }),
     ).toBe('a'.repeat(990));
+  });
+
+  it('ignores placeholder markers typed in the message', () => {
+    expect(
+      getAgentChatPreviewPlainText({
+        markdown:
+          'Pick \uE0001\uE001 then [[record:company:20202020-a305-41e7-8c72-ba44072a4c58:Acme]]',
+        assistantDisplayName: 'Scout',
+      }),
+    ).toBe('Pick 1 then Acme');
   });
 });

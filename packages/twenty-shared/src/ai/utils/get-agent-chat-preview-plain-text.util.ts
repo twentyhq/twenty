@@ -5,14 +5,13 @@ import { type ChatReferenceMatch } from '@/ai/types/ChatReferenceMatch';
 import { getChatReferenceSegments } from '@/ai/utils/get-chat-reference-segments.util';
 import { isAgentChatAssistantReference } from '@/ai/utils/is-agent-chat-assistant-reference.util';
 import { getPlainTextFromMarkdown } from '@/markdown/utils/get-plain-text-from-markdown.util';
-import { isDefined } from '@/utils/validation/isDefined';
 
 const AGENT_CHAT_PREVIEW_MARKDOWN_MAX_LENGTH = 1_000;
 
 const CHAT_REFERENCE_PLACEHOLDER_START = '\uE000';
 const CHAT_REFERENCE_PLACEHOLDER_END = '\uE001';
-const CHAT_REFERENCE_PLACEHOLDER_REGEX = new RegExp(
-  `${CHAT_REFERENCE_PLACEHOLDER_START}(\\d+)${CHAT_REFERENCE_PLACEHOLDER_END}`,
+const CHAT_REFERENCE_PLACEHOLDER_MARKER_REGEX = new RegExp(
+  `[${CHAT_REFERENCE_PLACEHOLDER_START}${CHAT_REFERENCE_PLACEHOLDER_END}]`,
   'g',
 );
 
@@ -23,6 +22,12 @@ const cutAgentChatPreviewMarkdown = (markdown: string): string =>
         .replace(TRUNCATED_CHAT_REFERENCE_REGEX, '')
     : markdown;
 
+const removeChatReferencePlaceholderMarkers = (text: string): string =>
+  text.replace(CHAT_REFERENCE_PLACEHOLDER_MARKER_REGEX, '');
+
+const getChatReferencePlaceholder = (segmentIndex: number): string =>
+  `${CHAT_REFERENCE_PLACEHOLDER_START}${segmentIndex}${CHAT_REFERENCE_PLACEHOLDER_END}`;
+
 const getChatReferenceDisplayName = ({
   reference,
   assistantDisplayName,
@@ -30,9 +35,11 @@ const getChatReferenceDisplayName = ({
   reference: ChatReferenceMatch;
   assistantDisplayName: string;
 }): string =>
-  isAgentChatAssistantReference(reference)
-    ? `@${assistantDisplayName}`
-    : reference.displayName;
+  removeChatReferencePlaceholderMarkers(
+    isAgentChatAssistantReference(reference)
+      ? `@${assistantDisplayName}`
+      : reference.displayName,
+  );
 
 export const getAgentChatPreviewPlainText = ({
   markdown,
@@ -46,24 +53,26 @@ export const getAgentChatPreviewPlainText = ({
   );
 
   const markdownWithPlaceholders = segments
-    .map((segment, index) =>
+    .map((segment, segmentIndex) =>
       isString(segment)
-        ? segment
-        : `${CHAT_REFERENCE_PLACEHOLDER_START}${index}${CHAT_REFERENCE_PLACEHOLDER_END}`,
+        ? removeChatReferencePlaceholderMarkers(segment)
+        : getChatReferencePlaceholder(segmentIndex),
     )
     .join('');
 
-  return getPlainTextFromMarkdown(markdownWithPlaceholders).replace(
-    CHAT_REFERENCE_PLACEHOLDER_REGEX,
-    (_placeholder, index: string) => {
-      const segment = segments[Number(index)];
-
-      return !isDefined(segment) || isString(segment)
-        ? ''
-        : getChatReferenceDisplayName({
-            reference: segment,
-            assistantDisplayName,
-          });
-    },
-  );
+  return segments
+    .reduce<string>(
+      (plainText, segment, segmentIndex) =>
+        isString(segment)
+          ? plainText
+          : plainText.split(getChatReferencePlaceholder(segmentIndex)).join(
+              getChatReferenceDisplayName({
+                reference: segment,
+                assistantDisplayName,
+              }),
+            ),
+      getPlainTextFromMarkdown(markdownWithPlaceholders),
+    )
+    .replace(/\s+/g, ' ')
+    .trim();
 };
