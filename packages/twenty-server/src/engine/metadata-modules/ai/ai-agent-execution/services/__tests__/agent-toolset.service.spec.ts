@@ -11,7 +11,7 @@ import { type SkillService } from 'src/engine/metadata-modules/skill/skill.servi
 const COMPANY_ID = '20202020-0000-4000-8000-000000000001';
 
 const buildCrudEntry = (
-  operation: 'find_one' | 'update_one' | 'create_many',
+  operation: 'find_one' | 'update_one' | 'create_one' | 'create_many',
   approval?: ToolIndexEntry['approval'],
 ): ToolIndexEntry => {
   const name = `${operation}_${operation.endsWith('_many') ? 'companies' : 'company'}`;
@@ -35,6 +35,7 @@ const buildCrudEntry = (
 const TOOL_CATALOG: ToolIndexEntry[] = [
   buildCrudEntry('find_one'),
   buildCrudEntry('update_one', { template: 'recordUpdate' }),
+  buildCrudEntry('create_one', { template: 'recordCreate' }),
   buildCrudEntry('create_many'),
 ];
 
@@ -132,6 +133,33 @@ describe('AgentToolsetService assistant toolset', () => {
           recordId: COMPANY_ID,
           arguments: { id: COMPANY_ID, employees: 5 },
           currentValues: { employees: 3 },
+        },
+      },
+    });
+  });
+
+  it('should propose a one-record create on the create card', async () => {
+    const { tools } = await buildAssistantToolset();
+
+    const output = await executeToolFromToolSet(
+      tools,
+      'propose_tool_call',
+      {
+        toolName: 'create_records',
+        summary: 'Create Acme',
+        arguments: { objectName: 'company', records: [{ name: 'Acme' }] },
+      },
+      ToolCategory.DATABASE_CRUD,
+    );
+
+    expect(output).toMatchObject({
+      success: true,
+      result: {
+        status: 'pending',
+        proposal: {
+          toolName: 'create_one_company',
+          template: 'recordCreate',
+          arguments: { name: 'Acme' },
         },
       },
     });

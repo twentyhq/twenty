@@ -87,6 +87,8 @@ type RegistryToolset = {
   isToolAllowed: (toolName: string) => boolean;
 };
 
+import { narrowDatabaseCrudCallToOneRecord } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/narrow-database-crud-call-to-one-record.util';
+
 @Injectable()
 export class AgentToolsetService {
   constructor(
@@ -334,10 +336,11 @@ export class AgentToolsetService {
       return { error: call.output.error ?? call.output.message };
     }
 
+    const { operation, args } = narrowDatabaseCrudCallToOneRecord(call);
     const lookup = findDatabaseCrudToolIndexEntry({
       toolIndex: toolCatalog,
       objectName: call.objectName,
-      operation: call.operation,
+      operation,
     });
 
     if (lookup.status !== 'found') {
@@ -346,7 +349,7 @@ export class AgentToolsetService {
       };
     }
 
-    return { ...input, toolName: lookup.entry.name, arguments: call.args };
+    return { ...input, toolName: lookup.entry.name, arguments: args };
   }
 
   private buildMetaTools({
