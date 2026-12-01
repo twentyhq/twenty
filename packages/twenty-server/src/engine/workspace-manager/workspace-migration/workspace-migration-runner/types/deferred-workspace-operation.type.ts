@@ -27,6 +27,7 @@ type DeferredWorkspaceOperationPayloadByName = {
     objectMetadataId: string;
     formulaFieldMetadataIds: string[];
     afterRecordId?: string | null;
+    writtenThroughRecordId?: string | null;
   };
 };
 

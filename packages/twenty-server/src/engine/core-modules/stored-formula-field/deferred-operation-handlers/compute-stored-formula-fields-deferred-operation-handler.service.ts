@@ -4,6 +4,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { StoredFormulaFieldComputationService } from 'src/engine/core-modules/stored-formula-field/services/stored-formula-field-computation.service';
 import { StoredFormulaFieldDirtyRecordService } from 'src/engine/core-modules/stored-formula-field/services/stored-formula-field-dirty-record.service';
+import { isRecordIdAtOrBefore } from 'src/engine/core-modules/stored-formula-field/utils/is-record-id-at-or-before.util';
 import { DeferredWorkspaceOperationHandlerDecorator } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/deferred-operation-handlers/decorators/deferred-workspace-operation-handler.decorator';
 import { type DeferredWorkspaceOperationHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/deferred-operation-handlers/interfaces/deferred-workspace-operation-handler.interface';
 import { DeferredWorkspaceOperationRunnerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/services/deferred-workspace-operation-runner.service';
@@ -27,8 +28,8 @@ export class ComputeStoredFormulaFieldsDeferredOperationHandlerService implement
       objectMetadataId,
       formulaFieldMetadataIds,
       afterRecordId = null,
+      writtenThroughRecordId = null,
     },
-    attempt,
   }: DeferredWorkspaceOperationExecutionArgs<
     DeferredWorkspaceOperationPayload<'compute_storedFormulaFields'>
   >): Promise<void> {
@@ -39,7 +40,6 @@ export class ComputeStoredFormulaFieldsDeferredOperationHandlerService implement
     });
 
     let nextAfterRecordId: string | null = afterRecordId;
-    let isRetryingFailedPage = attempt > 1;
 
     do {
       nextAfterRecordId =
@@ -49,10 +49,15 @@ export class ComputeStoredFormulaFieldsDeferredOperationHandlerService implement
             objectMetadataId,
             formulaFieldMetadataIds,
             afterRecordId: nextAfterRecordId,
-            isRetryingFailedPage,
+            previouslyWrittenThroughRecordId: writtenThroughRecordId,
+            beforeWritingPage: (pageLastRecordId) =>
+              this.recordPageWriteStart({
+                workspaceId,
+                pageLastRecordId,
+                previouslyWrittenThroughRecordId: writtenThroughRecordId,
+              }),
           },
         );
-      isRetryingFailedPage = false;
 
       const checkpointRecordId = nextAfterRecordId;
 
@@ -76,6 +81,38 @@ export class ComputeStoredFormulaFieldsDeferredOperationHandlerService implement
         workspaceId,
         objectMetadataId,
         formulaFieldMetadataIds,
+      },
+    );
+  }
+
+  // Kept across retries, so a later attempt knows which records a failed one may have written
+  private async recordPageWriteStart({
+    workspaceId,
+    pageLastRecordId,
+    previouslyWrittenThroughRecordId,
+  }: {
+    workspaceId: string;
+    pageLastRecordId: string;
+    previouslyWrittenThroughRecordId: string | null;
+  }): Promise<void> {
+    if (
+      isDefined(previouslyWrittenThroughRecordId) &&
+      isRecordIdAtOrBefore({
+        recordId: pageLastRecordId,
+        boundRecordId: previouslyWrittenThroughRecordId,
+      })
+    ) {
+      return;
+    }
+
+    await this.deferredWorkspaceOperationRunnerService.updateInProgressOperationPayload(
+      {
+        workspaceId,
+        name: 'compute_storedFormulaFields',
+        updatePayload: (payload) => ({
+          ...payload,
+          writtenThroughRecordId: pageLastRecordId,
+        }),
       },
     );
   }

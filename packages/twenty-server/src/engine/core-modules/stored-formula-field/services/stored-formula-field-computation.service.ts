@@ -15,6 +15,7 @@ import {
 } from 'src/engine/core-modules/stored-formula-field/utils/build-stored-formula-column-expressions.util';
 import { buildStoredFormulaRecordUpdate } from 'src/engine/core-modules/stored-formula-field/utils/build-stored-formula-record-update.util';
 import { getStoredFormulaWatchPlans } from 'src/engine/core-modules/stored-formula-field/utils/build-stored-formula-watch-plans.util';
+import { isRecordIdAtOrBefore } from 'src/engine/core-modules/stored-formula-field/utils/is-record-id-at-or-before.util';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { quoteColumn } from 'src/engine/twenty-orm/sql/utils/build-select-statement.util';
@@ -93,13 +94,15 @@ export class StoredFormulaFieldComputationService {
     objectMetadataId,
     formulaFieldMetadataIds,
     afterRecordId,
-    isRetryingFailedPage,
+    previouslyWrittenThroughRecordId,
+    beforeWritingPage,
   }: {
     workspaceId: string;
     objectMetadataId: string;
     formulaFieldMetadataIds: string[];
     afterRecordId: string | null;
-    isRetryingFailedPage: boolean;
+    previouslyWrittenThroughRecordId: string | null;
+    beforeWritingPage: (pageLastRecordId: string) => Promise<void>;
   }): Promise<string | null> {
     return this.workspaceOrmManager.executeInWorkspaceContext(async () => {
       const resolvedColumnExpressions = this.resolveColumnExpressions({
@@ -132,6 +135,12 @@ export class StoredFormulaFieldComputationService {
         await recordIdsQueryBuilder.getRawMany<{ id: string }>()
       ).map(({ id }) => id);
 
+      if (!isNonEmptyArray(recordIds)) {
+        return null;
+      }
+
+      await beforeWritingPage(recordIds[recordIds.length - 1]);
+
       const dirtyMarkCountBeforeRead =
         await this.storedFormulaFieldDirtyRecordService.getDirtyMarkCount({
           workspaceId,
@@ -163,14 +172,27 @@ export class StoredFormulaFieldComputationService {
       const computedFieldNames = getComputedFieldNames(
         resolvedColumnExpressions.passes,
       );
+      // An earlier attempt may have written these without marking their readers, so its writes no longer show as changes
+      const previouslyWrittenRecordIds = isDefined(
+        previouslyWrittenThroughRecordId,
+      )
+        ? recordIds.filter((recordId) =>
+            isRecordIdAtOrBefore({
+              recordId,
+              boundRecordId: previouslyWrittenThroughRecordId,
+            }),
+          )
+        : [];
 
       await this.markRecordsLookingUpChangedRecordsDirty({
         workspaceId,
         flatObjectMetadata: resolvedColumnExpressions.flatObjectMetadata,
-        // A failed attempt may have written this page without marking its readers, so its writes no longer show as changes
-        changedFieldNamesByRecordId: isRetryingFailedPage
-          ? new Map(recordIds.map((recordId) => [recordId, computedFieldNames]))
-          : changedFieldNamesByRecordId,
+        changedFieldNamesByRecordId: new Map([
+          ...changedFieldNamesByRecordId,
+          ...previouslyWrittenRecordIds.map(
+            (recordId): [string, Set<string>] => [recordId, computedFieldNames],
+          ),
+        ]),
       });
 
       const hasMoreRecords =

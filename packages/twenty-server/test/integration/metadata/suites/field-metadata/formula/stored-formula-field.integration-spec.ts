@@ -558,7 +558,8 @@ describe('Stored formula fields', () => {
       objectMetadataId: supplierObjectMetadataId,
       formulaFieldMetadataIds: [gadgetCountFieldMetadataId],
       afterRecordId: null,
-      isRetryingFailedPage: true,
+      previouslyWrittenThroughRecordId: firstSupplierId,
+      beforeWritingPage: async () => {},
     });
 
     const gadgetsOfFirstSupplier = await findGadgetsOfSupplier(firstSupplierId);
