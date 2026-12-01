@@ -144,29 +144,38 @@ export const buildMarketplaceApplicationRoleClone = ({
     originalFlatRole.rolePermissionFlagUniversalIdentifiers,
   ).map((source) => copy('rolePermissionFlag', source));
 
-  const fieldPermissions = findRoleRows(
-    flatEntityMaps.flatFieldPermissionMaps,
-    originalFlatRole.fieldPermissionUniversalIdentifiers,
-  ).map((source) => ({
-    ...copy('fieldPermission', source),
-    rowLevelPermissionPredicateGroupUniversalIdentifier: toCloneReference(
-      source.rowLevelPermissionPredicateGroupUniversalIdentifier,
-    ),
-    rowLevelPermissionRuleUniversalIdentifier: toCloneReference(
-      source.rowLevelPermissionRuleUniversalIdentifier,
-    ),
-  }));
-
-  const rowLevelPermissionRules = findRoleRows(
-    flatEntityMaps.flatRowLevelPermissionRuleMaps,
-    originalFlatRole.rowLevelPermissionRuleUniversalIdentifiers,
-  ).map((source) => copy('rowLevelPermissionRule', source));
-
-  const rowLevelPermissionPredicateGroups = findRoleRows(
+  const predicateGroups = findRoleRows(
     flatEntityMaps.flatRowLevelPermissionPredicateGroupMaps,
     originalFlatRole.rowLevelPermissionPredicateGroupUniversalIdentifiers,
-  )
-    .filter(({ deletedAt }) => !isDefined(deletedAt))
+  );
+  const predicateGroupByUniversalIdentifier = new Map(
+    predicateGroups.map((group) => [group.universalIdentifier, group]),
+  );
+
+  // Rows in a soft-deleted group, or below one, are not copied
+  const isInDeletedPredicateGroup = (
+    predicateGroupUniversalIdentifier: string | null,
+  ): boolean => {
+    const predicateGroup = isDefined(predicateGroupUniversalIdentifier)
+      ? predicateGroupByUniversalIdentifier.get(
+          predicateGroupUniversalIdentifier,
+        )
+      : undefined;
+
+    return (
+      isDefined(predicateGroup) &&
+      (isDefined(predicateGroup.deletedAt) ||
+        isInDeletedPredicateGroup(
+          predicateGroup.parentRowLevelPermissionPredicateGroupUniversalIdentifier,
+        ))
+    );
+  };
+
+  const rowLevelPermissionPredicateGroups = predicateGroups
+    .filter(
+      ({ universalIdentifier }) =>
+        !isInDeletedPredicateGroup(universalIdentifier),
+    )
     .map((source) => ({
       ...copy('rowLevelPermissionPredicateGroup', source),
       parentRowLevelPermissionPredicateGroupUniversalIdentifier:
@@ -178,11 +187,42 @@ export const buildMarketplaceApplicationRoleClone = ({
       ),
     }));
 
+  const fieldPermissions = findRoleRows(
+    flatEntityMaps.flatFieldPermissionMaps,
+    originalFlatRole.fieldPermissionUniversalIdentifiers,
+  )
+    .filter(
+      (source) =>
+        !isInDeletedPredicateGroup(
+          source.rowLevelPermissionPredicateGroupUniversalIdentifier,
+        ),
+    )
+    .map((source) => ({
+      ...copy('fieldPermission', source),
+      rowLevelPermissionPredicateGroupUniversalIdentifier: toCloneReference(
+        source.rowLevelPermissionPredicateGroupUniversalIdentifier,
+      ),
+      rowLevelPermissionRuleUniversalIdentifier: toCloneReference(
+        source.rowLevelPermissionRuleUniversalIdentifier,
+      ),
+    }));
+
+  const rowLevelPermissionRules = findRoleRows(
+    flatEntityMaps.flatRowLevelPermissionRuleMaps,
+    originalFlatRole.rowLevelPermissionRuleUniversalIdentifiers,
+  ).map((source) => copy('rowLevelPermissionRule', source));
+
   const rowLevelPermissionPredicates = findRoleRows(
     flatEntityMaps.flatRowLevelPermissionPredicateMaps,
     originalFlatRole.rowLevelPermissionPredicateUniversalIdentifiers,
   )
-    .filter(({ deletedAt }) => !isDefined(deletedAt))
+    .filter(
+      (source) =>
+        !isDefined(source.deletedAt) &&
+        !isInDeletedPredicateGroup(
+          source.rowLevelPermissionPredicateGroupUniversalIdentifier,
+        ),
+    )
     .map((source) => ({
       ...copy('rowLevelPermissionPredicate', source),
       rowLevelPermissionPredicateGroupUniversalIdentifier: toCloneReference(

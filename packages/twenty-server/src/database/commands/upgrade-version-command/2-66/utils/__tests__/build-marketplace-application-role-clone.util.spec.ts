@@ -28,6 +28,32 @@ const buildClone = () => {
   });
 };
 
+const buildCloneWithSoftDeleted = (
+  flatEntityMapsKey:
+    | 'flatRowLevelPermissionPredicateMaps'
+    | 'flatRowLevelPermissionPredicateGroupMaps',
+  universalIdentifier: string,
+) => {
+  const { requestedFlatRole, flatEntityMaps } = buildRequestedRoleFixture();
+  const byUniversalIdentifier =
+    flatEntityMaps[flatEntityMapsKey].byUniversalIdentifier;
+
+  byUniversalIdentifier[universalIdentifier] = {
+    ...byUniversalIdentifier[universalIdentifier]!,
+    deletedAt: NOW,
+  };
+
+  return buildMarketplaceApplicationRoleClone({
+    originalFlatRole: requestedFlatRole,
+    cloneRoleId: 'clone-role-id',
+    label: 'Requested role copy',
+    assignability: ASSIGNABILITY,
+    workspaceCustomApplicationUniversalIdentifier: WORKSPACE_CUSTOM_APPLICATION,
+    flatEntityMaps,
+    now: NOW,
+  });
+};
+
 describe('buildMarketplaceApplicationRoleClone', () => {
   it('keeps the grants and predicates, and points the copies at each other', () => {
     const clone = buildClone();
@@ -61,31 +87,26 @@ describe('buildMarketplaceApplicationRoleClone', () => {
     });
   });
 
-  it('skips soft-deleted predicates and groups', () => {
-    const { requestedFlatRole, flatEntityMaps } = buildRequestedRoleFixture();
-    const predicate =
-      flatEntityMaps.flatRowLevelPermissionPredicateMaps.byUniversalIdentifier
-        .predicate;
+  it('skips a soft-deleted predicate', () => {
+    const clone = buildCloneWithSoftDeleted(
+      'flatRowLevelPermissionPredicateMaps',
+      'predicate',
+    );
 
-    if (predicate === undefined) {
-      throw new Error('fixture is missing its predicate');
-    }
+    expect(clone.rowLevelPermissionPredicates).toEqual([]);
+    expect(clone.rowLevelPermissionPredicateGroups).toHaveLength(1);
+  });
 
-    flatEntityMaps.flatRowLevelPermissionPredicateMaps.byUniversalIdentifier.predicate =
-      { ...predicate, deletedAt: NOW };
+  it('skips a soft-deleted group with the predicates and field permissions in it', () => {
+    const clone = buildCloneWithSoftDeleted(
+      'flatRowLevelPermissionPredicateGroupMaps',
+      'group',
+    );
 
-    expect(
-      buildMarketplaceApplicationRoleClone({
-        originalFlatRole: requestedFlatRole,
-        cloneRoleId: 'clone-role-id',
-        label: 'Requested role copy',
-        assignability: ASSIGNABILITY,
-        workspaceCustomApplicationUniversalIdentifier:
-          WORKSPACE_CUSTOM_APPLICATION,
-        flatEntityMaps,
-        now: NOW,
-      }).rowLevelPermissionPredicates,
-    ).toEqual([]);
+    expect(clone.rowLevelPermissionPredicateGroups).toEqual([]);
+    expect(clone.rowLevelPermissionPredicates).toEqual([]);
+    expect(clone.fieldPermissions).toEqual([]);
+    expect(clone.rowLevelPermissionRules).toHaveLength(1);
   });
 });
 
