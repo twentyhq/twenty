@@ -10,10 +10,10 @@ import {
 } from 'src/database/commands/upgrade-version-command/2-66/utils/__tests__/marketplace-application-role.fixtures';
 import { getMarketplaceApplicationRoleCloneUniversalIdentifier } from 'src/database/commands/upgrade-version-command/2-66/utils/build-marketplace-application-role-clone.util';
 import {
-  buildMarketplaceApplicationRoleOperations,
-  planMarketplaceApplicationRoleMigration,
+  buildMarketplaceApplicationRoleMoveOperations,
+  planMarketplaceApplicationRoleMoves,
   type PendingInvitation,
-} from 'src/database/commands/upgrade-version-command/2-66/utils/plan-marketplace-application-role-migration.util';
+} from 'src/database/commands/upgrade-version-command/2-66/utils/plan-marketplace-application-role-moves.util';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
 
 const CLONE_ROLE_UNIVERSAL_IDENTIFIER =
@@ -67,7 +67,7 @@ const plan = ({
 } = {}) => {
   const { requestedFlatRole, flatEntityMaps } = buildRequestedRoleFixture();
 
-  return planMarketplaceApplicationRoleMigration({
+  return planMarketplaceApplicationRoleMoves({
     flatApplication: {
       universalIdentifier: APPLICATION,
       requestedRoleId: requestedFlatRole.id,
@@ -97,31 +97,26 @@ const plan = ({
   });
 };
 
-describe('planMarketplaceApplicationRoleMigration', () => {
+describe('planMarketplaceApplicationRoleMoves', () => {
   it('clones a requested role held from outside the application and moves every outside holder', () => {
-    const [{ holderMove }] = plan();
+    const [move] = plan();
 
-    expect(holderMove?.clone?.role.universalIdentifier).toBe(
+    expect(move.clone?.role.universalIdentifier).toBe(
       CLONE_ROLE_UNIVERSAL_IDENTIFIER,
     );
     expect(
-      holderMove?.holderFlatRoleTargets.map(
+      move.holderFlatRoleTargets.map(
         ({ universalIdentifier }) => universalIdentifier,
       ),
     ).toEqual(['member', 'api-key', 'webhook', 'custom-agent']);
   });
 
-  it('does not clone a role only the application own agents hold', () => {
-    const [{ holderMove, cleanup }] = plan({
-      flatRoleTargets: [OWN_AGENT_TARGET],
-    });
-
-    expect(holderMove).toBeUndefined();
-    expect(cleanup.rowLevelPermissionRulesToDelete).toHaveLength(2);
+  it('leaves a role only the application own agents hold', () => {
+    expect(plan({ flatRoleTargets: [OWN_AGENT_TARGET] })).toEqual([]);
   });
 
   it('clones a role that is the workspace default role or carried by an invitation, assignable to users', () => {
-    const [{ holderMove }] = plan({
+    const [move] = plan({
       flatRoleTargets: [OWN_AGENT_TARGET],
       workspaceDefaultRoleId: 'requested-role-id',
       pendingInvitations: [
@@ -134,18 +129,18 @@ describe('planMarketplaceApplicationRoleMigration', () => {
       },
     });
 
-    expect(holderMove).toMatchObject({
+    expect(move).toMatchObject({
       isWorkspaceDefaultRole: true,
       invitationIds: ['invitation-id'],
     });
-    expect(holderMove?.clone?.role).toMatchObject({
+    expect(move.clone?.role).toMatchObject({
       canBeAssignedToUsers: true,
       canBeAssignedToApiKeys: false,
     });
   });
 
   it('makes the clone accept its holders when the original flags are already off', () => {
-    const [{ holderMove }] = plan({
+    const [move] = plan({
       requestedRoleOverrides: {
         canBeAssignedToUsers: false,
         canBeAssignedToApiKeys: false,
@@ -153,7 +148,7 @@ describe('planMarketplaceApplicationRoleMigration', () => {
       },
     });
 
-    expect(holderMove?.clone?.role).toMatchObject({
+    expect(move.clone?.role).toMatchObject({
       canBeAssignedToUsers: true,
       canBeAssignedToApiKeys: true,
       canBeAssignedToAgents: true,
@@ -167,9 +162,9 @@ describe('planMarketplaceApplicationRoleMigration', () => {
       applicationUniversalIdentifier: WORKSPACE_CUSTOM_APPLICATION,
     });
 
-    const [{ holderMove }] = plan({ extraFlatRoles: [existingClone] });
+    const [move] = plan({ extraFlatRoles: [existingClone] });
 
-    expect(holderMove).toMatchObject({
+    expect(move).toMatchObject({
       clone: undefined,
       cloneRoleId: 'existing-clone-id',
       cloneRoleUniversalIdentifier: CLONE_ROLE_UNIVERSAL_IDENTIFIER,
@@ -177,64 +172,29 @@ describe('planMarketplaceApplicationRoleMigration', () => {
   });
 });
 
-describe('planMarketplaceApplicationRoleMigration after an interrupted run', () => {
-  it('keeps the existing clone in the plan once its holders have moved, so its record shares are copied again', () => {
-    const existingClone = buildFlatRole({
-      id: 'existing-clone-id',
-      universalIdentifier: CLONE_ROLE_UNIVERSAL_IDENTIFIER,
-      applicationUniversalIdentifier: WORKSPACE_CUSTOM_APPLICATION,
-    });
+describe('buildMarketplaceApplicationRoleMoveOperations', () => {
+  it('creates the clone with its rows and moves the holders, all as the custom application', () => {
+    const { operations, summary } =
+      buildMarketplaceApplicationRoleMoveOperations({
+        moves: plan(),
+        now: NOW,
+      });
 
-    const [{ holderMove }] = plan({
-      flatRoleTargets: [OWN_AGENT_TARGET],
-      extraFlatRoles: [existingClone],
-    });
-
-    expect(holderMove).toEqual({
-      cloneRoleId: 'existing-clone-id',
-      cloneRoleUniversalIdentifier: CLONE_ROLE_UNIVERSAL_IDENTIFIER,
-      clone: undefined,
-      holderFlatRoleTargets: [],
-      isWorkspaceDefaultRole: false,
-      invitationIds: [],
-    });
-  });
-});
-
-describe('buildMarketplaceApplicationRoleOperations', () => {
-  it('runs the clone and the moves as the custom application, and the cleanup as the marketplace application', () => {
-    const {
-      workspaceCustomApplicationOperations,
-      applicationOperations,
-      summary,
-    } = buildMarketplaceApplicationRoleOperations({ plans: plan(), now: NOW });
-
+    expect(operations.role?.flatEntityToCreate).toHaveLength(1);
     expect(
-      workspaceCustomApplicationOperations.role?.flatEntityToCreate,
-    ).toHaveLength(1);
-    expect(
-      workspaceCustomApplicationOperations.roleTarget?.flatEntityToUpdate.map(
+      operations.roleTarget?.flatEntityToUpdate.map(
         ({ roleUniversalIdentifier }) => roleUniversalIdentifier,
       ),
     ).toEqual(Array(4).fill(CLONE_ROLE_UNIVERSAL_IDENTIFIER));
+    expect(operations.rowLevelPermissionRule?.flatEntityToCreate).toHaveLength(
+      2,
+    );
+    expect(operations.agentChatChannelRole?.flatEntityToCreate).toHaveLength(1);
     expect(
-      workspaceCustomApplicationOperations.rowLevelPermissionRule
-        ?.flatEntityToCreate,
-    ).toHaveLength(2);
-    expect(
-      workspaceCustomApplicationOperations.agentChatChannelRole
-        ?.flatEntityToCreate,
-    ).toHaveLength(1);
-
-    expect(applicationOperations.role?.flatEntityToUpdate).toEqual([
-      expect.objectContaining({
-        universalIdentifier: 'requested-role',
-        canBeAssignedToUsers: false,
-      }),
-    ]);
-    expect(
-      applicationOperations.rowLevelPermissionRule?.flatEntityToDelete,
-    ).toHaveLength(2);
+      Object.values(operations).every(
+        (operation) => (operation?.flatEntityToDelete.length ?? 0) === 0,
+      ),
+    ).toBe(true);
 
     expect(summary).toEqual({
       rolesCloned: 1,
@@ -245,35 +205,6 @@ describe('buildMarketplaceApplicationRoleOperations', () => {
       agentsMoved: 1,
       defaultRolesMoved: 0,
       invitationsRepointed: 0,
-      objectPermissionsWidened: 2,
-      rulesDropped: 2,
-      predicateGroupsDropped: 1,
-      predicatesDropped: 1,
-      fieldPermissionsDropped: 2,
-      rolesMadeAgentOnly: 1,
     });
-  });
-
-  it('has nothing to do once a run went through', () => {
-    const migratedRequestedRole = {
-      canBeAssignedToUsers: false,
-      canBeAssignedToApiKeys: false,
-      fieldPermissionUniversalIdentifiers: [],
-      rowLevelPermissionRuleUniversalIdentifiers: [],
-      rowLevelPermissionPredicateGroupUniversalIdentifiers: [],
-      rowLevelPermissionPredicateUniversalIdentifiers: [],
-    };
-
-    const { workspaceCustomApplicationOperations, applicationOperations } =
-      buildMarketplaceApplicationRoleOperations({
-        plans: plan({
-          flatRoleTargets: [OWN_AGENT_TARGET],
-          requestedRoleOverrides: migratedRequestedRole,
-        }),
-        now: NOW,
-      });
-
-    expect(workspaceCustomApplicationOperations).toEqual({});
-    expect(applicationOperations).toEqual({});
   });
 });

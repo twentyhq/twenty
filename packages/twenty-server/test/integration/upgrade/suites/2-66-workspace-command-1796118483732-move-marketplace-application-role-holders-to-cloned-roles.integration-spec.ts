@@ -38,7 +38,6 @@ import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev
 import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
 import { TWENTY_STANDARD_APPLICATION } from 'src/engine/workspace-manager/twenty-standard-application/constants/twenty-standard-applications';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
-import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 
 jest.setTimeout(240000);
 
@@ -50,8 +49,6 @@ const STANDALONE_ROLE_UNIVERSAL_IDENTIFIER = uuidv4();
 const UNHELD_STANDALONE_ROLE_UNIVERSAL_IDENTIFIER = uuidv4();
 const AGENT_UNIVERSAL_IDENTIFIER = uuidv4();
 const COMPANY = STANDARD_OBJECTS.company;
-const WORKSPACE_SCHEMA = getWorkspaceSchemaName(WORKSPACE_ID);
-const RECORD_SHARE_SOURCE_ID = uuidv4();
 
 const ROLE_CACHE_KEYS = [
   'flatRoleMaps',
@@ -254,15 +251,6 @@ const findChannelRoleIds = async (channelId: string) =>
       [channelId],
     )
   ).map(({ roleId }) => roleId);
-
-const findSharePrincipalIds = async () =>
-  (
-    await query<{ principalId: string }>(
-      `SELECT "principalId" FROM ${WORKSPACE_SCHEMA}."recordShare"
-       WHERE "sourceId" = $1 AND "deletedAt" IS NULL ORDER BY "principalId"`,
-      [RECORD_SHARE_SOURCE_ID],
-    )
-  ).map(({ principalId }) => principalId);
 
 const findWorkspaceDefaultRoleId = async () => {
   const [workspace] = await query<{ defaultRoleId: string }>(
@@ -472,21 +460,6 @@ describe('2-66 workspace commands - marketplace application roles (integration)'
     expect(channelResponse.body.errors).toBeUndefined();
     channelId = channelResponse.body.data.createAgentChatChannel.id;
 
-    const [company] = await query<{ id: string }>(
-      `SELECT id FROM ${WORKSPACE_SCHEMA}."company" WHERE "deletedAt" IS NULL LIMIT 1`,
-    );
-
-    await query(
-      `INSERT INTO ${WORKSPACE_SCHEMA}."recordShare" ("objectMetadataId", "recordId", "principalId", "principalType", "accessLevel", "rowCause", "sourceId")
-       VALUES ($1, $2, $3, 'ROLE', 'READ', 'MANUAL', $4)`,
-      [
-        await findMetadataId('objectMetadata', COMPANY.universalIdentifier),
-        company.id,
-        roleIds.requested,
-        RECORD_SHARE_SOURCE_ID,
-      ],
-    );
-
     await query(
       `UPDATE core."workspace" SET "defaultRoleId" = $1 WHERE id = $2`,
       [roleIds.requested, WORKSPACE_ID],
@@ -533,10 +506,6 @@ describe('2-66 workspace commands - marketplace application roles (integration)'
       query: DELETE_CHANNEL,
       variables: { channelId },
     });
-    await query(
-      `DELETE FROM ${WORKSPACE_SCHEMA}."recordShare" WHERE "sourceId" = $1`,
-      [RECORD_SHARE_SOURCE_ID],
-    );
 
     await query(`DELETE FROM core."apiKey" WHERE id = ANY($1)`, [apiKeyIds]);
     await query(
@@ -565,7 +534,6 @@ describe('2-66 workspace commands - marketplace application roles (integration)'
     expect(await findWorkspaceDefaultRoleId()).toBe(roleIds.requested);
     expect(await findCloneRole('Role backfill requested role')).toBeUndefined();
     expect(await findChannelRoleIds(channelId)).toEqual([roleIds.requested]);
-    expect(await findSharePrincipalIds()).toEqual([roleIds.requested]);
     expect(await countRestrictions(roleIds.requested)).toEqual({
       rules: 1,
       groups: 1,
@@ -650,13 +618,10 @@ describe('2-66 workspace commands - marketplace application roles (integration)'
       }
     });
 
-    it('opens the original inbox channels and record shares to the clone too', async () => {
+    it('opens the original inbox channels to the clone too', async () => {
       const clone = await findCloneRole('Role backfill requested role');
 
       expect((await findChannelRoleIds(channelId)).sort()).toEqual(
-        [clone.id, roleIds.requested].sort(),
-      );
-      expect((await findSharePrincipalIds()).sort()).toEqual(
         [clone.id, roleIds.requested].sort(),
       );
     });
@@ -713,40 +678,13 @@ describe('2-66 workspace commands - marketplace application roles (integration)'
       }
     });
 
-    it('leaves the originals agent-only, without rules or field permissions, their rule grants on their object permissions', async () => {
-      const companyId = await findMetadataId(
-        'objectMetadata',
-        COMPANY.universalIdentifier,
-      );
-
+    it('leaves the originals as they are until the application syncs', async () => {
       for (const roleId of [roleIds.requested, roleIds.agent]) {
         expect(await countRestrictions(roleId)).toEqual({
-          rules: 0,
-          groups: 0,
-          predicates: 0,
-          fieldPermissions: 0,
-        });
-
-        const [role] = await query(
-          `SELECT "canBeAssignedToUsers", "canBeAssignedToApiKeys", "canBeAssignedToAgents" FROM core."role" WHERE id = $1`,
-          [roleId],
-        );
-
-        expect(role).toEqual({
-          canBeAssignedToUsers: false,
-          canBeAssignedToApiKeys: false,
-          canBeAssignedToAgents: true,
-        });
-
-        const [companyPermission] = await query(
-          `SELECT "canReadObjectRecords", "canUpdateObjectRecords" FROM core."objectPermission"
-           WHERE "roleId" = $1 AND "objectMetadataId" = $2`,
-          [roleId, companyId],
-        );
-
-        expect(companyPermission).toEqual({
-          canReadObjectRecords: true,
-          canUpdateObjectRecords: true,
+          rules: 1,
+          groups: 1,
+          predicates: 1,
+          fieldPermissions: 1,
         });
       }
     });
@@ -835,25 +773,9 @@ describe('2-66 workspace commands - marketplace application roles (integration)'
       ).toEqual(grantBefore);
     });
 
-    it('copies the record shares again when a run stopped after moving the holders', async () => {
-      const clone = await findCloneRole('Role backfill requested role');
-
-      await query(
-        `DELETE FROM ${WORKSPACE_SCHEMA}."recordShare" WHERE "sourceId" = $1 AND "principalId" = $2`,
-        [RECORD_SHARE_SOURCE_ID, clone.id],
-      );
-
-      await runCommands();
-
-      expect((await findSharePrincipalIds()).sort()).toEqual(
-        [clone.id, roleIds.requested].sort(),
-      );
-    });
-
     it('changes nothing on a second run', async () => {
       const roleTargetsBefore = await findRoleTargetRoleIds();
       const channelRoleIdsBefore = await findChannelRoleIds(channelId);
-      const sharePrincipalIdsBefore = await findSharePrincipalIds();
       const rolesBefore = await query(
         `SELECT * FROM core."role" WHERE "workspaceId" = $1 ORDER BY id`,
         [WORKSPACE_ID],
@@ -863,7 +785,6 @@ describe('2-66 workspace commands - marketplace application roles (integration)'
 
       expect(await findRoleTargetRoleIds()).toEqual(roleTargetsBefore);
       expect(await findChannelRoleIds(channelId)).toEqual(channelRoleIdsBefore);
-      expect(await findSharePrincipalIds()).toEqual(sharePrincipalIdsBefore);
       expect(
         await query(
           `SELECT * FROM core."role" WHERE "workspaceId" = $1 ORDER BY id`,
@@ -872,7 +793,7 @@ describe('2-66 workspace commands - marketplace application roles (integration)'
       ).toEqual(rolesBefore);
     });
 
-    it('lets the application sync again while it still declares its standalone role', async () => {
+    it('lets the application sync again while it still declares its standalone role, which cleans up the originals', async () => {
       const { errors } = await syncApplication({
         manifest: buildManifest({ withStandaloneRole: true }),
         expectToFail: false,
@@ -892,6 +813,23 @@ describe('2-66 workspace commands - marketplace application roles (integration)'
           roleIds.standalone,
         ]),
       ).toEqual([{ applicationId: workspaceCustomApplicationId }]);
+
+      for (const roleId of [roleIds.requested, roleIds.agent]) {
+        expect(await countRestrictions(roleId)).toEqual({
+          rules: 0,
+          groups: 0,
+          predicates: 0,
+          fieldPermissions: 0,
+        });
+        expect(
+          await query(
+            `SELECT "canBeAssignedToUsers", "canBeAssignedToApiKeys" FROM core."role" WHERE id = $1`,
+            [roleId],
+          ),
+        ).toEqual([
+          { canBeAssignedToUsers: false, canBeAssignedToApiKeys: false },
+        ]);
+      }
     });
   });
 });
