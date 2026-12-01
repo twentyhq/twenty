@@ -82,8 +82,6 @@ describe('2-67 instance commands 1796128625635 and 1796128626635 - add and backf
     queryRunner = globalThis.testDataSource.createQueryRunner();
     await queryRunner.connect();
     await queryRunner.startTransaction();
-    await slowCommand.down(queryRunner);
-    await fastCommand.down(queryRunner);
     await fastCommand.up(queryRunner);
     await fastCommand.up(queryRunner);
   });
