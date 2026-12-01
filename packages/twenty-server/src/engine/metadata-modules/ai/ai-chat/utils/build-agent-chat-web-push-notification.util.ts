@@ -4,8 +4,8 @@ import { isNonEmptyString } from '@sniptt/guards';
 import {
   AgentChatThreadConversationType,
   getAgentChatThreadDisplayLabel,
+  getAgentChatReferencePreviewText,
   getAgentChatWebPushNotificationTag,
-  getChatReferencePlainText,
 } from 'twenty-shared/ai';
 import { AppPath } from 'twenty-shared/types';
 import { getAppPath, isDefined } from 'twenty-shared/utils';
@@ -21,6 +21,7 @@ export const buildAgentChatWebPushNotification = ({
   recipientWorkspaceMemberId,
   workspaceMemberById,
   isPreviewEnabled,
+  assistantDisplayName,
 }: {
   i18n: I18n;
   thread: Pick<
@@ -41,6 +42,7 @@ export const buildAgentChatWebPushNotification = ({
     >
   >;
   isPreviewEnabled: boolean;
+  assistantDisplayName: string;
 }): Omit<WebPushNotification, 'renotify' | 'badgeCount'> => {
   const url = getAppPath(AppPath.AiChatInbox, { threadId: thread.id });
   const tag = getAgentChatWebPushNotificationTag(thread.id);
@@ -75,7 +77,10 @@ export const buildAgentChatWebPushNotification = ({
         ? threadLabel
         : i18n._(msg`${senderName} in ${threadLabel}`),
     body: isNonEmptyString(thread.lastMessageText)
-      ? getChatReferencePlainText(thread.lastMessageText)
+      ? getAgentChatReferencePreviewText({
+          text: thread.lastMessageText,
+          assistantDisplayName,
+        })
       : newMessageLabel,
     url,
     tag,

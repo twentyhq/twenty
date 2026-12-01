@@ -24,6 +24,7 @@ const getText = ({
     thread: { lastMessageText, lastMessageSenderWorkspaceMemberId },
     workspaceMembers: MEMBERS,
     currentWorkspaceMemberId: 'me',
+    assistantDisplayName: 'Scout',
   });
 
 describe('getAiChatThreadPreviewText', () => {
@@ -58,9 +59,9 @@ describe('getAiChatThreadPreviewText', () => {
     expect(
       getText({
         lastMessageSenderWorkspaceMemberId: null,
-        lastMessageText: '2. Renewal for <customer-id> is *due*',
+        lastMessageText: '2. Renewal for <customer-id> is *due*, see [[ in it',
       }),
-    ).toBe('2. Renewal for <customer-id> is *due*');
+    ).toBe('2. Renewal for <customer-id> is *due*, see [[ in it');
   });
 
   it('turns mentions left in older previews into names', () => {
@@ -68,9 +69,9 @@ describe('getAiChatThreadPreviewText', () => {
       getText({
         lastMessageSenderWorkspaceMemberId: null,
         lastMessageText:
-          'Contact [[record:company:a1b2c3d4-e5f6-7890-abcd-ef1234567890:A$&B $$ Co]] next',
+          'Ask [[record:agentChatAssistant:agentChatAssistant:Ada]] to contact [[record:company:a1b2c3d4-e5f6-7890-abcd-ef1234567890:A$&B $$ Co]] next',
       }),
-    ).toBe('Contact A$&B $$ Co next');
+    ).toBe('Ask @Scout to contact A$&B $$ Co next');
   });
 
   it('drops a reference cut short at the end of a stored preview', () => {

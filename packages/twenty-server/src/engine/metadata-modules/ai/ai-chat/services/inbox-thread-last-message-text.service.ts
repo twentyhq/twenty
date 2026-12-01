@@ -4,7 +4,7 @@ import { isNonEmptyString } from '@sniptt/guards';
 import {
   type ExtendedUIMessagePart,
   getAgentChatPreviewPlainText,
-  getChatReferencePlainText,
+  getAgentChatReferencePreviewText,
 } from 'twenty-shared/ai';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 
@@ -33,18 +33,11 @@ export class InboxThreadLastMessageTextService {
       return null;
     }
 
-    const workspace = await this.coreEntityCacheService.get(
-      'workspaceEntity',
-      workspaceId,
-    );
-
-    assertIsDefinedOrThrow(workspace, WorkspaceNotFoundDefaultError);
+    const assistantDisplayName =
+      await this.getAssistantDisplayName(workspaceId);
 
     try {
-      return getAgentChatPreviewPlainText({
-        markdown,
-        assistantDisplayName: workspace.aiChatAssistantProfile.displayName,
-      });
+      return getAgentChatPreviewPlainText({ markdown, assistantDisplayName });
     } catch (error) {
       this.logger.warn(
         `Could not build an inbox thread preview in workspace ${workspaceId}: ${formatErrorWithCause(error)}`,
@@ -70,8 +63,24 @@ export class InboxThreadLastMessageTextService {
     // a turn that only waits on the member still needs a preview in chat lists
     const awaitingCallText = findAwaitingCallText(replyParts);
 
-    return isDefined(awaitingCallText)
-      ? getChatReferencePlainText(awaitingCallText).replace(/\s+/g, ' ').trim()
-      : null;
+    if (!isDefined(awaitingCallText)) {
+      return null;
+    }
+
+    return getAgentChatReferencePreviewText({
+      text: awaitingCallText,
+      assistantDisplayName: await this.getAssistantDisplayName(workspaceId),
+    });
+  }
+
+  private async getAssistantDisplayName(workspaceId: string): Promise<string> {
+    const workspace = await this.coreEntityCacheService.get(
+      'workspaceEntity',
+      workspaceId,
+    );
+
+    assertIsDefinedOrThrow(workspace, WorkspaceNotFoundDefaultError);
+
+    return workspace.aiChatAssistantProfile.displayName;
   }
 }

@@ -9,11 +9,13 @@ export const getAiChatThreadSubtitleContent = ({
   draftPreviewText,
   workspaceMembers,
   currentWorkspaceMemberId,
+  assistantDisplayName,
 }: {
   thread: AiChatThreadRecord;
   draftPreviewText: string | null | undefined;
   workspaceMembers: Pick<PartialWorkspaceMember, 'id' | 'name' | 'userEmail'>[];
   currentWorkspaceMemberId: string | undefined;
+  assistantDisplayName: string;
 }) => {
   const isAwaitingAnswer =
     !isDefined(thread.deletedAt) && isDefined(thread.pendingQuestionMessageId);
@@ -24,6 +26,7 @@ export const getAiChatThreadSubtitleContent = ({
         thread,
         workspaceMembers,
         currentWorkspaceMemberId,
+        assistantDisplayName,
       });
 
   return {
