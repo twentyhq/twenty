@@ -373,6 +373,10 @@
   min-width: 0;
 }
 
+.assistant-email-context a {
+  flex-shrink: 0;
+}
+
 .assistant-email-context span {
   overflow: hidden;
   text-overflow: ellipsis;

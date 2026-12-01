@@ -10,6 +10,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { AGENT_CHAT_MODEL_ID } from '../constants/AGENT_CHAT_MODEL_ID';
 import { FIRST_EVENT_TIMEOUT_MS } from '../constants/FIRST_EVENT_TIMEOUT_MS';
 import { type AgentChatStatus } from '../types/AgentChatStatus';
+import { type InboxContext } from '../types/InboxContext';
 import { type PendingToolCallResponse } from '../types/PendingToolCallResponse';
 import { answerToolCall } from '../utils/agent-chat/answerToolCall';
 import { createChatThread } from '../utils/agent-chat/createChatThread';
@@ -21,6 +22,8 @@ import { isUIMessageChunk } from '../utils/agent-chat/isUIMessageChunk';
 import { sendChatMessage } from '../utils/agent-chat/sendChatMessage';
 import { subscribeToAgentChatEvents } from '../utils/agent-chat/subscribeToAgentChatEvents';
 import { buildOutlookContextBlock } from '../utils/email/buildOutlookContextBlock';
+import { buildInboxContext } from '../utils/inbox/buildInboxContext';
+import { buildInboxContextBlock } from '../utils/inbox/buildInboxContextBlock';
 import { readOpenEmail } from '../utils/email/readOpenEmail';
 import { getErrorMessage } from '../utils/getErrorMessage';
 import { requireFreshSession } from '../utils/requireFreshSession';
@@ -41,6 +44,9 @@ export const useAgentChat = () => {
   const unsubscribeRef = useRef<(() => void) | null>(null);
   const liveStreamRef = useRef<LiveMessageStream | null>(null);
   const contextEmailIdRef = useRef<string | null>(null);
+  const [inboxContext, setInboxContext] = useState<InboxContext | null>(null);
+  const inboxContextRef = useRef<InboxContext | null>(null);
+  const isInboxContextSentRef = useRef(false);
   const refreshSequenceRef = useRef(0);
   const chatGenerationRef = useRef(0);
 
@@ -229,24 +235,42 @@ export const useAgentChat = () => {
         parts: [{ type: 'text', text: trimmedText }],
       });
 
+      const conversationInboxContext = inboxContextRef.current;
+
       try {
         // Read before any wait: a pinned pane may move to another email meanwhile
-        const openEmail = await readOpenEmail();
+        const openEmail = isDefined(conversationInboxContext)
+          ? null
+          : await readOpenEmail();
         const threadId = await ensureSubscribedThread();
+        const isNewInboxContext =
+          isDefined(conversationInboxContext) && !isInboxContextSentRef.current;
         const isNewEmailContext =
           isDefined(openEmail) && openEmail.id !== contextEmailIdRef.current;
+
+        let contextBlock: string | null = null;
+
+        if (isNewInboxContext) {
+          contextBlock = buildInboxContextBlock(conversationInboxContext);
+        } else if (isNewEmailContext) {
+          contextBlock = buildOutlookContextBlock(openEmail);
+        }
 
         const { queued, streamId } = await sendChatMessage({
           threadId,
           messageId,
           modelId,
-          text: isNewEmailContext
-            ? `${buildOutlookContextBlock(openEmail)}\n\n${trimmedText}`
+          text: isDefined(contextBlock)
+            ? `${contextBlock}\n\n${trimmedText}`
             : trimmedText,
         });
 
         if (chatGeneration !== chatGenerationRef.current) {
           return true;
+        }
+
+        if (isNewInboxContext) {
+          isInboxContextSentRef.current = true;
         }
 
         // Without a body the context is sent again next turn, giving Outlook another chance to read it
@@ -340,55 +364,65 @@ export const useAgentChat = () => {
     liveStreamRef.current = null;
   }, []);
 
-  const resetChat = useCallback(
-    (threadId: string | null) => {
-      chatGenerationRef.current += 1;
-      closeConnections();
-      threadIdRef.current = threadId;
-      contextEmailIdRef.current = null;
-      setSavedMessages([]);
-      setPendingUserMessage(null);
-      setLiveMessage(null);
-      setErrorMessage(null);
-    },
-    [closeConnections],
-  );
+  const resetChat = useCallback(() => {
+    chatGenerationRef.current += 1;
+    closeConnections();
+    threadIdRef.current = null;
+    contextEmailIdRef.current = null;
+    inboxContextRef.current = null;
+    isInboxContextSentRef.current = false;
+    setInboxContext(null);
+    setSavedMessages([]);
+    setPendingUserMessage(null);
+    setLiveMessage(null);
+    setErrorMessage(null);
+  }, [closeConnections]);
 
-  const openThread = useCallback(
-    async (threadId: string) => {
-      if (
-        threadIdRef.current === threadId &&
-        isDefined(unsubscribeRef.current)
-      ) {
-        return;
-      }
-
-      resetChat(threadId);
+  // The new conversation carries the Inbox item's latest messages instead of the open email
+  const startInboxConversation = useCallback(
+    async ({
+      threadId,
+      title,
+      frontendUrl,
+    }: {
+      threadId: string;
+      title: string | null;
+      frontendUrl: string;
+    }) => {
+      resetChat();
       setStatus('sending');
 
       const chatGeneration = chatGenerationRef.current;
 
       try {
-        await ensureSubscribedThread();
-        await refreshSavedMessages();
+        const context = buildInboxContext({
+          threadId,
+          title,
+          frontendUrl,
+          messages: await fetchChatMessages(threadId),
+        });
+
+        if (chatGeneration === chatGenerationRef.current) {
+          inboxContextRef.current = context;
+          setInboxContext(context);
+        }
       } catch (error) {
         if (chatGeneration === chatGenerationRef.current) {
           setErrorMessage(getErrorMessage(error));
         }
       }
 
-      // A turn may have started streaming meanwhile, and it owns the status then
       if (chatGeneration === chatGenerationRef.current) {
         setStatus((currentStatus) =>
           currentStatus === 'sending' ? 'idle' : currentStatus,
         );
       }
     },
-    [ensureSubscribedThread, refreshSavedMessages, resetChat],
+    [resetChat],
   );
 
   const startNewChat = useCallback(() => {
-    resetChat(null);
+    resetChat();
     setStatus('idle');
   }, [resetChat]);
 
@@ -405,7 +439,8 @@ export const useAgentChat = () => {
     errorMessage,
     sendMessage,
     answerPendingToolCall,
-    openThread,
+    inboxContext,
+    startInboxConversation,
     startNewChat,
   };
 };

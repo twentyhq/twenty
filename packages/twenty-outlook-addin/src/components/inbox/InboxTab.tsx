@@ -24,7 +24,7 @@ import { InboxThreadRow } from './InboxThreadRow';
 type InboxTabProps = {
   frontendUrl: string;
   isAssistantBusy: boolean;
-  onOpenThread: (threadId: string) => void;
+  onOpenThread: (thread: InboxThread) => void;
 };
 
 export const InboxTab = ({
@@ -169,7 +169,7 @@ export const InboxTab = ({
                 thread={thread}
                 frontendUrl={frontendUrl}
                 isDisabled={isAssistantBusy}
-                onOpen={({ id }) => onOpenThread(id)}
+                onOpen={onOpenThread}
                 onMarkAsDone={(doneThread) =>
                   void triageThread({ thread: doneThread, action: 'ARCHIVE' })
                 }

@@ -1,5 +1,5 @@
 import { IconButton } from 'twenty-ui/components/input';
-import { IconMail, IconPlus } from 'twenty-ui/icon';
+import { IconInbox, IconMail, IconPlus } from 'twenty-ui/icon';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type AgentChat } from '../../hooks/useAgentChat';
@@ -19,6 +19,7 @@ type AssistantTabProps = {
     | 'sendMessage'
     | 'answerPendingToolCall'
     | 'startNewChat'
+    | 'inboxContext'
   >;
   frontendUrl: string;
 };
@@ -32,6 +33,7 @@ export const AssistantTab = ({ chat, frontendUrl }: AssistantTabProps) => {
     sendMessage,
     answerPendingToolCall,
     startNewChat,
+    inboxContext,
   } = chat;
   const openEmailSubject = useOpenEmailSubject();
 
@@ -43,6 +45,7 @@ export const AssistantTab = ({ chat, frontendUrl }: AssistantTabProps) => {
     <div className="assistant-tab">
       {messages.length === 0 && (
         <AssistantIntro
+          inboxContext={inboxContext}
           isDisabled={isBusy}
           onSelectSkillChip={({ prompt, modelId }) =>
             void sendMessage({ text: prompt, modelId })
@@ -68,13 +71,22 @@ export const AssistantTab = ({ chat, frontendUrl }: AssistantTabProps) => {
       )}
       <div className="assistant-footer">
         <div className="assistant-footer-bar">
-          {isDefined(openEmailSubject) && (
+          {isDefined(inboxContext) && (
+            <div className="assistant-email-context muted">
+              <IconInbox size={14} />
+              <span>{inboxContext.title ?? i18n._('Untitled chat')}</span>
+              <a href={inboxContext.url} target="_blank" rel="noreferrer">
+                {i18n._('Open in Twenty')}
+              </a>
+            </div>
+          )}
+          {!isDefined(inboxContext) && isDefined(openEmailSubject) && (
             <div className="assistant-email-context muted">
               <IconMail size={14} />
               <span>{openEmailSubject}</span>
             </div>
           )}
-          {messages.length > 0 && (
+          {(messages.length > 0 || isDefined(inboxContext)) && (
             <IconButton
               variant="ghost"
               size="sm"

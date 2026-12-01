@@ -2,16 +2,20 @@ import { Button } from 'twenty-ui/primitives/input';
 
 import { i18n } from '../../shared/i18n';
 import { type SkillChip } from '../../types/SkillChip';
-import { getSkillChips } from '../../utils/getSkillChips';
 
 type SkillChipsProps = {
+  skillChips: SkillChip[];
   isDisabled: boolean;
   onSelect: (skillChip: SkillChip) => void;
 };
 
-export const SkillChips = ({ isDisabled, onSelect }: SkillChipsProps) => (
+export const SkillChips = ({
+  skillChips,
+  isDisabled,
+  onSelect,
+}: SkillChipsProps) => (
   <div className="skill-chips" role="group" aria-label={i18n._('Suggestions')}>
-    {getSkillChips().map((skillChip) => (
+    {skillChips.map((skillChip) => (
       <Button
         key={skillChip.label}
         variant="outline"

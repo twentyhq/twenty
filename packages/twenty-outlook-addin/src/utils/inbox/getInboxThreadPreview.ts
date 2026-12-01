@@ -8,7 +8,7 @@ import { getPlainTextFromMarkdown } from 'twenty-shared/markdown';
 import { isDefined } from 'twenty-shared/utils';
 
 import { i18n } from '../../shared/i18n';
-import { stripOutlookContextBlock } from '../email/stripOutlookContextBlock';
+import { stripContextBlocks } from '../agent-chat/stripContextBlocks';
 
 // The server cuts previews at a fixed length, which can leave half a [[record:…]] token
 const TRUNCATED_TRAILING_CHAT_REFERENCE_PATTERN = /\[\[[^\]]*$/;
@@ -30,9 +30,7 @@ export const getInboxThreadPreview = (
     return null;
   }
 
-  const markdown = getChatReferenceSegments(
-    stripOutlookContextBlock(lastMessageText),
-  )
+  const markdown = getChatReferenceSegments(stripContextBlocks(lastMessageText))
     .map((segment) => (isString(segment) ? segment : getMentionLabel(segment)))
     .join('')
     .replace(TRUNCATED_TRAILING_CHAT_REFERENCE_PATTERN, '');

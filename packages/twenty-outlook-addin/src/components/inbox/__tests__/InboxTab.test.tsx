@@ -71,7 +71,7 @@ describe('InboxTab', () => {
     api.updateInboxThreadState.mockResolvedValue(undefined);
   });
 
-  it('opens an agent conversation in the assistant and a direct message in Twenty', async () => {
+  it('hands an agent conversation to the assistant and opens a direct message in Twenty', async () => {
     const onOpenThread = vi.fn();
 
     render(
@@ -86,7 +86,7 @@ describe('InboxTab', () => {
       await screen.findByRole('button', { name: /^Follow up with Acme/ }),
     );
 
-    expect(onOpenThread).toHaveBeenCalledWith('thread-1');
+    expect(onOpenThread).toHaveBeenCalledWith(agentThread);
     expect(screen.getByRole('link', { name: /Grace Hopper/ })).toHaveAttribute(
       'href',
       'https://acme.twenty.com/inbox/thread-2',

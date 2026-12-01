@@ -5,6 +5,7 @@ import { Tabs } from 'twenty-ui/primitives/navigation';
 import { useAgentChat } from '../hooks/useAgentChat';
 import { i18n } from '../shared/i18n';
 import { type CurrentWorkspace } from '../types/CurrentWorkspace';
+import { type InboxThread } from '../types/InboxThread';
 import { type TaskPaneTab } from '../types/TaskPaneTab';
 import { AssistantTab } from './assistant/AssistantTab';
 import { ContactTab } from './contact/ContactTab';
@@ -21,9 +22,13 @@ export const TaskPane = ({ workspace, onSignOut }: TaskPaneProps) => {
   const [tab, setTab] = useState<TaskPaneTab>('assistant');
   const chat = useAgentChat();
 
-  const openThread = (threadId: string) => {
+  const openInboxThread = ({ id, title }: InboxThread) => {
     setTab('assistant');
-    void chat.openThread(threadId);
+    void chat.startInboxConversation({
+      threadId: id,
+      title,
+      frontendUrl: workspace.frontendUrl,
+    });
   };
 
   const askAssistant = (prompt: string) => {
@@ -68,7 +73,7 @@ export const TaskPane = ({ workspace, onSignOut }: TaskPaneProps) => {
           <InboxTab
             frontendUrl={workspace.frontendUrl}
             isAssistantBusy={chat.status !== 'idle'}
-            onOpenThread={openThread}
+            onOpenThread={openInboxThread}
           />
         </Tabs.Panel>
         <Tabs.Panel value="search" className="task-pane-panel" keepMounted>

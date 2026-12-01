@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { type OpenEmail } from '../../../types/OpenEmail';
 import { buildOutlookContextBlock } from '../buildOutlookContextBlock';
-import { stripOutlookContextBlock } from '../stripOutlookContextBlock';
+import { stripContextBlocks } from '../../agent-chat/stripContextBlocks';
 
 const email: OpenEmail = {
   id: 'item-1',
@@ -48,9 +48,7 @@ describe('buildOutlookContextBlock', () => {
 
   it('is removed from the message shown to the person', () => {
     expect(
-      stripOutlookContextBlock(
-        `${buildOutlookContextBlock(email)}\n\nWho is this?`,
-      ),
+      stripContextBlocks(`${buildOutlookContextBlock(email)}\n\nWho is this?`),
     ).toBe('Who is this?');
   });
 });

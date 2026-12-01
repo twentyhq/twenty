@@ -15,6 +15,28 @@ const AssistantTabWithChat = () => (
   <AssistantTab chat={useAgentChat()} frontendUrl="https://acme.twenty.com" />
 );
 
+const AssistantTabFromInbox = () => {
+  const chat = useAgentChat();
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() =>
+          void chat.startInboxConversation({
+            threadId: 'inbox-thread-1',
+            title: 'SLA breached with Grace',
+            frontendUrl: 'https://acme.twenty.com',
+          })
+        }
+      >
+        Open Inbox item
+      </button>
+      <AssistantTab chat={chat} frontendUrl="https://acme.twenty.com" />
+    </>
+  );
+};
+
 const api = vi.hoisted(() => ({
   createChatThread: vi.fn(),
   sendChatMessage: vi.fn(),
@@ -395,5 +417,46 @@ describe('AssistantTab', () => {
       response: { selectedOptionIndices: [1] },
       modelId: 'default-fast-model',
     });
+  });
+
+  it('starts a new conversation about an Inbox item, without the open email', async () => {
+    api.fetchChatMessages.mockImplementation(async (threadId: string) =>
+      threadId === 'inbox-thread-1'
+        ? [
+            userMessage({
+              id: 'inbox-message-1',
+              text: 'SLA breached with [[record:person:20202020-0000-4000-8000-000000000001:Grace Hopper]]',
+            }),
+          ]
+        : [],
+    );
+
+    render(<AssistantTabFromInbox />);
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Open Inbox item' }),
+    );
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Draft an email' }),
+    );
+
+    await waitFor(() => expect(api.sendChatMessage).toHaveBeenCalledTimes(1));
+
+    const firstText: string = api.sendChatMessage.mock.calls[0][0].text;
+
+    expect(firstText).toContain('<inbox_context>');
+    expect(firstText).toContain('Conversation: SLA breached with Grace');
+    expect(firstText).toContain(
+      'Link: https://acme.twenty.com/inbox/inbox-thread-1',
+    );
+    expect(firstText).toContain(
+      '[[record:person:20202020-0000-4000-8000-000000000001:Grace Hopper]]',
+    );
+    expect(firstText).not.toContain('<outlook_context>');
+    expect(api.readOpenEmail).not.toHaveBeenCalled();
+    expect(api.createChatThread).toHaveBeenCalledTimes(1);
+    expect(
+      screen.getByRole('link', { name: 'Open in Twenty' }),
+    ).toHaveAttribute('href', 'https://acme.twenty.com/inbox/inbox-thread-1');
   });
 });

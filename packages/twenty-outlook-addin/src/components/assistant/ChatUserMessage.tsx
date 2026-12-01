@@ -1,6 +1,6 @@
 import { type ExtendedUIMessage } from 'twenty-shared/ai';
 
-import { stripOutlookContextBlock } from '../../utils/email/stripOutlookContextBlock';
+import { stripContextBlocks } from '../../utils/agent-chat/stripContextBlocks';
 
 type ChatUserMessageProps = {
   message: ExtendedUIMessage;
@@ -13,7 +13,7 @@ export const ChatUserMessage = ({ message }: ChatUserMessageProps) => {
 
   return (
     <div className="chat-message chat-message-user">
-      {stripOutlookContextBlock(text)}
+      {stripContextBlocks(text)}
     </div>
   );
 };

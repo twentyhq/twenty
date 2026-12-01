@@ -5,12 +5,7 @@ import { OUTLOOK_CONTEXT_INSTRUCTIONS } from '../../constants/OUTLOOK_CONTEXT_IN
 import { OUTLOOK_CONTEXT_TAG } from '../../constants/OUTLOOK_CONTEXT_TAG';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { type EmailContact, type OpenEmail } from '../../types/OpenEmail';
-
-// The email is untrusted: it must not be able to close the block and speak as the user
-const OUTLOOK_CONTEXT_TAG_PATTERN = new RegExp(OUTLOOK_CONTEXT_TAG, 'gi');
-
-const neutralizeTag = (text: string) =>
-  text.replace(OUTLOOK_CONTEXT_TAG_PATTERN, 'outlook-context');
+import { neutralizeContextTags } from '../agent-chat/neutralizeContextTags';
 
 const formatContact = ({ displayName, emailAddress }: EmailContact) =>
   isNonEmptyString(displayName) && displayName !== emailAddress
@@ -32,7 +27,7 @@ export const buildOutlookContextBlock = (email: OpenEmail): string => {
     ...(email.isBodyTruncated
       ? ['(The body was cut here: the rest of the email is not included.)']
       : []),
-  ]).map(neutralizeTag);
+  ]).map(neutralizeContextTags);
 
   return [
     `<${OUTLOOK_CONTEXT_TAG}>`,
