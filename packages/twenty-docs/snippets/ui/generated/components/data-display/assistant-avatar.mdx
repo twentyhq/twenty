@@ -11,6 +11,10 @@
  *   npx nx generate:ui twenty-docs
  */}
 
+<ParamField body="activity" type="&quot;busy&quot; | &quot;idle&quot; | &quot;static&quot;" default="static">
+  Visual state of the avatar. Idle adds occasional gestures. Busy pulses the eyes and turns the head.
+</ParamField>
+
 <ParamField body="aria-hidden" type="Booleanish">
   Explicitly hides or exposes the character. Takes precedence over the name-based default.
 </ParamField>
@@ -31,12 +35,16 @@
   Theme palette used for the body and face. Follows the surrounding light or dark theme.
 </ParamField>
 
-<ParamField body="face" type="&quot;default&quot; | &quot;happy&quot; | &quot;love&quot; | &quot;sleepy&quot; | &quot;surprised&quot; | &quot;wink&quot;" default="default">
+<ParamField body="face" type="&quot;curious&quot; | &quot;default&quot; | &quot;happy&quot; | &quot;love&quot; | &quot;playful&quot; | &quot;sleepy&quot; | &quot;surprised&quot; | &quot;wink&quot;" default="default">
   Expression displayed over the body.
 </ParamField>
 
+<ParamField body="followsPointer" type="boolean" default="false">
+  Lets the eyes lead as the head follows the mouse.
+</ParamField>
+
 <ParamField body="isAnimated" type="boolean" default="false">
-  Plays the selected expression's idle loop. Displays the static expression when the browser prefers reduced motion.
+  Compatibility alias. True selects idle and false selects static when activity is omitted.
 </ParamField>
 
 <ParamField body="shape" type="&quot;arch&quot; | &quot;burst&quot; | &quot;circle&quot; | &quot;cloud&quot; | &quot;clover&quot; | &quot;cookie&quot; | &quot;flower&quot; | &quot;gem&quot; | &quot;hexagon&quot; | &quot;pill&quot;" default="circle">

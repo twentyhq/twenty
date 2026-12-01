@@ -36,10 +36,11 @@ Scegli le forme indipendentemente dalle espressioni e dai colori.
 | Proprietà    | Valori                                                                                     | Predefinito   |
 | ------------ | ------------------------------------------------------------------------------------------ | ------------- |
 | `shape`      | `circle`, `cookie`, `cloud`, `clover`, `flower`, `burst`, `pill`, `arch`, `gem`, `hexagon` | `circle`      |
-| `face`       | `default`, `happy`, `wink`, `surprised`, `sleepy`, `love`                                  | `predefinito` |
+| `face`       | `default`, `happy`, `wink`, `surprised`, `curious`, `playful`, `love`, `sleepy`                                  | `predefinito` |
 | `colore`     | `blue`, `sky`, `turquoise`, `green`, `yellow`, `orange`, `red`, `pink`, `purple`, `gray`   | `blu`         |
 | `dimensione` | `14`, `16`, `20`, `24`, `40` pixel                                                         | `24`          |
-| `isAnimated` | `true`, `false`                                                                            | `falso`       |
+| `activity` | `static`, `idle`, `busy` | `static` |
+| `followsPointer` | `true`, `false` | `false` |
 
 Il corpo e il viso utilizzano i token del tema della palette selezionata e seguono il tema chiaro o scuro circostante. Imposta `size` per un personaggio quadrato. Gli attributi nativi, gli eventi, `className`, `style` e `ref` sono applicati allo span esterno; gli stili espliciti sovrascrivono le relative dimensioni e i valori predefiniti della palette.
 
@@ -57,23 +58,23 @@ export const CustomAssistant = () => (
 );
 ```
 
-## Animazione inattiva
+## Attività
 
-Imposta `isAnimated` per riprodurre il ciclo inattivo dell'espressione selezionata. Default sbatte le palpebre e guarda di lato, Happy alza lo sguardo, Wink chiude un occhio, Surprised spalanca gli occhi, Sleepy fa fluttuare un simbolo del sonno e Love fa pulsare i suoi occhi a cuore. Il corpo rimane immobile.
+Con `activity="idle"`, l’avatar mantiene l’espressione scelta tra battiti di palpebre, sguardi e brevi cambi di espressione. Usa `activity="busy"` sia durante il ragionamento sia durante le chiamate agli strumenti. Gli occhi pulsano in modo alternato mentre la testa ruota.
 
 ```tsx
 import { AssistantAvatar } from 'twenty-ui/components/data-display';
 
 export const AnimatedAssistant = () => (
-  <AssistantAvatar face="happy" isAnimated aria-label="Workspace assistant" />
+  <AssistantAvatar face="happy" activity="idle" aria-label="Workspace assistant" />
 );
 ```
 
 <StoryEmbed storyId="ui-components-data-display-assistantavatar--idle-faces" title="Animazioni inattive per ogni espressione" height={180} />
 
-L'animazione è disattivata per impostazione predefinita. Imposta `isAnimated={false}` per visualizzare l'espressione statica, incluso l'occhiolino visibile. Quando il browser preferisce movimenti ridotti, il componente visualizza l'espressione statica anche quando `isAnimated` è abilitato. La preferenza si applica anche se cambia mentre il personaggio è visualizzato.
+Il valore predefinito è `static`. Per compatibilità, `isAnimated` seleziona `idle` se vero e `static` se falso. Un valore esplicito di `activity` ha la precedenza.
 
-L'applicazione controlla l'interruttore dell'animazione. Questa prop controlla la presentazione inattiva e non rappresenta l'attività dell'assistente in ascolto, mentre parla, mentre pensa o di altro tipo.
+Attiva `followsPointer` per far seguire il mouse prima agli occhi e poi alla testa. Con la riduzione del movimento attiva, l’avatar mostra l’espressione scelta senza animazione.
 
 ## Accessibilità
 
