@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { type AssistantAvatarFace } from '../types/AssistantAvatarFace';
 
@@ -12,7 +12,6 @@ type IdlePose = {
 type IdleStep = { pose: IdlePose; duration: number };
 
 const REST: IdlePose = {};
-const BLINK: IdleStep = { pose: { eyesClosed: true }, duration: 85 };
 const REACTIONS = [
   'happy',
   'happy',
@@ -35,18 +34,16 @@ const pickGlance = (): IdleStep => ({
 });
 
 const pickIdleGesture = (face: AssistantAvatarFace): IdleStep[] => {
-  const choice = Math.random();
-  if (choice < 0.68) return [pickGlance()];
-  if (choice < 0.82) return [BLINK];
-
-  const expression = REACTIONS[Math.floor(Math.random() * REACTIONS.length)];
-  if (expression === face) return [pickGlance()];
-
-  return [
-    BLINK,
+  const reactions = REACTIONS.filter((reaction) => reaction !== face);
+  const expression = reactions[Math.floor(Math.random() * reactions.length)];
+  const steps = [
+    pickGlance(),
     { pose: { expression }, duration: 650 + Math.random() * 350 },
-    { pose: { expression, eyesClosed: true }, duration: BLINK.duration },
   ];
+  if (Math.random() < 0.15) {
+    steps.push({ pose: { expression, eyesClosed: true }, duration: 85 });
+  }
+  return steps;
 };
 
 export const useAssistantAvatarIdleGesture = (
@@ -54,29 +51,21 @@ export const useAssistantAvatarIdleGesture = (
   enabled: boolean,
 ) => {
   const [pose, setPose] = useState<IdlePose>(REST);
-  const wasIdle = useRef(enabled);
 
   useEffect(() => {
-    const enteringIdle = !wasIdle.current && enabled;
-    wasIdle.current = enabled;
     if (!enabled) return;
     let timer: number;
-    let steps: IdleStep[] =
-      enteringIdle && !document.hidden ? [pickGlance()] : [];
-    let lastGestureWasGlance = false;
+    let steps: IdleStep[] = [];
 
     const advance = () => {
       const step = steps.shift();
       setPose(step?.pose ?? REST);
       if (step) {
-        lastGestureWasGlance = step.pose.turn !== undefined;
         timer = window.setTimeout(advance, step.duration);
       } else {
         timer = window.setTimeout(
           () => {
-            steps = lastGestureWasGlance
-              ? pickIdleGesture(face)
-              : [pickGlance()];
+            steps = pickIdleGesture(face);
             advance();
           },
           600 + Math.random() * 550,
@@ -86,15 +75,15 @@ export const useAssistantAvatarIdleGesture = (
 
     const restart = () => {
       window.clearTimeout(timer);
-      steps = [];
       if (document.hidden) {
         setPose(REST);
       } else {
+        steps = pickIdleGesture(face);
         advance();
       }
     };
 
-    if (!document.hidden) advance();
+    restart();
     document.addEventListener('visibilitychange', restart);
     return () => {
       window.clearTimeout(timer);
