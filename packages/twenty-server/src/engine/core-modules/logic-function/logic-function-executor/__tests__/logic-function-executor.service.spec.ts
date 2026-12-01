@@ -303,7 +303,7 @@ describe('LogicFunctionExecutorService.warmUp', () => {
     expect(driverWarmUp).not.toHaveBeenCalled();
   });
 
-  it('does not fail when the warm-up itself fails', async () => {
+  it('rethrows a failed preparation so the warm-up job retries it', async () => {
     const { logicFunctionExecutorService } = await createWarmUpExecutorService({
       driverWarmUp: jest.fn().mockRejectedValue(new Error('Lambda down')),
     });
@@ -313,6 +313,6 @@ describe('LogicFunctionExecutorService.warmUp', () => {
         workspaceId: 'workspace-id',
         logicFunctionId: 'logic-function-id',
       }),
-    ).resolves.toBeUndefined();
+    ).rejects.toThrow('Lambda down');
   });
 });

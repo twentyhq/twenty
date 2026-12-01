@@ -155,17 +155,23 @@ export class LambdaDriver implements LogicFunctionDriver {
 
     const lambdaClient = await this.awsClient.getLambdaClient();
 
-    const result = await lambdaClient.send(
-      new InvokeCommand({
-        FunctionName: getLambdaExecutorFunctionName(flatLogicFunction),
-        Payload: JSON.stringify(warmUpPayload),
-      }),
-      { abortSignal: AbortSignal.timeout(WARM_UP_INVOKE_TIMEOUT_MS) },
-    );
+    try {
+      const result = await lambdaClient.send(
+        new InvokeCommand({
+          FunctionName: getLambdaExecutorFunctionName(flatLogicFunction),
+          Payload: JSON.stringify(warmUpPayload),
+        }),
+        { abortSignal: AbortSignal.timeout(WARM_UP_INVOKE_TIMEOUT_MS) },
+      );
 
-    if (isDefined(result.FunctionError)) {
+      if (isDefined(result.FunctionError)) {
+        this.logger.warn(
+          `Warm-up of function '${flatLogicFunction.id}' failed while loading its bundle: ${result.Payload?.transformToString() ?? result.FunctionError}`,
+        );
+      }
+    } catch (error) {
       this.logger.warn(
-        `Warm-up of function '${flatLogicFunction.id}' failed while loading its bundle: ${result.Payload?.transformToString() ?? result.FunctionError}`,
+        `Warm-up invoke of function '${flatLogicFunction.id}' failed: ${error instanceof Error ? error.message : String(error)}`,
       );
     }
   }

@@ -25,6 +25,7 @@ import {
   type LogicFunctionExecuteResult,
   type LogicFunctionTranspileParams,
   type LogicFunctionTranspileResult,
+  type LogicFunctionWarmUpParams,
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/interfaces/logic-function-driver.interface';
 
 import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
@@ -213,7 +214,7 @@ export class LogicFunctionExecutorService {
     });
   }
 
-  // Best-effort: a failed warm-up only costs the first real execution a cold start.
+  // Preparation failures reach the warm-up job so it retries them, throttled installs included.
   async warmUp({
     workspaceId,
     logicFunctionId,
@@ -221,31 +222,47 @@ export class LogicFunctionExecutorService {
     workspaceId: string;
     logicFunctionId: string;
   }): Promise<void> {
-    try {
-      const {
-        flatApplication,
-        flatLogicFunction,
-        flatApplicationVariableMaps,
-      } = await this.getFlatEntitiesOrThrow({ workspaceId, logicFunctionId });
-
-      await this.assertApplicationNotStopped(flatApplication);
-
-      // The bundle's module scope may read process.env, and real executions reuse the warmed module.
-      const envVariables = await this.getExecutionEnvVariables({
-        workspaceId,
-        flatApplication,
-        flatApplicationVariableMaps,
-      });
-
-      await this.logicFunctionDriverFactory
-        .getCurrentDriver()
-        .warmUp({ flatLogicFunction, flatApplication, env: envVariables });
-    } catch (error) {
+    const warmUpParams = await this.getWarmUpParams({
+      workspaceId,
+      logicFunctionId,
+    }).catch((error) => {
       this.logger.warn(
-        `Failed to warm up logic function ${logicFunctionId} in workspace ${workspaceId}: ` +
+        `Skipping warm-up of logic function ${logicFunctionId} in workspace ${workspaceId}: ` +
           `${error instanceof Error ? error.message : String(error)}`,
       );
+
+      return undefined;
+    });
+
+    if (!isDefined(warmUpParams)) {
+      return;
     }
+
+    await this.logicFunctionDriverFactory
+      .getCurrentDriver()
+      .warmUp(warmUpParams);
+  }
+
+  private async getWarmUpParams({
+    workspaceId,
+    logicFunctionId,
+  }: {
+    workspaceId: string;
+    logicFunctionId: string;
+  }): Promise<LogicFunctionWarmUpParams> {
+    const { flatApplication, flatLogicFunction, flatApplicationVariableMaps } =
+      await this.getFlatEntitiesOrThrow({ workspaceId, logicFunctionId });
+
+    await this.assertApplicationNotStopped(flatApplication);
+
+    // The bundle's module scope may read process.env, and real executions reuse the warmed module.
+    const envVariables = await this.getExecutionEnvVariables({
+      workspaceId,
+      flatApplication,
+      flatApplicationVariableMaps,
+    });
+
+    return { flatLogicFunction, flatApplication, env: envVariables };
   }
 
   // The build runs after admission so a rejected run never spends a compilation
