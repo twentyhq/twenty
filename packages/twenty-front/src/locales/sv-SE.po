@@ -3664,6 +3664,7 @@ msgstr "Allt som behövs är deras e-postadress."
 
 #. js-lingui-id: J3EsIX
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuSectionMenuContent.tsx
+#: src/modules/navigation-menu-item/edit/components/NavigationMenuSectionVisibleItemLimitEditor.tsx
 msgid "All items"
 msgstr "Alla objekt"
 
@@ -22236,6 +22237,11 @@ msgstr "Antal dagar som loggar ska sparas ({minEventLogRetentionInDays}-{maxEven
 #: src/modules/settings/data-model/fields/forms/number/components/SettingsDataModelFieldNumberForm.tsx
 msgid "Number of decimals"
 msgstr "Antal decimaler"
+
+#. js-lingui-id: TpxSkr
+#: src/modules/navigation-menu-item/edit/components/NavigationMenuSectionVisibleItemLimitEditor.tsx
+msgid "Number of items to show"
+msgstr ""
 
 #. js-lingui-id: Dh3U6L
 #: src/modules/activities/calendar/components/CalendarEventComposerRecurrenceFields.tsx
