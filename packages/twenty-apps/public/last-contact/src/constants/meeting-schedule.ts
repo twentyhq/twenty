@@ -7,8 +7,7 @@ export const MEETING_SCHEDULE_HORIZON_MS = 6 * 24 * 60 * 60 * 1000;
 
 export const MEETING_HORIZON_CRON_PATTERN = '0 0 * * *';
 
-// Every install shares one API rate limit: each workspace runs the horizon
-// cron at its own minute of the day instead of all at midnight.
+// Every install shares one API rate limit, so workspaces must not all run at midnight
 export const MEETING_HORIZON_CRON_SPREAD_MS = 24 * 60 * 60 * 1000;
 
 export const MEETING_INSTALL_LOOKBACK_MS = 60 * 60 * 1000;

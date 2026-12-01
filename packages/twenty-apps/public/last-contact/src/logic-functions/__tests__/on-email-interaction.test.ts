@@ -17,7 +17,7 @@ vi.mock('twenty-client-sdk/core', () => ({
 
 import { pickSelectedFields } from 'src/__tests__/pick-selected-fields';
 
-import applyMessageInteractions from '../apply-message-interactions';
+import applyInteractions from '../apply-interactions';
 import onEmailInteraction from '../on-email-interaction';
 
 const PERSON_ID = '11111111-1111-1111-1111-111111111111';
@@ -30,7 +30,7 @@ const OLDER_RECEIVED_AT = '2026-06-01T09:00:00.000Z';
 const enqueueHandler = onEmailInteraction.config.handler as (
   batch: unknown,
 ) => Promise<void>;
-const applyHandler = applyMessageInteractions.config.handler as (
+const applyHandler = applyInteractions.config.handler as (
   payload: unknown,
 ) => Promise<void>;
 
@@ -396,9 +396,14 @@ describe('on-email-interaction handler', () => {
       [
         {
           logicFunctionUniversalIdentifier:
-            applyMessageInteractions.config.universalIdentifier,
+            applyInteractions.config.universalIdentifier,
           jobs: [
-            { payload: { links: [{ personId: PERSON_ID, messageId: MESSAGE_ID }] } },
+            {
+              payload: {
+                kind: 'message',
+                links: [{ personId: PERSON_ID, messageId: MESSAGE_ID }],
+              },
+            },
           ],
           limiter: { max: 20, durationMs: 60_000 },
           retryLimit: 3,

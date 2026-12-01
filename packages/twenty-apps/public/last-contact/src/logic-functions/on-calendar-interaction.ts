@@ -5,10 +5,7 @@ import {
 import { type DatabaseEventBatchPayload } from 'twenty-sdk/logic-function';
 
 import { BATCH_HANDLER_TIMEOUT_SECONDS } from 'src/constants/batch-handler-timeout-seconds';
-import {
-  APPLY_MEETING_INTERACTIONS_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
-  CALENDAR_INTERACTION_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
-} from 'src/constants/universal-identifiers';
+import { CALENDAR_INTERACTION_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { type CalendarEventParticipantLink } from 'src/utils/apply-meeting-interactions';
 import { enqueueInteractionJob } from 'src/utils/enqueue-interaction-job';
 
@@ -41,8 +38,7 @@ const handler = async (
   }
 
   await enqueueInteractionJob({
-    logicFunctionUniversalIdentifier:
-      APPLY_MEETING_INTERACTIONS_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
+    kind: 'meeting',
     links: [...linkByKey.values()],
   });
 };

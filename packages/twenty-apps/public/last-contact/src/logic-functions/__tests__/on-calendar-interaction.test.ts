@@ -14,7 +14,7 @@ vi.mock('twenty-client-sdk/core', () => ({
   }),
 }));
 
-import applyMeetingInteractions from '../apply-meeting-interactions';
+import applyInteractions from '../apply-interactions';
 import onCalendarInteraction from '../on-calendar-interaction';
 
 const PERSON_ID = '11111111-1111-1111-1111-111111111111';
@@ -26,7 +26,7 @@ const UPCOMING_EVENT_STARTS_AT = '2026-06-12T14:20:00.000Z';
 const enqueueHandler = onCalendarInteraction.config.handler as (
   batch: unknown,
 ) => Promise<void>;
-const applyHandler = applyMeetingInteractions.config.handler as (
+const applyHandler = applyInteractions.config.handler as (
   payload: unknown,
 ) => Promise<void>;
 
@@ -205,10 +205,11 @@ describe('on-calendar-interaction handler', () => {
       [
         {
           logicFunctionUniversalIdentifier:
-            applyMeetingInteractions.config.universalIdentifier,
+            applyInteractions.config.universalIdentifier,
           jobs: [
             {
               payload: {
+                kind: 'meeting',
                 links: [
                   { personId: PERSON_ID, calendarEventId: CALENDAR_EVENT_ID },
                 ],

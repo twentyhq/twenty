@@ -5,10 +5,7 @@ import {
 import { type DatabaseEventBatchPayload } from 'twenty-sdk/logic-function';
 
 import { BATCH_HANDLER_TIMEOUT_SECONDS } from 'src/constants/batch-handler-timeout-seconds';
-import {
-  APPLY_MESSAGE_INTERACTIONS_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
-  MESSAGE_PARTICIPANT_CREATED_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
-} from 'src/constants/universal-identifiers';
+import { MESSAGE_PARTICIPANT_CREATED_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import {
   collectMessageParticipantLinks,
   type MessageParticipantEventRecord,
@@ -26,8 +23,7 @@ const handler = async (
   });
 
   await enqueueInteractionJob({
-    logicFunctionUniversalIdentifier:
-      APPLY_MESSAGE_INTERACTIONS_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
+    kind: 'message',
     links: collectMessageParticipantLinks(batch.events),
   });
 };

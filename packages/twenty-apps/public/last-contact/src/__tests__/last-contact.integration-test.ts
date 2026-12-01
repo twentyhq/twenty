@@ -22,8 +22,7 @@ import {
   APPLICATION_UNIVERSAL_IDENTIFIER,
   MEETING_SLOT_REACHED_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
 } from 'src/constants/universal-identifiers';
-import applyMeetingInteractions from 'src/logic-functions/apply-meeting-interactions';
-import applyMessageInteractions from 'src/logic-functions/apply-message-interactions';
+import applyInteractions from 'src/logic-functions/apply-interactions';
 import onCalendarInteraction from 'src/logic-functions/on-calendar-interaction';
 import onMeetingHorizonReached from 'src/logic-functions/on-meeting-horizon-reached';
 import onMeetingSlotReached from 'src/logic-functions/on-meeting-slot-reached';
@@ -36,11 +35,10 @@ import { buildPersonAggregates } from 'src/utils/person-last-contact-aggregation
 
 type Handler = (payload: unknown) => Promise<void>;
 
-const withEnqueuedJob =
-  (
-    enqueueHandler: Handler,
-    job: { config: { universalIdentifier: string; handler: unknown } },
-  ): Handler =>
+const applyInteractionsHandler = applyInteractions.config.handler as Handler;
+
+const withEnqueuedInteractionJob =
+  (enqueueHandler: Handler): Handler =>
   async (batch) => {
     const previousCallCount = enqueueJobsMock.mock.calls.length;
 
@@ -48,16 +46,16 @@ const withEnqueuedJob =
 
     for (const [input] of enqueueJobsMock.mock.calls.slice(previousCallCount)) {
       if (
-        input.logicFunctionUniversalIdentifier === job.config.universalIdentifier
+        input.logicFunctionUniversalIdentifier ===
+        applyInteractions.config.universalIdentifier
       ) {
-        await (job.config.handler as Handler)(input.jobs[0].payload);
+        await applyInteractionsHandler(input.jobs[0].payload);
       }
     }
   };
 
-const calendarHandler = withEnqueuedJob(
+const calendarHandler = withEnqueuedInteractionJob(
   onCalendarInteraction.config.handler as Handler,
-  applyMeetingInteractions,
 );
 const meetingSlotHandler = onMeetingSlotReached.config.handler as (payload: {
   slotStart: string;
@@ -65,9 +63,8 @@ const meetingSlotHandler = onMeetingSlotReached.config.handler as (payload: {
 }) => Promise<void>;
 const meetingHorizonHandler = onMeetingHorizonReached.config
   .handler as () => Promise<void>;
-const emailHandler = withEnqueuedJob(
+const emailHandler = withEnqueuedInteractionJob(
   onEmailInteraction.config.handler as Handler,
-  applyMessageInteractions,
 );
 const opportunityCreatedHandler = onOpportunityCreated.config.handler as (
   batch: unknown,

@@ -15,7 +15,7 @@ vi.mock('twenty-client-sdk/core', () => ({
   }),
 }));
 
-import applyMessageInteractions from '../apply-message-interactions';
+import applyInteractions from '../apply-interactions';
 import onMessageParticipantCreated from '../on-message-participant-created';
 
 const PERSON_ID = '11111111-1111-1111-1111-111111111111';
@@ -26,7 +26,7 @@ const RECEIVED_AT = '2026-06-10T09:00:00.000Z';
 const enqueueHandler = onMessageParticipantCreated.config.handler as (
   batch: unknown,
 ) => Promise<void>;
-const applyHandler = applyMessageInteractions.config.handler as (
+const applyHandler = applyInteractions.config.handler as (
   payload: unknown,
 ) => Promise<void>;
 
