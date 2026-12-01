@@ -93,12 +93,12 @@ export default defineApplication({
 Punti chiave:
 
 * `name` è la stringa identificativa univoca usata in `listConnections({ providerName })` (kebab-case, deve corrispondere a `^[a-z][a-z0-9-]*$`).
-* `displayName` viene mostrato nella scheda Generale dell'app e nell'elenco degli strumenti AI.
+* `displayName` mostra nella scheda Panoramica dell'app e nella lista degli strumenti AI.
 * `scope` stabilisce chi si connette: `'WORKSPACE'` (il valore predefinito) per le connessioni condivise con l'intero spazio di lavoro, `'USER'` per le connessioni che ciascun membro crea per sé. Consulta "Connessioni dello spazio di lavoro o personali" qui sotto.
 * `logo` è un percorso a una risorsa inclusa nella cartella `public/` della tua app, fornita tramite le risorse pubbliche dell'app. Viene mostrato nella riga "Connetti con"; se omesso, la riga non mostra alcun logo.
 * `clientIdVariable` / `clientSecretVariable` sono **nomi**, non valori — devono corrispondere alle chiavi dichiarate in `defineApplication.serverVariables`. I `client_id` e `client_secret` effettivi vengono inseriti dall'amministratore del server tramite l'interfaccia di registrazione dell'app e non vengono mai aggiunti al tuo repository.
 * Usa `serverVariables` (non `applicationVariables`) — le credenziali OAuth sono a livello di server e c'è una sola app OAuth per ogni server Twenty.
-* Finché entrambe le `serverVariables` non sono compilate, la scheda Generale dell'app mostra un suggerimento "richiede l'amministratore del server" e il pulsante "Aggiungi connessione" è disattivato.
+* Finché entrambi i file `serverVariables` non saranno completati, la scheda Panoramica dell'app mostra un suggerimento "needs server admin" e il pulsante "Add connection" è disabilitato.
 * `type` è `'oauth'` (con un blocco `oauth`), `'oauth-discovery'` (con un blocco `oauthDiscovery`, vedi di seguito), `'custom'` (con un blocco `custom`, vedi "Flussi di connessione personalizzati") o `'api-key'` (nessun blocco, vedi "Connessioni con chiave API"). Il discriminatore è compatibile con le versioni future: i tipi futuri aggiungeranno nuovi blocchi di sottoconfigurazione accanto a questi.
 
 Per un servizio che pubblica le proprie impostazioni OAuth, come un server MCP remoto, dichiara `type: 'oauth-discovery'` con `oauthDiscovery: { resourceUrl }`, un URL HTTP o HTTPS. Al momento della connessione, Twenty rileva il server di autorizzazione dalla risorsa (RFC 9728), si identifica con il proprio documento di metadati del client quando il server lo supporta, altrimenti registra dinamicamente un client e aggiorna i token come qualsiasi connessione OAuth. Non sono necessarie variabili `serverVariables`. Il rilevamento è incluso in Twenty 2.59.0: se la tua app dichiara un provider `oauth-discovery`, dichiara `"engines": { "twenty": ">=2.59.0" }` nel relativo `package.json`.
@@ -381,7 +381,7 @@ export default defineConnectionProvider({
 });
 ```
 
-**Quando viene eseguito.** Ogni volta che un membro visualizza una pagina che elenca le connessioni dell'app e di nuovo quando sceglie **Verifica di nuovo** dopo aver seguito il link di un risultato al provider. Twenty verifica tutte le connessioni dell'app che il membro può gestire in un'unica richiesta, ignorando quelle che richiedono già una riconnessione. Viene eseguito come quel membro, quindi chiama `getConnection(connectedAccountId)` per ottenere un token aggiornato. Twenty applica un limite di frequenza per membro e app.
+**Quando viene eseguito.** Ogni volta che un membro visualizza una pagina che elenca le connessioni dell'app e di nuovo quando sceglie **Verifica di nuovo** dopo aver seguito il link di un risultato al provider. Venti controllano tutte le connessioni del provider che il membro può gestire in una richiesta, saltando quelle che hanno già bisogno di ricollegarsi. Viene eseguito come quel membro, quindi chiama `getConnection(connectedAccountId)` per ottenere un token aggiornato. Venti limiti di velocità per membro e fornitore.
 
 ```ts
 type CheckConnectionPayload = {
@@ -397,7 +397,7 @@ type CheckConnectionPayload = {
 type CheckConnectionResult =
   | { status: 'OK' }
   | {
-      status: 'WARNING' | 'ERROR' | 'INFO';
+      status: 'SUCCESS' | 'INFO' | 'WARNING' | 'ERROR' | 'NEUTRAL';
       title: string;
       description?: string;
       action?: { label: string; location?: string };

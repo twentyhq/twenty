@@ -73,7 +73,7 @@ Segui questi passaggi per un setup manuale.
 
 3. **Aggiorna il `.env`**
 
-   Sostituisci il valore segnaposto nel tuo file .env con il token generato:
+   Annulla il commento della riga `ENCRYPTION_KEY` nel tuo file .env e sostituisci il valore del segnaposto con il token generato:
 
    ```ini
    ENCRYPTION_KEY=random_string
@@ -83,7 +83,7 @@ Segui questi passaggi per un setup manuale.
 
 4. **Imposta la Password di Postgres**
 
-   Aggiorna il valore `PG_DATABASE_PASSWORD` nel file .env con una password forte senza caratteri speciali. La password viene inserita senza codifica nell'URL di connessione Postgres, pertanto caratteri quali `@`, `/`, `#` o `%` interrompono la stringa di connessione. Generane uno con:
+   Non commentare la riga `PG_DATABASE_PASSWORD` nel file .env e impostarla su una password forte senza caratteri speciali. La password viene inserita senza codifica nell'URL di connessione Postgres, pertanto caratteri quali `@`, `/`, `#` o `%` interrompono la stringa di connessione. Generane uno con:
 
    ```bash
    openssl rand -hex 32
@@ -233,7 +233,7 @@ I backup regolari proteggono i dati del tuo CRM dalla perdita.
 ### Crea un backup del database
 
 ```bash
-docker exec twenty-postgres pg_dump -U postgres twenty > backup_$(date +%Y%m%d).sql
+docker exec twenty-db-1 pg_dump -U postgres default > backup_$(date +%Y%m%d).sql
 ```
 
 ### Automatizza i backup giornalieri
@@ -241,7 +241,7 @@ docker exec twenty-postgres pg_dump -U postgres twenty > backup_$(date +%Y%m%d).
 Aggiungi al tuo crontab (`crontab -e`):
 
 ```bash
-0 2 * * * docker exec twenty-postgres pg_dump -U postgres twenty > /backups/twenty_$(date +\%Y\%m\%d).sql
+0 2 * * * docker exec twenty-db-1 pg_dump -U postgres default > /backups/twenty_$(date +\%Y\%m\%d).sql
 ```
 
 ### Ripristina dal backup
@@ -255,7 +255,7 @@ docker compose stop server worker
 2. Ripristina il database:
 
 ```bash
-docker exec -i twenty-postgres psql -U postgres twenty < backup_20240115.sql
+docker exec -i twenty-db-1 psql -U postgres default < backup_20240115.sql
 ```
 
 3. Riavvia i servizi:

@@ -9,7 +9,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 Înainte de a putea trimite e-mailuri din fluxuri de lucru:
 
-1. Conectați un cont de e-mail în **Settings → Accounts**
+1. Conectați un cont de e-mail sub **Setări → Preferințe aplicații**
 2. Asigurați-vă că contul are activate permisiunile de trimitere
 
 ## Flux de lucru de bază pentru e-mail
@@ -20,7 +20,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 **Configurare**:
 
-1. **Creați fluxul de lucru**: Accesați **Settings → Workflows** și faceți clic pe **+ New Workflow**
+1. **Creați flux de lucru**: Mergeți la **Fluxuri de lucru** în bara laterală și faceți clic pe **New Workflow**
 
 2. **Adăugați declanșator**: Selectați **Record is Created** → **People**
 
@@ -35,7 +35,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 | **Subiect** | `Bun venit la {{Your Company Name}}`                  |
 | **Corp**    | `Hi {{trigger.properties.after.name.firstName}}, ...` |
 
-4. **Testați și activați**: Testați cu o înregistrare de probă, apoi activați
+4. **Activeaza si testeaza**: Activeaza fluxul de lucru, apoi creeaza o persoana de test pentru a verifica adresa de e-mail (butonul **Test** nu este disponibil pentru inregistrari triggers)
 
 ## Utilizarea variabilelor în e-mailuri
 

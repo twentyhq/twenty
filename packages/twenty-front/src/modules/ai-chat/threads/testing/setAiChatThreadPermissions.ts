@@ -33,7 +33,7 @@ export const setAiChatThreadPermissions = ({
   store.set(currentWorkspaceState.atom, workspace);
   store.set(currentWorkspaceMemberState.atom, member);
   store.set(metadataStoreState.atomFamily('objectMetadataItems'), {
-    current: [{ id: 'chat-object', nameSingular: 'agentChatThread' }],
+    current: [{ id: 'chat-object', nameSingular: 'inboxThread' }],
     draft: [],
     status: 'up-to-date',
   });
