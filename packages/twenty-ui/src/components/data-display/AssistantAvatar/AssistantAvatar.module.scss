@@ -17,7 +17,7 @@
     position: absolute;
     inset: 0;
     background-color: var(--assistant-avatar-shade-color);
-    opacity: 0.18;
+    opacity: 0.32;
     // Alpha holds the silhouette. Luminance holds the Blender shading.
     mask: inherit;
     mask-mode: luminance;
