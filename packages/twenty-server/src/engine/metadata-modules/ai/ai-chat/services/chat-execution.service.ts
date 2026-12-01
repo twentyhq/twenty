@@ -247,9 +247,8 @@ export class ChatExecutionService {
         }
 
         const skillContext = await executionProfile.loadSkillContext();
-
-        return {
-          systemPrompt: buildFullSystemPrompt({
+        const { sharedSystemPrompt, conversationSystemPrompt } =
+          buildFullSystemPrompt({
             assistantDisplayName: executionProfile.assistantDisplayName,
             toolCatalog: toolset.toolCatalog,
             ...skillContext,
@@ -268,8 +267,14 @@ export class ChatExecutionService {
             isWorkspaceSetupThread,
             canAttachConversationToRecords:
               executionProfile.canAttachConversationToRecords,
-          }),
-          contextMessages: contexts,
+          });
+
+        return {
+          systemPrompt: sharedSystemPrompt,
+          contextMessages: [
+            ...contexts,
+            { role: 'system', content: conversationSystemPrompt },
+          ],
           messages: pruningResult.messages,
         };
       },

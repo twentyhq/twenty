@@ -31,11 +31,20 @@ const USER_CONTEXT = {
 const EVEN_WORKSPACE_ID = '20202020-1c25-4d02-bf25-6aeccf7ea410';
 const ODD_WORKSPACE_ID = '20202020-1c25-4d02-bf25-6aeccf7ea419';
 
+const buildPromptText = (
+  ...args: Parameters<typeof buildFullSystemPrompt>
+): string => {
+  const { sharedSystemPrompt, conversationSystemPrompt } =
+    buildFullSystemPrompt(...args);
+
+  return [sharedSystemPrompt, conversationSystemPrompt].join('\n');
+};
+
 const buildPrompt = (
   isWorkspaceSetupThread?: boolean,
   workspaceId = EVEN_WORKSPACE_ID,
 ) =>
-  buildFullSystemPrompt({
+  buildPromptText({
     toolCatalog: [],
     skillCatalog: [],
     preloadedTools: [],
@@ -72,7 +81,7 @@ describe('buildFullSystemPrompt', () => {
         toolId: PREVIEW_FRONT_COMPONENT_TOOL_NAME,
       },
     };
-    const prompt = buildFullSystemPrompt({
+    const prompt = buildPromptText({
       toolCatalog: [previewTool],
       skillCatalog: [],
       preloadedTools: [],
@@ -88,7 +97,7 @@ describe('buildFullSystemPrompt', () => {
 
   it('should inline referenced skills for the configured assistant', () => {
     const assistantDisplayName = 'Scout "CRM"';
-    const prompt = buildFullSystemPrompt({
+    const prompt = buildPromptText({
       toolCatalog: [],
       skillCatalog: [],
       referencedSkills: [REFERENCED_SKILL],
@@ -161,7 +170,7 @@ describe('buildFullSystemPrompt', () => {
     const buildPromptWithAttachment = (
       canAttachConversationToRecords: boolean,
     ) =>
-      buildFullSystemPrompt({
+      buildPromptText({
         toolCatalog: [],
         skillCatalog: [],
         preloadedTools: [],
@@ -177,6 +186,35 @@ describe('buildFullSystemPrompt', () => {
       'attach_conversation_to_records',
     );
     expect(buildPrompt(false)).not.toContain('attach_conversation_to_records');
+  });
+
+  it('should keep everything specific to a member or a day out of the shared prompt', () => {
+    const buildForUser = (firstName: string) =>
+      buildFullSystemPrompt({
+        toolCatalog: [],
+        skillCatalog: [],
+        referencedSkills: [REFERENCED_SKILL],
+        preloadedTools: [],
+        userWorkspaceId: `${firstName}-user-workspace-id`,
+        workspaceInstructions: WORKSPACE_INSTRUCTIONS_DOCUMENT,
+        userContext: { ...USER_CONTEXT, firstName },
+        workspaceId: EVEN_WORKSPACE_ID,
+      });
+
+    const adaPrompt = buildForUser('Ada');
+    const gracePrompt = buildForUser('Grace');
+
+    expect(adaPrompt.sharedSystemPrompt).toBe(gracePrompt.sharedSystemPrompt);
+    expect(adaPrompt.sharedSystemPrompt).toContain(
+      'Always answer in bullet points.',
+    );
+    expect(adaPrompt.sharedSystemPrompt).not.toContain('Current date');
+    expect(adaPrompt.conversationSystemPrompt).toContain('User: Ada Lovelace');
+    expect(adaPrompt.conversationSystemPrompt).not.toContain('Grace');
+    expect(adaPrompt.conversationSystemPrompt).toContain('Current date');
+    expect(adaPrompt.conversationSystemPrompt).toContain(
+      'Always create a trigger first.',
+    );
   });
 
   it('should end by scoping actions to the current participant', () => {
