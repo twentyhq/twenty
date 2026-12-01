@@ -41,17 +41,17 @@ const renderSettingsImageInput = () => {
 };
 
 describe('SettingsImageInput', () => {
-  it('rejects a file that is not a PNG, JPEG or GIF', async () => {
+  it('rejects a file that is not a PNG, JPEG, GIF or WebP', async () => {
     const user = userEvent.setup({ applyAccept: false });
     const { fileInput, onFileSelect } = renderSettingsImageInput();
 
     await user.upload(
       fileInput,
-      createFile({ name: 'logo.webp', type: 'image/webp' }),
+      createFile({ name: 'logo.svg', type: 'image/svg+xml' }),
     );
 
     expect(
-      await screen.findByText("This file isn't a PNG, JPEG or GIF"),
+      await screen.findByText("This file isn't a PNG, JPEG, GIF or WebP"),
     ).toBeInTheDocument();
     expect(onFileSelect).not.toHaveBeenCalled();
   });

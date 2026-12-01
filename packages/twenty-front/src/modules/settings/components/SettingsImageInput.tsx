@@ -12,6 +12,7 @@ const SETTINGS_IMAGE_INPUT_ACCEPTED_TYPES = [
   'image/jpeg',
   'image/png',
   'image/gif',
+  'image/webp',
 ];
 
 const SETTINGS_IMAGE_INPUT_MAX_SIZE =
@@ -49,8 +50,8 @@ export const SettingsImageInput = ({
     ) {
       enqueueToast({
         status: 'error',
-        children: t`This file isn't a PNG, JPEG or GIF`,
-        description: t`Pick a square PNG, JPEG or GIF under ${maxSizeInMb} MB.`,
+        children: t`This file isn't a PNG, JPEG, GIF or WebP`,
+        description: t`Pick a square PNG, JPEG, GIF or WebP under ${maxSizeInMb} MB.`,
       });
       return;
     }
@@ -61,7 +62,7 @@ export const SettingsImageInput = ({
       enqueueToast({
         status: 'error',
         children: t`This file is ${fileSize}`,
-        description: t`Pick a square PNG, JPEG or GIF under ${maxSizeInMb} MB.`,
+        description: t`Pick a square PNG, JPEG, GIF or WebP under ${maxSizeInMb} MB.`,
       });
       return;
     }
@@ -82,7 +83,7 @@ export const SettingsImageInput = ({
       uploadLabel={t`Upload`}
       removeLabel={t`Remove`}
       abortLabel={t`Abort`}
-      helperText={t`We support your square PNGs, JPEGs and GIFs under 10MB`}
+      helperText={t`We support your square PNGs, JPEGs, GIFs and WebPs under ${maxSizeInMb} MB`}
     />
   );
 };
