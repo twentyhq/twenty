@@ -294,6 +294,7 @@ export class ApplicationManifestMigrationService {
       buildAllFlatEntityOperationRecordByMetadataNameFromFromTo({
         fromAllFlatEntityMaps,
         toAllUniversalFlatEntityMaps,
+        existingAllFlatEntityMaps,
         buildOptions: {
           isSystemBuild: false,
           inferDeletionFromMissingEntities: inferDeletionFromMissingEntities

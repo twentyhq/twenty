@@ -13,6 +13,6 @@ export const WORKSPACE_OWNED_PROPERTIES_BY_METADATA_NAME: Partial<{
   mcpServer: ['isActive'],
   pageLayout: ['isFirstTabPinned'],
   role: ['canBeAssignedToApplications'],
-  view: ['createdByUserWorkspaceId'],
+  view: ['createdByUserWorkspaceId', 'isPrivate'],
   workflow: ['createdByUserWorkspaceId', 'workspaceWorkflowId', 'isPrivate'],
 };

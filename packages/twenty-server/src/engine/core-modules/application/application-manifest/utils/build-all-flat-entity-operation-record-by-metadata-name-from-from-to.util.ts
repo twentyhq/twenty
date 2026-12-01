@@ -17,6 +17,8 @@ import { keepWorkspaceOwnedProperties } from 'src/engine/metadata-modules/flat-e
 import { type MetadataUniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/metadata-universal-flat-entity-maps.type';
 import { compareTwoFlatEntity } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/utils/compare-two-universal-flat-entity.util';
 import { canManifestExpressFlatEntity } from 'src/engine/core-modules/application/application-manifest/utils/can-manifest-express-flat-entity.util';
+import { getPrivateUniversalIdentifiersByMetadataName } from 'src/engine/core-modules/application/application-manifest/utils/get-private-universal-identifiers-by-metadata-name.util';
+import { leavePrivateMetadataOutOfFlatEntityMaps } from 'src/engine/core-modules/application/application-manifest/utils/leave-private-metadata-out-of-flat-entity-maps.util';
 import { shouldInferDeletionFromMissingEntities } from 'src/engine/workspace-manager/workspace-migration/utils/should-infer-deletion-from-missing-entities.util';
 import { type WorkspaceMigrationBuilderOptions } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration-builder-options.type';
 
@@ -125,27 +127,42 @@ const buildFlatEntityOperationRecordForMetadata = <T extends AllMetadataName>({
 export const buildAllFlatEntityOperationRecordByMetadataNameFromFromTo = ({
   fromAllFlatEntityMaps,
   toAllUniversalFlatEntityMaps,
+  existingAllFlatEntityMaps,
   buildOptions,
 }: {
   fromAllFlatEntityMaps: AllFlatEntityMaps;
   toAllUniversalFlatEntityMaps: AllFlatEntityMaps;
+  existingAllFlatEntityMaps: AllFlatEntityMaps;
   buildOptions: WorkspaceMigrationBuilderOptions;
 }): AllFlatEntityOperationRecordByMetadataName => {
   const allFlatEntityOperationRecordByMetadataName: AllFlatEntityOperationRecordByMetadataName =
     {};
 
+  const privateUniversalIdentifiersByMetadataName =
+    getPrivateUniversalIdentifiersByMetadataName(existingAllFlatEntityMaps);
+
   for (const metadataName of Object.values(ALL_METADATA_NAME)) {
     const flatEntityMapsKey = getMetadataFlatEntityMapsKey(metadataName);
+
+    const { fromFlatEntityMaps, toFlatEntityMaps } =
+      leavePrivateMetadataOutOfFlatEntityMaps({
+        metadataName,
+        fromFlatEntityMaps: fromAllFlatEntityMaps[flatEntityMapsKey],
+        toFlatEntityMaps: toAllUniversalFlatEntityMaps[flatEntityMapsKey],
+        privateUniversalIdentifiersByMetadataName,
+      });
 
     const flatEntityOperationRecord = buildFlatEntityOperationRecordForMetadata(
       {
         metadataName,
-        fromFlatEntityMaps: fromAllFlatEntityMaps[
-          flatEntityMapsKey
-        ] as unknown as MetadataUniversalFlatEntityMaps<typeof metadataName>,
-        toFlatEntityMaps: toAllUniversalFlatEntityMaps[
-          flatEntityMapsKey
-        ] as unknown as MetadataUniversalFlatEntityMaps<typeof metadataName>,
+        fromFlatEntityMaps:
+          fromFlatEntityMaps as unknown as MetadataUniversalFlatEntityMaps<
+            typeof metadataName
+          >,
+        toFlatEntityMaps:
+          toFlatEntityMaps as unknown as MetadataUniversalFlatEntityMaps<
+            typeof metadataName
+          >,
         buildOptions,
         fromFlatRoleMaps: fromAllFlatEntityMaps.flatRoleMaps,
       },

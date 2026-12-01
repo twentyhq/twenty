@@ -124,6 +124,7 @@ const diff = (
   return buildAllFlatEntityOperationRecordByMetadataNameFromFromTo({
     fromAllFlatEntityMaps: from,
     toAllUniversalFlatEntityMaps: to,
+    existingAllFlatEntityMaps: from,
     buildOptions,
   });
 };
