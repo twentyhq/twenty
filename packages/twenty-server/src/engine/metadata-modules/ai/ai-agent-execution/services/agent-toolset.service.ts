@@ -312,7 +312,8 @@ export class AgentToolsetService {
     }
   }
 
-  // A proposal is shown and approved as the per-object operation the generic tool runs
+  // A proposal is shown and approved as the per-object operation the generic tool runs, until
+  // approval templates are keyed by operation (twentyhq/core-team-issues#3229)
   private async resolveGenericRecordToolProposal({
     input,
     toolCatalog,
