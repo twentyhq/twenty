@@ -41,16 +41,19 @@ export class ComputeRecordAccessGroupIdsDeferredOperationHandlerService implemen
     DeferredWorkspaceOperationPayload<'compute_recordAccessGroupIds'>
   >): Promise<void> {
     const steps = [...objectComputes];
+    const lockedAtByStep = new Map<AccessGroupComputePlanStep, number>();
 
-    for (const {
-      objectMetadataId,
-      accessGroupIdChanges,
-      afterRecordId = null,
-      recordIds,
-      fromRelatedObjectMetadataIds,
-      lockedAttemptCount = 0,
-      isComputed,
-    } of steps) {
+    for (const step of steps) {
+      const {
+        objectMetadataId,
+        accessGroupIdChanges,
+        afterRecordId = null,
+        recordIds,
+        fromRelatedObjectMetadataIds,
+        lockedAttemptCount = 0,
+        isComputed,
+      } = step;
+
       if (isComputed) {
         continue;
       }
@@ -58,11 +61,7 @@ export class ComputeRecordAccessGroupIdsDeferredOperationHandlerService implemen
       let stepsToAdd: AccessGroupComputePlanStep[];
 
       if (isDefined(recordIds)) {
-        if (lockedAttemptCount > 0) {
-          await new Promise((resolve) =>
-            setTimeout(resolve, LOCKED_RECORDS_RETRY_DELAY_MILLISECONDS),
-          );
-        }
+        await this.waitForLockedRecordsRetryDelay(lockedAtByStep.get(step));
 
         const { followingRecords, lockedRecordIds } =
           await this.recordAccessGroupPropagationService.recomputeRecordAccessGroupIdsOfRecordsAndFindFollowingRecords(
@@ -104,9 +103,32 @@ export class ComputeRecordAccessGroupIdsDeferredOperationHandlerService implemen
       });
       steps.push(...stepsToAdd);
 
+      const lockedAt = Date.now();
+
+      for (const stepToAdd of stepsToAdd) {
+        if (isDefined(stepToAdd.lockedAttemptCount)) {
+          lockedAtByStep.set(stepToAdd, lockedAt);
+        }
+      }
+
       await this.accessGroupPropagationPlanService.completeNextObjectCompute(
         workspaceId,
       );
+    }
+  }
+
+  private async waitForLockedRecordsRetryDelay(
+    lockedAt: number | undefined,
+  ): Promise<void> {
+    if (!isDefined(lockedAt)) {
+      return;
+    }
+
+    const remainingDelay =
+      LOCKED_RECORDS_RETRY_DELAY_MILLISECONDS - (Date.now() - lockedAt);
+
+    if (remainingDelay > 0) {
+      await new Promise((resolve) => setTimeout(resolve, remainingDelay));
     }
   }
 
