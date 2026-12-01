@@ -53,6 +53,16 @@ describe('formatFieldValue', () => {
     ).toBe('+33 612345678, +44 700000000');
   });
 
+  it('shows additional phones when the primary number is empty', () => {
+    expect(
+      formatFieldValue({
+        primaryPhoneNumber: '',
+        primaryPhoneCallingCode: '',
+        additionalPhones: [{ number: '700000000', callingCode: '+44' }],
+      }),
+    ).toBe('+44 700000000');
+  });
+
   it('keeps every field of an object that only has a number key', () => {
     expect(formatFieldValue({ number: 'A1', status: 'open' })).toBe('A1, open');
   });

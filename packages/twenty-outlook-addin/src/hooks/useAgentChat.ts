@@ -322,12 +322,16 @@ export const useAgentChat = () => {
     [ensureSubscribedThread, refreshSavedMessages, status],
   );
 
-  const startNewChat = useCallback(() => {
-    chatGenerationRef.current += 1;
+  const closeConnections = useCallback(() => {
     unsubscribeRef.current?.();
     unsubscribeRef.current = null;
     liveStreamRef.current?.close();
     liveStreamRef.current = null;
+  }, []);
+
+  const startNewChat = useCallback(() => {
+    chatGenerationRef.current += 1;
+    closeConnections();
     threadIdRef.current = null;
     contextEmailIdRef.current = null;
     setSavedMessages([]);
@@ -335,15 +339,9 @@ export const useAgentChat = () => {
     setLiveMessage(null);
     setStatus('idle');
     setErrorMessage(null);
-  }, []);
+  }, [closeConnections]);
 
-  useEffect(
-    () => () => {
-      unsubscribeRef.current?.();
-      liveStreamRef.current?.close();
-    },
-    [],
-  );
+  useEffect(() => closeConnections, [closeConnections]);
 
   return {
     messages: getDisplayedMessages({

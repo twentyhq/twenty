@@ -1,6 +1,7 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { subscribeToMailboxEvent } from '../subscribeToMailboxEvent';
+type SubscribeToMailboxEvent =
+  typeof import('../subscribeToMailboxEvent').subscribeToMailboxEvent;
 
 type HandlerResult = { status: string; error?: Error };
 
@@ -42,6 +43,14 @@ const stubMailbox = ({ isRefused = false }: { isRefused?: boolean } = {}) => {
 };
 
 describe('subscribeToMailboxEvent', () => {
+  let subscribeToMailboxEvent: SubscribeToMailboxEvent;
+
+  // The registrations live at module level, so each test starts from a fresh copy
+  beforeEach(async () => {
+    vi.resetModules();
+    ({ subscribeToMailboxEvent } = await import('../subscribeToMailboxEvent'));
+  });
+
   afterEach(() => {
     vi.unstubAllGlobals();
   });

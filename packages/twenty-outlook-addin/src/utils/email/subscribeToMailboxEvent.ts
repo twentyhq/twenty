@@ -6,6 +6,20 @@ type MailboxEventName = 'ItemChanged' | 'OfficeThemeChanged';
 const listenersByEvent = new Map<MailboxEventName, Set<() => void>>();
 const registeredEvents = new Set<MailboxEventName>();
 
+const reportHandlerFailure = ({
+  eventName,
+  result,
+}: {
+  eventName: MailboxEventName;
+  result: Office.AsyncResult<void>;
+}) => {
+  console.warn(
+    doNotTranslate('Outlook refused a mailbox event handler change'),
+    eventName,
+    result.error,
+  );
+};
+
 // Outlook keeps one handler per event, so every view shares a single registration per event.
 // A refused registration is retried by the next subscriber; until then views keep the email they first read.
 export const subscribeToMailboxEvent = ({
@@ -39,11 +53,7 @@ export const subscribeToMailboxEvent = ({
       (result) => {
         if (result.status === Office.AsyncResultStatus.Failed) {
           registeredEvents.delete(eventName);
-          console.warn(
-            doNotTranslate('Outlook refused a mailbox event handler'),
-            eventName,
-            result.error,
-          );
+          reportHandlerFailure({ eventName, result });
         }
       },
     );
@@ -54,7 +64,11 @@ export const subscribeToMailboxEvent = ({
 
     if (listeners.size === 0 && registeredEvents.has(eventName)) {
       registeredEvents.delete(eventName);
-      mailbox.removeHandlerAsync(eventType);
+      mailbox.removeHandlerAsync(eventType, (result) => {
+        if (result.status === Office.AsyncResultStatus.Failed) {
+          reportHandlerFailure({ eventName, result });
+        }
+      });
     }
   };
 };

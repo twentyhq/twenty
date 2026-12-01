@@ -126,14 +126,16 @@ const formatComposite = (record: Record<string, unknown>): string | null => {
     ]);
   }
 
-  const phone = formatPhone({
-    phone: record,
-    numberKey: 'primaryPhoneNumber',
-    callingCodeKey: 'primaryPhoneCallingCode',
-  });
-
-  if (isDefined(phone)) {
-    return joinNonEmptyValues([phone, ...readAdditionalPhones(record)]);
+  // Additional phones still show when the primary number is empty
+  if ('primaryPhoneNumber' in record || 'additionalPhones' in record) {
+    return joinNonEmptyValues([
+      formatPhone({
+        phone: record,
+        numberKey: 'primaryPhoneNumber',
+        callingCodeKey: 'primaryPhoneCallingCode',
+      }),
+      ...readAdditionalPhones(record),
+    ]);
   }
 
   if ('firstName' in record || 'lastName' in record) {
