@@ -9,7 +9,6 @@ type ComputeLegacyRealMeetingKeyInput = {
   startsAt: string | undefined;
 };
 
-// Frozen: reproduces the ids of recordings booked before links were canonicalized.
 export const computeLegacyRealMeetingKey = ({
   calendarEventId,
   conferenceLinkUrl,

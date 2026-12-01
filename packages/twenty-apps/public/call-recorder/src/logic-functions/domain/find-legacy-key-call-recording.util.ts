@@ -3,9 +3,6 @@ import { computeLegacyRealMeetingKey } from 'src/logic-functions/domain/compute-
 import { type CalendarEventRecord } from 'src/logic-functions/types/calendar-event-record.type';
 import { type CallRecordingRecord } from 'src/logic-functions/types/call-recording-record.type';
 
-// A recording booked under a pre-canonical key keeps serving its meeting, so the key
-// change does not book a second bot. Only recordings linked to the meeting's own events
-// qualify: a legacy key could cover several meetings that now have distinct keys.
 export const findLegacyKeyCallRecording = ({
   callRecordingId,
   meetingCalendarEvents,

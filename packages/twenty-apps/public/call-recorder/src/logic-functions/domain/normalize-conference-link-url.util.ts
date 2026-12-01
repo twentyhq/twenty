@@ -1,10 +1,8 @@
 import { isNonEmptyString } from 'src/logic-functions/utils/is-non-empty-string.util';
 
-// Zoom meeting ids are global, so regional and vanity subdomains name the same meeting.
 const ZOOM_MEETING_ID_PATH_PATTERN =
   /^(?:[\w-]+\.)*(zoom\.us|zoomgov\.com)\/(j|s|w|wc\/join|wc)\/(\d+)(?:\/|$)/;
 
-// Webex join pages identify the meeting by query parameter, not by path.
 const WEBEX_JOIN_PAGE_PATTERN = /(?:^|\.)webex\.com\/[\w-]+\/j\.php$/;
 
 export const normalizeConferenceLinkUrl = (
