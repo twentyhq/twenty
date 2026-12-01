@@ -7,8 +7,9 @@ import {
   PROPOSE_TOOL_CALL_TOOL_NAME,
   type ProposeToolCallToolInput,
   REQUEST_FORM_TOOL_NAME,
-  type ToolCategory,
+  ToolCategory,
 } from 'twenty-shared/ai';
+import { isDefined } from 'twenty-shared/utils';
 
 import { ToolRegistryService } from 'src/engine/core-modules/tool-provider/services/tool-registry.service';
 import {
@@ -21,7 +22,12 @@ import {
 } from 'src/engine/core-modules/tool-provider/tools';
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
+import {
+  createGenericRecordTools,
+  parseGenericRecordToolCall,
+} from 'src/engine/core-modules/tool-provider/tools/generic-record-tools.tool';
 import { buildToolNotAvailableOutput } from 'src/engine/core-modules/tool-provider/utils/build-tool-not-available-output.util';
+import { findDatabaseCrudToolIndexEntry } from 'src/engine/core-modules/tool-provider/utils/find-database-crud-tool-index-entry.util';
 import { resolveProposedToolCall } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/resolve-proposed-tool-call.util';
 import { type ExplicitObjectGrants } from 'src/engine/core-modules/tool-provider/interfaces/explicit-object-grants.type';
 import { createProposeToolCallTool } from 'src/engine/metadata-modules/ai/ai-agent-execution/tools/propose-tool-call.tool';
@@ -103,10 +109,19 @@ export class AgentToolsetService {
       await this.buildRegistryToolset(registryAccess);
 
     const resolveProposal = async (
-      input: ProposeToolCallToolInput,
+      proposedInput: ProposeToolCallToolInput,
       toolContext: ToolContext,
-    ) =>
-      resolveProposedToolCall({
+    ) => {
+      const input = await this.resolveGenericRecordToolProposal({
+        input: proposedInput,
+        toolCatalog,
+      });
+
+      if ('error' in input) {
+        return input;
+      }
+
+      return resolveProposedToolCall({
         input,
         findTool: async (toolName) => {
           if (!isToolAllowed(toolName)) {
@@ -122,6 +137,7 @@ export class AgentToolsetService {
             ? this.toolRegistry.resolveAndExecute(toolName, args, toolContext)
             : buildToolNotAvailableOutput(toolName),
       });
+    };
 
     const pausingTools: ToolSet = {
       ...waitTools,
@@ -193,21 +209,37 @@ export class AgentToolsetService {
         );
         const isToolAllowed = (toolName: string) =>
           !excludedToolNames.has(toolName);
+        const perObjectRecordToolNames = new Set(
+          toolCatalog
+            .filter((entry) => entry.category === ToolCategory.DATABASE_CRUD)
+            .map((entry) => entry.name),
+        );
+        const chatOutputOptions = {
+          shouldAddChatReferences: true,
+          compactOutput: true,
+          spillLargeOutput: true,
+        };
 
         return {
-          directTools: await this.toolRegistry.getToolsByName(
-            preloadedToolNames.filter(isToolAllowed),
-            toolContext,
-            {
-              shouldAddChatReferences: true,
-              compactOutput: true,
-              spillLargeOutput: true,
-            },
-          ),
+          directTools: {
+            ...createGenericRecordTools({
+              toolRegistry: this.toolRegistry,
+              context: toolContext,
+              outputOptions: chatOutputOptions,
+            }),
+            ...(await this.toolRegistry.getToolsByName(
+              preloadedToolNames.filter(isToolAllowed),
+              toolContext,
+              chatOutputOptions,
+            )),
+          },
           metaTools: {
+            // records are reached through the generic record tools, which are always loaded
             ...this.buildMetaTools({
               toolContext,
-              isToolAllowed,
+              isToolAllowed: (toolName) =>
+                isToolAllowed(toolName) &&
+                !perObjectRecordToolNames.has(toolName),
               shouldAddChatReferences: true,
             }),
             [LOAD_SKILL_TOOL_NAME]: createLoadSkillTool(
@@ -278,6 +310,42 @@ export class AgentToolsetService {
         };
       }
     }
+  }
+
+  // A proposal is shown and approved as the per-object operation the generic tool runs
+  private async resolveGenericRecordToolProposal({
+    input,
+    toolCatalog,
+  }: {
+    input: ProposeToolCallToolInput;
+    toolCatalog: ToolIndexEntry[];
+  }): Promise<ProposeToolCallToolInput | { error: string }> {
+    const call = await parseGenericRecordToolCall({
+      toolName: input.toolName,
+      parameters: input.arguments,
+    });
+
+    if (!isDefined(call)) {
+      return input;
+    }
+
+    if (!call.isValid) {
+      return { error: call.output.error ?? call.output.message };
+    }
+
+    const lookup = findDatabaseCrudToolIndexEntry({
+      toolIndex: toolCatalog,
+      objectName: call.objectName,
+      operation: call.operation,
+    });
+
+    if (lookup.status !== 'found') {
+      return {
+        error: `Tool "${input.toolName}" cannot run on "${call.objectName}" here. Propose a tool you could call yourself.`,
+      };
+    }
+
+    return { ...input, toolName: lookup.entry.name, arguments: call.args };
   }
 
   private buildMetaTools({

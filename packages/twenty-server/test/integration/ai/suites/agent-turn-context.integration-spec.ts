@@ -75,6 +75,95 @@ const mockAnsweringModel = (): ModelCall[] => {
   return calls;
 };
 
+// The model reads records once with a generic record tool, then answers
+const mockRecordReadingModel = (findRecordsInput: Record<string, unknown>) => {
+  const toolResults: unknown[] = [];
+  const model = createScriptedLanguageModel((options, callIndex) => {
+    if (callIndex === 0) {
+      return {
+        content: [
+          {
+            type: 'tool-call',
+            toolCallId: 'find-records-1',
+            toolName: 'find_records',
+            input: JSON.stringify(findRecordsInput),
+          },
+        ],
+        finishReason: { unified: 'tool-calls', raw: undefined },
+        usage: USAGE,
+      };
+    }
+
+    toolResults.push(
+      ...options.prompt.flatMap((message) =>
+        message.role === 'tool' ? message.content : [],
+      ),
+    );
+
+    return {
+      content: [{ type: 'text', text: 'Done' }],
+      finishReason: { unified: 'stop', raw: undefined },
+      usage: USAGE,
+    };
+  });
+
+  jest
+    .spyOn(
+      getAppProviderByClassName<AiModelRegistryService>(
+        'AiModelRegistryService',
+      ),
+      'resolveModelForAgent',
+    )
+    .mockReturnValue({
+      modelId: TEST_AI_MODEL_ID,
+      sdkPackage: '@ai-sdk/openai',
+      model,
+    });
+
+  return toolResults;
+};
+
+const sendChatMessageAndWaitForReply = async (threadId: string) => {
+  jest
+    .spyOn(
+      getAppProviderByClassName<AiModelRegistryService>(
+        'AiModelRegistryService',
+      ),
+      'getAvailableModels',
+    )
+    .mockReturnValue([{ modelId: TEST_AI_MODEL_ID }] as never);
+
+  const response = await makeMetadataApiRequest({
+    query: gql`
+      mutation SendChatMessage(
+        $threadId: UUID!
+        $text: String!
+        $messageId: UUID!
+      ) {
+        sendChatMessage(
+          threadId: $threadId
+          text: $text
+          messageId: $messageId
+        ) {
+          queued
+        }
+      }
+    `,
+    variables: { threadId, text: 'Hello', messageId: randomUUID() },
+  });
+
+  expect(response.body.errors).toBeUndefined();
+
+  await expectEventually(async () => {
+    const [assistantMessage] = await global.testDataSource.query(
+      `SELECT id FROM "${schema}"."inboxMessage" WHERE "threadId" = $1 AND role = 'assistant'`,
+      [threadId],
+    );
+
+    expect(assistantMessage).toBeDefined();
+  });
+};
+
 const recordSystemPrompt = (name: string, systemPrompt: string) => {
   if (process.env.AGENT_TURN_CONTEXT_PROMPT_DIR) {
     writeFileSync(
@@ -175,6 +264,24 @@ describe('what an agent turn offers the model (integration)', () => {
       `Your display name in this workspace is ${JSON.stringify(assistantDisplayName)}.`,
     );
     recordSystemPrompt('chat', calls[0].systemPrompt);
+
+    await destroyAgentChatThread({ threadId });
+  });
+
+  it('lets a chat turn read records with a generic record tool and a relation filter', async () => {
+    const toolResults = mockRecordReadingModel({
+      objectName: 'person',
+      select: ['id'],
+      filter: { company: { name: { ilike: '%' } } },
+      limit: 1,
+    });
+    const threadId = randomUUID();
+
+    await sendChatMessageAndWaitForReply(threadId);
+
+    expect(toolResults).toHaveLength(1);
+    expect(JSON.stringify(toolResults[0])).toContain('"success":true');
+    expect(JSON.stringify(toolResults[0])).toContain('recordReferences');
 
     await destroyAgentChatThread({ threadId });
   });

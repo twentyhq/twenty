@@ -6,6 +6,7 @@ import { FeatureFlagKey } from 'twenty-shared/types';
 import { getWorkspaceAuthContext } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { ToolRegistryService } from 'src/engine/core-modules/tool-provider/services/tool-registry.service';
+import { GENERIC_RECORD_TOOL_NAMES } from 'src/engine/core-modules/tool-provider/tools/generic-record-tools.tool';
 import { AgentActorContextService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-actor-context.service';
 import { AI_CHAT_EXCLUDED_TOOL_NAMES } from 'src/engine/metadata-modules/ai/ai-chat/constants/ai-chat-excluded-tool-names.const';
 import { AI_CHAT_TOOL_NAMES_TO_PRELOAD } from 'src/engine/metadata-modules/ai/ai-chat/constants/ai-chat-tool-names-to-preload.const';
@@ -78,9 +79,12 @@ export class SystemPromptBuilderService {
         : undefined,
       toolCatalog,
       skillCatalog,
-      preloadedTools: AI_CHAT_TOOL_NAMES_TO_PRELOAD.filter((toolName) =>
-        toolCatalog.some(({ name }) => name === toolName),
-      ),
+      preloadedTools: [
+        ...GENERIC_RECORD_TOOL_NAMES,
+        ...AI_CHAT_TOOL_NAMES_TO_PRELOAD.filter((toolName) =>
+          toolCatalog.some(({ name }) => name === toolName),
+        ),
+      ],
       workspaceInstructions,
       workspaceSchema,
       userContext,

@@ -35,7 +35,7 @@ describe('WORKSPACE_SETUP_SYSTEM_PROMPT', () => {
     expect(prompt).toContain(
       'Never call a specialized tool without loading its matching skill first',
     );
-    expect(prompt).toContain('still need learn_tools before execute_tool');
+    expect(prompt).toContain('the record tools are always loaded');
     expect(prompt).toContain('Skills are documentation');
   });
 
@@ -44,7 +44,7 @@ describe('WORKSPACE_SETUP_SYSTEM_PROMPT', () => {
     expect(prompt).toContain(
       'http_request is only for external third-party APIs',
     );
-    expect(prompt).toContain('upsert_many_*');
+    expect(prompt).toContain('upsert_records');
     expect(prompt).toContain('every record returned consumes context');
     expect(prompt).toContain('instead of looping single-item calls');
     expect(prompt).toContain('try again rather than giving up');

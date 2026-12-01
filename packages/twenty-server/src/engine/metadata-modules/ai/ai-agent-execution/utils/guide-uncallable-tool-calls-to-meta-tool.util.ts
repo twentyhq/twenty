@@ -7,14 +7,47 @@ import {
 } from 'ai';
 
 import {
+  DATABASE_CRUD_OPERATIONS,
+  GENERIC_RECORD_TOOL_OPERATION_BY_NAME,
+} from 'twenty-shared/ai';
+
+import {
   EXECUTE_TOOL_TOOL_NAME,
   LEARN_TOOLS_TOOL_NAME,
 } from 'src/engine/core-modules/tool-provider/tools';
 
-const buildMetaToolGuidance = (toolName: string): string =>
-  ` "${toolName}" is not directly callable. Discover its input schema with ` +
-  `${LEARN_TOOLS_TOOL_NAME}({ toolNames: ["${toolName}"] }), then run it through ` +
-  `${EXECUTE_TOOL_TOOL_NAME}({ toolName: "${toolName}", arguments: { ... } }).`;
+const GENERIC_RECORD_TOOL_NAMES = Object.keys(
+  GENERIC_RECORD_TOOL_OPERATION_BY_NAME,
+);
+
+const isPerObjectRecordToolName = (toolName: string): boolean =>
+  DATABASE_CRUD_OPERATIONS.some((operation) =>
+    toolName.startsWith(`${operation}_`),
+  );
+
+const buildMetaToolGuidance = (
+  toolName: string,
+  directlyCallableToolNames: Set<string>,
+): string => {
+  // where the generic record tools are offered, per-object record tools are not reachable
+  if (
+    isPerObjectRecordToolName(toolName) &&
+    GENERIC_RECORD_TOOL_NAMES.every((name) =>
+      directlyCallableToolNames.has(name),
+    )
+  ) {
+    return (
+      ` "${toolName}" is not a tool here. Record tools take the object as an argument: ` +
+      `call ${GENERIC_RECORD_TOOL_NAMES.join(', ')} directly with objectName.`
+    );
+  }
+
+  return (
+    ` "${toolName}" is not directly callable. Discover its input schema with ` +
+    `${LEARN_TOOLS_TOOL_NAME}({ toolNames: ["${toolName}"] }), then run it through ` +
+    `${EXECUTE_TOOL_TOOL_NAME}({ toolName: "${toolName}", arguments: { ... } }).`
+  );
+};
 
 export const guideUncallableToolCallsToMetaTool = <
   TPart extends UIMessagePart<UIDataTypes, UITools>,
@@ -35,6 +68,6 @@ export const guideUncallableToolCallsToMetaTool = <
 
     return {
       ...part,
-      errorText: `${part.errorText ?? ''}${buildMetaToolGuidance(toolName)}`,
+      errorText: `${part.errorText ?? ''}${buildMetaToolGuidance(toolName, directlyCallableToolNames)}`,
     };
   });

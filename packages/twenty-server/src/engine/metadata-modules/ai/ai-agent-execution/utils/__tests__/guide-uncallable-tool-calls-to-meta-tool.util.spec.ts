@@ -34,6 +34,33 @@ describe('guideUncallableToolCallsToMetaTool', () => {
     );
   });
 
+  it('points per-object record tools to the generic record tools where those are offered', () => {
+    const [part] = guideUncallableToolCallsToMetaTool(
+      [
+        buildToolPart({
+          type: 'tool-find_many_people',
+          errorText: "Model tried to call unavailable tool 'find_many_people'.",
+        }),
+      ],
+      new Set([
+        ...DIRECTLY_CALLABLE,
+        'find_records',
+        'group_records',
+        'create_records',
+        'update_record',
+        'update_records',
+        'upsert_records',
+        'delete_records',
+        'merge_records',
+      ]),
+    );
+
+    expect(errorTextOf(part)).toContain(
+      'Record tools take the object as an argument',
+    );
+    expect(errorTextOf(part)).not.toContain('learn_tools');
+  });
+
   it('reads the tool name from a dynamic-tool part', () => {
     const [part] = guideUncallableToolCallsToMetaTool(
       [

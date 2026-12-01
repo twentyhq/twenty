@@ -1,6 +1,7 @@
 import {
   DEFAULT_AI_CHAT_ASSISTANT_PROFILE,
   PREVIEW_FRONT_COMPONENT_TOOL_NAME,
+  ToolCategory,
 } from 'twenty-shared/ai';
 import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
@@ -87,7 +88,13 @@ export const buildSystemPromptSections = ({
     },
     {
       title: 'Tool Catalog',
-      content: buildToolCatalogSection(toolCatalog, preloadedTools),
+      // records go through the always-loaded generic record tools, not per-object tools
+      content: buildToolCatalogSection(
+        toolCatalog.filter(
+          (tool) => tool.category !== ToolCategory.DATABASE_CRUD,
+        ),
+        preloadedTools,
+      ),
     },
     toolCatalog.some(
       (tool) => tool.name === PREVIEW_FRONT_COMPONENT_TOOL_NAME,
