@@ -145,7 +145,7 @@ export class LambdaDriver implements LogicFunctionDriver {
     flatApplication,
     env,
   }: LogicFunctionWarmUpParams): Promise<void> {
-    await this.prepareExecutor({ flatLogicFunction, flatApplication });
+    await this.ensureLambdaReady({ flatLogicFunction, flatApplication });
 
     // No handlerName: an executor deployed before warm-up support then throws instead of running the handler.
     const warmUpPayload: LambdaDriverWarmUpPayload = {
@@ -198,7 +198,7 @@ export class LambdaDriver implements LogicFunctionDriver {
     try {
       const buildStart = Date.now();
 
-      await this.prepareExecutor({ flatLogicFunction, flatApplication });
+      await this.ensureLambdaReady({ flatLogicFunction, flatApplication });
       buildExecutorMs = Date.now() - buildStart;
 
       currentPhase = LambdaExecutionPhase.FETCH_CODE;
@@ -346,7 +346,7 @@ export class LambdaDriver implements LogicFunctionDriver {
     }
   }
 
-  private async prepareExecutor({
+  private async ensureLambdaReady({
     flatLogicFunction,
     flatApplication,
   }: Pick<LogicFunctionWarmUpParams, 'flatLogicFunction' | 'flatApplication'>) {
