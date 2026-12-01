@@ -29,6 +29,7 @@ import { useIsLayoutCustomizationDirty } from '@/layout-customization/hooks/useI
 import { useSaveLayoutCustomization } from '@/layout-customization/hooks/useSaveLayoutCustomization';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { type LayoutCustomizationBarEdge } from '@/layout-customization/types/LayoutCustomizationBarEdge';
+import { getLayoutCustomizationBarFillets } from '@/layout-customization/utils/getLayoutCustomizationBarFillets';
 import { getLayoutCustomizationBarSnappedOffset } from '@/layout-customization/utils/getLayoutCustomizationBarSnappedOffset';
 import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
 import { currentPageLayoutIdState } from '@/page-layout/states/currentPageLayoutIdState';
@@ -47,8 +48,6 @@ const StyledGooDefinitions = styled.svg`
 `;
 
 const StyledShapeLayer = styled(motion.div)`
-  --t-corner-shape: round;
-
   inset: 0;
   pointer-events: none;
   position: absolute;
@@ -114,36 +113,36 @@ const StyledContentLayer = styled(StyledAnchor)`
 `;
 
 const StyledShape = styled(motion.div)`
-  --layout-customization-bar-radius: calc(${themeCssVariables.spacing[9]} / 2);
-
   background: ${themeCssVariables.color.blue};
-  border-radius: var(--layout-customization-bar-radius);
+  border-radius: calc(
+    ${themeCssVariables.border.radius.md} + ${themeCssVariables.spacing['1.5']}
+  );
   flex-shrink: 0;
   position: relative;
 
-  &[data-docked-edge='top'] {
+  &[data-docked-top] {
     border-top-left-radius: 0;
     border-top-right-radius: 0;
   }
 
-  &[data-docked-edge='bottom'] {
+  &[data-docked-bottom] {
     border-bottom-left-radius: 0;
     border-bottom-right-radius: 0;
   }
 
-  &[data-docked-edge='left'] {
+  &[data-docked-left] {
     border-bottom-left-radius: 0;
     border-top-left-radius: 0;
   }
 
-  &[data-docked-edge='right'] {
+  &[data-docked-right] {
     border-bottom-right-radius: 0;
     border-top-right-radius: 0;
   }
 `;
 
 const StyledFillet = styled.div`
-  --layout-customization-fillet: ${themeCssVariables.spacing[1]};
+  --layout-customization-fillet: ${themeCssVariables.spacing['1.5']};
 
   background: radial-gradient(
     circle at var(--layout-customization-fillet-center),
@@ -226,9 +225,6 @@ const StyledFillet = styled.div`
 `;
 
 const StyledIsland = styled(motion.div)`
-  --t-corner-shape: round;
-  --tw-button-radius: ${themeCssVariables.border.radius.pill};
-
   align-items: center;
   box-sizing: border-box;
   color: ${themeCssVariables.font.color.onAccent};
@@ -321,8 +317,9 @@ const LayoutCustomizationBarContent = ({
   const contentLayerRef = useRef<HTMLDivElement>(null);
   const islandRef = useRef<HTMLDivElement>(null);
   const [islandSize, setIslandSize] = useState({ width: 0, height: 0 });
-  const [dockedEdge, setDockedEdge] =
-    useState<LayoutCustomizationBarEdge | null>('top');
+  const [dockedEdges, setDockedEdges] = useState<LayoutCustomizationBarEdge[]>([
+    'top',
+  ]);
   const [isMoving, setIsMoving] = useState(false);
 
   const currentPageLayoutId = useAtomStateValue(currentPageLayoutIdState);
@@ -352,23 +349,23 @@ const LayoutCustomizationBarContent = ({
 
   const moveIslandTo = (
     offset: { x: number; y: number },
-    edge: LayoutCustomizationBarEdge | null,
+    edges: LayoutCustomizationBarEdge[],
   ) => {
     setIsMoving(true);
-    setDockedEdge(null);
+    setDockedEdges([]);
 
     Promise.all([
       animate(islandX, offset.x, transition),
       animate(islandY, offset.y, transition),
     ]).then(() => {
-      setDockedEdge(edge);
+      setDockedEdges(edges);
       setIsMoving(false);
     });
   };
 
   const handleDragStart = () => {
     setIsMoving(true);
-    setDockedEdge(null);
+    setDockedEdges([]);
   };
 
   const handleIslandResize = useCallback(() => {
@@ -382,7 +379,7 @@ const LayoutCustomizationBarContent = ({
   }, []);
 
   const handleDragEnd = () => {
-    const { x, y, edge } = getLayoutCustomizationBarSnappedOffset({
+    const { x, y, edges } = getLayoutCustomizationBarSnappedOffset({
       offset: { x: islandX.get(), y: islandY.get() },
       barSize: islandSize,
       viewportSize,
@@ -390,7 +387,7 @@ const LayoutCustomizationBarContent = ({
       snapDistance: LAYOUT_CUSTOMIZATION_BAR_EDGE_SNAP_DISTANCE,
     });
 
-    moveIslandTo({ x, y }, edge);
+    moveIslandTo({ x, y }, edges);
   };
 
   const handleDragHandlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
@@ -434,7 +431,10 @@ const LayoutCustomizationBarContent = ({
         <StyledEdge data-edge="right" />
         <StyledAnchor>
           <StyledShape
-            data-docked-edge={dockedEdge ?? undefined}
+            data-docked-top={dockedEdges.includes('top') || undefined}
+            data-docked-bottom={dockedEdges.includes('bottom') || undefined}
+            data-docked-left={dockedEdges.includes('left') || undefined}
+            data-docked-right={dockedEdges.includes('right') || undefined}
             style={{
               x: islandX,
               y: islandY,
@@ -442,12 +442,13 @@ const LayoutCustomizationBarContent = ({
               height: islandSize.height,
             }}
           >
-            {isDefined(dockedEdge) && (
-              <>
-                <StyledFillet data-docked-edge={dockedEdge} data-side="start" />
-                <StyledFillet data-docked-edge={dockedEdge} data-side="end" />
-              </>
-            )}
+            {getLayoutCustomizationBarFillets(dockedEdges).map((fillet) => (
+              <StyledFillet
+                key={`${fillet.edge}-${fillet.side}`}
+                data-docked-edge={fillet.edge}
+                data-side={fillet.side}
+              />
+            ))}
           </StyledShape>
         </StyledAnchor>
       </StyledShapeLayer>
@@ -477,7 +478,7 @@ const LayoutCustomizationBarContent = ({
             <StyledDragHandle
               aria-label={t`Move layout customization bar`}
               onPointerDown={handleDragHandlePointerDown}
-              onDoubleClick={() => moveIslandTo({ x: 0, y: 0 }, 'top')}
+              onDoubleClick={() => moveIslandTo({ x: 0, y: 0 }, ['top'])}
             >
               <IconGripVertical size={theme.icon.size.md} />
             </StyledDragHandle>

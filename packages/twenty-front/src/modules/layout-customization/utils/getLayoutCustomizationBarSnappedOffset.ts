@@ -17,46 +17,42 @@ export const getLayoutCustomizationBarSnappedOffset = ({
 }: GetLayoutCustomizationBarSnappedOffsetArgs): {
   x: number;
   y: number;
-  edge: LayoutCustomizationBarEdge | null;
+  edges: LayoutCustomizationBarEdge[];
 } => {
   const homeLeft = (viewportSize.width - barSize.width) / 2;
 
   const left = homeLeft + offset.x;
   const top = gutter + offset.y;
 
-  const distances: Record<LayoutCustomizationBarEdge, number> = {
-    left: left - gutter,
-    right: viewportSize.width - gutter - (left + barSize.width),
-    top: top - gutter,
-    bottom: viewportSize.height - gutter - (top + barSize.height),
-  };
+  const distanceToLeft = left - gutter;
+  const distanceToRight = viewportSize.width - gutter - (left + barSize.width);
+  const distanceToTop = top - gutter;
+  const distanceToBottom =
+    viewportSize.height - gutter - (top + barSize.height);
 
-  const closestEdge = (
-    Object.keys(distances) as LayoutCustomizationBarEdge[]
-  ).reduce((closest, edge) =>
-    distances[edge] < distances[closest] ? edge : closest,
-  );
+  const edges: LayoutCustomizationBarEdge[] = [];
+  let x = offset.x;
+  let y = offset.y;
 
-  if (distances[closestEdge] >= snapDistance) {
-    return { x: offset.x, y: offset.y, edge: null };
+  if (Math.min(distanceToTop, distanceToBottom) < snapDistance) {
+    if (distanceToTop <= distanceToBottom) {
+      y = 0;
+      edges.push('top');
+    } else {
+      y = viewportSize.height - gutter * 2 - barSize.height;
+      edges.push('bottom');
+    }
   }
 
-  switch (closestEdge) {
-    case 'top':
-      return { x: offset.x, y: 0, edge: 'top' };
-    case 'bottom':
-      return {
-        x: offset.x,
-        y: viewportSize.height - gutter * 2 - barSize.height,
-        edge: 'bottom',
-      };
-    case 'left':
-      return { x: gutter - homeLeft, y: offset.y, edge: 'left' };
-    case 'right':
-      return {
-        x: viewportSize.width - gutter - barSize.width - homeLeft,
-        y: offset.y,
-        edge: 'right',
-      };
+  if (Math.min(distanceToLeft, distanceToRight) < snapDistance) {
+    if (distanceToLeft <= distanceToRight) {
+      x = gutter - homeLeft;
+      edges.push('left');
+    } else {
+      x = viewportSize.width - gutter - barSize.width - homeLeft;
+      edges.push('right');
+    }
   }
+
+  return { x, y, edges };
 };
