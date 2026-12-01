@@ -384,6 +384,12 @@ msgstr "{0, plural, one {θέση} other {θέσεις}}"
 msgid "{0, plural, one {Send invite} other {Send # invites}}"
 msgstr "{0, plural, one {Αποστολή πρόσκλησης} other {Αποστολή # προσκλήσεων}}"
 
+#. js-lingui-id: ZibzHZ
+#. placeholder {0}: records.length
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
+msgid "{0, plural, one {Started when # record changed} other {Started when # records changed}}"
+msgstr ""
+
 #. js-lingui-id: xpxT5R
 #. placeholder {0}: tools.length
 #: src/modules/settings/mcp-servers/hooks/useSyncMcpServerTools.ts
@@ -11821,6 +11827,11 @@ msgstr "Επεξεργασία εργαλείων"
 msgid "Edit translations"
 msgstr "Επεξεργασία μεταφράσεων"
 
+#. js-lingui-id: kpOb8q
+#: src/modules/side-panel/pages/ai-chat-prompt-details/components/SidePanelAiChatPromptDetailsEditTriggerFooter.tsx
+msgid "Edit trigger"
+msgstr ""
+
 #. js-lingui-id: 8TA4hU
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
 msgid "Edit variable"
@@ -12140,7 +12151,7 @@ msgstr "Εργαζόμενοι"
 #: src/modules/activities/timeline-activities/rows/main-object/components/EventRelationFieldDiffValues.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatRecordApprovalReview.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow.tsx
-#: src/modules/log-console/components/LogConsoleRecordChangeDetail.tsx
+#: src/modules/log-console/components/LogConsoleRecordChangeFieldValue.tsx
 #: src/modules/object-record/record-board/record-board-column/utils/getAggregateOperationShortLabel.ts
 #: src/modules/object-record/record-inline-cell/components/RecordInlineCellDisplayMode.tsx
 #: src/modules/validation-rules/components/SettingsValidationRulePreview.tsx
@@ -16923,6 +16934,7 @@ msgstr "Οδηγία για το AI"
 
 #. js-lingui-id: NxHkkp
 #: src/modules/object-core/agents/components/CoreAgentSettingsContent.tsx
+#: src/modules/side-panel/pages/ai-chat-prompt-details/components/SidePanelAiChatPromptDetailsPageContent.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentGenerateStepPromptTab.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowEditActionFormBuilder.tsx
 #: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
@@ -24501,6 +24513,8 @@ msgid "Profile Picture"
 msgstr ""
 
 #. js-lingui-id: W9uQXX
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptNotice.tsx
+#: src/modules/side-panel/pages/ai-chat-prompt-details/components/SidePanelAiChatPromptDetailsPageContent.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPromptField.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowEditActionAiAgent.tsx
 msgid "Prompt"
@@ -28673,6 +28687,7 @@ msgid "Show API values"
 msgstr "Εμφάνιση τιμών API"
 
 #. js-lingui-id: BowKyI
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptNotice.tsx
 #: src/modules/ai-chat/thinking-steps/components/ThinkingToolStepRow.tsx
 msgid "Show details"
 msgstr "Εμφάνιση λεπτομερειών"
@@ -29477,10 +29492,55 @@ msgstr "Ξεκινήστε τη Συνδρομή Σας"
 msgid "Started"
 msgstr "Ξεκίνησε"
 
+#. js-lingui-id: NdUAxF
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
+msgid "Started automatically"
+msgstr ""
+
+#. js-lingui-id: BWWnfa
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
+msgid "Started on schedule"
+msgstr ""
+
 #. js-lingui-id: hTX65V
 #: src/modules/settings/emailing-domains/components/SettingsEmailingDomainVerifyButton.tsx
 msgid "Started verification process"
 msgstr "Ξεκίνησε η διαδικασία επαλήθευσης"
+
+#. js-lingui-id: Bk0CUE
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
+msgid "Started when {recordChip} changed"
+msgstr ""
+
+#. js-lingui-id: 1fDKLQ
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
+msgid "Started when {recordChip} was created"
+msgstr ""
+
+#. js-lingui-id: uz8DnA
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
+msgid "Started when {recordChip} was created or updated"
+msgstr ""
+
+#. js-lingui-id: A1SBb1
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
+msgid "Started when {recordChip} was deleted"
+msgstr ""
+
+#. js-lingui-id: vKg/B/
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
+msgid "Started when {recordChip} was permanently deleted"
+msgstr ""
+
+#. js-lingui-id: Zp5yru
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
+msgid "Started when {recordChip} was restored"
+msgstr ""
+
+#. js-lingui-id: xmVPwF
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
+msgid "Started when {recordChip} was updated"
+msgstr ""
 
 #. js-lingui-id: rCIXU9
 #: src/modules/settings/billing/components/internal/SettingsBillingSubscriptionInfoCard.tsx
@@ -32228,6 +32288,7 @@ msgid "Trialing"
 msgstr "Δοκιμαστική περίοδος"
 
 #. js-lingui-id: H2Sfhg
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptNotice.tsx
 #: src/modules/getting-started/components/GettingStartedWorkflowPreview.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunSource.tsx
 #: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
