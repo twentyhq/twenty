@@ -1,7 +1,10 @@
 import { parse } from 'path';
 
 import { isNonEmptyString } from '@sniptt/guards';
-import { type LogicFunctionManifest } from 'twenty-shared/application';
+import {
+  isAppEventTriggerManifestSettings,
+  type LogicFunctionManifest,
+} from 'twenty-shared/application';
 import { LOGIC_FUNCTION_MAX_RETRY_LIMIT } from 'twenty-shared/logic-function';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -53,6 +56,37 @@ const resolveExecutionMode = ({
   return LogicFunctionExecutionMode.LIVE;
 };
 
+const toStoredEventTriggerSettings = (
+  eventTriggerSettings:
+    | LogicFunctionManifest['eventTriggerSettings']
+    | LogicFunctionManifest['databaseEventTriggerSettings'],
+): Pick<
+  UniversalFlatLogicFunction,
+  'databaseEventTriggerSettings' | 'appEventTriggerSettings'
+> => {
+  if (!isDefined(eventTriggerSettings)) {
+    return {
+      databaseEventTriggerSettings: null,
+      appEventTriggerSettings: null,
+    };
+  }
+
+  if (isAppEventTriggerManifestSettings(eventTriggerSettings)) {
+    return {
+      databaseEventTriggerSettings: null,
+      appEventTriggerSettings: {
+        eventUniversalIdentifier: eventTriggerSettings.eventUniversalIdentifier,
+      },
+    };
+  }
+
+  return {
+    databaseEventTriggerSettings:
+      toStoredDatabaseEventTriggerSettingsOrThrow(eventTriggerSettings),
+    appEventTriggerSettings: null,
+  };
+};
+
 export const fromLogicFunctionManifestToUniversalFlatLogicFunction = ({
   logicFunctionManifest,
   applicationUniversalIdentifier,
@@ -100,9 +134,7 @@ export const fromLogicFunctionManifestToUniversalFlatLogicFunction = ({
     handlerName: logicFunctionManifest.handlerName,
     checksum: logicFunctionManifest.builtHandlerChecksum,
     cronTriggerSettings: logicFunctionManifest.cronTriggerSettings ?? null,
-    databaseEventTriggerSettings: isDefined(eventTriggerSettings)
-      ? toStoredDatabaseEventTriggerSettingsOrThrow(eventTriggerSettings)
-      : null,
+    ...toStoredEventTriggerSettings(eventTriggerSettings),
     httpRouteTriggerSettings:
       logicFunctionManifest.httpRouteTriggerSettings ?? null,
     serverRouteTriggerSettings:
