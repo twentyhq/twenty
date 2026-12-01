@@ -5,6 +5,7 @@ import { getRecordFieldLookupTarget } from '@/object-record/record-column-lookup
 import { isLookupTargetFieldReadable } from '@/object-record/record-column-lookup/utils/isLookupTargetFieldReadable';
 import { type RecordField } from '@/object-record/record-field/types/RecordField';
 import { isCanonicalRecordField } from '@/object-record/record-field/utils/isCanonicalRecordField';
+import { ViewType } from '@/views/types/ViewType';
 import { COMPOSITE_FIELD_SUB_FIELD_LABELS } from 'twenty-shared/constants';
 import { FieldMetadataType, RelationType } from 'twenty-shared/types';
 import {
@@ -82,6 +83,8 @@ export const getRecordIndexExportSelections = ({
   objectMetadataItem,
   objectMetadataItems,
   isLookupColumnsEnabled,
+  viewType = ViewType.TABLE,
+  groupByFieldMetadataItemId,
 }: {
   recordFields: Pick<
     RecordField,
@@ -90,8 +93,16 @@ export const getRecordIndexExportSelections = ({
   objectMetadataItem: Pick<EnrichedObjectMetadataItem, 'fields'>;
   objectMetadataItems: EnrichedObjectMetadataItem[];
   isLookupColumnsEnabled: boolean;
+  viewType?: ViewType;
+  groupByFieldMetadataItemId?: string;
 }): RecordExportSelection[] =>
-  recordFields
+  [
+    ...recordFields,
+    // A board groups by a field it may hide, which the export still needs
+    ...(viewType === ViewType.KANBAN && isDefined(groupByFieldMetadataItemId)
+      ? [{ fieldMetadataItemId: groupByFieldMetadataItemId }]
+      : []),
+  ]
     .flatMap((recordField): RecordExportSelection[] => {
       const fieldMetadataItem = objectMetadataItem.fields.find(
         findById(recordField.fieldMetadataItemId),

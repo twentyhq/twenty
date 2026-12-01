@@ -87,7 +87,7 @@ const exportHandler = (finish: 'completed' | 'interrupted' | 'wait') =>
       encoder.encode(
         `event: next\ndata: ${JSON.stringify({
           data: {
-            exportRecordsFromQuery: {
+            exportQueryResults: {
               id: 'export',
               filename: 'person.csv',
               progress,

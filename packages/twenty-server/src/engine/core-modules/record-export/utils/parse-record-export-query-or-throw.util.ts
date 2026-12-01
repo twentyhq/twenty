@@ -36,6 +36,14 @@ const parseDocumentOrThrow = (query: string): DocumentNode => {
   }
 };
 
+const findOperationOrThrow = (document: DocumentNode) => {
+  try {
+    return findOperationDefinition(document, undefined);
+  } catch {
+    return throwInvalidExportQuery();
+  }
+};
+
 // Pagination arguments are ignored: an export always reads every matching record
 export const parseRecordExportQueryOrThrow = ({
   query,
@@ -54,13 +62,7 @@ export const parseRecordExportQueryOrThrow = ({
   fieldSelections: GraphqlFieldSelection[];
 } => {
   const document = parseDocumentOrThrow(query);
-  let operation: ReturnType<typeof findOperationDefinition>;
-
-  try {
-    operation = findOperationDefinition(document, undefined);
-  } catch {
-    return throwInvalidExportQuery();
-  }
+  const operation = findOperationOrThrow(document);
 
   const topLevelFields = graphQLExtractTopLevelFields(document, undefined);
   const [field] = topLevelFields;

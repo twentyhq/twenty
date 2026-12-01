@@ -3,6 +3,7 @@ import { doNotTranslate } from '@/i18n/do-not-translate';
 import { FieldMetadataType } from '@/types/FieldMetadataType';
 import { type RecordExportColumn } from '@/types/RecordExportColumn';
 import { RelationType } from '@/types/RelationType';
+import { computeRecordExportJoinColumnLabel } from '@/utils/csv/computeRecordExportJoinColumnLabel';
 import { computeRelationGqlFieldJoinColumnName } from '@/utils/fieldMetadata/compute-relation-gql-field-join-column-name';
 import { isDefined } from '@/utils/validation/isDefined';
 
@@ -17,7 +18,7 @@ export const buildRecordExportColumns = (
     type: FieldMetadataType;
     relationType?: RelationType;
     subFieldLabels?: Record<string, string>;
-    // Narrows a composite field to these sub-fields, kept in their display order
+    // Narrows a composite field to these sub-fields; columns keep the composite's own order
     subFieldNames?: string[];
     relationFieldName?: string;
   }[],
@@ -47,7 +48,9 @@ export const buildRecordExportColumns = (
         return [
           {
             fieldName: computeRelationGqlFieldJoinColumnName(field),
-            label: `${field.label} ${doNotTranslate('Id')}`,
+            label: computeRecordExportJoinColumnLabel({
+              relationFieldLabel: field.label,
+            }),
             type: FieldMetadataType.UUID,
             ...relationPath,
           },

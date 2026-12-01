@@ -1,5 +1,6 @@
 import { getRecordIndexExportSelections } from '@/object-record/record-index/export/utils/getRecordIndexExportSelections';
-import { buildRecordExportQuery } from 'twenty-shared/utils';
+import { ViewType } from '@/views/types/ViewType';
+import { buildRecordExportQuery, isDefined } from 'twenty-shared/utils';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 import { getTestEnrichedObjectMetadataItemsMock } from '~/testing/utils/getTestEnrichedObjectMetadataItemsMock';
 
@@ -7,24 +8,43 @@ describe('getRecordIndexExportSelections', () => {
   const objectMetadataItems = getTestEnrichedObjectMetadataItemsMock();
   const person = getMockObjectMetadataItemOrThrow('person');
   const company = getMockObjectMetadataItemOrThrow('company');
-  const findField = (
-    objectMetadataItem: Pick<typeof person, 'fields'>,
-    fieldName: string,
-  ) => {
+  const findFieldOrThrow = ({
+    objectMetadataItem,
+    fieldName,
+  }: {
+    objectMetadataItem: Pick<typeof person, 'fields'>;
+    fieldName: string;
+  }) => {
     const field = objectMetadataItem.fields.find(
       ({ name }) => name === fieldName,
     );
 
-    if (field === undefined) {
+    if (!isDefined(field)) {
       throw new Error(`Field ${fieldName} not found`);
     }
 
     return field;
   };
-  const city = findField(person, 'city');
-  const personCompany = findField(person, 'company');
-  const companyName = findField(company, 'name');
-  const companyEmployees = findField(company, 'employees');
+  const city = findFieldOrThrow({
+    objectMetadataItem: person,
+    fieldName: 'city',
+  });
+  const jobTitle = findFieldOrThrow({
+    objectMetadataItem: person,
+    fieldName: 'jobTitle',
+  });
+  const personCompany = findFieldOrThrow({
+    objectMetadataItem: person,
+    fieldName: 'company',
+  });
+  const companyName = findFieldOrThrow({
+    objectMetadataItem: company,
+    fieldName: 'name',
+  });
+  const companyEmployees = findFieldOrThrow({
+    objectMetadataItem: company,
+    fieldName: 'employees',
+  });
 
   const exportQuery = (isLookupColumnsEnabled: boolean) =>
     buildRecordExportQuery({
@@ -64,5 +84,24 @@ describe('getRecordIndexExportSelections', () => {
 
   it('leaves out lookup columns while they are disabled', () => {
     expect(exportQuery(false)).toContain('{ node { id city companyId } }');
+  });
+
+  it('adds the group-by field of a board, which the board may hide', () => {
+    const exportSelections = (viewType: ViewType) =>
+      getRecordIndexExportSelections({
+        recordFields: [{ fieldMetadataItemId: city.id }],
+        objectMetadataItem: person,
+        objectMetadataItems,
+        isLookupColumnsEnabled: true,
+        viewType,
+        groupByFieldMetadataItemId: jobTitle.id,
+      }).map(({ fieldName }) => fieldName);
+
+    expect(exportSelections(ViewType.KANBAN)).toEqual([
+      'id',
+      'city',
+      'jobTitle',
+    ]);
+    expect(exportSelections(ViewType.TABLE)).toEqual(['id', 'city']);
   });
 });

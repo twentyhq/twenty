@@ -45,6 +45,8 @@ export type {
 } from './csv/buildRecordExportFieldsFromSelection';
 export { buildRecordExportFieldsFromSelection } from './csv/buildRecordExportFieldsFromSelection';
 export { buildRecordExportQuery } from './csv/buildRecordExportQuery';
+export { computeRecordExportJoinColumnLabel } from './csv/computeRecordExportJoinColumnLabel';
+export { computeRecordExportRelationLabel } from './csv/computeRecordExportRelationLabel';
 export { expandRecordExportMorphFields } from './csv/expandRecordExportMorphFields';
 export { formatRecordExportHeader } from './csv/formatRecordExportHeader';
 export { formatRecordExportRow } from './csv/formatRecordExportRow';

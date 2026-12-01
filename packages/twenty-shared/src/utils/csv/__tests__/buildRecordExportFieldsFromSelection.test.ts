@@ -6,10 +6,13 @@ import {
   type RecordExportSelection,
 } from '@/utils/csv/buildRecordExportFieldsFromSelection';
 
-const selection = (
-  fieldName: string,
-  selections: RecordExportSelection[] = [],
-): RecordExportSelection => ({ fieldName, selections });
+const selection = ({
+  fieldName,
+  selections = [],
+}: {
+  fieldName: string;
+  selections?: RecordExportSelection[];
+}): RecordExportSelection => ({ fieldName, selections });
 
 const companyFields: Record<string, RecordExportSelectedField> = {
   name: {
@@ -46,7 +49,7 @@ const personFields: Record<string, RecordExportSelectedField> = {
     label: 'City',
     type: FieldMetadataType.TEXT,
   },
-  companyId: { kind: 'joinColumn', label: 'Company Id' },
+  companyId: { kind: 'joinColumn', relationFieldLabel: 'Company' },
   company: {
     kind: 'manyToOneRelation',
     name: 'company',
@@ -68,16 +71,25 @@ describe('buildRecordExportFieldsFromSelection', () => {
   it('turns the selected fields into columns in selection order', () => {
     expect(
       buildColumns([
-        selection('__typename'),
-        selection('id'),
-        selection('city'),
-        selection('company', [
-          selection('__typename'),
-          selection('address', [selection('addressCity')]),
-          selection('name'),
-        ]),
-        selection('name', [selection('lastName')]),
-        selection('companyId'),
+        selection({ fieldName: '__typename' }),
+        selection({ fieldName: 'id' }),
+        selection({ fieldName: 'city' }),
+        selection({
+          fieldName: 'company',
+          selections: [
+            selection({ fieldName: '__typename' }),
+            selection({
+              fieldName: 'address',
+              selections: [selection({ fieldName: 'addressCity' })],
+            }),
+            selection({ fieldName: 'name' }),
+          ],
+        }),
+        selection({
+          fieldName: 'name',
+          selections: [selection({ fieldName: 'lastName' })],
+        }),
+        selection({ fieldName: 'companyId' }),
       ]),
     ).toEqual([
       { fieldName: 'id', label: 'Id', type: FieldMetadataType.UUID },
@@ -110,20 +122,38 @@ describe('buildRecordExportFieldsFromSelection', () => {
   });
 
   it('exports every sub-field of a composite field selected without any', () => {
-    expect(buildColumns([selection('name')]).slice(1)).toEqual([
+    expect(buildColumns([selection({ fieldName: 'name' })]).slice(1)).toEqual([
       expect.objectContaining({ subFieldName: 'firstName' }),
       expect.objectContaining({ subFieldName: 'lastName' }),
     ]);
   });
 
   it.each([
-    [[selection('unknown')], 'is not a field of the exported records'],
     [
-      [selection('opportunities', [selection('name')])],
+      [selection({ fieldName: 'unknown' })],
+      'is not a field of the exported records',
+    ],
+    [
+      [
+        selection({
+          fieldName: 'opportunities',
+          selections: [selection({ fieldName: 'name' })],
+        }),
+      ],
       'cannot be exported yet',
     ],
     [
-      [selection('company', [selection('accountOwner', [selection('name')])])],
+      [
+        selection({
+          fieldName: 'company',
+          selections: [
+            selection({
+              fieldName: 'accountOwner',
+              selections: [selection({ fieldName: 'name' })],
+            }),
+          ],
+        }),
+      ],
       'not their relations',
     ],
   ])('rejects a selection it cannot export', (selections, message) => {

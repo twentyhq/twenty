@@ -2064,11 +2064,6 @@ export type CreateRecordExportInput = {
   orderBy?: InputMaybe<Scalars['JSON']['input']>;
 };
 
-export type CreateRecordQueryExportInput = {
-  query: Scalars['String']['input'];
-  variables?: InputMaybe<Scalars['JSON']['input']>;
-};
-
 export type CreateRelatedRecordPathInput = {
   firstFieldMetadataId?: InputMaybe<Scalars['UUID']['input']>;
   isInherent?: InputMaybe<Scalars['Boolean']['input']>;
@@ -2716,6 +2711,11 @@ export type ExecuteOneLogicFunctionInput = {
   id: Scalars['UUID']['input'];
   /** Payload in JSON format */
   payload: Scalars['JSON']['input'];
+};
+
+export type ExportQueryResultsInput = {
+  query: Scalars['String']['input'];
+  variables?: InputMaybe<Scalars['JSON']['input']>;
 };
 
 export type FeatureFlag = {
@@ -7711,8 +7711,8 @@ export type SubdomainAvailabilityDto = {
 export type Subscription = {
   __typename?: 'Subscription';
   eventLogsLive?: Maybe<Array<EventLogRecord>>;
+  exportQueryResults: RecordExport;
   exportRecords: RecordExport;
-  exportRecordsFromQuery: RecordExport;
   logicFunctionLogs: LogicFunctionLogs;
   onAgentChatEvent: AgentChatEvent;
   onEventSubscription?: Maybe<EventSubscription>;
@@ -7725,13 +7725,13 @@ export type SubscriptionEventLogsLiveArgs = {
 };
 
 
-export type SubscriptionExportRecordsArgs = {
-  input: CreateRecordExportInput;
+export type SubscriptionExportQueryResultsArgs = {
+  input: ExportQueryResultsInput;
 };
 
 
-export type SubscriptionExportRecordsFromQueryArgs = {
-  input: CreateRecordQueryExportInput;
+export type SubscriptionExportRecordsArgs = {
+  input: CreateRecordExportInput;
 };
 
 

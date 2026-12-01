@@ -1,5 +1,7 @@
+import { doNotTranslate } from '@/i18n/do-not-translate';
 import { FieldMetadataType } from '@/types/FieldMetadataType';
 import { type buildRecordExportColumns } from '@/utils/csv/buildRecordExportColumns';
+import { computeRecordExportJoinColumnLabel } from '@/utils/csv/computeRecordExportJoinColumnLabel';
 import { CustomError } from '@/utils/errors/CustomError';
 import { isDefined } from '@/utils/validation/isDefined';
 import { computeLookupColumnLabel } from '@/utils/views/computeLookupColumnLabel';
@@ -13,7 +15,11 @@ export type RecordExportSelection = {
 
 // What a selected GraphQL field is, as each side resolves it from its own metadata
 export type RecordExportSelectedField =
-  | { kind: 'joinColumn'; label: string }
+  | {
+      kind: 'joinColumn';
+      relationFieldLabel: string;
+      morphTargetLabelSingular?: string;
+    }
   | {
       kind: 'field';
       name: string;
@@ -42,21 +48,23 @@ const findSelectedFieldOrThrow = ({
   selection,
   findField,
 }: {
-  selection: RecordExportSelection;
+  selection: Pick<RecordExportSelection, 'fieldName'>;
   findField: RecordExportSelectedFieldFinder;
 }): Exclude<RecordExportSelectedField, { kind: 'unsupported' }> => {
   const selectedField = findField(selection.fieldName);
 
   if (!isDefined(selectedField)) {
     throw new CustomError(
-      `"${selection.fieldName}" is not a field of the exported records`,
+      doNotTranslate(
+        `"${selection.fieldName}" is not a field of the exported records`,
+      ),
       'RECORD_EXPORT_UNKNOWN_FIELD',
     );
   }
 
   if (selectedField.kind === 'unsupported') {
     throw new CustomError(
-      `"${selectedField.label}" cannot be exported yet`,
+      doNotTranslate(`"${selectedField.label}" cannot be exported yet`),
       'RECORD_EXPORT_UNSUPPORTED_FIELD',
     );
   }
@@ -77,7 +85,10 @@ const toScalarExportField = ({
   if (selectedField.kind === 'joinColumn') {
     return {
       name: selection.fieldName,
-      label: selectedField.label,
+      label: computeRecordExportJoinColumnLabel({
+        relationFieldLabel: selectedField.relationFieldLabel,
+        morphTargetLabelSingular: selectedField.morphTargetLabelSingular,
+      }),
       type: FieldMetadataType.UUID,
     };
   }
@@ -122,7 +133,9 @@ export const buildRecordExportFieldsFromSelection = ({
 
           if (targetField.kind === 'manyToOneRelation') {
             throw new CustomError(
-              `"${selectedField.label}" can only export fields of its related record, not their relations`,
+              doNotTranslate(
+                `"${selectedField.label}" can only export fields of its related record, not their relations`,
+              ),
               'RECORD_EXPORT_UNSUPPORTED_FIELD',
             );
           }

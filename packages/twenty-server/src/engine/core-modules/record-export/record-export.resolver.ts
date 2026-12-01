@@ -9,7 +9,7 @@ import { getWorkspaceAuthContext } from 'src/engine/core-modules/auth/storage/wo
 import { PreventNestToAutoLogGraphqlErrorsFilter } from 'src/engine/core-modules/graphql/filters/prevent-nest-to-auto-log-graphql-errors.filter';
 import { ResolverValidationPipe } from 'src/engine/core-modules/graphql/pipes/resolver-validation.pipe';
 import { CreateRecordExportInput } from 'src/engine/core-modules/record-export/dtos/create-record-export.input';
-import { CreateRecordQueryExportInput } from 'src/engine/core-modules/record-export/dtos/create-record-query-export.input';
+import { ExportQueryResultsInput } from 'src/engine/core-modules/record-export/dtos/export-query-results.input';
 import { RecordExportDTO } from 'src/engine/core-modules/record-export/dtos/record-export.dto';
 import { RecordExportExceptionFilter } from 'src/engine/core-modules/record-export/record-export-exception-filter';
 import { RecordExportWorkspaceService } from 'src/engine/core-modules/record-export/services/record-export.workspace-service';
@@ -63,8 +63,8 @@ export class RecordExportResolver {
   @Subscription(() => RecordExportDTO, {
     resolve: (payload: RecordExportDTO) => payload,
   })
-  async exportRecordsFromQuery(
-    @Args('input') input: CreateRecordQueryExportInput,
+  async exportQueryResults(
+    @Args('input') input: ExportQueryResultsInput,
     @Context() context: { req: Request },
   ): Promise<AsyncIterableIterator<RecordExportDTO>> {
     const authContext = getWorkspaceAuthContext();

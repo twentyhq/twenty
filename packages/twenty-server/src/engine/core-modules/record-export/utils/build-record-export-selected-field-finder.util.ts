@@ -1,6 +1,6 @@
-import { doNotTranslate } from 'twenty-shared/i18n';
 import { FieldMetadataType, RelationType } from 'twenty-shared/types';
 import {
+  computeRecordExportRelationLabel,
   isDefined,
   isMorphRelationHead,
   type RecordExportSelectedFieldFinder,
@@ -19,30 +19,6 @@ type RecordExportFieldFinderContext = {
   translateField: (field: FlatFieldMetadata) => FlatFieldMetadata;
 };
 
-const computeRelationLabel = ({
-  field,
-  flatObjectMetadataMaps,
-}: {
-  field: FlatFieldMetadata;
-  flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
-}): string => {
-  if (field.type !== FieldMetadataType.MORPH_RELATION) {
-    return field.label;
-  }
-
-  // A morph field exports one column per target, named after the target object
-  const targetObject = isDefined(field.relationTargetObjectMetadataId)
-    ? findFlatEntityByIdInFlatEntityMaps({
-        flatEntityId: field.relationTargetObjectMetadataId,
-        flatEntityMaps: flatObjectMetadataMaps,
-      })
-    : undefined;
-
-  return isDefined(targetObject)
-    ? `${field.label} / ${targetObject.labelSingular}`
-    : field.label;
-};
-
 export const buildRecordExportSelectedFieldFinder = ({
   flatObjectMetadata,
   ...context
@@ -56,6 +32,22 @@ export const buildRecordExportSelectedFieldFinder = ({
       flatFieldMetadataMaps,
       flatObjectMetadata,
     );
+
+  const findObject = (objectMetadataId: string | null | undefined) =>
+    isDefined(objectMetadataId)
+      ? findFlatEntityByIdInFlatEntityMaps({
+          flatEntityId: objectMetadataId,
+          flatEntityMaps: flatObjectMetadataMaps,
+        })
+      : undefined;
+
+  // A morph field has one join column per target, named after the target object
+  const findMorphTargetLabelSingular = (
+    field: Pick<FlatFieldMetadata, 'type' | 'relationTargetObjectMetadataId'>,
+  ) =>
+    field.type === FieldMetadataType.MORPH_RELATION
+      ? findObject(field.relationTargetObjectMetadataId)?.labelSingular
+      : undefined;
 
   const findActiveField = (fieldMetadataId: string | undefined) => {
     const field = isDefined(fieldMetadataId)
@@ -78,7 +70,8 @@ export const buildRecordExportSelectedFieldFinder = ({
     if (isDefined(joinColumnField)) {
       return {
         kind: 'joinColumn',
-        label: `${computeRelationLabel({ field: joinColumnField, flatObjectMetadataMaps })} ${doNotTranslate('Id')}`,
+        relationFieldLabel: joinColumnField.label,
+        morphTargetLabelSingular: findMorphTargetLabelSingular(joinColumnField),
       };
     }
 
@@ -97,12 +90,9 @@ export const buildRecordExportSelectedFieldFinder = ({
       };
     }
 
-    const relationTargetObject = isDefined(field.relationTargetObjectMetadataId)
-      ? findFlatEntityByIdInFlatEntityMaps({
-          flatEntityId: field.relationTargetObjectMetadataId,
-          flatEntityMaps: flatObjectMetadataMaps,
-        })
-      : undefined;
+    const relationTargetObject = findObject(
+      field.relationTargetObjectMetadataId,
+    );
 
     if (
       field.settings.relationType !== RelationType.MANY_TO_ONE ||
@@ -115,7 +105,10 @@ export const buildRecordExportSelectedFieldFinder = ({
     return {
       kind: 'manyToOneRelation',
       name: field.name,
-      label: computeRelationLabel({ field, flatObjectMetadataMaps }),
+      label: computeRecordExportRelationLabel({
+        relationFieldLabel: field.label,
+        morphTargetLabelSingular: findMorphTargetLabelSingular(field),
+      }),
       findTargetField: buildRecordExportSelectedFieldFinder({
         ...context,
         flatObjectMetadata: relationTargetObject,

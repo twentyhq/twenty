@@ -1,7 +1,6 @@
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { getRecordExportSubFieldLabels } from '@/object-record/record-index/export/utils/getRecordExportSubFieldLabels';
-import { doNotTranslate } from 'twenty-shared/i18n';
 import { FieldMetadataType, RelationType } from 'twenty-shared/types';
 import {
   computeMorphRelationGqlFieldJoinColumnName,
@@ -12,8 +11,13 @@ import {
   type RecordExportSelectedFieldFinder,
 } from 'twenty-shared/utils';
 
+type JoinColumn = Omit<
+  Extract<RecordExportSelectedField, { kind: 'joinColumn' }>,
+  'kind'
+>;
+
 // Each many-to-one target of a relation exports its id under its own join column
-const findJoinColumnLabels = ({
+const findJoinColumns = ({
   fieldMetadataItem,
   objectMetadataItems,
 }: {
@@ -22,12 +26,13 @@ const findJoinColumnLabels = ({
     EnrichedObjectMetadataItem,
     'id' | 'labelSingular'
   >[];
-}): Record<string, string> => {
+}): Record<string, JoinColumn> => {
   if (fieldMetadataItem.type === FieldMetadataType.RELATION) {
     return fieldMetadataItem.relation?.type === RelationType.MANY_TO_ONE
       ? {
-          [computeRelationGqlFieldJoinColumnName(fieldMetadataItem)]:
-            `${fieldMetadataItem.label} ${doNotTranslate('Id')}`,
+          [computeRelationGqlFieldJoinColumnName(fieldMetadataItem)]: {
+            relationFieldLabel: fieldMetadataItem.label,
+          },
         }
       : {};
   }
@@ -42,7 +47,7 @@ const findJoinColumnLabels = ({
         (morphRelation) => morphRelation.type === RelationType.MANY_TO_ONE,
       )
       .map((morphRelation) => {
-        const targetLabelSingular =
+        const morphTargetLabelSingular =
           objectMetadataItems.find(
             findById(morphRelation.targetObjectMetadata.id),
           )?.labelSingular ?? morphRelation.targetObjectMetadata.nameSingular;
@@ -56,7 +61,10 @@ const findJoinColumnLabels = ({
             targetObjectMetadataNamePlural:
               morphRelation.targetObjectMetadata.namePlural,
           }),
-          `${fieldMetadataItem.label} / ${targetLabelSingular} ${doNotTranslate('Id')}`,
+          {
+            relationFieldLabel: fieldMetadataItem.label,
+            morphTargetLabelSingular,
+          },
         ];
       }),
   );
@@ -67,24 +75,27 @@ export const buildRecordExportSelectedFieldFinder = ({
   objectMetadataItems,
 }: {
   objectMetadataItem: Pick<EnrichedObjectMetadataItem, 'fields'>;
-  objectMetadataItems: EnrichedObjectMetadataItem[];
+  objectMetadataItems: Pick<
+    EnrichedObjectMetadataItem,
+    'id' | 'labelSingular' | 'fields'
+  >[];
 }): RecordExportSelectedFieldFinder => {
   const activeFields = objectMetadataItem.fields.filter(
     (fieldMetadataItem) => fieldMetadataItem.isActive,
   );
-  const joinColumnLabels = activeFields.reduce<Record<string, string>>(
-    (labels, fieldMetadataItem) => ({
-      ...labels,
-      ...findJoinColumnLabels({ fieldMetadataItem, objectMetadataItems }),
+  const joinColumns = activeFields.reduce<Record<string, JoinColumn>>(
+    (joinColumnsByName, fieldMetadataItem) => ({
+      ...joinColumnsByName,
+      ...findJoinColumns({ fieldMetadataItem, objectMetadataItems }),
     }),
     {},
   );
 
   return (gqlFieldName): RecordExportSelectedField | undefined => {
-    const joinColumnLabel = joinColumnLabels[gqlFieldName];
+    const joinColumn = joinColumns[gqlFieldName];
 
-    if (isDefined(joinColumnLabel)) {
-      return { kind: 'joinColumn', label: joinColumnLabel };
+    if (isDefined(joinColumn)) {
+      return { kind: 'joinColumn', ...joinColumn };
     }
 
     const fieldMetadataItem = activeFields.find(

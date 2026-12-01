@@ -4,7 +4,7 @@ import { IsObject, IsOptional, IsString, MaxLength } from 'class-validator';
 import GraphQLJSON from 'graphql-type-json';
 
 @InputType()
-export class CreateRecordQueryExportInput {
+export class ExportQueryResultsInput {
   // A findMany query of the workspace GraphQL API; the columns are the fields it selects
   @Field(() => String)
   @IsString()

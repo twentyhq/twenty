@@ -53,7 +53,7 @@ import { type MessageQueueService } from 'src/engine/core-modules/message-queue/
 import { getQueueToken } from 'src/engine/core-modules/message-queue/utils/get-queue-token.util';
 import { type FileStorageService } from 'src/engine/core-modules/file-storage/services/file-storage.service';
 import { type CreateRecordExportInput } from 'src/engine/core-modules/record-export/dtos/create-record-export.input';
-import { type CreateRecordQueryExportInput } from 'src/engine/core-modules/record-export/dtos/create-record-query-export.input';
+import { type ExportQueryResultsInput } from 'src/engine/core-modules/record-export/dtos/export-query-results.input';
 import { buildSystemAuthContext } from 'src/engine/core-modules/auth/utils/build-system-auth-context.util';
 import { type CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
 import { type RecordExportDTO } from 'src/engine/core-modules/record-export/dtos/record-export.dto';
@@ -136,7 +136,7 @@ describe('record export lifecycle (integration)', () => {
       : { Authorization: `Bearer ${token}` };
 
   const subscribe = (
-    parameters: CreateRecordExportInput | CreateRecordQueryExportInput = input,
+    parameters: CreateRecordExportInput | ExportQueryResultsInput = input,
     token = APPLE_JANE_ADMIN_ACCESS_TOKEN,
   ) => {
     const connection = createClient({
@@ -149,8 +149,8 @@ describe('record export lifecycle (integration)', () => {
       // Both export subscriptions answer under one response key
       query:
         'query' in parameters
-          ? `subscription ExportRecords($input: CreateRecordQueryExportInput!) {
-        exportRecords: exportRecordsFromQuery(input: $input) {
+          ? `subscription ExportRecords($input: ExportQueryResultsInput!) {
+        exportRecords: exportQueryResults(input: $input) {
           id filename progress downloadPath errorMessage
         }
       }`
@@ -175,7 +175,7 @@ describe('record export lifecycle (integration)', () => {
   };
 
   const exportToCompletion = async (
-    parameters: CreateRecordExportInput | CreateRecordQueryExportInput = input,
+    parameters: CreateRecordExportInput | ExportQueryResultsInput = input,
     token = APPLE_JANE_ADMIN_ACCESS_TOKEN,
   ) => {
     const { connection, events } = subscribe(parameters, token);
@@ -761,10 +761,13 @@ describe('record export lifecycle (integration)', () => {
     });
 
     // Errors thrown while the subscription starts reach the SSE client as a bare 500
-    const buildContext = async (
-      query: string,
-      variables?: Record<string, unknown>,
-    ) => {
+    const buildContext = async ({
+      query,
+      variables,
+    }: {
+      query: string;
+      variables?: Record<string, unknown>;
+    }) => {
       const workspace = await getAppProviderByClassName<CoreEntityCacheService>(
         'CoreEntityCacheService',
       ).get('workspaceEntity', SEED_APPLE_WORKSPACE_ID);
@@ -803,13 +806,14 @@ describe('record export lifecycle (integration)', () => {
         'needs a value for filter',
       ],
     ])('rejects %s', async (_case, query, message) => {
-      await expect(buildContext(query)).rejects.toThrow(message);
+      await expect(buildContext({ query })).rejects.toThrow(message);
     });
 
     it('exports the fields of every aliased node selection', async () => {
-      const { columns } = await buildContext(
-        'query { people { edges { first: node { jobTitle } second: node { name { lastName } } } } }',
-      );
+      const { columns } = await buildContext({
+        query:
+          'query { people { edges { first: node { jobTitle } second: node { name { lastName } } } } }',
+      });
 
       expect(columns.map(({ label }) => label)).toEqual([
         'Id',

@@ -13,7 +13,7 @@ import { ViewType } from '@/views/types/ViewType';
 import { useCurrentViewPresetFilterAsRecordGqlOperationFilter } from '@/views/hooks/useCurrentViewPresetFilterAsRecordGqlOperationFilter';
 import { useRecordIndexExportSelections } from '@/object-record/record-index/export/hooks/useRecordIndexExportSelections';
 import { buildRecordExportQuery } from 'twenty-shared/utils';
-import { type CreateRecordQueryExportInput } from '~/generated-metadata/graphql';
+import { type ExportQueryResultsInput } from '~/generated-metadata/graphql';
 
 export const useRecordIndexExportParameters = ({
   objectMetadataItem,
@@ -23,7 +23,7 @@ export const useRecordIndexExportParameters = ({
   objectMetadataItem: EnrichedObjectMetadataItem;
   recordIndexId: string;
   viewType?: ViewType;
-}): CreateRecordQueryExportInput => {
+}): ExportQueryResultsInput => {
   const selections = useRecordIndexExportSelections({
     objectMetadataItem,
     recordIndexId,

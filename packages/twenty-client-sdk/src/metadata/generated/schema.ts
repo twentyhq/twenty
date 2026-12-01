@@ -3857,8 +3857,8 @@ export interface SubdomainAvailabilityDTO {
 
 export interface Subscription {
     eventLogsLive?: EventLogRecord[]
+    exportQueryResults: RecordExport
     exportRecords: RecordExport
-    exportRecordsFromQuery: RecordExport
     logicFunctionLogs: LogicFunctionLogs
     onAgentChatEvent: AgentChatEvent
     onEventSubscription?: EventSubscription
@@ -6293,8 +6293,6 @@ export interface CreatePageLayoutWidgetInput {conditionalAvailability?: (Scalars
 
 export interface CreateRecordExportInput {fieldMetadataIds: Scalars['UUID'][],filter?: (Scalars['JSON'] | null),objectMetadataId: Scalars['UUID'],orderBy?: (Scalars['JSON'] | null)}
 
-export interface CreateRecordQueryExportInput {query: Scalars['String'],variables?: (Scalars['JSON'] | null)}
-
 export interface CreateRelatedRecordPathInput {firstFieldMetadataId?: (Scalars['UUID'] | null),isInherent?: (Scalars['Boolean'] | null),objectMetadataId?: (Scalars['UUID'] | null),secondFieldMetadataId?: (Scalars['UUID'] | null),thirdFieldMetadataId?: (Scalars['UUID'] | null)}
 
 export interface CreateRoleInput {canAccessAllAgentChatChannels?: (Scalars['Boolean'] | null),canAccessAllTools?: (Scalars['Boolean'] | null),canBeAssignedToAgents?: (Scalars['Boolean'] | null),canBeAssignedToApiKeys?: (Scalars['Boolean'] | null),canBeAssignedToUsers?: (Scalars['Boolean'] | null),canDestroyAllObjectRecords?: (Scalars['Boolean'] | null),canReadAllObjectRecords?: (Scalars['Boolean'] | null),canSoftDeleteAllObjectRecords?: (Scalars['Boolean'] | null),canUpdateAllObjectRecords?: (Scalars['Boolean'] | null),canUpdateAllSettings?: (Scalars['Boolean'] | null),description?: (Scalars['String'] | null),icon?: (Scalars['String'] | null),id?: (Scalars['String'] | null),label: Scalars['String']}
@@ -6633,6 +6631,8 @@ export interface ExecuteOneLogicFunctionInput {
 id: Scalars['UUID'],
 /** Payload in JSON format */
 payload: Scalars['JSON']}
+
+export interface ExportQueryResultsInput {query: Scalars['String'],variables?: (Scalars['JSON'] | null)}
 
 export interface FeatureFlagGenqlSelection{
     key?: boolean | number
@@ -8980,8 +8980,8 @@ export interface SubdomainAvailabilityDTOGenqlSelection{
 
 export interface SubscriptionGenqlSelection{
     eventLogsLive?: (EventLogRecordGenqlSelection & { __args: {fieldFilters?: (EventLogFieldFilterInput[] | null), table: EventLogTable} })
+    exportQueryResults?: (RecordExportGenqlSelection & { __args: {input: ExportQueryResultsInput} })
     exportRecords?: (RecordExportGenqlSelection & { __args: {input: CreateRecordExportInput} })
-    exportRecordsFromQuery?: (RecordExportGenqlSelection & { __args: {input: CreateRecordQueryExportInput} })
     logicFunctionLogs?: (LogicFunctionLogsGenqlSelection & { __args: {input: LogicFunctionLogsInput} })
     onAgentChatEvent?: (AgentChatEventGenqlSelection & { __args?: {agentUniversalIdentifier?: (Scalars['UUID'] | null), runId?: (Scalars['UUID'] | null), threadId?: (Scalars['UUID'] | null), threadKey?: (Scalars['String'] | null)} })
     onEventSubscription?: (EventSubscriptionGenqlSelection & { __args: {eventStreamId: Scalars['String']} })

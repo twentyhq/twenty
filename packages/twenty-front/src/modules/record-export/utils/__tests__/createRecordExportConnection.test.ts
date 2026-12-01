@@ -1,9 +1,9 @@
 import { createRecordExportConnection } from '@/record-export/utils/createRecordExportConnection';
 import { createClient, type ExecutionResult, type Sink } from 'graphql-sse';
 import { SESSION_COOKIE_OPT_IN_HEADER_NAME } from 'twenty-shared/constants';
-import { type ExportRecordsFromQuerySubscription } from '~/generated-metadata/graphql';
+import { type ExportQueryResultsSubscription } from '~/generated-metadata/graphql';
 
-let mockSink: Sink<ExecutionResult<ExportRecordsFromQuerySubscription>>;
+let mockSink: Sink<ExecutionResult<ExportQueryResultsSubscription>>;
 const mockDispose = jest.fn();
 let mockServerBaseUrl = 'https://workspace.example.test';
 
@@ -24,11 +24,11 @@ jest.mock('graphql-sse', () => ({
 
 const input = { query: '{ people { edges { node { name { firstName } } } } }' };
 const update = (
-  values: Partial<ExportRecordsFromQuerySubscription['exportRecordsFromQuery']>,
+  values: Partial<ExportQueryResultsSubscription['exportQueryResults']>,
 ) =>
   mockSink.next({
     data: {
-      exportRecordsFromQuery: {
+      exportQueryResults: {
         __typename: 'RecordExport',
         id: 'export',
         filename: 'person.csv',
