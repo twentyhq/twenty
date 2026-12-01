@@ -294,8 +294,20 @@ describe('WorkspaceRepository mutations', () => {
         shouldSkipEventEmission: false,
         statementResultsByKind: {
           SELECT: [
-            [{ delivery_id: 'first-id', delivery_state: 'PENDING' }],
-            [{ delivery_id: 'first-id', delivery_state: 'SENT' }],
+            [
+              {
+                delivery_id: 'first-id',
+                delivery_state: 'PENDING',
+                delivery_updatedAt: '2026-01-01T00:00:00.000Z',
+              },
+            ],
+            [
+              {
+                delivery_id: 'first-id',
+                delivery_state: 'SENT',
+                delivery_updatedAt: '2026-02-01T00:00:00.000Z',
+              },
+            ],
           ],
           UPDATE: [[{ delivery_id: 'first-id' }]],
         },
@@ -313,7 +325,10 @@ describe('WorkspaceRepository mutations', () => {
               recordId: 'first-id',
               properties: expect.objectContaining({
                 before: expect.objectContaining({ state: 'PENDING' }),
-                after: expect.objectContaining({ state: 'SENT' }),
+                after: expect.objectContaining({
+                  state: 'SENT',
+                  updatedAt: new Date('2026-02-01T00:00:00.000Z'),
+                }),
               }),
             }),
           ],
