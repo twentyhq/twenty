@@ -536,7 +536,7 @@ export function PrivacyPolicyDocument() {
       <p>
         <strong>Human Access:</strong>
         {
-          ' Twenty personnel do not read Google user data unless (a) we have your affirmative agreement to view specific data, for example when you ask our support team to investigate an issue in your workspace; (b) it is necessary for security purposes, such as investigating a bug or abuse; (c) it is necessary to comply with applicable law; or (d) the data has been aggregated and anonymized and is used for internal operations in accordance with applicable law. Workspace administrators can turn off support team access to their workspace at any time in the Service’s settings.'
+          ' Twenty personnel do not read Google user data unless (a) we have your affirmative agreement to view specific data, for example when you ask our support team to investigate an issue in your workspace; (b) it is necessary for security purposes, such as investigating a bug or abuse; (c) it is necessary to comply with applicable law; or (d) the data has been aggregated and anonymized and is used for internal operations in accordance with applicable law. Workspace administrators can turn off our support team’s ability to sign in to their workspace at any time in the Service’s settings.'
         }
       </p>
 
