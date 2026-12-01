@@ -27,6 +27,16 @@ describe('getAgentChatPreviewPlainText', () => {
     ).toBe('@Ada asked Ada and @Scout');
   });
 
+  it('keeps literal punctuation in record names', () => {
+    expect(
+      getAgentChatPreviewPlainText({
+        markdown:
+          'Call [[record:company:20202020-a305-41e7-8c72-ba44072a4c58:Foo *Bar* [EU]]]',
+        assistantDisplayName: 'Scout',
+      }),
+    ).toBe('Call Foo *Bar* [EU]');
+  });
+
   it('drops a reference cut short at the end of the text', () => {
     expect(
       getAgentChatPreviewPlainText({

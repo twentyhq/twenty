@@ -25,7 +25,7 @@ export const getAgentChatPreviewPlainText = ({
           return escapeMarkdownForChatReference(`@${assistantDisplayName}`);
         }
 
-        return segment.displayName;
+        return escapeMarkdownForChatReference(segment.displayName);
       })
       .join('')
       .replace(TRUNCATED_TRAILING_CHAT_REFERENCE_PATTERN, ''),
