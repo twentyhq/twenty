@@ -107,14 +107,20 @@ const createFixtureApiKey = async (): Promise<{
       id: true,
     },
   });
-  const { generateApiKeyToken } = await metadataClient.mutation({
-    generateApiKeyToken: {
-      __args: { apiKeyId: createApiKey.id, expiresAt },
-      token: true,
-    },
-  });
 
-  return { apiKeyId: createApiKey.id, token: generateApiKeyToken.token };
+  try {
+    const { generateApiKeyToken } = await metadataClient.mutation({
+      generateApiKeyToken: {
+        __args: { apiKeyId: createApiKey.id, expiresAt },
+        token: true,
+      },
+    });
+
+    return { apiKeyId: createApiKey.id, token: generateApiKeyToken.token };
+  } catch (error) {
+    await revokeFixtureApiKey(createApiKey.id);
+    throw error;
+  }
 };
 
 const revokeFixtureApiKey = async (apiKeyId: string): Promise<void> => {
@@ -872,12 +878,17 @@ describe('last contact handlers', () => {
     return calendarEventId;
   };
 
-  let fixtureApiKey: { apiKeyId: string; token: string };
+  let fixtureApiKey: { apiKeyId: string; token: string } | undefined;
 
-  const createFixtureClient = (): CoreApiClient =>
-    new CoreApiClient({
+  const createFixtureClient = (): CoreApiClient => {
+    if (!isDefined(fixtureApiKey)) {
+      throw new Error('The fixture API key was not created');
+    }
+
+    return new CoreApiClient({
       headers: { Authorization: `Bearer ${fixtureApiKey.token}` },
     });
+  };
 
   beforeAll(async () => {
     fixtureApiKey = await createFixtureApiKey();
@@ -900,7 +911,9 @@ describe('last contact handlers', () => {
   }, 420_000);
 
   afterAll(async () => {
-    await revokeFixtureApiKey(fixtureApiKey.apiKeyId);
+    if (isDefined(fixtureApiKey)) {
+      await revokeFixtureApiKey(fixtureApiKey.apiKeyId);
+    }
   });
 
   beforeEach(() => {
