@@ -536,7 +536,7 @@ export function PrivacyPolicyDocument() {
       <p>
         <strong>Human Access:</strong>
         {
-          ' Twenty personnel do not read Google user data unless (a) we have your affirmative agreement to view specific data, for example when you ask our support team to investigate an issue in your workspace; (b) it is necessary for security purposes, such as investigating a bug or abuse; (c) it is necessary to comply with applicable law; or (d) the data has been aggregated and anonymized and is used for internal operations in accordance with applicable law. Workspace administrators can turn off our support team’s ability to sign in to their workspace at any time in the Service’s settings.'
+          ' Twenty personnel do not read Google user data unless (a) we have your affirmative agreement to view specific data, for example when you ask our support team to investigate an issue in your workspace; (b) it is necessary for security purposes, such as investigating a bug or abuse; (c) it is necessary to comply with applicable law; or (d) the data has been aggregated and anonymized and is used for internal operations in accordance with applicable law. A limited number of authorized Twenty personnel have the technical means to access workspace data: while the “Allow Support Team Access” setting is enabled for a workspace, our support team can sign in to it as one of its members, and designated administrators can export a workspace’s data. These means are used only in the cases listed above, and each use is logged. Workspace administrators can turn off our support team’s ability to sign in to their workspace at any time in the Service’s settings.'
         }
       </p>
 
@@ -587,11 +587,13 @@ export function PrivacyPolicyDocument() {
       </ul>
 
       <p>
-        {'You can also revoke Twenty’s access from your '}
+        {
+          'Disconnecting or deleting a Google account in Twenty removes the tokens Twenty holds, but Twenty may remain listed among the apps with access to your Google Account. You can remove that access at any time from your '
+        }
         <ExternalLink href="https://myaccount.google.com/connections">
           Google Account settings
         </ExternalLink>
-        {', or ask us to delete your Google user data by writing to '}
+        {', and you can ask us to delete your Google user data by writing to '}
         <a href="mailto:privacy@twenty.com">privacy@twenty.com</a>.
       </p>
 
