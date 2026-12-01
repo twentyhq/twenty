@@ -184,6 +184,8 @@ export const SettingsDevelopers = () => {
                 </TableFooter>
               </StyledTableContainer>
             </Section.Root>
+
+            <SettingsDevelopersLogsSection />
           </StyledTabContent>
         )}
 
