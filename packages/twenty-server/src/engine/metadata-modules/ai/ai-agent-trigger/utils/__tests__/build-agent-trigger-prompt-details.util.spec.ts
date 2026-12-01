@@ -75,4 +75,23 @@ describe('buildAgentTriggerPromptDetails', () => {
       }),
     ).toEqual({ ...TRIGGER, type: 'CRON' });
   });
+
+  it('names the app event that started the run', () => {
+    expect(
+      buildAgentTriggerPromptDetails({
+        ...TRIGGER,
+        payload: {
+          type: 'APP_EVENT',
+          occurrence: {
+            id: 'occurrence-id',
+            type: 'messageAdded',
+            occurredAt: '2026-11-30T10:00:00.000Z',
+            properties: { text: 'Hello' },
+          },
+        },
+        flatObjectMetadataMaps: EMPTY_FLAT_ENTITY_MAPS,
+        flatFieldMetadataMaps: EMPTY_FLAT_ENTITY_MAPS,
+      }),
+    ).toEqual({ ...TRIGGER, type: 'APP_EVENT', eventName: 'messageAdded' });
+  });
 });

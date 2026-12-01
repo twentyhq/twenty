@@ -1,3 +1,4 @@
+import { AppMenuItem } from '@/applications/components/AppMenuItem';
 import { ListItemIconContainer } from '@/ui/navigation/list-item/components/ListItemIconContainer';
 import { useFilteredObjectMetadataItems } from '@/object-metadata/hooks/useFilteredObjectMetadataItems';
 import { useSidePanelWorkflowIdOrThrow } from '@/side-panel/pages/workflow/hooks/useSidePanelWorkflowIdOrThrow';
@@ -14,9 +15,12 @@ import { SidePanelStepListContainer } from '@/workflow/workflow-steps/components
 import { SidePanelWorkflowSelectStepTitle } from '@/workflow/workflow-steps/components/SidePanelWorkflowSelectStepTitle';
 import { DATABASE_TRIGGER_TYPES } from '@/workflow/workflow-trigger/constants/DatabaseTriggerTypes';
 import { OTHER_TRIGGER_TYPES } from '@/workflow/workflow-trigger/constants/OtherTriggerTypes';
+import { APP_EVENT_TRIGGER } from '@/workflow/workflow-trigger/constants/triggers/AppEventTrigger';
+import { useAppEventsForWorkflowTrigger } from '@/workflow/workflow-trigger/hooks/useAppEventsForWorkflowTrigger';
 import { useUpdateTrigger } from '@/workflow/workflow-trigger/hooks/useUpdateTrigger';
+import { buildAppEventWorkflowTrigger } from '@/workflow/workflow-trigger/utils/buildAppEventWorkflowTrigger';
 import { getTriggerDefaultDefinition } from '@/workflow/workflow-trigger/utils/getTriggerDefaultDefinition';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { TRIGGER_STEP_ID } from 'twenty-shared/workflow';
 import { ListItemButton } from 'twenty-ui/components/navigation';
 import { useIcons } from 'twenty-ui/icon/provider';
@@ -39,6 +43,40 @@ export const SidePanelWorkflowSelectTriggerTypeContent = () => {
   const { openWorkflowEditStepInSidePanel } = useSidePanelWorkflowNavigation();
   const flow = useFlowOrThrow();
 
+  const { appEvents } = useAppEventsForWorkflowTrigger();
+
+  const selectTrigger = async ({
+    trigger,
+    displayName,
+    icon,
+  }: {
+    trigger: WorkflowTrigger;
+    displayName: string;
+    icon: string;
+  }) => {
+    const updatedTrigger: WorkflowTrigger = isDefined(flow.trigger)
+      ? {
+          ...trigger,
+          position: flow.trigger.position,
+          nextStepIds: flow.trigger.nextStepIds,
+        }
+      : trigger;
+
+    await updateTriggerNow(updatedTrigger);
+
+    setWorkflowSelectedNode(TRIGGER_STEP_ID);
+
+    openWorkflowEditStepInSidePanel({
+      workflowId,
+      title: getWorkflowStepDisplayName({
+        name: displayName,
+        type: updatedTrigger.type,
+      }),
+      icon: getIcon(icon),
+      stepId: TRIGGER_STEP_ID,
+    });
+  };
+
   const handleTriggerTypeClick = ({
     type,
     defaultLabel,
@@ -48,32 +86,16 @@ export const SidePanelWorkflowSelectTriggerTypeContent = () => {
     defaultLabel: string;
     icon: string;
   }) => {
-    return async () => {
-      let updatedTrigger: WorkflowTrigger | null = getTriggerDefaultDefinition({
-        defaultLabel,
-        type,
-        activeNonSystemObjectMetadataItems,
+    return () =>
+      selectTrigger({
+        trigger: getTriggerDefaultDefinition({
+          defaultLabel,
+          type,
+          activeNonSystemObjectMetadataItems,
+        }),
+        displayName: defaultLabel,
+        icon,
       });
-
-      if (isDefined(flow.trigger)) {
-        updatedTrigger = {
-          ...updatedTrigger,
-          position: flow.trigger.position,
-          nextStepIds: flow.trigger.nextStepIds,
-        };
-      }
-
-      await updateTriggerNow(updatedTrigger);
-
-      setWorkflowSelectedNode(TRIGGER_STEP_ID);
-
-      openWorkflowEditStepInSidePanel({
-        workflowId,
-        title: getWorkflowStepDisplayName({ name: defaultLabel, type }),
-        icon: getIcon(icon),
-        stepId: TRIGGER_STEP_ID,
-      });
-    };
   };
 
   return (
@@ -123,6 +145,28 @@ export const SidePanelWorkflowSelectTriggerTypeContent = () => {
           </ListItemButton>
         );
       })}
+
+      {isNonEmptyArray(appEvents) && (
+        <>
+          <SidePanelWorkflowSelectStepTitle>
+            {t`Apps`}
+          </SidePanelWorkflowSelectStepTitle>
+          {appEvents.map((appEvent) => (
+            <AppMenuItem
+              key={appEvent.universalIdentifier}
+              applicationId={appEvent.applicationId}
+              text={appEvent.label}
+              onClick={() =>
+                selectTrigger({
+                  trigger: buildAppEventWorkflowTrigger(appEvent),
+                  displayName: appEvent.label,
+                  icon: APP_EVENT_TRIGGER.icon,
+                })
+              }
+            />
+          ))}
+        </>
+      )}
     </SidePanelStepListContainer>
   );
 };
