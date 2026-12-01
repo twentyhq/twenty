@@ -58,4 +58,18 @@ describe('getProposalFields', () => {
       { name: 'emails', label: 'Emails', value: 'grace@navy.example' },
     ]);
   });
+
+  it('shows an email body as text and leaves out the account id', () => {
+    const fields = getProposalFields({
+      recipients: { to: 'yasmin@sterling-dental.example' },
+      subject: 'Congratulations',
+      body: { type: 'text', text: 'Hi Yasmin,\n\nCongratulations!' },
+      connectedAccountId: '24b3c2d4-2b9f-4688-a481-252b33ebaad8',
+    });
+
+    expect(fields.map(({ name }) => name)).not.toContain('connectedAccountId');
+    expect(fields.find(({ name }) => name === 'body')?.value).toBe(
+      'Hi Yasmin,\n\nCongratulations!',
+    );
+  });
 });

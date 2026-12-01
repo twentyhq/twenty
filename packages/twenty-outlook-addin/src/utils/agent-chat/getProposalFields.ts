@@ -2,6 +2,7 @@ import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
 import { i18n } from '../../shared/i18n';
 import { type ProposalField } from '../../types/ProposalField';
+import { getEmailBodyText } from '../email/getEmailBodyText';
 import { formatFieldName } from './formatFieldName';
 import { formatFieldValue } from './formatFieldValue';
 
@@ -12,7 +13,12 @@ const HIDDEN_ARGUMENT_NAMES = new Set([
   'recordId',
   'ids',
   'filter',
+  // The proposal summary already names the mailbox, and its id means nothing to a person
+  'connectedAccountId',
 ]);
+
+// send_email and draft_email take the body as plain text, HTML or a rich-text document
+const EMAIL_BODY_ARGUMENT_NAME = 'body';
 
 type ReviewedGroup = {
   label: string | null;
@@ -50,7 +56,11 @@ export const getProposalFields = (
       Object.entries(values)
         .filter(([name]) => !HIDDEN_ARGUMENT_NAMES.has(name))
         .map(([name, rawValue]) => {
-          const value = formatFieldValue(rawValue, { isTruncated: false });
+          const value =
+            name === EMAIL_BODY_ARGUMENT_NAME
+              ? (getEmailBodyText(rawValue) ??
+                formatFieldValue(rawValue, { isTruncated: false }))
+              : formatFieldValue(rawValue, { isTruncated: false });
 
           return {
             key: `${groupIndex}-${name}`,

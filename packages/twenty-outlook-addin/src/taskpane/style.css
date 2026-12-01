@@ -295,6 +295,7 @@
 .approval-card-fields dd {
   margin: 0;
   overflow-wrap: anywhere;
+  white-space: pre-line;
 }
 
 .approval-card-fields dt.approval-card-group {
