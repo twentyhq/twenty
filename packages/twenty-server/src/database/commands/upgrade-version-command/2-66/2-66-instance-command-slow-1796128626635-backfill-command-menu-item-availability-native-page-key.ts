@@ -93,6 +93,7 @@ export class BackfillCommandMenuItemAvailabilityNativePageKeySlowInstanceCommand
       workspaceIds.add(workspaceId);
 
       let currentOverrides = overrides;
+      let isSettled = false;
 
       for (let attempt = 0; attempt < MAX_REWRITE_ATTEMPTS; attempt++) {
         const rewrittenOverrides = rewrite(currentOverrides);
@@ -101,6 +102,7 @@ export class BackfillCommandMenuItemAvailabilityNativePageKeySlowInstanceCommand
           JSON.stringify(rewrittenOverrides) ===
           JSON.stringify(currentOverrides)
         ) {
+          isSettled = true;
           break;
         }
 
@@ -119,6 +121,7 @@ export class BackfillCommandMenuItemAvailabilityNativePageKeySlowInstanceCommand
           );
 
         if (updatedRows.length > 0) {
+          isSettled = true;
           break;
         }
 
@@ -129,10 +132,17 @@ export class BackfillCommandMenuItemAvailabilityNativePageKeySlowInstanceCommand
           );
 
         if (!isDefined(freshRow)) {
+          isSettled = true;
           break;
         }
 
         currentOverrides = freshRow.overrides;
+      }
+
+      if (!isSettled) {
+        throw new Error(
+          `Overrides of command menu item ${id} kept changing during ${MAX_REWRITE_ATTEMPTS} rewrites, rerun the upgrade`,
+        );
       }
     }
 
