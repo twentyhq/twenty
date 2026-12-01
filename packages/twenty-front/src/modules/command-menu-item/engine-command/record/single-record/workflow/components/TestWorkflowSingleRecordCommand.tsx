@@ -24,7 +24,8 @@ export const TestWorkflowSingleRecordCommand = () => {
   const { content } = useWorkflowVersionContent(
     workflowWithCurrentVersion?.currentVersion.id,
   );
-  const appEvents = useAppEventsForWorkflowTrigger();
+  const { appEvents, isLoading: isLoadingAppEvents } =
+    useAppEventsForWorkflowTrigger();
 
   if (!isDefined(recordId)) {
     throw new Error(doNotTranslate('Record ID is required to test workflow'));
@@ -61,7 +62,11 @@ export const TestWorkflowSingleRecordCommand = () => {
   return (
     <HeadlessEngineCommandWrapperEffect
       execute={handleExecute}
-      ready={isDefined(workflowWithCurrentVersion) && isDefined(content)}
+      ready={
+        isDefined(workflowWithCurrentVersion) &&
+        isDefined(content) &&
+        !isLoadingAppEvents
+      }
     />
   );
 };

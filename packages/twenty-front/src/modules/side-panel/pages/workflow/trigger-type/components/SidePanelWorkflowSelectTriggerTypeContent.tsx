@@ -43,7 +43,7 @@ export const SidePanelWorkflowSelectTriggerTypeContent = () => {
   const { openWorkflowEditStepInSidePanel } = useSidePanelWorkflowNavigation();
   const flow = useFlowOrThrow();
 
-  const appEvents = useAppEventsForWorkflowTrigger();
+  const { appEvents } = useAppEventsForWorkflowTrigger();
 
   const selectTrigger = async ({
     trigger,

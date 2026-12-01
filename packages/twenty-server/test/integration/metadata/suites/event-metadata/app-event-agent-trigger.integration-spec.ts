@@ -113,7 +113,7 @@ describe('agents triggered by an app event (e2e)', () => {
     ]);
   });
 
-  it('runs the agent with the occurrence when the event is emitted', async () => {
+  it('dispatches the occurrence to the agent trigger runner when the event is emitted', async () => {
     const runSpy = jest
       .spyOn(
         getAppProviderByClassName<AgentTriggerRunnerService>(
@@ -155,9 +155,15 @@ describe('agents triggered by an app event (e2e)', () => {
   });
 
   it('refuses a trigger on an event the application does not declare', async () => {
-    await syncWithTrigger({
-      eventUniversalIdentifier: uuidv4(),
+    const undeclaredEventUniversalIdentifier = uuidv4();
+
+    const { errors } = await syncWithTrigger({
+      eventUniversalIdentifier: undeclaredEventUniversalIdentifier,
       expectToFail: true,
     });
+
+    expect(errors?.[0]?.message).toContain(
+      `is triggered by event "${undeclaredEventUniversalIdentifier}", which this application does not declare`,
+    );
   });
 });

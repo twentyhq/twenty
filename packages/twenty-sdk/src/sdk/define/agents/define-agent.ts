@@ -28,7 +28,7 @@ const MODEL_CAPABILITIES: Record<keyof ModelConfiguration, true> = {
 
 const MODEL_CAPABILITY_NAMES = new Set(Object.keys(MODEL_CAPABILITIES));
 
-// EVENT is stored as DATABASE_EVENT or APP_EVENT, so only those manifest forms are listed
+// EVENT is stored as DATABASE_EVENT or APP_EVENT; those stored types are not manifest types
 const AGENT_TRIGGER_MANIFEST_TYPES: AgentTriggerManifest['type'][] = [
   'EVENT',
   'DATABASE_EVENT',

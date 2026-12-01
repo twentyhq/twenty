@@ -205,15 +205,25 @@ describe('logic functions triggered by an app event (e2e)', () => {
       expect(response.body.errors?.[0]?.extensions?.code).toBe(
         'BAD_USER_INPUT',
       );
+
+      await waitForAllJobsToFinish();
+
+      expect(readExecutions()).toHaveLength(1);
     } finally {
       configSpy.mockRestore();
     }
   });
 
   it('refuses a trigger on an event the application does not declare', async () => {
-    await syncWithTrigger({
-      eventUniversalIdentifier: uuidv4(),
+    const undeclaredEventUniversalIdentifier = uuidv4();
+
+    const { errors } = await syncWithTrigger({
+      eventUniversalIdentifier: undeclaredEventUniversalIdentifier,
       expectToFail: true,
     });
+
+    expect(errors?.[0]?.message).toContain(
+      `is triggered by event "${undeclaredEventUniversalIdentifier}", which this application does not declare`,
+    );
   });
 });

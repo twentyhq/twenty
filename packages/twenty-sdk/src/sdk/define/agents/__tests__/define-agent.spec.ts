@@ -263,7 +263,7 @@ describe('defineAgent', () => {
     ]);
   });
 
-  it('should accept a trigger on an event of the app', () => {
+  it('should accept a well-formed app event trigger', () => {
     const result = defineAgent({
       ...VALID_AGENT_CONFIG,
       triggers: [

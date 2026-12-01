@@ -3,7 +3,7 @@ import {
   type AppEventTestPayloadSource,
   getAppEventTestPayload,
 } from '@/workflow/workflow-trigger/utils/getAppEventTestPayload';
-import { assertUnreachable } from 'twenty-shared/utils';
+import { assertUnreachable, isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 
 export const getTestPayloadFromTrigger = ({
@@ -19,13 +19,21 @@ export const getTestPayloadFromTrigger = ({
       return undefined;
     }
     case 'APP_EVENT': {
-      return getAppEventTestPayload(
-        appEvents.find(
-          (appEvent) =>
-            appEvent.universalIdentifier ===
-            trigger.settings.eventUniversalIdentifier,
-        ),
+      const appEvent = appEvents.find(
+        (candidate) =>
+          candidate.universalIdentifier ===
+          trigger.settings.eventUniversalIdentifier,
       );
+
+      if (!isDefined(appEvent)) {
+        throw new Error(
+          doNotTranslate(
+            'The app event of this trigger is no longer installed',
+          ),
+        );
+      }
+
+      return getAppEventTestPayload(appEvent);
     }
     case 'WEBHOOK': {
       if (trigger.settings.httpMethod === 'POST') {

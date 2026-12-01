@@ -7,11 +7,18 @@ export type AppEventTestPayloadSource = {
   schema: Pick<InputJsonSchema, 'properties'>;
 };
 
+export type AppEventTestPayload = {
+  id: string;
+  type: string;
+  occurredAt: string;
+  properties: Record<string, unknown>;
+};
+
 export const getAppEventTestPayload = (
-  appEvent: AppEventTestPayloadSource | undefined,
-): Record<string, unknown> => ({
+  appEvent: Pick<AppEventTestPayloadSource, 'name' | 'schema'>,
+): AppEventTestPayload => ({
   id: 'test-occurrence',
-  type: appEvent?.name ?? null,
+  type: appEvent.name,
   occurredAt: new Date().toISOString(),
-  properties: buildEventPropertyTestValues(appEvent?.schema ?? {}),
+  properties: buildEventPropertyTestValues(appEvent.schema),
 });

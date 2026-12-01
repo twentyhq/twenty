@@ -8,6 +8,7 @@ import { dateLocaleState } from '@/localization/states/dateLocaleState';
 import { useFilteredObjectMetadataItems } from '@/object-metadata/hooks/useFilteredObjectMetadataItems';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { splitWorkflowTriggerEventName } from '@/workflow/utils/splitWorkflowTriggerEventName';
+import { useAppEventsForWorkflowTrigger } from '@/workflow/workflow-trigger/hooks/useAppEventsForWorkflowTrigger';
 import { describeCronExpression } from '~/utils/cron-to-human/describeCronExpression';
 
 export const useGetCoreAgentTriggerDescription = () => {
@@ -15,6 +16,7 @@ export const useGetCoreAgentTriggerDescription = () => {
   const { timeFormat } = useDateTimeFormat();
   const dateLocale = useAtomStateValue(dateLocaleState);
   const { objectMetadataItems } = useFilteredObjectMetadataItems();
+  const { appEvents } = useAppEventsForWorkflowTrigger();
 
   const getTriggerDetails = (trigger: AgentTrigger) => {
     if (trigger.type === 'CRON') {
@@ -30,7 +32,12 @@ export const useGetCoreAgentTriggerDescription = () => {
     }
 
     if (trigger.type === 'APP_EVENT') {
-      return t`An event emitted by this agent's app`;
+      return (
+        appEvents.find(
+          ({ universalIdentifier }) =>
+            universalIdentifier === trigger.settings.eventUniversalIdentifier,
+        )?.label ?? t`An event emitted by this agent's app`
+      );
     }
 
     const { objectType } = splitWorkflowTriggerEventName(

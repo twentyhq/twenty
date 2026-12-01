@@ -55,6 +55,7 @@ import {
   ApplicationExceptionCode,
 } from 'src/engine/core-modules/application/application.exception';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
+import { assertAppEventIsDeclaredOrThrow } from 'src/engine/core-modules/application/application-manifest/utils/assert-app-event-is-declared-or-throw.util';
 import { buildDatabaseEventTriggerManifestLookup } from 'src/engine/core-modules/application/application-manifest/utils/build-database-event-trigger-manifest-lookup.util';
 import { resolveAgentTriggerManifestsOrThrow } from 'src/engine/core-modules/application/application-manifest/utils/resolve-agent-trigger-manifests-or-throw.util';
 import { resolveDatabaseEventTriggerManifestSettingsOrThrow } from 'src/engine/core-modules/application/application-manifest/utils/resolve-database-event-trigger-manifest-settings-or-throw.util';
@@ -256,15 +257,14 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
 
       if (
         isDefined(eventTriggerSettings) &&
-        isAppEventTriggerManifestSettings(eventTriggerSettings) &&
-        !applicationEventUniversalIdentifiers.has(
-          eventTriggerSettings.eventUniversalIdentifier,
-        )
+        isAppEventTriggerManifestSettings(eventTriggerSettings)
       ) {
-        throw new ApplicationException(
-          `Logic function ${logicFunctionManifest.name ?? logicFunctionManifest.universalIdentifier} is triggered by event "${eventTriggerSettings.eventUniversalIdentifier}", which this application does not declare`,
-          ApplicationExceptionCode.INVALID_INPUT,
-        );
+        assertAppEventIsDeclaredOrThrow({
+          settings: eventTriggerSettings,
+          declaredEventUniversalIdentifiers:
+            applicationEventUniversalIdentifiers,
+          subject: `Logic function ${logicFunctionManifest.name ?? logicFunctionManifest.universalIdentifier}`,
+        });
       }
 
       addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
@@ -528,15 +528,14 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
       for (const trigger of agentManifest.triggers ?? []) {
         if (
           trigger.type !== 'CRON' &&
-          isAppEventTriggerManifestSettings(trigger.settings) &&
-          !applicationEventUniversalIdentifiers.has(
-            trigger.settings.eventUniversalIdentifier,
-          )
+          isAppEventTriggerManifestSettings(trigger.settings)
         ) {
-          throw new ApplicationException(
-            `Agent ${agentManifest.name} is triggered by event "${trigger.settings.eventUniversalIdentifier}", which this application does not declare`,
-            ApplicationExceptionCode.INVALID_INPUT,
-          );
+          assertAppEventIsDeclaredOrThrow({
+            settings: trigger.settings,
+            declaredEventUniversalIdentifiers:
+              applicationEventUniversalIdentifiers,
+            subject: `Agent ${agentManifest.name}`,
+          });
         }
       }
 

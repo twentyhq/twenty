@@ -32,7 +32,7 @@ export const WorkflowEditTriggerAppEventForm = ({
   triggerOptions,
 }: WorkflowEditTriggerAppEventFormProps) => {
   const { t } = useLingui();
-  const appEvents = useAppEventsForWorkflowTrigger();
+  const { appEvents } = useAppEventsForWorkflowTrigger();
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
   const { eventUniversalIdentifier } = trigger.settings;
 
