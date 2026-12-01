@@ -2,12 +2,15 @@ import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
 import { sidePanelPageInfoSelector } from '@/side-panel/states/sidePanelPageInfoSelector';
 import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
+import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context-store/states/contextStoreCurrentObjectMetadataItemIdComponentState';
+import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
 import { currentRecordFilterGroupsComponentState } from '@/object-record/record-filter-group/states/currentRecordFilterGroupsComponentState';
 import { currentRecordFiltersComponentState } from '@/object-record/record-filter/states/currentRecordFiltersComponentState';
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { useResolveOpenRecordIn } from '@/object-record/record-index/hooks/useResolveOpenRecordIn';
 import { currentRecordSortsComponentState } from '@/object-record/record-sort/states/currentRecordSortsComponentState';
+import { useIsRecordOpenedInSplitView } from '@/object-record/record-split-view/hooks/useIsRecordOpenedInSplitView';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { useStore } from 'jotai';
@@ -16,13 +19,16 @@ import { AppPath, OpenRecordIn, SidePanelPages } from 'twenty-shared/types';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
 
 export const useOpenRecordFromIndexView = () => {
-  const { recordIndexId, objectNameSingular } = useRecordIndexContextOrThrow();
+  const { recordIndexId, objectNameSingular, objectMetadataItem } =
+    useRecordIndexContextOrThrow();
 
   const navigate = useNavigateApp();
   const { openRecordInSidePanel } = useOpenRecordInSidePanel();
   const workspaceSurface = useWorkspaceSurface();
 
   const openRecordIn = useResolveOpenRecordIn(objectNameSingular);
+  const isRecordOpenedInSplitView =
+    useIsRecordOpenedInSplitView(objectMetadataItem);
 
   const currentRecordFilters = useAtomComponentStateCallbackState(
     currentRecordFiltersComponentState,
@@ -37,6 +43,15 @@ export const useOpenRecordFromIndexView = () => {
   const currentRecordFilterGroups = useAtomComponentStateCallbackState(
     currentRecordFilterGroupsComponentState,
     recordIndexId,
+  );
+
+  const contextStoreCurrentObjectMetadataItemId =
+    useAtomComponentStateCallbackState(
+      contextStoreCurrentObjectMetadataItemIdComponentState,
+    );
+
+  const contextStoreCurrentViewId = useAtomComponentStateCallbackState(
+    contextStoreCurrentViewIdComponentState,
   );
 
   const { closeSidePanelMenu } = useSidePanelMenu();
@@ -92,32 +107,63 @@ export const useOpenRecordFromIndexView = () => {
         setParentViewOn(
           sidePanelPageInstanceId ?? MAIN_CONTEXT_STORE_INSTANCE_ID,
         );
-      } else {
-        setParentViewOn(MAIN_CONTEXT_STORE_INSTANCE_ID);
 
-        const isSidePanelAiChat =
-          store.get(sidePanelPageInfoSelector.atom).page ===
-          SidePanelPages.AskAI;
+        return;
+      }
 
-        if (!isSidePanelAiChat) {
-          closeSidePanelMenu();
-        }
+      setParentViewOn(MAIN_CONTEXT_STORE_INSTANCE_ID);
 
-        navigate(AppPath.RecordShowPage, {
+      const isSidePanelAiChat =
+        store.get(sidePanelPageInfoSelector.atom).page === SidePanelPages.AskAI;
+
+      if (!isSidePanelAiChat) {
+        closeSidePanelMenu();
+      }
+
+      const isContextStoreViewOfThisObject =
+        store.get(contextStoreCurrentObjectMetadataItemId) ===
+        objectMetadataItem.id;
+      const viewQueryParams = {
+        viewId: isContextStoreViewOfThisObject
+          ? store.get(contextStoreCurrentViewId)
+          : undefined,
+      };
+
+      if (isRecordOpenedInSplitView) {
+        navigate(
+          AppPath.RecordSplitViewPage,
+          {
+            objectNamePlural: objectMetadataItem.namePlural,
+            objectRecordId: recordId,
+          },
+          viewQueryParams,
+        );
+
+        return;
+      }
+
+      navigate(
+        AppPath.RecordShowPage,
+        {
           objectNameSingular,
           objectRecordId: recordId,
-        });
-      }
+        },
+        viewQueryParams,
+      );
     },
     [
       currentRecordFilters,
       currentRecordSorts,
       currentRecordFilterGroups,
+      contextStoreCurrentObjectMetadataItemId,
+      contextStoreCurrentViewId,
       recordIndexId,
       objectNameSingular,
+      objectMetadataItem.id,
       navigate,
       openRecordInSidePanel,
       openRecordIn,
+      isRecordOpenedInSplitView,
       closeSidePanelMenu,
       store,
       workspaceSurface.type,

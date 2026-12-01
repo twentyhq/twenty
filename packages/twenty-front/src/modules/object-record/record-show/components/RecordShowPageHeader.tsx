@@ -5,6 +5,7 @@ import { RecordIdentifierBarTitle } from '@/object-record/record-show/components
 import { RecordShowPageHeaderRecordTitle } from '@/object-record/record-show/components/RecordShowPageHeaderRecordTitle';
 import { type RecordShowPageHeaderTitleMode } from '@/object-record/record-show/types/RecordShowPageHeaderTitleMode';
 import { useRecordShowPagePagination } from '@/object-record/record-show/hooks/useRecordShowPagePagination';
+import { RecordSplitViewListToggle } from '@/object-record/record-split-view/components/RecordSplitViewListToggle';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { PageCardHeader } from '@/ui/layout/page/components/PageCardHeader';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
@@ -47,6 +48,7 @@ const RecordShowPageMainHeader = ({
       <PageCardHeader
         title={
           <>
+            <RecordSplitViewListToggle />
             {titlePrefix}
             {title ?? (
               <RecordShowPageHeaderRecordTitle
@@ -65,12 +67,15 @@ const RecordShowPageMainHeader = ({
   return (
     <PageCardHeader
       breadcrumb={
-        <ObjectRecordShowPageBreadcrumb
-          objectNameSingular={objectNameSingular}
-          objectRecordId={objectRecordId}
-          objectLabel={objectMetadataItem.labelPlural}
-          labelIdentifierFieldMetadataItem={labelIdentifierFieldMetadataItem}
-        />
+        <>
+          <RecordSplitViewListToggle />
+          <ObjectRecordShowPageBreadcrumb
+            objectNameSingular={objectNameSingular}
+            objectRecordId={objectRecordId}
+            objectLabel={objectMetadataItem.labelPlural}
+            labelIdentifierFieldMetadataItem={labelIdentifierFieldMetadataItem}
+          />
+        </>
       }
       actionButton={children}
     />

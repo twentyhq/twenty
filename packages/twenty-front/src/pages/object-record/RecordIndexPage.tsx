@@ -3,6 +3,7 @@ import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { RecordIndexContainerGater } from '@/object-record/record-index/components/RecordIndexContainerGater';
 import { RecordIndexSkeletonLoader } from '@/object-record/record-index/components/RecordIndexSkeletonLoader';
+import { RecordSplitView } from '@/object-record/record-split-view/components/RecordSplitView';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { PageContainer } from '@/ui/layout/page/components/PageContainer';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
@@ -13,7 +14,10 @@ import { useParams } from 'react-router-dom';
 
 export const RecordIndexPage = () => {
   const workspaceSurface = useWorkspaceSurface();
-  const { objectNamePlural } = useParams<{ objectNamePlural: string }>();
+  const { objectNamePlural, objectRecordId } = useParams<{
+    objectNamePlural: string;
+    objectRecordId?: string;
+  }>();
 
   const contextStoreCurrentObjectMetadataItemId = useAtomComponentStateValue(
     contextStoreCurrentObjectMetadataItemIdComponentState,
@@ -61,9 +65,22 @@ export const RecordIndexPage = () => {
     return <RecordIndexContainerGater />;
   }
 
+  if (isUndefined(routeObjectMetadataItem)) {
+    return (
+      <PageContainer>
+        <RecordIndexContainerGater />
+      </PageContainer>
+    );
+  }
+
   return (
     <PageContainer>
-      <RecordIndexContainerGater />
+      <RecordSplitView
+        objectMetadataItem={routeObjectMetadataItem}
+        objectRecordId={objectRecordId}
+      >
+        <RecordIndexContainerGater />
+      </RecordSplitView>
     </PageContainer>
   );
 };
