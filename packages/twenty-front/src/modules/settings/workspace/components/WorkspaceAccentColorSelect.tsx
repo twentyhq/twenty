@@ -25,7 +25,7 @@ export const WorkspaceAccentColorSelect = () => {
   const options = WORKSPACE_ACCENT_COLORS.map((color) => ({
     value: color,
     label: colorLabels[color],
-    LeftComponent: <ColorSample colorName={color} />,
+    LeftComponent: <ColorSample colorName={color} variant="circle" />,
   }));
 
   const handleChange = (color: WorkspaceAccentColor) => {
