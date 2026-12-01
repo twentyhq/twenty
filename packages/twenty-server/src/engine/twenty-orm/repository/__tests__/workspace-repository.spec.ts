@@ -289,6 +289,38 @@ describe('WorkspaceRepository mutations', () => {
       ]);
     });
 
+    it('should match a record written with an uppercase id to the lowercase id returned', async () => {
+      const { repository, emitDatabaseBatchEvent } = buildRepository({
+        shouldSkipEventEmission: false,
+        statementResultsByKind: {
+          SELECT: [
+            [{ delivery_id: 'first-id', delivery_state: 'PENDING' }],
+            [{ delivery_id: 'first-id', delivery_state: 'SENT' }],
+          ],
+          UPDATE: [[{ delivery_id: 'first-id' }]],
+        },
+      });
+
+      const result = await repository.updateMany([
+        { criteria: 'FIRST-ID', partialEntity: { state: 'SENT' } },
+      ]);
+
+      expect(result.generatedMaps).toEqual([{ id: 'first-id' }]);
+      expect(emitDatabaseBatchEvent).toHaveBeenCalledWith(
+        expect.objectContaining({
+          events: [
+            expect.objectContaining({
+              recordId: 'first-id',
+              properties: expect.objectContaining({
+                before: expect.objectContaining({ state: 'PENDING' }),
+                after: expect.objectContaining({ state: 'SENT' }),
+              }),
+            }),
+          ],
+        }),
+      );
+    });
+
     it('should emit each record its own update event from one statement', async () => {
       const { repository, getExecutedStatementKinds, emitDatabaseBatchEvent } =
         buildRepository({

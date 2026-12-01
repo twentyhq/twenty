@@ -88,6 +88,7 @@ import {
   mergeReturnedUpdateTimestamps,
 } from 'src/engine/twenty-orm/repository/utils/update-event-records.util';
 import { canUpdateRecordsInOneStatement } from 'src/engine/twenty-orm/repository/utils/can-update-records-in-one-statement.util';
+import { normalizeRecordId } from 'src/engine/twenty-orm/repository/utils/normalize-record-id.util';
 import { type MutationRecordValues } from 'src/engine/twenty-orm/query-builder/workspace-mutation-query-builder';
 import { WorkspaceSelectQueryBuilder } from 'src/engine/twenty-orm/query-builder/workspace-select-query-builder';
 import { compileTwentyOrmStatement } from 'src/engine/twenty-orm/utils/compile-twenty-orm-statement.util';
@@ -1151,8 +1152,9 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
       writableInputs.map((input) => input.id),
     );
 
+    // Locking in id order keeps concurrent batches over the same rows from deadlocking
     if (writtenRecordsValidator?.shouldReadRecordsBeforeWrite) {
-      recordsBeforeQueryBuilder.forUpdate();
+      recordsBeforeQueryBuilder.forUpdate().orderBy('id', 'ASC');
     }
 
     const rawRecordsBefore =
@@ -1161,12 +1163,14 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
       });
     const rawRecordBeforeById = new Map(
       rawRecordsBefore.map((rawRecordBefore) => [
-        rawRecordBefore.id,
+        normalizeRecordId(rawRecordBefore.id),
         rawRecordBefore,
       ]),
     );
     const rawBeforeByInputIndex = writableInputs.map((input) => {
-      const rawRecordBefore = rawRecordBeforeById.get(input.id);
+      const rawRecordBefore = rawRecordBeforeById.get(
+        normalizeRecordId(input.id),
+      );
 
       return isDefined(rawRecordBefore) ? [rawRecordBefore] : [];
     });
@@ -1259,7 +1263,7 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
       });
       const returnedRecordById = new Map(
         returnedRecords.map((returnedRecord) => [
-          returnedRecord.id,
+          normalizeRecordId(returnedRecord.id),
           returnedRecord,
         ]),
       );
@@ -1271,9 +1275,17 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
             ]).getMany<ObjectRecord>({
               noFormatting: true,
             });
+      const rawRecordAfterWriteById = new Map(
+        rawRecordsAfterWrite.map((rawRecordAfterWrite) => [
+          normalizeRecordId(rawRecordAfterWrite.id),
+          rawRecordAfterWrite,
+        ]),
+      );
 
       for (const index of inputIndexes) {
-        const returnedRecord = returnedRecordById.get(writableInputs[index].id);
+        const recordId = normalizeRecordId(writableInputs[index].id);
+        const returnedRecord = returnedRecordById.get(recordId);
+        const rawRecordAfterWrite = rawRecordAfterWriteById.get(recordId);
 
         if (!isDefined(returnedRecord)) {
           continue;
@@ -1286,7 +1298,7 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
             mergeRecordsWithUpdateValues(
               getUpdateEventRecords(
                 rawBeforeByInputIndex[index],
-                rawRecordsAfterWrite,
+                isDefined(rawRecordAfterWrite) ? [rawRecordAfterWrite] : [],
               ),
               setColumnsByInputIndex[index],
             ),
@@ -1309,14 +1321,17 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
           this.options.tableShape.columnShapeByColumnName,
       })
     ) {
-      const recordValuesInLockOrder = [...recordValues].sort(
+      const recordValuesSortedById = [...recordValues].sort(
         (firstRecordValues, secondRecordValues) =>
-          firstRecordValues.id < secondRecordValues.id ? -1 : 1,
+          normalizeRecordId(firstRecordValues.id) <
+          normalizeRecordId(secondRecordValues.id)
+            ? -1
+            : 1,
       );
 
       await updateInputs({
         inputIndexes,
-        mutation: { recordValues: recordValuesInLockOrder },
+        mutation: { recordValues: recordValuesSortedById },
       });
     } else {
       for (const index of inputIndexes) {

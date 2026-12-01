@@ -133,7 +133,7 @@ export class WorkspaceMutationQueryBuilder {
     const parameters = { ...this.parameters };
     const recordValues = this.kind === 'update' ? this.recordValues : undefined;
     const recordValuesParameterName = isDefined(recordValues)
-      ? this.addParameter(parameters, JSON.stringify(recordValues))
+      ? this.addParameter({ parameters, value: JSON.stringify(recordValues) })
       : undefined;
     const setClauses = isDefined(recordValues)
       ? this.buildRecordValuesSetClauses(recordValues)
@@ -154,10 +154,13 @@ export class WorkspaceMutationQueryBuilder {
     return { sql, parameters };
   }
 
-  private addParameter(
-    parameters: Record<string, unknown>,
-    value: unknown,
-  ): string {
+  private addParameter({
+    parameters,
+    value,
+  }: {
+    parameters: Record<string, unknown>;
+    value: unknown;
+  }): string {
     let parameterName = `ormSet_${mutationSetParameterSequence++}`;
 
     while (parameterName in parameters) {
@@ -234,13 +237,13 @@ export class WorkspaceMutationQueryBuilder {
         );
       }
 
-      const parameterName = this.addParameter(
+      const parameterName = this.addParameter({
         parameters,
-        serializeJsonbWriteValue(
+        value: serializeJsonbWriteValue(
           this.tableShape.columnShapeByColumnName[columnName],
           value,
         ),
-      );
+      });
 
       setClauses.push({ columnName, valueExpression: `:${parameterName}` });
     }

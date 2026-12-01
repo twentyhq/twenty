@@ -56,10 +56,13 @@ const buildQuotedTableName = (state: MutationStatementState): string =>
 const buildTableReference = (state: MutationStatementState): string =>
   `${buildQuotedTableName(state)} AS ${escapeIdentifier(state.alias)}`;
 
-const buildRecordValuesSource = (
-  state: MutationStatementState,
-  recordValuesParameterName: string,
-): string =>
+const buildRecordValuesSource = ({
+  state,
+  recordValuesParameterName,
+}: {
+  state: MutationStatementState;
+  recordValuesParameterName: string;
+}): string =>
   `FROM jsonb_populate_recordset(NULL::${buildQuotedTableName(state)}, :${recordValuesParameterName}::jsonb) AS ${escapeIdentifier(MUTATION_RECORD_VALUES_ALIAS)}`;
 
 const buildSetClause = (state: MutationStatementState): string =>
@@ -135,7 +138,10 @@ export const buildMutationStatement = (
     `UPDATE ${buildTableReference(state)}`,
     buildSetClause(state),
     isDefined(state.recordValuesParameterName)
-      ? buildRecordValuesSource(state, state.recordValuesParameterName)
+      ? buildRecordValuesSource({
+          state,
+          recordValuesParameterName: state.recordValuesParameterName,
+        })
       : '',
     whereExpression.length > 0 ? `WHERE ${whereExpression}` : '',
     returningClause,

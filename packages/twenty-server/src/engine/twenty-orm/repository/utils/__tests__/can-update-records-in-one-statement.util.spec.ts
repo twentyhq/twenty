@@ -62,6 +62,15 @@ describe('canUpdateRecordsInOneStatement', () => {
     ).toBe(false);
   });
 
+  it('should refuse a batch writing the same record twice with different id cases', () => {
+    expect(
+      canUpdate([
+        { id: 'one', name: 'Acme' },
+        { id: 'ONE', name: 'Globex' },
+      ]),
+    ).toBe(false);
+  });
+
   it('should refuse a column the table does not have', () => {
     expect(canUpdate([{ id: 'one', missing: 'value' }])).toBe(false);
   });

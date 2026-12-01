@@ -3,6 +3,7 @@ import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type MutationRecordValues } from 'src/engine/twenty-orm/query-builder/workspace-mutation-query-builder';
+import { normalizeRecordId } from 'src/engine/twenty-orm/repository/utils/normalize-record-id.util';
 import { isJsonbFieldMetadataType } from 'src/engine/twenty-orm/sql/utils/serialize-jsonb-write-value.util';
 import { type WorkspaceColumnShape } from 'src/engine/twenty-orm/table-shape/types/workspace-table-shape.type';
 
@@ -66,7 +67,8 @@ export const canUpdateRecordsInOneStatement = ({
 
   const firstColumnNamesKey = getSortedColumnNamesKey(firstRecordValues);
   const hasUniqueRecordIds =
-    new Set(recordValues.map(({ id }) => id)).size === recordValues.length;
+    new Set(recordValues.map(({ id }) => normalizeRecordId(id))).size ===
+    recordValues.length;
 
   return (
     hasUniqueRecordIds &&
