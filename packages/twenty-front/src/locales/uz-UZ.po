@@ -388,7 +388,7 @@ msgstr "{0, plural, one {Taklif yuborish} other {# ta taklif yuborish}}"
 #. placeholder {0}: records.length
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
 msgid "{0, plural, one {Started when # record changed} other {Started when # records changed}}"
-msgstr ""
+msgstr "{0, plural, one {# ta yozuv o‘zgarganda ishga tushdi} other {# ta yozuv o‘zgarganda ishga tushdi}}"
 
 #. js-lingui-id: xpxT5R
 #. placeholder {0}: tools.length
@@ -11830,7 +11830,7 @@ msgstr "Tarjimalarni tahrirlash"
 #. js-lingui-id: kpOb8q
 #: src/modules/side-panel/pages/ai-chat-prompt-details/components/SidePanelAiChatPromptDetailsEditTriggerFooter.tsx
 msgid "Edit trigger"
-msgstr ""
+msgstr "Triggerni tahrirlash"
 
 #. js-lingui-id: 8TA4hU
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
@@ -22251,7 +22251,7 @@ msgstr "Kasr raqamlar soni"
 #. js-lingui-id: TpxSkr
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuSectionVisibleItemLimitEditor.tsx
 msgid "Number of items to show"
-msgstr ""
+msgstr "Ko'rsatiladigan elementlar soni"
 
 #. js-lingui-id: Dh3U6L
 #: src/modules/activities/calendar/components/CalendarEventComposerRecurrenceFields.tsx
@@ -29495,12 +29495,12 @@ msgstr "Boshlandi"
 #. js-lingui-id: NdUAxF
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
 msgid "Started automatically"
-msgstr ""
+msgstr "Avtomatik ravishda boshlandi"
 
 #. js-lingui-id: BWWnfa
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
 msgid "Started on schedule"
-msgstr ""
+msgstr "Jadval bo‘yicha boshlandi"
 
 #. js-lingui-id: hTX65V
 #: src/modules/settings/emailing-domains/components/SettingsEmailingDomainVerifyButton.tsx
@@ -29510,37 +29510,37 @@ msgstr "Tasdiqlash jarayoni boshlandi"
 #. js-lingui-id: Bk0CUE
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
 msgid "Started when {recordChip} changed"
-msgstr ""
+msgstr "{recordChip} o‘zgarganda boshlandi"
 
 #. js-lingui-id: 1fDKLQ
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
 msgid "Started when {recordChip} was created"
-msgstr ""
+msgstr "{recordChip} yaratilganda boshlandi"
 
 #. js-lingui-id: uz8DnA
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
 msgid "Started when {recordChip} was created or updated"
-msgstr ""
+msgstr "{recordChip} yaratilganda yoki yangilanganda boshlandi"
 
 #. js-lingui-id: A1SBb1
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
 msgid "Started when {recordChip} was deleted"
-msgstr ""
+msgstr "{recordChip} o‘chirib tashlanganda boshlandi"
 
 #. js-lingui-id: vKg/B/
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
 msgid "Started when {recordChip} was permanently deleted"
-msgstr ""
+msgstr "{recordChip} butunlay o‘chirib tashlanganda boshlandi"
 
 #. js-lingui-id: Zp5yru
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
 msgid "Started when {recordChip} was restored"
-msgstr ""
+msgstr "{recordChip} tiklanganda boshlandi"
 
 #. js-lingui-id: xmVPwF
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
 msgid "Started when {recordChip} was updated"
-msgstr ""
+msgstr "{recordChip} yangilanganda boshlandi"
 
 #. js-lingui-id: rCIXU9
 #: src/modules/settings/billing/components/internal/SettingsBillingSubscriptionInfoCard.tsx

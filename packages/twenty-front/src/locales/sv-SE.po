@@ -388,7 +388,7 @@ msgstr "{0, plural, one {Skicka inbjudan} other {Skicka # inbjudningar}}"
 #. placeholder {0}: records.length
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
 msgid "{0, plural, one {Started when # record changed} other {Started when # records changed}}"
-msgstr ""
+msgstr "{0, plural, one {Startade när # post ändrades} other {Startade när # poster ändrades}}"
 
 #. js-lingui-id: xpxT5R
 #. placeholder {0}: tools.length
@@ -11830,7 +11830,7 @@ msgstr "Redigera översättningar"
 #. js-lingui-id: kpOb8q
 #: src/modules/side-panel/pages/ai-chat-prompt-details/components/SidePanelAiChatPromptDetailsEditTriggerFooter.tsx
 msgid "Edit trigger"
-msgstr ""
+msgstr "Redigera utlösare"
 
 #. js-lingui-id: 8TA4hU
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
@@ -22253,7 +22253,7 @@ msgstr "Antal decimaler"
 #. js-lingui-id: TpxSkr
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuSectionVisibleItemLimitEditor.tsx
 msgid "Number of items to show"
-msgstr ""
+msgstr "Antal objekt att visa"
 
 #. js-lingui-id: Dh3U6L
 #: src/modules/activities/calendar/components/CalendarEventComposerRecurrenceFields.tsx
@@ -29499,12 +29499,12 @@ msgstr "Startad"
 #. js-lingui-id: NdUAxF
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
 msgid "Started automatically"
-msgstr ""
+msgstr "Startades automatiskt"
 
 #. js-lingui-id: BWWnfa
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
 msgid "Started on schedule"
-msgstr ""
+msgstr "Startades enligt schema"
 
 #. js-lingui-id: hTX65V
 #: src/modules/settings/emailing-domains/components/SettingsEmailingDomainVerifyButton.tsx
@@ -29514,37 +29514,37 @@ msgstr "Startade verifieringsprocess"
 #. js-lingui-id: Bk0CUE
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
 msgid "Started when {recordChip} changed"
-msgstr ""
+msgstr "Startades när {recordChip} ändrades"
 
 #. js-lingui-id: 1fDKLQ
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
 msgid "Started when {recordChip} was created"
-msgstr ""
+msgstr "Startades när {recordChip} skapades"
 
 #. js-lingui-id: uz8DnA
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
 msgid "Started when {recordChip} was created or updated"
-msgstr ""
+msgstr "Startades när {recordChip} skapades eller uppdaterades"
 
 #. js-lingui-id: A1SBb1
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
 msgid "Started when {recordChip} was deleted"
-msgstr ""
+msgstr "Startades när {recordChip} raderades"
 
 #. js-lingui-id: vKg/B/
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
 msgid "Started when {recordChip} was permanently deleted"
-msgstr ""
+msgstr "Startades när {recordChip} raderades permanent"
 
 #. js-lingui-id: Zp5yru
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
 msgid "Started when {recordChip} was restored"
-msgstr ""
+msgstr "Startades när {recordChip} återställdes"
 
 #. js-lingui-id: xmVPwF
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
 msgid "Started when {recordChip} was updated"
-msgstr ""
+msgstr "Startades när {recordChip} uppdaterades"
 
 #. js-lingui-id: rCIXU9
 #: src/modules/settings/billing/components/internal/SettingsBillingSubscriptionInfoCard.tsx

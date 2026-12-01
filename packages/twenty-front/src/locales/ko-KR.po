@@ -388,7 +388,7 @@ msgstr "{0, plural, other {#명 초대 보내기}}"
 #. placeholder {0}: records.length
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
 msgid "{0, plural, one {Started when # record changed} other {Started when # records changed}}"
-msgstr ""
+msgstr "{0, plural, other {#개의 레코드가 변경되었을 때 시작됨}}"
 
 #. js-lingui-id: xpxT5R
 #. placeholder {0}: tools.length
@@ -11830,7 +11830,7 @@ msgstr "번역 편집"
 #. js-lingui-id: kpOb8q
 #: src/modules/side-panel/pages/ai-chat-prompt-details/components/SidePanelAiChatPromptDetailsEditTriggerFooter.tsx
 msgid "Edit trigger"
-msgstr ""
+msgstr "트리거 편집"
 
 #. js-lingui-id: 8TA4hU
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
@@ -22251,7 +22251,7 @@ msgstr "소수점 자리수"
 #. js-lingui-id: TpxSkr
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuSectionVisibleItemLimitEditor.tsx
 msgid "Number of items to show"
-msgstr ""
+msgstr "표시할 항목 수"
 
 #. js-lingui-id: Dh3U6L
 #: src/modules/activities/calendar/components/CalendarEventComposerRecurrenceFields.tsx
@@ -29495,12 +29495,12 @@ msgstr "시작됨"
 #. js-lingui-id: NdUAxF
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
 msgid "Started automatically"
-msgstr ""
+msgstr "자동으로 시작됨"
 
 #. js-lingui-id: BWWnfa
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
 msgid "Started on schedule"
-msgstr ""
+msgstr "예약에 따라 시작됨"
 
 #. js-lingui-id: hTX65V
 #: src/modules/settings/emailing-domains/components/SettingsEmailingDomainVerifyButton.tsx
@@ -29510,37 +29510,37 @@ msgstr "확인 과정 시작됨"
 #. js-lingui-id: Bk0CUE
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
 msgid "Started when {recordChip} changed"
-msgstr ""
+msgstr "{recordChip} 변경 시 시작됨"
 
 #. js-lingui-id: 1fDKLQ
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
 msgid "Started when {recordChip} was created"
-msgstr ""
+msgstr "{recordChip} 생성 시 시작됨"
 
 #. js-lingui-id: uz8DnA
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
 msgid "Started when {recordChip} was created or updated"
-msgstr ""
+msgstr "{recordChip} 생성 또는 업데이트 시 시작됨"
 
 #. js-lingui-id: A1SBb1
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
 msgid "Started when {recordChip} was deleted"
-msgstr ""
+msgstr "{recordChip} 삭제 시 시작됨"
 
 #. js-lingui-id: vKg/B/
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
 msgid "Started when {recordChip} was permanently deleted"
-msgstr ""
+msgstr "{recordChip} 영구 삭제 시 시작됨"
 
 #. js-lingui-id: Zp5yru
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
 msgid "Started when {recordChip} was restored"
-msgstr ""
+msgstr "{recordChip} 복원 시 시작됨"
 
 #. js-lingui-id: xmVPwF
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
 msgid "Started when {recordChip} was updated"
-msgstr ""
+msgstr "{recordChip} 업데이트 시 시작됨"
 
 #. js-lingui-id: rCIXU9
 #: src/modules/settings/billing/components/internal/SettingsBillingSubscriptionInfoCard.tsx
