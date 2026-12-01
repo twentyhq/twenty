@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
 import { doNotTranslate } from 'twenty-shared/i18n';
+import { subscribeToMailboxEvent } from '../utils/email/subscribeToMailboxEvent';
 import { isDarkColor } from '../utils/isDarkColor';
 
 type ColorScheme = 'light' | 'dark';
@@ -31,11 +32,10 @@ const subscribe = (onThemeChange: () => void) => {
     return () => {};
   }
 
-  mailbox.addHandlerAsync(Office.EventType.OfficeThemeChanged, onThemeChange);
-
-  return () => {
-    mailbox.removeHandlerAsync(Office.EventType.OfficeThemeChanged);
-  };
+  return subscribeToMailboxEvent({
+    eventName: 'OfficeThemeChanged',
+    listener: onThemeChange,
+  });
 };
 
 export const useOfficeColorScheme = (): ColorScheme =>

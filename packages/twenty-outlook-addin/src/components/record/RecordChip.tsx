@@ -1,5 +1,4 @@
 import { Avatar } from 'twenty-ui/primitives/data-display';
-import { getAvatarInitial } from 'twenty-ui/utilities';
 
 import { type RecordSummary } from '../../types/RecordSummary';
 
@@ -13,7 +12,7 @@ export const RecordChip = ({ record, onOpen }: RecordChipProps) => (
     <Avatar
       src={record.imageUrl}
       name={record.label}
-      colorSeed={getAvatarInitial(record.label)}
+      colorSeed={record.id}
       size="xs"
       shape={record.objectName === 'person' ? 'circle' : 'rounded-square'}
     />

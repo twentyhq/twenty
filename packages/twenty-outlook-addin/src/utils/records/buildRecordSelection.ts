@@ -3,6 +3,7 @@ import { COMPOSITE_FIELD_SELECTIONS } from '../../constants/COMPOSITE_FIELD_SELE
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { type ObjectMetadata } from '../../types/ObjectMetadata';
 import { buildLabelSelection } from '../metadata/buildLabelSelection';
+import { getLabelIdentifierField } from '../metadata/getLabelIdentifierField';
 import { findObjectMetadata } from './findObjectMetadata';
 import { isDisplayedField } from './isDisplayedField';
 
@@ -68,10 +69,19 @@ export const buildRecordSelection = ({
       }
 
       return field.relation.type === 'ONE_TO_MANY'
-        ? doNotTranslate(`${field.name} { edges { node ${relatedSelection} } }`)
+        ? doNotTranslate(
+            `${field.name} { totalCount edges { node ${relatedSelection} } }`,
+          )
         : `${field.name} ${relatedSelection}`;
     })
     .filter(isDefined);
+
+  // The name heads the page even when its field type is not one shown as a row, such as UUID
+  const labelField = getLabelIdentifierField(objectMetadata);
+  const labelSelection =
+    isDefined(labelField) && !isDisplayedField(labelField)
+      ? buildLabelSelection(objectMetadata)
+      : null;
 
   // System field, so not displayed as a row, but the page shows when the record was added
   const hasCreatedAt = objectMetadata.fieldsList.some(
@@ -79,8 +89,11 @@ export const buildRecordSelection = ({
   );
 
   return doNotTranslate(
-    ['id', ...(hasCreatedAt ? ['createdAt'] : []), ...fieldSelections].join(
-      ' ',
-    ),
+    [
+      'id',
+      ...(hasCreatedAt ? ['createdAt'] : []),
+      ...(isDefined(labelSelection) ? [labelSelection] : []),
+      ...fieldSelections,
+    ].join(' '),
   );
 };

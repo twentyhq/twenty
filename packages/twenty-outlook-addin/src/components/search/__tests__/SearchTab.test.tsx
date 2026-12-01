@@ -77,5 +77,6 @@ describe('SearchTab', () => {
       screen.getByRole('searchbox', { name: 'Search Twenty' }),
     ).toHaveValue('ada');
     expect(screen.getByRole('button', { name: /Ada Lovelace/ })).toBeVisible();
+    expect(api.searchRecords).toHaveBeenCalledTimes(1);
   });
 });

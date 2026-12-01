@@ -30,6 +30,12 @@ const readPhone = (value: unknown): string | null => {
     : primaryPhoneNumber;
 };
 
+// The server caps each related list, so the badge shows the count it reports
+const readTotalCount = (value: unknown): number | null =>
+  isPlainObject(value) && typeof value.totalCount === 'number'
+    ? value.totalCount
+    : null;
+
 const readConnectionNodes = (value: unknown): Record<string, unknown>[] => {
   if (
     !isPlainObject(value) ||
@@ -120,6 +126,7 @@ export const mapRecordDetails = ({
           label: field.label,
           icon: field.icon,
           records,
+          totalCount: readTotalCount(rawValue) ?? records.length,
         });
       }
 

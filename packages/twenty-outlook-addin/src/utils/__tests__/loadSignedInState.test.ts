@@ -1,0 +1,58 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { TwentyRequestError } from '../../errors/TwentyRequestError';
+import { type Session } from '../../types/Session';
+import { loadSignedInState } from '../loadSignedInState';
+import { readStoredSession, writeStoredSession } from '../sessionStore';
+
+const api = vi.hoisted(() => ({ fetchCurrentWorkspace: vi.fn() }));
+
+vi.mock('../fetchCurrentWorkspace', () => ({
+  fetchCurrentWorkspace: api.fetchCurrentWorkspace,
+}));
+
+const session: Session = {
+  issuer: 'https://acme.twenty.com',
+  clientId: 'client-id',
+  tokenEndpoint: 'https://acme.twenty.com/oauth/token',
+  accessToken: 'access',
+  refreshToken: 'refresh',
+  expiresAt: Date.now() + 3_600_000,
+};
+
+describe('loadSignedInState', () => {
+  afterEach(() => {
+    api.fetchCurrentWorkspace.mockReset();
+  });
+
+  it('is signed out without a stored session', async () => {
+    await expect(loadSignedInState()).resolves.toEqual({
+      status: 'signed-out',
+      errorMessage: null,
+    });
+  });
+
+  it('clears the session Twenty no longer accepts', async () => {
+    writeStoredSession(session);
+    api.fetchCurrentWorkspace.mockRejectedValue(
+      new TwentyRequestError({ message: 'Unauthorized', status: 401 }),
+    );
+
+    await expect(loadSignedInState()).resolves.toEqual({
+      status: 'signed-out',
+      errorMessage: 'Your Twenty session has ended. Connect again.',
+    });
+    expect(readStoredSession()).toBeNull();
+  });
+
+  it('keeps the session on other errors', async () => {
+    writeStoredSession(session);
+    api.fetchCurrentWorkspace.mockRejectedValue(new Error('Network down'));
+
+    await expect(loadSignedInState()).resolves.toEqual({
+      status: 'signed-out',
+      errorMessage: 'Network down',
+    });
+    expect(readStoredSession()).not.toBeNull();
+  });
+});

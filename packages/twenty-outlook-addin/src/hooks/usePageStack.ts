@@ -6,7 +6,14 @@ export const usePageStack = () => {
   const [pages, setPages] = useState<RecordPageTarget[]>([]);
 
   const openPage = useCallback((page: RecordPageTarget) => {
-    setPages((currentPages) => [...currentPages, page]);
+    setPages((currentPages) => {
+      const currentPage = currentPages.at(-1);
+
+      return currentPage?.objectName === page.objectName &&
+        currentPage.recordId === page.recordId
+        ? currentPages
+        : [...currentPages, page];
+    });
   }, []);
 
   const goBack = useCallback(() => {

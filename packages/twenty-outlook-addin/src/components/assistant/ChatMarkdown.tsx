@@ -16,6 +16,8 @@ export const ChatMarkdown = ({ text, frontendUrl }: ChatMarkdownProps) => (
             {children}
           </a>
         ),
+        // A reply could embed an image URL carrying email or record data, so images are never fetched
+        img: ({ alt }) => <span>{alt}</span>,
       }}
     >
       {replaceChatReferences({ text, frontendUrl })}

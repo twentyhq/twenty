@@ -28,7 +28,7 @@ describe('buildRecordSelection', () => {
     });
 
     expect(selection).toContain(
-      'people { edges { node { id name { firstName lastName } } } }',
+      'people { totalCount edges { node { id name { firstName lastName } } } }',
     );
     expect(selection).not.toContain('attachments');
   });

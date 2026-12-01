@@ -3,6 +3,9 @@ import { i18n } from '../shared/i18n';
 import { type AuthorizationResponse } from '../types/AuthorizationResponse';
 import { type OAuthDiscovery } from '../types/OAuthDiscovery';
 
+// The only error a person causes themselves, by declining the consent screen
+const ACCESS_DENIED_ERROR = 'access_denied';
+
 export const getAuthorizationCodeOrThrow = ({
   response,
   expectedState,
@@ -30,8 +33,14 @@ export const getAuthorizationCodeOrThrow = ({
     throw new Error(i18n._('Twenty returned a different OAuth issuer.'));
   }
 
-  if (isDefined(response.error) || !isDefined(response.code)) {
+  if (response.error === ACCESS_DENIED_ERROR) {
     throw new Error(i18n._('Twenty connection was canceled.'));
+  }
+
+  if (isDefined(response.error) || !isDefined(response.code)) {
+    throw new Error(
+      i18n._('Twenty could not complete the sign-in. Try again.'),
+    );
   }
 
   return response.code;

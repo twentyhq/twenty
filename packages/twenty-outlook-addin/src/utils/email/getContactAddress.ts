@@ -32,7 +32,8 @@ export const getContactAddress = (): EmailContact | null => {
     };
   }
 
-  const recipient = (item.to ?? []).find(
+  // A sent email's contact is its first other recipient, in To and then in Cc
+  const recipient = [...(item.to ?? []), ...(item.cc ?? [])].find(
     ({ emailAddress }) => !isUserAddress({ emailAddress, userAddress }),
   );
 

@@ -50,7 +50,7 @@ const refreshStoredSession = async (session: Session) => {
   }
 };
 
-// Refresh tokens rotate, so concurrent callers must share one refresh or all but one get signed out.
+// Concurrent callers share one refresh so the pane sends a single token request and stores one rotated token
 export const getFreshSession = async (): Promise<Session | null> => {
   const session = readStoredSession();
 

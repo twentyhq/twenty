@@ -1,3 +1,5 @@
+import { isNonEmptyString } from '@sniptt/guards';
+
 import { SEARCH_QUERY } from '../../constants/AGENT_CHAT_DOCUMENTS';
 import { type RecordSummary } from '../../types/RecordSummary';
 import { requestGraphql } from '../requestGraphql';
@@ -30,6 +32,6 @@ export const searchRecords = async (
     objectLabel: node.objectLabelSingular,
     id: node.recordId,
     label: node.label,
-    imageUrl: node.imageUrl,
+    imageUrl: isNonEmptyString(node.imageUrl) ? node.imageUrl : null,
   }));
 };

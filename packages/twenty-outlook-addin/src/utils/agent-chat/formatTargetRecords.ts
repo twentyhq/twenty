@@ -9,6 +9,10 @@ export const formatTargetRecords = ({
     return i18n._('No matching records');
   }
 
+  if (labels.length === 0) {
+    return i18n._('{totalCount} records', { totalCount });
+  }
+
   const remainingCount = totalCount - labels.length;
   const names = labels.join(', ');
 

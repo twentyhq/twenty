@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -63,7 +63,13 @@ const detailsByRecordId: Record<string, RecordDetails> = {
     phones: [],
     fields: [],
     relations: [
-      { name: 'people', label: 'People', icon: null, records: [ada] },
+      {
+        name: 'people',
+        label: 'People',
+        icon: null,
+        records: [ada],
+        totalCount: 1,
+      },
     ],
   },
 };
@@ -96,9 +102,13 @@ describe('ContactTab', () => {
 
     await userEvent.click(screen.getByRole('button', { name: /Twenty/ }));
 
+    const companyPage = await screen.findByRole('article', { name: 'Twenty' });
+
     expect(
-      await screen.findByRole('article', { name: 'Twenty' }),
-    ).toHaveTextContent('People');
+      within(
+        within(companyPage).getByRole('region', { name: 'People' }),
+      ).getByRole('button', { name: 'Ada Lovelace' }),
+    ).toBeVisible();
 
     await userEvent.click(screen.getByRole('button', { name: 'Back' }));
 
@@ -126,7 +136,7 @@ describe('ContactTab', () => {
 
     expect(onAskAssistant).toHaveBeenCalledTimes(1);
     expect(onAskAssistant).toHaveBeenCalledWith(
-      expect.stringContaining('ada@acme.example'),
+      expect.stringContaining('the person I am emailing with'),
     );
   });
 });

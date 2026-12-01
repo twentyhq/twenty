@@ -8,7 +8,7 @@ import { i18n } from '../../shared/i18n';
 
 type ChatComposerProps = {
   isDisabled: boolean;
-  onSend: (text: string) => void;
+  onSend: (text: string) => Promise<boolean>;
 };
 
 export const ChatComposer = ({ isDisabled, onSend }: ChatComposerProps) => {
@@ -20,8 +20,15 @@ export const ChatComposer = ({ isDisabled, onSend }: ChatComposerProps) => {
       return;
     }
 
-    onSend(text);
+    const sentText = text;
+
     setText('');
+    // A message that could not be sent comes back, unless the person already typed another one
+    void onSend(sentText).then((isSent) => {
+      if (!isSent) {
+        setText((currentText) => (currentText === '' ? sentText : currentText));
+      }
+    });
   };
 
   return (

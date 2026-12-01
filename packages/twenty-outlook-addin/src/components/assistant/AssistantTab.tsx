@@ -27,8 +27,8 @@ export const AssistantTab = ({ chat, frontendUrl }: AssistantTabProps) => {
   const openEmailSubject = useOpenEmailSubject();
 
   const isBusy = status !== 'idle';
-  const lastMessage = messages.at(-1);
-  const isWaitingForReply = isBusy && lastMessage?.role !== 'assistant';
+  // Covers the wait after an approval too, when the last message is still the assistant's card
+  const isWaitingForReply = isBusy && !isDefined(liveMessageId);
 
   return (
     <div className="assistant-tab">
@@ -80,7 +80,7 @@ export const AssistantTab = ({ chat, frontendUrl }: AssistantTabProps) => {
         </div>
         <ChatComposer
           isDisabled={isBusy}
-          onSend={(text) => void sendMessage({ text })}
+          onSend={(text) => sendMessage({ text })}
         />
       </div>
     </div>

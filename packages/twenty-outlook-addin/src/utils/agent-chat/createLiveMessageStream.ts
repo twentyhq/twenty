@@ -10,26 +10,41 @@ export const createLiveMessageStream = ({
 }) => {
   const bridge = new TransformStream<UIMessageChunk, UIMessageChunk>();
   const writer = bridge.writable.getWriter();
+  let hasFailed = false;
+
+  // Once the reader fails every later write rejects too, so only the first failure is reported
+  const fail = (error: unknown) => {
+    if (hasFailed) {
+      return;
+    }
+
+    hasFailed = true;
+    onError(error);
+  };
 
   void (async () => {
     try {
       for await (const message of readUIMessageStream<ExtendedUIMessage>({
         stream: bridge.readable,
-        onError,
+        onError: fail,
       })) {
         onMessage(message);
       }
     } catch (error) {
-      onError(error);
+      fail(error);
     }
   })();
 
   return {
     write: (chunk: UIMessageChunk) => {
-      writer.write(chunk).catch(onError);
+      if (!hasFailed) {
+        writer.write(chunk).catch(fail);
+      }
     },
     close: () => {
-      writer.close().catch(onError);
+      if (!hasFailed) {
+        writer.close().catch(fail);
+      }
     },
   };
 };

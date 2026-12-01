@@ -10,8 +10,9 @@ const email: OpenEmail = {
   from: { displayName: 'Ada Lovelace', emailAddress: 'ada@acme.com' },
   to: [{ displayName: 'me@example.com', emailAddress: 'me@example.com' }],
   cc: [],
-  receivedAt: '2026-11-29T12:44:00.000Z',
+  createdAt: '2026-11-29T12:44:00.000Z',
   bodyExcerpt: 'Can we talk next week?',
+  isBodyTruncated: false,
 };
 
 describe('buildOutlookContextBlock', () => {

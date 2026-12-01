@@ -12,13 +12,13 @@ Passes 1 to 3 of the plan are done (sign-in, chat, record views). Compose mode a
 
 ## Spike results (27 Nov 2026)
 
-### Framing headers: the full Twenty app cannot be the base of the Record tab
+### Framing headers: the full Twenty app cannot be the base of the Contact tab
 
 Twenty serves its HTML documents with `X-Frame-Options: SAMEORIGIN` and `frame-ancestors 'self'` (`packages/twenty-server/src/engine/core-modules/frontend/frontend.service.ts`), and static `.html` files with `X-Frame-Options: DENY` / `frame-ancestors 'none'` (`frontend.module.ts`). This is the same code in Cloud and self-hosted, because the server serves the front.
 
 A workspace admin can opt in through `workspace.allowedEmbeddingOrigins`, which replaces `X-Frame-Options` with a `frame-ancestors` allowlist. So framing is possible per workspace, but the other two blockers stand: the Outlook webview has its own cookie jar (the embedded app would be signed out) and the pane is 350 px wide.
 
-**Decision:** the Record tab is a native view built with twenty-ui, plus an "Open in Twenty" link. An iframe of the full record stays a phase 2 bonus for workspaces that add the add-in's origin to their allowed embedding origins.
+**Decision:** the Contact tab is a native view built with twenty-ui, plus an "Open in Twenty" link. An iframe of the full record stays a phase 2 bonus for workspaces that add the add-in's origin to their allowed embedding origins.
 
 ### MCP with a user OAuth token: yes
 

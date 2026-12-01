@@ -7,6 +7,7 @@ import { ChatMarkdown } from './ChatMarkdown';
 import { ChatSteps } from './ChatSteps';
 import { QuestionCard } from './QuestionCard';
 import { ToolCallApprovalCard } from './ToolCallApprovalCard';
+import { UnsupportedFormNotice } from './UnsupportedFormNotice';
 
 type ChatAssistantMessageProps = {
   message: Pick<ExtendedUIMessage, 'parts'>;
@@ -62,6 +63,10 @@ export const ChatAssistantMessage = ({
                 })
               }
             />
+          );
+        case 'form':
+          return (
+            <UnsupportedFormNotice key={block.key} frontendUrl={frontendUrl} />
           );
         case 'question':
           return (

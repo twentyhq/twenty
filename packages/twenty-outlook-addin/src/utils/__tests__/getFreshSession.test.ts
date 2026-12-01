@@ -89,6 +89,40 @@ describe('getFreshSession', () => {
     expect(readStoredSession()).not.toBeNull();
   });
 
+  it('keeps the session when Twenty fails to refresh it', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(jsonResponse({ status: 500, body: {} })),
+    );
+    writeStoredSession(expiredSession);
+
+    await expect(getFreshSession()).rejects.toThrow(
+      'Twenty returned an error (500).',
+    );
+    expect(readStoredSession()).not.toBeNull();
+  });
+
+  it('refreshes a token that expires within the margin', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      jsonResponse({
+        status: 200,
+        body: {
+          access_token: 'new-access',
+          refresh_token: 'new-refresh',
+          expires_in: 3600,
+        },
+      }),
+    );
+
+    vi.stubGlobal('fetch', fetchMock);
+    writeStoredSession({ ...expiredSession, expiresAt: Date.now() + 30_000 });
+
+    await expect(getFreshSession()).resolves.toMatchObject({
+      accessToken: 'new-access',
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it('does not bring back a session signed out during the refresh', async () => {
     let resolveRefresh: (response: Response) => void = () => {};
 

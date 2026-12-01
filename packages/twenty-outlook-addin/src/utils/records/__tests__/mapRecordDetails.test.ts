@@ -83,6 +83,7 @@ describe('mapRecordDetails', () => {
         records: [
           expect.objectContaining({ id: 'person-1', label: 'Ada Lovelace' }),
         ],
+        totalCount: 1,
       },
     ]);
   });

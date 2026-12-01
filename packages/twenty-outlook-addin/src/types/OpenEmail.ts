@@ -9,6 +9,7 @@ export type OpenEmail = {
   from: EmailContact | null;
   to: EmailContact[];
   cc: EmailContact[];
-  receivedAt: string | null;
+  createdAt: string | null;
   bodyExcerpt: string | null;
+  isBodyTruncated: boolean;
 };

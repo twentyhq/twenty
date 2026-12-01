@@ -16,11 +16,13 @@ export const subscribeToAgentChatEvents = ({
   threadId,
   onEvent,
   onError,
+  onConnected,
 }: {
   issuer: string;
   threadId: string;
   onEvent: (event: AgentChatSubscriptionEvent) => void;
   onError: (message: string) => void;
+  onConnected?: () => void;
 }): (() => void) => {
   const client = createClient({
     url: `${issuer}/metadata`,
@@ -60,6 +62,7 @@ export const subscribeToAgentChatEvents = ({
       },
       complete: () => {},
     },
+    { connected: () => onConnected?.() },
   );
 
   return () => {

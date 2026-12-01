@@ -90,9 +90,9 @@ export const ContactMatchesView = ({
       disabled={isAssistantBusy}
       onClick={() =>
         onAskAssistant(
+          // The address stays in the context block, where the email is marked as untrusted data
           i18n._(
-            'Add {emailAddress} to Twenty as a contact, linked to their company.',
-            { emailAddress },
+            'Add the person I am emailing with in this email to Twenty as a contact, linked to their company.',
           ),
         )
       }

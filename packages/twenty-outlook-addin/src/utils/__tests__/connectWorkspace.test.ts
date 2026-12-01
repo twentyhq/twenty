@@ -40,6 +40,9 @@ describe('connectWorkspace', () => {
     await expect(connectWorkspace(issuer)).rejects.toThrow('canceled');
 
     expect(dialog.open).toHaveBeenCalledTimes(1);
+    expect(dialog.open).toHaveBeenCalledWith(
+      expect.stringContaining('clientId=deleted-client'),
+    );
     expect(getCachedOAuthClientId({ issuer, redirectUri })).toBeUndefined();
   });
 });

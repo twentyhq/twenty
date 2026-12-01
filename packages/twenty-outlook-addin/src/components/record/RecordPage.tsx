@@ -134,7 +134,7 @@ export const RecordPage = ({
           <h3>
             <FieldIcon iconName={relation.icon} />
             <span>{relation.label}</span>
-            <span className="muted">{relation.records.length}</span>
+            <span className="muted">{relation.totalCount}</span>
           </h3>
           <div className="record-relation-chips">
             {relation.records.map((record) => (

@@ -5,15 +5,11 @@ import { type EmailContact } from '../types/OpenEmail';
 import { getContactAddress } from '../utils/email/getContactAddress';
 import { subscribeToItemChanged } from '../utils/email/subscribeToItemChanged';
 
-const SEPARATOR = '\n';
-
 // useSyncExternalStore needs a stable snapshot, so the contact travels as one string
 const getContactKey = () => {
   const contact = getContactAddress();
 
-  return !isDefined(contact)
-    ? null
-    : `${contact.emailAddress}${SEPARATOR}${contact.displayName}`;
+  return isDefined(contact) ? JSON.stringify(contact) : null;
 };
 
 export const useContactAddress = (): EmailContact | null => {
@@ -26,7 +22,5 @@ export const useContactAddress = (): EmailContact | null => {
     return null;
   }
 
-  const [emailAddress, displayName] = contactKey.split(SEPARATOR);
-
-  return { emailAddress, displayName };
+  return JSON.parse(contactKey) as EmailContact;
 };

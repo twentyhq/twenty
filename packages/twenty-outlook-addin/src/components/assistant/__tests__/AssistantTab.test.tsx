@@ -52,8 +52,9 @@ const openEmail: OpenEmail = {
   from: { displayName: 'Ada Lovelace', emailAddress: 'ada@acme.com' },
   to: [],
   cc: [],
-  receivedAt: null,
+  createdAt: null,
   bodyExcerpt: 'Can we talk next week?',
+  isBodyTruncated: false,
 };
 
 const userMessage = ({

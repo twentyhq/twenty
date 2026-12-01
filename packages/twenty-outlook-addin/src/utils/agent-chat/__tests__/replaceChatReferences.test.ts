@@ -14,6 +14,15 @@ describe('replaceChatReferences', () => {
     );
   });
 
+  it('leaves mentions inside code as written', () => {
+    const text =
+      'Use `[[record:company:d4759253-de06-415b-bca6-ede94a586804:Acme]]` as is.';
+
+    expect(
+      replaceChatReferences({ text, frontendUrl: 'https://acme.twenty.com' }),
+    ).toBe(text);
+  });
+
   it('leaves text without mentions as it is', () => {
     expect(
       replaceChatReferences({

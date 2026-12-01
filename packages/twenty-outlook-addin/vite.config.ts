@@ -11,7 +11,9 @@ const getDevHttpsOptions = () => {
   const keyPath = join(DEV_CERTS_DIRECTORY, 'localhost.key');
 
   if (!existsSync(certificatePath) || !existsSync(keyPath)) {
-    return undefined;
+    throw new Error(
+      'No localhost certificate found. Run `yarn certs:install` once, then `yarn dev` again.',
+    );
   }
 
   return {
@@ -21,7 +23,7 @@ const getDevHttpsOptions = () => {
   };
 };
 
-export default defineConfig(({ command }) => ({
+export default defineConfig(({ command, mode }) => ({
   build: {
     outDir: 'dist',
     emptyOutDir: true,
@@ -36,7 +38,9 @@ export default defineConfig(({ command }) => ({
   server: {
     port: 3030,
     strictPort: true,
-    https: command === 'serve' ? getDevHttpsOptions() : undefined,
+    // Vitest also runs as serve, and CI has no localhost certificate
+    https:
+      command === 'serve' && mode !== 'test' ? getDevHttpsOptions() : undefined,
   },
   test: {
     environment: 'jsdom',

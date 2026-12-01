@@ -17,11 +17,13 @@ export const useResolvedProposalFields = (
     () => getProposalFields(proposal.arguments),
     [proposal.arguments],
   );
-  const [resolvedFields, setResolvedFields] = useState<ProposalField[] | null>(
-    null,
-  );
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const objectName = getProposalObjectName(proposal);
+  // Tied to the fields it came from, so a new proposal never shows the previous one's result
+  const [resolution, setResolution] = useState<{
+    sourceFields: ProposalField[];
+    fields: ProposalField[] | null;
+    errorMessage: string | null;
+  } | null>(null);
 
   useEffect(() => {
     if (!isDefined(objectName)) {
@@ -29,8 +31,6 @@ export const useResolvedProposalFields = (
     }
 
     let isCurrent = true;
-
-    setErrorMessage(null);
 
     fetchObjectMetadata()
       .then((objectMetadataItems) =>
@@ -41,14 +41,22 @@ export const useResolvedProposalFields = (
           fetchRecordLabel,
         }),
       )
-      .then((nextFields) => {
+      .then((resolvedFields) => {
         if (isCurrent) {
-          setResolvedFields(nextFields);
+          setResolution({
+            sourceFields: fields,
+            fields: resolvedFields,
+            errorMessage: null,
+          });
         }
       })
       .catch((error: unknown) => {
         if (isCurrent) {
-          setErrorMessage(getErrorMessage(error));
+          setResolution({
+            sourceFields: fields,
+            fields: null,
+            errorMessage: getErrorMessage(error),
+          });
         }
       });
 
@@ -57,5 +65,11 @@ export const useResolvedProposalFields = (
     };
   }, [fields, objectName]);
 
-  return { fields: resolvedFields ?? fields, errorMessage };
+  const currentResolution =
+    resolution?.sourceFields === fields ? resolution : null;
+
+  return {
+    fields: currentResolution?.fields ?? fields,
+    errorMessage: currentResolution?.errorMessage ?? null,
+  };
 };

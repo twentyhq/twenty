@@ -8,8 +8,10 @@ import { getRecordUrl } from '../records/getRecordUrl';
 
 const escapeLinkText = (text: string) => text.replace(/([\\[\]])/g, '\\$1');
 
-// The agent mentions records as [[record:…]] tokens; people should read the record's name
-export const replaceChatReferences = ({
+// Code spans and fenced blocks are shown as written, so tokens inside them are left alone
+const CODE_PATTERN = /(```[\s\S]*?```|`[^`\n]*`)/;
+
+const replaceReferencesInProse = ({
   text,
   frontendUrl,
 }: {
@@ -36,4 +38,21 @@ export const replaceChatReferences = ({
 
       return `[${label}](${recordUrl})`;
     })
+    .join('');
+
+// The agent mentions records as [[record:…]] tokens; people should read the record's name
+export const replaceChatReferences = ({
+  text,
+  frontendUrl,
+}: {
+  text: string;
+  frontendUrl: string;
+}): string =>
+  text
+    .split(CODE_PATTERN)
+    .map((part, index) =>
+      index % 2 === 1
+        ? part
+        : replaceReferencesInProse({ text: part, frontendUrl }),
+    )
     .join('');

@@ -1,5 +1,6 @@
 import { isDefined } from 'twenty-shared/utils';
 import { TwentyRequestError } from '../errors/TwentyRequestError';
+import { i18n } from '../shared/i18n';
 import { type SessionState } from '../types/SessionState';
 import { fetchCurrentWorkspace } from './fetchCurrentWorkspace';
 import { getErrorMessage } from './getErrorMessage';
@@ -29,6 +30,13 @@ export const loadSignedInState = async (): Promise<SessionState> => {
       isStillStoredSession(session)
     ) {
       clearStoredSession();
+    }
+
+    if (error instanceof TwentyRequestError && error.status === 401) {
+      return {
+        status: 'signed-out',
+        errorMessage: i18n._('Your Twenty session has ended. Connect again.'),
+      };
     }
 
     return { status: 'signed-out', errorMessage: getErrorMessage(error) };

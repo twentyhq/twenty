@@ -4,6 +4,7 @@ import {
   ASK_QUESTION_TOOL_NAME,
   type ExtendedUIMessagePart,
   PROPOSE_TOOL_CALL_TOOL_NAME,
+  REQUEST_FORM_TOOL_NAME,
 } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -61,6 +62,14 @@ export const groupMessageParts = (
           ...questionData,
         },
       ];
+    }
+
+    // The pane has no form UI, so an unanswered form is pointed out instead of left as a silent step
+    if (
+      toolName === REQUEST_FORM_TOOL_NAME &&
+      !part.state.startsWith('output-')
+    ) {
+      return [...blocks, { type: 'form', key: part.toolCallId }];
     }
 
     const step = {

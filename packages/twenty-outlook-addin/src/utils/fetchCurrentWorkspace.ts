@@ -1,3 +1,4 @@
+import { isNonEmptyString } from '@sniptt/guards';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { type CurrentWorkspace } from '../types/CurrentWorkspace';
 import { type Session } from '../types/Session';
@@ -25,7 +26,9 @@ export const fetchCurrentWorkspace = async (
   });
 
   return {
-    name: currentWorkspace.displayName ?? currentWorkspace.subdomain,
+    name: isNonEmptyString(currentWorkspace.displayName)
+      ? currentWorkspace.displayName
+      : currentWorkspace.subdomain,
     frontendUrl:
       currentWorkspace.workspaceUrls.customUrl ??
       currentWorkspace.workspaceUrls.subdomainUrl,

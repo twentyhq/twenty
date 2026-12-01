@@ -58,9 +58,10 @@ describe('readOpenEmail', () => {
       id: 'email-1',
       subject: 'Intro',
       from: { emailAddress: 'ada@acme.com' },
-      receivedAt: '2026-11-29T12:00:00.000Z',
+      createdAt: '2026-11-29T12:00:00.000Z',
     });
     expect(email?.bodyExcerpt).toHaveLength(EMAIL_BODY_EXCERPT_MAX_LENGTH);
+    expect(email?.isBodyTruncated).toBe(true);
   });
 
   it('keeps the email without its body when Outlook cannot read it', async () => {

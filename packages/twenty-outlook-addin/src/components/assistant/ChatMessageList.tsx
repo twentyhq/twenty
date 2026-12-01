@@ -33,7 +33,7 @@ export const ChatMessageList = ({
   });
 
   return (
-    <div className="chat-message-list" aria-live="polite">
+    <div className="chat-message-list">
       {messages.map((message) =>
         message.role === 'user' ? (
           <ChatUserMessage key={message.id} message={message} />

@@ -1,9 +1,32 @@
 import { isNonEmptyString } from '@sniptt/guards';
-import { isDefined, isPlainObject } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray, isPlainObject } from 'twenty-shared/utils';
 
 import { REQUEST_TIMEOUT_MS } from '../constants/REQUEST_TIMEOUT_MS';
 import { TwentyRequestError } from '../errors/TwentyRequestError';
 import { i18n } from '../shared/i18n';
+import { getGraphqlErrorMessage } from './getGraphqlErrorMessage';
+
+// A GraphQL endpoint can answer 4xx with its usual errors array; its message beats a bare status
+const readGraphqlErrorMessage = (body: unknown): string | undefined => {
+  if (
+    !isPlainObject(body) ||
+    !Array.isArray(body.errors) ||
+    !isNonEmptyArray(body.errors)
+  ) {
+    return undefined;
+  }
+
+  const [firstError] = body.errors;
+
+  return isPlainObject(firstError) && isNonEmptyString(firstError.message)
+    ? getGraphqlErrorMessage({
+        message: firstError.message,
+        extensions: isPlainObject(firstError.extensions)
+          ? firstError.extensions
+          : undefined,
+      })
+    : undefined;
+};
 
 const readOAuthError = (body: unknown) => {
   if (!isPlainObject(body) || !('error' in body)) {
@@ -38,9 +61,11 @@ export const requestJson = async <TResponse>(
 
   if (!response.ok) {
     throw new TwentyRequestError({
-      message: i18n._('Twenty returned an error ({status}).', {
-        status: response.status,
-      }),
+      message:
+        readGraphqlErrorMessage(body) ??
+        i18n._('Twenty returned an error ({status}).', {
+          status: response.status,
+        }),
       status: response.status,
       oauthError: readOAuthError(body),
     });

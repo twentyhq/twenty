@@ -15,7 +15,7 @@ const isProposeToolCallToolResult = (
   isNonEmptyString(value.proposal.toolLabel) &&
   isPlainObject(value.proposal.arguments);
 
-// propose_tool_call outputs { success, message, result }; anything else is a failed proposal
+// propose_tool_call outputs { success, message, result }; anything else falls back to a plain tool step
 export const getProposalResult = (
   output: unknown,
 ): ProposeToolCallToolResult | null =>

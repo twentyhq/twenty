@@ -21,6 +21,7 @@ export type ChatPartBlock =
       toolCallId: string;
       result: ProposeToolCallToolResult;
     }
+  | { type: 'form'; key: string }
   | {
       type: 'question';
       key: string;

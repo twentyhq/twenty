@@ -21,15 +21,19 @@ export const readOpenEmail = async (): Promise<OpenEmail | null> => {
   // Without its body the email is still worth sending as context; the agent is told it is missing
   const body = await readEmailBody(item).catch(() => null);
 
+  const trimmedBody = body?.trim() ?? null;
+
   return {
     id,
     subject: item.subject,
     from: isDefined(item.from) ? toContact(item.from) : null,
     to: (item.to ?? []).map(toContact),
     cc: (item.cc ?? []).map(toContact),
-    receivedAt: item.dateTimeCreated?.toISOString() ?? null,
-    bodyExcerpt: isDefined(body)
-      ? body.trim().slice(0, EMAIL_BODY_EXCERPT_MAX_LENGTH)
-      : null,
+    // Read mode exposes when the item was created in the mailbox, not a separate receipt time
+    createdAt: item.dateTimeCreated?.toISOString() ?? null,
+    bodyExcerpt: trimmedBody?.slice(0, EMAIL_BODY_EXCERPT_MAX_LENGTH) ?? null,
+    isBodyTruncated:
+      isDefined(trimmedBody) &&
+      trimmedBody.length > EMAIL_BODY_EXCERPT_MAX_LENGTH,
   };
 };

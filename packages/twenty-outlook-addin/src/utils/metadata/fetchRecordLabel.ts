@@ -1,4 +1,5 @@
 import { isNonEmptyString } from '@sniptt/guards';
+import { doNotTranslate } from 'twenty-shared/i18n';
 import { isDefined, isPlainObject, isValidUuid } from 'twenty-shared/utils';
 
 import { GRAPHQL_NAME_PATTERN } from '../../constants/GRAPHQL_NAME_PATTERN';
@@ -29,7 +30,9 @@ export const fetchRecordLabel = async ({
   const data = await requestGraphql<Record<string, unknown>>({
     session: await requireFreshSession(),
     endpoint: 'graphql',
-    query: `query OutlookAddinRecordLabel { ${objectMetadata.nameSingular}(filter: { id: { eq: "${recordId}" } }) { id ${labelSelection} } }`,
+    query: doNotTranslate(
+      `query OutlookAddinRecordLabel { ${objectMetadata.nameSingular}(filter: { id: { eq: "${recordId}" } }) { id ${labelSelection} } }`,
+    ),
   });
 
   const record = data[objectMetadata.nameSingular];

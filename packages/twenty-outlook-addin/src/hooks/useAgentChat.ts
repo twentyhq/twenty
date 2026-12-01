@@ -157,20 +157,21 @@ export const useAgentChat = () => {
           isSettled = true;
           clearTimeout(timeout);
         };
-        const timeout = setTimeout(() => {
-          settle();
-          resolve();
-        }, FIRST_EVENT_TIMEOUT_MS);
+        const markReady = () => {
+          if (!isSettled) {
+            settle();
+            resolve();
+          }
+        };
+        // The connected signal normally comes first; the timeout only covers proxies that hold it back
+        const timeout = setTimeout(markReady, FIRST_EVENT_TIMEOUT_MS);
 
         unsubscribeRef.current = subscribeToAgentChatEvents({
           issuer: session.issuer,
           threadId,
+          onConnected: markReady,
           onEvent: (event) => {
-            if (!isSettled) {
-              settle();
-              resolve();
-            }
-
+            markReady();
             handleEvent(event);
           },
           onError: (message) => {
@@ -210,11 +211,11 @@ export const useAgentChat = () => {
     }: {
       text: string;
       modelId?: string;
-    }) => {
+    }): Promise<boolean> => {
       const trimmedText = text.trim();
 
       if (!isNonEmptyString(trimmedText) || status !== 'idle') {
-        return;
+        return false;
       }
 
       const messageId = crypto.randomUUID();
@@ -245,7 +246,7 @@ export const useAgentChat = () => {
         });
 
         if (chatGeneration !== chatGenerationRef.current) {
-          return;
+          return true;
         }
 
         // Without a body the context is sent again next turn, giving Outlook another chance to read it
@@ -260,14 +261,18 @@ export const useAgentChat = () => {
 
           return queued || isDefined(streamId) ? 'replying' : 'idle';
         });
+
+        return true;
       } catch (error) {
         if (chatGeneration !== chatGenerationRef.current) {
-          return;
+          return false;
         }
 
         setErrorMessage(getErrorMessage(error));
         setPendingUserMessage(null);
         setStatus('idle');
+
+        return false;
       }
     },
     [ensureSubscribedThread, status],

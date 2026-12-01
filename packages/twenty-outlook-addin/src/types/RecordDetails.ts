@@ -13,6 +13,7 @@ export type RecordRelationList = {
   label: string;
   icon: string | null;
   records: RecordSummary[];
+  totalCount: number;
 };
 
 export type RecordDetails = {
