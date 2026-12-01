@@ -15,8 +15,7 @@ type RecordsPermissionsMetadataMaps = Pick<
   | 'temporaryChannelWriteAccess'
 >;
 
-// Each check reads one object's entry but this computes every object's, so it runs
-// once per principals and metadata snapshot; both are immutable, so a hit is never stale
+// Computes every object's entry, so it runs once per immutable principals and metadata snapshot
 const recordsPermissionsByMetadataMapsByPrincipals = new WeakMap<
   PermissionsPrincipalsWithRolesContext,
   WeakMap<RecordsPermissionsMetadataMaps, RoleRecordsPermissions>

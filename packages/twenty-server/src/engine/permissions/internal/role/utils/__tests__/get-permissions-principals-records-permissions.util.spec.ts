@@ -13,13 +13,31 @@ jest.mock(
   }),
 );
 
-const buildPrincipals = () =>
-  ({ workspaceId: 'workspace-id' }) as PermissionsPrincipalsWithRolesContext;
+const buildPrincipals = (): PermissionsPrincipalsWithRolesContext => ({
+  workspaceId: 'workspace-id',
+  mainPrincipal: {
+    type: 'workspaceMember',
+    workspaceMemberId: 'workspace-member-id',
+    roleIds: ['role-id'],
+  },
+  applicationPrincipal: { type: 'application', applicationId: 'app-id' },
+});
 
 const buildMetadataMaps = () => ({
   rolesPermissions: {},
   flatObjectMetadataMaps: createEmptyFlatEntityMaps(),
   flatFieldMetadataMaps: createEmptyFlatEntityMaps(),
+  temporaryChannelWriteAccess: {
+    objectMetadataIds: ['message-object-id'],
+    adminRoleId: 'admin-role-id',
+    adminWriteAccess: {
+      canCreateAllRecords: true,
+      canUpdateAllRecords: true,
+      canSoftDeleteAllRecords: true,
+      canDestroyAllRecords: false,
+    },
+    isRestoredForAdminMembers: true,
+  },
 });
 
 describe('getPermissionsPrincipalsRecordsPermissions', () => {
@@ -40,6 +58,10 @@ describe('getPermissionsPrincipalsRecordsPermissions', () => {
 
     expect(second).toBe(first);
     expect(computePrincipalsRecordsPermissions).toHaveBeenCalledTimes(1);
+    expect(computePrincipalsRecordsPermissions).toHaveBeenCalledWith({
+      principals,
+      ...metadataMaps,
+    });
   });
 
   it('should compute again for other principals or another metadata snapshot', () => {
