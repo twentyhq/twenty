@@ -30,6 +30,7 @@ import { useIsMobile } from 'twenty-ui/utilities';
 import AppsCoverDark from '~/pages/settings/applications/assets/cover-dark.png';
 import AppsCoverLight from '~/pages/settings/applications/assets/cover-light.png';
 import { SettingsDevelopersClaimErrorTabEffect } from '~/pages/settings/developers/components/SettingsDevelopersClaimErrorTabEffect';
+import { SettingsDevelopersLogsSection } from '~/pages/settings/developers/components/SettingsDevelopersLogsSection';
 import { SettingsDevelopersAppsTab } from '~/pages/settings/developers/tabs/SettingsDevelopersAppsTab';
 import { SettingsDevelopersCliTab } from '~/pages/settings/developers/tabs/SettingsDevelopersCliTab';
 
@@ -159,6 +160,8 @@ export const SettingsDevelopers = () => {
                 </TableFooter>
               </StyledTableContainer>
             </Section.Root>
+
+            <SettingsDevelopersLogsSection />
           </StyledTabContent>
         )}
 
