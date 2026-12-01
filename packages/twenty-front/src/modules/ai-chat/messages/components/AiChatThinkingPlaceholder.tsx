@@ -73,7 +73,7 @@ export const AiChatThinkingPlaceholder = ({
             createdAt: new Date().toISOString(),
             isBuiltInAssistant: true,
           }}
-          activity="thinking"
+          activity="busy"
           status={thinkingStatus}
         />
       ) : (

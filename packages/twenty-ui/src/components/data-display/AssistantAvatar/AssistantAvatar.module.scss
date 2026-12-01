@@ -28,12 +28,6 @@
   background-color: var(--assistant-avatar-face-color);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .root:not([data-activity])[data-animated='true'] > .face {
-    display: none;
-  }
-}
-
 @property --assistant-avatar-turn {
   syntax: '<number>';
   inherits: true;
@@ -142,13 +136,12 @@
           var(--assistant-avatar-pointer-weight)
       );
 
-      &:not([data-activity]),
       &[data-activity='static'],
       &[data-activity='idle'] {
         animation-play-state: paused;
       }
 
-      &:is([data-activity='thinking'], [data-activity='working']) {
+      &[data-activity='busy'] {
         --assistant-avatar-motion: 1;
       }
 

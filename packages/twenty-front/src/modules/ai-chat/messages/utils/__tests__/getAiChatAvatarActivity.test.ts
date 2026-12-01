@@ -20,14 +20,14 @@ describe('getAiChatAvatarActivity', () => {
     const reply = (parts: ExtendedUIMessagePart[]) =>
       getAiChatAvatarActivity({ parts, isStreaming: true, isHovered: true });
 
-    expect(reply([])).toBe('thinking');
-    expect(reply([ACTIVE_TOOL, STREAMING_TEXT])).toBe('working');
+    expect(reply([])).toBe('busy');
+    expect(reply([ACTIVE_TOOL, STREAMING_TEXT])).toBe('busy');
     const toolResult = {
       ...ACTIVE_TOOL,
       state: 'output-available',
       output: [],
     } as const;
-    expect(reply([toolResult])).toBe('thinking');
+    expect(reply([toolResult])).toBe('busy');
     expect(reply([toolResult, STREAMING_TEXT])).toBe('static');
   });
 

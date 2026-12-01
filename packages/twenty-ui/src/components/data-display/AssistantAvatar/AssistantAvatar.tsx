@@ -10,7 +10,6 @@ import { useMediaQuery } from '@ui/utilities/responsive/hooks/useMediaQuery';
 
 import styles from './AssistantAvatar.module.scss';
 import { AssistantAvatarActivityFace } from './internal/components/AssistantAvatarActivityFace';
-import { AnimatedAssistantAvatarFace } from './internal/components/AnimatedAssistantAvatarFace';
 import { AssistantAvatarLayer } from './internal/components/AssistantAvatarLayer';
 import { ASSISTANT_AVATAR_BODY_ASSET_BY_SHAPE } from './internal/constants/assistantAvatarBodyAssetByShape.constant';
 import {
@@ -30,7 +29,7 @@ export const AssistantAvatar = ({
   isAnimated = false,
   followsPointer = false,
   ref,
-  activity,
+  activity = isAnimated ? 'idle' : 'static',
   className,
   style,
   'aria-label': ariaLabel,
@@ -40,7 +39,7 @@ export const AssistantAvatar = ({
 }: AssistantAvatarProps) => {
   const avatarRef = useAssistantAvatarPointerTracking(followsPointer);
   const mergedRef = useMergedRefs(avatarRef, ref);
-  const isPulsing = activity === 'thinking' || activity === 'working';
+  const isPulsing = activity === 'busy';
   const wasPulsingOnMount = useRef(isPulsing);
   useLayoutEffect(() => {
     const avatar = avatarRef.current;
@@ -53,17 +52,16 @@ export const AssistantAvatar = ({
       avatar.style.setProperty('--assistant-avatar-head-delay', `${-time}ms`);
     }
   }, [avatarRef]);
-  const isActive = activity !== undefined && activity !== 'static';
+  const isActive = activity !== 'static';
+  // Keep the loaded layers through the return to rest, even on a quick re-entry.
   const [hasBeenActive, setHasBeenActive] = useState(isActive);
   if (isActive && !hasBeenActive) {
     setHasBeenActive(true);
   }
-  // Keep the loaded layers through the return to rest, even on a quick re-entry.
-  const hasActivityLayers = activity !== undefined && hasBeenActive;
   const allowsMotion = useMediaQuery('(prefers-reduced-motion: no-preference)');
   const poseImage = useAssistantAvatarPoseImage(
     shape,
-    allowsMotion && (hasActivityLayers || followsPointer),
+    allowsMotion && (hasBeenActive || followsPointer),
   );
   const idlePose = useAssistantAvatarIdleGesture(
     face,
@@ -113,7 +111,6 @@ export const AssistantAvatar = ({
       data-size={size}
       data-tracks-pointer={followsPointer || undefined}
       data-activity={activity}
-      data-animated={activity ? isActive : isAnimated}
       role={hasAccessibleName ? 'img' : undefined}
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledBy}
@@ -125,19 +122,12 @@ export const AssistantAvatar = ({
         pose={face}
         className={styles.face}
       />
-      {hasActivityLayers && (
+      {hasBeenActive && (
         <AssistantAvatarActivityFace
           faceAssets={faceAssets}
           idleFace={idlePose.expression ?? face}
           eyesClosed={idlePose.eyesClosed}
           isPulsing={allowsMotion && isPulsing}
-        />
-      )}
-      {!activity && isAnimated && (
-        <AnimatedAssistantAvatarFace
-          key={face}
-          face={face}
-          faceAssets={faceAssets}
         />
       )}
     </span>

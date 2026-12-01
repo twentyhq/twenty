@@ -52,7 +52,7 @@ export const PresetSelection: Story = {
       canvas
         .getByRole('radio', { name: 'Ada' })
         .querySelector('[data-size="40"]'),
-    ).toHaveAttribute('data-animated', 'false');
+    ).toHaveAttribute('data-activity', 'static');
     const scout = canvas.getByRole('radio', { name: 'Scout' });
     const scoutAvatar = scout.querySelector('[data-size="40"]');
 

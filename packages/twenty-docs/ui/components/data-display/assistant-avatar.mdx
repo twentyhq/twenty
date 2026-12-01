@@ -40,10 +40,11 @@ Choose shapes independently from expressions and colors.
 | Prop         | Values                                                                                     | Default   |
 | ------------ | ------------------------------------------------------------------------------------------ | --------- |
 | `shape`      | `circle`, `cookie`, `cloud`, `clover`, `flower`, `burst`, `pill`, `arch`, `gem`, `hexagon` | `circle`  |
-| `face`       | `default`, `happy`, `wink`, `surprised`, `sleepy`, `love`                                  | `default` |
+| `face`       | `default`, `happy`, `wink`, `surprised`, `curious`, `playful`, `love`, `sleepy`                                  | `default` |
 | `color`      | `blue`, `sky`, `turquoise`, `green`, `yellow`, `orange`, `red`, `pink`, `purple`, `gray`   | `blue`    |
 | `size`       | `14`, `16`, `20`, `24`, `40` pixels                                                        | `24`      |
-| `isAnimated` | `true`, `false`                                                                            | `false`   |
+| `activity` | `static`, `idle`, `busy` | `static` |
+| `followsPointer` | `true`, `false` | `false` |
 
 The body and face use the selected palette's theme tokens and follow the surrounding light or dark theme. Set `size` for a square character. Native attributes, events, `className`, `style`, and `ref` target the outer span; explicit styles override its dimensions and palette defaults.
 
@@ -61,15 +62,15 @@ export const CustomAssistant = () => (
 );
 ```
 
-## Idle animation
+## Activity
 
-Set `isAnimated` to play the selected expression's idle loop. Default blinks and glances sideways, Happy lifts its eyes, Wink closes one eye, Surprised widens its eyes, Sleepy floats a sleep mark, and Love pulses its heart eyes. The body stays still.
+With `activity="idle"`, the avatar holds its chosen face between occasional blinks, glances, and brief expressions. Use `activity="busy"` for both thinking and tool calls. The eyes pulse alternately as the head turns.
 
 ```tsx
 import { AssistantAvatar } from 'twenty-ui/components/data-display';
 
 export const AnimatedAssistant = () => (
-  <AssistantAvatar face="happy" isAnimated aria-label="Workspace assistant" />
+  <AssistantAvatar face="happy" activity="idle" aria-label="Workspace assistant" />
 );
 ```
 
@@ -79,9 +80,9 @@ export const AnimatedAssistant = () => (
   height={180}
 />
 
-Animation is off by default. Set `isAnimated={false}` to display the static expression, including the visible wink. When the browser prefers reduced motion, the component displays the static expression even when `isAnimated` is enabled. The preference also applies if it changes while the character is displayed.
+The default is `static`. For compatibility, `isAnimated` selects `idle` when true and `static` when false. An explicit `activity` takes precedence.
 
-The application owns the animation toggle. This prop controls idle presentation and does not represent listening, speaking, thinking, or other assistant activity.
+Enable `followsPointer` to let the eyes lead the head toward the mouse. With reduced motion enabled, the avatar displays its chosen face without motion.
 
 ## Accessibility
 

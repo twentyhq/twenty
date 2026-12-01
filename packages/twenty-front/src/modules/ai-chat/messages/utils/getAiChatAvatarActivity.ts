@@ -16,20 +16,15 @@ export const getAiChatAvatarActivity = ({
     return isHovered ? 'idle' : 'static';
   }
 
-  if (
-    parts.some(
-      (part) =>
-        (isToolUIPart(part) && isThinkingStepPartActive(part, isStreaming)) ||
-        (part.type === 'data-code-execution' &&
-          (part.data.state === 'pending' || part.data.state === 'running')),
-    )
-  ) {
-    return 'working';
-  }
-
-  return parts.some(
+  const isStreamingText = parts.some(
     (part) => part.type === 'text' && part.state === 'streaming',
-  )
-    ? 'static'
-    : 'thinking';
+  );
+  const hasActiveTool = parts.some(
+    (part) =>
+      (isToolUIPart(part) && isThinkingStepPartActive(part, isStreaming)) ||
+      (part.type === 'data-code-execution' &&
+        (part.data.state === 'pending' || part.data.state === 'running')),
+  );
+
+  return isStreamingText && !hasActiveTool ? 'static' : 'busy';
 };

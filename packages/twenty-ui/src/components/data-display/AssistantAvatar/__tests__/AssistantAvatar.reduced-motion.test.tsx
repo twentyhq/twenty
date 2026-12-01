@@ -16,7 +16,7 @@ it('displays every static expression when the browser prefers reduced motion', (
         <AssistantAvatar
           key={`animated-${face}`}
           face={face}
-          isAnimated
+          activity="idle"
           aria-label={`Animated ${face}`}
         />
       ))}

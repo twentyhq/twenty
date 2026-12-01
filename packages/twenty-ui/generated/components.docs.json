@@ -14201,6 +14201,13 @@
     "slug": "components/data-display/assistant-avatar",
     "props": [
       {
+        "name": "activity",
+        "type": "\"busy\" | \"idle\" | \"static\"",
+        "required": false,
+        "defaultValue": "static",
+        "description": "Visual state of the avatar. Idle adds occasional gestures. Busy pulses the eyes and turns the head."
+      },
+      {
         "name": "aria-hidden",
         "type": "Booleanish",
         "required": false,
@@ -14237,17 +14244,24 @@
       },
       {
         "name": "face",
-        "type": "\"default\" | \"happy\" | \"love\" | \"sleepy\" | \"surprised\" | \"wink\"",
+        "type": "\"curious\" | \"default\" | \"happy\" | \"love\" | \"playful\" | \"sleepy\" | \"surprised\" | \"wink\"",
         "required": false,
         "defaultValue": "default",
         "description": "Expression displayed over the body."
+      },
+      {
+        "name": "followsPointer",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Lets the eyes lead as the head follows the mouse."
       },
       {
         "name": "isAnimated",
         "type": "boolean",
         "required": false,
         "defaultValue": "false",
-        "description": "Plays the selected expression's idle loop. Displays the static expression when the browser prefers reduced motion."
+        "description": "Compatibility alias. True selects idle and false selects static when activity is omitted."
       },
       {
         "name": "shape",
@@ -15884,8 +15898,15 @@
         "name": "size",
         "type": "string | number",
         "required": false,
-        "defaultValue": "14",
+        "defaultValue": "16",
         "description": "Width and height in pixels."
+      },
+      {
+        "name": "stroke",
+        "type": "string | number",
+        "required": false,
+        "defaultValue": "1.6",
+        "description": "Stroke width of the orbit path."
       }
     ]
   },

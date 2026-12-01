@@ -1,6 +1,6 @@
 .root,
 .idle,
-.working {
+.busy {
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -20,7 +20,7 @@
   }
 
   .idle,
-  .working {
+  .busy {
     opacity: 0;
     visibility: hidden;
     transition:
@@ -29,7 +29,7 @@
   }
 
   [data-activity='idle'] .idle,
-  :is([data-activity='thinking'], [data-activity='working']) .working {
+  [data-activity='busy'] .busy {
     opacity: 1;
     visibility: visible;
     transition-delay: 0s;
@@ -48,19 +48,19 @@
     }
   }
 
-  .working .eyes {
+  .busy .eyes {
     animation: pulse 1.1s ease-in-out infinite paused;
     clip-path: var(--pose-eye-clip, inset(0 50% 0 0));
     transform-origin: 37.5% var(--pose-pulse-origin, 50%);
   }
 
-  .working .eyes + .eyes {
+  .busy .eyes + .eyes {
     animation-delay: -550ms;
     clip-path: var(--pose-eye-clip, inset(0 0 0 50%));
     transform-origin: 62.5% var(--pose-pulse-origin, 50%);
   }
 
-  :is([data-activity='thinking'], [data-activity='working']) .working .eyes {
+  [data-activity='busy'] .busy .eyes {
     animation-play-state: running;
   }
 }

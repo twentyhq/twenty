@@ -17,14 +17,14 @@ export const AssistantAvatarActivityFace = ({
   eyesClosed,
   isPulsing,
 }: AssistantAvatarActivityFaceProps) => {
-  const workingEyesRef = useRef<HTMLSpanElement>(null);
+  const busyEyesRef = useRef<HTMLSpanElement>(null);
 
   useLayoutEffect(() => {
-    if (!isPulsing || !workingEyesRef.current) return;
+    if (!isPulsing || !busyEyesRef.current) return;
 
     // The pending and streamed headers mount separately. Anchor both eye pulses
     // to the document clock so replacing the header preserves their phase.
-    for (const eye of Array.from(workingEyesRef.current.children)) {
+    for (const eye of Array.from(busyEyesRef.current.children)) {
       for (const animation of eye.getAnimations()) {
         animation.startTime = 0;
       }
@@ -40,7 +40,7 @@ export const AssistantAvatarActivityFace = ({
           className={styles.eyes}
         />
       </span>
-      <span ref={workingEyesRef} className={styles.working}>
+      <span ref={busyEyesRef} className={styles.busy}>
         <AssistantAvatarLayer
           pose="left"
           faceAssets={faceAssets}
