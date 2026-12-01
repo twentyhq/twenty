@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { EXECUTE_TOOL_NAME } from '@/ai/constants/ExecuteToolName';
 import { type ToolInput } from '@/ai/types/ToolInput';
 
 const ExecuteToolSchema = z.object({
@@ -17,14 +18,16 @@ export const unwrapToolInput = ({
   toolInput: ToolInput;
   toolName: string;
 } => {
-  if (toolName !== 'execute_tool') {
-    return { toolInput: input, toolName };
+  const normalizedToolName = toolName.replace(/^functions\./, '');
+
+  if (normalizedToolName !== EXECUTE_TOOL_NAME) {
+    return { toolInput: input, toolName: normalizedToolName };
   }
 
   const parsed = ExecuteToolSchema.safeParse(input);
 
   if (!parsed.success) {
-    return { toolInput: input, toolName };
+    return { toolInput: input, toolName: normalizedToolName };
   }
 
   return {

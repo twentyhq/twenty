@@ -25,6 +25,22 @@ const StyledMessagePartsContainer = styled.div`
   display: flex;
   flex-direction: column;
   gap: ${themeCssVariables.spacing[2]};
+
+  @media (prefers-reduced-motion: no-preference) {
+    &[data-is-streaming] > :not(:first-child) {
+      animation: message-part-fade-in
+        calc(${themeCssVariables.animation.duration.normal} * 1s) ease-out both;
+    }
+  }
+
+  @keyframes message-part-fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
 `;
 
 export const AiChatMessagePartsRenderer = ({
@@ -122,7 +138,10 @@ export const AiChatMessagePartsRenderer = ({
 
   return (
     <div>
-      <StyledMessagePartsContainer data-replay-ignore-mutations="true">
+      <StyledMessagePartsContainer
+        data-replay-ignore-mutations="true"
+        data-is-streaming={isLastMessageStreaming || undefined}
+      >
         {!isAuthorHeaderInThinkingSteps &&
           renderAuthorHeader?.({ isWorking: false })}
         {renderItems.map((renderItem, index) =>
