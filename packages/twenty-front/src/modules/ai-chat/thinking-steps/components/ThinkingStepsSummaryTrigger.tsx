@@ -82,6 +82,7 @@ export const ThinkingStepsSummaryTrigger = ({
       <Collapsible.Trigger
         render={
           <StyledSummaryButton
+            data-hover-card-ignore
             data-is-under-header={isUnderHeader || undefined}
           />
         }

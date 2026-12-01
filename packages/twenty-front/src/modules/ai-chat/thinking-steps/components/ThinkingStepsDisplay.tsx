@@ -88,7 +88,7 @@ export const ThinkingStepsDisplay = ({
     <Collapsible.Root
       open={isExpanded}
       onOpenChange={setIsExpanded}
-      render={<StyledContainer data-hover-card-ignore />}
+      render={<StyledContainer />}
     >
       {hasAuthorHeader && (
         <ThinkingStepsHeaderTrigger
@@ -114,7 +114,7 @@ export const ThinkingStepsDisplay = ({
       )}
 
       <Collapsible.Panel>
-        <StyledStepsContentContainer>
+        <StyledStepsContentContainer data-hover-card-ignore>
           {parts.map((part, index) => (
             <ThinkingStepRow
               key={index}
