@@ -74,9 +74,20 @@ Outlook task pane (this app, static HTTPS site)
 - Contact and Search pages are built from the workspace's data model (`objects` on `/metadata`), so they show custom objects and fields too. Twenty's mobile pages could not be reused: they are part of the web app and need its state and router. Each tab keeps its own page history.
 - Icons in `manifest.xml` point at app.twenty.com: Microsoft fetches them server side, so they cannot be served from localhost.
 
+## Hosting
+
+The pane is static files. `ADDIN_URL` builds them together with a production manifest for that host:
+
+```sh
+ADDIN_URL=https://outlook.example.com yarn build   # dist/, including dist/manifest.xml
+yarn office-addin-manifest validate dist/manifest.xml
+```
+
+Serve `dist` at the root of that HTTPS origin, without `X-Frame-Options` or a `frame-ancestors` rule that blocks Outlook: Outlook on the web loads the pane in an iframe. The production manifest keeps a fixed id of its own (`PRODUCTION_MANIFEST_ID`), so it can be installed next to the dev one, and every host shares it. Increase `<Version>` in `manifest.xml` whenever the manifest changes. Sign-in needs no server setup: the pane registers its own callback URL with each workspace.
+
 ## Installing once deployed
 
-Deployment means hosting the built pane at a stable HTTPS URL owned by Twenty and publishing a production `manifest.xml` that points at it. One manifest serves every workspace, Cloud or self-hosted, since the workspace URL is entered at sign-in. Users then get the add-in one of three ways:
+Deployment means hosting the built pane at a stable HTTPS URL owned by Twenty (see [Hosting](#hosting)) and publishing the manifest built for it. One manifest serves every workspace, Cloud or self-hosted, since the workspace URL is entered at sign-in. Users then get the add-in one of three ways:
 
 - **Microsoft Marketplace**, once listed: in Outlook, **Apps** (or **Get add-ins**) → search "Twenty" → **Add**.
 - **Pushed by an admin**: in the Microsoft 365 admin center, **Settings → Integrated apps**, deploy Twenty from the Marketplace or upload the manifest, and pick the users or groups. It shows up in their Outlook on its own, which can take up to a day.

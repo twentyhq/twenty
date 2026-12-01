@@ -1,8 +1,11 @@
+import { isNonEmptyString } from '@sniptt/guards';
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { type Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
+
+import { buildProductionManifest } from './src/build/buildProductionManifest';
 
 const DEV_CERTS_DIRECTORY = join(homedir(), '.office-addin-dev-certs');
 
@@ -35,8 +38,30 @@ const requireDevHttps = (): Plugin => ({
   },
 });
 
+// `ADDIN_URL=https://… yarn build` also writes dist/manifest.xml for that host
+const emitProductionManifest = (): Plugin => ({
+  name: 'emit-production-manifest',
+  apply: 'build',
+  generateBundle() {
+    const addinUrl = process.env.ADDIN_URL;
+
+    if (!isNonEmptyString(addinUrl)) {
+      return;
+    }
+
+    this.emitFile({
+      type: 'asset',
+      fileName: 'manifest.xml',
+      source: buildProductionManifest({
+        manifest: readFileSync(resolve(__dirname, 'manifest.xml'), 'utf8'),
+        addinUrl,
+      }),
+    });
+  },
+});
+
 export default defineConfig(({ command, mode }) => ({
-  plugins: [requireDevHttps()],
+  plugins: [requireDevHttps(), emitProductionManifest()],
   build: {
     outDir: 'dist',
     emptyOutDir: true,

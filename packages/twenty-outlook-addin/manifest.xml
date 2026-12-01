@@ -6,7 +6,7 @@
   xmlns:mailappor="http://schemas.microsoft.com/office/mailappversionoverrides/1.0"
   xsi:type="MailApp">
   <Id>c99cc040-f61b-411a-a28e-7b11656aa345</Id>
-  <Version>0.1.1.0</Version>
+  <Version>1.0.0.0</Version>
   <ProviderName>Twenty</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="Twenty"/>

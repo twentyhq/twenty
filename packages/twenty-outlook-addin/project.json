@@ -13,7 +13,13 @@
         "cwd": "packages/twenty-outlook-addin",
         "command": "yarn build"
       },
-      "inputs": ["default", "^default"],
+      "inputs": [
+        "default",
+        "^default",
+        {
+          "env": "ADDIN_URL"
+        }
+      ],
       "outputs": ["{projectRoot}/dist"]
     },
     "typecheck": {
