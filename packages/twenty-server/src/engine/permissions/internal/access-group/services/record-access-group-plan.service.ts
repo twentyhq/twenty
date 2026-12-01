@@ -404,7 +404,7 @@ export class RecordAccessGroupPlanService {
     return (await this.findSteps(workspaceId)).find(isStepPending);
   }
 
-  async addStepsAfterAccessGroupChanged({
+  async trackRecordStepProgress({
     workspaceId,
     step,
     changedRecordIds,

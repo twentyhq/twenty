@@ -73,7 +73,7 @@ export class RecordAccessGroupDeferredPlanExecutorService {
         },
       );
 
-    await this.recordAccessGroupPlanService.addStepsAfterAccessGroupChanged({
+    await this.recordAccessGroupPlanService.trackRecordStepProgress({
       workspaceId,
       step,
       changedRecordIds,
