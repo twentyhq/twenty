@@ -1,13 +1,21 @@
+import { styled } from '@linaria/react';
 import { type ReactNode } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { ApprovalCard } from 'twenty-ui/components/feedback';
 import { type IconComponent } from 'twenty-ui/icon';
-import { useTheme } from 'twenty-ui/theme';
+import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 import { TextWithChatReferences } from '@/ai-chat/message-content/components/TextWithChatReferences';
 import { AiChatToolCallApprovalRecord } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecord';
 import { useAiChatAskCardFieldFocus } from '@/ai-chat/tool-calls/hooks/useAiChatAskCardFieldFocus';
 import { type AiChatToolCallApprovalCardRecord } from '@/ai-chat/tool-calls/types/AiChatToolCallApprovalCardRecord';
+
+const StyledTitleWithRecord = styled.div`
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: ${themeCssVariables.spacing[1]};
+`;
 
 type AiChatToolCallApprovalCardLayoutProps = {
   title: string;
@@ -33,14 +41,18 @@ export const AiChatToolCallApprovalCardLayout = ({
 
   return (
     <ApprovalCard
-      title={title}
-      titleEndElement={
+      title={
         isDefined(record) ? (
-          <AiChatToolCallApprovalRecord
-            objectNameSingular={record.objectNameSingular}
-            recordId={record.recordId}
-          />
-        ) : undefined
+          <StyledTitleWithRecord>
+            {title}
+            <AiChatToolCallApprovalRecord
+              objectNameSingular={record.objectNameSingular}
+              recordId={record.recordId}
+            />
+          </StyledTitleWithRecord>
+        ) : (
+          title
+        )
       }
       icon={isDefined(Icon) ? <Icon size={theme.icon.size.md} /> : undefined}
       hint={

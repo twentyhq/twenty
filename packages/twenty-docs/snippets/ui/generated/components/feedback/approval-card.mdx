@@ -27,32 +27,12 @@
   How the content is framed: 'boxed' is a white bordered box with inner spacing, 'boxedFlush' the same box without inner spacing for lists that draw their own rows, 'plain' no box. Defaults to 'boxed'.
 </ParamField>
 
-<ParamField body="description" type="ReactNode">
-  Optional supporting text shown under the title.
-</ParamField>
-
-<ParamField body="headerEndElement" type="ReactNode">
-  Optional node at the end of the header row with its own typography, such as a CountPager.
-</ParamField>
-
 <ParamField body="hint" type="ReactNode">
-  Optional supporting text shown at the start of the footer.
+  Optional node at the start of the footer, such as supporting text, the outcome of a decision or a pager.
 </ParamField>
 
 <ParamField body="icon" type="ReactNode">
   Optional decorative icon node shown before the title.
-</ParamField>
-
-<ParamField body="isPadded" type="boolean" default="true">
-  Insets the sections from the border and spaces them apart. Set false for sections that run edge to edge. Defaults to true.
-</ParamField>
-
-<ParamField body="isTitleTruncated" type="boolean" default="true">
-  Truncates the title on one line. Set false for a title that must wrap, such as a question. Defaults to true.
-</ParamField>
-
-<ParamField body="outcome" type="ReactNode">
-  Optional nodes shown under the content, each spaced like a section, such as the result of a decision.
 </ParamField>
 
 <ParamField body="ref" type="Ref&lt;HTMLDivElement&gt;">
@@ -68,9 +48,5 @@
 </ParamField>
 
 <ParamField body="title" type="ReactNode">
-  What the card asks about, truncated on one line unless isTitleTruncated is false. Leave every header slot empty for a card without a header.
-</ParamField>
-
-<ParamField body="titleEndElement" type="ReactNode">
-  Optional node shown right after the title with its typography, such as a record chip. It stays visible while the title truncates.
+  What the card asks about. It wraps when it is long and can hold other nodes, such as a record chip. Leave it and icon empty for a card without a header.
 </ParamField>

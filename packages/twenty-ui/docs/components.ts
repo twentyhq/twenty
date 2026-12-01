@@ -1043,9 +1043,7 @@ export const DOCUMENTED_COMPONENTS = [
     slug: 'components/feedback/approval-card',
     propDescriptions: APPROVAL_CARD_PROP_DESCRIPTIONS,
     propDefaults: {
-      isTitleTruncated: 'true',
       contentVariant: 'boxed',
-      isPadded: 'true',
     },
   },
   {

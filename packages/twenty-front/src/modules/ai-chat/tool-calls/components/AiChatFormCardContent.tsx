@@ -53,7 +53,6 @@ export const AiChatFormCardContent = ({
     <ApprovalCard
       title={title ?? t`Form`}
       icon={<IconForms size={theme.icon.size.md} />}
-      isTitleTruncated={false}
       hint={
         prefilledCount > 0
           ? t`${prefilledCount} of ${fieldCount} fields prefilled`

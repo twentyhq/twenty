@@ -232,8 +232,7 @@ export const AiChatQuestionCard = ({
     <ApprovalCard
       title={<TextWithChatReferences text={currentQuestion.question} />}
       icon={<IconHelpCircle size={theme.icon.size.md} />}
-      isTitleTruncated={false}
-      headerEndElement={
+      hint={
         hasMultipleQuestions ? (
           <CountPager
             aria-label={t`Questions`}

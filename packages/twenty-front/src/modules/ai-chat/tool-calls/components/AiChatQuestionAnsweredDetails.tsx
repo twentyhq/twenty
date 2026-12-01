@@ -17,7 +17,6 @@ const StyledQuestionSection = styled.div`
   display: flex;
   flex-direction: column;
   gap: ${themeCssVariables.spacing[3]};
-  padding: ${themeCssVariables.spacing[2]};
 `;
 
 const StyledQuestionText = styled.p`
@@ -80,7 +79,7 @@ export const AiChatQuestionAnsweredDetails = ({
   const theme = useTheme();
 
   return (
-    <ApprovalCard isPadded={false} contentVariant="plain">
+    <ApprovalCard contentVariant="plain">
       {entries.map(({ question, answer }, entryIndex) => {
         const selectedOptionIndices = answer?.selectedOptionIndices ?? [];
         const freeText = answer?.freeText?.trim();

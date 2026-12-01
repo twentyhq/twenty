@@ -52,11 +52,11 @@ export const DeclineBookingCard = ({
 );
 ```
 
-Most cards need only `title`, `icon`, `hint`, `actions` and the content.
+That covers most cards. The only other prop is `contentVariant`, for content that is not a simple block.
 
 ## Header
 
-The title truncates on one line. Pass `isTitleTruncated={false}` for a title that must wrap, such as a question. `titleEndElement` sits right after the title with the title's typography and stays visible while the title truncates, such as a chip for the record the action changes. `headerEndElement` sits at the end of the row with its own typography, such as a pager. `description` adds a line under the title. Leave every header slot empty for a card without a header.
+The header shows `icon` and `title`. A long title wraps instead of being cut, so a question reads in full. `title` takes any node: to show the record an action changes, pass the text and a chip together in a row. Leave both empty for a card without a header.
 
 ```tsx
 import { useState } from 'react';
@@ -77,8 +77,7 @@ export const FollowUpQuestions = ({ onSend }: { onSend: () => void }) => {
     <ApprovalCard
       title={QUESTIONS[questionIndex]}
       icon={<IconHelpCircle size={16} />}
-      isTitleTruncated={false}
-      headerEndElement={
+      hint={
         <CountPager
           aria-label="Questions"
           index={questionIndex}
@@ -103,11 +102,11 @@ export const FollowUpQuestions = ({ onSend }: { onSend: () => void }) => {
 
 ## Content
 
-The content sits in a white bordered box with inner spacing by default. Use `contentVariant="boxedFlush"` for a list that draws its own rows edge to edge inside the box, and `contentVariant="plain"` for content that draws its own surface, such as an email editor. Several plain children are spaced like sections. Pass `isPadded={false}` for sections that run edge to edge, such as answered questions separated by dividers.
+The content sits in a white bordered box with inner spacing by default. Use `contentVariant="boxedFlush"` for a list that draws its own rows edge to edge inside the box, and `contentVariant="plain"` for content that draws its own surface, such as an email editor. Several plain children are spaced like sections.
 
-## Outcome and footer
+## Footer
 
-`outcome` nodes sit under the content, spaced like sections, such as the feedback left on a decision. The footer appears only when you pass `hint` or `actions`. Name the primary button after the action it runs and put it last. Your application owns the labels, their translations and the loading and disabled states.
+The footer appears only when you pass `hint` or `actions`. `hint` sits at the start of the row: supporting text, the outcome of a decision, or a small control such as the pager above. Name the primary button after the action it runs and put it last. Your application owns the labels, their translations and the loading and disabled states.
 
 In a front component, answer the approval with `useToolCallApproval()` from `twenty-sdk/front-component`. See [logic functions](/developers/extend/apps/logic/logic-functions).
 

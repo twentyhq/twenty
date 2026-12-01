@@ -9,13 +9,7 @@ export type ApprovalCardProps = Omit<
 > & {
   title?: ReactNode;
   icon?: ReactNode;
-  titleEndElement?: ReactNode;
-  headerEndElement?: ReactNode;
-  description?: ReactNode;
-  isTitleTruncated?: boolean;
   contentVariant?: ApprovalCardContentVariant;
-  outcome?: ReactNode;
   hint?: ReactNode;
   actions?: ReactNode;
-  isPadded?: boolean;
 };

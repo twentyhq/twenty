@@ -31,6 +31,13 @@ const SECTION_STYLE: CSSProperties = {
   padding: themeCssVariables.spacing[2],
 };
 
+const TITLE_WITH_CHIP_STYLE: CSSProperties = {
+  alignItems: 'center',
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: themeCssVariables.spacing[1],
+};
+
 const DIVIDER_STYLE: CSSProperties = {
   background: themeCssVariables.border.color.light,
   height: 1,
@@ -67,10 +74,14 @@ export const Display: Story = {
   },
 };
 
-export const TitleEndElement: Story = {
+export const TitleWithChip: Story = {
   args: {
-    title: 'Update',
-    titleEndElement: <Chip>{'Ada Lovelace'}</Chip>,
+    title: (
+      <span style={TITLE_WITH_CHIP_STYLE}>
+        {'Update'}
+        <Chip>{'Ada Lovelace'}</Chip>
+      </span>
+    ),
     icon: <IconUser size={themeCssVariables.icon.size.md} />,
     children: 'Job title: Analyst → Lead engineer',
     actions: (
@@ -107,8 +118,7 @@ export const Question: Story = {
     title:
       'Which team should own the follow-up with Ada Lovelace once the contract is signed and the onboarding call is booked?',
     icon: <IconHelpCircle size={themeCssVariables.icon.size.md} />,
-    isTitleTruncated: false,
-    headerEndElement: (
+    hint: (
       <CountPager
         aria-label={'Questions'}
         index={0}
@@ -137,23 +147,19 @@ export const Question: Story = {
 export const Decided: Story = {
   args: {
     title: 'Update person',
-    description: 'Move Ada Lovelace to the Lead engineer role',
     children: 'Job title: Analyst → Lead engineer',
-    outcome: 'Feedback: use her work email next time',
+    hint: 'Approved. Feedback: use her work email next time',
   },
 };
 
-export const Unpadded: Story = {
+export const ContentOnly: Story = {
   args: {
-    isPadded: false,
     contentVariant: 'plain',
     children: (
       <>
-        <div style={SECTION_STYLE}>
-          {'Which team owns the follow-up? Sales'}
-        </div>
+        <div>{'Which team owns the follow-up? Sales'}</div>
         <div style={DIVIDER_STYLE} />
-        <div style={SECTION_STYLE}>{'When should we call? Tuesday'}</div>
+        <div>{'When should we call? Tuesday'}</div>
       </>
     ),
   },

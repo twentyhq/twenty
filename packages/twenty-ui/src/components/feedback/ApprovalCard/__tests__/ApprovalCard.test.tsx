@@ -19,14 +19,10 @@ runComponentConformance({
 });
 
 describe('ApprovalCard', () => {
-  it('shows the header, content, outcome and footer slots', () => {
+  it('shows the title, content, hint and actions', () => {
     render(
       <ApprovalCard
         title="Decline booking"
-        titleEndElement="Ada Lovelace"
-        headerEndElement="1/2"
-        description="Tuesday 10:00"
-        outcome="Declined by Grace"
         hint="The guest gets an email"
         actions={<Button>Decline</Button>}
       >
@@ -35,11 +31,7 @@ describe('ApprovalCard', () => {
     );
 
     expect(screen.getByText('Decline booking')).toBeInTheDocument();
-    expect(screen.getByText('Ada Lovelace')).toBeInTheDocument();
-    expect(screen.getByText('1/2')).toBeInTheDocument();
-    expect(screen.getByText('Tuesday 10:00')).toBeInTheDocument();
     expect(screen.getByText('Intro call with Ada')).toBeInTheDocument();
-    expect(screen.getByText('Declined by Grace')).toBeInTheDocument();
     expect(screen.getByText('The guest gets an email')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Decline' })).toBeInTheDocument();
   });
