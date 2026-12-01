@@ -148,7 +148,7 @@ export const WorkflowEditActionCode = ({
     parsedValue: Record<string, unknown>,
   ) => saveSettings({ expectedOutputSchema: parsedValue });
 
-  const handleTestInputChange = async (value: any, path: string[]) => {
+  const handleTestInputChange = async (value: unknown, path: string[]) => {
     if (actionOptions.readonly === true) {
       return;
     }

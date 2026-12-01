@@ -189,4 +189,48 @@ describe('fromLogicFunctionManifestToUniversalFlatLogicFunction', () => {
 
     expect(result.name).toBe('myHandler');
   });
+
+  it('stores an app event trigger and no database event trigger', () => {
+    const result = convert({
+      logicFunctionManifest: buildLogicFunctionManifest({
+        eventTriggerSettings: {
+          on: 'appEvent',
+          eventUniversalIdentifier: '9b2c1d3e-4f5a-4b6c-8d7e-0f1a2b3c4d5e',
+        },
+      }),
+      applicationSourceType: ApplicationRegistrationSourceType.LOCAL,
+    });
+
+    expect(result).toEqual(
+      expect.objectContaining({
+        appEventTriggerSettings: {
+          eventUniversalIdentifier: '9b2c1d3e-4f5a-4b6c-8d7e-0f1a2b3c4d5e',
+        },
+        databaseEventTriggerSettings: null,
+      }),
+    );
+  });
+
+  it('stores a database event trigger and no app event trigger', () => {
+    const result = convert({
+      logicFunctionManifest: buildLogicFunctionManifest({
+        databaseEventTriggerSettings: { eventName: 'company.created' },
+      }),
+      applicationSourceType: ApplicationRegistrationSourceType.LOCAL,
+    });
+
+    expect(result.appEventTriggerSettings).toBeNull();
+    expect(result.databaseEventTriggerSettings).toEqual(
+      expect.objectContaining({ eventName: 'company.created' }),
+    );
+  });
+
+  it('stores no event trigger when the manifest declares none', () => {
+    const result = convert({
+      applicationSourceType: ApplicationRegistrationSourceType.LOCAL,
+    });
+
+    expect(result.appEventTriggerSettings).toBeNull();
+    expect(result.databaseEventTriggerSettings).toBeNull();
+  });
 });

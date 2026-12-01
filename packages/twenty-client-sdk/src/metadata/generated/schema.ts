@@ -1693,6 +1693,18 @@ export interface EventLogRecord {
 
 export type EventLogTable = 'APPLICATION_LOG' | 'OBJECT_EVENT' | 'PAGEVIEW' | 'USAGE_EVENT' | 'WORKSPACE_EVENT'
 
+export interface EventMetadata {
+    applicationId: Scalars['UUID']
+    description?: Scalars['String']
+    icon?: Scalars['String']
+    id: Scalars['UUID']
+    label: Scalars['String']
+    name: Scalars['String']
+    schema: Scalars['JSON']
+    universalIdentifier: Scalars['UUID']
+    __typename: 'EventMetadata'
+}
+
 export interface EventSubscription {
     eventStreamId: Scalars['String']
     metadataEvents: MetadataEvent[]
@@ -1707,7 +1719,7 @@ export interface FeatureFlag {
     __typename: 'FeatureFlag'
 }
 
-export type FeatureFlagKey = 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED' | 'IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED' | 'IS_AI_CHAT_COMPONENT_BUILDER_ENABLED' | 'IS_AI_CHAT_INBOX_ENABLED' | 'IS_AI_DATA_POLICY_ENABLED' | 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' | 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' | 'IS_CUSTOMIZABLE_SIDEBAR_ENABLED' | 'IS_FORMULA_FIELD_ENABLED' | 'IS_INBOX_OBJECT_NAMING_ENABLED' | 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' | 'IS_LOOKUP_COLUMNS_ENABLED' | 'IS_MCP_SERVERS_ENABLED' | 'IS_PRIVATE_RECORDS_ENABLED' | 'IS_RECORD_GROUP_TABS_ENABLED' | 'IS_RECORD_LEVEL_SHARING_ENABLED' | 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT' | 'IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED'
+export type FeatureFlagKey = 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED' | 'IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED' | 'IS_AI_CHAT_COMPONENT_BUILDER_ENABLED' | 'IS_AI_CHAT_INBOX_ENABLED' | 'IS_AI_DATA_POLICY_ENABLED' | 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' | 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' | 'IS_CUSTOMIZABLE_SIDEBAR_ENABLED' | 'IS_DASHBOARD_FILTERS_ENABLED' | 'IS_FORMULA_FIELD_ENABLED' | 'IS_INBOX_OBJECT_NAMING_ENABLED' | 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' | 'IS_LOOKUP_COLUMNS_ENABLED' | 'IS_MCP_SERVERS_ENABLED' | 'IS_PRIVATE_RECORDS_ENABLED' | 'IS_RECORD_GROUP_TABS_ENABLED' | 'IS_RECORD_LEVEL_SHARING_ENABLED' | 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT' | 'IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED'
 
 export interface Field {
     applicationId: Scalars['UUID']
@@ -3355,6 +3367,7 @@ export interface Query {
     findManyAgents: Agent[]
     findManyApplicationRegistrations: ApplicationRegistration[]
     findManyApplications: Application[]
+    findManyEventMetadata: EventMetadata[]
     findManyLogicFunctions: LogicFunction[]
     findManyMarketplaceApps: MarketplaceApp[]
     findManyPublicDomains: PublicDomain[]
@@ -6640,6 +6653,19 @@ export interface EventLogRecordGenqlSelection{
     __scalar?: boolean | number
 }
 
+export interface EventMetadataGenqlSelection{
+    applicationId?: boolean | number
+    description?: boolean | number
+    icon?: boolean | number
+    id?: boolean | number
+    label?: boolean | number
+    name?: boolean | number
+    schema?: boolean | number
+    universalIdentifier?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
 export interface EventSubscriptionGenqlSelection{
     eventStreamId?: boolean | number
     metadataEvents?: MetadataEventGenqlSelection
@@ -8406,6 +8432,7 @@ export interface QueryGenqlSelection{
     findManyAgents?: AgentGenqlSelection
     findManyApplicationRegistrations?: ApplicationRegistrationGenqlSelection
     findManyApplications?: ApplicationGenqlSelection
+    findManyEventMetadata?: EventMetadataGenqlSelection
     findManyLogicFunctions?: LogicFunctionGenqlSelection
     findManyMarketplaceApps?: (MarketplaceAppGenqlSelection & { __args?: {universalIdentifiers?: (Scalars['String'][] | null)} })
     findManyPublicDomains?: PublicDomainGenqlSelection
@@ -11359,6 +11386,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     
 
 
+    const EventMetadata_possibleTypes: string[] = ['EventMetadata']
+    export const isEventMetadata = (obj?: { __typename?: any } | null): obj is EventMetadata => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isEventMetadata"')
+      return EventMetadata_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
     const EventSubscription_possibleTypes: string[] = ['EventSubscription']
     export const isEventSubscription = (obj?: { __typename?: any } | null): obj is EventSubscription => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isEventSubscription"')
@@ -13633,6 +13668,7 @@ export const enumFeatureFlagKey = {
    IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS: 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' as const,
    IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED: 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' as const,
    IS_CUSTOMIZABLE_SIDEBAR_ENABLED: 'IS_CUSTOMIZABLE_SIDEBAR_ENABLED' as const,
+   IS_DASHBOARD_FILTERS_ENABLED: 'IS_DASHBOARD_FILTERS_ENABLED' as const,
    IS_FORMULA_FIELD_ENABLED: 'IS_FORMULA_FIELD_ENABLED' as const,
    IS_INBOX_OBJECT_NAMING_ENABLED: 'IS_INBOX_OBJECT_NAMING_ENABLED' as const,
    IS_INTERNAL_IMPORT_COLUMN_ENABLED: 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' as const,
