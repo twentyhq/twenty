@@ -33,7 +33,10 @@ const StyledIconContainer = styled.div`
   color: ${themeCssVariables.font.color.light};
   display: flex;
   justify-content: center;
-  min-width: calc(${themeCssVariables.icon.size.sm} * 1px);
+  min-width: var(
+    --thinking-step-icon-width,
+    calc(${themeCssVariables.icon.size.sm} * 1px)
+  );
 `;
 
 const StyledRowLabelContainer = styled.div`
@@ -131,7 +134,11 @@ const StyledRowAction = styled.div`
 
 const StyledDetails = styled.div`
   padding-left: calc(
-    ${themeCssVariables.icon.size.sm} * 1px + ${themeCssVariables.spacing[2]}
+    var(
+        --thinking-step-icon-width,
+        calc(${themeCssVariables.icon.size.sm} * 1px)
+      ) +
+      ${themeCssVariables.spacing[2]}
   );
   padding-top: ${themeCssVariables.spacing[1]};
 `;

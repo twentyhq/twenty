@@ -18,6 +18,7 @@ import { getChatReferencePlainText } from '@/ai-chat/message-content/utils/getCh
 import { getAskedQuestionEntries } from '@/ai-chat/tool-calls/utils/getAskedQuestionEntries';
 
 const StyledAnsweredQuestion = styled.div`
+  --thinking-step-icon-width: ${themeCssVariables.spacing[4]};
   padding-bottom: ${themeCssVariables.spacing[1]};
 `;
 
