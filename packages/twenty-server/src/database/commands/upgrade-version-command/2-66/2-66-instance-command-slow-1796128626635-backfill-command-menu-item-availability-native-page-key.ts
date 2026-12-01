@@ -21,7 +21,6 @@ export class BackfillCommandMenuItemAvailabilityNativePageKeySlowInstanceCommand
   constructor(private readonly workspaceCacheService: WorkspaceCacheService) {}
 
   async runDataMigration(dataSource: DataSource): Promise<void> {
-    // A later release can write 'workflows' into the old column during the steps that run before the new column exists.
     await dataSource.query(
       `UPDATE "core"."commandMenuItem"
         SET "availabilityCoreObjectName" = 'workflow',
@@ -37,7 +36,6 @@ export class BackfillCommandMenuItemAvailabilityNativePageKeySlowInstanceCommand
       matchedKey: 'availabilityCoreObjectName',
     });
 
-    // Cached overrides would otherwise be written back without the new key on the next update.
     for (const workspaceId of workspaceIds) {
       await this.workspaceCacheService.flush(workspaceId, [
         'flatCommandMenuItemMaps',

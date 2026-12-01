@@ -17,7 +17,6 @@ const copyOverrideEntry = (
   };
 };
 
-// Overrides are either one legacy flat entry or one entry per authoring application.
 export const copyCommandMenuItemAvailabilityToNativePageKeyOverride = (
   overrides: unknown,
 ): unknown => {
