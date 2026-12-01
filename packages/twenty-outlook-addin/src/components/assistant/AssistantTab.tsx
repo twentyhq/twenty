@@ -10,7 +10,16 @@ import { ChatComposer } from './ChatComposer';
 import { ChatMessageList } from './ChatMessageList';
 
 type AssistantTabProps = {
-  chat: AgentChat;
+  chat: Pick<
+    AgentChat,
+    | 'messages'
+    | 'liveMessageId'
+    | 'status'
+    | 'errorMessage'
+    | 'sendMessage'
+    | 'answerPendingToolCall'
+    | 'startNewChat'
+  >;
   frontendUrl: string;
 };
 

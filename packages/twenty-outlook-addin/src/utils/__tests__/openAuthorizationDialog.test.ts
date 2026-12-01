@@ -1,3 +1,4 @@
+import { isDefined } from 'twenty-shared/utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { openAuthorizationDialog } from '../openAuthorizationDialog';
@@ -24,9 +25,9 @@ const stubDialog = ({ openFailureCode }: { openFailureCode?: number } = {}) => {
           callback: (result: Record<string, unknown>) => void,
         ) =>
           callback(
-            openFailureCode === undefined
-              ? { status: 'succeeded', value: dialog }
-              : { status: 'failed', error: { code: openFailureCode } },
+            isDefined(openFailureCode)
+              ? { status: 'failed', error: { code: openFailureCode } }
+              : { status: 'succeeded', value: dialog },
           ),
       },
     },

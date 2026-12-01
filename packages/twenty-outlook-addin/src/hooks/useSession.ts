@@ -46,7 +46,6 @@ export const useSession = () => {
     const session = readStoredSession();
 
     if (isDefined(session)) {
-      // Signing out must not wait on the network, so a failed revoke is logged rather than shown
       void revokeSession(session).catch((error: unknown) => {
         console.warn(
           doNotTranslate('Twenty did not revoke the session'),

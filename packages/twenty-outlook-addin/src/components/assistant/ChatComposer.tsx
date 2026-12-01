@@ -25,7 +25,9 @@ export const ChatComposer = ({ isDisabled, onSend }: ChatComposerProps) => {
     setText('');
     void onSend(sentText).then((isSent) => {
       if (!isSent) {
-        setText((currentText) => (currentText === '' ? sentText : currentText));
+        setText((currentText) =>
+          isNonEmptyString(currentText) ? currentText : sentText,
+        );
       }
     });
   };
