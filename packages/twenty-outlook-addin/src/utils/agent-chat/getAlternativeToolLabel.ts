@@ -1,6 +1,6 @@
 import { i18n } from '../../shared/i18n';
 
-// Tools a proposal may run instead of its own; unknown alternatives are not offered
+// Tools a proposal may run instead of its own, such as saving a draft rather than sending
 export const getAlternativeToolLabel = (toolName: string): string | null => {
   switch (toolName) {
     case 'draft_email':

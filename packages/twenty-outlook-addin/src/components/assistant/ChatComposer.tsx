@@ -23,7 +23,6 @@ export const ChatComposer = ({ isDisabled, onSend }: ChatComposerProps) => {
     const sentText = text;
 
     setText('');
-    // A message that could not be sent comes back, unless the person already typed another one
     void onSend(sentText).then((isSent) => {
       if (!isSent) {
         setText((currentText) => (currentText === '' ? sentText : currentText));

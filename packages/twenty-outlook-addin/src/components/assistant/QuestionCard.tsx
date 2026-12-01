@@ -76,7 +76,7 @@ export const QuestionCard = ({
       return;
     }
 
-    // Twenty answers the agent with the typed text alone when there is one, so only that is sent
+    // The server ignores selected options when free text is present (ask_question buildAnswerText)
     onAnswer(
       isNonEmptyString(trimmedFreeText)
         ? { selectedOptionIndices: [], freeText: trimmedFreeText }
