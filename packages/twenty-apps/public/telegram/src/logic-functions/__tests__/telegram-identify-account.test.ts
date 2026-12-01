@@ -1,0 +1,60 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { telegramIdentifyAccountHandler } from 'src/logic-functions/telegram-identify-account';
+
+const buildIdToken = (claims: Record<string, unknown>): string =>
+  [
+    'header',
+    Buffer.from(JSON.stringify(claims)).toString('base64url'),
+    'signature',
+  ].join('.');
+
+const identify = (idToken: string | null) =>
+  telegramIdentifyAccountHandler({
+    connectionProviderId: 'provider-id',
+    connectionProviderName: 'telegram',
+    accessToken: 'access-token',
+    idToken,
+  });
+
+const TELEGRAM_CLAIMS = {
+  iss: 'https://oauth.telegram.org',
+  aud: '9252640884',
+  id: 987654321,
+  name: 'Jane Doe',
+};
+
+describe('identifying the Telegram account behind a connection', () => {
+  beforeEach(() => {
+    vi.stubEnv('TELEGRAM_LOGIN_CLIENT_ID', '9252640884');
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('returns the Telegram user id and the username as handle', async () => {
+    await expect(
+      identify(
+        buildIdToken({ ...TELEGRAM_CLAIMS, preferred_username: 'jane' }),
+      ),
+    ).resolves.toEqual({ externalAccountId: '987654321', handle: '@jane' });
+  });
+
+  it('falls back to the name for an account without a username', async () => {
+    await expect(identify(buildIdToken(TELEGRAM_CLAIMS))).resolves.toEqual({
+      externalAccountId: '987654321',
+      handle: 'Jane Doe',
+    });
+  });
+
+  it('refuses a login that was issued for another bot', async () => {
+    await expect(
+      identify(buildIdToken({ ...TELEGRAM_CLAIMS, aud: '111' })),
+    ).rejects.toThrow('not issued for this bot');
+  });
+
+  it('refuses a login on a server that does not hand over the id_token', async () => {
+    await expect(identify(null)).rejects.toThrow('did not return an id_token');
+  });
+});
