@@ -25,7 +25,7 @@ export class RecordAccessGroupPropagationService {
     private readonly recordAccessGroupRepository: RecordAccessGroupRepository,
   ) {}
 
-  async findRelatedRecordsAfterWrite({
+  async findRelatedRecordsAfterRecordUpdated({
     workspaceId,
     objectMetadataId,
     writtenRecordIds,
@@ -62,7 +62,7 @@ export class RecordAccessGroupPropagationService {
     ];
   }
 
-  async findRelatedRecordsAfterRecompute({
+  async findRelatedRecordsAfterAccessGroupChanged({
     workspaceId,
     objectMetadataId,
     changedRecordIds,

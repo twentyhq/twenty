@@ -110,8 +110,8 @@ export class WorkspaceDataSource {
           this.internalContext.recordAccessGroupWrite.isRecordsBeforeWriteRequired(
             args,
           ),
-        buildPlanBeforeDelete: (args) =>
-          this.internalContext.recordAccessGroupWrite.buildPlanBeforeDelete(
+        buildPlanBeforeRecordDeleted: (args) =>
+          this.internalContext.recordAccessGroupWrite.buildPlanBeforeRecordDeleted(
             args,
           ),
         recomputeAfterWrite: (args) =>

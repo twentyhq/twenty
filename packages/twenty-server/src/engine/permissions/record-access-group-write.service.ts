@@ -6,7 +6,7 @@ import { MAX_RECORDS_RECOMPUTED_IN_WRITE } from 'src/engine/permissions/internal
 import { RecordAccessGroupInMemoryPlanExecutorService } from 'src/engine/permissions/internal/access-group/services/record-access-group-in-memory-plan-executor.service';
 import { RecordAccessGroupPlanService } from 'src/engine/permissions/internal/access-group/services/record-access-group-plan.service';
 import { type RecordAccessGroupInMemoryPlanStep } from 'src/engine/permissions/internal/access-group/types/record-access-group-in-memory-plan-step.type';
-import { type RecordAccessGroupPlanBeforeDelete } from 'src/engine/permissions/types/record-access-group-plan-before-delete.type';
+import { type RecordAccessGroupPlanBeforeRecordDeleted } from 'src/engine/permissions/types/record-access-group-plan-before-record-deleted.type';
 import { type RecordPermissionTransactionScope } from 'src/engine/permissions/types/record-permission-transaction-scope.type';
 
 @Injectable()
@@ -30,14 +30,14 @@ export class RecordAccessGroupWriteService {
     return this.recordAccessGroupPlanService.isRecordsBeforeWriteRequired(args);
   }
 
-  async buildPlanBeforeDelete(args: {
+  async buildPlanBeforeRecordDeleted(args: {
     workspaceId: string;
     objectMetadataId: string;
     recordIds: string[];
     recordsBefore: Record<string, unknown>[];
     transactionScope: RecordPermissionTransactionScope;
-  }): Promise<RecordAccessGroupPlanBeforeDelete> {
-    return this.recordAccessGroupPlanService.buildPlanBeforeDelete(args);
+  }): Promise<RecordAccessGroupPlanBeforeRecordDeleted> {
+    return this.recordAccessGroupPlanService.buildPlanBeforeRecordDeleted(args);
   }
 
   async recomputeAfterWrite({
@@ -47,7 +47,7 @@ export class RecordAccessGroupWriteService {
     isRecomputingWrittenRecords,
     recordsBefore,
     updatedColumnNames,
-    planBeforeDelete,
+    planBeforeRecordDeleted,
     isInTransaction,
     transactionScope,
   }: {
@@ -57,13 +57,13 @@ export class RecordAccessGroupWriteService {
     isRecomputingWrittenRecords: boolean;
     recordsBefore: Record<string, unknown>[];
     updatedColumnNames?: string[];
-    planBeforeDelete?: RecordAccessGroupPlanBeforeDelete;
+    planBeforeRecordDeleted?: RecordAccessGroupPlanBeforeRecordDeleted;
     isInTransaction: boolean;
     transactionScope: RecordPermissionTransactionScope;
   }): Promise<RecordAccessGroupInMemoryPlanStep[]> {
     const plan =
-      planBeforeDelete ??
-      (await this.recordAccessGroupPlanService.buildPlanAfterWrite({
+      planBeforeRecordDeleted ??
+      (await this.recordAccessGroupPlanService.buildPlanAfterRecordUpdated({
         workspaceId,
         objectMetadataId,
         writtenRecordIds,
@@ -84,7 +84,7 @@ export class RecordAccessGroupWriteService {
     });
   }
 
-  async recomputeAfterSystemWrite({
+  async recomputeAfterAccessGroupChanged({
     workspaceId,
     objectMetadataId,
     recordIds,
@@ -100,12 +100,18 @@ export class RecordAccessGroupWriteService {
       await this.recordAccessGroupInMemoryPlanExecutorService.executePlan({
         workspaceId,
         steps:
-          await this.recordAccessGroupPlanService.buildPlanAfterSystemWrite({
-            workspaceId,
-            objectMetadataId,
-            recordIds,
-            transactionScope,
-          }),
+          await this.recordAccessGroupPlanService.buildStepsAfterAccessGroupChanged(
+            {
+              workspaceId,
+              step: {
+                objectMetadataId,
+                recordIds,
+                fromRelatedObjectMetadataIds: [],
+              },
+              changedRecordIds: recordIds,
+              transactionScope,
+            },
+          ),
         transactionScope,
         maxRecordsPerStep: afterCommit
           ? MAX_RECORDS_RECOMPUTED_IN_WRITE

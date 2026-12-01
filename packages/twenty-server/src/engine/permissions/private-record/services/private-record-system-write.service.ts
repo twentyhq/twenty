@@ -60,7 +60,7 @@ export class PrivateRecordSystemWriteService {
       transactionScope,
     });
 
-    await this.recordAccessGroupWriteService.recomputeAfterSystemWrite({
+    await this.recordAccessGroupWriteService.recomputeAfterAccessGroupChanged({
       workspaceId,
       objectMetadataId,
       recordIds,
