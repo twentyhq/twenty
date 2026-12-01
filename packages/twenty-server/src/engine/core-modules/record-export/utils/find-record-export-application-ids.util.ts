@@ -18,7 +18,7 @@ export const findRecordExportApplicationIds = ({
   flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
   flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
 }): string[] => {
-  const findFields = (objectMetadata: FlatObjectMetadata) =>
+  const findFields = (objectMetadata: Pick<FlatObjectMetadata, 'fieldIds'>) =>
     findManyFlatEntityByIdInFlatEntityMaps({
       flatEntityIds: objectMetadata.fieldIds,
       flatEntityMaps: flatFieldMetadataMaps,

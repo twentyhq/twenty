@@ -10,6 +10,4 @@ export type RecordExportColumn = {
   // The record holds a list of related records under recordKey, joined into one cell
   relatedRecordList?: { recordKey: string; totalCountKey: string };
   aggregateOperation?: `${AggregateOperations}`;
-  // Keeps only these keys of the object, or of each object in the list, the cell holds
-  selectedKeys?: string[];
 };

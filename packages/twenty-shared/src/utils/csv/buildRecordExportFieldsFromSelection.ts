@@ -194,30 +194,14 @@ const toScalarExportFieldOrThrow = ({
     );
   }
 
-  // Files are objects the CSV keeps in one cell, with only the keys the query selects
+  // Files are kept whole in one cell, as findMany returns them
   if (isFilesField) {
     return {
       name: selectedField.name,
       label: selectedField.label,
       type: selectedField.type,
-      ...(selection.selections.length > 0 && { selectedKeys: subFieldNames }),
     };
   }
-
-  const subFieldSelectedKeys = Object.fromEntries(
-    subSelections.flatMap(({ fieldName, selections }) =>
-      selections.length > 0
-        ? [
-            [
-              fieldName,
-              withoutTypename(selections).map(
-                (keySelection) => keySelection.fieldName,
-              ),
-            ],
-          ]
-        : [],
-    ),
-  );
 
   return {
     name: selectedField.name,
@@ -225,9 +209,6 @@ const toScalarExportFieldOrThrow = ({
     type: selectedField.type,
     subFieldLabels: selectedField.subFieldLabels,
     ...(subFieldNames.length > 0 && { subFieldNames }),
-    ...(Object.keys(subFieldSelectedKeys).length > 0 && {
-      subFieldSelectedKeys,
-    }),
   };
 };
 
