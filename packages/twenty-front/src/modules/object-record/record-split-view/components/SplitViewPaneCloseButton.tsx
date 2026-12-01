@@ -4,13 +4,13 @@ import { isDefined } from 'twenty-shared/utils';
 import { IconButton } from 'twenty-ui/components/input';
 import { IconX } from 'twenty-ui/icon';
 
-import { RecordSplitViewContext } from '@/object-record/record-split-view/contexts/RecordSplitViewContext';
+import { SplitViewPaneContext } from '@/object-record/record-split-view/contexts/SplitViewPaneContext';
 
-export const RecordSplitViewCloseButton = () => {
+export const SplitViewPaneCloseButton = () => {
   const { t } = useLingui();
-  const recordSplitView = useContext(RecordSplitViewContext);
+  const splitViewPane = useContext(SplitViewPaneContext);
 
-  if (!isDefined(recordSplitView)) {
+  if (!isDefined(splitViewPane)) {
     return null;
   }
 
@@ -18,7 +18,7 @@ export const RecordSplitViewCloseButton = () => {
     <IconButton
       size="sm"
       variant="outline"
-      onClick={recordSplitView.closeRecord}
+      onClick={splitViewPane.closePane}
       aria-label={t`Close`}
     >
       <IconX />

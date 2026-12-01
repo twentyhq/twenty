@@ -5,7 +5,7 @@ import { RecordIdentifierBarTitle } from '@/object-record/record-show/components
 import { RecordShowPageHeaderRecordTitle } from '@/object-record/record-show/components/RecordShowPageHeaderRecordTitle';
 import { type RecordShowPageHeaderTitleMode } from '@/object-record/record-show/types/RecordShowPageHeaderTitleMode';
 import { useRecordShowPagePagination } from '@/object-record/record-show/hooks/useRecordShowPagePagination';
-import { RecordSplitViewListToggle } from '@/object-record/record-split-view/components/RecordSplitViewListToggle';
+import { SplitViewOtherPaneToggle } from '@/object-record/record-split-view/components/SplitViewOtherPaneToggle';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { PageCardHeader } from '@/ui/layout/page/components/PageCardHeader';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
@@ -48,7 +48,7 @@ const RecordShowPageMainHeader = ({
       <PageCardHeader
         title={
           <>
-            <RecordSplitViewListToggle />
+            <SplitViewOtherPaneToggle />
             {titlePrefix}
             {title ?? (
               <RecordShowPageHeaderRecordTitle
@@ -68,7 +68,7 @@ const RecordShowPageMainHeader = ({
     <PageCardHeader
       breadcrumb={
         <>
-          <RecordSplitViewListToggle />
+          <SplitViewOtherPaneToggle />
           <ObjectRecordShowPageBreadcrumb
             objectNameSingular={objectNameSingular}
             objectRecordId={objectRecordId}
