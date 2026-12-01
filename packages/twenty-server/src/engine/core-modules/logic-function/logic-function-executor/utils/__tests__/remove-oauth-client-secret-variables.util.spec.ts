@@ -94,6 +94,7 @@ describe('removeOAuthClientSecretVariables', () => {
         variables: {
           PROVIDER_CLIENT_ID: 'client-id',
           PROVIDER_CLIENT_SECRET: 'client-secret',
+          OTHER_CLIENT_ID: 'other-client-id',
           OTHER_CLIENT_SECRET: 'other-client-secret',
           WEBHOOK_SECRET: 'webhook-secret',
         },
@@ -102,6 +103,7 @@ describe('removeOAuthClientSecretVariables', () => {
       }),
     ).toEqual({
       PROVIDER_CLIENT_ID: 'client-id',
+      OTHER_CLIENT_ID: 'other-client-id',
       WEBHOOK_SECRET: 'webhook-secret',
     });
   });
