@@ -1,4 +1,3 @@
-import gql from 'graphql-tag';
 import {
   activateCoreWorkflowVersion,
   createCoreWorkflow,
@@ -16,6 +15,7 @@ import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
 import { emitAppEventQueryFactory } from 'test/integration/metadata/suites/event-metadata/utils/emit-app-event-query-factory.util';
+import { findManyEventMetadataQueryFactory } from 'test/integration/metadata/suites/event-metadata/utils/find-many-event-metadata-query-factory.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { expectEventually } from 'test/integration/utils/expect-eventually.util';
 import { generateApplicationAccessToken } from 'test/integration/utils/generate-application-access-token.util';
@@ -125,17 +125,9 @@ describe('workflows triggered by an app event (e2e)', () => {
   }, 120000);
 
   it('lists the event for the workflow builder', async () => {
-    const response = await makeMetadataApiRequest({
-      query: gql`
-        query {
-          findManyEventMetadata {
-            universalIdentifier
-            label
-            schema
-          }
-        }
-      `,
-    });
+    const response = await makeMetadataApiRequest(
+      findManyEventMetadataQueryFactory(),
+    );
 
     expect(response.body.errors).toBeUndefined();
     expect(response.body.data.findManyEventMetadata).toContainEqual({

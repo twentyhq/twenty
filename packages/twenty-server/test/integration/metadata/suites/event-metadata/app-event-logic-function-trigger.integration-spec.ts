@@ -181,7 +181,35 @@ describe('logic functions triggered by an app event (e2e)', () => {
     });
   });
 
+  it('runs the logic function once for an occurrence emitted twice', async () => {
+    const occurrenceId = uuidv4();
+    const emitOccurrence = () =>
+      makeMetadataApiRequest(
+        emitAppEventQueryFactory({
+          input: {
+            event: 'messageAdded',
+            id: occurrenceId,
+            properties: { text: 'Retried' },
+          },
+        }),
+        applicationToken,
+      );
+
+    expect((await emitOccurrence()).body.errors).toBeUndefined();
+    await waitForAllJobsToFinish();
+    expect((await emitOccurrence()).body.errors).toBeUndefined();
+    await waitForAllJobsToFinish();
+
+    await expectEventually(() => {
+      expect(
+        readExecutions().filter(({ id }) => id === occurrenceId),
+      ).toHaveLength(1);
+    });
+  });
+
   it('fails the emission when the application cannot enqueue more jobs', async () => {
+    const executionCountBefore = readExecutions().length;
+
     const twentyConfigService = getAppProviderByClassName<TwentyConfigService>(
       'TwentyConfigService',
     );
@@ -208,7 +236,7 @@ describe('logic functions triggered by an app event (e2e)', () => {
 
       await waitForAllJobsToFinish();
 
-      expect(readExecutions()).toHaveLength(1);
+      expect(readExecutions()).toHaveLength(executionCountBefore);
     } finally {
       configSpy.mockRestore();
     }
