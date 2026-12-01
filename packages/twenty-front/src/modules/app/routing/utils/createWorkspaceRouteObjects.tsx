@@ -175,7 +175,7 @@ export const createWorkspaceRouteObjects = ({
       },
     },
     {
-      path: AppPath.RecordSplitViewPage,
+      path: AppPath.RecordIndexSplitViewPage,
       element: (
         <LazyRoute fallback={<RecordIndexSkeletonLoader />}>
           <RecordIndexPage />
@@ -190,6 +190,14 @@ export const createWorkspaceRouteObjects = ({
         </LazyRoute>
       ),
       handle: { workspaceSurfaces: MAIN_AND_SIDE_PANEL },
+    },
+    {
+      path: AppPath.RecordShowSplitViewPage,
+      element: (
+        <LazyRoute>
+          <RecordShowPage />
+        </LazyRoute>
+      ),
     },
     {
       path: AppPath.PageLayoutPage,

@@ -9,17 +9,23 @@ import { type Location, useRoutes } from 'react-router-dom';
 export const WorkspaceRoutes = ({
   location,
   fallback = null,
+  shouldProvideRouteContextStore,
 }: {
   location?: Partial<Location> | string;
   fallback?: ReactNode;
+  shouldProvideRouteContextStore?: boolean;
 }) => {
   const routeObjects = useWorkspaceRouteObjects();
   const workspaceSurface = useWorkspaceSurface();
 
   const surfaceRouteObjects = useMemo(
     () =>
-      getWorkspaceRouteObjectsForSurface(routeObjects, workspaceSurface.type),
-    [routeObjects, workspaceSurface.type],
+      getWorkspaceRouteObjectsForSurface(
+        routeObjects,
+        workspaceSurface.type,
+        shouldProvideRouteContextStore,
+      ),
+    [routeObjects, workspaceSurface.type, shouldProvideRouteContextStore],
   );
 
   const routedElement = useRoutes(surfaceRouteObjects, location);

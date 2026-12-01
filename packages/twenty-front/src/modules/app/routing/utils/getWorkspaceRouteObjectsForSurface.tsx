@@ -48,4 +48,10 @@ const getWorkspaceRouteObjects = (
 export const getWorkspaceRouteObjectsForSurface = (
   routeObjects: WorkspaceRouteObject[],
   surface: WorkspaceSurfaceType,
-) => getWorkspaceRouteObjects(routeObjects, surface, surface === 'side-panel');
+  shouldProvideRouteContextStore = surface === 'side-panel',
+) =>
+  getWorkspaceRouteObjects(
+    routeObjects,
+    surface,
+    shouldProvideRouteContextStore,
+  );
