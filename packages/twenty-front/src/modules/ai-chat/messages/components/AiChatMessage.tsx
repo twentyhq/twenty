@@ -1,3 +1,4 @@
+import { useSplitAiChatMessageParts } from '@/ai-chat/messages/hooks/useSplitAiChatMessageParts';
 import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThrow';
 import { useLingui } from '@lingui/react/macro';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
@@ -180,10 +181,24 @@ export const AiChatMessage = ({
     aiChatMessageReactionsFamilyState,
     { messageId },
   );
+  const splitMessageParts = useSplitAiChatMessageParts();
+  const {
+    continuationGroup,
+    isGroupedWithPrevious,
+    isGroupedWithNext,
+    isTimeSharedWithNext,
+    isFirstOfDay,
+    isFollowedByNewDay,
+  } = isAiChatInboxEnabled
+    ? aiChatMessageGroupPosition
+    : AI_CHAT_UNGROUPED_MESSAGE_POSITION;
+  const lastContinuation = continuationGroup?.messages.at(-1);
+  const isActivityStreaming =
+    isLastMessageStreaming || continuationGroup?.isStreaming === true;
   const { hasFinishedStreamingInView, streamEndedAt } =
     useAiChatMessageStreamingSnapshot({
-      messageId,
-      isStreaming: isLastMessageStreaming,
+      messageId: lastContinuation?.id ?? messageId,
+      isStreaming: isActivityStreaming,
     });
 
   if (
@@ -203,15 +218,6 @@ export const AiChatMessage = ({
     isSenderlessUserMessageOwn: !isAiChatInboxEnabled,
   });
   const isUser = aiChatMessage.role === AGENT_MESSAGE_ROLE.USER;
-  const {
-    isGroupedWithPrevious,
-    isGroupedWithNext,
-    isTimeSharedWithNext,
-    isFirstOfDay,
-    isFollowedByNewDay,
-  } = isAiChatInboxEnabled
-    ? aiChatMessageGroupPosition
-    : AI_CHAT_UNGROUPED_MESSAGE_POSITION;
   const canReply = isAiChatInboxEnabled && !isReadOnly;
   const isRightAligned = isAiChatInboxEnabled ? isOwnMessage : isUser;
   const canManageMessage = isUser && isOwnMessage && !isReadOnly;
@@ -221,8 +227,8 @@ export const AiChatMessage = ({
   const isAssistant = aiChatMessage.role === AGENT_MESSAGE_ROLE.ASSISTANT;
   const hasHeader = isOtherMemberMessage && !isGroupedWithPrevious;
   const activity = getAiChatAvatarActivity({
-    parts: aiChatMessage.parts,
-    isStreaming: isLastMessageStreaming && !isDefined(error),
+    parts: lastContinuation?.parts ?? aiChatMessage.parts,
+    isStreaming: isActivityStreaming && !isDefined(error),
     isHovered,
   });
   const hasTimeInBubble = isAiChatInboxEnabled && isUser;
@@ -283,19 +289,53 @@ export const AiChatMessage = ({
           ? { ...part, text: messageQuote.replyText }
           : part,
       );
+  const parts = splitMessageParts(messageParts);
+  const isActivityInPreviousHeader = isAssistant && isGroupedWithPrevious;
+  if (
+    isActivityInPreviousHeader &&
+    parts.bodyParts.length === 0 &&
+    !hasReactions &&
+    !shouldShowError
+  ) {
+    return null;
+  }
+
+  let workDurationMs = getAiChatMessageWorkDurationMs({
+    metadata: aiChatMessage.metadata,
+    isStreaming: isLastMessageStreaming,
+    streamEndedAt: isDefined(lastContinuation) ? undefined : streamEndedAt,
+  });
+  for (const continuation of continuationGroup?.messages ?? []) {
+    const next = splitMessageParts(continuation.parts);
+    parts.latestThinkingSteps = next.thinkingSteps;
+    parts.thinkingSteps.push(...next.thinkingSteps);
+    parts.endsWithThinkingStep =
+      next.endsWithThinkingStep ||
+      (next.bodyParts.length === 0 &&
+        next.thinkingSteps.length === 0 &&
+        !next.hasSucceededCompleteWorkspaceSetupToolPart);
+    const duration = getAiChatMessageWorkDurationMs({
+      metadata: continuation.metadata,
+      isStreaming: continuation === lastContinuation && isActivityStreaming,
+      streamEndedAt:
+        continuation === lastContinuation ? streamEndedAt : undefined,
+    });
+    if (isDefined(duration)) {
+      workDurationMs = (workDurationMs ?? 0) + duration;
+    }
+  }
+
   const messageContent = (
     <AiChatMessagePartsRenderer
       messageId={messageId}
       isUserMessage={isUser}
       isLastMessageStreaming={isLastMessageStreaming}
-      messageParts={messageParts}
+      parts={parts}
+      isActivityStreaming={isActivityStreaming}
+      isActivityInPreviousHeader={isActivityInPreviousHeader}
       hasError={shouldShowError}
       shouldHideThinkingSteps={isMessageBeforeFirstUserMessage}
-      workDurationMs={getAiChatMessageWorkDurationMs({
-        metadata: aiChatMessage.metadata,
-        isStreaming: isLastMessageStreaming,
-        streamEndedAt,
-      })}
+      workDurationMs={workDurationMs}
       renderAuthorHeader={
         isHeaderRenderedWithParts ? renderAuthorHeader : undefined
       }

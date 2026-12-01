@@ -1,3 +1,6 @@
+import { AGENT_MESSAGE_ROLE } from '@/ai-chat/messages/constants/AgentMessageRole';
+import { aiChatLastReplyMessageIdFamilySelector } from '@/ai-chat/messages/states/selectors/aiChatLastReplyMessageIdFamilySelector';
+import { aiChatThreadIsStreamingFamilySelector } from '@/ai-chat/states/selectors/aiChatThreadIsStreamingFamilySelector';
 import { aiChatFirstUnreadMessageIdFamilySelector } from '@/ai-chat/messages/states/selectors/aiChatFirstUnreadMessageIdFamilySelector';
 import { type AiChatMessageGroupPosition } from '@/ai-chat/messages/types/AiChatMessageGroupPosition';
 import { areAiChatMessagesGrouped } from '@/ai-chat/messages/utils/areAiChatMessagesGrouped';
@@ -46,9 +49,30 @@ export const aiChatMessageGroupPositionsFamilySelector =
             const isGroupedWithNext =
               isGroupedWithPreviousByIndex[index + 1] ?? false;
 
+            let groupEnd = index;
+            if (
+              message.role === AGENT_MESSAGE_ROLE.ASSISTANT &&
+              !isGroupedWithPreviousByIndex[index]
+            ) {
+              while (isGroupedWithPreviousByIndex[groupEnd + 1]) {
+                groupEnd++;
+              }
+            }
+            const continuationGroup =
+              groupEnd > index
+                ? {
+                    messages: messages.slice(index + 1, groupEnd + 1),
+                    isStreaming:
+                      messages[groupEnd].id ===
+                        get(aiChatLastReplyMessageIdFamilySelector, threadId) &&
+                      get(aiChatThreadIsStreamingFamilySelector, { threadId }),
+                  }
+                : undefined;
+
             return [
               message.id,
               {
+                continuationGroup,
                 isGroupedWithPrevious: isGroupedWithPreviousByIndex[index],
                 isFirstOfDay: isFirstOfDayByIndex[index],
                 isFollowedByNewDay: isFirstOfDayByIndex[index + 1] ?? false,

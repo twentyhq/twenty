@@ -1,3 +1,5 @@
+import { type ComponentProps } from 'react';
+import { useSplitAiChatMessageParts } from '@/ai-chat/messages/hooks/useSplitAiChatMessageParts';
 import { render, screen } from '@testing-library/react';
 import { ThemeProvider } from 'twenty-ui/theme';
 import {
@@ -61,6 +63,29 @@ jest.mock('@/ai-chat/tool-calls/hooks/useFrontComponentIdByToolName', () => ({
   useFrontComponentIdByToolName: () => mockUseFrontComponentIdByToolName(),
 }));
 
+const MessageParts = ({
+  messageParts,
+  isLastMessageStreaming,
+  shouldHideThinkingSteps,
+  workDurationMs,
+}: Pick<
+  ComponentProps<typeof AiChatMessagePartsRenderer>,
+  'isLastMessageStreaming' | 'shouldHideThinkingSteps' | 'workDurationMs'
+> & {
+  messageParts: ExtendedUIMessagePart[];
+}) => {
+  const splitMessageParts = useSplitAiChatMessageParts();
+  return (
+    <AiChatMessagePartsRenderer
+      messageId="message-id"
+      isLastMessageStreaming={isLastMessageStreaming}
+      shouldHideThinkingSteps={shouldHideThinkingSteps}
+      workDurationMs={workDurationMs}
+      parts={splitMessageParts(messageParts)}
+    />
+  );
+};
+
 const renderAssistantRenderer = (
   messageParts: ExtendedUIMessagePart[],
   {
@@ -75,8 +100,7 @@ const renderAssistantRenderer = (
 ) => {
   return render(
     <ThemeProvider colorScheme="light">
-      <AiChatMessagePartsRenderer
-        messageId="message-id"
+      <MessageParts
         messageParts={messageParts}
         isLastMessageStreaming={isLastMessageStreaming}
         shouldHideThinkingSteps={shouldHideThinkingSteps}
@@ -463,8 +487,7 @@ describe('AiChatMessagePartsRenderer', () => {
 
     rerender(
       <ThemeProvider colorScheme="light">
-        <AiChatMessagePartsRenderer
-          messageId="message-id"
+        <MessageParts
           messageParts={partsWithFirstReasoning}
           isLastMessageStreaming
         />

@@ -71,6 +71,7 @@ const ThinkingStepRow = ({
 export const ThinkingStepsDisplay = ({
   messageId,
   parts,
+  latestThinkingSteps = parts,
   isLastMessageStreaming,
   isTrailingWhileStreaming = false,
   workDurationMs,
@@ -78,6 +79,7 @@ export const ThinkingStepsDisplay = ({
 }: {
   messageId: string;
   parts: ThinkingStepPart[];
+  latestThinkingSteps?: ThinkingStepPart[];
   isLastMessageStreaming: boolean;
   isTrailingWhileStreaming?: boolean;
   workDurationMs?: number | null;
@@ -91,7 +93,7 @@ export const ThinkingStepsDisplay = ({
   );
   const { isWorking, workingLabelKey, workingLabel } =
     useThinkingStepsWorkingLabel({
-      parts,
+      parts: latestThinkingSteps,
       isLastMessageStreaming,
       isTrailingWhileStreaming,
     });
@@ -174,7 +176,10 @@ export const ThinkingStepsDisplay = ({
             <ThinkingStepRow
               key={index}
               part={part}
-              isActive={isThinkingStepPartActive(part, isLastMessageStreaming)}
+              isActive={
+                index >= parts.length - latestThinkingSteps.length &&
+                isThinkingStepPartActive(part, isLastMessageStreaming)
+              }
             />
           ))}
         </StyledStepsContentContainer>

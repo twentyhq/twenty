@@ -1,26 +1,14 @@
+import { type AiChatMessageDisplayParts } from '@/ai-chat/messages/hooks/useSplitAiChatMessageParts';
 import { styled } from '@linaria/react';
 import { isDefined } from 'twenty-shared/utils';
 import { isToolUIPart } from 'ai';
-import {
-  type ExtendedUIMessagePart,
-  isNoReplyToolPart,
-  isSucceededCompleteWorkspaceSetupToolPart,
-} from 'twenty-shared/ai';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { AiChatFadeIn } from '@/ai-chat/components/AiChatFadeIn';
 import { AiChatMessagePartRenderer } from '@/ai-chat/messages/components/AiChatMessagePartRenderer';
 import { AiChatThinkingPlaceholder } from '@/ai-chat/messages/components/AiChatThinkingPlaceholder';
 import { type RenderAiChatAuthorHeader } from '@/ai-chat/thinking-steps/types/RenderAiChatAuthorHeader';
-import { splitAiChatMessageParts } from '@/ai-chat/messages/utils/splitAiChatMessageParts';
 import { ThinkingStepsDisplay } from '@/ai-chat/thinking-steps/components/ThinkingStepsDisplay';
-import { isHiddenReasoningPart } from '@/ai-chat/thinking-steps/utils/isHiddenReasoningPart';
-import { useFrontComponentIdByToolName } from '@/ai-chat/tool-calls/hooks/useFrontComponentIdByToolName';
-import { getEffectiveToolName } from '@/ai-chat/tool-calls/utils/getEffectiveToolName';
-import { shouldToolPartRenderStandalone } from '@/ai-chat/tool-calls/utils/shouldToolPartRenderStandalone';
-import { isHiddenCompleteWorkspaceSetupToolPart } from '@/ai-chat/workspace-setup/utils/isHiddenCompleteWorkspaceSetupToolPart';
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
-import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 const StyledMessagePartsContainer = styled.div`
   display: flex;
@@ -30,8 +18,10 @@ const StyledMessagePartsContainer = styled.div`
 
 export const AiChatMessagePartsRenderer = ({
   messageId,
-  messageParts,
+  parts,
+  isActivityInPreviousHeader = false,
   isLastMessageStreaming,
+  isActivityStreaming = isLastMessageStreaming,
   isUserMessage,
   hasError,
   shouldHideThinkingSteps = false,
@@ -39,7 +29,9 @@ export const AiChatMessagePartsRenderer = ({
   renderAuthorHeader,
 }: {
   messageId: string;
-  messageParts: ExtendedUIMessagePart[];
+  parts: AiChatMessageDisplayParts;
+  isActivityInPreviousHeader?: boolean;
+  isActivityStreaming?: boolean;
   isLastMessageStreaming: boolean;
   isUserMessage?: boolean;
   hasError?: boolean;
@@ -47,60 +39,36 @@ export const AiChatMessagePartsRenderer = ({
   workDurationMs?: number | null;
   renderAuthorHeader?: RenderAiChatAuthorHeader;
 }) => {
-  const frontComponentIdByToolName = useFrontComponentIdByToolName();
-  const isFrontComponentPreviewEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_AI_CHAT_COMPONENT_BUILDER_ENABLED,
-  );
-
-  const hasCodeExecutionData = messageParts.some(
-    (part) => part.type === 'data-code-execution',
-  );
-  const hasSucceededCompleteWorkspaceSetupToolPart = messageParts.some(
-    isSucceededCompleteWorkspaceSetupToolPart,
-  );
-  const filteredParts = messageParts.filter(
-    (part) =>
-      part.type !== 'data-thread-title' &&
-      !isHiddenReasoningPart(part) &&
-      !isHiddenCompleteWorkspaceSetupToolPart(part) &&
-      !isNoReplyToolPart(part) &&
-      !(
-        hasCodeExecutionData &&
-        isToolUIPart(part) &&
-        getEffectiveToolName(part) === 'code_interpreter'
-      ),
-  );
-  const { thinkingSteps, bodyParts, endsWithThinkingStep } =
-    splitAiChatMessageParts(
-      filteredParts,
-      (part) =>
-        isToolUIPart(part) &&
-        shouldToolPartRenderStandalone({
-          toolPart: part,
-          frontComponentId: frontComponentIdByToolName.get(
-            getEffectiveToolName(part),
-          ),
-          isFrontComponentPreviewEnabled,
-        }),
-    );
+  const {
+    bodyParts,
+    thinkingSteps,
+    endsWithThinkingStep,
+    frontComponentIdByToolName,
+    hasHiddenReasoning,
+    hasSucceededCompleteWorkspaceSetupToolPart,
+  } = parts;
   const isAwaitingFirstStep =
     thinkingSteps.length === 0 &&
-    bodyParts.length === 0 &&
-    isLastMessageStreaming &&
+    (bodyParts.length === 0 || endsWithThinkingStep) &&
+    isActivityStreaming &&
     !hasError &&
     !shouldHideThinkingSteps &&
     !hasSucceededCompleteWorkspaceSetupToolPart;
   const showThinkingSteps =
-    isAwaitingFirstStep ||
-    (thinkingSteps.length > 0 &&
-      (!shouldHideThinkingSteps ||
-        (!isLastMessageStreaming && bodyParts.length === 0)));
+    !isActivityInPreviousHeader &&
+    (isAwaitingFirstStep ||
+      (thinkingSteps.length > 0 &&
+        (!shouldHideThinkingSteps ||
+          (!isActivityStreaming && bodyParts.length === 0))));
 
   if (!showThinkingSteps && bodyParts.length === 0 && !hasError) {
-    const hasOnlyHiddenReasoning =
-      !isLastMessageStreaming && messageParts.some(isHiddenReasoningPart);
+    const hasOnlyHiddenReasoning = !isActivityStreaming && hasHiddenReasoning;
 
-    if (hasSucceededCompleteWorkspaceSetupToolPart || hasOnlyHiddenReasoning) {
+    if (
+      isActivityInPreviousHeader ||
+      hasSucceededCompleteWorkspaceSetupToolPart ||
+      hasOnlyHiddenReasoning
+    ) {
       return renderAuthorHeader?.({ isWorking: false }) ?? null;
     }
 
@@ -116,9 +84,10 @@ export const AiChatMessagePartsRenderer = ({
           <ThinkingStepsDisplay
             messageId={messageId}
             parts={thinkingSteps}
-            isLastMessageStreaming={isLastMessageStreaming}
+            latestThinkingSteps={parts.latestThinkingSteps}
+            isLastMessageStreaming={isActivityStreaming}
             isTrailingWhileStreaming={
-              isLastMessageStreaming &&
+              isActivityStreaming &&
               !hasError &&
               (isAwaitingFirstStep || endsWithThinkingStep)
             }
