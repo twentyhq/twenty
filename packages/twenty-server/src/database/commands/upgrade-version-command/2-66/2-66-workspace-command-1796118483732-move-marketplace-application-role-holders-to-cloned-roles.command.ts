@@ -174,14 +174,17 @@ export class MoveMarketplaceApplicationRoleHoldersToClonedRolesCommand extends P
     if (
       Object.keys(workspaceCustomApplicationOperations).length === 0 &&
       Object.keys(applicationOperations).length === 0 &&
-      !hasWorkspaceReferencesToRepoint
+      !hasWorkspaceReferencesToRepoint &&
+      plans.every(({ holderMove }) => !isDefined(holderMove))
     ) {
       return true;
     }
 
-    this.logger.log(
-      `${isDryRun ? '[DRY RUN] ' : ''}Workspace ${workspaceId}, application ${flatApplication.universalIdentifier}: ${formatSummary(summary)}`,
-    );
+    if (Object.values(summary).some((count) => count > 0)) {
+      this.logger.log(
+        `${isDryRun ? '[DRY RUN] ' : ''}Workspace ${workspaceId}, application ${flatApplication.universalIdentifier}: ${formatSummary(summary)}`,
+      );
+    }
 
     if (Object.keys(workspaceCustomApplicationOperations).length > 0) {
       const cloneResult =
@@ -288,9 +291,18 @@ export class MoveMarketplaceApplicationRoleHoldersToClonedRolesCommand extends P
 
       if (isDryRun) {
         const [{ count }] = await this.coreDataSource.query(
-          `SELECT count(*)::int AS count FROM ${recordShareTable}
-           WHERE "principalType" = $1 AND "principalId" = $2 AND "deletedAt" IS NULL`,
-          [RecordSharePrincipalType.ROLE, originalFlatRole.id],
+          `SELECT count(*)::int AS count FROM ${recordShareTable} AS share
+           WHERE share."principalType" = $1 AND share."principalId" = $2 AND share."deletedAt" IS NULL
+           AND NOT EXISTS (
+             SELECT 1 FROM ${recordShareTable} AS copy
+             WHERE copy."objectMetadataId" = share."objectMetadataId" AND copy."recordId" = share."recordId"
+             AND copy."principalId" = $3 AND copy."rowCause" = share."rowCause" AND copy."sourceId" = share."sourceId"
+           )`,
+          [
+            RecordSharePrincipalType.ROLE,
+            originalFlatRole.id,
+            holderMove.cloneRoleId,
+          ],
         );
 
         copiedCount += count;

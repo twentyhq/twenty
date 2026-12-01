@@ -9,6 +9,7 @@ import {
   withFlatRoles,
   WORKSPACE_CUSTOM_APPLICATION,
 } from 'src/database/commands/upgrade-version-command/2-66/utils/__tests__/marketplace-application-role.fixtures';
+import { getMarketplaceApplicationRoleCloneUniversalIdentifier } from 'src/database/commands/upgrade-version-command/2-66/utils/build-marketplace-application-role-clone.util';
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
 
@@ -196,6 +197,43 @@ describe('MoveMarketplaceApplicationRoleHoldersToClonedRolesCommand', () => {
       'requested-role-id',
     ]);
     expect(shareCopyParameters?.[0]).not.toBe('requested-role-id');
+  });
+
+  it('copies the record shares again when an earlier run stopped after moving the holders', async () => {
+    const cacheMaps = buildWorkspaceCacheMaps(
+      {},
+      { isStandaloneRoleHeld: false },
+    );
+    const existingClone = buildFlatRole({
+      id: 'existing-clone-id',
+      universalIdentifier:
+        getMarketplaceApplicationRoleCloneUniversalIdentifier({
+          originalRoleUniversalIdentifier: 'requested-role',
+          workspaceCustomApplicationUniversalIdentifier:
+            WORKSPACE_CUSTOM_APPLICATION,
+        }),
+      applicationUniversalIdentifier: WORKSPACE_CUSTOM_APPLICATION,
+    });
+    const { requestedFlatRole, flatEntityMaps } = buildRequestedRoleFixture();
+    const dependencies = buildDependencies({
+      ...cacheMaps,
+      ...withFlatRoles(flatEntityMaps, [requestedFlatRole, existingClone]),
+      ...buildRoleTargetAndAgentMaps({ flatRoleTargets: [], agents: [] }),
+    });
+
+    dependencies.coreDataSource.query.mockImplementation(async (sql) =>
+      sql.includes('count(*)') ? [{ count: 0 }] : [],
+    );
+
+    await buildCloneCommand(dependencies).runOnWorkspace(
+      runOptions(false) as never,
+    );
+
+    const [shareCopy] = dependencies.coreDataSource.query.mock.calls.filter(
+      ([sql]) => sql.includes('INSERT INTO'),
+    );
+
+    expect(shareCopy?.[1]?.[0]).toBe('existing-clone-id');
   });
 
   it('does nothing once the roles are migrated', async () => {

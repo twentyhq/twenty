@@ -177,6 +177,30 @@ describe('planMarketplaceApplicationRoleMigration', () => {
   });
 });
 
+describe('planMarketplaceApplicationRoleMigration after an interrupted run', () => {
+  it('keeps the existing clone in the plan once its holders have moved, so its record shares are copied again', () => {
+    const existingClone = buildFlatRole({
+      id: 'existing-clone-id',
+      universalIdentifier: CLONE_ROLE_UNIVERSAL_IDENTIFIER,
+      applicationUniversalIdentifier: WORKSPACE_CUSTOM_APPLICATION,
+    });
+
+    const [{ holderMove }] = plan({
+      flatRoleTargets: [OWN_AGENT_TARGET],
+      extraFlatRoles: [existingClone],
+    });
+
+    expect(holderMove).toEqual({
+      cloneRoleId: 'existing-clone-id',
+      cloneRoleUniversalIdentifier: CLONE_ROLE_UNIVERSAL_IDENTIFIER,
+      clone: undefined,
+      holderFlatRoleTargets: [],
+      isWorkspaceDefaultRole: false,
+      invitationIds: [],
+    });
+  });
+});
+
 describe('buildMarketplaceApplicationRoleOperations', () => {
   it('runs the clone and the moves as the custom application, and the cleanup as the marketplace application', () => {
     const {

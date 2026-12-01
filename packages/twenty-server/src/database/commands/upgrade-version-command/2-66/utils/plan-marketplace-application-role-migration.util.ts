@@ -128,14 +128,6 @@ export const planMarketplaceApplicationRoleMigration = ({
       .filter(({ roleId }) => roleId === originalFlatRole.id)
       .map(({ id }) => id);
 
-    if (
-      holderFlatRoleTargets.length === 0 &&
-      !isWorkspaceDefaultRole &&
-      invitationIds.length === 0
-    ) {
-      return { originalFlatRole, cleanup, holderMove: undefined };
-    }
-
     const existingCloneFlatRole =
       flatEntityMaps.flatRoleMaps.byUniversalIdentifier[
         getMarketplaceApplicationRoleCloneUniversalIdentifier({
@@ -144,6 +136,16 @@ export const planMarketplaceApplicationRoleMigration = ({
         })
       ];
 
+    if (
+      !isDefined(existingCloneFlatRole) &&
+      holderFlatRoleTargets.length === 0 &&
+      !isWorkspaceDefaultRole &&
+      invitationIds.length === 0
+    ) {
+      return { originalFlatRole, cleanup, holderMove: undefined };
+    }
+
+    // An earlier run may have moved the holders and stopped before copying the record shares
     if (isDefined(existingCloneFlatRole)) {
       return {
         originalFlatRole,
