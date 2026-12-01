@@ -178,7 +178,12 @@ export const AiChatNewThreadRecipientField = () => {
           {recipients.isAssistantParticipant && (
             <ChatRecipientChip
               label={assistantName}
-              avatar={<AiChatAssistantAvatar size={14} />}
+              avatar={(isHovered) => (
+                <AiChatAssistantAvatar
+                  size={14}
+                  activity={isHovered ? 'idle' : 'static'}
+                />
+              )}
               onRemove={() => {
                 focusAddRecipientsInput();
                 setRecipients((current) => ({
