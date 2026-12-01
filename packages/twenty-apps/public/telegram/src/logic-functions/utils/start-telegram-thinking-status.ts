@@ -11,7 +11,13 @@ export const startTelegramThinkingStatus = ({
   chatId: number;
   draftId: number;
 }): (() => void) => {
-  const send = (method: string, params: Record<string, unknown>) => {
+  const send = ({
+    method,
+    params,
+  }: {
+    method: string;
+    params: Record<string, unknown>;
+  }) => {
     callTelegramApiOrThrow({ botToken, method, params }).catch(
       (error: unknown) => {
         console.warn(`[telegram] ${method} failed`, error);
@@ -19,10 +25,16 @@ export const startTelegramThinkingStatus = ({
     );
   };
   const sendTyping = () =>
-    send('sendChatAction', { chat_id: chatId, action: 'typing' });
+    send({
+      method: 'sendChatAction',
+      params: { chat_id: chatId, action: 'typing' },
+    });
   // A draft without text shows the "Thinking…" placeholder, on clients that hide a bot's typing status too.
   const sendThinkingDraft = () =>
-    send('sendMessageDraft', { chat_id: chatId, draft_id: draftId });
+    send({
+      method: 'sendMessageDraft',
+      params: { chat_id: chatId, draft_id: draftId },
+    });
 
   sendTyping();
   sendThinkingDraft();

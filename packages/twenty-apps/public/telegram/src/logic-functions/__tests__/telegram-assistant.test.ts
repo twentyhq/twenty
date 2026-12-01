@@ -280,7 +280,7 @@ describe('answering a question from Telegram', () => {
 
     expect(typingCallCount).toBeGreaterThan(10);
     expect(callsTo('sendChatAction')).toHaveLength(typingCallCount);
-    expect(thinkingDraftCallCount).toBeGreaterThan(5);
+    expect(thinkingDraftCallCount).toBe(11);
     expect(callsTo('sendMessageDraft')).toHaveLength(thinkingDraftCallCount);
   });
 

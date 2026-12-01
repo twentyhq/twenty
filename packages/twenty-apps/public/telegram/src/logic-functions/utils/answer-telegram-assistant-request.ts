@@ -81,6 +81,9 @@ export const answerTelegramAssistantRequest = async ({
       deadlineAtMs: agentDeadlineAtMs,
     });
 
+    // Stopped before any message goes out: a draft landing after it would leave the placeholder up.
+    stopThinkingStatus();
+
     await deliverTelegramAssistantAnswer({
       ...request,
       responseText,
@@ -90,6 +93,8 @@ export const answerTelegramAssistantRequest = async ({
 
     return 'ANSWERED';
   } catch (error) {
+    stopThinkingStatus();
+
     if (
       error instanceof TelegramAssistantDeadlineError &&
       (await keepWaitingForTelegramAssistantAnswer(request))
@@ -100,7 +105,5 @@ export const answerTelegramAssistantRequest = async ({
     await failTelegramAssistantRequest({ ...request, error });
 
     return 'FAILED';
-  } finally {
-    stopThinkingStatus();
   }
 };
