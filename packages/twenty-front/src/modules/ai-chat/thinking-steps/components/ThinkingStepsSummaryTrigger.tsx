@@ -43,21 +43,12 @@ const StyledChevronContainer = styled.div`
   flex-shrink: 0;
   height: 16px;
   justify-content: center;
-  opacity: 0;
   transform: rotate(0deg);
-  transition:
-    opacity calc(${themeCssVariables.animation.duration.fast} * 1s) ease-in-out,
-    transform calc(${themeCssVariables.animation.duration.fast} * 1s)
-      ease-in-out;
+  transition: transform calc(${themeCssVariables.animation.duration.fast} * 1s)
+    ease-in-out;
   width: 16px;
 
-  button:hover > &,
-  button:focus-visible > & {
-    opacity: 1;
-  }
-
   [data-panel-open] & {
-    opacity: 1;
     transform: rotate(90deg);
   }
 `;
