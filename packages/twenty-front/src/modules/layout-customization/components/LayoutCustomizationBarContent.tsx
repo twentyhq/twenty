@@ -173,6 +173,8 @@ export const LayoutCustomizationBarContent = ({
     returnHome,
   } = useLayoutCustomizationBarDocking({ barSize, viewportSize, gutter });
 
+  const isMeasured = viewportSize.width > 0 && barSize.width > 0;
+
   const currentPageLayoutId = useAtomStateValue(currentPageLayoutIdState);
   const persistedPageLayout = useAtomValue(
     pageLayoutPersistedComponentState.atomFamily({
@@ -231,15 +233,17 @@ export const LayoutCustomizationBarContent = ({
         elementRef={presenceRef}
         onDimensionChange={setViewportSize}
       />
-      <LayoutCustomizationBarShape
-        offsetX={offsetX}
-        offsetY={offsetY}
-        barSize={barSize}
-        viewportSize={viewportSize}
-        gutter={gutter}
-        dockedEdges={dockedEdges}
-        isLiquid={isMoving}
-      />
+      {isMeasured && (
+        <LayoutCustomizationBarShape
+          offsetX={offsetX}
+          offsetY={offsetY}
+          barSize={barSize}
+          viewportSize={viewportSize}
+          gutter={gutter}
+          dockedEdges={dockedEdges}
+          isLiquid={isMoving}
+        />
+      )}
       <StyledBar
         ref={barRef}
         data-globally-prevent-click-outside="true"
