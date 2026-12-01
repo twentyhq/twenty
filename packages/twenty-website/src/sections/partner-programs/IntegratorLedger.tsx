@@ -40,7 +40,7 @@ const READOUT_ENTRANCE_DELAY_MS = 900;
 // in one pose; its dashes swell under the pointer.
 const MONEY_MODEL_SETTINGS = {
   ...INTEGRATOR_LEVEL_MODELS[0].settings,
-  // 11 at a 460px frame, brought in with the frame's height (400px)
+  // frames the full pile in its stage, whatever the stage's height
   previewDistance: 9.6,
   // a harder light, so each coin's top and rim part from its neighbours
   lighting: {
@@ -138,16 +138,14 @@ const pileFill = (seats: number): number => {
   return 0.1 + 0.9 * seatProgress ** 0.6;
 };
 
-// The gap between the section's two rows, and how far the bill covers the
-// pile's foot (spacing steps): less on a phone, where the pile is lower.
+// The gap between the section's two rows (spacing steps).
 const LEDGER_ROW_GAP = 8;
-const BILL_OVERLAP = { narrow: 14, wide: 30 } as const;
-// The bill's padding, which the note beside it takes too.
+// The card's padding, as the home's illustration cards (spacing steps).
+const CARD_PADDING = 4;
+// The room over the bill's first line, which the note beside it takes too.
 const BILL_PADDING = 6;
 // The gap between the bill's lines, which the footnote's lines take too.
 const BILL_LINE_GAP = 2;
-// The bill's width (spacing steps): 400px, a note's measure.
-const BILL_WIDTH = 100;
 // The gap between the rows the bill and the seats share, and the slider's
 // height, whose middle is its track (spacing steps).
 const BILL_ROW_GAP = 6;
@@ -171,10 +169,10 @@ const Panel = styled.div`
     column-gap: ${spacing(4)};
     display: grid;
     grid-template-areas:
-      'intro model'
-      'note readout'
-      'note readout'
-      'note readout';
+      'intro card'
+      'note card'
+      'note card'
+      'note card';
     grid-template-columns: repeat(2, minmax(0, 1fr));
     row-gap: ${spacing(LEDGER_ROW_GAP)};
 
@@ -234,22 +232,39 @@ const IntroArea = styled.div`
   grid-area: intro;
 `;
 
-// As tall as the full pile. The camera comes closer in the same ratio
-// (MONEY_MODEL_SETTINGS), so the coins keep their size. Wide, its foot
-// hangs into the next row, behind the bill, by the bill's overlap.
+// The commission's card, built as the home's illustration cards
+// (three-cards, IllustrationCard), without their outline: white, the card's
+// padding, the object on its stage, then the text under it. Its
+// column's width. Wide, it hands the section's rows down (subgrid), so the
+// bill still shares its rows with the seats.
+const LedgerCard = styled.div`
+  background-color: ${color('white')};
+  border-radius: ${radius(2)};
+  grid-area: card;
+  overflow: hidden;
+  /* no outline, so no inset at the sides: its lines run to the column's
+     edges, as the stepper's frame below */
+  padding-block: ${spacing(CARD_PADDING)};
+
+  @container (min-width: 880px) {
+    display: grid;
+    grid-template-rows: subgrid;
+  }
+`;
+
+// The pile's stage, whole above the bill: the camera frames the full pile
+// in it at any height (MONEY_MODEL_SETTINGS). Wide, it runs down to the
+// bill's line, through the gap between the section's rows.
 const ModelFrame = styled.div`
-  grid-area: model;
   height: 235px;
   width: 100%;
 
   ${mediaUp('md')} {
-    height: 400px;
+    height: 320px;
   }
 
   @container (min-width: 880px) {
-    margin-bottom: calc(
-      -1 * (${spacing(LEDGER_ROW_GAP)} + ${spacing(BILL_OVERLAP.wide)})
-    );
+    margin-bottom: calc(-1 * ${spacing(LEDGER_ROW_GAP)});
   }
 `;
 
@@ -269,7 +284,8 @@ const NoteArea = styled.div`
   @container (min-width: 880px) {
     display: grid;
     grid-template-rows: subgrid;
-    padding-block: ${spacing(BILL_PADDING)};
+    /* the bill's room over its first line, and the card's padding at the foot */
+    padding-block: ${spacing(BILL_PADDING)} ${spacing(CARD_PADDING)};
     row-gap: ${spacing(BILL_ROW_GAP)};
 
     & > * + * {
@@ -303,32 +319,16 @@ const FigureLabel = styled.label`
   display: block;
 `;
 
-// The commission as a bill: the level cards' card (radius and line), in
-// white on the pile, its lines over the level cards' dotted rule, the
+// The commission as a bill, under the pile: its lines, a dotted rule, the
 // total last.
 const Bill = styled.div`
-  background-color: ${color('white')};
-  border: 1px solid ${semanticColor.line};
-  border-radius: ${radius(2)};
-  grid-area: readout;
-  /* a note's width, so each line reads across; centred in its column, under
-     the pile it lies on, clear of the slider beside it */
-  justify-self: center;
-  max-width: ${spacing(BILL_WIDTH)};
-  width: 100%;
-  /* laid over the pile's last row, as a note on a pile of coins */
-  margin-top: calc(-1 * ${spacing(BILL_OVERLAP.narrow)});
-  padding: ${spacing(BILL_PADDING)};
-  position: relative;
-  /* over the coins' canvas */
-  z-index: 1;
+  padding-top: ${spacing(BILL_PADDING)};
 
-  /* wide, the pile's frame hangs into the bill's rows instead, and the
-     bill takes the rows it shares with the seats */
+  /* wide, the bill takes the rows it shares with the seats */
   @container (min-width: 880px) {
     display: grid;
+    grid-row: 2 / span 3;
     grid-template-rows: subgrid;
-    margin-top: 0;
     row-gap: ${spacing(BILL_ROW_GAP)};
 
     & > :last-child {
@@ -540,79 +540,81 @@ export function IntegratorLedger({
             })}
           </FootnoteLines>
         </NoteArea>
-        <ModelFrame style={cssVariableStyle({ '--row': 2 })}>
-          <HalftoneModel
-            geometryOptions={PILE_COIN_SIZE}
-            modelUrl="/models/coin.glb"
-            settings={MONEY_MODEL_SETTINGS}
-            stack={{
-              placements: PILE_PLACEMENTS,
-              tilt: 0.5,
-              visible: Math.round(pileFill(seats) * PILE_PLACEMENTS.length),
-            }}
-          />
-        </ModelFrame>
-        <Bill style={cssVariableStyle({ '--row': 3 })}>
-          <BillLines>
-            <div>
-              <dt>
-                <Body as="span" muted size="sm">
-                  {i18n._(msg`Seats`)}
-                </Body>
-              </dt>
-              <dd>
-                <Body as="span" size="sm">
-                  {seats}
-                </Body>
-              </dd>
-            </div>
-            <div>
-              <dt>
-                <Body as="span" muted size="sm">
-                  {i18n._(msg`Price per seat`)}
-                </Body>
-              </dt>
-              <dd>
-                <Body as="span" size="sm">
-                  {i18n._(msg`$${seatPricePerMonth} a month`)}
-                </Body>
-              </dd>
-            </div>
-            <div>
-              <dt>
-                <Body as="span" muted size="sm">
-                  {i18n._(msg`Your share`)}
-                </Body>
-              </dt>
-              <dd>
-                <Body as="span" size="sm">
-                  {Math.round(commissionRate * 100)}%
-                </Body>
-              </dd>
-            </div>
-            <div>
-              <dt>
-                <Body as="span" muted size="sm">
-                  {i18n._(msg`Paid for`)}
-                </Body>
-              </dt>
-              <dd>
-                <Body as="span" size="sm">
-                  {i18n._(msg`${months} months`)}
-                </Body>
-              </dd>
-            </div>
-          </BillLines>
-          <BillRule />
-          <BillTotal>
-            <Body as="span" muted size="sm">
-              {i18n._(msg`Your commission`)}
-            </Body>
-            <FigureValue aria-live="polite" htmlFor="integrator-ledger-seats">
-              {currency.format(shownCommission)}
-            </FigureValue>
-          </BillTotal>
-        </Bill>
+        <LedgerCard style={cssVariableStyle({ '--row': 2 })}>
+          <ModelFrame>
+            <HalftoneModel
+              geometryOptions={PILE_COIN_SIZE}
+              modelUrl="/models/coin.glb"
+              settings={MONEY_MODEL_SETTINGS}
+              stack={{
+                placements: PILE_PLACEMENTS,
+                tilt: 0.5,
+                visible: Math.round(pileFill(seats) * PILE_PLACEMENTS.length),
+              }}
+            />
+          </ModelFrame>
+          <Bill>
+            <BillLines>
+              <div>
+                <dt>
+                  <Body as="span" muted size="sm">
+                    {i18n._(msg`Seats`)}
+                  </Body>
+                </dt>
+                <dd>
+                  <Body as="span" size="sm">
+                    {seats}
+                  </Body>
+                </dd>
+              </div>
+              <div>
+                <dt>
+                  <Body as="span" muted size="sm">
+                    {i18n._(msg`Price per seat`)}
+                  </Body>
+                </dt>
+                <dd>
+                  <Body as="span" size="sm">
+                    {i18n._(msg`$${seatPricePerMonth} a month`)}
+                  </Body>
+                </dd>
+              </div>
+              <div>
+                <dt>
+                  <Body as="span" muted size="sm">
+                    {i18n._(msg`Your share`)}
+                  </Body>
+                </dt>
+                <dd>
+                  <Body as="span" size="sm">
+                    {Math.round(commissionRate * 100)}%
+                  </Body>
+                </dd>
+              </div>
+              <div>
+                <dt>
+                  <Body as="span" muted size="sm">
+                    {i18n._(msg`Paid for`)}
+                  </Body>
+                </dt>
+                <dd>
+                  <Body as="span" size="sm">
+                    {i18n._(msg`${months} months`)}
+                  </Body>
+                </dd>
+              </div>
+            </BillLines>
+            <BillRule />
+            <BillTotal>
+              <Body as="span" muted size="sm">
+                {i18n._(msg`Your commission`)}
+              </Body>
+              <FigureValue aria-live="polite" htmlFor="integrator-ledger-seats">
+                {currency.format(shownCommission)}
+              </FigureValue>
+            </BillTotal>
+          </Bill>
+        </LedgerCard>
       </Panel>
     </Stack>
   );
