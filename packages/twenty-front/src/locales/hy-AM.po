@@ -384,6 +384,12 @@ msgstr "{0, plural, one {տեղ} other {տեղեր}}"
 msgid "{0, plural, one {Send invite} other {Send # invites}}"
 msgstr "{0, plural, one {Ուղարկել հրավեր} other {Ուղարկել # հրավեր}}"
 
+#. js-lingui-id: ZibzHZ
+#. placeholder {0}: records.length
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
+msgid "{0, plural, one {Started when # record changed} other {Started when # records changed}}"
+msgstr "{0, plural, one {Սկսվել է, երբ # գրառում փոխվել է} other {Սկսվել է, երբ # գրառումներ փոխվել են}}"
+
 #. js-lingui-id: xpxT5R
 #. placeholder {0}: tools.length
 #: src/modules/settings/mcp-servers/hooks/useSyncMcpServerTools.ts
@@ -768,7 +774,7 @@ msgstr "{connectedMemberCount, plural, =0 {Միացված անդամներ չկ�
 #. js-lingui-id: +/1b4D
 #: src/modules/settings/applications/utils/getProviderConnectionCheckBanner.ts
 msgid "{connectionName}: {title}"
-msgstr ""
+msgstr "{connectionName}: {title}"
 
 #. js-lingui-id: 3gdGx+
 #: src/modules/settings/applications/hooks/useConnectApplicationWithApiKey.ts
@@ -901,7 +907,7 @@ msgstr "{failedCount, plural, one {# աշխատանքային տարածքը ձ�
 #. js-lingui-id: iNBFMi
 #: src/modules/settings/applications/utils/getProviderConnectionCheckBanner.ts
 msgid "{failingConnectionCount, plural, one {{failingConnectionCount} {providerDisplayName} connection needs action} other {{failingConnectionCount} {providerDisplayName} connections need action}}"
-msgstr ""
+msgstr "{failingConnectionCount, plural, one {{failingConnectionCount} {providerDisplayName} միացումը պահանջում է գործողություն} other {{failingConnectionCount} {providerDisplayName} միացումները պահանջում են գործողություն}}"
 
 #. js-lingui-id: bPZh8X
 #: src/modules/activities/timeline-activities/rows/main-object/components/EventRowMainObjectUpdated.tsx
@@ -3664,6 +3670,7 @@ msgstr "Բավական է միայն նրանց էլ. փոստը։"
 
 #. js-lingui-id: J3EsIX
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuSectionMenuContent.tsx
+#: src/modules/navigation-menu-item/edit/components/NavigationMenuSectionVisibleItemLimitEditor.tsx
 msgid "All items"
 msgstr "Բոլոր տարրերը"
 
@@ -4313,13 +4320,13 @@ msgstr "Հավելվածի սեփականատիրոջ աշխատանքային �
 #. js-lingui-id: i7gfzq
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "App registration ID"
-msgstr ""
+msgstr "Հավելվածի գրանցման ID"
 
 #. js-lingui-id: jtdMQ0
 #: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
 #: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
 msgid "App server variable updated"
-msgstr ""
+msgstr "Հավելվածի սերվերի փոփոխականը թարմացվել է"
 
 #. js-lingui-id: hIGwzP
 #: src/pages/settings/applications/tabs/SettingsApplicationFunctionDomainSection.tsx
@@ -9801,6 +9808,11 @@ msgstr "Վահանակ"
 msgid "Dashboard duplicated successfully"
 msgstr "Վահանակը հաջողությամբ կրկնօրինակվեց"
 
+#. js-lingui-id: OFfvOb
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Dashboard filters"
+msgstr ""
+
 #. js-lingui-id: xLSe09
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Dashboard widget"
@@ -11265,7 +11277,7 @@ msgstr "Ավարտված {doneTime}"
 #. js-lingui-id: yIorQG
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow.tsx
 msgid "Done editing {fieldLabel}"
-msgstr ""
+msgstr "Ավարտել {fieldLabel}-ի խմբագրումը"
 
 #. js-lingui-id: Wm78zZ
 #: src/modules/settings/experience/components/NumberFormatSelect.tsx
@@ -11611,7 +11623,7 @@ msgstr "Խմբագրել"
 #. js-lingui-id: BD+87y
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow.tsx
 msgid "Edit {fieldLabel}"
-msgstr ""
+msgstr "Խմբագրել {fieldLabel}"
 
 #. js-lingui-id: Fw7UIN
 #: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
@@ -11819,6 +11831,11 @@ msgstr "Խմբագրել գործիքները"
 #: src/modules/settings/translations/components/SettingsTranslationsCard.tsx
 msgid "Edit translations"
 msgstr "Խմբագրել թարգմանությունները"
+
+#. js-lingui-id: kpOb8q
+#: src/modules/side-panel/pages/ai-chat-prompt-details/components/SidePanelAiChatPromptDetailsEditTriggerFooter.tsx
+msgid "Edit trigger"
+msgstr "Խմբագրել գործարկիչը"
 
 #. js-lingui-id: 8TA4hU
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
@@ -12139,7 +12156,7 @@ msgstr "Աշխատակիցներ"
 #: src/modules/activities/timeline-activities/rows/main-object/components/EventRelationFieldDiffValues.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatRecordApprovalReview.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow.tsx
-#: src/modules/log-console/components/LogConsoleRecordChangeDetail.tsx
+#: src/modules/log-console/components/LogConsoleRecordChangeFieldValue.tsx
 #: src/modules/object-record/record-board/record-board-column/utils/getAggregateOperationShortLabel.ts
 #: src/modules/object-record/record-inline-cell/components/RecordInlineCellDisplayMode.tsx
 #: src/modules/validation-rules/components/SettingsValidationRulePreview.tsx
@@ -14905,6 +14922,7 @@ msgstr "Ձևաչափեր"
 #: src/modules/ai-chat/threads/hooks/useAiChatThreadDisplayLabel.ts
 #: src/modules/ai-chat/utils/getAiChatSenderLabel.ts
 #: src/modules/inbox/components/InboxDirectMessageTitle.tsx
+#: src/modules/inbox/components/InboxThreadSenderChip.tsx
 #: src/modules/inbox/components/NavigationDrawerInboxDirectMessageItem.tsx
 msgid "Former member"
 msgstr "Նախկին անդամ"
@@ -15211,8 +15229,6 @@ msgstr "Gemini CLI"
 #: src/modules/settings/domains/components/SettingsCustomDomain.tsx
 #: src/modules/settings/domains/components/SettingsSubdomain.tsx
 #: src/modules/settings/hooks/useSettingsNavigationItems.tsx
-#: src/pages/settings/accounts/SettingsApplicationPreferencesDetail.tsx
-#: src/pages/settings/accounts/SettingsBuiltInAccountApp.tsx
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDetail.tsx
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationGeneralInfo.tsx
 #: src/pages/settings/applications/SettingsApplicationRegistrationDetails.tsx
@@ -16921,6 +16937,7 @@ msgstr "Հրահանգ AI‑ի համար"
 
 #. js-lingui-id: NxHkkp
 #: src/modules/object-core/agents/components/CoreAgentSettingsContent.tsx
+#: src/modules/side-panel/pages/ai-chat-prompt-details/components/SidePanelAiChatPromptDetailsPageContent.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentGenerateStepPromptTab.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowEditActionFormBuilder.tsx
 #: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
@@ -17358,7 +17375,7 @@ msgstr "Issuer URI"
 #. js-lingui-id: fOKO4b
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
 msgid "It moves to Deleted, where you can restore it"
-msgstr ""
+msgstr "Այն տեղափոխվում է «Ջնջվածներ», որտեղ կարող եք վերականգնել այն"
 
 #. js-lingui-id: Lj7sBL
 #: src/modules/localization/hooks/useLocaleOptions.ts
@@ -17536,7 +17553,7 @@ msgstr "Շարունակել գործարկել հաջորդ հանգույցն�
 #. js-lingui-id: RQElWR
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
 msgid "Keep it"
-msgstr ""
+msgstr "Պահել այն"
 
 #. js-lingui-id: AHYRpC
 #: src/modules/settings/unsubscribers/utils/getUnsubscribePageTrackingCopy.ts
@@ -18152,6 +18169,11 @@ msgstr "Թույլատրել {host}-ին օգտագործել ձեր խոսափ�
 #: src/modules/marketplace/utils/buildApplicationIframeMediaPermissionSummary.ts
 msgid "Let {host} use your microphone and camera"
 msgstr "Թույլատրել {host}-ին օգտագործել ձեր խոսափողն ու տեսախցիկը"
+
+#. js-lingui-id: fq9KTG
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it."
+msgstr ""
 
 #. js-lingui-id: aTNzjg
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
@@ -20291,16 +20313,9 @@ msgid "name@{emailDomain}"
 msgstr "name@{emailDomain}"
 
 #. js-lingui-id: gwp5kP
-#: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemTypeTooltip.tsx
-#: src/modules/navigation-menu-item/edit/hooks/useNavigationMenuItemAddOptions.tsx
 msgid "Native page"
 msgstr "Ներքին էջ"
-
-#. js-lingui-id: u7/nYk
-#: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
-msgid "Native pages"
-msgstr "Ներքին էջեր"
 
 #. js-lingui-id: JxC/pi
 #: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerManual.tsx
@@ -22241,6 +22256,11 @@ msgstr "Մատյանների պահպանման օրերի քանակը ({minEve
 msgid "Number of decimals"
 msgstr "Տասնորդականների քանակ"
 
+#. js-lingui-id: TpxSkr
+#: src/modules/navigation-menu-item/edit/components/NavigationMenuSectionVisibleItemLimitEditor.tsx
+msgid "Number of items to show"
+msgstr "Ցուցադրվող տարրերի քանակը"
+
 #. js-lingui-id: Dh3U6L
 #: src/modules/activities/calendar/components/CalendarEventComposerRecurrenceFields.tsx
 msgid "Number of occurrences"
@@ -23084,7 +23104,7 @@ msgstr "Կամ"
 #. js-lingui-id: LB8WVl
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionOtherOption.tsx
 msgid "Or write your own response"
-msgstr ""
+msgstr "Կամ գրեք ձեր սեփական պատասխանը"
 
 #. js-lingui-id: 4OE5Sf
 #: src/modules/advanced-text-editor/constants/RichTextColorDisplayNames.ts
@@ -23327,6 +23347,8 @@ msgstr "Բացառություններ"
 #: src/modules/object-core/agents/components/CoreAgentFormContent.tsx
 #: src/modules/object-core/workflows/components/CoreWorkflowShowPageTabList.tsx
 #: src/modules/settings/ai/utils/getSettingsAiTabs.ts
+#: src/pages/settings/accounts/SettingsApplicationPreferencesDetail.tsx
+#: src/pages/settings/accounts/SettingsBuiltInAccountApp.tsx
 #: src/pages/settings/applications/SettingsApplicationDetails.tsx
 #: src/pages/settings/data-model/SettingsObjectOverview.tsx
 #: src/pages/settings/layout/SettingsLayout.tsx
@@ -24347,12 +24369,12 @@ msgstr "Գնագոյացում"
 #. js-lingui-id: T/R+Qz
 #: src/modules/settings/domains/components/SettingsPublicDomainsListCard.tsx
 msgid "Primary"
-msgstr ""
+msgstr "Հիմնական"
 
 #. js-lingui-id: EaABPC
 #: src/modules/settings/domains/components/SettingPublicDomainRowDropdownMenu.tsx
 msgid "Primary domain updated"
-msgstr ""
+msgstr "Հիմնական տիրույթը թարմացվել է"
 
 #. js-lingui-id: 0Ni6nR
 #: src/modules/object-record/record-field/ui/form-types/components/FormEmailsFieldInput.tsx
@@ -24501,6 +24523,8 @@ msgid "Profile Picture"
 msgstr "Պրոֆիլի նկար"
 
 #. js-lingui-id: W9uQXX
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptNotice.tsx
+#: src/modules/side-panel/pages/ai-chat-prompt-details/components/SidePanelAiChatPromptDetailsPageContent.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPromptField.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowEditActionAiAgent.tsx
 msgid "Prompt"
@@ -24602,7 +24626,7 @@ msgstr "Հանրային թեմաները հայտնվում են ստացողն
 #. js-lingui-id: EEYbdt
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
 msgid "Publish"
-msgstr ""
+msgstr "Հրապարակել"
 
 #. js-lingui-id: zSYgxW
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationDistributionTab.tsx
@@ -26771,7 +26795,7 @@ msgstr "Պահպանել որպես նոր տեսք"
 #. js-lingui-id: 0Fg/r7
 #: src/modules/ai/constants/ActionToolApproveLabels.ts
 msgid "Save campaign"
-msgstr ""
+msgstr "Պահպանել արշավը"
 
 #. js-lingui-id: VenpPu
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldSaveButton.tsx
@@ -28134,7 +28158,7 @@ msgstr "Ուղարկել հիմա"
 #. js-lingui-id: 4k2VbT
 #: src/modules/ai/constants/ActionToolApproveLabels.ts
 msgid "Send request"
-msgstr ""
+msgstr "Ուղարկել հարցումը"
 
 #. js-lingui-id: eus61c
 #: src/modules/settings/experience/components/BrowserNotificationPermissionCard.tsx
@@ -28307,7 +28331,7 @@ msgstr "Սահմանել որպես լռելյայն"
 #. js-lingui-id: S43Y1A
 #: src/modules/settings/domains/components/SettingPublicDomainRowDropdownMenu.tsx
 msgid "Set as primary"
-msgstr ""
+msgstr "Նշել որպես հիմնական"
 
 #. js-lingui-id: ml98ku
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldMenuItem.tsx
@@ -28508,7 +28532,7 @@ msgstr "Կիսվել"
 #. js-lingui-id: ErsUGa
 #: src/modules/ai/constants/ActionToolApproveLabels.ts
 msgid "Share record"
-msgstr ""
+msgstr "Կիսվել գրառմամբ"
 
 #. js-lingui-id: S1jlER
 #: src/modules/settings/privacy/components/SettingsPrivacySharingWithTwenty.tsx
@@ -28673,6 +28697,7 @@ msgid "Show API values"
 msgstr "Ցուցադրել API արժեքները"
 
 #. js-lingui-id: BowKyI
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptNotice.tsx
 #: src/modules/ai-chat/thinking-steps/components/ThinkingToolStepRow.tsx
 msgid "Show details"
 msgstr "Ցույց տալ մանրամասները"
@@ -29477,10 +29502,55 @@ msgstr "Սկսեք ձեր բաժանորդագրությունը"
 msgid "Started"
 msgstr "Սկսված"
 
+#. js-lingui-id: NdUAxF
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
+msgid "Started automatically"
+msgstr "Ավտոմատ կերպով մեկնարկվել է"
+
+#. js-lingui-id: BWWnfa
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
+msgid "Started on schedule"
+msgstr "Մեկնարկվել է ըստ ժամանակացույցի"
+
 #. js-lingui-id: hTX65V
 #: src/modules/settings/emailing-domains/components/SettingsEmailingDomainVerifyButton.tsx
 msgid "Started verification process"
 msgstr "Վավերացման գործընթացը սկսված է"
+
+#. js-lingui-id: Bk0CUE
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
+msgid "Started when {recordChip} changed"
+msgstr "Մեկնարկվել է, երբ {recordChip}-ը փոխվել է"
+
+#. js-lingui-id: 1fDKLQ
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
+msgid "Started when {recordChip} was created"
+msgstr "Մեկնարկվել է, երբ {recordChip}-ը ստեղծվել է"
+
+#. js-lingui-id: uz8DnA
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
+msgid "Started when {recordChip} was created or updated"
+msgstr "Մեկնարկվել է, երբ {recordChip}-ը ստեղծվել կամ թարմացվել է"
+
+#. js-lingui-id: A1SBb1
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
+msgid "Started when {recordChip} was deleted"
+msgstr "Մեկնարկվել է, երբ {recordChip}-ը ջնջվել է"
+
+#. js-lingui-id: vKg/B/
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
+msgid "Started when {recordChip} was permanently deleted"
+msgstr "Մեկնարկվել է, երբ {recordChip}-ը ընդմիշտ ջնջվել է"
+
+#. js-lingui-id: Zp5yru
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
+msgid "Started when {recordChip} was restored"
+msgstr "Մեկնարկվել է, երբ {recordChip}-ը վերականգնվել է"
+
+#. js-lingui-id: xmVPwF
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
+msgid "Started when {recordChip} was updated"
+msgstr "Մեկնարկվել է, երբ {recordChip}-ը թարմացվել է"
 
 #. js-lingui-id: rCIXU9
 #: src/modules/settings/billing/components/internal/SettingsBillingSubscriptionInfoCard.tsx
@@ -32226,6 +32296,7 @@ msgid "Trialing"
 msgstr "Փորձաշրջան"
 
 #. js-lingui-id: H2Sfhg
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptNotice.tsx
 #: src/modules/getting-started/components/GettingStartedWorkflowPreview.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunSource.tsx
 #: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
@@ -33972,7 +34043,7 @@ msgstr "Ջնջումից առաջ եղած արժեքներ"
 #. js-lingui-id: dpc0qG
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "Variable"
-msgstr ""
+msgstr "Փոփոխական"
 
 #. js-lingui-id: M9lOpp
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
@@ -35828,7 +35899,7 @@ msgstr "Ձեր սեփական AI օգտագործումը՝ աշխատանքայ
 #. js-lingui-id: nFRjch
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionOtherOption.tsx
 msgid "Your own response"
-msgstr ""
+msgstr "Ձեր սեփական պատասխանը"
 
 #. js-lingui-id: 8mfOAZ
 #: src/modules/settings/billing/components/AddPaymentMethodForm.tsx

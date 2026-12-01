@@ -1377,7 +1377,7 @@ msgstr "عاملی با این نام از قبل وجود دارد."
 #. js-lingui-id: 6KvzX5
 #: src/engine/core-modules/application/utils/to-allowed-outbound-hosts-or-throw.util.ts
 msgid "An application can declare up to {MAX_ALLOWED_OUTBOUND_HOSTS} allowed outbound hosts"
-msgstr ""
+msgstr "یک برنامه می‌تواند تا {MAX_ALLOWED_OUTBOUND_HOSTS} میزبان خروجی مجاز اعلام کند"
 
 #. js-lingui-id: uU52TI
 #: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
@@ -7580,6 +7580,11 @@ msgstr "فیلتر نامعتبر: برای فیلتر کردن بر اساس ا
 msgid "Invalid formula: {errorMessage}"
 msgstr "فرمول نامعتبر: {errorMessage}"
 
+#. js-lingui-id: zd7E0B
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
+msgid "Invalid formula: it could not be compiled together with the formulas it reads"
+msgstr ""
+
 #. js-lingui-id: uJjrgd
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Invalid formula: write it as text"
@@ -10531,7 +10536,7 @@ msgstr "فقط یک مدیر سرور می تواند کدهای بازیابی 
 #. js-lingui-id: IaMNjk
 #: src/engine/core-modules/public-domain/public-domain.exception.ts
 msgid "Only a validated custom domain can be primary."
-msgstr ""
+msgstr "فقط یک دامنه سفارشی تأییدشده می‌تواند اصلی باشد."
 
 #. js-lingui-id: VBcVkv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
@@ -16242,7 +16247,7 @@ msgstr "این نوع نما در این شیء در دسترس نیست"
 #. js-lingui-id: 354vst
 #: src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service.ts
 msgid "This widget can only be added to record pages of objects it applies to."
-msgstr ""
+msgstr "این ویجت فقط می‌تواند به صفحه‌های رکوردِ اشیایی که برای آن‌ها اعمال می‌شود اضافه شود."
 
 #. js-lingui-id: 2s7ieZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts

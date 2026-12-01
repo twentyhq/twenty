@@ -27,6 +27,7 @@ import { UniversalFlatFieldMetadata } from 'src/engine/workspace-manager/workspa
 import { FailedFlatEntityValidation } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/types/failed-flat-entity-validation.type';
 import { getEmptyFlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/utils/get-flat-entity-validation-error.util';
 import { FlatEntityUpdateValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-update-validation-args.type';
+import { FlatEntityCreationValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-creation-validation-args.type';
 import { UniversalFlatEntityValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-validation-args.type';
 import { resolveEffectiveFlatEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity-property.util';
 import { readAuthoredOverrideEntry } from 'src/engine/metadata-modules/overrides/utils/read-authored-override-entry.util';
@@ -40,6 +41,7 @@ export class FlatFieldMetadataValidatorService {
   validateFlatFieldMetadataUpdate({
     universalIdentifier,
     flatEntityUpdate,
+    finalFlatEntityMaps,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatFieldMetadataMaps: optimisticFlatFieldMetadataMaps,
       flatObjectMetadataMaps,
@@ -268,7 +270,8 @@ export class FlatFieldMetadataValidatorService {
       ...validateFlatFieldMetadataFormula({
         flatFieldMetadataToValidate,
         universalFlatObjectMetadataMaps: flatObjectMetadataMaps,
-        universalFlatFieldMetadataMaps: optimisticFlatFieldMetadataMaps,
+        // Read in their target state, so a formula and one it reads can be fixed in the same build
+        universalFlatFieldMetadataMaps: finalFlatEntityMaps,
         existingFormula: existingFlatFieldMetadataToUpdate.formula,
         isFormulaFieldEnabled:
           additionalCacheDataMaps.featureFlagsMap[
@@ -409,6 +412,7 @@ export class FlatFieldMetadataValidatorService {
 
   validateFlatFieldMetadataCreation({
     flatEntityToValidate: flatFieldMetadataToValidate,
+    finalFlatEntityMaps,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatFieldMetadataMaps: optimisticFlatFieldMetadataMaps,
       flatObjectMetadataMaps,
@@ -417,7 +421,7 @@ export class FlatFieldMetadataValidatorService {
     buildOptions,
     remainingFlatEntityMapsToValidate,
     additionalCacheDataMaps,
-  }: UniversalFlatEntityValidationArgs<
+  }: FlatEntityCreationValidationArgs<
     typeof ALL_METADATA_NAME.fieldMetadata
   >): FailedFlatEntityValidation<'fieldMetadata', 'create'> {
     const validationResult = getEmptyFlatEntityValidationError({
@@ -527,7 +531,7 @@ export class FlatFieldMetadataValidatorService {
       ...validateFlatFieldMetadataFormula({
         flatFieldMetadataToValidate,
         universalFlatObjectMetadataMaps: flatObjectMetadataMaps,
-        universalFlatFieldMetadataMaps: optimisticFlatFieldMetadataMaps,
+        universalFlatFieldMetadataMaps: finalFlatEntityMaps,
         pendingUniversalFlatFieldMetadataMaps:
           remainingFlatEntityMapsToValidate,
         isFormulaFieldEnabled:
