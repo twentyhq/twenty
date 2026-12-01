@@ -143,7 +143,7 @@ export class ConnectionProviderApiKeyFlowService {
   }): Promise<IdentifiedAccount | null> {
     try {
       return await this.connectionProviderLifecycleHookService.runIdentifyAccount(
-        { provider, workspaceId, accessToken: apiKey },
+        { provider, workspaceId, accessToken: apiKey, idToken: null },
       );
     } catch (error) {
       if (

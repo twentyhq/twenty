@@ -155,6 +155,7 @@ export class ConnectionProviderLifecycleHookService {
     provider,
     workspaceId,
     accessToken,
+    idToken,
   }: {
     provider: Pick<
       ConnectionProviderEntity,
@@ -165,6 +166,7 @@ export class ConnectionProviderLifecycleHookService {
     >;
     workspaceId: string;
     accessToken: string;
+    idToken: string | null;
   }): Promise<IdentifiedAccount | null> {
     const logicFunction = await this.resolveLogicFunction({
       hook: 'identifyAccount',
@@ -182,6 +184,7 @@ export class ConnectionProviderLifecycleHookService {
       connectionProviderId: provider.id,
       connectionProviderName: provider.name,
       accessToken,
+      idToken,
     };
 
     const data = await this.executeConnectionFlowHook({

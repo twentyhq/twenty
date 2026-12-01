@@ -38,8 +38,9 @@ const TOKEN_ENDPOINT = 'https://connection-provider.example.com/token';
 
 // The token endpoint echoes the authorization code as the access token, and
 // the identify function reads the account from its "<account>:<suffix>" shape.
-const IDENTIFY_ACCOUNT_SOURCE = `export const handler = ({ accessToken }) => {
+const IDENTIFY_ACCOUNT_SOURCE = `export const handler = ({ accessToken, idToken }) => {
   const [account] = accessToken.split(':');
+  if (account === 'openid') return { externalAccountId: idToken };
   if (account === 'unidentifiable') return { externalAccountId: null };
   if (account === 'silent') return;
   if (account === 'broken') throw new Error('upstream identity endpoint failed');
@@ -70,6 +71,7 @@ describe('app connection OAuth callback', () => {
       return HttpResponse.json({
         access_token: code,
         refresh_token: `refresh-${code}`,
+        ...(code.startsWith('openid:') ? { id_token: `id-token-${code}` } : {}),
         token_type: 'Bearer',
         scope: 'read',
       });
@@ -153,6 +155,7 @@ describe('app connection OAuth callback', () => {
     const state = authorizationUrl.searchParams.get('state');
 
     assertIsDefinedOrThrow(state);
+    expect(state.length).toBeLessThanOrEqual(256);
 
     return state;
   };
@@ -346,6 +349,15 @@ describe('app connection OAuth callback', () => {
       handle: 'Handle team-a',
     });
     expect(readExecutions(onConnectExecutionsUrl)).toEqual([connection.id]);
+  });
+
+  it('hands the id_token of an OpenID Connect provider to the identify function', async () => {
+    const redirect = await callback(await authorize(), 'openid:first');
+
+    expect(redirect.searchParams.has('errorMessage')).toBe(false);
+    expect(await readAccounts()).toMatchObject([
+      { externalAccountId: 'id-token-openid:first' },
+    ]);
   });
 
   it('replaces credentials on the same connection when the reconnect resolves to the same account', async () => {

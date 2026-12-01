@@ -77,7 +77,7 @@ export class ConnectionProviderOAuthFlowService {
     });
     const codeVerifier = client.shouldUsePkce ? generatePkceVerifier() : null;
 
-    const state = await this.authorizationStateService.sign({
+    const state = await this.authorizationStateService.signAsReference({
       ...authorizationArgs,
       flowSecrets: {
         codeVerifier,
@@ -177,6 +177,7 @@ export class ConnectionProviderOAuthFlowService {
         provider,
         workspaceId: statePayload.workspaceId,
         accessToken: tokenResponse.accessToken,
+        idToken: tokenResponse.idToken,
       });
 
     const handle =

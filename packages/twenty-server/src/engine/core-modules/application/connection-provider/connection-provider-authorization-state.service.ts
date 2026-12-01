@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 
-import { randomUUID } from 'crypto';
+import { randomBytes, randomUUID } from 'crypto';
 
 import { isDefined } from 'twenty-shared/utils';
 
@@ -18,6 +18,8 @@ import { JwtWrapperService } from 'src/engine/core-modules/jwt/services/jwt-wrap
 const buildFlowSecretCacheKey = (flowSecretId: string): string =>
   `connection-provider-oauth-flow-secret:${flowSecretId}`;
 const FLOW_SECRET_TTL_MS = 10 * 60 * 1000;
+const buildStateReferenceCacheKey = (stateReference: string): string =>
+  `connection-provider-oauth-state-reference:${stateReference}`;
 
 @Injectable()
 export class ConnectionProviderAuthorizationStateService {
@@ -70,9 +72,32 @@ export class ConnectionProviderAuthorizationStateService {
     return this.jwtWrapperService.signAsyncOrThrow(payload, { expiresIn });
   }
 
+  // Some providers cap the state length (Telegram: 256 characters), which the signed state exceeds.
+  async signAsReference(
+    args: ConnectionAuthorizationArgs & {
+      flowSecrets: ConnectionProviderFlowSecrets | null;
+      expiresIn: string;
+    },
+  ): Promise<string> {
+    const signedState = await this.sign(args);
+    const stateReference = randomBytes(32).toString('base64url');
+
+    await this.cacheStorage.set(
+      buildStateReferenceCacheKey(stateReference),
+      signedState,
+      FLOW_SECRET_TTL_MS,
+    );
+
+    return stateReference;
+  }
+
   async verifyOrThrow(state: string): Promise<AppOAuthStateJwtPayload> {
+    const signedState =
+      (await this.cacheStorage.get<string>(
+        buildStateReferenceCacheKey(state),
+      )) ?? state;
     const verified: AppOAuthStateJwtPayload = await this.jwtWrapperService
-      .verifyJwtToken(state)
+      .verifyJwtToken(signedState)
       .catch((error: unknown) => {
         this.logger.warn(
           `Rejected OAuth state: ${error instanceof Error ? error.message : String(error)}`,
