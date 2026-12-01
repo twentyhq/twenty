@@ -1,6 +1,6 @@
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
-import { act, render } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Provider as JotaiProvider, createStore } from 'jotai';
 
@@ -30,7 +30,11 @@ jest.mock('@/apollo/components/ToastOnQueryErrorEffect', () => ({
   ToastOnQueryErrorEffect: () => null,
 }));
 jest.mock('@/ui/layout/dropdown/components/DropdownMenuSearchInput', () => ({
-  DropdownMenuSearchInput: () => null,
+  DropdownMenuSearchInput: ({
+    onChange,
+  }: {
+    onChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
+  }) => <input aria-label="Search" onChange={onChange} />,
 }));
 
 const instanceId = 'single-record-picker-menu-items-with-search-test';
@@ -248,5 +252,26 @@ describe('SingleRecordPickerMenuItemsWithSearch', () => {
 
     expect(onMorphItemSelected).toHaveBeenCalledTimes(1);
     expect(onMorphItemSelected).toHaveBeenCalledWith();
+  });
+
+  it('should select the first match on Enter when the empty option was highlighted before typing', async () => {
+    const { onMorphItemSelected, receiveResults, setRecords, user } =
+      renderPicker();
+
+    await user.keyboard('{ArrowDown}');
+
+    setRecords(
+      records.map(({ recordId }) => recordId),
+      true,
+    );
+    await user.type(screen.getByRole('textbox', { name: 'Search' }), 'jane');
+    receiveResults(['record-jane']);
+
+    await user.keyboard('{Enter}');
+
+    expect(onMorphItemSelected).toHaveBeenCalledTimes(1);
+    expect(onMorphItemSelected).toHaveBeenCalledWith(
+      expect.objectContaining({ recordId: 'record-jane' }),
+    );
   });
 });
