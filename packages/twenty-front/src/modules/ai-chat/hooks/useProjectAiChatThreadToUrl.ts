@@ -1,36 +1,62 @@
 import { useStore } from 'jotai';
-import { useCallback } from 'react';
-import { AppPath } from 'twenty-shared/types';
-import { getAppPath } from 'twenty-shared/utils';
+import { useCallback, useContext } from 'react';
+import { type NavigateOptions } from 'twenty-shared/types';
+import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 
 import { getAiChatPageRoute } from '@/ai-chat/utils/getAiChatPageRoute';
 import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
+import { inboxRecordRouteObjectNamesSelector } from '@/ai-chat/states/selectors/inboxRecordRouteObjectNamesSelector';
+import { getCurrentAiChatPageThreadId } from '@/ai-chat/utils/getCurrentAiChatPageThreadId';
+import { getInboxThreadUrlProjection } from '@/ai-chat/utils/getInboxThreadUrlProjection';
+import { AppNavigatorContext } from '@/app/contexts/AppNavigatorContext';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
 import { getCurrentHistoryEntryState } from '~/utils/getCurrentHistoryEntryState';
-import { isInboxPath } from '~/utils/isInboxPath';
-import { isAiModePath } from '~/utils/isAiModePath';
-import { isMatchingPathname } from '~/utils/isMatchingPathname';
+import { isAiChatPath } from '~/utils/isAiChatPath';
 
 export const useProjectAiChatThreadToUrl = () => {
   const navigateApp = useNavigateApp();
+  const appNavigator = useContext(AppNavigatorContext);
   const store = useStore();
 
   const projectAiChatThreadToUrl = useCallback(
     (threadId: string) => {
-      const pathname = window.location.pathname;
-      const isOnInboxPage = isInboxPath(pathname);
-      const isInboxClosed = isMatchingPathname(
-        pathname,
-        getAppPath(AppPath.AiChatInbox, { threadId: null }),
-      );
-
-      if (!isAiModePath(pathname)) {
+      if (getCurrentAiChatPageThreadId(store) === threadId) {
         return;
       }
 
+      const pathname = window.location.pathname;
       const isNewChat = threadId === store.get(newAiChatThreadIdState.atom);
+      const inboxThreadUrlProjection = getInboxThreadUrlProjection({
+        pathname,
+        search: window.location.search,
+        threadId,
+        isNewChat,
+        inboxRecordRouteObjectNames: store.get(
+          inboxRecordRouteObjectNamesSelector.atom,
+        ),
+      });
+
+      if (isDefined(inboxThreadUrlProjection)) {
+        assertIsDefinedOrThrow(appNavigator);
+
+        const { inboxThreadPath, shouldReplace } = inboxThreadUrlProjection;
+        const mainSurfaceNavigateOptions: NavigateOptions = { surface: 'main' };
+
+        appNavigator[shouldReplace ? 'replace' : 'push'](
+          inboxThreadPath,
+          getCurrentHistoryEntryState(),
+          mainSurfaceNavigateOptions,
+        );
+
+        return;
+      }
+
+      if (!isAiChatPath(pathname)) {
+        return;
+      }
+
       const aiChatPageRoute = getAiChatPageRoute({
-        isInbox: isOnInboxPage,
+        isInbox: false,
         threadId: isNewChat ? null : threadId,
       });
 
@@ -38,10 +64,10 @@ export const useProjectAiChatThreadToUrl = () => {
         aiChatPageRoute.appPath,
         { threadId: aiChatPageRoute.threadId },
         undefined,
-        { replace: !isInboxClosed, state: getCurrentHistoryEntryState() },
+        { replace: true, state: getCurrentHistoryEntryState() },
       );
     },
-    [navigateApp, store],
+    [appNavigator, navigateApp, store],
   );
 
   return { projectAiChatThreadToUrl };

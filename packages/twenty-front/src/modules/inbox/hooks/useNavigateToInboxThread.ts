@@ -1,11 +1,13 @@
-import { useCallback } from 'react';
-import { AppPath } from 'twenty-shared/types';
+import { useCallback, useContext } from 'react';
+import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
 
-import { useNavigateApp } from '~/hooks/useNavigateApp';
+import { useInboxPath } from '@/ai-chat/hooks/useInboxPath';
+import { AppNavigatorContext } from '@/app/contexts/AppNavigatorContext';
 import { getCurrentHistoryEntryState } from '~/utils/getCurrentHistoryEntryState';
 
 export const useNavigateToInboxThread = () => {
-  const navigate = useNavigateApp();
+  const appNavigator = useContext(AppNavigatorContext);
+  const { getInboxThreadPath } = useInboxPath();
 
   const navigateToInboxThread = useCallback(
     ({
@@ -14,13 +16,21 @@ export const useNavigateToInboxThread = () => {
     }: {
       threadId: string | null;
       replace?: boolean;
-    }) =>
-      // oxlint-disable-next-line twenty/no-navigate-prefer-link
-      navigate(AppPath.AiChatInbox, { threadId }, undefined, {
-        replace,
-        state: getCurrentHistoryEntryState(),
-      }),
-    [navigate],
+    }) => {
+      assertIsDefinedOrThrow(appNavigator);
+
+      const inboxThreadPath = getInboxThreadPath(threadId);
+      const state = getCurrentHistoryEntryState();
+
+      if (replace) {
+        appNavigator.replace(inboxThreadPath, state);
+
+        return;
+      }
+
+      appNavigator.push(inboxThreadPath, state);
+    },
+    [appNavigator, getInboxThreadPath],
   );
 
   return { navigateToInboxThread };

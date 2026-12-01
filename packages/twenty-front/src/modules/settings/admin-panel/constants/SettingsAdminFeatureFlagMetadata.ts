@@ -86,4 +86,8 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
     label: msg`Dashboard filters`,
     description: msg`Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it.`,
   },
+  [FeatureFlagKey.IS_INBOX_VIEWS_ENABLED]: {
+    label: msg`Inbox views`,
+    description: msg`Show the inbox thread list from saved views, with their filters and sorts, instead of the built-in tabs. Requires the inbox.`,
+  },
 };

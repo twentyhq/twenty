@@ -19,6 +19,8 @@ import { InboxSelectionToContextStoreEffect } from '@/inbox/components/InboxSele
 import { InboxThreadPagination } from '@/inbox/components/InboxThreadPagination';
 import { INBOX_LIST_PANE_WIDTH } from '@/inbox/constants/InboxListPaneWidth';
 import { AI_CHAT_NEW_THREAD_PATH_SEGMENT } from '@/ai-chat/constants/AiChatNewThreadPathSegment';
+import { inboxRecordRouteObjectNamesSelector } from '@/ai-chat/states/selectors/inboxRecordRouteObjectNamesSelector';
+import { InboxRecordRouteRedirect } from '@/inbox/components/InboxRecordRouteRedirect';
 import { useInboxRecordSelectionInstanceId } from '@/inbox/hooks/useInboxRecordSelectionInstanceId';
 import { useInboxThreadListKeyboardNavigation } from '@/inbox/hooks/useInboxThreadListKeyboardNavigation';
 import { useIsInboxShowingDirectMessage } from '@/inbox/hooks/useIsInboxShowingDirectMessage';
@@ -220,6 +222,9 @@ const InboxPageContent = () => {
 export const InboxPage = () => {
   const recordSelectionInstanceId = useInboxRecordSelectionInstanceId();
   const { threadId } = useParams();
+  const inboxRecordRouteObjectNames = useAtomStateValue(
+    inboxRecordRouteObjectNamesSelector,
+  );
   const isAiChatInboxEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
   );
@@ -229,6 +234,15 @@ export const InboxPage = () => {
       <Navigate
         to={getAppPath(AppPath.AiChat, { threadId: threadId ?? null })}
         replace
+      />
+    );
+  }
+
+  if (isDefined(inboxRecordRouteObjectNames)) {
+    return (
+      <InboxRecordRouteRedirect
+        threadId={threadId ?? null}
+        inboxRecordRouteObjectNames={inboxRecordRouteObjectNames}
       />
     );
   }
