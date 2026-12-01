@@ -86,17 +86,15 @@ export const buildRecordExportRowFormat = ({
       field.settings.relationType === RelationType.ONE_TO_MANY
     );
   };
-  const fieldSelections = nodeSelections
-    .map(keyByFieldName)
-    .map((selection) =>
-      isOneToManyRelation(selection) &&
-      hasSelection({
-        fieldSelections: selection.selections,
-        fieldName: 'edges',
-      })
-        ? withTotalCount(selection)
-        : selection,
-    );
+  const fieldSelections = nodeSelections.map(keyByFieldName).map((selection) =>
+    isOneToManyRelation(selection) &&
+    hasSelection({
+      fieldSelections: selection.selections,
+      fieldName: 'edges',
+    })
+      ? withTotalCount(selection)
+      : selection,
+  );
 
   return {
     fieldSelections: hasSelection({ fieldSelections, fieldName: 'id' })
