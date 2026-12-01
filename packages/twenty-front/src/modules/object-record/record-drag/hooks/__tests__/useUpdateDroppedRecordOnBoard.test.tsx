@@ -194,6 +194,7 @@ describe('useUpdateDroppedRecordOnBoard', () => {
     expect(getLaneRecordIds('new-group')).toEqual(['a', 'b', 'c']);
     expect(getRecord('a')).toMatchObject({ stage: 'NEW', position: 1 });
   });
+
   it('should leave the board alone when the card moved again before the update failed', async () => {
     const result = renderUpdateDroppedRecordOnBoard(async () => {
       jotaiStore.set(recordStoreFamilyState.atomFamily('b'), {
@@ -225,6 +226,7 @@ describe('useUpdateDroppedRecordOnBoard', () => {
     expect(getLaneRecordIds('meeting-group')).toEqual(['b', 'd']);
     expect(getRecord('b')).toMatchObject({ stage: 'MEETING', position: 0 });
   });
+
   it('should not undo a newer drop of the card when an earlier update fails', async () => {
     const rejectUpdates: ((error: Error) => void)[] = [];
     const updateOneRecord: jest.MockedFunction<UpdateOneRecord> = jest.fn();
@@ -271,9 +273,11 @@ describe('useUpdateDroppedRecordOnBoard', () => {
     expect(getLaneRecordIds('meeting-group')).toEqual(['d', 'b']);
     expect(getRecord('b')).toMatchObject({ stage: 'MEETING', position: 2 });
   });
+
   it('should move the card back to its first lane when two pending drops both fail', async () => {
     const rejectUpdates: ((error: Error) => void)[] = [];
-    const updateOneRecord: jest.MockedFunction<UpdateOneRecord> = jest.fn(
+    const updateOneRecord: jest.MockedFunction<UpdateOneRecord> = jest.fn();
+    updateOneRecord.mockImplementation(
       () =>
         new Promise((_resolve, reject) => {
           rejectUpdates.push(reject);
