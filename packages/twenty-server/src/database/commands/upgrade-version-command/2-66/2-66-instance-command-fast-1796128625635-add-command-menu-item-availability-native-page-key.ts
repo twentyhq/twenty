@@ -7,17 +7,22 @@ const SYNC_AVAILABILITY_NATIVE_PAGE_KEY_FUNCTION = `
   CREATE OR REPLACE FUNCTION "core"."syncCommandMenuItemAvailabilityNativePageKey"()
   RETURNS trigger LANGUAGE plpgsql AS $function$
   BEGIN
-    IF TG_OP = 'INSERT' THEN
-      IF NEW."availabilityNativePageKey" IS NOT NULL THEN
-        NEW."availabilityCoreObjectName" := CASE NEW."availabilityNativePageKey" WHEN 'workflows' THEN 'workflow' END;
-      ELSE
-        NEW."availabilityNativePageKey" := CASE WHEN NEW."availabilityCoreObjectName" IN ('workflow', 'workflows') THEN 'workflows' END;
-      END IF;
-    ELSIF NEW."availabilityNativePageKey" IS DISTINCT FROM OLD."availabilityNativePageKey" THEN
-      NEW."availabilityCoreObjectName" := CASE NEW."availabilityNativePageKey" WHEN 'workflows' THEN 'workflow' END;
-    ELSIF NEW."availabilityCoreObjectName" IS DISTINCT FROM OLD."availabilityCoreObjectName" THEN
-      NEW."availabilityNativePageKey" := CASE WHEN NEW."availabilityCoreObjectName" IN ('workflow', 'workflows') THEN 'workflows' END;
+    IF TG_OP = 'UPDATE'
+      AND NEW."availabilityObjectMetadataId" IS NOT NULL
+      AND NEW."availabilityObjectMetadataId" IS DISTINCT FROM OLD."availabilityObjectMetadataId" THEN
+      NEW."availabilityNativePageKey" := NULL;
+    ELSIF TG_OP = 'UPDATE'
+      AND NEW."availabilityNativePageKey" IS DISTINCT FROM OLD."availabilityNativePageKey" THEN
+      NULL;
+    ELSIF NEW."availabilityNativePageKey" IS NULL
+      OR (TG_OP = 'UPDATE' AND NEW."availabilityCoreObjectName" IS DISTINCT FROM OLD."availabilityCoreObjectName") THEN
+      NEW."availabilityNativePageKey" := CASE
+        WHEN NEW."availabilityCoreObjectName" IN ('workflow', 'workflows') THEN 'workflows'
+        WHEN NEW."availabilityCoreObjectName" = 'agents' THEN 'agents'
+      END;
     END IF;
+
+    NEW."availabilityCoreObjectName" := CASE NEW."availabilityNativePageKey" WHEN 'workflows' THEN 'workflow' END;
 
     RETURN NEW;
   END

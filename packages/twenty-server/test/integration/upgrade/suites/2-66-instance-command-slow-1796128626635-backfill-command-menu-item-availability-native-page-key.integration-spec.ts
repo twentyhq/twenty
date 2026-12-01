@@ -129,21 +129,36 @@ describe('2-66 instance commands 1796128625635 and 1796128626635 - add and backf
     });
   });
 
-  it('normalizes the native page key a later release wrote into the old column', async () => {
-    const [workflowId] = await findItemIds('workflow');
+  it('normalizes the native page keys a later release wrote into the old column', async () => {
+    const [workflowsId, agentsId, untouchedId] = await findItemIds('workflow');
 
     await fastCommand.down(queryRunner);
     await queryRunner.query(
       `UPDATE "core"."commandMenuItem" SET "availabilityCoreObjectName" = 'workflows' WHERE id = $1`,
-      [workflowId],
+      [workflowsId],
+    );
+    await queryRunner.query(
+      `UPDATE "core"."commandMenuItem" SET "availabilityCoreObjectName" = 'agents' WHERE id = $1`,
+      [agentsId],
     );
     await fastCommand.up(queryRunner);
-    await runBackfill();
+    await queryRunner.query(
+      'UPDATE "core"."commandMenuItem" SET label = label WHERE id = $1',
+      [untouchedId],
+    );
 
-    expect(await findScope(workflowId)).toEqual({
+    expect(await findScope(untouchedId)).toEqual({
       old: 'workflow',
       new: 'workflows',
     });
+
+    await runBackfill();
+
+    expect(await findScope(workflowsId)).toEqual({
+      old: 'workflow',
+      new: 'workflows',
+    });
+    expect(await findScope(agentsId)).toEqual({ old: null, new: 'agents' });
   });
 
   it('keeps both columns in sync whichever one a release writes', async () => {
@@ -196,9 +211,21 @@ describe('2-66 instance commands 1796128625635 and 1796128626635 - add and backf
     );
 
     expect(await findScope(oldWriterId)).toEqual({
-      old: 'workflows',
+      old: 'workflow',
       new: 'workflows',
     });
+
+    const [{ id: objectMetadataId }] = await queryRunner.query(
+      'SELECT id FROM "core"."objectMetadata" WHERE "workspaceId" = $1 LIMIT 1',
+      [SEED_APPLE_WORKSPACE_ID],
+    );
+
+    await queryRunner.query(
+      'UPDATE "core"."commandMenuItem" SET "availabilityObjectMetadataId" = $2 WHERE id = $1',
+      [oldWriterId, objectMetadataId],
+    );
+
+    expect(await findScope(oldWriterId)).toEqual({ old: null, new: null });
   });
 
   it('removes the column, the trigger and the copied overrides on down', async () => {

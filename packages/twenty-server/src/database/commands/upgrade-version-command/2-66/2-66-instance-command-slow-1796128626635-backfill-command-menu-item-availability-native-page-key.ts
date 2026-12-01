@@ -19,8 +19,11 @@ export class BackfillCommandMenuItemAvailabilityNativePageKeySlowInstanceCommand
     const normalizedRows: WorkspaceIdRow[] = await dataSource.query(
       `WITH normalized AS (
         UPDATE "core"."commandMenuItem"
-          SET "availabilityCoreObjectName" = 'workflow'
-          WHERE "availabilityCoreObjectName" = 'workflows'
+          SET "availabilityNativePageKey" = CASE "availabilityCoreObjectName"
+            WHEN 'agents' THEN 'agents'
+            ELSE 'workflows'
+          END
+          WHERE "availabilityCoreObjectName" IN ('workflows', 'agents')
           RETURNING "workspaceId"
       ) SELECT DISTINCT "workspaceId" FROM normalized`,
     );
@@ -36,13 +39,13 @@ export class BackfillCommandMenuItemAvailabilityNativePageKeySlowInstanceCommand
       `WITH copied AS (
         UPDATE "core"."commandMenuItem" SET "overrides" = CASE
           WHEN "overrides" ? 'availabilityCoreObjectName'
-            THEN "overrides" || jsonb_build_object('availabilityNativePageKey', ${nativePageKeyFromCoreObjectNameSql('"overrides"')})
+            THEN jsonb_build_object('availabilityNativePageKey', ${nativePageKeyFromCoreObjectNameSql('"overrides"')}) || "overrides"
           ELSE (
             SELECT jsonb_object_agg(
               "author",
               CASE
                 WHEN jsonb_typeof("entry") = 'object' AND "entry" ? 'availabilityCoreObjectName'
-                  THEN "entry" || jsonb_build_object('availabilityNativePageKey', ${nativePageKeyFromCoreObjectNameSql('"entry"')})
+                  THEN jsonb_build_object('availabilityNativePageKey', ${nativePageKeyFromCoreObjectNameSql('"entry"')}) || "entry"
                 ELSE "entry"
               END
             )
