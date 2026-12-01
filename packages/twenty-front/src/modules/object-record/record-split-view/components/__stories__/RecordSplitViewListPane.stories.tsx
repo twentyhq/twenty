@@ -1,6 +1,7 @@
 import { styled } from '@linaria/react';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
-import { expect, userEvent, within } from 'storybook/test';
+import { type ComponentProps, useRef } from 'react';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { ComponentDecorator } from 'twenty-ui/testing';
 
 import { RecordSplitViewListPane } from '@/object-record/record-split-view/components/RecordSplitViewListPane';
@@ -16,25 +17,50 @@ const companyListPaneWidthAtom =
     companyObjectMetadataItem.id,
   );
 
-const StyledSplitView = styled.div`
+const StyledSplitView = styled.div<{ widthInPixels: number }>`
   display: flex;
   height: 240px;
-  width: 1000px;
+  width: ${({ widthInPixels }) => widthInPixels}px;
 `;
 
 const StyledRecordPane = styled.div`
   flex: 1;
 `;
 
-const meta: Meta<typeof RecordSplitViewListPane> = {
+type RecordSplitViewListPaneStoryProps = Omit<
+  ComponentProps<typeof RecordSplitViewListPane>,
+  'splitViewRef'
+> & {
+  splitViewWidth: number;
+};
+
+const RecordSplitViewListPaneStory = ({
+  splitViewWidth,
+  ...recordSplitViewListPaneProps
+}: RecordSplitViewListPaneStoryProps) => {
+  const splitViewRef = useRef<HTMLDivElement>(null);
+
+  return (
+    <StyledSplitView ref={splitViewRef} widthInPixels={splitViewWidth}>
+      <RecordSplitViewListPane
+        {...recordSplitViewListPaneProps}
+        splitViewRef={splitViewRef}
+      />
+      <StyledRecordPane>Record</StyledRecordPane>
+    </StyledSplitView>
+  );
+};
+
+const meta: Meta<typeof RecordSplitViewListPaneStory> = {
   title: 'Modules/ObjectRecord/RecordSplitView/RecordSplitViewListPane',
-  component: RecordSplitViewListPane,
+  component: RecordSplitViewListPaneStory,
   decorators: [ComponentDecorator],
   args: {
     objectMetadataItem: companyObjectMetadataItem,
     isRecordOpen: true,
     isListShown: true,
     children: 'List',
+    splitViewWidth: 1000,
   },
   beforeEach: () => {
     jotaiStore.set(
@@ -42,16 +68,10 @@ const meta: Meta<typeof RecordSplitViewListPane> = {
       RECORD_SPLIT_VIEW_LIST_PANE_CONSTRAINTS.default,
     );
   },
-  render: (args) => (
-    <StyledSplitView>
-      <RecordSplitViewListPane {...args} />
-      <StyledRecordPane>Record</StyledRecordPane>
-    </StyledSplitView>
-  ),
 };
 
 export default meta;
-type Story = StoryObj<typeof RecordSplitViewListPane>;
+type Story = StoryObj<typeof RecordSplitViewListPaneStory>;
 
 export const ResizesWithKeyboard: Story = {
   play: async ({ canvasElement }) => {
@@ -76,5 +96,23 @@ export const ResizesWithKeyboard: Story = {
     await userEvent.keyboard('{Home}');
     await expect(listPane).toHaveStyle({ width: '320px' });
     await expect(jotaiStore.get(companyListPaneWidthAtom)).toBe(320);
+  },
+};
+
+export const LeavesRoomForTheRecord: Story = {
+  args: { splitViewWidth: 700 },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const listPane = canvas.getByRole('region', { name: 'Companies' });
+    const resizeHandle = canvas.getByRole('separator', {
+      name: 'Resize list',
+    });
+
+    await waitFor(() =>
+      expect(resizeHandle).toHaveAttribute('aria-valuemax', '380'),
+    );
+    await expect(resizeHandle).toHaveAttribute('aria-valuenow', '380');
+    await expect(listPane).toHaveStyle({ width: '380px' });
+    await expect(jotaiStore.get(companyListPaneWidthAtom)).toBe(400);
   },
 };

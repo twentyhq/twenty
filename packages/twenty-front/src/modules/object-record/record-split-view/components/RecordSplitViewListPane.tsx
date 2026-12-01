@@ -1,13 +1,22 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { type ReactNode, useId, useState } from 'react';
+import {
+  type ReactNode,
+  type RefObject,
+  useCallback,
+  useId,
+  useState,
+} from 'react';
+import { isDefined } from 'twenty-shared/utils';
 import { ResizeHandle } from 'twenty-ui/primitives/layout';
 
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { RECORD_SPLIT_VIEW_LIST_PANE_CONSTRAINTS } from '@/object-record/record-split-view/constants/RecordSplitViewListPaneConstraints';
 import { recordSplitViewListPaneWidthFamilyState } from '@/object-record/record-split-view/states/recordSplitViewListPaneWidthFamilyState';
+import { getRecordSplitViewListPaneMaxWidth } from '@/object-record/record-split-view/utils/getRecordSplitViewListPaneMaxWidth';
 import { isResizablePanelDraggingState } from '@/ui/layout/resizable-panel/states/isResizablePanelDraggingState';
 import { getUiZoom } from '@/ui/theme/utils/getUiZoom';
+import { NodeDimensionEffect } from '@/ui/utilities/dimensions/components/NodeDimensionEffect';
 import { useAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyState';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 
@@ -28,6 +37,7 @@ const StyledListPane = styled.div<{ widthInPixels: number }>`
 
 type RecordSplitViewListPaneProps = {
   objectMetadataItem: Pick<EnrichedObjectMetadataItem, 'id' | 'labelPlural'>;
+  splitViewRef: RefObject<HTMLDivElement | null>;
   isRecordOpen: boolean;
   isListShown: boolean;
   children: ReactNode;
@@ -35,6 +45,7 @@ type RecordSplitViewListPaneProps = {
 
 export const RecordSplitViewListPane = ({
   objectMetadataItem,
+  splitViewRef,
   isRecordOpen,
   isListShown,
   children,
@@ -48,11 +59,26 @@ export const RecordSplitViewListPane = ({
   const [liveListPaneWidth, setLiveListPaneWidth] = useState<number | null>(
     null,
   );
+  const [splitViewWidth, setSplitViewWidth] = useState<number | null>(null);
   const setIsResizablePanelDragging = useSetAtomState(
     isResizablePanelDraggingState,
   );
 
-  const displayedListPaneWidth = liveListPaneWidth ?? listPaneWidth;
+  const isResizable = isRecordOpen && isListShown;
+  const maxListPaneWidth = isDefined(splitViewWidth)
+    ? getRecordSplitViewListPaneMaxWidth(splitViewWidth)
+    : RECORD_SPLIT_VIEW_LIST_PANE_CONSTRAINTS.max;
+  const displayedListPaneWidth = Math.min(
+    liveListPaneWidth ?? listPaneWidth,
+    maxListPaneWidth,
+  );
+
+  const handleSplitViewDimensionChange = useCallback(
+    ({ width }: { width: number }) => {
+      setSplitViewWidth(width);
+    },
+    [],
+  );
 
   const handleResizeStart = () => {
     setIsResizablePanelDragging(true);
@@ -80,21 +106,27 @@ export const RecordSplitViewListPane = ({
       >
         {children}
       </StyledListPane>
-      {isRecordOpen && isListShown && (
-        <ResizeHandle
-          edge="right"
-          placement="gap"
-          min={RECORD_SPLIT_VIEW_LIST_PANE_CONSTRAINTS.min}
-          max={RECORD_SPLIT_VIEW_LIST_PANE_CONSTRAINTS.max}
-          value={displayedListPaneWidth}
-          onValueChange={setLiveListPaneWidth}
-          onValueCommitted={handleWidthCommitted}
-          onResizeStart={handleResizeStart}
-          onResizeEnd={handleResizeEnd}
-          scale={getUiZoom}
-          aria-label={t`Resize list`}
-          aria-controls={listPaneId}
-        />
+      {isResizable && (
+        <>
+          <NodeDimensionEffect
+            elementRef={splitViewRef}
+            onDimensionChange={handleSplitViewDimensionChange}
+          />
+          <ResizeHandle
+            edge="right"
+            placement="gap"
+            min={RECORD_SPLIT_VIEW_LIST_PANE_CONSTRAINTS.min}
+            max={maxListPaneWidth}
+            value={displayedListPaneWidth}
+            onValueChange={setLiveListPaneWidth}
+            onValueCommitted={handleWidthCommitted}
+            onResizeStart={handleResizeStart}
+            onResizeEnd={handleResizeEnd}
+            scale={getUiZoom}
+            aria-label={t`Resize list`}
+            aria-controls={listPaneId}
+          />
+        </>
       )}
     </>
   );

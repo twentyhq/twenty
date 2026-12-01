@@ -1,5 +1,5 @@
 import { styled } from '@linaria/react';
-import { type ReactNode } from 'react';
+import { type ReactNode, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AppPath } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
@@ -37,13 +37,15 @@ export const RecordSplitView = ({
   );
   const navigateApp = useNavigateApp();
   const [searchParams] = useSearchParams();
+  const splitViewRef = useRef<HTMLDivElement>(null);
 
   const isRecordOpen = isDefined(objectRecordId);
 
   return (
-    <StyledSplitView>
+    <StyledSplitView ref={splitViewRef}>
       <RecordSplitViewListPane
         objectMetadataItem={objectMetadataItem}
+        splitViewRef={splitViewRef}
         isRecordOpen={isRecordOpen}
         isListShown={isListShown}
       >
