@@ -243,9 +243,34 @@ export const PageChangeEffect = () => {
       }
     }
 
+    const openNewRecordTitleCellOfRecord = (
+      objectRecordId: string | undefined,
+    ) => {
+      const newRecordTitleCellToOpen = store.get(
+        newRecordTitleCellToOpenState.atom,
+      );
+
+      if (!isDefined(newRecordTitleCellToOpen)) {
+        return;
+      }
+
+      if (newRecordTitleCellToOpen.recordId === objectRecordId) {
+        openNewRecordTitleCell(newRecordTitleCellToOpen);
+      }
+
+      store.set(newRecordTitleCellToOpenState.atom, null);
+    };
+
     switch (true) {
+      case isMatchingLocation(location, AppPath.RecordSplitViewPage): {
+        resetFocusStackToRecordIndex();
+        openNewRecordTitleCellOfRecord(
+          matchPath(AppPath.RecordSplitViewPage, location.pathname)?.params
+            .objectRecordId,
+        );
+        break;
+      }
       case isMatchingLocation(location, AppPath.RecordIndexPage) ||
-        isMatchingLocation(location, AppPath.RecordSplitViewPage) ||
         isMatchingLocation(location, AppPath.WorkflowIndexPage) ||
         isMatchingLocation(location, AppPath.AgentIndexPage): {
         resetFocusStackToRecordIndex();
@@ -270,22 +295,10 @@ export const PageChangeEffect = () => {
           });
         }
 
-        const newRecordTitleCellToOpen = store.get(
-          newRecordTitleCellToOpenState.atom,
+        openNewRecordTitleCellOfRecord(
+          matchPath(AppPath.RecordShowPage, location.pathname)?.params
+            .objectRecordId,
         );
-
-        if (isDefined(newRecordTitleCellToOpen)) {
-          const objectRecordIdFromPath = matchPath(
-            AppPath.RecordShowPage,
-            location.pathname,
-          )?.params.objectRecordId;
-
-          if (newRecordTitleCellToOpen.recordId === objectRecordIdFromPath) {
-            openNewRecordTitleCell(newRecordTitleCellToOpen);
-          }
-
-          store.set(newRecordTitleCellToOpenState.atom, null);
-        }
         break;
       }
       case isMatchingLocation(location, AppPath.AiChatInbox): {
