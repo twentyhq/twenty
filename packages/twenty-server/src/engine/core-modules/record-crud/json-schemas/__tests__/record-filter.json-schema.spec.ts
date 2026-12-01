@@ -5,14 +5,20 @@ import { generateRecordFilterJsonSchema } from 'src/engine/core-modules/record-c
 import { type JsonSchemaDefinitions } from 'src/engine/core-modules/record-crud/types/json-schema-definitions.type';
 import { type RelationTargetObjectMetadataById } from 'src/engine/core-modules/record-crud/types/relation-target-object-metadata-for-tool-schema.type';
 
-const getRelationFieldMock = (
-  name: string,
-  relationType: RelationType,
-  relationTargetObjectMetadataId: string,
-) =>
+const getRelationFieldMock = ({
+  name,
+  relationType,
+  relationTargetObjectMetadataId,
+  type = FieldMetadataType.RELATION,
+}: {
+  name: string;
+  relationType: RelationType;
+  relationTargetObjectMetadataId: string;
+  type?: FieldMetadataType.RELATION | FieldMetadataType.MORPH_RELATION;
+}) =>
   getToolSchemaFieldMock({
     name,
-    type: FieldMetadataType.RELATION,
+    type,
     relationTargetObjectMetadataId,
     settings: { relationType },
   });
@@ -36,11 +42,11 @@ const RELATION_TARGETS: RelationTargetObjectMetadataById = new Map([
           name: 'employees',
           type: FieldMetadataType.NUMBER,
         }),
-        getRelationFieldMock(
-          'accountOwner',
-          RelationType.MANY_TO_ONE,
-          'workspace-member-id',
-        ),
+        getRelationFieldMock({
+          name: 'accountOwner',
+          relationType: RelationType.MANY_TO_ONE,
+          relationTargetObjectMetadataId: 'workspace-member-id',
+        }),
       ],
       unreadableFieldMetadataIds: new Set(['field-id-employees']),
     },
@@ -65,37 +71,54 @@ const RELATION_TARGETS: RelationTargetObjectMetadataById = new Map([
 
 const PERSON_FIELDS = [
   getStageFieldMock('LEAD'),
-  getRelationFieldMock('company', RelationType.MANY_TO_ONE, 'company-id'),
-  getRelationFieldMock(
-    'previousCompany',
-    RelationType.MANY_TO_ONE,
-    'company-id',
-  ),
-  getRelationFieldMock(
-    'owner',
-    RelationType.MANY_TO_ONE,
-    'workspace-member-id',
-  ),
-  getRelationFieldMock(
-    'opportunities',
-    RelationType.ONE_TO_MANY,
-    'opportunity-id',
-  ),
-  getRelationFieldMock(
-    'taskTargets',
-    RelationType.ONE_TO_MANY,
-    'task-target-id',
-  ),
+  getRelationFieldMock({
+    name: 'company',
+    relationType: RelationType.MANY_TO_ONE,
+    relationTargetObjectMetadataId: 'company-id',
+  }),
+  getRelationFieldMock({
+    name: 'previousCompany',
+    relationType: RelationType.MANY_TO_ONE,
+    relationTargetObjectMetadataId: 'company-id',
+  }),
+  getRelationFieldMock({
+    name: 'owner',
+    relationType: RelationType.MANY_TO_ONE,
+    relationTargetObjectMetadataId: 'workspace-member-id',
+  }),
+  getRelationFieldMock({
+    name: 'opportunities',
+    relationType: RelationType.ONE_TO_MANY,
+    relationTargetObjectMetadataId: 'opportunity-id',
+  }),
+  getRelationFieldMock({
+    name: 'taskTargets',
+    relationType: RelationType.ONE_TO_MANY,
+    relationTargetObjectMetadataId: 'task-target-id',
+  }),
+  getRelationFieldMock({
+    name: 'targetCompany',
+    type: FieldMetadataType.MORPH_RELATION,
+    relationType: RelationType.MANY_TO_ONE,
+    relationTargetObjectMetadataId: 'company-id',
+  }),
+  getRelationFieldMock({
+    name: 'favoriteFolder',
+    relationType: RelationType.MANY_TO_ONE,
+    relationTargetObjectMetadataId: 'unknown-id',
+  }),
 ];
 
 const generateSchema = (
   relationTargetObjectMetadataById?: RelationTargetObjectMetadataById,
+  unreadableFieldMetadataIds?: ReadonlySet<string>,
 ) => {
   const definitions: JsonSchemaDefinitions = {};
   const { properties } = generateRecordFilterJsonSchema({
     objectMetadata: { fields: PERSON_FIELDS },
     definitions,
     relationTargetObjectMetadataById,
+    unreadableFieldMetadataIds,
   });
 
   return { properties, definitions };
@@ -117,6 +140,9 @@ describe('generateRecordFilterJsonSchema', () => {
       $ref: '#/$defs/company_RecordFilter',
     });
     expect(properties.previousCompany).toMatchObject({
+      $ref: '#/$defs/company_RecordFilter',
+    });
+    expect(properties.targetCompany).toMatchObject({
       $ref: '#/$defs/company_RecordFilter',
     });
     expect(definitions.company_RecordFilter.properties).toEqual({
@@ -156,5 +182,16 @@ describe('generateRecordFilterJsonSchema', () => {
     expect(definitions.opportunity_stageFilter.properties?.eq).toMatchObject({
       enum: ['PROPOSAL'],
     });
+  });
+
+  it('should not filter relations that are unreadable or whose object is not offered', () => {
+    const { properties } = generateSchema(
+      RELATION_TARGETS,
+      new Set(['field-id-company']),
+    );
+
+    expect(properties.company).toBeUndefined();
+    expect(properties.favoriteFolder).toBeUndefined();
+    expect(properties.favoriteFolderId).toEqual({ $ref: '#/$defs/UuidFilter' });
   });
 });

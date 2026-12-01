@@ -653,17 +653,19 @@ export class DatabaseToolProvider implements ToolProvider {
               ),
             ]);
 
-          return canReadRecords
-            ? ([
-                flatObject.id,
-                {
-                  nameSingular: flatObject.nameSingular,
-                  isSystem: flatObject.isSystem,
-                  fields: resolveFields(flatObject),
-                  unreadableFieldMetadataIds,
-                },
-              ] as const)
-            : undefined;
+          if (!canReadRecords) {
+            return undefined;
+          }
+
+          return [
+            flatObject.id,
+            {
+              nameSingular: flatObject.nameSingular,
+              isSystem: flatObject.isSystem,
+              fields: resolveFields(flatObject),
+              unreadableFieldMetadataIds,
+            },
+          ] as const;
         }),
       );
 
