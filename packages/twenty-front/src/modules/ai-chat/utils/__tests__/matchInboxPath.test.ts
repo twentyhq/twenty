@@ -11,7 +11,10 @@ describe('matchInboxPath', () => {
     ['/inbox', { threadId: undefined, isRecordRoute: false }],
     [`/inbox/${THREAD_ID}`, { threadId: THREAD_ID, isRecordRoute: false }],
     ['/objects/agentChatThreads', null],
-    [`/objects/agentChatThreads/${THREAD_ID}`, null],
+    [
+      `/objects/agentChatThreads/split/object/agentChatThread/${THREAD_ID}`,
+      null,
+    ],
     [`/object/agentChatThread/${THREAD_ID}`, null],
   ])(
     'returns the expected match for %s without record route names',
@@ -25,7 +28,11 @@ describe('matchInboxPath', () => {
   it.each([
     ['/objects/agentChatThreads', { threadId: undefined, isRecordRoute: true }],
     [
-      `/objects/agentChatThreads/${THREAD_ID}`,
+      `/objects/agentChatThreads/split/object/agentChatThread/${THREAD_ID}`,
+      { threadId: THREAD_ID, isRecordRoute: true },
+    ],
+    [
+      `/object/agentChatThread/${THREAD_ID}/split/objects/agentChatThreads`,
       { threadId: THREAD_ID, isRecordRoute: true },
     ],
     [
@@ -34,7 +41,7 @@ describe('matchInboxPath', () => {
     ],
     [`/inbox/${THREAD_ID}`, { threadId: THREAD_ID, isRecordRoute: false }],
     ['/objects/companies', null],
-    [`/objects/companies/${THREAD_ID}`, null],
+    [`/objects/companies/split/object/company/${THREAD_ID}`, null],
     [`/object/company/${THREAD_ID}`, null],
   ])(
     'returns the expected match for %s with record route names',

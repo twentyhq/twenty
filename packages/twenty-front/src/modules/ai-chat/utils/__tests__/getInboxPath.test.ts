@@ -20,7 +20,9 @@ describe('getInboxPath', () => {
         inboxRecordRouteObjectNames: INBOX_RECORD_ROUTE_OBJECT_NAMES,
         viewId: 'view-id',
       }),
-    ).toBe(`/objects/agentChatThreads/${THREAD_ID}?viewId=view-id`);
+    ).toBe(
+      `/objects/agentChatThreads/split/object/agentChatThread/${THREAD_ID}?viewId=view-id`,
+    );
   });
 
   it('leaves the view out of the inbox route', () => {

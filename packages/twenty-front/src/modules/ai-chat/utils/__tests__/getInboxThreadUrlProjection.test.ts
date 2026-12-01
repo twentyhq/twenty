@@ -15,17 +15,17 @@ describe('getInboxThreadUrlProjection', () => {
       search: '?viewId=view-1',
       isNewChat: false,
       expectedProjection: {
-        inboxThreadPath: `/objects/inboxThreads/${THREAD_ID}?viewId=view-1`,
+        inboxThreadPath: `/objects/inboxThreads/split/object/inboxThread/${THREAD_ID}?viewId=view-1`,
         shouldReplace: false,
       },
     },
     {
       title: 'replaces an open thread route with the new chat route',
-      pathname: `/objects/inboxThreads/${PREVIOUS_THREAD_ID}`,
+      pathname: `/objects/inboxThreads/split/object/inboxThread/${PREVIOUS_THREAD_ID}`,
       search: '',
       isNewChat: true,
       expectedProjection: {
-        inboxThreadPath: '/objects/inboxThreads/new',
+        inboxThreadPath: '/objects/inboxThreads/split/object/inboxThread/new',
         shouldReplace: true,
       },
     },

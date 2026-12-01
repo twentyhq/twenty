@@ -3,41 +3,20 @@ import { AppPath } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type InboxRecordRouteObjectNames } from '@/ai-chat/types/InboxRecordRouteObjectNames';
+import { getSplitViewPaneLocations } from '@/object-record/record-split-view/utils/getSplitViewPaneLocations';
 
 type InboxPathMatch = {
   threadId: string | undefined;
   isRecordRoute: boolean;
 };
 
-export const matchInboxPath = ({
+const matchInboxRecordRoute = ({
   pathname,
   inboxRecordRouteObjectNames,
 }: {
   pathname: string;
-  inboxRecordRouteObjectNames: InboxRecordRouteObjectNames | null;
+  inboxRecordRouteObjectNames: InboxRecordRouteObjectNames;
 }): InboxPathMatch | null => {
-  const legacyInboxMatch = matchPath(AppPath.AiChatInbox, pathname);
-
-  if (isDefined(legacyInboxMatch)) {
-    return { threadId: legacyInboxMatch.params.threadId, isRecordRoute: false };
-  }
-
-  if (!isDefined(inboxRecordRouteObjectNames)) {
-    return null;
-  }
-
-  const recordSplitViewMatch = matchPath(AppPath.RecordSplitViewPage, pathname);
-
-  if (
-    recordSplitViewMatch?.params.objectNamePlural ===
-    inboxRecordRouteObjectNames.namePlural
-  ) {
-    return {
-      threadId: recordSplitViewMatch.params.objectRecordId,
-      isRecordRoute: true,
-    };
-  }
-
   const recordShowMatch = matchPath(AppPath.RecordShowPage, pathname);
 
   if (
@@ -60,4 +39,55 @@ export const matchInboxPath = ({
   }
 
   return null;
+};
+
+export const matchInboxPath = ({
+  pathname,
+  inboxRecordRouteObjectNames,
+}: {
+  pathname: string;
+  inboxRecordRouteObjectNames: InboxRecordRouteObjectNames | null;
+}): InboxPathMatch | null => {
+  const legacyInboxMatch = matchPath(AppPath.AiChatInbox, pathname);
+
+  if (isDefined(legacyInboxMatch)) {
+    return { threadId: legacyInboxMatch.params.threadId, isRecordRoute: false };
+  }
+
+  if (!isDefined(inboxRecordRouteObjectNames)) {
+    return null;
+  }
+
+  const splitViewPaneLocations = getSplitViewPaneLocations({
+    pathname,
+    search: '',
+    hash: '',
+  });
+
+  const panePathnames = isDefined(splitViewPaneLocations)
+    ? [
+        splitViewPaneLocations.firstPaneLocation.pathname,
+        splitViewPaneLocations.secondPaneLocation.pathname,
+      ]
+    : [pathname];
+
+  const inboxRecordRouteMatches = panePathnames
+    .map((panePathname) =>
+      matchInboxRecordRoute({
+        pathname: panePathname,
+        inboxRecordRouteObjectNames,
+      }),
+    )
+    .filter(isDefined);
+
+  if (inboxRecordRouteMatches.length === 0) {
+    return null;
+  }
+
+  return {
+    threadId: inboxRecordRouteMatches.find(({ threadId }) =>
+      isDefined(threadId),
+    )?.threadId,
+    isRecordRoute: true,
+  };
 };
