@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { THEME_DARK } from '../constants/ThemeDark';
 import { THEME_LIGHT } from '../constants/ThemeLight';
 import { getAccentCssVariables } from '../internal/getAccentCssVariables';
+import { isDefined } from '@ui/utilities/utils/isDefined';
 
 const THEME_BY_COLOR_SCHEME = { light: THEME_LIGHT, dark: THEME_DARK };
 
@@ -14,8 +15,12 @@ const resolveColorReference = ({
   colorScheme: 'light' | 'dark';
 }) => {
   const theme = THEME_BY_COLOR_SCHEME[colorScheme];
-  const [, isTransparent, colorKey = ''] =
+  const [, isTransparent, colorKey] =
     reference.match(/^var\(--t-color-(transparent-)?([a-z]+\d+)\)$/) ?? [];
+
+  if (!isDefined(colorKey)) {
+    throw new Error(`Unexpected color reference ${reference}`);
+  }
 
   const colors = (
     isTransparent ? theme.color.transparent : theme.color

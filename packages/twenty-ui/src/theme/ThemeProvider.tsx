@@ -151,10 +151,13 @@ export const ThemeProvider = ({
     );
   }
 
+  const scopedAccentColor =
+    accentColor ?? (applyToRoot ? undefined : parentThemeContext.accentColor);
+
   const scopeStyle = {
-    ...(isDefined(resolvedAccentColor)
+    ...(isDefined(scopedAccentColor)
       ? getAccentCssVariables({
-          accentColor: resolvedAccentColor,
+          accentColor: scopedAccentColor,
           colorScheme,
         })
       : {}),
