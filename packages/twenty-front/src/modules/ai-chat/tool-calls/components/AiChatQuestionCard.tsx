@@ -44,7 +44,7 @@ const StyledQuestionText = styled.p`
   flex: 1 0 0;
   font-size: ${themeCssVariables.font.size.md};
   font-weight: ${themeCssVariables.font.weight.medium};
-  line-height: 1.4;
+  line-height: ${themeCssVariables.spacing[6]};
   margin: 0;
   min-width: 0;
   overflow-wrap: anywhere;
