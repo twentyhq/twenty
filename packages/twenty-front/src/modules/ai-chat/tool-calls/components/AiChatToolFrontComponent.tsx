@@ -2,6 +2,7 @@ import { LazyFrontComponentRenderer } from '@/front-components/components/LazyFr
 import { styled } from '@linaria/react';
 import { type ReactNode, Suspense } from 'react';
 import { type FrontComponentToolCall } from 'twenty-sdk/front-component';
+import { type ToolCallApprovalResponse } from 'twenty-shared/ai';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { FrontComponentSkeletonLoader } from '@/front-components/components/FrontComponentSkeletonLoader';
@@ -16,26 +17,37 @@ const StyledContainer = styled.div`
 type AiChatToolFrontComponentProps = {
   frontComponentId: string;
   toolCall: FrontComponentToolCall;
+  onToolCallApprovalAnswer?: (response: ToolCallApprovalResponse) => void;
   unavailableFallback: ReactNode;
   errorFallback?: ReactNode;
+  isBoxed?: boolean;
 };
 
 export const AiChatToolFrontComponent = ({
   frontComponentId,
   toolCall,
+  onToolCallApprovalAnswer,
   unavailableFallback,
   errorFallback,
-}: AiChatToolFrontComponentProps) => (
-  <StyledContainer>
+  isBoxed = true,
+}: AiChatToolFrontComponentProps) => {
+  const frontComponent = (
     <Suspense fallback={<FrontComponentSkeletonLoader />}>
       <LazyFrontComponentRenderer
         hostInstanceId={`ai-chat-tool-call-${toolCall.toolCallId}`}
         frontComponentId={frontComponentId}
         toolCall={toolCall}
+        onToolCallApprovalAnswer={onToolCallApprovalAnswer}
         loadingFallback={<FrontComponentSkeletonLoader />}
         unavailableFallback={unavailableFallback}
         errorFallback={errorFallback}
       />
     </Suspense>
-  </StyledContainer>
-);
+  );
+
+  return isBoxed ? (
+    <StyledContainer>{frontComponent}</StyledContainer>
+  ) : (
+    frontComponent
+  );
+};
