@@ -54,6 +54,7 @@ const StyledMainContainer = styled.div`
   display: flex;
   flex: 0 1 100%;
   min-width: 0;
+  position: relative;
 
   @media print {
     display: block;
@@ -71,7 +72,6 @@ export const DefaultLayout = () => {
         <StyledLayout>
           <AppErrorBoundary FallbackComponent={AppFullScreenErrorFallback}>
             <InformationBannerIsImpersonating />
-            <LayoutCustomizationBar />
             <StyledPageContainer>
               <PageDragDropProvider>
                 <KeyboardShortcutMenu />
@@ -80,6 +80,7 @@ export const DefaultLayout = () => {
                   <AppErrorBoundary FallbackComponent={AppPageErrorFallback}>
                     <Outlet />
                   </AppErrorBoundary>
+                  <LayoutCustomizationBar />
                 </StyledMainContainer>
               </PageDragDropProvider>
             </StyledPageContainer>
