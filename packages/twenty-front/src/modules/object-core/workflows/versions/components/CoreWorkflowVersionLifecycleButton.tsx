@@ -1,11 +1,16 @@
+import { useQuery } from '@apollo/client/react';
 import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 import { Button } from 'twenty-ui/primitives/input';
 
-import { useCoreWorkflowForShowPage } from '@/object-core/workflows/hooks/useCoreWorkflowForShowPage';
+import { useIsThirdPartyApplication } from '@/applications/hooks/useIsThirdPartyApplication';
+import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
 import { useActivateWorkflowVersion } from '@/workflow/hooks/useActivateWorkflowVersion';
 import { useDeactivateWorkflowVersion } from '@/workflow/hooks/useDeactivateWorkflowVersion';
-import { CoreWorkflowVersionStatus } from '~/generated/graphql';
+import {
+  CoreWorkflowVersionStatus,
+  GetCoreWorkflowDocument,
+} from '~/generated/graphql';
 
 export const CoreWorkflowVersionLifecycleButton = ({
   workflowId,
@@ -18,18 +23,24 @@ export const CoreWorkflowVersionLifecycleButton = ({
 }) => {
   const { t } = useLingui();
   const [isRunning, setIsRunning] = useState(false);
-  const { coreWorkflow } = useCoreWorkflowForShowPage({
-    coreWorkflowId: workflowId,
+  const apolloCoreClient = useApolloCoreClient();
+  const { data } = useQuery(GetCoreWorkflowDocument, {
+    client: apolloCoreClient,
+    variables: { coreWorkflowId: workflowId },
   });
+  const coreWorkflow = data?.coreWorkflow;
+  const isApplicationManaged = useIsThirdPartyApplication(
+    coreWorkflow?.applicationId,
+  );
   const { activateWorkflowVersion } = useActivateWorkflowVersion();
   const { deactivateWorkflowVersion } = useDeactivateWorkflowVersion();
 
   const isActive = status === CoreWorkflowVersionStatus.ACTIVE;
   const isActivatable =
     status === CoreWorkflowVersionStatus.DEACTIVATED &&
-    coreWorkflow?.lastPublishedVersionId === coreWorkflowVersionId;
+    coreWorkflow?.lastPublishedCoreWorkflowVersionId === coreWorkflowVersionId;
 
-  if (!isActive && !isActivatable) {
+  if (isApplicationManaged || (!isActive && !isActivatable)) {
     return null;
   }
 
