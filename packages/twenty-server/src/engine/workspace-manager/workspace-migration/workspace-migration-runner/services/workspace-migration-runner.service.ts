@@ -1,3 +1,4 @@
+import isEqual from 'lodash.isequal';
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
@@ -464,7 +465,15 @@ export class WorkspaceMigrationRunnerService {
         }
 
         allMetadataEvents.push(...metadataEvents);
-        allDeferredOperations.push(...deferredOperations);
+        // Several actions can ask for the same operation, such as two formulas of one object: it runs once
+        allDeferredOperations.push(
+          ...deferredOperations.filter(
+            (deferredOperation) =>
+              !allDeferredOperations.some((collectedDeferredOperation) =>
+                isEqual(collectedDeferredOperation, deferredOperation),
+              ),
+          ),
+        );
       }
 
       if (shouldDeferActions) {

@@ -434,7 +434,7 @@ describe('validateFlatFieldMetadataFormula', () => {
     ).toEqual([
       {
         message:
-          'Unknown formula evaluation "stored": use QUERY_TIME or STORED',
+          'Unknown formula evaluation "stored": use QUERY_TIME, WRITE_TIME or STORED',
       },
     ]);
   });
@@ -581,14 +581,17 @@ describe('validateFlatFieldMetadataFormula', () => {
       name: 'netPrice',
       readFieldUniversalIdentifier: 'gadget-price-uid',
     });
-    const validateMovingNetPrice = (evaluation: 'STORED' | 'WRITE_TIME') =>
+    const validateMovingNetPrice = (
+      evaluation: 'STORED' | 'WRITE_TIME',
+      existingFormula = netPrice.formula,
+    ) =>
       validate({
         flatFieldMetadataToValidate: {
           name: 'netPrice',
           universalIdentifier: netPrice.universalIdentifier,
           formula: { expression: 'price', evaluation },
         },
-        existingFormula: netPrice.formula,
+        existingFormula,
         pendingUniversalFlatFieldMetadataMaps: {
           byUniversalIdentifier: {
             'gadget-roundedPrice-uid': buildWriteTimeFormula({
@@ -606,5 +609,12 @@ describe('validateFlatFieldMetadataFormula', () => {
       },
     ]);
     expect(validateMovingNetPrice('WRITE_TIME')).toEqual([]);
+    // A plain field that formulas computed on save read, turned into a background formula
+    expect(validateMovingNetPrice('STORED', null)).toEqual([
+      {
+        message:
+          'Formulas computed on save read this one, so it must stay computed on save: roundedPrice',
+      },
+    ]);
   });
 });

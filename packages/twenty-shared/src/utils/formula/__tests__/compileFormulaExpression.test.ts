@@ -263,6 +263,20 @@ describe('compileFormulaExpression', () => {
     });
   });
 
+  it('should reject updatedAt in a formula computed on save', () => {
+    expect(
+      compileFormulaExpression({
+        expression: 'datePart(updatedAt, "DAY")',
+        fields: TASK_FIELDS,
+        evaluation: 'WRITE_TIME',
+      }),
+    ).toMatchObject({
+      isValid: false,
+      errorCode: 'UPDATED_AT_IN_STORED_FORMULA',
+      errorParams: { path: 'updatedAt' },
+    });
+  });
+
   it('should reject a composite field read without naming its part', () => {
     expect(compile('amount * 2')).toMatchObject({
       isValid: false,

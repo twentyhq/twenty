@@ -188,12 +188,21 @@ describe('setFormulaFieldTreesThroughMutation', () => {
     });
     const fields = setTreesOf([taxTwice, tax]);
 
-    expect(fields[tax.universalIdentifier]?.formula?.evaluation).toBe(
-      'WRITE_TIME',
-    );
-    expect(fields[taxTwice.universalIdentifier]?.formula?.evaluation).toBe(
-      'WRITE_TIME',
-    );
+    expect(fields[tax.universalIdentifier]?.formula).toMatchObject({
+      tree: { type: 'ARITHMETIC', operator: 'MULTIPLY' },
+      evaluation: 'WRITE_TIME',
+    });
+    expect(fields[taxTwice.universalIdentifier]?.formula).toMatchObject({
+      tree: {
+        type: 'ARITHMETIC',
+        operator: 'MULTIPLY',
+        left: {
+          type: 'FIELD',
+          fieldUniversalIdentifier: tax.universalIdentifier,
+        },
+      },
+      evaluation: 'WRITE_TIME',
+    });
   });
 
   it.each([

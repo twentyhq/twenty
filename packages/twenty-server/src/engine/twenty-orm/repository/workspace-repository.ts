@@ -708,15 +708,21 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
   }
 
   async restore(criteria: MutationCriteria): Promise<UpdateResult> {
-    const records = await this.runMutation({
-      selectQueryBuilder: applyMutationCriteriaToQueryBuilder(
-        this.createQueryBuilder(),
-        criteria,
-      ),
-      rowLevelPermissionsApplied: false,
-      kind: 'restore',
-      columnsToReturn: ['id'],
-    });
+    const restore = (repository: WorkspaceRepository<TEntity>) =>
+      repository.runMutation({
+        selectQueryBuilder: applyMutationCriteriaToQueryBuilder(
+          repository.createQueryBuilder(),
+          criteria,
+        ),
+        rowLevelPermissionsApplied: false,
+        kind: 'restore',
+        columnsToReturn: ['id'],
+      });
+    // A restore recomputes the formulas computed on write, so both are saved, or neither
+    const records =
+      this.getWriteTimeComputedColumnNames().length > 0
+        ? await this.runAtomically(restore)
+        : await restore(this);
 
     return this.buildUpdateResult(records);
   }
@@ -1623,6 +1629,15 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
       return [];
     }
 
+    // A retry finds nothing left to write, so a write committed without its access refresh would never get it
+    return this.runAtomically((repository) =>
+      repository.recomputeStoredComputedColumnsAndRefreshAccess(recordIds),
+    );
+  }
+
+  private async recomputeStoredComputedColumnsAndRefreshAccess(
+    recordIds: string[],
+  ): Promise<string[]> {
     const canSkipBeforeImage =
       this.options.shouldSkipEventEmission &&
       !(await this.options.internalContext.recordAccessGroupWrite.isRecordsBeforeWriteRequired(

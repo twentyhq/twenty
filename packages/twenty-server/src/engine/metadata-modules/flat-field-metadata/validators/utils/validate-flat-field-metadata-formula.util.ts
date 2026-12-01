@@ -132,8 +132,8 @@ export const validateFlatFieldMetadataFormula = ({
     return [
       {
         code: FieldMetadataExceptionCode.INVALID_FIELD_INPUT,
-        message: `Unknown formula evaluation "${formula.evaluation}": use QUERY_TIME or STORED`,
-        userFriendlyMessage: msg`Unknown formula evaluation: use QUERY_TIME or STORED`,
+        message: `Unknown formula evaluation "${formula.evaluation}": use QUERY_TIME, WRITE_TIME or STORED`,
+        userFriendlyMessage: msg`Unknown formula evaluation: use QUERY_TIME, WRITE_TIME or STORED`,
         value: formula.evaluation,
       },
     ];
@@ -359,8 +359,9 @@ export const validateFlatFieldMetadataFormula = ({
     isDefined(existingEvaluation) &&
     existingEvaluation !== 'QUERY_TIME' &&
     evaluation === 'QUERY_TIME';
+  // Also a plain field becoming a formula: formulas computed on write may already read it
   const isMovedToBackground =
-    existingEvaluation === 'WRITE_TIME' && evaluation === 'STORED';
+    existingEvaluation !== 'STORED' && evaluation === 'STORED';
   const findReadingFormulaFieldNames = ({
     shouldKeepWriteTimeOnly,
   }: {

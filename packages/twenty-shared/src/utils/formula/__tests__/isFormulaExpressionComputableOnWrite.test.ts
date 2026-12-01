@@ -15,6 +15,11 @@ const FIELDS: ValidationRuleFieldDescriptor[] = [
     universalIdentifier: 'company-founded-at',
   },
   {
+    name: 'updatedAt',
+    type: FieldMetadataType.DATE_TIME,
+    universalIdentifier: 'company-updated-at',
+  },
+  {
     name: 'opportunityCount',
     type: FieldMetadataType.NUMBER,
     universalIdentifier: 'company-opportunity-count',
@@ -62,6 +67,7 @@ describe('isFormulaExpressionComputableOnWrite', () => {
     'count(opportunities)',
     'opportunityCount + 1',
     'dateDiff(foundedAt, now, "DAY")',
+    'dateDiff(foundedAt, updatedAt, "DAY")',
     'unknownField + 1',
   ])('should refuse %s', (expression) => {
     expect(isComputableOnWrite(expression)).toBe(false);

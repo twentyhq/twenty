@@ -13,10 +13,10 @@ export const FORMULA_CURRENCY_CODE_EXPRESSION_DESCRIPTION =
 export const FORMULA_EVALUATION_DESCRIPTION = [
   'When the value is computed.',
   'QUERY_TIME: on every read, never written, so it is absent from events, webhooks and workflow triggers and other formulas cannot read it.',
-  'WRITE_TIME: by the write of its record, so the saved record, its event and its triggers carry it at once; it reads only fields of its own record (no relation, no STORED formula).',
-  'STORED: in the background a moment after a write, which is the only way to read related records; an aggregate must be STORED.',
+  'WRITE_TIME: by the write of its record, so the saved record, its event and its triggers carry it at once; it reads fields of its own record and other WRITE_TIME formulas (no relation, no STORED formula).',
+  'STORED: in the background, a moment after a write of the record or of a related record it reads; an aggregate must be STORED, while a many-to-one lookup can also be QUERY_TIME.',
   'WRITE_TIME and STORED cannot read now or updatedAt.',
-  'Leave it out to keep the current evaluation, or on creation to get STORED for an aggregate and QUERY_TIME otherwise: WRITE_TIME is always asked for.',
+  'On update, leave it out to keep the current evaluation. On creation, leaving it out gives STORED for an aggregate and QUERY_TIME otherwise: ask for WRITE_TIME explicitly.',
 ].join(' ');
 
 export const FORMULA_DESCRIPTION = `Makes the field a formula field. Only for types ${FORMULA_FIELD_METADATA_TYPES.join(', ')}. Formula fields cannot be unique or the record label. bindings are computed by the server: do not send them. On update, leave it out to keep the formula, or send null to remove it.`;
