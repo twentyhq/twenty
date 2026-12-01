@@ -60,7 +60,7 @@ const planFollowUps = async ({
   }
 };
 
-// Saved so a retry reuses it instead of running the agent again; failed plans are not.
+// A planned result is saved so a retry reuses it instead of running the agent again.
 export const getCallRecordingFollowUpPlan = async ({
   savedFollowUpPlan,
   ...input
@@ -79,7 +79,9 @@ export const getCallRecordingFollowUpPlan = async ({
 
   if (followUpPlan.status === 'FAILED') {
     buildStepFailure('call recording follow-up planning', followUpPlan.reason);
+  }
 
+  if (followUpPlan.status !== 'PLANNED') {
     return followUpPlan;
   }
 

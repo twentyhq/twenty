@@ -129,6 +129,7 @@ const seed = ({
   attendeeWorkspaceMemberIds = [],
   recapsValueByWorkspaceMemberId = {},
   followUpEmailsValueByWorkspaceMemberId = {},
+  followUpTasksValueByWorkspaceMemberId = {},
   calendarEventTitle = 'Weekly sync',
 }: {
   isInboxEnabled?: boolean;
@@ -137,6 +138,7 @@ const seed = ({
   attendeeWorkspaceMemberIds?: string[];
   recapsValueByWorkspaceMemberId?: Record<string, string>;
   followUpEmailsValueByWorkspaceMemberId?: Record<string, string>;
+  followUpTasksValueByWorkspaceMemberId?: Record<string, string>;
   calendarEventTitle?: string;
 } = {}) => {
   const workspaceMemberIds = [
@@ -270,6 +272,17 @@ const seed = ({
                     key: 'CALL_RECORDER_MEMBER_FOLLOW_UP_EMAILS_ENABLED',
                     value:
                       followUpEmailsValueByWorkspaceMemberId[workspaceMemberId],
+                  },
+                ]),
+            ...(isUndefined(
+              followUpTasksValueByWorkspaceMemberId[workspaceMemberId],
+            )
+              ? []
+              : [
+                  {
+                    key: 'CALL_RECORDER_MEMBER_FOLLOW_UP_TASKS_ENABLED',
+                    value:
+                      followUpTasksValueByWorkspaceMemberId[workspaceMemberId],
                   },
                 ]),
           ],
@@ -598,6 +611,36 @@ describe('post-call-recording-to-inbox logic function', () => {
     );
   });
 
+  it('offers no task to a member who turned follow-up tasks off', async () => {
+    const createTaskProposal = {
+      toolName: 'create_one_task',
+      arguments: { title: 'Send the pricing' },
+      summary: 'Create a task to send the pricing',
+    };
+
+    seed({
+      callRecording: {
+        ...CALL_RECORDING,
+        followUpPlan: {
+          status: 'PLANNED',
+          proposalsByWorkspaceMemberId: {
+            'member-1': [createTaskProposal, SEND_PRICING_PROPOSAL.input],
+          },
+          droppedActionCount: 0,
+        },
+      },
+      calendarOwnerWorkspaceMemberIds: ['member-1'],
+      recapsValueByWorkspaceMemberId: { 'member-1': 'true' },
+      followUpTasksValueByWorkspaceMemberId: { 'member-1': 'false' },
+    });
+
+    await postCallRecordingToInboxHandler(buildSummaryUpdateEvent());
+
+    expect(sendInboxMessageMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({ toolCalls: [SEND_PRICING_PROPOSAL] }),
+    );
+  });
+
   it('does not offer the planner a tool that no member wants', async () => {
     seed({
       calendarOwnerWorkspaceMemberIds: ['member-1'],
@@ -608,13 +651,7 @@ describe('post-call-recording-to-inbox logic function', () => {
     await postCallRecordingToInboxHandler(buildSummaryUpdateEvent());
 
     expect(runAgentMock).not.toHaveBeenCalled();
-    expect(mutationMock).toHaveBeenCalledWith({
-      updateCallRecording: expect.objectContaining({
-        __args: expect.objectContaining({
-          data: { followUpPlan: { status: 'SKIPPED', reason: 'no-tools' } },
-        }),
-      }),
-    });
+    expect(mutationMock).not.toHaveBeenCalled();
   });
 
   it('plans nothing when no member gets a recap', async () => {

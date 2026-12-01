@@ -146,6 +146,21 @@ describe('getCallRecordingFollowUpPlan', () => {
     expect(client.mutation).not.toHaveBeenCalled();
   });
 
+  it('does not save a skipped plan, so a retry follows current settings', async () => {
+    const client = buildClient();
+
+    planCallRecordingFollowUpsMock.mockResolvedValue({
+      status: 'SKIPPED',
+      reason: 'no-tools',
+    });
+
+    expect(await getPlan({ client })).toEqual({
+      status: 'SKIPPED',
+      reason: 'no-tools',
+    });
+    expect(client.mutation).not.toHaveBeenCalled();
+  });
+
   it('fails without throwing when the attendees cannot be read', async () => {
     const client = buildClient();
 
