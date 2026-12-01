@@ -130,6 +130,9 @@ export const AssistantAvatar = ({
           faceAssets={faceAssets}
           idleFace={idlePose.expression ?? face}
           eyesClosed={idlePose.eyesClosed}
+          isPulsing={
+            allowsMotion && (activity === 'thinking' || activity === 'working')
+          }
         />
       )}
       {!activity && isAnimated && (
