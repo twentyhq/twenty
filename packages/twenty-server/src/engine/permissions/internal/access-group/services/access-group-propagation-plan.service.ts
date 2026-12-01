@@ -12,7 +12,6 @@ import { RecordAccessGroupMetadataMapsService } from 'src/engine/permissions/int
 import { COMPUTE_RECORD_ACCESS_GROUP_IDS_OPERATION_NAME } from 'src/engine/permissions/internal/access-group/constants/compute-record-access-group-ids-operation-name.constant';
 import { type AccessGroupComputePlanStep } from 'src/engine/permissions/internal/access-group/types/access-group-compute-plan-step.type';
 import { type AccessGroupPropagationProgress } from 'src/engine/permissions/internal/access-group/types/access-group-propagation-progress.type';
-import { getAccessGroupComputePlanSteps } from 'src/engine/permissions/internal/access-group/utils/get-access-group-compute-plan-steps.util';
 import { type ObjectAccessGroupComputePlanStep } from 'src/engine/permissions/internal/access-group/types/object-access-group-compute-plan-step.type';
 import { buildRecordComputePlanSteps } from 'src/engine/permissions/internal/access-group/utils/build-record-compute-plan-steps.util';
 import { computeAccessGroupPropagationRecordCounts } from 'src/engine/permissions/internal/access-group/utils/compute-access-group-propagation-record-counts.util';
@@ -75,7 +74,7 @@ export class AccessGroupPropagationPlanService {
       const areFullStepsAlreadyPlanned =
         areRecordAccessGroupComputesAlreadyPlanned({
           waitingObjectMetadataIds: waitingComputePayloads.flatMap((payload) =>
-            getAccessGroupComputePlanSteps(payload)
+            payload.steps
               .filter(
                 (step) =>
                   step.type === 'object' &&
@@ -159,7 +158,7 @@ export class AccessGroupPropagationPlanService {
         workspaceId,
         name: COMPUTE_RECORD_ACCESS_GROUP_IDS_OPERATION_NAME,
         updatePayload: (payload) => ({
-          steps: [...getAccessGroupComputePlanSteps(payload), ...steps],
+          steps: [...payload.steps, ...steps],
         }),
       },
     );
@@ -171,7 +170,7 @@ export class AccessGroupPropagationPlanService {
         workspaceId,
         name: COMPUTE_RECORD_ACCESS_GROUP_IDS_OPERATION_NAME,
         updatePayload: (payload) => ({
-          steps: getAccessGroupComputePlanSteps(payload).map((step) =>
+          steps: payload.steps.map((step) =>
             step.type === 'records' && isDefined(step.lockedRetry)
               ? {
                   ...step,
@@ -279,7 +278,7 @@ export class AccessGroupPropagationPlanService {
       });
 
     const ruleChangeSteps = computePayloads
-      .map(getAccessGroupComputePlanSteps)
+      .map(({ steps }) => steps)
       .filter((steps) => steps.some(({ type }) => type === 'object'));
 
     return {
@@ -303,7 +302,7 @@ export class AccessGroupPropagationPlanService {
         },
       );
 
-    return isDefined(payload) ? getAccessGroupComputePlanSteps(payload) : [];
+    return isDefined(payload) ? payload.steps : [];
   }
 
   private async persistPlan({
@@ -349,7 +348,7 @@ export class AccessGroupPropagationPlanService {
         workspaceId,
         name: COMPUTE_RECORD_ACCESS_GROUP_IDS_OPERATION_NAME,
         updatePayload: (payload) => {
-          const steps = getAccessGroupComputePlanSteps(payload);
+          const steps = payload.steps;
           const nextStepIndex = steps.findIndex(isPlanStepPending);
 
           return {

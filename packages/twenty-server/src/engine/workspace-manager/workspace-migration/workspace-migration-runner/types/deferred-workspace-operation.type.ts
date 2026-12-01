@@ -32,11 +32,9 @@ type DeferredWorkspaceOperationPayloadByName = {
     coreWorkflowId: string;
     coreWorkflowVersionId?: string;
   };
-  compute_recordAccessGroupIds:
-    | {
-        steps: (ObjectAccessGroupComputeStep | RecordsAccessGroupComputeStep)[];
-      }
-    | { objectComputes: Omit<ObjectAccessGroupComputeStep, 'type'>[] };
+  compute_recordAccessGroupIds: {
+    steps: (ObjectAccessGroupComputeStep | RecordsAccessGroupComputeStep)[];
+  };
   compute_storedFormulaFields: {
     objectMetadataId: string;
     formulaFieldMetadataIds: string[];
