@@ -1,6 +1,6 @@
 import { matchPath } from 'react-router-dom';
 import { AppPath } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { type InboxRecordRouteObjectNames } from '@/ai-chat/types/InboxRecordRouteObjectNames';
 import { getSplitViewPaneLocations } from '@/object-record/record-split-view/utils/getSplitViewPaneLocations';
@@ -80,7 +80,7 @@ export const matchInboxPath = ({
     )
     .filter(isDefined);
 
-  if (inboxRecordRouteMatches.length === 0) {
+  if (!isNonEmptyArray(inboxRecordRouteMatches)) {
     return null;
   }
 
