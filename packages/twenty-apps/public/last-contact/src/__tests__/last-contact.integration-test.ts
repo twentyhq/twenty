@@ -29,6 +29,7 @@ import onEmailInteraction from 'src/logic-functions/on-email-interaction';
 import onOpportunityCreated from 'src/logic-functions/on-opportunity-created';
 import onOpportunityUpdated from 'src/logic-functions/on-opportunity-updated';
 import onPersonUpdated from 'src/logic-functions/on-person-updated';
+import { createPacedClient } from 'src/utils/create-paced-client';
 import { buildPersonAggregates } from 'src/utils/person-last-contact-aggregation';
 
 const calendarHandler = onCalendarInteraction.config.handler as (
@@ -75,6 +76,8 @@ const calendarBatch = (
   });
 
 const ADMIN_ROLE_LABEL = 'Admin';
+// API keys get 100 requests a minute on servers that keep the default rate limit
+const FIXTURE_CALL_INTERVAL_MS = 650;
 
 // CI passes a user token, which cannot write channel records, so fixtures are written with a test API key
 const createFixtureApiKey = async (): Promise<{
@@ -433,10 +436,10 @@ const createCalendarEvent = async (
     participants,
   });
 
-  for (const participant of participants) {
+  if (participants.length > 0) {
     await client.mutation({
-      destroyCalendarEventParticipant: {
-        __args: { id: participant.id },
+      destroyCalendarEventParticipants: {
+        __args: { filter: { calendarEventId: { eq: id } } },
         id: true,
       },
     });
@@ -546,9 +549,12 @@ const createMessage = async (
     participants,
   });
 
-  for (const participant of participants) {
+  if (participants.length > 0) {
     await client.mutation({
-      destroyMessageParticipant: { __args: { id: participant.id }, id: true },
+      destroyMessageParticipants: {
+        __args: { filter: { messageId: { eq: id } } },
+        id: true,
+      },
     });
   }
 
@@ -568,10 +574,15 @@ const restoreBorrowedRecords = async (client: CoreApiClient): Promise<void> => {
       updateCalendarEvent: { __args: { id, data }, id: true },
     });
 
-    for (const participant of participants) {
+    if (participants.length > 0) {
       await client.mutation({
-        createCalendarEventParticipant: {
-          __args: { data: { ...participant, calendarEventId: id } },
+        createCalendarEventParticipants: {
+          __args: {
+            data: participants.map((participant) => ({
+              ...participant,
+              calendarEventId: id,
+            })),
+          },
           id: true,
         },
       });
@@ -584,10 +595,15 @@ const restoreBorrowedRecords = async (client: CoreApiClient): Promise<void> => {
       updateMessage: { __args: { id, data }, id: true },
     });
 
-    for (const participant of participants) {
+    if (participants.length > 0) {
       await client.mutation({
-        createMessageParticipant: {
-          __args: { data: { ...participant, messageId: id } },
+        createMessageParticipants: {
+          __args: {
+            data: participants.map((participant) => ({
+              ...participant,
+              messageId: id,
+            })),
+          },
           id: true,
         },
       });
@@ -821,23 +837,22 @@ describe('last contact handlers', () => {
     const messageId = await createMessage(client, { receivedAt });
     createdMessageIds.push(messageId);
 
-    const sender =
-      direction === 'outbound' ? { workspaceMemberId } : { personId };
-    const recipient =
-      direction === 'outbound' ? { personId } : { workspaceMemberId };
+    const memberRole = direction === 'outbound' ? 'FROM' : 'TO';
+    const personRole = direction === 'outbound' ? 'TO' : 'FROM';
 
+    // The installed app reacts to the person's participant, so the team member must already be on the message
     createdMessageParticipantIds.push(
       await createMessageParticipant(client, {
         messageId,
-        role: 'FROM',
-        ...sender,
+        role: memberRole,
+        workspaceMemberId,
       }),
     );
     createdMessageParticipantIds.push(
       await createMessageParticipant(client, {
         messageId,
-        role: 'TO',
-        ...recipient,
+        role: personRole,
+        personId,
       }),
     );
 
@@ -885,9 +900,12 @@ describe('last contact handlers', () => {
       throw new Error('The fixture API key was not created');
     }
 
-    return new CoreApiClient({
-      headers: { Authorization: `Bearer ${fixtureApiKey.token}` },
-    });
+    return createPacedClient(
+      new CoreApiClient({
+        headers: { Authorization: `Bearer ${fixtureApiKey.token}` },
+      }),
+      FIXTURE_CALL_INTERVAL_MS,
+    );
   };
 
   beforeAll(async () => {
