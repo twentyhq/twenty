@@ -114,6 +114,10 @@ export const NavigationMenuTabSortable = ({
   });
 
   const getDropIndicator = () => {
+    if (isDragSource) {
+      return undefined;
+    }
+
     if (
       navigationMenuTabDropTargetKey ===
       getNavigationMenuTabDropTargetKey({ droppableId: group, index })
