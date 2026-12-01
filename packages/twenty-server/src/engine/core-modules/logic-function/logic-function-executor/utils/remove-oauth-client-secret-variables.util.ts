@@ -5,12 +5,12 @@ import { findFlatEntitiesByApplicationId } from 'src/engine/metadata-modules/fla
 
 // Only Twenty's token exchange uses an OAuth client secret, so app code never receives it.
 export const removeOAuthClientSecretVariables = ({
-  serverVariables,
+  variables,
   flatConnectionProviderMaps,
   applicationId,
   additionalClientSecretVariableNames = [],
 }: {
-  serverVariables: Record<string, string>;
+  variables: Record<string, string>;
   flatConnectionProviderMaps: FlatConnectionProviderMaps;
   applicationId: string;
   additionalClientSecretVariableNames?: string[];
@@ -29,7 +29,7 @@ export const removeOAuthClientSecretVariables = ({
   ]);
 
   return Object.fromEntries(
-    Object.entries(serverVariables).filter(
+    Object.entries(variables).filter(
       ([variableName]) => !clientSecretVariableNames.has(variableName),
     ),
   );

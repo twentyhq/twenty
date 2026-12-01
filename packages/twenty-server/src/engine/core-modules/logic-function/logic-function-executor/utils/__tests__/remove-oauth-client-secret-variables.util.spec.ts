@@ -1,5 +1,6 @@
 import { isDefined } from 'twenty-shared/utils';
 
+import { addAllFlatEntitiesToFlatEntityMaps } from 'src/engine/core-modules/application/application-manifest/utils/__tests__/add-all-flat-entities-to-flat-entity-maps.test-util';
 import { removeOAuthClientSecretVariables } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/remove-oauth-client-secret-variables.util';
 import { type FlatConnectionProvider } from 'src/engine/metadata-modules/flat-connection-provider/types/flat-connection-provider.type';
 import { type FlatConnectionProviderMaps } from 'src/engine/metadata-modules/flat-connection-provider/types/flat-connection-provider-maps.type';
@@ -39,39 +40,18 @@ const buildFlatConnectionProvider = ({
 const buildFlatConnectionProviderMaps = (
   flatConnectionProviders: FlatConnectionProviderFixture[],
 ): FlatConnectionProviderMaps =>
-  flatConnectionProviders
-    .map(buildFlatConnectionProvider)
-    .reduce<FlatConnectionProviderMaps>(
-      (flatConnectionProviderMaps, flatConnectionProvider) => ({
-        byUniversalIdentifier: {
-          ...flatConnectionProviderMaps.byUniversalIdentifier,
-          [flatConnectionProvider.universalIdentifier]: flatConnectionProvider,
-        },
-        universalIdentifierById: {
-          ...flatConnectionProviderMaps.universalIdentifierById,
-          [flatConnectionProvider.id]:
-            flatConnectionProvider.universalIdentifier,
-        },
-        universalIdentifiersByApplicationId: {
-          ...flatConnectionProviderMaps.universalIdentifiersByApplicationId,
-          [flatConnectionProvider.applicationId]: [
-            ...(flatConnectionProviderMaps.universalIdentifiersByApplicationId[
-              flatConnectionProvider.applicationId
-            ] ?? []),
-            flatConnectionProvider.universalIdentifier,
-          ],
-        },
-      }),
-      createEmptyFlatEntityMaps(),
-    );
+  addAllFlatEntitiesToFlatEntityMaps({
+    flatEntities: flatConnectionProviders.map(buildFlatConnectionProvider),
+    flatEntityMaps: createEmptyFlatEntityMaps(),
+  });
 
 const buildOAuthConfig = ({
   clientIdVariable,
   clientSecretVariable,
-}: {
-  clientIdVariable: string;
-  clientSecretVariable: string;
-}): FlatConnectionProvider['oauthConfig'] => ({
+}: Pick<
+  NonNullable<FlatConnectionProvider['oauthConfig']>,
+  'clientIdVariable' | 'clientSecretVariable'
+>): FlatConnectionProvider['oauthConfig'] => ({
   authorizationEndpoint: 'https://provider.test/authorize',
   tokenEndpoint: 'https://provider.test/token',
   revokeEndpoint: null,
@@ -111,7 +91,7 @@ describe('removeOAuthClientSecretVariables', () => {
 
     expect(
       removeOAuthClientSecretVariables({
-        serverVariables: {
+        variables: {
           PROVIDER_CLIENT_ID: 'client-id',
           PROVIDER_CLIENT_SECRET: 'client-secret',
           OTHER_CLIENT_SECRET: 'other-client-secret',
@@ -140,7 +120,7 @@ describe('removeOAuthClientSecretVariables', () => {
 
     expect(
       removeOAuthClientSecretVariables({
-        serverVariables: { SHARED_CLIENT_SECRET: 'not-a-client-secret-here' },
+        variables: { SHARED_CLIENT_SECRET: 'not-a-client-secret-here' },
         flatConnectionProviderMaps,
         applicationId: 'application-id',
       }),
@@ -150,7 +130,7 @@ describe('removeOAuthClientSecretVariables', () => {
   it('also removes client secrets the application declares but has not synced yet', () => {
     expect(
       removeOAuthClientSecretVariables({
-        serverVariables: {
+        variables: {
           UPCOMING_CLIENT_ID: 'upcoming-client-id',
           UPCOMING_CLIENT_SECRET: 'upcoming-client-secret',
         },

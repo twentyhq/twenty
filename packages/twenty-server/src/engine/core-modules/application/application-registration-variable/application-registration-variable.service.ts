@@ -2,11 +2,12 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { isNonEmptyString } from '@sniptt/guards';
-import { type ServerVariables } from 'twenty-shared/application';
+import { type Manifest, type ServerVariables } from 'twenty-shared/application';
 import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { In, Not, type EntityManager, type Repository } from 'typeorm';
 
+import { getManifestOAuthClientSecretVariableNames } from 'src/engine/core-modules/application/application-install/utils/get-manifest-oauth-client-secret-variable-names.util';
 import { ApplicationRegistrationVariableEntity } from 'src/engine/core-modules/application/application-registration-variable/application-registration-variable.entity';
 import { ApplicationRegistrationLookupService } from 'src/engine/core-modules/application/application-registration/application-registration-lookup/application-registration-lookup.service';
 import { ApplicationRegistrationEntity } from 'src/engine/core-modules/application/application-registration/application-registration.entity';
@@ -104,6 +105,32 @@ export class ApplicationRegistrationVariableService {
     }
 
     return envVariables;
+  }
+
+  // Reads the latest manifest only, not every version that may still be installed.
+  async findOAuthClientSecretVariableNames({
+    applicationRegistrationId,
+  }: {
+    applicationRegistrationId: string | null;
+  }): Promise<string[]> {
+    if (!isDefined(applicationRegistrationId)) {
+      return [];
+    }
+
+    const registration = await this.applicationRegistrationRepository
+      .createQueryBuilder('applicationRegistration')
+      .select(
+        `"applicationRegistration"."manifest" -> 'connectionProviders'`,
+        'connectionProviders',
+      )
+      .where('"applicationRegistration"."id" = :applicationRegistrationId', {
+        applicationRegistrationId,
+      })
+      .getRawOne<Pick<Manifest, 'connectionProviders'>>();
+
+    return getManifestOAuthClientSecretVariableNames({
+      connectionProviders: registration?.connectionProviders ?? undefined,
+    });
   }
 
   async updateVariable({

@@ -219,15 +219,20 @@ describe('LogicFunctionExecutorService.warmUp', () => {
             getServerEnvVariables: jest.fn().mockResolvedValue({
               PROVIDER_CLIENT_ID: 'client-id',
               PROVIDER_CLIENT_SECRET: 'client-secret',
+              NEWER_PROVIDER_CLIENT_SECRET: 'newer-client-secret',
             }),
+            findOAuthClientSecretVariableNames: jest
+              .fn()
+              .mockResolvedValue(['NEWER_PROVIDER_CLIENT_SECRET']),
           },
         },
         {
           provide: ApplicationVariableEntityService,
           useValue: {
-            getServerEnvVariables: jest
-              .fn()
-              .mockResolvedValue({ MY_VARIABLE: 'value' }),
+            getServerEnvVariables: jest.fn().mockResolvedValue({
+              MY_VARIABLE: 'value',
+              PROVIDER_CLIENT_SECRET: 'workspace-value',
+            }),
           },
         },
         {
@@ -287,6 +292,20 @@ describe('LogicFunctionExecutorService.warmUp', () => {
 
     expect(env).toMatchObject({ PROVIDER_CLIENT_ID: 'client-id' });
     expect(env).not.toHaveProperty('PROVIDER_CLIENT_SECRET');
+  });
+
+  it('keeps out client secrets of providers added by a version this workspace has not upgraded to', async () => {
+    const { logicFunctionExecutorService, driverWarmUp } =
+      await createWarmUpExecutorService();
+
+    await logicFunctionExecutorService.warmUp({
+      workspaceId: 'workspace-id',
+      logicFunctionId: 'logic-function-id',
+    });
+
+    const { env } = driverWarmUp.mock.calls[0][0];
+
+    expect(env).not.toHaveProperty('NEWER_PROVIDER_CLIENT_SECRET');
   });
 
   it('does not warm up a function of a stopped application', async () => {

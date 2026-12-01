@@ -656,26 +656,27 @@ export class LogicFunctionExecutorService {
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatConnectionProviderMaps',
       ]);
-    const serverVariables = removeOAuthClientSecretVariables({
-      serverVariables:
-        await this.applicationRegistrationVariableService.getServerEnvVariables(
-          {
-            applicationRegistrationId:
-              flatApplication.applicationRegistrationId,
-          },
-        ),
-      flatConnectionProviderMaps,
-      applicationId: flatApplication.id,
-      additionalClientSecretVariableNames: withheldServerVariableNames,
-    });
-    const workspaceVariables =
-      await this.applicationVariableService.getServerEnvVariables({
+    const [
+      serverVariables,
+      registrationOAuthClientSecretVariableNames,
+      workspaceVariables,
+      userVariables,
+    ] = await Promise.all([
+      this.applicationRegistrationVariableService.getServerEnvVariables({
+        applicationRegistrationId: flatApplication.applicationRegistrationId,
+      }),
+      // The registration is shared, so it can hold secrets of providers this workspace's version predates.
+      this.applicationRegistrationVariableService.findOAuthClientSecretVariableNames(
+        {
+          applicationRegistrationId: flatApplication.applicationRegistrationId,
+        },
+      ),
+      this.applicationVariableService.getServerEnvVariables({
         workspaceId,
         applicationId: flatApplication.id,
         flatApplicationVariableMaps,
-      });
-    const userVariables =
-      await this.userApplicationVariableValueService.getServerEnvVariables({
+      }),
+      this.userApplicationVariableValueService.getServerEnvVariables({
         workspaceId,
         applicationId: flatApplication.id,
         flatApplicationVariableMaps,
@@ -683,12 +684,24 @@ export class LogicFunctionExecutorService {
           hasTriggeringPerson && !isDefined(workspaceDeletionRequestTimestamp)
             ? userWorkspaceId
             : undefined,
-      });
+      }),
+    ]);
+    const variables = removeOAuthClientSecretVariables({
+      variables: {
+        ...serverVariables,
+        ...workspaceVariables,
+        ...userVariables,
+      },
+      flatConnectionProviderMaps,
+      applicationId: flatApplication.id,
+      additionalClientSecretVariableNames: [
+        ...(withheldServerVariableNames ?? []),
+        ...registrationOAuthClientSecretVariableNames,
+      ],
+    });
 
     return {
-      ...serverVariables,
-      ...workspaceVariables,
-      ...userVariables,
+      ...variables,
       [DEFAULT_API_URL_NAME]: serverUrl,
       ...(isNonEmptyString(internalServerUrl)
         ? { [DEFAULT_INTERNAL_API_URL_NAME]: internalServerUrl }
