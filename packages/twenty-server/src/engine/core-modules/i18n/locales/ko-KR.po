@@ -7580,6 +7580,11 @@ msgstr "잘못된 필터: 이 관계 필드로 필터링하려면 \"{joinColumnN
 msgid "Invalid formula: {errorMessage}"
 msgstr "잘못된 수식: {errorMessage}"
 
+#. js-lingui-id: zd7E0B
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
+msgid "Invalid formula: it could not be compiled together with the formulas it reads"
+msgstr ""
+
 #. js-lingui-id: uJjrgd
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Invalid formula: write it as text"

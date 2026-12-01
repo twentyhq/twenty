@@ -12,11 +12,14 @@ export type {
   AgentTriggerType,
   AgentDatabaseEventTrigger,
   AgentCronTrigger,
+  AgentAppEventTrigger,
   AgentTrigger,
   AgentTriggerManifest,
 } from './agentTriggerType';
 export type { AiRunUsage } from './aiRunUsageType';
 export type { AppConnection } from './appConnectionType';
+export type { AppEventTriggerManifestSettings } from './appEventTriggerManifestSettingsType';
+export type { AppEventTriggerSettings } from './appEventTriggerSettingsType';
 export type { AppKeyValueScope } from './appKeyValueScopeType';
 export type { AppKeyValue } from './appKeyValueType';
 export type { ApplicationBillingPrice } from './applicationBillingPriceType';
@@ -232,6 +235,7 @@ export type {
 export type { InboxThreadRecordInput } from './inboxThreadRecordInputType';
 export type { IndexFieldManifest } from './indexFieldManifestType';
 export type { IndexManifest } from './indexManifestType';
+export { isAppEventTriggerManifestSettings } from './isAppEventTriggerManifestSettings';
 export { isApplicationBillingPrice } from './isApplicationBillingPrice';
 export { isApplicationBillingPriceAmount } from './isApplicationBillingPriceAmount';
 export { isApplicationBillingPriceCurrency } from './isApplicationBillingPriceCurrency';
@@ -374,6 +378,7 @@ export {
   serializeApplicationVariableValue,
   deserializeApplicationVariableValue,
 } from './utils/applicationVariableValueSerialization';
+export { buildEventPropertyTestValues } from './utils/buildEventPropertyTestValues';
 export type {
   ApplicationManifestRoleKind,
   ClassifiedApplicationManifestRoles,

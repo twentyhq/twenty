@@ -15,6 +15,7 @@ import { classifyApplicationFlatEntities } from 'src/engine/core-modules/applica
 import { getApplicationSubAllFlatEntityMaps } from 'src/engine/core-modules/application/application-manifest/utils/get-application-sub-all-flat-entity-maps.util';
 import { reconstructAgentsManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-agents-manifest.util';
 import { buildFormulaFieldDescriptorsFromUniversalFlatEntityMaps } from 'src/engine/metadata-modules/formula-field/utils/build-formula-field-descriptors-from-universal-flat-entity-maps.util';
+import { reconstructEventsManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-events-manifest.util';
 import { reconstructDataModelManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-data-model-manifest.util';
 import { getResolvableReferenceUniversalIdentifiers } from 'src/engine/core-modules/application/application-manifest/utils/get-resolvable-reference-universal-identifiers.util';
 import { reconstructNavigationMenuItemsManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-navigation-menu-items-manifest.util';
@@ -267,6 +268,9 @@ export class ApplicationManifestExportService {
           flatApplication.id === workspaceCustomFlatApplication.id,
         connectedAccounts,
       });
+    const { events, coverage: eventsCoverage } = reconstructEventsManifest({
+      applicationAllFlatEntityMaps,
+    });
     const { skills, coverage: skillsCoverage } = reconstructSkillsManifest({
       applicationAllFlatEntityMaps,
     });
@@ -311,6 +315,7 @@ export class ApplicationManifestExportService {
       fields,
       indexes,
       logicFunctions,
+      events,
       frontComponents,
       permissionFlags,
       roles,
@@ -354,6 +359,7 @@ export class ApplicationManifestExportService {
             ...navigationMenuItemsCoverage,
             ...workflowsCoverage,
             ...agentsCoverage,
+            ...eventsCoverage,
             ...skillsCoverage,
             ...validationRulesCoverage,
             ...relatedRecordPathsCoverage,

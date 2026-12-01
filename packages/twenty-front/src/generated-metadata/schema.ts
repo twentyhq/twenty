@@ -2700,6 +2700,18 @@ export enum EventLogTable {
   WORKSPACE_EVENT = 'WORKSPACE_EVENT'
 }
 
+export type EventMetadata = {
+  __typename?: 'EventMetadata';
+  applicationId: Scalars['UUID']['output'];
+  description?: Maybe<Scalars['String']['output']>;
+  icon?: Maybe<Scalars['String']['output']>;
+  id: Scalars['UUID']['output'];
+  label: Scalars['String']['output'];
+  name: Scalars['String']['output'];
+  schema: Scalars['JSON']['output'];
+  universalIdentifier: Scalars['UUID']['output'];
+};
+
 export type EventSubscription = {
   __typename?: 'EventSubscription';
   eventStreamId: Scalars['String']['output'];
@@ -6384,6 +6396,7 @@ export type Query = {
   findManyAgents: Array<Agent>;
   findManyApplicationRegistrations: Array<ApplicationRegistration>;
   findManyApplications: Array<Application>;
+  findManyEventMetadata: Array<EventMetadata>;
   findManyLogicFunctions: Array<LogicFunction>;
   findManyMarketplaceApps: Array<MarketplaceApp>;
   findManyPublicDomains: Array<PublicDomain>;
