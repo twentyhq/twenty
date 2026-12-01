@@ -11,7 +11,6 @@ import { useRecordIndexContextOrThrow } from '@/object-record/record-index/conte
 import { useResolveOpenRecordIn } from '@/object-record/record-index/hooks/useResolveOpenRecordIn';
 import { currentRecordSortsComponentState } from '@/object-record/record-sort/states/currentRecordSortsComponentState';
 import { RECORD_SPLIT_VIEW_RECORD_CONTEXT_STORE_INSTANCE_ID } from '@/object-record/record-split-view/constants/RecordSplitViewRecordContextStoreInstanceId';
-import { useIsRecordOpenedInSplitView } from '@/object-record/record-split-view/hooks/useIsRecordOpenedInSplitView';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { useStore } from 'jotai';
@@ -28,8 +27,6 @@ export const useOpenRecordFromIndexView = () => {
   const workspaceSurface = useWorkspaceSurface();
 
   const openRecordIn = useResolveOpenRecordIn(objectNameSingular);
-  const isRecordOpenedInSplitView =
-    useIsRecordOpenedInSplitView(objectMetadataItem);
 
   const currentRecordFilters = useAtomComponentStateCallbackState(
     currentRecordFiltersComponentState,
@@ -130,7 +127,7 @@ export const useOpenRecordFromIndexView = () => {
           : undefined,
       };
 
-      if (isRecordOpenedInSplitView) {
+      if (openRecordIn === OpenRecordIn.SPLIT_VIEW) {
         setParentViewOn(RECORD_SPLIT_VIEW_RECORD_CONTEXT_STORE_INSTANCE_ID);
 
         navigate(
@@ -167,7 +164,6 @@ export const useOpenRecordFromIndexView = () => {
       navigate,
       openRecordInSidePanel,
       openRecordIn,
-      isRecordOpenedInSplitView,
       closeSidePanelMenu,
       store,
       workspaceSurface.type,
