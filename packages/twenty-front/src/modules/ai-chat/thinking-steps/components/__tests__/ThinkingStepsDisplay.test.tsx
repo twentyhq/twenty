@@ -5,6 +5,7 @@ import { ThemeProvider } from 'twenty-ui/theme';
 
 import { AiChatInstanceContext } from '@/ai-chat/contexts/AiChatInstanceContext';
 import { ThinkingStepsDisplay } from '@/ai-chat/thinking-steps/components/ThinkingStepsDisplay';
+import { type RenderAiChatAuthorHeader } from '@/ai-chat/thinking-steps/types/RenderAiChatAuthorHeader';
 import { type ThinkingStepPart } from '@/ai-chat/thinking-steps/types/ThinkingStepPart';
 
 jest.mock('@/ai/hooks/useGetToolIndex', () => ({
@@ -75,6 +76,7 @@ type ThinkingStepsDisplayTestProps = {
   isLastMessageStreaming: boolean;
   isTrailingWhileStreaming?: boolean;
   workDurationMs?: number | null;
+  renderAuthorHeader?: RenderAiChatAuthorHeader;
 };
 
 const buildThinkingStepsDisplay = ({
@@ -83,6 +85,7 @@ const buildThinkingStepsDisplay = ({
   parts,
   isTrailingWhileStreaming = false,
   workDurationMs,
+  renderAuthorHeader,
 }: ThinkingStepsDisplayTestProps & {
   store: ReturnType<typeof createStore>;
 }) => (
@@ -96,6 +99,7 @@ const buildThinkingStepsDisplay = ({
           isLastMessageStreaming={isLastMessageStreaming}
           isTrailingWhileStreaming={isTrailingWhileStreaming}
           workDurationMs={workDurationMs}
+          renderAuthorHeader={renderAuthorHeader}
         />
       </AiChatInstanceContext.Provider>
     </ThemeProvider>
@@ -274,6 +278,24 @@ describe('ThinkingStepsDisplay', () => {
       screen.getByRole('button', { name: 'Thought for 1m 23s' }),
     ).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByText(/steps/i)).toBeNull();
+  });
+
+  it('shows the duration as plain text when the agent name opens the steps', async () => {
+    renderThinkingStepsDisplay({
+      isLastMessageStreaming: false,
+      workDurationMs: 4_000,
+      parts: [createToolPart()],
+      renderAuthorHeader: () => 'Ada',
+    });
+
+    const header = screen.getByRole('button', { name: 'Ada' });
+
+    expect(screen.queryByText('Thought for 4s')).toBeNull();
+    await userEvent.click(header);
+    await userEvent.click(screen.getByText('Thought for 4s'));
+
+    expect(header).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.queryByRole('button', { name: 'Thought for 4s' })).toBeNull();
   });
 
   it('should render rows, then reasoning content once its row is expanded', async () => {

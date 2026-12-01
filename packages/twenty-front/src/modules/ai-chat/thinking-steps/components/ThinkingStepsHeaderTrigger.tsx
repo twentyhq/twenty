@@ -43,7 +43,9 @@ export const ThinkingStepsHeaderTrigger = ({
 }: ThinkingStepsHeaderTriggerProps) => (
   <Collapsible.Trigger
     nativeButton={false}
-    render={<StyledHeaderTrigger data-thinking-steps-trigger />}
+    render={
+      <StyledHeaderTrigger data-hover-card-ignore data-thinking-steps-trigger />
+    }
   >
     {renderAuthorHeader({
       isWorking,

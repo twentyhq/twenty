@@ -4,6 +4,7 @@ import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { Collapsible } from 'twenty-ui/primitives/layout';
+import { Text } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { ThinkingReasoningStepRow } from '@/ai-chat/thinking-steps/components/ThinkingReasoningStepRow';
@@ -81,9 +82,14 @@ export const ThinkingStepsDisplay = ({
     });
   const [wasWorkingOnMount] = useState(isWorking);
 
-  const summaryLabel = isDefined(workDurationMs)
-    ? t`Thought for ${formatRoundedDuration(workDurationMs)}`
-    : plural(parts.length, { one: '# step', other: '# steps' });
+  const durationLabel =
+    !isWorking && isDefined(workDurationMs)
+      ? t`Thought for ${formatRoundedDuration(workDurationMs)}`
+      : undefined;
+  const summaryLabel =
+    !isExpanded && isDefined(durationLabel)
+      ? durationLabel
+      : plural(parts.length, { one: '# step', other: '# steps' });
   const hasAuthorHeader = isDefined(renderAuthorHeader);
   const isSummaryInHeader = hasAuthorHeader && !hasOtherThinkingGroups;
 
@@ -119,6 +125,11 @@ export const ThinkingStepsDisplay = ({
 
       <Collapsible.Panel>
         <StyledStepsContentContainer data-hover-card-ignore>
+          {isDefined(durationLabel) && (
+            <Text size="sm" color="tertiary">
+              {durationLabel}
+            </Text>
+          )}
           {parts.map((part, index) => (
             <ThinkingStepRow
               key={index}
