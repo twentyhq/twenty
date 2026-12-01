@@ -75,12 +75,18 @@ export const useRecordIndexExportParameters = ({
     ? findManyRecordsParams.filter
     : contextStoreFilter;
 
+  const { query, variables } = buildRecordExportQuery({
+    objectNameSingular: objectMetadataItem.nameSingular,
+    objectNamePlural: objectMetadataItem.namePlural,
+    selections,
+  });
+
   return {
-    query: buildRecordExportQuery({
-      objectNameSingular: objectMetadataItem.nameSingular,
-      objectNamePlural: objectMetadataItem.namePlural,
-      selections,
-    }),
-    variables: { filter: queryFilter, orderBy: findManyRecordsParams.orderBy },
+    query,
+    variables: {
+      ...variables,
+      filter: queryFilter,
+      orderBy: findManyRecordsParams.orderBy,
+    },
   };
 };

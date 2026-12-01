@@ -1,6 +1,5 @@
 import { useNumberFormat } from '@/localization/hooks/useNumberFormat';
 import { dateLocaleState } from '@/localization/states/dateLocaleState';
-import { getRelationAggregateRecordKey } from '@/object-record/cache/utils/getRelationAggregateRecordKey';
 import { transformAggregateRawValueIntoAggregateDisplayValue } from '@/object-record/record-aggregate/utils/transformAggregateRawValueIntoAggregateDisplayValue';
 import { type RecordFieldSummary } from '@/object-record/record-column-summary/types/RecordFieldSummary';
 import { FieldContext } from '@/object-record/record-field/ui/contexts/FieldContext';
@@ -8,7 +7,7 @@ import { useRecordFieldValue } from '@/object-record/record-store/hooks/useRecor
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { UserContext } from '@/users/contexts/UserContext';
 import { useContext } from 'react';
-import { isDefined } from 'twenty-shared/utils';
+import { getRelationAggregateRecordKey, isDefined } from 'twenty-shared/utils';
 import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 
 type ScopedRelationSummaryFieldDisplayProps = {

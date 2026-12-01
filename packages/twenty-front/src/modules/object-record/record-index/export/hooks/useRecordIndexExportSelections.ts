@@ -1,7 +1,10 @@
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
+import { flattenedFieldMetadataItemsSelector } from '@/object-metadata/states/flattenedFieldMetadataItemsSelector';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { isLookupColumnsEnabledSelector } from '@/object-record/record-column-lookup/states/isLookupColumnsEnabledSelector';
+import { getScopedRelationAliases } from '@/object-record/record-column-scope/utils/getScopedRelationAliases';
 import { visibleRecordFieldsComponentSelector } from '@/object-record/record-field/states/visibleRecordFieldsComponentSelector';
+import { useFilterValueDependencies } from '@/object-record/record-filter/hooks/useFilterValueDependencies';
 import { getRecordIndexExportSelections } from '@/object-record/record-index/export/utils/getRecordIndexExportSelections';
 import { recordIndexGroupFieldMetadataItemComponentState } from '@/object-record/record-index/states/recordIndexGroupFieldMetadataComponentState';
 import { recordIndexViewTypeState } from '@/object-record/record-index/states/recordIndexViewTypeState';
@@ -35,6 +38,12 @@ export const useRecordIndexExportSelections = ({
     isLookupColumnsEnabledSelector,
   );
 
+  const flattenedFieldMetadataItems = useAtomStateValue(
+    flattenedFieldMetadataItemsSelector,
+  );
+
+  const { filterValueDependencies } = useFilterValueDependencies();
+
   const { objectMetadataItems } = useObjectMetadataItems();
 
   return getRecordIndexExportSelections({
@@ -42,6 +51,19 @@ export const useRecordIndexExportSelections = ({
     objectMetadataItem,
     objectMetadataItems,
     isLookupColumnsEnabled,
+    scopedRelationAliases: getScopedRelationAliases({
+      recordFields: visibleRecordFields,
+      fieldMetadataItemByFieldMetadataItemId: Object.fromEntries(
+        objectMetadataItem.fields.map((fieldMetadataItem) => [
+          fieldMetadataItem.id,
+          fieldMetadataItem,
+        ]),
+      ),
+      objectMetadataItems,
+      fieldMetadataItems: flattenedFieldMetadataItems,
+      filterValueDependencies,
+      isLookupColumnsEnabled,
+    }),
     viewType: recordIndexViewType,
     groupByFieldMetadataItemId: recordIndexGroupFieldMetadataItem?.id,
   });
