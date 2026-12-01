@@ -10,7 +10,8 @@ import { useActiveNavigationDrawerTab } from '@/navigation/hooks/useActiveNaviga
 import { type NavigationDrawerModeTransitionDirection } from '@/navigation/types/NavigationDrawerModeTransitionDirection';
 import { getNavigationDrawerModeTransitionDirection } from '@/navigation/utils/getNavigationDrawerModeTransitionDirection';
 import { getNavigationDrawerTransitionPosition } from '@/navigation/utils/getNavigationDrawerTransitionPosition';
-import { useActiveNavigationMenuTab } from '@/navigation-menu-item/display/hooks/useActiveNavigationMenuTab';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { currentNavigationMenuTabIdState } from '@/navigation-menu-item/common/states/currentNavigationMenuTabIdState';
 import { useWorkspaceNavigationMenuContainers } from '@/navigation-menu-item/display/hooks/useWorkspaceNavigationMenuContainers';
 
 type NavigationDrawerModeTransitionEffectProps = {
@@ -21,7 +22,9 @@ export const NavigationDrawerModeTransitionEffect = ({
   containerRef,
 }: NavigationDrawerModeTransitionEffectProps) => {
   const activeNavigationDrawerTab = useActiveNavigationDrawerTab();
-  const activeNavigationMenuTabId = useActiveNavigationMenuTab()?.id ?? null;
+  const currentNavigationMenuTabId = useAtomStateValue(
+    currentNavigationMenuTabIdState,
+  );
   const navigationMenuTabs = useWorkspaceNavigationMenuContainers({
     type: NavigationMenuItemType.TAB,
     containerId: null,
@@ -30,7 +33,10 @@ export const NavigationDrawerModeTransitionEffect = ({
   const shouldReduceMotion = useReducedMotion();
 
   const navigationMenuTabIds = navigationMenuTabs.map((tab) => tab.id);
-  const activeTab = { activeNavigationDrawerTab, activeNavigationMenuTabId };
+  const activeTab = {
+    activeNavigationDrawerTab,
+    activeNavigationMenuTabId: currentNavigationMenuTabId,
+  };
 
   const [previousTab, setPreviousTab] = useState(activeTab);
   const [modeTransition, setModeTransition] = useState<{
@@ -39,7 +45,7 @@ export const NavigationDrawerModeTransitionEffect = ({
 
   if (
     activeNavigationDrawerTab !== previousTab.activeNavigationDrawerTab ||
-    activeNavigationMenuTabId !== previousTab.activeNavigationMenuTabId
+    currentNavigationMenuTabId !== previousTab.activeNavigationMenuTabId
   ) {
     setPreviousTab(activeTab);
     setModeTransition(

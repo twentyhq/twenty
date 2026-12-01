@@ -76,11 +76,8 @@ export const WorkspaceSectionListDndKit = ({
     item: NavigationMenuItem;
     index: number;
   }) => {
-    if (
-      item.type === NavigationMenuItemType.SECTION &&
-      isDefined(renderSection)
-    ) {
-      return renderSection(item);
+    if (isRenderedAsSection(item)) {
+      return renderSection?.(item);
     }
 
     return (
