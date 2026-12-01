@@ -1,39 +1,40 @@
 import { useLingui } from '@lingui/react/macro';
-import { useContext } from 'react';
-import { isDefined } from 'twenty-shared/utils';
+import { useContext, useState } from 'react';
 import { LightIconButton } from 'twenty-ui/components/input';
-import { Dropdown, useDropdownPage } from 'twenty-ui/components/navigation';
+import { Dropdown } from 'twenty-ui/components/navigation';
 import { IconDotsVertical } from 'twenty-ui/icon';
 import { useIcons } from 'twenty-ui/icon/provider';
 
 import { NAVIGATION_MENU_TAB_ICON_DEFAULT } from '@/navigation-menu-item/common/constants/NavigationMenuTabIconDefault';
 import { type NamedNavigationMenuItem } from '@/navigation-menu-item/common/types/NamedNavigationMenuItem';
 import { useGetNavigationMenuTabLabel } from '@/navigation-menu-item/display/hooks/useGetNavigationMenuTabLabel';
+import { NavigationMenuTabMenuContent } from '@/navigation-menu-item/edit/components/NavigationMenuTabMenuContent';
 import { SelectOptionIcon } from '@/ui/input/components/SelectOptionIcon';
+import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
+import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
+import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
 import { DragDropItemSortableHandleRefContext } from '@/ui/utilities/drag-and-drop/context/DragDropItemSortableHandleRefContext';
 
 type MainNavigationDrawerMoreTabsMenuItemProps = {
   tab: Pick<NamedNavigationMenuItem, 'id' | 'name' | 'icon'>;
   isSelected: boolean;
   isDragging: boolean;
+  isEditable: boolean;
   onSelect: () => void;
-  onEdit?: () => void;
-  editPageId: string;
 };
 
 export const MainNavigationDrawerMoreTabsMenuItem = ({
   tab,
   isSelected,
   isDragging,
+  isEditable,
   onSelect,
-  onEdit,
-  editPageId,
 }: MainNavigationDrawerMoreTabsMenuItemProps) => {
   const { t } = useLingui();
-  const { goToPage } = useDropdownPage();
   const { getIcon } = useIcons();
   const getNavigationMenuTabLabel = useGetNavigationMenuTabLabel();
   const sortableHandleRef = useContext(DragDropItemSortableHandleRefContext);
+  const [isTabMenuOpen, setIsTabMenuOpen] = useState(false);
   const tabLabel = getNavigationMenuTabLabel(tab);
 
   return (
@@ -45,22 +46,37 @@ export const MainNavigationDrawerMoreTabsMenuItem = ({
         />
       }
       selected={isSelected}
-      actionsVisibility="hover"
+      indicator={isEditable ? 'none' : 'check'}
+      actionsVisibility={isTabMenuOpen ? 'always' : 'hover'}
       actions={
-        isDefined(onEdit) && (
-          <LightIconButton
-            size="sm"
-            emphasis="subtle"
-            aria-label={t`Edit ${tabLabel} tab`}
-            onPointerDownCapture={(event) => event.stopPropagation()}
-            onClick={(event) => {
-              event.stopPropagation();
-              onEdit();
-              goToPage(editPageId);
-            }}
+        isEditable && (
+          <DropdownRoot
+            dropdownId={`navigation-menu-more-tab-menu-${tab.id}`}
+            type="menu"
+            onOpenChange={setIsTabMenuOpen}
           >
-            <IconDotsVertical />
-          </LightIconButton>
+            <Dropdown.Trigger
+              render={
+                <LightIconButton
+                  size="sm"
+                  emphasis="subtle"
+                  aria-label={t`${tabLabel} tab actions`}
+                  onPointerDownCapture={(event) => event.stopPropagation()}
+                  onClick={(event) => event.stopPropagation()}
+                >
+                  <IconDotsVertical />
+                </LightIconButton>
+              }
+            />
+            <DropdownContent
+              side="right"
+              align="start"
+              width={GenericDropdownContentWidth.Large}
+              aria-label={t`Tab actions`}
+            >
+              <NavigationMenuTabMenuContent tab={tab} />
+            </DropdownContent>
+          </DropdownRoot>
         )
       }
       closeOnSelect={!isDragging}
