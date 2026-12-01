@@ -20,6 +20,12 @@ describe('getAgentTriggerRecordLogEvent', () => {
     ).toBe('Object Record Updated');
   });
 
+  it('keeps an upsert with changes as an upsert', () => {
+    expect(
+      getAgentTriggerRecordLogEvent({ eventAction: 'upserted', hasDiff: true }),
+    ).toBe('Object Record Upserted');
+  });
+
   it('shows an upsert without changes as a creation', () => {
     expect(
       getAgentTriggerRecordLogEvent({

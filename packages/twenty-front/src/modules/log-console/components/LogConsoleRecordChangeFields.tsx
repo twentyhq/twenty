@@ -18,7 +18,7 @@ import { DetailFieldRow } from '@/ui/layout/details/components/DetailFieldRow';
 import { DetailFieldsCard } from '@/ui/layout/details/components/DetailFieldsCard';
 import { type EventLogRecord } from '~/generated-metadata/graphql';
 
-const StyledPreviousAndNewValues = styled.span`
+const StyledPreviousAndNewValues = styled.div`
   align-items: center;
   display: flex;
   gap: ${themeCssVariables.spacing[1]};

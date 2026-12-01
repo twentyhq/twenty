@@ -63,7 +63,10 @@ export const AiChatApplicationPromptNotice = ({
   const showDetailsLabel = t`Show details`;
 
   return (
-    <StyledNotice data-application-prompt-notice>
+    <StyledNotice
+      data-application-prompt-notice
+      data-agent-chat-message-id={message.id}
+    >
       <StyledSentence>
         <AiChatApplicationPromptSentence triggerDetails={triggerDetails} />
       </StyledSentence>
