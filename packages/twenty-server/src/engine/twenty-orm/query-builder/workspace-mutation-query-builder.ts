@@ -149,7 +149,7 @@ export class WorkspaceMutationQueryBuilder {
     return { sql, parameters };
   }
 
-  private bindColumnValue({
+  private bindColumnValueOrThrow({
     parameters,
     columnName,
     value,
@@ -179,7 +179,7 @@ export class WorkspaceMutationQueryBuilder {
     return parameterName;
   }
 
-  private bindRecordValues({
+  private bindRecordValuesOrThrow({
     records,
     parameters,
   }: {
@@ -223,7 +223,7 @@ export class WorkspaceMutationQueryBuilder {
       }
 
       return columnNames.map((columnName) =>
-        this.bindColumnValue({
+        this.bindColumnValueOrThrow({
           parameters,
           columnName,
           value: columnName === 'id' ? id : setColumns[columnName],
@@ -257,7 +257,7 @@ export class WorkspaceMutationQueryBuilder {
     }
 
     if (Array.isArray(this.updateValues)) {
-      const recordValues = this.bindRecordValues({
+      const recordValues = this.bindRecordValuesOrThrow({
         records: this.updateValues,
         parameters,
       });
@@ -281,7 +281,7 @@ export class WorkspaceMutationQueryBuilder {
       ([columnName, value]) => {
         this.assertColumnExists(columnName);
 
-        const parameterName = this.bindColumnValue({
+        const parameterName = this.bindColumnValueOrThrow({
           parameters,
           columnName,
           value,

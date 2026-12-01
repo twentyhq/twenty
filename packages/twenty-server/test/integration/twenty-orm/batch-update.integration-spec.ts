@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto';
+import { EventEmitter, once } from 'node:events';
 
+import { waitForBlockedDatabaseQueryOrThrow } from 'test/integration/ai/utils/wait-for-blocked-database-query-or-throw.util';
 import { createOneFieldMetadata } from 'test/integration/metadata/suites/field-metadata/utils/create-one-field-metadata.util';
 import {
   cleanupTestObject,
@@ -20,21 +22,23 @@ const EMAIL_FIELD_NAME =
 describe('WorkspaceRepository.updateMany', () => {
   let objectMetadataId: string;
   let objectName: string;
+  let workspaceOrmManager: WorkspaceOrmManager;
 
   const withRepository = (
     work: (repository: WorkspaceRepository) => Promise<void>,
-  ) => {
-    const manager = getAppProviderByClassName<WorkspaceOrmManager>(
-      'WorkspaceOrmManager',
-    );
-
-    return manager.executeInWorkspaceContext(
-      () => work(manager.getRepositoryWithoutPermissionChecks(objectName)),
+  ) =>
+    workspaceOrmManager.executeInWorkspaceContext(
+      () =>
+        work(
+          workspaceOrmManager.getRepositoryWithoutPermissionChecks(objectName),
+        ),
       buildSystemAuthContext(SEED_APPLE_WORKSPACE_ID),
     );
-  };
 
   beforeAll(async () => {
+    workspaceOrmManager = getAppProviderByClassName<WorkspaceOrmManager>(
+      'WorkspaceOrmManager',
+    );
     const { id, input } = await createTestObjectViaGraphql();
 
     objectMetadataId = id;
@@ -149,5 +153,58 @@ describe('WorkspaceRepository.updateMany', () => {
         (await repository.findOneByOrFail({ id: recipientId }))
           .externalReference,
       ).toBe('original');
+    }));
+
+  it('updates overlapping records in opposite input orders without a deadlock', () =>
+    withRepository(async (repository) => {
+      const [lowerId, higherId] = [randomUUID(), randomUUID()].sort();
+      const inputs = (ids: string[]) =>
+        ids.map((id, position) => ({
+          criteria: id,
+          partialEntity: { payload: { position } },
+        }));
+
+      await repository.insert([{ id: higherId }, { id: lowerId }]);
+
+      const rowLock = new EventEmitter();
+      const descendingWrite = once(rowLock, 'locked').then(() =>
+        repository.updateMany(inputs([higherId, lowerId])),
+      );
+      const ascendingWrite = workspaceOrmManager.runInWorkspaceTransaction(
+        async (scope) => {
+          const writer = scope.getRepositoryWithoutPermissionChecks(objectName);
+          const [{ pid }] = await writer
+            .createQueryBuilder()
+            .select('pg_backend_pid()', 'pid')
+            .where({ id: lowerId })
+            .forUpdate()
+            .getRawMany<{ pid: number }>();
+
+          rowLock.emit('locked');
+          await waitForBlockedDatabaseQueryOrThrow(pid);
+
+          return writer.updateMany(inputs([lowerId, higherId]));
+        },
+      );
+
+      const [ascendingResult, descendingResult] = await Promise.all([
+        ascendingWrite,
+        descendingWrite,
+      ]);
+
+      expect(ascendingResult.generatedMaps.map(({ id }) => id)).toEqual([
+        lowerId,
+        higherId,
+      ]);
+      expect(descendingResult.generatedMaps.map(({ id }) => id)).toEqual([
+        higherId,
+        lowerId,
+      ]);
+      expect(
+        (await repository.findOneByOrFail({ id: lowerId })).payload,
+      ).toEqual({ position: 1 });
+      expect(
+        (await repository.findOneByOrFail({ id: higherId })).payload,
+      ).toEqual({ position: 0 });
     }));
 });
