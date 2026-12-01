@@ -41,7 +41,6 @@ type PostCallRecordingToInboxResult =
       skippedWorkspaceMemberCount: number;
     };
 
-// Read at send time so a retry follows settings changed since the plan was made.
 const getFollowUpProposals = ({
   followUpPlan,
   workspaceMemberId,

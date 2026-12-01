@@ -29,7 +29,6 @@ const buildFollowUpQuestions = (
     isFollowUpToolEnabled(toolName),
   ).map(({ label }) => ({ label }));
 
-  // ask_question takes 2 to 4 options.
   if (options.length < 2) {
     return [];
   }

@@ -60,7 +60,7 @@ const planFollowUps = async ({
   }
 };
 
-// A planned result is saved so a retry reuses it instead of running the agent again.
+// Saved so a retry reuses it instead of running the agent again; failed plans are not.
 export const getCallRecordingFollowUpPlan = async ({
   savedFollowUpPlan,
   ...input

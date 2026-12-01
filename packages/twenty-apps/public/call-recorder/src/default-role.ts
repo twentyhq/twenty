@@ -85,7 +85,6 @@ export default defineApplicationRole({
         canDestroyAllRecords: false,
       },
       {
-        // The inbox only takes proposals the app could run itself; members approve and run each task.
         objectUniversalIdentifier:
           STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.task.universalIdentifier,
         canCreateAllRecords: true,
