@@ -656,27 +656,18 @@ export class LogicFunctionExecutorService {
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatConnectionProviderMaps',
       ]);
-    const [
-      serverVariables,
-      registrationOAuthClientSecretVariableNames,
-      workspaceVariables,
-      userVariables,
-    ] = await Promise.all([
-      this.applicationRegistrationVariableService.getServerEnvVariables({
+    const serverVariables =
+      await this.applicationRegistrationVariableService.getServerEnvVariables({
         applicationRegistrationId: flatApplication.applicationRegistrationId,
-      }),
-      // The registration is shared, so it can hold secrets of providers this workspace's version predates.
-      this.applicationRegistrationVariableService.findOAuthClientSecretVariableNames(
-        {
-          applicationRegistrationId: flatApplication.applicationRegistrationId,
-        },
-      ),
-      this.applicationVariableService.getServerEnvVariables({
+      });
+    const workspaceVariables =
+      await this.applicationVariableService.getServerEnvVariables({
         workspaceId,
         applicationId: flatApplication.id,
         flatApplicationVariableMaps,
-      }),
-      this.userApplicationVariableValueService.getServerEnvVariables({
+      });
+    const userVariables =
+      await this.userApplicationVariableValueService.getServerEnvVariables({
         workspaceId,
         applicationId: flatApplication.id,
         flatApplicationVariableMaps,
@@ -684,8 +675,7 @@ export class LogicFunctionExecutorService {
           hasTriggeringPerson && !isDefined(workspaceDeletionRequestTimestamp)
             ? userWorkspaceId
             : undefined,
-      }),
-    ]);
+      });
     const variables = removeOAuthClientSecretVariables({
       variables: {
         ...serverVariables,
@@ -694,10 +684,7 @@ export class LogicFunctionExecutorService {
       },
       flatConnectionProviderMaps,
       applicationId: flatApplication.id,
-      additionalClientSecretVariableNames: [
-        ...(withheldServerVariableNames ?? []),
-        ...registrationOAuthClientSecretVariableNames,
-      ],
+      additionalClientSecretVariableNames: withheldServerVariableNames,
     });
 
     return {
