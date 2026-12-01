@@ -145,7 +145,7 @@ const collectMessagesById = async (
   return messageById;
 };
 
-// App channel participants are never team members, so the channel association gives direction and owner
+// Without a team member sender, the channel association gives direction and owner
 export const buildMessageInteraction = ({
   message,
   participants,
@@ -180,8 +180,10 @@ export const buildMessageInteraction = ({
       : 'email',
     receivedAt,
     workspaceMemberId:
+      fromParticipant?.workspaceMemberId ??
+      outgoingAssociation?.accountOwnerId ??
       pickContactTeamMemberId(participants, { role: 'FROM' }) ??
-      (outgoingAssociation ?? associations[0])?.accountOwnerId ??
+      associations[0]?.accountOwnerId ??
       null,
     direction: isOutbound ? 'outbound' : 'inbound',
   };

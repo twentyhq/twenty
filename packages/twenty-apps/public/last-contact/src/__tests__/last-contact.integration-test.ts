@@ -184,6 +184,7 @@ type CalendarEventParticipantSnapshot = {
   handle?: string | null;
   displayName?: string | null;
   isOrganizer?: boolean | null;
+  responseStatus?: string | null;
   personId?: string | null;
   workspaceMemberId?: string | null;
 };
@@ -217,6 +218,7 @@ const CALENDAR_EVENT_PARTICIPANT_SELECTION = {
   handle: true,
   displayName: true,
   isOrganizer: true,
+  responseStatus: true,
   personId: true,
   workspaceMemberId: true,
 };
@@ -273,11 +275,68 @@ const discoverSeededRecords = async (client: CoreApiClient): Promise<void> => {
   availableMessageIds.push(...new Set(messageIds));
 };
 
-const takeSeededId = (ids: string[], what: string): string => {
+// Write access is granted by a separate sync, so wait until a no-op update of each participant goes through
+const waitForChannelRecordsWriteAccess = async (
+  client: CoreApiClient,
+): Promise<void> => {
+  await vi.waitFor(
+    async () => {
+      const { calendarEventParticipants, messageParticipants } =
+        await client.query({
+          calendarEventParticipants: {
+            __args: { first: 1 },
+            edges: { node: { id: true, displayName: true } },
+          },
+          messageParticipants: {
+            __args: { first: 1 },
+            edges: { node: { id: true, displayName: true } },
+          },
+        });
+      const calendarEventParticipant =
+        calendarEventParticipants?.edges?.[0]?.node;
+      const messageParticipant = messageParticipants?.edges?.[0]?.node;
+
+      if (
+        !isDefined(calendarEventParticipant) ||
+        !isDefined(messageParticipant)
+      ) {
+        throw new Error('No seeded participants to probe write access with');
+      }
+
+      await client.mutation({
+        updateCalendarEventParticipant: {
+          __args: {
+            id: calendarEventParticipant.id,
+            data: { displayName: calendarEventParticipant.displayName },
+          },
+          id: true,
+        },
+      });
+      await client.mutation({
+        updateMessageParticipant: {
+          __args: {
+            id: messageParticipant.id,
+            data: { displayName: messageParticipant.displayName },
+          },
+          id: true,
+        },
+      });
+    },
+    { timeout: 180_000, interval: 2_000 },
+  );
+};
+
+const takeSeededId = ({
+  ids,
+  recordName,
+}: {
+  ids: string[];
+  recordName: string;
+}): string => {
   const id = ids.shift();
 
   if (!isDefined(id)) {
-    throw new Error(`No seeded ${what} left to borrow`);
+    throw new Error(`No seeded ${recordName} left to borrow`);
   }
 
   return id;
@@ -287,7 +346,10 @@ const createCalendarEvent = async (
   client: CoreApiClient,
   { startsAt, isCanceled = false }: { startsAt: string; isCanceled?: boolean },
 ): Promise<string> => {
-  const id = takeSeededId(availableCalendarEventIds, 'calendar event');
+  const id = takeSeededId({
+    ids: availableCalendarEventIds,
+    recordName: 'calendar event',
+  });
   const { calendarEvent } = await client.query({
     calendarEvent: {
       __args: { filter: { id: { eq: id } } },
@@ -299,15 +361,19 @@ const createCalendarEvent = async (
       },
     },
   });
+  if (!isDefined(calendarEvent)) {
+    throw new Error(`Seeded calendar event ${id} not found`);
+  }
+
   const participants = (
-    calendarEvent?.calendarEventParticipants?.edges ?? []
+    calendarEvent.calendarEventParticipants?.edges ?? []
   ).map((edge: { node: CalendarEventParticipantSnapshot }) => edge.node);
 
   borrowedCalendarEvents.push({
     id,
-    startsAt: calendarEvent?.startsAt ?? null,
-    endsAt: calendarEvent?.endsAt ?? null,
-    isCanceled: calendarEvent?.isCanceled ?? null,
+    startsAt: calendarEvent.startsAt ?? null,
+    endsAt: calendarEvent.endsAt ?? null,
+    isCanceled: calendarEvent.isCanceled ?? null,
     participants,
   });
 
@@ -400,7 +466,7 @@ const createMessage = async (
   client: CoreApiClient,
   { receivedAt }: { receivedAt: string },
 ): Promise<string> => {
-  const id = takeSeededId(availableMessageIds, 'message');
+  const id = takeSeededId({ ids: availableMessageIds, recordName: 'message' });
   const { message } = await client.query({
     message: {
       __args: { filter: { id: { eq: id } } },
@@ -409,14 +475,18 @@ const createMessage = async (
       messageParticipants: { edges: { node: MESSAGE_PARTICIPANT_SELECTION } },
     },
   });
-  const participants = (message?.messageParticipants?.edges ?? []).map(
+  if (!isDefined(message)) {
+    throw new Error(`Seeded message ${id} not found`);
+  }
+
+  const participants = (message.messageParticipants?.edges ?? []).map(
     (edge: { node: MessageParticipantSnapshot }) => edge.node,
   );
 
   borrowedMessages.push({
     id,
-    receivedAt: message?.receivedAt ?? null,
-    isDraft: message?.isDraft ?? null,
+    receivedAt: message.receivedAt ?? null,
+    isDraft: message.isDraft ?? null,
     participants,
   });
 
@@ -767,8 +837,9 @@ describe('last contact handlers', () => {
         }),
       { timeout: 180_000, interval: 2_000 },
     );
+    await waitForChannelRecordsWriteAccess(setupClient);
     await discoverSeededRecords(setupClient);
-  }, 240_000);
+  }, 420_000);
 
   beforeEach(() => {
     client = new CoreApiClient();

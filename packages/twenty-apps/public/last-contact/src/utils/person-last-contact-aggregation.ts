@@ -72,7 +72,12 @@ const collectEmailInteractions = async (
           personId?: string | null;
           message?: (MessageNode & { id?: string | null }) | null;
         };
-        if (isDefined(personId) && isDefined(message?.id)) {
+        if (
+          isDefined(personId) &&
+          isDefined(message?.id) &&
+          isDefined(message.receivedAt) &&
+          !message.isDraft
+        ) {
           interactions.push({ personId, messageId: message.id, message });
         }
       }
@@ -178,10 +183,12 @@ const collectTeamMemberParticipants = async (
         if (!messageId) {
           continue;
         }
-        participantsByMessageId.set(messageId, [
-          ...(participantsByMessageId.get(messageId) ?? []),
-          participant,
-        ]);
+        const participants = participantsByMessageId.get(messageId);
+        if (participants) {
+          participants.push(participant);
+        } else {
+          participantsByMessageId.set(messageId, [participant]);
+        }
       }
 
       after = messageParticipants?.pageInfo.hasNextPage

@@ -6,6 +6,7 @@
 - Listen to `messageParticipant.created` too. App channels can create a participant already linked to a person, which never fired the `personId` update the app relied on, so those messages were missed.
 - Take a message's direction and team member from its channel when no participant is a team member, which is how app channel messages are stored.
 - Read message channel associations, which the app role can now read.
+- Require Twenty 2.63.0 or later, which adds the account owner to message channel associations.
 - Run the backfill once on an upgrade to 1.13.0, so messages already synced from LinkedIn, WhatsApp and other app channels are counted.
 
 ## 1.12.0
