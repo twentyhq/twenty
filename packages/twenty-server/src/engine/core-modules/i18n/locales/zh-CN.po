@@ -1374,6 +1374,11 @@ msgstr "带有此名称的代理已存在"
 msgid "An agent with this name already exists."
 msgstr "带有此名称的代理已存在."
 
+#. js-lingui-id: 6KvzX5
+#: src/engine/core-modules/application/utils/to-allowed-outbound-hosts-or-throw.util.ts
+msgid "An application can declare up to {MAX_ALLOWED_OUTBOUND_HOSTS} allowed outbound hosts"
+msgstr "应用程序最多可声明 {MAX_ALLOWED_OUTBOUND_HOSTS} 个允许的出站主机"
+
 #. js-lingui-id: uU52TI
 #: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
 msgid "An application can only start its own workflows."
@@ -10523,6 +10528,11 @@ msgstr "只有已计划或正在发送的营销活动可以取消。"
 msgid "Only a server administrator can manage recovery codes for this member."
 msgstr "只有服务器管理员才能管理该成员的恢复代码。"
 
+#. js-lingui-id: IaMNjk
+#: src/engine/core-modules/public-domain/public-domain.exception.ts
+msgid "Only a validated custom domain can be primary."
+msgstr "只有经过验证的自定义域名才能设为主域名。"
+
 #. js-lingui-id: VBcVkv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
 msgid "Only added columns can filter, sort or limit related records"
@@ -16228,6 +16238,11 @@ msgstr "该应用程序的此版本已在此工作区中安装。"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-type-object.util.ts
 msgid "This view type is not available on this object"
 msgstr "此对象上不提供此视图类型"
+
+#. js-lingui-id: 354vst
+#: src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service.ts
+msgid "This widget can only be added to record pages of objects it applies to."
+msgstr "此小组件只能添加到其适用对象的记录页面。"
 
 #. js-lingui-id: 2s7ieZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts

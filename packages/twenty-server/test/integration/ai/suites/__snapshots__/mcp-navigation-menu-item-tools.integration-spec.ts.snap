@@ -110,12 +110,13 @@ Note: creating a new custom object via create_object_metadata already auto-creat
         {
           "properties": {
             "builtInSectionKey": {
-              "description": "Adds a built-in section instead of a custom one: favorites (personal favorites), aiChatInbox (Inbox), aiChatFavorites (Favorite chats), aiChatChannels (Channels), aiChatRecents (Recent chats), aiAgents (Agents) or settings (Settings pages, the only section that accepts settings page items).",
+              "description": "Adds a built-in section instead of a custom one: favorites (personal favorites), aiChatInbox (Inbox), aiChatFavorites (Favorite chats), aiChatChannels (Channels), aiChatDirectMessages (Direct messages), aiChatRecents (Recent chats), aiAgents (Agents) or settings (Settings pages, the only section that accepts settings page items).",
               "enum": [
                 "favorites",
                 "aiChatInbox",
                 "aiChatFavorites",
                 "aiChatChannels",
+                "aiChatDirectMessages",
                 "aiChatRecents",
                 "aiAgents",
                 "settings",

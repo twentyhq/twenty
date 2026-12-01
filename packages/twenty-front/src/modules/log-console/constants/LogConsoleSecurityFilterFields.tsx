@@ -1,5 +1,6 @@
 import { msg, t } from '@lingui/core/macro';
 import {
+  IconKey,
   IconLogin2,
   IconServer,
   IconSpy,
@@ -46,6 +47,11 @@ export const LOG_CONSOLE_SECURITY_FILTER_FIELDS: LogConsoleFilterField[] = [
         label: t`Server administrator access updated`,
         values: ['ServerAdminAccessChanged'],
         startIcon: <IconServer />,
+      },
+      {
+        label: t`App server variable updated`,
+        values: [doNotTranslate('ApplicationRegistrationVariableUpdated')],
+        startIcon: <IconKey />,
       },
     ],
   },

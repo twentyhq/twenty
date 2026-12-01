@@ -1374,6 +1374,11 @@ msgstr "Một tác nhân có tên này đã tồn tại"
 msgid "An agent with this name already exists."
 msgstr "Một tác nhân có tên này đã tồn tại."
 
+#. js-lingui-id: 6KvzX5
+#: src/engine/core-modules/application/utils/to-allowed-outbound-hosts-or-throw.util.ts
+msgid "An application can declare up to {MAX_ALLOWED_OUTBOUND_HOSTS} allowed outbound hosts"
+msgstr "Một ứng dụng có thể khai báo tối đa {MAX_ALLOWED_OUTBOUND_HOSTS} máy chủ gửi đi được phép"
+
 #. js-lingui-id: uU52TI
 #: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
 msgid "An application can only start its own workflows."
@@ -10523,6 +10528,11 @@ msgstr "Chỉ có thể hủy chiến dịch đã lên lịch hoặc đang gửi
 msgid "Only a server administrator can manage recovery codes for this member."
 msgstr "Chỉ quản trị viên máy chủ mới có thể quản lý mã khôi phục cho thành viên này."
 
+#. js-lingui-id: IaMNjk
+#: src/engine/core-modules/public-domain/public-domain.exception.ts
+msgid "Only a validated custom domain can be primary."
+msgstr "Chỉ một miền tùy chỉnh đã được xác thực mới có thể là miền chính."
+
 #. js-lingui-id: VBcVkv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
 msgid "Only added columns can filter, sort or limit related records"
@@ -16228,6 +16238,11 @@ msgstr "Phiên bản này của ứng dụng đã được cài đặt trong kh�
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-type-object.util.ts
 msgid "This view type is not available on this object"
 msgstr "Loại chế độ xem này không khả dụng trên đối tượng này"
+
+#. js-lingui-id: 354vst
+#: src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service.ts
+msgid "This widget can only be added to record pages of objects it applies to."
+msgstr "Tiện ích này chỉ có thể được thêm vào các trang bản ghi của các đối tượng mà nó áp dụng."
 
 #. js-lingui-id: 2s7ieZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts

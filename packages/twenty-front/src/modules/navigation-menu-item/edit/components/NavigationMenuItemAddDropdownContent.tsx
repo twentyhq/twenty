@@ -35,7 +35,6 @@ const STEP_BY_PAGE: Partial<Record<string, Step>> = {
   [VIEW_OBJECT_PAGE]: 'view',
   record: 'record',
   page: 'page',
-  nativePage: 'nativePage',
   automation: 'automation',
 };
 
@@ -120,7 +119,7 @@ export const NavigationMenuItemAddDropdownContent = ({
   };
   const {
     getItems,
-    automationItemGroups,
+    automationStepItemGroups,
     automationLoading,
     standalonePagesLoading,
     standalonePagesError,
@@ -149,7 +148,6 @@ export const NavigationMenuItemAddDropdownContent = ({
     view: t`View`,
     record: t`Record`,
     page: t`Page`,
-    nativePage: t`Native page`,
     automation: t`Automations`,
   };
 
@@ -164,10 +162,6 @@ export const NavigationMenuItemAddDropdownContent = ({
         { label: t`Objects`, items: getItems('object').filter(matchesSearch) },
         { label: t`Views`, items: getItems('view').filter(matchesSearch) },
         { label: t`Pages`, items: getItems('page').filter(matchesSearch) },
-        {
-          label: t`Native pages`,
-          items: getItems('nativePage').filter(matchesSearch),
-        },
         {
           label: t`Automations`,
           items: getItems('automation').filter(matchesSearch),
@@ -188,7 +182,7 @@ export const NavigationMenuItemAddDropdownContent = ({
     }
 
     if (step === 'automation') {
-      return automationItemGroups.map((group) => ({
+      return automationStepItemGroups.map((group) => ({
         label: group.label,
         items: group.items.filter(matchesSearch),
       }));

@@ -65,7 +65,7 @@ const createNavigationMenuItemInputSchema = z.discriminatedUnion('type', [
       .enum(BUILT_IN_SECTION_KEYS)
       .optional()
       .describe(
-        'Adds a built-in section instead of a custom one: favorites (personal favorites), aiChatInbox (Inbox), aiChatFavorites (Favorite chats), aiChatChannels (Channels), aiChatRecents (Recent chats), aiAgents (Agents) or settings (Settings pages, the only section that accepts settings page items).',
+        'Adds a built-in section instead of a custom one: favorites (personal favorites), aiChatInbox (Inbox), aiChatFavorites (Favorite chats), aiChatChannels (Channels), aiChatDirectMessages (Direct messages), aiChatRecents (Recent chats), aiAgents (Agents) or settings (Settings pages, the only section that accepts settings page items).',
       ),
     name: requiredNameField
       .optional()

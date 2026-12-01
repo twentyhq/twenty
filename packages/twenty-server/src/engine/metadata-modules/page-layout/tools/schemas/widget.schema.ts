@@ -307,6 +307,7 @@ export const widgetTypeSchema = z.enum([
   WidgetType.STANDALONE_RICH_TEXT,
   WidgetType.RECORD_TABLE,
   WidgetType.FRONT_COMPONENT,
+  WidgetType.TASKS,
 ]);
 
 const aggregateChartConfigSchemaBase = z.object({
@@ -607,6 +608,10 @@ const frontComponentConfigSchema = z.object({
     .describe('UUID of an existing registered frontend component'),
 });
 
+const tasksConfigSchema = z.object({
+  configurationType: z.literal(WidgetConfigurationType.TASKS),
+});
+
 const richTextConfigSchema = z.object({
   configurationType: z.literal(WidgetConfigurationType.STANDALONE_RICH_TEXT),
   body: z
@@ -654,6 +659,7 @@ export const widgetConfigurationSchema = z
     richTextConfigSchema,
     recordTableConfigSchema,
     frontComponentConfigSchema,
+    tasksConfigSchema,
   ])
   .optional()
   .describe('Widget configuration - structure depends on widget type');
@@ -668,6 +674,7 @@ export const widgetConfigurationSchemaWithoutDefaults = z
     richTextConfigSchema,
     recordTableConfigSchema,
     frontComponentConfigSchema,
+    tasksConfigSchema,
   ])
   .optional()
   .describe('Widget configuration - structure depends on widget type');

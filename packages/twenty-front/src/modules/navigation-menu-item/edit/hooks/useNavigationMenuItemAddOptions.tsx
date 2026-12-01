@@ -11,7 +11,6 @@ import { isDefined } from 'twenty-shared/utils';
 import { TintedIconTile } from 'twenty-ui/components/data-display';
 import {
   IconBox,
-  IconCompass,
   IconFolder,
   IconLink,
   IconPerspective,
@@ -136,7 +135,48 @@ export const useNavigationMenuItemAddOptions = ({
       currentItems,
       addItem,
     });
-  const canAddAutomations = hasAutomationAccess && !isAddingToFavorites;
+
+  const nativePageKeysAlreadyAdded = new Set(
+    currentItems.map((item) => item.nativePageKey),
+  );
+  const settingsNativePageKeys: readonly NativePageKey[] =
+    SETTINGS_NATIVE_PAGE_KEYS;
+  const nativePageItems: NavigationMenuItemOption[] = NATIVE_PAGE_KEYS.filter(
+    (nativePageKey) =>
+      !settingsNativePageKeys.includes(nativePageKey) &&
+      hasNativePagePermission({
+        item: { nativePageKey },
+        permissionFlagMap,
+      }),
+  ).map((nativePageKey) => {
+    const { label, Icon } =
+      NATIVE_PAGE_NAVIGATION_MENU_ITEM_CONFIGS[nativePageKey];
+    const isAlreadyInSidebar = nativePageKeysAlreadyAdded.has(nativePageKey);
+
+    return {
+      id: nativePageKey,
+      label: t(label),
+      icon: (
+        <ColoredIcon
+          Icon={Icon}
+          color={getNavigationMenuItemColor({
+            type: NavigationMenuItemType.NATIVE_PAGE,
+          })}
+        />
+      ),
+      isDisabled: isAlreadyInSidebar,
+      isAlreadyInSidebar,
+      onClick: () =>
+        addItem({
+          type: NavigationMenuItemType.NATIVE_PAGE,
+          nativePageKey,
+        }),
+    };
+  });
+  const automationStepItemGroups = [
+    { label: '', items: nativePageItems },
+    ...(isAddingToFavorites ? [] : automationItemGroups),
+  ];
 
   const getItems = (
     targetStep: NavigationMenuItemAddStep = step,
@@ -166,21 +206,6 @@ export const useNavigationMenuItemAddOptions = ({
           onClick: () => navigateToStep('record'),
           hasSubMenu: true,
         },
-        ...(canAddAutomations
-          ? [
-              {
-                id: 'automation',
-                label: t`Automations`,
-                icon: (
-                  <TintedIconTile
-                    icon={<IconSettingsAutomation size={theme.icon.size.md} />}
-                  />
-                ),
-                onClick: () => navigateToStep('automation'),
-                hasSubMenu: true,
-              },
-            ]
-          : []),
         {
           id: 'folder',
           label: t`Folder`,
@@ -221,6 +246,21 @@ export const useNavigationMenuItemAddOptions = ({
             });
           },
         },
+        ...(hasAutomationAccess
+          ? [
+              {
+                id: 'automation',
+                label: t`Automations`,
+                icon: (
+                  <TintedIconTile
+                    icon={<IconSettingsAutomation size={theme.icon.size.md} />}
+                  />
+                ),
+                onClick: () => navigateToStep('automation'),
+                hasSubMenu: true,
+              },
+            ]
+          : []),
         {
           id: 'page',
           label: t`Page`,
@@ -232,59 +272,7 @@ export const useNavigationMenuItemAddOptions = ({
           onClick: () => navigateToStep('page'),
           hasSubMenu: true,
         },
-        {
-          id: 'nativePage',
-          label: t`Native page`,
-          icon: (
-            <TintedIconTile icon={<IconCompass size={theme.icon.size.md} />} />
-          ),
-          onClick: () => navigateToStep('nativePage'),
-          hasSubMenu: true,
-        },
       ];
-    }
-    if (targetStep === 'nativePage') {
-      const nativePageKeysAlreadyAdded = new Set(
-        currentItems.map((item) => item.nativePageKey),
-      );
-      const settingsNativePageKeys: readonly NativePageKey[] =
-        SETTINGS_NATIVE_PAGE_KEYS;
-      const isSettingsNativePageKey = (nativePageKey: NativePageKey) =>
-        settingsNativePageKeys.includes(nativePageKey);
-
-      return NATIVE_PAGE_KEYS.filter(
-        (nativePageKey) =>
-          !isSettingsNativePageKey(nativePageKey) &&
-          hasNativePagePermission({
-            item: { nativePageKey },
-            permissionFlagMap,
-          }),
-      ).map((nativePageKey) => {
-        const { label, Icon } =
-          NATIVE_PAGE_NAVIGATION_MENU_ITEM_CONFIGS[nativePageKey];
-        const isAlreadyInSidebar =
-          nativePageKeysAlreadyAdded.has(nativePageKey);
-
-        return {
-          id: nativePageKey,
-          label: t(label),
-          icon: (
-            <ColoredIcon
-              Icon={Icon}
-              color={getNavigationMenuItemColor({
-                type: NavigationMenuItemType.NATIVE_PAGE,
-              })}
-            />
-          ),
-          isDisabled: isAlreadyInSidebar,
-          isAlreadyInSidebar,
-          onClick: () =>
-            addItem({
-              type: NavigationMenuItemType.NATIVE_PAGE,
-              nativePageKey,
-            }),
-        };
-      });
     }
     if (
       targetStep === 'object' ||
@@ -419,7 +407,7 @@ export const useNavigationMenuItemAddOptions = ({
         );
     }
     if (targetStep === 'automation') {
-      return automationItemGroups.flatMap((group) => group.items);
+      return automationStepItemGroups.flatMap((group) => group.items);
     }
     if (targetStep === 'record') {
       return navigationMenuItemSearchRecords.flatMap((record) => {
@@ -464,7 +452,7 @@ export const useNavigationMenuItemAddOptions = ({
 
   return {
     getItems,
-    automationItemGroups,
+    automationStepItemGroups,
     automationLoading,
     standalonePagesLoading,
     standalonePagesError,
