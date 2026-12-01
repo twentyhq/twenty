@@ -40,6 +40,16 @@ export const resolveNavigationMenuTabDrop = ({
     return null;
   }
 
+  const isTabDroppable = [
+    NAVIGATION_MENU_TAB_DND_GROUPS.TAB_BAR,
+    NAVIGATION_MENU_TAB_DND_GROUPS.MORE_MENU,
+    NAVIGATION_MENU_TAB_MORE_BUTTON_DROPPABLE_ID,
+  ].some((droppableId) => droppableId === resolvedDrop.droppableId);
+
+  if (!isTabDroppable) {
+    return null;
+  }
+
   const targetIndex = target.data?.index;
   const isBottomUpMenuTarget =
     resolvedDrop.droppableId === NAVIGATION_MENU_TAB_DND_GROUPS.MORE_MENU &&
