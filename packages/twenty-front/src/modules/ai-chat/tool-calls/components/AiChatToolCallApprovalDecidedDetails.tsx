@@ -7,7 +7,7 @@ import {
 } from 'twenty-shared/ai';
 import { type FrontComponentToolCallStatus } from 'twenty-sdk/front-component';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
-import { AskCard } from 'twenty-ui/components/feedback';
+import { ApprovalCard } from 'twenty-ui/components/feedback';
 import { IconMail } from 'twenty-ui/icon';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
@@ -69,7 +69,7 @@ export const AiChatToolCallApprovalDecidedDetails = ({
   const isDeletedRecord = template === 'recordDelete' && status === 'approved';
 
   return (
-    <AskCard
+    <ApprovalCard
       title={getProposedToolCallLabel(proposal)}
       icon={isEmail ? <IconMail size={theme.icon.size.md} /> : undefined}
       description={
@@ -121,6 +121,6 @@ export const AiChatToolCallApprovalDecidedDetails = ({
           errorText={error}
         />
       )}
-    </AskCard>
+    </ApprovalCard>
   );
 };

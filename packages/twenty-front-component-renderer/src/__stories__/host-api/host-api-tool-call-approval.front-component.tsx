@@ -1,6 +1,6 @@
 import { defineFrontComponent } from 'twenty-sdk/define';
 import { useToolCall, useToolCallApproval } from 'twenty-sdk/front-component';
-import { AskCard } from 'twenty-ui/components/feedback';
+import { ApprovalCard } from 'twenty-ui/components/feedback';
 import { IconCalendarEvent } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
 
@@ -9,7 +9,7 @@ const HostApiToolCallApprovalFrontComponent = () => {
   const { approve, reject, canAnswer, pendingDecision } = useToolCallApproval();
 
   return (
-    <AskCard
+    <ApprovalCard
       title="Decline booking"
       icon={<IconCalendarEvent size={16} />}
       hint="The guest gets a cancellation email"
@@ -37,7 +37,7 @@ const HostApiToolCallApprovalFrontComponent = () => {
       }
     >
       Intro call with Ada, Tuesday 10:00
-    </AskCard>
+    </ApprovalCard>
   );
 };
 

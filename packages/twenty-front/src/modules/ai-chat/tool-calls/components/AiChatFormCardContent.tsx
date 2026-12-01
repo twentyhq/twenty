@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString, isObject } from '@sniptt/guards';
 import { type RequestFormField } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
-import { AskCard } from 'twenty-ui/components/feedback';
+import { ApprovalCard } from 'twenty-ui/components/feedback';
 import { IconForms } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
 import { useTheme } from 'twenty-ui/theme';
@@ -50,7 +50,7 @@ export const AiChatFormCardContent = ({
   const fieldValues = { ...defaultValues, ...values };
 
   return (
-    <AskCard
+    <ApprovalCard
       title={title ?? t`Form`}
       icon={<IconForms size={theme.icon.size.md} />}
       isTitleTruncated={false}
@@ -86,6 +86,6 @@ export const AiChatFormCardContent = ({
         onFieldChange={onFieldChange}
         onError={onError}
       />
-    </AskCard>
+    </ApprovalCard>
   );
 };

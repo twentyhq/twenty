@@ -4,24 +4,24 @@ import { describe, expect, it } from 'vitest';
 import { runComponentConformance } from '@test-utilities/conformance/runComponentConformance';
 import { Button } from '@ui/primitives/input/Button/Button';
 
-import { AskCard } from '../AskCard';
-import styles from '../AskCard.module.scss';
+import { ApprovalCard } from '../ApprovalCard';
+import styles from '../ApprovalCard.module.scss';
 
 runComponentConformance({
-  name: 'AskCard',
+  name: 'ApprovalCard',
   element: (
-    <AskCard title="Decline booking" actions={<Button>Decline</Button>}>
+    <ApprovalCard title="Decline booking" actions={<Button>Decline</Button>}>
       Intro call
-    </AskCard>
+    </ApprovalCard>
   ),
   refInstanceOf: HTMLDivElement,
   ownClassName: styles.root,
 });
 
-describe('AskCard', () => {
+describe('ApprovalCard', () => {
   it('shows the header, content, outcome and footer slots', () => {
     render(
-      <AskCard
+      <ApprovalCard
         title="Decline booking"
         titleEndElement="Ada Lovelace"
         headerEndElement="1/2"
@@ -31,7 +31,7 @@ describe('AskCard', () => {
         actions={<Button>Decline</Button>}
       >
         Intro call with Ada
-      </AskCard>,
+      </ApprovalCard>,
     );
 
     expect(screen.getByText('Decline booking')).toBeInTheDocument();
@@ -46,20 +46,20 @@ describe('AskCard', () => {
 
   it('keeps the title icon out of the accessibility tree', () => {
     render(
-      <AskCard
+      <ApprovalCard
         title="Decline booking"
         icon={<svg role="img" aria-label="Calendar" />}
         actions={<Button>Decline</Button>}
       >
         Intro call
-      </AskCard>,
+      </ApprovalCard>,
     );
 
     expect(screen.queryByRole('img', { name: 'Calendar' })).toBeNull();
   });
 
   it('renders a card with only content', () => {
-    render(<AskCard>Only content</AskCard>);
+    render(<ApprovalCard>Only content</ApprovalCard>);
 
     expect(screen.getByText('Only content')).toBeInTheDocument();
     expect(screen.queryByRole('button')).toBeNull();

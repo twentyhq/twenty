@@ -1,4 +1,4 @@
-// AskCard always passes fullWidth, so data-full-width lifts these above .card in any stylesheet order
+// ApprovalCard always passes fullWidth, so data-full-width lifts these above .card in any stylesheet order
 .root[data-full-width] {
   --card-border-radius: calc(var(--t-border-radius-md) + var(--t-spacing-1));
 

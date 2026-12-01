@@ -14539,9 +14539,9 @@
     ]
   },
   {
-    "name": "AskCard",
+    "name": "ApprovalCard",
     "entryPoint": "twenty-ui/components/feedback",
-    "slug": "components/feedback/ask-card",
+    "slug": "components/feedback/approval-card",
     "props": [
       {
         "name": "actions",

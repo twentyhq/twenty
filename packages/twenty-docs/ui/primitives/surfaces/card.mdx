@@ -102,7 +102,7 @@ A host can dock a card onto the surface below it, such as a composer, by setting
 }
 ```
 
-`Card.Root` reads them for its bottom border width and its two bottom corner radii, so every card under the host docks unless it sits inside another card: each card resets both variables on its direct children, and a nested card keeps its own border and radius. Components built on `Card.Root`, such as [AskCard](/ui/components/feedback/ask-card), dock the same way.
+`Card.Root` reads them for its bottom border width and its two bottom corner radii, so every card under the host docks unless it sits inside another card: each card resets both variables on its direct children, and a nested card keeps its own border and radius. Components built on `Card.Root`, such as [ApprovalCard](/ui/components/feedback/approval-card), dock the same way.
 
 <StoryEmbed storyId="ui-surfaces-card--docked" title="Docked card" height={260} />
 

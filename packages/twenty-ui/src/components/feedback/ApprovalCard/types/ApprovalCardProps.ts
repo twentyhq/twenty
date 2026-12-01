@@ -1,16 +1,19 @@
 import { type useRender } from '@base-ui/react/use-render';
 import { type ReactNode } from 'react';
 
-import { type AskCardContentVariant } from './AskCardContentVariant';
+import { type ApprovalCardContentVariant } from './ApprovalCardContentVariant';
 
-export type AskCardProps = Omit<useRender.ComponentProps<'div'>, 'title'> & {
+export type ApprovalCardProps = Omit<
+  useRender.ComponentProps<'div'>,
+  'title'
+> & {
   title?: ReactNode;
   icon?: ReactNode;
   titleEndElement?: ReactNode;
   headerEndElement?: ReactNode;
   description?: ReactNode;
   isTitleTruncated?: boolean;
-  contentVariant?: AskCardContentVariant;
+  contentVariant?: ApprovalCardContentVariant;
   outcome?: ReactNode;
   hint?: ReactNode;
   actions?: ReactNode;

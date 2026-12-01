@@ -1,8 +1,8 @@
 import { type ComponentProps } from 'react';
 
-import { type AskCard } from '../src/components/feedback/AskCard/AskCard';
+import { type ApprovalCard } from '../src/components/feedback/ApprovalCard/ApprovalCard';
 
-export const ASK_CARD_PROP_DESCRIPTIONS = {
+export const APPROVAL_CARD_PROP_DESCRIPTIONS = {
   title:
     'What the card asks about, truncated on one line unless isTitleTruncated is false. Leave every header slot empty for a card without a header.',
   icon: 'Optional decorative icon node shown before the title.',
@@ -27,4 +27,4 @@ export const ASK_CARD_PROP_DESCRIPTIONS = {
   style: 'Inline styles forwarded to the root.',
   ref: 'Ref to the root div, or the element supplied through render.',
   render: 'Element or callback composition for the root.',
-} satisfies Partial<Record<keyof ComponentProps<typeof AskCard>, string>>;
+} satisfies Partial<Record<keyof ComponentProps<typeof ApprovalCard>, string>>;

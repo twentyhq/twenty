@@ -1,27 +1,27 @@
 ---
-title: AskCard
-description: Card that asks a person for a decision, an answer or a form, with the answering buttons in its footer.
+title: ApprovalCard
+description: Card that asks a person to approve or skip an action, with the decision buttons in its footer.
 ---
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
-import AskCardReference from '/snippets/ui/generated/components/feedback/ask-card.mdx';
+import ApprovalCardReference from '/snippets/ui/generated/components/feedback/approval-card.mdx';
 
 ## Overview
 
-`AskCard` is the card the AI chat shows while it waits for a person: an action to approve, a question to answer or a form to fill in. It has a header with a title and an optional icon, a content area showing what the person reviews, and a footer with an optional hint and the buttons that answer. Front components that draw a tool's approval card use it so their card matches the built-in ones.
+`ApprovalCard` is the card the AI chat shows when an action waits for a person's approval. The chat also uses it to ask a question or show a form. It has a header with a title and an optional icon, a content area showing what the person reviews, and a footer with an optional hint and the buttons that answer. Front components that draw a tool's approval card use it so their card matches the built-in ones.
 
 <StoryEmbed
-  storyId="ui-feedback-askcard--display"
-  title="AskCard example"
+  storyId="ui-feedback-approvalcard--display"
+  title="ApprovalCard example"
   height={220}
 />
 
 ## Usage
 
 ```tsx
-import { AskCard } from 'twenty-ui/components/feedback';
+import { ApprovalCard } from 'twenty-ui/components/feedback';
 import { IconCalendarEvent } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
 
@@ -32,7 +32,7 @@ export const DeclineBookingCard = ({
   onKeep: () => void;
   onDecline: () => void;
 }) => (
-  <AskCard
+  <ApprovalCard
     title="Decline booking"
     icon={<IconCalendarEvent size={16} />}
     hint="The guest gets a cancellation email"
@@ -48,7 +48,7 @@ export const DeclineBookingCard = ({
     }
   >
     Intro call with Ada Lovelace, Tuesday 10:00
-  </AskCard>
+  </ApprovalCard>
 );
 ```
 
@@ -60,7 +60,7 @@ The title truncates on one line. Pass `isTitleTruncated={false}` for a title tha
 
 ```tsx
 import { useState } from 'react';
-import { AskCard } from 'twenty-ui/components/feedback';
+import { ApprovalCard } from 'twenty-ui/components/feedback';
 import { CountPager } from 'twenty-ui/components/navigation';
 import { IconHelpCircle } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
@@ -74,7 +74,7 @@ export const FollowUpQuestions = ({ onSend }: { onSend: () => void }) => {
   const [questionIndex, setQuestionIndex] = useState(0);
 
   return (
-    <AskCard
+    <ApprovalCard
       title={QUESTIONS[questionIndex]}
       icon={<IconHelpCircle size={16} />}
       isTitleTruncated={false}
@@ -96,7 +96,7 @@ export const FollowUpQuestions = ({ onSend }: { onSend: () => void }) => {
       }
     >
       Pick an answer or write your own.
-    </AskCard>
+    </ApprovalCard>
   );
 };
 ```
@@ -113,7 +113,7 @@ In a front component, answer the approval with `useToolCallApproval()` from `twe
 
 ## Docking
 
-`AskCard` is built on [Card](/ui/primitives/surfaces/card), so a host docks it onto the surface below by setting `--dock-bottom-border-width` and `--dock-bottom-radius` on an ancestor. The AI chat does this above its composer. Cards nested in an `AskCard` never dock.
+`ApprovalCard` is built on [Card](/ui/primitives/surfaces/card), so a host docks it onto the surface below by setting `--dock-bottom-border-width` and `--dock-bottom-radius` on an ancestor. The AI chat does this above its composer. Cards nested in an `ApprovalCard` never dock.
 
 ## Native integration
 
@@ -121,6 +121,6 @@ Native attributes, `className`, `style`, and `ref` target the root `div`, a `Car
 
 ## Props
 
-<AskCardReference />
+<ApprovalCardReference />
 
 <PageBanner illustration="card-page-messaging-channels" />

@@ -21,7 +21,7 @@ import { COMMAND_BLOCK_PROP_DESCRIPTIONS } from './commandBlockPropDescriptions'
 import { JSON_TREE_PROP_DESCRIPTIONS } from './jsonTreePropDescriptions';
 import { STACK_ICON_PROP_DESCRIPTIONS } from './stackIconPropDescriptions';
 import { TINTED_ICON_TILE_PROP_DESCRIPTIONS } from './tintedIconTilePropDescriptions';
-import { ASK_CARD_PROP_DESCRIPTIONS } from './askCardPropDescriptions';
+import { APPROVAL_CARD_PROP_DESCRIPTIONS } from './approvalCardPropDescriptions';
 import { CALLOUT_PROP_DESCRIPTIONS } from './calloutPropDescriptions';
 import { INLINE_BANNER_PROP_DESCRIPTIONS } from './inlineBannerPropDescriptions';
 import { TOAST_PROP_DESCRIPTIONS } from './toastPropDescriptions';
@@ -1036,12 +1036,12 @@ export const DOCUMENTED_COMPONENTS = [
     propDescriptions: STACK_ICON_PROP_DESCRIPTIONS,
   },
   {
-    name: 'AskCard',
+    name: 'ApprovalCard',
     nativeProps: 'div',
-    source: 'components/feedback/AskCard/AskCard.tsx',
+    source: 'components/feedback/ApprovalCard/ApprovalCard.tsx',
     entryPoint: 'twenty-ui/components/feedback',
-    slug: 'components/feedback/ask-card',
-    propDescriptions: ASK_CARD_PROP_DESCRIPTIONS,
+    slug: 'components/feedback/approval-card',
+    propDescriptions: APPROVAL_CARD_PROP_DESCRIPTIONS,
     propDefaults: {
       isTitleTruncated: 'true',
       contentVariant: 'boxed',

@@ -7,7 +7,7 @@ import {
   type AskQuestionsToolResult,
 } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
-import { AskCard } from 'twenty-ui/components/feedback';
+import { ApprovalCard } from 'twenty-ui/components/feedback';
 import { CountPager } from 'twenty-ui/components/navigation';
 import { IconHelpCircle } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
@@ -229,7 +229,7 @@ export const AiChatQuestionCard = ({
   );
 
   return (
-    <AskCard
+    <ApprovalCard
       title={<TextWithChatReferences text={currentQuestion.question} />}
       icon={<IconHelpCircle size={theme.icon.size.md} />}
       isTitleTruncated={false}
@@ -299,6 +299,6 @@ export const AiChatQuestionCard = ({
         onClick={handleOtherClick}
         onKeyDown={handleKeyDown}
       />
-    </AskCard>
+    </ApprovalCard>
   );
 };

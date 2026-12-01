@@ -3,10 +3,10 @@ import { clsx } from 'clsx';
 import { Card } from '@ui/primitives/surfaces/Card/Card';
 import { isRenderableSlot } from '@ui/utilities/internal/isRenderableSlot';
 
-import styles from './AskCard.module.scss';
-import { type AskCardProps } from './types/AskCardProps';
+import styles from './ApprovalCard.module.scss';
+import { type ApprovalCardProps } from './types/ApprovalCardProps';
 
-export const AskCard = ({
+export const ApprovalCard = ({
   title,
   icon,
   titleEndElement,
@@ -21,7 +21,7 @@ export const AskCard = ({
   className,
   children,
   ...props
-}: AskCardProps) => {
+}: ApprovalCardProps) => {
   const hasTitleRow =
     isRenderableSlot(title) ||
     isRenderableSlot(icon) ||

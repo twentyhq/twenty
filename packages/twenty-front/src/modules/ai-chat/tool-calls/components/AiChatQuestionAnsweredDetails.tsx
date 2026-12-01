@@ -6,7 +6,7 @@ import {
   type AskQuestionItem,
   type AskQuestionResponse,
 } from 'twenty-shared/ai';
-import { AskCard } from 'twenty-ui/components/feedback';
+import { ApprovalCard } from 'twenty-ui/components/feedback';
 import { IconCheck } from 'twenty-ui/icon';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
@@ -80,7 +80,7 @@ export const AiChatQuestionAnsweredDetails = ({
   const theme = useTheme();
 
   return (
-    <AskCard isPadded={false} contentVariant="plain">
+    <ApprovalCard isPadded={false} contentVariant="plain">
       {entries.map(({ question, answer }, entryIndex) => {
         const selectedOptionIndices = answer?.selectedOptionIndices ?? [];
         const freeText = answer?.freeText?.trim();
@@ -139,6 +139,6 @@ export const AiChatQuestionAnsweredDetails = ({
           </Fragment>
         );
       })}
-    </AskCard>
+    </ApprovalCard>
   );
 };

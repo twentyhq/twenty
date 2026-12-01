@@ -1,7 +1,7 @@
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { type CSSProperties } from 'react';
 
-import { AskCard } from '@ui/components/feedback/AskCard/AskCard';
+import { ApprovalCard } from '@ui/components/feedback/ApprovalCard/ApprovalCard';
 import { CountPager } from '@ui/components/navigation/CountPager/CountPager';
 import {
   IconCalendarEvent,
@@ -35,10 +35,10 @@ const DIVIDER_STYLE: CSSProperties = {
   height: 1,
 };
 
-const meta: Meta<typeof AskCard> = {
-  id: 'ui-feedback-askcard',
-  title: 'UI/Components/Feedback/AskCard',
-  component: AskCard,
+const meta: Meta<typeof ApprovalCard> = {
+  id: 'ui-feedback-approvalcard',
+  title: 'UI/Components/Feedback/ApprovalCard',
+  component: ApprovalCard,
   decorators: [ComponentDecorator],
   parameters: {
     a11y: A11Y_DEFER_COLOR_CONTRAST,
@@ -47,7 +47,7 @@ const meta: Meta<typeof AskCard> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof AskCard>;
+type Story = StoryObj<typeof ApprovalCard>;
 
 export const Display: Story = {
   args: {
@@ -163,7 +163,7 @@ export const Docked: Story = {
   render: (args) => (
     <div>
       <div style={DOCKED_HOST_STYLE}>
-        <AskCard {...args} />
+        <ApprovalCard {...args} />
       </div>
       <div style={COMPOSER_STYLE} />
     </div>
