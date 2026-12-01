@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 
 import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
@@ -40,6 +40,10 @@ type GetEnvVariablesArgs = ApplicationVariableTarget & {
 
 @Injectable()
 export class UserApplicationVariableValueService {
+  private readonly logger = new Logger(
+    UserApplicationVariableValueService.name,
+  );
+
   constructor(
     @InjectWorkspaceScopedRepository(UserApplicationVariableValueEntity)
     private readonly userApplicationVariableValueRepository: WorkspaceScopedRepository<UserApplicationVariableValueEntity>,
@@ -110,6 +114,10 @@ export class UserApplicationVariableValueService {
               }),
             ];
           } catch {
+            this.logger.warn(
+              `Skipped an unreadable value of application variable ${id} while collecting values to redact`,
+            );
+
             return [];
           }
         }),

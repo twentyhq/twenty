@@ -92,10 +92,7 @@ When adding AI behavior:
 `runAgent` (from `twenty-sdk/logic-function`) returns `{ threadId, runId, status, result, error, success }`; `runId` is the turn the call opens, which its messages carry as `turnId`. An app follows a conversation it holds with its agent through the chat's own API, named by the agent and the `thread` key it passes to `runAgent`:
 
 ```ts
-import {
-  listConversationMessages,
-  streamConversation,
-} from 'twenty-sdk/logic-function';
+import { listConversationMessages, streamConversation } from 'twenty-sdk/logic-function';
 
 const conversation = { agentUniversalIdentifier, threadKey: 'deal-42' };
 let maxCatchupSeq: number | undefined;
@@ -103,14 +100,12 @@ let maxCatchupSeq: number | undefined;
 // subscribe before reading the history, so nothing streamed in between is lost
 for await (const event of streamConversation({ ...conversation, signal })) {
   if (event.type === 'keepalive' && maxCatchupSeq === undefined) {
-    const { messages, streamCatchup } =
-      await listConversationMessages(conversation);
+    const { messages, streamCatchup } = await listConversationMessages(conversation);
     showMessages(messages);
     for (const chunk of streamCatchup.chunks) showChunk(chunk);
     maxCatchupSeq = streamCatchup.maxSeq;
   }
-  if (event.type === 'stream-chunk' && (event.seq ?? 0) > (maxCatchupSeq ?? 0))
-    showChunk(event.chunk);
+  if (event.type === 'stream-chunk' && (event.seq ?? 0) > (maxCatchupSeq ?? 0)) showChunk(event.chunk);
 }
 ```
 

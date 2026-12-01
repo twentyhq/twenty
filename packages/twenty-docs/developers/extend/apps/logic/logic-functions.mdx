@@ -3,7 +3,7 @@ title: Logic Functions
 description: Define server-side TypeScript functions with HTTP, cron, and database event triggers.
 ---
 
-import { PageBanner } from '/snippets/page-banner.mdx';
+import { PageBanner } from "/snippets/page-banner.mdx"
 
 ## Overview
 
@@ -61,22 +61,11 @@ Available trigger types:
 - **httpRoute**: Exposes your function on an HTTP path and method. In app code, prefix the route path with `/s/` when using `RestApiClient`; the deployed URL uses the injected `TWENTY_FUNCTIONS_URL` base (or `<server-url>/s` when it is not set).
 
 <Note>
-  To invoke a route-triggered logic function from a (headless) front component,
-  see [Calling a logic
-  function](/developers/extend/apps/layout/front-components#calling-a-logic-function).
+To invoke a route-triggered logic function from a (headless) front component, see [Calling a logic function](/developers/extend/apps/layout/front-components#calling-a-logic-function).
 </Note>
-- **cron**: Runs your function on a schedule using a CRON expression. Set
-`spreadMs` to keep every workspace from running it at the same minute. See
-[Spread a cron across workspaces](#spread-a-cron-across-workspaces). -
-**databaseEvent**: Runs when records of an object are created, updated, deleted,
-destroyed, restored or upserted. You can limit it to updates of some fields and
-to records that meet a condition. See [Database event
-payloads](#database-event-trigger-payload). - **serverRoute**: Exposes a single
-registration-scoped HTTP route. A **resolver** function (declared with
-`serverRouteTriggerSettings`) runs in the owner workspace and either returns a
-sync `Response` or the target workspace AND logic function to enqueue; on the
-enqueue path the platform acks with `202` and runs that **target** on the worker
-queue. See [Server route trigger](#server-route-trigger).
+- **cron**: Runs your function on a schedule using a CRON expression. Set `spreadMs` to keep every workspace from running it at the same minute. See [Spread a cron across workspaces](#spread-a-cron-across-workspaces).
+- **databaseEvent**: Runs when records of an object are created, updated, deleted, destroyed, restored or upserted. You can limit it to updates of some fields and to records that meet a condition. See [Database event payloads](#database-event-trigger-payload).
+- **serverRoute**: Exposes a single registration-scoped HTTP route. A **resolver** function (declared with `serverRouteTriggerSettings`) runs in the owner workspace and either returns a sync `Response` or the target workspace AND logic function to enqueue; on the enqueue path the platform acks with `202` and runs that **target** on the worker queue. See [Server route trigger](#server-route-trigger).
 
 <Note>
 You can also manually execute a function using the CLI:
@@ -210,11 +199,11 @@ Content-Security-Policy: sandbox allow-scripts allow-forms allow-popups allow-po
 
 A sandboxed page keeps scripts, forms, popups, modals and downloads, but runs with an opaque origin: `document.cookie`, `localStorage` and `sessionStorage` throw, and its requests, even to your own routes, are cross-origin. Browser libraries that need a real origin, such as Stripe.js, do not work there.
 
-| Where the route is served                                                             | Response headers | Sandbox |
-| ------------------------------------------------------------------------------------- | ---------------- | ------- |
-| `/s/` on the workspace host, and server routes                                        | Allow-list above | Yes     |
-| The workspace functions domain (`https://<workspace>.withtwenty.com` on Twenty Cloud) | All              | Yes     |
-| A validated custom domain of your application                                         | All              | No      |
+| Where the route is served | Response headers | Sandbox |
+| --- | --- | --- |
+| `/s/` on the workspace host, and server routes | Allow-list above | Yes |
+| The workspace functions domain (`https://<workspace>.withtwenty.com` on Twenty Cloud) | All | Yes |
+| A validated custom domain of your application | All | No |
 
 A custom domain belongs to one application. Register it in **Settings → Applications → your application → Custom Domain**, add the DNS records shown there and wait until it is validated. From then on, `TWENTY_FUNCTIONS_URL` points at it, so links built with `RestApiClient` or `resolveUrl` use that domain.
 
@@ -349,8 +338,8 @@ const destinationUrl = getServerRouteUrl(
 
 <Note>
   URLs carrying only the resolver's `id` or `universalIdentifier`
-  (`/webhooks/server/:identifier`) still resolve for now, and both answer with a
-  `Deprecation` header. The `universalIdentifier` form returns `409` when two
+  (`/webhooks/server/:identifier`) still resolve for now, and both answer with
+  a `Deprecation` header. The `universalIdentifier` form returns `409` when two
   registrations declare the same identifier. Move the URLs registered with your
   providers to the registration form.
 </Note>
@@ -474,28 +463,27 @@ For permanent deletes, use `.destroyed`.
 
 <Note>
   `eventTriggerSettings.watchedFieldUniversalIdentifiers` filters which update
-  events trigger the function. `event.properties.updatedFields` tells you which
-  fields actually changed on the current event.
+  events trigger the function. `event.properties.updatedFields` tells you which fields
+  actually changed on the current event.
 </Note>
 
 `eventTriggerSettings` with `on: 'recordEvent'` accepts:
 
-| Property                           | Description                                                                                                                                                                                               |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `on`                               | `'recordEvent'`: the trigger listens to record events.                                                                                                                                                    |
-| `objectUniversalIdentifier`        | Optional object to listen on. Leave it out to listen on every object.                                                                                                                                     |
-| `action`                           | `created`, `updated`, `deleted`, `destroyed`, `restored`, `upserted`, or `*` for all of them.                                                                                                             |
-| `watchedFieldUniversalIdentifiers` | Optional list of fields of the object. On updates and upserts, only changes touching one of them trigger the function. Relations to many records cannot be listed.                                        |
-| `condition`                        | Optional [rule expression](/user-guide/data-model/capabilities/validation-rules#write-a-condition) the record must meet. `previous.<field>` reads it before an update. Needs `objectUniversalIdentifier`. |
-| `batchMode`                        | Optional boolean. When `true`, the handler is called once per batch of records instead of once per record. The server decides how many records a batch holds, up to 200.                                  |
+| Property                    | Description                                                                                                                                                              |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `on`                        | `'recordEvent'`: the trigger listens to record events.                                                                                                                   |
+| `objectUniversalIdentifier` | Optional object to listen on. Leave it out to listen on every object.                                                                                                    |
+| `action`                    | `created`, `updated`, `deleted`, `destroyed`, `restored`, `upserted`, or `*` for all of them.                                                                            |
+| `watchedFieldUniversalIdentifiers` | Optional list of fields of the object. On updates and upserts, only changes touching one of them trigger the function. Relations to many records cannot be listed.      |
+| `condition`                 | Optional [rule expression](/user-guide/data-model/capabilities/validation-rules#write-a-condition) the record must meet. `previous.<field>` reads it before an update. Needs `objectUniversalIdentifier`. |
+| `batchMode`                 | Optional boolean. When `true`, the handler is called once per batch of records instead of once per record. The server decides how many records a batch holds, up to 200. |
 
 The build fails when an object or field is unknown, or when the condition reads a field the object does not have. A condition reads the record the way the API returns it, like a validation rule: `company.id` for the related company, `company.employees > 100` for one of its fields. Related fields are read when the event is dispatched, with the application's permissions, so a related record the application cannot read counts as empty. `previous.` only covers the record's own fields.
 
 <Note>
   The earlier `databaseEventTriggerSettings`, with `eventName` (such as
   `person.updated` or `*.created`) and `updatedFields` (field names), is still
-  accepted, but will be removed in a future release. Set one of the two, not
-  both.
+  accepted, but will be removed in a future release. Set one of the two, not both.
 </Note>
 
 Created event example:
@@ -1026,11 +1014,11 @@ export default defineHealthCheck({
 
 The result is a discriminated union, not a boolean:
 
-| Field         | Required                  | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| ------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `status`      | Yes                       | `OK` when there is nothing to report, otherwise `SUCCESS`, `INFO`, `WARNING`, `ERROR` or `NEUTRAL`                                                                                                                                                                                                                                                                                                                                                                              |
-| `title`       | For every status but `OK` | The banner's first line on the app's settings page                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| `description` | No                        | A second line under the title, for what to do about it                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Field         | Required                  | Description                                                                                                                                                                                                                                                                                                           |
+| ------------- | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `status`      | Yes                       | `OK` when there is nothing to report, otherwise `SUCCESS`, `INFO`, `WARNING`, `ERROR` or `NEUTRAL`                                                                                                                                                                                                                    |
+| `title`       | For every status but `OK` | The banner's first line on the app's settings page                                                                                                                                                                                                                                                                    |
+| `description` | No                        | A second line under the title, for what to do about it                                                                                                                                                                                                                                                                |
 | `action`      | No                        | `{ label, location }` for the banner's button. `location` is where the button redirects to: a path inside Twenty such as `/settings/billing`, optionally with a hash to select a tab, or a hash alone such as `#variables` to move to a tab of your own settings page. Add `/` and a section to that tab's hash, such as `#general/connections` for the app's connections, to scroll to that section and highlight it; omit the location to land on the app's configuration tab |
 
 `OK` shows no banner at all; every other status renders the title in a banner coloured after it, so pick the one that matches how much the person needs to act. The statuses are Twenty's own `ApplicationHealthStatus`, so the plain string and the enum member are interchangeable:
@@ -1078,11 +1066,11 @@ export default defineHealthCheck({
 });
 ```
 
-A member check runs when a member opens the app on their **Apps preferences** page, and only that member sees its banner. It runs as that member: the handler receives `{ userWorkspaceId }` from the authenticated session, and user-scoped variables hold their values. The parameter object and ID are required for this mode. It does not run on workspace app settings. Pass `userWorkspaceId` to `listConnections()` so it returns that member's connections only. A connection whose token refresh fails is left out of the list, so "no connection" covers "reconnect" too. A button with no `location` lands on the app's General tab of that page.
+A member check runs when a member opens the app on their **Apps preferences** page, and only that member sees its banner. It runs as that member: the handler receives `{ userWorkspaceId }` from the authenticated session, and user-scoped variables hold their values. The parameter object and ID are required for this mode. It does not run on workspace app settings. Pass `userWorkspaceId` to `listConnections()` so it returns that member's connections only. A connection whose token refresh fails is left out of the list, so "no connection" covers "reconnect" too. A button with no `location` lands on the app's Overview tab on that page.
 
 <Note>
-  Member checks require Twenty 2.55.0 or later. **Apps preferences** is not
-  enabled in every workspace yet: where it is not, a member check never runs.
+  Member checks require Twenty 2.55.0 or later. **Apps preferences** is not enabled
+  in every workspace yet: where it is not, a member check never runs.
 </Note>
 
 An app can declare only one health-check function, in either workspace or member mode. Existing declarations keep their zero-argument workspace handler. Declaring a second function fails the build.
@@ -1129,10 +1117,10 @@ The logic function's role needs write permission on the standard `timelineActivi
 
 The `twenty-client-sdk` package provides two typed GraphQL clients for interacting with the Twenty API from your logic functions and front components.
 
-| Client              | Import                       | Endpoint                                       | Generated?                                  |
-| ------------------- | ---------------------------- | ---------------------------------------------- | ------------------------------------------- |
+| Client              | Import                       | Endpoint                                       | Generated?             |
+| ------------------- | ---------------------------- | ---------------------------------------------- | ---------------------- |
 | `CoreApiClient`     | `twenty-client-sdk/core`     | `/graphql` — workspace data (records, objects) | Yes, by `generate-client`, `apply` or `dev` |
-| `MetadataApiClient` | `twenty-client-sdk/metadata` | `/metadata` — workspace config, file uploads   | No, ships pre-built                         |
+| `MetadataApiClient` | `twenty-client-sdk/metadata` | `/metadata` — workspace config, file uploads   | No, ships pre-built    |
 
 <AccordionGroup>
 <Accordion title="CoreApiClient" description="Query and mutate workspace data (records, objects)">

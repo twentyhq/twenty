@@ -25,11 +25,11 @@ export const redactSecretValues = ({
     // Longest first, so a secret containing another is redacted whole.
     .sort((left, right) => right.length - left.length);
 
-  // One pass over the text, however many values there are.
+  // A token comes first: a secret that is only its prefix would otherwise leave the rest of it.
   const pattern = new RegExp(
     [
-      ...matchedValues.map(escapeRegularExpression),
       JSON_WEB_TOKEN_PATTERN.source,
+      ...matchedValues.map(escapeRegularExpression),
     ].join('|'),
     'g',
   );

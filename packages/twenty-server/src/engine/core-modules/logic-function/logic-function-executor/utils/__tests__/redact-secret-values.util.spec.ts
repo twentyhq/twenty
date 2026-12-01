@@ -51,6 +51,18 @@ describe('redactSecretValues', () => {
     ).toBe('{"errorMessage":"bad password [REDACTED]"}');
   });
 
+  it('redacts a whole token even when a secret is only its prefix', () => {
+    const token =
+      'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhcHBsaWNhdGlvbiJ9.c2lnbmF0dXJlLXZhbHVl';
+
+    expect(
+      redactSecretValues({
+        text: `token ${token}`,
+        secretValues: ['eyJhbGciOiJIUzI1NiJ9'],
+      }),
+    ).toBe('token [REDACTED]');
+  });
+
   it('returns the text unchanged when there is no secret', () => {
     expect(
       redactSecretValues({ text: 'nothing to hide', secretValues: [] }),
