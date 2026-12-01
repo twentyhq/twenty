@@ -40,6 +40,7 @@ import { type Manifest } from 'twenty-shared/application';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { v4 as uuidv4 } from 'uuid';
 
+import { getMarketplaceApplicationRoleCloneUniversalIdentifier } from 'src/database/commands/upgrade-version-command/2-66/utils/build-marketplace-application-role-clone.util';
 import { type MoveMarketplaceApplicationRoleHoldersToClonedRolesCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-workspace-command-1796118483732-move-marketplace-application-role-holders-to-cloned-roles.command';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
@@ -156,6 +157,7 @@ describe('2-66 workspace command - move marketplace application role holders to 
 
   let applicationId: string;
   let workspaceCustomApplicationId: string;
+  let workspaceCustomApplicationUniversalIdentifier: string;
   let roleIds: { requested: string; agent: string };
   let initialRoleIds: Record<'workspaceDefault' | 'jony' | 'phil', string>;
   let apiKeyIds: string[] = [];
@@ -176,16 +178,23 @@ describe('2-66 workspace command - move marketplace application role holders to 
       dataSource: global.testDataSource,
     });
 
-  const findCloneRole = (originalLabel: string) =>
+  const findCloneRole = (originalRoleUniversalIdentifier: string) =>
     query<{
       id: string;
+      label: string;
       applicationId: string;
       canBeAssignedToUsers: boolean;
       canBeAssignedToApiKeys: boolean;
     }>(
-      `SELECT id, "applicationId", "canBeAssignedToUsers", "canBeAssignedToApiKeys"
-       FROM core."role" WHERE "workspaceId" = $1 AND label = $2`,
-      [WORKSPACE_ID, `${originalLabel} copy`],
+      `SELECT id, label, "applicationId", "canBeAssignedToUsers", "canBeAssignedToApiKeys"
+       FROM core."role" WHERE "workspaceId" = $1 AND "universalIdentifier" = $2`,
+      [
+        WORKSPACE_ID,
+        getMarketplaceApplicationRoleCloneUniversalIdentifier({
+          originalRoleUniversalIdentifier,
+          workspaceCustomApplicationUniversalIdentifier,
+        }),
+      ],
     ).then(([role]) => role);
 
   const snapshotRestrictions = async (roleId: string) => ({
@@ -214,6 +223,11 @@ describe('2-66 workspace command - move marketplace application role holders to 
       universalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
     }))!;
     workspaceCustomApplicationId = await findWorkspaceCustomApplicationId();
+    [{ universalIdentifier: workspaceCustomApplicationUniversalIdentifier }] =
+      await query<{ universalIdentifier: string }>(
+        `SELECT "universalIdentifier" FROM core."application" WHERE id = $1`,
+        [workspaceCustomApplicationId],
+      );
 
     roleIds = {
       requested: (await findRoleByUniversalIdentifier(
@@ -396,7 +410,9 @@ describe('2-66 workspace command - move marketplace application role holders to 
 
     expect(await findRoleTargetRoleIds()).toEqual(roleTargetsBefore);
     expect(await findWorkspaceDefaultRoleId()).toBe(roleIds.requested);
-    expect(await findCloneRole('Role backfill requested role')).toBeUndefined();
+    expect(
+      await findCloneRole(REQUESTED_ROLE_UNIVERSAL_IDENTIFIER),
+    ).toBeUndefined();
     expect(await findChannelRoleIds(channelId)).toEqual([roleIds.requested]);
     expect(await countRestrictions(roleIds.requested)).toEqual({
       rules: 1,
@@ -437,14 +453,22 @@ describe('2-66 workspace command - move marketplace application role holders to 
         ['rolesPermissions'],
       );
 
-      for (const [kind, userWorkspaceId] of [
-        ['requested', USER_WORKSPACE_DATA_SEED_IDS.JONY],
-        ['agent', USER_WORKSPACE_DATA_SEED_IDS.PHIL],
+      for (const [kind, originalRoleUniversalIdentifier, userWorkspaceId] of [
+        [
+          'requested',
+          REQUESTED_ROLE_UNIVERSAL_IDENTIFIER,
+          USER_WORKSPACE_DATA_SEED_IDS.JONY,
+        ],
+        [
+          'agent',
+          AGENT_ROLE_UNIVERSAL_IDENTIFIER,
+          USER_WORKSPACE_DATA_SEED_IDS.PHIL,
+        ],
       ] as const) {
-        const originalLabel = `Role backfill ${kind} role`;
-        const clone = await findCloneRole(originalLabel);
+        const clone = await findCloneRole(originalRoleUniversalIdentifier);
 
         expect(clone).toMatchObject({
+          label: `Role backfill ${kind} role copy`,
           applicationId: workspaceCustomApplicationId,
           canBeAssignedToUsers: true,
           canBeAssignedToApiKeys: true,
@@ -476,7 +500,7 @@ describe('2-66 workspace command - move marketplace application role holders to 
     });
 
     it('opens the original inbox channels to the clone too', async () => {
-      const clone = await findCloneRole('Role backfill requested role');
+      const clone = await findCloneRole(REQUESTED_ROLE_UNIVERSAL_IDENTIFIER);
 
       expect((await findChannelRoleIds(channelId)).sort()).toEqual(
         [clone.id, roleIds.requested].sort(),
@@ -495,8 +519,9 @@ describe('2-66 workspace command - move marketplace application role holders to 
     });
 
     it('repoints pending invitations to the clone, onboarding ones included, and leaves expired ones', async () => {
-      const cloneRoleId = (await findCloneRole('Role backfill requested role'))
-        .id;
+      const cloneRoleId = (
+        await findCloneRole(REQUESTED_ROLE_UNIVERSAL_IDENTIFIER)
+      ).id;
       const invitationRoleIds = await query<{ id: string; roleId: string }>(
         `SELECT id, context->>'roleId' AS "roleId" FROM core."appToken" WHERE id = ANY($1)`,
         [Object.values(invitationIds)],
@@ -514,7 +539,7 @@ describe('2-66 workspace command - move marketplace application role holders to 
     });
 
     it('moves the workspace default role to the clone, and a new member joins on it', async () => {
-      const clone = await findCloneRole('Role backfill requested role');
+      const clone = await findCloneRole(REQUESTED_ROLE_UNIVERSAL_IDENTIFIER);
 
       expect(await findWorkspaceDefaultRoleId()).toBe(clone.id);
 
@@ -571,8 +596,8 @@ describe('2-66 workspace command - move marketplace application role holders to 
           universalIdentifier: TWENTY_STANDARD_APPLICATION.universalIdentifier,
         }))!;
       const cloneRoleIds = new Set([
-        (await findCloneRole('Role backfill requested role')).id,
-        (await findCloneRole('Role backfill agent role')).id,
+        (await findCloneRole(REQUESTED_ROLE_UNIVERSAL_IDENTIFIER)).id,
+        (await findCloneRole(AGENT_ROLE_UNIVERSAL_IDENTIFIER)).id,
       ]);
 
       expect(
