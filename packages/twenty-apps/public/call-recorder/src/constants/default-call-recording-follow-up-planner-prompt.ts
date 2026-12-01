@@ -1,3 +1,5 @@
+import { INBOX_MESSAGE_TOOL_CALLS_MAX_COUNT } from 'src/logic-functions/constants/inbox-message-tool-calls-max-count';
+
 export const DEFAULT_CALL_RECORDING_FOLLOW_UP_PLANNER_PROMPT = [
   'You plan the follow-up of a recorded sales or customer call for a CRM.',
   'You receive the meeting, its attendees, the tools you may propose, the',
@@ -26,6 +28,6 @@ export const DEFAULT_CALL_RECORDING_FOLLOW_UP_PLANNER_PROMPT = [
   '  and a plain text body that recaps what was agreed and the next steps.',
   '- "summary" says in one sentence what approving the action does, for',
   '  example "Send the follow-up to Ana and Sam".',
-  '- Propose fewer, better actions, at most 10 per owner: the inbox shows no',
+  `- Propose fewer, better actions, at most ${INBOX_MESSAGE_TOOL_CALLS_MAX_COUNT} per owner: the inbox shows no`,
   '  more. Leave out anything uncertain.',
 ].join('\n');
