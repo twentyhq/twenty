@@ -1,6 +1,8 @@
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
 import { act, render, screen } from '@testing-library/react';
+
+import { type RenderAiChatAuthorHeader } from '@/ai-chat/thinking-steps/types/RenderAiChatAuthorHeader';
 import userEvent from '@testing-library/user-event';
 import { Provider as JotaiProvider } from 'jotai';
 import { type ExtendedUIMessage } from 'twenty-shared/ai';
@@ -34,10 +36,15 @@ i18n.activate(SOURCE_LOCALE);
 jest.mock('@/ai-chat/messages/components/AiChatMessagePartsRenderer', () => ({
   AiChatMessagePartsRenderer: ({
     messageParts,
+    renderAuthorHeader,
   }: {
     messageParts: ExtendedUIMessage['parts'];
+    renderAuthorHeader?: RenderAiChatAuthorHeader;
   }) => (
-    <>{messageParts.map((part) => (part.type === 'text' ? part.text : null))}</>
+    <>
+      {renderAuthorHeader?.({ isWorking: false })}
+      {messageParts.map((part) => (part.type === 'text' ? part.text : null))}
+    </>
   ),
 }));
 
@@ -504,17 +511,17 @@ describe('AiChatMessage', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Reply' }));
 
-    expect(screen.getByText('Ada')).toBeInTheDocument();
+    expect(screen.getAllByText('Ada')).toHaveLength(2);
     expect(screen.getByText('No text content')).toBeInTheDocument();
   });
 
-  it('drops the author header of an assistant turn that only ran tools', () => {
+  it('keeps the author header on an assistant turn that only ran tools', () => {
     renderMessage({
       messageId: TOOL_ONLY_ASSISTANT_MESSAGE.id,
       isAiChatInboxEnabled: true,
     });
 
-    expect(screen.queryByText('Ada')).not.toBeInTheDocument();
+    expect(screen.getByText('Ada')).toBeInTheDocument();
   });
 
   it('keeps showing an error on an assistant turn that only ran tools', () => {

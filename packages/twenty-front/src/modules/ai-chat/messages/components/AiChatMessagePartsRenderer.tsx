@@ -7,9 +7,10 @@ import {
 } from 'twenty-shared/ai';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-import { AiChatInitialLoadingIndicator } from '@/ai-chat/messages/components/AiChatInitialLoadingIndicator';
 import { AiChatMessagePartRenderer } from '@/ai-chat/messages/components/AiChatMessagePartRenderer';
+import { AiChatThinkingPlaceholder } from '@/ai-chat/messages/components/AiChatThinkingPlaceholder';
 import { type AiChatMessageRenderItem } from '@/ai-chat/messages/types/AiChatMessageRenderItem';
+import { type RenderAiChatAuthorHeader } from '@/ai-chat/thinking-steps/types/RenderAiChatAuthorHeader';
 import { groupContiguousThinkingStepParts } from '@/ai-chat/messages/utils/groupContiguousThinkingStepParts';
 import { ThinkingStepsDisplay } from '@/ai-chat/thinking-steps/components/ThinkingStepsDisplay';
 import { isHiddenReasoningPart } from '@/ai-chat/thinking-steps/utils/isHiddenReasoningPart';
@@ -34,6 +35,7 @@ export const AiChatMessagePartsRenderer = ({
   hasError,
   shouldHideThinkingSteps = false,
   workDurationMs,
+  renderAuthorHeader,
 }: {
   messageId: string;
   messageParts: ExtendedUIMessagePart[];
@@ -42,6 +44,7 @@ export const AiChatMessagePartsRenderer = ({
   hasError?: boolean;
   shouldHideThinkingSteps?: boolean;
   workDurationMs?: number | null;
+  renderAuthorHeader?: RenderAiChatAuthorHeader;
 }) => {
   const frontComponentIdByToolName = useFrontComponentIdByToolName();
   const isFrontComponentPreviewEnabled = useIsFeatureEnabled(
@@ -105,15 +108,23 @@ export const AiChatMessagePartsRenderer = ({
     const hasOnlyHiddenReasoning =
       !isLastMessageStreaming && messageParts.some(isHiddenReasoningPart);
 
-    return hasSucceededCompleteWorkspaceSetupToolPart ||
-      hasOnlyHiddenReasoning ? null : (
-      <AiChatInitialLoadingIndicator />
+    if (hasSucceededCompleteWorkspaceSetupToolPart || hasOnlyHiddenReasoning) {
+      return renderAuthorHeader?.({ isWorking: false }) ?? null;
+    }
+
+    return (
+      <AiChatThinkingPlaceholder renderAuthorHeader={renderAuthorHeader} />
     );
   }
+
+  const isAuthorHeaderInThinkingSteps =
+    renderItems[0]?.type === 'thinking-steps';
 
   return (
     <div>
       <StyledMessagePartsContainer data-replay-ignore-mutations="true">
+        {!isAuthorHeaderInThinkingSteps &&
+          renderAuthorHeader?.({ isWorking: false })}
         {renderItems.map((renderItem, index) =>
           renderItem.type === 'thinking-steps' ? (
             <ThinkingStepsDisplay
@@ -131,6 +142,11 @@ export const AiChatMessagePartsRenderer = ({
                 index === lastThinkingStepsRenderItemIndex
                   ? workDurationMs
                   : null
+              }
+              renderAuthorHeader={
+                index === 0 && isAuthorHeaderInThinkingSteps
+                  ? renderAuthorHeader
+                  : undefined
               }
             />
           ) : (
