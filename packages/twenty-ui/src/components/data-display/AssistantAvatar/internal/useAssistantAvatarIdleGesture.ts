@@ -13,7 +13,6 @@ type IdleStep = { pose: IdlePose; duration: number };
 
 const REST: IdlePose = {};
 const BLINK: IdleStep = { pose: { eyesClosed: true }, duration: 85 };
-const ENTRY_GLANCE: IdleStep = { pose: { turn: 3, pitch: 9 }, duration: 800 };
 const REACTIONS = [
   'happy',
   'happy',
@@ -27,28 +26,25 @@ const REACTIONS = [
   'love',
 ] as const;
 
+const pickGlance = (): IdleStep => ({
+  pose: {
+    turn: (Math.random() < 0.5 ? -1 : 1) * (2.5 + Math.random() * 1.5),
+    pitch: Math.round(Math.random() * 2 - 1) * 9,
+  },
+  duration: 550 + Math.random() * 300,
+});
+
 const pickIdleGesture = (face: AssistantAvatarFace): IdleStep[] => {
   const choice = Math.random();
-  if (choice < 0.46) return [BLINK];
-
-  if (choice < 0.82) {
-    return [
-      {
-        pose: {
-          turn: (Math.random() < 0.5 ? -1 : 1) * (1.5 + Math.random()),
-          pitch: Math.round(Math.random() * 2 - 1) * 9,
-        },
-        duration: 700 + Math.random() * 500,
-      },
-    ];
-  }
+  if (choice < 0.68) return [pickGlance()];
+  if (choice < 0.82) return [BLINK];
 
   const expression = REACTIONS[Math.floor(Math.random() * REACTIONS.length)];
-  if (expression === face) return [BLINK];
+  if (expression === face) return [pickGlance()];
 
   return [
     BLINK,
-    { pose: { expression }, duration: 850 + Math.random() * 650 },
+    { pose: { expression }, duration: 650 + Math.random() * 350 },
     { pose: { expression, eyesClosed: true }, duration: BLINK.duration },
   ];
 };
@@ -66,20 +62,24 @@ export const useAssistantAvatarIdleGesture = (
     if (!enabled) return;
     let timer: number;
     let steps: IdleStep[] =
-      enteringIdle && !document.hidden ? [BLINK, ENTRY_GLANCE] : [];
+      enteringIdle && !document.hidden ? [pickGlance()] : [];
+    let lastGestureWasGlance = false;
 
     const advance = () => {
       const step = steps.shift();
       setPose(step?.pose ?? REST);
       if (step) {
+        lastGestureWasGlance = step.pose.turn !== undefined;
         timer = window.setTimeout(advance, step.duration);
       } else {
         timer = window.setTimeout(
           () => {
-            steps = pickIdleGesture(face);
+            steps = lastGestureWasGlance
+              ? pickIdleGesture(face)
+              : [pickGlance()];
             advance();
           },
-          900 + Math.random() * 1200,
+          600 + Math.random() * 550,
         );
       }
     };
