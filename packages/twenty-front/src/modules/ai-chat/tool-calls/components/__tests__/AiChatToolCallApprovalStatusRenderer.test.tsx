@@ -47,7 +47,7 @@ const renderDecidedStatus = ({
   status,
   decidedByWorkspaceMemberId,
 }: {
-  status: 'approved' | 'rejected' | 'failed';
+  status: 'approved' | 'rejected' | 'failed' | 'conflict';
   decidedByWorkspaceMemberId: string;
 }) =>
   renderStatus({
@@ -90,6 +90,10 @@ describe('AiChatToolCallApprovalStatusRenderer', () => {
     {
       status: 'failed' as const,
       message: 'Failed, approved by Julia Martin',
+    },
+    {
+      status: 'conflict' as const,
+      message: 'Not run: the record changed after Julia Martin approved',
     },
   ])('names the teammate who decided a $status call', ({ status, message }) => {
     setTeammateJulia();
