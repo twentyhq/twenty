@@ -29,21 +29,15 @@ type WorkspaceSectionListDndKitProps =
 const StyledList = styled.div`
   display: flex;
   flex-direction: column;
-  gap: ${themeCssVariables.betweenSiblingsGap};
-  padding-top: ${themeCssVariables.betweenSiblingsGap};
 `;
 
-const StyledListItemRow = styled.div`
+const StyledListItemRow = styled.div<{ isSeparatedFromPreviousRow: boolean }>`
   display: flex;
   flex-direction: column;
-  gap: 0;
-
-  & + &[data-section],
-  &[data-section] + & {
-    margin-top: calc(
-      ${themeCssVariables.spacing[3]} - ${themeCssVariables.betweenSiblingsGap}
-    );
-  }
+  padding-top: ${({ isSeparatedFromPreviousRow }) =>
+    isSeparatedFromPreviousRow
+      ? themeCssVariables.spacing[3]
+      : themeCssVariables.betweenSiblingsGap};
 `;
 
 export const WorkspaceSectionListDndKit = ({
@@ -72,6 +66,9 @@ export const WorkspaceSectionListDndKit = ({
     parentId: containerId,
     navigationMenuItemSection: 'workspace',
   });
+  const isRenderedAsSection = (item: NavigationMenuItem) =>
+    item.type === NavigationMenuItemType.SECTION && isDefined(renderSection);
+
   const renderListEntry = ({
     item,
     index,
@@ -105,11 +102,10 @@ export const WorkspaceSectionListDndKit = ({
       {filteredItems.map((item, index) => (
         <StyledListItemRow
           key={item.id}
-          data-section={
-            item.type === NavigationMenuItemType.SECTION &&
-            isDefined(renderSection)
-              ? ''
-              : undefined
+          isSeparatedFromPreviousRow={
+            index > 0 &&
+            (isRenderedAsSection(item) ||
+              isRenderedAsSection(filteredItems[index - 1]))
           }
         >
           <NavigationMenuItemOrphanDropTarget
@@ -130,34 +126,36 @@ export const WorkspaceSectionListDndKit = ({
           </NavigationMenuItemSortableItem>
         </StyledListItemRow>
       ))}
-      <NavigationMenuItemDroppableSlot
-        droppableId={listDroppableId}
-        index={orphanAppendDndIndex}
-        disabled={workspaceDropDisabled}
-        collisionPriority={FOLDER_HEADER_SLOT_COLLISION_PRIORITY}
-      >
-        <NavigationMenuItemOrphanDropTarget
-          index={orphanAppendDndIndex}
-          compact
-          highlightPosition="top"
+      <StyledListItemRow isSeparatedFromPreviousRow={false}>
+        <NavigationMenuItemDroppableSlot
           droppableId={listDroppableId}
-          parentId={containerId ?? null}
-        />
-        {isAddMenuItemButtonVisible && (
-          <WorkspaceSectionAddMenuItemButton
-            container={
-              isDefined(containerId)
-                ? {
-                    id: containerId,
-                    itemCount: workspaceNavigationMenuItems.filter(
-                      (item) => item.parentId === containerId,
-                    ).length,
-                  }
-                : undefined
-            }
+          index={orphanAppendDndIndex}
+          disabled={workspaceDropDisabled}
+          collisionPriority={FOLDER_HEADER_SLOT_COLLISION_PRIORITY}
+        >
+          <NavigationMenuItemOrphanDropTarget
+            index={orphanAppendDndIndex}
+            compact
+            highlightPosition="top"
+            droppableId={listDroppableId}
+            parentId={containerId ?? null}
           />
-        )}
-      </NavigationMenuItemDroppableSlot>
+          {isAddMenuItemButtonVisible && (
+            <WorkspaceSectionAddMenuItemButton
+              container={
+                isDefined(containerId)
+                  ? {
+                      id: containerId,
+                      itemCount: workspaceNavigationMenuItems.filter(
+                        (item) => item.parentId === containerId,
+                      ).length,
+                    }
+                  : undefined
+              }
+            />
+          )}
+        </NavigationMenuItemDroppableSlot>
+      </StyledListItemRow>
     </StyledList>
   );
 };
