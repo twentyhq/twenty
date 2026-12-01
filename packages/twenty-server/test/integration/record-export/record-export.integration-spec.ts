@@ -704,7 +704,15 @@ describe('record export lifecycle (integration)', () => {
   describe('from a findMany query', () => {
     const token = v4();
     const people = [
-      { id: v4(), jobTitle: `${token} Buyer`, companyId: companies[0].id },
+      {
+        id: v4(),
+        jobTitle: `${token} Buyer`,
+        companyId: companies[0].id,
+        linkedinLink: {
+          primaryLinkUrl: 'https://linkedin.com/in/buyer',
+          secondaryLinks: [{ url: 'https://buyer.dev', label: 'Blog' }],
+        },
+      },
       { id: v4(), jobTitle: `${token} CEO`, companyId: companies[1].id },
       { id: v4(), jobTitle: `${token} Advisor`, companyId: null },
       { id: v4(), jobTitle: `Elsewhere ${v4()}`, companyId: companies[2].id },
@@ -774,23 +782,17 @@ describe('record export lifecycle (integration)', () => {
       });
     };
 
-    it('keeps only the keys a query selects inside files and composite sub-fields', async () => {
-      const { columns } = await buildContext({
+    it('exports what findMany returns for a nested selection', async () => {
+      const recordExport = await exportToCompletion({
         query:
-          'query { people { edges { node { avatarFile { fileId label } linkedinLink { secondaryLinks { label } } } } } }',
+          'query ($filter: PersonFilterInput) { people(filter: $filter) { edges { node { linkedinLink { secondaryLinks { label } } } } } }',
+        variables: { filter: { id: { eq: people[0].id } } },
       });
+      const response = await download(recordExport).expect(200);
 
-      expect(columns.slice(1)).toEqual([
-        expect.objectContaining({
-          fieldName: 'avatarFile',
-          selectedKeys: ['fileId', 'label'],
-        }),
-        expect.objectContaining({
-          fieldName: 'linkedinLink',
-          subFieldName: 'secondaryLinks',
-          selectedKeys: ['label'],
-        }),
-      ]);
+      expect(response.text.replace(/^\uFEFF/, '')).toBe(
+        `Id,Linkedin / Secondary Links\n${people[0].id},"[{""label"":""Blog""}]"\n`,
+      );
     });
 
     it.each([

@@ -3,6 +3,7 @@ import { Logger } from '@nestjs/common';
 import { msg } from '@lingui/core/macro';
 import { Readable } from 'stream';
 import { type APP_LOCALES, SOURCE_LOCALE } from 'twenty-shared/translations';
+import { type ObjectRecord } from 'twenty-shared/types';
 import {
   formatRecordExportHeader,
   formatRecordExportRow,
@@ -30,7 +31,9 @@ import {
   type RecordExport,
   type RecordExportProgress,
 } from 'src/engine/core-modules/record-export/types/record-export.type';
-import { addRelationAggregatesToRecord } from 'src/engine/core-modules/record-export/utils/add-relation-aggregates-to-record.util';
+import { type CommonRelationsAggregatedValues } from 'src/engine/api/common/types/common-aggregated-values.type';
+import { toRecordExportRow } from 'src/engine/core-modules/record-export/utils/to-record-export-row.util';
+import { graphQLFormatResultFromSelectedFields } from 'src/engine/api/graphql/direct-execution/utils/graphql-format-result-from-selected-fields.util';
 import { getRecordExportLocale } from 'src/engine/core-modules/record-export/utils/get-record-export-locale.util';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
@@ -126,6 +129,37 @@ export class GenerateRecordExportJob {
       }).catch(() => {});
       throw error;
     }
+  }
+
+  private toRows({
+    context,
+    records,
+    relationAggregatedValues,
+  }: {
+    context: RecordExportQueryContext;
+    records: ObjectRecord[];
+    relationAggregatedValues?: CommonRelationsAggregatedValues;
+  }): Record<string, unknown>[] {
+    const { rowFormat, queryRunnerContext } = context;
+
+    if (!isDefined(rowFormat)) {
+      return records;
+    }
+
+    const nodes = graphQLFormatResultFromSelectedFields({
+      result: { kind: 'records', records, relationAggregatedValues },
+      fieldSelections: rowFormat.fieldSelections,
+      flatObjectMetadata: queryRunnerContext.flatObjectMetadata,
+      flatObjectMetadataMaps: queryRunnerContext.flatObjectMetadataMaps,
+      flatFieldMetadataMaps: queryRunnerContext.flatFieldMetadataMaps,
+    }) as Record<string, unknown>[];
+
+    return nodes.map((node) =>
+      toRecordExportRow({
+        node,
+        connectionResponseKeys: rowFormat.connectionResponseKeys,
+      }),
+    );
   }
 
   private createAbortSignal(
@@ -242,13 +276,14 @@ export class GenerateRecordExportJob {
         recordExport,
         signal,
       );
-      for (const record of results.records) {
+      for (const record of this.toRows({
+        context,
+        records: results.records,
+        relationAggregatedValues,
+      })) {
         const row = formatRecordExportRow({
           columns: context.columns,
-          record: addRelationAggregatesToRecord({
-            record,
-            relationAggregatedValues,
-          }),
+          record,
         });
         progress.size += Buffer.byteLength(row);
         if (progress.size > RECORD_EXPORT_MAX_FILE_BYTES) {

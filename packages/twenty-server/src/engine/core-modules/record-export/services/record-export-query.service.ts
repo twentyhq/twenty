@@ -21,6 +21,8 @@ import {
   type RecordExportQueryParameters,
 } from 'src/engine/core-modules/record-export/types/record-export-parameters.type';
 import { type RecordExportQueryContext } from 'src/engine/core-modules/record-export/types/record-export-query-context.type';
+import { computeSelectionKey } from 'src/engine/api/graphql/workspace-resolver-builder/utils/compute-selection-key.util';
+import { buildRecordExportRowFormat } from 'src/engine/core-modules/record-export/utils/build-record-export-row-format.util';
 import { findRecordExportApplicationIds } from 'src/engine/core-modules/record-export/utils/find-record-export-application-ids.util';
 import { buildRecordExportSelectedFieldFinder } from 'src/engine/core-modules/record-export/utils/build-record-export-selected-field-finder.util';
 import { expandMorphRelationExportFields } from 'src/engine/core-modules/record-export/utils/expand-morph-relation-export-fields.util';
@@ -154,10 +156,12 @@ export class RecordExportQueryService {
     });
 
     // A list cell ends with the count of the related records the server left out
-    const listedRelationRecordKeys = new Set(
-      columns.flatMap(({ relatedRecordList }) =>
-        isDefined(relatedRecordList) ? [relatedRecordList.recordKey] : [],
-      ),
+    const listedRelationSelectionKeys = new Set(
+      nodeSelections
+        .filter(({ selections }) =>
+          selections.some(({ fieldName }) => fieldName === 'edges'),
+        )
+        .map(computeSelectionKey),
     );
 
     return {
@@ -171,7 +175,7 @@ export class RecordExportQueryService {
           Object.entries(selectedFields.relations).map(
             ([relationRecordKey, relation]) => [
               relationRecordKey,
-              listedRelationRecordKeys.has(relationRecordKey)
+              listedRelationSelectionKeys.has(relationRecordKey)
                 ? {
                     ...relation,
                     selectedFields: {
@@ -189,6 +193,11 @@ export class RecordExportQueryService {
           ),
         ),
       },
+      rowFormat: buildRecordExportRowFormat({
+        nodeSelections,
+        flatObjectMetadata,
+        flatFieldMetadataMaps,
+      }),
       filter,
       orderBy,
       queryRunnerContext: {
