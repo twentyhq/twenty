@@ -32,6 +32,29 @@ describe('computeAutomatedTriggerFromWorkflowVersion', () => {
     });
   });
 
+  it('should register an app event trigger by its event', () => {
+    const workflowVersion = buildWorkflowVersion({
+      type: WorkflowTriggerType.APP_EVENT,
+      name: 'Message added',
+      settings: {
+        eventUniversalIdentifier: '3c1d2a4b-5e6f-4a7b-8c9d-0e1f2a3b4c5d',
+        outputSchema: {},
+      },
+    });
+
+    expect(
+      computeAutomatedTriggerFromWorkflowVersion({ workflowVersion }),
+    ).toEqual({
+      workflowId: 'core-workflow-1',
+      applicationId: 'application-1',
+      coreWorkflowVersionId: 'core-version-1',
+      type: AutomatedTriggerType.APP_EVENT,
+      settings: {
+        eventUniversalIdentifier: '3c1d2a4b-5e6f-4a7b-8c9d-0e1f2a3b4c5d',
+      },
+    });
+  });
+
   it('should return null for manual triggers', () => {
     const workflowVersion = buildWorkflowVersion({
       type: WorkflowTriggerType.MANUAL,

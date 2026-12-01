@@ -384,6 +384,12 @@ msgstr ""
 msgid "{0, plural, one {Send invite} other {Send # invites}}"
 msgstr "{0, plural, other {Gửi # lời mời}}"
 
+#. js-lingui-id: ZibzHZ
+#. placeholder {0}: records.length
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
+msgid "{0, plural, one {Started when # record changed} other {Started when # records changed}}"
+msgstr "{0, plural, other {Đã bắt đầu khi # bản ghi thay đổi}}"
+
 #. js-lingui-id: xpxT5R
 #. placeholder {0}: tools.length
 #: src/modules/settings/mcp-servers/hooks/useSyncMcpServerTools.ts
@@ -768,7 +774,7 @@ msgstr "{connectedMemberCount, plural, =0 {Không có thành viên nào được
 #. js-lingui-id: +/1b4D
 #: src/modules/settings/applications/utils/getProviderConnectionCheckBanner.ts
 msgid "{connectionName}: {title}"
-msgstr ""
+msgstr "{connectionName}: {title}"
 
 #. js-lingui-id: 3gdGx+
 #: src/modules/settings/applications/hooks/useConnectApplicationWithApiKey.ts
@@ -901,7 +907,7 @@ msgstr "{failedCount, plural, one {# không gian làm việc bị lỗi} other {
 #. js-lingui-id: iNBFMi
 #: src/modules/settings/applications/utils/getProviderConnectionCheckBanner.ts
 msgid "{failingConnectionCount, plural, one {{failingConnectionCount} {providerDisplayName} connection needs action} other {{failingConnectionCount} {providerDisplayName} connections need action}}"
-msgstr ""
+msgstr "{failingConnectionCount, plural, other {{failingConnectionCount} kết nối {providerDisplayName} cần được xử lý}}"
 
 #. js-lingui-id: bPZh8X
 #: src/modules/activities/timeline-activities/rows/main-object/components/EventRowMainObjectUpdated.tsx
@@ -3664,6 +3670,7 @@ msgstr "Chỉ cần email của họ."
 
 #. js-lingui-id: J3EsIX
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuSectionMenuContent.tsx
+#: src/modules/navigation-menu-item/edit/components/NavigationMenuSectionVisibleItemLimitEditor.tsx
 msgid "All items"
 msgstr "Tất cả mục"
 
@@ -4047,6 +4054,11 @@ msgstr "Đã xảy ra lỗi khi tải lên ảnh."
 msgid "An error occurred."
 msgstr "Đã xảy ra lỗi."
 
+#. js-lingui-id: fK2RVN
+#: src/modules/object-core/agents/hooks/useGetCoreAgentTriggerDescription.ts
+msgid "An event emitted by this agent's app"
+msgstr ""
+
 #. js-lingui-id: CKXJCD
 #: src/modules/object-record/record-index/export/utils/getRecordExportFields.ts
 msgid "An export field is no longer available."
@@ -4294,6 +4306,11 @@ msgstr "Không thể tải cấu hình ứng dụng. Kiểm tra kết nối củ
 msgid "App deleted successfully"
 msgstr "Đã xóa thành công ứng dụng"
 
+#. js-lingui-id: 1mPfpo
+#: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
+msgid "App event"
+msgstr ""
+
 #. js-lingui-id: Oh+wHS
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -4313,13 +4330,13 @@ msgstr "Không gian làm việc của chủ sở hữu ứng dụng"
 #. js-lingui-id: i7gfzq
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "App registration ID"
-msgstr ""
+msgstr "ID đăng ký ứng dụng"
 
 #. js-lingui-id: jtdMQ0
 #: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
 #: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
 msgid "App server variable updated"
-msgstr ""
+msgstr "Đã cập nhật biến máy chủ ứng dụng"
 
 #. js-lingui-id: hIGwzP
 #: src/pages/settings/applications/tabs/SettingsApplicationFunctionDomainSection.tsx
@@ -4499,6 +4516,7 @@ msgstr "ứng dụng"
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
 #: src/modules/settings/domains/components/SettingPublicDomain.tsx
 #: src/modules/settings/hooks/useSettingsNavigationItems.tsx
+#: src/modules/side-panel/pages/workflow/trigger-type/components/SidePanelWorkflowSelectTriggerTypeContent.tsx
 #: src/pages/settings/accounts/SettingsAccounts.tsx
 #: src/pages/settings/applications/SettingsApplicationDetails.tsx
 #: src/pages/settings/applications/SettingsAvailableApplicationDetails.tsx
@@ -9801,6 +9819,11 @@ msgstr "Bảng điều khiển"
 msgid "Dashboard duplicated successfully"
 msgstr "Nhân bản thành công bảng điều khiển"
 
+#. js-lingui-id: OFfvOb
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Dashboard filters"
+msgstr ""
+
 #. js-lingui-id: xLSe09
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Dashboard widget"
@@ -10734,6 +10757,11 @@ msgstr "Giảm dần"
 msgid "Describe a {objectLabel} and what changed on it"
 msgstr "Mô tả một {objectLabel} và những gì đã thay đổi trên đó"
 
+#. js-lingui-id: KiVyCa
+#: src/modules/object-core/agents/utils/getCoreAgentTestHint.ts
+msgid "Describe the event and its properties"
+msgstr ""
+
 #. js-lingui-id: 3QTkmB
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentGenerateStepPromptTab.tsx
 msgid "Describe the role of the AI and how it should do the task..."
@@ -11265,7 +11293,7 @@ msgstr "Hoàn tất {doneTime}"
 #. js-lingui-id: yIorQG
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow.tsx
 msgid "Done editing {fieldLabel}"
-msgstr ""
+msgstr "Đã hoàn tất chỉnh sửa {fieldLabel}"
 
 #. js-lingui-id: Wm78zZ
 #: src/modules/settings/experience/components/NumberFormatSelect.tsx
@@ -11611,7 +11639,7 @@ msgstr "Chỉnh sửa"
 #. js-lingui-id: BD+87y
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow.tsx
 msgid "Edit {fieldLabel}"
-msgstr ""
+msgstr "Chỉnh sửa {fieldLabel}"
 
 #. js-lingui-id: Fw7UIN
 #: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
@@ -11819,6 +11847,11 @@ msgstr "Chỉnh sửa công cụ"
 #: src/modules/settings/translations/components/SettingsTranslationsCard.tsx
 msgid "Edit translations"
 msgstr "Chỉnh sửa bản dịch"
+
+#. js-lingui-id: kpOb8q
+#: src/modules/side-panel/pages/ai-chat-prompt-details/components/SidePanelAiChatPromptDetailsEditTriggerFooter.tsx
+msgid "Edit trigger"
+msgstr "Chỉnh sửa Trình kích hoạt"
 
 #. js-lingui-id: 8TA4hU
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
@@ -12139,7 +12172,7 @@ msgstr "Nhân viên"
 #: src/modules/activities/timeline-activities/rows/main-object/components/EventRelationFieldDiffValues.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatRecordApprovalReview.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow.tsx
-#: src/modules/log-console/components/LogConsoleRecordChangeDetail.tsx
+#: src/modules/log-console/components/LogConsoleRecordChangeFieldValue.tsx
 #: src/modules/object-record/record-board/record-board-column/utils/getAggregateOperationShortLabel.ts
 #: src/modules/object-record/record-inline-cell/components/RecordInlineCellDisplayMode.tsx
 #: src/modules/validation-rules/components/SettingsValidationRulePreview.tsx
@@ -12979,6 +13012,8 @@ msgstr "sự kiện"
 #: src/modules/log-console/utils/__tests__/getLogConsoleFieldFilters.test.ts
 #: src/modules/settings/event-logs/utils/getColumnsForEventLogTable.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/wait-for-event-action/components/WorkflowEditActionWaitForEvent.tsx
+#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerAppEventForm.tsx
+#: src/modules/workflow/workflow-variables/constants/WorkflowPersistedOutputSchemaLabels.ts
 #: src/pages/settings/applications/tabs/SettingsApplicationTimelineActivityTypeSettingsTab.tsx
 msgid "Event"
 msgstr "Sự kiện"
@@ -14905,6 +14940,7 @@ msgstr "Định dạng"
 #: src/modules/ai-chat/threads/hooks/useAiChatThreadDisplayLabel.ts
 #: src/modules/ai-chat/utils/getAiChatSenderLabel.ts
 #: src/modules/inbox/components/InboxDirectMessageTitle.tsx
+#: src/modules/inbox/components/InboxThreadSenderChip.tsx
 #: src/modules/inbox/components/NavigationDrawerInboxDirectMessageItem.tsx
 msgid "Former member"
 msgstr "Thành viên cũ"
@@ -15211,8 +15247,6 @@ msgstr "Gemini CLI"
 #: src/modules/settings/domains/components/SettingsCustomDomain.tsx
 #: src/modules/settings/domains/components/SettingsSubdomain.tsx
 #: src/modules/settings/hooks/useSettingsNavigationItems.tsx
-#: src/pages/settings/accounts/SettingsApplicationPreferencesDetail.tsx
-#: src/pages/settings/accounts/SettingsBuiltInAccountApp.tsx
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDetail.tsx
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationGeneralInfo.tsx
 #: src/pages/settings/applications/SettingsApplicationRegistrationDetails.tsx
@@ -16241,6 +16275,7 @@ msgstr "Biểu tượng"
 #. js-lingui-id: S0kLOH
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
 #: src/modules/workflow/components/WorkflowEditUpdateEventFieldsMultiSelect.tsx
+#: src/modules/workflow/workflow-variables/constants/WorkflowPersistedOutputSchemaLabels.ts
 #: src/pages/settings/admin-panel/SettingsAdminUserDetail.tsx
 msgid "ID"
 msgstr "ID"
@@ -16921,6 +16956,7 @@ msgstr "Hướng dẫn cho AI"
 
 #. js-lingui-id: NxHkkp
 #: src/modules/object-core/agents/components/CoreAgentSettingsContent.tsx
+#: src/modules/side-panel/pages/ai-chat-prompt-details/components/SidePanelAiChatPromptDetailsPageContent.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentGenerateStepPromptTab.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowEditActionFormBuilder.tsx
 #: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
@@ -17358,7 +17394,7 @@ msgstr "URI của nhà phát hành"
 #. js-lingui-id: fOKO4b
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
 msgid "It moves to Deleted, where you can restore it"
-msgstr ""
+msgstr "Nó sẽ được chuyển vào Đã xóa, nơi bạn có thể khôi phục nó"
 
 #. js-lingui-id: Lj7sBL
 #: src/modules/localization/hooks/useLocaleOptions.ts
@@ -17536,7 +17572,7 @@ msgstr "Tiếp tục thực thi các nút tiếp theo ngay cả khi nút này th
 #. js-lingui-id: RQElWR
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
 msgid "Keep it"
-msgstr ""
+msgstr "Giữ lại"
 
 #. js-lingui-id: AHYRpC
 #: src/modules/settings/unsubscribers/utils/getUnsubscribePageTrackingCopy.ts
@@ -18152,6 +18188,11 @@ msgstr "Cho phép {host} sử dụng micrô của bạn"
 #: src/modules/marketplace/utils/buildApplicationIframeMediaPermissionSummary.ts
 msgid "Let {host} use your microphone and camera"
 msgstr "Cho phép {host} sử dụng micrô và camera của bạn"
+
+#. js-lingui-id: fq9KTG
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it."
+msgstr ""
 
 #. js-lingui-id: aTNzjg
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
@@ -20291,16 +20332,9 @@ msgid "name@{emailDomain}"
 msgstr "name@{emailDomain}"
 
 #. js-lingui-id: gwp5kP
-#: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemTypeTooltip.tsx
-#: src/modules/navigation-menu-item/edit/hooks/useNavigationMenuItemAddOptions.tsx
 msgid "Native page"
 msgstr "Trang gốc"
-
-#. js-lingui-id: u7/nYk
-#: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
-msgid "Native pages"
-msgstr "Các trang gốc"
 
 #. js-lingui-id: JxC/pi
 #: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerManual.tsx
@@ -22241,6 +22275,11 @@ msgstr "Số ngày lưu giữ nhật ký ({minEventLogRetentionInDays}-{maxEvent
 msgid "Number of decimals"
 msgstr "Số lượng chữ số thập phân"
 
+#. js-lingui-id: TpxSkr
+#: src/modules/navigation-menu-item/edit/components/NavigationMenuSectionVisibleItemLimitEditor.tsx
+msgid "Number of items to show"
+msgstr "Số lượng mục hiển thị"
+
 #. js-lingui-id: Dh3U6L
 #: src/modules/activities/calendar/components/CalendarEventComposerRecurrenceFields.tsx
 msgid "Number of occurrences"
@@ -22398,6 +22437,11 @@ msgstr "Cài đặt quyền đối tượng và trường"
 #: src/modules/settings/applications/constants/ApplicationContentSections.ts
 msgid "Objects, fields and indexes that shape your records."
 msgstr "Đối tượng, trường và chỉ mục định hình hồ sơ của bạn."
+
+#. js-lingui-id: tSPnfm
+#: src/modules/workflow/workflow-variables/constants/WorkflowPersistedOutputSchemaLabels.ts
+msgid "Occurred at"
+msgstr ""
 
 #. js-lingui-id: BwJKBw
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
@@ -23084,7 +23128,7 @@ msgstr "Hoặc"
 #. js-lingui-id: LB8WVl
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionOtherOption.tsx
 msgid "Or write your own response"
-msgstr ""
+msgstr "Hoặc viết câu trả lời của riêng bạn"
 
 #. js-lingui-id: 4OE5Sf
 #: src/modules/advanced-text-editor/constants/RichTextColorDisplayNames.ts
@@ -23327,6 +23371,8 @@ msgstr "Ghi đè"
 #: src/modules/object-core/agents/components/CoreAgentFormContent.tsx
 #: src/modules/object-core/workflows/components/CoreWorkflowShowPageTabList.tsx
 #: src/modules/settings/ai/utils/getSettingsAiTabs.ts
+#: src/pages/settings/accounts/SettingsApplicationPreferencesDetail.tsx
+#: src/pages/settings/accounts/SettingsBuiltInAccountApp.tsx
 #: src/pages/settings/applications/SettingsApplicationDetails.tsx
 #: src/pages/settings/data-model/SettingsObjectOverview.tsx
 #: src/pages/settings/layout/SettingsLayout.tsx
@@ -24347,12 +24393,12 @@ msgstr "Giá cả"
 #. js-lingui-id: T/R+Qz
 #: src/modules/settings/domains/components/SettingsPublicDomainsListCard.tsx
 msgid "Primary"
-msgstr ""
+msgstr "Chính"
 
 #. js-lingui-id: EaABPC
 #: src/modules/settings/domains/components/SettingPublicDomainRowDropdownMenu.tsx
 msgid "Primary domain updated"
-msgstr ""
+msgstr "Tên miền chính đã được cập nhật"
 
 #. js-lingui-id: 0Ni6nR
 #: src/modules/object-record/record-field/ui/form-types/components/FormEmailsFieldInput.tsx
@@ -24501,6 +24547,8 @@ msgid "Profile Picture"
 msgstr ""
 
 #. js-lingui-id: W9uQXX
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptNotice.tsx
+#: src/modules/side-panel/pages/ai-chat-prompt-details/components/SidePanelAiChatPromptDetailsPageContent.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPromptField.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowEditActionAiAgent.tsx
 msgid "Prompt"
@@ -24508,6 +24556,7 @@ msgstr ""
 
 #. js-lingui-id: l/UFPv
 #: src/modules/settings/event-logs/utils/getColumnsForEventLogTable.tsx
+#: src/modules/workflow/workflow-variables/constants/WorkflowPersistedOutputSchemaLabels.ts
 msgid "Properties"
 msgstr "Thuộc tính"
 
@@ -24602,7 +24651,7 @@ msgstr "Các chủ đề công khai xuất hiện trên trang tùy chọn của 
 #. js-lingui-id: EEYbdt
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
 msgid "Publish"
-msgstr ""
+msgstr "Xuất bản"
 
 #. js-lingui-id: zSYgxW
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationDistributionTab.tsx
@@ -26771,7 +26820,7 @@ msgstr "Lưu dưới dạng chế độ xem mới"
 #. js-lingui-id: 0Fg/r7
 #: src/modules/ai/constants/ActionToolApproveLabels.ts
 msgid "Save campaign"
-msgstr ""
+msgstr "Lưu chiến dịch"
 
 #. js-lingui-id: VenpPu
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldSaveButton.tsx
@@ -27807,6 +27856,11 @@ msgstr "Chọn tất cả bản ghi"
 msgid "Select all rows"
 msgstr "Chọn tất cả các hàng"
 
+#. js-lingui-id: a6+167
+#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerAppEventForm.tsx
+msgid "Select an event"
+msgstr ""
+
 #. js-lingui-id: hVPa4O
 #: src/modules/object-core/agents/components/CoreAgentRecordTriggerForm.tsx
 #: src/modules/spreadsheet-import/steps/components/MatchColumnsStep/components/UnmatchColumn.tsx
@@ -28134,7 +28188,7 @@ msgstr "Gửi ngay"
 #. js-lingui-id: 4k2VbT
 #: src/modules/ai/constants/ActionToolApproveLabels.ts
 msgid "Send request"
-msgstr ""
+msgstr "Gửi yêu cầu"
 
 #. js-lingui-id: eus61c
 #: src/modules/settings/experience/components/BrowserNotificationPermissionCard.tsx
@@ -28307,7 +28361,7 @@ msgstr "Đặt làm mặc định"
 #. js-lingui-id: S43Y1A
 #: src/modules/settings/domains/components/SettingPublicDomainRowDropdownMenu.tsx
 msgid "Set as primary"
-msgstr ""
+msgstr "Đặt làm chính"
 
 #. js-lingui-id: ml98ku
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldMenuItem.tsx
@@ -28508,7 +28562,7 @@ msgstr "Chia sẻ"
 #. js-lingui-id: ErsUGa
 #: src/modules/ai/constants/ActionToolApproveLabels.ts
 msgid "Share record"
-msgstr ""
+msgstr "Chia sẻ hồ sơ"
 
 #. js-lingui-id: S1jlER
 #: src/modules/settings/privacy/components/SettingsPrivacySharingWithTwenty.tsx
@@ -28673,6 +28727,7 @@ msgid "Show API values"
 msgstr "Hiển thị giá trị API"
 
 #. js-lingui-id: BowKyI
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptNotice.tsx
 #: src/modules/ai-chat/thinking-steps/components/ThinkingToolStepRow.tsx
 msgid "Show details"
 msgstr "Hiển thị thông tin chi tiết"
@@ -29477,10 +29532,60 @@ msgstr "Bắt đầu Đăng Ký Của Bạn"
 msgid "Started"
 msgstr "Đã bắt đầu"
 
+#. js-lingui-id: NdUAxF
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
+msgid "Started automatically"
+msgstr "Bắt đầu tự động"
+
+#. js-lingui-id: HkgQrr
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
+msgid "Started by the {eventName} app event"
+msgstr ""
+
+#. js-lingui-id: BWWnfa
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
+msgid "Started on schedule"
+msgstr "Bắt đầu theo lịch"
+
 #. js-lingui-id: hTX65V
 #: src/modules/settings/emailing-domains/components/SettingsEmailingDomainVerifyButton.tsx
 msgid "Started verification process"
 msgstr "Quá trình xác minh đã bắt đầu"
+
+#. js-lingui-id: Bk0CUE
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
+msgid "Started when {recordChip} changed"
+msgstr "Bắt đầu khi {recordChip} thay đổi"
+
+#. js-lingui-id: 1fDKLQ
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
+msgid "Started when {recordChip} was created"
+msgstr "Bắt đầu khi {recordChip} được tạo"
+
+#. js-lingui-id: uz8DnA
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
+msgid "Started when {recordChip} was created or updated"
+msgstr "Bắt đầu khi {recordChip} được tạo hoặc cập nhật"
+
+#. js-lingui-id: A1SBb1
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
+msgid "Started when {recordChip} was deleted"
+msgstr "Bắt đầu khi {recordChip} bị xóa"
+
+#. js-lingui-id: vKg/B/
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
+msgid "Started when {recordChip} was permanently deleted"
+msgstr "Bắt đầu khi {recordChip} bị xóa vĩnh viễn"
+
+#. js-lingui-id: Zp5yru
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
+msgid "Started when {recordChip} was restored"
+msgstr "Bắt đầu khi {recordChip} được khôi phục"
+
+#. js-lingui-id: xmVPwF
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
+msgid "Started when {recordChip} was updated"
+msgstr "Bắt đầu khi {recordChip} được cập nhật"
 
 #. js-lingui-id: rCIXU9
 #: src/modules/settings/billing/components/internal/SettingsBillingSubscriptionInfoCard.tsx
@@ -31174,6 +31279,11 @@ msgstr "Tác nhân này thường chạy {details} mà không có tin nhắn. H�
 msgid "This agent normally starts on “{label}” for {details}, with that record. Describe one to see how it handles it."
 msgstr "Tác nhân này thường bắt đầu với “{label}” cho {details}, cùng với bản ghi đó. Hãy mô tả một bản ghi để xem cách nó xử lý."
 
+#. js-lingui-id: fDXcFD
+#: src/modules/object-core/agents/utils/getCoreAgentTestHint.ts
+msgid "This agent normally starts when its app emits an event, with that event. Describe one to see how it handles it."
+msgstr ""
+
 #. js-lingui-id: PGt3yj
 #: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
 msgid "This agent only runs when a workflow, an app or the API calls it."
@@ -32226,6 +32336,7 @@ msgid "Trialing"
 msgstr "Đang dùng thử"
 
 #. js-lingui-id: H2Sfhg
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptNotice.tsx
 #: src/modules/getting-started/components/GettingStartedWorkflowPreview.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunSource.tsx
 #: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
@@ -33972,7 +34083,7 @@ msgstr "Giá trị trước khi xóa"
 #. js-lingui-id: dpc0qG
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "Variable"
-msgstr ""
+msgstr "Biến"
 
 #. js-lingui-id: M9lOpp
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
@@ -35828,7 +35939,7 @@ msgstr "Mức sử dụng AI của riêng bạn, tách biệt với tín dụng 
 #. js-lingui-id: nFRjch
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionOtherOption.tsx
 msgid "Your own response"
-msgstr ""
+msgstr "Câu trả lời của riêng bạn"
 
 #. js-lingui-id: 8mfOAZ
 #: src/modules/settings/billing/components/AddPaymentMethodForm.tsx

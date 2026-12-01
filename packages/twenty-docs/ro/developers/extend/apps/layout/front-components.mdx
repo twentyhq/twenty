@@ -139,9 +139,9 @@ export default defineSettingsMenuItem({
 
 Elementul de meniu indică către componenta front-end, nu către componenta care se declară pe sine ca intrare de setări. Prin urmare, o componentă poate sta în spatele mai multor elemente de meniu, iar un element poate fi redirecționat către o altă componentă fără a modifica vreuna dintre ele.
 
-Fiecare element este afișat ca filă pe pagina aplicației, sub **Setări > Aplicații**, după **General**, în ordinea `position`.
+Fiecare element se redă ca o filă pe pagina aplicației, sub **Setări > Aplicații**, după **Prezentare generală**, în ordinea `position`.
 
-Declarați câte aveți nevoie. Propriul element **Generale** al Twenty — actualizarea automată, URL-ul aplicației și conexiunile — are întotdeauna prioritate și nu poate fi suprascris de o aplicație; URL-ul aplicației se afișează doar atunci când aplicația are funcții declanșate prin HTTP.
+Declarați câte aveți nevoie. Propria filă **Prezentare generală** a Twenty — actualizare automată, URL-ul aplicației și conexiuni — este întotdeauna prima și nu poate fi suprascrisă de o aplicație; URL-ul aplicației se afișează doar când aplicația are funcții declanșate prin HTTP.
 
 ### Câmpuri
 
@@ -149,7 +149,7 @@ Declarați câte aveți nevoie. Propriul element **Generale** al Twenty — actu
 | ----------------------------------- | ------------------------------------------------------------------------------------------ |
 | `universalIdentifier`               | Un UUID pe care îl generați o singură dată și îl dețineți, stabil între sincronizări       |
 | `frontComponentUniversalIdentifier` | `universalIdentifier` al componentei front-end pe care o afișează acest element            |
-| `titlu`                             | Eticheta elementului. `General` este rezervat și compilarea eșuează                        |
+| `titlu`                             | Eticheta elementului. `General` și `Overview` sunt rezervate.                              |
 | `icon` *(opțional)*                 | Numele pictogramei, rezolvat pe client; un nume necunoscut revine la unul implicit         |
 | `position` *(opțional)*             | Ordinea de sortare, crescătoare. Implicit este `0`                                         |
 | `scope` *(opțional)*                | `WORKSPACE` (implicit) sau `USER`                                                          |
@@ -163,7 +163,7 @@ Fila fiecărui element este identificată printr-un hash în URL-ul paginii, ast
 
 Un slug este în format kebab-case cu litere mici (litere, cifre și cratime simple, precum `sync` sau `sync-settings`) și are cel mult 64 de caractere. `general` și `variables` sunt rezervate pentru filele integrate, un slug în format UUID este respins deoarece ar putea masca linkul altei file, iar două elemente ale aceleiași aplicații nu pot partaja un slug, nici chiar în scopuri diferite. Atât buildul, cât și sincronizarea resping un slug care încalcă aceste reguli.
 
-După ce un membru conectează sau reconectează un cont în **Setări > Preferințe aplicație**, acesta ajunge la prima filă de element `USER` a aplicației, în ordinea `position`, sau la **Generale** atunci când aplicația nu declară niciun astfel de element.
+După ce un membru conectează sau reconectează un cont în **Setări > Preferințe aplicație**, ajunge la prima filă de element `USER` a aplicației, în ordinea `position`, sau la **Prezentare generală** când aplicația nu declară niciunul.
 
 ### Domeniul spațiului de lucru și al utilizatorului
 

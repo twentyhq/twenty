@@ -15,6 +15,10 @@ import { buildLocalChildProcessEnv } from 'src/engine/core-modules/logic-functio
 import { buildLocalChildProcessNodeFlags } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/local/utils/build-local-child-process-node-flags.util';
 import { getLocalDepsLayerPath } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/local/utils/get-local-deps-layer-path.util';
 import { getLocalSdkLayerPath } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/local/utils/get-local-sdk-layer-path.util';
+import {
+  type ConcurrencyLimiter,
+  createConcurrencyLimiter,
+} from 'src/utils/create-concurrency-limiter.util';
 import { HANDLER_NAME_REGEX } from 'src/engine/metadata-modules/logic-function/constants/handler.contant';
 
 const childProcessResultSchema = z.object({
@@ -25,7 +29,34 @@ const childProcessResultSchema = z.object({
   stack: z.string().optional(),
 });
 
+type RunChildOptions = {
+  runnerPath: string;
+  executionDirectory: string;
+  env: NodeJS.ProcessEnv;
+  nodeFlags?: string[];
+  payload: unknown;
+  context?: LogicFunctionExecutionContext;
+  timeoutMs: number;
+  maxOutputLength?: number;
+};
+
 export class LocalChildProcessRunnerService {
+  private readonly runWithConcurrencyLimit: ConcurrencyLimiter;
+  private readonly maxOldSpaceSizeMb: number;
+
+  constructor({
+    maxConcurrentExecutions,
+    maxOldSpaceSizeMb,
+  }: {
+    maxConcurrentExecutions: number;
+    maxOldSpaceSizeMb: number;
+  }) {
+    this.runWithConcurrencyLimit = createConcurrencyLimiter(
+      maxConcurrentExecutions,
+    );
+    this.maxOldSpaceSizeMb = maxOldSpaceSizeMb;
+  }
+
   // twenty-client-sdk comes from the SDK layer (workspace-specific generated client), not the deps layer.
   async assembleNodeModules({
     sourceTemporaryDir,
@@ -196,6 +227,7 @@ export class LocalChildProcessRunnerService {
       // Node 25+ denies network access under --permission unless --allow-net is passed.
       shouldAllowNetwork:
         process.allowedNodeEnvironmentFlags.has('--allow-net'),
+      maxOldSpaceSizeMb: this.maxOldSpaceSizeMb,
     });
 
     const childEnv = buildLocalChildProcessEnv({
@@ -215,7 +247,11 @@ export class LocalChildProcessRunnerService {
     });
   }
 
-  async runChild({
+  async runChild(options: RunChildOptions) {
+    return this.runWithConcurrencyLimit(() => this.spawnChild(options));
+  }
+
+  private async spawnChild({
     runnerPath,
     executionDirectory,
     env,
@@ -224,16 +260,8 @@ export class LocalChildProcessRunnerService {
     context,
     timeoutMs,
     maxOutputLength,
-  }: {
-    runnerPath: string;
-    executionDirectory: string;
-    env: NodeJS.ProcessEnv;
-    nodeFlags?: string[];
-    payload: unknown;
-    context?: LogicFunctionExecutionContext;
-    timeoutMs: number;
-    maxOutputLength?: number;
-  }) {
+  }: RunChildOptions) {
+    const startTime = Date.now();
     const child = spawn(process.execPath, [...nodeFlags, runnerPath], {
       cwd: executionDirectory,
       env,
@@ -308,7 +336,7 @@ export class LocalChildProcessRunnerService {
       this.killChildProcess(child);
       await closed;
     }
-    return { ...result, stdout, stderr };
+    return { ...result, stdout, stderr, durationMs: Date.now() - startTime };
   }
 
   private killChildProcess(child: ChildProcess) {
