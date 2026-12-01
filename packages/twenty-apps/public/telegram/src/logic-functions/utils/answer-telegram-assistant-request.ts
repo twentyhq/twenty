@@ -9,7 +9,7 @@ import { fetchWorkspaceBaseUrl } from 'src/logic-functions/utils/fetch-workspace
 import { keepWaitingForTelegramAssistantAnswer } from 'src/logic-functions/utils/keep-waiting-for-telegram-assistant-answer';
 import { recordTelegramAssistantRequestOrThrow } from 'src/logic-functions/utils/record-telegram-assistant-request-or-throw';
 import { runTelegramAssistantAgentOrThrow } from 'src/logic-functions/utils/run-telegram-assistant-agent-or-throw';
-import { startTelegramTyping } from 'src/logic-functions/utils/start-telegram-typing';
+import { startTelegramThinkingStatus } from 'src/logic-functions/utils/start-telegram-thinking-status';
 
 export const answerTelegramAssistantRequest = async ({
   client,
@@ -52,7 +52,11 @@ export const answerTelegramAssistantRequest = async ({
   }
 
   const request = { client, botToken, chatId, requestId };
-  const stopTyping = startTelegramTyping({ botToken, chatId });
+  const stopThinkingStatus = startTelegramThinkingStatus({
+    botToken,
+    chatId,
+    draftId: messageId,
+  });
 
   try {
     const [history, workspaceBaseUrl] = await Promise.all([
@@ -97,6 +101,6 @@ export const answerTelegramAssistantRequest = async ({
 
     return 'FAILED';
   } finally {
-    stopTyping();
+    stopThinkingStatus();
   }
 };
