@@ -2,6 +2,7 @@ import { CoreApiClient } from 'twenty-client-sdk/core';
 import { MetadataApiClient } from 'twenty-client-sdk/metadata';
 import { isDefined } from 'twenty-sdk/utils';
 import {
+  afterAll,
   afterEach,
   beforeAll,
   beforeEach,
@@ -29,7 +30,6 @@ import onOpportunityCreated from 'src/logic-functions/on-opportunity-created';
 import onOpportunityUpdated from 'src/logic-functions/on-opportunity-updated';
 import onPersonUpdated from 'src/logic-functions/on-person-updated';
 import { buildPersonAggregates } from 'src/utils/person-last-contact-aggregation';
-import { SEEDED_WORKSPACE_API_KEY } from 'src/__tests__/seeded-workspace-api-key';
 
 const calendarHandler = onCalendarInteraction.config.handler as (
   batch: unknown,
@@ -74,10 +74,54 @@ const calendarBatch = (
     after: { id: participantId, personId, calendarEventId },
   });
 
-const createFixtureClient = (): CoreApiClient =>
-  new CoreApiClient({
-    headers: { Authorization: `Bearer ${SEEDED_WORKSPACE_API_KEY}` },
+const ADMIN_ROLE_LABEL = 'Admin';
+
+// CI passes a user token, which cannot write channel records, so fixtures are written with a test API key
+const createFixtureApiKey = async (): Promise<{
+  apiKeyId: string;
+  token: string;
+}> => {
+  const metadataClient = new MetadataApiClient();
+  const { getRoles } = await metadataClient.query({
+    getRoles: { id: true, label: true, canBeAssignedToApiKeys: true },
   });
+  const adminRole = getRoles.find(
+    (role: { label: string; canBeAssignedToApiKeys: boolean }) =>
+      role.label === ADMIN_ROLE_LABEL && role.canBeAssignedToApiKeys,
+  );
+
+  if (!isDefined(adminRole)) {
+    throw new Error('No admin role that can be assigned to API keys');
+  }
+
+  const expiresAt = new Date(Date.now() + DAY_IN_MS).toISOString();
+  const { createApiKey } = await metadataClient.mutation({
+    createApiKey: {
+      __args: {
+        input: {
+          name: '[test-last-contact] fixtures',
+          expiresAt,
+          roleId: adminRole.id,
+        },
+      },
+      id: true,
+    },
+  });
+  const { generateApiKeyToken } = await metadataClient.mutation({
+    generateApiKeyToken: {
+      __args: { apiKeyId: createApiKey.id, expiresAt },
+      token: true,
+    },
+  });
+
+  return { apiKeyId: createApiKey.id, token: generateApiKeyToken.token };
+};
+
+const revokeFixtureApiKey = async (apiKeyId: string): Promise<void> => {
+  await new MetadataApiClient().mutation({
+    revokeApiKey: { __args: { input: { id: apiKeyId } }, id: true },
+  });
+};
 
 const DAY_IN_MS = 24 * 60 * 60 * 1000;
 
@@ -828,7 +872,15 @@ describe('last contact handlers', () => {
     return calendarEventId;
   };
 
+  let fixtureApiKey: { apiKeyId: string; token: string };
+
+  const createFixtureClient = (): CoreApiClient =>
+    new CoreApiClient({
+      headers: { Authorization: `Bearer ${fixtureApiKey.token}` },
+    });
+
   beforeAll(async () => {
+    fixtureApiKey = await createFixtureApiKey();
     const setupClient = createFixtureClient();
 
     // Channel visibility rules are synced in the background after the server starts
@@ -846,6 +898,10 @@ describe('last contact handlers', () => {
     await waitForChannelRecordsWriteAccess(setupClient);
     await discoverSeededRecords(setupClient);
   }, 420_000);
+
+  afterAll(async () => {
+    await revokeFixtureApiKey(fixtureApiKey.apiKeyId);
+  });
 
   beforeEach(() => {
     client = createFixtureClient();
