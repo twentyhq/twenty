@@ -21,11 +21,14 @@ export class BackfillCommandMenuItemAvailabilityNativePageKeySlowInstanceCommand
   constructor(private readonly workspaceCacheService: WorkspaceCacheService) {}
 
   async runDataMigration(dataSource: DataSource): Promise<void> {
+    // A later release can write 'workflows' into the old column during the steps that run before the new column exists.
     await dataSource.query(
       `UPDATE "core"."commandMenuItem"
-        SET "availabilityNativePageKey" = 'workflows'
-        WHERE "availabilityCoreObjectName" = 'workflow'
-          AND "availabilityNativePageKey" IS DISTINCT FROM 'workflows'`,
+        SET "availabilityCoreObjectName" = 'workflow',
+          "availabilityNativePageKey" = 'workflows'
+        WHERE "availabilityCoreObjectName" IN ('workflow', 'workflows')
+          AND ("availabilityCoreObjectName" <> 'workflow'
+            OR "availabilityNativePageKey" IS DISTINCT FROM 'workflows')`,
     );
 
     const workspaceIds = await this.rewriteOverrides({

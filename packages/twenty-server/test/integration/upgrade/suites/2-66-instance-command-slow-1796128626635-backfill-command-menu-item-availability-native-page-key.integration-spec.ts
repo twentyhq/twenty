@@ -129,6 +129,23 @@ describe('2-66 instance commands 1796128625635 and 1796128626635 - add and backf
     });
   });
 
+  it('normalizes the native page key a later release wrote into the old column', async () => {
+    const [workflowId] = await findItemIds('workflow');
+
+    await fastCommand.down(queryRunner);
+    await queryRunner.query(
+      `UPDATE "core"."commandMenuItem" SET "availabilityCoreObjectName" = 'workflows' WHERE id = $1`,
+      [workflowId],
+    );
+    await fastCommand.up(queryRunner);
+    await runBackfill();
+
+    expect(await findScope(workflowId)).toEqual({
+      old: 'workflow',
+      new: 'workflows',
+    });
+  });
+
   it('keeps both columns in sync whichever one a release writes', async () => {
     const [workflowId] = await findItemIds('workflow');
 
