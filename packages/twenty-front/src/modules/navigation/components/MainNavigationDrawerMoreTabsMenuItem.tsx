@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { useContext, useState } from 'react';
+import { useContext } from 'react';
 import { LightIconButton } from 'twenty-ui/components/input';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import { IconDotsVertical } from 'twenty-ui/icon';
@@ -16,6 +16,8 @@ import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
 import { DragDropItemSortableHandleRefContext } from '@/ui/utilities/drag-and-drop/context/DragDropItemSortableHandleRefContext';
+import { isDropdownOpenComponentState } from '@/ui/layout/dropdown/states/isDropdownOpenComponentState';
+import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
 
 type MainNavigationDrawerMoreTabsMenuItemProps = {
@@ -37,10 +39,13 @@ export const MainNavigationDrawerMoreTabsMenuItem = ({
   const { getIcon } = useIcons();
   const getNavigationMenuTabLabel = useGetNavigationMenuTabLabel();
   const sortableHandleRef = useContext(DragDropItemSortableHandleRefContext);
-  const [isTabMenuOpen, setIsTabMenuOpen] = useState(false);
   const [navigationMenuItemIdToRename, setNavigationMenuItemIdToRename] =
     useAtomState(navigationMenuItemIdToRenameState);
   const tabMenuDropdownId = `navigation-menu-more-tab-menu-${tab.id}`;
+  const isDropdownOpen = useAtomComponentStateValue(
+    isDropdownOpenComponentState,
+    tabMenuDropdownId,
+  );
   const tabLabel = getNavigationMenuTabLabel(tab);
 
   return (
@@ -53,14 +58,10 @@ export const MainNavigationDrawerMoreTabsMenuItem = ({
       }
       selected={isSelected}
       indicator={isEditable ? 'none' : 'check'}
-      actionsVisibility={isTabMenuOpen ? 'always' : 'hover'}
+      actionsVisibility={isDropdownOpen ? 'always' : 'hover'}
       actions={
         isEditable && (
-          <DropdownRoot
-            dropdownId={tabMenuDropdownId}
-            type="menu"
-            onOpenChange={setIsTabMenuOpen}
-          >
+          <DropdownRoot dropdownId={tabMenuDropdownId} type="menu">
             {navigationMenuItemIdToRename === tab.id && (
               <NavigationMenuItemDropdownOpenEffect
                 dropdownId={tabMenuDropdownId}
