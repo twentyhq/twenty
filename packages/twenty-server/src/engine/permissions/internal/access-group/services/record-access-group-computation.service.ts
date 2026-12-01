@@ -40,8 +40,6 @@ type RecomputedRecordIds = {
   lockedRecordIds: string[];
 };
 
-type OnLockedRecordIds = (lockedRecordIds: string[]) => Promise<void>;
-
 type RecomputeInputs = {
   flatObjectMetadata: FlatObjectMetadata;
   feedingRelatedRecordPaths: ResolvedRelatedRecordPath[];
@@ -64,18 +62,15 @@ export class RecordAccessGroupComputationService {
     workspaceId,
     objectMetadataId,
     afterRecordId = null,
-    onLockedRecordIds,
   }: {
     workspaceId: string;
     objectMetadataId: string;
     afterRecordId?: string | null;
-    onLockedRecordIds?: OnLockedRecordIds;
   }): Promise<void> {
     await this.recomputeRecordAccessGroupIdsOfMatchingRecords({
       workspaceId,
       objectMetadataId,
       afterRecordId,
-      onLockedRecordIds,
       buildRecordSQLCondition: () => undefined,
     });
   }
@@ -86,14 +81,12 @@ export class RecordAccessGroupComputationService {
     addedGroupHashes,
     removedCompactIds,
     afterRecordId = null,
-    onLockedRecordIds,
   }: {
     workspaceId: string;
     objectMetadataId: string;
     addedGroupHashes: string[];
     removedCompactIds: number[];
     afterRecordId?: string | null;
-    onLockedRecordIds?: OnLockedRecordIds;
   }): Promise<void> {
     const addedCompactIds = isNonEmptyArray(addedGroupHashes)
       ? await this.cacheLockService.withLock(
@@ -111,7 +104,6 @@ export class RecordAccessGroupComputationService {
       workspaceId,
       objectMetadataId,
       afterRecordId,
-      onLockedRecordIds,
       buildRecordSQLCondition: ({
         flatObjectMetadata,
         metadataMaps,
@@ -218,13 +210,11 @@ export class RecordAccessGroupComputationService {
     workspaceId,
     objectMetadataId,
     afterRecordId,
-    onLockedRecordIds,
     buildRecordSQLCondition,
   }: {
     workspaceId: string;
     objectMetadataId: string;
     afterRecordId: string | null;
-    onLockedRecordIds?: OnLockedRecordIds;
     buildRecordSQLCondition: (
       recomputeInputs: RecomputeInputs & {
         metadataMaps: RecordAccessGroupComputationMetadataMaps;
@@ -273,7 +263,13 @@ export class RecordAccessGroupComputationService {
         });
 
       if (isNonEmptyArray(lockedRecordIds)) {
-        await onLockedRecordIds?.(lockedRecordIds);
+        await this.accessGroupPropagationPlanService.addLockedRecordSteps({
+          workspaceId,
+          objectMetadataId,
+          lockedRecordIds,
+          fromRelatedObjectMetadataIds: [],
+          attemptCount: 1,
+        });
       }
 
       await this.accessGroupPropagationPlanService.trackComputedRecords({

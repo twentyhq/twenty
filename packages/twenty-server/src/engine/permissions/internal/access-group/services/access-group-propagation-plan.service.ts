@@ -22,6 +22,13 @@ import { type RelatedRecords } from 'src/engine/permissions/types/related-record
 import { DeferredWorkspaceOperationRunnerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/services/deferred-workspace-operation-runner.service';
 import { TWENTY_STANDARD_APPLICATION } from 'src/engine/workspace-manager/twenty-standard-application/constants/twenty-standard-applications';
 
+const MAX_LOCKED_RECORDS_ATTEMPTS = 5;
+const LOCKED_RECORDS_FIRST_RETRY_DELAY_MILLISECONDS = 1_000;
+
+const isPlanStepPending = (step: AccessGroupComputePlanStep) =>
+  !step.isComputed &&
+  !(step.type === 'records' && step.lockedRetry?.isExhausted);
+
 const buildAccessGroupPropagationPlanLockKey = (workspaceId: string) =>
   `access-group-propagation-plan:${workspaceId}`;
 
@@ -168,12 +175,67 @@ export class AccessGroupPropagationPlanService {
             step.type === 'records' && isDefined(step.lockedRetry)
               ? {
                   ...step,
-                  lockedRetry: { ...step.lockedRetry, isExhausted: false },
+                  lockedRetry: {
+                    attemptCount: 0,
+                    retryAt: Date.now(),
+                    isExhausted: false,
+                  },
                 }
               : step,
           ),
         }),
       },
+    );
+  }
+
+  async findNextStep(
+    workspaceId: string,
+  ): Promise<AccessGroupComputePlanStep | undefined> {
+    return (await this.findInProgressSteps(workspaceId)).find(
+      isPlanStepPending,
+    );
+  }
+
+  async addLockedRecordSteps({
+    workspaceId,
+    objectMetadataId,
+    lockedRecordIds,
+    fromRelatedObjectMetadataIds,
+    attemptCount,
+  }: {
+    workspaceId: string;
+    objectMetadataId: string;
+    lockedRecordIds: string[];
+    fromRelatedObjectMetadataIds: string[];
+    attemptCount: number;
+  }): Promise<void> {
+    const lockedRetry = {
+      attemptCount,
+      retryAt:
+        Date.now() +
+        LOCKED_RECORDS_FIRST_RETRY_DELAY_MILLISECONDS * 2 ** (attemptCount - 1),
+      isExhausted: attemptCount >= MAX_LOCKED_RECORDS_ATTEMPTS,
+    };
+
+    await this.addStepsToInProgressPlan({
+      workspaceId,
+      steps: buildRecordComputePlanSteps([
+        {
+          objectMetadataId,
+          recordIds: lockedRecordIds,
+          fromRelatedObjectMetadataIds,
+        },
+      ]).map((step) => ({ ...step, lockedRetry })),
+    });
+  }
+
+  async countExhaustedLockedRecords(workspaceId: string): Promise<number> {
+    return (await this.findInProgressSteps(workspaceId)).reduce(
+      (recordCount, step) =>
+        step.type === 'records' && step.lockedRetry?.isExhausted
+          ? recordCount + step.recordIds.length
+          : recordCount,
+      0,
     );
   }
 
@@ -230,6 +292,20 @@ export class AccessGroupPropagationPlanService {
     };
   }
 
+  private async findInProgressSteps(
+    workspaceId: string,
+  ): Promise<AccessGroupComputePlanStep[]> {
+    const payload =
+      await this.deferredWorkspaceOperationRunnerService.findInProgressOperationPayload(
+        {
+          workspaceId,
+          name: COMPUTE_RECORD_ACCESS_GROUP_IDS_OPERATION_NAME,
+        },
+      );
+
+    return isDefined(payload) ? getAccessGroupComputePlanSteps(payload) : [];
+  }
+
   private async persistPlan({
     workspaceId,
     steps,
@@ -274,11 +350,7 @@ export class AccessGroupPropagationPlanService {
         name: COMPUTE_RECORD_ACCESS_GROUP_IDS_OPERATION_NAME,
         updatePayload: (payload) => {
           const steps = getAccessGroupComputePlanSteps(payload);
-          const nextStepIndex = steps.findIndex(
-            (step) =>
-              !step.isComputed &&
-              !(step.type === 'records' && step.lockedRetry?.isExhausted),
-          );
+          const nextStepIndex = steps.findIndex(isPlanStepPending);
 
           return {
             steps: steps

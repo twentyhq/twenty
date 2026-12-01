@@ -18,7 +18,7 @@ type RecordsAccessGroupComputeStep = {
   objectMetadataId: string;
   recordIds: string[];
   fromRelatedObjectMetadataIds: string[];
-  lockedRetry?: { attemptCount: number; isExhausted: boolean };
+  lockedRetry?: { attemptCount: number; retryAt: number; isExhausted: boolean };
   isComputed: boolean;
 };
 
