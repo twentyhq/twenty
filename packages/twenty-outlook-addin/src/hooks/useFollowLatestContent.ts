@@ -3,7 +3,6 @@ import { isDefined } from 'twenty-shared/utils';
 
 const NEAR_BOTTOM_MARGIN_PX = 80;
 
-// Streamed tokens only scroll a reader who is already at the bottom; a new turn always does
 export const useFollowLatestContent = <TElement extends HTMLElement>({
   turnKey,
   contentKey,

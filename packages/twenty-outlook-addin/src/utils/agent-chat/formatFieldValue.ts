@@ -56,13 +56,14 @@ const readStrings = ({
 const readSecondaryLinks = (record: Record<string, unknown>): string[] => {
   const { secondaryLinks } = record;
 
-  return Array.isArray(secondaryLinks)
-    ? secondaryLinks
-        .map((link) =>
-          isPlainObject(link) ? readString({ record: link, key: 'url' }) : null,
-        )
-        .filter(isNonEmptyString)
-    : [];
+  if (!Array.isArray(secondaryLinks)) {
+    return [];
+  }
+
+  return secondaryLinks
+    .filter(isPlainObject)
+    .map((link) => readString({ record: link, key: 'url' }))
+    .filter(isNonEmptyString);
 };
 
 const formatPhone = (phone: Record<string, unknown>): string | null => {
@@ -83,11 +84,14 @@ const formatPhone = (phone: Record<string, unknown>): string | null => {
 const readAdditionalPhones = (record: Record<string, unknown>): string[] => {
   const { additionalPhones } = record;
 
-  return Array.isArray(additionalPhones)
-    ? additionalPhones
-        .map((phone) => (isPlainObject(phone) ? formatPhone(phone) : null))
-        .filter(isNonEmptyString)
-    : [];
+  if (!Array.isArray(additionalPhones)) {
+    return [];
+  }
+
+  return additionalPhones
+    .filter(isPlainObject)
+    .map(formatPhone)
+    .filter(isNonEmptyString);
 };
 
 const stripUrlScheme = (url: string) =>

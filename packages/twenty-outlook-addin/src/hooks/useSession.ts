@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { doNotTranslate } from 'twenty-shared/i18n';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type SessionState } from '../types/SessionState';
@@ -45,8 +46,13 @@ export const useSession = () => {
     const session = readStoredSession();
 
     if (isDefined(session)) {
-      // Signing out must not wait on the network; a failed revoke leaves a token only this device had
-      void revokeSession(session).catch(() => undefined);
+      // Signing out must not wait on the network, so a failed revoke is logged rather than shown
+      void revokeSession(session).catch((error: unknown) => {
+        console.warn(
+          doNotTranslate('Twenty did not revoke the session'),
+          error,
+        );
+      });
     }
 
     clearStoredSession();
