@@ -11,12 +11,12 @@ const SYNC_AVAILABILITY_NATIVE_PAGE_KEY_FUNCTION = `
       IF NEW."availabilityNativePageKey" IS NOT NULL THEN
         NEW."availabilityCoreObjectName" := CASE NEW."availabilityNativePageKey" WHEN 'workflows' THEN 'workflow' END;
       ELSE
-        NEW."availabilityNativePageKey" := CASE NEW."availabilityCoreObjectName" WHEN 'workflow' THEN 'workflows' END;
+        NEW."availabilityNativePageKey" := CASE WHEN NEW."availabilityCoreObjectName" IN ('workflow', 'workflows') THEN 'workflows' END;
       END IF;
     ELSIF NEW."availabilityNativePageKey" IS DISTINCT FROM OLD."availabilityNativePageKey" THEN
       NEW."availabilityCoreObjectName" := CASE NEW."availabilityNativePageKey" WHEN 'workflows' THEN 'workflow' END;
     ELSIF NEW."availabilityCoreObjectName" IS DISTINCT FROM OLD."availabilityCoreObjectName" THEN
-      NEW."availabilityNativePageKey" := CASE NEW."availabilityCoreObjectName" WHEN 'workflow' THEN 'workflows' END;
+      NEW."availabilityNativePageKey" := CASE WHEN NEW."availabilityCoreObjectName" IN ('workflow', 'workflows') THEN 'workflows' END;
     END IF;
 
     RETURN NEW;

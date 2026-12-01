@@ -189,6 +189,16 @@ describe('2-66 instance commands 1796128625635 and 1796128626635 - add and backf
       old: 'workflow',
       new: 'workflows',
     });
+
+    await queryRunner.query(
+      `UPDATE "core"."commandMenuItem" SET "availabilityCoreObjectName" = 'workflows' WHERE id = $1`,
+      [oldWriterId],
+    );
+
+    expect(await findScope(oldWriterId)).toEqual({
+      old: 'workflows',
+      new: 'workflows',
+    });
   });
 
   it('removes the column, the trigger and the copied overrides on down', async () => {

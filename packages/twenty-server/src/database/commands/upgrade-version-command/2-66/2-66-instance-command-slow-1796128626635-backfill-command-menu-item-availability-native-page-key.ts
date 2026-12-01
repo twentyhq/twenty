@@ -1,19 +1,13 @@
-import { isDefined } from 'twenty-shared/utils';
 import { type DataSource, type QueryRunner } from 'typeorm';
 
-import { copyCommandMenuItemAvailabilityToNativePageKeyOverride } from 'src/database/commands/upgrade-version-command/2-66/utils/copy-command-menu-item-availability-to-native-page-key-override.util';
-import { removeCommandMenuItemNativePageKeyOverride } from 'src/database/commands/upgrade-version-command/2-66/utils/remove-command-menu-item-native-page-key-override.util';
 import { RegisteredInstanceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-instance-command.decorator';
 import { type SlowInstanceCommand } from 'src/engine/core-modules/upgrade/interfaces/slow-instance-command.interface';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
-const MAX_REWRITE_ATTEMPTS = 5;
+type WorkspaceIdRow = { workspaceId: string };
 
-type CommandMenuItemOverridesRow = {
-  id: string;
-  workspaceId: string;
-  overrides: Record<string, unknown> | null;
-};
+const nativePageKeyFromCoreObjectNameSql = (entry: string) =>
+  `CASE WHEN ${entry}->>'availabilityCoreObjectName' IN ('workflow', 'workflows') THEN 'workflows' END`;
 
 @RegisteredInstanceCommand('2.66.0', 1796128626635, { type: 'slow' })
 export class BackfillCommandMenuItemAvailabilityNativePageKeySlowInstanceCommand
@@ -22,7 +16,7 @@ export class BackfillCommandMenuItemAvailabilityNativePageKeySlowInstanceCommand
   constructor(private readonly workspaceCacheService: WorkspaceCacheService) {}
 
   async runDataMigration(dataSource: DataSource): Promise<void> {
-    const normalizedRows: { workspaceId: string }[] = await dataSource.query(
+    const normalizedRows: WorkspaceIdRow[] = await dataSource.query(
       `WITH normalized AS (
         UPDATE "core"."commandMenuItem"
           SET "availabilityCoreObjectName" = 'workflow'
@@ -38,16 +32,41 @@ export class BackfillCommandMenuItemAvailabilityNativePageKeySlowInstanceCommand
           AND "availabilityNativePageKey" IS DISTINCT FROM 'workflows'`,
     );
 
-    const overriddenWorkspaceIds = await this.rewriteOverrides({
-      queryRunnerOrDataSource: dataSource,
-      rewrite: copyCommandMenuItemAvailabilityToNativePageKeyOverride,
-      matchedKey: 'availabilityCoreObjectName',
-    });
+    const overriddenRows: WorkspaceIdRow[] = await dataSource.query(
+      `WITH copied AS (
+        UPDATE "core"."commandMenuItem" SET "overrides" = CASE
+          WHEN "overrides" ? 'availabilityCoreObjectName'
+            THEN "overrides" || jsonb_build_object('availabilityNativePageKey', ${nativePageKeyFromCoreObjectNameSql('"overrides"')})
+          ELSE (
+            SELECT jsonb_object_agg(
+              "author",
+              CASE
+                WHEN jsonb_typeof("entry") = 'object' AND "entry" ? 'availabilityCoreObjectName'
+                  THEN "entry" || jsonb_build_object('availabilityNativePageKey', ${nativePageKeyFromCoreObjectNameSql('"entry"')})
+                ELSE "entry"
+              END
+            )
+            FROM jsonb_each("overrides") AS "authoredOverride"("author", "entry")
+          )
+        END
+        WHERE jsonb_typeof("overrides") = 'object'
+          AND (
+            "overrides" ? 'availabilityCoreObjectName'
+            OR EXISTS (
+              SELECT 1
+              FROM jsonb_each("overrides") AS "authoredOverride"("author", "entry")
+              WHERE jsonb_typeof("entry") = 'object' AND "entry" ? 'availabilityCoreObjectName'
+            )
+          )
+        RETURNING "workspaceId"
+      ) SELECT DISTINCT "workspaceId" FROM copied`,
+    );
 
-    const workspaceIds = new Set([
-      ...normalizedRows.map(({ workspaceId }) => workspaceId),
-      ...overriddenWorkspaceIds,
-    ]);
+    const workspaceIds = new Set(
+      [...normalizedRows, ...overriddenRows].map(
+        ({ workspaceId }) => workspaceId,
+      ),
+    );
 
     for (const workspaceId of workspaceIds) {
       await this.workspaceCacheService.flush(workspaceId, [
@@ -61,91 +80,30 @@ export class BackfillCommandMenuItemAvailabilityNativePageKeySlowInstanceCommand
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
-    await this.rewriteOverrides({
-      queryRunnerOrDataSource: queryRunner,
-      rewrite: removeCommandMenuItemNativePageKeyOverride,
-      matchedKey: 'availabilityNativePageKey',
-    });
-  }
-
-  private async rewriteOverrides({
-    queryRunnerOrDataSource,
-    rewrite,
-    matchedKey,
-  }: {
-    queryRunnerOrDataSource: DataSource | QueryRunner;
-    rewrite: (
-      overrides: Record<string, unknown> | null,
-    ) => Record<string, unknown> | null;
-    matchedKey: string;
-  }): Promise<Set<string>> {
-    const rows: CommandMenuItemOverridesRow[] =
-      await queryRunnerOrDataSource.query(
-        `SELECT id, "workspaceId", overrides
-          FROM "core"."commandMenuItem"
-          WHERE strpos(overrides::text, $1) > 0`,
-        [`"${matchedKey}"`],
-      );
-
-    const workspaceIds = new Set<string>();
-
-    for (const { id, workspaceId, overrides } of rows) {
-      workspaceIds.add(workspaceId);
-
-      let currentOverrides = overrides;
-      let isSettled = false;
-
-      for (let attempt = 0; attempt < MAX_REWRITE_ATTEMPTS; attempt++) {
-        const rewrittenOverrides = rewrite(currentOverrides);
-
-        if (
-          JSON.stringify(rewrittenOverrides) ===
-          JSON.stringify(currentOverrides)
-        ) {
-          isSettled = true;
-          break;
-        }
-
-        const updatedRows: { id: string }[] =
-          await queryRunnerOrDataSource.query(
-            `WITH updated AS (
-              UPDATE "core"."commandMenuItem" SET overrides = $2::jsonb
-                WHERE id = $1 AND overrides = $3::jsonb
-                RETURNING id
-            ) SELECT id FROM updated`,
-            [
-              id,
-              JSON.stringify(rewrittenOverrides),
-              JSON.stringify(currentOverrides),
-            ],
-          );
-
-        if (updatedRows.length > 0) {
-          isSettled = true;
-          break;
-        }
-
-        const [freshRow]: Pick<CommandMenuItemOverridesRow, 'overrides'>[] =
-          await queryRunnerOrDataSource.query(
-            'SELECT overrides FROM "core"."commandMenuItem" WHERE id = $1',
-            [id],
-          );
-
-        if (!isDefined(freshRow)) {
-          isSettled = true;
-          break;
-        }
-
-        currentOverrides = freshRow.overrides;
-      }
-
-      if (!isSettled) {
-        throw new Error(
-          `Overrides of command menu item ${id} kept changing during ${MAX_REWRITE_ATTEMPTS} rewrites, rerun the upgrade`,
-        );
-      }
-    }
-
-    return workspaceIds;
+    await queryRunner.query(
+      `UPDATE "core"."commandMenuItem" SET "overrides" = CASE
+        WHEN "overrides" ? 'availabilityCoreObjectName' OR "overrides" ? 'availabilityNativePageKey'
+          THEN "overrides" - 'availabilityNativePageKey'
+        ELSE (
+          SELECT jsonb_object_agg(
+            "author",
+            CASE
+              WHEN jsonb_typeof("entry") = 'object' THEN "entry" - 'availabilityNativePageKey'
+              ELSE "entry"
+            END
+          )
+          FROM jsonb_each("overrides") AS "authoredOverride"("author", "entry")
+        )
+      END
+      WHERE jsonb_typeof("overrides") = 'object'
+        AND (
+          "overrides" ? 'availabilityNativePageKey'
+          OR EXISTS (
+            SELECT 1
+            FROM jsonb_each("overrides") AS "authoredOverride"("author", "entry")
+            WHERE jsonb_typeof("entry") = 'object' AND "entry" ? 'availabilityNativePageKey'
+          )
+        )`,
+    );
   }
 }
