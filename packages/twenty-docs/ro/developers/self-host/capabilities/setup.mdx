@@ -483,6 +483,11 @@ Twenty acceptă funcții logice pentru fluxuri de lucru și interpretorul de cod
 LOGIC_FUNCTION_TYPE=LOCAL  # default when NODE_ENV=development
 ```
 
+Driverul local rulează fiecare execuție în propriul proces copil Node.js pe gazdă. Două variabile de mediu, citite la pornire, limitează ceea ce utilizează:
+
+* `LOGIC_FUNCTION_LOCAL_MAX_CONCURRENT_EXECUTIONS` (implicit `5`): procese copil care rulează simultan în fiecare proces de server sau worker. Execuțiile ulterioare așteaptă un slot liber. Compilările componentei Front folosesc și aceste sloturi. Un proces copil inactiv ocupă aproximativ 50 MB; dimensionați memoria pentru scenariul cel mai nefavorabil de sloturi × `LOGIC_FUNCTION_LOCAL_MAX_OLD_SPACE_SIZE_MB`, plus supraîncărcarea proceselor.
+* `LOGIC_FUNCTION_LOCAL_MAX_OLD_SPACE_SIZE_MB` (implicit `512`): limita heap-ului fiecărui proces copil al unei funcții logice. Compilările componentei Front nu sunt supuse acestei limite de heap.
+
 **Pentru producție (AWS):**
 
 ```bash
