@@ -12,7 +12,15 @@ import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/def
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
+import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
+import { findFlatPageLayoutWidgetByViewId } from 'src/engine/metadata-modules/flat-page-layout-widget/utils/find-flat-page-layout-widget-by-view-id.util';
+import { RECORD_TABLE_WIDGET_VIEW_TYPES } from 'src/engine/metadata-modules/view/constants/record-table-widget-view-types.constant';
 import { VIEW_WRITE_BY_VISIBILITY_ACCESS_POLICY } from 'src/engine/metadata-modules/view/constants/view-write-by-visibility-access-policy.constant';
+import { type ViewDTO } from 'src/engine/metadata-modules/view/dtos/view.dto';
+import {
+  ViewException,
+  ViewExceptionCode,
+} from 'src/engine/metadata-modules/view/exceptions/view.exception';
 import { CREATABLE_VIEW_TYPES } from 'src/engine/metadata-modules/view/tools/constants/creatable-view-types.constant';
 import { CompleteViewUpsertService } from 'src/engine/metadata-modules/view/tools/services/complete-view-upsert.service';
 import { ViewAccessService } from 'src/engine/permissions/metadata-permissions/services/view-access.service';
@@ -179,7 +187,9 @@ DECLARATIVE CHILDREN (replace semantics): fields, filters, and sorts each descri
 - Omitting the key leaves existing entries untouched.
 This means you never need to fetch child ids to edit a view — just pass the desired end state. For surgical single-entry edits, the granular tools (create_view_filter, update_view_sort, etc.) remain available.
 
-VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELECT field), CALENDAR (requires calendarFieldName + calendarLayout).`,
+VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELECT field), CALENDAR (requires calendarFieldName + calendarLayout).
+
+Widget views (TABLE_WIDGET, KANBAN_WIDGET, LIST_WIDGET, CALENDAR_WIDGET) that belong to a page-layout widget cannot be updated here; use update_page_layout_widget_view.`,
 })
 export class UpsertCompleteViewTool extends BaseTool<
   typeof upsertCompleteViewInputSchema
@@ -190,6 +200,7 @@ export class UpsertCompleteViewTool extends BaseTool<
     private readonly completeViewUpsertService: CompleteViewUpsertService,
     private readonly viewAccessService: ViewAccessService,
     private readonly viewToolIdentifierService: ViewToolIdentifierService,
+    private readonly workspaceManyOrAllFlatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
   ) {
     super();
   }
@@ -206,6 +217,8 @@ export class UpsertCompleteViewTool extends BaseTool<
           accessContext: { workspaceId, userWorkspaceId, authContext },
         })
       : undefined;
+
+    await this.assertViewIsNotWidgetViewOrThrow({ existingView, workspaceId });
 
     if (!isDefined(existingView)) {
       await this.viewAccessService.canUserCreateView({
@@ -306,5 +319,39 @@ export class UpsertCompleteViewTool extends BaseTool<
         sortCount: view.viewSorts?.length ?? 0,
       },
     };
+  }
+
+  private async assertViewIsNotWidgetViewOrThrow({
+    existingView,
+    workspaceId,
+  }: {
+    existingView: Pick<ViewDTO, 'id' | 'name' | 'type'> | undefined;
+    workspaceId: string;
+  }): Promise<void> {
+    if (
+      !isDefined(existingView) ||
+      !RECORD_TABLE_WIDGET_VIEW_TYPES.includes(existingView.type)
+    ) {
+      return;
+    }
+
+    const { flatPageLayoutWidgetMaps } =
+      await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+        { workspaceId, flatMapsKeys: ['flatPageLayoutWidgetMaps'] },
+      );
+
+    const widget = findFlatPageLayoutWidgetByViewId({
+      flatPageLayoutWidgetMaps,
+      viewId: existingView.id,
+    });
+
+    if (!isDefined(widget)) {
+      return;
+    }
+
+    throw new ViewException(
+      `View "${existingView.name}" belongs to widget "${widget.title}" (${widget.id}). Change it with get_page_layout_widget and update_page_layout_widget_view using that widget id.`,
+      ViewExceptionCode.INVALID_VIEW_DATA,
+    );
   }
 }

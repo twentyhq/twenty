@@ -25,7 +25,9 @@ const getPageLayoutWidgetSchema = z.object({
 
 Extra columns, a relation field shown again with another target field or scope, carry extraColumnId. View field names refer to view.objectName, the related object (e.g. opportunity on a company page). The filter that scopes a Related Records widget to the open record is never listed; isScopedToCurrentRecord reports it.
 
-Change the widget itself with update_page_layout_widget.`,
+Change the widget itself with update_page_layout_widget.
+
+Change the embedded view with update_page_layout_widget_view.`,
   category: ToolCategory.PAGE_LAYOUT,
   accessPolicy: PAGE_LAYOUT_READ_ACCESS_POLICY,
   icon: 'IconAppWindow',

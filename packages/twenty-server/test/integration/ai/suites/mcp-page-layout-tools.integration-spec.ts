@@ -9,6 +9,7 @@ import { destroyOnePageLayout } from 'test/integration/metadata/suites/page-layo
 import { createOneViewFilter } from 'test/integration/metadata/suites/view-filter/utils/create-one-view-filter.util';
 import { createOneView } from 'test/integration/metadata/suites/view/utils/create-one-view.util';
 import { destroyOneView } from 'test/integration/metadata/suites/view/utils/destroy-one-view.util';
+import { findOneView } from 'test/integration/metadata/suites/view/utils/find-one-view.util';
 import { findFieldMetadataIdByName } from 'test/integration/utils/find-field-metadata-id-by-name.util';
 import { findObjectMetadataIdByName } from 'test/integration/utils/find-object-metadata-id-by-name.util';
 import { jestExpectToBeDefined } from 'test/utils/jest-expect-to-be-defined.util.test';
@@ -58,6 +59,31 @@ const getWidget = (widgetId: string) =>
     toolName: 'get_page_layout_widget',
     toolArguments: { widgetId },
   });
+
+const updateWidgetView = (toolArguments: Record<string, unknown>) =>
+  runPageLayoutTool<PageLayoutWidgetToolOutput>({
+    toolName: 'update_page_layout_widget_view',
+    toolArguments,
+  });
+
+const expectWidgetViewUpdateToFail = async ({
+  toolArguments,
+  errorSubstring,
+}: {
+  toolArguments: Record<string, unknown>;
+  errorSubstring: string;
+}) => {
+  expect(
+    await executeToolThroughMcp({
+      toolName: 'update_page_layout_widget_view',
+      toolArguments,
+    }),
+  ).toMatchObject({
+    success: false,
+    message: 'Failed to execute update_page_layout_widget_view',
+    error: expect.stringContaining(errorSubstring),
+  });
+};
 
 describe('MCP page layout tools (integration)', () => {
   let pageLayoutId: string;
@@ -297,19 +323,88 @@ describe('MCP page layout tools (integration)', () => {
     });
   });
 
-  it('should name the regular KANBAN view a widget shows', async () => {
+  it('should switch the embedded view to LIST and keep its group-by and record scope', async () => {
+    await updateWidgetView({
+      widgetId: relatedRecordsWidgetId,
+      layout: 'LIST',
+    });
+
+    expect(await getWidget(relatedRecordsWidgetId)).toMatchObject({
+      widget: { layout: 'LIST' },
+      view: {
+        layout: 'LIST',
+        mainGroupByFieldName: 'stage',
+        isScopedToCurrentRecord: true,
+      },
+    });
+  });
+
+  it('should report no change when the embedded view already has the requested layout', async () => {
+    expect(
+      await executeToolThroughMcp({
+        toolName: 'update_page_layout_widget_view',
+        toolArguments: { widgetId: relatedRecordsWidgetId, layout: 'LIST' },
+      }),
+    ).toMatchObject({
+      success: true,
+      message: expect.stringContaining('nothing changed'),
+      result: { widget: { layout: 'LIST' } },
+    });
+  });
+
+  it('should refuse to change the view of a widget that has no embedded view', async () => {
+    await expectWidgetViewUpdateToFail({
+      toolArguments: { widgetId: cardWidgetId, layout: 'TABLE' },
+      errorSubstring: 'has no embedded view yet',
+    });
+  });
+
+  it('should refuse upsert_complete_view on a widget view and name the widget', async () => {
+    expect(
+      await executeToolThroughMcp({
+        toolName: 'upsert_complete_view',
+        toolArguments: { id: viewId, name: `${NAME_PREFIX} renamed` },
+      }),
+    ).toMatchObject({
+      success: false,
+      message: 'Failed to execute upsert_complete_view',
+      error: expect.stringContaining(relatedRecordsWidgetId),
+    });
+  });
+
+  it('should refuse to edit a regular KANBAN view shown by a widget and leave it unchanged', async () => {
     expect(await getWidget(plainKanbanWidgetId)).toMatchObject({
       widget: { id: plainKanbanWidgetId, layout: 'KANBAN' },
       view: null,
       viewUnavailableReason: expect.stringContaining('regular KANBAN view'),
     });
+
+    await expectWidgetViewUpdateToFail({
+      toolArguments: { widgetId: plainKanbanWidgetId, layout: 'LIST' },
+      errorSubstring: 'regular KANBAN view',
+    });
+
+    const { data } = await findOneView({
+      viewId: plainKanbanViewId,
+      expectToFail: false,
+    });
+
+    expect(data.getView).toMatchObject({
+      id: plainKanbanViewId,
+      type: ViewType.KANBAN,
+    });
   });
 
-  it('should give no view reason for a field that can only be shown inline', async () => {
+  it('should give no view reason for a field that can only be shown inline and refuse to edit its view', async () => {
     expect(await getWidget(accountOwnerWidgetId)).toMatchObject({
       widget: { layout: 'CARD', fieldName: 'accountOwner' },
       view: null,
       viewUnavailableReason: null,
+    });
+
+    await expectWidgetViewUpdateToFail({
+      toolArguments: { widgetId: accountOwnerWidgetId, layout: 'TABLE' },
+      errorSubstring: 'can only be displayed as',
     });
   });
 });

@@ -18,14 +18,14 @@ const buildNoEmbeddedViewReason = ({
   pageLayout,
 }: Pick<PageLayoutWidgetViewToolContext, 'flatWidget' | 'pageLayout'>) => {
   if (pageLayout.type !== PageLayoutType.RECORD_PAGE) {
-    return `Widget "${flatWidget.title}" has no embedded view yet. Ask the user to open the widget in Edit Layout and pick its data source once.`;
+    return `Widget "${flatWidget.title}" has no embedded view yet, so a tool cannot set its layout. Ask the user to open the widget in Edit Layout and pick its data source once; this tool can change it afterwards.`;
   }
 
   const recordLabel = isDefined(pageLayout.flatObjectMetadata)
     ? `a ${pageLayout.flatObjectMetadata.labelSingular} record`
     : 'a record';
 
-  return `Widget "${flatWidget.title}" has no embedded view yet. Ask the user to open Edit Layout on ${recordLabel}, select the widget and pick Layout > Table (or Kanban, List, Calendar) once.`;
+  return `Widget "${flatWidget.title}" has no embedded view yet, so a tool cannot set its layout. Ask the user to open Edit Layout on ${recordLabel}, select the widget and pick Layout > Table (or Kanban, List, Calendar) once; this tool can change it afterwards.`;
 };
 
 const buildPrivateViewReason = (
@@ -128,10 +128,10 @@ export const getWidgetViewUnavailableReason = (
             getRecordTableWidgetLayoutFromViewType(flatView.type) ??
             flatView.type;
 
-          return `Widget "${flatWidget.title}" uses view "${flatView.name}" (id ${flatView.id}), a regular ${layout} view that also appears in its object's view list, not a widget view. Edit it with upsert_complete_view {"id":"${flatView.id}"}, checking get_views first if other widgets or users may rely on it.`;
+          return `Widget "${flatWidget.title}" uses view "${flatView.name}" (id ${flatView.id}), a regular ${layout} view that also appears in its object's view list, not a widget view. update_page_layout_widget_view only edits widget views; edit this one with upsert_complete_view {"id":"${flatView.id}"}, checking get_views first if other widgets or users may rely on it.`;
         }
         case 'MISSING':
-          return `The view behind widget "${flatWidget.title}" no longer exists or is inactive.`;
+          return `The view behind widget "${flatWidget.title}" no longer exists or is inactive, so this tool cannot change it.`;
         default:
           return buildNoEmbeddedViewReason(context);
       }

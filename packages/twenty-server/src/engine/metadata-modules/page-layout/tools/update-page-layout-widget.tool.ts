@@ -51,6 +51,8 @@ const updatePageLayoutWidgetSchema = z.object({
 
 Use get_dashboard or list_record_page_layouts first to find the widgetId and tab layoutMode. Record-page changes affect the shared layout for that object, not only the currently open record.
 
+The embedded view of a Related Records or record table widget (its layout, group by and other view settings) is changed with update_page_layout_widget_view.
+
 You can reference the object and fields by NAME instead of UUID: pass objectName and the *FieldName variants in configuration (aggregateFieldName, primaryAxisGroupByFieldName, secondaryAxisGroupByFieldName, groupByFieldName) and fieldName inside filter recordFilters. They are resolved server-side against the widget object, falling back to the widget's existing object when you don't change it. UUID variants still work and take precedence.
 
 Only provide fields you want to change - others remain unchanged.`,

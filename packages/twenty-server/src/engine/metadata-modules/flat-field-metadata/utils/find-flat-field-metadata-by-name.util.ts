@@ -6,22 +6,24 @@ import { type OrmFlatFieldMetadata } from 'src/engine/metadata-modules/flat-fiel
 import { buildFieldMapsFromFlatObjectMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/build-field-maps-from-flat-object-metadata.util';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 
-export const findFlatFieldMetadataByName = ({
+export const findFlatFieldMetadataByName = <
+  TFlatFieldMetadata extends OrmFlatFieldMetadata = OrmFlatFieldMetadata,
+>({
   fieldName,
   flatObjectMetadata,
   flatFieldMetadataMaps,
 }: {
   fieldName: string;
   flatObjectMetadata: FlatObjectMetadata;
-  flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>;
-}): OrmFlatFieldMetadata | undefined => {
+  flatFieldMetadataMaps: FlatEntityMaps<TFlatFieldMetadata>;
+}): TFlatFieldMetadata | undefined => {
   const fieldMetadataId = buildFieldMapsFromFlatObjectMetadata(
     flatFieldMetadataMaps,
     flatObjectMetadata,
   ).fieldIdByName[fieldName];
 
   return isDefined(fieldMetadataId)
-    ? findFlatEntityByIdInFlatEntityMaps<OrmFlatFieldMetadata>({
+    ? findFlatEntityByIdInFlatEntityMaps<TFlatFieldMetadata>({
         flatEntityId: fieldMetadataId,
         flatEntityMaps: flatFieldMetadataMaps,
       })

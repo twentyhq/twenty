@@ -41,6 +41,7 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
     ViewPermissionsModule,
     CompleteViewUpsertService,
     ViewQueryParamsService,
+    ViewWidgetUpsertService,
     TypeOrmModule.forFeature([ViewEntity]),
   ],
 })

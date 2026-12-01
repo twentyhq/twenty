@@ -14,6 +14,7 @@ import {
 } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-widget-view-tool-context.type';
 import { type PageLayoutWidgetViewToolMaps } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-widget-view-tool-maps.type';
 import { type WidgetViewSnapshot } from 'src/engine/metadata-modules/page-layout/tools/types/widget-view-snapshot.type';
+import { getWidgetViewUnavailableReason } from 'src/engine/metadata-modules/page-layout/tools/utils/get-widget-view-unavailable-reason.util';
 import { resolveWidgetViewId } from 'src/engine/metadata-modules/page-layout-widget/utils/resolve-widget-view-id.util';
 import { RECORD_TABLE_WIDGET_VIEW_TYPES } from 'src/engine/metadata-modules/view/constants/record-table-widget-view-types.constant';
 import {
@@ -118,6 +119,25 @@ export class PageLayoutWidgetViewToolService {
           : undefined,
       flatEntityMaps,
     };
+  }
+
+  findEditableWidgetViewOrThrow(
+    context: PageLayoutWidgetViewToolContext,
+  ): WidgetViewSnapshot {
+    if (context.widgetViewState?.status === 'VISIBLE') {
+      return context.widgetViewState.snapshot;
+    }
+
+    const isWidgetViewNotFound =
+      context.widgetViewState?.status === 'PRIVATE' ||
+      context.widgetViewState?.status === 'MISSING';
+
+    throw new ViewException(
+      getWidgetViewUnavailableReason(context),
+      isWidgetViewNotFound
+        ? ViewExceptionCode.VIEW_NOT_FOUND
+        : ViewExceptionCode.INVALID_VIEW_DATA,
+    );
   }
 
   private computeWidgetViewState({
