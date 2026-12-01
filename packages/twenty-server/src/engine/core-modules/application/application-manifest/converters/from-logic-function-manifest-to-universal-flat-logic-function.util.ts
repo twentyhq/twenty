@@ -125,7 +125,8 @@ export const fromLogicFunctionManifestToUniversalFlatLogicFunction = ({
     sourceHandlerPath: logicFunctionManifest.sourceHandlerPath,
     builtHandlerPath: logicFunctionManifest.builtHandlerPath,
     handlerName: logicFunctionManifest.handlerName,
-    checksum: logicFunctionManifest.builtHandlerChecksum,
+    // null, not undefined: the sync diff skips undefined, so the PREBUILT validation would never see a missing checksum.
+    checksum: logicFunctionManifest.builtHandlerChecksum ?? null,
     cronTriggerSettings: logicFunctionManifest.cronTriggerSettings ?? null,
     ...toStoredEventTriggerSettings(eventTriggerSettings),
     httpRouteTriggerSettings:
