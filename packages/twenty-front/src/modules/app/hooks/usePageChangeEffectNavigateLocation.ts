@@ -1,4 +1,3 @@
-import { getRecordIndexObjectNamePluralFromPathname } from '@/app/utils/getRecordIndexObjectNamePluralFromPathname';
 import { verifyEmailRedirectPathState } from '@/auth/states/verifyEmailRedirectPathState';
 import { ONBOARDING_PATHS } from '@/auth/constants/OnboardingPaths';
 import { ONGOING_USER_CREATION_PATHS } from '@/auth/constants/OngoingUserCreationPaths';
@@ -208,7 +207,10 @@ export const usePageChangeEffectNavigateLocation = () => {
 
   if (
     isMinimalMetadataReady &&
-    isDefined(getRecordIndexObjectNamePluralFromPathname(location.pathname)) &&
+    someMatchingLocationOf([
+      AppPath.RecordIndexPage,
+      AppPath.RecordSplitViewPage,
+    ]) &&
     isNonEmptyString(objectNamePlural) &&
     !isDefined(objectMetadataItem)
   ) {

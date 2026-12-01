@@ -1,4 +1,3 @@
-import { getRecordIndexObjectNamePluralFromPathname } from '@/app/utils/getRecordIndexObjectNamePluralFromPathname';
 import { useWorkspaceRouteObjects } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
 import { RouteContextStoreCoreObjectNameEffect } from '@/context-store/components/RouteContextStoreCoreObjectNameEffect';
 import { RouteContextStoreProviderEffect } from '@/context-store/components/RouteContextStoreProviderEffect';
@@ -57,7 +56,8 @@ export const RouteContextStoreProvider = () => {
   );
   const isRecordIndexPage =
     isCoreWorkflowIndexPage ||
-    isDefined(getRecordIndexObjectNamePluralFromPathname(location.pathname));
+    isMatchingLocation(location, AppPath.RecordIndexPage) ||
+    isMatchingLocation(location, AppPath.RecordSplitViewPage);
   const isCoreWorkflowShowPage = isMatchingLocation(
     location,
     AppPath.WorkflowCoreShowPage,
