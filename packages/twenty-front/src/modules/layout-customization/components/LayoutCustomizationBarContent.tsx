@@ -16,6 +16,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { doNotTranslate } from 'twenty-shared/i18n';
 import { isDefined } from 'twenty-shared/utils';
 import { IconGripVertical, IconPaint } from 'twenty-ui/icon';
 import { VisuallyHidden } from 'twenty-ui/primitives/accessibility';
@@ -281,7 +282,9 @@ export const LayoutCustomizationBarContent = ({
             <StyledDragHandle
               type="button"
               aria-label={t`Move layout customization bar`}
-              aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight Home"
+              aria-keyshortcuts={doNotTranslate(
+                'ArrowUp ArrowDown ArrowLeft ArrowRight Home',
+              )}
               aria-describedby={dragHandleDescriptionId}
               onPointerDown={handleDragHandlePointerDown}
               onKeyDown={handleDragHandleKeyDown}
