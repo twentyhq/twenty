@@ -632,12 +632,22 @@ describe('LocalDriver.execute', () => {
         timeoutMs: 10_000,
       });
 
-    const executionWindows = (await Promise.all([execute(), execute()]))
+    const startTime = Date.now();
+    const results = await Promise.all([execute(), execute()]);
+    const elapsedMs = Date.now() - startTime;
+
+    const executionWindows = results
       .map(({ data }) => data as { startedAt: number; endedAt: number })
       .sort((first, second) => first.startedAt - second.startedAt);
 
     expect(executionWindows[1].startedAt).toBeGreaterThanOrEqual(
       executionWindows[0].endedAt,
+    );
+    expect(
+      results[0].billedDurationMs + results[1].billedDurationMs,
+    ).toBeLessThanOrEqual(elapsedMs);
+    expect(results.map(({ duration }) => duration)).toEqual(
+      results.map(({ billedDurationMs }) => billedDurationMs),
     );
   });
 });
