@@ -59,6 +59,12 @@ const getWidget = (widgetId: string) =>
     toolArguments: { widgetId },
   });
 
+const updateWidget = (toolArguments: Record<string, unknown>) =>
+  runPageLayoutTool<object>({
+    toolName: 'update_page_layout_widget',
+    toolArguments,
+  });
+
 describe('MCP page layout tools (integration)', () => {
   let pageLayoutId: string;
   let pageLayoutTabId: string;
@@ -294,6 +300,28 @@ describe('MCP page layout tools (integration)', () => {
         filters: [],
       },
       viewUnavailableReason: null,
+    });
+  });
+
+  it('should show the widget as cards, then restore its embedded view', async () => {
+    await updateWidget({
+      widgetId: relatedRecordsWidgetId,
+      fieldDisplayMode: 'CARD',
+    });
+
+    expect(await getWidget(relatedRecordsWidgetId)).toMatchObject({
+      widget: { layout: 'CARD' },
+      view: null,
+    });
+
+    await updateWidget({
+      widgetId: relatedRecordsWidgetId,
+      fieldDisplayMode: 'TABLE',
+    });
+
+    expect(await getWidget(relatedRecordsWidgetId)).toMatchObject({
+      widget: { layout: 'KANBAN' },
+      view: { layout: 'KANBAN', isScopedToCurrentRecord: true },
     });
   });
 

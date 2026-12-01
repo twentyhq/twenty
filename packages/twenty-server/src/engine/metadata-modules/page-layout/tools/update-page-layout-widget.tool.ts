@@ -8,6 +8,13 @@ import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { getToolExecutionErrorMessage } from 'src/engine/core-modules/tool-provider/utils/build-tool-execution-failure.util';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
+import { PageLayoutWidgetViewToolService } from 'src/engine/metadata-modules/page-layout/tools/services/page-layout-widget-view-tool.service';
+import { computeFieldWidgetConfigurationUpdate } from 'src/engine/metadata-modules/page-layout/tools/utils/compute-field-widget-configuration-update.util';
+import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget/enums/field-display-mode.enum';
+import {
+  PageLayoutWidgetException,
+  PageLayoutWidgetExceptionCode,
+} from 'src/engine/metadata-modules/page-layout-widget/exceptions/page-layout-widget.exception';
 import { PAGE_LAYOUT_TOOL_ACCESS_POLICY } from 'src/engine/metadata-modules/page-layout/tools/constants/page-layout-tool-access-policy.constant';
 import { PageLayoutToolService } from 'src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service';
 import { PageLayoutWidgetService } from 'src/engine/metadata-modules/page-layout-widget/services/page-layout-widget.service';
@@ -43,6 +50,23 @@ const updatePageLayoutWidgetSchema = z.object({
       'New object name, singular or plural. Resolved to a UUID — alternative to objectMetadataId.',
     ),
   configuration: widgetConfigurationSchemaWithoutDefaults.optional(),
+  fieldDisplayMode: z
+    .enum([
+      FieldDisplayMode.FIELD,
+      FieldDisplayMode.CARD,
+      FieldDisplayMode.EDITOR,
+      FieldDisplayMode.TABLE,
+    ])
+    .optional()
+    .describe(
+      'Related Records / field widgets (type FIELD) only: Edit Layout "Layout" Field, Card or Editor. TABLE shows the widget\'s existing embedded view again',
+    ),
+  isUIEditable: z
+    .boolean()
+    .optional()
+    .describe(
+      '"Allow editing": inline editing of records in the widget. Takes effect on Table and Kanban layouts of Related Records widgets and on record table widgets',
+    ),
 });
 
 @DefineTool({
@@ -54,7 +78,9 @@ Use get_dashboard or list_record_page_layouts first to find the widgetId and tab
 
 You can reference the object and fields by NAME instead of UUID: pass objectName and the *FieldName variants in configuration (aggregateFieldName, primaryAxisGroupByFieldName, secondaryAxisGroupByFieldName, groupByFieldName) and fieldName inside filter recordFilters. They are resolved server-side against the widget object, falling back to the widget's existing object when you don't change it. UUID variants still work and take precedence.
 
-Only provide fields you want to change - others remain unchanged.`,
+Only provide fields you want to change - others remain unchanged.
+
+For Related Records widgets (type FIELD): never send type or configuration; use the dedicated keys such as fieldDisplayMode and isUIEditable. The word FIELD means three things here: widget type FIELD (a field or Related Records widget), configurationType FIELD (its configuration), and fieldDisplayMode FIELD (the inline Field layout).`,
   category: ToolCategory.PAGE_LAYOUT,
   accessPolicy: PAGE_LAYOUT_TOOL_ACCESS_POLICY,
   icon: 'IconAppWindow',
@@ -67,6 +93,7 @@ export class UpdatePageLayoutWidgetTool extends BaseTool<
   constructor(
     private readonly pageLayoutToolService: PageLayoutToolService,
     private readonly pageLayoutWidgetService: PageLayoutWidgetService,
+    private readonly pageLayoutWidgetViewToolService: PageLayoutWidgetViewToolService,
   ) {
     super();
   }
@@ -78,7 +105,36 @@ export class UpdatePageLayoutWidgetTool extends BaseTool<
     typeof updatePageLayoutWidgetSchema
   >): Promise<ToolOutput> {
     try {
-      const { widgetId, objectName, configuration, ...rest } = parameters;
+      const {
+        widgetId,
+        objectName,
+        configuration,
+        fieldDisplayMode,
+        isUIEditable,
+        ...rest
+      } = parameters;
+
+      const hasFieldWidgetSettingsUpdate =
+        isDefined(fieldDisplayMode) || isDefined(isUIEditable);
+
+      if (hasFieldWidgetSettingsUpdate && isDefined(configuration)) {
+        throw new PageLayoutWidgetException(
+          'Send fieldDisplayMode and isUIEditable without configuration.',
+          PageLayoutWidgetExceptionCode.INVALID_PAGE_LAYOUT_WIDGET_DATA,
+        );
+      }
+
+      const fieldWidgetConfiguration = hasFieldWidgetSettingsUpdate
+        ? computeFieldWidgetConfigurationUpdate({
+            fieldDisplayMode,
+            isUIEditable,
+            context:
+              await this.pageLayoutWidgetViewToolService.loadContextOrThrow({
+                workspaceId: context.workspaceId,
+                widgetId,
+              }),
+          })
+        : undefined;
 
       const hasConfigurationUpdate =
         isDefined(configuration) && !isEmptyObject(configuration);
@@ -148,7 +204,7 @@ export class UpdatePageLayoutWidgetTool extends BaseTool<
         Object.entries({
           ...rest,
           objectMetadataId: resolvedObjectMetadataId,
-          configuration: resolvedConfiguration,
+          configuration: resolvedConfiguration ?? fieldWidgetConfiguration,
         }).filter(([key, value]) => {
           if (!isDefined(value)) {
             return false;

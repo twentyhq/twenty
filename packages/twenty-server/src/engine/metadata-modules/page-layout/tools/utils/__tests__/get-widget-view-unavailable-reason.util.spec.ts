@@ -360,6 +360,21 @@ describe('getWidgetViewUnavailableReason', () => {
       ).toContain('can only be displayed as FIELD, EDITOR');
     });
 
+    it('points a field widget with several display modes to update_page_layout_widget fieldDisplayMode', () => {
+      expect(
+        getWidgetViewUnavailableReason(
+          buildContext({
+            flatWidget: buildFieldWidget({
+              fieldMetadataId: COMPANY_NAME_FIELD_ID,
+              fieldDisplayMode: FieldDisplayMode.FIELD,
+            }),
+          }),
+        ),
+      ).toContain(
+        'Change its layout with update_page_layout_widget fieldDisplayMode.',
+      );
+    });
+
     it('does not offer a display mode switch for a field widget that can only be displayed as FIELD', () => {
       const reason = getWidgetViewUnavailableReason(
         buildContext({
@@ -419,7 +434,7 @@ describe('getWidgetViewUnavailableReason', () => {
 
       expect(reason).toContain(`Widget "${WIDGET_TITLE}" is shown as CARD`);
       expect(reason).toContain(
-        'Ask the user to switch it back to Layout > Table in Edit Layout',
+        `{"widgetId":"${WIDGET_ID}","fieldDisplayMode":"TABLE"}`,
       );
     });
 
@@ -442,7 +457,7 @@ describe('getWidgetViewUnavailableReason', () => {
       );
 
       expect(reason).toContain('is private to another user');
-      expect(reason).not.toContain('switch it back');
+      expect(reason).not.toContain('"fieldDisplayMode":"TABLE"');
     });
 
     it('asks the user to pick a layout when the stored view of a one-to-many relation widget is not anchored to the relation', () => {

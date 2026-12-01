@@ -7,7 +7,9 @@ import {
 } from 'twenty-shared/types';
 
 import { PageLayoutToolService } from 'src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service';
+import { PageLayoutWidgetViewToolService } from 'src/engine/metadata-modules/page-layout/tools/services/page-layout-widget-view-tool.service';
 import { PageLayoutWidgetService } from 'src/engine/metadata-modules/page-layout-widget/services/page-layout-widget.service';
+import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget/enums/field-display-mode.enum';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 import { UpdatePageLayoutWidgetTool } from 'src/engine/metadata-modules/page-layout/tools/update-page-layout-widget.tool';
 import { EMPTY_ORCHESTRATOR_FAILURE_REPORT } from 'src/engine/workspace-manager/workspace-migration/constant/empty-orchestrator-failure-report.constant';
@@ -51,6 +53,9 @@ const buildDeps = () => ({
       ]),
     }),
   },
+  pageLayoutWidgetViewToolService: {
+    loadContextOrThrow: jest.fn(),
+  },
 });
 
 const createTool = async (deps: ReturnType<typeof buildDeps>) => {
@@ -61,6 +66,10 @@ const createTool = async (deps: ReturnType<typeof buildDeps>) => {
       {
         provide: PageLayoutWidgetService,
         useValue: deps.pageLayoutWidgetService,
+      },
+      {
+        provide: PageLayoutWidgetViewToolService,
+        useValue: deps.pageLayoutWidgetViewToolService,
       },
     ],
   }).compile();
@@ -216,5 +225,33 @@ describe('update_page_layout_widget tool', () => {
         'Failed to update widget: Validation errors:\n[pageLayoutWidget] Title is required',
       error: 'Validation errors:\n[pageLayoutWidget] Title is required',
     });
+  });
+
+  it('refuses fieldDisplayMode sent together with configuration', async () => {
+    const deps = buildDeps();
+    const tool = await createTool(deps);
+
+    const result = await tool.execute({
+      context: { workspaceId: WORKSPACE_ID },
+      input: tool.inputSchema.parse({
+        widgetId: WIDGET_ID,
+        fieldDisplayMode: FieldDisplayMode.CARD,
+        configuration: {
+          configurationType: WidgetConfigurationType.AGGREGATE_CHART,
+          aggregateFieldName: 'amount',
+          aggregateOperation: AggregateOperations.SUM,
+          displayDataLabel: false,
+        },
+      }),
+    });
+
+    expect(result).toMatchObject({
+      success: false,
+      error: 'Send fieldDisplayMode and isUIEditable without configuration.',
+    });
+    expect(
+      deps.pageLayoutWidgetViewToolService.loadContextOrThrow,
+    ).not.toHaveBeenCalled();
+    expect(deps.pageLayoutWidgetService.update).not.toHaveBeenCalled();
   });
 });

@@ -68,7 +68,12 @@ const buildFieldWidgetReason = ({
     !isDefined(flatWidget.configuration.nestedRelationFieldMetadataId) &&
     !availableDisplayModes.includes(FieldDisplayMode.TABLE)
   ) {
-    return `Widget "${flatWidget.title}" shows field "${flatFieldMetadata.name}" (${flatFieldMetadata.type}), which can only be displayed as ${availableDisplayModes.join(', ')}; it has no view settings.`;
+    const fieldDisplayModeHint =
+      availableDisplayModes.length > 1
+        ? ' Change its layout with update_page_layout_widget fieldDisplayMode.'
+        : '';
+
+    return `Widget "${flatWidget.title}" shows field "${flatFieldMetadata.name}" (${flatFieldMetadata.type}), which can only be displayed as ${availableDisplayModes.join(', ')}; it has no view settings.${fieldDisplayModeHint}`;
   }
 
   const storedFlatView = isDefined(storedViewId)
@@ -95,7 +100,7 @@ const buildFieldWidgetReason = ({
     return buildNoEmbeddedViewReason(context);
   }
 
-  return `Widget "${flatWidget.title}" is shown as ${PAGE_LAYOUT_WIDGET_LAYOUT_BY_FIELD_DISPLAY_MODE[fieldDisplayMode]}. Ask the user to switch it back to Layout > Table in Edit Layout to show its embedded view.`;
+  return `Widget "${flatWidget.title}" is shown as ${PAGE_LAYOUT_WIDGET_LAYOUT_BY_FIELD_DISPLAY_MODE[fieldDisplayMode]}. Switch it back to its embedded view first with update_page_layout_widget {"widgetId":"${flatWidget.id}","fieldDisplayMode":"TABLE"}, then change the view.`;
 };
 
 export const getWidgetViewUnavailableReason = (
