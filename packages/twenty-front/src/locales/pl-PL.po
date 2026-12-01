@@ -4054,6 +4054,11 @@ msgstr "Wystąpił błąd podczas przesyłania zdjęcia."
 msgid "An error occurred."
 msgstr "Wystąpił błąd."
 
+#. js-lingui-id: fK2RVN
+#: src/modules/object-core/agents/hooks/useGetCoreAgentTriggerDescription.ts
+msgid "An event emitted by this agent's app"
+msgstr ""
+
 #. js-lingui-id: CKXJCD
 #: src/modules/object-record/record-index/export/utils/getRecordExportFields.ts
 msgid "An export field is no longer available."
@@ -4301,6 +4306,11 @@ msgstr "Nie można było załadować konfiguracji aplikacji. Sprawdź połączen
 msgid "App deleted successfully"
 msgstr "Aplikacja została usunięta pomyślnie"
 
+#. js-lingui-id: 1mPfpo
+#: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
+msgid "App event"
+msgstr ""
+
 #. js-lingui-id: Oh+wHS
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -4506,6 +4516,7 @@ msgstr "aplikacje"
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
 #: src/modules/settings/domains/components/SettingPublicDomain.tsx
 #: src/modules/settings/hooks/useSettingsNavigationItems.tsx
+#: src/modules/side-panel/pages/workflow/trigger-type/components/SidePanelWorkflowSelectTriggerTypeContent.tsx
 #: src/pages/settings/accounts/SettingsAccounts.tsx
 #: src/pages/settings/applications/SettingsApplicationDetails.tsx
 #: src/pages/settings/applications/SettingsAvailableApplicationDetails.tsx
@@ -10746,6 +10757,11 @@ msgstr "Malejąco"
 msgid "Describe a {objectLabel} and what changed on it"
 msgstr "Opisz element {objectLabel} i co się w nim zmieniło"
 
+#. js-lingui-id: KiVyCa
+#: src/modules/object-core/agents/utils/getCoreAgentTestHint.ts
+msgid "Describe the event and its properties"
+msgstr ""
+
 #. js-lingui-id: 3QTkmB
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentGenerateStepPromptTab.tsx
 msgid "Describe the role of the AI and how it should do the task..."
@@ -12996,6 +13012,8 @@ msgstr "wydarzenie"
 #: src/modules/log-console/utils/__tests__/getLogConsoleFieldFilters.test.ts
 #: src/modules/settings/event-logs/utils/getColumnsForEventLogTable.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/wait-for-event-action/components/WorkflowEditActionWaitForEvent.tsx
+#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerAppEventForm.tsx
+#: src/modules/workflow/workflow-variables/constants/WorkflowPersistedOutputSchemaLabels.ts
 #: src/pages/settings/applications/tabs/SettingsApplicationTimelineActivityTypeSettingsTab.tsx
 msgid "Event"
 msgstr "Wydarzenie"
@@ -16257,6 +16275,7 @@ msgstr "Ikony"
 #. js-lingui-id: S0kLOH
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
 #: src/modules/workflow/components/WorkflowEditUpdateEventFieldsMultiSelect.tsx
+#: src/modules/workflow/workflow-variables/constants/WorkflowPersistedOutputSchemaLabels.ts
 #: src/pages/settings/admin-panel/SettingsAdminUserDetail.tsx
 msgid "ID"
 msgstr "ID"
@@ -22419,6 +22438,11 @@ msgstr "Ustawienia uprawnień obiektów i pól"
 msgid "Objects, fields and indexes that shape your records."
 msgstr "Obiekty, pola i indeksy kształtujące Twoje rekordy."
 
+#. js-lingui-id: tSPnfm
+#: src/modules/workflow/workflow-variables/constants/WorkflowPersistedOutputSchemaLabels.ts
+msgid "Occurred at"
+msgstr ""
+
 #. js-lingui-id: BwJKBw
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
 msgid "of"
@@ -24532,6 +24556,7 @@ msgstr ""
 
 #. js-lingui-id: l/UFPv
 #: src/modules/settings/event-logs/utils/getColumnsForEventLogTable.tsx
+#: src/modules/workflow/workflow-variables/constants/WorkflowPersistedOutputSchemaLabels.ts
 msgid "Properties"
 msgstr "Właściwości"
 
@@ -27831,6 +27856,11 @@ msgstr "Zaznacz wszystkie rekordy"
 msgid "Select all rows"
 msgstr "Zaznacz wszystkie wiersze"
 
+#. js-lingui-id: a6+167
+#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerAppEventForm.tsx
+msgid "Select an event"
+msgstr ""
+
 #. js-lingui-id: hVPa4O
 #: src/modules/object-core/agents/components/CoreAgentRecordTriggerForm.tsx
 #: src/modules/spreadsheet-import/steps/components/MatchColumnsStep/components/UnmatchColumn.tsx
@@ -29506,6 +29536,11 @@ msgstr "Rozpoczęto"
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
 msgid "Started automatically"
 msgstr "Uruchomiono automatycznie"
+
+#. js-lingui-id: HkgQrr
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
+msgid "Started by the {eventName} app event"
+msgstr ""
 
 #. js-lingui-id: BWWnfa
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
@@ -31243,6 +31278,11 @@ msgstr "Ten agent zwykle działa {details}, bez wiadomości. Poproś go, aby wyk
 #: src/modules/object-core/agents/utils/getCoreAgentTestHint.ts
 msgid "This agent normally starts on “{label}” for {details}, with that record. Describe one to see how it handles it."
 msgstr "Ten agent zwykle rozpoczyna działanie przy „{label}” dla {details}, z tym rekordem. Opisz jeden, aby zobaczyć, jak sobie z nim radzi."
+
+#. js-lingui-id: fDXcFD
+#: src/modules/object-core/agents/utils/getCoreAgentTestHint.ts
+msgid "This agent normally starts when its app emits an event, with that event. Describe one to see how it handles it."
+msgstr ""
 
 #. js-lingui-id: PGt3yj
 #: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
