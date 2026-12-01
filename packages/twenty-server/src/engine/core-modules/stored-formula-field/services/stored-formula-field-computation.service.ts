@@ -14,6 +14,7 @@ import {
 } from 'src/engine/core-modules/stored-formula-field/utils/build-stored-formula-column-expressions.util';
 import { buildStoredFormulaRecordUpdate } from 'src/engine/core-modules/stored-formula-field/utils/build-stored-formula-record-update.util';
 import { getStoredFormulaWatchPlans } from 'src/engine/core-modules/stored-formula-field/utils/build-stored-formula-watch-plans.util';
+import { getStoredFormulaComputedFieldNames } from 'src/engine/core-modules/stored-formula-field/utils/get-stored-formula-computed-field-names.util';
 import { isRecordIdAtOrBefore } from 'src/engine/core-modules/stored-formula-field/utils/is-record-id-at-or-before.util';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
@@ -25,15 +26,6 @@ import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 
 const RECORD_ID_COLUMN = quoteColumn(COMPUTED_COLUMN_RECORD_ALIAS, 'id');
-
-const getComputedFieldNames = (
-  passes: StoredFormulaComputationPass[],
-): Set<string> =>
-  new Set(
-    passes.flatMap(({ columnExpressions }) =>
-      columnExpressions.map(({ fieldName }) => fieldName),
-    ),
-  );
 
 type RecomputeRecordsParameters = {
   flatObjectMetadata: Pick<FlatObjectMetadata, 'nameSingular'>;
@@ -168,7 +160,7 @@ export class StoredFormulaFieldComputationService {
         });
       }
 
-      const computedFieldNames = getComputedFieldNames(
+      const computedFieldNames = getStoredFormulaComputedFieldNames(
         resolvedColumnExpressions.passes,
       );
       // An earlier attempt may have written these without marking their readers, so its writes no longer show as changes
@@ -298,7 +290,7 @@ export class StoredFormulaFieldComputationService {
       }
 
       const { flatObjectMetadata, passes } = resolvedColumnExpressions;
-      const computedFieldNames = getComputedFieldNames(passes);
+      const computedFieldNames = getStoredFormulaComputedFieldNames(passes);
       const { flatObjectMetadataMaps, flatFieldMetadataMaps } =
         getWorkspaceContext();
       const { relatedRecordWatchPlansByObjectMetadataId } =
