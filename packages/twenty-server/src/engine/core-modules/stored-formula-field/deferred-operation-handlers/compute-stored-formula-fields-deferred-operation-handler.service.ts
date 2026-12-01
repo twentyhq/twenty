@@ -33,7 +33,7 @@ export class ComputeStoredFormulaFieldsDeferredOperationHandlerService implement
   }: DeferredWorkspaceOperationExecutionArgs<
     DeferredWorkspaceOperationPayload<'compute_storedFormulaFields'>
   >): Promise<void> {
-    // A live run already holding ids may compute them with the formula as it was before this change
+    // A live run already holding ids may have loaded the previous expression of the formula
     await this.storedFormulaFieldDirtyRecordService.markProcessingRecordsDirty({
       workspaceId,
       objectMetadataId,
