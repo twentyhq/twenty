@@ -1,3 +1,4 @@
+import { type ObjectPermissionsByObjectMetadataId } from '@/object-metadata/types/ObjectPermissionsByObjectMetadataId';
 import { getDefaultObjectPermissions } from '@/object-metadata/utils/getDefaultObjectPermissions';
 import { getRecordIndexExportSelections } from '@/object-record/record-index/export/utils/getRecordIndexExportSelections';
 import { AggregateOperations } from '@/object-record/record-table/constants/AggregateOperations';
@@ -65,7 +66,7 @@ describe('getRecordIndexExportSelections', () => {
 
   const exportQuery = (
     isLookupColumnsEnabled: boolean,
-    objectPermissionsByObjectMetadataId = {},
+    objectPermissionsByObjectMetadataId: ObjectPermissionsByObjectMetadataId = {},
   ) =>
     buildRecordExportQuery({
       objectNameSingular: 'person',

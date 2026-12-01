@@ -26,7 +26,7 @@ export const getRelationWithArgumentsFromRecordExportSelection = ({
   );
   const nodeSelections = edgeSelections
     .flatMap((edgeSelection) => edgeSelection.selections)
-    .filter((edgeSelection) => edgeSelection.fieldName === 'node')
+    .filter((edgeChildSelection) => edgeChildSelection.fieldName === 'node')
     .flatMap((nodeSelection) => nodeSelection.selections);
   const filter = relationArguments?.filter;
   const orderBy = relationArguments?.orderBy;

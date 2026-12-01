@@ -146,6 +146,9 @@ const findSelectedFieldOrThrow = ({
   return selectedField;
 };
 
+// The keys of a file, as the API's FileObject type declares them
+const FILE_KEYS = ['fileId', 'label', 'extension', 'url'];
+
 const withoutTypename = (selections: RecordExportSelection[]) =>
   selections.filter((selection) => !isTypenameSelection(selection));
 
@@ -172,19 +175,12 @@ const toScalarExportFieldOrThrow = ({
 
   const subSelections = withoutTypename(selection.selections);
   const subFieldNames = subSelections.map(({ fieldName }) => fieldName);
-  const subFieldLabels = FIELD_SUB_FIELD_LABELS[selectedField.type];
-
-  // Files are objects the CSV keeps in one cell, with only the keys the query selects
-  if (selectedField.type === FieldMetadataType.FILES) {
-    return {
-      name: selectedField.name,
-      label: selectedField.label,
-      type: selectedField.type,
-      ...(subFieldNames.length > 0 && { selectedKeys: subFieldNames }),
-    };
-  }
-
-  const knownSubFieldNames = new Set(Object.keys(subFieldLabels ?? {}));
+  const isFilesField = selectedField.type === FieldMetadataType.FILES;
+  const knownSubFieldNames = new Set(
+    isFilesField
+      ? FILE_KEYS
+      : Object.keys(FIELD_SUB_FIELD_LABELS[selectedField.type] ?? {}),
+  );
   const unknownSubFieldName = subFieldNames.find(
     (subFieldName) => !knownSubFieldNames.has(subFieldName),
   );
@@ -198,14 +194,29 @@ const toScalarExportFieldOrThrow = ({
     );
   }
 
-  const subFieldSelectedKeys = Object.fromEntries(
-    subSelections.flatMap(({ fieldName, selections }) => {
-      const selectedKeys = withoutTypename(selections).map(
-        (keySelection) => keySelection.fieldName,
-      );
+  // Files are objects the CSV keeps in one cell, with only the keys the query selects
+  if (isFilesField) {
+    return {
+      name: selectedField.name,
+      label: selectedField.label,
+      type: selectedField.type,
+      ...(selection.selections.length > 0 && { selectedKeys: subFieldNames }),
+    };
+  }
 
-      return selectedKeys.length > 0 ? [[fieldName, selectedKeys]] : [];
-    }),
+  const subFieldSelectedKeys = Object.fromEntries(
+    subSelections.flatMap(({ fieldName, selections }) =>
+      selections.length > 0
+        ? [
+            [
+              fieldName,
+              withoutTypename(selections).map(
+                (keySelection) => keySelection.fieldName,
+              ),
+            ],
+          ]
+        : [],
+    ),
   );
 
   return {

@@ -216,6 +216,35 @@ describe('buildRecordExportFieldsFromSelection', () => {
     );
   });
 
+  it('exports no keys of a value whose selection only asks for __typename', () => {
+    const columns = buildColumns([
+      selection({
+        fieldName: 'linkedinLink',
+        selections: [
+          selection({
+            fieldName: 'secondaryLinks',
+            selections: [selection({ fieldName: '__typename' })],
+          }),
+        ],
+      }),
+      selection({
+        fieldName: 'avatarFile',
+        selections: [selection({ fieldName: '__typename' })],
+      }),
+    ]);
+
+    expect(
+      formatRecordExportRow({
+        columns,
+        record: {
+          id: 'person-1',
+          linkedinLink: { secondaryLinks: [{ url: 'ada.dev', label: 'Blog' }] },
+          avatarFile: [{ fileId: 'file-1', url: 'https://signed' }],
+        },
+      }),
+    ).toBe('person-1,[{}],[{}]\n');
+  });
+
   it('exports every sub-field of a composite field selected without any', () => {
     expect(buildColumns([selection({ fieldName: 'name' })]).slice(1)).toEqual([
       expect.objectContaining({ subFieldName: 'firstName' }),
@@ -458,6 +487,15 @@ describe('buildRecordExportFieldsFromSelection', () => {
       [
         selection({
           fieldName: 'city',
+          selections: [selection({ fieldName: 'bogus' })],
+        }),
+      ],
+      'is not a sub-field of',
+    ],
+    [
+      [
+        selection({
+          fieldName: 'avatarFile',
           selections: [selection({ fieldName: 'bogus' })],
         }),
       ],
