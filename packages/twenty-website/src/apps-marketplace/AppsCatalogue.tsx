@@ -23,11 +23,7 @@ import { AppCards } from './AppCards';
 import { type MarketplaceApp } from './marketplace-app';
 
 // Few apps: one grid, the team's picks first.
-const FEATURED_APP_NAMES: readonly string[] = [
-  'slack',
-  'granola',
-  'teams',
-];
+const FEATURED_APP_NAMES: readonly string[] = ['slack', 'granola', 'teams'];
 
 // The partners directory's header.
 const Header = styled.div`
