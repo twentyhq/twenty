@@ -1,31 +1,24 @@
 import { styled } from '@linaria/react';
-import { type DynamicToolUIPart, type ToolUIPart } from 'ai';
 import { plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
-import { IconChevronRight, ThinkingOrbitLoaderIcon } from 'twenty-ui/icon';
-import { useIcons } from 'twenty-ui/icon/provider';
-import { Badge } from 'twenty-ui/primitives/data-display';
+import { IconChevronRight } from 'twenty-ui/icon';
 import { Collapsible } from 'twenty-ui/primitives/layout';
 import { Text } from 'twenty-ui/primitives/typography';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
-import { type RenderAiChatAuthorHeader } from '@/ai-chat/thinking-steps/types/RenderAiChatAuthorHeader';
 import { ThinkingReasoningStepRow } from '@/ai-chat/thinking-steps/components/ThinkingReasoningStepRow';
 import { ThinkingStepsSummaryIndicator } from '@/ai-chat/thinking-steps/components/ThinkingStepsSummaryIndicator';
 import { ThinkingToolStepRow } from '@/ai-chat/thinking-steps/components/ThinkingToolStepRow';
-import { thinkingStepsIsExpandedFamilyState } from '@/ai-chat/thinking-steps/states/thinkingStepsIsExpandedFamilyState';
 import { useLingeringActiveToolPart } from '@/ai-chat/thinking-steps/hooks/useLingeringActiveToolPart';
+import { thinkingStepsIsExpandedFamilyState } from '@/ai-chat/thinking-steps/states/thinkingStepsIsExpandedFamilyState';
+import { type RenderAiChatAuthorHeader } from '@/ai-chat/thinking-steps/types/RenderAiChatAuthorHeader';
 import { type ThinkingStepPart } from '@/ai-chat/thinking-steps/types/ThinkingStepPart';
 import { getThinkingStepLabel } from '@/ai-chat/thinking-steps/utils/getThinkingStepLabel';
 import { isThinkingStepPartActive } from '@/ai-chat/thinking-steps/utils/isThinkingStepPartActive';
 import { useToolDisplayContext } from '@/ai/hooks/useToolDisplayContext';
-import { getToolDisplayIcon } from '@/ai/utils/getToolDisplayIcon';
-import { getToolDisplayIconColor } from '@/ai/utils/getToolDisplayIconColor';
-import { unwrapToolPartInput } from '@/ai/utils/tool-display/unwrapToolPartInput';
 import { useAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyState';
-import { ColoredIcon } from '@/ui/icon/components/ColoredIcon';
 import { formatRoundedDuration } from '~/utils/format/formatRoundedDuration';
 
 const StyledContainer = styled.div`
@@ -48,11 +41,11 @@ const StyledSummaryButton = styled.button`
   background: none;
   border: none;
   border-radius: ${themeCssVariables.border.radius.sm};
-  color: ${themeCssVariables.font.color.tertiary};
+  color: ${themeCssVariables.font.color.light};
   cursor: pointer;
   display: flex;
   font-family: inherit;
-  gap: ${themeCssVariables.spacing[2]};
+  gap: ${themeCssVariables.spacing[1]};
   max-width: 100%;
   min-height: 24px;
   min-width: 0;
@@ -60,7 +53,7 @@ const StyledSummaryButton = styled.button`
   width: fit-content;
 
   &:hover {
-    color: ${themeCssVariables.font.color.primary};
+    color: ${themeCssVariables.font.color.tertiary};
   }
 
   &:focus-visible {
@@ -69,14 +62,8 @@ const StyledSummaryButton = styled.button`
   }
 
   &[data-is-under-header] {
-    color: ${themeCssVariables.font.color.light};
-    gap: ${themeCssVariables.spacing[1]};
     margin-top: calc(-1 * ${themeCssVariables.spacing[2]});
     min-height: 20px;
-  }
-
-  &[data-is-under-header]:hover {
-    color: ${themeCssVariables.font.color.tertiary};
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -115,7 +102,6 @@ const StyledHeaderTrigger = styled.div`
 
 const StyledChevronContainer = styled.div`
   align-items: center;
-  color: ${themeCssVariables.font.color.light};
   display: flex;
   flex-shrink: 0;
   height: 16px;
@@ -176,7 +162,6 @@ export const ThinkingStepsDisplay = ({
     { messageId, renderItemIndex },
   );
   const displayContext = useToolDisplayContext();
-  const { getIcon } = useIcons();
 
   const activePart = parts.findLast((part) =>
     isThinkingStepPartActive(part, isLastMessageStreaming),
@@ -185,22 +170,6 @@ export const ThinkingStepsDisplay = ({
     isLastMessageStreaming &&
     (isDefined(activePart) || isTrailingWhileStreaming);
   const [wasWorkingOnMount] = useState(isWorking);
-
-  const renderToolIcon = (toolPart: ToolUIPart | DynamicToolUIPart) => {
-    const { toolName } = unwrapToolPartInput(toolPart);
-
-    return (
-      <ColoredIcon
-        Icon={getToolDisplayIcon({ toolName, displayContext, getIcon })}
-        color={
-          getToolDisplayIconColor({ toolName, displayContext }) ??
-          theme.font.color.tertiary
-        }
-        size={theme.icon.size.md}
-        stroke={theme.icon.stroke.sm}
-      />
-    );
-  };
 
   const activeToolPart = useLingeringActiveToolPart({
     activeToolPart:
@@ -218,61 +187,17 @@ export const ThinkingStepsDisplay = ({
       })
     : t`Thinking`;
 
-  const workDuration = isDefined(workDurationMs)
-    ? formatRoundedDuration(workDurationMs)
-    : undefined;
-  const stepCountLabel = plural(parts.length, {
-    one: '# step',
-    other: '# steps',
-  });
-  const summaryLabel = isDefined(workDuration)
-    ? `${parts.length} · ${workDuration}`
-    : `${parts.length}`;
-  const summaryAccessibleLabel = isDefined(workDuration)
-    ? t`${stepCountLabel}, ${workDuration}`
-    : stepCountLabel;
+  const summaryLabel = isDefined(workDurationMs)
+    ? t`Thought for ${formatRoundedDuration(workDurationMs)}`
+    : plural(parts.length, { one: '# step', other: '# steps' });
 
-  const workingIcon = isDefined(activeToolPart) ? (
-    renderToolIcon(activeToolPart)
-  ) : (
-    <ThinkingOrbitLoaderIcon size={theme.icon.size.md} />
+  const workingIndicator = (
+    <ThinkingStepsSummaryIndicator
+      labelKey={activeToolPart?.toolCallId ?? 'thinking'}
+      label={workingLabel}
+    />
   );
-
   const hasAuthorHeader = isDefined(renderAuthorHeader);
-
-  const trigger = (
-    <Collapsible.Trigger
-      render={
-        <StyledSummaryButton
-          aria-label={isWorking ? undefined : summaryAccessibleLabel}
-        />
-      }
-    >
-      {isWorking ? (
-        <>
-          <ThinkingStepsSummaryIndicator
-            iconKey={activeToolPart?.toolCallId ?? 'thinking'}
-            icon={hasAuthorHeader ? undefined : workingIcon}
-            labelKey={activeToolPart?.toolCallId ?? 'thinking'}
-            label={workingLabel}
-            isWorking
-          />
-          {parts.length > 1 && <Badge>{parts.length}</Badge>}
-        </>
-      ) : (
-        <Badge>{summaryLabel}</Badge>
-      )}
-      {!isWorking && (
-        <StyledChevronContainer>
-          <IconChevronRight size={theme.icon.size.sm} />
-        </StyledChevronContainer>
-      )}
-    </Collapsible.Trigger>
-  );
-
-  const thoughtLabel = isDefined(workDuration)
-    ? t`Thought for ${workDuration}`
-    : stepCountLabel;
 
   return (
     <Collapsible.Root
@@ -280,7 +205,7 @@ export const ThinkingStepsDisplay = ({
       onOpenChange={setIsExpanded}
       render={<StyledContainer data-hover-card-ignore />}
     >
-      {hasAuthorHeader ? (
+      {hasAuthorHeader && (
         <Collapsible.Trigger
           nativeButton={false}
           render={<StyledHeaderTrigger />}
@@ -290,34 +215,33 @@ export const ThinkingStepsDisplay = ({
             status: isWorking ? (
               <>
                 <StyledStatusSeparator>·</StyledStatusSeparator>
-                <ThinkingStepsSummaryIndicator
-                  iconKey={activeToolPart?.toolCallId ?? 'thinking'}
-                  labelKey={activeToolPart?.toolCallId ?? 'thinking'}
-                  label={workingLabel}
-                  isWorking
-                />
+                {workingIndicator}
               </>
             ) : undefined,
           })}
         </Collapsible.Trigger>
-      ) : (
-        trigger
       )}
-      {hasAuthorHeader && !isWorking && (
+      {(!hasAuthorHeader || !isWorking) && (
         <Collapsible.Trigger
           render={
             <StyledSummaryButton
-              data-is-entering={wasWorkingOnMount}
-              data-is-under-header
+              data-is-entering={wasWorkingOnMount && !isWorking}
+              data-is-under-header={hasAuthorHeader || undefined}
             />
           }
         >
-          <Text render={<span />} size="md" weight="regular">
-            {thoughtLabel}
-          </Text>
-          <StyledChevronContainer>
-            <IconChevronRight size={theme.icon.size.sm} />
-          </StyledChevronContainer>
+          {isWorking ? (
+            workingIndicator
+          ) : (
+            <>
+              <Text render={<span />} size="md" weight="regular">
+                {summaryLabel}
+              </Text>
+              <StyledChevronContainer>
+                <IconChevronRight size={theme.icon.size.sm} />
+              </StyledChevronContainer>
+            </>
+          )}
         </Collapsible.Trigger>
       )}
 
