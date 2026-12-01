@@ -7575,6 +7575,11 @@ msgstr "Invalid filter: use \"{joinColumnName}\" to filter by this relation fiel
 msgid "Invalid formula: {errorMessage}"
 msgstr "Invalid formula: {errorMessage}"
 
+#. js-lingui-id: zd7E0B
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
+msgid "Invalid formula: it could not be compiled together with the formulas it reads"
+msgstr "Invalid formula: it could not be compiled together with the formulas it reads"
+
 #. js-lingui-id: uJjrgd
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Invalid formula: write it as text"

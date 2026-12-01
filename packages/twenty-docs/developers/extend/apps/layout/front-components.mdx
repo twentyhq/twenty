@@ -144,9 +144,9 @@ export default defineSettingsMenuItem({
 
 The menu item points at the front component rather than the component declaring itself a settings entry. One component can therefore back several menu items, and an item can be repointed at a different component without touching either.
 
-Each item renders as a tab on the app's page under **Settings > Apps**, after **General**, in `position` order.
+Each item renders as a tab on the app's page under **Settings > Apps**, after **Overview**, in `position` order.
 
-Declare as many as you need. Twenty's own **General** item — auto-upgrade, App URL and connections — always comes first and cannot be overridden by an app; App URL only shows when the app has HTTP-triggered functions.
+Declare as many as you need. Twenty's own **Overview** tab — auto-upgrade, App URL and connections — always comes first and cannot be overridden by an app; App URL only shows when the app has HTTP-triggered functions.
 
 ### Fields
 
@@ -154,7 +154,7 @@ Declare as many as you need. Twenty's own **General** item — auto-upgrade, App
 | ----------------------------------- | ------------------------------------------------------------------------ |
 | `universalIdentifier`               | A UUID you generate once and own, stable across syncs                    |
 | `frontComponentUniversalIdentifier` | The `universalIdentifier` of the front component this item renders       |
-| `title`                             | The item's label. `General` is reserved and fails the build              |
+| `title`                             | The item's label. `General` and `Overview` are reserved.                 |
 | `icon` _(optional)_                 | Icon name, resolved client-side; an unknown name falls back to a default |
 | `position` _(optional)_             | Sort order, ascending. Defaults to `0`                                   |
 | `scope` _(optional)_                | `WORKSPACE` (default) or `USER`                                          |
@@ -168,7 +168,7 @@ Each item's tab is addressed by a hash in the page URL, so you can link to it di
 
 A slug is lowercase kebab-case (letters, digits and single hyphens, such as `sync` or `sync-settings`) and at most 64 characters. `general` and `variables` are reserved for the built-in tabs, a UUID-shaped slug is refused because it could shadow another tab's link, and two items of one app cannot share a slug, even across scopes. The build and the sync both refuse a slug that breaks these rules.
 
-After a member connects or reconnects an account in **Settings > App preferences**, they land on the app's first `USER` item tab, in `position` order, or on **General** when the app declares none.
+After a member connects or reconnects an account in **Settings > App preferences**, they land on the app's first `USER` item tab, in `position` order, or on **Overview** when the app declares none.
 
 ### Workspace and user scope
 
