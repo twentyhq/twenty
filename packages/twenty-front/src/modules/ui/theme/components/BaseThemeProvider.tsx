@@ -1,8 +1,6 @@
 import { type JSX, createContext } from 'react';
 import { isWorkspaceAccentColor } from 'twenty-shared/workspace';
 
-import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
-import { workspacePublicDataState } from '@/auth/states/workspacePublicDataState';
 // Salesfarce: remove with the theme
 import { SalesfarceTheme } from '@/salesfarce/components/SalesfarceTheme';
 import { salesfarceIsActiveState } from '@/salesfarce/states/salesfarceIsActiveState';
@@ -32,15 +30,9 @@ export const BaseThemeProvider = ({ children }: BaseThemeProviderProps) => {
   const persistedUiScaleStep = useAtomStateValue(persistedUiScaleStepState);
   // Salesfarce: remove with the theme
   const salesfarceIsActive = useAtomStateValue(salesfarceIsActiveState);
-  const currentWorkspace = useAtomStateValue(currentWorkspaceState);
-  const workspacePublicData = useAtomStateValue(workspacePublicDataState);
   const persistedWorkspaceAccentColor = useAtomStateValue(
     persistedWorkspaceAccentColorState,
   );
-  const workspaceAccentColor =
-    currentWorkspace?.accentColor ??
-    workspacePublicData?.accentColor ??
-    persistedWorkspaceAccentColor;
   const systemColorScheme = useSystemColorScheme();
   const effectiveColorScheme =
     persistedColorScheme === 'System'
@@ -60,8 +52,9 @@ export const BaseThemeProvider = ({ children }: BaseThemeProviderProps) => {
             : 'light'
         }
         accentColor={
-          isWorkspaceAccentColor(workspaceAccentColor) && !salesfarceIsActive
-            ? workspaceAccentColor
+          isWorkspaceAccentColor(persistedWorkspaceAccentColor) &&
+          !salesfarceIsActive
+            ? persistedWorkspaceAccentColor
             : undefined
         }
         scale={UI_SCALE_MULTIPLIERS[persistedUiScaleStep]}

@@ -8,5 +8,6 @@ export const persistedWorkspaceAccentColorState = createAtomState<
   key: 'persistedWorkspaceAccentColorState',
   defaultValue: null,
   useLocalStorage: true,
+  localStorageOptions: { getOnInit: true },
   validateInitFn: (accentColor) => isWorkspaceAccentColor(accentColor),
 });
