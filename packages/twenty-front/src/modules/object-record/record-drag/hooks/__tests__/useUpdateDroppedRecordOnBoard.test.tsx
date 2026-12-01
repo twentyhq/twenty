@@ -224,4 +224,48 @@ describe('useUpdateDroppedRecordOnBoard', () => {
     expect(getLaneRecordIds('meeting-group')).toEqual(['b', 'd']);
     expect(getRecord('b')).toMatchObject({ stage: 'MEETING', position: 0 });
   });
+  it('should not undo a newer drop of the card when an earlier update fails', async () => {
+    let rejectFirstUpdate: (error: Error) => void = () => {};
+    const updateOneRecord: jest.MockedFunction<UpdateOneRecord> = jest.fn();
+    updateOneRecord
+      .mockImplementationOnce(
+        () =>
+          new Promise((_resolve, reject) => {
+            rejectFirstUpdate = reject;
+          }),
+      )
+      .mockResolvedValue({});
+
+    const result = renderUpdateDroppedRecordOnBoard(updateOneRecord);
+
+    let firstDrop: Promise<void> = Promise.resolve();
+
+    await act(async () => {
+      firstDrop = result.current.updateDroppedRecordOnBoard(
+        { recordId: 'b', position: 2 },
+        'MEETING',
+      );
+      firstDrop.catch(() => {});
+    });
+
+    await act(async () => {
+      await result.current.updateDroppedRecordOnBoard(
+        { recordId: 'b', position: 2 },
+        'NEW',
+      );
+      await result.current.updateDroppedRecordOnBoard(
+        { recordId: 'b', position: 2 },
+        'MEETING',
+      );
+    });
+
+    await act(async () => {
+      rejectFirstUpdate(new Error('User does not have permission.'));
+      await expect(firstDrop).rejects.toThrow();
+    });
+
+    expect(getLaneRecordIds('new-group')).toEqual(['a', 'c']);
+    expect(getLaneRecordIds('meeting-group')).toEqual(['d', 'b']);
+    expect(getRecord('b')).toMatchObject({ stage: 'MEETING', position: 2 });
+  });
 });

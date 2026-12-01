@@ -3,6 +3,7 @@ import { useStore } from 'jotai';
 import { RecordBoardContext } from '@/object-record/record-board/contexts/RecordBoardContext';
 import { useCompleteRecordUpdate } from '@/object-record/record-form/hooks/useCompleteRecordUpdate';
 import { extractRecordPositions } from '@/object-record/record-drag/utils/extractRecordPositions';
+import { latestBoardDropIdFamilyState } from '@/object-record/record-drag/states/latestBoardDropIdFamilyState';
 import { sortRecordIdsByPosition } from '@/object-record/record-drag/utils/sortRecordIdsByPosition';
 import { recordGroupDefinitionsComponentSelector } from '@/object-record/record-group/states/selectors/recordGroupDefinitionsComponentSelector';
 import { type RecordGroupDefinition } from '@/object-record/record-group/types/RecordGroupDefinition';
@@ -180,6 +181,9 @@ export const useUpdateDroppedRecordOnBoard = () => {
         ],
       });
 
+      const dropId = Symbol(recordId);
+      store.set(latestBoardDropIdFamilyState.atomFamily(recordId), dropId);
+
       try {
         await updateOneRecord({
           idToUpdate: recordId,
@@ -191,6 +195,8 @@ export const useUpdateDroppedRecordOnBoard = () => {
         );
 
         const isRecordStillWhereDropped =
+          store.get(latestBoardDropIdFamilyState.atomFamily(recordId)) ===
+            dropId &&
           recordAfterFailedUpdate?.[recordGroupColumnName] ===
             targetRecordGroupValue &&
           (!isDefined(newPosition) ||
@@ -233,10 +239,13 @@ export const useUpdateDroppedRecordOnBoard = () => {
           .filter((id) => id !== recordId);
 
         const restoredInitialRecordGroupRecordIds = isDefined(newPosition)
-          ? sortRecordIdsByPosition(
-              [...initialRecordGroupRecordIdsWithoutRecord, recordId],
+          ? sortRecordIdsByPosition({
+              recordIds: [
+                ...initialRecordGroupRecordIdsWithoutRecord,
+                recordId,
+              ],
               store,
-            )
+            })
           : initialRecordGroupRecordIdsWithoutRecord.toSpliced(
               indexOfDroppedRecordInInitialRecordGroup,
               0,
@@ -249,6 +258,13 @@ export const useUpdateDroppedRecordOnBoard = () => {
         );
 
         throw error;
+      } finally {
+        if (
+          store.get(latestBoardDropIdFamilyState.atomFamily(recordId)) ===
+          dropId
+        ) {
+          store.set(latestBoardDropIdFamilyState.atomFamily(recordId), null);
+        }
       }
     },
     [
