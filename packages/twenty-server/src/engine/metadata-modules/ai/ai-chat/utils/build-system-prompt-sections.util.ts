@@ -15,19 +15,15 @@ import { buildWorkspaceInstructionsSection } from 'src/engine/metadata-modules/a
 import { buildWorkspaceSchemaSection } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-workspace-schema-section.util';
 import { getWorkspaceSetupSystemPrompt } from 'src/engine/metadata-modules/ai/ai-chat/utils/get-workspace-setup-system-prompt.util';
 
-import {
-  type SystemPromptSection,
-  type SystemPromptSections,
-} from 'src/engine/metadata-modules/ai/ai-chat/types/system-prompt-section.type';
+import { type SystemPromptSection } from 'src/engine/metadata-modules/ai/ai-chat/types/system-prompt-section.type';
+import { type SystemPromptSections } from 'src/engine/metadata-modules/ai/ai-chat/types/system-prompt-sections.type';
 import { type BuildSystemPromptArguments } from 'src/engine/metadata-modules/ai/ai-chat/types/build-system-prompt-arguments.type';
 
 const isSection = (
   section: SystemPromptSection | false,
 ): section is SystemPromptSection => section !== false;
 
-// Shared sections are identical in every conversation of a member, so they form a
-// prefix providers can cache across threads; anything per conversation or per day
-// goes after them
+// Shared sections are a member's cacheable prefix; per-conversation or per-day content goes after them
 export const buildSystemPromptSections = ({
   assistantDisplayName = DEFAULT_AI_CHAT_ASSISTANT_PROFILE.displayName,
   toolCatalog,
