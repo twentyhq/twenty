@@ -33,16 +33,18 @@ const StyledContainer = styled.div`
 
 const StyledTimeSlot = styled.span`
   align-items: center;
-  display: inline-flex;
+  display: inline-grid;
   flex-shrink: 0;
   height: ${CHAT_MESSAGE_HEADER_HEIGHT};
+  justify-items: start;
   line-height: ${CHAT_MESSAGE_HEADER_HEIGHT};
+  position: relative;
+  text-align: start;
   white-space: nowrap;
 `;
 
 const StyledTimeLabel = styled(motion.span)`
-  flex: none;
-  overflow: hidden;
+  grid-area: 1 / 1;
 `;
 
 const StyledStepsContentContainer = styled.div`
@@ -112,12 +114,12 @@ export const ThinkingStepsDisplay = ({
 
   const renderTimestamp = (timestamp: ReactNode) => (
     <StyledTimeSlot>
-      <AnimatePresence initial={false}>
+      <AnimatePresence initial={false} mode="popLayout">
         <StyledTimeLabel
           key={isExpanded ? 'duration' : 'timestamp'}
-          initial={{ opacity: 0, width: 0 }}
-          animate={{ opacity: 1, width: 'auto' }}
-          exit={{ opacity: 0, width: 0 }}
+          initial={{ opacity: 0, clipPath: 'inset(0 100% 0 0)' }}
+          animate={{ opacity: 1, clipPath: 'inset(0 0% 0 0)' }}
+          exit={{ opacity: 0 }}
           transition={{
             type: 'tween',
             duration: shouldReduceMotion ? 0 : 0.1,
@@ -156,6 +158,7 @@ export const ThinkingStepsDisplay = ({
           workingLabelKey={workingLabelKey}
           workingLabel={workingLabel}
           hasChevron={isSummaryInHeader && !isWorking}
+          isExpanded={isExpanded}
         />
       )}
       {(!hasAuthorHeader || (!isWorking && !isSummaryInHeader)) && (

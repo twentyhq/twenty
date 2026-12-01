@@ -1,4 +1,5 @@
 import { styled } from '@linaria/react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Collapsible } from 'twenty-ui/primitives/layout';
 import { themeCssVariables } from 'twenty-ui/theme';
 
@@ -6,6 +7,7 @@ import { ThinkingStepsChevron } from '@/ai-chat/thinking-steps/components/Thinki
 import { ThinkingStepsStatus } from '@/ai-chat/thinking-steps/components/ThinkingStepsStatus';
 import { type RenderAiChatAuthorHeader } from '@/ai-chat/thinking-steps/types/RenderAiChatAuthorHeader';
 import { CHAT_MESSAGE_HEADER_HEIGHT } from '@/chat/constants/ChatMessageHeaderHeight';
+import { EASE_OUT } from '@/ui/theme/constants/EaseOut';
 
 const StyledHeaderTrigger = styled.div`
   border-radius: ${themeCssVariables.border.radius.sm};
@@ -22,7 +24,7 @@ const StyledHeaderTrigger = styled.div`
   }
 `;
 
-const StyledChevronSlot = styled.span`
+const StyledChevronSlot = styled(motion.span)`
   align-items: center;
   display: flex;
   height: ${CHAT_MESSAGE_HEADER_HEIGHT};
@@ -34,6 +36,7 @@ type ThinkingStepsHeaderTriggerProps = {
   workingLabelKey: string;
   workingLabel: string;
   hasChevron: boolean;
+  isExpanded: boolean;
 };
 
 export const ThinkingStepsHeaderTrigger = ({
@@ -42,23 +45,41 @@ export const ThinkingStepsHeaderTrigger = ({
   workingLabelKey,
   workingLabel,
   hasChevron,
-}: ThinkingStepsHeaderTriggerProps) => (
-  <Collapsible.Trigger
-    nativeButton={false}
-    render={
-      <StyledHeaderTrigger data-hover-card-ignore data-thinking-steps-trigger />
-    }
-  >
-    {renderAuthorHeader({
-      isWorking,
-      status: isWorking ? (
-        <ThinkingStepsStatus labelKey={workingLabelKey} label={workingLabel} />
-      ) : undefined,
-    })}
-    {hasChevron && (
-      <StyledChevronSlot>
-        <ThinkingStepsChevron isShownOnHover />
-      </StyledChevronSlot>
-    )}
-  </Collapsible.Trigger>
-);
+  isExpanded,
+}: ThinkingStepsHeaderTriggerProps) => {
+  const shouldReduceMotion = useReducedMotion();
+
+  return (
+    <Collapsible.Trigger
+      nativeButton={false}
+      render={
+        <StyledHeaderTrigger
+          data-hover-card-ignore
+          data-thinking-steps-trigger
+        />
+      }
+    >
+      {renderAuthorHeader({
+        isWorking,
+        status: isWorking ? (
+          <ThinkingStepsStatus
+            labelKey={workingLabelKey}
+            label={workingLabel}
+          />
+        ) : undefined,
+      })}
+      {hasChevron && (
+        <StyledChevronSlot
+          layout="position"
+          layoutDependency={isExpanded}
+          transition={{
+            duration: shouldReduceMotion ? 0 : 0.1,
+            ease: EASE_OUT,
+          }}
+        >
+          <ThinkingStepsChevron isShownOnHover />
+        </StyledChevronSlot>
+      )}
+    </Collapsible.Trigger>
+  );
+};
