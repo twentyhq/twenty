@@ -12,7 +12,7 @@ const SCOUT_PROFILE = {
   avatarShape: 'cookie',
   avatarColor: 'orange',
   avatarFace: 'wink',
-  isAvatarAnimated: false,
+  isAvatarAnimated: true,
 } as const;
 
 const meta = {
@@ -52,13 +52,18 @@ export const PresetSelection: Story = {
       canvas
         .getByRole('radio', { name: 'Ada' })
         .querySelector('[data-size="40"]'),
-    ).toHaveAttribute('data-animated', 'true');
-    expect(
-      canvas
-        .getByRole('radio', { name: 'Scout' })
-        .querySelector('[data-size="40"]'),
     ).toHaveAttribute('data-animated', 'false');
-    await userEvent.click(canvas.getByRole('radio', { name: 'Scout' }));
+    const scout = canvas.getByRole('radio', { name: 'Scout' });
+    const scoutAvatar = scout.querySelector('[data-size="40"]');
+
+    await userEvent.hover(scout);
+    expect(scoutAvatar).toHaveAttribute('data-activity', 'idle');
+    expect(scout).not.toBeChecked();
+    expect(args.onChange).not.toHaveBeenCalled();
+    await userEvent.unhover(scout);
+    expect(scoutAvatar).toHaveAttribute('data-activity', 'static');
+
+    await userEvent.click(scout);
     expect(args.onChange).toHaveBeenCalledTimes(1);
     expect(args.onChange).toHaveBeenLastCalledWith(SCOUT_PROFILE);
     expect(canvas.getByRole('radio', { name: 'Scout' })).toBeChecked();
@@ -70,19 +75,19 @@ export const PresetSelection: Story = {
       .getByRole('dialog', { name: 'Customize assistant' })
       .querySelector('[data-size="20"]');
 
-    expect(animate).not.toBeChecked();
+    expect(animate).toBeChecked();
     expect(customPreview).toHaveAttribute('data-animated', 'false');
-    expect(namePreview).toHaveAttribute('data-animated', 'false');
+    expect(namePreview).toHaveAttribute('data-animated', 'true');
     await userEvent.click(animate);
     expect(args.onChange).toHaveBeenCalledTimes(2);
     expect(args.onChange).toHaveBeenLastCalledWith({
-      isAvatarAnimated: true,
+      isAvatarAnimated: false,
     });
-    expect(customize).toHaveAttribute('aria-pressed', 'true');
-    expect(canvas.getByRole('radio', { name: 'Scout' })).not.toBeChecked();
-    expect(animate).toBeChecked();
-    expect(customPreview).toHaveAttribute('data-animated', 'true');
-    expect(namePreview).toHaveAttribute('data-animated', 'true');
+    expect(customize).toHaveAttribute('aria-pressed', 'false');
+    expect(canvas.getByRole('radio', { name: 'Scout' })).toBeChecked();
+    expect(animate).not.toBeChecked();
+    expect(customPreview).toHaveAttribute('data-animated', 'false');
+    expect(namePreview).toHaveAttribute('data-animated', 'false');
     expect(
       body
         .getByRole('button', { name: /^Shape/ })
@@ -91,12 +96,12 @@ export const PresetSelection: Story = {
 
     await userEvent.click(animate);
     expect(args.onChange).toHaveBeenCalledTimes(3);
-    expect(args.onChange).toHaveBeenLastCalledWith({ isAvatarAnimated: false });
+    expect(args.onChange).toHaveBeenLastCalledWith({ isAvatarAnimated: true });
     expect(customize).toHaveAttribute('aria-pressed', 'false');
     expect(canvas.getByRole('radio', { name: 'Scout' })).toBeChecked();
-    expect(animate).not.toBeChecked();
+    expect(animate).toBeChecked();
     expect(customPreview).toHaveAttribute('data-animated', 'false');
-    expect(namePreview).toHaveAttribute('data-animated', 'false');
+    expect(namePreview).toHaveAttribute('data-animated', 'true');
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(customize).toHaveFocus());
   },
@@ -379,7 +384,7 @@ export const FailedChange: Story = {
     expect(canvas.getByRole('radio', { name: 'Ada' })).toBeChecked();
     expect(customize.querySelector('[data-size="40"]')).toHaveAttribute(
       'data-animated',
-      'true',
+      'false',
     );
     expect(
       body

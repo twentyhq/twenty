@@ -1,4 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
+import { useState } from 'react';
 import { type AiChatAssistantProfile } from 'twenty-shared/ai';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import { Card } from 'twenty-ui/primitives/surfaces';
@@ -21,11 +22,14 @@ export const SettingsAiAssistantCustomize = ({
   describedBy,
 }: SettingsAiAssistantCustomizeProps) => {
   const { t } = useLingui();
+  const [isHovered, setIsHovered] = useState(false);
 
   return (
-    <Dropdown.Root type="panel">
+    <Dropdown.Root type="panel" onOpenChange={() => setIsHovered(false)}>
       <Dropdown.Trigger
         disabled={disabled}
+        onPointerEnter={(event) => setIsHovered(event.pointerType !== 'touch')}
+        onPointerLeave={() => setIsHovered(false)}
         aria-label={t`Customize`}
         aria-pressed={isCustom}
         aria-describedby={describedBy}
@@ -38,6 +42,10 @@ export const SettingsAiAssistantCustomize = ({
           >
             <Card.Content>
               <SettingsAiAssistantChoiceContent
+                isPreviewingIdle={
+                  isHovered && !disabled && value.isAvatarAnimated
+                }
+                followsPointer={isCustom && !disabled && value.isAvatarAnimated}
                 value={value}
                 title={t`Customize`}
                 description={t`Shape, color, face`}

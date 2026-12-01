@@ -1,5 +1,6 @@
 import {
   AssistantAvatar,
+  type AssistantAvatarProps,
   type AssistantAvatarSize,
 } from 'twenty-ui/components/data-display';
 
@@ -10,12 +11,14 @@ type CoreAgentIconProps = {
   avatarColor?: string | null;
   avatarShape?: string | null;
   size: AssistantAvatarSize;
+  activity?: AssistantAvatarProps['activity'];
 };
 
 export const CoreAgentIcon = ({
   agentId,
   avatarColor,
   avatarShape,
+  activity,
   size,
 }: CoreAgentIconProps) => {
   const { color, shape } = getCoreAgentAvatar({
@@ -24,5 +27,12 @@ export const CoreAgentIcon = ({
     avatarShape,
   });
 
-  return <AssistantAvatar color={color} shape={shape} size={size} />;
+  return (
+    <AssistantAvatar
+      activity={activity}
+      color={color}
+      shape={shape}
+      size={size}
+    />
+  );
 };

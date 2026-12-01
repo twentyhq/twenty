@@ -1,0 +1,73 @@
+.idle,
+.thinking,
+.working {
+  display: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.eyes {
+  background-color: var(--assistant-avatar-face-color);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .idle,
+  .thinking,
+  .working {
+    display: block;
+  }
+
+  .idle {
+    animation: changeExpression 2s ease-in-out infinite;
+  }
+
+  .thinking {
+    animation: glance 2.8s ease-in-out infinite;
+  }
+
+  .working .eyes {
+    animation: pulse 1.1s ease-in-out infinite;
+    clip-path: inset(0 50% 0 0);
+    transform-origin: 37.5% 50%;
+  }
+
+  .working .eyes + .eyes {
+    animation-delay: -550ms;
+    clip-path: inset(0 0 0 50%);
+    transform-origin: 62.5% 50%;
+  }
+}
+
+@keyframes changeExpression {
+  0%,
+  100% {
+    transform: scaleY(0.25);
+  }
+  5%,
+  95% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes glance {
+  0%,
+  100% {
+    transform: translate(-5%, -2%);
+  }
+  45%,
+  60% {
+    transform: translate(5%, -2%);
+  }
+}
+
+@keyframes pulse {
+  0%,
+  65%,
+  100% {
+    transform: scaleY(1);
+  }
+  30% {
+    transform: scaleY(0.55);
+  }
+}

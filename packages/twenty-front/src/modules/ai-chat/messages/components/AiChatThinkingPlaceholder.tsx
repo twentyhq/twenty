@@ -52,7 +52,7 @@ export const AiChatThinkingPlaceholder = ({
             createdAt: new Date().toISOString(),
             isBuiltInAssistant: true,
           }}
-          isAvatarAnimated
+          activity="thinking"
           status={thinkingStatus}
         />
       ) : (

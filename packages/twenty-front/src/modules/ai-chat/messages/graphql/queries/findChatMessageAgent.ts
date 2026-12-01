@@ -5,6 +5,8 @@ export const FIND_CHAT_MESSAGE_AGENT = gql`
     findOneAgent(input: { id: $id }) {
       id
       label
+      avatarShape
+      avatarColor
     }
   }
 `;

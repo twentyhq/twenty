@@ -11,7 +11,12 @@ export type AiChatMessageAuthor<
 } & (
   | { type: 'builtInAssistant' }
   | { type: 'application'; applicationId: string }
-  | { type: 'agent'; agentId: string }
+  | {
+      type: 'agent';
+      agentId: string;
+      avatarShape?: string | null;
+      avatarColor?: string | null;
+    }
   | {
       type: 'member';
       senderWorkspaceMemberId: string;

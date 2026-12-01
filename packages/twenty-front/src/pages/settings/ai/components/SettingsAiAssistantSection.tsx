@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { InlineBanner } from 'twenty-ui/components/feedback';
 import { Section } from 'twenty-ui/components/layout';
@@ -23,6 +23,7 @@ export const SettingsAiAssistantSection = ({
   errorMessage,
 }: SettingsAiAssistantSectionProps) => {
   const { t } = useLingui();
+  const [hoveredPreset, setHoveredPreset] = useState<string | null>(null);
   const sectionId = useId();
   const errorId = `${sectionId}-error`;
   const hasError = isNonEmptyString(errorMessage);
@@ -51,7 +52,7 @@ export const SettingsAiAssistantSection = ({
           );
 
           if (isDefined(preset)) {
-            onChange(preset);
+            onChange({ ...preset, isAvatarAnimated: value.isAvatarAnimated });
           }
         }}
       >
@@ -61,8 +62,24 @@ export const SettingsAiAssistantSection = ({
             value={preset.displayName}
             aria-label={preset.displayName}
             variant="card"
+            onPointerEnter={(event) => {
+              if (event.pointerType !== 'touch') {
+                setHoveredPreset(preset.displayName);
+              }
+            }}
+            onPointerLeave={() => setHoveredPreset(null)}
           >
             <SettingsAiAssistantChoiceContent
+              isPreviewingIdle={
+                !isDisabled &&
+                value.isAvatarAnimated &&
+                hoveredPreset === preset.displayName
+              }
+              followsPointer={
+                !isDisabled &&
+                value.isAvatarAnimated &&
+                selectedPreset === preset
+              }
               value={preset}
               title={preset.displayName}
               description={t`${t(AI_CHAT_ASSISTANT_AVATAR_SHAPE_LABELS[preset.avatarShape])} · ${t(SETTINGS_AI_ASSISTANT_COLOR_LABELS[preset.avatarColor])}`}
