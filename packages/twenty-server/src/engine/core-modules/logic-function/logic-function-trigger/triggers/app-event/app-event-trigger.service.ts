@@ -80,7 +80,7 @@ export class AppEventTriggerService {
     // The queue forgets completed job ids after a few hours, the claim keeps a retry from rerunning
     await runOncePerAppEventOccurrence({
       cacheStorage: this.cacheStorage,
-      claimKey: `logic-function-app-event-run:${workspaceId}:appEvent.${occurrence.id}`,
+      claimKey: `logic-function-app-event-run:${workspaceId}:${applicationId}:${eventUniversalIdentifier}:appEvent.${occurrence.id}`,
       enqueueRun: async () => {
         try {
           await this.applicationJobEnqueueThrottlerService.throttleOrThrow({

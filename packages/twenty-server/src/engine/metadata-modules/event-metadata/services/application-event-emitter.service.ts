@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 
 import {
   EVENT_LIMITS,
@@ -21,6 +21,8 @@ import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/works
 
 @Injectable()
 export class ApplicationEventEmitterService {
+  private readonly logger = new Logger(ApplicationEventEmitterService.name);
+
   constructor(
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly appEventTriggerService: AppEventTriggerService,
@@ -93,7 +95,7 @@ export class ApplicationEventEmitterService {
     };
 
     // A receiver that refuses the occurrence must not keep it from the others
-    const [refusal] = (
+    const [refusal, ...otherRefusals] = (
       await Promise.allSettled([
         this.appEventTriggerService.triggerLogicFunctions(listenerTarget),
         this.agentAppEventTriggerService.triggerAgents(listenerTarget),
@@ -102,6 +104,12 @@ export class ApplicationEventEmitterService {
         ),
       ])
     ).filter((result) => result.status === 'rejected');
+
+    for (const otherRefusal of otherRefusals) {
+      this.logger.warn(
+        `App event ${occurrence.id} in workspace ${workspaceId} also refused by a receiver: ${otherRefusal.reason}`,
+      );
+    }
 
     if (isDefined(refusal)) {
       throw refusal.reason;

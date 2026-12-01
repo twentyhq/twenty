@@ -73,7 +73,7 @@ const { id, occurredAt } = await emitEvent({
 
 Name the event with `event` or with `eventUniversalIdentifier: MESSAGE_ADDED_EVENT_UNIVERSAL_IDENTIFIER`, not both. Either way, only events your app declares can be emitted.
 
-`id` is optional. Set it when a retried logic function could emit the same occurrence twice, so both emissions carry the same id. It follows the same rules as a background job's `jobId`: letters, digits, `_`, `.` and `-`, up to 128 characters. Without it, Twenty generates one.
+`id` is optional. Set it whenever the emission may be retried, such as by a retried logic function or after `emitEvent` throws, since a refused emission may already have reached some receivers. Both emissions then carry the same id and each receiver runs once. It follows the same rules as a background job's `jobId`: letters, digits, `_`, `.` and `-`, up to 128 characters. Without it, Twenty generates one.
 
 The server checks the properties against the schema and refuses anything undeclared or mistyped. It returns the occurrence `id` and the time it was recorded.
 
