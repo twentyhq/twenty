@@ -1,26 +1,25 @@
 import { useSyncExternalStore } from 'react';
-import { isDefined } from 'twenty-shared/utils';
 
 import { type EmailContact } from '../types/OpenEmail';
 import { getContactAddress } from '../utils/email/getContactAddress';
 import { subscribeToItemChanged } from '../utils/email/subscribeToItemChanged';
 
-// useSyncExternalStore needs a stable snapshot, so the contact travels as one string
-const getContactKey = () => {
+let lastContact: EmailContact | null = null;
+
+const isSameContact = (contact: EmailContact | null) =>
+  contact?.emailAddress === lastContact?.emailAddress &&
+  contact?.displayName === lastContact?.displayName;
+
+// useSyncExternalStore needs the same object back while the contact is unchanged
+const getContactSnapshot = (): EmailContact | null => {
   const contact = getContactAddress();
 
-  return isDefined(contact) ? JSON.stringify(contact) : null;
-};
-
-export const useContactAddress = (): EmailContact | null => {
-  const contactKey = useSyncExternalStore(
-    subscribeToItemChanged,
-    getContactKey,
-  );
-
-  if (!isDefined(contactKey)) {
-    return null;
+  if (!isSameContact(contact)) {
+    lastContact = contact;
   }
 
-  return JSON.parse(contactKey) as EmailContact;
+  return lastContact;
 };
+
+export const useContactAddress = (): EmailContact | null =>
+  useSyncExternalStore(subscribeToItemChanged, getContactSnapshot);

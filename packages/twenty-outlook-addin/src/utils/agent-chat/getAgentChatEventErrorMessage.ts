@@ -5,9 +5,32 @@ import { i18n } from '../../shared/i18n';
 const formatRenewalDate = (renewsAt: string) => {
   const renewalDate = new Date(renewsAt);
 
-  return Number.isNaN(renewalDate.getTime())
-    ? renewsAt
-    : renewalDate.toLocaleDateString(i18n.locale, { dateStyle: 'medium' });
+  if (Number.isNaN(renewalDate.getTime())) {
+    return renewsAt;
+  }
+
+  return renewalDate.toLocaleDateString(i18n.locale, { dateStyle: 'medium' });
+};
+
+const getUserCreditsExhaustedMessage = ({
+  isFallingBackToWorkspaceCredits,
+  renewsAt,
+}: {
+  isFallingBackToWorkspaceCredits: boolean;
+  renewsAt: string;
+}) => {
+  const renewalDate = formatRenewalDate(renewsAt);
+
+  if (isFallingBackToWorkspaceCredits) {
+    return i18n._(
+      'Your AI credits are used up until {renewalDate}; this chat now uses the workspace credits.',
+      { renewalDate },
+    );
+  }
+
+  return i18n._('Your AI credits are used up until {renewalDate}.', {
+    renewalDate,
+  });
 };
 
 export const getAgentChatEventErrorMessage = (
@@ -19,14 +42,7 @@ export const getAgentChatEventErrorMessage = (
     case 'credits-exhausted':
       return i18n._('Chat stopped: this workspace has no AI credits left.');
     case 'user-credits-exhausted':
-      return event.isFallingBackToWorkspaceCredits
-        ? i18n._(
-            'Your AI credits are used up until {renewalDate}; this chat now uses the workspace credits.',
-            { renewalDate: formatRenewalDate(event.renewsAt) },
-          )
-        : i18n._('Your AI credits are used up until {renewalDate}.', {
-            renewalDate: formatRenewalDate(event.renewsAt),
-          });
+      return getUserCreditsExhaustedMessage(event);
     default:
       return null;
   }

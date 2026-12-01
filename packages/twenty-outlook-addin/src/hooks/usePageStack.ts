@@ -8,11 +8,15 @@ export const usePageStack = () => {
   const openPage = useCallback((page: RecordPageTarget) => {
     setPages((currentPages) => {
       const currentPage = currentPages.at(-1);
+      const isAlreadyOpen =
+        currentPage?.objectName === page.objectName &&
+        currentPage.recordId === page.recordId;
 
-      return currentPage?.objectName === page.objectName &&
-        currentPage.recordId === page.recordId
-        ? currentPages
-        : [...currentPages, page];
+      if (isAlreadyOpen) {
+        return currentPages;
+      }
+
+      return [...currentPages, page];
     });
   }, []);
 

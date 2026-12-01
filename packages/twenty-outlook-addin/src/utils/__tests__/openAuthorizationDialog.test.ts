@@ -7,7 +7,6 @@ type DialogHandler = (event: Record<string, unknown>) => void;
 const DIALOG_MESSAGE_RECEIVED = 'dialogMessageReceived';
 const DIALOG_EVENT_RECEIVED = 'dialogEventReceived';
 
-// Drives a fake Office dialog: the test fires the events Outlook would send
 const stubDialog = ({ openFailureCode }: { openFailureCode?: number } = {}) => {
   const handlers = new Map<string, DialogHandler>();
   const dialog = {
