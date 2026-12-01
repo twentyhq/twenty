@@ -209,7 +209,8 @@ describe('buildFullSystemPrompt', () => {
       'Always answer in bullet points.',
     );
     expect(adaPrompt.sharedSystemPrompt).not.toContain('Current date');
-    expect(adaPrompt.conversationSystemPrompt).toContain('## User Context');
+    expect(adaPrompt.conversationSystemPrompt).toContain('User: Ada Lovelace');
+    expect(adaPrompt.conversationSystemPrompt).not.toContain('Grace');
     expect(adaPrompt.conversationSystemPrompt).toContain('Current date');
     expect(adaPrompt.conversationSystemPrompt).toContain(
       'Always create a trigger first.',

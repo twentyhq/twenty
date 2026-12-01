@@ -21,8 +21,8 @@ describe('the shared system prompt against the Anthropic Messages payload', () =
 
     const anthropic = createAnthropic({
       apiKey: 'test-api-key',
-      fetch: (async (_url: string, init: { body: string }) => {
-        payloads.push(JSON.parse(init.body));
+      fetch: async (_input, init) => {
+        payloads.push(JSON.parse(String(init?.body)));
 
         return new Response(
           JSON.stringify({
@@ -36,7 +36,7 @@ describe('the shared system prompt against the Anthropic Messages payload', () =
           }),
           { status: 200, headers: { 'content-type': 'application/json' } },
         );
-      }) as unknown as typeof fetch,
+      },
     });
 
     const sharedSystemMessage: SystemModelMessage = {
