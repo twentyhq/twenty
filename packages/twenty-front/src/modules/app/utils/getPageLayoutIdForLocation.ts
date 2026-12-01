@@ -4,29 +4,28 @@ import { AppPath, StandardObjectNameSingular } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objectMetadataItemFamilySelector';
+import { getSplitViewPaneLocations } from '@/object-record/record-split-view/utils/getSplitViewPaneLocations';
 import { recordPageLayoutByObjectMetadataIdFamilySelector } from '@/page-layout/states/selectors/recordPageLayoutByObjectMetadataIdFamilySelector';
 
 const DASHBOARD_NAME_SINGULAR = StandardObjectNameSingular.Dashboard;
 
-const getRecordPageObjectName = (pathname: string) => {
-  const objectNameSingular = matchPath(AppPath.RecordShowPage, pathname)?.params
-    .objectNameSingular;
+const getRecordPageObjectNameSingular = (location: Location) => {
+  const splitViewPaneLocations = getSplitViewPaneLocations(location);
 
-  if (isDefined(objectNameSingular)) {
-    return {
-      objectName: objectNameSingular,
-      objectNameType: 'singular' as const,
-    };
-  }
+  const pagePathnames = isDefined(splitViewPaneLocations)
+    ? [
+        splitViewPaneLocations.secondPaneLocation.pathname,
+        splitViewPaneLocations.firstPaneLocation.pathname,
+      ]
+    : [location.pathname];
 
-  const objectNamePlural = matchPath(AppPath.RecordSplitViewPage, pathname)
-    ?.params.objectNamePlural;
-
-  if (isDefined(objectNamePlural)) {
-    return { objectName: objectNamePlural, objectNameType: 'plural' as const };
-  }
-
-  return null;
+  return pagePathnames
+    .map(
+      (pagePathname) =>
+        matchPath(AppPath.RecordShowPage, pagePathname)?.params
+          .objectNameSingular,
+    )
+    .find(isDefined);
 };
 
 export const getPageLayoutIdForLocation = ({
@@ -36,17 +35,21 @@ export const getPageLayoutIdForLocation = ({
   location: Location;
   store: ReturnType<typeof getDefaultStore>;
 }): string | null => {
-  const recordPageObjectName = getRecordPageObjectName(location.pathname);
+  const objectNameSingular = getRecordPageObjectNameSingular(location);
 
-  if (isDefined(recordPageObjectName)) {
+  if (isDefined(objectNameSingular)) {
+    if (objectNameSingular === DASHBOARD_NAME_SINGULAR) {
+      return null;
+    }
+
     const objectMetadataItem = store.get(
-      objectMetadataItemFamilySelector.selectorFamily(recordPageObjectName),
+      objectMetadataItemFamilySelector.selectorFamily({
+        objectName: objectNameSingular,
+        objectNameType: 'singular',
+      }),
     );
 
-    if (
-      !isDefined(objectMetadataItem) ||
-      objectMetadataItem.nameSingular === DASHBOARD_NAME_SINGULAR
-    ) {
+    if (!isDefined(objectMetadataItem)) {
       return null;
     }
 

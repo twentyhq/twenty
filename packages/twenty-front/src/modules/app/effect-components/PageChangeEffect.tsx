@@ -42,6 +42,7 @@ import { isDefined, isSafeInternalPath } from 'twenty-shared/utils';
 import { usePageChangeEffectNavigateLocation } from '@/app/hooks/usePageChangeEffectNavigateLocation';
 import { getPageLayoutIdForLocation } from '@/app/utils/getPageLayoutIdForLocation';
 import { getRecordIndexObjectNamePluralFromPathname } from '@/app/utils/getRecordIndexObjectNamePluralFromPathname';
+import { getSplitViewPaneLocations } from '@/object-record/record-split-view/utils/getSplitViewPaneLocations';
 import { isMatchingLocation } from '~/utils/isMatchingLocation';
 
 // TODO: break down into smaller functions and / or hooks
@@ -243,8 +244,8 @@ export const PageChangeEffect = () => {
       }
     }
 
-    const openNewRecordTitleCellOfRecord = (
-      objectRecordId: string | undefined,
+    const openNewRecordTitleCellOfRecords = (
+      objectRecordIds: Array<string | undefined>,
     ) => {
       const newRecordTitleCellToOpen = store.get(
         newRecordTitleCellToOpenState.atom,
@@ -254,7 +255,7 @@ export const PageChangeEffect = () => {
         return;
       }
 
-      if (newRecordTitleCellToOpen.recordId === objectRecordId) {
+      if (objectRecordIds.includes(newRecordTitleCellToOpen.recordId)) {
         openNewRecordTitleCell(newRecordTitleCellToOpen);
       }
 
@@ -262,11 +263,21 @@ export const PageChangeEffect = () => {
     };
 
     switch (true) {
-      case isMatchingLocation(location, AppPath.RecordSplitViewPage): {
+      case isMatchingLocation(location, AppPath.RecordIndexSplitViewPage) ||
+        isMatchingLocation(location, AppPath.RecordShowSplitViewPage): {
         resetFocusStackToRecordIndex();
-        openNewRecordTitleCellOfRecord(
-          matchPath(AppPath.RecordSplitViewPage, location.pathname)?.params
-            .objectRecordId,
+
+        const splitViewPaneLocations = getSplitViewPaneLocations(location);
+
+        openNewRecordTitleCellOfRecords(
+          [
+            splitViewPaneLocations?.firstPaneLocation.pathname,
+            splitViewPaneLocations?.secondPaneLocation.pathname,
+          ].map(
+            (panePathname) =>
+              matchPath(AppPath.RecordShowPage, panePathname ?? '')?.params
+                .objectRecordId,
+          ),
         );
         break;
       }
@@ -295,10 +306,10 @@ export const PageChangeEffect = () => {
           });
         }
 
-        openNewRecordTitleCellOfRecord(
+        openNewRecordTitleCellOfRecords([
           matchPath(AppPath.RecordShowPage, location.pathname)?.params
             .objectRecordId,
-        );
+        ]);
         break;
       }
       case isMatchingLocation(location, AppPath.AiChatInbox): {

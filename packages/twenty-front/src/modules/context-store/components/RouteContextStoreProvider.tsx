@@ -57,7 +57,7 @@ export const RouteContextStoreProvider = () => {
   const isRecordIndexPage =
     isCoreWorkflowIndexPage ||
     isMatchingLocation(location, AppPath.RecordIndexPage) ||
-    isMatchingLocation(location, AppPath.RecordSplitViewPage);
+    isMatchingLocation(location, AppPath.RecordIndexSplitViewPage);
   const isCoreWorkflowShowPage = isMatchingLocation(
     location,
     AppPath.WorkflowCoreShowPage,
@@ -72,7 +72,8 @@ export const RouteContextStoreProvider = () => {
   const isRecordShowPage =
     isCoreWorkflowShowPage ||
     isAiChatPage ||
-    isMatchingLocation(location, AppPath.RecordShowPage);
+    isMatchingLocation(location, AppPath.RecordShowPage) ||
+    isMatchingLocation(location, AppPath.RecordShowSplitViewPage);
   const isStandalonePage = isMatchingLocation(location, AppPath.PageLayoutPage);
   const isCoreAgentPage =
     isMatchingLocation(location, AppPath.AgentIndexPage) ||
