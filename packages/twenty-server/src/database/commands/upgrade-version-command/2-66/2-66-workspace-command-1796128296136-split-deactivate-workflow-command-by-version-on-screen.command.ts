@@ -39,10 +39,14 @@ export class SplitDeactivateWorkflowCommandByVersionOnScreenCommand extends Prov
 
     const now = new Date().toISOString();
 
-    const isDeactivateWorkflowActive =
+    const deactivateWorkflow =
       flatCommandMenuItemMaps.byUniversalIdentifier[
         STANDARD_COMMAND_MENU_ITEMS.deactivateWorkflow.universalIdentifier
-      ]?.isActive ?? true;
+      ];
+    const isDeactivateWorkflowActive =
+      deactivateWorkflow?.overrides?.isActive ??
+      deactivateWorkflow?.isActive ??
+      true;
 
     const commandMenuItemsToCreate =
       buildMissingStandardCommandMenuItemsToCreate({
