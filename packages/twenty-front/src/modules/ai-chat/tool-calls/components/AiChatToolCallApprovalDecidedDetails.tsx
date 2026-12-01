@@ -61,7 +61,6 @@ export const AiChatToolCallApprovalDecidedDetails = ({
       return t`Rejected`;
     }
 
-    // failed and conflict calls were approved, then stopped before or while running
     if (status === 'approved' || status === 'failed' || status === 'conflict') {
       return t`Approved`;
     }

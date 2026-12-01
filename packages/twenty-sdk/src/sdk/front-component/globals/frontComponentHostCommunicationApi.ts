@@ -121,7 +121,6 @@ export type RequestAccessTokenRefreshFunction = () => Promise<string>;
 
 export type CopyToClipboardFunction = (text: string) => Promise<void>;
 
-// Approving without arguments runs the call with what the agent proposed
 export type AnswerToolCallApprovalFunction = (
   response:
     | { decision: 'approve'; arguments?: Record<string, unknown> }

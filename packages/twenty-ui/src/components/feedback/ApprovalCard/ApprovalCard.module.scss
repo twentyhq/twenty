@@ -1,4 +1,3 @@
-// ApprovalCard always passes fullWidth, so data-full-width lifts these above .card in any stylesheet order
 .root[data-full-width] {
   --card-border-radius: calc(var(--t-border-radius-md) + var(--t-spacing-1));
 
@@ -40,7 +39,6 @@
   flex-shrink: 0;
 }
 
-// The title typography stays off the row so headerEndElement keeps its own weight
 .titleContent {
   align-items: center;
   color: var(--t-font-color-primary);

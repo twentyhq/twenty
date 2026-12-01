@@ -13,7 +13,6 @@
 
   background-color: var(--card-background-color, transparent);
   border: 1px solid var(--t-border-color-medium);
-  // A host docks cards onto the surface below by setting --dock-bottom-*
   border-bottom-width: var(--dock-bottom-border-width, 1px);
   border-radius: var(--card-border-radius, var(--t-border-radius-md));
   border-end-end-radius: var(
@@ -30,7 +29,6 @@
   overflow: hidden;
   width: auto;
 
-  // Cards inside a card never dock
   > * {
     --dock-bottom-border-width: initial;
     --dock-bottom-radius: initial;
