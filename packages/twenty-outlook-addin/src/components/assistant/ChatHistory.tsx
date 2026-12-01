@@ -7,7 +7,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { usePagedThreads } from '../../hooks/usePagedThreads';
 import { i18n } from '../../shared/i18n';
 import { formatRelativeTime } from '../../utils/formatAddedDate';
-import { fetchRecentChats } from '../../utils/inbox/fetchRecentChats';
+import { fetchAddinChats } from '../../utils/agent-chat/fetchAddinChats';
 import { getInboxThreadPreview } from '../../utils/inbox/getInboxThreadPreview';
 import { EmptyState } from '../EmptyState';
 import { LoadError } from '../LoadError';
@@ -30,8 +30,8 @@ export const ChatHistory = ({
     loadMore,
     loadMoreErrorMessage,
   } = usePagedThreads({
-    key: 'recent',
-    loadPage: (after) => fetchRecentChats({ after }),
+    key: 'addin-chats',
+    loadPage: (after) => fetchAddinChats({ after }),
   });
 
   return (
@@ -68,7 +68,11 @@ export const ChatHistory = ({
               >
                 <InboxThreadText
                   title={thread.title ?? i18n._('Untitled chat')}
-                  preview={getInboxThreadPreview(thread.lastMessageText)}
+                  preview={
+                    isDefined(thread.subject)
+                      ? i18n._('About: {subject}', { subject: thread.subject })
+                      : getInboxThreadPreview(thread.lastMessageText)
+                  }
                   lastActivity={
                     isDefined(thread.lastActivityAt)
                       ? formatRelativeTime({ timestamp: thread.lastActivityAt })

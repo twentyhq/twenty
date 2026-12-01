@@ -9,6 +9,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { type OpenEmail } from '../../../types/OpenEmail';
 import { useAgentChat } from '../../../hooks/useAgentChat';
+import { readAddinChats } from '../../../utils/agent-chat/addinChatStore';
 import { AssistantTab } from '../AssistantTab';
 
 const AssistantTabWithChat = () => (
@@ -44,11 +45,11 @@ const api = vi.hoisted(() => ({
   answerToolCall: vi.fn(),
   subscribe: vi.fn(),
   readOpenEmail: vi.fn(),
-  fetchRecentChats: vi.fn(),
+  fetchAddinChats: vi.fn(),
 }));
 
-vi.mock('../../../utils/inbox/fetchRecentChats', () => ({
-  fetchRecentChats: api.fetchRecentChats,
+vi.mock('../../../utils/agent-chat/fetchAddinChats', () => ({
+  fetchAddinChats: api.fetchAddinChats,
 }));
 vi.mock('../../../hooks/useOpenEmailSubject', () => ({
   useOpenEmailSubject: () => 'Renewal',
@@ -469,7 +470,7 @@ describe('AssistantTab', () => {
   });
 
   it('reopens a past chat without the open email until asked for it', async () => {
-    api.fetchRecentChats.mockResolvedValue({
+    api.fetchAddinChats.mockResolvedValue({
       threads: [
         {
           id: 'thread-9',
@@ -477,6 +478,7 @@ describe('AssistantTab', () => {
           lastMessageText: 'Here is the report.',
           lastActivityAt: null,
           isDirectMessage: false,
+          subject: 'Q4 numbers',
         },
       ],
       endCursor: null,
@@ -498,7 +500,9 @@ describe('AssistantTab', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Chat history' }));
     await userEvent.click(
-      await screen.findByRole('button', { name: /Weekly report/ }),
+      await screen.findByRole('button', {
+        name: /Weekly report.*About: Q4 numbers/,
+      }),
     );
 
     expect(await screen.findByText('Write the weekly report')).toBeVisible();
@@ -529,5 +533,16 @@ describe('AssistantTab', () => {
     expect(api.sendChatMessage.mock.calls[1][0].text).toContain(
       '<outlook_context>',
     );
+  });
+
+  it('remembers a chat it starts, with the email it is about', async () => {
+    render(<AssistantTabWithChat />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Summarize' }));
+    await waitFor(() => expect(api.sendChatMessage).toHaveBeenCalledTimes(1));
+
+    expect(readAddinChats('https://acme.twenty.com')).toEqual([
+      { threadId: 'thread-1', subject: 'Renewal' },
+    ]);
   });
 });

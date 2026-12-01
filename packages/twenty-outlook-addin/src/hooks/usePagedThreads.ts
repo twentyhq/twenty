@@ -6,16 +6,16 @@ import { type InboxThreadsPage } from '../types/InboxThreadsPage';
 import { getErrorMessage } from '../utils/getErrorMessage';
 import { useAsyncData } from './useAsyncData';
 
-export const usePagedThreads = ({
+export const usePagedThreads = <TThread extends InboxThread>({
   key,
   loadPage,
 }: {
   key: string;
-  loadPage: (after: string | null) => Promise<InboxThreadsPage>;
+  loadPage: (after: string | null) => Promise<InboxThreadsPage<TThread>>;
 }) => {
   const [morePages, setMorePages] = useState<{
     key: string;
-    pages: InboxThreadsPage[];
+    pages: InboxThreadsPage<TThread>[];
   }>({ key, pages: [] });
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [loadMoreErrorMessage, setLoadMoreErrorMessage] = useState<
@@ -60,7 +60,7 @@ export const usePagedThreads = ({
     setIsLoadingMore(false);
   };
 
-  const threads: InboxThread[] = loadedPages.flatMap((page) => page.threads);
+  const threads: TThread[] = loadedPages.flatMap((page) => page.threads);
 
   return {
     firstPage,

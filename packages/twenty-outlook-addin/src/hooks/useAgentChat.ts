@@ -27,6 +27,7 @@ import { buildInboxContextBlock } from '../utils/inbox/buildInboxContextBlock';
 import { readOpenEmail } from '../utils/email/readOpenEmail';
 import { getErrorMessage } from '../utils/getErrorMessage';
 import { requireFreshSession } from '../utils/requireFreshSession';
+import { rememberAddinChat } from '../utils/agent-chat/addinChatStore';
 
 type LiveMessageStream = ReturnType<typeof createLiveMessageStream>;
 
@@ -246,7 +247,19 @@ export const useAgentChat = () => {
           isDefined(conversationInboxContext) || isEmailContextPausedRef.current
             ? null
             : await readOpenEmail();
+        const isNewThread = !isDefined(threadIdRef.current);
         const threadId = await ensureSubscribedThread();
+
+        if (isNewThread) {
+          rememberAddinChat({
+            issuer: (await requireFreshSession()).issuer,
+            chat: {
+              threadId,
+              subject:
+                conversationInboxContext?.title ?? openEmail?.subject ?? null,
+            },
+          });
+        }
         const isNewInboxContext =
           isDefined(conversationInboxContext) && !isInboxContextSentRef.current;
         const isNewEmailContext =

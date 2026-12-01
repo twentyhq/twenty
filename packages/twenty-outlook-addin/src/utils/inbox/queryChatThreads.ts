@@ -51,7 +51,9 @@ export const queryChatThreads = async ({
     !GRAPHQL_NAME_PATTERN.test(threadObjectMetadata.nameSingular) ||
     !GRAPHQL_NAME_PATTERN.test(threadObjectMetadata.namePlural)
   ) {
-    throw new Error(i18n._('Conversations are not available in this workspace.'));
+    throw new Error(
+      i18n._('Conversations are not available in this workspace.'),
+    );
   }
 
   const { nameSingular, namePlural } = threadObjectMetadata;
