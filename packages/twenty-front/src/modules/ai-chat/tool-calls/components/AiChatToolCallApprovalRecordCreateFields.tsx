@@ -3,6 +3,7 @@ import { isDefined, isPlainObject } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { type JsonValue } from 'type-fest';
 
+import { fillMissingAdditionalPhoneCodes } from '@/ai-chat/tool-calls/utils/fillMissingAdditionalPhoneCodes';
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
 import { getFieldMetadataItemGqlFieldName } from '@/object-metadata/utils/getFieldMetadataItemGqlFieldName';
 import { RecordFormFieldInputs } from '@/object-record/record-form/components/RecordFormFieldInputs';
@@ -71,25 +72,14 @@ export const AiChatToolCallApprovalRecordCreateFields = ({
         return [argumentName, value];
       }
 
-      if (
-        fieldMetadataItem.type === FieldMetadataType.PHONES &&
-        Array.isArray(value.additionalPhones)
-      ) {
-        return [
-          argumentName,
-          {
-            ...emptyValue,
-            ...value,
-            additionalPhones: value.additionalPhones.map((phone) =>
-              isPlainObject(phone)
-                ? { countryCode: '', callingCode: '', ...phone }
-                : phone,
-            ),
-          },
-        ];
-      }
+      const draftValue = { ...emptyValue, ...value };
 
-      return [argumentName, { ...emptyValue, ...value }];
+      return [
+        argumentName,
+        fieldMetadataItem.type === FieldMetadataType.PHONES
+          ? fillMissingAdditionalPhoneCodes(draftValue)
+          : draftValue,
+      ];
     }),
   );
 
