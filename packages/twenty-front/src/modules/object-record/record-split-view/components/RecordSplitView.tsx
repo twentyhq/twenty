@@ -2,14 +2,12 @@ import { styled } from '@linaria/react';
 import { type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AppPath } from 'twenty-shared/types';
-import { getAppPath, isDefined } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 
-import { NavigatePreservingSearchAndHash } from '@/app/routing/components/NavigatePreservingSearchAndHash';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { RecordSplitViewListPane } from '@/object-record/record-split-view/components/RecordSplitViewListPane';
 import { RecordSplitViewRecordPane } from '@/object-record/record-split-view/components/RecordSplitViewRecordPane';
 import { RecordSplitViewContext } from '@/object-record/record-split-view/contexts/RecordSplitViewContext';
-import { useIsRecordOpenedInSplitView } from '@/object-record/record-split-view/hooks/useIsRecordOpenedInSplitView';
 import { isRecordSplitViewListShownFamilyState } from '@/object-record/record-split-view/states/isRecordSplitViewListShownFamilyState';
 import { useAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyState';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
@@ -33,8 +31,6 @@ export const RecordSplitView = ({
   objectRecordId,
   children,
 }: RecordSplitViewProps) => {
-  const isRecordOpenedInSplitView =
-    useIsRecordOpenedInSplitView(objectMetadataItem);
   const [isListShown, setIsListShown] = useAtomFamilyState(
     isRecordSplitViewListShownFamilyState,
     objectMetadataItem.id,
@@ -42,27 +38,18 @@ export const RecordSplitView = ({
   const navigateApp = useNavigateApp();
   const [searchParams] = useSearchParams();
 
-  if (isDefined(objectRecordId) && !isRecordOpenedInSplitView) {
-    return (
-      <NavigatePreservingSearchAndHash
-        to={getAppPath(AppPath.RecordShowPage, {
-          objectNameSingular: objectMetadataItem.nameSingular,
-          objectRecordId,
-        })}
-      />
-    );
-  }
+  const isRecordOpen = isDefined(objectRecordId);
 
   return (
     <StyledSplitView>
       <RecordSplitViewListPane
         objectMetadataItem={objectMetadataItem}
-        isRecordOpen={isDefined(objectRecordId)}
+        isRecordOpen={isRecordOpen}
         isListShown={isListShown}
       >
         {children}
       </RecordSplitViewListPane>
-      {isDefined(objectRecordId) && (
+      {isRecordOpen && (
         <RecordSplitViewContext.Provider
           value={{
             isListShown,

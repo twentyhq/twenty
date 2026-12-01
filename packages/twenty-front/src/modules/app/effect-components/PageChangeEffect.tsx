@@ -70,10 +70,12 @@ export const PageChangeEffect = () => {
   const pageChangeEffectNavigateLocation =
     usePageChangeEffectNavigateLocation();
 
+  const recordIndexObjectNamePlural =
+    getRecordIndexObjectNamePluralFromPathname(location.pathname);
+
   // TODO: make useResetRecordSelection accept an empty recordIndexId, then drop StandardObjectNamePlural.Person
   const objectNamePlural =
-    getRecordIndexObjectNamePluralFromPathname(location.pathname) ??
-    StandardObjectNamePlural.Person;
+    recordIndexObjectNamePlural ?? StandardObjectNamePlural.Person;
 
   const contextStoreCurrentViewId = useAtomComponentStateValue(
     contextStoreCurrentViewIdComponentState,
@@ -226,8 +228,7 @@ export const PageChangeEffect = () => {
 
     const isLeavingRecordIndexPage =
       isDefined(previousRecordIndexObjectNamePlural) &&
-      previousRecordIndexObjectNamePlural !==
-        getRecordIndexObjectNamePluralFromPathname(location.pathname);
+      previousRecordIndexObjectNamePlural !== recordIndexObjectNamePlural;
 
     if (isLeavingRecordIndexPage) {
       resetRecordSelection();
@@ -242,9 +243,34 @@ export const PageChangeEffect = () => {
       }
     }
 
+    const openNewRecordTitleCellOfRecord = (
+      objectRecordId: string | undefined,
+    ) => {
+      const newRecordTitleCellToOpen = store.get(
+        newRecordTitleCellToOpenState.atom,
+      );
+
+      if (!isDefined(newRecordTitleCellToOpen)) {
+        return;
+      }
+
+      if (newRecordTitleCellToOpen.recordId === objectRecordId) {
+        openNewRecordTitleCell(newRecordTitleCellToOpen);
+      }
+
+      store.set(newRecordTitleCellToOpenState.atom, null);
+    };
+
     switch (true) {
+      case isMatchingLocation(location, AppPath.RecordSplitViewPage): {
+        resetFocusStackToRecordIndex();
+        openNewRecordTitleCellOfRecord(
+          matchPath(AppPath.RecordSplitViewPage, location.pathname)?.params
+            .objectRecordId,
+        );
+        break;
+      }
       case isMatchingLocation(location, AppPath.RecordIndexPage) ||
-        isMatchingLocation(location, AppPath.RecordSplitViewPage) ||
         isMatchingLocation(location, AppPath.WorkflowIndexPage) ||
         isMatchingLocation(location, AppPath.AgentIndexPage): {
         resetFocusStackToRecordIndex();
@@ -269,22 +295,10 @@ export const PageChangeEffect = () => {
           });
         }
 
-        const newRecordTitleCellToOpen = store.get(
-          newRecordTitleCellToOpenState.atom,
+        openNewRecordTitleCellOfRecord(
+          matchPath(AppPath.RecordShowPage, location.pathname)?.params
+            .objectRecordId,
         );
-
-        if (isDefined(newRecordTitleCellToOpen)) {
-          const objectRecordIdFromPath = matchPath(
-            AppPath.RecordShowPage,
-            location.pathname,
-          )?.params.objectRecordId;
-
-          if (newRecordTitleCellToOpen.recordId === objectRecordIdFromPath) {
-            openNewRecordTitleCell(newRecordTitleCellToOpen);
-          }
-
-          store.set(newRecordTitleCellToOpenState.atom, null);
-        }
         break;
       }
       case isMatchingLocation(location, AppPath.AiChatInbox): {
@@ -463,6 +477,7 @@ export const PageChangeEffect = () => {
   }, [
     location,
     previousLocation,
+    recordIndexObjectNamePlural,
     contextStoreCurrentViewType,
     resetRecordSelection,
     unfocusRecordTableRow,

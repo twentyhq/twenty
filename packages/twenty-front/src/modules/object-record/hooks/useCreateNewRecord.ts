@@ -148,6 +148,16 @@ export const useCreateNewRecord = ({
         }
 
         closeSidePanelMenu();
+
+        if (openRecordIn === OpenRecordIn.SPLIT_VIEW) {
+          navigate(AppPath.RecordSplitViewPage, {
+            objectNamePlural: objectMetadataItem.namePlural,
+            objectRecordId: recordId,
+          });
+
+          return createdRecord;
+        }
+
         navigate(AppPath.RecordShowPage, {
           objectNameSingular: objectMetadataItem.nameSingular,
           objectRecordId: recordId,
