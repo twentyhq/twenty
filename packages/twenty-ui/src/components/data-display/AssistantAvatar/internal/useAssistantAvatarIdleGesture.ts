@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { type AssistantAvatarFace } from '../types/AssistantAvatarFace';
 
@@ -13,6 +13,7 @@ type IdleStep = { pose: IdlePose; duration: number };
 
 const REST: IdlePose = {};
 const BLINK: IdleStep = { pose: { eyesClosed: true }, duration: 85 };
+const ENTRY_GLANCE: IdleStep = { pose: { turn: 3, pitch: 9 }, duration: 800 };
 const REACTIONS = [
   'happy',
   'happy',
@@ -58,11 +59,15 @@ export const useAssistantAvatarIdleGesture = (
   enabled: boolean,
 ) => {
   const [pose, setPose] = useState<IdlePose>(REST);
+  const wasIdle = useRef(enabled);
 
   useEffect(() => {
+    const enteringIdle = !wasIdle.current && enabled;
+    wasIdle.current = enabled;
     if (!enabled) return;
     let timer: number;
-    let steps: IdleStep[] = [];
+    let steps: IdleStep[] =
+      enteringIdle && !document.hidden ? [BLINK, ENTRY_GLANCE] : [];
 
     const advance = () => {
       const step = steps.shift();
@@ -90,7 +95,7 @@ export const useAssistantAvatarIdleGesture = (
       }
     };
 
-    restart();
+    if (!document.hidden) advance();
     document.addEventListener('visibilitychange', restart);
     return () => {
       window.clearTimeout(timer);
