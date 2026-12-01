@@ -45,7 +45,9 @@ jest.mock('@/navigation/components/SettingsNavigationDrawerContent', () => ({
 jest.mock(
   '@/navigation/components/IsSettingsOpenedFromNavigationMenuResetEffect',
   () => ({
-    IsSettingsOpenedFromNavigationMenuResetEffect: () => null,
+    IsSettingsOpenedFromNavigationMenuResetEffect: () => (
+      <div>Settings flag reset</div>
+    ),
   }),
 );
 
@@ -95,6 +97,15 @@ describe('AppNavigationDrawer', () => {
     expect(screen.getByRole('button', { name: 'Navigation modes' })).toBe(
       modeSwitcher,
     );
+  });
+
+  it('keeps the settings flag reset mounted on the mobile home navigation', () => {
+    jest.mocked(useIsMobile).mockReturnValue(true);
+
+    render(<AppNavigationDrawer />);
+
+    expect(screen.getByText('Settings flag reset')).toBeInTheDocument();
+    expect(screen.queryByText('Main content')).not.toBeInTheDocument();
   });
 
   it('leaves mode switching to the navigation bar on mobile', () => {
