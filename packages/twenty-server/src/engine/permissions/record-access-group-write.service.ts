@@ -122,7 +122,9 @@ export class RecordAccessGroupWriteService {
       });
 
     if (isDefined(afterCommit)) {
-      afterCommit(() => this.persistPlan({ workspaceId, steps: deferredSteps }));
+      afterCommit(() =>
+        this.persistPlan({ workspaceId, steps: deferredSteps }),
+      );
 
       return;
     }
