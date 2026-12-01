@@ -28,6 +28,31 @@ export type PageLayoutWidgetToolWidgetOutput = Pick<
   configuration: Record<string, unknown>;
 };
 
+export type PageLayoutWidgetToolColumnRelationScopeOutput = {
+  filters: {
+    id: string;
+    fieldName: string;
+    operand: ViewFilterOperand;
+    value: ViewFilterValue;
+    subFieldName: string | null;
+    relationTargetFieldName: string | null;
+    filterGroupId: string | null;
+  }[];
+  filterGroups: {
+    id: string;
+    logicalOperator: ViewFilterGroupLogicalOperator;
+    parentFilterGroupId: string | null;
+  }[];
+  sorts: {
+    fieldName: string;
+    direction: ViewSortDirection;
+    subFieldName: string | null;
+    relationTargetFieldName: string | null;
+  }[];
+  limit: number | null;
+  aggregateOperation: AggregateOperations | null;
+};
+
 export type PageLayoutWidgetToolViewOutput = {
   objectName: string;
   layout: RecordTableWidgetLayout;
@@ -45,6 +70,10 @@ export type PageLayoutWidgetToolViewOutput = {
     label: string;
     isVisible: boolean;
     size: number;
+    aggregateOperation: AggregateOperations | null;
+    relationTargetFieldName: string | null;
+    relationScope: PageLayoutWidgetToolColumnRelationScopeOutput | null;
+    extraColumnId?: string;
   }[];
   filters: {
     id: string;
