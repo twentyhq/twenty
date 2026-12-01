@@ -18,6 +18,7 @@ import { thinkingStepsIsExpandedFamilyState } from '@/ai-chat/thinking-steps/sta
 import { type RenderAiChatAuthorHeader } from '@/ai-chat/thinking-steps/types/RenderAiChatAuthorHeader';
 import { type ThinkingStepPart } from '@/ai-chat/thinking-steps/types/ThinkingStepPart';
 import { isThinkingStepPartActive } from '@/ai-chat/thinking-steps/utils/isThinkingStepPartActive';
+import { CHAT_MESSAGE_HEADER_HEIGHT } from '@/chat/constants/ChatMessageHeaderHeight';
 import { useAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyState';
 import { EASE_OUT } from '@/ui/theme/constants/EaseOut';
 import { formatRoundedDuration } from '~/utils/format/formatRoundedDuration';
@@ -30,22 +31,18 @@ const StyledContainer = styled.div`
   font-family: ${themeCssVariables.font.family};
 `;
 
-const StyledHeaderRow = styled.div`
-  align-items: start;
-  column-gap: ${themeCssVariables.spacing[2]};
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-`;
-
 const StyledTimeSlot = styled.span`
+  align-items: center;
   display: inline-flex;
   flex-shrink: 0;
-  position: relative;
+  height: ${CHAT_MESSAGE_HEADER_HEIGHT};
+  line-height: ${CHAT_MESSAGE_HEADER_HEIGHT};
   white-space: nowrap;
+`;
 
-  [data-thinking-duration] {
-    cursor: default;
-  }
+const StyledTimeLabel = styled(motion.span)`
+  flex: none;
+  overflow: hidden;
 `;
 
 const StyledStepsContentContainer = styled.div`
@@ -106,40 +103,35 @@ export const ThinkingStepsDisplay = ({
     !isWorking && isDefined(workDurationMs)
       ? t`Thought for ${formatRoundedDuration(workDurationMs)}`
       : undefined;
+  const hasAuthorHeader = isDefined(renderAuthorHeader);
   const summaryLabel =
-    !isExpanded && isDefined(durationLabel)
+    (!isExpanded || !hasAuthorHeader) && isDefined(durationLabel)
       ? durationLabel
       : plural(parts.length, { one: '# step', other: '# steps' });
-  const hasAuthorHeader = isDefined(renderAuthorHeader);
   const isSummaryInHeader = hasAuthorHeader && !hasOtherThinkingGroups;
 
-  const textOffset = shouldReduceMotion ? 0 : isExpanded ? 3 : -3;
-
-  const renderTimestamp = (timestamp?: ReactNode) => (
+  const renderTimestamp = (timestamp: ReactNode) => (
     <StyledTimeSlot>
-      <AnimatePresence initial={false} mode="popLayout">
-        {(isExpanded || isDefined(timestamp)) && (
-          <motion.span
-            key={isExpanded ? 'duration' : 'timestamp'}
-            initial={{ opacity: 0, y: textOffset }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: textOffset }}
-            transition={{
-              duration: shouldReduceMotion ? 0 : 0.1,
-              ease: EASE_OUT,
-            }}
-            data-thinking-duration={isExpanded || undefined}
-            data-hover-card-ignore={isExpanded || undefined}
-          >
-            {isExpanded ? (
-              <Text render={<span />} size="sm" color="tertiary">
-                {durationLabel}
-              </Text>
-            ) : (
-              timestamp
-            )}
-          </motion.span>
-        )}
+      <AnimatePresence initial={false}>
+        <StyledTimeLabel
+          key={isExpanded ? 'duration' : 'timestamp'}
+          initial={{ opacity: 0, width: 0 }}
+          animate={{ opacity: 1, width: 'auto' }}
+          exit={{ opacity: 0, width: 0 }}
+          transition={{
+            type: 'tween',
+            duration: shouldReduceMotion ? 0 : 0.1,
+            ease: EASE_OUT,
+          }}
+        >
+          {isExpanded ? (
+            <Text render={<span />} size="sm" color="tertiary">
+              {durationLabel}
+            </Text>
+          ) : (
+            timestamp
+          )}
+        </StyledTimeLabel>
       </AnimatePresence>
     </StyledTimeSlot>
   );
@@ -150,41 +142,36 @@ export const ThinkingStepsDisplay = ({
       onOpenChange={setIsExpanded}
       render={<StyledContainer data-thinking-steps />}
     >
-      <StyledHeaderRow>
-        <div>
-          {hasAuthorHeader && (
-            <ThinkingStepsHeaderTrigger
-              renderAuthorHeader={(options) =>
-                renderAuthorHeader({
-                  ...options,
-                  renderTimestamp: isDefined(durationLabel)
-                    ? renderTimestamp
-                    : undefined,
-                })
-              }
-              isWorking={isWorking}
-              workingLabelKey={workingLabelKey}
-              workingLabel={workingLabel}
-              hasChevron={isSummaryInHeader && !isWorking}
+      {hasAuthorHeader && (
+        <ThinkingStepsHeaderTrigger
+          renderAuthorHeader={(options) =>
+            renderAuthorHeader({
+              ...options,
+              renderTimestamp: isDefined(durationLabel)
+                ? renderTimestamp
+                : undefined,
+            })
+          }
+          isWorking={isWorking}
+          workingLabelKey={workingLabelKey}
+          workingLabel={workingLabel}
+          hasChevron={isSummaryInHeader && !isWorking}
+        />
+      )}
+      {(!hasAuthorHeader || (!isWorking && !isSummaryInHeader)) && (
+        <ThinkingStepsSummaryTrigger
+          label={
+            <ThinkingStepsSummaryIndicator
+              labelKey={isWorking ? workingLabelKey : SUMMARY_LABEL_KEY}
+              label={isWorking ? workingLabel : summaryLabel}
+              isShimmering={isWorking}
             />
-          )}
-          {(!hasAuthorHeader || (!isWorking && !isSummaryInHeader)) && (
-            <ThinkingStepsSummaryTrigger
-              label={
-                <ThinkingStepsSummaryIndicator
-                  labelKey={isWorking ? workingLabelKey : SUMMARY_LABEL_KEY}
-                  label={isWorking ? workingLabel : summaryLabel}
-                  isShimmering={isWorking}
-                />
-              }
-              hasChevron={!isWorking}
-              isUnderHeader={hasAuthorHeader}
-              isEntering={hasAuthorHeader && wasWorkingOnMount}
-            />
-          )}
-        </div>
-        {!hasAuthorHeader && isDefined(durationLabel) && renderTimestamp()}
-      </StyledHeaderRow>
+          }
+          hasChevron={!isWorking}
+          isUnderHeader={hasAuthorHeader}
+          isEntering={hasAuthorHeader && wasWorkingOnMount}
+        />
+      )}
 
       <Collapsible.Panel>
         <StyledStepsContentContainer data-hover-card-ignore>

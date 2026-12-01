@@ -280,7 +280,7 @@ describe('ThinkingStepsDisplay', () => {
     expect(screen.queryByText(/steps/i)).toBeNull();
   });
 
-  it('shows the duration as plain text when the agent name opens the steps', async () => {
+  it('collapses the steps and restores the timestamp when the duration is clicked', async () => {
     renderThinkingStepsDisplay({
       isLastMessageStreaming: false,
       workDurationMs: 4_000,
@@ -298,8 +298,7 @@ describe('ThinkingStepsDisplay', () => {
     await waitFor(() => expect(header).not.toHaveTextContent('2:51 PM'));
     await userEvent.click(screen.getByText('Thought for 4s'));
 
-    expect(header).toHaveAttribute('aria-expanded', 'true');
-    await userEvent.click(header);
+    expect(header).toHaveAttribute('aria-expanded', 'false');
     await waitFor(() => expect(header).toHaveTextContent('2:51 PM'));
     await waitFor(() =>
       expect(screen.queryByText('Thought for 4s')).toBeNull(),
