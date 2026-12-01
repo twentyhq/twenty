@@ -26,7 +26,7 @@ const getAddinOriginOrThrow = (addinUrl: string): string => {
   return url.origin;
 };
 
-export const buildProductionManifest = ({
+export const buildProductionManifestOrThrow = ({
   manifest,
   addinUrl,
 }: {
@@ -41,7 +41,7 @@ export const buildProductionManifest = ({
   ) {
     throw new Error(
       doNotTranslate(
-        `manifest.xml no longer contains ${DEV_ADDIN_ORIGIN} and an <Id>: update buildProductionManifest`,
+        `manifest.xml no longer contains ${DEV_ADDIN_ORIGIN} and an <Id>: update buildProductionManifestOrThrow`,
       ),
     );
   }

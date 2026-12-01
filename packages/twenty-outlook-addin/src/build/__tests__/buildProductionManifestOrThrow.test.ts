@@ -4,16 +4,16 @@ import { describe, expect, it } from 'vitest';
 
 import { DEV_ADDIN_ORIGIN } from '../../constants/DEV_ADDIN_ORIGIN';
 import { PRODUCTION_MANIFEST_ID } from '../../constants/PRODUCTION_MANIFEST_ID';
-import { buildProductionManifest } from '../buildProductionManifest';
+import { buildProductionManifestOrThrow } from '../buildProductionManifestOrThrow';
 
 const manifest = readFileSync(
   resolve(__dirname, '../../../manifest.xml'),
   'utf8',
 );
 
-describe('buildProductionManifest', () => {
+describe('buildProductionManifestOrThrow', () => {
   it('points every URL at the hosted add-in and uses the production id', () => {
-    const productionManifest = buildProductionManifest({
+    const productionManifest = buildProductionManifestOrThrow({
       manifest,
       addinUrl: 'https://outlook.twenty.com/',
     });
@@ -33,8 +33,8 @@ describe('buildProductionManifest', () => {
     ['https://twenty.com/outlook'],
     ['outlook.twenty.com'],
   ])('refuses %s', (addinUrl) => {
-    expect(() => buildProductionManifest({ manifest, addinUrl })).toThrow(
-      'ADDIN_URL',
-    );
+    expect(() =>
+      buildProductionManifestOrThrow({ manifest, addinUrl }),
+    ).toThrow('ADDIN_URL');
   });
 });

@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path';
 import { type Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 
-import { buildProductionManifest } from './src/build/buildProductionManifest';
+import { buildProductionManifestOrThrow } from './src/build/buildProductionManifestOrThrow';
 
 const DEV_CERTS_DIRECTORY = join(homedir(), '.office-addin-dev-certs');
 
@@ -52,7 +52,7 @@ const emitProductionManifest = (): Plugin => ({
     this.emitFile({
       type: 'asset',
       fileName: 'manifest.xml',
-      source: buildProductionManifest({
+      source: buildProductionManifestOrThrow({
         manifest: readFileSync(resolve(__dirname, 'manifest.xml'), 'utf8'),
         addinUrl,
       }),
