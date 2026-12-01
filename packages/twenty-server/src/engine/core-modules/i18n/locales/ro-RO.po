@@ -1374,6 +1374,11 @@ msgstr "Un agent cu acest nume există deja"
 msgid "An agent with this name already exists."
 msgstr "Un agent cu acest nume există deja."
 
+#. js-lingui-id: 6KvzX5
+#: src/engine/core-modules/application/utils/to-allowed-outbound-hosts-or-throw.util.ts
+msgid "An application can declare up to {MAX_ALLOWED_OUTBOUND_HOSTS} allowed outbound hosts"
+msgstr "O aplicație poate declara până la {MAX_ALLOWED_OUTBOUND_HOSTS} gazde de ieșire permise"
+
 #. js-lingui-id: uU52TI
 #: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
 msgid "An application can only start its own workflows."
@@ -8616,6 +8621,12 @@ msgctxt "fieldMetadata.description"
 msgid "Link position"
 msgstr "Poziția linkului"
 
+#. js-lingui-id: R/RFcj
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Link to record"
+msgstr "Legătură către înregistrare"
+
 #. js-lingui-id: sAG9OB
 #: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
 msgctxt "timelineActivityType.label"
@@ -9643,6 +9654,12 @@ msgstr "Câmpul de relație morph trebuie să aibă un ID morph"
 msgid "Move this channel's chats to another channel before deleting it."
 msgstr "Mutați chat-urile acestui canal într-un alt canal înainte de a-l șterge."
 
+#. js-lingui-id: jlx4jc
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Move to channel"
+msgstr "Mutați în canal"
+
 #. js-lingui-id: Wu/pkS
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-enum-flat-field-metadata.util.ts
 msgid "Multi-select field default value must be an array"
@@ -10510,6 +10527,11 @@ msgstr "Doar o campanie programată sau în curs de trimitere poate fi anulată.
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-recovery.service.ts
 msgid "Only a server administrator can manage recovery codes for this member."
 msgstr "Numai un administrator de server poate gestiona codurile de recuperare pentru acest membru."
+
+#. js-lingui-id: IaMNjk
+#: src/engine/core-modules/public-domain/public-domain.exception.ts
+msgid "Only a validated custom domain can be primary."
+msgstr "Doar un domeniu personalizat validat poate fi principal."
 
 #. js-lingui-id: VBcVkv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
@@ -16216,6 +16238,11 @@ msgstr "Această versiune a aplicației este deja instalată în acest spațiu d
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-type-object.util.ts
 msgid "This view type is not available on this object"
 msgstr "Acest tip de vizualizare nu este disponibil pentru acest obiect"
+
+#. js-lingui-id: 354vst
+#: src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service.ts
+msgid "This widget can only be added to record pages of objects it applies to."
+msgstr "Acest widget poate fi adăugat numai la paginile de înregistrare ale obiectelor cărora li se aplică."
 
 #. js-lingui-id: 2s7ieZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts

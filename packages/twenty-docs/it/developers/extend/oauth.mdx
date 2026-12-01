@@ -30,7 +30,7 @@ Content-Type: application/json
   "client_name": "My Integration",
   "redirect_uris": ["https://myapp.com/callback"],
   "grant_types": ["authorization_code"],
-  "token_endpoint_auth_method": "client_secret_post"
+  "token_endpoint_auth_method": "none"
 }
 ```
 
@@ -39,22 +39,25 @@ Content-Type: application/json
 ```json
 {
   "client_id": "abc123",
-  "client_secret": "secret456",
   "client_name": "My Integration",
-  "redirect_uris": ["https://myapp.com/callback"]
+  "redirect_uris": ["https://myapp.com/callback"],
+  "grant_types": ["authorization_code"],
+  "response_types": ["code"],
+  "token_endpoint_auth_method": "none",
+  "scope": "api profile"
 }
 ```
 
 <Warning>
-Conserva `client_secret` in modo sicuro — non potrà essere recuperato in seguito.
+La registrazione dinamica crea un client pubblico: non viene emesso alcun `client_secret`. I valori `token_endpoint_auth_method` accettati sono `none`, `client_secret_post` e `client_secret_basic`, e tutti sono registrati come `none`; qualsiasi altro metodo è rifiutato. Sono accettati solo i tipi di sovvenzioni `authorization_code` e `refresh_token`. Questi clienti devono usare PKCE.
 </Warning>
 
 ## Ambiti
 
-| Ambito    | Accesso                                                        |
-| --------- | -------------------------------------------------------------- |
-| `api`     | Accesso completo in lettura/scrittura alle API Core e Metadata |
-| `profilo` | Legge le informazioni del profilo dell'utente autenticato      |
+| Ambito    | Accesso                                                                  |
+| --------- | ------------------------------------------------------------------------ |
+| `api`     | Accedi ai dati del workspace in base al ruolo assegnato all'applicazione |
+| `profilo` | Legge le informazioni del profilo dell'utente autenticato                |
 
 Richiedi gli ambiti come stringa separata da spazi: `scope=api profile`
 
@@ -65,7 +68,7 @@ Usa questo flusso quando la tua app agisce per conto di un utente Twenty.
 ### 1. Reindirizza l'utente per autorizzare
 
 ```
-GET /oauth/authorize?
+GET /authorize?
   client_id=YOUR_CLIENT_ID&
   response_type=code&
   redirect_uri=https://myapp.com/callback&
@@ -84,6 +87,8 @@ GET /oauth/authorize?
 | `stato`                 | Consigliato  | Stringa casuale per prevenire attacchi CSRF                         |
 | `code_challenge`        | Consigliato  | Challenge PKCE (hash SHA-256 del verifier, codificato in base64url) |
 | `code_challenge_method` | Consigliato  | Deve essere `S256` quando si usa PKCE                               |
+
+Prendi l'URL esatto da `authorization_endpoint` in [Server Discovery](#server-discovery): quando l'API e l'app sono serviti da diversi host, `/authorize` vive sull'host dell'app.
 
 L'utente vede una schermata di consenso e approva o nega l'accesso.
 
@@ -111,14 +116,17 @@ client_secret=YOUR_CLIENT_SECRET&
 code_verifier=YOUR_PKCE_VERIFIER
 ```
 
+I client riservati devono inviare `client_secret`. Se hai usato PKCE nella richiesta di autorizzazione, invia anche `code_verifier`. I clienti pubblici, compresi quelli registrati dinamicamente, non hanno segreto: omit `client_secret` e invia `code_verifier`.
+
 **Risposta:**
 
 ```json
 {
   "access_token": "eyJhbG...",
   "token_type": "Bearer",
-  "expires_in": 3600,
-  "refresh_token": "dGhpcyBpcyBh..."
+  "expires_in": 1800,
+  "refresh_token": "dGhpcyBpcyBh...",
+  "scope": "api"
 }
 ```
 
@@ -141,9 +149,11 @@ client_id=YOUR_CLIENT_ID&
 client_secret=YOUR_CLIENT_SECRET
 ```
 
+I clienti pubblici omettono `client_secret`.
+
 ## Flusso delle credenziali del client
 
-Per integrazioni da server a server senza interazione dell'utente:
+Per integrazioni da server a server senza interazione dell'utente. Questa borsa ha bisogno di un client confidenziale: una registrazione di app con un segreto client (**Impostazioni → Sviluppatori → Applicazioni**, poi la scheda **OAuth** dell'app), installata esattamente in un workspace.
 
 ```bash
 POST /oauth/token
@@ -173,8 +183,10 @@ Questo restituisce tutti gli endpoint, i tipi di grant supportati, gli ambiti e 
 | ----------------------------------------- | -------------------------------------- |
 | `/.well-known/oauth-authorization-server` | Individuazione dei metadati del server |
 | `/oauth/register`                         | Registrazione dinamica dei client      |
-| `/oauth/authorize`                        | Autorizzazione utente                  |
+| `/authorize`                              | Autorizzazione utente                  |
 | `/oauth/token`                            | Scambio e aggiornamento dei token      |
+| `/oauth/revoke`                           | Revoca token                           |
+| `/oauth/introspect`                       | Ispezione token                        |
 
 | Ambiente          | URL di base              |
 | ----------------- | ------------------------ |

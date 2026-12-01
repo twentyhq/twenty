@@ -11,7 +11,9 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 Nu există o referință API statică pentru Twenty. Fiecare spațiu de lucru are propria schemă — când adaugi un obiect personalizat (de exemplu `Invoice`), acesta primește imediat endpoint-uri REST și GraphQL identice cu cele ale obiectelor încorporate precum `Company` sau `Person`. API-ul este generat din schemă, astfel încât endpoint-urile folosesc direct denumirile obiectelor și câmpurilor tale — fără ID-uri opace.
 
-Documentația API specifică spațiului tău de lucru este disponibilă în **Settings → Developers → API** după crearea unei chei API. Include un mediu interactiv de testare în care poți executa apeluri reale asupra datelor tale.
+Referința API specifică spațiului dvs. de lucru se află în **platforma de testare API** (consultați [mai jos](#api-playground)). Aceasta reflectă obiectele și câmpurile dvs. personalizate și vă permite să executați apeluri reale asupra datelor dvs.
+
+Accesul la API este inclus în fiecare plan, Cloud și self-hosted.
 
 ## Două API-uri
 
@@ -21,9 +23,9 @@ CRUD pe înregistrări: Persoane, Companii, Oportunități, obiectele tale perso
 
 **API de metadate** — `/rest/metadata/` și `/metadata/`
 
-Administrarea schemei: creare/modificare/ștergere de obiecte, câmpuri și relații. Așa îți modifici programatic modelul de date.
+Administrarea schemei: creare/modificare/ștergere de obiecte, câmpuri și relații. Astfel vă modificați programatic modelul de date — de exemplu, pentru a crea un număr mare de câmpuri personalizate în timpul unei migrări, în loc să le adăugați manual. Consultați [Creați câmpuri cu API-ul Metadata](#create-fields-with-the-metadata-api).
 
-Ambele sunt disponibile ca REST și GraphQL. GraphQL adaugă upsert-uri în lot și posibilitatea de a parcurge relațiile într-o singură interogare. Aceleași date de bază, indiferent de metodă.
+Ambele sunt disponibile ca REST și GraphQL. Aceleași date subiacente în ambele cazuri; GraphQL vă permite să parcurgeți relațiile și să selectați câmpuri imbricate într-o singură interogare.
 
 ## URL-uri de bază
 
@@ -32,21 +34,123 @@ Ambele sunt disponibile ca REST și GraphQL. GraphQL adaugă upsert-uri în lot 
 | Cloud            | `https://api.twenty.com/` |
 | Găzduire proprie | `https://{your-domain}/`  |
 
+## Înainte de a începe: cine poate vedea setările Dezvoltatori
+
+**Setări → Dezvoltatori** este vizibil doar membrilor al căror rol are permisiunea **Dezvoltatori** ("Gestionați cheile API, webhooks și aplicațiile"). Administratorii o au în mod implicit; rolul implicit **Membru** nu o are.
+
+Dacă nu vedeți **Dezvoltatori** în bara laterală de setări, este o problemă de permisiuni, nu de plan. Solicitați unui administrator al spațiului de lucru să:
+
+* vă creeze cheia API sau
+* vă acorde un rol cu permisiunea **Dezvoltatori** în **Setări → Membri → Roluri** (consultați [Permisiuni](/ro/user-guide/permissions-access/capabilities/permissions)).
+
 ## Autentificare
 
 ```
 Authorization: Bearer YOUR_API_KEY
 ```
 
-Creează o cheie API în **Settings → Developers → API → + Create key**. Copiază-o imediat — este afișată o singură dată. Cheile pot fi limitate la un rol specific în **Settings → Members → Roles → Assignment tab** pentru a restricționa la ce pot avea acces.
-
-<VimeoEmbed videoId="928786722" title="Crearea unei chei API" />
-
 Pentru acces bazat pe OAuth (aplicații externe care acționează în numele utilizatorilor), vezi [OAuth](/ro/developers/extend/oauth).
+
+### Creați o cheie API
+
+1. Accesați **Setări → Dezvoltatori**. Fila **API** este deschisă în mod implicit.
+2. În **Chei API**, faceți clic pe **Creați o cheie API**.
+3. Completați:
+   * **Nume** — un nume descriptiv, de exemplu, "migrare Salesforce".
+   * **Rol** — rolul ale cărui permisiuni le va folosi cheia. Obligatoriu. Sunt afișate doar rolurile marcate ca atribuibile cheilor API.
+   * **Data de expirare** — momentul în care cheia nu mai funcționează.
+4. Salvați, apoi **copiați imediat cheia** — este afișată o singură dată.
+
+<VimeoEmbed videoId="1217967646" title="Prezentare API și webhooks" />
+
+<Warning>
+O cheie API acordă acces la datele spațiului dvs. de lucru cu permisiunile rolului său. Țineți-o în afara controlului versiunilor și a fișierelor partajate. Dacă o cheie este compromisă, regenerați-o sau ștergeți-o imediat.
+</Warning>
+
+### Alegeți rolul potrivit pentru cheie
+
+O cheie API poate face exact ceea ce permite rolul său — nimic mai mult. În special:
+
+* **Citirea și scrierea înregistrărilor** (Core API) necesită permisiuni pentru obiecte asupra obiectelor pe care le utilizați.
+* **Crearea sau editarea obiectelor și câmpurilor** (Metadata API) necesită permisiunea de setări **Model de date**. O cheie al cărei rol nu o are primește o eroare de permisiuni la apelurile de scriere `/rest/metadata/` și `/metadata/`.
+
+Rolul încorporat **Administrator** acoperă ambele situații. În Twenty Cloud, crearea de roluri personalizate pentru chei API necesită planul Organization; consultați [Permisiuni](/ro/user-guide/permissions-access/capabilities/permissions).
+
+### Gestionați cheile API
+
+Deschideți **Setări → Dezvoltatori → API** și faceți clic pe o cheie pentru a:
+
+* **Modifica rolul** sau a o redenumi.
+* **Regenera** — cheia veche nu mai funcționează imediat, iar cea nouă este afișată o singură dată.
+* **Șterge**.
+
+De asemenea, puteți vedea ce chei folosesc un rol din **Setări → Membri → Roluri → *rol* → Atribuire**.
+
+## Platformă de testare API
+
+1. Accesați **Setări → Dezvoltatori → API**.
+2. În **Documentație**, selectați o **Schemă** (**Core** pentru înregistrări, **Metadata** pentru obiecte și câmpuri) și un **API** (**REST** sau **GraphQL**).
+3. Faceți clic pe **Lansare**.
+
+Nu trebuie să creați o cheie API pentru a utiliza platforma de testare — aceasta semnează solicitările cu un token de scurtă durată pentru sesiunea dvs. curentă. Apelurile pe care le faceți acolo se execută asupra datelor dvs. reale, cu propriile dvs. permisiuni.
+
+## Creați câmpuri cu API-ul Metadata
+
+Exemplu: adăugați un câmp text la obiectul `company` prin REST.
+
+**1. Găsiți ID-ul obiectului.**
+
+```bash
+curl https://api.twenty.com/rest/metadata/objects \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+
+Căutați obiectul al cărui `nameSingular` este `company` și notați-i `id`.
+
+**2. Creați câmpul.**
+
+```bash
+curl -X POST https://api.twenty.com/rest/metadata/fields \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "objectMetadataId": "<company-object-id>",
+    "type": "TEXT",
+    "name": "industryCode",
+    "label": "Industry code"
+  }'
+```
+
+Pentru un câmp de selectare, transmiteți `"type": "SELECT"` (sau `MULTI_SELECT`) și o matrice `options`:
+
+```json
+"options": [
+  { "label": "Tier 1", "value": "TIER_1", "position": 0, "color": "green" },
+  { "label": "Tier 2", "value": "TIER_2", "position": 1, "color": "blue" }
+]
+```
+
+Echivalentul GraphQL este mutația `createOneField(input: { field: { ... } })` pe `/metadata`.
+
+Reguli care pot crea probleme migrărilor scriptate:
+
+* `name` trebuie să înceapă cu o literă mică și să conțină doar litere și cifre (camelCase, de exemplu `annualRevenue2024`). Trebuie să fie unic în obiect și să nu fie un cuvânt rezervat.
+* `value`-urile opțiunilor de selectare trebuie să fie `UPPER_SNAKE_CASE`.
+* Câmpurile sunt create câte unul pentru fiecare solicitare. Crearea a 150 de câmpuri înseamnă 150 de apeluri — mult sub limita de rată dacă le trimiteți secvențial.
+* Valori `type` frecvente: `TEXT`, `NUMBER`, `BOOLEAN`, `DATE`, `DATE_TIME`, `SELECT`, `MULTI_SELECT`, `CURRENCY`, `LINKS`, `EMAILS`, `PHONES`, `ADDRESS`, `RATING`, `RICH_TEXT`, `RELATION`.
+
+Deschideți schema **Metadata** în platforma de testare pentru a vedea fiecare tip de câmp disponibil și opțiunile sale.
 
 ## Operațiuni de grup
 
-Atât REST, cât și GraphQL acceptă procesarea în lot de până la 60 de înregistrări per cerere — creare, actualizare sau ștergere. GraphQL acceptă, de asemenea, upsert în lot (creare-sau-actualizare într-un singur apel) folosind nume la plural precum `CreateCompanies`.
+|                         | REST                                                   | GraphQL                                                      |
+| ----------------------- | ------------------------------------------------------ | ------------------------------------------------------------ |
+| Creați mai multe        | `POST /rest/batch/{objects}` cu un corp de tip matrice | `create{Objects}(data: [...])`, de exemplu `createCompanies` |
+| Upsert pentru mai multe | `POST /rest/batch/{objects}?upsert=true`               | `create{Objects}(data: [...], upsert: true)`                 |
+| Actualizați mai multe   | `PATCH /rest/{objects}?filter=...`                     | `update{Objects}(filter: ..., data: ...)`                    |
+| Ștergeți mai multe      | `DELETE /rest/{objects}?filter=...`                    | `delete{Objects}(filter: ...)`                               |
+
+Crearea în lot și upsert-ul acceptă până la **200 de înregistrări per solicitare**. Actualizarea și ștergerea mai multor înregistrări se aplică tuturor înregistrărilor care corespund filtrului.
 
 ## Selectarea câmpurilor (REST)
 
@@ -63,11 +167,20 @@ GET /rest/people?fields=id,name,emails,company
 
 Când `fields` este omis pentru un obiect cu mai mult de 200 de câmpuri care pot fi citite, fiecare înregistrare returnează un set implicit de 200 de câmpuri: `id`, câmpurile identificatorului etichetei și imaginii, `createdAt`, `updatedAt`, `deletedAt`, `position`, apoi câmpurile standard înaintea câmpurilor personalizate, ordonate după nume. Transmiteți explicit `fields` pentru a citi orice câmp dincolo de acel set implicit.
 
+## Paginare
+
+Endpointurile de listare returnează în mod implicit **60 de înregistrări per pagină**. Transmiteți `limit` pentru a o modifica, până la maximum **200**. Pentru a prelua pagina următoare prin REST, transmiteți `endCursor` din `pageInfo` al răspunsului ca `starting_after` (sau `startCursor` ca `ending_before` pentru a reveni). GraphQL utilizează argumentele standard de conexiune `first`/`after`.
+
 ## Limitări de rată
 
-| Limită              | Valoare                    |
-| ------------------- | -------------------------- |
-| Solicitări          | 100 pe minut               |
-| Dimensiunea lotului | 60 de înregistrări pe apel |
+| Limită                                | Valoare                                                       |
+| ------------------------------------- | ------------------------------------------------------------- |
+| Solicitări                            | 100 pe minut per spațiu de lucru (și cel mult 100 pe secundă) |
+| Înregistrări per creare în lot/upsert | 200                                                           |
+| Înregistrări per pagină (citiri)      | 60 în mod implicit, maximum 200                               |
+
+Când depășiți limita de rată, API-ul returnează `429 Too Many Requests`. Așteptați și reîncercați.
+
+Instanțele self-hosted pot modifica limitele de solicitări cu variabilele de mediu `API_RATE_LIMITING_*`.
 
 <PageBanner illustration="dev-api" />

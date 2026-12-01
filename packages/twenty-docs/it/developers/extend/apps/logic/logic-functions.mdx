@@ -202,7 +202,9 @@ Una pagina in sandbox mantiene script, moduli, popup, modali e download, ma vien
 | Il dominio delle funzioni dell'area di lavoro (`https://\<workspace>.withtwenty.com` su Twenty Cloud) | Tutti                    | Sì               |
 | Un dominio personalizzato convalidato della tua applicazione                                                           | Tutti                    | No               |
 
-Un dominio personalizzato appartiene a una sola applicazione. Registralo in **Impostazioni → Applicazioni → la tua applicazione → Dominio personalizzato**, aggiungi i record DNS mostrati e attendi che venga convalidato. Da quel momento, `TWENTY_FUNCTIONS_URL` punta a esso (quello convalidato meno di recente quando ce ne sono diversi), pertanto i collegamenti creati con `RestApiClient` o `resolveUrl` usano quel dominio.
+Un dominio personalizzato appartiene a una sola applicazione. Registralo in **Impostazioni → Applicazioni → la tua applicazione → Dominio personalizzato**, aggiungi i record DNS mostrati e attendi che venga convalidato. Da quel momento, `TWENTY_FUNCTIONS_URL` punta a tale dominio, quindi i link creati con `RestApiClient` o `resolveUrl` utilizzano quel dominio.
+
+Un'applicazione può avere diversi domini personalizzati, e tutti servono le relative route. `TWENTY_FUNCTIONS_URL` utilizza quello contrassegnato come **Primario**: selezionalo con **Imposta come primario** nel menu del dominio. Finché non ne selezioni uno, viene utilizzato il dominio convalidato meno recente.
 
 <Note>
   I domini personalizzati vengono convalidati tramite Cloudflare. In un'istanza senza
@@ -1092,9 +1094,9 @@ await createTimelineActivity({
 
 Twenty risolve gli identificatori universali negli ID dei metadati specifici dell'installazione, verifica che il tipo di attività della cronologia appartenga all'app chiamante e acquisisce un'istantanea dei relativi metadati di presentazione nella nuova attività.
 
-Gli input obbligatori sono `timelineActivityTypeUniversalIdentifier`, `targetObjectUniversalIdentifier` e `targetRecordId`. Puoi anche fornire `happensAt`, `properties` e `workspaceMemberId`. `happensAt` controlla la posizione e l'ora visualizzata dell'evento nella cronologia; per impostazione predefinita corrisponde all'ora di creazione.
+Gli input obbligatori sono `timelineActivityTypeUniversalIdentifier`, `targetObjectUniversalIdentifier` e `targetRecordId`. Puoi anche fornire `happensAt` e `properties`. `happensAt` controlla la posizione e l'ora visualizzata dell'evento nella cronologia; per impostazione predefinita corrisponde all'ora di creazione.
 
-Per associare un altro record all'evento, fornisci insieme `linkedRecordId` e `linkedObjectMetadataUniversalIdentifier`. Puoi inoltre fornire `linkedRecordCachedName` come alternativa di visualizzazione storica:
+Per associare un altro record all'evento, fornisci `linkedRecordId` e `linkedObjectMetadataUniversalIdentifier` insieme:
 
 ```ts
 await createTimelineActivity({
@@ -1104,7 +1106,6 @@ await createTimelineActivity({
   targetRecordId: postCardId,
   linkedObjectMetadataUniversalIdentifier: RECIPIENT_UNIVERSAL_IDENTIFIER,
   linkedRecordId: recipientId,
-  linkedRecordCachedName: recipientName,
 });
 ```
 
@@ -1114,10 +1115,10 @@ Il ruolo della funzione logica deve disporre dell'autorizzazione di scrittura su
 
 Il pacchetto `twenty-client-sdk` fornisce due client GraphQL tipizzati per interagire con l'API di Twenty dalle tue funzioni logiche e dai componenti front-end.
 
-| Client              | Importa                      | Endpoint                                                                 | Generato?                  |
-| ------------------- | ---------------------------- | ------------------------------------------------------------------------ | -------------------------- |
-| `CoreApiClient`     | `twenty-client-sdk/core`     | `/graphql` — dati dello spazio di lavoro (record, oggetti)               | Sì, in fase di dev/build   |
-| `MetadataApiClient` | `twenty-client-sdk/metadata` | `/metadata` — configurazione dello spazio di lavoro, caricamenti di file | No, fornito pronto all'uso |
+| Client              | Importa                      | Endpoint                                                                 | Generato?                                  |
+| ------------------- | ---------------------------- | ------------------------------------------------------------------------ | ------------------------------------------ |
+| `CoreApiClient`     | `twenty-client-sdk/core`     | `/graphql` — dati dello spazio di lavoro (record, oggetti)               | Sì, per `generate-client`, `apply` o `dev` |
+| `MetadataApiClient` | `twenty-client-sdk/metadata` | `/metadata` — configurazione dello spazio di lavoro, caricamenti di file | No, fornito pronto all'uso                 |
 
 <AccordionGroup>
 <Accordion title="CoreApiClient" description="Esegui query e modifica i dati dello spazio di lavoro (record, oggetti)">

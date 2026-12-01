@@ -7,13 +7,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 ## Workspace Domain
 
-Configure under **Settings → General**.
+Configure under **Settings → General**, in the **Workspace domain** section. This section only appears on instances with multiple workspaces enabled, such as Twenty Cloud.
 
-Edit your subdomain name or set a custom domain for your workspace.
+Edit your subdomain name or set a custom domain for your workspace. On Twenty Cloud, a custom workspace domain requires the **Organization** plan.
 
 ### Customize Domain
 1. Click **Subdomain** to edit your subdomain (e.g., `yourcompany.twenty.com`)
-2. Or click **Custom domain** to set up a custom domain (e.g., `crm.yourcompany.com`)
+2. Or click **Custom Domain** to set up a custom domain (e.g., `crm.yourcompany.com`)
 
 For custom domains, you'll need to configure DNS settings with your domain provider.
 
@@ -26,9 +26,10 @@ Add your company domain to let team members sign up for this workspace automatic
 ### Add Approved Access Domain
 1. Click **Add Approved Access Domain**
 2. Enter your company domain (e.g., `yourcompany.com`)
-3. Save
+3. Under **Email verification**, enter an email address at that domain
+4. Save, then open the verification link sent to that address. The domain shows as **Pending** until it is verified
 
-Once configured, anyone with an email address at that domain can join your workspace without needing a direct invitation.
+Once verified, anyone with an email address at that domain can join your workspace without needing a direct invitation.
 
 <Note>
 This is useful for allowing your entire team to self-register while keeping the workspace restricted to your organization.
@@ -41,7 +42,7 @@ Configure under **Settings → Apps → your app → General → App URL**. The 
 Apps that expose routes on the web are served from a dedicated URL, shown in the **App URL** section. You can serve an app from a domain you own instead.
 
 ### Add Custom Domain
-1. Click **Custom Domain**
+1. Click **Add Custom Domain**
 2. Enter the domain you want to use (e.g., `app.yourcompany.com`)
 3. Configure DNS settings as instructed
 4. Verify the domain

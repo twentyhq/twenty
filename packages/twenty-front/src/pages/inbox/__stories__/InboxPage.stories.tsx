@@ -65,7 +65,7 @@ const NEW_CHAT_PATH = getAppPath(AppPath.AiChatInbox, {
 });
 const THREADS: AiChatThreadRecord[] = [
   {
-    __typename: 'AgentChatThread',
+    __typename: 'InboxThread',
     id: FIRST_THREAD_ID,
     title: FIRST_THREAD_TITLE,
     createdAt: THREAD_ACTIVITY_AT,
@@ -74,7 +74,7 @@ const THREADS: AiChatThreadRecord[] = [
     deletedAt: null,
   },
   {
-    __typename: 'AgentChatThread',
+    __typename: 'InboxThread',
     id: SECOND_THREAD_ID,
     title: SECOND_THREAD_TITLE,
     createdAt: THREAD_ACTIVITY_AT,
@@ -263,16 +263,16 @@ const meta = {
         graphql.query('MyCalendarChannels', () =>
           HttpResponse.json({ data: { myCalendarChannels: [] } }),
         ),
-        graphql.query('FindOneAgentChatThread', ({ variables }) =>
+        graphql.query('FindOneInboxThread', ({ variables }) =>
           HttpResponse.json({
             data: {
-              agentChatThread:
+              inboxThread:
                 THREADS.find(({ id }) => id === variables.objectRecordId) ??
                 null,
             },
           }),
         ),
-        graphql.query('FindManyAgentChatThreads', () => {
+        graphql.query('FindManyInboxThreads', () => {
           const objectMetadataItems = jotaiStore.get(
             objectMetadataItemsSelector.atom,
           );
@@ -284,7 +284,7 @@ const meta = {
 
           return HttpResponse.json({
             data: {
-              agentChatThreads: getRecordConnectionFromRecords({
+              inboxThreads: getRecordConnectionFromRecords({
                 objectMetadataItems,
                 objectMetadataItem,
                 records: THREADS,

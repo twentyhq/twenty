@@ -152,4 +152,21 @@ describe('buildNonAuditLoggedFieldNamesByObjectMetadataId', () => {
       ).size,
     ).toBe(0);
   });
+
+  it('leaves out a formula field whatever its flag says', () => {
+    expect(
+      buildNonAuditLoggedFieldNamesByObjectMetadataId(
+        buildMaps([
+          getFlatFieldMetadataMock({
+            universalIdentifier: 'total-field',
+            objectMetadataId: COMPANY_OBJECT_METADATA_ID,
+            type: FieldMetadataType.NUMBER,
+            name: 'total',
+            isAuditLogged: true,
+            formula: { expression: 'price * quantity' },
+          }),
+        ]),
+      ).get(COMPANY_OBJECT_METADATA_ID),
+    ).toEqual(new Set(['total']));
+  });
 });

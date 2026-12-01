@@ -12,7 +12,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
   <Accordion title="Perché non riesco ad attivare un flusso di lavoro?">
     È probabilmente un problema di permessi. Hai bisogno dell'accesso ai flussi di lavoro per crearli e attivarli.
 
-    **Soluzione**: Contatta l'amministratore dello spazio di lavoro per concederti l'accesso ai flussi di lavoro in **Impostazioni → Membri → Ruoli**.
+    **Soluzione**: Contatta l'amministratore dello spazio di lavoro affinché conceda al tuo ruolo l'autorizzazione **Flussi di lavoro** in **Impostazioni → Membri → Ruoli**.
 
     Se non vedi affatto la sezione Flussi di lavoro nella barra laterale, ciò conferma che è un problema di permessi.
   </Accordion>
@@ -24,7 +24,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
     2. Il posizionamento nella barra di navigazione deve essere impostato su **Pinned**
     3. Per i trigger Single/Bulk, devi trovarti nella pagina dell'oggetto corretta
 
-    **Per verificare**: Apri il flusso di lavoro → fai clic sul trigger → verifica che "Navbar placement" sia impostato su "Pinned".
+    **Per verificare**: Apri il flusso di lavoro → fai clic sul trigger → verifica che **Navbar** sia impostata su "Pinned".
 
     Puoi sempre accedere ai flussi di lavoro manuali tramite **Cmd + K** (o **Ctrl + K**) indipendentemente dalle impostazioni della barra di navigazione.
   </Accordion>
@@ -82,9 +82,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
   </Accordion>
 
   <Accordion title="Posso mettere in CC persone nelle email dei flussi di lavoro?">
-    **Non ancora.** I campi CC e BCC per l'azione Send Email sono nella nostra roadmap.
-
-    **Soluzione temporanea**: Aggiungi più azioni Send Email per inviare ad altri destinatari, oppure usa una HTTP Request per inviare tramite un servizio email esterno che supporti CC.
+    **Sì.** Nell'azione Invia email, fai clic su **Opzioni avanzate**, quindi su **Aggiungi CC** o **Aggiungi CCN**. I campi **A**, **CC** e **CCN** accettano più indirizzi separati da virgole.
   </Accordion>
 
   <Accordion title="Come si usano gli output dai passaggi precedenti?">
@@ -117,9 +115,9 @@ import { PageBanner } from "/snippets/page-banner.mdx"
   </Accordion>
 
   <Accordion title="Qual è il tempo massimo di esecuzione per le azioni di codice?">
-    Le azioni di codice (funzioni serverless) hanno un **timeout predefinito di 5 minuti** (300 secondi).
+    Le azioni di codice hanno un **timeout di 5 minuti** (300 secondi).
 
-    Il timeout massimo configurabile è di **15 minuti** (900 secondi).
+    Le funzioni logiche riutilizzabili definite in un'app possono impostare un timeout fino a **15 minuti** (900 secondi).
 
     Se il tuo codice supera questo limite, l'azione non riuscirà con un errore di timeout.
 
@@ -134,11 +132,11 @@ import { PageBanner } from "/snippets/page-banner.mdx"
     Le esecuzioni dei flussi di lavoro mostrano la cronologia di esecuzione e ti aiutano a eseguire il debug dei problemi.
 
     **Accesso alle esecuzioni**:
-    * Nell'editor dei flussi di lavoro → pannello **Runs** a destra
-    * Oppure vai a **Workflow Runs** nella barra laterale
+    * Nel flusso di lavoro → scheda **Esecuzioni**
+    * Oppure vai a **Esecuzioni dei flussi di lavoro** nella cartella **Automazioni** della barra laterale
 
     **Comprendere un'esecuzione**:
-    * **Stato**: In esecuzione, Completato, Non riuscito, In attesa
+    * **Stato**: In coda, In esecuzione, Completato, Non riuscito, In arresto, Arrestato
     * **Passaggi**: Vedi quali passaggi sono stati eseguiti e il loro output
     * **Errori**: Fai clic sui passaggi non riusciti per vedere i messaggi di errore
     * **Dati**: Visualizza i dati di input/output a ogni passaggio
@@ -168,8 +166,8 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
     | Limite | Valore | Comportamento |
     | ------ | ------ | ------------- |
-    \| **Soft limit** | 100 esecuzioni/minuto | Le esecuzioni vanno in coda con stato "Not Started", elaborate gradualmente |
-    \| **Hard limit** | 5.000 esecuzioni/ora | Le esecuzioni falliscono immediatamente |
+    \| **Limite flessibile** | 100 esecuzioni/minuto | Le esecuzioni attendono nello stato "In coda" e vengono elaborate gradualmente |
+    \| **Limite rigido** | 5.000 esecuzioni/ora | Le esecuzioni non riescono immediatamente |
 
     **Limite soft (100/min)**: I tuoi flussi di lavoro non falliranno: semplicemente attendono in coda e vengono elaborati nel tempo. Puoi attivare più di 100 record; l'esecuzione sarà più lenta.
 
@@ -182,19 +180,17 @@ import { PageBanner } from "/snippets/page-banner.mdx"
   </Accordion>
 
   <Accordion title="Posso ritentare un'esecuzione di flusso di lavoro non riuscita?">
-    **No, al momento non esiste una funzionalità di ritentativo automatico.**
+    **Sì.** Per riprovare automaticamente un passaggio, aprilo, fai clic su **Impostazioni del nodo** e imposta **Riprova in caso di errore** (fino a 3 tentativi). Abilitalo solo per i passaggi che possono essere eseguiti due volte in sicurezza. Puoi anche attivare **Continua in caso di errore** affinché vengano comunque eseguiti i passaggi successivi.
 
-    Se un'esecuzione di flusso di lavoro non riesce, dovrai:
-    1. Rivedi l'errore in **Impostazioni → Flussi di lavoro → [Il tuo flusso di lavoro] → Runs**
+    Per riprovare un'esecuzione che non è riuscita:
+    1. Esamina l'errore nella scheda **Esecuzioni** del flusso di lavoro
     2. Risolvi il problema (dati, configurazione o servizio esterno)
-    3. Attiva manualmente di nuovo il flusso di lavoro sui record interessati
+    3. Se la correzione riguardava dati o un servizio esterno, seleziona l'esecuzione non riuscita e usa **Riprova** per eseguire nuovamente i passaggi non riusciti. L'opzione Riprova riutilizza le impostazioni salvate con quell'esecuzione, quindi, se hai modificato la configurazione del workflow, attiva la versione aggiornata e avvia nuovamente il workflow sul record interessato (o sui record interessati)
 
     **Suggerimenti per ridurre gli errori**:
     * Aggiungi nodi **Filtro** per convalidare i dati prima delle azioni
     * Usa **Search Records** per verificare se esistono record correlati
     * Esegui test accurati con pochi record prima delle operazioni in blocco
-
-    La funzionalità di ritentativo automatico è nella nostra roadmap per un rilascio futuro.
   </Accordion>
 
   <Accordion title="Devo disattivare i flussi di lavoro prima delle importazioni CSV?">
@@ -207,7 +203,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
     * Creare attività o record duplicati
 
     **Prima di un'importazione massiva**:
-    1. Vai a **Impostazioni → Flussi di lavoro**
+    1. Vai a **Flussi di lavoro** nella barra laterale
     2. Identifica i flussi di lavoro attivati dall'oggetto che stai importando
     3. **Disattivali** temporaneamente
     4. Esegui l'importazione CSV

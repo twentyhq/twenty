@@ -21,8 +21,8 @@ const StyledBlockingToolInset = styled.div`
 
   &[data-docked] [data-blocking-tool-card] {
     border-bottom: 0;
-    border-radius: ${themeCssVariables.border.radius.sm}
-      ${themeCssVariables.border.radius.sm} 0 0;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
   }
 `;
 

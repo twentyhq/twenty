@@ -31,6 +31,7 @@ import { ADD_ACCEPTED_BILLING_PRICES_TO_APPLICATION_UPGRADE_COMMAND_NAME } from 
 import { ADD_HEALTH_CHECK_TO_APPLICATION_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-42/add-health-check-to-application-upgrade-command-name.constant';
 import { ENABLE_USER_HEALTH_CHECK_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-55/enable-user-health-check-upgrade-command-name.constant';
 import { ADD_REQUESTED_ROLE_ID_TO_APPLICATION_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-60/add-requested-role-id-to-application-upgrade-command-name.constant';
+import { ADD_APPLICATION_ALLOWED_OUTBOUND_HOSTS_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-66/add-application-allowed-outbound-hosts-upgrade-command-name.constant';
 import { WasIntroducedInUpgrade } from 'src/engine/core-modules/upgrade/decorators/was-introduced-in-upgrade.decorator';
 import { type WasRemovedInUpgrade } from 'src/engine/core-modules/upgrade/decorators/was-removed-in-upgrade.decorator';
 import { AgentEntity } from 'src/engine/metadata-modules/ai/ai-agent/entities/agent.entity';
@@ -155,6 +156,14 @@ export class ApplicationEntity extends WorkspaceRelatedEntity {
       '2.56.0_AddApplicationGrantedIframeMediaPermissionsFastInstanceCommand_1793700975254',
   })
   grantedIframeMediaPermissions: IframeMediaPermission[];
+
+  // Null leaves outbound traffic unrestricted, for apps that declare no hosts.
+  @Column({ type: 'jsonb', nullable: true })
+  @WasIntroducedInUpgrade({
+    upgradeCommandName:
+      ADD_APPLICATION_ALLOWED_OUTBOUND_HOSTS_UPGRADE_COMMAND_NAME,
+  })
+  allowedOutboundHosts: string[] | null;
 
   @Column({ nullable: true, type: 'uuid' })
   logicFunctionLayerId: string | null;
