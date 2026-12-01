@@ -26,10 +26,7 @@ export const WorkspaceUiScaleSelect = () => {
       return;
     }
 
-    void updateWorkspaceOptimistically({
-      update: { uiScale: scale },
-      rollback: { uiScale },
-    });
+    void updateWorkspaceOptimistically({ uiScale: scale });
   };
 
   return (

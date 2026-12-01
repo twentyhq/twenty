@@ -1,8 +1,6 @@
 import { type JSX, createContext } from 'react';
 import { isWorkspaceAccentColor } from 'twenty-shared/workspace';
 
-import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
-import { workspacePublicDataState } from '@/auth/states/workspacePublicDataState';
 // Salesfarce: remove with the theme
 import { SalesfarceTheme } from '@/salesfarce/components/SalesfarceTheme';
 import { salesfarceIsActiveState } from '@/salesfarce/states/salesfarceIsActiveState';
@@ -12,7 +10,9 @@ import { useSystemColorScheme } from '@/ui/theme/hooks/useSystemColorScheme';
 import { persistedColorSchemeState } from '@/ui/theme/states/persistedColorSchemeState';
 import { persistedUiScaleStepState } from '@/ui/theme/states/persistedUiScaleStepState';
 import { persistedWorkspaceAccentColorState } from '@/ui/theme/states/persistedWorkspaceAccentColorState';
+import { persistedWorkspaceUiScaleState } from '@/ui/theme/states/persistedWorkspaceUiScaleState';
 import { WorkspaceAccentColorPersistEffect } from '@/ui/theme/effect-components/WorkspaceAccentColorPersistEffect';
+import { WorkspaceUiScalePersistEffect } from '@/ui/theme/effect-components/WorkspaceUiScalePersistEffect';
 import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { ThemeProvider } from 'twenty-ui/theme';
@@ -36,11 +36,12 @@ export const BaseThemeProvider = ({ children }: BaseThemeProviderProps) => {
   const persistedWorkspaceAccentColor = useAtomStateValue(
     persistedWorkspaceAccentColorState,
   );
-  const currentWorkspace = useAtomStateValue(currentWorkspaceState);
-  const workspacePublicData = useAtomStateValue(workspacePublicDataState);
+  const persistedWorkspaceUiScale = useAtomStateValue(
+    persistedWorkspaceUiScaleState,
+  );
   const uiScale = getEffectiveUiScale({
     memberUiScale: persistedUiScaleStep,
-    workspaceUiScale: currentWorkspace?.uiScale ?? workspacePublicData?.uiScale,
+    workspaceUiScale: persistedWorkspaceUiScale,
   });
   const systemColorScheme = useSystemColorScheme();
   const effectiveColorScheme =
@@ -53,6 +54,7 @@ export const BaseThemeProvider = ({ children }: BaseThemeProviderProps) => {
       {/* Salesfarce: remove with the theme */}
       <SalesfarceTheme isActive={salesfarceIsActive} />
       <WorkspaceAccentColorPersistEffect />
+      <WorkspaceUiScalePersistEffect />
       <ThemeProvider
         // Salesfarce: on removal, drop "&& !salesfarceIsActive"
         colorScheme={
