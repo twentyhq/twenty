@@ -378,6 +378,7 @@ export {
   serializeApplicationVariableValue,
   deserializeApplicationVariableValue,
 } from './utils/applicationVariableValueSerialization';
+export { buildEventPropertyTestValues } from './utils/buildEventPropertyTestValues';
 export type {
   ApplicationManifestRoleKind,
   ClassifiedApplicationManifestRoles,

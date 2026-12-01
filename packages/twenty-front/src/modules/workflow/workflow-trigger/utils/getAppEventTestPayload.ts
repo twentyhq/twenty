@@ -1,36 +1,17 @@
-import { generateFakeValue } from '@/workflow/workflow-variables/utils/generate/generateFakeValue';
-import { isString } from '@sniptt/guards';
-import {
-  type BaseOutputSchemaV2,
-  isBaseOutputSchemaV2,
-} from 'twenty-shared/workflow';
+import { buildEventPropertyTestValues } from 'twenty-shared/application';
+import { type InputJsonSchema } from 'twenty-shared/logic-function';
 
-const buildFakeProperties = (
-  properties: BaseOutputSchemaV2[string] | undefined,
-): Record<string, unknown> => {
-  if (properties?.isLeaf !== false) {
-    return {};
-  }
-
-  return Object.fromEntries(
-    Object.entries(properties.value).map(([propertyName, node]) => [
-      propertyName,
-      node.isLeaf ? generateFakeValue(node.type) : null,
-    ]),
-  );
+export type AppEventTestPayloadSource = {
+  universalIdentifier: string;
+  name: string;
+  schema: Pick<InputJsonSchema, 'properties'>;
 };
 
 export const getAppEventTestPayload = (
-  outputSchema: unknown,
-): Record<string, unknown> => {
-  const { type, properties } = isBaseOutputSchemaV2(outputSchema)
-    ? outputSchema
-    : {};
-
-  return {
-    id: 'test-occurrence',
-    type: isString(type?.value) ? type.value : null,
-    occurredAt: new Date().toISOString(),
-    properties: buildFakeProperties(properties),
-  };
-};
+  appEvent: AppEventTestPayloadSource | undefined,
+): Record<string, unknown> => ({
+  id: 'test-occurrence',
+  type: appEvent?.name ?? null,
+  occurredAt: new Date().toISOString(),
+  properties: buildEventPropertyTestValues(appEvent?.schema ?? {}),
+});

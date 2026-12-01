@@ -1,10 +1,14 @@
+import { AppMenuItemIcon } from '@/applications/components/AppMenuItemIcon';
+import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { Select } from '@/ui/input/components/Select';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
 import { type WorkflowAppEventTrigger } from '@/workflow/types/Workflow';
 import { WorkflowStepBody } from '@/workflow/workflow-steps/components/WorkflowStepBody';
 import { WorkflowStepFooter } from '@/workflow/workflow-steps/components/WorkflowStepFooter';
 import { useAppEventsForWorkflowTrigger } from '@/workflow/workflow-trigger/hooks/useAppEventsForWorkflowTrigger';
 import { buildAppEventWorkflowTrigger } from '@/workflow/workflow-trigger/utils/buildAppEventWorkflowTrigger';
+import { getAppEventSelectOptions } from '@/workflow/workflow-trigger/utils/getAppEventSelectOptions';
 import { useLingui } from '@lingui/react/macro';
 import { isDefined } from 'twenty-shared/utils';
 import { TRIGGER_STEP_ID } from 'twenty-shared/workflow';
@@ -28,6 +32,7 @@ export const WorkflowEditTriggerAppEventForm = ({
 }: WorkflowEditTriggerAppEventFormProps) => {
   const { t } = useLingui();
   const appEvents = useAppEventsForWorkflowTrigger();
+  const currentWorkspace = useAtomStateValue(currentWorkspaceState);
 
   const handleEventChange = (eventUniversalIdentifier: string) => {
     const appEvent = appEvents.find(
@@ -54,9 +59,12 @@ export const WorkflowEditTriggerAppEventForm = ({
           disabled={triggerOptions.readonly}
           value={trigger.settings.eventUniversalIdentifier}
           emptyOption={{ label: t`Select an event`, value: '' }}
-          options={appEvents.map((appEvent) => ({
-            label: appEvent.label,
-            value: appEvent.universalIdentifier,
+          options={getAppEventSelectOptions({
+            appEvents,
+            currentWorkspace,
+          }).map(({ applicationId, ...option }) => ({
+            ...option,
+            LeftComponent: <AppMenuItemIcon applicationId={applicationId} />,
           }))}
           onChange={handleEventChange}
           withSearchInput

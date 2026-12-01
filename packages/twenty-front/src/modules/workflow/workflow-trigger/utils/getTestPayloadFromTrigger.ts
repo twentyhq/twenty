@@ -1,18 +1,31 @@
 import { type WorkflowTrigger } from '@/workflow/types/Workflow';
-import { getAppEventTestPayload } from '@/workflow/workflow-trigger/utils/getAppEventTestPayload';
+import {
+  type AppEventTestPayloadSource,
+  getAppEventTestPayload,
+} from '@/workflow/workflow-trigger/utils/getAppEventTestPayload';
 import { assertUnreachable } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 
-export const getTestPayloadFromTrigger = (
-  trigger: WorkflowTrigger,
-): Record<string, unknown> | undefined => {
+export const getTestPayloadFromTrigger = ({
+  trigger,
+  appEvents,
+}: {
+  trigger: WorkflowTrigger;
+  appEvents: AppEventTestPayloadSource[];
+}): Record<string, unknown> | undefined => {
   switch (trigger.type) {
     case 'MANUAL':
     case 'CRON': {
       return undefined;
     }
     case 'APP_EVENT': {
-      return getAppEventTestPayload(trigger.settings.outputSchema);
+      return getAppEventTestPayload(
+        appEvents.find(
+          (appEvent) =>
+            appEvent.universalIdentifier ===
+            trigger.settings.eventUniversalIdentifier,
+        ),
+      );
     }
     case 'WEBHOOK': {
       if (trigger.settings.httpMethod === 'POST') {

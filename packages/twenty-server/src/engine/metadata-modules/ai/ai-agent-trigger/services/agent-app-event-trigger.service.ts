@@ -8,11 +8,11 @@ import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/typ
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
-import { AGENT_APP_EVENT_RUN_CLAIM_TTL_MS } from 'src/engine/metadata-modules/ai/ai-agent-trigger/constants/agent-app-event-run-claim-ttl-ms.const';
 import { RunAgentTriggerJob } from 'src/engine/metadata-modules/ai/ai-agent-trigger/jobs/run-agent-trigger.job';
 import { AgentTriggerThrottlerService } from 'src/engine/metadata-modules/ai/ai-agent-trigger/services/agent-trigger-throttler.service';
 import { type RunAgentTriggerJobData } from 'src/engine/metadata-modules/ai/ai-agent-trigger/types/run-agent-trigger-job-data.type';
 import { findAgentAppEventTriggers } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/find-agent-app-event-triggers.util';
+import { runOncePerAppEventOccurrence } from 'src/engine/metadata-modules/event-metadata/utils/run-once-per-app-event-occurrence.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 @Injectable()
@@ -52,67 +52,59 @@ export class AgentAppEventTriggerService {
       const runId = `appEvent.${occurrence.id}.${flatAgent.id}.${trigger.id}`;
       const claimKey = `agent-app-event-run:${workspaceId}:${runId}`;
 
-      const hasClaimedOccurrence = await this.cacheStorage.setIfAbsent(
+      await runOncePerAppEventOccurrence({
+        cacheStorage: this.cacheStorage,
         claimKey,
-        true,
-        AGENT_APP_EVENT_RUN_CLAIM_TTL_MS,
-      );
+        enqueueRun: async () => {
+          let grantedRunCount = 0;
 
-      if (!hasClaimedOccurrence) {
-        continue;
-      }
+          try {
+            grantedRunCount =
+              await this.agentTriggerThrottlerService.consumeAvailableRuns({
+                workspaceId,
+                agentId: flatAgent.id,
+                requestedRunCount: 1,
+              });
 
-      let grantedRunCount = 0;
-      let isEnqueued = false;
+            if (grantedRunCount === 0) {
+              this.logger.warn(
+                `Run limit reached for agent ${flatAgent.id} in workspace ${workspaceId}: skipping trigger ${trigger.id}`,
+              );
 
-      try {
-        grantedRunCount =
-          await this.agentTriggerThrottlerService.consumeAvailableRuns({
-            workspaceId,
-            agentId: flatAgent.id,
-            requestedRunCount: 1,
-          });
+              return false;
+            }
 
-        if (grantedRunCount === 0) {
-          this.logger.warn(
-            `Run limit reached for agent ${flatAgent.id} in workspace ${workspaceId}: skipping trigger ${trigger.id}`,
-          );
+            await this.messageQueueService.add<RunAgentTriggerJobData>(
+              RunAgentTriggerJob.name,
+              {
+                workspaceId,
+                agentId: flatAgent.id,
+                triggerId: trigger.id,
+                payload: { type: 'APP_EVENT', occurrence },
+              },
+              {
+                id: runId,
+                doNotCheckDuplicatesBasedOnPrefix: true,
+                workspaceId,
+                applicationUniversalIdentifier:
+                  flatAgent.applicationUniversalIdentifier,
+              },
+            );
 
-          continue;
-        }
+            return true;
+          } catch (error) {
+            if (grantedRunCount > 0) {
+              await this.agentTriggerThrottlerService.refundRuns({
+                workspaceId,
+                agentId: flatAgent.id,
+                runCount: grantedRunCount,
+              });
+            }
 
-        await this.messageQueueService.add<RunAgentTriggerJobData>(
-          RunAgentTriggerJob.name,
-          {
-            workspaceId,
-            agentId: flatAgent.id,
-            triggerId: trigger.id,
-            payload: { type: 'APP_EVENT', occurrence },
-          },
-          {
-            id: runId,
-            doNotCheckDuplicatesBasedOnPrefix: true,
-            workspaceId,
-            applicationUniversalIdentifier:
-              flatAgent.applicationUniversalIdentifier,
-          },
-        );
-        isEnqueued = true;
-      } catch (error) {
-        if (grantedRunCount > 0) {
-          await this.agentTriggerThrottlerService.refundRuns({
-            workspaceId,
-            agentId: flatAgent.id,
-            runCount: grantedRunCount,
-          });
-        }
-
-        throw error;
-      } finally {
-        if (!isEnqueued) {
-          await this.cacheStorage.del(claimKey);
-        }
-      }
+            throw error;
+          }
+        },
+      });
     }
   }
 }
