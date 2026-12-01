@@ -39,9 +39,9 @@ export const preallocateWorkflowReferenceIds = ({
           toAllUniversalFlatEntityMaps.flatAgentMaps.byUniversalIdentifier,
         ).filter(
           ([universalIdentifier]) =>
-            fromAllFlatEntityMaps.flatAgentMaps.byUniversalIdentifier[
+            !fromAllFlatEntityMaps.flatAgentMaps.byUniversalIdentifier[
               universalIdentifier
-            ]?.isPrivate !== true,
+            ]?.isPrivate,
         ),
       ),
       fromByUniversalIdentifier:

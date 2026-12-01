@@ -1,4 +1,5 @@
 import { preallocateWorkflowReferenceIds } from 'src/engine/core-modules/application/application-manifest/utils/preallocate-workflow-reference-ids.util';
+import { fromAgentManifestToUniversalFlatAgent } from 'src/engine/core-modules/application/utils/from-agent-manifest-to-universal-flat-agent.util';
 import { createEmptyAllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-all-flat-entity-maps.constant';
 import { type FlatAgent } from 'src/engine/metadata-modules/flat-agent/types/flat-agent.type';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
@@ -51,17 +52,32 @@ describe('preallocateWorkflowReferenceIds', () => {
   });
 
   it('does not hand out the id of a private agent', () => {
+    const researcher: FlatAgent = {
+      ...fromAgentManifestToUniversalFlatAgent({
+        agentManifest: {
+          universalIdentifier: 'researcher',
+          name: 'researcher',
+          label: 'Researcher',
+          prompt: 'Research the company',
+          responseFormat: { type: 'text' },
+        },
+        applicationUniversalIdentifier: 'application-universal-identifier',
+        now: '2026-12-01T00:00:00.000Z',
+      }),
+      id: 'installed-researcher',
+      workspaceId: 'workspace-id',
+      applicationId: 'application-id',
+      navigationMenuItemIds: [],
+    };
+
     const installed = createEmptyAllFlatEntityMaps();
     installed.flatAgentMaps.byUniversalIdentifier.researcher = {
-      universalIdentifier: 'researcher',
-      id: 'installed-researcher',
+      ...researcher,
       isPrivate: true,
-    } as FlatAgent;
+    };
 
     const proposed = createEmptyAllFlatEntityMaps();
-    proposed.flatAgentMaps.byUniversalIdentifier.researcher = {
-      universalIdentifier: 'researcher',
-    } as FlatAgent;
+    proposed.flatAgentMaps.byUniversalIdentifier.researcher = researcher;
 
     const ids = preallocateWorkflowReferenceIds({
       fromAllFlatEntityMaps: installed,

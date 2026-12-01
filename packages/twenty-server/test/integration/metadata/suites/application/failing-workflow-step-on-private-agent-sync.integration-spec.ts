@@ -5,13 +5,14 @@ import { deleteOneAgent } from 'test/integration/metadata/suites/agent/utils/del
 import { exportApplication } from 'test/integration/metadata/suites/application/utils/export-application.util';
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
 import { jestExpectToBeDefined } from 'test/utils/jest-expect-to-be-defined.util.test';
+import { isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
 import { WORKSPACE_CUSTOM_APPLICATION_NAME } from 'src/engine/core-modules/application/constants/workspace-custom-application.constant';
 
 describe('workspace Custom application sync of a workflow step on a private agent', () => {
   let customApplicationUniversalIdentifier: string;
-  let privateAgent: { id: string; universalIdentifier: string };
+  let privateAgent: { id: string; universalIdentifier: string } | undefined;
 
   beforeAll(async () => {
     const { data: applicationsData } = await findManyApplications({
@@ -41,6 +42,10 @@ describe('workspace Custom application sync of a workflow step on a private agen
   });
 
   afterAll(async () => {
+    if (!isDefined(privateAgent)) {
+      return;
+    }
+
     await deleteOneAgent({
       expectToFail: false,
       input: { id: privateAgent.id },
@@ -48,6 +53,8 @@ describe('workspace Custom application sync of a workflow step on a private agen
   });
 
   it('refuses a workflow step that names a private agent', async () => {
+    jestExpectToBeDefined(privateAgent);
+
     const { data: exportData } = await exportApplication({
       universalIdentifier: customApplicationUniversalIdentifier,
       expectToFail: false,
