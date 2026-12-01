@@ -14,4 +14,10 @@ describe('formatTargetRecords', () => {
       'No matching records',
     );
   });
+
+  it('counts records it could not name', () => {
+    expect(formatTargetRecords({ labels: [], totalCount: 3 })).toBe(
+      '3 records',
+    );
+  });
 });

@@ -56,6 +56,10 @@ describe('fetchObjectMetadata', () => {
     respondWith([]);
 
     expect(await fetchObjectMetadata()).toEqual([]);
+
+    signInTo('https://first.twenty.com');
+
+    expect(await fetchObjectMetadata()).toEqual([PERSON_METADATA]);
     expect(api.requestGraphql).toHaveBeenCalledTimes(2);
   });
 });

@@ -4,18 +4,10 @@ import { isDefined } from 'twenty-shared/utils';
 type MailboxEventName = 'ItemChanged' | 'OfficeThemeChanged';
 
 const listenersByEvent = new Map<MailboxEventName, Set<() => void>>();
+const registeredEvents = new Set<MailboxEventName>();
 
-// Nothing in the pane depends on these events to work, so a refusal is only logged
-const reportHandlerFailure = (result: Office.AsyncResult<void>) => {
-  if (result.status === Office.AsyncResultStatus.Failed) {
-    console.warn(
-      doNotTranslate('Outlook refused a mailbox event handler'),
-      result.error,
-    );
-  }
-};
-
-// Outlook keeps one handler per event, so every view shares a single registration per event
+// Outlook keeps one handler per event, so every view shares a single registration per event.
+// A refused registration is retried by the next subscriber; until then views keep the email they first read.
 export const subscribeToMailboxEvent = ({
   eventName,
   listener,
@@ -33,8 +25,10 @@ export const subscribeToMailboxEvent = ({
   const listeners = listenersByEvent.get(eventName) ?? new Set<() => void>();
 
   listenersByEvent.set(eventName, listeners);
+  listeners.add(listener);
 
-  if (listeners.size === 0) {
+  if (!registeredEvents.has(eventName)) {
+    registeredEvents.add(eventName);
     mailbox.addHandlerAsync(
       eventType,
       () => {
@@ -42,17 +36,25 @@ export const subscribeToMailboxEvent = ({
           currentListener();
         }
       },
-      reportHandlerFailure,
+      (result) => {
+        if (result.status === Office.AsyncResultStatus.Failed) {
+          registeredEvents.delete(eventName);
+          console.warn(
+            doNotTranslate('Outlook refused a mailbox event handler'),
+            eventName,
+            result.error,
+          );
+        }
+      },
     );
   }
-
-  listeners.add(listener);
 
   return () => {
     listeners.delete(listener);
 
-    if (listeners.size === 0) {
-      mailbox.removeHandlerAsync(eventType, reportHandlerFailure);
+    if (listeners.size === 0 && registeredEvents.has(eventName)) {
+      registeredEvents.delete(eventName);
+      mailbox.removeHandlerAsync(eventType);
     }
   };
 };

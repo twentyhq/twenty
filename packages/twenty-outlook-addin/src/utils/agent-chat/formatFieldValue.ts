@@ -66,13 +66,18 @@ const readSecondaryLinks = (record: Record<string, unknown>): string[] => {
     .filter(isNonEmptyString);
 };
 
-const formatPhone = (phone: Record<string, unknown>): string | null => {
-  const number =
-    readString({ record: phone, key: 'primaryPhoneNumber' }) ??
-    readString({ record: phone, key: 'number' });
-  const callingCode =
-    readString({ record: phone, key: 'primaryPhoneCallingCode' }) ??
-    readString({ record: phone, key: 'callingCode' });
+// The primary phone uses primaryPhone* keys; additionalPhones entries use number and callingCode
+const formatPhone = ({
+  phone,
+  numberKey,
+  callingCodeKey,
+}: {
+  phone: Record<string, unknown>;
+  numberKey: string;
+  callingCodeKey: string;
+}): string | null => {
+  const number = readString({ record: phone, key: numberKey });
+  const callingCode = readString({ record: phone, key: callingCodeKey });
 
   if (!isDefined(number)) {
     return null;
@@ -90,7 +95,13 @@ const readAdditionalPhones = (record: Record<string, unknown>): string[] => {
 
   return additionalPhones
     .filter(isPlainObject)
-    .map(formatPhone)
+    .map((phone) =>
+      formatPhone({
+        phone,
+        numberKey: 'number',
+        callingCodeKey: 'callingCode',
+      }),
+    )
     .filter(isNonEmptyString);
 };
 
@@ -115,7 +126,11 @@ const formatComposite = (record: Record<string, unknown>): string | null => {
     ]);
   }
 
-  const phone = formatPhone(record);
+  const phone = formatPhone({
+    phone: record,
+    numberKey: 'primaryPhoneNumber',
+    callingCodeKey: 'primaryPhoneCallingCode',
+  });
 
   if (isDefined(phone)) {
     return joinNonEmptyValues([phone, ...readAdditionalPhones(record)]);

@@ -44,5 +44,16 @@ describe('formatFieldValue', () => {
         secondaryLinks: [{ url: 'https://acme.dev', label: '' }],
       }),
     ).toBe('acme.com, acme.dev');
+    expect(
+      formatFieldValue({
+        primaryPhoneNumber: '612345678',
+        primaryPhoneCallingCode: '+33',
+        additionalPhones: [{ number: '700000000', callingCode: '+44' }],
+      }),
+    ).toBe('+33 612345678, +44 700000000');
+  });
+
+  it('keeps every field of an object that only has a number key', () => {
+    expect(formatFieldValue({ number: 'A1', status: 'open' })).toBe('A1, open');
   });
 });

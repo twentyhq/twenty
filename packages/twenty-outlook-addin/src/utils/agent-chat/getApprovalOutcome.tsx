@@ -40,7 +40,7 @@ export const getApprovalOutcome = (
       };
     case 'skipped':
       return { icon: <IconX size={14} />, label: i18n._('Skipped') };
-    default:
+    case 'pending':
       return null;
   }
 };

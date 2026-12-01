@@ -6,7 +6,13 @@ import { isAllowedWorkspaceUrl } from '../utils/isAllowedWorkspaceUrl';
 const endpointSchema = z
   .string()
   .url()
-  .refine((value) => isAllowedWorkspaceUrl(new URL(value)));
+  .refine((value) => {
+    try {
+      return isAllowedWorkspaceUrl(new URL(value));
+    } catch {
+      return false;
+    }
+  });
 
 export const oauthDiscoverySchema = z.object({
   issuer: z.string().min(1),

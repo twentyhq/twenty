@@ -23,6 +23,16 @@ describe('replaceChatReferences', () => {
     ).toBe(text);
   });
 
+  it('leaves mentions inside fenced and double-backtick code as written', () => {
+    const mention =
+      '[[record:company:d4759253-de06-415b-bca6-ede94a586804:Acme]]';
+    const text = `\`\`${mention}\`\`\n\n\`\`\`\n${mention}\n\`\`\``;
+
+    expect(
+      replaceChatReferences({ text, frontendUrl: 'https://acme.twenty.com' }),
+    ).toBe(text);
+  });
+
   it('leaves text without mentions as it is', () => {
     expect(
       replaceChatReferences({

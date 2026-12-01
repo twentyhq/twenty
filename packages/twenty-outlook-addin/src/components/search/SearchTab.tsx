@@ -15,6 +15,7 @@ import { EmptyState } from '../EmptyState';
 import { BackBar } from '../navigation/BackBar';
 import { RecordPage } from '../record/RecordPage';
 import { RecordRow } from '../record/RecordRow';
+import { LoadError } from '../LoadError';
 
 type SearchTabProps = {
   frontendUrl: string;
@@ -91,9 +92,10 @@ export const SearchTab = ({ frontendUrl }: SearchTabProps) => {
             </div>
           )}
           {results?.status === 'failed' && (
-            <p className="error-message record-page-status" role="alert">
-              {results.errorMessage}
-            </p>
+            <LoadError
+              errorMessage={results.errorMessage}
+              onRetry={results.retry}
+            />
           )}
           {results?.status === 'loaded' && !isNonEmptyArray(results.data) && (
             <p className="muted record-page-status">

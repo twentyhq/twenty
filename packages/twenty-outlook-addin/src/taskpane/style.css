@@ -297,7 +297,7 @@
   overflow-wrap: anywhere;
 }
 
-.approval-card-fields .approval-card-group dt {
+.approval-card-fields dt.approval-card-group {
   grid-column: 1 / -1;
   margin-top: var(--t-spacing-2);
   color: var(--t-font-color-primary);

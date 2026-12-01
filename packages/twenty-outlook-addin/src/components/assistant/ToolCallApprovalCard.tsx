@@ -1,5 +1,4 @@
 import { isNonEmptyArray } from '@sniptt/guards';
-import { Fragment } from 'react';
 import { type ProposeToolCallToolResult } from 'twenty-shared/ai';
 import { IconCheck, IconShield } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
@@ -62,18 +61,15 @@ const PendingApprovalCard = ({
               </div>
             )}
             {fields.map(({ key, groupLabel, label, value, isEmpty }, index) => (
-              <Fragment key={key}>
+              // A dl group may hold several dt before its dd, so the record heading joins its first field
+              <div key={key}>
                 {isDefined(groupLabel) &&
                   groupLabel !== fields[index - 1]?.groupLabel && (
-                    <div className="approval-card-group">
-                      <dt>{groupLabel}</dt>
-                    </div>
+                    <dt className="approval-card-group">{groupLabel}</dt>
                   )}
-                <div>
-                  <dt>{label}</dt>
-                  <dd data-empty={isEmpty || undefined}>{value}</dd>
-                </div>
-              </Fragment>
+                <dt>{label}</dt>
+                <dd data-empty={isEmpty || undefined}>{value}</dd>
+              </div>
             ))}
           </dl>
         )}
