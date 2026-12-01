@@ -654,6 +654,20 @@ describe('MCP tool execution (integration)', () => {
       });
     });
 
+    it('should advertise relation filters on system objects but not on bulk mutation tools', async () => {
+      expect(await learnToolSchema('find_many_note_targets')).toMatchObject({
+        properties: {
+          targetCompany: { $ref: '#/$defs/company_RecordFilter' },
+        },
+      });
+
+      const deleteManySchema = await learnToolSchema('delete_many_people');
+
+      expect(JSON.stringify(deleteManySchema)).not.toContain(
+        'company_RecordFilter',
+      );
+    });
+
     it('should filter people by a field of their company with find_many_people', async () => {
       const result = await executeWorkspaceTool<FoundRecords>(
         TOOL_NAMES.findPeople,

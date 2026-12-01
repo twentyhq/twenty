@@ -240,15 +240,10 @@ export class DatabaseToolProvider implements ToolProvider {
       const shouldIncludeSchema = (name: string) =>
         includeSchemas && (!toolNames || toolNames.has(name));
 
-      // Kept to non-system objects: in direct MCP mode every schema is listed upfront
+      // Read tools only: a relation filter makes a bulk update or delete easy to aim too wide
       const relationTargetObjectMetadataById =
-        !flatObject.isSystem &&
-        [
-          `find_many_${snakePlural}`,
-          `group_by_${snakePlural}`,
-          `update_many_${snakePlural}`,
-          `delete_many_${snakePlural}`,
-        ].some(shouldIncludeSchema)
+        shouldIncludeSchema(`find_many_${snakePlural}`) ||
+        shouldIncludeSchema(`group_by_${snakePlural}`)
           ? await resolveRelationTargets(fields)
           : undefined;
 
@@ -435,7 +430,6 @@ export class DatabaseToolProvider implements ToolProvider {
               objectMetadata,
               unreadableFieldMetadataIds,
               nonUpdatableFieldMetadataIds,
-              relationTargetObjectMetadataById,
             }),
           }),
           executionRef: {
@@ -516,7 +510,6 @@ export class DatabaseToolProvider implements ToolProvider {
             inputSchema: generateBulkDeleteToolInputSchema({
               objectMetadata,
               unreadableFieldMetadataIds,
-              relationTargetObjectMetadataById,
             }),
           }),
           executionRef: {

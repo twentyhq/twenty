@@ -191,6 +191,7 @@ describe('generateRecordFilterJsonSchema', () => {
     );
 
     expect(properties.company).toBeUndefined();
+    expect(properties.companyId).toBeUndefined();
     expect(properties.favoriteFolder).toBeUndefined();
     expect(properties.favoriteFolderId).toEqual({ $ref: '#/$defs/UuidFilter' });
   });
