@@ -35,15 +35,17 @@ const APP_PX = { base: 31, md: 38 } as const;
 const APP_DEPTH_SCALE = { far: 0.55, near: 1.2 } as const;
 // The room an app on the far side keeps under the banner's top edge.
 const APP_TOP_MARGIN_PX = 12;
-// Its thickness, as a share of its side, drawn in this many layers; the
-// layers inside are this much darker than its face.
+// Its thickness, as a share of its side; its edge is this much darker than
+// its face.
 const APP_THICKNESS = 0.12;
-const APP_LAYERS = 12;
 const APP_EDGE_SHADE = 0.78;
-// The texture the logo is drawn into, in pixels, its corners rounded as
-// the site rounds an app's logo (radius(2)).
-const APP_TEXTURE_PX = 128;
+// The texture the logo is drawn into, in pixels: over twice the largest
+// tile on a 2x screen, so the logo is always drawn down, never up.
+const APP_TEXTURE_PX = 256;
+// The tile's corner, as the site rounds an app's logo (radius(2)), as a
+// share of its side.
 const APP_CORNER = (2 * UNITS.radiusBasePx) / 34;
+const APP_CORNER_SEGMENTS = 8;
 
 export type MarkOrbitSessionOptions = {
   rings: readonly {
@@ -59,8 +61,11 @@ export type MarkOrbitSessionOptions = {
   labelRefs: { readonly current: readonly (HTMLElement | null)[] };
   // The share of its frame the caller's mark fills.
   markModelFill: number;
-  // Whether a logo ships its own opaque square or sits on a clear ground.
-  readLogoInk: (logoUrl: string) => Promise<{ kind: 'plate' | 'glyph' }>;
+  // Whether a logo ships its own opaque square or sits on a clear ground,
+  // and the colour of that square's edge.
+  readLogoInk: (
+    logoUrl: string,
+  ) => Promise<{ kind: 'plate' | 'glyph'; tint: string }>;
 };
 
 // The tile an app's logo sits on, as the site's app icon draws it
@@ -80,9 +85,8 @@ const resolveColor = (frame: HTMLElement, value: string): string => {
 
 // An app's logo drawn into a square texture as the site shows it in a
 // card (AppIcon): a logo that ships its own square fills the tile; any
-// other sits at 58% on a light tile with a hairline. Every app is then an
-// opaque tile, so its thickness reads as a clean edge, never as the logo's
-// cut-outs seen through each other.
+// other sits at 58% on a light tile with a hairline. The texture is the
+// whole square, opaque: the tile's shape cuts its corners.
 const loadAppTexture = async (
   logoUrl: string,
   colors: AppTileColors,
@@ -114,15 +118,12 @@ const loadAppTexture = async (
     );
     const width = naturalWidth * fit;
     const height = naturalHeight * fit;
-    context.beginPath();
-    context.roundRect(0, 0, APP_TEXTURE_PX, APP_TEXTURE_PX, [
-      APP_TEXTURE_PX * APP_CORNER,
-    ]);
-    context.clip();
-    if (!isPlate) {
-      context.fillStyle = colors.glyphGround;
-      context.fillRect(0, 0, APP_TEXTURE_PX, APP_TEXTURE_PX);
-    }
+    context.imageSmoothingQuality = 'high';
+    // a plate may round its own corners more than the tile does: its own
+    // colour runs under them
+    context.fillStyle =
+      isPlate && isNonEmptyString(ink.tint) ? ink.tint : colors.glyphGround;
+    context.fillRect(0, 0, APP_TEXTURE_PX, APP_TEXTURE_PX);
     context.drawImage(
       image,
       (APP_TEXTURE_PX - width) / 2,
@@ -144,9 +145,36 @@ const loadAppTexture = async (
   }
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 4;
+  // the renderer keeps it to what the card can do
+  texture.anisotropy = 16;
   return texture;
 };
+
+// The tile's outline, a square of side 1 with the site's rounded corners.
+const createAppTileShape = (): THREE.Shape => {
+  const corner = APP_CORNER;
+  return new THREE.Shape()
+    .moveTo(corner, 0)
+    .lineTo(1 - corner, 0)
+    .absarc(1 - corner, corner, corner, -Math.PI / 2, 0, false)
+    .lineTo(1, 1 - corner)
+    .absarc(1 - corner, 1 - corner, corner, 0, Math.PI / 2, false)
+    .lineTo(corner, 1)
+    .absarc(corner, 1 - corner, corner, Math.PI / 2, Math.PI, false)
+    .lineTo(0, corner)
+    .absarc(corner, corner, corner, Math.PI, Math.PI * 1.5, false);
+};
+
+// A point of the tile takes the texture's point under it, on its edge as
+// on its face: the edge has the colour its face has along its rim.
+const readTileUvs = (
+  _geometry: THREE.ExtrudeGeometry,
+  vertices: number[],
+  ...indices: number[]
+) =>
+  indices.map(
+    (index) => new THREE.Vector2(vertices[index * 3], vertices[index * 3 + 1]),
+  );
 
 // Returns its teardown, or nothing when no WebGL context could be made.
 export function createMarkOrbitSession(
@@ -330,22 +358,32 @@ export function createMarkOrbitSession(
   // The apps: each a logo with a little thickness, facing out from the
   // ring's centre, so it turns as it goes round and shows its back on the
   // far side. Drawn after the mask's depth, the logo hides them as it
-  // hides the rings. The thickness is the tile stacked a few times, its
-  // inner layers darker.
-  const appGeometry = new THREE.PlaneGeometry(1, 1);
+  // hides the rings. A tile is a rounded shape, opaque to its edge: a face
+  // on each side and, between them, its edge, darker.
+  const tileShape = createAppTileShape();
+  const faceGeometry = new THREE.ShapeGeometry(
+    tileShape,
+    APP_CORNER_SEGMENTS,
+  ).translate(-0.5, -0.5, 0);
+  const edgeGeometry = new THREE.ExtrudeGeometry(tileShape, {
+    UVGenerator: {
+      generateSideWallUV: readTileUvs,
+      generateTopUV: readTileUvs,
+    },
+    bevelEnabled: false,
+    curveSegments: APP_CORNER_SEGMENTS,
+    depth: APP_THICKNESS,
+  }).translate(-0.5, -0.5, -APP_THICKNESS / 2);
   const textures = apps.map(() => null as THREE.Texture | null);
-  const appMaterial = (shade: number, side: THREE.Side) =>
+  const appMaterial = (shade: number) =>
     new THREE.MeshBasicMaterial({
-      alphaTest: 0.5,
-      alphaToCoverage: true,
       color: new THREE.Color(shade, shade, shade),
-      side,
       visible: false,
     });
-  const faceMaterials = apps.map(() => appMaterial(1, THREE.FrontSide));
-  const edgeMaterials = apps.map(() =>
-    appMaterial(APP_EDGE_SHADE, THREE.DoubleSide),
-  );
+  const faceMaterials = apps.map(() => appMaterial(1));
+  const edgeMaterials = apps.map(() => appMaterial(APP_EDGE_SHADE));
+  // the edge's own caps lie under the faces: never drawn
+  const capMaterial = new THREE.MeshBasicMaterial({ visible: false });
   const tileColors: AppTileColors = {
     glyphGround: resolveColor(frame, color('neutral')),
     line: resolveColor(frame, semanticColor.line),
@@ -370,18 +408,17 @@ export function createMarkOrbitSession(
   const pieces = slots.map((slot) => {
     const pivot = new THREE.Group();
     // a face on each side, so the logo reads the right way round from
-    // either side, and the layers of its thickness between them
-    const front = new THREE.Mesh(appGeometry, faceMaterials[slot.app]);
+    // either side, and its edge between them
+    const front = new THREE.Mesh(faceGeometry, faceMaterials[slot.app]);
     front.position.z = APP_THICKNESS / 2;
-    const back = new THREE.Mesh(appGeometry, faceMaterials[slot.app]);
+    const back = new THREE.Mesh(faceGeometry, faceMaterials[slot.app]);
     back.position.z = -APP_THICKNESS / 2;
     back.rotation.y = Math.PI;
-    pivot.add(front, back);
-    for (let layer = 1; layer < APP_LAYERS; layer++) {
-      const edge = new THREE.Mesh(appGeometry, edgeMaterials[slot.app]);
-      edge.position.z = APP_THICKNESS * (layer / APP_LAYERS - 0.5);
-      pivot.add(edge);
-    }
+    const edge = new THREE.Mesh(edgeGeometry, [
+      capMaterial,
+      edgeMaterials[slot.app],
+    ]);
+    pivot.add(front, back, edge);
     rings[slot.ring].appGroup.add(pivot);
     return { pivot, faces: [front, back] };
   });
