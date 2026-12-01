@@ -384,6 +384,12 @@ msgstr "{0, plural, one {mesto} few {mesta} other {mesta}}"
 msgid "{0, plural, one {Send invite} other {Send # invites}}"
 msgstr "{0, plural, one {Pošalji pozivnicu} few {Pošalji # pozivnice} other {Pošalji # pozivnica}}"
 
+#. js-lingui-id: ZibzHZ
+#. placeholder {0}: records.length
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
+msgid "{0, plural, one {Started when # record changed} other {Started when # records changed}}"
+msgstr "{0, plural, one {Pokrenuto kada je promenjen # zapis} few {Pokrenuto kada su promenjena # zapisa} other {Pokrenuto kada je promenjeno # zapisa}}"
+
 #. js-lingui-id: xpxT5R
 #. placeholder {0}: tools.length
 #: src/modules/settings/mcp-servers/hooks/useSyncMcpServerTools.ts
@@ -768,7 +774,7 @@ msgstr "{connectedMemberCount, plural, =0 {Nema povezanih članova} one {Povezao
 #. js-lingui-id: +/1b4D
 #: src/modules/settings/applications/utils/getProviderConnectionCheckBanner.ts
 msgid "{connectionName}: {title}"
-msgstr ""
+msgstr "{connectionName}: {title}"
 
 #. js-lingui-id: 3gdGx+
 #: src/modules/settings/applications/hooks/useConnectApplicationWithApiKey.ts
@@ -901,7 +907,7 @@ msgstr "{failedCount, plural, one {# neuspeo radni prostor} few {# neuspela radn
 #. js-lingui-id: iNBFMi
 #: src/modules/settings/applications/utils/getProviderConnectionCheckBanner.ts
 msgid "{failingConnectionCount, plural, one {{failingConnectionCount} {providerDisplayName} connection needs action} other {{failingConnectionCount} {providerDisplayName} connections need action}}"
-msgstr ""
+msgstr "{failingConnectionCount, plural, one {{failingConnectionCount} veza sa uslugom {providerDisplayName} zahteva akciju} few {{failingConnectionCount} veze sa uslugom {providerDisplayName} zahtevaju akciju} other {{failingConnectionCount} veza sa uslugom {providerDisplayName} zahteva akciju}}"
 
 #. js-lingui-id: bPZh8X
 #: src/modules/activities/timeline-activities/rows/main-object/components/EventRowMainObjectUpdated.tsx
@@ -3664,6 +3670,7 @@ msgstr "Potrebna je samo njihova e-pošta."
 
 #. js-lingui-id: J3EsIX
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuSectionMenuContent.tsx
+#: src/modules/navigation-menu-item/edit/components/NavigationMenuSectionVisibleItemLimitEditor.tsx
 msgid "All items"
 msgstr "Sve stavke"
 
@@ -4313,13 +4320,13 @@ msgstr "Radni prostor vlasnika aplikacije"
 #. js-lingui-id: i7gfzq
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "App registration ID"
-msgstr ""
+msgstr "ID registracije aplikacije"
 
 #. js-lingui-id: jtdMQ0
 #: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
 #: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
 msgid "App server variable updated"
-msgstr ""
+msgstr "Promenljiva servera aplikacije je ažurirana"
 
 #. js-lingui-id: hIGwzP
 #: src/pages/settings/applications/tabs/SettingsApplicationFunctionDomainSection.tsx
@@ -9801,6 +9808,11 @@ msgstr "Kontrolna tabla"
 msgid "Dashboard duplicated successfully"
 msgstr "Kontrolna tabla je uspešno duplirana"
 
+#. js-lingui-id: OFfvOb
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Dashboard filters"
+msgstr ""
+
 #. js-lingui-id: xLSe09
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Dashboard widget"
@@ -11265,7 +11277,7 @@ msgstr "Završeno {doneTime}"
 #. js-lingui-id: yIorQG
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow.tsx
 msgid "Done editing {fieldLabel}"
-msgstr ""
+msgstr "Završeno uređivanje {fieldLabel}"
 
 #. js-lingui-id: Wm78zZ
 #: src/modules/settings/experience/components/NumberFormatSelect.tsx
@@ -11611,7 +11623,7 @@ msgstr "Uredi"
 #. js-lingui-id: BD+87y
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow.tsx
 msgid "Edit {fieldLabel}"
-msgstr ""
+msgstr "Izmeni {fieldLabel}"
 
 #. js-lingui-id: Fw7UIN
 #: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
@@ -11819,6 +11831,11 @@ msgstr "Uredi alate"
 #: src/modules/settings/translations/components/SettingsTranslationsCard.tsx
 msgid "Edit translations"
 msgstr "Uredi prevode"
+
+#. js-lingui-id: kpOb8q
+#: src/modules/side-panel/pages/ai-chat-prompt-details/components/SidePanelAiChatPromptDetailsEditTriggerFooter.tsx
+msgid "Edit trigger"
+msgstr "Izmeni okidač"
 
 #. js-lingui-id: 8TA4hU
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
@@ -12139,7 +12156,7 @@ msgstr "Zaposleni"
 #: src/modules/activities/timeline-activities/rows/main-object/components/EventRelationFieldDiffValues.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatRecordApprovalReview.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow.tsx
-#: src/modules/log-console/components/LogConsoleRecordChangeDetail.tsx
+#: src/modules/log-console/components/LogConsoleRecordChangeFieldValue.tsx
 #: src/modules/object-record/record-board/record-board-column/utils/getAggregateOperationShortLabel.ts
 #: src/modules/object-record/record-inline-cell/components/RecordInlineCellDisplayMode.tsx
 #: src/modules/validation-rules/components/SettingsValidationRulePreview.tsx
@@ -14905,6 +14922,7 @@ msgstr "Formati"
 #: src/modules/ai-chat/threads/hooks/useAiChatThreadDisplayLabel.ts
 #: src/modules/ai-chat/utils/getAiChatSenderLabel.ts
 #: src/modules/inbox/components/InboxDirectMessageTitle.tsx
+#: src/modules/inbox/components/InboxThreadSenderChip.tsx
 #: src/modules/inbox/components/NavigationDrawerInboxDirectMessageItem.tsx
 msgid "Former member"
 msgstr "Bivši član"
@@ -16921,6 +16939,7 @@ msgstr "Uputstvo za AI"
 
 #. js-lingui-id: NxHkkp
 #: src/modules/object-core/agents/components/CoreAgentSettingsContent.tsx
+#: src/modules/side-panel/pages/ai-chat-prompt-details/components/SidePanelAiChatPromptDetailsPageContent.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentGenerateStepPromptTab.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowEditActionFormBuilder.tsx
 #: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
@@ -17358,7 +17377,7 @@ msgstr "Izdavalac URI"
 #. js-lingui-id: fOKO4b
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
 msgid "It moves to Deleted, where you can restore it"
-msgstr ""
+msgstr "Premešta se u Obrisano, gde ga možete vratiti"
 
 #. js-lingui-id: Lj7sBL
 #: src/modules/localization/hooks/useLocaleOptions.ts
@@ -17536,7 +17555,7 @@ msgstr "Nastavi sa izvršavanjem sledećih čvorova čak i ako ovaj ne uspe"
 #. js-lingui-id: RQElWR
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
 msgid "Keep it"
-msgstr ""
+msgstr "Zadrži ga"
 
 #. js-lingui-id: AHYRpC
 #: src/modules/settings/unsubscribers/utils/getUnsubscribePageTrackingCopy.ts
@@ -18152,6 +18171,11 @@ msgstr "Dozvolite da {host} koristi vaš mikrofon"
 #: src/modules/marketplace/utils/buildApplicationIframeMediaPermissionSummary.ts
 msgid "Let {host} use your microphone and camera"
 msgstr "Dozvolite da {host} koristi vaš mikrofon i kameru"
+
+#. js-lingui-id: fq9KTG
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it."
+msgstr ""
 
 #. js-lingui-id: aTNzjg
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
@@ -20291,16 +20315,9 @@ msgid "name@{emailDomain}"
 msgstr "ime@{emailDomain}"
 
 #. js-lingui-id: gwp5kP
-#: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemTypeTooltip.tsx
-#: src/modules/navigation-menu-item/edit/hooks/useNavigationMenuItemAddOptions.tsx
 msgid "Native page"
 msgstr "Izvorna stranica"
-
-#. js-lingui-id: u7/nYk
-#: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
-msgid "Native pages"
-msgstr "Izvorne stranice"
 
 #. js-lingui-id: JxC/pi
 #: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerManual.tsx
@@ -22241,6 +22258,11 @@ msgstr "Broj dana za čuvanje dnevnika ({minEventLogRetentionInDays}-{maxEventLo
 msgid "Number of decimals"
 msgstr "Broj decimala"
 
+#. js-lingui-id: TpxSkr
+#: src/modules/navigation-menu-item/edit/components/NavigationMenuSectionVisibleItemLimitEditor.tsx
+msgid "Number of items to show"
+msgstr "Broj stavki za prikaz"
+
 #. js-lingui-id: Dh3U6L
 #: src/modules/activities/calendar/components/CalendarEventComposerRecurrenceFields.tsx
 msgid "Number of occurrences"
@@ -23084,7 +23106,7 @@ msgstr "Ili"
 #. js-lingui-id: LB8WVl
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionOtherOption.tsx
 msgid "Or write your own response"
-msgstr ""
+msgstr "Ili napišite sopstveni odgovor"
 
 #. js-lingui-id: 4OE5Sf
 #: src/modules/advanced-text-editor/constants/RichTextColorDisplayNames.ts
@@ -24347,12 +24369,12 @@ msgstr "Cene"
 #. js-lingui-id: T/R+Qz
 #: src/modules/settings/domains/components/SettingsPublicDomainsListCard.tsx
 msgid "Primary"
-msgstr ""
+msgstr "Primarno"
 
 #. js-lingui-id: EaABPC
 #: src/modules/settings/domains/components/SettingPublicDomainRowDropdownMenu.tsx
 msgid "Primary domain updated"
-msgstr ""
+msgstr "Primarni domen je ažuriran"
 
 #. js-lingui-id: 0Ni6nR
 #: src/modules/object-record/record-field/ui/form-types/components/FormEmailsFieldInput.tsx
@@ -24501,6 +24523,8 @@ msgid "Profile Picture"
 msgstr "Slika profila"
 
 #. js-lingui-id: W9uQXX
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptNotice.tsx
+#: src/modules/side-panel/pages/ai-chat-prompt-details/components/SidePanelAiChatPromptDetailsPageContent.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPromptField.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowEditActionAiAgent.tsx
 msgid "Prompt"
@@ -24602,7 +24626,7 @@ msgstr "Javne teme se pojavljuju na stranici sa preferencama primalaca."
 #. js-lingui-id: EEYbdt
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
 msgid "Publish"
-msgstr ""
+msgstr "Objavi"
 
 #. js-lingui-id: zSYgxW
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationDistributionTab.tsx
@@ -26771,7 +26795,7 @@ msgstr "Sačuvaj kao novo prikaz"
 #. js-lingui-id: 0Fg/r7
 #: src/modules/ai/constants/ActionToolApproveLabels.ts
 msgid "Save campaign"
-msgstr ""
+msgstr "Sačuvaj kampanju"
 
 #. js-lingui-id: VenpPu
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldSaveButton.tsx
@@ -28134,7 +28158,7 @@ msgstr "Pošalji sada"
 #. js-lingui-id: 4k2VbT
 #: src/modules/ai/constants/ActionToolApproveLabels.ts
 msgid "Send request"
-msgstr ""
+msgstr "Pošalji zahtev"
 
 #. js-lingui-id: eus61c
 #: src/modules/settings/experience/components/BrowserNotificationPermissionCard.tsx
@@ -28307,7 +28331,7 @@ msgstr "Postavi kao podrazumevano"
 #. js-lingui-id: S43Y1A
 #: src/modules/settings/domains/components/SettingPublicDomainRowDropdownMenu.tsx
 msgid "Set as primary"
-msgstr ""
+msgstr "Postavi kao primarno"
 
 #. js-lingui-id: ml98ku
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldMenuItem.tsx
@@ -28508,7 +28532,7 @@ msgstr "Deli"
 #. js-lingui-id: ErsUGa
 #: src/modules/ai/constants/ActionToolApproveLabels.ts
 msgid "Share record"
-msgstr ""
+msgstr "Podeli zapis"
 
 #. js-lingui-id: S1jlER
 #: src/modules/settings/privacy/components/SettingsPrivacySharingWithTwenty.tsx
@@ -28673,6 +28697,7 @@ msgid "Show API values"
 msgstr "Prikaži API vrednosti"
 
 #. js-lingui-id: BowKyI
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptNotice.tsx
 #: src/modules/ai-chat/thinking-steps/components/ThinkingToolStepRow.tsx
 msgid "Show details"
 msgstr "Prikaži detalje"
@@ -29477,10 +29502,55 @@ msgstr "Započni pretplatu"
 msgid "Started"
 msgstr "Započeto"
 
+#. js-lingui-id: NdUAxF
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
+msgid "Started automatically"
+msgstr "Automatski pokrenuto"
+
+#. js-lingui-id: BWWnfa
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
+msgid "Started on schedule"
+msgstr "Pokrenuto po rasporedu"
+
 #. js-lingui-id: hTX65V
 #: src/modules/settings/emailing-domains/components/SettingsEmailingDomainVerifyButton.tsx
 msgid "Started verification process"
 msgstr "Proces verifikacije je započeo"
+
+#. js-lingui-id: Bk0CUE
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
+msgid "Started when {recordChip} changed"
+msgstr "Pokrenuto kada je {recordChip} izmenjen"
+
+#. js-lingui-id: 1fDKLQ
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
+msgid "Started when {recordChip} was created"
+msgstr "Pokrenuto kada je {recordChip} kreiran"
+
+#. js-lingui-id: uz8DnA
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
+msgid "Started when {recordChip} was created or updated"
+msgstr "Pokrenuto kada je {recordChip} kreiran ili izmenjen"
+
+#. js-lingui-id: A1SBb1
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
+msgid "Started when {recordChip} was deleted"
+msgstr "Pokrenuto kada je {recordChip} izbrisan"
+
+#. js-lingui-id: vKg/B/
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
+msgid "Started when {recordChip} was permanently deleted"
+msgstr "Pokrenuto kada je {recordChip} trajno izbrisan"
+
+#. js-lingui-id: Zp5yru
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
+msgid "Started when {recordChip} was restored"
+msgstr "Pokrenuto kada je {recordChip} vraćen"
+
+#. js-lingui-id: xmVPwF
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
+msgid "Started when {recordChip} was updated"
+msgstr "Pokrenuto kada je {recordChip} izmenjen"
 
 #. js-lingui-id: rCIXU9
 #: src/modules/settings/billing/components/internal/SettingsBillingSubscriptionInfoCard.tsx
@@ -32226,6 +32296,7 @@ msgid "Trialing"
 msgstr "Probni period"
 
 #. js-lingui-id: H2Sfhg
+#: src/modules/ai-chat/messages/components/AiChatApplicationPromptNotice.tsx
 #: src/modules/getting-started/components/GettingStartedWorkflowPreview.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunSource.tsx
 #: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
@@ -33972,7 +34043,7 @@ msgstr "Vrednosti pre brisanja"
 #. js-lingui-id: dpc0qG
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "Variable"
-msgstr ""
+msgstr "Promenljiva"
 
 #. js-lingui-id: M9lOpp
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
@@ -35828,7 +35899,7 @@ msgstr "Vaša sopstvena AI upotreba, odvojena od kredita radnog prostora"
 #. js-lingui-id: nFRjch
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionOtherOption.tsx
 msgid "Your own response"
-msgstr ""
+msgstr "Vaš sopstveni odgovor"
 
 #. js-lingui-id: 8mfOAZ
 #: src/modules/settings/billing/components/AddPaymentMethodForm.tsx

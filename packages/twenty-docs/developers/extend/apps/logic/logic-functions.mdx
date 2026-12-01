@@ -1088,7 +1088,7 @@ export default defineHealthCheck({
 });
 ```
 
-A member check runs when a member opens the app on their **Apps preferences** page, and only that member sees its banner. It runs as that member: the handler receives `{ userWorkspaceId }` from the authenticated session, and user-scoped variables hold their values. The parameter object and ID are required for this mode. It does not run on workspace app settings. Pass `userWorkspaceId` to `listConnections()` so it returns that member's connections only. A connection whose token refresh fails is left out of the list, so "no connection" covers "reconnect" too. A button with no `location` lands on the app's General tab of that page.
+A member check runs when a member opens the app on their **Apps preferences** page, and only that member sees its banner. It runs as that member: the handler receives `{ userWorkspaceId }` from the authenticated session, and user-scoped variables hold their values. The parameter object and ID are required for this mode. It does not run on workspace app settings. Pass `userWorkspaceId` to `listConnections()` so it returns that member's connections only. A connection whose token refresh fails is left out of the list, so "no connection" covers "reconnect" too. A button with no `location` lands on the app's Overview tab on that page.
 
 <Note>
   Member checks require Twenty 2.55.0 or later. **Apps preferences** is not enabled

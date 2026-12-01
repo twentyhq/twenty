@@ -37,9 +37,9 @@ const mockRecordFields = jest.fn(
   (_props: RecordFieldsStubProps): ReactNode => null,
 );
 jest.mock(
-  '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordFields',
+  '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordCreateFields',
   () => ({
-    AiChatToolCallApprovalRecordFields: (props: RecordFieldsStubProps) =>
+    AiChatToolCallApprovalRecordCreateFields: (props: RecordFieldsStubProps) =>
       mockRecordFields(props),
   }),
 );

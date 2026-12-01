@@ -15,7 +15,7 @@ import { TextWithChatReferences } from '@/ai-chat/message-content/components/Tex
 import { AiChatApprovalEmailReview } from '@/ai-chat/tool-calls/components/AiChatApprovalEmailReview';
 import { AiChatToolCallApprovalGenericArguments } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalGenericArguments';
 import { AiChatToolCallApprovalRecord } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecord';
-import { AiChatToolCallApprovalRecordFields } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordFields';
+import { AiChatToolCallApprovalRecordChanges } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChanges';
 import { getProposedToolCallLabel } from '@/ai-chat/tool-calls/utils/getProposedToolCallLabel';
 import { readEmailDraftFromToolArguments } from '@/ai-chat/tool-calls/utils/readEmailDraftFromToolArguments';
 
@@ -104,11 +104,11 @@ export const AiChatToolCallApprovalDecidedDetails = ({
           />
         )}
       {hasRecordFields && (
-        <AiChatToolCallApprovalRecordFields
+        <AiChatToolCallApprovalRecordChanges
+          toolCallId={toolCallId}
           objectNameSingular={objectNameSingular}
           values={proposal.arguments}
           readonly
-          onChange={() => {}}
         />
       )}
       {!isEmail && !hasRecordFields && template !== 'recordDelete' && (
