@@ -23,6 +23,7 @@ export type StandaloneRoleHandoverRow = {
 
 export type StandaloneRoleHandover = {
   flatRole: FlatRole;
+  label: string;
   rows: StandaloneRoleHandoverRow[];
 };
 
@@ -51,13 +52,15 @@ export const getHandedOverRoleUniversalIdentifier = ({
       workspaceCustomApplicationUniversalIdentifier,
   });
 
-// New universal identifiers let a later app version still declare the role without colliding with this one
+// A new universal identifier and label let a later app version still declare the role without colliding with this one
 export const planStandaloneRoleHandover = ({
   flatRole,
+  label,
   workspaceCustomApplicationUniversalIdentifier,
   flatEntityMaps,
 }: {
   flatRole: FlatRole;
+  label: string;
   workspaceCustomApplicationUniversalIdentifier: string;
   flatEntityMaps: StandaloneRoleHandoverFlatEntityMaps;
 }): StandaloneRoleHandover => {
@@ -105,6 +108,7 @@ export const planStandaloneRoleHandover = ({
 
   return {
     flatRole,
+    label,
     rows: [
       {
         tableName: 'role',

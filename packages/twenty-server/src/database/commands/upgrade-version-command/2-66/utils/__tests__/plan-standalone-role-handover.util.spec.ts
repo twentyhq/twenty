@@ -12,6 +12,7 @@ const planHandover = () => {
 
   return planStandaloneRoleHandover({
     flatRole: requestedFlatRole,
+    label: 'Requested role copy',
     workspaceCustomApplicationUniversalIdentifier: WORKSPACE_CUSTOM_APPLICATION,
     flatEntityMaps,
   });
@@ -56,6 +57,7 @@ describe('planStandaloneRoleHandover', () => {
     expect(
       planStandaloneRoleHandover({
         flatRole: requestedFlatRole,
+        label: 'Requested role copy',
         workspaceCustomApplicationUniversalIdentifier:
           WORKSPACE_CUSTOM_APPLICATION,
         flatEntityMaps,

@@ -1,6 +1,7 @@
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { Command } from 'nest-commander';
+import { isDefined } from 'twenty-shared/utils';
 import { DataSource } from 'typeorm';
 
 import { ProvisionedWorkspaceCommandRunner } from 'src/database/commands/command-runners/provisioned-workspace.command-runner';
@@ -11,7 +12,12 @@ import {
   planStandaloneRoleHandover,
   type StandaloneRoleHandover,
 } from 'src/database/commands/upgrade-version-command/2-66/utils/plan-standalone-role-handover.util';
-import { selectMarketplaceApplicationRoles } from 'src/database/commands/upgrade-version-command/2-66/utils/select-marketplace-application-roles.util';
+import { computeMarketplaceApplicationRoleCloneLabel } from 'src/database/commands/upgrade-version-command/2-66/utils/build-marketplace-application-role-clone.util';
+import {
+  findOutsideHolderFlatRoleTargets,
+  selectMarketplaceApplicationRoles,
+} from 'src/database/commands/upgrade-version-command/2-66/utils/select-marketplace-application-roles.util';
+import { AppTokenType } from 'src/engine/core-modules/app-token/app-token.entity';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
 import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
@@ -35,7 +41,7 @@ const ROLE_RELATED_FLAT_ENTITY_MAPS_KEYS = (
 @Command({
   name: 'upgrade:2-66:hand-over-marketplace-application-standalone-roles',
   description:
-    'Give the workspace custom app the roles a marketplace app declares that are neither its requested role nor used by its agents, keeping their id, holders, rules and field permissions',
+    'Give the workspace custom app the roles a marketplace app declares that are neither its requested role nor used by its agents, when someone holds them, keeping their id, holders, rules and field permissions under a free label',
 })
 export class HandOverMarketplaceApplicationStandaloneRolesCommand extends ProvisionedWorkspaceCommandRunner {
   constructor(
@@ -79,6 +85,14 @@ export class HandOverMarketplaceApplicationStandaloneRolesCommand extends Provis
       'flatAgentChatChannelRoleMaps',
     ]);
 
+    const workspaceDefaultRoleId =
+      await this.findWorkspaceDefaultRoleId(workspaceId);
+    const invitationRoleIds = await this.findInvitationRoleIds(workspaceId);
+    const takenLabels = new Set(
+      Object.values(flatRoleMaps.byUniversalIdentifier)
+        .filter(isDefined)
+        .map(({ label }) => label),
+    );
     const handovers: StandaloneRoleHandover[] = [];
 
     for (const flatApplication of findMarketplaceFlatApplications({
@@ -86,28 +100,49 @@ export class HandOverMarketplaceApplicationStandaloneRolesCommand extends Provis
       workspaceCustomApplicationUniversalIdentifier:
         workspaceCustomFlatApplication.universalIdentifier,
     })) {
-      const { standaloneFlatRoles } = selectMarketplaceApplicationRoles({
-        flatApplication,
-        flatRoleMaps,
-        flatRoleTargetMaps,
-        flatAgentMaps,
-      });
+      const { standaloneFlatRoles, ownAgentUniversalIdentifiers } =
+        selectMarketplaceApplicationRoles({
+          flatApplication,
+          flatRoleMaps,
+          flatRoleTargetMaps,
+          flatAgentMaps,
+        });
 
-      if (standaloneFlatRoles.length === 0) {
+      // A role nobody holds stays with the app, which may keep declaring it
+      const standaloneFlatRolesInUse = standaloneFlatRoles.filter(
+        (flatRole) =>
+          flatRole.id === workspaceDefaultRoleId ||
+          invitationRoleIds.has(flatRole.id) ||
+          findOutsideHolderFlatRoleTargets({
+            flatRole,
+            flatRoleTargetMaps,
+            ownAgentUniversalIdentifiers,
+          }).length > 0,
+      );
+
+      if (standaloneFlatRolesInUse.length === 0) {
         continue;
       }
 
-      const applicationHandovers = standaloneFlatRoles.map((flatRole) =>
-        planStandaloneRoleHandover({
+      const applicationHandovers = standaloneFlatRolesInUse.map((flatRole) => {
+        const label = computeMarketplaceApplicationRoleCloneLabel({
+          originalLabel: flatRole.label,
+          takenLabels,
+        });
+
+        takenLabels.add(label);
+
+        return planStandaloneRoleHandover({
           flatRole,
+          label,
           workspaceCustomApplicationUniversalIdentifier:
             workspaceCustomFlatApplication.universalIdentifier,
           flatEntityMaps,
-        }),
-      );
+        });
+      });
 
       this.logger.log(
-        `${isDryRun ? '[DRY RUN] ' : ''}Workspace ${workspaceId}, application ${flatApplication.universalIdentifier}: ${applicationHandovers.length} standalone role(s) handed over to the workspace custom application (${applicationHandovers.map(({ flatRole }) => `"${flatRole.label}"`).join(', ')}), ${applicationHandovers.reduce((count, { rows }) => count + rows.length, 0)} row(s) rewritten`,
+        `${isDryRun ? '[DRY RUN] ' : ''}Workspace ${workspaceId}, application ${flatApplication.universalIdentifier}: ${applicationHandovers.length} standalone role(s) handed over to the workspace custom application (${applicationHandovers.map(({ flatRole, label }) => `"${flatRole.label}" as "${label}"`).join(', ')}), ${applicationHandovers.reduce((count, { rows }) => count + rows.length, 0)} row(s) rewritten`,
       );
 
       handovers.push(...applicationHandovers);
@@ -118,7 +153,12 @@ export class HandOverMarketplaceApplicationStandaloneRolesCommand extends Provis
     }
 
     await this.coreDataSource.transaction(async (entityManager) => {
-      for (const { rows } of handovers) {
+      for (const { flatRole, label, rows } of handovers) {
+        await entityManager.query(
+          `UPDATE core."role" SET label = $1 WHERE id = $2 AND "workspaceId" = $3`,
+          [label, flatRole.id, workspaceId],
+        );
+
         for (const { tableName, id, universalIdentifier } of rows) {
           await entityManager.query(
             `UPDATE core."${tableName}" SET "applicationId" = $1, "universalIdentifier" = $2 WHERE id = $3 AND "workspaceId" = $4`,
@@ -137,5 +177,29 @@ export class HandOverMarketplaceApplicationStandaloneRolesCommand extends Provis
       ...ROLE_RELATED_FLAT_ENTITY_MAPS_KEYS,
       'rolesPermissions',
     ]);
+  }
+
+  private async findWorkspaceDefaultRoleId(
+    workspaceId: string,
+  ): Promise<string | null> {
+    const [workspace] = await this.coreDataSource.query(
+      `SELECT "defaultRoleId" FROM core."workspace" WHERE id = $1`,
+      [workspaceId],
+    );
+
+    return workspace?.defaultRoleId ?? null;
+  }
+
+  private async findInvitationRoleIds(
+    workspaceId: string,
+  ): Promise<Set<string>> {
+    const invitations: { roleId: string }[] = await this.coreDataSource.query(
+      `SELECT DISTINCT context->>'roleId' AS "roleId" FROM core."appToken"
+       WHERE "workspaceId" = $1 AND type = $2 AND "deletedAt" IS NULL AND "revokedAt" IS NULL
+       AND context->>'roleId' IS NOT NULL`,
+      [workspaceId, AppTokenType.InvitationToken],
+    );
+
+    return new Set(invitations.map(({ roleId }) => roleId));
   }
 }

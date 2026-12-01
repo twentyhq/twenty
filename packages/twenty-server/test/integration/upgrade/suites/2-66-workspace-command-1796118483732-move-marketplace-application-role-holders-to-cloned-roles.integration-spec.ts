@@ -748,12 +748,14 @@ describe('2-66 workspace commands - marketplace application roles (integration)'
         id: string;
         applicationId: string;
         universalIdentifier: string;
+        label: string;
       }>(
-        `SELECT id, "applicationId", "universalIdentifier" FROM core."role" WHERE id = $1`,
+        `SELECT id, "applicationId", "universalIdentifier", label FROM core."role" WHERE id = $1`,
         [roleIds.standalone],
       );
 
       expect(standaloneRole.applicationId).toBe(workspaceCustomApplicationId);
+      expect(standaloneRole.label).toBe('Role backfill standalone role copy');
       expect(standaloneRole.universalIdentifier).not.toBe(
         STANDALONE_ROLE_UNIVERSAL_IDENTIFIER,
       );
@@ -836,9 +838,9 @@ describe('2-66 workspace commands - marketplace application roles (integration)'
       ).toEqual(rolesBefore);
     });
 
-    it('lets the application sync again once it drops the standalone role', async () => {
+    it('lets the application sync again while it still declares its standalone role', async () => {
       const { errors } = await syncApplication({
-        manifest: buildManifest({ withStandaloneRole: false }),
+        manifest: buildManifest({ withStandaloneRole: true }),
         expectToFail: false,
       });
 
@@ -847,14 +849,15 @@ describe('2-66 workspace commands - marketplace application roles (integration)'
         await findRoleByUniversalIdentifier(
           STANDALONE_ROLE_UNIVERSAL_IDENTIFIER,
         ),
-      ).toBeUndefined();
+      ).toMatchObject({
+        label: 'Role backfill standalone role',
+        applicationId,
+      });
       expect(
-        (
-          await query(`SELECT id FROM core."role" WHERE id = $1`, [
-            roleIds.standalone,
-          ])
-        ).length,
-      ).toBe(1);
+        await query(`SELECT "applicationId" FROM core."role" WHERE id = $1`, [
+          roleIds.standalone,
+        ]),
+      ).toEqual([{ applicationId: workspaceCustomApplicationId }]);
     });
   });
 });

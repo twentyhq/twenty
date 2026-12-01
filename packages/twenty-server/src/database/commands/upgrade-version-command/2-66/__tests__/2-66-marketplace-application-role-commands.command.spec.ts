@@ -16,6 +16,7 @@ const WORKSPACE_ID = '3b8e6458-5fc1-4e63-8563-008ccddaa6db';
 
 const buildWorkspaceCacheMaps = (
   requestedRoleOverrides: Partial<FlatRole> = {},
+  { isStandaloneRoleHeld = true }: { isStandaloneRoleHeld?: boolean } = {},
 ) => {
   const { requestedFlatRole, flatEntityMaps } = buildRequestedRoleFixture();
   const standaloneFlatRole = buildFlatRole({
@@ -45,6 +46,15 @@ const buildWorkspaceCacheMaps = (
           roleUniversalIdentifier: 'requested-role',
           userWorkspaceId: 'user-workspace-id',
         }),
+        ...(isStandaloneRoleHeld
+          ? [
+              buildFlatRoleTarget({
+                universalIdentifier: 'standalone-member',
+                roleUniversalIdentifier: 'standalone-role',
+                userWorkspaceId: 'other-user-workspace-id',
+              }),
+            ]
+          : []),
       ],
       agents: [],
     }),
@@ -252,7 +262,7 @@ describe('HandOverMarketplaceApplicationStandaloneRolesCommand', () => {
     ).not.toHaveBeenCalled();
   });
 
-  it('hands over the standalone role only, then refreshes the role caches', async () => {
+  it('hands over the held standalone role under a free label, then refreshes the role caches', async () => {
     const dependencies = buildDependencies(buildWorkspaceCacheMaps());
     const entityManager = { query: jest.fn() };
 
@@ -265,12 +275,32 @@ describe('HandOverMarketplaceApplicationStandaloneRolesCommand', () => {
       runOptions(false) as never,
     );
 
-    expect(entityManager.query.mock.calls.map(([, [, , id]]) => id)).toEqual([
+    const [labelUpdate, ...rowUpdates] = entityManager.query.mock.calls;
+
+    expect(labelUpdate[0]).toContain('SET label');
+    expect(labelUpdate[1]).toEqual([
+      'standalone-role copy',
+      'standalone-role-id',
+      WORKSPACE_ID,
+    ]);
+    expect(rowUpdates.map(([, [, , id]]) => id)).toEqual([
       'standalone-role-id',
     ]);
     expect(
       dependencies.workspaceCacheService.invalidateAndRecompute,
     ).toHaveBeenCalled();
+  });
+
+  it('leaves a standalone role nobody holds with the application', async () => {
+    const dependencies = buildDependencies(
+      buildWorkspaceCacheMaps({}, { isStandaloneRoleHeld: false }),
+    );
+
+    await buildHandoverCommand(dependencies).runOnWorkspace(
+      runOptions(false) as never,
+    );
+
+    expect(dependencies.coreDataSource.transaction).not.toHaveBeenCalled();
   });
 
   it('does nothing once the application owns no standalone role', async () => {
