@@ -130,8 +130,9 @@ export const PaletteAndSizes: CatalogStory<Story, typeof AssistantAvatar> = {
       options: { elementContainer: { width: 56 } },
     },
   },
-  play: async ({ canvasElement }) => {
+  play: async ({ canvasElement, globals }) => {
     const canvas = within(canvasElement);
+    const bodyShade = globals.colorScheme === 'dark' ? 5 : 4;
 
     for (const color of ASSISTANT_AVATAR_COLORS) {
       for (const size of ASSISTANT_AVATAR_SIZES) {
@@ -143,7 +144,7 @@ export const PaletteAndSizes: CatalogStory<Story, typeof AssistantAvatar> = {
         await expect(bounds.height).toBe(size);
         await expect(
           style.getPropertyValue('--assistant-avatar-body-color').trim(),
-        ).toBe(style.getPropertyValue(`--t-color-${color}4`).trim());
+        ).toBe(style.getPropertyValue(`--t-color-${color}${bodyShade}`).trim());
         const isBrightPalette = color === 'sky' || color === 'yellow';
         const faceShade = isBrightPalette ? 11 : 10;
 

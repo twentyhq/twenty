@@ -3,6 +3,7 @@ import { clsx } from 'clsx';
 import { type CSSProperties } from 'react';
 
 import { themeCssVariables } from '@ui/theme/themeCssVariables';
+import { useThemeColorScheme } from '@ui/theme/useThemeColorScheme';
 
 import styles from './AssistantAvatar.module.scss';
 import { AnimatedAssistantAvatarFace } from './internal/components/AnimatedAssistantAvatarFace';
@@ -24,16 +25,17 @@ export const AssistantAvatar = ({
   'aria-hidden': ariaHidden,
   ...props
 }: AssistantAvatarProps) => {
+  const isDark = useThemeColorScheme() === 'dark';
   const hasAccessibleName =
     isNonEmptyString(ariaLabel) || isNonEmptyString(ariaLabelledBy);
   const isBrightPalette = color === 'sky' || color === 'yellow';
   const faceShade = isBrightPalette ? 11 : 10;
   const avatarStyle: CSSProperties &
     Record<`--assistant-avatar-${string}`, string> = {
-    '--assistant-avatar-body-color': themeCssVariables.color[`${color}4`],
-    '--assistant-avatar-dark-body-color': themeCssVariables.color[`${color}5`],
-    '--assistant-avatar-shade-color': themeCssVariables.color[`${color}8`],
-    '--assistant-avatar-dark-shade-color': themeCssVariables.color[`${color}3`],
+    '--assistant-avatar-body-color':
+      themeCssVariables.color[`${color}${isDark ? 5 : 4}`],
+    '--assistant-avatar-shade-color':
+      themeCssVariables.color[`${color}${isDark ? 3 : 8}`],
     '--assistant-avatar-body-image': `url("${ASSISTANT_AVATAR_BODY_ASSET_BY_SHAPE[shape]}")`,
     '--assistant-avatar-face-color':
       themeCssVariables.color[`${color}${faceShade}`],
