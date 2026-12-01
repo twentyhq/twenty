@@ -2,7 +2,6 @@ import { computeDeterministicUuid } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 import { v5 } from 'uuid';
 
-import { type MarketplaceApplicationRoleAssignability } from 'src/database/commands/upgrade-version-command/2-67/utils/compute-marketplace-application-role-assignability.util';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
 
@@ -26,7 +25,6 @@ export type StandaloneRoleHandoverRow = {
 export type StandaloneRoleHandover = {
   flatRole: FlatRole;
   label: string;
-  assignability: MarketplaceApplicationRoleAssignability;
   rows: StandaloneRoleHandoverRow[];
 };
 
@@ -60,13 +58,11 @@ const getHandedOverRoleUniversalIdentifier = ({
 export const planStandaloneRoleHandover = ({
   flatRole,
   label,
-  assignability,
   workspaceCustomApplicationUniversalIdentifier,
   flatEntityMaps,
 }: {
   flatRole: FlatRole;
   label: string;
-  assignability: MarketplaceApplicationRoleAssignability;
   workspaceCustomApplicationUniversalIdentifier: string;
   flatEntityMaps: StandaloneRoleHandoverFlatEntityMaps;
 }): StandaloneRoleHandover => {
@@ -115,7 +111,6 @@ export const planStandaloneRoleHandover = ({
   return {
     flatRole,
     label,
-    assignability,
     rows: [
       {
         tableName: 'role',

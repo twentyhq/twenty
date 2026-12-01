@@ -45,11 +45,6 @@ describe('planStandaloneRoleHandover', () => {
           ],
         },
         label: 'Requested role copy',
-        assignability: {
-          canBeAssignedToUsers: true,
-          canBeAssignedToApiKeys: false,
-          canBeAssignedToAgents: true,
-        },
         workspaceCustomApplicationUniversalIdentifier:
           WORKSPACE_CUSTOM_APPLICATION,
         flatEntityMaps: { ...flatEntityMaps, flatRoleTargetMaps },
