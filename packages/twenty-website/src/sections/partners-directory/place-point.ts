@@ -2,11 +2,9 @@ import { css } from '@linaria/core';
 
 import { color, EASING, REDUCED_MOTION, spacing } from '@/tokens';
 
-// A partner's place: blue, edged in white. Featured, it grows a quarter and a
+// A partner's place: blue, edged in white. Featured, it grows (place-point-featured-scale) and a
 // blue ring pulses out of it. The globe's points and the directory cards'
 // cover point share it, so a place looks the same everywhere.
-export const PLACE_POINT_FEATURED_SCALE = 1.25;
-
 export const placePointClassName = css`
   background-color: ${color('blue')};
   border: 2px solid ${color('white')};

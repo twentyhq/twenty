@@ -6,7 +6,8 @@ import { type MarketplacePartner } from '@/partners-marketplace/marketplace-part
 import { cssVariableStyle } from '@/ui/css-variable-style';
 
 import { partnerBaseRegion } from './partner-base-region';
-import { PLACE_POINT_FEATURED_SCALE, placePointClassName } from './place-point';
+import { placePointClassName } from './place-point';
+import { PLACE_POINT_FEATURED_SCALE } from './place-point-featured-scale';
 import { projectOnGlobeCard } from './project-on-globe-card';
 import { REGION_CARD_VIEW } from './region-card-view.data';
 import { resolvePartnerCoordinates } from './resolve-partner-coordinates';

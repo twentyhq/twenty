@@ -1,8 +1,5 @@
-import {
-  GLOBE_FOV_DEGREES,
-  GLOBE_RADIUS,
-  globeFacingCameraDistance,
-} from './globe-view';
+import { globeFacingCameraDistance } from './globe-facing-camera-distance';
+import { GLOBE_VIEW } from './globe-view';
 
 const DEGREES = Math.PI / 180;
 
@@ -20,9 +17,9 @@ export const projectOnGlobeCard = (
   const [longitude, latitude] = place;
   const phi = latitude * DEGREES;
   const lambda = longitude * DEGREES;
-  const x = GLOBE_RADIUS * Math.cos(phi) * Math.sin(lambda);
-  const y = GLOBE_RADIUS * Math.sin(phi);
-  const z = GLOBE_RADIUS * Math.cos(phi) * Math.cos(lambda);
+  const x = GLOBE_VIEW.radius * Math.cos(phi) * Math.sin(lambda);
+  const y = GLOBE_VIEW.radius * Math.sin(phi);
+  const z = GLOBE_VIEW.radius * Math.cos(phi) * Math.cos(lambda);
 
   const spin = -center[0] * DEGREES;
   const spunX = x * Math.cos(spin) + z * Math.sin(spin);
@@ -33,11 +30,11 @@ export const projectOnGlobeCard = (
   const tiltedZ = y * Math.sin(tilt) + spunZ * Math.cos(tilt);
 
   const distance = globeFacingCameraDistance(zoom);
-  if (tiltedZ <= (GLOBE_RADIUS * GLOBE_RADIUS) / distance) {
+  if (tiltedZ <= (GLOBE_VIEW.radius * GLOBE_VIEW.radius) / distance) {
     return null;
   }
 
-  const halfHeight = Math.tan((GLOBE_FOV_DEGREES / 2) * DEGREES);
+  const halfHeight = Math.tan((GLOBE_VIEW.fovDegrees / 2) * DEGREES);
   const depth = distance - tiltedZ;
   const ndcX = spunX / depth / (halfHeight * aspect);
   const ndcY = tiltedY / depth / halfHeight;
