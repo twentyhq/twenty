@@ -203,7 +203,6 @@ export class AgentRunTurnService {
             ? buildToolCatalogSection(toolset.toolCatalog, [])
             : ''
         }`,
-        // kept out of the cached system message so its cache survives the clock
         contextMessages: [
           {
             role: 'system',
