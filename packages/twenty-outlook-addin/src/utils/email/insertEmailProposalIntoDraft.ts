@@ -5,7 +5,7 @@ import { i18n } from '../../shared/i18n';
 import { type EmailContact } from '../../types/OpenEmail';
 import { getComposeMessageItem } from './getComposeMessageItem';
 import { getEmailBodyText } from './getEmailBodyText';
-import { readComposeDraft } from './readComposeDraft';
+import { readComposeDraft, readRecipients } from './readComposeDraft';
 import { readEmailProposal } from './readEmailProposal';
 import { runOfficeAsync } from './runOfficeAsync';
 
@@ -43,23 +43,13 @@ export const insertEmailProposalIntoDraft = async (
   }
 
   const proposal = readEmailProposal(proposalArguments);
-  const [draft, bodyType] = await Promise.all([
+  const [draft, bcc, bodyType] = await Promise.all([
     readComposeDraft(item),
+    readRecipients(item.bcc),
     runOfficeAsync<Office.CoercionType>((callback) =>
       item.body.getTypeAsync(callback),
     ),
   ]);
-  const isHtmlBody = bodyType === Office.CoercionType.Html;
-
-  await runOfficeAsync<void>((callback) =>
-    item.body.setSelectedDataAsync(
-      isHtmlBody
-        ? proposal.htmlBody
-        : (getEmailBodyText(proposalArguments.body) ?? ''),
-      { coercionType: bodyType },
-      callback,
-    ),
-  );
 
   if (
     !isNonEmptyString(draft.subject.trim()) &&
@@ -82,7 +72,18 @@ export const insertEmailProposalIntoDraft = async (
   });
   await addMissingRecipients({
     recipients: item.bcc,
-    current: draft.bcc,
+    current: bcc,
     proposed: proposal.bcc,
   });
+
+  // Last, so a failure above leaves no body behind to be inserted twice on retry
+  await runOfficeAsync<void>((callback) =>
+    item.body.setSelectedDataAsync(
+      bodyType === Office.CoercionType.Html
+        ? proposal.htmlBody
+        : (getEmailBodyText(proposalArguments.body) ?? ''),
+      { coercionType: bodyType },
+      callback,
+    ),
+  );
 };

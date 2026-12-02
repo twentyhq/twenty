@@ -2,7 +2,7 @@ import { type ComposeDraft } from '../../types/ComposeDraft';
 import { type EmailContact } from '../../types/OpenEmail';
 import { runOfficeAsync } from './runOfficeAsync';
 
-const readRecipients = (recipients: Office.Recipients) =>
+export const readRecipients = (recipients: Office.Recipients) =>
   runOfficeAsync<Office.EmailAddressDetails[]>((callback) =>
     recipients.getAsync(callback),
   ).then((details) =>
@@ -17,12 +17,11 @@ const readRecipients = (recipients: Office.Recipients) =>
 export const readComposeDraft = async (
   item: Office.MessageCompose,
 ): Promise<ComposeDraft> => {
-  const [subject, to, cc, bcc] = await Promise.all([
+  const [subject, to, cc] = await Promise.all([
     runOfficeAsync<string>((callback) => item.subject.getAsync(callback)),
     readRecipients(item.to),
     readRecipients(item.cc),
-    readRecipients(item.bcc),
   ]);
 
-  return { subject, to, cc, bcc };
+  return { subject, to, cc };
 };

@@ -56,6 +56,15 @@ export const OpenInOutlookButton = ({
           ? i18n._('Insert into my draft')
           : i18n._('Open in Outlook')}
       </Button>
+      <span className="muted">
+        {isDraftOpen
+          ? i18n._(
+              'Puts it into the draft you are writing, and declines it here. Approve instead runs it from Twenty with your access.',
+            )
+          : i18n._(
+              'Opens it in Outlook for you to edit and send, and declines it here. Approve instead runs it from Twenty with your access.',
+            )}
+      </span>
       {isDefined(errorMessage) && (
         <p className="error-message" role="alert">
           {errorMessage}

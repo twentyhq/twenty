@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { doNotTranslate } from 'twenty-shared/i18n';
 
 import { INBOX_UNREAD_COUNT_REFRESH_MS } from '../constants/INBOX_UNREAD_COUNT_REFRESH_MS';
+import { SessionEndedError } from '../errors/SessionEndedError';
 import { fetchInboxUnreadCount } from '../utils/inbox/fetchInboxUnreadCount';
 
 export const useInboxUnreadCount = () => {
@@ -19,24 +20,42 @@ export const useInboxUnreadCount = () => {
           setUnreadCount(count);
         }
       })
-      // The badge is a hint: a failed refresh keeps the last known count
-      .catch((error: unknown) =>
+      .catch((error: unknown) => {
+        // A count the person can no longer open is cleared; otherwise the last one is kept
+        if (error instanceof SessionEndedError) {
+          setUnreadCount(0);
+
+          return;
+        }
+
         console.warn(
           doNotTranslate('Could not refresh the Inbox unread count'),
           error,
-        ),
-      );
+        );
+      });
   }, []);
 
   useEffect(() => {
-    refreshUnreadCount();
+    // A hidden pane needs no fresh count until it is shown again
+    const refreshWhileVisible = () => {
+      if (document.visibilityState === 'visible') {
+        refreshUnreadCount();
+      }
+    };
+
+    refreshWhileVisible();
 
     const intervalId = window.setInterval(
-      refreshUnreadCount,
+      refreshWhileVisible,
       INBOX_UNREAD_COUNT_REFRESH_MS,
     );
 
-    return () => window.clearInterval(intervalId);
+    document.addEventListener('visibilitychange', refreshWhileVisible);
+
+    return () => {
+      window.clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', refreshWhileVisible);
+    };
   }, [refreshUnreadCount]);
 
   return { unreadCount, refreshUnreadCount };

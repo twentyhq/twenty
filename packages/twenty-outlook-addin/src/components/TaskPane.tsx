@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { IconInbox, IconSearch, IconSparkles, IconUser } from 'twenty-ui/icon';
+import { doNotTranslate } from 'twenty-shared/i18n';
 import { Badge } from 'twenty-ui/primitives/data-display';
 import { Tabs } from 'twenty-ui/primitives/navigation';
 
@@ -43,7 +44,8 @@ export const TaskPane = ({ workspace, onSignOut }: TaskPaneProps) => {
     id,
     title,
   }: Pick<InboxThread, 'id' | 'title'>) => {
-    changeTab('assistant');
+    // The count is refreshed once the thread is marked read, not on leaving the Inbox
+    setTab('assistant');
     setIsHistoryOpen(false);
     void chat.openInboxThread({
       threadId: id,
@@ -56,7 +58,12 @@ export const TaskPane = ({ workspace, onSignOut }: TaskPaneProps) => {
     // As in Twenty, opening an Inbox item marks it read
     updateInboxThreadState({ threadId: id, action: 'READ' })
       .then(refreshUnreadCount)
-      .catch(() => undefined);
+      .catch((error: unknown) =>
+        console.warn(
+          doNotTranslate('Could not mark the Inbox conversation as read'),
+          error,
+        ),
+      );
   };
 
   const askAssistant = (prompt: string) => {

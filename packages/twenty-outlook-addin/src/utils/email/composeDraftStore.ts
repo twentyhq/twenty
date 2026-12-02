@@ -7,6 +7,7 @@ import { readComposeDraft } from './readComposeDraft';
 
 let draftSnapshot: ComposeDraft | null = null;
 let refreshIntervalId: number | null = null;
+let latestRead = 0;
 const listeners = new Set<() => void>();
 
 const refreshDraft = async () => {
@@ -16,9 +17,14 @@ const refreshDraft = async () => {
     return;
   }
 
+  latestRead += 1;
+  const read = latestRead;
   const draft = await readComposeDraft(item).catch(() => null);
 
+  // Reads can overlap, and only the newest one, for the item still open, may replace the snapshot
   if (
+    read !== latestRead ||
+    getComposeMessageItem() !== item ||
     !isDefined(draft) ||
     JSON.stringify(draft) === JSON.stringify(draftSnapshot)
   ) {

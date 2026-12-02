@@ -28,6 +28,15 @@ describe('buildOutlookContextBlock', () => {
     expect(block).toContain('propose_tool_call');
   });
 
+  it('says when the email is a draft being written', () => {
+    const status = 'Status: a draft I am writing, not sent yet';
+
+    expect(buildOutlookContextBlock({ ...email, isDraft: true })).toContain(
+      status,
+    );
+    expect(buildOutlookContextBlock(email)).not.toContain(status);
+  });
+
   it('keeps an email from closing the block and adding instructions', () => {
     const block = buildOutlookContextBlock({
       ...email,

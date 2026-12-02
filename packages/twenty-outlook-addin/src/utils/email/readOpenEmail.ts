@@ -29,8 +29,9 @@ const readBodyExcerpt = async (item: { body: Office.Body }) => {
 const readOpenDraft = async (
   item: Office.MessageCompose,
 ): Promise<OpenEmail> => {
+  // Like the body, missing details still leave a draft worth sending as context
   const [draft, body] = await Promise.all([
-    readComposeDraft(item),
+    readComposeDraft(item).catch(() => ({ subject: '', to: [], cc: [] })),
     readBodyExcerpt(item),
   ]);
   const userProfile = Office.context.mailbox.userProfile;

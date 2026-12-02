@@ -4,5 +4,4 @@ export type ComposeDraft = {
   subject: string;
   to: EmailContact[];
   cc: EmailContact[];
-  bcc: EmailContact[];
 };

@@ -8,7 +8,6 @@ import { i18n } from '../../shared/i18n';
 import { EMAIL_TOOL_NAMES } from '../../constants/EMAIL_TOOL_NAMES';
 import { OUTLOOK_HANDOFF_FEEDBACK } from '../../constants/OUTLOOK_HANDOFF_FEEDBACK';
 import { formatTargetRecords } from '../../utils/agent-chat/formatTargetRecords';
-import { getComposeMessageItem } from '../../utils/email/getComposeMessageItem';
 import { canOpenEmailProposalInOutlook } from '../../utils/email/openEmailProposalInOutlook';
 import { getAlternativeToolLabel } from '../../utils/agent-chat/getAlternativeToolLabel';
 import { useProposalTargetRecords } from '../../hooks/useProposalTargetRecords';
@@ -92,15 +91,6 @@ const PendingApprovalCard = ({
                 isDisabled={isAnswerDisabled}
                 onOpened={() => onReject(OUTLOOK_HANDOFF_FEEDBACK)}
               />
-              <span className="muted">
-                {isDefined(getComposeMessageItem())
-                  ? i18n._(
-                      'Puts it into the draft you are writing, and declines it here. Approve instead runs it from Twenty with your access.',
-                    )
-                  : i18n._(
-                      'Opens it in Outlook for you to edit and send, and declines it here. Approve instead runs it from Twenty with your access.',
-                    )}
-              </span>
             </div>
           )}
       </div>

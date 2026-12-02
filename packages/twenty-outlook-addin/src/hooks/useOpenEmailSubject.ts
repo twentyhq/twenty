@@ -9,13 +9,21 @@ import { getOpenMessageItem } from '../utils/email/getOpenMessageItem';
 import { subscribeToOpenEmail } from '../utils/email/subscribeToOpenEmail';
 
 const getOpenEmailSubject = () => {
-  if (!isDefined(getComposeMessageItem())) {
-    return getOpenMessageItem()?.subject ?? null;
+  if (isDefined(getComposeMessageItem())) {
+    const draftSubject = getComposeDraftSnapshot()?.subject.trim();
+
+    return isNonEmptyString(draftSubject) ? draftSubject : i18n._('Your draft');
   }
 
-  const draftSubject = getComposeDraftSnapshot()?.subject.trim();
+  const item = getOpenMessageItem();
 
-  return isNonEmptyString(draftSubject) ? draftSubject : i18n._('Your draft');
+  if (!isDefined(item)) {
+    return null;
+  }
+
+  return isNonEmptyString(item.subject.trim())
+    ? item.subject
+    : i18n._('(No subject)');
 };
 
 export const useOpenEmailSubject = (): string | null =>

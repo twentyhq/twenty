@@ -1,6 +1,31 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { type ComposeDraft } from '../../../types/ComposeDraft';
 
 import { getContactAddress } from '../getContactAddress';
+
+const store = vi.hoisted(() => ({
+  draft: null as ComposeDraft | null,
+}));
+
+vi.mock('../composeDraftStore', () => ({
+  getComposeDraftSnapshot: () => store.draft,
+}));
+
+const openDraft = (draft: ComposeDraft | null) => {
+  store.draft = draft;
+  Object.assign(globalThis, {
+    Office: {
+      context: {
+        mailbox: {
+          item: { itemType: 'message', subject: { getAsync: () => {} } },
+          userProfile: { emailAddress: 'marie@twenty.com' },
+        },
+      },
+      MailboxEnums: { ItemType: { Message: 'message' } },
+    },
+  });
+};
 
 type OpenEmailFixture = {
   from?: { displayName: string; emailAddress: string };
@@ -44,5 +69,21 @@ describe('getContactAddress', () => {
     });
 
     expect(getContactAddress()).toEqual(grace);
+  });
+
+  it('is the first other recipient of a draft, in To and then in Cc', () => {
+    openDraft({
+      subject: '',
+      to: [{ displayName: 'Marie', emailAddress: 'MARIE@twenty.com' }],
+      cc: [grace],
+    });
+
+    expect(getContactAddress()).toEqual(grace);
+  });
+
+  it('is nobody until the draft has been read', () => {
+    openDraft(null);
+
+    expect(getContactAddress()).toBeNull();
   });
 });

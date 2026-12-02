@@ -13,7 +13,7 @@ export const runOfficeAsync = <TValue>(
 
       reject(
         new Error(
-          i18n._('Outlook could not update this draft ({reason}).', {
+          i18n._('Outlook could not read or update this draft ({reason}).', {
             reason: result.error.message,
           }),
         ),

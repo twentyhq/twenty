@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -13,13 +13,32 @@ const unread = vi.hoisted(() => ({
 vi.mock('../../hooks/useInboxUnreadCount', () => ({
   useInboxUnreadCount: () => unread,
 }));
+const chat = vi.hoisted(() => ({ status: 'idle', openInboxThread: vi.fn() }));
+const inbox = vi.hoisted(() => ({ updateInboxThreadState: vi.fn() }));
+
 vi.mock('../../hooks/useAgentChat', () => ({
-  useAgentChat: () => ({ status: 'idle' }),
+  useAgentChat: () => chat,
+}));
+vi.mock('../../utils/inbox/updateInboxThreadState', () => ({
+  updateInboxThreadState: inbox.updateInboxThreadState,
 }));
 vi.mock('../TaskPaneHeader', () => ({ TaskPaneHeader: () => null }));
 vi.mock('../assistant/AssistantTab', () => ({ AssistantTab: () => null }));
 vi.mock('../contact/ContactTab', () => ({ ContactTab: () => null }));
-vi.mock('../inbox/InboxTab', () => ({ InboxTab: () => null }));
+vi.mock('../inbox/InboxTab', () => ({
+  InboxTab: ({
+    onOpenThread,
+  }: {
+    onOpenThread: (thread: { id: string; title: string }) => void;
+  }) => (
+    <button
+      type="button"
+      onClick={() => onOpenThread({ id: 'thread-1', title: 'Job change' })}
+    >
+      Open thread
+    </button>
+  ),
+}));
 vi.mock('../search/SearchTab', () => ({ SearchTab: () => null }));
 
 const workspace: CurrentWorkspace = {
@@ -30,6 +49,8 @@ const workspace: CurrentWorkspace = {
 describe('TaskPane', () => {
   beforeEach(() => {
     unread.refreshUnreadCount.mockReset();
+    chat.openInboxThread.mockReset();
+    inbox.updateInboxThreadState.mockReset();
   });
 
   it('shows the unread count on the Inbox tab until the Inbox is opened', async () => {
@@ -53,6 +74,36 @@ describe('TaskPane', () => {
     expect(unread.refreshUnreadCount).not.toHaveBeenCalled();
 
     await userEvent.click(screen.getByRole('tab', { name: 'Search' }));
+    expect(unread.refreshUnreadCount).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens an Inbox conversation, marks it read, then refreshes the count', async () => {
+    let markRead: () => void = () => {};
+
+    inbox.updateInboxThreadState.mockReturnValue(
+      new Promise<void>((resolve) => {
+        markRead = resolve;
+      }),
+    );
+
+    render(<TaskPane workspace={workspace} onSignOut={vi.fn()} />);
+
+    await userEvent.click(screen.getByRole('tab', { name: /Inbox/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Open thread' }));
+
+    expect(chat.openInboxThread).toHaveBeenCalledWith({
+      threadId: 'thread-1',
+      title: 'Job change',
+      url: 'https://acme.twenty.com/inbox/thread-1',
+    });
+    expect(inbox.updateInboxThreadState).toHaveBeenCalledWith({
+      threadId: 'thread-1',
+      action: 'READ',
+    });
+    expect(unread.refreshUnreadCount).not.toHaveBeenCalled();
+
+    await act(async () => markRead());
+
     expect(unread.refreshUnreadCount).toHaveBeenCalledTimes(1);
   });
 });
