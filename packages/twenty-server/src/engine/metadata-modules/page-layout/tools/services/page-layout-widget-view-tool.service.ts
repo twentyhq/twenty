@@ -33,19 +33,12 @@ const getEmbeddedViewId = (
     isFlatPageLayoutWidgetConfigurationOfType(
       flatWidget,
       WidgetConfigurationType.RECORD_TABLE,
-    )
-  ) {
-    const { viewId } = flatWidget.configuration;
-
-    return isNonEmptyString(viewId) ? viewId : undefined;
-  }
-
-  if (
-    isFlatPageLayoutWidgetConfigurationOfType(
+    ) ||
+    (isFlatPageLayoutWidgetConfigurationOfType(
       flatWidget,
       WidgetConfigurationType.FIELD,
     ) &&
-    flatWidget.configuration.fieldDisplayMode === FieldDisplayMode.TABLE
+      flatWidget.configuration.fieldDisplayMode === FieldDisplayMode.TABLE)
   ) {
     const { viewId } = flatWidget.configuration;
 
