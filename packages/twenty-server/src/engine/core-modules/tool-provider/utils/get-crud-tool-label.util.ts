@@ -3,7 +3,7 @@ import { msg } from '@lingui/core/macro';
 import { type APP_LOCALES, SOURCE_LOCALE } from 'twenty-shared/translations';
 
 import { type I18nService } from 'src/engine/core-modules/i18n/i18n.service';
-import { type DatabaseCrudOperation } from 'src/engine/core-modules/tool-provider/constants/database-crud-operation.const';
+import { type DatabaseCrudOperation } from 'twenty-shared/ai';
 import { translateToolLabel } from 'src/engine/core-modules/tool-provider/utils/translate-tool-label.util';
 
 const OPERATION_VERBS: Record<DatabaseCrudOperation, MessageDescriptor> = {

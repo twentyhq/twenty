@@ -16,12 +16,16 @@ import { type RecordToolStyle } from 'src/engine/core-modules/tool-provider/type
 import { buildRecordToolSurface } from 'src/engine/core-modules/tool-provider/utils/build-record-tool-surface.util';
 import {
   createExecuteToolTool,
-  createLearnToolsTool,
-  createLoadSkillTool,
   EXECUTE_TOOL_TOOL_NAME,
+} from 'src/engine/core-modules/tool-provider/tools/execute-tool.tool';
+import {
+  createLearnToolsTool,
   LEARN_TOOLS_TOOL_NAME,
+} from 'src/engine/core-modules/tool-provider/tools/learn-tools.tool';
+import {
+  createLoadSkillTool,
   LOAD_SKILL_TOOL_NAME,
-} from 'src/engine/core-modules/tool-provider/tools';
+} from 'src/engine/core-modules/tool-provider/tools/load-skill.tool';
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
 import { parseGenericRecordToolCall } from 'src/engine/core-modules/tool-provider/utils/parse-generic-record-tool-call.util';

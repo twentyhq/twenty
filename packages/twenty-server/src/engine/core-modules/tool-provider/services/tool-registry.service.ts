@@ -2,7 +2,7 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 
 import * as Sentry from '@sentry/node';
 import { type ToolSet, jsonSchema } from 'ai';
-import { ToolCategory } from 'twenty-shared/ai';
+import { type DatabaseCrudOperation, ToolCategory } from 'twenty-shared/ai';
 import { type APP_LOCALES } from 'twenty-shared/translations';
 import { assertUnreachable, isDefined } from 'twenty-shared/utils';
 
@@ -15,9 +15,8 @@ import { type ToolProvider } from 'src/engine/core-modules/tool-provider/interfa
 import { ExceptionHandlerService } from 'src/engine/core-modules/exception-handler/exception-handler.service';
 import { TOOL_PROVIDERS } from 'src/engine/core-modules/tool-provider/constants/tool-providers.token';
 import { addChatReferencesToToolOutput } from 'src/engine/core-modules/tool-provider/output-transforms/add-chat-references-to-tool-output.util';
-import { compactToolOutput } from 'src/engine/core-modules/tool-provider/output-transforms/compact-tool-output.util';
+import { stripEmptyValues } from 'src/engine/core-modules/tool-provider/output-transforms/strip-empty-values.util';
 import { normalizeToolOutputToJsonValues } from 'src/engine/core-modules/tool-provider/output-transforms/normalize-tool-output-to-json-values.util';
-import { type DatabaseCrudOperation } from 'src/engine/core-modules/tool-provider/constants/database-crud-operation.const';
 import { DefinedToolRegistryService } from 'src/engine/core-modules/tool-provider/services/defined-tool-registry.service';
 import { ToolExecutorService } from 'src/engine/core-modules/tool-provider/services/tool-executor.service';
 import { type LearnToolsAspect } from 'src/engine/core-modules/tool-provider/tools/learn-tools.tool';
@@ -458,7 +457,7 @@ export class ToolRegistryService {
       : output;
 
     const compacted = options?.compactOutput
-      ? (compactToolOutput(withChatReferences) as ToolOutput)
+      ? (stripEmptyValues(withChatReferences) as ToolOutput)
       : withChatReferences;
 
     const inlined = options?.spillLargeOutput

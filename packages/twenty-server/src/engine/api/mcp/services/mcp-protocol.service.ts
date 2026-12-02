@@ -62,7 +62,7 @@ import { ToolRegistryService } from 'src/engine/core-modules/tool-provider/servi
 import {
   createLearnToolsTool,
   LEARN_TOOLS_TOOL_NAME,
-} from 'src/engine/core-modules/tool-provider/tools';
+} from 'src/engine/core-modules/tool-provider/tools/learn-tools.tool';
 import {
   createExecuteToolTool,
   EXECUTE_TOOL_TOOL_NAME,
