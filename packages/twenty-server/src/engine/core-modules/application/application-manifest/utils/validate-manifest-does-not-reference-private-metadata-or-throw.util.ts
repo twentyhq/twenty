@@ -12,7 +12,7 @@ import { EMPTY_ORCHESTRATOR_FAILURE_REPORT } from 'src/engine/workspace-manager/
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { pushToOrchestratorFailureReport } from 'src/engine/workspace-manager/workspace-migration/utils/merge-orchestrator-failure-reports.util';
 
-export const throwOnManifestReferencesToPrivateMetadata = ({
+export const validateManifestDoesNotReferencePrivateMetadataOrThrow = ({
   toAllUniversalFlatEntityMaps,
   privateUniversalIdentifiersByMetadataName,
 }: {
