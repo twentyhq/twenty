@@ -138,7 +138,7 @@ describe('AppNavigationDrawer', () => {
     );
   });
 
-  it('hides the bottom tabs in settings with the customizable sidebar', () => {
+  it('keeps the bottom tabs in settings with the customizable sidebar', () => {
     jest.mocked(useIsFeatureEnabled).mockReturnValue(true);
     jest.mocked(useIsSettingsDrawer).mockReturnValue(true);
 
@@ -146,7 +146,7 @@ describe('AppNavigationDrawer', () => {
 
     expect(screen.getByText('Settings content')).toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: 'Navigation modes' }),
-    ).not.toBeInTheDocument();
+      screen.getByRole('button', { name: 'Navigation modes' }),
+    ).toBeInTheDocument();
   });
 });

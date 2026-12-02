@@ -139,9 +139,9 @@ export default defineSettingsMenuItem({
 
 La voce di menu indica il componente front-end anziché il componente che si dichiara come voce delle impostazioni. Un componente può quindi supportare diverse voci di menu e una voce può essere reindirizzata a un componente diverso senza modificare nessuno dei due.
 
-Ogni voce viene visualizzata come scheda nella pagina dell'app in **Impostazioni > App**, dopo **Generali**, nell'ordine di `position`.
+Ogni elemento viene visualizzato come una scheda nella pagina dell'app in **Impostazioni > App**, dopo **Panoramica**, nell'ordine di `position`.
 
-Dichiarane quante te ne servono. La voce **Generale** di Twenty — aggiornamento automatico, URL dell'app e connessioni — viene sempre prima e non può essere sovrascritta da un'app; l'URL dell'app viene visualizzato solo quando l'app dispone di funzioni attivate tramite HTTP.
+Dichiarane quante te ne servono. La scheda **Panoramica** di Twenty — aggiornamento automatico, URL dell'app e connessioni — è sempre la prima e non può essere sovrascritta da un'app; l'URL dell'app viene visualizzato solo quando l'app dispone di funzioni attivate tramite HTTP.
 
 ### Campi
 
@@ -149,7 +149,7 @@ Dichiarane quante te ne servono. La voce **Generale** di Twenty — aggiornament
 | ----------------------------------- | -------------------------------------------------------------------------------------------- |
 | `universalIdentifier`               | Un UUID che generi una sola volta e di cui sei proprietario, stabile tra le sincronizzazioni |
 | `frontComponentUniversalIdentifier` | L'`universalIdentifier` del componente front-end visualizzato da questa voce                 |
-| `titolo`                            | L'etichetta della voce. `General` è riservato e causa l'errore della build                   |
+| `titolo`                            | L'etichetta della voce. `General` e `Overview` sono riservati.                               |
 | `icon` *(facoltativo)*              | Nome dell'icona, risolto lato client; un nome sconosciuto usa un valore predefinito          |
 | `position` *(facoltativo)*          | Ordine di ordinamento, crescente. Il valore predefinito è `0`                                |
 | `scope` *(facoltativo)*             | `WORKSPACE` (predefinito) o `USER`                                                           |
@@ -163,7 +163,7 @@ La scheda di ciascun elemento è identificata da un hash nell'URL della pagina, 
 
 Uno slug è in kebab-case minuscolo (lettere, cifre e trattini singoli, ad esempio `sync` o `sync-settings`) e contiene al massimo 64 caratteri. `general` e `variables` sono riservati alle schede integrate, uno slug in formato UUID viene rifiutato perché potrebbe oscurare il link di un'altra scheda e due elementi della stessa app non possono condividere uno slug, nemmeno in ambiti diversi. Sia la build sia la sincronizzazione rifiutano uno slug che viola queste regole.
 
-Dopo che un membro collega o ricollega un account in **Impostazioni > Preferenze dell'app**, viene indirizzato alla prima scheda dell'elemento `USER` dell'app, in ordine di `position`, oppure a **Generali** quando l'app non ne dichiara alcuno.
+Dopo che un membro connette o riconnette un account in **Impostazioni > Preferenze dell'app**, viene indirizzato alla prima scheda dell'elemento `USER` dell'app, nell'ordine di `position`, oppure a **Panoramica** quando l'app non ne dichiara nessuna.
 
 ### Ambito workspace e utente
 
