@@ -531,6 +531,34 @@ describe('Logic functions on the Lambda driver (integration)', () => {
     );
 
     it(
+      'redeploys the executor of a LIVE function with no version tag',
+      async () => {
+        const logicFunctionId = await createLogicFunction({
+          sourceHandlerCode: buildVersionedSource(1),
+        });
+
+        await runLogicFunction(logicFunctionId);
+        await replaceExecutorWithStub(logicFunctionId);
+        await flociLambdaDriver.lambdaClient.untagResource({
+          Resource: (await getLambda(logicFunctionId)).Configuration
+            ?.FunctionArn,
+          TagKeys: [LAMBDA_EXECUTOR_VERSION_TAG],
+        });
+        await clearCachedLambdaFunctions();
+
+        expect((await runLogicFunction(logicFunctionId)).data).toEqual({
+          version: 1,
+        });
+        expect(
+          (await getLambda(logicFunctionId)).Tags?.[
+            LAMBDA_EXECUTOR_VERSION_TAG
+          ],
+        ).toBe(String(LAMBDA_EXECUTOR_VERSION));
+      },
+      LAMBDA_TEST_TIMEOUT_MS,
+    );
+
+    it(
       'leaves an executor on a newer version alone',
       async () => {
         const logicFunctionId = await createLogicFunction({
