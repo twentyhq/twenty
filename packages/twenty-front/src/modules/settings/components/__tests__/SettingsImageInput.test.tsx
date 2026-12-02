@@ -8,6 +8,7 @@ import { ToastProvider, Toaster } from 'twenty-ui/components/feedback';
 import { SettingsImageInput } from '@/settings/components/SettingsImageInput';
 
 const MAX_FILE_SIZE_IN_BYTES = CORE_PICTURE_MAX_FILE_SIZE_IN_MB * 1024 * 1024;
+const ACCEPTED_FILES_DESCRIPTION = `Pick a square PNG, JPEG, GIF or WebP up to ${CORE_PICTURE_MAX_FILE_SIZE_IN_MB} MB.`;
 
 const createFile = ({
   name,
@@ -53,6 +54,7 @@ describe('SettingsImageInput', () => {
     expect(
       await screen.findByText("This file isn't a PNG, JPEG, GIF or WebP"),
     ).toBeInTheDocument();
+    expect(screen.getByText(ACCEPTED_FILES_DESCRIPTION)).toBeInTheDocument();
     expect(onFileSelect).not.toHaveBeenCalled();
   });
 
@@ -72,6 +74,7 @@ describe('SettingsImageInput', () => {
     expect(
       await screen.findByText('This file is too large (10.0 MB)'),
     ).toBeInTheDocument();
+    expect(screen.getByText(ACCEPTED_FILES_DESCRIPTION)).toBeInTheDocument();
     expect(onFileSelect).not.toHaveBeenCalled();
   });
 
