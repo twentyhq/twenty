@@ -1,19 +1,21 @@
 import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
 
-import { getRecordBesideListSplitViewPath } from '@/object-record/record-split-view/utils/getRecordBesideListSplitViewPath';
+import { buildSplitViewPathWithObjectListInFirstPaneAndRecordInSecondPane } from '@/object-record/record-split-view/utils/buildSplitViewPathWithObjectListInFirstPaneAndRecordInSecondPane';
 import { getSplitViewPaneLocations } from '@/object-record/record-split-view/utils/getSplitViewPaneLocations';
-import { getSplitViewPath } from '@/object-record/record-split-view/utils/getSplitViewPath';
+import { buildSplitViewPathFromPaneLocations } from '@/object-record/record-split-view/utils/buildSplitViewPathFromPaneLocations';
 
 it('round trips a record link with escaped IDs, global parameters and pane-local filters and tabs', () => {
-  const path = getRecordBesideListSplitViewPath({
-    objectMetadataItem: { nameSingular: 'company', namePlural: 'companies' },
-    objectRecordId: 'a/b',
-    recordLocation: {
-      search: '?panel=tasks&filter=a&filter=b&split.stale=x',
-      hash: '#activity',
+  const path = buildSplitViewPathWithObjectListInFirstPaneAndRecordInSecondPane(
+    {
+      objectMetadataItem: { nameSingular: 'company', namePlural: 'companies' },
+      objectRecordId: 'a/b',
+      recordLocation: {
+        search: '?panel=tasks&filter=a&filter=b&split.stale=x',
+        hash: '#activity',
+      },
+      listViewId: 'customers',
     },
-    listViewId: 'customers',
-  });
+  );
   assertIsDefinedOrThrow(path);
   const url = new URL(path, 'https://example.com');
   const panes = getSplitViewPaneLocations(url);
@@ -35,7 +37,7 @@ it('round trips a record link with escaped IDs, global parameters and pane-local
     },
   });
   assertIsDefinedOrThrow(panes);
-  expect(getSplitViewPath(panes)).toBe(path);
+  expect(buildSplitViewPathFromPaneLocations(panes)).toBe(path);
 });
 
 it('rejects a workspace settings page as a secondary record pane', () => {
