@@ -148,12 +148,7 @@ export type {
 } from './types/RequestFormToolResult';
 export type { ToolApproval } from './types/ToolApproval';
 export type { ToolCallApprovalResponse } from './types/ToolCallApprovalResponse';
-export type { ToolWidgetName, ToolRecordReference } from './types/ToolWidget';
-export {
-  RECORDS_TOOL_WIDGET_NAME,
-  TOOL_WIDGET_NAMES,
-  isToolWidgetName,
-} from './types/ToolWidget';
+export type { ToolRecordReference } from './types/ToolRecordReference';
 export { applyAgentChatInboxAction } from './utils/apply-agent-chat-inbox-action.util';
 export { buildFallbackProposedToolCall } from './utils/build-fallback-proposed-tool-call.util';
 export { computeAgentChatThreadPresetFilterGqlFilter } from './utils/compute-agent-chat-thread-preset-filter-gql-filter.util';
