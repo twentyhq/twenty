@@ -1,4 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
+import { getToolName } from 'ai';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type ThinkingStepPart } from '@/ai-chat/thinking-steps/types/ThinkingStepPart';
@@ -6,7 +7,7 @@ import { getThinkingStepLabel } from '@/ai-chat/thinking-steps/utils/getThinking
 import { isThinkingStepPartActive } from '@/ai-chat/thinking-steps/utils/isThinkingStepPartActive';
 import { EXECUTE_TOOL_NAME } from '@/ai/constants/ExecuteToolName';
 import { useToolDisplayContext } from '@/ai/hooks/useToolDisplayContext';
-import { unwrapToolPartInput } from '@/ai/utils/tool-display/unwrapToolPartInput';
+import { unwrapToolInput } from '@/ai/utils/tool-display/unwrapToolInput';
 
 const THINKING_LABEL_KEY = 'thinking';
 
@@ -35,7 +36,10 @@ export const useThinkingStepsWorkingLabel = ({
       : undefined;
   const isUnresolvedToolCall =
     isDefined(activeToolPart) &&
-    unwrapToolPartInput(activeToolPart).toolName === EXECUTE_TOOL_NAME;
+    unwrapToolInput({
+      input: activeToolPart.input,
+      toolName: getToolName(activeToolPart),
+    }).toolName === EXECUTE_TOOL_NAME;
   const labelledPart = isUnresolvedToolCall ? undefined : activePart;
 
   return {

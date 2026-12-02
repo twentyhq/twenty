@@ -39,7 +39,7 @@ import { PrincipalPermissionsReadService } from 'src/engine/permissions/principa
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
 import { RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
 import { RecordFieldPermissionsReadService } from 'src/engine/permissions/record-field-permissions-read.service';
-import { RECORDS_TOOL_WIDGET_NAME, ToolCategory } from 'twenty-shared/ai';
+import { ToolCategory } from 'twenty-shared/ai';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { type FlatFieldMetadataOptionMaps } from 'src/engine/metadata-modules/flat-field-metadata-option/types/flat-field-metadata-option-maps.type';
 import { resolveFlatFieldMetadataOptions } from 'src/engine/metadata-modules/flat-field-metadata-option/utils/resolve-flat-field-metadata-options.util';
@@ -554,12 +554,7 @@ export class DatabaseToolProvider implements ToolProvider {
       }
     }
 
-    // group_by answers with aggregates, not the recordReferences the records widget links.
-    return descriptors.map((descriptor) =>
-      descriptor.operation === 'group_by'
-        ? descriptor
-        : { ...descriptor, widgetName: RECORDS_TOOL_WIDGET_NAME },
-    );
+    return descriptors;
   }
 
   private async buildFieldsResolver({

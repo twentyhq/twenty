@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { useGetToolIndex } from '@/ai/hooks/useGetToolIndex';
 import { type ToolDisplayContext } from '@/ai/types/ToolDisplayContext';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
-import { type ToolCategory } from 'twenty-shared/ai';
+import { isDatabaseCrudOperation, type ToolCategory } from 'twenty-shared/ai';
 
 const EMPTY_TOOL_DISPLAY_CONTEXT: ToolDisplayContext = {
   labelByName: new Map(),
@@ -28,6 +28,9 @@ export const useToolDisplayContext = (): ToolDisplayContext => {
           {
             category: entry.category as ToolCategory,
             objectName: entry.objectName,
+            operation: isDatabaseCrudOperation(entry.operation)
+              ? entry.operation
+              : undefined,
             icon: entry.icon,
           },
         ]),
