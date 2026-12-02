@@ -26,6 +26,11 @@ const SORTABLE_TRANSITION = {
   idle: true,
 };
 
+const SORTABLE_DRAG_SOURCE_TRANSITION = {
+  duration: 0,
+  idle: false,
+};
+
 const StyledSortableRoot = styled.div<{
   $disabled?: boolean;
   $fill?: boolean;
@@ -94,6 +99,11 @@ export const DragDropItemSortableCell = ({
   orientation,
   type,
 }: DragDropItemSortableCellProps) => {
+  const [isSettlingAsDragSource, setIsSettlingAsDragSource] = useState(false);
+  const transitionWithoutSlide = isSettlingAsDragSource
+    ? SORTABLE_DRAG_SOURCE_TRANSITION
+    : null;
+
   const { handleRef, ref, isDragging, isDragSource } = useSortable({
     id,
     index,
@@ -110,7 +120,7 @@ export const DragDropItemSortableCell = ({
       ...(isDefined(orientation) ? { orientation } : {}),
     },
     disabled,
-    transition: hasTransition ? SORTABLE_TRANSITION : null,
+    transition: hasTransition ? SORTABLE_TRANSITION : transitionWithoutSlide,
     plugins: DND_KIT_PLUGINS_WITHOUT_OPTIMISTIC,
     modifiers: [
       ...(restrictMovementTo === 'x' ? [RestrictToHorizontalAxis] : []),
@@ -118,6 +128,10 @@ export const DragDropItemSortableCell = ({
     ],
     feedback: 'clone',
   });
+
+  if (isDragSource !== isSettlingAsDragSource) {
+    setIsSettlingAsDragSource(isDragSource);
+  }
 
   const [ownAccessibilityAttributesByElement] = useState(
     () => new WeakMap<Element, Set<string>>(),
