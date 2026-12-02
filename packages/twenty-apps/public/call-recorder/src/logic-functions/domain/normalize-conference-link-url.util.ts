@@ -1,9 +1,7 @@
+import { isDefined } from 'twenty-sdk/utils';
+
+import { MEETING_PLATFORMS } from 'src/logic-functions/meeting-platforms/meeting-platforms';
 import { isNonEmptyString } from 'src/logic-functions/utils/is-non-empty-string.util';
-
-const ZOOM_MEETING_ID_PATH_PATTERN =
-  /^(?:[\w-]+\.)*(zoom\.us|zoomgov\.com)\/(j|s|w|wc\/join|wc)\/(\d+)(?:\/|$)/;
-
-const WEBEX_JOIN_PAGE_PATTERN = /(?:^|\.)webex\.com\/[\w-]+\/j\.php$/;
 
 export const normalizeConferenceLinkUrl = (
   conferenceLinkUrl: unknown,
@@ -31,20 +29,12 @@ export const normalizeConferenceLinkUrl = (
     return undefined;
   }
 
-  const zoomMeetingIdMatch = hostAndPath.match(ZOOM_MEETING_ID_PATH_PATTERN);
+  for (const { identifyMeeting } of MEETING_PLATFORMS) {
+    const meetingIdentity = identifyMeeting?.({ hostAndPath, query });
 
-  if (zoomMeetingIdMatch !== null) {
-    const [, zoomDomain, pathKind, meetingId] = zoomMeetingIdMatch;
-
-    return `${zoomDomain}/${pathKind === 'w' ? 'w' : 'j'}/${meetingId}`;
-  }
-
-  if (WEBEX_JOIN_PAGE_PATTERN.test(hostAndPath) && isNonEmptyString(query)) {
-    const webexMeetingTrackingId = new URLSearchParams(query).get('mtid');
-
-    return isNonEmptyString(webexMeetingTrackingId)
-      ? `${hostAndPath}?mtid=${webexMeetingTrackingId}`
-      : `${hostAndPath}?${query}`;
+    if (isDefined(meetingIdentity)) {
+      return meetingIdentity;
+    }
   }
 
   return hostAndPath;
