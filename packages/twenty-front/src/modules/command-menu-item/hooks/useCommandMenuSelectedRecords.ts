@@ -17,7 +17,9 @@ export const useCommandMenuSelectedRecords = ({
   objectMetadataItem,
 }: {
   recordIds: string[];
-  objectMetadataItem: EnrichedObjectMetadataItem | undefined;
+  objectMetadataItem:
+    | Pick<EnrichedObjectMetadataItem, 'id' | 'nameSingular'>
+    | undefined;
 }) => {
   const location = useLocation();
   const storedSelectedRecords = useAtomFamilySelectorValue(

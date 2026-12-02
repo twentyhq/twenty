@@ -1,6 +1,7 @@
 import { headlessCommandContextApisState } from '@/command-menu-item/engine-command/states/headlessCommandContextApisState';
 import { type HeadlessEngineCommandContextApi } from '@/command-menu-item/engine-command/types/HeadlessCommandContextApi';
 import { useMountCommand } from '@/command-menu-item/engine-command/hooks/useMountCommand';
+import { ViewComponentInstanceContext } from '@/views/states/contexts/ViewComponentInstanceContext';
 import { renderHook, act } from '@testing-library/react';
 import { createStore, Provider as JotaiProvider } from 'jotai';
 import { type ReactNode } from 'react';
@@ -39,7 +40,14 @@ const baseContextApi: HeadlessEngineCommandContextApi = {
 jest.mock(
   '@/command-menu-item/engine-command/utils/buildHeadlessCommandContextApi',
   () => ({
-    buildHeadlessCommandContextApi: () => baseContextApi,
+    buildHeadlessCommandContextApi: ({
+      viewInstanceId,
+    }: {
+      viewInstanceId: string | null;
+    }) => ({
+      ...baseContextApi,
+      recordIndexId: viewInstanceId ?? null,
+    }),
   }),
 );
 
@@ -52,6 +60,36 @@ const getWrapper =
 describe('useMountCommand', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+  });
+
+  it('mounts against the current view when an action is retained across a view change', async () => {
+    const store = createStore();
+    let viewInstanceId = 'people-all';
+    const { result, rerender } = renderHook(() => useMountCommand(), {
+      wrapper: ({ children }) => (
+        <JotaiProvider store={store}>
+          <ViewComponentInstanceContext.Provider
+            value={{ instanceId: viewInstanceId }}
+          >
+            {children}
+          </ViewComponentInstanceContext.Provider>
+        </JotaiProvider>
+      ),
+    });
+    const mountCommand = result.current;
+    viewInstanceId = 'people-team';
+    rerender();
+    await act(() =>
+      mountCommand({
+        engineCommandId: 'export',
+        contextStoreInstanceId: 'people',
+        engineComponentKey: EngineComponentKey.EXPORT_RECORDS,
+      }),
+    );
+    expect(
+      store.get(headlessCommandContextApisState.atom).get('export')
+        ?.recordIndexId,
+    ).toBe('people-team');
   });
 
   it('should mount with frontComponentId when provided', async () => {

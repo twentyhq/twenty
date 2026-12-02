@@ -1,14 +1,14 @@
-import { useCallback, useContext } from 'react';
-
-import { SplitViewPaneContext } from '@/object-record/record-split-view/contexts/SplitViewPaneContext';
-import { useAvailableComponentInstanceId } from '@/ui/utilities/state/component-state/hooks/useAvailableComponentInstanceId';
-import { ViewComponentInstanceContext } from '@/views/states/contexts/ViewComponentInstanceContext';
+import { useStableCallback } from '@base-ui/utils/useStableCallback';
+import { useStore } from 'jotai';
+import { useContext } from 'react';
+import { isDefined } from 'twenty-shared/utils';
 
 import { useEnrichHeadlessCommandContextApiWithWorkflowVersionTriggerInformation } from '@/command-menu-item/engine-command/hooks/useEnrichHeadlessCommandContextApiWithWorkflowVersionTriggerInformation';
 import { headlessCommandContextApisState } from '@/command-menu-item/engine-command/states/headlessCommandContextApisState';
 import { buildHeadlessCommandContextApi } from '@/command-menu-item/engine-command/utils/buildHeadlessCommandContextApi';
-import { useStore } from 'jotai';
-import { isDefined } from 'twenty-shared/utils';
+import { SplitViewPaneContext } from '@/object-record/record-split-view/contexts/SplitViewPaneContext';
+import { useAvailableComponentInstanceId } from '@/ui/utilities/state/component-state/hooks/useAvailableComponentInstanceId';
+import { ViewComponentInstanceContext } from '@/views/states/contexts/ViewComponentInstanceContext';
 import {
   type CommandMenuItemAvailabilityType,
   type EngineComponentKey,
@@ -40,7 +40,7 @@ export const useMountCommand = () => {
     enrichHeadlessCommandContextApiWithWorkflowVersionTriggerInformation,
   } = useEnrichHeadlessCommandContextApiWithWorkflowVersionTriggerInformation();
 
-  const mountCommand = useCallback(
+  return useStableCallback(
     async ({
       engineCommandId,
       contextStoreInstanceId,
@@ -91,13 +91,5 @@ export const useMountCommand = () => {
         return newMap;
       });
     },
-    [
-      store,
-      splitViewPane,
-      viewInstanceId,
-      enrichHeadlessCommandContextApiWithWorkflowVersionTriggerInformation,
-    ],
   );
-
-  return mountCommand;
 };
