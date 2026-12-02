@@ -72,9 +72,7 @@ describe('Answering a chat tool call', () => {
     });
 
     const assistantMessageId = randomUUID();
-    const pendingOutput = await createAskQuestionTool({
-      isWorkspaceSetupThread: false,
-    }).execute(QUESTION);
+    const pendingOutput = await createAskQuestionTool().execute(QUESTION);
 
     await getAppProviderByClassName<AgentConversationWriterService>(
       'AgentConversationWriterService',
