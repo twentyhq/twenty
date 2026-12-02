@@ -4,7 +4,6 @@ type OutboundHostMatchCase = {
   isAllowed: boolean;
 };
 
-// Shared so the logic function guard's own copy of the matcher runs the same cases.
 export const OUTBOUND_HOST_MATCH_CASES: OutboundHostMatchCase[] = [
   {
     host: 'api.example.com',
