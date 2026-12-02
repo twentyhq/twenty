@@ -8,7 +8,8 @@ name: CI - Merge Queue
 # passed on a stale base.
 
 on:
-  # So the required check reports on PRs: it is skipped there, which passes.
+  # Only so ci-merge-queue-status-check reports on PRs: a required check that
+  # never reports there keeps PRs out of the queue.
   pull_request:
   merge_group:
 
@@ -22,7 +23,7 @@ jobs:
   # the guard as inputs, which relax only the version-directory step. A
   # label-lookup failure fails closed. The timestamp / append-only check has no
   # bypass and always runs: violating it rewinds the upgrade cursor.
-  ci-merge-queue-status-check:
+  upgrade-mutation-guard:
     if: github.event_name == 'merge_group'
     timeout-minutes: 5
     # Billed, with its own runner pool: fine per queue entry, not per PR push.
@@ -67,3 +68,13 @@ jobs:
           base_sha: ${{ github.event.merge_group.base_sha }}
           allow_previous_version_mutation: ${{ steps.labels.outputs.allow_previous }}
           allow_next_version_mutation: ${{ steps.labels.outputs.allow_next }}
+
+  ci-merge-queue-status-check:
+    if: always() && !cancelled()
+    timeout-minutes: 5
+    runs-on: ${{ github.event_name == 'merge_group' && 'ubuntu-latest-2-cores' || 'ubuntu-latest' }}
+    needs: [upgrade-mutation-guard]
+    steps:
+      - name: Fail job if any needs failed
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1

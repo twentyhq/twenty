@@ -108,9 +108,9 @@ jobs:
         run: tail -n 150 /tmp/twenty-server.log /tmp/twenty-worker.log || true
 
   ci-twenty-apps-status-check:
-    if: always() && !cancelled() && github.event_name != 'merge_group'
+    if: always() && !cancelled()
     timeout-minutes: 5
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event_name == 'merge_group' && 'ubuntu-latest-2-cores' || 'ubuntu-latest' }}
     needs: [discover, ci, integration]
     steps:
       - name: Fail job if any needs failed
