@@ -43,6 +43,7 @@ import { type AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules
 import { addStepToAgentTurnUsage } from 'src/engine/metadata-modules/ai/ai-billing/utils/add-step-to-agent-turn-usage.util';
 import { type AgentRunCaller } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-caller.type';
 import { type AgentExecutionResult } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-execution-result.type';
+import { type AgentRunCallerOutcome } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-caller-outcome.type';
 import { type AgentRunnerOutcome } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-runner-outcome.type';
 import { type AgentRunnerRunInput } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-runner-run-input.type';
 import { type InRequestAgentRun } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/in-request-agent-run.type';
@@ -52,7 +53,9 @@ import { type AgentRunExecutionContext } from 'src/engine/metadata-modules/ai/ai
 import { type ResolvedAgentRunPersona } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/resolved-agent-run-persona.type';
 import { type ContinueAgentRunJobData } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/continue-agent-run-job-data.type';
 import { type AgentRunCallerHandler } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-caller-handler.type';
+import { type AgentRunSpec } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-spec.type';
 import { type RunAgentJobData } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/run-agent-job-data.type';
+import { buildAgentRunFailedOutcome } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-agent-run-failed-outcome.util';
 import { buildAgentRunSummary } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-agent-run-summary.util';
 import { sumAgentRunSummaries } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/sum-agent-run-summaries.util';
 import { buildAgentRunContinuationTurnId } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-agent-run-continuation-turn-id.util';
@@ -195,10 +198,7 @@ export class AgentRunnerService {
               error instanceof Error ? error.stack : error,
             );
 
-            return {
-              status: 'FAILED',
-              error: error instanceof Error ? error.message : String(error),
-            };
+            return buildAgentRunFailedOutcome(error);
           },
         );
 
@@ -232,7 +232,7 @@ export class AgentRunnerService {
 
     // a caller that stopped waiting while the run was queued, such as a stopped workflow, must not have it act
     if ((await handler.getWaitingState({ workspaceId, caller })) === 'GONE') {
-      await this.agentRunSuspensionService.deliverOutcome({
+      await this.deliverFailure({
         workspaceId,
         caller,
         threadId,
@@ -240,7 +240,6 @@ export class AgentRunnerService {
           status: 'FAILED',
           error: 'The caller stopped waiting before the run started',
         },
-        summary: null,
       });
 
       return;
@@ -270,17 +269,12 @@ export class AgentRunnerService {
     }
 
     if (result === CONVERSATION_BUSY) {
-      await this.waitingRunService.wait({
+      await this.waitForConversation({
         workspaceId,
         threadId,
-        run: {
-          jobName: RUN_AGENT_JOB_NAME,
-          jobData: { ...jobData, parkId: undefined },
-          scope: await this.agentRunJobScopeService.resolve({
-            workspaceId,
-            spec: jobData.spec,
-          }),
-        },
+        jobName: RUN_AGENT_JOB_NAME,
+        jobData,
+        spec: jobData.spec,
       });
 
       return;
@@ -326,7 +320,7 @@ export class AgentRunnerService {
           }
 
           if (retriedTurn.status !== AgentTurnStatus.WAITING_FOR_INPUT) {
-            await this.agentRunSuspensionService.deliverOutcome({
+            await this.deliverFailure({
               workspaceId,
               caller,
               threadId: conversation?.threadId ?? null,
@@ -334,29 +328,31 @@ export class AgentRunnerService {
                 status: 'FAILED',
                 error: AGENT_TURN_INTERRUPTED_ERROR.message,
               },
-              summary: null,
             });
           }
 
           return null;
         }
 
+        const input: AgentRunnerRunInput = {
+          workspaceId,
+          conversation,
+          turnId,
+          caller,
+          spec,
+          persona,
+          prompt,
+          executionContext,
+        };
+
         return workspaceAuthContextStorage.run(
           executionContext.authContext,
-          () =>
-            this.runTurn({
-              input: {
-                workspaceId,
-                conversation,
-                turnId,
-                caller,
-                spec,
-                persona,
-                prompt,
-                executionContext,
-              },
+          async () =>
+            this.runOpenedTurn({
+              input,
               suspension: null,
               stream,
+              openedTurn: await this.openTurn({ input, suspension: null }),
             }),
         );
       };
@@ -375,15 +371,11 @@ export class AgentRunnerService {
         error instanceof Error ? error.stack : error,
       );
 
-      await this.agentRunSuspensionService.deliverOutcome({
+      await this.deliverFailure({
         workspaceId,
         caller,
         threadId: conversation?.threadId ?? null,
-        outcome: {
-          status: 'FAILED',
-          error: error instanceof Error ? error.message : String(error),
-        },
-        summary: null,
+        outcome: buildAgentRunFailedOutcome(error),
       });
 
       return null;
@@ -484,17 +476,12 @@ export class AgentRunnerService {
     });
 
     if (continued === CONVERSATION_BUSY) {
-      await this.waitingRunService.wait({
+      await this.waitForConversation({
         workspaceId,
         threadId,
-        run: {
-          jobName: CONTINUE_AGENT_RUN_JOB_NAME,
-          jobData: { ...jobData, parkId: undefined },
-          scope: await this.agentRunJobScopeService.resolve({
-            workspaceId,
-            spec: suspension.runSpec,
-          }),
-        },
+        jobName: CONTINUE_AGENT_RUN_JOB_NAME,
+        jobData,
+        spec: suspension.runSpec,
       });
 
       return;
@@ -691,14 +678,53 @@ export class AgentRunnerService {
         stream,
       }));
 
-    await this.pendingWakeUpService.updatePayload({
+    await this.settleContinuation({
       workspaceId,
+      threadId,
       wakeUpId,
-      payload: {
-        ...suspension,
-        continuationCompletion: { ...completion, settledOutcome: outcome },
-      },
+      suspension,
+      completion,
+      outcome,
+      summary: completion.summary,
+      isAwaitingAnswer: completion.isAwaitingAnswer && !hasAnsweredQuestion,
+      streamId: stream.claim.streamId,
     });
+
+    return { outcome, summary: completion.summary };
+  }
+
+  // kept with the completion, so a job retried after settling settles again with the same outcome
+  private async settleContinuation({
+    workspaceId,
+    threadId,
+    wakeUpId,
+    suspension,
+    completion,
+    outcome,
+    summary,
+    isAwaitingAnswer,
+    streamId,
+  }: {
+    workspaceId: string;
+    threadId: string;
+    wakeUpId: string;
+    suspension: AgentRunSuspension;
+    completion: AgentRunContinuationCompletion | undefined;
+    outcome: AgentRunnerOutcome;
+    summary: AgentRunSummary;
+    isAwaitingAnswer: boolean;
+    streamId: string;
+  }): Promise<void> {
+    if (isDefined(completion)) {
+      await this.pendingWakeUpService.updatePayload({
+        workspaceId,
+        wakeUpId,
+        payload: {
+          ...suspension,
+          continuationCompletion: { ...completion, settledOutcome: outcome },
+        },
+      });
+    }
 
     if (outcome.status !== 'SUSPENDED') {
       await this.agentRunSuspensionService.settle({
@@ -706,14 +732,13 @@ export class AgentRunnerService {
         threadId,
         suspension,
         outcome,
-        summary: completion.summary,
-        isAwaitingAnswer: completion.isAwaitingAnswer && !hasAnsweredQuestion,
-        streamId: stream.claim.streamId,
+        summary,
+        isAwaitingAnswer,
+        streamId,
       });
     }
-
-    return { outcome, summary: completion.summary };
   }
+
   private async publishContinuationEvent({
     workspaceId,
     threadId,
@@ -857,8 +882,8 @@ export class AgentRunnerService {
 
       result = await workspaceAuthContextStorage.run(
         executionContext.authContext,
-        () =>
-          this.runTurn({
+        async () =>
+          this.runOpenedTurn({
             input: {
               workspaceId,
               conversation: { threadId, isCreated: false },
@@ -870,8 +895,15 @@ export class AgentRunnerService {
             },
             suspension,
             stream,
-            openedTurnId: preparedContinuation.turnId,
             continuationWakeUpId: preparedContinuation.wakeUpId,
+            openedTurn: {
+              turnId: preparedContinuation.turnId,
+              priorMessages: await this.conversationReaderService.loadMessages({
+                workspaceId,
+                threadId,
+                viewer: executionContext.conversationViewer,
+              }),
+            },
           }),
       );
     } catch (error) {
@@ -889,10 +921,7 @@ export class AgentRunnerService {
         workspaceId,
         threadId,
         suspension,
-        outcome: {
-          status: 'FAILED',
-          error: error instanceof Error ? error.message : String(error),
-        },
+        outcome: buildAgentRunFailedOutcome(error),
         isAwaitingAnswer,
         streamId: stream.claim.streamId,
       });
@@ -906,30 +935,17 @@ export class AgentRunnerService {
       return null;
     }
 
-    if (isDefined(result.continuationCompletion)) {
-      await this.pendingWakeUpService.updatePayload({
-        workspaceId,
-        wakeUpId: continuation.wakeUpId,
-        payload: {
-          ...suspension,
-          continuationCompletion: {
-            ...result.continuationCompletion,
-            settledOutcome: result.outcome,
-          },
-        },
-      });
-    }
-
-    if (result.outcome.status !== 'SUSPENDED') {
-      await this.agentRunSuspensionService.settle({
-        workspaceId,
-        threadId,
-        suspension,
-        outcome: result.outcome,
-        summary: result.summary,
-        streamId: stream.claim.streamId,
-      });
-    }
+    await this.settleContinuation({
+      workspaceId,
+      threadId,
+      wakeUpId: continuation.wakeUpId,
+      suspension,
+      completion: result.continuationCompletion,
+      outcome: result.outcome,
+      summary: result.summary,
+      isAwaitingAnswer: false,
+      streamId: stream.claim.streamId,
+    });
 
     return result;
   }
@@ -1034,48 +1050,6 @@ export class AgentRunnerService {
     ]);
 
     return { persona, executionContext };
-  }
-
-  private async runTurn({
-    input,
-    suspension,
-    stream,
-    openedTurnId,
-    continuationWakeUpId,
-  }: {
-    input: AgentRunnerRunInput;
-    // what a continued run resumes from
-    suspension: AgentRunSuspension | null;
-    // null for a run without a conversation, which streams to no one
-    stream: AgentRunStream | null;
-    openedTurnId?: string;
-    continuationWakeUpId?: string;
-  }): Promise<AgentRunnerResult> {
-    if (isDefined(openedTurnId)) {
-      assertIsDefinedOrThrow(stream);
-
-      return this.runOpenedTurn({
-        input,
-        suspension,
-        stream,
-        continuationWakeUpId,
-        openedTurn: {
-          turnId: openedTurnId,
-          priorMessages: await this.conversationReaderService.loadMessages({
-            workspaceId: input.workspaceId,
-            threadId: stream.claim.threadId,
-            viewer: input.executionContext.conversationViewer,
-          }),
-        },
-      });
-    }
-
-    return this.runOpenedTurn({
-      input,
-      suspension,
-      stream,
-      openedTurn: await this.openTurn({ input, suspension }),
-    });
   }
 
   private async runOpenedTurn({
@@ -1472,6 +1446,53 @@ export class AgentRunnerService {
         ? 'Agent paused to wait but its conversation could not be recorded.'
         : 'Agent asked a question that could not be recorded.',
     };
+  }
+
+  private async deliverFailure({
+    workspaceId,
+    caller,
+    threadId,
+    outcome,
+  }: {
+    workspaceId: string;
+    caller: AgentRunCaller;
+    threadId: string | null;
+    outcome: AgentRunCallerOutcome;
+  }): Promise<void> {
+    await this.agentRunSuspensionService.deliverOutcome({
+      workspaceId,
+      caller,
+      threadId,
+      outcome,
+      summary: null,
+    });
+  }
+
+  private async waitForConversation({
+    workspaceId,
+    threadId,
+    jobName,
+    jobData,
+    spec,
+  }: {
+    workspaceId: string;
+    threadId: string;
+    jobName: string;
+    jobData: RunAgentJobData | ContinueAgentRunJobData;
+    spec: AgentRunSpec;
+  }): Promise<void> {
+    await this.waitingRunService.wait({
+      workspaceId,
+      threadId,
+      run: {
+        jobName,
+        jobData: { ...jobData, parkId: undefined },
+        scope: await this.agentRunJobScopeService.resolve({
+          workspaceId,
+          spec,
+        }),
+      },
+    });
   }
 
   // A record of the run, not its outcome, so a write failure must not fail the run
