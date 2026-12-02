@@ -13,6 +13,7 @@ import { findFieldMetadataIdByName } from 'test/integration/utils/find-field-met
 import { findObjectMetadataIdByName } from 'test/integration/utils/find-object-metadata-id-by-name.util';
 import { jestExpectToBeDefined } from 'test/utils/jest-expect-to-be-defined.util.test';
 import {
+  AggregateOperations,
   PageLayoutTabLayoutMode,
   PageLayoutType,
   ViewFilterOperand,
@@ -328,22 +329,55 @@ describe('MCP page layout tools (integration)', () => {
     });
   });
 
-  it('should refuse fieldDisplayMode sent together with type', async () => {
-    const output = await executeToolThroughMcp({
-      toolName: 'update_page_layout_widget',
-      toolArguments: {
-        widgetId: relatedRecordsWidgetId,
+  it.each<{ key: string; conflictingInput: Record<string, unknown> }>([
+    {
+      key: 'configuration',
+      conflictingInput: {
+        fieldDisplayMode: FieldDisplayMode.CARD,
+        configuration: {
+          configurationType: WidgetConfigurationType.AGGREGATE_CHART,
+          aggregateFieldName: 'amount',
+          aggregateOperation: AggregateOperations.SUM,
+          displayDataLabel: false,
+        },
+      },
+    },
+    {
+      key: 'type',
+      conflictingInput: {
         fieldDisplayMode: FieldDisplayMode.CARD,
         type: WidgetType.FIELD,
       },
-    });
+    },
+    {
+      key: 'objectName',
+      conflictingInput: { isUIEditable: false, objectName: 'opportunity' },
+    },
+    {
+      key: 'objectMetadataId',
+      conflictingInput: {
+        isUIEditable: false,
+        objectMetadataId: '20202020-dddd-4d02-bf25-6aeccf7ea419',
+      },
+    },
+  ])(
+    'should refuse field widget settings sent together with $key',
+    async ({ conflictingInput }) => {
+      const output = await executeToolThroughMcp({
+        toolName: 'update_page_layout_widget',
+        toolArguments: {
+          widgetId: relatedRecordsWidgetId,
+          ...conflictingInput,
+        },
+      });
 
-    expect(output).toMatchObject({
-      success: false,
-      error:
-        'Send fieldDisplayMode and isUIEditable without configuration, type, objectName or objectMetadataId.',
-    });
-  });
+      expect(output).toMatchObject({
+        success: false,
+        error:
+          'Send fieldDisplayMode and isUIEditable without configuration, type, objectName or objectMetadataId.',
+      });
+    },
+  );
 
   it('should name the regular KANBAN view a widget shows', async () => {
     expect(await getWidget(plainKanbanWidgetId)).toMatchObject({
