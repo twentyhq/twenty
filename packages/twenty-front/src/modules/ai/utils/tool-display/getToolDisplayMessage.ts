@@ -1,7 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import {
-  ATTACH_CONVERSATION_TO_RECORD_TOOL_NAME,
   ATTACH_CONVERSATION_TO_RECORDS_TOOL_NAME,
   REACT_TO_MESSAGE_TOOL_NAME,
 } from 'twenty-shared/ai';
@@ -133,7 +132,6 @@ const buildToolDisplayMessage = ({
         loadingLabel: t`Running code`,
       });
     }
-    case ATTACH_CONVERSATION_TO_RECORD_TOOL_NAME:
     case ATTACH_CONVERSATION_TO_RECORDS_TOOL_NAME:
       return buildAttachConversationToRecordsStatusMessage({
         input,
