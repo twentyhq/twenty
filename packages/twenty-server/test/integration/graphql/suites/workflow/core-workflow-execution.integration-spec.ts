@@ -51,6 +51,8 @@ import {
   mockAgentRunTurns,
 } from 'test/utils/mock-agent-run-turns.util';
 import { type ToolCallAnswerRecorderService } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/services/tool-call-answer-recorder.service';
+import { DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/database-event-action';
+import { type WorkspaceEventEmitter } from 'src/engine/workspace-event-emitter/workspace-event-emitter';
 import { type AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
 import { type ProvisionedWorkspaceCommandRunner } from 'src/database/commands/command-runners/provisioned-workspace.command-runner';
 
@@ -1350,6 +1352,40 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
       } finally {
         recordThreadActivity.mockRestore();
       }
+    });
+
+    it('emits the thread update that opens the question, so the inbox hears of it', async () => {
+      mockAgent();
+      const emit = jest.spyOn(
+        getAppProviderByClassName<WorkspaceEventEmitter>(
+          'WorkspaceEventEmitter',
+        ),
+        'emitDatabaseBatchEvent',
+      );
+      const { runId, threadId } = await startAskingRun();
+
+      await expectEventually(async () => {
+        const updatedFields = emit.mock.calls.flatMap(([batch]) =>
+          batch?.objectMetadataNameSingular === 'inboxThread' &&
+          batch.action === DatabaseEventAction.UPDATED
+            ? batch.events
+                .filter(({ recordId }) => recordId === threadId)
+                .map(({ properties }) =>
+                  'updatedFields' in properties ? properties.updatedFields : [],
+                )
+            : [],
+        );
+
+        expect(updatedFields).toContainEqual(
+          expect.arrayContaining([
+            'lastActivityAt',
+            'pendingQuestionMessageId',
+          ]),
+        );
+      });
+
+      expect((await answer({ threadId })).body.errors).toBeUndefined();
+      await waitForRun(runId, 'COMPLETED');
     });
 
     it('pauses the run on the question and lets the engine continue the agent, without running the step again', async () => {
