@@ -15,6 +15,11 @@ import { isWidgetGroupByField } from 'src/engine/metadata-modules/page-layout/to
 import { resolveWidgetViewFieldByNameOrThrow } from 'src/engine/metadata-modules/page-layout/tools/utils/resolve-widget-view-field-by-name-or-throw.util';
 import { type UpsertViewWidgetViewSettingsInput } from 'src/engine/metadata-modules/view/dtos/inputs/upsert-view-widget-view-settings.input';
 
+type WidgetViewSettingsSnapshot = Pick<
+  WidgetViewSnapshot,
+  'flatView' | 'flatObjectMetadata'
+>;
+
 type WidgetViewSettingsInput = Pick<
   UpdatePageLayoutWidgetViewInput,
   | 'layout'
@@ -31,7 +36,7 @@ const computeTargetGroupByFieldMetadataId = ({
   groupByCandidateNames,
 }: {
   input: WidgetViewSettingsInput;
-  snapshot: WidgetViewSnapshot;
+  snapshot: WidgetViewSettingsSnapshot;
   flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
   groupByCandidateNames: string[];
 }): string | null => {
@@ -68,7 +73,7 @@ const computeTargetCalendarFieldMetadataId = ({
   calendarCandidateFields,
 }: {
   input: WidgetViewSettingsInput;
-  snapshot: WidgetViewSnapshot;
+  snapshot: WidgetViewSettingsSnapshot;
   flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
   calendarCandidateFields: FlatFieldMetadata[];
 }): string => {
@@ -123,7 +128,7 @@ export const computeWidgetViewSettingsUpdate = ({
   flatFieldMetadataMaps,
 }: {
   input: WidgetViewSettingsInput;
-  snapshot: WidgetViewSnapshot;
+  snapshot: WidgetViewSettingsSnapshot;
   flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
 }): UpsertViewWidgetViewSettingsInput => {
   const { flatView, flatObjectMetadata } = snapshot;
