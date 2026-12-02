@@ -10,8 +10,8 @@ import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
 import { type RecordShowParentView } from '@/context-store/types/RecordShowParentView';
 import { getSplitViewCallerState } from '@/object-record/record-split-view/utils/getSplitViewCallerState';
 import { getSplitViewHistoryState } from '@/object-record/record-split-view/utils/getSplitViewHistoryState';
-import { parseSplitViewPaneLocationsFromPath } from '@/app/routing/split-view/utils/parseSplitViewPaneLocationsFromPath';
 import { getSplitViewSecondPaneCloseNavigation } from '@/object-record/record-split-view/utils/getSplitViewSecondPaneCloseNavigation';
+import { getSplitViewRouteFromLocation } from '@/object-record/record-split-view/utils/getSplitViewRouteFromLocation';
 import { getSplitViewNavigation } from '@/object-record/record-split-view/utils/getSplitViewNavigation';
 
 it('restores both parent lists and their filters across Back, Forward and Close', async () => {
@@ -69,19 +69,10 @@ it('restores both parent lists and their filters across Back, Forward and Close'
     ],
   });
   const readRoute = () => {
-    const { location } = router.state;
-    const paneLocations = parseSplitViewPaneLocationsFromPath(location);
-    assertIsDefinedOrThrow(paneLocations);
-    return {
-      paneLocations: {
-        ...paneLocations,
-        firstPaneLocation: {
-          ...paneLocations.firstPaneLocation,
-          state: getSplitViewCallerState(location.state),
-        },
-      },
-      splitViewHistoryState: getSplitViewHistoryState(location.state),
-    };
+    const route = getSplitViewRouteFromLocation(router.state.location);
+    assertIsDefinedOrThrow(route);
+
+    return route;
   };
 
   const callerState = { source: 'company-link', splitView: false };
