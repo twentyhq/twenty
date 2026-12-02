@@ -32,10 +32,15 @@ export const canPageLayoutWidgetHaveEmbeddedView = ({
     return true;
   }
 
+  const fieldWidgetDisplayModeOptions = getFieldWidgetDisplayModeOptions({
+    fieldMetadataId: flatWidget.configuration.fieldMetadataId,
+    flatFieldMetadataMaps: flatEntityMaps.flatFieldMetadataMaps,
+  });
+
   return (
-    getFieldWidgetDisplayModeOptions({
-      fieldMetadataId: flatWidget.configuration.fieldMetadataId,
-      flatFieldMetadataMaps: flatEntityMaps.flatFieldMetadataMaps,
-    })?.availableDisplayModes.includes(FieldDisplayMode.TABLE) ?? false
+    !isDefined(fieldWidgetDisplayModeOptions) ||
+    fieldWidgetDisplayModeOptions.availableDisplayModes.includes(
+      FieldDisplayMode.TABLE,
+    )
   );
 };

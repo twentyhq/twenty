@@ -49,6 +49,7 @@ const computeTargetGroupByFieldMetadataId = ({
     fieldName: mainGroupByFieldName,
     flatObjectMetadata: snapshot.flatObjectMetadata,
     flatFieldMetadataMaps,
+    candidateFieldNames: groupByCandidateNames,
   });
 
   if (!isWidgetGroupByField(groupByField)) {
@@ -80,6 +81,7 @@ const computeTargetCalendarFieldMetadataId = ({
       fieldName: input.calendarFieldName,
       flatObjectMetadata: snapshot.flatObjectMetadata,
       flatFieldMetadataMaps,
+      candidateFieldNames: calendarCandidateNames,
     });
 
     if (!isWidgetCalendarField(calendarField)) {

@@ -101,7 +101,7 @@ export const updatePageLayoutWidgetViewInputSchema = z
       ])
       .optional()
       .describe(
-        'Edit Layout "Calendar view", CALENDAR only; defaults to MONTH',
+        'Edit Layout "Calendar view", CALENDAR only; omitted keeps the current layout (MONTH if the view has none)',
       ),
     filters: z
       .array(widgetViewFilterInputSchema)

@@ -45,6 +45,8 @@ export const buildMcpGenericModeInstructions = (): string =>
     ``,
     ...MCP_SHARED_INSTRUCTION_LINES.dashboards,
     ``,
+    ...MCP_SHARED_INSTRUCTION_LINES.pageLayoutWidgets,
+    ``,
     `Route by intent:`,
     `  Named entity ("Acme company")   → find_records to resolve its id first, then operate on the id`,
     `  Retrieve records                → find_records (default limit: 10, always report total count)`,
