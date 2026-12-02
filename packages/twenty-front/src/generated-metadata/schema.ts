@@ -1521,6 +1521,12 @@ export type ChannelSyncSuccess = {
   success: Scalars['Boolean']['output'];
 };
 
+export type ChannelVisibilityBypassingRoles = {
+  __typename?: 'ChannelVisibilityBypassingRoles';
+  isAdminRoleIncluded: Scalars['Boolean']['output'];
+  otherRoleCount: Scalars['Int']['output'];
+};
+
 /** Format used to display the chart value */
 export enum ChartNumberFormat {
   FULL = 'FULL',
@@ -2755,7 +2761,8 @@ export enum FeatureFlagKey {
   IS_RECORD_GROUP_TABS_ENABLED = 'IS_RECORD_GROUP_TABS_ENABLED',
   IS_RECORD_LEVEL_SHARING_ENABLED = 'IS_RECORD_LEVEL_SHARING_ENABLED',
   IS_REST_METADATA_API_NEW_FORMAT_DIRECT = 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT',
-  IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED = 'IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED'
+  IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED = 'IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED',
+  IS_WORKSPACE_APPEARANCE_ENABLED = 'IS_WORKSPACE_APPEARANCE_ENABLED'
 }
 
 export type Field = {
@@ -6492,6 +6499,7 @@ export type Query = {
   recordPermissions: Array<RecordPermissionsResult>;
   recordSharing: RecordSharingDto;
   relatedRecordPaths: Array<RelatedRecordPath>;
+  rolesBypassingChannelVisibility: RolesBypassingChannelVisibility;
   skill?: Maybe<Skill>;
   skills: Array<Skill>;
   timelineActivityTypes: Array<TimelineActivityType>;
@@ -7276,6 +7284,12 @@ export type RolePermissionFlag = {
   flag: Scalars['String']['output'];
   id: Scalars['UUID']['output'];
   roleId: Scalars['UUID']['output'];
+};
+
+export type RolesBypassingChannelVisibility = {
+  __typename?: 'RolesBypassingChannelVisibility';
+  calendarEvents: ChannelVisibilityBypassingRoles;
+  messages: ChannelVisibilityBypassingRoles;
 };
 
 export type RotateClientSecret = {

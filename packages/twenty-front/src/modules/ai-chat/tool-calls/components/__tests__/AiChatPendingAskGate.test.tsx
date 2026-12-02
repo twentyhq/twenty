@@ -5,10 +5,12 @@ import userEvent from '@testing-library/user-event';
 import { getDefaultStore } from 'jotai';
 import {
   type AskQuestionItem,
+  type ExtendedUIMessage,
   type ProposedToolCall,
   type RequestFormField,
 } from 'twenty-shared/ai';
 
+import { aiChatThreadDisplayedMessagesFamilyState } from '@/ai-chat/states/display/aiChatThreadDisplayedMessagesFamilyState';
 import { AiChatPendingAskGate } from '@/ai-chat/tool-calls/components/AiChatPendingAskGate';
 import { aiChatRecordApprovalAnsweringToolCallIdsFamilyState } from '@/ai-chat/tool-calls/states/aiChatRecordApprovalAnsweringToolCallIdsFamilyState';
 import { type AiChatPendingQuestion } from '@/ai-chat/tool-calls/types/AiChatPendingQuestion';
@@ -96,6 +98,29 @@ const RECORD_APPROVAL = {
   isPostedByWorkflow: false,
 };
 
+const buildQueuedApprovalPart = (toolCallId: string) => ({
+  type: 'tool-propose_tool_call' as const,
+  toolCallId,
+  state: 'output-available' as const,
+  input: {
+    toolName: EMAIL_APPROVAL.proposal.toolName,
+    arguments: EMAIL_APPROVAL.proposal.arguments,
+    summary: EMAIL_APPROVAL.proposal.summary,
+  },
+  output: {
+    success: true,
+    result: { status: 'queued', proposal: EMAIL_APPROVAL.proposal },
+  },
+});
+
+const setDisplayedMessages = (messages: ExtendedUIMessage[]) =>
+  getDefaultStore().set(
+    aiChatThreadDisplayedMessagesFamilyState.atomFamily({
+      threadId: 'thread-1',
+    }),
+    messages,
+  );
+
 const renderGate = () =>
   render(
     <I18nProvider i18n={i18n}>
@@ -106,6 +131,10 @@ const renderGate = () =>
   );
 
 describe('AiChatPendingAskGate', () => {
+  beforeEach(() => {
+    setDisplayedMessages([]);
+  });
+
   afterEach(() => {
     displayedThreadId = 'thread-1';
   });
@@ -214,6 +243,40 @@ describe('AiChatPendingAskGate', () => {
       screen.queryByRole('group', { name: 'Tool call approval' }),
     ).toBeNull();
     expect(screen.queryByRole('textbox', { name: 'Message' })).toBeNull();
+  });
+
+  it('says nothing runs until every request of a batch is answered', () => {
+    useAiChatPendingToolCalls.mockReturnValue([
+      EMAIL_APPROVAL,
+      { toolCallId: 'call-3', kind: 'question', question: QUESTION },
+    ]);
+
+    renderGate();
+
+    expect(
+      screen.getByText('Nothing runs until every request is answered'),
+    ).toBeInTheDocument();
+  });
+
+  it('says approved requests wait on the last one left', () => {
+    useAiChatPendingToolCalls.mockReturnValue([EMAIL_APPROVAL]);
+    setDisplayedMessages([
+      {
+        id: 'assistant-1',
+        role: 'assistant',
+        parts: [
+          buildQueuedApprovalPart('call-0'),
+          buildQueuedApprovalPart('call-1'),
+        ],
+      },
+    ]);
+
+    renderGate();
+
+    expect(
+      screen.getByText('Approved requests run once this one is answered'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Request \d of/)).toBeNull();
   });
 
   it('shows the request that took the place of an answered one', async () => {

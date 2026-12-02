@@ -9,11 +9,10 @@ import {
   type ProposedToolCall,
   type ToolCallApprovalResponse,
 } from 'twenty-shared/ai';
-import { isDefined, isNonEmptyArray, isPlainObject } from 'twenty-shared/utils';
+import { isDefined, isPlainObject } from 'twenty-shared/utils';
 import { z } from 'zod';
 
 import { EmailToolInputZodSchema } from 'src/engine/core-modules/tool/tools/email-tool/email-tool.schema';
-import { type RecordReference } from 'src/engine/core-modules/tool/types/record-reference.type';
 import { definePausingTool } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/define-pausing-tool.util';
 import { readRecordFieldValues } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/read-record-field-values.util';
 
@@ -208,12 +207,10 @@ export const PROPOSE_TOOL_CALL_PAUSING_TOOL = definePausingTool<
       success,
       message,
       result,
-      recordReferences,
     }: {
       success: boolean;
       message: string;
       result: Omit<ProposeToolCallToolResult, 'feedback'>;
-      recordReferences?: RecordReference[];
     }) => ({
       toolResult: {
         success,
@@ -224,7 +221,6 @@ export const PROPOSE_TOOL_CALL_PAUSING_TOOL = definePausingTool<
           ...result,
           ...(hasFeedback ? { feedback } : {}),
         } satisfies ProposeToolCallToolResult,
-        ...(isNonEmptyArray(recordReferences) ? { recordReferences } : {}),
       },
       answerText,
     });
@@ -326,7 +322,6 @@ export const PROPOSE_TOOL_CALL_PAUSING_TOOL = definePausingTool<
                 proposal: approvedProposal,
                 output: toolOutput.result,
               },
-              recordReferences: toolOutput.recordReferences,
             }
           : {
               success: false,
@@ -385,4 +380,39 @@ export const PROPOSE_TOOL_CALL_PAUSING_TOOL = definePausingTool<
       proposal: readProposal(input, pendingToolOutput).proposal,
     } satisfies ProposeToolCallToolResult,
   }),
+  queue: {
+    toQueuedCompletion: ({ output, input, pendingToolOutput }) => {
+      const { proposal, isReadable } = readProposal(input, pendingToolOutput);
+
+      if (output.decision !== 'approve' || !isReadable) {
+        return undefined;
+      }
+
+      return {
+        toolResult: {
+          success: true,
+          message:
+            'The user approved the call. It runs once every call of this step is answered.',
+          result: {
+            status: 'queued',
+            proposal,
+          } satisfies ProposeToolCallToolResult,
+        },
+        answerText: buildApprovalAnswerText(
+          proposal,
+          output.toolName ?? proposal.toolName,
+          output.feedback?.trim(),
+        ),
+      };
+    },
+    toCancelledQueuedToolResult: ({ input, queuedToolOutput }) => ({
+      success: true,
+      message:
+        'The user approved this call, but it was cancelled before it ran, so it was not run. Do not run it unless the user asks for it again.',
+      result: {
+        status: 'skipped',
+        proposal: readProposal(input, queuedToolOutput).proposal,
+      } satisfies ProposeToolCallToolResult,
+    }),
+  },
 });
