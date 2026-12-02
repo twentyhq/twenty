@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from 'react';
 
+import { myConnectedAccountsState } from '@/accounts/states/myConnectedAccountsState';
 import { EmailComposerFields } from '@/activities/emails/components/EmailComposerFields';
 import { useEmailComposerState } from '@/activities/emails/hooks/useEmailComposerState';
 import { useAttachEmailFiles } from '@/activities/emails/hooks/useAttachEmailFiles';
@@ -7,11 +8,13 @@ import { type ReplyContextReady } from '@/activities/emails/hooks/useReplyContex
 import { type AppReplyTarget } from '@/activities/emails/types/AppReplyTarget';
 import { type EmailReplyMode } from '@/activities/emails/types/EmailReplyMode';
 import { type EmailDraftPrefill } from '@/activities/emails/types/EmailDraftPrefill';
+import { getReplySenderConnectedAccountId } from '@/activities/emails/utils/getReplySenderConnectedAccountId';
 import { type WidgetCommandMenuItem } from '@/command-menu-item/types/WidgetCommandMenuItem';
 import { EmailThreadComposerCommandMenuItemsEffect } from '@/page-layout/widgets/email-thread/components/EmailThreadComposerCommandMenuItemsEffect';
 import { SIDE_PANEL_FOCUS_ID } from '@/side-panel/constants/SidePanelFocusId';
 import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
 import { useHotkeysOnFocusedElement } from '@/ui/utilities/hotkey/hooks/useHotkeysOnFocusedElement';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import {
@@ -60,6 +63,7 @@ export const EmailThreadComposer = ({
 }: EmailThreadComposerProps) => {
   const { t } = useLingui();
   const { openRecordInSidePanel } = useOpenRecordInSidePanel();
+  const myConnectedAccounts = useAtomStateValue(myConnectedAccountsState);
 
   const handleReplySent = useCallback(
     (messageThreadId: string | null) => {
@@ -78,8 +82,15 @@ export const EmailThreadComposer = ({
   const replyAllRecipients =
     replyMode === 'replyAll' ? replyContext.replyAll : null;
 
+  const replySenderConnectedAccountId = isDefined(appReplyTarget)
+    ? replyContext.connectedAccountId
+    : getReplySenderConnectedAccountId({
+        threadConnectedAccountId: replyContext.connectedAccountId,
+        connectedAccounts: myConnectedAccounts ?? [],
+      });
+
   const composerState = useEmailComposerState({
-    connectedAccountId: replyContext.connectedAccountId,
+    connectedAccountId: replySenderConnectedAccountId,
     draftPrefill,
     defaultTo: replyAllRecipients?.to ?? replyContext.to,
     defaultCc: replyAllRecipients?.cc,
