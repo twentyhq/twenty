@@ -34,7 +34,9 @@ export const SettingsAccountsCalendarChannelDetails = ({
   calendarChannel,
 }: SettingsAccountsCalendarChannelDetailsProps) => {
   const { t } = useLingui();
-  const visibilityDescription = useChannelVisibilityDescription('calendar');
+  const visibilityDescription = useChannelVisibilityDescription({
+    channelKind: 'calendar',
+  });
   const [updateMetadataChannel] = useMutation(UPDATE_CALENDAR_CHANNEL);
 
   const updateChannel = (update: Record<string, unknown>) => {

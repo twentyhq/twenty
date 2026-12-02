@@ -5,14 +5,19 @@ import { useLingui } from '@lingui/react/macro';
 import { GET_ROLES_BYPASSING_CHANNEL_VISIBILITY } from '@/settings/accounts/graphql/queries/getRolesBypassingChannelVisibility';
 import { type RolesBypassingChannelVisibilityQuery } from '~/generated-metadata/graphql';
 
-export const useChannelVisibilityDescription = (
-  channelKind: 'message' | 'calendar',
-  { skip = false }: { skip?: boolean } = {},
-): string => {
+type UseChannelVisibilityDescriptionParams = {
+  channelKind: 'message' | 'calendar';
+  shouldSkipQuery?: boolean;
+};
+
+export const useChannelVisibilityDescription = ({
+  channelKind,
+  shouldSkipQuery = false,
+}: UseChannelVisibilityDescriptionParams): string => {
   const { t } = useLingui();
   const { data } = useQuery<RolesBypassingChannelVisibilityQuery>(
     GET_ROLES_BYPASSING_CHANNEL_VISIBILITY,
-    { fetchPolicy: 'cache-and-network', skip },
+    { fetchPolicy: 'cache-and-network', skip: shouldSkipQuery },
   );
 
   const isMessageChannel = channelKind === 'message';

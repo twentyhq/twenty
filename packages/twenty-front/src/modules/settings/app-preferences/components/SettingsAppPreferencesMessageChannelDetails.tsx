@@ -55,8 +55,9 @@ export const SettingsAppPreferencesMessageChannelDetails = ({
 }: SettingsAppPreferencesMessageChannelDetailsProps) => {
   const { t } = useLingui();
   const isGroupMailbox = messageChannel.type === MessageChannelType.EMAIL_GROUP;
-  const visibilityDescription = useChannelVisibilityDescription('message', {
-    skip: isGroupMailbox,
+  const visibilityDescription = useChannelVisibilityDescription({
+    channelKind: 'message',
+    shouldSkipQuery: isGroupMailbox,
   });
   const [updateMessageChannel] = useMutation(UPDATE_MESSAGE_CHANNEL);
 
