@@ -12,7 +12,10 @@ export const getRecordIndexIdForWorkspaceSurface = ({
 }: {
   objectNamePlural: string;
   viewId?: string;
-  workspaceSurface: WorkspaceSurfaceContextValue;
+  workspaceSurface: Pick<
+    WorkspaceSurfaceContextValue,
+    'type' | 'instanceId' | 'ownsRouteLocation'
+  >;
   contextStoreInstanceId?: string;
 }) => {
   const targetMainContextStore =
