@@ -183,6 +183,29 @@ export const Default: Story = {
   },
 };
 
+export const CollapseGroupByDefault: Story = {
+  play: async ({ canvasElement }) => {
+    const groupMenu = await openGroupMenu({ canvasElement, groupIndex: 0 });
+
+    await userEvent.click(
+      within(groupMenu).getByRole('menuitem', {
+        name: 'Collapse by default',
+      }),
+    );
+
+    const reopenedGroupMenu = await openGroupMenu({
+      canvasElement,
+      groupIndex: 0,
+    });
+
+    expect(
+      within(reopenedGroupMenu).getByRole('menuitem', {
+        name: 'Expand by default',
+      }),
+    ).toBeVisible();
+  },
+};
+
 export const GroupMenu: Story = {
   play: async ({ canvasElement }) => {
     const groupMenu = await openGroupMenu({ canvasElement, groupIndex: 0 });
@@ -191,7 +214,7 @@ export const GroupMenu: Story = {
       within(groupMenu)
         .getAllByRole('menuitem')
         .map((menuItem) => menuItem.textContent),
-    ).toEqual(['Rename', 'Delete', 'Add a Group']);
+    ).toEqual(['Rename', 'Collapse by default', 'Add a Group', 'Delete']);
 
     await userEvent.click(
       within(groupMenu).getByRole('menuitem', { name: 'Delete' }),
