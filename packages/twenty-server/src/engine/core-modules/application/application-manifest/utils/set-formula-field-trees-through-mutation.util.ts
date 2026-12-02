@@ -19,17 +19,27 @@ export const setFormulaFieldTreesThroughMutation = ({
     'byUniversalIdentifier'
   >;
 }): void => {
+  const universalFlatFieldMetadatas = Object.values(
+    universalFlatFieldMetadataMapsToMutate.byUniversalIdentifier,
+  ).filter(isDefined);
+
   const formulaTranspilationResults = setFormulaFieldTreesOfBatch({
     existingUniversalFlatFieldMetadataMaps: existingFlatFieldMetadataMaps,
-    universalFlatFieldMetadatas: Object.values(
-      universalFlatFieldMetadataMapsToMutate.byUniversalIdentifier,
-    ).filter(isDefined),
+    universalFlatFieldMetadatas,
   });
 
-  throwOnFieldInputTranspilationsError(
-    formulaTranspilationResults,
-    'Validation errors occurred while syncing application manifest metadata',
-  );
+  throwOnFieldInputTranspilationsError(formulaTranspilationResults, {
+    errorLabel:
+      'Validation errors occurred while syncing application manifest metadata',
+    type: (resultIndex) =>
+      isDefined(
+        existingFlatFieldMetadataMaps.byUniversalIdentifier[
+          universalFlatFieldMetadatas[resultIndex].universalIdentifier
+        ],
+      )
+        ? 'update'
+        : 'create',
+  });
 
   for (const {
     result: universalFlatFieldMetadata,

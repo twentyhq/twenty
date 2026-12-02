@@ -379,11 +379,10 @@ export class FieldMetadataService {
         }),
       );
 
-    throwOnFieldInputTranspilationsError(
-      formulaTranspilationResults,
-      'Validation errors occurred while updating field',
-      'update',
-    );
+    throwOnFieldInputTranspilationsError(formulaTranspilationResults, {
+      errorLabel: 'Validation errors occurred while updating field',
+      type: 'update',
+    });
 
     const flatFieldMetadatasToUpdate = formulaTranspilationResults.map(
       ({ result }) => result,
@@ -530,10 +529,9 @@ export class FieldMetadataService {
       );
     }
 
-    throwOnFieldInputTranspilationsError(
-      allTranspiledTranspilationInputs,
-      'Multiple validation errors occurred while creating field',
-    );
+    throwOnFieldInputTranspilationsError(allTranspiledTranspilationInputs, {
+      errorLabel: 'Multiple validation errors occurred while creating field',
+    });
 
     const {
       flatFieldMetadatas: transpiledFlatFieldMetadatasToCreate,
@@ -553,10 +551,9 @@ export class FieldMetadataService {
       universalFlatFieldMetadatas: transpiledFlatFieldMetadatasToCreate,
     });
 
-    throwOnFieldInputTranspilationsError(
-      formulaTranspilationResults,
-      'Multiple validation errors occurred while creating field',
-    );
+    throwOnFieldInputTranspilationsError(formulaTranspilationResults, {
+      errorLabel: 'Multiple validation errors occurred while creating field',
+    });
 
     const flatFieldMetadatasToCreate = formulaTranspilationResults.map(
       ({ result }) => result,

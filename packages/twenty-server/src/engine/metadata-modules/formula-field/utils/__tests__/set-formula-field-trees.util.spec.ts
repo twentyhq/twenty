@@ -58,6 +58,30 @@ describe('setFormulaFieldTrees', () => {
     ]);
   });
 
+  it('should refuse an unchanged formula that does not compile, as the validator did before', () => {
+    const formula = { expression: 'missing * 2' };
+
+    expect(
+      toFormula(
+        setFormulaFieldTrees({
+          universalFlatFieldMetadata: getFlatFieldMetadataMock({
+            universalIdentifier: 'gadget-margin-uid',
+            name: 'margin',
+            label: 'Renamed margin',
+            type: FieldMetadataType.NUMBER,
+            objectMetadataId: 'gadget-object',
+            objectMetadataUniversalIdentifier: 'gadget-object-uid',
+            formula,
+          }),
+          universalFlatObjectMetadataMaps:
+            FORMULA_FLAT_OBJECT_METADATA_MAPS_MOCK,
+          universalFlatFieldMetadataMaps: FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK,
+          existingFormula: formula,
+        }),
+      ),
+    ).toEqual(['Invalid formula: Unknown field "missing"']);
+  });
+
   it('should keep stored trees when no text is written', () => {
     const formula = {
       tree: { type: 'FIELD', fieldUniversalIdentifier: 'gadget-price-uid' },
@@ -153,7 +177,7 @@ describe('setFormulaFieldTrees', () => {
     ).toEqual({ tree, evaluation: 'STORED' });
   });
 
-  it('should compile with the evaluation that was written', () => {
+  it('should compile a stored formula, and refuse a query-time aggregate', () => {
     expect(
       setGadgetFormulaTrees({ expression: 'price', evaluation: 'STORED' }),
     ).toMatchObject({ evaluation: 'STORED' });

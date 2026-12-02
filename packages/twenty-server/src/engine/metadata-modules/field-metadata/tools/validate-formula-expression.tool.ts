@@ -164,33 +164,36 @@ export class ValidateFormulaExpressionTool extends BaseTool<
       existingFormula: existingFlatFieldMetadata?.formula,
     });
 
-    const errors =
-      formulaTranspilationResult.status === 'fail'
-        ? formulaTranspilationResult.errors
-        : validateFlatFieldMetadataFormula({
-            flatFieldMetadataToValidate: {
-              ...formulaTranspilationResult.result,
-              isUnique: false,
-              isSearchable: false,
-            },
-            existingFormula: existingFlatFieldMetadata?.formula,
-            universalFlatObjectMetadataMaps: flatObjectMetadataMaps,
-            universalFlatFieldMetadataMaps: flatFieldMetadataMaps,
-            isFormulaFieldEnabled:
-              featureFlagsMap[FeatureFlagKey.IS_FORMULA_FIELD_ENABLED] ?? false,
-          });
-
-    if (errors.length > 0) {
-      throw new FieldMetadataException(
+    const buildInvalidFormulaException = (errors: { message: string }[]) =>
+      new FieldMetadataException(
         errors.map((error) => error.message).join('. '),
         FieldMetadataExceptionCode.INVALID_FIELD_INPUT,
       );
+
+    if (formulaTranspilationResult.status === 'fail') {
+      throw buildInvalidFormulaException(formulaTranspilationResult.errors);
     }
 
-    const candidateEvaluation =
-      formulaTranspilationResult.status === 'success'
-        ? getFieldMetadataFormulaEvaluation(formulaTranspilationResult.result)
-        : undefined;
+    const validationErrors = validateFlatFieldMetadataFormula({
+      flatFieldMetadataToValidate: {
+        ...formulaTranspilationResult.result,
+        isUnique: false,
+        isSearchable: false,
+      },
+      existingFormula: existingFlatFieldMetadata?.formula,
+      universalFlatObjectMetadataMaps: flatObjectMetadataMaps,
+      universalFlatFieldMetadataMaps: flatFieldMetadataMaps,
+      isFormulaFieldEnabled:
+        featureFlagsMap[FeatureFlagKey.IS_FORMULA_FIELD_ENABLED] ?? false,
+    });
+
+    if (validationErrors.length > 0) {
+      throw buildInvalidFormulaException(validationErrors);
+    }
+
+    const candidateEvaluation = getFieldMetadataFormulaEvaluation(
+      formulaTranspilationResult.result,
+    );
 
     return {
       success: true,

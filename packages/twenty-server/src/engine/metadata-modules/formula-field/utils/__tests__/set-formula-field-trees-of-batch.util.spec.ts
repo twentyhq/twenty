@@ -38,27 +38,24 @@ const doubledCountTranspilationResult = setFormulaFieldTrees({
   universalFlatObjectMetadataMaps: FORMULA_FLAT_OBJECT_METADATA_MAPS_MOCK,
   universalFlatFieldMetadataMaps: FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK,
 });
-const DOUBLED_COUNT_TREE =
-  doubledCountTranspilationResult.status === 'success'
-    ? doubledCountTranspilationResult.result.formula?.tree
-    : undefined;
+
+if (doubledCountTranspilationResult.status === 'fail') {
+  throw new Error('doubledCount mock does not compile on its own');
+}
+
+const DOUBLED_COUNT_TREE = doubledCountTranspilationResult.result.formula?.tree;
 
 const setBatchFormulaTrees = (
   gadgetCountFormula: Pick<FieldMetadataFormula, 'expression' | 'evaluation'>,
-) => {
-  const [doubledCount] = setFormulaFieldTreesOfBatch({
+) =>
+  setFormulaFieldTreesOfBatch({
     existingUniversalFlatFieldMetadataMaps:
       FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK,
     universalFlatFieldMetadatas: [
       doubledCountWrittenAsText,
       { ...storedGadgetCount, formula: gadgetCountFormula },
     ],
-  });
-
-  return doubledCount.status === 'success'
-    ? doubledCount.result.formula
-    : doubledCount.errors.map(({ message }) => message);
-};
+  })[0];
 
 describe('setFormulaFieldTreesOfBatch', () => {
   it('should compile a formula reading a formula of the batch listed after it', () => {
@@ -67,12 +64,18 @@ describe('setFormulaFieldTreesOfBatch', () => {
         expression: 'count(gadgets)',
         evaluation: 'STORED',
       }),
-    ).toEqual({ tree: DOUBLED_COUNT_TREE, evaluation: 'STORED' });
+    ).toMatchObject({
+      status: 'success',
+      result: { formula: { tree: DOUBLED_COUNT_TREE, evaluation: 'STORED' } },
+    });
   });
 
   it('should refuse a formula reading a formula of the batch computed on read', () => {
-    expect(setBatchFormulaTrees({ expression: 'count(gadgets)' })).toEqual([
-      'Invalid formula: Unknown field "gadgetCount"',
-    ]);
+    expect(
+      setBatchFormulaTrees({ expression: 'count(gadgets)' }),
+    ).toMatchObject({
+      status: 'fail',
+      errors: [{ message: 'Invalid formula: Unknown field "gadgetCount"' }],
+    });
   });
 });
