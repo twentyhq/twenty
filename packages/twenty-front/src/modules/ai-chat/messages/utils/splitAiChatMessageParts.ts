@@ -17,6 +17,7 @@ export const splitAiChatMessageParts = (
 
   for (const part of parts) {
     if (part.type === 'step-start') {
+      endsWithThinkingStep = true;
       continue;
     }
 

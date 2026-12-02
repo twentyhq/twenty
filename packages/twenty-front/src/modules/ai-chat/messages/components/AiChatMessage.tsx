@@ -361,6 +361,11 @@ export const AiChatMessage = ({
     const next = splitMessageParts(continuation.parts);
     parts.latestThinkingSteps = next.thinkingSteps;
     parts.thinkingSteps.push(...next.thinkingSteps);
+    parts.hasSucceededCompleteWorkspaceSetupToolPart =
+      parts.hasSucceededCompleteWorkspaceSetupToolPart ||
+      next.hasSucceededCompleteWorkspaceSetupToolPart;
+    parts.hasHiddenReasoning =
+      parts.hasHiddenReasoning || next.hasHiddenReasoning;
     parts.endsWithThinkingStep =
       next.endsWithThinkingStep ||
       (next.bodyParts.length === 0 &&

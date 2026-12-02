@@ -73,6 +73,7 @@ const AI_CHAT_INSTANCE = {
 
 type ThinkingStepsDisplayTestProps = {
   parts: ThinkingStepPart[];
+  hasToolStep?: boolean;
   isLastMessageStreaming: boolean;
   isTrailingWhileStreaming?: boolean;
   workDurationMs?: number | null;
@@ -83,6 +84,7 @@ const buildThinkingStepsDisplay = ({
   store,
   isLastMessageStreaming,
   parts,
+  hasToolStep,
   isTrailingWhileStreaming = false,
   workDurationMs,
   renderAuthorHeader,
@@ -95,6 +97,7 @@ const buildThinkingStepsDisplay = ({
         <ThinkingStepsDisplay
           messageId="thinking-steps-test-message"
           parts={parts}
+          hasToolStep={hasToolStep}
           isLastMessageStreaming={isLastMessageStreaming}
           isTrailingWhileStreaming={isTrailingWhileStreaming}
           workDurationMs={workDurationMs}
@@ -277,6 +280,19 @@ describe('ThinkingStepsDisplay', () => {
       screen.getByRole('button', { name: 'Worked for 1m 23s' }),
     ).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByText(/steps/i)).toBeNull();
+  });
+
+  it('should say worked when a tool ran outside the listed steps', () => {
+    renderThinkingStepsDisplay({
+      isLastMessageStreaming: false,
+      workDurationMs: 4_000,
+      parts: [createReasoningPart()],
+      hasToolStep: true,
+    });
+
+    expect(
+      screen.getByRole('button', { name: 'Worked for 4s' }),
+    ).toBeInTheDocument();
   });
 
   it('should say thought rather than worked when no tool ran', () => {

@@ -96,11 +96,16 @@ export const AiChatQuestionStatusRenderer = ({
       ? headers.join(', ')
       : getChatReferencePlainText(entries[0]?.question.question ?? '');
 
-  const labelPrefix = !isNonEmptyString(summary)
-    ? t`Question answered`
-    : entries.length > 1
-      ? t`Questions answered:`
-      : t`Question answered:`;
+  const hasSeveralQuestions = entries.length > 1;
+  const labelWithSummary = hasSeveralQuestions
+    ? t`Questions answered:`
+    : t`Question answered:`;
+  const labelWithoutSummary = hasSeveralQuestions
+    ? t`Questions answered`
+    : t`Question answered`;
+  const labelPrefix = isNonEmptyString(summary)
+    ? labelWithSummary
+    : labelWithoutSummary;
 
   return (
     <StyledAnsweredQuestion>

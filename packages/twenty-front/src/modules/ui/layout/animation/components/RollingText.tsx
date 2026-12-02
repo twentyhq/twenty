@@ -51,7 +51,7 @@ export const RollingText = ({
           animate={{ opacity: 1, y: '0%' }}
           exit={{ opacity: 0, y: `${-offsetPercent}%` }}
           transition={{
-            duration: theme.animation.duration.normal,
+            duration: shouldReduceMotion ? 0 : theme.animation.duration.normal,
             ease: EASE_OUT,
           }}
         >

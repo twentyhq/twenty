@@ -1,5 +1,6 @@
 import { type AiChatMessageDisplayParts } from '@/ai-chat/messages/hooks/useSplitAiChatMessageParts';
 import { styled } from '@linaria/react';
+import { isPausingToolPart } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 import { isToolUIPart } from 'ai';
 import { themeCssVariables } from 'twenty-ui/theme';
@@ -85,6 +86,12 @@ export const AiChatMessagePartsRenderer = ({
             messageId={messageId}
             parts={thinkingSteps}
             latestThinkingSteps={parts.latestThinkingSteps}
+            hasToolStep={
+              thinkingSteps.some(isToolUIPart) ||
+              bodyParts.some(
+                (part) => isToolUIPart(part) && !isPausingToolPart(part),
+              )
+            }
             isLastMessageStreaming={isActivityStreaming}
             isTrailingWhileStreaming={
               isActivityStreaming &&

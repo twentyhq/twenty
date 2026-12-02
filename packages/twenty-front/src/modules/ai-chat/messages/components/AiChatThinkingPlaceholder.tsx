@@ -16,6 +16,7 @@ const THINKING_LABEL_KEY = 'thinking';
 
 const StyledPlainRow = styled.div`
   align-items: center;
+  color: ${themeCssVariables.font.color.tertiary};
   display: flex;
   min-height: 24px;
 `;

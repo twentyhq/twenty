@@ -73,6 +73,7 @@ export const ThinkingStepsDisplay = ({
   messageId,
   parts,
   latestThinkingSteps = parts,
+  hasToolStep = parts.some((part) => part.type !== 'reasoning'),
   isLastMessageStreaming,
   isTrailingWhileStreaming = false,
   workDurationMs,
@@ -81,6 +82,7 @@ export const ThinkingStepsDisplay = ({
   messageId: string;
   parts: ThinkingStepPart[];
   latestThinkingSteps?: ThinkingStepPart[];
+  hasToolStep?: boolean;
   isLastMessageStreaming: boolean;
   isTrailingWhileStreaming?: boolean;
   workDurationMs?: number | null;
@@ -99,7 +101,6 @@ export const ThinkingStepsDisplay = ({
       isTrailingWhileStreaming,
     });
 
-  const hasToolStep = parts.some((part) => part.type !== 'reasoning');
   const getDurationLabel = (durationMs: number) => {
     const duration = formatRoundedDuration(durationMs);
 

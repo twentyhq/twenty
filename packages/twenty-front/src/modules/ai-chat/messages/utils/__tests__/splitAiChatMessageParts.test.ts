@@ -66,4 +66,22 @@ describe('splitAiChatMessageParts', () => {
       endsWithThinkingStep: true,
     });
   });
+
+  it('treats a step that started after reply text as trailing activity', () => {
+    const parts = [
+      { type: 'text', text: 'first answer' } as ExtendedUIMessagePart,
+      { type: 'step-start' } as ExtendedUIMessagePart,
+    ];
+
+    expect(splitAiChatMessageParts(parts).endsWithThinkingStep).toBe(true);
+  });
+
+  it('ends on body content once text follows the new step', () => {
+    const parts = [
+      { type: 'step-start' } as ExtendedUIMessagePart,
+      { type: 'text', text: 'final answer' } as ExtendedUIMessagePart,
+    ];
+
+    expect(splitAiChatMessageParts(parts).endsWithThinkingStep).toBe(false);
+  });
 });
