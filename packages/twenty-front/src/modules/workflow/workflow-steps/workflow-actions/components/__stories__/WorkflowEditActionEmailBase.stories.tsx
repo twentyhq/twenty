@@ -14,6 +14,7 @@ import { WorkflowStepActionDrawerDecorator } from '~/testing/decorators/Workflow
 import { WorkflowStepDecorator } from '~/testing/decorators/WorkflowStepDecorator';
 import { WorkspaceDecorator } from '~/testing/decorators/WorkspaceDecorator';
 import { graphqlMocks } from '~/testing/graphqlMocks';
+import { mockedApolloClient } from '~/testing/mockedApolloClient';
 import { mockedUserData } from '~/testing/mock-data/users';
 import { getWorkflowNodeIdMock } from '~/testing/mock-data/workflow';
 import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorator';
@@ -234,6 +235,9 @@ const buildMswHandlers = (myConnectedAccounts: object[]) => [
 const meta: Meta<typeof WorkflowEditActionEmailBase> = {
   title: 'Modules/Workflow/Actions/Email/EditAction',
   component: WorkflowEditActionEmailBase,
+  beforeEach: async () => {
+    await mockedApolloClient.clearStore();
+  },
   parameters: {
     msw: {
       handlers: buildMswHandlers(mockedConnectedAccounts),
