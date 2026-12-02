@@ -35,15 +35,22 @@ type WidgetViewFilterGroupInput = NonNullable<
 const isFilterValueValid = ({
   operand,
   value,
-}: Pick<WidgetViewFilterInput, 'operand' | 'value'>) =>
-  isPlainObject(value)
-    ? !isRecordFilterOperandExpectingValue(operand) || !isEmptyObject(value)
-    : isRecordFilterValueValid({
-        operand,
-        value: isDefined(value)
-          ? convertViewFilterValueToString(value)
-          : undefined,
-      });
+}: Pick<WidgetViewFilterInput, 'operand' | 'value'>): boolean => {
+  if (isPlainObject(value)) {
+    return (
+      !isRecordFilterOperandExpectingValue(operand) || !isEmptyObject(value)
+    );
+  }
+
+  if (!isDefined(value)) {
+    return isRecordFilterValueValid({ operand, value: undefined });
+  }
+
+  return isRecordFilterValueValid({
+    operand,
+    value: convertViewFilterValueToString(value),
+  });
+};
 
 const validateFilterGroupsOrThrow = (
   filterGroups: WidgetViewFilterGroupInput[],
