@@ -1,7 +1,7 @@
 import { SidePanelPages } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-import { matchRecordPages } from '@/object-record/utils/matchRecordPages';
+import { parseSplitViewPagesFromWorkspacePathname } from '@/app/routing/split-view/utils/parseSplitViewPagesFromWorkspacePathname';
 import { type SidePanelNavigationStackItem } from '@/side-panel/states/sidePanelNavigationStackState';
 
 export const getSidePanelHistoryChangeForNavigation = ({
@@ -13,8 +13,9 @@ export const getSidePanelHistoryChangeForNavigation = ({
   previousPathname: string;
   pathname: string;
 }) => {
-  const previousPages = matchRecordPages(previousPathname);
-  const pages = matchRecordPages(pathname);
+  const previousPages =
+    parseSplitViewPagesFromWorkspacePathname(previousPathname);
+  const pages = parseSplitViewPagesFromWorkspacePathname(pathname);
   const currentPage = stack.at(-1);
   const isEditorTargetOpen = (item: SidePanelNavigationStackItem) => {
     if (item.page === SidePanelPages.CommandMenuEdit) {

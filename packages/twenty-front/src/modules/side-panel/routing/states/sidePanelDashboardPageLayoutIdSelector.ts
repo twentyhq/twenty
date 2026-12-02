@@ -3,7 +3,7 @@ import {
   StandardObjectNameSingular,
 } from 'twenty-shared/types';
 
-import { matchRecordPagePath } from '@/object-record/utils/matchRecordPagePath';
+import { parseSplitViewPageFromPanePathname } from '@/app/routing/split-view/utils/parseSplitViewPageFromPanePathname';
 import { dashboardPageLayoutIdFamilySelector } from '@/page-layout/states/selectors/dashboardPageLayoutIdFamilySelector';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
 import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
@@ -31,7 +31,9 @@ export const sidePanelDashboardPageLayoutIdSelector = createAtomSelector<
       return null;
     }
 
-    const record = matchRecordPagePath(page.routedLocation.pathname);
+    const record = parseSplitViewPageFromPanePathname(
+      page.routedLocation.pathname,
+    );
 
     if (
       record?.type !== 'record' ||

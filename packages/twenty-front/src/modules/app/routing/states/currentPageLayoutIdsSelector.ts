@@ -2,8 +2,8 @@ import { matchPath } from 'react-router-dom';
 import { AppPath, StandardObjectNameSingular } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-import { type RecordPage } from '@/object-record/types/RecordPage';
-import { matchRecordPages } from '@/object-record/utils/matchRecordPages';
+import { type SplitViewPanePage } from '@/app/routing/split-view/types/SplitViewPanePage';
+import { parseSplitViewPagesFromWorkspacePathname } from '@/app/routing/split-view/utils/parseSplitViewPagesFromWorkspacePathname';
 import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objectMetadataItemFamilySelector';
 import { dashboardPageLayoutIdFamilySelector } from '@/page-layout/states/selectors/dashboardPageLayoutIdFamilySelector';
 import { type SplitViewPane } from '@/object-record/record-split-view/types/SplitViewPane';
@@ -19,7 +19,7 @@ export const currentPageLayoutIdsSelector = createAtomSelector<
   key: 'currentPageLayoutIdsSelector',
   get: ({ get }) => {
     const pathname = get(currentWorkspacePathnameState);
-    const pages = matchRecordPages(pathname);
+    const pages = parseSplitViewPagesFromWorkspacePathname(pathname);
 
     if (!isDefined(pages)) {
       return {
@@ -30,7 +30,7 @@ export const currentPageLayoutIdsSelector = createAtomSelector<
       };
     }
 
-    const getLayoutId = (page: RecordPage | null) => {
+    const getLayoutId = (page: SplitViewPanePage | null) => {
       if (page?.type !== 'record') {
         return null;
       }

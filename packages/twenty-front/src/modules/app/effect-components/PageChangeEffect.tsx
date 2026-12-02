@@ -36,13 +36,14 @@ import { matchPath, useLocation, useNavigate } from 'react-router-dom';
 import { AppBasePath, AppPath } from 'twenty-shared/types';
 import { isDefined, isSafeInternalPath } from 'twenty-shared/utils';
 import { usePageChangeEffectNavigateLocation } from '@/app/hooks/usePageChangeEffectNavigateLocation';
-import { type RecordPage } from '@/object-record/types/RecordPage';
-import { matchRecordPages } from '@/object-record/utils/matchRecordPages';
+import { type SplitViewPanePage } from '@/app/routing/split-view/types/SplitViewPanePage';
+import { parseSplitViewPagesFromWorkspacePathname } from '@/app/routing/split-view/utils/parseSplitViewPagesFromWorkspacePathname';
 import { isMatchingLocation } from '~/utils/isMatchingLocation';
 
 // TODO: break down into smaller functions and / or hooks
-const getRecordIndexObjectNamePlural = (page: RecordPage | null | undefined) =>
-  page?.type === 'list' ? page.objectNamePlural : undefined;
+const getRecordIndexObjectNamePlural = (
+  page: SplitViewPanePage | null | undefined,
+) => (page?.type === 'list' ? page.objectNamePlural : undefined);
 
 export const PageChangeEffect = () => {
   const store = useStore();
@@ -69,7 +70,8 @@ export const PageChangeEffect = () => {
   const pageChangeEffectNavigateLocation =
     usePageChangeEffectNavigateLocation();
 
-  const previousRecordPage = matchRecordPages(previousLocation)?.first;
+  const previousRecordPage =
+    parseSplitViewPagesFromWorkspacePathname(previousLocation)?.first;
   const previousIndexObjectNamePlural =
     getRecordIndexObjectNamePlural(previousRecordPage);
 
@@ -199,7 +201,9 @@ export const PageChangeEffect = () => {
       return;
     }
 
-    const recordPages = matchRecordPages(location.pathname);
+    const recordPages = parseSplitViewPagesFromWorkspacePathname(
+      location.pathname,
+    );
     const recordPage = recordPages?.first;
     const recordIndexObjectNamePlural =
       getRecordIndexObjectNamePlural(recordPage);
