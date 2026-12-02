@@ -1,11 +1,12 @@
-import { aiChatThreadObjectMetadataItemSelector } from '@/ai-chat/threads/states/selectors/aiChatThreadObjectMetadataItemSelector';
 import { useUpdateOneObjectMetadataItem } from '@/object-metadata/hooks/useUpdateOneObjectMetadataItem';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { SettingsRadioSettingsCard } from '@/settings/components/SettingsRadioSettingsCard';
 import { OpenRecordInCardMedia } from '@/settings/experience/components/OpenRecordInCardMedia';
-import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { msg } from '@lingui/core/macro';
-import { ObjectOpenRecordIn } from 'twenty-shared/types';
+import {
+  ObjectOpenRecordIn,
+  StandardObjectNameSingular,
+} from 'twenty-shared/types';
 
 type ObjectOpenRecordInPickerProps = {
   objectMetadataItem: EnrichedObjectMetadataItem;
@@ -43,12 +44,10 @@ export const ObjectOpenRecordInPicker = ({
   objectMetadataItem,
 }: ObjectOpenRecordInPickerProps) => {
   const { updateOneObjectMetadataItem } = useUpdateOneObjectMetadataItem();
-  const aiChatThreadObjectMetadataItem = useAtomStateValue(
-    aiChatThreadObjectMetadataItemSelector,
-  );
 
   const isSplitViewOffered =
-    objectMetadataItem.id === aiChatThreadObjectMetadataItem?.id ||
+    objectMetadataItem.nameSingular ===
+      StandardObjectNameSingular.AgentChatThread ||
     objectMetadataItem.openRecordIn === ObjectOpenRecordIn.SPLIT_VIEW;
 
   const handleChange = (openRecordIn: ObjectOpenRecordIn) => {

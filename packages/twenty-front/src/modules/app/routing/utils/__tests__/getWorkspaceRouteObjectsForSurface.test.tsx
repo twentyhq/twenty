@@ -42,6 +42,21 @@ describe('getWorkspaceRouteObjectsForSurface', () => {
     ).toBe(false);
   });
 
+  it('provides one context store for a main route rendered at its own location', () => {
+    const [rootRoute] = getWorkspaceRouteObjectsForSurface({
+      routeObjects: [{ children: routeObjects }],
+      surface: 'main',
+      hasLocationOverride: true,
+    });
+
+    expect(containsRouteContextStoreProvider(rootRoute.element)).toBe(true);
+    expect(
+      rootRoute.children?.every(
+        (child) => !containsRouteContextStoreProvider(child.element),
+      ),
+    ).toBe(true);
+  });
+
   it('wraps side-panel route elements with a route context store provider', () => {
     const sidePanelRouteObjects = getWorkspaceRouteObjectsForSurface({
       routeObjects,

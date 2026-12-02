@@ -1868,12 +1868,12 @@ msgstr "启动工作流的人员会打开一个表单并当场填写。使用此
 #. js-lingui-id: iTJnvF
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
 msgid "A formula computed on save cannot read \"{fieldName}\", which is computed in the background. Compute it in the background too."
-msgstr ""
+msgstr "保存时计算的公式无法读取在后台计算的“{fieldName}”。也请在后台计算它。"
 
 #. js-lingui-id: c2pEm+
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
 msgid "A formula computed on save reads only its own record, and \"{fieldName}\" is a relation. Compute it in the background instead."
-msgstr ""
+msgstr "保存时计算的公式只能读取其自身记录，而“{fieldName}”是一个关联。请改为在后台计算它。"
 
 #. js-lingui-id: y5w+uj
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
@@ -3305,7 +3305,7 @@ msgstr ""
 #. js-lingui-id: D6oEIs
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Aggregates related records, so it is always updated in the background"
-msgstr ""
+msgstr "聚合关联记录，因此始终在后台更新"
 
 #. js-lingui-id: jsQZMk
 #: src/modules/navigation/hooks/useNavigationDrawerTabs.ts
@@ -3974,7 +3974,7 @@ msgstr "替代文本"
 #. js-lingui-id: W5Krfk
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Always up to date, but automations, webhooks and other formulas cannot read it"
-msgstr ""
+msgstr "始终保持最新，但自动化、Webhook 和其他公式无法读取它"
 
 #. js-lingui-id: Lz58MZ
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
@@ -4016,7 +4016,7 @@ msgstr "金额 (微单位)"
 #. js-lingui-id: cWvO4Z
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "An aggregate is too costly to compute on every read"
-msgstr ""
+msgstr "每次读取时计算聚合的成本过高"
 
 #. js-lingui-id: Vw8l6h
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/HttpRequestExecutionResult.tsx
@@ -4085,11 +4085,6 @@ msgstr "发生错误。"
 #: src/modules/object-core/agents/hooks/useGetCoreAgentTriggerDescription.ts
 msgid "An event emitted by this agent's app"
 msgstr "此代理的应用发出的事件"
-
-#. js-lingui-id: CKXJCD
-#: src/modules/object-record/record-index/export/utils/getRecordExportFields.ts
-msgid "An export field is no longer available."
-msgstr "导出字段已不可用。"
 
 #. js-lingui-id: RGEGJZ
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/utils/getWrongExportedFunctionMarkers.ts
@@ -7638,7 +7633,7 @@ msgstr "根据其他字段计算金额，单位为微单位：1 个单位等于 
 #. js-lingui-id: jBCG+s
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Compute the value"
-msgstr ""
+msgstr "计算该值"
 
 #. js-lingui-id: Y+aLgd
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
@@ -13503,21 +13498,6 @@ msgstr "逐步解释此工作流的作用。"
 msgid "Explore your data"
 msgstr "浏览您的数据"
 
-#. js-lingui-id: GS+Mus
-#: src/modules/object-record/record-index/export/hooks/useRecordIndexExportRecords.ts
-msgid "Export"
-msgstr "导出"
-
-#. js-lingui-id: Whzf47
-#: src/modules/object-record/record-index/export/hooks/useRecordIndexExportRecords.ts
-msgid "Export ({exportedCount})"
-msgstr "导出（{exportedCount}）"
-
-#. js-lingui-id: 85QrFr
-#: src/modules/object-record/record-index/export/hooks/useRecordIndexExportRecords.ts
-msgid "Export ({percentageValue}%)"
-msgstr "导出（{percentageValue}%）"
-
 #. js-lingui-id: 2KAI4N
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
 msgid "Export CSV"
@@ -16614,7 +16594,7 @@ msgstr "在 {listName} 内"
 #. js-lingui-id: gnVxUW
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "In background"
-msgstr ""
+msgstr "在后台"
 
 #. js-lingui-id: k4hbKL
 #: src/modules/settings/developers/utils/formatExpiration.ts
@@ -22571,12 +22551,12 @@ msgstr "在指定日期"
 #. js-lingui-id: rwm/r3
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "On read"
-msgstr ""
+msgstr "读取时"
 
 #. js-lingui-id: 0WXZgQ
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "On save"
-msgstr ""
+msgstr "保存时"
 
 #. js-lingui-id: gzokj+
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationInstallStats.tsx
@@ -22728,7 +22708,7 @@ msgstr "仅为可安全运行两次的步骤启用：失败的尝试可能已经
 #. js-lingui-id: M/khxc
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Only for a formula that reads its own record"
-msgstr ""
+msgstr "仅适用于读取其自身记录的公式"
 
 #. js-lingui-id: KsHGCA
 #: src/modules/settings/billing/components/SettingsBillingPartnerCodeForm.tsx
@@ -26931,7 +26911,7 @@ msgstr "已保存到工作区应用"
 #. js-lingui-id: 2np09Y
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Saved with the record, so automations, webhooks and other formulas read it at once"
-msgstr ""
+msgstr "与记录一同保存，因此自动化、Webhook 和其他公式可立即读取它"
 
 #. js-lingui-id: LRlHXj
 #: src/pages/settings/ai/components/SettingsAiAssistantSection.tsx
@@ -33471,7 +33451,7 @@ msgstr "已更新 {objectLabel}"
 #. js-lingui-id: RbjBfe
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Updated a moment after a change, also when a related record changes"
-msgstr ""
+msgstr "更改后不久更新，相关记录更改时也会更新"
 
 #. js-lingui-id: CqG02B
 #: src/modules/workflow/workflow-variables/utils/generate/generateWaitForEventOutputSchema.ts

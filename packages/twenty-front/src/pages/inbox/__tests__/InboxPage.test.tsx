@@ -86,14 +86,14 @@ jest.mock(
   }),
 );
 
-const inboxRecordRouteObjectNamesAtom = atom(null);
+const shouldUseInboxRecordRoutesAtom = atom(false);
 
 jest.mock(
-  '@/ai-chat/states/selectors/inboxRecordRouteObjectNamesSelector',
+  '@/ai-chat/states/selectors/shouldUseInboxRecordRoutesSelector',
   () => ({
-    inboxRecordRouteObjectNamesSelector: {
+    shouldUseInboxRecordRoutesSelector: {
       get atom() {
-        return inboxRecordRouteObjectNamesAtom;
+        return shouldUseInboxRecordRoutesAtom;
       },
     },
   }),

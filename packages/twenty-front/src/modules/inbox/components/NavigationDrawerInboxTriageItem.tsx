@@ -15,7 +15,7 @@ import { inboxSelectedThreadListSourceState } from '@/inbox/states/inboxSelected
 import { isInboxOpenThreadPresetFilter } from '@/inbox/utils/isInboxOpenThreadPresetFilter';
 import { NavigationDrawerItem } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerItem';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { inboxRecordRouteObjectNamesSelector } from '@/ai-chat/states/selectors/inboxRecordRouteObjectNamesSelector';
+import { shouldUseInboxRecordRoutesSelector } from '@/ai-chat/states/selectors/shouldUseInboxRecordRoutesSelector';
 import { isInboxPath } from '~/utils/isInboxPath';
 import { NavigationMenuTabFirstItemOpenEffect } from '@/navigation-menu-item/display/effect-components/NavigationMenuTabFirstItemOpenEffect';
 
@@ -32,8 +32,8 @@ export const NavigationDrawerInboxTriageItem = ({
 }: NavigationDrawerInboxTriageItemProps) => {
   const { t } = useLingui();
   const location = useLocation();
-  const inboxRecordRouteObjectNames = useAtomStateValue(
-    inboxRecordRouteObjectNamesSelector,
+  const shouldUseInboxRecordRoutes = useAtomStateValue(
+    shouldUseInboxRecordRoutesSelector,
   );
   const inboxSelectedThreadListSource = useAtomStateValue(
     inboxSelectedThreadListSourceState,
@@ -60,7 +60,7 @@ export const NavigationDrawerInboxTriageItem = ({
         active={
           isInboxPath({
             pathname: location.pathname,
-            inboxRecordRouteObjectNames: inboxRecordRouteObjectNames,
+            shouldUseInboxRecordRoutes,
           }) && isCurrentFilter
         }
         onClick={() => openInboxPresetFilter(presetFilter)}

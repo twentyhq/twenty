@@ -9,14 +9,14 @@ import {
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
-import { inboxRecordRouteObjectNamesSelector } from '@/ai-chat/states/selectors/inboxRecordRouteObjectNamesSelector';
+import { shouldUseInboxRecordRoutesSelector } from '@/ai-chat/states/selectors/shouldUseInboxRecordRoutesSelector';
 import { isAiModePath } from '~/utils/isAiModePath';
 
 // Settings, AI chat and inbox pages decide their mode; elsewhere the stored tab wins so chat history stays listed.
 export const useActiveNavigationDrawerTab = (): NavigationDrawerActiveTab => {
   const { pathname } = useLocation();
-  const inboxRecordRouteObjectNames = useAtomStateValue(
-    inboxRecordRouteObjectNamesSelector,
+  const shouldUseInboxRecordRoutes = useAtomStateValue(
+    shouldUseInboxRecordRoutesSelector,
   );
   const isSettingsDrawer = useIsSettingsDrawer();
   const navigationDrawerActiveTab = useAtomStateValue(
@@ -37,7 +37,7 @@ export const useActiveNavigationDrawerTab = (): NavigationDrawerActiveTab => {
   if (
     isAiModePath({
       pathname: pathname,
-      inboxRecordRouteObjectNames: inboxRecordRouteObjectNames,
+      shouldUseInboxRecordRoutes,
     }) ||
     navigationDrawerActiveTab === NAVIGATION_DRAWER_TABS.AI_CHAT_HISTORY
   ) {

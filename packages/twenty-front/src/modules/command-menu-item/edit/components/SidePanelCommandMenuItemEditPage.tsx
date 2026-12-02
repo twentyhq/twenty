@@ -6,7 +6,8 @@ import { CommandMenuItemOptionsDropdown } from '@/command-menu-item/edit/compone
 import { useEditableCommandMenuItems } from '@/command-menu-item/edit/hooks/useEditableCommandMenuItems';
 import { useReorderCommandMenuItemsInDraft } from '@/command-menu-item/edit/hooks/useReorderCommandMenuItemsInDraft';
 import { useUpdateCommandMenuItemInDraft } from '@/command-menu-item/edit/hooks/useUpdateCommandMenuItemInDraft';
-import { useCurrentCommandMenuContextApi } from '@/command-menu-item/hooks/useCurrentCommandMenuContextApi';
+import { CommandMenuContext } from '@/command-menu-item/contexts/CommandMenuContext';
+import { useContext } from 'react';
 import { commandMenuItemsSelector } from '@/command-menu-item/states/commandMenuItemsSelector';
 import { getCommandMenuItemPlaceholderValues } from '@/command-menu-item/utils/getCommandMenuItemPlaceholderValues';
 import { groupCommandMenuItems } from '@/command-menu-item/utils/groupCommandMenuItems';
@@ -57,7 +58,7 @@ const StyledContent = styled.div`
 export const SidePanelCommandMenuItemEditPage = () => {
   const { t } = useLingui();
   const { getIcon } = useIcons();
-  const commandMenuContextApi = useCurrentCommandMenuContextApi();
+  const { commandMenuContextApi } = useContext(CommandMenuContext);
 
   const currentObjectMetadataItemId =
     commandMenuContextApi.objectMetadataItem.id;
@@ -76,7 +77,9 @@ export const SidePanelCommandMenuItemEditPage = () => {
   const { updateCommandMenuItemInDraft } = useUpdateCommandMenuItemInDraft();
   const { reorderCommandMenuItemInDraft } = useReorderCommandMenuItemsInDraft();
 
-  const editableCommandMenuItems = useEditableCommandMenuItems();
+  const editableCommandMenuItems = useEditableCommandMenuItems(
+    commandMenuContextApi,
+  );
 
   const filteredCommandMenuItemIds = new Set(
     editableCommandMenuItems.map((item) => item.id),
@@ -203,6 +206,7 @@ export const SidePanelCommandMenuItemEditPage = () => {
         <StyledViewbar>
           <CommandMenuItemEditRecordSelectionDropdown
             isRecordPage={isRecordPage}
+            isNoneSelected={commandMenuContextApi.numberOfSelectedRecords === 0}
           />
         </StyledViewbar>
       )}

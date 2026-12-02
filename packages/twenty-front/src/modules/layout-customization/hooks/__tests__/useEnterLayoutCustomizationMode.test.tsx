@@ -1,3 +1,4 @@
+import { dashboardPageLayoutIdsInEditModeState } from '@/page-layout/states/dashboardPageLayoutIdsInEditModeState';
 import { renderHook } from '@testing-library/react';
 import { Provider as JotaiProvider, createStore } from 'jotai';
 import { type ReactNode } from 'react';
@@ -67,5 +68,21 @@ describe('useEnterLayoutCustomizationMode', () => {
 
     expect(success).toBe(true);
     expect(store.get(isLayoutCustomizationModeEnabledState.atom)).toBe(true);
+  });
+
+  it('blocks customization when a dashboard is being edited outside the current page', () => {
+    mockUseHasPermissionFlag.mockReturnValue(true);
+    const store = createStore();
+    store.set(dashboardPageLayoutIdsInEditModeState.atom, ['dashboard-layout']);
+
+    const { result } = renderHook(() => useEnterLayoutCustomizationMode(), {
+      wrapper: getWrapper(store),
+    });
+
+    expect(result.current.enterLayoutCustomizationMode()).toBe(false);
+    expect(store.get(isLayoutCustomizationModeEnabledState.atom)).toBe(false);
+    expect(mockEnqueueToast).toHaveBeenCalledWith(
+      expect.objectContaining({ status: 'warning' }),
+    );
   });
 });

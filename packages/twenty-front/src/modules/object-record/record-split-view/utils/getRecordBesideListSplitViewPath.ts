@@ -1,3 +1,4 @@
+import { isNonEmptyString } from '@sniptt/guards';
 import { AppPath } from 'twenty-shared/types';
 import { getAppPath } from 'twenty-shared/utils';
 
@@ -7,19 +8,23 @@ import { getSplitViewPath } from '@/object-record/record-split-view/utils/getSpl
 export const getRecordBesideListSplitViewPath = ({
   objectMetadataItem,
   objectRecordId,
+  listViewId,
 }: {
   objectMetadataItem: Pick<
     EnrichedObjectMetadataItem,
     'nameSingular' | 'namePlural'
   >;
   objectRecordId: string;
+  listViewId?: string | null;
 }) =>
   getSplitViewPath({
     firstPaneLocation: {
       pathname: getAppPath(AppPath.RecordIndexPage, {
         objectNamePlural: objectMetadataItem.namePlural,
       }),
-      search: '',
+      search: isNonEmptyString(listViewId)
+        ? `?${new URLSearchParams({ viewId: listViewId }).toString()}`
+        : '',
       hash: '',
     },
     secondPaneLocation: {

@@ -61,11 +61,11 @@ export const PageLayoutInitializationQueryEffect = ({
       const tabLayouts = convertPageLayoutToTabLayouts(layout);
       store.set(pageLayoutCurrentLayoutsComponentCallbackState, tabLayouts);
 
-      const isDashboardLayout = layout.type === PageLayoutType.DASHBOARD;
-
-      if (isDashboardLayout) {
-        const shouldEnterDashboardEditMode = isPageLayoutEmpty(layout);
-        setIsPageLayoutInEditMode(shouldEnterDashboardEditMode);
+      if (
+        layout.type === PageLayoutType.DASHBOARD &&
+        isPageLayoutEmpty(layout)
+      ) {
+        setIsPageLayoutInEditMode(true);
       }
     },
     [

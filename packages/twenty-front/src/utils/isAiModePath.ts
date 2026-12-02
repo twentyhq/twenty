@@ -1,13 +1,12 @@
-import { type InboxRecordRouteObjectNames } from '@/ai-chat/types/InboxRecordRouteObjectNames';
 import { isAiChatPath } from '~/utils/isAiChatPath';
 import { isInboxPath } from '~/utils/isInboxPath';
 
 export const isAiModePath = ({
   pathname,
-  inboxRecordRouteObjectNames,
+  shouldUseInboxRecordRoutes,
 }: {
   pathname: string;
-  inboxRecordRouteObjectNames: InboxRecordRouteObjectNames | null;
+  shouldUseInboxRecordRoutes: boolean;
 }) =>
   isAiChatPath(pathname) ||
-  isInboxPath({ pathname, inboxRecordRouteObjectNames });
+  isInboxPath({ pathname, shouldUseInboxRecordRoutes });

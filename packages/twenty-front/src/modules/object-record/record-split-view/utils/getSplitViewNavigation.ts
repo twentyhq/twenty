@@ -1,91 +1,83 @@
-import { createPath, matchPath } from 'react-router-dom';
-import { AppPath } from 'twenty-shared/types';
+import { isNonEmptyString, isString } from '@sniptt/guards';
+import { createPath, parsePath, resolvePath, type To } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
 
-import { type SplitViewHistoryState } from '@/object-record/record-split-view/types/SplitViewHistoryState';
 import { type SplitViewPane } from '@/object-record/record-split-view/types/SplitViewPane';
-import { type SplitViewPaneLocation } from '@/object-record/record-split-view/types/SplitViewPaneLocation';
-import { type SplitViewPaneLocations } from '@/object-record/record-split-view/types/SplitViewPaneLocations';
+import { type SplitViewRoute } from '@/object-record/record-split-view/types/SplitViewRoute';
+import { matchRecordPagePath } from '@/object-record/utils/matchRecordPagePath';
 import { getSplitViewPath } from '@/object-record/record-split-view/utils/getSplitViewPath';
-
-type SplitViewNavigation = {
-  path: string;
-  destinationPane: SplitViewPane;
-  splitViewHistoryState: SplitViewHistoryState;
-};
-
-const toSplitViewNavigation = ({
-  paneLocations,
-  destinationPane,
-  splitViewHistoryState,
-}: Omit<SplitViewNavigation, 'path'> & {
-  paneLocations: SplitViewPaneLocations;
-}): SplitViewNavigation | null => {
-  const path = getSplitViewPath(paneLocations);
-
-  return isDefined(path)
-    ? { path, destinationPane, splitViewHistoryState }
-    : null;
-};
+import { getStateWithSplitViewHistoryState } from '@/object-record/record-split-view/utils/getStateWithSplitViewHistoryState';
 
 export const getSplitViewNavigation = ({
   pane,
-  paneLocations,
-  splitViewHistoryState,
-  destinationLocation,
+  splitView: { paneLocations, splitViewHistoryState },
+  to,
+  state,
   shouldStayInPane = false,
 }: {
   pane: SplitViewPane;
-  paneLocations: SplitViewPaneLocations;
-  splitViewHistoryState: SplitViewHistoryState;
-  destinationLocation: SplitViewPaneLocation;
+  splitView: SplitViewRoute;
+  to: To;
+  state?: unknown;
   shouldStayInPane?: boolean;
-}): SplitViewNavigation | null => {
+}) => {
+  const fullPageNavigation = {
+    to,
+    state,
+    destinationPane: null,
+    movesSecondPaneRecordToFirst: false,
+  };
+  const { firstPaneLocation, secondPaneLocation } = paneLocations;
   const currentPaneLocation =
-    pane === 'first'
-      ? paneLocations.firstPaneLocation
-      : paneLocations.secondPaneLocation;
+    pane === 'first' ? firstPaneLocation : secondPaneLocation;
+  const destination = isString(to) ? parsePath(to) : to;
+  const destinationPathname = isNonEmptyString(destination.pathname)
+    ? destination.pathname
+    : currentPaneLocation.pathname;
 
-  if (
-    shouldStayInPane ||
-    destinationLocation.pathname === currentPaneLocation.pathname
-  ) {
-    return toSplitViewNavigation({
-      paneLocations:
-        pane === 'first'
-          ? { ...paneLocations, firstPaneLocation: destinationLocation }
-          : { ...paneLocations, secondPaneLocation: destinationLocation },
-      destinationPane: pane,
-      splitViewHistoryState,
-    });
+  if (!isDefined(matchRecordPagePath(destinationPathname))) {
+    return fullPageNavigation;
   }
 
-  const isFirstPaneList = isDefined(
-    matchPath(
-      AppPath.RecordIndexPage,
-      paneLocations.firstPaneLocation.pathname,
-    ),
+  const destinationLocation = resolvePath(
+    destination,
+    currentPaneLocation.pathname,
+  );
+  const staysInCurrentPane =
+    shouldStayInPane ||
+    destinationLocation.pathname === currentPaneLocation.pathname;
+  const destinationPane = staysInCurrentPane ? pane : 'second';
+  const shouldMoveSecondPaneToFirst =
+    !staysInCurrentPane &&
+    pane === 'second' &&
+    matchRecordPagePath(firstPaneLocation.pathname)?.type === 'list';
+
+  const path = getSplitViewPath(
+    destinationPane === 'first'
+      ? { firstPaneLocation: destinationLocation, secondPaneLocation }
+      : {
+          firstPaneLocation: shouldMoveSecondPaneToFirst
+            ? secondPaneLocation
+            : firstPaneLocation,
+          secondPaneLocation: destinationLocation,
+        },
   );
 
-  if (pane === 'second' && isFirstPaneList) {
-    return toSplitViewNavigation({
-      paneLocations: {
-        firstPaneLocation: paneLocations.secondPaneLocation,
-        secondPaneLocation: destinationLocation,
-      },
-      destinationPane: 'second',
-      splitViewHistoryState: {
-        initialListPath: createPath(paneLocations.firstPaneLocation),
-      },
-    });
+  if (!isDefined(path)) {
+    return fullPageNavigation;
   }
 
-  return toSplitViewNavigation({
-    paneLocations: {
-      ...paneLocations,
-      secondPaneLocation: destinationLocation,
-    },
-    destinationPane: 'second',
-    splitViewHistoryState,
-  });
+  return {
+    to: path,
+    state: getStateWithSplitViewHistoryState({
+      state,
+      splitViewHistoryState: shouldMoveSecondPaneToFirst
+        ? { initialListPath: createPath(firstPaneLocation) }
+        : splitViewHistoryState,
+    }),
+    destinationPane,
+    movesSecondPaneRecordToFirst:
+      shouldMoveSecondPaneToFirst &&
+      matchRecordPagePath(secondPaneLocation.pathname)?.type === 'record',
+  };
 };

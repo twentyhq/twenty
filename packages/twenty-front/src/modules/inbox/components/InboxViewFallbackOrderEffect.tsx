@@ -1,11 +1,12 @@
 import { useStore } from 'jotai';
 import { useEffect } from 'react';
 
+import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { INBOX_VIEW_FALLBACK_ORDER_BY } from '@/inbox/constants/InboxViewFallbackOrderBy';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { recordIndexFallbackOrderByComponentState } from '@/object-record/record-index/states/recordIndexFallbackOrderByComponentState';
-import { getSplitViewPaneScopedComponentInstanceId } from '@/object-record/record-split-view/utils/getSplitViewPaneScopedComponentInstanceId';
-import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/utils/getRecordIndexIdFromObjectNamePluralAndViewId';
+import { getRecordIndexIdForMainContextStore } from '@/object-record/record-index/utils/getRecordIndexIdForMainContextStore';
+import { SPLIT_VIEW_SECOND_PANE_INSTANCE_ID } from '@/object-record/record-split-view/constants/SplitViewSecondPaneInstanceId';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { viewsSelector } from '@/views/states/selectors/viewsSelector';
 
@@ -26,15 +27,15 @@ export const InboxViewFallbackOrderEffect = ({
     );
 
     for (const inboxView of inboxViews) {
-      const recordIndexId = getRecordIndexIdFromObjectNamePluralAndViewId(
-        objectMetadataItem.namePlural,
-        inboxView.id,
-      );
-      const secondPaneRecordIndexId = getSplitViewPaneScopedComponentInstanceId(
-        { componentInstanceId: recordIndexId, pane: 'second' },
-      );
-
-      for (const instanceId of [recordIndexId, secondPaneRecordIndexId]) {
+      for (const contextStoreInstanceId of [
+        MAIN_CONTEXT_STORE_INSTANCE_ID,
+        SPLIT_VIEW_SECOND_PANE_INSTANCE_ID,
+      ]) {
+        const instanceId = getRecordIndexIdForMainContextStore({
+          objectNamePlural: objectMetadataItem.namePlural,
+          viewId: inboxView.id,
+          contextStoreInstanceId,
+        });
         store.set(
           recordIndexFallbackOrderByComponentState.atomFamily({ instanceId }),
           INBOX_VIEW_FALLBACK_ORDER_BY,

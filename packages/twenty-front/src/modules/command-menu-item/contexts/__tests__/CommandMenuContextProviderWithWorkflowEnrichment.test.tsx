@@ -5,7 +5,6 @@ import {
   StandardObjectNameSingular,
 } from 'twenty-shared/types';
 
-import { inboxNamesByLegacyNameSelector } from '@/ai-chat/states/selectors/inboxNamesByLegacyNameSelector';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { EMPTY_COMMAND_MENU_CONTEXT_API } from '@/command-menu-item/constants/EmptyCommandMenuContextApi';
 import { CommandMenuContext } from '@/command-menu-item/contexts/CommandMenuContext';
@@ -41,9 +40,6 @@ jest.mock(
   }),
 );
 jest.mock('@/ui/utilities/state/jotai/hooks/useAtomStateValue');
-jest.mock('@/ai-chat/states/selectors/inboxNamesByLegacyNameSelector', () => ({
-  inboxNamesByLegacyNameSelector: {},
-}));
 jest.mock('@/auth/states/currentWorkspaceState', () => ({
   currentWorkspaceState: {},
 }));
@@ -53,9 +49,8 @@ jest.mock('@/command-menu-item/states/commandMenuItemsSelector', () => ({
 jest.mock('@/command-menu-item/edit/states/commandMenuItemsDraftState', () => ({
   commandMenuItemsDraftState: {},
 }));
-jest.mock('@/page-layout/states/currentPageLayoutIdState', () => ({
-  currentPageLayoutIdState: {},
-  PageLayoutIdContext: jest.requireActual('react').createContext(undefined),
+jest.mock('@/page-layout/hooks/usePageLayoutIdForCommands', () => ({
+  usePageLayoutIdForCommands: () => null,
 }));
 
 const REQUIRES_UPDATE =
@@ -137,10 +132,6 @@ const renderWorkflowCommands = ({
   jest.mocked(useAtomStateValue).mockImplementation((state) => {
     if (state === commandMenuItemsSelector) {
       return COMMANDS;
-    }
-
-    if (state === inboxNamesByLegacyNameSelector) {
-      return { agentChatThread: 'inboxThread' };
     }
 
     return state === currentWorkspaceState ? CURRENT_WORKSPACE : null;

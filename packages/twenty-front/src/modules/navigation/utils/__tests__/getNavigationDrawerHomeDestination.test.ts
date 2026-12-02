@@ -1,18 +1,13 @@
 import { getNavigationDrawerHomeDestination } from '@/navigation/utils/getNavigationDrawerHomeDestination';
 
 const defaultHomePagePath = '/objects/companies';
-const INBOX_RECORD_ROUTE_OBJECT_NAMES = {
-  nameSingular: 'inboxThread',
-  namePlural: 'inboxThreads',
-};
-
 describe('getNavigationDrawerHomeDestination', () => {
   it('returns the memorized url when it points at the app', () => {
     expect(
       getNavigationDrawerHomeDestination({
         memorizedUrl: '/objects/people?viewId=42',
         defaultHomePagePath,
-        inboxRecordRouteObjectNames: null,
+        shouldUseInboxRecordRoutes: false,
       }),
     ).toBe('/objects/people?viewId=42');
   });
@@ -22,7 +17,7 @@ describe('getNavigationDrawerHomeDestination', () => {
       getNavigationDrawerHomeDestination({
         memorizedUrl: '/settings/profile',
         defaultHomePagePath,
-        inboxRecordRouteObjectNames: null,
+        shouldUseInboxRecordRoutes: false,
       }),
     ).toBe(defaultHomePagePath);
   });
@@ -34,7 +29,7 @@ describe('getNavigationDrawerHomeDestination', () => {
         getNavigationDrawerHomeDestination({
           memorizedUrl,
           defaultHomePagePath,
-          inboxRecordRouteObjectNames: null,
+          shouldUseInboxRecordRoutes: false,
         }),
       ).toBe(defaultHomePagePath);
     },
@@ -50,7 +45,7 @@ describe('getNavigationDrawerHomeDestination', () => {
         getNavigationDrawerHomeDestination({
           memorizedUrl,
           defaultHomePagePath,
-          inboxRecordRouteObjectNames: INBOX_RECORD_ROUTE_OBJECT_NAMES,
+          shouldUseInboxRecordRoutes: true,
         }),
       ).toBe(defaultHomePagePath);
     },
@@ -63,7 +58,7 @@ describe('getNavigationDrawerHomeDestination', () => {
         getNavigationDrawerHomeDestination({
           memorizedUrl,
           defaultHomePagePath,
-          inboxRecordRouteObjectNames: null,
+          shouldUseInboxRecordRoutes: false,
         }),
       ).toBe(defaultHomePagePath);
     },

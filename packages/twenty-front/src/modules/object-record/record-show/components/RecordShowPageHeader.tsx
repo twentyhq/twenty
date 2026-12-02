@@ -1,10 +1,8 @@
 import { MessageThreadSidePanelTitle } from '@/activities/emails/components/MessageThreadSidePanelTitle';
-import { getObjectMetadataIdentifierFields } from '@/object-metadata/utils/getObjectMetadataIdentifierFields';
 import { ObjectRecordShowPageBreadcrumb } from '@/object-record/record-show/components/ObjectRecordShowPageBreadcrumb';
 import { RecordIdentifierBarTitle } from '@/object-record/record-show/components/RecordIdentifierBarTitle';
 import { RecordShowPageHeaderRecordTitle } from '@/object-record/record-show/components/RecordShowPageHeaderRecordTitle';
 import { type RecordShowPageHeaderTitleMode } from '@/object-record/record-show/types/RecordShowPageHeaderTitleMode';
-import { useRecordShowPagePagination } from '@/object-record/record-show/hooks/useRecordShowPagePagination';
 import { SplitViewOtherPaneToggle } from '@/object-record/record-split-view/components/SplitViewOtherPaneToggle';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { PageCardHeader } from '@/ui/layout/page/components/PageCardHeader';
@@ -35,14 +33,6 @@ const RecordShowPageMainHeader = ({
   titleAccessory,
   children,
 }: RecordShowPageMainHeaderProps) => {
-  const { objectMetadataItem } = useRecordShowPagePagination(
-    objectNameSingular,
-    objectRecordId,
-  );
-
-  const { labelIdentifierFieldMetadataItem } =
-    getObjectMetadataIdentifierFields({ objectMetadataItem });
-
   if (titleMode === 'record-title') {
     return (
       <PageCardHeader
@@ -72,8 +62,6 @@ const RecordShowPageMainHeader = ({
           <ObjectRecordShowPageBreadcrumb
             objectNameSingular={objectNameSingular}
             objectRecordId={objectRecordId}
-            objectLabel={objectMetadataItem.labelPlural}
-            labelIdentifierFieldMetadataItem={labelIdentifierFieldMetadataItem}
           />
         </>
       }

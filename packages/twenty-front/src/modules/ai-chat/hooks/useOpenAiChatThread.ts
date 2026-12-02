@@ -3,7 +3,7 @@ import { useStore } from 'jotai';
 import { useNavigateToAiChatPage } from '@/ai-chat/hooks/useNavigateToAiChatPage';
 import { useSelectAiChatThread } from '@/ai-chat/hooks/useSelectAiChatThread';
 import { useOpenAskAiPageInSidePanel } from '@/side-panel/hooks/useOpenAskAiPageInSidePanel';
-import { inboxRecordRouteObjectNamesSelector } from '@/ai-chat/states/selectors/inboxRecordRouteObjectNamesSelector';
+import { shouldUseInboxRecordRoutesSelector } from '@/ai-chat/states/selectors/shouldUseInboxRecordRoutesSelector';
 import { isAiModePath } from '~/utils/isAiModePath';
 
 export const useOpenAiChatThread = () => {
@@ -23,8 +23,8 @@ export const useOpenAiChatThread = () => {
   }) => {
     const isOnAiModePage = isAiModePath({
       pathname: window.location.pathname,
-      inboxRecordRouteObjectNames: store.get(
-        inboxRecordRouteObjectNamesSelector.atom,
+      shouldUseInboxRecordRoutes: store.get(
+        shouldUseInboxRecordRoutesSelector.atom,
       ),
     });
 

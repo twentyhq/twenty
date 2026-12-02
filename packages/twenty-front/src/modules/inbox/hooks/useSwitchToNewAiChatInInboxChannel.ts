@@ -1,8 +1,7 @@
 import { useStore } from 'jotai';
-import { isDefined } from 'twenty-shared/utils';
 
 import { useSwitchToNewAiChat } from '@/ai-chat/composer/hooks/useSwitchToNewAiChat';
-import { inboxRecordRouteObjectNamesSelector } from '@/ai-chat/states/selectors/inboxRecordRouteObjectNamesSelector';
+import { shouldUseInboxRecordRoutesSelector } from '@/ai-chat/states/selectors/shouldUseInboxRecordRoutesSelector';
 import { useContextStoreInstanceId } from '@/context-store/hooks/useContextStoreInstanceId';
 import { inboxChannelIdOnScreenFamilySelector } from '@/inbox/states/selectors/inboxChannelIdOnScreenFamilySelector';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
@@ -22,15 +21,15 @@ export const useSwitchToNewAiChatInInboxChannel = (
   const { switchToNewAiChat } = useSwitchToNewAiChat(params);
 
   const switchToNewChatInInboxChannel = () => {
-    const inboxRecordRouteObjectNames = store.get(
-      inboxRecordRouteObjectNamesSelector.atom,
+    const shouldUseInboxRecordRoutes = store.get(
+      shouldUseInboxRecordRoutesSelector.atom,
     );
     // TODO(@bosiraphael): keep only the inbox check with IS_INBOX_VIEWS_ENABLED, the sidebar channel applies on every page until then
     const isChannelOnScreenUsable =
-      !isDefined(inboxRecordRouteObjectNames) ||
+      !shouldUseInboxRecordRoutes ||
       isInboxPath({
         pathname: window.location.pathname,
-        inboxRecordRouteObjectNames,
+        shouldUseInboxRecordRoutes,
       });
 
     return switchToNewAiChat({

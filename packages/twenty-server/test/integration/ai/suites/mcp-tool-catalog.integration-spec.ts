@@ -112,6 +112,7 @@ const listMcpTools = async (
 const META_MODE_TOOL_NAMES = [
   'execute_tool',
   'get_tool_catalog',
+  'get_workspace_schema',
   'learn_tools',
   'list_object_metadata_names',
   'list_skills',
@@ -323,6 +324,7 @@ describe('MCP tool catalog (integration)', () => {
           'delete_records',
           'merge_records',
           'get_field_metadata',
+          'get_workspace_schema',
           'list_object_metadata_names',
           'list_workflows',
           'create_complete_workflow',
@@ -496,6 +498,22 @@ describe('MCP tool catalog (integration)', () => {
       expect(isDispatchFailure(result)).toBe(false);
     });
 
+    it('should describe the workspace schema in one call', async () => {
+      const result = await callMcpTool(
+        adminApiKeyToken,
+        'get_workspace_schema',
+        {},
+        GENERIC_MODE_PATH,
+      );
+
+      expect(result.isError).toBeFalsy();
+
+      const { schema } = JSON.parse(result.content[0].text);
+
+      expect(schema).toContain('## Workspace Schema');
+      expect(schema).toMatch(/^- company \(Companies[^)]*\): .*name TEXT/m);
+    });
+
     it('should not name workspace objects in the instructions', async () => {
       const response = await postMcp(
         {
@@ -513,6 +531,9 @@ describe('MCP tool catalog (integration)', () => {
       ).expect(200);
 
       expect(response.body.result.instructions).toContain('find_records');
+      expect(response.body.result.instructions).toContain(
+        'get_workspace_schema()',
+      );
       expect(response.body.result.instructions).not.toContain(
         'Available objects:',
       );

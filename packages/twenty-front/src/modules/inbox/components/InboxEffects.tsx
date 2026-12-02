@@ -1,6 +1,6 @@
 import { useLocation } from 'react-router-dom';
 
-import { inboxRecordRouteObjectNamesSelector } from '@/ai-chat/states/selectors/inboxRecordRouteObjectNamesSelector';
+import { shouldUseInboxRecordRoutesSelector } from '@/ai-chat/states/selectors/shouldUseInboxRecordRoutesSelector';
 import { aiChatThreadObjectMetadataItemSelector } from '@/ai-chat/threads/states/selectors/aiChatThreadObjectMetadataItemSelector';
 import { isImpersonatingState } from '@/auth/states/isImpersonatingState';
 import { InboxAppBadgeEffect } from '@/inbox/components/InboxAppBadgeEffect';
@@ -37,8 +37,8 @@ export const InboxEffects = () => {
   const hasDirectMessagesSection = useHasNavigationMenuDirectMessagesSection();
 
   const { pathname } = useLocation();
-  const inboxRecordRouteObjectNames = useAtomStateValue(
-    inboxRecordRouteObjectNamesSelector,
+  const shouldUseInboxRecordRoutes = useAtomStateValue(
+    shouldUseInboxRecordRoutesSelector,
   );
   const aiChatThreadObjectMetadataItem = useAtomStateValue(
     aiChatThreadObjectMetadataItemSelector,
@@ -50,20 +50,19 @@ export const InboxEffects = () => {
     <>
       <InboxThreadSyncEffect />
       <InboxChannelSyncEffect />
-      {isInboxAvailable &&
-        isDefined(inboxRecordRouteObjectNames) &&
+      {hasAiPermission &&
+        shouldUseInboxRecordRoutes &&
         isDefined(aiChatThreadObjectMetadataItem) && (
-          <InboxViewFallbackOrderEffect
-            objectMetadataItem={aiChatThreadObjectMetadataItem}
-          />
-        )}
-      {isInboxAvailable &&
-        isDefined(inboxRecordRouteObjectNames) &&
-        isInboxPath({ pathname, inboxRecordRouteObjectNames }) &&
-        isDefined(aiChatThreadObjectMetadataItem) && (
-          <InboxViewLiveUpdateEffect
-            objectMetadataItem={aiChatThreadObjectMetadataItem}
-          />
+          <>
+            <InboxViewFallbackOrderEffect
+              objectMetadataItem={aiChatThreadObjectMetadataItem}
+            />
+            {isInboxPath({ pathname, shouldUseInboxRecordRoutes }) && (
+              <InboxViewLiveUpdateEffect
+                objectMetadataItem={aiChatThreadObjectMetadataItem}
+              />
+            )}
+          </>
         )}
       {isInboxAvailable && !isImpersonating && <TabPresenceEffect />}
       {isInboxAvailable && (isInboxTabActive || hasDirectMessagesSection) && (

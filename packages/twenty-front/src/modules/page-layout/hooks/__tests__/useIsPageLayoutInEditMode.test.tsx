@@ -4,7 +4,7 @@ import {
   PAGE_LAYOUT_TEST_INSTANCE_ID,
   PageLayoutTestWrapper,
 } from '@/page-layout/hooks/__tests__/PageLayoutTestWrapper';
-import { isDashboardInEditModeComponentState } from '@/page-layout/states/isDashboardInEditModeComponentState';
+import { isDashboardInEditModeFamilySelector } from '@/page-layout/states/selectors/isDashboardInEditModeFamilySelector';
 import { pageLayoutPersistedComponentState } from '@/page-layout/states/pageLayoutPersistedComponentState';
 import { renderHook } from '@testing-library/react';
 import { createStore } from 'jotai';
@@ -33,9 +33,9 @@ describe('useIsPageLayoutInEditMode', () => {
 
     store.set(isLayoutCustomizationModeEnabledState.atom, true);
     store.set(
-      isDashboardInEditModeComponentState.atomFamily({
-        instanceId: PAGE_LAYOUT_TEST_INSTANCE_ID,
-      }),
+      isDashboardInEditModeFamilySelector.selectorFamily(
+        PAGE_LAYOUT_TEST_INSTANCE_ID,
+      ),
       false,
     );
 
@@ -60,9 +60,9 @@ describe('useIsPageLayoutInEditMode', () => {
 
     store.set(isLayoutCustomizationModeEnabledState.atom, true);
     store.set(
-      isDashboardInEditModeComponentState.atomFamily({
-        instanceId: PAGE_LAYOUT_TEST_INSTANCE_ID,
-      }),
+      isDashboardInEditModeFamilySelector.selectorFamily(
+        PAGE_LAYOUT_TEST_INSTANCE_ID,
+      ),
       false,
     );
     store.set(
@@ -100,9 +100,9 @@ describe('useIsPageLayoutInEditMode', () => {
 
     store.set(isLayoutCustomizationModeEnabledState.atom, true);
     store.set(
-      isDashboardInEditModeComponentState.atomFamily({
-        instanceId: PAGE_LAYOUT_TEST_INSTANCE_ID,
-      }),
+      isDashboardInEditModeFamilySelector.selectorFamily(
+        PAGE_LAYOUT_TEST_INSTANCE_ID,
+      ),
       false,
     );
 

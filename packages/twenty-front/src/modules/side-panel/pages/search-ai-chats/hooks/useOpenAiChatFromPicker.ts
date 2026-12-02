@@ -14,7 +14,7 @@ import { isAiChatPickerRequestCurrent } from '@/side-panel/pages/search-ai-chats
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
 import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
-import { inboxRecordRouteObjectNamesSelector } from '@/ai-chat/states/selectors/inboxRecordRouteObjectNamesSelector';
+import { shouldUseInboxRecordRoutesSelector } from '@/ai-chat/states/selectors/shouldUseInboxRecordRoutesSelector';
 import { isAiModePath } from '~/utils/isAiModePath';
 import { logError } from '~/utils/logError';
 
@@ -75,8 +75,8 @@ export const useOpenAiChatFromPicker = () => {
       if (
         isAiModePath({
           pathname: pathname,
-          inboxRecordRouteObjectNames: store.get(
-            inboxRecordRouteObjectNamesSelector.atom,
+          shouldUseInboxRecordRoutes: store.get(
+            shouldUseInboxRecordRoutesSelector.atom,
           ),
         })
       ) {
