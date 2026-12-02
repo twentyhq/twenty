@@ -1,6 +1,7 @@
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
 
+import { commandMenuEditTargetSelector } from '@/command-menu-item/edit/states/commandMenuEditTargetSelector';
 import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { useResetRecordIndexSelection } from '@/object-record/record-index/hooks/useResetRecordIndexSelection';
@@ -14,9 +15,7 @@ import { useRemoveFocusItemFromFocusStackById } from '@/ui/utilities/focus/hooks
 export const useCloseSidePanelMenu = () => {
   const store = useStore();
   const { closeAnyOpenDropdown } = useCloseAnyOpenDropdown();
-  const { resetRecordIndexSelection } = useResetRecordIndexSelection(
-    MAIN_CONTEXT_STORE_INSTANCE_ID,
-  );
+  const { resetRecordIndexSelection } = useResetRecordIndexSelection();
   const { removeFocusItemFromFocusStackById } =
     useRemoveFocusItemFromFocusStackById();
 
@@ -26,7 +25,10 @@ export const useCloseSidePanelMenu = () => {
     }
 
     if (store.get(isLayoutCustomizationModeEnabledState.atom)) {
-      resetRecordIndexSelection();
+      const target = store.get(commandMenuEditTargetSelector.atom);
+      resetRecordIndexSelection(
+        target?.contextStoreInstanceId ?? MAIN_CONTEXT_STORE_INSTANCE_ID,
+      );
     }
 
     store.set(isSidePanelOpenedState.atom, false);
