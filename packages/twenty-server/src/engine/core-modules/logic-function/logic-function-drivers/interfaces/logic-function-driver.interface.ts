@@ -48,6 +48,7 @@ export type LogicFunctionWarmUpParams = {
     'id' | 'executorNamePrefix'
   >;
   env?: Record<string, string>;
+  secretValues: string[];
 };
 
 export type LogicFunctionTranspileParams = {
