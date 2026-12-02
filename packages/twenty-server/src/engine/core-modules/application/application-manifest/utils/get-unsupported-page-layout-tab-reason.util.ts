@@ -7,8 +7,11 @@ export const getUnsupportedPageLayoutTabReason = ({
   flatPageLayoutTab,
   allFlatEntityMaps,
 }: {
-  flatPageLayoutTab: FlatPageLayoutTab;
-  allFlatEntityMaps: AllFlatEntityMaps;
+  flatPageLayoutTab: Pick<
+    FlatPageLayoutTab,
+    'pageLayoutUniversalIdentifier' | 'conditionalAvailability'
+  >;
+  allFlatEntityMaps: Pick<AllFlatEntityMaps, 'flatPageLayoutMaps'>;
 }): string | undefined => {
   if (
     !isDefined(
