@@ -29,7 +29,7 @@ export const ApprovalCard = ({
       <div
         className={clsx(
           styles.content,
-          contentVariant === 'boxedFlush' && styles.contentFlush,
+          contentVariant === 'list' && styles.contentList,
         )}
       >
         {children}

@@ -5,7 +5,7 @@ declare const classNames: {
   readonly icon: 'icon';
   readonly title: 'title';
   readonly content: 'content';
-  readonly contentFlush: 'contentFlush';
+  readonly contentList: 'contentList';
   readonly footer: 'footer';
   readonly hint: 'hint';
 };

@@ -129,7 +129,7 @@ export const Question: Story = {
         nextLabel="Next question"
       />
     ),
-    contentVariant: 'boxedFlush',
+    contentVariant: 'list',
     children: (
       <>
         <div style={SECTION_STYLE}>Sales</div>

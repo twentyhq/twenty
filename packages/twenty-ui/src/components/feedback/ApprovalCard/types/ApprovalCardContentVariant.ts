@@ -1,1 +1,1 @@
-export type ApprovalCardContentVariant = 'boxed' | 'boxedFlush' | 'plain';
+export type ApprovalCardContentVariant = 'boxed' | 'list' | 'plain';
