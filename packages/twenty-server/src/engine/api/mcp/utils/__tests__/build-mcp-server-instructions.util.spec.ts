@@ -4,7 +4,7 @@ import { buildMcpServerInstructions } from 'src/engine/api/mcp/utils/build-mcp-s
 import { EXECUTE_TOOL_TOOL_NAME } from 'src/engine/core-modules/tool-provider/tools/execute-tool.tool';
 import { LEARN_TOOLS_TOOL_NAME } from 'src/engine/core-modules/tool-provider/tools/learn-tools.tool';
 import { LOAD_SKILL_TOOL_NAME } from 'src/engine/core-modules/tool-provider/tools/load-skill.tool';
-import { GET_TOOL_CATALOG_TOOL_NAME } from 'src/engine/core-modules/tool-provider/tools/get-tool-catalog.tool';
+import { GET_TOOL_CATALOG_TOOL_NAME } from 'src/engine/api/mcp/tools/get-tool-catalog.tool';
 
 const getActionLine = (instructions: string): string =>
   instructions.split('\n').find((line) => line.includes('ACTION:')) ?? '';
