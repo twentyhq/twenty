@@ -41,7 +41,7 @@
 .content {
   background-color: var(--t-background-primary);
   border: 1px solid var(--t-border-color-medium);
-  border-radius: var(--t-border-radius-sm);
+  border-radius: calc(var(--card-border-radius) - var(--t-spacing-2));
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -65,7 +65,7 @@
 }
 
 .hint {
-  color: var(--t-font-color-light);
+  color: var(--t-font-color-tertiary);
   flex: 1;
   font-size: var(--t-font-size-sm);
   min-width: 0;

@@ -46,7 +46,7 @@ const DOCKED_HOST_STYLE: CSSProperties &
 const COMPOSER_STYLE: CSSProperties = {
   border: `1px solid ${themeCssVariables.border.color.medium}`,
   borderRadius: themeCssVariables.border.radius.md,
-  height: 64,
+  height: themeCssVariables.spacing[16],
 };
 
 export const Docked: Story = {

@@ -20,7 +20,7 @@ export const ApprovalCard = ({
   const hasContent = isRenderableSlot(children);
   const hasFooter = isRenderableSlot(hint) || isRenderableSlot(actions);
 
-  const getContent = () => {
+  const renderContent = () => {
     if (contentVariant === 'plain') {
       return children;
     }
@@ -52,7 +52,7 @@ export const ApprovalCard = ({
             )}
           </div>
         )}
-        {hasContent && getContent()}
+        {hasContent && renderContent()}
         {hasFooter && (
           <div className={styles.footer}>
             {isRenderableSlot(hint) && (

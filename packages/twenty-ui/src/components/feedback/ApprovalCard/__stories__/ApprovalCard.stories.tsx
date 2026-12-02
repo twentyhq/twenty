@@ -65,9 +65,9 @@ export const Display: Story = {
     children: 'Intro call with Ada Lovelace, Tuesday 10:00',
     actions: (
       <>
-        <Button size="sm">{'Keep it'}</Button>
+        <Button size="sm">Keep it</Button>
         <Button size="sm" variant="solid" color="danger">
-          {'Decline'}
+          Decline
         </Button>
       </>
     ),
@@ -78,17 +78,17 @@ export const TitleWithChip: Story = {
   args: {
     title: (
       <span style={TITLE_WITH_CHIP_STYLE}>
-        {'Update'}
-        <Chip>{'Ada Lovelace'}</Chip>
+        Update
+        <Chip>Ada Lovelace</Chip>
       </span>
     ),
     icon: <IconUser size={themeCssVariables.icon.size.md} />,
     children: 'Job title: Analyst → Lead engineer',
     actions: (
       <>
-        <Button size="sm">{'Skip'}</Button>
+        <Button size="sm">Skip</Button>
         <Button size="sm" variant="solid" color="accent">
-          {'Update'}
+          Update
         </Button>
       </>
     ),
@@ -103,10 +103,10 @@ export const PlainContent: Story = {
     children: 'Hi Ada, here is the deck we discussed.',
     actions: (
       <>
-        <Button size="sm">{'Discard'}</Button>
-        <Button size="sm">{'Save as draft'}</Button>
+        <Button size="sm">Discard</Button>
+        <Button size="sm">Save as draft</Button>
         <Button size="sm" variant="solid" color="accent">
-          {'Send'}
+          Send
         </Button>
       </>
     ),
@@ -120,25 +120,25 @@ export const Question: Story = {
     icon: <IconHelpCircle size={themeCssVariables.icon.size.md} />,
     hint: (
       <CountPager
-        aria-label={'Questions'}
+        aria-label="Questions"
         index={0}
         count={2}
         onIndexChange={() => {}}
-        positionText={'1/2'}
-        previousLabel={'Previous'}
-        nextLabel={'Next question'}
+        positionText="1/2"
+        previousLabel="Previous"
+        nextLabel="Next question"
       />
     ),
     contentVariant: 'boxedFlush',
     children: (
       <>
-        <div style={SECTION_STYLE}>{'Sales'}</div>
-        <div style={SECTION_STYLE}>{'Customer success'}</div>
+        <div style={SECTION_STYLE}>Sales</div>
+        <div style={SECTION_STYLE}>Customer success</div>
       </>
     ),
     actions: (
       <Button size="sm" variant="solid" color="accent">
-        {'Next'}
+        Next
       </Button>
     ),
   },
@@ -157,9 +157,9 @@ export const ContentOnly: Story = {
     contentVariant: 'plain',
     children: (
       <>
-        <div>{'Which team owns the follow-up? Sales'}</div>
+        <div>Which team owns the follow-up? Sales</div>
         <div style={DIVIDER_STYLE} />
-        <div>{'When should we call? Tuesday'}</div>
+        <div>When should we call? Tuesday</div>
       </>
     ),
   },
