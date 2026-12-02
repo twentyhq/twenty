@@ -10,7 +10,7 @@ const PREVIOUS_DEFAULT_ASSISTANT_PROFILE =
 const DEFAULT_ASSISTANT_PROFILE =
   '{"displayName":"Ada","avatarShape":"cookie","avatarColor":"blue","avatarFace":"default","isAvatarAnimated":true}';
 
-@RegisteredInstanceCommand('2.67.0', 1796202068132, { type: 'slow' })
+@RegisteredInstanceCommand('2.67.0', 1796214185099, { type: 'slow' })
 export class SetCookieAsDefaultAssistantAvatarShapeSlowInstanceCommand
   implements SlowInstanceCommand
 {
