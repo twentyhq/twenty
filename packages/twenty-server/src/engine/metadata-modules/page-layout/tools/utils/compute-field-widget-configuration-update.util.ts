@@ -30,7 +30,7 @@ const assertFieldDisplayModeAllowedOrThrow = ({
     'flatWidget' | 'widgetViewState' | 'flatEntityMaps'
   >;
 }) => {
-  const { flatWidget, flatEntityMaps } = context;
+  const { flatWidget, widgetViewState, flatEntityMaps } = context;
 
   if (
     !isFlatPageLayoutWidgetConfigurationOfType(
@@ -84,7 +84,7 @@ const assertFieldDisplayModeAllowedOrThrow = ({
     return;
   }
 
-  if (context.widgetViewState?.status === 'VISIBLE') {
+  if (widgetViewState?.status === 'VISIBLE') {
     return;
   }
 
