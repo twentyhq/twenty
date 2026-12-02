@@ -109,10 +109,10 @@ export class PageLayoutFilterService {
         workspaceId,
       ))
     ) {
-      throw new PageLayoutFilterException(
-        'Dashboard filters are disabled for this workspace',
-        PageLayoutFilterExceptionCode.PAGE_LAYOUT_FILTERS_DISABLED,
-      );
+      throw new PageLayoutFilterException({
+        message: 'Dashboard filters are disabled for this workspace',
+        code: PageLayoutFilterExceptionCode.PAGE_LAYOUT_FILTERS_DISABLED,
+      });
     }
 
     const { flatPageLayoutFilterMaps } =
@@ -141,10 +141,10 @@ export class PageLayoutFilterService {
         (existingFilter.pageLayoutId !== pageLayout.id ||
           isDefined(existingFilter.deletedAt))
       ) {
-        throw new PageLayoutFilterException(
-          'Filter ID is unavailable for this page layout',
-          PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
-        );
+        throw new PageLayoutFilterException({
+          message: 'Filter ID is unavailable for this page layout',
+          code: PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
+        });
       }
 
       const effectiveFilter = isDefined(existingFilter)
