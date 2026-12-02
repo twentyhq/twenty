@@ -8,9 +8,9 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 import { PAGE_LAYOUT_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/page-layout/constants/page-layout-read-access-policy.constant';
 import { PageLayoutWidgetToolService } from 'src/engine/metadata-modules/page-layout/tools/services/page-layout-widget-tool.service';
 import {
-  buildPageLayoutWidgetToolOutput,
-  type PageLayoutWidgetToolOutput,
-} from 'src/engine/metadata-modules/page-layout/tools/utils/build-page-layout-widget-tool-output.util';
+  toPageLayoutWidgetResult,
+  type PageLayoutWidgetResult,
+} from 'src/engine/metadata-modules/page-layout/tools/utils/to-page-layout-widget-result.util';
 
 const getPageLayoutWidgetSchema = z.object({
   widgetId: z
@@ -45,7 +45,7 @@ export class GetPageLayoutWidgetTool extends BaseTool<
     input,
     context,
   }: ToolExecuteArgs<typeof getPageLayoutWidgetSchema>): Promise<
-    ToolOutput<PageLayoutWidgetToolOutput>
+    ToolOutput<PageLayoutWidgetResult>
   > {
     const details = await this.pageLayoutWidgetToolService.getWidgetDetails({
       workspaceId: context.workspaceId,
@@ -55,7 +55,7 @@ export class GetPageLayoutWidgetTool extends BaseTool<
     return {
       success: true,
       message: `Widget "${details.widget.title}"`,
-      result: buildPageLayoutWidgetToolOutput(details),
+      result: toPageLayoutWidgetResult(details),
     };
   }
 }

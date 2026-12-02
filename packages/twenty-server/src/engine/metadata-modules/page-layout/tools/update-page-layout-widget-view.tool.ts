@@ -9,13 +9,13 @@ import { PAGE_LAYOUT_TOOL_ACCESS_POLICY } from 'src/engine/metadata-modules/page
 import { updatePageLayoutWidgetViewInputSchema } from 'src/engine/metadata-modules/page-layout/tools/schemas/update-page-layout-widget-view-input.schema';
 import { PageLayoutWidgetToolService } from 'src/engine/metadata-modules/page-layout/tools/services/page-layout-widget-tool.service';
 import {
-  buildPageLayoutWidgetToolOutput,
-  type PageLayoutWidgetToolOutput,
-} from 'src/engine/metadata-modules/page-layout/tools/utils/build-page-layout-widget-tool-output.util';
-import { computeWidgetViewFieldsUpsert } from 'src/engine/metadata-modules/page-layout/tools/utils/compute-widget-view-fields-upsert.util';
-import { computeWidgetViewFiltersUpsert } from 'src/engine/metadata-modules/page-layout/tools/utils/compute-widget-view-filters-upsert.util';
+  toPageLayoutWidgetResult,
+  type PageLayoutWidgetResult,
+} from 'src/engine/metadata-modules/page-layout/tools/utils/to-page-layout-widget-result.util';
+import { computeWidgetViewFieldsToUpsert } from 'src/engine/metadata-modules/page-layout/tools/utils/compute-widget-view-fields-to-upsert.util';
+import { computeWidgetViewFiltersToUpsert } from 'src/engine/metadata-modules/page-layout/tools/utils/compute-widget-view-filters-to-upsert.util';
 import { computeWidgetViewSettingsUpdate } from 'src/engine/metadata-modules/page-layout/tools/utils/compute-widget-view-settings-update.util';
-import { computeWidgetViewSortsUpsert } from 'src/engine/metadata-modules/page-layout/tools/utils/compute-widget-view-sorts-upsert.util';
+import { computeWidgetViewSortsToUpsert } from 'src/engine/metadata-modules/page-layout/tools/utils/compute-widget-view-sorts-to-upsert.util';
 import {
   ViewException,
   ViewExceptionCode,
@@ -46,7 +46,7 @@ export class UpdatePageLayoutWidgetViewTool extends BaseTool<
     input,
     context,
   }: ToolExecuteArgs<typeof updatePageLayoutWidgetViewInputSchema>): Promise<
-    ToolOutput<PageLayoutWidgetToolOutput>
+    ToolOutput<PageLayoutWidgetResult>
   > {
     const { workspaceId } = context;
     const { widgetId, fields, sorts, filters, filterGroups, ...settings } =
@@ -86,7 +86,7 @@ export class UpdatePageLayoutWidgetViewTool extends BaseTool<
       return {
         success: true,
         message: 'No changes requested',
-        result: buildPageLayoutWidgetToolOutput(details),
+        result: toPageLayoutWidgetResult(details),
       };
     }
 
@@ -97,17 +97,21 @@ export class UpdatePageLayoutWidgetViewTool extends BaseTool<
         widgetId,
         view: isEmptyObject(viewSettings) ? undefined : viewSettings,
         viewFields: isDefined(fields)
-          ? computeWidgetViewFieldsUpsert({
+          ? computeWidgetViewFieldsToUpsert({
               fields,
               view,
               flatFieldMetadataMaps,
             })
           : undefined,
         viewSorts: isDefined(sorts)
-          ? computeWidgetViewSortsUpsert({ sorts, view, flatFieldMetadataMaps })
+          ? computeWidgetViewSortsToUpsert({
+              sorts,
+              view,
+              flatFieldMetadataMaps,
+            })
           : undefined,
         ...(isDefined(filters) &&
-          computeWidgetViewFiltersUpsert({
+          computeWidgetViewFiltersToUpsert({
             filters,
             filterGroups,
             view,
@@ -124,7 +128,7 @@ export class UpdatePageLayoutWidgetViewTool extends BaseTool<
     return {
       success: true,
       message: `Updated widget "${updated.widget.title}".`,
-      result: buildPageLayoutWidgetToolOutput(updated),
+      result: toPageLayoutWidgetResult(updated),
     };
   }
 }

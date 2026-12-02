@@ -20,8 +20,8 @@ import {
   PageLayoutException,
   PageLayoutExceptionCode,
 } from 'src/engine/metadata-modules/page-layout/exceptions/page-layout.exception';
-import { findFieldName } from 'src/engine/metadata-modules/page-layout/tools/utils/find-field-name.util';
-import { findReadableWidgetView } from 'src/engine/metadata-modules/page-layout/tools/utils/find-readable-widget-view.util';
+import { findFieldMetadataNameById } from 'src/engine/metadata-modules/flat-field-metadata/utils/find-field-metadata-name-by-id.util';
+import { findActiveWidgetViewVisibleToCaller } from 'src/engine/metadata-modules/page-layout/tools/utils/find-active-widget-view-visible-to-caller.util';
 
 type RecordPageLayoutResult = Pick<PageLayoutDTO, 'id' | 'name'> & {
   objectMetadataId: string;
@@ -124,12 +124,12 @@ export class ListRecordPageLayoutsTool extends BaseTool<
                         position: widget.position,
                         layout: getPageLayoutWidgetLayout({
                           configuration: widget.configuration,
-                          viewType: findReadableWidgetView({
+                          viewType: findActiveWidgetViewVisibleToCaller({
                             configuration: widget.configuration,
                             flatViewMaps,
                           })?.type,
                         }),
-                        fieldName: findFieldName({
+                        fieldName: findFieldMetadataNameById({
                           fieldMetadataId:
                             widget.configuration.configurationType ===
                             WidgetConfigurationType.FIELD

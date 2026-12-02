@@ -18,7 +18,8 @@ import { CompleteViewUpsertService } from 'src/engine/metadata-modules/view/tool
 import { ViewAccessService } from 'src/engine/permissions/metadata-permissions/services/view-access.service';
 import { ViewToolIdentifierService } from 'src/engine/metadata-modules/view/tools/services/view-tool-identifier.service';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
-import { findFlatPageLayoutWidgetByViewId } from 'src/engine/metadata-modules/flat-page-layout-widget/utils/find-flat-page-layout-widget-by-view-id.util';
+import { resolveEffectiveFlatEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity-property.util';
+import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 import { type ViewDTO } from 'src/engine/metadata-modules/view/dtos/view.dto';
 import {
   ViewException,
@@ -217,7 +218,10 @@ export class UpsertCompleteViewTool extends BaseTool<
         })
       : undefined;
 
-    await this.assertViewIsNotWidgetViewOrThrow({ existingView, workspaceId });
+    await this.assertViewHasNoOwningWidgetOrThrow({
+      existingView,
+      workspaceId,
+    });
 
     if (!isDefined(existingView)) {
       await this.viewAccessService.canUserCreateView({
@@ -320,7 +324,7 @@ export class UpsertCompleteViewTool extends BaseTool<
     };
   }
 
-  private async assertViewIsNotWidgetViewOrThrow({
+  private async assertViewHasNoOwningWidgetOrThrow({
     existingView,
     workspaceId,
   }: {
@@ -339,10 +343,23 @@ export class UpsertCompleteViewTool extends BaseTool<
         { workspaceId, flatMapsKeys: ['flatPageLayoutWidgetMaps'] },
       );
 
-    const widget = findFlatPageLayoutWidgetByViewId({
-      flatPageLayoutWidgetMaps,
-      viewId: existingView.id,
-    });
+    const widget = Object.values(
+      flatPageLayoutWidgetMaps.byUniversalIdentifier,
+    ).find(
+      (candidate) =>
+        isDefined(candidate) &&
+        !isDefined(candidate.deletedAt) &&
+        (candidate.configuration.configurationType ===
+          WidgetConfigurationType.RECORD_TABLE ||
+          candidate.configuration.configurationType ===
+            WidgetConfigurationType.FIELD) &&
+        candidate.configuration.viewId === existingView.id &&
+        resolveEffectiveFlatEntityProperty({
+          metadataName: 'pageLayoutWidget',
+          flatEntity: candidate,
+          property: 'isActive',
+        }),
+    );
 
     if (!isDefined(widget)) {
       return;

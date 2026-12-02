@@ -7,7 +7,7 @@ import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/get-flat-object-metadata.mock';
 import { type FlatViewField } from 'src/engine/metadata-modules/flat-view-field/types/flat-view-field.type';
-import { computeWidgetViewFieldsUpsert } from 'src/engine/metadata-modules/page-layout/tools/utils/compute-widget-view-fields-upsert.util';
+import { computeWidgetViewFieldsToUpsert } from 'src/engine/metadata-modules/page-layout/tools/utils/compute-widget-view-fields-to-upsert.util';
 import { fromFlatViewFieldToViewFieldDto } from 'src/engine/metadata-modules/view-field/utils/from-flat-view-field-to-view-field-dto.util';
 
 const WORKSPACE_ID = '00000000-0000-4000-8000-000000000001';
@@ -199,9 +199,9 @@ const buildSnapshot = (
   viewFields: viewFields.map(fromFlatViewFieldToViewFieldDto),
 });
 
-describe('computeWidgetViewFieldsUpsert', () => {
+describe('computeWidgetViewFieldsToUpsert', () => {
   it('shows the listed fields in input order', () => {
-    const result = computeWidgetViewFieldsUpsert({
+    const result = computeWidgetViewFieldsToUpsert({
       fields: [
         { fieldName: 'name' },
         { fieldName: 'employees' },
@@ -221,7 +221,7 @@ describe('computeWidgetViewFieldsUpsert', () => {
   });
 
   it('hides unlisted rows after the listed fields and keeps their view field ids', () => {
-    const result = computeWidgetViewFieldsUpsert({
+    const result = computeWidgetViewFieldsToUpsert({
       fields: [{ fieldName: 'name' }, { fieldName: 'city' }],
       view: buildSnapshot(),
       flatFieldMetadataMaps,
@@ -240,7 +240,7 @@ describe('computeWidgetViewFieldsUpsert', () => {
   });
 
   it('pins the label identifier field first and visible when it is not listed', () => {
-    const result = computeWidgetViewFieldsUpsert({
+    const result = computeWidgetViewFieldsToUpsert({
       fields: [{ fieldName: 'employees' }],
       view: buildSnapshot(),
       flatFieldMetadataMaps,
@@ -259,7 +259,7 @@ describe('computeWidgetViewFieldsUpsert', () => {
   });
 
   it('pins the label identifier field first when it is listed last', () => {
-    const result = computeWidgetViewFieldsUpsert({
+    const result = computeWidgetViewFieldsToUpsert({
       fields: [
         { fieldName: 'city' },
         { fieldName: 'employees' },
@@ -282,7 +282,7 @@ describe('computeWidgetViewFieldsUpsert', () => {
   });
 
   it('adds a visible label identifier entry when the view has no row for it', () => {
-    const result = computeWidgetViewFieldsUpsert({
+    const result = computeWidgetViewFieldsToUpsert({
       fields: [{ fieldName: 'city' }],
       view: buildSnapshot([
         domainNameViewField,
@@ -305,7 +305,7 @@ describe('computeWidgetViewFieldsUpsert', () => {
   });
 
   it('creates an entry by field metadata id for a listed field without a view field row', () => {
-    const result = computeWidgetViewFieldsUpsert({
+    const result = computeWidgetViewFieldsToUpsert({
       fields: [
         { fieldName: 'name' },
         { fieldName: 'tagline' },
@@ -330,7 +330,7 @@ describe('computeWidgetViewFieldsUpsert', () => {
   });
 
   it('sends a size only for the fields given one', () => {
-    const result = computeWidgetViewFieldsUpsert({
+    const result = computeWidgetViewFieldsToUpsert({
       fields: [{ fieldName: 'name' }, { fieldName: 'city', size: 240 }],
       view: buildSnapshot(),
       flatFieldMetadataMaps,
@@ -355,7 +355,7 @@ describe('computeWidgetViewFieldsUpsert', () => {
   });
 
   it('keeps a listed field with isVisible false hidden at its position in the list', () => {
-    const result = computeWidgetViewFieldsUpsert({
+    const result = computeWidgetViewFieldsToUpsert({
       fields: [
         { fieldName: 'name' },
         { fieldName: 'employees', isVisible: false },
@@ -380,7 +380,7 @@ describe('computeWidgetViewFieldsUpsert', () => {
   });
 
   it('shows a listed field the view hides when isVisible is omitted', () => {
-    const result = computeWidgetViewFieldsUpsert({
+    const result = computeWidgetViewFieldsToUpsert({
       fields: [
         { fieldName: 'name' },
         { fieldName: 'city' },
@@ -404,7 +404,7 @@ describe('computeWidgetViewFieldsUpsert', () => {
 
   it('throws when every listed field has isVisible false', () => {
     expect(() =>
-      computeWidgetViewFieldsUpsert({
+      computeWidgetViewFieldsToUpsert({
         fields: [
           { fieldName: 'employees', isVisible: false },
           { fieldName: 'city', isVisible: false },
@@ -417,7 +417,7 @@ describe('computeWidgetViewFieldsUpsert', () => {
 
   it('throws when fields is empty', () => {
     expect(() =>
-      computeWidgetViewFieldsUpsert({
+      computeWidgetViewFieldsToUpsert({
         fields: [],
         view: buildSnapshot(),
         flatFieldMetadataMaps,
@@ -427,7 +427,7 @@ describe('computeWidgetViewFieldsUpsert', () => {
 
   it('throws when a field is listed twice', () => {
     expect(() =>
-      computeWidgetViewFieldsUpsert({
+      computeWidgetViewFieldsToUpsert({
         fields: [
           { fieldName: 'city' },
           { fieldName: 'name' },
@@ -441,7 +441,7 @@ describe('computeWidgetViewFieldsUpsert', () => {
 
   it('throws when a listed field only has an inactive view field row', () => {
     expect(() =>
-      computeWidgetViewFieldsUpsert({
+      computeWidgetViewFieldsToUpsert({
         fields: [{ fieldName: 'name' }, { fieldName: 'linkedinLink' }],
         view: buildSnapshot(),
         flatFieldMetadataMaps,
@@ -451,7 +451,7 @@ describe('computeWidgetViewFieldsUpsert', () => {
 
   it('throws when the unlisted label identifier field only has an inactive view field row', () => {
     expect(() =>
-      computeWidgetViewFieldsUpsert({
+      computeWidgetViewFieldsToUpsert({
         fields: [{ fieldName: 'city' }],
         view: buildSnapshot([
           buildViewField({
@@ -470,7 +470,7 @@ describe('computeWidgetViewFieldsUpsert', () => {
 
   describe('extra columns', () => {
     it('keeps an extra column at its listed position next to the regular column of the same field', () => {
-      const result = computeWidgetViewFieldsUpsert({
+      const result = computeWidgetViewFieldsToUpsert({
         fields: [
           { fieldName: 'name' },
           { fieldName: 'employees' },
@@ -503,7 +503,7 @@ describe('computeWidgetViewFieldsUpsert', () => {
     });
 
     it('hides an extra column left out of the list', () => {
-      const result = computeWidgetViewFieldsUpsert({
+      const result = computeWidgetViewFieldsToUpsert({
         fields: [
           { fieldName: 'name' },
           { fieldName: 'employees' },
@@ -532,7 +532,7 @@ describe('computeWidgetViewFieldsUpsert', () => {
     });
 
     it('hides the regular column of a field when only its extra column is listed', () => {
-      const result = computeWidgetViewFieldsUpsert({
+      const result = computeWidgetViewFieldsToUpsert({
         fields: [
           { fieldName: 'name' },
           {
@@ -563,7 +563,7 @@ describe('computeWidgetViewFieldsUpsert', () => {
 
     it('refuses an extraColumnId that is not an extra column of the listed field', () => {
       expect(() =>
-        computeWidgetViewFieldsUpsert({
+        computeWidgetViewFieldsToUpsert({
           fields: [
             { fieldName: 'name' },
             { fieldName: 'city', extraColumnId: EXTRA_EMPLOYEES_VIEW_FIELD_ID },
@@ -578,7 +578,7 @@ describe('computeWidgetViewFieldsUpsert', () => {
 
     it('refuses an extraColumnId on the label identifier field', () => {
       expect(() =>
-        computeWidgetViewFieldsUpsert({
+        computeWidgetViewFieldsToUpsert({
           fields: [
             { fieldName: 'name', extraColumnId: EXTRA_EMPLOYEES_VIEW_FIELD_ID },
             { fieldName: 'city' },
@@ -591,7 +591,7 @@ describe('computeWidgetViewFieldsUpsert', () => {
 
     it('refuses an extra column listed twice', () => {
       expect(() =>
-        computeWidgetViewFieldsUpsert({
+        computeWidgetViewFieldsToUpsert({
           fields: [
             {
               fieldName: 'employees',

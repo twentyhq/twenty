@@ -11,7 +11,7 @@ import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/get-flat-object-metadata.mock';
 import { type FlatViewSort } from 'src/engine/metadata-modules/flat-view-sort/types/flat-view-sort.type';
-import { computeWidgetViewSortsUpsert } from 'src/engine/metadata-modules/page-layout/tools/utils/compute-widget-view-sorts-upsert.util';
+import { computeWidgetViewSortsToUpsert } from 'src/engine/metadata-modules/page-layout/tools/utils/compute-widget-view-sorts-to-upsert.util';
 import { fromFlatViewSortToViewSortDto } from 'src/engine/metadata-modules/view-sort/utils/from-flat-view-sort-to-view-sort-dto.util';
 
 const WORKSPACE_ID = '00000000-0000-4000-8000-000000000001';
@@ -134,9 +134,9 @@ const twoSortsSnapshot = {
   ),
 };
 
-describe('computeWidgetViewSortsUpsert', () => {
+describe('computeWidgetViewSortsToUpsert', () => {
   it('keeps the id of the existing sort on the same field', () => {
-    const result = computeWidgetViewSortsUpsert({
+    const result = computeWidgetViewSortsToUpsert({
       sorts: [{ fieldName: 'createdAt', direction: ViewSortDirection.ASC }],
       view: snapshot,
       flatFieldMetadataMaps,
@@ -152,7 +152,7 @@ describe('computeWidgetViewSortsUpsert', () => {
   });
 
   it('sends a sort on a field without an existing sort with no id', () => {
-    const result = computeWidgetViewSortsUpsert({
+    const result = computeWidgetViewSortsToUpsert({
       sorts: [
         { fieldName: 'createdAt', direction: ViewSortDirection.DESC },
         { fieldName: 'name', direction: ViewSortDirection.DESC },
@@ -174,7 +174,7 @@ describe('computeWidgetViewSortsUpsert', () => {
 
   it('refuses a new sort placed before an existing one', () => {
     expect(() =>
-      computeWidgetViewSortsUpsert({
+      computeWidgetViewSortsToUpsert({
         sorts: [
           { fieldName: 'name', direction: ViewSortDirection.DESC },
           { fieldName: 'createdAt', direction: ViewSortDirection.DESC },
@@ -192,7 +192,7 @@ describe('computeWidgetViewSortsUpsert', () => {
     'refuses to clear a sort with a target the tool cannot recreate',
     (target) => {
       expect(() =>
-        computeWidgetViewSortsUpsert({
+        computeWidgetViewSortsToUpsert({
           sorts: [],
           view: {
             ...snapshot,
@@ -211,7 +211,7 @@ describe('computeWidgetViewSortsUpsert', () => {
       relationTargetFieldMetadataId: NAME_FIELD_ID,
     };
     expect(
-      computeWidgetViewSortsUpsert({
+      computeWidgetViewSortsToUpsert({
         sorts: [
           {
             fieldName: 'accountOwner',
@@ -234,7 +234,7 @@ describe('computeWidgetViewSortsUpsert', () => {
 
   it('refuses to create a lookup sort as a plain sort', () => {
     expect(() =>
-      computeWidgetViewSortsUpsert({
+      computeWidgetViewSortsToUpsert({
         sorts: [
           {
             fieldName: 'accountOwner',
@@ -250,7 +250,7 @@ describe('computeWidgetViewSortsUpsert', () => {
 
   it('returns no sorts for an empty list', () => {
     expect(
-      computeWidgetViewSortsUpsert({
+      computeWidgetViewSortsToUpsert({
         sorts: [],
         view: snapshot,
         flatFieldMetadataMaps,
@@ -259,7 +259,7 @@ describe('computeWidgetViewSortsUpsert', () => {
   });
 
   it('allows sorting on a many-to-one relation field', () => {
-    const result = computeWidgetViewSortsUpsert({
+    const result = computeWidgetViewSortsToUpsert({
       sorts: [{ fieldName: 'accountOwner', direction: ViewSortDirection.ASC }],
       view: snapshot,
       flatFieldMetadataMaps,
@@ -275,7 +275,7 @@ describe('computeWidgetViewSortsUpsert', () => {
 
   it('throws when a field is listed twice', () => {
     expect(() =>
-      computeWidgetViewSortsUpsert({
+      computeWidgetViewSortsToUpsert({
         sorts: [
           { fieldName: 'name', direction: ViewSortDirection.ASC },
           { fieldName: 'name', direction: ViewSortDirection.DESC },
@@ -288,7 +288,7 @@ describe('computeWidgetViewSortsUpsert', () => {
 
   it('throws when the field type cannot be sorted on', () => {
     expect(() =>
-      computeWidgetViewSortsUpsert({
+      computeWidgetViewSortsToUpsert({
         sorts: [{ fieldName: 'bio', direction: ViewSortDirection.ASC }],
         view: snapshot,
         flatFieldMetadataMaps,
@@ -298,7 +298,7 @@ describe('computeWidgetViewSortsUpsert', () => {
 
   it('throws when the field is a one-to-many relation', () => {
     expect(() =>
-      computeWidgetViewSortsUpsert({
+      computeWidgetViewSortsToUpsert({
         sorts: [{ fieldName: 'people', direction: ViewSortDirection.ASC }],
         view: snapshot,
         flatFieldMetadataMaps,
@@ -309,7 +309,7 @@ describe('computeWidgetViewSortsUpsert', () => {
   describe('with two existing sorts', () => {
     it('refuses existing sorts sent out of their current order', () => {
       expect(() =>
-        computeWidgetViewSortsUpsert({
+        computeWidgetViewSortsToUpsert({
           sorts: [
             { fieldName: 'name', direction: ViewSortDirection.ASC },
             { fieldName: 'createdAt', direction: ViewSortDirection.DESC },
@@ -322,7 +322,7 @@ describe('computeWidgetViewSortsUpsert', () => {
 
     it('keeps the id of the first sort when the second one is removed', () => {
       expect(
-        computeWidgetViewSortsUpsert({
+        computeWidgetViewSortsToUpsert({
           sorts: [
             { fieldName: 'createdAt', direction: ViewSortDirection.DESC },
           ],
@@ -339,7 +339,7 @@ describe('computeWidgetViewSortsUpsert', () => {
     });
 
     it('keeps both ids and adds a new sort without id after them', () => {
-      const result = computeWidgetViewSortsUpsert({
+      const result = computeWidgetViewSortsToUpsert({
         sorts: [
           { fieldName: 'createdAt', direction: ViewSortDirection.DESC },
           { fieldName: 'name', direction: ViewSortDirection.ASC },
@@ -375,7 +375,7 @@ describe('computeWidgetViewSortsUpsert', () => {
       'refuses to clear a sort with a target the tool cannot recreate',
       (target) => {
         expect(() =>
-          computeWidgetViewSortsUpsert({
+          computeWidgetViewSortsToUpsert({
             sorts: [],
             view: {
               ...snapshot,
@@ -389,7 +389,7 @@ describe('computeWidgetViewSortsUpsert', () => {
 
     it('returns no sorts for an empty list', () => {
       expect(
-        computeWidgetViewSortsUpsert({
+        computeWidgetViewSortsToUpsert({
           sorts: [],
           view: twoSortsSnapshot,
           flatFieldMetadataMaps,

@@ -7,8 +7,8 @@ import {
 import { isFlatPageLayoutWidgetConfigurationOfType } from 'src/engine/metadata-modules/flat-page-layout-widget/utils/is-flat-page-layout-widget-configuration-of-type.util';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 import { type PageLayoutWidgetDetails } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-widget-details.type';
-import { buildWidgetViewOutput } from 'src/engine/metadata-modules/page-layout/tools/utils/build-widget-view-output.util';
-import { findFieldName } from 'src/engine/metadata-modules/page-layout/tools/utils/find-field-name.util';
+import { toWidgetViewResult } from 'src/engine/metadata-modules/page-layout/tools/utils/to-widget-view-result.util';
+import { findFieldMetadataNameById } from 'src/engine/metadata-modules/flat-field-metadata/utils/find-field-metadata-name-by-id.util';
 
 const getIsUIEditable = ({
   widget,
@@ -38,7 +38,7 @@ const getIsUIEditable = ({
   return null;
 };
 
-export const buildPageLayoutWidgetToolOutput = ({
+export const toPageLayoutWidgetResult = ({
   widget,
   pageLayout,
   layout,
@@ -65,11 +65,11 @@ export const buildPageLayoutWidgetToolOutput = ({
       position: widget.position,
       pageObjectName: pageLayout.objectName ?? null,
       layout,
-      fieldName: findFieldName({
+      fieldName: findFieldMetadataNameById({
         fieldMetadataId: fieldConfiguration?.fieldMetadataId,
         flatFieldMetadataMaps,
       }),
-      nestedRelationFieldName: findFieldName({
+      nestedRelationFieldName: findFieldMetadataNameById({
         fieldMetadataId: fieldConfiguration?.nestedRelationFieldMetadataId,
         flatFieldMetadataMaps,
       }),
@@ -78,12 +78,12 @@ export const buildPageLayoutWidgetToolOutput = ({
       configuration: omit(widget.configuration, 'viewId'),
     },
     view: isDefined(view)
-      ? buildWidgetViewOutput({ view, flatFieldMetadataMaps })
+      ? toWidgetViewResult({ view, flatFieldMetadataMaps })
       : null,
     viewUnavailableReason,
   };
 };
 
-export type PageLayoutWidgetToolOutput = ReturnType<
-  typeof buildPageLayoutWidgetToolOutput
+export type PageLayoutWidgetResult = ReturnType<
+  typeof toPageLayoutWidgetResult
 >;

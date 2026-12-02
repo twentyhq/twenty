@@ -14,7 +14,7 @@ import {
 } from 'src/engine/metadata-modules/page-layout-widget/exceptions/page-layout-widget.exception';
 import { PageLayoutWidgetService } from 'src/engine/metadata-modules/page-layout-widget/services/page-layout-widget.service';
 import { type PageLayoutWidgetDetails } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-widget-details.type';
-import { findReadableWidgetView } from 'src/engine/metadata-modules/page-layout/tools/utils/find-readable-widget-view.util';
+import { findActiveWidgetViewVisibleToCaller } from 'src/engine/metadata-modules/page-layout/tools/utils/find-active-widget-view-visible-to-caller.util';
 import { getFieldWidgetDisplayModeOptions } from 'src/engine/metadata-modules/page-layout/tools/utils/get-field-widget-display-mode-options.util';
 import { getPageLayoutWidgetLayout } from 'src/engine/metadata-modules/page-layout/tools/utils/get-page-layout-widget-layout.util';
 import { getPageLayoutWidgetVisibility } from 'src/engine/metadata-modules/page-layout/tools/utils/get-page-layout-widget-visibility.util';
@@ -85,7 +85,10 @@ export class PageLayoutWidgetToolService {
     }
 
     const { configuration } = widget;
-    const storedView = findReadableWidgetView({ configuration, flatViewMaps });
+    const storedView = findActiveWidgetViewVisibleToCaller({
+      configuration,
+      flatViewMaps,
+    });
     const isField =
       configuration.configurationType === WidgetConfigurationType.FIELD;
     const showsView =

@@ -21,7 +21,7 @@ import { type FlatViewFilterGroup } from 'src/engine/metadata-modules/flat-view-
 import { type FlatViewFilter } from 'src/engine/metadata-modules/flat-view-filter/types/flat-view-filter.type';
 import { type FlatViewSort } from 'src/engine/metadata-modules/flat-view-sort/types/flat-view-sort.type';
 import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-view.type';
-import { buildWidgetViewOutput } from 'src/engine/metadata-modules/page-layout/tools/utils/build-widget-view-output.util';
+import { toWidgetViewResult } from 'src/engine/metadata-modules/page-layout/tools/utils/to-widget-view-result.util';
 import { fromFlatViewFieldToViewFieldDto } from 'src/engine/metadata-modules/view-field/utils/from-flat-view-field-to-view-field-dto.util';
 import { fromFlatViewFilterGroupToViewFilterGroupDto } from 'src/engine/metadata-modules/view-filter-group/utils/from-flat-view-filter-group-to-view-filter-group-dto.util';
 import { fromFlatViewFilterToViewFilterDto } from 'src/engine/metadata-modules/view-filter/utils/from-flat-view-filter-to-view-filter-dto.util';
@@ -475,7 +475,7 @@ const widgetView = {
 const buildVisibleViewOutput = (
   fields: FlatViewField[] = widgetView.viewFields,
 ) => ({
-  view: buildWidgetViewOutput({
+  view: toWidgetViewResult({
     flatFieldMetadataMaps: buildFlatEntityMaps(flatFields),
     view: {
       ...widgetView,
@@ -491,7 +491,7 @@ const buildVisibleViewOutput = (
   }),
 });
 
-describe('buildWidgetViewOutput', () => {
+describe('toWidgetViewResult', () => {
   describe('with a visible widget view', () => {
     it('reports the overridden label of a standard field', () => {
       const { view } = buildVisibleViewOutput();

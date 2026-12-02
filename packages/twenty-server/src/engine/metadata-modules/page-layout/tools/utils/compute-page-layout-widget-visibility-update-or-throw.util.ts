@@ -1,19 +1,55 @@
 import { isNull, isUndefined } from '@sniptt/guards';
-import { type ConditionalEvaluationDevice } from 'twenty-shared/conditional-evaluation';
+import {
+  buildCurrentRoleConditionalEvaluationNode,
+  buildDeviceConditionalEvaluationNode,
+  type ConditionalEvaluationDevice,
+  type ConditionalEvaluationNode,
+  joinConditionalEvaluationNodes,
+} from 'twenty-shared/conditional-evaluation';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
-import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
+import { type FlatRoleMaps } from 'src/engine/metadata-modules/flat-role/types/flat-role-maps.type';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
 import {
   PageLayoutWidgetException,
   PageLayoutWidgetExceptionCode,
 } from 'src/engine/metadata-modules/page-layout-widget/exceptions/page-layout-widget.exception';
-import { buildPageLayoutWidgetConditionalAvailability } from 'src/engine/metadata-modules/page-layout/tools/utils/build-page-layout-widget-conditional-availability.util';
-import { resolveAssignableRoleUniversalIdentifiersOrThrow } from 'src/engine/metadata-modules/page-layout/tools/utils/resolve-assignable-role-universal-identifiers-or-throw.util';
+import { type PageLayoutWidgetVisibilitySource } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-widget-visibility.type';
 
 const LEGACY_VISIBILITY_RESET = {
   conditionalAvailabilityExpression: null,
   conditionalDisplay: null,
+};
+
+const buildRoleConditionOrThrow = (
+  roleLabels: string[],
+  flatRoleMaps: FlatRoleMaps,
+) => {
+  const assignableFlatRoles = Object.values(
+    flatRoleMaps.byUniversalIdentifier,
+  ).filter(
+    (flatRole): flatRole is FlatRole =>
+      isDefined(flatRole) && flatRole.canBeAssignedToUsers,
+  );
+
+  const nodes = [...new Set(roleLabels)].map((roleLabel) => {
+    const flatRole = assignableFlatRoles.find(
+      (assignableFlatRole) => assignableFlatRole.label === roleLabel,
+    );
+
+    if (!isDefined(flatRole)) {
+      throw new PageLayoutWidgetException(
+        `Role "${roleLabel}" not found or not assignable to members. Roles: ${assignableFlatRoles.map((assignableFlatRole) => assignableFlatRole.label).join(', ')}.`,
+        PageLayoutWidgetExceptionCode.INVALID_PAGE_LAYOUT_WIDGET_DATA,
+      );
+    }
+
+    return buildCurrentRoleConditionalEvaluationNode(
+      flatRole.universalIdentifier,
+    );
+  });
+
+  return joinConditionalEvaluationNodes({ logicalOperator: 'OR', nodes });
 };
 
 export const computePageLayoutWidgetVisibilityUpdateOrThrow = ({
@@ -26,8 +62,8 @@ export const computePageLayoutWidgetVisibilityUpdateOrThrow = ({
     | null
     | undefined;
   isWidgetConditionalAvailabilityEnabled: boolean;
-  flatRoleMaps: Pick<FlatEntityMaps<FlatRole>, 'byUniversalIdentifier'>;
-}) => {
+  flatRoleMaps: FlatRoleMaps;
+}): Partial<PageLayoutWidgetVisibilitySource> => {
   if (isUndefined(visibility)) {
     return {};
   }
@@ -45,21 +81,27 @@ export const computePageLayoutWidgetVisibilityUpdateOrThrow = ({
     );
   }
 
-  if (isNonEmptyArray(roleLabels) && !isWidgetConditionalAvailabilityEnabled) {
-    throw new PageLayoutWidgetException(
-      'Role-based visibility is not enabled in this workspace; only device is available.',
-      PageLayoutWidgetExceptionCode.INVALID_PAGE_LAYOUT_WIDGET_DATA,
-    );
+  const conditions: ConditionalEvaluationNode[] = [];
+
+  if (isNonEmptyArray(roleLabels)) {
+    if (!isWidgetConditionalAvailabilityEnabled) {
+      throw new PageLayoutWidgetException(
+        'Role-based visibility is not enabled in this workspace; only device is available.',
+        PageLayoutWidgetExceptionCode.INVALID_PAGE_LAYOUT_WIDGET_DATA,
+      );
+    }
+
+    conditions.push(buildRoleConditionOrThrow(roleLabels, flatRoleMaps));
+  }
+
+  if (isDefined(visibility.device)) {
+    conditions.push(buildDeviceConditionalEvaluationNode(visibility.device));
   }
 
   return {
-    conditionalAvailability: buildPageLayoutWidgetConditionalAvailability({
-      device: visibility.device,
-      roleUniversalIdentifiers:
-        resolveAssignableRoleUniversalIdentifiersOrThrow({
-          roleLabels,
-          flatRoleMaps,
-        }),
+    conditionalAvailability: joinConditionalEvaluationNodes({
+      logicalOperator: 'AND',
+      nodes: conditions,
     }),
     ...LEGACY_VISIBILITY_RESET,
   };

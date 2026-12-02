@@ -12,7 +12,7 @@ import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-m
 import { sortByPositionInViewFilterGroup } from 'src/engine/metadata-modules/flat-view/utils/sort-by-position-in-view-filter-group.util';
 import { resolveEffectiveFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity.util';
 import { type WidgetView } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-widget-details.type';
-import { findFieldName } from 'src/engine/metadata-modules/page-layout/tools/utils/find-field-name.util';
+import { findFieldMetadataNameById } from 'src/engine/metadata-modules/flat-field-metadata/utils/find-field-metadata-name-by-id.util';
 
 const buildColumnRelationScopeOutput = ({
   relationScope,
@@ -69,7 +69,7 @@ const buildColumnRelationScopeOutput = ({
   aggregateOperation: relationScope.aggregateOperation ?? null,
 });
 
-export const buildWidgetViewOutput = ({
+export const toWidgetViewResult = ({
   view,
   flatFieldMetadataMaps,
 }: {
@@ -78,7 +78,7 @@ export const buildWidgetViewOutput = ({
 }) => {
   const viewFilters = view.viewFilters ?? [];
   const toFieldName = (fieldMetadataId: string | null | undefined) =>
-    findFieldName({ fieldMetadataId, flatFieldMetadataMaps });
+    findFieldMetadataNameById({ fieldMetadataId, flatFieldMetadataMaps });
 
   const anchorFilters = viewFilters.filter(isCurrentRecordViewFilter);
   const userFilters = sortByPositionInViewFilterGroup(

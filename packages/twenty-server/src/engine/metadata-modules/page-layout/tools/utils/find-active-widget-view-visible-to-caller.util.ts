@@ -2,14 +2,13 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
-import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatPageLayoutWidget } from 'src/engine/metadata-modules/flat-page-layout-widget/types/flat-page-layout-widget.type';
 import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-view.type';
 import { resolveEffectiveFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity.util';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
-import { isViewVisibleToCaller } from 'src/engine/metadata-modules/view/utils/is-view-visible-to-caller.util';
+import { findFlatViewVisibleToCaller } from 'src/engine/metadata-modules/flat-view/utils/find-flat-view-visible-to-caller.util';
 
-export const findReadableWidgetView = ({
+export const findActiveWidgetViewVisibleToCaller = ({
   configuration,
   flatViewMaps,
 }: {
@@ -25,12 +24,12 @@ export const findReadableWidgetView = ({
     return undefined;
   }
 
-  const storedView = findFlatEntityByIdInFlatEntityMaps({
-    flatEntityId: configuration.viewId,
-    flatEntityMaps: flatViewMaps,
+  const storedView = findFlatViewVisibleToCaller({
+    viewId: configuration.viewId,
+    flatViewMaps,
   });
 
-  if (!isDefined(storedView) || !isViewVisibleToCaller({ view: storedView })) {
+  if (!isDefined(storedView)) {
     return undefined;
   }
 

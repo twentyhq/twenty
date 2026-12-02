@@ -24,7 +24,7 @@ import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 import { createOneViewFilter } from 'test/integration/metadata/suites/view-filter/utils/create-one-view-filter.util';
 import { findOneView } from 'test/integration/metadata/suites/view/utils/find-one-view.util';
-import { type PageLayoutWidgetToolOutput } from 'src/engine/metadata-modules/page-layout/tools/utils/build-page-layout-widget-tool-output.util';
+import { type PageLayoutWidgetResult } from 'src/engine/metadata-modules/page-layout/tools/utils/to-page-layout-widget-result.util';
 
 const NAME_PREFIX = 'MCP page layout tools';
 const CURRENT_RECORD_FILTER_VALUE =
@@ -56,13 +56,13 @@ const runPageLayoutTool = async <TResult>({
 };
 
 const getWidget = (widgetId: string) =>
-  runPageLayoutTool<PageLayoutWidgetToolOutput>({
+  runPageLayoutTool<PageLayoutWidgetResult>({
     toolName: 'get_page_layout_widget',
     toolArguments: { widgetId },
   });
 
 const updateWidgetView = (toolArguments: Record<string, unknown>) =>
-  runPageLayoutTool<PageLayoutWidgetToolOutput>({
+  runPageLayoutTool<PageLayoutWidgetResult>({
     toolName: 'update_page_layout_widget_view',
     toolArguments,
   });
@@ -96,7 +96,7 @@ const toFieldVisibility = ({
   fieldName,
   isVisible,
 }: Pick<
-  NonNullable<PageLayoutWidgetToolOutput['view']>['fields'][number],
+  NonNullable<PageLayoutWidgetResult['view']>['fields'][number],
   'fieldName' | 'isVisible'
 >) => ({
   fieldName,

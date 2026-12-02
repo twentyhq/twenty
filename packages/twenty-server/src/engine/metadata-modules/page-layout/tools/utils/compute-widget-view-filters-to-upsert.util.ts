@@ -28,58 +28,6 @@ type WidgetViewFilterInput = NonNullable<
   UpdatePageLayoutWidgetViewInput['filters']
 >[number];
 
-type WidgetViewFilterGroupInput = NonNullable<
-  UpdatePageLayoutWidgetViewInput['filterGroups']
->[number];
-
-const validateFilterGroupsOrThrow = (
-  filterGroups: WidgetViewFilterGroupInput[],
-) => {
-  const duplicateGroupId = findDuplicateValue(
-    filterGroups.map((filterGroup) => filterGroup.id),
-  );
-
-  if (isDefined(duplicateGroupId)) {
-    throw buildInvalidViewDataException(
-      `Filter group id "${duplicateGroupId}" is used twice.`,
-    );
-  }
-
-  const groupInputById = new Map(
-    filterGroups.map((filterGroup) => [filterGroup.id, filterGroup]),
-  );
-
-  const rootGroups = filterGroups.filter(
-    (filterGroup) => !isDefined(filterGroup.parentFilterGroupId),
-  );
-
-  if (rootGroups.length > 1) {
-    throw buildInvalidViewDataException(
-      'Only one top-level filter group is applied. Nest the others under it with parentFilterGroupId.',
-    );
-  }
-
-  for (const filterGroup of filterGroups) {
-    if (!isDefined(filterGroup.parentFilterGroupId)) {
-      continue;
-    }
-
-    const parentGroup = groupInputById.get(filterGroup.parentFilterGroupId);
-
-    if (!isDefined(parentGroup)) {
-      throw buildInvalidViewDataException(
-        `Filter group "${filterGroup.id}" references parentFilterGroupId "${filterGroup.parentFilterGroupId}", which is not in filterGroups.`,
-      );
-    }
-
-    if (isDefined(parentGroup.parentFilterGroupId)) {
-      throw buildInvalidViewDataException(
-        `Filter groups nest one level deep: the parent of "${filterGroup.id}" must be the top-level group.`,
-      );
-    }
-  }
-};
-
 const validateSubFieldNameOrThrow = ({
   subFieldName,
   flatFieldMetadata,
@@ -146,7 +94,7 @@ const resolveRelationTargetFlatFieldMetadataOrThrow = ({
   });
 };
 
-export const computeWidgetViewFiltersUpsert = ({
+export const computeWidgetViewFiltersToUpsert = ({
   filters,
   filterGroups = [],
   view,
@@ -154,7 +102,7 @@ export const computeWidgetViewFiltersUpsert = ({
   flatObjectMetadataMaps,
 }: {
   filters: WidgetViewFilterInput[];
-  filterGroups?: WidgetViewFilterGroupInput[];
+  filterGroups?: UpdatePageLayoutWidgetViewInput['filterGroups'];
   view: Pick<WidgetView, 'objectMetadata' | 'viewFilters' | 'viewFilterGroups'>;
   flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
   flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
@@ -170,8 +118,6 @@ export const computeWidgetViewFiltersUpsert = ({
       "This widget's record scope filter sits inside a filter group; ask the user to edit its filters in Edit Layout.",
     );
   }
-
-  validateFilterGroupsOrThrow(filterGroups);
 
   const duplicateFilterId = findDuplicateValue(
     filters.map((filter) => filter.id).filter(isDefined),
@@ -191,12 +137,27 @@ export const computeWidgetViewFiltersUpsert = ({
       .filter((viewFilter) => !isCurrentRecordViewFilter(viewFilter))
       .map((viewFilter) => [viewFilter.id, viewFilter]),
   );
-  const filterGroupIdByKey = new Map(
-    filterGroups.map((filterGroup) => [
-      filterGroup.id,
-      existingFilterGroupIds.has(filterGroup.id) ? filterGroup.id : v4(),
-    ]),
-  );
+  const filterGroupIdByKey = new Map<string, string>();
+  let rootGroupKey: string | undefined;
+
+  for (const { id, parentFilterGroupId } of filterGroups) {
+    if (filterGroupIdByKey.has(id)) {
+      throw buildInvalidViewDataException(
+        `Filter group id "${id}" is used twice.`,
+      );
+    }
+
+    if (!isDefined(parentFilterGroupId)) {
+      if (isDefined(rootGroupKey)) {
+        throw buildInvalidViewDataException(
+          'Only one top-level filter group is applied. Nest the others under it with parentFilterGroupId.',
+        );
+      }
+      rootGroupKey = id;
+    }
+
+    filterGroupIdByKey.set(id, existingFilterGroupIds.has(id) ? id : v4());
+  }
 
   const filterCountByGroupKey = new Map<string, number>();
 
@@ -330,6 +291,19 @@ export const computeWidgetViewFiltersUpsert = ({
         };
       }
 
+      const parentViewFilterGroupId = filterGroupIdByKey.get(parentKey);
+
+      if (!isDefined(parentViewFilterGroupId)) {
+        throw buildInvalidViewDataException(
+          `Filter group "${filterGroup.id}" references parentFilterGroupId "${parentKey}", which is not in filterGroups.`,
+        );
+      }
+      if (parentKey !== rootGroupKey) {
+        throw buildInvalidViewDataException(
+          `Filter groups nest one level deep: the parent of "${filterGroup.id}" must be the top-level group.`,
+        );
+      }
+
       const siblingIndex = childGroupCountByParentKey.get(parentKey) ?? 0;
 
       childGroupCountByParentKey.set(parentKey, siblingIndex + 1);
@@ -337,7 +311,7 @@ export const computeWidgetViewFiltersUpsert = ({
       return {
         id: filterGroupIdByKey.get(filterGroup.id),
         logicalOperator: filterGroup.logicalOperator,
-        parentViewFilterGroupId: filterGroupIdByKey.get(parentKey) ?? null,
+        parentViewFilterGroupId,
         positionInViewFilterGroup:
           (filterCountByGroupKey.get(parentKey) ?? 0) + siblingIndex,
       };

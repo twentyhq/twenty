@@ -24,7 +24,7 @@ import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout
 import { type PageLayoutWidgetConfigurationTypeSettings } from 'src/engine/metadata-modules/page-layout-widget/types/page-layout-widget-configuration.type';
 import { fromFlatPageLayoutWidgetToPageLayoutWidgetDto } from 'src/engine/metadata-modules/page-layout-widget/utils/from-flat-page-layout-widget-to-page-layout-widget-dto.util';
 import { computeFieldWidgetConfigurationUpdate } from 'src/engine/metadata-modules/page-layout/tools/utils/compute-field-widget-configuration-update.util';
-import { findReadableWidgetView } from 'src/engine/metadata-modules/page-layout/tools/utils/find-readable-widget-view.util';
+import { findActiveWidgetViewVisibleToCaller } from 'src/engine/metadata-modules/page-layout/tools/utils/find-active-widget-view-visible-to-caller.util';
 import { fromFlatViewFilterToViewFilterDto } from 'src/engine/metadata-modules/view-filter/utils/from-flat-view-filter-to-view-filter-dto.util';
 import { fromFlatViewToViewDto } from 'src/engine/metadata-modules/view/utils/from-flat-view-to-view-dto.util';
 
@@ -254,7 +254,7 @@ const computeUpdate = ({
   flatViews?: FlatView[];
   flatViewFilters?: FlatViewFilter[];
 }) => {
-  const storedView = findReadableWidgetView({
+  const storedView = findActiveWidgetViewVisibleToCaller({
     configuration: flatWidget.configuration,
     flatViewMaps: buildFlatEntityMapsOf(flatViews),
   });

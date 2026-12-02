@@ -2,6 +2,7 @@ import {
   buildCurrentRoleConditionalEvaluationNode,
   buildDeviceConditionalEvaluationNode,
   CONDITIONAL_EVALUATION_DEVICES,
+  type ConditionalEvaluationDevice,
   type ConditionalEvaluationNode,
 } from 'twenty-shared/conditional-evaluation';
 
@@ -9,6 +10,7 @@ import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-enti
 import { addFlatEntityToFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/add-flat-entity-to-flat-entity-maps-or-throw.util';
 import { type FlatRoleMaps } from 'src/engine/metadata-modules/flat-role/types/flat-role-maps.type';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
+import { computePageLayoutWidgetVisibilityUpdateOrThrow } from 'src/engine/metadata-modules/page-layout/tools/utils/compute-page-layout-widget-visibility-update-or-throw.util';
 import { getPageLayoutWidgetVisibility } from 'src/engine/metadata-modules/page-layout/tools/utils/get-page-layout-widget-visibility.util';
 
 const SALES_ROLE_UNIVERSAL_IDENTIFIER = '11111111-1111-4111-8111-111111111111';
@@ -373,4 +375,167 @@ describe('getPageLayoutWidgetVisibility', () => {
       }),
     ).toEqual({ mode: 'CUSTOM', conditionalAvailability: STAGE_IS_WON_NODE });
   });
+});
+
+describe('computePageLayoutWidgetVisibilityUpdateOrThrow', () => {
+  it('changes nothing when visibility is not sent', () => {
+    expect(
+      computePageLayoutWidgetVisibilityUpdateOrThrow({
+        visibility: undefined,
+        isWidgetConditionalAvailabilityEnabled: false,
+        flatRoleMaps: createEmptyFlatEntityMaps(),
+      }),
+    ).toEqual({});
+  });
+
+  it('clears every visibility column when visibility is null', () => {
+    expect(
+      computePageLayoutWidgetVisibilityUpdateOrThrow({
+        visibility: null,
+        isWidgetConditionalAvailabilityEnabled: false,
+        flatRoleMaps: createEmptyFlatEntityMaps(),
+      }),
+    ).toEqual({
+      conditionalAvailability: null,
+      conditionalAvailabilityExpression: null,
+      conditionalDisplay: null,
+    });
+  });
+
+  it('writes device visibility and clears the legacy visibility columns', () => {
+    expect(
+      computePageLayoutWidgetVisibilityUpdateOrThrow({
+        visibility: { device: 'MOBILE' },
+        isWidgetConditionalAvailabilityEnabled: false,
+        flatRoleMaps: createEmptyFlatEntityMaps(),
+      }),
+    ).toEqual({
+      conditionalAvailability: buildDeviceConditionalEvaluationNode('MOBILE'),
+      conditionalAvailabilityExpression: null,
+      conditionalDisplay: null,
+    });
+  });
+
+  it('refuses a visibility with neither device nor roles', () => {
+    expect(() =>
+      computePageLayoutWidgetVisibilityUpdateOrThrow({
+        visibility: { roles: [] },
+        isWidgetConditionalAvailabilityEnabled: true,
+        flatRoleMaps: createEmptyFlatEntityMaps(),
+      }),
+    ).toThrow(
+      'visibility needs device or roles; use null to show the widget to everyone.',
+    );
+  });
+
+  it('refuses role visibility when conditional availability is not enabled', () => {
+    expect(() =>
+      computePageLayoutWidgetVisibilityUpdateOrThrow({
+        visibility: { device: 'DESKTOP', roles: ['Sales'] },
+        isWidgetConditionalAvailabilityEnabled: false,
+        flatRoleMaps: createEmptyFlatEntityMaps(),
+      }),
+    ).toThrow(
+      'Role-based visibility is not enabled in this workspace; only device is available.',
+    );
+  });
+
+  it('refuses a role label that matches no assignable role', () => {
+    expect(() =>
+      computePageLayoutWidgetVisibilityUpdateOrThrow({
+        visibility: { roles: ['Sales'] },
+        isWidgetConditionalAvailabilityEnabled: true,
+        flatRoleMaps: createEmptyFlatEntityMaps(),
+      }),
+    ).toThrow('Role "Sales" not found or not assignable to members.');
+  });
+
+  it.each(['Marketing', 'Agent only'])(
+    'rejects role %s and lists assignable roles',
+    (label) => {
+      expect(() =>
+        computePageLayoutWidgetVisibilityUpdateOrThrow({
+          visibility: { roles: [label] },
+          flatRoleMaps: FLAT_ROLE_MAPS,
+          isWidgetConditionalAvailabilityEnabled: true,
+        }),
+      ).toThrow(
+        `Role "${label}" not found or not assignable to members. Roles: Sales, Support.`,
+      );
+    },
+  );
+
+  it.each<{
+    device?: ConditionalEvaluationDevice;
+    roles: string[];
+    expectedRoles: string[];
+    expectedCondition: ConditionalEvaluationNode;
+  }>([
+    {
+      device: 'MOBILE',
+      roles: [],
+      expectedRoles: [],
+      expectedCondition: MOBILE_NODE,
+    },
+    {
+      roles: ['Sales'],
+      expectedRoles: ['Sales'],
+      expectedCondition: SALES_ROLE_NODE,
+    },
+    {
+      roles: ['Support', 'Sales', 'Support'],
+      expectedRoles: ['Support', 'Sales'],
+      expectedCondition: {
+        type: 'GROUP',
+        logicalOperator: 'OR',
+        children: [SUPPORT_ROLE_NODE, SALES_ROLE_NODE],
+      },
+    },
+    {
+      device: 'MOBILE',
+      roles: ['Support'],
+      expectedRoles: ['Support'],
+      expectedCondition: {
+        type: 'GROUP',
+        logicalOperator: 'AND',
+        children: [SUPPORT_ROLE_NODE, MOBILE_NODE],
+      },
+    },
+    {
+      device: 'DESKTOP',
+      roles: ['Sales', 'Support'],
+      expectedRoles: ['Sales', 'Support'],
+      expectedCondition: {
+        type: 'GROUP',
+        logicalOperator: 'AND',
+        children: [SALES_OR_SUPPORT_NODE, DESKTOP_NODE],
+      },
+    },
+  ])(
+    'writes and reads visibility for $roles on $device',
+    ({ device, roles, expectedRoles, expectedCondition }) => {
+      const update = computePageLayoutWidgetVisibilityUpdateOrThrow({
+        visibility: { device, roles },
+        flatRoleMaps: FLAT_ROLE_MAPS,
+        isWidgetConditionalAvailabilityEnabled: true,
+      });
+
+      expect(update.conditionalAvailability).toEqual(expectedCondition);
+      expect(
+        getPageLayoutWidgetVisibility({
+          flatWidget: {
+            conditionalAvailability: update.conditionalAvailability ?? null,
+            conditionalAvailabilityExpression: null,
+            conditionalDisplay: null,
+          },
+          flatRoleMaps: FLAT_ROLE_MAPS,
+          isWidgetConditionalAvailabilityEnabled: true,
+        }),
+      ).toEqual({
+        mode: 'CONDITIONS',
+        roles: expectedRoles,
+        device: device ?? null,
+      });
+    },
+  );
 });

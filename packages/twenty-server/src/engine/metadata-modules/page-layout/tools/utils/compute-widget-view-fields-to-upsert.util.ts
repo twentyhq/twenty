@@ -58,7 +58,7 @@ const prependLabelIdentifierDraftWhenMissingOrThrow = ({
   ];
 };
 
-export const computeWidgetViewFieldsUpsert = ({
+export const computeWidgetViewFieldsToUpsert = ({
   fields,
   view,
   flatFieldMetadataMaps,

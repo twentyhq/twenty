@@ -6,7 +6,7 @@ import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
-import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
+import { findFieldMetadataNameById } from 'src/engine/metadata-modules/flat-field-metadata/utils/find-field-metadata-name-by-id.util';
 import { ViewFieldService } from 'src/engine/metadata-modules/view-field/services/view-field.service';
 import { VIEW_FIELD_ACCESS_POLICY } from 'src/engine/metadata-modules/view-field/constants/view-field-access-policy.constant';
 
@@ -57,11 +57,10 @@ export class GetViewFieldsTool extends BaseTool<
     const viewFieldsWithNames = viewFields.map((viewField) => ({
       id: viewField.id,
       fieldMetadataId: viewField.fieldMetadataId,
-      fieldName:
-        findFlatEntityByIdInFlatEntityMaps({
-          flatEntityMaps: flatFieldMetadataMaps,
-          flatEntityId: viewField.fieldMetadataId,
-        })?.name ?? null,
+      fieldName: findFieldMetadataNameById({
+        flatFieldMetadataMaps,
+        fieldMetadataId: viewField.fieldMetadataId,
+      }),
       viewId: viewField.viewId,
       isVisible: viewField.isVisible,
       size: viewField.size,

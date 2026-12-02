@@ -13,7 +13,7 @@ import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-m
 import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/get-flat-object-metadata.mock';
 import { type FlatViewFilterGroup } from 'src/engine/metadata-modules/flat-view-filter-group/types/flat-view-filter-group.type';
 import { type FlatViewFilter } from 'src/engine/metadata-modules/flat-view-filter/types/flat-view-filter.type';
-import { computeWidgetViewFiltersUpsert } from 'src/engine/metadata-modules/page-layout/tools/utils/compute-widget-view-filters-upsert.util';
+import { computeWidgetViewFiltersToUpsert } from 'src/engine/metadata-modules/page-layout/tools/utils/compute-widget-view-filters-to-upsert.util';
 import { fromFlatViewFilterGroupToViewFilterGroupDto } from 'src/engine/metadata-modules/view-filter-group/utils/from-flat-view-filter-group-to-view-filter-group-dto.util';
 import { fromFlatViewFilterToViewFilterDto } from 'src/engine/metadata-modules/view-filter/utils/from-flat-view-filter-to-view-filter-dto.util';
 
@@ -205,7 +205,7 @@ const buildSnapshot = ({
 });
 
 type ComputeWidgetViewFiltersUpsertArgs = Parameters<
-  typeof computeWidgetViewFiltersUpsert
+  typeof computeWidgetViewFiltersToUpsert
 >[0];
 
 type WidgetViewFilterValue =
@@ -218,7 +218,7 @@ const compute = ({
 }: Pick<ComputeWidgetViewFiltersUpsertArgs, 'filters' | 'filterGroups'> & {
   snapshot?: ReturnType<typeof buildSnapshot>;
 }) =>
-  computeWidgetViewFiltersUpsert({
+  computeWidgetViewFiltersToUpsert({
     filters,
     filterGroups,
     view: snapshot,
@@ -237,7 +237,7 @@ const EXPECTED_ANCHOR_VIEW_FILTER = {
   relationTargetFieldMetadataId: null,
 };
 
-describe('computeWidgetViewFiltersUpsert', () => {
+describe('computeWidgetViewFiltersToUpsert', () => {
   describe('record scope filter', () => {
     it.each<{ valueKind: string; anchorValue: FlatViewFilter['value'] }>([
       { valueKind: 'string', anchorValue: ANCHOR_STRING_VALUE },

@@ -8,7 +8,7 @@ import { isFlatFieldMetadataOfType } from 'src/engine/metadata-modules/flat-fiel
 import { type UpdatePageLayoutWidgetViewInput } from 'src/engine/metadata-modules/page-layout/tools/schemas/update-page-layout-widget-view-input.schema';
 import { type WidgetView } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-widget-details.type';
 import { buildInvalidViewDataException } from 'src/engine/metadata-modules/page-layout/tools/utils/build-invalid-view-data-exception.util';
-import { findFieldName } from 'src/engine/metadata-modules/page-layout/tools/utils/find-field-name.util';
+import { findFieldMetadataNameById } from 'src/engine/metadata-modules/flat-field-metadata/utils/find-field-metadata-name-by-id.util';
 import { findDuplicateValue } from 'src/engine/metadata-modules/page-layout/tools/utils/find-duplicate-value.util';
 import { resolveWidgetViewFieldByNameOrThrow } from 'src/engine/metadata-modules/page-layout/tools/utils/resolve-widget-view-field-by-name-or-throw.util';
 import { type UpsertViewWidgetViewSortInput } from 'src/engine/metadata-modules/view/dtos/inputs/upsert-view-widget-view-sort.input';
@@ -18,7 +18,7 @@ const isWidgetViewSortableField = (flatFieldMetadata: FlatFieldMetadata) =>
   (isFlatFieldMetadataOfType(flatFieldMetadata, FieldMetadataType.RELATION) &&
     flatFieldMetadata.settings?.relationType === RelationType.MANY_TO_ONE);
 
-export const computeWidgetViewSortsUpsert = ({
+export const computeWidgetViewSortsToUpsert = ({
   sorts,
   view,
   flatFieldMetadataMaps,
@@ -62,7 +62,7 @@ export const computeWidgetViewSortsUpsert = ({
           subFieldName !== (existingSort?.subFieldName ?? null)) ||
         (relationTargetFieldName !== undefined &&
           relationTargetFieldName !==
-            findFieldName({
+            findFieldMetadataNameById({
               fieldMetadataId: existingSort?.relationTargetFieldMetadataId,
               flatFieldMetadataMaps,
             }))
