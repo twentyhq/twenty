@@ -23972,6 +23972,12 @@ msgstr "Sanani tanlang"
 msgid "Pick a send time in the future."
 msgstr "Kelajakdagi yuborish vaqtini tanlang."
 
+#. js-lingui-id: Taz9VV
+#: src/modules/settings/components/SettingsImageInput.tsx
+#: src/modules/settings/components/SettingsImageInput.tsx
+msgid "Pick a square PNG, JPEG, GIF or WebP up to {maxSizeInMb} MB."
+msgstr ""
+
 #. js-lingui-id: Lu0MSt
 #: src/pages/settings/ai/components/SettingsAiAssistantSection.tsx
 msgid "Pick a starting point, then make it yours"
@@ -31515,6 +31521,16 @@ msgstr "Bu funksiya Organization rejasi tarkibiga kiradi"
 msgid "This file cannot be previewed because it is hosted locally."
 msgstr "Ushbu faylni oldindan ko‘rib bo‘lmaydi, chunki u lokal holda joylashtirilgan."
 
+#. js-lingui-id: xrE91h
+#: src/modules/settings/components/SettingsImageInput.tsx
+msgid "This file is too large ({fileSize})"
+msgstr ""
+
+#. js-lingui-id: ggrKqL
+#: src/modules/settings/components/SettingsImageInput.tsx
+msgid "This file isn't a PNG, JPEG, GIF or WebP"
+msgstr ""
+
 #. js-lingui-id: hMvPrD
 #: src/modules/activities/files/components/DocumentViewer.tsx
 msgid "This file type cannot be previewed. Please download the file to view it."
@@ -34684,10 +34700,10 @@ msgstr "Biz shu maydonlar bo‘yicha mos kelishini tekshiramiz. Agar {0} allaqac
 msgid "We sell subscriptions to design teams."
 msgstr "Biz dizayn jamoalariga obunalarni sotamiz."
 
-#. js-lingui-id: id6ein
+#. js-lingui-id: ZikB5l
 #: src/modules/settings/components/SettingsImageInput.tsx
-msgid "We support your square PNGs, JPEGs and GIFs under 10MB"
-msgstr "Biz 10MB gacha bo‘lgan kvadrat PNG, JPEG va GIF fayllarini qo‘llab-quvvatlaymiz"
+msgid "We support your square PNGs, JPEGs, GIFs and WebPs up to {maxSizeInMb} MB"
+msgstr ""
 
 #. js-lingui-id: QbhLXt
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
