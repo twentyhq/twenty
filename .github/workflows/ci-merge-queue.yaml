@@ -25,7 +25,8 @@ jobs:
   ci-merge-queue-status-check:
     if: github.event_name == 'merge_group'
     timeout-minutes: 5
-    runs-on: ubuntu-latest
+    # Billed, with its own runner pool: fine per queue entry, not per PR push.
+    runs-on: ubuntu-latest-2-cores
     steps:
       - name: Checkout merge candidate
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
