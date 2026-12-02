@@ -36,10 +36,33 @@ export { canRlsRuleAccessOperation } from './canRlsRuleAccessOperation';
 export { resolveObjectMetadataLabel } from './command-menu-items/resolveObjectMetadataLabel';
 export { safeGetNestedProperty } from './command-menu-items/safeGetNestedProperty';
 export { computeDiffBetweenObjects } from './compute-diff-between-objects';
-export { buildRecordExportColumns } from './csv/buildRecordExportColumns';
+export {
+  getRecordExportSubFieldLabels,
+  buildRecordExportFieldColumns,
+  RECORD_EXPORT_ID_COLUMN,
+  buildRecordExportColumns,
+} from './csv/buildRecordExportColumns';
+export type {
+  RecordExportRelationArguments,
+  RecordExportSelection,
+  RecordExportAggregate,
+  RecordExportSelectedField,
+  RecordExportSelectedFieldFinder,
+} from './csv/buildRecordExportColumnsFromSelection';
+export {
+  getRecordExportSelectionKey,
+  mergeRecordExportSelections,
+  buildRecordExportColumnsFromSelection,
+} from './csv/buildRecordExportColumnsFromSelection';
+export { buildRecordExportQuery } from './csv/buildRecordExportQuery';
+export { computeRecordExportJoinColumnLabel } from './csv/computeRecordExportJoinColumnLabel';
+export { computeRecordExportRelationLabel } from './csv/computeRecordExportRelationLabel';
 export { expandRecordExportMorphFields } from './csv/expandRecordExportMorphFields';
 export { formatRecordExportHeader } from './csv/formatRecordExportHeader';
-export { formatRecordExportRow } from './csv/formatRecordExportRow';
+export {
+  createRecordExportRowFormatter,
+  formatRecordExportRow,
+} from './csv/formatRecordExportRow';
 export { formatValueForCSV } from './csv/formatValueForCSV';
 export { sanitizeValueForCSVExport } from './csv/sanitizeValueForCSVExport';
 export { convertCurrencyAmountToCurrencyMicros } from './currency/convertCurrencyAmountToCurrencyMicros';
@@ -478,6 +501,7 @@ export {
   resolveInput,
   resolveStringTemplate,
 } from './variable-resolver';
+export { computeLookupColumnLabel } from './views/computeLookupColumnLabel';
 export { getViewLayoutFromViewType } from './views/getViewLayoutFromViewType';
 export { isCurrentRecordViewFilter } from './views/isCurrentRecordViewFilter';
 export { isViewCompactByDefault } from './views/isViewCompactByDefault';
