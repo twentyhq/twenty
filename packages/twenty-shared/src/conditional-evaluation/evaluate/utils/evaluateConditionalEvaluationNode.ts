@@ -103,17 +103,38 @@ const compareValues = ({
   }
 };
 
+const findFieldOrThrow = ({
+  fields,
+  universalIdentifier,
+}: {
+  fields: ValidationRuleFieldDescriptor[];
+  universalIdentifier: string;
+}): ValidationRuleFieldDescriptor => {
+  const field = fields.find(
+    (candidateField) =>
+      candidateField.universalIdentifier === universalIdentifier,
+  );
+
+  if (!isDefined(field)) {
+    throw new Error(`Unknown field "${universalIdentifier}"`);
+  }
+
+  return field;
+};
+
 const computeNodeValue = ({
   node,
   context,
+  fields,
   printField,
 }: {
   node: ConditionalEvaluationNode;
   context: EvaluationContext;
+  fields: ValidationRuleFieldDescriptor[];
   printField: (fieldNode: ExpressionFieldNode) => string;
 }): unknown => {
   const computeChildValue = (childNode: ConditionalEvaluationNode) =>
-    computeNodeValue({ node: childNode, context, printField });
+    computeNodeValue({ node: childNode, context, fields, printField });
 
   switch (node.type) {
     case 'LITERAL':
@@ -125,6 +146,20 @@ const computeNodeValue = ({
 
       if (!isPlainObject(record)) {
         throw new Error(`"${node.record}" is not a record`);
+      }
+
+      const rootField = findFieldOrThrow({
+        fields,
+        universalIdentifier:
+          node.relationFieldUniversalIdentifier ??
+          node.fieldUniversalIdentifier,
+      });
+
+      if (isDefined(node.relationFieldUniversalIdentifier)) {
+        findFieldOrThrow({
+          fields: rootField.relationTargetFields ?? [],
+          universalIdentifier: node.fieldUniversalIdentifier,
+        });
       }
 
       return readPathOrThrow({
@@ -186,6 +221,7 @@ export const evaluateConditionalEvaluationNode = ({
       computeNodeValue({
         node,
         context,
+        fields,
         printField: buildExpressionFieldPrinter({ fields }),
       }) === true
     );

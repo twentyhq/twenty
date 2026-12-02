@@ -303,6 +303,36 @@ describe('evaluateConditionalEvaluationNode', () => {
     });
 
     it.each([
+      { relation: 'empty', accountOwner: null },
+      { relation: 'filled', accountOwner: { id: 'workspace-member-2' } },
+    ])(
+      'should hide the item when the field read through a $relation relation no longer exists',
+      ({ accountOwner }) => {
+        expect(
+          evaluateConditionalEvaluationNode({
+            node: {
+              type: 'COMPARISON',
+              operator: 'NOT_EQUAL',
+              left: {
+                type: 'FIELD',
+                record: 'currentRecord',
+                relationFieldUniversalIdentifier:
+                  'account-owner-universal-identifier',
+                fieldUniversalIdentifier: 'deleted-field-universal-identifier',
+              },
+              right: { type: 'VARIABLE', path: 'currentWorkspaceMember.id' },
+            },
+            context: {
+              currentRecord: { ...RECORD, accountOwner },
+              currentWorkspaceMember: { id: 'workspace-member-1' },
+            },
+            fields: FIELDS,
+          }),
+        ).toBe(false);
+      },
+    );
+
+    it.each([
       { operator: 'LESS_THAN', value: 1 },
       { operator: 'LESS_THAN_OR_EQUAL', value: 0 },
       { operator: 'GREATER_THAN', value: -1 },
