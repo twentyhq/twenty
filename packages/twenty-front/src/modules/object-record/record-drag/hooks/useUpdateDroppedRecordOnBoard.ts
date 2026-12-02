@@ -1,16 +1,16 @@
 import { useStore } from 'jotai';
 
 import { RecordBoardContext } from '@/object-record/record-board/contexts/RecordBoardContext';
+import { useTriggerRecordBoardInitialQuery } from '@/object-record/record-board/hooks/useTriggerRecordBoardInitialQuery';
 import { useCompleteRecordUpdate } from '@/object-record/record-form/hooks/useCompleteRecordUpdate';
 import { extractRecordPositions } from '@/object-record/record-drag/utils/extractRecordPositions';
-import { latestBoardDropIdFamilyState } from '@/object-record/record-drag/states/latestBoardDropIdFamilyState';
-import { sortRecordIdsByPosition } from '@/object-record/record-drag/utils/sortRecordIdsByPosition';
 import { recordGroupDefinitionsComponentSelector } from '@/object-record/record-group/states/selectors/recordGroupDefinitionsComponentSelector';
 import { type RecordGroupDefinition } from '@/object-record/record-group/types/RecordGroupDefinition';
 import { getFieldMetadataItemGqlFieldName } from '@/object-metadata/utils/getFieldMetadataItemGqlFieldName';
 import { recordIndexRecordIdsByGroupComponentFamilyState } from '@/object-record/record-index/states/recordIndexRecordIdsByGroupComponentFamilyState';
 import { useUpsertRecordsInStore } from '@/object-record/record-store/hooks/useUpsertRecordsInStore';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
+import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { useAtomComponentFamilyStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentFamilyStateCallbackState';
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { useCallback, useContext } from 'react';
@@ -36,6 +36,9 @@ export const useUpdateDroppedRecordOnBoard = () => {
 
   const { upsertRecordsInStore } = useUpsertRecordsInStore();
 
+  const { triggerRecordBoardInitialQuery } =
+    useTriggerRecordBoardInitialQuery();
+
   const updateDroppedRecordOnBoard = useCallback(
     async (
       {
@@ -49,7 +52,7 @@ export const useUpdateDroppedRecordOnBoard = () => {
     ) => {
       const initialRecord = store.get(
         recordStoreFamilyState.atomFamily(recordId),
-      );
+      ) as Record<string, unknown> | null | undefined;
 
       if (!isDefined(initialRecord)) {
         return;
@@ -174,18 +177,14 @@ export const useUpdateDroppedRecordOnBoard = () => {
           {
             ...initialRecord,
             id: recordId,
-            __typename: initialRecord.__typename ?? 'Record',
+            __typename:
+              (initialRecord as { __typename?: string })?.__typename ??
+              'Record',
             [recordGroupColumnName]: targetRecordGroupValue,
             ...(isDefined(newPosition) && { position: newPosition }),
-          },
+          } as ObjectRecord,
         ],
       });
-
-      const dropId = Symbol(recordId);
-      const previousDropId = store.get(
-        latestBoardDropIdFamilyState.atomFamily(recordId),
-      );
-      store.set(latestBoardDropIdFamilyState.atomFamily(recordId), dropId);
 
       try {
         await updateOneRecord({
@@ -193,86 +192,9 @@ export const useUpdateDroppedRecordOnBoard = () => {
           updateOneRecordInput,
         });
       } catch (error) {
-        const recordAfterFailedUpdate = store.get(
-          recordStoreFamilyState.atomFamily(recordId),
-        );
-
-        const isRecordStillWhereDropped =
-          store.get(latestBoardDropIdFamilyState.atomFamily(recordId)) ===
-            dropId &&
-          recordAfterFailedUpdate?.[recordGroupColumnName] ===
-            targetRecordGroupValue &&
-          (!isDefined(newPosition) ||
-            recordAfterFailedUpdate?.position === newPosition);
-
-        if (!isRecordStillWhereDropped) {
-          throw error;
-        }
-
-        upsertRecordsInStore({
-          partialRecords: [
-            {
-              id: recordId,
-              __typename: initialRecord.__typename ?? 'Record',
-              [recordGroupColumnName]: initialRecord[recordGroupColumnName],
-              position: initialRecord.position,
-            },
-          ],
-        });
-
-        if (!movingInsideSameRecordGroup) {
-          store.set(
-            recordIndexRecordIdsByGroupCallbackFamilyState(targetRecordGroupId),
-            store
-              .get(
-                recordIndexRecordIdsByGroupCallbackFamilyState(
-                  targetRecordGroupId,
-                ),
-              )
-              .filter((id) => id !== recordId),
-          );
-        }
-
-        const initialRecordGroupRecordIdsWithoutRecord = store
-          .get(
-            recordIndexRecordIdsByGroupCallbackFamilyState(
-              initialRecordGroupId,
-            ),
-          )
-          .filter((id) => id !== recordId);
-
-        const restoredInitialRecordGroupRecordIds = isDefined(newPosition)
-          ? sortRecordIdsByPosition({
-              recordIds: [
-                ...initialRecordGroupRecordIdsWithoutRecord,
-                recordId,
-              ],
-              store,
-            })
-          : initialRecordGroupRecordIdsWithoutRecord.toSpliced(
-              indexOfDroppedRecordInInitialRecordGroup,
-              0,
-              recordId,
-            );
-
-        store.set(
-          recordIndexRecordIdsByGroupCallbackFamilyState(initialRecordGroupId),
-          restoredInitialRecordGroupRecordIds,
-        );
-
-        store.set(
-          latestBoardDropIdFamilyState.atomFamily(recordId),
-          previousDropId,
-        );
+        triggerRecordBoardInitialQuery({ shouldResetScroll: false });
 
         throw error;
-      } finally {
-        if (
-          store.get(latestBoardDropIdFamilyState.atomFamily(recordId)) ===
-          dropId
-        ) {
-          store.set(latestBoardDropIdFamilyState.atomFamily(recordId), null);
-        }
       }
     },
     [
@@ -281,6 +203,7 @@ export const useUpdateDroppedRecordOnBoard = () => {
       recordIndexRecordIdsByGroupCallbackFamilyState,
       selectFieldMetadataItem,
       store,
+      triggerRecordBoardInitialQuery,
       upsertRecordsInStore,
       updateOneRecord,
     ],
