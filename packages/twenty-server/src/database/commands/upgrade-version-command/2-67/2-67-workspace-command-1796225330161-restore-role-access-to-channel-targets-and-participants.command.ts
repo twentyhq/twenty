@@ -1,5 +1,4 @@
 import { Command } from 'nest-commander';
-import { getObjectPermissionUniversalIdentifier } from 'twenty-shared/application';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -24,10 +23,6 @@ const CHANNEL_TARGET_AND_PARTICIPANT_OBJECT_UNIVERSAL_IDENTIFIERS =
 const isNoAccessRowLeftByRevoke = (
   objectPermission: Pick<
     UniversalFlatObjectPermission,
-    | 'universalIdentifier'
-    | 'applicationUniversalIdentifier'
-    | 'roleUniversalIdentifier'
-    | 'objectMetadataUniversalIdentifier'
     | 'canReadObjectRecords'
     | 'canCreateObjectRecords'
     | 'canUpdateObjectRecords'
@@ -35,14 +30,6 @@ const isNoAccessRowLeftByRevoke = (
     | 'canDestroyObjectRecords'
   >,
 ): boolean =>
-  objectPermission.universalIdentifier ===
-    getObjectPermissionUniversalIdentifier({
-      applicationUniversalIdentifier:
-        objectPermission.applicationUniversalIdentifier,
-      roleUniversalIdentifier: objectPermission.roleUniversalIdentifier,
-      objectUniversalIdentifier:
-        objectPermission.objectMetadataUniversalIdentifier,
-    }) &&
   objectPermission.canReadObjectRecords === false &&
   objectPermission.canCreateObjectRecords === false &&
   objectPermission.canUpdateObjectRecords === false &&
