@@ -164,15 +164,19 @@ export class StoredFormulaFieldDirtyRecordService {
     });
   }
 
+  // The debounce gathers the writes of a burst; a run continuing a drain has nothing to wait for
   async scheduleRecompute({
     workspaceId,
     objectMetadataId,
-  }: RecomputeDirtyStoredFormulaRecordsJobData): Promise<void> {
+    shouldRunAtOnce = false,
+  }: RecomputeDirtyStoredFormulaRecordsJobData & {
+    shouldRunAtOnce?: boolean;
+  }): Promise<void> {
     await this.messageQueueService.add<RecomputeDirtyStoredFormulaRecordsJobData>(
       RECOMPUTE_DIRTY_STORED_FORMULA_RECORDS_JOB_NAME,
       { workspaceId, objectMetadataId },
       {
-        delay: STORED_FORMULA_FIELD_RECOMPUTE_DEBOUNCE_MS,
+        delay: shouldRunAtOnce ? 0 : STORED_FORMULA_FIELD_RECOMPUTE_DEBOUNCE_MS,
         deduplication: {
           id: `stored-formula-field-recompute:${workspaceId}:${objectMetadataId}`,
           keepLastIfActive: true,
