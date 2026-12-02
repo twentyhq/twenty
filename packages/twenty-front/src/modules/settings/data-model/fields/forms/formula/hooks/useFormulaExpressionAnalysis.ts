@@ -1,4 +1,3 @@
-import { isNonEmptyString } from '@sniptt/guards';
 import { useMemo } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
 import {
@@ -8,7 +7,6 @@ import {
 } from 'twenty-shared/types';
 import {
   compileFormulaExpression,
-  getFormulaEvaluationFromBindings,
   isDefined,
   readLruEntry,
   writeLruEntry,
@@ -17,6 +15,11 @@ import {
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type SettingsDataModelFieldFormulaFormValues } from '@/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaForm';
+import {
+  analyzeFormulaExpressions,
+  type FormulaExpressionCompiler,
+  isAggregatingFormulaExpression,
+} from '@/settings/data-model/fields/forms/formula/utils/analyzeFormulaExpressions';
 import { buildFormulaFieldEditorInputs } from '@/settings/data-model/fields/forms/formula/utils/buildFormulaFieldEditorInputs';
 import { type ValidationRuleEditorField } from '@/validation-rules/types/ValidationRuleEditorField';
 
@@ -59,13 +62,7 @@ export const useFormulaExpressionAnalysis = ({
     [objectMetadataItem, objectMetadataItems, existingFieldMetadataId],
   );
 
-  const compile = ({
-    expression,
-    evaluation,
-  }: {
-    expression: string;
-    evaluation?: FieldMetadataFormulaEvaluation;
-  }) => {
+  const compile: FormulaExpressionCompiler = ({ expression, evaluation }) => {
     const cacheKey = `${evaluation ?? ''}:${expression}`;
     const cachedCompilation = readLruEntry({
       map: compilationCache,
@@ -92,36 +89,21 @@ export const useFormulaExpressionAnalysis = ({
     return compilation;
   };
 
-  const isAggregatingExpression = (expression: string) => {
-    if (!isNonEmptyString(expression)) {
-      return false;
-    }
-
-    const compilation = compile({ expression });
-
-    return (
-      compilation.isValid &&
-      getFormulaEvaluationFromBindings({
-        bindings: compilation.bindings,
-        fields,
-      }) === 'STORED'
-    );
-  };
-
-  const expressions = [formula, formulaCurrencyCode].filter(isNonEmptyString);
-  const isAggregating = expressions.some(isAggregatingExpression);
+  const analysis = analyzeFormulaExpressions({
+    formula,
+    formulaCurrencyCode,
+    formulaEvaluation,
+    fields,
+    compile,
+  });
 
   return {
     fields,
     editorFields,
-    hasFormula: isNonEmptyString(formula),
-    isAggregating,
-    isComputableOnSave: expressions.every(
-      (expression) => compile({ expression, evaluation: 'WRITE_TIME' }).isValid,
-    ),
-    evaluation: isAggregating ? 'STORED' : (formulaEvaluation ?? 'QUERY_TIME'),
+    ...analysis,
     compileExpression: (expression) =>
       compile({ expression, evaluation: formulaEvaluation }),
-    isAggregatingExpression,
+    isAggregatingExpression: (expression) =>
+      isAggregatingFormulaExpression({ expression, fields, compile }),
   };
 };
