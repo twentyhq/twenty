@@ -20,7 +20,7 @@ type WidgetViewFieldDraft = {
   size?: number;
 };
 
-const prependLabelIdentifierDraftWhenMissing = ({
+const prependLabelIdentifierDraftWhenMissingOrThrow = ({
   drafts,
   labelIdentifierFieldMetadataId,
   inactiveViewFields,
@@ -195,7 +195,7 @@ export const computeWidgetViewFieldsUpsert = ({
 
   const normalizedDrafts = isDefined(labelIdentifierFieldMetadataId)
     ? normalizeRecordTableWidgetViewFields({
-        viewFields: prependLabelIdentifierDraftWhenMissing({
+        viewFields: prependLabelIdentifierDraftWhenMissingOrThrow({
           drafts,
           labelIdentifierFieldMetadataId,
           inactiveViewFields: snapshot.inactiveViewFields,
