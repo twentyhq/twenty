@@ -335,6 +335,44 @@ describe('AiChatMessage', () => {
     expect(screen.getAllByRole('button', { name: 'Thought' })).toHaveLength(2);
   });
 
+  it('says Ada is waiting for an answer while a question is open', () => {
+    const question = {
+      question: 'Create a company?',
+      options: [{ label: 'Yes' }, { label: 'No' }],
+    };
+    renderMessage({
+      messageId: BUILT_IN_ASSISTANT_MESSAGE.id,
+      isAiChatInboxEnabled: true,
+    });
+    act(() => {
+      jotaiStore.set(
+        aiChatThreadDisplayedMessagesFamilyState.atomFamily({
+          threadId: THREAD_ID,
+        }),
+        [
+          USER_MESSAGE,
+          {
+            ...BUILT_IN_ASSISTANT_MESSAGE,
+            parts: [
+              {
+                type: 'tool-ask_question',
+                toolCallId: 'question',
+                state: 'output-available',
+                input: question,
+                output: {
+                  success: true,
+                  result: { question, status: 'pending' },
+                },
+              },
+            ],
+          },
+        ],
+      );
+    });
+
+    expect(screen.getByText('Waiting for your answer')).toBeVisible();
+  });
+
   it('heads a member message with their name', () => {
     renderMessage({ messageId: USER_MESSAGE.id, isAiChatInboxEnabled: true });
 

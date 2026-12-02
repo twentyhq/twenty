@@ -17,6 +17,7 @@ import { getFieldFilesValueFromFilePart } from '@/chat/utils/getFieldFilesValueF
 
 import { ChatMessageDaySeparator } from '@/chat/components/ChatMessageDaySeparator';
 import { AiChatMessageAuthorHeader } from '@/ai-chat/messages/components/AiChatMessageAuthorHeader';
+import { AiChatMessageWaitingStatus } from '@/ai-chat/messages/components/AiChatMessageWaitingStatus';
 import { AiChatToolsOnlyTurn } from '@/ai-chat/messages/components/AiChatToolsOnlyTurn';
 import { useAiChatMessageStreamingSnapshot } from '@/ai-chat/messages/hooks/useAiChatMessageStreamingSnapshot';
 import { isToolsOnlyAiChatMessage } from '@/ai-chat/messages/utils/isToolsOnlyAiChatMessage';
@@ -50,6 +51,7 @@ import { isHiddenAiChatMessage } from '@/ai-chat/messages/utils/isHiddenAiChatMe
 import { getAiChatMessageWorkDurationMs } from '@/ai-chat/messages/utils/getAiChatMessageWorkDurationMs';
 import { type AiChatError } from '@/ai-chat/types/AiChatError';
 import { type RenderAiChatAuthorHeader } from '@/ai-chat/thinking-steps/types/RenderAiChatAuthorHeader';
+import { parsePendingToolCall } from '@/ai-chat/tool-calls/utils/parsePendingToolCall';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 import { isExtendedFileUIPart } from 'twenty-shared/ai';
@@ -283,6 +285,21 @@ export const AiChatMessage = ({
     !shouldShowError &&
     isToolsOnlyAiChatMessage(aiChatMessage);
   const isHeaderRenderedWithParts = hasHeader && !isUser;
+  const pendingToolCall =
+    isAssistant && !isActivityStreaming && !isReadOnly
+      ? [aiChatMessage, ...(continuationGroup?.messages ?? [])]
+          .flatMap((message) => message.parts.map(parsePendingToolCall))
+          .find(isDefined)
+      : undefined;
+  const waitingStatus = isDefined(pendingToolCall) ? (
+    <AiChatMessageWaitingStatus
+      label={
+        pendingToolCall.kind === 'toolCallApproval'
+          ? t`Waiting for your approval`
+          : t`Waiting for your answer`
+      }
+    />
+  ) : undefined;
 
   const renderAuthorHeader: RenderAiChatAuthorHeader = ({
     isWorking,
@@ -294,11 +311,20 @@ export const AiChatMessage = ({
       role={aiChatMessage.role}
       metadata={aiChatMessage.metadata}
       createdAt={
-        isWorking || hasTimeInBubble || isDefined(renderTimestamp)
+        isWorking ||
+        hasTimeInBubble ||
+        isDefined(renderTimestamp) ||
+        isDefined(waitingStatus)
           ? undefined
           : createdAt
       }
-      status={renderTimestamp?.(<ChatMessageTime date={createdAt} />) ?? status}
+      status={
+        renderTimestamp?.(
+          waitingStatus ?? <ChatMessageTime date={createdAt} />,
+        ) ??
+        status ??
+        waitingStatus
+      }
       isAvatarAnimated={isWorking ? true : undefined}
     />
   );
