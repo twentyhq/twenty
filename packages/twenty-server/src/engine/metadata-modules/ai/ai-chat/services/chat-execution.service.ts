@@ -107,7 +107,6 @@ type ChatExecutionProfile = {
     >
   >;
   isWorkspaceSetupKickoffTurn: boolean;
-  canAttachConversationToRecords: boolean;
   hasFileTools: boolean;
 };
 
@@ -286,8 +285,6 @@ export class ChatExecutionService {
             userWorkspaceId,
             workspaceId: workspace.id,
             isWorkspaceSetupThread,
-            canAttachConversationToRecords:
-              executionProfile.canAttachConversationToRecords,
           });
 
         return {
@@ -375,7 +372,6 @@ export class ChatExecutionService {
         loadSkillContext: () =>
           Promise.resolve({ skillCatalog: [], referencedSkills: [] }),
         isWorkspaceSetupKickoffTurn: false,
-        canAttachConversationToRecords: false,
         hasFileTools: false,
       };
     }
@@ -388,8 +384,6 @@ export class ChatExecutionService {
       !hasSucceededWorkspaceSetupCompletion(messages);
     const isWorkspaceSetupKickoffTurn =
       isWorkspaceSetupThread && hasNoAssistantMessage(messages);
-    const canAttachConversationToRecords =
-      !isWorkspaceSetupConversation && isAiChatInboxEnabled;
     const latestUserMessage = [...messages]
       .reverse()
       .find((message) => message.role === AgentMessageRole.USER);
@@ -400,12 +394,12 @@ export class ChatExecutionService {
         registryAccess: {
           type: 'assistant',
           toolContext,
-          excludedToolNames: canAttachConversationToRecords
-            ? AI_CHAT_EXCLUDED_TOOL_NAMES
-            : new Set([
+          excludedToolNames: isWorkspaceSetupConversation
+            ? new Set([
                 ...AI_CHAT_EXCLUDED_TOOL_NAMES,
                 ATTACH_CONVERSATION_TO_RECORDS_TOOL_NAME,
-              ]),
+              ])
+            : AI_CHAT_EXCLUDED_TOOL_NAMES,
           preloadedToolNames: AI_CHAT_TOOL_NAMES_TO_PRELOAD,
         },
         canAskHumans: true,
@@ -441,7 +435,6 @@ export class ChatExecutionService {
         ),
       }),
       isWorkspaceSetupKickoffTurn,
-      canAttachConversationToRecords,
       hasFileTools: true,
     };
   }

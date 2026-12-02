@@ -21,5 +21,4 @@ export type BuildSystemPromptArguments = {
   userWorkspaceId: string;
   workspaceId: string;
   isWorkspaceSetupThread?: boolean;
-  canAttachConversationToRecords?: boolean;
 };

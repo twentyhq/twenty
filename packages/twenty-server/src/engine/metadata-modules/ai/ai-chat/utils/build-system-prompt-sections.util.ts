@@ -1,4 +1,5 @@
 import {
+  ATTACH_CONVERSATION_TO_RECORDS_TOOL_NAME,
   DEFAULT_AI_CHAT_ASSISTANT_PROFILE,
   PREVIEW_FRONT_COMPONENT_TOOL_NAME,
   ToolCategory,
@@ -38,7 +39,6 @@ export const buildSystemPromptSections = ({
   userWorkspaceId,
   workspaceId,
   isWorkspaceSetupThread = false,
-  canAttachConversationToRecords = false,
 }: BuildSystemPromptArguments): SystemPromptSections => {
   const workspaceInstructionsSection = isWorkspaceSetupThread
     ? ''
@@ -71,7 +71,9 @@ export const buildSystemPromptSections = ({
       content: CHAT_SYSTEM_PROMPTS.BROWSING_CONTEXT_INSTRUCTION,
     },
     !isWorkspaceSetupThread &&
-      canAttachConversationToRecords && {
+      toolCatalog.some(
+        (tool) => tool.name === ATTACH_CONVERSATION_TO_RECORDS_TOOL_NAME,
+      ) && {
         title: 'Conversation Attachment',
         content: CHAT_SYSTEM_PROMPTS.CONVERSATION_ATTACHMENT,
       },

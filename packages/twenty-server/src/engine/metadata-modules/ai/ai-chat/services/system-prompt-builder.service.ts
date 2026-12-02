@@ -90,7 +90,6 @@ export class SystemPromptBuilderService {
       userContext,
       userWorkspaceId,
       workspaceId,
-      canAttachConversationToRecords: isAiChatInboxEnabled,
     });
 
     const sections = [...sharedSections, ...conversationSections].map(

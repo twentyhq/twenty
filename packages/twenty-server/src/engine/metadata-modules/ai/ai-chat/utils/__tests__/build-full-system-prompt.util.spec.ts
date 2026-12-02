@@ -1,4 +1,5 @@
 import {
+  ATTACH_CONVERSATION_TO_RECORDS_TOOL_NAME,
   PREVIEW_FRONT_COMPONENT_TOOL_NAME,
   ToolCategory,
 } from 'twenty-shared/ai';
@@ -167,24 +168,25 @@ describe('buildFullSystemPrompt', () => {
   });
 
   it('should explain attaching the conversation to records only where the tool is offered', () => {
-    const buildPromptWithAttachment = (
-      canAttachConversationToRecords: boolean,
-    ) =>
-      buildPromptText({
-        toolCatalog: [],
-        skillCatalog: [],
-        preloadedTools: [],
-        userWorkspaceId: USER_WORKSPACE_ID,
-        workspaceId: EVEN_WORKSPACE_ID,
-        canAttachConversationToRecords,
-      });
+    const attachTool: ToolIndexEntry = {
+      name: ATTACH_CONVERSATION_TO_RECORDS_TOOL_NAME,
+      label: 'Attach conversation to records',
+      description: 'Attach this conversation to records',
+      category: ToolCategory.ACTION,
+      executionRef: {
+        kind: 'static',
+        toolId: ATTACH_CONVERSATION_TO_RECORDS_TOOL_NAME,
+      },
+    };
+    const prompt = buildPromptText({
+      toolCatalog: [attachTool],
+      skillCatalog: [],
+      preloadedTools: [],
+      userWorkspaceId: USER_WORKSPACE_ID,
+      workspaceId: EVEN_WORKSPACE_ID,
+    });
 
-    expect(buildPromptWithAttachment(true)).toContain(
-      '## Attaching this conversation to records',
-    );
-    expect(buildPromptWithAttachment(false)).not.toContain(
-      'attach_conversation_to_records',
-    );
+    expect(prompt).toContain('## Attaching this conversation to records');
     expect(buildPrompt(false)).not.toContain('attach_conversation_to_records');
   });
 
