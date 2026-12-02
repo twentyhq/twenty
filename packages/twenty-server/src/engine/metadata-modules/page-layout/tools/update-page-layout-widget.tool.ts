@@ -129,23 +129,14 @@ export class UpdatePageLayoutWidgetTool extends BaseTool<
         );
       }
 
-      let fieldWidgetConfiguration:
-        | AllPageLayoutWidgetConfiguration
-        | undefined;
-
-      if (hasFieldWidgetSettingsUpdate) {
-        const widgetViewToolContext =
-          await this.pageLayoutWidgetViewToolService.loadContextOrThrow({
+      const fieldWidgetConfiguration = hasFieldWidgetSettingsUpdate
+        ? await this.computeFieldWidgetConfiguration({
             workspaceId: context.workspaceId,
             widgetId,
-          });
-
-        fieldWidgetConfiguration = computeFieldWidgetConfigurationUpdate({
-          fieldDisplayMode,
-          isUIEditable,
-          context: widgetViewToolContext,
-        });
-      }
+            fieldDisplayMode,
+            isUIEditable,
+          })
+        : undefined;
 
       const hasConfigurationUpdate =
         isDefined(configuration) && !isEmptyObject(configuration);
@@ -254,5 +245,29 @@ export class UpdatePageLayoutWidgetTool extends BaseTool<
         error: errorMessage,
       };
     }
+  }
+
+  private async computeFieldWidgetConfiguration({
+    workspaceId,
+    widgetId,
+    fieldDisplayMode,
+    isUIEditable,
+  }: {
+    workspaceId: string;
+    widgetId: string;
+    fieldDisplayMode: FieldDisplayMode | undefined;
+    isUIEditable: boolean | undefined;
+  }): Promise<AllPageLayoutWidgetConfiguration> {
+    const widgetViewToolContext =
+      await this.pageLayoutWidgetViewToolService.loadContextOrThrow({
+        workspaceId,
+        widgetId,
+      });
+
+    return computeFieldWidgetConfigurationUpdate({
+      fieldDisplayMode,
+      isUIEditable,
+      context: widgetViewToolContext,
+    });
   }
 }
