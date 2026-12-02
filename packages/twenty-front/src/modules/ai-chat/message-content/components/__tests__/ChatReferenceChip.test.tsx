@@ -359,6 +359,25 @@ describe('ChatReferenceChip', () => {
     );
   });
 
+  it('should open a record beside the chat on the tab its link names', () => {
+    const { reference, href } = findCase('record');
+
+    renderWithReferences(
+      <ChatReferenceChip
+        reference={{ ...reference, linkPath: `${href}#timeline` }}
+      />,
+      { initialPath: '/inbox/99999999-9999-4999-8999-999999999999' },
+    );
+
+    clickChip('Acme');
+
+    expect(openRecordInSidePanelMock).toHaveBeenCalledWith({
+      recordId: RECORD_ID,
+      objectNameSingular: 'company',
+      tab: 'timeline',
+    });
+  });
+
   it('should navigate to the application settings from the chat page since they have no side panel route', () => {
     renderWithReferences(
       <ChatReferenceChip reference={findCase('app').reference} />,

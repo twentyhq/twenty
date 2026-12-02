@@ -220,14 +220,20 @@ export const useChatReferenceTarget = (
       case 'app':
       case 'skill':
         return () => openSettingsPage(path);
-      case 'record':
+      case 'record': {
+        const [, tab] = path.split('#');
+
         return isAiChatArtifactSurface
           ? () =>
               openRecordInSidePanel({
                 recordId: reference.recordId,
                 objectNameSingular: reference.objectNameSingular,
+                tab: isNonEmptyString(tab)
+                  ? decodeURIComponent(tab)
+                  : undefined,
               })
           : undefined;
+      }
       case 'records':
       case 'view':
         return isAiChatArtifactSurface
