@@ -5,11 +5,6 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type PageLayoutWidgetDTO } from 'src/engine/metadata-modules/page-layout-widget/dtos/page-layout-widget.dto';
 import { getPageLayoutWidgetLayout } from 'src/engine/metadata-modules/page-layout/tools/utils/get-page-layout-widget-layout.util';
-import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
-import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
-import { type FlatPageLayoutWidget } from 'src/engine/metadata-modules/flat-page-layout-widget/types/flat-page-layout-widget.type';
-import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
-import { isFlatPageLayoutWidgetConfigurationOfType } from 'src/engine/metadata-modules/flat-page-layout-widget/utils/is-flat-page-layout-widget-configuration-of-type.util';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 import { type PageLayoutTabDTO } from 'src/engine/metadata-modules/page-layout-tab/dtos/page-layout-tab.dto';
 import { type PageLayoutDTO } from 'src/engine/metadata-modules/page-layout/dtos/page-layout.dto';
@@ -25,6 +20,8 @@ import {
   PageLayoutException,
   PageLayoutExceptionCode,
 } from 'src/engine/metadata-modules/page-layout/exceptions/page-layout.exception';
+import { findFieldName } from 'src/engine/metadata-modules/page-layout/tools/utils/find-field-name.util';
+import { findReadableWidgetView } from 'src/engine/metadata-modules/page-layout/tools/utils/find-readable-widget-view.util';
 
 type RecordPageLayoutResult = Pick<PageLayoutDTO, 'id' | 'name'> & {
   objectMetadataId: string;
@@ -39,30 +36,6 @@ type RecordPageLayoutResult = Pick<PageLayoutDTO, 'id' | 'name'> & {
   })[];
 };
 
-const getWidgetFieldName = ({
-  widget,
-  flatFieldMetadataMaps,
-}: {
-  widget: Pick<FlatPageLayoutWidget, 'configuration'>;
-  flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
-}): string | null => {
-  if (
-    !isFlatPageLayoutWidgetConfigurationOfType(
-      widget,
-      WidgetConfigurationType.FIELD,
-    )
-  ) {
-    return null;
-  }
-
-  return (
-    findFlatEntityByIdInFlatEntityMaps({
-      flatEntityId: widget.configuration.fieldMetadataId,
-      flatEntityMaps: flatFieldMetadataMaps,
-    })?.name ?? null
-  );
-};
-
 const listRecordPageLayoutsSchema = z.object({
   objectName: z.string().trim().min(1),
 });
@@ -71,7 +44,7 @@ const listRecordPageLayoutsSchema = z.object({
   name: 'list_record_page_layouts',
   isReadOnly: true,
   description:
-    "Find record-page layouts, active tabs and widgets for an object (singular or plural name): tab ids, layout modes, widget ids, titles and each widget's Layout (e.g. KANBAN). Use it to locate a widget to edit, and for place_front_component positions. Layouts are shared by every record of the object.",
+    "Find record-page layouts, active tabs and widgets for an object (singular or plural name): tab ids, layout modes, widget ids, titles and each widget's Layout (e.g. KANBAN). Use it to locate a widget to read with get_page_layout_widget or edit, and for place_front_component positions. Layouts are shared by every record of the object.",
   category: ToolCategory.PAGE_LAYOUT,
   accessPolicy: PAGE_LAYOUT_READ_ACCESS_POLICY,
   icon: 'IconAppWindow',
@@ -149,14 +122,22 @@ export class ListRecordPageLayoutsTool extends BaseTool<
                         title: widget.title,
                         type: widget.type,
                         position: widget.position,
-                        layout: getPageLayoutWidgetLayout({
-                          flatWidget: widget,
-                          flatViewMaps,
-                        }),
-                        fieldName: getWidgetFieldName({
-                          widget,
-                          flatFieldMetadataMaps,
-                        }),
+                        layout: getPageLayoutWidgetLayout(
+                          widget.configuration,
+                          findReadableWidgetView(
+                            widget.configuration,
+                            flatViewMaps,
+                          )?.type,
+                        ),
+                        fieldName:
+                          widget.configuration.configurationType ===
+                          WidgetConfigurationType.FIELD
+                            ? findFieldName({
+                                fieldMetadataId:
+                                  widget.configuration.fieldMetadataId,
+                                flatFieldMetadataMaps,
+                              })
+                            : null,
                       })) ?? [],
                 })) ?? [],
           })),

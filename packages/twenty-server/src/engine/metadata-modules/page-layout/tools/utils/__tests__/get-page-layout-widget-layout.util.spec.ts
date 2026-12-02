@@ -16,6 +16,7 @@ import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-
 import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget/enums/field-display-mode.enum';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 import { getPageLayoutWidgetLayout } from 'src/engine/metadata-modules/page-layout/tools/utils/get-page-layout-widget-layout.util';
+import { findReadableWidgetView } from 'src/engine/metadata-modules/page-layout/tools/utils/find-readable-widget-view.util';
 
 const WORKSPACE_ID = '20202020-0000-4000-8000-000000000001';
 const STANDARD_APPLICATION_ID = '20202020-0000-4000-8000-000000000002';
@@ -132,7 +133,10 @@ const getLayout = ({
   configuration: FlatPageLayoutWidget['configuration'];
   flatViewMaps?: FlatEntityMaps<FlatView>;
 }) =>
-  getPageLayoutWidgetLayout({ flatWidget: { configuration }, flatViewMaps });
+  getPageLayoutWidgetLayout(
+    configuration,
+    findReadableWidgetView(configuration, flatViewMaps)?.type,
+  );
 
 const getFieldWidgetInTableModeLayout = (flatView: FlatView) =>
   getLayout({

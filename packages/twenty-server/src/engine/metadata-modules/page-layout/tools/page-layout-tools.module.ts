@@ -12,14 +12,20 @@ import { PageLayoutTabModule } from 'src/engine/metadata-modules/page-layout-tab
 import { PageLayoutWidgetModule } from 'src/engine/metadata-modules/page-layout-widget/page-layout-widget.module';
 import { PageLayoutModule } from 'src/engine/metadata-modules/page-layout/page-layout.module';
 import { PageLayoutToolService } from './services/page-layout-tool.service';
+import { FeatureFlagModule } from 'src/engine/core-modules/feature-flag/feature-flag.module';
+import { GetPageLayoutWidgetTool } from 'src/engine/metadata-modules/page-layout/tools/get-page-layout-widget.tool';
+import { PageLayoutWidgetToolService } from 'src/engine/metadata-modules/page-layout/tools/services/page-layout-widget-tool.service';
+import { ViewModule } from 'src/engine/metadata-modules/view/view.module';
 
 @Module({
   imports: [
+    FeatureFlagModule,
     WorkspaceCacheModule,
     PageLayoutModule,
     PageLayoutTabModule,
     PageLayoutWidgetModule,
     WorkspaceManyOrAllFlatEntityMapsCacheModule,
+    ViewModule,
   ],
   providers: [
     PlaceFrontComponentTool,
@@ -28,7 +34,9 @@ import { PageLayoutToolService } from './services/page-layout-tool.service';
     UpdatePageLayoutWidgetTool,
     AddPageLayoutWidgetTool,
     AddPageLayoutTabTool,
+    GetPageLayoutWidgetTool,
     PageLayoutToolService,
+    PageLayoutWidgetToolService,
   ],
   exports: [PageLayoutToolService],
 })
