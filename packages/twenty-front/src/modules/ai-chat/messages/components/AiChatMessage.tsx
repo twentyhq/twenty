@@ -280,11 +280,11 @@ export const AiChatMessage = ({
     isDefined(error) && aiChatMessage.role === AGENT_MESSAGE_ROLE.ASSISTANT;
   const isToolsOnlyTurn =
     isAiChatInboxEnabled &&
-    !hasHeader &&
+    !isDefined(continuationGroup) &&
     !isLastMessageStreaming &&
     !shouldShowError &&
     isToolsOnlyAiChatMessage(aiChatMessage);
-  const isHeaderRenderedWithParts = hasHeader && !isUser;
+  const isHeaderRenderedWithParts = hasHeader && !isUser && !isToolsOnlyTurn;
   const pendingToolCall =
     isAssistant && !isActivityStreaming && !isReadOnly
       ? [aiChatMessage, ...(continuationGroup?.messages ?? [])]
