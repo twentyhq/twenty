@@ -138,6 +138,8 @@ const findSelectedFieldOrThrow = ({
   return selectedField;
 };
 
+const FILE_SUB_FIELD_NAMES = ['fileId', 'label', 'extension', 'url'];
+
 // Only composite fields split into sub-field columns; any other field is exported whole, as findMany returns it
 const buildScalarColumnsOrThrow = ({
   selection,
@@ -160,19 +162,18 @@ const buildScalarColumnsOrThrow = ({
   }
 
   const subFieldLabels = getRecordExportSubFieldLabels(selectedField.type);
-
-  if (!isDefined(subFieldLabels)) {
-    return buildRecordExportFieldColumns(selectedField);
-  }
-
+  const knownSubFieldNames = new Set(
+    selectedField.type === FieldMetadataType.FILES
+      ? FILE_SUB_FIELD_NAMES
+      : Object.keys(subFieldLabels ?? {}),
+  );
   const subFieldNames = [
     ...new Set(
       withoutTypename(selection.selections).map(({ fieldName }) => fieldName),
     ),
   ];
   const unknownSubFieldName = subFieldNames.find(
-    (subFieldName) =>
-      !Object.prototype.hasOwnProperty.call(subFieldLabels, subFieldName),
+    (subFieldName) => !knownSubFieldNames.has(subFieldName),
   );
 
   if (isDefined(unknownSubFieldName)) {
@@ -182,6 +183,10 @@ const buildScalarColumnsOrThrow = ({
       ),
       'RECORD_EXPORT_UNKNOWN_FIELD',
     );
+  }
+
+  if (!isDefined(subFieldLabels)) {
+    return buildRecordExportFieldColumns(selectedField);
   }
 
   return buildRecordExportFieldColumns({

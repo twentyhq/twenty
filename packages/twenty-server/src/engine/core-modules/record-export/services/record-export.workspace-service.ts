@@ -125,7 +125,6 @@ export class RecordExportWorkspaceService {
       first: RECORD_EXPORT_INLINE_MAX_RECORD_COUNT,
     });
 
-    // A single page is written here, without holding the workspace slot or queueing a job
     if (!firstPage.results.pageInfo.hasNextPage) {
       const downloadPath = await this.writeInline({
         recordExport,
