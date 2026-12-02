@@ -224,6 +224,7 @@ const createDecorator = ({
     jotaiStore.set(currentWorkspaceState.atom, {
       ...mockCurrentWorkspace,
       featureFlags: [
+        ...mockCurrentWorkspace.featureFlags,
         { key: FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED, value: true },
       ],
     });
@@ -825,5 +826,42 @@ export const AppActionsHiddenInLayoutPreview: Story = {
     expect(canvas.queryByText('Copy link to page')).not.toBeInTheDocument();
     expect(canvas.queryByText(/Change theme to/)).not.toBeInTheDocument();
     expect(canvas.queryByText('Collapse sidebar')).not.toBeInTheDocument();
+  },
+};
+
+export const SettingsGoToCommandsWithSettingsSubtitle: Story = {
+  decorators: [
+    createDecorator({
+      commandMenuItems: [
+        createCommandMenuItem({
+          id: 'story-go-to-settings',
+          label: 'Go to Settings',
+          icon: 'IconSettings',
+          engineComponentKey: EngineComponentKey.NAVIGATION,
+          payload: {
+            __typename: 'PathCommandMenuItemPayload',
+            path: '/settings/profile',
+          },
+        }),
+        createCommandMenuItem({
+          id: 'story-go-to-settings-experience',
+          label: 'Go to Experience',
+          icon: 'IconColorSwatch',
+          engineComponentKey: EngineComponentKey.NAVIGATION,
+          payload: {
+            __typename: 'PathCommandMenuItemPayload',
+            path: '/settings/experience',
+          },
+        }),
+      ],
+      sidePanelSearch: 'go to',
+    }),
+  ],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    expect(await canvas.findByText('Go to Experience')).toBeVisible();
+    expect(canvas.getByText('Go to Settings')).toBeVisible();
+    expect(canvas.getAllByText('Settings')).toHaveLength(1);
   },
 };

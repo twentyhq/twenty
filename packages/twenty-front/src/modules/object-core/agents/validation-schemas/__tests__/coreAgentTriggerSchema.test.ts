@@ -16,7 +16,29 @@ const DATABASE_EVENT_TRIGGER = {
   settings: { eventName: 'company.created' },
 };
 
+const APP_EVENT_TRIGGER = {
+  id: '4c7e2d1a-9b3f-4e6a-8c5d-1f2a3b4c5d6e',
+  type: 'APP_EVENT' as const,
+  isActive: true,
+  instructions: null,
+  settings: {
+    eventUniversalIdentifier: '9b2c1d3e-4f5a-4b6c-8d7e-0f1a2b3c4d5e',
+  },
+};
+
 describe('coreAgentTriggerSchema', () => {
+  it('accepts an app event trigger and rejects one whose event is not a UUID', () => {
+    expect(coreAgentTriggerSchema.safeParse(APP_EVENT_TRIGGER).success).toBe(
+      true,
+    );
+    expect(
+      coreAgentTriggerSchema.safeParse({
+        ...APP_EVENT_TRIGGER,
+        settings: { eventUniversalIdentifier: 'messageAdded' },
+      }).success,
+    ).toBe(false);
+  });
+
   it('accepts valid cron and database event triggers', () => {
     expect(coreAgentTriggerSchema.safeParse(CRON_TRIGGER).success).toBe(true);
     expect(

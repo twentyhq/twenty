@@ -5,7 +5,7 @@ import { PermissionFlagType } from 'twenty-shared/constants';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 
 import { createOneRole } from 'test/integration/metadata/suites/role/utils/create-one-role.util';
-import { listChatThreadIds } from 'test/integration/utils/list-chat-thread-ids.util';
+import { listInboxThreadIds } from 'test/integration/utils/list-inbox-thread-ids.util';
 import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delete-one-role.util';
 import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/find-one-role-by-label.util';
 import { updateWorkspaceMemberRole } from 'test/integration/metadata/suites/role/utils/update-workspace-member-role.util';
@@ -1110,7 +1110,7 @@ describe('core workflow visibility (e2e)', () => {
         workspaceId: SEED_APPLE_WORKSPACE_ID,
         threadId,
         agentId: null,
-        senderUserWorkspaceId: null,
+        senderWorkspaceMemberId: null,
         senderApplicationId: null,
         messages: [{ role: 'user', content: 'Summarize the lead' }],
         createdBy: await conversationService.findTurnCreatedBy({
@@ -1167,12 +1167,12 @@ describe('core workflow visibility (e2e)', () => {
     });
 
     it("files it under done in the workflow creator's chats", async () => {
-      expect(await listChatThreadIds(APPLE_JANE_ADMIN_ACCESS_TOKEN)).toContain(
+      expect(await listInboxThreadIds(APPLE_JANE_ADMIN_ACCESS_TOKEN)).toContain(
         threadId,
       );
 
       const [{ archivedAt }] = await global.testDataSource.query(
-        `SELECT "archivedAt" FROM "${getWorkspaceSchemaName(SEED_APPLE_WORKSPACE_ID)}"."agentChatThreadParticipant" WHERE "threadId" = $1`,
+        `SELECT "archivedAt" FROM "${getWorkspaceSchemaName(SEED_APPLE_WORKSPACE_ID)}"."inboxThreadParticipant" WHERE "threadId" = $1`,
         [threadId],
       );
 

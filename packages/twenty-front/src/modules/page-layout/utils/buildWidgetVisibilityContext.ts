@@ -1,4 +1,4 @@
-import { type ConditionalAvailabilityCurrentUserContext } from '@/conditional-availability/types/ConditionalAvailabilityCurrentUserContext';
+import { type ConditionalAvailabilityCurrentUserContext } from '@/conditional-availability/conditional-availability-user-context/types/ConditionalAvailabilityCurrentUserContext';
 import { type WidgetVisibilityContext } from '@/page-layout/types/WidgetVisibilityContext';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -17,6 +17,7 @@ export const buildWidgetVisibilityContext = ({
 }: BuildWidgetVisibilityContextParams): WidgetVisibilityContext => {
   return {
     device: isMobile || isInSidePanel ? 'MOBILE' : 'DESKTOP',
+    currentRecord: targetRecord,
     // Plural to share the command menu grammar; empty when absent so record-gated widgets stay hidden until load.
     selectedRecords: isDefined(targetRecord) ? [targetRecord] : [],
     ...currentUserContext,

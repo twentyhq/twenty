@@ -6,20 +6,15 @@ import {
 export const isNavigationDrawerTabShown = ({
   tab,
   hasAiPermission,
-  hasAiChatSectionInSidebar,
   isCustomizableSidebarEnabled,
 }: {
   tab: NavigationDrawerActiveTab;
   hasAiPermission: boolean;
-  hasAiChatSectionInSidebar: boolean;
   isCustomizableSidebarEnabled: boolean;
 }) => {
-  switch (tab) {
-    case NAVIGATION_DRAWER_TABS.AI_CHAT_HISTORY:
-      return hasAiPermission && !hasAiChatSectionInSidebar;
-    case NAVIGATION_DRAWER_TABS.SETTINGS:
-      return !isCustomizableSidebarEnabled;
-    default:
-      return true;
+  if (tab === NAVIGATION_DRAWER_TABS.AI_CHAT_HISTORY) {
+    return hasAiPermission && !isCustomizableSidebarEnabled;
   }
+
+  return true;
 };

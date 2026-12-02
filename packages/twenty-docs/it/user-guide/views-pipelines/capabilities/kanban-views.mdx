@@ -29,7 +29,7 @@ Per aggiungere una fase, accedi alle impostazioni del campo Seleziona navigando 
 
 ### Rimuovi Fasi
 
-Per rimuovere una fase, passa il mouse sul nome della fase o sull'icona `⋮`, fai clic su `Edit from settings` nelle impostazioni del campo Seleziona e quindi fai clic su **Elimina** accanto alla fase pertinente.
+Per rimuovere una fase, passa il mouse sul nome della fase o sull'icona `⋮` e fai clic su `Edit` per aprire le impostazioni del campo Select (richiede l'autorizzazione **Data Model**). Quindi aprire il menu accanto alla fase pertinente e fare clic su **Rimuovi opzione**.
 
 ## Campi da visualizzare
 
@@ -43,7 +43,7 @@ Puoi anche riordinare l'ordine dei campi tenendo premuto sul nome del campo e tr
 
 Puoi nascondere tutti i campi e ottenere una panoramica di tutti i record a colpo d'occhio. Per abilitare:
 
-1. Fai clic su **Opzioni** in alto a destra
+1. Clicca su **Opzioni** in alto a destra, poi **Layout**
 2. Attiva l'interruttore per **Vista compatta**
 
 <img src="/images/user-guide/kanban-views/compact-view.png" style={{width:'100%'}} />
@@ -54,13 +54,17 @@ Ogni colonna in una vista Kanban può mostrare in alto valori aggregati, aiutand
 
 ### Aggregazioni disponibili
 
-| Aggregazione  | Descrizione                                                    |
-| ------------- | -------------------------------------------------------------- |
-| **Conteggio** | Numero di record nella colonna                                 |
-| **Somma**     | Totale di un campo numerico (ad es., importi delle trattative) |
-| **Media**     | Valore medio di un campo numerico                              |
-| **Minimo**    | Valore minimo                                                  |
-| **Massimo**   | Valore massimo                                                 |
+| Aggregazione                                                  | Descrizione                                                           |
+| ------------------------------------------------------------- | --------------------------------------------------------------------- |
+| **Contare tutti**                                             | Numero di record nella colonna                                        |
+| **Count empty**, **Count not empty**, **Count unique values** | Numero di record con un valore vuoto, riempito o distinto in un campo |
+| **Percentuale vuota**, **Percentuale non vuota**              | Quota di record con un valore vuoto o pieno in un campo               |
+| **Somma**                                                     | Totale di un campo numerico (ad es., importi delle trattative)        |
+| **Media**                                                     | Valore medio di un campo numerico                                     |
+| **Minimo**                                                    | Valore minimo                                                         |
+| **Massimo**                                                   | Valore massimo                                                        |
+| **Prima data**, **Ultima data**                               | Primo o ultimo valore di un campo data                                |
+| **Count true**, **Count false**                               | Numero di record in cui un campo vero/falso è vero o falso            |
 
 ### Configurazione delle aggregazioni
 

@@ -1,7 +1,8 @@
-import { EMPTY_CONDITIONAL_AVAILABILITY_CURRENT_USER_CONTEXT } from '@/conditional-availability/constants/EmptyConditionalAvailabilityCurrentUserContext';
+import { EMPTY_CONDITIONAL_AVAILABILITY_CURRENT_USER_CONTEXT } from '@/conditional-availability/conditional-availability-user-context/constants/EmptyConditionalAvailabilityCurrentUserContext';
 import { type PageLayoutTab } from '@/page-layout/types/PageLayoutTab';
 import { filterVisibleWidgets } from '@/page-layout/utils/filterVisibleWidgets';
-import { buildDeviceConditionalAvailability } from 'twenty-shared/conditional-availability';
+import { buildDeviceConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
+import { FieldMetadataType } from 'twenty-shared/types';
 import {
   FeatureFlagKey,
   PageLayoutTabLayoutMode,
@@ -161,11 +162,51 @@ describe('filterVisibleWidgets', () => {
         createMockWidget('widget-1'),
         {
           ...createMockWidget('widget-2'),
-          conditionalAvailability: buildDeviceConditionalAvailability('MOBILE'),
+          conditionalAvailability:
+            buildDeviceConditionalEvaluationNode('MOBILE'),
         },
       ];
 
       const result = filterVisibleWidgets({ widgets, context });
+
+      expect(result.map((widget) => widget.id)).toEqual(['widget-1']);
+    });
+
+    it('should apply a rule on a field of the record of the page', () => {
+      const buildWidgetForStage = ({
+        id,
+        stage,
+      }: {
+        id: string;
+        stage: string;
+      }) => ({
+        ...createMockWidget(id),
+        conditionalAvailability: {
+          type: 'COMPARISON' as const,
+          operator: 'EQUAL' as const,
+          left: {
+            type: 'FIELD' as const,
+            record: 'currentRecord',
+            fieldUniversalIdentifier: 'stage-universal-identifier',
+          },
+          right: { type: 'LITERAL' as const, value: stage },
+        },
+      });
+
+      const result = filterVisibleWidgets({
+        widgets: [
+          buildWidgetForStage({ id: 'widget-1', stage: 'WON' }),
+          buildWidgetForStage({ id: 'widget-2', stage: 'LOST' }),
+        ],
+        context: { ...context, currentRecord: { stage: 'WON' } },
+        fields: [
+          {
+            name: 'stage',
+            type: FieldMetadataType.SELECT,
+            universalIdentifier: 'stage-universal-identifier',
+          },
+        ],
+      });
 
       expect(result.map((widget) => widget.id)).toEqual(['widget-1']);
     });
@@ -244,7 +285,7 @@ describe('filterVisibleWidgets', () => {
           value: 'sales-role-universal-identifier',
         },
       };
-      const deviceIsDesktop = buildDeviceConditionalAvailability('DESKTOP');
+      const deviceIsDesktop = buildDeviceConditionalEvaluationNode('DESKTOP');
 
       const result = filterVisibleWidgets({
         widgets: [

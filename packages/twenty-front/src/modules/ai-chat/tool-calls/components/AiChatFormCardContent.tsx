@@ -5,13 +5,14 @@ import { type RequestFormField } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 import { IconForms } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
-import { themeCssVariables } from 'twenty-ui/theme';
+import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
+import { AiChatFormFields } from '@/ai-chat/tool-calls/components/AiChatFormFields';
 import { StyledAiChatAskCard } from '@/ai-chat/tool-calls/components/StyledAiChatAskCard';
+import { StyledAiChatAskCardFooter } from '@/ai-chat/tool-calls/components/StyledAiChatAskCardFooter';
+import { StyledAiChatAskCardHint } from '@/ai-chat/tool-calls/components/StyledAiChatAskCardHint';
+import { StyledAiChatToolCallApprovalCardBody } from '@/ai-chat/tool-calls/components/StyledAiChatToolCallApprovalCardBody';
 import { isFieldValueEmpty } from '@/object-record/record-field/ui/utils/isFieldValueEmpty';
-import { WorkflowFormFields } from '@/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowFormFields';
-
-const AI_CHAT_FORM_FIELD_MIN_WIDTH_PX = 240;
 
 const StyledHeader = styled.div`
   align-items: center;
@@ -22,36 +23,6 @@ const StyledHeader = styled.div`
   gap: ${themeCssVariables.spacing[2]};
   min-height: ${themeCssVariables.spacing[6]};
   padding-left: ${themeCssVariables.spacing[1]};
-`;
-
-const StyledFields = styled.div`
-  display: grid;
-  gap: ${themeCssVariables.spacing[3]} ${themeCssVariables.spacing[4]};
-  grid-template-columns: repeat(
-    auto-fit,
-    minmax(min(100%, ${AI_CHAT_FORM_FIELD_MIN_WIDTH_PX}px), 1fr)
-  );
-  padding: 0 ${themeCssVariables.spacing[1]} ${themeCssVariables.spacing[1]};
-
-  > :last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-  }
-`;
-
-const StyledActions = styled.div`
-  align-items: center;
-  display: flex;
-  flex-wrap: wrap;
-  gap: ${themeCssVariables.spacing[2]};
-  justify-content: flex-end;
-  padding-left: ${themeCssVariables.spacing[1]};
-`;
-
-const StyledPrefillFeedback = styled.span`
-  color: ${themeCssVariables.font.color.light};
-  flex: 1;
-  font-size: ${themeCssVariables.font.size.sm};
-  min-width: 0;
 `;
 
 type AiChatFormCardContentProps = {
@@ -80,6 +51,7 @@ export const AiChatFormCardContent = ({
   onSkip,
 }: AiChatFormCardContentProps) => {
   const { t } = useLingui();
+  const theme = useTheme();
   const prefilledCount = fields.filter(({ name, type }) => {
     const value = defaultValues?.[name];
 
@@ -95,25 +67,26 @@ export const AiChatFormCardContent = ({
   return (
     <StyledAiChatAskCard isPadded>
       <StyledHeader>
-        <IconForms size={16} />
+        <IconForms
+          size={theme.icon.size.md}
+          color={themeCssVariables.font.color.secondary}
+        />
         {title ?? t`Form`}
       </StyledHeader>
-      <StyledFields>
-        <WorkflowFormFields
-          fields={fields.map((field) => ({
-            ...field,
-            value: fieldValues[field.name],
-          }))}
+      <StyledAiChatToolCallApprovalCardBody>
+        <AiChatFormFields
+          fields={fields}
+          values={fieldValues}
           readonly={isSubmitting}
-          onChange={(fieldName, value) => onFieldChange({ fieldName, value })}
+          onFieldChange={onFieldChange}
           onError={onError}
         />
-      </StyledFields>
-      <StyledActions>
+      </StyledAiChatToolCallApprovalCardBody>
+      <StyledAiChatAskCardFooter>
         {prefilledCount > 0 && (
-          <StyledPrefillFeedback>
+          <StyledAiChatAskCardHint>
             {t`${prefilledCount} of ${fieldCount} fields prefilled`}
-          </StyledPrefillFeedback>
+          </StyledAiChatAskCardHint>
         )}
         {isDefined(onSkip) && (
           <Button size="sm" disabled={isSubmitting} onClick={onSkip}>
@@ -130,7 +103,7 @@ export const AiChatFormCardContent = ({
         >
           {t`Submit`}
         </Button>
-      </StyledActions>
+      </StyledAiChatAskCardFooter>
     </StyledAiChatAskCard>
   );
 };

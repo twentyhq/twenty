@@ -1,3 +1,10 @@
+import {
+  CREATE_CHANNEL,
+  DELETE_CHANNEL,
+  listChannels,
+} from 'test/integration/graphql/suites/chat-channel/utils/chat-channel-test.util';
+import { assertGraphQLSuccessfulResponse } from 'test/integration/graphql/utils/graphql-test-assertions.util';
+import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { createOneView } from 'test/integration/metadata/suites/view/utils/create-one-view.util';
 import { destroyOneView } from 'test/integration/metadata/suites/view/utils/destroy-one-view.util';
 import { findViews } from 'test/integration/metadata/suites/view/utils/find-views.util';
@@ -14,7 +21,14 @@ type InboxThreadView = {
   name: string;
   type: ViewType;
   position: number;
+  isCompact: boolean;
+  listPinnedFieldMetadataId: string | null;
   presetFilter: ViewPresetFilter | null;
+  viewFields: {
+    fieldMetadataId: string;
+    position: number;
+    isVisible: boolean;
+  }[];
   viewFilters: {
     fieldMetadataId: string;
     operand: ViewFilterOperand;
@@ -27,7 +41,14 @@ const INBOX_THREAD_VIEW_GQL_FIELDS = `
   name
   type
   position
+  isCompact
+  listPinnedFieldMetadataId
   presetFilter
+  viewFields {
+    fieldMetadataId
+    position
+    isVisible
+  }
   viewFilters {
     fieldMetadataId
     operand
@@ -45,12 +66,97 @@ const findInboxThreadViews = async (objectMetadataId: string) => {
   return data.getViews;
 };
 
+const INBOX_THREAD_VIEW_FIELDS = [
+  { fieldName: 'title', isVisible: true },
+  { fieldName: 'channelId', isVisible: true },
+  { fieldName: 'lastMessageSenderWorkspaceMemberId', isVisible: true },
+  { fieldName: 'lastMessageText', isVisible: true },
+  { fieldName: 'assignee', isVisible: false },
+  { fieldName: 'createdAt', isVisible: false },
+];
+
+const toInboxThreadViewListSettings = ({
+  type,
+  isCompact,
+  listPinnedFieldMetadataId,
+  viewFields,
+}: Pick<
+  InboxThreadView,
+  'type' | 'isCompact' | 'listPinnedFieldMetadataId' | 'viewFields'
+>) => ({
+  type,
+  isCompact,
+  listPinnedFieldMetadataId,
+  viewFields: [...viewFields]
+    .sort((viewFieldA, viewFieldB) => viewFieldA.position - viewFieldB.position)
+    .map(({ fieldMetadataId, isVisible }) => ({ fieldMetadataId, isVisible })),
+});
+
+const findInboxChannelViews = async ({
+  objectMetadataId,
+  channelId,
+}: {
+  objectMetadataId: string;
+  channelId: string;
+}) =>
+  (await findInboxThreadViews(objectMetadataId))
+    .filter(({ viewFilters }) =>
+      viewFilters.some(
+        ({ operand, value }) =>
+          operand === ViewFilterOperand.IS &&
+          value === JSON.stringify([channelId]),
+      ),
+    )
+    .sort((viewA, viewB) => viewA.position - viewB.position)
+    .map((view) => ({
+      name: view.name,
+      presetFilter: view.presetFilter,
+      ...toInboxThreadViewListSettings(view),
+    }));
+
+const INBOX_CHANNEL_VIEWS = [
+  { name: 'Open', presetFilter: ViewPresetFilter.INBOX_CHANNEL_OPEN },
+  { name: 'Mentions', presetFilter: ViewPresetFilter.INBOX_MENTIONS },
+  { name: 'Snoozed', presetFilter: ViewPresetFilter.INBOX_CHANNEL_SNOOZED },
+  { name: 'Done', presetFilter: ViewPresetFilter.INBOX_CHANNEL_DONE },
+];
+
 describe('Inbox thread views', () => {
   let inboxThreadObjectMetadataId: string;
+  let expectedInboxThreadViewListSettings: ReturnType<
+    typeof toInboxThreadViewListSettings
+  >;
+  let expectedInboxChannelViews: Awaited<
+    ReturnType<typeof findInboxChannelViews>
+  >;
 
   beforeAll(async () => {
     inboxThreadObjectMetadataId =
-      await findObjectMetadataIdByName('agentChatThread');
+      await findObjectMetadataIdByName('inboxThread');
+
+    const findInboxThreadFieldMetadataId = (fieldName: string) =>
+      findFieldMetadataIdByName({
+        objectMetadataId: inboxThreadObjectMetadataId,
+        fieldName,
+      });
+
+    expectedInboxThreadViewListSettings = {
+      type: ViewType.LIST,
+      isCompact: false,
+      listPinnedFieldMetadataId:
+        await findInboxThreadFieldMetadataId('lastActivityAt'),
+      viewFields: await Promise.all(
+        INBOX_THREAD_VIEW_FIELDS.map(async ({ fieldName, isVisible }) => ({
+          fieldMetadataId: await findInboxThreadFieldMetadataId(fieldName),
+          isVisible,
+        })),
+      ),
+    };
+
+    expectedInboxChannelViews = INBOX_CHANNEL_VIEWS.map((channelView) => ({
+      ...channelView,
+      ...expectedInboxThreadViewListSettings,
+    }));
   });
 
   it('should seed the standard inbox views with their presets and saved filters', async () => {
@@ -66,69 +172,79 @@ describe('Inbox thread views', () => {
       objectMetadataId: inboxThreadObjectMetadataId,
       fieldName: 'assignee',
     });
+    const channelFieldMetadataId = await findFieldMetadataIdByName({
+      objectMetadataId: inboxThreadObjectMetadataId,
+      fieldName: 'channelId',
+    });
 
     expect(
       inboxThreadViews
+        .filter(
+          ({ viewFilters }) =>
+            !viewFilters.some(
+              ({ fieldMetadataId }) =>
+                fieldMetadataId === channelFieldMetadataId,
+            ),
+        )
         .sort((viewA, viewB) => viewA.position - viewB.position)
-        .map(({ name, type, presetFilter, viewFilters }) => ({
-          name,
-          type,
-          presetFilter,
-          viewFilters,
+        .map((view) => ({
+          name: view.name,
+          presetFilter: view.presetFilter,
+          viewFilters: view.viewFilters,
+          ...toInboxThreadViewListSettings(view),
         })),
-    ).toEqual([
-      {
-        name: 'Open',
-        type: ViewType.INBOX,
-        presetFilter: ViewPresetFilter.INBOX_OPEN,
-        viewFilters: [],
-      },
-      {
-        name: 'Needs input',
-        type: ViewType.INBOX,
-        presetFilter: ViewPresetFilter.INBOX_OPEN,
-        viewFilters: [
-          {
-            fieldMetadataId: pendingQuestionMessageIdFieldMetadataId,
-            operand: ViewFilterOperand.IS_NOT_EMPTY,
-            value: '',
-          },
-        ],
-      },
-      {
-        name: 'Mentions',
-        type: ViewType.INBOX,
-        presetFilter: ViewPresetFilter.INBOX_MENTIONS,
-        viewFilters: [],
-      },
-      {
-        name: 'Assigned to me',
-        type: ViewType.INBOX,
-        presetFilter: ViewPresetFilter.INBOX_OPEN,
-        viewFilters: [
-          {
-            fieldMetadataId: assigneeFieldMetadataId,
-            operand: ViewFilterOperand.IS,
-            value: JSON.stringify({
-              isCurrentWorkspaceMemberSelected: true,
-              selectedRecordIds: [],
-            }),
-          },
-        ],
-      },
-      {
-        name: 'Snoozed',
-        type: ViewType.INBOX,
-        presetFilter: ViewPresetFilter.INBOX_SNOOZED,
-        viewFilters: [],
-      },
-      {
-        name: 'Done',
-        type: ViewType.INBOX,
-        presetFilter: ViewPresetFilter.INBOX_DONE,
-        viewFilters: [],
-      },
-    ]);
+    ).toEqual(
+      [
+        {
+          name: 'Open',
+          presetFilter: ViewPresetFilter.INBOX_OPEN,
+          viewFilters: [],
+        },
+        {
+          name: 'Needs input',
+          presetFilter: ViewPresetFilter.INBOX_OPEN,
+          viewFilters: [
+            {
+              fieldMetadataId: pendingQuestionMessageIdFieldMetadataId,
+              operand: ViewFilterOperand.IS_NOT_EMPTY,
+              value: '',
+            },
+          ],
+        },
+        {
+          name: 'Mentions',
+          presetFilter: ViewPresetFilter.INBOX_MENTIONS,
+          viewFilters: [],
+        },
+        {
+          name: 'Assigned to me',
+          presetFilter: ViewPresetFilter.INBOX_OPEN,
+          viewFilters: [
+            {
+              fieldMetadataId: assigneeFieldMetadataId,
+              operand: ViewFilterOperand.IS,
+              value: JSON.stringify({
+                isCurrentWorkspaceMemberSelected: true,
+                selectedRecordIds: [],
+              }),
+            },
+          ],
+        },
+        {
+          name: 'Snoozed',
+          presetFilter: ViewPresetFilter.INBOX_SNOOZED,
+          viewFilters: [],
+        },
+        {
+          name: 'Done',
+          presetFilter: ViewPresetFilter.INBOX_DONE,
+          viewFilters: [],
+        },
+      ].map((standardView) => ({
+        ...standardView,
+        ...expectedInboxThreadViewListSettings,
+      })),
+    );
   });
 
   it('should create, read and destroy an inbox thread view with a preset filter', async () => {
@@ -137,7 +253,7 @@ describe('Inbox thread views', () => {
         name: 'My done threads',
         objectMetadataId: inboxThreadObjectMetadataId,
         icon: 'IconCircleCheck',
-        type: ViewType.INBOX,
+        type: ViewType.LIST,
         presetFilter: ViewPresetFilter.INBOX_DONE,
       },
       gqlFields: 'id presetFilter',
@@ -153,7 +269,7 @@ describe('Inbox thread views', () => {
       ),
     ).toMatchObject({
       name: 'My done threads',
-      type: ViewType.INBOX,
+      type: ViewType.LIST,
       presetFilter: ViewPresetFilter.INBOX_DONE,
     });
 
@@ -164,5 +280,49 @@ describe('Inbox thread views', () => {
         (view) => view.id === createdViewId,
       ),
     ).toBe(false);
+  });
+
+  it('should give an inbox channel its views and remove them with the channel', async () => {
+    const generalChannel = (await listChannels()).find(
+      ({ isCustom }) => !isCustom,
+    );
+
+    expect(
+      await findInboxChannelViews({
+        objectMetadataId: inboxThreadObjectMetadataId,
+        channelId: generalChannel?.id ?? '',
+      }),
+    ).toEqual(expectedInboxChannelViews);
+
+    const createChannelResponse = await makeMetadataApiRequest({
+      query: CREATE_CHANNEL,
+      variables: { input: { name: 'Inbox channel views', roleIds: [] } },
+    });
+
+    assertGraphQLSuccessfulResponse(createChannelResponse);
+
+    const channelId: string =
+      createChannelResponse.body.data.createAgentChatChannel.id;
+
+    expect(
+      await findInboxChannelViews({
+        objectMetadataId: inboxThreadObjectMetadataId,
+        channelId,
+      }),
+    ).toEqual(expectedInboxChannelViews);
+
+    assertGraphQLSuccessfulResponse(
+      await makeMetadataApiRequest({
+        query: DELETE_CHANNEL,
+        variables: { channelId, destinationChannelId: null },
+      }),
+    );
+
+    expect(
+      await findInboxChannelViews({
+        objectMetadataId: inboxThreadObjectMetadataId,
+        channelId,
+      }),
+    ).toEqual([]);
   });
 });

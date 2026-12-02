@@ -11,7 +11,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 2. **Code**: Interroga il tuo data warehouse
 3. **Code** (opzionale): Formatta i dati come array
 4. **Iterator**: Itera su ciascun prodotto
-5. **Upsert Record**: Crea o aggiorna in Twenty
+5. **Crea o aggiorna il record**: crea o aggiorna in Twenty
 
 <img src="/images/user-guide/workflows/create_users_workflow.png" style={{width:'100%'}} />
 
@@ -150,20 +150,20 @@ Aggiungi un'azione **Iterator**:
 
 Questo esegue un ciclo su ogni prodotto nell'array.
 
-## Passaggio 5: Esegui l'upsert di ogni record
+## Passo 5: Creare o aggiornare ogni record
 
-All'interno dell'Iterator, aggiungi un'azione **Upsert Record**:
+All'interno dell'iteratore, aggiungi un'azione **Crea o Aggiorna record**:
 
-| Impostazione           | Valore                                    |
-| ---------------------- | ----------------------------------------- |
-| **Oggetto**            | Il tuo oggetto Prodotto personalizzato    |
-| **Corrispondenza per** | ID esterno o SKU (identificatore univoco) |
-| **Nome**               | `{{iterator.item.name}}`                  |
-| **SKU**                | `{{iterator.item.sku}}`                   |
-| **Prezzo**             | `{{iterator.item.price}}`                 |
+| Impostazione    | Valore                                                                                              |
+| --------------- | --------------------------------------------------------------------------------------------------- |
+| **Oggetto**     | Il tuo oggetto Prodotto personalizzato                                                              |
+| **Campi unici** | Mostra i campi usati per la corrispondenza, come ID esterno o SKU (campi contrassegnati come unici) |
+| **Nome**        | `{{iterator.currentItem.name}}`                                                                     |
+| **SKU**         | `{{iterator.currentItem.sku}}`                                                                      |
+| **Prezzo**      | `{{iterator.currentItem.price}}`                                                                    |
 
 <Tip>
-Usa **Upsert** (aggiornare o creare) invece di creare rami separati per creazione e aggiornamento. È più veloce da costruire e più facile da eseguire il debug.
+Usa **Crea o Aggiorna il record** invece di creare rami separati per creare vs aggiornamento. È più veloce da costruire e più facile da eseguire il debug.
 </Tip>
 
 ## Esempi di casi d'uso

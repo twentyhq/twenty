@@ -9,7 +9,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 Prima di poter inviare email dai flussi di lavoro:
 
-1. Collega un account email in **Impostazioni → Account**
+1. Collega un account email in **Impostazioni → Preferenze app**
 2. Assicurati che l'account abbia le autorizzazioni di invio abilitate
 
 ## Flusso di lavoro email di base
@@ -20,7 +20,7 @@ Prima di poter inviare email dai flussi di lavoro:
 
 **Impostazione**:
 
-1. **Crea flusso di lavoro**: Vai su **Impostazioni → Flussi di lavoro** e fai clic su **+ Nuovo flusso di lavoro**
+1. **Crea flusso di lavoro**: vai su **Flussi di lavoro** nella barra laterale e fai clic su **Nuovo flusso di lavoro**
 
 2. **Aggiungi trigger**: Seleziona **Record creato** → **Persone**
 
@@ -35,7 +35,7 @@ Prima di poter inviare email dai flussi di lavoro:
 | **Oggetto** | `Benvenuto in {{Your Company Name}}`                  |
 | **Corpo**   | `Hi {{trigger.properties.after.name.firstName}}, ...` |
 
-4. **Testa e attiva**: Esegui un test con un record di esempio, quindi attiva
+4. **Attiva e testa**: attiva il flusso di lavoro, quindi crea una persona di prova per verificare l'email (il pulsante **Test** non è disponibile per i trigger di record)
 
 ## Uso delle variabili nelle email
 

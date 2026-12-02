@@ -38,9 +38,108 @@ describe('parseTelegramUpdate', () => {
         kind: 'MESSAGE',
         chatId: 42,
         user: USER,
+        messageId: 1,
+        text: text ?? '',
       });
     },
   );
+
+  it('reads a thumbs up or down tapped under an answer', () => {
+    expect(
+      parseTelegramUpdate({
+        callback_query: {
+          id: 'callback-1',
+          from: USER,
+          data: 'feedback:NEGATIVE:8f4e2c1a-0b7d-4c3e-9a51-6d2f8b0c7e14',
+        },
+      }),
+    ).toEqual({
+      kind: 'FEEDBACK',
+      user: USER,
+      callbackQueryId: 'callback-1',
+      requestId: '8f4e2c1a-0b7d-4c3e-9a51-6d2f8b0c7e14',
+      feedback: 'NEGATIVE',
+    });
+  });
+
+  it.each(['feedback:MAYBE:request-1', 'other:POSITIVE:request-1', undefined])(
+    'ignores a button tap carrying %j',
+    (data) => {
+      expect(
+        parseTelegramUpdate({
+          callback_query: { id: 'callback-1', from: USER, data },
+        }),
+      ).toBeUndefined();
+    },
+  );
+
+  it('reads the largest size of a photo and its caption', () => {
+    expect(
+      parseTelegramUpdate({
+        message: {
+          message_id: 7,
+          chat: PRIVATE_CHAT,
+          from: USER,
+          caption: ' Who is this? ',
+          photo: [
+            { file_id: 'small', file_size: 1000 },
+            { file_id: 'large', file_size: 90_000 },
+          ],
+        },
+      }),
+    ).toEqual({
+      kind: 'MESSAGE',
+      chatId: 42,
+      user: USER,
+      messageId: 7,
+      text: 'Who is this?',
+      attachment: {
+        telegramFileId: 'large',
+        fileName: 'photo.jpg',
+        mimeType: 'image/jpeg',
+        sizeBytes: 90_000,
+      },
+    });
+  });
+
+  it('reads a document sent without a caption', () => {
+    expect(
+      parseTelegramUpdate({
+        message: {
+          message_id: 8,
+          chat: PRIVATE_CHAT,
+          from: USER,
+          document: {
+            file_id: 'doc-1',
+            file_name: 'invoice.pdf',
+            mime_type: 'application/pdf',
+            file_size: 20_000,
+          },
+        },
+      }),
+    ).toMatchObject({
+      text: '',
+      attachment: {
+        telegramFileId: 'doc-1',
+        fileName: 'invoice.pdf',
+        mimeType: 'application/pdf',
+        sizeBytes: 20_000,
+      },
+    });
+  });
+
+  it('ignores the caption of media it cannot read', () => {
+    expect(
+      parseTelegramUpdate({
+        message: {
+          message_id: 9,
+          chat: PRIVATE_CHAT,
+          from: USER,
+          caption: 'What does he say?',
+        },
+      }),
+    ).toMatchObject({ kind: 'MESSAGE', text: '', attachment: undefined });
+  });
 
   it('reads a user blocking the bot', () => {
     expect(

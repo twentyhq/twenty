@@ -66,6 +66,36 @@ describe('defineLogicFunction', () => {
     expect(result.success).toBe(true);
   });
 
+  it('should accept an app event trigger', () => {
+    const result = defineLogicFunction({
+      universalIdentifier: 'e56d363b-0bdc-4d8a-a393-6f0d1c75bdcf',
+      name: 'On Message Added',
+      handler: mockHandler,
+      eventTriggerSettings: {
+        on: 'appEvent',
+        eventUniversalIdentifier: '3c1d2a4b-5e6f-4a7b-8c9d-0e1f2a3b4c5d',
+      },
+    });
+
+    expect(result.success).toBe(true);
+  });
+
+  it('should error when an app event trigger does not name an event', () => {
+    const result = defineLogicFunction({
+      universalIdentifier: 'e56d363b-0bdc-4d8a-a393-6f0d1c75bdcf',
+      name: 'On Message Added',
+      handler: mockHandler,
+      eventTriggerSettings: {
+        on: 'appEvent',
+        eventUniversalIdentifier: 'messageAdded',
+      },
+    });
+
+    expect(result.errors).toEqual([
+      'Event trigger eventUniversalIdentifier must be a valid UUID',
+    ]);
+  });
+
   it('should error when eventTriggerSettings does not set on', () => {
     const result = defineLogicFunction({
       universalIdentifier: 'e56d363b-0bdc-4d8a-a393-6f0d1c75bdcf',
@@ -121,6 +151,18 @@ describe('defineLogicFunction', () => {
     expect(result.errors).toContain(
       'Database event trigger settings must be an object',
     );
+  });
+
+  it('should error when the event trigger settings are not an object', () => {
+    const result = defineLogicFunction({
+      universalIdentifier: 'e56d363b-0bdc-4d8a-a393-6f0d1c75bdcf',
+      name: 'On Record Updated',
+      handler: mockHandler,
+      eventTriggerSettings: JSON.parse('"recordEvent"'),
+    });
+
+    expect(result.success).toBe(false);
+    expect(result.errors).toContain('Event trigger settings must be an object');
   });
 
   it('should error on trigger settings of the wrong type', () => {

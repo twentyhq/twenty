@@ -14,6 +14,8 @@ import { assertFlatApplicationIsExportable } from 'src/engine/core-modules/appli
 import { classifyApplicationFlatEntities } from 'src/engine/core-modules/application/application-manifest/utils/classify-application-flat-entities.util';
 import { getApplicationSubAllFlatEntityMaps } from 'src/engine/core-modules/application/application-manifest/utils/get-application-sub-all-flat-entity-maps.util';
 import { reconstructAgentsManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-agents-manifest.util';
+import { buildFormulaFieldDescriptorsFromUniversalFlatEntityMaps } from 'src/engine/metadata-modules/formula-field/utils/build-formula-field-descriptors-from-universal-flat-entity-maps.util';
+import { reconstructEventsManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-events-manifest.util';
 import { reconstructDataModelManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-data-model-manifest.util';
 import { getResolvableReferenceUniversalIdentifiers } from 'src/engine/core-modules/application/application-manifest/utils/get-resolvable-reference-universal-identifiers.util';
 import { reconstructNavigationMenuItemsManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-navigation-menu-items-manifest.util';
@@ -35,11 +37,11 @@ import { ApplicationService } from 'src/engine/core-modules/application/applicat
 import { findActiveFlatApplicationByUniversalIdentifier } from 'src/engine/core-modules/application/utils/find-active-flat-application-by-universal-identifier.util';
 import { ConnectedAccountMetadataService } from 'src/engine/metadata-modules/connected-account/connected-account-metadata.service';
 import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
+import { ADMIN_ROLE_UNIVERSAL_IDENTIFIER } from 'src/engine/metadata-modules/role/constants/admin-role-universal-identifier.constant';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
-import { STANDARD_ROLE } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-role.constant';
 
 const PLACEHOLDER_DEFAULT_ROLE_UNIVERSAL_IDENTIFIER =
-  STANDARD_ROLE.admin.universalIdentifier;
+  ADMIN_ROLE_UNIVERSAL_IDENTIFIER;
 
 const findUniversalIdentifierById = ({
   flatEntityMaps,
@@ -118,7 +120,27 @@ export class ApplicationManifestExportService {
       fields,
       indexes,
       coverage: dataModelCoverage,
-    } = reconstructDataModelManifest({ applicationAllFlatEntityMaps });
+    } = reconstructDataModelManifest({
+      applicationAllFlatEntityMaps,
+      getFormulaFields: (objectUniversalIdentifier) => {
+        const universalFlatObjectMetadata =
+          allFlatEntityMaps.flatObjectMetadataMaps.byUniversalIdentifier[
+            objectUniversalIdentifier
+          ];
+
+        if (!isDefined(universalFlatObjectMetadata)) {
+          return [];
+        }
+
+        return buildFormulaFieldDescriptorsFromUniversalFlatEntityMaps({
+          universalFlatObjectMetadata,
+          universalFlatObjectMetadataMaps:
+            allFlatEntityMaps.flatObjectMetadataMaps,
+          universalFlatFieldMetadataMaps:
+            allFlatEntityMaps.flatFieldMetadataMaps,
+        });
+      },
+    });
     const exportedObjectUniversalIdentifiers = new Set(
       objects.map(({ universalIdentifier }) => universalIdentifier),
     );
@@ -209,6 +231,7 @@ export class ApplicationManifestExportService {
       workspaceId,
       applicationUniversalIdentifier,
       applicationAllFlatEntityMaps,
+      allFlatEntityMaps,
       shouldIncludeLogicFunctionSources,
       fileBudget,
       exportedFiles: sourceFiles,
@@ -245,6 +268,9 @@ export class ApplicationManifestExportService {
           flatApplication.id === workspaceCustomFlatApplication.id,
         connectedAccounts,
       });
+    const { events, coverage: eventsCoverage } = reconstructEventsManifest({
+      applicationAllFlatEntityMaps,
+    });
     const { skills, coverage: skillsCoverage } = reconstructSkillsManifest({
       applicationAllFlatEntityMaps,
     });
@@ -289,6 +315,7 @@ export class ApplicationManifestExportService {
       fields,
       indexes,
       logicFunctions,
+      events,
       frontComponents,
       permissionFlags,
       roles,
@@ -332,6 +359,7 @@ export class ApplicationManifestExportService {
             ...navigationMenuItemsCoverage,
             ...workflowsCoverage,
             ...agentsCoverage,
+            ...eventsCoverage,
             ...skillsCoverage,
             ...validationRulesCoverage,
             ...relatedRecordPathsCoverage,

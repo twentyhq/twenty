@@ -18,6 +18,7 @@ import { getCommandMenuDropdownIdFromCommandMenuId } from '@/command-menu-item/u
 import { CommandMenuComponentInstanceContext } from '@/command-menu/states/contexts/CommandMenuComponentInstanceContext';
 import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
 import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objectMetadataItemFamilySelector';
+import { getObjectTypename } from '@/object-record/cache/utils/getObjectTypename';
 import { useUpsertRecordsInStore } from '@/object-record/record-store/hooks/useUpsertRecordsInStore';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
@@ -105,7 +106,9 @@ export const InboxThreadActionsDropdown = ({
                 upsertRecordsInStore({
                   partialRecords: [
                     {
-                      __typename: 'AgentChatThread',
+                      __typename: getObjectTypename(
+                        StandardObjectNameSingular.AgentChatThread,
+                      ),
                       id: thread.id,
                       title: thread.title ?? null,
                       deletedAt: thread.deletedAt ?? null,

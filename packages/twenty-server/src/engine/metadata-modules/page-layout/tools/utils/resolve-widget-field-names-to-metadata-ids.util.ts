@@ -324,6 +324,7 @@ export const resolveConfigurationFieldNamesToIds = (
     case WidgetConfigurationType.IFRAME:
     case WidgetConfigurationType.RECORD_TABLE:
     case WidgetConfigurationType.FRONT_COMPONENT:
+    case WidgetConfigurationType.TASKS:
       return configuration;
   }
 };

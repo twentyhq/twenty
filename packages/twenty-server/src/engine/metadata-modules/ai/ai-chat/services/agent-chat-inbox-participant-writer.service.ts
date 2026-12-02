@@ -133,7 +133,7 @@ export class AgentChatInboxParticipantWriterService {
   }): Promise<AgentChatThreadParticipantWrite[]> {
     const participantRepository =
       scope.getRepositoryWithoutPermissionChecks<AgentChatThreadParticipantRow>(
-        'agentChatThreadParticipant',
+        'inboxThreadParticipant',
         { shouldSkipEventEmission: true },
       );
     const findParticipants = () =>

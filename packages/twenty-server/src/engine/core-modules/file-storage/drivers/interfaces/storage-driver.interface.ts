@@ -61,4 +61,6 @@ export interface StorageDriver {
     contentLength: number;
     expiresInSeconds?: number;
   }): Promise<string | null>;
+
+  getPresignedUrlHostname(): Promise<string | null>;
 }

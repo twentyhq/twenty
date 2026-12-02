@@ -14,23 +14,25 @@ O **rulare** este o înregistrare a execuției unui flux de lucru. De fiecare da
 ### Din editorul de fluxuri de lucru
 
 1. Deschideți fluxul de lucru pe care doriți să îl monitorizați
-2. Faceți clic pe panoul **Rulări** din partea dreaptă
+2. Deschideți fila **Runs**
 3. Vedeți o listă cu rulările recente și starea lor
 
 ### Din vizualizarea Rulări ale fluxurilor de lucru
 
-1. Accesați **Rulări ale fluxurilor de lucru** în bara laterală
+1. Accesați **Execuții ale fluxurilor de lucru** în folderul **Automatizări** din bara laterală
 2. Vizualizați rulările din toate fluxurile de lucru
 3. Filtrați după stare, flux de lucru sau dată
 
 ## Stările rulărilor
 
-| Status           | Descriere                                                                                          |
-| ---------------- | -------------------------------------------------------------------------------------------------- |
-| **Se execută**   | Fluxul de lucru se execută în prezent                                                              |
-| **Completat**    | Fluxul de lucru s-a finalizat cu succes                                                            |
-| **Eșuat**        | Fluxul de lucru a întâmpinat o eroare și s-a oprit                                                 |
-| **În așteptare** | Fluxul de lucru este în pauză (de ex., așteaptă o acțiune Întârziere sau trimiterea unui formular) |
+| Status             | Descriere                                                                                                             |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| **Pus în coadă**   | Fluxul de lucru este pus în coadă și așteaptă să pornească                                                            |
+| **Se execută**     | Fluxul de lucru se execută în prezent, inclusiv în timp ce așteaptă o acțiune Întârziere sau trimiterea unui formular |
+| **Completat**      | Fluxul de lucru s-a finalizat cu succes                                                                               |
+| **Eșuat**          | Fluxul de lucru a întâmpinat o eroare și s-a oprit                                                                    |
+| **Oprire în curs** | A fost solicitată o oprire, iar execuția se încheie                                                                   |
+| **Oprit**          | Fluxul de lucru a fost oprit cu comanda **Stop**                                                                      |
 
 ## Detalii despre rulare
 
@@ -71,6 +73,7 @@ Probleme comune:
 
 Dacă o rulare eșuează, puteți:
 
+* Selectați execuția și utilizați **Retry** pentru a rula din nou pașii eșuați. Retry reutilizează setările salvate cu execuția respectivă, astfel încât modificările de configurare se aplică doar execuțiilor noi
 * Remediați problema de bază și așteptați următorul declanșator
 * Pentru fluxurile de lucru manuale, declanșați din nou cu aceleași date sau cu date actualizate
 * Revizuiți logica fluxului de lucru pentru a preveni eșecuri viitoare
@@ -79,8 +82,8 @@ Dacă o rulare eșuează, puteți:
 
 ### Gestionarea istoricului rulărilor
 
-* Rulările sunt păstrate pentru referință istorică
-* Rulările foarte vechi pot fi arhivate automat
+* Execuțiile finalizate și eșuate sunt șterse automat după 14 zile
+* Sunt păstrate doar cele mai recente 1.000 de execuții finalizate sau eșuate pentru fiecare flux de lucru
 * Exportați datele rulărilor dacă trebuie să păstrați înregistrări
 
 ### Cele mai bune practici de monitorizare

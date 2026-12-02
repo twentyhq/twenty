@@ -1,4 +1,5 @@
 import {
+  type FieldMetadataFormulaEvaluation,
   FieldMetadataType,
   RelationOnDeleteAction,
   RelationType,
@@ -10,7 +11,7 @@ import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-enti
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
-import { setFormulaFieldBindings } from 'src/engine/metadata-modules/formula-field/utils/set-formula-field-bindings.util';
+import { setFormulaFieldTrees } from 'src/engine/metadata-modules/formula-field/utils/set-formula-field-trees.util';
 import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/get-flat-object-metadata.mock';
 
 const SUPPLIER_OBJECT_ID = 'supplier-object';
@@ -26,6 +27,7 @@ const buildField = ({
   objectMetadataUniversalIdentifier,
   expression,
   currencyCodeExpression,
+  evaluation,
 }: {
   id: string;
   name: string;
@@ -34,15 +36,15 @@ const buildField = ({
   objectMetadataUniversalIdentifier: string;
   expression?: string;
   currencyCodeExpression?: string;
+  evaluation?: FieldMetadataFormulaEvaluation;
 }) => {
-  const settings = isDefined(expression)
+  const formula = isDefined(expression)
     ? {
-        formula: {
-          expression,
-          ...(isDefined(currencyCodeExpression)
-            ? { currencyCodeExpression }
-            : {}),
-        },
+        expression,
+        ...(isDefined(currencyCodeExpression)
+          ? { currencyCodeExpression }
+          : {}),
+        ...(isDefined(evaluation) ? { evaluation } : {}),
       }
     : null;
 
@@ -53,15 +55,19 @@ const buildField = ({
     type,
     objectMetadataId,
     objectMetadataUniversalIdentifier,
-    settings,
-    universalSettings: settings,
+    formula,
   });
 };
 
 const buildGadgetField = (
   field: Pick<
     Parameters<typeof buildField>[0],
-    'id' | 'name' | 'type' | 'expression' | 'currencyCodeExpression'
+    | 'id'
+    | 'name'
+    | 'type'
+    | 'expression'
+    | 'currencyCodeExpression'
+    | 'evaluation'
   >,
 ) =>
   buildField({
@@ -73,7 +79,12 @@ const buildGadgetField = (
 const buildSupplierField = (
   field: Pick<
     Parameters<typeof buildField>[0],
-    'id' | 'name' | 'type' | 'expression' | 'currencyCodeExpression'
+    | 'id'
+    | 'name'
+    | 'type'
+    | 'expression'
+    | 'currencyCodeExpression'
+    | 'evaluation'
   >,
 ) =>
   buildField({
@@ -118,12 +129,14 @@ const SUPPLIER_FIELDS = [
     name: 'gadgetCount',
     type: FieldMetadataType.NUMBER,
     expression: 'count(gadgets)',
+    evaluation: 'STORED',
   }),
   buildSupplierField({
     id: 'supplier-stock-value',
     name: 'stockValue',
     type: FieldMetadataType.NUMBER,
     expression: 'sum(gadgets.price, gadgets.quantity > 0)',
+    evaluation: 'STORED',
   }),
   buildSupplierField({
     id: 'supplier-revenue',
@@ -228,16 +241,14 @@ const UNIVERSAL_FLAT_FIELD_METADATA_MAPS_WITHOUT_BINDINGS = {
   ),
 };
 
-const FIELDS = FIELDS_WITHOUT_BINDINGS.map((field) => {
-  const { universalSettings } = setFormulaFieldBindings({
+const FIELDS = FIELDS_WITHOUT_BINDINGS.map((field) =>
+  setFormulaFieldTrees({
     universalFlatFieldMetadata: field,
     universalFlatObjectMetadataMaps: FORMULA_FLAT_OBJECT_METADATA_MAPS_MOCK,
     universalFlatFieldMetadataMaps:
       UNIVERSAL_FLAT_FIELD_METADATA_MAPS_WITHOUT_BINDINGS,
-  });
-
-  return { ...field, settings: universalSettings, universalSettings };
-});
+  }),
+);
 
 export const FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK: FlatEntityMaps<FlatFieldMetadata> =
   addAllFlatEntitiesToFlatEntityMaps({

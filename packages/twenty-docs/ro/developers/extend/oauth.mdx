@@ -30,7 +30,7 @@ Content-Type: application/json
   "client_name": "My Integration",
   "redirect_uris": ["https://myapp.com/callback"],
   "grant_types": ["authorization_code"],
-  "token_endpoint_auth_method": "client_secret_post"
+  "token_endpoint_auth_method": "none"
 }
 ```
 
@@ -39,22 +39,25 @@ Content-Type: application/json
 ```json
 {
   "client_id": "abc123",
-  "client_secret": "secret456",
   "client_name": "My Integration",
-  "redirect_uris": ["https://myapp.com/callback"]
+  "redirect_uris": ["https://myapp.com/callback"],
+  "grant_types": ["authorization_code"],
+  "response_types": ["code"],
+  "token_endpoint_auth_method": "none",
+  "scope": "api profile"
 }
 ```
 
 <Warning>
-Stocați `client_secret` în siguranță — nu poate fi recuperat ulterior.
+Înregistrarea dinamică creează un client public: nu este emis niciun `client_secret`. Valorile `token_endpoint_auth_method` acceptate sunt `none`, `client_secret_post` şi `client_secret_basic`, şi toate sunt înregistrate ca `none'; orice altă metodă este respinsă. Doar tipurile de granturi `authorization_code`şi`refresh_token\` sunt acceptate. Aceşti clienţi trebuie să folosească PKCE.
 </Warning>
 
 ## Domenii de aplicare
 
-| Domeniu de aplicare | Acces                                                          |
-| ------------------- | -------------------------------------------------------------- |
-| `api`               | Acces complet de citire/scriere la API-urile Core și Metadata  |
-| `profile`           | Citește informațiile de profil ale utilizatorului autentificat |
+| Domeniu de aplicare | Acces                                                                         |
+| ------------------- | ----------------------------------------------------------------------------- |
+| `api`               | Accesează datele din spațiul de lucru în funcție de rolul atribuit aplicației |
+| `profile`           | Citește informațiile de profil ale utilizatorului autentificat                |
 
 Solicitați domeniile de aplicare ca un șir separat prin spații: `scope=api profile`
 
@@ -65,7 +68,7 @@ Folosiți acest flux când aplicația dvs. acționează în numele unui utilizat
 ### 1. Redirecționați utilizatorul pentru autorizare
 
 ```
-GET /oauth/authorize?
+GET /authorize?
   client_id=YOUR_CLIENT_ID&
   response_type=code&
   redirect_uri=https://myapp.com/callback&
@@ -84,6 +87,8 @@ GET /oauth/authorize?
 | `state`                 | Recomandat  | Șir aleatoriu pentru a preveni atacurile CSRF                         |
 | `code_challenge`        | Recomandat  | Provocare PKCE (hash SHA-256 al verificatorului, codificat base64url) |
 | `code_challenge_method` | Recomandat  | Trebuie să fie `S256` când se folosește PKCE                          |
+
+Preia adresa URL exactă din `authorization_endpoint` în [Discovery Server](#server-discovery): când API-ul și aplicația sunt servite de pe diferite gazde, `/authorize` trăiește pe gazda aplicației.
 
 Utilizatorul vede un ecran de consimțământ și aprobă sau refuză accesul.
 
@@ -111,14 +116,17 @@ client_secret=YOUR_CLIENT_SECRET&
 code_verifier=YOUR_PKCE_VERIFIER
 ```
 
+Clienţii confidenţiali trebuie să trimită `client_secret`. Dacă aţi folosit PKCE în cererea de autorizare, trimiteţi de asemenea `code_verifier`. Clienţii publici, inclusiv cei înregistraţi dinamic, nu au secrete: omit `client_secret` şi trimite `code_verifier`.
+
 **Răspuns:**
 
 ```json
 {
   "access_token": "eyJhbG...",
   "token_type": "Bearer",
-  "expires_in": 3600,
-  "refresh_token": "dGhpcyBpcyBh..."
+  "expires_in": 1800,
+  "refresh_token": "dGhpcyBpcyBh...",
+  "scope": "api"
 }
 ```
 
@@ -141,9 +149,11 @@ client_id=YOUR_CLIENT_ID&
 client_secret=YOUR_CLIENT_SECRET
 ```
 
+Clienţii publici omit `client_secret`.
+
 ## Fluxul cu acreditări de client
 
-Pentru integrări server-la-server fără interacțiune cu utilizatorul:
+Pentru integrări server-la-server fără interacțiune cu utilizatorul. Acest grant necesită un client confidențial: o aplicație de înregistrare cu un client secret (**Setări → Dezvoltatori → Aplicații**, apoi fila **OAuth** a aplicației), instalată în exact un spațiu de lucru.
 
 ```bash
 POST /oauth/token
@@ -173,8 +183,10 @@ Acesta returnează toate endpoint-urile, tipurile de grant acceptate, domeniile 
 | ----------------------------------------- | -------------------------------------- |
 | `/.well-known/oauth-authorization-server` | Descoperirea metadatelor serverului    |
 | `/oauth/register`                         | Înregistrare dinamică a clientului     |
-| `/oauth/authorize`                        | Autorizarea utilizatorului             |
+| `/authorize`                              | Autorizarea utilizatorului             |
 | `/oauth/token`                            | Schimb și reîmprospătare a tokenurilor |
+| `/oauth/revoke`                           | Anulare token                          |
+| `/oauth/introspect`                       | Introducere simbolică                  |
 
 | Mediu                | URL de bază              |
 | -------------------- | ------------------------ |

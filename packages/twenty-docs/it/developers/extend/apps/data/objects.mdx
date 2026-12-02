@@ -101,8 +101,8 @@ export default defineObject({
 
 * Il `universalIdentifier` deve essere univoco e stabile tra i deployment.
 * Ogni campo richiede un `name`, `type`, `label` e il proprio `universalIdentifier` stabile.
-* L'array `fields` è facoltativo: puoi definire oggetti senza campi personalizzati.
-* `openRecordIn` imposta dove si aprono i record di questo oggetto quando vengono cliccati: `ObjectOpenRecordIn.USER_CHOICE` (l'impostazione predefinita, che segue la preferenza di ciascun membro dell'area di lavoro da Settings → Experience), `ObjectOpenRecordIn.SIDE_PANEL` oppure `ObjectOpenRecordIn.RECORD_PAGE`. Fissalo su `RECORD_PAGE` per i record che devono occupare un'intera pagina per essere usabili, come avviene per i workflow e le dashboard, oppure su `SIDE_PANEL` per i record che hanno senso solo come pannello rapido, come avviene per gli eventi di calendario.
+* L'array `fields` è richiesto, ma può essere vuoto — puoi definire oggetti senza campi personalizzati.
+* `openRecordIn` imposta dove si aprono i record di questo oggetto quando vengono cliccati: `ObjectOpenRecordIn.USER_CHOICE` (l'impostazione predefinita, che segue la preferenza di ciascun membro dell'area di lavoro da Settings → Experience), `ObjectOpenRecordIn.SIDE_PANEL`, `ObjectOpenRecordIn.RECORD_PAGE` o `ObjectOpenRecordIn.SPLIT_VIEW`. Fissalo su `RECORD_PAGE` per i record che devono occupare un'intera pagina per essere usabili, come avviene per i workflow e le dashboard, oppure su `SIDE_PANEL` per i record che hanno senso solo come pannello rapido, come avviene per gli eventi di calendario. `SPLIT_VIEW` serve a mantenere l'elenco accanto al record aperto; questa disposizione non è ancora disponibile, quindi per ora i record fissati a essa si aprono nella pagina completa.
 * `disabledObjectPermissionActions` elenca le autorizzazioni dell'oggetto che non possono essere concesse sull'oggetto: una qualsiasi tra `'canReadObjectRecords'`, `'canCreateObjectRecords'`, `'canUpdateObjectRecords'`, `'canSoftDeleteObjectRecords'` e `'canDestroyObjectRecords'`, gli stessi flag che un ruolo imposta per ciascun oggetto. Per ora, la creazione di record segue ancora l'autorizzazione di aggiornamento: la disabilitazione di `'canUpdateObjectRecords'` disabilita anche `'canCreateObjectRecords'`, mentre la disabilitazione del solo `'canCreateObjectRecords'` non ha ancora alcun effetto. Gli utenti, le chiavi API e gli agenti non ottengono mai queste azioni sull'oggetto, indipendentemente da ciò che concede il loro ruolo, e il salvataggio di un'autorizzazione per l'oggetto che ne concede una non riesce. Le funzioni della logica della tua app le mantengono. Ad esempio, `['canUpdateObjectRecords', 'canSoftDeleteObjectRecords', 'canDestroyObjectRecords']` rende un oggetto scrivibile solo dalla tua app, per record simili a configurazioni che concedono comportamenti.
 * `color` imposta il colore di accento dell'oggetto nell'interfaccia utente. Omettilo e Twenty ne sceglierà uno per l'oggetto.
 * `imageIdentifierFieldMetadataUniversalIdentifier` denomina il campo il cui valore viene mostrato come avatar del record. Omettilo per consentire a Twenty di scegliere quello predefinito.
@@ -112,7 +112,7 @@ export default defineObject({
 * `disabledFieldPermissionActions`, in un campo, elenca le autorizzazioni del campo che non possono esservi concesse: `'canReadFieldValue'`, `'canUpdateFieldValue'` o entrambe, gli stessi flag impostati da un ruolo per ciascun campo. Gli utenti, le chiavi API, gli agenti e le altre app non ottengono mai queste azioni sul campo, indipendentemente da ciò che concede il loro ruolo, e il salvataggio di un'autorizzazione del campo che ne concede una non riesce. Le funzioni della logica della tua app le mantengono. Ad esempio, `['canUpdateFieldValue']` mantiene in sola lettura per tutti gli altri un valore che la tua app calcola o sincronizza, come uno stato o un punteggio. Funziona anche sui campi che aggiungi a oggetti che non possiedi con `defineField()`.
 * Un'opzione select o multi-select può avere il proprio `id`. Se impostato, deve essere un UUID in minuscolo (versione 4 o successiva) e appartenere a una sola opzione: la sincronizzazione non riesce se due campi condividono un `id` dell'opzione.
 * I campi inline definiti qui **non** hanno bisogno di un `objectUniversalIdentifier` — viene ereditato dall'oggetto padre. Usa [`defineField()`](/it/developers/extend/apps/data/extending-objects) per aggiungere campi a oggetti che non possiedi.
-* Puoi generare nuovi oggetti con `twenty app add object`, che ti guida nella denominazione, nei campi e nelle relazioni. Vedi [Architettura → Scaffolding delle entità](/it/developers/extend/apps/getting-started/scaffolding).
+* Puoi impalcare nuovi oggetti con `venti app aggiungi oggetto`, che richiede i suoi nomi e può anche creare una vista, una voce di menu di navigazione e un layout di pagina di record. Vedi [Scaffolding](/it/developers/extend/apps/getting-started/scaffolding).
 
 <Note>
   **I campi base vengono aggiunti automaticamente.** Quando definisci un oggetto personalizzato,
@@ -194,6 +194,36 @@ Le modifiche a `isNullable` vengono applicate a ogni sincronizzazione, incluse q
   defaultValue: "'N/A'",
 }
 ```
+
+## Campi formula
+
+Una `formula` rende un campo calcolato: il suo valore deriva da un'espressione su altri campi e i record non possono scriverlo. È una proprietà del campo, accanto a `universalSettings`, non al suo interno, e si applica ai campi `TEXT`, `NUMBER`, `BOOLEAN`, `DATE`, `DATE_TIME`, `SELECT`, `RATING` e `CURRENCY`.
+
+* `formula.expression` legge i campi del record per nome (`price * quantity`), le parti composite con un punto (`amount.amountMicros`), i campi di un record correlato molti-a-uno (`company.name`) e gli aggregati su una relazione uno-a-molti (`count(tasks)`, `sum(deals.amount.amountMicros, deals.stage == 'WON')`).
+* Una formula `CURRENCY` calcola l'importo in micro e necessita anche di `formula.currencyCodeExpression`, ad esempio `"USD"` o `amount.currencyCode`.
+* `formula.evaluation` indica quando viene calcolato il valore:
+  * `QUERY_TIME`: a ogni lettura. Non viene mai scritto, quindi gli eventi, i webhook e i trigger dei workflow non lo includono e altre formule non possono leggerlo.
+  * `WRITE_TIME`: alla scrittura del relativo record. Il record salvato, il relativo evento e i relativi trigger includono subito il valore. Legge i campi del proprio record e altre formule `WRITE_TIME`: nessuna relazione, nessuna formula `STORED`.
+  * `STORED`: in background, poco dopo una scrittura del record o di un record correlato, effettua la lettura. Una formula con un aggregato deve essere `STORED` (altrimenti non riesce con `AGGREGATE_IN_LIVE_FORMULA`); una lookup molti-a-uno può anche essere `QUERY_TIME`.
+  * `WRITE_TIME` e `STORED` vengono scritti nella colonna: restituiscono `null` sui record esistenti finché il relativo backfill non li raggiunge e non possono leggere `now` o `updatedAt`. Una formula letta da altre non può essere modificata in `QUERY_TIME` e una letta da formule `WRITE_TIME` deve rimanere `WRITE_TIME`.
+  * Se omessa, viene archiviata, a ogni sincronizzazione, solo una formula con un aggregato: scrivi `evaluation: 'WRITE_TIME'` o `evaluation: 'STORED'` per mantenere qualsiasi altra formula scritta nella colonna.
+* Un campo formula non può essere univoco, ricercabile né l'identificatore dell'etichetta dell'oggetto.
+
+```ts
+{
+  universalIdentifier: 'c2b8d1ef-5678-4a11-8bcd-111111111111',
+  name: 'total',
+  type: FieldType.NUMBER,
+  label: 'Total',
+  formula: { expression: 'price * quantity' },
+}
+```
+
+<Note>
+  I campi formula dipendono dal flag di funzionalità `IS_FORMULA_FIELD_ENABLED`. La sincronizzazione
+  di una formula con uno spazio di lavoro senza il flag non riesce e restituisce `Formula fields are not
+    enabled for this workspace`.
+</Note>
 
 ## Cosa c'è dopo
 

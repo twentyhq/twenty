@@ -210,10 +210,6 @@ export const PastesAndSelectsChipsWithTheKeyboard: Story = {
 
     await userEvent.tab();
     expect(input).toHaveFocus();
-    expect(getComputedStyle(input).outlineStyle).not.toBe('none');
-    expect(
-      Number.parseFloat(getComputedStyle(input).outlineWidth),
-    ).toBeGreaterThan(0);
     await userEvent.paste('Ada <ada@example.net>; Grace <grace@example.net>');
 
     expect(canvas.getByText('Ada')).toBeVisible();

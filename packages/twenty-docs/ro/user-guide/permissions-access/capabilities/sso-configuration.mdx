@@ -15,11 +15,12 @@ Single Sign-On (SSO) le permite membrilor echipei dvs. să se autentifice în Tw
 
 ## Furnizori acceptați
 
-Twenty acceptă SSO cu:
+Douăzeci de persoane sprijină SSO cu orice furnizor de identitate care vorbeşte:
 
 * **SAML 2.0**: Funcționează cu majoritatea furnizorilor de identitate pentru întreprinderi
-* **Google Workspace**: Pentru organizațiile care folosesc Google
-* **Microsoft Entra ID** (fost Azure AD): Pentru mediile Microsoft
+* **OIDC** (OpenID Connect)
+
+Autentificarea cu conturi Google sau Microsoft este configurată separat, sub **Autentificare** în **Setări → General → Securitate**.
 
 ## Configurarea SSO
 
@@ -27,47 +28,44 @@ Twenty acceptă SSO cu:
 
 * Plan de organizație (spații de lucru în cloud și auto-găzduite)
 * Acces de administrator la furnizorul dvs. de identitate
-* Acces administrator la spațiul de lucru douăzeci de ani
+* Permisiunea **Securitate** în spațiul tău de lucru de douăzeci
 
 ### Pași de configurare
 
 #### 1. Accesați setările SSO
 
-1. Accesați **Setări → Securitate**
-2. Găsiți secțiunea **Configurare SSO**
-3. Faceți clic pe **Configure SSO**
+1. Mergeți la **Setări → General** și deschideți fila **Securitate**
+2. Găsește secțiunea **SSO**
+3. Faceți clic pe **Adăugați furnizorul de identitate SSO**
 
-#### 2. Alegeți furnizorul
+#### 2. Numește Conexiunea și alege un tip
 
-Selectați furnizorul dvs. de identitate din listă sau alegeți "Custom SAML" pentru alți furnizori.
+Introduceți un **nume** pentru conexiune, apoi alegeți **OIDC** sau **SAML** sub **Tipul**.
 
 #### 3. Configurați furnizorul dvs. de identitate
 
-Va trebui să configurați furnizorul dvs. de identitate cu:
+Copiați valorile pe care le afișează douăzeci în furnizorul dvs. de identitate:
 
-* **Entity ID**: Furnizat de Twenty
-* **ACS URL**: URL-ul de callback pentru autentificare
-* **Certificate**: Pentru comunicare securizată
+* **SAML**: **URL-ACS** și **ID-ul entității** sub **Detaliile furnizorului de servicii**, sau faceți clic pe **Descărcați fișierul** pentru a obține metadatele furnizorului de servicii
+* **OIDC**: **URI autorizat** și **URI de redirecționare** sub **Setările clientului**
 
 #### 4. Introduceți detaliile furnizorului în Twenty
 
-* **SSO URL**: URL-ul de autentificare de la furnizorul dvs.
-* **Entity ID**: Identificatorul furnizorului dvs.
-* **Certificate**: Certificat X.509 de la furnizorul dvs.
+* **SAML**: sub **Identity Provider Metadata XML**, dă click pe **Upload file** și selectează metadatele XML exportate de la furnizorul tău
+* **OIDC**: introduceți **ID-ul clientului**, **Secretul Clientului** și **Emitentul URI** de la furnizorul dvs
 
-#### 5. Testați și activați
+#### 5. Salvează și activează
 
-1. Faceți clic pe **Test Configuration** pentru a verifica configurarea
-2. Activați SSO atunci când testarea este reușită
-3. Configurați preferințele de provisionare a utilizatorilor
+1. Faceți clic pe **Salvează**
+2. Conexiunea apare în lista **SSO**. Folosiți meniul pentru a **dezactiva**, **Activeaza** sau **Șterge**
 
 ## Provisionare utilizatori
 
 ### Provisionare Just-in-Time (JIT)
 
-* Utilizatorii sunt creați automat la prima autentificare
-* Utilizatorilor le este atribuit un rol implicit automat
-* Nu este necesară crearea manuală a utilizatorilor
+* Utilizatorii sunt creați automat la prima autentificare, dacă au fost invitați sau domeniul lor de e-mail este un [domeniu de acces aprobat](/ro/user-guide/settings/capabilities/domains-settings#approved-domains)
+* Utilizatorii au rolul implicit în mod automat, cu excepția cazului în care invitația lor a setat un alt rol
+* Nu este necesară crearea manuală de utilizator pentru domeniile aprobate
 
 ### Provisionare manuală
 
@@ -103,7 +101,6 @@ Pentru a elimina accesul pentru utilizatorii SSO:
 ### Gestionarea utilizatorilor
 
 * **Denumire clară**: Utilizați denumiri consecvente din directorul dvs.
-* **Maparea grupurilor**: Mapați grupurile IdP la rolurile Twenty (dacă este disponibilă)
 * **Proces de offboarding**: Includeți Twenty în fluxul dvs. de deprovisionare
 
 ## Depanare
@@ -112,7 +109,7 @@ Pentru a elimina accesul pentru utilizatorii SSO:
 
 * **Erori certificate**: Asigurați-vă că certificatul nu a expirat
 * **Nepotrivire URL**: Verificați dacă URL-ul ACS se potrivește exact
-* **Utilizator negăsit**: Verificați setările de provisionare JIT
+* **Utilizatorul nu a fost găsit**: Verificați dacă utilizatorul a fost invitat sau dacă domeniul său de e-mail este aprobat
 
 ### Obținerea de ajutor
 
