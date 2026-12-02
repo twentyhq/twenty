@@ -88,7 +88,10 @@ export const SettingsRolePermissionsObjectOverrideRuleRow = ({
               handleOpenRule();
             }}
           >
-            <OverflowingTextWithTooltip text={ruleLabelText} />
+            <OverflowingTextWithTooltip
+              text={ruleLabelText}
+              render={<span />}
+            />
           </StyledRuleLabelButton>
         ) : (
           <OverflowingTextWithTooltip text={ruleLabelText} />
