@@ -1,6 +1,11 @@
+import { isNonEmptyArray } from '@sniptt/guards';
+import { useStore } from 'jotai';
 import { useCallback } from 'react';
+import { doNotTranslate } from 'twenty-shared/i18n';
+import { isDefined } from 'twenty-shared/utils';
 
-import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
+import { useCloseSidePanelMenu } from '@/side-panel/hooks/useCloseSidePanelMenu';
+import { useRemovePageFromSidePanelHistory } from '@/side-panel/hooks/useRemovePageFromSidePanelHistory';
 import { releaseRemovedRoutedFlowStateScopes } from '@/side-panel/routing/utils/releaseRemovedRoutedFlowStateScopes';
 import { hasUserSelectedSidePanelListItemState } from '@/side-panel/states/hasUserSelectedSidePanelListItemState';
 import { sidePanelNavigationMorphItemsByPageState } from '@/side-panel/states/sidePanelNavigationMorphItemsByPageState';
@@ -8,105 +13,25 @@ import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavi
 import { sidePanelSubPageStackComponentState } from '@/side-panel/states/sidePanelSubPageStackComponentState';
 import { getShowPageTabListComponentId } from '@/ui/layout/show-page/utils/getShowPageTabListComponentId';
 import { activeTabIdComponentState } from '@/ui/layout/tab-list/states/activeTabIdComponentState';
-import { isNonEmptyArray } from '@sniptt/guards';
-import { useStore } from 'jotai';
-import { isDefined } from 'twenty-shared/utils';
-import { doNotTranslate } from 'twenty-shared/i18n';
 
 export const useSidePanelHistory = () => {
   const store = useStore();
-  const { closeSidePanelMenu } = useSidePanelMenu();
+  const { closeSidePanelMenu } = useCloseSidePanelMenu();
 
-  const cleanupPage = useCallback(
-    (pageId: string) => {
-      const currentMorphItems = store.get(
-        sidePanelNavigationMorphItemsByPageState.atom,
-      );
-
-      const newMorphItems = new Map(currentMorphItems);
-      newMorphItems.delete(pageId);
-      store.set(sidePanelNavigationMorphItemsByPageState.atom, newMorphItems);
-
-      store.set(
-        sidePanelSubPageStackComponentState.atomFamily({ instanceId: pageId }),
-        [],
-      );
-
-      const morphItems = currentMorphItems.get(pageId);
-      if (isNonEmptyArray(morphItems)) {
-        store.set(
-          activeTabIdComponentState.atomFamily({
-            instanceId: getShowPageTabListComponentId({
-              pageId,
-              targetObjectId: morphItems[0].recordId,
-            }),
-          }),
-          null,
-        );
-      }
-    },
-    [store],
-  );
-
-  const cleanupCurrentPage = useCallback(() => {
-    const removedItem = store.get(sidePanelNavigationStackState.atom).at(-1);
-
-    if (isDefined(removedItem)) {
-      cleanupPage(removedItem.pageId);
-    }
-  }, [cleanupPage, store]);
+  const { removePageFromSidePanelHistory } =
+    useRemovePageFromSidePanelHistory();
 
   const goBackFromSidePanel = useCallback(() => {
-    const currentNavigationStack = store.get(
-      sidePanelNavigationStackState.atom,
-    );
+    const currentPage = store.get(sidePanelNavigationStackState.atom).at(-1);
 
-    const newNavigationStack = currentNavigationStack.slice(0, -1);
-
-    if (newNavigationStack.length === 0) {
+    if (!isDefined(currentPage)) {
       closeSidePanelMenu();
+
       return;
     }
 
-    cleanupCurrentPage();
-    store.set(sidePanelNavigationStackState.atom, newNavigationStack);
-    releaseRemovedRoutedFlowStateScopes({
-      removedItems: currentNavigationStack.slice(-1),
-      remainingItems: newNavigationStack,
-    });
-
-    store.set(hasUserSelectedSidePanelListItemState.atom, false);
-  }, [cleanupCurrentPage, closeSidePanelMenu, store]);
-
-  const removePageFromSidePanelHistory = useCallback(
-    (pageId: string) => {
-      const currentNavigationStack = store.get(
-        sidePanelNavigationStackState.atom,
-      );
-
-      if (currentNavigationStack.at(-1)?.pageId === pageId) {
-        goBackFromSidePanel();
-        return;
-      }
-
-      const removedItems = currentNavigationStack.filter(
-        (item) => item.pageId === pageId,
-      );
-
-      if (!isNonEmptyArray(removedItems)) {
-        return;
-      }
-
-      const remainingItems = currentNavigationStack.filter(
-        (item) => item.pageId !== pageId,
-      );
-
-      cleanupPage(pageId);
-      store.set(sidePanelNavigationStackState.atom, remainingItems);
-      releaseRemovedRoutedFlowStateScopes({ removedItems, remainingItems });
-    },
-    [cleanupPage, goBackFromSidePanel, store],
-  );
+    removePageFromSidePanelHistory(currentPage.pageId);
+  }, [store, closeSidePanelMenu, removePageFromSidePanelHistory]);
 
   const goBackOneSubPageOrMainPage = useCallback(() => {
     const currentNavigationItem = store

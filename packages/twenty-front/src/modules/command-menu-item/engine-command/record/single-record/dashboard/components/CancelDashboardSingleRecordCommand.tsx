@@ -3,7 +3,7 @@ import { useHeadlessCommandContextApi } from '@/command-menu-item/engine-command
 import { useResetDraftPageLayoutToPersistedPageLayout } from '@/page-layout/hooks/useResetDraftPageLayoutToPersistedPageLayout';
 import { useSetIsPageLayoutInEditMode } from '@/page-layout/hooks/useSetIsPageLayoutInEditMode';
 import { getTabListInstanceIdFromPageLayoutId } from '@/page-layout/utils/getTabListInstanceIdFromPageLayoutId';
-import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
+import { useCloseSidePanelMenu } from '@/side-panel/hooks/useCloseSidePanelMenu';
 import { isNonEmptyString } from '@sniptt/guards';
 import { type DashboardRecord } from '@/dashboards/types/DashboardRecord';
 import { doNotTranslate } from 'twenty-shared/i18n';
@@ -30,7 +30,7 @@ export const CancelDashboardSingleRecordCommand = () => {
     surfaceInstanceId: contextStoreInstanceId,
   });
 
-  const { closeSidePanelMenu } = useSidePanelMenu();
+  const { closeSidePanelMenu } = useCloseSidePanelMenu();
 
   const { setIsPageLayoutInEditMode } =
     useSetIsPageLayoutInEditMode(pageLayoutId);

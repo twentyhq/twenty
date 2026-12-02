@@ -1,3 +1,4 @@
+import { dashboardPageLayoutIdsInEditModeState } from '@/page-layout/states/dashboardPageLayoutIdsInEditModeState';
 import { renderHook } from '@testing-library/react';
 import { Provider as JotaiProvider, createStore } from 'jotai';
 import { type ReactNode } from 'react';
@@ -48,7 +49,7 @@ describe('useEnterLayoutCustomizationMode', () => {
     expect(store.get(isLayoutCustomizationModeEnabledState.atom)).toBe(false);
   });
 
-  it('should return true and enable customization mode when user has LAYOUTS permission', () => {
+  it('enables customization for a permitted user after dashboard editing ends', () => {
     mockUseHasPermissionFlag.mockReturnValue(true);
     const store = createStore();
     const wrapper = getWrapper(store);
@@ -63,6 +64,11 @@ describe('useEnterLayoutCustomizationMode', () => {
       wrapper,
     });
 
+    store.set(dashboardPageLayoutIdsInEditModeState.atom, ['dashboard-layout']);
+    expect(result.current.enterLayoutCustomizationMode()).toBe(false);
+    expect(store.get(isLayoutCustomizationModeEnabledState.atom)).toBe(false);
+
+    store.set(dashboardPageLayoutIdsInEditModeState.atom, []);
     const success = result.current.enterLayoutCustomizationMode();
 
     expect(success).toBe(true);

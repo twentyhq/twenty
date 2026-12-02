@@ -16,7 +16,7 @@ import {
 import { isRecordTableWidgetLayoutAvailable } from '@/page-layout/widgets/record-table/utils/isRecordTableWidgetLayoutAvailable';
 import { SidePanelGroup } from '@/side-panel/components/SidePanelGroup';
 import { SidePanelList } from '@/side-panel/components/SidePanelList';
-import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
+import { useCloseSidePanelMenu } from '@/side-panel/hooks/useCloseSidePanelMenu';
 import { useNavigatePageLayoutSidePanel } from '@/side-panel/pages/page-layout/hooks/useNavigatePageLayoutSidePanel';
 import { GRAPH_TYPE_INFORMATION } from '@/side-panel/pages/page-layout/constants/GraphTypeInformation';
 import { GRAPH_TYPE_OPTIONS } from '@/side-panel/pages/page-layout/constants/GraphTypeOptions';
@@ -53,7 +53,7 @@ export const SidePanelPageLayoutDashboardWidgetTypeSelect = () => {
     targetRecordIdentifier,
   } = usePageLayoutSidePanelTarget();
 
-  const { closeSidePanelMenu } = useSidePanelMenu();
+  const { closeSidePanelMenu } = useCloseSidePanelMenu();
 
   const { navigatePageLayoutSidePanel } = useNavigatePageLayoutSidePanel();
 

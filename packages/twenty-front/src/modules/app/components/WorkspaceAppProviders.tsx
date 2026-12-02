@@ -1,3 +1,4 @@
+import { CloseDropdownOnPageChangeEffect } from '@/ui/layout/dropdown/components/CloseDropdownOnPageChangeEffect';
 import { StrictMode } from 'react';
 import { Outlet } from 'react-router-dom';
 
@@ -10,6 +11,7 @@ import { CORE_RECORD_REFERENCE_FIELDS } from '@/app/constants/CoreRecordReferenc
 import { GotoHotkeysEffectsProvider } from '@/app/effect-components/GotoHotkeysEffectsProvider';
 import { InitializeQueryParamStateEffect } from '@/app/effect-components/InitializeQueryParamStateEffect';
 import { PageChangeEffect } from '@/app/effect-components/PageChangeEffect';
+import { SidePanelDashboardEditCleanupEffect } from '@/app/effect-components/SidePanelDashboardEditCleanupEffect';
 import { ApplicationsLoadEffect } from '@/applications/components/ApplicationsLoadEffect';
 import { MyConnectedAccountsLoadEffect } from '@/accounts/components/MyConnectedAccountsLoadEffect';
 import { AuthProvider } from '@/auth/components/AuthProvider';
@@ -102,6 +104,8 @@ export const WorkspaceAppProviders = () => {
                   <TrackPageViewEffect />
                   <RequestFreshCaptchaTokenEffect />
                   <PageChangeEffect />
+                  <CloseDropdownOnPageChangeEffect />
+                  <SidePanelDashboardEditCleanupEffect />
                   <CompanyEnrichmentOnboardingEffect />
                   <SignOutOnOtherTabSignOutEffect />
                 </SSEProvider>
