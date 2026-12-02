@@ -7,8 +7,8 @@ import { ComponentDecorator } from 'twenty-ui/testing';
 import { SettingsAiAssistantSection } from '~/pages/settings/ai/components/SettingsAiAssistantSection';
 import { SettingsAiAssistantExample } from '~/pages/settings/ai/components/__stories__/SettingsAiAssistantExample';
 
-const SCOUT_PROFILE = {
-  displayName: 'Scout',
+const HUGO_PROFILE = {
+  displayName: 'Hugo',
   avatarShape: 'circle',
   avatarColor: 'orange',
   avatarFace: 'wink',
@@ -53,20 +53,20 @@ export const PresetSelection: Story = {
         .getByRole('radio', { name: 'Marcel' })
         .querySelector('[data-size="40"]'),
     ).toHaveAttribute('data-activity', 'static');
-    const scout = canvas.getByRole('radio', { name: 'Scout' });
-    const scoutAvatar = scout.querySelector('[data-size="40"]');
+    const hugo = canvas.getByRole('radio', { name: 'Hugo' });
+    const hugoAvatar = hugo.querySelector('[data-size="40"]');
 
-    await userEvent.hover(scout);
-    expect(scoutAvatar).toHaveAttribute('data-activity', 'idle');
-    expect(scout).not.toBeChecked();
+    await userEvent.hover(hugo);
+    expect(hugoAvatar).toHaveAttribute('data-activity', 'idle');
+    expect(hugo).not.toBeChecked();
     expect(args.onChange).not.toHaveBeenCalled();
-    await userEvent.unhover(scout);
-    expect(scoutAvatar).toHaveAttribute('data-activity', 'static');
+    await userEvent.unhover(hugo);
+    expect(hugoAvatar).toHaveAttribute('data-activity', 'static');
 
-    await userEvent.click(scout);
+    await userEvent.click(hugo);
     expect(args.onChange).toHaveBeenCalledTimes(1);
-    expect(args.onChange).toHaveBeenLastCalledWith(SCOUT_PROFILE);
-    expect(canvas.getByRole('radio', { name: 'Scout' })).toBeChecked();
+    expect(args.onChange).toHaveBeenLastCalledWith(HUGO_PROFILE);
+    expect(canvas.getByRole('radio', { name: 'Hugo' })).toBeChecked();
 
     await userEvent.click(customize);
     await body.findByRole('button', { name: /^Face/ });
@@ -89,9 +89,9 @@ export const CustomEditsAndReset: Story = {
     await userEvent.clear(name);
     await userEvent.tab();
     expect(name).toHaveAttribute('aria-invalid', 'true');
-    await userEvent.type(name, 'Scout ]');
+    await userEvent.type(name, 'Hugo ]');
     await userEvent.tab();
-    expect(name).toHaveValue('Scout ]');
+    expect(name).toHaveValue('Hugo ]');
     expect(name).toHaveAttribute('aria-invalid', 'true');
     expect(body.getByRole('alert')).toHaveTextContent(
       'Square brackets must be paired and cannot be nested.',
@@ -177,9 +177,9 @@ export const KeyboardNavigation: Story = {
 
     ada.focus();
     await userEvent.keyboard('{ArrowRight}');
-    expect(canvas.getByRole('radio', { name: 'Scout' })).toBeChecked();
+    expect(canvas.getByRole('radio', { name: 'Hugo' })).toBeChecked();
     expect(args.onChange).toHaveBeenCalledTimes(1);
-    expect(args.onChange).toHaveBeenLastCalledWith(SCOUT_PROFILE);
+    expect(args.onChange).toHaveBeenLastCalledWith(HUGO_PROFILE);
 
     customize.focus();
     await userEvent.keyboard('{Enter}');
@@ -241,9 +241,9 @@ export const Saving: Story = {
       canvas.getByRole('radiogroup', { name: 'Assistant avatar' }),
     ).toHaveAttribute('aria-busy', 'true');
     expect(canvas.getByRole('button', { name: 'Customize' })).toBeEnabled();
-    const scout = canvas.getByRole('radio', { name: 'Scout' });
-    expect(scout).not.toHaveAttribute('aria-disabled', 'true');
-    await userEvent.click(scout);
+    const hugo = canvas.getByRole('radio', { name: 'Hugo' });
+    expect(hugo).not.toHaveAttribute('aria-disabled', 'true');
+    await userEvent.click(hugo);
     expect(args.onChange).not.toHaveBeenCalled();
   },
 };
@@ -338,11 +338,11 @@ export const FailedChange: Story = {
     expect(canvas.getByRole('alert')).toHaveTextContent(
       'Unable to save assistant settings. Try again.',
     );
-    await userEvent.click(canvas.getByRole('radio', { name: 'Scout' }));
+    await userEvent.click(canvas.getByRole('radio', { name: 'Hugo' }));
     expect(args.onChange).toHaveBeenCalledOnce();
-    expect(args.onChange).toHaveBeenLastCalledWith(SCOUT_PROFILE);
+    expect(args.onChange).toHaveBeenLastCalledWith(HUGO_PROFILE);
     expect(canvas.getByRole('radio', { name: 'Marcel' })).toBeChecked();
-    expect(canvas.getByRole('radio', { name: 'Scout' })).not.toBeChecked();
+    expect(canvas.getByRole('radio', { name: 'Hugo' })).not.toBeChecked();
 
     const body = within(canvasElement.ownerDocument.body);
     const customize = canvas.getByRole('button', { name: 'Customize' });

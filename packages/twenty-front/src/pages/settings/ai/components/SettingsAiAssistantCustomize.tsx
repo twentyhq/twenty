@@ -5,6 +5,7 @@ import { Dropdown } from 'twenty-ui/components/navigation';
 import { Card } from 'twenty-ui/primitives/surfaces';
 import { SettingsAiAssistantChoiceContent } from '~/pages/settings/ai/components/SettingsAiAssistantChoiceContent';
 import { SettingsAiAssistantCustomizeMenu } from '~/pages/settings/ai/components/SettingsAiAssistantCustomizeMenu';
+import { SETTINGS_AI_ASSISTANT_CUSTOMIZE_PLACEHOLDER } from '~/pages/settings/ai/constants/SettingsAiAssistantCustomizePlaceholder';
 
 type SettingsAiAssistantCustomizeProps = {
   value: AiChatAssistantProfile;
@@ -46,7 +47,9 @@ export const SettingsAiAssistantCustomize = ({
               <SettingsAiAssistantChoiceContent
                 isPreviewingIdle={isHovered && !disabled}
                 followsPointer={isCustom && !disabled}
-                value={value}
+                value={
+                  isCustom ? value : SETTINGS_AI_ASSISTANT_CUSTOMIZE_PLACEHOLDER
+                }
                 title={t`Customize`}
                 description={t`Shape, color, face`}
                 isCustomize

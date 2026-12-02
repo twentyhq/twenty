@@ -194,17 +194,17 @@ export const AssistantProfileSaveAndRetry: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const body = within(canvasElement.ownerDocument.body);
-    const scout = await canvas.findByRole('radio', { name: 'Scout' });
+    const hugo = await canvas.findByRole('radio', { name: 'Hugo' });
 
     fixture.failNextAssistantSave();
-    await userEvent.click(scout);
+    await userEvent.click(hugo);
     expect(await canvas.findByRole('alert')).toHaveTextContent(
       'Failed to save assistant settings. Try again.',
     );
     expect(canvas.getByRole('radio', { name: 'Marcel' })).toBeChecked();
 
     fixture.pauseSave();
-    await userEvent.click(scout);
+    await userEvent.click(hugo);
     await userEvent.click(canvas.getByRole('link', { name: 'Models' }));
     await canvas.findByRole('heading', { name: 'Models' });
     await userEvent.click(canvas.getByRole('link', { name: 'Overview' }));
@@ -213,7 +213,7 @@ export const AssistantProfileSaveAndRetry: Story = {
     expect(customize).toBeEnabled();
     fixture.resumeSave();
     await waitFor(() =>
-      expect(canvas.getByRole('radio', { name: 'Scout' })).toBeChecked(),
+      expect(canvas.getByRole('radio', { name: 'Hugo' })).toBeChecked(),
     );
     expect(canvas.queryByRole('alert')).not.toBeInTheDocument();
     expect(fixture.saveAssistantProfile).toHaveBeenLastCalledWith({
