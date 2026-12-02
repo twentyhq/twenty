@@ -465,7 +465,7 @@ msgstr "{0}킬로바이트"
 
 #. js-lingui-id: Zo6POu
 #. placeholder {0}: recordPageLayoutObject.labelPlural
-#: src/modules/layout-customization/components/LayoutCustomizationBar.tsx
+#: src/modules/layout-customization/components/LayoutCustomizationBarTitle.tsx
 msgid "{0} layout edition"
 msgstr "{0} 레이아웃 편집"
 
@@ -3971,10 +3971,10 @@ msgstr "명령 메뉴({commandMenuShortcut}) 또는 {logConsoleShortcut}을 통�
 msgid "Alt text"
 msgstr "대체 텍스트"
 
-#. js-lingui-id: W5Krfk
+#. js-lingui-id: KpAXBD
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
-msgid "Always up to date, but automations, webhooks and other formulas cannot read it"
-msgstr "항상 최신 상태이지만 자동화, 웹훅 및 기타 수식에서는 이를 읽을 수 없습니다"
+msgid "Always up to date, but automations, webhooks and other formulas cannot read it. Sorting and filtering by it can be slow on large objects"
+msgstr ""
 
 #. js-lingui-id: Lz58MZ
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
@@ -4117,7 +4117,6 @@ msgid "An unexpected error occurred"
 msgstr "예상치 못한 오류가 발생했습니다"
 
 #. js-lingui-id: HZFm5R
-#: src/modules/auth/sign-in-up/components/FooterNote.tsx
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettingsDeleteRoleConfirmationModalSubtitle.tsx
 #: src/utils/date-utils.ts
 msgid "and"
@@ -5865,10 +5864,10 @@ msgstr "제작: {author}"
 msgid "by {trimmedAuthor}"
 msgstr "제작: {trimmedAuthor}"
 
-#. js-lingui-id: 8Pfllj
+#. js-lingui-id: gynnGv
 #: src/modules/auth/sign-in-up/components/FooterNote.tsx
-msgid "By using Twenty, you agree to the"
-msgstr "Twenty를 사용함으로써 귀하는 다음에 동의합니다"
+msgid "By using Twenty, you agree to the <0>Terms of Service</0> and <1>Privacy Policy</1>."
+msgstr ""
 
 #. js-lingui-id: 7l+dLC
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
@@ -7626,7 +7625,7 @@ msgid "Computation"
 msgstr "계산"
 
 #. js-lingui-id: LzmTuU
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
 msgid "Compute the amount from other fields, in micros: 1 unit is 1,000,000. Leave empty to enter values by hand."
 msgstr "다른 필드에서 금액을 마이크로 단위로 계산합니다. 1단위는 1,000,000입니다. 값을 직접 입력하려면 비워 두세요."
 
@@ -7636,17 +7635,17 @@ msgid "Compute the value"
 msgstr "값 계산"
 
 #. js-lingui-id: Y+aLgd
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
 msgid "Compute this field from other fields. Leave empty to enter values by hand."
 msgstr "다른 필드에서 이 필드를 계산합니다. 값을 직접 입력하려면 비워 두세요."
 
 #. js-lingui-id: 5uQ2yY
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
 msgid "Compute this field from other fields. The formula must return a number from 1 to 5. Leave empty to rate by hand."
 msgstr "다른 필드에서 이 필드를 계산합니다. 수식은 1에서 5 사이의 숫자를 반환해야 합니다. 직접 평가하려면 비워 두세요."
 
 #. js-lingui-id: egFQhc
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
 msgid "Compute this field from other fields. The formula must return one of the option values, in quotes. Leave empty to pick values by hand."
 msgstr "다른 필드에서 이 필드를 계산합니다. 수식은 따옴표로 묶인 옵션 값 중 하나를 반환해야 합니다. 값을 직접 선택하려면 비워 두세요."
 
@@ -11324,6 +11323,11 @@ msgstr "{fieldLabel} 편집 완료"
 msgid "Dots and comma"
 msgstr "마침표와 쉼표"
 
+#. js-lingui-id: xMRg82
+#: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
+msgid "Double-click to put it back at the top"
+msgstr ""
+
 #. js-lingui-id: SBTQRZ
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "down to fields"
@@ -11454,6 +11458,11 @@ msgstr "초안만 작성합니다. 검토 후 발송하세요."
 #: src/modules/activities/files/components/DropZone.tsx
 msgid "Drag and Drop Here"
 msgstr "여기로 드래그 앤 드롭"
+
+#. js-lingui-id: 85Fz0S
+#: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
+msgid "Drag to move"
+msgstr ""
 
 #. js-lingui-id: T/PLYo
 #: src/modules/advanced-text-editor/components/AdvancedTextEditorBlockHandleMenu.tsx
@@ -14965,15 +14974,15 @@ msgid "Forms are meant for manual triggers"
 msgstr "양식은 수동 트리거용입니다"
 
 #. js-lingui-id: lpxWKi
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldItemTableRow.tsx
 msgid "Formula"
 msgstr "수식"
 
 #. js-lingui-id: 2eN5Wv
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
 msgid "Formula currency"
 msgstr "수식 통화"
 
@@ -18063,7 +18072,7 @@ msgid "Layout All Access"
 msgstr "레이아웃 전체 액세스"
 
 #. js-lingui-id: W4nIBb
-#: src/modules/layout-customization/components/LayoutCustomizationBar.tsx
+#: src/modules/layout-customization/components/LayoutCustomizationBarTitle.tsx
 msgid "Layout customization"
 msgstr "레이아웃 사용자 지정"
 
@@ -20066,6 +20075,11 @@ msgstr "아래로 이동"
 #: src/modules/inbox/components/NavigationDrawerInboxChannelActionsDropdown.tsx
 msgid "Move its chats to"
 msgstr "채팅 이동 위치"
+
+#. js-lingui-id: G4b/rb
+#: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
+msgid "Move layout customization bar"
+msgstr ""
 
 #. js-lingui-id: iSLA/r
 #: src/modules/keyboard-shortcut-menu/constants/KeyboardShortcutsTable.ts
@@ -24519,7 +24533,6 @@ msgstr "개인정보 보호"
 
 #. js-lingui-id: LcET2C
 #: src/modules/auth/sign-in-up/components/FooterNote.tsx
-#: src/modules/auth/sign-in-up/components/FooterNote.tsx
 msgid "Privacy Policy"
 msgstr "개인정보 보호정책"
 
@@ -24823,7 +24836,7 @@ msgid "Quote"
 msgstr "인용"
 
 #. js-lingui-id: 4JbV5W
-#: src/modules/ai/utils/tool-display/buildGenericToolStatusMessage.ts
+#: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
 msgid "Ran {label}"
 msgstr "{label} 실행 완료"
 
@@ -26706,7 +26719,7 @@ msgid "Running"
 msgstr "실행 중"
 
 #. js-lingui-id: n6uObz
-#: src/modules/ai/utils/tool-display/buildGenericToolStatusMessage.ts
+#: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
 msgid "Running {label}"
 msgstr "{label} 실행 중"
 
@@ -26864,7 +26877,6 @@ msgstr "에이전트 저장"
 
 #. js-lingui-id: 8tM8+a
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalEmailCard.tsx
-#: src/modules/ai/constants/ActionToolApproveLabels.ts
 msgid "Save as draft"
 msgstr "초안으로 저장"
 
@@ -28177,7 +28189,6 @@ msgstr "캠페인 보내기"
 #. js-lingui-id: 65dxv8
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalEmailReviewDeck.tsx
 #: src/modules/ai-chat/tool-calls/utils/getProposedToolCallLabel.ts
-#: src/modules/ai/constants/ActionToolApproveLabels.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsEmailDetail.tsx
 msgid "Send email"
 msgstr "이메일 보내기"
@@ -30562,7 +30573,6 @@ msgstr "이용약관 / 개인정보 처리방침"
 
 #. js-lingui-id: xowcRf
 #: src/modules/auth/sign-in-up/components/FooterNote.tsx
-#: src/modules/auth/sign-in-up/components/FooterNote.tsx
 msgid "Terms of Service"
 msgstr "서비스 약관"
 
@@ -30770,7 +30780,7 @@ msgid "The conversation has been compacted"
 msgstr "대화가 압축되었습니다"
 
 #. js-lingui-id: Ah78wz
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
 msgid "The currency of the computed amount: a code in quotes such as \"USD\", or the currency code of another field."
 msgstr "계산된 금액의 통화: \"USD\"와 같이 따옴표로 묶인 코드 또는 다른 필드의 통화 코드입니다."
 
@@ -33899,6 +33909,11 @@ msgstr "영문자, 숫자, 밑줄, 점 또는 하이픈만 사용할 수 있습�
 #: src/modules/object-record/record-table/empty-state/utils/getEmptyStateSubTitle.ts
 msgid "Use our API or add your first {objectLabel} manually"
 msgstr "API를 사용하거나 첫 번째 {objectLabel}을 수동으로 추가하세요"
+
+#. js-lingui-id: r/pfSh
+#: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
+msgid "Use the arrow keys to dock it to an edge, or Home to put it back at the top"
+msgstr ""
 
 #. js-lingui-id: TTyUsT
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts

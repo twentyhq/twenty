@@ -14759,6 +14759,11 @@ msgstr "내보내기 쿼리는 { companies { edges { node { name } } } }와 같�
 msgid "The export query needs a value for {missingVariableName}."
 msgstr "내보내기 쿼리에는 {missingVariableName}의 값이 필요합니다."
 
+#. js-lingui-id: vNCkSv
+#: src/engine/core-modules/record-export/services/record-export-query.service.ts
+msgid "The export query selects fields that cannot be exported."
+msgstr ""
+
 #. js-lingui-id: KMJqy5
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
 msgid "The export query uses {undeclaredVariableName} without declaring it."

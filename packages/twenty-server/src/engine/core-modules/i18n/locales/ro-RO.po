@@ -14759,6 +14759,11 @@ msgstr "Interogarea de export trebuie să fie o singură interogare findMany, cu
 msgid "The export query needs a value for {missingVariableName}."
 msgstr "Interogarea de export necesită o valoare pentru {missingVariableName}."
 
+#. js-lingui-id: vNCkSv
+#: src/engine/core-modules/record-export/services/record-export-query.service.ts
+msgid "The export query selects fields that cannot be exported."
+msgstr ""
+
 #. js-lingui-id: KMJqy5
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
 msgid "The export query uses {undeclaredVariableName} without declaring it."

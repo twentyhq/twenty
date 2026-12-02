@@ -14759,6 +14759,11 @@ msgstr "匯出查詢必須是單一的 findMany 查詢，例如 { companies { ed
 msgid "The export query needs a value for {missingVariableName}."
 msgstr "匯出查詢需要 {missingVariableName} 的值。"
 
+#. js-lingui-id: vNCkSv
+#: src/engine/core-modules/record-export/services/record-export-query.service.ts
+msgid "The export query selects fields that cannot be exported."
+msgstr ""
+
 #. js-lingui-id: KMJqy5
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
 msgid "The export query uses {undeclaredVariableName} without declaring it."

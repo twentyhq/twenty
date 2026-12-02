@@ -14754,6 +14754,11 @@ msgstr "The export query must be a single findMany query, such as { companies { 
 msgid "The export query needs a value for {missingVariableName}."
 msgstr "The export query needs a value for {missingVariableName}."
 
+#. js-lingui-id: vNCkSv
+#: src/engine/core-modules/record-export/services/record-export-query.service.ts
+msgid "The export query selects fields that cannot be exported."
+msgstr "The export query selects fields that cannot be exported."
+
 #. js-lingui-id: KMJqy5
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
 msgid "The export query uses {undeclaredVariableName} without declaring it."
