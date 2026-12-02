@@ -11,6 +11,7 @@ import { ApprovalCard } from 'twenty-ui/components/feedback';
 import { IconMail } from 'twenty-ui/icon';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
+import { TextWithChatReferences } from '@/ai-chat/message-content/components/TextWithChatReferences';
 import { AiChatApprovalEmailReview } from '@/ai-chat/tool-calls/components/AiChatApprovalEmailReview';
 import { AiChatToolCallApprovalGenericArguments } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalGenericArguments';
 import { AiChatToolCallApprovalRecord } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecord';
@@ -29,8 +30,10 @@ const StyledError = styled.div`
   color: ${themeCssVariables.font.color.danger};
 `;
 
-const StyledTitleContent = styled.div`
+const StyledTitleStack = styled.div`
   display: flex;
+  flex-direction: column;
+  gap: ${themeCssVariables.spacing['0.5']};
   min-width: 0;
 `;
 
@@ -39,6 +42,12 @@ const StyledTitle = styled.div`
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+`;
+
+const StyledSummary = styled.div`
+  color: ${themeCssVariables.font.color.secondary};
+  font-weight: ${themeCssVariables.font.weight.regular};
+  line-height: ${themeCssVariables.text.lineHeight.md};
 `;
 
 const FRONT_COMPONENT_STATUS_BY_APPROVAL_STATUS: Record<
@@ -88,9 +97,14 @@ export const AiChatToolCallApprovalDecidedDetails = ({
   return (
     <ApprovalCard
       title={
-        <StyledTitleContent>
+        <StyledTitleStack>
           <StyledTitle>{getProposedToolCallLabel(proposal)}</StyledTitle>
-        </StyledTitleContent>
+          {!isEmail && isNonEmptyString(proposal.summary) && (
+            <StyledSummary>
+              <TextWithChatReferences text={proposal.summary} />
+            </StyledSummary>
+          )}
+        </StyledTitleStack>
       }
       icon={isEmail ? <IconMail size={theme.icon.size.md} /> : undefined}
       contentVariant={isEmail ? 'plain' : 'boxed'}
