@@ -110,7 +110,7 @@ describe('buildStoredComputedColumnsUpdateStatement', () => {
         'WHERE "target"."id" = "source"."id"',
         'AND "target"."deletedAt" IS NULL',
         'AND ("target"."weightedCount") IS DISTINCT FROM ("source"."weightedCount")',
-        'RETURNING "target"."id" AS "id"',
+        'RETURNING "target"."id" AS "id", "target"."weightedCount" AS "weightedCount"',
       ].join(' '),
     );
   });
