@@ -6471,6 +6471,11 @@ msgstr "이전 멤버"
 msgid "Formula fields are not enabled for this workspace"
 msgstr "이 워크스페이스에서는 수식 필드가 활성화되어 있지 않습니다"
 
+#. js-lingui-id: OXW0/Q
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
+msgid "Formulas computed on save read this one, so it must stay computed on save: {readingFormulaFieldNamesText}"
+msgstr ""
+
 #. js-lingui-id: JRr+QW
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-forwarded-request-headers.util.ts
 msgid "Forwarded request headers must be a list of header names"
@@ -16998,10 +17003,10 @@ msgstr "알 수 없는 비활성화된 필드 권한 작업"
 msgid "Unknown disabled object permission action"
 msgstr "알 수 없는 비활성화된 객체 권한 작업"
 
-#. js-lingui-id: YCrqll
+#. js-lingui-id: RREDdT
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
-msgid "Unknown formula evaluation: use QUERY_TIME or STORED"
-msgstr "알 수 없는 수식 평가: QUERY_TIME 또는 STORED를 사용하세요"
+msgid "Unknown formula evaluation: use QUERY_TIME, WRITE_TIME or STORED"
+msgstr ""
 
 #. js-lingui-id: of4ZuG
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
