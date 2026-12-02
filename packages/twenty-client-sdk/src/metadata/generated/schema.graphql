@@ -1418,6 +1418,11 @@ type ChannelSyncSuccess {
   success: Boolean!
 }
 
+type ChannelVisibilityBypassingRoles {
+  isAdminRoleIncluded: Boolean!
+  otherRoleCount: Int!
+}
+
 """Format used to display the chart value"""
 enum ChartNumberFormat {
   FULL
@@ -4684,6 +4689,7 @@ type Query {
   recordPermissions(targets: [RecordTargetInput!]!): [RecordPermissionsResult!]!
   recordSharing(target: RecordTargetInput!): RecordSharingDTO!
   relatedRecordPaths: [RelatedRecordPath!]!
+  rolesBypassingChannelVisibility: RolesBypassingChannelVisibility!
   skill(id: UUID!): Skill
   skills: [Skill!]!
   timelineActivityTypes: [TimelineActivityType!]!
@@ -4881,6 +4887,11 @@ type RolePermissionFlag {
   flag: String!
   id: UUID!
   roleId: UUID!
+}
+
+type RolesBypassingChannelVisibility {
+  calendarEvents: ChannelVisibilityBypassingRoles!
+  messages: ChannelVisibilityBypassingRoles!
 }
 
 type RotateClientSecret {

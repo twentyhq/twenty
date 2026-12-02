@@ -1223,6 +1223,12 @@ export interface ChannelSyncSuccess {
     __typename: 'ChannelSyncSuccess'
 }
 
+export interface ChannelVisibilityBypassingRoles {
+    isAdminRoleIncluded: Scalars['Boolean']
+    otherRoleCount: Scalars['Int']
+    __typename: 'ChannelVisibilityBypassingRoles'
+}
+
 
 /** Format used to display the chart value */
 export type ChartNumberFormat = 'FULL' | 'SHORT'
@@ -3448,6 +3454,7 @@ export interface Query {
     recordPermissions: RecordPermissionsResult[]
     recordSharing: RecordSharingDTO
     relatedRecordPaths: RelatedRecordPath[]
+    rolesBypassingChannelVisibility: RolesBypassingChannelVisibility
     skill?: Skill
     skills: Skill[]
     timelineActivityTypes: TimelineActivityType[]
@@ -3622,6 +3629,12 @@ export interface RolePermissionFlag {
     id: Scalars['UUID']
     roleId: Scalars['UUID']
     __typename: 'RolePermissionFlag'
+}
+
+export interface RolesBypassingChannelVisibility {
+    calendarEvents: ChannelVisibilityBypassingRoles
+    messages: ChannelVisibilityBypassingRoles
+    __typename: 'RolesBypassingChannelVisibility'
 }
 
 export interface RotateClientSecret {
@@ -5973,6 +5986,13 @@ export interface CaptchaGenqlSelection{
 
 export interface ChannelSyncSuccessGenqlSelection{
     success?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface ChannelVisibilityBypassingRolesGenqlSelection{
+    isAdminRoleIncluded?: boolean | number
+    otherRoleCount?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -8517,6 +8537,7 @@ export interface QueryGenqlSelection{
     recordPermissions?: (RecordPermissionsResultGenqlSelection & { __args: {targets: RecordTargetInput[]} })
     recordSharing?: (RecordSharingDTOGenqlSelection & { __args: {target: RecordTargetInput} })
     relatedRecordPaths?: RelatedRecordPathGenqlSelection
+    rolesBypassingChannelVisibility?: RolesBypassingChannelVisibilityGenqlSelection
     skill?: (SkillGenqlSelection & { __args: {id: Scalars['UUID']} })
     skills?: SkillGenqlSelection
     timelineActivityTypes?: TimelineActivityTypeGenqlSelection
@@ -8705,6 +8726,13 @@ export interface RolePermissionFlagGenqlSelection{
     flag?: boolean | number
     id?: boolean | number
     roleId?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface RolesBypassingChannelVisibilityGenqlSelection{
+    calendarEvents?: ChannelVisibilityBypassingRolesGenqlSelection
+    messages?: ChannelVisibilityBypassingRolesGenqlSelection
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -11013,6 +11041,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     
 
 
+    const ChannelVisibilityBypassingRoles_possibleTypes: string[] = ['ChannelVisibilityBypassingRoles']
+    export const isChannelVisibilityBypassingRoles = (obj?: { __typename?: any } | null): obj is ChannelVisibilityBypassingRoles => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isChannelVisibilityBypassingRoles"')
+      return ChannelVisibilityBypassingRoles_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
     const ChatConfiguration_possibleTypes: string[] = ['ChatConfiguration']
     export const isChatConfiguration = (obj?: { __typename?: any } | null): obj is ChatConfiguration => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isChatConfiguration"')
@@ -12417,6 +12453,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     export const isRolePermissionFlag = (obj?: { __typename?: any } | null): obj is RolePermissionFlag => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isRolePermissionFlag"')
       return RolePermissionFlag_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const RolesBypassingChannelVisibility_possibleTypes: string[] = ['RolesBypassingChannelVisibility']
+    export const isRolesBypassingChannelVisibility = (obj?: { __typename?: any } | null): obj is RolesBypassingChannelVisibility => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isRolesBypassingChannelVisibility"')
+      return RolesBypassingChannelVisibility_possibleTypes.includes(obj.__typename)
     }
     
 
