@@ -2,7 +2,7 @@ import { type I18n } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { type AggregateOperations } from 'twenty-shared/types';
 
-import { getAggregateOperationLabel } from 'src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util';
+import { getAggregateOperationLabel } from 'src/engine/utils/get-aggregate-operation-label.util';
 
 export const getAggregateValueLabel = ({
   aggregateOperation,

@@ -15,13 +15,6 @@ jest.mock(
   }),
 );
 
-jest.mock(
-  '@/object-record/object-options-dropdown/hooks/useObjectOptionsForBoard',
-  () => ({
-    useObjectOptionsForBoard: () => ({ hiddenBoardFields: [] }),
-  }),
-);
-
 describe('useRecordIndexExportParameters', () => {
   const objectMetadataItem = getMockObjectMetadataItemOrThrow('person');
   const name = objectMetadataItem.fields.find(
@@ -81,16 +74,18 @@ describe('useRecordIndexExportParameters', () => {
     ).result;
   };
 
-  it('captures the current view filter, sort and visible column order', () => {
+  it('exports the visible columns through the current view filter and sort', () => {
     const result = exportParameters({
       mode: 'selection',
       selectedRecordIds: [],
     });
     expect(result.current).toEqual({
-      objectMetadataId: objectMetadataItem.id,
-      filter: { city: { eq: 'Paris' } },
-      orderBy: [{ city: 'AscNullsFirst' }],
-      fieldMetadataIds: [city.id, name.id],
+      query:
+        'query ExportRecords($filter: PersonFilterInput, $orderBy: [PersonOrderByInput]) { people(filter: $filter, orderBy: $orderBy) { edges { node { city name { firstName lastName } } } } }',
+      variables: {
+        filter: { city: { eq: 'Paris' } },
+        orderBy: [{ city: 'AscNullsFirst' }],
+      },
     });
   });
 
@@ -99,7 +94,9 @@ describe('useRecordIndexExportParameters', () => {
       mode: 'selection',
       selectedRecordIds: ['first', 'second'],
     });
-    expect(result.current.filter).toEqual({ id: { in: ['first', 'second'] } });
+    expect(result.current.variables?.filter).toEqual({
+      id: { in: ['first', 'second'] },
+    });
   });
 
   it('preserves exclusions when all records are selected', () => {
@@ -107,7 +104,7 @@ describe('useRecordIndexExportParameters', () => {
       mode: 'exclusion',
       excludedRecordIds: ['excluded'],
     });
-    expect(result.current.filter).toEqual({
+    expect(result.current.variables?.filter).toEqual({
       and: expect.arrayContaining([{ not: { id: { in: ['excluded'] } } }]),
     });
   });
