@@ -23,8 +23,8 @@ const StyledMode = styled.button<{
   background: ${({ isActive }) =>
     isActive ? themeCssVariables.background.transparent.light : 'transparent'};
   border: none;
-  border-radius: ${({ isExpanded }) =>
-    isExpanded
+  border-radius: ${({ isExpanded, isLabelHidden }) =>
+    isExpanded && !isLabelHidden
       ? themeCssVariables.border.radius.smRound
       : themeCssVariables.border.radius.mdRound};
   color: ${({ isActive }) =>
