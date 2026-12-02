@@ -302,7 +302,7 @@ type IdentifyAccountPayload = {
   connectionProviderId: string;
   connectionProviderName: string; // e.g. 'slack'
   accessToken: string;
-  idToken: string | null; // OpenID Connect providers only
+  idToken?: string; // OpenID Connect providers only
 };
 ```
 
