@@ -517,6 +517,26 @@ describe('computeWidgetViewFieldsUpsert', () => {
       }),
     ).toThrow('Field "linkedinLink" was removed from this widget');
   });
+
+  it('throws when the unlisted label identifier field only has an inactive view field row', () => {
+    expect(() =>
+      computeWidgetViewFieldsUpsert({
+        fields: [{ fieldName: 'city' }],
+        snapshot: buildSnapshot([
+          buildViewField({
+            id: NAME_VIEW_FIELD_ID,
+            fieldMetadataId: NAME_FIELD_ID,
+            position: 0,
+            isActive: false,
+          }),
+          domainNameViewField,
+          cityViewField,
+        ]),
+        flatFieldMetadataMaps,
+      }),
+    ).toThrow('The record name field was removed from this widget');
+  });
+
   describe('extra columns', () => {
     it('keeps an extra column at its listed position next to the regular column of the same field', () => {
       const result = computeWidgetViewFieldsUpsert({
@@ -613,6 +633,19 @@ describe('computeWidgetViewFieldsUpsert', () => {
       ).toThrow(
         `Field "city" has no extra column "${EXTRA_EMPLOYEES_VIEW_FIELD_ID}"`,
       );
+    });
+
+    it('refuses an extraColumnId on the label identifier field', () => {
+      expect(() =>
+        computeWidgetViewFieldsUpsert({
+          fields: [
+            { fieldName: 'name', extraColumnId: EXTRA_EMPLOYEES_VIEW_FIELD_ID },
+            { fieldName: 'city' },
+          ],
+          snapshot: snapshotWithExtraColumn(),
+          flatFieldMetadataMaps,
+        }),
+      ).toThrow('Field "name" is the record name field');
     });
 
     it('refuses an extra column listed twice', () => {

@@ -23,9 +23,11 @@ type WidgetViewFieldDraft = {
 const prependLabelIdentifierDraftWhenMissing = ({
   drafts,
   labelIdentifierFieldMetadataId,
+  inactiveViewFields,
 }: {
   drafts: WidgetViewFieldDraft[];
   labelIdentifierFieldMetadataId: string;
+  inactiveViewFields: WidgetViewSnapshot['inactiveViewFields'];
 }): WidgetViewFieldDraft[] => {
   if (
     drafts.some(
@@ -33,6 +35,17 @@ const prependLabelIdentifierDraftWhenMissing = ({
     )
   ) {
     return drafts;
+  }
+
+  if (
+    inactiveViewFields.some(
+      (viewField) =>
+        viewField.fieldMetadataId === labelIdentifierFieldMetadataId,
+    )
+  ) {
+    throw buildInvalidViewDataException(
+      "The record name field was removed from this widget's view and cannot be re-added by a tool; ask the user to add it back in Edit Layout.",
+    );
   }
 
   return [
@@ -95,6 +108,8 @@ export const computeWidgetViewFieldsUpsert = ({
     (viewField) => !viewField.isCanonical,
   );
 
+  const { labelIdentifierFieldMetadataId } = snapshot.flatObjectMetadata;
+
   const listedDrafts = fields.map<WidgetViewFieldDraft>(
     ({ fieldName, isVisible, size, extraColumnId }, index) => {
       const flatFieldMetadata = resolveWidgetViewFieldByNameOrThrow({
@@ -104,6 +119,12 @@ export const computeWidgetViewFieldsUpsert = ({
       });
 
       if (isDefined(extraColumnId)) {
+        if (flatFieldMetadata.id === labelIdentifierFieldMetadataId) {
+          throw buildInvalidViewDataException(
+            `Field "${fieldName}" is the record name field, which always stays first and visible; list it once, without extraColumnId.`,
+          );
+        }
+
         const extraViewField = extraViewFields.find(
           (viewField) =>
             viewField.id === extraColumnId &&
@@ -171,13 +192,13 @@ export const computeWidgetViewFieldsUpsert = ({
   }));
 
   const drafts = [...listedDrafts, ...hiddenDrafts];
-  const { labelIdentifierFieldMetadataId } = snapshot.flatObjectMetadata;
 
   const normalizedDrafts = isDefined(labelIdentifierFieldMetadataId)
     ? normalizeRecordTableWidgetViewFields({
         viewFields: prependLabelIdentifierDraftWhenMissing({
           drafts,
           labelIdentifierFieldMetadataId,
+          inactiveViewFields: snapshot.inactiveViewFields,
         }),
         labelIdentifierFieldMetadataId,
       })
