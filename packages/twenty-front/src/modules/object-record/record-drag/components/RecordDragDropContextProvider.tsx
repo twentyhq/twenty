@@ -80,10 +80,13 @@ export const RecordDragDropContextProvider = ({
     startRecordDrag(sourceData.recordId, currentSelectedRecordIds);
   };
 
-  const updateActiveDropTarget = (
-    target: DragDropProviderDropTarget<DragDropItemData>,
-    pointer: { x: number; y: number },
-  ) => {
+  const updateActiveDropTarget = ({
+    target,
+    pointer,
+  }: {
+    target: DragDropProviderDropTarget<DragDropItemData>;
+    pointer: { x: number; y: number };
+  }) => {
     const resolvedDrop = resolveDropFromPointer({
       target,
       pointer,
@@ -98,19 +101,19 @@ export const RecordDragDropContextProvider = ({
   const handleDragMove = (
     event: DragDropProviderDragMoveEvent<DragDropItemData>,
   ) => {
-    updateActiveDropTarget(
-      event.operation.target,
-      event.to ?? event.operation.position.current,
-    );
+    updateActiveDropTarget({
+      target: event.operation.target,
+      pointer: event.to ?? event.operation.position.current,
+    });
   };
 
   const handleDragOver = (
     event: DragDropProviderDragOverEvent<DragDropItemData>,
   ) => {
-    updateActiveDropTarget(
-      event.operation.target,
-      event.operation.position.current,
-    );
+    updateActiveDropTarget({
+      target: event.operation.target,
+      pointer: event.operation.position.current,
+    });
   };
 
   const handleDragEnd = (
