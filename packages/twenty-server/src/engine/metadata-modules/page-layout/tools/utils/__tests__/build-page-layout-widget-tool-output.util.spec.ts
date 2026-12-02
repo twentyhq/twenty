@@ -29,7 +29,6 @@ import { type FieldConfigurationDTO } from 'src/engine/metadata-modules/page-lay
 import { type IframeConfigurationDTO } from 'src/engine/metadata-modules/page-layout-widget/dtos/iframe-configuration.dto';
 import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget/enums/field-display-mode.enum';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
-import { resolveWidgetViewId } from 'src/engine/metadata-modules/page-layout-widget/utils/resolve-widget-view-id.util';
 import {
   type PageLayoutWidgetViewToolContext,
   type WidgetViewState,
@@ -568,7 +567,6 @@ const buildOutput = ({
       type: PageLayoutType.RECORD_PAGE,
       flatObjectMetadata: companyFlatObjectMetadata,
     },
-    widgetViewIdResolution: resolveWidgetViewId(flatWidget),
     widgetViewState,
     flatEntityMaps,
     isWidgetConditionalAvailabilityEnabled: false,
