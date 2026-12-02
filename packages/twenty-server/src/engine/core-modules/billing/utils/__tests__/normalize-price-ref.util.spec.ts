@@ -1,4 +1,4 @@
-import { normalizePriceRef } from 'src/engine/core-modules/billing/utils/normalize-price-ref.utils';
+import { normalizePriceRef } from 'src/engine/core-modules/billing/utils/normalize-price-ref.util';
 
 describe('normalizePriceRef', () => {
   it('returns the same string when input is a string id', () => {
