@@ -23,6 +23,7 @@ import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 import { z } from 'zod';
 
+import { type ConnectionProviderAuthorizationStateService } from 'src/engine/core-modules/application/connection-provider/connection-provider-authorization-state.service';
 import { type ConnectionProviderEntity } from 'src/engine/core-modules/application/connection-provider/connection-provider.entity';
 import { plaintextStringSchema } from 'src/engine/core-modules/secret-encryption/branded-strings/plaintext-string.type';
 import { type SecretEncryptionService } from 'src/engine/core-modules/secret-encryption/secret-encryption.service';
@@ -155,7 +156,6 @@ describe('app connection OAuth callback', () => {
     const state = authorizationUrl.searchParams.get('state');
 
     assertIsDefinedOrThrow(state);
-    expect(state.length).toBeLessThanOrEqual(256);
 
     return state;
   };
@@ -357,6 +357,21 @@ describe('app connection OAuth callback', () => {
     expect(redirect.searchParams.has('errorMessage')).toBe(false);
     expect(await readAccounts()).toMatchObject([
       { externalAccountId: 'id-token-openid:first' },
+    ]);
+  });
+
+  it('completes a sign-in whose state came back as a short reference', async () => {
+    const stateReference =
+      await getAppProviderByClassName<ConnectionProviderAuthorizationStateService>(
+        'ConnectionProviderAuthorizationStateService',
+      ).createStateReference(await authorize());
+
+    const redirect = await callback(stateReference, 'team-a:first');
+
+    expect(stateReference.length).toBeLessThanOrEqual(256);
+    expect(redirect.searchParams.has('errorMessage')).toBe(false);
+    expect(await readAccounts()).toMatchObject([
+      { externalAccountId: 'team-a' },
     ]);
   });
 

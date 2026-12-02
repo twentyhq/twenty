@@ -21,11 +21,6 @@ const FLOW_SECRET_TTL_MS = 10 * 60 * 1000;
 const buildStateReferenceCacheKey = (stateReference: string): string =>
   `connection-provider-oauth-state-reference:${stateReference}`;
 
-type SignAuthorizationStateArgs = ConnectionAuthorizationArgs & {
-  flowSecrets: ConnectionProviderFlowSecrets | null;
-  expiresIn: string;
-};
-
 @Injectable()
 export class ConnectionProviderAuthorizationStateService {
   private readonly logger = new Logger(
@@ -47,7 +42,10 @@ export class ConnectionProviderAuthorizationStateService {
     redirectLocation,
     flowSecrets,
     expiresIn,
-  }: SignAuthorizationStateArgs): Promise<string> {
+  }: ConnectionAuthorizationArgs & {
+    flowSecrets: ConnectionProviderFlowSecrets | null;
+    expiresIn: string;
+  }): Promise<string> {
     const flowSecretId = isDefined(flowSecrets) ? randomUUID() : null;
 
     if (isDefined(flowSecretId)) {
@@ -74,10 +72,7 @@ export class ConnectionProviderAuthorizationStateService {
     return this.jwtWrapperService.signAsyncOrThrow(payload, { expiresIn });
   }
 
-  async signAsReference(
-    signAuthorizationStateArgs: SignAuthorizationStateArgs,
-  ): Promise<string> {
-    const signedState = await this.sign(signAuthorizationStateArgs);
+  async createStateReference(signedState: string): Promise<string> {
     const stateReference = randomBytes(32).toString('base64url');
 
     await this.cacheStorage.set(
