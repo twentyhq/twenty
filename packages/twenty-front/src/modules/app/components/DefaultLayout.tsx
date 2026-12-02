@@ -31,7 +31,7 @@ const StyledViewport = styled.div`
   width: 100%;
 
   &[data-layout-customization] {
-    background: ${themeCssVariables.color.blue};
+    background: ${themeCssVariables.accent.accent9};
   }
 
   @media print {

@@ -4,7 +4,7 @@ import { themeCssVariables } from 'twenty-ui/theme';
 import { LAYOUT_CUSTOMIZATION_BAR_EDGES } from '@/layout-customization/constants/LayoutCustomizationBarEdges';
 
 const StyledGutter = styled.div`
-  background: ${themeCssVariables.color.blue};
+  background: ${themeCssVariables.accent.accent9};
   inset: calc(-1 * ${themeCssVariables.spacing[12]});
   position: absolute;
 

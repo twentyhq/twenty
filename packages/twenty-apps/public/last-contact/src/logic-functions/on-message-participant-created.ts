@@ -3,14 +3,14 @@ import {
   type ObjectRecordCreateEvent,
 } from 'twenty-sdk/define';
 import { type DatabaseEventBatchPayload } from 'twenty-sdk/logic-function';
-import { CoreApiClient } from 'twenty-client-sdk/core';
 
 import { BATCH_HANDLER_TIMEOUT_SECONDS } from 'src/constants/batch-handler-timeout-seconds';
 import { MESSAGE_PARTICIPANT_CREATED_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import {
-  applyMessageParticipantEvents,
+  collectMessageParticipantLinks,
   type MessageParticipantEventRecord,
 } from 'src/utils/apply-message-interactions';
+import { enqueueInteractionJob } from 'src/utils/enqueue-interaction-job';
 
 // App channels create participants already linked to a person, so no personId update fires
 const handler = async (
@@ -22,7 +22,10 @@ const handler = async (
     eventCount: batch.events.length,
   });
 
-  await applyMessageParticipantEvents(new CoreApiClient(), batch.events);
+  await enqueueInteractionJob({
+    kind: 'message',
+    links: collectMessageParticipantLinks(batch.events),
+  });
 };
 
 export default defineLogicFunction({
@@ -30,7 +33,7 @@ export default defineLogicFunction({
     MESSAGE_PARTICIPANT_CREATED_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
   name: 'on-message-participant-created',
   description:
-    "Updates a person's last-contacted fields, and the last contact on their company and opportunities, when a message participant is created already linked to them.",
+    "Enqueues a paced update of a person's last-contacted fields, and of the last contact on their company and opportunities, when a message participant is created already linked to them.",
   timeoutSeconds: BATCH_HANDLER_TIMEOUT_SECONDS,
   databaseEventTriggerSettings: {
     eventName: 'messageParticipant.created',

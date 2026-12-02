@@ -15,7 +15,7 @@ const StyledNotch = styled(motion.div)`
     -1 * var(--layout-customization-fillet)
   );
 
-  background: ${themeCssVariables.color.blue};
+  background: ${themeCssVariables.accent.accent9};
   border-bottom-left-radius: calc(
     var(--layout-customization-bar-radius) *
       var(--layout-customization-bar-bottom-left-roundness, 1)
@@ -41,7 +41,7 @@ const StyledNotch = styled(motion.div)`
     background: radial-gradient(
       circle at var(--layout-customization-fillet-center),
       transparent calc(var(--layout-customization-fillet) - 0.5px),
-      ${themeCssVariables.color.blue} var(--layout-customization-fillet)
+      ${themeCssVariables.accent.accent9} var(--layout-customization-fillet)
     );
     content: '';
     height: var(--layout-customization-fillet);
