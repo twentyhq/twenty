@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { type IconComponent } from 'twenty-ui/icon';
 import { type SelectOption } from 'twenty-ui/primitives/input';
@@ -15,11 +16,9 @@ import { type CompositeFieldType } from '@/settings/data-model/types/CompositeFi
 export const buildIndexableSelectOptions = ({
   indexableFields,
   getIcon,
-  computedOnReadFormulaDescription,
 }: {
   indexableFields: FieldMetadataItem[];
   getIcon: (icon?: string | null) => IconComponent | undefined;
-  computedOnReadFormulaDescription: string;
 }): SelectOption<string>[] => {
   const sortedFields = [...indexableFields].sort(
     (a, b) =>
@@ -36,7 +35,7 @@ export const buildIndexableSelectOptions = ({
     const availability = {
       disabled: isComputedOnReadFormula,
       description: isComputedOnReadFormula
-        ? computedOnReadFormulaDescription
+        ? t`Computed on read, so it has no stored value to index`
         : undefined,
     };
 

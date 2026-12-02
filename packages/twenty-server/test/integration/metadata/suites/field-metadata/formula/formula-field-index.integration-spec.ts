@@ -124,7 +124,9 @@ describe('Indexes on formula fields', () => {
     return rows[0]?.indexdef;
   };
 
-  const findGadgetNamesWhere = async (filter: Record<string, unknown>) => {
+  const findGadgetNamesWhere = async (
+    filter: Record<string, { gte: number }>,
+  ) => {
     const response = await makeGraphqlApiRequest({
       query: gql`
         query FindGadgets($filter: FormulaIndexGadgetFilterInput) {

@@ -26,7 +26,6 @@ const buildOptions = (indexableFields: FieldMetadataItem[]) =>
   buildIndexableSelectOptions({
     indexableFields,
     getIcon: () => undefined,
-    computedOnReadFormulaDescription: 'Computed on read',
   }).map(({ label, disabled, description }) => ({
     label,
     disabled,
@@ -58,7 +57,7 @@ describe('buildIndexableSelectOptions', () => {
       {
         label: 'Amount on read',
         disabled: true,
-        description: 'Computed on read',
+        description: 'Computed on read, so it has no stored value to index',
       },
     ]);
   });
@@ -69,7 +68,11 @@ describe('buildIndexableSelectOptions', () => {
         buildField({ label: 'Doubled', formula: { expression: 'price * 2' } }),
       ]),
     ).toEqual([
-      { label: 'Doubled', disabled: true, description: 'Computed on read' },
+      {
+        label: 'Doubled',
+        disabled: true,
+        description: 'Computed on read, so it has no stored value to index',
+      },
     ]);
   });
 
@@ -87,7 +90,7 @@ describe('buildIndexableSelectOptions', () => {
       options.map(({ label }) => ({
         label,
         disabled: true,
-        description: 'Computed on read',
+        description: 'Computed on read, so it has no stored value to index',
       })),
     );
   });
