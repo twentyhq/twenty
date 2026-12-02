@@ -121,6 +121,18 @@ Starts the workflow when a GET or POST request is received from an external serv
 The URL only starts runs once the workflow is activated. Before that, use **Test** to run the workflow. For POST, Test uses the expected body as sample data.
 </Note>
 
+## App Event
+
+Starts the workflow when an installed app reports one of its events, such as a message received. Each app's events are listed under **Apps** in the trigger picker, and only appear once an installed app declares events.
+
+**Configuration**:
+- Pick the event. Each option shows the app it comes from.
+- The event's properties are available to the following steps as variables, such as `{{trigger.properties.text}}`, along with `{{trigger.occurredAt}}`.
+
+<Note>
+**Test** runs the workflow with a sample event built from the properties the app declares.
+</Note>
+
 ## Choosing the Right Trigger
 
 | Use Case | Recommended Trigger |
@@ -132,5 +144,6 @@ The URL only starts runs once the workflow is activated. Before that, use **Test
 | User-initiated action | Launch Manually |
 | Recurring reports | On a Schedule |
 | External integration | Webhook or On a Schedule|
+| Something happened in an installed app | App Event |
 
 <PageBanner illustration="section-apps-logic" />

@@ -1,0 +1,98 @@
+import { Test } from '@nestjs/testing';
+
+import { AppEventTriggerService } from 'src/engine/core-modules/logic-function/logic-function-trigger/triggers/app-event/app-event-trigger.service';
+import { AgentAppEventTriggerService } from 'src/engine/metadata-modules/ai/ai-agent-trigger/services/agent-app-event-trigger.service';
+import { ApplicationEventEmitterService } from 'src/engine/metadata-modules/event-metadata/services/application-event-emitter.service';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { WorkflowAppEventTriggerWorkspaceService } from 'src/modules/workflow/workflow-trigger/automated-trigger/workspace-services/workflow-app-event-trigger.workspace-service';
+
+const APPLICATION_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+const EVENT_UNIVERSAL_IDENTIFIER = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+
+describe('ApplicationEventEmitterService', () => {
+  let triggerLogicFunctions: jest.Mock;
+  let triggerAgents: jest.Mock;
+  let triggerWorkflows: jest.Mock;
+  let service: ApplicationEventEmitterService;
+
+  beforeEach(async () => {
+    triggerLogicFunctions = jest.fn().mockResolvedValue(undefined);
+    triggerAgents = jest.fn().mockResolvedValue(undefined);
+    triggerWorkflows = jest.fn().mockResolvedValue(undefined);
+
+    const module = await Test.createTestingModule({
+      providers: [
+        ApplicationEventEmitterService,
+        {
+          provide: WorkspaceCacheService,
+          useValue: {
+            getOrRecompute: jest.fn().mockResolvedValue({
+              flatEventMetadataMaps: {
+                byUniversalIdentifier: {
+                  [EVENT_UNIVERSAL_IDENTIFIER]: {
+                    universalIdentifier: EVENT_UNIVERSAL_IDENTIFIER,
+                    applicationId: APPLICATION_ID,
+                    name: 'messageAdded',
+                    schema: {
+                      type: 'object',
+                      properties: { text: { type: 'string' } },
+                    },
+                  },
+                },
+                universalIdentifierById: {},
+                universalIdentifiersByApplicationId: {
+                  [APPLICATION_ID]: [EVENT_UNIVERSAL_IDENTIFIER],
+                },
+              },
+            }),
+          },
+        },
+        {
+          provide: AppEventTriggerService,
+          useValue: { triggerLogicFunctions },
+        },
+        { provide: AgentAppEventTriggerService, useValue: { triggerAgents } },
+        {
+          provide: WorkflowAppEventTriggerWorkspaceService,
+          useValue: { triggerWorkflows },
+        },
+      ],
+    }).compile();
+
+    service = module.get(ApplicationEventEmitterService);
+  });
+
+  const emit = () =>
+    service.emit({
+      workspaceId: 'workspace-id',
+      applicationId: APPLICATION_ID,
+      event: 'messageAdded',
+      properties: { text: 'Hello' },
+    });
+
+  it('should deliver the occurrence to every receiver', async () => {
+    const { id } = await emit();
+
+    for (const trigger of [
+      triggerLogicFunctions,
+      triggerAgents,
+      triggerWorkflows,
+    ]) {
+      expect(trigger).toHaveBeenCalledWith(
+        expect.objectContaining({
+          eventUniversalIdentifier: EVENT_UNIVERSAL_IDENTIFIER,
+          occurrence: expect.objectContaining({ id, type: 'messageAdded' }),
+        }),
+      );
+    }
+  });
+
+  it('should still reach agents and workflows when logic functions refuse, then fail', async () => {
+    triggerLogicFunctions.mockRejectedValue(new Error('Enqueue refused'));
+
+    await expect(emit()).rejects.toThrow('Enqueue refused');
+
+    expect(triggerAgents).toHaveBeenCalledTimes(1);
+    expect(triggerWorkflows).toHaveBeenCalledTimes(1);
+  });
+});

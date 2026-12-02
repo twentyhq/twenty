@@ -199,7 +199,7 @@ export const RequiredValueGatesHealthCheckBanner: Story = {
       await canvas.findByText('Your Fathom plan does not include recordings'),
     ).toBeVisible();
 
-    await userEvent.click(canvas.getByRole('link', { name: 'General' }));
+    await userEvent.click(canvas.getByRole('link', { name: 'Overview' }));
 
     expect(
       await canvas.findByText(
@@ -580,7 +580,7 @@ export const SettingsOnlyAppOpensItsSettingsFromTheTabBar: Story = {
       { timeout: 3000 },
     );
 
-    expect(canvas.getByRole('link', { name: 'General' })).toBeVisible();
+    expect(canvas.getByRole('link', { name: 'Overview' })).toBeVisible();
 
     await userEvent.click(myNotesLink);
 
@@ -602,7 +602,7 @@ export const SettingsOnlyAppOpensItsSettingsFromTheTabBar: Story = {
   },
 };
 
-export const MemberLandsOnGeneralWithoutWorkspaceActions: Story = {
+export const MemberLandsOnOverviewWithoutWorkspaceActions: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -724,7 +724,7 @@ export const FailedOAuthReturnShowsItsMessage: Story = {
     ).toBeVisible();
     expect(canvas.queryByText('Record my meetings')).not.toBeInTheDocument();
     expect(canvas.getByRole('link', { name: 'Variables' })).toBeVisible();
-    expect(canvas.getByRole('link', { name: 'General' })).toBeVisible();
+    expect(canvas.getByRole('link', { name: 'Overview' })).toBeVisible();
   },
 };
 

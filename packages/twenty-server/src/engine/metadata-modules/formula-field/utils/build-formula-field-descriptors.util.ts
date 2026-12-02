@@ -5,6 +5,7 @@ import {
   type ValidationRuleFieldDescriptor,
 } from 'twenty-shared/types';
 import {
+  getFieldMetadataFormulaEvaluation,
   isDefined,
   isQueryTimeFormulaFieldMetadata,
 } from 'twenty-shared/utils';
@@ -31,11 +32,17 @@ const toScalarFieldDescriptor = ({
   name,
   type,
   universalIdentifier,
-}: FormulaFieldDescriptorSource): ValidationRuleFieldDescriptor => ({
-  name,
-  type,
-  universalIdentifier,
-});
+  formula,
+}: FormulaFieldDescriptorSource): ValidationRuleFieldDescriptor => {
+  const formulaEvaluation = getFieldMetadataFormulaEvaluation({ formula });
+
+  return {
+    name,
+    type,
+    universalIdentifier,
+    ...(isDefined(formulaEvaluation) ? { formulaEvaluation } : {}),
+  };
+};
 
 // A formula reads stored values only, so query-time formulas are left out on both sides of a relation
 export const buildFormulaFieldDescriptors = <
