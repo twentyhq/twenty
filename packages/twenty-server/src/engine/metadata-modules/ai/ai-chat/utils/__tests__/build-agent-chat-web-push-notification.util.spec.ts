@@ -94,6 +94,18 @@ describe('buildAgentChatWebPushNotification', () => {
     ).toBe('Ask @Scout to call Acme today');
   });
 
+  it('should fall back to New message when an older preview is only a cut mention', () => {
+    expect(
+      build({
+        thread: {
+          ...channelThread,
+          lastMessageText:
+            '[[record:company:20202020-a305-41e7-8c72-ba44072a4c58:Acm',
+        },
+      }).body,
+    ).toBe('New message');
+  });
+
   it('should hide the sender, the chat and the message text when the preview is off', () => {
     expect(build({ isPreviewEnabled: false })).toEqual({
       title: 'New message',

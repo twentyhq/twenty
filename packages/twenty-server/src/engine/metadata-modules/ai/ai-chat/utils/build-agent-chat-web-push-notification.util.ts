@@ -70,17 +70,18 @@ export const buildAgentChatWebPushNotification = ({
     (isDefined(senderWorkspaceMember)
       ? getWorkspaceMemberNameOrEmail(senderWorkspaceMember)
       : null) ?? formerMemberName;
+  const messagePreviewText = getAgentChatReferencePreviewText({
+    text: thread.lastMessageText ?? '',
+    assistantDisplayName,
+  });
 
   return {
     title:
       isDirectMessage || !isDefined(senderWorkspaceMemberId)
         ? threadLabel
         : i18n._(msg`${senderName} in ${threadLabel}`),
-    body: isNonEmptyString(thread.lastMessageText)
-      ? getAgentChatReferencePreviewText({
-          text: thread.lastMessageText,
-          assistantDisplayName,
-        })
+    body: isNonEmptyString(messagePreviewText)
+      ? messagePreviewText
       : newMessageLabel,
     url,
     tag,
