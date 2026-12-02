@@ -111,7 +111,7 @@ export const EventWaits: Story = {
     );
     await userEvent.click(trigger);
     await userEvent.click(
-      await body.findByRole('menuitem', { name: 'When Ada finishes' }),
+      await body.findByRole('menuitem', { name: 'When Marcel finishes' }),
     );
     await expect(args.onAssistantFinishes).toHaveBeenCalledTimes(1);
     await expect(args.onSelectPreset).not.toHaveBeenCalled();

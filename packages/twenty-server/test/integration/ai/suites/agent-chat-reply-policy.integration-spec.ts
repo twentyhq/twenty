@@ -39,7 +39,7 @@ describe('Assistant reply selection with stored conversation participants', () =
     isAssistantMentioned = false,
     shouldAssistantReply = true,
     isAiChatInboxEnabled = true,
-    text = 'Can Ada help with the latest task?',
+    text = 'Can Marcel help with the latest task?',
   }: {
     threadId: string;
     isAssistantMentioned?: boolean | null;
@@ -180,7 +180,7 @@ describe('Assistant reply selection with stored conversation participants', () =
     expect(models.evaluate).not.toHaveBeenCalled();
   });
 
-  it('does not invoke the evaluator while Ada is absent', async () => {
+  it('does not invoke the evaluator while Marcel is absent', async () => {
     models.enableEvaluation();
     const threadId = await createGroup(false);
 
@@ -206,7 +206,7 @@ describe('Assistant reply selection with stored conversation participants', () =
     expect(models.evaluate).not.toHaveBeenCalled();
   });
 
-  it('answers an Ada-only chat despite workspace Never modes and client opt-outs', async () => {
+  it('answers an Marcel-only chat despite workspace Never modes and client opt-outs', async () => {
     models.enableEvaluation();
     await context.setAssistantModes({
       aiChatDirectMessageAssistantMode: AiChatAssistantMode.NEVER,
@@ -220,7 +220,7 @@ describe('Assistant reply selection with stored conversation participants', () =
     expect(models.evaluate).not.toHaveBeenCalled();
   });
 
-  it('stays silent on a mention or an automatic DM while the client cannot run Ada', async () => {
+  it('stays silent on a mention or an automatic DM while the client cannot run Marcel', async () => {
     models.enableEvaluation();
     await context.setAssistantModes({
       aiChatDirectMessageAssistantMode: AiChatAssistantMode.AUTOMATIC,
@@ -608,7 +608,7 @@ describe('Assistant reply selection with stored conversation participants', () =
     await expect(shouldExecute({ threadId, messageId })).resolves.toBe(false);
   });
 
-  it('executes an Ada-only message under both Never settings', async () => {
+  it('executes an Marcel-only message under both Never settings', async () => {
     const threadId = await context.createThread(false);
     const { messageId } = await saveMessageWithReplyContext({
       threadId,
@@ -628,7 +628,7 @@ describe('Assistant reply selection with stored conversation participants', () =
     expect(models.evaluate).not.toHaveBeenCalled();
   });
 
-  it('executes a structured answer in an Ada-only chat under both Never settings', async () => {
+  it('executes a structured answer in an Marcel-only chat under both Never settings', async () => {
     const threadId = await context.createThread();
     const { messageId } = await saveMessageWithReplyContext({
       threadId,
@@ -741,7 +741,7 @@ describe('Assistant reply selection with stored conversation participants', () =
             .slice(-20)
             .map((text) => ({ role: 'user', text })),
           message: {
-            text: 'Can Ada help with the latest task?',
+            text: 'Can Marcel help with the latest task?',
             isAssistantMentioned: false,
           },
         },
@@ -803,7 +803,7 @@ describe('Assistant reply selection with stored conversation participants', () =
             },
           ],
           message: {
-            text: 'Can Ada help with the latest task?',
+            text: 'Can Marcel help with the latest task?',
             isAssistantMentioned: false,
           },
         },

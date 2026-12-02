@@ -90,7 +90,7 @@ describe('resolveAgentChatReplyExecutionDecision', () => {
     );
   });
 
-  it('skips a reply after Ada leaves a group conversation', () => {
+  it('skips a reply after Marcel leaves a group conversation', () => {
     expect(
       resolveAgentChatReplyExecutionDecision({
         ...DEFAULT_EXECUTION,

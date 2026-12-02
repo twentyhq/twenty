@@ -537,7 +537,7 @@ const MOCK_CONFIGURED_ASSISTANT_PROFILE: AiChatAssistantProfile = {
 };
 
 const ASSISTANT_MENTION =
-  '[[record:agentChatAssistant:agentChatAssistant:Ada]]';
+  '[[record:agentChatAssistant:agentChatAssistant:Marcel]]';
 const RENAMED_ASSISTANT_MENTION =
   '[[record:agentChatAssistant:agentChatAssistant:Scout Bot: [support] 100%]]';
 
@@ -549,7 +549,7 @@ const mockAssistantMentionMessage: ExtendedUIMessage = {
       type: 'text',
       text: `Ask ${ASSISTANT_MENTION} and ${RENAMED_ASSISTANT_MENTION} to review ${MEMBER_MENTION}.
 
-Legacy text: @Ada wrote this.
+Legacy text: @Marcel wrote this.
 
 \`\`\`text
 ${ASSISTANT_MENTION}
@@ -878,7 +878,7 @@ export const AssistantMentions: Story = {
     await expect(canvas.getByText('Charles Test')).toBeVisible();
     await expect(canvas.getAllByText(MEMBER_MENTION)).toHaveLength(3);
     await expect(
-      canvas.getByText('Legacy text: @Ada wrote this.'),
+      canvas.getByText('Legacy text: @Marcel wrote this.'),
     ).toBeVisible();
     await expect(canvas.getByText(ASSISTANT_MENTION)).toBeVisible();
     await expect(
@@ -1001,7 +1001,7 @@ export const ToolsOnlyTurn: Story = {
     await expect(
       await canvas.findByRole('button', { name: /worked for 9s/i }),
     ).toBeVisible();
-    await expect(canvas.queryByText('Ada')).not.toBeInTheDocument();
+    await expect(canvas.queryByText('Marcel')).not.toBeInTheDocument();
     await expect(
       canvas.queryByRole('separator', { name: 'New' }),
     ).not.toBeInTheDocument();
@@ -1077,7 +1077,7 @@ export const MultiplayerConversation: Story = {
     const canvas = within(canvasElement);
 
     await expect(await canvas.findByText('Marco Rossi')).toBeVisible();
-    await expect(await canvas.findByText('Ada')).toBeVisible();
+    await expect(await canvas.findByText('Marcel')).toBeVisible();
     const unreadSeparator = canvas.getByRole('separator', { name: 'New' });
     await expect(unreadSeparator).toBeVisible();
     await expect(unreadSeparator).toHaveAttribute(
@@ -1275,7 +1275,7 @@ export const SenderFallbacks: Story = {
     await expect(await canvas.findByText('Former member')).toBeVisible();
     await expect(canvas.getByText('Unknown sender')).toBeVisible();
     await expect(canvas.getByText('Marco Rossi')).toBeVisible();
-    await expect(canvas.queryByText('Ada')).not.toBeInTheDocument();
+    await expect(canvas.queryByText('Marcel')).not.toBeInTheDocument();
   },
 };
 
@@ -1299,7 +1299,7 @@ const mockUnavailableAgentMessage: ExtendedUIMessage = {
 const mockLegacyAssistantMessage: ExtendedUIMessage = {
   id: 'msg-legacy-assistant',
   role: 'assistant',
-  parts: [{ type: 'text', text: 'Legacy prose mentions Ada unchanged.' }],
+  parts: [{ type: 'text', text: 'Legacy prose mentions Marcel unchanged.' }],
   metadata: { createdAt: MOCKED_DATE },
 };
 
@@ -1362,7 +1362,7 @@ export const ConfiguredAssistantIdentity: Story = {
     await expect(canvas.getByText('Agent')).toBeVisible();
     await expect(canvas.getByText('Assistant')).toBeVisible();
     await expect(
-      canvas.getByText('Legacy prose mentions Ada unchanged.'),
+      canvas.getByText('Legacy prose mentions Marcel unchanged.'),
     ).toBeVisible();
   },
 };

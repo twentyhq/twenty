@@ -8,10 +8,10 @@ const PREVIOUS_DEFAULT_ASSISTANT_PROFILE =
   '{"displayName":"Ada","avatarShape":"circle","avatarColor":"blue","avatarFace":"default","isAvatarAnimated":true}';
 
 const DEFAULT_ASSISTANT_PROFILE =
-  '{"displayName":"Ada","avatarShape":"cookie","avatarColor":"blue","avatarFace":"default","isAvatarAnimated":true}';
+  '{"displayName":"Marcel","avatarShape":"hexagon","avatarColor":"blue","avatarFace":"default","isAvatarAnimated":true}';
 
 @RegisteredInstanceCommand('2.67.0', 1796214185099, { type: 'slow' })
-export class SetCookieAsDefaultAssistantAvatarShapeSlowInstanceCommand
+export class SetMarcelAsDefaultAssistantProfileSlowInstanceCommand
   implements SlowInstanceCommand
 {
   constructor(
@@ -19,20 +19,17 @@ export class SetCookieAsDefaultAssistantAvatarShapeSlowInstanceCommand
   ) {}
 
   async runDataMigration(dataSource: DataSource): Promise<void> {
-    const workspaces: { id: string }[] = await dataSource.query(
-      `SELECT "id" FROM "core"."workspace"
-       WHERE "aiChatAssistantProfile" = $1::jsonb`,
-      [PREVIOUS_DEFAULT_ASSISTANT_PROFILE],
-    );
-
-    await dataSource.query(
+    const [updatedWorkspaces] = await dataSource.query<
+      [{ id: string }[], number]
+    >(
       `UPDATE "core"."workspace"
        SET "aiChatAssistantProfile" = $1::jsonb
-       WHERE "aiChatAssistantProfile" = $2::jsonb`,
+       WHERE "aiChatAssistantProfile" = $2::jsonb
+       RETURNING "id"`,
       [DEFAULT_ASSISTANT_PROFILE, PREVIOUS_DEFAULT_ASSISTANT_PROFILE],
     );
 
-    for (const workspace of workspaces) {
+    for (const workspace of updatedWorkspaces) {
       await this.coreEntityCacheService.invalidate(
         'workspaceEntity',
         workspace.id,

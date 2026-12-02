@@ -466,7 +466,7 @@ describe('agent runs that wait (integration)', () => {
         });
 
       const removedStreamId = await queueMemberMessage({
-        text: 'Ada, disregard this cancelled queued message',
+        text: 'Marcel, disregard this cancelled queued message',
         isAssistantMentioned: true,
       });
 
@@ -489,7 +489,7 @@ describe('agent runs that wait (integration)', () => {
       ]);
 
       const allowedStreamId = await queueMemberMessage({
-        text: 'Ada, continue with this update',
+        text: 'Marcel, continue with this update',
         isAssistantMentioned: true,
       });
 
@@ -568,7 +568,7 @@ describe('agent runs that wait (integration)', () => {
             workspaceMemberId: context.workspaceMemberId,
           },
           thread,
-          message: { text: 'Ada, continue with the approved update' },
+          message: { text: 'Marcel, continue with the approved update' },
           placement: AgentChatMemberMessagePlacement.QUEUED,
           assistantReplyContext: {
             isAssistantMentioned: true,
@@ -583,7 +583,7 @@ describe('agent runs that wait (integration)', () => {
             : AiChatAssistantMode.NEVER,
         });
 
-        const lateMessageText = 'A later update without mentioning Ada';
+        const lateMessageText = 'A later update without mentioning Marcel';
         const findAllowedQueuedMessageIds =
           continuationPolicy.findAllowedQueuedMessageIds.bind(
             continuationPolicy,
@@ -640,7 +640,7 @@ describe('agent runs that wait (integration)', () => {
         );
 
         expect(continuedMessages).toContain(
-          'Ada, continue with the approved update',
+          'Marcel, continue with the approved update',
         );
         expect(continuedMessages).not.toContain(lateMessageText);
         expect(await findUserMessageTexts(threadId)).toContain(lateMessageText);
@@ -710,7 +710,7 @@ describe('agent runs that wait (integration)', () => {
             workspaceMemberId: context.workspaceMemberId,
           },
           thread,
-          message: { text: 'Ada, continue after this update' },
+          message: { text: 'Marcel, continue after this update' },
           placement: AgentChatMemberMessagePlacement.QUEUED,
           assistantReplyContext: {
             isAssistantMentioned: true,
@@ -909,7 +909,7 @@ describe('agent runs that wait (integration)', () => {
           workspaceMemberId: context.workspaceMemberId,
         },
         thread,
-        message: { text: 'Ada, continue with this update' },
+        message: { text: 'Marcel, continue with this update' },
         placement: AgentChatMemberMessagePlacement.QUEUED,
         assistantReplyContext: {
           isAssistantMentioned: true,

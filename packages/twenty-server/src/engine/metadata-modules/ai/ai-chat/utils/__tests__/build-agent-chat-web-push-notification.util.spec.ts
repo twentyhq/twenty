@@ -77,7 +77,7 @@ describe('buildAgentChatWebPushNotification', () => {
         thread: {
           ...channelThread,
           lastMessageText:
-            '**Ship it** with [[record:agentChatAssistant:agentChatAssistant:Ada]] and [[record:workspaceMember:20202020-0000-4000-8000-000000000001:Jane Austen]]',
+            '**Ship it** with [[record:agentChatAssistant:agentChatAssistant:Marcel]] and [[record:workspaceMember:20202020-0000-4000-8000-000000000001:Jane Austen]]',
         },
       }).body,
     ).toBe('Ship it with @Twenty AI and Jane Austen');

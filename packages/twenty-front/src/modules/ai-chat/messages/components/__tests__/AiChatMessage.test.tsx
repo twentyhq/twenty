@@ -164,7 +164,7 @@ const REPLY_TO_ASSISTANT_MESSAGE: ExtendedUIMessage = {
   parts: [
     {
       type: 'text',
-      text: '> **Ada:** Three deals are at risk.\n\nWhich ones?',
+      text: '> **Marcel:** Three deals are at risk.\n\nWhich ones?',
     },
   ],
   metadata: {
@@ -328,14 +328,14 @@ describe('AiChatMessage', () => {
     expect(screen.getByText('Create a company?')).toBeVisible();
     expect(screen.getByText('Created the company.')).toBeVisible();
     expect(screen.queryByRole('button', { name: /Thought for/ })).toBeNull();
-    await userEvent.click(screen.getByRole('button', { name: /Ada/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Marcel/ }));
     await waitFor(() =>
       expect(screen.getByText('Thought for 7s')).toBeVisible(),
     );
     expect(screen.getAllByRole('button', { name: 'Thought' })).toHaveLength(2);
   });
 
-  it('says Ada is waiting for an answer while a question is open', () => {
+  it('says Marcel is waiting for an answer while a question is open', () => {
     const question = {
       question: 'Create a company?',
       options: [{ label: 'Yes' }, { label: 'No' }],
@@ -476,7 +476,7 @@ describe('AiChatMessage', () => {
     expect(screen.getByRole('time')).toBeInTheDocument();
   });
 
-  it('hides a reply Ada chose not to send', () => {
+  it('hides a reply Marcel chose not to send', () => {
     const { container } = renderMessage({
       messageId: SILENT_MESSAGE.id,
       isAiChatInboxEnabled: true,
@@ -485,7 +485,7 @@ describe('AiChatMessage', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it('still shows an error raised after Ada chose not to reply', () => {
+  it('still shows an error raised after Marcel chose not to reply', () => {
     renderMessage({
       messageId: SILENT_MESSAGE.id,
       isAiChatInboxEnabled: true,
@@ -602,11 +602,11 @@ describe('AiChatMessage', () => {
       hasComposerQuote: true,
     });
 
-    expect(screen.getAllByText('Ada')).toHaveLength(1);
+    expect(screen.getAllByText('Marcel')).toHaveLength(1);
 
     await userEvent.click(screen.getByRole('button', { name: 'Reply' }));
 
-    expect(screen.getAllByText('Ada')).toHaveLength(2);
+    expect(screen.getAllByText('Marcel')).toHaveLength(2);
     expect(screen.getAllByText('Three deals are at risk.')).toHaveLength(2);
     expect(
       screen.getByRole('button', { name: 'Remove quote' }),
@@ -623,7 +623,7 @@ describe('AiChatMessage', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Reply' }));
 
-    expect(screen.getByText('Ada')).toBeInTheDocument();
+    expect(screen.getByText('Marcel')).toBeInTheDocument();
     expect(screen.getByText('No text content')).toBeInTheDocument();
   });
 
@@ -633,7 +633,7 @@ describe('AiChatMessage', () => {
       isAiChatInboxEnabled: true,
     });
 
-    expect(screen.queryByText('Ada')).not.toBeInTheDocument();
+    expect(screen.queryByText('Marcel')).not.toBeInTheDocument();
   });
 
   it('keeps showing an error on an assistant turn that only ran tools', () => {
@@ -643,7 +643,7 @@ describe('AiChatMessage', () => {
       error: new Error('The agent failed while running.'),
     });
 
-    expect(screen.getByText('Ada')).toBeInTheDocument();
+    expect(screen.getByText('Marcel')).toBeInTheDocument();
     expect(
       screen.getByText('The agent failed while running.'),
     ).toBeInTheDocument();

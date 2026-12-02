@@ -16,10 +16,10 @@ describe('protectChatReferencesForMarkdown', () => {
   it('escapes assistant labels using the same markdown protection as ordinary references', () => {
     expect(
       protectChatReferencesForMarkdown(
-        'Ask [[record:agentChatAssistant:agentChatAssistant:*Ada* _team_]] now',
+        'Ask [[record:agentChatAssistant:agentChatAssistant:*Marcel* _team_]] now',
       ),
     ).toBe(
-      `Ask ${MARKER}\\[\\[record:agentChatAssistant:agentChatAssistant:\\*Ada\\* \\_team\\_\\]\\] now`,
+      `Ask ${MARKER}\\[\\[record:agentChatAssistant:agentChatAssistant:\\*Marcel\\* \\_team\\_\\]\\] now`,
     );
   });
 
@@ -46,7 +46,7 @@ describe('protectChatReferencesForMarkdown', () => {
   });
 
   it('preserves legacy plain mentions and their surrounding prose', () => {
-    const text = 'Ask @Ada or @Nova: [support] to review 50% today.';
+    const text = 'Ask @Marcel or @Nova: [support] to review 50% today.';
 
     expect(protectChatReferencesForMarkdown(text)).toBe(text);
   });

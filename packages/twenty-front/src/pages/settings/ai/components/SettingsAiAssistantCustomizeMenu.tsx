@@ -1,5 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import {
+  AGENT_CHAT_ASSISTANT_NAME,
   DEFAULT_AI_CHAT_ASSISTANT_PROFILE,
   type AiChatAssistantProfile,
 } from 'twenty-shared/ai';
@@ -39,7 +40,7 @@ export const SettingsAiAssistantCustomizeMenu = ({
           disabled={disabled}
           startIcon={<IconHistory />}
           onClick={() => onChange(DEFAULT_AI_CHAT_ASSISTANT_PROFILE)}
-        >{t`Reset to Ada`}</Dropdown.ActionItem>
+        >{t`Reset to ${AGENT_CHAT_ASSISTANT_NAME}`}</Dropdown.ActionItem>
       }
     />
   );

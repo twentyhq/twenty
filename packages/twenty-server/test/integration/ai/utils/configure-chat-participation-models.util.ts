@@ -42,7 +42,7 @@ export const configureChatParticipationModels = () => {
     languageModelCalls.push(options);
 
     return {
-      content: [{ type: 'text', text: 'Ada answered the message.' }],
+      content: [{ type: 'text', text: 'Marcel answered the message.' }],
       finishReason: { unified: 'stop', raw: undefined },
       usage: {
         inputTokens: {

@@ -53,12 +53,12 @@ describe('parseAiChatMessageQuote', () => {
       parseAiChatMessageQuote(
         prependAiChatQuoteToText({
           text: 'Thanks for the update.',
-          authorName: 'Ada',
+          authorName: 'Marcel',
           excerpt: '',
         }),
       ),
     ).toEqual({
-      authorName: 'Ada',
+      authorName: 'Marcel',
       excerpt: '',
       replyText: 'Thanks for the update.',
     });
