@@ -23,7 +23,7 @@ const renderList = (keys: string[]) => {
   return { list, trailingRow };
 };
 
-const getRow = (key: string) => {
+const getRowOrThrow = (key: string) => {
   const row = document.querySelector<HTMLElement>(
     `[data-navigation-menu-row-key="${key}"]`,
   );
@@ -101,42 +101,43 @@ describe('animateNavigationMenuRowsChange', () => {
       durationInMs: 300,
     });
 
-    expect(getAnimatedKeyframes(getRow('tasks'))).toEqual([
+    expect(getAnimatedKeyframes(getRowOrThrow('tasks'))).toEqual([
       [
         expect.objectContaining({ opacity: 0 }),
         expect.objectContaining({ opacity: 1 }),
       ],
     ]);
-    expect(getAnimatedKeyframes(getRow('companies'))).toEqual([]);
-    expect(getAnimatedKeyframes(getRow('people'))).toEqual([]);
+    expect(getAnimatedKeyframes(getRowOrThrow('companies'))).toEqual([]);
+    expect(getAnimatedKeyframes(getRowOrThrow('people'))).toEqual([]);
   });
 
   it('should close the gap a removed row leaves behind', () => {
     renderList(['companies', 'people', 'tasks']);
 
     animateNavigationMenuRowsChange({
-      change: () => getRow('people').remove(),
+      change: () => getRowOrThrow('people').remove(),
       durationInMs: 300,
     });
 
-    expect(getAnimatedKeyframes(getRow('tasks'))).toEqual([
+    expect(getAnimatedKeyframes(getRowOrThrow('tasks'))).toEqual([
       [{ marginTop: '30px' }, { marginTop: '0px' }],
     ]);
-    expect(getAnimatedKeyframes(getRow('companies'))).toEqual([]);
+    expect(getAnimatedKeyframes(getRowOrThrow('companies'))).toEqual([]);
   });
 
   it('should slide two rows that swap places', () => {
     const { list } = renderList(['companies', 'people']);
 
     animateNavigationMenuRowsChange({
-      change: () => list.insertBefore(getRow('people'), getRow('companies')),
+      change: () =>
+        list.insertBefore(getRowOrThrow('people'), getRowOrThrow('companies')),
       durationInMs: 300,
     });
 
-    expect(getAnimatedKeyframes(getRow('people'))).toEqual([
+    expect(getAnimatedKeyframes(getRowOrThrow('people'))).toEqual([
       [{ transform: 'translateY(30px)' }, { transform: 'translateY(0)' }],
     ]);
-    expect(getAnimatedKeyframes(getRow('companies'))).toEqual([
+    expect(getAnimatedKeyframes(getRowOrThrow('companies'))).toEqual([
       [{ transform: 'translateY(-30px)' }, { transform: 'translateY(0)' }],
     ]);
   });
@@ -147,7 +148,7 @@ describe('animateNavigationMenuRowsChange', () => {
       durationInMs: 300,
     });
 
-    expect(getAnimatedKeyframes(getRow('companies'))).toEqual([]);
-    expect(getAnimatedKeyframes(getRow('people'))).toEqual([]);
+    expect(getAnimatedKeyframes(getRowOrThrow('companies'))).toEqual([]);
+    expect(getAnimatedKeyframes(getRowOrThrow('people'))).toEqual([]);
   });
 });

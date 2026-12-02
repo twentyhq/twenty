@@ -1,3 +1,4 @@
+import { css } from '@linaria/core';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { useRef } from 'react';
@@ -14,8 +15,8 @@ import { NAVIGATION_MENU_BUILT_IN_SECTIONS } from '@/navigation-menu-item/common
 import { canAddBuiltInSectionToContainer } from '@/navigation-menu-item/common/utils/canAddBuiltInSectionToContainer';
 import { isNavigationMenuAddSectionRequestedState } from '@/navigation-menu-item/common/states/isNavigationMenuAddSectionRequestedState';
 import { navigationMenuItemIdToRenameState } from '@/navigation-menu-item/common/states/navigationMenuItemIdToRenameState';
-import { useNavigationMenuBuiltInSectionAvailability } from '@/navigation-menu-item/display/hooks/useNavigationMenuBuiltInSectionAvailability';
 import { useIsNavigationMenuContainerEmpty } from '@/navigation-menu-item/display/hooks/useIsNavigationMenuContainerEmpty';
+import { useNavigationMenuBuiltInSectionAvailability } from '@/navigation-menu-item/display/hooks/useNavigationMenuBuiltInSectionAvailability';
 import { useNavigationMenuItemsData } from '@/navigation-menu-item/display/hooks/useNavigationMenuItemsData';
 import { NavigationMenuAddSectionHiddenItems } from '@/navigation-menu-item/edit/components/NavigationMenuAddSectionHiddenItems';
 import { NavigationMenuItemEntrance } from '@/navigation-menu-item/edit/components/NavigationMenuItemEntrance';
@@ -49,17 +50,23 @@ const StyledAddSectionIcon = styled.span`
   }
 `;
 
-const StyledAddSection = styled.div<{ isFirstRow: boolean }>`
-  margin-top: ${({ isFirstRow }) =>
-    isFirstRow
-      ? `calc(-1 * (${themeCssVariables.spacing[3]} + ${themeCssVariables.betweenSiblingsGap}))`
-      : '0'};
+const addSectionClassName = css`
   transition: margin-top
     calc(${themeCssVariables.animation.duration.normal} * 1s) ease-in-out;
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
   }
+`;
+
+const firstRowAddSectionClassName = css`
+  margin-top: calc(
+    -1 *
+      (
+        ${themeCssVariables.spacing[3]} +
+          ${themeCssVariables.betweenSiblingsGap}
+      )
+  );
 `;
 
 type NavigationMenuAddSectionButtonProps = {
@@ -141,88 +148,92 @@ export const NavigationMenuAddSectionButton = ({
   };
 
   return (
-    <StyledAddSection isFirstRow={isFirstRow}>
-      <NavigationDrawerSection>
-        <NavigationMenuItemEntrance>
-          <DropdownRoot dropdownId={dropdownId} type="menu">
-            {isNavigationMenuAddSectionRequested && (
-              <NavigationMenuItemDropdownOpenEffect
-                dropdownId={dropdownId}
-                onOpen={() => {
-                  setIsNavigationMenuAddSectionRequested(false);
-                  triggerRef.current?.scrollIntoView({ block: 'center' });
+    <NavigationDrawerSection
+      className={
+        isFirstRow
+          ? `${addSectionClassName} ${firstRowAddSectionClassName}`
+          : addSectionClassName
+      }
+    >
+      <NavigationMenuItemEntrance>
+        <DropdownRoot dropdownId={dropdownId} type="menu">
+          {isNavigationMenuAddSectionRequested && (
+            <NavigationMenuItemDropdownOpenEffect
+              dropdownId={dropdownId}
+              onOpen={() => {
+                setIsNavigationMenuAddSectionRequested(false);
+                triggerRef.current?.scrollIntoView({ block: 'center' });
+              }}
+            />
+          )}
+          <Dropdown.Trigger
+            nativeButton={false}
+            render={
+              <div ref={triggerRef}>
+                <NavigationDrawerSectionTitle
+                  label={t`Add section`}
+                  onClick={() =>
+                    openDropdown({
+                      dropdownComponentInstanceIdFromProps: dropdownId,
+                    })
+                  }
+                  rightIcon={
+                    <StyledAddSectionIcon>
+                      <IconPlus size="12px" stroke={theme.icon.stroke.lg} />
+                    </StyledAddSectionIcon>
+                  }
+                  alwaysShowRightIcon
+                />
+              </div>
+            }
+          />
+          <DropdownContent
+            side="right"
+            align="start"
+            width={GenericDropdownContentWidth.ExtraLarge}
+            aria-label={t`Add section`}
+          >
+            {isNonEmptyArray(builtInSectionsToOffer) && (
+              <>
+                <Dropdown.Section>
+                  {builtInSectionsToOffer.map((builtInSection) => (
+                    <NavigationMenuItemSelectableItem
+                      key={builtInSection.key}
+                      item={{
+                        id: builtInSection.key,
+                        label: t(builtInSection.label),
+                        icon: (
+                          <ColoredIcon
+                            Icon={builtInSection.Icon}
+                            color={builtInSection.color}
+                          />
+                        ),
+                        onClick: () =>
+                          handleBuiltInSectionClick(builtInSection),
+                      }}
+                    />
+                  ))}
+                </Dropdown.Section>
+                <Dropdown.Separator />
+              </>
+            )}
+            <Dropdown.Section>
+              <NavigationMenuItemSelectableItem
+                item={{
+                  id: NavigationMenuItemType.SECTION,
+                  label: t`Custom section`,
+                  Icon: IconLayoutList,
+                  onClick: handleCustomSectionClick,
                 }}
               />
-            )}
-            <Dropdown.Trigger
-              nativeButton={false}
-              render={
-                <div ref={triggerRef}>
-                  <NavigationDrawerSectionTitle
-                    label={t`Add section`}
-                    onClick={() =>
-                      openDropdown({
-                        dropdownComponentInstanceIdFromProps: dropdownId,
-                      })
-                    }
-                    rightIcon={
-                      <StyledAddSectionIcon>
-                        <IconPlus size="12px" stroke={theme.icon.stroke.lg} />
-                      </StyledAddSectionIcon>
-                    }
-                    alwaysShowRightIcon
-                  />
-                </div>
-              }
+            </Dropdown.Section>
+            <NavigationMenuAddSectionHiddenItems
+              containerId={containerId}
+              dropdownId={dropdownId}
             />
-            <DropdownContent
-              side="right"
-              align="start"
-              width={GenericDropdownContentWidth.ExtraLarge}
-              aria-label={t`Add section`}
-            >
-              {isNonEmptyArray(builtInSectionsToOffer) && (
-                <>
-                  <Dropdown.Section>
-                    {builtInSectionsToOffer.map((builtInSection) => (
-                      <NavigationMenuItemSelectableItem
-                        key={builtInSection.key}
-                        item={{
-                          id: builtInSection.key,
-                          label: t(builtInSection.label),
-                          icon: (
-                            <ColoredIcon
-                              Icon={builtInSection.Icon}
-                              color={builtInSection.color}
-                            />
-                          ),
-                          onClick: () =>
-                            handleBuiltInSectionClick(builtInSection),
-                        }}
-                      />
-                    ))}
-                  </Dropdown.Section>
-                  <Dropdown.Separator />
-                </>
-              )}
-              <Dropdown.Section>
-                <NavigationMenuItemSelectableItem
-                  item={{
-                    id: NavigationMenuItemType.SECTION,
-                    label: t`Custom section`,
-                    Icon: IconLayoutList,
-                    onClick: handleCustomSectionClick,
-                  }}
-                />
-              </Dropdown.Section>
-              <NavigationMenuAddSectionHiddenItems
-                containerId={containerId}
-                dropdownId={dropdownId}
-              />
-            </DropdownContent>
-          </DropdownRoot>
-        </NavigationMenuItemEntrance>
-      </NavigationDrawerSection>
-    </StyledAddSection>
+          </DropdownContent>
+        </DropdownRoot>
+      </NavigationMenuItemEntrance>
+    </NavigationDrawerSection>
   );
 };

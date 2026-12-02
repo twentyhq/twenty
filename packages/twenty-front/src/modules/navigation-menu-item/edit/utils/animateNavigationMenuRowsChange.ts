@@ -6,6 +6,11 @@ import { animateGapsLeftByExitedNavigationMenuRows } from '@/navigation-menu-ite
 import { animateReorderedNavigationMenuRows } from '@/navigation-menu-item/edit/utils/animateReorderedNavigationMenuRows';
 import { getNavigationMenuRowSnapshotByKey } from '@/navigation-menu-item/edit/utils/getNavigationMenuRowSnapshotByKey';
 
+const isRowElementIn = (
+  row: NavigationMenuRowSnapshot,
+  rowSnapshotByKey: Map<string, NavigationMenuRowSnapshot>,
+) => row.element === rowSnapshotByKey.get(row.key)?.element;
+
 const playNavigationMenuRowsChange = ({
   previousRowSnapshotByKey,
   previousListElements,
@@ -17,13 +22,14 @@ const playNavigationMenuRowsChange = ({
 }) => {
   const rowSnapshotByKey = getNavigationMenuRowSnapshotByKey();
   const rows = [...rowSnapshotByKey.values()];
-  const isKeptRow = (row: NavigationMenuRowSnapshot) =>
-    row.element === previousRowSnapshotByKey.get(row.key)?.element;
-  const enteredRows = rows.filter((row) => !isKeptRow(row));
-  const keptRows = rows.filter(isKeptRow);
+  const enteredRows = rows.filter(
+    (row) => !isRowElementIn(row, previousRowSnapshotByKey),
+  );
+  const keptRows = rows.filter((row) =>
+    isRowElementIn(row, previousRowSnapshotByKey),
+  );
   const exitedRows = [...previousRowSnapshotByKey.values()].filter(
-    (previousRow) =>
-      previousRow.element !== rowSnapshotByKey.get(previousRow.key)?.element,
+    (previousRow) => !isRowElementIn(previousRow, rowSnapshotByKey),
   );
 
   animateEnteredNavigationMenuRows({
