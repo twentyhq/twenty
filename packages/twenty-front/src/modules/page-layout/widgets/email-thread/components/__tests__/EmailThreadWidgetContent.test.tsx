@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { createStore, Provider as JotaiProvider } from 'jotai';
 import { ConnectedAccountProvider } from 'twenty-shared/types';
 
+import { emailComposerDraftFamilyState } from '@/activities/emails/states/emailComposerDraftFamilyState';
 import { type EmailThreadMessageWithSender } from '@/activities/emails/types/EmailThreadMessageWithSender';
 import { type WidgetCommandMenuItem } from '@/command-menu-item/types/WidgetCommandMenuItem';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
@@ -102,12 +103,26 @@ jest.mock('@/activities/components/CustomResolverFetchMoreLoader', () => ({
   CustomResolverFetchMoreLoader: () => null,
 }));
 
-const renderContent = () => {
+const renderContent = ({ withSavedDraft = false } = {}) => {
   const store = createStore();
 
   store.set(currentWorkspaceMemberState.atom, {
     id: MEMBER_ID,
   } as never);
+
+  if (withSavedDraft) {
+    store.set(
+      emailComposerDraftFamilyState.atomFamily(`${MEMBER_ID}:${THREAD_ID}`),
+      {
+        recipientsByFieldId: { to: [], cc: [], bcc: [] },
+        subject: 'Re: Hello',
+        body: '',
+        files: [],
+        pickedSender: null,
+        pendingAppSend: null,
+      },
+    );
+  }
 
   return render(
     <JotaiProvider store={store}>
@@ -144,4 +159,13 @@ describe('EmailThreadWidgetContent', () => {
       await waitFor(() => expect(getBody()).toHaveFocus());
     },
   );
+
+  it('does not focus the body when a saved draft opens the composer', async () => {
+    renderContent({ withSavedDraft: true });
+
+    await screen.findByRole('textbox', { name: 'Subject' });
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    expect(getBody()).not.toHaveFocus();
+  });
 });

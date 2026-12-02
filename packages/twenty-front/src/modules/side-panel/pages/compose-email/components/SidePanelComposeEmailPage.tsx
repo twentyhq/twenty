@@ -13,6 +13,7 @@ import { SidePanelFooter } from '@/ui/layout/side-panel/components/SidePanelFoot
 import { useHotkeysOnFocusedElement } from '@/ui/utilities/hotkey/hooks/useHotkeysOnFocusedElement';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { styled } from '@linaria/react';
+import { isNonEmptyString } from '@sniptt/guards';
 import { IconPaperclip, IconSend, IconTrash } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
 import { IconButton } from 'twenty-ui/components/input';
@@ -91,6 +92,7 @@ export const SidePanelComposeEmailPage = () => {
         <EmailComposerFields
           composerState={composerState}
           contextRecord={composeEmailContextRecord}
+          autoFocusBody={isNonEmptyString(composeEmailDefaultInReplyTo)}
         />
       </StyledContent>
       <SidePanelFooter

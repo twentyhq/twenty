@@ -1,5 +1,4 @@
 import { CombinedGraphQLErrors } from '@apollo/client/errors';
-import { isNonEmptyString } from '@sniptt/guards';
 import { type SetStateAction, useCallback, useMemo, useState } from 'react';
 import { MAX_EMAIL_RECIPIENTS } from 'twenty-shared/constants';
 import { type EmailAttachment } from 'twenty-shared/types';
@@ -272,6 +271,5 @@ export const useEmailComposerState = ({
     recipientCount,
     exceedsRecipientLimit,
     maxRecipients: MAX_EMAIL_RECIPIENTS,
-    isReply: isNonEmptyString(defaultInReplyTo),
   };
 };
