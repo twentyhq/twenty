@@ -72,11 +72,7 @@ export const Select = <TValue extends SelectValue>({
   renderAsTag = false,
 }: SelectProps<TValue>) => {
   const { t } = useLingui();
-  const accessibleName = isNonEmptyString(ariaLabel)
-    ? ariaLabel
-    : isNonEmptyString(label)
-      ? label
-      : undefined;
+  const accessibleName = [ariaLabel, label].find(isNonEmptyString);
   const dropdownContentRef = useRef<HTMLDivElement>(null);
 
   const [searchInputValue, setSearchInputValue] = useState('');
