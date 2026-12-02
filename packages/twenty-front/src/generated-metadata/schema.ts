@@ -6048,6 +6048,7 @@ export type PageLayout = {
   createdAt: Scalars['DateTime']['output'];
   defaultTabToFocusOnMobileAndSidePanelId?: Maybe<Scalars['UUID']['output']>;
   deletedAt?: Maybe<Scalars['DateTime']['output']>;
+  filters: Array<PageLayoutFilter>;
   id: Scalars['UUID']['output'];
   isFirstTabPinned: Scalars['Boolean']['output'];
   isSystemSideEffect: Scalars['Boolean']['output'];
@@ -6058,6 +6059,31 @@ export type PageLayout = {
   universalIdentifier: Scalars['UUID']['output'];
   updatedAt: Scalars['DateTime']['output'];
 };
+
+export type PageLayoutFilter = {
+  __typename?: 'PageLayoutFilter';
+  defaultValue?: Maybe<PageLayoutFilterDefaultValue>;
+  icon?: Maybe<Scalars['String']['output']>;
+  id: Scalars['UUID']['output'];
+  label: Scalars['String']['output'];
+  position: Scalars['Float']['output'];
+  type: PageLayoutFilterType;
+};
+
+export type PageLayoutFilterDefaultValue = {
+  __typename?: 'PageLayoutFilterDefaultValue';
+  operand: ViewFilterOperand;
+  value: Scalars['String']['output'];
+};
+
+export type PageLayoutFilterDefaultValueInput = {
+  operand: ViewFilterOperand;
+  value: Scalars['String']['input'];
+};
+
+export enum PageLayoutFilterType {
+  DATE = 'DATE'
+}
 
 export type PageLayoutTab = {
   __typename?: 'PageLayoutTab';
@@ -8285,6 +8311,15 @@ export type UpdateOneObjectInput = {
   update: UpdateObjectPayload;
 };
 
+export type UpdatePageLayoutFilterInput = {
+  defaultValue?: InputMaybe<PageLayoutFilterDefaultValueInput>;
+  icon?: InputMaybe<Scalars['String']['input']>;
+  id: Scalars['UUID']['input'];
+  label: Scalars['String']['input'];
+  position: Scalars['Float']['input'];
+  type: PageLayoutFilterType;
+};
+
 export type UpdatePageLayoutInput = {
   name?: InputMaybe<Scalars['String']['input']>;
   objectMetadataId?: InputMaybe<Scalars['UUID']['input']>;
@@ -8334,6 +8369,7 @@ export type UpdatePageLayoutWidgetWithIdInput = {
 };
 
 export type UpdatePageLayoutWithTabsInput = {
+  filters?: InputMaybe<Array<UpdatePageLayoutFilterInput>>;
   isFirstTabPinned?: InputMaybe<Scalars['Boolean']['input']>;
   name: Scalars['String']['input'];
   objectMetadataId?: InputMaybe<Scalars['UUID']['input']>;

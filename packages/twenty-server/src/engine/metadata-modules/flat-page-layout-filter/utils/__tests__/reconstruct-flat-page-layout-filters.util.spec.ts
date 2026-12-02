@@ -47,6 +47,22 @@ const buildFlatPageLayoutFilterMaps = (
 });
 
 describe('reconstructFlatPageLayoutFilters', () => {
+  it('uses indexed filter IDs and ignores missing or unrelated entries', () => {
+    const flatPageLayoutFilterMaps = buildFlatPageLayoutFilterMaps([
+      buildFlatPageLayoutFilter({ id: 'kept' }),
+      buildFlatPageLayoutFilter({ id: 'not-indexed' }),
+      buildFlatPageLayoutFilter({ id: 'other', pageLayoutId: 'other-layout' }),
+    ]);
+
+    expect(
+      reconstructFlatPageLayoutFilters({
+        pageLayoutId: PAGE_LAYOUT_ID,
+        filterIds: ['other', 'kept', 'missing'],
+        flatPageLayoutFilterMaps,
+      }).map((filter) => filter.id),
+    ).toEqual(['kept']);
+  });
+
   it('should return the filters of the page layout ordered by position then id', () => {
     const flatPageLayoutFilterMaps = buildFlatPageLayoutFilterMaps([
       buildFlatPageLayoutFilter({ id: 'c', position: 2 }),
