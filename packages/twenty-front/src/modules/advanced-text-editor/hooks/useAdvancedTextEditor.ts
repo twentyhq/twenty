@@ -41,7 +41,7 @@ export const useAdvancedTextEditor = (
     onFileUploadError,
     content,
     editorProps,
-    autofocus,
+    autofocus = false,
   }: UseAdvancedTextEditorProps,
   dependencies?: DependencyList,
 ) => {
