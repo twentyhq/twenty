@@ -259,6 +259,109 @@ describe('evaluateConditionalEvaluationNode', () => {
       ).toBe(false);
     });
 
+    it('should read an empty value through an empty relation', () => {
+      const ownerIsMe = (
+        operator: 'EQUAL' | 'NOT_EQUAL',
+      ): ConditionalEvaluationNode => ({
+        type: 'COMPARISON',
+        operator,
+        left: {
+          type: 'FIELD',
+          record: 'currentRecord',
+          relationFieldUniversalIdentifier:
+            'account-owner-universal-identifier',
+          fieldUniversalIdentifier: 'workspace-member-id-universal-identifier',
+        },
+        right: { type: 'VARIABLE', path: 'currentWorkspaceMember.id' },
+      });
+      const context = {
+        currentRecord: { ...RECORD, accountOwner: null },
+        currentWorkspaceMember: { id: 'workspace-member-1' },
+      };
+
+      expect(
+        evaluateConditionalEvaluationNode({
+          node: ownerIsMe('NOT_EQUAL'),
+          context,
+          fields: FIELDS,
+        }),
+      ).toBe(true);
+      expect(
+        evaluateConditionalEvaluationNode({
+          node: ownerIsMe('EQUAL'),
+          context,
+          fields: FIELDS,
+        }),
+      ).toBe(false);
+      expect(
+        evaluateConditionalEvaluationNode({
+          node: ownerIsMe('NOT_EQUAL'),
+          context,
+          fields: [],
+        }),
+      ).toBe(false);
+    });
+
+    it.each([
+      { relation: 'empty', accountOwner: null },
+      { relation: 'filled', accountOwner: { id: 'workspace-member-2' } },
+    ])(
+      'should hide the item when the field read through a $relation relation no longer exists',
+      ({ accountOwner }) => {
+        expect(
+          evaluateConditionalEvaluationNode({
+            node: {
+              type: 'COMPARISON',
+              operator: 'NOT_EQUAL',
+              left: {
+                type: 'FIELD',
+                record: 'currentRecord',
+                relationFieldUniversalIdentifier:
+                  'account-owner-universal-identifier',
+                fieldUniversalIdentifier: 'deleted-field-universal-identifier',
+              },
+              right: { type: 'VARIABLE', path: 'currentWorkspaceMember.id' },
+            },
+            context: {
+              currentRecord: { ...RECORD, accountOwner },
+              currentWorkspaceMember: { id: 'workspace-member-1' },
+            },
+            fields: FIELDS,
+          }),
+        ).toBe(false);
+      },
+    );
+
+    it.each([
+      { operator: 'LESS_THAN', value: 1 },
+      { operator: 'LESS_THAN_OR_EQUAL', value: 0 },
+      { operator: 'GREATER_THAN', value: -1 },
+      { operator: 'GREATER_THAN_OR_EQUAL', value: 0 },
+    ] as const)(
+      'should not match $operator $value on an empty value',
+      ({ operator, value }) => {
+        expect(
+          evaluateConditionalEvaluationNode({
+            node: {
+              type: 'COMPARISON',
+              operator,
+              left: {
+                type: 'FIELD',
+                record: 'currentRecord',
+                fieldUniversalIdentifier: 'amount-universal-identifier',
+                subFieldName: 'amountMicros',
+              },
+              right: { type: 'LITERAL', value },
+            },
+            context: {
+              currentRecord: { ...RECORD, amount: { amountMicros: null } },
+            },
+            fields: FIELDS,
+          }),
+        ).toBe(false);
+      },
+    );
+
     it('should hide the item when there is no record', () => {
       expect(
         evaluateConditionalEvaluationNode({

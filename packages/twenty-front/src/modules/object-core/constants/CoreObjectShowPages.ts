@@ -1,10 +1,7 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
-import {
-  INBOX_OBJECT_NAMES_BY_LEGACY_NAME,
-  LEGACY_INBOX_OBJECT_NAMES_BY_LEGACY_NAME,
-} from 'twenty-shared/ai';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
 
+import { LEGACY_AGENT_CHAT_THREAD_OBJECT_NAME_SINGULAR } from '@/object-core/constants/LegacyAgentChatThreadObjectNameSingular';
 import { type CoreObjectShowPageProps } from '@/object-core/types/CoreObjectShowPageProps';
 
 type CoreObjectShowPageComponent = LazyExoticComponent<
@@ -25,9 +22,8 @@ export const CORE_OBJECT_SHOW_PAGES: ReadonlyMap<
       ),
     ),
   ],
-  // TODO(@bosiraphael): remove the legacy entry with IS_INBOX_OBJECT_NAMING_ENABLED
   [
-    LEGACY_INBOX_OBJECT_NAMES_BY_LEGACY_NAME.agentChatThread,
+    StandardObjectNameSingular.AgentChatThread,
     lazy(() =>
       import('@/inbox/components/AiChatThreadRecordView').then((module) => ({
         default: module.AiChatThreadRecordView,
@@ -35,7 +31,7 @@ export const CORE_OBJECT_SHOW_PAGES: ReadonlyMap<
     ),
   ],
   [
-    INBOX_OBJECT_NAMES_BY_LEGACY_NAME.agentChatThread,
+    LEGACY_AGENT_CHAT_THREAD_OBJECT_NAME_SINGULAR,
     lazy(() =>
       import('@/inbox/components/AiChatThreadRecordView').then((module) => ({
         default: module.AiChatThreadRecordView,

@@ -85,6 +85,8 @@ Puoi osservare i log con:
 twenty app logs
 ```
 
+Twenty sostituisce il valore di ogni variabile segreta, così come scritto o con escape JSON, e qualsiasi elemento con la forma di un JSON Web Token (che include i token di accesso che inserisce, compresi quelli di esecuzioni precedenti), con `[REDACTED]` nei log e negli errori di una funzione. Un valore di variabile più breve di 8 caratteri viene lasciato così come scritto. Altre codifiche, come base64, non vengono rilevate, quindi non registrare un segreto in un'altra forma. I dati restituiti da una funzione non vengono modificati.
+
 </Note>
 
 <Note>

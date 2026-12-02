@@ -85,6 +85,8 @@ Puteți urmări jurnalele cu:
 twenty app logs
 ```
 
+Twenty înlocuiește valoarea fiecărei variabile secrete, așa cum este scrisă sau cu caractere escape JSON, precum și orice are forma unui JSON Web Token (ceea ce include tokenurile de acces pe care le injectează, inclusiv cele din rulări anterioare), cu `[REDACTED]` în jurnalele și erorile unei funcții. O valoare de variabilă mai scurtă de 8 caractere este lăsată așa cum este scrisă. Alte codificări, cum ar fi base64, nu sunt detectate, așa că nu înregistrați un secret într-o altă formă. Datele returnate de o funcție nu sunt modificate.
+
 </Note>
 
 <Note>
