@@ -33,6 +33,7 @@ import { PUBLIC_ASSET_CACHE_CONTROL } from 'src/engine/core-modules/file/interfa
 import { FileService } from 'src/engine/core-modules/file/services/file.service';
 import { SupportedFileFolder } from 'src/engine/core-modules/file/types/supported-file-folder.type';
 import { setFileResponseHeaders } from 'src/engine/core-modules/file/utils/set-file-response-headers.util';
+import { RecordExportRestApiExceptionFilter } from 'src/engine/core-modules/record-export/record-export-rest-api-exception-filter';
 import { RecordExportWorkspaceService } from 'src/engine/core-modules/record-export/services/record-export.workspace-service';
 import { CustomPermissionGuard } from 'src/engine/guards/custom-permission.guard';
 import { JwtAuthGuard } from 'src/engine/guards/jwt-auth.guard';
@@ -211,7 +212,10 @@ export class FileController {
     }),
     CustomPermissionGuard,
   )
-  @UseFilters(PermissionsRestApiExceptionFilter)
+  @UseFilters(
+    PermissionsRestApiExceptionFilter,
+    RecordExportRestApiExceptionFilter,
+  )
   async downloadRecordExport(
     @Param('id') id: string,
     @Query('token') token: string,

@@ -2,7 +2,6 @@ import { type DynamicToolUIPart, type ToolUIPart } from 'ai';
 import { z } from 'zod';
 
 const toolRecordOutputSchema = z.object({
-  message: z.string().optional(),
   recordReferences: z.array(
     z.object({
       objectNameSingular: z.string(),
@@ -13,7 +12,6 @@ const toolRecordOutputSchema = z.object({
 });
 
 const EMPTY_TOOL_RECORD_OUTPUT = {
-  message: undefined,
   recordReferences: [],
 } satisfies z.infer<typeof toolRecordOutputSchema>;
 

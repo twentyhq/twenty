@@ -2,9 +2,9 @@ import { z } from 'zod';
 
 export const GET_WORKSPACE_SCHEMA_TOOL_NAME = 'get_workspace_schema';
 
-export const getWorkspaceSchemaInputSchema = z.object({});
+const getWorkspaceSchemaInputSchema = z.object({});
 
-export type GetWorkspaceSchemaResult = {
+type GetWorkspaceSchemaResult = {
   schema: string;
 };
 

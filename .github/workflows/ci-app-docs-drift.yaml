@@ -7,6 +7,7 @@ name: CI App Docs Drift
 
 on:
   pull_request:
+    branches: [main]
 
 permissions:
   contents: read
