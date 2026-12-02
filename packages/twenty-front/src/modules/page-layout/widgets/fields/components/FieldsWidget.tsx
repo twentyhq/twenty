@@ -132,7 +132,6 @@ export const FieldsWidget = ({ widget }: FieldsWidgetProps) => {
               <FieldsWidgetGroupContainer
                 key={`${group.id}-${group.isCollapsedByDefault}`}
                 title={group.name}
-                fieldCount={group.fields.length}
                 defaultExpanded={!group.isCollapsedByDefault}
                 isSection
               >
@@ -158,7 +157,6 @@ export const FieldsWidget = ({ widget }: FieldsWidgetProps) => {
           {shouldShowHiddenFields && (
             <FieldsWidgetGroupContainer
               title={t`More`}
-              fieldCount={hiddenFieldsWithOffsetGlobalIndex.length}
               defaultExpanded={false}
               isSection={shouldDisplayGroupHeaders}
             >

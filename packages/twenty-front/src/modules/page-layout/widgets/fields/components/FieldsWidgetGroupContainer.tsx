@@ -1,6 +1,5 @@
 import { styled } from '@linaria/react';
 import { useState } from 'react';
-import { isDefined } from 'twenty-shared/utils';
 import { Section } from 'twenty-ui/components/layout';
 import { IconChevronRight } from 'twenty-ui/icon';
 import { Collapsible } from 'twenty-ui/primitives/layout';
@@ -18,28 +17,14 @@ const StyledGroup = styled.div<{ isSection: boolean }>`
     padding-top: ${({ isSection }) =>
       isSection ? 'var(--widget-card-title-padding-top)' : '0'};
   }
-
-  @media (hover: hover) {
-    --fields-widget-group-chevron-opacity: 0;
-
-    &:hover {
-      --fields-widget-group-chevron-opacity: 1;
-    }
-  }
 `;
 
 const StyledHeader = styled.header`
   align-items: center;
   cursor: pointer;
   display: flex;
-  height: 24px;
-`;
-
-const StyledTitle = styled.div`
-  align-items: center;
-  display: flex;
   gap: ${themeCssVariables.spacing[1]};
-  min-width: 0;
+  height: 24px;
 `;
 
 const StyledTitleLabel = styled.div<{ isSection: boolean }>`
@@ -50,25 +35,18 @@ const StyledTitleLabel = styled.div<{ isSection: boolean }>`
   font-weight: ${themeCssVariables.font.weight.medium};
 `;
 
-const StyledFieldCount = styled.div`
-  color: ${themeCssVariables.font.color.light};
-`;
-
 const StyledChevronWrapper = styled.div<{ isExpanded: boolean }>`
   color: ${themeCssVariables.font.color.tertiary};
   display: flex;
-  opacity: var(--fields-widget-group-chevron-opacity, 1);
   transform: ${({ isExpanded }) =>
     isExpanded ? 'rotate(90deg)' : 'rotate(0deg)'};
-  transition:
-    opacity calc(${themeCssVariables.animation.duration.fast} * 1s) ease,
-    transform calc(${themeCssVariables.animation.duration.normal} * 1s) ease;
+  transition: transform
+    calc(${themeCssVariables.animation.duration.normal} * 1s) ease;
 `;
 
 type FieldsWidgetGroupContainerProps = {
   children: React.ReactNode;
   title: string;
-  fieldCount?: number;
   defaultExpanded?: boolean;
   isSection?: boolean;
 };
@@ -76,7 +54,6 @@ type FieldsWidgetGroupContainerProps = {
 export const FieldsWidgetGroupContainer = ({
   children,
   title,
-  fieldCount,
   defaultExpanded = true,
   isSection = false,
 }: FieldsWidgetGroupContainerProps) => {
@@ -86,21 +63,14 @@ export const FieldsWidgetGroupContainer = ({
   const handleToggleGroup = () =>
     setIsExpanded((previousIsExpanded) => !previousIsExpanded);
 
-  const shouldShowFieldCount = isDefined(fieldCount) && !isExpanded;
-
   return (
     <StyledGroup isSection={isSection}>
       <Section.Root>
         <StyledHeader onClick={handleToggleGroup}>
-          <StyledTitle>
-            <StyledTitleLabel isSection={isSection}>{title}</StyledTitleLabel>
-            {shouldShowFieldCount && (
-              <StyledFieldCount>{fieldCount}</StyledFieldCount>
-            )}
-            <StyledChevronWrapper isExpanded={isExpanded}>
-              <IconChevronRight size="12px" stroke={theme.icon.stroke.lg} />
-            </StyledChevronWrapper>
-          </StyledTitle>
+          <StyledTitleLabel isSection={isSection}>{title}</StyledTitleLabel>
+          <StyledChevronWrapper isExpanded={isExpanded}>
+            <IconChevronRight size="12px" stroke={theme.icon.stroke.lg} />
+          </StyledChevronWrapper>
         </StyledHeader>
         <Collapsible.Root open={isExpanded}>
           <Collapsible.Panel>{children}</Collapsible.Panel>
