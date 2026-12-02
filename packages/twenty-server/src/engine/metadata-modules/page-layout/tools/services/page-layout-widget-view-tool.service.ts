@@ -145,7 +145,15 @@ export class PageLayoutWidgetViewToolService {
     flatEntityMaps,
   }: {
     viewId: string;
-    flatEntityMaps: PageLayoutWidgetViewToolMaps;
+    flatEntityMaps: Pick<
+      PageLayoutWidgetViewToolMaps,
+      | 'flatViewMaps'
+      | 'flatObjectMetadataMaps'
+      | 'flatViewFieldMaps'
+      | 'flatViewFilterMaps'
+      | 'flatViewFilterGroupMaps'
+      | 'flatViewSortMaps'
+    >;
   }): WidgetViewState {
     const storedFlatView = findFlatEntityByIdInFlatEntityMaps({
       flatEntityId: viewId,

@@ -433,7 +433,11 @@ describe('MCP page layout tools (integration)', () => {
     });
 
     await expectWidgetViewUpdateToFail({
-      toolArguments: { widgetId: plainKanbanWidgetId, layout: 'LIST' },
+      toolArguments: {
+        widgetId: plainKanbanWidgetId,
+        layout: 'TABLE',
+        mainGroupByFieldName: null,
+      },
       errorSubstring: 'regular KANBAN view',
     });
 
@@ -445,6 +449,7 @@ describe('MCP page layout tools (integration)', () => {
     expect(data.getView).toMatchObject({
       id: plainKanbanViewId,
       type: ViewType.KANBAN,
+      mainGroupByFieldMetadataId: stageFieldMetadataId,
     });
   });
 
