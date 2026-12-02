@@ -22,6 +22,11 @@ const StyledHeaderTrigger = styled.div`
     outline: 2px solid ${themeCssVariables.color.blue};
     outline-offset: 2px;
   }
+
+  &[aria-disabled='true'],
+  &[data-disabled] {
+    cursor: default;
+  }
 `;
 
 const StyledChevronSlot = styled(motion.span)`
@@ -52,6 +57,7 @@ export const ThinkingStepsHeaderTrigger = ({
   return (
     <Collapsible.Trigger
       nativeButton={false}
+      disabled={!hasChevron}
       render={
         <StyledHeaderTrigger
           data-hover-card-ignore
