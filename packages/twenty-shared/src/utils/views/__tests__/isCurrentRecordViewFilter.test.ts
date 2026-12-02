@@ -1,4 +1,4 @@
-import { isCurrentRecordViewFilter } from '@/page-layout/widgets/record-table/utils/isCurrentRecordViewFilter';
+import { isCurrentRecordViewFilter } from '@/utils/views/isCurrentRecordViewFilter';
 
 describe('isCurrentRecordViewFilter', () => {
   it('matches a filter on the current record', () => {

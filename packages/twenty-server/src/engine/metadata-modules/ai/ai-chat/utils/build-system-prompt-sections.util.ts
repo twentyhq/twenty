@@ -12,6 +12,7 @@ import { buildSkillCatalogSection } from 'src/engine/metadata-modules/ai/ai-chat
 import { buildUploadedFilesSection } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-uploaded-files-section.util';
 import { buildUserContextSection } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-user-context-section.util';
 import { buildWorkspaceInstructionsSection } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-workspace-instructions-section.util';
+import { buildWorkspaceSchemaSection } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-workspace-schema-section.util';
 import { getWorkspaceSetupSystemPrompt } from 'src/engine/metadata-modules/ai/ai-chat/utils/get-workspace-setup-system-prompt.util';
 
 import { type SystemPromptSection } from 'src/engine/metadata-modules/ai/ai-chat/types/system-prompt-section.type';
@@ -31,6 +32,7 @@ export const buildSystemPromptSections = ({
   preloadedTools,
   uploadedFilesContext,
   workspaceInstructions,
+  workspaceSchema = [],
   userContext,
   userWorkspaceId,
   workspaceId,
@@ -40,6 +42,7 @@ export const buildSystemPromptSections = ({
   const workspaceInstructionsSection = isWorkspaceSetupThread
     ? ''
     : buildWorkspaceInstructionsSection(workspaceInstructions ?? '');
+  const workspaceSchemaSection = buildWorkspaceSchemaSection(workspaceSchema);
   const skillCatalogSection = buildSkillCatalogSection(skillCatalog);
   const referencedSkillsSection =
     buildReferencedSkillsSection(referencedSkills);
@@ -73,6 +76,10 @@ export const buildSystemPromptSections = ({
     isNonEmptyString(workspaceInstructionsSection) && {
       title: 'Workspace Instructions',
       content: workspaceInstructionsSection,
+    },
+    isNonEmptyString(workspaceSchemaSection) && {
+      title: 'Workspace Schema',
+      content: workspaceSchemaSection,
     },
     {
       title: 'Tool Catalog',
