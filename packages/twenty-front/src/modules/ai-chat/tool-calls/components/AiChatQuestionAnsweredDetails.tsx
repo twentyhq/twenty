@@ -65,7 +65,7 @@ const StyledOptionLabel = styled.span<{ isSelected: boolean }>`
 const StyledDivider = styled.div`
   background: ${themeCssVariables.border.color.light};
   height: 1px;
-  width: 100%;
+  margin: 0 calc(-1 * ${themeCssVariables.spacing[2]});
 `;
 
 type AiChatQuestionAnsweredDetailsProps = {

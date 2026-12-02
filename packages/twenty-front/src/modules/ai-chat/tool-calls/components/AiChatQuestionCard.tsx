@@ -1,3 +1,4 @@
+import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { type KeyboardEvent, useState } from 'react';
 import {
@@ -11,7 +12,7 @@ import { ApprovalCard } from 'twenty-ui/components/feedback';
 import { CountPager } from 'twenty-ui/components/navigation';
 import { IconHelpCircle } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
-import { useTheme } from 'twenty-ui/theme';
+import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 import { useIsTouchDevice } from 'twenty-ui/utilities';
 
 import { TextWithChatReferences } from '@/ai-chat/message-content/components/TextWithChatReferences';
@@ -20,6 +21,10 @@ import { AiChatQuestionOtherOption } from '@/ai-chat/tool-calls/components/AiCha
 import { useAnswerAiChatToolCall } from '@/ai-chat/tool-calls/hooks/useAnswerAiChatToolCall';
 import { type AiChatPendingQuestion } from '@/ai-chat/tool-calls/types/AiChatPendingQuestion';
 import { DropdownMenuItemsContainer } from '@/ui/layout/dropdown/components/DropdownMenuItemsContainer';
+
+const StyledQuestionText = styled.div`
+  line-height: ${themeCssVariables.spacing[6]};
+`;
 
 const areAllQuestionsAnswered = (
   questions: AskQuestionItem[],
@@ -230,7 +235,11 @@ export const AiChatQuestionCard = ({
 
   return (
     <ApprovalCard
-      title={<TextWithChatReferences text={currentQuestion.question} />}
+      title={
+        <StyledQuestionText>
+          <TextWithChatReferences text={currentQuestion.question} />
+        </StyledQuestionText>
+      }
       icon={<IconHelpCircle size={theme.icon.size.md} />}
       hint={
         hasMultipleQuestions && (
