@@ -15,20 +15,23 @@ const PROPOSAL: ProposedToolCall = {
   template: 'generic',
 };
 
-const proposeTimes = (
-  tool: ReturnType<typeof createProposeToolCallTool>,
-  count: number,
-) => Promise.all(Array.from({ length: count }, () => tool.execute(INPUT)));
+const proposeTimes = ({
+  tool,
+  count,
+}: {
+  tool: ReturnType<typeof createProposeToolCallTool>;
+  count: number;
+}) => Promise.all(Array.from({ length: count }, () => tool.execute(INPUT)));
 
 describe('createProposeToolCallTool', () => {
   it('does not propose a call past the cap of one step', async () => {
     const resolveProposal = jest.fn().mockResolvedValue({ proposal: PROPOSAL });
     const tool = createProposeToolCallTool({ resolveProposal });
 
-    const outputs = await proposeTimes(
+    const outputs = await proposeTimes({
       tool,
-      MAX_PROPOSED_TOOL_CALLS_PER_STEP + 1,
-    );
+      count: MAX_PROPOSED_TOOL_CALLS_PER_STEP + 1,
+    });
 
     expect(resolveProposal).toHaveBeenCalledTimes(
       MAX_PROPOSED_TOOL_CALLS_PER_STEP,
@@ -46,12 +49,17 @@ describe('createProposeToolCallTool', () => {
     const resolveProposal = jest
       .fn()
       .mockResolvedValueOnce({ error: 'Unknown tool' })
+      .mockRejectedValueOnce(new Error('Catalog unavailable'))
       .mockResolvedValue({ proposal: PROPOSAL });
     const tool = createProposeToolCallTool({ resolveProposal });
 
     await tool.execute(INPUT);
+    await expect(tool.execute(INPUT)).rejects.toThrow('Catalog unavailable');
 
-    const outputs = await proposeTimes(tool, MAX_PROPOSED_TOOL_CALLS_PER_STEP);
+    const outputs = await proposeTimes({
+      tool,
+      count: MAX_PROPOSED_TOOL_CALLS_PER_STEP,
+    });
 
     expect(outputs.every((output) => output.success)).toBe(true);
   });

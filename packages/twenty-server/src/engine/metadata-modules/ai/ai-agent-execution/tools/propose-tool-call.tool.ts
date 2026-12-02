@@ -46,7 +46,11 @@ export const createProposeToolCallTool = ({
 
       proposedToolCallCount += 1;
 
-      const resolution = await resolveProposal(input);
+      const resolution = await resolveProposal(input).catch((error) => {
+        proposedToolCallCount -= 1;
+
+        throw error;
+      });
 
       if ('error' in resolution) {
         proposedToolCallCount -= 1;
