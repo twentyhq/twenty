@@ -3,7 +3,6 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type ToolRegistryService } from 'src/engine/core-modules/tool-provider/services/tool-registry.service';
 import { GENERIC_RECORD_TOOL_NAMES } from 'src/engine/core-modules/tool-provider/constants/generic-record-tool-names.constant';
-import { type RecordToolStyle } from 'src/engine/core-modules/tool-provider/types/record-tool-style.type';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
 import { executeToolFromToolSet } from 'src/engine/core-modules/tool-provider/utils/execute-tool-from-tool-set.util';
 import { AgentToolsetService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-toolset.service';
@@ -51,9 +50,7 @@ const TOOL_CATALOG: ToolIndexEntry[] = [
   buildCrudEntry({ operation: 'create_many' }),
 ];
 
-const buildAssistantToolset = async (
-  recordToolStyle: RecordToolStyle = 'generic',
-) => {
+const buildToolset = async (registryAccessType: 'assistant' | 'catalog') => {
   const toolRegistry = {
     buildToolIndex: jest.fn().mockResolvedValue(TOOL_CATALOG),
     getToolsByName: jest.fn().mockResolvedValue({}),
@@ -78,13 +75,20 @@ const buildAssistantToolset = async (
   );
 
   const { tools } = await service.build({
-    registryAccess: {
-      type: 'assistant',
-      toolContext: { workspaceId: 'workspace-id' },
-      excludedToolNames: new Set(),
-      preloadedToolNames: [],
-      recordToolStyle,
-    },
+    registryAccess:
+      registryAccessType === 'assistant'
+        ? {
+            type: 'assistant',
+            toolContext: { workspaceId: 'workspace-id' },
+            excludedToolNames: new Set(),
+            preloadedToolNames: [],
+          }
+        : {
+            type: 'catalog',
+            toolContext: { workspaceId: 'workspace-id' },
+            categories: [ToolCategory.DATABASE_CRUD],
+            excludedToolNames: [],
+          },
     registeredModel: {} as RegisteredAiModel,
     aiDataPolicy: {
       requiredDataResidencyRegion: null,
@@ -100,7 +104,7 @@ const buildAssistantToolset = async (
 
 describe('AgentToolsetService assistant toolset', () => {
   it('should offer the generic record tools directly', async () => {
-    const { tools } = await buildAssistantToolset();
+    const { tools } = await buildToolset('assistant');
 
     expect(Object.keys(tools)).toEqual(
       expect.arrayContaining([...GENERIC_RECORD_TOOL_NAMES, 'learn_tools']),
@@ -109,7 +113,7 @@ describe('AgentToolsetService assistant toolset', () => {
   });
 
   it('should not learn per-object record tools, which the record tools replace', async () => {
-    const { tools } = await buildAssistantToolset();
+    const { tools } = await buildToolset('assistant');
 
     const output = await executeToolFromToolSet(
       tools,
@@ -121,8 +125,8 @@ describe('AgentToolsetService assistant toolset', () => {
     expect(output).toMatchObject({ notFound: ['update_one_company'] });
   });
 
-  it('should offer per-object record tools through learn_tools in the per-object style', async () => {
-    const { tools } = await buildAssistantToolset('perObject');
+  it('should offer per-object record tools through learn_tools to catalog agents', async () => {
+    const { tools } = await buildToolset('catalog');
 
     expect(Object.keys(tools)).not.toContain('find_records');
 
@@ -139,7 +143,7 @@ describe('AgentToolsetService assistant toolset', () => {
   });
 
   it('should propose a generic record write as the per-object operation it runs', async () => {
-    const { tools } = await buildAssistantToolset();
+    const { tools } = await buildToolset('assistant');
 
     const output = await executeToolFromToolSet(
       tools,
@@ -173,7 +177,7 @@ describe('AgentToolsetService assistant toolset', () => {
   });
 
   it('should propose a one-record create on the create card', async () => {
-    const { tools } = await buildAssistantToolset();
+    const { tools } = await buildToolset('assistant');
 
     const output = await executeToolFromToolSet(
       tools,
@@ -200,7 +204,7 @@ describe('AgentToolsetService assistant toolset', () => {
   });
 
   it('should refuse a generic record proposal on an object out of reach', async () => {
-    const { tools } = await buildAssistantToolset();
+    const { tools } = await buildToolset('assistant');
 
     const output = await executeToolFromToolSet(
       tools,

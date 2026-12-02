@@ -534,7 +534,6 @@ export class AgentRunTurnService {
           toolContext,
           categories: OPEN_ENDED_AGENT_REGISTRY_TOOL_CATEGORIES,
           excludedToolNames,
-          recordToolStyle: 'perObject',
         }
       : {
           type: 'granted',

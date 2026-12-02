@@ -12,7 +12,6 @@ import {
 import { isDefined } from 'twenty-shared/utils';
 
 import { ToolRegistryService } from 'src/engine/core-modules/tool-provider/services/tool-registry.service';
-import { type RecordToolStyle } from 'src/engine/core-modules/tool-provider/types/record-tool-style.type';
 import { buildRecordToolSurface } from 'src/engine/core-modules/tool-provider/utils/build-record-tool-surface.util';
 import {
   createExecuteToolTool,
@@ -39,21 +38,21 @@ import { type NativeModelToolOptions } from 'src/engine/metadata-modules/ai/ai-m
 import { SkillService } from 'src/engine/metadata-modules/skill/skill.service';
 
 export type AgentRegistryAccess =
-  // the workspace assistant: every tool its member may use, checked against the registry on each call
+  // the workspace assistant: every tool its member may use, checked against the registry on each call.
+  // Records go through the generic record tools, which replace the per-object ones
   | {
       type: 'assistant';
       toolContext: ToolContext;
       excludedToolNames: ReadonlySet<string>;
       preloadedToolNames: string[];
-      recordToolStyle: RecordToolStyle;
     }
-  // calls stay within the catalog shown when the turn started, so a tool added since is out of reach
+  // calls stay within the catalog shown when the turn started, so a tool added since is out of reach.
+  // Per-object record tools are learned like any other tool
   | {
       type: 'catalog';
       toolContext: ToolContext;
       categories: readonly ToolCategory[];
       excludedToolNames: readonly string[];
-      recordToolStyle: RecordToolStyle;
     }
   | {
       type: 'granted';
@@ -229,7 +228,7 @@ export class AgentToolsetService {
           spillLargeOutput: true,
         };
         const { recordTools, replacedToolNames } = buildRecordToolSurface({
-          style: registryAccess.recordToolStyle,
+          style: 'generic',
           toolCatalog,
           toolRegistry: this.toolRegistry,
           context: toolContext,
@@ -286,24 +285,17 @@ export class AgentToolsetService {
         );
         const isToolAllowed = (toolName: string) =>
           catalogToolNames.has(toolName);
-        const { recordTools, replacedToolNames } = buildRecordToolSurface({
-          style: registryAccess.recordToolStyle,
-          toolCatalog,
-          toolRegistry: this.toolRegistry,
-          context: toolContext,
-        });
 
         return {
-          directTools: recordTools,
+          directTools: {},
           metaTools: this.buildMetaTools({
             toolContext,
-            isToolAllowed: (toolName) =>
-              isToolAllowed(toolName) && !replacedToolNames.has(toolName),
+            isToolAllowed,
             shouldAddChatReferences: false,
           }),
           toolCatalog,
           isToolAllowed,
-          replacedRecordToolNames: replacedToolNames,
+          replacedRecordToolNames: NO_TOOL_NAMES,
         };
       }
       case 'granted': {
