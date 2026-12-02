@@ -1,6 +1,7 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
+import { getToolName } from 'ai';
 import { useState } from 'react';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { Section } from 'twenty-ui/components/layout';
@@ -13,7 +14,7 @@ import { type JsonValue } from 'type-fest';
 import { aiChatThreadToolPartFamilySelector } from '@/ai-chat/tool-calls/states/selectors/aiChatThreadToolPartFamilySelector';
 import { getToolPartError } from '@/ai-chat/thinking-steps/utils/getToolPartError';
 import { getToolRecordOutput } from '@/ai-chat/thinking-steps/utils/getToolRecordOutput';
-import { unwrapToolPartInput } from '@/ai/utils/tool-display/unwrapToolPartInput';
+import { unwrapToolInput } from '@/ai/utils/tool-display/unwrapToolInput';
 import { SidePanelList } from '@/side-panel/components/SidePanelList';
 import { SidePanelAiChatToolCallRecords } from '@/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallRecords';
 import { DetailFieldRow } from '@/ui/layout/details/components/DetailFieldRow';
@@ -59,7 +60,10 @@ export const SidePanelAiChatToolCallPageContent = ({
     return null;
   }
 
-  const { toolName, toolInput } = unwrapToolPartInput(aiChatToolCallPart);
+  const { toolName, toolInput } = unwrapToolInput({
+    input: aiChatToolCallPart.input,
+    toolName: getToolName(aiChatToolCallPart),
+  });
   const { hasError, errorText } = getToolPartError(aiChatToolCallPart);
   const { recordReferences } = getToolRecordOutput(aiChatToolCallPart);
   const visibleRecordReferences = areAllRecordsShown

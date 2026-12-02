@@ -144,6 +144,38 @@ describe('parsePendingToolCall', () => {
     });
   });
 
+  it('reads a record proposal that names no record as a generic one', () => {
+    const input = {
+      toolName: 'update_one_company',
+      arguments: { employees: 25 },
+      summary: 'Fix the headcount',
+    };
+
+    expect(
+      parsePendingToolCall({
+        type: 'tool-propose_tool_call',
+        toolCallId: 'call-1',
+        state: 'output-available',
+        input,
+        output: {
+          success: true,
+          result: {
+            status: 'pending',
+            proposal: {
+              ...input,
+              toolLabel: 'Update Company',
+              template: 'recordUpdate',
+              objectNameSingular: 'company',
+            },
+          },
+        },
+      }),
+    ).toMatchObject({
+      kind: 'toolCallApproval',
+      proposal: { toolName: 'update_one_company', template: 'generic' },
+    });
+  });
+
   it('ignores a tool call to approve whose input cannot be read', () => {
     expect(
       parsePendingToolCall(

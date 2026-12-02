@@ -6,8 +6,11 @@ import { PermissionFlagType } from 'twenty-shared/constants';
 
 import { getReachableApplications } from 'src/engine/core-modules/application/utils/get-reachable-applications.util';
 import { type GenerateDescriptorOptions } from 'src/engine/core-modules/tool-provider/interfaces/generate-descriptor-options.type';
-import { type ToolProvider } from 'src/engine/core-modules/tool-provider/interfaces/tool-provider.interface';
-import { type ToolProviderContext } from 'src/engine/core-modules/tool-provider/interfaces/tool-provider-context.type';
+import {
+  type ToolProvider,
+  type ToolProviderExecuteArgs,
+} from 'src/engine/core-modules/tool-provider/interfaces/tool-provider.interface';
+import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 
 import { WORKFLOW_TOOL_SERVICE_TOKEN } from 'src/engine/core-modules/tool-provider/constants/workflow-tool-service.token';
 import { ToolCategory } from 'twenty-shared/ai';
@@ -30,7 +33,7 @@ export class WorkflowToolProvider implements ToolProvider {
     private readonly settingPermissionsService: SettingPermissionsService,
   ) {}
 
-  async isAvailable(context: ToolProviderContext): Promise<boolean> {
+  async isAvailable(context: ToolContext): Promise<boolean> {
     // Workspace workflows can call any application, so only callers reaching them all get these tools
     const reachableApplications = getReachableApplications({
       callingApplication: context.application,
@@ -50,7 +53,7 @@ export class WorkflowToolProvider implements ToolProvider {
   }
 
   async generateDescriptors(
-    context: ToolProviderContext,
+    context: ToolContext,
     options?: GenerateDescriptorOptions,
   ): Promise<(ToolIndexEntry | ToolDescriptor)[]> {
     const toolSet = await this.buildToolSet(context);
@@ -65,11 +68,11 @@ export class WorkflowToolProvider implements ToolProvider {
     });
   }
 
-  async executeStaticTool(
-    toolName: string,
-    args: Record<string, unknown>,
-    context: ToolProviderContext,
-  ): Promise<ToolOutput> {
+  async execute({
+    descriptor: { name: toolName },
+    args,
+    context,
+  }: ToolProviderExecuteArgs): Promise<ToolOutput> {
     const toolSet = await this.buildToolSet(context);
 
     if (!toolSet) {
@@ -86,9 +89,7 @@ export class WorkflowToolProvider implements ToolProvider {
     );
   }
 
-  private async buildToolSet(
-    context: ToolProviderContext,
-  ): Promise<ToolSet | null> {
+  private async buildToolSet(context: ToolContext): Promise<ToolSet | null> {
     if (!this.workflowToolService || !isDefined(context.authContext)) {
       return null;
     }

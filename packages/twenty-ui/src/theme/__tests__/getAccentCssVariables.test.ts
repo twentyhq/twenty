@@ -1,63 +1,64 @@
+import { isString } from '@sniptt/guards';
 import { describe, expect, it } from 'vitest';
 
 import { THEME_DARK } from '../constants/ThemeDark';
 import { THEME_LIGHT } from '../constants/ThemeLight';
 import { getAccentCssVariables } from '../internal/getAccentCssVariables';
-import { isDefined } from '@ui/utilities/utils/isDefined';
+import { getAccentThemeTokens } from '../internal/getAccentThemeTokens';
 
 const THEME_BY_COLOR_SCHEME = { light: THEME_LIGHT, dark: THEME_DARK };
 
-const resolveColorReference = ({
-  reference,
-  colorScheme,
-}: {
-  reference: string;
-  colorScheme: 'light' | 'dark';
-}) => {
-  const theme = THEME_BY_COLOR_SCHEME[colorScheme];
-  const [, isTransparent, colorKey] =
-    reference.match(/^var\(--t-color-(transparent-)?([a-z]+\d+)\)$/) ?? [];
+const getPaletteValueByReference = (
+  theme: typeof THEME_LIGHT | typeof THEME_DARK,
+) =>
+  new Map<string, string>([
+    ...Object.entries(theme.color)
+      .filter((entry): entry is [string, string] => isString(entry[1]))
+      .map(([colorKey, value]): [string, string] => [
+        `var(--t-color-${colorKey})`,
+        value,
+      ]),
+    ...Object.entries(theme.color.transparent).map(
+      ([colorKey, value]): [string, string] => [
+        `var(--t-color-transparent-${colorKey})`,
+        value,
+      ],
+    ),
+  ]);
 
-  if (!isDefined(colorKey)) {
-    throw new Error(`Unexpected color reference ${reference}`);
-  }
-
-  const colors = (
-    isTransparent ? theme.color.transparent : theme.color
-  ) as Record<string, string>;
-
-  return colors[colorKey];
-};
-
-describe('getAccentCssVariables', () => {
+describe('accent palettes', () => {
   it.each(['light', 'dark'] as const)(
     'reproduces the default accent tokens from the blue palette in %s mode',
     (colorScheme) => {
-      const accentTokens = THEME_BY_COLOR_SCHEME[colorScheme].accent as Record<
-        string,
-        string
-      >;
+      const theme = THEME_BY_COLOR_SCHEME[colorScheme];
 
-      for (const [cssVariable, reference] of Object.entries(
-        getAccentCssVariables({ accentColor: 'blue', colorScheme }),
-      )) {
-        const accentKey = cssVariable.replace('--t-accent-', '');
+      expect(
+        getAccentThemeTokens({ theme, accentColor: 'blue', colorScheme }),
+      ).toEqual(theme.accent);
+    },
+  );
 
-        expect(resolveColorReference({ reference, colorScheme })).toBe(
-          accentTokens[accentKey],
+  it.each(['light', 'dark'] as const)(
+    'points every accent CSS variable at the accent token value in %s mode',
+    (colorScheme) => {
+      const theme = THEME_BY_COLOR_SCHEME[colorScheme];
+      const paletteValueByReference = getPaletteValueByReference(theme);
+      const accentTokens = new Map(
+        Object.entries(
+          getAccentThemeTokens({ theme, accentColor: 'red', colorScheme }),
+        ),
+      );
+      const accentCssVariables = Object.entries(
+        getAccentCssVariables({ accentColor: 'red', colorScheme }),
+      );
+
+      expect(accentCssVariables).toHaveLength(accentTokens.size);
+
+      for (const [cssVariable, reference] of accentCssVariables) {
+        expect(paletteValueByReference.get(reference)).toBe(
+          accentTokens.get(cssVariable.replace('--t-accent-', '')),
         );
       }
     },
   );
-
-  it('covers every accent token', () => {
-    const accentKeys = Object.keys(
-      getAccentCssVariables({
-        accentColor: 'red',
-        colorScheme: 'light',
-      }),
-    ).map((cssVariable) => cssVariable.replace('--t-accent-', ''));
-
-    expect(accentKeys.sort()).toEqual(Object.keys(THEME_LIGHT.accent).sort());
-  });
 });

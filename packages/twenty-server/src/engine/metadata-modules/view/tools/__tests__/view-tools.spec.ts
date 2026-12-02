@@ -12,7 +12,7 @@ import {
 
 import { type UserWorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { type BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
-import { type ToolProviderContext } from 'src/engine/core-modules/tool-provider/interfaces/tool-provider-context.type';
+import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { ViewFieldService } from 'src/engine/metadata-modules/view-field/services/view-field.service';
 import { ViewFilterService } from 'src/engine/metadata-modules/view-filter/services/view-filter.service';
@@ -225,7 +225,7 @@ describe('View tools', () => {
     context,
   }: {
     tool: BaseTool;
-    context: ToolProviderContext;
+    context: ToolContext;
   }) => ({
     execute: async (input: unknown) =>
       tool.execute({
@@ -243,7 +243,7 @@ describe('View tools', () => {
     userWorkspaceId?: string;
     workspaceMemberId?: string;
   }) => {
-    const context: ToolProviderContext = {
+    const context: ToolContext = {
       workspaceId,
       userWorkspaceId,
       authContext: {
