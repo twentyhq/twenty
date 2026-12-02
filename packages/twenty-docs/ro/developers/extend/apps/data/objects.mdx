@@ -101,8 +101,8 @@ export default defineObject({
 
 * `universalIdentifier` trebuie să fie unic și stabil între implementări.
 * Fiecare câmp necesită un `name`, un `type`, un `label` și propriul `universalIdentifier` stabil.
-* Tabloul `fields` este opțional — puteți defini obiecte fără câmpuri personalizate.
-* `openRecordIn` stabilește unde se deschid înregistrările acestui obiect când se face clic pe ele: `ObjectOpenRecordIn.USER_CHOICE` (valoarea implicită, care respectă preferința fiecărui membru al spațiului de lucru din Settings → Experience), `ObjectOpenRecordIn.SIDE_PANEL` sau `ObjectOpenRecordIn.RECORD_PAGE`. Fixează-l la `RECORD_PAGE` pentru înregistrările care au nevoie de o pagină completă pentru a fi utilizabile, așa cum este cazul fluxurilor de lucru și al dashboard-urilor, sau la `SIDE_PANEL` pentru înregistrările care au sens doar ca un panou rapid, așa cum este cazul evenimentelor din calendar.
+* Array-ul `câmpuri` este necesar, dar poate fi gol - poți defini obiecte fără câmpuri personalizate.
+* `openRecordIn` stabilește unde se deschid înregistrările acestui obiect atunci când se face clic pe ele: `ObjectOpenRecordIn.USER_CHOICE` (valoarea implicită, respectând preferința proprie a fiecărui membru al spațiului de lucru din Settings → Experience), `ObjectOpenRecordIn.SIDE_PANEL`, `ObjectOpenRecordIn.RECORD_PAGE` sau `ObjectOpenRecordIn.SPLIT_VIEW`. Fixează-l la `RECORD_PAGE` pentru înregistrările care au nevoie de o pagină completă pentru a fi utilizabile, așa cum este cazul fluxurilor de lucru și al dashboard-urilor, sau la `SIDE_PANEL` pentru înregistrările care au sens doar ca un panou rapid, așa cum este cazul evenimentelor din calendar. `SPLIT_VIEW` este conceput pentru a păstra lista lângă înregistrarea deschisă; această dispunere nu este încă disponibilă, astfel că, deocamdată, înregistrările fixate în aceasta se deschid pe pagina lor completă.
 * `disabledObjectPermissionActions` listează permisiunile pentru obiecte care nu pot fi acordate asupra obiectului: oricare dintre `'canReadObjectRecords'`, `'canCreateObjectRecords'`, `'canUpdateObjectRecords'`, `'canSoftDeleteObjectRecords'` și `'canDestroyObjectRecords'`, aceleași indicatori pe care îi setează un rol pentru fiecare obiect. Crearea înregistrărilor urmează în continuare permisiunea de actualizare: dezactivarea `'canUpdateObjectRecords'` dezactivează și `'canCreateObjectRecords'`, iar dezactivarea numai a `'canCreateObjectRecords'` nu are încă niciun efect. Utilizatorii, cheile API și agenții nu primesc niciodată aceste acțiuni asupra obiectului, indiferent de ce permite rolul lor, iar salvarea unei permisiuni pentru obiect care acordă una dintre acestea eșuează. Funcțiile logice proprii ale aplicației tale le păstrează. De exemplu, `['canUpdateObjectRecords', 'canSoftDeleteObjectRecords', 'canDestroyObjectRecords']` face ca un obiect să poată fi modificat numai de aplicația ta, pentru înregistrări similare configurației care acordă comportament.
 * `color` setează culoarea de accent a obiectului în interfața cu utilizatorul. Omiteți-l și Twenty alege una pentru obiect.
 * `imageIdentifierFieldMetadataUniversalIdentifier` denumește câmpul a cărui valoare este afișată drept avatarul înregistrării. Omiteți-l pentru ca Twenty să aleagă valoarea implicită.
@@ -112,7 +112,7 @@ export default defineObject({
 * `disabledFieldPermissionActions`, pe un câmp, enumeră permisiunile de câmp care nu pot fi acordate pe acesta: `'canReadFieldValue'`, `'canUpdateFieldValue'` sau ambele, aceleași indicatori pe care îi setează un rol pentru fiecare câmp. Utilizatorii, cheile API, agenții și alte aplicații nu primesc niciodată aceste acțiuni pe câmp, indiferent ce acordă rolul lor, iar salvarea unei permisiuni de câmp care acordă una dintre ele eșuează. Funcțiile de logică proprii ale aplicației dvs. le păstrează. De exemplu, `['canUpdateFieldValue']` păstrează doar pentru citire pentru toți ceilalți o valoare pe care aplicația dvs. o calculează sau o sincronizează, cum ar fi o stare sau un scor. Funcționează și pe câmpurile pe care le adăugați la obiecte pe care nu le dețineți cu `defineField()`.
 * O opțiune de selectare sau de selecție multiplă poate avea propriul `id`. Când este setat, trebuie să fie un UUID cu litere mici (versiunea 4 sau ulterioară) și să aparțină unei singure opțiuni: o sincronizare eșuează dacă două câmpuri partajează un `id` de opțiune.
 * Câmpurile inline definite aici **nu** au nevoie de `objectUniversalIdentifier` — este moștenit de la obiectul părinte. Folosiți [`defineField()`](/ro/developers/extend/apps/data/extending-objects) pentru a adăuga câmpuri la obiecte care nu vă aparțin.
-* Puteți genera obiecte noi cu `twenty app add object`, care vă ghidează prin denumire, câmpuri și relații. Consultați [Arhitectură → Generarea entităților](/ro/developers/extend/apps/getting-started/scaffolding).
+* Puteți schela obiecte noi cu `douăzeci app add object`, care solicită numele sale şi care poate crea, de asemenea, o viziune, un element de meniu de navigare şi un layout de înregistrare pagină. (Automatic Translation) Vezi [Scaffolding](/ro/developers/extend/apps/getting-started/scaffolding).
 
 <Note>
   **Câmpurile de bază sunt adăugate automat.** Când definiți un obiect personalizat,
@@ -193,6 +193,36 @@ Modificările aduse proprietății `isNullable` sunt aplicate la fiecare sincron
   defaultValue: "'N/A'",
 }
 ```
+
+## Câmpuri de formulă
+
+O `formula` face ca un câmp să fie calculat: valoarea sa provine dintr-o expresie bazată pe alte câmpuri, iar înregistrările nu îi pot scrie valoarea. Este o proprietate a câmpului, alături de `universalSettings`, nu în interiorul acestuia, și se aplică câmpurilor `TEXT`, `NUMBER`, `BOOLEAN`, `DATE`, `DATE_TIME`, `SELECT`, `RATING` și `CURRENCY`.
+
+* `formula.expression` citește câmpurile înregistrării după nume (`price * quantity`), părțile compuse cu un punct (`amount.amountMicros`), câmpurile unei înregistrări relaționate de tip many-to-one (`company.name`) și agregările pentru o relație one-to-many (`count(tasks)`, `sum(deals.amount.amountMicros, deals.stage == 'WON')`).
+* O formulă `CURRENCY` calculează suma în micros și necesită, de asemenea, `formula.currencyCodeExpression`, cum ar fi `"USD"` sau `amount.currencyCode`.
+* `formula.evaluation` indică momentul în care este calculată valoarea:
+  * `QUERY_TIME`: la fiecare citire. Nu este niciodată scrisă, astfel încât evenimentele, webhooks și declanșatoarele fluxurilor de lucru nu o includ, iar alte formule nu o pot citi.
+  * `WRITE_TIME`: la scrierea înregistrării sale. Înregistrarea salvată, evenimentul său și declanșatoarele sale conțin imediat valoarea. Aceasta citește câmpurile propriei înregistrări și alte formule `WRITE_TIME`: fără relație, fără formulă `STORED`.
+  * `STORED`: în fundal, la scurt timp după scrierea înregistrării sau a unei înregistrări asociate, citește. O formulă cu un agregat trebuie să fie `STORED` (altfel eșuează cu `AGGREGATE_IN_LIVE_FORMULA`); o căutare de tip many-to-one poate fi și `QUERY_TIME`.
+  * `WRITE_TIME` și `STORED` sunt scrise în coloană: citesc `null` pentru înregistrările existente până când completarea lor retroactivă ajunge la acestea și nu pot citi `now` sau `updatedAt`. O formulă pe care o citesc altele nu poate fi comutată la `QUERY_TIME`, iar una pe care o citesc formulele `WRITE_TIME` trebuie să rămână `WRITE_TIME`.
+  * Dacă este omisă, numai o formulă cu un agregat este stocată, la fiecare sincronizare: scrieți `evaluation: 'WRITE_TIME'` sau `evaluation: 'STORED'` pentru a păstra orice altă formulă scrisă în coloană.
+* Un câmp de formulă nu poate fi unic, căutabil sau identificatorul etichetei obiectului.
+
+```ts
+{
+  universalIdentifier: 'c2b8d1ef-5678-4a11-8bcd-111111111111',
+  name: 'total',
+  type: FieldType.NUMBER,
+  label: 'Total',
+  formula: { expression: 'price * quantity' },
+}
+```
+
+<Note>
+  Câmpurile de formulă sunt controlate de indicatorul de funcționalitate `IS_FORMULA_FIELD_ENABLED`. Sincronizarea
+  unei formule într-un spațiu de lucru fără indicator eșuează cu `Formula fields are not
+    enabled for this workspace`.
+</Note>
 
 ## Ce urmează
 

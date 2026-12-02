@@ -133,6 +133,7 @@ export const EmailComposerFields = ({
         <ComposerFieldRow label={t`Subject`} hasDivider={false}>
           <Input
             variant="plain"
+            hasFocusRing={false}
             type="text"
             aria-label={t`Subject`}
             value={composerState.subject}

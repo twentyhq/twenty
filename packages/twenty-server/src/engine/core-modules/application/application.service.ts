@@ -7,6 +7,7 @@ import { FileFolder, type IframeMediaPermission } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import {
   type DataSource,
+  type FindOptionsWhere,
   IsNull,
   Not,
   type QueryRunner,
@@ -195,6 +196,28 @@ export class ApplicationService {
     return findActiveFlatApplicationById(flatApplicationMaps, applicationId);
   }
 
+  async findInstalledFlatApplicationOrThrow({
+    applicationId,
+    workspaceId,
+  }: {
+    applicationId: string;
+    workspaceId: string;
+  }): Promise<FlatApplication> {
+    const flatApplication = await this.findInstalledFlatApplication({
+      applicationId,
+      workspaceId,
+    });
+
+    if (!isDefined(flatApplication)) {
+      throw new ApplicationException(
+        `Application with id ${applicationId} not found`,
+        ApplicationExceptionCode.APPLICATION_NOT_FOUND,
+      );
+    }
+
+    return flatApplication;
+  }
+
   async findReadableInstalledFlatApplication({
     applicationId,
     workspaceId,
@@ -366,21 +389,6 @@ export class ApplicationService {
     }
 
     return application;
-  }
-
-  async findPrimaryPublicDomainName({
-    applicationId,
-    workspaceId,
-  }: {
-    applicationId: string;
-    workspaceId: string;
-  }): Promise<string | null> {
-    const application = await this.applicationRepository.findOne(workspaceId, {
-      where: { id: applicationId },
-      relations: ['primaryPublicDomain'],
-    });
-
-    return application?.primaryPublicDomain?.domain ?? null;
   }
 
   async countInstalledWorkspacesForApplication(
@@ -898,8 +906,20 @@ export class ApplicationService {
     data: QueryDeepPartialEntity<ApplicationEntity> & {
       workspaceId: string;
     },
+    where: FindOptionsWhere<ApplicationEntity> = {},
   ): Promise<ApplicationEntity> {
-    await this.applicationRepository.update(data.workspaceId, { id }, data);
+    const { affected } = await this.applicationRepository.update(
+      data.workspaceId,
+      { ...where, id },
+      data,
+    );
+
+    if (affected === 0) {
+      return this.findOneApplicationOrThrow({
+        id,
+        workspaceId: data.workspaceId,
+      });
+    }
 
     await this.workspaceCacheService.invalidateAndRecompute(data.workspaceId, [
       'flatApplicationMaps',

@@ -4,7 +4,7 @@ import { type RecordFieldLookupTarget } from '@/object-record/record-column-look
 import { type RecordFieldSummary } from '@/object-record/record-column-summary/types/RecordFieldSummary';
 import { getRecordFieldSummaryLabel } from '@/object-record/record-column-summary/utils/getRecordFieldSummaryLabel';
 import { isNonEmptyString } from '@sniptt/guards';
-import { isDefined } from 'twenty-shared/utils';
+import { computeLookupColumnLabel, isDefined } from 'twenty-shared/utils';
 
 type ColumnHeaderFieldMetadataItem = Pick<
   FieldMetadataItem,
@@ -63,7 +63,10 @@ const getDefaultRecordFieldColumnHeader = ({
           : fieldMetadataItem.label;
 
       return {
-        label: `${label} › ${lookupTargetFieldMetadataItem.label}`,
+        label: computeLookupColumnLabel({
+          relationFieldLabel: label,
+          lookupTargetFieldLabel: lookupTargetFieldMetadataItem.label,
+        }),
         icon: lookupTargetFieldMetadataItem.icon ?? fieldMetadataItem.icon,
         description:
           lookupTargetFieldMetadataItem.description ??

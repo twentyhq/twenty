@@ -43,6 +43,7 @@ import {
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-turn-status.enum';
 import { buildToolCallNotPendingException } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/utils/build-tool-call-not-pending-exception.util';
+import { addDecidedByToToolResult } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/utils/add-decided-by-to-tool-result.util';
 
 type AnswerToolCallArgs = {
   threadId: string;
@@ -241,6 +242,10 @@ export class ToolCallAnswerService {
           threadId,
         }),
       });
+      const completedToolResult = addDecidedByToToolResult({
+        toolResult: completion.toolResult,
+        workspaceMemberId: args.workspaceMemberId,
+      });
 
       isLastAnswer = awaitingToolParts.length === 1;
 
@@ -248,7 +253,7 @@ export class ToolCallAnswerService {
         threadId,
         messageId: toolPart.messageId,
         partId: toolPart.id,
-        toolOutput: completion.toolResult,
+        toolOutput: completedToolResult,
         isLastAnswer,
         workspaceId,
         resolveMentionForWorkspaceMemberId: isClaimedAsRunning
@@ -257,7 +262,7 @@ export class ToolCallAnswerService {
       });
 
       answerText = completion.answerText;
-      toolResult = completion.toolResult;
+      toolResult = completedToolResult;
     } catch (error) {
       // a call claimed as running cannot be answered again, so it closes as interrupted and the
       // run or turn fails, instead of leaving the call waiting on an outcome
@@ -299,7 +304,7 @@ export class ToolCallAnswerService {
     try {
       const answerMessage = await this.agentChatService.addMessage({
         threadId,
-        userWorkspaceId,
+        workspaceMemberId: args.workspaceMemberId,
         turnStatus:
           isDefined(wakeUp) || !isLastAnswer
             ? AgentTurnStatus.COMPLETED
@@ -496,10 +501,15 @@ export class ToolCallAnswerService {
           threadId,
         });
 
-        return this.toolRegistryService.resolveAndExecute(toolName, args, {
-          ...(await toolContext),
-          approvedToolName: toolName,
-        });
+        return this.toolRegistryService.resolveAndExecute(
+          toolName,
+          args,
+          {
+            ...(await toolContext),
+            approvedToolName: toolName,
+          },
+          { shouldAddChatReferences: true },
+        );
       },
     };
   }

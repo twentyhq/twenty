@@ -221,6 +221,31 @@ export class DeferredWorkspaceOperationRunnerService {
       }));
   }
 
+  async findInProgressOperationPayload<
+    TName extends DeferredWorkspaceOperationName,
+  >({
+    workspaceId,
+    name,
+  }: {
+    workspaceId: string;
+    name: TName;
+  }): Promise<DeferredWorkspaceOperationPayload<TName> | undefined> {
+    const inProgressOperation =
+      await this.deferredWorkspaceOperationRepository.findOne(workspaceId, {
+        where: { name, status: 'IN_PROGRESS' },
+        order: { startedAt: 'DESC' },
+      });
+
+    if (
+      !isDefined(inProgressOperation) ||
+      !isDeferredWorkspaceOperationNamed(inProgressOperation, name)
+    ) {
+      return undefined;
+    }
+
+    return inProgressOperation.payload;
+  }
+
   async updateInProgressOperationPayload<
     TName extends DeferredWorkspaceOperationName,
   >({

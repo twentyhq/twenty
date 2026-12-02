@@ -27,6 +27,7 @@ import { configurableViewFilterOperands } from '@/object-record/object-filter-dr
 import { getCompositeSubFieldLabel } from '@/object-record/object-filter-dropdown/utils/getCompositeSubFieldLabel';
 import { isCompositeFieldType } from '@/object-record/object-filter-dropdown/utils/isCompositeFieldType';
 import { FormFieldInput } from '@/object-record/record-field/ui/components/FormFieldInput';
+import { FormDateRangePicker } from '@/object-record/record-field/ui/form-types/components/FormDateRangePicker';
 import { FormRelativeDatePicker } from '@/object-record/record-field/ui/form-types/components/FormRelativeDatePicker';
 import { FormMultiSelectFieldInput } from '@/object-record/record-field/ui/form-types/components/FormMultiSelectFieldInput';
 import { currentRecordFiltersComponentState } from '@/object-record/record-filter/states/currentRecordFiltersComponentState';
@@ -85,7 +86,7 @@ const StyledReadOnlyInput = styled.div`
 `;
 
 const StyledMeText = styled.span`
-  color: ${themeCssVariables.color.blue};
+  color: ${themeCssVariables.accent.accent9};
   flex-shrink: 0;
 `;
 
@@ -103,7 +104,7 @@ const StyledFormFieldInputWrapper = styled.div`
   overflow: visible;
 `;
 
-const StyledRelativeDateContainer = styled.div`
+const StyledDateFilterContainer = styled.div`
   display: flex;
   flex: 3;
   flex-direction: column;
@@ -323,7 +324,7 @@ export const SettingsRoleRuleConditionValueInput = ({
     recordFilter.operand === RecordFilterOperand.IS_RELATIVE
   ) {
     return (
-      <StyledRelativeDateContainer>
+      <StyledDateFilterContainer>
         <FormRelativeDatePicker
           defaultValue={recordFilter.value}
           onChange={(relativeDateFilter: RelativeDateFilter) =>
@@ -333,7 +334,18 @@ export const SettingsRoleRuleConditionValueInput = ({
           }
           isDateTimeField={recordFilter.type === FieldMetadataType.DATE_TIME}
         />
-      </StyledRelativeDateContainer>
+      </StyledDateFilterContainer>
+    );
+  }
+
+  if (isDateFilter && recordFilter.operand === RecordFilterOperand.IS_BETWEEN) {
+    return (
+      <StyledDateFilterContainer>
+        <FormDateRangePicker
+          defaultValue={recordFilter.value}
+          onChange={applyObjectFilterDropdownFilterValue}
+        />
+      </StyledDateFilterContainer>
     );
   }
 

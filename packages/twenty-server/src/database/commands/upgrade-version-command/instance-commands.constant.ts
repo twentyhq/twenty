@@ -343,6 +343,30 @@ import { AddUserWorkspaceDefaultAvatarFileIdSlowInstanceCommand } from 'src/data
 import { DropLegacyWorkflowVersionIdColumnsFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-64/2-64-instance-command-fast-1795538016002-drop-legacy-workflow-version-id-columns';
 import { AddStripeCustomerEmailToBillingCustomerFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-64/2-64-instance-command-fast-1795601185766-add-stripe-customer-email-to-billing-customer';
 import { RelaxViewVisibilityFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-64/2-64-instance-command-fast-1795618787744-relax-view-visibility';
+import { RenameAgentChatChannelTablesToInboxChannelFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-64/2-64-instance-command-fast-1795688525750-rename-agent-chat-channel-tables-to-inbox-channel';
+import { AddFieldMetadataFormulaColumnFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-65/2-65-instance-command-fast-1795701090644-add-field-metadata-formula-column';
+import { MoveFieldMetadataFormulaOutOfSettingsSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-65/2-65-instance-command-slow-1795701107918-move-field-metadata-formula-out-of-settings';
+import { DropViewVisibilityFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-65/2-65-instance-command-fast-1795709923763-drop-view-visibility';
+import { AddListPinnedFieldMetadataIdToViewFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-65/2-65-instance-command-fast-1795713501522-add-list-pinned-field-metadata-id-to-view';
+import { RelaxViewDeletedAtSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-65/2-65-instance-command-slow-1795715543417-relax-view-deleted-at';
+import { AddValidationRuleTreeFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-65/2-65-instance-command-fast-1795719490855-add-validation-rule-tree';
+import { PurgeExpiredRefreshTokensSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-65/2-65-instance-command-slow-1795731384123-purge-expired-refresh-tokens';
+import { AddNavigationMenuItemVisibleItemLimitFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-65/2-65-instance-command-fast-1795772817031-add-navigation-menu-item-visible-item-limit';
+import { BackfillRecentChatsSectionVisibleItemLimitSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-65/2-65-instance-command-slow-1795772818031-backfill-recent-chats-section-visible-item-limit';
+import { AddEventMetadataFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1795792442166-add-event-metadata';
+import { AddStartConversationLogicFunctionToMessagingProviderFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1795809856924-add-start-conversation-logic-function-to-messaging-provider';
+import { DropValidationRuleExpressionAndBindingsFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1795859275327-drop-validation-rule-expression-and-bindings';
+import { AddCheckConnectionLogicFunctionToConnectionProviderFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1795859320621-add-check-connection-logic-function-to-connection-provider';
+import { AddIsBetweenFilterOperandFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1796036542205-add-is-between-filter-operand';
+import { DropViewDeletedAtFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1796044455693-drop-view-deleted-at';
+import { DropAgentChatChannelViewsFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1796044785368-drop-agent-chat-channel-views';
+import { AddApplicationAllowedOutboundHostsFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1796050306510-add-application-allowed-outbound-hosts';
+import { AddSplitViewObjectOpenRecordInFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1796051028339-add-split-view-object-open-record-in';
+import { SetLogicFunctionRuntimeDefaultToNodejs26FastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1796055516864-set-logic-function-runtime-default-to-nodejs26';
+import { AddAppEventTriggerSettingsToLogicFunctionFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1796070784495-add-app-event-trigger-settings-to-logic-function';
+import { AddCommandMenuItemAvailabilityNativePageKeyFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-fast-1796128625635-add-command-menu-item-availability-native-page-key';
+import { BackfillCommandMenuItemAvailabilityNativePageKeySlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-slow-1796128626635-backfill-command-menu-item-availability-native-page-key';
+import { ConvertRecordAccessGroupPlanRowsToStepsSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-slow-1796145143000-convert-record-access-group-plan-rows-to-steps';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -688,4 +712,28 @@ export const INSTANCE_COMMANDS = [
   DropLegacyWorkflowVersionIdColumnsFastInstanceCommand,
   AddStripeCustomerEmailToBillingCustomerFastInstanceCommand,
   RelaxViewVisibilityFastInstanceCommand,
+  RenameAgentChatChannelTablesToInboxChannelFastInstanceCommand,
+  AddFieldMetadataFormulaColumnFastInstanceCommand,
+  MoveFieldMetadataFormulaOutOfSettingsSlowInstanceCommand,
+  DropViewVisibilityFastInstanceCommand,
+  AddListPinnedFieldMetadataIdToViewFastInstanceCommand,
+  RelaxViewDeletedAtSlowInstanceCommand,
+  AddValidationRuleTreeFastInstanceCommand,
+  PurgeExpiredRefreshTokensSlowInstanceCommand,
+  AddNavigationMenuItemVisibleItemLimitFastInstanceCommand,
+  BackfillRecentChatsSectionVisibleItemLimitSlowInstanceCommand,
+  AddEventMetadataFastInstanceCommand,
+  AddStartConversationLogicFunctionToMessagingProviderFastInstanceCommand,
+  DropValidationRuleExpressionAndBindingsFastInstanceCommand,
+  AddCheckConnectionLogicFunctionToConnectionProviderFastInstanceCommand,
+  AddIsBetweenFilterOperandFastInstanceCommand,
+  DropViewDeletedAtFastInstanceCommand,
+  DropAgentChatChannelViewsFastInstanceCommand,
+  AddApplicationAllowedOutboundHostsFastInstanceCommand,
+  AddSplitViewObjectOpenRecordInFastInstanceCommand,
+  SetLogicFunctionRuntimeDefaultToNodejs26FastInstanceCommand,
+  AddAppEventTriggerSettingsToLogicFunctionFastInstanceCommand,
+  AddCommandMenuItemAvailabilityNativePageKeyFastInstanceCommand,
+  BackfillCommandMenuItemAvailabilityNativePageKeySlowInstanceCommand,
+  ConvertRecordAccessGroupPlanRowsToStepsSlowInstanceCommand,
 ];

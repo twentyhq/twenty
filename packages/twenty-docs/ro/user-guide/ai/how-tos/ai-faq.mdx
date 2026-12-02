@@ -27,13 +27,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
   <Accordion title="Pot folosi propriile modele IA?">
     În cloud, modelele rulează pe propriile conturi de furnizor ale Twenty: alegeți pe care le utilizează spațiul dvs. de lucru în **Setări → AI** și nu există nicio modalitate de a conecta propria cheie API.
 
-    Într-o instanță auto-găzduită, furnizorii integrați (OpenAI, Anthropic, Google, Mistral, xAI) funcționează cu fiecare plan, inclusiv Free. Setați cheia API corespunzătoare (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GOOGLE_API_KEY`, `MISTRAL_API_KEY`, `XAI_API_KEY`) în **Setări → Panou de administrare → Variabile de configurare** sau în `.env`, apoi reporniți serverul. Modelele apar apoi în **Setări → Panou de administrare → AI**.
+    Într-o instanță auto-găzduită, furnizorii integrați (OpenAI, Anthropic, Google, Mistral, xAI) funcționează cu fiecare plan, inclusiv Free. Set the matching API key (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GOOGLE_API_KEY`, `MISTRAL_API_KEY`, `XAI_API_KEY`) în **Settings → Admin Panel → Config**, sau în `. nv` urmat de o repornire a serverului. Modelele apar apoi în **Setări → Panou de administrare → AI**.
 
     Furnizorii personalizați (endpointuri personalizate, gateway-uri private, modele compatibile cu OpenAI sau locale, regiuni suplimentare), adăugați în **Setări → Panou de administrare → AI → Furnizori personalizați**, sunt în prezent incluși gratuit pentru până la 25 de locuri. Peste acest prag, este necesar un plan Organization. Secțiunea AI din panoul de administrare indică situația instanței dvs.
   </Accordion>
 
   <Accordion title="Nu văd un rol atribuit unui agent AI, unde este?">
-    În mod implicit, lista de roluri este filtrată pentru rolurile care pot fi atribuite membrilor spațiului de lucru. Dacă un rol poate fi atribuit doar agentului AI, trebuie să schimbi filtrul pentru a include rolurile agentului AI.
+    În mod implicit, lista de roluri este filtrată pentru rolurile care pot fi atribuite membrilor spațiului de lucru. Dacă un rol este atribuit doar agentului AI, deschideți filtrul lângă căutarea de rol și activați **Rolurile Agentului**.
   </Accordion>
 
 </AccordionGroup>

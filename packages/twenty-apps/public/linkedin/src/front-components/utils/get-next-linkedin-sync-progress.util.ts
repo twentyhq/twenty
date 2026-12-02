@@ -1,5 +1,3 @@
-import { isDefined } from 'twenty-sdk/utils';
-
 import { getLinkedinSyncProgress } from 'src/front-components/utils/get-linkedin-sync-progress.util';
 import { type LinkedinHistoryImportState } from 'src/types/linkedin-history-import-state.type';
 
@@ -17,10 +15,6 @@ export const getNextLinkedinSyncProgress = ({
   }
 
   const progress = getLinkedinSyncProgress(historyImport);
-
-  if (!isDefined(progress)) {
-    return current?.runId === historyImport.runId ? current : null;
-  }
 
   return {
     runId: historyImport.runId,

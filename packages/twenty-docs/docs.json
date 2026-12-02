@@ -129,6 +129,7 @@
                       "user-guide/data-migration/how-tos/update-existing-records-via-import",
                       "user-guide/data-migration/how-tos/fix-import-errors",
                       "user-guide/data-migration/how-tos/export-your-data",
+                      "user-guide/data-migration/how-tos/export-faq",
                       "user-guide/data-migration/how-tos/import-data-via-api",
                       "user-guide/data-migration/how-tos/migrating-from-other-crms",
                       "user-guide/data-migration/how-tos/migrating-from-self-hosted-to-cloud"
@@ -251,6 +252,7 @@
                     "pages": [
                       "user-guide/ai/capabilities/ai-chatbot",
                       "user-guide/ai/capabilities/ai-agents",
+                      "user-guide/ai/capabilities/mcp",
                       "user-guide/ai/capabilities/permissions-access-control"
                     ]
                   },
@@ -274,6 +276,7 @@
                       {
                         "group": "Views",
                         "pages": [
+                          "user-guide/views-pipelines/overview",
                           "user-guide/views-pipelines/capabilities/table-views",
                           "user-guide/views-pipelines/capabilities/kanban-views",
                           "user-guide/views-pipelines/capabilities/calendar-view",
@@ -466,6 +469,7 @@
                       "developers/extend/apps/logic/connections",
                       "developers/extend/apps/logic/messaging-channels",
                       "developers/extend/apps/logic/inbox",
+                      "developers/extend/apps/logic/events",
                       "developers/extend/apps/logic/credits"
                     ]
                   },
@@ -509,6 +513,7 @@
                   "developers/self-host/capabilities/docker-compose",
                   "developers/self-host/capabilities/setup",
                   "developers/self-host/capabilities/security",
+                  "developers/self-host/capabilities/key-rotation",
                   "developers/self-host/capabilities/upgrade-guide",
                   "developers/self-host/capabilities/troubleshooting"
                 ]
@@ -791,6 +796,7 @@
                       "fr/user-guide/data-migration/how-tos/update-existing-records-via-import",
                       "fr/user-guide/data-migration/how-tos/fix-import-errors",
                       "fr/user-guide/data-migration/how-tos/export-your-data",
+                      "fr/user-guide/data-migration/how-tos/export-faq",
                       "fr/user-guide/data-migration/how-tos/import-data-via-api",
                       "fr/user-guide/data-migration/how-tos/migrating-from-other-crms",
                       "fr/user-guide/data-migration/how-tos/migrating-from-self-hosted-to-cloud"
@@ -893,6 +899,7 @@
                     "pages": [
                       "fr/user-guide/ai/capabilities/ai-chatbot",
                       "fr/user-guide/ai/capabilities/ai-agents",
+                      "fr/user-guide/ai/capabilities/mcp",
                       "fr/user-guide/ai/capabilities/permissions-access-control"
                     ]
                   },
@@ -915,6 +922,7 @@
                       {
                         "group": "Vues",
                         "pages": [
+                          "fr/user-guide/views-pipelines/overview",
                           "fr/user-guide/views-pipelines/capabilities/table-views",
                           "fr/user-guide/views-pipelines/capabilities/kanban-views",
                           "fr/user-guide/views-pipelines/capabilities/calendar-view",
@@ -1140,6 +1148,7 @@
                 "pages": [
                   "fr/developers/self-host/capabilities/docker-compose",
                   "fr/developers/self-host/capabilities/setup",
+                  "fr/developers/self-host/capabilities/key-rotation",
                   "fr/developers/self-host/capabilities/upgrade-guide",
                   "fr/developers/self-host/capabilities/troubleshooting"
                 ]
@@ -1244,6 +1253,7 @@
                       "ar/user-guide/data-migration/how-tos/update-existing-records-via-import",
                       "ar/user-guide/data-migration/how-tos/fix-import-errors",
                       "ar/user-guide/data-migration/how-tos/export-your-data",
+                      "ar/user-guide/data-migration/how-tos/export-faq",
                       "ar/user-guide/data-migration/how-tos/import-data-via-api",
                       "ar/user-guide/data-migration/how-tos/migrating-from-other-crms",
                       "ar/user-guide/data-migration/how-tos/migrating-from-self-hosted-to-cloud"
@@ -1366,6 +1376,7 @@
                     "pages": [
                       "ar/user-guide/ai/capabilities/ai-chatbot",
                       "ar/user-guide/ai/capabilities/ai-agents",
+                      "ar/user-guide/ai/capabilities/mcp",
                       "ar/user-guide/ai/capabilities/permissions-access-control"
                     ]
                   },
@@ -1389,6 +1400,7 @@
                       {
                         "group": "العروض",
                         "pages": [
+                          "ar/user-guide/views-pipelines/overview",
                           "ar/user-guide/views-pipelines/capabilities/table-views",
                           "ar/user-guide/views-pipelines/capabilities/kanban-views",
                           "ar/user-guide/views-pipelines/capabilities/calendar-view",
@@ -1581,6 +1593,7 @@
                       "ar/developers/extend/apps/logic/connections",
                       "ar/developers/extend/apps/logic/messaging-channels",
                       "ar/developers/extend/apps/logic/inbox",
+                      "ar/developers/extend/apps/logic/events",
                       "ar/developers/extend/apps/logic/credits"
                     ]
                   },
@@ -1624,6 +1637,7 @@
                   "ar/developers/self-host/capabilities/docker-compose",
                   "ar/developers/self-host/capabilities/setup",
                   "ar/developers/self-host/capabilities/security",
+                  "ar/developers/self-host/capabilities/key-rotation",
                   "ar/developers/self-host/capabilities/upgrade-guide",
                   "ar/developers/self-host/capabilities/troubleshooting"
                 ]
@@ -1906,6 +1920,7 @@
                       "cs/user-guide/data-migration/how-tos/update-existing-records-via-import",
                       "cs/user-guide/data-migration/how-tos/fix-import-errors",
                       "cs/user-guide/data-migration/how-tos/export-your-data",
+                      "cs/user-guide/data-migration/how-tos/export-faq",
                       "cs/user-guide/data-migration/how-tos/import-data-via-api",
                       "cs/user-guide/data-migration/how-tos/migrating-from-other-crms",
                       "cs/user-guide/data-migration/how-tos/migrating-from-self-hosted-to-cloud"
@@ -2008,6 +2023,7 @@
                     "pages": [
                       "cs/user-guide/ai/capabilities/ai-chatbot",
                       "cs/user-guide/ai/capabilities/ai-agents",
+                      "cs/user-guide/ai/capabilities/mcp",
                       "cs/user-guide/ai/capabilities/permissions-access-control"
                     ]
                   },
@@ -2030,6 +2046,7 @@
                       {
                         "group": "Zobrazení",
                         "pages": [
+                          "cs/user-guide/views-pipelines/overview",
                           "cs/user-guide/views-pipelines/capabilities/table-views",
                           "cs/user-guide/views-pipelines/capabilities/kanban-views",
                           "cs/user-guide/views-pipelines/capabilities/calendar-view",
@@ -2255,6 +2272,7 @@
                 "pages": [
                   "cs/developers/self-host/capabilities/docker-compose",
                   "cs/developers/self-host/capabilities/setup",
+                  "cs/developers/self-host/capabilities/key-rotation",
                   "cs/developers/self-host/capabilities/upgrade-guide",
                   "cs/developers/self-host/capabilities/troubleshooting"
                 ]
@@ -2358,6 +2376,7 @@
                       "de/user-guide/data-migration/how-tos/update-existing-records-via-import",
                       "de/user-guide/data-migration/how-tos/fix-import-errors",
                       "de/user-guide/data-migration/how-tos/export-your-data",
+                      "de/user-guide/data-migration/how-tos/export-faq",
                       "de/user-guide/data-migration/how-tos/import-data-via-api",
                       "de/user-guide/data-migration/how-tos/migrating-from-other-crms",
                       "de/user-guide/data-migration/how-tos/migrating-from-self-hosted-to-cloud"
@@ -2460,6 +2479,7 @@
                     "pages": [
                       "de/user-guide/ai/capabilities/ai-chatbot",
                       "de/user-guide/ai/capabilities/ai-agents",
+                      "de/user-guide/ai/capabilities/mcp",
                       "de/user-guide/ai/capabilities/permissions-access-control"
                     ]
                   },
@@ -2482,6 +2502,7 @@
                       {
                         "group": "Ansichten",
                         "pages": [
+                          "de/user-guide/views-pipelines/overview",
                           "de/user-guide/views-pipelines/capabilities/table-views",
                           "de/user-guide/views-pipelines/capabilities/kanban-views",
                           "de/user-guide/views-pipelines/capabilities/calendar-view",
@@ -2707,6 +2728,7 @@
                 "pages": [
                   "de/developers/self-host/capabilities/docker-compose",
                   "de/developers/self-host/capabilities/setup",
+                  "de/developers/self-host/capabilities/key-rotation",
                   "de/developers/self-host/capabilities/upgrade-guide",
                   "de/developers/self-host/capabilities/troubleshooting"
                 ]
@@ -2811,6 +2833,7 @@
                       "es/user-guide/data-migration/how-tos/update-existing-records-via-import",
                       "es/user-guide/data-migration/how-tos/fix-import-errors",
                       "es/user-guide/data-migration/how-tos/export-your-data",
+                      "es/user-guide/data-migration/how-tos/export-faq",
                       "es/user-guide/data-migration/how-tos/import-data-via-api",
                       "es/user-guide/data-migration/how-tos/migrating-from-other-crms",
                       "es/user-guide/data-migration/how-tos/migrating-from-self-hosted-to-cloud"
@@ -2933,6 +2956,7 @@
                     "pages": [
                       "es/user-guide/ai/capabilities/ai-chatbot",
                       "es/user-guide/ai/capabilities/ai-agents",
+                      "es/user-guide/ai/capabilities/mcp",
                       "es/user-guide/ai/capabilities/permissions-access-control"
                     ]
                   },
@@ -2955,6 +2979,7 @@
                       {
                         "group": "Vistas",
                         "pages": [
+                          "es/user-guide/views-pipelines/overview",
                           "es/user-guide/views-pipelines/capabilities/table-views",
                           "es/user-guide/views-pipelines/capabilities/kanban-views",
                           "es/user-guide/views-pipelines/capabilities/calendar-view",
@@ -3190,6 +3215,7 @@
                   "es/developers/self-host/capabilities/docker-compose",
                   "es/developers/self-host/capabilities/setup",
                   "es/developers/self-host/capabilities/security",
+                  "es/developers/self-host/capabilities/key-rotation",
                   "es/developers/self-host/capabilities/upgrade-guide",
                   "es/developers/self-host/capabilities/troubleshooting"
                 ]
@@ -3473,6 +3499,7 @@
                       "it/user-guide/data-migration/how-tos/update-existing-records-via-import",
                       "it/user-guide/data-migration/how-tos/fix-import-errors",
                       "it/user-guide/data-migration/how-tos/export-your-data",
+                      "it/user-guide/data-migration/how-tos/export-faq",
                       "it/user-guide/data-migration/how-tos/import-data-via-api",
                       "it/user-guide/data-migration/how-tos/migrating-from-other-crms",
                       "it/user-guide/data-migration/how-tos/migrating-from-self-hosted-to-cloud"
@@ -3595,6 +3622,7 @@
                     "pages": [
                       "it/user-guide/ai/capabilities/ai-chatbot",
                       "it/user-guide/ai/capabilities/ai-agents",
+                      "it/user-guide/ai/capabilities/mcp",
                       "it/user-guide/ai/capabilities/permissions-access-control"
                     ]
                   },
@@ -3618,6 +3646,7 @@
                       {
                         "group": "Viste",
                         "pages": [
+                          "it/user-guide/views-pipelines/overview",
                           "it/user-guide/views-pipelines/capabilities/table-views",
                           "it/user-guide/views-pipelines/capabilities/kanban-views",
                           "it/user-guide/views-pipelines/capabilities/calendar-view",
@@ -3810,6 +3839,7 @@
                       "it/developers/extend/apps/logic/connections",
                       "it/developers/extend/apps/logic/messaging-channels",
                       "it/developers/extend/apps/logic/inbox",
+                      "it/developers/extend/apps/logic/events",
                       "it/developers/extend/apps/logic/credits"
                     ]
                   },
@@ -3853,6 +3883,7 @@
                   "it/developers/self-host/capabilities/docker-compose",
                   "it/developers/self-host/capabilities/setup",
                   "it/developers/self-host/capabilities/security",
+                  "it/developers/self-host/capabilities/key-rotation",
                   "it/developers/self-host/capabilities/upgrade-guide",
                   "it/developers/self-host/capabilities/troubleshooting"
                 ]
@@ -4135,6 +4166,7 @@
                       "ja/user-guide/data-migration/how-tos/update-existing-records-via-import",
                       "ja/user-guide/data-migration/how-tos/fix-import-errors",
                       "ja/user-guide/data-migration/how-tos/export-your-data",
+                      "ja/user-guide/data-migration/how-tos/export-faq",
                       "ja/user-guide/data-migration/how-tos/import-data-via-api",
                       "ja/user-guide/data-migration/how-tos/migrating-from-other-crms",
                       "ja/user-guide/data-migration/how-tos/migrating-from-self-hosted-to-cloud"
@@ -4237,6 +4269,7 @@
                     "pages": [
                       "ja/user-guide/ai/capabilities/ai-chatbot",
                       "ja/user-guide/ai/capabilities/ai-agents",
+                      "ja/user-guide/ai/capabilities/mcp",
                       "ja/user-guide/ai/capabilities/permissions-access-control"
                     ]
                   },
@@ -4259,6 +4292,7 @@
                       {
                         "group": "ビュー",
                         "pages": [
+                          "ja/user-guide/views-pipelines/overview",
                           "ja/user-guide/views-pipelines/capabilities/table-views",
                           "ja/user-guide/views-pipelines/capabilities/kanban-views",
                           "ja/user-guide/views-pipelines/capabilities/calendar-view",
@@ -4484,6 +4518,7 @@
                 "pages": [
                   "ja/developers/self-host/capabilities/docker-compose",
                   "ja/developers/self-host/capabilities/setup",
+                  "ja/developers/self-host/capabilities/key-rotation",
                   "ja/developers/self-host/capabilities/upgrade-guide",
                   "ja/developers/self-host/capabilities/troubleshooting"
                 ]
@@ -4587,6 +4622,7 @@
                       "ko/user-guide/data-migration/how-tos/update-existing-records-via-import",
                       "ko/user-guide/data-migration/how-tos/fix-import-errors",
                       "ko/user-guide/data-migration/how-tos/export-your-data",
+                      "ko/user-guide/data-migration/how-tos/export-faq",
                       "ko/user-guide/data-migration/how-tos/import-data-via-api",
                       "ko/user-guide/data-migration/how-tos/migrating-from-other-crms",
                       "ko/user-guide/data-migration/how-tos/migrating-from-self-hosted-to-cloud"
@@ -4689,6 +4725,7 @@
                     "pages": [
                       "ko/user-guide/ai/capabilities/ai-chatbot",
                       "ko/user-guide/ai/capabilities/ai-agents",
+                      "ko/user-guide/ai/capabilities/mcp",
                       "ko/user-guide/ai/capabilities/permissions-access-control"
                     ]
                   },
@@ -4711,6 +4748,7 @@
                       {
                         "group": "보기",
                         "pages": [
+                          "ko/user-guide/views-pipelines/overview",
                           "ko/user-guide/views-pipelines/capabilities/table-views",
                           "ko/user-guide/views-pipelines/capabilities/kanban-views",
                           "ko/user-guide/views-pipelines/capabilities/calendar-view",
@@ -4936,6 +4974,7 @@
                 "pages": [
                   "ko/developers/self-host/capabilities/docker-compose",
                   "ko/developers/self-host/capabilities/setup",
+                  "ko/developers/self-host/capabilities/key-rotation",
                   "ko/developers/self-host/capabilities/upgrade-guide",
                   "ko/developers/self-host/capabilities/troubleshooting"
                 ]
@@ -5039,6 +5078,7 @@
                       "pt/user-guide/data-migration/how-tos/update-existing-records-via-import",
                       "pt/user-guide/data-migration/how-tos/fix-import-errors",
                       "pt/user-guide/data-migration/how-tos/export-your-data",
+                      "pt/user-guide/data-migration/how-tos/export-faq",
                       "pt/user-guide/data-migration/how-tos/import-data-via-api",
                       "pt/user-guide/data-migration/how-tos/migrating-from-other-crms",
                       "pt/user-guide/data-migration/how-tos/migrating-from-self-hosted-to-cloud"
@@ -5141,6 +5181,7 @@
                     "pages": [
                       "pt/user-guide/ai/capabilities/ai-chatbot",
                       "pt/user-guide/ai/capabilities/ai-agents",
+                      "pt/user-guide/ai/capabilities/mcp",
                       "pt/user-guide/ai/capabilities/permissions-access-control"
                     ]
                   },
@@ -5163,6 +5204,7 @@
                       {
                         "group": "Visualizações",
                         "pages": [
+                          "pt/user-guide/views-pipelines/overview",
                           "pt/user-guide/views-pipelines/capabilities/table-views",
                           "pt/user-guide/views-pipelines/capabilities/kanban-views",
                           "pt/user-guide/views-pipelines/capabilities/calendar-view",
@@ -5388,6 +5430,7 @@
                 "pages": [
                   "pt/developers/self-host/capabilities/docker-compose",
                   "pt/developers/self-host/capabilities/setup",
+                  "pt/developers/self-host/capabilities/key-rotation",
                   "pt/developers/self-host/capabilities/upgrade-guide",
                   "pt/developers/self-host/capabilities/troubleshooting"
                 ]
@@ -5492,6 +5535,7 @@
                       "ro/user-guide/data-migration/how-tos/update-existing-records-via-import",
                       "ro/user-guide/data-migration/how-tos/fix-import-errors",
                       "ro/user-guide/data-migration/how-tos/export-your-data",
+                      "ro/user-guide/data-migration/how-tos/export-faq",
                       "ro/user-guide/data-migration/how-tos/import-data-via-api",
                       "ro/user-guide/data-migration/how-tos/migrating-from-other-crms",
                       "ro/user-guide/data-migration/how-tos/migrating-from-self-hosted-to-cloud"
@@ -5614,6 +5658,7 @@
                     "pages": [
                       "ro/user-guide/ai/capabilities/ai-chatbot",
                       "ro/user-guide/ai/capabilities/ai-agents",
+                      "ro/user-guide/ai/capabilities/mcp",
                       "ro/user-guide/ai/capabilities/permissions-access-control"
                     ]
                   },
@@ -5637,6 +5682,7 @@
                       {
                         "group": "Vizualizări",
                         "pages": [
+                          "ro/user-guide/views-pipelines/overview",
                           "ro/user-guide/views-pipelines/capabilities/table-views",
                           "ro/user-guide/views-pipelines/capabilities/kanban-views",
                           "ro/user-guide/views-pipelines/capabilities/calendar-view",
@@ -5829,6 +5875,7 @@
                       "ro/developers/extend/apps/logic/connections",
                       "ro/developers/extend/apps/logic/messaging-channels",
                       "ro/developers/extend/apps/logic/inbox",
+                      "ro/developers/extend/apps/logic/events",
                       "ro/developers/extend/apps/logic/credits"
                     ]
                   },
@@ -5872,6 +5919,7 @@
                   "ro/developers/self-host/capabilities/docker-compose",
                   "ro/developers/self-host/capabilities/setup",
                   "ro/developers/self-host/capabilities/security",
+                  "ro/developers/self-host/capabilities/key-rotation",
                   "ro/developers/self-host/capabilities/upgrade-guide",
                   "ro/developers/self-host/capabilities/troubleshooting"
                 ]
@@ -6154,6 +6202,7 @@
                       "ru/user-guide/data-migration/how-tos/update-existing-records-via-import",
                       "ru/user-guide/data-migration/how-tos/fix-import-errors",
                       "ru/user-guide/data-migration/how-tos/export-your-data",
+                      "ru/user-guide/data-migration/how-tos/export-faq",
                       "ru/user-guide/data-migration/how-tos/import-data-via-api",
                       "ru/user-guide/data-migration/how-tos/migrating-from-other-crms",
                       "ru/user-guide/data-migration/how-tos/migrating-from-self-hosted-to-cloud"
@@ -6276,6 +6325,7 @@
                     "pages": [
                       "ru/user-guide/ai/capabilities/ai-chatbot",
                       "ru/user-guide/ai/capabilities/ai-agents",
+                      "ru/user-guide/ai/capabilities/mcp",
                       "ru/user-guide/ai/capabilities/permissions-access-control"
                     ]
                   },
@@ -6298,6 +6348,7 @@
                       {
                         "group": "Представления",
                         "pages": [
+                          "ru/user-guide/views-pipelines/overview",
                           "ru/user-guide/views-pipelines/capabilities/table-views",
                           "ru/user-guide/views-pipelines/capabilities/kanban-views",
                           "ru/user-guide/views-pipelines/capabilities/calendar-view",
@@ -6532,6 +6583,7 @@
                   "ru/developers/self-host/capabilities/docker-compose",
                   "ru/developers/self-host/capabilities/setup",
                   "ru/developers/self-host/capabilities/security",
+                  "ru/developers/self-host/capabilities/key-rotation",
                   "ru/developers/self-host/capabilities/upgrade-guide",
                   "ru/developers/self-host/capabilities/troubleshooting"
                 ]
@@ -6813,6 +6865,7 @@
                       "tr/user-guide/data-migration/how-tos/update-existing-records-via-import",
                       "tr/user-guide/data-migration/how-tos/fix-import-errors",
                       "tr/user-guide/data-migration/how-tos/export-your-data",
+                      "tr/user-guide/data-migration/how-tos/export-faq",
                       "tr/user-guide/data-migration/how-tos/import-data-via-api",
                       "tr/user-guide/data-migration/how-tos/migrating-from-other-crms",
                       "tr/user-guide/data-migration/how-tos/migrating-from-self-hosted-to-cloud"
@@ -6915,6 +6968,7 @@
                     "pages": [
                       "tr/user-guide/ai/capabilities/ai-chatbot",
                       "tr/user-guide/ai/capabilities/ai-agents",
+                      "tr/user-guide/ai/capabilities/mcp",
                       "tr/user-guide/ai/capabilities/permissions-access-control"
                     ]
                   },
@@ -6937,6 +6991,7 @@
                       {
                         "group": "Görünümler",
                         "pages": [
+                          "tr/user-guide/views-pipelines/overview",
                           "tr/user-guide/views-pipelines/capabilities/table-views",
                           "tr/user-guide/views-pipelines/capabilities/kanban-views",
                           "tr/user-guide/views-pipelines/capabilities/calendar-view",
@@ -7162,6 +7217,7 @@
                 "pages": [
                   "tr/developers/self-host/capabilities/docker-compose",
                   "tr/developers/self-host/capabilities/setup",
+                  "tr/developers/self-host/capabilities/key-rotation",
                   "tr/developers/self-host/capabilities/upgrade-guide",
                   "tr/developers/self-host/capabilities/troubleshooting"
                 ]
@@ -7265,6 +7321,7 @@
                       "zh/user-guide/data-migration/how-tos/update-existing-records-via-import",
                       "zh/user-guide/data-migration/how-tos/fix-import-errors",
                       "zh/user-guide/data-migration/how-tos/export-your-data",
+                      "zh/user-guide/data-migration/how-tos/export-faq",
                       "zh/user-guide/data-migration/how-tos/import-data-via-api",
                       "zh/user-guide/data-migration/how-tos/migrating-from-other-crms",
                       "zh/user-guide/data-migration/how-tos/migrating-from-self-hosted-to-cloud"
@@ -7367,6 +7424,7 @@
                     "pages": [
                       "zh/user-guide/ai/capabilities/ai-chatbot",
                       "zh/user-guide/ai/capabilities/ai-agents",
+                      "zh/user-guide/ai/capabilities/mcp",
                       "zh/user-guide/ai/capabilities/permissions-access-control"
                     ]
                   },
@@ -7389,6 +7447,7 @@
                       {
                         "group": "视图",
                         "pages": [
+                          "zh/user-guide/views-pipelines/overview",
                           "zh/user-guide/views-pipelines/capabilities/table-views",
                           "zh/user-guide/views-pipelines/capabilities/kanban-views",
                           "zh/user-guide/views-pipelines/capabilities/calendar-view",
@@ -7614,6 +7673,7 @@
                 "pages": [
                   "zh/developers/self-host/capabilities/docker-compose",
                   "zh/developers/self-host/capabilities/setup",
+                  "zh/developers/self-host/capabilities/key-rotation",
                   "zh/developers/self-host/capabilities/upgrade-guide",
                   "zh/developers/self-host/capabilities/troubleshooting"
                 ]

@@ -9,5 +9,5 @@ export type BaseUniversalDeleteWorkspaceMigrationAction<
   universalIdentifier: string;
   type: typeof WORKSPACE_MIGRATION_ACTION_TYPE.delete;
   metadataName: T;
-  flatEntity?: MetadataUniversalFlatEntity<T>;
+  flatEntity: MetadataUniversalFlatEntity<T>;
 };

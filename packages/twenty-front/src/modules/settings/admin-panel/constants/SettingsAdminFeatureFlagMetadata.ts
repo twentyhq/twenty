@@ -20,17 +20,9 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
     label: msg`Record sharing`,
     description: msg`Let people restrict and share individual records.`,
   },
-  [FeatureFlagKey.IS_CALENDAR_INTERNAL_EVENTS_FILTER_ENABLED]: {
-    label: msg`Skip internal meetings`,
-    description: msg`Skip calendar events with no participant outside the workspace domain, unless internal import is turned on.`,
-  },
   [FeatureFlagKey.IS_INTERNAL_IMPORT_COLUMN_ENABLED]: {
     label: msg`Internal import setting column`,
     description: msg`Read the internal import setting from its new workspace column. Turned on by the 2.59 upgrade.`,
-  },
-  [FeatureFlagKey.IS_CALENDAR_RECURRING_EVENT_HORIZON_ENABLED]: {
-    label: msg`Import recurring meetings 90 days ahead`,
-    description: msg`Import occurrences of recurring Google Calendar meetings up to 90 days ahead only, and import later occurrences as they come within 90 days.`,
   },
   [FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED]: {
     label: msg`Customizable sidebar`,
@@ -52,18 +44,15 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
     label: msg`MCP servers`,
     description: msg`Register external MCP servers in Developers settings and expose their tools to AI chat.`,
   },
-  [FeatureFlagKey.IS_CHANNEL_VISIBILITY_RLS_ENABLED]: {
-    label: msg`Channel visibility through rules`,
-    description: msg`In progress: enforce message and calendar channel visibility with record-level permission rules. Needs relation hops and related record paths.`,
+  // TODO(@charlesBochet): remove after 2026-12-27. Temporary channel write access for admins and API keys, only to unblock customers who reported broken links, merges and deletes
+  [FeatureFlagKey.IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED]: {
+    label: msg`Admin channel write access`,
+    description: msg`Turn on for a workspace that reported broken links, merges or deletes. Gives the Admin role back its write access to messages and calendar events, without letting it see more of them.`,
   },
   // TODO(@charlesBochet): remove the API key channel visibility exemption after 2026-11-30
   [FeatureFlagKey.IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS]: {
     label: msg`Channel visibility on API keys`,
-    description: msg`Remove the message and calendar access of API keys on roles assignable to users. While off, those API keys read them as a member who doesn't own the channel would.`,
-  },
-  [FeatureFlagKey.IS_GETTING_STARTED_ENABLED]: {
-    label: msg`Getting started`,
-    description: msg`Show the Getting started page and sidebar card, and open it on landing during the trial.`,
+    description: msg`Remove the message and calendar access of API keys on roles assignable to users. While off, those API keys read them as a member who doesn't own the channel would, and keep their role's write access to them.`,
   },
   [FeatureFlagKey.IS_PRIVATE_RECORDS_ENABLED]: {
     label: msg`Private records`,
@@ -92,5 +81,9 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
   [FeatureFlagKey.IS_INBOX_OBJECT_NAMING_ENABLED]: {
     label: msg`Inbox object names`,
     description: msg`Use the inbox names for the chat thread and message objects. Turned on by the workspace upgrade that renames them, so don't toggle it by hand.`,
+  },
+  [FeatureFlagKey.IS_DASHBOARD_FILTERS_ENABLED]: {
+    label: msg`Dashboard filters`,
+    description: msg`Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it.`,
   },
 };

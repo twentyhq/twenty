@@ -23,13 +23,18 @@ import {
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useContext, useMemo } from 'react';
 import { isString } from '@sniptt/guards';
-import { evaluateConditionalAvailabilityExpression } from 'twenty-shared/conditional-availability';
+import { evaluateConditionalEvaluationExpression } from 'twenty-shared/conditional-evaluation';
 import {
   ContextStorePageType,
   StandardObjectNameSingular,
   type CommandMenuContextApi,
 } from 'twenty-shared/types';
 import { EngineComponentKey } from '~/generated-metadata/graphql';
+
+const INBOX_HEADER_UNPINNED_COMMANDS = new Set<EngineComponentKey>([
+  EngineComponentKey.ADD_TO_FAVORITES,
+  EngineComponentKey.REMOVE_FROM_FAVORITES,
+]);
 
 const WORKSPACE_DEFINITION_COMMANDS = new Set<EngineComponentKey>([
   EngineComponentKey.ADD_TO_FAVORITES,
@@ -142,7 +147,7 @@ export const CommandMenuContextProviderContent = ({
       .filter(doesCommandMenuItemMatchSelectionState(hasSelectedRecords))
       .filter(doesCommandMenuItemMatchPageLayoutId(effectivePageLayoutId))
       .filter((item) =>
-        evaluateConditionalAvailabilityExpression(
+        evaluateConditionalEvaluationExpression(
           item.conditionalAvailabilityExpression,
           commandMenuContextApiForAvailability,
         ),
@@ -152,9 +157,11 @@ export const CommandMenuContextProviderContent = ({
           {
             ...item,
             isPinned:
-              item.isPinned ||
-              (isInboxHeader &&
-                item.engineComponentKey === EngineComponentKey.SHARE_RECORD),
+              item.isPinned &&
+              !(
+                isInboxHeader &&
+                INBOX_HEADER_UNPINNED_COMMANDS.has(item.engineComponentKey)
+              ),
           },
           commandMenuContextApiForAvailability,
         ),

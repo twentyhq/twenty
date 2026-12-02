@@ -26,7 +26,7 @@ Before setting up the workflow:
 ### Step 1: Configure the Trigger
 
 1. Go to **Workflows** and create a new workflow
-2. Select **Manual Trigger**
+2. Select **Launch manually** as the trigger, with **Single** availability
 3. Choose the object you want to attach PDFs to (e.g., **Company** or **Opportunity**)
 
 <Tip>
@@ -101,11 +101,12 @@ export const main = async (
   const response = await fetch(metadataGraphqlEndpoint, {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${authToken}`
+        Authorization: `Bearer ${authToken}`,
+        'Content-Type': 'application/json',
       },
-      body: {
+      body: JSON.stringify({
         query: fieldMetadataIdQuery,
-      }
+      }),
     });
   const result = await response.json();
   const uploadFileFieldMetadataId = result.data.objects.edges.find(object => object.node.nameSingular === 'attachment').node.fieldsList.find(field => field.name === 'file').id;
@@ -277,11 +278,10 @@ export const main = async (
 
 ### Step 4: Test and Activate
 
-1. Save the workflow
+1. Activate the workflow (manual workflows only appear on records once activated)
 2. Navigate to a Company record
-3. Click the **⋮** menu and select your workflow
+3. Run your workflow from the command menu (`Cmd+K`), or from its button in the top bar if the trigger's **Navbar** is set to Pinned
 4. Check the **Attachments** section on the record to verify the PDF was attached
-5. Activate the workflow
 
 ## Combining with PDF Generation Services
 
@@ -292,7 +292,7 @@ For creating dynamic quotes or invoices:
 | Step | Action | Purpose |
 |------|--------|---------|
 | 1 | Manual Trigger (Company) | User initiates on a record |
-| 2 | Search Record | Get Opportunity or line item details |
+| 2 | Search Records | Get Opportunity or line item details |
 | 3 | HTTP Request | Call PDF generation API with record data |
 | 4 | Logic Function | Download and attach the generated PDF |
 

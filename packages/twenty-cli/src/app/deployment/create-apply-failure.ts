@@ -30,6 +30,10 @@ const getOutcome = ({
     return 'not-started';
   }
 
+  if (phase === 'deferredOperations') {
+    return 'applied';
+  }
+
   if (phase === 'upload' && upload.fileCount > 0) {
     return 'partial';
   }
@@ -55,6 +59,10 @@ const getRecoveryHint = ({
   phase: AppApplyPhase;
   outcome: AppApplyOutcome;
 }) => {
+  if (outcome === 'applied') {
+    return 'The app is applied, but its deferred operations may still be running. Wait for them before applying or uninstalling again.';
+  }
+
   if (outcome === 'not-started') {
     return 'Fix the problem, then run twenty app apply again. It rebuilds the app and requests a fresh plan.';
   }

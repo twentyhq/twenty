@@ -275,7 +275,7 @@ export class AgentChatChannelService {
 
           const threadRepository =
             transactionScope.getRepositoryWithoutPermissionChecks<AgentChatThreadWorkspaceEntity>(
-              'agentChatThread',
+              'inboxThread',
               { shouldSkipEventEmission: true },
             );
           const threadsBefore = await threadRepository.find({

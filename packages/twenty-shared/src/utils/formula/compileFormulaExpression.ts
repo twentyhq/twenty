@@ -54,7 +54,6 @@ export const compileFormulaExpression = ({
 }: {
   expression: string;
   fields: ValidationRuleFieldDescriptor[];
-  // The field's evaluation, which the other expression of a currency formula can make stored
   evaluation?: FieldMetadataFormulaEvaluation;
 }): ValidationRuleCompilationResult => {
   const compilation = compileExpression({
@@ -99,12 +98,50 @@ export const compileFormulaExpression = ({
     };
   }
 
-  const isStored =
-    evaluation === 'STORED' ||
+  const isAggregating =
     getFormulaEvaluationFromBindings({
       bindings: compilation.bindings,
       fields,
     }) === 'STORED';
+
+  if (isAggregating && evaluation === 'QUERY_TIME') {
+    return {
+      isValid: false,
+      errorMessage:
+        'A formula that aggregates related records must be stored, as it is too costly to compute on every read',
+      errorCode: 'AGGREGATE_IN_LIVE_FORMULA',
+    };
+  }
+
+  if (evaluation === 'WRITE_TIME') {
+    const readFields = Object.values(compilation.bindings).map(
+      (universalIdentifier) =>
+        fields.find(
+          (field) => field.universalIdentifier === universalIdentifier,
+        ),
+    );
+    // Neither changes with a write of this record, so the value would go stale without one
+    const unsupportedField = readFields.find(
+      (field) =>
+        isDefined(field?.relationType) || field?.formulaEvaluation === 'STORED',
+    );
+
+    if (isDefined(unsupportedField)) {
+      return {
+        isValid: false,
+        errorMessage: isDefined(unsupportedField.relationType)
+          ? `A formula computed on save reads only its own record, and "${unsupportedField.name}" is a relation. Compute it in the background instead.`
+          : `A formula computed on save cannot read "${unsupportedField.name}", which is computed in the background. Compute it in the background too.`,
+        errorCode: isDefined(unsupportedField.relationType)
+          ? 'RELATED_RECORD_IN_WRITE_TIME_FORMULA'
+          : 'BACKGROUND_FORMULA_IN_WRITE_TIME_FORMULA',
+        errorParams: { fieldName: unsupportedField.name },
+      };
+    }
+  }
+
+  const isStored =
+    evaluation === 'STORED' || evaluation === 'WRITE_TIME' || isAggregating;
   // `now` moves without any record changing, so a stored value reading it would go stale
   const unsupportedPath = isStored
     ? paths.find((path) => path === VALIDATION_RULE_NOW_VARIABLE_NAME)
@@ -124,7 +161,7 @@ export const compileFormulaExpression = ({
   if (isDefined(unsupportedPath)) {
     return {
       isValid: false,
-      errorMessage: `A formula that aggregates related records is stored, so it cannot read "${unsupportedPath}". Aggregate in this field and read it from another formula.`,
+      errorMessage: `A stored formula cannot read "${unsupportedPath}". Read it from a live formula instead.`,
       errorCode: 'NOT_SUPPORTED_IN_STORED_FORMULA',
       errorParams: { path: unsupportedPath },
     };

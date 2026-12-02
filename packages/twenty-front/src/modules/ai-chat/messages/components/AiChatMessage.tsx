@@ -16,6 +16,9 @@ import { getFieldFilesValueFromFilePart } from '@/chat/utils/getFieldFilesValueF
 
 import { ChatMessageDaySeparator } from '@/chat/components/ChatMessageDaySeparator';
 import { AiChatMessageAuthorHeader } from '@/ai-chat/messages/components/AiChatMessageAuthorHeader';
+import { AiChatToolsOnlyTurn } from '@/ai-chat/messages/components/AiChatToolsOnlyTurn';
+import { useHasAiChatMessageFinishedStreamingInView } from '@/ai-chat/messages/hooks/useHasAiChatMessageFinishedStreamingInView';
+import { isToolsOnlyAiChatMessage } from '@/ai-chat/messages/utils/isToolsOnlyAiChatMessage';
 import { AiChatMessageReplyQuote } from '@/ai-chat/messages/components/AiChatMessageReplyQuote';
 import { AiChatMessagePartsRenderer } from '@/ai-chat/messages/components/AiChatMessagePartsRenderer';
 import { AiChatMessageReactions } from '@/ai-chat/messages/components/AiChatMessageReactions';
@@ -37,6 +40,8 @@ import { aiChatMessageReactionsFamilyState } from '@/ai-chat/states/server/aiCha
 import { AI_CHAT_UNGROUPED_MESSAGE_POSITION } from '@/ai-chat/messages/constants/AiChatUngroupedMessagePosition';
 import { aiChatThreadMessageFamilySelector } from '@/ai-chat/states/selectors/aiChatThreadMessageFamilySelector';
 import { isAiChatMessageOwn } from '@/ai-chat/messages/utils/isAiChatMessageOwn';
+import { isAiChatApplicationPromptMessage } from '@/ai-chat/messages/utils/isAiChatApplicationPromptMessage';
+import { AiChatApplicationPromptNotice } from '@/ai-chat/messages/components/AiChatApplicationPromptNotice';
 import { getAiChatMessageText } from '@/ai-chat/messages/utils/getAiChatMessageText';
 import { parseAiChatMessageQuote } from '@/ai-chat/messages/utils/parseAiChatMessageQuote';
 import { getAiChatSenderLabel } from '@/ai-chat/utils/getAiChatSenderLabel';
@@ -174,6 +179,12 @@ export const AiChatMessage = ({
     aiChatMessageReactionsFamilyState,
     { messageId },
   );
+  const hasFinishedStreamingInView = useHasAiChatMessageFinishedStreamingInView(
+    {
+      messageId,
+      isStreaming: isLastMessageStreaming,
+    },
+  );
 
   if (
     !isDefined(aiChatMessage) ||
@@ -218,16 +229,52 @@ export const AiChatMessage = ({
   const hasDaySeparator = isAiChatInboxEnabled && isFirstOfDay;
   const isFirstUnread =
     isAiChatInboxEnabled && aiChatFirstUnreadMessageId === messageId;
+  const separators = (
+    <>
+      {hasDaySeparator && (
+        <ChatMessageDaySeparator
+          date={createdAt}
+          isFirstUnread={isFirstUnread}
+        />
+      )}
+      {isFirstUnread && !hasDaySeparator && (
+        <LabeledSeparator
+          labelPosition="end"
+          tone="danger"
+          hasStartMarker
+        >{t`New`}</LabeledSeparator>
+      )}
+    </>
+  );
+
+  const attachments = aiChatMessage.parts
+    .filter(isExtendedFileUIPart)
+    .map(getFieldFilesValueFromFilePart);
+
+  if (isAiChatApplicationPromptMessage(aiChatMessage)) {
+    return (
+      <>
+        {separators}
+        <AiChatApplicationPromptNotice message={aiChatMessage} />
+        {isNonEmptyArray(attachments) && (
+          <ChatMessageAttachments files={attachments} isRightAligned={false} />
+        )}
+      </>
+    );
+  }
+
   const hasFooter =
     hasContent && (!isAiChatInboxEnabled || hasReactions || hasFooterTimestamp);
   const isTightlyGroupedWithNext =
     isGroupedWithNext && !hasVisibleTimeInBubble && !hasFooter;
   const shouldShowError =
     isDefined(error) && aiChatMessage.role === AGENT_MESSAGE_ROLE.ASSISTANT;
+  const isToolsOnlyTurn =
+    isAiChatInboxEnabled &&
+    !isLastMessageStreaming &&
+    !shouldShowError &&
+    isToolsOnlyAiChatMessage(aiChatMessage);
 
-  const attachments = aiChatMessage.parts
-    .filter(isExtendedFileUIPart)
-    .map(getFieldFilesValueFromFilePart);
   const messageText = getAiChatMessageText(aiChatMessage);
   const messageQuote =
     isAiChatInboxEnabled && isUser
@@ -242,6 +289,7 @@ export const AiChatMessage = ({
       );
   const messageContent = (
     <AiChatMessagePartsRenderer
+      messageId={messageId}
       isUserMessage={isUser}
       isLastMessageStreaming={isLastMessageStreaming}
       messageParts={messageParts}
@@ -273,19 +321,7 @@ export const AiChatMessage = ({
 
   return (
     <>
-      {hasDaySeparator && (
-        <ChatMessageDaySeparator
-          date={createdAt}
-          isFirstUnread={isFirstUnread}
-        />
-      )}
-      {isFirstUnread && !hasDaySeparator && (
-        <LabeledSeparator
-          labelPosition="end"
-          tone="danger"
-          hasStartMarker
-        >{t`New`}</LabeledSeparator>
-      )}
+      {separators}
       <StyledMessageRow
         isRightAligned={isRightAligned}
         isTightlyGroupedWithNext={isTightlyGroupedWithNext}
@@ -298,7 +334,7 @@ export const AiChatMessage = ({
         tabIndex={hasFloatingActions && isTouchDevice ? -1 : undefined}
         data-agent-chat-message-id={messageId}
       >
-        {hasHeader && (
+        {hasHeader && !isToolsOnlyTurn && (
           <AiChatMessageAuthorHeader
             messageId={messageId}
             role={aiChatMessage.role}
@@ -321,7 +357,15 @@ export const AiChatMessage = ({
               quote={messageQuote}
             />
           )}
-          {isUser ? (
+          {isToolsOnlyTurn && (
+            <AiChatToolsOnlyTurn
+              message={aiChatMessage}
+              hasTrailingSpace={hasFinishedStreamingInView && hasHeader}
+            >
+              {messageContent}
+            </AiChatToolsOnlyTurn>
+          )}
+          {!isToolsOnlyTurn && isUser && (
             <AiChatUserMessageText
               messageId={messageId}
               isOtherMember={isOtherMemberMessage}
@@ -329,7 +373,8 @@ export const AiChatMessage = ({
             >
               {messageContent}
             </AiChatUserMessageText>
-          ) : (
+          )}
+          {!isToolsOnlyTurn && !isUser && (
             <StyledChatMessageBubble>{messageContent}</StyledChatMessageBubble>
           )}
           {isNonEmptyArray(attachments) && (

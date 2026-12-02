@@ -11,7 +11,7 @@ import {
 } from '@modelcontextprotocol/server';
 import * as Sentry from '@sentry/node';
 import { type ToolSet } from 'ai';
-import { type ToolCategory } from 'twenty-shared/ai';
+import { ToolCategory } from 'twenty-shared/ai';
 import { type ActorMetadata, FieldActorSource } from 'twenty-shared/types';
 import { assertUnreachable, isDefined } from 'twenty-shared/utils';
 
@@ -21,17 +21,23 @@ import { MCP_GENERIC_MODE_LISTED_TOOL_CATEGORIES } from 'src/engine/api/mcp/cons
 import { MCP_METHODS_RETURNING_INSTRUCTIONS } from 'src/engine/api/mcp/constants/mcp-methods-returning-instructions.constant';
 import { MCP_RESULT_CACHE_HINTS } from 'src/engine/api/mcp/constants/mcp-result-cache-hints.constant';
 import { MCP_SERVER_CAPABILITIES } from 'src/engine/api/mcp/constants/mcp-server-capabilities.constant';
-import { MCP_EXECUTE_TOOL_ANNOTATIONS } from 'src/engine/api/mcp/constants/mcp-execute-tool-annotations.const';
+import { MCP_EXECUTE_TOOL_ANNOTATIONS } from 'src/engine/api/mcp/constants/mcp-execute-tool-annotations.constant';
 import { MCP_OPEN_WORLD_READ_ONLY_TOOL_ANNOTATIONS } from 'src/engine/api/mcp/constants/mcp-open-world-read-only-tool-annotations.constant';
 import { MCP_PROGRESS_NOTIFICATION_METHOD } from 'src/engine/api/mcp/constants/mcp-progress-notification.constant';
-import { MCP_SERVER_INFO } from 'src/engine/api/mcp/constants/mcp-server-info.const';
+import { MCP_SERVER_INFO } from 'src/engine/api/mcp/constants/mcp-server-info.constant';
 import {
   McpException,
   McpExceptionCode,
 } from 'src/engine/api/mcp/exceptions/mcp.exception';
 import { McpInstructionBuilderService } from 'src/engine/api/mcp/services/mcp-instruction-builder.service';
 import { McpToolExecutorService } from 'src/engine/api/mcp/services/mcp-tool-executor.service';
-import { createGenericRecordTools } from 'src/engine/api/mcp/tools/generic-record-tools.tool';
+import { MCP_RECORD_TOOL_STYLE_BY_MODE } from 'src/engine/api/mcp/constants/mcp-record-tool-style-by-mode.constant';
+import { annotateGenericRecordTools } from 'src/engine/api/mcp/utils/annotate-generic-record-tools.util';
+import { createGenericRecordTools } from 'src/engine/core-modules/tool-provider/tools/generic-record-tools.tool';
+import {
+  createGetWorkspaceSchemaTool,
+  GET_WORKSPACE_SCHEMA_TOOL_NAME,
+} from 'src/engine/api/mcp/tools/get-workspace-schema.tool';
 import {
   createListObjectMetadataNamesTool,
   LIST_OBJECT_METADATA_NAMES_TOOL_NAME,
@@ -70,6 +76,8 @@ import {
   LOAD_SKILL_TOOL_NAME,
 } from 'src/engine/core-modules/tool-provider/tools/load-skill.tool';
 import { type FlatWorkspace } from 'src/engine/core-modules/workspace/types/flat-workspace.type';
+import { WorkspaceSchemaCardService } from 'src/engine/core-modules/tool-provider/services/workspace-schema-card.service';
+import { buildWorkspaceSchemaCard } from 'src/engine/core-modules/tool-provider/utils/build-workspace-schema-card.util';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { SkillService } from 'src/engine/metadata-modules/skill/skill.service';
 import { handleException } from 'src/engine/utils/global-exception-handler.util';
@@ -104,6 +112,7 @@ export class McpProtocolService {
     private readonly skillService: SkillService,
     private readonly mcpInstructionBuilderService: McpInstructionBuilderService,
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
+    private readonly workspaceSchemaCardService: WorkspaceSchemaCardService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly exceptionHandlerService: ExceptionHandlerService,
   ) {}
@@ -213,6 +222,27 @@ export class McpProtocolService {
 
             return allSkills.map((skill) => skill.name);
           },
+        ),
+        annotations: MCP_CLOSED_WORLD_READ_ONLY_TOOL_ANNOTATIONS,
+      },
+      [GET_WORKSPACE_SCHEMA_TOOL_NAME]: {
+        ...createGetWorkspaceSchemaTool(async () =>
+          buildWorkspaceSchemaCard(
+            await this.workspaceSchemaCardService.findQueryableObjects({
+              workspaceId: workspace.id,
+              authContext: options?.authContext,
+              toolCatalog: await this.toolRegistry.buildToolIndex(
+                workspace.id,
+                {
+                  userId: options?.userId,
+                  userWorkspaceId: options?.userWorkspaceId,
+                  categories: [ToolCategory.DATABASE_CRUD],
+                  authContext: options?.authContext,
+                  application: options?.application,
+                },
+              ),
+            }),
+          ),
         ),
         annotations: MCP_CLOSED_WORLD_READ_ONLY_TOOL_ANNOTATIONS,
       },
@@ -445,16 +475,18 @@ export class McpProtocolService {
         }),
     );
 
-    if (context.toolMode !== 'generic') {
+    if (MCP_RECORD_TOOL_STYLE_BY_MODE[context.toolMode] === 'perObject') {
       return { toolSet, toolContext };
     }
 
     return {
       toolSet: {
-        ...createGenericRecordTools({
-          toolRegistry: this.toolRegistry,
-          context: toolContext,
-        }),
+        ...annotateGenericRecordTools(
+          createGenericRecordTools({
+            toolRegistry: this.toolRegistry,
+            context: toolContext,
+          }),
+        ),
         ...toolSet,
       },
       toolContext,

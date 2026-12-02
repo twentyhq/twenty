@@ -42,8 +42,8 @@ jest.mock('@/ui/utilities/state/jotai/hooks/useAtomStateValue', () => ({
           },
           {
             id: 'chat-object',
-            namePlural: 'agentChatThreads',
-            nameSingular: 'agentChatThread',
+            namePlural: 'inboxThreads',
+            nameSingular: 'inboxThread',
           },
         ]
       : [

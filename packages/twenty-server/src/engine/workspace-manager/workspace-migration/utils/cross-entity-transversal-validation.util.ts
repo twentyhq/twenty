@@ -11,15 +11,12 @@ import {
 import { EMPTY_ORCHESTRATOR_FAILURE_REPORT } from 'src/engine/workspace-manager/workspace-migration/constant/empty-orchestrator-failure-report.constant';
 import { type MetadataUniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/metadata-universal-flat-entity-maps.type';
 import { type AllUniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/all-universal-flat-entity-maps.type';
-import { type UniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-entity-maps.type';
-import { type UniversalFlatViewField } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-view-field.type';
 import { type WorkspaceMigrationValidationBuildOptions } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration-builder-options.type';
 import { validateUniversalIdentifierCrossEntityUniquenessThroughReportMutation } from 'src/engine/workspace-manager/workspace-migration/utils/validate-universal-identifier-cross-entity-uniqueness-through-report-mutation.util';
 
 export const crossEntityTransversalValidation = ({
   optimisticUniversalFlatMaps,
   orchestratorActionsReport,
-  preDeletionFlatViewFieldMaps,
   fromFlatFieldMetadataMaps,
   fromFlatFieldMetadataOptionMaps,
   buildOptions,
@@ -31,7 +28,6 @@ export const crossEntityTransversalValidation = ({
     | 'workspaceCustomApplicationUniversalIdentifier'
   >;
   orchestratorActionsReport: OrchestratorActionsReport;
-  preDeletionFlatViewFieldMaps: UniversalFlatEntityMaps<UniversalFlatViewField>;
   fromFlatFieldMetadataMaps:
     | MetadataUniversalFlatEntityMaps<'fieldMetadata'>
     | undefined;
@@ -49,7 +45,6 @@ export const crossEntityTransversalValidation = ({
   const { viewField } = validateViewFieldLabelIdentifierCrossEntity({
     optimisticUniversalFlatMaps,
     deletedViewFieldActions: orchestratorActionsReport.viewField.delete,
-    preDeletionFlatViewFieldMaps,
   });
 
   const { permissionFlag } = validatePermissionFlagNotInUseCrossEntity({

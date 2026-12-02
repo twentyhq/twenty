@@ -30,6 +30,7 @@ import {
 import { replaceUnsupportedFileParts } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/replace-unsupported-file-parts.util';
 import { type BrowsingContextType } from 'src/engine/metadata-modules/ai/ai-agent/types/browsing-context.type';
 import { AGENT_CHAT_KEEPALIVE_INTERVAL_MS } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-keepalive-interval-ms.constant';
+import { AI_CHAT_RECORD_TOOL_STYLE } from 'src/engine/metadata-modules/ai/ai-chat/constants/ai-chat-record-tool-style.constant';
 import { AI_CHAT_EXCLUDED_TOOL_NAMES } from 'src/engine/metadata-modules/ai/ai-chat/constants/ai-chat-excluded-tool-names.const';
 import { AI_CHAT_STREAM_FUNCTION_ID } from 'src/engine/metadata-modules/ai/ai-chat/constants/ai-chat-stream-function-id.constant';
 import { AI_CHAT_TOOL_NAMES_TO_PRELOAD } from 'src/engine/metadata-modules/ai/ai-chat/constants/ai-chat-tool-names-to-preload.const';
@@ -42,6 +43,8 @@ import { createCompleteWorkspaceSetupTool } from 'src/engine/metadata-modules/ai
 import { type AgentChatSender } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-sender.type';
 import { type AgentChatAuthorizedConversation } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-authorized-conversation.type';
 import { type UploadedFileReference } from 'src/engine/metadata-modules/ai/ai-chat/types/uploaded-file-reference.type';
+import { WorkspaceSchemaCardService } from 'src/engine/core-modules/tool-provider/services/workspace-schema-card.service';
+import { type WorkspaceSchemaObject } from 'src/engine/core-modules/tool-provider/types/workspace-schema-object.type';
 import { buildFullSystemPrompt } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-full-system-prompt.util';
 import { buildWorkspaceSetupChatThreadId } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-workspace-setup-chat-thread-id.util';
 import { collectReferencedSkillIds } from 'src/engine/metadata-modules/ai/ai-chat/utils/collect-referenced-skill-ids.util';
@@ -106,6 +109,7 @@ type ChatExecutionProfile = {
   >;
   isWorkspaceSetupKickoffTurn: boolean;
   canAttachConversationToRecords: boolean;
+  hasFileTools: boolean;
 };
 
 @Injectable()
@@ -122,6 +126,7 @@ export class ChatExecutionService {
     private readonly agentChatMessageReactionService: AgentChatMessageReactionService,
     private readonly featureFlagService: FeatureFlagService,
     private readonly agentTurnService: AgentTurnService,
+    private readonly workspaceSchemaCardService: WorkspaceSchemaCardService,
   ) {}
 
   async streamChat({
@@ -215,14 +220,16 @@ export class ChatExecutionService {
             browsingContext: executionProfile.browsingContext,
             workspaceMemberId: authContext.workspaceMemberId,
             timezone: userContext.timezone,
+            hasFileTools: executionProfile.hasFileTools,
           },
         );
         const { contexts, conversation } = splitContextInstructions(
           await convertToModelMessages(
-            sanitizeMessagePartsForModel(
-              preparedMessages,
-              new Set(Object.keys(toolset.tools)),
-            ),
+            sanitizeMessagePartsForModel({
+              messages: preparedMessages,
+              directlyCallableToolNames: new Set(Object.keys(toolset.tools)),
+              replacedRecordToolNames: toolset.replacedRecordToolNames,
+            }),
           ),
         );
 
@@ -244,28 +251,53 @@ export class ChatExecutionService {
           onCompaction();
         }
 
-        const skillContext = await executionProfile.loadSkillContext();
+        const [skillContext, workspaceSchema] = await Promise.all([
+          executionProfile.loadSkillContext(),
+          // the schema only saves discovery calls, so a failure leaves the turn without it
+          this.workspaceSchemaCardService
+            .findQueryableObjects({
+              workspaceId: workspace.id,
+              authContext,
+              toolCatalog: toolset.toolCatalog,
+            })
+            .catch((error): WorkspaceSchemaObject[] => {
+              this.logger.warn(
+                `Workspace schema unavailable for workspace ${workspace.id}: ${formatErrorWithCause(error)}`,
+              );
 
-        return {
-          systemPrompt: buildFullSystemPrompt({
+              return [];
+            }),
+        ]);
+        const { sharedSystemPrompt, conversationSystemPrompt } =
+          buildFullSystemPrompt({
             assistantDisplayName: executionProfile.assistantDisplayName,
             toolCatalog: toolset.toolCatalog,
             ...skillContext,
             preloadedTools: toolset.directToolNames,
-            uploadedFilesContext: {
-              uploadedFiles: collectUploadedFileReferences(messages),
-              codeInterpreterFiles,
-            },
+            recordToolStyle: AI_CHAT_RECORD_TOOL_STYLE,
+            uploadedFilesContext: executionProfile.hasFileTools
+              ? {
+                  uploadedFiles: collectUploadedFileReferences(messages),
+                  codeInterpreterFiles,
+                }
+              : undefined,
             workspaceInstructions:
               workspace.aiAdditionalInstructions ?? undefined,
+            workspaceSchema,
             userContext,
             userWorkspaceId,
             workspaceId: workspace.id,
             isWorkspaceSetupThread,
             canAttachConversationToRecords:
               executionProfile.canAttachConversationToRecords,
-          }),
-          contextMessages: contexts,
+          });
+
+        return {
+          systemPrompt: sharedSystemPrompt,
+          contextMessages: [
+            ...contexts,
+            { role: 'system', content: conversationSystemPrompt },
+          ],
           messages: pruningResult.messages,
         };
       },
@@ -346,6 +378,7 @@ export class ChatExecutionService {
           Promise.resolve({ skillCatalog: [], referencedSkills: [] }),
         isWorkspaceSetupKickoffTurn: false,
         canAttachConversationToRecords: false,
+        hasFileTools: false,
       };
     }
 
@@ -369,6 +402,7 @@ export class ChatExecutionService {
         registryAccess: {
           type: 'assistant',
           toolContext,
+          recordToolStyle: AI_CHAT_RECORD_TOOL_STYLE,
           excludedToolNames: canAttachConversationToRecords
             ? AI_CHAT_EXCLUDED_TOOL_NAMES
             : new Set([
@@ -411,6 +445,7 @@ export class ChatExecutionService {
       }),
       isWorkspaceSetupKickoffTurn,
       canAttachConversationToRecords,
+      hasFileTools: true,
     };
   }
 
@@ -421,6 +456,7 @@ export class ChatExecutionService {
     browsingContext,
     workspaceMemberId,
     timezone,
+    hasFileTools,
   }: {
     workspace: WorkspaceEntity;
     messages: ExtendedUIMessage[];
@@ -428,11 +464,13 @@ export class ChatExecutionService {
     browsingContext: BrowsingContextType | null;
     workspaceMemberId: string;
     timezone: string | null;
+    hasFileTools: boolean;
   }): {
     preparedMessages: ExtendedUIMessage[];
     codeInterpreterFiles: UploadedFileReference[];
   } {
-    const isCodeInterpreterEnabled = this.codeInterpreterService.isEnabled();
+    const isCodeInterpreterEnabled =
+      hasFileTools && this.codeInterpreterService.isEnabled();
 
     let processedMessages = replaceUnsupportedFileParts(
       messages,

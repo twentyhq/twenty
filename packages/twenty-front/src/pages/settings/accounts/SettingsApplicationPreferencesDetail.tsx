@@ -27,7 +27,7 @@ import {
   isDefined,
   isNonEmptyArray,
 } from 'twenty-shared/utils';
-import { IconDeviceFloppy, IconSettings, IconVariable } from 'twenty-ui/icon';
+import { IconDeviceFloppy, IconInfoCircle, IconVariable } from 'twenty-ui/icon';
 import { useIcons } from 'twenty-ui/icon/provider';
 import { Button } from 'twenty-ui/primitives/input';
 import {
@@ -106,8 +106,8 @@ export const SettingsApplicationPreferencesDetail = ({
   const tabs: SingleTabProps[] = [
     {
       id: SETTINGS_GENERAL_TAB_ID,
-      title: t`General`,
-      Icon: IconSettings,
+      title: t`Overview`,
+      Icon: IconInfoCircle,
     },
     ...(hasVariablesTab
       ? [
@@ -157,6 +157,25 @@ export const SettingsApplicationPreferencesDetail = ({
       <Navigate to={{ search, hash: `#${legacyTabIdRedirect}` }} replace />
     );
   }
+
+  const healthCheckBanner = !hasMissingRequiredVariables ? (
+    <SettingsApplicationHealthCheckBanner
+      applicationId={application.id}
+      healthCheckFamilyState={
+        MY_APPLICATION_HEALTH_CHECK_RUNNER.healthCheckFamilyState
+      }
+      fallbackLocation={
+        activeTabId === SETTINGS_GENERAL_TAB_ID
+          ? undefined
+          : getSettingsPath(
+              SettingsPath.AppPreferencesApp,
+              { applicationId: application.id },
+              undefined,
+              SETTINGS_GENERAL_TAB_ID,
+            )
+      }
+    />
+  ) : null;
 
   return (
     <SettingsApplicationDetailPageLayout
@@ -208,30 +227,13 @@ export const SettingsApplicationPreferencesDetail = ({
           />
         )}
       {!hasMissingRequiredVariables && (
-        <>
-          <SettingsApplicationHealthCheckEffect
-            key={application.id}
-            applicationId={application.id}
-            runner={MY_APPLICATION_HEALTH_CHECK_RUNNER}
-          />
-          <SettingsApplicationHealthCheckBanner
-            applicationId={application.id}
-            healthCheckFamilyState={
-              MY_APPLICATION_HEALTH_CHECK_RUNNER.healthCheckFamilyState
-            }
-            fallbackLocation={
-              activeTabId === SETTINGS_GENERAL_TAB_ID
-                ? undefined
-                : getSettingsPath(
-                    SettingsPath.AppPreferencesApp,
-                    { applicationId: application.id },
-                    undefined,
-                    SETTINGS_GENERAL_TAB_ID,
-                  )
-            }
-          />
-        </>
+        <SettingsApplicationHealthCheckEffect
+          key={application.id}
+          applicationId={application.id}
+          runner={MY_APPLICATION_HEALTH_CHECK_RUNNER}
+        />
       )}
+      {activeTabId !== SETTINGS_GENERAL_TAB_ID && healthCheckBanner}
       <SettingsApplicationStoppedBanner
         applicationUniversalIdentifier={application.universalIdentifier}
       />
@@ -241,6 +243,7 @@ export const SettingsApplicationPreferencesDetail = ({
           displayName={appName}
           connectionProviders={connectionProviders}
           settingsMenuItems={settingsMenuItems}
+          healthCheckBanner={healthCheckBanner}
         />
       )}
       {activeTabId === SETTINGS_VARIABLES_TAB_ID && (

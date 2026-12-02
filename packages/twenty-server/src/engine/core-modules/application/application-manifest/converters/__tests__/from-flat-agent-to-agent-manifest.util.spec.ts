@@ -11,6 +11,8 @@ const AGENT_UID = '22222222-2222-4222-8222-222222222222';
 const ROLE_UID = '33333333-3333-4333-8333-333333333333';
 const CRON_TRIGGER_UID = '44444444-4444-4444-8444-444444444444';
 const DATABASE_EVENT_TRIGGER_UID = '55555555-5555-4555-8555-555555555555';
+const APP_EVENT_TRIGGER_UID = '66666666-6666-4666-8666-666666666666';
+const EVENT_UID = '77777777-7777-4777-8777-777777777777';
 const NOW = '2026-09-14T10:00:00.000Z';
 
 const AGENT_MANIFEST: Required<AgentManifest> = {
@@ -55,6 +57,11 @@ const AGENT_MANIFEST: Required<AgentManifest> = {
         batchMode: true,
       },
     },
+    {
+      universalIdentifier: APP_EVENT_TRIGGER_UID,
+      type: 'EVENT',
+      settings: { on: 'appEvent', eventUniversalIdentifier: EVENT_UID },
+    },
   ],
 };
 
@@ -81,6 +88,16 @@ describe('fromFlatAgentToAgentManifest', () => {
         roleUniversalIdentifier: ROLE_UID,
       }),
     ).toEqual(AGENT_MANIFEST);
+  });
+
+  it('should store an app event trigger as APP_EVENT', () => {
+    expect(forward(AGENT_MANIFEST).triggers).toContainEqual({
+      id: APP_EVENT_TRIGGER_UID,
+      type: 'APP_EVENT',
+      settings: { eventUniversalIdentifier: EVENT_UID },
+      isActive: true,
+      instructions: null,
+    });
   });
 
   it('should reproduce the flat entity after an inverse then a forward conversion', () => {

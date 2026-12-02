@@ -8,6 +8,7 @@ import { createRelationBetweenObjects } from 'test/integration/metadata/suites/o
 import { deleteOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/delete-one-object-metadata.util';
 import { updateOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/update-one-object-metadata.util';
 import { FieldMetadataType, RelationType } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 
 const SUPPLIER_NAME_SINGULAR = 'formulaSupplier';
 const GADGET_NAME_SINGULAR = 'formulaGadget';
@@ -19,6 +20,7 @@ const createFormulaField = ({
   expression,
   expectToFail = false,
   isUnique,
+  evaluation,
 }: {
   objectMetadataId: string;
   name: string;
@@ -26,6 +28,7 @@ const createFormulaField = ({
   expression: string;
   expectToFail?: boolean;
   isUnique?: boolean;
+  evaluation?: 'STORED';
 }) =>
   createOneFieldMetadata({
     expectToFail,
@@ -35,10 +38,10 @@ const createFormulaField = ({
       type,
       objectMetadataId,
       isLabelSyncedWithName: false,
-      settings: { formula: { expression } },
+      formula: { expression, ...(isDefined(evaluation) ? { evaluation } : {}) },
       ...(isUnique ? { isUnique } : {}),
     },
-    gqlFields: 'id settings',
+    gqlFields: 'id formula',
   });
 
 describe('Formula fields', () => {
@@ -205,6 +208,32 @@ describe('Formula fields', () => {
     });
   });
 
+  it('should read a number too large for the column as empty, one too small as zero and keep a small one exact', async () => {
+    const tenToThePowerOf = (exponent: number) => `1${'0'.repeat(exponent)}`;
+    const expressionByName = {
+      overflowingTotal: `price * ${tenToThePowerOf(200)} * ${tenToThePowerOf(200)}`,
+      underflowingTotal: `price / ${tenToThePowerOf(200)} / ${tenToThePowerOf(200)}`,
+      smallTotal: `price / ${tenToThePowerOf(200)} / ${tenToThePowerOf(100)}`,
+    };
+
+    for (const [name, expression] of Object.entries(expressionByName)) {
+      await createFormulaField({
+        objectMetadataId: gadgetObjectMetadataId,
+        name,
+        type: FieldMetadataType.NUMBER,
+        expression,
+      });
+    }
+
+    expect(
+      await findGadget('overflowingTotal underflowingTotal smallTotal'),
+    ).toEqual({
+      overflowingTotal: null,
+      underflowingTotal: 0,
+      smallTotal: 1.25e-299,
+    });
+  });
+
   it('should not expose the values a formula read when they were not selected', async () => {
     expect(await findGadget('id supplierLabel')).toEqual({
       id: gadgetId,
@@ -268,10 +297,10 @@ describe('Formula fields', () => {
           type,
           objectMetadataId: gadgetObjectMetadataId,
           isLabelSyncedWithName: false,
-          settings: { formula: { expression } },
+          formula: { expression },
           ...(type === FieldMetadataType.SELECT ? { options } : {}),
         },
-        gqlFields: 'id settings',
+        gqlFields: 'id formula',
       });
     }
 
@@ -295,7 +324,7 @@ describe('Formula fields', () => {
       type: FieldMetadataType.CURRENCY,
       objectMetadataId: gadgetObjectMetadataId,
       isLabelSyncedWithName: false,
-      settings: { formula },
+      formula,
     });
 
     await createOneFieldMetadata({
@@ -307,7 +336,7 @@ describe('Formula fields', () => {
           currencyCodeExpression: 'if(quantity > 100, "EUR", "USD")',
         },
       }),
-      gqlFields: 'id settings',
+      gqlFields: 'id formula',
     });
     await createOneFieldMetadata({
       expectToFail: false,
@@ -637,13 +666,14 @@ describe('Formula fields', () => {
       reason: 'now in a formula that aggregates related records',
       type: FieldMetadataType.NUMBER,
       expression: 'count(noteTargets) + datePart(now, "DAY")',
-      message:
-        'Invalid formula: A formula that aggregates related records is stored, so it cannot read "now"',
+      evaluation: 'STORED' as const,
+      message: 'Invalid formula: A stored formula cannot read "now"',
     },
     {
       reason: 'a sum of values that are not numbers',
       type: FieldMetadataType.NUMBER,
       expression: 'sum(noteTargets.id)',
+      evaluation: 'STORED' as const,
       message: 'Invalid formula: sum() needs a number, but got text',
     },
     {
@@ -666,12 +696,13 @@ describe('Formula fields', () => {
     },
   ])(
     'should refuse a formula reading $reason',
-    async ({ type, expression, message }) => {
+    async ({ type, expression, evaluation, message }) => {
       const { errors } = await createFormulaField({
         objectMetadataId: gadgetObjectMetadataId,
         name: 'refused',
         type,
         expression,
+        evaluation,
         expectToFail: true,
       });
 
@@ -713,17 +744,20 @@ describe('Formula fields', () => {
         `SELECT "universalIdentifier" FROM core."fieldMetadata" WHERE "id" = $1`,
         [priceFieldMetadataId],
       );
-    const [{ settings }] = await global.testDataSource.query(
-      `SELECT "settings" FROM core."fieldMetadata" WHERE "objectMetadataId" = $1 AND "name" = 'total'`,
+    const [{ formula }] = await global.testDataSource.query(
+      `SELECT "formula" FROM core."fieldMetadata" WHERE "objectMetadataId" = $1 AND "name" = 'total'`,
       [gadgetObjectMetadataId],
     );
 
-    expect(settings.formula).toMatchObject({
-      expression: 'unitPrice * quantity',
-      bindings: {
-        unitPrice: priceUniversalIdentifier,
-        quantity: expect.any(String),
+    expect(formula.expression).toBeUndefined();
+    expect(formula.tree).toMatchObject({
+      type: 'ARITHMETIC',
+      operator: 'MULTIPLY',
+      left: {
+        type: 'FIELD',
+        fieldUniversalIdentifier: priceUniversalIdentifier,
       },
+      right: { type: 'FIELD', fieldUniversalIdentifier: expect.any(String) },
     });
   });
 
@@ -747,5 +781,48 @@ describe('Formula fields', () => {
       ).slice(1, -1),
     );
     expect(await findGadget('total')).toEqual({ total: 125 });
+  });
+  it('should keep a formula when only its settings change, and remove it on null', async () => {
+    const {
+      data: {
+        createOneField: { id: doubleQuantityFieldMetadataId },
+      },
+    } = await createFormulaField({
+      objectMetadataId: gadgetObjectMetadataId,
+      name: 'doubleQuantity',
+      type: FieldMetadataType.NUMBER,
+      expression: 'quantity * 2',
+    });
+
+    const updateField = (updatePayload: Record<string, unknown>) =>
+      updateOneFieldMetadata({
+        expectToFail: false,
+        input: { idToUpdate: doubleQuantityFieldMetadataId, updatePayload },
+        gqlFields: 'id settings formula',
+      });
+
+    const {
+      data: { updateOneField: fieldWithNewSettings },
+    } = await updateField({ settings: { decimals: 1 } });
+
+    expect(fieldWithNewSettings).toMatchObject({
+      settings: { decimals: 1 },
+      formula: {
+        tree: {
+          type: 'ARITHMETIC',
+          operator: 'MULTIPLY',
+          right: { type: 'LITERAL', value: 2 },
+        },
+      },
+    });
+
+    const {
+      data: { updateOneField: fieldWithoutFormula },
+    } = await updateField({ formula: null });
+
+    expect(fieldWithoutFormula).toMatchObject({
+      settings: { decimals: 1 },
+      formula: null,
+    });
   });
 });

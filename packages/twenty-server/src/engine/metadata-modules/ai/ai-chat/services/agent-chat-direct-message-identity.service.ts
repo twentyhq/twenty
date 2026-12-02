@@ -114,7 +114,7 @@ export class AgentChatDirectMessageIdentityService {
         async (transactionScope) => {
           const { identifiers } = await transactionScope
             .getRepositoryWithoutPermissionChecks<AgentChatThreadWorkspaceEntity>(
-              'agentChatThread',
+              'inboxThread',
               { shouldSkipEventEmission: true },
             )
             .insert(
