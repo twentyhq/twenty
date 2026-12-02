@@ -4060,8 +4060,8 @@ msgid "Count unique values"
 msgstr "Số lượng giá trị duy nhất"
 
 #. js-lingui-id: hYgDIe
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Create"
 msgstr "Tạo"
 
@@ -4755,8 +4755,8 @@ msgid "Default Workspace Member Layout"
 msgstr "Bố cục thành viên không gian làm việc mặc định"
 
 #. js-lingui-id: cnGeoo
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Delete"
 msgstr "Xóa"
 
@@ -6401,7 +6401,7 @@ msgid "Filtering or ordering through this relation is not supported."
 msgstr "Không hỗ trợ lọc hoặc sắp xếp thông qua quan hệ này."
 
 #. js-lingui-id: KujtjC
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Find"
 msgstr "Tìm"
 
@@ -6853,7 +6853,7 @@ msgid "Google API authentication is disabled."
 msgstr "Xác thực Google API bị vô hiệu hoá."
 
 #. js-lingui-id: L8fEEm
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Group"
 msgstr "Nhóm"
 
@@ -9129,7 +9129,7 @@ msgid "Mentions up to this time are resolved for the member"
 msgstr "Các lượt đề cập tính đến thời điểm này đã được xử lý cho thành viên"
 
 #. js-lingui-id: UODtG8
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Merge"
 msgstr "Ghép"
 
@@ -13045,7 +13045,7 @@ msgid "SDK client archive not found. The SDK client may not have been generated 
 msgstr "Không tìm thấy tệp lưu trữ SDK client. Có thể SDK client chưa được tạo cho ứng dụng này."
 
 #. js-lingui-id: A1taO8
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Search"
 msgstr "Tìm kiếm"
 
@@ -15931,11 +15931,6 @@ msgstr "Bộ lọc nhật ký này không hợp lệ."
 msgid "This log table is not valid."
 msgstr "Bảng nhật ký này không hợp lệ."
 
-#. js-lingui-id: TgO+QD
-#: src/engine/api/mcp/exceptions/mcp.exception.ts
-msgid "This MCP method is not supported."
-msgstr "Phương thức MCP này không được hỗ trợ."
-
 #. js-lingui-id: KiQGlB
 #: src/modules/workflow/workflow-executor/workflow-actions/mcp-tool/services/mcp-tool-step-test.service.ts
 msgid "This MCP server belongs to another application, so this workflow cannot use it."
@@ -17172,8 +17167,8 @@ msgid "Untitled Rich Text"
 msgstr "Văn bản có định dạng chưa có tiêu đề"
 
 #. js-lingui-id: EkH9pt
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Update"
 msgstr "Cập nhật"
 
@@ -17292,7 +17287,7 @@ msgid "Updated field name is not synced with label"
 msgstr "Tên trường đã cập nhật không đồng bộ với nhãn"
 
 #. js-lingui-id: waPPpZ
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Upsert"
 msgstr "Chèn hoặc cập nhật"
 
