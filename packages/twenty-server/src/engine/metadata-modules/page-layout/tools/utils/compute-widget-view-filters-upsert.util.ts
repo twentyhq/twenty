@@ -4,6 +4,8 @@ import {
   convertViewFilterValueToString,
   isCurrentRecordViewFilter,
   isDefined,
+  isEmptyObject,
+  isPlainObject,
   isRecordFilterOperandExpectingValue,
 } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
@@ -29,7 +31,9 @@ type WidgetViewFilterGroupInput = NonNullable<
 >[number];
 
 const isEmptyFilterValue = (value: WidgetViewFilterInput['value']) =>
-  ['', '[]', '{}'].includes(convertViewFilterValueToString(value ?? '').trim());
+  isPlainObject(value)
+    ? isEmptyObject(value)
+    : ['', '[]'].includes(convertViewFilterValueToString(value ?? '').trim());
 
 const validateFilterGroupsOrThrow = (
   filterGroups: WidgetViewFilterGroupInput[],

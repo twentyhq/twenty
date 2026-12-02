@@ -739,6 +739,24 @@ describe('computeWidgetViewFiltersUpsert', () => {
       },
     );
 
+    it('accepts the literal text "{}" on a text field', () => {
+      const { viewFilters } = compute({
+        filters: [
+          {
+            fieldName: 'name',
+            operand: ViewFilterOperand.CONTAINS,
+            value: '{}',
+          },
+        ],
+      });
+
+      expect(viewFilters[1]).toMatchObject({
+        fieldMetadataId: OPPORTUNITY_NAME_FIELD_ID,
+        operand: ViewFilterOperand.CONTAINS,
+        value: '{}',
+      });
+    });
+
     it('accepts an empty string for IS_EMPTY', () => {
       const { viewFilters } = compute({
         filters: [
