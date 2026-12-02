@@ -2,18 +2,18 @@ import { PageLayoutType } from 'twenty-shared/types';
 import { isNonEmptyString } from '@sniptt/guards';
 import { getViewLayoutFromViewType, isDefined } from 'twenty-shared/utils';
 
-import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatPageLayoutWidget } from 'src/engine/metadata-modules/flat-page-layout-widget/types/flat-page-layout-widget.type';
 import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-view.type';
-import { resolveEffectiveFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity.util';
 import { isFlatPageLayoutWidgetConfigurationOfType } from 'src/engine/metadata-modules/flat-page-layout-widget/utils/is-flat-page-layout-widget-configuration-of-type.util';
-import { type PageLayoutWidgetViewToolContext } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-widget-view-tool-context.type';
+import {
+  type PageLayoutWidgetViewToolContext,
+  type WidgetViewState,
+} from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-widget-view-tool-context.type';
+import { computeWidgetViewState } from 'src/engine/metadata-modules/page-layout/tools/utils/compute-widget-view-state.util';
 import { getFieldWidgetDisplayModeOptions } from 'src/engine/metadata-modules/page-layout/tools/utils/get-field-widget-display-mode-options.util';
 import { isRestorableFieldWidgetView } from 'src/engine/metadata-modules/page-layout/tools/utils/is-restorable-field-widget-view.util';
 import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget/enums/field-display-mode.enum';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
-import { RECORD_TABLE_WIDGET_VIEW_TYPES } from 'src/engine/metadata-modules/view/constants/record-table-widget-view-types.constant';
-import { isViewVisibleToCaller } from 'src/engine/metadata-modules/view/utils/is-view-visible-to-caller.util';
 
 const buildNoEmbeddedViewReason = ({
   flatWidget,
@@ -49,45 +49,24 @@ const buildRegularViewReason = ({
   return `Widget "${flatWidget.title}" uses view "${flatView.name}" (id ${flatView.id}), a regular ${getViewLayoutFromViewType(flatView.type)} view that also appears in its object's view list, not a widget view. Edit it with upsert_complete_view {"id":"${flatView.id}"}, checking get_views first if other widgets or users may rely on it.`;
 };
 
-const getStoredFieldWidgetViewReason = ({
+const buildUnavailableWidgetViewReason = ({
   flatWidget,
-  storedViewId,
-  flatEntityMaps,
+  widgetViewState,
 }: {
   flatWidget: Pick<FlatPageLayoutWidget, 'title'>;
-  storedViewId: string;
-  flatEntityMaps: Pick<
-    PageLayoutWidgetViewToolContext['flatEntityMaps'],
-    'flatViewMaps'
-  >;
-}): string | undefined => {
-  const storedFlatView = findFlatEntityByIdInFlatEntityMaps({
-    flatEntityId: storedViewId,
-    flatEntityMaps: flatEntityMaps.flatViewMaps,
-  });
-
-  if (!isDefined(storedFlatView)) {
-    return buildMissingViewReason(flatWidget);
+  widgetViewState: Exclude<WidgetViewState, { status: 'VISIBLE' }>;
+}): string => {
+  switch (widgetViewState.status) {
+    case 'PRIVATE':
+      return buildPrivateViewReason(flatWidget);
+    case 'NOT_WIDGET_VIEW':
+      return buildRegularViewReason({
+        flatWidget,
+        flatView: widgetViewState.flatView,
+      });
+    case 'MISSING':
+      return buildMissingViewReason(flatWidget);
   }
-
-  const flatView = resolveEffectiveFlatEntity({
-    metadataName: 'view',
-    flatEntity: storedFlatView,
-  });
-
-  if (!flatView.isActive) {
-    return buildMissingViewReason(flatWidget);
-  }
-
-  if (!isViewVisibleToCaller({ view: storedFlatView })) {
-    return buildPrivateViewReason(flatWidget);
-  }
-
-  if (!RECORD_TABLE_WIDGET_VIEW_TYPES.includes(flatView.type)) {
-    return buildRegularViewReason({ flatWidget, flatView });
-  }
-
-  return undefined;
 };
 
 const buildFieldWidgetReason = (
@@ -129,16 +108,18 @@ const buildFieldWidgetReason = (
     return `Widget "${flatWidget.title}" shows field "${flatFieldMetadata.name}" (${flatFieldMetadata.type}), which can only be displayed as ${availableDisplayModes.join(', ')}; it has no view settings.`;
   }
 
-  const storedViewReason = isDefined(storedViewId)
-    ? getStoredFieldWidgetViewReason({
-        flatWidget,
-        storedViewId,
-        flatEntityMaps,
-      })
+  const storedWidgetViewState = isDefined(storedViewId)
+    ? computeWidgetViewState({ viewId: storedViewId, flatEntityMaps })
     : undefined;
 
-  if (isDefined(storedViewReason)) {
-    return storedViewReason;
+  if (
+    isDefined(storedWidgetViewState) &&
+    storedWidgetViewState.status !== 'VISIBLE'
+  ) {
+    return buildUnavailableWidgetViewReason({
+      flatWidget,
+      widgetViewState: storedWidgetViewState,
+    });
   }
 
   if (
@@ -159,18 +140,10 @@ export const getWidgetViewUnavailableReason = (
 ): string => {
   const { flatWidget, widgetViewState } = context;
 
-  switch (widgetViewState?.status) {
-    case 'PRIVATE':
-      return buildPrivateViewReason(flatWidget);
-    case 'NOT_WIDGET_VIEW':
-      return buildRegularViewReason({
-        flatWidget,
-        flatView: widgetViewState.flatView,
-      });
-    case 'MISSING':
-      return buildMissingViewReason(flatWidget);
-    case 'VISIBLE':
-      return buildNoEmbeddedViewReason(context);
+  if (isDefined(widgetViewState)) {
+    return widgetViewState.status === 'VISIBLE'
+      ? buildNoEmbeddedViewReason(context)
+      : buildUnavailableWidgetViewReason({ flatWidget, widgetViewState });
   }
 
   if (
