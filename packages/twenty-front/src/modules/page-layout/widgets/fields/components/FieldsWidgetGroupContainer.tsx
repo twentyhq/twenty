@@ -64,18 +64,16 @@ export const FieldsWidgetGroupContainer = ({
     setIsExpanded((previousIsExpanded) => !previousIsExpanded);
 
   return (
-    <StyledGroup isSection={isSection}>
-      <Section.Root>
-        <StyledHeader onClick={handleToggleGroup}>
-          <StyledTitleLabel isSection={isSection}>{title}</StyledTitleLabel>
-          <StyledChevronWrapper isExpanded={isExpanded}>
-            <IconChevronRight size="12px" stroke={theme.icon.stroke.lg} />
-          </StyledChevronWrapper>
-        </StyledHeader>
-        <Collapsible.Root open={isExpanded}>
-          <Collapsible.Panel>{children}</Collapsible.Panel>
-        </Collapsible.Root>
-      </Section.Root>
-    </StyledGroup>
+    <Section.Root render={<StyledGroup isSection={isSection} />}>
+      <StyledHeader onClick={handleToggleGroup}>
+        <StyledTitleLabel isSection={isSection}>{title}</StyledTitleLabel>
+        <StyledChevronWrapper isExpanded={isExpanded}>
+          <IconChevronRight size="12px" stroke={theme.icon.stroke.lg} />
+        </StyledChevronWrapper>
+      </StyledHeader>
+      <Collapsible.Root open={isExpanded}>
+        <Collapsible.Panel>{children}</Collapsible.Panel>
+      </Collapsible.Root>
+    </Section.Root>
   );
 };

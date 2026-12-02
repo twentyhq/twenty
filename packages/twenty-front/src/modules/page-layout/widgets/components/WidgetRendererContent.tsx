@@ -11,12 +11,9 @@ export const WidgetRendererContent = ({
   widget,
   hasSectionedContent = false,
 }: WidgetRendererContentProps) => {
-  const state = useWidgetRendererState(widget);
+  const state = useWidgetRendererState(widget, { hasSectionedContent });
 
   const isWidgetEditable = state.isPageLayoutInEditMode;
-
-  const showHeader =
-    state.showHeader && (!hasSectionedContent || isWidgetEditable);
 
   return (
     <WidgetCardShell
@@ -26,7 +23,7 @@ export const WidgetRendererContent = ({
       isEditing={state.isEditing}
       isDragging={state.isDragging}
       isResizing={state.isResizing}
-      showHeader={showHeader}
+      showHeader={state.showHeader}
       hasSectionedContent={hasSectionedContent}
       hasAccess={state.hasAccess}
       restriction={state.restriction}

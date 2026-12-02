@@ -8,6 +8,7 @@ import {
   IsOptional,
   IsString,
   IsUUID,
+  ValidateIf,
   ValidateNested,
 } from 'class-validator';
 
@@ -30,7 +31,7 @@ class UpdateViewFieldGroupInputUpdates {
   @Field({ nullable: true })
   isVisible?: boolean;
 
-  @IsOptional()
+  @ValidateIf((_, value) => value !== undefined)
   @IsBoolean()
   @Field({ nullable: true })
   isCollapsedByDefault?: boolean;

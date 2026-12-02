@@ -18,7 +18,16 @@ import { type MouseEvent } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { WidgetType } from '~/generated-metadata/graphql';
 
-export const useWidgetRendererState = (widget: PageLayoutWidget) => {
+type UseWidgetRendererStateOptions = {
+  hasSectionedContent: boolean;
+};
+
+export const useWidgetRendererState = (
+  widget: PageLayoutWidget,
+  { hasSectionedContent }: UseWidgetRendererStateOptions = {
+    hasSectionedContent: false,
+  },
+) => {
   const { deletePageLayoutWidget } = useDeletePageLayoutWidget();
   const { openWidgetSettingsInSidePanel } = useOpenWidgetSettingsInSidePanel();
 
@@ -56,7 +65,8 @@ export const useWidgetRendererState = (widget: PageLayoutWidget) => {
     widget.type === WidgetType.WORKFLOW ||
     widget.type === WidgetType.WORKFLOW_VERSION ||
     widget.type === WidgetType.WORKFLOW_RUN ||
-    widget.type === WidgetType.CHAT;
+    widget.type === WidgetType.CHAT ||
+    hasSectionedContent;
   const hideHeaderInViewMode =
     isHeaderHiddenInViewMode && !isPageLayoutInEditMode;
 
