@@ -47,6 +47,7 @@ export const NavigationMenuItemSortableItem = ({
   return (
     <SortableDropTargetRefContext.Provider value={targetRef}>
       <StyledSortableRoot
+        data-navigation-menu-row-key={id}
         ref={(el) => {
           ref(el);
           handleRef?.(el);

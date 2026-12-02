@@ -1,0 +1,145 @@
+import { animateNavigationMenuRowsChange } from '@/navigation-menu-item/edit/utils/animateNavigationMenuRowsChange';
+
+const ROW_HEIGHT_IN_PX = 30;
+
+const createRow = (key: string) => {
+  const row = document.createElement('div');
+
+  row.dataset.navigationMenuRowKey = key;
+
+  return row;
+};
+
+const renderList = (keys: string[]) => {
+  const list = document.createElement('div');
+  const trailingRow = document.createElement('div');
+
+  list.dataset.navigationMenuRowList = '';
+  list.append(...keys.map(createRow), trailingRow);
+  document.body.append(list);
+
+  return { list, trailingRow };
+};
+
+const getRow = (key: string) => {
+  const row = document.querySelector<HTMLElement>(
+    `[data-navigation-menu-row-key="${key}"]`,
+  );
+
+  if (row === null) {
+    throw new Error(`Row ${key} is not rendered`);
+  }
+
+  return row;
+};
+
+const getAnimatedKeyframes = (element: HTMLElement) =>
+  jest
+    .mocked(element.animate)
+    .mock.calls.filter((_call, index) => {
+      return jest.mocked(element.animate).mock.contexts[index] === element;
+    })
+    .map(([keyframes]) => keyframes);
+
+describe('animateNavigationMenuRowsChange', () => {
+  beforeEach(() => {
+    document.body.innerHTML = '';
+    HTMLElement.prototype.animate = jest.fn(
+      () =>
+        ({
+          id: '',
+          playState: 'running',
+          pause: jest.fn(),
+          play: jest.fn(),
+        }) as unknown as Animation,
+    );
+    HTMLElement.prototype.getAnimations = jest.fn(() => []);
+    document.getAnimations = jest.fn(() => []);
+    jest
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(function (this: HTMLElement) {
+        const siblings = Array.from(this.parentElement?.children ?? []);
+
+        return { top: siblings.indexOf(this) * ROW_HEIGHT_IN_PX } as DOMRect;
+      });
+    jest
+      .spyOn(window, 'requestAnimationFrame')
+      .mockImplementation((callback) => {
+        callback(0);
+        return 0;
+      });
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('should return what the change returns', () => {
+    renderList(['companies']);
+
+    const result = animateNavigationMenuRowsChange({
+      change: () => 'created-id',
+      durationInMs: 300,
+    });
+
+    expect(result).toBe('created-id');
+  });
+
+  it('should fade in a row added to a list and leave the others still', () => {
+    const { list, trailingRow } = renderList(['companies', 'people']);
+
+    animateNavigationMenuRowsChange({
+      change: () => list.insertBefore(createRow('tasks'), trailingRow),
+      durationInMs: 300,
+    });
+
+    expect(getAnimatedKeyframes(getRow('tasks'))).toEqual([
+      [
+        expect.objectContaining({ opacity: 0 }),
+        expect.objectContaining({ opacity: 1 }),
+      ],
+    ]);
+    expect(getAnimatedKeyframes(getRow('companies'))).toEqual([]);
+    expect(getAnimatedKeyframes(getRow('people'))).toEqual([]);
+  });
+
+  it('should close the gap a removed row leaves behind', () => {
+    renderList(['companies', 'people', 'tasks']);
+
+    animateNavigationMenuRowsChange({
+      change: () => getRow('people').remove(),
+      durationInMs: 300,
+    });
+
+    expect(getAnimatedKeyframes(getRow('tasks'))).toEqual([
+      [{ marginTop: '30px' }, { marginTop: '0px' }],
+    ]);
+    expect(getAnimatedKeyframes(getRow('companies'))).toEqual([]);
+  });
+
+  it('should slide two rows that swap places', () => {
+    const { list } = renderList(['companies', 'people']);
+
+    animateNavigationMenuRowsChange({
+      change: () => list.insertBefore(getRow('people'), getRow('companies')),
+      durationInMs: 300,
+    });
+
+    expect(getAnimatedKeyframes(getRow('people'))).toEqual([
+      [{ transform: 'translateY(30px)' }, { transform: 'translateY(0)' }],
+    ]);
+    expect(getAnimatedKeyframes(getRow('companies'))).toEqual([
+      [{ transform: 'translateY(-30px)' }, { transform: 'translateY(0)' }],
+    ]);
+  });
+
+  it('should not animate the rows of a list that did not exist before', () => {
+    animateNavigationMenuRowsChange({
+      change: () => renderList(['companies', 'people']),
+      durationInMs: 300,
+    });
+
+    expect(getAnimatedKeyframes(getRow('companies'))).toEqual([]);
+    expect(getAnimatedKeyframes(getRow('people'))).toEqual([]);
+  });
+});

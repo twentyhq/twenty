@@ -344,7 +344,7 @@ export const NavigationMenuItemFolderDnd = ({
           isOpen={isOpen}
           isGroup={isGroup}
         >
-          <StyledFolderDroppableContent>
+          <StyledFolderDroppableContent data-navigation-menu-row-list>
             {navigationMenuItems.map((navigationMenuItem, index) => (
               <Fragment key={navigationMenuItem.id}>
                 <NavigationItemDropTarget

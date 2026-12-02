@@ -14,6 +14,7 @@ import { MainNavigationDrawerAddTabButton } from '@/navigation/components/MainNa
 import { MainNavigationDrawerMoreTabsButton } from '@/navigation/components/MainNavigationDrawerMoreTabsButton';
 import { MainNavigationDrawerSidebarTab } from '@/navigation/components/MainNavigationDrawerSidebarTab';
 import { MainNavigationDrawerSortableTab } from '@/navigation/components/MainNavigationDrawerSortableTab';
+import { MainNavigationDrawerTabReflowEffect } from '@/navigation/components/MainNavigationDrawerTabReflowEffect';
 import { MainNavigationDrawerTabReorder } from '@/navigation/components/MainNavigationDrawerTabReorder';
 import { MainNavigationDrawerTab } from '@/navigation/components/MainNavigationDrawerTab';
 import { StyledNavigationDrawerAttentionDot } from '@/navigation/components/StyledNavigationDrawerAttentionDot';
@@ -141,6 +142,9 @@ export const MainNavigationDrawerTabSwitcher = ({
       aria-label={t`Navigation modes`}
     >
       {isCustomizableSidebarEnabled && <MainNavigationDrawerTabReorder />}
+      {isCustomizableSidebarEnabled && (
+        <MainNavigationDrawerTabReflowEffect switcherRef={switcherRef} />
+      )}
       {isPinnedToBottom && (
         <NodeDimensionEffect
           elementRef={switcherRef}
@@ -172,6 +176,7 @@ export const MainNavigationDrawerTabSwitcher = ({
         const drawerTabButton = (
           <MainNavigationDrawerTab
             key={drawerTab}
+            data-navigation-drawer-tab-key={drawerTab}
             Icon={Icon}
             label={label}
             isActive={isActive}

@@ -139,6 +139,9 @@ export const MainNavigationDrawerTab = ({
   const theme = useTheme();
   const shouldReduceMotion = useReducedMotion();
   const isLabelShown = isExpanded && isActive && !isLabelHidden;
+  const isMenuOpen =
+    buttonProps['aria-expanded'] === true ||
+    buttonProps['aria-expanded'] === 'true';
 
   const getTooltipSide = () => {
     if (!isExpanded) {
@@ -151,7 +154,7 @@ export const MainNavigationDrawerTab = ({
   return (
     <Tooltip
       content={tooltip}
-      disabled={!shouldShowTooltip && !isDisabled}
+      disabled={isMenuOpen || (!shouldShowTooltip && !isDisabled)}
       delay={TooltipDelay.noDelay}
       side={getTooltipSide()}
       positionMethod="fixed"

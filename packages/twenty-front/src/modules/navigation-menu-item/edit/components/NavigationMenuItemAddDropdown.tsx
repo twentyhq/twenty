@@ -2,13 +2,16 @@ import { type ReactElement } from 'react';
 import { Dropdown } from 'twenty-ui/components/navigation';
 
 import { navigationMenuItemInsertionAnchorState } from '@/navigation-menu-item/common/states/navigationMenuItemInsertionAnchorState';
+import { navigationMenuItemInsertionPreviewState } from '@/navigation-menu-item/common/states/navigationMenuItemInsertionPreviewState';
 import { type NavigationMenuItemSection } from '@/navigation-menu-item/common/types/NavigationMenuItemSection';
 import { NavigationMenuItemAddDropdownContent } from '@/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent';
+import { useAnimateNavigationMenuRowsChange } from '@/navigation-menu-item/edit/hooks/useAnimateNavigationMenuRowsChange';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
 import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 
 type NavigationMenuItemAddDropdownProps = {
   children: ReactElement;
@@ -36,6 +39,11 @@ export const NavigationMenuItemAddDropdown = ({
   );
   const dropdownId = `navigation-add-item-${instanceId ?? parentId ?? 'workspace'}`;
   const { closeDropdown } = useCloseDropdown();
+  const setNavigationMenuItemInsertionPreview = useSetAtomState(
+    navigationMenuItemInsertionPreviewState,
+  );
+  const { animateNavigationMenuRowsChange } =
+    useAnimateNavigationMenuRowsChange();
 
   return (
     <DropdownRoot
@@ -44,7 +52,14 @@ export const NavigationMenuItemAddDropdown = ({
       onOpenChange={(open) => {
         if (open) {
           onOpen?.();
+          return;
         }
+
+        animateNavigationMenuRowsChange(() =>
+          setNavigationMenuItemInsertionPreview((preview) =>
+            preview?.dropdownId === dropdownId ? null : preview,
+          ),
+        );
       }}
     >
       <Dropdown.Trigger
