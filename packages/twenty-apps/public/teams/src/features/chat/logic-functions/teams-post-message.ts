@@ -9,7 +9,7 @@ export default defineLogicFunction({
   universalIdentifier: TEAMS_SEND_MESSAGE_UNIVERSAL_IDENTIFIER,
   name: 'teams-post-message',
   description:
-    'Send a direct Microsoft Teams message to a workspace member, branded as Twenty. The member must have already messaged the Teams bot. Use it to notify the owner or assignee of a record.',
+    'Send a Microsoft Teams message branded as Twenty, either as a direct chat to a workspace member or to a conversation id directly (for example a channel). For a member, they must have installed or messaged the Teams bot. Use it to notify the owner or assignee of a record.',
   timeoutSeconds: 30,
   toolTriggerSettings: {
     inputSchema: teamsPostMessageInputSchema,

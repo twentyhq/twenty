@@ -1,3 +1,4 @@
+import { CoreApiClient } from 'twenty-client-sdk/core';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { TEAMS_ASSISTANT_CHAT_OFF_TEXT } from 'src/features/chat/logic-functions/constants/teams-assistant-chat-off-text';
@@ -7,6 +8,7 @@ import { TEAMS_ASSISTANT_WELCOME_TTL_MS } from 'src/features/chat/logic-function
 import { type TeamsActivitiesDispatchPayload } from 'src/features/chat/logic-functions/types/teams-activities-dispatch-payload.type';
 import { type TeamsActivitiesEnqueueResult } from 'src/features/chat/logic-functions/types/teams-activities-enqueue-result.type';
 import { buildTeamsAssistantHelpSuggestedActions } from 'src/features/chat/logic-functions/utils/build-teams-assistant-help-suggested-actions';
+import { captureTeamsPersonalConversationReference } from 'src/features/chat/logic-functions/utils/capture-teams-personal-conversation-reference';
 import { enqueueTeamsAssistantRequestRecord } from 'src/features/chat/logic-functions/utils/enqueue-teams-assistant-request-record';
 import { getTeamsConversationType } from 'src/features/chat/logic-functions/utils/get-teams-conversation-type';
 import { isTeamsChatEnabled } from 'src/features/chat/logic-functions/utils/is-teams-chat-enabled';
@@ -33,6 +35,20 @@ export const enqueueTeamsAssistantRequest = async (
   }
 
   if (isTeamsInstallActivity(payload.activity)) {
+    await captureTeamsPersonalConversationReference({
+      client: new CoreApiClient(),
+      teamsTenantId: payload.tenantId,
+      teamsUserAadObjectId: payload.activity.from?.aadObjectId,
+      conversationType: getTeamsConversationType(payload.activity),
+      serviceUrl: payload.serviceUrl,
+      conversationId: payload.activity.conversation?.id ?? '',
+    }).catch((error: unknown) =>
+      console.warn(
+        '[teams] could not capture the personal chat on install',
+        error,
+      ),
+    );
+
     const isWelcomeSent = await sendTeamsAssistantNotice({
       payload,
       kind: 'welcome',

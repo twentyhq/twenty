@@ -36,6 +36,17 @@ vi.mock(
   () => ({ sendTeamsAssistantNotice: sendNoticeMock }),
 );
 
+vi.mock('twenty-client-sdk/core', () => ({ CoreApiClient: vi.fn() }));
+
+vi.mock(
+  'src/features/chat/logic-functions/utils/capture-teams-personal-conversation-reference',
+  () => ({
+    captureTeamsPersonalConversationReference: vi
+      .fn()
+      .mockResolvedValue(undefined),
+  }),
+);
+
 const PAYLOAD: TeamsActivitiesDispatchPayload = {
   activity: {
     type: 'message',
