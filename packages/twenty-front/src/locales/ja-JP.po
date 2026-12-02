@@ -2011,7 +2011,7 @@ msgstr "コミットメントを上回る"
 #: src/modules/settings/workspace/components/WorkspaceAccentColorSelect.tsx
 #: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
 msgid "Accent color"
-msgstr ""
+msgstr "アクセントカラー"
 
 #. js-lingui-id: nJJAYH
 #: src/pages/settings/legal/SettingsLegalDpa.tsx
@@ -3975,7 +3975,7 @@ msgstr "代替テキスト"
 #. js-lingui-id: KpAXBD
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Always up to date, but automations, webhooks and other formulas cannot read it. Sorting and filtering by it can be slow on large objects"
-msgstr ""
+msgstr "常に最新の状態ですが、自動化、Webhook、その他の数式から読み取ることはできません。大きなオブジェクトでは、これによる並べ替えやフィルタリングが遅くなる場合があります"
 
 #. js-lingui-id: Lz58MZ
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
@@ -4527,7 +4527,7 @@ msgstr "{teammateDeciderName} により承認済み"
 #. js-lingui-id: CvMQWl
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 msgid "Approved by {teammateDeciderName}, runs once every request is answered"
-msgstr ""
+msgstr "{teammateDeciderName}によって承認済み。すべてのリクエストに回答されると実行されます"
 
 #. js-lingui-id: 9tggYj
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
@@ -4537,7 +4537,7 @@ msgstr "承認されたドメイン"
 #. js-lingui-id: bT4kG1
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 msgid "Approved, runs once every request is answered"
-msgstr ""
+msgstr "承認済み。すべてのリクエストに回答されると実行されます"
 
 #. js-lingui-id: at3eOk
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
@@ -5878,7 +5878,7 @@ msgstr "提供: {trimmedAuthor}"
 #. js-lingui-id: gynnGv
 #: src/modules/auth/sign-in-up/components/FooterNote.tsx
 msgid "By using Twenty, you agree to the <0>Terms of Service</0> and <1>Privacy Policy</1>."
-msgstr ""
+msgstr "Twenty を使用することで、<0>利用規約</0>および<1>プライバシーポリシー</1>に同意したものとみなされます。"
 
 #. js-lingui-id: 7l+dLC
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
@@ -7668,7 +7668,7 @@ msgstr "算出日時"
 #. js-lingui-id: 2UXnEP
 #: src/modules/settings/data-model/indexes/utils/buildIndexableSelectOptions.ts
 msgid "Computed on read, so it has no stored value to index"
-msgstr ""
+msgstr "読み取り時に計算されるため、インデックス作成用に保存される値はありません"
 
 #. js-lingui-id: wpT1VN
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
@@ -10219,7 +10219,7 @@ msgstr "デフォルトビュー"
 #. js-lingui-id: aZXWXt
 #: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
 msgid "Defaults for how the workspace looks to everyone in it"
-msgstr ""
+msgstr "ワークスペース内のすべてのユーザーに対する表示のデフォルト"
 
 #. js-lingui-id: iDTUBO
 #: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowEditActionSendChatMessage.tsx
@@ -11348,7 +11348,7 @@ msgstr "ドットとカンマ"
 #. js-lingui-id: xMRg82
 #: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
 msgid "Double-click to put it back at the top"
-msgstr ""
+msgstr "ダブルクリックして上部に戻す"
 
 #. js-lingui-id: SBTQRZ
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -11484,7 +11484,7 @@ msgstr "ここにドラッグ＆ドロップ"
 #. js-lingui-id: 85Fz0S
 #: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
 msgid "Drag to move"
-msgstr ""
+msgstr "ドラッグして移動"
 
 #. js-lingui-id: T/PLYo
 #: src/modules/advanced-text-editor/components/AdvancedTextEditorBlockHandleMenu.tsx
@@ -17044,7 +17044,7 @@ msgstr "インターフェース"
 #. js-lingui-id: gRHvJ/
 #: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
 msgid "Interface size for members who have not picked their own"
-msgstr ""
+msgstr "独自の設定を選択していないメンバーのインターフェースサイズ"
 
 #. js-lingui-id: m/FXoF
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -19024,7 +19024,7 @@ msgstr "メールアカウント"
 #. js-lingui-id: s2675d
 #: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
 msgid "Main actions, focus and selection"
-msgstr ""
+msgstr "主要なアクション、フォーカス、選択"
 
 #. js-lingui-id: 6Dd2PM
 #: src/modules/settings/admin-panel/health-status/maintenance-mode/components/SettingsAdminMaintenanceMode.tsx
@@ -20113,7 +20113,7 @@ msgstr "チャットの移動先"
 #. js-lingui-id: G4b/rb
 #: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
 msgid "Move layout customization bar"
-msgstr ""
+msgstr "レイアウトのカスタマイズバーを移動"
 
 #. js-lingui-id: iSLA/r
 #: src/modules/keyboard-shortcut-menu/constants/KeyboardShortcutsTable.ts
@@ -22085,7 +22085,7 @@ msgstr "なし、メッセージのみ送信"
 #. js-lingui-id: CsekCi
 #: src/modules/settings/hooks/useUiScaleSelectOptions.ts
 msgid "Normal"
-msgstr ""
+msgstr "標準"
 
 #. js-lingui-id: 1IipHp
 #: src/modules/localization/hooks/useLocaleOptions.ts
@@ -24030,7 +24030,7 @@ msgstr "将来の送信時刻を選択してください。"
 #: src/modules/settings/components/SettingsImageInput.tsx
 #: src/modules/settings/components/SettingsImageInput.tsx
 msgid "Pick a square PNG, JPEG, GIF or WebP up to {maxSizeInMb} MB."
-msgstr ""
+msgstr "{maxSizeInMb} MB以下の正方形のPNG、JPEG、GIFまたはWebPを選択してください。"
 
 #. js-lingui-id: Lu0MSt
 #: src/pages/settings/ai/components/SettingsAiAssistantSection.tsx
@@ -27490,12 +27490,12 @@ msgstr "{objectLabel} を検索しました"
 #. js-lingui-id: gtEeyq
 #: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
 msgid "Searched records"
-msgstr ""
+msgstr "検索されたレコード"
 
 #. js-lingui-id: 3IpZWa
 #: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
 msgid "Searched records for {query}"
-msgstr ""
+msgstr "{query} の検索結果"
 
 #. js-lingui-id: w3oYcQ
 #: src/modules/ai/constants/ActionToolStatusLabels.ts
@@ -27538,12 +27538,12 @@ msgstr "チャットを検索中…"
 #. js-lingui-id: WoncUH
 #: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
 msgid "Searching records"
-msgstr ""
+msgstr "レコードを検索中"
 
 #. js-lingui-id: 9SyPya
 #: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
 msgid "Searching records for {query}"
-msgstr ""
+msgstr "{query} のレコードを検索中"
 
 #. js-lingui-id: xrtPMt
 #: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
@@ -29111,7 +29111,7 @@ msgstr "サイズ"
 #. js-lingui-id: UHXOrH
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
 msgid "Size of the interface, or the workspace default"
-msgstr ""
+msgstr "インターフェースのサイズ、またはワークスペースのデフォルト"
 
 #. js-lingui-id: Nbjq/v
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
@@ -31601,12 +31601,12 @@ msgstr "このファイルはローカルでホストされているため、プ
 #. js-lingui-id: xrE91h
 #: src/modules/settings/components/SettingsImageInput.tsx
 msgid "This file is too large ({fileSize})"
-msgstr ""
+msgstr "このファイルは大きすぎます（{fileSize}）"
 
 #. js-lingui-id: ggrKqL
 #: src/modules/settings/components/SettingsImageInput.tsx
 msgid "This file isn't a PNG, JPEG, GIF or WebP"
-msgstr ""
+msgstr "このファイルはPNG、JPEG、GIFまたはWebPではありません"
 
 #. js-lingui-id: hMvPrD
 #: src/modules/activities/files/components/DocumentViewer.tsx
@@ -31894,12 +31894,12 @@ msgstr "これにより、次の検証ルールも無効化されます: {valida
 #. js-lingui-id: C/OSlv
 #: src/modules/page-layout/utils/getFieldRemovalPageLayoutWidgetsWarning.ts
 msgid "This will also hide the widget {pageLayoutWidgetTitles}, because its visibility rule uses this field."
-msgstr ""
+msgstr "このフィールドを表示条件に使用しているため、ウィジェット {pageLayoutWidgetTitles} も非表示になります。"
 
 #. js-lingui-id: dvosTU
 #: src/modules/page-layout/utils/getFieldRemovalPageLayoutWidgetsWarning.ts
 msgid "This will also hide these widgets, because their visibility rules use this field: {pageLayoutWidgetTitles}."
-msgstr ""
+msgstr "これらのウィジェットは表示条件にこのフィールドを使用しているため、非表示になります: {pageLayoutWidgetTitles}。"
 
 #. js-lingui-id: DF2voz
 #: src/modules/side-panel/pages/page-layout/components/RegularTabSettingsContent.tsx
@@ -33990,7 +33990,7 @@ msgstr "APIを使用するか、最初の{objectLabel}を手動で追加して�
 #. js-lingui-id: r/pfSh
 #: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
 msgid "Use the arrow keys to dock it to an edge, or Home to put it back at the top"
-msgstr ""
+msgstr "矢印キーを使用して端にドッキングするか、Homeキーで上部に戻します"
 
 #. js-lingui-id: TTyUsT
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -34043,7 +34043,7 @@ msgstr "使用済み"
 #. js-lingui-id: bWCdIw
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
 msgid "Used across the interface for you"
-msgstr ""
+msgstr "インターフェース全体で使用されます"
 
 #. js-lingui-id: xUOPoQ
 #: src/modules/settings/app-preferences/components/SettingsAccountGroupsSection.tsx
@@ -34752,7 +34752,7 @@ msgstr "このフィールドを使用しているバリデーションルール
 #. js-lingui-id: /CQ24S
 #: src/modules/page-layout/utils/getFieldRemovalPageLayoutWidgetsWarning.ts
 msgid "We couldn't check which widgets use this field. This may also hide them."
-msgstr ""
+msgstr "このフィールドを使用しているウィジェットを確認できませんでした。これらも非表示になる可能性があります。"
 
 #. js-lingui-id: h4KC4F
 #: src/modules/settings/billing/components/AddPaymentMethodForm.tsx
@@ -34805,7 +34805,7 @@ msgstr "当社はデザインチームにサブスクリプションを販売し
 #. js-lingui-id: ZikB5l
 #: src/modules/settings/components/SettingsImageInput.tsx
 msgid "We support your square PNGs, JPEGs, GIFs and WebPs up to {maxSizeInMb} MB"
-msgstr ""
+msgstr "{maxSizeInMb} MBまでの正方形のPNG、JPEG、GIF、WebPに対応しています"
 
 #. js-lingui-id: QbhLXt
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx

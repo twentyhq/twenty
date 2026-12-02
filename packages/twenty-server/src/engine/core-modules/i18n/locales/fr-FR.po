@@ -302,7 +302,7 @@ msgstr "Une formule ne peut pas lire sa propre valeur, directement ou par l’in
 #. js-lingui-id: +dWILy
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-index-metadata-validator.service.ts
 msgid "A formula computed on read cannot be indexed. Compute it on save or in the background first."
-msgstr ""
+msgstr "Une formule calculée à la lecture ne peut pas être indexée. Calculez-la d'abord lors de l'enregistrement ou en arrière-plan."
 
 #. js-lingui-id: 01ujS8
 #: src/engine/api/common/common-args-processors/data-arg-processor/data-arg-processor.service.ts
@@ -2958,7 +2958,7 @@ msgstr "Impossible d'avoir plus d'une version de workflow active"
 #. js-lingui-id: JsRMVQ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-index-metadata-validator.service.ts
 msgid "Cannot index formula field {fieldName}: it is computed on read, so it has no stored value"
-msgstr ""
+msgstr "Impossible d'indexer le champ de formule {fieldName} : il est calculé à la lecture et n'a donc aucune valeur stockée"
 
 #. js-lingui-id: 9hWalM
 #: src/modules/blocklist/blocklist-validation-manager/services/blocklist-validation.service.ts
@@ -4775,7 +4775,7 @@ msgstr "Supprimer {objectLabel}"
 #. js-lingui-id: mEiksW
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-computed-on-read-not-indexed-cross-entity.util.ts
 msgid "Delete the indexes on this formula before computing it on read"
-msgstr ""
+msgstr "Supprimez les index de cette formule avant de la calculer à la lecture"
 
 #. js-lingui-id: GKRkPC
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts
@@ -6484,7 +6484,7 @@ msgstr "Ancien membre"
 #. js-lingui-id: 9g4Ru/
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-computed-on-read-not-indexed-cross-entity.util.ts
 msgid "Formula field {fieldName} cannot be computed on read while indexed by: {indexNamesText}"
-msgstr ""
+msgstr "Le champ de formule {fieldName} ne peut pas être calculé à la lecture alors qu'il est indexé par : {indexNamesText}"
 
 #. js-lingui-id: Ngac6o
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
@@ -14777,7 +14777,7 @@ msgstr "La requête d’exportation nécessite une valeur pour {missingVariableN
 #. js-lingui-id: vNCkSv
 #: src/engine/core-modules/record-export/services/record-export-query.service.ts
 msgid "The export query selects fields that cannot be exported."
-msgstr ""
+msgstr "La requête d'exportation sélectionne des champs qui ne peuvent pas être exportés."
 
 #. js-lingui-id: KMJqy5
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts

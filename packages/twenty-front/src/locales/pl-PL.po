@@ -2011,7 +2011,7 @@ msgstr "Powyżej zobowiązania"
 #: src/modules/settings/workspace/components/WorkspaceAccentColorSelect.tsx
 #: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
 msgid "Accent color"
-msgstr ""
+msgstr "Kolor akcentu"
 
 #. js-lingui-id: nJJAYH
 #: src/pages/settings/legal/SettingsLegalDpa.tsx
@@ -3975,7 +3975,7 @@ msgstr "Tekst alternatywny"
 #. js-lingui-id: KpAXBD
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Always up to date, but automations, webhooks and other formulas cannot read it. Sorting and filtering by it can be slow on large objects"
-msgstr ""
+msgstr "Zawsze aktualne, ale automatyzacje, webhooki i inne formuły nie mogą go odczytać. Sortowanie i filtrowanie według niego może być wolne w przypadku dużych obiektów"
 
 #. js-lingui-id: Lz58MZ
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
@@ -4527,7 +4527,7 @@ msgstr "Zatwierdzone przez {teammateDeciderName}"
 #. js-lingui-id: CvMQWl
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 msgid "Approved by {teammateDeciderName}, runs once every request is answered"
-msgstr ""
+msgstr "Zatwierdzone przez {teammateDeciderName}, uruchamiane po udzieleniu odpowiedzi na każde żądanie"
 
 #. js-lingui-id: 9tggYj
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
@@ -4537,7 +4537,7 @@ msgstr "Zatwierdzone domeny"
 #. js-lingui-id: bT4kG1
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 msgid "Approved, runs once every request is answered"
-msgstr ""
+msgstr "Zatwierdzone, uruchamiane po udzieleniu odpowiedzi na każde żądanie"
 
 #. js-lingui-id: at3eOk
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
@@ -5878,7 +5878,7 @@ msgstr "autor: {trimmedAuthor}"
 #. js-lingui-id: gynnGv
 #: src/modules/auth/sign-in-up/components/FooterNote.tsx
 msgid "By using Twenty, you agree to the <0>Terms of Service</0> and <1>Privacy Policy</1>."
-msgstr ""
+msgstr "Korzystając z Twenty, zgadzasz się na <0>Warunki świadczenia usług</0> i <1>Politykę prywatności</1>."
 
 #. js-lingui-id: 7l+dLC
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
@@ -7668,7 +7668,7 @@ msgstr "Obliczono o"
 #. js-lingui-id: 2UXnEP
 #: src/modules/settings/data-model/indexes/utils/buildIndexableSelectOptions.ts
 msgid "Computed on read, so it has no stored value to index"
-msgstr ""
+msgstr "Obliczane przy odczycie, więc nie ma zapisanej wartości do indeksowania"
 
 #. js-lingui-id: wpT1VN
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
@@ -10219,7 +10219,7 @@ msgstr "Domyślny widok"
 #. js-lingui-id: aZXWXt
 #: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
 msgid "Defaults for how the workspace looks to everyone in it"
-msgstr ""
+msgstr "Domyślne ustawienia wyglądu przestrzeni roboczej dla wszystkich jej użytkowników"
 
 #. js-lingui-id: iDTUBO
 #: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowEditActionSendChatMessage.tsx
@@ -11348,7 +11348,7 @@ msgstr "Kropki i przecinek"
 #. js-lingui-id: xMRg82
 #: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
 msgid "Double-click to put it back at the top"
-msgstr ""
+msgstr "Kliknij dwukrotnie, aby umieścić go z powrotem u góry"
 
 #. js-lingui-id: SBTQRZ
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -11484,7 +11484,7 @@ msgstr "Przeciągnij i upuść tutaj"
 #. js-lingui-id: 85Fz0S
 #: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
 msgid "Drag to move"
-msgstr ""
+msgstr "Przeciągnij, aby przenieść"
 
 #. js-lingui-id: T/PLYo
 #: src/modules/advanced-text-editor/components/AdvancedTextEditorBlockHandleMenu.tsx
@@ -17044,7 +17044,7 @@ msgstr "Interfejs"
 #. js-lingui-id: gRHvJ/
 #: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
 msgid "Interface size for members who have not picked their own"
-msgstr ""
+msgstr "Rozmiar interfejsu dla członków, którzy nie wybrali własnego"
 
 #. js-lingui-id: m/FXoF
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -19024,7 +19024,7 @@ msgstr "Konto Mailowe"
 #. js-lingui-id: s2675d
 #: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
 msgid "Main actions, focus and selection"
-msgstr ""
+msgstr "Główne działania, fokus i zaznaczenie"
 
 #. js-lingui-id: 6Dd2PM
 #: src/modules/settings/admin-panel/health-status/maintenance-mode/components/SettingsAdminMaintenanceMode.tsx
@@ -20113,7 +20113,7 @@ msgstr "Przenieś jego rozmowy do"
 #. js-lingui-id: G4b/rb
 #: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
 msgid "Move layout customization bar"
-msgstr ""
+msgstr "Przenieś pasek dostosowywania układu"
 
 #. js-lingui-id: iSLA/r
 #: src/modules/keyboard-shortcut-menu/constants/KeyboardShortcutsTable.ts
@@ -22085,7 +22085,7 @@ msgstr "Brak, tylko wyślij wiadomość"
 #. js-lingui-id: CsekCi
 #: src/modules/settings/hooks/useUiScaleSelectOptions.ts
 msgid "Normal"
-msgstr ""
+msgstr "Normalny"
 
 #. js-lingui-id: 1IipHp
 #: src/modules/localization/hooks/useLocaleOptions.ts
@@ -24030,7 +24030,7 @@ msgstr "Wybierz przyszły termin wysyłki."
 #: src/modules/settings/components/SettingsImageInput.tsx
 #: src/modules/settings/components/SettingsImageInput.tsx
 msgid "Pick a square PNG, JPEG, GIF or WebP up to {maxSizeInMb} MB."
-msgstr ""
+msgstr "Wybierz kwadratowy plik PNG, JPEG, GIF lub WebP o rozmiarze do {maxSizeInMb} MB."
 
 #. js-lingui-id: Lu0MSt
 #: src/pages/settings/ai/components/SettingsAiAssistantSection.tsx
@@ -27490,12 +27490,12 @@ msgstr "Wyszukano {objectLabel}"
 #. js-lingui-id: gtEeyq
 #: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
 msgid "Searched records"
-msgstr ""
+msgstr "Wyszukane rekordy"
 
 #. js-lingui-id: 3IpZWa
 #: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
 msgid "Searched records for {query}"
-msgstr ""
+msgstr "Wyszukane rekordy dla {query}"
 
 #. js-lingui-id: w3oYcQ
 #: src/modules/ai/constants/ActionToolStatusLabels.ts
@@ -27538,12 +27538,12 @@ msgstr "Wyszukiwanie rozmów..."
 #. js-lingui-id: WoncUH
 #: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
 msgid "Searching records"
-msgstr ""
+msgstr "Wyszukiwanie rekordów"
 
 #. js-lingui-id: 9SyPya
 #: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
 msgid "Searching records for {query}"
-msgstr ""
+msgstr "Wyszukiwanie rekordów dla {query}"
 
 #. js-lingui-id: xrtPMt
 #: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
@@ -29111,7 +29111,7 @@ msgstr "Rozmiar"
 #. js-lingui-id: UHXOrH
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
 msgid "Size of the interface, or the workspace default"
-msgstr ""
+msgstr "Rozmiar interfejsu lub domyślny rozmiar obszaru roboczego"
 
 #. js-lingui-id: Nbjq/v
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
@@ -31601,12 +31601,12 @@ msgstr "Nie można wyświetlić podglądu tego pliku, ponieważ jest hostowany l
 #. js-lingui-id: xrE91h
 #: src/modules/settings/components/SettingsImageInput.tsx
 msgid "This file is too large ({fileSize})"
-msgstr ""
+msgstr "Ten plik jest zbyt duży ({fileSize})"
 
 #. js-lingui-id: ggrKqL
 #: src/modules/settings/components/SettingsImageInput.tsx
 msgid "This file isn't a PNG, JPEG, GIF or WebP"
-msgstr ""
+msgstr "Ten plik nie jest plikiem PNG, JPEG, GIF ani WebP"
 
 #. js-lingui-id: hMvPrD
 #: src/modules/activities/files/components/DocumentViewer.tsx
@@ -31894,12 +31894,12 @@ msgstr "Spowoduje to również dezaktywację następujących reguł walidacji: {
 #. js-lingui-id: C/OSlv
 #: src/modules/page-layout/utils/getFieldRemovalPageLayoutWidgetsWarning.ts
 msgid "This will also hide the widget {pageLayoutWidgetTitles}, because its visibility rule uses this field."
-msgstr ""
+msgstr "Spowoduje to również ukrycie widżetu {pageLayoutWidgetTitles}, ponieważ jego reguła widoczności używa tego pola."
 
 #. js-lingui-id: dvosTU
 #: src/modules/page-layout/utils/getFieldRemovalPageLayoutWidgetsWarning.ts
 msgid "This will also hide these widgets, because their visibility rules use this field: {pageLayoutWidgetTitles}."
-msgstr ""
+msgstr "Spowoduje to również ukrycie tych widżetów, ponieważ ich reguły widoczności używają tego pola: {pageLayoutWidgetTitles}."
 
 #. js-lingui-id: DF2voz
 #: src/modules/side-panel/pages/page-layout/components/RegularTabSettingsContent.tsx
@@ -33990,7 +33990,7 @@ msgstr "Użyj naszego API lub dodaj swoje pierwsze {objectLabel} manualnie"
 #. js-lingui-id: r/pfSh
 #: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
 msgid "Use the arrow keys to dock it to an edge, or Home to put it back at the top"
-msgstr ""
+msgstr "Użyj klawiszy strzałek, aby zadokować go przy krawędzi, lub klawisza Home, aby umieścić go z powrotem u góry"
 
 #. js-lingui-id: TTyUsT
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -34043,7 +34043,7 @@ msgstr "Wykorzystano"
 #. js-lingui-id: bWCdIw
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
 msgid "Used across the interface for you"
-msgstr ""
+msgstr "Używane w całym interfejsie dla Ciebie"
 
 #. js-lingui-id: xUOPoQ
 #: src/modules/settings/app-preferences/components/SettingsAccountGroupsSection.tsx
@@ -34752,7 +34752,7 @@ msgstr "Nie mogliśmy sprawdzić, które reguły walidacji używają tego pola. 
 #. js-lingui-id: /CQ24S
 #: src/modules/page-layout/utils/getFieldRemovalPageLayoutWidgetsWarning.ts
 msgid "We couldn't check which widgets use this field. This may also hide them."
-msgstr ""
+msgstr "Nie udało się sprawdzić, które widżety używają tego pola. Może to również je ukryć."
 
 #. js-lingui-id: h4KC4F
 #: src/modules/settings/billing/components/AddPaymentMethodForm.tsx
@@ -34805,7 +34805,7 @@ msgstr "Sprzedajemy subskrypcje zespołom projektowym."
 #. js-lingui-id: ZikB5l
 #: src/modules/settings/components/SettingsImageInput.tsx
 msgid "We support your square PNGs, JPEGs, GIFs and WebPs up to {maxSizeInMb} MB"
-msgstr ""
+msgstr "Obsługujemy kwadratowe pliki PNG, JPEG, GIF i WebP o rozmiarze do {maxSizeInMb} MB"
 
 #. js-lingui-id: QbhLXt
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx

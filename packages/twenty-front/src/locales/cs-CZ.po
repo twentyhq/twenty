@@ -2011,7 +2011,7 @@ msgstr "Nad rámec závazku"
 #: src/modules/settings/workspace/components/WorkspaceAccentColorSelect.tsx
 #: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
 msgid "Accent color"
-msgstr ""
+msgstr "Barva zvýraznění"
 
 #. js-lingui-id: nJJAYH
 #: src/pages/settings/legal/SettingsLegalDpa.tsx
@@ -3975,7 +3975,7 @@ msgstr "Alternativní text"
 #. js-lingui-id: KpAXBD
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Always up to date, but automations, webhooks and other formulas cannot read it. Sorting and filtering by it can be slow on large objects"
-msgstr ""
+msgstr "Vždy aktuální, ale automatizace, webhooky a další vzorce jej nemohou číst. Řazení a filtrování podle něj může být u velkých objektů pomalé"
 
 #. js-lingui-id: Lz58MZ
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
@@ -4527,7 +4527,7 @@ msgstr "Schváleno uživatelem {teammateDeciderName}"
 #. js-lingui-id: CvMQWl
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 msgid "Approved by {teammateDeciderName}, runs once every request is answered"
-msgstr ""
+msgstr "Schválil(a) {teammateDeciderName}, spustí se po zodpovězení každého požadavku"
 
 #. js-lingui-id: 9tggYj
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
@@ -4537,7 +4537,7 @@ msgstr "Schválené domény"
 #. js-lingui-id: bT4kG1
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 msgid "Approved, runs once every request is answered"
-msgstr ""
+msgstr "Schváleno, spustí se, jakmile bude zodpovězen každý požadavek"
 
 #. js-lingui-id: at3eOk
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
@@ -5878,7 +5878,7 @@ msgstr "od {trimmedAuthor}"
 #. js-lingui-id: gynnGv
 #: src/modules/auth/sign-in-up/components/FooterNote.tsx
 msgid "By using Twenty, you agree to the <0>Terms of Service</0> and <1>Privacy Policy</1>."
-msgstr ""
+msgstr "Používáním Twenty souhlasíte s <0>podmínkami služby</0> a <1>zásadami ochrany soukromí</1>."
 
 #. js-lingui-id: 7l+dLC
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
@@ -7668,7 +7668,7 @@ msgstr "Vypočítáno v"
 #. js-lingui-id: 2UXnEP
 #: src/modules/settings/data-model/indexes/utils/buildIndexableSelectOptions.ts
 msgid "Computed on read, so it has no stored value to index"
-msgstr ""
+msgstr "Vypočítává se při čtení, takže nemá žádnou uloženou hodnotu k indexování"
 
 #. js-lingui-id: wpT1VN
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
@@ -10219,7 +10219,7 @@ msgstr "Výchozí zobrazení"
 #. js-lingui-id: aZXWXt
 #: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
 msgid "Defaults for how the workspace looks to everyone in it"
-msgstr ""
+msgstr "Výchozí nastavení vzhledu pracovního prostoru pro všechny jeho uživatele"
 
 #. js-lingui-id: iDTUBO
 #: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowEditActionSendChatMessage.tsx
@@ -11348,7 +11348,7 @@ msgstr "Tečky a čárka"
 #. js-lingui-id: xMRg82
 #: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
 msgid "Double-click to put it back at the top"
-msgstr ""
+msgstr "Dvojitým kliknutím jej vrátíte zpět nahoru"
 
 #. js-lingui-id: SBTQRZ
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -11484,7 +11484,7 @@ msgstr "Přetáhněte sem"
 #. js-lingui-id: 85Fz0S
 #: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
 msgid "Drag to move"
-msgstr ""
+msgstr "Přetažením přesunete"
 
 #. js-lingui-id: T/PLYo
 #: src/modules/advanced-text-editor/components/AdvancedTextEditorBlockHandleMenu.tsx
@@ -17044,7 +17044,7 @@ msgstr "Rozhraní"
 #. js-lingui-id: gRHvJ/
 #: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
 msgid "Interface size for members who have not picked their own"
-msgstr ""
+msgstr "Velikost rozhraní pro členy, kteří si nezvolili vlastní"
 
 #. js-lingui-id: m/FXoF
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -19024,7 +19024,7 @@ msgstr "E-mailový účet"
 #. js-lingui-id: s2675d
 #: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
 msgid "Main actions, focus and selection"
-msgstr ""
+msgstr "Hlavní akce, zaměření a výběr"
 
 #. js-lingui-id: 6Dd2PM
 #: src/modules/settings/admin-panel/health-status/maintenance-mode/components/SettingsAdminMaintenanceMode.tsx
@@ -20113,7 +20113,7 @@ msgstr "Přesunout jeho chaty do"
 #. js-lingui-id: G4b/rb
 #: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
 msgid "Move layout customization bar"
-msgstr ""
+msgstr "Přesunout lištu přizpůsobení rozvržení"
 
 #. js-lingui-id: iSLA/r
 #: src/modules/keyboard-shortcut-menu/constants/KeyboardShortcutsTable.ts
@@ -22085,7 +22085,7 @@ msgstr "Žádný, pouze odeslat zprávu"
 #. js-lingui-id: CsekCi
 #: src/modules/settings/hooks/useUiScaleSelectOptions.ts
 msgid "Normal"
-msgstr ""
+msgstr "Normální"
 
 #. js-lingui-id: 1IipHp
 #: src/modules/localization/hooks/useLocaleOptions.ts
@@ -24030,7 +24030,7 @@ msgstr "Vyberte čas odeslání v budoucnosti."
 #: src/modules/settings/components/SettingsImageInput.tsx
 #: src/modules/settings/components/SettingsImageInput.tsx
 msgid "Pick a square PNG, JPEG, GIF or WebP up to {maxSizeInMb} MB."
-msgstr ""
+msgstr "Vyberte čtvercový soubor PNG, JPEG, GIF nebo WebP o velikosti až {maxSizeInMb} MB."
 
 #. js-lingui-id: Lu0MSt
 #: src/pages/settings/ai/components/SettingsAiAssistantSection.tsx
@@ -27490,12 +27490,12 @@ msgstr "Vyhledáno {objectLabel}"
 #. js-lingui-id: gtEeyq
 #: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
 msgid "Searched records"
-msgstr ""
+msgstr "Vyhledané záznamy"
 
 #. js-lingui-id: 3IpZWa
 #: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
 msgid "Searched records for {query}"
-msgstr ""
+msgstr "Vyhledané záznamy pro {query}"
 
 #. js-lingui-id: w3oYcQ
 #: src/modules/ai/constants/ActionToolStatusLabels.ts
@@ -27538,12 +27538,12 @@ msgstr "Vyhledávání chatů..."
 #. js-lingui-id: WoncUH
 #: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
 msgid "Searching records"
-msgstr ""
+msgstr "Vyhledávání záznamů"
 
 #. js-lingui-id: 9SyPya
 #: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
 msgid "Searching records for {query}"
-msgstr ""
+msgstr "Vyhledávání záznamů pro {query}"
 
 #. js-lingui-id: xrtPMt
 #: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
@@ -29111,7 +29111,7 @@ msgstr "Velikost"
 #. js-lingui-id: UHXOrH
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
 msgid "Size of the interface, or the workspace default"
-msgstr ""
+msgstr "Velikost rozhraní nebo výchozí nastavení pracovního prostoru"
 
 #. js-lingui-id: Nbjq/v
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
@@ -31601,12 +31601,12 @@ msgstr ""
 #. js-lingui-id: xrE91h
 #: src/modules/settings/components/SettingsImageInput.tsx
 msgid "This file is too large ({fileSize})"
-msgstr ""
+msgstr "Tento soubor je příliš velký ({fileSize})"
 
 #. js-lingui-id: ggrKqL
 #: src/modules/settings/components/SettingsImageInput.tsx
 msgid "This file isn't a PNG, JPEG, GIF or WebP"
-msgstr ""
+msgstr "Tento soubor není ve formátu PNG, JPEG, GIF ani WebP"
 
 #. js-lingui-id: hMvPrD
 #: src/modules/activities/files/components/DocumentViewer.tsx
@@ -31894,12 +31894,12 @@ msgstr "Tím se také deaktivují tato ověřovací pravidla: {validationRuleNam
 #. js-lingui-id: C/OSlv
 #: src/modules/page-layout/utils/getFieldRemovalPageLayoutWidgetsWarning.ts
 msgid "This will also hide the widget {pageLayoutWidgetTitles}, because its visibility rule uses this field."
-msgstr ""
+msgstr "Tím se také skryje widget {pageLayoutWidgetTitles}, protože jeho pravidlo viditelnosti používá toto pole."
 
 #. js-lingui-id: dvosTU
 #: src/modules/page-layout/utils/getFieldRemovalPageLayoutWidgetsWarning.ts
 msgid "This will also hide these widgets, because their visibility rules use this field: {pageLayoutWidgetTitles}."
-msgstr ""
+msgstr "Tím se také skryjí tyto widgety, protože jejich pravidla viditelnosti používají toto pole: {pageLayoutWidgetTitles}."
 
 #. js-lingui-id: DF2voz
 #: src/modules/side-panel/pages/page-layout/components/RegularTabSettingsContent.tsx
@@ -33990,7 +33990,7 @@ msgstr "Použijte naše API nebo ručně přidejte první {objectLabel}"
 #. js-lingui-id: r/pfSh
 #: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
 msgid "Use the arrow keys to dock it to an edge, or Home to put it back at the top"
-msgstr ""
+msgstr "Pomocí kláves se šipkami ji ukotvěte k okraji nebo ji klávesou Home vraťte zpět nahoru"
 
 #. js-lingui-id: TTyUsT
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -34043,7 +34043,7 @@ msgstr "Využito"
 #. js-lingui-id: bWCdIw
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
 msgid "Used across the interface for you"
-msgstr ""
+msgstr "Používá se pro vás v celém rozhraní"
 
 #. js-lingui-id: xUOPoQ
 #: src/modules/settings/app-preferences/components/SettingsAccountGroupsSection.tsx
@@ -34752,7 +34752,7 @@ msgstr "Nepodařilo se nám ověřit, která pravidla ověřování používají
 #. js-lingui-id: /CQ24S
 #: src/modules/page-layout/utils/getFieldRemovalPageLayoutWidgetsWarning.ts
 msgid "We couldn't check which widgets use this field. This may also hide them."
-msgstr ""
+msgstr "Nepodařilo se ověřit, které widgety používají toto pole. Může je to také skrýt."
 
 #. js-lingui-id: h4KC4F
 #: src/modules/settings/billing/components/AddPaymentMethodForm.tsx
@@ -34805,7 +34805,7 @@ msgstr "Prodáváme předplatné designérským týmům."
 #. js-lingui-id: ZikB5l
 #: src/modules/settings/components/SettingsImageInput.tsx
 msgid "We support your square PNGs, JPEGs, GIFs and WebPs up to {maxSizeInMb} MB"
-msgstr ""
+msgstr "Podporujeme vaše čtvercové PNG, JPEG, GIF a WebP až do velikosti {maxSizeInMb} MB"
 
 #. js-lingui-id: QbhLXt
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
