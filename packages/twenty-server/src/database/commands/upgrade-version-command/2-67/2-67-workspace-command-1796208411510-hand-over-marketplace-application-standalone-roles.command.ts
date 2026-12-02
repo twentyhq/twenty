@@ -39,7 +39,7 @@ const ROLE_RELATED_FLAT_ENTITY_MAPS_KEYS = (
   ] as const
 ).map(getMetadataFlatEntityMapsKey);
 
-@RegisteredWorkspaceCommand('2.67.0', 1796137516104)
+@RegisteredWorkspaceCommand('2.67.0', 1796208411510)
 @Command({
   name: 'upgrade:2-67:hand-over-marketplace-application-standalone-roles',
   description:
