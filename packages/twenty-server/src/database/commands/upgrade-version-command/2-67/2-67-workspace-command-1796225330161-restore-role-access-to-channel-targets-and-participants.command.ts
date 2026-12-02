@@ -22,7 +22,18 @@ const CHANNEL_TARGET_AND_PARTICIPANT_OBJECT_UNIVERSAL_IDENTIFIERS =
   ]);
 
 const isNoAccessRowLeftByRevoke = (
-  objectPermission: UniversalFlatObjectPermission,
+  objectPermission: Pick<
+    UniversalFlatObjectPermission,
+    | 'universalIdentifier'
+    | 'applicationUniversalIdentifier'
+    | 'roleUniversalIdentifier'
+    | 'objectMetadataUniversalIdentifier'
+    | 'canReadObjectRecords'
+    | 'canCreateObjectRecords'
+    | 'canUpdateObjectRecords'
+    | 'canSoftDeleteObjectRecords'
+    | 'canDestroyObjectRecords'
+  >,
 ): boolean =>
   objectPermission.universalIdentifier ===
     getObjectPermissionUniversalIdentifier({
