@@ -405,6 +405,7 @@ export class WorkspaceMigrationBuildOrchestratorService {
     buildOptions,
     fromToAllFlatEntityMaps,
     dependencyAllFlatEntityMaps,
+    workspaceAllFlatEntityMaps,
     additionalCacheDataMaps,
   }: WorkspaceMigrationOrchestratorBuildArgs): Promise<
     | WorkspaceMigrationOrchestratorFailedResult
@@ -444,6 +445,7 @@ export class WorkspaceMigrationBuildOrchestratorService {
         fromToAllFlatEntityMaps.flatFieldMetadataMaps?.from,
       fromFlatFieldMetadataOptionMaps:
         fromToAllFlatEntityMaps.flatFieldMetadataOptionMaps?.from,
+      workspaceFlatIndexMaps: workspaceAllFlatEntityMaps?.flatIndexMaps,
       buildOptions,
     });
 

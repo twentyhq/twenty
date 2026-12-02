@@ -39,7 +39,7 @@ describe('Assistant reply selection with stored conversation participants', () =
     isAssistantMentioned = false,
     shouldAssistantReply = true,
     isAiChatInboxEnabled = true,
-    text = 'Ca Marcel help with the latest task?',
+    text = 'Can Marcel help with the latest task?',
   }: {
     threadId: string;
     isAssistantMentioned?: boolean | null;
@@ -741,7 +741,7 @@ describe('Assistant reply selection with stored conversation participants', () =
             .slice(-20)
             .map((text) => ({ role: 'user', text })),
           message: {
-            text: 'Ca Marcel help with the latest task?',
+            text: 'Can Marcel help with the latest task?',
             isAssistantMentioned: false,
           },
         },
@@ -803,7 +803,7 @@ describe('Assistant reply selection with stored conversation participants', () =
             },
           ],
           message: {
-            text: 'Ca Marcel help with the latest task?',
+            text: 'Can Marcel help with the latest task?',
             isAssistantMentioned: false,
           },
         },

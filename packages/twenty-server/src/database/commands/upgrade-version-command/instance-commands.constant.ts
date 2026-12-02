@@ -368,6 +368,7 @@ import { AddCommandMenuItemAvailabilityNativePageKeyFastInstanceCommand } from '
 import { BackfillCommandMenuItemAvailabilityNativePageKeySlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-slow-1796128626635-backfill-command-menu-item-availability-native-page-key';
 import { ConvertRecordAccessGroupPlanRowsToStepsSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-slow-1796145143000-convert-record-access-group-plan-rows-to-steps';
 import { AddAccentColorAndUiScaleToWorkspaceSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-slow-1796215130356-add-accent-color-and-ui-scale-to-workspace';
+import { RelaxLogicFunctionRuntimeFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-fast-1796215820355-relax-logic-function-runtime';
 import { AddFaceToAgentFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-fast-1796219041099-add-face-to-agent';
 import { ReplaceSleepyAssistantAvatarFaceSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-slow-1796219042099-replace-sleepy-assistant-avatar-face';
 import { SetMarcelAsDefaultAssistantProfileSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-slow-1796219043099-set-marcel-as-default-assistant-profile';
@@ -741,6 +742,7 @@ export const INSTANCE_COMMANDS = [
   BackfillCommandMenuItemAvailabilityNativePageKeySlowInstanceCommand,
   ConvertRecordAccessGroupPlanRowsToStepsSlowInstanceCommand,
   AddAccentColorAndUiScaleToWorkspaceSlowInstanceCommand,
+  RelaxLogicFunctionRuntimeFastInstanceCommand,
   AddFaceToAgentFastInstanceCommand,
   ReplaceSleepyAssistantAvatarFaceSlowInstanceCommand,
   SetMarcelAsDefaultAssistantProfileSlowInstanceCommand,

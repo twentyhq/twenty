@@ -2,6 +2,7 @@ name: CI Desktop
 
 on:
   pull_request:
+    branches: [main]
   workflow_call:
 
 permissions:

@@ -11,7 +11,7 @@ export const buildMcpGenericModeInstructions = (): string =>
     `- Write a many-to-one relation through its <name>Id column (companyId). Filter by that column or by a field of the related record, one relation deep: { company: { name: { ilike: "%acme%" } } }.`,
     `- Attach a note or task to any record with targetRecordId. SELECT values are option values, not labels.`,
     `- Composite sub-fields: FULL_NAME { firstName, lastName }, EMAILS { primaryEmail, additionalEmails }, PHONES { primaryPhoneNumber, primaryPhoneCallingCode }, LINKS { primaryLinkUrl }, CURRENCY { amountMicros, currencyCode } (amount × 1,000,000), ADDRESS { addressStreet1, addressCity, addressCountry }.`,
-    `- Resolve a named record with find_records before acting on its id. Keep limits small and always filter.`,
+    `- Look up a named record with search_records (all objects at once), then act on its id. Keep find_records limits small and filtered.`,
     `- Before delete_records or merge_records, state how many records match and wait for confirmation. Merge with dryRun: true first and ask which record to keep when values conflict; never copy fields and delete a record.`,
     ``,
     `For workflows, metadata, views and dashboards, load the matching skill (list_skills, load_skills) before calling their tools. Skills may name record tools {operation}_{object}: use the record tool with objectName. Call listed tools directly, not through learn_tools or execute_tool.`,

@@ -66,7 +66,6 @@ type OpenedAgentRunTurn = {
   priorMessages: ExtendedUIMessage[];
 };
 
-// a run that paused goes on through AgentRunContinuationService
 @Injectable()
 export class AgentRunnerService {
   private readonly logger = new Logger(AgentRunnerService.name);

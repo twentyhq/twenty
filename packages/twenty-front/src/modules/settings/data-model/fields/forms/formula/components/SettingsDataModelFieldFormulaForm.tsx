@@ -1,7 +1,7 @@
 import { Controller, useFormContext } from 'react-hook-form';
 import {
   FIELD_METADATA_FORMULA_EVALUATIONS,
-  VALIDATION_RULE_PREVIOUS_VARIABLE_NAME,
+  EXPRESSION_PREVIOUS_VARIABLE_NAME,
 } from 'twenty-shared/constants';
 import { Card } from 'twenty-ui/primitives/surfaces';
 import { z } from 'zod';
@@ -20,7 +20,7 @@ export const settingsDataModelFieldFormulaFormSchema = z.object({
 const FORMULA_FUNCTION_DEFINITIONS = getFormulaFunctionDefinitions();
 
 const FORMULA_KEYWORD_DEFINITIONS = VALIDATION_RULE_KEYWORDS.filter(
-  ({ name }) => name !== VALIDATION_RULE_PREVIOUS_VARIABLE_NAME,
+  ({ name }) => name !== EXPRESSION_PREVIOUS_VARIABLE_NAME,
 );
 
 export type SettingsDataModelFieldFormulaFormValues = z.infer<

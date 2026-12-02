@@ -1,6 +1,4 @@
-import { BadRequestException } from '@nestjs/common';
-
-import { t } from '@lingui/core/macro';
+import { msg } from '@lingui/core/macro';
 import {
   type DocumentNode,
   type FieldNode,
@@ -13,6 +11,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { CommonQueryRunnerException } from 'src/engine/api/common/common-query-runners/errors/common-query-runner.exception';
 import { GraphqlDirectExecutionException } from 'src/engine/api/graphql/direct-execution/errors/graphql-direct-execution.exception';
+import { RecordExportException } from 'src/engine/core-modules/record-export/record-export.exception';
 import {
   type ObjectRecordFilter,
   type ObjectRecordOrderBy,
@@ -31,8 +30,12 @@ import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/typ
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 
 const throwInvalidExportQuery = (): never => {
-  throw new BadRequestException(
-    t`The export query must be a single findMany query, such as { companies { edges { node { name } } } }.`,
+  throw new RecordExportException(
+    'The export query must be a single findMany query, such as { companies { edges { node { name } } } }.',
+    'INVALID_QUERY',
+    {
+      userFriendlyMessage: msg`The export query must be a single findMany query, such as { companies { edges { node { name } } } }.`,
+    },
   );
 };
 
@@ -54,8 +57,12 @@ const assertNoFragmentsOrDirectives = (document: DocumentNode) => {
         node.kind === Kind.INLINE_FRAGMENT ||
         node.kind === Kind.DIRECTIVE
       ) {
-        throw new BadRequestException(
-          t`The export query cannot use fragments or directives.`,
+        throw new RecordExportException(
+          'The export query cannot use fragments or directives.',
+          'INVALID_QUERY',
+          {
+            userFriendlyMessage: msg`The export query cannot use fragments or directives.`,
+          },
         );
       }
     },
@@ -63,12 +70,14 @@ const assertNoFragmentsOrDirectives = (document: DocumentNode) => {
 };
 
 // Arguments and selections are only checked while they are read, as direct execution skips validation
-const rethrowInvalidInputAsBadRequest = (error: unknown): never => {
+const rethrowInvalidInputAsInvalidQuery = (error: unknown): never => {
   if (
     error instanceof GraphqlDirectExecutionException ||
     error instanceof CommonQueryRunnerException
   ) {
-    throw new BadRequestException(error.message);
+    throw new RecordExportException(error.message, 'INVALID_QUERY', {
+      userFriendlyMessage: error.userFriendlyMessage,
+    });
   }
 
   throw error;
@@ -150,8 +159,12 @@ export const parseRecordExportQueryOrThrow = ({
   );
 
   if (isDefined(undeclaredVariableName)) {
-    throw new BadRequestException(
-      t`The export query uses ${undeclaredVariableName} without declaring it.`,
+    throw new RecordExportException(
+      `The export query uses ${undeclaredVariableName} without declaring it.`,
+      'INVALID_QUERY',
+      {
+        userFriendlyMessage: msg`The export query uses ${undeclaredVariableName} without declaring it.`,
+      },
     );
   }
 
@@ -165,8 +178,12 @@ export const parseRecordExportQueryOrThrow = ({
     .find((variableName) => !isDefined(variableValues[variableName]));
 
   if (isDefined(missingVariableName)) {
-    throw new BadRequestException(
-      t`The export query needs a value for ${missingVariableName}.`,
+    throw new RecordExportException(
+      `The export query needs a value for ${missingVariableName}.`,
+      'INVALID_QUERY',
+      {
+        userFriendlyMessage: msg`The export query needs a value for ${missingVariableName}.`,
+      },
     );
   }
 
@@ -191,6 +208,6 @@ export const parseRecordExportQueryOrThrow = ({
       ),
     };
   } catch (error) {
-    return rethrowInvalidInputAsBadRequest(error);
+    return rethrowInvalidInputAsInvalidQuery(error);
   }
 };

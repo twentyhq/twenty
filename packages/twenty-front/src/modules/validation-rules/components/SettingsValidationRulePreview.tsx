@@ -2,14 +2,14 @@ import { styled } from '@linaria/react';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { Fragment, useState } from 'react';
-import { VALIDATION_RULE_NOW_VARIABLE_NAME } from 'twenty-shared/constants';
-import { type ValidationRuleFieldDescriptor } from 'twenty-shared/types';
+import { EXPRESSION_NOW_VARIABLE_NAME } from 'twenty-shared/constants';
+import { type ExpressionFieldDescriptor } from 'twenty-shared/types';
 import {
   compileValidationRuleExpression,
   evaluateValidationRuleExpression,
-  getValidationRulePreviousValueFieldPath,
+  getExpressionPreviousValueFieldPath,
   isDefined,
-  parseValidationRuleExpression,
+  parseExpression,
 } from 'twenty-shared/utils';
 import { InlineBanner } from 'twenty-ui/components/feedback';
 import { LightIconButton } from 'twenty-ui/components/input';
@@ -119,7 +119,7 @@ const StyledErrorMessage = styled.div`
 
 type SettingsValidationRulePreviewProps = {
   objectMetadataItem: EnrichedObjectMetadataItem;
-  fields: ValidationRuleFieldDescriptor[];
+  fields: ExpressionFieldDescriptor[];
   editorFields: ValidationRuleEditorField[];
   expression: string;
   message: string;
@@ -192,11 +192,11 @@ export const SettingsValidationRulePreview = ({
   const referencedPaths = compilationResult.isValid
     ? [
         ...new Set(
-          parseValidationRuleExpression(expression).variables({
+          parseExpression(expression).variables({
             withMembers: true,
           }),
         ),
-      ].filter((path) => path !== VALIDATION_RULE_NOW_VARIABLE_NAME)
+      ].filter((path) => path !== EXPRESSION_NOW_VARIABLE_NAME)
     : [];
 
   const evaluationResult = compilationResult.isValid
@@ -304,7 +304,7 @@ export const SettingsValidationRulePreview = ({
                 const formattedValue = formatValidationRulePreviewValue(
                   getValidationRulePreviewValue(
                     record,
-                    getValidationRulePreviousValueFieldPath(path) ?? path,
+                    getExpressionPreviousValueFieldPath(path) ?? path,
                   ),
                 );
 

@@ -3,16 +3,16 @@ import {
   FieldMetadataType,
   RelationType,
   type StoredExpressionTree,
-  type ValidationRuleFieldDescriptor,
+  type ExpressionFieldDescriptor,
 } from 'twenty-shared/types';
 import {
   compileValidationRuleExpression,
   computeRelationGqlFieldJoinColumnName,
   createValidationRuleEvaluator,
-  getValidationRulePreviousValueFieldPath,
+  getExpressionPreviousValueFieldPath,
   getValidationRuleRecordsFromDatabaseEvent,
   isDefined,
-  printValidationRuleExpression,
+  printStoredExpressionTree,
 } from 'twenty-shared/utils';
 
 import type { ObjectRecordEvent } from 'twenty-shared/database-events';
@@ -39,7 +39,7 @@ const toConditionReads = ({
   fields,
 }: {
   boundPaths: string[];
-  fields: ValidationRuleFieldDescriptor[];
+  fields: ExpressionFieldDescriptor[];
 }): ConditionReads => {
   const rootPaths = boundPaths.filter((path) => !path.includes('.'));
   const relations = fields
@@ -66,7 +66,7 @@ const toConditionReads = ({
       ...relations.map(({ joinColumnName }) => joinColumnName),
     ],
     previousFieldNames: boundPaths
-      .map(getValidationRulePreviousValueFieldPath)
+      .map(getExpressionPreviousValueFieldPath)
       .filter(isDefined),
     relations,
   };
@@ -110,7 +110,7 @@ export const filterEventsMatchingDatabaseEventTrigger = async <
   watchedFields?: string[];
   condition?: string;
   conditionTree?: StoredExpressionTree;
-  fields: ValidationRuleFieldDescriptor[];
+  fields: ExpressionFieldDescriptor[];
   findRelatedRecords?: FindDatabaseEventRelatedRecords;
 }): Promise<DatabaseEventTriggerMatch<TEvent>> => {
   const eventsWithWatchedFields = filterEventsByUpdatedFields({
@@ -124,7 +124,7 @@ export const filterEventsMatchingDatabaseEventTrigger = async <
   }
 
   const condition = isDefined(conditionTree)
-    ? (printValidationRuleExpression({ tree: conditionTree, fields }) ?? '')
+    ? (printStoredExpressionTree({ tree: conditionTree, fields }) ?? '')
     : (storedCondition ?? '');
 
   // Compiling against the object's fields also rejects a field a wildcard trigger's object lacks

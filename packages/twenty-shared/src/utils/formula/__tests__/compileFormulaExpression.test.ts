@@ -1,9 +1,9 @@
 import { FieldMetadataType } from '@/types/FieldMetadataType';
 import { RelationType } from '@/types/RelationType';
-import { type ValidationRuleFieldDescriptor } from '@/types/ValidationRuleFieldDescriptor';
+import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescriptor';
 import { compileFormulaExpression } from '@/utils/formula/compileFormulaExpression';
 
-const COMPANY_FIELDS: ValidationRuleFieldDescriptor[] = [
+const COMPANY_FIELDS: ExpressionFieldDescriptor[] = [
   {
     name: 'name',
     type: FieldMetadataType.TEXT,
@@ -11,7 +11,7 @@ const COMPANY_FIELDS: ValidationRuleFieldDescriptor[] = [
   },
 ];
 
-const PERSON_FIELDS: ValidationRuleFieldDescriptor[] = [
+const PERSON_FIELDS: ExpressionFieldDescriptor[] = [
   {
     name: 'age',
     type: FieldMetadataType.NUMBER,
@@ -24,7 +24,7 @@ const PERSON_FIELDS: ValidationRuleFieldDescriptor[] = [
   },
 ];
 
-const TASK_FIELDS: ValidationRuleFieldDescriptor[] = [
+const TASK_FIELDS: ExpressionFieldDescriptor[] = [
   {
     name: 'dueAt',
     type: FieldMetadataType.DATE_TIME,
@@ -37,7 +37,7 @@ const TASK_FIELDS: ValidationRuleFieldDescriptor[] = [
   },
 ];
 
-const OPPORTUNITY_FIELDS: ValidationRuleFieldDescriptor[] = [
+const OPPORTUNITY_FIELDS: ExpressionFieldDescriptor[] = [
   {
     name: 'amount',
     type: FieldMetadataType.CURRENCY,
