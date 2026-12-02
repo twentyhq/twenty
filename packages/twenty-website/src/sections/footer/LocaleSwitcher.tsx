@@ -28,7 +28,9 @@ import {
 import { LocaleSwitcherDismissEffect } from './LocaleSwitcherDismissEffect';
 
 const Wrapper = styled.div`
-  position: relative;
+  ${mediaUp('md')} {
+    position: relative;
+  }
 `;
 
 const TriggerButton = styled.button`
@@ -66,17 +68,12 @@ const Popup = styled.div`
   color: ${color('white')};
   display: flex;
   flex-direction: column;
+  left: 0;
   min-width: 240px;
   overflow: hidden;
   padding: ${spacing(2)};
   position: absolute;
-  right: 0;
   z-index: ${Z_INDEX.modal};
-
-  ${mediaUp('md')} {
-    left: 0;
-    right: auto;
-  }
 `;
 
 const ItemLink = styled(Link)`
