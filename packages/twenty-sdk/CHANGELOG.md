@@ -8,6 +8,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- **`useToolCallApproval()` in `twenty-sdk/front-component`.** A tool's front component now draws the whole approval card, buttons included, and answers with `approve(arguments?)` or `reject()`. `canAnswer` and `pendingDecision` drive the buttons' disabled and loading states. Use `ApprovalCard` from `twenty-ui/components/feedback` to match the built-in cards. Once the call is decided, the chat shows the decision, the arguments and any feedback or error instead of the component, and the tool's result stays in the agent's reply. Requires Twenty 2.66.
+
 - **`allowedOutboundHosts` on `defineApplication`.** Lists the hosts an app's logic functions may connect to, as lowercase hostnames or `*.` subdomain patterns. Once set, connections, DNS queries and UDP to anything else fail with `ERR_OUTBOUND_HOST_NOT_ALLOWED`; Twenty itself stays reachable. Leaving it out keeps outbound traffic unrestricted. Requires Twenty 2.66.
 
 - **`spreadMs` on `cronTriggerSettings`.** Each workspace runs the cron at its own stable offset in `[0, spreadMs)`, whole minutes, instead of every install firing at the same minute. It shifts the cron's phase, not its frequency. `spreadMs` is an integer between 2 minutes and 24 hours. Requires Twenty 2.64.
@@ -33,6 +35,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **`INBOX_ASSISTANT_MENTION` now writes a canonical assistant reference instead of plain `@Ada` text.** The inbox keeps the saved label and assistant identity when rendering the message. Existing plain text is unchanged. This does not change assistant participation or reply selection for application messages.
 
 ### Breaking Changes
+
+- **`setToolCallArguments` and `SetToolCallArgumentsFunction` are removed, and Twenty no longer draws Approve and Reject around a tool's front component.** Render the buttons in the component and pass the final arguments to `approve({ ...toolCall.input, ...changes })` from `useToolCallApproval()`.
 
 - **An OAuth connection provider's client secret no longer reaches logic functions.** The server variable named by `clientSecretVariable` is now undefined in `process.env`; Twenty still uses it to exchange and refresh tokens, and the variable named by `clientIdVariable` is still passed. An app that read its client secret in code must stop doing so, and must not treat the missing value as a reason to skip a check such as webhook signature verification. This is server behaviour, so it applies to every version of an app as soon as its server is upgraded.
 
