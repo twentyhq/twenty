@@ -149,14 +149,6 @@ export class RemoveRowLevelPermissionsFromApplicationRequestedRolesCommand exten
         flatRole.rowLevelPermissionPredicateUniversalIdentifiers,
       );
 
-      if (
-        rules.length === 0 &&
-        predicateGroups.length === 0 &&
-        predicates.length === 0
-      ) {
-        continue;
-      }
-
       const fieldPermissions = pickExisting(
         flatFieldPermissionMaps,
         flatRole.fieldPermissionUniversalIdentifiers,
@@ -167,6 +159,16 @@ export class RemoveRowLevelPermissionsFromApplicationRequestedRolesCommand exten
             fieldPermission.rowLevelPermissionPredicateGroupUniversalIdentifier,
           ),
       );
+
+      if (
+        rules.length === 0 &&
+        predicateGroups.length === 0 &&
+        predicates.length === 0 &&
+        fieldPermissions.length === 0
+      ) {
+        continue;
+      }
+
       const objectPermissions = CHANNEL_RECORD_RULES.filter(
         ({ ruleUniversalIdentifierSeed }) =>
           isDefined(
