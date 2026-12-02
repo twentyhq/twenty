@@ -182,7 +182,7 @@ export const useUpdateDroppedRecordOnBoard = () => {
         ],
       });
 
-      updateOneRecord({
+      await updateOneRecord({
         idToUpdate: recordId,
         updateOneRecordInput,
       });
