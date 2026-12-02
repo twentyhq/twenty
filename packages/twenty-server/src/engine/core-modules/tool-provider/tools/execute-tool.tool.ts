@@ -20,7 +20,7 @@ const executeToolInputZodSchema = z.object({
 
 export type ExecuteToolInput = z.infer<typeof executeToolInputZodSchema>;
 
-export const executeToolInputSchema = jsonSchema<ExecuteToolInput>(
+const executeToolInputSchema = jsonSchema<ExecuteToolInput>(
   () => {
     const schema = z.toJSONSchema(executeToolInputZodSchema, {
       target: 'draft-7',

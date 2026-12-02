@@ -13,7 +13,7 @@ const availableCategories = Object.values(ToolCategory)
   .map((entry) => entry.toString())
   .join(', ');
 
-export const getToolCatalogInputSchema = z.object({
+const getToolCatalogInputSchema = z.object({
   categories: z
     .array(z.string())
     .optional()
@@ -22,9 +22,9 @@ export const getToolCatalogInputSchema = z.object({
     ),
 });
 
-export type GetToolCatalogInput = z.infer<typeof getToolCatalogInputSchema>;
+type GetToolCatalogInput = z.infer<typeof getToolCatalogInputSchema>;
 
-export type GetToolCatalogResult = {
+type GetToolCatalogResult = {
   catalog: Record<string, Array<{ name: string; description: string }>>;
   message: string;
 };

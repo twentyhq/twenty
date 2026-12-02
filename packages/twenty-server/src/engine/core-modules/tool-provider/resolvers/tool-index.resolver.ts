@@ -18,7 +18,7 @@ import { RequestLocale } from 'src/engine/decorators/locale/request-locale.decor
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 
 @ObjectType('ToolIndexEntry')
-export class ToolIndexEntryDTO {
+class ToolIndexEntryDTO {
   @Field()
   name: string;
 
