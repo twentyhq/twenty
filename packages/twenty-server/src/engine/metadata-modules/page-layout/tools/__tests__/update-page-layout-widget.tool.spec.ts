@@ -1,11 +1,6 @@
 import { Test } from '@nestjs/testing';
 import {
-  buildCurrentRoleConditionalEvaluationNode,
-  buildDeviceConditionalEvaluationNode,
-} from 'twenty-shared/conditional-evaluation';
-import {
   AggregateOperations,
-  FeatureFlagKey,
   PageLayoutTabLayoutMode,
   ViewFilterOperand,
   WidgetType,
@@ -13,8 +8,6 @@ import {
 
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
-import { addFlatEntityToFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/add-flat-entity-to-flat-entity-maps-or-throw.util';
-import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { PageLayoutToolService } from 'src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service';
 import { PageLayoutWidgetService } from 'src/engine/metadata-modules/page-layout-widget/services/page-layout-widget.service';
@@ -26,50 +19,6 @@ const WIDGET_ID = '20202020-ffff-4d02-bf25-6aeccf7ea419';
 const OPPORTUNITY_OBJECT_ID = '20202020-dddd-4d02-bf25-6aeccf7ea419';
 const AMOUNT_FIELD_ID = '20202020-bbbb-4d02-bf25-6aeccf7ea419';
 const STAGE_FIELD_ID = '20202020-cccc-4d02-bf25-6aeccf7ea419';
-const SALES_ROLE_UNIVERSAL_IDENTIFIER = '20202020-eeee-4d02-bf25-6aeccf7ea419';
-
-const SALES_FLAT_ROLE: FlatRole = {
-  id: '20202020-1111-4d02-bf25-6aeccf7ea419',
-  universalIdentifier: SALES_ROLE_UNIVERSAL_IDENTIFIER,
-  label: 'Sales',
-  description: null,
-  icon: null,
-  isEditable: true,
-  isSystemSideEffect: false,
-  canUpdateAllSettings: false,
-  canAccessAllTools: false,
-  canAccessAllAgentChatChannels: false,
-  canReadAllObjectRecords: true,
-  canCreateAllObjectRecords: false,
-  canUpdateAllObjectRecords: false,
-  canSoftDeleteAllObjectRecords: false,
-  canDestroyAllObjectRecords: false,
-  canBeAssignedToUsers: true,
-  canBeAssignedToAgents: false,
-  canBeAssignedToApiKeys: false,
-  canBeAssignedToApplications: false,
-  workspaceId: WORKSPACE_ID,
-  applicationId: '20202020-2222-4d02-bf25-6aeccf7ea419',
-  applicationUniversalIdentifier: '20202020-2222-4d02-bf25-6aeccf7ea419',
-  createdAt: '2026-01-01T00:00:00.000Z',
-  updatedAt: '2026-01-01T00:00:00.000Z',
-  roleTargetIds: [],
-  roleTargetUniversalIdentifiers: [],
-  objectPermissionIds: [],
-  objectPermissionUniversalIdentifiers: [],
-  rolePermissionFlagIds: [],
-  rolePermissionFlagUniversalIdentifiers: [],
-  fieldPermissionIds: [],
-  fieldPermissionUniversalIdentifiers: [],
-  rowLevelPermissionRuleIds: [],
-  rowLevelPermissionRuleUniversalIdentifiers: [],
-  rowLevelPermissionPredicateIds: [],
-  rowLevelPermissionPredicateUniversalIdentifiers: [],
-  rowLevelPermissionPredicateGroupIds: [],
-  rowLevelPermissionPredicateGroupUniversalIdentifiers: [],
-  agentChatChannelRoleIds: [],
-  agentChatChannelRoleUniversalIdentifiers: [],
-};
 
 const buildDeps = () => ({
   pageLayoutWidgetService: {
@@ -88,10 +37,6 @@ const buildDeps = () => ({
         columnSpan: 4,
       },
       configuration: updateData.configuration,
-      conditionalAvailability: updateData.conditionalAvailability ?? null,
-      conditionalAvailabilityExpression:
-        updateData.conditionalAvailabilityExpression ?? null,
-      conditionalDisplay: updateData.conditionalDisplay ?? null,
     })),
   },
   pageLayoutToolService: {
@@ -247,156 +192,5 @@ describe('update_page_layout_widget tool', () => {
       .updateData as Record<string, unknown>;
 
     expect(updateData).toEqual({ title: 'Renamed widget' });
-  });
-
-  it('writes device visibility, clears the legacy visibility columns and returns the visibility', async () => {
-    const deps = buildDeps();
-    const tool = await createTool(deps);
-
-    const result = await tool.execute({
-      context: { workspaceId: WORKSPACE_ID },
-      input: tool.inputSchema.parse({
-        widgetId: WIDGET_ID,
-        visibility: { device: 'MOBILE' },
-      }),
-    });
-
-    expect(result.success).toBe(true);
-    expect(
-      deps.pageLayoutWidgetService.update.mock.calls[0][0].updateData,
-    ).toEqual({
-      conditionalAvailability: buildDeviceConditionalEvaluationNode('MOBILE'),
-      conditionalAvailabilityExpression: null,
-      conditionalDisplay: null,
-    });
-    expect(result.result).toHaveProperty('visibility', {
-      mode: 'CONDITIONS',
-      device: 'MOBILE',
-      roles: [],
-    });
-  });
-
-  it('writes role visibility once per role label when conditional availability is enabled', async () => {
-    const deps = buildDeps();
-
-    deps.featureFlagService.isFeatureEnabled.mockResolvedValue(true);
-    deps.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps.mockResolvedValue(
-      {
-        flatRoleMaps: addFlatEntityToFlatEntityMapsOrThrow({
-          flatEntity: SALES_FLAT_ROLE,
-          flatEntityMaps: createEmptyFlatEntityMaps(),
-        }),
-      },
-    );
-
-    const tool = await createTool(deps);
-
-    const result = await tool.execute({
-      context: { workspaceId: WORKSPACE_ID },
-      input: tool.inputSchema.parse({
-        widgetId: WIDGET_ID,
-        visibility: { roles: ['Sales', 'Sales'] },
-      }),
-    });
-
-    expect(result.success).toBe(true);
-    expect(
-      deps.pageLayoutWidgetService.update.mock.calls[0][0].updateData,
-    ).toEqual({
-      conditionalAvailability: buildCurrentRoleConditionalEvaluationNode(
-        SALES_ROLE_UNIVERSAL_IDENTIFIER,
-      ),
-      conditionalAvailabilityExpression: null,
-      conditionalDisplay: null,
-    });
-    expect(result.result).toHaveProperty('visibility', {
-      mode: 'CONDITIONS',
-      device: null,
-      roles: ['Sales'],
-    });
-  });
-
-  it('clears every visibility column when visibility is null', async () => {
-    const deps = buildDeps();
-    const tool = await createTool(deps);
-
-    const result = await tool.execute({
-      context: { workspaceId: WORKSPACE_ID },
-      input: tool.inputSchema.parse({ widgetId: WIDGET_ID, visibility: null }),
-    });
-
-    expect(result.success).toBe(true);
-    expect(
-      deps.pageLayoutWidgetService.update.mock.calls[0][0].updateData,
-    ).toEqual({
-      conditionalAvailability: null,
-      conditionalAvailabilityExpression: null,
-      conditionalDisplay: null,
-    });
-    expect(result.result).toHaveProperty('visibility', { mode: 'EVERYONE' });
-  });
-
-  it('refuses a visibility with neither device nor roles', async () => {
-    const deps = buildDeps();
-    const tool = await createTool(deps);
-
-    const result = await tool.execute({
-      context: { workspaceId: WORKSPACE_ID },
-      input: tool.inputSchema.parse({ widgetId: WIDGET_ID, visibility: {} }),
-    });
-
-    expect(result).toMatchObject({
-      success: false,
-      error:
-        'visibility needs device or roles; use null to show the widget to everyone.',
-    });
-    expect(deps.pageLayoutWidgetService.update).not.toHaveBeenCalled();
-  });
-
-  it('refuses role visibility when conditional availability is not enabled', async () => {
-    const deps = buildDeps();
-    const tool = await createTool(deps);
-
-    const result = await tool.execute({
-      context: { workspaceId: WORKSPACE_ID },
-      input: tool.inputSchema.parse({
-        widgetId: WIDGET_ID,
-        visibility: { roles: ['Sales'] },
-      }),
-    });
-
-    expect(result).toMatchObject({
-      success: false,
-      error:
-        'Role-based visibility is not enabled in this workspace; only device is available.',
-    });
-    expect(deps.featureFlagService.isFeatureEnabled).toHaveBeenCalledWith(
-      FeatureFlagKey.IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED,
-      WORKSPACE_ID,
-    );
-    expect(deps.featureFlagService.isFeatureEnabled).toHaveBeenCalledTimes(1);
-    expect(deps.pageLayoutWidgetService.update).not.toHaveBeenCalled();
-  });
-
-  it('refuses a role label that matches no assignable role when conditional availability is enabled', async () => {
-    const deps = buildDeps();
-
-    deps.featureFlagService.isFeatureEnabled.mockResolvedValue(true);
-
-    const tool = await createTool(deps);
-
-    const result = await tool.execute({
-      context: { workspaceId: WORKSPACE_ID },
-      input: tool.inputSchema.parse({
-        widgetId: WIDGET_ID,
-        visibility: { device: 'DESKTOP', roles: ['Sales'] },
-      }),
-    });
-
-    expect(result.success).toBe(false);
-    expect(result.error).toContain(
-      'Role "Sales" not found or not assignable to members.',
-    );
-    expect(deps.pageLayoutWidgetService.update).not.toHaveBeenCalled();
   });
 });

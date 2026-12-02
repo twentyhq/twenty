@@ -1,8 +1,8 @@
 import { ToolCategory } from 'twenty-shared/ai';
-import { isNonEmptyString, isNull, isUndefined } from '@sniptt/guards';
+import { isNonEmptyString } from '@sniptt/guards';
 import { CONDITIONAL_EVALUATION_DEVICES } from 'twenty-shared/conditional-evaluation';
 import { FeatureFlagKey } from 'twenty-shared/types';
-import { isDefined, isEmptyObject, isNonEmptyArray } from 'twenty-shared/utils';
+import { isDefined, isEmptyObject } from 'twenty-shared/utils';
 import { z } from 'zod';
 
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
@@ -11,15 +11,8 @@ import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/type
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
-import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
-import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
-import { buildPageLayoutWidgetConditionalAvailability } from 'src/engine/metadata-modules/page-layout/tools/utils/build-page-layout-widget-conditional-availability.util';
+import { computePageLayoutWidgetVisibilityUpdate } from 'src/engine/metadata-modules/page-layout/tools/utils/compute-page-layout-widget-visibility-update.util';
 import { getPageLayoutWidgetVisibility } from 'src/engine/metadata-modules/page-layout/tools/utils/get-page-layout-widget-visibility.util';
-import { resolveAssignableRoleUniversalIdentifiersOrThrow } from 'src/engine/metadata-modules/page-layout/tools/utils/resolve-assignable-role-universal-identifiers-or-throw.util';
-import {
-  PageLayoutWidgetException,
-  PageLayoutWidgetExceptionCode,
-} from 'src/engine/metadata-modules/page-layout-widget/exceptions/page-layout-widget.exception';
 import { PAGE_LAYOUT_TOOL_ACCESS_POLICY } from 'src/engine/metadata-modules/page-layout/tools/constants/page-layout-tool-access-policy.constant';
 import { PageLayoutToolService } from 'src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service';
 import { PageLayoutWidgetService } from 'src/engine/metadata-modules/page-layout-widget/services/page-layout-widget.service';
@@ -98,60 +91,6 @@ export class UpdatePageLayoutWidgetTool extends BaseTool<
     super();
   }
 
-  private computeVisibilityUpdate({
-    visibility,
-    isWidgetConditionalAvailabilityEnabled,
-    flatRoleMaps,
-  }: {
-    visibility: z.infer<typeof updatePageLayoutWidgetSchema>['visibility'];
-    isWidgetConditionalAvailabilityEnabled: boolean;
-    flatRoleMaps: FlatEntityMaps<FlatRole>;
-  }) {
-    if (isUndefined(visibility)) {
-      return {};
-    }
-
-    const legacyVisibilityReset = {
-      conditionalAvailabilityExpression: null,
-      conditionalDisplay: null,
-    };
-
-    if (isNull(visibility)) {
-      return { conditionalAvailability: null, ...legacyVisibilityReset };
-    }
-
-    const roleLabels = visibility.roles ?? [];
-
-    if (!isDefined(visibility.device) && !isNonEmptyArray(roleLabels)) {
-      throw new PageLayoutWidgetException(
-        'visibility needs device or roles; use null to show the widget to everyone.',
-        PageLayoutWidgetExceptionCode.INVALID_PAGE_LAYOUT_WIDGET_DATA,
-      );
-    }
-
-    if (
-      isNonEmptyArray(roleLabels) &&
-      !isWidgetConditionalAvailabilityEnabled
-    ) {
-      throw new PageLayoutWidgetException(
-        'Role-based visibility is not enabled in this workspace; only device is available.',
-        PageLayoutWidgetExceptionCode.INVALID_PAGE_LAYOUT_WIDGET_DATA,
-      );
-    }
-
-    return {
-      conditionalAvailability: buildPageLayoutWidgetConditionalAvailability({
-        device: visibility.device,
-        roleUniversalIdentifiers:
-          resolveAssignableRoleUniversalIdentifiersOrThrow({
-            roleLabels,
-            flatRoleMaps,
-          }),
-      }),
-      ...legacyVisibilityReset,
-    };
-  }
-
   async execute({
     input: parameters,
     context,
@@ -173,7 +112,7 @@ export class UpdatePageLayoutWidgetTool extends BaseTool<
           context.workspaceId,
         );
 
-      const visibilityUpdate = this.computeVisibilityUpdate({
+      const visibilityUpdate = computePageLayoutWidgetVisibilityUpdate({
         visibility,
         isWidgetConditionalAvailabilityEnabled,
         flatRoleMaps,
