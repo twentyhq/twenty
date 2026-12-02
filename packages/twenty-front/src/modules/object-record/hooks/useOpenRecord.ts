@@ -61,25 +61,28 @@ export const useOpenRecord = (
       };
 
       if (openRecordIn === OpenRecordIn.SIDE_PANEL) {
-        const panelInstanceId =
-          openRecordInSidePanel({
-            objectNameSingular: objectMetadataItem.nameSingular,
-            recordId,
-            isNewRecord,
-            resetNavigationStack:
-              !isInSidePanel && shouldResetSidePanelNavigationStack,
-          }) ?? MAIN_CONTEXT_STORE_INSTANCE_ID;
-        setParentViewForInstance(panelInstanceId);
+        const recordContextStoreInstanceId = openRecordInSidePanel({
+          objectNameSingular: objectMetadataItem.nameSingular,
+          recordId,
+          isNewRecord,
+          resetNavigationStack:
+            !isInSidePanel && shouldResetSidePanelNavigationStack,
+        });
+
+        if (isDefined(recordContextStoreInstanceId)) {
+          setParentViewForInstance(recordContextStoreInstanceId);
+        }
+
         return;
       }
 
       const { appNavigator, splitViewPane } = getCurrentNavigation();
       assertIsDefinedOrThrow(appNavigator);
 
-      const opensInSplitView = openRecordIn === OpenRecordIn.SPLIT_VIEW;
+      const shouldOpenInSplitView = openRecordIn === OpenRecordIn.SPLIT_VIEW;
 
       const newSplitPath =
-        opensInSplitView && !isDefined(splitViewPane)
+        shouldOpenInSplitView && !isDefined(splitViewPane)
           ? buildSplitViewPathWithListFirstAndRecordSecond({
               objectMetadataItem,
               objectRecordId: recordId,
@@ -105,7 +108,7 @@ export const useOpenRecord = (
           objectNameSingular: objectMetadataItem.nameSingular,
           objectRecordId: recordId,
         },
-        opensInSplitView ? undefined : { viewId: listViewId },
+        shouldOpenInSplitView ? undefined : { viewId: listViewId },
       );
       if (isDefined(splitViewPane)) {
         splitViewPane.navigate({ path, parentView });

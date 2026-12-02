@@ -1,15 +1,13 @@
 import { useContext } from 'react';
 import { useLocation } from 'react-router-dom';
-import { OpenRecordIn } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { useRecordOpeningDestination } from '@/object-record/hooks/useRecordOpeningDestination';
 import { SplitViewHistoryStateContext } from '@/object-record/record-split-view/contexts/SplitViewHistoryStateContext';
 import { SplitViewPaneContext } from '@/object-record/record-split-view/contexts/SplitViewPaneContext';
-import { buildSplitViewPathWithListFirstAndRecordSecond } from '@/object-record/record-split-view/utils/buildSplitViewPathWithListFirstAndRecordSecond';
+import { getRecordSplitViewRedirect } from '@/object-record/record-split-view/utils/getRecordSplitViewRedirect';
 import { getSplitViewHistoryState } from '@/object-record/record-split-view/utils/getSplitViewHistoryState';
-import { getStateWithSplitViewHistoryState } from '@/object-record/record-split-view/utils/getStateWithSplitViewHistoryState';
 
 export const useRecordSplitViewRedirect = ({
   objectMetadataItem,
@@ -29,42 +27,13 @@ export const useRecordSplitViewRedirect = ({
     objectMetadataItem?.nameSingular ?? '',
   );
 
-  if (
-    openRecordIn !== OpenRecordIn.SPLIT_VIEW ||
-    isDefined(splitViewPane) ||
-    hasSplitViewSuffix ||
-    historyState.standaloneRecordPathname === location.pathname ||
-    !isDefined(objectMetadataItem) ||
-    !isDefined(objectRecordId)
-  ) {
-    return null;
-  }
-
-  const to = buildSplitViewPathWithListFirstAndRecordSecond({
+  return getRecordSplitViewRedirect({
     objectMetadataItem,
-    recordLocation: location,
     objectRecordId,
+    hasSplitViewSuffix,
+    isInSplitViewPane: isDefined(splitViewPane),
+    openRecordIn,
+    location,
+    historyState,
   });
-
-  if (!isDefined(to)) {
-    return null;
-  }
-
-  const parentView = historyState.parentViews?.first;
-  const shouldTransferParentView =
-    isDefined(parentView) &&
-    parentView.parentViewObjectNameSingular === objectMetadataItem.nameSingular;
-
-  return {
-    to,
-    state: getStateWithSplitViewHistoryState({
-      state: location.state,
-      splitViewHistoryState: {
-        secondPaneRevealId: location.key,
-        parentViews: shouldTransferParentView
-          ? { second: parentView }
-          : undefined,
-      },
-    }),
-  };
 };

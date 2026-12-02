@@ -2,6 +2,7 @@ import { renderHook } from '@testing-library/react';
 import { i18n } from '@lingui/core';
 import { act } from 'react';
 
+import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { ContextStoreViewType } from '@/context-store/types/ContextStoreViewType';
 import { getLabelIdentifierFieldMetadataItem } from '@/object-metadata/utils/getLabelIdentifierFieldMetadataItem';
 import { newRecordTitleCellToOpenState } from '@/object-record/record-title-cell/states/newRecordTitleCellToOpenState';
@@ -346,10 +347,12 @@ describe('useOpenRecordInSidePanel', () => {
     const { result } = renderHooks();
 
     act(() => {
-      result.current.openRecordInSidePanel({
-        recordId: 'record-123',
-        objectNameSingular: 'person',
-      });
+      expect(
+        result.current.openRecordInSidePanel({
+          recordId: 'record-123',
+          objectNameSingular: 'person',
+        }),
+      ).toBe(MAIN_CONTEXT_STORE_INSTANCE_ID);
     });
 
     expect(mockNavigateApp).toHaveBeenCalledWith(

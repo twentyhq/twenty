@@ -1,33 +1,29 @@
-import { Navigate, useParams } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
 
 import { findCoreObjectShowPage } from '@/object-core/utils/findCoreObjectShowPage';
-import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { RecordShowPageContent } from '@/object-record/record-show/components/RecordShowPageContent';
+import { useRecordShowPageRoute } from '@/object-record/record-show/hooks/useRecordShowPageRoute';
 import { useRecordSplitViewRedirect } from '@/object-record/record-split-view/hooks/useRecordSplitViewRedirect';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { WorkspaceRouteUnavailable } from '@/ui/layout/page/components/WorkspaceRouteUnavailable';
 
 export const RecordShowPage = () => {
+  const isInSidePanel = useWorkspaceSurface().type === 'side-panel';
   const {
     objectNameSingular,
     objectRecordId,
-    '*': splitViewSecondPanePathname,
-  } = useParams();
-  const isInSidePanel = useWorkspaceSurface().type === 'side-panel';
-  const { objectMetadataItems } = useObjectMetadataItems();
-  const routeObjectMetadataItem = objectMetadataItems.find(
-    (objectMetadataItem) =>
-      objectMetadataItem.nameSingular === objectNameSingular,
-  );
+    objectMetadataItem,
+    hasSplitViewSuffix,
+  } = useRecordShowPageRoute();
 
   const splitViewRedirect = useRecordSplitViewRedirect({
-    objectMetadataItem: routeObjectMetadataItem,
+    objectMetadataItem,
     objectRecordId,
-    hasSplitViewSuffix: isDefined(splitViewSecondPanePathname),
+    hasSplitViewSuffix,
   });
 
-  if (isInSidePanel && !isDefined(routeObjectMetadataItem)) {
+  if (isInSidePanel && !isDefined(objectMetadataItem)) {
     return <WorkspaceRouteUnavailable />;
   }
 

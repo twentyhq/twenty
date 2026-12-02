@@ -60,7 +60,7 @@ export const SplitView = ({ children }: SplitViewProps) => {
     <>
       <SplitViewSecondPaneRevealEffect
         revealId={splitView?.splitViewHistoryState.secondPaneRevealId}
-        revealSecondPane={visibility.revealSecondPane}
+        objectMetadataId={visibility.objectMetadataId}
       />
       <SplitViewRecordParentViewsEffect isInSplitView={isInSplitView} />
       <StyledPane

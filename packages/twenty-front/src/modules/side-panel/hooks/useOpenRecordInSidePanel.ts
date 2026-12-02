@@ -1,3 +1,4 @@
+import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { useOpenRoutedPageInSidePanel } from '@/side-panel/routing/hooks/useOpenRoutedPageInSidePanel';
 import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
@@ -85,7 +86,7 @@ export const useOpenRecordInSidePanel = () => {
           { surface: 'main' },
         );
 
-        return null;
+        return MAIN_CONTEXT_STORE_INSTANCE_ID;
       }
 
       const navigationStack = store.get(sidePanelNavigationStackState.atom);
