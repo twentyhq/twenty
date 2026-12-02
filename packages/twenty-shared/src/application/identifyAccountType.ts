@@ -3,7 +3,6 @@ export type IdentifyAccountPayload = {
   connectionProviderName: string;
   // Provisional token from the code exchange, persisted only once the account is accepted.
   accessToken: string;
-  // OpenID Connect providers only. Core does not verify its signature: it comes straight from the token endpoint.
   idToken: string | null;
 };
 

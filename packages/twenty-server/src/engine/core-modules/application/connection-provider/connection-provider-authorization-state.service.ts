@@ -21,6 +21,11 @@ const FLOW_SECRET_TTL_MS = 10 * 60 * 1000;
 const buildStateReferenceCacheKey = (stateReference: string): string =>
   `connection-provider-oauth-state-reference:${stateReference}`;
 
+type SignAuthorizationStateArgs = ConnectionAuthorizationArgs & {
+  flowSecrets: ConnectionProviderFlowSecrets | null;
+  expiresIn: string;
+};
+
 @Injectable()
 export class ConnectionProviderAuthorizationStateService {
   private readonly logger = new Logger(
@@ -42,10 +47,7 @@ export class ConnectionProviderAuthorizationStateService {
     redirectLocation,
     flowSecrets,
     expiresIn,
-  }: ConnectionAuthorizationArgs & {
-    flowSecrets: ConnectionProviderFlowSecrets | null;
-    expiresIn: string;
-  }): Promise<string> {
+  }: SignAuthorizationStateArgs): Promise<string> {
     const flowSecretId = isDefined(flowSecrets) ? randomUUID() : null;
 
     if (isDefined(flowSecretId)) {
@@ -72,13 +74,7 @@ export class ConnectionProviderAuthorizationStateService {
     return this.jwtWrapperService.signAsyncOrThrow(payload, { expiresIn });
   }
 
-  // Some providers cap the state length (Telegram: 256 characters), which the signed state exceeds.
-  async signAsReference(
-    args: ConnectionAuthorizationArgs & {
-      flowSecrets: ConnectionProviderFlowSecrets | null;
-      expiresIn: string;
-    },
-  ): Promise<string> {
+  async signAsReference(args: SignAuthorizationStateArgs): Promise<string> {
     const signedState = await this.sign(args);
     const stateReference = randomBytes(32).toString('base64url');
 
@@ -117,7 +113,6 @@ export class ConnectionProviderAuthorizationStateService {
   }
 
   private async resolveSignedStateOrThrow(state: string): Promise<string> {
-    // A signed state carries dots and a reference never does, so the custom flow needs no cache read.
     if (state.includes('.')) {
       return state;
     }

@@ -198,7 +198,6 @@ export class ConnectionProviderOAuthController {
     @Req() req: Request,
     @Res() res: Response,
   ) {
-    // A repeated `state` arrives as an array; typeof is the narrowing CodeQL recognises.
     const state =
       typeof stateQueryParameter === 'string' ? stateQueryParameter : undefined;
 
