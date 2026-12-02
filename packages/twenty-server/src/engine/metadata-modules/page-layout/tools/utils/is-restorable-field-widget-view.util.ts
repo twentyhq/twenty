@@ -1,35 +1,27 @@
-import { isNonEmptyString } from '@sniptt/guards';
-
+import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
-import { type PageLayoutWidgetViewToolMaps } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-widget-view-tool-maps.type';
-import { computeWidgetViewState } from 'src/engine/metadata-modules/page-layout/tools/utils/compute-widget-view-state.util';
+import { type FlatViewFilter } from 'src/engine/metadata-modules/flat-view-filter/types/flat-view-filter.type';
+import { type WidgetViewState } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-widget-view-tool-context.type';
 import { isViewAnchoredToFieldWidgetRelation } from 'src/engine/metadata-modules/page-layout/tools/utils/is-view-anchored-to-field-widget-relation.util';
 
 export const isRestorableFieldWidgetView = ({
-  storedViewId,
+  storedWidgetViewState,
   relationFlatFieldMetadata,
-  flatEntityMaps,
+  flatViewFilterMaps,
 }: {
-  storedViewId: string | null | undefined;
+  storedWidgetViewState: WidgetViewState | undefined;
   relationFlatFieldMetadata: Pick<
     FlatFieldMetadata,
     'relationTargetFieldMetadataId'
   >;
-  flatEntityMaps: Pick<
-    PageLayoutWidgetViewToolMaps,
-    | 'flatViewMaps'
-    | 'flatObjectMetadataMaps'
-    | 'flatViewFieldMaps'
-    | 'flatViewFilterMaps'
-    | 'flatViewFilterGroupMaps'
-    | 'flatViewSortMaps'
+  flatViewFilterMaps: Pick<
+    FlatEntityMaps<FlatViewFilter>,
+    'byUniversalIdentifier'
   >;
 }): boolean =>
-  isNonEmptyString(storedViewId) &&
-  computeWidgetViewState({ viewId: storedViewId, flatEntityMaps }).status ===
-    'VISIBLE' &&
+  storedWidgetViewState?.status === 'VISIBLE' &&
   isViewAnchoredToFieldWidgetRelation({
-    viewId: storedViewId,
+    viewId: storedWidgetViewState.snapshot.flatView.id,
     relationFlatFieldMetadata,
-    flatViewFilterMaps: flatEntityMaps.flatViewFilterMaps,
+    flatViewFilterMaps,
   });
