@@ -1868,12 +1868,12 @@ msgstr "Workflow’ni ishga tushirgan shaxs uchun forma ochiladi va u joyida to�
 #. js-lingui-id: iTJnvF
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
 msgid "A formula computed on save cannot read \"{fieldName}\", which is computed in the background. Compute it in the background too."
-msgstr ""
+msgstr "Saqlashda hisoblangan formula fonda hisoblanadigan \"{fieldName}\"ni o‘qiy olmaydi. Uni ham fonda hisoblang."
 
 #. js-lingui-id: c2pEm+
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
 msgid "A formula computed on save reads only its own record, and \"{fieldName}\" is a relation. Compute it in the background instead."
-msgstr ""
+msgstr "Saqlashda hisoblangan formula faqat o‘z yozuvini o‘qiydi, \"{fieldName}\" esa bog‘lanishdir. Buning o‘rniga uni fonda hisoblang."
 
 #. js-lingui-id: y5w+uj
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
@@ -3305,7 +3305,7 @@ msgstr "Agregatsiya diagrammasi"
 #. js-lingui-id: D6oEIs
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Aggregates related records, so it is always updated in the background"
-msgstr ""
+msgstr "Tegishli yozuvlarni jamlaydi, shuning uchun u doimo fonda yangilanadi"
 
 #. js-lingui-id: jsQZMk
 #: src/modules/navigation/hooks/useNavigationDrawerTabs.ts
@@ -3974,7 +3974,7 @@ msgstr "Alt matn"
 #. js-lingui-id: W5Krfk
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Always up to date, but automations, webhooks and other formulas cannot read it"
-msgstr ""
+msgstr "Har doim dolzarb, biroq avtomatlashtirishlar, veb-huklar va boshqa formulalar uni o‘qiy olmaydi"
 
 #. js-lingui-id: Lz58MZ
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
@@ -4016,7 +4016,7 @@ msgstr "Miqdor (mikro birliklarda)"
 #. js-lingui-id: cWvO4Z
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "An aggregate is too costly to compute on every read"
-msgstr ""
+msgstr "Agregatni har bir o‘qishda hisoblash juda qimmatga tushadi"
 
 #. js-lingui-id: Vw8l6h
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/HttpRequestExecutionResult.tsx
@@ -7633,7 +7633,7 @@ msgstr "Boshqa maydonlardan miqdorni mikrolarda hisoblang: 1 birlik 1,000,000 ga
 #. js-lingui-id: jBCG+s
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Compute the value"
-msgstr ""
+msgstr "Qiymatni hisoblash"
 
 #. js-lingui-id: Y+aLgd
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
@@ -16594,7 +16594,7 @@ msgstr "{listName} ichida"
 #. js-lingui-id: gnVxUW
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "In background"
-msgstr ""
+msgstr "Fon rejimida"
 
 #. js-lingui-id: k4hbKL
 #: src/modules/settings/developers/utils/formatExpiration.ts
@@ -22551,12 +22551,12 @@ msgstr "Sanada"
 #. js-lingui-id: rwm/r3
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "On read"
-msgstr ""
+msgstr "O‘qishda"
 
 #. js-lingui-id: 0WXZgQ
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "On save"
-msgstr ""
+msgstr "Saqlashda"
 
 #. js-lingui-id: gzokj+
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationInstallStats.tsx
@@ -22708,7 +22708,7 @@ msgstr "Faqat ikki marta bajarish xavfsiz bo‘lgan qadamlar uchun yoqing: muvaf
 #. js-lingui-id: M/khxc
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Only for a formula that reads its own record"
-msgstr ""
+msgstr "Faqat o‘z yozuvini o‘qiydigan formula uchun"
 
 #. js-lingui-id: KsHGCA
 #: src/modules/settings/billing/components/SettingsBillingPartnerCodeForm.tsx
@@ -26911,7 +26911,7 @@ msgstr "Workspace ilovasiga saqlandi"
 #. js-lingui-id: 2np09Y
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Saved with the record, so automations, webhooks and other formulas read it at once"
-msgstr ""
+msgstr "Yozuv bilan saqlanadi, shuning uchun avtomatlashtirishlar, veb-huklar va boshqa formulalar uni darhol o‘qiydi"
 
 #. js-lingui-id: LRlHXj
 #: src/pages/settings/ai/components/SettingsAiAssistantSection.tsx
@@ -33451,7 +33451,7 @@ msgstr "{objectLabel} yangilandi"
 #. js-lingui-id: RbjBfe
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Updated a moment after a change, also when a related record changes"
-msgstr ""
+msgstr "O‘zgarishdan biroz keyin, shuningdek bog‘liq yozuv o‘zgarganda yangilanadi"
 
 #. js-lingui-id: CqG02B
 #: src/modules/workflow/workflow-variables/utils/generate/generateWaitForEventOutputSchema.ts

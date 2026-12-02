@@ -1868,12 +1868,12 @@ msgstr "Ett formulär öppnas för personen som startar arbetsflödet och fylls 
 #. js-lingui-id: iTJnvF
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
 msgid "A formula computed on save cannot read \"{fieldName}\", which is computed in the background. Compute it in the background too."
-msgstr ""
+msgstr "En formel som beräknas vid sparande kan inte läsa \"{fieldName}\", som beräknas i bakgrunden. Beräkna även formeln i bakgrunden."
 
 #. js-lingui-id: c2pEm+
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
 msgid "A formula computed on save reads only its own record, and \"{fieldName}\" is a relation. Compute it in the background instead."
-msgstr ""
+msgstr "En formel som beräknas vid sparande läser endast sin egen post, och \"{fieldName}\" är en relation. Beräkna den i bakgrunden i stället."
 
 #. js-lingui-id: y5w+uj
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
@@ -3305,7 +3305,7 @@ msgstr ""
 #. js-lingui-id: D6oEIs
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Aggregates related records, so it is always updated in the background"
-msgstr ""
+msgstr "Aggregerar relaterade poster och uppdateras därför alltid i bakgrunden"
 
 #. js-lingui-id: jsQZMk
 #: src/modules/navigation/hooks/useNavigationDrawerTabs.ts
@@ -3974,7 +3974,7 @@ msgstr "Alt-text"
 #. js-lingui-id: W5Krfk
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Always up to date, but automations, webhooks and other formulas cannot read it"
-msgstr ""
+msgstr "Alltid uppdaterat, men automatiseringar, webhooks och andra formler kan inte läsa det"
 
 #. js-lingui-id: Lz58MZ
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
@@ -4016,7 +4016,7 @@ msgstr "Belopp i mikroenheter"
 #. js-lingui-id: cWvO4Z
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "An aggregate is too costly to compute on every read"
-msgstr ""
+msgstr "En aggregering är för kostsam att beräkna vid varje läsning"
 
 #. js-lingui-id: Vw8l6h
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/HttpRequestExecutionResult.tsx
@@ -7633,7 +7633,7 @@ msgstr "Beräkna beloppet från andra fält, i mikron: 1 enhet är 1 000 000. L�
 #. js-lingui-id: jBCG+s
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Compute the value"
-msgstr ""
+msgstr "Beräkna värdet"
 
 #. js-lingui-id: Y+aLgd
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
@@ -16594,7 +16594,7 @@ msgstr "Inom {listName}"
 #. js-lingui-id: gnVxUW
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "In background"
-msgstr ""
+msgstr "I bakgrunden"
 
 #. js-lingui-id: k4hbKL
 #: src/modules/settings/developers/utils/formatExpiration.ts
@@ -22553,12 +22553,12 @@ msgstr "På datum"
 #. js-lingui-id: rwm/r3
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "On read"
-msgstr ""
+msgstr "Vid läsning"
 
 #. js-lingui-id: 0WXZgQ
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "On save"
-msgstr ""
+msgstr "Vid sparande"
 
 #. js-lingui-id: gzokj+
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationInstallStats.tsx
@@ -22710,7 +22710,7 @@ msgstr "Aktivera endast för steg som är säkra att köra två gånger: ett mis
 #. js-lingui-id: M/khxc
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Only for a formula that reads its own record"
-msgstr ""
+msgstr "Endast för en formel som läser sin egen post"
 
 #. js-lingui-id: KsHGCA
 #: src/modules/settings/billing/components/SettingsBillingPartnerCodeForm.tsx
@@ -26915,7 +26915,7 @@ msgstr "Sparad i Workspace-appen"
 #. js-lingui-id: 2np09Y
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Saved with the record, so automations, webhooks and other formulas read it at once"
-msgstr ""
+msgstr "Sparas med posten, så att automatiseringar, webhooks och andra formler läser det direkt"
 
 #. js-lingui-id: LRlHXj
 #: src/pages/settings/ai/components/SettingsAiAssistantSection.tsx
@@ -33459,7 +33459,7 @@ msgstr "Uppdaterade {objectLabel}"
 #. js-lingui-id: RbjBfe
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Updated a moment after a change, also when a related record changes"
-msgstr ""
+msgstr "Uppdateras en stund efter en ändring, även när en relaterad post ändras"
 
 #. js-lingui-id: CqG02B
 #: src/modules/workflow/workflow-variables/utils/generate/generateWaitForEventOutputSchema.ts

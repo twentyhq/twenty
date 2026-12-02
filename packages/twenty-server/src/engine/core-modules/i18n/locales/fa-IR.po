@@ -6474,7 +6474,7 @@ msgstr "فیلدهای فرمول برای این فضای کاری فعال ن�
 #. js-lingui-id: OXW0/Q
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Formulas computed on save read this one, so it must stay computed on save: {readingFormulaFieldNamesText}"
-msgstr ""
+msgstr "فرمول‌های محاسبه‌شده هنگام ذخیره این مورد را می‌خوانند، بنابراین باید همچنان هنگام ذخیره محاسبه شود: {readingFormulaFieldNamesText}"
 
 #. js-lingui-id: JRr+QW
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-forwarded-request-headers.util.ts
@@ -14747,22 +14747,22 @@ msgstr "داده‌هایی در صادر کردن وجود ندارد و تکم
 #. js-lingui-id: clF7Au
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
 msgid "The export query cannot use fragments or directives."
-msgstr ""
+msgstr "کوئری خروجی نمی‌تواند از قطعه‌ها یا دستورالعمل‌ها استفاده کند."
 
 #. js-lingui-id: /7mI9/
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
 msgid "The export query must be a single findMany query, such as { companies { edges { node { name } } } }."
-msgstr ""
+msgstr "کوئری خروجی باید یک کوئری findMany تکی باشد، مانند { companies { edges { node { name } } } }."
 
 #. js-lingui-id: iyjId3
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
 msgid "The export query needs a value for {missingVariableName}."
-msgstr ""
+msgstr "کوئری خروجی به مقداری برای {missingVariableName} نیاز دارد."
 
 #. js-lingui-id: KMJqy5
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
 msgid "The export query uses {undeclaredVariableName} without declaring it."
-msgstr ""
+msgstr "پرس‌وجوی خروجی از {undeclaredVariableName} بدون اعلام آن استفاده می‌کند."
 
 #. js-lingui-id: RKP94c
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
@@ -17026,7 +17026,7 @@ msgstr "کنش مجوز شیء غیرفعال ناشناخته است"
 #. js-lingui-id: RREDdT
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Unknown formula evaluation: use QUERY_TIME, WRITE_TIME or STORED"
-msgstr ""
+msgstr "ارزیابی فرمول ناشناخته: از QUERY_TIME، WRITE_TIME یا STORED استفاده کنید"
 
 #. js-lingui-id: of4ZuG
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts

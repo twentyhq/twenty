@@ -6474,7 +6474,7 @@ msgstr "Поля с формулами не включены для этого �
 #. js-lingui-id: OXW0/Q
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Formulas computed on save read this one, so it must stay computed on save: {readingFormulaFieldNamesText}"
-msgstr ""
+msgstr "Формулы, вычисляемые при сохранении, читают это поле, поэтому оно должно оставаться вычисляемым при сохранении: {readingFormulaFieldNamesText}"
 
 #. js-lingui-id: JRr+QW
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-forwarded-request-headers.util.ts
@@ -14747,22 +14747,22 @@ msgstr "В экспорте отсутствуют данные, и его не 
 #. js-lingui-id: clF7Au
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
 msgid "The export query cannot use fragments or directives."
-msgstr ""
+msgstr "Запрос экспорта не может использовать фрагменты или директивы."
 
 #. js-lingui-id: /7mI9/
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
 msgid "The export query must be a single findMany query, such as { companies { edges { node { name } } } }."
-msgstr ""
+msgstr "Запрос экспорта должен быть единственным запросом findMany, например { companies { edges { node { name } } } }."
 
 #. js-lingui-id: iyjId3
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
 msgid "The export query needs a value for {missingVariableName}."
-msgstr ""
+msgstr "Для запроса экспорта требуется значение {missingVariableName}."
 
 #. js-lingui-id: KMJqy5
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
 msgid "The export query uses {undeclaredVariableName} without declaring it."
-msgstr ""
+msgstr "Запрос экспорта использует {undeclaredVariableName}, не объявляя её."
 
 #. js-lingui-id: RKP94c
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
@@ -17026,7 +17026,7 @@ msgstr "Неизвестное отключённое действие разр�
 #. js-lingui-id: RREDdT
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Unknown formula evaluation: use QUERY_TIME, WRITE_TIME or STORED"
-msgstr ""
+msgstr "Неизвестный режим вычисления формулы: используйте QUERY_TIME, WRITE_TIME или STORED"
 
 #. js-lingui-id: of4ZuG
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts

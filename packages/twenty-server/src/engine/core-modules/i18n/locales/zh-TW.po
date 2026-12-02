@@ -6474,7 +6474,7 @@ msgstr "此工作區未啟用公式欄位"
 #. js-lingui-id: OXW0/Q
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Formulas computed on save read this one, so it must stay computed on save: {readingFormulaFieldNamesText}"
-msgstr ""
+msgstr "儲存時運算的公式會讀取此欄位，因此它必須保持為儲存時運算：{readingFormulaFieldNamesText}"
 
 #. js-lingui-id: JRr+QW
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-forwarded-request-headers.util.ts
@@ -14747,22 +14747,22 @@ msgstr "匯出缺少資料，無法完成。"
 #. js-lingui-id: clF7Au
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
 msgid "The export query cannot use fragments or directives."
-msgstr ""
+msgstr "匯出查詢不能使用片段或指示詞。"
 
 #. js-lingui-id: /7mI9/
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
 msgid "The export query must be a single findMany query, such as { companies { edges { node { name } } } }."
-msgstr ""
+msgstr "匯出查詢必須是單一的 findMany 查詢，例如 { companies { edges { node { name } } } }。"
 
 #. js-lingui-id: iyjId3
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
 msgid "The export query needs a value for {missingVariableName}."
-msgstr ""
+msgstr "匯出查詢需要 {missingVariableName} 的值。"
 
 #. js-lingui-id: KMJqy5
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
 msgid "The export query uses {undeclaredVariableName} without declaring it."
-msgstr ""
+msgstr "匯出查詢使用了 {undeclaredVariableName}，但未宣告它。"
 
 #. js-lingui-id: RKP94c
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
@@ -17026,7 +17026,7 @@ msgstr "未知的已停用物件權限動作"
 #. js-lingui-id: RREDdT
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Unknown formula evaluation: use QUERY_TIME, WRITE_TIME or STORED"
-msgstr ""
+msgstr "未知的公式評估方式：請使用 QUERY_TIME、WRITE_TIME 或 STORED"
 
 #. js-lingui-id: of4ZuG
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts

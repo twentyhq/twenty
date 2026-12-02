@@ -6474,7 +6474,7 @@ msgstr "שדות נוסחה אינם מופעלים בסביבת עבודה זו
 #. js-lingui-id: OXW0/Q
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Formulas computed on save read this one, so it must stay computed on save: {readingFormulaFieldNamesText}"
-msgstr ""
+msgstr "נוסחאות המחושבות בעת השמירה קוראות את השדה הזה, לכן עליו להישאר מחושב בעת השמירה: {readingFormulaFieldNamesText}"
 
 #. js-lingui-id: JRr+QW
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-forwarded-request-headers.util.ts
@@ -14747,22 +14747,22 @@ msgstr "בייצוא חסרים נתונים ולא ניתן היה להשלים
 #. js-lingui-id: clF7Au
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
 msgid "The export query cannot use fragments or directives."
-msgstr ""
+msgstr "שאילתת הייצוא אינה יכולה להשתמש במקטעים או בהנחיות."
 
 #. js-lingui-id: /7mI9/
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
 msgid "The export query must be a single findMany query, such as { companies { edges { node { name } } } }."
-msgstr ""
+msgstr "שאילתת הייצוא חייבת להיות שאילתת findMany יחידה, כגון { companies { edges { node { name } } } }."
 
 #. js-lingui-id: iyjId3
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
 msgid "The export query needs a value for {missingVariableName}."
-msgstr ""
+msgstr "שאילתת הייצוא זקוקה לערך עבור {missingVariableName}."
 
 #. js-lingui-id: KMJqy5
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
 msgid "The export query uses {undeclaredVariableName} without declaring it."
-msgstr ""
+msgstr "שאילתת הייצוא משתמשת ב-{undeclaredVariableName} מבלי להצהיר עליו."
 
 #. js-lingui-id: RKP94c
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
@@ -17026,7 +17026,7 @@ msgstr "פעולת הרשאת אובייקט מושבתת לא מוכרת"
 #. js-lingui-id: RREDdT
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Unknown formula evaluation: use QUERY_TIME, WRITE_TIME or STORED"
-msgstr ""
+msgstr "הערכת נוסחה לא מוכרת: יש להשתמש ב-QUERY_TIME, WRITE_TIME או STORED"
 
 #. js-lingui-id: of4ZuG
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
