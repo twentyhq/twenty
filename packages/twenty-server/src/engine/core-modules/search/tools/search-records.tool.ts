@@ -38,6 +38,13 @@ const searchRecordsInputSchema = z.object({
     .describe(
       `Maximum number of records to return (default: ${SEARCH_RECORDS_TOOL_DEFAULT_LIMIT}, max: 100).`,
     ),
+  after: z
+    .string()
+    .min(1)
+    .optional()
+    .describe(
+      'endCursor returned by a previous call with the same query and objects, to get the next matches.',
+    ),
 });
 
 type SearchRecordsHit = {
@@ -50,6 +57,7 @@ type SearchRecordsHit = {
 type SearchRecordsResult = {
   records: SearchRecordsHit[];
   hasNextPage: boolean;
+  endCursor?: string;
 };
 
 const FAILURE_MESSAGE = 'Failed to search records';
@@ -93,7 +101,7 @@ export class SearchRecordsTool extends BaseTool<
   }
 
   async execute({
-    input: { query, objectNames, limit },
+    input: { query, objectNames, limit, after },
     context: { workspaceId, authContext, explicitObjectGrants, locale },
   }: ToolExecuteArgs<typeof searchRecordsInputSchema>): Promise<
     ToolOutput<SearchRecordsResult>
@@ -187,6 +195,7 @@ export class SearchRecordsTool extends BaseTool<
       searchInput: query,
       limit,
       includedObjectNameSingulars,
+      after,
       locale,
     });
 
@@ -202,7 +211,14 @@ export class SearchRecordsTool extends BaseTool<
     return {
       success: true,
       message: `Found ${records.length} record(s) matching "${query}"`,
-      result: { records, hasNextPage: pageInfo.hasNextPage },
+      result: {
+        records,
+        hasNextPage: pageInfo.hasNextPage,
+        ...(pageInfo.hasNextPage &&
+          isNonEmptyString(pageInfo.endCursor) && {
+            endCursor: pageInfo.endCursor,
+          }),
+      },
       recordReferences: records.map(({ objectName, id, label }) => ({
         objectNameSingular: objectName,
         recordId: id,

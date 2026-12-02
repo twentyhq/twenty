@@ -177,6 +177,7 @@ describe('SearchRecordsTool', () => {
         context: { workspaceId: WORKSPACE_ID, authContext: AUTH_CONTEXT },
       });
 
+      expect(searchService.search).toHaveBeenCalledTimes(1);
       expect(searchService.search).toHaveBeenCalledWith(
         expect.objectContaining({
           workspaceId: WORKSPACE_ID,
@@ -209,6 +210,7 @@ describe('SearchRecordsTool', () => {
             { objectName: 'person', id: PERSON_RECORD_ID, label: 'Ada Acme' },
           ],
           hasNextPage: true,
+          endCursor: 'cursor-2',
         },
         recordReferences: [
           {
@@ -225,6 +227,20 @@ describe('SearchRecordsTool', () => {
       });
     });
 
+    it('should continue a search from the cursor of a previous call', async () => {
+      const { tool, searchService } = buildTool();
+
+      await tool.execute({
+        input: { query: 'Acme', limit: 10, after: 'cursor-2' },
+        context: { workspaceId: WORKSPACE_ID, authContext: AUTH_CONTEXT },
+      });
+
+      expect(searchService.search).toHaveBeenCalledTimes(1);
+      expect(searchService.search).toHaveBeenCalledWith(
+        expect.objectContaining({ searchInput: 'Acme', after: 'cursor-2' }),
+      );
+    });
+
     it('should restrict the search to the objects named in singular or plural', async () => {
       const { tool, searchService } = buildTool();
 
@@ -233,6 +249,7 @@ describe('SearchRecordsTool', () => {
         context: { workspaceId: WORKSPACE_ID, authContext: AUTH_CONTEXT },
       });
 
+      expect(searchService.search).toHaveBeenCalledTimes(1);
       expect(searchService.search).toHaveBeenCalledWith(
         expect.objectContaining({ includedObjectNameSingulars: ['company'] }),
       );
@@ -276,6 +293,7 @@ describe('SearchRecordsTool', () => {
         },
       });
 
+      expect(searchService.search).toHaveBeenCalledTimes(1);
       expect(searchService.search).toHaveBeenCalledWith(
         expect.objectContaining({ includedObjectNameSingulars: ['person'] }),
       );
