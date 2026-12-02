@@ -4,6 +4,7 @@ import bcrypt from 'bcrypt';
 import gql from 'graphql-tag';
 import request from 'supertest';
 import { clearOAuthRateLimits } from 'test/integration/oauth/utils/clear-oauth-rate-limits.util';
+import { insertAppToken } from 'test/integration/oauth/utils/insert-app-token.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { assertIsDefinedOrThrow, base64UrlEncode } from 'twenty-shared/utils';
 import { type DataSource } from 'typeorm';
@@ -92,35 +93,6 @@ const insertApplication = async (
   );
 
   return { id };
-};
-
-const insertAppToken = async (
-  ds: DataSource,
-  params: {
-    value: string;
-    type: AppTokenType;
-    userId: string;
-    workspaceId: string;
-    expiresAt: Date;
-    context?: Record<string, string>;
-  },
-): Promise<string> => {
-  const rows = await ds.query(
-    `INSERT INTO core."appToken"
-      (value, type, "userId", "workspaceId", "expiresAt", context)
-     VALUES ($1, $2, $3, $4, $5, $6)
-     RETURNING id`,
-    [
-      params.value,
-      params.type,
-      params.userId,
-      params.workspaceId,
-      params.expiresAt,
-      params.context ? JSON.stringify(params.context) : null,
-    ],
-  );
-
-  return rows[0].id;
 };
 
 describe('OAuth (integration)', () => {
@@ -559,7 +531,7 @@ describe('OAuth (integration)', () => {
       const code = crypto.randomBytes(42).toString('hex');
       const hashedCode = crypto.createHash('sha256').update(code).digest('hex');
 
-      const tokenId = await insertAppToken(ds, {
+      const tokenId = await insertAppToken({
         value: hashedCode,
         type: AppTokenType.AuthorizationCode,
         userId: TEST_USER_ID,
@@ -620,7 +592,7 @@ describe('OAuth (integration)', () => {
       const code = crypto.randomBytes(42).toString('hex');
       const hashedCode = crypto.createHash('sha256').update(code).digest('hex');
 
-      const tokenId = await insertAppToken(ds, {
+      const tokenId = await insertAppToken({
         value: hashedCode,
         type: AppTokenType.AuthorizationCode,
         userId: TEST_USER_ID,
@@ -706,7 +678,7 @@ describe('OAuth (integration)', () => {
       const code = crypto.randomBytes(42).toString('hex');
       const hashedCode = crypto.createHash('sha256').update(code).digest('hex');
 
-      const codeTokenId = await insertAppToken(ds, {
+      const codeTokenId = await insertAppToken({
         value: hashedCode,
         type: AppTokenType.AuthorizationCode,
         userId: TEST_USER_ID,
@@ -796,7 +768,7 @@ describe('OAuth (integration)', () => {
       const code = crypto.randomBytes(42).toString('hex');
       const hashedCode = crypto.createHash('sha256').update(code).digest('hex');
 
-      const tokenId = await insertAppToken(ds, {
+      const tokenId = await insertAppToken({
         value: hashedCode,
         type: AppTokenType.AuthorizationCode,
         userId: TEST_USER_ID,
@@ -906,7 +878,7 @@ describe('OAuth (integration)', () => {
       const code = crypto.randomBytes(42).toString('hex');
       const hashedCode = crypto.createHash('sha256').update(code).digest('hex');
 
-      const tokenId = await insertAppToken(ds, {
+      const tokenId = await insertAppToken({
         value: hashedCode,
         type: AppTokenType.AuthorizationCode,
         userId: TEST_USER_ID,
@@ -996,7 +968,7 @@ describe('OAuth (integration)', () => {
       const code = crypto.randomBytes(42).toString('hex');
       const hashedCode = crypto.createHash('sha256').update(code).digest('hex');
 
-      const tokenId = await insertAppToken(ds, {
+      const tokenId = await insertAppToken({
         value: hashedCode,
         type: AppTokenType.AuthorizationCode,
         userId: TEST_USER_ID,
@@ -1036,7 +1008,7 @@ describe('OAuth (integration)', () => {
       const code = crypto.randomBytes(42).toString('hex');
       const hashedCode = crypto.createHash('sha256').update(code).digest('hex');
 
-      const tokenId = await insertAppToken(ds, {
+      const tokenId = await insertAppToken({
         value: hashedCode,
         type: AppTokenType.AuthorizationCode,
         userId: TEST_USER_ID,
@@ -1134,7 +1106,7 @@ describe('OAuth (integration)', () => {
       const code = crypto.randomBytes(42).toString('hex');
       const hashedCode = crypto.createHash('sha256').update(code).digest('hex');
 
-      const tokenId = await insertAppToken(ds, {
+      const tokenId = await insertAppToken({
         value: hashedCode,
         type: AppTokenType.AuthorizationCode,
         userId,

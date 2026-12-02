@@ -132,12 +132,11 @@ export class ApplicationAuthorizationService {
     userId: string;
     applicationId: string;
   }): Promise<boolean> {
-    const authorization = await this.findByUserAndApplication({
+    return await this.applicationAuthorizationRepository.existsBy({
       userId,
       applicationId,
+      revokedAt: IsNull(),
     });
-
-    return isDefined(authorization) && !isDefined(authorization.revokedAt);
   }
 
   // Inner join drops authorizations of soft-deleted applications

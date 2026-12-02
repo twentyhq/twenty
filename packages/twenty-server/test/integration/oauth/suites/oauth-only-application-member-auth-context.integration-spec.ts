@@ -4,6 +4,7 @@ import request from 'supertest';
 import { revokeApplicationAuthorization } from 'test/integration/graphql/suites/user-session/utils/revoke-application-authorization.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { clearOAuthRateLimits } from 'test/integration/oauth/utils/clear-oauth-rate-limits.util';
+import { insertAppToken } from 'test/integration/oauth/utils/insert-app-token.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { base64UrlEncode } from 'twenty-shared/utils';
 
@@ -61,27 +62,20 @@ describe('Member auth context rebuilt for an OAuth-only application', () => {
     const code = crypto.randomBytes(42).toString('hex');
     const codeVerifier = crypto.randomBytes(32).toString('hex');
 
-    const [authorizationCodeToken] = await global.testDataSource.query(
-      `INSERT INTO core."appToken" (value, type, "userId", "workspaceId", "expiresAt", context)
-       VALUES ($1, $2, $3, $4, $5, $6)
-       RETURNING id`,
-      [
-        crypto.createHash('sha256').update(code).digest('hex'),
-        AppTokenType.AuthorizationCode,
-        USER_DATA_SEED_IDS.JANE,
-        SEED_APPLE_WORKSPACE_ID,
-        new Date(Date.now() + 5 * 60 * 1000),
-        JSON.stringify({
-          redirectUri: REDIRECT_URI,
-          clientId,
-          codeChallenge: base64UrlEncode(
-            crypto.createHash('sha256').update(codeVerifier).digest(),
-          ),
-        }),
-      ],
-    );
-
-    authorizationCodeTokenId = authorizationCodeToken.id;
+    authorizationCodeTokenId = await insertAppToken({
+      value: crypto.createHash('sha256').update(code).digest('hex'),
+      type: AppTokenType.AuthorizationCode,
+      userId: USER_DATA_SEED_IDS.JANE,
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+      expiresAt: new Date(Date.now() + 5 * 60 * 1000),
+      context: {
+        redirectUri: REDIRECT_URI,
+        clientId,
+        codeChallenge: base64UrlEncode(
+          crypto.createHash('sha256').update(codeVerifier).digest(),
+        ),
+      },
+    });
 
     await request(baseUrl)
       .post('/oauth/token')
