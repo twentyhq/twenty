@@ -178,19 +178,36 @@ console.log(
 `;
 
 const MATCH_CASES_SCENARIO = `
-import { isOutboundHostAllowed } from './outbound-host-guard.mjs';
+import dns from 'node:dns';
 
-const matchCases = JSON.parse(process.argv[2]);
+import { claimOutboundHostGuardOrThrow } from './outbound-host-guard.mjs';
 
-console.log(
-  JSON.stringify(
-    matchCases.map(({ host, allowedOutboundHosts }) => ({
-      host,
-      allowedOutboundHosts,
-      isAllowed: isOutboundHostAllowed({ host, allowedOutboundHosts }),
-    })),
-  ),
-);
+// Captured by the guard on claim, so allowed lookups never hit real DNS.
+dns.lookup = (_hostname, _options, callback) => callback(null, '192.0.2.1', 4);
+
+const outboundHostGuard = claimOutboundHostGuardOrThrow();
+
+const isAllowed = (host) =>
+  new Promise((resolve, reject) =>
+    dns.lookup(host, {}, (error) => {
+      if (!error) {
+        resolve(true);
+      } else if (error.code === 'ERR_OUTBOUND_HOST_NOT_ALLOWED') {
+        resolve(false);
+      } else {
+        reject(error);
+      }
+    }),
+  );
+
+const results = [];
+
+for (const { host, allowedOutboundHosts } of JSON.parse(process.argv[2])) {
+  outboundHostGuard.restrict(allowedOutboundHosts);
+  results.push({ host, allowedOutboundHosts, isAllowed: await isAllowed(host) });
+}
+
+console.log(JSON.stringify(results));
 `;
 
 describe('outbound host guard', () => {
@@ -246,7 +263,7 @@ describe('outbound host guard', () => {
     });
   });
 
-  it('matches hosts like the shared isOutboundHostAllowed', async () => {
+  it('allows the same hosts as the shared isOutboundHostAllowed', async () => {
     await fs.writeFile(
       join(executorDirectory, 'match-cases.mjs'),
       MATCH_CASES_SCENARIO,
