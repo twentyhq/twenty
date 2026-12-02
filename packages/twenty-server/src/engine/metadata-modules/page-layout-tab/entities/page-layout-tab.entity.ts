@@ -17,7 +17,7 @@ import {
 } from 'typeorm';
 
 import { ADD_IS_SYSTEM_SIDE_EFFECT_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-15/is-system-side-effect-upgrade-command-name.constant';
-import { ADD_CONDITIONAL_AVAILABILITY_TO_PAGE_LAYOUT_TAB_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-66/add-conditional-availability-to-page-layout-tab-upgrade-command-name.constant';
+import { ADD_CONDITIONAL_AVAILABILITY_TO_PAGE_LAYOUT_TAB_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-67/add-conditional-availability-to-page-layout-tab-upgrade-command-name.constant';
 import { WasIntroducedInUpgrade } from 'src/engine/core-modules/upgrade/decorators/was-introduced-in-upgrade.decorator';
 import { PageLayoutWidgetEntity } from 'src/engine/metadata-modules/page-layout-widget/entities/page-layout-widget.entity';
 import { PageLayoutEntity } from 'src/engine/metadata-modules/page-layout/entities/page-layout.entity';

@@ -810,6 +810,7 @@ exports[`Application export - data model exports the whole application as a stab
     "yarnLockChecksum": null,
   },
   "commandMenuItems": [],
+  "events": [],
   "fields": [
     {
       "defaultValue": null,

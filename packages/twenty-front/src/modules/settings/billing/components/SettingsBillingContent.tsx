@@ -7,11 +7,11 @@ import { SettingsBillingSubscriptionInfo } from '@/settings/billing/components/S
 import { SettingsBillingTrialNoPaymentMethodBanner } from '@/settings/billing/components/SettingsBillingTrialNoPaymentMethodBanner';
 import { SettingsBillingUserCreditsSection } from '@/settings/billing/components/SettingsBillingUserCreditsSection';
 import { UpdatePaymentMethodModal } from '@/settings/billing/components/UpdatePaymentMethodModal';
-import { useBillingSubscriptionCost } from '@/settings/billing/hooks/useBillingSubscriptionCost';
 import { useCurrentBillingFlags } from '@/settings/billing/hooks/useCurrentBillingFlags';
 import { useGetResourceCreditUsage } from '@/settings/billing/hooks/useGetResourceCreditUsage';
 import { usePaymentMethodFlow } from '@/settings/billing/hooks/usePaymentMethodFlow';
 import { billingHasPaymentMethodSelector } from '@/settings/billing/states/billingHasPaymentMethodSelector';
+import { computeApplicationsSubscriptionCost } from '@/settings/billing/utils/computeApplicationsSubscriptionCost';
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useSubscriptionStatus } from '@/workspace/hooks/useSubscriptionStatus';
@@ -49,7 +49,9 @@ export const SettingsBillingContent = () => {
     useGetResourceCreditUsage();
 
   const { applicationSubscriptionItems, applicationsCount } =
-    useBillingSubscriptionCost();
+    computeApplicationsSubscriptionCost(
+      currentBillingSubscription?.billingSubscriptionItems,
+    );
   const { isYearlyPlan } = useCurrentBillingFlags();
 
   const displayTrialNoPaymentMethodCard =

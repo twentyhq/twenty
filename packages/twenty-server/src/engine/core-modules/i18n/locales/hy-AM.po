@@ -116,8 +116,8 @@ msgid "{hostnameCount} hostnames found for domain \"{domainName}\". Expect 1"
 msgstr "{hostnameCount} հոստանուն է գտնվել \"{domainName}\" դոմենի համար։ Սպասվում է 1"
 
 #. js-lingui-id: GLGs1+
-#: src/modules/dashboard/chart-data/utils/__tests__/get-aggregate-value-label.util.spec.ts
-#: src/modules/dashboard/chart-data/utils/get-aggregate-value-label.util.ts
+#: src/engine/utils/__tests__/get-aggregate-value-label.util.spec.ts
+#: src/engine/utils/get-aggregate-value-label.util.ts
 msgid "{operationLabel} of {aggregateFieldLabel}"
 msgstr "{aggregateFieldLabel}-ի {operationLabel}"
 
@@ -1084,6 +1084,11 @@ msgstr "«{label}» գործակալը արխիվացված է կամ պատկա
 msgid "Agent \"{label}\" is archived."
 msgstr "«{label}» գործակալն արխիվացված է։"
 
+#. js-lingui-id: 53k9lg
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
+msgid "Agent app event trigger eventUniversalIdentifier must be a UUID"
+msgstr "Գործակալի հավելվածի իրադարձության գործարկիչի eventUniversalIdentifier-ը պետք է UUID լինի"
+
 #. js-lingui-id: xPBilO
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
@@ -1377,7 +1382,7 @@ msgstr "Այս անունով գործակալ արդեն գոյություն �
 #. js-lingui-id: 6KvzX5
 #: src/engine/core-modules/application/utils/to-allowed-outbound-hosts-or-throw.util.ts
 msgid "An application can declare up to {MAX_ALLOWED_OUTBOUND_HOSTS} allowed outbound hosts"
-msgstr ""
+msgstr "Հավելվածը կարող է հայտարարել մինչև {MAX_ALLOWED_OUTBOUND_HOSTS} թույլատրելի ելքային հոսթ"
 
 #. js-lingui-id: uU52TI
 #: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
@@ -2164,7 +2169,7 @@ msgid "Avatar URL"
 msgstr "Ավատարի URL"
 
 #. js-lingui-id: 3uQmjD
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Average"
 msgstr "Միջին"
 
@@ -3284,6 +3289,11 @@ msgstr "Ընտրեք վերասահմանման համար գոյություն 
 msgid "Choose one person or one role to share with."
 msgstr "Ընտրեք մեկ անձի կամ մեկ դերի, որի հետ կկիսվեք։"
 
+#. js-lingui-id: Jofmpw
+#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
+msgid "Choose the app event that starts the workflow"
+msgstr "Ընտրեք հավելվածի այն իրադարձությունը, որը սկսում է աշխատանքային հոսքը"
+
 #. js-lingui-id: 8+4T+u
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Choose the field and the values to keep on the related records"
@@ -4005,37 +4015,37 @@ msgid "Could not resolve the existing object to reconcile its record-page label 
 msgstr "Չհաջողվեց գտնել գոյություն ունեցող օբյեկտը՝ գրառման էջի տեսքի պիտակի նույնացուցիչի դաշտը համաձայնեցնելու համար"
 
 #. js-lingui-id: wBMjJ2
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count"
 msgstr "Քանակ"
 
 #. js-lingui-id: EkZfen
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count all"
 msgstr "Հաշվել բոլորը"
 
 #. js-lingui-id: vQJINq
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count empty"
 msgstr "Հաշվել դատարկները"
 
 #. js-lingui-id: sLDQbp
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count false"
 msgstr "Հաշվել false արժեքները"
 
 #. js-lingui-id: DzRsDJ
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count not empty"
 msgstr "Հաշվել ոչ դատարկները"
 
 #. js-lingui-id: ft6dHY
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count true"
 msgstr "Հաշվել true արժեքները"
 
 #. js-lingui-id: 9FZBbf
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count unique values"
 msgstr "Հաշվել եզակի արժեքները"
 
@@ -4488,11 +4498,23 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Deactivate"
 msgstr "Ապաակտիվացնել"
 
-#. js-lingui-id: lPFYWf
+#. js-lingui-id: OWJ8xw
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
-msgid "Deactivate Workflow"
-msgstr "Ապաակտիվացնել աշխատահոսքը"
+msgid "Deactivate Active Version"
+msgstr "Ապաակտիվացնել ակտիվ տարբերակը"
+
+#. js-lingui-id: /3lRlI
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.shortLabel"
+msgid "Deactivate Active Version"
+msgstr "Ապաակտիվացնել ակտիվ տարբերակը"
+
+#. js-lingui-id: 1Elnw6
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Deactivate Version"
+msgstr "Ապաակտիվացնել տարբերակը"
 
 #. js-lingui-id: 3jX0AP
 #: src/engine/metadata-modules/view-field-group/constants/standard-view-field-group-names.ts
@@ -6449,6 +6471,11 @@ msgstr "Նախկին անդամ"
 msgid "Formula fields are not enabled for this workspace"
 msgstr "Այս աշխատանքային տարածքում բանաձևի դաշտերն ակտիվացված չեն"
 
+#. js-lingui-id: OXW0/Q
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
+msgid "Formulas computed on save read this one, so it must stay computed on save: {readingFormulaFieldNamesText}"
+msgstr "Պահպանելիս հաշվարկվող բանաձևերը կարդում են սա, ուստի այն պետք է մնա պահպանելիս հաշվարկվող՝ {readingFormulaFieldNamesText}"
+
 #. js-lingui-id: JRr+QW
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-forwarded-request-headers.util.ts
 msgid "Forwarded request headers must be a list of header names"
@@ -7579,6 +7606,11 @@ msgstr "Անվավեր ֆիլտր. այս կապի դաշտով ֆիլտրացն
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Invalid formula: {errorMessage}"
 msgstr "Անվավեր բանաձև․ {errorMessage}"
+
+#. js-lingui-id: zd7E0B
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
+msgid "Invalid formula: it could not be compiled together with the formulas it reads"
+msgstr "Անվավեր բանաձև. այն հնարավոր չեղավ կազմարկել իր կարդացած բանաձևերի հետ միասին"
 
 #. js-lingui-id: uJjrgd
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
@@ -8946,7 +8978,7 @@ msgid "Marketing sending is on hold until the unsubscribe domain is verified."
 msgstr "Մարքեթինգային ուղարկումները կանգնեցված են, մինչև unsubscribe դոմեյնը չվավերացվի։"
 
 #. js-lingui-id: CK1KXz
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Max"
 msgstr "Առավելագույն"
 
@@ -9586,7 +9618,7 @@ msgid "Migration execution failed."
 msgstr "Միգրացիայի կատարումը ձախողվեց։"
 
 #. js-lingui-id: eTUF28
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Min"
 msgstr "Նվազագույն"
 
@@ -10531,7 +10563,7 @@ msgstr "Միայն սերվերի ադմինիստրատորը կարող է կ�
 #. js-lingui-id: IaMNjk
 #: src/engine/core-modules/public-domain/public-domain.exception.ts
 msgid "Only a validated custom domain can be primary."
-msgstr ""
+msgstr "Միայն վավերացված հատուկ տիրույթը կարող է լինել հիմնական։"
 
 #. js-lingui-id: VBcVkv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
@@ -11234,12 +11266,12 @@ msgid "Per-step observability payload (token usage, tool calls, log entries)"
 msgstr "Յուրաքանչյուր քայլի դիտարկելիության payload (token usage, tool calls, log entries)"
 
 #. js-lingui-id: yIK1GU
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Percent empty"
 msgstr "Դատարկի տոկոսը"
 
 #. js-lingui-id: PWLd4c
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Percent not empty"
 msgstr "Ոչ դատարկի տոկոսը"
 
@@ -14016,7 +14048,7 @@ msgid "Subscription phase not found."
 msgstr "Բաժանորդագրության փուլը չի գտնվել։"
 
 #. js-lingui-id: AxQiPW
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Sum"
 msgstr "Գումար"
 
@@ -14703,7 +14735,7 @@ msgid "The export failed. Please try again or export fewer records."
 msgstr "Արտահանումը ձախողվեց։ Խնդրում ենք կրկին փորձել կամ արտահանել ավելի քիչ գրառումներ։"
 
 #. js-lingui-id: 6jK2nv
-#: src/engine/core-modules/record-export/jobs/generate-record-export.job.ts
+#: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
 msgid "The export file is too large. Please export fewer records."
 msgstr "Արտահանման ֆայլը չափազանց մեծ է։ Խնդրում ենք արտահանել ավելի քիչ գրառումներ։"
 
@@ -14711,6 +14743,26 @@ msgstr "Արտահանման ֆայլը չափազանց մեծ է։ Խնդրո�
 #: src/engine/core-modules/workspace-data-export/workspace-data-export.exception.ts
 msgid "The export is missing data and could not be completed."
 msgstr "Արտահանման համար տվյալները բացակայում են, և այն չի հաջողվել ավարտել։"
+
+#. js-lingui-id: clF7Au
+#: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
+msgid "The export query cannot use fragments or directives."
+msgstr "Արտահանման հարցումը չի կարող օգտագործել ֆրագմենտներ կամ դիրեկտիվներ։"
+
+#. js-lingui-id: /7mI9/
+#: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
+msgid "The export query must be a single findMany query, such as { companies { edges { node { name } } } }."
+msgstr "Արտահանման հարցումը պետք է լինի մեկ findMany հարցում, օրինակ՝ { companies { edges { node { name } } } }։"
+
+#. js-lingui-id: iyjId3
+#: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
+msgid "The export query needs a value for {missingVariableName}."
+msgstr "Արտահանման հարցմանը անհրաժեշտ է {missingVariableName}-ի արժեքը։"
+
+#. js-lingui-id: KMJqy5
+#: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
+msgid "The export query uses {undeclaredVariableName} without declaring it."
+msgstr "Արտահանման հարցումն օգտագործում է {undeclaredVariableName}-ը՝ առանց այն հայտարարելու։"
 
 #. js-lingui-id: RKP94c
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
@@ -16242,7 +16294,7 @@ msgstr "Այս տեսքի տեսակը հասանելի չէ այս օբյեկտ
 #. js-lingui-id: 354vst
 #: src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service.ts
 msgid "This widget can only be added to record pages of objects it applies to."
-msgstr ""
+msgstr "Այս վիջեթը կարող է ավելացվել միայն այն օբյեկտների գրառումների էջերին, որոնց այն կիրառվում է:"
 
 #. js-lingui-id: 2s7ieZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts
@@ -16971,10 +17023,10 @@ msgstr "Անհայտ անջատված դաշտի թույլտվության գո
 msgid "Unknown disabled object permission action"
 msgstr "Օբյեկտի թույլտվության անհայտ անջատված գործողություն"
 
-#. js-lingui-id: YCrqll
+#. js-lingui-id: RREDdT
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
-msgid "Unknown formula evaluation: use QUERY_TIME or STORED"
-msgstr "Բանաձևի անհայտ գնահատում. օգտագործեք QUERY_TIME կամ STORED"
+msgid "Unknown formula evaluation: use QUERY_TIME, WRITE_TIME or STORED"
+msgstr "Բանաձևի անհայտ գնահատում. օգտագործեք QUERY_TIME, WRITE_TIME կամ STORED"
 
 #. js-lingui-id: of4ZuG
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts

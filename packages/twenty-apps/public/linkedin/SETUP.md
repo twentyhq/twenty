@@ -1,11 +1,11 @@
 # Setup
 
-LinkedIn accounts are connected through [Unipile](https://www.unipile.com) (API v2). On Twenty Cloud this is already configured; this guide is for self-hosted instances and local development.
+LinkedIn accounts are connected through [Unipile](https://www.unipile.com) (API v2). On Twenty Cloud this is already configured: only [Import rules and limits](#import-rules-and-limits) apply there. The rest of this guide is for self-hosted instances and local development.
 
 ## Prerequisites
 
 - Node.js (version in `.nvmrc`) and Yarn 4
-- A Twenty server on 2.59 or later
+- A Twenty server on 2.64 or later
 - A Unipile application on [dashboardv2.unipile.com](https://dashboardv2.unipile.com)
 - A public HTTPS URL reaching the Twenty server, so Unipile can deliver webhooks (a tunnel such as `cloudflared tunnel --url http://localhost:3000` in development)
 
@@ -14,23 +14,20 @@ LinkedIn accounts are connected through [Unipile](https://www.unipile.com) (API 
 1. In your Unipile application, create an **Account key** (API keys → Account key). A service key also works but grants more than the app needs.
    Optionally, also create a **Service key** (API keys → Service key). With it, each workspace links its accounts in its own Unipile Scope, so the same LinkedIn account can be connected in several workspaces. Without it, Unipile refuses an account already connected in another workspace with `Account already exists`.
 2. Add a webhook endpoint:
-   - **URL**: `https://<twenty-server>/webhooks/server/<resolver-id>`, where `<resolver-id>` is the `id` of the `linkedin-webhook-resolver` logic function in the app's owner workspace:
-
-     ```graphql
-     query { findManyLogicFunctions { id name } }
-     ```
-
+   - **URL**: `https://<twenty-server>/webhooks/server/<application-registration-id>/67c42401-744a-4cc6-afd8-ba9f5accded3`, where `<application-registration-id>` is the last segment of the app's page URL under **Settings → Developers → Apps → My apps** (`/settings/developers/apps/<application-registration-id>`). URLs without the registration id are deprecated and will stop resolving.
    - **Events**: `message.new`, `account.status.disconnected`, `account.status.errored`
    - **Accounts**: leave empty so every connected account is covered, including future ones.
+
+The WhatsApp app can share the same Unipile application: give each app its own webhook endpoint, each one ignores the events of the other provider.
 
 ## 2. Configure Twenty
 
 1. Install the app on its owner workspace; the webhook URL only answers once it is installed there.
-2. In **Settings → Applications → LinkedIn → Application registration**, set:
+2. Open LinkedIn under **Settings → Developers → Apps → My apps** and, in the **Config** tab, set these **Server Variables**:
    - `UNIPILE_API_KEY`: the Unipile account key
    - `UNIPILE_SERVICE_API_KEY` (optional): the Unipile service key
    - `UNIPILE_WEBHOOK_SECRET`: the webhook endpoint's signing secret
-3. Members connect from **Settings → App preferences → LinkedIn**.
+3. Members connect from **Settings → Apps preferences → LinkedIn**.
 
 ## How it works
 
@@ -48,6 +45,17 @@ Unipile only exposes internal `ACo…` profile ids on messages, so the app looks
 
 Everything that talks to Unipile lives in `src/unipile` and depends on nothing else in the app, so it can be shared with other Unipile-backed apps.
 
+## Import rules and limits
+
+- **Shared files are attached up to 25 MB.** Images, videos, voice notes and documents come with their message.
+- **Replies go to existing conversations.** You can reply from Twenty to any imported conversation, with files totaling up to 25 MB per reply once message attachments are enabled on your workspace. Starting a new conversation happens on LinkedIn.
+- **Recent history is imported on its own.** Connecting your account imports your 50 most recent conversations, most recent first, and so does reconnecting it or changing what gets imported (import, contact auto-creation, people matching). LinkedIn allows about 100 profile lookups a day per account: the import keeps part of them for new messages and, once its share is used, resumes the next day.
+- **You can pick the conversations to import.** In **Import**, choose **Selected chats** and tick the conversations Twenty should bring in: only those are imported, new messages and history alike, whoever is in them. The list shows your 200 most recent conversations at most, and up to 200 can be selected.
+- **Contacts only and group chats start from names.** There, a participant's LinkedIn profile is first looked up only when a Person has the same first and last name, so a contact saved under another name is not recognized until their LinkedIn URL is known. Once a contact is found and contact auto-creation applies, the other participants are looked up too, so they can be created.
+- **A group conversation shows on every member.** Each message of a group is linked to all its members, so the conversation appears on the record of each of them. Members of groups imported earlier are linked the next time the history is imported.
+- **Namesakes are not guessed.** When several People share a participant's name, nobody is linked: add the LinkedIn URL to the right Person and their messages link to it.
+- **Settings are per connection.** Import, visibility, contact auto-creation and people matching live in **Settings → Apps preferences → LinkedIn → Sync** and apply to one of your connections: with several, pick the one to configure at the top of the page.
+
 ## Development
 
 ```bash
@@ -62,6 +70,7 @@ twenty app dev --create
 
 ## Troubleshooting
 
+- **New messages do not arrive**: Unipile must have a webhook endpoint of its own for this app, pointing at `linkedin-webhook-resolver`; the WhatsApp app's endpoint answers `Not a WhatsApp event` to LinkedIn deliveries. Check the endpoint's deliveries in the Unipile dashboard, then watch `twenty app logs --name linkedin-handle-webhook-event`: an event that is not imported logs why.
 - **The webhook answers `No workspace claims this account`**: the account's connection hook did not finish. Disconnect and reconnect LinkedIn.
 - **Messages land on no Person**: the Person's **LinkedIn** field must hold the participant's public profile URL (`linkedin.com/in/<name>`).
 - **Every reconnection adds an account in Unipile**: remove the stale ones from the Unipile dashboard; each is billed.

@@ -23,6 +23,7 @@ import { resolveFlatFieldMetadataOptions } from 'src/engine/metadata-modules/fla
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { fromCreateFieldInputToFlatFieldMetadatasToCreate } from 'src/engine/metadata-modules/flat-field-metadata/utils/from-create-field-input-to-flat-field-metadatas-to-create.util';
 import { fromDeleteFieldInputToFlatFieldMetadatasToDelete } from 'src/engine/metadata-modules/flat-field-metadata/utils/from-delete-field-input-to-flat-field-metadatas-to-delete.util';
+import { setFormulaFieldTreesOfBatch } from 'src/engine/metadata-modules/formula-field/utils/set-formula-field-trees-of-batch.util';
 import { setFormulaFieldTrees } from 'src/engine/metadata-modules/formula-field/utils/set-formula-field-trees.util';
 import { fromUpdateFieldInputToFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/from-update-field-input-to-flat-field-metadata.util';
 import { throwOnFieldInputTranspilationsError } from 'src/engine/metadata-modules/flat-field-metadata/utils/throw-on-field-input-transpilations-error.util';
@@ -537,16 +538,10 @@ export class FieldMetadataService {
       }),
       { flatFieldMetadatas: [], indexMetadatas: [] },
     );
-    const flatFieldMetadatasToCreate = transpiledFlatFieldMetadatasToCreate.map(
-      (universalFlatFieldMetadata) =>
-        setFormulaFieldTrees({
-          universalFlatFieldMetadata,
-          universalFlatObjectMetadataMaps: existingFlatObjectMetadataMaps,
-          universalFlatFieldMetadataMaps: existingFlatFieldMetadataMaps,
-          pendingUniversalFlatFieldMetadatas:
-            transpiledFlatFieldMetadatasToCreate,
-        }),
-    );
+    const flatFieldMetadatasToCreate = setFormulaFieldTreesOfBatch({
+      existingUniversalFlatFieldMetadataMaps: existingFlatFieldMetadataMaps,
+      universalFlatFieldMetadatas: transpiledFlatFieldMetadatasToCreate,
+    });
 
     const validateAndBuildResult =
       await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(

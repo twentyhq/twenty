@@ -36,9 +36,9 @@ const mockRecordFields = jest.fn(
   (_props: RecordFieldsStubProps): ReactNode => null,
 );
 jest.mock(
-  '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordFields',
+  '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordCreateFields',
   () => ({
-    AiChatToolCallApprovalRecordFields: (props: RecordFieldsStubProps) =>
+    AiChatToolCallApprovalRecordCreateFields: (props: RecordFieldsStubProps) =>
       mockRecordFields(props),
   }),
 );
@@ -433,7 +433,7 @@ describe('AiChatToolCallApprovalCard', () => {
     },
   );
 
-  it('blocks approval and explains an unavailable feature', () => {
+  it('shows a server-authorized preview despite a stale disabled client flag', () => {
     mockIsFeatureEnabled.mockReturnValue(false);
     renderCard({
       proposal: {
@@ -443,12 +443,12 @@ describe('AiChatToolCallApprovalCard', () => {
       },
     });
 
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      'Could not load preview.',
-    );
-    expect(screen.getByRole('button', { name: 'Publish' })).toBeDisabled();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Publish' })).toBeEnabled();
     expect(screen.getByRole('button', { name: 'Skip' })).toBeEnabled();
-    expect(screen.queryByRole('region')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('region', { name: 'Preview of current' }),
+    ).toBeInTheDocument();
   });
 
   it('does not refresh front components after approving another tool', async () => {

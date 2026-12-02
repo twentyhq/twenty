@@ -7,20 +7,40 @@ import { getCurrentUser } from 'test/integration/graphql/utils/get-current-user.
 import { deleteWorkspaceInvitationsByEmail } from 'test/integration/graphql/utils/seed-workspace-invitation.util';
 import { sendInvitations } from 'test/integration/graphql/suites/user-session/utils/send-invitations.util';
 import { deleteOneSsoIdentityProvider } from 'test/integration/metadata/suites/sso-identity-provider/utils/delete-one-sso-identity-provider.util';
+import { generateSelfSignedSamlCredentials } from 'test/integration/saml-callback/utils/generate-self-signed-saml-credentials.util';
 import { SSO_TEST_PROTOCOLS } from 'test/integration/sso/constants/sso-test-protocols.constant';
+import { buildLocalSsoTestProtocols } from 'test/integration/sso/utils/build-local-sso-test-protocols.util';
 import { deleteSsoUser } from 'test/integration/sso/utils/delete-sso-user.util';
 import { exchangeLoginToken } from 'test/integration/sso/utils/exchange-login-token.util';
 import { getSsoTestIdentityProvider } from 'test/integration/sso/utils/get-sso-test-identity-provider.util';
+import { openLocalOidcIssuer } from 'test/integration/sso/utils/open-local-oidc-issuer.util';
+import { type LocalOidcIssuer } from 'test/integration/sso/utils/start-local-oidc-issuer.util';
 import { updateConfigVariable } from 'test/integration/twenty-config/utils/update-config-variable.util';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { getDomainFromEmailOrThrow } from 'src/utils/get-domain-from-email-or-throw';
 
+const LOCAL_NEWCOMER_EMAIL = 'newcomer@sso-sign-up.dev';
+const NEWCOMER_GIVEN_NAME = 'Sso';
+const NEWCOMER_FAMILY_NAME = 'Newcomer';
+
 // Twenty reads only the email from a SAML assertion
 const NEWCOMER_NAMES_BY_PROTOCOL = {
-  OIDC: { firstName: 'Sso', lastName: 'Newcomer' },
+  OIDC: { firstName: NEWCOMER_GIVEN_NAME, lastName: NEWCOMER_FAMILY_NAME },
   SAML: { firstName: '', lastName: '' },
+};
+
+type NewcomerSignUp = {
+  name: string;
+  protocol: 'OIDC' | 'SAML';
+  newcomerEmail: string;
+  shouldRunRuleVariations: boolean;
+  createIdentityProvider: () => Promise<string>;
+  signInAsNewcomer: (args: {
+    identityProviderId: string;
+    workspaceInviteHash?: string;
+  }) => Promise<URL>;
 };
 
 const setEmailVerificationRequired = (value: boolean) =>
@@ -30,22 +50,72 @@ const setEmailVerificationRequired = (value: boolean) =>
 
 describe('SSO sign-up should succeed', () => {
   const testIdentityProvider = getSsoTestIdentityProvider();
-  const newcomerEmail = testIdentityProvider.newcomer.username;
+  let localOidcIssuer: LocalOidcIssuer;
 
-  describe.each(SSO_TEST_PROTOCOLS)(
-    '$protocol',
-    ({ protocol, createTestIdentityProvider, signIn }) => {
+  // Rule variations run locally; the test identity provider keeps one sign-up per protocol
+  const newcomerSignUps: NewcomerSignUp[] = [
+    ...buildLocalSsoTestProtocols({
+      getLocalOidcIssuer: () => localOidcIssuer,
+      samlCredentials: generateSelfSignedSamlCredentials(),
+    }).map(({ protocol, createIdentityProvider, signIn }): NewcomerSignUp => ({
+      name: `${protocol} on a local identity provider`,
+      protocol,
+      newcomerEmail: LOCAL_NEWCOMER_EMAIL,
+      shouldRunRuleVariations: true,
+      createIdentityProvider: () => createIdentityProvider(),
+      signInAsNewcomer: ({ identityProviderId, workspaceInviteHash }) =>
+        signIn({
+          identityProviderId,
+          workspaceInviteHash,
+          email: LOCAL_NEWCOMER_EMAIL,
+          givenName: NEWCOMER_GIVEN_NAME,
+          familyName: NEWCOMER_FAMILY_NAME,
+        }),
+    })),
+    ...SSO_TEST_PROTOCOLS.map(
+      ({ protocol, createTestIdentityProvider, signIn }): NewcomerSignUp => ({
+        name: `${protocol} on the test identity provider`,
+        protocol,
+        newcomerEmail: testIdentityProvider.newcomer.username,
+        shouldRunRuleVariations: false,
+        createIdentityProvider: () => createTestIdentityProvider(),
+        signInAsNewcomer: ({ identityProviderId, workspaceInviteHash }) =>
+          signIn({
+            identityProviderId,
+            workspaceInviteHash,
+            username: testIdentityProvider.newcomer.username,
+            password: testIdentityProvider.newcomer.password,
+          }),
+      }),
+    ),
+  ];
+
+  beforeAll(async () => {
+    localOidcIssuer = await openLocalOidcIssuer();
+  });
+
+  afterAll(async () => {
+    await localOidcIssuer.close();
+  });
+
+  describe.each(newcomerSignUps)(
+    '$name',
+    ({
+      protocol,
+      newcomerEmail,
+      shouldRunRuleVariations,
+      createIdentityProvider,
+      signInAsNewcomer: signInAsNewcomerWithIdentityProvider,
+    }) => {
       let identityProviderId: string;
       let newcomerAccessToken: string | undefined;
       let approvedAccessDomainId: string | undefined;
       let isEmailVerificationRequired = false;
 
       const signInAsNewcomer = (workspaceInviteHash?: string) =>
-        signIn({
+        signInAsNewcomerWithIdentityProvider({
           identityProviderId,
           workspaceInviteHash,
-          username: testIdentityProvider.newcomer.username,
-          password: testIdentityProvider.newcomer.password,
         });
 
       const signUpAsNewcomer = async (workspaceInviteHash?: string) => {
@@ -76,7 +146,7 @@ describe('SSO sign-up should succeed', () => {
         });
 
       beforeAll(async () => {
-        identityProviderId = await createTestIdentityProvider();
+        identityProviderId = await createIdentityProvider();
       });
 
       afterEach(async () => {
@@ -128,6 +198,10 @@ describe('SSO sign-up should succeed', () => {
 
         expectNewcomerInApple(await signUpAsNewcomer());
       });
+
+      if (!shouldRunRuleVariations) {
+        return;
+      }
 
       it('should sign a newcomer up through the public invite link', async () => {
         const { data } = await findCurrentWorkspaceInviteHash({});
