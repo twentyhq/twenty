@@ -109,6 +109,14 @@ jest.mock('@/front-components/components/LazyFrontComponentRenderer', () => ({
         >
           Keep booking
         </button>
+        <button
+          onClick={() => {
+            onToolCallApprovalAnswer({ decision: 'approve' });
+            onToolCallApprovalAnswer({ decision: 'reject' });
+          }}
+        >
+          Answer twice
+        </button>
       </>
     ),
 }));
@@ -221,6 +229,19 @@ describe('AiChatToolCallApprovalCard', () => {
 
       expect(answerAiChatToolCall).toHaveBeenCalledWith(
         expect.objectContaining({ response: { decision: 'reject' } }),
+      );
+    });
+
+    it('sends only the first answer when the component answers twice', async () => {
+      const user = userEvent.setup();
+
+      renderCard({ proposal: APP_TOOL_PROPOSAL });
+
+      await user.click(screen.getByRole('button', { name: 'Answer twice' }));
+
+      expect(answerAiChatToolCall).toHaveBeenCalledTimes(1);
+      expect(answerAiChatToolCall).toHaveBeenCalledWith(
+        expect.objectContaining({ response: { decision: 'approve' } }),
       );
     });
 
