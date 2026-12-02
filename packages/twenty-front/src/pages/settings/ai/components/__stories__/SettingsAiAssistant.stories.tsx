@@ -172,10 +172,10 @@ export const KeyboardNavigation: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     const body = within(canvasElement.ownerDocument.body);
-    const ada = canvas.getByRole('radio', { name: 'Marcel' });
+    const marcel = canvas.getByRole('radio', { name: 'Marcel' });
     const customize = canvas.getByRole('button', { name: 'Customize' });
 
-    ada.focus();
+    marcel.focus();
     await userEvent.keyboard('{ArrowRight}');
     expect(canvas.getByRole('radio', { name: 'Hugo' })).toBeChecked();
     expect(args.onChange).toHaveBeenCalledTimes(1);

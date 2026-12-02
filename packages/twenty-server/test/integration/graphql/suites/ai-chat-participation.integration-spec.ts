@@ -237,7 +237,7 @@ describe('Chat participation through the authenticated API', () => {
     expect(turn).toEqual({ status: AgentTurnStatus.COMPLETED });
   });
 
-  it('answers an Marcel-only chat despite both Never settings and client opt-outs', async () => {
+  it('answers a Marcel-only chat despite both Never settings and client opt-outs', async () => {
     await context.setAssistantModes({
       aiChatDirectMessageAssistantMode: AiChatAssistantMode.NEVER,
       aiChatInboxAssistantMode: AiChatAssistantMode.NEVER,

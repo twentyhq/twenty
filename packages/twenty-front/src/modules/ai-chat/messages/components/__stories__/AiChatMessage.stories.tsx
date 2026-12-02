@@ -549,7 +549,7 @@ const mockAssistantMentionMessage: ExtendedUIMessage = {
       type: 'text',
       text: `Ask ${ASSISTANT_MENTION} and ${RENAMED_ASSISTANT_MENTION} to review ${MEMBER_MENTION}.
 
-Legacy text: @Marcel wrote this.
+Legacy text: @Ada wrote this.
 
 \`\`\`text
 ${ASSISTANT_MENTION}
@@ -878,7 +878,7 @@ export const AssistantMentions: Story = {
     await expect(canvas.getByText('Charles Test')).toBeVisible();
     await expect(canvas.getAllByText(MEMBER_MENTION)).toHaveLength(3);
     await expect(
-      canvas.getByText('Legacy text: @Marcel wrote this.'),
+      canvas.getByText('Legacy text: @Ada wrote this.'),
     ).toBeVisible();
     await expect(canvas.getByText(ASSISTANT_MENTION)).toBeVisible();
     await expect(
@@ -1299,7 +1299,7 @@ const mockUnavailableAgentMessage: ExtendedUIMessage = {
 const mockLegacyAssistantMessage: ExtendedUIMessage = {
   id: 'msg-legacy-assistant',
   role: 'assistant',
-  parts: [{ type: 'text', text: 'Legacy prose mentions Marcel unchanged.' }],
+  parts: [{ type: 'text', text: 'Legacy prose mentions Ada unchanged.' }],
   metadata: { createdAt: MOCKED_DATE },
 };
 
@@ -1362,7 +1362,7 @@ export const ConfiguredAssistantIdentity: Story = {
     await expect(canvas.getByText('Agent')).toBeVisible();
     await expect(canvas.getByText('Assistant')).toBeVisible();
     await expect(
-      canvas.getByText('Legacy prose mentions Marcel unchanged.'),
+      canvas.getByText('Legacy prose mentions Ada unchanged.'),
     ).toBeVisible();
   },
 };

@@ -22,6 +22,10 @@ const StyledRemoveAction = styled.span`
   display: inline-flex;
   margin-right: calc(-1 * ${themeCssVariables.spacing[1]});
   overflow: hidden;
+
+  &:has(:focus-visible) {
+    overflow: visible;
+  }
 `;
 
 type ChatRecipientChipProps = {

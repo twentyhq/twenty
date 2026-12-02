@@ -194,6 +194,12 @@ export const AssistantProfileSaveAndRetry: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const body = within(canvasElement.ownerDocument.body);
+    const waitForAvatarSave = () =>
+      waitFor(() =>
+        expect(
+          canvas.getByRole('radiogroup', { name: 'Assistant avatar' }),
+        ).toHaveAttribute('aria-busy', 'false'),
+      );
     const hugo = await canvas.findByRole('radio', { name: 'Hugo' });
 
     fixture.failNextAssistantSave();
@@ -223,11 +229,7 @@ export const AssistantProfileSaveAndRetry: Story = {
       },
     });
 
-    await waitFor(() =>
-      expect(
-        canvas.getByRole('radiogroup', { name: 'Assistant avatar' }),
-      ).toHaveAttribute('aria-busy', 'false'),
-    );
+    await waitForAvatarSave();
     await userEvent.click(customize);
     await userEvent.clear(
       await body.findByRole('textbox', { name: 'Assistant name' }),
@@ -236,11 +238,7 @@ export const AssistantProfileSaveAndRetry: Story = {
     await waitFor(() =>
       expect(customize).toHaveAttribute('aria-pressed', 'true'),
     );
-    await waitFor(() =>
-      expect(
-        canvas.getByRole('radiogroup', { name: 'Assistant avatar' }),
-      ).toHaveAttribute('aria-busy', 'false'),
-    );
+    await waitForAvatarSave();
     expect(fixture.saveAssistantProfile).toHaveBeenLastCalledWith({
       aiChatAssistantProfile: { displayName: 'Nimbus' },
     });

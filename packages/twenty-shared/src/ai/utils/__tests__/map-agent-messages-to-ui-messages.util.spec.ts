@@ -7,7 +7,7 @@ const message = {
   role: 'assistant',
   status: 'sent',
   createdAt: '2026-11-06T10:00:00.000Z',
-  parts: [{ type: 'text', orderIndex: 0, textContent: 'Marcel wrote this.' }],
+  parts: [{ type: 'text', orderIndex: 0, textContent: 'Ada wrote this.' }],
 };
 
 describe('mapAgentMessagesToUIMessages author provenance', () => {
@@ -21,9 +21,7 @@ describe('mapAgentMessagesToUIMessages author provenance', () => {
       agentId: null,
       isBuiltInAssistant: true,
     });
-    expect(mapped?.parts).toEqual([
-      { type: 'text', text: 'Marcel wrote this.' },
-    ]);
+    expect(mapped?.parts).toEqual([{ type: 'text', text: 'Ada wrote this.' }]);
   });
 
   it('preserves application, human and named-agent provenance', () => {

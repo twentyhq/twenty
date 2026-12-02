@@ -575,7 +575,7 @@ describe('useSendAiChatMessage', () => {
     expect(readPersistedDrafts()).toEqual({ [THREAD_ID]: '' });
   });
 
-  it('requests an assistant reply for an Marcel mention in a direct message', async () => {
+  it('requests an assistant reply for a Marcel mention in a direct message', async () => {
     const result = renderAiChat({
       persistedDrafts: {
         [DIRECT_MESSAGE_THREAD_ID]:
