@@ -309,7 +309,8 @@ describe('what an agent turn offers the model (integration)', () => {
 
     await sendChatMessageAndWaitForReply(threadId);
 
-    expect(toolResults).toHaveLength(1);
+    // the assistant row can be checkpointed before the model sees the tool result
+    await expectEventually(() => expect(toolResults).toHaveLength(1));
     expect(toolResults[0].output).toMatchObject({
       type: 'json',
       value: {

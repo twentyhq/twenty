@@ -27,16 +27,17 @@ export const buildRecordToolSurface = ({
   context: ToolContext;
   outputOptions?: ToolOutputTransformOptions;
 }): RecordToolSurface => {
+  if (style === 'perObject') {
+    return { recordTools: {}, replacedToolNames: new Set() };
+  }
+
   const replacedToolNames = new Set(
     toolCatalog
       .filter((entry) => entry.category === ToolCategory.DATABASE_CRUD)
       .map((entry) => entry.name),
   );
 
-  if (style === 'perObject' || replacedToolNames.size === 0) {
-    return { recordTools: {}, replacedToolNames: new Set() };
-  }
-
+  // sent even with no readable object, so the tool list and the prompt match in every workspace
   return {
     recordTools: createGenericRecordTools({
       toolRegistry,
