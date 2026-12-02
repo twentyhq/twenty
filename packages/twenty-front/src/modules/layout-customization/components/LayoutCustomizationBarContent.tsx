@@ -18,15 +18,16 @@ import {
 } from 'react';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { isDefined } from 'twenty-shared/utils';
-import { IconGripVertical, IconPaint } from 'twenty-ui/icon';
+import { IconGripVertical } from 'twenty-ui/icon';
 import { VisuallyHidden } from 'twenty-ui/primitives/accessibility';
 import { Tooltip } from 'twenty-ui/primitives/surfaces';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 
 import { LayoutCustomizationBarActions } from '@/layout-customization/components/LayoutCustomizationBarActions';
 import { LayoutCustomizationBarShape } from '@/layout-customization/components/LayoutCustomizationBarShape';
+import { LayoutCustomizationBarTitle } from '@/layout-customization/components/LayoutCustomizationBarTitle';
+import { LAYOUT_CUSTOMIZATION_VIEWPORT_PADDING } from '@/layout-customization/constants/LayoutCustomizationViewportPadding';
 import { useLayoutCustomizationBarDocking } from '@/layout-customization/hooks/useLayoutCustomizationBarDocking';
-import { useLayoutCustomizationRecordPageObject } from '@/layout-customization/hooks/useLayoutCustomizationRecordPageObject';
 import { type LayoutCustomizationBarEdge } from '@/layout-customization/types/LayoutCustomizationBarEdge';
 import { removeInterfaceZoomFromPagePoint } from '@/layout-customization/utils/removeInterfaceZoomFromPagePoint';
 import { RootStackingContextZIndices } from '@/ui/layout/constants/RootStackingContextZIndices';
@@ -132,31 +133,7 @@ const StyledDragHandle = styled.button`
   }
 `;
 
-const StyledTitle = styled.div`
-  align-items: center;
-  display: flex;
-  font-weight: ${themeCssVariables.font.weight.medium};
-  gap: ${themeCssVariables.spacing[2]};
-  min-width: 0;
-
-  & > svg {
-    flex-shrink: 0;
-  }
-`;
-
-const StyledTitleText = styled.span`
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-`;
-
-type LayoutCustomizationBarContentProps = {
-  gutter: number;
-};
-
-export const LayoutCustomizationBarContent = ({
-  gutter,
-}: LayoutCustomizationBarContentProps) => {
+export const LayoutCustomizationBarContent = () => {
   const theme = useTheme();
   const { t } = useLingui();
 
@@ -178,15 +155,13 @@ export const LayoutCustomizationBarContent = ({
     dockToClosestEdge,
     dockToEdge,
     returnHome,
-  } = useLayoutCustomizationBarDocking({ barSize, viewportSize, gutter });
+  } = useLayoutCustomizationBarDocking({
+    barSize,
+    viewportSize,
+    gutter: LAYOUT_CUSTOMIZATION_VIEWPORT_PADDING,
+  });
 
   const isMeasured = viewportSize.width > 0 && barSize.width > 0;
-
-  const { recordPageLayoutObject } = useLayoutCustomizationRecordPageObject();
-
-  const title = isDefined(recordPageLayoutObject)
-    ? t`${recordPageLayoutObject.labelPlural} layout edition`
-    : t`Layout customization`;
 
   const handleBarResize = useCallback(() => {
     const bar = barRef.current;
@@ -236,7 +211,9 @@ export const LayoutCustomizationBarContent = ({
     <StyledPresence
       ref={presenceRef}
       style={
-        { '--layout-customization-gutter': `${gutter}px` } as CSSProperties
+        {
+          '--layout-customization-gutter': `${LAYOUT_CUSTOMIZATION_VIEWPORT_PADDING}px`,
+        } as CSSProperties
       }
       data-exiting={!isPresent || undefined}
       onAnimationEnd={handlePresenceAnimationEnd}
@@ -296,10 +273,7 @@ export const LayoutCustomizationBarContent = ({
           <VisuallyHidden id={dragHandleDescriptionId}>
             {t`Use the arrow keys to dock it to an edge, or Home to put it back in the corner`}
           </VisuallyHidden>
-          <StyledTitle>
-            <IconPaint size={theme.icon.size.md} />
-            <StyledTitleText>{title}</StyledTitleText>
-          </StyledTitle>
+          <LayoutCustomizationBarTitle />
           <LayoutCustomizationBarActions />
         </StyledBar>
       </MotionConfig>

@@ -4,22 +4,14 @@ import { LayoutCustomizationBarContent } from '@/layout-customization/components
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
-type LayoutCustomizationBarProps = {
-  gutter: number;
-};
-
-export const LayoutCustomizationBar = ({
-  gutter,
-}: LayoutCustomizationBarProps) => {
+export const LayoutCustomizationBar = () => {
   const isLayoutCustomizationModeEnabled = useAtomStateValue(
     isLayoutCustomizationModeEnabledState,
   );
 
   return (
     <AnimatePresence>
-      {isLayoutCustomizationModeEnabled && (
-        <LayoutCustomizationBarContent gutter={gutter} />
-      )}
+      {isLayoutCustomizationModeEnabled && <LayoutCustomizationBarContent />}
     </AnimatePresence>
   );
 };

@@ -6,6 +6,7 @@ import { FileUploadProvider } from '@/file-upload/components/FileUploadProvider'
 import { InformationBannerIsImpersonating } from '@/information-banner/components/impersonate/InformationBannerIsImpersonating';
 import { KeyboardShortcutMenu } from '@/keyboard-shortcut-menu/components/KeyboardShortcutMenu';
 import { LayoutCustomizationBar } from '@/layout-customization/components/LayoutCustomizationBar';
+import { LayoutCustomizationMobileBar } from '@/layout-customization/components/LayoutCustomizationMobileBar';
 import { LAYOUT_CUSTOMIZATION_VIEWPORT_PADDING } from '@/layout-customization/constants/LayoutCustomizationViewportPadding';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { computeLayoutCustomizationFit } from '@/layout-customization/utils/computeLayoutCustomizationFit';
@@ -180,6 +181,7 @@ export const DefaultLayout = () => {
           >
             <AppErrorBoundary FallbackComponent={AppFullScreenErrorFallback}>
               <InformationBannerIsImpersonating />
+              {isMobile && <LayoutCustomizationMobileBar />}
               <StyledPageContainer>
                 <PageDragDropProvider>
                   <KeyboardShortcutMenu />
@@ -194,9 +196,7 @@ export const DefaultLayout = () => {
               {isMobile && <MobileNavigationBar />}
             </AppErrorBoundary>
           </StyledLayout>
-          <LayoutCustomizationBar
-            gutter={isMobile ? 0 : LAYOUT_CUSTOMIZATION_VIEWPORT_PADDING}
-          />
+          {!isMobile && <LayoutCustomizationBar />}
         </StyledViewport>
       </FileUploadProvider>
     </>
