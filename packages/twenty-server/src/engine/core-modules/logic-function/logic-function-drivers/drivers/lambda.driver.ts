@@ -145,7 +145,7 @@ export class LambdaDriver implements LogicFunctionDriver {
     flatLogicFunction,
     flatApplication,
   }: LogicFunctionEnsureExecutorUpToDateParams): Promise<void> {
-    await this.executorManager.buildExecutor({
+    await this.executorManager.ensureLambdaConfiguration({
       flatLogicFunction,
       flatApplication,
     });
@@ -158,7 +158,11 @@ export class LambdaDriver implements LogicFunctionDriver {
         .catch((error) => {
           throw toPrebuiltBundleInstallException({ error, flatLogicFunction });
         });
+
+      return;
     }
+
+    await this.executorManager.ensureExecutorInstalled(flatLogicFunction);
   }
 
   async warmUp({

@@ -37,10 +37,7 @@ import {
   PREBUILT_INSTALL_LOCK_RETRY_MS,
   PREBUILT_INSTALL_LOCK_TTL_MS,
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
-import {
-  LogicFunctionExecutionMode,
-  LOGIC_FUNCTION_RUNTIME,
-} from 'src/engine/metadata-modules/logic-function/logic-function.entity';
+import { LOGIC_FUNCTION_RUNTIME } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import { type LambdaDriverOptions } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/lambda-driver.type';
 import { type LambdaExecutorReference } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/lambda-executor-reference.type';
 import { type LambdaAwsClientService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-aws-client.service';
@@ -112,10 +109,12 @@ export class LambdaExecutorManagerService {
     await this.clearLambdaExecutorCache(executorReference);
   }
 
-  async buildExecutor(context: ExecutorBuildContext): Promise<void> {
-    const { isUpToDate } = await this.getExecutorState(context);
+  async ensureLambdaConfiguration(
+    context: ExecutorBuildContext,
+  ): Promise<void> {
+    const { isConfigured } = await this.getConfigurationState(context);
 
-    if (isUpToDate) {
+    if (isConfigured) {
       return;
     }
 
@@ -130,14 +129,14 @@ export class LambdaExecutorManagerService {
           // see it. Without this, every queued waiter rebuilds again.
           const refreshedContext = await this.refreshBuildContext(context);
 
-          const { isUpToDate: isUpToDateAfterLock, lambdaExecutor } =
-            await this.getExecutorState(refreshedContext);
+          const { isConfigured: isConfiguredAfterLock, lambdaExecutor } =
+            await this.getConfigurationState(refreshedContext);
 
-          if (isUpToDateAfterLock) {
+          if (isConfiguredAfterLock) {
             return;
           }
 
-          await this.ensureExecutor({ ...refreshedContext, lambdaExecutor });
+          await this.configureExecutor({ ...refreshedContext, lambdaExecutor });
           await this.clearLambdaExecutorCache(
             refreshedContext.flatLogicFunction,
           );
@@ -160,16 +159,17 @@ export class LambdaExecutorManagerService {
 
       // Lock wait budget exhausted. If concurrent builds left the executor in
       // a usable state, proceed with the invocation instead of failing it.
-      const { isUpToDate: isExecutorUsable } = await this.getExecutorState(
-        await this.refreshBuildContext(context),
-      );
+      const { isConfigured: isExecutorUsable } =
+        await this.getConfigurationState(
+          await this.refreshBuildContext(context),
+        );
 
       if (!isExecutorUsable) {
         throw error;
       }
 
       this.logger.warn(
-        `Lock acquisition timed out for ${lockKey} but executor is up to date, proceeding`,
+        `Lock acquisition timed out for ${lockKey} but the Lambda is configured, proceeding`,
       );
     }
   }
@@ -190,6 +190,47 @@ export class LambdaExecutorManagerService {
       ...context,
       flatApplication: refreshedFlatApplication ?? context.flatApplication,
     };
+  }
+
+  async ensureExecutorInstalled(
+    flatLogicFunction: ExecutableFlatLogicFunction,
+  ): Promise<void> {
+    if (await this.isExecutorInstalled(flatLogicFunction)) {
+      return;
+    }
+
+    const functionName = getLambdaExecutorFunctionName(flatLogicFunction);
+
+    await this.cacheLockService.withLock(
+      async () => {
+        if (await this.isExecutorInstalled(flatLogicFunction)) {
+          return;
+        }
+
+        const functionArn = await this.updateExecutorCode(functionName);
+
+        await this.awsClient.waitFunctionUpdated(functionName);
+
+        const lambdaClient = await this.awsClient.getLambdaClient();
+
+        await lambdaClient.send(
+          new TagResourceCommand({
+            Resource: functionArn,
+            Tags: {
+              [LAMBDA_EXECUTOR_VERSION_TAG]: String(LAMBDA_EXECUTOR_VERSION),
+            },
+          }),
+        );
+
+        await this.clearLambdaExecutorCache(flatLogicFunction);
+      },
+      `lambda-build:${functionName}`,
+      {
+        ttl: BUILD_LOCK_TTL_MS,
+        ms: BUILD_LOCK_RETRY_MS,
+        maxRetries: BUILD_LOCK_MAX_RETRIES,
+      },
+    );
   }
 
   async ensurePrebuiltBundleInstalled(
@@ -282,6 +323,16 @@ export class LambdaExecutorManagerService {
     );
   }
 
+  private async isExecutorInstalled(
+    flatLogicFunction: ExecutableFlatLogicFunction,
+  ): Promise<boolean> {
+    const lambdaExecutor = await this.getLambdaExecutor(flatLogicFunction);
+
+    return (
+      isDefined(lambdaExecutor) && !this.isExecutorOutdated(lambdaExecutor)
+    );
+  }
+
   private async isPrebuiltBundleInstalled(
     flatLogicFunction: ExecutableFlatLogicFunction,
   ): Promise<boolean> {
@@ -309,22 +360,8 @@ export class LambdaExecutorManagerService {
     );
   }
 
-  // A PREBUILT function gets the current executor from its bundle install, right after the build.
-  private shouldRedeployExecutorCode({
-    flatLogicFunction,
-    lambdaExecutor,
-  }: {
-    flatLogicFunction: ExecutableFlatLogicFunction;
-    lambdaExecutor: Pick<GetFunctionCommandOutput, 'Tags'>;
-  }): boolean {
-    return (
-      flatLogicFunction.executionMode !== LogicFunctionExecutionMode.PREBUILT &&
-      this.isExecutorOutdated(lambdaExecutor)
-    );
-  }
-
-  private async getExecutorState(context: ExecutorBuildContext): Promise<{
-    isUpToDate: boolean;
+  private async getConfigurationState(context: ExecutorBuildContext): Promise<{
+    isConfigured: boolean;
     lambdaExecutor: GetFunctionCommandOutput | undefined;
   }> {
     const { flatApplication, flatLogicFunction } = context;
@@ -334,21 +371,20 @@ export class LambdaExecutorManagerService {
     const isOnCurrentRuntime =
       lambdaExecutor?.Configuration?.Runtime === LOGIC_FUNCTION_RUNTIME;
 
-    const isUpToDate =
+    const isConfigured =
       isDefined(lambdaExecutor) &&
       isActive &&
       isOnCurrentRuntime &&
-      !this.shouldRedeployExecutorCode({ flatLogicFunction, lambdaExecutor }) &&
       !flatApplication.isSdkLayerStale &&
       (await this.layerManager.hasExpectedLayers({
         lambdaExecutor,
         flatApplication,
       }));
 
-    return { isUpToDate, lambdaExecutor };
+    return { isConfigured, lambdaExecutor };
   }
 
-  private async ensureExecutor({
+  private async configureExecutor({
     flatLogicFunction,
     flatApplication,
     lambdaExecutor,
@@ -416,16 +452,6 @@ export class LambdaExecutorManagerService {
       return;
     }
 
-    const shouldRedeployExecutorCode = this.shouldRedeployExecutorCode({
-      flatLogicFunction,
-      lambdaExecutor,
-    });
-
-    if (shouldRedeployExecutorCode) {
-      await this.updateExecutorCode(functionName);
-      await this.awsClient.waitFunctionUpdated(functionName);
-    }
-
     await this.updateExecutorConfiguration({
       flatLogicFunction,
       depsLayerArn,
@@ -434,25 +460,22 @@ export class LambdaExecutorManagerService {
     await this.awsClient.waitFunctionUpdated(functionName);
 
     const functionArn = lambdaExecutor.Configuration?.FunctionArn;
-    const tags: Record<string, string> = {
-      ...(isDefined(sdkClientCoreChecksum)
-        ? { [LAMBDA_SDK_CLIENT_CHECKSUM_TAG]: sdkClientCoreChecksum }
-        : {}),
-      ...(shouldRedeployExecutorCode
-        ? { [LAMBDA_EXECUTOR_VERSION_TAG]: String(LAMBDA_EXECUTOR_VERSION) }
-        : {}),
-    };
 
-    if (Object.keys(tags).length > 0 && isNonEmptyString(functionArn)) {
+    if (isDefined(sdkClientCoreChecksum) && isNonEmptyString(functionArn)) {
       const lambdaClient = await this.awsClient.getLambdaClient();
 
       await lambdaClient.send(
-        new TagResourceCommand({ Resource: functionArn, Tags: tags }),
+        new TagResourceCommand({
+          Resource: functionArn,
+          Tags: { [LAMBDA_SDK_CLIENT_CHECKSUM_TAG]: sdkClientCoreChecksum },
+        }),
       );
     }
   }
 
-  private async updateExecutorCode(functionName: string): Promise<void> {
+  private async updateExecutorCode(
+    functionName: string,
+  ): Promise<string | undefined> {
     const temporaryDirManager = new TemporaryDirManager();
     const { sourceTemporaryDir, lambdaZipPath } =
       await temporaryDirManager.init();
@@ -463,12 +486,14 @@ export class LambdaExecutorManagerService {
 
       const lambdaClient = await this.awsClient.getLambdaClient();
 
-      await lambdaClient.send(
+      const { FunctionArn } = await lambdaClient.send(
         new UpdateFunctionCodeCommand({
           FunctionName: functionName,
           ZipFile: await fs.readFile(lambdaZipPath),
         }),
       );
+
+      return FunctionArn;
     } finally {
       await temporaryDirManager.clean();
     }
