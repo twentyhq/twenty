@@ -26,11 +26,13 @@ import { PageLayoutType } from '~/generated-metadata/graphql';
 
 type SidePanelPageLayoutTabSettingsContentProps = {
   pageLayoutId: string;
+  tabListInstanceId?: string;
   recordId: string;
 };
 
 export const SidePanelPageLayoutTabSettingsContent = ({
   pageLayoutId,
+  tabListInstanceId: targetTabListInstanceId,
   recordId,
 }: SidePanelPageLayoutTabSettingsContentProps) => {
   const { closeSidePanelMenu } = useSidePanelMenu();
@@ -44,11 +46,13 @@ export const SidePanelPageLayoutTabSettingsContent = ({
     pageLayoutId,
   );
 
-  const tabListInstanceId = getTabListInstanceIdFromPageLayoutAndRecord({
-    pageLayoutId,
-    layoutType: pageLayoutDraft.type,
-    targetRecordIdentifier: { id: recordId, targetObjectNameSingular: '' },
-  });
+  const tabListInstanceId =
+    targetTabListInstanceId ??
+    getTabListInstanceIdFromPageLayoutAndRecord({
+      pageLayoutId,
+      layoutType: pageLayoutDraft.type,
+      targetRecordIdentifier: { id: recordId, targetObjectNameSingular: '' },
+    });
 
   const setActiveTabId = useSetAtomComponentState(
     activeTabIdComponentState,

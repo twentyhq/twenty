@@ -1,6 +1,6 @@
 import { useExecuteTasksOnAnyLocationChange } from '@/app/hooks/useExecuteTasksOnAnyLocationChange';
 import { currentPageLayoutIdState } from '@/page-layout/states/currentPageLayoutIdState';
-import { isDashboardInEditModeComponentState } from '@/page-layout/states/isDashboardInEditModeComponentState';
+import { isDashboardInEditModeFamilySelector } from '@/page-layout/states/selectors/isDashboardInEditModeFamilySelector';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
 import { pageLayoutPersistedComponentState } from '@/page-layout/states/pageLayoutPersistedComponentState';
@@ -68,9 +68,7 @@ describe('useExecuteTasksOnAnyLocationChange', () => {
 
     store.set(currentPageLayoutIdState.atom, PAGE_LAYOUT_ID);
     store.set(
-      isDashboardInEditModeComponentState.atomFamily({
-        instanceId: PAGE_LAYOUT_ID,
-      }),
+      isDashboardInEditModeFamilySelector.selectorFamily(PAGE_LAYOUT_ID),
       true,
     );
     store.set(isLayoutCustomizationModeEnabledState.atom, false);
@@ -90,9 +88,7 @@ describe('useExecuteTasksOnAnyLocationChange', () => {
     );
     expect(
       store.get(
-        isDashboardInEditModeComponentState.atomFamily({
-          instanceId: PAGE_LAYOUT_ID,
-        }),
+        isDashboardInEditModeFamilySelector.selectorFamily(PAGE_LAYOUT_ID),
       ),
     ).toBe(false);
   });
@@ -103,9 +99,7 @@ describe('useExecuteTasksOnAnyLocationChange', () => {
 
     store.set(currentPageLayoutIdState.atom, PAGE_LAYOUT_ID);
     store.set(
-      isDashboardInEditModeComponentState.atomFamily({
-        instanceId: PAGE_LAYOUT_ID,
-      }),
+      isDashboardInEditModeFamilySelector.selectorFamily(PAGE_LAYOUT_ID),
       true,
     );
     store.set(isLayoutCustomizationModeEnabledState.atom, true);
@@ -122,9 +116,7 @@ describe('useExecuteTasksOnAnyLocationChange', () => {
     expect(store.get(currentPageLayoutIdState.atom)).toBe(PAGE_LAYOUT_ID);
     expect(
       store.get(
-        isDashboardInEditModeComponentState.atomFamily({
-          instanceId: PAGE_LAYOUT_ID,
-        }),
+        isDashboardInEditModeFamilySelector.selectorFamily(PAGE_LAYOUT_ID),
       ),
     ).toBe(true);
   });

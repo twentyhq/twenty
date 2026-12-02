@@ -5,12 +5,14 @@ import { isDefined } from 'twenty-shared/utils';
 
 type PageLayoutSidePanelTargetProviderProps = {
   pageLayoutId: string;
+  tabListInstanceId?: string;
   targetRecordIdentifier: TargetRecordIdentifier | undefined;
   children: ReactNode;
 };
 
 export const PageLayoutSidePanelTargetProvider = ({
   pageLayoutId,
+  tabListInstanceId,
   targetRecordIdentifier,
   children,
 }: PageLayoutSidePanelTargetProviderProps) => {
@@ -23,13 +25,14 @@ export const PageLayoutSidePanelTargetProvider = ({
       isDefined(targetRecordId) && isDefined(targetObjectNameSingular)
         ? {
             pageLayoutId,
+            tabListInstanceId,
             targetRecordIdentifier: {
               id: targetRecordId,
               targetObjectNameSingular,
             },
           }
         : null,
-    [pageLayoutId, targetRecordId, targetObjectNameSingular],
+    [pageLayoutId, tabListInstanceId, targetRecordId, targetObjectNameSingular],
   );
 
   return (

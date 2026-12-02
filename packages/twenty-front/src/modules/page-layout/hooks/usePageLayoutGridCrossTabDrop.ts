@@ -1,3 +1,4 @@
+import { usePageLayoutSurfaceInstanceId } from '@/page-layout/hooks/usePageLayoutSurfaceInstanceId';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
@@ -15,15 +16,24 @@ import { moveWidgetToGridTabInDraft } from '@/page-layout/utils/moveWidgetToGrid
 import { useAvailableComponentInstanceIdOrThrow } from '@/ui/utilities/state/component-state/hooks/useAvailableComponentInstanceIdOrThrow';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 
-const findTabDropTargetIdAtPoint = (
-  clientX: number,
-  clientY: number,
-): string | null => {
+const findTabDropTargetIdAtPoint = ({
+  clientX,
+  clientY,
+  surfaceInstanceId,
+}: {
+  clientX: number;
+  clientY: number;
+  surfaceInstanceId: string | undefined;
+}): string | null => {
   const dropTargetElements = document.querySelectorAll<HTMLElement>(
     `[${PAGE_LAYOUT_TAB_DROP_TARGET_DATA_ATTRIBUTE}]`,
   );
 
   for (const dropTargetElement of dropTargetElements) {
+    if (dropTargetElement.dataset.pageLayoutSurfaceId !== surfaceInstanceId) {
+      continue;
+    }
+
     const rect = dropTargetElement.getBoundingClientRect();
 
     if (
@@ -43,6 +53,7 @@ const findTabDropTargetIdAtPoint = (
 
 // Grid drags never enter dnd-kit, so tab hover and drop are resolved by pointer hit-testing.
 export const usePageLayoutGridCrossTabDrop = ({ tabId }: { tabId: string }) => {
+  const surfaceInstanceId = usePageLayoutSurfaceInstanceId();
   const pageLayoutId = useAvailableComponentInstanceIdOrThrow(
     PageLayoutComponentInstanceContext,
   );
@@ -61,18 +72,22 @@ export const usePageLayoutGridCrossTabDrop = ({ tabId }: { tabId: string }) => {
 
   const gridDragHoveredTabIdState = useAtomComponentStateCallbackState(
     pageLayoutGridDragHoveredTabIdComponentState,
-    pageLayoutId,
+    surfaceInstanceId,
   );
 
   const shouldIgnoreNextGridLayoutChangeState =
     useAtomComponentStateCallbackState(
       pageLayoutShouldIgnoreNextGridLayoutChangeComponentState,
-      pageLayoutId,
+      surfaceInstanceId,
     );
 
   const findGridDropDestinationTabId = useCallback(
     (clientX: number, clientY: number): string | null => {
-      const hoveredTabId = findTabDropTargetIdAtPoint(clientX, clientY);
+      const hoveredTabId = findTabDropTargetIdAtPoint({
+        clientX,
+        clientY,
+        surfaceInstanceId,
+      });
 
       if (!isDefined(hoveredTabId) || hoveredTabId === tabId) {
         return null;
@@ -90,7 +105,7 @@ export const usePageLayoutGridCrossTabDrop = ({ tabId }: { tabId: string }) => {
 
       return hoveredTabId;
     },
-    [store, pageLayoutDraftState, tabId],
+    [store, pageLayoutDraftState, tabId, surfaceInstanceId],
   );
 
   const handleGridDrag = useCallback(

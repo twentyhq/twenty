@@ -13,7 +13,7 @@ import { navigationMenuItemsDraftState } from '@/navigation-menu-item/common/sta
 import { navigationMenuItemsSelector } from '@/navigation-menu-item/common/states/navigationMenuItemsSelector';
 import { filterWorkspaceNavigationMenuItems } from '@/navigation-menu-item/common/utils/filterWorkspaceNavigationMenuItems';
 import { currentPageLayoutIdState } from '@/page-layout/states/currentPageLayoutIdState';
-import { isDashboardInEditModeComponentState } from '@/page-layout/states/isDashboardInEditModeComponentState';
+import { isDashboardInEditModeFamilySelector } from '@/page-layout/states/selectors/isDashboardInEditModeFamilySelector';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
 import { useNavigateSidePanel } from '@/side-panel/hooks/useNavigateSidePanel';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
@@ -47,9 +47,9 @@ export const useEnterLayoutCustomizationMode = () => {
 
     if (isDefined(dashboardPageLayoutIdInEditMode)) {
       const isDashboardInEditMode = store.get(
-        isDashboardInEditModeComponentState.atomFamily({
-          instanceId: dashboardPageLayoutIdInEditMode,
-        }),
+        isDashboardInEditModeFamilySelector.selectorFamily(
+          dashboardPageLayoutIdInEditMode,
+        ),
       );
 
       if (isDashboardInEditMode) {

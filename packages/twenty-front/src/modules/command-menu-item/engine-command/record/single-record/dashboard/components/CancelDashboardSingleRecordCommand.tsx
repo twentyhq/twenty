@@ -2,31 +2,32 @@ import { HeadlessEngineCommandWrapperEffect } from '@/command-menu-item/engine-c
 import { useHeadlessCommandContextApi } from '@/command-menu-item/engine-command/hooks/useHeadlessCommandContextApi';
 import { useResetDraftPageLayoutToPersistedPageLayout } from '@/page-layout/hooks/useResetDraftPageLayoutToPersistedPageLayout';
 import { useSetIsPageLayoutInEditMode } from '@/page-layout/hooks/useSetIsPageLayoutInEditMode';
-import { getTabListInstanceIdFromPageLayoutAndRecord } from '@/page-layout/utils/getTabListInstanceIdFromPageLayoutAndRecord';
+import { getTabListInstanceIdFromPageLayoutId } from '@/page-layout/utils/getTabListInstanceIdFromPageLayoutId';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
-import { isDefined } from 'twenty-shared/utils';
+import { isNonEmptyString } from '@sniptt/guards';
+import { type DashboardRecord } from '@/dashboards/types/DashboardRecord';
 import { doNotTranslate } from 'twenty-shared/i18n';
-import { PageLayoutType } from '~/generated-metadata/graphql';
+import { CustomError } from 'twenty-shared/utils';
+import { getWorkspaceSurfaceScopedComponentInstanceId } from '@/ui/layout/utils/getWorkspaceSurfaceScopedComponentInstanceId';
 
 export const CancelDashboardSingleRecordCommand = () => {
-  const { selectedRecords } = useHeadlessCommandContextApi();
-  const selectedRecord = selectedRecords[0];
+  const { selectedRecords, contextStoreInstanceId } =
+    useHeadlessCommandContextApi();
+  const dashboard: DashboardRecord | undefined = selectedRecords[0];
+  const pageLayoutId = dashboard?.pageLayoutId;
 
-  if (!isDefined(selectedRecord)) {
-    throw new Error(
-      doNotTranslate('Selected record is required to cancel dashboard'),
+  if (!isNonEmptyString(pageLayoutId)) {
+    throw new CustomError(
+      doNotTranslate(
+        'A selected dashboard with a page layout is required to cancel editing.',
+      ),
+      'DASHBOARD_PAGE_LAYOUT_ID_REQUIRED',
     );
   }
 
-  const pageLayoutId = selectedRecord.pageLayoutId;
-
-  const tabListInstanceId = getTabListInstanceIdFromPageLayoutAndRecord({
-    pageLayoutId: pageLayoutId ?? '',
-    layoutType: PageLayoutType.DASHBOARD,
-    targetRecordIdentifier: {
-      id: selectedRecord.id,
-      targetObjectNameSingular: '',
-    },
+  const tabListInstanceId = getWorkspaceSurfaceScopedComponentInstanceId({
+    componentInstanceId: getTabListInstanceIdFromPageLayoutId(pageLayoutId),
+    surfaceInstanceId: contextStoreInstanceId,
   });
 
   const { closeSidePanelMenu } = useSidePanelMenu();

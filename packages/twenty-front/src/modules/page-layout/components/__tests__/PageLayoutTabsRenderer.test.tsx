@@ -1,4 +1,6 @@
 import { PageLayoutTabsRenderer } from '@/page-layout/components/PageLayoutTabsRenderer';
+import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
+import { TabListComponentInstanceContext } from '@/ui/layout/tab-list/states/contexts/TabListComponentInstanceContext';
 import { WorkspaceSurfaceContext } from '@/ui/layout/contexts/WorkspaceSurfaceContext';
 import { render, screen } from '@testing-library/react';
 import { type ReactNode } from 'react';
@@ -149,11 +151,17 @@ const TestWrapper = ({ children }: { children: ReactNode }) => (
     <WorkspaceSurfaceContext.Provider
       value={{
         type: mockIsInSidePanel ? 'side-panel' : 'main',
-        instanceId: mockIsInSidePanel ? 'side-panel' : 'main',
+        instanceId: mockIsInSidePanel
+          ? 'side-panel'
+          : MAIN_CONTEXT_STORE_INSTANCE_ID,
         ownsRouteLocation: !mockIsInSidePanel,
       }}
     >
-      {children}
+      <TabListComponentInstanceContext.Provider
+        value={{ instanceId: 'calendar-tabs' }}
+      >
+        {children}
+      </TabListComponentInstanceContext.Provider>
     </WorkspaceSurfaceContext.Provider>
   </MemoryRouter>
 );
