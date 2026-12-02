@@ -1171,7 +1171,7 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
       writableInputs.map(mapById),
     );
 
-    if (writtenRecordsValidator?.shouldReadRecordsBeforeWrite) {
+    if (this.shouldLockRecordsBeforeWrite(writtenRecordsValidator)) {
       recordsBeforeQueryBuilder.forUpdate().orderBy('id', 'ASC');
     }
 
@@ -1651,10 +1651,58 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
     );
   }
 
-  private getQueryTimeComputedColumnNames(columnNames: string[]): string[] {
-    return (this.options.tableShape.computedColumnShapes ?? [])
+  // The row-level re-check skips formulas their pass left unchanged, which holds only if no write slips in after the before-image
+  private shouldLockRecordsBeforeWrite(
+    writtenRecordsValidator?: WrittenRecordsValidator,
+  ): boolean {
+    return (
+      writtenRecordsValidator?.shouldReadRecordsBeforeWrite === true ||
+      (!this.options.shouldBypassPermissionChecks &&
+        this.getWriteTimeComputedColumnNames().length > 0)
+    );
+  }
+
+  // RETURNING does not mask a field hidden on some records, so such a formula computed on write is read back too
+  private async getComputedColumnNamesToReadBack(
+    columnNames: string[],
+  ): Promise<string[]> {
+    const queryTimeColumnNames = (
+      this.options.tableShape.computedColumnShapes ?? []
+    )
       .map(({ columnName }) => columnName)
       .filter((columnName) => columnNames.includes(columnName));
+    const writeTimeColumnNames = this.getWriteTimeComputedColumnNames().filter(
+      (columnName) => columnNames.includes(columnName),
+    );
+
+    if (
+      this.options.shouldBypassPermissionChecks ||
+      writeTimeColumnNames.length === 0
+    ) {
+      return queryTimeColumnNames;
+    }
+
+    const hiddenFieldMetadataIds = new Set(
+      (
+        await this.options.internalContext.recordFieldPermissions.buildUnreadableFieldsSQLConditions(
+          {
+            principals: this.resolvePermissionsPrincipalsOrThrow(),
+            objectMetadataId: this.options.flatObjectMetadata.id,
+            tableAlias: this.options.tableShape.nameSingular,
+          },
+        )
+      ).flatMap(({ fieldMetadataIds }) => fieldMetadataIds),
+    );
+
+    return [
+      ...queryTimeColumnNames,
+      ...writeTimeColumnNames.filter((columnName) =>
+        hiddenFieldMetadataIds.has(
+          this.options.tableShape.columnShapeByColumnName[columnName]
+            ?.fieldMetadataId,
+        ),
+      ),
+    ];
   }
 
   // RETURNING ran before the formulas were computed; a record their passes left out kept the value it read
@@ -1857,7 +1905,7 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
     columnNames: string[];
   }): Promise<ObjectRecord[]> {
     const computedColumnNames =
-      this.getQueryTimeComputedColumnNames(columnNames);
+      await this.getComputedColumnNamesToReadBack(columnNames);
 
     if (computedColumnNames.length === 0 || records.length === 0) {
       return records;
@@ -2017,7 +2065,7 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
     const eventSelectQueryBuilder =
       this.buildEventSnapshotQueryBuilder(selectQueryBuilder);
 
-    if (writtenRecordsValidator?.shouldReadRecordsBeforeWrite) {
+    if (this.shouldLockRecordsBeforeWrite(writtenRecordsValidator)) {
       eventSelectQueryBuilder.forUpdate();
     }
 
