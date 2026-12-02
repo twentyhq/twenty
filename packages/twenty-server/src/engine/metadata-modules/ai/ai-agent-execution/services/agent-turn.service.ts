@@ -33,8 +33,8 @@ import {
   getCallLevelProviderOptions,
   injectCacheBreakpoint,
 } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/provider-options.util';
-import { AGENT_CONFIG } from 'src/engine/metadata-modules/ai/ai-agent/constants/agent-config.const';
-import { repairToolCall } from 'src/engine/metadata-modules/ai/ai-agent/utils/repair-tool-call.util';
+import { AGENT_CONFIG } from 'src/engine/metadata-modules/ai/ai-agent-execution/constants/agent-config.const';
+import { repairToolCall } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/repair-tool-call.util';
 import {
   AiBillingService,
   type WebSearchOperationType,

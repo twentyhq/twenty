@@ -1,6 +1,6 @@
 import { isDefined } from 'twenty-shared/utils';
 
-import { isWorkflowRelatedObject } from 'src/engine/metadata-modules/ai/ai-agent/utils/is-workflow-related-object.util';
+import { isWorkflowRelatedObject } from 'src/engine/core-modules/tool-provider/utils/is-workflow-related-object.util';
 import {
   type OverridableFlatEntity,
   resolveEffectiveFlatEntityProperty,
