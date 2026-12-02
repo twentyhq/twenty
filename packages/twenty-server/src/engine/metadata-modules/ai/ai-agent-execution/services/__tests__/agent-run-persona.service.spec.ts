@@ -73,7 +73,6 @@ describe('AgentRunPersonaService.resolveRunAuthContext', () => {
         persona: {
           agentId: 'agent-id',
           permissions: {
-            agentRoleId: 'agent-role-id',
             scope: null,
             explicitObjectGrants: { objectPermissions: [] },
           },
@@ -90,7 +89,6 @@ describe('AgentRunPersonaService.resolveRunAuthContext', () => {
         persona: {
           agentId: null,
           permissions: {
-            agentRoleId: null,
             scope: null,
             explicitObjectGrants: null,
           },
