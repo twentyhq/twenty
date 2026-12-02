@@ -4086,11 +4086,6 @@ msgstr "Παρουσιάστηκε σφάλμα."
 msgid "An event emitted by this agent's app"
 msgstr "Ένα συμβάν που εκπέμπεται από την εφαρμογή αυτού του πράκτορα"
 
-#. js-lingui-id: CKXJCD
-#: src/modules/object-record/record-index/export/utils/getRecordExportFields.ts
-msgid "An export field is no longer available."
-msgstr "Ένα πεδίο εξαγωγής δεν είναι πλέον διαθέσιμο."
-
 #. js-lingui-id: RGEGJZ
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/utils/getWrongExportedFunctionMarkers.ts
 msgid "An exported \"main\" arrow function is required."
@@ -13502,21 +13497,6 @@ msgstr "Εξηγήστε τι κάνει αυτή η ροή εργασίας, β
 #: src/pages/settings/developers/tabs/SettingsDevelopersCliTab.tsx
 msgid "Explore your data"
 msgstr "Εξερευνήστε τα δεδομένα σας"
-
-#. js-lingui-id: GS+Mus
-#: src/modules/object-record/record-index/export/hooks/useRecordIndexExportRecords.ts
-msgid "Export"
-msgstr "Εξαγωγή"
-
-#. js-lingui-id: Whzf47
-#: src/modules/object-record/record-index/export/hooks/useRecordIndexExportRecords.ts
-msgid "Export ({exportedCount})"
-msgstr "Εξαγωγή ({exportedCount})"
-
-#. js-lingui-id: 85QrFr
-#: src/modules/object-record/record-index/export/hooks/useRecordIndexExportRecords.ts
-msgid "Export ({percentageValue}%)"
-msgstr "Εξαγωγή ({percentageValue}%)"
 
 #. js-lingui-id: 2KAI4N
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts

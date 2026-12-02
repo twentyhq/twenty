@@ -4086,11 +4086,6 @@ msgstr "Wystąpił błąd."
 msgid "An event emitted by this agent's app"
 msgstr "Zdarzenie emitowane przez aplikację tego agenta"
 
-#. js-lingui-id: CKXJCD
-#: src/modules/object-record/record-index/export/utils/getRecordExportFields.ts
-msgid "An export field is no longer available."
-msgstr "Pole eksportu nie jest już dostępne."
-
 #. js-lingui-id: RGEGJZ
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/utils/getWrongExportedFunctionMarkers.ts
 msgid "An exported \"main\" arrow function is required."
@@ -13502,21 +13497,6 @@ msgstr "Wyjaśnij krok po kroku, co robi ten przepływ pracy."
 #: src/pages/settings/developers/tabs/SettingsDevelopersCliTab.tsx
 msgid "Explore your data"
 msgstr "Przeglądaj swoje dane"
-
-#. js-lingui-id: GS+Mus
-#: src/modules/object-record/record-index/export/hooks/useRecordIndexExportRecords.ts
-msgid "Export"
-msgstr "Wyeksportuj"
-
-#. js-lingui-id: Whzf47
-#: src/modules/object-record/record-index/export/hooks/useRecordIndexExportRecords.ts
-msgid "Export ({exportedCount})"
-msgstr "Eksportuj ({exportedCount})"
-
-#. js-lingui-id: 85QrFr
-#: src/modules/object-record/record-index/export/hooks/useRecordIndexExportRecords.ts
-msgid "Export ({percentageValue}%)"
-msgstr "Eksportuj ({percentageValue}%)"
 
 #. js-lingui-id: 2KAI4N
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts

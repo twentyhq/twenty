@@ -116,8 +116,8 @@ msgid "{hostnameCount} hostnames found for domain \"{domainName}\". Expect 1"
 msgstr "S-au găsit {hostnameCount} nume de gazdă pentru domeniul \"{domainName}\". Se așteaptă 1."
 
 #. js-lingui-id: GLGs1+
-#: src/modules/dashboard/chart-data/utils/__tests__/get-aggregate-value-label.util.spec.ts
-#: src/modules/dashboard/chart-data/utils/get-aggregate-value-label.util.ts
+#: src/engine/utils/__tests__/get-aggregate-value-label.util.spec.ts
+#: src/engine/utils/get-aggregate-value-label.util.ts
 msgid "{operationLabel} of {aggregateFieldLabel}"
 msgstr "{operationLabel} din {aggregateFieldLabel}"
 
@@ -2169,7 +2169,7 @@ msgid "Avatar URL"
 msgstr "URL avatar"
 
 #. js-lingui-id: 3uQmjD
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Average"
 msgstr "Medie"
 
@@ -4015,37 +4015,37 @@ msgid "Could not resolve the existing object to reconcile its record-page label 
 msgstr "Nu s-a putut rezolva obiectul existent pentru a reconcilia câmpul identificatorului etichetei din vizualizarea paginii de înregistrare"
 
 #. js-lingui-id: wBMjJ2
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count"
 msgstr "Număr"
 
 #. js-lingui-id: EkZfen
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count all"
 msgstr "Numără tot"
 
 #. js-lingui-id: vQJINq
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count empty"
 msgstr "Numără golurile"
 
 #. js-lingui-id: sLDQbp
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count false"
 msgstr "Numără fals"
 
 #. js-lingui-id: DzRsDJ
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count not empty"
 msgstr "Numără non-golurile"
 
 #. js-lingui-id: ft6dHY
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count true"
 msgstr "Numără adevărat"
 
 #. js-lingui-id: 9FZBbf
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count unique values"
 msgstr "Numără valorile unice"
 
@@ -8978,7 +8978,7 @@ msgid "Marketing sending is on hold until the unsubscribe domain is verified."
 msgstr "Trimiterea de emailuri de marketing este pusă în așteptare până când domeniul de dezabonare este verificat."
 
 #. js-lingui-id: CK1KXz
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Max"
 msgstr "Maxim"
 
@@ -9618,7 +9618,7 @@ msgid "Migration execution failed."
 msgstr "Execuția migrării a eșuat."
 
 #. js-lingui-id: eTUF28
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Min"
 msgstr "Minim"
 
@@ -11266,12 +11266,12 @@ msgid "Per-step observability payload (token usage, tool calls, log entries)"
 msgstr "Date de observabilitate la nivel de pas (utilizarea tokenurilor, apeluri către instrumente, intrări în jurnal)"
 
 #. js-lingui-id: yIK1GU
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Percent empty"
 msgstr "Procent gol"
 
 #. js-lingui-id: PWLd4c
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Percent not empty"
 msgstr "Procent ne-gol"
 
@@ -14048,7 +14048,7 @@ msgid "Subscription phase not found."
 msgstr "Faza abonamentului nu a fost găsită."
 
 #. js-lingui-id: AxQiPW
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Sum"
 msgstr "Sumă"
 
@@ -14735,7 +14735,7 @@ msgid "The export failed. Please try again or export fewer records."
 msgstr "Exportul a eșuat. Vă rugăm să încercați din nou sau să exportați mai puține înregistrări."
 
 #. js-lingui-id: 6jK2nv
-#: src/engine/core-modules/record-export/jobs/generate-record-export.job.ts
+#: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
 msgid "The export file is too large. Please export fewer records."
 msgstr "Fișierul de export este prea mare. Vă rugăm să exportați mai puține înregistrări."
 
@@ -14743,6 +14743,26 @@ msgstr "Fișierul de export este prea mare. Vă rugăm să exportați mai puțin
 #: src/engine/core-modules/workspace-data-export/workspace-data-export.exception.ts
 msgid "The export is missing data and could not be completed."
 msgstr "Exportarea nu conține toate datele și nu a putut fi finalizată."
+
+#. js-lingui-id: clF7Au
+#: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
+msgid "The export query cannot use fragments or directives."
+msgstr ""
+
+#. js-lingui-id: /7mI9/
+#: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
+msgid "The export query must be a single findMany query, such as { companies { edges { node { name } } } }."
+msgstr ""
+
+#. js-lingui-id: iyjId3
+#: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
+msgid "The export query needs a value for {missingVariableName}."
+msgstr ""
+
+#. js-lingui-id: KMJqy5
+#: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
+msgid "The export query uses {undeclaredVariableName} without declaring it."
+msgstr ""
 
 #. js-lingui-id: RKP94c
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
