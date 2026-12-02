@@ -78,7 +78,6 @@ export class ViewFilterService {
       throw new ViewFilterException(
         generateViewFilterExceptionMessage(
           ViewFilterExceptionMessageKey.VIEW_NOT_FOUND,
-          createViewFilterInput.viewId,
         ),
         ViewFilterExceptionCode.VIEW_NOT_FOUND,
       );

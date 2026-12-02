@@ -70,7 +70,6 @@ export class ViewSortService {
       throw new ViewSortException(
         generateViewSortExceptionMessage(
           ViewSortExceptionMessageKey.VIEW_NOT_FOUND,
-          createViewSortInput.viewId,
         ),
         ViewSortExceptionCode.VIEW_NOT_FOUND,
       );

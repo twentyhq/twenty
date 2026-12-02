@@ -74,7 +74,6 @@ export class ViewFilterGroupService {
       throw new ViewFilterGroupException(
         generateViewFilterGroupExceptionMessage(
           ViewFilterGroupExceptionMessageKey.VIEW_NOT_FOUND,
-          createViewFilterGroupInput.viewId,
         ),
         ViewFilterGroupExceptionCode.VIEW_NOT_FOUND,
       );

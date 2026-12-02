@@ -47,6 +47,7 @@ export class ViewSortRestApiExceptionFilter implements ExceptionFilter {
 
     if (exception instanceof ViewSortException) {
       switch (exception.code) {
+        case ViewSortExceptionCode.VIEW_NOT_FOUND:
         case ViewSortExceptionCode.VIEW_SORT_NOT_FOUND:
           return this.httpExceptionHandlerService.handleError(
             exception as CustomException,
