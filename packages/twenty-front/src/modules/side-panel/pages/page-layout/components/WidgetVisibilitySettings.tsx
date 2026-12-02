@@ -7,6 +7,7 @@ import { createEmptyConditionalAvailabilityFilter } from '@/conditional-availabi
 import { useUpdatePageLayoutTab } from '@/page-layout/hooks/useUpdatePageLayoutTab';
 import { useUpdatePageLayoutWidget } from '@/page-layout/hooks/useUpdatePageLayoutWidget';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
+import { type PageLayoutTab } from '@/page-layout/types/PageLayoutTab';
 import { type PageLayoutWidget } from '@/page-layout/types/PageLayoutWidget';
 import { getWidgetConditionalAvailabilityUpdate } from '@/side-panel/pages/page-layout/utils/getWidgetConditionalAvailabilityUpdate';
 import { Select } from '@/ui/input/components/Select';
@@ -37,7 +38,9 @@ const StyledText = styled.div`
 
 type WidgetVisibilitySettingsProps = {
   pageLayoutId: string;
-  target: Pick<PageLayoutWidget, 'id' | 'conditionalAvailability'>;
+  target:
+    | Pick<PageLayoutTab, 'id' | 'conditionalAvailability'>
+    | Pick<PageLayoutWidget, 'id' | 'conditionalAvailability'>;
   metadataName: ConditionalEvaluationMetadataName;
 };
 

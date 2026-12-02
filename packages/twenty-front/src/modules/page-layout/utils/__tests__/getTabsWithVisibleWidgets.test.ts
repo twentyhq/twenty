@@ -540,7 +540,7 @@ describe('getTabsWithVisibleWidgets', () => {
       expect(result.map((tab) => tab.id)).toEqual(['mobile-only', 'always']);
     });
 
-    it('should keep a tab hidden by its rule in edit mode', () => {
+    it('should show a tab hidden by its rule in edit mode', () => {
       const result = getTabsWithVisibleWidgets({
         tabs,
         isEditMode: true,
