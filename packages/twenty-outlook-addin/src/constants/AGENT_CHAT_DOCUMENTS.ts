@@ -43,3 +43,7 @@ export const CURRENT_WORKSPACE_MEMBER_QUERY = doNotTranslate(
 export const UPDATE_INBOX_THREAD_STATE_MUTATION = doNotTranslate(
   'mutation OutlookAddinUpdateInboxThreadState($threadIds: [UUID!]!, $action: AgentChatInboxAction!, $snoozedUntil: DateTime) { updateAgentChatThreadInboxState(threadIds: $threadIds, action: $action, snoozedUntil: $snoozedUntil) { id } }',
 );
+
+export const INBOX_UNREAD_COUNT_QUERY = doNotTranslate(
+  'query OutlookAddinInboxUnreadCount { agentChatOpenThreadsSummary { unreadOpenThreadCount } }',
+);

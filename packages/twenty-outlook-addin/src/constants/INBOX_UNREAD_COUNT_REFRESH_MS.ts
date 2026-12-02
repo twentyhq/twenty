@@ -1,0 +1,1 @@
+export const INBOX_UNREAD_COUNT_REFRESH_MS = 60_000;

@@ -30,7 +30,7 @@ export const AssistantIntro = ({
           icon={<IconInbox />}
           title={inboxContext.title ?? i18n._('Untitled chat')}
           description={i18n._(
-            'Ask your Twenty agent about this Inbox conversation. The open email is left out.',
+            'Your agent has this Inbox item in mind, not the email open in Outlook.',
           )}
         />
       ) : (

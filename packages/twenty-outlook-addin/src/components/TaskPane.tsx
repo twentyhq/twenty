@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { IconInbox, IconSearch, IconSparkles, IconUser } from 'twenty-ui/icon';
+import { Badge } from 'twenty-ui/primitives/data-display';
 import { Tabs } from 'twenty-ui/primitives/navigation';
 
 import { useAgentChat } from '../hooks/useAgentChat';
+import { useInboxUnreadCount } from '../hooks/useInboxUnreadCount';
 import { i18n } from '../shared/i18n';
 import { type CurrentWorkspace } from '../types/CurrentWorkspace';
 import { type InboxThread } from '../types/InboxThread';
@@ -23,12 +25,23 @@ export const TaskPane = ({ workspace, onSignOut }: TaskPaneProps) => {
   // Lives here because other tabs hand work to the Assistant and must close the history
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const chat = useAgentChat();
+  const { unreadCount, refreshUnreadCount } = useInboxUnreadCount();
+  // Inside the Inbox the rows already show what is unread, as in Twenty
+  const isInboxUnread = unreadCount > 0 && tab !== 'inbox';
+
+  const changeTab = (nextTab: TaskPaneTab) => {
+    if (tab === 'inbox') {
+      refreshUnreadCount();
+    }
+
+    setTab(nextTab);
+  };
 
   const openInboxThread = ({
     id,
     title,
   }: Pick<InboxThread, 'id' | 'title'>) => {
-    setTab('assistant');
+    changeTab('assistant');
     setIsHistoryOpen(false);
     void chat.startInboxConversation({
       threadId: id,
@@ -38,7 +51,7 @@ export const TaskPane = ({ workspace, onSignOut }: TaskPaneProps) => {
   };
 
   const askAssistant = (prompt: string) => {
-    setTab('assistant');
+    changeTab('assistant');
     setIsHistoryOpen(false);
     void chat.sendMessage({ text: prompt });
   };
@@ -48,7 +61,7 @@ export const TaskPane = ({ workspace, onSignOut }: TaskPaneProps) => {
       <TaskPaneHeader workspace={workspace} onSignOut={onSignOut} />
       <Tabs.Root
         value={tab}
-        onValueChange={(value: TaskPaneTab) => setTab(value)}
+        onValueChange={changeTab}
         className="task-pane-tabs"
       >
         <Tabs.List aria-label={i18n._('Twenty views')}>
@@ -58,7 +71,22 @@ export const TaskPane = ({ workspace, onSignOut }: TaskPaneProps) => {
           <Tabs.Tab value="contact" startIcon={<IconUser />}>
             {i18n._('Contact')}
           </Tabs.Tab>
-          <Tabs.Tab value="inbox" startIcon={<IconInbox />}>
+          <Tabs.Tab
+            value="inbox"
+            startIcon={<IconInbox />}
+            aria-label={
+              isInboxUnread
+                ? i18n._('Inbox, {count} unread', { count: unreadCount })
+                : undefined
+            }
+            badge={
+              isInboxUnread && (
+                <Badge size="xs" color="red" aria-hidden="true">
+                  {unreadCount}
+                </Badge>
+              )
+            }
+          >
             {i18n._('Inbox')}
           </Tabs.Tab>
           <Tabs.Tab value="search" startIcon={<IconSearch />}>
