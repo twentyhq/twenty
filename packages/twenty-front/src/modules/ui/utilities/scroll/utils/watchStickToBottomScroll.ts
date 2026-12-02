@@ -1,3 +1,5 @@
+import { isDefined } from 'twenty-shared/utils';
+
 import { getScrollBottomInPx } from '@/ui/utilities/scroll/utils/getScrollBottomInPx';
 
 const BOTTOM_THRESHOLD_IN_PX = 8;
@@ -49,9 +51,11 @@ export const watchStickToBottomScroll = ({
     ? new MutationObserver((mutations) => {
         for (const { target } of mutations) {
           const disclosure =
-            target instanceof Element && target.closest(manualResizeSelector);
+            target instanceof Element
+              ? target.closest(manualResizeSelector)
+              : null;
 
-          if (disclosure) {
+          if (isDefined(disclosure)) {
             manualResizeElement = disclosure;
             manualResizeInitialHeight =
               disclosure.getBoundingClientRect().height;
