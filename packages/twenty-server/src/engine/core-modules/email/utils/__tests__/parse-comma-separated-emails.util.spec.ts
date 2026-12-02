@@ -1,6 +1,6 @@
 import { parseCommaSeparatedEmails } from 'src/engine/core-modules/email/utils/parse-comma-separated-emails.util';
 
-describe('SendEmailTool - parseCommaSeparatedEmails', () => {
+describe('parseCommaSeparatedEmails', () => {
   it('should parse comma-separated emails into array', () => {
     expect(
       parseCommaSeparatedEmails('a@test.com, b@test.com, c@test.com'),
