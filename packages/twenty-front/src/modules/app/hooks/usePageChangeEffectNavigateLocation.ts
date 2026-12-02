@@ -1,4 +1,4 @@
-import { matchRecordPages } from '@/object-record/utils/matchRecordPages';
+import { matchSplitViewPagesFromWorkspacePathname } from '@/object-record/record-split-view/utils/matchSplitViewPagesFromWorkspacePathname';
 import { verifyEmailRedirectPathState } from '@/auth/states/verifyEmailRedirectPathState';
 import { ONBOARDING_PATHS } from '@/auth/constants/OnboardingPaths';
 import { ONGOING_USER_CREATION_PATHS } from '@/auth/constants/OngoingUserCreationPaths';
@@ -61,7 +61,8 @@ export const usePageChangeEffectNavigateLocation = () => {
 
   const objectNamePlural = useMatches().at(-1)?.params.objectNamePlural ?? '';
   const isOnRecordIndexPage =
-    matchRecordPages(location.pathname)?.first.type === 'list';
+    matchSplitViewPagesFromWorkspacePathname(location.pathname)?.first.type ===
+    'list';
   const objectMetadataItems = useAtomStateValue(objectMetadataItemsSelector);
   const objectMetadataItem = objectMetadataItems?.find(
     (objectMetadataItem) => objectMetadataItem.namePlural === objectNamePlural,

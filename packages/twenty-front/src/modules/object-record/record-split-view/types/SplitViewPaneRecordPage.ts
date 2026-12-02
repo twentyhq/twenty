@@ -1,4 +1,4 @@
-export type RecordPage = { pathname: string } & (
+export type SplitViewPaneRecordPage = { pathname: string } & (
   | { type: 'list'; objectNamePlural: string }
   | { type: 'record'; objectNameSingular: string; objectRecordId: string }
 );
