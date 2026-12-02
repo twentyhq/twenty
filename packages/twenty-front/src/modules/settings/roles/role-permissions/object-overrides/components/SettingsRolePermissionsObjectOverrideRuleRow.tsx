@@ -10,6 +10,7 @@ import { useRowLevelPermissionRulesInDraftRole } from '@/settings/roles/role-per
 import { getRecordsGrantOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getRecordsGrantOperations';
 import { TableCell } from '@/ui/layout/table/components/TableCell';
 import { TableRow } from '@/ui/layout/table/components/TableRow';
+import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { IconChevronRight } from 'twenty-ui/icon';
@@ -19,6 +20,19 @@ import {
   type RowLevelPermissionPredicate,
   type RowLevelPermissionRule,
 } from '~/generated-metadata/graphql';
+
+const StyledRuleLabelButton = styled.button`
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  min-width: 0;
+  padding: 0;
+  text-align: left;
+  width: 100%;
+`;
 
 type SettingsRolePermissionsObjectOverrideRuleRowProps = {
   roleId: string;
@@ -49,27 +63,14 @@ export const SettingsRolePermissionsObjectOverrideRuleRow = ({
   const ruleLabel = getRuleLabel(predicates);
   const hasRuleLabel = isNonEmptyString(ruleLabel);
 
+  const ruleLabelText = hasRuleLabel ? ruleLabel : t`No condition`;
+
   const handleOpenRule = () => openRowLevelPermissionRulePage(rule.id);
 
   return (
     <TableRow
       gridTemplateColumns={OBJECT_OVERRIDE_PANEL_GRID_TEMPLATE_COLUMNS}
       onClick={isEditable ? handleOpenRule : undefined}
-      role={isEditable ? 'button' : undefined}
-      tabIndex={isEditable ? 0 : undefined}
-      onKeyDown={
-        isEditable
-          ? (event) => {
-              if (
-                event.target === event.currentTarget &&
-                (event.key === 'Enter' || event.key === ' ')
-              ) {
-                event.preventDefault();
-                handleOpenRule();
-              }
-            }
-          : undefined
-      }
     >
       <TableCell
         color={
@@ -79,9 +80,19 @@ export const SettingsRolePermissionsObjectOverrideRuleRow = ({
         }
         overflow="hidden"
       >
-        <OverflowingTextWithTooltip
-          text={hasRuleLabel ? ruleLabel : t`No condition`}
-        />
+        {isEditable ? (
+          <StyledRuleLabelButton
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation();
+              handleOpenRule();
+            }}
+          >
+            <OverflowingTextWithTooltip text={ruleLabelText} />
+          </StyledRuleLabelButton>
+        ) : (
+          <OverflowingTextWithTooltip text={ruleLabelText} />
+        )}
       </TableCell>
       <TableCell
         padding={`0 0 0 ${themeCssVariables.spacing[2]}`}
