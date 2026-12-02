@@ -4060,8 +4060,8 @@ msgid "Count unique values"
 msgstr "Contar valores únicos"
 
 #. js-lingui-id: hYgDIe
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Create"
 msgstr "Crear"
 
@@ -4755,8 +4755,8 @@ msgid "Default Workspace Member Layout"
 msgstr "Diseño predeterminado de miembro del espacio de trabajo"
 
 #. js-lingui-id: cnGeoo
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Delete"
 msgstr "Eliminar"
 
@@ -6401,7 +6401,7 @@ msgid "Filtering or ordering through this relation is not supported."
 msgstr "Filtrar u ordenar a través de esta relación no es compatible."
 
 #. js-lingui-id: KujtjC
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Find"
 msgstr "Buscar"
 
@@ -6853,7 +6853,7 @@ msgid "Google API authentication is disabled."
 msgstr "La autenticación de la API de Google está deshabilitada."
 
 #. js-lingui-id: L8fEEm
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Group"
 msgstr "Grupo"
 
@@ -9129,7 +9129,7 @@ msgid "Mentions up to this time are resolved for the member"
 msgstr "Las menciones hasta este momento están resueltas para el miembro"
 
 #. js-lingui-id: UODtG8
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Merge"
 msgstr "Fusionar"
 
@@ -13045,7 +13045,7 @@ msgid "SDK client archive not found. The SDK client may not have been generated 
 msgstr "No se encontró el archivo comprimido del cliente del SDK. Es posible que el cliente del SDK no se haya generado para esta aplicación."
 
 #. js-lingui-id: A1taO8
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Search"
 msgstr "Buscar"
 
@@ -15931,11 +15931,6 @@ msgstr "Este filtro de registros no es válido."
 msgid "This log table is not valid."
 msgstr "Esta tabla de registros no es válida."
 
-#. js-lingui-id: TgO+QD
-#: src/engine/api/mcp/exceptions/mcp.exception.ts
-msgid "This MCP method is not supported."
-msgstr "Este método MCP no es compatible."
-
 #. js-lingui-id: KiQGlB
 #: src/modules/workflow/workflow-executor/workflow-actions/mcp-tool/services/mcp-tool-step-test.service.ts
 msgid "This MCP server belongs to another application, so this workflow cannot use it."
@@ -17172,8 +17167,8 @@ msgid "Untitled Rich Text"
 msgstr "Texto enriquecido sin título"
 
 #. js-lingui-id: EkH9pt
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Update"
 msgstr "Actualizar"
 
@@ -17292,7 +17287,7 @@ msgid "Updated field name is not synced with label"
 msgstr "El nombre del campo actualizado no está sincronizado con la etiqueta"
 
 #. js-lingui-id: waPPpZ
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Upsert"
 msgstr "Upsert"
 

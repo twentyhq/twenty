@@ -168,7 +168,6 @@ export class AgentToolsetService {
       case 'assistant': {
         const toolCatalog = await this.toolRegistry.getCatalog(toolContext);
         const chatOutputOptions = {
-          shouldAddChatReferences: true,
           compactOutput: true,
           spillLargeOutput: true,
         };
@@ -192,7 +191,6 @@ export class AgentToolsetService {
             )),
           },
           replacedRecordToolNames: replacedToolNames,
-          shouldAddChatReferences: true,
           extraMetaTools: {
             [LOAD_SKILL_TOOL_NAME]: createLoadSkillTool(
               (skillNames) =>
@@ -220,7 +218,6 @@ export class AgentToolsetService {
           toolContext,
           toolCatalog,
           isToolAllowed: (toolName) => catalogToolNames.has(toolName),
-          shouldAddChatReferences: false,
         });
       }
       case 'granted': {
@@ -259,7 +256,6 @@ export class AgentToolsetService {
     isToolAllowed = () => true,
     directTools = {},
     replacedRecordToolNames = NO_TOOL_NAMES,
-    shouldAddChatReferences,
     extraMetaTools = {},
   }: {
     toolContext: ToolContext;
@@ -268,7 +264,6 @@ export class AgentToolsetService {
     isToolAllowed?: (toolName: string) => boolean;
     directTools?: ToolSet;
     replacedRecordToolNames?: ReadonlySet<string>;
-    shouldAddChatReferences: boolean;
     extraMetaTools?: ToolSet;
   }): RegistryToolset {
     const isLearnableToolAllowed = (toolName: string) =>
@@ -287,7 +282,6 @@ export class AgentToolsetService {
           toolContext,
           {
             isToolAllowed: isLearnableToolAllowed,
-            shouldAddChatReferences,
             compactOutput: true,
             spillLargeOutput: true,
           },

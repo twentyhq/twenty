@@ -69,7 +69,7 @@ import {
 import {
   createGetToolCatalogTool,
   GET_TOOL_CATALOG_TOOL_NAME,
-} from 'src/engine/core-modules/tool-provider/tools/get-tool-catalog.tool';
+} from 'src/engine/api/mcp/tools/get-tool-catalog.tool';
 import {
   createLoadSkillTool,
   LOAD_SKILL_TOOL_NAME,

@@ -4060,8 +4060,8 @@ msgid "Count unique values"
 msgstr "一意の値をカウント"
 
 #. js-lingui-id: hYgDIe
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Create"
 msgstr "作成"
 
@@ -4755,8 +4755,8 @@ msgid "Default Workspace Member Layout"
 msgstr "デフォルトのワークスペースメンバーレイアウト"
 
 #. js-lingui-id: cnGeoo
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Delete"
 msgstr "削除"
 
@@ -6401,7 +6401,7 @@ msgid "Filtering or ordering through this relation is not supported."
 msgstr "このリレーションを介したフィルタリングまたは並べ替えはサポートされていません。"
 
 #. js-lingui-id: KujtjC
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Find"
 msgstr "検索"
 
@@ -6853,7 +6853,7 @@ msgid "Google API authentication is disabled."
 msgstr "Google API認証が無効になっています。"
 
 #. js-lingui-id: L8fEEm
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Group"
 msgstr "グループ"
 
@@ -9129,7 +9129,7 @@ msgid "Mentions up to this time are resolved for the member"
 msgstr "この時刻までのメンションは、このメンバーについて解決済みです"
 
 #. js-lingui-id: UODtG8
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Merge"
 msgstr "マージ"
 
@@ -13045,7 +13045,7 @@ msgid "SDK client archive not found. The SDK client may not have been generated 
 msgstr "SDK クライアントのアーカイブが見つかりません。このアプリケーション用の SDK クライアントが生成されていない可能性があります。"
 
 #. js-lingui-id: A1taO8
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Search"
 msgstr "検索"
 
@@ -15931,11 +15931,6 @@ msgstr "このログフィルターは無効です。"
 msgid "This log table is not valid."
 msgstr "このログテーブルは無効です。"
 
-#. js-lingui-id: TgO+QD
-#: src/engine/api/mcp/exceptions/mcp.exception.ts
-msgid "This MCP method is not supported."
-msgstr "この MCP メソッドはサポートされていません。"
-
 #. js-lingui-id: KiQGlB
 #: src/modules/workflow/workflow-executor/workflow-actions/mcp-tool/services/mcp-tool-step-test.service.ts
 msgid "This MCP server belongs to another application, so this workflow cannot use it."
@@ -17172,8 +17167,8 @@ msgid "Untitled Rich Text"
 msgstr "無題のリッチテキスト"
 
 #. js-lingui-id: EkH9pt
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Update"
 msgstr "更新"
 
@@ -17292,7 +17287,7 @@ msgid "Updated field name is not synced with label"
 msgstr "更新されたフィールド名がラベルと同期していません"
 
 #. js-lingui-id: waPPpZ
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Upsert"
 msgstr "アップサート"
 

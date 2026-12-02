@@ -660,7 +660,7 @@ export class WorkspaceService {
             storedAiDataPolicy: workspace.aiDataPolicy,
           }),
         }),
-        ...(payload.customDomain === null
+        ...(payload.customDomain === null || customDomainRegistered
           ? { isCustomDomainEnabled: false }
           : {}),
         ...(payload.logo === null ? { logoFileId: null } : {}),
