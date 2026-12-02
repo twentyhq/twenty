@@ -1,4 +1,4 @@
-import { parseSplitViewListOrRecordPagesFromWorkspacePathname } from '@/object-record/record-split-view/utils/parseSplitViewListOrRecordPagesFromWorkspacePathname';
+import { parseSplitViewWorkspacePathname } from '@/object-record/record-split-view/utils/parseSplitViewWorkspacePathname';
 import { verifyEmailRedirectPathState } from '@/auth/states/verifyEmailRedirectPathState';
 import { ONBOARDING_PATHS } from '@/auth/constants/OnboardingPaths';
 import { ONGOING_USER_CREATION_PATHS } from '@/auth/constants/OngoingUserCreationPaths';
@@ -61,8 +61,7 @@ export const usePageChangeEffectNavigateLocation = () => {
 
   const objectNamePlural = useMatches().at(-1)?.params.objectNamePlural ?? '';
   const isOnRecordIndexPage =
-    parseSplitViewListOrRecordPagesFromWorkspacePathname(location.pathname)
-      ?.first.type === 'list';
+    parseSplitViewWorkspacePathname(location.pathname)?.first.type === 'list';
   const objectMetadataItems = useAtomStateValue(objectMetadataItemsSelector);
   const objectMetadataItem = objectMetadataItems?.find(
     (objectMetadataItem) => objectMetadataItem.namePlural === objectNamePlural,
