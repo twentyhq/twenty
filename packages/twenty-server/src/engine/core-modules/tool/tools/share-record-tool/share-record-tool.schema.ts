@@ -40,7 +40,3 @@ export const ShareRecordToolInputZodSchema = z
       isDefined(workspaceMemberId) !== isDefined(roleId),
     { message: 'Set exactly one of workspaceMemberId or roleId' },
   );
-
-export type ShareRecordToolInput = z.infer<
-  typeof ShareRecordToolInputZodSchema
->;

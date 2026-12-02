@@ -1,4 +1,4 @@
-import { type DatabaseCrudOperation } from 'src/engine/core-modules/tool-provider/constants/database-crud-operation.const';
+import { type DatabaseCrudOperation } from 'twenty-shared/ai';
 
 export type ToolExecutionRef =
   | {

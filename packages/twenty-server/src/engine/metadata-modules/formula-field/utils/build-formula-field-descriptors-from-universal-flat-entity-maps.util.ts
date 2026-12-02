@@ -1,4 +1,4 @@
-import { type ValidationRuleFieldDescriptor } from 'twenty-shared/types';
+import { type ExpressionFieldDescriptor } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { buildFormulaFieldDescriptors } from 'src/engine/metadata-modules/formula-field/utils/build-formula-field-descriptors.util';
@@ -40,7 +40,7 @@ export const buildFormulaFieldDescriptorsFromUniversalFlatEntityMaps = ({
   };
   // Fields of the same build that are not validated yet, so a formula can read them whatever the order
   pendingUniversalFlatFieldMetadatas?: FormulaSourceUniversalFlatFieldMetadata[];
-}): ValidationRuleFieldDescriptor[] => {
+}): ExpressionFieldDescriptor[] => {
   const findUniversalFlatFieldMetadatas = ({
     universalIdentifier,
     fieldUniversalIdentifiers,

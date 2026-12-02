@@ -53,11 +53,12 @@ export class SystemPromptBuilderService {
 
     const [toolCatalog, skillCatalog, isAiChatInboxEnabled] = await Promise.all(
       [
-        this.toolRegistry.buildToolIndex(workspaceId, {
+        this.toolRegistry.getCatalog({
+          workspaceId,
           authContext: getWorkspaceAuthContext(),
           userId,
           userWorkspaceId,
-          excludeTools: AI_CHAT_EXCLUDED_TOOL_NAMES,
+          excludedToolNames: AI_CHAT_EXCLUDED_TOOL_NAMES,
         }),
         this.skillService.findAllFlatSkills(workspaceId),
         this.featureFlagService.isFeatureEnabled(

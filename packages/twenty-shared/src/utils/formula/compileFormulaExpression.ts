@@ -1,14 +1,15 @@
-import { VALIDATION_RULE_NOW_VARIABLE_NAME } from '@/constants/ValidationRuleNowVariableName';
+import { EXPRESSION_NOW_VARIABLE_NAME } from '@/constants/ExpressionNowVariableName';
 import { compositeTypeDefinitions } from '@/types/composite-types/composite-type-definitions';
 import { type FieldMetadataFormulaEvaluation } from '@/types/FieldMetadataFormulaEvaluation';
-import { type ValidationRuleCompilationResult } from '@/types/ValidationRuleCompilationResult';
-import { type ValidationRuleFieldDescriptor } from '@/types/ValidationRuleFieldDescriptor';
+import { type ExpressionCompilationResult } from '@/types/ExpressionCompilationResult';
+import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescriptor';
 import { compileExpression } from '@/utils/expression/compileExpression';
 import { createExpressionEvaluator } from '@/utils/expression/createExpressionEvaluator';
 import { getFormulaEvaluationFromBindings } from '@/utils/formula/getFormulaEvaluationFromBindings';
+import { isFormulaEvaluationWrittenToColumn } from '@/utils/formula/isFormulaEvaluationWrittenToColumn';
 import { isDefined } from '@/utils/validation/isDefined';
-import { isValidationRulePreviousValuePath } from '@/utils/validation-rule/isValidationRulePreviousValuePath';
-import { parseValidationRuleExpression } from '@/utils/validation-rule/parseValidationRuleExpression';
+import { isExpressionPreviousValuePath } from '@/utils/expression/isExpressionPreviousValuePath';
+import { parseExpression } from '@/utils/expression/parseExpression';
 
 // A composite field has one column per part, so a formula has to name the part it reads
 const findCompositePathWithoutPart = ({
@@ -16,7 +17,7 @@ const findCompositePathWithoutPart = ({
   fields,
 }: {
   paths: string[];
-  fields: ValidationRuleFieldDescriptor[];
+  fields: ExpressionFieldDescriptor[];
 }): { path: string; partName: string } | undefined => {
   for (const path of paths) {
     const [rootSegment, ...memberSegments] = path.split('.');
@@ -53,9 +54,9 @@ export const compileFormulaExpression = ({
   evaluation,
 }: {
   expression: string;
-  fields: ValidationRuleFieldDescriptor[];
+  fields: ExpressionFieldDescriptor[];
   evaluation?: FieldMetadataFormulaEvaluation;
-}): ValidationRuleCompilationResult => {
+}): ExpressionCompilationResult => {
   const compilation = compileExpression({
     expression,
     fields,
@@ -66,7 +67,7 @@ export const compileFormulaExpression = ({
     return compilation;
   }
 
-  const paths = parseValidationRuleExpression(expression).variables({
+  const paths = parseExpression(expression).variables({
     withMembers: true,
   });
   const compositePathWithoutPart = findCompositePathWithoutPart({
@@ -86,7 +87,7 @@ export const compileFormulaExpression = ({
   }
 
   const previousValuePath = Object.keys(compilation.bindings).find(
-    isValidationRulePreviousValuePath,
+    isExpressionPreviousValuePath,
   );
 
   if (isDefined(previousValuePath)) {
@@ -141,10 +142,10 @@ export const compileFormulaExpression = ({
   }
 
   const isStored =
-    evaluation === 'STORED' || evaluation === 'WRITE_TIME' || isAggregating;
+    isFormulaEvaluationWrittenToColumn(evaluation) || isAggregating;
   // `now` moves without any record changing, so a stored value reading it would go stale
   const unsupportedPath = isStored
-    ? paths.find((path) => path === VALIDATION_RULE_NOW_VARIABLE_NAME)
+    ? paths.find((path) => path === EXPRESSION_NOW_VARIABLE_NAME)
     : undefined;
 
   const updatedAtPath = isStored ? findUpdatedAtPath(paths) : undefined;

@@ -26,6 +26,9 @@ const StyledMessagePartsContainer = styled.div`
   gap: ${themeCssVariables.spacing[2]};
 `;
 
+const getDisplayedToolName = (part: Parameters<typeof getToolName>[0]) =>
+  unwrapToolInput({ input: part.input, toolName: getToolName(part) }).toolName;
+
 export const AiChatMessagePartsRenderer = ({
   messageId,
   messageParts,
@@ -63,8 +66,7 @@ export const AiChatMessagePartsRenderer = ({
       !(
         hasCodeExecutionData &&
         isToolUIPart(part) &&
-        unwrapToolInput({ input: part.input, toolName: getToolName(part) })
-          .toolName === 'code_interpreter'
+        getDisplayedToolName(part) === 'code_interpreter'
       ),
   );
   const groupedRenderItems = groupContiguousThinkingStepParts(
@@ -74,8 +76,7 @@ export const AiChatMessagePartsRenderer = ({
       shouldToolPartRenderStandalone({
         toolPart: part,
         frontComponentId: frontComponentIdByToolName.get(
-          unwrapToolInput({ input: part.input, toolName: getToolName(part) })
-            .toolName,
+          getDisplayedToolName(part),
         ),
         isFrontComponentPreviewEnabled,
       }),
