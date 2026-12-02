@@ -1,9 +1,11 @@
+import { FieldMetadataType } from 'twenty-shared/types';
+import { FieldDisplayMode } from '~/generated-metadata/graphql';
+
 import {
   getFieldWidgetAvailableDisplayModes,
   getFieldWidgetDefaultDisplayMode,
-} from '../getFieldWidgetDisplayModeConfig';
-
-import { FieldDisplayMode, FieldMetadataType, RelationType } from '@/types';
+  isDisplayModeValidForFieldType,
+} from '@/page-layout/widgets/field/utils/getFieldWidgetDisplayModeConfig';
 
 describe('getFieldWidgetDisplayModeConfig', () => {
   it('allows text fields to use field or editor display modes', () => {
@@ -20,7 +22,8 @@ describe('getFieldWidgetDisplayModeConfig', () => {
 
   it('falls back to field mode for field types that do not support editor mode', () => {
     expect(
-      getFieldWidgetAvailableDisplayModes(FieldMetadataType.NUMBER).includes(
+      isDisplayModeValidForFieldType(
+        FieldMetadataType.NUMBER,
         FieldDisplayMode.EDITOR,
       ),
     ).toBe(false);
@@ -28,22 +31,4 @@ describe('getFieldWidgetDisplayModeConfig', () => {
       FieldDisplayMode.FIELD,
     );
   });
-
-  it.each([
-    [
-      RelationType.ONE_TO_MANY,
-      [FieldDisplayMode.FIELD, FieldDisplayMode.CARD, FieldDisplayMode.TABLE],
-    ],
-    [RelationType.MANY_TO_ONE, [FieldDisplayMode.FIELD, FieldDisplayMode.CARD]],
-  ] as const)(
-    'offers the supported display modes for a %s relation',
-    (relationType, expected) => {
-      expect(
-        getFieldWidgetAvailableDisplayModes(
-          FieldMetadataType.RELATION,
-          relationType,
-        ),
-      ).toEqual(expected);
-    },
-  );
 });

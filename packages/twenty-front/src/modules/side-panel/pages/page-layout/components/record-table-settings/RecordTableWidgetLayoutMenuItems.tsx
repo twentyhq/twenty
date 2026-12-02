@@ -1,10 +1,8 @@
 import { SelectOptionIcon } from '@/ui/input/components/SelectOptionIcon';
+import { type RecordTableWidgetLayoutViewType } from '@/page-layout/widgets/record-table/types/RecordTableWidgetLayoutViewType';
 import { type RecordTableWidgetLayoutPickerOption } from '@/page-layout/widgets/record-table/utils/getRecordTableWidgetLayoutPickerOptions';
 import { useLingui } from '@lingui/react/macro';
-import {
-  isDefined,
-  type RecordTableWidgetLayoutViewType,
-} from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 import { Dropdown } from 'twenty-ui/components/navigation';
 
 type RecordTableWidgetLayoutMenuItemsProps = {

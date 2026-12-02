@@ -157,8 +157,6 @@ export { isFieldMetadataDateKind } from './fieldMetadata/isFieldMetadataDateKind
 export { isFieldMetadataEligibleForFieldsWidget } from './fieldMetadata/isFieldMetadataEligibleForFieldsWidget';
 export { isFieldMetadataEligibleForRecordForm } from './fieldMetadata/isFieldMetadataEligibleForRecordForm';
 export { isFieldMetadataEnumKind } from './fieldMetadata/isFieldMetadataEnumKind';
-export { isFieldMetadataItemAvailableAsCalendarField } from './fieldMetadata/isFieldMetadataItemAvailableAsCalendarField';
-export { isFieldMetadataItemAvailableAsWidgetGroupByField } from './fieldMetadata/isFieldMetadataItemAvailableAsWidgetGroupByField';
 export { isFieldMetadataNumericKind } from './fieldMetadata/isFieldMetadataNumericKind';
 export { isFieldMetadataOptionActive } from './fieldMetadata/isFieldMetadataOptionActive';
 export { isFieldMetadataSelectKind } from './fieldMetadata/isFieldMetadataSelectKind';
@@ -506,23 +504,11 @@ export {
   resolveStringTemplate,
 } from './variable-resolver';
 export { computeLookupColumnLabel } from './views/computeLookupColumnLabel';
-export {
-  getFieldWidgetDefaultDisplayMode,
-  getFieldWidgetAvailableDisplayModes,
-} from './views/getFieldWidgetDisplayModeConfig';
-export { getRecordTableWidgetIsUIEditable } from './views/getRecordTableWidgetIsUIEditable';
-export type {
-  RecordTableWidgetLayoutViewType,
-  RecordTableWidgetLayout,
-} from './views/getRecordTableWidgetLayout';
-export {
-  RECORD_TABLE_WIDGET_LAYOUT_VIEW_TYPES,
-  getRecordTableWidgetLayoutViewType,
-  getRecordTableWidgetLayout,
-  isRecordTableWidgetViewType,
-} from './views/getRecordTableWidgetLayout';
+export type { RecordTableWidgetLayout } from './views/getRecordTableWidgetLayout';
+export { getRecordTableWidgetLayout } from './views/getRecordTableWidgetLayout';
 export { getViewLayoutFromViewType } from './views/getViewLayoutFromViewType';
 export { isCurrentRecordViewFilter } from './views/isCurrentRecordViewFilter';
+export { isRecordTableWidgetViewType } from './views/isRecordTableWidgetViewType';
 export { isViewCompactByDefault } from './views/isViewCompactByDefault';
 export { isWidgetViewType } from './views/isWidgetViewType';
 export { normalizeRecordTableWidgetViewFields } from './views/normalizeRecordTableWidgetViewFields';

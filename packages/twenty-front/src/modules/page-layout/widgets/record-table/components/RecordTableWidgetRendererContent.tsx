@@ -16,9 +16,9 @@ import { useAtomComponentFamilySelectorValue } from '@/ui/utilities/state/jotai/
 import { useViewById } from '@/views/hooks/useViewById';
 import { type ReactNode } from 'react';
 import {
-  isDefined,
   getRecordTableWidgetLayout,
   type RecordTableWidgetLayout,
+  isDefined,
 } from 'twenty-shared/utils';
 import { ViewCalendarLayout, ViewType } from '~/generated-metadata/graphql';
 

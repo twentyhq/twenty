@@ -1,9 +1,7 @@
 import { type MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
-import {
-  getRecordTableWidgetLayout,
-  type RecordTableWidgetLayoutViewType,
-} from 'twenty-shared/utils';
+import { RECORD_TABLE_WIDGET_LAYOUT_VIEW_TYPES } from 'twenty-shared/constants';
+import { getRecordTableWidgetLayout } from 'twenty-shared/utils';
 import {
   IconCalendar,
   type IconComponent,
@@ -12,6 +10,9 @@ import {
   IconTable,
 } from 'twenty-ui/icon';
 import { ViewType } from '~/generated-metadata/graphql';
+
+export type RecordTableWidgetLayoutViewType =
+  (typeof RECORD_TABLE_WIDGET_LAYOUT_VIEW_TYPES)[number];
 
 export const RECORD_TABLE_WIDGET_LAYOUT_OPTIONS = {
   [ViewType.TABLE_WIDGET]: {
@@ -42,6 +43,13 @@ export const RECORD_TABLE_WIDGET_LAYOUT_OPTIONS = {
     description: MessageDescriptor;
   }
 >;
+
+export const getRecordTableWidgetLayoutViewType = (
+  viewType: ViewType | null | undefined,
+): RecordTableWidgetLayoutViewType =>
+  RECORD_TABLE_WIDGET_LAYOUT_VIEW_TYPES.find(
+    (layoutViewType) => layoutViewType === viewType,
+  ) ?? ViewType.TABLE_WIDGET;
 
 export const isRecordTableWidgetContentEditingSupported = (
   viewType: ViewType | null | undefined,

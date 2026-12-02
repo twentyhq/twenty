@@ -9,18 +9,17 @@ import { type FieldConfiguration } from '@/page-layout/types/FieldConfiguration'
 import { useResolveFieldWidgetRelationTableViewIdChange } from '@/page-layout/widgets/record-table/hooks/useResolveFieldWidgetRelationTableViewIdChange';
 import { useFieldWidgetEligibleFields } from '@/page-layout/widgets/field/hooks/useFieldWidgetEligibleFields';
 import { getFieldWidgetEligibleNestedFields } from '@/page-layout/widgets/field/utils/getFieldWidgetEligibleNestedFields';
+import {
+  getFieldWidgetDefaultDisplayMode,
+  isDisplayModeValidForFieldType,
+} from '@/page-layout/widgets/field/utils/getFieldWidgetDisplayModeConfig';
 import { usePageLayoutSidePanelTarget } from '@/side-panel/pages/page-layout/hooks/usePageLayoutSidePanelTarget';
 import { useUpdateCurrentWidgetConfig } from '@/side-panel/pages/page-layout/hooks/useUpdateCurrentWidgetConfig';
 import { useWidgetInEditMode } from '@/side-panel/pages/page-layout/hooks/useWidgetInEditMode';
 import { FieldWidgetNestedFieldDropdownContent } from '@/side-panel/pages/page-layout/components/dropdown-content/FieldWidgetNestedFieldDropdownContent';
 import { ChartSettingsDropdownSection } from '@/side-panel/pages/page-layout/components/chart-settings/ChartSettingsDropdownSection';
 import { useMemo, useState } from 'react';
-import {
-  getFieldWidgetDefaultDisplayMode,
-  isDefined,
-  getFieldWidgetAvailableDisplayModes,
-  isNonEmptyArray,
-} from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { useIcons } from 'twenty-ui/icon/provider';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import { FieldDisplayMode } from '~/generated-metadata/graphql';
@@ -141,10 +140,11 @@ export const FieldWidgetFieldDropdownContent = () => {
 
     const needsDisplayModeSwitch =
       isDefined(currentDisplayMode) &&
-      !getFieldWidgetAvailableDisplayModes(
+      !isDisplayModeValidForFieldType(
         selectedField.type,
+        currentDisplayMode,
         selectedField.relation?.type,
-      ).includes(currentDisplayMode);
+      );
 
     const nextDisplayMode = needsDisplayModeSwitch
       ? getFieldWidgetDefaultDisplayMode(selectedField.type)

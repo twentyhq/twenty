@@ -2,11 +2,9 @@ import { ChartSettingsDropdownSection } from '@/side-panel/pages/page-layout/com
 import { SelectOptionIcon } from '@/ui/input/components/SelectOptionIcon';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { useRecordTableWidgetLayoutCallbacks } from '@/page-layout/widgets/record-table/hooks/useRecordTableWidgetLayoutCallbacks';
-import {
-  isFieldMetadataItemAvailableAsWidgetGroupByField,
-  isNonEmptyArray,
-} from 'twenty-shared/utils';
+import { isFieldMetadataItemAvailableAsWidgetGroupByField } from '@/page-layout/widgets/record-table/utils/isFieldMetadataItemAvailableAsWidgetGroupByField';
 import { useState } from 'react';
+import { isNonEmptyArray } from 'twenty-shared/utils';
 import { useIcons } from 'twenty-ui/icon/provider';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import { filterBySearchQuery } from '~/utils/filterBySearchQuery';

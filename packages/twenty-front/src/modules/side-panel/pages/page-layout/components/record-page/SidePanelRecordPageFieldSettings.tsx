@@ -8,6 +8,7 @@ import { getFieldWidgetEffectiveDisplayMode } from '@/page-layout/widgets/field/
 import { resolveFieldWidgetNestedRelation } from '@/page-layout/widgets/field/utils/resolveFieldWidgetNestedRelation';
 import { useRecordTableWidgetViewFieldItems } from '@/page-layout/widgets/record-table/hooks/useRecordTableWidgetViewFieldItems';
 import {
+  getRecordTableWidgetLayoutViewType,
   isRecordTableWidgetContentEditingSupported,
   RECORD_TABLE_WIDGET_LAYOUT_OPTIONS,
 } from '@/page-layout/widgets/record-table/types/RecordTableWidgetLayoutViewType';
@@ -32,10 +33,7 @@ import { useOpenDropdown } from '@/ui/layout/dropdown/hooks/useOpenDropdown';
 import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import {
-  isDefined,
-  getRecordTableWidgetLayoutViewType,
-} from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 import {
   IconLayoutSidebarRight,
   IconListDetails,

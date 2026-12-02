@@ -1,8 +1,6 @@
 import { type RelatedRecordsWidgetSource } from '@/page-layout/widgets/field/types/RelatedRecordsWidgetSource';
-import {
-  isDefined,
-  type RecordTableWidgetLayoutViewType,
-} from 'twenty-shared/utils';
+import { type RecordTableWidgetLayoutViewType } from '@/page-layout/widgets/record-table/types/RecordTableWidgetLayoutViewType';
+import { isDefined } from 'twenty-shared/utils';
 import { ViewType } from '~/generated-metadata/graphql';
 
 export const isRelatedRecordsWidgetSourceAvailableForLayout = ({

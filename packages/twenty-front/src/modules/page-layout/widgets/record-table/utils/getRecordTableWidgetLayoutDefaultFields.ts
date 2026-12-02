@@ -1,8 +1,6 @@
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
-import {
-  isFieldMetadataItemAvailableAsCalendarField,
-  isFieldMetadataItemAvailableAsWidgetGroupByField,
-} from 'twenty-shared/utils';
+import { isFieldMetadataItemAvailableAsCalendarField } from '@/object-record/record-calendar/utils/isFieldMetadataItemAvailableAsCalendarField';
+import { isFieldMetadataItemAvailableAsWidgetGroupByField } from '@/page-layout/widgets/record-table/utils/isFieldMetadataItemAvailableAsWidgetGroupByField';
 
 export const getRecordTableWidgetLayoutDefaultFields = (
   objectMetadataItem:

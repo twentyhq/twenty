@@ -1,7 +1,12 @@
 import { registerEnumType } from '@nestjs/graphql';
-import { FieldDisplayMode } from 'twenty-shared/types';
 
-export { FieldDisplayMode };
+export enum FieldDisplayMode {
+  CARD = 'CARD',
+  EDITOR = 'EDITOR',
+  FIELD = 'FIELD',
+  VIEW = 'VIEW',
+  TABLE = 'TABLE',
+}
 
 registerEnumType(FieldDisplayMode, {
   name: 'FieldDisplayMode',

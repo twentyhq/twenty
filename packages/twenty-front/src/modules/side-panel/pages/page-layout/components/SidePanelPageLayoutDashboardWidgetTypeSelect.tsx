@@ -25,6 +25,7 @@ import { SelectableListItem } from '@/ui/layout/selectable-list/components/Selec
 import { useAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentState';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useQuery } from '@apollo/client/react';
+import { RECORD_TABLE_WIDGET_LAYOUT_VIEW_TYPES } from 'twenty-shared/constants';
 import {
   StandardObjectNameSingular,
   SidePanelPages,
@@ -32,7 +33,6 @@ import {
 import {
   isDefined,
   isFrontComponentAvailableInWidgetPicker,
-  RECORD_TABLE_WIDGET_LAYOUT_VIEW_TYPES,
 } from 'twenty-shared/utils';
 import { IconAlignBoxLeftTop, IconApps, IconFrame } from 'twenty-ui/icon';
 import {
