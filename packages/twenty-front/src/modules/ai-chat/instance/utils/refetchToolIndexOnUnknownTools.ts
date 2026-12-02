@@ -3,9 +3,9 @@ import { getToolName, isToolUIPart } from 'ai';
 import { type ExtendedUIMessage } from 'twenty-shared/ai';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
-import { getEffectiveToolName } from '@/ai-chat/tool-calls/utils/getEffectiveToolName';
 import { invalidateToolIndex } from '@/ai/utils/invalidateToolIndex';
 import { isGenericRecordToolName } from '@/ai/utils/tool-display/isGenericRecordToolName';
+import { unwrapToolInput } from '@/ai/utils/tool-display/unwrapToolInput';
 import { GetToolIndexDocument } from '~/generated-metadata/graphql';
 
 const requestedUnknownToolNamesByClient = new WeakMap<
@@ -44,7 +44,11 @@ export const refetchToolIndexOnUnknownTools = ({
         .filter(isToolUIPart)
         // generic record calls display as <operation>_<object>, a name the index never lists
         .filter((part) => !isGenericRecordToolName(getToolName(part)))
-        .map(getEffectiveToolName),
+        .map(
+          (part) =>
+            unwrapToolInput({ input: part.input, toolName: getToolName(part) })
+              .toolName,
+        ),
     ),
   ].filter(
     (toolName) =>

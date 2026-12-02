@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
-import { type DynamicToolUIPart, type ToolUIPart } from 'ai';
+import { type DynamicToolUIPart, getToolName, type ToolUIPart } from 'ai';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 import { LightIconButton } from 'twenty-ui/components/input';
 import { IconTerminal } from 'twenty-ui/icon';
@@ -14,7 +14,7 @@ import { getToolPartError } from '@/ai-chat/thinking-steps/utils/getToolPartErro
 import { getToolRecordOutput } from '@/ai-chat/thinking-steps/utils/getToolRecordOutput';
 import { useToolDisplayContext } from '@/ai/hooks/useToolDisplayContext';
 import { getToolIcon } from '@/ai/utils/getToolIcon';
-import { unwrapToolPartInput } from '@/ai/utils/tool-display/unwrapToolPartInput';
+import { unwrapToolInput } from '@/ai/utils/tool-display/unwrapToolInput';
 import { useOpenAiChatToolCallInSidePanel } from '@/side-panel/hooks/useOpenAiChatToolCallInSidePanel';
 
 type ThinkingToolStepRowProps = {
@@ -28,7 +28,10 @@ export const ThinkingToolStepRow = ({
 }: ThinkingToolStepRowProps) => {
   const { t } = useLingui();
   const { threadId } = useAiChatInstanceOrThrow();
-  const { toolName } = unwrapToolPartInput(part);
+  const { toolName } = unwrapToolInput({
+    input: part.input,
+    toolName: getToolName(part),
+  });
   const displayContext = useToolDisplayContext();
   const { openAiChatToolCallInSidePanel } = useOpenAiChatToolCallInSidePanel();
 
