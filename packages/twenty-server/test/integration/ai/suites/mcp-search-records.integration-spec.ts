@@ -66,11 +66,15 @@ const callMcpTool = async ({
   return JSON.parse(text);
 };
 
-const searchRecords = (
-  token: string,
-  toolArguments: Record<string, unknown>,
-  path?: string,
-): Promise<SearchRecordsOutput> =>
+const searchRecords = ({
+  token,
+  toolArguments,
+  path,
+}: {
+  token: string;
+  toolArguments: Record<string, unknown>;
+  path?: string;
+}): Promise<SearchRecordsOutput> =>
   callMcpTool({ token, toolName: 'search_records', toolArguments, path });
 
 describe('search_records MCP tool (integration)', () => {
@@ -123,8 +127,10 @@ describe('search_records MCP tool (integration)', () => {
       },
     });
 
-    restrictedRoleId = roleData?.createOneRole?.id as string;
-    jestExpectToBeDefined(restrictedRoleId);
+    const createdRoleId = roleData?.createOneRole?.id;
+
+    jestExpectToBeDefined(createdRoleId);
+    restrictedRoleId = createdRoleId;
 
     await upsertObjectPermissions({
       expectToFail: false,
@@ -176,9 +182,9 @@ describe('search_records MCP tool (integration)', () => {
     await deleteRecordsByIds('person', [personId].filter(Boolean));
 
     if (restrictedApiKeyId) {
-      await testDataSource
-        .query('DELETE FROM core."apiKey" WHERE id = $1', [restrictedApiKeyId])
-        .catch(() => {});
+      await testDataSource.query('DELETE FROM core."apiKey" WHERE id = $1', [
+        restrictedApiKeyId,
+      ]);
     }
 
     if (restrictedRoleId) {
@@ -190,8 +196,11 @@ describe('search_records MCP tool (integration)', () => {
   });
 
   it('should find records of every object by one text query', async () => {
-    const output = await searchRecords(API_KEY_ACCESS_TOKEN, {
-      query: SEARCH_TERM,
+    const output = await searchRecords({
+      token: API_KEY_ACCESS_TOKEN,
+      toolArguments: {
+        query: SEARCH_TERM,
+      },
     });
 
     expect(output.success).toBe(true);
@@ -221,9 +230,12 @@ describe('search_records MCP tool (integration)', () => {
   });
 
   it('should only search the objects passed in objectNames', async () => {
-    const output = await searchRecords(API_KEY_ACCESS_TOKEN, {
-      query: SEARCH_TERM,
-      objectNames: ['people'],
+    const output = await searchRecords({
+      token: API_KEY_ACCESS_TOKEN,
+      toolArguments: {
+        query: SEARCH_TERM,
+        objectNames: ['people'],
+      },
     });
 
     expect(output.success).toBe(true);
@@ -231,18 +243,21 @@ describe('search_records MCP tool (integration)', () => {
   });
 
   it('should be preloaded in meta mode', async () => {
-    const output = await searchRecords(
-      API_KEY_ACCESS_TOKEN,
-      { query: SEARCH_TERM, objectNames: ['company'] },
-      '/mcp?mode=meta',
-    );
+    const output = await searchRecords({
+      token: API_KEY_ACCESS_TOKEN,
+      toolArguments: { query: SEARCH_TERM, objectNames: ['company'] },
+      path: '/mcp?mode=meta',
+    });
 
     expect(output.result?.records.map(({ id }) => id)).toEqual([companyId]);
   });
 
   it('should return no record of an object the role cannot read', async () => {
-    const output = await searchRecords(restrictedApiKeyToken, {
-      query: SEARCH_TERM,
+    const output = await searchRecords({
+      token: restrictedApiKeyToken,
+      toolArguments: {
+        query: SEARCH_TERM,
+      },
     });
 
     expect(output.success).toBe(true);
@@ -252,9 +267,12 @@ describe('search_records MCP tool (integration)', () => {
   });
 
   it('should refuse to search an object the role cannot read', async () => {
-    const output = await searchRecords(restrictedApiKeyToken, {
-      query: SEARCH_TERM,
-      objectNames: ['company'],
+    const output = await searchRecords({
+      token: restrictedApiKeyToken,
+      toolArguments: {
+        query: SEARCH_TERM,
+        objectNames: ['company'],
+      },
     });
 
     expect(output.success).toBe(false);
