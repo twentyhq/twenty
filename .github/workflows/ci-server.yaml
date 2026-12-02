@@ -2,7 +2,7 @@ name: CI Server
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, 'v[0-9]+.[0-9]+']
   merge_group:
 
 permissions:
