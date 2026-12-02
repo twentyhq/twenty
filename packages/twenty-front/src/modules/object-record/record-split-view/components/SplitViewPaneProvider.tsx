@@ -23,7 +23,10 @@ const SECOND_PANE_SURFACE: WorkspaceSurfaceContextValue = {
 type SplitViewPaneProviderProps = {
   pane: SplitViewPane;
   splitView: SplitViewRoute | null;
-  visibility: ReturnType<typeof useSplitViewPaneVisibility>;
+  visibility: Pick<
+    ReturnType<typeof useSplitViewPaneVisibility>,
+    'hiddenPane' | 'togglePane'
+  >;
   children: ReactNode;
 };
 

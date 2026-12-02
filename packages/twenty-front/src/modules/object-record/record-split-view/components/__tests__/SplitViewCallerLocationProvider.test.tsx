@@ -1,4 +1,4 @@
-import 'cross-fetch/polyfill';
+import 'jest-fetch-mock';
 
 import { act, renderHook } from '@testing-library/react';
 import { createContext, type ReactNode, useContext } from 'react';
@@ -24,7 +24,6 @@ const FirstPane = () => (
     visibility={{
       hiddenPane: null,
       togglePane: undefined,
-      revealSecondPane: undefined,
     }}
   >
     {useContext(Subject)}
@@ -34,7 +33,15 @@ const FirstPane = () => (
 it('keeps canonical hrefs and caller state across pane pushes, query replacements and Back', async () => {
   const initialPath = '/objects/people/split/object/company/a';
   const router = createMemoryRouter([{ path: '*', element: <FirstPane /> }], {
-    initialEntries: [{ pathname: initialPath, state: 'from-list' }],
+    initialEntries: [
+      {
+        pathname: initialPath,
+        state: {
+          source: 'from-list',
+          splitView: { initialListPath: '/objects/people' },
+        },
+      },
+    ],
   });
   const { result } = renderHook(
     () => ({
@@ -68,18 +75,22 @@ it('keeps canonical hrefs and caller state across pane pushes, query replacement
   expect(createPath(router.state.location)).toBe(
     '/objects/people/split/object/person/b?split.urlFragment=activity',
   );
+  expect(router.state.location.state).toHaveProperty(
+    'splitView.secondPaneRevealId',
+  );
   expect(result.current.location.state).toEqual(state);
 
   await act(() =>
-    result.current.navigate('?viewId=mine', { replace: true, state }),
+    result.current.navigate('?viewId=mine', {
+      replace: true,
+      state: result.current.location.state,
+    }),
   );
   expect(createPath(router.state.location)).toBe(
     '/objects/people/split/object/person/b?viewId=mine&split.urlFragment=activity',
   );
   await act(() => result.current.navigate(-1));
-  expect(result.current.location).toMatchObject({
-    pathname: initialPath,
-    state: 'from-list',
-  });
+  expect(result.current.location.pathname).toBe(initialPath);
+  expect(result.current.location.state).toEqual({ source: 'from-list' });
   router.dispose();
 });

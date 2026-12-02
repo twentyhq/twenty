@@ -11,7 +11,7 @@ export const SplitViewCallerLocationProvider = ({
 }) => {
   const parentLocationContext = useContext(UNSAFE_LocationContext);
   const state = parentLocationContext.location.state;
-  const callerState = getSplitViewCallerState(state);
+  const callerState = useMemo(() => getSplitViewCallerState(state), [state]);
   const splitViewHistoryState = useMemo(
     () => getSplitViewHistoryState(state),
     [state],
