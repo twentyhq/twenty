@@ -155,8 +155,7 @@ export class AgentChatMessageReactionService {
       return new Map();
     }
 
-    const { manager, table } =
-      await this.storageService.getContext(workspaceId);
+    const { manager, table } = this.storageService.getContext(workspaceId);
 
     return this.findReactionSummaries({ manager, table, messageIds });
   }
