@@ -1,4 +1,4 @@
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined } from '@/utils/validation/isDefined';
 
 type RecordTableWidgetViewFieldWithLabelIdentifierInvariant = {
   fieldMetadataId: string;
@@ -38,7 +38,7 @@ export const normalizeRecordTableWidgetViewFields = <
       (viewField) =>
         viewField.fieldMetadataId !== labelIdentifierFieldMetadataId,
     )
-    .toSorted((viewFieldA, viewFieldB) => {
+    .sort((viewFieldA, viewFieldB) => {
       return viewFieldA.position - viewFieldB.position;
     })
     .map<ViewField>((viewField, index) => ({
