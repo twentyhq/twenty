@@ -3,6 +3,7 @@ import { currentWorkspacePathnameState } from '@/app/routing/states/currentWorks
 import { SidePanelPages } from 'twenty-shared/types';
 import { IconSettings } from 'twenty-ui/icon';
 
+import { sidePanelDashboardPageLayoutIdSelector } from '@/side-panel/routing/states/sidePanelDashboardPageLayoutIdSelector';
 import { resetDepartedPageLayouts } from '@/app/routing/utils/resetDepartedPageLayouts';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
@@ -119,6 +120,9 @@ describe('updatePageLayoutsForPathname', () => {
       PAGE_LAYOUT_ID,
     ]);
 
+    const previousPanelLayoutId = store.get(
+      sidePanelDashboardPageLayoutIdSelector.atom,
+    );
     store.set(sidePanelNavigationStackState.atom, [
       {
         page: SidePanelPages.CommandMenuDisplay,
@@ -127,7 +131,10 @@ describe('updatePageLayoutsForPathname', () => {
         pageIcon: IconSettings,
       },
     ]);
-    resetDepartedPageLayouts({ store, previousLayoutIds: [PAGE_LAYOUT_ID] });
+    resetDepartedPageLayouts({
+      store,
+      previousLayoutIds: [previousPanelLayoutId],
+    });
     expect(store.get(dashboardPageLayoutIdsInEditModeState.atom)).toEqual([]);
   });
 });

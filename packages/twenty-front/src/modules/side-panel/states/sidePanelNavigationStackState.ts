@@ -44,10 +44,8 @@ export type SidePanelNavigationStackItem =
       pageLayoutSidePanelTarget?: never;
     })
   | (SidePanelNavigationStackItemBase & {
-      page: Exclude<
-        NonPageLayoutPurposeBuiltSidePanelPage,
-        SidePanelPages.CommandMenuEdit
-      >;
+      page: NonPageLayoutPurposeBuiltSidePanelPage;
+      commandMenuEditPane?: never;
       routedLocation?: never;
       pageLayoutSidePanelTarget?: never;
     });

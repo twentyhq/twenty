@@ -409,15 +409,15 @@ export const useFrontComponentExecutionContext = ({
         pageTitle: params.pageTitle,
         pageIcon: getIcon(params.pageIcon),
       };
-      navigateSidePanel(
-        params.page === SidePanelPages.CommandMenuEdit
-          ? {
-              ...panelHeader,
-              page: params.page,
-              commandMenuEditPane: splitViewPane,
-            }
-          : { ...panelHeader, page: params.page },
-      );
+      if (params.page === SidePanelPages.CommandMenuEdit) {
+        navigateSidePanel({
+          ...panelHeader,
+          page: params.page,
+          commandMenuEditPane: splitViewPane,
+        });
+      } else {
+        navigateSidePanel({ ...panelHeader, page: params.page });
+      }
 
       if (params.shouldResetSearchState === true) {
         setSidePanelSearch('');

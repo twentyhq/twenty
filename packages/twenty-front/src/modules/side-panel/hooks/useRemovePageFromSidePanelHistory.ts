@@ -38,10 +38,14 @@ export const useRemovePageFromSidePanelHistory = () => {
         sidePanelNavigationMorphItemsByPageState.atom,
         removal.remainingMorphItemsByPage,
       );
-      store.set(
-        sidePanelSubPageStackComponentState.atomFamily({ instanceId: pageId }),
-        [],
-      );
+      if (removal.shouldClearPageState) {
+        store.set(
+          sidePanelSubPageStackComponentState.atomFamily({
+            instanceId: pageId,
+          }),
+          [],
+        );
+      }
 
       if (isDefined(removal.tabListId)) {
         store.set(

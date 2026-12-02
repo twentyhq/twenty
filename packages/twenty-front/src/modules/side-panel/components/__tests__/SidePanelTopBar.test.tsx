@@ -43,8 +43,8 @@ jest.mock('@/side-panel/hooks/useSidePanelContextChips', () => ({
   useSidePanelContextChips: () => ({ contextChips: mockContextChips }),
 }));
 
-jest.mock('@/side-panel/hooks/useSidePanelMenu', () => ({
-  useSidePanelMenu: () => ({
+jest.mock('@/side-panel/hooks/useCloseSidePanelMenu', () => ({
+  useCloseSidePanelMenu: () => ({
     closeSidePanelMenu: mockCloseSidePanelMenu,
   }),
 }));

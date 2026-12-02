@@ -1,3 +1,5 @@
+import { type SplitViewPane } from '@/object-record/record-split-view/types/SplitViewPane';
+import { SplitViewPaneContext } from '@/object-record/record-split-view/contexts/SplitViewPaneContext';
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
 import { act, renderHook } from '@testing-library/react';
@@ -214,7 +216,11 @@ const renderUseFrontComponentExecutionContext = (
   params: Omit<
     Parameters<typeof useFrontComponentExecutionContext>[0],
     'colorScheme' | 'applicationId'
-  > & { colorScheme?: 'light' | 'dark'; applicationId?: string },
+  > & {
+    colorScheme?: 'light' | 'dark';
+    applicationId?: string;
+    pane?: SplitViewPane;
+  },
 ) =>
   renderHook(
     (parameters) =>
@@ -225,7 +231,26 @@ const renderUseFrontComponentExecutionContext = (
       }),
     {
       initialProps: params,
-      wrapper: ({ children }) => I18nProvider({ i18n, children }),
+      wrapper: ({ children }) => (
+        <I18nProvider i18n={i18n}>
+          <SplitViewPaneContext.Provider
+            value={
+              params.pane
+                ? {
+                    pane: params.pane,
+                    isOtherPaneList: false,
+                    isOtherPaneHidden: false,
+                    toggleOtherPane: undefined,
+                    navigate: jest.fn(),
+                    closeSecondPane: jest.fn(),
+                  }
+                : null
+            }
+          >
+            {children}
+          </SplitViewPaneContext.Provider>
+        </I18nProvider>
+      ),
     },
   );
 
@@ -607,15 +632,16 @@ describe('useFrontComponentExecutionContext', () => {
       expect(mockSetSidePanelSearch).not.toHaveBeenCalled();
     });
 
-    it('should reset side panel search state when shouldResetSearchState is true', async () => {
+    it('opens the action editor for the calling pane and resets its search', async () => {
       const { result } = renderUseFrontComponentExecutionContext({
         frontComponentId: FRONT_COMPONENT_ID,
+        pane: 'second',
       });
 
       await act(async () => {
         await result.current.frontComponentHostCommunicationApi.openSidePanelPage(
           {
-            page: '/page' as never,
+            page: SidePanelPages.CommandMenuEdit,
             pageTitle: 'Title',
             pageIcon: 'IconSearch',
             shouldResetSearchState: true,
@@ -623,6 +649,12 @@ describe('useFrontComponentExecutionContext', () => {
         );
       });
 
+      expect(mockNavigateSidePanel).toHaveBeenCalledWith(
+        expect.objectContaining({
+          page: SidePanelPages.CommandMenuEdit,
+          commandMenuEditPane: 'second',
+        }),
+      );
       expect(mockSetSidePanelSearch).toHaveBeenCalledWith('');
     });
   });

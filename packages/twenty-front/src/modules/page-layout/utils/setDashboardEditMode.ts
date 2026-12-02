@@ -2,7 +2,6 @@ import { type getDefaultStore } from 'jotai';
 
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { fieldsWidgetEditorModeDraftComponentState } from '@/page-layout/states/fieldsWidgetEditorModeDraftComponentState';
-import { currentPageLayoutIdState } from '@/page-layout/states/currentPageLayoutIdState';
 import { fieldsWidgetGroupsDraftComponentState } from '@/page-layout/states/fieldsWidgetGroupsDraftComponentState';
 import { fieldsWidgetUngroupedFieldsDraftComponentState } from '@/page-layout/states/fieldsWidgetUngroupedFieldsDraftComponentState';
 import { hasInitializedFieldsWidgetGroupsDraftComponentState } from '@/page-layout/states/hasInitializedFieldsWidgetGroupsDraftComponentState';
@@ -35,7 +34,6 @@ export const setDashboardEditMode = ({
   store.set(pageLayoutEditingWidgetIdComponentState.atomFamily(instance), null);
 
   if (isEditing) {
-    store.set(currentPageLayoutIdState.atom, pageLayoutId);
     store.set(fieldsWidgetGroupsDraftComponentState.atomFamily(instance), {});
     store.set(
       fieldsWidgetUngroupedFieldsDraftComponentState.atomFamily(instance),

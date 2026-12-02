@@ -31,14 +31,21 @@ export const getSidePanelPageRemoval = ({
     ? stack.slice(0, -1)
     : stack.filter((page) => page.pageId !== pageId);
   const remainingMorphItemsByPage = new Map(morphItemsByPage);
-  remainingMorphItemsByPage.delete(pageId);
+  const shouldClearPageState = !remainingItems.some(
+    (item) => item.pageId === pageId,
+  );
+
+  if (shouldClearPageState) {
+    remainingMorphItemsByPage.delete(pageId);
+  }
   const morphItem = morphItemsByPage.get(pageId)?.[0];
-  const tabListId = isDefined(morphItem)
-    ? getShowPageTabListComponentId({
-        pageId,
-        targetObjectId: morphItem.recordId,
-      })
-    : undefined;
+  const tabListId =
+    shouldClearPageState && isDefined(morphItem)
+      ? getShowPageTabListComponentId({
+          pageId,
+          targetObjectId: morphItem.recordId,
+        })
+      : undefined;
 
   return {
     type: 'remove' as const,
@@ -47,5 +54,6 @@ export const getSidePanelPageRemoval = ({
     remainingMorphItemsByPage,
     tabListId,
     isCurrentPage,
+    shouldClearPageState,
   };
 };

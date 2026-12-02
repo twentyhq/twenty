@@ -36,10 +36,14 @@ import { matchPath, useLocation, useNavigate } from 'react-router-dom';
 import { AppBasePath, AppPath } from 'twenty-shared/types';
 import { isDefined, isSafeInternalPath } from 'twenty-shared/utils';
 import { usePageChangeEffectNavigateLocation } from '@/app/hooks/usePageChangeEffectNavigateLocation';
+import { type RecordPage } from '@/object-record/types/RecordPage';
 import { matchRecordPages } from '@/object-record/utils/matchRecordPages';
 import { isMatchingLocation } from '~/utils/isMatchingLocation';
 
 // TODO: break down into smaller functions and / or hooks
+const getRecordIndexObjectNamePlural = (page: RecordPage | null | undefined) =>
+  page?.type === 'list' ? page.objectNamePlural : undefined;
+
 export const PageChangeEffect = () => {
   const store = useStore();
   const navigate = useNavigate();
@@ -67,9 +71,7 @@ export const PageChangeEffect = () => {
 
   const previousRecordPage = matchRecordPages(previousLocation)?.first;
   const previousIndexObjectNamePlural =
-    previousRecordPage?.type === 'list'
-      ? previousRecordPage.objectNamePlural
-      : undefined;
+    getRecordIndexObjectNamePlural(previousRecordPage);
 
   // TODO: make useResetRecordSelection accept an empty recordIndexId, then drop StandardObjectNamePlural.Person
   const objectNamePlural =
@@ -200,7 +202,7 @@ export const PageChangeEffect = () => {
     const recordPages = matchRecordPages(location.pathname);
     const recordPage = recordPages?.first;
     const recordIndexObjectNamePlural =
-      recordPage?.type === 'list' ? recordPage.objectNamePlural : undefined;
+      getRecordIndexObjectNamePlural(recordPage);
     const isLeavingRecordIndexPage =
       isDefined(previousIndexObjectNamePlural) &&
       previousIndexObjectNamePlural !== recordIndexObjectNamePlural;
@@ -222,7 +224,9 @@ export const PageChangeEffect = () => {
       case recordPage?.type === 'list' ||
         isMatchingLocation(location, AppPath.WorkflowIndexPage) ||
         isMatchingLocation(location, AppPath.AgentIndexPage): {
-        resetFocusStackToRecordIndex();
+        resetFocusStackToRecordIndex({
+          shouldKeepItemsAbovePage: store.get(isSidePanelOpenedState.atom),
+        });
         break;
       }
       case recordPage?.type === 'record': {
