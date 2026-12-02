@@ -1,4 +1,5 @@
 import {
+  type FieldMetadataFormulaEvaluation,
   FieldMetadataType,
   RelationOnDeleteAction,
   RelationType,
@@ -26,6 +27,7 @@ const buildField = ({
   objectMetadataUniversalIdentifier,
   expression,
   currencyCodeExpression,
+  evaluation,
 }: {
   id: string;
   name: string;
@@ -34,6 +36,7 @@ const buildField = ({
   objectMetadataUniversalIdentifier: string;
   expression?: string;
   currencyCodeExpression?: string;
+  evaluation?: FieldMetadataFormulaEvaluation;
 }) => {
   const formula = isDefined(expression)
     ? {
@@ -41,6 +44,7 @@ const buildField = ({
         ...(isDefined(currencyCodeExpression)
           ? { currencyCodeExpression }
           : {}),
+        ...(isDefined(evaluation) ? { evaluation } : {}),
       }
     : null;
 
@@ -58,7 +62,12 @@ const buildField = ({
 const buildGadgetField = (
   field: Pick<
     Parameters<typeof buildField>[0],
-    'id' | 'name' | 'type' | 'expression' | 'currencyCodeExpression'
+    | 'id'
+    | 'name'
+    | 'type'
+    | 'expression'
+    | 'currencyCodeExpression'
+    | 'evaluation'
   >,
 ) =>
   buildField({
@@ -70,7 +79,12 @@ const buildGadgetField = (
 const buildSupplierField = (
   field: Pick<
     Parameters<typeof buildField>[0],
-    'id' | 'name' | 'type' | 'expression' | 'currencyCodeExpression'
+    | 'id'
+    | 'name'
+    | 'type'
+    | 'expression'
+    | 'currencyCodeExpression'
+    | 'evaluation'
   >,
 ) =>
   buildField({
@@ -115,12 +129,14 @@ const SUPPLIER_FIELDS = [
     name: 'gadgetCount',
     type: FieldMetadataType.NUMBER,
     expression: 'count(gadgets)',
+    evaluation: 'STORED',
   }),
   buildSupplierField({
     id: 'supplier-stock-value',
     name: 'stockValue',
     type: FieldMetadataType.NUMBER,
     expression: 'sum(gadgets.price, gadgets.quantity > 0)',
+    evaluation: 'STORED',
   }),
   buildSupplierField({
     id: 'supplier-revenue',
