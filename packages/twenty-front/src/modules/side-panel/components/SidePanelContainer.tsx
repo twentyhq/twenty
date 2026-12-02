@@ -1,6 +1,5 @@
 import { styled } from '@linaria/react';
 import { CommandMenuComponentInstanceContext } from '@/command-menu/states/contexts/CommandMenuComponentInstanceContext';
-import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { SIDE_PANEL_COMPONENT_INSTANCE_ID } from '@/side-panel/constants/SidePanelComponentInstanceId';
 import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context-store/states/contextStoreCurrentObjectMetadataItemIdComponentState';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
@@ -28,14 +27,9 @@ type SidePanelContainerProps = {
 };
 
 export const SidePanelContainer = ({ children }: SidePanelContainerProps) => {
-  const commandMenuEditTarget = useAtomStateValue(
-    commandMenuEditTargetSelector,
-  );
-  const contextStoreInstanceId =
-    commandMenuEditTarget?.contextStoreInstanceId ??
-    MAIN_CONTEXT_STORE_INSTANCE_ID;
+  const { contextStoreInstanceId, pageLayoutId: editorLayoutId } =
+    useAtomStateValue(commandMenuEditTargetSelector);
   const inheritedLayoutId = useContext(PageLayoutIdContext);
-  const editorLayoutId = commandMenuEditTarget?.pageLayoutId;
   const contextStoreCurrentObjectMetadataItemId = useAtomComponentStateValue(
     contextStoreCurrentObjectMetadataItemIdComponentState,
     contextStoreInstanceId,

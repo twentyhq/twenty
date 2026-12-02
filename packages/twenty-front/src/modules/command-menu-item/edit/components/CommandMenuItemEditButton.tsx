@@ -1,5 +1,4 @@
 import { useContext } from 'react';
-import { isDefined } from 'twenty-shared/utils';
 
 import { commandMenuEditTargetSelector } from '@/command-menu-item/edit/states/commandMenuEditTargetSelector';
 import { SplitViewPaneContext } from '@/object-record/record-split-view/contexts/SplitViewPaneContext';
@@ -30,9 +29,7 @@ export const CommandMenuItemEditButton = () => {
   );
   const isSidePanelOpened = useAtomStateValue(isSidePanelOpenedState);
   const isCommandMenuEditPageActive =
-    isSidePanelOpened &&
-    isDefined(commandMenuEditTarget) &&
-    (commandMenuEditTarget.pane ?? 'first') === (pane ?? 'first');
+    isSidePanelOpened && commandMenuEditTarget.pane === (pane ?? 'first');
 
   if (!isLayoutCustomizationModeEnabled) {
     return null;

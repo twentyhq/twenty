@@ -10,22 +10,19 @@ import { createAtomSelector } from '@/ui/utilities/state/jotai/utils/createAtomS
 import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
 
 export const commandMenuEditTargetSelector = createAtomSelector<{
-  pane: SplitViewPane | undefined;
+  pane: SplitViewPane | null;
   contextStoreInstanceId: string;
   pageLayoutId: string | null | undefined;
-} | null>({
+}>({
   key: 'commandMenuEditTargetSelector',
   get: ({ get }) => {
     const page = get(sidePanelNavigationStackState).at(-1);
 
-    if (page?.page !== SidePanelPages.CommandMenuEdit) {
-      return null;
-    }
-
-    const pane = page.commandMenuEditPane;
+    const isEditing = page?.page === SidePanelPages.CommandMenuEdit;
+    const pane = isEditing ? page.commandMenuEditPane : undefined;
 
     return {
-      pane,
+      pane: isEditing ? (pane ?? 'first') : null,
       contextStoreInstanceId: getSplitViewPaneContextStoreInstanceId(
         pane ?? 'first',
       ),

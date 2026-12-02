@@ -1,3 +1,8 @@
+import { commandMenuEditTargetSelector } from '@/command-menu-item/edit/states/commandMenuEditTargetSelector';
+import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { useResetRecordIndexSelection } from '@/object-record/record-index/hooks/useResetRecordIndexSelection';
+import { SidePanelPages } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 import { SIDE_PANEL_COMPONENT_INSTANCE_ID } from '@/side-panel/constants/SidePanelComponentInstanceId';
 import { SIDE_PANEL_FOCUS_ID } from '@/side-panel/constants/SidePanelFocusId';
 import { useSidePanelCloseAnimationCompleteCleanup } from '@/side-panel/hooks/useSidePanelCloseAnimationCompleteCleanup';
@@ -20,6 +25,7 @@ import { v4 } from 'uuid';
 
 export const useNavigateSidePanel = () => {
   const store = useStore();
+  const { resetRecordIndexSelection } = useResetRecordIndexSelection();
   const { sidePanelCloseAnimationCompleteCleanup } =
     useSidePanelCloseAnimationCompleteCleanup();
 
@@ -80,6 +86,20 @@ export const useNavigateSidePanel = () => {
         pageId: computedPageId,
       } satisfies SidePanelNavigationStackItem;
 
+      const previousEditTarget = store.get(commandMenuEditTargetSelector.atom);
+      const nextEditPane =
+        navigationTarget.page === SidePanelPages.CommandMenuEdit
+          ? (navigationTarget.commandMenuEditPane ?? 'first')
+          : null;
+
+      if (
+        isDefined(previousEditTarget.pane) &&
+        previousEditTarget.pane !== nextEditPane &&
+        store.get(isLayoutCustomizationModeEnabledState.atom)
+      ) {
+        resetRecordIndexSelection(previousEditTarget.contextStoreInstanceId);
+      }
+
       openSidePanel();
 
       if (focusTitleInput) {
@@ -112,7 +132,7 @@ export const useNavigateSidePanel = () => {
         ]);
       }
     },
-    [openSidePanel, store],
+    [openSidePanel, resetRecordIndexSelection, store],
   );
 
   return {

@@ -41,7 +41,7 @@ it('clears only the record selection for the pane being edited when the panel cl
     instanceId: 'people-all',
   });
   const secondSelection = hasUserSelectedAllRecordsComponentState.atomFamily({
-    instanceId: 'split-view-second-pane-people-all',
+    instanceId: 'people-all-split-view-second-pane',
   });
   store.set(mainSelection, true);
   store.set(secondSelection, true);

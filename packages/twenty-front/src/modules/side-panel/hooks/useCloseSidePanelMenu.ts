@@ -2,7 +2,6 @@ import { useStore } from 'jotai';
 import { useCallback } from 'react';
 
 import { commandMenuEditTargetSelector } from '@/command-menu-item/edit/states/commandMenuEditTargetSelector';
-import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { useResetRecordIndexSelection } from '@/object-record/record-index/hooks/useResetRecordIndexSelection';
 import { SIDE_PANEL_FOCUS_ID } from '@/side-panel/constants/SidePanelFocusId';
@@ -26,9 +25,7 @@ export const useCloseSidePanelMenu = () => {
 
     if (store.get(isLayoutCustomizationModeEnabledState.atom)) {
       const target = store.get(commandMenuEditTargetSelector.atom);
-      resetRecordIndexSelection(
-        target?.contextStoreInstanceId ?? MAIN_CONTEXT_STORE_INSTANCE_ID,
-      );
+      resetRecordIndexSelection(target.contextStoreInstanceId);
     }
 
     store.set(isSidePanelOpenedState.atom, false);

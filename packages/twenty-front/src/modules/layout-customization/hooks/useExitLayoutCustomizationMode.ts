@@ -4,7 +4,6 @@ import { navigationMenuItemIdToRenameState } from '@/navigation-menu-item/common
 import { navigationMenuSectionIdAddingItemState } from '@/navigation-menu-item/common/states/navigationMenuSectionIdAddingItemState';
 import { commandMenuEditTargetSelector } from '@/command-menu-item/edit/states/commandMenuEditTargetSelector';
 import { commandMenuItemsDraftState } from '@/command-menu-item/edit/states/commandMenuItemsDraftState';
-import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { activeCustomizationPageLayoutIdsState } from '@/layout-customization/states/activeCustomizationPageLayoutIdsState';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { navigationMenuItemsDraftState } from '@/navigation-menu-item/common/states/navigationMenuItemsDraftState';
@@ -48,10 +47,7 @@ export const useExitLayoutCustomizationMode = () => {
     }
 
     const commandMenuEditTarget = store.get(commandMenuEditTargetSelector.atom);
-    resetRecordIndexSelection(
-      commandMenuEditTarget?.contextStoreInstanceId ??
-        MAIN_CONTEXT_STORE_INSTANCE_ID,
-    );
+    resetRecordIndexSelection(commandMenuEditTarget.contextStoreInstanceId);
     setNavigationMenuItemsDraft(null);
     setSelectedNavigationMenuItemIdInEditMode(null);
     store.set(navigationMenuItemIdToRenameState.atom, null);
