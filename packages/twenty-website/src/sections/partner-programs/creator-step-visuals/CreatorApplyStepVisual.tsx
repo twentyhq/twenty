@@ -12,7 +12,7 @@ import {
   IconUsers,
 } from '@tabler/icons-react';
 
-import { color, DURATION, EASING, REDUCED_MOTION } from '@/tokens';
+import { color, DURATION, EASING, REDUCED_MOTION, spacing } from '@/tokens';
 
 import { STEP_CARD_CHROME } from '../integrator-step-visuals/step-card-chrome';
 
@@ -68,7 +68,7 @@ const FieldRow = styled(Row)`
 const Field = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: ${spacing(1)};
   min-width: 0;
 `;
 

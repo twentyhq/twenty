@@ -5,7 +5,14 @@ import { useLingui } from '@lingui/react';
 import { styled } from '@linaria/react';
 import { IconCheck, IconClock, IconLink, IconShare } from '@tabler/icons-react';
 
-import { color, DURATION, EASING, fontFamily, REDUCED_MOTION } from '@/tokens';
+import {
+  color,
+  DURATION,
+  EASING,
+  fontFamily,
+  REDUCED_MOTION,
+  fontSize,
+} from '@/tokens';
 
 import { STEP_CARD_CHROME } from '../integrator-step-visuals/step-card-chrome';
 
@@ -42,7 +49,7 @@ const TrailingRow = styled(Row)`
 const LinkText = styled.span`
   color: ${color('white')};
   font-family: ${fontFamily('mono')};
-  font-size: 15px;
+  font-size: ${fontSize(3.75)};
   overflow: hidden;
   white-space: nowrap;
 

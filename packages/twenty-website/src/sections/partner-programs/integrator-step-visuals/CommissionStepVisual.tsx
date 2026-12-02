@@ -13,6 +13,8 @@ import {
   FONT_WEIGHT,
   fontFamily,
   REDUCED_MOTION,
+  spacing,
+  fontSize,
 } from '@/tokens';
 
 import { STEP_CARD_CHROME } from './step-card-chrome';
@@ -70,14 +72,14 @@ const Period = styled(RowLabel)`
 const Total = styled.div`
   align-items: baseline;
   display: flex;
-  gap: 10px;
-  padding: 4px 8px 8px;
+  gap: ${spacing(2.5)};
+  padding: ${spacing(1)} ${spacing(2)} ${spacing(2)};
 `;
 
 const Figure = styled.span`
   color: ${color('white')};
   font-family: ${fontFamily('sans')};
-  font-size: 40px;
+  font-size: ${fontSize(10)};
   font-variant-numeric: tabular-nums;
   font-weight: ${FONT_WEIGHT.medium};
   line-height: 1;

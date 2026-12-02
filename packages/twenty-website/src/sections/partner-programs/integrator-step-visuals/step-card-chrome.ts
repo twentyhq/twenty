@@ -1,6 +1,14 @@
 import { styled } from '@linaria/react';
 
-import { color, FONT_WEIGHT, fontFamily } from '@/tokens';
+import {
+  color,
+  FONT_WEIGHT,
+  fontFamily,
+  DURATION,
+  spacing,
+  radius,
+  fontSize,
+} from '@/tokens';
 import { cssVariableStyle } from '@/ui/css-variable-style';
 
 // One light card centred in the stepper's frame. With data-scrub, every
@@ -13,7 +21,7 @@ const Stage = styled.div`
   height: 100%;
   justify-content: center;
   opacity: 0.7;
-  transition: opacity 0.3s;
+  transition: opacity ${DURATION.md};
   width: 100%;
 
   &[data-active] {
@@ -54,12 +62,12 @@ const ROW_CUT_PX = 10;
 
 const Panel = styled.div`
   background: ${color('black')};
-  border-radius: 10px;
+  border-radius: ${radius(5)};
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: ${spacing(2)};
   max-width: 440px;
-  padding: 8px;
+  padding: ${spacing(2)};
   width: 86%;
 `;
 
@@ -68,10 +76,10 @@ const PanelHeader = styled.div`
   color: ${color('white')};
   display: flex;
   font-family: ${fontFamily('sans')};
-  font-size: 18px;
+  font-size: ${fontSize(4.5)};
   font-weight: ${FONT_WEIGHT.medium};
-  gap: 10px;
-  padding: 10px 8px 8px;
+  gap: ${spacing(2.5)};
+  padding: ${spacing(2.5)} ${spacing(2)} ${spacing(2)};
 `;
 
 const Row = styled.div`
@@ -85,15 +93,15 @@ const Row = styled.div`
     0 100%
   );
   display: grid;
-  gap: 14px;
+  gap: ${spacing(3.5)};
   grid-template-columns: auto minmax(0, 1fr);
-  padding: 14px 16px;
+  padding: ${spacing(3.5)} ${spacing(4)};
 `;
 
 const RowLabel = styled.span`
   color: ${color('silver')};
   font-family: ${fontFamily('mono')};
-  font-size: 13px;
+  font-size: ${fontSize(3.25)};
   letter-spacing: 0.04em;
   text-transform: uppercase;
 `;
@@ -101,17 +109,17 @@ const RowLabel = styled.span`
 const RowValue = styled.span`
   color: ${color('white')};
   font-family: ${fontFamily('sans')};
-  font-size: 15px;
+  font-size: ${fontSize(3.75)};
 `;
 
 // A quiet line under the rows: a rule, a total, a footnote.
 const PanelNote = styled.span`
   color: ${color('silver')};
   font-family: ${fontFamily('mono')};
-  font-size: 12px;
+  font-size: ${fontSize(3)};
   letter-spacing: 0.04em;
   opacity: 0.7;
-  padding: 6px 8px 4px;
+  padding: ${spacing(1.5)} ${spacing(2)} ${spacing(1)};
   text-transform: uppercase;
 `;
 

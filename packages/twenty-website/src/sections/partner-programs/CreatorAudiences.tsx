@@ -1,5 +1,6 @@
 import { msg } from '@lingui/core/macro';
 import { styled } from '@linaria/react';
+import NextImage from 'next/image';
 
 import { getServerI18n } from '@/platform/i18n/get-server-i18n';
 import { HalftoneModel } from '@/platform/visuals/rigs/HalftoneModel';
@@ -43,10 +44,19 @@ const Item = styled.li`
   padding: ${spacing(4)};
 `;
 
+const AUDIENCE_STAGE_HEIGHT_PX = 240;
+
 const Stage = styled.div`
-  height: 240px;
+  height: ${AUDIENCE_STAGE_HEIGHT_PX}px;
   overflow: hidden;
   width: 100%;
+
+  img {
+    display: block;
+    height: 100%;
+    object-fit: contain;
+    width: 100%;
+  }
 `;
 
 const Text = styled.div`
@@ -78,6 +88,16 @@ export function CreatorAudiences() {
               <Stage aria-hidden data-model-slot={`creator-${audience.model}`}>
                 <HalftoneModel
                   modelUrl={`/models/${audience.model}.glb`}
+                  poster={
+                    <NextImage
+                      alt=""
+                      height={AUDIENCE_STAGE_HEIGHT_PX}
+                      src={`/images/partners/audiences/${audience.model}.webp`}
+                      unoptimized
+                      width={AUDIENCE_STAGE_HEIGHT_PX}
+                    />
+                  }
+                  reducedMotionMode="poster"
                   settings={CREATOR_AUDIENCE_MODEL_SETTINGS}
                 />
               </Stage>

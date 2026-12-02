@@ -1,16 +1,12 @@
 import { type HalftoneImageBackdropProps } from '@/platform/visuals/rigs/HalftoneImageBackdrop';
 import { paletteColorNumber } from '@/tokens';
 
-// The creator hero's full-bleed field, on the integrator hero's settings
-// (INTEGRATOR_HERO_BACKDROP): ribbons of fine lines crossing behind the copy,
-// drawn by ribbons.py, in grey dashes with a slow wave so the field moves.
-// The source is white behind the copy, so no dash lands under the heading or
-// the buttons; under the cursor the dashes turn blue.
+// The creator hero's halftone settings, on the integrator hero's: under the
+// cursor the dashes turn blue. CreatorReferralScene sets the image.
 export const CREATOR_HERO_BACKDROP: Pick<
   HalftoneImageBackdropProps,
-  'imageUrl' | 'settings'
+  'settings'
 > = {
-  imageUrl: '/images/partners/program-hero/creator-ribbons.webp',
   settings: {
     previewDistance: 4,
     imageFit: 'cover',
