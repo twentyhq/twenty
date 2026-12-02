@@ -1,4 +1,7 @@
-import { FieldMetadataType } from 'twenty-shared/types';
+import {
+  type FieldMetadataFormulaEvaluation,
+  FieldMetadataType,
+} from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { setFormulaFieldTreesThroughMutation } from 'src/engine/core-modules/application/application-manifest/utils/set-formula-field-trees-through-mutation.util';
@@ -9,10 +12,12 @@ import { FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK } from 'src/engine/metadata-modul
 const buildManifestField = ({
   name,
   expression,
+  evaluation,
   objectMetadataUniversalIdentifier = 'gadget-object-uid',
 }: {
   name: string;
   expression?: string;
+  evaluation?: FieldMetadataFormulaEvaluation;
   objectMetadataUniversalIdentifier?: string;
 }) =>
   getFlatFieldMetadataMock({
@@ -21,7 +26,9 @@ const buildManifestField = ({
     type: FieldMetadataType.NUMBER,
     objectMetadataId: objectMetadataUniversalIdentifier,
     objectMetadataUniversalIdentifier,
-    formula: isDefined(expression) ? { expression } : null,
+    formula: isDefined(expression)
+      ? { expression, ...(isDefined(evaluation) ? { evaluation } : {}) }
+      : null,
   });
 
 const buildManifestSupplierField = (
@@ -165,6 +172,36 @@ describe('setFormulaFieldTreesThroughMutation', () => {
       [doubledCount.universalIdentifier]: {
         formula: { tree: expect.any(Object), evaluation: 'STORED' },
       },
+    });
+  });
+
+  it('should let a manifest formula computed on write read another one, listed after it', () => {
+    const taxTwice = buildManifestField({
+      name: 'taxTwice',
+      expression: 'tax * 2',
+      evaluation: 'WRITE_TIME',
+    });
+    const tax = buildManifestField({
+      name: 'tax',
+      expression: 'price * 0.2',
+      evaluation: 'WRITE_TIME',
+    });
+    const fields = setTreesOf([taxTwice, tax]);
+
+    expect(fields[tax.universalIdentifier]?.formula).toMatchObject({
+      tree: { type: 'ARITHMETIC', operator: 'MULTIPLY' },
+      evaluation: 'WRITE_TIME',
+    });
+    expect(fields[taxTwice.universalIdentifier]?.formula).toMatchObject({
+      tree: {
+        type: 'ARITHMETIC',
+        operator: 'MULTIPLY',
+        left: {
+          type: 'FIELD',
+          fieldUniversalIdentifier: tax.universalIdentifier,
+        },
+      },
+      evaluation: 'WRITE_TIME',
     });
   });
 
