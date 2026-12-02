@@ -187,7 +187,7 @@ describe('useFormulaExpressionAnalysis', () => {
       );
     });
 
-    it('should compile again when the object fields change', () => {
+    it('should compile again when the object metadata item reference changes', () => {
       const { rerender } = renderAnalysisHook({
         formula: 'employees * 2',
         formulaEvaluation: 'QUERY_TIME',
