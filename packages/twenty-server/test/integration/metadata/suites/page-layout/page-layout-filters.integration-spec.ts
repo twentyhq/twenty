@@ -1,6 +1,7 @@
 import { createOnePageLayout } from 'test/integration/metadata/suites/page-layout/utils/create-one-page-layout.util';
 import { destroyOnePageLayout } from 'test/integration/metadata/suites/page-layout/utils/destroy-one-page-layout.util';
 import { findOnePageLayout } from 'test/integration/metadata/suites/page-layout/utils/find-one-page-layout.util';
+import { updateOnePageLayout } from 'test/integration/metadata/suites/page-layout/utils/update-one-page-layout.util';
 import { updateOnePageLayoutWithTabsAndWidgetsQueryFactory } from 'test/integration/metadata/suites/page-layout/utils/update-one-page-layout-with-tabs-and-widgets-query-factory.util';
 import { updateOnePageLayoutWithTabsAndWidgets } from 'test/integration/metadata/suites/page-layout/utils/update-one-page-layout-with-tabs-and-widgets.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
@@ -131,6 +132,17 @@ describe('Page layout filters', () => {
     expect(preserved.errors).toBeUndefined();
     expect(preserved.data.updatePageLayoutWithTabsAndWidgets).toEqual({
       name: 'Renamed dashboard',
+      filters: [updatedFilter],
+    });
+
+    const renamed = await updateOnePageLayout({
+      input: { id: pageLayoutId, name: 'Renamed in the layout API' },
+      gqlFields: PAGE_LAYOUT_FILTER_FIELDS,
+    });
+
+    expect(renamed.errors).toBeUndefined();
+    expect(renamed.data.updatePageLayout).toEqual({
+      name: 'Renamed in the layout API',
       filters: [updatedFilter],
     });
 
