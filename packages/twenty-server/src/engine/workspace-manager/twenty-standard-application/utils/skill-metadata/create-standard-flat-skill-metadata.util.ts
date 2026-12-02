@@ -695,7 +695,7 @@ A formula field computes its value from other fields; records never write it. It
 
 - Leave \`evaluation\` out for QUERY_TIME, computed on every read. A formula with an aggregate must be STORED
 - QUERY_TIME values are never written, so events, webhooks, workflow triggers and other formulas do not see them. When they must, use WRITE_TIME for a formula reading only its own record, or STORED
-- WRITE_TIME and STORED formulas read null on existing records until their backfill reaches them: do not report that as broken
+- WRITE_TIME and STORED formulas cannot read \`${EXPRESSION_NOW_VARIABLE_NAME}\` or \`updatedAt\`, and read null on existing records until their backfill reaches them: do not report that as broken
 
 ### CURRENCY formulas
 
