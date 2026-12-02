@@ -5,6 +5,7 @@ const OBJECT_METADATA_ITEMS = [
     id: 'company-metadata-id',
     nameSingular: 'company',
     namePlural: 'companies',
+    fields: [{ name: 'name' }],
   },
 ];
 
@@ -20,6 +21,14 @@ describe('getChatReferenceIdentityFromAppPath', () => {
     ],
     ['/objects/companies?viewId=view-id', { kind: 'view', viewId: 'view-id' }],
     [
+      '/objects/companies?viewId=',
+      { kind: 'records', objectMetadataId: 'company-metadata-id' },
+    ],
+    [
+      '/object/company/record-id#timeline',
+      { kind: 'record', objectNameSingular: 'company', recordId: 'record-id' },
+    ],
+    [
       '/settings/objects/companies',
       { kind: 'object', objectNameSingular: 'company' },
     ],
@@ -32,7 +41,10 @@ describe('getChatReferenceIdentityFromAppPath', () => {
     ['/settings/ai/skills/skill-id', { kind: 'skill', skillId: 'skill-id' }],
   ])('should map %s to a chat reference', (appPath, expected) => {
     expect(
-      getChatReferenceIdentityFromAppPath(appPath, OBJECT_METADATA_ITEMS),
+      getChatReferenceIdentityFromAppPath({
+        appPath,
+        objectMetadataItems: OBJECT_METADATA_ITEMS,
+      }),
     ).toEqual(expected);
   });
 
@@ -41,9 +53,14 @@ describe('getChatReferenceIdentityFromAppPath', () => {
     '/settings/applications/available',
     '/workflows',
     '/settings/general',
+    '/settings/objects/companies/object-search',
+    '/settings/objects/companies/new-index',
   ])('should not map %s', (appPath) => {
     expect(
-      getChatReferenceIdentityFromAppPath(appPath, OBJECT_METADATA_ITEMS),
+      getChatReferenceIdentityFromAppPath({
+        appPath,
+        objectMetadataItems: OBJECT_METADATA_ITEMS,
+      }),
     ).toBeNull();
   });
 });

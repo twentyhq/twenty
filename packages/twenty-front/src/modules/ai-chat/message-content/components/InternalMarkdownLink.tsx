@@ -33,10 +33,10 @@ export const InternalMarkdownLink = ({
   const isNavigationEnabled = useContext(ChatReferenceNavigationEnabledContext);
   const objectMetadataItems = useAtomStateValue(objectMetadataItemsSelector);
 
-  const referenceIdentity = getChatReferenceIdentityFromAppPath(
+  const referenceIdentity = getChatReferenceIdentityFromAppPath({
     appPath,
     objectMetadataItems,
-  );
+  });
 
   if (isDefined(referenceIdentity) && isNonEmptyString(children)) {
     return isBareUrl ? (
@@ -44,10 +44,15 @@ export const InternalMarkdownLink = ({
         reference={referenceIdentity}
         objectMetadataItems={objectMetadataItems}
         fallbackLabel={getBareUrlLabel(children)}
+        linkPath={appPath}
       />
     ) : (
       <ChatReferenceChip
-        reference={{ ...referenceIdentity, displayName: children }}
+        reference={{
+          ...referenceIdentity,
+          displayName: children,
+          linkPath: appPath,
+        }}
       />
     );
   }

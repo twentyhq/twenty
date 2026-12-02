@@ -43,7 +43,7 @@ export const StyledMarkdownContainer = styled.div<{
   }
 
   .markdown-link:hover {
-    text-decoration: underline;
+    text-decoration-line: underline;
     text-decoration-color: ${themeCssVariables.accent.accent7};
   }
 

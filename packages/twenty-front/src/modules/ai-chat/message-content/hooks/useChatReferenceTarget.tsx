@@ -44,7 +44,7 @@ type ChatReferenceTarget = ChatReferenceDestination & {
 };
 
 export const useChatReferenceTarget = (
-  reference: ChatReferenceIdentity & { displayName: string },
+  reference: ChatReferenceIdentity & { displayName: string; linkPath?: string },
 ): ChatReferenceTarget | null => {
   const theme = useTheme();
   const { getIcon } = useIcons();
@@ -248,7 +248,10 @@ export const useChatReferenceTarget = (
     return null;
   }
 
-  const to = hasPermission ? destination.path : undefined;
+  const to =
+    hasPermission && isDefined(destination.path)
+      ? (reference.linkPath ?? destination.path)
+      : undefined;
 
   return {
     ...destination,

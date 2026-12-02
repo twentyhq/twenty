@@ -8,6 +8,7 @@ describe('getBareUrlLabel', () => {
     ],
     ['https://www.acme.com/', 'acme.com'],
     ['http://docs.acme.com/guide#setup', 'docs.acme.com/guide'],
+    ['http://localhost:3000/docs', 'localhost:3000/docs'],
   ])('should shorten %s', (url, expected) => {
     expect(getBareUrlLabel(url)).toBe(expected);
   });

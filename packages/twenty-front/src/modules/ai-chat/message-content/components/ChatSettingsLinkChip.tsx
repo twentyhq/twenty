@@ -23,7 +23,9 @@ export const ChatSettingsLinkChip = ({
     (section) =>
       section.items.flatMap((item) => [item, ...(item.subItems ?? [])]),
   );
-  const settingsSubPath = path.replace(`/${AppPath.Settings}/`, '');
+  const [settingsSubPath] = path
+    .replace(`/${AppPath.Settings}/`, '')
+    .split(/[?#]/);
   const matchingNavigationItem = settingsNavigationItems
     .filter(
       (item) =>

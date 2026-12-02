@@ -23,7 +23,10 @@ export const MarkdownLink = ({
     isDefined(href) &&
     isString(children) &&
     [children, `https://${children}`, `http://${children}`].includes(href);
-  const internalAppPath = getInternalAppPath(href, window.location.origin);
+  const internalAppPath = getInternalAppPath({
+    href,
+    appOrigin: window.location.origin,
+  });
 
   if (isDefined(internalAppPath)) {
     return (

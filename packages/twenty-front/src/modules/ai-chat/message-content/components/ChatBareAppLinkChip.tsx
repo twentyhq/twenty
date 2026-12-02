@@ -10,38 +10,36 @@ type ChatBareAppLinkChipProps = {
   reference: ChatReferenceIdentity;
   objectMetadataItems: EnrichedObjectMetadataItem[];
   fallbackLabel: string;
+  linkPath: string;
 };
 
 export const ChatBareAppLinkChip = ({
   reference,
   objectMetadataItems,
   fallbackLabel,
+  linkPath,
 }: ChatBareAppLinkChipProps) => {
   const { view } = useViewById(
     reference.kind === 'view' ? reference.viewId : null,
   );
 
-  const findObjectMetadataItem = (
-    predicate: (objectMetadataItem: EnrichedObjectMetadataItem) => boolean,
-  ) => objectMetadataItems.find(predicate);
+  const referencedObjectMetadataItem = objectMetadataItems.find(
+    (objectMetadataItem) =>
+      reference.kind === 'records'
+        ? objectMetadataItem.id === reference.objectMetadataId
+        : 'objectNameSingular' in reference &&
+          objectMetadataItem.nameSingular === reference.objectNameSingular,
+  );
 
   const getDisplayName = (): string | undefined => {
     switch (reference.kind) {
       case 'records':
-        return findObjectMetadataItem(
-          (objectMetadataItem) =>
-            objectMetadataItem.id === reference.objectMetadataId,
-        )?.labelPlural;
       case 'object':
-        return findObjectMetadataItem(
-          (objectMetadataItem) =>
-            objectMetadataItem.nameSingular === reference.objectNameSingular,
-        )?.labelPlural;
+        return referencedObjectMetadataItem?.labelPlural;
       case 'field':
-        return findObjectMetadataItem(
-          (objectMetadataItem) =>
-            objectMetadataItem.nameSingular === reference.objectNameSingular,
-        )?.fields.find((field) => field.name === reference.fieldName)?.label;
+        return referencedObjectMetadataItem?.fields.find(
+          (field) => field.name === reference.fieldName,
+        )?.label;
       case 'view':
         return view?.name;
       case 'record':
@@ -54,20 +52,14 @@ export const ChatBareAppLinkChip = ({
     }
   };
 
-  if (reference.kind === 'record') {
-    const recordObjectMetadataItem = findObjectMetadataItem(
-      (objectMetadataItem) =>
-        objectMetadataItem.nameSingular === reference.objectNameSingular,
+  if (reference.kind === 'record' && isDefined(referencedObjectMetadataItem)) {
+    return (
+      <ChatBareRecordLinkChip
+        objectMetadataItem={referencedObjectMetadataItem}
+        recordId={reference.recordId}
+        linkPath={linkPath}
+      />
     );
-
-    if (isDefined(recordObjectMetadataItem)) {
-      return (
-        <ChatBareRecordLinkChip
-          objectMetadataItem={recordObjectMetadataItem}
-          recordId={reference.recordId}
-        />
-      );
-    }
   }
 
   return (
@@ -75,6 +67,7 @@ export const ChatBareAppLinkChip = ({
       reference={{
         ...reference,
         displayName: getDisplayName() ?? fallbackLabel,
+        linkPath,
       }}
     />
   );

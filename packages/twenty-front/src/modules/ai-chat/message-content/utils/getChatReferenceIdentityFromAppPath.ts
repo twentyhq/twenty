@@ -1,6 +1,7 @@
 import { matchPath } from 'react-router-dom';
 import { type ChatReferenceIdentity } from 'twenty-shared/ai';
 import { AppPath, SettingsPath } from 'twenty-shared/types';
+import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 
 import { getRecordShowParamsFromPath } from '@/side-panel/routing/utils/getRecordShowParamsFromPath';
@@ -9,24 +10,32 @@ type ObjectMetadataNames = {
   id: string;
   nameSingular: string;
   namePlural: string;
+  fields: { name: string }[];
 };
 
 const getSettingsPattern = (settingsPath: SettingsPath) =>
   `/${AppPath.Settings}/${settingsPath}`;
 
-const findByNamePlural = (
-  objectMetadataItems: ObjectMetadataNames[],
-  namePlural: string | undefined,
-) =>
+const findByNamePlural = ({
+  objectMetadataItems,
+  namePlural,
+}: {
+  objectMetadataItems: ObjectMetadataNames[];
+  namePlural: string | undefined;
+}) =>
   objectMetadataItems.find(
     (objectMetadataItem) => objectMetadataItem.namePlural === namePlural,
   );
 
-const getRecordIndexReferenceIdentity = (
-  pathname: string,
-  search: string,
-  objectMetadataItems: ObjectMetadataNames[],
-): ChatReferenceIdentity | null => {
+const getRecordIndexReferenceIdentity = ({
+  pathname,
+  search,
+  objectMetadataItems,
+}: {
+  pathname: string;
+  search: string;
+  objectMetadataItems: ObjectMetadataNames[];
+}): ChatReferenceIdentity | null => {
   const recordIndexMatch = matchPath(AppPath.RecordIndexPage, pathname);
 
   if (!isDefined(recordIndexMatch)) {
@@ -35,24 +44,27 @@ const getRecordIndexReferenceIdentity = (
 
   const viewId = new URLSearchParams(search).get('viewId');
 
-  if (isDefined(viewId)) {
+  if (isNonEmptyString(viewId)) {
     return { kind: 'view', viewId };
   }
 
-  const objectMetadataItem = findByNamePlural(
+  const objectMetadataItem = findByNamePlural({
     objectMetadataItems,
-    recordIndexMatch.params.objectNamePlural,
-  );
+    namePlural: recordIndexMatch.params.objectNamePlural,
+  });
 
   return isDefined(objectMetadataItem)
     ? { kind: 'records', objectMetadataId: objectMetadataItem.id }
     : null;
 };
 
-const getDataModelReferenceIdentity = (
-  pathname: string,
-  objectMetadataItems: ObjectMetadataNames[],
-): ChatReferenceIdentity | null => {
+const getDataModelReferenceIdentity = ({
+  pathname,
+  objectMetadataItems,
+}: {
+  pathname: string;
+  objectMetadataItems: ObjectMetadataNames[];
+}): ChatReferenceIdentity | null => {
   const fieldMatch = matchPath(
     getSettingsPattern(SettingsPath.ObjectFieldEdit),
     pathname,
@@ -61,22 +73,24 @@ const getDataModelReferenceIdentity = (
     getSettingsPattern(SettingsPath.ObjectDetail),
     pathname,
   );
-  const objectMetadataItem = findByNamePlural(
+  const objectMetadataItem = findByNamePlural({
     objectMetadataItems,
-    (fieldMatch ?? objectMatch)?.params.objectNamePlural,
-  );
+    namePlural: (fieldMatch ?? objectMatch)?.params.objectNamePlural,
+  });
 
   if (!isDefined(objectMetadataItem)) {
     return null;
   }
 
-  const fieldName = fieldMatch?.params.fieldName;
+  const field = objectMetadataItem.fields.find(
+    (objectField) => objectField.name === fieldMatch?.params.fieldName,
+  );
 
-  if (isDefined(fieldName)) {
+  if (isDefined(field)) {
     return {
       kind: 'field',
       objectNameSingular: objectMetadataItem.nameSingular,
-      fieldName,
+      fieldName: field.name,
     };
   }
 
@@ -114,11 +128,15 @@ const getSettingsEntityReferenceIdentity = (
   return isDefined(skillId) ? { kind: 'skill', skillId } : null;
 };
 
-export const getChatReferenceIdentityFromAppPath = (
-  appPath: string,
-  objectMetadataItems: ObjectMetadataNames[],
-): ChatReferenceIdentity | null => {
-  const recordShowParams = getRecordShowParamsFromPath(appPath);
+export const getChatReferenceIdentityFromAppPath = ({
+  appPath,
+  objectMetadataItems,
+}: {
+  appPath: string;
+  objectMetadataItems: ObjectMetadataNames[];
+}): ChatReferenceIdentity | null => {
+  const [appPathWithoutHash] = appPath.split('#');
+  const recordShowParams = getRecordShowParamsFromPath(appPathWithoutHash);
 
   if (isDefined(recordShowParams)) {
     return {
@@ -128,11 +146,15 @@ export const getChatReferenceIdentityFromAppPath = (
     };
   }
 
-  const [pathname, search = ''] = appPath.split('?');
+  const [pathname, search = ''] = appPathWithoutHash.split('?');
 
   return (
-    getRecordIndexReferenceIdentity(pathname, search, objectMetadataItems) ??
-    getDataModelReferenceIdentity(pathname, objectMetadataItems) ??
+    getRecordIndexReferenceIdentity({
+      pathname,
+      search,
+      objectMetadataItems,
+    }) ??
+    getDataModelReferenceIdentity({ pathname, objectMetadataItems }) ??
     getSettingsEntityReferenceIdentity(pathname)
   );
 };

@@ -312,6 +312,19 @@ describe('ChatReferenceChip', () => {
     expect(screen.getByTestId('location-probe')).toHaveTextContent(href);
   });
 
+  it('should keep the filters of the link it was written from', () => {
+    const { reference, href } = findCase('records');
+    const linkPath = `${href}?filter[name][eq]=Acme`;
+
+    renderWithReferences(
+      <ChatReferenceChip reference={{ ...reference, linkPath }} />,
+    );
+
+    expect(
+      screen.getByText(reference.displayName).closest('a'),
+    ).toHaveAttribute('href', linkPath);
+  });
+
   it('should open a record only when its reference is clicked', async () => {
     renderWithReferences(
       <ChatReferenceChip reference={findCase('record').reference} />,

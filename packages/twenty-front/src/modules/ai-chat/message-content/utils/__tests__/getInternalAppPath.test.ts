@@ -8,9 +8,13 @@ describe('getInternalAppPath', () => {
       'https://acme.twenty.com/objects/companies?viewId=1',
       '/objects/companies?viewId=1',
     ],
+    [
+      'https://acme.twenty.com/settings/applications#installed',
+      '/settings/applications#installed',
+    ],
     ['/object/company/1', '/object/company/1'],
   ])('should return the app path of %s', (href, expected) => {
-    expect(getInternalAppPath(href, APP_ORIGIN)).toBe(expected);
+    expect(getInternalAppPath({ href, appOrigin: APP_ORIGIN })).toBe(expected);
   });
 
   it.each([
@@ -19,8 +23,9 @@ describe('getInternalAppPath', () => {
     '//example.com/path',
     'mailto:sarah@acme.com',
     '#section',
+    'blob:https://acme.twenty.com/1b9d6bcd',
     undefined,
   ])('should not treat %s as an app path', (href) => {
-    expect(getInternalAppPath(href, APP_ORIGIN)).toBeUndefined();
+    expect(getInternalAppPath({ href, appOrigin: APP_ORIGIN })).toBeUndefined();
   });
 });

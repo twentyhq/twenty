@@ -10,11 +10,13 @@ import { useFindOneRecord } from '@/object-record/hooks/useFindOneRecord';
 type ChatBareRecordLinkChipProps = {
   objectMetadataItem: EnrichedObjectMetadataItem;
   recordId: string;
+  linkPath: string;
 };
 
 export const ChatBareRecordLinkChip = ({
   objectMetadataItem,
   recordId,
+  linkPath,
 }: ChatBareRecordLinkChipProps) => {
   const labelIdentifierFieldMetadataItem =
     getLabelIdentifierFieldMetadataItem(objectMetadataItem);
@@ -46,6 +48,7 @@ export const ChatBareRecordLinkChip = ({
         displayName: isNonEmptyString(recordName)
           ? recordName
           : objectMetadataItem.labelSingular,
+        linkPath,
       }}
     />
   );

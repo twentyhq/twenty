@@ -10,8 +10,8 @@ export const getBareUrlLabel = (url: string): string => {
     return url;
   }
 
-  const hostname = parsedUrl.hostname.replace(WWW_PREFIX_REGEX, '');
+  const host = parsedUrl.host.replace(WWW_PREFIX_REGEX, '');
   const pathname = parsedUrl.pathname.replace(TRAILING_SLASHES_REGEX, '');
 
-  return `${hostname}${pathname}`;
+  return `${host}${pathname}`;
 };

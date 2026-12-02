@@ -5,7 +5,7 @@ import { ChatLinkChip } from '@/ai-chat/message-content/components/ChatLinkChip'
 import { useChatReferenceTarget } from '@/ai-chat/message-content/hooks/useChatReferenceTarget';
 
 type ChatReferenceChipProps = {
-  reference: ChatReferenceIdentity & { displayName: string };
+  reference: ChatReferenceIdentity & { displayName: string; linkPath?: string };
 };
 
 export const ChatReferenceChip = ({ reference }: ChatReferenceChipProps) => {
