@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { isDefined } from 'twenty-shared/utils';
 
+import { PAUSING_TOOLS } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/constants/pausing-tools.constant';
 import { findAwaitingPausingTool } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/find-awaiting-pausing-tool.util';
 import { AgentChatThreadParticipantService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-participant.service';
 import { AgentChatThreadRecordEventService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-record-event.service';
@@ -59,7 +60,10 @@ export class ToolCallAnswerRecorderService {
     });
 
     return parts.filter(
-      (part) => readToolCallStatus(part.toolOutput) === 'queued',
+      (part) =>
+        isDefined(part.toolName) &&
+        PAUSING_TOOLS.has(part.toolName) &&
+        readToolCallStatus(part.toolOutput) === 'queued',
     );
   }
 

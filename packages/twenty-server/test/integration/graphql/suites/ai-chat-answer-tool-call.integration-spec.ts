@@ -546,6 +546,14 @@ describe('Answering a chat tool call', () => {
       ['approved-by-jony', USER_WORKSPACE_DATA_SEED_IDS.JONY],
       ['approved-by-jane', userWorkspaceId],
     ]);
+    expect(
+      executeTool.mock.calls.map(
+        ([, , toolContext]) => toolContext.authContext,
+      ),
+    ).toMatchObject([
+      { workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY },
+      { workspaceMemberId },
+    ]);
     expect(await readToolCallResult('approved-by-jony')).toMatchObject({
       status: 'approved',
       decidedByWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
@@ -578,6 +586,41 @@ describe('Answering a chat tool call', () => {
       { status: 'failed', decidedByWorkspaceMemberId: formerMemberId },
     );
     expect(await readToolCallStatus('approved-last')).toBe('approved');
+
+    executeTool.mockRestore();
+  });
+
+  it('leaves out of the batch another tool whose result reads queued', async () => {
+    await pauseOnProposal('response-reads-queued', 'approved-alone');
+
+    const otherToolOutput = {
+      success: true,
+      message: 'Request sent',
+      result: { status: 'queued' },
+    };
+
+    await global.testDataSource.query(
+      `UPDATE "${schema}"."inboxMessagePart"
+       SET "toolName" = 'http_request', "toolInput" = '{}'::jsonb, "toolOutput" = $2::jsonb
+       WHERE "toolCallId" = $1`,
+      ['response-reads-queued', JSON.stringify(otherToolOutput)],
+    );
+
+    const executeTool = mockToolExecution();
+
+    const last = await decideOn({
+      toolCallId: 'approved-alone',
+      decision: 'approve',
+    });
+
+    expect(last.body.errors).toBeUndefined();
+    expect(
+      executeTool.mock.calls.map(([, toolArguments]) => toolArguments),
+    ).toEqual([{ name: 'approved-alone' }]);
+    expect(await readToolCallStatus('approved-alone')).toBe('approved');
+    expect(await readToolCallResult('response-reads-queued')).toEqual(
+      otherToolOutput.result,
+    );
 
     executeTool.mockRestore();
   });
