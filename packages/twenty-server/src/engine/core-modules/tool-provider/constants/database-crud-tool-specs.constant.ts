@@ -23,7 +23,7 @@ export const DATABASE_CRUD_TOOL_SPECS: Record<
     verb: msg`Search`,
     isPlural: true,
     isReadOnly: true,
-    usesRelationTargets: true,
+    shouldResolveRelationTargets: true,
     isAvailable: ({ canReadRecords }) => canReadRecords,
     buildDescription: ({ labelPlural }) =>
       `Search for ${labelPlural} records using flexible filtering criteria. Supports exact matches, pattern matching, ranges, and null checks. Use limit/offset for pagination and orderBy for sorting. Filter fields are top-level arguments — pass each field as its own key (e.g. { id: { eq: "record-id" } }; composite fields take their sub-field: { <field>: { <subField>: { ilike: "%ada%" } } }; relations take a filter on the related record's fields, one relation deep: { <relation>: { name: { ilike: "%acme%" } } }); do NOT wrap them in a "filter" object and do NOT place a bare operator like "ilike"/"eq" at the top level. Combine conditions with and/or/not. Returns an array of matching records with their full data, plus a "count" of total matches and a "hasNextPage" flag. When "hasNextPage" is true, more records match than were returned: continue with a higher offset (or increase the limit) before concluding a record is absent or answering count/enumeration questions.`,
@@ -51,7 +51,7 @@ export const DATABASE_CRUD_TOOL_SPECS: Record<
     verb: msg`Group`,
     isPlural: true,
     isReadOnly: true,
-    usesRelationTargets: true,
+    shouldResolveRelationTargets: true,
     isAvailable: ({ canReadRecords }) => canReadRecords,
     buildDescription: ({ labelPlural }) =>
       `Group ${labelPlural} records by one or two fields and compute an aggregate (COUNT, SUM, AVG, MIN, MAX, etc.). Use for questions like "how many deals per stage?" or "total revenue by company". Returns groups with dimension values and aggregate results, ordered by the aggregate value.`,

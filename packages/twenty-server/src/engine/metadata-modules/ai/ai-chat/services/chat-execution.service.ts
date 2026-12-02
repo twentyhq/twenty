@@ -394,13 +394,15 @@ export class ChatExecutionService {
       toolset: {
         registryAccess: {
           type: 'assistant',
-          toolContext,
-          excludedToolNames: isWorkspaceSetupConversation
-            ? new Set([
-                ...AI_CHAT_EXCLUDED_TOOL_NAMES,
-                ATTACH_CONVERSATION_TO_RECORDS_TOOL_NAME,
-              ])
-            : AI_CHAT_EXCLUDED_TOOL_NAMES,
+          toolContext: {
+            ...toolContext,
+            excludedToolNames: isWorkspaceSetupConversation
+              ? new Set([
+                  ...AI_CHAT_EXCLUDED_TOOL_NAMES,
+                  ATTACH_CONVERSATION_TO_RECORDS_TOOL_NAME,
+                ])
+              : AI_CHAT_EXCLUDED_TOOL_NAMES,
+          },
           preloadedToolNames: AI_CHAT_TOOL_NAMES_TO_PRELOAD,
         },
         pausingTools: createHumanInputTools(),
