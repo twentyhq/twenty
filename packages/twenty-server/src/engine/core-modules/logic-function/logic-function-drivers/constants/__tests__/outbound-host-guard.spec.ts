@@ -4,6 +4,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 
+import { OUTBOUND_HOST_MATCH_CASES } from 'twenty-shared/testing';
+
 import { PREBUILT_BUNDLE_FILE_NAME } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
 
 // This spec lives outside executor/ because that folder is copied whole into the Lambda zip.
@@ -175,6 +177,22 @@ console.log(
 );
 `;
 
+const MATCH_CASES_SCENARIO = `
+import { isOutboundHostAllowed } from './outbound-host-guard.mjs';
+
+const matchCases = JSON.parse(process.argv[2]);
+
+console.log(
+  JSON.stringify(
+    matchCases.map(({ host, allowedOutboundHosts }) => ({
+      host,
+      allowedOutboundHosts,
+      isAllowed: isOutboundHostAllowed({ host, allowedOutboundHosts }),
+    })),
+  ),
+);
+`;
+
 describe('outbound host guard', () => {
   let executorDirectory: string;
 
@@ -226,5 +244,20 @@ describe('outbound host guard', () => {
       nextRestrictedInvocation: 'ERR_OUTBOUND_HOST_NOT_ALLOWED',
       afterUnrestrictedInvocation: 'ok',
     });
+  });
+
+  it('matches hosts like the shared isOutboundHostAllowed', async () => {
+    await fs.writeFile(
+      join(executorDirectory, 'match-cases.mjs'),
+      MATCH_CASES_SCENARIO,
+    );
+
+    const { stdout } = await promisify(execFile)(
+      process.execPath,
+      ['match-cases.mjs', JSON.stringify(OUTBOUND_HOST_MATCH_CASES)],
+      { cwd: executorDirectory },
+    );
+
+    expect(JSON.parse(stdout)).toEqual(OUTBOUND_HOST_MATCH_CASES);
   });
 });

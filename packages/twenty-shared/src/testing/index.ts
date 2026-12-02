@@ -7,6 +7,7 @@
  *                              |___/
  */
 
+export { OUTBOUND_HOST_MATCH_CASES } from './constants/OutboundHostMatchCases';
 export { eachTestingContextFilter } from './EachTestingContextFilter';
 export type { EachTestingContext } from './types/EachTestingContext';
 export type { SuccessfulAndFailingTestCases } from './types/SuccessfulAndFailingTestCases';

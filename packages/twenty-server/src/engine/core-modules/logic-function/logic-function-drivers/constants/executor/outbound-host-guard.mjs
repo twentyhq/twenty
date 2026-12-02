@@ -51,22 +51,19 @@ const matchesHostPattern = ({ host, pattern }) => {
   return apply(stringEndsWith, host, [dottedSuffix]);
 };
 
-const isHostAllowed = (host) => {
-  if (allowedHostPatterns === null) {
-    return true;
-  }
-
+// A copy of twenty-shared's isOutboundHostAllowed on captured built-ins; the spec checks they agree.
+export const isOutboundHostAllowed = ({ host, allowedOutboundHosts }) => {
   if (typeof host !== 'string') {
     return false;
   }
 
   const normalizedHost = normalizeHost(host);
 
-  for (let index = 0; index < allowedHostPatterns.length; index++) {
+  for (let index = 0; index < allowedOutboundHosts.length; index++) {
     if (
       matchesHostPattern({
         host: normalizedHost,
-        pattern: allowedHostPatterns[index],
+        pattern: allowedOutboundHosts[index],
       })
     ) {
       return true;
@@ -75,6 +72,10 @@ const isHostAllowed = (host) => {
 
   return false;
 };
+
+const isHostAllowed = (host) =>
+  allowedHostPatterns === null ||
+  isOutboundHostAllowed({ host, allowedOutboundHosts: allowedHostPatterns });
 
 const buildNotAllowedError = (target) => {
   const error = new ErrorConstructor(

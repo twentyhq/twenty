@@ -443,6 +443,7 @@ export { getUrlHostnameOrThrow } from './url/getUrlHostnameOrThrow';
 export { intersectIframeMediaPermissions } from './url/intersectIframeMediaPermissions';
 export { isAbsoluteUrl } from './url/isAbsoluteUrl';
 export { isHttpUrl } from './url/isHttpUrl';
+export { isOutboundHostAllowed } from './url/isOutboundHostAllowed';
 export { isSafeInternalPath } from './url/isSafeInternalPath';
 export { isSafeUrl } from './url/isSafeUrl';
 export { isValidDomain } from './url/isValidDomain';
