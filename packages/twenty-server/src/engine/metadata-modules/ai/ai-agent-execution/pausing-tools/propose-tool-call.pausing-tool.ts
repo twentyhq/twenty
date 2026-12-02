@@ -398,14 +398,11 @@ export const PROPOSE_TOOL_CALL_PAUSING_TOOL = definePausingTool<
     } satisfies ProposeToolCallToolResult,
   }),
   toQueuedCompletion: ({ output, input, pendingToolOutput }) => {
-    if (output.decision !== 'approve') {
+    const { proposal, isReadable } = readProposal(input, pendingToolOutput);
+
+    if (output.decision !== 'approve' || !isReadable) {
       return undefined;
     }
-
-    const { proposal, isReadable } = readProposal(input, pendingToolOutput);
-    const approvedToolName = isReadable
-      ? (output.toolName ?? proposal.toolName)
-      : proposal.toolName;
 
     return {
       toolResult: {
@@ -419,12 +416,12 @@ export const PROPOSE_TOOL_CALL_PAUSING_TOOL = definePausingTool<
       },
       answerText: buildApprovalAnswerText(
         proposal,
-        approvedToolName,
+        output.toolName ?? proposal.toolName,
         output.feedback?.trim(),
       ),
     };
   },
-  toCancelledQueuedToolResult: (input, queuedToolOutput) => ({
+  toCancelledQueuedToolResult: ({ input, queuedToolOutput }) => ({
     success: true,
     message:
       'The user approved this call, but it was cancelled before it ran, so it was not run. Do not run it unless the user asks for it again.',

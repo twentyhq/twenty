@@ -332,14 +332,16 @@ describe('PROPOSE_TOOL_CALL_PAUSING_TOOL', () => {
       ).toBeUndefined();
     });
 
-    it('runs a queued approval from the answer kept next to it', async () => {
+    it('does not queue an approval whose proposal cannot be read back, since it can never run', () => {
+      expect(
+        parseCall(null).toQueuedCompletion?.({ decision: 'approve' }),
+      ).toBeUndefined();
+    });
+
+    it('reads the proposal back from a queued card when the approval runs', async () => {
       const queuedCall = parseCall({
         success: true,
         result: { status: 'queued', proposal: PROPOSAL },
-        queuedAnswer: {
-          output: { decision: 'approve' },
-          workspaceMemberId: 'member-1',
-        },
       });
       const executeTool = jest
         .fn()

@@ -36,8 +36,8 @@ export type PausingToolDefinition<TInput, TOutput> = {
     input: TInput;
     pendingToolOutput: unknown;
   }) => PausingToolCompletion | undefined;
-  toCancelledQueuedToolResult?: (
-    input: TInput,
-    queuedToolOutput: unknown,
-  ) => Record<string, unknown>;
+  toCancelledQueuedToolResult?: (args: {
+    input: TInput;
+    queuedToolOutput: unknown;
+  }) => Record<string, unknown>;
 };

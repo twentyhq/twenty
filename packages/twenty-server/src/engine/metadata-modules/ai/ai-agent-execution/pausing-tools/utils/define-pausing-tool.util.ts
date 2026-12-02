@@ -58,7 +58,10 @@ export const definePausingTool = <
       ...(isDefined(toCancelledQueuedToolResult)
         ? {
             toCancelledQueuedToolResult: () =>
-              toCancelledQueuedToolResult(input, pendingToolOutput),
+              toCancelledQueuedToolResult({
+                input,
+                queuedToolOutput: pendingToolOutput,
+              }),
           }
         : {}),
       validate: (output) => {
