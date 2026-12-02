@@ -74,8 +74,10 @@ export class ConnectionProviderAuthorizationStateService {
     return this.jwtWrapperService.signAsyncOrThrow(payload, { expiresIn });
   }
 
-  async signAsReference(args: SignAuthorizationStateArgs): Promise<string> {
-    const signedState = await this.sign(args);
+  async signAsReference(
+    signAuthorizationStateArgs: SignAuthorizationStateArgs,
+  ): Promise<string> {
+    const signedState = await this.sign(signAuthorizationStateArgs);
     const stateReference = randomBytes(32).toString('base64url');
 
     await this.cacheStorage.set(
