@@ -5,6 +5,7 @@ import { AppPath, StandardObjectNameSingular } from 'twenty-shared/types';
 import { getAppPath, isDefined } from 'twenty-shared/utils';
 
 import { getSidePanelCommandMenuDropdownIdFromCommandMenuId } from '@/command-menu-item/utils/getSidePanelCommandMenuDropdownIdFromCommandMenuId';
+import { getStateWithSplitViewHistoryState } from '@/object-record/record-split-view/utils/getStateWithSplitViewHistoryState';
 import { computeRecordShowComponentInstanceId } from '@/object-record/record-show/utils/computeRecordShowComponentInstanceId';
 import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
@@ -65,17 +66,28 @@ export const useNavigateToRecordPageFromSidePanel = () => {
         ? store.get(panelParentViewState)
         : undefined;
 
+      const destinationParentView =
+        parentView?.parentViewObjectNameSingular === objectNameSingular
+          ? parentView
+          : undefined;
       store.set(
         contextStoreRecordShowParentViewComponentState.atomFamily({
           instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
         }),
-        isDefined(parentView) &&
-          parentView.parentViewObjectNameSingular === objectNameSingular
-          ? parentView
-          : undefined,
+        destinationParentView,
       );
 
-      navigate(destinationPath, { surface: 'main' });
+      navigate(destinationPath, {
+        surface: 'main',
+        state: isDefined(destinationParentView)
+          ? getStateWithSplitViewHistoryState({
+              state: null,
+              splitViewHistoryState: {
+                parentViews: { first: destinationParentView },
+              },
+            })
+          : undefined,
+      });
 
       if (isDefined(sidePanelPageInstanceId)) {
         const baseCommandMenuInstanceId =
