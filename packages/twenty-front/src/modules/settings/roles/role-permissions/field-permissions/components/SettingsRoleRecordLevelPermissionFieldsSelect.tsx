@@ -6,7 +6,14 @@ import { getFieldPermissionWithAllowedChange } from '@/settings/roles/role-permi
 import { getRecordLevelPermissionFieldsSelectState } from '@/settings/roles/role-permissions/field-permissions/utils/getRecordLevelPermissionFieldsSelectState';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
+import { styled } from '@linaria/react';
 import { v4 } from 'uuid';
+
+const FIELDS_SELECT_WIDTH = 200;
+
+const StyledFieldsSelectContainer = styled.div`
+  width: ${FIELDS_SELECT_WIDTH}px;
+`;
 
 type SettingsRoleRecordLevelPermissionFieldsSelectProps = {
   roleId: string;
@@ -79,14 +86,16 @@ export const SettingsRoleRecordLevelPermissionFieldsSelect = ({
   };
 
   return (
-    <SettingsRoleFieldsSelect
-      fieldMetadataItems={fieldsSelectState.fieldMetadataItems}
-      allowedFieldIds={fieldsSelectState.allowedFieldIds}
-      lockedReasonByFieldId={fieldsSelectState.lockedReasonByFieldId}
-      dropdownId={`settings-role-record-level-permission-fields-${mode}-${rowLevelPermissionPredicateGroupId}`}
-      mode={mode}
-      disabled={disabled}
-      onFieldAllowedChange={handleFieldAllowedChange}
-    />
+    <StyledFieldsSelectContainer>
+      <SettingsRoleFieldsSelect
+        fieldMetadataItems={fieldsSelectState.fieldMetadataItems}
+        allowedFieldIds={fieldsSelectState.allowedFieldIds}
+        lockedReasonByFieldId={fieldsSelectState.lockedReasonByFieldId}
+        dropdownId={`settings-role-record-level-permission-fields-${mode}-${rowLevelPermissionPredicateGroupId}`}
+        mode={mode}
+        disabled={disabled}
+        onFieldAllowedChange={handleFieldAllowedChange}
+      />
+    </StyledFieldsSelectContainer>
   );
 };

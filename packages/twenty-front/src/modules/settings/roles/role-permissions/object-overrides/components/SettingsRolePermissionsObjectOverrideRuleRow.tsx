@@ -49,11 +49,26 @@ export const SettingsRolePermissionsObjectOverrideRuleRow = ({
   const ruleLabel = getRuleLabel(predicates);
   const hasRuleLabel = isNonEmptyString(ruleLabel);
 
+  const handleOpenRule = () => openRowLevelPermissionRulePage(rule.id);
+
   return (
     <TableRow
       gridTemplateColumns={OBJECT_OVERRIDE_PANEL_GRID_TEMPLATE_COLUMNS}
-      onClick={
-        isEditable ? () => openRowLevelPermissionRulePage(rule.id) : undefined
+      onClick={isEditable ? handleOpenRule : undefined}
+      role={isEditable ? 'button' : undefined}
+      tabIndex={isEditable ? 0 : undefined}
+      onKeyDown={
+        isEditable
+          ? (event) => {
+              if (
+                event.target === event.currentTarget &&
+                (event.key === 'Enter' || event.key === ' ')
+              ) {
+                event.preventDefault();
+                handleOpenRule();
+              }
+            }
+          : undefined
       }
     >
       <TableCell

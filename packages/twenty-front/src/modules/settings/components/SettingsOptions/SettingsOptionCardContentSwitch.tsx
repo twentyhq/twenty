@@ -34,6 +34,12 @@ const StyledSettingsCardTrailingContainer = styled.div`
   margin-left: auto;
 `;
 
+const StyledSettingsCardAdornmentContainer = styled.span`
+  &:empty {
+    display: none;
+  }
+`;
+
 const StyledSettingsCardSwitchButtonContainer = styled.span`
   align-items: center;
   display: flex;
@@ -99,7 +105,9 @@ export const SettingsOptionCardContentSwitch = ({
           </StyledSettingsCardTextContainer>
           <StyledSettingsCardTrailingContainer>
             {isDefined(adornment) && (
-              <Card.Control render={<span />}>{adornment}</Card.Control>
+              <Card.Control render={<StyledSettingsCardAdornmentContainer />}>
+                {adornment}
+              </Card.Control>
             )}
             <Card.Control render={<StyledSettingsCardSwitchButtonContainer />}>
               <Switch

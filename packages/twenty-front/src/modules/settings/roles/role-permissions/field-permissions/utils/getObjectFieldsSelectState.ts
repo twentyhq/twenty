@@ -60,7 +60,14 @@ export const getObjectFieldsSelectState = ({
       ({ fieldMetadataId }) => fieldMetadataId === field.id,
     );
 
-    if (isFieldAllowedByFieldPermission({ fieldPermission, mode })) {
+    const isAlwaysVisibleLabelIdentifier =
+      mode === 'read' &&
+      field.id === objectMetadataItem.labelIdentifierFieldMetadataId;
+
+    if (
+      isAlwaysVisibleLabelIdentifier ||
+      isFieldAllowedByFieldPermission({ fieldPermission, mode })
+    ) {
       allowedFieldIds.push(field.id);
     }
 

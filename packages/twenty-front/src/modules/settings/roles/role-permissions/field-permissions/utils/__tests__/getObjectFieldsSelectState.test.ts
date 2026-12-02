@@ -70,4 +70,16 @@ describe('getObjectFieldsSelectState', () => {
       'createdBy',
     ]);
   });
+
+  it('counts the label identifier as seen even when a stale restriction hides it', () => {
+    const { allowedFieldIds } = getObjectFieldsSelectState({
+      objectMetadataItem: OBJECT_METADATA_ITEM,
+      fieldPermissions: [
+        buildFieldPermission('name', { canReadFieldValue: false }),
+      ],
+      mode: 'read',
+    });
+
+    expect(allowedFieldIds).toEqual(['city', 'createdBy', 'name']);
+  });
 });

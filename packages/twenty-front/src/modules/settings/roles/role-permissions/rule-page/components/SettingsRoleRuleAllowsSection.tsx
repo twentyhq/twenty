@@ -13,22 +13,11 @@ import { getObjectOperationsWithReadDependency } from '@/settings/roles/role-per
 import { getRecordsGrantOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getRecordsGrantOperations';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
-import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { isDefined } from 'twenty-shared/utils';
 import { Section } from 'twenty-ui/components/layout';
 import { Card } from 'twenty-ui/primitives/surfaces';
 import { type RowLevelPermissionRule } from '~/generated-metadata/graphql';
-
-const FIELDS_SELECT_WIDTH = 200;
-
-const StyledFieldsSelectContainer = styled.div`
-  width: ${FIELDS_SELECT_WIDTH}px;
-
-  &:empty {
-    display: none;
-  }
-`;
 
 type SettingsRoleRuleAllowsSectionProps = {
   roleId: string;
@@ -160,20 +149,18 @@ export const SettingsRoleRuleAllowsSection = ({
               onChange={() => toggleOperation(operation)}
               adornment={
                 hasFieldsSelect && isDefined(rootPredicateGroupId) ? (
-                  <StyledFieldsSelectContainer>
-                    <SettingsRoleRecordLevelPermissionFieldsSelect
-                      roleId={roleId}
-                      objectMetadataItem={objectMetadataItem}
-                      rowLevelPermissionPredicateGroupId={rootPredicateGroupId}
-                      mode={
-                        operation === 'canReadObjectRecords' ? 'read' : 'update'
-                      }
-                      disabled={
-                        !settingsDraftRole.areRecordPermissionsEditable ||
-                        !ruleOperations.includes(operation)
-                      }
-                    />
-                  </StyledFieldsSelectContainer>
+                  <SettingsRoleRecordLevelPermissionFieldsSelect
+                    roleId={roleId}
+                    objectMetadataItem={objectMetadataItem}
+                    rowLevelPermissionPredicateGroupId={rootPredicateGroupId}
+                    mode={
+                      operation === 'canReadObjectRecords' ? 'read' : 'update'
+                    }
+                    disabled={
+                      !settingsDraftRole.areRecordPermissionsEditable ||
+                      !ruleOperations.includes(operation)
+                    }
+                  />
                 ) : undefined
               }
             />

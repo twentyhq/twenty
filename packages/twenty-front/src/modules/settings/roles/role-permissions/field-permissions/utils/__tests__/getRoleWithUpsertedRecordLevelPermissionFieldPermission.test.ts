@@ -57,4 +57,23 @@ describe('getRoleWithUpsertedRecordLevelPermissionFieldPermission', () => {
       secondFieldPermission,
     ]);
   });
+
+  it('replaces the entry of the same field and record-level permission', () => {
+    const role = getRoleWithUpsertedRecordLevelPermissionFieldPermission({
+      role: ROLE,
+      fieldPermissionToUpsert: buildFieldPermission({}),
+    });
+
+    const updatedFieldPermission = buildFieldPermission({
+      canReadFieldValue: null,
+    });
+
+    const updatedRole = getRoleWithUpsertedRecordLevelPermissionFieldPermission(
+      { role, fieldPermissionToUpsert: updatedFieldPermission },
+    );
+
+    expect(updatedRole.rowLevelPermissionFieldPermissions).toEqual([
+      updatedFieldPermission,
+    ]);
+  });
 });
