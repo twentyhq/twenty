@@ -69,10 +69,7 @@ export const AssistantTab = ({
   return (
     <div className="assistant-tab">
       {isHistoryOpen && (
-        <ChatHistory
-          isDisabled={isBusy}
-          onOpenConversation={openPastConversation}
-        />
+        <ChatHistory onOpenConversation={openPastConversation} />
       )}
       {!isHistoryOpen && messages.length === 0 && (
         <AssistantIntro
@@ -144,7 +141,6 @@ export const AssistantTab = ({
                 size="sm"
                 aria-label={i18n._('New chat')}
                 tooltip={i18n._('New chat')}
-                disabled={isBusy}
                 onClick={startFreshChat}
               >
                 <IconPlus />

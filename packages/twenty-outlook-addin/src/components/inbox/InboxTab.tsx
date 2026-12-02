@@ -22,15 +22,10 @@ import { InboxThreadRow } from './InboxThreadRow';
 
 type InboxTabProps = {
   frontendUrl: string;
-  isAssistantBusy: boolean;
   onOpenThread: (thread: InboxThread) => void;
 };
 
-export const InboxTab = ({
-  frontendUrl,
-  isAssistantBusy,
-  onOpenThread,
-}: InboxTabProps) => {
+export const InboxTab = ({ frontendUrl, onOpenThread }: InboxTabProps) => {
   const [filter, setFilter] = useState<InboxFilter>('active');
   const [triagedThreadIds, setTriagedThreadIds] = useState<string[]>([]);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -133,7 +128,6 @@ export const InboxTab = ({
                 key={thread.id}
                 thread={thread}
                 frontendUrl={frontendUrl}
-                isDisabled={isAssistantBusy}
                 onOpen={onOpenThread}
                 onMarkAsDone={(doneThread) =>
                   void triageThread({ thread: doneThread, action: 'ARCHIVE' })

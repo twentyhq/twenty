@@ -12,7 +12,6 @@ import { InboxThreadText } from './InboxThreadText';
 type InboxThreadRowProps = {
   thread: InboxThread;
   frontendUrl: string;
-  isDisabled: boolean;
   onOpen: (thread: InboxThread) => void;
   onMarkAsDone: (thread: InboxThread) => void;
   onSnooze: (thread: InboxThread) => void;
@@ -21,7 +20,6 @@ type InboxThreadRowProps = {
 export const InboxThreadRow = ({
   thread,
   frontendUrl,
-  isDisabled,
   onOpen,
   onMarkAsDone,
   onSnooze,
@@ -53,7 +51,6 @@ export const InboxThreadRow = ({
         <button
           type="button"
           className="inbox-thread-main"
-          disabled={isDisabled}
           onClick={() => onOpen(thread)}
         >
           <InboxThreadText
@@ -69,7 +66,6 @@ export const InboxThreadRow = ({
           size="sm"
           aria-label={i18n._('Snooze until tomorrow: {title}', { title })}
           tooltip={i18n._('Snooze until tomorrow')}
-          disabled={isDisabled}
           onClick={() => onSnooze(thread)}
         >
           <IconZzz />
@@ -79,7 +75,6 @@ export const InboxThreadRow = ({
           size="sm"
           aria-label={i18n._('Mark as done: {title}', { title })}
           tooltip={i18n._('Mark as done')}
-          disabled={isDisabled}
           onClick={() => onMarkAsDone(thread)}
         >
           <IconCheck />

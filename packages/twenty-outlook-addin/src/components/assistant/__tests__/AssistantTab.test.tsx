@@ -555,6 +555,37 @@ describe('AssistantTab', () => {
     );
   });
 
+  it('opens a past chat while a reply is still running', async () => {
+    api.fetchAddinChats.mockResolvedValue({
+      threads: [
+        {
+          id: 'thread-9',
+          title: 'Weekly report',
+          lastMessageText: 'Here is the report.',
+          lastActivityAt: null,
+          isDirectMessage: false,
+          subject: null,
+        },
+      ],
+      endCursor: null,
+      hasNextPage: false,
+    });
+
+    render(<AssistantTabWithChat />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Summarize' }));
+    await waitFor(() => expect(api.sendChatMessage).toHaveBeenCalledTimes(1));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Chat history' }));
+    await userEvent.click(
+      await screen.findByRole('button', { name: /Weekly report/ }),
+    );
+
+    await waitFor(() =>
+      expect(api.fetchChatMessages).toHaveBeenCalledWith('thread-9'),
+    );
+  });
+
   it('remembers a chat it starts, with the email it is about', async () => {
     render(<AssistantTabWithChat />);
 

@@ -14,14 +14,10 @@ import { LoadError } from '../LoadError';
 import { InboxThreadText } from '../inbox/InboxThreadText';
 
 type ChatHistoryProps = {
-  isDisabled: boolean;
   onOpenConversation: (threadId: string) => void;
 };
 
-export const ChatHistory = ({
-  isDisabled,
-  onOpenConversation,
-}: ChatHistoryProps) => {
+export const ChatHistory = ({ onOpenConversation }: ChatHistoryProps) => {
   const {
     firstPage,
     threads,
@@ -63,7 +59,6 @@ export const ChatHistory = ({
               <button
                 type="button"
                 className="inbox-thread-main"
-                disabled={isDisabled}
                 onClick={() => onOpenConversation(thread.id)}
               >
                 <InboxThreadText

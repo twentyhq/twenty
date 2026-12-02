@@ -77,7 +77,6 @@ describe('InboxTab', () => {
     render(
       <InboxTab
         frontendUrl="https://acme.twenty.com"
-        isAssistantBusy={false}
         onOpenThread={onOpenThread}
       />,
     );
@@ -95,11 +94,7 @@ describe('InboxTab', () => {
 
   it('loads the chosen filter', async () => {
     render(
-      <InboxTab
-        frontendUrl="https://acme.twenty.com"
-        isAssistantBusy={false}
-        onOpenThread={vi.fn()}
-      />,
+      <InboxTab frontendUrl="https://acme.twenty.com" onOpenThread={vi.fn()} />,
     );
 
     await screen.findByText('Follow up with Acme');
@@ -119,11 +114,7 @@ describe('InboxTab', () => {
 
   it('loads older conversations on demand', async () => {
     render(
-      <InboxTab
-        frontendUrl="https://acme.twenty.com"
-        isAssistantBusy={false}
-        onOpenThread={vi.fn()}
-      />,
+      <InboxTab frontendUrl="https://acme.twenty.com" onOpenThread={vi.fn()} />,
     );
 
     await userEvent.click(
@@ -139,11 +130,7 @@ describe('InboxTab', () => {
 
   it('marks a conversation as done and takes it off the list', async () => {
     render(
-      <InboxTab
-        frontendUrl="https://acme.twenty.com"
-        isAssistantBusy={false}
-        onOpenThread={vi.fn()}
-      />,
+      <InboxTab frontendUrl="https://acme.twenty.com" onOpenThread={vi.fn()} />,
     );
 
     await userEvent.click(
@@ -164,11 +151,7 @@ describe('InboxTab', () => {
     api.updateInboxThreadState.mockRejectedValue(new Error('Not allowed'));
 
     render(
-      <InboxTab
-        frontendUrl="https://acme.twenty.com"
-        isAssistantBusy={false}
-        onOpenThread={vi.fn()}
-      />,
+      <InboxTab frontendUrl="https://acme.twenty.com" onOpenThread={vi.fn()} />,
     );
 
     await userEvent.click(

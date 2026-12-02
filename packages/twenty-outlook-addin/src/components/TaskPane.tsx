@@ -128,7 +128,6 @@ export const TaskPane = ({ workspace, onSignOut }: TaskPaneProps) => {
         <Tabs.Panel value="inbox" className="task-pane-panel">
           <InboxTab
             frontendUrl={workspace.frontendUrl}
-            isAssistantBusy={chat.status !== 'idle'}
             onOpenThread={openInboxThread}
           />
         </Tabs.Panel>

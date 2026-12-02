@@ -88,13 +88,26 @@ export const useAgentChat = () => {
     liveStreamRef.current?.close();
     liveStreamRef.current = null;
 
+    const chatGeneration = chatGenerationRef.current;
+    let refreshError: unknown = null;
+
     try {
       await refreshSavedMessages();
+    } catch (error) {
+      refreshError = error;
+    }
+
+    // Another conversation may have been opened while this one was refreshing
+    if (chatGeneration !== chatGenerationRef.current) {
+      return;
+    }
+
+    if (isDefined(refreshError)) {
+      // The optimistic messages stay until a refresh can replace them
+      setErrorMessage(getErrorMessage(refreshError));
+    } else {
       setLiveMessage(null);
       setPendingUserMessage(null);
-    } catch (error) {
-      // The optimistic messages stay until a refresh can replace them
-      setErrorMessage(getErrorMessage(error));
     }
 
     setStatus('idle');
