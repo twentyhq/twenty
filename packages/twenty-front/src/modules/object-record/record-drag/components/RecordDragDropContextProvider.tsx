@@ -16,6 +16,7 @@ import { DragDropItemDndContext } from '@/ui/utilities/drag-and-drop/context/Dra
 import { type DragDropItemData } from '@/ui/utilities/drag-and-drop/types/DragDropItemData';
 import { type DragDropProviderDragEndEvent } from '@/ui/utilities/drag-and-drop/types/DragDropProviderDragEndEvent';
 import { type DragDropProviderDragMoveEvent } from '@/ui/utilities/drag-and-drop/types/DragDropProviderDragMoveEvent';
+import { type DragDropProviderDragOverEvent } from '@/ui/utilities/drag-and-drop/types/DragDropProviderDragOverEvent';
 import { type DragDropProviderDragStartEvent } from '@/ui/utilities/drag-and-drop/types/DragDropProviderDragStartEvent';
 import { getDestinationIndex } from '@/ui/utilities/drag-and-drop/utils/getDestinationIndex';
 import { resolveDropFromPointer } from '@/ui/utilities/drag-and-drop/utils/resolveDropFromPointer';
@@ -78,9 +79,11 @@ export const RecordDragDropContextProvider = ({
     startRecordDrag(sourceData.recordId, currentSelectedRecordIds);
   };
 
-  const updateDropTargetFromOperation = (
-    operation: DragDropProviderDragMoveEvent<DragDropItemData>['operation'],
-  ) => {
+  const updateActiveDropTarget = ({
+    operation,
+  }:
+    | DragDropProviderDragMoveEvent<DragDropItemData>
+    | DragDropProviderDragOverEvent<DragDropItemData>) => {
     const { target, position } = operation;
 
     const resolvedDrop = resolveDropFromPointer({
@@ -164,8 +167,8 @@ export const RecordDragDropContextProvider = ({
           }
         }}
         onDragStart={handleDragStart}
-        onDragOver={({ operation }) => updateDropTargetFromOperation(operation)}
-        onDragMove={({ operation }) => updateDropTargetFromOperation(operation)}
+        onDragMove={updateActiveDropTarget}
+        onDragOver={updateActiveDropTarget}
         onDragEnd={handleDragEnd}
       >
         {children}

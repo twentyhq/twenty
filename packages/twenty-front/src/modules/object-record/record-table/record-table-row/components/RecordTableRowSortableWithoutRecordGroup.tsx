@@ -1,3 +1,4 @@
+import { type RefObject } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
 import { NO_RECORD_GROUP_FAMILY_KEY } from '@/object-record/record-index/states/selectors/recordIndexAllRecordIdsComponentSelector';
@@ -8,15 +9,15 @@ import { useAtomComponentFamilySelectorValue } from '@/ui/utilities/state/jotai/
 type RecordTableRowSortableWithoutRecordGroupProps = {
   recordId: string;
   isDragDisabled?: boolean;
-  rowElement: HTMLDivElement | null;
-  handleElement: Element | null;
+  rowElementRef: RefObject<HTMLDivElement | null>;
+  handleElementRef: RefObject<Element | null>;
 };
 
 export const RecordTableRowSortableWithoutRecordGroup = ({
   recordId,
   isDragDisabled,
-  rowElement,
-  handleElement,
+  rowElementRef,
+  handleElementRef,
 }: RecordTableRowSortableWithoutRecordGroupProps) => {
   const recordTableRowIndexOfRecord = useAtomComponentFamilySelectorValue(
     recordTableRowIndexOfRecordComponentFamilySelector,
@@ -33,8 +34,8 @@ export const RecordTableRowSortableWithoutRecordGroup = ({
       index={recordTableRowIndexOfRecord}
       droppableId={NO_RECORD_GROUP_FAMILY_KEY}
       isDragDisabled={isDragDisabled}
-      rowElement={rowElement}
-      handleElement={handleElement}
+      rowElementRef={rowElementRef}
+      handleElementRef={handleElementRef}
     />
   );
 };

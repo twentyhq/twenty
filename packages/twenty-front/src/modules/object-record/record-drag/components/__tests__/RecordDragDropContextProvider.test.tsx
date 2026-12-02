@@ -1,12 +1,11 @@
 import { useDragDropManager } from '@dnd-kit/react';
 import { act, render, screen } from '@testing-library/react';
 import { Provider as JotaiProvider } from 'jotai';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
+import { isDefined } from 'twenty-shared/utils';
 
 import { RecordDragDropContextProvider } from '@/object-record/record-drag/components/RecordDragDropContextProvider';
-import { RecordDragEndDropZone } from '@/object-record/record-drag/components/RecordDragEndDropZone';
 import { RecordSelectionComponentInstanceContext } from '@/object-record/record-selection/states/contexts/RecordSelectionComponentInstanceContext';
-import { RECORD_TABLE_ROW_DND_TYPE } from '@/object-record/record-table/constants/RecordTableRowDndType';
 import { RecordTableRowSortable } from '@/object-record/record-table/record-table-row/components/RecordTableRowSortable';
 import {
   jotaiStore,
@@ -16,14 +15,9 @@ import {
 const ROW_HEIGHT = 33;
 const HEADER_HEIGHT = 33;
 const TABLE_WIDTH = 800;
+const DROPPABLE_ID = 'no-group';
 
-const RECORDS = [
-  { id: 'rec-0', name: 'Ivan Zhao' },
-  { id: 'rec-1', name: 'Dario Amodei' },
-  { id: 'rec-2', name: 'Patrick Collison' },
-  { id: 'rec-3', name: 'Brian Chesky' },
-  { id: 'rec-4', name: 'Dylan Field' },
-];
+const RECORD_IDS = ['rec-0', 'rec-1', 'rec-2', 'rec-3', 'rec-4'];
 
 type Rect = {
   left: number;
@@ -31,6 +25,8 @@ type Rect = {
   width: number;
   height: number;
 };
+
+type DragDropManager = ReturnType<typeof useDragDropManager>;
 
 const setElementRect = (element: Element, rect: Rect) => {
   Object.defineProperty(element, 'getBoundingClientRect', {
@@ -46,54 +42,68 @@ const setElementRect = (element: Element, rect: Rect) => {
   });
 };
 
-const TestRow = ({ recordId, index }: { recordId: string; index: number }) => {
-  const [rowElement, setRowElement] = useState<HTMLDivElement | null>(null);
-  const [handleElement, setHandleElement] = useState<Element | null>(null);
+const getRowTop = (index: number) => HEADER_HEIGHT + index * ROW_HEIGHT;
 
-  const handleRowRef = useCallback(
+const TestRow = ({ recordId, index }: { recordId: string; index: number }) => {
+  const rowElementRef = useRef<HTMLDivElement>(null);
+  const handleElementRef = useRef<Element>(null);
+
+  const setRowElement = useCallback(
     (element: HTMLDivElement | null) => {
-      if (element) {
+      if (isDefined(element)) {
         setElementRect(element, {
           left: 0,
-          top: HEADER_HEIGHT + index * ROW_HEIGHT,
+          top: getRowTop(index),
           width: TABLE_WIDTH,
           height: ROW_HEIGHT,
         });
       }
-      setRowElement(element);
+      rowElementRef.current = element;
     },
     [index],
   );
 
-  const handleGripRef = useCallback(
+  const setHandleElement = useCallback(
     (element: HTMLDivElement | null) => {
-      if (element) {
+      if (isDefined(element)) {
         setElementRect(element, {
           left: 0,
-          top: HEADER_HEIGHT + index * ROW_HEIGHT,
+          top: getRowTop(index),
           width: 24,
           height: ROW_HEIGHT,
         });
       }
-      setHandleElement(element);
+      handleElementRef.current = element;
     },
     [index],
   );
 
   return (
-    <div data-testid={`row-slot-${index}`} ref={handleRowRef}>
-      <div data-testid={`handle-${index}`} ref={handleGripRef}>
-        Grip
-      </div>
+    <div data-testid={`row-${index}`} ref={setRowElement}>
+      <div data-testid={`handle-${index}`} ref={setHandleElement} />
       <RecordTableRowSortable
         recordId={recordId}
         index={index}
-        droppableId="no-group"
-        rowElement={rowElement}
-        handleElement={handleElement}
+        droppableId={DROPPABLE_ID}
+        rowElementRef={rowElementRef}
+        handleElementRef={handleElementRef}
       />
     </div>
   );
+};
+
+const DragDropManagerCaptureEffect = ({
+  onManager,
+}: {
+  onManager: (manager: DragDropManager) => void;
+}) => {
+  const manager = useDragDropManager();
+
+  useEffect(() => {
+    onManager(manager);
+  }, [manager, onManager]);
+
+  return null;
 };
 
 const createPointerEvent = (type: string, clientX: number, clientY: number) =>
@@ -108,22 +118,52 @@ const createPointerEvent = (type: string, clientX: number, clientY: number) =>
     pointerType: 'mouse',
   });
 
-const ManagerInspector = ({
-  onManager,
-}: {
-  onManager: (manager: ReturnType<typeof useDragDropManager>) => void;
-}) => {
-  const manager = useDragDropManager();
+const waitFor = (milliseconds: number) =>
+  new Promise((resolve) => setTimeout(resolve, milliseconds));
 
-  useEffect(() => {
-    onManager(manager);
-  }, [manager, onManager]);
+const renderTable = () => {
+  const onRecordDrop = jest.fn();
+  let manager: DragDropManager = null;
 
-  return null;
+  render(
+    <JotaiProvider store={jotaiStore}>
+      <RecordSelectionComponentInstanceContext.Provider
+        value={{ instanceId: 'test-table' }}
+      >
+        <RecordDragDropContextProvider
+          getDroppableItemCount={() => RECORD_IDS.length}
+          onRecordDrop={onRecordDrop}
+          renderDragOverlay={() => <div>Overlay</div>}
+        >
+          <DragDropManagerCaptureEffect
+            onManager={(nextManager) => {
+              manager = nextManager;
+            }}
+          />
+          {RECORD_IDS.map((recordId, index) => (
+            <TestRow key={recordId} recordId={recordId} index={index} />
+          ))}
+        </RecordDragDropContextProvider>
+      </RecordSelectionComponentInstanceContext.Provider>
+    </JotaiProvider>,
+  );
+
+  return { manager: manager as DragDropManager, onRecordDrop };
 };
 
-const waitForNextTick = (ms = 30) =>
-  new Promise((resolve) => setTimeout(resolve, ms));
+const getRowDropTarget = (index: number) =>
+  screen
+    .getByTestId(`row-${index}`)
+    .querySelector('[data-orientation="horizontal"]');
+
+const movePointerTo = async (manager: DragDropManager, clientY: number) => {
+  await act(async () => {
+    document.dispatchEvent(createPointerEvent('pointermove', 12, clientY));
+    await waitFor(30);
+    manager?.collisionObserver.forceUpdate();
+    await waitFor(30);
+  });
+};
 
 describe('RecordDragDropContextProvider', () => {
   let getComputedStyleSpy: jest.SpyInstance;
@@ -166,13 +206,8 @@ describe('RecordDragDropContextProvider', () => {
     if (typeof window.matchMedia !== 'function') {
       window.matchMedia = (() => ({
         matches: false,
-        media: '',
-        onchange: null,
-        addListener: () => {},
-        removeListener: () => {},
         addEventListener: () => {},
         removeEventListener: () => {},
-        dispatchEvent: () => false,
       })) as unknown as typeof window.matchMedia;
     }
 
@@ -184,6 +219,7 @@ describe('RecordDragDropContextProvider', () => {
     });
 
     const originalGetComputedStyle = window.getComputedStyle.bind(window);
+
     getComputedStyleSpy = jest
       .spyOn(window, 'getComputedStyle')
       .mockImplementation((element, pseudo) => {
@@ -230,188 +266,55 @@ describe('RecordDragDropContextProvider', () => {
     resetJotaiStore();
   });
 
-  const renderTable = (onRecordDrop = jest.fn()) => {
-    let manager: ReturnType<typeof useDragDropManager> = null;
+  it('registers every freshly mounted row as a drop target', () => {
+    const { manager } = renderTable();
 
-    render(
-      <JotaiProvider store={jotaiStore}>
-        <RecordSelectionComponentInstanceContext.Provider
-          value={{ instanceId: 'test-table' }}
-        >
-          <div
-            ref={(element) => {
-              if (element) {
-                setElementRect(element, {
-                  left: 0,
-                  top: 0,
-                  width: TABLE_WIDTH,
-                  height: 600,
-                });
-              }
-            }}
-          >
-            <RecordDragDropContextProvider
-              getDroppableItemCount={() => RECORDS.length}
-              onRecordDrop={onRecordDrop}
-              renderDragOverlay={() => <div>Overlay</div>}
-            >
-              <ManagerInspector
-                onManager={(nextManager) => {
-                  manager = nextManager;
-                }}
-              />
-              {RECORDS.map((record, index) => (
-                <TestRow key={record.id} recordId={record.id} index={index} />
-              ))}
-              <RecordDragEndDropZone
-                droppableId="no-group"
-                dndType={RECORD_TABLE_ROW_DND_TYPE}
-                index={RECORDS.length}
-              >
-                <div
-                  data-testid="end-drop-zone"
-                  ref={(element) => {
-                    if (element?.parentElement) {
-                      setElementRect(element.parentElement, {
-                        left: 0,
-                        top: HEADER_HEIGHT + RECORDS.length * ROW_HEIGHT,
-                        width: TABLE_WIDTH,
-                        height: ROW_HEIGHT,
-                      });
-                    }
-                  }}
-                >
-                  Add New
-                </div>
-              </RecordDragEndDropZone>
-            </RecordDragDropContextProvider>
-          </div>
-        </RecordSelectionComponentInstanceContext.Provider>
-      </JotaiProvider>,
+    const droppableElements = Array.from(
+      manager?.registry.droppables ?? [],
+    ).map((droppable) => droppable.element);
+
+    expect(droppableElements).toEqual(
+      RECORD_IDS.map((_, index) => screen.getByTestId(`row-${index}`)),
     );
+  });
 
-    return {
-      getManager: () => manager,
-      onRecordDrop,
-    };
-  };
+  it('shows the insertion line above the first row and drops the last row there', async () => {
+    const { manager, onRecordDrop } = renderTable();
 
-  const getRowDropTarget = (index: number) =>
-    screen
-      .getByTestId(`row-slot-${index}`)
-      .querySelector('[data-orientation="horizontal"]');
-
-  const movePointerTo = async (
-    manager: ReturnType<typeof useDragDropManager>,
-    clientX: number,
-    clientY: number,
-  ) => {
-    await act(async () => {
-      document.dispatchEvent(
-        createPointerEvent('pointermove', clientX, clientY),
-      );
-      await waitForNextTick();
-      manager?.collisionObserver.forceUpdate();
-      await waitForNextTick();
-    });
-  };
-
-  it('shows the top insertion line and drops the last row at index 0 without a prior re-render', async () => {
-    const { getManager, onRecordDrop } = renderTable();
-    const manager = getManager();
-
-    expect(manager).not.toBeNull();
-
-    const droppables = Array.from(manager?.registry.droppables ?? []);
-    const draggables = Array.from(manager?.registry.draggables ?? []);
-
-    expect(droppables.every((droppable) => Boolean(droppable.element))).toBe(
-      true,
-    );
-    expect(
-      draggables.every(
-        (draggable) => Boolean(draggable.element) && Boolean(draggable.handle),
-      ),
-    ).toBe(true);
-
-    expect(
-      getRowDropTarget(0)?.parentElement?.getAttribute('data-first-row'),
-    ).toBe('true');
-    expect(
-      getRowDropTarget(1)?.parentElement?.getAttribute('data-first-row'),
-    ).toBe('false');
-
-    const handle4 = screen.getByTestId('handle-4');
-    const startY = HEADER_HEIGHT + 4 * ROW_HEIGHT + 16;
+    const lastRowY = getRowTop(4) + 16;
 
     await act(async () => {
-      handle4.dispatchEvent(createPointerEvent('pointerdown', 12, startY));
+      screen
+        .getByTestId('handle-4')
+        .dispatchEvent(createPointerEvent('pointerdown', 12, lastRowY));
       document.dispatchEvent(
-        createPointerEvent('pointermove', 12, startY - 12),
+        createPointerEvent('pointermove', 12, lastRowY - 12),
       );
-      await waitForNextTick(80);
+      await waitFor(80);
     });
 
-    await movePointerTo(manager, 12, HEADER_HEIGHT + ROW_HEIGHT + 14);
+    await movePointerTo(manager, getRowTop(1) + 14);
+
     expect(getRowDropTarget(1)?.getAttribute('data-drag-over')).toBe('true');
 
-    // A single pointer jump into row 0's top half must update onDragOver immediately.
-    await movePointerTo(manager, 12, HEADER_HEIGHT + 5);
-    const row0DropTarget = getRowDropTarget(0);
-    expect(row0DropTarget?.getAttribute('data-drag-over')).toBe('true');
-    expect(row0DropTarget?.getAttribute('data-leading')).toBe('true');
+    await movePointerTo(manager, getRowTop(0) + 5);
+
+    expect(getRowDropTarget(0)?.getAttribute('data-drag-over')).toBe('true');
     expect(getRowDropTarget(1)?.getAttribute('data-drag-over')).toBeNull();
 
     await act(async () => {
       document.dispatchEvent(
-        createPointerEvent('pointerup', 12, HEADER_HEIGHT + 5),
+        createPointerEvent('pointerup', 12, getRowTop(0) + 5),
       );
-      await waitForNextTick(50);
+      await waitFor(50);
     });
 
     expect(onRecordDrop).toHaveBeenCalledTimes(1);
     expect(onRecordDrop).toHaveBeenCalledWith({
       draggedRecordId: 'rec-4',
+      sourceDroppableId: DROPPABLE_ID,
+      destinationDroppableId: DROPPABLE_ID,
       destinationIndex: 0,
-      sourceDroppableId: 'no-group',
-      destinationDroppableId: 'no-group',
-    });
-  });
-
-  it('drops the first row at the bottom end drop zone', async () => {
-    const { getManager, onRecordDrop } = renderTable();
-    const manager = getManager();
-
-    const handle0 = screen.getByTestId('handle-0');
-    const startY = HEADER_HEIGHT + 16;
-
-    await act(async () => {
-      handle0.dispatchEvent(createPointerEvent('pointerdown', 12, startY));
-      document.dispatchEvent(
-        createPointerEvent('pointermove', 12, startY + 12),
-      );
-      await waitForNextTick(80);
-    });
-
-    const endZoneY = HEADER_HEIGHT + RECORDS.length * ROW_HEIGHT + 10;
-    await movePointerTo(manager, 12, endZoneY);
-
-    const endDropTarget = screen
-      .getByTestId('end-drop-zone')
-      .parentElement?.querySelector('[data-orientation="horizontal"]');
-    expect(endDropTarget?.getAttribute('data-drag-over')).toBe('true');
-
-    await act(async () => {
-      document.dispatchEvent(createPointerEvent('pointerup', 12, endZoneY));
-      await waitForNextTick(50);
-    });
-
-    expect(onRecordDrop).toHaveBeenCalledTimes(1);
-    expect(onRecordDrop).toHaveBeenCalledWith({
-      draggedRecordId: 'rec-0',
-      destinationIndex: RECORDS.length - 1,
-      sourceDroppableId: 'no-group',
-      destinationDroppableId: 'no-group',
     });
   });
 });

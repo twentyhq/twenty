@@ -1,4 +1,4 @@
-import { type ReactNode, useContext, useState } from 'react';
+import { type ReactNode, useCallback, useContext, useRef } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
 import { isRecordIdPrimaryDragComponentFamilyState } from '@/object-record/record-drag/states/isRecordIdPrimaryDragComponentFamilyState';
@@ -39,13 +39,17 @@ export const RecordTableDraggableTr = ({
 
   const { recordGroupId } = useContext(RecordGroupContext);
 
-  const [rowElement, setRowElement] = useState<HTMLDivElement | null>(null);
-  const [handleElement, setHandleElement] = useState<Element | null>(null);
+  const rowElementRef = useRef<HTMLDivElement>(null);
+  const handleElementRef = useRef<Element>(null);
+
+  const setHandleElement = useCallback((element: Element | null) => {
+    handleElementRef.current = element;
+  }, []);
 
   return (
     <RecordTableTr
       recordId={recordId}
-      ref={setRowElement}
+      ref={rowElementRef}
       className={className}
       style={{
         opacity:
@@ -68,15 +72,15 @@ export const RecordTableDraggableTr = ({
           recordId={recordId}
           recordGroupId={recordGroupId}
           isDragDisabled={isDragDisabled}
-          rowElement={rowElement}
-          handleElement={handleElement}
+          rowElementRef={rowElementRef}
+          handleElementRef={handleElementRef}
         />
       ) : (
         <RecordTableRowSortableWithoutRecordGroup
           recordId={recordId}
           isDragDisabled={isDragDisabled}
-          rowElement={rowElement}
-          handleElement={handleElement}
+          rowElementRef={rowElementRef}
+          handleElementRef={handleElementRef}
         />
       )}
     </RecordTableTr>
