@@ -12,6 +12,8 @@ import { type WorkspaceRouteObject } from '@/app/routing/types/WorkspaceRouteObj
 import { StandardObjectNamePlural } from '@/object-metadata/types/StandardObjectNamePlural';
 import { RecordIndexSkeletonLoader } from '@/object-record/record-index/components/RecordIndexSkeletonLoader';
 
+import { SPLIT_VIEW_ROUTE_PATHS } from '@/app/routing/split-view/constants/SplitViewRoutePaths';
+
 const GettingStartedPage = lazy(() =>
   import('~/pages/getting-started/GettingStartedPage').then((module) => ({
     default: module.GettingStartedPage,
@@ -182,7 +184,7 @@ export const createWorkspaceRouteObjects = ({
       },
     },
     {
-      path: AppPath.RecordIndexSplitViewPage,
+      path: SPLIT_VIEW_ROUTE_PATHS.list,
       element: recordIndexPageElement,
     },
     {
@@ -191,7 +193,7 @@ export const createWorkspaceRouteObjects = ({
       handle: { workspaceSurfaces: MAIN_AND_SIDE_PANEL },
     },
     {
-      path: AppPath.RecordShowSplitViewPage,
+      path: SPLIT_VIEW_ROUTE_PATHS.record,
       element: recordShowPageElement,
     },
     {
