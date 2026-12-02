@@ -55,7 +55,7 @@ export const SidePanelContainer = ({ children }: SidePanelContainerProps) => {
 
   const recordIndexId = getRecordIndexIdForMainContextStore({
     objectNamePlural: objectMetadataItem?.namePlural ?? '',
-    viewId: contextStoreCurrentViewId ?? '',
+    viewId: contextStoreCurrentViewId,
     contextStoreInstanceId,
   });
 

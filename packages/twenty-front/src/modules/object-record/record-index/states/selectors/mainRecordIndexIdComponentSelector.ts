@@ -29,8 +29,7 @@ export const mainRecordIndexIdComponentSelector = createAtomComponentSelector<
       return getRecordIndexIdForMainContextStore({
         contextStoreInstanceId: instanceId,
         objectNamePlural: objectMetadataItem.namePlural,
-        viewId:
-          get(contextStoreCurrentViewIdComponentState, { instanceId }) ?? '',
+        viewId: get(contextStoreCurrentViewIdComponentState, { instanceId }),
       });
     },
 });

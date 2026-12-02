@@ -49,7 +49,7 @@ export const RecordIndexContainerGater = memo(() => {
   const workspaceSurface = useWorkspaceSurface();
   const recordIndexId = getRecordIndexIdForWorkspaceSurface({
     objectNamePlural: objectMetadataItem.namePlural,
-    viewId: contextStoreCurrentViewId ?? '',
+    viewId: contextStoreCurrentViewId,
     workspaceSurface,
   });
 

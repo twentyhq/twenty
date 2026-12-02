@@ -1,14 +1,13 @@
 import { useLocation } from 'react-router-dom';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
 
 import { aiChatThreadParticipantsState } from '@/ai-chat/threads/states/aiChatThreadParticipantsState';
+import { getCommandMenuSelectedRecords } from '@/command-menu-item/utils/getCommandMenuSelectedRecords';
 import { inboxSelectedChannelViewSelector } from '@/inbox/states/selectors/inboxSelectedChannelViewSelector';
 import { inboxThreadStatusByThreadIdFamilySelector } from '@/inbox/states/selectors/inboxThreadStatusByThreadIdFamilySelector';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { recordPermissionsByRecordIdFamilySelector } from '@/object-record/record-sharing/states/recordPermissionsByRecordIdFamilySelector';
 import { recordStoreRecordsSelector } from '@/object-record/record-store/states/selectors/recordStoreRecordsSelector';
-import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { isInboxPath } from '~/utils/isInboxPath';
@@ -56,13 +55,9 @@ export const useCommandMenuSelectedRecords = ({
     },
   );
 
-  return storedSelectedRecords.map((record): ObjectRecord => ({
-    ...record,
-    ...(isDefined(recordPermissionsByRecordId[record.id]) && {
-      recordPermissions: recordPermissionsByRecordId[record.id],
-    }),
-    ...(isDefined(inboxThreadStatusByThreadId[record.id]) && {
-      inboxStatus: inboxThreadStatusByThreadId[record.id],
-    }),
-  }));
+  return getCommandMenuSelectedRecords({
+    storedSelectedRecords,
+    recordPermissionsByRecordId,
+    inboxThreadStatusByThreadId,
+  });
 };

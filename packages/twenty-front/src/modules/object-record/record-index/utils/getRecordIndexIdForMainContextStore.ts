@@ -3,11 +3,11 @@ import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/u
 
 export const getRecordIndexIdForMainContextStore = ({
   objectNamePlural,
-  viewId,
+  viewId = '',
   contextStoreInstanceId,
 }: {
   objectNamePlural: string;
-  viewId: string;
+  viewId?: string;
   contextStoreInstanceId: string;
 }) => {
   const recordIndexId = getRecordIndexIdFromObjectNamePluralAndViewId(
