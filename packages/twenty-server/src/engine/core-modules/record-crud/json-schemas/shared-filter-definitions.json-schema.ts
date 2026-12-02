@@ -29,18 +29,16 @@ const inOperator = ({
 }): JSONSchema7 => ({ description, type: 'array', items });
 
 const textFilter = ({
-  format,
   hasAffixOperators = false,
   hasInOperator = false,
 }: {
-  format?: string;
   hasAffixOperators?: boolean;
   hasInOperator?: boolean;
 } = {}): JSONSchema7 => ({
   type: 'object',
   properties: {
-    eq: stringOperator({ description: 'Equals', format }),
-    neq: stringOperator({ description: 'Not equals', format }),
+    eq: stringOperator({ description: 'Equals' }),
+    neq: stringOperator({ description: 'Not equals' }),
     ...(hasInOperator && { in: inOperator({ items: { type: 'string' } }) }),
     like: stringOperator({ description: 'LIKE (% wildcard)' }),
     ilike: stringOperator({
@@ -139,37 +137,6 @@ export const SHARED_FILTER_JSON_SCHEMAS = {
       is: NULL_CHECK_REFERENCE,
       isEmptyArray: { description: 'Is empty array', type: 'boolean' },
     },
-  },
-  LinksFilter: {
-    type: 'object',
-    properties: { primaryLinkUrl: textFilter({ format: 'uri' }) },
-  },
-  AddressFilter: {
-    type: 'object',
-    properties: {
-      addressStreet1: textFilter(),
-      addressCity: textFilter(),
-      addressCountry: textFilter(),
-    },
-  },
-  FullNameFilter: {
-    type: 'object',
-    properties: {
-      firstName: textFilter({ hasAffixOperators: true }),
-      lastName: textFilter({ hasAffixOperators: true }),
-    },
-  },
-  EmailsFilter: {
-    type: 'object',
-    properties: { primaryEmail: textFilter({ format: 'email' }) },
-  },
-  PhonesFilter: {
-    type: 'object',
-    properties: { primaryPhoneNumber: textFilter() },
-  },
-  RichTextFilter: {
-    type: 'object',
-    properties: { markdown: textFilter({ hasAffixOperators: true }) },
   },
   CurrencyFilter: {
     type: 'object',

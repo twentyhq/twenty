@@ -145,6 +145,13 @@ exports[`MCP database tool input schemas should list the input schemas of the no
               "description": "ILIKE (% wildcard, case-insensitive)",
               "type": "string",
             },
+            "in": {
+              "description": "In array",
+              "items": {
+                "type": "string",
+              },
+              "type": "array",
+            },
             "is": {
               "description": "Is null or not null",
               "enum": [
@@ -458,6 +465,13 @@ exports[`MCP database tool input schemas should list the input schemas of the no
             "ilike": {
               "description": "ILIKE (% wildcard, case-insensitive)",
               "type": "string",
+            },
+            "in": {
+              "description": "In array",
+              "items": {
+                "type": "string",
+              },
+              "type": "array",
             },
             "is": {
               "description": "Is null or not null",
@@ -878,6 +892,13 @@ exports[`MCP database tool input schemas should list the input schemas of the no
               "description": "ILIKE (% wildcard, case-insensitive)",
               "type": "string",
             },
+            "in": {
+              "description": "In array",
+              "items": {
+                "type": "string",
+              },
+              "type": "array",
+            },
             "is": {
               "description": "Is null or not null",
               "enum": [
@@ -989,6 +1010,13 @@ exports[`MCP database tool input schemas should list the input schemas of the no
             "ilike": {
               "description": "ILIKE (% wildcard, case-insensitive)",
               "type": "string",
+            },
+            "in": {
+              "description": "In array",
+              "items": {
+                "type": "string",
+              },
+              "type": "array",
             },
             "is": {
               "description": "Is null or not null",
@@ -2077,6 +2105,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
       "properties": {
         "addressCity": {
           "properties": {
+            "endsWith": {
+              "description": "Ends with",
+              "type": "string",
+            },
             "eq": {
               "description": "Equals",
               "type": "string",
@@ -2084,6 +2116,13 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
             "ilike": {
               "description": "ILIKE (% wildcard, case-insensitive)",
               "type": "string",
+            },
+            "in": {
+              "description": "In array",
+              "items": {
+                "type": "string",
+              },
+              "type": "array",
             },
             "is": {
               "description": "Is null or not null",
@@ -2099,6 +2138,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
             },
             "neq": {
               "description": "Not equals",
+              "type": "string",
+            },
+            "startsWith": {
+              "description": "Starts with",
               "type": "string",
             },
           },
@@ -2106,6 +2149,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         },
         "addressCountry": {
           "properties": {
+            "endsWith": {
+              "description": "Ends with",
+              "type": "string",
+            },
             "eq": {
               "description": "Equals",
               "type": "string",
@@ -2113,6 +2160,13 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
             "ilike": {
               "description": "ILIKE (% wildcard, case-insensitive)",
               "type": "string",
+            },
+            "in": {
+              "description": "In array",
+              "items": {
+                "type": "string",
+              },
+              "type": "array",
             },
             "is": {
               "description": "Is null or not null",
@@ -2128,6 +2182,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
             },
             "neq": {
               "description": "Not equals",
+              "type": "string",
+            },
+            "startsWith": {
+              "description": "Starts with",
               "type": "string",
             },
           },
@@ -2135,6 +2193,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         },
         "addressStreet1": {
           "properties": {
+            "endsWith": {
+              "description": "Ends with",
+              "type": "string",
+            },
             "eq": {
               "description": "Equals",
               "type": "string",
@@ -2142,6 +2204,13 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
             "ilike": {
               "description": "ILIKE (% wildcard, case-insensitive)",
               "type": "string",
+            },
+            "in": {
+              "description": "In array",
+              "items": {
+                "type": "string",
+              },
+              "type": "array",
             },
             "is": {
               "description": "Is null or not null",
@@ -2157,6 +2226,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
             },
             "neq": {
               "description": "Not equals",
+              "type": "string",
+            },
+            "startsWith": {
+              "description": "Starts with",
               "type": "string",
             },
           },
@@ -2180,6 +2253,13 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
             "ilike": {
               "description": "ILIKE (% wildcard, case-insensitive)",
               "type": "string",
+            },
+            "in": {
+              "description": "In array",
+              "items": {
+                "type": "string",
+              },
+              "type": "array",
             },
             "is": {
               "description": "Is null or not null",
@@ -2217,6 +2297,13 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
             "ilike": {
               "description": "ILIKE (% wildcard, case-insensitive)",
               "type": "string",
+            },
+            "in": {
+              "description": "In array",
+              "items": {
+                "type": "string",
+              },
+              "type": "array",
             },
             "is": {
               "description": "Is null or not null",
@@ -2739,14 +2826,24 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
       "properties": {
         "primaryLinkUrl": {
           "properties": {
+            "endsWith": {
+              "description": "Ends with",
+              "type": "string",
+            },
             "eq": {
               "description": "Equals",
-              "format": "uri",
               "type": "string",
             },
             "ilike": {
               "description": "ILIKE (% wildcard, case-insensitive)",
               "type": "string",
+            },
+            "in": {
+              "description": "In array",
+              "items": {
+                "type": "string",
+              },
+              "type": "array",
             },
             "is": {
               "description": "Is null or not null",
@@ -2762,7 +2859,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
             },
             "neq": {
               "description": "Not equals",
-              "format": "uri",
+              "type": "string",
+            },
+            "startsWith": {
+              "description": "Starts with",
               "type": "string",
             },
           },
@@ -2975,14 +3075,24 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
       "properties": {
         "primaryEmail": {
           "properties": {
+            "endsWith": {
+              "description": "Ends with",
+              "type": "string",
+            },
             "eq": {
               "description": "Equals",
-              "format": "email",
               "type": "string",
             },
             "ilike": {
               "description": "ILIKE (% wildcard, case-insensitive)",
               "type": "string",
+            },
+            "in": {
+              "description": "In array",
+              "items": {
+                "type": "string",
+              },
+              "type": "array",
             },
             "is": {
               "description": "Is null or not null",
@@ -2998,7 +3108,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
             },
             "neq": {
               "description": "Not equals",
-              "format": "email",
+              "type": "string",
+            },
+            "startsWith": {
+              "description": "Starts with",
               "type": "string",
             },
           },
@@ -3011,6 +3124,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
       "properties": {
         "primaryPhoneNumber": {
           "properties": {
+            "endsWith": {
+              "description": "Ends with",
+              "type": "string",
+            },
             "eq": {
               "description": "Equals",
               "type": "string",
@@ -3018,6 +3135,13 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
             "ilike": {
               "description": "ILIKE (% wildcard, case-insensitive)",
               "type": "string",
+            },
+            "in": {
+              "description": "In array",
+              "items": {
+                "type": "string",
+              },
+              "type": "array",
             },
             "is": {
               "description": "Is null or not null",
@@ -3033,6 +3157,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
             },
             "neq": {
               "description": "Not equals",
+              "type": "string",
+            },
+            "startsWith": {
+              "description": "Starts with",
               "type": "string",
             },
           },
@@ -4292,6 +4420,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
       "properties": {
         "addressCity": {
           "properties": {
+            "endsWith": {
+              "description": "Ends with",
+              "type": "string",
+            },
             "eq": {
               "description": "Equals",
               "type": "string",
@@ -4299,6 +4431,13 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
             "ilike": {
               "description": "ILIKE (% wildcard, case-insensitive)",
               "type": "string",
+            },
+            "in": {
+              "description": "In array",
+              "items": {
+                "type": "string",
+              },
+              "type": "array",
             },
             "is": {
               "description": "Is null or not null",
@@ -4314,6 +4453,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
             },
             "neq": {
               "description": "Not equals",
+              "type": "string",
+            },
+            "startsWith": {
+              "description": "Starts with",
               "type": "string",
             },
           },
@@ -4321,6 +4464,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         },
         "addressCountry": {
           "properties": {
+            "endsWith": {
+              "description": "Ends with",
+              "type": "string",
+            },
             "eq": {
               "description": "Equals",
               "type": "string",
@@ -4328,6 +4475,13 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
             "ilike": {
               "description": "ILIKE (% wildcard, case-insensitive)",
               "type": "string",
+            },
+            "in": {
+              "description": "In array",
+              "items": {
+                "type": "string",
+              },
+              "type": "array",
             },
             "is": {
               "description": "Is null or not null",
@@ -4343,6 +4497,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
             },
             "neq": {
               "description": "Not equals",
+              "type": "string",
+            },
+            "startsWith": {
+              "description": "Starts with",
               "type": "string",
             },
           },
@@ -4350,6 +4508,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         },
         "addressStreet1": {
           "properties": {
+            "endsWith": {
+              "description": "Ends with",
+              "type": "string",
+            },
             "eq": {
               "description": "Equals",
               "type": "string",
@@ -4357,6 +4519,13 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
             "ilike": {
               "description": "ILIKE (% wildcard, case-insensitive)",
               "type": "string",
+            },
+            "in": {
+              "description": "In array",
+              "items": {
+                "type": "string",
+              },
+              "type": "array",
             },
             "is": {
               "description": "Is null or not null",
@@ -4372,6 +4541,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
             },
             "neq": {
               "description": "Not equals",
+              "type": "string",
+            },
+            "startsWith": {
+              "description": "Starts with",
               "type": "string",
             },
           },
@@ -4395,6 +4568,13 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
             "ilike": {
               "description": "ILIKE (% wildcard, case-insensitive)",
               "type": "string",
+            },
+            "in": {
+              "description": "In array",
+              "items": {
+                "type": "string",
+              },
+              "type": "array",
             },
             "is": {
               "description": "Is null or not null",
@@ -4432,6 +4612,13 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
             "ilike": {
               "description": "ILIKE (% wildcard, case-insensitive)",
               "type": "string",
+            },
+            "in": {
+              "description": "In array",
+              "items": {
+                "type": "string",
+              },
+              "type": "array",
             },
             "is": {
               "description": "Is null or not null",
@@ -4527,14 +4714,24 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
       "properties": {
         "primaryLinkUrl": {
           "properties": {
+            "endsWith": {
+              "description": "Ends with",
+              "type": "string",
+            },
             "eq": {
               "description": "Equals",
-              "format": "uri",
               "type": "string",
             },
             "ilike": {
               "description": "ILIKE (% wildcard, case-insensitive)",
               "type": "string",
+            },
+            "in": {
+              "description": "In array",
+              "items": {
+                "type": "string",
+              },
+              "type": "array",
             },
             "is": {
               "description": "Is null or not null",
@@ -4550,7 +4747,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
             },
             "neq": {
               "description": "Not equals",
-              "format": "uri",
+              "type": "string",
+            },
+            "startsWith": {
+              "description": "Starts with",
               "type": "string",
             },
           },
@@ -4755,14 +4955,24 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
       "properties": {
         "primaryEmail": {
           "properties": {
+            "endsWith": {
+              "description": "Ends with",
+              "type": "string",
+            },
             "eq": {
               "description": "Equals",
-              "format": "email",
               "type": "string",
             },
             "ilike": {
               "description": "ILIKE (% wildcard, case-insensitive)",
               "type": "string",
+            },
+            "in": {
+              "description": "In array",
+              "items": {
+                "type": "string",
+              },
+              "type": "array",
             },
             "is": {
               "description": "Is null or not null",
@@ -4778,7 +4988,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
             },
             "neq": {
               "description": "Not equals",
-              "format": "email",
+              "type": "string",
+            },
+            "startsWith": {
+              "description": "Starts with",
               "type": "string",
             },
           },
@@ -4791,6 +5004,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
       "properties": {
         "primaryPhoneNumber": {
           "properties": {
+            "endsWith": {
+              "description": "Ends with",
+              "type": "string",
+            },
             "eq": {
               "description": "Equals",
               "type": "string",
@@ -4798,6 +5015,13 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
             "ilike": {
               "description": "ILIKE (% wildcard, case-insensitive)",
               "type": "string",
+            },
+            "in": {
+              "description": "In array",
+              "items": {
+                "type": "string",
+              },
+              "type": "array",
             },
             "is": {
               "description": "Is null or not null",
@@ -4813,6 +5037,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
             },
             "neq": {
               "description": "Not equals",
+              "type": "string",
+            },
+            "startsWith": {
+              "description": "Starts with",
               "type": "string",
             },
           },
@@ -5167,6 +5395,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
       "properties": {
         "addressCity": {
           "properties": {
+            "endsWith": {
+              "description": "Ends with",
+              "type": "string",
+            },
             "eq": {
               "description": "Equals",
               "type": "string",
@@ -5174,6 +5406,13 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
             "ilike": {
               "description": "ILIKE (% wildcard, case-insensitive)",
               "type": "string",
+            },
+            "in": {
+              "description": "In array",
+              "items": {
+                "type": "string",
+              },
+              "type": "array",
             },
             "is": {
               "description": "Is null or not null",
@@ -5189,6 +5428,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
             },
             "neq": {
               "description": "Not equals",
+              "type": "string",
+            },
+            "startsWith": {
+              "description": "Starts with",
               "type": "string",
             },
           },
@@ -5196,6 +5439,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         },
         "addressCountry": {
           "properties": {
+            "endsWith": {
+              "description": "Ends with",
+              "type": "string",
+            },
             "eq": {
               "description": "Equals",
               "type": "string",
@@ -5203,6 +5450,13 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
             "ilike": {
               "description": "ILIKE (% wildcard, case-insensitive)",
               "type": "string",
+            },
+            "in": {
+              "description": "In array",
+              "items": {
+                "type": "string",
+              },
+              "type": "array",
             },
             "is": {
               "description": "Is null or not null",
@@ -5218,6 +5472,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
             },
             "neq": {
               "description": "Not equals",
+              "type": "string",
+            },
+            "startsWith": {
+              "description": "Starts with",
               "type": "string",
             },
           },
@@ -5225,6 +5483,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         },
         "addressStreet1": {
           "properties": {
+            "endsWith": {
+              "description": "Ends with",
+              "type": "string",
+            },
             "eq": {
               "description": "Equals",
               "type": "string",
@@ -5232,6 +5494,13 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
             "ilike": {
               "description": "ILIKE (% wildcard, case-insensitive)",
               "type": "string",
+            },
+            "in": {
+              "description": "In array",
+              "items": {
+                "type": "string",
+              },
+              "type": "array",
             },
             "is": {
               "description": "Is null or not null",
@@ -5247,6 +5516,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
             },
             "neq": {
               "description": "Not equals",
+              "type": "string",
+            },
+            "startsWith": {
+              "description": "Starts with",
               "type": "string",
             },
           },
@@ -5270,6 +5543,13 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
             "ilike": {
               "description": "ILIKE (% wildcard, case-insensitive)",
               "type": "string",
+            },
+            "in": {
+              "description": "In array",
+              "items": {
+                "type": "string",
+              },
+              "type": "array",
             },
             "is": {
               "description": "Is null or not null",
@@ -5307,6 +5587,13 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
             "ilike": {
               "description": "ILIKE (% wildcard, case-insensitive)",
               "type": "string",
+            },
+            "in": {
+              "description": "In array",
+              "items": {
+                "type": "string",
+              },
+              "type": "array",
             },
             "is": {
               "description": "Is null or not null",
@@ -5393,14 +5680,24 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
       "properties": {
         "primaryLinkUrl": {
           "properties": {
+            "endsWith": {
+              "description": "Ends with",
+              "type": "string",
+            },
             "eq": {
               "description": "Equals",
-              "format": "uri",
               "type": "string",
             },
             "ilike": {
               "description": "ILIKE (% wildcard, case-insensitive)",
               "type": "string",
+            },
+            "in": {
+              "description": "In array",
+              "items": {
+                "type": "string",
+              },
+              "type": "array",
             },
             "is": {
               "description": "Is null or not null",
@@ -5416,7 +5713,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
             },
             "neq": {
               "description": "Not equals",
-              "format": "uri",
+              "type": "string",
+            },
+            "startsWith": {
+              "description": "Starts with",
               "type": "string",
             },
           },
@@ -5621,14 +5921,24 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
       "properties": {
         "primaryEmail": {
           "properties": {
+            "endsWith": {
+              "description": "Ends with",
+              "type": "string",
+            },
             "eq": {
               "description": "Equals",
-              "format": "email",
               "type": "string",
             },
             "ilike": {
               "description": "ILIKE (% wildcard, case-insensitive)",
               "type": "string",
+            },
+            "in": {
+              "description": "In array",
+              "items": {
+                "type": "string",
+              },
+              "type": "array",
             },
             "is": {
               "description": "Is null or not null",
@@ -5644,7 +5954,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
             },
             "neq": {
               "description": "Not equals",
-              "format": "email",
+              "type": "string",
+            },
+            "startsWith": {
+              "description": "Starts with",
               "type": "string",
             },
           },
@@ -5657,6 +5970,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
       "properties": {
         "primaryPhoneNumber": {
           "properties": {
+            "endsWith": {
+              "description": "Ends with",
+              "type": "string",
+            },
             "eq": {
               "description": "Equals",
               "type": "string",
@@ -5664,6 +5981,13 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
             "ilike": {
               "description": "ILIKE (% wildcard, case-insensitive)",
               "type": "string",
+            },
+            "in": {
+              "description": "In array",
+              "items": {
+                "type": "string",
+              },
+              "type": "array",
             },
             "is": {
               "description": "Is null or not null",
@@ -5679,6 +6003,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
             },
             "neq": {
               "description": "Not equals",
+              "type": "string",
+            },
+            "startsWith": {
+              "description": "Starts with",
               "type": "string",
             },
           },
@@ -6026,6 +6354,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
       "properties": {
         "addressCity": {
           "properties": {
+            "endsWith": {
+              "description": "Ends with",
+              "type": "string",
+            },
             "eq": {
               "description": "Equals",
               "type": "string",
@@ -6033,6 +6365,13 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
             "ilike": {
               "description": "ILIKE (% wildcard, case-insensitive)",
               "type": "string",
+            },
+            "in": {
+              "description": "In array",
+              "items": {
+                "type": "string",
+              },
+              "type": "array",
             },
             "is": {
               "description": "Is null or not null",
@@ -6048,6 +6387,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
             },
             "neq": {
               "description": "Not equals",
+              "type": "string",
+            },
+            "startsWith": {
+              "description": "Starts with",
               "type": "string",
             },
           },
@@ -6055,6 +6398,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         },
         "addressCountry": {
           "properties": {
+            "endsWith": {
+              "description": "Ends with",
+              "type": "string",
+            },
             "eq": {
               "description": "Equals",
               "type": "string",
@@ -6062,6 +6409,13 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
             "ilike": {
               "description": "ILIKE (% wildcard, case-insensitive)",
               "type": "string",
+            },
+            "in": {
+              "description": "In array",
+              "items": {
+                "type": "string",
+              },
+              "type": "array",
             },
             "is": {
               "description": "Is null or not null",
@@ -6077,6 +6431,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
             },
             "neq": {
               "description": "Not equals",
+              "type": "string",
+            },
+            "startsWith": {
+              "description": "Starts with",
               "type": "string",
             },
           },
@@ -6084,6 +6442,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         },
         "addressStreet1": {
           "properties": {
+            "endsWith": {
+              "description": "Ends with",
+              "type": "string",
+            },
             "eq": {
               "description": "Equals",
               "type": "string",
@@ -6091,6 +6453,13 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
             "ilike": {
               "description": "ILIKE (% wildcard, case-insensitive)",
               "type": "string",
+            },
+            "in": {
+              "description": "In array",
+              "items": {
+                "type": "string",
+              },
+              "type": "array",
             },
             "is": {
               "description": "Is null or not null",
@@ -6106,6 +6475,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
             },
             "neq": {
               "description": "Not equals",
+              "type": "string",
+            },
+            "startsWith": {
+              "description": "Starts with",
               "type": "string",
             },
           },
@@ -6129,6 +6502,13 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
             "ilike": {
               "description": "ILIKE (% wildcard, case-insensitive)",
               "type": "string",
+            },
+            "in": {
+              "description": "In array",
+              "items": {
+                "type": "string",
+              },
+              "type": "array",
             },
             "is": {
               "description": "Is null or not null",
@@ -6166,6 +6546,13 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
             "ilike": {
               "description": "ILIKE (% wildcard, case-insensitive)",
               "type": "string",
+            },
+            "in": {
+              "description": "In array",
+              "items": {
+                "type": "string",
+              },
+              "type": "array",
             },
             "is": {
               "description": "Is null or not null",
@@ -6252,14 +6639,24 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
       "properties": {
         "primaryLinkUrl": {
           "properties": {
+            "endsWith": {
+              "description": "Ends with",
+              "type": "string",
+            },
             "eq": {
               "description": "Equals",
-              "format": "uri",
               "type": "string",
             },
             "ilike": {
               "description": "ILIKE (% wildcard, case-insensitive)",
               "type": "string",
+            },
+            "in": {
+              "description": "In array",
+              "items": {
+                "type": "string",
+              },
+              "type": "array",
             },
             "is": {
               "description": "Is null or not null",
@@ -6275,7 +6672,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
             },
             "neq": {
               "description": "Not equals",
-              "format": "uri",
+              "type": "string",
+            },
+            "startsWith": {
+              "description": "Starts with",
               "type": "string",
             },
           },
@@ -6472,14 +6872,24 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
       "properties": {
         "primaryEmail": {
           "properties": {
+            "endsWith": {
+              "description": "Ends with",
+              "type": "string",
+            },
             "eq": {
               "description": "Equals",
-              "format": "email",
               "type": "string",
             },
             "ilike": {
               "description": "ILIKE (% wildcard, case-insensitive)",
               "type": "string",
+            },
+            "in": {
+              "description": "In array",
+              "items": {
+                "type": "string",
+              },
+              "type": "array",
             },
             "is": {
               "description": "Is null or not null",
@@ -6495,7 +6905,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
             },
             "neq": {
               "description": "Not equals",
-              "format": "email",
+              "type": "string",
+            },
+            "startsWith": {
+              "description": "Starts with",
               "type": "string",
             },
           },
@@ -6508,6 +6921,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
       "properties": {
         "primaryPhoneNumber": {
           "properties": {
+            "endsWith": {
+              "description": "Ends with",
+              "type": "string",
+            },
             "eq": {
               "description": "Equals",
               "type": "string",
@@ -6515,6 +6932,13 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
             "ilike": {
               "description": "ILIKE (% wildcard, case-insensitive)",
               "type": "string",
+            },
+            "in": {
+              "description": "In array",
+              "items": {
+                "type": "string",
+              },
+              "type": "array",
             },
             "is": {
               "description": "Is null or not null",
@@ -6530,6 +6954,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
             },
             "neq": {
               "description": "Not equals",
+              "type": "string",
+            },
+            "startsWith": {
+              "description": "Starts with",
               "type": "string",
             },
           },

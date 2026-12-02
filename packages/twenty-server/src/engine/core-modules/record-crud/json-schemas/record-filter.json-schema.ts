@@ -20,21 +20,31 @@ import { isMorphOrRelationFlatFieldMetadata } from 'src/engine/metadata-modules/
 
 const RECORD_FILTER_NAME = 'RecordFilter';
 
-const buildLogicalFilterProperties = (
-  recordFilterReference: JSONSchema7,
-): Record<string, JSONSchema7> => ({
+const buildLogicalFilterProperties = ({
+  recordFilterReference,
+  isDescribed,
+}: {
+  recordFilterReference: JSONSchema7;
+  isDescribed: boolean;
+}): Record<string, JSONSchema7> => ({
   or: {
-    description: 'OR condition - matches if ANY of the filters match',
+    ...(isDescribed && {
+      description: 'OR condition - matches if ANY of the filters match',
+    }),
     type: 'array',
     items: recordFilterReference,
   },
   and: {
-    description: 'AND condition - matches if ALL filters match',
+    ...(isDescribed && {
+      description: 'AND condition - matches if ALL filters match',
+    }),
     type: 'array',
     items: recordFilterReference,
   },
   not: {
-    description: 'NOT condition - matches if the filter does NOT match',
+    ...(isDescribed && {
+      description: 'NOT condition - matches if the filter does NOT match',
+    }),
     ...recordFilterReference,
   },
 });
@@ -132,7 +142,8 @@ const buildRecordFilterProperties = ({
   return properties;
 };
 
-// Built without relation targets: the server only traverses one relation hop
+// Built without relation targets: the server only traverses one relation hop.
+// Logical operators stay undescribed: the root filter already describes them.
 const referenceRelationTargetRecordFilter = ({
   relationTarget,
   definitions,
@@ -160,7 +171,10 @@ const referenceRelationTargetRecordFilter = ({
           definitions,
           definitionNamePrefix,
         }),
-        ...buildLogicalFilterProperties(reference),
+        ...buildLogicalFilterProperties({
+          recordFilterReference: reference,
+          isDescribed: false,
+        }),
       },
     },
   });
@@ -189,7 +203,10 @@ export const generateRecordFilterJsonSchema = ({
       additionalExcludedFieldNames,
       relationTargetObjectMetadataById,
     }),
-    ...buildLogicalFilterProperties(reference),
+    ...buildLogicalFilterProperties({
+      recordFilterReference: reference,
+      isDescribed: true,
+    }),
   };
 
   referenceJsonSchemaDefinition({

@@ -41,6 +41,27 @@ describe('generateFieldFilterJsonSchema', () => {
     ).toEqual(['markdown']);
   });
 
+  it('should filter composite text sub-fields with the shared text filter', () => {
+    const definitions: JsonSchemaDefinitions = {};
+
+    expect(
+      generateFieldFilterJsonSchema({
+        field: getToolSchemaFieldMock({
+          name: 'name',
+          type: FieldMetadataType.FULL_NAME,
+        }),
+        definitions,
+      }),
+    ).toEqual({ $ref: '#/$defs/FullNameFilter' });
+    expect(definitions.FullNameFilter.properties).toEqual({
+      firstName: { $ref: '#/$defs/TextFilter' },
+      lastName: { $ref: '#/$defs/TextFilter' },
+    });
+    expect(Object.keys(definitions.TextFilter.properties ?? {})).toEqual(
+      expect.arrayContaining(['eq', 'in', 'ilike', 'startsWith', 'is']),
+    );
+  });
+
   it('should filter many-to-one morph relations by the related record id', () => {
     expect(
       Object.keys(

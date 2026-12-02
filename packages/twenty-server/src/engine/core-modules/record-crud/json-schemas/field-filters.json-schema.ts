@@ -1,5 +1,6 @@
 import { type JSONSchema7 } from 'json-schema';
 import { FieldMetadataType } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 
 import { SHARED_FILTER_JSON_SCHEMAS } from 'src/engine/core-modules/record-crud/json-schemas/shared-filter-definitions.json-schema';
 import { type JsonSchemaDefinitions } from 'src/engine/core-modules/record-crud/types/json-schema-definitions.type';
@@ -16,7 +17,6 @@ const SHARED_FILTER_NAME_BY_FIELD_TYPE: Partial<
 > = {
   [FieldMetadataType.UUID]: 'UuidFilter',
   [FieldMetadataType.TEXT]: 'TextFilter',
-  [FieldMetadataType.RICH_TEXT]: 'RichTextFilter',
   [FieldMetadataType.NUMBER]: 'NumberFilter',
   [FieldMetadataType.NUMERIC]: 'NumberFilter',
   [FieldMetadataType.POSITION]: 'NumberFilter',
@@ -25,13 +25,37 @@ const SHARED_FILTER_NAME_BY_FIELD_TYPE: Partial<
   [FieldMetadataType.DATE]: 'DateFilter',
   [FieldMetadataType.ARRAY]: 'ArrayFilter',
   [FieldMetadataType.CURRENCY]: 'CurrencyFilter',
-  [FieldMetadataType.FULL_NAME]: 'FullNameFilter',
-  [FieldMetadataType.ADDRESS]: 'AddressFilter',
-  [FieldMetadataType.EMAILS]: 'EmailsFilter',
-  [FieldMetadataType.PHONES]: 'PhonesFilter',
-  [FieldMetadataType.LINKS]: 'LinksFilter',
   [FieldMetadataType.RAW_JSON]: 'RawJsonFilter',
   [FieldMetadataType.FILES]: 'RawJsonFilter',
+};
+
+const TEXT_SUB_FIELD_FILTER_BY_FIELD_TYPE: Partial<
+  Record<FieldMetadataType, { name: string; subFieldNames: string[] }>
+> = {
+  [FieldMetadataType.ADDRESS]: {
+    name: 'AddressFilter',
+    subFieldNames: ['addressStreet1', 'addressCity', 'addressCountry'],
+  },
+  [FieldMetadataType.EMAILS]: {
+    name: 'EmailsFilter',
+    subFieldNames: ['primaryEmail'],
+  },
+  [FieldMetadataType.FULL_NAME]: {
+    name: 'FullNameFilter',
+    subFieldNames: ['firstName', 'lastName'],
+  },
+  [FieldMetadataType.LINKS]: {
+    name: 'LinksFilter',
+    subFieldNames: ['primaryLinkUrl'],
+  },
+  [FieldMetadataType.PHONES]: {
+    name: 'PhonesFilter',
+    subFieldNames: ['primaryPhoneNumber'],
+  },
+  [FieldMetadataType.RICH_TEXT]: {
+    name: 'RichTextFilter',
+    subFieldNames: ['markdown'],
+  },
 };
 
 const referenceSharedFilter = ({
@@ -119,6 +143,29 @@ export const generateFieldFilterJsonSchema = ({
       definitions,
       name: `${definitionNamePrefix}${field.name}Filter`,
       schema: buildOptionsFilter({ field, optionValues, nullCheck }),
+    });
+  }
+
+  const textSubFieldFilter = TEXT_SUB_FIELD_FILTER_BY_FIELD_TYPE[field.type];
+
+  if (isDefined(textSubFieldFilter)) {
+    const textFilter = referenceSharedFilter({
+      definitions,
+      name: 'TextFilter',
+    });
+
+    return referenceJsonSchemaDefinition({
+      definitions,
+      name: textSubFieldFilter.name,
+      schema: {
+        type: 'object',
+        properties: Object.fromEntries(
+          textSubFieldFilter.subFieldNames.map((subFieldName) => [
+            subFieldName,
+            textFilter,
+          ]),
+        ),
+      },
     });
   }
 

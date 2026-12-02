@@ -158,6 +158,19 @@ describe('generateRecordFilterJsonSchema', () => {
     });
   });
 
+  it('should describe logical operators on the root filter only', () => {
+    const { properties, definitions } = generateSchema(RELATION_TARGETS);
+
+    expect(properties.or).toHaveProperty('description');
+    expect(definitions.RecordFilter.properties?.or).toHaveProperty(
+      'description',
+    );
+    expect(definitions.company_RecordFilter.properties?.or).toEqual({
+      type: 'array',
+      items: { $ref: '#/$defs/company_RecordFilter' },
+    });
+  });
+
   it('should match one-to-many relations when any related record matches, except to system objects', () => {
     const { properties } = generateSchema(RELATION_TARGETS);
 
