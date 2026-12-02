@@ -18,7 +18,7 @@ const StyledText = styled.div`
   color: ${themeCssVariables.font.color.tertiary};
   display: flex;
   height: ${themeCssVariables.spacing[8]};
-  padding-left: 9px;
+  padding-left: ${themeCssVariables.spacing[2]};
 `;
 
 const StyledContainer = styled.div`

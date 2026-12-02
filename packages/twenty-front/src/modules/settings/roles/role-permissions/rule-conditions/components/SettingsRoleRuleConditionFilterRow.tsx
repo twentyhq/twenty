@@ -22,7 +22,7 @@ const StyledFilterRow = styled.div`
 
 const StyledOperandSelectContainer = styled.div`
   text-transform: lowercase;
-  width: 100px;
+  width: ${themeCssVariables.spacing[25]};
 `;
 
 type SettingsRoleRuleConditionFilterRowProps = {

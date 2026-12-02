@@ -1,5 +1,5 @@
-import { ObjectMetadataIcon } from '@/object-metadata/components/ObjectMetadataIcon';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
+import { SettingsRolePermissionsAddObjectDropdownItem } from '@/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsAddObjectDropdownItem';
 import { useSettingsRoleObjectOverrides } from '@/settings/roles/role-permissions/object-overrides/hooks/useSettingsRoleObjectOverrides';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
@@ -46,16 +46,6 @@ export const SettingsRolePermissionsAddObjectDropdown = ({
   const hasAdvancedSubmenu =
     !isSearching && isNonEmptyArray(systemObjectMetadataItems);
 
-  const renderObjectItem = (objectMetadataItem: EnrichedObjectMetadataItem) => (
-    <Dropdown.ActionItem
-      key={objectMetadataItem.id}
-      startIcon={<ObjectMetadataIcon objectMetadataItem={objectMetadataItem} />}
-      onClick={() => addObjectOverride(objectMetadataItem)}
-    >
-      {objectMetadataItem.labelPlural}
-    </Dropdown.ActionItem>
-  );
-
   return (
     <DropdownRoot
       dropdownId={`settings-role-add-object-${roleId}`}
@@ -91,7 +81,13 @@ export const SettingsRolePermissionsAddObjectDropdown = ({
         />
         <Dropdown.Separator />
         <Dropdown.Section scrollable>
-          {listedObjectMetadataItems.map(renderObjectItem)}
+          {listedObjectMetadataItems.map((objectMetadataItem) => (
+            <SettingsRolePermissionsAddObjectDropdownItem
+              key={objectMetadataItem.id}
+              objectMetadataItem={objectMetadataItem}
+              onClick={() => addObjectOverride(objectMetadataItem)}
+            />
+          ))}
           {!isNonEmptyArray(listedObjectMetadataItems) &&
             !hasAdvancedSubmenu && (
               <Dropdown.Empty>{t`No objects found`}</Dropdown.Empty>
@@ -110,7 +106,13 @@ export const SettingsRolePermissionsAddObjectDropdown = ({
                   aria-label={t`Advanced objects`}
                 >
                   <Dropdown.Section scrollable>
-                    {systemObjectMetadataItems.map(renderObjectItem)}
+                    {systemObjectMetadataItems.map((objectMetadataItem) => (
+            <SettingsRolePermissionsAddObjectDropdownItem
+              key={objectMetadataItem.id}
+              objectMetadataItem={objectMetadataItem}
+              onClick={() => addObjectOverride(objectMetadataItem)}
+            />
+          ))}
                   </Dropdown.Section>
                 </Dropdown.Content>
               </Dropdown.Submenu>
