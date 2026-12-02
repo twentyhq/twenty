@@ -1,4 +1,5 @@
 import { findWorkspaceCustomApplicationId } from 'test/integration/metadata/suites/application-default-role/utils/find-application-default-role.util';
+import { approveApplicationPendingPermissions } from 'test/integration/metadata/suites/application-grant-role/utils/approve-application-pending-permissions.util';
 import {
   findApplicationDefaultRoleId,
   findApplicationGrantRole,
@@ -112,7 +113,7 @@ describe('Application grant on install and upgrade', () => {
     jest.useFakeTimers();
   });
 
-  it('gives an installed application a grant equal to its requested role, then follows it on upgrade', async () => {
+  it('gives an installed application a grant equal to its requested role, then follows it once a wider upgrade is approved', async () => {
     await uploadVersion({
       version: '1.0.0',
       requestedRole: buildRequestedRole({}),
@@ -134,6 +135,14 @@ describe('Application grant on install and upgrade', () => {
       }),
     });
     await install('2.0.0');
+
+    const applicationId = await findApplicationIdByUniversalIdentifier({
+      universalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
+    });
+
+    await approveApplicationPendingPermissions({
+      applicationId: applicationId!,
+    });
 
     const { grant: upgradedGrant, grantSnapshot: upgradedSnapshot } =
       await expectGrantRoleToMatchRequestedRole();

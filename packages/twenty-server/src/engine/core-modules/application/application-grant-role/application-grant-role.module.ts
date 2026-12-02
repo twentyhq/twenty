@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 
+import { ApplicationGrantRoleResolver } from 'src/engine/core-modules/application/application-grant-role/application-grant-role.resolver';
 import { ApplicationGrantRoleService } from 'src/engine/core-modules/application/application-grant-role/services/application-grant-role.service';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
@@ -7,7 +8,7 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
 
 @Module({
   imports: [ApplicationModule, WorkspaceCacheModule, WorkspaceMigrationModule],
-  providers: [ApplicationGrantRoleService],
+  providers: [ApplicationGrantRoleService, ApplicationGrantRoleResolver],
   exports: [ApplicationGrantRoleService],
 })
 export class ApplicationGrantRoleModule {}
