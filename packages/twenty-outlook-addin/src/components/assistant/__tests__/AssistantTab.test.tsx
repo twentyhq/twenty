@@ -717,6 +717,39 @@ describe('AssistantTab', () => {
     ]);
   });
 
+  it('leaves a request made in Twenty to be answered there', async () => {
+    api.fetchChatMessages.mockImplementation(async (threadId: string) =>
+      threadId === 'inbox-thread-1'
+        ? [
+            {
+              ...assistantMessage({
+                id: 'signal-1',
+                parts: [
+                  { type: 'text', text: 'Katherine changed jobs' },
+                  PROPOSAL_PART,
+                ],
+              }),
+              threadId: 'inbox-thread-1',
+              metadata: { turnId: 'turn-1', senderApplicationId: 'signals' },
+            },
+          ]
+        : [],
+    );
+
+    render(<AssistantTabFromInbox />);
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Open Inbox item' }),
+    );
+
+    expect(
+      await screen.findByRole('button', { name: 'Approve' }),
+    ).toBeDisabled();
+    expect(
+      screen.getByRole('link', { name: 'Answer in Twenty' }),
+    ).toHaveAttribute('href', 'https://acme.twenty.com/inbox/inbox-thread-1');
+  });
+
   it('shows why an Inbox item could not be opened', async () => {
     api.fetchChatMessages.mockRejectedValue(new Error('Thread not found'));
 

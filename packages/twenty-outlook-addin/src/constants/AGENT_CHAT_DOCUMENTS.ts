@@ -9,7 +9,7 @@ export const SEND_CHAT_MESSAGE_MUTATION = doNotTranslate(
 );
 
 export const CHAT_MESSAGES_QUERY = doNotTranslate(
-  'query OutlookAddinChatMessages($threadId: UUID!) { chatMessages(threadId: $threadId) { id threadId turnId senderWorkspaceMemberId role status createdAt processedAt parts { type orderIndex textContent reasoningContent toolName toolCallId toolInput toolOutput state providerExecuted errorMessage } } }',
+  'query OutlookAddinChatMessages($threadId: UUID!) { chatMessages(threadId: $threadId) { id threadId turnId senderWorkspaceMemberId senderApplicationId role status createdAt processedAt parts { type orderIndex textContent reasoningContent toolName toolCallId toolInput toolOutput state providerExecuted errorMessage } } }',
 );
 
 export const AGENT_CHAT_EVENT_SUBSCRIPTION = doNotTranslate(

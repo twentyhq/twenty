@@ -1,9 +1,11 @@
 import { type ExtendedUIMessage } from 'twenty-shared/ai';
 import { Loader } from 'twenty-ui/primitives/feedback';
+import { isDefined } from 'twenty-shared/utils';
 
 import { useFollowLatestContent } from '../../hooks/useFollowLatestContent';
 import { i18n } from '../../shared/i18n';
 import { type PendingToolCallResponse } from '../../types/PendingToolCallResponse';
+import { getAddinAnswerableTurnIds } from '../../utils/agent-chat/getAddinAnswerableTurnIds';
 import { ChatAssistantMessage } from './ChatAssistantMessage';
 import { ChatUserMessage } from './ChatUserMessage';
 
@@ -27,6 +29,7 @@ export const ChatMessageList = ({
   isAnswerDisabled,
   onAnswer,
 }: ChatMessageListProps) => {
+  const answerableTurnIds = getAddinAnswerableTurnIds(messages);
   const endRef = useFollowLatestContent<HTMLDivElement>({
     turnKey: `${messages.length}-${isWaitingForReply}`,
     contentKey: messages,
@@ -42,6 +45,11 @@ export const ChatMessageList = ({
             key={message.id}
             message={message}
             isLive={message.id === liveMessageId}
+            // A reply still streaming belongs to a turn this pane just started
+            isAnswerableHere={
+              !isDefined(message.metadata?.turnId) ||
+              answerableTurnIds.has(message.metadata.turnId)
+            }
             frontendUrl={frontendUrl}
             isAnswerDisabled={isAnswerDisabled}
             onAnswer={onAnswer}
