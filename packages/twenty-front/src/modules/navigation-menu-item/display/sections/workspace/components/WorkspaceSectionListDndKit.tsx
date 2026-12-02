@@ -18,7 +18,6 @@ import { getNavigationMenuItemListDroppableId } from '@/navigation-menu-item/com
 import { NavigationMenuItemDisplay } from '@/navigation-menu-item/display/components/NavigationMenuItemDisplay';
 import { NavigationMenuItemOrphanDropTarget } from '@/navigation-menu-item/display/sections/components/NavigationMenuItemOrphanDropTarget';
 import type { NavigationMenuItemSectionListDndKitProps } from '@/navigation-menu-item/display/sections/types/NavigationMenuItemSectionListDndKitProps';
-import { NavigationMenuSectionRowEntrance } from '@/navigation-menu-item/edit/components/NavigationMenuSectionRowEntrance';
 import { WorkspaceSectionAddMenuItemButton } from '@/navigation-menu-item/edit/components/WorkspaceSectionAddMenuItemButton';
 import { useNavigationMenuItemsData } from '@/navigation-menu-item/display/hooks/useNavigationMenuItemsData';
 
@@ -133,9 +132,9 @@ export const WorkspaceSectionListDndKit = ({
         );
 
         return isRenderedAsSection(item) ? (
-          <NavigationMenuSectionRowEntrance key={item.id} sectionId={item.id}>
+          <div key={item.id} data-navigation-menu-section-row>
             {row}
-          </NavigationMenuSectionRowEntrance>
+          </div>
         ) : (
           row
         );

@@ -5,87 +5,111 @@ import { isDefined } from 'twenty-shared/utils';
 import { useTheme } from 'twenty-ui/theme';
 
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { NAVIGATION_MENU_SECTION_ROW_SELECTOR } from '@/navigation-menu-item/common/constants/NavigationMenuSectionRowSelector';
 import { navigationMenuSectionRenderedHeightFamilyState } from '@/navigation-menu-item/common/states/navigationMenuSectionRenderedHeightFamilyState';
-import { animateNavigationMenuSectionHeight } from '@/navigation-menu-item/common/utils/animateNavigationMenuSectionHeight';
-import { getNavigationMenuSectionRenderedHeight } from '@/navigation-menu-item/common/utils/getNavigationMenuSectionRenderedHeight';
+import { animateNavigationMenuElementHeight } from '@/navigation-menu-item/common/utils/animateNavigationMenuElementHeight';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+
+const getRenderedBoxes = (element: Element): DOMRect[] =>
+  getComputedStyle(element).display === 'contents'
+    ? Array.from(element.children).flatMap(getRenderedBoxes)
+    : [element.getBoundingClientRect()];
+
+const getRenderedHeight = (containerElement: HTMLElement) => {
+  const boxes = getRenderedBoxes(containerElement);
+
+  if (boxes.length === 0) {
+    return 0;
+  }
+
+  return (
+    Math.max(...boxes.map((box) => box.bottom)) -
+    Math.min(...boxes.map((box) => box.top))
+  );
+};
 
 type NavigationMenuSectionModeTransitionEffectProps = {
   containerElement: HTMLElement;
   sectionId: string;
-  isEditable: boolean;
 };
 
 export const NavigationMenuSectionModeTransitionEffect = ({
   containerElement,
   sectionId,
-  isEditable,
 }: NavigationMenuSectionModeTransitionEffectProps) => {
   const theme = useTheme();
   const shouldReduceMotion = useReducedMotion();
   const store = useStore();
+  const isLayoutCustomizationModeEnabled = useAtomStateValue(
+    isLayoutCustomizationModeEnabledState,
+  );
   const duration = theme.animation.duration.normal;
 
   useLayoutEffect(
     () => () => {
       const isSwitchingMode =
-        isEditable !== store.get(isLayoutCustomizationModeEnabledState.atom);
+        isLayoutCustomizationModeEnabled !==
+        store.get(isLayoutCustomizationModeEnabledState.atom);
 
       store.set(
         navigationMenuSectionRenderedHeightFamilyState.atomFamily(sectionId),
-        isSwitchingMode
-          ? getNavigationMenuSectionRenderedHeight(containerElement)
-          : null,
+        isSwitchingMode ? getRenderedHeight(containerElement) : null,
       );
     },
-    [containerElement, isEditable, sectionId, store],
+    [containerElement, isLayoutCustomizationModeEnabled, sectionId, store],
   );
 
   useLayoutEffect(() => {
-    if (isEditable) {
-      return;
-    }
-
     const renderedHeightAtom =
       navigationMenuSectionRenderedHeightFamilyState.atomFamily(sectionId);
-    const listElement = containerElement.parentElement;
     const previousHeight = store.get(renderedHeightAtom);
 
     store.set(renderedHeightAtom, null);
 
-    if (
-      shouldReduceMotion ||
-      !isDefined(listElement) ||
-      !isDefined(previousHeight)
-    ) {
+    if (shouldReduceMotion || !isDefined(previousHeight)) {
       return;
     }
 
-    const height = getNavigationMenuSectionRenderedHeight(containerElement);
+    const height = getRenderedHeight(containerElement);
+    const rowElement = containerElement.closest<HTMLElement>(
+      NAVIGATION_MENU_SECTION_ROW_SELECTOR,
+    );
+    const animatedElement = rowElement ?? containerElement;
+    const paddedRowElement = rowElement?.firstElementChild;
+    const rowTopSpacing = isDefined(paddedRowElement)
+      ? parseFloat(getComputedStyle(paddedRowElement).paddingTop)
+      : 0;
+    const fromHeight =
+      previousHeight === 0 ? 0 : previousHeight + rowTopSpacing;
+    const toHeight = isDefined(rowElement)
+      ? rowElement.getBoundingClientRect().height
+      : height;
 
-    if (Math.abs(height - previousHeight) < 1) {
+    if (Math.abs(toHeight - fromHeight) < 1) {
       return;
     }
 
-    containerElement.style.display = 'block';
+    const listElement = animatedElement.parentElement;
+    const collapsedListGap =
+      toHeight === 0 && isDefined(listElement)
+        ? parseFloat(getComputedStyle(listElement).rowGap) || 0
+        : 0;
 
-    animateNavigationMenuSectionHeight({
-      element: containerElement,
-      fromHeight: previousHeight,
-      toHeight: height,
+    if (!isDefined(rowElement)) {
+      containerElement.style.display = 'block';
+    }
+
+    animateNavigationMenuElementHeight({
+      element: animatedElement,
+      fromHeight,
+      toHeight,
       duration,
-      toMarginBottom:
-        height === 0 ? -parseFloat(getComputedStyle(listElement).rowGap) : 0,
+      shouldFadeIn: previousHeight === 0,
+      toMarginBottom: -collapsedListGap,
     }).then(() => {
       containerElement.style.display = '';
     });
-  }, [
-    containerElement,
-    duration,
-    isEditable,
-    sectionId,
-    shouldReduceMotion,
-    store,
-  ]);
+  }, [containerElement, duration, sectionId, shouldReduceMotion, store]);
 
   return null;
 };

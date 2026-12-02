@@ -1,6 +1,6 @@
 import { animate } from 'framer-motion';
 
-type AnimateNavigationMenuSectionHeightParams = {
+type AnimateNavigationMenuElementHeightParams = {
   element: HTMLElement;
   fromHeight: number;
   toHeight: number;
@@ -9,14 +9,14 @@ type AnimateNavigationMenuSectionHeightParams = {
   toMarginBottom?: number;
 };
 
-export const animateNavigationMenuSectionHeight = ({
+export const animateNavigationMenuElementHeight = ({
   element,
   fromHeight,
   toHeight,
   duration,
   shouldFadeIn = false,
   toMarginBottom = 0,
-}: AnimateNavigationMenuSectionHeightParams) => {
+}: AnimateNavigationMenuElementHeightParams) => {
   element.style.height = `${fromHeight}px`;
   element.style.overflow = 'hidden';
   element.style.opacity = shouldFadeIn ? '0' : '';

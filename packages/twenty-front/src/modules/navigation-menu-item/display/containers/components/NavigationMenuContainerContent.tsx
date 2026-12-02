@@ -1,4 +1,3 @@
-import { Suspense } from 'react';
 import { NavigationMenuItemType } from 'twenty-shared/types';
 
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
@@ -61,14 +60,32 @@ export const NavigationMenuContainerContent = ({
     sections,
   });
 
-  const readOnlyBlocks = (
+  if (isLayoutCustomizationModeEnabled) {
+    return (
+      <>
+        <NavigationDrawerSection shouldNestedSectionsFillWidth>
+          <NavigationMenuContainerEditableItems
+            containerId={containerId}
+            topLevelItems={sortedChildren}
+            folderChildrenById={folderChildrenById}
+            renderSection={(section) => (
+              <NavigationMenuSectionRenderer section={section} />
+            )}
+            hasAddItemRow={false}
+          />
+        </NavigationDrawerSection>
+        <NavigationMenuAddSectionButton containerId={containerId} />
+      </>
+    );
+  }
+
+  return (
     <>
       {getNavigationMenuContainerBlocks(sortedChildren).map((block) =>
         block.kind === 'section' ? (
           <NavigationMenuSectionRenderer
             key={block.section.id}
             section={block.section}
-            isEditable={false}
           />
         ) : (
           <NavigationDrawerSection key={block.items[0].id}>
@@ -83,27 +100,5 @@ export const NavigationMenuContainerContent = ({
         ),
       )}
     </>
-  );
-
-  if (!isLayoutCustomizationModeEnabled) {
-    return readOnlyBlocks;
-  }
-
-  return (
-    <Suspense fallback={readOnlyBlocks}>
-      <NavigationDrawerSection shouldNestedSectionsFillWidth>
-        <NavigationMenuContainerEditableItems
-          containerId={containerId}
-          topLevelItems={sortedChildren}
-          folderChildrenById={folderChildrenById}
-          renderSection={(section) => (
-            <NavigationMenuSectionRenderer section={section} isEditable />
-          )}
-          hasAddItemRow={false}
-          shouldSuspendToParent
-        />
-      </NavigationDrawerSection>
-      <NavigationMenuAddSectionButton containerId={containerId} />
-    </Suspense>
   );
 };

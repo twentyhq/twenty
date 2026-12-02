@@ -1,16 +1,9 @@
-import { lazy, Suspense, useState, type ReactNode } from 'react';
+import { Suspense, useState, type ReactNode } from 'react';
 
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { NavigationSections } from '@/navigation-menu-item/common/constants/NavigationSections';
+import { LazyNavigationMenuItemDndKitProvider } from '@/navigation-menu-item/display/dnd/providers/LazyNavigationMenuItemDndKitProvider';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-
-const LazyNavigationMenuItemDndKitProvider = lazy(() =>
-  import('@/navigation-menu-item/display/dnd/providers/NavigationMenuItemDndKitProvider').then(
-    (m) => ({
-      default: m.NavigationMenuItemDndKitProvider,
-    }),
-  ),
-);
 
 type PageDragDropProviderProps = {
   children: ReactNode;

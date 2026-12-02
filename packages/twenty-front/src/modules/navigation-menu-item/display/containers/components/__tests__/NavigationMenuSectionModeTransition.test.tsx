@@ -25,7 +25,7 @@ const mockRenderedHeights = () =>
       return new DOMRect(0, 0, 200, height);
     });
 
-const renderSection = ({
+const renderReadSection = ({
   store,
   sectionHeight,
 }: {
@@ -34,14 +34,41 @@ const renderSection = ({
 }) =>
   render(
     <JotaiProvider store={store}>
-      <NavigationMenuSectionModeTransition
-        sectionId={SECTION_ID}
-        isEditable={false}
-      >
+      <NavigationMenuSectionModeTransition sectionId={SECTION_ID}>
         <div data-testid="section" data-height={sectionHeight} />
       </NavigationMenuSectionModeTransition>
     </JotaiProvider>,
   );
+
+const renderEditRow = ({
+  heightInReadMode,
+  sectionHeight,
+}: {
+  heightInReadMode: number | null;
+  sectionHeight: number;
+}) => {
+  const store = createStore();
+  store.set(isLayoutCustomizationModeEnabledState.atom, true);
+  store.set(renderedHeightAtom, heightInReadMode);
+
+  render(
+    <JotaiProvider store={store}>
+      <div
+        data-testid="row"
+        data-navigation-menu-section-row
+        data-height={sectionHeight + 12}
+      >
+        <div style={{ paddingTop: '12px' }}>
+          <NavigationMenuSectionModeTransition sectionId={SECTION_ID}>
+            <div data-height={sectionHeight} />
+          </NavigationMenuSectionModeTransition>
+        </div>
+      </div>
+    </JotaiProvider>,
+  );
+
+  return screen.getByTestId('row');
+};
 
 describe('NavigationMenuSectionModeTransition', () => {
   beforeEach(() => {
@@ -54,7 +81,7 @@ describe('NavigationMenuSectionModeTransition', () => {
 
   it('remembers the section height when the sidebar switches mode', () => {
     const store = createStore();
-    const { unmount } = renderSection({ store, sectionHeight: 120 });
+    const { unmount } = renderReadSection({ store, sectionHeight: 120 });
 
     store.set(isLayoutCustomizationModeEnabledState.atom, true);
     unmount();
@@ -64,7 +91,7 @@ describe('NavigationMenuSectionModeTransition', () => {
 
   it('forgets the section height when it leaves without a mode switch', () => {
     const store = createStore();
-    const { unmount } = renderSection({ store, sectionHeight: 120 });
+    const { unmount } = renderReadSection({ store, sectionHeight: 120 });
 
     unmount();
 
@@ -75,7 +102,7 @@ describe('NavigationMenuSectionModeTransition', () => {
     const store = createStore();
     store.set(renderedHeightAtom, 150);
 
-    renderSection({ store, sectionHeight: 120 });
+    renderReadSection({ store, sectionHeight: 120 });
 
     const container = screen.getByTestId('section').parentElement;
 
@@ -92,8 +119,30 @@ describe('NavigationMenuSectionModeTransition', () => {
     const store = createStore();
     store.set(renderedHeightAtom, 120);
 
-    renderSection({ store, sectionHeight: 120 });
+    renderReadSection({ store, sectionHeight: 120 });
 
     expect(screen.getByTestId('section').parentElement?.style.height).toBe('');
+  });
+
+  it('grows and fades in the row of a section that read mode did not show', async () => {
+    const row = renderEditRow({ heightInReadMode: 0, sectionHeight: 28 });
+
+    expect(row).toHaveStyle({ height: '0px', opacity: '0' });
+
+    await waitFor(() => expect(row.style.height).toBe(''), { timeout: 3000 });
+    expect(row.style.opacity).toBe('');
+  });
+
+  it('starts the row from the read height of its section plus the row spacing', () => {
+    const row = renderEditRow({ heightInReadMode: 100, sectionHeight: 130 });
+
+    expect(row).toHaveStyle({ height: '112px' });
+    expect(row.style.opacity).toBe('');
+  });
+
+  it('leaves the row still when read mode left no height to start from', () => {
+    const row = renderEditRow({ heightInReadMode: null, sectionHeight: 130 });
+
+    expect(row.style.height).toBe('');
   });
 });

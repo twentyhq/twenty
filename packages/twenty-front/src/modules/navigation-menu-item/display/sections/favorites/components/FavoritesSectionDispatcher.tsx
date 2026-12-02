@@ -5,13 +5,7 @@ import { useSortedNavigationMenuItems } from '@/navigation-menu-item/display/hoo
 import { FavoritesSection } from '@/navigation-menu-item/display/sections/favorites/components/FavoritesSection';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
-type FavoritesSectionDispatcherProps = {
-  isVisibleInLayoutCustomizationMode?: boolean;
-};
-
-export const FavoritesSectionDispatcher = ({
-  isVisibleInLayoutCustomizationMode = false,
-}: FavoritesSectionDispatcherProps) => {
+export const FavoritesSectionDispatcher = () => {
   const isLayoutCustomizationModeEnabled = useAtomStateValue(
     isLayoutCustomizationModeEnabledState,
   );
@@ -19,10 +13,7 @@ export const FavoritesSectionDispatcher = ({
 
   const hasFavorites = navigationMenuItemsSorted.some((item) => !item.parentId);
 
-  const isHiddenByLayoutCustomizationMode =
-    isLayoutCustomizationModeEnabled && !isVisibleInLayoutCustomizationMode;
-
-  if (!hasFavorites || isHiddenByLayoutCustomizationMode) {
+  if (!hasFavorites || isLayoutCustomizationModeEnabled) {
     return null;
   }
 

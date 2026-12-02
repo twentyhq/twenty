@@ -1,16 +1,11 @@
-import { lazy, type ReactNode, Suspense } from 'react';
+import { type ReactNode, Suspense } from 'react';
 
 import { selectedNavigationMenuItemIdInEditModeState } from '@/navigation-menu-item/common/states/selectedNavigationMenuItemIdInEditModeState';
+import { LazyWorkspaceSectionListDndKit } from '@/navigation-menu-item/display/sections/workspace/components/LazyWorkspaceSectionListDndKit';
 import { WorkspaceSectionListReadOnly } from '@/navigation-menu-item/display/sections/workspace/components/WorkspaceSectionListReadOnly';
 import { useEditModeNavigationMenuItemClick } from '@/navigation-menu-item/edit/hooks/useEditModeNavigationMenuItemClick';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { type NavigationMenuItem } from '~/generated-metadata/graphql';
-
-const LazyWorkspaceSectionListDndKit = lazy(() =>
-  import('@/navigation-menu-item/display/sections/workspace/components/WorkspaceSectionListDndKit').then(
-    (module) => ({ default: module.WorkspaceSectionListDndKit }),
-  ),
-);
 
 type NavigationMenuContainerEditableItemsProps = {
   containerId: string | null;
@@ -18,7 +13,6 @@ type NavigationMenuContainerEditableItemsProps = {
   folderChildrenById: Map<string, NavigationMenuItem[]>;
   renderSection?: (section: NavigationMenuItem) => ReactNode;
   hasAddItemRow?: boolean;
-  shouldSuspendToParent?: boolean;
 };
 
 export const NavigationMenuContainerEditableItems = ({
@@ -27,32 +21,11 @@ export const NavigationMenuContainerEditableItems = ({
   folderChildrenById,
   renderSection,
   hasAddItemRow,
-  shouldSuspendToParent = false,
 }: NavigationMenuContainerEditableItemsProps) => {
   const selectedNavigationMenuItemIdInEditMode = useAtomStateValue(
     selectedNavigationMenuItemIdInEditModeState,
   );
   const handleNavigationMenuItemClick = useEditModeNavigationMenuItemClick();
-
-  const editableItemsList = (
-    <LazyWorkspaceSectionListDndKit
-      containerId={containerId ?? undefined}
-      filteredItems={topLevelItems}
-      folderChildrenById={folderChildrenById}
-      getEditModeProps={(item) => ({
-        isSelectedInEditMode:
-          selectedNavigationMenuItemIdInEditMode === item.id,
-        onEditModeClick: () => handleNavigationMenuItemClick({ item }),
-      })}
-      onNavigationMenuItemClick={handleNavigationMenuItemClick}
-      renderSection={renderSection}
-      hasAddItemRow={hasAddItemRow}
-    />
-  );
-
-  if (shouldSuspendToParent) {
-    return editableItemsList;
-  }
 
   return (
     <Suspense
@@ -64,7 +37,19 @@ export const NavigationMenuContainerEditableItems = ({
         />
       }
     >
-      {editableItemsList}
+      <LazyWorkspaceSectionListDndKit
+        containerId={containerId ?? undefined}
+        filteredItems={topLevelItems}
+        folderChildrenById={folderChildrenById}
+        getEditModeProps={(item) => ({
+          isSelectedInEditMode:
+            selectedNavigationMenuItemIdInEditMode === item.id,
+          onEditModeClick: () => handleNavigationMenuItemClick({ item }),
+        })}
+        onNavigationMenuItemClick={handleNavigationMenuItemClick}
+        renderSection={renderSection}
+        hasAddItemRow={hasAddItemRow}
+      />
     </Suspense>
   );
 };
