@@ -64,21 +64,17 @@ it('reveals only for a newly committed reveal request and leaves browser history
   expect(store.get(hiddenPane)).toBeNull();
 
   act(() => store.set(hiddenPane, 'second'));
-  let pendingNavigation: Promise<void> | undefined;
   act(() => {
-    pendingNavigation = router.navigate('/pending', {
+    void router.navigate('/pending', {
       state: { secondPaneRevealId: 'superseded' },
     });
   });
   expect(router.state.navigation.location?.pathname).toBe('/pending');
   expect(store.get(hiddenPane)).toBe('second');
 
-  await act(async () => {
-    await router.navigate('/second', {
-      state: { secondPaneRevealId: 'second' },
-    });
-    await pendingNavigation;
-  });
+  await act(() =>
+    router.navigate('/second', { state: { secondPaneRevealId: 'second' } }),
+  );
   expect(store.get(hiddenPane)).toBeNull();
   act(() => store.set(hiddenPane, 'second'));
   await act(() => router.navigate(-1));
