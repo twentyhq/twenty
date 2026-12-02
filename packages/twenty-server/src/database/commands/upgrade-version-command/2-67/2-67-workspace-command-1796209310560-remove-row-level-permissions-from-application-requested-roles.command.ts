@@ -137,7 +137,7 @@ export class RemoveRowLevelPermissionsFromApplicationRequestedRolesCommand exten
       }
 
       this.logger.log(
-        `${options.dryRun ? '[DRY RUN] ' : ''}Workspace ${workspaceId}: deleting ${rules.length} row level permission rule(s) and ${fieldPermissions.length} field permission(s) from the requested role of application ${applicationUniversalIdentifier}`,
+        `${options.dryRun ? '[DRY RUN] ' : ''}Workspace ${workspaceId}: deleting ${rules.length} rule(s), ${predicateGroups.length} predicate group(s), ${predicates.length} predicate(s) and ${fieldPermissions.length} field permission(s) from the requested role of application ${applicationUniversalIdentifier}`,
       );
 
       if (options.dryRun) {
