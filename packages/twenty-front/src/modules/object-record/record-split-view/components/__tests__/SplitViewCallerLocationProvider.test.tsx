@@ -1,0 +1,85 @@
+import 'cross-fetch/polyfill';
+
+import { act, renderHook } from '@testing-library/react';
+import { createContext, type ReactNode, useContext } from 'react';
+import {
+  createMemoryRouter,
+  createPath,
+  RouterProvider,
+  useHref,
+  useLocation,
+  useNavigate,
+} from 'react-router-dom';
+import { AppPath } from 'twenty-shared/types';
+
+import { SplitViewPaneProvider } from '@/object-record/record-split-view/components/SplitViewPaneProvider';
+import { useSplitViewRoute } from '@/object-record/record-split-view/hooks/useSplitViewRoute';
+import { useNavigateApp } from '~/hooks/useNavigateApp';
+
+const Subject = createContext<ReactNode>(null);
+const FirstPane = () => (
+  <SplitViewPaneProvider
+    pane="first"
+    splitView={useSplitViewRoute()}
+    visibility={{
+      hiddenPane: null,
+      togglePane: undefined,
+      revealSecondPane: undefined,
+    }}
+  >
+    {useContext(Subject)}
+  </SplitViewPaneProvider>
+);
+
+it('keeps canonical hrefs and caller state across pane pushes, query replacements and Back', async () => {
+  const initialPath = '/objects/people/split/object/company/a';
+  const router = createMemoryRouter([{ path: '*', element: <FirstPane /> }], {
+    initialEntries: [{ pathname: initialPath, state: 'from-list' }],
+  });
+  const { result } = renderHook(
+    () => ({
+      href: useHref('/object/person/b'),
+      location: useLocation(),
+      navigate: useNavigate(),
+      navigateApp: useNavigateApp(),
+    }),
+    {
+      wrapper: ({ children }) => (
+        <Subject.Provider value={children}>
+          <RouterProvider router={router} />
+        </Subject.Provider>
+      ),
+    },
+  );
+
+  expect(result.current.href).toBe('/object/person/b');
+  const state = ['customer-board'];
+  await act(() =>
+    result.current.navigateApp(
+      AppPath.RecordShowPage,
+      {
+        objectNameSingular: 'person',
+        objectRecordId: 'b',
+      },
+      undefined,
+      { state, hash: 'activity' },
+    ),
+  );
+  expect(createPath(router.state.location)).toBe(
+    '/objects/people/split/object/person/b?splitHash=activity',
+  );
+  expect(result.current.location.state).toEqual(state);
+
+  await act(() =>
+    result.current.navigate('?viewId=mine', { replace: true, state }),
+  );
+  expect(createPath(router.state.location)).toBe(
+    '/objects/people/split/object/person/b?viewId=mine&splitHash=activity',
+  );
+  await act(() => result.current.navigate(-1));
+  expect(result.current.location).toMatchObject({
+    pathname: initialPath,
+    state: 'from-list',
+  });
+  router.dispose();
+});
