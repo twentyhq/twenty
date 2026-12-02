@@ -8,12 +8,10 @@ import { getLayoutCustomizationBarDockedOffset } from '@/layout-customization/ut
 import { getLayoutCustomizationBarHomeOffset } from '@/layout-customization/utils/getLayoutCustomizationBarHomeOffset';
 import { getLayoutCustomizationBarMaxOffset } from '@/layout-customization/utils/getLayoutCustomizationBarMaxOffset';
 import { getLayoutCustomizationBarSnappedOffset } from '@/layout-customization/utils/getLayoutCustomizationBarSnappedOffset';
+import { isLayoutCustomizationBarVerticalAxisEdge } from '@/layout-customization/utils/isLayoutCustomizationBarVerticalAxisEdge';
 
 const HOME_EDGES: LayoutCustomizationBarEdge[] = ['top'];
 const NO_EDGES: LayoutCustomizationBarEdge[] = [];
-
-const isVerticalAxisEdge = (edge: LayoutCustomizationBarEdge) =>
-  edge === 'top' || edge === 'bottom';
 
 type UseLayoutCustomizationBarDockingParams = {
   barSize: LayoutCustomizationBarDimensions;
@@ -93,7 +91,8 @@ export const useLayoutCustomizationBarDocking = ({
       edge,
       ...targetEdges.filter(
         (dockedEdge) =>
-          isVerticalAxisEdge(dockedEdge) !== isVerticalAxisEdge(edge),
+          isLayoutCustomizationBarVerticalAxisEdge(dockedEdge) !==
+          isLayoutCustomizationBarVerticalAxisEdge(edge),
       ),
     ];
 

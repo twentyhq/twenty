@@ -8,7 +8,8 @@ import { getLayoutCustomizationBarHomeOffset } from '@/layout-customization/util
 type LayoutCustomizationBarDockingEffectProps = {
   offsetX: MotionValue<number>;
   offsetY: MotionValue<number>;
-  maxOffset: { x: number; y: number };
+  maxOffsetX: number;
+  maxOffsetY: number;
   dockedEdges: LayoutCustomizationBarEdge[];
   isHome: boolean;
   onDock: () => void;
@@ -17,7 +18,8 @@ type LayoutCustomizationBarDockingEffectProps = {
 export const LayoutCustomizationBarDockingEffect = ({
   offsetX,
   offsetY,
-  maxOffset,
+  maxOffsetX,
+  maxOffsetY,
   dockedEdges,
   isHome,
   onDock,
@@ -27,19 +29,19 @@ export const LayoutCustomizationBarDockingEffect = ({
       return;
     }
 
-    const maxOffsetValue = { x: maxOffset.x, y: maxOffset.y };
+    const maxOffset = { x: maxOffsetX, y: maxOffsetY };
     const docked = isHome
-      ? getLayoutCustomizationBarHomeOffset({ maxOffset: maxOffsetValue })
+      ? getLayoutCustomizationBarHomeOffset({ maxOffset })
       : getLayoutCustomizationBarDockedOffset({
           offset: { x: offsetX.get(), y: offsetY.get() },
-          maxOffset: maxOffsetValue,
+          maxOffset,
           edges: dockedEdges,
         });
 
     offsetX.set(docked.x);
     offsetY.set(docked.y);
     onDock();
-  }, [maxOffset.x, maxOffset.y, dockedEdges, isHome, offsetX, offsetY, onDock]);
+  }, [maxOffsetX, maxOffsetY, dockedEdges, isHome, offsetX, offsetY, onDock]);
 
   return null;
 };

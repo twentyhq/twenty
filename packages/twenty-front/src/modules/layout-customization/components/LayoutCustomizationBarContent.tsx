@@ -245,7 +245,8 @@ export const LayoutCustomizationBarContent = () => {
       <LayoutCustomizationBarDockingEffect
         offsetX={offsetX}
         offsetY={offsetY}
-        maxOffset={maxOffset}
+        maxOffsetX={maxOffset.x}
+        maxOffsetY={maxOffset.y}
         dockedEdges={dockedEdges}
         isHome={isHome}
         onDock={handleDock}
