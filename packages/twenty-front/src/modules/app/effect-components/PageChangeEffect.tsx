@@ -262,23 +262,50 @@ export const PageChangeEffect = () => {
       store.set(newRecordTitleCellToOpenState.atom, null);
     };
 
+    const resetFocusStackToRecordShowPage = () => {
+      if (store.get(isSidePanelOpenedState.atom)) {
+        return;
+      }
+
+      resetFocusStackToFocusItem({
+        focusStackItem: {
+          focusId: PageFocusId.RecordShowPage,
+          componentInstance: {
+            componentType: FocusComponentType.PAGE,
+            componentInstanceId: PageFocusId.RecordShowPage,
+          },
+          globalHotkeysConfig: {
+            enableGlobalHotkeysWithModifiers: true,
+            enableGlobalHotkeysConflictingWithKeyboard: true,
+          },
+        },
+      });
+    };
+
+    const openNewRecordTitleCellOfSplitViewPanes = () => {
+      const splitViewPaneLocations = getSplitViewPaneLocations(location);
+
+      openNewRecordTitleCellOfRecords(
+        [
+          splitViewPaneLocations?.firstPaneLocation.pathname,
+          splitViewPaneLocations?.secondPaneLocation.pathname,
+        ].map(
+          (panePathname) =>
+            matchPath(AppPath.RecordShowPage, panePathname ?? '')?.params
+              .objectRecordId,
+        ),
+      );
+    };
+
     switch (true) {
-      case isMatchingLocation(location, AppPath.RecordIndexSplitViewPage) ||
-        isMatchingLocation(location, AppPath.RecordShowSplitViewPage): {
+      case isMatchingLocation(location, AppPath.RecordIndexSplitViewPage): {
         resetFocusStackToRecordIndex();
-
-        const splitViewPaneLocations = getSplitViewPaneLocations(location);
-
-        openNewRecordTitleCellOfRecords(
-          [
-            splitViewPaneLocations?.firstPaneLocation.pathname,
-            splitViewPaneLocations?.secondPaneLocation.pathname,
-          ].map(
-            (panePathname) =>
-              matchPath(AppPath.RecordShowPage, panePathname ?? '')?.params
-                .objectRecordId,
-          ),
-        );
+        openNewRecordTitleCellOfSplitViewPanes();
+        break;
+      }
+      case isMatchingLocation(location, AppPath.RecordShowSplitViewPage): {
+        resetFocusStackToRecordShowPage();
+        openNewRecordTitleCellOfSplitViewPanes();
         break;
       }
       case isMatchingLocation(location, AppPath.RecordIndexPage) ||
@@ -288,23 +315,7 @@ export const PageChangeEffect = () => {
         break;
       }
       case isMatchingLocation(location, AppPath.RecordShowPage): {
-        const isSidePanelOpen = store.get(isSidePanelOpenedState.atom);
-
-        if (!isSidePanelOpen) {
-          resetFocusStackToFocusItem({
-            focusStackItem: {
-              focusId: PageFocusId.RecordShowPage,
-              componentInstance: {
-                componentType: FocusComponentType.PAGE,
-                componentInstanceId: PageFocusId.RecordShowPage,
-              },
-              globalHotkeysConfig: {
-                enableGlobalHotkeysWithModifiers: true,
-                enableGlobalHotkeysConflictingWithKeyboard: true,
-              },
-            },
-          });
-        }
+        resetFocusStackToRecordShowPage();
 
         openNewRecordTitleCellOfRecords([
           matchPath(AppPath.RecordShowPage, location.pathname)?.params
