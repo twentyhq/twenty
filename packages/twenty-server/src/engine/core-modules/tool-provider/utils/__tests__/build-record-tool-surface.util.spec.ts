@@ -61,13 +61,13 @@ describe('buildRecordToolSurface', () => {
     expect(replacedToolNames.size).toBe(0);
   });
 
-  it('should offer no record tools when the catalog reaches no records', () => {
+  it('should still offer the generic record tools when the catalog reaches no records', () => {
     const { recordTools, replacedToolNames } = buildSurface({
       style: 'generic',
       toolCatalog: [SEND_EMAIL],
     });
 
-    expect(recordTools).toEqual({});
+    expect(Object.keys(recordTools)).toEqual(GENERIC_RECORD_TOOL_NAMES);
     expect(replacedToolNames.size).toBe(0);
   });
 });
