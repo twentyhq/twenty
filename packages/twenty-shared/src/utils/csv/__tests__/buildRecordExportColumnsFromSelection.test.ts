@@ -325,7 +325,7 @@ describe('buildRecordExportColumnsFromSelection', () => {
       buildColumns([
         selection({
           fieldName: 'avatarFile',
-          selections: [selection({ fieldName: 'name' })],
+          selections: [selection({ fieldName: 'fileId' })],
         }),
       ]).slice(1),
     ).toEqual([
@@ -416,6 +416,24 @@ describe('buildRecordExportColumnsFromSelection', () => {
         selection({
           fieldName: 'name',
           selections: [selection({ fieldName: 'constructor' })],
+        }),
+      ],
+      'is not a sub-field of',
+    ],
+    [
+      [
+        selection({
+          fieldName: 'city',
+          selections: [selection({ fieldName: 'unknown' })],
+        }),
+      ],
+      'is not a sub-field of',
+    ],
+    [
+      [
+        selection({
+          fieldName: 'avatarFile',
+          selections: [selection({ fieldName: 'name' })],
         }),
       ],
       'is not a sub-field of',

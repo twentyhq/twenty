@@ -75,13 +75,13 @@ const readFieldValue = ({
 }): unknown => {
   const value = isPlainObject(record) ? record[column.fieldName] : undefined;
 
+  if (!isDefined(column.subFieldName)) {
+    return normalizeValue({ column, value });
+  }
+
   return normalizeValue({
     column,
-    value: !isDefined(column.subFieldName)
-      ? value
-      : isPlainObject(value)
-        ? value[column.subFieldName]
-        : undefined,
+    value: isPlainObject(value) ? value[column.subFieldName] : undefined,
   });
 };
 
@@ -150,10 +150,7 @@ const readListCells = ({
 
 const groupListColumnsByRelationFieldName = (columns: RecordExportColumn[]) =>
   columns.reduce((listColumnsByRelationFieldName, column) => {
-    if (
-      column.isRelatedRecordList === true &&
-      isDefined(column.relationFieldName)
-    ) {
+    if (column.isRelatedRecordList && isDefined(column.relationFieldName)) {
       listColumnsByRelationFieldName.set(column.relationFieldName, [
         ...(listColumnsByRelationFieldName.get(column.relationFieldName) ?? []),
         column,

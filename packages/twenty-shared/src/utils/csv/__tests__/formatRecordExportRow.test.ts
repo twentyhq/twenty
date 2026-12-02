@@ -4,6 +4,7 @@ import { FieldMetadataType } from '@/types/FieldMetadataType';
 import { type RecordExportColumn } from '@/types/RecordExportColumn';
 import { buildRecordExportColumns } from '@/utils/csv/buildRecordExportColumns';
 import { formatRecordExportRow } from '@/utils/csv/formatRecordExportRow';
+import { isDefined } from '@/utils/validation/isDefined';
 
 describe('formatRecordExportRow', () => {
   const column = ({
@@ -234,7 +235,7 @@ describe('formatRecordExportRow', () => {
     totalCount?: number,
   ) => ({
     edges: nodes.map((node) => ({ node })),
-    ...(totalCount !== undefined && { totalCount }),
+    ...(isDefined(totalCount) && { totalCount }),
   });
   const dealNameColumn: RecordExportColumn = {
     fieldName: 'name',
@@ -325,6 +326,13 @@ describe('formatRecordExportRow', () => {
         aggregateOperation: AggregateOperations.COUNT,
       },
       {
+        fieldName: 'countEmptyAmount',
+        label: 'Deals › Count empty of Amount',
+        type: FieldMetadataType.CURRENCY,
+        relationFieldName: 'deals',
+        aggregateOperation: AggregateOperations.COUNT_EMPTY,
+      },
+      {
         fieldName: 'percentageEmptyName',
         label: 'Deals › Percent empty of Name',
         type: FieldMetadataType.TEXT,
@@ -340,13 +348,14 @@ describe('formatRecordExportRow', () => {
           deals: {
             sumAmountAmountMicros: '12500000000',
             totalCount: 3,
+            countEmptyAmount: 2,
             percentageEmptyName: 0.25,
           },
         },
       }),
-    ).toBe('12500,3,0.25\n');
+    ).toBe('12500,3,2,0.25\n');
     expect(formatRecordExportRow({ columns: summaryColumns, record: {} })).toBe(
-      ',0,\n',
+      ',0,0,\n',
     );
   });
 });
