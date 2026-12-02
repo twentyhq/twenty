@@ -1,4 +1,5 @@
 import { Command } from 'nest-commander';
+import { getObjectPermissionUniversalIdentifier } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
 import { ProvisionedWorkspaceCommandRunner } from 'src/database/commands/command-runners/provisioned-workspace.command-runner';
@@ -66,6 +67,33 @@ export class RemoveRowLevelPermissionsFromApplicationRequestedRolesCommand exten
       .map(({ requestedRoleId }) => requestedRoleId)
       .filter(isDefined);
 
+    const requestedRoleIdSet = new Set(requestedRoleIds);
+    const ofRequestedRoles = <TFlatEntity extends { roleId: string }>(
+      byUniversalIdentifier: Partial<Record<string, TFlatEntity>>,
+    ): TFlatEntity[] =>
+      Object.values(byUniversalIdentifier)
+        .filter(isDefined)
+        .filter(({ roleId }) => requestedRoleIdSet.has(roleId));
+
+    const requestedRoleTargets = ofRequestedRoles(
+      flatRoleTargetMaps.byUniversalIdentifier,
+    );
+    const requestedRoleRules = ofRequestedRoles(
+      flatRowLevelPermissionRuleMaps.byUniversalIdentifier,
+    );
+    const requestedRolePredicateGroups = ofRequestedRoles(
+      flatRowLevelPermissionPredicateGroupMaps.byUniversalIdentifier,
+    );
+    const requestedRolePredicates = ofRequestedRoles(
+      flatRowLevelPermissionPredicateMaps.byUniversalIdentifier,
+    );
+    const requestedRoleFieldPermissions = ofRequestedRoles(
+      flatFieldPermissionMaps.byUniversalIdentifier,
+    );
+    const requestedRoleObjectPermissions = ofRequestedRoles(
+      flatObjectPermissionMaps.byUniversalIdentifier,
+    );
+
     for (const requestedRoleId of requestedRoleIds) {
       const requestedFlatRole = findFlatEntityByIdInFlatEntityMaps({
         flatEntityId: requestedRoleId,
@@ -76,16 +104,16 @@ export class RemoveRowLevelPermissionsFromApplicationRequestedRolesCommand exten
         continue;
       }
 
+      const {
+        universalIdentifier: roleUniversalIdentifier,
+        applicationUniversalIdentifier,
+      } = requestedFlatRole;
       const ofRequestedRole = <TFlatEntity extends { roleId: string }>(
-        byUniversalIdentifier: Partial<Record<string, TFlatEntity>>,
+        flatEntities: TFlatEntity[],
       ): TFlatEntity[] =>
-        Object.values(byUniversalIdentifier)
-          .filter(isDefined)
-          .filter(({ roleId }) => roleId === requestedRoleId);
+        flatEntities.filter(({ roleId }) => roleId === requestedRoleId);
 
-      const isHeldByWorkspace = ofRequestedRole(
-        flatRoleTargetMaps.byUniversalIdentifier,
-      ).some(
+      const isHeldByWorkspace = ofRequestedRole(requestedRoleTargets).some(
         ({ userWorkspaceId, apiKeyId, webhookId }) =>
           isDefined(userWorkspaceId) ||
           isDefined(apiKeyId) ||
@@ -96,17 +124,11 @@ export class RemoveRowLevelPermissionsFromApplicationRequestedRolesCommand exten
         continue;
       }
 
-      const rules = ofRequestedRole(
-        flatRowLevelPermissionRuleMaps.byUniversalIdentifier,
-      );
-      const predicateGroups = ofRequestedRole(
-        flatRowLevelPermissionPredicateGroupMaps.byUniversalIdentifier,
-      );
-      const predicates = ofRequestedRole(
-        flatRowLevelPermissionPredicateMaps.byUniversalIdentifier,
-      );
+      const rules = ofRequestedRole(requestedRoleRules);
+      const predicateGroups = ofRequestedRole(requestedRolePredicateGroups);
+      const predicates = ofRequestedRole(requestedRolePredicates);
       const fieldPermissions = ofRequestedRole(
-        flatFieldPermissionMaps.byUniversalIdentifier,
+        requestedRoleFieldPermissions,
       ).filter(
         ({
           rowLevelPermissionRuleId,
@@ -121,19 +143,27 @@ export class RemoveRowLevelPermissionsFromApplicationRequestedRolesCommand exten
           (ruleUniversalIdentifierSeed) =>
             getChannelRecordRuleUniversalIdentifier({
               ruleUniversalIdentifierSeed,
-              roleUniversalIdentifier: requestedFlatRole.universalIdentifier,
+              roleUniversalIdentifier,
               kind: 'rule',
             }),
         );
-      const channelRecordRuleObjectMetadataIds = rules
+      const channelRecordRuleObjectPermissionUniversalIdentifiers = rules
         .filter(({ universalIdentifier }) =>
           channelRecordRuleUniversalIdentifiers.includes(universalIdentifier),
         )
-        .map(({ objectMetadataId }) => objectMetadataId);
+        .map(({ objectMetadataUniversalIdentifier }) =>
+          getObjectPermissionUniversalIdentifier({
+            applicationUniversalIdentifier,
+            roleUniversalIdentifier,
+            objectUniversalIdentifier: objectMetadataUniversalIdentifier,
+          }),
+        );
       const objectPermissions = ofRequestedRole(
-        flatObjectPermissionMaps.byUniversalIdentifier,
-      ).filter(({ objectMetadataId }) =>
-        channelRecordRuleObjectMetadataIds.includes(objectMetadataId),
+        requestedRoleObjectPermissions,
+      ).filter(({ universalIdentifier }) =>
+        channelRecordRuleObjectPermissionUniversalIdentifiers.includes(
+          universalIdentifier,
+        ),
       );
 
       if (
@@ -144,8 +174,6 @@ export class RemoveRowLevelPermissionsFromApplicationRequestedRolesCommand exten
       ) {
         continue;
       }
-
-      const { applicationUniversalIdentifier } = requestedFlatRole;
 
       this.logger.log(
         `${options.dryRun ? '[DRY RUN] ' : ''}Workspace ${workspaceId}: deleting ${rules.length} row level permission rule(s), ${fieldPermissions.length} field permission(s) and ${objectPermissions.length} object permission(s) from the requested role of application ${applicationUniversalIdentifier}`,
