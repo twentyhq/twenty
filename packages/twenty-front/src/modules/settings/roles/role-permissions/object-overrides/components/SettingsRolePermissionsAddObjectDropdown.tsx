@@ -107,12 +107,12 @@ export const SettingsRolePermissionsAddObjectDropdown = ({
                 >
                   <Dropdown.Section scrollable>
                     {systemObjectMetadataItems.map((objectMetadataItem) => (
-            <SettingsRolePermissionsAddObjectDropdownItem
-              key={objectMetadataItem.id}
-              objectMetadataItem={objectMetadataItem}
-              onClick={() => addObjectOverride(objectMetadataItem)}
-            />
-          ))}
+                      <SettingsRolePermissionsAddObjectDropdownItem
+                        key={objectMetadataItem.id}
+                        objectMetadataItem={objectMetadataItem}
+                        onClick={() => addObjectOverride(objectMetadataItem)}
+                      />
+                    ))}
                   </Dropdown.Section>
                 </Dropdown.Content>
               </Dropdown.Submenu>
