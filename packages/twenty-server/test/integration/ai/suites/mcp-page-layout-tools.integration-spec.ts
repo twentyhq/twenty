@@ -61,7 +61,7 @@ const getWidget = (widgetId: string) =>
 
 const updateWidget = (toolArguments: {
   widgetId: string;
-  fieldDisplayMode: FieldDisplayMode;
+  fieldDisplayMode: Exclude<FieldDisplayMode, FieldDisplayMode.VIEW>;
 }) =>
   runPageLayoutTool<object>({
     toolName: 'update_page_layout_widget',
