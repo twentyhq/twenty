@@ -90,6 +90,17 @@ describe('getToolIcon', () => {
     ).toBe(IconBook2);
   });
 
+  it('falls back to the tool icon for a tool named like an object property', () => {
+    expect(
+      getToolIcon({
+        input: {},
+        toolName: 'constructor',
+        indexByName: INDEX_BY_NAME,
+        icons: ICONS,
+      }),
+    ).toBe(IconTool);
+  });
+
   it('falls back to the tool icon for an unknown icon or tool', () => {
     expect(
       getToolIcon({
