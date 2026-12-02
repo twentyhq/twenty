@@ -1,22 +1,20 @@
+import { type ReactNode } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
 import { NO_RECORD_GROUP_FAMILY_KEY } from '@/object-record/record-index/states/selectors/recordIndexAllRecordIdsComponentSelector';
 import { RecordTableRowSortable } from '@/object-record/record-table/record-table-row/components/RecordTableRowSortable';
+import { RecordTableStaticTr } from '@/object-record/record-table/record-table-row/components/RecordTableStaticTr';
 import { recordTableRowIndexOfRecordComponentFamilySelector } from '@/object-record/record-table/states/selectors/recordTableRowIndexOfRecordComponentFamilySelector';
 import { useAtomComponentFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentFamilySelectorValue';
 
 type RecordTableRowSortableWithoutRecordGroupProps = {
   recordId: string;
-  isDragDisabled?: boolean;
-  rowElement: HTMLDivElement | null;
-  handleElement: Element | null;
+  children: ReactNode;
 };
 
 export const RecordTableRowSortableWithoutRecordGroup = ({
   recordId,
-  isDragDisabled,
-  rowElement,
-  handleElement,
+  children,
 }: RecordTableRowSortableWithoutRecordGroupProps) => {
   const recordTableRowIndexOfRecord = useAtomComponentFamilySelectorValue(
     recordTableRowIndexOfRecordComponentFamilySelector,
@@ -24,7 +22,9 @@ export const RecordTableRowSortableWithoutRecordGroup = ({
   );
 
   if (!isDefined(recordTableRowIndexOfRecord)) {
-    return null;
+    return (
+      <RecordTableStaticTr recordId={recordId}>{children}</RecordTableStaticTr>
+    );
   }
 
   return (
@@ -32,9 +32,8 @@ export const RecordTableRowSortableWithoutRecordGroup = ({
       recordId={recordId}
       index={recordTableRowIndexOfRecord}
       droppableId={NO_RECORD_GROUP_FAMILY_KEY}
-      isDragDisabled={isDragDisabled}
-      rowElement={rowElement}
-      handleElement={handleElement}
-    />
+    >
+      {children}
+    </RecordTableRowSortable>
   );
 };
