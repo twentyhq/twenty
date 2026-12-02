@@ -12,8 +12,6 @@ import { v4 } from 'uuid';
 import { fromRoleManifestToUniversalFlatRecordsPermissionsOrThrow } from 'src/engine/core-modules/application/application-manifest/converters/from-role-manifest-to-universal-flat-records-permissions.util';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { CHANNEL_RECORD_RULE_UNIVERSAL_IDENTIFIER_SEEDS } from 'src/engine/permissions/channel-visibility/constants/channel-record-rule-universal-identifier-seeds.constant';
-import { CHANNEL_CHILD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'src/engine/permissions/channel-visibility/constants/channel-child-object-universal-identifiers.constant';
-import { CHANNEL_CHILD_OBJECTS_LEFT_TO_ROLES_UNIVERSAL_IDENTIFIERS } from 'src/engine/permissions/channel-visibility/constants/channel-child-objects-left-to-roles-universal-identifiers.constant';
 import { getChannelRecordRuleUniversalIdentifier } from 'src/engine/permissions/channel-visibility/utils/get-channel-record-rule-universal-identifier.util';
 import { ChannelVisibilityRuleSyncSchedulerService } from 'src/engine/permissions/channel-visibility/services/channel-visibility-rule-sync-scheduler.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -26,14 +24,13 @@ import { type UniversalFlatRowLevelPermissionRule } from 'src/engine/workspace-m
 
 const CHANNEL_OBJECT_UNIVERSAL_IDENTIFIERS = [
   STANDARD_OBJECTS.message.universalIdentifier,
+  STANDARD_OBJECTS.messageThread.universalIdentifier,
+  STANDARD_OBJECTS.messageChannelMessageAssociation.universalIdentifier,
+  STANDARD_OBJECTS.messageChannelMessageAssociationMessageFolder
+    .universalIdentifier,
   STANDARD_OBJECTS.calendarEvent.universalIdentifier,
-  ...CHANNEL_CHILD_OBJECT_UNIVERSAL_IDENTIFIERS,
-].filter(
-  (objectUniversalIdentifier) =>
-    !CHANNEL_CHILD_OBJECTS_LEFT_TO_ROLES_UNIVERSAL_IDENTIFIERS.includes(
-      objectUniversalIdentifier,
-    ),
-);
+  STANDARD_OBJECTS.calendarChannelEventAssociation.universalIdentifier,
+];
 
 const { attachment, callRecording } = STANDARD_OBJECTS;
 

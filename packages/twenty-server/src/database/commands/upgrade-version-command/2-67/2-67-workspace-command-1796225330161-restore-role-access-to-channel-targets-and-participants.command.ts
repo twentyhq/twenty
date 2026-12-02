@@ -12,12 +12,22 @@ import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 import { type UniversalFlatObjectPermission } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-object-permission.type';
 
-const RESTORED_OBJECT_UNIVERSAL_IDENTIFIERS = new Set<string>([
-  STANDARD_OBJECTS.messageThreadTarget.universalIdentifier,
-  STANDARD_OBJECTS.messageParticipant.universalIdentifier,
-  STANDARD_OBJECTS.calendarEventTarget.universalIdentifier,
-  STANDARD_OBJECTS.calendarEventParticipant.universalIdentifier,
-]);
+const CHANNEL_TARGET_AND_PARTICIPANT_OBJECT_UNIVERSAL_IDENTIFIERS =
+  new Set<string>([
+    STANDARD_OBJECTS.messageThreadTarget.universalIdentifier,
+    STANDARD_OBJECTS.messageParticipant.universalIdentifier,
+    STANDARD_OBJECTS.calendarEventTarget.universalIdentifier,
+    STANDARD_OBJECTS.calendarEventParticipant.universalIdentifier,
+  ]);
+
+const isNoAccessRowLeftByRevoke = (
+  objectPermission: UniversalFlatObjectPermission,
+): boolean =>
+  objectPermission.canReadObjectRecords === false &&
+  objectPermission.canCreateObjectRecords === false &&
+  objectPermission.canUpdateObjectRecords === false &&
+  objectPermission.canSoftDeleteObjectRecords === false &&
+  objectPermission.canDestroyObjectRecords === false;
 
 @RegisteredWorkspaceCommand('2.67.0', 1796225330161)
 @Command({
@@ -56,33 +66,26 @@ export class RestoreRoleAccessToChannelTargetsAndParticipantsCommand extends Pro
         .map(({ universalIdentifier }) => universalIdentifier),
     );
 
+    const revokedObjectPermissions = Object.values(
+      flatObjectPermissionMaps.byUniversalIdentifier,
+    )
+      .filter(isDefined)
+      .filter(({ objectMetadataUniversalIdentifier }) =>
+        CHANNEL_TARGET_AND_PARTICIPANT_OBJECT_UNIVERSAL_IDENTIFIERS.has(
+          objectMetadataUniversalIdentifier,
+        ),
+      )
+      .filter(({ roleUniversalIdentifier }) =>
+        userRoleUniversalIdentifiers.has(roleUniversalIdentifier),
+      )
+      .filter(isNoAccessRowLeftByRevoke);
+
     const revokedObjectPermissionsByApplication = new Map<
       string,
       UniversalFlatObjectPermission[]
     >();
 
-    for (const objectPermission of Object.values(
-      flatObjectPermissionMaps.byUniversalIdentifier,
-    ).filter(isDefined)) {
-      const isRevoked =
-        !objectPermission.canReadObjectRecords &&
-        !objectPermission.canCreateObjectRecords &&
-        !objectPermission.canUpdateObjectRecords &&
-        !objectPermission.canSoftDeleteObjectRecords &&
-        !objectPermission.canDestroyObjectRecords;
-
-      if (
-        !isRevoked ||
-        !userRoleUniversalIdentifiers.has(
-          objectPermission.roleUniversalIdentifier,
-        ) ||
-        !RESTORED_OBJECT_UNIVERSAL_IDENTIFIERS.has(
-          objectPermission.objectMetadataUniversalIdentifier,
-        )
-      ) {
-        continue;
-      }
-
+    for (const objectPermission of revokedObjectPermissions) {
       const { applicationUniversalIdentifier } = objectPermission;
 
       revokedObjectPermissionsByApplication.set(
