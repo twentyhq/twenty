@@ -90,13 +90,23 @@ describe('removePrivateMetadataFromAllFlatEntityMaps', () => {
   });
 
   it('removes an entity attached to a private view of another application', () => {
+    const otherApplicationPrivateView = {
+      ...PRIVATE_VIEW,
+      applicationId: 'other-application-id',
+      applicationUniversalIdentifier: 'other-application-universal-identifier',
+    };
+
     const result = removePrivateMetadata({
       applicationAllFlatEntityMaps: buildAllFlatEntityMaps({
-        navigationMenuItems: [viewNavigationMenuItem(PRIVATE_VIEW)],
+        navigationMenuItems: [
+          viewNavigationMenuItem(otherApplicationPrivateView),
+        ],
       }),
       existingAllFlatEntityMaps: buildAllFlatEntityMaps({
-        views: [PRIVATE_VIEW],
-        navigationMenuItems: [viewNavigationMenuItem(PRIVATE_VIEW)],
+        views: [otherApplicationPrivateView],
+        navigationMenuItems: [
+          viewNavigationMenuItem(otherApplicationPrivateView),
+        ],
       }),
     });
 

@@ -11,7 +11,7 @@ import { addWorkflowManifestsToFlatEntityMapsOrThrow } from 'src/engine/core-mod
 import { preallocateWorkflowReferenceIds } from 'src/engine/core-modules/application/application-manifest/utils/preallocate-workflow-reference-ids.util';
 import { getPrivateUniversalIdentifiersByMetadataName } from 'src/engine/core-modules/application/application-manifest/utils/get-private-universal-identifiers-by-metadata-name.util';
 import { removePrivateMetadataFromAllFlatEntityMaps } from 'src/engine/core-modules/application/application-manifest/utils/remove-private-metadata-from-all-flat-entity-maps.util';
-import { throwOnManifestReferencesToPrivateMetadata } from 'src/engine/core-modules/application/application-manifest/utils/throw-on-manifest-references-to-private-metadata.util';
+import { validateManifestDoesNotReferencePrivateMetadataOrThrow } from 'src/engine/core-modules/application/application-manifest/utils/validate-manifest-does-not-reference-private-metadata-or-throw.util';
 import { buildAllFlatEntityOperationRecordByMetadataNameFromFromTo } from 'src/engine/core-modules/application/application-manifest/utils/build-all-flat-entity-operation-record-by-metadata-name-from-from-to.util';
 import { buildFromToAllUniversalFlatEntityMaps } from 'src/engine/core-modules/application/application-manifest/utils/build-from-to-all-universal-flat-entity-maps.util';
 import { isMarketplaceApplication } from 'src/engine/core-modules/application/application-manifest/utils/is-marketplace-application.util';
@@ -299,7 +299,7 @@ export class ApplicationManifestMigrationService {
       now,
     });
 
-    throwOnManifestReferencesToPrivateMetadata({
+    validateManifestDoesNotReferencePrivateMetadataOrThrow({
       toAllUniversalFlatEntityMaps,
       privateUniversalIdentifiersByMetadataName,
     });

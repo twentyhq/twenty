@@ -12,7 +12,7 @@ import {
   viewNavigationMenuItem,
   WORKFLOW_VERSION,
 } from 'src/engine/core-modules/application/application-manifest/utils/__tests__/private-metadata-flat-entities.test-util';
-import { throwOnManifestReferencesToPrivateMetadata } from 'src/engine/core-modules/application/application-manifest/utils/throw-on-manifest-references-to-private-metadata.util';
+import { validateManifestDoesNotReferencePrivateMetadataOrThrow } from 'src/engine/core-modules/application/application-manifest/utils/validate-manifest-does-not-reference-private-metadata-or-throw.util';
 import { FlatEntityMapsExceptionCode } from 'src/engine/metadata-modules/flat-entity/exceptions/flat-entity-maps.exception';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
@@ -28,7 +28,7 @@ const PRIVATE_UNIVERSAL_IDENTIFIERS_BY_METADATA_NAME =
 
 const findFailureReport = (toAllUniversalFlatEntityMaps: AllFlatEntityMaps) => {
   try {
-    throwOnManifestReferencesToPrivateMetadata({
+    validateManifestDoesNotReferencePrivateMetadataOrThrow({
       toAllUniversalFlatEntityMaps,
       privateUniversalIdentifiersByMetadataName:
         PRIVATE_UNIVERSAL_IDENTIFIERS_BY_METADATA_NAME,
@@ -66,7 +66,7 @@ const notFoundFailure = ({
   ],
 });
 
-describe('throwOnManifestReferencesToPrivateMetadata', () => {
+describe('validateManifestDoesNotReferencePrivateMetadataOrThrow', () => {
   it('reports a navigation item on a private view as not found', () => {
     const report = findFailureReport(
       buildAllFlatEntityMaps({
