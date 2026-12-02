@@ -77,6 +77,7 @@ const SuggestionMenuInner = <TItem,>(
 
   const activeItemRef = useRef<HTMLDivElement>(null);
   const listContainerRef = useRef<HTMLDivElement>(null);
+  const [isSelectedByPointer, setIsSelectedByPointer] = useState(false);
 
   const positionReference = useMemo(
     () => ({
@@ -129,6 +130,7 @@ const SuggestionMenuInner = <TItem,>(
             if (newIndex < 0) {
               newIndex = items.length - 1;
             }
+            setIsSelectedByPointer(false);
             setSelectedIndex(newIndex);
             return true;
           }
@@ -140,6 +142,7 @@ const SuggestionMenuInner = <TItem,>(
             if (newIndex >= items.length) {
               newIndex = 0;
             }
+            setIsSelectedByPointer(false);
             setSelectedIndex(newIndex);
             return true;
           }
@@ -169,12 +172,15 @@ const SuggestionMenuInner = <TItem,>(
     if (!scrollableContainer) {
       return;
     }
+    if (isSelectedByPointer) {
+      return;
+    }
 
     const { offsetTop, offsetHeight } = activeItemContainer;
 
     scrollableContainer.style.transition = 'none';
     scrollableContainer.scrollTop = offsetTop - offsetHeight;
-  }, [clampedSelectedIndex]);
+  }, [clampedSelectedIndex, isSelectedByPointer]);
 
   // The preview is anchored to the selected row, so it would float detached once that row scrolls out
   useLayoutEffect(() => {
@@ -243,6 +249,7 @@ const SuggestionMenuInner = <TItem,>(
                   highlightOnHover
                     ? (event) => {
                         if (event.pointerType !== 'touch' && !isSelected) {
+                          setIsSelectedByPointer(true);
                           setSelectedIndex(index);
                         }
                       }
