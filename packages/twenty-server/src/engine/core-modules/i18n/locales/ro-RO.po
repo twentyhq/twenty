@@ -302,7 +302,7 @@ msgstr "O formulă nu își poate citi propria valoare, direct sau prin intermed
 #. js-lingui-id: +dWILy
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-index-metadata-validator.service.ts
 msgid "A formula computed on read cannot be indexed. Compute it on save or in the background first."
-msgstr ""
+msgstr "O formulă calculată la citire nu poate fi indexată. Calculați-o mai întâi la salvare sau în fundal."
 
 #. js-lingui-id: 01ujS8
 #: src/engine/api/common/common-args-processors/data-arg-processor/data-arg-processor.service.ts
@@ -2958,7 +2958,7 @@ msgstr "Nu se poate avea mai mult de o versiune activă de flux de lucru"
 #. js-lingui-id: JsRMVQ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-index-metadata-validator.service.ts
 msgid "Cannot index formula field {fieldName}: it is computed on read, so it has no stored value"
-msgstr ""
+msgstr "Nu se poate indexa câmpul de formulă {fieldName}: este calculat la citire, deci nu are o valoare stocată"
 
 #. js-lingui-id: 9hWalM
 #: src/modules/blocklist/blocklist-validation-manager/services/blocklist-validation.service.ts
@@ -4775,7 +4775,7 @@ msgstr "Șterge {objectLabel}"
 #. js-lingui-id: mEiksW
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-computed-on-read-not-indexed-cross-entity.util.ts
 msgid "Delete the indexes on this formula before computing it on read"
-msgstr ""
+msgstr "Ștergeți indexurile acestei formule înainte de a o calcula la citire"
 
 #. js-lingui-id: GKRkPC
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts
@@ -6484,7 +6484,7 @@ msgstr "Fost membru"
 #. js-lingui-id: 9g4Ru/
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-computed-on-read-not-indexed-cross-entity.util.ts
 msgid "Formula field {fieldName} cannot be computed on read while indexed by: {indexNamesText}"
-msgstr ""
+msgstr "Câmpul de formulă {fieldName} nu poate fi calculat la citire cât timp este indexat de: {indexNamesText}"
 
 #. js-lingui-id: Ngac6o
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
@@ -7623,14 +7623,9 @@ msgid "Invalid filter: use \"{joinColumnName}\" to filter by this relation field
 msgstr "Filtru invalid: utilizați \"{joinColumnName}\" pentru a filtra după acest câmp de relație"
 
 #. js-lingui-id: QgIcr0
-#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
+#: src/engine/metadata-modules/formula-field/utils/build-invalid-formula-error.util.ts
 msgid "Invalid formula: {errorMessage}"
 msgstr "Formulă nevalidă: {errorMessage}"
-
-#. js-lingui-id: zd7E0B
-#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
-msgid "Invalid formula: it could not be compiled together with the formulas it reads"
-msgstr "Formulă nevalidă: nu a putut fi compilată împreună cu formulele pe care le citește"
 
 #. js-lingui-id: uJjrgd
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
@@ -14782,7 +14777,7 @@ msgstr "Interogarea de export necesită o valoare pentru {missingVariableName}."
 #. js-lingui-id: vNCkSv
 #: src/engine/core-modules/record-export/services/record-export-query.service.ts
 msgid "The export query selects fields that cannot be exported."
-msgstr ""
+msgstr "Interogarea de export selectează câmpuri care nu pot fi exportate."
 
 #. js-lingui-id: KMJqy5
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
@@ -18657,6 +18652,11 @@ msgstr "Spațiu de lucru"
 #: src/engine/core-modules/billing-webhook/services/billing-webhook-subscription.service.ts
 msgid "Workspace {workspaceId} is not found."
 msgstr "Spațiul de lucru {workspaceId} nu a fost găsit."
+
+#. js-lingui-id: bXO2zY
+#: src/engine/core-modules/workspace/services/workspace.service.ts
+msgid "Workspace appearance is not enabled for this workspace."
+msgstr ""
 
 #. js-lingui-id: lNgTSN
 #: src/engine/core-modules/billing/billing.exception.ts

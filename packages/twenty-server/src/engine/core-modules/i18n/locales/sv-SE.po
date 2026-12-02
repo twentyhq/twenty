@@ -302,7 +302,7 @@ msgstr "En formel kan inte läsa sitt eget värde, direkt eller via andra formle
 #. js-lingui-id: +dWILy
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-index-metadata-validator.service.ts
 msgid "A formula computed on read cannot be indexed. Compute it on save or in the background first."
-msgstr ""
+msgstr "En formel som beräknas vid läsning kan inte indexeras. Beräkna den när den sparas eller i bakgrunden först."
 
 #. js-lingui-id: 01ujS8
 #: src/engine/api/common/common-args-processors/data-arg-processor/data-arg-processor.service.ts
@@ -2958,7 +2958,7 @@ msgstr "Kan inte ha mer än en aktiv arbetsflödesversion"
 #. js-lingui-id: JsRMVQ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-index-metadata-validator.service.ts
 msgid "Cannot index formula field {fieldName}: it is computed on read, so it has no stored value"
-msgstr ""
+msgstr "Det går inte att indexera formelfältet {fieldName}: det beräknas vid läsning och har därför inget lagrat värde"
 
 #. js-lingui-id: 9hWalM
 #: src/modules/blocklist/blocklist-validation-manager/services/blocklist-validation.service.ts
@@ -4775,7 +4775,7 @@ msgstr "Radera {objectLabel}"
 #. js-lingui-id: mEiksW
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-computed-on-read-not-indexed-cross-entity.util.ts
 msgid "Delete the indexes on this formula before computing it on read"
-msgstr ""
+msgstr "Ta bort indexen för den här formeln innan den beräknas vid läsning"
 
 #. js-lingui-id: GKRkPC
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts
@@ -6484,7 +6484,7 @@ msgstr "Tidigare medlem"
 #. js-lingui-id: 9g4Ru/
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-computed-on-read-not-indexed-cross-entity.util.ts
 msgid "Formula field {fieldName} cannot be computed on read while indexed by: {indexNamesText}"
-msgstr ""
+msgstr "Formelfältet {fieldName} kan inte beräknas vid läsning medan det indexeras av: {indexNamesText}"
 
 #. js-lingui-id: Ngac6o
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
@@ -7623,14 +7623,9 @@ msgid "Invalid filter: use \"{joinColumnName}\" to filter by this relation field
 msgstr "Ogiltigt filter: använd \"{joinColumnName}\" för att filtrera efter detta relationsfält"
 
 #. js-lingui-id: QgIcr0
-#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
+#: src/engine/metadata-modules/formula-field/utils/build-invalid-formula-error.util.ts
 msgid "Invalid formula: {errorMessage}"
 msgstr "Ogiltig formel: {errorMessage}"
-
-#. js-lingui-id: zd7E0B
-#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
-msgid "Invalid formula: it could not be compiled together with the formulas it reads"
-msgstr "Ogiltig formel: den kunde inte kompileras tillsammans med de formler som den läser"
 
 #. js-lingui-id: uJjrgd
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
@@ -14788,7 +14783,7 @@ msgstr "Exportfrågan behöver ett värde för {missingVariableName}."
 #. js-lingui-id: vNCkSv
 #: src/engine/core-modules/record-export/services/record-export-query.service.ts
 msgid "The export query selects fields that cannot be exported."
-msgstr ""
+msgstr "Exportfrågan väljer fält som inte kan exporteras."
 
 #. js-lingui-id: KMJqy5
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
@@ -18663,6 +18658,11 @@ msgstr "Arbetsyta"
 #: src/engine/core-modules/billing-webhook/services/billing-webhook-subscription.service.ts
 msgid "Workspace {workspaceId} is not found."
 msgstr "Arbetsyta {workspaceId} hittades inte."
+
+#. js-lingui-id: bXO2zY
+#: src/engine/core-modules/workspace/services/workspace.service.ts
+msgid "Workspace appearance is not enabled for this workspace."
+msgstr ""
 
 #. js-lingui-id: lNgTSN
 #: src/engine/core-modules/billing/billing.exception.ts
