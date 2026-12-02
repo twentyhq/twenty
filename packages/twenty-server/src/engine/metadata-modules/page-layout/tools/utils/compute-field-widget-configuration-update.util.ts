@@ -108,6 +108,43 @@ const assertFieldDisplayModeAllowedOrThrow = ({
   }
 };
 
+const assertIsUIEditableAllowedOrThrow = ({
+  fieldDisplayMode,
+  flatWidget,
+}: {
+  fieldDisplayMode: FieldDisplayMode | undefined;
+  flatWidget: PageLayoutWidgetViewToolContext['flatWidget'];
+}) => {
+  if (
+    isFlatPageLayoutWidgetConfigurationOfType(
+      flatWidget,
+      WidgetConfigurationType.RECORD_TABLE,
+    )
+  ) {
+    return;
+  }
+
+  if (
+    !isFlatPageLayoutWidgetConfigurationOfType(
+      flatWidget,
+      WidgetConfigurationType.FIELD,
+    )
+  ) {
+    throw buildInvalidWidgetDataException(
+      'isUIEditable only applies to Related Records (FIELD) and record table widgets.',
+    );
+  }
+
+  const targetFieldDisplayMode =
+    fieldDisplayMode ?? flatWidget.configuration.fieldDisplayMode;
+
+  if (targetFieldDisplayMode !== FieldDisplayMode.TABLE) {
+    throw buildInvalidWidgetDataException(
+      `isUIEditable only applies to a Related Records widget showing its embedded view (fieldDisplayMode TABLE); widget "${flatWidget.title}" is ${targetFieldDisplayMode}.`,
+    );
+  }
+};
+
 export const computeFieldWidgetConfigurationUpdate = ({
   fieldDisplayMode,
   isUIEditable,
@@ -126,20 +163,8 @@ export const computeFieldWidgetConfigurationUpdate = ({
     assertFieldDisplayModeAllowedOrThrow({ fieldDisplayMode, context });
   }
 
-  if (
-    isDefined(isUIEditable) &&
-    !isFlatPageLayoutWidgetConfigurationOfType(
-      flatWidget,
-      WidgetConfigurationType.FIELD,
-    ) &&
-    !isFlatPageLayoutWidgetConfigurationOfType(
-      flatWidget,
-      WidgetConfigurationType.RECORD_TABLE,
-    )
-  ) {
-    throw buildInvalidWidgetDataException(
-      'isUIEditable only applies to Related Records (FIELD) and record table widgets.',
-    );
+  if (isDefined(isUIEditable)) {
+    assertIsUIEditableAllowedOrThrow({ fieldDisplayMode, flatWidget });
   }
 
   return {

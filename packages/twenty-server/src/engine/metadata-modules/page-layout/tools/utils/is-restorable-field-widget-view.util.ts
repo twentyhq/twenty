@@ -5,6 +5,7 @@ import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-m
 import { type PageLayoutWidgetViewToolMaps } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-widget-view-tool-maps.type';
 import { isUsableWidgetFlatView } from 'src/engine/metadata-modules/page-layout/tools/utils/is-usable-widget-flat-view.util';
 import { isViewAnchoredToFieldWidgetRelation } from 'src/engine/metadata-modules/page-layout/tools/utils/is-view-anchored-to-field-widget-relation.util';
+import { isViewVisibleToCaller } from 'src/engine/metadata-modules/view/utils/is-view-visible-to-caller.util';
 
 export const isRestorableFieldWidgetView = ({
   storedViewId,
@@ -30,6 +31,7 @@ export const isRestorableFieldWidgetView = ({
 
   return (
     isUsableWidgetFlatView(storedFlatView) &&
+    isViewVisibleToCaller({ view: storedFlatView }) &&
     isViewAnchoredToFieldWidgetRelation({
       viewId: storedFlatView.id,
       relationFlatFieldMetadata,

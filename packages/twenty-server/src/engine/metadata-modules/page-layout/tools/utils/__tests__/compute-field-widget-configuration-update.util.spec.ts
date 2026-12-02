@@ -40,6 +40,7 @@ const WIDGET_ID = '20202020-0000-4000-8000-000000000023';
 const WIDGET_VIEW_ID = '20202020-0000-4000-8000-000000000031';
 const MISSING_VIEW_ID = '20202020-0000-4000-8000-000000000032';
 const ANCHOR_VIEW_FILTER_ID = '20202020-0000-4000-8000-000000000041';
+const OTHER_USER_WORKSPACE_ID = '20202020-0000-4000-8000-000000000051';
 const CREATED_AT = '2026-11-01T00:00:00.000Z';
 
 const ANCHOR_VALUE = '{"isCurrentRecordSelected":true,"selectedRecordIds":[]}';
@@ -386,6 +387,14 @@ describe('computeFieldWidgetConfigurationUpdate', () => {
         flatView: buildFlatView({ type: ViewType.TABLE }),
         flatViewFilters: [ANCHOR_VIEW_FILTER],
       },
+      {
+        viewKind: 'is private to another user',
+        flatView: buildFlatView({
+          isPrivate: true,
+          createdByUserWorkspaceId: OTHER_USER_WORKSPACE_ID,
+        }),
+        flatViewFilters: [ANCHOR_VIEW_FILTER],
+      },
     ])(
       'refuses switching a CARD widget to TABLE when its stored view $viewKind',
       ({ flatView, flatViewFilters }) => {
@@ -458,8 +467,27 @@ describe('computeFieldWidgetConfigurationUpdate', () => {
       ).toThrow('isUIEditable only applies to Related Records (FIELD)');
     });
 
-    it('merges isUIEditable alone onto a field widget configuration', () => {
+    it('merges isUIEditable alone onto a field widget showing its embedded view', () => {
       expect(
+        computeUpdate({
+          flatWidget: buildFieldWidget({
+            fieldMetadataId: COMPANY_OPPORTUNITIES_FIELD_ID,
+            fieldDisplayMode: FieldDisplayMode.TABLE,
+            viewId: WIDGET_VIEW_ID,
+          }),
+          isUIEditable: false,
+        }),
+      ).toEqual({
+        configurationType: WidgetConfigurationType.FIELD,
+        fieldMetadataId: COMPANY_OPPORTUNITIES_FIELD_ID,
+        fieldDisplayMode: FieldDisplayMode.TABLE,
+        viewId: WIDGET_VIEW_ID,
+        isUIEditable: false,
+      });
+    });
+
+    it('refuses isUIEditable on a field widget that is not shown as TABLE', () => {
+      expect(() =>
         computeUpdate({
           flatWidget: buildFieldWidget({
             fieldMetadataId: COMPANY_ACCOUNT_OWNER_FIELD_ID,
@@ -467,11 +495,27 @@ describe('computeFieldWidgetConfigurationUpdate', () => {
           }),
           isUIEditable: false,
         }),
-      ).toEqual({
-        configurationType: WidgetConfigurationType.FIELD,
-        fieldMetadataId: COMPANY_ACCOUNT_OWNER_FIELD_ID,
-        fieldDisplayMode: FieldDisplayMode.CARD,
-        isUIEditable: false,
+      ).toThrow(
+        'isUIEditable only applies to a Related Records widget showing its embedded view',
+      );
+    });
+
+    it('accepts isUIEditable when the same call switches the widget to TABLE', () => {
+      expect(
+        computeUpdate({
+          flatWidget: buildFieldWidget({
+            fieldMetadataId: COMPANY_OPPORTUNITIES_FIELD_ID,
+            fieldDisplayMode: FieldDisplayMode.CARD,
+            viewId: WIDGET_VIEW_ID,
+          }),
+          fieldDisplayMode: FieldDisplayMode.TABLE,
+          isUIEditable: true,
+          flatViews: [buildFlatView()],
+          flatViewFilters: [ANCHOR_VIEW_FILTER],
+        }),
+      ).toMatchObject({
+        fieldDisplayMode: FieldDisplayMode.TABLE,
+        isUIEditable: true,
       });
     });
 
