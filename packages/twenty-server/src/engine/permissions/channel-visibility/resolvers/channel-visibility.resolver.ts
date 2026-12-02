@@ -18,7 +18,9 @@ export class ChannelVisibilityResolver {
   ) {}
 
   @Query(() => RolesBypassingChannelVisibilityDTO)
-  @UseGuards(AccessPolicyGuard(ROLES_BYPASSING_CHANNEL_VISIBILITY_ACCESS_POLICY))
+  @UseGuards(
+    AccessPolicyGuard(ROLES_BYPASSING_CHANNEL_VISIBILITY_ACCESS_POLICY),
+  )
   async rolesBypassingChannelVisibility(
     @AuthWorkspace() workspace: WorkspaceEntity,
   ): Promise<RolesBypassingChannelVisibilityDTO> {
