@@ -219,6 +219,12 @@ describe('update_page_layout_widget tool', () => {
       }),
     });
 
+    expect(deps.pageLayoutWidgetService.update).toHaveBeenCalledTimes(1);
+    expect(deps.pageLayoutWidgetService.update).toHaveBeenCalledWith({
+      id: WIDGET_ID,
+      workspaceId: WORKSPACE_ID,
+      updateData: { title: 'Renamed widget' },
+    });
     expect(result).toEqual({
       success: false,
       message:
