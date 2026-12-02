@@ -242,9 +242,6 @@ const buildMswHandlers = (myConnectedAccounts: object[]) => [
 const meta: Meta<typeof WorkflowEditActionEmailBase> = {
   title: 'Modules/Workflow/Actions/Email/EditAction',
   component: WorkflowEditActionEmailBase,
-  beforeEach: async () => {
-    await mockedApolloClient.clearStore();
-  },
   parameters: {
     msw: {
       handlers: buildMswHandlers(mockedConnectedAccounts),
@@ -366,6 +363,13 @@ export const DisconnectedSender: Story = {
     actionOptions: {
       onActionUpdate: fn(),
     },
+  },
+  beforeEach: () => {
+    mockedApolloClient.cache.evict({ fieldName: 'myConnectedAccounts' });
+
+    return () => {
+      mockedApolloClient.cache.evict({ fieldName: 'myConnectedAccounts' });
+    };
   },
   parameters: {
     msw: {
