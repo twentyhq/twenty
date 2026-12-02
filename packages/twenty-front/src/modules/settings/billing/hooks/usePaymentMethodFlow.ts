@@ -4,7 +4,7 @@ import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFla
 import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { SettingsPath } from 'twenty-shared/types';
-import { getSettingsPath } from 'twenty-shared/utils';
+import { getSettingsPath, isDefined } from 'twenty-shared/utils';
 import { PermissionFlagType } from '~/generated-metadata/graphql';
 
 export const usePaymentMethodFlow = (modalInstanceId: string) => {
@@ -23,7 +23,9 @@ export const usePaymentMethodFlow = (modalInstanceId: string) => {
 
   // The in-product form only handles adding the first payment method; the rest needs the billing portal
   const shouldAddPaymentMethodInProduct =
-    hasPermissionToManageBilling && billingHasPaymentMethod === false;
+    hasPermissionToManageBilling &&
+    isDefined(billingHasPaymentMethod) &&
+    !billingHasPaymentMethod;
 
   const openPaymentMethodFlow = () => {
     if (shouldAddPaymentMethodInProduct) {
