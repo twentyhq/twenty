@@ -4,8 +4,10 @@ import { PageLayoutType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type PageLayoutWidgetDTO } from 'src/engine/metadata-modules/page-layout-widget/dtos/page-layout-widget.dto';
-import { type PageLayoutWidgetLayout } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-widget-layout.type';
-import { getListedPageLayoutWidgetDetails } from 'src/engine/metadata-modules/page-layout/tools/utils/get-listed-page-layout-widget-details.util';
+import { getPageLayoutWidgetLayout } from 'src/engine/metadata-modules/page-layout/tools/utils/get-page-layout-widget-layout.util';
+import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
+import { isFlatPageLayoutWidgetConfigurationOfType } from 'src/engine/metadata-modules/flat-page-layout-widget/utils/is-flat-page-layout-widget-configuration-of-type.util';
+import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 import { type PageLayoutTabDTO } from 'src/engine/metadata-modules/page-layout-tab/dtos/page-layout-tab.dto';
 import { type PageLayoutDTO } from 'src/engine/metadata-modules/page-layout/dtos/page-layout.dto';
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
@@ -28,7 +30,7 @@ type RecordPageLayoutResult = Pick<PageLayoutDTO, 'id' | 'name'> & {
       PageLayoutWidgetDTO,
       'id' | 'title' | 'type' | 'position'
     > & {
-      layout: PageLayoutWidgetLayout | null;
+      layout: string | null;
       fieldName: string | null;
     })[];
   })[];
@@ -66,18 +68,12 @@ export class ListRecordPageLayoutsTool extends BaseTool<
     ToolOutput<{ layouts: RecordPageLayoutResult[] }>
   > {
     try {
-      const {
-        flatObjectMetadataMaps,
-        flatPageLayoutWidgetMaps,
-        flatViewMaps,
-        flatFieldMetadataMaps,
-      } =
+      const { flatObjectMetadataMaps, flatViewMaps, flatFieldMetadataMaps } =
         await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
           {
             workspaceId: context.workspaceId,
             flatMapsKeys: [
               'flatObjectMetadataMaps',
-              'flatPageLayoutWidgetMaps',
               'flatViewMaps',
               'flatFieldMetadataMaps',
             ],
@@ -121,17 +117,25 @@ export class ListRecordPageLayoutsTool extends BaseTool<
                   widgets:
                     widgets
                       ?.filter((widget) => widget.isActive)
-                      .map(({ id, title, type, position }) => ({
-                        id,
-                        title,
-                        type,
-                        position,
-                        ...getListedPageLayoutWidgetDetails({
-                          widgetId: id,
-                          flatPageLayoutWidgetMaps,
+                      .map((widget) => ({
+                        id: widget.id,
+                        title: widget.title,
+                        type: widget.type,
+                        position: widget.position,
+                        layout: getPageLayoutWidgetLayout({
+                          flatWidget: widget,
                           flatViewMaps,
-                          flatFieldMetadataMaps,
                         }),
+                        fieldName: isFlatPageLayoutWidgetConfigurationOfType(
+                          widget,
+                          WidgetConfigurationType.FIELD,
+                        )
+                          ? (findFlatEntityByIdInFlatEntityMaps({
+                              flatEntityId:
+                                widget.configuration.fieldMetadataId,
+                              flatEntityMaps: flatFieldMetadataMaps,
+                            })?.name ?? null)
+                          : null,
                       })) ?? [],
                 })) ?? [],
           })),
