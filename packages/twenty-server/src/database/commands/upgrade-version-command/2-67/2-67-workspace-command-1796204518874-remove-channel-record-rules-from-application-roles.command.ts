@@ -6,6 +6,11 @@ import { isDefined } from 'twenty-shared/utils';
 import { ProvisionedWorkspaceCommandRunner } from 'src/database/commands/command-runners/provisioned-workspace.command-runner';
 import { WorkspaceIteratorService } from 'src/database/commands/command-runners/workspace-iterator.service';
 import { type RunOnWorkspaceArgs } from 'src/database/commands/command-runners/workspace.command-runner';
+import { findMarketplaceFlatApplications } from 'src/database/commands/upgrade-version-command/2-66/utils/find-marketplace-flat-applications.util';
+import {
+  findOutsideHolderFlatRoleTargets,
+  selectMarketplaceApplicationRoles,
+} from 'src/database/commands/upgrade-version-command/2-66/utils/select-marketplace-application-roles.util';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
 import { type FlatObjectPermission } from 'src/engine/metadata-modules/flat-object-permission/types/flat-object-permission.type';
@@ -40,7 +45,7 @@ type ApplicationRoleChannelRecordRuleEntities = {
 @Command({
   name: 'upgrade:2-67:remove-channel-record-rules-from-application-roles',
   description:
-    'Delete the attachment and call recording channel record rules the 2.64 upgrade wrote on application roles, with the object permissions it created for them',
+    'Delete the attachment and call recording channel record rules the 2.64 upgrade wrote on application requested and agent roles held by no workspace member, with the object permissions it created for them',
 })
 export class RemoveChannelRecordRulesFromApplicationRolesCommand extends ProvisionedWorkspaceCommandRunner {
   constructor(
@@ -56,18 +61,24 @@ export class RemoveChannelRecordRulesFromApplicationRolesCommand extends Provisi
     workspaceId,
     options,
   }: RunOnWorkspaceArgs): Promise<void> {
-    const { twentyStandardFlatApplication, workspaceCustomFlatApplication } =
+    const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
         { workspaceId },
       );
     const {
+      flatApplicationMaps,
       flatRoleMaps,
+      flatRoleTargetMaps,
+      flatAgentMaps,
       flatObjectPermissionMaps,
       flatRowLevelPermissionRuleMaps,
       flatRowLevelPermissionPredicateGroupMaps,
       flatRowLevelPermissionPredicateMaps,
     } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
+      'flatApplicationMaps',
       'flatRoleMaps',
+      'flatRoleTargetMaps',
+      'flatAgentMaps',
       'flatObjectPermissionMaps',
       'flatRowLevelPermissionRuleMaps',
       'flatRowLevelPermissionPredicateGroupMaps',
@@ -79,15 +90,28 @@ export class RemoveChannelRecordRulesFromApplicationRolesCommand extends Provisi
       ApplicationRoleChannelRecordRuleEntities
     >();
 
-    const applicationRoles = Object.values(flatRoleMaps.byUniversalIdentifier)
-      .filter(isDefined)
-      .filter(
-        ({ applicationUniversalIdentifier }) =>
-          applicationUniversalIdentifier !==
-            twentyStandardFlatApplication.universalIdentifier &&
-          applicationUniversalIdentifier !==
-            workspaceCustomFlatApplication.universalIdentifier,
+    const applicationRoles = findMarketplaceFlatApplications({
+      flatApplicationMaps,
+      workspaceCustomApplicationUniversalIdentifier:
+        workspaceCustomFlatApplication.universalIdentifier,
+    }).flatMap((flatApplication) => {
+      const { requestedAndAgentFlatRoles, ownAgentUniversalIdentifiers } =
+        selectMarketplaceApplicationRoles({
+          flatApplication,
+          flatRoleMaps,
+          flatRoleTargetMaps,
+          flatAgentMaps,
+        });
+
+      return requestedAndAgentFlatRoles.filter(
+        (flatRole) =>
+          findOutsideHolderFlatRoleTargets({
+            flatRole,
+            flatRoleTargetMaps,
+            ownAgentUniversalIdentifiers,
+          }).length === 0,
       );
+    });
 
     for (const {
       universalIdentifier: roleUniversalIdentifier,
