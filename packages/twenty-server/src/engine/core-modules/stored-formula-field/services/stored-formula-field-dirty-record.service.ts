@@ -46,6 +46,25 @@ export class StoredFormulaFieldDirtyRecordService {
     await this.scheduleRecompute({ workspaceId, objectMetadataId });
   }
 
+  async markProcessingRecordsDirty({
+    workspaceId,
+    objectMetadataId,
+  }: RecomputeDirtyStoredFormulaRecordsJobData): Promise<void> {
+    const processingRecordIds = await this.cacheStorageService.setMembers(
+      this.getKey({
+        prefix: 'processing-record-ids',
+        workspaceId,
+        objectMetadataId,
+      }),
+    );
+
+    await this.markRecordsDirty({
+      workspaceId,
+      objectMetadataId,
+      recordIds: processingRecordIds,
+    });
+  }
+
   async popDirtyRecordIds({
     workspaceId,
     objectMetadataId,

@@ -89,9 +89,12 @@ const buildOptionsFilter = ({
 export const generateFieldFilterJsonSchema = ({
   field,
   definitions,
+  definitionNamePrefix = '',
 }: {
   field: FlatFieldMetadata;
   definitions: JsonSchemaDefinitions;
+  // Option filters are named after their field, so fields of related objects need a namespace
+  definitionNamePrefix?: string;
 }): JSONSchema7 | null => {
   const nullCheck = referenceSharedFilter({ definitions, name: 'NullCheck' });
 
@@ -114,7 +117,7 @@ export const generateFieldFilterJsonSchema = ({
 
     return referenceJsonSchemaDefinition({
       definitions,
-      name: `${field.name}Filter`,
+      name: `${definitionNamePrefix}${field.name}Filter`,
       schema: buildOptionsFilter({ field, optionValues, nullCheck }),
     });
   }

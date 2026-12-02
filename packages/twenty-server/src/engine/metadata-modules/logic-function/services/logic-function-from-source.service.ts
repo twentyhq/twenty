@@ -423,7 +423,6 @@ export class LogicFunctionFromSourceService {
       payload,
       userId,
       userWorkspaceId,
-      executionMode: LogicFunctionExecutionMode.LIVE,
     });
 
     return fromLogicFunctionExecuteResultToDTO(result);
