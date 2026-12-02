@@ -1161,6 +1161,26 @@ msgstr "{numberOfSelectedItems}人のワークスペースメンバー"
 msgid "{objectLabelSingular} Before Update"
 msgstr "{objectLabelSingular} 更新前"
 
+#. js-lingui-id: C06aak
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. {otherRoleCount} role can read all your emails, whatever you choose here.} other {Define what will be visible to other users in your workspace. {otherRoleCount} roles can read all your emails, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, other {ワークスペース内の他のユーザーに表示される内容を設定します。ここで何を選択しても、{otherRoleCount} 個のロールはすべてのメールを読むことができます。}}"
+
+#. js-lingui-id: vaQ0Qq
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. {otherRoleCount} role can see all your events, whatever you choose here.} other {Define what will be visible to other users in your workspace. {otherRoleCount} roles can see all your events, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, other {ワークスペース内の他のユーザーに表示される内容を設定します。ここで何を選択しても、{otherRoleCount} 個のロールはすべてのイベントを閲覧できます。}}"
+
+#. js-lingui-id: 5UuIqI
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other role can read all your emails, whatever you choose here.} other {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other roles can read all your emails, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, other {ワークスペース内の他のユーザーに表示される内容を設定します。ここで何を選択しても、管理者と{otherRoleCount} 個の他のロールはすべてのメールを読むことができます。}}"
+
+#. js-lingui-id: 98g6UI
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other role can see all your events, whatever you choose here.} other {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other roles can see all your events, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, other {ワークスペース内の他のユーザーに表示される内容を設定します。ここでの選択にかかわらず、管理者および他{otherRoleCount}件のロールは、すべてのイベントを閲覧できます。}}"
+
 #. js-lingui-id: Jg9QRh
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringFunctionsTable.tsx
 msgid "{p95DurationInMs} ms"
@@ -4533,6 +4553,11 @@ msgstr "{teammateDeciderName}によって承認済み。すべてのリクエス
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
 msgid "Approved Domains"
 msgstr "承認されたドメイン"
+
+#. js-lingui-id: or2K1Z
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
+msgid "Approved requests run once this one is answered"
+msgstr "承認済みのリクエストは、このリクエストに回答すると実行されます"
 
 #. js-lingui-id: bT4kG1
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
@@ -10248,11 +10273,19 @@ msgid "Define what this tool does"
 msgstr "このツールの機能を定義する"
 
 #. js-lingui-id: bQkkFU
-#: src/modules/settings/accounts/components/SettingsAccountsCalendarChannelDetails.tsx
-#: src/modules/settings/accounts/components/SettingsAccountsMessageChannelDetails.tsx
-#: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "Define what will be visible to other users in your workspace"
 msgstr "ワークスペース内の他のユーザーに表示される内容を定義"
+
+#. js-lingui-id: 7EmD4Z
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "Define what will be visible to other users in your workspace. Admins can read all your emails, whatever you choose here."
+msgstr "ワークスペース内の他のユーザーに表示される内容を設定します。ここでの選択にかかわらず、管理者はすべてのメールを閲覧できます。"
+
+#. js-lingui-id: +xieQ6
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "Define what will be visible to other users in your workspace. Admins can see all your events, whatever you choose here."
+msgstr "ワークスペース内の他のユーザーに表示される内容を設定します。ここでの選択にかかわらず、管理者はすべてのイベントを閲覧できます。"
 
 #. js-lingui-id: YeWQto
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/DelayAction.ts
@@ -12170,6 +12203,11 @@ msgstr "すでにプロバイダーに渡されたメールは取り消せませ
 #: src/modules/settings/workspace/components/SettingsWorkspaceEmailChannelDomainStatusCell.tsx
 msgid "Emails can be sent. Add the unsubscribe record to send campaigns."
 msgstr "メールを送信できます。キャンペーンを送信するには、配信停止レコードを追加してください。"
+
+#. js-lingui-id: UzgO8e
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
+msgid "Emails can't be sent from this address until the account is reconnected. Pick another address or reconnect it."
+msgstr "アカウントが再接続されるまで、このアドレスからメールを送信できません。別のアドレスを選択するか、再接続してください。"
 
 #. js-lingui-id: USBKh+
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
@@ -18245,7 +18283,7 @@ msgstr "{host} にマイクとカメラの使用を許可する"
 #. js-lingui-id: 7zeBl5
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let admins pick the workspace accent color and default interface scale. Enable after the instance upgrade completes."
-msgstr ""
+msgstr "管理者がワークスペースのアクセントカラーとデフォルトのインターフェーススケールを選択できるようにします。インスタンスのアップグレードが完了した後に有効にしてください。"
 
 #. js-lingui-id: fq9KTG
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -22262,6 +22300,11 @@ msgstr "このスコープではまだカウントされていません"
 msgid "Nothing has gone out yet. The campaign returns to your drafts and you can edit or schedule it again."
 msgstr "まだ何も送信されていません。キャンペーンは下書きに戻り、編集または再度スケジュールできます。"
 
+#. js-lingui-id: aU2N2e
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
+msgid "Nothing runs until every request is answered"
+msgstr "すべてのリクエストに回答されるまで、何も実行されません"
+
 #. js-lingui-id: DYCPYF
 #: src/modules/page-layout/widgets/components/StandaloneWidgetPlaceholder.tsx
 msgid "Nothing to see"
@@ -24063,6 +24106,11 @@ msgstr "都合のよい時間を選択"
 msgid "Pick an address to send from or set a workspace member as variable"
 msgstr "送信元のアドレスを選択するか、ワークスペースメンバーを変数として設定します"
 
+#. js-lingui-id: 2F8jcr
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
+msgid "Pick another address, or ask a workspace admin for the User Apps permission to reconnect this account."
+msgstr "別のアドレスを選択するか、ワークスペース管理者にこのアカウントを再接続するためのUser Apps権限をリクエストしてください。"
+
 #. js-lingui-id: c1JeA3
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
 msgid "Pick from"
@@ -25203,6 +25251,7 @@ msgstr "推奨"
 #: src/modules/settings/accounts/components/SettingsAccountsRowDropdownMenu.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesConnectionRowDropdownMenu.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesRowDropdownMenu.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
 msgid "Reconnect"
 msgstr "再接続"
@@ -29117,7 +29166,7 @@ msgstr "サイズ"
 #. js-lingui-id: H5nubH
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
 msgid "Size of the interface"
-msgstr ""
+msgstr "インターフェースのサイズ"
 
 #. js-lingui-id: UHXOrH
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
@@ -31329,6 +31378,11 @@ msgstr "このアカウントは接続されていますが、あなたに代わ
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 msgid "This account is connected, but we don't have permission to draft emails on your behalf yet. You'll be redirected to approve this access."
 msgstr "このアカウントは接続されていますが、あなたに代わってメールの下書きを作成する権限がまだありません。このアクセスを承認するためのページにリダイレクトされます。"
+
+#. js-lingui-id: uVPua4
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
+msgid "This account is disconnected."
+msgstr "このアカウントは切断されています。"
 
 #. js-lingui-id: h4vGCD
 #: src/modules/workflow/workflow-steps/workflow-actions/find-records-action/components/WorkflowEditActionFindRecords.tsx
@@ -35525,7 +35579,7 @@ msgstr "ワークスペースへのアクセスはアプリケーションによ
 #. js-lingui-id: OUOMBl
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Workspace appearance"
-msgstr ""
+msgstr "ワークスペースの外観"
 
 #. js-lingui-id: +fMuCU
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts

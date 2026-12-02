@@ -1161,6 +1161,26 @@ msgstr "{numberOfSelectedItems} من أعضاء مساحة العمل"
 msgid "{objectLabelSingular} Before Update"
 msgstr "{objectLabelSingular} قبل التحديث"
 
+#. js-lingui-id: C06aak
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. {otherRoleCount} role can read all your emails, whatever you choose here.} other {Define what will be visible to other users in your workspace. {otherRoleCount} roles can read all your emails, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, zero {حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن لـ {otherRoleCount} دور قراءة جميع رسائلك الإلكترونية، مهما اخترت هنا.} one {حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن لـ {otherRoleCount} دور قراءة جميع رسائلك الإلكترونية، مهما اخترت هنا.} two {حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن لـ {otherRoleCount} دوران قراءة جميع رسائلك الإلكترونية، مهما اخترت هنا.} few {حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن لـ {otherRoleCount} أدوار قراءة جميع رسائلك الإلكترونية، مهما اخترت هنا.} many {حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن لـ {otherRoleCount} دورًا قراءة جميع رسائلك الإلكترونية، مهما اخترت هنا.} other {حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن لـ {otherRoleCount} دور قراءة جميع رسائلك الإلكترونية، مهما اخترت هنا.}}"
+
+#. js-lingui-id: vaQ0Qq
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. {otherRoleCount} role can see all your events, whatever you choose here.} other {Define what will be visible to other users in your workspace. {otherRoleCount} roles can see all your events, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, zero {حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن لـ {otherRoleCount} دور رؤية جميع أحداثك، مهما اخترت هنا.} one {حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن لـ {otherRoleCount} دور رؤية جميع أحداثك، مهما اخترت هنا.} two {حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن لـ {otherRoleCount} دوران رؤية جميع أحداثك، مهما اخترت هنا.} few {حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن لـ {otherRoleCount} أدوار رؤية جميع أحداثك، مهما اخترت هنا.} many {حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن لـ {otherRoleCount} دورًا رؤية جميع أحداثك، مهما اخترت هنا.} other {حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن لـ {otherRoleCount} دور رؤية جميع أحداثك، مهما اخترت هنا.}}"
+
+#. js-lingui-id: 5UuIqI
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other role can read all your emails, whatever you choose here.} other {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other roles can read all your emails, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, zero {حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن للمسؤولين و{otherRoleCount} دور آخر قراءة جميع رسائلك الإلكترونية، مهما اخترت هنا.} one {حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن للمسؤولين و{otherRoleCount} دور آخر قراءة جميع رسائلك الإلكترونية، مهما اخترت هنا.} two {حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن للمسؤولين و{otherRoleCount} دوران آخران قراءة جميع رسائلك الإلكترونية، مهما اخترت هنا.} few {حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن للمسؤولين و{otherRoleCount} أدوار أخرى قراءة جميع رسائلك الإلكترونية، مهما اخترت هنا.} many {حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن للمسؤولين و{otherRoleCount} دورًا آخر قراءة جميع رسائلك الإلكترونية، مهما اخترت هنا.} other {حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن للمسؤولين و{otherRoleCount} دور آخر قراءة جميع رسائلك الإلكترونية، مهما اخترت هنا.}}"
+
+#. js-lingui-id: 98g6UI
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other role can see all your events, whatever you choose here.} other {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other roles can see all your events, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, zero {حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن للمسؤولين و{otherRoleCount} دورًا آخر رؤية جميع أحداثك، مهما كان اختيارك هنا.} one {حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن للمسؤولين و{otherRoleCount} دور آخر رؤية جميع أحداثك، مهما كان اختيارك هنا.} two {حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن للمسؤولين و{otherRoleCount} دوران آخران رؤية جميع أحداثك، مهما كان اختيارك هنا.} few {حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن للمسؤولين و{otherRoleCount} أدوار أخرى رؤية جميع أحداثك، مهما كان اختيارك هنا.} many {حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن للمسؤولين و{otherRoleCount} دورًا آخر رؤية جميع أحداثك، مهما كان اختيارك هنا.} other {حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن للمسؤولين و{otherRoleCount} دور آخر رؤية جميع أحداثك، مهما كان اختيارك هنا.}}"
+
 #. js-lingui-id: Jg9QRh
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringFunctionsTable.tsx
 msgid "{p95DurationInMs} ms"
@@ -4533,6 +4553,11 @@ msgstr "تمت الموافقة بواسطة {teammateDeciderName}، ويُشغ�
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
 msgid "Approved Domains"
 msgstr "النطاقات المعتمدة"
+
+#. js-lingui-id: or2K1Z
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
+msgid "Approved requests run once this one is answered"
+msgstr "تُنفَّذ الطلبات المعتمدة بمجرد الرد على هذا الطلب"
 
 #. js-lingui-id: bT4kG1
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
@@ -10248,11 +10273,19 @@ msgid "Define what this tool does"
 msgstr "حدد ما تفعله هذه الأداة"
 
 #. js-lingui-id: bQkkFU
-#: src/modules/settings/accounts/components/SettingsAccountsCalendarChannelDetails.tsx
-#: src/modules/settings/accounts/components/SettingsAccountsMessageChannelDetails.tsx
-#: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "Define what will be visible to other users in your workspace"
 msgstr "حدد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة العمل الخاصة بك"
+
+#. js-lingui-id: 7EmD4Z
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "Define what will be visible to other users in your workspace. Admins can read all your emails, whatever you choose here."
+msgstr "حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن للمسؤولين قراءة جميع رسائل بريدك الإلكتروني، مهما كان اختيارك هنا."
+
+#. js-lingui-id: +xieQ6
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "Define what will be visible to other users in your workspace. Admins can see all your events, whatever you choose here."
+msgstr "حدّد ما سيكون مرئيًا للمستخدمين الآخرين في مساحة عملك. يمكن للمسؤولين رؤية جميع أحداثك، مهما كان اختيارك هنا."
 
 #. js-lingui-id: YeWQto
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/DelayAction.ts
@@ -12170,6 +12203,11 @@ msgstr "لا يمكن استرجاع رسائل البريد الإلكترون�
 #: src/modules/settings/workspace/components/SettingsWorkspaceEmailChannelDomainStatusCell.tsx
 msgid "Emails can be sent. Add the unsubscribe record to send campaigns."
 msgstr "يمكن إرسال رسائل البريد الإلكتروني. أضف سجل إلغاء الاشتراك لإرسال الحملات."
+
+#. js-lingui-id: UzgO8e
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
+msgid "Emails can't be sent from this address until the account is reconnected. Pick another address or reconnect it."
+msgstr "لا يمكن إرسال رسائل البريد الإلكتروني من هذا العنوان حتى إعادة ربط الحساب. اختر عنوانًا آخر أو أعد ربطه."
 
 #. js-lingui-id: USBKh+
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
@@ -18245,7 +18283,7 @@ msgstr "السماح لـ {host} باستخدام الميكروفون والك�
 #. js-lingui-id: 7zeBl5
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let admins pick the workspace accent color and default interface scale. Enable after the instance upgrade completes."
-msgstr ""
+msgstr "اسمح للمسؤولين باختيار لون التمييز لمساحة العمل ومقياس الواجهة الافتراضي. فعّل ذلك بعد اكتمال ترقية المثيل."
 
 #. js-lingui-id: fq9KTG
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -22262,6 +22300,11 @@ msgstr "لم يُحتسب شيء ضمن هذا النطاق بعد"
 msgid "Nothing has gone out yet. The campaign returns to your drafts and you can edit or schedule it again."
 msgstr "لم يُرسل شيء بعد. ستعود الحملة إلى مسوداتك ويمكنك تحريرها أو جدولة إرسالها مجددًا."
 
+#. js-lingui-id: aU2N2e
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
+msgid "Nothing runs until every request is answered"
+msgstr "لن يتم تشغيل أي شيء حتى تتم الإجابة عن كل طلب"
+
 #. js-lingui-id: DYCPYF
 #: src/modules/page-layout/widgets/components/StandaloneWidgetPlaceholder.tsx
 msgid "Nothing to see"
@@ -24063,6 +24106,11 @@ msgstr "اختر وقتًا يناسبك"
 msgid "Pick an address to send from or set a workspace member as variable"
 msgstr "اختر عنوانًا للإرسال منه أو اضبط عضوًا من مساحة العمل كمتغير"
 
+#. js-lingui-id: 2F8jcr
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
+msgid "Pick another address, or ask a workspace admin for the User Apps permission to reconnect this account."
+msgstr "اختر عنوانًا آخر، أو اطلب من مسؤول مساحة العمل صلاحية تطبيقات المستخدمين لإعادة ربط هذا الحساب."
+
 #. js-lingui-id: c1JeA3
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
 msgid "Pick from"
@@ -25203,6 +25251,7 @@ msgstr "مُوصى به"
 #: src/modules/settings/accounts/components/SettingsAccountsRowDropdownMenu.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesConnectionRowDropdownMenu.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesRowDropdownMenu.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
 msgid "Reconnect"
 msgstr "إعادة الاتصال"
@@ -29117,7 +29166,7 @@ msgstr "الحجم"
 #. js-lingui-id: H5nubH
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
 msgid "Size of the interface"
-msgstr ""
+msgstr "حجم الواجهة"
 
 #. js-lingui-id: UHXOrH
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
@@ -31329,6 +31378,11 @@ msgstr "هذا الحساب متصل، ولكن لا نملك حتى الآن إ
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 msgid "This account is connected, but we don't have permission to draft emails on your behalf yet. You'll be redirected to approve this access."
 msgstr "هذا الحساب متصل، ولكن لا نملك حتى الآن إذن لصياغة رسائل البريد الإلكتروني نيابةً عنك. ستتم إعادة توجيهك للموافقة على هذا الإذن."
+
+#. js-lingui-id: uVPua4
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
+msgid "This account is disconnected."
+msgstr "هذا الحساب غير متصل."
 
 #. js-lingui-id: h4vGCD
 #: src/modules/workflow/workflow-steps/workflow-actions/find-records-action/components/WorkflowEditActionFindRecords.tsx
@@ -35525,7 +35579,7 @@ msgstr "تُدار صلاحية الوصول إلى مساحة العمل أيض
 #. js-lingui-id: OUOMBl
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Workspace appearance"
-msgstr ""
+msgstr "مظهر مساحة العمل"
 
 #. js-lingui-id: +fMuCU
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts

@@ -18656,7 +18656,7 @@ msgstr "Werkruimte {workspaceId} is niet gevonden."
 #. js-lingui-id: bXO2zY
 #: src/engine/core-modules/workspace/services/workspace.service.ts
 msgid "Workspace appearance is not enabled for this workspace."
-msgstr ""
+msgstr "De weergave van de werkruimte is niet ingeschakeld voor deze werkruimte."
 
 #. js-lingui-id: lNgTSN
 #: src/engine/core-modules/billing/billing.exception.ts

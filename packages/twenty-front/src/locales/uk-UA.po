@@ -1161,6 +1161,26 @@ msgstr "{numberOfSelectedItems, plural, one {# учасник робочого �
 msgid "{objectLabelSingular} Before Update"
 msgstr "{objectLabelSingular} до оновлення"
 
+#. js-lingui-id: C06aak
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. {otherRoleCount} role can read all your emails, whatever you choose here.} other {Define what will be visible to other users in your workspace. {otherRoleCount} roles can read all your emails, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, one {Визначте, що буде видно іншим користувачам у вашому робочому просторі. {otherRoleCount} роль може читати всі ваші електронні листи незалежно від того, що ви виберете тут.} few {Визначте, що буде видно іншим користувачам у вашому робочому просторі. {otherRoleCount} ролі можуть читати всі ваші електронні листи незалежно від того, що ви виберете тут.} many {Визначте, що буде видно іншим користувачам у вашому робочому просторі. {otherRoleCount} ролей можуть читати всі ваші електронні листи незалежно від того, що ви виберете тут.} other {Визначте, що буде видно іншим користувачам у вашому робочому просторі. {otherRoleCount} ролі можуть читати всі ваші електронні листи незалежно від того, що ви виберете тут.}}"
+
+#. js-lingui-id: vaQ0Qq
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. {otherRoleCount} role can see all your events, whatever you choose here.} other {Define what will be visible to other users in your workspace. {otherRoleCount} roles can see all your events, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, one {Визначте, що буде видно іншим користувачам у вашому робочому просторі. {otherRoleCount} роль може бачити всі ваші події незалежно від того, що ви виберете тут.} few {Визначте, що буде видно іншим користувачам у вашому робочому просторі. {otherRoleCount} ролі можуть бачити всі ваші події незалежно від того, що ви виберете тут.} many {Визначте, що буде видно іншим користувачам у вашому робочому просторі. {otherRoleCount} ролей можуть бачити всі ваші події незалежно від того, що ви виберете тут.} other {Визначте, що буде видно іншим користувачам у вашому робочому просторі. {otherRoleCount} ролі можуть бачити всі ваші події незалежно від того, що ви виберете тут.}}"
+
+#. js-lingui-id: 5UuIqI
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other role can read all your emails, whatever you choose here.} other {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other roles can read all your emails, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, one {Визначте, що буде видно іншим користувачам у вашому робочому просторі. Адміністратори та ще {otherRoleCount} інша роль можуть читати всі ваші електронні листи незалежно від того, що ви виберете тут.} few {Визначте, що буде видно іншим користувачам у вашому робочому просторі. Адміністратори та ще {otherRoleCount} інші ролі можуть читати всі ваші електронні листи незалежно від того, що ви виберете тут.} many {Визначте, що буде видно іншим користувачам у вашому робочому просторі. Адміністратори та ще {otherRoleCount} інших ролей можуть читати всі ваші електронні листи незалежно від того, що ви виберете тут.} other {Визначте, що буде видно іншим користувачам у вашому робочому просторі. Адміністратори та ще {otherRoleCount} інші ролі можуть читати всі ваші електронні листи незалежно від того, що ви виберете тут.}}"
+
+#. js-lingui-id: 98g6UI
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other role can see all your events, whatever you choose here.} other {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other roles can see all your events, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, one {Визначте, що буде видно іншим користувачам у вашому робочому просторі. Адміністратори та {otherRoleCount} інша роль можуть бачити всі ваші події, незалежно від вибраного тут.} few {Визначте, що буде видно іншим користувачам у вашому робочому просторі. Адміністратори та {otherRoleCount} інші ролі можуть бачити всі ваші події, незалежно від вибраного тут.} many {Визначте, що буде видно іншим користувачам у вашому робочому просторі. Адміністратори та {otherRoleCount} інших ролей можуть бачити всі ваші події, незалежно від вибраного тут.} other {Визначте, що буде видно іншим користувачам у вашому робочому просторі. Адміністратори та {otherRoleCount} інших ролей можуть бачити всі ваші події, незалежно від вибраного тут.}}"
+
 #. js-lingui-id: Jg9QRh
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringFunctionsTable.tsx
 msgid "{p95DurationInMs} ms"
@@ -4533,6 +4553,11 @@ msgstr "Схвалено {teammateDeciderName}, запускається піс�
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
 msgid "Approved Domains"
 msgstr "Затверджені домени"
+
+#. js-lingui-id: or2K1Z
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
+msgid "Approved requests run once this one is answered"
+msgstr "Схвалені запити буде виконано після відповіді на цей запит"
 
 #. js-lingui-id: bT4kG1
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
@@ -10248,11 +10273,19 @@ msgid "Define what this tool does"
 msgstr "Опишіть, що робить цей інструмент"
 
 #. js-lingui-id: bQkkFU
-#: src/modules/settings/accounts/components/SettingsAccountsCalendarChannelDetails.tsx
-#: src/modules/settings/accounts/components/SettingsAccountsMessageChannelDetails.tsx
-#: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "Define what will be visible to other users in your workspace"
 msgstr "Визначте, що буде видно іншим користувачам у вашому робочому просторі"
+
+#. js-lingui-id: 7EmD4Z
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "Define what will be visible to other users in your workspace. Admins can read all your emails, whatever you choose here."
+msgstr "Визначте, що буде видно іншим користувачам у вашому робочому просторі. Адміністратори можуть читати всі ваші електронні листи, незалежно від вибраного тут."
+
+#. js-lingui-id: +xieQ6
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "Define what will be visible to other users in your workspace. Admins can see all your events, whatever you choose here."
+msgstr "Визначте, що буде видно іншим користувачам у вашому робочому просторі. Адміністратори можуть бачити всі ваші події, незалежно від вибраного тут."
 
 #. js-lingui-id: YeWQto
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/DelayAction.ts
@@ -12170,6 +12203,11 @@ msgstr "Електронні листи, уже передані постача�
 #: src/modules/settings/workspace/components/SettingsWorkspaceEmailChannelDomainStatusCell.tsx
 msgid "Emails can be sent. Add the unsubscribe record to send campaigns."
 msgstr "Електронні листи можна надсилати. Додайте запис про відписку, щоб надсилати кампанії."
+
+#. js-lingui-id: UzgO8e
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
+msgid "Emails can't be sent from this address until the account is reconnected. Pick another address or reconnect it."
+msgstr "З цієї адреси не можна надсилати електронні листи, доки обліковий запис не буде повторно підключено. Виберіть іншу адресу або повторно підключіть його."
 
 #. js-lingui-id: USBKh+
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
@@ -18245,7 +18283,7 @@ msgstr "Дозволити {host} використовувати ваші мік
 #. js-lingui-id: 7zeBl5
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let admins pick the workspace accent color and default interface scale. Enable after the instance upgrade completes."
-msgstr ""
+msgstr "Дозвольте адміністраторам вибирати акцентний колір робочого простору та стандартний масштаб інтерфейсу. Увімкніть після завершення оновлення інстансу."
 
 #. js-lingui-id: fq9KTG
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -22262,6 +22300,11 @@ msgstr "Для цієї області ще нічого не враховано
 msgid "Nothing has gone out yet. The campaign returns to your drafts and you can edit or schedule it again."
 msgstr "Ще нічого не було надіслано. Кампанію буде повернено до ваших чернеток, і ви зможете відредагувати або запланувати її знову."
 
+#. js-lingui-id: aU2N2e
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
+msgid "Nothing runs until every request is answered"
+msgstr "Нічого не буде виконано, доки не буде надано відповіді на кожен запит"
+
 #. js-lingui-id: DYCPYF
 #: src/modules/page-layout/widgets/components/StandaloneWidgetPlaceholder.tsx
 msgid "Nothing to see"
@@ -24063,6 +24106,11 @@ msgstr "Виберіть зручний для вас час"
 msgid "Pick an address to send from or set a workspace member as variable"
 msgstr "Виберіть адресу для надсилання або встановіть учасника робочого простору як змінну"
 
+#. js-lingui-id: 2F8jcr
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
+msgid "Pick another address, or ask a workspace admin for the User Apps permission to reconnect this account."
+msgstr "Виберіть іншу адресу або попросіть адміністратора робочого простору надати дозвіл «Користувацькі застосунки», щоб повторно підключити цей обліковий запис."
+
 #. js-lingui-id: c1JeA3
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
 msgid "Pick from"
@@ -25203,6 +25251,7 @@ msgstr "Рекомендовано"
 #: src/modules/settings/accounts/components/SettingsAccountsRowDropdownMenu.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesConnectionRowDropdownMenu.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesRowDropdownMenu.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
 msgid "Reconnect"
 msgstr "Перепідключити"
@@ -29117,7 +29166,7 @@ msgstr "Розмір"
 #. js-lingui-id: H5nubH
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
 msgid "Size of the interface"
-msgstr ""
+msgstr "Розмір інтерфейсу"
 
 #. js-lingui-id: UHXOrH
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
@@ -31329,6 +31378,11 @@ msgstr "Цей обліковий запис підключено, але ми �
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 msgid "This account is connected, but we don't have permission to draft emails on your behalf yet. You'll be redirected to approve this access."
 msgstr "Цей обліковий запис підключено, але ми ще не маємо дозволу створювати чернетки електронних листів від вашого імені. Вас буде перенаправлено для підтвердження цього доступу."
+
+#. js-lingui-id: uVPua4
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
+msgid "This account is disconnected."
+msgstr "Цей обліковий запис відключено."
 
 #. js-lingui-id: h4vGCD
 #: src/modules/workflow/workflow-steps/workflow-actions/find-records-action/components/WorkflowEditActionFindRecords.tsx
@@ -35527,7 +35581,7 @@ msgstr "Доступом до робочої області також керу�
 #. js-lingui-id: OUOMBl
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Workspace appearance"
-msgstr ""
+msgstr "Вигляд робочого простору"
 
 #. js-lingui-id: +fMuCU
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts

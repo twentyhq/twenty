@@ -18662,7 +18662,7 @@ msgstr "Arbetsyta {workspaceId} hittades inte."
 #. js-lingui-id: bXO2zY
 #: src/engine/core-modules/workspace/services/workspace.service.ts
 msgid "Workspace appearance is not enabled for this workspace."
-msgstr ""
+msgstr "Arbetsytans utseende är inte aktiverat för den här arbetsytan."
 
 #. js-lingui-id: lNgTSN
 #: src/engine/core-modules/billing/billing.exception.ts

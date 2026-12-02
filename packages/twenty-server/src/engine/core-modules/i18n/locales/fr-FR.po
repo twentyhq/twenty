@@ -18656,7 +18656,7 @@ msgstr "Espace de travail {workspaceId} introuvable."
 #. js-lingui-id: bXO2zY
 #: src/engine/core-modules/workspace/services/workspace.service.ts
 msgid "Workspace appearance is not enabled for this workspace."
-msgstr ""
+msgstr "L'apparence de l'espace de travail n'est pas activée pour cet espace de travail."
 
 #. js-lingui-id: lNgTSN
 #: src/engine/core-modules/billing/billing.exception.ts

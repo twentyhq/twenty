@@ -18656,7 +18656,7 @@ msgstr "Arbeidsområde {workspaceId} ble ikke funnet."
 #. js-lingui-id: bXO2zY
 #: src/engine/core-modules/workspace/services/workspace.service.ts
 msgid "Workspace appearance is not enabled for this workspace."
-msgstr ""
+msgstr "Arbeidsområdets utseende er ikke aktivert for dette arbeidsområdet."
 
 #. js-lingui-id: lNgTSN
 #: src/engine/core-modules/billing/billing.exception.ts
