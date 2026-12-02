@@ -12,6 +12,7 @@ import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
 const StyledRowLabel = styled.div<{ isError: boolean }>`
   color: ${({ isError }) =>
     isError ? themeCssVariables.font.color.danger : 'inherit'};
+  flex-shrink: 0;
   font-size: ${themeCssVariables.font.size.md};
   font-weight: ${themeCssVariables.font.weight.regular};
   line-height: ${themeCssVariables.text.lineHeight.md};

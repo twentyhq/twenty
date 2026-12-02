@@ -397,6 +397,26 @@ describe('ThinkingStepsDisplay', () => {
     expect(screen.getByText('Search provider unavailable')).toBeInTheDocument();
   });
 
+  it('should leave record ids out of the error of a failed tool step', async () => {
+    renderThinkingStepsDisplay({
+      isLastMessageStreaming: false,
+      parts: [
+        createToolPart({
+          output: undefined,
+          state: 'output-error',
+          errorText:
+            'task 3f2a1b4c-5d6e-4f70-8a9b-0c1d2e3f4a5b: Conversations cannot be attached to task records',
+        }),
+      ],
+    });
+
+    await userEvent.click(screen.getByRole('button', { name: /1 step/i }));
+
+    expect(
+      screen.getByText('Conversations cannot be attached to task records'),
+    ).toBeInTheDocument();
+  });
+
   it('should show the record of a tool step in its row', async () => {
     renderThinkingStepsDisplay({
       isLastMessageStreaming: false,
