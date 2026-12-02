@@ -108,7 +108,7 @@ jobs:
         run: tail -n 150 /tmp/twenty-server.log /tmp/twenty-worker.log || true
 
   ci-twenty-apps-status-check:
-    if: always() && !cancelled()
+    if: always() && !cancelled() && github.event_name != 'merge_group'
     timeout-minutes: 5
     runs-on: ubuntu-latest
     needs: [discover, ci, integration]

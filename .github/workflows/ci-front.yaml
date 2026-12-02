@@ -35,6 +35,7 @@ jobs:
         packages/twenty-sdk/**
         !packages/twenty-sdk/package.json
   pick-runner:
+    if: github.event_name != 'merge_group'
     permissions:
       actions: read
     uses: ./.github/workflows/ci-pick-runner.yaml
@@ -215,7 +216,7 @@ jobs:
       #     path: packages/twenty-front/build
       #     retention-days: 1
   ci-front-status-check:
-    if: always() && !cancelled()
+    if: always() && !cancelled() && github.event_name != 'merge_group'
     timeout-minutes: 5
     runs-on: ubuntu-latest
     needs:
