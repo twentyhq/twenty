@@ -18,6 +18,7 @@ import {
   FONT_WEIGHT,
   fontFamily,
   fontSize,
+  mediaUp,
   radius,
   semanticColor,
   spacing,
@@ -65,12 +66,17 @@ const Popup = styled.div`
   color: ${color('white')};
   display: flex;
   flex-direction: column;
-  left: 0;
   min-width: 240px;
   overflow: hidden;
   padding: ${spacing(2)};
   position: absolute;
+  right: 0;
   z-index: ${Z_INDEX.modal};
+
+  ${mediaUp('md')} {
+    left: 0;
+    right: auto;
+  }
 `;
 
 const ItemLink = styled(Link)`
