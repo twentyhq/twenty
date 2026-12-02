@@ -5,7 +5,7 @@ import { useDeletePageLayoutWidget } from '@/page-layout/hooks/useDeletePageLayo
 import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
 import { useIsSideColumnContext } from '@/page-layout/hooks/useIsSideColumnContext';
 import { pageLayoutDraggingWidgetIdComponentState } from '@/page-layout/states/pageLayoutDraggingWidgetIdComponentState';
-import { pageLayoutEditingWidgetIdComponentState } from '@/page-layout/states/pageLayoutEditingWidgetIdComponentState';
+import { useIsPageLayoutWidgetBeingEdited } from '@/page-layout/hooks/useIsPageLayoutWidgetBeingEdited';
 import { pageLayoutResizingWidgetIdComponentState } from '@/page-layout/states/pageLayoutResizingWidgetIdComponentState';
 import { type PageLayoutWidget } from '@/page-layout/types/PageLayoutWidget';
 import { useWidgetPermissions } from '@/page-layout/widgets/hooks/useWidgetPermissions';
@@ -36,11 +36,7 @@ export const useWidgetRendererState = (widget: PageLayoutWidget) => {
     surfaceInstanceId,
   );
 
-  const pageLayoutEditingWidgetId = useAtomComponentStateValue(
-    pageLayoutEditingWidgetIdComponentState,
-  );
-
-  const isEditing = pageLayoutEditingWidgetId === widget.id;
+  const isEditing = useIsPageLayoutWidgetBeingEdited(widget.id);
   const isDragging = pageLayoutDraggingWidgetId === widget.id;
   const isResizing = pageLayoutResizingWidgetId === widget.id;
 

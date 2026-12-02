@@ -1,5 +1,5 @@
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
-import { pageLayoutEditingWidgetIdComponentState } from '@/page-layout/states/pageLayoutEditingWidgetIdComponentState';
+import { useSelectPageLayoutWidgetForEditing } from '@/page-layout/hooks/useSelectPageLayoutWidgetForEditing';
 import { addWidgetToTab } from '@/page-layout/utils/addWidgetToTab';
 import { createDefaultStandaloneRichTextWidget } from '@/page-layout/utils/createDefaultStandaloneRichTextWidget';
 import { useNavigatePageLayoutSidePanel } from '@/side-panel/pages/page-layout/hooks/useNavigatePageLayoutSidePanel';
@@ -19,10 +19,8 @@ export const useCreateRecordPageNoteWidget = (pageLayoutId?: string) => {
     pageLayoutId,
   );
 
-  const pageLayoutEditingWidgetIdState = useAtomComponentStateCallbackState(
-    pageLayoutEditingWidgetIdComponentState,
-    pageLayoutId,
-  );
+  const setPageLayoutEditingWidgetId =
+    useSelectPageLayoutWidgetForEditing(pageLayoutId);
 
   const store = useStore();
 
@@ -58,7 +56,7 @@ export const useCreateRecordPageNoteWidget = (pageLayoutId?: string) => {
       pageTitle: t`Note`,
       resetNavigationStack: true,
     });
-    store.set(pageLayoutEditingWidgetIdState, widgetId);
+    setPageLayoutEditingWidgetId(widgetId);
     return newWidget;
   };
 

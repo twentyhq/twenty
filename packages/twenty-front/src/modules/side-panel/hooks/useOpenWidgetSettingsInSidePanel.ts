@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 
 import { PageLayoutComponentInstanceContext } from '@/page-layout/states/contexts/PageLayoutComponentInstanceContext';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
-import { pageLayoutEditingWidgetIdComponentState } from '@/page-layout/states/pageLayoutEditingWidgetIdComponentState';
+import { useSelectPageLayoutWidgetForEditing } from '@/page-layout/hooks/useSelectPageLayoutWidgetForEditing';
 import { pageLayoutTabSettingsOpenTabIdComponentState } from '@/page-layout/states/pageLayoutTabSettingsOpenTabIdComponentState';
 import { getIsSingleWidgetTab } from '@/page-layout/utils/getIsSingleWidgetTab';
 import { isViewportFillingWidget } from '@/page-layout/widgets/utils/isViewportFillingWidget';
@@ -32,10 +32,8 @@ export const useOpenWidgetSettingsInSidePanel = (
   const { layoutType } = useLayoutRenderingContext();
   const isDashboardPageLayout = layoutType === PageLayoutType.DASHBOARD;
 
-  const setPageLayoutEditingWidgetId = useSetAtomComponentState(
-    pageLayoutEditingWidgetIdComponentState,
-    pageLayoutId,
-  );
+  const setPageLayoutEditingWidgetId =
+    useSelectPageLayoutWidgetForEditing(pageLayoutId);
 
   const { navigatePageLayoutSidePanel } = useNavigatePageLayoutSidePanel();
   const { closeSidePanelMenu } = useSidePanelMenu();

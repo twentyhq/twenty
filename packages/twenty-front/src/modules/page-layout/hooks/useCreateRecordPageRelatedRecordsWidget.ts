@@ -1,7 +1,7 @@
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
-import { pageLayoutEditingWidgetIdComponentState } from '@/page-layout/states/pageLayoutEditingWidgetIdComponentState';
+import { useSelectPageLayoutWidgetForEditing } from '@/page-layout/hooks/useSelectPageLayoutWidgetForEditing';
 import { recordTableWidgetViewDraftComponentState } from '@/page-layout/states/recordTableWidgetViewDraftComponentState';
 import { addWidgetToTab } from '@/page-layout/utils/addWidgetToTab';
 import { createDefaultFieldWidget } from '@/page-layout/utils/createDefaultFieldWidget';
@@ -41,10 +41,8 @@ export const useCreateRecordPageRelatedRecordsWidget = ({
     pageLayoutId,
   );
 
-  const pageLayoutEditingWidgetIdState = useAtomComponentStateCallbackState(
-    pageLayoutEditingWidgetIdComponentState,
-    pageLayoutId,
-  );
+  const setPageLayoutEditingWidgetId =
+    useSelectPageLayoutWidgetForEditing(pageLayoutId);
 
   const recordTableWidgetViewDraftState = useAtomComponentStateCallbackState(
     recordTableWidgetViewDraftComponentState,
@@ -148,7 +146,7 @@ export const useCreateRecordPageRelatedRecordsWidget = ({
       focusTitleInput: true,
       resetNavigationStack: true,
     });
-    store.set(pageLayoutEditingWidgetIdState, widgetId);
+    setPageLayoutEditingWidgetId(widgetId);
 
     return newWidget;
   };

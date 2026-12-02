@@ -6,6 +6,7 @@ import { useInsertCreatedWidgetAtContext } from '@/page-layout/hooks/useInsertCr
 import { useCreateRecordPageNoteWidget } from '@/page-layout/hooks/useCreateRecordPageNoteWidget';
 import { useCreateRecordPageRelatedRecordsWidget } from '@/page-layout/hooks/useCreateRecordPageRelatedRecordsWidget';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
+import { useSelectPageLayoutWidgetForEditing } from '@/page-layout/hooks/useSelectPageLayoutWidgetForEditing';
 import { pageLayoutEditingWidgetIdComponentState } from '@/page-layout/states/pageLayoutEditingWidgetIdComponentState';
 import { widgetCreationTargetTabIdComponentState } from '@/page-layout/states/widgetCreationTargetTabIdComponentState';
 import { widgetInsertionContextComponentState } from '@/page-layout/states/widgetInsertionContextComponentState';
@@ -26,7 +27,6 @@ import { usePageLayoutSidePanelTarget } from '@/side-panel/pages/page-layout/hoo
 import { getFrontComponentWidgetTypeSelectItemId } from '@/side-panel/pages/page-layout/utils/getFrontComponentWidgetTypeSelectItemId';
 import { resolveWidgetTypeSelectTargetTabId } from '@/side-panel/pages/page-layout/utils/resolveWidgetTypeSelectTargetTabId';
 import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
-import { useAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentState';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useQuery } from '@apollo/client/react';
@@ -82,11 +82,12 @@ export const SidePanelPageLayoutRecordPageWidgetTypeSelect = () => {
     pageLayoutId,
   );
 
-  const [pageLayoutEditingWidgetId, setPageLayoutEditingWidgetId] =
-    useAtomComponentState(
-      pageLayoutEditingWidgetIdComponentState,
-      pageLayoutId,
-    );
+  const pageLayoutEditingWidgetId = useAtomComponentStateValue(
+    pageLayoutEditingWidgetIdComponentState,
+    pageLayoutId,
+  );
+  const setPageLayoutEditingWidgetId =
+    useSelectPageLayoutWidgetForEditing(pageLayoutId);
 
   const widgetInsertionContext = useAtomComponentStateValue(
     widgetInsertionContextComponentState,

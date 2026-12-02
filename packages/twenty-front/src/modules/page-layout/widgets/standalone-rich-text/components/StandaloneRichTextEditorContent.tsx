@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 
 import { AdvancedTextEditor } from '@/advanced-text-editor/components/AdvancedTextEditor';
 import { AdvancedTextEditorBlockHandle } from '@/advanced-text-editor/components/AdvancedTextEditorBlockHandle';
@@ -10,6 +10,7 @@ import { RICH_TEXT_FIELD_EDITOR_GLOBAL_HOTKEYS_CONFIG } from '@/object-record/re
 import { useUpdatePageLayoutWidget } from '@/page-layout/hooks/useUpdatePageLayoutWidget';
 import { isDashboardInEditModeFamilySelector } from '@/page-layout/states/selectors/isDashboardInEditModeFamilySelector';
 import { type PageLayoutWidget } from '@/page-layout/types/PageLayoutWidget';
+import { StandaloneRichTextWidgetContentSyncEffect } from '@/page-layout/widgets/standalone-rich-text/components/StandaloneRichTextWidgetContentSyncEffect';
 import { StandaloneRichTextWidgetAutoFocusEffect } from '@/page-layout/widgets/standalone-rich-text/components/StandaloneRichTextWidgetAutoFocusEffect';
 import { STANDALONE_RICH_TEXT_EDITOR_PROFILE } from '@/page-layout/widgets/standalone-rich-text/constants/StandaloneRichTextEditorProfile';
 import { usePushFocusItemToFocusStack } from '@/ui/utilities/focus/hooks/usePushFocusItemToFocusStack';
@@ -62,8 +63,6 @@ export const StandaloneRichTextEditorContent = ({
   const isDashboardInEditModeState =
     isDashboardInEditModeFamilySelector.selectorFamily(pageLayoutId);
   const store = useStore();
-
-  const [initialBody] = useState(currentBody);
 
   const shouldPersistDraft = useCallback(() => {
     const isDashboardInEditMode = store.get(isDashboardInEditModeState);
@@ -122,7 +121,7 @@ export const StandaloneRichTextEditorContent = ({
       profile: STANDALONE_RICH_TEXT_EDITOR_PROFILE,
       placeholder: t`Enter text or type '/' for commands`,
       readonly: !isEditable,
-      defaultValue: initialBody,
+      defaultValue: currentBody,
       onUpdate: handleEditorUpdate,
       onFocus: handleEditorFocus,
       onBlur: handleEditorBlur,
@@ -136,6 +135,10 @@ export const StandaloneRichTextEditorContent = ({
 
   return (
     <StyledEditorContainer isEditable={isEditable}>
+      <StandaloneRichTextWidgetContentSyncEffect
+        editor={editor}
+        body={currentBody}
+      />
       <StandaloneRichTextWidgetAutoFocusEffect
         shouldFocus={shouldFocus}
         editor={editor}

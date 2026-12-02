@@ -14,7 +14,7 @@ describe('useChangePageLayoutDragSelection', () => {
     const store = createStore();
     store.set(
       pageLayoutSelectedCellsComponentState.atomFamily({
-        instanceId: PAGE_LAYOUT_TEST_INSTANCE_ID,
+        instanceId: 'second-pane',
       }),
       new Set(['cell-1']),
     );
@@ -24,12 +24,12 @@ describe('useChangePageLayoutDragSelection', () => {
         changeDragSelection: useChangePageLayoutDragSelection(),
         selectedCells: useAtomComponentStateValue(
           pageLayoutSelectedCellsComponentState,
-          PAGE_LAYOUT_TEST_INSTANCE_ID,
+          'second-pane',
         ),
       }),
       {
         wrapper: ({ children }: { children: ReactNode }) => (
-          <PageLayoutTestWrapper store={store}>
+          <PageLayoutTestWrapper store={store} surfaceInstanceId="second-pane">
             {children}
           </PageLayoutTestWrapper>
         ),

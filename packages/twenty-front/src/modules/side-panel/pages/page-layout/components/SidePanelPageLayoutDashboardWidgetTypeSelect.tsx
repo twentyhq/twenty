@@ -6,6 +6,7 @@ import { useCreatePageLayoutWidget } from '@/page-layout/hooks/useCreatePageLayo
 import { useOpportunityDefaultChartConfig } from '@/page-layout/hooks/useOpportunityDefaultChartConfig';
 import { useRemovePageLayoutWidgetAndPreservePosition } from '@/page-layout/hooks/useRemovePageLayoutWidgetAndPreservePosition';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
+import { useSelectPageLayoutWidgetForEditing } from '@/page-layout/hooks/useSelectPageLayoutWidgetForEditing';
 import { pageLayoutEditingWidgetIdComponentState } from '@/page-layout/states/pageLayoutEditingWidgetIdComponentState';
 import { getTabListInstanceIdFromPageLayoutAndRecord } from '@/page-layout/utils/getTabListInstanceIdFromPageLayoutAndRecord';
 import { useAddDraftViewForRecordTableWidget } from '@/page-layout/widgets/record-table/hooks/useAddDraftViewForRecordTableWidget';
@@ -25,7 +26,6 @@ import { type GraphType } from '@/side-panel/pages/page-layout/types/GraphType';
 import { getFrontComponentWidgetTypeSelectItemId } from '@/side-panel/pages/page-layout/utils/getFrontComponentWidgetTypeSelectItemId';
 import { isExistingWidgetMissingOrDifferentType } from '@/side-panel/pages/page-layout/utils/isExistingWidgetMissingOrDifferentType';
 import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
-import { useAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentState';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useQuery } from '@apollo/client/react';
 import {
@@ -144,11 +144,12 @@ export const SidePanelPageLayoutDashboardWidgetTypeSelect = () => {
     }),
   );
 
-  const [pageLayoutEditingWidgetId, setPageLayoutEditingWidgetId] =
-    useAtomComponentState(
-      pageLayoutEditingWidgetIdComponentState,
-      pageLayoutId,
-    );
+  const pageLayoutEditingWidgetId = useAtomComponentStateValue(
+    pageLayoutEditingWidgetIdComponentState,
+    pageLayoutId,
+  );
+  const setPageLayoutEditingWidgetId =
+    useSelectPageLayoutWidgetForEditing(pageLayoutId);
 
   const existingWidget = isDefined(pageLayoutEditingWidgetId)
     ? pageLayoutDraft.tabs

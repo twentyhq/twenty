@@ -53,11 +53,13 @@ const PageLayoutTestEditModeProvider = ({
 export const PageLayoutTestWrapper = ({
   children,
   instanceId: instanceIdFromProps,
+  surfaceInstanceId,
   store: storeFromProps,
   layoutType,
 }: {
   children: ReactNode;
   instanceId?: string;
+  surfaceInstanceId?: string;
   store?: ReturnType<typeof getDefaultStore>;
   layoutType?: PageLayoutType;
 }) => {
@@ -67,7 +69,9 @@ export const PageLayoutTestWrapper = ({
 
   return (
     <JotaiProvider store={store}>
-      <PageLayoutComponentInstanceContext.Provider value={{ instanceId }}>
+      <PageLayoutComponentInstanceContext.Provider
+        value={{ instanceId, surfaceInstanceId }}
+      >
         <TabListComponentInstanceContext.Provider
           value={{
             instanceId: getTabListInstanceIdFromPageLayoutId(instanceId),

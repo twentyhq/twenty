@@ -2,11 +2,10 @@ import { useRef } from 'react';
 
 import { getRichTextFieldSerializedContent } from '@/object-record/record-field/ui/utils/getRichTextFieldSerializedContent';
 import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
-import { pageLayoutEditingWidgetIdComponentState } from '@/page-layout/states/pageLayoutEditingWidgetIdComponentState';
+import { useIsPageLayoutWidgetBeingEdited } from '@/page-layout/hooks/useIsPageLayoutWidgetBeingEdited';
 import { type PageLayoutWidget } from '@/page-layout/types/PageLayoutWidget';
 import { StandaloneRichTextEditorContent } from '@/page-layout/widgets/standalone-rich-text/components/StandaloneRichTextEditorContent';
 import { ScrollWrapper } from '@/ui/utilities/scroll/components/ScrollWrapper';
-import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { styled } from '@linaria/react';
 import { type StandaloneRichTextConfiguration } from '~/generated-metadata/graphql';
 
@@ -29,17 +28,13 @@ export const StandaloneRichTextWidget = ({
   const containerElementRef = useRef<HTMLDivElement>(null);
   const isPageLayoutInEditMode = useIsPageLayoutInEditMode();
 
-  const pageLayoutEditingWidgetId = useAtomComponentStateValue(
-    pageLayoutEditingWidgetIdComponentState,
-  );
-
   const configuration = widget.configuration as
     | StandaloneRichTextConfiguration
     | undefined;
 
   const currentBody = getRichTextFieldSerializedContent(configuration?.body);
 
-  const isThisWidgetBeingEdited = pageLayoutEditingWidgetId === widget.id;
+  const isThisWidgetBeingEdited = useIsPageLayoutWidgetBeingEdited(widget.id);
   const isEditable = isPageLayoutInEditMode;
 
   return (
