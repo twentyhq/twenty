@@ -68,6 +68,7 @@
   "components/feedback": {
     "reExports": [],
     "values": {
+      "ApprovalCard": "components/feedback/ApprovalCard/ApprovalCard",
       "Callout": "components/feedback/Callout/Callout",
       "InlineBanner": "components/feedback/InlineBanner/InlineBanner",
       "Toast": "components/feedback/Toast/Toast",
@@ -76,6 +77,8 @@
       "useToast": "components/feedback/Toast/hooks/useToast"
     },
     "types": {
+      "ApprovalCardContentVariant": "components/feedback/ApprovalCard/types/ApprovalCardContentVariant",
+      "ApprovalCardProps": "components/feedback/ApprovalCard/types/ApprovalCardProps",
       "CalloutActionProps": "components/feedback/Callout/types/CalloutActionProps",
       "CalloutColor": "components/feedback/Callout/types/CalloutColor",
       "CalloutProps": "components/feedback/Callout/types/CalloutProps",
