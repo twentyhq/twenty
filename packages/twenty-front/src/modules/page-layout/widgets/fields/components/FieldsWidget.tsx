@@ -157,7 +157,8 @@ export const FieldsWidget = ({ widget }: FieldsWidgetProps) => {
 
           {shouldShowHiddenFields && (
             <FieldsWidgetGroupContainer
-              title={t`More (${hiddenFieldsWithOffsetGlobalIndex.length})`}
+              title={t`More`}
+              fieldCount={hiddenFieldsWithOffsetGlobalIndex.length}
               defaultExpanded={false}
               isSection={shouldDisplayGroupHeaders}
             >
