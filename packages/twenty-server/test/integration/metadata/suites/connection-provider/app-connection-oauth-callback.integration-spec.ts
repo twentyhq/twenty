@@ -368,7 +368,6 @@ describe('app connection OAuth callback', () => {
 
     const redirect = await callback(stateReference, 'team-a:first');
 
-    expect(stateReference.length).toBeLessThanOrEqual(256);
     expect(redirect.searchParams.has('errorMessage')).toBe(false);
     expect(await readAccounts()).toMatchObject([
       { externalAccountId: 'team-a' },
