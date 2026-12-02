@@ -3,8 +3,8 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { ChatBareRecordLinkChip } from '@/ai-chat/message-content/components/ChatBareRecordLinkChip';
 import { ChatReferenceChip } from '@/ai-chat/message-content/components/ChatReferenceChip';
+import { findChatReferenceObjectMetadataItem } from '@/ai-chat/message-content/utils/findChatReferenceObjectMetadataItem';
 import { getChatReferenceDisplayName } from '@/ai-chat/message-content/utils/getChatReferenceDisplayName';
-import { isObjectChatReference } from '@/ai-chat/message-content/utils/isObjectChatReference';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { useViewById } from '@/views/hooks/useViewById';
 
@@ -25,13 +25,10 @@ export const ChatBareAppLinkChip = ({
     reference.kind === 'view' ? reference.viewId : null,
   );
 
-  const referencedObjectMetadataItem = objectMetadataItems.find(
-    (objectMetadataItem) =>
-      reference.kind === 'records'
-        ? objectMetadataItem.id === reference.objectMetadataId
-        : isObjectChatReference(reference) &&
-          objectMetadataItem.nameSingular === reference.objectNameSingular,
-  );
+  const referencedObjectMetadataItem = findChatReferenceObjectMetadataItem({
+    reference,
+    objectMetadataItems,
+  });
 
   if (reference.kind === 'record' && isDefined(referencedObjectMetadataItem)) {
     return (

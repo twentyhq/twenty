@@ -30,26 +30,31 @@ export const useChatReferenceClickHandler = () => {
       case 'skill':
         return () => openSettingsPage(path);
       case 'record': {
+        if (!isAiChatArtifactSurface) {
+          return undefined;
+        }
+
         const [, tab] = path.split('#');
 
-        return isAiChatArtifactSurface
-          ? () =>
-              openRecordInSidePanel({
-                recordId: reference.recordId,
-                objectNameSingular: reference.objectNameSingular,
-                tab: isNonEmptyString(tab) ? tab : undefined,
-              })
-          : undefined;
+        return () =>
+          openRecordInSidePanel({
+            recordId: reference.recordId,
+            objectNameSingular: reference.objectNameSingular,
+            tab: isNonEmptyString(tab) ? tab : undefined,
+          });
       }
       case 'records':
-      case 'view':
-        return isAiChatArtifactSurface
-          ? () => {
-              if (!isDefined(openRoutedPageInSidePanel({ path }))) {
-                navigate(path);
-              }
-            }
-          : undefined;
+      case 'view': {
+        if (!isAiChatArtifactSurface) {
+          return undefined;
+        }
+
+        return () => {
+          if (!isDefined(openRoutedPageInSidePanel({ path }))) {
+            navigate(path);
+          }
+        };
+      }
       default:
         return assertUnreachable(reference);
     }
