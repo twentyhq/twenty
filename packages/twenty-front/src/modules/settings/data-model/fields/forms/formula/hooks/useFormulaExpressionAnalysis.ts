@@ -9,6 +9,9 @@ import {
 import {
   compileFormulaExpression,
   getFormulaEvaluationFromBindings,
+  isDefined,
+  readLruEntry,
+  writeLruEntry,
 } from 'twenty-shared/utils';
 
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
@@ -56,25 +59,35 @@ export const useFormulaExpressionAnalysis = ({
     [objectMetadataItem, objectMetadataItems, existingFieldMetadataId],
   );
 
-  const compile = (
-    expression: string,
-    evaluation?: FieldMetadataFormulaEvaluation,
-  ) => {
+  const compile = ({
+    expression,
+    evaluation,
+  }: {
+    expression: string;
+    evaluation?: FieldMetadataFormulaEvaluation;
+  }) => {
     const cacheKey = `${evaluation ?? ''}:${expression}`;
-    const compilation =
-      compilationCache.get(cacheKey) ??
-      compileFormulaExpression({ expression, fields, evaluation });
+    const cachedCompilation = readLruEntry({
+      map: compilationCache,
+      key: cacheKey,
+    });
 
-    // Re-inserting moves this entry to the most recently used end; eviction drops the first key
-    compilationCache.delete(cacheKey);
-
-    if (compilationCache.size >= COMPILATION_CACHE_SIZE) {
-      const [oldestCacheKey] = compilationCache.keys();
-
-      compilationCache.delete(oldestCacheKey);
+    if (isDefined(cachedCompilation)) {
+      return cachedCompilation;
     }
 
-    compilationCache.set(cacheKey, compilation);
+    const compilation = compileFormulaExpression({
+      expression,
+      fields,
+      evaluation,
+    });
+
+    writeLruEntry({
+      map: compilationCache,
+      key: cacheKey,
+      value: compilation,
+      maxEntries: COMPILATION_CACHE_SIZE,
+    });
 
     return compilation;
   };
@@ -84,7 +97,7 @@ export const useFormulaExpressionAnalysis = ({
       return false;
     }
 
-    const compilation = compile(expression);
+    const compilation = compile({ expression });
 
     return (
       compilation.isValid &&
@@ -104,10 +117,11 @@ export const useFormulaExpressionAnalysis = ({
     hasFormula: isNonEmptyString(formula),
     isAggregating,
     isComputableOnSave: expressions.every(
-      (expression) => compile(expression, 'WRITE_TIME').isValid,
+      (expression) => compile({ expression, evaluation: 'WRITE_TIME' }).isValid,
     ),
     evaluation: isAggregating ? 'STORED' : (formulaEvaluation ?? 'QUERY_TIME'),
-    compileExpression: (expression) => compile(expression, formulaEvaluation),
+    compileExpression: (expression) =>
+      compile({ expression, evaluation: formulaEvaluation }),
     isAggregatingExpression,
   };
 };

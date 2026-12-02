@@ -11,7 +11,10 @@ import { type FormulaExpressionAnalysis } from '@/settings/data-model/fields/for
 import { Select } from '@/ui/input/components/Select';
 
 type SettingsDataModelFieldFormulaEvaluationFieldProps = {
-  analysis: FormulaExpressionAnalysis;
+  analysis: Pick<
+    FormulaExpressionAnalysis,
+    'hasFormula' | 'isAggregating' | 'isComputableOnSave' | 'evaluation'
+  >;
 };
 
 export const SettingsDataModelFieldFormulaEvaluationField = ({

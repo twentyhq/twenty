@@ -1,12 +1,23 @@
-import { renderHook } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 import { type ReactNode } from 'react';
-import { FormProvider, useForm } from 'react-hook-form';
-import { isDefined } from 'twenty-shared/utils';
+import { FormProvider, useForm, useFormContext } from 'react-hook-form';
+import { compileFormulaExpression, isDefined } from 'twenty-shared/utils';
 
 import { type SettingsDataModelFieldFormulaFormValues } from '@/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaForm';
 import { useFormulaExpressionAnalysis } from '@/settings/data-model/fields/forms/formula/hooks/useFormulaExpressionAnalysis';
 import { getJestMetadataAndApolloMocksWrapper } from '~/testing/jest/getJestMetadataAndApolloMocksWrapper';
 import { getTestEnrichedObjectMetadataItemsMock } from '~/testing/utils/getTestEnrichedObjectMetadataItemsMock';
+
+jest.mock('twenty-shared/utils', () => {
+  const actualUtils = jest.requireActual('twenty-shared/utils');
+
+  return {
+    ...actualUtils,
+    compileFormulaExpression: jest.fn(actualUtils.compileFormulaExpression),
+  };
+});
+
+const compileFormulaExpressionMock = jest.mocked(compileFormulaExpression);
 
 const objectMetadataItems = getTestEnrichedObjectMetadataItemsMock();
 const companyObjectMetadataItem = objectMetadataItems.find(
@@ -17,7 +28,9 @@ if (!isDefined(companyObjectMetadataItem)) {
   throw new Error('Missing company object metadata mock');
 }
 
-const renderAnalysis = (values: SettingsDataModelFieldFormulaFormValues) => {
+const renderAnalysisHook = (
+  values: SettingsDataModelFieldFormulaFormValues,
+) => {
   const MetadataWrapper = getJestMetadataAndApolloMocksWrapper({
     apolloMocks: [],
     objectMetadataItems,
@@ -37,13 +50,19 @@ const renderAnalysis = (values: SettingsDataModelFieldFormulaFormValues) => {
   };
 
   return renderHook(
-    () =>
-      useFormulaExpressionAnalysis({
-        objectMetadataItem: companyObjectMetadataItem,
-      }),
-    { wrapper: FormWrapper },
-  ).result.current;
+    ({ objectMetadataItem }) => ({
+      analysis: useFormulaExpressionAnalysis({ objectMetadataItem }),
+      form: useFormContext<SettingsDataModelFieldFormulaFormValues>(),
+    }),
+    {
+      wrapper: FormWrapper,
+      initialProps: { objectMetadataItem: companyObjectMetadataItem },
+    },
+  );
 };
+
+const renderAnalysis = (values: SettingsDataModelFieldFormulaFormValues) =>
+  renderAnalysisHook(values).result.current.analysis;
 
 describe('useFormulaExpressionAnalysis', () => {
   it('should compute a formula on read when no mode is chosen', () => {
@@ -122,5 +141,64 @@ describe('useFormulaExpressionAnalysis', () => {
     expect(analysis.isAggregatingExpression('employees * 2')).toBe(false);
     expect(analysis.isAggregatingExpression('missing * 2')).toBe(false);
     expect(analysis.isAggregatingExpression('')).toBe(false);
+  });
+
+  describe('compilation reuse', () => {
+    beforeEach(() => {
+      compileFormulaExpressionMock.mockClear();
+    });
+
+    it('should not compile again when nothing changes', () => {
+      const { rerender } = renderAnalysisHook({
+        formula: 'employees * 2',
+        formulaEvaluation: 'QUERY_TIME',
+      });
+      const compileCount = compileFormulaExpressionMock.mock.calls.length;
+
+      rerender({ objectMetadataItem: companyObjectMetadataItem });
+
+      expect(compileFormulaExpressionMock).toHaveBeenCalledTimes(compileCount);
+    });
+
+    it('should compile again when the mode changes', () => {
+      const { result } = renderAnalysisHook({
+        formula: 'employees * 2',
+        formulaEvaluation: 'QUERY_TIME',
+      });
+
+      result.current.analysis.compileExpression('employees * 2');
+      result.current.analysis.compileExpression('employees * 2');
+      const compileCount = compileFormulaExpressionMock.mock.calls.length;
+
+      act(() => {
+        result.current.form.setValue('formulaEvaluation', 'STORED');
+      });
+      result.current.analysis.compileExpression('employees * 2');
+      result.current.analysis.compileExpression('employees * 2');
+
+      expect(compileFormulaExpressionMock).toHaveBeenCalledTimes(
+        compileCount + 1,
+      );
+      expect(compileFormulaExpressionMock).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          expression: 'employees * 2',
+          evaluation: 'STORED',
+        }),
+      );
+    });
+
+    it('should compile again when the object fields change', () => {
+      const { rerender } = renderAnalysisHook({
+        formula: 'employees * 2',
+        formulaEvaluation: 'QUERY_TIME',
+      });
+      const compileCount = compileFormulaExpressionMock.mock.calls.length;
+
+      rerender({ objectMetadataItem: { ...companyObjectMetadataItem } });
+
+      expect(compileFormulaExpressionMock.mock.calls.length).toBeGreaterThan(
+        compileCount,
+      );
+    });
   });
 });
