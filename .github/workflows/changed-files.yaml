@@ -6,9 +6,15 @@ on:
       files:
         required: true
         type: string
+      files_ignore:
+        required: false
+        type: string
+        default: ''
     outputs:
       any_changed:
         value: ${{ jobs.changed-files.outputs.any_changed }}
+      any_changed_outside_ignored:
+        value: ${{ jobs.changed-files.outputs.any_changed_outside_ignored }}
 
 permissions:
   contents: read
@@ -19,6 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       any_changed: ${{ steps.changed-files.outputs.any_changed }}
+      any_changed_outside_ignored: ${{ inputs.files_ignore != '' && steps.changed-files-outside-ignored.outputs.any_changed || steps.changed-files.outputs.any_changed }}
     steps:
       - name: Fetch custom Github Actions and base branch history
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
@@ -29,3 +36,10 @@ jobs:
         uses: tj-actions/changed-files@48d8f15b2aaa3d255ca5af3eba4870f807ce6b3c # v45.0.9
         with:
           files: ${{ inputs.files }}
+      - name: Check for changed files outside the ignored ones
+        id: changed-files-outside-ignored
+        if: inputs.files_ignore != ''
+        uses: tj-actions/changed-files@48d8f15b2aaa3d255ca5af3eba4870f807ce6b3c # v45.0.9
+        with:
+          files: ${{ inputs.files }}
+          files_ignore: ${{ inputs.files_ignore }}

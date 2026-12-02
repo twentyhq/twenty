@@ -1438,7 +1438,7 @@ msgstr "{storedToolName} (ei käytettävissäsi)"
 #. js-lingui-id: NE1omc
 #: src/modules/navigation/components/MainNavigationDrawerMoreTabsMenuItem.tsx
 msgid "{tabLabel} tab actions"
-msgstr ""
+msgstr "Välilehden {tabLabel} toiminnot"
 
 #. js-lingui-id: VfeUjs
 #: src/modules/navigation-menu-item/display/hooks/useGetNavigationMenuTabAttentionLabel.ts
@@ -1864,6 +1864,16 @@ msgstr "Lomake avautuu henkilölle, joka käynnistää työnkulun, ja se täytet
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowEditActionFormBuilder.tsx
 msgid "A form opens for the person who launches the workflow and is filled in on the spot. With this trigger, it only shows in the workflow run. To ask someone for an answer or an approval in their inbox, use a Send to Inbox step instead."
 msgstr "Lomake avautuu työnkulun käynnistävälle henkilölle, ja se täytetään heti. Tällä laukaisimella se näkyy vain työnkulun suorituksessa. Jos haluat pyytää jotakuta vastaamaan tai hyväksymään jotain hänen saapuneissa viesteissään, käytä sen sijaan Lähetä saapuneisiin -vaihetta."
+
+#. js-lingui-id: iTJnvF
+#: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
+msgid "A formula computed on save cannot read \"{fieldName}\", which is computed in the background. Compute it in the background too."
+msgstr "Tallennuksen yhteydessä laskettava kaava ei voi lukea \"{fieldName}\", joka lasketaan taustalla. Laske sekin taustalla."
+
+#. js-lingui-id: c2pEm+
+#: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
+msgid "A formula computed on save reads only its own record, and \"{fieldName}\" is a relation. Compute it in the background instead."
+msgstr "Tallennuksen yhteydessä laskettava kaava lukee vain oman tietueensa, ja \"{fieldName}\" on relaatio. Laske se sen sijaan taustalla."
 
 #. js-lingui-id: y5w+uj
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
@@ -3292,10 +3302,10 @@ msgstr "Agregoi"
 msgid "Aggregate Chart"
 msgstr ""
 
-#. js-lingui-id: Iqhast
+#. js-lingui-id: D6oEIs
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
-msgid "Aggregates related records, so it is always stored and updated in the background"
-msgstr "Koostaa liittyviä tietueita, joten se tallennetaan aina ja päivitetään taustalla"
+msgid "Aggregates related records, so it is always updated in the background"
+msgstr "Yhdistää liittyvät tietueet, joten se päivitetään aina taustalla"
 
 #. js-lingui-id: jsQZMk
 #: src/modules/navigation/hooks/useNavigationDrawerTabs.ts
@@ -3865,7 +3875,7 @@ msgstr "Sallitaanko mediasisällön käyttö sovellukselle {applicationName}?"
 #. js-lingui-id: 42cV18
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Allow metadata access"
-msgstr ""
+msgstr "Salli metatietojen käyttö"
 
 #. js-lingui-id: pf6MGm
 #: src/modules/settings/security/components/SettingsSecurityAuthBypassOptionsList.tsx
@@ -3900,7 +3910,7 @@ msgstr "Salli tämän selaimen näyttää uudet saapuneet viestit ilmoituksina"
 #. js-lingui-id: WlVkUG
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Allow this preview to read workspace metadata, such as field names and options? The component can send that data to external services."
-msgstr ""
+msgstr "Sallitaanko tämän esikatselun lukea työtilan metatietoja, kuten kenttien nimiä ja asetuksia? Komponentti voi lähettää nämä tiedot ulkoisiin palveluihin."
 
 #. js-lingui-id: JBjv4v
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
@@ -3954,12 +3964,17 @@ msgstr "Jo tässä osiossa"
 #. js-lingui-id: HAcLtF
 #: src/pages/settings/developers/components/SettingsDevelopersLogsSection.tsx
 msgid "Also available anywhere in the app from the command menu ({commandMenuShortcut}) or with {logConsoleShortcut}."
-msgstr ""
+msgstr "Saatavilla myös missä tahansa sovelluksessa komentovalikosta ({commandMenuShortcut}) tai näppäinyhdistelmällä {logConsoleShortcut}."
 
 #. js-lingui-id: u/DP73
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
 msgid "Alt text"
 msgstr "Alt-teksti"
+
+#. js-lingui-id: W5Krfk
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "Always up to date, but automations, webhooks and other formulas cannot read it"
+msgstr "Aina ajan tasalla, mutta automaatiot, webhookit ja muut kaavat eivät voi lukea sitä"
 
 #. js-lingui-id: Lz58MZ
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
@@ -3997,6 +4012,11 @@ msgstr "Määrä"
 #: src/modules/object-record/record-field/ui/form-types/components/FormCurrencyFieldInput.tsx
 msgid "Amount Micros"
 msgstr "Summa mikroina"
+
+#. js-lingui-id: cWvO4Z
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "An aggregate is too costly to compute on every read"
+msgstr "Koosteen laskeminen jokaisella lukukerralla on liian kallista"
 
 #. js-lingui-id: Vw8l6h
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/HttpRequestExecutionResult.tsx
@@ -4065,11 +4085,6 @@ msgstr "Tapahtui virhe."
 #: src/modules/object-core/agents/hooks/useGetCoreAgentTriggerDescription.ts
 msgid "An event emitted by this agent's app"
 msgstr "Tapahtuma, jonka tämän agentin sovellus lähettää"
-
-#. js-lingui-id: CKXJCD
-#: src/modules/object-record/record-index/export/utils/getRecordExportFields.ts
-msgid "An export field is no longer available."
-msgstr "Vientikenttä ei ole enää käytettävissä."
 
 #. js-lingui-id: RGEGJZ
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/utils/getWrongExportedFunctionMarkers.ts
@@ -7615,6 +7630,11 @@ msgstr "Laskenta"
 msgid "Compute the amount from other fields, in micros: 1 unit is 1,000,000. Leave empty to enter values by hand."
 msgstr "Laske määrä muista kentistä mikroina: 1 yksikkö on 1 000 000. Jätä tyhjäksi, jos haluat syöttää arvot käsin."
 
+#. js-lingui-id: jBCG+s
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "Compute the value"
+msgstr "Laske arvo"
+
 #. js-lingui-id: Y+aLgd
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
 msgid "Compute this field from other fields. Leave empty to enter values by hand."
@@ -7634,11 +7654,6 @@ msgstr "Laske tämä kenttä muista kentistä. Kaavan on palautettava jokin vaih
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminWorkspacesStatusSummaryCard.tsx
 msgid "Computed at"
 msgstr "Laskettu"
-
-#. js-lingui-id: ar9eMS
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
-msgid "Computed on every read; other formulas cannot read it"
-msgstr "Lasketaan jokaisella lukukerralla; muut kaavat eivät voi lukea sitä"
 
 #. js-lingui-id: wpT1VN
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
@@ -10736,7 +10751,7 @@ msgstr "Hylkää"
 #. js-lingui-id: 54JiGG
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Deny access"
-msgstr ""
+msgstr "Estä käyttöoikeus"
 
 #. js-lingui-id: Ssdrw4
 #: src/modules/settings/ai/components/SettingsAiModelsTable.tsx
@@ -13483,21 +13498,6 @@ msgstr "Selitä vaihe vaiheelta, mitä tämä työnkulku tekee."
 msgid "Explore your data"
 msgstr "Tutki tietojasi"
 
-#. js-lingui-id: GS+Mus
-#: src/modules/object-record/record-index/export/hooks/useRecordIndexExportRecords.ts
-msgid "Export"
-msgstr "Vie"
-
-#. js-lingui-id: Whzf47
-#: src/modules/object-record/record-index/export/hooks/useRecordIndexExportRecords.ts
-msgid "Export ({exportedCount})"
-msgstr "Vie ({exportedCount})"
-
-#. js-lingui-id: 85QrFr
-#: src/modules/object-record/record-index/export/hooks/useRecordIndexExportRecords.ts
-msgid "Export ({percentageValue}%)"
-msgstr "Vie ({percentageValue} %)"
-
 #. js-lingui-id: 2KAI4N
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
 msgid "Export CSV"
@@ -14873,7 +14873,7 @@ msgstr "Seuraa meitä X:ssä"
 #. js-lingui-id: 2LsdFn
 #: src/pages/settings/developers/components/SettingsDevelopersLogsSection.tsx
 msgid "Follow what happens in your workspace: record changes, app logs, webhook calls, security events and usage."
-msgstr ""
+msgstr "Seuraa työtilassasi tapahtuvia asioita: tietueiden muutoksia, sovelluslokeja, webhook-kutsuja, tietoturvatapahtumia ja käyttöä."
 
 #. js-lingui-id: q3il6U
 #: src/modules/advanced-text-editor/utils/getAdvancedTextEditorTypographySettings.ts
@@ -16590,6 +16590,11 @@ msgstr "{dateDiff} kuluttua"
 #: src/modules/side-panel/pages/send-campaign/components/SendCampaignRecipientsCard.tsx
 msgid "In {listName}"
 msgstr "{listName} kuluttua"
+
+#. js-lingui-id: gnVxUW
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "In background"
+msgstr "Taustalla"
 
 #. js-lingui-id: k4hbKL
 #: src/modules/settings/developers/utils/formatExpiration.ts
@@ -18562,7 +18567,7 @@ msgstr "Luettelot"
 #. js-lingui-id: A/ArJw
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Live metadata access was not granted for this preview."
-msgstr ""
+msgstr "Tälle esikatselulle ei myönnetty reaaliaikaista metatietojen käyttöoikeutta."
 
 #. js-lingui-id: C5bVie
 #: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
@@ -18804,7 +18809,7 @@ msgstr "Kirjaa uusi diili (yritys, summa, vaihe, odotettu päättymispäivä). T
 #. js-lingui-id: qLzdcJ
 #: src/pages/settings/developers/components/SettingsDevelopersLogsSection.tsx
 msgid "Log console"
-msgstr ""
+msgstr "Lokikonsoli"
 
 #. js-lingui-id: FgAxTj
 #: src/modules/auth/sign-in-up/components/WorkspaceSelectionFooter.tsx
@@ -20021,7 +20026,7 @@ msgstr "Lisää reaktioita"
 #. js-lingui-id: IG1VEv
 #: src/modules/navigation/components/MainNavigationDrawerMoreTabsButton.tsx
 msgid "More tabs"
-msgstr ""
+msgstr "Lisää välilehtiä"
 
 #. js-lingui-id: 7D4pqg
 #: src/modules/settings/data-model/constants/SettingsNonCompositeFieldTypeConfigs.ts
@@ -22543,6 +22548,16 @@ msgstr "Ajoitetusti"
 msgid "On date"
 msgstr "Päivänä"
 
+#. js-lingui-id: rwm/r3
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "On read"
+msgstr "Luettaessa"
+
+#. js-lingui-id: 0WXZgQ
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "On save"
+msgstr "Tallennettaessa"
+
 #. js-lingui-id: gzokj+
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationInstallStats.tsx
 msgid "On suspended workspaces"
@@ -22690,6 +22705,11 @@ msgstr "Vain päivämäärä ja osallistujat jaetaan tiimisi kanssa."
 msgid "Only enable for steps that are safe to run twice: a failed attempt may already have written data or sent messages."
 msgstr "Ota käyttöön vain vaiheille, jotka voi suorittaa turvallisesti kahdesti: epäonnistunut yritys on voinut jo kirjoittaa tietoja tai lähettää viestejä."
 
+#. js-lingui-id: M/khxc
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "Only for a formula that reads its own record"
+msgstr "Vain kaavalle, joka lukee oman tietueensa"
+
 #. js-lingui-id: KsHGCA
 #: src/modules/settings/billing/components/SettingsBillingPartnerCodeForm.tsx
 msgid "Only if a Twenty partner referred you. Once applied, it can't be changed."
@@ -22725,7 +22745,7 @@ msgstr "Vain jäsenet, jotka voivat hallita sovelluksia, voivat myöntää käyt
 #. js-lingui-id: PnIXht
 #: src/modules/ai-chat/tool-calls/utils/fetchFrontComponentPreviewMetadataQueryOrThrow.ts
 msgid "Only Metadata API queries are available in previews."
-msgstr ""
+msgstr "Esikatseluissa ovat käytettävissä vain Metadata API -kyselyt."
 
 #. js-lingui-id: G+ijJ2
 #: src/utils/cron-to-human/descriptors/getDayOfWeekDescription.ts
@@ -24316,8 +24336,7 @@ msgstr "Estä käyttäjiä antamasta samaa arvoa eri tietueille"
 
 #. js-lingui-id: rdUucN
 #: src/modules/activities/emails/components/EmailThreadMessageAttachments.tsx
-#: src/modules/settings/data-model/components/SettingsDataModelPreviewFormCard.tsx
-#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectSettingsFormCard.tsx
+#: src/modules/settings/components/SettingsPreviewCard.tsx
 #: src/modules/validation-rules/components/SettingsValidationRulePreview.tsx
 #: src/pages/settings/ai/components/SettingsAiModelTiersPreview.tsx
 #: src/pages/settings/applications/SettingsApplicationFrontComponentDetail.tsx
@@ -26888,6 +26907,11 @@ msgstr "Tallennetut taulukot, taulut ja kalenterit"
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Saved to Workspace app"
 msgstr "Tallennettu Workspace-sovellukseen"
+
+#. js-lingui-id: 2np09Y
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "Saved with the record, so automations, webhooks and other formulas read it at once"
+msgstr "Tallennetaan tietueen yhteydessä, joten automaatiot, webhookit ja muut kaavat voivat lukea sen heti"
 
 #. js-lingui-id: LRlHXj
 #: src/pages/settings/ai/components/SettingsAiAssistantSection.tsx
@@ -29775,12 +29799,6 @@ msgstr "Tallennus"
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldLinksVariantForm.tsx
 msgid "Store the full URL or just the domain"
 msgstr "Tallenna koko URL-osoite tai vain verkkotunnus"
-
-#. js-lingui-id: gyrwpD
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
-msgid "Store the value"
-msgstr "Tallenna arvo"
 
 #. js-lingui-id: GGiaAW
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
@@ -33430,15 +33448,15 @@ msgstr "Päivitetty (tietyt kentät)"
 msgid "Updated {objectLabel}"
 msgstr "Päivitettiin {objectLabel}"
 
+#. js-lingui-id: RbjBfe
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "Updated a moment after a change, also when a related record changes"
+msgstr "Päivitetään hetki muutoksen jälkeen, myös silloin, kun siihen liittyvä tietue muuttuu"
+
 #. js-lingui-id: CqG02B
 #: src/modules/workflow/workflow-variables/utils/generate/generateWaitForEventOutputSchema.ts
 msgid "Updated Fields"
 msgstr "Päivitetyt kentät"
-
-#. js-lingui-id: FTaApt
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
-msgid "Updated in the background; other formulas can read it"
-msgstr "Päivitetään taustalla; muut kaavat voivat lukea sen"
 
 #. js-lingui-id: xuCD/Q
 #: src/modules/ai/constants/CrudToolStatusLabels.ts

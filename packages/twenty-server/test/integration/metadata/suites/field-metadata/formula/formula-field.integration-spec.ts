@@ -8,6 +8,7 @@ import { createRelationBetweenObjects } from 'test/integration/metadata/suites/o
 import { deleteOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/delete-one-object-metadata.util';
 import { updateOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/update-one-object-metadata.util';
 import { FieldMetadataType, RelationType } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 
 const SUPPLIER_NAME_SINGULAR = 'formulaSupplier';
 const GADGET_NAME_SINGULAR = 'formulaGadget';
@@ -19,6 +20,7 @@ const createFormulaField = ({
   expression,
   expectToFail = false,
   isUnique,
+  evaluation,
 }: {
   objectMetadataId: string;
   name: string;
@@ -26,6 +28,7 @@ const createFormulaField = ({
   expression: string;
   expectToFail?: boolean;
   isUnique?: boolean;
+  evaluation?: 'STORED';
 }) =>
   createOneFieldMetadata({
     expectToFail,
@@ -35,7 +38,7 @@ const createFormulaField = ({
       type,
       objectMetadataId,
       isLabelSyncedWithName: false,
-      formula: { expression },
+      formula: { expression, ...(isDefined(evaluation) ? { evaluation } : {}) },
       ...(isUnique ? { isUnique } : {}),
     },
     gqlFields: 'id formula',
@@ -202,6 +205,32 @@ describe('Formula fields', () => {
       total: 50,
       supplierLabel: 'Acme gadget',
       isExpensive: false,
+    });
+  });
+
+  it('should read a number too large for the column as empty, one too small as zero and keep a small one exact', async () => {
+    const tenToThePowerOf = (exponent: number) => `1${'0'.repeat(exponent)}`;
+    const expressionByName = {
+      overflowingTotal: `price * ${tenToThePowerOf(200)} * ${tenToThePowerOf(200)}`,
+      underflowingTotal: `price / ${tenToThePowerOf(200)} / ${tenToThePowerOf(200)}`,
+      smallTotal: `price / ${tenToThePowerOf(200)} / ${tenToThePowerOf(100)}`,
+    };
+
+    for (const [name, expression] of Object.entries(expressionByName)) {
+      await createFormulaField({
+        objectMetadataId: gadgetObjectMetadataId,
+        name,
+        type: FieldMetadataType.NUMBER,
+        expression,
+      });
+    }
+
+    expect(
+      await findGadget('overflowingTotal underflowingTotal smallTotal'),
+    ).toEqual({
+      overflowingTotal: null,
+      underflowingTotal: 0,
+      smallTotal: 1.25e-299,
     });
   });
 
@@ -637,12 +666,14 @@ describe('Formula fields', () => {
       reason: 'now in a formula that aggregates related records',
       type: FieldMetadataType.NUMBER,
       expression: 'count(noteTargets) + datePart(now, "DAY")',
+      evaluation: 'STORED' as const,
       message: 'Invalid formula: A stored formula cannot read "now"',
     },
     {
       reason: 'a sum of values that are not numbers',
       type: FieldMetadataType.NUMBER,
       expression: 'sum(noteTargets.id)',
+      evaluation: 'STORED' as const,
       message: 'Invalid formula: sum() needs a number, but got text',
     },
     {
@@ -665,12 +696,13 @@ describe('Formula fields', () => {
     },
   ])(
     'should refuse a formula reading $reason',
-    async ({ type, expression, message }) => {
+    async ({ type, expression, evaluation, message }) => {
       const { errors } = await createFormulaField({
         objectMetadataId: gadgetObjectMetadataId,
         name: 'refused',
         type,
         expression,
+        evaluation,
         expectToFail: true,
       });
 

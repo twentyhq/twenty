@@ -72,10 +72,14 @@ const getIsUIEditable = ({
   return null;
 };
 
-const buildWidgetOutput = (
-  context: PageLayoutWidgetViewToolContext,
-): PageLayoutWidgetToolWidgetOutput => {
-  const { flatWidget, pageLayout, flatEntityMaps } = context;
+const buildWidgetOutput = ({
+  flatWidget,
+  pageLayout,
+  flatEntityMaps,
+}: Pick<
+  PageLayoutWidgetViewToolContext,
+  'flatWidget' | 'pageLayout' | 'flatEntityMaps'
+>): PageLayoutWidgetToolWidgetOutput => {
   const { flatFieldMetadataMaps } = flatEntityMaps;
 
   const fieldConfiguration = isFlatPageLayoutWidgetConfigurationOfType(
@@ -106,7 +110,7 @@ const buildWidgetOutput = (
       fieldMetadataId: fieldConfiguration?.nestedRelationFieldMetadataId,
       flatFieldMetadataMaps,
     }),
-    isUIEditable: getIsUIEditable(context),
+    isUIEditable: getIsUIEditable({ flatWidget, pageLayout }),
     configuration: Object.fromEntries(
       Object.entries(flatWidget.configuration).filter(
         ([key]) => key !== 'viewId',
