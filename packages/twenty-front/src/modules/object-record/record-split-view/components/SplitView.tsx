@@ -1,5 +1,5 @@
 import { styled } from '@linaria/react';
-import { type ReactNode, useContext, useMemo } from 'react';
+import { type ReactNode, useCallback, useContext, useMemo } from 'react';
 import { matchPath, useLocation } from 'react-router-dom';
 import { AppPath } from 'twenty-shared/types';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
@@ -17,7 +17,12 @@ import {
 import { splitViewHiddenPaneFamilyState } from '@/object-record/record-split-view/states/splitViewHiddenPaneFamilyState';
 import { type SplitViewPane } from '@/object-record/record-split-view/types/SplitViewPane';
 import { type SplitViewPaneLocations } from '@/object-record/record-split-view/types/SplitViewPaneLocations';
+import { getSplitViewHistoryState } from '@/object-record/record-split-view/utils/getSplitViewHistoryState';
+import { getSplitViewNavigation } from '@/object-record/record-split-view/utils/getSplitViewNavigation';
+import { getSplitViewPaneLocationFromTo } from '@/object-record/record-split-view/utils/getSplitViewPaneLocationFromTo';
 import { getSplitViewPaneLocations } from '@/object-record/record-split-view/utils/getSplitViewPaneLocations';
+import { getSplitViewSecondPaneClosePath } from '@/object-record/record-split-view/utils/getSplitViewSecondPaneClosePath';
+import { getStateWithSplitViewHistoryState } from '@/object-record/record-split-view/utils/getStateWithSplitViewHistoryState';
 import { getSplitViewPaneObjectName } from '@/object-record/record-split-view/utils/getSplitViewPaneObjectName';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyState';
@@ -59,6 +64,10 @@ export const SplitView = ({ children }: SplitViewProps) => {
     () => getSplitViewPaneLocations(location),
     [location],
   );
+  const splitViewHistoryState = useMemo(
+    () => getSplitViewHistoryState(location.state),
+    [location.state],
+  );
   const firstPaneObjectName = isDefined(paneLocations)
     ? getSplitViewPaneObjectName(paneLocations.firstPaneLocation.pathname)
     : null;
@@ -71,6 +80,12 @@ export const SplitView = ({ children }: SplitViewProps) => {
     splitViewHiddenPaneFamilyState,
     firstPaneObjectMetadataItem?.id ?? '',
   );
+
+  const revealSecondPane = useCallback(() => {
+    if (hiddenPane === 'second') {
+      setHiddenPane(null);
+    }
+  }, [hiddenPane, setHiddenPane]);
 
   const getPaneContextValue = ({
     pane,
@@ -88,16 +103,38 @@ export const SplitView = ({ children }: SplitViewProps) => {
       isOtherPaneHidden,
       toggleOtherPane: () =>
         setHiddenPane(isOtherPaneHidden ? null : otherPane),
-      closePane: () => {
+      openInPane: (path: string) => {
         assertIsDefinedOrThrow(appNavigator);
 
-        const otherPaneLocation =
-          otherPane === 'first'
-            ? splitViewPaneLocations.firstPaneLocation
-            : splitViewPaneLocations.secondPaneLocation;
+        const splitViewNavigation = getSplitViewNavigation({
+          pane,
+          paneLocations: splitViewPaneLocations,
+          splitViewHistoryState,
+          destinationLocation: getSplitViewPaneLocationFromTo(path),
+          shouldStayInPane: true,
+        });
+
+        if (!isDefined(splitViewNavigation)) {
+          appNavigator.push(path);
+
+          return;
+        }
 
         appNavigator.push(
-          `${otherPaneLocation.pathname}${otherPaneLocation.search}${otherPaneLocation.hash}`,
+          splitViewNavigation.path,
+          getStateWithSplitViewHistoryState({
+            splitViewHistoryState: splitViewNavigation.splitViewHistoryState,
+          }),
+        );
+      },
+      closeSecondPane: () => {
+        assertIsDefinedOrThrow(appNavigator);
+
+        appNavigator.push(
+          getSplitViewSecondPaneClosePath({
+            paneLocations: splitViewPaneLocations,
+            splitViewHistoryState,
+          }),
         );
       },
     };
@@ -130,6 +167,8 @@ export const SplitView = ({ children }: SplitViewProps) => {
         <SplitViewPaneNavigatorProvider
           pane="first"
           paneLocations={paneLocations}
+          splitViewHistoryState={splitViewHistoryState}
+          onSecondPaneNavigation={revealSecondPane}
         >
           <SplitViewPaneContext.Provider
             value={
@@ -152,6 +191,8 @@ export const SplitView = ({ children }: SplitViewProps) => {
               pane: 'second',
               splitViewPaneLocations: paneLocations,
             })}
+            splitViewHistoryState={splitViewHistoryState}
+            onSecondPaneNavigation={revealSecondPane}
           />
         </StyledPane>
       )}

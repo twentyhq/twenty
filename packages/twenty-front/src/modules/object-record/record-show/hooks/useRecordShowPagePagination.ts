@@ -1,5 +1,5 @@
 import { useStore } from 'jotai';
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import {
   parsePath,
   useLocation,
@@ -14,6 +14,7 @@ import { lastShowPageRecordIdState } from '@/object-record/record-field/ui/state
 import { computeCursorArgFilter } from '@/object-record/graphql/utils/computeCursorArgFilter';
 import { extractOrderByFieldNames } from '@/object-record/graphql/utils/extractOrderByFieldNames';
 import { reverseOrderBy } from '@/object-record/graphql/utils/reverseOrderBy';
+import { SplitViewPaneContext } from '@/object-record/record-split-view/contexts/SplitViewPaneContext';
 import { useSidePanelHistory } from '@/side-panel/hooks/useSidePanelHistory';
 import { useOpenRoutedPageInSidePanel } from '@/side-panel/routing/hooks/useOpenRoutedPageInSidePanel';
 import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
@@ -43,6 +44,7 @@ export const useRecordShowPagePagination = (
   const { navigateSidePanelHistory } = useSidePanelHistory();
   const { openRoutedPageInSidePanel } = useOpenRoutedPageInSidePanel();
   const workspaceSurface = useWorkspaceSurface();
+  const splitViewPane = useContext(SplitViewPaneContext);
   const ownsSidePanelRoute =
     workspaceSurface.type === 'side-panel' &&
     workspaceSurface.ownsRouteLocation;
@@ -194,6 +196,12 @@ export const useRecordShowPagePagination = (
       { objectNameSingular, objectRecordId: targetRecordId },
       { viewId: viewIdQueryParam },
     )}${location.hash}`;
+
+    if (isDefined(splitViewPane)) {
+      splitViewPane.openInPane(destinationPath);
+
+      return;
+    }
 
     navigate(
       destinationPath,

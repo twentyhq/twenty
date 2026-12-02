@@ -8,7 +8,8 @@ export type SplitViewPaneContextValue = {
   paneLocations: SplitViewPaneLocations;
   isOtherPaneHidden: boolean;
   toggleOtherPane: () => void;
-  closePane: () => void;
+  openInPane: (path: string) => void;
+  closeSecondPane: () => void;
 };
 
 export const SplitViewPaneContext =

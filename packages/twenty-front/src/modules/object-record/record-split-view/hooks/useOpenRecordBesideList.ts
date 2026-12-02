@@ -12,38 +12,12 @@ import { AppNavigatorContext } from '@/app/contexts/AppNavigatorContext';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { SplitViewPaneContext } from '@/object-record/record-split-view/contexts/SplitViewPaneContext';
 import { splitViewHiddenPaneFamilyState } from '@/object-record/record-split-view/states/splitViewHiddenPaneFamilyState';
-import { type SplitViewPane } from '@/object-record/record-split-view/types/SplitViewPane';
-import { type SplitViewPaneLocation } from '@/object-record/record-split-view/types/SplitViewPaneLocation';
 import { getSplitViewPath } from '@/object-record/record-split-view/utils/getSplitViewPath';
 
 export const useOpenRecordBesideList = () => {
   const store = useStore();
   const appNavigator = useContext(AppNavigatorContext);
   const splitViewPane = useContext(SplitViewPaneContext);
-
-  const getListLocation = ({
-    objectMetadataItem,
-    listViewId,
-  }: {
-    objectMetadataItem: Pick<EnrichedObjectMetadataItem, 'namePlural'>;
-    listViewId?: string | null;
-  }): SplitViewPaneLocation => {
-    if (isDefined(splitViewPane)) {
-      return splitViewPane.pane === 'second'
-        ? splitViewPane.paneLocations.secondPaneLocation
-        : splitViewPane.paneLocations.firstPaneLocation;
-    }
-
-    return {
-      pathname: getAppPath(AppPath.RecordIndexPage, {
-        objectNamePlural: objectMetadataItem.namePlural,
-      }),
-      search: isNonEmptyString(listViewId)
-        ? `?${new URLSearchParams({ viewId: listViewId }).toString()}`
-        : '',
-      hash: '',
-    };
-  };
 
   const openRecordBesideList = ({
     objectMetadataItem,
@@ -56,48 +30,44 @@ export const useOpenRecordBesideList = () => {
     >;
     recordId: string;
     listViewId?: string | null;
-  }): SplitViewPane => {
+  }) => {
     assertIsDefinedOrThrow(appNavigator);
 
-    const recordLocation = {
-      pathname: getAppPath(AppPath.RecordShowPage, {
-        objectNameSingular: objectMetadataItem.nameSingular,
-        objectRecordId: recordId,
-      }),
-      search: '',
-      hash: '',
-    };
+    const recordPath = getAppPath(AppPath.RecordShowPage, {
+      objectNameSingular: objectMetadataItem.nameSingular,
+      objectRecordId: recordId,
+    });
 
-    const isListInSecondPane = splitViewPane?.pane === 'second';
-    const recordPane: SplitViewPane = isListInSecondPane ? 'first' : 'second';
+    if (isDefined(splitViewPane)) {
+      appNavigator.push(recordPath);
 
-    const listLocation = getListLocation({ objectMetadataItem, listViewId });
-
-    const splitViewPath = getSplitViewPath(
-      isListInSecondPane
-        ? {
-            firstPaneLocation: recordLocation,
-            secondPaneLocation: listLocation,
-          }
-        : {
-            firstPaneLocation: listLocation,
-            secondPaneLocation: recordLocation,
-          },
-    );
+      return;
+    }
 
     const hiddenPaneAtom = splitViewHiddenPaneFamilyState.atomFamily(
       objectMetadataItem.id,
     );
 
-    if (store.get(hiddenPaneAtom) === recordPane) {
+    if (store.get(hiddenPaneAtom) === 'second') {
       store.set(hiddenPaneAtom, null);
     }
+
+    const splitViewPath = getSplitViewPath({
+      firstPaneLocation: {
+        pathname: getAppPath(AppPath.RecordIndexPage, {
+          objectNamePlural: objectMetadataItem.namePlural,
+        }),
+        search: isNonEmptyString(listViewId)
+          ? `?${new URLSearchParams({ viewId: listViewId }).toString()}`
+          : '',
+        hash: '',
+      },
+      secondPaneLocation: { pathname: recordPath, search: '', hash: '' },
+    });
 
     if (isDefined(splitViewPath)) {
       appNavigator.push(splitViewPath);
     }
-
-    return recordPane;
   };
 
   return { openRecordBesideList };

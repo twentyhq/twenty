@@ -136,15 +136,12 @@ export const useOpenRecordFromIndexView = () => {
           workspaceSurfaceType: workspaceSurface.type,
         })
       ) {
-        const recordPane = openRecordBesideList({
+        openRecordBesideList({
           objectMetadataItem,
           recordId,
           listViewId: viewQueryParams.viewId,
         });
-
-        if (recordPane === 'second') {
-          setParentViewOn(SPLIT_VIEW_SECOND_PANE_INSTANCE_ID);
-        }
+        setParentViewOn(SPLIT_VIEW_SECOND_PANE_INSTANCE_ID);
 
         return;
       }

@@ -6,14 +6,19 @@ import {
   SplitViewPaneContext,
   type SplitViewPaneContextValue,
 } from '@/object-record/record-split-view/contexts/SplitViewPaneContext';
+import { type SplitViewHistoryState } from '@/object-record/record-split-view/types/SplitViewHistoryState';
 import { WorkspaceSurfaceContext } from '@/ui/layout/contexts/WorkspaceSurfaceContext';
 
 type SplitViewSecondPaneProps = {
   splitViewPaneContextValue: SplitViewPaneContextValue;
+  splitViewHistoryState: SplitViewHistoryState;
+  onSecondPaneNavigation: () => void;
 };
 
 export const SplitViewSecondPane = ({
   splitViewPaneContextValue,
+  splitViewHistoryState,
+  onSecondPaneNavigation,
 }: SplitViewSecondPaneProps) => (
   <ContextStoreComponentInstanceContext.Provider
     value={{ instanceId: SPLIT_VIEW_SECOND_PANE_INSTANCE_ID }}
@@ -28,6 +33,8 @@ export const SplitViewSecondPane = ({
       <SplitViewPaneNavigatorProvider
         pane="second"
         paneLocations={splitViewPaneContextValue.paneLocations}
+        splitViewHistoryState={splitViewHistoryState}
+        onSecondPaneNavigation={onSecondPaneNavigation}
       >
         <SplitViewPaneContext.Provider value={splitViewPaneContextValue}>
           <WorkspaceRoutes
