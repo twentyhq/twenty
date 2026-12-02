@@ -16,12 +16,6 @@ import { isFlatPageLayoutWidgetConfigurationOfType } from 'src/engine/metadata-m
 import { sortByPositionInViewFilterGroup } from 'src/engine/metadata-modules/flat-view/utils/sort-by-position-in-view-filter-group.util';
 import { resolveEffectiveFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity.util';
 import { type PageLayoutWidgetViewToolContext } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-widget-view-tool-context.type';
-import {
-  type PageLayoutWidgetToolColumnRelationScopeOutput,
-  type PageLayoutWidgetToolOutput,
-  type PageLayoutWidgetToolViewOutput,
-  type PageLayoutWidgetToolWidgetOutput,
-} from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-widget-tool-output.type';
 import { type WidgetViewSnapshot } from 'src/engine/metadata-modules/page-layout/tools/types/widget-view-snapshot.type';
 import { canPageLayoutWidgetHaveEmbeddedView } from 'src/engine/metadata-modules/page-layout/tools/utils/can-page-layout-widget-have-embedded-view.util';
 import { getPageLayoutWidgetLayout } from 'src/engine/metadata-modules/page-layout/tools/utils/get-page-layout-widget-layout.util';
@@ -72,6 +66,11 @@ const getIsUIEditable = ({
   return null;
 };
 
+const omitViewId = (configuration: object): Record<string, unknown> =>
+  Object.fromEntries(
+    Object.entries(configuration).filter(([key]) => key !== 'viewId'),
+  );
+
 const buildWidgetOutput = ({
   flatWidget,
   pageLayout,
@@ -79,7 +78,7 @@ const buildWidgetOutput = ({
 }: Pick<
   PageLayoutWidgetViewToolContext,
   'flatWidget' | 'pageLayout' | 'flatEntityMaps'
->): PageLayoutWidgetToolWidgetOutput => {
+>) => {
   const { flatFieldMetadataMaps } = flatEntityMaps;
 
   const fieldConfiguration = isFlatPageLayoutWidgetConfigurationOfType(
@@ -111,11 +110,7 @@ const buildWidgetOutput = ({
       flatFieldMetadataMaps,
     }),
     isUIEditable: getIsUIEditable({ flatWidget, pageLayout }),
-    configuration: Object.fromEntries(
-      Object.entries(flatWidget.configuration).filter(
-        ([key]) => key !== 'viewId',
-      ),
-    ),
+    configuration: omitViewId(flatWidget.configuration),
   };
 };
 
@@ -125,7 +120,7 @@ const buildColumnRelationScopeOutput = ({
 }: {
   relationScope: ViewFieldRelationScope;
   toFieldName: (fieldMetadataId: string | null | undefined) => string | null;
-}): PageLayoutWidgetToolColumnRelationScopeOutput => ({
+}) => ({
   filters: relationScope.filters.flatMap((filter) => {
     const fieldName = toFieldName(filter.fieldMetadataId);
 
@@ -180,7 +175,7 @@ const buildViewOutput = ({
 }: {
   snapshot: WidgetViewSnapshot;
   flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
-}): PageLayoutWidgetToolViewOutput => {
+}) => {
   const { flatView, flatObjectMetadata } = snapshot;
   const toFieldName = (fieldMetadataId: string | null | undefined) =>
     findFieldName({ fieldMetadataId, flatFieldMetadataMaps });
@@ -296,7 +291,7 @@ const buildViewOutput = ({
 
 export const buildPageLayoutWidgetToolOutput = (
   context: PageLayoutWidgetViewToolContext,
-): PageLayoutWidgetToolOutput => {
+) => {
   const { widgetViewState, flatEntityMaps } = context;
 
   const isViewWidget = canPageLayoutWidgetHaveEmbeddedView(context);

@@ -5,7 +5,6 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { findAgentChatThreadTargetJoinColumnName } from 'src/engine/metadata-modules/ai/ai-chat/utils/find-agent-chat-thread-target-join-column-name.util';
-import { InboxObjectNamesResolverService } from 'src/engine/metadata-modules/ai/ai-history/services/inbox-object-names-resolver.service';
 import {
   AiException,
   AiExceptionCode,
@@ -35,7 +34,6 @@ export class AgentChatThreadTargetService {
   constructor(
     private readonly workspaceOrmManager: WorkspaceOrmManager,
     private readonly workspaceCacheService: WorkspaceCacheService,
-    private readonly inboxObjectNamesResolverService: InboxObjectNamesResolverService,
   ) {}
 
   // chat turns run in a queue worker, so the sender's context is passed to write the link as them
@@ -77,8 +75,6 @@ export class AgentChatThreadTargetService {
       workspaceId,
       objectNameSingular,
     });
-    const { agentChatThreadTarget: threadTargetObjectName } =
-      await this.inboxObjectNamesResolverService.resolve(workspaceId);
 
     await this.workspaceOrmManager.executeInWorkspaceContext(async () => {
       // A record in the trash keeps its links, but nothing new is filed under it.
@@ -89,9 +85,7 @@ export class AgentChatThreadTargetService {
 
       await writeLink({
         link: { threadId, [joinColumnName]: recordId },
-        repository: this.workspaceOrmManager.getRepository(
-          threadTargetObjectName,
-        ),
+        repository: this.workspaceOrmManager.getRepository('inboxThreadTarget'),
       });
     }, authContext);
   }
