@@ -96,6 +96,7 @@ describe('MCP page layout tools (integration)', () => {
   let plainKanbanWidgetId: string;
   let accountOwnerWidgetId: string;
   let inactiveWidgetId: string;
+  let stageFieldMetadataId: string;
 
   beforeAll(async () => {
     const companyObjectMetadataId = await findObjectMetadataIdByName('company');
@@ -109,7 +110,7 @@ describe('MCP page layout tools (integration)', () => {
       objectMetadataId: companyObjectMetadataId,
       fieldName: 'accountOwner',
     });
-    const stageFieldMetadataId = await findFieldMetadataIdByName({
+    stageFieldMetadataId = await findFieldMetadataIdByName({
       objectMetadataId: opportunityObjectMetadataId,
       fieldName: 'stage',
     });
