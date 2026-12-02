@@ -92,10 +92,8 @@ import {
   mergeReturnedUpdateTimestamps,
 } from 'src/engine/twenty-orm/repository/utils/update-event-records.util';
 import { canUpdateRecordsInOneStatement } from 'src/engine/twenty-orm/repository/utils/can-update-records-in-one-statement.util';
-import {
-  mergeWrittenComputedColumnValues,
-  writeComputedColumnPasses,
-} from 'src/engine/twenty-orm/repository/utils/write-computed-column-passes.util';
+import { mergeWrittenComputedColumnValues } from 'src/engine/twenty-orm/repository/utils/merge-written-computed-column-values.util';
+import { writeComputedColumnPasses } from 'src/engine/twenty-orm/repository/utils/write-computed-column-passes.util';
 import { type MutationUpdateValues } from 'src/engine/twenty-orm/query-builder/workspace-mutation-query-builder';
 import { WorkspaceSelectQueryBuilder } from 'src/engine/twenty-orm/query-builder/workspace-select-query-builder';
 import { compileTwentyOrmStatement } from 'src/engine/twenty-orm/utils/compile-twenty-orm-statement.util';
