@@ -8,7 +8,7 @@ import {
   radius,
   semanticColor,
 } from '@/tokens';
-import { cssVariableStyle } from '@/ui/css-variable-style';
+import { cssVariableStyle } from '@/ui';
 
 const MarkFrame = styled.span`
   align-items: center;

@@ -40,6 +40,8 @@ export { FilterDropdown } from './FilterDropdown';
 export { FilterEmptyState } from './FilterEmptyState';
 export { type FilterFacet, type FilterFacetOption } from './filter-facet';
 export { useUrlFilters } from './use-url-filters';
+export { BackLink } from './BackLink';
+export { cssVariableStyle } from './css-variable-style';
 export { StepIndicator } from './StepIndicator';
 export { SectionIntro } from './SectionIntro';
 export { SectionStack } from './SectionStack';

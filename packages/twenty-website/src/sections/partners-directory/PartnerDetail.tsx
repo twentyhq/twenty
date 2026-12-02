@@ -44,6 +44,7 @@ import {
   typeRampDeclarations,
 } from '@/tokens';
 import {
+  BackLink,
   Body,
   Button,
   ExternalLink,
@@ -52,7 +53,6 @@ import {
   SectionStack,
   Signoff,
 } from '@/ui';
-import { BackLink } from '@/ui/BackLink';
 
 import { PartnerCard } from './PartnerCard';
 import { PartnerMark } from './PartnerMark';
@@ -236,12 +236,17 @@ const Fact = ({
   </FactRow>
 );
 
+const isOnDomain = (host: string, domain: string): boolean =>
+  host === domain || host.endsWith(`.${domain}`);
+
 // Each link's own mark: the site, or the network it points to.
 const linkIcon = (href: string): Icon => {
   const host = new URL(href).hostname;
-  if (host.endsWith('linkedin.com')) return IconBrandLinkedin;
-  if (host.endsWith('github.com')) return IconBrandGithub;
-  if (host === 'x.com' || host.endsWith('twitter.com')) return IconBrandX;
+  if (isOnDomain(host, 'linkedin.com')) return IconBrandLinkedin;
+  if (isOnDomain(host, 'github.com')) return IconBrandGithub;
+  if (isOnDomain(host, 'x.com') || isOnDomain(host, 'twitter.com')) {
+    return IconBrandX;
+  }
   return IconWorldWww;
 };
 

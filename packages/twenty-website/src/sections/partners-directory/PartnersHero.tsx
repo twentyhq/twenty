@@ -52,18 +52,18 @@ const Copy = styled.div`
   width: 100%;
 
   & > * + * {
-    margin-top: ${spacing(8)};
+    margin-top: ${spacing(HERO_COMPOSITION.introGapSpacing)};
   }
 `;
 
 const HeadingMeasure = styled.div`
-  max-width: 672px;
+  max-width: ${HERO_COMPOSITION.headingMeasurePx}px;
   width: 100%;
 `;
 
 const BodyMeasure = styled.div`
   margin-inline: auto;
-  max-width: 591px;
+  max-width: ${HERO_COMPOSITION.bodyMeasurePx}px;
 `;
 
 const Actions = styled.div`

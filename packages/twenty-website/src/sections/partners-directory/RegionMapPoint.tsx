@@ -3,7 +3,7 @@ import NextImage from 'next/image';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type MarketplacePartner } from '@/partners-marketplace/marketplace-partner';
-import { cssVariableStyle } from '@/ui/css-variable-style';
+import { cssVariableStyle } from '@/ui';
 
 import { partnerBaseRegion } from './partner-base-region';
 import { placePointClassName } from './place-point';
