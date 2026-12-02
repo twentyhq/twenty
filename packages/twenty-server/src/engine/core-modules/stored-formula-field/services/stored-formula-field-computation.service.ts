@@ -25,9 +25,7 @@ type RecomputeRecordsParameters = {
   flatObjectMetadata: Pick<FlatObjectMetadata, 'nameSingular'>;
   recordIds: string[];
   shouldSkipEventEmission: boolean;
-  // Left out, every formula written to a column, so a run also repairs one an older run overwrote
   formulaFieldMetadataIds?: string[];
-  batchSize: number;
 };
 
 @Injectable()
@@ -57,7 +55,6 @@ export class StoredFormulaFieldComputationService {
       await this.recomputeRecordsInBatches({
         flatObjectMetadata,
         recordIds,
-        batchSize: STORED_FORMULA_FIELD_RECOMPUTE_BATCH_SIZE,
         shouldSkipEventEmission: false,
       });
     }, buildSystemAuthContext(workspaceId));
@@ -117,8 +114,6 @@ export class StoredFormulaFieldComputationService {
         formulaFieldMetadataIds: formulaFieldsToBackfill.map(
           ({ flatFieldMetadata }) => flatFieldMetadata.id,
         ),
-        // Batches only bound the events a live recompute sends at once, and a backfill sends none
-        batchSize: recordIds.length,
         // A full pass would otherwise fire an update event, webhook and workflow per record
         shouldSkipEventEmission: true,
       });
@@ -160,31 +155,18 @@ export class StoredFormulaFieldComputationService {
     flatObjectMetadata: FlatObjectMetadata;
     formulaFieldMetadataIds: string[];
   }): CompiledFormulaField[] {
-    return selectStoredFormulaFieldsToBackfill({
-      formulaFields: this.findCompiledFormulaFields({
-        workspaceId,
-        flatObjectMetadata,
-      }),
-      formulaFieldMetadataIds,
-    });
-  }
-
-  private findCompiledFormulaFields({
-    workspaceId,
-    flatObjectMetadata,
-  }: {
-    workspaceId: string;
-    flatObjectMetadata: FlatObjectMetadata;
-  }): CompiledFormulaField[] {
     const { flatObjectMetadataMaps, flatFieldMetadataMaps } =
       getWorkspaceContext();
 
-    return getCompiledObjectFormulaFields({
-      flatObjectMetadata,
-      flatObjectMetadataMaps,
-      flatFieldMetadataMaps,
-      schemaName: getWorkspaceSchemaName(workspaceId),
-    }).formulaFields;
+    return selectStoredFormulaFieldsToBackfill({
+      formulaFields: getCompiledObjectFormulaFields({
+        flatObjectMetadata,
+        flatObjectMetadataMaps,
+        flatFieldMetadataMaps,
+        schemaName: getWorkspaceSchemaName(workspaceId),
+      }).formulaFields,
+      formulaFieldMetadataIds,
+    });
   }
 
   private findFlatObjectMetadata(
@@ -201,7 +183,6 @@ export class StoredFormulaFieldComputationService {
     recordIds,
     shouldSkipEventEmission,
     formulaFieldMetadataIds,
-    batchSize,
   }: RecomputeRecordsParameters): Promise<string[]> {
     const recordRepository =
       this.workspaceOrmManager.getRepositoryWithoutPermissionChecks(
@@ -210,7 +191,10 @@ export class StoredFormulaFieldComputationService {
       );
     const writtenRecordIds: string[] = [];
 
-    for (const recordIdsBatch of chunk(recordIds, batchSize)) {
+    for (const recordIdsBatch of chunk(
+      recordIds,
+      STORED_FORMULA_FIELD_RECOMPUTE_BATCH_SIZE,
+    )) {
       writtenRecordIds.push(
         ...(await recordRepository.recomputeStoredComputedColumns({
           recordIds: recordIdsBatch,
