@@ -8,7 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
-- **`useToolCallApproval()` in `twenty-sdk/front-component`.** A tool's front component now draws the whole approval card, buttons included, and answers with `approve(arguments?)` or `reject()`. `canAnswer` and `pendingDecision` drive the buttons' disabled and loading states. Use `ApprovalCard` from `twenty-ui/components/feedback` to match the built-in cards. Once the call is decided, the chat shows the decision, the arguments and any feedback or error instead of the component, and the tool's result stays in the agent's reply. Requires Twenty 2.66.
+- **`useToolCallApproval()` in `twenty-sdk/front-component`.** A tool's front component now draws the whole approval card, buttons included, and answers with `approve(arguments?)` or `reject()`. `canAnswer` and `pendingDecision` drive the buttons' disabled and loading states. Use `ApprovalCard` from `twenty-ui/components/feedback` to match the built-in cards. Once the call is decided, the chat shows the decision, the arguments and any feedback or error instead of the component, and the tool's result stays in the agent's reply. Requires Twenty 2.67.
 
 - **`allowedOutboundHosts` on `defineApplication`.** Lists the hosts an app's logic functions may connect to, as lowercase hostnames or `*.` subdomain patterns. Once set, connections, DNS queries and UDP to anything else fail with `ERR_OUTBOUND_HOST_NOT_ALLOWED`; Twenty itself stays reachable. Leaving it out keeps outbound traffic unrestricted. Requires Twenty 2.66.
 
