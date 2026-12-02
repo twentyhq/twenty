@@ -22,7 +22,7 @@ import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service'
 import { MetricsKeys } from 'src/engine/core-modules/metrics/types/metrics-keys.type';
 import { estimateToolOutputTokens } from 'src/engine/core-modules/tool-provider/utils/estimate-tool-output-tokens.util';
 import { getToolMetricName } from 'src/engine/core-modules/tool-provider/utils/get-tool-metric-name.util';
-import { isToolOutputSuccessful } from 'src/engine/core-modules/tool-provider/utils/is-tool-output-successful.util';
+import { isFailedToolOutput } from 'src/engine/core-modules/tool-provider/utils/is-failed-tool-output.util';
 import { resolveToolName } from 'src/engine/core-modules/tool-provider/utils/resolve-tool-name.util';
 import { type UsageOperationType } from 'src/engine/core-modules/usage/enums/usage-operation-type.enum';
 import { type UsageSpenders } from 'src/engine/core-modules/usage/types/usage-spenders.type';
@@ -33,8 +33,8 @@ import {
   getCallLevelProviderOptions,
   injectCacheBreakpoint,
 } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/provider-options.util';
-import { AGENT_CONFIG } from 'src/engine/metadata-modules/ai/ai-agent/constants/agent-config.const';
-import { repairToolCall } from 'src/engine/metadata-modules/ai/ai-agent/utils/repair-tool-call.util';
+import { AGENT_CONFIG } from 'src/engine/metadata-modules/ai/ai-agent-execution/constants/agent-config.const';
+import { repairToolCall } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/repair-tool-call.util';
 import {
   AiBillingService,
   type WebSearchOperationType,
@@ -136,14 +136,16 @@ export type AgentStepLoopInput = {
 type AgentStepLoop = {
   stream: ReturnType<typeof streamText<ToolSet, Context, AgentStepLoopOutput>>;
   getStopReason: () => StepDebitResult['stopReason'];
-  // what a loop that ended early, such as a stopped one, did before it ended
   getFinishedSteps: () => StepResult<ToolSet>[];
 };
 
-const sumSteps = (
-  steps: StepResult<ToolSet>[],
-  read: (usage: StepResult<ToolSet>['usage']) => number | undefined,
-): number => steps.reduce((total, { usage }) => total + (read(usage) ?? 0), 0);
+const sumSteps = ({
+  steps,
+  read,
+}: {
+  steps: StepResult<ToolSet>[];
+  read: (usage: StepResult<ToolSet>['usage']) => number | undefined;
+}): number => steps.reduce((total, { usage }) => total + (read(usage) ?? 0), 0);
 
 const isExpectedLoopEnd = (error: unknown): boolean =>
   (error instanceof Error && error.name === 'AbortError') ||
@@ -375,19 +377,31 @@ export class AgentTurnService {
       for (const [key, amount] of [
         [
           MetricsKeys.AiChatInputTokens,
-          sumSteps(steps, (usage) => usage.inputTokens),
+          sumSteps({
+            steps,
+            read: (usage) => usage.inputTokens,
+          }),
         ],
         [
           MetricsKeys.AiChatOutputTokens,
-          sumSteps(steps, (usage) => usage.outputTokens),
+          sumSteps({
+            steps,
+            read: (usage) => usage.outputTokens,
+          }),
         ],
         [
           MetricsKeys.AiChatCacheReadTokens,
-          sumSteps(steps, (usage) => usage.inputTokenDetails?.cacheReadTokens),
+          sumSteps({
+            steps,
+            read: (usage) => usage.inputTokenDetails?.cacheReadTokens,
+          }),
         ],
         [
           MetricsKeys.AiChatCacheWriteTokens,
-          sumSteps(steps, (usage) => usage.inputTokenDetails?.cacheWriteTokens),
+          sumSteps({
+            steps,
+            read: (usage) => usage.inputTokenDetails?.cacheWriteTokens,
+          }),
         ],
       ] as const) {
         this.metricsService.incrementCounterBy({
@@ -591,7 +605,7 @@ export class AgentTurnService {
       }
 
       const succeeded =
-        part.type === 'tool-result' && isToolOutputSuccessful(part.output);
+        part.type === 'tool-result' && !isFailedToolOutput(part.output);
 
       const attributes = {
         ...modelAttributes,

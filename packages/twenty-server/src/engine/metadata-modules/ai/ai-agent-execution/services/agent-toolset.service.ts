@@ -13,12 +13,16 @@ import { ToolRegistryService } from 'src/engine/core-modules/tool-provider/servi
 import { buildRecordToolSurface } from 'src/engine/core-modules/tool-provider/utils/build-record-tool-surface.util';
 import {
   createExecuteToolTool,
-  createLearnToolsTool,
-  createLoadSkillTool,
   EXECUTE_TOOL_TOOL_NAME,
+} from 'src/engine/core-modules/tool-provider/tools/execute-tool.tool';
+import {
+  createLearnToolsTool,
   LEARN_TOOLS_TOOL_NAME,
+} from 'src/engine/core-modules/tool-provider/tools/learn-tools.tool';
+import {
+  createLoadSkillTool,
   LOAD_SKILL_TOOL_NAME,
-} from 'src/engine/core-modules/tool-provider/tools';
+} from 'src/engine/core-modules/tool-provider/tools/load-skill.tool';
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
 import { parseGenericRecordToolCall } from 'src/engine/core-modules/tool-provider/utils/parse-generic-record-tool-call.util';
@@ -34,12 +38,10 @@ import { type NativeModelToolOptions } from 'src/engine/metadata-modules/ai/ai-m
 import { SkillService } from 'src/engine/metadata-modules/skill/skill.service';
 
 export type AgentRegistryAccess =
-  // the workspace assistant: every tool its member may use, checked against the registry on each call.
-  // Records go through the generic record tools, which replace the per-object ones
+  // every tool the member may use, checked on each call; generic record tools replace the per-object ones
   | {
       type: 'assistant';
       toolContext: ToolContext;
-      excludedToolNames: ReadonlySet<string>;
       preloadedToolNames: string[];
     }
   // calls stay within the catalog shown when the turn started, so a tool added since is out of reach.
@@ -48,7 +50,6 @@ export type AgentRegistryAccess =
       type: 'catalog';
       toolContext: ToolContext;
       categories: readonly ToolCategory[];
-      excludedToolNames: readonly string[];
     }
   | {
       type: 'granted';
@@ -161,26 +162,12 @@ export class AgentToolsetService {
     }
 
     const { toolContext } = registryAccess;
-    const { workspaceId, userId, userWorkspaceId, locale } = toolContext;
+    const { workspaceId } = toolContext;
 
     switch (registryAccess.type) {
       case 'assistant': {
-        const { excludedToolNames, preloadedToolNames } = registryAccess;
-        const toolCatalog = await this.toolRegistry.buildToolIndex(
-          workspaceId,
-          {
-            userId,
-            userWorkspaceId,
-            locale,
-            excludeTools: new Set(excludedToolNames),
-            authContext: toolContext.authContext,
-            application: toolContext.application,
-          },
-        );
-        const isToolAllowed = (toolName: string) =>
-          !excludedToolNames.has(toolName);
+        const toolCatalog = await this.toolRegistry.getCatalog(toolContext);
         const chatOutputOptions = {
-          shouldAddChatReferences: true,
           compactOutput: true,
           spillLargeOutput: true,
         };
@@ -195,17 +182,15 @@ export class AgentToolsetService {
         return this.buildCatalogToolset({
           toolContext,
           toolCatalog,
-          isToolAllowed,
           directTools: {
             ...recordTools,
             ...(await this.toolRegistry.getToolsByName(
-              preloadedToolNames.filter(isToolAllowed),
+              registryAccess.preloadedToolNames,
               toolContext,
               chatOutputOptions,
             )),
           },
           replacedRecordToolNames: replacedToolNames,
-          shouldAddChatReferences: true,
           extraMetaTools: {
             [LOAD_SKILL_TOOL_NAME]: createLoadSkillTool(
               (skillNames) =>
@@ -222,17 +207,9 @@ export class AgentToolsetService {
         });
       }
       case 'catalog': {
-        const toolCatalog = await this.toolRegistry.buildToolIndex(
-          workspaceId,
-          {
-            userId,
-            userWorkspaceId,
-            authContext: toolContext.authContext,
-            application: toolContext.application,
-            categories: [...registryAccess.categories],
-            excludeTools: new Set(registryAccess.excludedToolNames),
-          },
-        );
+        const toolCatalog = await this.toolRegistry.getCatalog(toolContext, {
+          categories: [...registryAccess.categories],
+        });
         const catalogToolNames = new Set(
           toolCatalog.map((entry) => entry.name),
         );
@@ -241,7 +218,6 @@ export class AgentToolsetService {
           toolContext,
           toolCatalog,
           isToolAllowed: (toolName) => catalogToolNames.has(toolName),
-          shouldAddChatReferences: false,
         });
       }
       case 'granted': {
@@ -277,18 +253,17 @@ export class AgentToolsetService {
   private buildCatalogToolset({
     toolContext,
     toolCatalog,
-    isToolAllowed,
+    isToolAllowed = () => true,
     directTools = {},
     replacedRecordToolNames = NO_TOOL_NAMES,
-    shouldAddChatReferences,
     extraMetaTools = {},
   }: {
     toolContext: ToolContext;
     toolCatalog: ToolIndexEntry[];
-    isToolAllowed: (toolName: string) => boolean;
+    // the registry already refuses tools in toolContext.excludedToolNames
+    isToolAllowed?: (toolName: string) => boolean;
     directTools?: ToolSet;
     replacedRecordToolNames?: ReadonlySet<string>;
-    shouldAddChatReferences: boolean;
     extraMetaTools?: ToolSet;
   }): RegistryToolset {
     const isLearnableToolAllowed = (toolName: string) =>
@@ -307,7 +282,6 @@ export class AgentToolsetService {
           toolContext,
           {
             isToolAllowed: isLearnableToolAllowed,
-            shouldAddChatReferences,
             compactOutput: true,
             spillLargeOutput: true,
           },

@@ -12,8 +12,6 @@ import { CustomException } from 'src/utils/custom-exception';
 
 const getJsonRpcErrorCode = (code: keyof typeof McpExceptionCode) => {
   switch (code) {
-    case McpExceptionCode.METHOD_NOT_FOUND:
-      return JSON_RPC_ERROR_CODE.METHOD_NOT_FOUND;
     case McpExceptionCode.INVALID_PARAMS:
       return JSON_RPC_ERROR_CODE.INVALID_PARAMS;
     case McpExceptionCode.FORBIDDEN:

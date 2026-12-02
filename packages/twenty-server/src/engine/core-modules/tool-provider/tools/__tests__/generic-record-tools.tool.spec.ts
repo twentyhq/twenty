@@ -162,7 +162,6 @@ describe('createGenericRecordTools', () => {
       .fn()
       .mockResolvedValue({ success: true, message: 'ok' });
     const outputOptions = {
-      shouldAddChatReferences: true,
       compactOutput: true,
     };
     const tools = createGenericRecordTools({

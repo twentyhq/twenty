@@ -5,7 +5,7 @@ import { type ExpressionComparisonOperator } from '@/expression/types/Expression
 import { type ConditionalEvaluationNode } from '@/conditional-evaluation/common/types/ConditionalEvaluationNode';
 import { FORBIDDEN_PROPERTY_NAMES } from '@/constants/ForbiddenPropertyNames';
 import { type ExpressionFieldNode } from '@/expression/types/ExpressionFieldNode';
-import { type ValidationRuleFieldDescriptor } from '@/types/ValidationRuleFieldDescriptor';
+import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescriptor';
 import { buildExpressionFieldPrinter } from '@/utils/expression/buildExpressionFieldPrinter';
 import { isPlainObject } from '@/utils/typeguard/isPlainObject';
 import { isDefined } from '@/utils/validation/isDefined';
@@ -107,9 +107,9 @@ const findFieldOrThrow = ({
   fields,
   universalIdentifier,
 }: {
-  fields: ValidationRuleFieldDescriptor[];
+  fields: ExpressionFieldDescriptor[];
   universalIdentifier: string;
-}): ValidationRuleFieldDescriptor => {
+}): ExpressionFieldDescriptor => {
   const field = fields.find(
     (candidateField) =>
       candidateField.universalIdentifier === universalIdentifier,
@@ -130,7 +130,7 @@ const computeNodeValue = ({
 }: {
   node: ConditionalEvaluationNode;
   context: EvaluationContext;
-  fields: ValidationRuleFieldDescriptor[];
+  fields: ExpressionFieldDescriptor[];
   printField: (fieldNode: ExpressionFieldNode) => string;
 }): unknown => {
   const computeChildValue = (childNode: ConditionalEvaluationNode) =>
@@ -210,7 +210,7 @@ export const evaluateConditionalEvaluationNode = ({
 }: {
   node: ConditionalEvaluationNode | null | undefined;
   context: EvaluationContext;
-  fields?: ValidationRuleFieldDescriptor[];
+  fields?: ExpressionFieldDescriptor[];
 }): boolean => {
   if (!isDefined(node)) {
     return true;
