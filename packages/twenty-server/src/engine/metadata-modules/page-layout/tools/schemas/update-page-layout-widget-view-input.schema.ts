@@ -3,6 +3,7 @@ import {
   ViewFilterGroupLogicalOperator,
   ViewSortDirection,
 } from 'twenty-shared/types';
+import { RECORD_TABLE_WIDGET_LAYOUTS } from 'twenty-shared/utils';
 import { z } from 'zod';
 
 import {
@@ -89,6 +90,8 @@ const widgetViewFieldInputSchema = z.object({
 const widgetViewSortInputSchema = z.object({
   fieldName: z.string().trim().min(1).describe('Field name on view.objectName'),
   direction: z.enum(ViewSortDirection),
+  relationTargetFieldName: z.string().nullable().optional(),
+  subFieldName: z.string().nullable().optional(),
 });
 
 export const updatePageLayoutWidgetViewInputSchema = z
@@ -99,7 +102,7 @@ export const updatePageLayoutWidgetViewInputSchema = z
         'Widget id from list_record_page_layouts (record pages) or get_dashboard (dashboards)',
       ),
     layout: z
-      .enum(['TABLE', 'KANBAN', 'LIST', 'CALENDAR'])
+      .enum(RECORD_TABLE_WIDGET_LAYOUTS)
       .optional()
       .describe('Edit Layout "Layout" of the embedded view'),
     mainGroupByFieldName: z
@@ -155,7 +158,7 @@ export const updatePageLayoutWidgetViewInputSchema = z
       .array(widgetViewSortInputSchema)
       .optional()
       .describe(
-        'Edit Layout "Sort": complete sort set in priority order: REPLACES all sorts; [] clears them. Existing sorts keep their priority and new ones go after them; to reorder, send [] first, then the complete list',
+        'Replace sorts in priority order. Existing sorts keep their priority, and new sorts go last. For basic sorts, [] clears the list before reordering. Send existing lookup and subfield sorts back with their targets unchanged. Use Edit Layout to create, remove, or reorder those sorts',
       ),
   })
   .strict();

@@ -8,6 +8,7 @@ import { isFlatFieldMetadataOfType } from 'src/engine/metadata-modules/flat-fiel
 import { type UpdatePageLayoutWidgetViewInput } from 'src/engine/metadata-modules/page-layout/tools/schemas/update-page-layout-widget-view-input.schema';
 import { type WidgetView } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-widget-details.type';
 import { buildInvalidViewDataException } from 'src/engine/metadata-modules/page-layout/tools/utils/build-invalid-view-data-exception.util';
+import { findFieldName } from 'src/engine/metadata-modules/page-layout/tools/utils/find-field-name.util';
 import { findDuplicateValue } from 'src/engine/metadata-modules/page-layout/tools/utils/find-duplicate-value.util';
 import { resolveWidgetViewFieldByNameOrThrow } from 'src/engine/metadata-modules/page-layout/tools/utils/resolve-widget-view-field-by-name-or-throw.util';
 import { type UpsertViewWidgetViewSortInput } from 'src/engine/metadata-modules/view/dtos/inputs/upsert-view-widget-view-sort.input';
@@ -38,33 +39,65 @@ export const computeWidgetViewSortsUpsert = ({
   }
 
   let previousPosition = -1;
-  return sorts.map(({ fieldName, direction }) => {
-    const flatFieldMetadata = resolveWidgetViewFieldByNameOrThrow({
-      fieldName,
-      flatObjectMetadata: view.objectMetadata,
-      flatFieldMetadataMaps,
-    });
+  const upsertSorts = sorts.map(
+    ({ fieldName, direction, subFieldName, relationTargetFieldName }) => {
+      const flatFieldMetadata = resolveWidgetViewFieldByNameOrThrow({
+        fieldName,
+        flatObjectMetadata: view.objectMetadata,
+        flatFieldMetadataMaps,
+      });
 
-    if (!isWidgetViewSortableField(flatFieldMetadata)) {
-      throw buildInvalidViewDataException(
-        `Field "${fieldName}" (${flatFieldMetadata.type}) cannot be sorted on.`,
+      if (!isWidgetViewSortableField(flatFieldMetadata)) {
+        throw buildInvalidViewDataException(
+          `Field "${fieldName}" (${flatFieldMetadata.type}) cannot be sorted on.`,
+        );
+      }
+
+      const existingPosition = viewSorts.findIndex(
+        (sort) => sort.fieldMetadataId === flatFieldMetadata.id,
       );
-    }
+      const existingSort = viewSorts[existingPosition];
+      if (
+        (subFieldName !== undefined &&
+          subFieldName !== (existingSort?.subFieldName ?? null)) ||
+        (relationTargetFieldName !== undefined &&
+          relationTargetFieldName !==
+            findFieldName({
+              fieldMetadataId: existingSort?.relationTargetFieldMetadataId,
+              flatFieldMetadataMaps,
+            }))
+      ) {
+        throw buildInvalidViewDataException(
+          'Create or change lookup or subfield sort targets in Edit Layout.',
+        );
+      }
+      const position = existingPosition === -1 ? Infinity : existingPosition;
+      if (position < previousPosition) {
+        throw buildInvalidViewDataException(
+          'Existing sorts retain their priority and new sorts go last. To reorder basic sorts, send sorts [] first, then the list in the new order. Reorder lookup or subfield sorts in Edit Layout.',
+        );
+      }
+      previousPosition = position;
+      return {
+        ...(isDefined(existingSort) && { id: existingSort.id }),
+        fieldMetadataId: flatFieldMetadata.id,
+        direction,
+      };
+    },
+  );
 
-    const existingPosition = viewSorts.findIndex(
-      (sort) => sort.fieldMetadataId === flatFieldMetadata.id,
+  const retainedSortIds = new Set(upsertSorts.map((sort) => sort.id));
+  if (
+    viewSorts.some(
+      (sort) =>
+        (isDefined(sort.relationTargetFieldMetadataId) ||
+          isDefined(sort.subFieldName)) &&
+        !retainedSortIds.has(sort.id),
+    )
+  ) {
+    throw buildInvalidViewDataException(
+      'This would remove a lookup or subfield sort. Edit its sorts in Edit Layout to preserve their targets.',
     );
-    const position = existingPosition === -1 ? Infinity : existingPosition;
-    if (position < previousPosition) {
-      throw buildInvalidViewDataException(
-        'Existing sorts retain their priority and new sorts go last. To reorder, send sorts [] first, then the list in the new order.',
-      );
-    }
-    previousPosition = position;
-    return {
-      ...(existingPosition !== -1 && { id: viewSorts[existingPosition].id }),
-      fieldMetadataId: flatFieldMetadata.id,
-      direction,
-    };
-  });
+  }
+  return upsertSorts;
 };

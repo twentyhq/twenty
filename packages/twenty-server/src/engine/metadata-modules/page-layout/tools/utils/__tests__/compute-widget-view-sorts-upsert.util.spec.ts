@@ -185,6 +185,69 @@ describe('computeWidgetViewSortsUpsert', () => {
     ).toThrow('send sorts [] first');
   });
 
+  it.each([
+    { relationTargetFieldMetadataId: NAME_FIELD_ID },
+    { subFieldName: 'firstName' },
+  ])(
+    'refuses to clear a sort with a target the tool cannot recreate',
+    (target) => {
+      expect(() =>
+        computeWidgetViewSortsUpsert({
+          sorts: [],
+          view: {
+            ...snapshot,
+            viewSorts: [{ ...snapshot.viewSorts[0], ...target }],
+          },
+          flatFieldMetadataMaps,
+        }),
+      ).toThrow('Edit its sorts in Edit Layout');
+    },
+  );
+
+  it('keeps the existing lookup sort id when its direction changes', () => {
+    const lookupSort = {
+      ...snapshot.viewSorts[0],
+      fieldMetadataId: ACCOUNT_OWNER_FIELD_ID,
+      relationTargetFieldMetadataId: NAME_FIELD_ID,
+    };
+    expect(
+      computeWidgetViewSortsUpsert({
+        sorts: [
+          {
+            fieldName: 'accountOwner',
+            direction: ViewSortDirection.ASC,
+            relationTargetFieldName: 'name',
+            subFieldName: null,
+          },
+        ],
+        view: { ...snapshot, viewSorts: [lookupSort] },
+        flatFieldMetadataMaps,
+      }),
+    ).toEqual([
+      {
+        id: lookupSort.id,
+        fieldMetadataId: ACCOUNT_OWNER_FIELD_ID,
+        direction: ViewSortDirection.ASC,
+      },
+    ]);
+  });
+
+  it('refuses to create a lookup sort as a plain sort', () => {
+    expect(() =>
+      computeWidgetViewSortsUpsert({
+        sorts: [
+          {
+            fieldName: 'accountOwner',
+            direction: ViewSortDirection.ASC,
+            relationTargetFieldName: 'name',
+          },
+        ],
+        view: snapshot,
+        flatFieldMetadataMaps,
+      }),
+    ).toThrow('sort targets in Edit Layout');
+  });
+
   it('returns no sorts for an empty list', () => {
     expect(
       computeWidgetViewSortsUpsert({
@@ -304,6 +367,25 @@ describe('computeWidgetViewSortsUpsert', () => {
       ]);
       expect(result[2]).not.toHaveProperty('id');
     });
+
+    it.each([
+      { relationTargetFieldMetadataId: NAME_FIELD_ID },
+      { subFieldName: 'firstName' },
+    ])(
+      'refuses to clear a sort with a target the tool cannot recreate',
+      (target) => {
+        expect(() =>
+          computeWidgetViewSortsUpsert({
+            sorts: [],
+            view: {
+              ...snapshot,
+              viewSorts: [{ ...snapshot.viewSorts[0], ...target }],
+            },
+            flatFieldMetadataMaps,
+          }),
+        ).toThrow('Edit its sorts in Edit Layout');
+      },
+    );
 
     it('returns no sorts for an empty list', () => {
       expect(

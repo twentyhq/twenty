@@ -10,6 +10,21 @@ const VIEW_FILTER_ID = '20202020-0000-4000-8000-000000000041';
 const VIEW_FILTER_GROUP_ID = '20202020-0000-4000-8000-000000000051';
 
 describe('updatePageLayoutWidgetViewInputSchema', () => {
+  it.each([
+    { operand: 'IS_NOT_NULL', accepted: false },
+    { operand: 'VECTOR_SEARCH', accepted: true },
+  ])(
+    'advertises supported filter operands: $operand',
+    ({ operand, accepted }) => {
+      expect(
+        updatePageLayoutWidgetViewInputSchema.safeParse({
+          widgetId: WIDGET_ID,
+          filters: [{ fieldName: 'searchVector', operand, value: 'search' }],
+        }).success,
+      ).toBe(accepted);
+    },
+  );
+
   it('rejects an unknown top-level key and names it in the issue', () => {
     const result = updatePageLayoutWidgetViewInputSchema.safeParse({
       widgetId: WIDGET_ID,

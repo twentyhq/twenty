@@ -93,7 +93,7 @@ export const computeWidgetViewFieldsUpsert = ({
 
   if (fields.every(({ isVisible }) => isVisible === false)) {
     throw buildInvalidViewDataException(
-      'fields lists every column to keep, so an empty list or a list with only hidden fields would hide all columns. Send the whole list from get_page_layout_widget with isVisible:false only on the fields to hide.',
+      'Include at least one visible field in fields.',
     );
   }
 

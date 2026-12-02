@@ -167,13 +167,17 @@ export class ViewWidgetUpsertService {
         ? widget.configuration.viewId
         : undefined;
 
-    if (
-      !isDefined(viewId) ||
-      (isDefined(expectedViewId) && viewId !== expectedViewId)
-    ) {
+    if (!isDefined(viewId)) {
       throw new ViewException(
         t`Record table widget has no associated view`,
         ViewExceptionCode.VIEW_WIDGET_NOT_FOUND,
+      );
+    }
+
+    if (isDefined(expectedViewId) && viewId !== expectedViewId) {
+      throw new ViewException(
+        t`The widget's embedded view changed. Read the widget again before editing its view.`,
+        ViewExceptionCode.INVALID_VIEW_DATA,
       );
     }
 

@@ -820,6 +820,47 @@ describe('computeWidgetViewFiltersUpsert', () => {
       ).toThrow('Filter on "stage" with operand IS needs a value');
     });
 
+    it('refuses to move an empty filter to another field using its id', () => {
+      expect(() =>
+        compute({
+          filters: [
+            {
+              id: USER_FILTER_ID,
+              fieldName: 'name',
+              operand: ViewFilterOperand.IS,
+              value: '',
+            },
+          ],
+          snapshot: buildSnapshot({
+            viewFilters: [
+              buildFlatViewFilter({
+                id: USER_FILTER_ID,
+                fieldMetadataId: OPPORTUNITY_STAGE_FIELD_ID,
+                value: '',
+              }),
+            ],
+          }),
+        }),
+      ).toThrow('needs a value');
+    });
+
+    it.each([
+      { fieldName: 'name' },
+      { fieldName: 'company', relationTargetFieldName: 'name' },
+    ])('refuses a relation-shaped object on a text field', (field) => {
+      expect(() =>
+        compute({
+          filters: [
+            {
+              ...field,
+              operand: ViewFilterOperand.CONTAINS,
+              value: { selectedRecordIds: [COMPANY_RECORD_ID] },
+            },
+          ],
+        }),
+      ).toThrow('does not accept an object value');
+    });
+
     it('refuses to empty the value of an existing filter that has one', () => {
       expect(() =>
         compute({

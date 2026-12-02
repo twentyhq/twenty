@@ -412,7 +412,7 @@ describe('computeWidgetViewFieldsUpsert', () => {
         view: buildSnapshot(),
         flatFieldMetadataMaps,
       }),
-    ).toThrow('only hidden fields');
+    ).toThrow('at least one visible field');
   });
 
   it('throws when fields is empty', () => {
@@ -422,7 +422,7 @@ describe('computeWidgetViewFieldsUpsert', () => {
         view: buildSnapshot(),
         flatFieldMetadataMaps,
       }),
-    ).toThrow('an empty list');
+    ).toThrow('at least one visible field');
   });
 
   it('throws when a field is listed twice', () => {
@@ -514,11 +514,21 @@ describe('computeWidgetViewFieldsUpsert', () => {
         flatFieldMetadataMaps,
       });
 
-      expect(result).toContainEqual({
-        viewFieldId: EXTRA_EMPLOYEES_VIEW_FIELD_ID,
-        isVisible: false,
-        position: 4,
-      });
+      expect(result).toEqual([
+        { viewFieldId: NAME_VIEW_FIELD_ID, isVisible: true, position: 0 },
+        { viewFieldId: EMPLOYEES_VIEW_FIELD_ID, isVisible: true, position: 1 },
+        {
+          viewFieldId: DOMAIN_NAME_VIEW_FIELD_ID,
+          isVisible: true,
+          position: 2,
+        },
+        { viewFieldId: CITY_VIEW_FIELD_ID, isVisible: true, position: 3 },
+        {
+          viewFieldId: EXTRA_EMPLOYEES_VIEW_FIELD_ID,
+          isVisible: false,
+          position: 4,
+        },
+      ]);
     });
 
     it('hides the regular column of a field when only its extra column is listed', () => {

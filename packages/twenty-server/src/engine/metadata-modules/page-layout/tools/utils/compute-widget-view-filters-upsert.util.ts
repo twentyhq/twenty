@@ -1,4 +1,4 @@
-import { FieldMetadataType } from 'twenty-shared/types';
+import { FieldMetadataType, ViewFilterOperand } from 'twenty-shared/types';
 import {
   convertViewFilterValueToString,
   isCurrentRecordViewFilter,
@@ -31,26 +31,6 @@ type WidgetViewFilterInput = NonNullable<
 type WidgetViewFilterGroupInput = NonNullable<
   UpdatePageLayoutWidgetViewInput['filterGroups']
 >[number];
-
-const isFilterValueValid = ({
-  operand,
-  value,
-}: Pick<WidgetViewFilterInput, 'operand' | 'value'>): boolean => {
-  if (isPlainObject(value)) {
-    return (
-      !isRecordFilterOperandExpectingValue(operand) || !isEmptyObject(value)
-    );
-  }
-
-  if (!isDefined(value)) {
-    return isRecordFilterValueValid({ operand, value: undefined });
-  }
-
-  return isRecordFilterValueValid({
-    operand,
-    value: convertViewFilterValueToString(value),
-  });
-};
 
 const validateFilterGroupsOrThrow = (
   filterGroups: WidgetViewFilterGroupInput[],
@@ -140,18 +120,22 @@ const resolveRelationTargetFlatFieldMetadataOrThrow = ({
     return undefined;
   }
 
-  const relationTargetFlatObjectMetadata =
-    flatFieldMetadata.type === FieldMetadataType.RELATION &&
-    isDefined(flatFieldMetadata.relationTargetObjectMetadataId)
-      ? findFlatEntityByIdInFlatEntityMaps({
-          flatEntityId: flatFieldMetadata.relationTargetObjectMetadataId,
-          flatEntityMaps: flatObjectMetadataMaps,
-        })
-      : undefined;
-
-  if (!isDefined(relationTargetFlatObjectMetadata)) {
+  if (
+    flatFieldMetadata.type !== FieldMetadataType.RELATION ||
+    !isDefined(flatFieldMetadata.relationTargetObjectMetadataId)
+  ) {
     throw buildInvalidViewDataException(
       `relationTargetFieldName only applies to relation fields; "${filter.fieldName}" is ${flatFieldMetadata.type}.`,
+    );
+  }
+
+  const relationTargetFlatObjectMetadata = findFlatEntityByIdInFlatEntityMaps({
+    flatEntityId: flatFieldMetadata.relationTargetObjectMetadataId,
+    flatEntityMaps: flatObjectMetadataMaps,
+  });
+  if (!isDefined(relationTargetFlatObjectMetadata)) {
+    throw buildInvalidViewDataException(
+      `Relation target object for "${filter.fieldName}" was not found.`,
     );
   }
 
@@ -235,17 +219,6 @@ export const computeWidgetViewFiltersUpsert = ({
         : undefined;
       const existingFilterId = existingViewFilter?.id;
 
-      const shouldKeepExistingEmptyValue =
-        isDefined(existingViewFilter) &&
-        existingViewFilter.operand === filter.operand &&
-        !isFilterValueValid(existingViewFilter);
-
-      if (!isFilterValueValid(filter) && !shouldKeepExistingEmptyValue) {
-        throw buildInvalidViewDataException(
-          `Filter on "${filter.fieldName}" with operand ${filter.operand} needs a value.`,
-        );
-      }
-
       const relationTargetFlatFieldMetadata =
         resolveRelationTargetFlatFieldMetadataOrThrow({
           filter,
@@ -260,6 +233,50 @@ export const computeWidgetViewFiltersUpsert = ({
           flatFieldMetadata:
             relationTargetFlatFieldMetadata ?? flatFieldMetadata,
         });
+      }
+
+      const value = convertViewFilterValueToString(filter.value ?? '');
+      const expectsValue = isRecordFilterOperandExpectingValue(filter.operand);
+      const isEmptyValue =
+        !isRecordFilterValueValid({ operand: filter.operand, value }) ||
+        (expectsValue &&
+          isPlainObject(filter.value) &&
+          isEmptyObject(filter.value));
+      if (isEmptyValue) {
+        const isUnchangedFilter =
+          isDefined(existingViewFilter) &&
+          existingViewFilter.fieldMetadataId === flatFieldMetadata.id &&
+          (existingViewFilter.relationTargetFieldMetadataId ?? null) ===
+            (relationTargetFlatFieldMetadata?.id ?? null) &&
+          (existingViewFilter.subFieldName ?? null) ===
+            (filter.subFieldName ?? null) &&
+          existingViewFilter.operand === filter.operand &&
+          convertViewFilterValueToString(existingViewFilter.value ?? '') ===
+            value;
+        if (!isUnchangedFilter) {
+          throw buildInvalidViewDataException(
+            `Filter on "${filter.fieldName}" with operand ${filter.operand} needs a value.`,
+          );
+        }
+      }
+
+      const valueFieldType = (
+        relationTargetFlatFieldMetadata ?? flatFieldMetadata
+      ).type;
+      if (
+        isPlainObject(filter.value) &&
+        expectsValue &&
+        valueFieldType !== FieldMetadataType.RELATION &&
+        valueFieldType !== FieldMetadataType.MORPH_RELATION &&
+        !(
+          valueFieldType === FieldMetadataType.ACTOR &&
+          filter.subFieldName === 'workspaceMemberId'
+        ) &&
+        filter.operand !== ViewFilterOperand.IS_BETWEEN
+      ) {
+        throw buildInvalidViewDataException(
+          `Filter on "${filter.fieldName}" does not accept an object value for ${filter.operand}.`,
+        );
       }
 
       const groupKey = filter.filterGroupId;
@@ -288,7 +305,7 @@ export const computeWidgetViewFiltersUpsert = ({
         ...(isDefined(existingFilterId) && { id: existingFilterId }),
         fieldMetadataId: flatFieldMetadata.id,
         operand: filter.operand,
-        value: convertViewFilterValueToString(filter.value ?? ''),
+        value,
         viewFilterGroupId: viewFilterGroupId ?? null,
         positionInViewFilterGroup,
         subFieldName: filter.subFieldName ?? null,
