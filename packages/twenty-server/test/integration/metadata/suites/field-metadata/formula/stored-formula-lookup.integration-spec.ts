@@ -390,7 +390,7 @@ describe('Stored formula fields reading a to-one lookup', () => {
 
       await waitForAllJobsToFinish();
 
-      // Runs are driven by hand until the second mark
+      // Keeps the worker from racing the runs driven by hand below
       const scheduleRecompute = jest
         .spyOn(dirtyRecordService, 'scheduleRecompute')
         .mockResolvedValue(undefined);

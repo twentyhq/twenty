@@ -255,7 +255,6 @@ export class StoredFormulaFieldStaleRecordService {
       .map(({ recordId }) => recordId);
   }
 
-  // One bounded page of the records pointing to the stale parents; true while some remain to resolve
   async resolveNextStaleParentRecords({
     workspaceId,
     objectMetadataId,
@@ -359,24 +358,37 @@ export class StoredFormulaFieldStaleRecordService {
       return [];
     }
 
-    const queryBuilder = this.workspaceOrmManager
-      .getRepositoryWithoutPermissionChecks(flatObjectMetadata.nameSingular)
-      .createQueryBuilder(COMPUTED_COLUMN_RECORD_ALIAS)
-      .withStoredColumnsOnly()
-      .select(RECORD_ID_COLUMN, 'id')
-      .where(`(${joinColumnConditions.join(' OR ')})`, parameters)
-      .orderBy(RECORD_ID_COLUMN, 'ASC')
+    return this.findRecordIdsPage({
+      queryBuilder: this.workspaceOrmManager
+        .getRepositoryWithoutPermissionChecks(flatObjectMetadata.nameSingular)
+        .createQueryBuilder(COMPUTED_COLUMN_RECORD_ALIAS)
+        .withStoredColumnsOnly()
+        .where(`(${joinColumnConditions.join(' OR ')})`, parameters),
+      recordIdColumn: RECORD_ID_COLUMN,
+      afterRecordId,
+    });
+  }
+
+  private async findRecordIdsPage({
+    queryBuilder,
+    recordIdColumn,
+    afterRecordId,
+  }: {
+    queryBuilder: WorkspaceSelectQueryBuilder;
+    recordIdColumn: string;
+    afterRecordId?: string;
+  }): Promise<string[]> {
+    const page = queryBuilder
+      .clone()
+      .select(recordIdColumn, 'id')
+      .orderBy(recordIdColumn, 'ASC')
       .limit(STORED_FORMULA_FIELD_RECORDS_PER_RUN);
 
     if (isDefined(afterRecordId)) {
-      queryBuilder.andWhere(`${RECORD_ID_COLUMN} > :afterRecordId`, {
-        afterRecordId,
-      });
+      page.andWhere(`${recordIdColumn} > :afterRecordId`, { afterRecordId });
     }
 
-    return (await queryBuilder.getRawMany<{ id: string }>()).map(
-      ({ id }) => id,
-    );
+    return (await page.getRawMany<{ id: string }>()).map(({ id }) => id);
   }
 
   private async markRecordIdsFromQueryDirty({
@@ -393,19 +405,11 @@ export class StoredFormulaFieldStaleRecordService {
     let afterRecordId: string | undefined;
 
     while (true) {
-      const page = queryBuilder
-        .clone()
-        .select(recordIdColumn, 'id')
-        .orderBy(recordIdColumn, 'ASC')
-        .limit(STORED_FORMULA_FIELD_RECORDS_PER_RUN);
-
-      if (isDefined(afterRecordId)) {
-        page.andWhere(`${recordIdColumn} > :afterRecordId`, { afterRecordId });
-      }
-
-      const recordIds = (await page.getRawMany<{ id: string }>()).map(
-        ({ id }) => id,
-      );
+      const recordIds = await this.findRecordIdsPage({
+        queryBuilder,
+        recordIdColumn,
+        afterRecordId,
+      });
 
       await this.storedFormulaFieldDirtyRecordService.markRecordsDirty({
         workspaceId,

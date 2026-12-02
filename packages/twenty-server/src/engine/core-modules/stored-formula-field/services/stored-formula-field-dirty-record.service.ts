@@ -124,7 +124,6 @@ export class StoredFormulaFieldDirtyRecordService {
     return { parentRecordIdsByJoinColumnName, afterRecordId };
   }
 
-  // Null once every record of the draining parents is resolved
   async advanceDrainingParentRecords({
     workspaceId,
     objectMetadataId,
