@@ -4420,7 +4420,7 @@ msgstr "Boshqaruv panelini yaratish"
 #. js-lingui-id: ezd8I3
 #: src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception.ts
 msgid "Dashboard filters are disabled for this workspace."
-msgstr ""
+msgstr "Ushbu ish maydoni uchun boshqaruv paneli filtrlari o‘chirib qo‘yilgan."
 
 #. js-lingui-id: jlbLNx
 #: src/modules/dashboard/exceptions/dashboard.exception.ts

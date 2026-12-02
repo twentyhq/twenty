@@ -4420,7 +4420,7 @@ msgstr "Xây dựng bảng điều khiển"
 #. js-lingui-id: ezd8I3
 #: src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception.ts
 msgid "Dashboard filters are disabled for this workspace."
-msgstr ""
+msgstr "Bộ lọc bảng điều khiển bị vô hiệu hoá cho không gian làm việc này."
 
 #. js-lingui-id: jlbLNx
 #: src/modules/dashboard/exceptions/dashboard.exception.ts

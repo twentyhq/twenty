@@ -4420,7 +4420,7 @@ msgstr "Gösterge paneli oluşturma"
 #. js-lingui-id: ezd8I3
 #: src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception.ts
 msgid "Dashboard filters are disabled for this workspace."
-msgstr ""
+msgstr "Bu çalışma alanı için pano filtreleri devre dışı."
 
 #. js-lingui-id: jlbLNx
 #: src/modules/dashboard/exceptions/dashboard.exception.ts
