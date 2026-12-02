@@ -11,7 +11,6 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-import { ADD_PAGE_LAYOUT_FILTER_TYPE_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-67/add-page-layout-filter-type-upgrade-command-name.constant';
 import { ADD_PAGE_LAYOUT_FILTER_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-67/add-page-layout-filter-upgrade-command-name.constant';
 import { WasIntroducedInUpgrade } from 'src/engine/core-modules/upgrade/decorators/was-introduced-in-upgrade.decorator';
 import { FieldMetadataEntity } from 'src/engine/metadata-modules/field-metadata/field-metadata.entity';
@@ -73,11 +72,9 @@ export class PageLayoutFilterEntity
     enum: [...PAGE_LAYOUT_FILTER_TYPES],
     enumName: 'pageLayoutFilterType',
   })
-  @WasIntroducedInUpgrade({
-    upgradeCommandName: ADD_PAGE_LAYOUT_FILTER_TYPE_UPGRADE_COMMAND_NAME,
-  })
   type: PageLayoutFilterType;
 
+  // A future Select filter reads its options from this field. Date filters use widget bindings.
   @Column({ nullable: true, type: 'uuid' })
   fieldMetadataId: string | null;
 
