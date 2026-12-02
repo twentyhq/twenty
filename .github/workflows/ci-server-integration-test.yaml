@@ -175,6 +175,35 @@ jobs:
             fi
             mv "$INTEGRATION_TEST_DB_RESET_STATUS_FILE.tmp" "$INTEGRATION_TEST_DB_RESET_STATUS_FILE"
           } &
+      - name: Restore logic function yarn cache
+        id: restore-logic-function-yarn-cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0 (restore)
+        with:
+          key: v1-logic-function-yarn-${{ hashFiles('packages/twenty-server/src/engine/core-modules/**/*-dependencies/yarn.lock', 'packages/twenty-server/src/engine/core-modules/application/application-package/constants/yarn-engine/**') }}
+          restore-keys: v1-logic-function-yarn-
+          path: .cache/logic-function-yarn
+      # The local driver installs dependency layers with the bundled yarn. Filling its
+      # cache here keeps the download out of the tests, where a stalled one fails them.
+      - name: Fill logic function yarn cache
+        id: fill-logic-function-yarn-cache
+        continue-on-error: true
+        run: |
+          export YARN_GLOBAL_FOLDER="$GITHUB_WORKSPACE/.cache/logic-function-yarn"
+          echo "YARN_GLOBAL_FOLDER=$YARN_GLOBAL_FOLDER" >> "$GITHUB_ENV"
+          yarn_engine=packages/twenty-server/src/engine/core-modules/application/application-package/constants/yarn-engine
+          find packages/twenty-server/src/engine/core-modules -path '*-dependencies/yarn.lock' | while read -r lockfile; do
+            directory=$(mktemp -d)
+            cp "$(dirname "$lockfile")/package.json" "$lockfile" "$directory"
+            cp -R "$yarn_engine/." "$directory"
+            (cd "$directory" && node .yarn/releases/yarn-*.cjs workspaces focus --all --production)
+          done
+      # A cache saved by a pull request is not readable by other pull requests.
+      - name: Save logic function yarn cache
+        if: github.ref == 'refs/heads/main' && matrix.shard == 1 && steps.restore-logic-function-yarn-cache.outputs.cache-hit != 'true' && steps.fill-logic-function-yarn-cache.outcome == 'success'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0 (save)
+        with:
+          key: ${{ steps.restore-logic-function-yarn-cache.outputs.cache-primary-key }}
+          path: .cache/logic-function-yarn
       - name: Restore jest transform cache
         id: restore-jest-cache
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0 (restore)

@@ -13,7 +13,6 @@ import { getWorkflowPrefillIds } from 'src/engine/workspace-manager/standard-obj
 import { createApp } from './create-app';
 import { createWorkflowTestServices } from './create-workflow-test-services';
 import { waitForTestDatabaseReset } from './wait-for-test-database-reset.util';
-import { warmUpLogicFunctionDriver } from './warm-up-logic-function-driver.util';
 
 const deactivateSeededCreateCompanyWorkflowVersion = async () => {
   const { coreCreateCompanyWorkflowVersionId } = getWorkflowPrefillIds(
@@ -54,8 +53,6 @@ export default async (_: unknown, projectConfig: JestConfigWithTsJest) => {
       'flatWorkflowVersionMaps',
       'workflowAutomatedTriggerMaps',
     ]);
-
-  await warmUpLogicFunctionDriver(app);
 
   await app.listen(projectConfig.globals.APP_PORT as number);
 
