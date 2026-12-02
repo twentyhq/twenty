@@ -18,41 +18,50 @@ if (!isDefined(storedGadgetCount)) {
   throw new Error('Missing gadgetCount mock');
 }
 
+const DOUBLED_COUNT_FORMULA = {
+  expression: 'gadgetCount * 2 + count(gadgets)',
+  evaluation: 'STORED',
+} as const;
+const doubledCountWrittenAsText = getFlatFieldMetadataMock({
+  universalIdentifier: 'supplier-doubled-count-uid',
+  name: 'doubledCount',
+  type: FieldMetadataType.NUMBER,
+  objectMetadataId: 'supplier-object',
+  objectMetadataUniversalIdentifier: 'supplier-object-uid',
+  formula: DOUBLED_COUNT_FORMULA,
+});
+const DOUBLED_COUNT_TREE = setFormulaFieldTrees({
+  universalFlatFieldMetadata: doubledCountWrittenAsText,
+  universalFlatObjectMetadataMaps: FORMULA_FLAT_OBJECT_METADATA_MAPS_MOCK,
+  universalFlatFieldMetadataMaps: FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK,
+}).formula?.tree;
+
+const setBatchFormulaTrees = (gadgetCountFormula: Record<string, unknown>) => {
+  const [doubledCount] = setFormulaFieldTreesOfBatch({
+    existingUniversalFlatFieldMetadataMaps:
+      FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK,
+    universalFlatFieldMetadatas: [
+      doubledCountWrittenAsText,
+      { ...storedGadgetCount, formula: gadgetCountFormula },
+    ],
+  });
+
+  return doubledCount.formula;
+};
+
 describe('setFormulaFieldTreesOfBatch', () => {
-  it('should compile again a formula written as a tree that reads a formula of the batch listed after it', () => {
-    const compiledDoubledCount = setFormulaFieldTrees({
-      universalFlatFieldMetadata: getFlatFieldMetadataMock({
-        universalIdentifier: 'supplier-doubled-count-uid',
-        name: 'doubledCount',
-        type: FieldMetadataType.NUMBER,
-        objectMetadataId: 'supplier-object',
-        objectMetadataUniversalIdentifier: 'supplier-object-uid',
-        formula: { expression: 'gadgetCount * 2 + count(gadgets)' },
+  it('should compile a formula reading a formula of the batch listed after it', () => {
+    expect(
+      setBatchFormulaTrees({
+        expression: 'count(gadgets)',
+        evaluation: 'STORED',
       }),
-      universalFlatObjectMetadataMaps: FORMULA_FLAT_OBJECT_METADATA_MAPS_MOCK,
-      universalFlatFieldMetadataMaps: FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK,
-    });
-    const doubledCountWrittenAsTree = {
-      ...compiledDoubledCount,
-      formula: { tree: compiledDoubledCount.formula?.tree },
-    };
-    const gadgetCountWrittenAsText = {
-      ...storedGadgetCount,
-      formula: { expression: 'count(gadgets)' },
-    };
+    ).toEqual({ tree: DOUBLED_COUNT_TREE, evaluation: 'STORED' });
+  });
 
-    const [doubledCount] = setFormulaFieldTreesOfBatch({
-      existingUniversalFlatFieldMetadataMaps:
-        FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK,
-      universalFlatFieldMetadatas: [
-        doubledCountWrittenAsTree,
-        gadgetCountWrittenAsText,
-      ],
-    });
-
-    expect(doubledCount.formula).toEqual({
-      tree: doubledCountWrittenAsTree.formula.tree,
-      evaluation: 'STORED',
-    });
+  it('should leave as written a formula reading a formula of the batch computed on read, for the validator to report', () => {
+    expect(setBatchFormulaTrees({ expression: 'count(gadgets)' })).toEqual(
+      DOUBLED_COUNT_FORMULA,
+    );
   });
 });

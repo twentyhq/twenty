@@ -19,6 +19,7 @@ const createFormulaField = ({
   expression,
   expectToFail = false,
   isUnique,
+  evaluation,
 }: {
   objectMetadataId: string;
   name: string;
@@ -26,6 +27,7 @@ const createFormulaField = ({
   expression: string;
   expectToFail?: boolean;
   isUnique?: boolean;
+  evaluation?: 'STORED';
 }) =>
   createOneFieldMetadata({
     expectToFail,
@@ -35,7 +37,7 @@ const createFormulaField = ({
       type,
       objectMetadataId,
       isLabelSyncedWithName: false,
-      formula: { expression },
+      formula: { expression, ...(evaluation ? { evaluation } : {}) },
       ...(isUnique ? { isUnique } : {}),
     },
     gqlFields: 'id formula',
@@ -637,12 +639,14 @@ describe('Formula fields', () => {
       reason: 'now in a formula that aggregates related records',
       type: FieldMetadataType.NUMBER,
       expression: 'count(noteTargets) + datePart(now, "DAY")',
+      evaluation: 'STORED' as const,
       message: 'Invalid formula: A stored formula cannot read "now"',
     },
     {
       reason: 'a sum of values that are not numbers',
       type: FieldMetadataType.NUMBER,
       expression: 'sum(noteTargets.id)',
+      evaluation: 'STORED' as const,
       message: 'Invalid formula: sum() needs a number, but got text',
     },
     {
@@ -665,12 +669,13 @@ describe('Formula fields', () => {
     },
   ])(
     'should refuse a formula reading $reason',
-    async ({ type, expression, message }) => {
+    async ({ type, expression, evaluation, message }) => {
       const { errors } = await createFormulaField({
         objectMetadataId: gadgetObjectMetadataId,
         name: 'refused',
         type,
         expression,
+        evaluation,
         expectToFail: true,
       });
 

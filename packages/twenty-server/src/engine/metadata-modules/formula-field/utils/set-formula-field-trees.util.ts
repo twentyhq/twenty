@@ -1,16 +1,13 @@
 import {
   type FieldMetadataFormula,
   type FieldMetadataFormulaEvaluation,
-  type ValidationRuleBindings,
 } from 'twenty-shared/types';
 import {
   compileFormulaExpression,
   getFieldMetadataFormulaEvaluation,
   getFieldMetadataFormulaCurrencyCodeExpression,
   getFieldMetadataFormulaExpression,
-  getFormulaEvaluationFromBindings,
   isDefined,
-  isFormulaExpressionComputableOnWrite,
   isFormulaFieldMetadata,
   parseExpressionNode,
   printFieldMetadataFormula,
@@ -25,7 +22,7 @@ import {
 import { isFieldMetadataFormulaEvaluationValid } from 'src/engine/metadata-modules/formula-field/utils/is-field-metadata-formula-evaluation-valid.util';
 import { keepStoredFormulaEvaluation } from 'src/engine/metadata-modules/formula-field/utils/keep-stored-formula-evaluation.util';
 
-// Text that does not compile is left as it is, for the validator to report
+// A formula that does not compile is left as written, with its evaluation, for the validator to report
 export const setFormulaFieldTrees = <
   TUniversalFlatFieldMetadata extends FormulaSourceUniversalFlatFieldMetadata,
 >({
@@ -83,79 +80,43 @@ export const setFormulaFieldTrees = <
     return universalFlatFieldMetadata;
   }
 
+  // Left out, a formula keeps its current evaluation, and a new one is computed on read
+  const evaluation: FieldMetadataFormulaEvaluation =
+    writtenFormula?.evaluation ??
+    getFieldMetadataFormulaEvaluation({ formula: existingFormula }) ??
+    'QUERY_TIME';
   const compileToTree = (formulaExpression: string) => {
     const compilation = compileFormulaExpression({
       expression: formulaExpression,
       fields,
-      evaluation: writtenFormula?.evaluation,
+      evaluation,
     });
     const parsing = parseExpressionNode(formulaExpression);
 
     return compilation.isValid && parsing.isValid
-      ? {
-          bindings: compilation.bindings,
-          tree: resolveExpressionFieldReferences({
-            node: parsing.node,
-            fields,
-          }),
-        }
+      ? resolveExpressionFieldReferences({ node: parsing.node, fields })
       : undefined;
   };
 
-  const compiledExpression = compileToTree(expression);
-  const compiledCurrencyCodeExpression = isDefined(currencyCodeExpression)
+  const tree = compileToTree(expression);
+  const currencyCodeTree = isDefined(currencyCodeExpression)
     ? compileToTree(currencyCodeExpression)
     : undefined;
 
   if (
-    !isDefined(compiledExpression) ||
-    (isDefined(currencyCodeExpression) &&
-      !isDefined(compiledCurrencyCodeExpression))
+    !isDefined(tree) ||
+    (isDefined(currencyCodeExpression) && !isDefined(currencyCodeTree))
   ) {
-    return universalFlatFieldMetadata;
+    return {
+      ...universalFlatFieldMetadata,
+      formula: { ...writtenFormula, evaluation },
+    };
   }
 
-  const bindings: ValidationRuleBindings = {
-    ...compiledExpression.bindings,
-    ...compiledCurrencyCodeExpression?.bindings,
-  };
-  // Left out, the value stays written to the column once it is, so formulas reading this one keep reading it
-  const resolveEvaluation = (): FieldMetadataFormulaEvaluation => {
-    if (isDefined(writtenFormula?.evaluation)) {
-      return writtenFormula.evaluation;
-    }
-
-    const isAggregating =
-      getFormulaEvaluationFromBindings({ bindings, fields }) === 'STORED';
-    const existingEvaluation = getFieldMetadataFormulaEvaluation({
-      formula: existingFormula,
-    });
-    const isStillComputableOnWrite =
-      existingEvaluation === 'WRITE_TIME' &&
-      [expression, currencyCodeExpression]
-        .filter(isDefined)
-        .every((formulaExpression) =>
-          isFormulaExpressionComputableOnWrite({
-            expression: formulaExpression,
-            fields,
-          }),
-        );
-
-    if (isStillComputableOnWrite) {
-      return 'WRITE_TIME';
-    }
-
-    const wasWrittenToColumn =
-      existingEvaluation === 'STORED' || existingEvaluation === 'WRITE_TIME';
-
-    return isAggregating || wasWrittenToColumn ? 'STORED' : 'QUERY_TIME';
-  };
   const formula: FieldMetadataFormula = {
-    tree: compiledExpression.tree,
-    ...(isDefined(compiledCurrencyCodeExpression)
-      ? { currencyCodeTree: compiledCurrencyCodeExpression.tree }
-      : {}),
-    ...keepStoredFormulaEvaluation(resolveEvaluation()),
+    tree,
+    ...(isDefined(currencyCodeTree) ? { currencyCodeTree } : {}),
+    ...keepStoredFormulaEvaluation(evaluation),
   };
 
   return { ...universalFlatFieldMetadata, formula };

@@ -368,6 +368,7 @@ describe('Formula fields computed on write', () => {
       objectMetadataId: supplierObjectMetadataId,
       name: 'gadgetTotal',
       expression: 'sum(gadgets.total)',
+      evaluation: 'STORED',
     });
 
     expect(getFieldMetadataFormulaEvaluation(totalCountField)).toBe('STORED');
