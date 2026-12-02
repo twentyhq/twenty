@@ -126,7 +126,11 @@ export const useApplyObjectFilterDropdownOperand = () => {
           recordFilterToUpsert.type === 'DATE' ||
           newOperand === RecordFilterOperand.IS
             ? startDay
-            : convertDateTimeFilterValue(startDay, newOperand, userTimezone);
+            : (convertDateTimeFilterValue({
+                value: startDay,
+                targetOperand: newOperand,
+                timeZone: userTimezone,
+              }) ?? '');
       } else {
         const filterValueIsEmpty = !isNonEmptyString(
           recordFilterToUpsert.value,
@@ -148,11 +152,12 @@ export const useApplyObjectFilterDropdownOperand = () => {
             newOperand === RecordFilterOperand.IS);
 
         if (isDateTimeOperandFormatChange) {
-          recordFilterToUpsert.value = convertDateTimeFilterValue(
-            recordFilterToUpsert.value,
-            newOperand,
-            userTimezone,
-          );
+          recordFilterToUpsert.value =
+            convertDateTimeFilterValue({
+              value: recordFilterToUpsert.value,
+              targetOperand: newOperand,
+              timeZone: userTimezone,
+            }) ?? '';
         } else if (filterValueIsEmpty || isStillRelativeFilterValue.success) {
           const zonedDateToUse = Temporal.Now.zonedDateTimeISO(userTimezone);
 

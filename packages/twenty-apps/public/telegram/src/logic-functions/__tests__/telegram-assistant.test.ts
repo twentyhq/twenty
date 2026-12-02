@@ -169,6 +169,10 @@ describe('answering a question from Telegram', () => {
       chat_id: CHAT_ID,
       action: 'typing',
     });
+    expect(callsTo('sendMessageDraft')[0].params).toEqual({
+      chat_id: CHAT_ID,
+      draft_id: 1,
+    });
     expect(callsTo('sendRichMessage').map((call) => call.params)).toEqual([
       {
         chat_id: CHAT_ID,
@@ -298,11 +302,14 @@ describe('answering a question from Telegram', () => {
     });
 
     const typingCallCount = callsTo('sendChatAction').length;
+    const thinkingDraftCallCount = callsTo('sendMessageDraft').length;
 
     await vi.advanceTimersByTimeAsync(60_000);
 
     expect(typingCallCount).toBeGreaterThan(10);
     expect(callsTo('sendChatAction')).toHaveLength(typingCallCount);
+    expect(thinkingDraftCallCount).toBe(11);
+    expect(callsTo('sendMessageDraft')).toHaveLength(thinkingDraftCallCount);
   });
 
   it('records a failure when the late answer cannot be scheduled', async () => {

@@ -3,8 +3,8 @@ import { compileMessage } from '@lingui/message-utils/compileMessage';
 import { msg } from '@lingui/core/macro';
 import { AggregateOperations } from 'twenty-shared/types';
 
-import { getAggregateOperationLabel } from 'src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util';
-import { getAggregateValueLabel } from 'src/modules/dashboard/chart-data/utils/get-aggregate-value-label.util';
+import { getAggregateOperationLabel } from 'src/engine/utils/get-aggregate-operation-label.util';
+import { getAggregateValueLabel } from 'src/engine/utils/get-aggregate-value-label.util';
 
 const operationLabel = '';
 const aggregateFieldLabel = '';

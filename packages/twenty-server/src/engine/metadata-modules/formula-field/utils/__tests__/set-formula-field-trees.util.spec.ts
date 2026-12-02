@@ -180,6 +180,63 @@ describe('setFormulaFieldTrees', () => {
     ).toEqual({ tree: { type: 'LITERAL', value: 5 } });
   });
 
+  it.each([
+    {
+      reason: 'compute on read a new formula, even one reading its own record',
+      expression: 'price * 2',
+      existingFormula: undefined,
+      evaluation: undefined,
+    },
+    {
+      reason: 'keep a formula computed on save as it is',
+      expression: 'price * 2',
+      existingFormula: {
+        tree: { type: 'FIELD', fieldUniversalIdentifier: 'gadget-price-uid' },
+        evaluation: 'WRITE_TIME',
+      } as const,
+      evaluation: 'WRITE_TIME',
+    },
+    {
+      reason: 'keep a background formula in the background',
+      expression: 'price * 2',
+      existingFormula: {
+        tree: { type: 'FIELD', fieldUniversalIdentifier: 'gadget-price-uid' },
+        evaluation: 'STORED',
+      } as const,
+      evaluation: 'STORED',
+    },
+    {
+      reason:
+        'move to the background a formula computed on save that now reads a related record',
+      expression: 'price * supplier.revenue.amountMicros',
+      existingFormula: {
+        tree: { type: 'FIELD', fieldUniversalIdentifier: 'gadget-price-uid' },
+        evaluation: 'WRITE_TIME',
+      } as const,
+      evaluation: 'STORED',
+    },
+  ])(
+    'should $reason when the evaluation is left out',
+    ({ expression, existingFormula, evaluation }) => {
+      expect(
+        setFormulaFieldTrees({
+          universalFlatFieldMetadata: getFlatFieldMetadataMock({
+            universalIdentifier: 'gadget-margin-uid',
+            name: 'margin',
+            type: FieldMetadataType.NUMBER,
+            objectMetadataId: 'gadget-object',
+            objectMetadataUniversalIdentifier: 'gadget-object-uid',
+            formula: { expression },
+          }),
+          universalFlatObjectMetadataMaps:
+            FORMULA_FLAT_OBJECT_METADATA_MAPS_MOCK,
+          universalFlatFieldMetadataMaps: FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK,
+          existingFormula,
+        }).formula?.evaluation,
+      ).toBe(evaluation);
+    },
+  );
+
   it('should leave a field without formula untouched', () => {
     expect(setGadgetFormulaTrees(null)).toBeNull();
   });
