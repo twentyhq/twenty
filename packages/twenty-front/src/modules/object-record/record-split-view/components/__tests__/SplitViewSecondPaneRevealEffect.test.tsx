@@ -1,4 +1,4 @@
-import 'cross-fetch/polyfill';
+import 'jest-fetch-mock';
 
 import { act, render } from '@testing-library/react';
 import { createStore, Provider } from 'jotai';
