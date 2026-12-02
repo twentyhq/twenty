@@ -12200,7 +12200,7 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
       if (!obj?.__typename) throw new Error('__typename is missing in "isPageLayoutFilter"')
       return PageLayoutFilter_possibleTypes.includes(obj.__typename)
     }
-
+    
 
 
     const PageLayoutFilterDefaultValue_possibleTypes: string[] = ['PageLayoutFilterDefaultValue']
@@ -12208,7 +12208,7 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
       if (!obj?.__typename) throw new Error('__typename is missing in "isPageLayoutFilterDefaultValue"')
       return PageLayoutFilterDefaultValue_possibleTypes.includes(obj.__typename)
     }
-
+    
 
 
     const PageLayoutTab_possibleTypes: string[] = ['PageLayoutTab']
