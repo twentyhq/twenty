@@ -1,5 +1,9 @@
 import { randomUUID } from 'node:crypto';
 
+import { createOneOperation } from 'test/integration/graphql/utils/create-one-operation.util';
+import { destroyOneOperation } from 'test/integration/graphql/utils/destroy-one-operation.util';
+import { findOneOperation } from 'test/integration/graphql/utils/find-one-operation.util';
+import { approveApplicationPendingPermissions } from 'test/integration/metadata/suites/application-grant-role/utils/approve-application-pending-permissions.util';
 import {
   findApplicationDefaultRoleId,
   findApplicationGrantRole,
@@ -16,6 +20,7 @@ import { setupApplicationForSync } from 'test/integration/metadata/suites/applic
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
 import { updateAdminApplicationRegistration } from 'test/integration/metadata/suites/application/utils/update-admin-application-registration.util';
 import { uploadAppTarball } from 'test/integration/metadata/suites/application/utils/upload-app-tarball.util';
+import { generateApplicationAccessToken } from 'test/integration/utils/generate-application-access-token.util';
 import { type LegacyCompliantRoleManifest } from 'twenty-shared/application';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 
@@ -233,6 +238,92 @@ describe('Application grant approval by source', () => {
       expect(
         await findApplicationPendingPermissions({ applicationId }),
       ).toMatchObject({ canReadAllObjectRecords: true });
+    });
+
+    it('keeps reading an object pending when an upgrade drops its refusal under read-all', async () => {
+      const applicationUniversalIdentifier = randomUUID();
+      const requestedRoleUniversalIdentifier = randomUUID();
+
+      applicationUniversalIdentifiers.push(applicationUniversalIdentifier);
+
+      const applicationId = await uploadAndInstall({
+        applicationUniversalIdentifier,
+        requestedRoleUniversalIdentifier,
+        version: '1.0.0',
+        request: {
+          canReadAllObjectRecords: true,
+          objectPermissions: [
+            {
+              objectUniversalIdentifier:
+                STANDARD_OBJECTS.company.universalIdentifier,
+              canReadObjectRecords: false,
+            },
+          ],
+        },
+      });
+
+      const applicationToken = await generateApplicationAccessToken({
+        workspaceId: SEED_APPLE_WORKSPACE_ID,
+        applicationId,
+      });
+
+      const { data: companyData } = await createOneOperation({
+        objectMetadataSingularName: 'company',
+        input: { name: `Grant approval refused company ${randomUUID()}` },
+        expectToFail: false,
+      });
+      const companyId = companyData.createOneResponse.id;
+
+      const readCompany = (expectToFail: boolean) =>
+        findOneOperation({
+          objectMetadataSingularName: 'company',
+          gqlFields: 'id',
+          filter: { id: { eq: companyId } },
+          token: applicationToken,
+          expectToFail,
+        });
+
+      try {
+        await uploadAndInstall({
+          applicationUniversalIdentifier,
+          requestedRoleUniversalIdentifier,
+          version: '2.0.0',
+          request: WIDE_REQUEST,
+        });
+
+        expect(
+          await findApplicationPendingPermissions({ applicationId }),
+        ).toMatchObject({
+          canReadAllObjectRecords: false,
+          objectPermissions: [
+            {
+              objectUniversalIdentifier:
+                STANDARD_OBJECTS.company.universalIdentifier,
+              canReadObjectRecords: true,
+            },
+          ],
+        });
+
+        const { errors: refusedErrors } = await readCompany(true);
+
+        expect(refusedErrors).toBeDefined();
+
+        await approveApplicationPendingPermissions({ applicationId });
+
+        expect(await findApplicationPendingPermissions({ applicationId })).toBe(
+          null,
+        );
+
+        const { data, errors } = await readCompany(false);
+
+        expect(errors).toBeUndefined();
+        expect(data.findResponse).toEqual({ id: companyId });
+      } finally {
+        await destroyOneOperation({
+          objectMetadataSingularName: 'company',
+          recordId: companyId,
+        });
+      }
     });
   });
 });
