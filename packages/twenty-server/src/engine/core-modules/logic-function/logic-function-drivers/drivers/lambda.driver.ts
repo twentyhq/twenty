@@ -30,9 +30,9 @@ import {
   type LogicFunctionDriver,
   type LogicFunctionExecuteParams,
   type LogicFunctionExecuteResult,
-  type LogicFunctionInstallPrebuiltBundleParams,
   type LogicFunctionTranspileParams,
   type LogicFunctionTranspileResult,
+  type LogicFunctionEnsureExecutorUpToDateParams,
   type LogicFunctionWarmUpParams,
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/interfaces/logic-function-driver.interface';
 import {
@@ -54,6 +54,7 @@ import {
   LogicFunctionExceptionCode,
 } from 'src/engine/metadata-modules/logic-function/logic-function.exception';
 import { type ExecutableFlatLogicFunction } from 'src/engine/core-modules/logic-function/logic-function-drivers/types/executable-flat-logic-function.type';
+import { toPrebuiltBundleInstallException } from 'src/engine/core-modules/logic-function/logic-function-drivers/utils/to-prebuilt-bundle-install-exception';
 import { isLogicFunctionReadyForPrebuiltInstall } from 'src/engine/metadata-modules/logic-function/utils/is-logic-function-ready-for-prebuilt-install.util';
 
 export {
@@ -140,16 +141,24 @@ export class LambdaDriver implements LogicFunctionDriver {
     });
   }
 
-  async installPrebuiltBundle(
-    params: LogicFunctionInstallPrebuiltBundleParams,
-  ): Promise<void> {
-    await this.executorManager.installPrebuiltBundle(params);
-  }
+  async ensureExecutorUpToDate({
+    flatLogicFunction,
+    flatApplication,
+  }: LogicFunctionEnsureExecutorUpToDateParams): Promise<void> {
+    await this.executorManager.buildExecutor({
+      flatLogicFunction,
+      flatApplication,
+    });
 
-  async getInstalledBundleChecksum(
-    flatLogicFunction: ExecutableFlatLogicFunction,
-  ): Promise<string | null> {
-    return this.executorManager.getInstalledBundleChecksum(flatLogicFunction);
+    if (
+      flatLogicFunction.executionMode === LogicFunctionExecutionMode.PREBUILT
+    ) {
+      await this.executorManager
+        .ensurePrebuiltBundleInstalled({ flatLogicFunction, flatApplication })
+        .catch((error) => {
+          throw toPrebuiltBundleInstallException({ error, flatLogicFunction });
+        });
+    }
   }
 
   async warmUp({
@@ -162,19 +171,24 @@ export class LambdaDriver implements LogicFunctionDriver {
       env: env ?? {},
     };
 
-    const lambdaClient = await this.awsClient.getLambdaClient();
+    try {
+      const lambdaClient = await this.awsClient.getLambdaClient();
+      const result = await lambdaClient.send(
+        new InvokeCommand({
+          FunctionName: getLambdaExecutorFunctionName(flatLogicFunction),
+          Payload: JSON.stringify(warmUpPayload),
+        }),
+        { abortSignal: AbortSignal.timeout(WARM_UP_INVOKE_TIMEOUT_MS) },
+      );
 
-    const result = await lambdaClient.send(
-      new InvokeCommand({
-        FunctionName: getLambdaExecutorFunctionName(flatLogicFunction),
-        Payload: JSON.stringify(warmUpPayload),
-      }),
-      { abortSignal: AbortSignal.timeout(WARM_UP_INVOKE_TIMEOUT_MS) },
-    );
-
-    if (isDefined(result.FunctionError)) {
+      if (isDefined(result.FunctionError)) {
+        this.logger.warn(
+          `Warm-up of function '${flatLogicFunction.id}' failed while loading its bundle: ${result.Payload?.transformToString() ?? result.FunctionError}`,
+        );
+      }
+    } catch (error) {
       this.logger.warn(
-        `Warm-up of function '${flatLogicFunction.id}' failed while loading its bundle: ${result.Payload?.transformToString() ?? result.FunctionError}`,
+        `Warm-up invoke of function '${flatLogicFunction.id}' failed: ${error instanceof Error ? error.message : String(error)}`,
       );
     }
   }
@@ -207,10 +221,7 @@ export class LambdaDriver implements LogicFunctionDriver {
     try {
       const buildStart = Date.now();
 
-      await this.executorManager.buildExecutor({
-        flatLogicFunction,
-        flatApplication,
-      });
+      await this.ensureExecutorUpToDate({ flatLogicFunction, flatApplication });
       buildExecutorMs = Date.now() - buildStart;
 
       currentPhase = LambdaExecutionPhase.FETCH_CODE;

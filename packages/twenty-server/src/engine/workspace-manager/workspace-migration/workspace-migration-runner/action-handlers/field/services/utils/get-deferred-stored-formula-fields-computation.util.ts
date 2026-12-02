@@ -16,7 +16,9 @@ export const getDeferredStoredFormulaFieldsComputation = ({
       payload: DeferredWorkspaceOperationPayload<'compute_storedFormulaFields'>;
     }
   | undefined =>
-  getFieldMetadataFormulaEvaluation(flatFieldMetadata) === 'STORED'
+  ['STORED', 'WRITE_TIME'].includes(
+    getFieldMetadataFormulaEvaluation(flatFieldMetadata) ?? '',
+  )
     ? {
         name: 'compute_storedFormulaFields' as const,
         payload: {

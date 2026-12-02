@@ -658,30 +658,30 @@ describe('Stored formula fields', () => {
           ),
         buildSystemAuthContext(SEED_APPLE_WORKSPACE_ID),
       );
-    const updateMany = repositoryPrototype.updateMany;
+    const recomputeStoredComputedColumns =
+      repositoryPrototype.recomputeStoredComputedColumns;
     let resumeOldWrite!: () => void;
     const canWrite = new Promise<void>((resolve) => {
       resumeOldWrite = resolve;
     });
+    // The held run keeps the repository, so the expression, it was started with
     const liveWrite = jest
-      .spyOn(repositoryPrototype, 'updateMany')
+      .spyOn(repositoryPrototype, 'recomputeStoredComputedColumns')
       .mockImplementationOnce(async function (
         this: WorkspaceRepository,
-        inputs,
+        parameters,
       ) {
         await canWrite;
-        return updateMany.call(this, inputs);
+
+        return recomputeStoredComputedColumns.call(this, parameters);
       });
 
     try {
       await updateGadget({ id: gadgetId, data: { quantity: 2 } });
       await expectEventually(() =>
-        expect(liveWrite).toHaveBeenCalledWith([
-          expect.objectContaining({
-            criteria: gadgetId,
-            partialEntity: expect.objectContaining({ total: 4 }),
-          }),
-        ]),
+        expect(liveWrite).toHaveBeenCalledWith(
+          expect.objectContaining({ recordIds: [gadgetId] }),
+        ),
       );
 
       await updateOneFieldMetadata({
