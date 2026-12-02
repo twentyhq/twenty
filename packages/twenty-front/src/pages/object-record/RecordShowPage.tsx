@@ -85,7 +85,8 @@ export const RecordShowPage = () => {
 
   return (
     <RecordShowPageContent
-      parameters={{ objectNameSingular, objectRecordId }}
+      objectNameSingular={objectNameSingular}
+      objectRecordId={objectRecordId}
     />
   );
 };

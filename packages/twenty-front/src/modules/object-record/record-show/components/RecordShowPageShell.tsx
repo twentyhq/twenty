@@ -21,8 +21,7 @@ import { PageCardLayout } from '@/ui/layout/page/components/PageCardLayout';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { RecordShowPageHeader } from '@/object-record/record-show/components/RecordShowPageHeader';
 import { RecordShowPageTitle } from '@/object-record/record-show/components/RecordShowPageTitle';
-import { PageCardHeader } from '@/ui/layout/page/components/PageCardHeader';
-import { SplitViewOtherPaneToggle } from '@/object-record/record-split-view/components/SplitViewOtherPaneToggle';
+import { SplitViewPaneUnavailable } from '@/object-record/record-split-view/components/SplitViewPaneUnavailable';
 import { SplitViewPaneContext } from '@/object-record/record-split-view/contexts/SplitViewPaneContext';
 import { SplitViewPaneCloseButton } from '@/object-record/record-split-view/components/SplitViewPaneCloseButton';
 
@@ -78,16 +77,7 @@ export const RecordShowPageShell = ({
       <>
         {resourceEffect}
         {shouldShowSplitViewHeader ? (
-          <PageCardLayout
-            header={
-              <PageCardHeader
-                breadcrumb={<SplitViewOtherPaneToggle />}
-                actionButton={<SplitViewPaneCloseButton />}
-              />
-            }
-          >
-            <WorkspaceRouteUnavailable />
-          </PageCardLayout>
+          <SplitViewPaneUnavailable />
         ) : (
           <WorkspaceRouteUnavailable />
         )}

@@ -17,10 +17,8 @@ export const AiChatThreadPageContent = ({
   headerTitlePrefix,
 }: AiChatThreadPageContentProps) => (
   <RecordShowPageContent
-    parameters={{
-      objectNameSingular: StandardObjectNameSingular.AgentChatThread,
-      objectRecordId: threadId,
-    }}
+    objectNameSingular={StandardObjectNameSingular.AgentChatThread}
+    objectRecordId={threadId}
     headerActions={headerActions}
     headerTitle={headerTitle}
     headerTitlePrefix={headerTitlePrefix}

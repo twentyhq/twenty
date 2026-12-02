@@ -5,13 +5,9 @@ import { useRecordShowPage } from '@/object-record/record-show/hooks/useRecordSh
 import { useRecordShowPageResource } from '@/object-record/record-show/hooks/useRecordShowPageResource';
 import { type RecordShowPageHeaderTitleMode } from '@/object-record/record-show/types/RecordShowPageHeaderTitleMode';
 
-export type RecordShowPageParameters = {
-  objectNameSingular?: string;
-  objectRecordId?: string;
-};
-
 export const RecordShowPageContent = ({
-  parameters,
+  objectNameSingular: routeObjectNameSingular,
+  objectRecordId: routeObjectRecordId,
   headerActions,
   headerTitle,
   headerTitlePrefix,
@@ -19,7 +15,8 @@ export const RecordShowPageContent = ({
   headerTitleMode,
   isRecordIdentifierBarHidden,
 }: {
-  parameters: RecordShowPageParameters;
+  objectNameSingular?: string;
+  objectRecordId?: string;
   headerActions?: ReactNode;
   headerTitle?: ReactNode;
   headerTitlePrefix?: ReactNode;
@@ -28,8 +25,8 @@ export const RecordShowPageContent = ({
   isRecordIdentifierBarHidden?: boolean;
 }) => {
   const { objectNameSingular, objectRecordId } = useRecordShowPage(
-    parameters.objectNameSingular ?? '',
-    parameters.objectRecordId ?? '',
+    routeObjectNameSingular ?? '',
+    routeObjectRecordId ?? '',
   );
 
   const { error, loading, record } = useRecordShowPageResource({
