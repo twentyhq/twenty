@@ -7,6 +7,7 @@ import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objec
 import { splitViewHiddenPaneFamilyState } from '@/object-record/record-split-view/states/splitViewHiddenPaneFamilyState';
 import { type SplitViewPane } from '@/object-record/record-split-view/types/SplitViewPane';
 import { type SplitViewPanePage } from '@/app/routing/split-view/types/SplitViewPanePage';
+import { getNextHiddenSplitViewPane } from '@/object-record/record-split-view/utils/getNextHiddenSplitViewPane';
 
 const UNAVAILABLE_ATOM = atom(() => null);
 
@@ -41,25 +42,21 @@ export const useSplitViewPaneVisibility = (
     : undefined;
   const hiddenPane = useAtomValue(hiddenPaneAtom ?? UNAVAILABLE_ATOM);
 
-  return useMemo(() => {
-    if (!isDefined(hiddenPaneAtom)) {
-      return {
-        hiddenPane: null,
-        togglePane: undefined,
-        revealSecondPane: undefined,
-      };
-    }
-    return {
+  return useMemo(
+    () => ({
+      objectMetadataId,
       hiddenPane,
-      togglePane: (pane: SplitViewPane) =>
-        store.set(hiddenPaneAtom, (currentPane) =>
-          currentPane === pane ? null : pane,
-        ),
-      revealSecondPane: () => {
-        if (store.get(hiddenPaneAtom) === 'second') {
-          store.set(hiddenPaneAtom, null);
-        }
-      },
-    };
-  }, [store, hiddenPaneAtom, hiddenPane]);
+      togglePane: isDefined(hiddenPaneAtom)
+        ? (pane: SplitViewPane) =>
+            store.set(hiddenPaneAtom, (currentPane) =>
+              getNextHiddenSplitViewPane({
+                hiddenPane: currentPane,
+                pane,
+                action: 'toggle',
+              }),
+            )
+        : undefined,
+    }),
+    [objectMetadataId, hiddenPane, hiddenPaneAtom, store],
+  );
 };

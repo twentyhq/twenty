@@ -24,7 +24,7 @@ it('reveals only for a newly committed reveal request and leaves browser history
   store.set(hiddenPane, 'second');
 
   const RevealOnNavigation = () => {
-    const { revealSecondPane } = useSplitViewPaneVisibility({
+    const { objectMetadataId } = useSplitViewPaneVisibility({
       type: 'list',
       objectNamePlural: 'people',
       pathname: '/objects/people',
@@ -32,7 +32,7 @@ it('reveals only for a newly committed reveal request and leaves browser history
     return (
       <SplitViewSecondPaneRevealEffect
         revealId={useLocation().state?.secondPaneRevealId}
-        revealSecondPane={revealSecondPane}
+        objectMetadataId={objectMetadataId}
       />
     );
   };
