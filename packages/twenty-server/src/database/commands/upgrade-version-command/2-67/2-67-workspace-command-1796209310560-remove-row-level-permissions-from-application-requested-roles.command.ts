@@ -15,7 +15,7 @@ import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/works
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
-@RegisteredWorkspaceCommand('2.67.0', 1796204518874)
+@RegisteredWorkspaceCommand('2.67.0', 1796209310560)
 @Command({
   name: 'upgrade:2-67:remove-row-level-permissions-from-application-requested-roles',
   description:
