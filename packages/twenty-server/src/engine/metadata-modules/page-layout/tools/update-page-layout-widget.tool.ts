@@ -129,17 +129,23 @@ export class UpdatePageLayoutWidgetTool extends BaseTool<
         );
       }
 
-      const fieldWidgetConfiguration = hasFieldWidgetSettingsUpdate
-        ? computeFieldWidgetConfigurationUpdate({
-            fieldDisplayMode,
-            isUIEditable,
-            context:
-              await this.pageLayoutWidgetViewToolService.loadContextOrThrow({
-                workspaceId: context.workspaceId,
-                widgetId,
-              }),
-          })
-        : undefined;
+      let fieldWidgetConfiguration:
+        | AllPageLayoutWidgetConfiguration
+        | undefined;
+
+      if (hasFieldWidgetSettingsUpdate) {
+        const widgetViewToolContext =
+          await this.pageLayoutWidgetViewToolService.loadContextOrThrow({
+            workspaceId: context.workspaceId,
+            widgetId,
+          });
+
+        fieldWidgetConfiguration = computeFieldWidgetConfigurationUpdate({
+          fieldDisplayMode,
+          isUIEditable,
+          context: widgetViewToolContext,
+        });
+      }
 
       const hasConfigurationUpdate =
         isDefined(configuration) && !isEmptyObject(configuration);
