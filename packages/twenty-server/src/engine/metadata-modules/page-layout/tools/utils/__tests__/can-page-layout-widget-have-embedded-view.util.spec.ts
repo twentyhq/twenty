@@ -25,6 +25,7 @@ const OPPORTUNITY_OBJECT_ID = '20202020-0000-4000-8000-000000000004';
 const WORKSPACE_MEMBER_OBJECT_ID = '20202020-0000-4000-8000-000000000005';
 const TASK_OBJECT_ID = '20202020-0000-4000-8000-000000000006';
 const TASK_TARGET_OBJECT_ID = '20202020-0000-4000-8000-000000000007';
+const ATTACHMENT_OBJECT_ID = '20202020-0000-4000-8000-000000000008';
 const COMPANY_OPPORTUNITIES_FIELD_ID = '20202020-0000-4000-8000-000000000011';
 const COMPANY_ACCOUNT_OWNER_FIELD_ID = '20202020-0000-4000-8000-000000000012';
 const COMPANY_NAME_FIELD_ID = '20202020-0000-4000-8000-000000000013';
@@ -38,6 +39,7 @@ const TASK_TASK_TARGETS_FIELD_ID = '20202020-0000-4000-8000-000000000018';
 const TASK_TARGET_TASK_FIELD_ID = '20202020-0000-4000-8000-000000000019';
 const TASK_TARGET_TARGET_COMPANY_FIELD_ID =
   '20202020-0000-4000-8000-000000000020';
+const ATTACHMENT_AUTHOR_FIELD_ID = '20202020-0000-4000-8000-000000000021';
 const PAGE_LAYOUT_TAB_ID = '20202020-0000-4000-8000-000000000022';
 const WIDGET_ID = '20202020-0000-4000-8000-000000000023';
 const WIDGET_VIEW_ID = '20202020-0000-4000-8000-000000000031';
@@ -78,6 +80,19 @@ const companyFlatFieldMetadatas = [
   }),
 ];
 
+const workspaceMemberFlatFieldMetadatas = [
+  getFlatFieldMetadataMock({
+    id: WORKSPACE_MEMBER_AUTHORED_ATTACHMENTS_FIELD_ID,
+    universalIdentifier: WORKSPACE_MEMBER_AUTHORED_ATTACHMENTS_FIELD_ID,
+    objectMetadataId: WORKSPACE_MEMBER_OBJECT_ID,
+    type: FieldMetadataType.RELATION,
+    name: 'authoredAttachments',
+    relationTargetObjectMetadataId: ATTACHMENT_OBJECT_ID,
+    relationTargetFieldMetadataId: ATTACHMENT_AUTHOR_FIELD_ID,
+    settings: { relationType: RelationType.ONE_TO_MANY },
+  }),
+];
+
 const taskFlatFieldMetadatas = [
   getFlatFieldMetadataMock({
     id: TASK_TASK_TARGETS_FIELD_ID,
@@ -114,6 +129,7 @@ const FLAT_ENTITY_MAPS: PageLayoutWidgetViewToolMaps = {
   flatObjectMetadataMaps: createEmptyFlatEntityMaps(),
   flatFieldMetadataMaps: [
     ...companyFlatFieldMetadatas,
+    ...workspaceMemberFlatFieldMetadatas,
     ...taskFlatFieldMetadatas,
   ].reduce<FlatEntityMaps<FlatFieldMetadata>>(
     (flatEntityMaps, flatEntity) =>
@@ -239,12 +255,12 @@ describe('canPageLayoutWidgetHaveEmbeddedView', () => {
     ).toBe(false);
   });
 
-  it('returns true for a nested relation widget shown inline, whatever its first hop', () => {
+  it('returns true for a nested relation widget without a view, although its many-to-one first hop has no table mode', () => {
     expect(
       canHaveEmbeddedView(
         buildFieldWidget({
           fieldMetadataId: COMPANY_ACCOUNT_OWNER_FIELD_ID,
-          fieldDisplayMode: FieldDisplayMode.CARD,
+          fieldDisplayMode: FieldDisplayMode.TABLE,
           nestedRelationFieldMetadataId:
             WORKSPACE_MEMBER_AUTHORED_ATTACHMENTS_FIELD_ID,
         }),
