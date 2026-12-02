@@ -59,7 +59,10 @@ const getWidget = (widgetId: string) =>
     toolArguments: { widgetId },
   });
 
-const updateWidget = (toolArguments: Record<string, unknown>) =>
+const updateWidget = (toolArguments: {
+  widgetId: string;
+  fieldDisplayMode: FieldDisplayMode;
+}) =>
   runPageLayoutTool<object>({
     toolName: 'update_page_layout_widget',
     toolArguments,
@@ -306,7 +309,7 @@ describe('MCP page layout tools (integration)', () => {
   it('should show the widget as cards, then restore its embedded view', async () => {
     await updateWidget({
       widgetId: relatedRecordsWidgetId,
-      fieldDisplayMode: 'CARD',
+      fieldDisplayMode: FieldDisplayMode.CARD,
     });
 
     expect(await getWidget(relatedRecordsWidgetId)).toMatchObject({
@@ -316,7 +319,7 @@ describe('MCP page layout tools (integration)', () => {
 
     await updateWidget({
       widgetId: relatedRecordsWidgetId,
-      fieldDisplayMode: 'TABLE',
+      fieldDisplayMode: FieldDisplayMode.TABLE,
     });
 
     expect(await getWidget(relatedRecordsWidgetId)).toMatchObject({
