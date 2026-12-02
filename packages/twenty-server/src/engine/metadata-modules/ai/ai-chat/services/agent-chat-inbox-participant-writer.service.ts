@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
+import { getAgentChatUnreadLastReadAt } from 'twenty-shared/ai';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 import { In } from 'typeorm';
 
@@ -17,6 +18,7 @@ import { buildNextAgentChatLastMentionedAt } from 'src/engine/metadata-modules/a
 import { buildNextAgentChatThreadParticipantUpdatedAt } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-next-agent-chat-thread-participant-updated-at.util';
 import { findAgentChatFlatObjectMetadata } from 'src/engine/metadata-modules/ai/ai-chat/utils/find-agent-chat-flat-object-metadata.util';
 import { throwAgentChatThreadNotFound } from 'src/engine/metadata-modules/ai/ai-chat/utils/throw-agent-chat-thread-not-found.util';
+import { type AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { type WorkspaceTransactionScope } from 'src/engine/twenty-orm/types/workspace-transaction-scope.type';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
@@ -193,11 +195,20 @@ export class AgentChatInboxParticipantWriterService {
         .map((participant) => [participant.workspaceMemberId, participant]),
     );
 
+    const thread = await scope
+      .getRepositoryWithoutPermissionChecks<AgentChatThreadWorkspaceEntity>(
+        'inboxThread',
+      )
+      .findOne({ select: ['lastActivityAt'], where: { id: threadId } });
+
     for (const participantBefore of participantBeforeByWorkspaceMemberId.values()) {
       await participantRepository.update(
         { id: participantBefore.id },
         {
-          lastReadAt: null,
+          lastReadAt: getAgentChatUnreadLastReadAt({
+            lastReadAt: participantBefore.lastReadAt,
+            threadLastActivityAt: thread?.lastActivityAt,
+          }),
           archivedAt: null,
           snoozedUntil: null,
           isSubscribed: true,

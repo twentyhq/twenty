@@ -5,6 +5,7 @@ import { parse } from 'graphql';
 import {
   findMyParticipant,
   findParticipantEvents,
+  readLastActivityAt,
   runInboxAction,
   spyOnParticipantEvents,
 } from 'test/integration/graphql/suites/chat-thread-participant/utils/chat-thread-participant-test.util';
@@ -614,11 +615,17 @@ describe('Sending an inbox message as an application', () => {
           lastMentionedAt: expect.any(String),
           mentionsResolvedAt: null,
         });
-        expect(await findMyParticipant(mentionThreadId)).toMatchObject({
-          lastReadAt: null,
+
+        const owner = await findMyParticipant(mentionThreadId);
+
+        expect(owner).toMatchObject({
           lastMentionedAt: expect.any(String),
           mentionsResolvedAt: null,
         });
+        expect(owner!.lastReadAt).not.toBeNull();
+        expect(new Date(owner!.lastReadAt!).getTime()).toBeLessThan(
+          (await readLastActivityAt(mentionThreadId)).getTime(),
+        );
         expect(
           findParticipantEvents(eventSpy, mentionThreadId)
             .map(({ action }) => action)
