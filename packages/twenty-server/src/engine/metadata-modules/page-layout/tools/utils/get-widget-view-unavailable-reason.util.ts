@@ -129,9 +129,9 @@ const buildFieldWidgetReason = (
 
   if (
     !isRestorableFieldWidgetView({
-      storedViewId,
+      storedWidgetViewState,
       relationFlatFieldMetadata: flatFieldMetadata,
-      flatEntityMaps,
+      flatViewFilterMaps: flatEntityMaps.flatViewFilterMaps,
     })
   ) {
     return buildNoEmbeddedViewReason(context);
