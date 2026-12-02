@@ -306,7 +306,7 @@ type IdentifyAccountPayload = {
 };
 ```
 
-`idToken` is the raw `id_token` of an OpenID Connect provider, for providers that identify the account in its claims instead of behind a "who am I" endpoint. Twenty received it straight from the token endpoint and does not verify its signature; decode it and check `iss` and `aud` before trusting a claim. It ships with Twenty 2.67.0: if your function reads it, declare `"engines": { "twenty": ">=2.67.0" }` in the app's `package.json`.
+`idToken` is the raw `id_token` of an OpenID Connect provider, for providers that identify the account in its claims instead of behind a "who am I" endpoint. Twenty received it straight from the provider's token endpoint over TLS, the case in which OpenID Connect lets a client rely on the connection instead of the signature, so Twenty does not verify the signature and sends no `nonce`. Decode it and check `iss` and `aud` before trusting a claim. It ships with Twenty 2.67.0: if your function reads it, declare `"engines": { "twenty": ">=2.67.0" }` in the app's `package.json`.
 
 **Result.** Return the account's id, and optionally a handle to display:
 
