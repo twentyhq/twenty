@@ -19,7 +19,6 @@ import { END_AGENT_CHAT_THREAD_SNOOZE_JOB_NAME } from 'src/engine/metadata-modul
 import { type EndAgentChatThreadSnoozeJobData } from 'src/engine/metadata-modules/ai/ai-chat/jobs/end-agent-chat-thread-snooze-job.types';
 import { AgentChatSharingService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-sharing.service';
 import { AgentChatThreadParticipantEventService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-participant-event.service';
-import { InboxThreadLastMessageTextService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-last-message-text.service';
 import { type AgentHistoryTransactionScope } from 'src/engine/metadata-modules/ai/ai-history/types/agent-history-transaction-scope.type';
 import { type AgentChatThreadAccessArgs } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-thread-access-args.type';
 import { type AgentChatThreadWriteStep } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-thread-write-step.type';
@@ -191,7 +190,6 @@ export class AgentChatThreadParticipantService {
     private readonly delayedJobsQueueService: MessageQueueService,
     private readonly workspaceOrmManager: WorkspaceOrmManager,
     private readonly storageService: AgentHistoryWorkspaceStorageService,
-    private readonly inboxThreadLastMessageTextService: InboxThreadLastMessageTextService,
   ) {}
 
   async updateInboxState({
@@ -436,15 +434,10 @@ export class AgentChatThreadParticipantService {
     threadId,
     text,
   }: AgentChatThreadAccessArgs & {
-    text: string;
+    text: string | null;
   }): Promise<AgentChatThreadActivity> {
     const participantObjectMetadataId =
       await this.sharingService.getParticipantObjectMetadataId(workspaceId);
-    const lastMessageText =
-      await this.inboxThreadLastMessageTextService.toPlainText({
-        workspaceId,
-        markdown: text,
-      });
 
     const { rows, before, after } = await this.threadRepository.query(
       workspaceId,
@@ -483,12 +476,7 @@ export class AgentChatThreadParticipantService {
              ${buildAgentChatThreadParticipantOwnerShareInsert({ workspaceId, participantSource: 'participant', objectMetadataIdParameter: '$4' })}
            )
            SELECT ${AGENT_CHAT_THREAD_ACTIVITY_COLUMNS} FROM thread`,
-          [
-            threadId,
-            workspaceMemberId,
-            lastMessageText,
-            participantObjectMetadataId,
-          ],
+          [threadId, workspaceMemberId, text, participantObjectMetadataId],
         );
 
         const after = await this.findOne({
