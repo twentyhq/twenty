@@ -47,6 +47,7 @@ describe('ApprovalCard', () => {
       </ApprovalCard>,
     );
 
+    expect(document.querySelector('svg')).toBeInTheDocument();
     expect(screen.queryByRole('img', { name: 'Calendar' })).toBeNull();
   });
 

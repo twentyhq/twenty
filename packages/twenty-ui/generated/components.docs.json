@@ -14569,7 +14569,7 @@
         "type": "\"boxed\" | \"boxedFlush\" | \"plain\"",
         "required": false,
         "defaultValue": "boxed",
-        "description": "How the content is framed: 'boxed' is a white bordered box with inner spacing, 'boxedFlush' the same box without inner spacing for lists that draw their own rows, 'plain' no box. Defaults to 'boxed'."
+        "description": "How the content is framed: 'boxed' is a bordered box on the primary background with inner spacing, 'boxedFlush' the same box without inner spacing for lists that draw their own rows, 'plain' no box. Defaults to 'boxed'."
       },
       {
         "name": "hint",
