@@ -1,17 +1,36 @@
 import { isDefined } from 'twenty-sdk/utils';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { findTeamsMemberConversationReference } from 'src/features/chat/logic-functions/data/find-teams-member-conversation-reference';
+import { buildTeamsTenantKvKey } from 'src/features/chat/logic-functions/utils/build-teams-tenant-kv-key';
 
+const { kvStore } = vi.hoisted(() => ({
+  kvStore: new Map<string, string>(),
+}));
+
+vi.mock('twenty-sdk/logic-function', () => ({
+  kv: { get: async (key: string) => kvStore.get(key) ?? null },
+}));
+
+const WORKSPACE_ID = 'workspace-1';
+const OTHER_WORKSPACE_ID = 'workspace-2';
 const WORKSPACE_MEMBER_ID = 'workspace-member-1';
+const TENANT_ID = 'tenant-1';
+const RELEASED_TENANT_ID = 'tenant-released';
+const OTHER_WORKSPACE_TENANT_ID = 'tenant-of-other-workspace';
 const SERVICE_URL = 'https://smba.trafficmanager.net/amer/';
 const CONVERSATION_ID = 'a:personal-conversation';
 
+type LinkNode = {
+  teamsTenantId: string | null;
+  teamsUserAadObjectId: string | null;
+};
+
 const buildClient = ({
-  linkedTeamsUserAadObjectIds,
+  linkNodes,
   requestNode,
 }: {
-  linkedTeamsUserAadObjectIds: (string | null)[];
+  linkNodes: LinkNode[];
   requestNode?: {
     teamsServiceUrl: string | null;
     teamsConversationId: string | null;
@@ -20,11 +39,7 @@ const buildClient = ({
   query: vi
     .fn()
     .mockResolvedValueOnce({
-      teamsUserLinks: {
-        edges: linkedTeamsUserAadObjectIds.map((teamsUserAadObjectId) => ({
-          node: { teamsUserAadObjectId },
-        })),
-      },
+      teamsUserLinks: { edges: linkNodes.map((node) => ({ node })) },
     })
     .mockResolvedValueOnce({
       teamsAssistantRequests: {
@@ -33,22 +48,42 @@ const buildClient = ({
     }),
 });
 
+const findReference = (client: ReturnType<typeof buildClient>) =>
+  findTeamsMemberConversationReference({
+    client,
+    workspaceMemberId: WORKSPACE_MEMBER_ID,
+    workspaceId: WORKSPACE_ID,
+  });
+
 describe('findTeamsMemberConversationReference', () => {
-  it('should return the latest personal chat of the Teams accounts currently linked to the member', async () => {
+  beforeEach(() => {
+    kvStore.clear();
+    kvStore.set(buildTeamsTenantKvKey(TENANT_ID), WORKSPACE_ID);
+    kvStore.set(
+      buildTeamsTenantKvKey(OTHER_WORKSPACE_TENANT_ID),
+      OTHER_WORKSPACE_ID,
+    );
+  });
+
+  it('should return the latest personal chat of the linked accounts in tenants this workspace holds', async () => {
     const client = buildClient({
-      linkedTeamsUserAadObjectIds: ['aad-1', null, 'aad-2'],
+      linkNodes: [
+        { teamsTenantId: TENANT_ID, teamsUserAadObjectId: 'aad-1' },
+        { teamsTenantId: TENANT_ID, teamsUserAadObjectId: null },
+        { teamsTenantId: RELEASED_TENANT_ID, teamsUserAadObjectId: 'aad-2' },
+        {
+          teamsTenantId: OTHER_WORKSPACE_TENANT_ID,
+          teamsUserAadObjectId: 'aad-3',
+        },
+        { teamsTenantId: TENANT_ID, teamsUserAadObjectId: 'aad-4' },
+      ],
       requestNode: {
         teamsServiceUrl: SERVICE_URL,
         teamsConversationId: CONVERSATION_ID,
       },
     });
 
-    await expect(
-      findTeamsMemberConversationReference({
-        client,
-        workspaceMemberId: WORKSPACE_MEMBER_ID,
-      }),
-    ).resolves.toEqual({
+    await expect(findReference(client)).resolves.toEqual({
       serviceUrl: SERVICE_URL,
       conversationId: CONVERSATION_ID,
     });
@@ -63,8 +98,21 @@ describe('findTeamsMemberConversationReference', () => {
       teamsAssistantRequests: expect.objectContaining({
         __args: {
           filter: {
-            teamsUserAadObjectId: { in: ['aad-1', 'aad-2'] },
-            teamsConversationType: { eq: 'personal' },
+            and: [
+              { teamsConversationType: { eq: 'personal' } },
+              {
+                or: [
+                  {
+                    teamsTenantId: { eq: TENANT_ID },
+                    teamsUserAadObjectId: { eq: 'aad-1' },
+                  },
+                  {
+                    teamsTenantId: { eq: TENANT_ID },
+                    teamsUserAadObjectId: { eq: 'aad-4' },
+                  },
+                ],
+              },
+            ],
           },
           orderBy: [{ createdAt: 'DescNullsLast' }],
           first: 1,
@@ -74,26 +122,33 @@ describe('findTeamsMemberConversationReference', () => {
   });
 
   it('should not look for a chat when the member has no linked Teams account', async () => {
-    const client = buildClient({ linkedTeamsUserAadObjectIds: [] });
+    const client = buildClient({ linkNodes: [] });
 
-    await expect(
-      findTeamsMemberConversationReference({
-        client,
-        workspaceMemberId: WORKSPACE_MEMBER_ID,
-      }),
-    ).resolves.toBeUndefined();
+    await expect(findReference(client)).resolves.toBeUndefined();
+    expect(client.query).toHaveBeenCalledTimes(1);
+  });
+
+  it('should not look for a chat when no linked tenant is held by this workspace', async () => {
+    const client = buildClient({
+      linkNodes: [
+        { teamsTenantId: RELEASED_TENANT_ID, teamsUserAadObjectId: 'aad-1' },
+        {
+          teamsTenantId: OTHER_WORKSPACE_TENANT_ID,
+          teamsUserAadObjectId: 'aad-2',
+        },
+      ],
+    });
+
+    await expect(findReference(client)).resolves.toBeUndefined();
     expect(client.query).toHaveBeenCalledTimes(1);
   });
 
   it('should return nothing when no linked account has a personal chat with the bot', async () => {
-    const client = buildClient({ linkedTeamsUserAadObjectIds: ['aad-1'] });
+    const client = buildClient({
+      linkNodes: [{ teamsTenantId: TENANT_ID, teamsUserAadObjectId: 'aad-1' }],
+    });
 
-    await expect(
-      findTeamsMemberConversationReference({
-        client,
-        workspaceMemberId: WORKSPACE_MEMBER_ID,
-      }),
-    ).resolves.toBeUndefined();
+    await expect(findReference(client)).resolves.toBeUndefined();
   });
 
   it.each([
@@ -109,16 +164,13 @@ describe('findTeamsMemberConversationReference', () => {
     'should return nothing when the latest chat has no %s',
     async (_, requestNode) => {
       const client = buildClient({
-        linkedTeamsUserAadObjectIds: ['aad-1'],
+        linkNodes: [
+          { teamsTenantId: TENANT_ID, teamsUserAadObjectId: 'aad-1' },
+        ],
         requestNode,
       });
 
-      await expect(
-        findTeamsMemberConversationReference({
-          client,
-          workspaceMemberId: WORKSPACE_MEMBER_ID,
-        }),
-      ).resolves.toBeUndefined();
+      await expect(findReference(client)).resolves.toBeUndefined();
     },
   );
 });

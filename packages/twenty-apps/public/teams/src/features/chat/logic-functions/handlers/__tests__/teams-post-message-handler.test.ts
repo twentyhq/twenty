@@ -17,10 +17,16 @@ vi.mock(
   () => ({ findTeamsMemberConversationReference: findReferenceMock }),
 );
 
+vi.mock(
+  'src/features/chat/logic-functions/utils/fetch-current-workspace-id-or-throw',
+  () => ({ fetchCurrentWorkspaceIdOrThrow: async () => WORKSPACE_ID }),
+);
+
 vi.mock('src/features/chat/logic-functions/utils/send-teams-message', () => ({
   sendTeamsMessage: sendTeamsMessageMock,
 }));
 
+const WORKSPACE_ID = '20202020-1c25-4d02-bf25-6aeccf7ea420';
 const WORKSPACE_MEMBER_ID = '20202020-1c25-4d02-bf25-6aeccf7ea419';
 const REFERENCE = {
   serviceUrl: 'https://smba.trafficmanager.net/amer/',
@@ -76,7 +82,7 @@ describe('teamsPostMessageHandler', () => {
     expect(sendTeamsMessageMock).not.toHaveBeenCalled();
   });
 
-  it('should fail gracefully when the member has no Teams conversation on file', async () => {
+  it('should fail gracefully when no Teams chat can reach the member', async () => {
     findReferenceMock.mockResolvedValue(undefined);
 
     const result = await teamsPostMessageHandler({
@@ -86,7 +92,7 @@ describe('teamsPostMessageHandler', () => {
 
     expect(result).toEqual({
       success: false,
-      error: expect.stringContaining('No Teams conversation'),
+      error: expect.stringContaining('No Teams chat can reach'),
     });
     expect(sendTeamsMessageMock).not.toHaveBeenCalled();
   });
@@ -100,6 +106,7 @@ describe('teamsPostMessageHandler', () => {
     expect(findReferenceMock).toHaveBeenCalledExactlyOnceWith({
       client: expect.anything(),
       workspaceMemberId: WORKSPACE_MEMBER_ID,
+      workspaceId: WORKSPACE_ID,
     });
     expect(sendTeamsMessageMock).toHaveBeenCalledExactlyOnceWith({
       serviceUrl: REFERENCE.serviceUrl,

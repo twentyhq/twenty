@@ -5,6 +5,7 @@ import { isDefined } from 'twenty-sdk/utils';
 import { findTeamsMemberConversationReference } from 'src/features/chat/logic-functions/data/find-teams-member-conversation-reference';
 import { type TeamsPostMessageInput } from 'src/features/chat/logic-functions/types/teams-post-message-input.type';
 import { type TeamsPostMessageResult } from 'src/features/chat/logic-functions/types/teams-post-message-result.type';
+import { fetchCurrentWorkspaceIdOrThrow } from 'src/features/chat/logic-functions/utils/fetch-current-workspace-id-or-throw';
 import { isTeamsChatEnabled } from 'src/features/chat/logic-functions/utils/is-teams-chat-enabled';
 import { sendTeamsMessage } from 'src/features/chat/logic-functions/utils/send-teams-message';
 import { toErrorMessage } from 'src/utils/to-error-message';
@@ -42,12 +43,13 @@ export const teamsPostMessageHandler = async (
     const reference = await findTeamsMemberConversationReference({
       client,
       workspaceMemberId,
+      workspaceId: await fetchCurrentWorkspaceIdOrThrow(),
     });
 
     if (!isDefined(reference)) {
       return {
         success: false,
-        error: `No Teams conversation is on file for workspace member ${workspaceMemberId}. The bot can only message a member who has already messaged it in Teams.`,
+        error: `No Teams chat can reach workspace member ${workspaceMemberId}. The member must have messaged the Twenty bot in Teams, from a tenant still connected to this workspace.`,
       };
     }
 
