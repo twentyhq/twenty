@@ -9,6 +9,9 @@ import {
   WidgetType,
 } from 'twenty-shared/types';
 
+import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
+import { type RawAuthContext } from 'src/engine/core-modules/auth/types/raw-auth-context.type';
+import { buildUserAuthContext } from 'src/engine/core-modules/auth/utils/build-user-auth-context.util';
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 import { type SyncableFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-from.type';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
@@ -55,6 +58,9 @@ const WIDGET_VIEW_ID = '20202020-0000-4000-8000-000000000031';
 const TARGET_MORPH_ID = '20202020-0000-4000-8000-000000000032';
 const ANCHOR_VIEW_FILTER_ID = '20202020-0000-4000-8000-000000000041';
 const OTHER_USER_WORKSPACE_ID = '20202020-0000-4000-8000-000000000051';
+const CALLER_USER_WORKSPACE_ID = '20202020-0000-4000-8000-000000000052';
+const CALLER_USER_ID = '20202020-0000-4000-8000-000000000053';
+const CALLER_WORKSPACE_MEMBER_ID = '20202020-0000-4000-8000-000000000054';
 const CREATED_AT = '2026-11-01T00:00:00.000Z';
 const WIDGET_TITLE = 'Opportunities';
 
@@ -330,6 +336,28 @@ const buildContext = ({
   },
 });
 
+const callerAuthContext = buildUserAuthContext({
+  workspace: { id: WORKSPACE_ID } as NonNullable<RawAuthContext['workspace']>,
+  userWorkspaceId: CALLER_USER_WORKSPACE_ID,
+  user: { id: CALLER_USER_ID } as NonNullable<RawAuthContext['user']>,
+  workspaceMemberId: CALLER_WORKSPACE_MEMBER_ID,
+  workspaceMember: { id: CALLER_WORKSPACE_MEMBER_ID } as NonNullable<
+    RawAuthContext['workspaceMember']
+  >,
+  userSessionVariant: 'standard',
+});
+
+const buildCardWidgetContextWithStoredView = (flatView: FlatView) =>
+  buildContext({
+    flatWidget: buildFieldWidget({
+      fieldMetadataId: COMPANY_OPPORTUNITIES_FIELD_ID,
+      fieldDisplayMode: FieldDisplayMode.CARD,
+      viewId: WIDGET_VIEW_ID,
+    }),
+    flatViews: [flatView],
+    flatViewFilters: [ANCHOR_VIEW_FILTER],
+  });
+
 describe('getWidgetViewUnavailableReason', () => {
   describe('field widgets shown inline', () => {
     it('says a many-to-one relation widget can only be displayed as FIELD or CARD', () => {
@@ -439,25 +467,57 @@ describe('getWidgetViewUnavailableReason', () => {
     });
 
     it('says the stored view of a one-to-many relation widget in CARD mode is private to another user', () => {
-      const reason = getWidgetViewUnavailableReason(
-        buildContext({
-          flatWidget: buildFieldWidget({
-            fieldMetadataId: COMPANY_OPPORTUNITIES_FIELD_ID,
-            fieldDisplayMode: FieldDisplayMode.CARD,
-            viewId: WIDGET_VIEW_ID,
-          }),
-          flatViews: [
+      const reason = workspaceAuthContextStorage.run(callerAuthContext, () =>
+        getWidgetViewUnavailableReason(
+          buildCardWidgetContextWithStoredView(
             buildFlatView({
               isPrivate: true,
               createdByUserWorkspaceId: OTHER_USER_WORKSPACE_ID,
             }),
-          ],
-          flatViewFilters: [ANCHOR_VIEW_FILTER],
-        }),
+          ),
+        ),
       );
 
       expect(reason).toContain('is private to another user');
       expect(reason).not.toContain('"fieldDisplayMode":"TABLE"');
+    });
+
+    it('points the owner of a private stored view back to it', () => {
+      const reason = workspaceAuthContextStorage.run(callerAuthContext, () =>
+        getWidgetViewUnavailableReason(
+          buildCardWidgetContextWithStoredView(
+            buildFlatView({
+              isPrivate: true,
+              createdByUserWorkspaceId: CALLER_USER_WORKSPACE_ID,
+            }),
+          ),
+        ),
+      );
+
+      expect(reason).toContain(`Widget "${WIDGET_TITLE}" is shown as CARD`);
+      expect(reason).not.toContain('is private to another user');
+    });
+
+    it('says the stored view of a widget in CARD mode is inactive', () => {
+      expect(
+        getWidgetViewUnavailableReason(
+          buildCardWidgetContextWithStoredView(
+            buildFlatView({ isActive: false }),
+          ),
+        ),
+      ).toContain('no longer exists or is inactive');
+    });
+
+    it('names the regular stored view of a widget in CARD mode', () => {
+      expect(
+        getWidgetViewUnavailableReason(
+          buildCardWidgetContextWithStoredView(
+            buildFlatView({ type: ViewType.TABLE, name: 'All Opportunities' }),
+          ),
+        ),
+      ).toContain(
+        `uses view "All Opportunities" (id ${WIDGET_VIEW_ID}), a regular TABLE view`,
+      );
     });
 
     it('asks the user to pick a layout when the stored view of a one-to-many relation widget is not anchored to the relation', () => {
