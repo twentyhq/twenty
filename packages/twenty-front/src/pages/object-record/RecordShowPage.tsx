@@ -1,7 +1,6 @@
 import { useContext } from 'react';
 import { useParams } from 'react-router-dom';
-import { AppPath } from 'twenty-shared/types';
-import { getAppPath, isDefined } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 
 import { NavigatePreservingSearchAndHash } from '@/app/routing/components/NavigatePreservingSearchAndHash';
 import { findCoreObjectShowPage } from '@/object-core/utils/findCoreObjectShowPage';
@@ -9,7 +8,7 @@ import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadat
 import { RecordShowPageContent } from '@/object-record/record-show/components/RecordShowPageContent';
 import { SplitViewPaneContext } from '@/object-record/record-split-view/contexts/SplitViewPaneContext';
 import { useIsRecordOpenedInSplitView } from '@/object-record/record-split-view/hooks/useIsRecordOpenedInSplitView';
-import { getSplitViewPath } from '@/object-record/record-split-view/utils/getSplitViewPath';
+import { getRecordBesideListSplitViewPath } from '@/object-record/record-split-view/utils/getRecordBesideListSplitViewPath';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { WorkspaceRouteUnavailable } from '@/ui/layout/page/components/WorkspaceRouteUnavailable';
 
@@ -40,29 +39,18 @@ export const RecordShowPage = () => {
   const isInSplitView =
     isDefined(splitViewPane) || isDefined(splitViewSecondPanePathname);
 
-  const splitViewPath =
+  const shouldOpenBesideList =
     isRecordOpenedInSplitView &&
     !isInSplitView &&
     isDefined(routeObjectMetadataItem) &&
-    isDefined(objectRecordId)
-      ? getSplitViewPath({
-          firstPaneLocation: {
-            pathname: getAppPath(AppPath.RecordIndexPage, {
-              objectNamePlural: routeObjectMetadataItem.namePlural,
-            }),
-            search: '',
-            hash: '',
-          },
-          secondPaneLocation: {
-            pathname: getAppPath(AppPath.RecordShowPage, {
-              objectNameSingular: routeObjectMetadataItem.nameSingular,
-              objectRecordId,
-            }),
-            search: '',
-            hash: '',
-          },
-        })
-      : null;
+    isDefined(objectRecordId);
+
+  const splitViewPath = shouldOpenBesideList
+    ? getRecordBesideListSplitViewPath({
+        objectMetadataItem: routeObjectMetadataItem,
+        objectRecordId,
+      })
+    : null;
 
   if (isDefined(splitViewPath)) {
     return <NavigatePreservingSearchAndHash to={splitViewPath} />;
