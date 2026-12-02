@@ -33,6 +33,7 @@ const GROUPS: FieldsWidgetGroup[] = [
     name: 'General',
     position: 0,
     isVisible: true,
+    isCollapsedByDefault: false,
     fields: [
       {
         fieldMetadataItem: getMockFieldMetadataItemOrThrow({
@@ -50,6 +51,7 @@ const GROUPS: FieldsWidgetGroup[] = [
     name: 'Details',
     position: 1,
     isVisible: true,
+    isCollapsedByDefault: false,
     fields: [],
   },
 ];

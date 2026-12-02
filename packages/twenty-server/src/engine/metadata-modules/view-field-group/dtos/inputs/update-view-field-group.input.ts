@@ -29,6 +29,11 @@ class UpdateViewFieldGroupInputUpdates {
   @IsBoolean()
   @Field({ nullable: true })
   isVisible?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  @Field({ nullable: true })
+  isCollapsedByDefault?: boolean;
 }
 
 @InputType()

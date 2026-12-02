@@ -131,6 +131,16 @@ export const FieldsConfigurationEditor = ({
     updateGroup({ groupId, name: newName });
   };
 
+  const handleToggleGroupCollapsedByDefault = ({
+    groupId,
+    isCollapsedByDefault,
+  }: {
+    groupId: string;
+    isCollapsedByDefault: boolean;
+  }) => {
+    updateGroup({ groupId, isCollapsedByDefault });
+  };
+
   const handleDeleteGroup = ({ groupId }: { groupId: string }) => {
     deleteGroup(groupId);
   };
@@ -213,6 +223,9 @@ export const FieldsConfigurationEditor = ({
                     }
                     onRenameGroup={handleRenameGroup}
                     onDeleteGroup={handleDeleteGroup}
+                    onToggleGroupCollapsedByDefault={
+                      handleToggleGroupCollapsedByDefault
+                    }
                     renamingGroupValue={renamingGroupValue}
                     onRenamingGroupValueChange={setRenamingGroupValue}
                     onStartRename={handleStartRename}

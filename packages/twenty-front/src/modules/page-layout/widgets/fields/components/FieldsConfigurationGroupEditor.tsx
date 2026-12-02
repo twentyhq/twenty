@@ -69,6 +69,10 @@ type FieldsConfigurationGroupEditorProps = {
   onToggleFieldVisibility: (fieldMetadataId: string) => void;
   onRenameGroup: (params: { groupId: string; newName: string }) => void;
   onDeleteGroup: (params: { groupId: string }) => void;
+  onToggleGroupCollapsedByDefault: (params: {
+    groupId: string;
+    isCollapsedByDefault: boolean;
+  }) => void;
   renamingGroupValue: string;
   onRenamingGroupValueChange: (value: string) => void;
   onStartRename: (params: { groupId: string; groupName: string }) => void;
@@ -81,6 +85,7 @@ export const FieldsConfigurationGroupEditor = ({
   onToggleFieldVisibility,
   onRenameGroup,
   onDeleteGroup,
+  onToggleGroupCollapsedByDefault,
   renamingGroupValue,
   onRenamingGroupValueChange,
   onStartRename,
@@ -148,6 +153,13 @@ export const FieldsConfigurationGroupEditor = ({
         <StyledDropdownContainer>
           <FieldsConfigurationGroupDropdown
             groupId={group.id}
+            isCollapsedByDefault={group.isCollapsedByDefault}
+            onToggleCollapsedByDefault={() =>
+              onToggleGroupCollapsedByDefault({
+                groupId: group.id,
+                isCollapsedByDefault: !group.isCollapsedByDefault,
+              })
+            }
             onStartRename={handleStartRename}
             onDelete={() => onDeleteGroup({ groupId: group.id })}
             onAddGroup={onAddGroup}

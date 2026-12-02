@@ -4361,6 +4361,7 @@ export interface ViewFieldGroup {
     createdAt: Scalars['DateTime']
     id: Scalars['UUID']
     isActive: Scalars['Boolean']
+    isCollapsedByDefault: Scalars['Boolean']
     /** @deprecated isOverridden is deprecated */
     isOverridden: Scalars['Boolean']
     isVisible: Scalars['Boolean']
@@ -6319,7 +6320,7 @@ export interface CreateUsageLimitInput {burstValue?: (Scalars['BigInt'] | null),
 
 export interface CreateValidationRuleInput {description?: (Scalars['String'] | null),errorFieldMetadataId?: (Scalars['UUID'] | null),expression: Scalars['String'],icon?: (Scalars['String'] | null),isActive?: (Scalars['Boolean'] | null),message: Scalars['String'],name: Scalars['String'],objectMetadataId: Scalars['UUID']}
 
-export interface CreateViewFieldGroupInput {id?: (Scalars['UUID'] | null),isVisible?: (Scalars['Boolean'] | null),name: Scalars['String'],position?: (Scalars['Float'] | null),viewId: Scalars['UUID']}
+export interface CreateViewFieldGroupInput {id?: (Scalars['UUID'] | null),isCollapsedByDefault?: (Scalars['Boolean'] | null),isVisible?: (Scalars['Boolean'] | null),name: Scalars['String'],position?: (Scalars['Float'] | null),viewId: Scalars['UUID']}
 
 export interface CreateViewFieldInput {aggregateOperation?: (AggregateOperations | null),fieldMetadataId: Scalars['UUID'],id?: (Scalars['UUID'] | null),isCanonical?: (Scalars['Boolean'] | null),isVisible?: (Scalars['Boolean'] | null),label?: (Scalars['String'] | null),position?: (Scalars['Float'] | null),relationScope?: (ViewFieldRelationScopeInput | null),relationTargetFieldMetadataId?: (Scalars['UUID'] | null),size?: (Scalars['Float'] | null),viewFieldGroupId?: (Scalars['UUID'] | null),viewId: Scalars['UUID']}
 
@@ -9324,7 +9325,7 @@ id: Scalars['UUID'],
 /** The view field group to update */
 update: UpdateViewFieldGroupInputUpdates}
 
-export interface UpdateViewFieldGroupInputUpdates {isVisible?: (Scalars['Boolean'] | null),name?: (Scalars['String'] | null),position?: (Scalars['Float'] | null)}
+export interface UpdateViewFieldGroupInputUpdates {isCollapsedByDefault?: (Scalars['Boolean'] | null),isVisible?: (Scalars['Boolean'] | null),name?: (Scalars['String'] | null),position?: (Scalars['Float'] | null)}
 
 export interface UpdateViewFieldInput {
 /** The id of the view field to update */
@@ -9388,7 +9389,7 @@ fieldMetadataId?: (Scalars['UUID'] | null),isVisible: Scalars['Boolean'],positio
 /** The id of the view field. Required if fieldMetadataId is not provided. */
 viewFieldId?: (Scalars['UUID'] | null)}
 
-export interface UpsertFieldsWidgetGroupInput {fields: UpsertFieldsWidgetFieldInput[],id: Scalars['UUID'],isVisible: Scalars['Boolean'],name: Scalars['String'],position: Scalars['Float']}
+export interface UpsertFieldsWidgetGroupInput {fields: UpsertFieldsWidgetFieldInput[],id: Scalars['UUID'],isCollapsedByDefault?: (Scalars['Boolean'] | null),isVisible: Scalars['Boolean'],name: Scalars['String'],position: Scalars['Float']}
 
 export interface UpsertFieldsWidgetInput {
 /** The ungrouped fields to upsert. When provided, all existing groups are deleted and fields are detached from groups. Mutually exclusive with "groups". */
@@ -9784,6 +9785,7 @@ export interface ViewFieldGroupGenqlSelection{
     createdAt?: boolean | number
     id?: boolean | number
     isActive?: boolean | number
+    isCollapsedByDefault?: boolean | number
     /** @deprecated isOverridden is deprecated */
     isOverridden?: boolean | number
     isVisible?: boolean | number

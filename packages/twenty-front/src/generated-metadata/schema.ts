@@ -2130,6 +2130,7 @@ export type CreateValidationRuleInput = {
 
 export type CreateViewFieldGroupInput = {
   id?: InputMaybe<Scalars['UUID']['input']>;
+  isCollapsedByDefault?: InputMaybe<Scalars['Boolean']['input']>;
   isVisible?: InputMaybe<Scalars['Boolean']['input']>;
   name: Scalars['String']['input'];
   position?: InputMaybe<Scalars['Float']['input']>;
@@ -8407,6 +8408,7 @@ export type UpdateViewFieldGroupInput = {
 };
 
 export type UpdateViewFieldGroupInputUpdates = {
+  isCollapsedByDefault?: InputMaybe<Scalars['Boolean']['input']>;
   isVisible?: InputMaybe<Scalars['Boolean']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   position?: InputMaybe<Scalars['Float']['input']>;
@@ -8591,6 +8593,7 @@ export type UpsertFieldsWidgetFieldInput = {
 export type UpsertFieldsWidgetGroupInput = {
   fields: Array<UpsertFieldsWidgetFieldInput>;
   id: Scalars['UUID']['input'];
+  isCollapsedByDefault?: InputMaybe<Scalars['Boolean']['input']>;
   isVisible: Scalars['Boolean']['input'];
   name: Scalars['String']['input'];
   position: Scalars['Float']['input'];
@@ -9088,6 +9091,7 @@ export type ViewFieldGroup = {
   createdAt: Scalars['DateTime']['output'];
   id: Scalars['UUID']['output'];
   isActive: Scalars['Boolean']['output'];
+  isCollapsedByDefault: Scalars['Boolean']['output'];
   /** @deprecated isOverridden is deprecated */
   isOverridden: Scalars['Boolean']['output'];
   isVisible: Scalars['Boolean']['output'];

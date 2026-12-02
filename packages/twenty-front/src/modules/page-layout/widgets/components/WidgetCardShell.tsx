@@ -37,6 +37,7 @@ type WidgetCardShellProps = {
   isDragging: boolean;
   isResizing: boolean;
   showHeader: boolean;
+  hasSectionedContent?: boolean;
   hasAccess: boolean;
   restriction: WidgetAccessDenialInfo;
   onClick?: () => void;
@@ -53,6 +54,7 @@ export const WidgetCardShell = ({
   isDragging,
   isResizing,
   showHeader,
+  hasSectionedContent = false,
   hasAccess,
   restriction,
   onClick,
@@ -70,13 +72,15 @@ export const WidgetCardShell = ({
     isVerticalList &&
     widget.type === WidgetType.IFRAME &&
     !isViewportFillingWidget(widget);
-  const contentPadding = getWidgetCardContentPadding({
-    isEditable,
-    pageLayoutType: currentPageLayout.type,
-    presentation,
-    variant,
-    widgetType: widget.type,
-  });
+  const contentPadding = hasSectionedContent
+    ? 'none'
+    : getWidgetCardContentPadding({
+        isEditable,
+        pageLayoutType: currentPageLayout.type,
+        presentation,
+        variant,
+        widgetType: widget.type,
+      });
 
   const dataTestId =
     widget.type === WidgetType.FIELDS ? 'record-fields-widget' : widget.id;
@@ -106,6 +110,7 @@ export const WidgetCardShell = ({
             hasAccess={hasAccess}
             isResizing={isResizing}
             title={widget.title}
+            isTitleQuiet={hasSectionedContent}
             onRemove={onRemove}
             forbiddenDisplay={
               !hasAccess && (

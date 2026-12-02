@@ -1,31 +1,25 @@
 import { type PageLayoutWidget } from '@/page-layout/types/PageLayoutWidget';
-import { WidgetCardShell } from '@/page-layout/widgets/components/WidgetCardShell';
-import { useWidgetRendererState } from '@/page-layout/widgets/hooks/useWidgetRendererState';
+import { WidgetRendererContent } from '@/page-layout/widgets/components/WidgetRendererContent';
+import { FieldsWidgetRenderer } from '@/page-layout/widgets/fields/components/FieldsWidgetRenderer';
+import { useLayoutRenderingContext } from '@/ui/layout/contexts/LayoutRenderingContext';
+import { isDefined } from 'twenty-shared/utils';
+import { WidgetType } from '~/generated-metadata/graphql';
 
 type WidgetRendererProps = {
   widget: PageLayoutWidget;
 };
 
 export const WidgetRenderer = ({ widget }: WidgetRendererProps) => {
-  const state = useWidgetRendererState(widget);
+  const { targetRecordIdentifier } = useLayoutRenderingContext();
 
-  const isWidgetEditable = state.isPageLayoutInEditMode;
+  if (widget.type === WidgetType.FIELDS && isDefined(targetRecordIdentifier)) {
+    return (
+      <FieldsWidgetRenderer
+        widget={widget}
+        objectNameSingular={targetRecordIdentifier.targetObjectNameSingular}
+      />
+    );
+  }
 
-  return (
-    <WidgetCardShell
-      widget={widget}
-      variant={state.variant}
-      isEditable={isWidgetEditable}
-      isEditing={state.isEditing}
-      isDragging={state.isDragging}
-      isResizing={state.isResizing}
-      showHeader={state.showHeader}
-      hasAccess={state.hasAccess}
-      restriction={state.restriction}
-      onClick={isWidgetEditable ? state.handleClick : undefined}
-      onRemove={state.handleRemove}
-      onMouseEnter={state.handleMouseEnter}
-      onMouseLeave={state.handleMouseLeave}
-    />
-  );
+  return <WidgetRendererContent widget={widget} />;
 };
