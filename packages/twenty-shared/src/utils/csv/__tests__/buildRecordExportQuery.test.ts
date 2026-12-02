@@ -29,6 +29,16 @@ describe('buildRecordExportQuery', () => {
     });
   });
 
+  it('selects the id when nothing else is selected, so the query stays valid', () => {
+    expect(
+      buildRecordExportQuery({
+        objectNameSingular: 'person',
+        objectNamePlural: 'people',
+        selections: [],
+      }).query,
+    ).toContain('edges { node { id } }');
+  });
+
   it('passes the arguments of a related-record selection as variables', () => {
     const filter = { stage: { in: ['NEW'] } };
 

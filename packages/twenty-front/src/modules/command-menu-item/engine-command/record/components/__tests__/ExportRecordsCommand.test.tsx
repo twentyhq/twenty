@@ -81,7 +81,7 @@ it('exports index records through the server', async () => {
 it('keeps index export active through StrictMode remounts', async () => {
   const { unmount } = renderExport({ isStrictMode: true });
 
-  await waitFor(() => expect(mockAsyncDownload).toHaveBeenCalled());
+  await waitFor(() => expect(mockAsyncDownload).toHaveBeenCalledTimes(1));
   expect(mockCancelAsyncDownload).not.toHaveBeenCalled();
 
   unmount();
@@ -89,11 +89,17 @@ it('keeps index export active through StrictMode remounts', async () => {
   await waitFor(() => expect(mockCancelAsyncDownload).toHaveBeenCalledTimes(1));
 });
 
-it('exports a single record through the server', async () => {
+it('exports a single record through the server and cancels it on unmount', async () => {
   mockRecordIndexId = undefined;
-  renderExport();
+  const { unmount } = renderExport();
   await waitFor(() =>
     expect(mockSingleRecordDownload).toHaveBeenCalledTimes(1),
   );
   expect(mockAsyncDownload).not.toHaveBeenCalled();
+
+  unmount();
+
+  await waitFor(() =>
+    expect(mockCancelSingleRecordDownload).toHaveBeenCalledTimes(1),
+  );
 });

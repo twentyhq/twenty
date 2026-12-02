@@ -6,6 +6,7 @@ import {
 } from '@/utils/csv/buildRecordExportColumnsFromSelection';
 import { CustomError } from '@/utils/errors/CustomError';
 import { capitalize } from '@/utils/strings/capitalize';
+import { isNonEmptyArray } from '@/utils/array/isNonEmptyArray';
 import { isDefined } from '@/utils/validation/isDefined';
 
 type RelationArgumentVariable = {
@@ -149,7 +150,7 @@ export const buildRecordExportQuery = ({
   ].join(', ');
 
   return {
-    query: `query ExportRecords(${variableDefinitions}) { ${objectNamePlural}(filter: $filter, orderBy: $orderBy) { edges { node { ${serializeSelections(selections)} } } } }`,
+    query: `query ExportRecords(${variableDefinitions}) { ${objectNamePlural}(filter: $filter, orderBy: $orderBy) { edges { node { ${isNonEmptyArray(selections) ? serializeSelections(selections) : 'id'} } } } }`,
     variables: Object.fromEntries(
       relationArgumentVariables.map(({ variableName, value }) => [
         variableName,
