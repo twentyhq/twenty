@@ -1,6 +1,7 @@
 import { useExecuteTasksOnAnyLocationChange } from '@/app/hooks/useExecuteTasksOnAnyLocationChange';
-import { currentPageLayoutIdState } from '@/page-layout/states/currentPageLayoutIdState';
-import { isDashboardInEditModeComponentState } from '@/page-layout/states/isDashboardInEditModeComponentState';
+import { currentPageLayoutPathnameState } from '@/page-layout/states/currentPageLayoutPathnameState';
+import { recordStoreFamilySelector } from '@/object-record/record-store/states/selectors/recordStoreFamilySelector';
+import { dashboardPageLayoutIdsInEditModeState } from '@/page-layout/states/dashboardPageLayoutIdsInEditModeState';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
 import { pageLayoutPersistedComponentState } from '@/page-layout/states/pageLayoutPersistedComponentState';
@@ -66,13 +67,8 @@ describe('useExecuteTasksOnAnyLocationChange', () => {
       defaultTabToFocusOnMobileAndSidePanelId: 'tab-2',
     });
 
-    store.set(currentPageLayoutIdState.atom, PAGE_LAYOUT_ID);
-    store.set(
-      isDashboardInEditModeComponentState.atomFamily({
-        instanceId: PAGE_LAYOUT_ID,
-      }),
-      true,
-    );
+    store.set(currentPageLayoutPathnameState.atom, `/page/${PAGE_LAYOUT_ID}`);
+    store.set(dashboardPageLayoutIdsInEditModeState.atom, [PAGE_LAYOUT_ID]);
     store.set(isLayoutCustomizationModeEnabledState.atom, false);
 
     const { result } = renderHook(() => useExecuteTasksOnAnyLocationChange(), {
@@ -80,34 +76,23 @@ describe('useExecuteTasksOnAnyLocationChange', () => {
     });
 
     act(() => {
-      result.current.executeTasksOnAnyLocationChange();
+      result.current.executeTasksOnAnyLocationChange('/home');
     });
 
     expect(mockCloseAnyOpenDropdown).toHaveBeenCalledTimes(1);
-    expect(store.get(currentPageLayoutIdState.atom)).toBeNull();
+    expect(store.get(currentPageLayoutPathnameState.atom)).toBe('/home');
     expect(store.get(draftState)).toEqual(
       toDraftPageLayout(persistedPageLayout),
     );
-    expect(
-      store.get(
-        isDashboardInEditModeComponentState.atomFamily({
-          instanceId: PAGE_LAYOUT_ID,
-        }),
-      ),
-    ).toBe(false);
+    expect(store.get(dashboardPageLayoutIdsInEditModeState.atom)).toEqual([]);
   });
 
   it('should not reset page layout edit state when layout customization is active', () => {
     const store = createStore();
     const wrapper = getWrapper(store);
 
-    store.set(currentPageLayoutIdState.atom, PAGE_LAYOUT_ID);
-    store.set(
-      isDashboardInEditModeComponentState.atomFamily({
-        instanceId: PAGE_LAYOUT_ID,
-      }),
-      true,
-    );
+    store.set(currentPageLayoutPathnameState.atom, `/page/${PAGE_LAYOUT_ID}`);
+    store.set(dashboardPageLayoutIdsInEditModeState.atom, [PAGE_LAYOUT_ID]);
     store.set(isLayoutCustomizationModeEnabledState.atom, true);
 
     const { result } = renderHook(() => useExecuteTasksOnAnyLocationChange(), {
@@ -115,17 +100,52 @@ describe('useExecuteTasksOnAnyLocationChange', () => {
     });
 
     act(() => {
-      result.current.executeTasksOnAnyLocationChange();
+      result.current.executeTasksOnAnyLocationChange('/home');
     });
 
     expect(mockCloseAnyOpenDropdown).toHaveBeenCalledTimes(1);
-    expect(store.get(currentPageLayoutIdState.atom)).toBe(PAGE_LAYOUT_ID);
-    expect(
-      store.get(
-        isDashboardInEditModeComponentState.atomFamily({
-          instanceId: PAGE_LAYOUT_ID,
+    expect(store.get(currentPageLayoutPathnameState.atom)).toBe('/home');
+    expect(store.get(dashboardPageLayoutIdsInEditModeState.atom)).toEqual([
+      PAGE_LAYOUT_ID,
+    ]);
+  });
+
+  it('keeps a dashboard that moves between panes and clears departed dashboard edits', () => {
+    const store = createStore();
+    const dashboardIds = ['sales', 'support'];
+
+    for (const recordId of dashboardIds) {
+      store.set(
+        recordStoreFamilySelector.selectorFamily({
+          recordId,
+          fieldName: 'pageLayoutId',
         }),
-      ),
-    ).toBe(true);
+        `layout-${recordId}`,
+      );
+    }
+
+    store.set(
+      currentPageLayoutPathnameState.atom,
+      '/object/dashboard/sales/split/object/dashboard/support',
+    );
+    store.set(dashboardPageLayoutIdsInEditModeState.atom, [
+      'layout-sales',
+      'layout-support',
+      'layout-opened-from-index',
+    ]);
+
+    const { result } = renderHook(() => useExecuteTasksOnAnyLocationChange(), {
+      wrapper: getWrapper(store),
+    });
+
+    act(() => {
+      result.current.executeTasksOnAnyLocationChange(
+        '/object/dashboard/support/split/objects/people',
+      );
+    });
+
+    expect(store.get(dashboardPageLayoutIdsInEditModeState.atom)).toEqual([
+      'layout-support',
+    ]);
   });
 });

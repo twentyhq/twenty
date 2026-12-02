@@ -1,4 +1,5 @@
 import { useContinueAiChatPageInSidePanel } from '@/ai-chat/hooks/useContinueAiChatPageInSidePanel';
+import { useReconcileSidePanelOnPageChange } from '@/app/hooks/useReconcileSidePanelOnPageChange';
 import { useExecuteTasksOnAnyLocationChange } from '@/app/hooks/useExecuteTasksOnAnyLocationChange';
 import { useOpenWorkspaceSetupChatInSidePanel } from '@/onboarding/hooks/useOpenWorkspaceSetupChatInSidePanel';
 import { useRefreshShownInboxThreadList } from '@/inbox/hooks/useRefreshShownInboxThreadList';
@@ -7,13 +8,9 @@ import { isAppEffectRedirectEnabledState } from '@/auth/states/isAppEffectRedire
 import { useReturnToPath } from '@/auth/hooks/useReturnToPath';
 import { useIsOnAuthOrOnboardingPage } from '@/auth/hooks/useIsOnAuthOrOnboardingPage';
 import { isLogConsoleFullScreenState } from '@/log-console/states/isLogConsoleFullScreenState';
-import { useSidePanelHistory } from '@/side-panel/hooks/useSidePanelHistory';
-import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { SIDE_PANEL_PATH_SEARCH_PARAM } from '@/side-panel/routing/constants/SidePanelPathSearchParam';
 import { isWorkspaceLocationAvailableOnSurface } from '@/app/routing/utils/isWorkspaceLocationAvailableOnSurface';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
-import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
-import { sidePanelPageInfoSelector } from '@/side-panel/states/sidePanelPageInfoSelector';
 import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { contextStoreCurrentViewTypeComponentState } from '@/context-store/states/contextStoreCurrentViewTypeComponentState';
@@ -33,14 +30,12 @@ import { useResetFocusStackToFocusItem } from '@/ui/utilities/focus/hooks/useRes
 import { FocusComponentType } from '@/ui/utilities/focus/types/FocusComponentType';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { currentPageLayoutIdState } from '@/page-layout/states/currentPageLayoutIdState';
 import { useStore } from 'jotai';
 import { useEffect, useMemo, useState } from 'react';
 import { matchPath, useLocation, useNavigate } from 'react-router-dom';
-import { AppBasePath, AppPath, SidePanelPages } from 'twenty-shared/types';
+import { AppBasePath, AppPath } from 'twenty-shared/types';
 import { isDefined, isSafeInternalPath } from 'twenty-shared/utils';
 import { usePageChangeEffectNavigateLocation } from '@/app/hooks/usePageChangeEffectNavigateLocation';
-import { getPageLayoutIdForLocation } from '@/app/utils/getPageLayoutIdForLocation';
 import { getRecordPageForPathname } from '@/app/utils/getRecordPageForPathname';
 import { isMatchingLocation } from '~/utils/isMatchingLocation';
 
@@ -110,11 +105,11 @@ export const PageChangeEffect = () => {
     isAppEffectRedirectEnabledState,
   );
 
-  const { closeSidePanelMenu } = useSidePanelMenu();
+  const { reconcileSidePanelOnPageChange } =
+    useReconcileSidePanelOnPageChange();
   const { continueAiChatPageInSidePanel } = useContinueAiChatPageInSidePanel();
   const { openWorkspaceSetupChatInSidePanel } =
     useOpenWorkspaceSetupChatInSidePanel();
-  const { removePageFromSidePanelHistory } = useSidePanelHistory();
 
   const { saveReturnToPath, getReturnToPath, clearReturnToPath } =
     useReturnToPath();
@@ -145,35 +140,15 @@ export const PageChangeEffect = () => {
             openWorkspaceSetupChatInSidePanel(location)));
 
       if (!hasRoutedSidePanelTarget && !isAskAiOpenedInSidePanel) {
-        const currentPage = store.get(sidePanelPageInfoSelector.atom).page;
-        const shouldKeepSidePanelOpen =
-          currentPage === SidePanelPages.AskAI ||
-          currentPage === SidePanelPages.RoutedPage;
-
-        if (!shouldKeepSidePanelOpen) {
-          closeSidePanelMenu();
-        } else {
-          // Leaving a page ends the layout edit it hosted, so its page layout
-          // pages must not be reachable again through the panel history
-          store
-            .get(sidePanelNavigationStackState.atom)
-            .filter((navigationItem) =>
-              isDefined(navigationItem.pageLayoutSidePanelTarget),
-            )
-            .forEach(({ pageId }) => removePageFromSidePanelHistory(pageId));
-        }
+        reconcileSidePanelOnPageChange({
+          previousPathname: previousLocation,
+          pathname: location.pathname,
+        });
       }
 
       setPreviousLocation(location.pathname);
-      executeTasksOnAnyLocationChange();
+      executeTasksOnAnyLocationChange(location.pathname);
       store.set(isLogConsoleFullScreenState.atom, false);
-
-      const newPageLayoutId = getPageLayoutIdForLocation({
-        location,
-        store,
-      });
-
-      store.set(currentPageLayoutIdState.atom, newPageLayoutId);
     }
   }, [
     location,
@@ -181,8 +156,7 @@ export const PageChangeEffect = () => {
     executeTasksOnAnyLocationChange,
     store,
     hasRoutedSidePanelTarget,
-    closeSidePanelMenu,
-    removePageFromSidePanelHistory,
+    reconcileSidePanelOnPageChange,
     continueAiChatPageInSidePanel,
     workspaceRouteObjects,
     openWorkspaceSetupChatInSidePanel,
@@ -458,8 +432,8 @@ export const PageChangeEffect = () => {
     }
 
     if (
-      recordPage.recordShowPages.some(
-        (page) => page.objectRecordId === pendingTitleCell.recordId,
+      Object.values(recordPage.recordShowPages).some(
+        (page) => page?.objectRecordId === pendingTitleCell.recordId,
       )
     ) {
       openNewRecordTitleCell(pendingTitleCell);

@@ -1,5 +1,6 @@
-import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
-import { getRecordIndexId } from '@/command-menu-item/edit/utils/getRecordIndexId';
+import { contextStoreNumberOfSelectedRecordsComponentState } from '@/context-store/states/contextStoreNumberOfSelectedRecordsComponentState';
+import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
+import { useContextStoreInstanceId } from '@/context-store/hooks/useContextStoreInstanceId';
 import { useResetRecordIndexSelection } from '@/object-record/record-index/hooks/useResetRecordIndexSelection';
 import { recordIndexViewTypeState } from '@/object-record/record-index/states/recordIndexViewTypeState';
 import { recordIndexAllRecordIdsComponentSelector } from '@/object-record/record-index/states/selectors/recordIndexAllRecordIdsComponentSelector';
@@ -9,15 +10,17 @@ import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
-export const useSelectFirstRecordForEditMode = () => {
+export const useCommandMenuEditRecordSelection = () => {
   const store = useStore();
-  const { resetRecordIndexSelection } = useResetRecordIndexSelection(
-    MAIN_CONTEXT_STORE_INSTANCE_ID,
+  const contextStoreInstanceId = useContextStoreInstanceId();
+  const contextStoreNumberOfSelectedRecords = useAtomComponentStateValue(
+    contextStoreNumberOfSelectedRecordsComponentState,
+    contextStoreInstanceId,
   );
+  const { recordIndexId, resetRecordIndexSelection } =
+    useResetRecordIndexSelection(contextStoreInstanceId);
 
   const selectFirstRecordForEditMode = useCallback(() => {
-    const recordIndexId = getRecordIndexId(store);
-
     if (!isDefined(recordIndexId)) {
       return;
     }
@@ -52,7 +55,11 @@ export const useSelectFirstRecordForEditMode = () => {
       }),
       true,
     );
-  }, [store, resetRecordIndexSelection]);
+  }, [store, recordIndexId, resetRecordIndexSelection]);
 
-  return { selectFirstRecordForEditMode };
+  return {
+    selectFirstRecordForEditMode,
+    resetRecordIndexSelection,
+    isNoneSelected: contextStoreNumberOfSelectedRecords === 0,
+  };
 };

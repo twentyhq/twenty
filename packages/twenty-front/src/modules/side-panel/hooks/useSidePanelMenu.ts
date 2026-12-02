@@ -1,3 +1,5 @@
+import { commandMenuEditTargetSelector } from '@/command-menu-item/edit/states/commandMenuEditTargetSelector';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { useResetRecordIndexSelection } from '@/object-record/record-index/hooks/useResetRecordIndexSelection';
@@ -21,8 +23,12 @@ export const useSidePanelMenu = () => {
   const store = useStore();
   const { navigateSidePanel } = useNavigateSidePanel();
   const { closeAnyOpenDropdown } = useCloseAnyOpenDropdown();
+  const commandMenuEditTarget = useAtomStateValue(
+    commandMenuEditTargetSelector,
+  );
   const { resetRecordIndexSelection } = useResetRecordIndexSelection(
-    MAIN_CONTEXT_STORE_INSTANCE_ID,
+    commandMenuEditTarget?.contextStoreInstanceId ??
+      MAIN_CONTEXT_STORE_INSTANCE_ID,
   );
 
   const { removeFocusItemFromFocusStackById } =

@@ -1,23 +1,25 @@
 import { useEffect } from 'react';
 
-import { recordShowPageWidgetHeaderCommandMenuItemsState } from '@/command-menu-item/states/recordShowPageWidgetHeaderCommandMenuItemsState';
+import { recordShowPageWidgetHeaderCommandMenuItemsFamilyState } from '@/command-menu-item/states/recordShowPageWidgetHeaderCommandMenuItemsFamilyState';
 import { type WidgetCommandMenuItem } from '@/command-menu-item/types/WidgetCommandMenuItem';
 import { sidePanelWidgetFooterCommandMenuItemsState } from '@/ui/layout/side-panel/states/sidePanelWidgetFooterCommandMenuItemsState';
-import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
+import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
+import { useSetAtom } from 'jotai';
 
 type EmailThreadComposerCommandMenuItemsEffectProps = {
   commandMenuItems: WidgetCommandMenuItem[];
-  isInSidePanel: boolean;
 };
 
 export const EmailThreadComposerCommandMenuItemsEffect = ({
   commandMenuItems,
-  isInSidePanel,
 }: EmailThreadComposerCommandMenuItemsEffectProps) => {
-  const setWidgetCommandMenuItems = useSetAtomState(
-    isInSidePanel
-      ? sidePanelWidgetFooterCommandMenuItemsState
-      : recordShowPageWidgetHeaderCommandMenuItemsState,
+  const surface = useWorkspaceSurface();
+  const setWidgetCommandMenuItems = useSetAtom(
+    surface.type === 'side-panel'
+      ? sidePanelWidgetFooterCommandMenuItemsState.atom
+      : recordShowPageWidgetHeaderCommandMenuItemsFamilyState.atomFamily(
+          surface.instanceId,
+        ),
   );
 
   useEffect(() => {
@@ -26,5 +28,5 @@ export const EmailThreadComposerCommandMenuItemsEffect = ({
     return () => setWidgetCommandMenuItems([]);
   }, [commandMenuItems, setWidgetCommandMenuItems]);
 
-  return <></>;
+  return null;
 };

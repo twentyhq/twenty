@@ -45,6 +45,13 @@ describe('getRecordIndexIdForWorkspaceSurface', () => {
       getRecordIndexIdForWorkspaceSurface({
         ...list,
         workspaceSurface,
+        contextStoreInstanceId: SPLIT_VIEW_SECOND_PANE_INSTANCE_ID,
+      }),
+    ).toBe('split-view-second-pane-people-everyone');
+    expect(
+      getRecordIndexIdForWorkspaceSurface({
+        ...list,
+        workspaceSurface,
         contextStoreInstanceId: 'panel-page',
       }),
     ).toBe('people-everyone-panel-page');

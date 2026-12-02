@@ -1,7 +1,6 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useAtomValue } from 'jotai';
 import { isDefined } from 'twenty-shared/utils';
 import { IconCheck, IconPaint } from 'twenty-ui/icon';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
@@ -13,11 +12,9 @@ import { useIsLayoutCustomizationDirty } from '@/layout-customization/hooks/useI
 import { useSaveLayoutCustomization } from '@/layout-customization/hooks/useSaveLayoutCustomization';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
-import { currentPageLayoutIdState } from '@/page-layout/states/currentPageLayoutIdState';
-import { pageLayoutPersistedComponentState } from '@/page-layout/states/pageLayoutPersistedComponentState';
+import { currentCustomizableRecordPageLayoutSelector } from '@/layout-customization/states/currentCustomizableRecordPageLayoutSelector';
 import { SaveAndCancelButtons } from '@/settings/components/SaveAndCancelButtons/SaveAndCancelButtons';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { PageLayoutType } from '~/generated-metadata/graphql';
 
 const StyledAnimatedContainer = styled(motion.div)`
   flex-shrink: 0;
@@ -66,21 +63,13 @@ const LayoutCustomizationBarContent = () => {
   const { cancel } = useCancelLayoutCustomization();
   const { isDirty } = useIsLayoutCustomizationDirty();
 
-  const currentPageLayoutId = useAtomStateValue(currentPageLayoutIdState);
-  const persistedPageLayout = useAtomValue(
-    pageLayoutPersistedComponentState.atomFamily({
-      instanceId: currentPageLayoutId ?? '',
-    }),
+  const currentCustomizableRecordPageLayout = useAtomStateValue(
+    currentCustomizableRecordPageLayoutSelector,
   );
   const objectMetadataItems = useAtomStateValue(objectMetadataItemsSelector);
-
-  const recordPageLayoutObject =
-    isDefined(currentPageLayoutId) &&
-    persistedPageLayout?.type === PageLayoutType.RECORD_PAGE
-      ? objectMetadataItems.find(
-          (item) => item.id === persistedPageLayout.objectMetadataId,
-        )
-      : undefined;
+  const recordPageLayoutObject = objectMetadataItems.find(
+    (item) => item.id === currentCustomizableRecordPageLayout?.objectMetadataId,
+  );
 
   const title = isDefined(recordPageLayoutObject)
     ? t`${recordPageLayoutObject.labelPlural} layout edition`
@@ -118,11 +107,12 @@ const LayoutCustomizationBarContent = () => {
           />
         </StyledRightSection>
       </StyledContainer>
-      {isDefined(recordPageLayoutObject) && isDefined(currentPageLayoutId) && (
-        <LayoutCustomizationBarResetConfirmationModal
-          pageLayoutId={currentPageLayoutId}
-        />
-      )}
+      {isDefined(recordPageLayoutObject) &&
+        isDefined(currentCustomizableRecordPageLayout) && (
+          <LayoutCustomizationBarResetConfirmationModal
+            pageLayoutId={currentCustomizableRecordPageLayout.id}
+          />
+        )}
     </StyledAnimatedContainer>
   );
 };

@@ -15,10 +15,11 @@ export const getRecordPageForPathname = (pathname: string) => {
     ? matchRecordPagePath(split.secondPanePathname)
     : null;
   const isSplitView = isDefined(split);
-  const recordShowPages =
-    isSplitView && !isDefined(secondPage)
-      ? []
-      : [firstPage, secondPage].filter((page) => page?.type === 'record');
+  const canRenderPanes = !isSplitView || isDefined(secondPage);
+  const recordShowPages = {
+    first: canRenderPanes && firstPage.type === 'record' ? firstPage : null,
+    second: secondPage?.type === 'record' ? secondPage : null,
+  };
 
   return { ...firstPage, isSplitView, recordShowPages };
 };

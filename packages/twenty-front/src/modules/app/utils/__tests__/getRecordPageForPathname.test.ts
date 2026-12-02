@@ -16,35 +16,51 @@ describe('getRecordPageForPathname', () => {
   it.each([
     {
       pathname: '/objects/companies',
-      expected: { ...companyList, isSplitView: false, recordShowPages: [] },
+      expected: {
+        ...companyList,
+        isSplitView: false,
+        recordShowPages: { first: null, second: null },
+      },
     },
     {
       pathname: '/object/company/company-id',
-      expected: { ...company, isSplitView: false, recordShowPages: [company] },
+      expected: {
+        ...company,
+        isSplitView: false,
+        recordShowPages: { first: company, second: null },
+      },
     },
     {
       pathname: '/objects/companies/split/object/person/person-id',
       expected: {
         ...companyList,
         isSplitView: true,
-        recordShowPages: [person],
+        recordShowPages: { first: null, second: person },
       },
     },
     {
       pathname: '/object/company/company-id/split/objects/people',
-      expected: { ...company, isSplitView: true, recordShowPages: [company] },
+      expected: {
+        ...company,
+        isSplitView: true,
+        recordShowPages: { first: company, second: null },
+      },
     },
     {
       pathname: '/object/company/company-id/split/object/person/person-id',
       expected: {
         ...company,
         isSplitView: true,
-        recordShowPages: [company, person],
+        recordShowPages: { first: company, second: person },
       },
     },
     {
       pathname: '/object/company/company-id/split/settings/profile',
-      expected: { ...company, isSplitView: true, recordShowPages: [] },
+      expected: {
+        ...company,
+        isSplitView: true,
+        recordShowPages: { first: null, second: null },
+      },
     },
     { pathname: '/settings/profile', expected: null },
   ])(

@@ -1,3 +1,4 @@
+import { getRecordIndexIdForMainContextStore } from '@/object-record/record-index/utils/getRecordIndexIdForMainContextStore';
 import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { SPLIT_VIEW_SECOND_PANE_INSTANCE_ID } from '@/object-record/record-split-view/constants/SplitViewSecondPaneInstanceId';
 import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/utils/getRecordIndexIdFromObjectNamePluralAndViewId';
@@ -15,27 +16,31 @@ export const getRecordIndexIdForWorkspaceSurface = ({
   workspaceSurface: WorkspaceSurfaceContextValue;
   contextStoreInstanceId?: string;
 }) => {
-  const recordIndexId = getRecordIndexIdFromObjectNamePluralAndViewId(
-    objectNamePlural,
-    viewId,
-  );
+  const targetMainContextStore =
+    workspaceSurface.type === 'main'
+      ? workspaceSurface.instanceId
+      : contextStoreInstanceId;
 
-  if (workspaceSurface.type === 'main') {
-    return workspaceSurface.instanceId === SPLIT_VIEW_SECOND_PANE_INSTANCE_ID
-      ? `${SPLIT_VIEW_SECOND_PANE_INSTANCE_ID}-${recordIndexId}`
-      : recordIndexId;
-  }
+  const usesMainContextStore =
+    workspaceSurface.type === 'main' ||
+    (!workspaceSurface.ownsRouteLocation &&
+      (contextStoreInstanceId === MAIN_CONTEXT_STORE_INSTANCE_ID ||
+        contextStoreInstanceId === SPLIT_VIEW_SECOND_PANE_INSTANCE_ID));
 
-  const isUsingMainContextStore =
-    !workspaceSurface.ownsRouteLocation &&
-    contextStoreInstanceId === MAIN_CONTEXT_STORE_INSTANCE_ID;
-
-  if (isUsingMainContextStore) {
-    return recordIndexId;
+  if (usesMainContextStore) {
+    return getRecordIndexIdForMainContextStore({
+      objectNamePlural,
+      viewId,
+      contextStoreInstanceId:
+        targetMainContextStore ?? MAIN_CONTEXT_STORE_INSTANCE_ID,
+    });
   }
 
   return getWorkspaceSurfaceScopedComponentInstanceId({
-    componentInstanceId: recordIndexId,
+    componentInstanceId: getRecordIndexIdFromObjectNamePluralAndViewId(
+      objectNamePlural,
+      viewId,
+    ),
     surfaceType: workspaceSurface.type,
     surfaceInstanceId: workspaceSurface.instanceId,
   });

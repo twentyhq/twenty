@@ -2,7 +2,8 @@ import { useContextStoreObjectMetadataItem } from '@/context-store/hooks/useCont
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { PLACEHOLDER_RECORD_INDEX_ID } from '@/object-record/record-index/constants/PlaceholderRecordIndexId';
 import { useResetRecordSelection } from '@/object-record/record-selection/hooks/useResetRecordSelection';
-import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/utils/getRecordIndexIdFromObjectNamePluralAndViewId';
+import { useContextStoreInstanceId } from '@/context-store/hooks/useContextStoreInstanceId';
+import { getRecordIndexIdForMainContextStore } from '@/object-record/record-index/utils/getRecordIndexIdForMainContextStore';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
@@ -10,6 +11,7 @@ import { isDefined } from 'twenty-shared/utils';
 export const useResetRecordIndexSelection = (
   contextStoreInstanceId?: string,
 ) => {
+  const currentContextStoreInstanceId = useContextStoreInstanceId();
   const { objectMetadataItem } = useContextStoreObjectMetadataItem(
     contextStoreInstanceId,
   );
@@ -24,10 +26,12 @@ export const useResetRecordIndexSelection = (
   const hasValidContext = isDefined(objectNamePlural);
 
   const recordIndexId = hasValidContext
-    ? getRecordIndexIdFromObjectNamePluralAndViewId(
+    ? getRecordIndexIdForMainContextStore({
         objectNamePlural,
-        contextStoreCurrentViewId ?? '',
-      )
+        viewId: contextStoreCurrentViewId ?? '',
+        contextStoreInstanceId:
+          contextStoreInstanceId ?? currentContextStoreInstanceId,
+      })
     : PLACEHOLDER_RECORD_INDEX_ID;
 
   const { resetRecordSelection } = useResetRecordSelection(recordIndexId);
@@ -40,5 +44,11 @@ export const useResetRecordIndexSelection = (
     resetRecordSelection();
   }, [hasValidContext, resetRecordSelection]);
 
-  return { resetRecordIndexSelection };
+  return {
+    resetRecordIndexSelection,
+    recordIndexId:
+      hasValidContext && isDefined(contextStoreCurrentViewId)
+        ? recordIndexId
+        : null,
+  };
 };

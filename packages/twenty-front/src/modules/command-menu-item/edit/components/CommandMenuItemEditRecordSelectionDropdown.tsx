@@ -1,13 +1,9 @@
 import { SelectControl } from '@/ui/input/components/SelectControl';
 import { SelectOptionIcon } from '@/ui/input/components/SelectOptionIcon';
 import { COMMAND_MENU_DROPDOWN_CLICK_OUTSIDE_ID } from '@/command-menu-item/constants/CommandMenuDropdownClickOutsideId';
-import { useSelectFirstRecordForEditMode } from '@/command-menu-item/edit/hooks/useSelectFirstRecordForEditMode';
-import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
-import { mainContextStoreHasSelectedRecordsSelector } from '@/context-store/states/selectors/mainContextStoreHasSelectedRecordsSelector';
-import { useResetRecordIndexSelection } from '@/object-record/record-index/hooks/useResetRecordIndexSelection';
+import { useCommandMenuEditRecordSelection } from '@/command-menu-item/edit/hooks/useCommandMenuEditRecordSelection';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
-import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useLingui } from '@lingui/react/macro';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import { IconSquareCheck, IconSquareX } from 'twenty-ui/icon';
@@ -23,16 +19,11 @@ export const CommandMenuItemEditRecordSelectionDropdown = ({
 }: CommandMenuItemEditRecordSelectionDropdownProps) => {
   const { t } = useLingui();
 
-  const mainContextStoreHasSelectedRecords = useAtomStateValue(
-    mainContextStoreHasSelectedRecordsSelector,
-  );
-
-  const { selectFirstRecordForEditMode } = useSelectFirstRecordForEditMode();
-  const { resetRecordIndexSelection } = useResetRecordIndexSelection(
-    MAIN_CONTEXT_STORE_INSTANCE_ID,
-  );
-
-  const isNoneSelected = !mainContextStoreHasSelectedRecords;
+  const {
+    isNoneSelected,
+    selectFirstRecordForEditMode,
+    resetRecordIndexSelection,
+  } = useCommandMenuEditRecordSelection();
 
   const handleSelectRecords = () => {
     if (isNoneSelected) {

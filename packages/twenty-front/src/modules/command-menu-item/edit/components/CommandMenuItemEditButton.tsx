@@ -1,8 +1,12 @@
+import { useContext } from 'react';
+import { isDefined } from 'twenty-shared/utils';
+
+import { commandMenuEditTargetSelector } from '@/command-menu-item/edit/states/commandMenuEditTargetSelector';
+import { SplitViewPaneContext } from '@/object-record/record-split-view/contexts/SplitViewPaneContext';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { useNavigateSidePanel } from '@/side-panel/hooks/useNavigateSidePanel';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
-import { sidePanelPageInfoSelector } from '@/side-panel/states/sidePanelPageInfoSelector';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useLingui } from '@lingui/react/macro';
 import { SidePanelPages } from 'twenty-shared/types';
@@ -14,6 +18,10 @@ import { useTheme } from 'twenty-ui/theme';
 export const CommandMenuItemEditButton = () => {
   const { t } = useLingui();
   const theme = useTheme();
+  const pane = useContext(SplitViewPaneContext)?.pane;
+  const commandMenuEditTarget = useAtomStateValue(
+    commandMenuEditTargetSelector,
+  );
   const { navigateSidePanel } = useNavigateSidePanel();
   const { closeSidePanelMenu } = useSidePanelMenu();
 
@@ -21,10 +29,10 @@ export const CommandMenuItemEditButton = () => {
     isLayoutCustomizationModeEnabledState,
   );
   const isSidePanelOpened = useAtomStateValue(isSidePanelOpenedState);
-  const sidePanelPage = useAtomStateValue(sidePanelPageInfoSelector).page;
-
   const isCommandMenuEditPageActive =
-    isSidePanelOpened && sidePanelPage === SidePanelPages.CommandMenuEdit;
+    isSidePanelOpened &&
+    isDefined(commandMenuEditTarget) &&
+    (commandMenuEditTarget.pane ?? 'first') === (pane ?? 'first');
 
   if (!isLayoutCustomizationModeEnabled) {
     return null;
@@ -42,6 +50,7 @@ export const CommandMenuItemEditButton = () => {
       pageTitle: t`Edit actions`,
       pageIcon: IconPencil,
       resetNavigationStack: true,
+      commandMenuEditPane: pane,
     });
   };
 

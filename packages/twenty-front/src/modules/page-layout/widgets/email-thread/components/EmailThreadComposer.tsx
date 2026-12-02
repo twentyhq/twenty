@@ -202,7 +202,6 @@ export const EmailThreadComposer = ({
     <>
       <EmailThreadComposerCommandMenuItemsEffect
         commandMenuItems={widgetCommandMenuItems}
-        isInSidePanel={isInSidePanel}
       />
       {isComposerOpen && (
         <StyledComposerContainer>
