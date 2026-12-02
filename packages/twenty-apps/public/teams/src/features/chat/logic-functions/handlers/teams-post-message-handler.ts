@@ -1,8 +1,8 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { CoreApiClient } from 'twenty-client-sdk/core';
+import { isDefined } from 'twenty-sdk/utils';
 
 import { findTeamsMemberConversationReference } from 'src/features/chat/logic-functions/data/find-teams-member-conversation-reference';
-import { type TeamsConversationReference } from 'src/features/chat/logic-functions/types/teams-conversation-reference.type';
 import { type TeamsPostMessageInput } from 'src/features/chat/logic-functions/types/teams-post-message-input.type';
 import { type TeamsPostMessageResult } from 'src/features/chat/logic-functions/types/teams-post-message-result.type';
 import { isTeamsChatEnabled } from 'src/features/chat/logic-functions/utils/is-teams-chat-enabled';
@@ -38,25 +38,19 @@ export const teamsPostMessageHandler = async (
 
   const client = new CoreApiClient({ runAs: 'application' });
 
-  let reference: TeamsConversationReference | undefined;
-
   try {
-    reference = await findTeamsMemberConversationReference({
+    const reference = await findTeamsMemberConversationReference({
       client,
       workspaceMemberId,
     });
-  } catch (error) {
-    return { success: false, error: toErrorMessage(error) };
-  }
 
-  if (!reference) {
-    return {
-      success: false,
-      error: `No Teams conversation is on file for workspace member ${workspaceMemberId}. The bot can only message a member who has already messaged it in Teams.`,
-    };
-  }
+    if (!isDefined(reference)) {
+      return {
+        success: false,
+        error: `No Teams conversation is on file for workspace member ${workspaceMemberId}. The bot can only message a member who has already messaged it in Teams.`,
+      };
+    }
 
-  try {
     const { id } = await sendTeamsMessage({
       serviceUrl: reference.serviceUrl,
       conversationId: reference.conversationId,

@@ -1,3 +1,4 @@
+import { isDefined } from 'twenty-sdk/utils';
 import { describe, expect, it, vi } from 'vitest';
 
 import { findTeamsMemberConversationReference } from 'src/features/chat/logic-functions/data/find-teams-member-conversation-reference';
@@ -27,7 +28,7 @@ const buildClient = ({
     })
     .mockResolvedValueOnce({
       teamsAssistantRequests: {
-        edges: requestNode === undefined ? [] : [{ node: requestNode }],
+        edges: isDefined(requestNode) ? [{ node: requestNode }] : [],
       },
     }),
 });

@@ -4,8 +4,7 @@ import { type CoreApiClient } from 'twenty-client-sdk/core';
 import { TEAMS_PERSONAL_CONVERSATION_TYPE } from 'src/features/chat/logic-functions/constants/teams-personal-conversation-type';
 import { type TeamsConversationReference } from 'src/features/chat/logic-functions/types/teams-conversation-reference.type';
 
-// Requests keep the member they were matched to at the time, so the member's
-// current links decide which Teams accounts may receive their messages.
+// Old requests keep their original member, so current links pick the accounts.
 export const findTeamsMemberConversationReference = async ({
   client,
   workspaceMemberId,
