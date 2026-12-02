@@ -8,7 +8,7 @@ import {
 import {
   isDefined,
   isNonEmptyArray,
-  listValidationRuleFieldNodes,
+  listStoredExpressionTreeFieldNodes,
   mapById,
 } from 'twenty-shared/utils';
 import {
@@ -778,7 +778,7 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
     }
 
     const shouldReadRecordsBeforeWrite = validationRules.some(({ tree }) =>
-      listValidationRuleFieldNodes({ tree }).some(
+      listStoredExpressionTreeFieldNodes({ tree }).some(
         ({ isPreviousValue }) => isPreviousValue,
       ),
     );

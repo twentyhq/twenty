@@ -1,4 +1,4 @@
-import { resolveValidationRuleIdentifierPath } from 'twenty-shared/utils';
+import { resolveExpressionIdentifierPath } from 'twenty-shared/utils';
 
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { buildValidationRuleEditorFields } from '@/validation-rules/utils/buildValidationRuleEditorFields';
@@ -41,7 +41,7 @@ describe('buildValidationRuleEditorFields', () => {
 
     const unresolvedPaths = paths.filter(
       (path) =>
-        !resolveValidationRuleIdentifierPath({ path, fields: descriptors })
+        !resolveExpressionIdentifierPath({ path, fields: descriptors })
           .isResolved,
     );
 

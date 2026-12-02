@@ -1,11 +1,8 @@
-import { type ValidationRuleFieldDescriptor } from 'twenty-shared/types';
-import {
-  isDefined,
-  tokenizeValidationRuleExpression,
-} from 'twenty-shared/utils';
+import { type ExpressionFieldDescriptor } from 'twenty-shared/types';
+import { isDefined, tokenizeExpression } from 'twenty-shared/utils';
 
 const collectFieldNames = (
-  fields: ValidationRuleFieldDescriptor[],
+  fields: ExpressionFieldDescriptor[],
 ): [string, string][] =>
   fields.flatMap((field): [string, string][] => [
     [field.universalIdentifier, field.name],
@@ -20,11 +17,11 @@ export const renameLegacyExpressionToCurrentFieldNames = ({
 }: {
   expression: string;
   bindings: Record<string, string>;
-  fields: ValidationRuleFieldDescriptor[];
+  fields: ExpressionFieldDescriptor[];
 }): string => {
   const fieldNameByUniversalIdentifier = new Map(collectFieldNames(fields));
 
-  return tokenizeValidationRuleExpression(expression)
+  return tokenizeExpression(expression)
     .map((token) => {
       if (token.type !== 'path') {
         return token.text;

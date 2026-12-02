@@ -1,6 +1,6 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { expressionNodeSchema } from 'twenty-shared/expression';
-import { type ValidationRuleBindings } from 'twenty-shared/types';
+import { type ExpressionBindings } from 'twenty-shared/types';
 import {
   isDefined,
   parseExpressionNode,
@@ -16,7 +16,7 @@ import { buildValidationRuleFieldDescriptors } from 'src/engine/metadata-modules
 
 export type LegacyValidationRuleText = {
   expression: string;
-  bindings: ValidationRuleBindings;
+  bindings: ExpressionBindings;
 };
 
 export const buildValidationRuleTreeConversions = ({
