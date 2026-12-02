@@ -33,6 +33,8 @@ export interface UserWorkspaceAuthContext extends BaseWorkspaceAuthContext {
   // Taken from the request token; contexts rebuilt outside a request are standard
   userSessionVariant: UserSessionVariant;
   application?: NonNullable<RawAuthContext['application']>;
+  // Set when the person signed in through an OAuth client rather than running inside an app
+  applicationAuthorizationId?: string;
   agentId?: string;
   // Set when an AI run narrows the caller to an inline scope
   runtimeLimitingRole?: RuntimeLimitingRole;

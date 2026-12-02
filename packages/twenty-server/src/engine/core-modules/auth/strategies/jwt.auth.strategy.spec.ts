@@ -639,6 +639,31 @@ describe('JwtAuthStrategy', () => {
       expect(result.agentId).toBe('agent-id');
     });
 
+    it('should keep the OAuth grant behind an application token', async () => {
+      const applicationId = randomUUID();
+      const workspaceId = randomUUID();
+      const workspace = new WorkspaceEntity();
+
+      workspace.id = workspaceId;
+      workspaceStore[workspaceId] = workspace;
+      applicationStore[workspaceId] = {
+        [applicationId]: { id: applicationId },
+      };
+
+      strategy = await createStrategy();
+
+      const result = await strategy.validate({
+        sub: applicationId,
+        type: JwtTokenTypeEnum.APPLICATION_ACCESS,
+        applicationId,
+        workspaceId,
+        applicationAuthorizationId: 'authorization-id',
+      } as JwtPayload);
+
+      expect(result.application).toEqual({ id: applicationId });
+      expect(result.applicationAuthorizationId).toBe('authorization-id');
+    });
+
     it('should reject an application token bound to a user that cannot be resolved', async () => {
       const validApplicationId = randomUUID();
       const validWorkspaceId = randomUUID();

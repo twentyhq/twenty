@@ -174,7 +174,8 @@ export class AgentChatActorService {
     );
   }
 
-  // resolved from the application context of the turn that made the call
+  // resolved from the application context of the turn that made the call, or by a person
+  // signed in through an OAuth client when no application started the turn
   async authorizeToolCallResolution({
     workspaceId,
     threadId,
@@ -207,9 +208,22 @@ export class AgentChatActorService {
     if (
       !isDefined(request) ||
       !isUserAuthContext(request) ||
-      request.workspace.id !== workspaceId ||
-      (request.application?.id ?? null) !==
-        (turnPromptMessage?.senderApplicationId ?? null)
+      request.workspace.id !== workspaceId
+    ) {
+      throw new AiException(
+        'Resolving this tool call requires the original application context',
+        AiExceptionCode.TOOL_CALL_RESOLUTION_FORBIDDEN,
+      );
+    }
+    const turnApplicationId = turnPromptMessage?.senderApplicationId ?? null;
+    // the answer then runs as the OAuth client, so it reaches no more than that client already can
+    const isSignedInPersonAnsweringTwentyTurn =
+      !isDefined(turnApplicationId) &&
+      isDefined(request.applicationAuthorizationId) &&
+      !isDefined(request.agentId);
+    if (
+      (request.application?.id ?? null) !== turnApplicationId &&
+      !isSignedInPersonAnsweringTwentyTurn
     ) {
       throw new AiException(
         'Resolving this tool call requires the original application context',

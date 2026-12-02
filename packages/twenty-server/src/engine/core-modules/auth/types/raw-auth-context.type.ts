@@ -16,6 +16,8 @@ export type RawAuthContext = {
   workspace?: FlatWorkspace;
   application?: FlatApplication | null | undefined;
   agentId?: string;
+  // Set only when a person signed in through an OAuth client, never for tokens apps run with
+  applicationAuthorizationId?: string;
   userWorkspaceId?: string;
   userWorkspace?: FlatUserWorkspace;
   authProvider?: AuthProviderEnum;
