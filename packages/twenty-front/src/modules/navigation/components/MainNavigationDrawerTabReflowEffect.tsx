@@ -40,7 +40,15 @@ export const MainNavigationDrawerTabReflowEffect = ({
       });
     }
 
-    if (previousPositionByTabKey.size === 0 || shouldReduceMotion) {
+    const isTabDropSettling = tabCells.some(
+      ({ isDragPlaceholder }) => isDragPlaceholder,
+    );
+
+    if (
+      previousPositionByTabKey.size === 0 ||
+      shouldReduceMotion ||
+      isTabDropSettling
+    ) {
       return;
     }
 
