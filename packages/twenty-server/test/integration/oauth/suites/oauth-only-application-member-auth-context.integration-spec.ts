@@ -1,14 +1,13 @@
 import crypto from 'crypto';
 
 import request from 'supertest';
+import { authorizeApp } from 'test/integration/graphql/suites/user-session/utils/authorize-app.util';
 import { revokeApplicationAuthorization } from 'test/integration/graphql/suites/user-session/utils/revoke-application-authorization.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { clearOAuthRateLimits } from 'test/integration/oauth/utils/clear-oauth-rate-limits.util';
-import { insertAppToken } from 'test/integration/oauth/utils/insert-app-token.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { base64UrlEncode } from 'twenty-shared/utils';
 
-import { AppTokenType } from 'src/engine/core-modules/app-token/app-token.entity';
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import { AuthExceptionCode } from 'src/engine/core-modules/auth/auth.exception';
 import { type UserWorkspaceAuthContextService } from 'src/engine/core-modules/user-workspace/services/user-workspace-auth-context.service';
@@ -27,7 +26,6 @@ describe('Member auth context rebuilt for an OAuth-only application', () => {
   const baseUrl = `http://localhost:${APP_PORT}`;
 
   let applicationUniversalIdentifier: string;
-  let authorizationCodeTokenId: string;
   let applicationId: string;
   let applicationAuthorizationId: string;
 
@@ -59,23 +57,21 @@ describe('Member auth context rebuilt for an OAuth-only application', () => {
 
     applicationUniversalIdentifier = registration.universalIdentifier;
 
-    const code = crypto.randomBytes(42).toString('hex');
     const codeVerifier = crypto.randomBytes(32).toString('hex');
 
-    authorizationCodeTokenId = await insertAppToken({
-      value: crypto.createHash('sha256').update(code).digest('hex'),
-      type: AppTokenType.AuthorizationCode,
-      userId: USER_DATA_SEED_IDS.JANE,
-      workspaceId: SEED_APPLE_WORKSPACE_ID,
-      expiresAt: new Date(Date.now() + 5 * 60 * 1000),
-      context: {
-        redirectUri: REDIRECT_URI,
+    const { data } = await authorizeApp({
+      input: {
         clientId,
+        redirectUrl: REDIRECT_URI,
         codeChallenge: base64UrlEncode(
           crypto.createHash('sha256').update(codeVerifier).digest(),
         ),
       },
+      token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
     });
+    const code = new URL(data.authorizeApp.redirectUrl).searchParams.get(
+      'code',
+    );
 
     await request(baseUrl)
       .post('/oauth/token')
@@ -107,11 +103,6 @@ describe('Member auth context rebuilt for an OAuth-only application', () => {
   });
 
   afterAll(async () => {
-    await global.testDataSource.query(
-      `DELETE FROM core."appToken" WHERE id = $1`,
-      [authorizationCodeTokenId],
-    );
-
     await cleanupApplicationAndAppRegistration({
       applicationUniversalIdentifier,
     });
