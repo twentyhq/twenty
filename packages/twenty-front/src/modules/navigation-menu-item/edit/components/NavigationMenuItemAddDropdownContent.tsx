@@ -219,8 +219,7 @@ export const NavigationMenuItemAddDropdownContent = ({
   };
 
   const emptyMessage = getEmptyMessage();
-  const isItemTypeList =
-    step === 'main' && !isSearchingAllItems && !shouldShowHiddenItems;
+  const isItemTypeList = step === 'main' && !isSearchingAllItems;
 
   return (
     <>
