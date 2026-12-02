@@ -1,5 +1,9 @@
 import { msg } from '@lingui/core/macro';
-import { FORMULA_FIELD_METADATA_TYPES } from 'twenty-shared/constants';
+import {
+  EXPRESSION_FUNCTIONS,
+  EXPRESSION_NOW_VARIABLE_NAME,
+  FORMULA_FIELD_METADATA_TYPES,
+} from 'twenty-shared/constants';
 
 import { type FlatSkill } from 'src/engine/metadata-modules/flat-skill/types/flat-skill.type';
 import { type AllStandardSkillName } from 'src/engine/workspace-manager/twenty-standard-application/types/all-standard-skill-name.type';
@@ -8,6 +12,10 @@ import {
   type CreateStandardSkillArgs,
   createStandardSkillFlatMetadata,
 } from 'src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-skill-flat-metadata.util';
+
+const EXPRESSION_FUNCTION_NAMES_TEXT = Object.keys(EXPRESSION_FUNCTIONS)
+  .map((functionName) => `\`${functionName}\``)
+  .join(', ');
 
 export const STANDARD_FLAT_SKILL_METADATA_BUILDERS_BY_SKILL_NAME = {
   'workflow-building': (args: Omit<CreateStandardSkillArgs, 'context'>) =>
@@ -677,7 +685,7 @@ A formula field computes its value from other fields; records never write it. It
 
 - Check every expression with validate_formula_expression before create_field_metadata or update_field_metadata, passing \`fieldName\` when the field exists. Its error says what is wrong: fix the expression and check again
 - Reference fields by name, with dot access for a composite part (\`amount.amountMicros\`, \`name.firstName\`) or a field of a many-to-one related record (\`company.name\`). Text is in single quotes
-- Operators: \`== != < <= > >= + - * / and or not\`, \`value in [a, b]\`, \`a || b\` to join text. Functions: \`if\`, \`coalesce\`, \`concat\`, \`lower\`, \`upper\`, \`roundTo\`, \`min\`, \`max\`, \`isDefined\`, \`isEmpty\`, \`includes\`, \`arrayLength\`, \`dateDiff\`, \`dateAdd\`, \`dateTrunc\`, \`datePart\`, \`isInRelativeDateRange\`, and \`now\` for the current date and time
+- Operators: \`== != < <= > >= + - * / and or not\`, \`value in [a, b]\`, \`a || b\` to join text. Functions: ${EXPRESSION_FUNCTION_NAMES_TEXT}. \`${EXPRESSION_NOW_VARIABLE_NAME}\` is the current date and time, a variable written without parentheses
 - Guard divisions, e.g. \`if(quantity > 0, total / quantity, 0)\`
 - Rollups aggregate a one-to-many relation: \`count(relation, condition?)\`, \`sum(relation.field, condition?)\`, \`avg\`, \`min\`, \`max\`, e.g. \`count(opportunities, opportunities.stage == 'CUSTOMER')\` or \`sum(opportunities.amount.amountMicros)\` on company. Aggregates combine with other operators and functions, e.g. \`if(count(people) > 0, sum(opportunities.amount.amountMicros) / count(people), 0)\`
 - The value must match the field type: a SELECT formula returns one of the field's option values, so create the options with the field; a RATING formula returns 1 to 5
