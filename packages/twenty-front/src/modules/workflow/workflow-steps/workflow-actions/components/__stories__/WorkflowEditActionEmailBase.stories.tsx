@@ -216,6 +216,13 @@ const buildMswHandlers = (myConnectedAccounts: object[]) => [
       },
     });
   }),
+  graphql.query('WorkflowStepConnectedAccountHandle', () => {
+    return HttpResponse.json({
+      data: {
+        workflowStepConnectedAccountHandle: null,
+      },
+    });
+  }),
   graphql.query('MyMessageChannels', () => {
     return HttpResponse.json({
       data: {
