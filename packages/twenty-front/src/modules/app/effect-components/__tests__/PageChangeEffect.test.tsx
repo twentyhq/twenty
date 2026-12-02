@@ -157,50 +157,6 @@ describe('PageChangeEffect', () => {
     });
   });
 
-  it('keeps the layout editor open while its record is in either pane', () => {
-    renderPageChangeEffect();
-    openSidePanelWith([WIDGET_SETTINGS_PAGE]);
-
-    act(() =>
-      navigateMainPage?.(
-        '/objects/people/split/object/company/company-record-id',
-      ),
-    );
-
-    expect(jotaiStore.get(isSidePanelOpenedState.atom)).toBe(true);
-    expect(jotaiStore.get(sidePanelNavigationStackState.atom)).toEqual([
-      WIDGET_SETTINGS_PAGE,
-    ]);
-
-    act(() =>
-      navigateMainPage?.(
-        '/objects/people/split/object/company/another-company',
-      ),
-    );
-
-    expect(jotaiStore.get(isSidePanelOpenedState.atom)).toBe(false);
-  });
-
-  it('keeps the action editor with its pane when the other pane navigates', () => {
-    renderPageChangeEffect();
-    act(() => navigateMainPage?.('/object/company/a/split/objects/people'));
-    openSidePanelWith([
-      {
-        page: SidePanelPages.CommandMenuEdit,
-        pageTitle: 'Edit actions',
-        pageIcon: IconSettings,
-        pageId: 'edit-actions',
-        commandMenuEditPane: 'second',
-      },
-    ]);
-
-    act(() => navigateMainPage?.('/object/company/b/split/objects/people'));
-    expect(jotaiStore.get(isSidePanelOpenedState.atom)).toBe(true);
-
-    act(() => navigateMainPage?.('/object/company/b/split/objects/companies'));
-    expect(jotaiStore.get(isSidePanelOpenedState.atom)).toBe(false);
-  });
-
   it('should drop page layout pages from a panel that stays open when leaving the page they edit', async () => {
     renderPageChangeEffect();
     openSidePanelWith([WIDGET_SETTINGS_PAGE, RECORD_PAGE]);

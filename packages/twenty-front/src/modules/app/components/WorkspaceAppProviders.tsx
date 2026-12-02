@@ -1,3 +1,4 @@
+import { CloseDropdownOnPageChangeEffect } from '@/ui/layout/dropdown/components/CloseDropdownOnPageChangeEffect';
 import { StrictMode } from 'react';
 import { Outlet } from 'react-router-dom';
 
@@ -103,6 +104,7 @@ export const WorkspaceAppProviders = () => {
                   <TrackPageViewEffect />
                   <RequestFreshCaptchaTokenEffect />
                   <PageChangeEffect />
+                  <CloseDropdownOnPageChangeEffect />
                   <SidePanelDashboardEditCleanupEffect />
                   <CompanyEnrichmentOnboardingEffect />
                   <SignOutOnOtherTabSignOutEffect />

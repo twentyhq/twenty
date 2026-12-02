@@ -1,7 +1,6 @@
 import { useContinueAiChatPageInSidePanel } from '@/ai-chat/hooks/useContinueAiChatPageInSidePanel';
 import { useReconcileSidePanelOnPageChange } from '@/app/hooks/useReconcileSidePanelOnPageChange';
 import { updatePageLayoutsForPathname } from '@/app/routing/utils/updatePageLayoutsForPathname';
-import { useCloseAnyOpenDropdown } from '@/ui/layout/dropdown/hooks/useCloseAnyOpenDropdown';
 import { useOpenWorkspaceSetupChatInSidePanel } from '@/onboarding/hooks/useOpenWorkspaceSetupChatInSidePanel';
 import { useRefreshShownInboxThreadList } from '@/inbox/hooks/useRefreshShownInboxThreadList';
 import { useWorkspaceRouteObjects } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
@@ -25,14 +24,14 @@ import { useActiveRecordTableRow } from '@/object-record/record-table/hooks/useA
 import { useFocusedRecordTableRow } from '@/object-record/record-table/hooks/useFocusedRecordTableRow';
 import { useOpenNewRecordTitleCell } from '@/object-record/record-title-cell/hooks/useOpenNewRecordTitleCell';
 import { newRecordTitleCellToOpenState } from '@/object-record/record-title-cell/states/newRecordTitleCellToOpenState';
-import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/utils/getRecordIndexIdFromObjectNamePluralAndViewId';
+import { getRecordIndexIdForMainContextStore } from '@/object-record/record-index/utils/getRecordIndexIdForMainContextStore';
 import { PageFocusId } from '@/types/PageFocusId';
 import { useResetFocusStackToFocusItem } from '@/ui/utilities/focus/hooks/useResetFocusStackToFocusItem';
 import { FocusComponentType } from '@/ui/utilities/focus/types/FocusComponentType';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useStore } from 'jotai';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { matchPath, useLocation, useNavigate } from 'react-router-dom';
 import { AppBasePath, AppPath } from 'twenty-shared/types';
 import { isDefined, isSafeInternalPath } from 'twenty-shared/utils';
@@ -66,17 +65,15 @@ export const PageChangeEffect = () => {
   const pageChangeEffectNavigateLocation =
     usePageChangeEffectNavigateLocation();
 
-  const recordPages = useMemo(
-    () => matchRecordPages(location.pathname),
-    [location.pathname],
-  );
-  const recordPage = recordPages?.first;
-  const recordIndexObjectNamePlural =
-    recordPage?.type === 'list' ? recordPage.objectNamePlural : undefined;
+  const previousRecordPage = matchRecordPages(previousLocation)?.first;
+  const previousIndexObjectNamePlural =
+    previousRecordPage?.type === 'list'
+      ? previousRecordPage.objectNamePlural
+      : undefined;
 
   // TODO: make useResetRecordSelection accept an empty recordIndexId, then drop StandardObjectNamePlural.Person
   const objectNamePlural =
-    recordIndexObjectNamePlural ?? StandardObjectNamePlural.Person;
+    previousIndexObjectNamePlural ?? StandardObjectNamePlural.Person;
 
   const contextStoreCurrentViewId = useAtomComponentStateValue(
     contextStoreCurrentViewIdComponentState,
@@ -88,10 +85,11 @@ export const PageChangeEffect = () => {
     MAIN_CONTEXT_STORE_INSTANCE_ID,
   );
 
-  const recordIndexId = getRecordIndexIdFromObjectNamePluralAndViewId(
+  const recordIndexId = getRecordIndexIdForMainContextStore({
     objectNamePlural,
-    contextStoreCurrentViewId || '',
-  );
+    viewId: contextStoreCurrentViewId,
+    contextStoreInstanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
+  });
 
   const { resetRecordSelection } = useResetRecordSelection(recordIndexId);
   const { unfocusRecordTableRow } = useFocusedRecordTableRow(recordIndexId);
@@ -99,8 +97,6 @@ export const PageChangeEffect = () => {
 
   const { deactivateBoardCard } = useActiveRecordBoardCard(recordIndexId);
   const { unfocusBoardCard } = useFocusedRecordBoardCard(recordIndexId);
-
-  const { closeAnyOpenDropdown } = useCloseAnyOpenDropdown();
 
   const isAppEffectRedirectEnabled = useAtomStateValue(
     isAppEffectRedirectEnabledState,
@@ -148,14 +144,12 @@ export const PageChangeEffect = () => {
       }
 
       setPreviousLocation(location.pathname);
-      closeAnyOpenDropdown();
       updatePageLayoutsForPathname({ store, pathname: location.pathname });
       store.set(isLogConsoleFullScreenState.atom, false);
     }
   }, [
     location,
     previousLocation,
-    closeAnyOpenDropdown,
     store,
     hasRoutedSidePanelTarget,
     reconcileSidePanelOnPageChange,
@@ -203,10 +197,13 @@ export const PageChangeEffect = () => {
       return;
     }
 
-    const previousRecordPage = matchRecordPages(previousLocation)?.first;
+    const recordPages = matchRecordPages(location.pathname);
+    const recordPage = recordPages?.first;
+    const recordIndexObjectNamePlural =
+      recordPage?.type === 'list' ? recordPage.objectNamePlural : undefined;
     const isLeavingRecordIndexPage =
-      previousRecordPage?.type === 'list' &&
-      previousRecordPage.objectNamePlural !== recordIndexObjectNamePlural;
+      isDefined(previousIndexObjectNamePlural) &&
+      previousIndexObjectNamePlural !== recordIndexObjectNamePlural;
 
     if (isLeavingRecordIndexPage) {
       resetRecordSelection();
@@ -447,9 +444,7 @@ export const PageChangeEffect = () => {
   }, [
     location,
     previousLocation,
-    recordPage,
-    recordPages,
-    recordIndexObjectNamePlural,
+    previousIndexObjectNamePlural,
     contextStoreCurrentViewType,
     resetRecordSelection,
     unfocusRecordTableRow,

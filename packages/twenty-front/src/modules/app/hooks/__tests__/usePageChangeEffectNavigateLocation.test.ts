@@ -1,3 +1,4 @@
+import { isNonEmptyString } from '@sniptt/guards';
 import { useIsLogged } from '@/auth/hooks/useIsLogged';
 import { useShouldOpenGettingStarted } from '@/getting-started/hooks/useShouldOpenGettingStarted';
 import { useDefaultHomePagePath } from '@/navigation/hooks/useDefaultHomePagePath';
@@ -97,33 +98,33 @@ const RECORD_INDEX_LOCATIONS = [
 ];
 
 const setupMockUseLocation = ({
-  loc,
+  appPath,
   objectNamePlural,
   pageLayoutId,
   isMatchedByDedicatedRoute = false,
 }: {
-  loc: AppPath;
+  appPath: AppPath;
   objectNamePlural?: string;
   pageLayoutId?: string;
   isMatchedByDedicatedRoute?: boolean;
 }) => {
   const getPathname = () => {
-    switch (loc) {
+    switch (appPath) {
       case AppPath.RecordIndexPage:
-        return getAppPath(loc, {
+        return getAppPath(appPath, {
           objectNamePlural: objectNamePlural ?? 'default-object',
         });
       case AppPath.RecordIndexSplitViewPage:
-        return getAppPath(loc, {
+        return getAppPath(appPath, {
           objectNamePlural: objectNamePlural ?? 'default-object',
           '*': 'object/company/record-id',
         });
       case AppPath.PageLayoutPage:
-        return pageLayoutId
-          ? getAppPath(loc, { pageLayoutId })
+        return isNonEmptyString(pageLayoutId)
+          ? getAppPath(appPath, { pageLayoutId })
           : '/page-layout';
       default:
-        return loc;
+        return appPath;
     }
   };
 
@@ -134,7 +135,7 @@ const setupMockUseLocation = ({
       id: 'route',
       pathname,
       params:
-        RECORD_INDEX_LOCATIONS.includes(loc) && !isMatchedByDedicatedRoute
+        RECORD_INDEX_LOCATIONS.includes(appPath) && !isMatchedByDedicatedRoute
           ? { objectNamePlural: objectNamePlural ?? 'default-object' }
           : {},
       data: undefined,
@@ -553,7 +554,7 @@ describe('usePageChangeEffectNavigateLocation', () => {
       setupMockIsOnAWorkspace(isOnAWorkspace ?? true);
       setupMockUseQuery(useQueryResult);
       setupMockUseLocation({
-        loc,
+        appPath: loc,
         objectNamePlural: objectNamePluralFromParams,
         pageLayoutId,
         isMatchedByDedicatedRoute,
@@ -619,7 +620,7 @@ describe('usePageChangeEffectNavigateLocation — authenticated with no current 
       setupMockIsLogged(true);
       setupMockIsOnAWorkspace(true);
       setupMockUseQuery();
-      setupMockUseLocation({ loc });
+      setupMockUseLocation({ appPath: loc });
       setupMockState(undefined, undefined, undefined, null);
 
       expect(usePageChangeEffectNavigateLocation()).toEqual(AppPath.SignInUp);
@@ -643,7 +644,7 @@ describe('usePageChangeEffectNavigateLocation — suspended workspace settings p
     setupMockIsLogged(true);
     setupMockIsOnAWorkspace(true);
     setupMockUseQuery();
-    setupMockUseLocation({ loc: loc as AppPath });
+    setupMockUseLocation({ appPath: loc as AppPath });
     setupMockState();
 
     expect(usePageChangeEffectNavigateLocation()).toEqual(res);

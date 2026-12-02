@@ -1,4 +1,4 @@
-import { isNonEmptyArray } from '@sniptt/guards';
+import { isDefined } from 'twenty-shared/utils';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
 
@@ -8,7 +8,7 @@ import { hasUserSelectedSidePanelListItemState } from '@/side-panel/states/hasUs
 import { sidePanelNavigationMorphItemsByPageState } from '@/side-panel/states/sidePanelNavigationMorphItemsByPageState';
 import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
 import { sidePanelSubPageStackComponentState } from '@/side-panel/states/sidePanelSubPageStackComponentState';
-import { getShowPageTabListComponentId } from '@/ui/layout/show-page/utils/getShowPageTabListComponentId';
+import { getSidePanelPageRemoval } from '@/side-panel/utils/getSidePanelPageRemoval';
 import { activeTabIdComponentState } from '@/ui/layout/tab-list/states/activeTabIdComponentState';
 
 export const useRemovePageFromSidePanelHistory = () => {
@@ -17,57 +17,45 @@ export const useRemovePageFromSidePanelHistory = () => {
 
   const removePageFromSidePanelHistory = useCallback(
     (pageId: string) => {
-      const stack = store.get(sidePanelNavigationStackState.atom);
-      const isCurrentPage = stack.at(-1)?.pageId === pageId;
+      const removal = getSidePanelPageRemoval({
+        pageId,
+        stack: store.get(sidePanelNavigationStackState.atom),
+        morphItemsByPage: store.get(
+          sidePanelNavigationMorphItemsByPageState.atom,
+        ),
+      });
 
-      if (isCurrentPage && stack.length === 1) {
+      if (removal.type === 'close') {
         closeSidePanelMenu();
-
         return;
       }
 
-      const removedItems = isCurrentPage
-        ? stack.slice(-1)
-        : stack.filter((page) => page.pageId === pageId);
-
-      if (!isNonEmptyArray(removedItems)) {
+      if (removal.type === 'skip') {
         return;
       }
 
-      const remainingItems = isCurrentPage
-        ? stack.slice(0, -1)
-        : stack.filter((page) => page.pageId !== pageId);
-
-      const morphItemsByPage = new Map(
-        store.get(sidePanelNavigationMorphItemsByPageState.atom),
-      );
-      const morphItems = morphItemsByPage.get(pageId);
-      morphItemsByPage.delete(pageId);
       store.set(
         sidePanelNavigationMorphItemsByPageState.atom,
-        morphItemsByPage,
+        removal.remainingMorphItemsByPage,
       );
       store.set(
         sidePanelSubPageStackComponentState.atomFamily({ instanceId: pageId }),
         [],
       );
 
-      if (isNonEmptyArray(morphItems)) {
+      if (isDefined(removal.tabListId)) {
         store.set(
           activeTabIdComponentState.atomFamily({
-            instanceId: getShowPageTabListComponentId({
-              pageId,
-              targetObjectId: morphItems[0].recordId,
-            }),
+            instanceId: removal.tabListId,
           }),
           null,
         );
       }
 
-      store.set(sidePanelNavigationStackState.atom, remainingItems);
-      releaseRemovedRoutedFlowStateScopes({ removedItems, remainingItems });
+      store.set(sidePanelNavigationStackState.atom, removal.remainingItems);
+      releaseRemovedRoutedFlowStateScopes(removal);
 
-      if (isCurrentPage) {
+      if (removal.isCurrentPage) {
         store.set(hasUserSelectedSidePanelListItemState.atom, false);
       }
     },
