@@ -53,7 +53,7 @@ describe('CoreObjectIdentifierBar', () => {
     expect(onRename).toHaveBeenCalledWith('Lead follow-up');
   });
 
-  it('keeps the name read-only when another record was just created', () => {
+  it('shows the name as text when another record was just created', () => {
     renderIdentifierBar({
       newRecordTitleCellToOpen: {
         recordId: 'another-record-id',
