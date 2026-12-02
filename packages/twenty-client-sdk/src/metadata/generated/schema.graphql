@@ -2592,6 +2592,11 @@ input ExecuteOneLogicFunctionInput {
   payload: JSON!
 }
 
+input ExportQueryResultsInput {
+  query: String!
+  variables: JSON
+}
+
 type FeatureFlag {
   key: FeatureFlagKey!
   value: Boolean!
@@ -5300,7 +5305,8 @@ type SubdomainAvailabilityDTO {
 
 type Subscription {
   eventLogsLive(fieldFilters: [EventLogFieldFilterInput!], table: EventLogTable!): [EventLogRecord!]
-  exportRecords(input: CreateRecordExportInput!): RecordExport!
+  exportQueryResults(input: ExportQueryResultsInput!): RecordExport!
+  exportRecords(input: CreateRecordExportInput!): RecordExport! @deprecated(reason: "Use exportQueryResults, which exports the fields a findMany query selects, including fields of related records.")
   logicFunctionLogs(input: LogicFunctionLogsInput!): LogicFunctionLogs!
   onAgentChatEvent(agentUniversalIdentifier: UUID, runId: UUID, threadId: UUID, threadKey: String): AgentChatEvent!
   onEventSubscription(eventStreamId: String!): EventSubscription
