@@ -1,7 +1,6 @@
 import { isDefined } from 'twenty-shared/utils';
 
 import { LogicFunctionExecutorService } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
-import { LogicFunctionPrebuiltInstallService } from 'src/engine/core-modules/logic-function/logic-function-prebuilt-install/logic-function-prebuilt-install.service';
 import {
   WARM_UP_LOGIC_FUNCTION_JOB_NAME,
   type WarmUpLogicFunctionJobData,
@@ -9,28 +8,43 @@ import {
 import { Process } from 'src/engine/core-modules/message-queue/decorators/process.decorator';
 import { Processor } from 'src/engine/core-modules/message-queue/decorators/processor.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
+import { isLogicFunctionReadyForPrebuiltInstall } from 'src/engine/metadata-modules/logic-function/utils/is-logic-function-ready-for-prebuilt-install.util';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 @Processor(MessageQueue.lambdaManagementQueue)
 export class WarmUpLogicFunctionJob {
   constructor(
-    private readonly logicFunctionPrebuiltInstallService: LogicFunctionPrebuiltInstallService,
+    private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly logicFunctionExecutorService: LogicFunctionExecutorService,
   ) {}
 
   @Process(WARM_UP_LOGIC_FUNCTION_JOB_NAME)
-  async handle(data: WarmUpLogicFunctionJobData): Promise<void> {
-    const installedFlatLogicFunction =
-      await this.logicFunctionPrebuiltInstallService.installPrebuiltBundleIfReady(
-        data,
-      );
+  async handle({
+    workspaceId,
+    applicationId,
+    logicFunctionUniversalIdentifier,
+  }: WarmUpLogicFunctionJobData): Promise<void> {
+    const { flatLogicFunctionMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatLogicFunctionMaps',
+      ]);
 
-    if (!isDefined(installedFlatLogicFunction)) {
+    const flatLogicFunction =
+      flatLogicFunctionMaps.byUniversalIdentifier[
+        logicFunctionUniversalIdentifier
+      ];
+
+    if (
+      !isDefined(flatLogicFunction) ||
+      flatLogicFunction.applicationId !== applicationId ||
+      !isLogicFunctionReadyForPrebuiltInstall(flatLogicFunction)
+    ) {
       return;
     }
 
     await this.logicFunctionExecutorService.warmUp({
-      workspaceId: data.workspaceId,
-      logicFunctionId: installedFlatLogicFunction.id,
+      workspaceId,
+      logicFunctionId: flatLogicFunction.id,
     });
   }
 }

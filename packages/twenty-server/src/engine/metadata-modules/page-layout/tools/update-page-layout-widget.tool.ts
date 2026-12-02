@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
+import { getToolExecutionErrorMessage } from 'src/engine/core-modules/tool-provider/utils/build-tool-execution-failure.util';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
@@ -225,10 +226,12 @@ export class UpdatePageLayoutWidgetTool extends BaseTool<
         },
       };
     } catch (error) {
+      const errorMessage = getToolExecutionErrorMessage(error);
+
       return {
         success: false,
-        message: `Failed to update widget: ${error.message}`,
-        error: error.message,
+        message: `Failed to update widget: ${errorMessage}`,
+        error: errorMessage,
       };
     }
   }

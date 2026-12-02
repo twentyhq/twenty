@@ -168,4 +168,22 @@ describe('buildRecomputeRecordAccessGroupIdsQuery', () => {
       });
     },
   );
+
+  it('should only update the records it can lock and return the others as skipped', () => {
+    const { sql } = buildRecomputeRecordAccessGroupIdsQuery({
+      workspaceId: WORKSPACE_ID,
+      flatObjectMetadata: note,
+      recordAccessGroupSQLConditions: [{ compactId: 7, sqlCondition: null }],
+      accessGroupValueLookupIdsSQLConditions: [],
+      resolvedRelatedRecordPaths: [],
+      metadataMaps: { featureFlagsMap: {}, rolesPermissions: {} },
+      recordIds: ['note-id'],
+    });
+
+    expect(sql).toContain('FOR NO KEY UPDATE SKIP LOCKED');
+    expect(sql).toContain(
+      'WHERE "record"."id" IN (SELECT "id" FROM "lockedRecord")',
+    );
+    expect(sql).toContain('SELECT "id", TRUE AS "isSkipped"');
+  });
 });

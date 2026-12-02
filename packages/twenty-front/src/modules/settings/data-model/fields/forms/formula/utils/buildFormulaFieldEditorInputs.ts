@@ -1,5 +1,7 @@
 import { type ValidationRuleFieldDescriptor } from 'twenty-shared/types';
 import {
+  getFieldMetadataFormulaEvaluation,
+  isDefined,
   isQueryTimeFormulaFieldMetadata,
   isValidationRulePreviousValuePath,
 } from 'twenty-shared/utils';
@@ -48,11 +50,27 @@ export const buildFormulaFieldEditorInputs = ({
   const storedObjectMetadataItems =
     objectMetadataItems.map(withStoredFieldsOnly);
 
+  const formulaEvaluationByFieldName = new Map(
+    storedObjectMetadataItem.fields.map((fieldMetadataItem) => [
+      fieldMetadataItem.name,
+      getFieldMetadataFormulaEvaluation(fieldMetadataItem),
+    ]),
+  );
+
   return {
+    // A formula computed on save cannot read one computed in the background, so the compiler needs to tell them apart
     fields: buildValidationRuleFieldDescriptors({
       objectMetadataItem: storedObjectMetadataItem,
       objectMetadataItems: storedObjectMetadataItems,
       readableRelationTypes: FORMULA_READABLE_RELATION_TYPES,
+    }).map((fieldDescriptor) => {
+      const formulaEvaluation = formulaEvaluationByFieldName.get(
+        fieldDescriptor.name,
+      );
+
+      return isDefined(formulaEvaluation)
+        ? { ...fieldDescriptor, formulaEvaluation }
+        : fieldDescriptor;
     }),
     editorFields: buildValidationRuleEditorFields({
       objectMetadataItem: storedObjectMetadataItem,

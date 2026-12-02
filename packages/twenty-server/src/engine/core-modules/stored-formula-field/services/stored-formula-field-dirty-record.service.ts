@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import { isNonEmptyArray } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { InjectCacheStorage } from 'src/engine/core-modules/cache-storage/decorators/cache-storage.decorator';
 import { CacheStorageService } from 'src/engine/core-modules/cache-storage/services/cache-storage.service';
@@ -44,6 +44,25 @@ export class StoredFormulaFieldDirtyRecordService {
     );
 
     await this.scheduleRecompute({ workspaceId, objectMetadataId });
+  }
+
+  async markProcessingRecordsDirty({
+    workspaceId,
+    objectMetadataId,
+  }: RecomputeDirtyStoredFormulaRecordsJobData): Promise<void> {
+    const processingRecordIds = await this.cacheStorageService.setMembers(
+      this.getKey({
+        prefix: 'processing-record-ids',
+        workspaceId,
+        objectMetadataId,
+      }),
+    );
+
+    await this.markRecordsDirty({
+      workspaceId,
+      objectMetadataId,
+      recordIds: processingRecordIds,
+    });
   }
 
   async popDirtyRecordIds({
@@ -107,40 +126,52 @@ export class StoredFormulaFieldDirtyRecordService {
   async acquireRecomputeRun({
     workspaceId,
     objectMetadataId,
-  }: RecomputeDirtyStoredFormulaRecordsJobData): Promise<boolean> {
-    return this.cacheStorageService.setIfAbsent(
-      this.getKey({
+  }: RecomputeDirtyStoredFormulaRecordsJobData): Promise<string | undefined> {
+    const runToken = await this.cacheStorageService.acquireLock({
+      key: this.getKey({
         prefix: 'recompute-running',
         workspaceId,
         objectMetadataId,
       }),
-      true,
-      STORED_FORMULA_FIELD_RECOMPUTE_RUN_TTL_MS,
-    );
+      ttl: STORED_FORMULA_FIELD_RECOMPUTE_RUN_TTL_MS,
+    });
+
+    return isDefined(runToken) ? runToken : undefined;
   }
 
   async releaseRecomputeRun({
     workspaceId,
     objectMetadataId,
-  }: RecomputeDirtyStoredFormulaRecordsJobData): Promise<void> {
-    await this.cacheStorageService.del(
-      this.getKey({
+    runToken,
+  }: Pick<
+    RecomputeDirtyStoredFormulaRecordsJobData,
+    'workspaceId' | 'objectMetadataId'
+  > & {
+    runToken: string;
+  }): Promise<void> {
+    await this.cacheStorageService.releaseLock({
+      key: this.getKey({
         prefix: 'recompute-running',
         workspaceId,
         objectMetadataId,
       }),
-    );
+      ownerToken: runToken,
+    });
   }
 
+  // The debounce gathers the writes of a burst; a run continuing a drain has nothing to wait for
   async scheduleRecompute({
     workspaceId,
     objectMetadataId,
-  }: RecomputeDirtyStoredFormulaRecordsJobData): Promise<void> {
+    shouldRunAtOnce = false,
+  }: RecomputeDirtyStoredFormulaRecordsJobData & {
+    shouldRunAtOnce?: boolean;
+  }): Promise<void> {
     await this.messageQueueService.add<RecomputeDirtyStoredFormulaRecordsJobData>(
       RECOMPUTE_DIRTY_STORED_FORMULA_RECORDS_JOB_NAME,
       { workspaceId, objectMetadataId },
       {
-        delay: STORED_FORMULA_FIELD_RECOMPUTE_DEBOUNCE_MS,
+        delay: shouldRunAtOnce ? 0 : STORED_FORMULA_FIELD_RECOMPUTE_DEBOUNCE_MS,
         deduplication: {
           id: `stored-formula-field-recompute:${workspaceId}:${objectMetadataId}`,
           keepLastIfActive: true,
