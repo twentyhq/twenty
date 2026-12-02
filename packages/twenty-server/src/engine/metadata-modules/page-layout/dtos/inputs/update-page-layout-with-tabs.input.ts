@@ -52,9 +52,7 @@ export class UpdatePageLayoutWithTabsInput {
   @Field(() => [UpdatePageLayoutFilterInput], { nullable: true })
   @ValidateIf((_input, value) => value !== undefined)
   @IsArray()
-  @ArrayUnique((filter: UpdatePageLayoutFilterInput) =>
-    filter?.id?.toLowerCase(),
-  )
+  @ArrayUnique((filter: UpdatePageLayoutFilterInput) => filter.id.toLowerCase())
   @ValidateNested({ each: true })
   @Type(() => UpdatePageLayoutFilterInput)
   filters?: UpdatePageLayoutFilterInput[];

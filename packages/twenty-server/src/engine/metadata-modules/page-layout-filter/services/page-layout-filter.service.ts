@@ -5,10 +5,6 @@ import { computeDiffBetweenObjects, isDefined } from 'twenty-shared/utils';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
-import {
-  ForbiddenError,
-  UserInputError,
-} from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { type FlatEntityToCreateDeleteUpdate } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-to-create-delete-update.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
@@ -24,6 +20,10 @@ import { resolveEffectiveFlatEntity } from 'src/engine/metadata-modules/override
 import { sanitizeOverridableEntityInput } from 'src/engine/metadata-modules/overrides/utils/sanitize-overridable-entity-input.util';
 import { type UpdatePageLayoutFilterInput } from 'src/engine/metadata-modules/page-layout-filter/dtos/inputs/update-page-layout-filter.input';
 import { type PageLayoutFilterDTO } from 'src/engine/metadata-modules/page-layout-filter/dtos/page-layout-filter.dto';
+import {
+  PageLayoutFilterException,
+  PageLayoutFilterExceptionCode,
+} from 'src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception';
 import { type PageLayoutDTO } from 'src/engine/metadata-modules/page-layout/dtos/page-layout.dto';
 
 @Injectable()
@@ -109,8 +109,9 @@ export class PageLayoutFilterService {
         workspaceId,
       ))
     ) {
-      throw new ForbiddenError(
+      throw new PageLayoutFilterException(
         'Dashboard filters are disabled for this workspace',
+        PageLayoutFilterExceptionCode.PAGE_LAYOUT_FILTERS_DISABLED,
       );
     }
 
@@ -140,8 +141,9 @@ export class PageLayoutFilterService {
         (existingFilter.pageLayoutId !== pageLayout.id ||
           isDefined(existingFilter.deletedAt))
       ) {
-        throw new UserInputError(
+        throw new PageLayoutFilterException(
           'Filter ID is unavailable for this page layout',
+          PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
         );
       }
 
@@ -245,16 +247,18 @@ export class PageLayoutFilterService {
           updatedAt: now,
         };
 
-        return idsToRestore.has(id)
-          ? dispatchIsActiveUpdateToAuthoredOverride({
-              metadataName: 'pageLayoutFilter',
-              flatEntity: updatedFilter,
-              isActive: true,
-              authorUniversalIdentifier:
-                workspaceCustomApplicationUniversalIdentifier,
-              workspaceCustomApplicationUniversalIdentifier,
-            })
-          : updatedFilter;
+        if (!idsToRestore.has(id)) {
+          return updatedFilter;
+        }
+
+        return dispatchIsActiveUpdateToAuthoredOverride({
+          metadataName: 'pageLayoutFilter',
+          flatEntity: updatedFilter,
+          isActive: true,
+          authorUniversalIdentifier:
+            workspaceCustomApplicationUniversalIdentifier,
+          workspaceCustomApplicationUniversalIdentifier,
+        });
       },
     );
 

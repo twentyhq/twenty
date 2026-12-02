@@ -19,7 +19,10 @@ export const reconstructFlatPageLayoutFilters = ({
 }: {
   pageLayoutId: string;
   filterIds?: string[];
-  flatPageLayoutFilterMaps: FlatPageLayoutFilterMaps;
+  flatPageLayoutFilterMaps: Pick<
+    FlatPageLayoutFilterMaps,
+    'byUniversalIdentifier' | 'universalIdentifierById'
+  >;
 }): FlatPageLayoutFilter[] => {
   // Layout cache entries written before the inverse relation lack filterIds.
   const filters = isDefined(filterIds)

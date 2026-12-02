@@ -1,13 +1,16 @@
 import { createOnePageLayout } from 'test/integration/metadata/suites/page-layout/utils/create-one-page-layout.util';
 import { destroyOnePageLayout } from 'test/integration/metadata/suites/page-layout/utils/destroy-one-page-layout.util';
 import { findOnePageLayout } from 'test/integration/metadata/suites/page-layout/utils/find-one-page-layout.util';
+import { updateOnePageLayoutWithTabsAndWidgetsQueryFactory } from 'test/integration/metadata/suites/page-layout/utils/update-one-page-layout-with-tabs-and-widgets-query-factory.util';
 import { updateOnePageLayoutWithTabsAndWidgets } from 'test/integration/metadata/suites/page-layout/utils/update-one-page-layout-with-tabs-and-widgets.util';
+import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import {
   FeatureFlagKey,
   PageLayoutType,
   ViewFilterOperand,
 } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
 import { PageLayoutFilterType } from 'src/engine/metadata-modules/page-layout-filter/enums/page-layout-filter-type.enum';
@@ -39,7 +42,13 @@ describe('Page layout filters', () => {
     tabs: [{ id: tabId, title: 'Overview', position: 0, widgets: [] }],
   });
 
-  const createDateFilter = (label: string, position: number) => ({
+  const createDateFilter = ({
+    label,
+    position,
+  }: {
+    label: string;
+    position: number;
+  }) => ({
     id: v4(),
     label,
     position,
@@ -62,20 +71,20 @@ describe('Page layout filters', () => {
   });
 
   afterEach(async () => {
-    if (pageLayoutId) {
+    if (isDefined(pageLayoutId)) {
       await destroyOnePageLayout({ input: { id: pageLayoutId } });
     }
   });
 
   it('saves, updates, preserves and clears dashboard filters through the layout', async () => {
     const dateRangeFilter = {
-      ...createDateFilter('Date range', 0),
+      ...createDateFilter({ label: 'Date range', position: 0 }),
       defaultValue: {
         operand: ViewFilterOperand.IS_BETWEEN,
         value: JSON.stringify({ start: '2026-01-01', end: '2026-01-31' }),
       },
     };
-    const dateFilter = createDateFilter('Created date', 1);
+    const dateFilter = createDateFilter({ label: 'Created date', position: 1 });
 
     const created = await updateOnePageLayoutWithTabsAndWidgets({
       input: { ...getLayoutInput(), filters: [dateFilter, dateRangeFilter] },
@@ -142,8 +151,24 @@ describe('Page layout filters', () => {
     expect(reloadedAfterClear.data.getPageLayout?.filters).toEqual([]);
   });
 
+  it('rejects an explicit null filter list', async () => {
+    const request = updateOnePageLayoutWithTabsAndWidgetsQueryFactory({
+      input: getLayoutInput(),
+    });
+
+    const { body } = await makeMetadataApiRequest({
+      ...request,
+      variables: {
+        ...request.variables,
+        input: { ...request.variables.input, filters: null },
+      },
+    });
+
+    expect(body.errors?.[0]?.extensions?.code).toBe('BAD_USER_INPUT');
+  });
+
   it('allows a workspace member to read filters and requires LAYOUTS to edit them', async () => {
-    const filter = createDateFilter('Visible date', 0);
+    const filter = createDateFilter({ label: 'Visible date', position: 0 });
     const created = await updateOnePageLayoutWithTabsAndWidgets({
       input: { ...getLayoutInput(), filters: [filter] },
     });
@@ -169,7 +194,7 @@ describe('Page layout filters', () => {
   });
 
   it('hides filters while the flag is off and allows saves that omit filters', async () => {
-    const filter = createDateFilter('Reporting date', 0);
+    const filter = createDateFilter({ label: 'Reporting date', position: 0 });
     const created = await updateOnePageLayoutWithTabsAndWidgets({
       input: { ...getLayoutInput(), filters: [filter] },
     });
@@ -228,7 +253,7 @@ describe('Page layout filters', () => {
         name: 'Invalid layout edit',
         filters: [
           {
-            ...createDateFilter('Invalid date', 0),
+            ...createDateFilter({ label: 'Invalid date', position: 0 }),
             defaultValue: {
               operand: ViewFilterOperand.IS_BETWEEN,
               value: 'invalid',
