@@ -2,31 +2,31 @@ import { msg } from '@lingui/core/macro';
 import { ALL_METADATA_NAME } from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
 
-import { type PrivateUniversalIdentifiersByMetadataName } from 'src/engine/core-modules/application/application-manifest/types/private-universal-identifiers-by-metadata-name.type';
-import { findPrivateReference } from 'src/engine/core-modules/application/application-manifest/utils/find-private-reference.util';
-import { getPrivatableReferences } from 'src/engine/core-modules/application/application-manifest/utils/get-privatable-references.util';
 import { FlatEntityMapsExceptionCode } from 'src/engine/metadata-modules/flat-entity/exceptions/flat-entity-maps.exception';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
 import { EMPTY_ORCHESTRATOR_FAILURE_REPORT } from 'src/engine/workspace-manager/workspace-migration/constant/empty-orchestrator-failure-report.constant';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
+import { type HiddenPrivatableUniversalIdentifiers } from 'src/engine/permissions/metadata-permissions/types/hidden-privatable-universal-identifiers.type';
+import { findHiddenPrivatableReference } from 'src/engine/permissions/metadata-permissions/utils/find-hidden-privatable-reference.util';
+import { getPrivatableReferences } from 'src/engine/permissions/metadata-permissions/utils/get-privatable-references.util';
 import { pushToOrchestratorFailureReport } from 'src/engine/workspace-manager/workspace-migration/utils/merge-orchestrator-failure-reports.util';
 
 export const validateManifestDoesNotReferencePrivateMetadataOrThrow = ({
   toAllUniversalFlatEntityMaps,
-  privateUniversalIdentifiersByMetadataName,
+  hiddenPrivatableUniversalIdentifiers,
 }: {
   toAllUniversalFlatEntityMaps: AllFlatEntityMaps;
-  privateUniversalIdentifiersByMetadataName: PrivateUniversalIdentifiersByMetadataName;
+  hiddenPrivatableUniversalIdentifiers: HiddenPrivatableUniversalIdentifiers;
 }): void => {
   const report = EMPTY_ORCHESTRATOR_FAILURE_REPORT();
   let hasFailure = false;
 
   for (const metadataName of Object.values(ALL_METADATA_NAME)) {
-    const privatableReferences = getPrivatableReferences({
-      metadataName,
-      privateUniversalIdentifiersByMetadataName,
-    });
+    const privatableReferences = getPrivatableReferences(metadataName).filter(
+      (reference) =>
+        hiddenPrivatableUniversalIdentifiers[reference.metadataName].size > 0,
+    );
 
     if (privatableReferences.length === 0) {
       continue;
@@ -38,10 +38,10 @@ export const validateManifestDoesNotReferencePrivateMetadataOrThrow = ({
     for (const flatEntity of Object.values(
       flatEntityMaps.byUniversalIdentifier,
     ).filter(isDefined)) {
-      const privateReference = findPrivateReference({
+      const privateReference = findHiddenPrivatableReference({
         flatEntity,
         privatableReferences,
-        privateUniversalIdentifiersByMetadataName,
+        hiddenPrivatableUniversalIdentifiers,
       });
 
       if (!isDefined(privateReference)) {

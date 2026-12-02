@@ -19,7 +19,6 @@ import {
   generateViewUserFriendlyExceptionMessage,
 } from 'src/engine/metadata-modules/view/exceptions/view.exception';
 import { ViewService } from 'src/engine/metadata-modules/view/services/view.service';
-import { isViewVisibleToCaller } from 'src/engine/metadata-modules/view/utils/is-view-visible-to-caller.util';
 
 @Injectable()
 export class ViewAccessService {
@@ -49,10 +48,7 @@ export class ViewAccessService {
       accessContext.workspaceId,
     );
 
-    if (
-      !isDefined(view) ||
-      !isViewVisibleToCaller({ view, authContext: accessContext.authContext })
-    ) {
+    if (!isDefined(view)) {
       return true;
     }
 
@@ -102,10 +98,7 @@ export class ViewAccessService {
       accessContext.workspaceId,
     );
 
-    if (
-      !isDefined(view) ||
-      !isViewVisibleToCaller({ view, authContext: accessContext.authContext })
-    ) {
+    if (!isDefined(view)) {
       throw new ViewException(
         `View with id ${viewId} not found`,
         ViewExceptionCode.VIEW_NOT_FOUND,

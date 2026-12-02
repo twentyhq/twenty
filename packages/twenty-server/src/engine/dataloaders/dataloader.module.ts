@@ -7,6 +7,7 @@ import { ApplicationRegistrationVariableModule } from 'src/engine/core-modules/a
 import { DataloaderService } from 'src/engine/dataloaders/dataloader.service';
 import { FieldMetadataConnectionLoaderFactory } from 'src/engine/dataloaders/factories/field-metadata-connection-loader.factory';
 import { IndexMetadataConnectionLoaderFactory } from 'src/engine/dataloaders/factories/index-metadata-connection-loader.factory';
+import { CallerVisibleFlatEntityMapsModule } from 'src/engine/permissions/metadata-permissions/caller-visible-flat-entity-maps.module';
 import { WorkspaceManyOrAllFlatEntityMapsCacheModule } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.module';
 import { RowLevelPermissionModule } from 'src/engine/metadata-modules/row-level-permission-predicate/row-level-permission.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
@@ -15,6 +16,7 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
   imports: [
     ApplicationTranslationCatalogModule,
     WorkspaceManyOrAllFlatEntityMapsCacheModule,
+    CallerVisibleFlatEntityMapsModule,
     ApplicationRegistrationModule,
     ApplicationRegistrationVariableModule,
     RowLevelPermissionModule,

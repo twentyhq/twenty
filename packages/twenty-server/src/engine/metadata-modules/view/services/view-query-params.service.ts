@@ -52,11 +52,10 @@ export class ViewQueryParamsService {
     workspaceId: string;
     currentWorkspaceMemberId?: string;
   }): Promise<ViewQueryParams> {
-    const view =
-      await this.viewService.findByIdWithRelationsVisibleToCallerOrThrow({
-        id: viewId,
-        workspaceId,
-      });
+    const view = await this.viewService.findByIdWithRelationsOrThrow({
+      id: viewId,
+      workspaceId,
+    });
 
     const { flatObjectMetadataMaps, flatFieldMetadataMaps } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(

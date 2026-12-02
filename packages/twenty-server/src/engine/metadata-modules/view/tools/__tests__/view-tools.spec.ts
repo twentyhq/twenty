@@ -799,13 +799,7 @@ describe('View tools', () => {
       });
 
       it('should treat another users unlisted view as missing for a Views holder', async () => {
-        const existingView = {
-          ...mockView,
-          isPrivate: true,
-          createdByUserWorkspaceId: 'other-user-workspace-id',
-        };
-
-        viewService.findById.mockResolvedValue(existingView as any);
+        viewService.findById.mockResolvedValue(null);
 
         const tools = buildViewTools({
           workspaceId: mockWorkspaceId,
@@ -824,13 +818,7 @@ describe('View tools', () => {
       it('should treat another users unlisted view as missing without the Views permission', async () => {
         settingPermissionsService.hasPermissionFlag.mockResolvedValue(false);
 
-        const existingView = {
-          ...mockView,
-          isPrivate: true,
-          createdByUserWorkspaceId: 'other-user-workspace-id',
-        };
-
-        viewService.findById.mockResolvedValue(existingView as any);
+        viewService.findById.mockResolvedValue(null);
 
         const tools = buildViewTools({
           workspaceId: mockWorkspaceId,
@@ -1120,13 +1108,7 @@ describe('View tools', () => {
       it('should treat another users unlisted view as missing without the Views permission', async () => {
         settingPermissionsService.hasPermissionFlag.mockResolvedValue(false);
 
-        const existingView = {
-          ...mockView,
-          isPrivate: true,
-          createdByUserWorkspaceId: 'other-user-workspace-id',
-        };
-
-        viewService.findById.mockResolvedValue(existingView as any);
+        viewService.findById.mockResolvedValue(null);
 
         const tools = buildViewTools({
           workspaceId: mockWorkspaceId,
@@ -1196,13 +1178,7 @@ describe('View tools', () => {
       it('should treat another users unlisted view as missing on delete', async () => {
         settingPermissionsService.hasPermissionFlag.mockResolvedValue(false);
 
-        const existingView = {
-          ...mockView,
-          isPrivate: true,
-          createdByUserWorkspaceId: 'other-user-workspace-id',
-        };
-
-        viewService.findById.mockResolvedValue(existingView as any);
+        viewService.findById.mockResolvedValue(null);
 
         const tools = buildViewTools({
           workspaceId: mockWorkspaceId,
@@ -1259,11 +1235,7 @@ describe('View tools', () => {
       it('should treat a sort on another users unlisted view as missing', async () => {
         settingPermissionsService.hasPermissionFlag.mockResolvedValue(false);
 
-        viewService.findById.mockResolvedValue({
-          ...mockView,
-          isPrivate: true,
-          createdByUserWorkspaceId: 'other-user-workspace-id',
-        } as any);
+        viewService.findById.mockResolvedValue(null);
 
         const tools = buildViewTools({
           workspaceId: mockWorkspaceId,
@@ -1301,14 +1273,7 @@ describe('View tools', () => {
         settingPermissionsService.hasPermissionFlag.mockResolvedValue(false);
 
         viewService.findById.mockImplementation(async (viewId) =>
-          viewId === mockViewId
-            ? (mockView as any)
-            : ({
-                ...mockView,
-                id: mockOtherUsersViewId,
-                isPrivate: true,
-                createdByUserWorkspaceId: 'other-user-workspace-id',
-              } as any),
+          viewId === mockViewId ? (mockView as any) : null,
         );
 
         const tools = buildViewTools({

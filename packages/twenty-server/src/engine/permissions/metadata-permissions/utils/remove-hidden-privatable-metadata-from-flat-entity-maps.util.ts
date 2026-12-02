@@ -1,11 +1,11 @@
 import { ALL_METADATA_NAME } from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
 
-import { type PrivateUniversalIdentifiersByMetadataName } from 'src/engine/core-modules/application/application-manifest/types/private-universal-identifiers-by-metadata-name.type';
-import { findPrivateReference } from 'src/engine/core-modules/application/application-manifest/utils/find-private-reference.util';
-import { getPrivatableReferences } from 'src/engine/core-modules/application/application-manifest/utils/get-privatable-references.util';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
+import { type HiddenPrivatableUniversalIdentifiers } from 'src/engine/permissions/metadata-permissions/types/hidden-privatable-universal-identifiers.type';
+import { findHiddenPrivatableReference } from 'src/engine/permissions/metadata-permissions/utils/find-hidden-privatable-reference.util';
+import { getPrivatableReferences } from 'src/engine/permissions/metadata-permissions/utils/get-privatable-references.util';
 import { isPrivatableMetadataName } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-metadata-name.util';
 
 type RemovableFlatEntityMaps = {
@@ -49,44 +49,51 @@ const omitFlatEntities = <TFlatEntityMaps extends RemovableFlatEntityMaps>({
   ),
 });
 
-export const removePrivateMetadataFromAllFlatEntityMaps = ({
-  allFlatEntityMaps,
-  privateUniversalIdentifiersByMetadataName,
+export const removeHiddenPrivatableMetadataFromFlatEntityMaps = <
+  TFlatEntityMaps extends Partial<AllFlatEntityMaps>,
+>({
+  flatEntityMaps,
+  hiddenPrivatableUniversalIdentifiers,
 }: {
-  allFlatEntityMaps: AllFlatEntityMaps;
-  privateUniversalIdentifiersByMetadataName: PrivateUniversalIdentifiersByMetadataName;
-}): AllFlatEntityMaps =>
-  Object.values(ALL_METADATA_NAME).reduce<AllFlatEntityMaps>(
-    (filteredAllFlatEntityMaps, metadataName) => {
-      const privateUniversalIdentifiers = isPrivatableMetadataName(metadataName)
-        ? privateUniversalIdentifiersByMetadataName[metadataName]
-        : new Set<string>();
-      const privatableReferences = getPrivatableReferences({
-        metadataName,
-        privateUniversalIdentifiersByMetadataName,
-      });
+  flatEntityMaps: TFlatEntityMaps;
+  hiddenPrivatableUniversalIdentifiers: HiddenPrivatableUniversalIdentifiers;
+}): TFlatEntityMaps =>
+  Object.values(ALL_METADATA_NAME).reduce<TFlatEntityMaps>(
+    (filteredFlatEntityMaps, metadataName) => {
+      const flatEntityMapsKey = getMetadataFlatEntityMapsKey(metadataName);
+      const metadataFlatEntityMaps: Partial<AllFlatEntityMaps>[typeof flatEntityMapsKey] =
+        filteredFlatEntityMaps[flatEntityMapsKey];
 
-      if (
-        privateUniversalIdentifiers.size === 0 &&
-        privatableReferences.length === 0
-      ) {
-        return filteredAllFlatEntityMaps;
+      if (!isDefined(metadataFlatEntityMaps)) {
+        return filteredFlatEntityMaps;
       }
 
-      const flatEntityMapsKey = getMetadataFlatEntityMapsKey(metadataName);
-      const flatEntityMaps = filteredAllFlatEntityMaps[flatEntityMapsKey];
+      const hiddenUniversalIdentifiers = isPrivatableMetadataName(metadataName)
+        ? hiddenPrivatableUniversalIdentifiers[metadataName]
+        : new Set<string>();
+      const privatableReferences = getPrivatableReferences(metadataName).filter(
+        (reference) =>
+          hiddenPrivatableUniversalIdentifiers[reference.metadataName].size > 0,
+      );
+
+      if (
+        hiddenUniversalIdentifiers.size === 0 &&
+        privatableReferences.length === 0
+      ) {
+        return filteredFlatEntityMaps;
+      }
 
       const universalIdentifiersToRemove = new Set(
-        Object.values(flatEntityMaps.byUniversalIdentifier)
+        Object.values(metadataFlatEntityMaps.byUniversalIdentifier)
           .filter(isDefined)
           .filter(
             (flatEntity) =>
-              privateUniversalIdentifiers.has(flatEntity.universalIdentifier) ||
+              hiddenUniversalIdentifiers.has(flatEntity.universalIdentifier) ||
               isDefined(
-                findPrivateReference({
+                findHiddenPrivatableReference({
                   flatEntity,
                   privatableReferences,
-                  privateUniversalIdentifiersByMetadataName,
+                  hiddenPrivatableUniversalIdentifiers,
                 }),
               ),
           )
@@ -94,16 +101,16 @@ export const removePrivateMetadataFromAllFlatEntityMaps = ({
       );
 
       if (universalIdentifiersToRemove.size === 0) {
-        return filteredAllFlatEntityMaps;
+        return filteredFlatEntityMaps;
       }
 
       return {
-        ...filteredAllFlatEntityMaps,
+        ...filteredFlatEntityMaps,
         [flatEntityMapsKey]: omitFlatEntities({
-          flatEntityMaps,
+          flatEntityMaps: metadataFlatEntityMaps,
           universalIdentifiers: universalIdentifiersToRemove,
         }),
       };
     },
-    allFlatEntityMaps,
+    flatEntityMaps,
   );

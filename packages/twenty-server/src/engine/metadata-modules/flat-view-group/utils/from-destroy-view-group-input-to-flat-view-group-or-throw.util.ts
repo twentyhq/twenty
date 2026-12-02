@@ -6,8 +6,6 @@ import {
 
 import { type FlatViewGroupMaps } from 'src/engine/metadata-modules/flat-view-group/types/flat-view-group-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
-import { findFlatViewVisibleToCaller } from 'src/engine/metadata-modules/flat-view/utils/find-flat-view-visible-to-caller.util';
-import { type FlatViewMaps } from 'src/engine/metadata-modules/flat-view/types/flat-view-maps.type';
 import { type DestroyViewGroupInput } from 'src/engine/metadata-modules/view-group/dtos/inputs/destroy-view-group.input';
 import {
   ViewGroupException,
@@ -18,11 +16,9 @@ import { type UniversalFlatViewGroup } from 'src/engine/workspace-manager/worksp
 export const fromDestroyViewGroupInputToFlatViewGroupOrThrow = ({
   destroyViewGroupInput,
   flatViewGroupMaps,
-  flatViewMaps,
 }: {
   destroyViewGroupInput: DestroyViewGroupInput;
   flatViewGroupMaps: FlatViewGroupMaps;
-  flatViewMaps: FlatViewMaps;
 }): UniversalFlatViewGroup => {
   const { id: viewGroupId } = extractAndSanitizeObjectStringFields(
     destroyViewGroupInput,
@@ -34,15 +30,7 @@ export const fromDestroyViewGroupInputToFlatViewGroupOrThrow = ({
     flatEntityMaps: flatViewGroupMaps,
   });
 
-  if (
-    !isDefined(existingFlatViewGroupToDestroy) ||
-    !isDefined(
-      findFlatViewVisibleToCaller({
-        viewId: existingFlatViewGroupToDestroy.viewId,
-        flatViewMaps,
-      }),
-    )
-  ) {
+  if (!isDefined(existingFlatViewGroupToDestroy)) {
     throw new ViewGroupException(
       t`View group to destroy not found`,
       ViewGroupExceptionCode.VIEW_GROUP_NOT_FOUND,

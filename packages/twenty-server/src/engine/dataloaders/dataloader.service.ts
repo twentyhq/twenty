@@ -29,8 +29,8 @@ import { type FlatAgent } from 'src/engine/metadata-modules/flat-agent/types/fla
 import { type FlatApplicationVariable } from 'src/engine/metadata-modules/flat-application-variable/types/flat-application-variable.type';
 import { type FlatLogicFunction } from 'src/engine/metadata-modules/logic-function/types/flat-logic-function.type';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
-import { findFlatViewVisibleToCaller } from 'src/engine/metadata-modules/flat-view/utils/find-flat-view-visible-to-caller.util';
-import { findManyFlatViewChildrenVisibleToCaller } from 'src/engine/metadata-modules/flat-view/utils/find-many-flat-view-children-visible-to-caller.util';
+import { findManyFlatViewChildren } from 'src/engine/metadata-modules/flat-view/utils/find-many-flat-view-children.util';
+import { CallerVisibleFlatEntityMapsService } from 'src/engine/permissions/metadata-permissions/services/caller-visible-flat-entity-maps.service';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
 import { findManyFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps.util';
@@ -194,6 +194,7 @@ export type ApplicationTranslationCatalogLoaderPayload = {
 export class DataloaderService {
   constructor(
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
+    private readonly callerVisibleFlatEntityMapsService: CallerVisibleFlatEntityMapsService,
     private readonly applicationRegistrationVariableService: ApplicationRegistrationVariableService,
     private readonly applicationRegistrationService: ApplicationRegistrationService,
     private readonly applicationTranslationCatalogService: ApplicationTranslationCatalogService,
@@ -735,17 +736,15 @@ export class DataloaderService {
       const workspaceId = dataLoaderParams[0].workspaceId;
 
       const { flatViewMaps, flatViewFieldGroupMaps } =
-        await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-          {
-            workspaceId,
-            flatMapsKeys: ['flatViewMaps', 'flatViewFieldGroupMaps'],
-          },
-        );
+        await this.callerVisibleFlatEntityMapsService.getOrRecompute({
+          workspaceId,
+          flatMapsKeys: ['flatViewMaps', 'flatViewFieldGroupMaps'],
+        });
 
       return dataLoaderParams.map(({ viewId }) => {
-        const flatView = findFlatViewVisibleToCaller({
-          viewId: viewId,
-          flatViewMaps,
+        const flatView = findFlatEntityByIdInFlatEntityMaps({
+          flatEntityId: viewId,
+          flatEntityMaps: flatViewMaps,
         });
 
         if (!isDefined(flatView)) {
@@ -775,17 +774,11 @@ export class DataloaderService {
     >(async (dataLoaderParams: ViewFieldsByViewFieldGroupIdLoaderPayload[]) => {
       const workspaceId = dataLoaderParams[0].workspaceId;
 
-      const { flatViewMaps, flatViewFieldGroupMaps, flatViewFieldMaps } =
-        await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-          {
-            workspaceId,
-            flatMapsKeys: [
-              'flatViewMaps',
-              'flatViewFieldGroupMaps',
-              'flatViewFieldMaps',
-            ],
-          },
-        );
+      const { flatViewFieldGroupMaps, flatViewFieldMaps } =
+        await this.callerVisibleFlatEntityMapsService.getOrRecompute({
+          workspaceId,
+          flatMapsKeys: ['flatViewFieldGroupMaps', 'flatViewFieldMaps'],
+        });
 
       const viewFieldsByResolvedGroupId = new Map<
         string,
@@ -835,15 +828,6 @@ export class DataloaderService {
           return [];
         }
 
-        const flatView = findFlatViewVisibleToCaller({
-          viewId: flatViewFieldGroup.viewId,
-          flatViewMaps,
-        });
-
-        if (!isDefined(flatView)) {
-          return [];
-        }
-
         return viewFieldsByResolvedGroupId.get(viewFieldGroupId) ?? [];
       });
     });
@@ -857,17 +841,15 @@ export class DataloaderService {
       const workspaceId = dataLoaderParams[0].workspaceId;
 
       const { flatViewMaps, flatViewFieldMaps } =
-        await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-          {
-            workspaceId,
-            flatMapsKeys: ['flatViewMaps', 'flatViewFieldMaps'],
-          },
-        );
+        await this.callerVisibleFlatEntityMapsService.getOrRecompute({
+          workspaceId,
+          flatMapsKeys: ['flatViewMaps', 'flatViewFieldMaps'],
+        });
 
       return dataLoaderParams.map(({ viewId }) => {
-        const flatView = findFlatViewVisibleToCaller({
-          viewId: viewId,
-          flatViewMaps,
+        const flatView = findFlatEntityByIdInFlatEntityMaps({
+          flatEntityId: viewId,
+          flatEntityMaps: flatViewMaps,
         });
 
         if (!isDefined(flatView)) {
@@ -898,15 +880,13 @@ export class DataloaderService {
       const workspaceId = dataLoaderParams[0].workspaceId;
 
       const { flatViewMaps, flatViewFilterMaps } =
-        await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-          {
-            workspaceId,
-            flatMapsKeys: ['flatViewMaps', 'flatViewFilterMaps'],
-          },
-        );
+        await this.callerVisibleFlatEntityMapsService.getOrRecompute({
+          workspaceId,
+          flatMapsKeys: ['flatViewMaps', 'flatViewFilterMaps'],
+        });
 
       return dataLoaderParams.map(({ viewId }) =>
-        findManyFlatViewChildrenVisibleToCaller({
+        findManyFlatViewChildren({
           flatViewMaps,
           flatViewChildMaps: flatViewFilterMaps,
           flatViewChildIdsKey: 'viewFilterIds',
@@ -924,15 +904,13 @@ export class DataloaderService {
       const workspaceId = dataLoaderParams[0].workspaceId;
 
       const { flatViewMaps, flatViewSortMaps } =
-        await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-          {
-            workspaceId,
-            flatMapsKeys: ['flatViewMaps', 'flatViewSortMaps'],
-          },
-        );
+        await this.callerVisibleFlatEntityMapsService.getOrRecompute({
+          workspaceId,
+          flatMapsKeys: ['flatViewMaps', 'flatViewSortMaps'],
+        });
 
       return dataLoaderParams.map(({ viewId }) =>
-        findManyFlatViewChildrenVisibleToCaller({
+        findManyFlatViewChildren({
           flatViewMaps,
           flatViewChildMaps: flatViewSortMaps,
           flatViewChildIdsKey: 'viewSortIds',
@@ -950,15 +928,13 @@ export class DataloaderService {
       const workspaceId = dataLoaderParams[0].workspaceId;
 
       const { flatViewMaps, flatViewGroupMaps } =
-        await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-          {
-            workspaceId,
-            flatMapsKeys: ['flatViewMaps', 'flatViewGroupMaps'],
-          },
-        );
+        await this.callerVisibleFlatEntityMapsService.getOrRecompute({
+          workspaceId,
+          flatMapsKeys: ['flatViewMaps', 'flatViewGroupMaps'],
+        });
 
       return dataLoaderParams.map(({ viewId }) =>
-        findManyFlatViewChildrenVisibleToCaller({
+        findManyFlatViewChildren({
           flatViewMaps,
           flatViewChildMaps: flatViewGroupMaps,
           flatViewChildIdsKey: 'viewGroupIds',
@@ -976,15 +952,13 @@ export class DataloaderService {
       const workspaceId = dataLoaderParams[0].workspaceId;
 
       const { flatViewMaps, flatViewFilterGroupMaps } =
-        await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-          {
-            workspaceId,
-            flatMapsKeys: ['flatViewMaps', 'flatViewFilterGroupMaps'],
-          },
-        );
+        await this.callerVisibleFlatEntityMapsService.getOrRecompute({
+          workspaceId,
+          flatMapsKeys: ['flatViewMaps', 'flatViewFilterGroupMaps'],
+        });
 
       return dataLoaderParams.map(({ viewId }) =>
-        findManyFlatViewChildrenVisibleToCaller({
+        findManyFlatViewChildren({
           flatViewMaps,
           flatViewChildMaps: flatViewFilterGroupMaps,
           flatViewChildIdsKey: 'viewFilterGroupIds',

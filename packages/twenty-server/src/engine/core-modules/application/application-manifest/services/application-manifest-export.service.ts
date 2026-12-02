@@ -13,8 +13,6 @@ import { type ApplicationExport } from 'src/engine/core-modules/application/appl
 import { assertFlatApplicationIsExportable } from 'src/engine/core-modules/application/application-manifest/utils/assert-flat-application-is-exportable.util';
 import { classifyApplicationFlatEntities } from 'src/engine/core-modules/application/application-manifest/utils/classify-application-flat-entities.util';
 import { getApplicationSubAllFlatEntityMaps } from 'src/engine/core-modules/application/application-manifest/utils/get-application-sub-all-flat-entity-maps.util';
-import { getPrivateUniversalIdentifiersByMetadataName } from 'src/engine/core-modules/application/application-manifest/utils/get-private-universal-identifiers-by-metadata-name.util';
-import { removePrivateMetadataFromAllFlatEntityMaps } from 'src/engine/core-modules/application/application-manifest/utils/remove-private-metadata-from-all-flat-entity-maps.util';
 import { reconstructAgentsManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-agents-manifest.util';
 import { buildFormulaFieldDescriptorsFromUniversalFlatEntityMaps } from 'src/engine/metadata-modules/formula-field/utils/build-formula-field-descriptors-from-universal-flat-entity-maps.util';
 import { reconstructEventsManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-events-manifest.util';
@@ -41,6 +39,8 @@ import { ConnectedAccountMetadataService } from 'src/engine/metadata-modules/con
 import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
 import { ADMIN_ROLE_UNIVERSAL_IDENTIFIER } from 'src/engine/metadata-modules/role/constants/admin-role-universal-identifier.constant';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { getHiddenPrivatableUniversalIdentifiers } from 'src/engine/permissions/metadata-permissions/utils/get-hidden-privatable-universal-identifiers.util';
+import { removeHiddenPrivatableMetadataFromFlatEntityMaps } from 'src/engine/permissions/metadata-permissions/utils/remove-hidden-privatable-metadata-from-flat-entity-maps.util';
 
 const PLACEHOLDER_DEFAULT_ROLE_UNIVERSAL_IDENTIFIER =
   ADMIN_ROLE_UNIVERSAL_IDENTIFIER;
@@ -113,13 +113,16 @@ export class ApplicationManifestExportService {
     );
 
     const applicationAllFlatEntityMaps =
-      removePrivateMetadataFromAllFlatEntityMaps({
-        allFlatEntityMaps: getApplicationSubAllFlatEntityMaps({
+      removeHiddenPrivatableMetadataFromFlatEntityMaps({
+        flatEntityMaps: getApplicationSubAllFlatEntityMaps({
           applicationIds: [flatApplication.id],
           fromAllFlatEntityMaps: allFlatEntityMaps,
         }),
-        privateUniversalIdentifiersByMetadataName:
-          getPrivateUniversalIdentifiersByMetadataName(allFlatEntityMaps),
+        hiddenPrivatableUniversalIdentifiers:
+          getHiddenPrivatableUniversalIdentifiers({
+            flatEntityMaps: allFlatEntityMaps,
+            authContext: null,
+          }),
       });
 
     const {

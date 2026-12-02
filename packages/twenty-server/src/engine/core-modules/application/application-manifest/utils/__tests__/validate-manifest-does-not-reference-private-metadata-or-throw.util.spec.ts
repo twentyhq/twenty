@@ -1,4 +1,3 @@
-import { getPrivateUniversalIdentifiersByMetadataName } from 'src/engine/core-modules/application/application-manifest/utils/get-private-universal-identifiers-by-metadata-name.util';
 import {
   buildAllFlatEntityMaps,
   fieldWidgetOn,
@@ -15,23 +14,25 @@ import {
 import { validateManifestDoesNotReferencePrivateMetadataOrThrow } from 'src/engine/core-modules/application/application-manifest/utils/validate-manifest-does-not-reference-private-metadata-or-throw.util';
 import { FlatEntityMapsExceptionCode } from 'src/engine/metadata-modules/flat-entity/exceptions/flat-entity-maps.exception';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
+import { getHiddenPrivatableUniversalIdentifiers } from 'src/engine/permissions/metadata-permissions/utils/get-hidden-privatable-universal-identifiers.util';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 
-const PRIVATE_UNIVERSAL_IDENTIFIERS_BY_METADATA_NAME =
-  getPrivateUniversalIdentifiersByMetadataName(
-    buildAllFlatEntityMaps({
+const HIDDEN_PRIVATABLE_UNIVERSAL_IDENTIFIERS =
+  getHiddenPrivatableUniversalIdentifiers({
+    flatEntityMaps: buildAllFlatEntityMaps({
       views: [PRIVATE_VIEW],
       agents: [PRIVATE_AGENT],
       workflows: [PRIVATE_WORKFLOW],
     }),
-  );
+    authContext: null,
+  });
 
 const findFailureReport = (toAllUniversalFlatEntityMaps: AllFlatEntityMaps) => {
   try {
     validateManifestDoesNotReferencePrivateMetadataOrThrow({
       toAllUniversalFlatEntityMaps,
-      privateUniversalIdentifiersByMetadataName:
-        PRIVATE_UNIVERSAL_IDENTIFIERS_BY_METADATA_NAME,
+      hiddenPrivatableUniversalIdentifiers:
+        HIDDEN_PRIVATABLE_UNIVERSAL_IDENTIFIERS,
     });
   } catch (error) {
     if (error instanceof WorkspaceMigrationBuilderException) {

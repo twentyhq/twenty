@@ -6,6 +6,7 @@ import { ViewSortController } from 'src/engine/metadata-modules/view-sort/contro
 import { ViewSortResolver } from 'src/engine/metadata-modules/view-sort/resolvers/view-sort.resolver';
 import { ViewSortService } from 'src/engine/metadata-modules/view-sort/services/view-sort.service';
 import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace-migration/workspace-migration.module';
+import { CallerVisibleFlatEntityMapsModule } from 'src/engine/permissions/metadata-permissions/caller-visible-flat-entity-maps.module';
 import { WorkspaceManyOrAllFlatEntityMapsCacheModule } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.module';
 
 @Module({
@@ -13,6 +14,7 @@ import { WorkspaceManyOrAllFlatEntityMapsCacheModule } from 'src/engine/metadata
     ApplicationModule,
     WorkspaceMigrationModule,
     WorkspaceManyOrAllFlatEntityMapsCacheModule,
+    CallerVisibleFlatEntityMapsModule,
     ViewPermissionsModule,
   ],
   controllers: [ViewSortController],

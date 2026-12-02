@@ -9,8 +9,8 @@ import { buildApplicationWorkflowCronTriggerCacheEntries } from 'src/engine/core
 import { addValidationRuleManifestsToFlatEntityMapsOrThrow } from 'src/engine/core-modules/application/application-manifest/utils/add-validation-rule-manifests-to-flat-entity-maps-or-throw.util';
 import { addWorkflowManifestsToFlatEntityMapsOrThrow } from 'src/engine/core-modules/application/application-manifest/utils/add-workflow-manifests-to-flat-entity-maps-or-throw.util';
 import { preallocateWorkflowReferenceIds } from 'src/engine/core-modules/application/application-manifest/utils/preallocate-workflow-reference-ids.util';
-import { getPrivateUniversalIdentifiersByMetadataName } from 'src/engine/core-modules/application/application-manifest/utils/get-private-universal-identifiers-by-metadata-name.util';
-import { removePrivateMetadataFromAllFlatEntityMaps } from 'src/engine/core-modules/application/application-manifest/utils/remove-private-metadata-from-all-flat-entity-maps.util';
+import { getHiddenPrivatableUniversalIdentifiers } from 'src/engine/permissions/metadata-permissions/utils/get-hidden-privatable-universal-identifiers.util';
+import { removeHiddenPrivatableMetadataFromFlatEntityMaps } from 'src/engine/permissions/metadata-permissions/utils/remove-hidden-privatable-metadata-from-flat-entity-maps.util';
 import { validateManifestDoesNotReferencePrivateMetadataOrThrow } from 'src/engine/core-modules/application/application-manifest/utils/validate-manifest-does-not-reference-private-metadata-or-throw.util';
 import { buildAllFlatEntityOperationRecordByMetadataNameFromFromTo } from 'src/engine/core-modules/application/application-manifest/utils/build-all-flat-entity-operation-record-by-metadata-name-from-from-to.util';
 import { buildFromToAllUniversalFlatEntityMaps } from 'src/engine/core-modules/application/application-manifest/utils/build-from-to-all-universal-flat-entity-maps.util';
@@ -215,16 +215,20 @@ export class ApplicationManifestMigrationService {
       ApplicationManifestMigrationService.name,
     );
 
-    const privateUniversalIdentifiersByMetadataName =
-      getPrivateUniversalIdentifiersByMetadataName(existingAllFlatEntityMaps);
+    const hiddenPrivatableUniversalIdentifiers =
+      getHiddenPrivatableUniversalIdentifiers({
+        flatEntityMaps: existingAllFlatEntityMaps,
+        authContext: null,
+      });
 
-    const fromAllFlatEntityMaps = removePrivateMetadataFromAllFlatEntityMaps({
-      allFlatEntityMaps: getApplicationSubAllFlatEntityMaps({
-        applicationIds: [ownerFlatApplication.id],
-        fromAllFlatEntityMaps: existingAllFlatEntityMaps,
-      }),
-      privateUniversalIdentifiersByMetadataName,
-    });
+    const fromAllFlatEntityMaps =
+      removeHiddenPrivatableMetadataFromFlatEntityMaps({
+        flatEntityMaps: getApplicationSubAllFlatEntityMaps({
+          applicationIds: [ownerFlatApplication.id],
+          fromAllFlatEntityMaps: existingAllFlatEntityMaps,
+        }),
+        hiddenPrivatableUniversalIdentifiers,
+      });
 
     const toAllUniversalFlatEntityMaps =
       this.computeManifestFlatEntityMapsService.compute({
@@ -301,7 +305,7 @@ export class ApplicationManifestMigrationService {
 
     validateManifestDoesNotReferencePrivateMetadataOrThrow({
       toAllUniversalFlatEntityMaps,
-      privateUniversalIdentifiersByMetadataName,
+      hiddenPrivatableUniversalIdentifiers,
     });
 
     const fromToFlatEntityOperationRecordByMetadataName =

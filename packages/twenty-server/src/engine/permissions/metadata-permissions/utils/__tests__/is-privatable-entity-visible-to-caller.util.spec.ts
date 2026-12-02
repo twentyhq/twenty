@@ -125,4 +125,17 @@ describe('isPrivatableEntityVisibleToCaller', () => {
       isPrivatableEntityVisibleToCaller({ privatableEntity: privateEntity }),
     ).toBe(false);
   });
+
+  it('treats a null caller as no caller, even inside a request', () => {
+    expect(
+      workspaceAuthContextStorage.run(
+        buildMemberAuthContext(OWNER_USER_WORKSPACE_ID),
+        () =>
+          isPrivatableEntityVisibleToCaller({
+            privatableEntity: privateEntity,
+            authContext: null,
+          }),
+      ),
+    ).toBe(false);
+  });
 });

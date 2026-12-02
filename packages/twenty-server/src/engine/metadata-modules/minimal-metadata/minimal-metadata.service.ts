@@ -17,7 +17,7 @@ import { getWorkspaceCustomApplicationUniversalIdentifierOrThrow } from 'src/eng
 import { resolveEffectiveEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-entity-property.util';
 import { resolveEffectiveFlatEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity-property.util';
 import { belongsToTwentyStandardApp } from 'src/engine/metadata-modules/utils/belongs-to-twenty-standard-app.util';
-import { isViewVisibleToCaller } from 'src/engine/metadata-modules/view/utils/is-view-visible-to-caller.util';
+import { CallerVisibleFlatEntityMapsService } from 'src/engine/permissions/metadata-permissions/services/caller-visible-flat-entity-maps.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { type WorkspaceCacheKeyName } from 'src/engine/workspace-cache/types/workspace-cache-key.type';
 
@@ -37,6 +37,7 @@ const flatMapsKeyToMetadataName = (
 export class MinimalMetadataService {
   constructor(
     private readonly workspaceCacheService: WorkspaceCacheService,
+    private readonly callerVisibleFlatEntityMapsService: CallerVisibleFlatEntityMapsService,
     private readonly i18nService: I18nService,
   ) {}
 
@@ -53,11 +54,14 @@ export class MinimalMetadataService {
       { flatObjectMetadataMaps, flatViewMaps, flatApplicationMaps },
       cacheHashes,
     ] = await Promise.all([
-      this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatApplicationMaps',
-        'flatObjectMetadataMaps',
-        'flatViewMaps',
-      ]),
+      this.callerVisibleFlatEntityMapsService.getOrRecompute({
+        workspaceId,
+        flatMapsKeys: [
+          'flatApplicationMaps',
+          'flatObjectMetadataMaps',
+          'flatViewMaps',
+        ],
+      }),
       this.workspaceCacheService.getCacheHashes(
         workspaceId,
         ALL_FLAT_ENTITY_MAPS_PROPERTIES as WorkspaceCacheKeyName[],
@@ -142,7 +146,6 @@ export class MinimalMetadataService {
     )
       .filter(isDefined)
       .filter((flatView) => flatView.workspaceId === workspaceId)
-      .filter((flatView) => isViewVisibleToCaller({ view: flatView }))
       .map((flatView) => ({
         id: flatView.id,
         type: flatView.type,

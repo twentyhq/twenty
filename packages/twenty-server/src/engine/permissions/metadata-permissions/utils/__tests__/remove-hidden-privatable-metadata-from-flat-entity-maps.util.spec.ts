@@ -1,4 +1,3 @@
-import { getPrivateUniversalIdentifiersByMetadataName } from 'src/engine/core-modules/application/application-manifest/utils/get-private-universal-identifiers-by-metadata-name.util';
 import {
   buildAllFlatEntityMaps,
   fieldWidgetOn,
@@ -12,25 +11,29 @@ import {
   viewNavigationMenuItem,
   WORKFLOW_VERSION,
 } from 'src/engine/core-modules/application/application-manifest/utils/__tests__/private-metadata-flat-entities.test-util';
-import { removePrivateMetadataFromAllFlatEntityMaps } from 'src/engine/core-modules/application/application-manifest/utils/remove-private-metadata-from-all-flat-entity-maps.util';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
+import { getHiddenPrivatableUniversalIdentifiers } from 'src/engine/permissions/metadata-permissions/utils/get-hidden-privatable-universal-identifiers.util';
+import { removeHiddenPrivatableMetadataFromFlatEntityMaps } from 'src/engine/permissions/metadata-permissions/utils/remove-hidden-privatable-metadata-from-flat-entity-maps.util';
 
-const removePrivateMetadata = ({
+const removeHiddenMetadata = ({
   applicationAllFlatEntityMaps,
   existingAllFlatEntityMaps = applicationAllFlatEntityMaps,
 }: {
   applicationAllFlatEntityMaps: AllFlatEntityMaps;
   existingAllFlatEntityMaps?: AllFlatEntityMaps;
 }) =>
-  removePrivateMetadataFromAllFlatEntityMaps({
-    allFlatEntityMaps: applicationAllFlatEntityMaps,
-    privateUniversalIdentifiersByMetadataName:
-      getPrivateUniversalIdentifiersByMetadataName(existingAllFlatEntityMaps),
+  removeHiddenPrivatableMetadataFromFlatEntityMaps({
+    flatEntityMaps: applicationAllFlatEntityMaps,
+    hiddenPrivatableUniversalIdentifiers:
+      getHiddenPrivatableUniversalIdentifiers({
+        flatEntityMaps: existingAllFlatEntityMaps,
+        authContext: null,
+      }),
   });
 
-describe('removePrivateMetadataFromAllFlatEntityMaps', () => {
+describe('removeHiddenPrivatableMetadataFromFlatEntityMaps', () => {
   it('removes a private agent and its role assignment from every index', () => {
-    const result = removePrivateMetadata({
+    const result = removeHiddenMetadata({
       applicationAllFlatEntityMaps: buildAllFlatEntityMaps({
         agents: [SHARED_AGENT, PRIVATE_AGENT],
         roleTargets: [
@@ -58,7 +61,7 @@ describe('removePrivateMetadataFromAllFlatEntityMaps', () => {
   });
 
   it('removes a private view and its navigation item', () => {
-    const result = removePrivateMetadata({
+    const result = removeHiddenMetadata({
       applicationAllFlatEntityMaps: buildAllFlatEntityMaps({
         views: [SHARED_VIEW, PRIVATE_VIEW],
         navigationMenuItems: [viewNavigationMenuItem(PRIVATE_VIEW)],
@@ -72,7 +75,7 @@ describe('removePrivateMetadataFromAllFlatEntityMaps', () => {
   });
 
   it('treats a view made private through an override as private', () => {
-    const result = removePrivateMetadata({
+    const result = removeHiddenMetadata({
       applicationAllFlatEntityMaps: buildAllFlatEntityMaps({
         views: [
           {
@@ -97,7 +100,7 @@ describe('removePrivateMetadataFromAllFlatEntityMaps', () => {
       applicationUniversalIdentifier: 'other-application-universal-identifier',
     };
 
-    const result = removePrivateMetadata({
+    const result = removeHiddenMetadata({
       applicationAllFlatEntityMaps: buildAllFlatEntityMaps({
         navigationMenuItems: [
           viewNavigationMenuItem(otherApplicationPrivateView),
@@ -120,7 +123,7 @@ describe('removePrivateMetadataFromAllFlatEntityMaps', () => {
   ])(
     'removes a $widgetType widget configured with a private view',
     ({ widgetOn }) => {
-      const result = removePrivateMetadata({
+      const result = removeHiddenMetadata({
         applicationAllFlatEntityMaps: buildAllFlatEntityMaps({
           pageLayoutWidgets: [widgetOn(PRIVATE_VIEW)],
         }),
@@ -134,7 +137,7 @@ describe('removePrivateMetadataFromAllFlatEntityMaps', () => {
   );
 
   it('removes a private workflow and its versions', () => {
-    const result = removePrivateMetadata({
+    const result = removeHiddenMetadata({
       applicationAllFlatEntityMaps: buildAllFlatEntityMaps({
         workflows: [PRIVATE_WORKFLOW],
         workflowVersions: [WORKFLOW_VERSION],
@@ -156,7 +159,7 @@ describe('removePrivateMetadataFromAllFlatEntityMaps', () => {
       ],
     });
 
-    expect(removePrivateMetadata({ applicationAllFlatEntityMaps })).toBe(
+    expect(removeHiddenMetadata({ applicationAllFlatEntityMaps })).toBe(
       applicationAllFlatEntityMaps,
     );
   });

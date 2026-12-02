@@ -11,7 +11,6 @@ import {
   assertIsDefinedOrThrow,
   combineFilters,
   convertViewFilterValueToString,
-  isDefined,
   turnAnyFieldFilterIntoRecordGqlFilter,
 } from 'twenty-shared/utils';
 import { ObjectRecordFilter } from 'src/engine/api/graphql/workspace-query-builder/interfaces/object-record.interface';
@@ -60,7 +59,6 @@ import { FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-meta
 import { ViewFilterGroupService } from 'src/engine/metadata-modules/view-filter-group/services/view-filter-group.service';
 import { ViewFilterService } from 'src/engine/metadata-modules/view-filter/services/view-filter.service';
 import { ViewService } from 'src/engine/metadata-modules/view/services/view.service';
-import { isViewVisibleToCaller } from 'src/engine/metadata-modules/view/utils/is-view-visible-to-caller.util';
 import { formatColumnNameForRelationField } from 'src/engine/twenty-orm/utils/format-column-name-for-relation-field.util';
 import { type WorkspaceSelectQueryBuilder } from 'src/engine/twenty-orm/query-builder/workspace-select-query-builder';
 import { computeRecordGqlOperationFilterFromFlatMaps } from 'src/engine/utils/compute-record-gql-operation-filter-from-flat-maps.util';
@@ -294,8 +292,6 @@ export class CommonGroupByQueryRunnerService extends CommonBaseQueryRunnerServic
       }));
 
     const view = await this.viewService.findById(args.viewId, workspaceId);
-    const visibleView =
-      isDefined(view) && isViewVisibleToCaller({ view }) ? view : null;
 
     const filtersFromView = this.filterArgProcessor.process({
       filter: combineFilters([
@@ -310,7 +306,7 @@ export class CommonGroupByQueryRunnerService extends CommonBaseQueryRunnerServic
           },
         }),
         turnViewPresetFilterIntoRecordGqlOperationFilter({
-          presetFilter: visibleView?.presetFilter,
+          presetFilter: view?.presetFilter,
           currentWorkspaceMemberId,
         }),
       ]),
@@ -319,7 +315,7 @@ export class CommonGroupByQueryRunnerService extends CommonBaseQueryRunnerServic
       flatFieldMetadataMaps,
     });
 
-    const viewAnyFieldFilterValue = visibleView?.anyFieldFilterValue ?? null;
+    const viewAnyFieldFilterValue = view?.anyFieldFilterValue ?? null;
 
     const { recordGqlOperationFilter: anyFieldFilter } =
       turnAnyFieldFilterIntoRecordGqlFilter({
