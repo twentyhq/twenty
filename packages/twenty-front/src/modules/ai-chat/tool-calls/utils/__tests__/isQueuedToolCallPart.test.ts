@@ -22,7 +22,7 @@ const proposeToolCallPart = (status: string) =>
 const STREAMING_PART: ExtendedUIMessagePart = {
   type: 'tool-propose_tool_call',
   toolCallId: 'call-1',
-  state: 'input-available',
+  state: 'input-streaming',
   input: {},
 };
 
