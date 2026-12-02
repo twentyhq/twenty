@@ -10,6 +10,7 @@ import {
 import { CommonApiContextBuilderService } from 'src/engine/core-modules/record-crud/services/common-api-context-builder.service';
 import { type UpsertManyRecordsParams } from 'src/engine/core-modules/record-crud/types/upsert-many-records-params.type';
 import { isFreshlyCreatedRecord } from 'src/engine/core-modules/record-crud/utils/is-freshly-created-record.util';
+import { getRecordDisplayName } from 'src/engine/core-modules/record-crud/utils/get-record-display-name.util';
 import { removeUndefinedFromRecord } from 'src/engine/core-modules/record-crud/utils/remove-undefined-from-record.util';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { canObjectBeManagedByAutomation } from 'twenty-shared/workflow';
@@ -27,11 +28,15 @@ export class UpsertManyRecordsService {
     const { objectName, objectRecords, authContext } = params;
 
     try {
-      const { queryRunnerContext, selectedFields, flatObjectMetadata } =
-        await this.commonApiContextBuilder.build({
-          authContext,
-          objectName,
-        });
+      const {
+        queryRunnerContext,
+        selectedFields,
+        flatObjectMetadata,
+        flatFieldMetadataMaps,
+      } = await this.commonApiContextBuilder.build({
+        authContext,
+        objectName,
+      });
 
       if (
         !canObjectBeManagedByAutomation({
@@ -73,7 +78,14 @@ export class UpsertManyRecordsService {
         message: `Upserted ${upsertedRecords.length} records in ${objectName} (created: ${createdCount}, updated: ${updatedCount})`,
         result: {
           records: params.slimResponse
-            ? upsertedRecords.map((record) => ({ id: record.id }))
+            ? upsertedRecords.map((record) => ({
+                id: record.id,
+                displayName: getRecordDisplayName(
+                  record,
+                  flatObjectMetadata,
+                  flatFieldMetadataMaps,
+                ),
+              }))
             : upsertedRecords,
           created: createdCount,
           updated: updatedCount,
