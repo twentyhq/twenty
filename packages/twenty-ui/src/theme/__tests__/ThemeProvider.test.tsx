@@ -183,6 +183,9 @@ it('keeps an outer custom accent inside a provider that only overrides other tok
   const innerWrapper = screen.getByTestId('inner').parentElement;
 
   expect(innerWrapper?.style.getPropertyValue('--t-accent-accent9')).toBe('');
+  expect(
+    innerWrapper?.parentElement?.style.getPropertyValue('--t-accent-accent9'),
+  ).toBe('#123456');
 });
 
 it('keeps the outer accent inside a scoped provider without its own', () => {
