@@ -2622,6 +2622,7 @@ enum FeatureFlagKey {
   IS_RECORD_LEVEL_SHARING_ENABLED
   IS_REST_METADATA_API_NEW_FORMAT_DIRECT
   IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED
+  IS_WORKSPACE_APPEARANCE_ENABLED
 }
 
 type Field {
@@ -4493,11 +4494,13 @@ type PublicImapSmtpCaldavConnectionParameters {
 }
 
 type PublicWorkspaceData {
+  accentColor: String
   authBypassProviders: AuthBypassProviders
   authProviders: AuthProviders!
   displayName: String
   id: UUID!
   logo: String
+  uiScale: String
   workspaceUrls: WorkspaceUrls!
 }
 
@@ -5390,11 +5393,12 @@ type ToolIndexEntry {
   description: String!
   frontComponentId: String
   icon: String
-  inputSchema: JSON
+  inputSchema: JSON @deprecated(reason: "Use getToolInputSchema instead.")
   label: String!
   name: String!
   objectName: String
-  widgetName: String
+  operation: String
+  widgetName: String @deprecated(reason: "No longer set: a tool call renders with its frontComponentId, if any.")
 }
 
 type TransientToken {
@@ -6073,6 +6077,7 @@ input UpdateWorkspaceIframeMediaPermissionsInput {
 }
 
 input UpdateWorkspaceInput {
+  accentColor: String
   aiAdditionalInstructions: String
   aiAgentModelTier: AiModelTier
   aiChatAssistantProfile: AiChatAssistantProfileInput
@@ -6105,6 +6110,7 @@ input UpdateWorkspaceInput {
   logo: String
   subdomain: String
   trashRetentionDays: Float
+  uiScale: String
   workspaceDiscoverability: WorkspaceDiscoverability
 }
 
@@ -6926,6 +6932,7 @@ type WorkflowVersionConfiguration {
 }
 
 type Workspace {
+  accentColor: String!
   activationStatus: WorkspaceActivationStatus!
   aiAdditionalInstructions: String
   aiAgentModelTier: AiModelTier!
@@ -6977,6 +6984,7 @@ type Workspace {
   metadataVersion: Float! @deprecated(reason: "No longer used for metadata cache invalidation, will be removed")
   subdomain: String!
   trashRetentionDays: Float!
+  uiScale: String!
   updatedAt: DateTime!
   viewFields: [ViewField!]
   viewFilterGroups: [ViewFilterGroup!]

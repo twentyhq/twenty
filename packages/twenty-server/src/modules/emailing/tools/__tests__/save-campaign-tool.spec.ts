@@ -52,7 +52,7 @@ describe('SaveCampaignTool', () => {
     jest.clearAllMocks();
   });
 
-  it('should edit a campaign and reference the record', async () => {
+  it('should edit a campaign', async () => {
     const output = await tool.execute(
       { campaignId, body: { type: 'doc', content: [] } },
       memberContext,
@@ -60,13 +60,7 @@ describe('SaveCampaignTool', () => {
 
     expect(output.success).toBe(true);
     expect(output.message).toContain('updated');
-    expect(output.recordReferences).toEqual([
-      {
-        objectNameSingular: 'messageCampaign',
-        recordId: campaignId,
-        displayName: 'Monthly newsletter',
-      },
-    ]);
+    expect(output.result).toMatchObject({ campaignId });
     expect(saveDraft).toHaveBeenCalledWith({
       workspaceId: 'workspace-1',
       authContext: memberAuthContext,

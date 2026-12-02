@@ -112,11 +112,13 @@ const listMcpTools = async (
 const META_MODE_TOOL_NAMES = [
   'execute_tool',
   'get_tool_catalog',
+  'get_workspace_schema',
   'learn_tools',
   'list_object_metadata_names',
   'list_skills',
   'load_skills',
   'search_help_center',
+  'search_records',
 ];
 
 const createApiKeyToken = async (roleId: string): Promise<string> => {
@@ -322,7 +324,9 @@ describe('MCP tool catalog (integration)', () => {
           'upsert_records',
           'delete_records',
           'merge_records',
+          'search_records',
           'get_field_metadata',
+          'get_workspace_schema',
           'list_object_metadata_names',
           'list_workflows',
           'create_complete_workflow',
@@ -385,6 +389,7 @@ describe('MCP tool catalog (integration)', () => {
         get_views: true,
         list_workflows: true,
         search_help_center: true,
+        search_records: true,
         create_object_metadata: false,
         update_object_metadata: false,
         run_workflow_version: false,
@@ -496,6 +501,22 @@ describe('MCP tool catalog (integration)', () => {
       expect(isDispatchFailure(result)).toBe(false);
     });
 
+    it('should describe the workspace schema in one call', async () => {
+      const result = await callMcpTool(
+        adminApiKeyToken,
+        'get_workspace_schema',
+        {},
+        GENERIC_MODE_PATH,
+      );
+
+      expect(result.isError).toBeFalsy();
+
+      const { schema } = JSON.parse(result.content[0].text);
+
+      expect(schema).toContain('## Workspace Schema');
+      expect(schema).toMatch(/^- company \(Companies[^)]*\): .*name TEXT/m);
+    });
+
     it('should not name workspace objects in the instructions', async () => {
       const response = await postMcp(
         {
@@ -513,6 +534,9 @@ describe('MCP tool catalog (integration)', () => {
       ).expect(200);
 
       expect(response.body.result.instructions).toContain('find_records');
+      expect(response.body.result.instructions).toContain(
+        'get_workspace_schema()',
+      );
       expect(response.body.result.instructions).not.toContain(
         'Available objects:',
       );

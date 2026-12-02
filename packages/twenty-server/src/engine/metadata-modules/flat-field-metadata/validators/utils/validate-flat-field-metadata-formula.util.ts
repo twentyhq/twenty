@@ -2,7 +2,6 @@ import { msg } from '@lingui/core/macro';
 import isEqual from 'lodash.isequal';
 import { type FieldMetadataFormula, RelationType } from 'twenty-shared/types';
 import {
-  compileFormulaExpression,
   getFieldMetadataFormulaEvaluation,
   getFieldMetadataFormulaTree,
   isDefined,
@@ -21,11 +20,11 @@ import {
   type FormulaSourceUniversalFlatFieldMetadata,
   type FormulaSourceUniversalFlatObjectMetadata,
 } from 'src/engine/metadata-modules/formula-field/utils/build-formula-field-descriptors-from-universal-flat-entity-maps.util';
+import { buildInvalidFormulaError } from 'src/engine/metadata-modules/formula-field/utils/build-invalid-formula-error.util';
 import { buildFormulaSqlReferenceResolverFromDescriptors } from 'src/engine/metadata-modules/formula-field/utils/build-formula-sql-reference-resolver-from-descriptors.util';
 import { compileFormulaFieldToSql } from 'src/engine/metadata-modules/formula-field/utils/compile-formula-field-to-sql.util';
 import { doesFormulaFieldReadItself } from 'src/engine/metadata-modules/formula-field/utils/does-formula-field-read-itself.util';
 import { isFieldMetadataFormulaEvaluationValid } from 'src/engine/metadata-modules/formula-field/utils/is-field-metadata-formula-evaluation-valid.util';
-import { isFieldMetadataFormulaUnchanged } from 'src/engine/metadata-modules/formula-field/utils/is-field-metadata-formula-unchanged.util';
 import { type UniversalFlatFieldMetadata } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-field-metadata.type';
 import { type UniversalFlatObjectMetadata } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-object-metadata.type';
 import { escapeIdentifier } from 'src/engine/workspace-manager/workspace-migration/utils/remove-sql-injection.util';
@@ -237,56 +236,8 @@ export const validateFlatFieldMetadataFormula = ({
     ];
   }
 
-  const toInvalidFormulaError = ({
-    errorMessage,
-    value,
-  }: {
-    errorMessage: string;
-    value: string;
-  }): FlatFieldMetadataValidationError => ({
-    code: FieldMetadataExceptionCode.INVALID_FIELD_INPUT,
-    message: `Invalid formula: ${errorMessage}`,
-    userFriendlyMessage: msg`Invalid formula: ${errorMessage}`,
-    value,
-  });
-  const syntaxErrors = [expression, currencyCodeExpression]
-    .filter(isDefined)
-    .flatMap((formulaExpression) => {
-      const compilation = compileFormulaExpression({
-        expression: formulaExpression,
-        fields,
-        // The setter writes it on a formula it could not compile, so the error names the evaluation it was compiled with
-        evaluation: formula?.evaluation,
-      });
-
-      return compilation.isValid
-        ? []
-        : [
-            toInvalidFormulaError({
-              errorMessage: compilation.errorMessage,
-              value: formulaExpression,
-            }),
-          ];
-    });
-
-  if (errors.length > 0 || syntaxErrors.length > 0) {
-    return [...errors, ...syntaxErrors];
-  }
-
-  // Nothing computes a formula saved as text; unchanged ones pass so fields already saved that way stay editable
-  if (
-    !isDefined(getFieldMetadataFormulaTree({ formula })) &&
-    !isFieldMetadataFormulaUnchanged({ formula, existingFormula })
-  ) {
-    return [
-      {
-        code: FieldMetadataExceptionCode.INVALID_FIELD_INPUT,
-        message:
-          'Invalid formula: it could not be compiled together with the formulas it reads',
-        userFriendlyMessage: msg`Invalid formula: it could not be compiled together with the formulas it reads`,
-        value: expression,
-      },
-    ];
+  if (errors.length > 0) {
+    return errors;
   }
 
   const sqlCompilation = compileFormulaFieldToSql({
@@ -318,7 +269,7 @@ export const validateFlatFieldMetadataFormula = ({
 
   if (!sqlCompilation.isValid) {
     return [
-      toInvalidFormulaError({
+      buildInvalidFormulaError({
         errorMessage: sqlCompilation.errorMessage,
         value: expression,
       }),

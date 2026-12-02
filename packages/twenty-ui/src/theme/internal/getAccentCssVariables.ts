@@ -1,5 +1,5 @@
 import { type ThemeColor } from '../constants/MainColorNames';
-import { ACCENT_SCALE_STEP_BY_CSS_VARIABLE } from './AccentScaleStepByCssVariable';
+import { ACCENT_SCALE_STEPS } from './AccentScaleSteps';
 import { ACCENT_TRANSPARENT_STEP_BY_COLOR_SCHEME } from './AccentTransparentStepByColorScheme';
 
 export const getAccentCssVariables = ({
@@ -10,12 +10,10 @@ export const getAccentCssVariables = ({
   colorScheme: 'light' | 'dark';
 }): Record<string, string> => ({
   ...Object.fromEntries(
-    Object.entries(ACCENT_SCALE_STEP_BY_CSS_VARIABLE).map(
-      ([cssVariable, step]) => [
-        cssVariable,
-        `var(--t-color-${accentColor}${step})`,
-      ],
-    ),
+    ACCENT_SCALE_STEPS.map(([accentKey, step]) => [
+      `--t-accent-${accentKey}`,
+      `var(--t-color-${accentColor}${step})`,
+    ]),
   ),
   '--t-accent-transparent': `var(--t-color-transparent-${accentColor}${ACCENT_TRANSPARENT_STEP_BY_COLOR_SCHEME[colorScheme]})`,
 });
