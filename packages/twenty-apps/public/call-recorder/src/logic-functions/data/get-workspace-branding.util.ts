@@ -3,8 +3,7 @@ import { MetadataApiClient } from 'twenty-client-sdk/metadata';
 import { fetchWithTimeout } from 'src/logic-functions/utils/fetch-with-timeout.util';
 import { isNonEmptyString } from 'src/logic-functions/utils/is-non-empty-string.util';
 
-// Variation selectors, joiners and soft hyphens draw nothing, and a name made
-// only of them would leave the tile blank
+// A name made only of invisible code points would leave the tile blank
 const INVISIBLE_CODE_POINT_PATTERN = /\p{Default_Ignorable_Code_Point}/gu;
 
 export type WorkspaceBranding = {

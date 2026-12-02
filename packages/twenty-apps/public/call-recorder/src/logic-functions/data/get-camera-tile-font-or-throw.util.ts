@@ -29,8 +29,7 @@ const loadCameraTileFontOrThrow = async (): Promise<CameraTileFont> => {
     writeFile(FONTCONFIG_FILE_PATH, EMPTY_FONTCONFIG),
   ]);
 
-  // Without a config fontconfig logs an error on every render (Lambda has
-  // none); an empty one also keeps host fonts out of the tile
+  // Lambda has no fontconfig file, and without one every render logs an error
   process.env.FONTCONFIG_FILE = FONTCONFIG_FILE_PATH;
 
   return {
