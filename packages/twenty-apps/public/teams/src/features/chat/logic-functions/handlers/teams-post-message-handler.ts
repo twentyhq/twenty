@@ -20,12 +20,8 @@ export const teamsPostMessageHandler = async (
     };
   }
 
-  const workspaceMemberId = isNonEmptyString(parameters.workspaceMemberId)
-    ? parameters.workspaceMemberId.trim()
-    : '';
-  const messageText = isNonEmptyString(parameters.messageText)
-    ? parameters.messageText
-    : '';
+  const workspaceMemberId = parameters.workspaceMemberId?.trim();
+  const { messageText } = parameters;
 
   if (!isNonEmptyString(workspaceMemberId) || !isNonEmptyString(messageText)) {
     return {
@@ -59,13 +55,6 @@ export const teamsPostMessageHandler = async (
       text: messageText,
       textFormat,
     });
-
-    if (!isNonEmptyString(id)) {
-      return {
-        success: false,
-        error: 'Teams accepted the message but returned no message id.',
-      };
-    }
 
     return { success: true, messageId: id };
   } catch (error) {

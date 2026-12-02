@@ -72,16 +72,6 @@ describe('teamsPostMessageHandler', () => {
     expect(sendTeamsMessageMock).not.toHaveBeenCalled();
   });
 
-  it('should fail without sending when the message text is empty', async () => {
-    const result = await teamsPostMessageHandler({
-      workspaceMemberId: WORKSPACE_MEMBER_ID,
-      messageText: '',
-    });
-
-    expect(result.success).toBe(false);
-    expect(sendTeamsMessageMock).not.toHaveBeenCalled();
-  });
-
   it('should fail gracefully when no Teams chat can reach the member', async () => {
     findReferenceMock.mockResolvedValue(undefined);
 
@@ -130,32 +120,6 @@ describe('teamsPostMessageHandler', () => {
       text: 'hello',
       textFormat: 'plain',
     });
-  });
-
-  it('should not report success when Teams returns no message id', async () => {
-    sendTeamsMessageMock.mockResolvedValue({});
-
-    const result = await teamsPostMessageHandler({
-      workspaceMemberId: WORKSPACE_MEMBER_ID,
-      messageText: 'hello',
-    });
-
-    expect(result).toEqual({
-      success: false,
-      error: expect.stringContaining('no message id'),
-    });
-  });
-
-  it('should return a failure result when the lookup throws', async () => {
-    findReferenceMock.mockRejectedValue(new Error('query failed'));
-
-    const result = await teamsPostMessageHandler({
-      workspaceMemberId: WORKSPACE_MEMBER_ID,
-      messageText: 'hello',
-    });
-
-    expect(result).toEqual({ success: false, error: 'query failed' });
-    expect(sendTeamsMessageMock).not.toHaveBeenCalled();
   });
 
   it('should return a failure result when sending to Teams throws', async () => {

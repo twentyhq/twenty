@@ -71,7 +71,6 @@ const filterIdentitiesOfTenantsHeldByWorkspace = async ({
   );
 };
 
-// Requests keep the member they were made by, so current links pick the accounts.
 export const findTeamsMemberConversationReference = async ({
   client,
   workspaceMemberId,

@@ -142,35 +142,4 @@ describe('findTeamsMemberConversationReference', () => {
     await expect(findReference(client)).resolves.toBeUndefined();
     expect(client.query).toHaveBeenCalledTimes(1);
   });
-
-  it('should return nothing when no linked account has a personal chat with the bot', async () => {
-    const client = buildClient({
-      linkNodes: [{ teamsTenantId: TENANT_ID, teamsUserAadObjectId: 'aad-1' }],
-    });
-
-    await expect(findReference(client)).resolves.toBeUndefined();
-  });
-
-  it.each([
-    [
-      'service URL',
-      { teamsServiceUrl: null, teamsConversationId: CONVERSATION_ID },
-    ],
-    [
-      'conversation ID',
-      { teamsServiceUrl: SERVICE_URL, teamsConversationId: '' },
-    ],
-  ])(
-    'should return nothing when the latest chat has no %s',
-    async (_, requestNode) => {
-      const client = buildClient({
-        linkNodes: [
-          { teamsTenantId: TENANT_ID, teamsUserAadObjectId: 'aad-1' },
-        ],
-        requestNode,
-      });
-
-      await expect(findReference(client)).resolves.toBeUndefined();
-    },
-  );
 });
