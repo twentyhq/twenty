@@ -1438,7 +1438,7 @@ msgstr "{storedToolName} (غير متاح لك)"
 #. js-lingui-id: NE1omc
 #: src/modules/navigation/components/MainNavigationDrawerMoreTabsMenuItem.tsx
 msgid "{tabLabel} tab actions"
-msgstr ""
+msgstr "إجراءات علامة التبويب {tabLabel}"
 
 #. js-lingui-id: VfeUjs
 #: src/modules/navigation-menu-item/display/hooks/useGetNavigationMenuTabAttentionLabel.ts
@@ -1864,6 +1864,16 @@ msgstr "يُفتح نموذج للشخص الذي يبدأ سير العمل و�
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowEditActionFormBuilder.tsx
 msgid "A form opens for the person who launches the workflow and is filled in on the spot. With this trigger, it only shows in the workflow run. To ask someone for an answer or an approval in their inbox, use a Send to Inbox step instead."
 msgstr "يُفتح نموذج للشخص الذي يبدأ سير العمل ويُملأ في الحال. مع هذا المشغّل، لا يظهر إلا في تشغيل سير العمل. لطلب إجابة أو موافقة من شخص ما في صندوق الوارد لديه، استخدم خطوة الإرسال إلى صندوق الوارد بدلًا من ذلك."
+
+#. js-lingui-id: iTJnvF
+#: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
+msgid "A formula computed on save cannot read \"{fieldName}\", which is computed in the background. Compute it in the background too."
+msgstr "لا يمكن لصيغة يُجرى احتسابها عند الحفظ قراءة \"{fieldName}\"، الذي يُحتسب في الخلفية. احتسبه في الخلفية أيضًا."
+
+#. js-lingui-id: c2pEm+
+#: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
+msgid "A formula computed on save reads only its own record, and \"{fieldName}\" is a relation. Compute it in the background instead."
+msgstr "لا تقرأ الصيغة التي يُجرى احتسابها عند الحفظ إلا سجلها الخاص، و\"{fieldName}\" علاقة. احتسبها في الخلفية بدلًا من ذلك."
 
 #. js-lingui-id: y5w+uj
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
@@ -3292,10 +3302,10 @@ msgstr "تجميع"
 msgid "Aggregate Chart"
 msgstr "مخطط تجميعي"
 
-#. js-lingui-id: Iqhast
+#. js-lingui-id: D6oEIs
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
-msgid "Aggregates related records, so it is always stored and updated in the background"
-msgstr "تجمع السجلات ذات الصلة، لذا تُخزَّن وتُحدَّث دائمًا في الخلفية"
+msgid "Aggregates related records, so it is always updated in the background"
+msgstr "يجمع السجلات المرتبطة، لذا يُحدَّث دائمًا في الخلفية"
 
 #. js-lingui-id: jsQZMk
 #: src/modules/navigation/hooks/useNavigationDrawerTabs.ts
@@ -3865,7 +3875,7 @@ msgstr "السماح بالوصول إلى الوسائط لـ {applicationName}
 #. js-lingui-id: 42cV18
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Allow metadata access"
-msgstr ""
+msgstr "السماح بالوصول إلى البيانات الوصفية"
 
 #. js-lingui-id: pf6MGm
 #: src/modules/settings/security/components/SettingsSecurityAuthBypassOptionsList.tsx
@@ -3900,7 +3910,7 @@ msgstr "السماح لهذا المتصفح بعرض رسائل البريد ا
 #. js-lingui-id: WlVkUG
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Allow this preview to read workspace metadata, such as field names and options? The component can send that data to external services."
-msgstr ""
+msgstr "هل تسمح لهذه المعاينة بقراءة البيانات الوصفية لمساحة العمل، مثل أسماء الحقول والخيارات؟ يمكن للمكوّن إرسال تلك البيانات إلى خدمات خارجية."
 
 #. js-lingui-id: JBjv4v
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
@@ -3954,12 +3964,17 @@ msgstr "موجود بالفعل في هذا القسم"
 #. js-lingui-id: HAcLtF
 #: src/pages/settings/developers/components/SettingsDevelopersLogsSection.tsx
 msgid "Also available anywhere in the app from the command menu ({commandMenuShortcut}) or with {logConsoleShortcut}."
-msgstr ""
+msgstr "متاح أيضًا من أي مكان في التطبيق عبر قائمة الأوامر ({commandMenuShortcut}) أو باستخدام {logConsoleShortcut}."
 
 #. js-lingui-id: u/DP73
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
 msgid "Alt text"
 msgstr "نص بديل"
+
+#. js-lingui-id: W5Krfk
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "Always up to date, but automations, webhooks and other formulas cannot read it"
+msgstr "محدّثة دائمًا، لكن عمليات الأتمتة وويبهوكس والصيغ الأخرى لا يمكنها قراءتها"
 
 #. js-lingui-id: Lz58MZ
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
@@ -3997,6 +4012,11 @@ msgstr "المبلغ"
 #: src/modules/object-record/record-field/ui/form-types/components/FormCurrencyFieldInput.tsx
 msgid "Amount Micros"
 msgstr "المبلغ بالوحدات الميكروية"
+
+#. js-lingui-id: cWvO4Z
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "An aggregate is too costly to compute on every read"
+msgstr "تتطلب القيمة التجميعية تكلفة كبيرة جدًا لحسابها عند كل قراءة"
 
 #. js-lingui-id: Vw8l6h
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/HttpRequestExecutionResult.tsx
@@ -4065,11 +4085,6 @@ msgstr "حدث خطأ."
 #: src/modules/object-core/agents/hooks/useGetCoreAgentTriggerDescription.ts
 msgid "An event emitted by this agent's app"
 msgstr "حدث صادر عن تطبيق هذا الوكيل"
-
-#. js-lingui-id: CKXJCD
-#: src/modules/object-record/record-index/export/utils/getRecordExportFields.ts
-msgid "An export field is no longer available."
-msgstr "لم يعد حقل التصدير متاحًا."
 
 #. js-lingui-id: RGEGJZ
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/utils/getWrongExportedFunctionMarkers.ts
@@ -7615,6 +7630,11 @@ msgstr "الحساب"
 msgid "Compute the amount from other fields, in micros: 1 unit is 1,000,000. Leave empty to enter values by hand."
 msgstr "احسب المبلغ من الحقول الأخرى، بالميكرو: وحدة واحدة تساوي 1,000,000. اتركه فارغًا لإدخال القيم يدويًا."
 
+#. js-lingui-id: jBCG+s
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "Compute the value"
+msgstr "احسب القيمة"
+
 #. js-lingui-id: Y+aLgd
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
 msgid "Compute this field from other fields. Leave empty to enter values by hand."
@@ -7634,11 +7654,6 @@ msgstr "احسب هذا الحقل من الحقول الأخرى. يجب أن �
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminWorkspacesStatusSummaryCard.tsx
 msgid "Computed at"
 msgstr "حُسب في"
-
-#. js-lingui-id: ar9eMS
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
-msgid "Computed on every read; other formulas cannot read it"
-msgstr "يُحتسب عند كل قراءة؛ لا يمكن للصيغ الأخرى قراءته"
 
 #. js-lingui-id: wpT1VN
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
@@ -10736,7 +10751,7 @@ msgstr "رفض"
 #. js-lingui-id: 54JiGG
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Deny access"
-msgstr ""
+msgstr "رفض الوصول"
 
 #. js-lingui-id: Ssdrw4
 #: src/modules/settings/ai/components/SettingsAiModelsTable.tsx
@@ -13483,21 +13498,6 @@ msgstr "اشرح ما يفعله سير العمل هذا، خطوة بخطوة.
 msgid "Explore your data"
 msgstr "استكشف بياناتك"
 
-#. js-lingui-id: GS+Mus
-#: src/modules/object-record/record-index/export/hooks/useRecordIndexExportRecords.ts
-msgid "Export"
-msgstr "تصدير"
-
-#. js-lingui-id: Whzf47
-#: src/modules/object-record/record-index/export/hooks/useRecordIndexExportRecords.ts
-msgid "Export ({exportedCount})"
-msgstr "تصدير ({exportedCount})"
-
-#. js-lingui-id: 85QrFr
-#: src/modules/object-record/record-index/export/hooks/useRecordIndexExportRecords.ts
-msgid "Export ({percentageValue}%)"
-msgstr "تصدير ({percentageValue}%)"
-
 #. js-lingui-id: 2KAI4N
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
 msgid "Export CSV"
@@ -14873,7 +14873,7 @@ msgstr "تابعنا على X"
 #. js-lingui-id: 2LsdFn
 #: src/pages/settings/developers/components/SettingsDevelopersLogsSection.tsx
 msgid "Follow what happens in your workspace: record changes, app logs, webhook calls, security events and usage."
-msgstr ""
+msgstr "تابع ما يحدث في مساحة عملك: تغييرات السجلات، وسجلات التطبيق، واستدعاءات Webhook، وأحداث الأمان والاستخدام."
 
 #. js-lingui-id: q3il6U
 #: src/modules/advanced-text-editor/utils/getAdvancedTextEditorTypographySettings.ts
@@ -16590,6 +16590,11 @@ msgstr "في {dateDiff}"
 #: src/modules/side-panel/pages/send-campaign/components/SendCampaignRecipientsCard.tsx
 msgid "In {listName}"
 msgstr "في {listName}"
+
+#. js-lingui-id: gnVxUW
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "In background"
+msgstr "في الخلفية"
 
 #. js-lingui-id: k4hbKL
 #: src/modules/settings/developers/utils/formatExpiration.ts
@@ -18562,7 +18567,7 @@ msgstr "إعلانات"
 #. js-lingui-id: A/ArJw
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Live metadata access was not granted for this preview."
-msgstr ""
+msgstr "لم يُمنح الوصول المباشر إلى البيانات الوصفية لهذه المعاينة."
 
 #. js-lingui-id: C5bVie
 #: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
@@ -18804,7 +18809,7 @@ msgstr "سجّل صفقة جديدة (الشركة، المبلغ، المرحل
 #. js-lingui-id: qLzdcJ
 #: src/pages/settings/developers/components/SettingsDevelopersLogsSection.tsx
 msgid "Log console"
-msgstr ""
+msgstr "وحدة تحكم السجلات"
 
 #. js-lingui-id: FgAxTj
 #: src/modules/auth/sign-in-up/components/WorkspaceSelectionFooter.tsx
@@ -20021,7 +20026,7 @@ msgstr "المزيد من التفاعلات"
 #. js-lingui-id: IG1VEv
 #: src/modules/navigation/components/MainNavigationDrawerMoreTabsButton.tsx
 msgid "More tabs"
-msgstr ""
+msgstr "المزيد من علامات التبويب"
 
 #. js-lingui-id: 7D4pqg
 #: src/modules/settings/data-model/constants/SettingsNonCompositeFieldTypeConfigs.ts
@@ -22543,6 +22548,16 @@ msgstr "وفق جدول زمني"
 msgid "On date"
 msgstr "في تاريخ"
 
+#. js-lingui-id: rwm/r3
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "On read"
+msgstr "عند القراءة"
+
+#. js-lingui-id: 0WXZgQ
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "On save"
+msgstr "عند الحفظ"
+
 #. js-lingui-id: gzokj+
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationInstallStats.tsx
 msgid "On suspended workspaces"
@@ -22690,6 +22705,11 @@ msgstr "سيتم مشاركة التاريخ والمشاركين فقط مع ف
 msgid "Only enable for steps that are safe to run twice: a failed attempt may already have written data or sent messages."
 msgstr "فعِّل هذا فقط للخطوات التي يمكن تشغيلها مرتين بأمان: فقد تكون المحاولة الفاشلة قد كتبت بيانات بالفعل أو أرسلت رسائل."
 
+#. js-lingui-id: M/khxc
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "Only for a formula that reads its own record"
+msgstr "فقط لصيغة تقرأ سجلها الخاص"
+
 #. js-lingui-id: KsHGCA
 #: src/modules/settings/billing/components/SettingsBillingPartnerCodeForm.tsx
 msgid "Only if a Twenty partner referred you. Once applied, it can't be changed."
@@ -22725,7 +22745,7 @@ msgstr "يمكن للأعضاء الذين يستطيعون إدارة التط�
 #. js-lingui-id: PnIXht
 #: src/modules/ai-chat/tool-calls/utils/fetchFrontComponentPreviewMetadataQueryOrThrow.ts
 msgid "Only Metadata API queries are available in previews."
-msgstr ""
+msgstr "تتوفر استعلامات Metadata API فقط في المعاينات."
 
 #. js-lingui-id: G+ijJ2
 #: src/utils/cron-to-human/descriptors/getDayOfWeekDescription.ts
@@ -24316,8 +24336,7 @@ msgstr "منع المستخدمين من تعيين نفس القيمة لسجل
 
 #. js-lingui-id: rdUucN
 #: src/modules/activities/emails/components/EmailThreadMessageAttachments.tsx
-#: src/modules/settings/data-model/components/SettingsDataModelPreviewFormCard.tsx
-#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectSettingsFormCard.tsx
+#: src/modules/settings/components/SettingsPreviewCard.tsx
 #: src/modules/validation-rules/components/SettingsValidationRulePreview.tsx
 #: src/pages/settings/ai/components/SettingsAiModelTiersPreview.tsx
 #: src/pages/settings/applications/SettingsApplicationFrontComponentDetail.tsx
@@ -26888,6 +26907,11 @@ msgstr "الجداول واللوحات والتقاويم المحفوظة"
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Saved to Workspace app"
 msgstr "تم الحفظ في تطبيق مساحة العمل"
+
+#. js-lingui-id: 2np09Y
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "Saved with the record, so automations, webhooks and other formulas read it at once"
+msgstr "تُحفظ مع السجل، لذا يمكن لعمليات الأتمتة وويبهوكس والصيغ الأخرى قراءتها فورًا"
 
 #. js-lingui-id: LRlHXj
 #: src/pages/settings/ai/components/SettingsAiAssistantSection.tsx
@@ -29775,12 +29799,6 @@ msgstr "التخزين"
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldLinksVariantForm.tsx
 msgid "Store the full URL or just the domain"
 msgstr "تخزين عنوان URL الكامل أو النطاق"
-
-#. js-lingui-id: gyrwpD
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
-msgid "Store the value"
-msgstr "تخزين القيمة"
 
 #. js-lingui-id: GGiaAW
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
@@ -33430,15 +33448,15 @@ msgstr "تم التحديث (في حقول محددة)"
 msgid "Updated {objectLabel}"
 msgstr "تم تحديث {objectLabel}"
 
+#. js-lingui-id: RbjBfe
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "Updated a moment after a change, also when a related record changes"
+msgstr "تُحدَّث بعد لحظة من التغيير، وكذلك عند تغيير سجل ذي صلة"
+
 #. js-lingui-id: CqG02B
 #: src/modules/workflow/workflow-variables/utils/generate/generateWaitForEventOutputSchema.ts
 msgid "Updated Fields"
 msgstr "الحقول المحدّثة"
-
-#. js-lingui-id: FTaApt
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
-msgid "Updated in the background; other formulas can read it"
-msgstr "يُحدَّث في الخلفية؛ يمكن للصيغ الأخرى قراءته"
 
 #. js-lingui-id: xuCD/Q
 #: src/modules/ai/constants/CrudToolStatusLabels.ts

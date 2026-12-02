@@ -1438,7 +1438,7 @@ msgstr "{storedToolName} (nie vir jou beskikbaar nie)"
 #. js-lingui-id: NE1omc
 #: src/modules/navigation/components/MainNavigationDrawerMoreTabsMenuItem.tsx
 msgid "{tabLabel} tab actions"
-msgstr ""
+msgstr "{tabLabel}-oortjiehandelingen"
 
 #. js-lingui-id: VfeUjs
 #: src/modules/navigation-menu-item/display/hooks/useGetNavigationMenuTabAttentionLabel.ts
@@ -1864,6 +1864,16 @@ msgstr "’n Vorm maak oop vir die persoon wat die werkvloei begin en word onmid
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowEditActionFormBuilder.tsx
 msgid "A form opens for the person who launches the workflow and is filled in on the spot. With this trigger, it only shows in the workflow run. To ask someone for an answer or an approval in their inbox, use a Send to Inbox step instead."
 msgstr "'n Vorm maak oop vir die persoon wat die werksvloei begin en word dadelik ingevul. Met hierdie sneller wys dit slegs in die werksvloei-uitvoering. Om iemand vir 'n antwoord of goedkeuring in hul inkassie te vra, gebruik eerder 'n Stuur na inkassie-stap."
+
+#. js-lingui-id: iTJnvF
+#: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
+msgid "A formula computed on save cannot read \"{fieldName}\", which is computed in the background. Compute it in the background too."
+msgstr "’n Formule wat tydens stoor bereken word, kan nie \"{fieldName}\" lees nie, wat in die agtergrond bereken word. Bereken dit ook in die agtergrond."
+
+#. js-lingui-id: c2pEm+
+#: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
+msgid "A formula computed on save reads only its own record, and \"{fieldName}\" is a relation. Compute it in the background instead."
+msgstr "’n Formule wat tydens stoor bereken word, lees slegs sy eie rekord, en \"{fieldName}\" is ’n verhouding. Bereken dit eerder in die agtergrond."
 
 #. js-lingui-id: y5w+uj
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
@@ -3292,10 +3302,10 @@ msgstr "Som"
 msgid "Aggregate Chart"
 msgstr ""
 
-#. js-lingui-id: Iqhast
+#. js-lingui-id: D6oEIs
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
-msgid "Aggregates related records, so it is always stored and updated in the background"
-msgstr "Voeg verwante rekords saam, dus word dit altyd gestoor en in die agtergrond bygewerk"
+msgid "Aggregates related records, so it is always updated in the background"
+msgstr "Aggregeer verwante rekords, dus word dit altyd in die agtergrond bygewerk"
 
 #. js-lingui-id: jsQZMk
 #: src/modules/navigation/hooks/useNavigationDrawerTabs.ts
@@ -3865,7 +3875,7 @@ msgstr "Laat mediatoegang vir {applicationName} toe?"
 #. js-lingui-id: 42cV18
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Allow metadata access"
-msgstr ""
+msgstr "Laat metadata-toegang toe"
 
 #. js-lingui-id: pf6MGm
 #: src/modules/settings/security/components/SettingsSecurityAuthBypassOptionsList.tsx
@@ -3900,7 +3910,7 @@ msgstr "Laat hierdie blaaier toe om nuwe inkassieboodskappe as kennisgewings te 
 #. js-lingui-id: WlVkUG
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Allow this preview to read workspace metadata, such as field names and options? The component can send that data to external services."
-msgstr ""
+msgstr "Laat hierdie voorskou toe om werkspasiemetadata, soos veldname en opsies, te lees? Die komponent kan daardie data na eksterne dienste stuur."
 
 #. js-lingui-id: JBjv4v
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
@@ -3954,12 +3964,17 @@ msgstr "Reeds in hierdie afdeling"
 #. js-lingui-id: HAcLtF
 #: src/pages/settings/developers/components/SettingsDevelopersLogsSection.tsx
 msgid "Also available anywhere in the app from the command menu ({commandMenuShortcut}) or with {logConsoleShortcut}."
-msgstr ""
+msgstr "Ook oral in die toepassing beskikbaar vanaf die opdragkieslys ({commandMenuShortcut}) of met {logConsoleShortcut}."
 
 #. js-lingui-id: u/DP73
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
 msgid "Alt text"
 msgstr "Alt-teks"
+
+#. js-lingui-id: W5Krfk
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "Always up to date, but automations, webhooks and other formulas cannot read it"
+msgstr "Altyd op datum, maar outomatiserings, webhooks en ander formules kan dit nie lees nie"
 
 #. js-lingui-id: Lz58MZ
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
@@ -3997,6 +4012,11 @@ msgstr "Bedrag"
 #: src/modules/object-record/record-field/ui/form-types/components/FormCurrencyFieldInput.tsx
 msgid "Amount Micros"
 msgstr "Bedrag in mikros"
+
+#. js-lingui-id: cWvO4Z
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "An aggregate is too costly to compute on every read"
+msgstr "’n Aggregaat is te duur om met elke lees te bereken"
 
 #. js-lingui-id: Vw8l6h
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/HttpRequestExecutionResult.tsx
@@ -4065,11 +4085,6 @@ msgstr "'n Fout het voorgekom."
 #: src/modules/object-core/agents/hooks/useGetCoreAgentTriggerDescription.ts
 msgid "An event emitted by this agent's app"
 msgstr "’n Gebeurtenis wat deur hierdie agent se toepassing uitgestuur word"
-
-#. js-lingui-id: CKXJCD
-#: src/modules/object-record/record-index/export/utils/getRecordExportFields.ts
-msgid "An export field is no longer available."
-msgstr "'n Uitvoerveld is nie meer beskikbaar nie."
 
 #. js-lingui-id: RGEGJZ
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/utils/getWrongExportedFunctionMarkers.ts
@@ -7615,6 +7630,11 @@ msgstr "Berekening"
 msgid "Compute the amount from other fields, in micros: 1 unit is 1,000,000. Leave empty to enter values by hand."
 msgstr "Bereken die bedrag uit ander velde, in mikros: 1 eenheid is 1 000 000. Laat leeg om waardes handmatig in te voer."
 
+#. js-lingui-id: jBCG+s
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "Compute the value"
+msgstr "Bereken die waarde"
+
 #. js-lingui-id: Y+aLgd
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
 msgid "Compute this field from other fields. Leave empty to enter values by hand."
@@ -7634,11 +7654,6 @@ msgstr "Bereken hierdie veld uit ander velde. Die formule moet een van die opsie
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminWorkspacesStatusSummaryCard.tsx
 msgid "Computed at"
 msgstr "Bereken op"
-
-#. js-lingui-id: ar9eMS
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
-msgid "Computed on every read; other formulas cannot read it"
-msgstr "Word by elke lees bereken; ander formules kan dit nie lees nie"
 
 #. js-lingui-id: wpT1VN
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
@@ -10736,7 +10751,7 @@ msgstr "Weier"
 #. js-lingui-id: 54JiGG
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Deny access"
-msgstr ""
+msgstr "Weier toegang"
 
 #. js-lingui-id: Ssdrw4
 #: src/modules/settings/ai/components/SettingsAiModelsTable.tsx
@@ -13483,21 +13498,6 @@ msgstr "Verduidelik stap vir stap wat hierdie werkvloei doen."
 msgid "Explore your data"
 msgstr "Verken jou data"
 
-#. js-lingui-id: GS+Mus
-#: src/modules/object-record/record-index/export/hooks/useRecordIndexExportRecords.ts
-msgid "Export"
-msgstr "Voer uit"
-
-#. js-lingui-id: Whzf47
-#: src/modules/object-record/record-index/export/hooks/useRecordIndexExportRecords.ts
-msgid "Export ({exportedCount})"
-msgstr "Voer uit ({exportedCount})"
-
-#. js-lingui-id: 85QrFr
-#: src/modules/object-record/record-index/export/hooks/useRecordIndexExportRecords.ts
-msgid "Export ({percentageValue}%)"
-msgstr "Voer uit ({percentageValue}%)"
-
 #. js-lingui-id: 2KAI4N
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
 msgid "Export CSV"
@@ -14873,7 +14873,7 @@ msgstr "Volg ons op X"
 #. js-lingui-id: 2LsdFn
 #: src/pages/settings/developers/components/SettingsDevelopersLogsSection.tsx
 msgid "Follow what happens in your workspace: record changes, app logs, webhook calls, security events and usage."
-msgstr ""
+msgstr "Volg wat in jou werkspasie gebeur: rekordveranderinge, toepassinglogboeke, webhook-oproepe, sekuriteitsgebeurtenisse en gebruik."
 
 #. js-lingui-id: q3il6U
 #: src/modules/advanced-text-editor/utils/getAdvancedTextEditorTypographySettings.ts
@@ -16590,6 +16590,11 @@ msgstr "In {dateDiff}"
 #: src/modules/side-panel/pages/send-campaign/components/SendCampaignRecipientsCard.tsx
 msgid "In {listName}"
 msgstr "In {listName}"
+
+#. js-lingui-id: gnVxUW
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "In background"
+msgstr "In die agtergrond"
 
 #. js-lingui-id: k4hbKL
 #: src/modules/settings/developers/utils/formatExpiration.ts
@@ -18562,7 +18567,7 @@ msgstr "Lyste"
 #. js-lingui-id: A/ArJw
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Live metadata access was not granted for this preview."
-msgstr ""
+msgstr "Regstreekse metadata-toegang is nie vir hierdie voorskou toegestaan nie."
 
 #. js-lingui-id: C5bVie
 #: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
@@ -18804,7 +18809,7 @@ msgstr "Teken 'n nuwe transaksie aan (maatskappy, bedrag, stadium, verwagte slui
 #. js-lingui-id: qLzdcJ
 #: src/pages/settings/developers/components/SettingsDevelopersLogsSection.tsx
 msgid "Log console"
-msgstr ""
+msgstr "Logkonsole"
 
 #. js-lingui-id: FgAxTj
 #: src/modules/auth/sign-in-up/components/WorkspaceSelectionFooter.tsx
@@ -20021,7 +20026,7 @@ msgstr "Meer reaksies"
 #. js-lingui-id: IG1VEv
 #: src/modules/navigation/components/MainNavigationDrawerMoreTabsButton.tsx
 msgid "More tabs"
-msgstr ""
+msgstr "Meer oortjies"
 
 #. js-lingui-id: 7D4pqg
 #: src/modules/settings/data-model/constants/SettingsNonCompositeFieldTypeConfigs.ts
@@ -22543,6 +22548,16 @@ msgstr "Volgens 'n skedule"
 msgid "On date"
 msgstr "Op datum"
 
+#. js-lingui-id: rwm/r3
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "On read"
+msgstr "By lees"
+
+#. js-lingui-id: 0WXZgQ
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "On save"
+msgstr "By stoor"
+
 #. js-lingui-id: gzokj+
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationInstallStats.tsx
 msgid "On suspended workspaces"
@@ -22690,6 +22705,11 @@ msgstr "Slegs datum en deelnemers sal met jou span gedeel word."
 msgid "Only enable for steps that are safe to run twice: a failed attempt may already have written data or sent messages."
 msgstr "Aktiveer slegs vir stappe wat veilig is om twee keer uit te voer: 'n mislukte poging het moontlik reeds data geskryf of boodskappe gestuur."
 
+#. js-lingui-id: M/khxc
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "Only for a formula that reads its own record"
+msgstr "Slegs vir ’n formule wat sy eie rekord lees"
+
 #. js-lingui-id: KsHGCA
 #: src/modules/settings/billing/components/SettingsBillingPartnerCodeForm.tsx
 msgid "Only if a Twenty partner referred you. Once applied, it can't be changed."
@@ -22725,7 +22745,7 @@ msgstr "Slegs lede wat programme kan bestuur, kan toegang verleen. Vra jou werkr
 #. js-lingui-id: PnIXht
 #: src/modules/ai-chat/tool-calls/utils/fetchFrontComponentPreviewMetadataQueryOrThrow.ts
 msgid "Only Metadata API queries are available in previews."
-msgstr ""
+msgstr "Slegs Metadata API-navrae is in voorskoue beskikbaar."
 
 #. js-lingui-id: G+ijJ2
 #: src/utils/cron-to-human/descriptors/getDayOfWeekDescription.ts
@@ -24316,8 +24336,7 @@ msgstr "Voorkom dat dieselfde waarde aan verskillende rekords toegeken word"
 
 #. js-lingui-id: rdUucN
 #: src/modules/activities/emails/components/EmailThreadMessageAttachments.tsx
-#: src/modules/settings/data-model/components/SettingsDataModelPreviewFormCard.tsx
-#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectSettingsFormCard.tsx
+#: src/modules/settings/components/SettingsPreviewCard.tsx
 #: src/modules/validation-rules/components/SettingsValidationRulePreview.tsx
 #: src/pages/settings/ai/components/SettingsAiModelTiersPreview.tsx
 #: src/pages/settings/applications/SettingsApplicationFrontComponentDetail.tsx
@@ -26888,6 +26907,11 @@ msgstr "Gestoorde tabelle, borde en kalenders"
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Saved to Workspace app"
 msgstr "In Werkruimte-toepassing gestoor"
+
+#. js-lingui-id: 2np09Y
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "Saved with the record, so automations, webhooks and other formulas read it at once"
+msgstr "Saam met die rekord gestoor, sodat outomatiserings, webhooks en ander formules dit onmiddellik lees"
 
 #. js-lingui-id: LRlHXj
 #: src/pages/settings/ai/components/SettingsAiAssistantSection.tsx
@@ -29775,12 +29799,6 @@ msgstr "Berging"
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldLinksVariantForm.tsx
 msgid "Store the full URL or just the domain"
 msgstr "Stoor die volledige URL of net die domein"
-
-#. js-lingui-id: gyrwpD
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
-msgid "Store the value"
-msgstr "Stoor die waarde"
 
 #. js-lingui-id: GGiaAW
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
@@ -33430,15 +33448,15 @@ msgstr "Bygewerk (op spesifieke velde)"
 msgid "Updated {objectLabel}"
 msgstr "{objectLabel} opgedateer"
 
+#. js-lingui-id: RbjBfe
+#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+msgid "Updated a moment after a change, also when a related record changes"
+msgstr "’n Oomblik ná ’n verandering bygewerk, ook wanneer ’n verwante rekord verander"
+
 #. js-lingui-id: CqG02B
 #: src/modules/workflow/workflow-variables/utils/generate/generateWaitForEventOutputSchema.ts
 msgid "Updated Fields"
 msgstr "Bygewerkte velde"
-
-#. js-lingui-id: FTaApt
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
-msgid "Updated in the background; other formulas can read it"
-msgstr "Word in die agtergrond opgedateer; ander formules kan dit lees"
 
 #. js-lingui-id: xuCD/Q
 #: src/modules/ai/constants/CrudToolStatusLabels.ts

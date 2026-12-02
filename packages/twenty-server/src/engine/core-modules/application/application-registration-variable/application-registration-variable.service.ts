@@ -76,13 +76,16 @@ export class ApplicationRegistrationVariableService {
     return variables.map((variable) => this.toObfuscatedDTO(variable));
   }
 
-  async getServerEnvVariables({
+  async getServerEnvVariablesWithSecretKeys({
     applicationRegistrationId,
   }: {
     applicationRegistrationId: string | null;
-  }): Promise<Record<string, string>> {
+  }): Promise<{
+    envVariables: Record<string, string>;
+    secretKeys: string[];
+  }> {
     if (!isDefined(applicationRegistrationId)) {
-      return {};
+      return { envVariables: {}, secretKeys: [] };
     }
 
     const variables = await this.variableRepository.find({
@@ -90,6 +93,7 @@ export class ApplicationRegistrationVariableService {
     });
 
     const envVariables: Record<string, string> = {};
+    const secretKeys: string[] = [];
 
     for (const variable of variables) {
       if (isReservedEnvVariableName(variable.key)) {
@@ -98,12 +102,18 @@ export class ApplicationRegistrationVariableService {
 
       const plaintextValue = this.decryptValue(variable);
 
-      if (isNonEmptyString(plaintextValue)) {
-        envVariables[variable.key] = plaintextValue;
+      if (!isNonEmptyString(plaintextValue)) {
+        continue;
+      }
+
+      envVariables[variable.key] = plaintextValue;
+
+      if (variable.isSecret) {
+        secretKeys.push(variable.key);
       }
     }
 
-    return envVariables;
+    return { envVariables, secretKeys };
   }
 
   async updateVariable({

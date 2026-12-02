@@ -69,6 +69,22 @@ describe('unwrapToolInput', () => {
     });
   });
 
+  it('should show a generic record tool as the per-object operation it runs', () => {
+    const input = { objectName: 'people', select: ['id'] };
+
+    expect(unwrapToolInput({ input, toolName: 'find_records' })).toEqual({
+      toolInput: input,
+      toolName: 'find_many_people',
+    });
+  });
+
+  it('should keep a generic record tool name when no object is given yet', () => {
+    expect(unwrapToolInput({ input: {}, toolName: 'find_records' })).toEqual({
+      toolInput: {},
+      toolName: 'find_records',
+    });
+  });
+
   it('should return original input for non-execute_tool even with toolName field', () => {
     const input = { toolName: 'inner', arguments: {} };
     const result = unwrapToolInput({ input, toolName: 'web_search' });
@@ -81,6 +97,28 @@ describe('unwrapToolInput', () => {
 });
 
 describe('getToolDisplayMessage', () => {
+  it('should label a generic record call like the per-object call', () => {
+    const displayContext = makeDisplayContext({
+      objectMetadataItems: [personMetadata],
+    });
+
+    expect(
+      getToolDisplayMessage({
+        input: { objectName: 'person', select: ['id'] },
+        toolName: 'find_records',
+        isFinished: true,
+        displayContext,
+      }),
+    ).toBe(
+      getToolDisplayMessage({
+        input: { select: ['id'] },
+        toolName: 'find_many_people',
+        isFinished: true,
+        displayContext,
+      }),
+    );
+  });
+
   describe('web_search', () => {
     it('should show finished message with query', () => {
       const message = getToolDisplayMessage({

@@ -133,7 +133,7 @@ describe('Formula field evaluation', () => {
 
     const dealTotalField = await createAccountFormula({
       name: 'dealTotal',
-      formula: { expression: 'sum(deals.amount)' },
+      formula: { expression: 'sum(deals.amount)', evaluation: 'STORED' },
     });
 
     dealTotalFieldMetadataId = dealTotalField.id;
@@ -227,22 +227,31 @@ describe('Formula field evaluation', () => {
     expect(errorsText).toContain('storedChainedTotal');
   });
 
-  it('should refuse a live formula that aggregates related records', async () => {
-    const { errors } = await createOneFieldMetadata({
-      expectToFail: true,
-      input: {
-        name: 'liveDealCount',
-        label: 'liveDealCount',
-        type: FieldMetadataType.NUMBER,
-        objectMetadataId: accountObjectMetadataId,
-        isLabelSyncedWithName: false,
-        formula: { expression: 'count(deals)', evaluation: 'QUERY_TIME' },
-      },
-      gqlFields: 'id',
-    });
+  it.each([
+    {
+      reason: 'computed on read',
+      formula: { evaluation: 'QUERY_TIME' as const },
+    },
+    { reason: 'whose evaluation is left out', formula: {} },
+  ])(
+    'should refuse a formula that aggregates related records $reason',
+    async ({ formula }) => {
+      const { errors } = await createOneFieldMetadata({
+        expectToFail: true,
+        input: {
+          name: 'liveDealCount',
+          label: 'liveDealCount',
+          type: FieldMetadataType.NUMBER,
+          objectMetadataId: accountObjectMetadataId,
+          isLabelSyncedWithName: false,
+          formula: { expression: 'count(deals)', ...formula },
+        },
+        gqlFields: 'id',
+      });
 
-    expect(JSON.stringify(errors)).toContain(
-      'A formula that aggregates related records must be stored',
-    );
-  });
+      expect(JSON.stringify(errors)).toContain(
+        'A formula that aggregates related records must be stored',
+      );
+    },
+  );
 });

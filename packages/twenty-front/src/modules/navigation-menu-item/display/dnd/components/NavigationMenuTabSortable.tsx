@@ -20,7 +20,7 @@ const StyledDropIndicator = styled.span`
   }
 
   &::before {
-    background-color: ${themeCssVariables.color.blue};
+    background-color: ${themeCssVariables.accent.accent9};
     border-radius: ${themeCssVariables.border.radius.sm};
     content: '';
     display: none;
