@@ -713,7 +713,7 @@ const EXPORTED_KINDS: ExportedKind[] = [
     knownGaps: {
       ...PAGE_LAYOUT_KIND_GAPS,
       conditionalAvailability:
-        'no manifest slot; a tab carrying one is reported as unsupported',
+        'no manifest slot; a tab carrying one is written without it',
     },
   },
   {

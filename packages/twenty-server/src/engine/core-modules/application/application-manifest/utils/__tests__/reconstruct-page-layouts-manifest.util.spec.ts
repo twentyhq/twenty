@@ -681,7 +681,7 @@ describe('reconstructPageLayoutsManifest', () => {
     );
   });
 
-  it('should refuse a tab carrying a conditional availability tree', () => {
+  it('should export a tab carrying a conditional availability tree without the tree', () => {
     const { pageLayoutTabs, coverage } = reconstruct({
       applicationAllFlatEntityMaps: buildMaps({
         objects: [petObject],
@@ -701,9 +701,17 @@ describe('reconstructPageLayoutsManifest', () => {
       }),
     });
 
-    expect(pageLayoutTabs).toEqual([]);
-    expect(reasonOf(coverage, COMPANY_TAB_UID)).toBe(
-      'page layout tab with a conditional availability tree',
+    expect(pageLayoutTabs).toEqual([
+      {
+        universalIdentifier: COMPANY_TAB_UID,
+        pageLayoutUniversalIdentifier: COMPANY_PAGE_UID,
+        title: 'Tagline',
+        position: 60,
+        layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
+      },
+    ]);
+    expect(statusOf(coverage, COMPANY_TAB_UID)?.status).toBe(
+      ApplicationExportCoverageStatus.EXPORTED,
     );
   });
 
@@ -794,27 +802,8 @@ describe('reconstructPageLayoutsManifest', () => {
                 MISSING_UID,
             },
           }),
-          buildFlatPageLayout({
-            pageLayoutManifest: {
-              ...PET_PAGE_MANIFEST,
-              universalIdentifier: 'conditional-default-tab-page',
-              objectUniversalIdentifier: undefined,
-              defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier:
-                'conditional-default-tab',
-            },
-          }),
         ],
         pageLayoutTabs: [
-          buildFlatPageLayoutTab({
-            pageLayoutTabManifest: {
-              universalIdentifier: 'conditional-default-tab',
-              title: 'Home',
-              position: 10,
-            },
-            pageLayoutUniversalIdentifier: 'conditional-default-tab-page',
-            conditionalAvailability:
-              buildDeviceConditionalEvaluationNode('MOBILE'),
-          }),
           buildFlatPageLayoutTab({
             pageLayoutTabManifest: {
               universalIdentifier: ENGINE_TAB_UID,
@@ -846,9 +835,6 @@ describe('reconstructPageLayoutsManifest', () => {
       'page layout whose default tab is not exported',
     );
     expect(reasonOf(coverage, 'missing-default-tab-page')).toBe(
-      'page layout whose default tab is not exported',
-    );
-    expect(reasonOf(coverage, 'conditional-default-tab-page')).toBe(
       'page layout whose default tab is not exported',
     );
   });
