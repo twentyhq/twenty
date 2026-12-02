@@ -5,8 +5,8 @@ import { useState } from 'react';
 import { CountPager } from 'twenty-ui/components/navigation';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-import { AiChatAnsweredToolCallRequest } from '@/ai-chat/tool-calls/components/AiChatAnsweredToolCallRequest';
 import { AiChatAskCard } from '@/ai-chat/tool-calls/components/AiChatAskCard';
+import { AiChatPausingToolStatusRenderer } from '@/ai-chat/tool-calls/components/AiChatPausingToolStatusRenderer';
 import { AiChatRecordApprovalDeck } from '@/ai-chat/tool-calls/components/AiChatRecordApprovalDeck';
 import { StyledAiChatAskCard } from '@/ai-chat/tool-calls/components/StyledAiChatAskCard';
 import { useAiChatPendingToolCalls } from '@/ai-chat/tool-calls/hooks/useAiChatPendingToolCalls';
@@ -64,18 +64,21 @@ export const AiChatPendingToolCallRequests = () => {
   const pendingRecordApprovals = pendingToolCalls.filter(
     isAiChatPendingRecordApproval,
   );
+  const isRecordApprovalDeckAnswering = pendingToolCalls.some(
+    ({ toolCallId }) =>
+      aiChatRecordApprovalAnsweringToolCallIds.includes(toolCallId),
+  );
   const isAnsweredByRecordApprovalDeck = toolCallRequests.every(
     ({ status, toolCallId }) =>
       status === 'pending' ||
       aiChatRecordApprovalAnsweringToolCallIds.includes(toolCallId),
   );
+  const hasAnsweredRequest = pendingToolCalls.length < toolCallRequests.length;
   const isReviewingRecordApprovals =
     pendingRecordApprovals.length === pendingToolCalls.length &&
-    isAnsweredByRecordApprovalDeck &&
-    (pendingToolCalls.length > 1 ||
-      aiChatRecordApprovalAnsweringToolCallIds.includes(
-        pendingToolCalls[0].toolCallId,
-      ));
+    (isRecordApprovalDeckAnswering
+      ? isAnsweredByRecordApprovalDeck
+      : !hasAnsweredRequest && pendingToolCalls.length > 1);
 
   if (isReviewingRecordApprovals) {
     return (
@@ -133,8 +136,10 @@ export const AiChatPendingToolCallRequests = () => {
             />
           ) : (
             <StyledAiChatAskCard isPadded data-blocking-tool-card>
-              <AiChatAnsweredToolCallRequest
+              <AiChatPausingToolStatusRenderer
                 toolPart={toolCallRequest.toolPart}
+                isStreaming={false}
+                isInRequestStack
               />
             </StyledAiChatAskCard>
           )}

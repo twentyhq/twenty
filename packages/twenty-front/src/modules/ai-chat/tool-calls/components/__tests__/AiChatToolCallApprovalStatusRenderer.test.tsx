@@ -82,7 +82,13 @@ const renderDecidedStatus = ({
     { isInRequestStack },
   );
 
-const buildApprovalPart = (toolCallId: string, status: string) => ({
+const buildApprovalPart = ({
+  toolCallId,
+  status,
+}: {
+  toolCallId: string;
+  status: string;
+}) => ({
   type: 'tool-propose_tool_call' as const,
   toolCallId,
   state: 'output-available' as const,
@@ -133,6 +139,10 @@ describe('AiChatToolCallApprovalStatusRenderer', () => {
   });
 
   it('shows a queued call of a step still waiting in the request stack, not in the thread', () => {
+    jotaiStore.set(currentWorkspaceMemberState.atom, {
+      ...mockedWorkspaceMemberData,
+      id: 'member-me',
+    });
     jotaiStore.set(
       aiChatThreadDisplayedMessagesFamilyState.atomFamily({
         threadId: jotaiStore.get(newAiChatThreadIdState.atom),
@@ -142,8 +152,8 @@ describe('AiChatToolCallApprovalStatusRenderer', () => {
           id: 'assistant-1',
           role: 'assistant',
           parts: [
-            buildApprovalPart('call-1', 'queued'),
-            buildApprovalPart('call-2', 'pending'),
+            buildApprovalPart({ toolCallId: 'call-1', status: 'queued' }),
+            buildApprovalPart({ toolCallId: 'call-2', status: 'pending' }),
           ],
         },
       ],

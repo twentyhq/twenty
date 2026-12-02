@@ -28,9 +28,9 @@ jest.mock('@/ai-chat/tool-calls/hooks/useAiChatToolCallRequests', () => ({
   useAiChatToolCallRequests: () => useAiChatToolCallRequests(),
 }));
 jest.mock(
-  '@/ai-chat/tool-calls/components/AiChatAnsweredToolCallRequest',
+  '@/ai-chat/tool-calls/components/AiChatPausingToolStatusRenderer',
   () => ({
-    AiChatAnsweredToolCallRequest: ({
+    AiChatPausingToolStatusRenderer: ({
       toolPart,
     }: {
       toolPart: { toolCallId: string };
@@ -382,6 +382,11 @@ describe('AiChatPendingAskGate', () => {
     {
       name: 'shows the record approvals left one by one once another request of the batch is answered',
       answeringToolCallIds: [],
+      groupName: 'Tool call approval',
+    },
+    {
+      name: 'shows the record approvals left one by one once the deck has answered some of them',
+      answeringToolCallIds: ['call-1'],
       groupName: 'Tool call approval',
     },
     {
