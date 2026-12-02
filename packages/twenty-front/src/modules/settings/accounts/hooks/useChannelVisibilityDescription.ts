@@ -7,11 +7,12 @@ import { type RolesBypassingChannelVisibilityQuery } from '~/generated-metadata/
 
 export const useChannelVisibilityDescription = (
   channelKind: 'message' | 'calendar',
+  { skip = false }: { skip?: boolean } = {},
 ): string => {
   const { t } = useLingui();
   const { data } = useQuery<RolesBypassingChannelVisibilityQuery>(
     GET_ROLES_BYPASSING_CHANNEL_VISIBILITY,
-    { fetchPolicy: 'cache-and-network' },
+    { fetchPolicy: 'cache-and-network', skip },
   );
 
   const isMessageChannel = channelKind === 'message';

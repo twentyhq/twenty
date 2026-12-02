@@ -54,7 +54,10 @@ export const SettingsAppPreferencesMessageChannelDetails = ({
   messageChannel,
 }: SettingsAppPreferencesMessageChannelDetailsProps) => {
   const { t } = useLingui();
-  const visibilityDescription = useChannelVisibilityDescription('message');
+  const isGroupMailbox = messageChannel.type === MessageChannelType.EMAIL_GROUP;
+  const visibilityDescription = useChannelVisibilityDescription('message', {
+    skip: isGroupMailbox,
+  });
   const [updateMessageChannel] = useMutation(UPDATE_MESSAGE_CHANNEL);
 
   const updateChannel = (update: MessageChannelUpdateInput) => {
@@ -93,8 +96,6 @@ export const SettingsAppPreferencesMessageChannelDetails = ({
 
   const supportsFolderImportPolicy =
     messageChannel.type === MessageChannelType.EMAIL;
-
-  const isGroupMailbox = messageChannel.type === MessageChannelType.EMAIL_GROUP;
 
   return (
     <StyledDetailsContainer>
