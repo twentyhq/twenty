@@ -12,6 +12,13 @@ import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 import { isViewVisibleToCaller } from 'src/engine/metadata-modules/view/utils/is-view-visible-to-caller.util';
 
+const RECORD_TABLE_WIDGET_LAYOUTS = [
+  ViewType.TABLE,
+  ViewType.KANBAN,
+  ViewType.LIST,
+  ViewType.CALENDAR,
+] as const;
+
 const getViewLayout = ({
   viewId,
   flatViewMaps,
@@ -36,9 +43,16 @@ const getViewLayout = ({
     flatEntity: storedFlatView,
   });
 
-  return flatView.isActive
-    ? getViewLayoutFromViewType(flatView.type)
-    : ViewType.TABLE;
+  if (!flatView.isActive) {
+    return ViewType.TABLE;
+  }
+
+  const viewLayout = getViewLayoutFromViewType(flatView.type);
+
+  return (
+    RECORD_TABLE_WIDGET_LAYOUTS.find((layout) => layout === viewLayout) ??
+    ViewType.TABLE
+  );
 };
 
 export const getPageLayoutWidgetLayout = ({
@@ -56,13 +70,15 @@ export const getPageLayoutWidgetLayout = ({
   ) {
     const { fieldDisplayMode, viewId } = flatWidget.configuration;
 
-    if (fieldDisplayMode !== FieldDisplayMode.TABLE) {
-      return fieldDisplayMode;
+    if (fieldDisplayMode === FieldDisplayMode.TABLE) {
+      return isNonEmptyString(viewId)
+        ? getViewLayout({ viewId, flatViewMaps })
+        : FieldDisplayMode.FIELD;
     }
 
-    return isNonEmptyString(viewId)
-      ? getViewLayout({ viewId, flatViewMaps })
-      : FieldDisplayMode.FIELD;
+    return fieldDisplayMode === FieldDisplayMode.VIEW
+      ? FieldDisplayMode.FIELD
+      : fieldDisplayMode;
   }
 
   if (
