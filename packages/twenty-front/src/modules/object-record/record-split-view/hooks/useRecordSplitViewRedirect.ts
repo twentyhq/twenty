@@ -7,7 +7,7 @@ import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/Enriche
 import { useRecordOpeningDestination } from '@/object-record/hooks/useRecordOpeningDestination';
 import { SplitViewHistoryStateContext } from '@/object-record/record-split-view/contexts/SplitViewHistoryStateContext';
 import { SplitViewPaneContext } from '@/object-record/record-split-view/contexts/SplitViewPaneContext';
-import { getRecordBesideListSplitViewPath } from '@/object-record/record-split-view/utils/getRecordBesideListSplitViewPath';
+import { buildSplitViewPathWithListFirstAndRecordSecond } from '@/object-record/record-split-view/utils/buildSplitViewPathWithListFirstAndRecordSecond';
 import { getSplitViewHistoryState } from '@/object-record/record-split-view/utils/getSplitViewHistoryState';
 import { getStateWithSplitViewHistoryState } from '@/object-record/record-split-view/utils/getStateWithSplitViewHistoryState';
 
@@ -40,7 +40,7 @@ export const useRecordSplitViewRedirect = ({
     return null;
   }
 
-  const to = getRecordBesideListSplitViewPath({
+  const to = buildSplitViewPathWithListFirstAndRecordSecond({
     objectMetadataItem,
     recordLocation: location,
     objectRecordId,

@@ -15,7 +15,7 @@ import { type RecordShowParentView } from '@/context-store/types/RecordShowParen
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { SplitViewPaneContext } from '@/object-record/record-split-view/contexts/SplitViewPaneContext';
 import { v4 } from 'uuid';
-import { getRecordBesideListSplitViewPath } from '@/object-record/record-split-view/utils/getRecordBesideListSplitViewPath';
+import { buildSplitViewPathWithListFirstAndRecordSecond } from '@/object-record/record-split-view/utils/buildSplitViewPathWithListFirstAndRecordSecond';
 import { getStateWithSplitViewHistoryState } from '@/object-record/record-split-view/utils/getStateWithSplitViewHistoryState';
 import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
@@ -80,7 +80,7 @@ export const useOpenRecord = (
 
       const newSplitPath =
         opensInSplitView && !isDefined(splitViewPane)
-          ? getRecordBesideListSplitViewPath({
+          ? buildSplitViewPathWithListFirstAndRecordSecond({
               objectMetadataItem,
               objectRecordId: recordId,
               listViewId,
