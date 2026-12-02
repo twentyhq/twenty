@@ -23,6 +23,7 @@ type UseAdvancedTextEditorProps = {
   onFileUploadError?: UploadErrorHandler;
   content?: Content;
   editorProps?: EditorOptions['editorProps'];
+  autofocus?: EditorOptions['autofocus'];
 };
 
 export const useAdvancedTextEditor = (
@@ -40,6 +41,7 @@ export const useAdvancedTextEditor = (
     onFileUploadError,
     content,
     editorProps,
+    autofocus,
   }: UseAdvancedTextEditorProps,
   dependencies?: DependencyList,
 ) => {
@@ -87,6 +89,7 @@ export const useAdvancedTextEditor = (
       extensions,
       content: getEditorContent(),
       editable: !readonly,
+      autofocus,
       onUpdate: ({ editor }) => {
         onUpdate(editor);
       },
