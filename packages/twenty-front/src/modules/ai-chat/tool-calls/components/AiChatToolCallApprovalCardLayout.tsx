@@ -10,11 +10,18 @@ import { AiChatToolCallApprovalRecord } from '@/ai-chat/tool-calls/components/Ai
 import { useAiChatAskCardFieldFocus } from '@/ai-chat/tool-calls/hooks/useAiChatAskCardFieldFocus';
 import { type AiChatToolCallApprovalCardRecord } from '@/ai-chat/tool-calls/types/AiChatToolCallApprovalCardRecord';
 
-const StyledTitleWithRecord = styled.div`
+const StyledTitleContent = styled.div`
   align-items: center;
   display: flex;
-  flex-wrap: wrap;
   gap: ${themeCssVariables.spacing[1]};
+  min-width: 0;
+`;
+
+const StyledTitle = styled.div`
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 `;
 
 type AiChatToolCallApprovalCardLayoutProps = {
@@ -39,25 +46,19 @@ export const AiChatToolCallApprovalCardLayout = ({
   const theme = useTheme();
   const { handleFieldFocus, handleFieldBlur } = useAiChatAskCardFieldFocus();
 
-  const getTitle = () => {
-    if (!isDefined(record)) {
-      return title;
-    }
-
-    return (
-      <StyledTitleWithRecord>
-        {title}
-        <AiChatToolCallApprovalRecord
-          objectNameSingular={record.objectNameSingular}
-          recordId={record.recordId}
-        />
-      </StyledTitleWithRecord>
-    );
-  };
-
   return (
     <ApprovalCard
-      title={getTitle()}
+      title={
+        <StyledTitleContent>
+          <StyledTitle>{title}</StyledTitle>
+          {isDefined(record) && (
+            <AiChatToolCallApprovalRecord
+              objectNameSingular={record.objectNameSingular}
+              recordId={record.recordId}
+            />
+          )}
+        </StyledTitleContent>
+      }
       icon={isDefined(Icon) ? <Icon size={theme.icon.size.md} /> : undefined}
       hint={
         isDefined(hint) ? <TextWithChatReferences text={hint} /> : undefined

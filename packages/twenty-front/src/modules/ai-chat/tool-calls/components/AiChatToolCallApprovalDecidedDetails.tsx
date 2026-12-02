@@ -29,6 +29,18 @@ const StyledDecision = styled.div`
   font-weight: ${themeCssVariables.font.weight.medium};
 `;
 
+const StyledTitleContent = styled.div`
+  display: flex;
+  min-width: 0;
+`;
+
+const StyledTitle = styled.div`
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+`;
+
 type AiChatToolCallApprovalDecidedDetailsProps = {
   toolCallId: string;
   result: ProposeToolCallToolResult;
@@ -74,7 +86,11 @@ export const AiChatToolCallApprovalDecidedDetails = ({
 
   return (
     <ApprovalCard
-      title={getProposedToolCallLabel(proposal)}
+      title={
+        <StyledTitleContent>
+          <StyledTitle>{getProposedToolCallLabel(proposal)}</StyledTitle>
+        </StyledTitleContent>
+      }
       icon={isEmail ? <IconMail size={theme.icon.size.md} /> : undefined}
       contentVariant={isEmail ? 'plain' : 'boxed'}
       hint={
