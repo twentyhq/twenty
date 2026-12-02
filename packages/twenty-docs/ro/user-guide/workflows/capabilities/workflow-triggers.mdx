@@ -133,16 +133,30 @@ Pornește fluxul de lucru când este primită o cerere GET sau POST de la un ser
 URL-ul începe să ruleze doar după activarea fluxului de lucru. Înainte de asta, utilizaţi **Test** pentru a rula fluxul de lucru. Pentru POST, testul utilizează corpul așteptat ca date eșantion.
 </Note>
 
+## Eveniment aplicație
+
+Pornește workflow-ul atunci când o aplicație instalată raportează unul dintre evenimentele sale, cum ar fi primirea unui mesaj. Evenimentele fiecărei aplicații sunt listate la **Aplicații** în selectorul de declanșatoare și apar numai după ce o aplicație instalată declară evenimente.
+
+**Configurare**:
+
+* Alege evenimentul. Fiecare opțiune afișează aplicația din care provine.
+* Proprietățile evenimentului sunt disponibile pentru pașii următori ca variabile, cum ar fi `{{trigger.properties.text}}`, împreună cu `{{trigger.occurredAt}}`.
+
+<Note>
+**Test** rulează workflow-ul cu un eveniment eșantion creat din proprietățile declarate de aplicație.
+</Note>
+
 ## Alegerea Declanșatorului din dreapta
 
-| Utilizare Caz                            | Declanșator recomandat                    |
-| ---------------------------------------- | ----------------------------------------- |
-| Noi piste necesită procesare             | Înregistrarea este creată                 |
-| Schimbarea datelor necesită sincronizare | Înregistrarea este actualizată            |
-| Import/manipularea manuală a datelor     | Înregistrarea este creată sau actualizată |
-| Curățare după ștergere                   | Înregistrarea este ștearsă                |
-| Acțiune inițiată de utilizator           | Lansare manuală                           |
-| Rapoarte periodice                       | Conform unui program                      |
-| Integrarea externă                       | Webhook sau pe o programare               |
+| Utilizare Caz                                 | Declanșator recomandat                    |
+| --------------------------------------------- | ----------------------------------------- |
+| Noi piste necesită procesare                  | Înregistrarea este creată                 |
+| Schimbarea datelor necesită sincronizare      | Înregistrarea este actualizată            |
+| Import/manipularea manuală a datelor          | Înregistrarea este creată sau actualizată |
+| Curățare după ștergere                        | Înregistrarea este ștearsă                |
+| Acțiune inițiată de utilizator                | Lansare manuală                           |
+| Rapoarte periodice                            | Conform unui program                      |
+| Integrarea externă                            | Webhook sau pe o programare               |
+| Ceva s-a întâmplat într-o aplicație instalată | Eveniment aplicație                       |
 
 <PageBanner illustration="section-apps-logic" />

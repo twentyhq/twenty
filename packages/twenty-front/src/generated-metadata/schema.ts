@@ -2736,6 +2736,11 @@ export type ExecuteOneLogicFunctionInput = {
   payload: Scalars['JSON']['input'];
 };
 
+export type ExportQueryResultsInput = {
+  query: Scalars['String']['input'];
+  variables?: InputMaybe<Scalars['JSON']['input']>;
+};
+
 export type FeatureFlag = {
   __typename?: 'FeatureFlag';
   key: FeatureFlagKey;
@@ -7732,6 +7737,8 @@ export type SubdomainAvailabilityDto = {
 export type Subscription = {
   __typename?: 'Subscription';
   eventLogsLive?: Maybe<Array<EventLogRecord>>;
+  exportQueryResults: RecordExport;
+  /** @deprecated Use exportQueryResults, which exports the fields a findMany query selects, including fields of related records. */
   exportRecords: RecordExport;
   logicFunctionLogs: LogicFunctionLogs;
   onAgentChatEvent: AgentChatEvent;
@@ -7742,6 +7749,11 @@ export type Subscription = {
 export type SubscriptionEventLogsLiveArgs = {
   fieldFilters?: InputMaybe<Array<EventLogFieldFilterInput>>;
   table: EventLogTable;
+};
+
+
+export type SubscriptionExportQueryResultsArgs = {
+  input: ExportQueryResultsInput;
 };
 
 

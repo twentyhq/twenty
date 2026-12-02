@@ -3882,6 +3882,8 @@ export interface SubdomainAvailabilityDTO {
 
 export interface Subscription {
     eventLogsLive?: EventLogRecord[]
+    exportQueryResults: RecordExport
+    /** @deprecated Use exportQueryResults, which exports the fields a findMany query selects, including fields of related records. */
     exportRecords: RecordExport
     logicFunctionLogs: LogicFunctionLogs
     onAgentChatEvent: AgentChatEvent
@@ -6681,6 +6683,8 @@ id: Scalars['UUID'],
 /** Payload in JSON format */
 payload: Scalars['JSON']}
 
+export interface ExportQueryResultsInput {query: Scalars['String'],variables?: (Scalars['JSON'] | null)}
+
 export interface FeatureFlagGenqlSelection{
     key?: boolean | number
     value?: boolean | number
@@ -9029,6 +9033,8 @@ export interface SubdomainAvailabilityDTOGenqlSelection{
 
 export interface SubscriptionGenqlSelection{
     eventLogsLive?: (EventLogRecordGenqlSelection & { __args: {fieldFilters?: (EventLogFieldFilterInput[] | null), table: EventLogTable} })
+    exportQueryResults?: (RecordExportGenqlSelection & { __args: {input: ExportQueryResultsInput} })
+    /** @deprecated Use exportQueryResults, which exports the fields a findMany query selects, including fields of related records. */
     exportRecords?: (RecordExportGenqlSelection & { __args: {input: CreateRecordExportInput} })
     logicFunctionLogs?: (LogicFunctionLogsGenqlSelection & { __args: {input: LogicFunctionLogsInput} })
     onAgentChatEvent?: (AgentChatEventGenqlSelection & { __args?: {agentUniversalIdentifier?: (Scalars['UUID'] | null), runId?: (Scalars['UUID'] | null), threadId?: (Scalars['UUID'] | null), threadKey?: (Scalars['String'] | null)} })

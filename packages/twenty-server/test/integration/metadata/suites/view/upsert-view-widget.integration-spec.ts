@@ -1146,6 +1146,37 @@ describe('upsertViewWidget', () => {
       expect(sorts[0].direction).toBe(ViewSortDirection.DESC);
     });
 
+    it('should keep new sorts in the order they are sent', async () => {
+      const [firstSortId, secondSortId] = [uuidv4(), uuidv4()].sort(
+        (firstId, secondId) => secondId.localeCompare(firstId),
+      );
+
+      const { data } = await upsertViewWidget({
+        expectToFail: false,
+        input: {
+          widgetId: testSetup.widgetId,
+          viewSorts: [
+            {
+              id: firstSortId,
+              fieldMetadataId: testSetup.fieldMetadataIds[1],
+              direction: ViewSortDirection.DESC,
+            },
+            {
+              id: secondSortId,
+              fieldMetadataId: testSetup.fieldMetadataIds[0],
+              direction: ViewSortDirection.ASC,
+            },
+          ],
+        },
+        gqlFields: VIEW_WITH_ALL_RELATIONS_GQL_FIELDS,
+      });
+
+      expect(data.upsertViewWidget.viewSorts?.map(({ id }) => id)).toEqual([
+        firstSortId,
+        secondSortId,
+      ]);
+    });
+
     it('should update an existing sort direction', async () => {
       const sortId = uuidv4();
       const fieldMetadataId = testSetup.fieldMetadataIds[1];

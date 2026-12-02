@@ -44,13 +44,13 @@ describe('isNavigationDrawerTabShown', () => {
     ).toBe(false);
   });
 
-  it('should hide Settings once the customizable sidebar is on', () => {
+  it('should always show Settings', () => {
     expect(
       isNavigationDrawerTabShown({
         ...flags,
         tab: NAVIGATION_DRAWER_TABS.SETTINGS,
       }),
-    ).toBe(false);
+    ).toBe(true);
     expect(
       isNavigationDrawerTabShown({
         ...flags,
