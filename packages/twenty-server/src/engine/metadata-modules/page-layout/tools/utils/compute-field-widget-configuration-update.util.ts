@@ -1,8 +1,10 @@
+import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 
 import { isFlatPageLayoutWidgetConfigurationOfType } from 'src/engine/metadata-modules/flat-page-layout-widget/utils/is-flat-page-layout-widget-configuration-of-type.util';
 import { type PageLayoutWidgetViewToolContext } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-widget-view-tool-context.type';
 import { getFieldWidgetDisplayModeOptions } from 'src/engine/metadata-modules/page-layout/tools/utils/get-field-widget-display-mode-options.util';
+import { computeWidgetViewState } from 'src/engine/metadata-modules/page-layout/tools/utils/compute-widget-view-state.util';
 import { isRestorableFieldWidgetView } from 'src/engine/metadata-modules/page-layout/tools/utils/is-restorable-field-widget-view.util';
 import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget/enums/field-display-mode.enum';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
@@ -82,12 +84,19 @@ const assertFieldDisplayModeAllowedOrThrow = ({
     return;
   }
 
+  if (context.widgetViewState?.status === 'VISIBLE') {
+    return;
+  }
+
+  const storedWidgetViewState = isNonEmptyString(configuration.viewId)
+    ? computeWidgetViewState({ viewId: configuration.viewId, flatEntityMaps })
+    : undefined;
+
   if (
-    context.widgetViewState?.status !== 'VISIBLE' &&
     !isRestorableFieldWidgetView({
-      storedViewId: configuration.viewId,
+      storedWidgetViewState,
       relationFlatFieldMetadata: flatFieldMetadata,
-      flatEntityMaps,
+      flatViewFilterMaps: flatEntityMaps.flatViewFilterMaps,
     })
   ) {
     throw buildInvalidWidgetDataException(
