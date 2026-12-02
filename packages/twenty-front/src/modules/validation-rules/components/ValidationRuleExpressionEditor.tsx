@@ -57,7 +57,7 @@ const StyledEditorSection = styled.div<{ hasError: boolean }>`
       : 'none'};
 
   &:focus-within {
-    box-shadow: inset 0 0 0 1px ${themeCssVariables.color.blue};
+    box-shadow: inset 0 0 0 1px ${themeCssVariables.accent.accent9};
   }
 `;
 
