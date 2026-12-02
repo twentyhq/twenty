@@ -1,70 +1,35 @@
 import { useLingui } from '@lingui/react/macro';
-import { isNonEmptyString } from '@sniptt/guards';
-import { useMemo } from 'react';
-import { useFormContext, useWatch } from 'react-hook-form';
+import { useFormContext } from 'react-hook-form';
 import { type FieldMetadataFormulaEvaluation } from 'twenty-shared/types';
-import { isFormulaExpressionComputableOnWrite } from 'twenty-shared/utils';
 import { Section } from 'twenty-ui/components/layout';
 import { IconDatabase } from 'twenty-ui/icon';
 import { Card } from 'twenty-ui/primitives/surfaces';
 
-import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
-import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { SettingsOptionCardContentSelect } from '@/settings/components/SettingsOptions/SettingsOptionCardContentSelect';
 import { type SettingsDataModelFieldFormulaFormValues } from '@/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaForm';
-import { buildFormulaFieldEditorInputs } from '@/settings/data-model/fields/forms/formula/utils/buildFormulaFieldEditorInputs';
-import { getFormulaExpressionEvaluation } from '@/settings/data-model/fields/forms/formula/utils/getFormulaExpressionEvaluation';
+import { type FormulaExpressionAnalysis } from '@/settings/data-model/fields/forms/formula/hooks/useFormulaExpressionAnalysis';
 import { Select } from '@/ui/input/components/Select';
 
 type SettingsDataModelFieldFormulaEvaluationFieldProps = {
-  objectMetadataItem: EnrichedObjectMetadataItem;
-  existingFieldMetadataId?: string;
+  analysis: FormulaExpressionAnalysis;
 };
 
 export const SettingsDataModelFieldFormulaEvaluationField = ({
-  objectMetadataItem,
-  existingFieldMetadataId,
+  analysis: { hasFormula, isAggregating, isComputableOnSave, evaluation },
 }: SettingsDataModelFieldFormulaEvaluationFieldProps) => {
   const { t } = useLingui();
-  const { control, setValue, trigger } =
+  const { setValue } =
     useFormContext<SettingsDataModelFieldFormulaFormValues>();
-  const [formula, formulaCurrencyCode, formulaEvaluation] = useWatch({
-    control,
-    name: ['formula', 'formulaCurrencyCode', 'formulaEvaluation'],
-  });
-  const { objectMetadataItems } = useObjectMetadataItems();
 
-  const { fields } = useMemo(
-    () =>
-      buildFormulaFieldEditorInputs({
-        objectMetadataItem,
-        objectMetadataItems,
-        fieldMetadataId: existingFieldMetadataId,
-      }),
-    [objectMetadataItem, objectMetadataItems, existingFieldMetadataId],
-  );
-
-  if (!isNonEmptyString(formula)) {
+  if (!hasFormula) {
     return null;
   }
-
-  const expressions = [formula, formulaCurrencyCode].filter(isNonEmptyString);
-  const isAggregating = expressions.some(
-    (expression) =>
-      getFormulaExpressionEvaluation({ expression, fields }) === 'STORED',
-  );
-  const canBeComputedOnSave = expressions.every((expression) =>
-    isFormulaExpressionComputableOnWrite({ expression, fields }),
-  );
-  const evaluation: FieldMetadataFormulaEvaluation = isAggregating
-    ? 'STORED'
-    : (formulaEvaluation ?? 'QUERY_TIME');
 
   const descriptionByEvaluation: Record<
     FieldMetadataFormulaEvaluation,
     string
   > = {
-    QUERY_TIME: t`Always up to date, but automations, webhooks and other formulas cannot read it`,
+    QUERY_TIME: t`Always up to date, but automations, webhooks and other formulas cannot read it. Sorting and filtering by it get slow on large objects`,
     WRITE_TIME: t`Saved with the record, so automations, webhooks and other formulas read it at once`,
     STORED: isAggregating
       ? t`Aggregates related records, so it is always updated in the background`
@@ -83,8 +48,8 @@ export const SettingsDataModelFieldFormulaEvaluationField = ({
     {
       value: 'WRITE_TIME' as const,
       label: t`On save`,
-      disabled: !canBeComputedOnSave,
-      description: canBeComputedOnSave
+      disabled: !isComputableOnSave,
+      description: isComputableOnSave
         ? undefined
         : t`Only for a formula that reads its own record`,
     },
@@ -100,7 +65,6 @@ export const SettingsDataModelFieldFormulaEvaluationField = ({
     selectedEvaluation: FieldMetadataFormulaEvaluation,
   ) => {
     setValue('formulaEvaluation', selectedEvaluation, { shouldDirty: true });
-    void trigger(['formula', 'formulaCurrencyCode']);
   };
 
   return (
