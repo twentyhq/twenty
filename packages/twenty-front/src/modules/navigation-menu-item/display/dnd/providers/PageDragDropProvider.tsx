@@ -1,7 +1,8 @@
 import { lazy, Suspense, useState, type ReactNode } from 'react';
 
+import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { NavigationSections } from '@/navigation-menu-item/common/constants/NavigationSections';
-import { PageDragDropProviderMountEffect } from '@/navigation-menu-item/display/dnd/providers/PageDragDropProviderMountEffect';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 const LazyNavigationMenuItemDndKitProvider = lazy(() =>
   import('@/navigation-menu-item/display/dnd/providers/NavigationMenuItemDndKitProvider').then(
@@ -18,17 +19,17 @@ type PageDragDropProviderProps = {
 export const PageDragDropProvider = ({
   children,
 }: PageDragDropProviderProps) => {
+  const isLayoutCustomizationModeEnabled = useAtomStateValue(
+    isLayoutCustomizationModeEnabledState,
+  );
   const [hasProviderMounted, setHasProviderMounted] = useState(false);
 
+  if (isLayoutCustomizationModeEnabled && !hasProviderMounted) {
+    setHasProviderMounted(true);
+  }
+
   if (!hasProviderMounted) {
-    return (
-      <>
-        <PageDragDropProviderMountEffect
-          onEnterEditMode={() => setHasProviderMounted(true)}
-        />
-        {children}
-      </>
-    );
+    return children;
   }
 
   return (

@@ -18,6 +18,7 @@ type NavigationMenuContainerEditableItemsProps = {
   folderChildrenById: Map<string, NavigationMenuItem[]>;
   renderSection?: (section: NavigationMenuItem) => ReactNode;
   hasAddItemRow?: boolean;
+  shouldSuspendToParent?: boolean;
 };
 
 export const NavigationMenuContainerEditableItems = ({
@@ -26,11 +27,32 @@ export const NavigationMenuContainerEditableItems = ({
   folderChildrenById,
   renderSection,
   hasAddItemRow,
+  shouldSuspendToParent = false,
 }: NavigationMenuContainerEditableItemsProps) => {
   const selectedNavigationMenuItemIdInEditMode = useAtomStateValue(
     selectedNavigationMenuItemIdInEditModeState,
   );
   const handleNavigationMenuItemClick = useEditModeNavigationMenuItemClick();
+
+  const editableItemsList = (
+    <LazyWorkspaceSectionListDndKit
+      containerId={containerId ?? undefined}
+      filteredItems={topLevelItems}
+      folderChildrenById={folderChildrenById}
+      getEditModeProps={(item) => ({
+        isSelectedInEditMode:
+          selectedNavigationMenuItemIdInEditMode === item.id,
+        onEditModeClick: () => handleNavigationMenuItemClick({ item }),
+      })}
+      onNavigationMenuItemClick={handleNavigationMenuItemClick}
+      renderSection={renderSection}
+      hasAddItemRow={hasAddItemRow}
+    />
+  );
+
+  if (shouldSuspendToParent) {
+    return editableItemsList;
+  }
 
   return (
     <Suspense
@@ -42,19 +64,7 @@ export const NavigationMenuContainerEditableItems = ({
         />
       }
     >
-      <LazyWorkspaceSectionListDndKit
-        containerId={containerId ?? undefined}
-        filteredItems={topLevelItems}
-        folderChildrenById={folderChildrenById}
-        getEditModeProps={(item) => ({
-          isSelectedInEditMode:
-            selectedNavigationMenuItemIdInEditMode === item.id,
-          onEditModeClick: () => handleNavigationMenuItemClick({ item }),
-        })}
-        onNavigationMenuItemClick={handleNavigationMenuItemClick}
-        renderSection={renderSection}
-        hasAddItemRow={hasAddItemRow}
-      />
+      {editableItemsList}
     </Suspense>
   );
 };
