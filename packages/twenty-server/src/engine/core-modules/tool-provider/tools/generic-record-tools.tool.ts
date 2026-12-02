@@ -24,7 +24,8 @@ const FIELD_NAMES_HINT =
 const FILTER_DESCRIPTION =
   'Conditions keyed by field name, each holding one operator object: { <field>: { eq | neq | in | gt | gte | lt | lte | like | ilike | startsWith | endsWith | is: "NULL" | "NOT_NULL" } }. ' +
   'Composite fields take their sub-field: { name: { firstName: { ilike: "%ada%" } } }, { emails: { primaryEmail: { eq: "a@b.com" } } }, { amount: { amountMicros: { gt: 1000000 } } }. ' +
-  'Filter a relation by its join column: { companyId: { eq: "<uuid>" } }. Multi-select and array fields use containsAny, containsIlike or isEmptyArray. ' +
+  'Filter a relation by its join column: { companyId: { eq: "<uuid>" } }, or by fields of the related record, one relation deep: { company: { name: { ilike: "%acme%" } } }. On a supported one-to-many relation this matches if any related record matches: { people: { jobTitle: { ilike: "%cto%" } } }. ' +
+  'Multi-select and array fields use containsAny, containsIlike or isEmptyArray. ' +
   'Combine with { and: [...] }, { or: [...] }, { not: {...} }.';
 
 const objectName = z
