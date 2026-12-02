@@ -14,7 +14,6 @@ import { fromPageLayoutWidgetConfigurationToUniversalConfiguration } from 'src/e
 import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget/enums/field-display-mode.enum';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 import { type PageLayoutWidgetConfigurationTypeSettings } from 'src/engine/metadata-modules/page-layout-widget/types/page-layout-widget-configuration.type';
-import { resolveWidgetViewId } from 'src/engine/metadata-modules/page-layout-widget/utils/resolve-widget-view-id.util';
 import { type PageLayoutWidgetViewToolMaps } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-widget-view-tool-maps.type';
 import { canPageLayoutWidgetHaveEmbeddedView } from 'src/engine/metadata-modules/page-layout/tools/utils/can-page-layout-widget-have-embedded-view.util';
 
@@ -206,7 +205,7 @@ const buildRecordTableWidget = (viewId?: string) =>
 const canHaveEmbeddedView = (flatWidget: FlatPageLayoutWidget) =>
   canPageLayoutWidgetHaveEmbeddedView({
     flatWidget,
-    widgetViewIdResolution: resolveWidgetViewId(flatWidget),
+    widgetViewState: undefined,
     flatEntityMaps: FLAT_ENTITY_MAPS,
   });
 

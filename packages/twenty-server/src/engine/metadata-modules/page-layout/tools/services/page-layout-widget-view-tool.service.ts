@@ -1,10 +1,13 @@
 import { Injectable } from '@nestjs/common';
 
+import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { findManyFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps.util';
+import { type FlatPageLayoutWidget } from 'src/engine/metadata-modules/flat-page-layout-widget/types/flat-page-layout-widget.type';
+import { isFlatPageLayoutWidgetConfigurationOfType } from 'src/engine/metadata-modules/flat-page-layout-widget/utils/is-flat-page-layout-widget-configuration-of-type.util';
 import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-view.type';
 import { resolveEffectiveFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity.util';
 import { PAGE_LAYOUT_WIDGET_VIEW_TOOL_MAPS_KEYS } from 'src/engine/metadata-modules/page-layout/tools/constants/page-layout-widget-view-tool-maps-keys.constant';
@@ -14,13 +17,43 @@ import {
 } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-widget-view-tool-context.type';
 import { type PageLayoutWidgetViewToolMaps } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-widget-view-tool-maps.type';
 import { type WidgetViewSnapshot } from 'src/engine/metadata-modules/page-layout/tools/types/widget-view-snapshot.type';
-import { resolveWidgetViewId } from 'src/engine/metadata-modules/page-layout-widget/utils/resolve-widget-view-id.util';
+import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget/enums/field-display-mode.enum';
+import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 import { RECORD_TABLE_WIDGET_VIEW_TYPES } from 'src/engine/metadata-modules/view/constants/record-table-widget-view-types.constant';
 import {
   ViewException,
   ViewExceptionCode,
 } from 'src/engine/metadata-modules/view/exceptions/view.exception';
 import { isViewVisibleToCaller } from 'src/engine/metadata-modules/view/utils/is-view-visible-to-caller.util';
+
+const getEmbeddedViewId = (
+  flatWidget: FlatPageLayoutWidget,
+): string | undefined => {
+  if (
+    isFlatPageLayoutWidgetConfigurationOfType(
+      flatWidget,
+      WidgetConfigurationType.RECORD_TABLE,
+    )
+  ) {
+    const { viewId } = flatWidget.configuration;
+
+    return isNonEmptyString(viewId) ? viewId : undefined;
+  }
+
+  if (
+    isFlatPageLayoutWidgetConfigurationOfType(
+      flatWidget,
+      WidgetConfigurationType.FIELD,
+    ) &&
+    flatWidget.configuration.fieldDisplayMode === FieldDisplayMode.TABLE
+  ) {
+    const { viewId } = flatWidget.configuration;
+
+    return isNonEmptyString(viewId) ? viewId : undefined;
+  }
+
+  return undefined;
+};
 
 @Injectable()
 export class PageLayoutWidgetViewToolService {
@@ -85,7 +118,7 @@ export class PageLayoutWidgetViewToolService {
       );
     }
 
-    const widgetViewIdResolution = resolveWidgetViewId(flatWidget);
+    const embeddedViewId = getEmbeddedViewId(flatWidget);
 
     const storedPageFlatObjectMetadata = isDefined(
       flatPageLayout.objectMetadataId,
@@ -108,14 +141,12 @@ export class PageLayoutWidgetViewToolService {
             })
           : undefined,
       },
-      widgetViewIdResolution,
-      widgetViewState:
-        widgetViewIdResolution.status === 'VIEW_BACKED'
-          ? this.computeWidgetViewState({
-              viewId: widgetViewIdResolution.viewId,
-              flatEntityMaps,
-            })
-          : undefined,
+      widgetViewState: isDefined(embeddedViewId)
+        ? this.computeWidgetViewState({
+            viewId: embeddedViewId,
+            flatEntityMaps,
+          })
+        : undefined,
       flatEntityMaps,
     };
   }
