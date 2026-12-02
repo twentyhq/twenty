@@ -10,21 +10,23 @@ const WORKSPACE_ID = 'workspace-id';
 
 type Application = NonNullable<RawAuthContext['application']>;
 
-const buildApplication = (
-  id: string,
-  sourceType: ApplicationRegistrationSourceType,
-) => ({ id, sourceType }) as Application;
+const buildApplication = ({
+  id,
+  sourceType,
+}: {
+  id: string;
+  sourceType: ApplicationRegistrationSourceType;
+}) => ({ id, sourceType }) as Application;
 
-const OAUTH_CLIENT = buildApplication(
-  'oauth-client-id',
-  ApplicationRegistrationSourceType.OAUTH_ONLY,
-);
-const INSTALLED_APP = buildApplication(
-  'installed-app-id',
-  ApplicationRegistrationSourceType.NPM,
-);
+const OAUTH_CLIENT = buildApplication({
+  id: 'oauth-client-id',
+  sourceType: ApplicationRegistrationSourceType.OAUTH_ONLY,
+});
+const INSTALLED_APP = buildApplication({
+  id: 'installed-app-id',
+  sourceType: ApplicationRegistrationSourceType.NPM,
+});
 
-// Matches the sibling resolveMessage spec: only the message repository is read here
 const buildService = (
   turnPrompt: { senderApplicationId: string | null } | null,
 ) => {

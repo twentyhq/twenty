@@ -219,8 +219,7 @@ export class AgentChatActorService {
     }
     const turnApplicationId = turnPromptMessage?.senderApplicationId ?? null;
     const principal = classifyWorkspaceAuthContext(request);
-    // a waiting run such as a workflow resumes in its own context, so only a chat turn that
-    // continues as the answering client may take an OAuth client's answer
+    // a waiting run such as a workflow resumes in its own context, never the answering client's
     const isSignedInPersonAnsweringTwentyTurn =
       isResumedByAnswerer &&
       !isDefined(turnApplicationId) &&
