@@ -174,6 +174,18 @@ describe('getPageLayoutWidgetLayout', () => {
     ).toBe('CARD');
   });
 
+  it('gives FIELD for a field widget in view mode', () => {
+    expect(
+      getLayout({
+        configuration: {
+          configurationType: WidgetConfigurationType.FIELD,
+          fieldMetadataId: FIELD_METADATA_ID,
+          fieldDisplayMode: FieldDisplayMode.VIEW,
+        },
+      }),
+    ).toBe('FIELD');
+  });
+
   it('gives KANBAN for a field widget in table mode backed by a kanban widget view', () => {
     expect(
       getLayout({
@@ -340,6 +352,21 @@ describe('getPageLayoutWidgetLayout', () => {
       }),
     ).toBe('KANBAN');
   });
+
+  it.each([ViewType.FIELDS_WIDGET, ViewType.INBOX])(
+    'falls back to TABLE for a %s view, which has no widget layout',
+    (type) => {
+      expect(
+        getLayout({
+          configuration: {
+            configurationType: WidgetConfigurationType.RECORD_TABLE,
+            viewId: VIEW_ID,
+          },
+          flatViewMaps: buildFlatViewMaps(buildFlatView({ type })),
+        }),
+      ).toBe('TABLE');
+    },
+  );
 
   it('gives null for a widget that is not a view widget', () => {
     expect(
