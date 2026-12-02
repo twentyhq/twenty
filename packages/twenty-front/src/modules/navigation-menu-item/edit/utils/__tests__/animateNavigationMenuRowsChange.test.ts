@@ -1,3 +1,5 @@
+import { isDefined } from 'twenty-shared/utils';
+
 import { animateNavigationMenuRowsChange } from '@/navigation-menu-item/edit/utils/animateNavigationMenuRowsChange';
 
 const ROW_HEIGHT_IN_PX = 30;
@@ -26,7 +28,7 @@ const getRow = (key: string) => {
     `[data-navigation-menu-row-key="${key}"]`,
   );
 
-  if (row === null) {
+  if (!isDefined(row)) {
     throw new Error(`Row ${key} is not rendered`);
   }
 
