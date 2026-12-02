@@ -1,0 +1,246 @@
+import { once } from 'node:events';
+import { type Server } from 'node:http';
+import { connect, createServer, type Socket } from 'node:net';
+import { connect as connectTls } from 'node:tls';
+
+import {
+  type EgressProxyTokenClaims,
+  signEgressProxyToken,
+} from 'twenty-shared/logic-function';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+
+import { createEgressProxyServer } from '../create-egress-proxy-server';
+import { type EgressProxyLogEvent } from '../types/egress-proxy-log-event.type';
+import { listenOnRandomPort } from './utils/listen-on-random-port';
+
+const ALLOWED_HOST = 'api.example.test';
+const RUN_IDENTITY = {
+  workspaceId: 'workspace-id',
+  logicFunctionId: 'logic-function-id',
+};
+
+describe('createEgressProxyServer', () => {
+  let privateKey: CryptoKey;
+  let proxyServer: Server;
+  let proxyPort: number;
+  let upstreamServer: ReturnType<typeof createServer>;
+  let upstreamPort: number;
+  let upstreamReceivedData: Buffer[];
+  let logEvents: EgressProxyLogEvent[];
+  let allowedAddress: string;
+
+  const signToken = (claims: Partial<EgressProxyTokenClaims> = {}) =>
+    signEgressProxyToken({
+      claims: {
+        ...RUN_IDENTITY,
+        allowedOutboundHosts: [ALLOWED_HOST],
+        exp: Math.floor(Date.now() / 1_000) + 60,
+        ...claims,
+      },
+      privateKey,
+    });
+
+  const sendConnect = async ({
+    host = ALLOWED_HOST,
+    port = upstreamPort,
+    token,
+  }: {
+    host?: string;
+    port?: number;
+    token: string | null;
+  }): Promise<{ statusCode: number; socket: Socket }> => {
+    const socket = connect({ host: '127.0.0.1', port: proxyPort });
+    const proxyAuthorizationHeaders =
+      token === null
+        ? []
+        : [
+            `Proxy-Authorization: Basic ${Buffer.from(`twenty:${token}`).toString('base64')}`,
+          ];
+
+    socket.write(
+      [
+        `CONNECT ${host}:${port} HTTP/1.1`,
+        `Host: ${host}:${port}`,
+        ...proxyAuthorizationHeaders,
+        '',
+        '',
+      ].join('\r\n'),
+    );
+
+    const [response]: Buffer[] = await once(socket, 'data');
+
+    return { statusCode: Number(response.toString().split(' ')[1]), socket };
+  };
+
+  const sendClientHelloUntilClosed = async ({
+    socket,
+    servername,
+  }: {
+    socket: Socket;
+    servername: string;
+  }) => {
+    const tlsSocket = connectTls({ socket, servername });
+
+    tlsSocket.on('error', () => tlsSocket.destroy());
+    await once(socket, 'close');
+  };
+
+  beforeEach(async () => {
+    upstreamReceivedData = [];
+    logEvents = [];
+    allowedAddress = '127.0.0.1';
+
+    upstreamServer = createServer((socket) => {
+      socket.on('data', (data) => {
+        upstreamReceivedData.push(data);
+        socket.destroy();
+      });
+    });
+    upstreamPort = await listenOnRandomPort(upstreamServer);
+
+    const keyPair = await crypto.subtle.generateKey('Ed25519', false, [
+      'sign',
+      'verify',
+    ]);
+
+    privateKey = keyPair.privateKey;
+    proxyServer = createEgressProxyServer({
+      tokenPublicKey: keyPair.publicKey,
+      allowedPort: upstreamPort,
+      lookupAddresses: async (hostname) =>
+        hostname.endsWith('.test') ? ['127.0.0.1'] : [],
+      isAllowedAddress: (address) => address === allowedAddress,
+      log: (logEvent) => logEvents.push(logEvent),
+    });
+    proxyPort = await listenOnRandomPort(proxyServer);
+  });
+
+  afterEach(() => {
+    proxyServer.close();
+    upstreamServer.close();
+  });
+
+  it('tunnels a declared host to its checked address and logs the run', async () => {
+    const { statusCode, socket } = await sendConnect({
+      token: await signToken(),
+    });
+
+    expect(statusCode).toBe(200);
+
+    await sendClientHelloUntilClosed({ socket, servername: ALLOWED_HOST });
+
+    expect(upstreamReceivedData[0]?.[0]).toBe(0x16);
+    expect(logEvents).toEqual([
+      expect.objectContaining({
+        event: 'closed',
+        ...RUN_IDENTITY,
+        host: ALLOWED_HOST,
+        port: upstreamPort,
+        address: '127.0.0.1',
+      }),
+    ]);
+  });
+
+  it('allows any host when the token lists none', async () => {
+    const { statusCode, socket } = await sendConnect({
+      host: 'other.example.test',
+      token: await signToken({ allowedOutboundHosts: null }),
+    });
+
+    socket.destroy();
+
+    expect(statusCode).toBe(200);
+  });
+
+  it('asks for credentials when the token is missing, expired or forged', async () => {
+    const forgedToken = await signEgressProxyToken({
+      claims: { ...RUN_IDENTITY, allowedOutboundHosts: null, exp: 2 ** 31 },
+      privateKey: (
+        await crypto.subtle.generateKey('Ed25519', false, ['sign', 'verify'])
+      ).privateKey,
+    });
+
+    for (const token of [
+      null,
+      await signToken({ exp: Math.floor(Date.now() / 1_000) - 1 }),
+      forgedToken,
+    ]) {
+      expect((await sendConnect({ token })).statusCode).toBe(407);
+    }
+
+    expect(logEvents).toEqual(
+      Array(3).fill(
+        expect.objectContaining({ event: 'refused', reason: 'invalid-token' }),
+      ),
+    );
+  });
+
+  it.each([
+    {
+      reason: 'host-not-allowed',
+      statusCode: 403,
+      request: { host: 'other.example.test' },
+    },
+    {
+      reason: 'port-not-allowed',
+      statusCode: 403,
+      request: { port: 1 },
+    },
+    {
+      reason: 'dns-failure',
+      statusCode: 502,
+      request: { host: 'unresolved.example.com' },
+      allowedOutboundHosts: ['unresolved.example.com'],
+    },
+  ])(
+    'refuses with $statusCode for $reason',
+    async ({ reason, statusCode, request, allowedOutboundHosts }) => {
+      const response = await sendConnect({
+        ...request,
+        token: await signToken(
+          allowedOutboundHosts ? { allowedOutboundHosts } : {},
+        ),
+      });
+
+      expect(response.statusCode).toBe(statusCode);
+      expect(logEvents).toEqual([
+        expect.objectContaining({ event: 'refused', reason, ...RUN_IDENTITY }),
+      ]);
+    },
+  );
+
+  it('refuses a host that resolves to a non-public address', async () => {
+    allowedAddress = '203.0.113.1';
+
+    const { statusCode } = await sendConnect({ token: await signToken() });
+
+    expect(statusCode).toBe(403);
+    expect(logEvents).toEqual([
+      expect.objectContaining({ reason: 'address-not-allowed' }),
+    ]);
+  });
+
+  it('closes the tunnel when the TLS server name is not the requested host', async () => {
+    const { statusCode, socket } = await sendConnect({
+      token: await signToken(),
+    });
+
+    expect(statusCode).toBe(200);
+
+    await sendClientHelloUntilClosed({
+      socket,
+      servername: 'other.example.test',
+    });
+
+    expect(upstreamReceivedData).toEqual([]);
+    expect(logEvents).toEqual([
+      expect.objectContaining({ reason: 'server-name-mismatch' }),
+    ]);
+  });
+
+  it('answers health checks', async () => {
+    const response = await fetch(`http://127.0.0.1:${proxyPort}/health`);
+
+    expect(response.status).toBe(200);
+  });
+});

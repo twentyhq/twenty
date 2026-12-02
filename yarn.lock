@@ -44784,6 +44784,17 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"twenty-egress-proxy@workspace:packages/twenty-egress-proxy":
+  version: 0.0.0-use.local
+  resolution: "twenty-egress-proxy@workspace:packages/twenty-egress-proxy"
+  dependencies:
+    "@types/node": "npm:^24.10.0"
+    twenty-shared: "workspace:*"
+    vite: "npm:^8.0.0"
+    vitest: "npm:^4.1.12"
+  languageName: unknown
+  linkType: soft
+
 "twenty-emails@workspace:*, twenty-emails@workspace:packages/twenty-emails":
   version: 0.0.0-use.local
   resolution: "twenty-emails@workspace:packages/twenty-emails"

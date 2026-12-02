@@ -1,0 +1,16 @@
+{
+  "name": "twenty-egress-proxy",
+  "private": true,
+  "description": "Checks the signed token of each logic function run and only connects it to the hosts its app declared.",
+  "license": "AGPL-3.0",
+  "type": "module",
+  "scripts": {
+    "build": "npx rimraf dist && npx vite build"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "twenty-shared": "workspace:*",
+    "vite": "^8.0.0",
+    "vitest": "^4.1.12"
+  }
+}

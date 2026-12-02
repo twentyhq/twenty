@@ -472,6 +472,7 @@ export { isValidOutboundHostPattern } from './url/isValidOutboundHostPattern';
 export { isValidUrl } from './url/isValidUrl';
 export { normalizeDomain } from './url/normalizeDomain';
 export { normalizeIframeOrigin } from './url/normalizeIframeOrigin';
+export { normalizeOutboundHost } from './url/normalizeOutboundHost';
 export { normalizeUrl } from './url/normalizeUrl';
 export { normalizeUrlOrigin } from './url/normalizeUrlOrigin';
 export { safeDecodeURIComponent } from './url/safeDecodeURIComponent';
