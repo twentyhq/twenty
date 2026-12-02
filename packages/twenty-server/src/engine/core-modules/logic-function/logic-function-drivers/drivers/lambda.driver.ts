@@ -54,7 +54,6 @@ import {
   LogicFunctionExceptionCode,
 } from 'src/engine/metadata-modules/logic-function/logic-function.exception';
 import { type ExecutableFlatLogicFunction } from 'src/engine/core-modules/logic-function/logic-function-drivers/types/executable-flat-logic-function.type';
-import { toPrebuiltBundleInstallException } from 'src/engine/core-modules/logic-function/logic-function-drivers/utils/to-prebuilt-bundle-install-exception';
 import { isLogicFunctionReadyForPrebuiltInstall } from 'src/engine/metadata-modules/logic-function/utils/is-logic-function-ready-for-prebuilt-install.util';
 
 export {
@@ -145,24 +144,10 @@ export class LambdaDriver implements LogicFunctionDriver {
     flatLogicFunction,
     flatApplication,
   }: LogicFunctionEnsureExecutorUpToDateParams): Promise<void> {
-    await this.executorManager.ensureLambdaConfiguration({
+    await this.executorManager.ensureExecutorUpToDate({
       flatLogicFunction,
       flatApplication,
     });
-
-    if (
-      flatLogicFunction.executionMode === LogicFunctionExecutionMode.PREBUILT
-    ) {
-      await this.executorManager
-        .ensurePrebuiltBundleInstalled({ flatLogicFunction, flatApplication })
-        .catch((error) => {
-          throw toPrebuiltBundleInstallException({ error, flatLogicFunction });
-        });
-
-      return;
-    }
-
-    await this.executorManager.ensureExecutorInstalled(flatLogicFunction);
   }
 
   async warmUp({

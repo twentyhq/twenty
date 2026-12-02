@@ -40,10 +40,6 @@ export const BUILD_LOCK_TTL_MS = 120_000;
 export const BUILD_LOCK_RETRY_MS = 1_000;
 export const BUILD_LOCK_MAX_RETRIES = 480;
 
-export const PREBUILT_INSTALL_LOCK_TTL_MS = 180_000;
-export const PREBUILT_INSTALL_LOCK_RETRY_MS = 1_000;
-export const PREBUILT_INSTALL_LOCK_MAX_RETRIES = 180;
-
 export const WARM_UP_INVOKE_TIMEOUT_MS = 60_000;
 
 export const YARN_INSTALL_HANDLER_PATH = resolve(
