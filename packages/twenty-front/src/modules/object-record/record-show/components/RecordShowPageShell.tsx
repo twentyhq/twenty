@@ -21,6 +21,7 @@ import { PageCardLayout } from '@/ui/layout/page/components/PageCardLayout';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { RecordShowPageHeader } from '@/object-record/record-show/components/RecordShowPageHeader';
 import { RecordShowPageTitle } from '@/object-record/record-show/components/RecordShowPageTitle';
+import { SplitViewPaneCloseButton } from '@/object-record/record-split-view/components/SplitViewPaneCloseButton';
 
 type RecordShowPageShellProps = {
   objectNameSingular: string;
@@ -102,6 +103,7 @@ export const RecordShowPageShell = ({
                 <>
                   <RecordShowCommandMenu />
                   {headerActions}
+                  <SplitViewPaneCloseButton />
                   {!isLayoutCustomizationModeEnabled && (
                     <SidePanelToggleButton />
                   )}

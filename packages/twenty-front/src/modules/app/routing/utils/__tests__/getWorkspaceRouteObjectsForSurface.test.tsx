@@ -29,10 +29,10 @@ const routeObjects: WorkspaceRouteObject[] = [
 
 describe('getWorkspaceRouteObjectsForSurface', () => {
   it('leaves main-surface route elements without a route context store provider', () => {
-    const mainRouteObjects = getWorkspaceRouteObjectsForSurface(
+    const mainRouteObjects = getWorkspaceRouteObjectsForSurface({
       routeObjects,
-      'main',
-    );
+      surface: 'main',
+    });
 
     expect(mainRouteObjects).toHaveLength(2);
     expect(
@@ -42,11 +42,26 @@ describe('getWorkspaceRouteObjectsForSurface', () => {
     ).toBe(false);
   });
 
+  it('provides one context store for a main route rendered at its own location', () => {
+    const [rootRoute] = getWorkspaceRouteObjectsForSurface({
+      routeObjects: [{ children: routeObjects }],
+      surface: 'main',
+      hasLocationOverride: true,
+    });
+
+    expect(containsRouteContextStoreProvider(rootRoute.element)).toBe(true);
+    expect(
+      rootRoute.children?.every(
+        (child) => !containsRouteContextStoreProvider(child.element),
+      ),
+    ).toBe(true);
+  });
+
   it('wraps side-panel route elements with a route context store provider', () => {
-    const sidePanelRouteObjects = getWorkspaceRouteObjectsForSurface(
+    const sidePanelRouteObjects = getWorkspaceRouteObjectsForSurface({
       routeObjects,
-      'side-panel',
-    );
+      surface: 'side-panel',
+    });
 
     expect(sidePanelRouteObjects).toHaveLength(2);
     expect(

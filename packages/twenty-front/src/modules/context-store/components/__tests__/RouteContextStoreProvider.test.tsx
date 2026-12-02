@@ -156,15 +156,15 @@ const routeObjects: WorkspaceRouteObject[] = [
   },
 ];
 
-const mainSurfaceRouteObjects = getWorkspaceRouteObjectsForSurface(
+const mainSurfaceRouteObjects = getWorkspaceRouteObjectsForSurface({
   routeObjects,
-  'main',
-);
+  surface: 'main',
+});
 
-const sidePanelRouteObjects = getWorkspaceRouteObjectsForSurface(
+const sidePanelRouteObjects = getWorkspaceRouteObjectsForSurface({
   routeObjects,
-  'side-panel',
-);
+  surface: 'side-panel',
+});
 
 const MainSurfaceLayout = () => (
   <>
