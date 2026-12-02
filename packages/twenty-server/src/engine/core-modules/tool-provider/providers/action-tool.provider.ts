@@ -13,7 +13,7 @@ import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-a
 import { I18nService } from 'src/engine/core-modules/i18n/i18n.service';
 import { type GenerateDescriptorOptions } from 'src/engine/core-modules/tool-provider/interfaces/generate-descriptor-options.type';
 import { type ToolProvider } from 'src/engine/core-modules/tool-provider/interfaces/tool-provider.interface';
-import { type ToolProviderContext } from 'src/engine/core-modules/tool-provider/interfaces/tool-provider-context.type';
+import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type ActionToolLabel } from 'src/engine/core-modules/tool-provider/types/action-tool-label.type';
 import { translateToolLabel } from 'src/engine/core-modules/tool-provider/utils/translate-tool-label.util';
 import { humanizeToolName } from 'src/engine/core-modules/tool-provider/utils/tool-set-to-descriptors.util';
@@ -84,12 +84,12 @@ export class ActionToolProvider implements ToolProvider {
     ]);
   }
 
-  async isAvailable(_context: ToolProviderContext): Promise<boolean> {
+  async isAvailable(_context: ToolContext): Promise<boolean> {
     return true;
   }
 
   async generateDescriptors(
-    context: ToolProviderContext,
+    context: ToolContext,
     options?: GenerateDescriptorOptions,
   ): Promise<(ToolIndexEntry | ToolDescriptor)[]> {
     const includeSchemas = options?.includeSchemas ?? true;
@@ -267,7 +267,7 @@ export class ActionToolProvider implements ToolProvider {
   async executeStaticTool(
     toolName: string,
     args: Record<string, unknown>,
-    context: ToolProviderContext,
+    context: ToolContext,
   ): Promise<ToolOutput> {
     const tool = this.toolMap.get(toolName);
 
@@ -298,7 +298,7 @@ export class ActionToolProvider implements ToolProvider {
     toolId: string,
     tool: Tool,
     includeSchemas: boolean,
-    locale?: ToolProviderContext['locale'],
+    locale?: ToolContext['locale'],
     {
       approval,
       isDestructive,

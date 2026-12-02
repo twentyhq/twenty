@@ -7,7 +7,7 @@ import { Repository } from 'typeorm';
 
 import { type ObjectRecordGroupBy } from 'src/engine/api/graphql/workspace-query-builder/interfaces/object-record.interface';
 
-import { type ToolProviderContext } from 'src/engine/core-modules/tool-provider/interfaces/tool-provider-context.type';
+import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 
 import { ExceptionHandlerService } from 'src/engine/core-modules/exception-handler/exception-handler.service';
 import { LogicFunctionExecutorService } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
@@ -66,7 +66,7 @@ export class ToolExecutorService {
   async dispatch(
     descriptor: ToolIndexEntry | ToolDescriptor,
     args: Record<string, unknown> | undefined,
-    context: ToolProviderContext,
+    context: ToolContext,
   ): Promise<ToolOutput> {
     try {
       const executionContext = await (context.resolveExecutionContext?.() ??
@@ -100,7 +100,7 @@ export class ToolExecutorService {
   private async dispatchByExecutionRef(
     descriptor: ToolIndexEntry | ToolDescriptor,
     args: Record<string, unknown>,
-    context: ToolProviderContext,
+    context: ToolContext,
   ): Promise<ToolOutput> {
     switch (descriptor.executionRef.kind) {
       case 'database_crud':
@@ -136,7 +136,7 @@ export class ToolExecutorService {
     toolName: string;
     executionRef: Extract<ToolExecutionRef, { kind: 'mcp_server_tool' }>;
     args: Record<string, unknown>;
-    context: ToolProviderContext;
+    context: ToolContext;
   }): Promise<ToolOutput> {
     if (!(await this.mcpToolProvider.isAvailable(context))) {
       return buildToolNotAvailableOutput(toolName);
@@ -153,7 +153,7 @@ export class ToolExecutorService {
   private async dispatchDatabaseCrud(
     ref: Extract<ToolExecutionRef, { kind: 'database_crud' }>,
     args: Record<string, unknown>,
-    context: ToolProviderContext,
+    context: ToolContext,
   ): Promise<ToolOutput> {
     const authContext =
       context.authContext ??
@@ -349,7 +349,7 @@ export class ToolExecutorService {
   private async dispatchStaticTool(
     descriptor: ToolIndexEntry | ToolDescriptor,
     args: Record<string, unknown>,
-    context: ToolProviderContext,
+    context: ToolContext,
   ): Promise<ToolOutput> {
     if (descriptor.executionRef.kind !== 'static') {
       throw new Error('Expected static executionRef');
@@ -392,7 +392,7 @@ export class ToolExecutorService {
   private async dispatchLogicFunction(
     ref: Extract<ToolExecutionRef, { kind: 'logic_function' }>,
     args: Record<string, unknown>,
-    context: ToolProviderContext,
+    context: ToolContext,
   ): Promise<ToolOutput> {
     const result = await this.logicFunctionExecutorService.execute({
       logicFunctionId: ref.logicFunctionId,

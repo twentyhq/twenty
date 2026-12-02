@@ -3,7 +3,7 @@ import { ToolCategory } from 'twenty-shared/ai';
 
 import { AI_FRONT_COMPONENT_TOOL_SERVICE_TOKEN } from 'src/engine/core-modules/tool-provider/constants/ai-front-component-tool-service.token';
 import { type GenerateDescriptorOptions } from 'src/engine/core-modules/tool-provider/interfaces/generate-descriptor-options.type';
-import { type ToolProviderContext } from 'src/engine/core-modules/tool-provider/interfaces/tool-provider-context.type';
+import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type ToolProvider } from 'src/engine/core-modules/tool-provider/interfaces/tool-provider.interface';
 import { type ToolDescriptor } from 'src/engine/core-modules/tool-provider/types/tool-descriptor.type';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
@@ -23,12 +23,12 @@ export class FrontComponentToolProvider implements ToolProvider {
     private readonly aiFrontComponentToolService: AiFrontComponentToolService | null,
   ) {}
 
-  async isAvailable(context: ToolProviderContext): Promise<boolean> {
+  async isAvailable(context: ToolContext): Promise<boolean> {
     return Object.keys(await this.buildToolSet(context)).length > 0;
   }
 
   async generateDescriptors(
-    context: ToolProviderContext,
+    context: ToolContext,
     options?: GenerateDescriptorOptions,
   ): Promise<(ToolIndexEntry | ToolDescriptor)[]> {
     return toolSetToDescriptors(
@@ -52,7 +52,7 @@ export class FrontComponentToolProvider implements ToolProvider {
   async executeStaticTool(
     toolName: string,
     args: Record<string, unknown>,
-    context: ToolProviderContext,
+    context: ToolContext,
   ): Promise<ToolOutput> {
     return executeToolFromToolSet(
       await this.buildToolSet(context),
@@ -62,7 +62,7 @@ export class FrontComponentToolProvider implements ToolProvider {
     );
   }
 
-  private async buildToolSet(context: ToolProviderContext) {
+  private async buildToolSet(context: ToolContext) {
     return (
       (await this.aiFrontComponentToolService?.generateTools(context)) ?? {}
     );

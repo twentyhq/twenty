@@ -55,7 +55,7 @@ import { type FlatApplication } from 'src/engine/core-modules/application/types/
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { ExceptionHandlerService } from 'src/engine/core-modules/exception-handler/exception-handler.service';
 import { COMMON_PRELOAD_TOOLS } from 'src/engine/core-modules/tool-provider/constants/common-preload-tools.const';
-import { type ToolProviderContext } from 'src/engine/core-modules/tool-provider/interfaces/tool-provider-context.type';
+import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { ToolRegistryService } from 'src/engine/core-modules/tool-provider/services/tool-registry.service';
 import { type ToolDescriptor } from 'src/engine/core-modules/tool-provider/types/tool-descriptor.type';
 import {
@@ -151,14 +151,14 @@ export class McpProtocolService {
       application?: FlatApplication;
       agentId?: string;
     },
-  ): Promise<{ toolSet: McpToolSet; toolContext: ToolProviderContext }> {
+  ): Promise<{ toolSet: McpToolSet; toolContext: ToolContext }> {
     const actorMetadata = await this.buildActorMetadata(
       workspace.id,
       options?.userId,
       options?.apiKey,
     );
 
-    const toolContext: ToolProviderContext = {
+    const toolContext: ToolContext = {
       workspaceId: workspace.id,
       authContext: options?.authContext,
       application: options?.application,
@@ -166,6 +166,7 @@ export class McpProtocolService {
       userWorkspaceId: options?.userWorkspaceId,
       agentId: options?.agentId,
       actorMetadata,
+      excludedToolNames: MCP_EXCLUDED_TOOL_NAMES,
     };
 
     const preloadedTools = this.annotateRegistryTools(
@@ -179,19 +180,11 @@ export class McpProtocolService {
     const toolSet: McpToolSet = {
       ...preloadedTools,
       [GET_TOOL_CATALOG_TOOL_NAME]: {
-        ...createGetToolCatalogTool(this.toolRegistry, workspace.id, {
-          userId: options?.userId,
-          userWorkspaceId: options?.userWorkspaceId,
-          excludeTools: MCP_EXCLUDED_TOOL_NAMES,
-          authContext: options?.authContext,
-          application: options?.application,
-        }),
+        ...createGetToolCatalogTool(this.toolRegistry, toolContext),
         annotations: READ_ONLY_TOOL_ANNOTATIONS,
       },
       [EXECUTE_TOOL_TOOL_NAME]: {
-        ...createExecuteToolTool(this.toolRegistry, toolContext, {
-          isToolAllowed: (toolName) => !MCP_EXCLUDED_TOOL_NAMES.has(toolName),
-        }),
+        ...createExecuteToolTool(this.toolRegistry, toolContext),
         annotations: getMcpToolAnnotations({}),
       },
       [LOAD_SKILL_TOOL_NAME]: {
@@ -214,16 +207,9 @@ export class McpProtocolService {
             await this.workspaceSchemaCardService.findQueryableObjects({
               workspaceId: workspace.id,
               authContext: options?.authContext,
-              toolCatalog: await this.toolRegistry.buildToolIndex(
-                workspace.id,
-                {
-                  userId: options?.userId,
-                  userWorkspaceId: options?.userWorkspaceId,
-                  categories: [ToolCategory.DATABASE_CRUD],
-                  authContext: options?.authContext,
-                  application: options?.application,
-                },
-              ),
+              toolCatalog: await this.toolRegistry.getCatalog(toolContext, {
+                categories: [ToolCategory.DATABASE_CRUD],
+              }),
             }),
           ),
         ),
@@ -241,9 +227,7 @@ export class McpProtocolService {
         annotations: READ_ONLY_TOOL_ANNOTATIONS,
       },
       [LEARN_TOOLS_TOOL_NAME]: {
-        ...createLearnToolsTool(this.toolRegistry, toolContext, {
-          isToolAllowed: (toolName) => !MCP_EXCLUDED_TOOL_NAMES.has(toolName),
-        }),
+        ...createLearnToolsTool(this.toolRegistry, toolContext),
         annotations: READ_ONLY_TOOL_ANNOTATIONS,
       },
     };
@@ -482,7 +466,7 @@ export class McpProtocolService {
     toolContext,
     categories,
   }: {
-    toolContext: ToolProviderContext;
+    toolContext: ToolContext;
     categories?: ToolCategory[];
   }): Promise<McpToolSet> {
     return Sentry.startSpan(
@@ -490,7 +474,6 @@ export class McpProtocolService {
       async () =>
         this.annotateRegistryTools(
           await this.toolRegistry.getCatalog(toolContext, {
-            excludeTools: MCP_EXCLUDED_TOOL_NAMES,
             includeSchemas: true,
             categories,
           }),
@@ -501,7 +484,7 @@ export class McpProtocolService {
 
   private annotateRegistryTools(
     descriptors: ToolDescriptor[],
-    toolContext: ToolProviderContext,
+    toolContext: ToolContext,
   ): McpToolSet {
     const registryTools = this.toolRegistry.hydrateToolSet(
       descriptors,

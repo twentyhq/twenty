@@ -76,7 +76,8 @@ export class ToolIndexResolver {
     application: FlatApplication | undefined,
     @RequestLocale() locale: keyof typeof APP_LOCALES | undefined,
   ): Promise<ToolIndexEntryDTO[]> {
-    return this.toolRegistryService.buildToolIndex(workspace.id, {
+    return this.toolRegistryService.getCatalog({
+      workspaceId: workspace.id,
       userId: user?.id,
       userWorkspaceId,
       locale,

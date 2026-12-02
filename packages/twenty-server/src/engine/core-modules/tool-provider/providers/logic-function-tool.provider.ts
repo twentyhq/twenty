@@ -9,7 +9,7 @@ import {
 import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
 import { type GenerateDescriptorOptions } from 'src/engine/core-modules/tool-provider/interfaces/generate-descriptor-options.type';
 import { type ToolProvider } from 'src/engine/core-modules/tool-provider/interfaces/tool-provider.interface';
-import { type ToolProviderContext } from 'src/engine/core-modules/tool-provider/interfaces/tool-provider-context.type';
+import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 
 import { ToolCategory } from 'twenty-shared/ai';
 import { type ToolDescriptor } from 'src/engine/core-modules/tool-provider/types/tool-descriptor.type';
@@ -27,7 +27,7 @@ export class LogicFunctionToolProvider implements ToolProvider {
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
   ) {}
 
-  async isAvailable(_context: ToolProviderContext): Promise<boolean> {
+  async isAvailable(_context: ToolContext): Promise<boolean> {
     return true;
   }
 
@@ -35,7 +35,7 @@ export class LogicFunctionToolProvider implements ToolProvider {
   async executeStaticTool(
     toolName: string,
     _args: Record<string, unknown>,
-    _context: ToolProviderContext,
+    _context: ToolContext,
   ): Promise<ToolOutput> {
     throw new Error(
       `LogicFunctionToolProvider does not emit static-kind descriptors (tool: ${toolName})`,
@@ -43,7 +43,7 @@ export class LogicFunctionToolProvider implements ToolProvider {
   }
 
   async generateDescriptors(
-    context: ToolProviderContext,
+    context: ToolContext,
     options?: GenerateDescriptorOptions,
   ): Promise<(ToolIndexEntry | ToolDescriptor)[]> {
     const includeSchemas = options?.includeSchemas ?? true;

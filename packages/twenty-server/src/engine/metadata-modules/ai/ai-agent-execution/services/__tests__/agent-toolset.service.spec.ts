@@ -55,7 +55,7 @@ const buildAssistantToolset = async (
   recordToolStyle: RecordToolStyle = 'generic',
 ) => {
   const toolRegistry = {
-    buildToolIndex: jest.fn().mockResolvedValue(TOOL_CATALOG),
+    getCatalog: jest.fn().mockResolvedValue(TOOL_CATALOG),
     getToolsByName: jest.fn().mockResolvedValue({}),
     getToolInfo: jest.fn(async (toolNames: string[]) =>
       toolNames.map((name) => ({ name })),

@@ -3,12 +3,8 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import * as Sentry from '@sentry/node';
 import { type ToolSet, jsonSchema } from 'ai';
 import { type DatabaseCrudOperation, ToolCategory } from 'twenty-shared/ai';
-import { type APP_LOCALES } from 'twenty-shared/translations';
 import { assertUnreachable, isDefined } from 'twenty-shared/utils';
 
-import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
-import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
-import { type ToolProviderContext } from 'src/engine/core-modules/tool-provider/interfaces/tool-provider-context.type';
 import { type GenerateDescriptorOptions } from 'src/engine/core-modules/tool-provider/interfaces/generate-descriptor-options.type';
 import { type ToolProvider } from 'src/engine/core-modules/tool-provider/interfaces/tool-provider.interface';
 
@@ -25,6 +21,7 @@ import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/to
 import { type ToolDescriptor } from 'src/engine/core-modules/tool-provider/types/tool-descriptor.type';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
 import { type ToolOutputTransformOptions } from 'src/engine/core-modules/tool-provider/types/tool-output-transform-options.type';
+import { buildToolNotCallableOutput } from 'src/engine/core-modules/tool-provider/utils/build-tool-not-callable-output.util';
 import { buildToolExecutionFailure } from 'src/engine/core-modules/tool-provider/utils/build-tool-execution-failure.util';
 import { findDatabaseCrudToolIndexEntry } from 'src/engine/core-modules/tool-provider/utils/find-database-crud-tool-index-entry.util';
 import { findSimilarToolNames } from 'src/engine/core-modules/tool-provider/utils/find-similar-tool-names.util';
@@ -45,18 +42,17 @@ export class ToolRegistryService {
   ) {}
 
   getCatalog(
-    context: ToolProviderContext,
+    context: ToolContext,
     options: ToolCatalogOptions & { includeSchemas: true },
   ): Promise<ToolDescriptor[]>;
   getCatalog(
-    context: ToolProviderContext,
+    context: ToolContext,
     options?: ToolCatalogOptions & { includeSchemas?: false },
   ): Promise<ToolIndexEntry[]>;
   async getCatalog(
-    context: ToolProviderContext,
+    context: ToolContext,
     {
       categories,
-      excludeTools,
       includeSchemas = false,
     }: ToolCatalogOptions & { includeSchemas?: boolean } = {},
   ): Promise<(ToolIndexEntry | ToolDescriptor)[]> {
@@ -75,7 +71,7 @@ export class ToolRegistryService {
     ]);
 
     return [...providerDescriptors, ...definedToolDescriptors].filter(
-      (entry) => !excludeTools?.has(entry.name),
+      (entry) => !context.excludedToolNames?.has(entry.name),
     );
   }
 
@@ -85,7 +81,7 @@ export class ToolRegistryService {
     precomputedCatalog,
   }: {
     toolNames: string[];
-    context: ToolProviderContext;
+    context: ToolContext;
     precomputedCatalog?: ToolIndexEntry[];
   }): Promise<Map<string, object>> {
     const executionContext = await this.resolveExecutionContext(context);
@@ -147,7 +143,7 @@ export class ToolRegistryService {
 
   hydrateToolSet(
     descriptors: ToolDescriptor[],
-    context: ToolProviderContext,
+    context: ToolContext,
     options?: ToolOutputTransformOptions,
   ): ToolSet {
     const toolSet: ToolSet = {};
@@ -182,33 +178,6 @@ export class ToolRegistryService {
     return toolSet;
   }
 
-  async buildToolIndex(
-    workspaceId: string,
-    options: {
-      userId?: string;
-      userWorkspaceId?: string;
-      locale?: keyof typeof APP_LOCALES;
-      categories?: ToolCategory[];
-      excludeTools?: Set<string>;
-      authContext?: WorkspaceAuthContext;
-      application?: FlatApplication;
-    },
-  ): Promise<ToolIndexEntry[]> {
-    const context = this.buildContextFromToolContext({
-      workspaceId,
-      userId: options.userId,
-      userWorkspaceId: options.userWorkspaceId,
-      locale: options.locale,
-      authContext: options.authContext,
-      application: options.application,
-    });
-
-    return this.getCatalog(context, {
-      categories: options.categories,
-      excludeTools: options.excludeTools,
-    });
-  }
-
   async getToolsByName(
     names: string[],
     context: ToolContext,
@@ -216,7 +185,7 @@ export class ToolRegistryService {
   ): Promise<ToolSet> {
     return this.hydrateToolSet(
       await this.getDescriptorsByName(names, context),
-      this.buildContextFromToolContext(context),
+      context,
       options,
     );
   }
@@ -225,15 +194,13 @@ export class ToolRegistryService {
     names: string[],
     context: ToolContext,
   ): Promise<ToolDescriptor[]> {
-    const fullContext = this.buildContextFromToolContext(context);
-
-    const catalog = await this.getCatalog(fullContext);
+    const catalog = await this.getCatalog(context);
     const nameSet = new Set(names);
     const matchingEntries = catalog.filter((entry) => nameSet.has(entry.name));
 
     const schemas = await this.resolveSchemas({
       toolNames: names,
-      context: fullContext,
+      context: context,
       precomputedCatalog: catalog,
     });
 
@@ -256,9 +223,7 @@ export class ToolRegistryService {
       inputSchema?: object;
     }>
   > {
-    const fullContext = this.buildContextFromToolContext(context);
-
-    const catalog = await this.getCatalog(fullContext);
+    const catalog = await this.getCatalog(context);
     const nameSet = new Set(names);
     const matchingEntries = catalog.filter((entry) => nameSet.has(entry.name));
 
@@ -267,7 +232,7 @@ export class ToolRegistryService {
     if (aspects.includes('schema')) {
       schemas = await this.resolveSchemas({
         toolNames: names,
-        context: fullContext,
+        context: context,
         precomputedCatalog: catalog,
       });
     }
@@ -295,9 +260,7 @@ export class ToolRegistryService {
     toolName: string,
     context: ToolContext,
   ): Promise<ToolIndexEntry | undefined> {
-    const catalog = await this.getCatalog(
-      this.buildContextFromToolContext(context),
-    );
+    const catalog = await this.getCatalog(context);
 
     return catalog.find((entry) => entry.name === toolName);
   }
@@ -307,9 +270,7 @@ export class ToolRegistryService {
     context: ToolContext,
     isToolAllowed: (toolName: string) => boolean = () => true,
   ): Promise<Record<string, string[]>> {
-    const fullContext = this.buildContextFromToolContext(context);
-
-    const catalog = await this.getCatalog(fullContext);
+    const catalog = await this.getCatalog(context);
     const candidateToolNames = catalog
       .map((entry) => entry.name)
       .filter(isToolAllowed);
@@ -340,9 +301,11 @@ export class ToolRegistryService {
       toolName,
       context,
       execute: async () => {
-        const fullContext = this.buildContextFromToolContext(context);
+        if (context.excludedToolNames?.has(toolName)) {
+          return buildToolNotCallableOutput(toolName);
+        }
 
-        const index = await this.getCatalog(fullContext);
+        const index = await this.getCatalog(context);
         const entry = index.find((indexEntry) => indexEntry.name === toolName);
 
         if (!isDefined(entry)) {
@@ -362,7 +325,7 @@ export class ToolRegistryService {
           };
         }
 
-        return this.executeCatalogEntry({ entry, args, fullContext, options });
+        return this.executeCatalogEntry({ entry, args, context, options });
       },
     });
   }
@@ -384,10 +347,8 @@ export class ToolRegistryService {
       toolName: operation,
       context,
       execute: async () => {
-        const fullContext = this.buildContextFromToolContext(context);
-
         const lookup = findDatabaseCrudToolIndexEntry({
-          toolIndex: await this.getCatalog(fullContext, {
+          toolIndex: await this.getCatalog(context, {
             categories: [ToolCategory.DATABASE_CRUD],
           }),
           objectName,
@@ -399,7 +360,7 @@ export class ToolRegistryService {
             return this.executeCatalogEntry({
               entry: lookup.entry,
               args,
-              fullContext,
+              context,
               options: outputOptions,
             });
           case 'operationNotAvailable':
@@ -428,24 +389,24 @@ export class ToolRegistryService {
   private async executeCatalogEntry({
     entry,
     args,
-    fullContext,
+    context,
     options,
   }: {
     entry: ToolIndexEntry;
     args: Record<string, unknown> | undefined;
-    fullContext: ToolProviderContext;
+    context: ToolContext;
     options?: ToolOutputTransformOptions;
   }): Promise<ToolOutput> {
     const result = await this.toolExecutorService.dispatch(
       entry,
       args,
-      fullContext,
+      context,
     );
 
     return this.transformToolOutput({
       output: result,
       toolName: entry.name,
-      workspaceId: fullContext.workspaceId,
+      workspaceId: context.workspaceId,
       options,
     });
   }
@@ -524,7 +485,7 @@ export class ToolRegistryService {
   }
 
   async getToolsByCategories(
-    context: ToolProviderContext,
+    context: ToolContext,
     {
       categories,
       isToolOffered,
@@ -551,7 +512,7 @@ export class ToolRegistryService {
     categories,
     includeSchemas,
   }: {
-    context: ToolProviderContext;
+    context: ToolContext;
     categories: ToolCategory[] | undefined;
     includeSchemas: boolean;
   }): Promise<(ToolIndexEntry | ToolDescriptor)[]> {
@@ -581,7 +542,7 @@ export class ToolRegistryService {
     options,
   }: {
     provider: ToolProvider;
-    context: ToolProviderContext;
+    context: ToolContext;
     options: GenerateDescriptorOptions;
   }): Promise<(ToolIndexEntry | ToolDescriptor)[]> {
     return Sentry.startSpan(
@@ -619,8 +580,8 @@ export class ToolRegistryService {
 
   // Resolvers rebuild the caller's authorization and know nothing of an agent's explicit grants
   private async resolveExecutionContext(
-    context: ToolProviderContext,
-  ): Promise<ToolProviderContext> {
+    context: ToolContext,
+  ): Promise<ToolContext> {
     if (!isDefined(context.resolveExecutionContext)) {
       return context;
     }
@@ -628,30 +589,6 @@ export class ToolRegistryService {
     return {
       ...(await context.resolveExecutionContext()),
       explicitObjectGrants: context.explicitObjectGrants,
-    };
-  }
-
-  private buildContextFromToolContext(
-    context: ToolContext,
-  ): ToolProviderContext {
-    return {
-      resolveExecutionContext: context.resolveExecutionContext
-        ? async () =>
-            this.buildContextFromToolContext(
-              await context.resolveExecutionContext!(),
-            )
-        : undefined,
-      workspaceId: context.workspaceId,
-      approvedToolName: context.approvedToolName,
-      authContext: context.authContext,
-      application: context.application,
-      actorMetadata: context.actorMetadata,
-      userId: context.userId,
-      userWorkspaceId: context.userWorkspaceId,
-      agentId: context.agentId,
-      threadId: context.threadId,
-      locale: context.locale,
-      onCodeExecutionUpdate: context.onCodeExecutionUpdate,
     };
   }
 }

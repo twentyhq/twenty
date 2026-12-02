@@ -214,17 +214,15 @@ export class AgentToolsetService {
     switch (registryAccess.type) {
       case 'assistant': {
         const { excludedToolNames, preloadedToolNames } = registryAccess;
-        const toolCatalog = await this.toolRegistry.buildToolIndex(
+        const toolCatalog = await this.toolRegistry.getCatalog({
           workspaceId,
-          {
-            userId,
-            userWorkspaceId,
-            locale,
-            excludeTools: new Set(excludedToolNames),
-            authContext: toolContext.authContext,
-            application: toolContext.application,
-          },
-        );
+          userId,
+          userWorkspaceId,
+          locale,
+          excludedToolNames,
+          authContext: toolContext.authContext,
+          application: toolContext.application,
+        });
         const isToolAllowed = (toolName: string) =>
           !excludedToolNames.has(toolName);
         const chatOutputOptions = {
@@ -274,16 +272,16 @@ export class AgentToolsetService {
         };
       }
       case 'catalog': {
-        const toolCatalog = await this.toolRegistry.buildToolIndex(
-          workspaceId,
+        const toolCatalog = await this.toolRegistry.getCatalog(
           {
+            workspaceId,
             userId,
             userWorkspaceId,
             authContext: toolContext.authContext,
             application: toolContext.application,
-            categories: [...registryAccess.categories],
-            excludeTools: new Set(registryAccess.excludedToolNames),
+            excludedToolNames: new Set(registryAccess.excludedToolNames),
           },
+          { categories: [...registryAccess.categories] },
         );
         const catalogToolNames = new Set(
           toolCatalog.map((entry) => entry.name),

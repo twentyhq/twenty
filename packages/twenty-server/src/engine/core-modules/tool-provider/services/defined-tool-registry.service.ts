@@ -8,7 +8,7 @@ import { type FeatureFlagMap } from 'src/engine/core-modules/feature-flag/interf
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { DEFINE_TOOL_METADATA_KEY } from 'src/engine/core-modules/tool-provider/constants/define-tool-metadata-key.constant';
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
-import { type ToolProviderContext } from 'src/engine/core-modules/tool-provider/interfaces/tool-provider-context.type';
+import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type DefineToolOptions } from 'src/engine/core-modules/tool-provider/types/define-tool-options.type';
 import { type DefinedTool } from 'src/engine/core-modules/tool-provider/types/defined-tool.type';
 import { type ToolDescriptor } from 'src/engine/core-modules/tool-provider/types/tool-descriptor.type';
@@ -52,7 +52,7 @@ export class DefinedToolRegistryService implements OnModuleInit {
   }
 
   async getAvailableDescriptors(
-    context: ToolProviderContext,
+    context: ToolContext,
     {
       categories,
       includeSchemas,
@@ -117,7 +117,7 @@ export class DefinedToolRegistryService implements OnModuleInit {
   }: {
     definedTool: DefinedTool;
     args: Record<string, unknown>;
-    context: ToolProviderContext;
+    context: ToolContext;
   }): Promise<ToolOutput> {
     const { options, tool } = definedTool;
 
@@ -156,7 +156,7 @@ export class DefinedToolRegistryService implements OnModuleInit {
     featureFlagsMap,
   }: {
     definedTool: DefinedTool;
-    context: ToolProviderContext;
+    context: ToolContext;
     featureFlagsMap: FeatureFlagMap;
   }): Promise<boolean> {
     return this.accessPolicyService.isToolAccessPolicySatisfied({

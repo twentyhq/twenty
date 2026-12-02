@@ -6,7 +6,7 @@ import { ToolCategory } from 'twenty-shared/ai';
 
 import { type GenerateDescriptorOptions } from 'src/engine/core-modules/tool-provider/interfaces/generate-descriptor-options.type';
 import { type ToolProvider } from 'src/engine/core-modules/tool-provider/interfaces/tool-provider.interface';
-import { type ToolProviderContext } from 'src/engine/core-modules/tool-provider/interfaces/tool-provider-context.type';
+import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { DASHBOARD_TOOL_SERVICE_TOKEN } from 'src/engine/core-modules/tool-provider/constants/dashboard-tool-service.token';
 import { type ToolDescriptor } from 'src/engine/core-modules/tool-provider/types/tool-descriptor.type';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
@@ -27,7 +27,7 @@ export class DashboardToolProvider implements ToolProvider {
     private readonly settingPermissionsService: SettingPermissionsService,
   ) {}
 
-  async isAvailable(context: ToolProviderContext): Promise<boolean> {
+  async isAvailable(context: ToolContext): Promise<boolean> {
     if (!this.dashboardToolService) {
       return false;
     }
@@ -39,7 +39,7 @@ export class DashboardToolProvider implements ToolProvider {
   }
 
   async generateDescriptors(
-    context: ToolProviderContext,
+    context: ToolContext,
     options?: GenerateDescriptorOptions,
   ): Promise<(ToolIndexEntry | ToolDescriptor)[]> {
     const toolSet = await this.buildToolSet(context);
@@ -57,7 +57,7 @@ export class DashboardToolProvider implements ToolProvider {
   async executeStaticTool(
     toolName: string,
     args: Record<string, unknown>,
-    context: ToolProviderContext,
+    context: ToolContext,
   ): Promise<ToolOutput> {
     const toolSet = await this.buildToolSet(context);
 
@@ -75,9 +75,7 @@ export class DashboardToolProvider implements ToolProvider {
     );
   }
 
-  private async buildToolSet(
-    context: ToolProviderContext,
-  ): Promise<ToolSet | null> {
+  private async buildToolSet(context: ToolContext): Promise<ToolSet | null> {
     if (!this.dashboardToolService || !isDefined(context.authContext)) {
       return null;
     }

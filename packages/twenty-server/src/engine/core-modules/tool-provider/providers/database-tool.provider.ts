@@ -12,7 +12,7 @@ import { canObjectBeManagedByAutomation } from 'twenty-shared/workflow';
 import { I18nService } from 'src/engine/core-modules/i18n/i18n.service';
 import { DATABASE_CRUD_TOOL_SPECS } from 'src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant';
 import { type GenerateDescriptorOptions } from 'src/engine/core-modules/tool-provider/interfaces/generate-descriptor-options.type';
-import { type ToolProviderContext } from 'src/engine/core-modules/tool-provider/interfaces/tool-provider-context.type';
+import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type ToolProvider } from 'src/engine/core-modules/tool-provider/interfaces/tool-provider.interface';
 import { getCrudToolLabels } from 'src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util';
 import { resolveEffectiveFieldDescription } from 'src/engine/core-modules/tool-provider/utils/resolve-effective-field-description.util';
@@ -51,7 +51,7 @@ export class DatabaseToolProvider implements ToolProvider {
     private readonly applicationTranslationCatalogService: ApplicationTranslationCatalogService,
   ) {}
 
-  async isAvailable(_context: ToolProviderContext): Promise<boolean> {
+  async isAvailable(_context: ToolContext): Promise<boolean> {
     return true;
   }
 
@@ -59,7 +59,7 @@ export class DatabaseToolProvider implements ToolProvider {
   async executeStaticTool(
     toolName: string,
     _args: Record<string, unknown>,
-    _context: ToolProviderContext,
+    _context: ToolContext,
   ): Promise<ToolOutput> {
     throw new Error(
       `DatabaseToolProvider does not emit static-kind descriptors (tool: ${toolName})`,
@@ -67,7 +67,7 @@ export class DatabaseToolProvider implements ToolProvider {
   }
 
   async generateDescriptors(
-    context: ToolProviderContext,
+    context: ToolContext,
     options?: GenerateDescriptorOptions,
   ): Promise<(ToolIndexEntry | ToolDescriptor)[]> {
     const includeSchemas = options?.includeSchemas ?? true;
@@ -291,7 +291,7 @@ export class DatabaseToolProvider implements ToolProvider {
     flatFieldMetadataOptionMaps,
     i18nInstance,
   }: {
-    context: ToolProviderContext;
+    context: ToolContext;
     flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
     flatFieldMetadataOptionMaps: FlatFieldMetadataOptionMaps;
     i18nInstance: I18n;
