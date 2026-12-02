@@ -24,11 +24,6 @@ type SearchRecordsOutput = {
   message: string;
   error?: string;
   result?: { records: SearchRecordsHit[]; hasNextPage: boolean };
-  recordReferences?: {
-    objectNameSingular: string;
-    recordId: string;
-    displayName: string;
-  }[];
 };
 
 // One word no seeded record contains, so every hit is a record created here
@@ -219,20 +214,7 @@ describe('search_records MCP tool (integration)', () => {
         }),
       ]),
     );
-    expect(output.recordReferences).toEqual(
-      expect.arrayContaining([
-        {
-          objectNameSingular: 'company',
-          recordId: companyId,
-          displayName: `${SEARCH_TERM} Industries`,
-        },
-        {
-          objectNameSingular: 'person',
-          recordId: personId,
-          displayName: `Ada ${SEARCH_TERM}`,
-        },
-      ]),
-    );
+    expect(output).not.toHaveProperty('recordReferences');
   });
 
   it('should only search the objects passed in objectNames', async () => {

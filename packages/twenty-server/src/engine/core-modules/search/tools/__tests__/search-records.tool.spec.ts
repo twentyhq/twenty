@@ -210,7 +210,7 @@ describe('SearchRecordsTool', () => {
       );
     });
 
-    it('should return compact ranked hits with record references', async () => {
+    it('should return compact ranked hits', async () => {
       const { tool } = buildTool();
 
       const output = await tool.execute({
@@ -234,18 +234,6 @@ describe('SearchRecordsTool', () => {
           hasNextPage: true,
           endCursor: 'cursor-2',
         },
-        recordReferences: [
-          {
-            objectNameSingular: 'company',
-            recordId: COMPANY_RECORD_ID,
-            displayName: 'Acme',
-          },
-          {
-            objectNameSingular: 'person',
-            recordId: PERSON_RECORD_ID,
-            displayName: 'Ada Acme',
-          },
-        ],
       });
     });
 

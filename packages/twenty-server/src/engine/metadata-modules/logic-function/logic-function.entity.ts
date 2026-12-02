@@ -62,9 +62,15 @@ export class LogicFunctionEntity
   @Column({ nullable: true, type: 'varchar' })
   description: string | null;
 
-  // Informational: the Lambda driver runs every function on LOGIC_FUNCTION_RUNTIME.
-  @Column({ nullable: false, default: LOGIC_FUNCTION_RUNTIME })
-  runtime: string;
+  // Functions run on LOGIC_FUNCTION_RUNTIME; nothing reads this column, dropped in 2.68
+  @Column({
+    type: 'varchar',
+    nullable: true,
+    select: false,
+    insert: false,
+    update: false,
+  })
+  runtime: WasRemovedInUpgrade<string | null>;
 
   @Column({ nullable: false, default: DEFAULT_LOGIC_FUNCTION_TIMEOUT_SECONDS })
   @Check(`"timeoutSeconds" >= 1 AND "timeoutSeconds" <= 900`)

@@ -322,19 +322,13 @@ describe('what an agent turn offers the model (integration)', () => {
               companyPersonIds.map((id) => expect.objectContaining({ id })),
             ),
           },
-          recordReferences: expect.arrayContaining([
-            expect.objectContaining({
-              chatReference: expect.stringMatching(
-                new RegExp(
-                  `^\\[\\[record:person:(${companyPersonIds.join('|')}):`,
-                ),
-              ),
-            }),
-          ]),
         },
       });
       expect(JSON.stringify(toolResults[0].output)).toContain(
         `"count":"${companyPersonIds.length}"`,
+      );
+      expect(JSON.stringify(toolResults[0].output)).not.toContain(
+        'recordReferences',
       );
     } finally {
       for (const recordId of companyPersonIds) {

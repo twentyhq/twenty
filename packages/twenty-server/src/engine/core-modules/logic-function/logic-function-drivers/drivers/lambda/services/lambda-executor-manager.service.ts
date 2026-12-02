@@ -1,6 +1,3 @@
-import * as fs from 'fs/promises';
-import { join } from 'path';
-
 import {
   CreateFunctionCommand,
   type CreateFunctionCommandInput,
@@ -8,14 +5,10 @@ import {
   type GetFunctionCommandOutput,
   ResourceNotFoundException,
   TagResourceCommand,
-  UpdateFunctionCodeCommand,
-  UpdateFunctionConfigurationCommand,
 } from '@aws-sdk/client-lambda';
 import { Logger } from '@nestjs/common';
-import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 
-import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
 import {
   CacheLockException,
@@ -28,35 +21,27 @@ import {
   EXECUTOR_LAMBDA_MEMORY_MB,
   EXECUTOR_LAMBDA_TIMEOUT_SECONDS,
   LAMBDA_EPHEMERAL_STORAGE_MB,
-  LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG,
-  LAMBDA_SDK_CLIENT_CHECKSUM_TAG,
-  PREBUILT_BUNDLE_FILE_NAME,
-  PREBUILT_INSTALL_LOCK_MAX_RETRIES,
-  PREBUILT_INSTALL_LOCK_RETRY_MS,
-  PREBUILT_INSTALL_LOCK_TTL_MS,
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
 import { LOGIC_FUNCTION_RUNTIME } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import { type LambdaDriverOptions } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/lambda-driver.type';
+import { type LambdaExecutorContext } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/lambda-executor-context.type';
 import { type LambdaExecutorReference } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/lambda-executor-reference.type';
 import { type LambdaAwsClientService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-aws-client.service';
-import { type LambdaLayerManagerService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-layer-manager.service';
+import { type LambdaExecutorCodeService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-executor-code.service';
+import { type LambdaExecutorConfigurationService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-executor-configuration.service';
 import { buildLambdaResourceTags } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-lambda-resource-tags.util';
 import { getLambdaExecutorFunctionName } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-executor-function-name.util';
-import { copyExecutor } from 'src/engine/core-modules/logic-function/logic-function-drivers/utils/copy-executor';
-import { createZipFile } from 'src/engine/core-modules/logic-function/logic-function-drivers/utils/create-zip-file';
-import { TemporaryDirManager } from 'src/engine/core-modules/logic-function/logic-function-drivers/utils/temporary-dir-manager';
-import { type LogicFunctionResourceService } from 'src/engine/core-modules/logic-function/logic-function-resource/logic-function-resource.service';
-import {
-  LogicFunctionException,
-  LogicFunctionExceptionCode,
-} from 'src/engine/metadata-modules/logic-function/logic-function.exception';
 import { type ExecutableFlatLogicFunction } from 'src/engine/core-modules/logic-function/logic-function-drivers/types/executable-flat-logic-function.type';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
-type ExecutorBuildContext = {
-  flatLogicFunction: ExecutableFlatLogicFunction;
-  flatApplication: FlatApplication;
+type ExecutorState = {
+  lambdaExecutor: GetFunctionCommandOutput | undefined;
+  isConfigured: boolean;
+  isCodeInstalled: boolean;
 };
+
+const isExecutorUpToDate = ({ isConfigured, isCodeInstalled }: ExecutorState) =>
+  isConfigured && isCodeInstalled;
 
 export class LambdaExecutorManagerService {
   private readonly logger = new Logger(LambdaExecutorManagerService.name);
@@ -67,9 +52,9 @@ export class LambdaExecutorManagerService {
       'lambdaRole' | 'resourceTags'
     >,
     private readonly awsClient: LambdaAwsClientService,
-    private readonly layerManager: LambdaLayerManagerService,
+    private readonly executorConfiguration: LambdaExecutorConfigurationService,
+    private readonly executorCode: LambdaExecutorCodeService,
     private readonly cacheLockService: CacheLockService,
-    private readonly logicFunctionResourceService: LogicFunctionResourceService,
     private readonly workspaceCacheService: WorkspaceCacheService,
   ) {}
 
@@ -107,10 +92,8 @@ export class LambdaExecutorManagerService {
     await this.clearLambdaExecutorCache(executorReference);
   }
 
-  async buildExecutor(context: ExecutorBuildContext): Promise<void> {
-    const { canSkip } = await this.checkBuildStatus(context);
-
-    if (canSkip) {
+  async ensureExecutorUpToDate(context: LambdaExecutorContext): Promise<void> {
+    if (isExecutorUpToDate(await this.getExecutorState(context))) {
       return;
     }
 
@@ -123,16 +106,14 @@ export class LambdaExecutorManagerService {
           // have rebuilt the SDK layer (and cleared isSdkLayerStale) while we
           // were waiting for the lock, and our request-time snapshot cannot
           // see it. Without this, every queued waiter rebuilds again.
-          const refreshedContext = await this.refreshBuildContext(context);
+          const refreshedContext = await this.refreshContext(context);
+          const executorState = await this.getExecutorState(refreshedContext);
 
-          const { canSkip: canSkipAfterLock, lambdaExecutor } =
-            await this.checkBuildStatus(refreshedContext);
-
-          if (canSkipAfterLock) {
+          if (isExecutorUpToDate(executorState)) {
             return;
           }
 
-          await this.ensureExecutor({ ...refreshedContext, lambdaExecutor });
+          await this.upsertExecutor({ ...refreshedContext, ...executorState });
           await this.clearLambdaExecutorCache(
             refreshedContext.flatLogicFunction,
           );
@@ -155,11 +136,11 @@ export class LambdaExecutorManagerService {
 
       // Lock wait budget exhausted. If concurrent builds left the executor in
       // a usable state, proceed with the invocation instead of failing it.
-      const { canSkip: isExecutorUsable } = await this.checkBuildStatus(
-        await this.refreshBuildContext(context),
+      const executorState = await this.getExecutorState(
+        await this.refreshContext(context),
       );
 
-      if (!isExecutorUsable) {
+      if (!isExecutorUpToDate(executorState)) {
         throw error;
       }
 
@@ -169,9 +150,9 @@ export class LambdaExecutorManagerService {
     }
   }
 
-  private async refreshBuildContext(
-    context: ExecutorBuildContext,
-  ): Promise<ExecutorBuildContext> {
+  private async refreshContext(
+    context: LambdaExecutorContext,
+  ): Promise<LambdaExecutorContext> {
     const { flatApplicationMaps } =
       await this.workspaceCacheService.getOrRecompute(
         context.flatLogicFunction.workspaceId,
@@ -187,293 +168,104 @@ export class LambdaExecutorManagerService {
     };
   }
 
-  async ensurePrebuiltBundleInstalled(
-    context: ExecutorBuildContext,
-  ): Promise<void> {
-    const { flatLogicFunction, flatApplication } = context;
-
-    if (!isNonEmptyString(flatLogicFunction.checksum)) {
-      throw new LogicFunctionException(
-        `Cannot install prebuilt bundle for function '${flatLogicFunction.id}' without a checksum`,
-        LogicFunctionExceptionCode.LOGIC_FUNCTION_PREBUILT_BUNDLE_NOT_INSTALLED,
-      );
-    }
-
-    const checksum = flatLogicFunction.checksum;
-
-    if (
-      (await this.getInstalledBundleChecksum(flatLogicFunction)) === checksum
-    ) {
-      return;
-    }
-
-    const functionName = getLambdaExecutorFunctionName(flatLogicFunction);
-
-    await this.cacheLockService.withLock(
-      async () => {
-        if (
-          (await this.getInstalledBundleChecksum(flatLogicFunction)) ===
-          checksum
-        ) {
-          return;
-        }
-
-        const compiledCode =
-          await this.logicFunctionResourceService.getBuiltCode({
-            workspaceId: flatLogicFunction.workspaceId,
-            applicationUniversalIdentifier: flatApplication.universalIdentifier,
-            builtHandlerPath: flatLogicFunction.builtHandlerPath,
-          });
-
-        const temporaryDirManager = new TemporaryDirManager();
-        const { sourceTemporaryDir, lambdaZipPath } =
-          await temporaryDirManager.init();
-
-        try {
-          await copyExecutor(sourceTemporaryDir);
-          await fs.writeFile(
-            join(sourceTemporaryDir, PREBUILT_BUNDLE_FILE_NAME),
-            compiledCode,
-            'utf8',
-          );
-          await createZipFile(sourceTemporaryDir, lambdaZipPath);
-
-          const lambdaClient = await this.awsClient.getLambdaClient();
-
-          const updateResult = await lambdaClient.send(
-            new UpdateFunctionCodeCommand({
-              FunctionName: functionName,
-              ZipFile: await fs.readFile(lambdaZipPath),
-            }),
-          );
-
-          await this.awsClient.waitFunctionUpdated(functionName);
-
-          const functionArn = updateResult.FunctionArn;
-
-          if (!isNonEmptyString(functionArn)) {
-            throw new LogicFunctionException(
-              `UpdateFunctionCode did not return a FunctionArn for '${flatLogicFunction.id}'`,
-              LogicFunctionExceptionCode.LOGIC_FUNCTION_PREBUILT_BUNDLE_NOT_INSTALLED,
-            );
-          }
-
-          await lambdaClient.send(
-            new TagResourceCommand({
-              Resource: functionArn,
-              Tags: {
-                [LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG]: checksum,
-              },
-            }),
-          );
-
-          await this.clearLambdaExecutorCache(flatLogicFunction);
-        } finally {
-          await temporaryDirManager.clean();
-        }
-      },
-      `lambda-install:${functionName}`,
-      {
-        ttl: PREBUILT_INSTALL_LOCK_TTL_MS,
-        ms: PREBUILT_INSTALL_LOCK_RETRY_MS,
-        maxRetries: PREBUILT_INSTALL_LOCK_MAX_RETRIES,
-      },
-    );
-  }
-
-  private async getInstalledBundleChecksum(
-    flatLogicFunction: ExecutableFlatLogicFunction,
-  ): Promise<string | null> {
+  private async getExecutorState({
+    flatLogicFunction,
+    flatApplication,
+  }: LambdaExecutorContext): Promise<ExecutorState> {
     const lambdaExecutor = await this.getLambdaExecutor(flatLogicFunction);
 
     if (!isDefined(lambdaExecutor)) {
-      return null;
+      return { lambdaExecutor, isConfigured: false, isCodeInstalled: false };
     }
 
-    return lambdaExecutor.Tags?.[LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG] ?? null;
-  }
-
-  private async checkBuildStatus(context: ExecutorBuildContext): Promise<{
-    canSkip: boolean;
-    lambdaExecutor: GetFunctionCommandOutput | undefined;
-  }> {
-    const { flatApplication } = context;
-    const lambdaExecutor = await this.getLambdaExecutor(
-      context.flatLogicFunction,
-    );
-
-    const isActive = lambdaExecutor?.Configuration?.State === 'Active';
-    const isOnCurrentRuntime =
-      lambdaExecutor?.Configuration?.Runtime === LOGIC_FUNCTION_RUNTIME;
-
-    const canSkip =
-      isDefined(lambdaExecutor) &&
-      isActive &&
-      isOnCurrentRuntime &&
-      !flatApplication.isSdkLayerStale &&
-      (await this.layerManager.hasExpectedLayers({
-        lambdaExecutor,
+    return {
+      lambdaExecutor,
+      isConfigured: await this.executorConfiguration.isConfigured({
         flatApplication,
-      }));
-
-    return { canSkip, lambdaExecutor };
+        lambdaExecutor,
+      }),
+      isCodeInstalled: this.executorCode.isInstalled({
+        flatLogicFunction,
+        lambdaExecutor,
+      }),
+    };
   }
 
-  private async ensureExecutor({
-    flatLogicFunction,
-    flatApplication,
+  private async upsertExecutor({
     lambdaExecutor,
-  }: ExecutorBuildContext & {
-    lambdaExecutor: GetFunctionCommandOutput | undefined;
-  }): Promise<void> {
-    let depsLayerArn: string;
-
-    try {
-      depsLayerArn = await this.layerManager.ensureDepsLayer(flatApplication);
-    } catch (error) {
-      if (
-        error instanceof LogicFunctionException &&
-        (error.code ===
-          LogicFunctionExceptionCode.LOGIC_FUNCTION_DEPENDENCIES_SIZE_EXCEEDED ||
-          error.code === LogicFunctionExceptionCode.LOGIC_FUNCTION_RATE_LIMITED)
-      ) {
-        throw error;
-      }
-
-      this.logger.error(
-        `Failed to get dependency layer for function ${flatLogicFunction.id}: ${error instanceof Error ? error.message : String(error)}`,
-        error instanceof Error ? error.stack : undefined,
-      );
-      throw new LogicFunctionException(
-        `Failed to get dependency layer for function '${flatLogicFunction.id}': ${error instanceof Error ? error.message : 'Unknown error'}`,
-        LogicFunctionExceptionCode.LOGIC_FUNCTION_LAYER_BUILD_FAILED,
-      );
-    }
-
-    let sdkLayerArn: string;
-
-    try {
-      sdkLayerArn = await this.layerManager.ensureSdkLayer(flatApplication);
-    } catch (error) {
-      if (
-        error instanceof LogicFunctionException &&
-        error.code === LogicFunctionExceptionCode.LOGIC_FUNCTION_RATE_LIMITED
-      ) {
-        throw error;
-      }
-
-      this.logger.error(
-        `Failed to get SDK layer for function ${flatLogicFunction.id}: ${error instanceof Error ? error.message : String(error)}`,
-        error instanceof Error ? error.stack : undefined,
-      );
-      throw new LogicFunctionException(
-        `Failed to get SDK layer for function '${flatLogicFunction.id}': ${error instanceof Error ? error.message : 'Unknown error'}`,
-        LogicFunctionExceptionCode.LOGIC_FUNCTION_LAYER_BUILD_FAILED,
-      );
-    }
-
-    const { sdkClientCoreChecksum } = flatApplication;
-    const functionName = getLambdaExecutorFunctionName(flatLogicFunction);
+    isConfigured,
+    isCodeInstalled,
+    ...context
+  }: LambdaExecutorContext & ExecutorState): Promise<void> {
+    const { flatLogicFunction, flatApplication } = context;
 
     if (!isDefined(lambdaExecutor)) {
-      await this.createExecutor({
-        flatLogicFunction,
-        depsLayerArn,
-        sdkLayerArn,
-        sdkClientCoreChecksum,
-      });
-      await this.awsClient.waitFunctionActive(functionName);
+      await this.createExecutor(context);
+      await this.awsClient.waitFunctionActive(
+        getLambdaExecutorFunctionName(flatLogicFunction),
+      );
 
       return;
     }
 
-    await this.updateExecutorConfiguration({
-      flatLogicFunction,
-      depsLayerArn,
-      sdkLayerArn,
-    });
-    await this.awsClient.waitFunctionUpdated(functionName);
+    const codeZip = isCodeInstalled
+      ? undefined
+      : await this.executorCode.buildZip(context);
+    let tags: Record<string, string> = {};
 
-    const functionArn = lambdaExecutor.Configuration?.FunctionArn;
+    if (!isConfigured) {
+      await this.executorConfiguration.update(context);
 
-    if (isDefined(sdkClientCoreChecksum) && isNonEmptyString(functionArn)) {
+      tags = this.executorConfiguration.getTags(flatApplication);
+    }
+
+    if (isDefined(codeZip)) {
+      await this.executorCode.upload({ flatLogicFunction, codeZip });
+
+      tags = { ...tags, ...this.executorCode.getTags(flatLogicFunction) };
+    }
+
+    if (Object.keys(tags).length > 0) {
       const lambdaClient = await this.awsClient.getLambdaClient();
 
       await lambdaClient.send(
         new TagResourceCommand({
-          Resource: functionArn,
-          Tags: { [LAMBDA_SDK_CLIENT_CHECKSUM_TAG]: sdkClientCoreChecksum },
+          Resource: lambdaExecutor.Configuration?.FunctionArn,
+          Tags: tags,
         }),
       );
     }
   }
 
-  private async updateExecutorConfiguration({
-    flatLogicFunction,
-    depsLayerArn,
-    sdkLayerArn,
-  }: {
-    flatLogicFunction: ExecutableFlatLogicFunction;
-    depsLayerArn: string;
-    sdkLayerArn: string;
-  }): Promise<void> {
+  private async createExecutor(context: LambdaExecutorContext): Promise<void> {
+    const { flatLogicFunction, flatApplication } = context;
+    const codeZip = await this.executorCode.buildZip(context);
+    const { depsLayerArn, sdkLayerArn } =
+      await this.executorConfiguration.ensureLayers(context);
+
+    // SDK layer listed last so it overwrites the stub twenty-client-sdk
+    // from the deps layer (later layers take precedence in /opt merge).
+    const params: CreateFunctionCommandInput = {
+      Code: { ZipFile: codeZip },
+      FunctionName: getLambdaExecutorFunctionName(flatLogicFunction),
+      Layers: [depsLayerArn, sdkLayerArn],
+      Handler: 'index.handler',
+      Role: this.options.lambdaRole,
+      Runtime: LOGIC_FUNCTION_RUNTIME,
+      Timeout: EXECUTOR_LAMBDA_TIMEOUT_SECONDS,
+      MemorySize: EXECUTOR_LAMBDA_MEMORY_MB,
+      EphemeralStorage: { Size: LAMBDA_EPHEMERAL_STORAGE_MB },
+      Tags: {
+        ...buildLambdaResourceTags({
+          resourceTags: this.options.resourceTags,
+          sdkClientCoreChecksum: flatApplication.sdkClientCoreChecksum,
+        }),
+        ...this.executorCode.getTags(flatLogicFunction),
+      },
+    };
+
     const lambdaClient = await this.awsClient.getLambdaClient();
 
-    await lambdaClient.send(
-      new UpdateFunctionConfigurationCommand({
-        FunctionName: getLambdaExecutorFunctionName(flatLogicFunction),
-        Layers: [depsLayerArn, sdkLayerArn],
-        Runtime: LOGIC_FUNCTION_RUNTIME,
-        Timeout: EXECUTOR_LAMBDA_TIMEOUT_SECONDS,
-        MemorySize: EXECUTOR_LAMBDA_MEMORY_MB,
-      }),
-    );
-  }
-
-  private async createExecutor({
-    flatLogicFunction,
-    depsLayerArn,
-    sdkLayerArn,
-    sdkClientCoreChecksum,
-  }: {
-    flatLogicFunction: ExecutableFlatLogicFunction;
-    depsLayerArn: string;
-    sdkLayerArn: string;
-    sdkClientCoreChecksum: string | null;
-  }): Promise<void> {
-    const temporaryDirManager = new TemporaryDirManager();
-    const { sourceTemporaryDir, lambdaZipPath } =
-      await temporaryDirManager.init();
-
-    try {
-      await copyExecutor(sourceTemporaryDir);
-      await createZipFile(sourceTemporaryDir, lambdaZipPath);
-
-      // SDK layer listed last so it overwrites the stub twenty-client-sdk
-      // from the deps layer (later layers take precedence in /opt merge).
-      const params: CreateFunctionCommandInput = {
-        Code: {
-          ZipFile: await fs.readFile(lambdaZipPath),
-        },
-        FunctionName: getLambdaExecutorFunctionName(flatLogicFunction),
-        Layers: [depsLayerArn, sdkLayerArn],
-        Handler: 'index.handler',
-        Role: this.options.lambdaRole,
-        Runtime: LOGIC_FUNCTION_RUNTIME,
-        Timeout: EXECUTOR_LAMBDA_TIMEOUT_SECONDS,
-        MemorySize: EXECUTOR_LAMBDA_MEMORY_MB,
-        EphemeralStorage: { Size: LAMBDA_EPHEMERAL_STORAGE_MB },
-        Tags: buildLambdaResourceTags({
-          resourceTags: this.options.resourceTags,
-          sdkClientCoreChecksum,
-        }),
-      };
-
-      const lambdaClient = await this.awsClient.getLambdaClient();
-
-      await lambdaClient.send(new CreateFunctionCommand(params));
-    } finally {
-      await temporaryDirManager.clean();
-    }
+    await lambdaClient.send(new CreateFunctionCommand(params));
   }
 }
