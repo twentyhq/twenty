@@ -1,11 +1,9 @@
 import { isDefined } from 'twenty-shared/utils';
 
-import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { isFlatPageLayoutWidgetConfigurationOfType } from 'src/engine/metadata-modules/flat-page-layout-widget/utils/is-flat-page-layout-widget-configuration-of-type.util';
 import { type PageLayoutWidgetViewToolContext } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-widget-view-tool-context.type';
 import { getFieldWidgetDisplayModeOptions } from 'src/engine/metadata-modules/page-layout/tools/utils/get-field-widget-display-mode-options.util';
 import { isRestorableFieldWidgetView } from 'src/engine/metadata-modules/page-layout/tools/utils/is-restorable-field-widget-view.util';
-import { isUsableWidgetFlatView } from 'src/engine/metadata-modules/page-layout/tools/utils/is-usable-widget-flat-view.util';
 import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget/enums/field-display-mode.enum';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 import {
@@ -27,7 +25,7 @@ const assertFieldDisplayModeAllowedOrThrow = ({
   fieldDisplayMode: FieldDisplayMode;
   context: Pick<
     PageLayoutWidgetViewToolContext,
-    'flatWidget' | 'flatEntityMaps'
+    'flatWidget' | 'widgetViewState' | 'flatEntityMaps'
   >;
 }) => {
   const { flatWidget, flatEntityMaps } = context;
@@ -84,18 +82,8 @@ const assertFieldDisplayModeAllowedOrThrow = ({
     return;
   }
 
-  const isAlreadyShowingUsableView =
-    configuration.fieldDisplayMode === FieldDisplayMode.TABLE &&
-    isDefined(configuration.viewId) &&
-    isUsableWidgetFlatView(
-      findFlatEntityByIdInFlatEntityMaps({
-        flatEntityId: configuration.viewId,
-        flatEntityMaps: flatEntityMaps.flatViewMaps,
-      }),
-    );
-
   if (
-    !isAlreadyShowingUsableView &&
+    context.widgetViewState?.status !== 'VISIBLE' &&
     !isRestorableFieldWidgetView({
       storedViewId: configuration.viewId,
       relationFlatFieldMetadata: flatFieldMetadata,
@@ -154,7 +142,7 @@ export const computeFieldWidgetConfigurationUpdate = ({
   isUIEditable: boolean | undefined;
   context: Pick<
     PageLayoutWidgetViewToolContext,
-    'flatWidget' | 'flatEntityMaps'
+    'flatWidget' | 'widgetViewState' | 'flatEntityMaps'
   >;
 }): AllPageLayoutWidgetConfiguration => {
   const { flatWidget } = context;

@@ -1,3 +1,4 @@
+import { isNonEmptyString } from '@sniptt/guards';
 import { DEFAULT_VIEW_GROUP_LOAD_LIMIT } from 'twenty-shared/constants';
 import {
   FieldMetadataType,
@@ -16,7 +17,9 @@ import { type SyncableFlatEntity } from 'src/engine/metadata-modules/flat-entity
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { addFlatEntityToFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/add-flat-entity-to-flat-entity-maps-or-throw.util';
 import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
+import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/get-flat-object-metadata.mock';
 import { type FlatPageLayoutWidget } from 'src/engine/metadata-modules/flat-page-layout-widget/types/flat-page-layout-widget.type';
+import { isFlatPageLayoutWidgetConfigurationOfType } from 'src/engine/metadata-modules/flat-page-layout-widget/utils/is-flat-page-layout-widget-configuration-of-type.util';
 import { fromPageLayoutWidgetConfigurationToUniversalConfiguration } from 'src/engine/metadata-modules/flat-page-layout-widget/utils/from-page-layout-widget-configuration-to-universal-configuration.util';
 import { type FlatViewFilter } from 'src/engine/metadata-modules/flat-view-filter/types/flat-view-filter.type';
 import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-view.type';
@@ -24,6 +27,7 @@ import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 import { type PageLayoutWidgetConfigurationTypeSettings } from 'src/engine/metadata-modules/page-layout-widget/types/page-layout-widget-configuration.type';
 import { computeFieldWidgetConfigurationUpdate } from 'src/engine/metadata-modules/page-layout/tools/utils/compute-field-widget-configuration-update.util';
+import { computeWidgetViewState } from 'src/engine/metadata-modules/page-layout/tools/utils/compute-widget-view-state.util';
 
 const WORKSPACE_ID = '20202020-0000-4000-8000-000000000001';
 const APPLICATION_ID = '20202020-0000-4000-8000-000000000002';
@@ -77,6 +81,15 @@ const companyFlatFieldMetadatas = [
     },
   }),
 ];
+
+const opportunityFlatObjectMetadata = getFlatObjectMetadataMock({
+  id: OPPORTUNITY_OBJECT_ID,
+  universalIdentifier: OPPORTUNITY_OBJECT_ID,
+  nameSingular: 'opportunity',
+  namePlural: 'opportunities',
+  labelSingular: 'Opportunity',
+  labelPlural: 'Opportunities',
+});
 
 const buildFlatView = (overrides: Partial<FlatView> = {}): FlatView => ({
   id: WIDGET_VIEW_ID,
@@ -245,26 +258,41 @@ const computeUpdate = ({
   isUIEditable?: boolean;
   flatViews?: FlatView[];
   flatViewFilters?: FlatViewFilter[];
-}) =>
-  computeFieldWidgetConfigurationUpdate({
+}) => {
+  const flatEntityMaps = {
+    flatPageLayoutWidgetMaps: createEmptyFlatEntityMaps(),
+    flatPageLayoutTabMaps: createEmptyFlatEntityMaps(),
+    flatPageLayoutMaps: createEmptyFlatEntityMaps(),
+    flatObjectMetadataMaps: buildFlatEntityMapsOf([
+      opportunityFlatObjectMetadata,
+    ]),
+    flatFieldMetadataMaps: buildFlatEntityMapsOf(companyFlatFieldMetadatas),
+    flatViewMaps: buildFlatEntityMapsOf(flatViews),
+    flatViewFieldMaps: createEmptyFlatEntityMaps(),
+    flatViewFilterMaps: buildFlatEntityMapsOf(flatViewFilters),
+    flatViewFilterGroupMaps: createEmptyFlatEntityMaps(),
+    flatViewSortMaps: createEmptyFlatEntityMaps(),
+  };
+  const embeddedViewId =
+    isFlatPageLayoutWidgetConfigurationOfType(
+      flatWidget,
+      WidgetConfigurationType.FIELD,
+    ) && flatWidget.configuration.fieldDisplayMode === FieldDisplayMode.TABLE
+      ? flatWidget.configuration.viewId
+      : undefined;
+
+  return computeFieldWidgetConfigurationUpdate({
     fieldDisplayMode,
     isUIEditable,
     context: {
       flatWidget,
-      flatEntityMaps: {
-        flatPageLayoutWidgetMaps: createEmptyFlatEntityMaps(),
-        flatPageLayoutTabMaps: createEmptyFlatEntityMaps(),
-        flatPageLayoutMaps: createEmptyFlatEntityMaps(),
-        flatObjectMetadataMaps: createEmptyFlatEntityMaps(),
-        flatFieldMetadataMaps: buildFlatEntityMapsOf(companyFlatFieldMetadatas),
-        flatViewMaps: buildFlatEntityMapsOf(flatViews),
-        flatViewFieldMaps: createEmptyFlatEntityMaps(),
-        flatViewFilterMaps: buildFlatEntityMapsOf(flatViewFilters),
-        flatViewFilterGroupMaps: createEmptyFlatEntityMaps(),
-        flatViewSortMaps: createEmptyFlatEntityMaps(),
-      },
+      widgetViewState: isNonEmptyString(embeddedViewId)
+        ? computeWidgetViewState({ viewId: embeddedViewId, flatEntityMaps })
+        : undefined,
+      flatEntityMaps,
     },
   });
+};
 
 const callerAuthContext = buildUserAuthContext({
   workspace: { id: WORKSPACE_ID } as NonNullable<RawAuthContext['workspace']>,
