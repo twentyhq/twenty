@@ -6,7 +6,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { type SplitViewPane } from '@/object-record/record-split-view/types/SplitViewPane';
 import { type SplitViewRoute } from '@/object-record/record-split-view/types/SplitViewRoute';
 import { getNextSplitViewHistoryState } from '@/object-record/record-split-view/utils/getNextSplitViewHistoryState';
-import { getSplitViewPath } from '@/object-record/record-split-view/utils/getSplitViewPath';
+import { buildSplitViewPathFromPaneLocations } from '@/app/routing/split-view/utils/buildSplitViewPathFromPaneLocations';
 import { getStateWithSplitViewHistoryState } from '@/object-record/record-split-view/utils/getStateWithSplitViewHistoryState';
 
 export const getSplitViewNavigation = ({
@@ -51,7 +51,7 @@ export const getSplitViewNavigation = ({
   const retainedFirstPaneLocation = shouldMoveSecondPaneToFirst
     ? secondPaneLocation
     : firstPaneLocation;
-  const path = getSplitViewPath({
+  const path = buildSplitViewPathFromPaneLocations({
     firstPaneLocation:
       destinationPane === 'first'
         ? destinationLocation

@@ -4,7 +4,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { type SplitViewRoute } from '@/object-record/record-split-view/types/SplitViewRoute';
 import { matchRecordPagePath } from '@/object-record/utils/matchRecordPagePath';
 import { getStateWithSplitViewHistoryState } from '@/object-record/record-split-view/utils/getStateWithSplitViewHistoryState';
-import { getSplitViewPath } from '@/object-record/record-split-view/utils/getSplitViewPath';
+import { buildSplitViewPathFromPaneLocations } from '@/app/routing/split-view/utils/buildSplitViewPathFromPaneLocations';
 
 export const getSplitViewSecondPaneCloseNavigation = ({
   paneLocations: { firstPaneLocation },
@@ -48,7 +48,7 @@ export const getSplitViewSecondPaneCloseNavigation = ({
     return standaloneRecord;
   }
 
-  const restoredPath = getSplitViewPath({
+  const restoredPath = buildSplitViewPathFromPaneLocations({
     firstPaneLocation: { pathname, search, hash },
     secondPaneLocation: firstPaneLocation,
   });
