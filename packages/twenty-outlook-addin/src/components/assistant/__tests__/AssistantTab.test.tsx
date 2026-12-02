@@ -34,10 +34,10 @@ const AssistantTabFromInbox = () => {
       <button
         type="button"
         onClick={() =>
-          void chat.startInboxConversation({
+          void chat.openInboxThread({
             threadId: 'inbox-thread-1',
             title: 'SLA breached with Grace',
-            frontendUrl: 'https://acme.twenty.com',
+            url: 'https://acme.twenty.com/inbox/inbox-thread-1',
           })
         }
       >
@@ -101,6 +101,7 @@ const openEmail: OpenEmail = {
   createdAt: null,
   bodyExcerpt: 'Can we talk next week?',
   isBodyTruncated: false,
+  isDraft: false,
 };
 
 const userMessage = ({
@@ -448,13 +449,13 @@ describe('AssistantTab', () => {
     });
   });
 
-  it('starts a new conversation about an Inbox item, without the open email', async () => {
+  it('opens an Inbox item as its own thread and replies in it', async () => {
     api.fetchChatMessages.mockImplementation(async (threadId: string) =>
       threadId === 'inbox-thread-1'
         ? [
-            userMessage({
+            assistantMessage({
               id: 'inbox-message-1',
-              text: 'SLA breached with [[record:person:20202020-0000-4000-8000-000000000001:Grace Hopper]]',
+              parts: [{ type: 'text', text: 'SLA breached with Grace Hopper' }],
             }),
           ]
         : [],
@@ -465,28 +466,27 @@ describe('AssistantTab', () => {
     await userEvent.click(
       screen.getByRole('button', { name: 'Open Inbox item' }),
     );
-    await userEvent.click(
-      await screen.findByRole('button', { name: 'Draft an email' }),
-    );
 
-    await waitFor(() => expect(api.sendChatMessage).toHaveBeenCalledTimes(1));
-
-    const firstText: string = api.sendChatMessage.mock.calls[0][0].text;
-
-    expect(firstText).toContain('<inbox_context>');
-    expect(firstText).toContain('Conversation: SLA breached with Grace');
-    expect(firstText).toContain(
-      'Link: https://acme.twenty.com/inbox/inbox-thread-1',
-    );
-    expect(firstText).toContain(
-      '[[record:person:20202020-0000-4000-8000-000000000001:Grace Hopper]]',
-    );
-    expect(firstText).not.toContain('<outlook_context>');
-    expect(api.readOpenEmail).not.toHaveBeenCalled();
-    expect(api.createChatThread).toHaveBeenCalledTimes(1);
+    expect(
+      await screen.findByText('SLA breached with Grace Hopper'),
+    ).toBeVisible();
     expect(
       screen.getByRole('link', { name: 'Open in Twenty' }),
     ).toHaveAttribute('href', 'https://acme.twenty.com/inbox/inbox-thread-1');
+
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'Message' }),
+      'Draft an email to her{Enter}',
+    );
+    await waitFor(() => expect(api.sendChatMessage).toHaveBeenCalledTimes(1));
+
+    expect(api.sendChatMessage.mock.calls[0][0]).toMatchObject({
+      threadId: 'inbox-thread-1',
+      text: 'Draft an email to her',
+    });
+    expect(api.createChatThread).not.toHaveBeenCalled();
+    expect(api.readOpenEmail).not.toHaveBeenCalled();
+    expect(readAddinChats('https://acme.twenty.com')).toEqual([]);
   });
 
   it('reopens a past chat without the open email until asked for it', async () => {
@@ -566,7 +566,7 @@ describe('AssistantTab', () => {
     ]);
   });
 
-  it('falls back to the open email when an Inbox item cannot be loaded', async () => {
+  it('shows why an Inbox item could not be opened', async () => {
     api.fetchChatMessages.mockRejectedValue(new Error('Thread not found'));
 
     render(<AssistantTabFromInbox />);
@@ -578,13 +578,5 @@ describe('AssistantTab', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Thread not found',
     );
-
-    await userEvent.click(screen.getByRole('button', { name: 'Summarize' }));
-    await waitFor(() => expect(api.sendChatMessage).toHaveBeenCalledTimes(1));
-
-    const firstText: string = api.sendChatMessage.mock.calls[0][0].text;
-
-    expect(firstText).toContain('<outlook_context>');
-    expect(firstText).not.toContain('<inbox_context>');
   });
 });

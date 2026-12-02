@@ -1,5 +1,8 @@
 import { isDefined } from 'twenty-shared/utils';
+
 import { type EmailContact } from '../../types/OpenEmail';
+import { getComposeDraftSnapshot } from './composeDraftStore';
+import { getComposeMessageItem } from './getComposeMessageItem';
 import { getOpenMessageItem } from './getOpenMessageItem';
 
 const isUserAddress = ({
@@ -12,14 +15,45 @@ const isUserAddress = ({
   isDefined(userAddress) &&
   emailAddress.toLowerCase() === userAddress.toLowerCase();
 
+const findOtherRecipient = ({
+  recipients,
+  userAddress,
+}: {
+  recipients: EmailContact[];
+  userAddress: string | undefined;
+}): EmailContact | null => {
+  const recipient = recipients.find(
+    ({ emailAddress }) => !isUserAddress({ emailAddress, userAddress }),
+  );
+
+  return isDefined(recipient)
+    ? {
+        displayName: recipient.displayName,
+        emailAddress: recipient.emailAddress,
+      }
+    : null;
+};
+
 export const getContactAddress = (): EmailContact | null => {
+  const userAddress = Office.context?.mailbox?.userProfile?.emailAddress;
+
+  if (isDefined(getComposeMessageItem())) {
+    const draft = getComposeDraftSnapshot();
+
+    return isDefined(draft)
+      ? findOtherRecipient({
+          recipients: [...draft.to, ...draft.cc],
+          userAddress,
+        })
+      : null;
+  }
+
   const item = getOpenMessageItem();
 
   if (!isDefined(item)) {
     return null;
   }
 
-  const userAddress = Office.context.mailbox.userProfile?.emailAddress;
   const sender = item.from;
 
   if (
@@ -33,14 +67,8 @@ export const getContactAddress = (): EmailContact | null => {
   }
 
   // A sent email's contact is its first other recipient, in To and then in Cc
-  const recipient = [...(item.to ?? []), ...(item.cc ?? [])].find(
-    ({ emailAddress }) => !isUserAddress({ emailAddress, userAddress }),
-  );
-
-  return isDefined(recipient)
-    ? {
-        displayName: recipient.displayName,
-        emailAddress: recipient.emailAddress,
-      }
-    : null;
+  return findOtherRecipient({
+    recipients: [...(item.to ?? []), ...(item.cc ?? [])],
+    userAddress,
+  });
 };

@@ -12,4 +12,5 @@ export type OpenEmail = {
   createdAt: string | null;
   bodyExcerpt: string | null;
   isBodyTruncated: boolean;
+  isDraft: boolean;
 };

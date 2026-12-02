@@ -1,1 +1,1 @@
-export type InboxThreadAction = 'ARCHIVE' | 'SNOOZE';
+export type InboxThreadAction = 'READ' | 'ARCHIVE' | 'SNOOZE';

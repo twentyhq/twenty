@@ -1,13 +1,15 @@
 # Twenty for Outlook
 
-An Outlook add-in that opens one task pane next to an email, with four tabs:
+An Outlook add-in that opens one task pane next to an email, whether you are reading it or writing it, with four tabs:
 
 - **Assistant**: chat with the workspace's Twenty agent about the open email, with an approval card before any write, and switch between the chats started from this add-in. The list of those chats is kept on this device and cleared on sign-out; the chats themselves stay in Twenty, and chats started from Twenty's web app are not listed.
-- **Contact**: the sender's person and company records, as record pages you can navigate.
-- **Inbox**: the person's Twenty Inbox, with its filters; opening one starts a new Assistant chat about it, and conversations can be marked done or snoozed.
+- **Contact**: the sender's (or, in a draft, the first recipient's) person and company records, as record pages you can navigate.
+- **Inbox**: the person's Twenty Inbox, with its filters and unread count. Opening a conversation shows it in the Assistant, where you can reply and approve its proposals as in Twenty; conversations can be marked done or snoozed.
 - **Search**: Twenty's search across the workspace, opening the same record pages.
 
-Passes 1 to 3 of the plan are done (sign-in, chat, record views). Compose mode and deployment remain; see [Next passes](#next-passes).
+In a draft, the agent reads what you have written so far, and an email it proposes can be inserted where your cursor is with **Insert into my draft**; an empty subject and missing recipients are filled in too. Writing to the draft is why the manifest asks for `ReadWriteItem`.
+
+Passes 1 to 3 of the plan are done (sign-in, chat, record views), and compose mode works. Deployment remains; see [Next passes](#next-passes).
 
 ![The Twenty pane in Outlook on the web, asking for approval before creating a company](docs/outlook-pane.png)
 
@@ -127,6 +129,6 @@ yarn lint:unlocalized-strings
 1. ~~Shell and authentication~~
 2. ~~Agent chat: `sendChatMessage` + `onAgentChatEvent`, four skill chips, confirmation before writes, tool call display~~
 3. ~~Record view: resolve by email then domain, native Person and Company views, duplicate picker, empty and error states~~ (shipped as the Contact tab, plus a Search tab)
-4. Compose mode and rollout: draft writing, recipient tracking, Mac and other clients, admin deployment package
+4. ~~Compose mode: draft writing, recipient tracking~~; rollout remains: Mac and other clients, admin deployment package
 
 Deferred on purpose: silent SSO through NAA, event-based activation, full-record iframe, mobile layout, Marketplace submission, writes on custom objects.

@@ -21,7 +21,7 @@ type AssistantTabProps = {
     | 'sendMessage'
     | 'answerPendingToolCall'
     | 'startNewChat'
-    | 'inboxContext'
+    | 'openedInboxThread'
     | 'isEmailContextPaused'
     | 'addOpenEmailContext'
     | 'openConversation'
@@ -45,7 +45,7 @@ export const AssistantTab = ({
     sendMessage,
     answerPendingToolCall,
     startNewChat,
-    inboxContext,
+    openedInboxThread,
     isEmailContextPaused,
     addOpenEmailContext,
     openConversation,
@@ -76,7 +76,6 @@ export const AssistantTab = ({
       )}
       {!isHistoryOpen && messages.length === 0 && (
         <AssistantIntro
-          inboxContext={inboxContext}
           isDisabled={isBusy}
           onSelectSkillChip={({ prompt, modelId }) =>
             void sendMessage({ text: prompt, modelId })
@@ -102,36 +101,32 @@ export const AssistantTab = ({
       )}
       <div className="assistant-footer">
         <div className="assistant-footer-bar">
-          {isDefined(inboxContext) && (
+          {isDefined(openedInboxThread) && isEmailContextPaused && (
             <div className="assistant-email-context muted">
               <IconInbox size={14} />
-              <span>{inboxContext.title ?? i18n._('Untitled chat')}</span>
-              <a href={inboxContext.url} target="_blank" rel="noreferrer">
+              <span>{openedInboxThread.title ?? i18n._('Untitled chat')}</span>
+              <a href={openedInboxThread.url} target="_blank" rel="noreferrer">
                 {i18n._('Open in Twenty')}
               </a>
             </div>
           )}
-          {!isDefined(inboxContext) &&
-            !isEmailContextPaused &&
-            isDefined(openEmailSubject) && (
-              <div className="assistant-email-context muted">
-                <IconMail size={14} />
-                <span>{openEmailSubject}</span>
-              </div>
-            )}
-          {!isDefined(inboxContext) &&
-            isEmailContextPaused &&
-            isDefined(openEmailSubject) && (
-              <Button
-                variant="ghost"
-                size="sm"
-                startIcon={<IconMail />}
-                disabled={isBusy}
-                onClick={addOpenEmailContext}
-              >
-                {i18n._('Use the open email')}
-              </Button>
-            )}
+          {!isEmailContextPaused && isDefined(openEmailSubject) && (
+            <div className="assistant-email-context muted">
+              <IconMail size={14} />
+              <span>{openEmailSubject}</span>
+            </div>
+          )}
+          {isEmailContextPaused && isDefined(openEmailSubject) && (
+            <Button
+              variant="ghost"
+              size="sm"
+              startIcon={<IconMail />}
+              disabled={isBusy}
+              onClick={addOpenEmailContext}
+            >
+              {i18n._('Use the open email')}
+            </Button>
+          )}
           <div className="assistant-footer-actions">
             <IconButton
               variant="ghost"
@@ -143,7 +138,7 @@ export const AssistantTab = ({
             >
               <IconHistory />
             </IconButton>
-            {(messages.length > 0 || isDefined(inboxContext)) && (
+            {(messages.length > 0 || isDefined(openedInboxThread)) && (
               <IconButton
                 variant="ghost"
                 size="sm"

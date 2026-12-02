@@ -22,6 +22,7 @@ const stubOutlook = ({ internetMessageId }: { internetMessageId: string }) => {
         displayNewMessageForm,
         item: {
           itemType: 'message',
+          subject: 'Intro',
           internetMessageId,
           from: { emailAddress: 'Ada@acme.com' },
           displayReplyForm,

@@ -8,7 +8,15 @@ type BodyResult = { status: string; value?: string; error?: Error };
 
 const stubOutlook = ({ item }: { item: Record<string, unknown> | null }) => {
   vi.stubGlobal('Office', {
-    context: { mailbox: { item } },
+    context: {
+      mailbox: {
+        item,
+        userProfile: {
+          displayName: 'Marie',
+          emailAddress: 'marie@acme.com',
+        },
+      },
+    },
     MailboxEnums: { ItemType: { Message: 'message' } },
     CoercionType: { Text: 'text' },
     AsyncResultStatus: { Succeeded: 'succeeded', Failed: 'failed' },
@@ -72,6 +80,43 @@ describe('readOpenEmail', () => {
     expect(await readOpenEmail()).toMatchObject({
       id: 'email-1',
       bodyExcerpt: null,
+    });
+  });
+
+  it('reads a draft being written, from the person writing it', async () => {
+    const succeeded = (value: unknown) => ({ status: 'succeeded', value });
+    const recipients = (value: unknown[]) => ({
+      getAsync: (callback: (result: unknown) => void) =>
+        callback(succeeded(value)),
+    });
+
+    stubOutlook({
+      item: {
+        itemType: 'message',
+        subject: {
+          getAsync: (callback: (result: unknown) => void) =>
+            callback(succeeded('Catch-up')),
+        },
+        to: recipients([
+          { displayName: 'Dominic', emailAddress: 'dominic@acme.com' },
+        ]),
+        cc: recipients([]),
+        bcc: recipients([]),
+        body: {
+          getAsync: (
+            _coercionType: string,
+            callback: (result: BodyResult) => void,
+          ) => callback({ status: 'succeeded', value: 'Hi Dominic' }),
+        },
+      },
+    });
+
+    expect(await readOpenEmail()).toMatchObject({
+      subject: 'Catch-up',
+      from: { emailAddress: 'marie@acme.com' },
+      to: [{ emailAddress: 'dominic@acme.com' }],
+      bodyExcerpt: 'Hi Dominic',
+      isDraft: true,
     });
   });
 });

@@ -12,7 +12,7 @@ const openEmail = (item: OpenEmailFixture) => {
     Office: {
       context: {
         mailbox: {
-          item: { itemType: 'message', to: [], ...item },
+          item: { itemType: 'message', subject: 'Intro', to: [], ...item },
           userProfile: { emailAddress: 'marie@twenty.com' },
         },
       },

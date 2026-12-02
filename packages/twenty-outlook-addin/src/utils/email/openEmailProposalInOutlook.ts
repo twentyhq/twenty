@@ -2,6 +2,7 @@ import { doNotTranslate } from 'twenty-shared/i18n';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type EmailProposal } from '../../types/EmailProposal';
+import { getComposeMessageItem } from './getComposeMessageItem';
 import { getOpenMessageItem } from './getOpenMessageItem';
 
 const NEW_MESSAGE_FORM_REQUIREMENT = doNotTranslate({
@@ -12,12 +13,14 @@ const NEW_MESSAGE_FORM_REQUIREMENT = doNotTranslate({
 const normalizeMessageId = (messageId: string) =>
   messageId.trim().replace(/^<|>$/g, '').toLowerCase();
 
+// An open draft takes the email in directly, which needs no newer requirement set
 export const canOpenEmailProposalInOutlook = (): boolean =>
-  isDefined(Office.context?.mailbox) &&
-  Office.context.requirements.isSetSupported(
-    NEW_MESSAGE_FORM_REQUIREMENT.set,
-    NEW_MESSAGE_FORM_REQUIREMENT.version,
-  );
+  isDefined(getComposeMessageItem()) ||
+  (isDefined(Office.context?.mailbox) &&
+    Office.context.requirements.isSetSupported(
+      NEW_MESSAGE_FORM_REQUIREMENT.set,
+      NEW_MESSAGE_FORM_REQUIREMENT.version,
+    ));
 
 // Outlook's own reply keeps the thread, but it addresses the sender, so it is used only when that is the proposal too
 const isPlainReplyToOpenEmail = ({

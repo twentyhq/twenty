@@ -13,6 +13,7 @@ const email: OpenEmail = {
   createdAt: '2026-11-29T12:44:00.000Z',
   bodyExcerpt: 'Can we talk next week?',
   isBodyTruncated: false,
+  isDraft: false,
 };
 
 describe('buildOutlookContextBlock', () => {

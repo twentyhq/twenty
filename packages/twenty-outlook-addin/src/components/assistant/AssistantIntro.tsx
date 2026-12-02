@@ -1,54 +1,32 @@
-import { IconInbox, IconSparkles } from 'twenty-ui/icon';
-
-import { isDefined } from 'twenty-shared/utils';
+import { IconSparkles } from 'twenty-ui/icon';
 
 import { i18n } from '../../shared/i18n';
-import { type InboxContext } from '../../types/InboxContext';
 import { type SkillChip } from '../../types/SkillChip';
-import { getInboxSkillChips } from '../../utils/getInboxSkillChips';
 import { getSkillChips } from '../../utils/getSkillChips';
 import { EmptyState } from '../EmptyState';
 import { SkillChips } from './SkillChips';
 
 type AssistantIntroProps = {
-  inboxContext: Pick<InboxContext, 'title'> | null;
   isDisabled: boolean;
   onSelectSkillChip: (skillChip: SkillChip) => void;
 };
 
 export const AssistantIntro = ({
-  inboxContext,
   isDisabled,
   onSelectSkillChip,
-}: AssistantIntroProps) => {
-  const isInboxConversation = isDefined(inboxContext);
-
-  return (
-    <div className="assistant-intro">
-      {isInboxConversation ? (
-        <EmptyState
-          icon={<IconInbox />}
-          title={inboxContext.title ?? i18n._('Untitled chat')}
-          description={i18n._(
-            'Your agent has this Inbox item in mind, not the email open in Outlook.',
-          )}
-        />
-      ) : (
-        <EmptyState
-          icon={<IconSparkles />}
-          title={i18n._('Assistant')}
-          description={i18n._(
-            'Ask your Twenty agent about this email and its sender.',
-          )}
-        />
+}: AssistantIntroProps) => (
+  <div className="assistant-intro">
+    <EmptyState
+      icon={<IconSparkles />}
+      title={i18n._('Assistant')}
+      description={i18n._(
+        'Ask your Twenty agent about this email and its sender.',
       )}
-      <SkillChips
-        skillChips={
-          isInboxConversation ? getInboxSkillChips() : getSkillChips()
-        }
-        isDisabled={isDisabled}
-        onSelect={onSelectSkillChip}
-      />
-    </div>
-  );
-};
+    />
+    <SkillChips
+      skillChips={getSkillChips()}
+      isDisabled={isDisabled}
+      onSelect={onSelectSkillChip}
+    />
+  </div>
+);

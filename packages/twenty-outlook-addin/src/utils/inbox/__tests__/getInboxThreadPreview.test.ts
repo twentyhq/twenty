@@ -22,6 +22,7 @@ describe('getInboxThreadPreview', () => {
       createdAt: null,
       bodyExcerpt: 'Hello',
       isBodyTruncated: false,
+      isDraft: false,
     });
 
     expect(getInboxThreadPreview(`${block}\n\nSummarize this email.`)).toBe(

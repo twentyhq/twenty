@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { type ProposeToolCallToolResult } from 'twenty-shared/ai';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -112,7 +112,7 @@ describe('ToolCallApprovalCard', () => {
     );
 
     expect(onReject).toHaveBeenCalledWith(
-      expect.stringContaining('opened this email in Outlook'),
+      expect.stringContaining('took this email into Outlook'),
     );
 
     expect(displayNewMessageForm).toHaveBeenCalledWith(
@@ -122,6 +122,100 @@ describe('ToolCallApprovalCard', () => {
         htmlBody: '<p>Hello</p>',
       }),
     );
+  });
+
+  it('inserts an email proposal into the draft being written', async () => {
+    const succeeded = (value?: unknown) => ({ status: 'succeeded', value });
+    const recipients = (current: { emailAddress: string }[]) => ({
+      getAsync: (callback: (result: unknown) => void) =>
+        callback(succeeded(current)),
+      addAsync: vi.fn(
+        (_addresses: string[], callback: (result: unknown) => void) =>
+          callback(succeeded()),
+      ),
+    });
+    const draft = {
+      itemType: 'message',
+      subject: {
+        getAsync: (callback: (result: unknown) => void) =>
+          callback(succeeded('')),
+        setAsync: vi.fn(
+          (_subject: string, callback: (result: unknown) => void) =>
+            callback(succeeded()),
+        ),
+      },
+      to: recipients([]),
+      cc: recipients([]),
+      bcc: recipients([]),
+      body: {
+        getTypeAsync: (callback: (result: unknown) => void) =>
+          callback(succeeded('html')),
+        setSelectedDataAsync: vi.fn(
+          (
+            _data: string,
+            _options: unknown,
+            callback: (result: unknown) => void,
+          ) => callback(succeeded()),
+        ),
+      },
+    };
+    const onReject = vi.fn();
+
+    vi.stubGlobal('Office', {
+      context: {
+        mailbox: { item: draft },
+        requirements: { isSetSupported: () => false },
+      },
+      MailboxEnums: { ItemType: { Message: 'message' } },
+      CoercionType: { Html: 'html', Text: 'text' },
+      AsyncResultStatus: { Succeeded: 'succeeded', Failed: 'failed' },
+    });
+
+    render(
+      <ToolCallApprovalCard
+        result={{
+          status: 'pending',
+          proposal: {
+            toolName: 'draft_email',
+            toolLabel: 'Draft email',
+            summary: 'Draft the follow-up to Ada',
+            arguments: {
+              recipients: { to: 'ada@acme.com' },
+              subject: 'Follow-up',
+              body: { type: 'text', text: 'Hello' },
+            },
+            template: 'email',
+          },
+        }}
+        isAnswerDisabled={false}
+        onApprove={vi.fn()}
+        onReject={onReject}
+      />,
+    );
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Insert into my draft' }),
+    );
+
+    await waitFor(() =>
+      expect(onReject).toHaveBeenCalledWith(
+        expect.stringContaining('took this email into Outlook'),
+      ),
+    );
+    expect(draft.body.setSelectedDataAsync).toHaveBeenCalledWith(
+      '<p>Hello</p>',
+      { coercionType: 'html' },
+      expect.any(Function),
+    );
+    expect(draft.subject.setAsync).toHaveBeenCalledWith(
+      'Follow-up',
+      expect.any(Function),
+    );
+    expect(draft.to.addAsync).toHaveBeenCalledWith(
+      ['ada@acme.com'],
+      expect.any(Function),
+    );
+    expect(draft.cc.addAsync).not.toHaveBeenCalled();
   });
 
   it('does not offer Outlook for other proposals', () => {

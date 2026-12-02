@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 
 import { type EmailContact } from '../types/OpenEmail';
 import { getContactAddress } from '../utils/email/getContactAddress';
-import { subscribeToItemChanged } from '../utils/email/subscribeToItemChanged';
+import { subscribeToOpenEmail } from '../utils/email/subscribeToOpenEmail';
 
 let lastContact: EmailContact | null = null;
 
@@ -22,4 +22,4 @@ const getContactSnapshot = (): EmailContact | null => {
 };
 
 export const useContactAddress = (): EmailContact | null =>
-  useSyncExternalStore(subscribeToItemChanged, getContactSnapshot);
+  useSyncExternalStore(subscribeToOpenEmail, getContactSnapshot);

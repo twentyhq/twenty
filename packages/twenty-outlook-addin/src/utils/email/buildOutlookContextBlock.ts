@@ -17,6 +17,7 @@ const formatContacts = (contacts: EmailContact[]) =>
 
 export const buildOutlookContextBlock = (email: OpenEmail): string => {
   const emailLines = doNotTranslate([
+    ...(email.isDraft ? ['Status: a draft I am writing, not sent yet'] : []),
     `From: ${isDefined(email.from) ? formatContact(email.from) : '-'}`,
     `To: ${formatContacts(email.to)}`,
     `Cc: ${formatContacts(email.cc)}`,

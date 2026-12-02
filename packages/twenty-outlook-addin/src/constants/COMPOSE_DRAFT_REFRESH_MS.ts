@@ -1,0 +1,1 @@
+export const COMPOSE_DRAFT_REFRESH_MS = 2_000;

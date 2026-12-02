@@ -1,8 +1,6 @@
 import { i18n } from '../../shared/i18n';
 
-export const readEmailBody = (
-  item: Pick<Office.MessageRead, 'body'>,
-): Promise<string> =>
+export const readEmailBody = (item: { body: Office.Body }): Promise<string> =>
   new Promise((resolve, reject) => {
     item.body.getAsync(Office.CoercionType.Text, (result) => {
       if (result.status === Office.AsyncResultStatus.Succeeded) {

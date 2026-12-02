@@ -9,6 +9,8 @@ import { i18n } from '../shared/i18n';
 import { type CurrentWorkspace } from '../types/CurrentWorkspace';
 import { type InboxThread } from '../types/InboxThread';
 import { type TaskPaneTab } from '../types/TaskPaneTab';
+import { getInboxThreadUrl } from '../utils/inbox/getInboxThreadUrl';
+import { updateInboxThreadState } from '../utils/inbox/updateInboxThreadState';
 import { AssistantTab } from './assistant/AssistantTab';
 import { ContactTab } from './contact/ContactTab';
 import { InboxTab } from './inbox/InboxTab';
@@ -43,11 +45,18 @@ export const TaskPane = ({ workspace, onSignOut }: TaskPaneProps) => {
   }: Pick<InboxThread, 'id' | 'title'>) => {
     changeTab('assistant');
     setIsHistoryOpen(false);
-    void chat.startInboxConversation({
+    void chat.openInboxThread({
       threadId: id,
       title,
-      frontendUrl: workspace.frontendUrl,
+      url: getInboxThreadUrl({
+        frontendUrl: workspace.frontendUrl,
+        threadId: id,
+      }),
     });
+    // As in Twenty, opening an Inbox item marks it read
+    updateInboxThreadState({ threadId: id, action: 'READ' })
+      .then(refreshUnreadCount)
+      .catch(() => undefined);
   };
 
   const askAssistant = (prompt: string) => {
