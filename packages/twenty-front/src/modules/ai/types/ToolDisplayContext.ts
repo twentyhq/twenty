@@ -9,6 +9,7 @@ type ToolIndexInfo = {
   category: ToolCategory;
   objectName?: string | null;
   operation?: DatabaseCrudOperation;
+  icon?: string | null;
 };
 
 export type ToolDisplayContext = {

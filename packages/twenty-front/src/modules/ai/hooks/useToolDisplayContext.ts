@@ -31,6 +31,7 @@ export const useToolDisplayContext = (): ToolDisplayContext => {
             operation: isDatabaseCrudOperation(entry.operation)
               ? entry.operation
               : undefined,
+            icon: entry.icon,
           },
         ]),
       ),

@@ -1,38 +1,35 @@
-import {
-  IconBook2,
-  IconDatabase,
-  IconMail,
-  IconTool,
-  IconWorld,
-} from 'twenty-ui/icon';
+import { isNonEmptyString } from '@sniptt/guards';
+import { isDefined } from 'twenty-shared/utils';
+import { type IconComponent, IconTool } from 'twenty-ui/icon';
 
-const TOOL_ICON_MAPPINGS = [
-  {
-    keywords: ['learn_tools'],
-    icon: IconBook2,
-  },
-  {
-    keywords: ['email'],
-    icon: IconMail,
-  },
-  {
-    keywords: ['http_request'],
-    icon: IconWorld,
-  },
-  {
-    keywords: ['create_', 'update_', 'find_', 'delete_'],
-    icon: IconDatabase,
-  },
-  {
-    keywords: ['workflow', 'handoff'],
-    icon: IconTool,
-  },
-] as const;
+import { RECORD_TOOL_OPERATION_ICONS } from '@/ai/constants/RecordToolOperationIcons';
+import { type ToolDisplayContext } from '@/ai/types/ToolDisplayContext';
+import { type ToolInput } from '@/ai/types/ToolInput';
+import { getRecordToolOperation } from '@/ai/utils/tool-display/getRecordToolOperation';
+import { unwrapToolInput } from '@/ai/utils/tool-display/unwrapToolInput';
 
-export const getToolIcon = (toolName: string) => {
-  const mapping = TOOL_ICON_MAPPINGS.find(({ keywords }) =>
-    keywords.some((keyword) => toolName.includes(keyword)),
-  );
+export const getToolIcon = ({
+  input,
+  toolName,
+  indexByName,
+  icons,
+}: {
+  input: ToolInput;
+  toolName: string;
+  indexByName: ToolDisplayContext['indexByName'];
+  icons: Record<string, IconComponent>;
+}): IconComponent => {
+  const unwrappedToolCall = unwrapToolInput({ input, toolName });
+  const recordToolOperation = getRecordToolOperation({
+    ...unwrappedToolCall,
+    indexByName,
+  });
 
-  return mapping?.icon ?? IconTool;
+  if (isDefined(recordToolOperation)) {
+    return RECORD_TOOL_OPERATION_ICONS[recordToolOperation.operation];
+  }
+
+  const indexIconName = indexByName.get(unwrappedToolCall.toolName)?.icon;
+
+  return (isNonEmptyString(indexIconName) && icons[indexIconName]) || IconTool;
 };
