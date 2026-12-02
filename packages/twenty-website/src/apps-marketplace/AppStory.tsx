@@ -162,10 +162,10 @@ const Chips = styled.ul`
     background-color: ${semanticColor.inkSubtle};
     content: '';
     flex-shrink: 0;
-    height: 10px;
+    height: ${spacing(2.5)};
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='m2.5 6 2.5 2.5 4.5-5' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
       center / contain no-repeat;
-    width: 10px;
+    width: ${spacing(2.5)};
   }
 `;
 

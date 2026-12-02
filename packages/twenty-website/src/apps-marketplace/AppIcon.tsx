@@ -1,10 +1,11 @@
 'use client';
 
 import { styled } from '@linaria/react';
-import { type CSSProperties, useMemo } from 'react';
+import { useMemo } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
 import { color, radius, semanticColor } from '@/tokens';
+import { cssVariableStyle } from '@/ui';
 
 import { type MarketplaceApp } from './marketplace-app';
 import { useAppLogoInks } from './use-app-logo-inks';
@@ -43,8 +44,6 @@ const Logo = styled.img`
   }
 `;
 
-type TileStyle = CSSProperties & { '--apps-icon-size': string };
-
 type AppIconProps = {
   app: MarketplaceApp;
   sizePx: number;
@@ -54,13 +53,12 @@ export function AppIcon({ app, sizePx }: AppIconProps) {
   // A stable list: a fresh array each render would re-run the read forever.
   const apps = useMemo(() => [app], [app]);
   const inks = useAppLogoInks(apps);
-  const style: TileStyle = { '--apps-icon-size': `${sizePx}px` };
 
   return (
     <Tile
       aria-hidden
       data-kind={inks[app.slug]?.kind ?? 'unknown'}
-      style={style}
+      style={cssVariableStyle({ '--apps-icon-size': `${sizePx}px` })}
     >
       {isDefined(app.logoUrl) && <Logo alt="" src={app.logoUrl} />}
     </Tile>

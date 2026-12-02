@@ -25,13 +25,13 @@ const IntroStack = styled.div`
 `;
 
 const HeadingMeasure = styled.div`
-  max-width: 672px;
+  max-width: ${HERO_COMPOSITION.headingMeasurePx}px;
   width: 100%;
 `;
 
 const BodyMeasure = styled.div`
   margin-inline: auto;
-  max-width: 591px;
+  max-width: ${HERO_COMPOSITION.bodyMeasurePx}px;
 `;
 
 const CtaRow = styled.div`

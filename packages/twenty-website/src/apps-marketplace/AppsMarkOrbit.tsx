@@ -149,13 +149,13 @@ const MarkLayer = styled.div`
 // name shows, placed each frame on that app (--x / --y).
 const AppLabel = styled.div`
   display: none;
-  height: 34px;
+  height: ${spacing(8.5)};
   left: 0;
   pointer-events: none;
   position: absolute;
   top: 0;
   transform: translate(var(--x), var(--y)) translate(-50%, -50%);
-  width: 34px;
+  width: ${spacing(8.5)};
   will-change: transform;
 `;
 
@@ -163,7 +163,7 @@ const AppLabel = styled.div`
 const AppName = styled.span`
   background-color: ${color('white')};
   border-radius: ${radius(1.5)};
-  bottom: calc(100% + 6px);
+  bottom: calc(100% + ${spacing(1.5)});
   color: ${semanticColor.ink};
   font-family: ${fontFamily('sans')};
   font-size: ${fontSize(3.5)};
@@ -171,10 +171,10 @@ const AppName = styled.span`
   left: 50%;
   line-height: 1;
   opacity: 0;
-  padding: 6px 8px;
+  padding: ${spacing(1.5)} ${spacing(2)};
   pointer-events: none;
   position: absolute;
-  transform: translate(-50%, 4px);
+  transform: translate(-50%, ${spacing(1)});
   transition:
     opacity ${DURATION.sm} ${EASING.standard},
     transform ${DURATION.sm} ${EASING.standard};

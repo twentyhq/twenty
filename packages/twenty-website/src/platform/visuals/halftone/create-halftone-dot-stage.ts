@@ -59,7 +59,7 @@ const HALFTONE_FRAGMENT = /* glsl */ `
     gl_FragColor = vec4(dotColor * alpha, alpha);
   }`;
 
-export type HalftoneDotStage = {
+type HalftoneDotStage = {
   camera: THREE.PerspectiveCamera;
   tone: THREE.Scene;
   crisp: THREE.Scene;

@@ -34,6 +34,7 @@ import {
   typeRampDeclarations,
 } from '@/tokens';
 import {
+  BackLink,
   Button,
   ExternalLink,
   Body,
@@ -42,7 +43,6 @@ import {
   SectionStack,
   Signoff,
 } from '@/ui';
-import { BackLink } from '@/ui/BackLink';
 
 import { AppCards } from './AppCards';
 import { AppIcon } from './AppIcon';

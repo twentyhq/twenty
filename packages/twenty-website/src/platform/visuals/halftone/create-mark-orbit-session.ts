@@ -47,7 +47,7 @@ const APP_TEXTURE_PX = 256;
 const APP_CORNER = (2 * UNITS.radiusBasePx) / 34;
 const APP_CORNER_SEGMENTS = 8;
 
-export type MarkOrbitSessionOptions = {
+type MarkOrbitSessionOptions = {
   rings: readonly {
     radius: number;
     tilt: number;
