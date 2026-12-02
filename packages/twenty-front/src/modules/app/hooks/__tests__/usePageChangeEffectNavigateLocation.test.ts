@@ -5,7 +5,7 @@ import { useDefaultHomePagePath } from '@/navigation/hooks/useDefaultHomePagePat
 import { useOnboardingStatus } from '@/onboarding/hooks/useOnboardingStatus';
 import { useIsWorkspaceActivationStatusEqualsTo } from '@/workspace/hooks/useIsWorkspaceActivationStatusEqualsTo';
 import { useQuery } from '@apollo/client/react';
-import { useLocation, useMatches } from 'react-router-dom';
+import { generatePath, useLocation, useMatches } from 'react-router-dom';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { AppPath, SettingsPath } from 'twenty-shared/types';
 import { getAppPath, getSettingsPath } from 'twenty-shared/utils';
@@ -13,6 +13,7 @@ import { OnboardingStatus, PageLayoutType } from '~/generated-metadata/graphql';
 
 import { useIsCurrentLocationOnAWorkspace } from '@/domain-manager/hooks/useIsCurrentLocationOnAWorkspace';
 import { usePageChangeEffectNavigateLocation } from '@/app/hooks/usePageChangeEffectNavigateLocation';
+import { SPLIT_VIEW_ROUTE_PATHS } from '@/object-record/record-split-view/constants/SplitViewRoutePaths';
 import { UNTESTED_APP_PATHS } from '~/testing/constants/UntestedAppPaths';
 import { isMatchingLocation } from '~/utils/isMatchingLocation';
 
@@ -92,9 +93,11 @@ jest.mock('react-router-dom', () => ({
   useMatches: jest.fn(),
 }));
 
-const RECORD_INDEX_LOCATIONS = [
+type TestAppPath = AppPath | typeof SPLIT_VIEW_ROUTE_PATHS.list;
+
+const RECORD_INDEX_LOCATIONS: TestAppPath[] = [
   AppPath.RecordIndexPage,
-  AppPath.RecordIndexSplitViewPage,
+  SPLIT_VIEW_ROUTE_PATHS.list,
 ];
 
 const setupMockUseLocation = ({
@@ -103,7 +106,7 @@ const setupMockUseLocation = ({
   pageLayoutId,
   hasObjectNamePluralRouteParam = true,
 }: {
-  appPath: AppPath;
+  appPath: TestAppPath;
   objectNamePlural?: string;
   pageLayoutId?: string;
   hasObjectNamePluralRouteParam?: boolean;
@@ -114,8 +117,8 @@ const setupMockUseLocation = ({
         return getAppPath(appPath, {
           objectNamePlural: objectNamePlural ?? 'default-object',
         });
-      case AppPath.RecordIndexSplitViewPage:
-        return getAppPath(appPath, {
+      case SPLIT_VIEW_ROUTE_PATHS.list:
+        return generatePath(appPath, {
           objectNamePlural: objectNamePlural ?? 'default-object',
           '*': 'object/company/record-id',
         });
@@ -181,7 +184,7 @@ const setupMockState = (
 
 // prettier-ignore
 const testCases: {
-  loc: AppPath;
+  loc: TestAppPath;
   isLogged: boolean;
   isWorkspaceSuspended: boolean;
   onboardingStatus: OnboardingStatus | undefined;
@@ -400,7 +403,7 @@ const testCases: {
   { loc: AppPath.RecordShowPage, isLogged: true, isWorkspaceSuspended: false, onboardingStatus: OnboardingStatus.INVITE_TEAM, res: AppPath.InviteTeam },
   { loc: AppPath.RecordShowPage, isLogged: true, isWorkspaceSuspended: false, onboardingStatus: OnboardingStatus.COMPLETED, res: undefined },
 
-  { loc: AppPath.RecordIndexSplitViewPage, isLogged: true, isWorkspaceSuspended: false, onboardingStatus: OnboardingStatus.COMPLETED, res: AppPath.NotFound, objectNamePluralFromParams: 'non-existing-object', objectNamePluralFromMetadata: 'existing-object' },
+  { loc: SPLIT_VIEW_ROUTE_PATHS.list, isLogged: true, isWorkspaceSuspended: false, onboardingStatus: OnboardingStatus.COMPLETED, res: AppPath.NotFound, objectNamePluralFromParams: 'non-existing-object', objectNamePluralFromMetadata: 'existing-object' },
 
   { loc: AppPath.WorkflowIndexPage, isLogged: true, isWorkspaceSuspended: false, onboardingStatus: OnboardingStatus.PLAN_REQUIRED, res: AppPath.PlanRequired },
   { loc: AppPath.WorkflowIndexPage, isLogged: true, isWorkspaceSuspended: true, onboardingStatus: OnboardingStatus.COMPLETED, res: getSettingsPath(SettingsPath.Billing) },
@@ -513,19 +516,8 @@ const testCases: {
   { loc: AppPath.Verify, isLogged: true, isWorkspaceSuspended: false, onboardingStatus: OnboardingStatus.COMPLETED, shouldOpenGettingStartedResult: { shouldOpenGettingStarted: false, isLoading: true }, res: undefined },
 ];
 
-const allTestCases = [
-  ...testCases,
-  ...testCases
-    .filter(({ loc: location }) => location === AppPath.RecordShowPage)
-    .flatMap((recordCase) =>
-      [AppPath.RecordIndexSplitViewPage, AppPath.RecordShowSplitViewPage].map(
-        (location) => ({ ...recordCase, loc: location }),
-      ),
-    ),
-];
-
 describe('usePageChangeEffectNavigateLocation', () => {
-  it.each(allTestCases)(
+  it.each(testCases)(
     'with location $loc and onboardingStatus $onboardingStatus and isWorkspaceSuspended $isWorkspaceSuspended should return $res`',
     ({
       loc,
@@ -576,7 +568,7 @@ describe('usePageChangeEffectNavigateLocation', () => {
 
   describe('tests should be exhaustive', () => {
     it('all location, onboarding status and suspended/not suspended workspace activation status should be tested', () => {
-      expect(allTestCases.length).toEqual(
+      expect(testCases.length).toEqual(
         (Object.keys(AppPath).length - UNTESTED_APP_PATHS.length) *
           (Object.keys(OnboardingStatus).length +
             ['isWorkspaceSuspended:true', 'isWorkspaceSuspended:false']

@@ -1,8 +1,8 @@
 import { isNonEmptyString } from '@sniptt/guards';
-import { createPath, type Path } from 'react-router-dom';
-import { AppPath } from 'twenty-shared/types';
-import { getAppPath, isDefined } from 'twenty-shared/utils';
+import { createPath, generatePath, type Path } from 'react-router-dom';
+import { isDefined } from 'twenty-shared/utils';
 
+import { SPLIT_VIEW_ROUTE_PATHS } from '@/object-record/record-split-view/constants/SplitViewRoutePaths';
 import { SPLIT_VIEW_SEARCH_PARAMETER_PREFIX } from '@/object-record/record-split-view/constants/SplitViewSearchParameterPrefix';
 import { SPLIT_VIEW_SECOND_PANE_URL_FRAGMENT_SEARCH_PARAMETER } from '@/object-record/record-split-view/constants/SplitViewSecondPaneUrlFragmentSearchParameter';
 import { SPLIT_VIEW_SECOND_PANE_SEARCH_PARAMETER_PREFIX } from '@/object-record/record-split-view/constants/SplitViewSecondPaneSearchParameterPrefix';
@@ -21,12 +21,12 @@ const buildSplitViewPathname = ({
   secondPanePathnameWithoutLeadingSlashes: string;
 }) => {
   if (firstPaneRoute.type === 'list') {
-    return getAppPath(AppPath.RecordIndexSplitViewPage, {
+    return generatePath(SPLIT_VIEW_ROUTE_PATHS.list, {
       objectNamePlural: firstPaneRoute.objectNamePlural,
       '*': secondPanePathnameWithoutLeadingSlashes,
     });
   }
-  return getAppPath(AppPath.RecordShowSplitViewPage, {
+  return generatePath(SPLIT_VIEW_ROUTE_PATHS.record, {
     objectNameSingular: firstPaneRoute.objectNameSingular,
     objectRecordId: firstPaneRoute.objectRecordId,
     '*': secondPanePathnameWithoutLeadingSlashes,

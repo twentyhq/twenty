@@ -1,13 +1,13 @@
 import { matchPath } from 'react-router-dom';
-import { AppPath } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
+import { SPLIT_VIEW_ROUTE_PATHS } from '@/object-record/record-split-view/constants/SplitViewRoutePaths';
 import { parseSplitViewPageFromPanePathname } from '@/object-record/record-split-view/utils/parseSplitViewPageFromPanePathname';
 
 export const parseSplitViewPagesFromWorkspacePathname = (pathname: string) => {
   const splitViewMatch =
-    matchPath(AppPath.RecordIndexSplitViewPage, pathname) ??
-    matchPath(AppPath.RecordShowSplitViewPage, pathname);
+    matchPath(SPLIT_VIEW_ROUTE_PATHS.list, pathname) ??
+    matchPath(SPLIT_VIEW_ROUTE_PATHS.record, pathname);
 
   if (!isDefined(splitViewMatch)) {
     const first = parseSplitViewPageFromPanePathname(pathname);
