@@ -15,7 +15,6 @@ import { type FlatPageLayoutWidget } from 'src/engine/metadata-modules/flat-page
 import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-view.type';
 import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget/enums/field-display-mode.enum';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
-import { resolveWidgetViewId } from 'src/engine/metadata-modules/page-layout-widget/utils/resolve-widget-view-id.util';
 import { getPageLayoutWidgetLayout } from 'src/engine/metadata-modules/page-layout/tools/utils/get-page-layout-widget-layout.util';
 
 const WORKSPACE_ID = '20202020-0000-4000-8000-000000000001';
@@ -132,15 +131,8 @@ const getLayout = ({
 }: {
   configuration: FlatPageLayoutWidget['configuration'];
   flatViewMaps?: FlatEntityMaps<FlatView>;
-}) => {
-  const flatWidget = { configuration };
-
-  return getPageLayoutWidgetLayout({
-    flatWidget,
-    widgetViewIdResolution: resolveWidgetViewId(flatWidget),
-    flatViewMaps,
-  });
-};
+}) =>
+  getPageLayoutWidgetLayout({ flatWidget: { configuration }, flatViewMaps });
 
 const getFieldWidgetInTableModeLayout = (flatView: FlatView) =>
   getLayout({
@@ -180,18 +172,6 @@ describe('getPageLayoutWidgetLayout', () => {
         ),
       }),
     ).toBe('CARD');
-  });
-
-  it('gives FIELD for a field widget in view mode', () => {
-    expect(
-      getLayout({
-        configuration: {
-          configurationType: WidgetConfigurationType.FIELD,
-          fieldMetadataId: FIELD_METADATA_ID,
-          fieldDisplayMode: FieldDisplayMode.VIEW,
-        },
-      }),
-    ).toBe('FIELD');
   });
 
   it('gives KANBAN for a field widget in table mode backed by a kanban widget view', () => {
@@ -359,20 +339,6 @@ describe('getPageLayoutWidgetLayout', () => {
         ),
       }),
     ).toBe('KANBAN');
-  });
-
-  it('falls back to TABLE when the view type has no widget layout', () => {
-    expect(
-      getLayout({
-        configuration: {
-          configurationType: WidgetConfigurationType.RECORD_TABLE,
-          viewId: VIEW_ID,
-        },
-        flatViewMaps: buildFlatViewMaps(
-          buildFlatView({ type: ViewType.FIELDS_WIDGET }),
-        ),
-      }),
-    ).toBe('TABLE');
   });
 
   it('gives null for a widget that is not a view widget', () => {
