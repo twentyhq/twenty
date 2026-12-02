@@ -1,6 +1,7 @@
 import { Test } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 
+import { DEFAULT_API_URL_NAME } from 'twenty-shared/application-runtime';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 
 import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
@@ -9,16 +10,25 @@ import { ApplicationStopService } from 'src/engine/core-modules/application/appl
 import { ApplicationVariableEntityService } from 'src/engine/core-modules/application/application-variable/application-variable.service';
 import { UserApplicationVariableValueService } from 'src/engine/core-modules/application/application-variable/user-application-variable-value.service';
 import { ApplicationTokenService } from 'src/engine/core-modules/auth/token/services/application-token.service';
+import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
+import { type WorkspaceDomainConfig } from 'src/engine/core-modules/domain/workspace-domains/types/workspace-domain-config.type';
 import { FileStorageDriverFactory } from 'src/engine/core-modules/file-storage/file-storage-driver.factory';
+import { isFrontendServedByServer } from 'src/engine/core-modules/frontend/utils/is-frontend-served-by-server.util';
 import { LogicFunctionDriverFactory } from 'src/engine/core-modules/logic-function/logic-function-drivers/logic-function-driver.factory';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { LogicFunctionExecutionThrottleService } from 'src/engine/core-modules/logic-function/logic-function-execution-throttle/logic-function-execution-throttle.service';
+import { ALLOWED_OUTBOUND_HOSTS_ENV_VARIABLE_NAME } from 'src/engine/core-modules/logic-function/logic-function-executor/constants/allowed-outbound-hosts-env-variable-name.constant';
 import { LogicFunctionExecutorService } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { type FlatWorkspace } from 'src/engine/core-modules/workspace/types/flat-workspace.type';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { LogicFunctionExceptionCode } from 'src/engine/metadata-modules/logic-function/logic-function.exception';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+
+jest.mock(
+  'src/engine/core-modules/frontend/utils/is-frontend-served-by-server.util',
+  () => ({ isFrontendServedByServer: jest.fn() }),
+);
 
 const FLAT_APPLICATION = {
   id: 'application-id',
@@ -136,11 +146,19 @@ describe('LogicFunctionExecutorService.warmUp', () => {
     isApplicationStopped = false,
     driverEnsureExecutorUpToDate = jest.fn().mockResolvedValue(undefined),
     driverWarmUp = jest.fn().mockResolvedValue(undefined),
+    workspace = null,
+    isFrontendServed = false,
+    flatApplication = FLAT_APPLICATION,
   }: {
     isApplicationStopped?: boolean;
     driverEnsureExecutorUpToDate?: jest.Mock;
     driverWarmUp?: jest.Mock;
+    workspace?: WorkspaceDomainConfig | null;
+    isFrontendServed?: boolean;
+    flatApplication?: FlatApplication;
   } = {}) => {
+    jest.mocked(isFrontendServedByServer).mockReturnValue(isFrontendServed);
+
     const flatLogicFunction = {
       id: 'logic-function-id',
       applicationId: FLAT_APPLICATION.id,
@@ -180,7 +198,7 @@ describe('LogicFunctionExecutorService.warmUp', () => {
                 },
               },
               flatApplicationMaps: {
-                byId: { [FLAT_APPLICATION.id]: FLAT_APPLICATION },
+                byId: { [FLAT_APPLICATION.id]: flatApplication },
               },
               flatApplicationVariableMaps: {},
               flatConnectionProviderMaps: {
@@ -218,7 +236,18 @@ describe('LogicFunctionExecutorService.warmUp', () => {
         },
         {
           provide: getRepositoryToken(WorkspaceEntity),
-          useValue: { findOne: jest.fn().mockResolvedValue(null) },
+          useValue: { findOne: jest.fn().mockResolvedValue(workspace) },
+        },
+        {
+          provide: WorkspaceDomainsService,
+          useValue: {
+            buildWorkspaceURL: jest
+              .fn()
+              .mockReturnValue(new URL('https://crm.acme.test/')),
+            buildApplicationFunctionsBaseUrl: jest
+              .fn()
+              .mockResolvedValue('https://acme.functions.twenty.test'),
+          },
         },
         {
           provide: ApplicationRegistrationVariableService,
@@ -311,6 +340,55 @@ describe('LogicFunctionExecutorService.warmUp', () => {
 
     expect(env).toMatchObject({ PROVIDER_CLIENT_ID: 'client-id' });
     expect(env).not.toHaveProperty('PROVIDER_CLIENT_SECRET');
+  });
+
+  it("gives functions their workspace's domain as their API URL, and allows it, when this server serves the frontend", async () => {
+    const { logicFunctionExecutorService, driverWarmUp } =
+      await createWarmUpExecutorService({
+        workspace: {
+          subdomain: 'acme',
+          customDomain: 'crm.acme.test',
+          isCustomDomainEnabled: true,
+        },
+        isFrontendServed: true,
+        flatApplication: {
+          ...FLAT_APPLICATION,
+          allowedOutboundHosts: ['api.vendor.test'],
+        },
+      });
+
+    await logicFunctionExecutorService.warmUp({
+      workspaceId: 'workspace-id',
+      logicFunctionId: 'logic-function-id',
+    });
+
+    const { env } = driverWarmUp.mock.calls[0][0];
+
+    expect(env[DEFAULT_API_URL_NAME]).toBe('https://crm.acme.test');
+    expect(JSON.parse(env[ALLOWED_OUTBOUND_HOSTS_ENV_VARIABLE_NAME])).toContain(
+      'crm.acme.test',
+    );
+  });
+
+  it('keeps SERVER_URL as the API URL when this server does not serve the frontend', async () => {
+    const { logicFunctionExecutorService, driverWarmUp } =
+      await createWarmUpExecutorService({
+        workspace: {
+          subdomain: 'acme',
+          customDomain: null,
+          isCustomDomainEnabled: false,
+        },
+        isFrontendServed: false,
+      });
+
+    await logicFunctionExecutorService.warmUp({
+      workspaceId: 'workspace-id',
+      logicFunctionId: 'logic-function-id',
+    });
+
+    const { env } = driverWarmUp.mock.calls[0][0];
+
+    expect(env[DEFAULT_API_URL_NAME]).toBe('https://twenty.test');
   });
 
   it('brings the executor up to date but does not warm up a function of a stopped application', async () => {

@@ -38,11 +38,13 @@ import { type FlatApplicationVariableMaps } from 'src/engine/metadata-modules/fl
 import { FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { ApplicationTokenService } from 'src/engine/core-modules/auth/token/services/application-token.service';
 import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
+import { type WorkspaceDomainConfig } from 'src/engine/core-modules/domain/workspace-domains/types/workspace-domain-config.type';
 import { EventLogEmitterService } from 'src/engine/core-modules/event-logs/emit/event-log-emitter.service';
 import { LOGIC_FUNCTION_EXECUTED_EVENT } from 'src/engine/core-modules/event-logs/emit/events/workspace-event/logic-function/logic-function-executed';
 import { EventLogLiveService } from 'src/engine/core-modules/event-logs/live/event-log-live.service';
 import { parseApplicationLogLines } from 'src/engine/core-modules/event-logs/producers/application-log/parse-application-log-lines';
 import { FileStorageDriverFactory } from 'src/engine/core-modules/file-storage/file-storage-driver.factory';
+import { isFrontendServedByServer } from 'src/engine/core-modules/frontend/utils/is-frontend-served-by-server.util';
 import { LogicFunctionDriverFactory } from 'src/engine/core-modules/logic-function/logic-function-drivers/logic-function-driver.factory';
 import { type ExecutableFlatLogicFunction } from 'src/engine/core-modules/logic-function/logic-function-drivers/types/executable-flat-logic-function.type';
 import { LogicFunctionExecutionThrottleService } from 'src/engine/core-modules/logic-function/logic-function-execution-throttle/logic-function-execution-throttle.service';
@@ -704,13 +706,25 @@ export class LogicFunctionExecutorService {
     const internalServerUrl = cleanServerUrl(
       this.twentyConfigService.get('SERVER_INTERNAL_URL'),
     );
-    const functionsBaseUrl = await this.buildFunctionsBaseUrl({
-      workspaceId,
-      flatApplication,
+    const workspace = await this.workspaceRepository.findOne({
+      where: { id: workspaceId },
+      select: {
+        subdomain: true,
+        customDomain: true,
+        isCustomDomainEnabled: true,
+      },
+      withDeleted: true,
     });
+    const apiUrl = this.buildApiUrl({ workspace, serverUrl });
+    const functionsBaseUrl = isDefined(workspace)
+      ? await this.workspaceDomainsService.buildApplicationFunctionsBaseUrl({
+          workspace: { id: workspaceId, subdomain: workspace.subdomain },
+          flatApplication,
+        })
+      : undefined;
     const allowedOutboundHosts = buildAllowedOutboundHosts({
       declaredAllowedOutboundHosts: flatApplication.allowedOutboundHosts,
-      twentyUrls: [serverUrl, internalServerUrl, functionsBaseUrl],
+      twentyUrls: [serverUrl, apiUrl, internalServerUrl, functionsBaseUrl],
       // File downloads redirect to presigned URLs and uploads go straight to them.
       twentyHostnames: [
         await this.fileStorageDriverFactory
@@ -758,7 +772,7 @@ export class LogicFunctionExecutorService {
 
     const envVariables: Record<string, string> = {
       ...variables,
-      [DEFAULT_API_URL_NAME]: serverUrl,
+      [DEFAULT_API_URL_NAME]: apiUrl,
       ...(isNonEmptyString(internalServerUrl)
         ? { [DEFAULT_INTERNAL_API_URL_NAME]: internalServerUrl }
         : {}),
@@ -807,27 +821,30 @@ export class LogicFunctionExecutorService {
     };
   }
 
-  private async buildFunctionsBaseUrl({
-    workspaceId,
-    flatApplication,
+  // A workspace domain only reaches this server, API included, when this server serves the frontend.
+  private buildApiUrl({
+    workspace,
+    serverUrl,
   }: {
-    workspaceId: string;
-    flatApplication: FlatApplication;
-  }): Promise<string | undefined> {
-    const workspace = await this.workspaceRepository.findOne({
-      where: { id: workspaceId },
-      select: { subdomain: true },
-      withDeleted: true,
-    });
-
-    if (!isDefined(workspace)) {
-      return undefined;
+    workspace: WorkspaceDomainConfig | null;
+    serverUrl: string;
+  }): string {
+    if (
+      !isDefined(workspace) ||
+      !isFrontendServedByServer(
+        this.twentyConfigService.get('FRONTEND_INDEX_URL'),
+      )
+    ) {
+      return serverUrl;
     }
 
-    return this.workspaceDomainsService.buildApplicationFunctionsBaseUrl({
-      workspace: { id: workspaceId, subdomain: workspace.subdomain },
-      flatApplication,
-    });
+    return (
+      cleanServerUrl(
+        this.workspaceDomainsService
+          .buildWorkspaceURL({ workspace })
+          .toString(),
+      ) ?? serverUrl
+    );
   }
 
   private async publishLogicFunctionLogsToCli({
