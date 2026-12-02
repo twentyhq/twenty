@@ -1,5 +1,4 @@
 import { Command } from 'nest-commander';
-import { getObjectPermissionUniversalIdentifier } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
 import { ProvisionedWorkspaceCommandRunner } from 'src/database/commands/command-runners/provisioned-workspace.command-runner';
@@ -9,8 +8,6 @@ import { findMarketplaceFlatApplications } from 'src/database/commands/upgrade-v
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
-import { CHANNEL_RECORD_RULE_UNIVERSAL_IDENTIFIER_SEEDS } from 'src/engine/permissions/channel-visibility/constants/channel-record-rule-universal-identifier-seeds.constant';
-import { getChannelRecordRuleUniversalIdentifier } from 'src/engine/permissions/channel-visibility/utils/get-channel-record-rule-universal-identifier.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
@@ -19,7 +16,7 @@ import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspa
 @Command({
   name: 'upgrade:2-67:remove-row-level-permissions-from-application-requested-roles',
   description:
-    'Delete the row level permissions of marketplace application requested roles, which the engine never applies, with the attachment and call recording object permissions the 2.64 upgrade created with its rules',
+    'Delete the row level permissions of marketplace application requested roles, which the engine never applies',
 })
 export class RemoveRowLevelPermissionsFromApplicationRequestedRolesCommand extends ProvisionedWorkspaceCommandRunner {
   constructor(
@@ -43,7 +40,6 @@ export class RemoveRowLevelPermissionsFromApplicationRequestedRolesCommand exten
       flatApplicationMaps,
       flatRoleMaps,
       flatRoleTargetMaps,
-      flatObjectPermissionMaps,
       flatFieldPermissionMaps,
       flatRowLevelPermissionRuleMaps,
       flatRowLevelPermissionPredicateGroupMaps,
@@ -52,7 +48,6 @@ export class RemoveRowLevelPermissionsFromApplicationRequestedRolesCommand exten
       'flatApplicationMaps',
       'flatRoleMaps',
       'flatRoleTargetMaps',
-      'flatObjectPermissionMaps',
       'flatFieldPermissionMaps',
       'flatRowLevelPermissionRuleMaps',
       'flatRowLevelPermissionPredicateGroupMaps',
@@ -90,9 +85,6 @@ export class RemoveRowLevelPermissionsFromApplicationRequestedRolesCommand exten
     const requestedRoleFieldPermissions = ofRequestedRoles(
       flatFieldPermissionMaps.byUniversalIdentifier,
     );
-    const requestedRoleObjectPermissions = ofRequestedRoles(
-      flatObjectPermissionMaps.byUniversalIdentifier,
-    );
 
     for (const requestedRoleId of requestedRoleIds) {
       const requestedFlatRole = findFlatEntityByIdInFlatEntityMaps({
@@ -104,10 +96,7 @@ export class RemoveRowLevelPermissionsFromApplicationRequestedRolesCommand exten
         continue;
       }
 
-      const {
-        universalIdentifier: roleUniversalIdentifier,
-        applicationUniversalIdentifier,
-      } = requestedFlatRole;
+      const { applicationUniversalIdentifier } = requestedFlatRole;
       const ofRequestedRole = <TFlatEntity extends { roleId: string }>(
         flatEntities: TFlatEntity[],
       ): TFlatEntity[] =>
@@ -138,34 +127,6 @@ export class RemoveRowLevelPermissionsFromApplicationRequestedRolesCommand exten
           isDefined(rowLevelPermissionPredicateGroupId),
       );
 
-      const channelRecordRuleUniversalIdentifiers =
-        CHANNEL_RECORD_RULE_UNIVERSAL_IDENTIFIER_SEEDS.map(
-          (ruleUniversalIdentifierSeed) =>
-            getChannelRecordRuleUniversalIdentifier({
-              ruleUniversalIdentifierSeed,
-              roleUniversalIdentifier,
-              kind: 'rule',
-            }),
-        );
-      const channelRecordRuleObjectPermissionUniversalIdentifiers = rules
-        .filter(({ universalIdentifier }) =>
-          channelRecordRuleUniversalIdentifiers.includes(universalIdentifier),
-        )
-        .map(({ objectMetadataUniversalIdentifier }) =>
-          getObjectPermissionUniversalIdentifier({
-            applicationUniversalIdentifier,
-            roleUniversalIdentifier,
-            objectUniversalIdentifier: objectMetadataUniversalIdentifier,
-          }),
-        );
-      const objectPermissions = ofRequestedRole(
-        requestedRoleObjectPermissions,
-      ).filter(({ universalIdentifier }) =>
-        channelRecordRuleObjectPermissionUniversalIdentifiers.includes(
-          universalIdentifier,
-        ),
-      );
-
       if (
         rules.length === 0 &&
         predicateGroups.length === 0 &&
@@ -176,7 +137,7 @@ export class RemoveRowLevelPermissionsFromApplicationRequestedRolesCommand exten
       }
 
       this.logger.log(
-        `${options.dryRun ? '[DRY RUN] ' : ''}Workspace ${workspaceId}: deleting ${rules.length} row level permission rule(s), ${fieldPermissions.length} field permission(s) and ${objectPermissions.length} object permission(s) from the requested role of application ${applicationUniversalIdentifier}`,
+        `${options.dryRun ? '[DRY RUN] ' : ''}Workspace ${workspaceId}: deleting ${rules.length} row level permission rule(s) and ${fieldPermissions.length} field permission(s) from the requested role of application ${applicationUniversalIdentifier}`,
       );
 
       if (options.dryRun) {
@@ -190,11 +151,6 @@ export class RemoveRowLevelPermissionsFromApplicationRequestedRolesCommand exten
             isSystemBuild: true,
             applicationUniversalIdentifier,
             allFlatEntityOperationByMetadataName: {
-              objectPermission: {
-                flatEntityToCreate: [],
-                flatEntityToUpdate: [],
-                flatEntityToDelete: objectPermissions,
-              },
               fieldPermission: {
                 flatEntityToCreate: [],
                 flatEntityToUpdate: [],
