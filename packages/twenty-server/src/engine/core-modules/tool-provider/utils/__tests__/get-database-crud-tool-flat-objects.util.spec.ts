@@ -1,6 +1,6 @@
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 
-import { getDatabaseCrudToolFlatObjects } from 'src/engine/metadata-modules/ai/ai-agent/utils/get-database-crud-tool-flat-objects.util';
+import { getDatabaseCrudToolFlatObjects } from 'src/engine/core-modules/tool-provider/utils/get-database-crud-tool-flat-objects.util';
 
 const createObject = (universalIdentifier: string) => ({
   universalIdentifier,

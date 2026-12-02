@@ -1,6 +1,6 @@
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 
-import { isWorkflowRelatedObject } from 'src/engine/metadata-modules/ai/ai-agent/utils/is-workflow-related-object.util';
+import { isWorkflowRelatedObject } from 'src/engine/core-modules/tool-provider/utils/is-workflow-related-object.util';
 
 describe('isWorkflowRelatedObject', () => {
   it('should return true for workflow runs', () => {
