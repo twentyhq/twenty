@@ -9,7 +9,7 @@ it('round trips a record link with escaped IDs, global parameters and pane-local
     objectMetadataItem: { nameSingular: 'company', namePlural: 'companies' },
     objectRecordId: 'a/b',
     recordLocation: {
-      search: '?panel=tasks&filter=a&filter=b&split.stale=x',
+      search: '?panel=tasks&filter=a&filter=b&viewId=&split.stale=x',
       hash: '#activity',
     },
     listViewId: 'customers',

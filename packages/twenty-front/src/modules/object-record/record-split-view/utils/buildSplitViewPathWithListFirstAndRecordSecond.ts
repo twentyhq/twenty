@@ -33,7 +33,9 @@ export const buildSplitViewPathWithListFirstAndRecordSecond = ({
   const listSearch = new URLSearchParams();
   const recordSearch = new URLSearchParams();
   for (const [key, value] of new URLSearchParams(recordLocation?.search)) {
-    if (key.startsWith(SPLIT_VIEW_SEARCH_PARAMETER_PREFIX)) {
+    const isEmptyViewId = key === 'viewId' && !isNonEmptyString(value);
+
+    if (isEmptyViewId || key.startsWith(SPLIT_VIEW_SEARCH_PARAMETER_PREFIX)) {
       continue;
     }
     if (WORKSPACE_SEARCH_PARAMETERS.has(key) || key === 'viewId') {
