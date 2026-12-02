@@ -8,7 +8,7 @@ import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types
 import { type ToolOutputTransformOptions } from 'src/engine/core-modules/tool-provider/types/tool-output-transform-options.type';
 import { type RecordToolStyle } from 'src/engine/core-modules/tool-provider/types/record-tool-style.type';
 
-export type RecordToolSurface = {
+type RecordToolSurface = {
   recordTools: ToolSet;
   // per-object record tools the generic ones replace, hidden from learn_tools
   replacedToolNames: ReadonlySet<string>;

@@ -13,12 +13,16 @@ import { ToolRegistryService } from 'src/engine/core-modules/tool-provider/servi
 import { buildRecordToolSurface } from 'src/engine/core-modules/tool-provider/utils/build-record-tool-surface.util';
 import {
   createExecuteToolTool,
-  createLearnToolsTool,
-  createLoadSkillTool,
   EXECUTE_TOOL_TOOL_NAME,
+} from 'src/engine/core-modules/tool-provider/tools/execute-tool.tool';
+import {
+  createLearnToolsTool,
   LEARN_TOOLS_TOOL_NAME,
+} from 'src/engine/core-modules/tool-provider/tools/learn-tools.tool';
+import {
+  createLoadSkillTool,
   LOAD_SKILL_TOOL_NAME,
-} from 'src/engine/core-modules/tool-provider/tools';
+} from 'src/engine/core-modules/tool-provider/tools/load-skill.tool';
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
 import { parseGenericRecordToolCall } from 'src/engine/core-modules/tool-provider/utils/parse-generic-record-tool-call.util';
@@ -166,17 +170,15 @@ export class AgentToolsetService {
     switch (registryAccess.type) {
       case 'assistant': {
         const { excludedToolNames, preloadedToolNames } = registryAccess;
-        const toolCatalog = await this.toolRegistry.buildToolIndex(
+        const toolCatalog = await this.toolRegistry.getCatalog({
           workspaceId,
-          {
-            userId,
-            userWorkspaceId,
-            locale,
-            excludeTools: new Set(excludedToolNames),
-            authContext: toolContext.authContext,
-            application: toolContext.application,
-          },
-        );
+          userId,
+          userWorkspaceId,
+          locale,
+          excludedToolNames,
+          authContext: toolContext.authContext,
+          application: toolContext.application,
+        });
         const isToolAllowed = (toolName: string) =>
           !excludedToolNames.has(toolName);
         const chatOutputOptions = {
@@ -222,16 +224,16 @@ export class AgentToolsetService {
         });
       }
       case 'catalog': {
-        const toolCatalog = await this.toolRegistry.buildToolIndex(
-          workspaceId,
+        const toolCatalog = await this.toolRegistry.getCatalog(
           {
+            workspaceId,
             userId,
             userWorkspaceId,
             authContext: toolContext.authContext,
             application: toolContext.application,
-            categories: [...registryAccess.categories],
-            excludeTools: new Set(registryAccess.excludedToolNames),
+            excludedToolNames: new Set(registryAccess.excludedToolNames),
           },
+          { categories: [...registryAccess.categories] },
         );
         const catalogToolNames = new Set(
           toolCatalog.map((entry) => entry.name),

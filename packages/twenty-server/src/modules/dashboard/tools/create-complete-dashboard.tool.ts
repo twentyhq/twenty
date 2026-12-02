@@ -1,22 +1,26 @@
+import { ToolCategory } from 'twenty-shared/ai';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 
 import { type CreatePageLayoutWidgetInput } from 'src/engine/metadata-modules/page-layout-widget/dtos/inputs/create-page-layout-widget.input';
-import {
-  PageLayoutType,
-  type PageLayoutWidgetGridPosition,
-  type WidgetType,
-} from 'twenty-shared/types';
+import { PageLayoutType } from 'twenty-shared/types';
 import {
   widgetGridPositionSchema,
   widgetConfigurationSchema,
   widgetTypeSchema,
 } from 'src/engine/metadata-modules/page-layout/tools/schemas/widget.schema';
-import {
-  type PageLayoutToolContextWithPermissions,
-  type PageLayoutToolDependencies,
-} from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-tool-dependencies.type';
-import { type WidgetConfigurationInput } from 'src/engine/metadata-modules/page-layout/tools/types/widget-configuration-input.type';
+import { PageLayoutToolService } from 'src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service';
+import { RecordPositionService } from 'src/engine/core-modules/record-position/services/record-position.service';
+import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
+import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
+import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
+import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
+import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
+import { PageLayoutTabService } from 'src/engine/metadata-modules/page-layout-tab/services/page-layout-tab.service';
+import { PageLayoutWidgetService } from 'src/engine/metadata-modules/page-layout-widget/services/page-layout-widget.service';
+import { PageLayoutService } from 'src/engine/metadata-modules/page-layout/services/page-layout.service';
+import { PAGE_LAYOUT_TOOL_ACCESS_POLICY } from 'src/engine/metadata-modules/page-layout/tools/constants/page-layout-tool-access-policy.constant';
+import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { resolveWidgetFieldNamesToIds } from 'src/engine/metadata-modules/page-layout/tools/utils/resolve-widget-field-names-to-metadata-ids.util';
 
 const widgetSchema = z.object({
@@ -52,35 +56,10 @@ const createCompleteDashboardSchema = z.object({
     .describe('Widgets to add'),
 });
 
-type CreateCompleteDashboardToolDeps = {
-  pageLayoutToolService: PageLayoutToolDependencies['pageLayoutToolService'];
-  pageLayoutService: Pick<
-    PageLayoutToolDependencies['pageLayoutService'],
-    'create' | 'destroy'
-  >;
-  pageLayoutTabService: Pick<
-    PageLayoutToolDependencies['pageLayoutTabService'],
-    'create'
-  >;
-  pageLayoutWidgetService: Pick<
-    PageLayoutToolDependencies['pageLayoutWidgetService'],
-    'create'
-  >;
-  workspaceOrmManager: Pick<
-    PageLayoutToolDependencies['workspaceOrmManager'],
-    'executeInWorkspaceContext' | 'getRepository'
-  >;
-  recordPositionService: Pick<
-    PageLayoutToolDependencies['recordPositionService'],
-    'buildRecordPosition'
-  >;
-};
+type DashboardRecordContext = Pick<ToolContext, 'workspaceId' | 'authContext'>;
 
-export const createCreateCompleteDashboardTool = (
-  deps: CreateCompleteDashboardToolDeps,
-  context: PageLayoutToolContextWithPermissions,
-) => ({
-  name: 'create_complete_dashboard' as const,
+@DefineTool({
+  name: 'create_complete_dashboard',
   description: `Create a dashboard with layout, tab, and widgets.
 
 OBJECT & FIELD REFERENCES: You can reference the object and fields by NAME instead of UUID. Use objectName (e.g. "opportunity") on the widget and the *FieldName variants in configuration (aggregateFieldName, primaryAxisGroupByFieldName, secondaryAxisGroupByFieldName, groupByFieldName). They are resolved to UUIDs server-side, so you usually do NOT need get_object_metadata / get_field_metadata first. UUID variants (objectMetadataId, *FieldMetadataId) still work and take precedence when both are given.
@@ -132,29 +111,51 @@ CHART FILTERS (AGGREGATE_CHART, BAR_CHART, LINE_CHART, PIE_CHART):
    - Example: { type: "RECORD_TABLE", objectMetadataId: "<object-uuid>", configuration: { configurationType: "RECORD_TABLE", viewId: "<dedicated-view-uuid>" } }
 
 AGGREGATION OPERATIONS: COUNT, SUM, AVG, MIN, MAX, COUNT_EMPTY, COUNT_NOT_EMPTY`,
-  inputSchema: createCompleteDashboardSchema,
-  execute: async (parameters: {
-    title: string;
-    tabTitle?: string;
-    widgets?: Array<{
-      title: string;
-      type: WidgetType;
-      position: PageLayoutWidgetGridPosition;
-      objectMetadataId?: string;
-      objectName?: string;
-      configuration?: WidgetConfigurationInput;
-    }>;
-  }) => {
+  category: ToolCategory.PAGE_LAYOUT,
+  accessPolicy: PAGE_LAYOUT_TOOL_ACCESS_POLICY,
+  icon: 'IconAppWindow',
+})
+export class CreateCompleteDashboardTool extends BaseTool<
+  typeof createCompleteDashboardSchema
+> {
+  readonly inputSchema = createCompleteDashboardSchema;
+
+  constructor(
+    private readonly pageLayoutToolService: PageLayoutToolService,
+    private readonly pageLayoutService: PageLayoutService,
+    private readonly pageLayoutTabService: PageLayoutTabService,
+    private readonly pageLayoutWidgetService: PageLayoutWidgetService,
+    private readonly workspaceOrmManager: WorkspaceOrmManager,
+    private readonly recordPositionService: RecordPositionService,
+  ) {
+    super();
+  }
+
+  async execute({
+    input: parameters,
+    context: toolContext,
+  }: ToolExecuteArgs<
+    typeof createCompleteDashboardSchema
+  >): Promise<ToolOutput> {
+    const context = {
+      workspaceId: toolContext.workspaceId,
+      callingApplication: toolContext.application,
+      workspaceCustomApplicationId:
+        toolContext.authContext?.workspace.workspaceCustomApplicationId ??
+        undefined,
+      authContext: toolContext.authContext,
+    };
+
     try {
       const tabTitle = parameters.tabTitle ?? 'Main';
       const widgets = parameters.widgets ?? [];
       const identifierMaps =
         widgets.length > 0
-          ? await deps.pageLayoutToolService.computePageLayoutIdentifierMaps(
+          ? await this.pageLayoutToolService.computePageLayoutIdentifierMaps(
               context,
             )
           : null;
-      const pageLayout = await deps.pageLayoutService.create({
+      const pageLayout = await this.pageLayoutService.create({
         createPageLayoutInput: {
           name: parameters.title,
           type: PageLayoutType.DASHBOARD,
@@ -162,7 +163,7 @@ AGGREGATION OPERATIONS: COUNT, SUM, AVG, MIN, MAX, COUNT_EMPTY, COUNT_NOT_EMPTY`
         workspaceId: context.workspaceId,
       });
 
-      const pageLayoutTab = await deps.pageLayoutTabService.create({
+      const pageLayoutTab = await this.pageLayoutTabService.create({
         createPageLayoutTabInput: {
           title: tabTitle,
           pageLayoutId: pageLayout.id,
@@ -176,7 +177,7 @@ AGGREGATION OPERATIONS: COUNT, SUM, AVG, MIN, MAX, COUNT_EMPTY, COUNT_NOT_EMPTY`
 
       for (const widget of widgets) {
         try {
-          await deps.pageLayoutToolService.assertWidgetAvailableOnPageLayoutOrThrow(
+          await this.pageLayoutToolService.assertWidgetAvailableOnPageLayoutOrThrow(
             {
               configuration: widget.configuration,
               pageLayoutTabId: pageLayoutTab.id,
@@ -189,7 +190,7 @@ AGGREGATION OPERATIONS: COUNT, SUM, AVG, MIN, MAX, COUNT_EMPTY, COUNT_NOT_EMPTY`
             ? resolveWidgetFieldNamesToIds(widget, identifierMaps)
             : widget;
 
-          const createdWidget = await deps.pageLayoutWidgetService.create({
+          const createdWidget = await this.pageLayoutWidgetService.create({
             input: {
               ...widgetWithMetadataIds,
               pageLayoutTabId: pageLayoutTab.id,
@@ -210,8 +211,7 @@ AGGREGATION OPERATIONS: COUNT, SUM, AVG, MIN, MAX, COUNT_EMPTY, COUNT_NOT_EMPTY`
         }
       }
 
-      const dashboardId = await createDashboardRecordOrRollBackLayout({
-        deps,
+      const dashboardId = await this.createDashboardRecordOrRollBackLayout({
         context,
         title: parameters.title,
         pageLayoutId: pageLayout.id,
@@ -226,7 +226,8 @@ AGGREGATION OPERATIONS: COUNT, SUM, AVG, MIN, MAX, COUNT_EMPTY, COUNT_NOT_EMPTY`
       };
 
       if (widgetErrors.length > 0) {
-        return {
+        // widgetErrors sits beside the ToolOutput fields, so it cannot be returned as a literal
+        const partialOutput = {
           success: true,
           message: `Dashboard created with ${createdWidgets.length} widgets. ${widgetErrors.length} widget(s) failed.`,
           result,
@@ -239,6 +240,8 @@ AGGREGATION OPERATIONS: COUNT, SUM, AVG, MIN, MAX, COUNT_EMPTY, COUNT_NOT_EMPTY`
             },
           ],
         };
+
+        return partialOutput;
       }
 
       return {
@@ -260,54 +263,56 @@ AGGREGATION OPERATIONS: COUNT, SUM, AVG, MIN, MAX, COUNT_EMPTY, COUNT_NOT_EMPTY`
         error: error.message,
       };
     }
-  },
-});
-
-type CreateDashboardRecordParams = {
-  deps: CreateCompleteDashboardToolDeps;
-  context: PageLayoutToolContextWithPermissions;
-  title: string;
-  pageLayoutId: string;
-};
-
-const createDashboardRecordOrRollBackLayout = async (
-  params: CreateDashboardRecordParams,
-): Promise<string> => {
-  try {
-    return await createDashboardRecord(params);
-  } catch (error) {
-    await params.deps.pageLayoutService
-      .destroy({
-        id: params.pageLayoutId,
-        workspaceId: params.context.workspaceId,
-        isLinkedDashboardAlreadyDestroyed: true,
-      })
-      .catch(() => undefined);
-
-    throw error;
   }
-};
 
-const createDashboardRecord = async ({
-  deps,
-  context,
-  title,
-  pageLayoutId,
-}: CreateDashboardRecordParams): Promise<string> => {
-  return deps.workspaceOrmManager.executeInWorkspaceContext(async () => {
-    const dashboardRepository =
-      deps.workspaceOrmManager.getRepository('dashboard');
+  private async createDashboardRecordOrRollBackLayout({
+    context,
+    title,
+    pageLayoutId,
+  }: {
+    context: DashboardRecordContext;
+    title: string;
+    pageLayoutId: string;
+  }): Promise<string> {
+    try {
+      return await this.createDashboardRecord({ context, title, pageLayoutId });
+    } catch (error) {
+      await this.pageLayoutService
+        .destroy({
+          id: pageLayoutId,
+          workspaceId: context.workspaceId,
+          isLinkedDashboardAlreadyDestroyed: true,
+        })
+        .catch(() => undefined);
 
-    const position = await deps.recordPositionService.buildRecordPosition({
-      value: 'first',
-      objectMetadata: { isCustom: false, nameSingular: 'dashboard' },
-      workspaceId: context.workspaceId,
-    });
+      throw error;
+    }
+  }
 
-    const dashboard = { id: uuidv4(), title, pageLayoutId, position };
+  private async createDashboardRecord({
+    context,
+    title,
+    pageLayoutId,
+  }: {
+    context: DashboardRecordContext;
+    title: string;
+    pageLayoutId: string;
+  }): Promise<string> {
+    return this.workspaceOrmManager.executeInWorkspaceContext(async () => {
+      const dashboardRepository =
+        this.workspaceOrmManager.getRepository('dashboard');
 
-    await dashboardRepository.insert(dashboard);
+      const position = await this.recordPositionService.buildRecordPosition({
+        value: 'first',
+        objectMetadata: { isCustom: false, nameSingular: 'dashboard' },
+        workspaceId: context.workspaceId,
+      });
 
-    return dashboard.id;
-  }, context.authContext);
-};
+      const dashboard = { id: uuidv4(), title, pageLayoutId, position };
+
+      await dashboardRepository.insert(dashboard);
+
+      return dashboard.id;
+    }, context.authContext);
+  }
+}
