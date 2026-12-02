@@ -33,11 +33,15 @@ const doubledCountWrittenAsText = getFlatFieldMetadataMock({
   objectMetadataUniversalIdentifier: 'supplier-object-uid',
   formula: DOUBLED_COUNT_FORMULA,
 });
-const DOUBLED_COUNT_TREE = setFormulaFieldTrees({
+const doubledCountTranspilationResult = setFormulaFieldTrees({
   universalFlatFieldMetadata: doubledCountWrittenAsText,
   universalFlatObjectMetadataMaps: FORMULA_FLAT_OBJECT_METADATA_MAPS_MOCK,
   universalFlatFieldMetadataMaps: FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK,
-}).formula?.tree;
+});
+const DOUBLED_COUNT_TREE =
+  doubledCountTranspilationResult.status === 'success'
+    ? doubledCountTranspilationResult.result.formula?.tree
+    : undefined;
 
 const setBatchFormulaTrees = (
   gadgetCountFormula: Pick<FieldMetadataFormula, 'expression' | 'evaluation'>,
@@ -51,7 +55,9 @@ const setBatchFormulaTrees = (
     ],
   });
 
-  return doubledCount.formula;
+  return doubledCount.status === 'success'
+    ? doubledCount.result.formula
+    : doubledCount.errors.map(({ message }) => message);
 };
 
 describe('setFormulaFieldTreesOfBatch', () => {
@@ -64,9 +70,9 @@ describe('setFormulaFieldTreesOfBatch', () => {
     ).toEqual({ tree: DOUBLED_COUNT_TREE, evaluation: 'STORED' });
   });
 
-  it('should leave as written a formula reading a formula of the batch computed on read, for the validator to report', () => {
-    expect(setBatchFormulaTrees({ expression: 'count(gadgets)' })).toEqual(
-      DOUBLED_COUNT_FORMULA,
-    );
+  it('should refuse a formula reading a formula of the batch computed on read', () => {
+    expect(setBatchFormulaTrees({ expression: 'count(gadgets)' })).toEqual([
+      'Invalid formula: Unknown field "gadgetCount"',
+    ]);
   });
 });

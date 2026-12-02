@@ -141,7 +141,7 @@ export class ValidateFormulaExpressionTool extends BaseTool<
       );
     }
 
-    const candidateFlatFieldMetadata = setFormulaFieldTrees({
+    const formulaTranspilationResult = setFormulaFieldTrees({
       universalFlatFieldMetadata: {
         name: existingFlatFieldMetadata?.name ?? 'formulaExpressionPreview',
         type,
@@ -164,18 +164,21 @@ export class ValidateFormulaExpressionTool extends BaseTool<
       existingFormula: existingFlatFieldMetadata?.formula,
     });
 
-    const errors = validateFlatFieldMetadataFormula({
-      flatFieldMetadataToValidate: {
-        ...candidateFlatFieldMetadata,
-        isUnique: false,
-        isSearchable: false,
-      },
-      existingFormula: existingFlatFieldMetadata?.formula,
-      universalFlatObjectMetadataMaps: flatObjectMetadataMaps,
-      universalFlatFieldMetadataMaps: flatFieldMetadataMaps,
-      isFormulaFieldEnabled:
-        featureFlagsMap[FeatureFlagKey.IS_FORMULA_FIELD_ENABLED] ?? false,
-    });
+    const errors =
+      formulaTranspilationResult.status === 'fail'
+        ? formulaTranspilationResult.errors
+        : validateFlatFieldMetadataFormula({
+            flatFieldMetadataToValidate: {
+              ...formulaTranspilationResult.result,
+              isUnique: false,
+              isSearchable: false,
+            },
+            existingFormula: existingFlatFieldMetadata?.formula,
+            universalFlatObjectMetadataMaps: flatObjectMetadataMaps,
+            universalFlatFieldMetadataMaps: flatFieldMetadataMaps,
+            isFormulaFieldEnabled:
+              featureFlagsMap[FeatureFlagKey.IS_FORMULA_FIELD_ENABLED] ?? false,
+          });
 
     if (errors.length > 0) {
       throw new FieldMetadataException(
@@ -184,9 +187,10 @@ export class ValidateFormulaExpressionTool extends BaseTool<
       );
     }
 
-    const candidateEvaluation = getFieldMetadataFormulaEvaluation(
-      candidateFlatFieldMetadata,
-    );
+    const candidateEvaluation =
+      formulaTranspilationResult.status === 'success'
+        ? getFieldMetadataFormulaEvaluation(formulaTranspilationResult.result)
+        : undefined;
 
     return {
       success: true,

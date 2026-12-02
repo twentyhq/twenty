@@ -366,8 +366,8 @@ export class FieldMetadataService {
       flatViewsToUpdate,
       flatViewsToDelete,
     } = inputTranspilationResult.result;
-    const flatFieldMetadatasToUpdate = transpiledFlatFieldMetadatasToUpdate.map(
-      (universalFlatFieldMetadata) =>
+    const formulaTranspilationResults =
+      transpiledFlatFieldMetadatasToUpdate.map((universalFlatFieldMetadata) =>
         setFormulaFieldTrees({
           universalFlatFieldMetadata,
           universalFlatObjectMetadataMaps: existingFlatObjectMetadataMaps,
@@ -377,6 +377,16 @@ export class FieldMetadataService {
               universalFlatFieldMetadata.universalIdentifier
             ]?.formula,
         }),
+      );
+
+    throwOnFieldInputTranspilationsError(
+      formulaTranspilationResults,
+      'Validation errors occurred while updating field',
+      'update',
+    );
+
+    const flatFieldMetadatasToUpdate = formulaTranspilationResults.map(
+      ({ result }) => result,
     );
 
     const validateAndBuildResult =
@@ -538,10 +548,19 @@ export class FieldMetadataService {
       }),
       { flatFieldMetadatas: [], indexMetadatas: [] },
     );
-    const flatFieldMetadatasToCreate = setFormulaFieldTreesOfBatch({
+    const formulaTranspilationResults = setFormulaFieldTreesOfBatch({
       existingUniversalFlatFieldMetadataMaps: existingFlatFieldMetadataMaps,
       universalFlatFieldMetadatas: transpiledFlatFieldMetadatasToCreate,
     });
+
+    throwOnFieldInputTranspilationsError(
+      formulaTranspilationResults,
+      'Multiple validation errors occurred while creating field',
+    );
+
+    const flatFieldMetadatasToCreate = formulaTranspilationResults.map(
+      ({ result }) => result,
+    );
 
     const validateAndBuildResult =
       await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(

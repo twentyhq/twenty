@@ -9,11 +9,13 @@ import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager
 type ThrowOnFieldInputTranspilationsErrorArgs = <T>(
   inputTranspilationResults: FieldInputTranspilationResult<T>[],
   errorLabel: string,
+  type?: 'create' | 'update',
 ) => asserts inputTranspilationResults is SuccessfulFieldInputTranspilation<T>[];
 export const throwOnFieldInputTranspilationsError: ThrowOnFieldInputTranspilationsErrorArgs =
   <T>(
     inputTranspilationResults: FieldInputTranspilationResult<T>[],
     errorLabel: string,
+    type: 'create' | 'update' = 'create',
   ) => {
     const failedInputTranspilationErrors = inputTranspilationResults.flatMap(
       (transpilationResult) =>
@@ -29,7 +31,7 @@ export const throwOnFieldInputTranspilationsError: ThrowOnFieldInputTranspilatio
             fieldMetadata: [
               {
                 errors: failedInputTranspilationErrors,
-                type: 'create',
+                type,
                 metadataName: 'fieldMetadata',
                 flatEntityMinimalInformation: {
                   id: '',
