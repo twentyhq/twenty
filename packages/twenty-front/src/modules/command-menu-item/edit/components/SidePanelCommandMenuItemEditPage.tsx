@@ -1,6 +1,7 @@
 import { DraggableListRow } from '@/ui/layout/draggable-list/components/DraggableListRow';
 import { AppMenuItemIcon } from '@/applications/components/AppMenuItemIcon';
 import { ApplicationStackIcon } from '@/applications/components/ApplicationStackIcon';
+import { CommandMenuEditPreviewSelectionCleanupEffect } from '@/command-menu-item/edit/components/CommandMenuEditPreviewSelectionCleanupEffect';
 import { CommandMenuItemEditRecordSelectionDropdown } from '@/command-menu-item/edit/components/CommandMenuItemEditRecordSelectionDropdown';
 import { CommandMenuItemOptionsDropdown } from '@/command-menu-item/edit/components/CommandMenuItemOptionsDropdown';
 import { useEditableCommandMenuItems } from '@/command-menu-item/edit/hooks/useEditableCommandMenuItems';
@@ -202,6 +203,7 @@ export const SidePanelCommandMenuItemEditPage = () => {
 
   return (
     <StyledContainer data-click-outside-id={COMMAND_MENU_CLICK_OUTSIDE_ID}>
+      <CommandMenuEditPreviewSelectionCleanupEffect />
       {hasObjectContext && (
         <StyledViewbar>
           <CommandMenuItemEditRecordSelectionDropdown
