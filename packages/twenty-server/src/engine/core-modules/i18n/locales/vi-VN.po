@@ -116,8 +116,8 @@ msgid "{hostnameCount} hostnames found for domain \"{domainName}\". Expect 1"
 msgstr "Đã tìm thấy {hostnameCount} tên máy chủ cho miền \"{domainName}\". Mong đợi 1."
 
 #. js-lingui-id: GLGs1+
-#: src/modules/dashboard/chart-data/utils/__tests__/get-aggregate-value-label.util.spec.ts
-#: src/modules/dashboard/chart-data/utils/get-aggregate-value-label.util.ts
+#: src/engine/utils/__tests__/get-aggregate-value-label.util.spec.ts
+#: src/engine/utils/get-aggregate-value-label.util.ts
 msgid "{operationLabel} of {aggregateFieldLabel}"
 msgstr "{operationLabel} của {aggregateFieldLabel}"
 
@@ -1084,6 +1084,11 @@ msgstr "Tác nhân \"{label}\" đã được lưu trữ hoặc thuộc về mộ
 msgid "Agent \"{label}\" is archived."
 msgstr "Tác tử \"{label}\" đã được lưu trữ."
 
+#. js-lingui-id: 53k9lg
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
+msgid "Agent app event trigger eventUniversalIdentifier must be a UUID"
+msgstr "eventUniversalIdentifier của trình kích hoạt sự kiện ứng dụng Agent phải là UUID"
+
 #. js-lingui-id: xPBilO
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
@@ -1377,7 +1382,7 @@ msgstr "Một tác nhân có tên này đã tồn tại."
 #. js-lingui-id: 6KvzX5
 #: src/engine/core-modules/application/utils/to-allowed-outbound-hosts-or-throw.util.ts
 msgid "An application can declare up to {MAX_ALLOWED_OUTBOUND_HOSTS} allowed outbound hosts"
-msgstr ""
+msgstr "Một ứng dụng có thể khai báo tối đa {MAX_ALLOWED_OUTBOUND_HOSTS} máy chủ gửi đi được phép"
 
 #. js-lingui-id: uU52TI
 #: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
@@ -2164,7 +2169,7 @@ msgid "Avatar URL"
 msgstr "URL ảnh đại diện"
 
 #. js-lingui-id: 3uQmjD
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Average"
 msgstr "Trung bình"
 
@@ -3284,6 +3289,11 @@ msgstr "Chọn một loại hoạt động dòng thời gian hiện có để gh
 msgid "Choose one person or one role to share with."
 msgstr "Chọn một người hoặc một vai trò để chia sẻ cùng."
 
+#. js-lingui-id: Jofmpw
+#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
+msgid "Choose the app event that starts the workflow"
+msgstr "Chọn sự kiện ứng dụng bắt đầu quy trình làm việc"
+
 #. js-lingui-id: 8+4T+u
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Choose the field and the values to keep on the related records"
@@ -4005,37 +4015,37 @@ msgid "Could not resolve the existing object to reconcile its record-page label 
 msgstr "Không thể phân giải đối tượng hiện có để đối soát trường mã định danh nhãn của chế độ xem trang bản ghi của nó"
 
 #. js-lingui-id: wBMjJ2
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count"
 msgstr "Số lượng"
 
 #. js-lingui-id: EkZfen
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count all"
 msgstr "Số lượng tất cả"
 
 #. js-lingui-id: vQJINq
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count empty"
 msgstr "Số lượng trống"
 
 #. js-lingui-id: sLDQbp
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count false"
 msgstr "Số lượng sai"
 
 #. js-lingui-id: DzRsDJ
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count not empty"
 msgstr "Số lượng không trống"
 
 #. js-lingui-id: ft6dHY
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count true"
 msgstr "Đếm giá trị đúng"
 
 #. js-lingui-id: 9FZBbf
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count unique values"
 msgstr "Số lượng giá trị duy nhất"
 
@@ -4488,11 +4498,23 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Deactivate"
 msgstr "Hủy kích hoạt"
 
-#. js-lingui-id: lPFYWf
+#. js-lingui-id: OWJ8xw
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
-msgid "Deactivate Workflow"
-msgstr "Hủy kích hoạt Quy trình làm việc"
+msgid "Deactivate Active Version"
+msgstr "Vô hiệu hóa phiên bản đang hoạt động"
+
+#. js-lingui-id: /3lRlI
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.shortLabel"
+msgid "Deactivate Active Version"
+msgstr "Hủy kích hoạt phiên bản đang hoạt động"
+
+#. js-lingui-id: 1Elnw6
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Deactivate Version"
+msgstr "Hủy kích hoạt phiên bản"
 
 #. js-lingui-id: 3jX0AP
 #: src/engine/metadata-modules/view-field-group/constants/standard-view-field-group-names.ts
@@ -6449,6 +6471,11 @@ msgstr "Thành viên cũ"
 msgid "Formula fields are not enabled for this workspace"
 msgstr "Các trường công thức không được bật cho không gian làm việc này"
 
+#. js-lingui-id: OXW0/Q
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
+msgid "Formulas computed on save read this one, so it must stay computed on save: {readingFormulaFieldNamesText}"
+msgstr "Các công thức được tính khi lưu đọc trường này, vì vậy trường này phải tiếp tục được tính khi lưu: {readingFormulaFieldNamesText}"
+
 #. js-lingui-id: JRr+QW
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-forwarded-request-headers.util.ts
 msgid "Forwarded request headers must be a list of header names"
@@ -7579,6 +7606,11 @@ msgstr "Bộ lọc không hợp lệ: hãy dùng \"{joinColumnName}\" để lọ
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Invalid formula: {errorMessage}"
 msgstr "Công thức không hợp lệ: {errorMessage}"
+
+#. js-lingui-id: zd7E0B
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
+msgid "Invalid formula: it could not be compiled together with the formulas it reads"
+msgstr "Công thức không hợp lệ: không thể biên dịch cùng với các công thức mà nó đọc"
 
 #. js-lingui-id: uJjrgd
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
@@ -8946,7 +8978,7 @@ msgid "Marketing sending is on hold until the unsubscribe domain is verified."
 msgstr "Việc gửi email marketing đang tạm dừng cho đến khi tên miền hủy đăng ký được xác minh."
 
 #. js-lingui-id: CK1KXz
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Max"
 msgstr "Tối đa"
 
@@ -9586,7 +9618,7 @@ msgid "Migration execution failed."
 msgstr "Thực thi di chuyển thất bại."
 
 #. js-lingui-id: eTUF28
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Min"
 msgstr "Tối thiểu"
 
@@ -10531,7 +10563,7 @@ msgstr "Chỉ quản trị viên máy chủ mới có thể quản lý mã khôi
 #. js-lingui-id: IaMNjk
 #: src/engine/core-modules/public-domain/public-domain.exception.ts
 msgid "Only a validated custom domain can be primary."
-msgstr ""
+msgstr "Chỉ một miền tùy chỉnh đã được xác thực mới có thể là miền chính."
 
 #. js-lingui-id: VBcVkv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
@@ -11234,12 +11266,12 @@ msgid "Per-step observability payload (token usage, tool calls, log entries)"
 msgstr "Gói dữ liệu quan sát theo từng bước (mức sử dụng token, các lần gọi công cụ, các mục nhật ký)"
 
 #. js-lingui-id: yIK1GU
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Percent empty"
 msgstr "Phần trăm trống"
 
 #. js-lingui-id: PWLd4c
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Percent not empty"
 msgstr "Phần trăm không trống"
 
@@ -14016,7 +14048,7 @@ msgid "Subscription phase not found."
 msgstr "Không tìm thấy giai đoạn đăng ký."
 
 #. js-lingui-id: AxQiPW
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Sum"
 msgstr "Tổng cộng"
 
@@ -14703,7 +14735,7 @@ msgid "The export failed. Please try again or export fewer records."
 msgstr "Xuất dữ liệu thất bại. Vui lòng thử lại hoặc xuất ít bản ghi hơn."
 
 #. js-lingui-id: 6jK2nv
-#: src/engine/core-modules/record-export/jobs/generate-record-export.job.ts
+#: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
 msgid "The export file is too large. Please export fewer records."
 msgstr "Tệp xuất quá lớn. Vui lòng xuất ít bản ghi hơn."
 
@@ -14711,6 +14743,26 @@ msgstr "Tệp xuất quá lớn. Vui lòng xuất ít bản ghi hơn."
 #: src/engine/core-modules/workspace-data-export/workspace-data-export.exception.ts
 msgid "The export is missing data and could not be completed."
 msgstr "Lượt xuất thiếu dữ liệu và không thể hoàn tất."
+
+#. js-lingui-id: clF7Au
+#: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
+msgid "The export query cannot use fragments or directives."
+msgstr "Truy vấn xuất không thể sử dụng các fragment hoặc directive."
+
+#. js-lingui-id: /7mI9/
+#: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
+msgid "The export query must be a single findMany query, such as { companies { edges { node { name } } } }."
+msgstr "Truy vấn xuất phải là một truy vấn findMany duy nhất, chẳng hạn như { companies { edges { node { name } } } }."
+
+#. js-lingui-id: iyjId3
+#: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
+msgid "The export query needs a value for {missingVariableName}."
+msgstr "Truy vấn xuất cần một giá trị cho {missingVariableName}."
+
+#. js-lingui-id: KMJqy5
+#: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
+msgid "The export query uses {undeclaredVariableName} without declaring it."
+msgstr "Truy vấn xuất sử dụng {undeclaredVariableName} mà không khai báo biến này."
 
 #. js-lingui-id: RKP94c
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
@@ -16242,7 +16294,7 @@ msgstr "Loại chế độ xem này không khả dụng trên đối tượng n�
 #. js-lingui-id: 354vst
 #: src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service.ts
 msgid "This widget can only be added to record pages of objects it applies to."
-msgstr ""
+msgstr "Tiện ích này chỉ có thể được thêm vào các trang bản ghi của các đối tượng mà nó áp dụng."
 
 #. js-lingui-id: 2s7ieZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts
@@ -16971,10 +17023,10 @@ msgstr "Hành động quyền của trường bị vô hiệu hóa không xác �
 msgid "Unknown disabled object permission action"
 msgstr "Thao tác quyền đối tượng bị vô hiệu hóa không xác định"
 
-#. js-lingui-id: YCrqll
+#. js-lingui-id: RREDdT
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
-msgid "Unknown formula evaluation: use QUERY_TIME or STORED"
-msgstr "Cách đánh giá công thức không xác định: sử dụng QUERY_TIME hoặc STORED"
+msgid "Unknown formula evaluation: use QUERY_TIME, WRITE_TIME or STORED"
+msgstr "Đánh giá công thức không xác định: sử dụng QUERY_TIME, WRITE_TIME hoặc STORED"
 
 #. js-lingui-id: of4ZuG
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts

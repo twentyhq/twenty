@@ -134,9 +134,11 @@ describe('LogicFunctionExecutorService.executeBuiltCode', () => {
 describe('LogicFunctionExecutorService.warmUp', () => {
   const createWarmUpExecutorService = async ({
     isApplicationStopped = false,
+    driverEnsureExecutorUpToDate = jest.fn().mockResolvedValue(undefined),
     driverWarmUp = jest.fn().mockResolvedValue(undefined),
   }: {
     isApplicationStopped?: boolean;
+    driverEnsureExecutorUpToDate?: jest.Mock;
     driverWarmUp?: jest.Mock;
   } = {}) => {
     const flatLogicFunction = {
@@ -150,7 +152,12 @@ describe('LogicFunctionExecutorService.warmUp', () => {
         LogicFunctionExecutorService,
         {
           provide: LogicFunctionDriverFactory,
-          useValue: { getCurrentDriver: () => ({ warmUp: driverWarmUp }) },
+          useValue: {
+            getCurrentDriver: () => ({
+              ensureExecutorUpToDate: driverEnsureExecutorUpToDate,
+              warmUp: driverWarmUp,
+            }),
+          },
         },
         {
           provide: ApplicationStopService,
@@ -176,6 +183,24 @@ describe('LogicFunctionExecutorService.warmUp', () => {
                 byId: { [FLAT_APPLICATION.id]: FLAT_APPLICATION },
               },
               flatApplicationVariableMaps: {},
+              flatConnectionProviderMaps: {
+                byUniversalIdentifier: {
+                  'oauth-connection-provider-universal-identifier': {
+                    universalIdentifier:
+                      'oauth-connection-provider-universal-identifier',
+                    applicationId: FLAT_APPLICATION.id,
+                    oauthConfig: {
+                      clientIdVariable: 'PROVIDER_CLIENT_ID',
+                      clientSecretVariable: 'PROVIDER_CLIENT_SECRET',
+                    },
+                  },
+                },
+                universalIdentifiersByApplicationId: {
+                  [FLAT_APPLICATION.id]: [
+                    'oauth-connection-provider-universal-identifier',
+                  ],
+                },
+              },
             }),
           },
         },
@@ -197,19 +222,31 @@ describe('LogicFunctionExecutorService.warmUp', () => {
         },
         {
           provide: ApplicationRegistrationVariableService,
-          useValue: { getServerEnvVariables: jest.fn().mockResolvedValue({}) },
+          useValue: {
+            getServerEnvVariablesWithSecretKeys: jest.fn().mockResolvedValue({
+              envVariables: {
+                PROVIDER_CLIENT_ID: 'client-id',
+                PROVIDER_CLIENT_SECRET: 'client-secret',
+              },
+              secretKeys: ['PROVIDER_CLIENT_SECRET'],
+            }),
+          },
         },
         {
           provide: ApplicationVariableEntityService,
           useValue: {
-            getServerEnvVariables: jest
-              .fn()
-              .mockResolvedValue({ MY_VARIABLE: 'value' }),
+            getServerEnvVariables: jest.fn().mockResolvedValue({
+              MY_VARIABLE: 'value',
+              PROVIDER_CLIENT_SECRET: 'workspace-value',
+            }),
+            findFlatApplicationVariables: jest.fn().mockResolvedValue([]),
           },
         },
         {
           provide: UserApplicationVariableValueService,
-          useValue: { getServerEnvVariables: jest.fn().mockResolvedValue({}) },
+          useValue: {
+            getServerEnvVariables: jest.fn().mockResolvedValue({}),
+          },
         },
         {
           provide: FileStorageDriverFactory,
@@ -229,12 +266,40 @@ describe('LogicFunctionExecutorService.warmUp', () => {
         LogicFunctionExecutorService,
       ),
       flatLogicFunction,
+      driverEnsureExecutorUpToDate,
       driverWarmUp,
     };
   };
 
-  it('warms the function up with the variables a real execution would get', async () => {
-    const { logicFunctionExecutorService, flatLogicFunction, driverWarmUp } =
+  it('brings the executor up to date, then warms it up with the variables a real execution would get', async () => {
+    const {
+      logicFunctionExecutorService,
+      flatLogicFunction,
+      driverEnsureExecutorUpToDate,
+      driverWarmUp,
+    } = await createWarmUpExecutorService();
+
+    await logicFunctionExecutorService.warmUp({
+      workspaceId: 'workspace-id',
+      logicFunctionId: 'logic-function-id',
+    });
+
+    expect(driverEnsureExecutorUpToDate).toHaveBeenCalledWith({
+      flatLogicFunction,
+      flatApplication: FLAT_APPLICATION,
+    });
+    expect(driverWarmUp).toHaveBeenCalledWith({
+      flatLogicFunction,
+      env: expect.objectContaining({
+        MY_VARIABLE: 'value',
+        APPLICATION_ID: FLAT_APPLICATION.id,
+      }),
+      secretValues: expect.arrayContaining(['application-access-token']),
+    });
+  });
+
+  it("keeps the application's OAuth client secrets out of its environment", async () => {
+    const { logicFunctionExecutorService, driverWarmUp } =
       await createWarmUpExecutorService();
 
     await logicFunctionExecutorService.warmUp({
@@ -242,37 +307,42 @@ describe('LogicFunctionExecutorService.warmUp', () => {
       logicFunctionId: 'logic-function-id',
     });
 
-    expect(driverWarmUp).toHaveBeenCalledWith({
-      flatLogicFunction,
-      env: expect.objectContaining({
-        MY_VARIABLE: 'value',
-        APPLICATION_ID: FLAT_APPLICATION.id,
-      }),
-    });
+    const { env } = driverWarmUp.mock.calls[0][0];
+
+    expect(env).toMatchObject({ PROVIDER_CLIENT_ID: 'client-id' });
+    expect(env).not.toHaveProperty('PROVIDER_CLIENT_SECRET');
   });
 
-  it('does not warm up a function of a stopped application', async () => {
-    const { logicFunctionExecutorService, driverWarmUp } =
-      await createWarmUpExecutorService({ isApplicationStopped: true });
+  it('brings the executor up to date but does not warm up a function of a stopped application', async () => {
+    const {
+      logicFunctionExecutorService,
+      driverEnsureExecutorUpToDate,
+      driverWarmUp,
+    } = await createWarmUpExecutorService({ isApplicationStopped: true });
 
     await logicFunctionExecutorService.warmUp({
       workspaceId: 'workspace-id',
       logicFunctionId: 'logic-function-id',
     });
 
+    expect(driverEnsureExecutorUpToDate).toHaveBeenCalled();
     expect(driverWarmUp).not.toHaveBeenCalled();
   });
 
-  it('does not fail when the warm-up itself fails', async () => {
-    const { logicFunctionExecutorService } = await createWarmUpExecutorService({
-      driverWarmUp: jest.fn().mockRejectedValue(new Error('Lambda down')),
-    });
+  it('rethrows a failed executor update so the warm-up job retries it', async () => {
+    const { logicFunctionExecutorService, driverWarmUp } =
+      await createWarmUpExecutorService({
+        driverEnsureExecutorUpToDate: jest
+          .fn()
+          .mockRejectedValue(new Error('Lambda down')),
+      });
 
     await expect(
       logicFunctionExecutorService.warmUp({
         workspaceId: 'workspace-id',
         logicFunctionId: 'logic-function-id',
       }),
-    ).resolves.toBeUndefined();
+    ).rejects.toThrow('Lambda down');
+    expect(driverWarmUp).not.toHaveBeenCalled();
   });
 });

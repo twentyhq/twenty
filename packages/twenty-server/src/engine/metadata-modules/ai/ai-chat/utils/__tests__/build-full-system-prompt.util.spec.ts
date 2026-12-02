@@ -31,14 +31,24 @@ const USER_CONTEXT = {
 const EVEN_WORKSPACE_ID = '20202020-1c25-4d02-bf25-6aeccf7ea410';
 const ODD_WORKSPACE_ID = '20202020-1c25-4d02-bf25-6aeccf7ea419';
 
+const buildPromptText = (
+  ...args: Parameters<typeof buildFullSystemPrompt>
+): string => {
+  const { sharedSystemPrompt, conversationSystemPrompt } =
+    buildFullSystemPrompt(...args);
+
+  return [sharedSystemPrompt, conversationSystemPrompt].join('\n');
+};
+
 const buildPrompt = (
   isWorkspaceSetupThread?: boolean,
   workspaceId = EVEN_WORKSPACE_ID,
 ) =>
-  buildFullSystemPrompt({
+  buildPromptText({
     toolCatalog: [],
     skillCatalog: [],
     preloadedTools: [],
+    recordToolStyle: 'generic',
     userWorkspaceId: USER_WORKSPACE_ID,
     workspaceInstructions: WORKSPACE_INSTRUCTIONS_DOCUMENT,
     userContext: USER_CONTEXT,
@@ -72,10 +82,11 @@ describe('buildFullSystemPrompt', () => {
         toolId: PREVIEW_FRONT_COMPONENT_TOOL_NAME,
       },
     };
-    const prompt = buildFullSystemPrompt({
+    const prompt = buildPromptText({
       toolCatalog: [previewTool],
       skillCatalog: [],
       preloadedTools: [],
+      recordToolStyle: 'generic',
       userWorkspaceId: USER_WORKSPACE_ID,
       workspaceId: EVEN_WORKSPACE_ID,
     });
@@ -88,12 +99,13 @@ describe('buildFullSystemPrompt', () => {
 
   it('should inline referenced skills for the configured assistant', () => {
     const assistantDisplayName = 'Scout "CRM"';
-    const prompt = buildFullSystemPrompt({
+    const prompt = buildPromptText({
       toolCatalog: [],
       skillCatalog: [],
       referencedSkills: [REFERENCED_SKILL],
       assistantDisplayName,
       preloadedTools: [],
+      recordToolStyle: 'generic',
       userWorkspaceId: USER_WORKSPACE_ID,
       workspaceId: EVEN_WORKSPACE_ID,
     });
@@ -161,10 +173,11 @@ describe('buildFullSystemPrompt', () => {
     const buildPromptWithAttachment = (
       canAttachConversationToRecords: boolean,
     ) =>
-      buildFullSystemPrompt({
+      buildPromptText({
         toolCatalog: [],
         skillCatalog: [],
         preloadedTools: [],
+        recordToolStyle: 'generic',
         userWorkspaceId: USER_WORKSPACE_ID,
         workspaceId: EVEN_WORKSPACE_ID,
         canAttachConversationToRecords,
@@ -177,6 +190,96 @@ describe('buildFullSystemPrompt', () => {
       'attach_conversation_to_records',
     );
     expect(buildPrompt(false)).not.toContain('attach_conversation_to_records');
+  });
+
+  it('should keep everything specific to a member or a day out of the shared prompt', () => {
+    const buildForUser = (firstName: string) =>
+      buildFullSystemPrompt({
+        toolCatalog: [],
+        skillCatalog: [],
+        referencedSkills: [REFERENCED_SKILL],
+        preloadedTools: [],
+        recordToolStyle: 'generic',
+        userWorkspaceId: `${firstName}-user-workspace-id`,
+        workspaceInstructions: WORKSPACE_INSTRUCTIONS_DOCUMENT,
+        userContext: { ...USER_CONTEXT, firstName },
+        workspaceId: EVEN_WORKSPACE_ID,
+      });
+
+    const adaPrompt = buildForUser('Ada');
+    const gracePrompt = buildForUser('Grace');
+
+    expect(adaPrompt.sharedSystemPrompt).toBe(gracePrompt.sharedSystemPrompt);
+    expect(adaPrompt.sharedSystemPrompt).toContain(
+      'Always answer in bullet points.',
+    );
+    expect(adaPrompt.sharedSystemPrompt).not.toContain('Current date');
+    expect(adaPrompt.conversationSystemPrompt).toContain('User: Ada Lovelace');
+    expect(adaPrompt.conversationSystemPrompt).not.toContain('Grace');
+    expect(adaPrompt.conversationSystemPrompt).toContain('Current date');
+    expect(adaPrompt.conversationSystemPrompt).toContain(
+      'Always create a trigger first.',
+    );
+  });
+
+  it('should put the workspace schema in the shared prompt', () => {
+    const { sharedSystemPrompt, conversationSystemPrompt } =
+      buildFullSystemPrompt({
+        toolCatalog: [],
+        skillCatalog: [],
+        preloadedTools: [],
+        recordToolStyle: 'generic',
+        userWorkspaceId: USER_WORKSPACE_ID,
+        workspaceId: EVEN_WORKSPACE_ID,
+        workspaceSchema: [
+          {
+            nameSingular: 'company',
+            labelPlural: 'Companies',
+            isSystem: false,
+            fields: [],
+          },
+        ],
+      });
+
+    expect(sharedSystemPrompt).toContain('## Workspace Schema');
+    expect(sharedSystemPrompt).toContain('- company (Companies)');
+    expect(conversationSystemPrompt).not.toContain('## Workspace Schema');
+  });
+
+  it('should match the record tool guidance and catalog to the record tool style', () => {
+    const findManyPeopleTool: ToolIndexEntry = {
+      name: 'find_many_people',
+      label: 'Find people',
+      description: 'Find people',
+      category: ToolCategory.DATABASE_CRUD,
+      objectName: 'person',
+      operation: 'find_many',
+      executionRef: {
+        kind: 'database_crud',
+        objectNameSingular: 'person',
+        operation: 'find_many',
+      },
+    };
+    const buildForStyle = (recordToolStyle: 'generic' | 'perObject') =>
+      buildPromptText({
+        toolCatalog: [findManyPeopleTool],
+        skillCatalog: [],
+        preloadedTools: [],
+        recordToolStyle,
+        userWorkspaceId: USER_WORKSPACE_ID,
+        workspaceId: EVEN_WORKSPACE_ID,
+      });
+
+    const genericPrompt = buildForStyle('generic');
+    const perObjectPrompt = buildForStyle('perObject');
+
+    expect(genericPrompt).toContain('Record tools are always loaded');
+    expect(genericPrompt).not.toContain('`find_many_{object}`');
+    expect(perObjectPrompt).toContain(
+      'you still MUST call `learn_tools` first to learn the tool schema',
+    );
+    expect(perObjectPrompt).not.toContain('Record tools are always loaded');
+    expect(perObjectPrompt).toContain('`find_many_{object}`');
   });
 
   it('should end by scoping actions to the current participant', () => {

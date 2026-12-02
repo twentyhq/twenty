@@ -5,6 +5,7 @@ import {
   type State,
   waitUntilFunctionActiveV2,
 } from '@aws-sdk/client-lambda';
+import { Logger } from '@nestjs/common';
 import { isDefined } from 'twenty-shared/utils';
 
 import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
@@ -265,12 +266,43 @@ describe('LambdaDriver', () => {
     await driver.warmUp({
       flatLogicFunction: { id: 'logic-function-id' },
       env: { MY_VARIABLE: 'value' },
+      secretValues: [],
     });
 
     expect(functionNames).toEqual(['logic-function-id']);
     expect(payloads).toEqual([
       { isWarmUp: true, env: { MY_VARIABLE: 'value' } },
     ]);
+  });
+
+  it('redacts secret values from a failed warm-up in the logs', async () => {
+    state = 'Active';
+    client.middlewareStack.add(
+      () => async () => ({
+        response: {},
+        output: {
+          FunctionError: 'Unhandled',
+          Payload: buildInvokePayload(
+            '{"errorMessage":"Invalid key sk_live_secret_value"}',
+          ),
+          $metadata: {},
+        },
+      }),
+      { step: 'initialize', priority: 'high' },
+    );
+    const warn = jest
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation(() => undefined);
+
+    await driver.warmUp({
+      flatLogicFunction: { id: 'logic-function-id' },
+      env: { API_KEY: 'sk_live_secret_value' },
+      secretValues: ['sk_live_secret_value'],
+    });
+
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0][0]).toContain('Invalid key [REDACTED]');
+    expect(warn.mock.calls[0][0]).not.toContain('sk_live_secret_value');
   });
 
   it('rejects oversized browser requests before provisioning or invoking Lambda', async () => {

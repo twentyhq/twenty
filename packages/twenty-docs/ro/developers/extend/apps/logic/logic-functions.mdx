@@ -65,6 +65,7 @@ Pentru a apela o funcție logică declanșată de o rută dintr-o componentă fr
 </Note>
 * **cron**: Rulează funcția pe un program folosind o expresie CRON. Setați `spreadMs` pentru a împiedica toate spațiile de lucru să îl ruleze în același minut. Consultați [Distribuiți un cron între spațiile de lucru](#spread-a-cron-across-workspaces).
 * **databaseEvent**: Se execută când înregistrările unui obiect sunt create, actualizate, șterse, distruse, restaurate sau upsertate. Îl puteți limita la actualizările unor câmpuri și la înregistrările care îndeplinesc o condiție. Consultați [încărcăturile utile ale evenimentelor bazei de date](#database-event-trigger-payload).
+* **appEvent**: Se execută atunci când aplicația ta emite unul dintre evenimentele pe care le declară. Funcția primește apariția evenimentului. Consultă [Declanșarea unei funcții logice](/ro/developers/extend/apps/logic/events#triggering-a-logic-function).
 * **serverRoute**: Expune o singură rută HTTP la nivelul înregistrării. O funcție de tip **resolver** (declarată cu `serverRouteTriggerSettings`) rulează în workspace-ul proprietar și fie returnează un `Response` sincron, fie workspace-ul țintă ȘI funcția logică de pus în coadă; pe ramura de punere în coadă, platforma confirmă cu `202` și rulează acea **țintă** în coada worker-ului. Consultați [declanșatorul de rută de server](#server-route-trigger).
 
 <Note>
@@ -83,6 +84,8 @@ Puteți urmări jurnalele cu:
 ```bash filename="Terminal"
 twenty app logs
 ```
+
+Twenty înlocuiește valoarea fiecărei variabile secrete, așa cum este scrisă sau cu caractere escape JSON, precum și orice are forma unui JSON Web Token (ceea ce include tokenurile de acces pe care le injectează, inclusiv cele din rulări anterioare), cu `[REDACTED]` în jurnalele și erorile unei funcții. O valoare de variabilă mai scurtă de 8 caractere este lăsată așa cum este scrisă. Alte codificări, cum ar fi base64, nu sunt detectate, așa că nu înregistrați un secret într-o altă formă. Datele returnate de o funcție nu sunt modificate.
 
 </Note>
 
@@ -121,7 +124,7 @@ Tipul `RoutePayload` are următoarea structură:
 | `rawBody`                    | `string \| undefined`                                   | Corpul original al cererii în UTF-8, înainte de parsarea JSON. Util pentru verificarea semnăturilor de tip HMAC pentru webhook-uri (de exemplu, `X-Hub-Signature-256` de la GitHub, Stripe). `undefined` atunci când mediul de execuție nu a păstrat-o. |                                                                            |
 | `isBase64Encoded`            | `boolean`                                               | Indică dacă corpul este codificat în base64                                                                                                                                                                                                             |                                                                            |
 | `requestContext.http.method` | `string`                                                | Metoda HTTP (GET, POST, PUT, PATCH, DELETE)                                                                                                                                                                                                             |                                                                            |
-| `requestContext.http.path`   | `string`                                                | Calea brută a cererii                                                                                                                                                                                                                                   |                                                                            |
+| `requestContext.http.path`   | `șir`                                                   | Calea brută a cererii                                                                                                                                                                                                                                   |                                                                            |
 
 #### forwardedRequestHeaders
 
@@ -1065,7 +1068,7 @@ export default defineHealthCheck({
 });
 ```
 
-O verificare a membrului rulează atunci când un membru deschide aplicația în pagina sa de **preferințe Apps**, iar numai acel membru îi vede bannerul. Rulează ca acel membru: handler-ul primește `{ userWorkspaceId }` din sesiunea autentificată, iar variabilele cu domeniu de utilizator își păstrează valorile. Obiectul parametrului și ID-ul sunt obligatorii pentru acest mod. Nu rulează în setările aplicației pentru spațiul de lucru. Transmiteți `userWorkspaceId` la `listConnections()` pentru ca aceasta să returneze numai conexiunile acelui membru. O conexiune a cărei reîmprospătare a tokenului eșuează este omisă din listă, deci „nicio conexiune” acoperă și „reconectare”. Un buton fără `location` duce la fila General a aplicației din acea pagină.
+O verificare a membrului rulează atunci când un membru deschide aplicația în pagina sa de **preferințe Apps**, iar numai acel membru îi vede bannerul. Rulează ca acel membru: handler-ul primește `{ userWorkspaceId }` din sesiunea autentificată, iar variabilele cu domeniu de utilizator își păstrează valorile. Obiectul parametrului și ID-ul sunt obligatorii pentru acest mod. Nu rulează în setările aplicației pentru spațiul de lucru. Transmiteți `userWorkspaceId` la `listConnections()` pentru ca aceasta să returneze numai conexiunile acelui membru. O conexiune a cărei reîmprospătare a tokenului eșuează este omisă din listă, deci „nicio conexiune” acoperă și „reconectare”. Un buton fără `location` duce la fila Prezentare generală a aplicației din pagina respectivă.
 
 <Note>
   Verificările membrilor necesită Twenty 2.55.0 sau o versiune ulterioară. **Preferințele Apps** nu sunt încă activate

@@ -24,6 +24,7 @@ import { WAIT_FOR_EVENT_ACTION } from '@/workflow/workflow-steps/workflow-action
 import { DatabaseTriggerDefaultLabel } from '@/workflow/workflow-trigger/constants/DatabaseTriggerDefaultLabel';
 import { CRON_TRIGGER } from '@/workflow/workflow-trigger/constants/triggers/CronTrigger';
 import { MANUAL_TRIGGER } from '@/workflow/workflow-trigger/constants/triggers/ManualTrigger';
+import { APP_EVENT_TRIGGER } from '@/workflow/workflow-trigger/constants/triggers/AppEventTrigger';
 import { WEBHOOK_TRIGGER } from '@/workflow/workflow-trigger/constants/triggers/WebhookTrigger';
 import { type MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
@@ -164,6 +165,11 @@ export const WORKFLOW_STEP_DEFAULT_NAMES: Array<{
     type: 'WEBHOOK',
     name: WEBHOOK_TRIGGER.defaultLabel,
     label: msg`Webhook`,
+  },
+  {
+    type: 'APP_EVENT',
+    name: APP_EVENT_TRIGGER.defaultLabel,
+    label: msg`App event`,
   },
   {
     type: 'DATABASE_EVENT',

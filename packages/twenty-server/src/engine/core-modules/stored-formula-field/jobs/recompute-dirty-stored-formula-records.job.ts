@@ -1,4 +1,4 @@
-import { isNonEmptyArray } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { Process } from 'src/engine/core-modules/message-queue/decorators/process.decorator';
 import { Processor } from 'src/engine/core-modules/message-queue/decorators/processor.decorator';
@@ -20,12 +20,12 @@ export class RecomputeDirtyStoredFormulaRecordsJob {
   async handle(
     jobData: RecomputeDirtyStoredFormulaRecordsJobData,
   ): Promise<void> {
-    const isRunAcquired =
+    const runToken =
       await this.storedFormulaFieldDirtyRecordService.acquireRecomputeRun(
         jobData,
       );
 
-    if (!isRunAcquired) {
+    if (!isDefined(runToken)) {
       await this.storedFormulaFieldDirtyRecordService.scheduleRecompute(
         jobData,
       );
@@ -36,9 +36,10 @@ export class RecomputeDirtyStoredFormulaRecordsJob {
     try {
       await this.recomputeNextDirtyRecords(jobData);
     } finally {
-      await this.storedFormulaFieldDirtyRecordService.releaseRecomputeRun(
-        jobData,
-      );
+      await this.storedFormulaFieldDirtyRecordService.releaseRecomputeRun({
+        ...jobData,
+        runToken,
+      });
     }
   }
 
