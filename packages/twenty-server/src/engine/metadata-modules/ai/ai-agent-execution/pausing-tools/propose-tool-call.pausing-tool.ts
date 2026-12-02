@@ -97,17 +97,23 @@ const buildToolCallApprovalResponseSchema = (
   });
 };
 
+const parseStoredProposal = (
+  toolOutput: unknown,
+  key: 'proposal' | 'approvedProposal',
+) =>
+  proposedToolCallSchema.safeParse(
+    isPlainObject(toolOutput) && isPlainObject(toolOutput.result)
+      ? toolOutput.result[key]
+      : undefined,
+  );
+
 // a call whose resolved proposal cannot be read can still be shown, rejected or skipped as a
 // generic one, but never run: its record, snapshot and allowed edits are gone
 const readProposal = (
   input: ProposeToolCallToolInput,
   pendingToolOutput: unknown,
 ): { proposal: ProposedToolCall; isReadable: boolean } => {
-  const parsedProposal = proposedToolCallSchema.safeParse(
-    isPlainObject(pendingToolOutput) && isPlainObject(pendingToolOutput.result)
-      ? pendingToolOutput.result.proposal
-      : undefined,
-  );
+  const parsedProposal = parseStoredProposal(pendingToolOutput, 'proposal');
 
   return parsedProposal.success
     ? { proposal: parsedProposal.data, isReadable: true }
@@ -376,17 +382,26 @@ export const PROPOSE_TOOL_CALL_PAUSING_TOOL = definePausingTool<
       } satisfies ProposeToolCallToolResult,
     };
   },
-  toInterruptedToolResult: (input, runningToolOutput) => ({
-    success: false,
-    message:
-      'The user approved the call, but it was interrupted before its outcome was recorded, so it may or may not have run. Check before proposing it again.',
-    result: {
-      status: 'failed',
-      proposal: readProposal(input, runningToolOutput).proposal,
-      error:
-        'Interrupted before its outcome was recorded. It may or may not have run.',
-    } satisfies ProposeToolCallToolResult,
-  }),
+  toInterruptedToolResult: (input, runningToolOutput) => {
+    const approvedProposal = parseStoredProposal(
+      runningToolOutput,
+      'approvedProposal',
+    );
+
+    return {
+      success: false,
+      message:
+        'The user approved the call, but it was interrupted before its outcome was recorded, so it may or may not have run. Check before proposing it again.',
+      result: {
+        status: 'failed',
+        proposal: approvedProposal.success
+          ? approvedProposal.data
+          : readProposal(input, runningToolOutput).proposal,
+        error:
+          'Interrupted before its outcome was recorded. It may or may not have run.',
+      } satisfies ProposeToolCallToolResult,
+    };
+  },
   toSkippedToolResult: (input, pendingToolOutput) => ({
     success: true,
     message:

@@ -437,36 +437,44 @@ describe('PROPOSE_TOOL_CALL_PAUSING_TOOL', () => {
       );
     });
 
-    it('shows the edited draft while the approval waits, and keeps the proposal its answer is checked against', () => {
-      const editedArguments = { ...EMAIL_INPUT.arguments, subject: 'Terms' };
-      const approval = {
+    describe('approved as an edited draft', () => {
+      const DRAFT_ARGUMENTS = { ...EMAIL_INPUT.arguments, subject: 'Terms' };
+      const DRAFT_APPROVAL = {
         decision: 'approve',
         toolName: 'draft_email',
-        arguments: editedArguments,
+        arguments: DRAFT_ARGUMENTS,
       };
-      const emailCall = parseEmailCall();
+      const WAITING_RESULT = {
+        proposal: { toolName: 'send_email', arguments: EMAIL_INPUT.arguments },
+        approvedProposal: {
+          toolName: 'draft_email',
+          arguments: DRAFT_ARGUMENTS,
+        },
+      };
 
-      expect(
-        emailCall.queue?.toQueuedCompletion(approval)?.toolResult,
-      ).toMatchObject({
-        result: {
-          status: 'queued',
-          proposal: {
-            toolName: 'send_email',
-            arguments: EMAIL_INPUT.arguments,
-          },
-          approvedProposal: {
-            toolName: 'draft_email',
-            arguments: editedArguments,
-          },
-        },
+      it('shows the draft while it waits, and keeps the proposal its answer is checked against', () => {
+        const emailCall = parseEmailCall();
+
+        expect(
+          emailCall.queue?.toQueuedCompletion(DRAFT_APPROVAL)?.toolResult,
+        ).toMatchObject({ result: { status: 'queued', ...WAITING_RESULT } });
+        expect(emailCall.toRunningToolResult?.(DRAFT_APPROVAL)).toMatchObject({
+          result: { status: 'running', ...WAITING_RESULT },
+        });
       });
-      expect(emailCall.toRunningToolResult?.(approval)).toMatchObject({
-        result: {
-          status: 'running',
-          proposal: { toolName: 'send_email' },
-          approvedProposal: { toolName: 'draft_email' },
-        },
+
+      it('reports the draft, not the proposed send, when its run is interrupted', () => {
+        const interruptedCall = PROPOSE_TOOL_CALL_PAUSING_TOOL.parseCall(
+          EMAIL_INPUT,
+          parseEmailCall().toRunningToolResult?.(DRAFT_APPROVAL),
+        );
+
+        expect(interruptedCall?.toInterruptedToolResult?.()).toMatchObject({
+          result: {
+            status: 'failed',
+            proposal: { toolName: 'draft_email', arguments: DRAFT_ARGUMENTS },
+          },
+        });
       });
     });
 
