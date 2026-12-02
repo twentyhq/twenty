@@ -143,6 +143,7 @@ exports[`registry-derived override property maps derives the overridable propert
     "name",
     "position",
     "isVisible",
+    "isCollapsedByDefault",
     "isActive",
   ],
   "viewFilter": [],
