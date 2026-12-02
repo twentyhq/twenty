@@ -1,4 +1,3 @@
-import { inboxNamesByLegacyNameSelector } from '@/ai-chat/states/selectors/inboxNamesByLegacyNameSelector';
 import { useListenToObjectRecordOperationBrowserEvent } from '@/browser-event/hooks/useListenToObjectRecordOperationBrowserEvent';
 import { type ObjectRecordOperationBrowserEventDetail } from '@/browser-event/types/ObjectRecordOperationBrowserEventDetail';
 import { INBOX_VIEW_REFETCH_DEBOUNCE_IN_MS } from '@/inbox/constants/InboxViewRefetchDebounceInMs';
@@ -8,11 +7,11 @@ import { useRefetchFindManyRecords } from '@/object-record/hooks/useRefetchFindM
 import { isObjectRecordOperationTouchingFields } from '@/object-record/utils/isObjectRecordOperationTouchingFields';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
-import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import {
   INBOX_VIEW_PRESET_PARTICIPANT_FIELD_NAMES,
   INBOX_VIEW_PRESET_THREAD_FIELD_NAMES,
 } from 'twenty-shared/ai';
+import { StandardObjectNameSingular } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { useDebouncedCallback } from 'use-debounce';
 
@@ -24,13 +23,10 @@ type InboxViewLiveUpdateEffectProps = {
 export const InboxViewLiveUpdateEffect = ({
   objectMetadataItem,
 }: InboxViewLiveUpdateEffectProps) => {
-  const inboxNamesByLegacyName = useAtomStateValue(
-    inboxNamesByLegacyNameSelector,
-  );
   const participantObjectMetadataItem = useAtomFamilySelectorValue(
     objectMetadataItemFamilySelector,
     {
-      objectName: inboxNamesByLegacyName.agentChatThreadParticipant,
+      objectName: StandardObjectNameSingular.AgentChatThreadParticipant,
       objectNameType: 'singular',
     },
   );
