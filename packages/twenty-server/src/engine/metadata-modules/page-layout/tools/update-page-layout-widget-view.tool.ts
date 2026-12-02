@@ -79,8 +79,11 @@ export class UpdatePageLayoutWidgetViewTool extends BaseTool<
     const hasSettingsInput = Object.values(settingsInput).some(
       (value) => !isUndefined(value),
     );
+    const hasFiltersInput = [filters, filterGroups].some(
+      (value) => !isUndefined(value),
+    );
 
-    if (!hasSettingsInput && [filters, filterGroups].every(isUndefined)) {
+    if (!hasSettingsInput && !hasFiltersInput) {
       return {
         success: true,
         message: 'No changes requested',
@@ -106,10 +109,7 @@ export class UpdatePageLayoutWidgetViewTool extends BaseTool<
         })
       : {};
 
-    if (
-      isEmptyObject(viewSettings) &&
-      [filters, filterGroups].every(isUndefined)
-    ) {
+    if (isEmptyObject(viewSettings) && !hasFiltersInput) {
       return {
         success: true,
         message: `Widget "${widgetContext.flatWidget.title}" already has these settings; nothing changed.`,
