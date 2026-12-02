@@ -18,6 +18,7 @@ import { AiChatToolCallApprovalRecordChanges } from '@/ai-chat/tool-calls/compon
 import { StyledAiChatAskCard } from '@/ai-chat/tool-calls/components/StyledAiChatAskCard';
 import { StyledAiChatToolCallApprovalCardBody } from '@/ai-chat/tool-calls/components/StyledAiChatToolCallApprovalCardBody';
 import { getProposedToolCallLabel } from '@/ai-chat/tool-calls/utils/getProposedToolCallLabel';
+import { getProposedToolCallRecordTarget } from '@/ai-chat/tool-calls/utils/getProposedToolCallRecordTarget';
 import { readEmailDraftFromToolArguments } from '@/ai-chat/tool-calls/utils/readEmailDraftFromToolArguments';
 
 const StyledNote = styled.div<{ isError: boolean }>`
@@ -36,6 +37,7 @@ const FRONT_COMPONENT_STATUS_BY_APPROVAL_STATUS: Record<
   FrontComponentToolCallStatus
 > = {
   pending: 'approval-requested',
+  queued: 'approval-responded',
   running: 'approval-responded',
   approved: 'output-available',
   rejected: 'output-denied',
@@ -60,7 +62,9 @@ export const AiChatToolCallApprovalDecidedDetails = ({
     (status === 'conflict'
       ? t`The record changed since it was proposed, so nothing was run.`
       : undefined);
-  const { template, objectNameSingular, recordId } = proposal;
+  const { template } = proposal;
+  const { objectNameSingular, recordId } =
+    getProposedToolCallRecordTarget(proposal);
 
   const isEmail = template === 'email';
   const hasRecordFields =

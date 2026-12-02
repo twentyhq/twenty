@@ -508,6 +508,7 @@ export class WorkspaceMigrationValidateBuildAndRunService {
       fromToAllFlatEntityMaps,
       workspaceId,
       dependencyAllFlatEntityMaps,
+      workspaceAllFlatEntityMaps: allRelatedFlatEntityMaps,
       additionalCacheDataMaps,
       idByUniversalIdentifierByMetadataName:
         mergedIdByUniversalIdentifierByMetadataName,

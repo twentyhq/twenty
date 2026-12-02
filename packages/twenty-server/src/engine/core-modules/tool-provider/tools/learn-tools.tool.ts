@@ -11,7 +11,7 @@ const learnToolsAspectSchema = z.enum(['description', 'schema']);
 
 export type LearnToolsAspect = z.infer<typeof learnToolsAspectSchema>;
 
-export const learnToolsInputSchema = z.object({
+const learnToolsInputSchema = z.object({
   toolNames: z
     .array(z.string())
     .describe(
@@ -26,15 +26,15 @@ export const learnToolsInputSchema = z.object({
     ),
 });
 
-export type LearnToolsInput = z.infer<typeof learnToolsInputSchema>;
+type LearnToolsInput = z.infer<typeof learnToolsInputSchema>;
 
-export type LearnToolsResultEntry = {
+type LearnToolsResultEntry = {
   name: string;
   description?: string;
   inputSchema?: object;
 };
 
-export type LearnToolsResult = {
+type LearnToolsResult = {
   tools: LearnToolsResultEntry[];
   notFound: string[];
   suggestions?: Record<string, string[]>;
@@ -43,7 +43,7 @@ export type LearnToolsResult = {
   warnings?: string[];
 };
 
-export type LearnToolsOptions = {
+type LearnToolsOptions = {
   isToolAllowed?: (toolName: string) => boolean;
   spillLargeOutput?: boolean;
 };

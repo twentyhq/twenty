@@ -4,9 +4,9 @@ import { type SkillService } from 'src/engine/metadata-modules/skill/skill.servi
 
 export const LIST_SKILLS_TOOL_NAME = 'list_skills';
 
-export const listSkillsInputSchema = z.object({});
+const listSkillsInputSchema = z.object({});
 
-export type ListSkillsResult = {
+type ListSkillsResult = {
   skillNames: string[];
   message: string;
 };

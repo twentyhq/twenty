@@ -9,7 +9,6 @@ import { FilesFieldModule } from 'src/engine/core-modules/file/files-field/files
 import { RecordCrudModule } from 'src/engine/core-modules/record-crud/record-crud.module';
 import { TOOL_PROVIDERS } from 'src/engine/core-modules/tool-provider/constants/tool-providers.token';
 import { ActionToolProvider } from 'src/engine/core-modules/tool-provider/providers/action-tool.provider';
-import { DashboardToolProvider } from 'src/engine/core-modules/tool-provider/providers/dashboard-tool.provider';
 import { DatabaseToolProvider } from 'src/engine/core-modules/tool-provider/providers/database-tool.provider';
 import { LogicFunctionToolProvider } from 'src/engine/core-modules/tool-provider/providers/logic-function-tool.provider';
 import { McpToolProvider } from 'src/engine/core-modules/tool-provider/providers/mcp-tool.provider';
@@ -74,7 +73,6 @@ import { ToolRegistryService } from './services/tool-registry.service';
     RecordFilesResolverService,
     provideWorkspaceScopedRepository(FileEntity),
     ActionToolProvider,
-    DashboardToolProvider,
     FrontComponentToolProvider,
     DatabaseToolProvider,
     LogicFunctionToolProvider,
@@ -87,7 +85,6 @@ import { ToolRegistryService } from './services/tool-registry.service';
         databaseProvider: DatabaseToolProvider,
         logicFunctionProvider: LogicFunctionToolProvider,
         workflowProvider: WorkflowToolProvider,
-        dashboardProvider: DashboardToolProvider,
         frontComponentProvider: FrontComponentToolProvider,
         mcpProvider: McpToolProvider,
       ) => [
@@ -95,7 +92,6 @@ import { ToolRegistryService } from './services/tool-registry.service';
         databaseProvider,
         logicFunctionProvider,
         workflowProvider,
-        dashboardProvider,
         frontComponentProvider,
         mcpProvider,
       ],
@@ -104,7 +100,6 @@ import { ToolRegistryService } from './services/tool-registry.service';
         DatabaseToolProvider,
         LogicFunctionToolProvider,
         WorkflowToolProvider,
-        DashboardToolProvider,
         FrontComponentToolProvider,
         McpToolProvider,
       ],
