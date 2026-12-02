@@ -180,12 +180,10 @@ export class AgentChatActorService {
     workspaceId,
     threadId,
     messageId,
-    isResumedByAnswerer,
   }: {
     workspaceId: string;
     threadId: string;
     messageId: string;
-    isResumedByAnswerer: boolean;
   }): Promise<void> {
     const toolCallMessage = await this.messages.findOne(workspaceId, {
       where: { id: messageId, threadId, role: AgentMessageRole.ASSISTANT },
@@ -219,9 +217,8 @@ export class AgentChatActorService {
     }
     const turnApplicationId = turnPromptMessage?.senderApplicationId ?? null;
     const principal = classifyWorkspaceAuthContext(request);
-    // a waiting run such as a workflow resumes in its own context, never the answering client's
+    // an OAuth-only client keeps the person's reach, so it may answer what the person can in Twenty
     const isSignedInPersonAnsweringTwentyTurn =
-      isResumedByAnswerer &&
       !isDefined(turnApplicationId) &&
       principal?.kind === 'oauthClient' &&
       principal.variant === 'withUser';

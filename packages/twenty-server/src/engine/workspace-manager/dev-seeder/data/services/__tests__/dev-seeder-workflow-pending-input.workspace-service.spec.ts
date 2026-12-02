@@ -146,7 +146,6 @@ describe('seeded workflow pending input', () => {
                 workspaceId,
                 threadId: message.threadId,
                 messageId: message.id,
-                isResumedByAnswerer: false,
               }),
           ),
         ).resolves.toBeUndefined();

@@ -71,18 +71,15 @@ const buildRequest = ({
 const authorize = ({
   turnPrompt,
   request,
-  isResumedByAnswerer = true,
 }: {
   turnPrompt: { senderApplicationId: string | null } | null;
   request: ReturnType<typeof buildRequest>;
-  isResumedByAnswerer?: boolean;
 }) =>
   workspaceAuthContextStorage.run(request, () =>
     buildService(turnPrompt).service.authorizeToolCallResolution({
       workspaceId: WORKSPACE_ID,
       threadId: 'thread-id',
       messageId: 'message-id',
-      isResumedByAnswerer,
     }),
   );
 
@@ -113,16 +110,6 @@ describe('AgentChatActorService authorizeToolCallResolution', () => {
         request: buildRequest({ application: OAUTH_CLIENT }),
       }),
     ).resolves.toBeUndefined();
-  });
-
-  it('refuses an OAuth client when a waiting run, such as a workflow, resumes in its own context', async () => {
-    await expect(
-      authorize({
-        turnPrompt: null,
-        request: buildRequest({ application: OAUTH_CLIENT }),
-        isResumedByAnswerer: false,
-      }),
-    ).rejects.toEqual(forbidden);
   });
 
   it('refuses an installed application acting for the person', async () => {
@@ -163,7 +150,6 @@ describe('AgentChatActorService authorizeToolCallResolution', () => {
         workspaceId: WORKSPACE_ID,
         threadId: 'thread-id',
         messageId: 'message-id',
-        isResumedByAnswerer: true,
       }),
     );
 

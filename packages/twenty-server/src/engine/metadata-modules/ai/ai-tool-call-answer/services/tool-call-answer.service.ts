@@ -511,7 +511,6 @@ export class ToolCallAnswerService {
       workspaceId: workspace.id,
       threadId,
       messageId,
-      isResumedByAnswerer: isStartingChatTurn,
     });
   }
 
