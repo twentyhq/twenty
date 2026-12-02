@@ -568,6 +568,7 @@ type Application {
   objects: [Object!]!
   packageJsonChecksum: String
   packageJsonFileId: UUID
+  pendingPermissions: ApplicationPendingPermissions
   primaryPublicDomainId: UUID
   requestedIframeMediaPermissions: [IframeMediaPermission!]!
   requestedRoleId: UUID
@@ -861,6 +862,29 @@ type ApplicationMonitoringVersion {
   failedRunCount: Int!
   runCount: Int!
   version: String!
+}
+
+type ApplicationPendingObjectPermission {
+  canCreateObjectRecords: Boolean!
+  canDestroyObjectRecords: Boolean!
+  canReadObjectRecords: Boolean!
+  canSoftDeleteObjectRecords: Boolean!
+  canUpdateObjectRecords: Boolean!
+  objectMetadataId: UUID!
+  objectUniversalIdentifier: String!
+}
+
+type ApplicationPendingPermissions {
+  canAccessAllAgentChatChannels: Boolean!
+  canAccessAllTools: Boolean!
+  canCreateAllObjectRecords: Boolean!
+  canDestroyAllObjectRecords: Boolean!
+  canReadAllObjectRecords: Boolean!
+  canSoftDeleteAllObjectRecords: Boolean!
+  canUpdateAllObjectRecords: Boolean!
+  canUpdateAllSettings: Boolean!
+  objectPermissions: [ApplicationPendingObjectPermission!]!
+  permissionFlagUniversalIdentifiers: [String!]!
 }
 
 type ApplicationPreferences {
@@ -3647,6 +3671,7 @@ type Mutation {
   addAgentChatThreadParticipants(input: AddAgentChatThreadParticipantsInput!): [UUID!]!
   addQueryToEventStream(input: AddQuerySubscriptionInput!): Boolean!
   approveApplicationIframeMediaPermissions(applicationId: UUID!, approvedIframeMediaPermissions: [IframeMediaPermissionInput!]!): Application!
+  approveApplicationPendingPermissions(applicationId: UUID!): Application!
   archiveInboxThread(input: ArchiveInboxThreadInput!): Boolean!
   assignAgentChatThread(assigneeWorkspaceMemberId: UUID, threadId: UUID!): Boolean!
   assignRoleToAgent(agentId: UUID!, roleId: UUID!): Boolean!

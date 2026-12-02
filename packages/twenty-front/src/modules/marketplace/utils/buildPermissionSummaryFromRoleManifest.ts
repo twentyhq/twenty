@@ -7,7 +7,12 @@ import { t } from '@lingui/core/macro';
 import { type LegacyCompliantRoleManifest } from 'twenty-shared/application';
 import { SystemPermissionFlag } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
-import { IconAddressBook, IconSettings, IconTool } from 'twenty-ui/icon';
+import {
+  IconAddressBook,
+  IconHash,
+  IconSettings,
+  IconTool,
+} from 'twenty-ui/icon';
 
 export type { PermissionSummaryItem } from '@/marketplace/types/PermissionSummaryItem';
 
@@ -70,6 +75,9 @@ export const buildPermissionSummaryFromRoleManifest = (
       : []),
     ...(defaultRole.canAccessAllTools
       ? [{ Icon: IconTool, label: t`Use all tools` }]
+      : []),
+    ...(defaultRole.canAccessAllAgentChatChannels
+      ? [{ Icon: IconHash, label: t`Read and reply in all channels` }]
       : []),
     ...buildPermissionFlagSummary(
       permissionFlagUniversalIdentifiers.filter(

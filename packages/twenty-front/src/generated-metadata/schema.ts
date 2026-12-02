@@ -608,6 +608,7 @@ export type Application = {
   objects: Array<Object>;
   packageJsonChecksum?: Maybe<Scalars['String']['output']>;
   packageJsonFileId?: Maybe<Scalars['UUID']['output']>;
+  pendingPermissions?: Maybe<ApplicationPendingPermissions>;
   primaryPublicDomainId?: Maybe<Scalars['UUID']['output']>;
   requestedIframeMediaPermissions: Array<IframeMediaPermission>;
   requestedRoleId?: Maybe<Scalars['UUID']['output']>;
@@ -926,6 +927,31 @@ export type ApplicationMonitoringVersion = {
   failedRunCount: Scalars['Int']['output'];
   runCount: Scalars['Int']['output'];
   version: Scalars['String']['output'];
+};
+
+export type ApplicationPendingObjectPermission = {
+  __typename?: 'ApplicationPendingObjectPermission';
+  canCreateObjectRecords: Scalars['Boolean']['output'];
+  canDestroyObjectRecords: Scalars['Boolean']['output'];
+  canReadObjectRecords: Scalars['Boolean']['output'];
+  canSoftDeleteObjectRecords: Scalars['Boolean']['output'];
+  canUpdateObjectRecords: Scalars['Boolean']['output'];
+  objectMetadataId: Scalars['UUID']['output'];
+  objectUniversalIdentifier: Scalars['String']['output'];
+};
+
+export type ApplicationPendingPermissions = {
+  __typename?: 'ApplicationPendingPermissions';
+  canAccessAllAgentChatChannels: Scalars['Boolean']['output'];
+  canAccessAllTools: Scalars['Boolean']['output'];
+  canCreateAllObjectRecords: Scalars['Boolean']['output'];
+  canDestroyAllObjectRecords: Scalars['Boolean']['output'];
+  canReadAllObjectRecords: Scalars['Boolean']['output'];
+  canSoftDeleteAllObjectRecords: Scalars['Boolean']['output'];
+  canUpdateAllObjectRecords: Scalars['Boolean']['output'];
+  canUpdateAllSettings: Scalars['Boolean']['output'];
+  objectPermissions: Array<ApplicationPendingObjectPermission>;
+  permissionFlagUniversalIdentifiers: Array<Scalars['String']['output']>;
 };
 
 export type ApplicationPreferences = {
@@ -3836,6 +3862,7 @@ export type Mutation = {
   addAgentChatThreadParticipants: Array<Scalars['UUID']['output']>;
   addQueryToEventStream: Scalars['Boolean']['output'];
   approveApplicationIframeMediaPermissions: Application;
+  approveApplicationPendingPermissions: Application;
   archiveInboxThread: Scalars['Boolean']['output'];
   assignAgentChatThread: Scalars['Boolean']['output'];
   assignRoleToAgent: Scalars['Boolean']['output'];
@@ -4186,6 +4213,11 @@ export type MutationAddQueryToEventStreamArgs = {
 export type MutationApproveApplicationIframeMediaPermissionsArgs = {
   applicationId: Scalars['UUID']['input'];
   approvedIframeMediaPermissions: Array<IframeMediaPermissionInput>;
+};
+
+
+export type MutationApproveApplicationPendingPermissionsArgs = {
+  applicationId: Scalars['UUID']['input'];
 };
 
 

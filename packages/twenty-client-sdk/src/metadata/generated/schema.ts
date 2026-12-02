@@ -440,6 +440,7 @@ export interface Application {
     objects: Object[]
     packageJsonChecksum?: Scalars['String']
     packageJsonFileId?: Scalars['UUID']
+    pendingPermissions?: ApplicationPendingPermissions
     primaryPublicDomainId?: Scalars['UUID']
     requestedIframeMediaPermissions: IframeMediaPermission[]
     requestedRoleId?: Scalars['UUID']
@@ -730,6 +731,31 @@ export interface ApplicationMonitoringVersion {
     runCount: Scalars['Int']
     version: Scalars['String']
     __typename: 'ApplicationMonitoringVersion'
+}
+
+export interface ApplicationPendingObjectPermission {
+    canCreateObjectRecords: Scalars['Boolean']
+    canDestroyObjectRecords: Scalars['Boolean']
+    canReadObjectRecords: Scalars['Boolean']
+    canSoftDeleteObjectRecords: Scalars['Boolean']
+    canUpdateObjectRecords: Scalars['Boolean']
+    objectMetadataId: Scalars['UUID']
+    objectUniversalIdentifier: Scalars['String']
+    __typename: 'ApplicationPendingObjectPermission'
+}
+
+export interface ApplicationPendingPermissions {
+    canAccessAllAgentChatChannels: Scalars['Boolean']
+    canAccessAllTools: Scalars['Boolean']
+    canCreateAllObjectRecords: Scalars['Boolean']
+    canDestroyAllObjectRecords: Scalars['Boolean']
+    canReadAllObjectRecords: Scalars['Boolean']
+    canSoftDeleteAllObjectRecords: Scalars['Boolean']
+    canUpdateAllObjectRecords: Scalars['Boolean']
+    canUpdateAllSettings: Scalars['Boolean']
+    objectPermissions: ApplicationPendingObjectPermission[]
+    permissionFlagUniversalIdentifiers: Scalars['String'][]
+    __typename: 'ApplicationPendingPermissions'
 }
 
 export interface ApplicationPreferences {
@@ -2509,6 +2535,7 @@ export interface Mutation {
     addAgentChatThreadParticipants: Scalars['UUID'][]
     addQueryToEventStream: Scalars['Boolean']
     approveApplicationIframeMediaPermissions: Application
+    approveApplicationPendingPermissions: Application
     archiveInboxThread: Scalars['Boolean']
     assignAgentChatThread: Scalars['Boolean']
     assignRoleToAgent: Scalars['Boolean']
@@ -5155,6 +5182,7 @@ export interface ApplicationGenqlSelection{
     objects?: ObjectGenqlSelection
     packageJsonChecksum?: boolean | number
     packageJsonFileId?: boolean | number
+    pendingPermissions?: ApplicationPendingPermissionsGenqlSelection
     primaryPublicDomainId?: boolean | number
     requestedIframeMediaPermissions?: IframeMediaPermissionGenqlSelection
     requestedRoleId?: boolean | number
@@ -5459,6 +5487,33 @@ export interface ApplicationMonitoringVersionGenqlSelection{
     failedRunCount?: boolean | number
     runCount?: boolean | number
     version?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface ApplicationPendingObjectPermissionGenqlSelection{
+    canCreateObjectRecords?: boolean | number
+    canDestroyObjectRecords?: boolean | number
+    canReadObjectRecords?: boolean | number
+    canSoftDeleteObjectRecords?: boolean | number
+    canUpdateObjectRecords?: boolean | number
+    objectMetadataId?: boolean | number
+    objectUniversalIdentifier?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface ApplicationPendingPermissionsGenqlSelection{
+    canAccessAllAgentChatChannels?: boolean | number
+    canAccessAllTools?: boolean | number
+    canCreateAllObjectRecords?: boolean | number
+    canDestroyAllObjectRecords?: boolean | number
+    canReadAllObjectRecords?: boolean | number
+    canSoftDeleteAllObjectRecords?: boolean | number
+    canUpdateAllObjectRecords?: boolean | number
+    canUpdateAllSettings?: boolean | number
+    objectPermissions?: ApplicationPendingObjectPermissionGenqlSelection
+    permissionFlagUniversalIdentifiers?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -7515,6 +7570,7 @@ export interface MutationGenqlSelection{
     addAgentChatThreadParticipants?: { __args: {input: AddAgentChatThreadParticipantsInput} }
     addQueryToEventStream?: { __args: {input: AddQuerySubscriptionInput} }
     approveApplicationIframeMediaPermissions?: (ApplicationGenqlSelection & { __args: {applicationId: Scalars['UUID'], approvedIframeMediaPermissions: IframeMediaPermissionInput[]} })
+    approveApplicationPendingPermissions?: (ApplicationGenqlSelection & { __args: {applicationId: Scalars['UUID']} })
     archiveInboxThread?: { __args: {input: ArchiveInboxThreadInput} }
     assignAgentChatThread?: { __args: {assigneeWorkspaceMemberId?: (Scalars['UUID'] | null), threadId: Scalars['UUID']} }
     assignRoleToAgent?: { __args: {agentId: Scalars['UUID'], roleId: Scalars['UUID']} }
@@ -10611,6 +10667,22 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     export const isApplicationMonitoringVersion = (obj?: { __typename?: any } | null): obj is ApplicationMonitoringVersion => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isApplicationMonitoringVersion"')
       return ApplicationMonitoringVersion_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const ApplicationPendingObjectPermission_possibleTypes: string[] = ['ApplicationPendingObjectPermission']
+    export const isApplicationPendingObjectPermission = (obj?: { __typename?: any } | null): obj is ApplicationPendingObjectPermission => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isApplicationPendingObjectPermission"')
+      return ApplicationPendingObjectPermission_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const ApplicationPendingPermissions_possibleTypes: string[] = ['ApplicationPendingPermissions']
+    export const isApplicationPendingPermissions = (obj?: { __typename?: any } | null): obj is ApplicationPendingPermissions => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isApplicationPendingPermissions"')
+      return ApplicationPendingPermissions_possibleTypes.includes(obj.__typename)
     }
     
 
