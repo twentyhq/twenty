@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import { randomBytes, randomUUID } from 'crypto';
 
+import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 
 import { ConnectionProviderExceptionCode } from 'src/engine/core-modules/application/connection-provider/connection-provider-exception-code.enum';
@@ -92,6 +93,14 @@ export class ConnectionProviderAuthorizationStateService {
   }
 
   async verifyOrThrow(state: string): Promise<AppOAuthStateJwtPayload> {
+    // A repeated `state` query parameter reaches this method as an array.
+    if (!isNonEmptyString(state)) {
+      throw new ConnectionProviderException(
+        'OAuth state signature invalid or expired',
+        ConnectionProviderExceptionCode.INVALID_STATE,
+      );
+    }
+
     // A signed state carries dots and a reference never does, so the custom flow needs no cache read.
     const signedState = state.includes('.')
       ? state
