@@ -154,7 +154,10 @@ describe('Stored formula fields reading a to-one lookup', () => {
         type: FieldMetadataType.NUMBER,
         objectMetadataId: supplierObjectMetadataId,
         isLabelSyncedWithName: false,
-        formula: { expression: 'count(gadgets) * region.rate' },
+        formula: {
+          expression: 'count(gadgets) * region.rate',
+          evaluation: 'STORED',
+        },
       },
       gqlFields: 'id formula',
     });
@@ -247,7 +250,10 @@ describe('Stored formula fields reading a to-one lookup', () => {
         type: FieldMetadataType.NUMBER,
         objectMetadataId: regionObjectMetadataId,
         isLabelSyncedWithName: false,
-        formula: { expression: 'sum(suppliers.regionWeightedCount)' },
+        formula: {
+          expression: 'sum(suppliers.regionWeightedCount)',
+          evaluation: 'STORED',
+        },
       },
       gqlFields: 'id',
     });
