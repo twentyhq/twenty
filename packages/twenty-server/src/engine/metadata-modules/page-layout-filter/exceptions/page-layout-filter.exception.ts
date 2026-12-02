@@ -23,11 +23,15 @@ const getPageLayoutFilterExceptionUserFriendlyMessage = (
 };
 
 export class PageLayoutFilterException extends CustomException<PageLayoutFilterExceptionCode> {
-  constructor(
-    message: string,
-    code: PageLayoutFilterExceptionCode,
-    { userFriendlyMessage }: { userFriendlyMessage?: MessageDescriptor } = {},
-  ) {
+  constructor({
+    message,
+    code,
+    userFriendlyMessage,
+  }: {
+    message: string;
+    code: PageLayoutFilterExceptionCode;
+    userFriendlyMessage?: MessageDescriptor;
+  }) {
     super(message, code, {
       userFriendlyMessage:
         userFriendlyMessage ??
