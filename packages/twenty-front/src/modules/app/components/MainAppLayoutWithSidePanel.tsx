@@ -20,10 +20,6 @@ const StyledRow = styled.div`
     display: block;
     min-height: auto;
     min-width: auto;
-
-    > *:not(:first-child) {
-      display: none;
-    }
   }
 `;
 
@@ -56,6 +52,14 @@ const StyledContent = styled.div`
   }
 `;
 
+const StyledAuxiliaryPanels = styled.div`
+  display: contents;
+
+  @media print {
+    display: none;
+  }
+`;
+
 export const MainAppLayoutWithSidePanel = () => {
   const isMobile = useIsMobile();
 
@@ -73,7 +77,9 @@ export const MainAppLayoutWithSidePanel = () => {
           <LogConsole />
         </StyledMainColumn>
       </SplitView>
-      {isMobile ? <CommandMenuForMobile /> : <SidePanelForDesktop />}
+      <StyledAuxiliaryPanels>
+        {isMobile ? <CommandMenuForMobile /> : <SidePanelForDesktop />}
+      </StyledAuxiliaryPanels>
     </StyledRow>
   );
 };

@@ -1,5 +1,5 @@
 import { type ErrorLike } from '@apollo/client';
-import { type ReactNode } from 'react';
+import { useContext, type ReactNode } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
 import { TimelineActivityContext } from '@/activities/timeline-activities/contexts/TimelineActivityContext';
@@ -21,6 +21,9 @@ import { PageCardLayout } from '@/ui/layout/page/components/PageCardLayout';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { RecordShowPageHeader } from '@/object-record/record-show/components/RecordShowPageHeader';
 import { RecordShowPageTitle } from '@/object-record/record-show/components/RecordShowPageTitle';
+import { PageCardHeader } from '@/ui/layout/page/components/PageCardHeader';
+import { SplitViewOtherPaneToggle } from '@/object-record/record-split-view/components/SplitViewOtherPaneToggle';
+import { SplitViewPaneContext } from '@/object-record/record-split-view/contexts/SplitViewPaneContext';
 import { SplitViewPaneCloseButton } from '@/object-record/record-split-view/components/SplitViewPaneCloseButton';
 
 type RecordShowPageShellProps = {
@@ -51,6 +54,8 @@ export const RecordShowPageShell = ({
   isRecordIdentifierBarHidden = false,
 }: RecordShowPageShellProps) => {
   const isInSidePanel = useWorkspaceSurface().type === 'side-panel';
+  const splitViewPane = useContext(SplitViewPaneContext);
+  const shouldShowSplitViewHeader = !isInSidePanel && isDefined(splitViewPane);
   const isLayoutCustomizationModeEnabled = useAtomStateValue(
     isLayoutCustomizationModeEnabledState,
   );
@@ -72,7 +77,20 @@ export const RecordShowPageShell = ({
     return (
       <>
         {resourceEffect}
-        <WorkspaceRouteUnavailable />
+        {shouldShowSplitViewHeader ? (
+          <PageCardLayout
+            header={
+              <PageCardHeader
+                breadcrumb={<SplitViewOtherPaneToggle />}
+                actionButton={<SplitViewPaneCloseButton />}
+              />
+            }
+          >
+            <WorkspaceRouteUnavailable />
+          </PageCardLayout>
+        ) : (
+          <WorkspaceRouteUnavailable />
+        )}
       </>
     );
   }

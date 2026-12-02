@@ -1,6 +1,10 @@
 import { AppPath } from 'twenty-shared/types';
 import { isValidElement, type ReactElement } from 'react';
-import { createMemoryRouter, matchRoutes } from 'react-router-dom';
+import {
+  createMemoryRouter,
+  matchRoutes,
+  type RouteObject,
+} from 'react-router-dom';
 
 import { getWorkspaceRouteObjectsForSurface } from '@/app/routing/utils/getWorkspaceRouteObjectsForSurface';
 import { createWorkspaceRouteObjects } from '@/app/routing/utils/createWorkspaceRouteObjects';
@@ -86,7 +90,9 @@ describe('workspace route objects', () => {
       SettingsProtectedRouteWrapper,
     );
     expect(matchRoutes(panelRoutes, '/settings/billing')).toBeNull();
-    expect(matchRoutes(mainRoutes, '/settings/billing')).not.toBeNull();
+    expect(
+      matchRoutes<RouteObject>(mainRoutes, '/settings/billing'),
+    ).not.toBeNull();
   });
 
   it.each([

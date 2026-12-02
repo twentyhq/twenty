@@ -29,6 +29,10 @@ const StyledPane = styled.div`
     display: block;
     min-height: auto;
     min-width: auto;
+
+    &[data-is-hidden-when-printing='true'] {
+      display: none;
+    }
   }
 `;
 
@@ -42,6 +46,15 @@ export const SplitView = ({ children }: SplitViewProps) => {
     splitView?.paneLocations.firstPaneLocation,
   );
   const isMobile = useIsMobile();
+  const isInSplitView = isDefined(splitView);
+  const isFirstPaneHidden =
+    isInSplitView && (isMobile || visibility.hiddenPane === 'first');
+  const isSecondPaneHidden = !isMobile && visibility.hiddenPane === 'second';
+  const shouldPrintSecondPane =
+    isInSplitView &&
+    !isSecondPaneHidden &&
+    (isFirstPaneHidden ||
+      splitView.paneLocations.secondPaneLocation.type === 'record');
 
   return (
     <>
@@ -49,15 +62,13 @@ export const SplitView = ({ children }: SplitViewProps) => {
         revealId={splitView?.splitViewHistoryState.secondPaneRevealId}
         revealSecondPane={visibility.revealSecondPane}
       />
-      <SplitViewRecordParentViewsEffect isInSplitView={isDefined(splitView)} />
+      <SplitViewRecordParentViewsEffect isInSplitView={isInSplitView} />
       <StyledPane
-        data-is-hidden={
-          isDefined(splitView) &&
-          (isMobile || visibility.hiddenPane === 'first')
-        }
+        data-is-hidden={isFirstPaneHidden}
+        data-is-hidden-when-printing={shouldPrintSecondPane}
         data-is-list-beside-record={
-          isDefined(splitView) &&
-          visibility.hiddenPane !== 'second' &&
+          isInSplitView &&
+          !isSecondPaneHidden &&
           splitView.paneLocations.firstPaneLocation.type === 'list' &&
           splitView.paneLocations.secondPaneLocation.type === 'record'
         }
@@ -70,9 +81,10 @@ export const SplitView = ({ children }: SplitViewProps) => {
           {children}
         </SplitViewPaneProvider>
       </StyledPane>
-      {isDefined(splitView) && (
+      {isInSplitView && (
         <StyledPane
-          data-is-hidden={!isMobile && visibility.hiddenPane === 'second'}
+          data-is-hidden={isSecondPaneHidden}
+          data-is-hidden-when-printing={!shouldPrintSecondPane}
         >
           <SplitViewPaneProvider
             pane="second"

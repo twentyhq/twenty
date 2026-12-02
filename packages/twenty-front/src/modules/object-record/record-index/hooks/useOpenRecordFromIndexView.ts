@@ -52,7 +52,12 @@ export const useOpenRecordFromIndexView = () => {
 
   const openRecordFromIndexView = useCallback(
     ({ recordId }: { recordId: string }) => {
+      const parentViewId =
+        store.get(currentObjectMetadataItemIdState) === objectMetadataItem.id
+          ? store.get(currentViewIdState)
+          : undefined;
       const parentView = {
+        parentViewId,
         parentViewComponentId: recordIndexId,
         parentViewObjectNameSingular: objectNameSingular,
         parentViewFilterGroups: store.get(currentRecordFilterGroups),
@@ -66,15 +71,11 @@ export const useOpenRecordFromIndexView = () => {
         closeSidePanelMenu();
       }
 
-      const isContextStoreViewOfThisObject =
-        store.get(currentObjectMetadataItemIdState) === objectMetadataItem.id;
       openRecord({
         parentView,
         openRecordIn,
         recordId,
-        listViewId: isContextStoreViewOfThisObject
-          ? store.get(currentViewIdState)
-          : undefined,
+        listViewId: parentViewId,
         resetSidePanelNavigationStack: true,
       });
     },

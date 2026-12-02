@@ -1,4 +1,5 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
+import { createStore, Provider } from 'jotai';
 import { useEffect } from 'react';
 import {
   MemoryRouter,
@@ -10,6 +11,11 @@ import {
 import { type WorkspaceRouteObject } from '@/app/routing/types/WorkspaceRouteObject';
 import { getWorkspaceRouteObjectsForSurface } from '@/app/routing/utils/getWorkspaceRouteObjectsForSurface';
 import { MainAppLayoutWithSidePanel } from '@/app/components/MainAppLayoutWithSidePanel';
+
+import { WorkspaceRouteObjectsContext } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
+import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
+import { type SplitViewPane } from '@/object-record/record-split-view/types/SplitViewPane';
+import { getSplitViewPaneContextStoreInstanceId } from '@/object-record/record-split-view/utils/getSplitViewPaneContextStoreInstanceId';
 
 const mockProviderStats = { current: 0, max: 0 };
 const mockSeenParams: Record<string, string | undefined>[] = [];
@@ -65,6 +71,10 @@ const routeObjects: WorkspaceRouteObject[] = [
     handle: { workspaceSurfaces: ['main'] },
   },
   {
+    path: '/object/:objectNameSingular/:objectRecordId',
+    element: <div>record page</div>,
+  },
+  {
     path: '/settings/*',
     element: <div>settings page</div>,
     handle: { workspaceSurfaces: ['main'] },
@@ -92,6 +102,7 @@ const MainSurfaceRoutes = () =>
 
 describe('MainAppLayoutWithSidePanel', () => {
   it('hosts one route context store provider that reads the matched leaf params', async () => {
+    mockProviderStats.max = 0;
     render(
       <MemoryRouter initialEntries={['/objects/companies']}>
         <NavigateProbeEffect />
@@ -113,5 +124,65 @@ describe('MainAppLayoutWithSidePanel', () => {
 
     expect(mockSeenParams.at(-1)?.objectNamePlural).toBeUndefined();
     expect(mockProviderStats.max).toBe(1);
+  });
+
+  it('restores both pane contexts and transfers the retained view only to its matching standalone record', () => {
+    const store = createStore();
+    const parentView = (pane: SplitViewPane) =>
+      store.get(
+        contextStoreRecordShowParentViewComponentState.atomFamily({
+          instanceId: getSplitViewPaneContextStoreInstanceId(pane),
+        }),
+      );
+    const first = {
+      parentViewComponentId: 'company-list',
+      parentViewObjectNameSingular: 'company',
+      parentViewFilters: [],
+      parentViewFilterGroups: [],
+      parentViewSorts: [],
+    };
+    const second = { ...first, parentViewComponentId: 'related-companies' };
+    const standaloneRecordPathname = '/object/company/b';
+    const retained = {
+      state: {
+        splitView: { standaloneRecordPathname, parentViews: { first: second } },
+      },
+    };
+    render(
+      <Provider store={store}>
+        <MemoryRouter
+          initialEntries={[
+            {
+              pathname: '/object/company/a/split/object/company/b',
+              state: { splitView: { parentViews: { first, second } } },
+            },
+          ]}
+        >
+          <WorkspaceRouteObjectsContext.Provider value={routeObjects}>
+            <NavigateProbeEffect />
+            <MainAppLayoutWithSidePanel />
+          </WorkspaceRouteObjectsContext.Provider>
+        </MemoryRouter>
+      </Provider>,
+    );
+    expect([parentView('first'), parentView('second')]).toEqual([
+      first,
+      second,
+    ]);
+
+    act(() => {
+      void navigateRef.current?.('/settings/profile', retained);
+    });
+    expect([parentView('first'), parentView('second')]).toEqual([
+      first,
+      second,
+    ]);
+    act(() => {
+      void navigateRef.current?.(standaloneRecordPathname, retained);
+    });
+    expect([parentView('first'), parentView('second')]).toEqual([
+      second,
+      undefined,
+    ]);
   });
 });
