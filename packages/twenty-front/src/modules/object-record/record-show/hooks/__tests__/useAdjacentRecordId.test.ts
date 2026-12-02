@@ -5,21 +5,31 @@ import { useAdjacentRecordId } from '@/object-record/record-show/hooks/useAdjace
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { getJestMetadataAndApolloMocksWrapper } from '~/testing/jest/getJestMetadataAndApolloMocksWrapper';
 
-let mockCursorId = 'previous-record';
+const mockRecord = { cursorId: 'previous-record', boundaryId: 'first-record' };
 
 jest.mock('@/object-record/hooks/useFindManyRecords', () => ({
   useFindManyRecords: ({
     skip,
     recordGqlFields,
-    fetchPolicy,
+    cursorFilter,
   }: UseFindManyRecordsParams<ObjectRecord>) => {
-    if (recordGqlFields?.deletedAt) {
-      return { records: [{ id: mockCursorId }], loading: false };
+    if (recordGqlFields?.deletedAt === true) {
+      return {
+        records: [{ id: mockRecord.cursorId }],
+        pageInfo: { endCursor: 'opaque-cursor' },
+        loading: false,
+      };
     }
 
-    const isBoundaryQuery = !skip && fetchPolicy !== 'network-only';
+    const isBoundaryQuery = skip !== true && cursorFilter === undefined;
+    if (skip !== true && !isBoundaryQuery) {
+      expect(cursorFilter).toEqual({
+        cursor: 'opaque-cursor',
+        cursorDirection: 'after',
+      });
+    }
     return {
-      records: isBoundaryQuery ? [{ id: 'first-record' }] : [],
+      records: isBoundaryQuery ? [{ id: mockRecord.boundaryId }] : [],
       loading: false,
       totalCount: 0,
     };
@@ -41,7 +51,10 @@ it('finishes without a target for a stale cursor and wraps once the current reco
     adjacentRecordId: undefined,
     isLoading: false,
   });
-  mockCursorId = 'last-record';
+  mockRecord.cursorId = 'last-record';
   rerender();
   expect(result.current.adjacentRecordId).toBe('first-record');
+  mockRecord.boundaryId = 'last-record';
+  rerender();
+  expect(result.current.adjacentRecordId).toBeUndefined();
 });

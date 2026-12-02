@@ -1,3 +1,4 @@
+import { isDefined } from 'twenty-shared/utils';
 import { useState } from 'react';
 import { getRecordPositionInView } from '@/object-record/record-show/utils/getRecordPositionInView';
 
@@ -9,36 +10,28 @@ export const useRecordPositionInView = (record: {
   objectRecordId: string;
 }) => {
   const getQueryOptions = useRecordPaginationQueryOptions(record);
-  const { adjacentQuery: beforeQuery, isCurrentRecordLoading } =
-    getQueryOptions('previous');
-  const afterQuery = getQueryOptions('next').adjacentQuery;
+  const beforeQuery = getQueryOptions('previous').countQuery;
+  const afterQuery = getQueryOptions('next').countQuery;
   const before = useFindManyRecords(beforeQuery);
   const after = useFindManyRecords(afterQuery);
 
-  const isLoading =
-    isCurrentRecordLoading ||
-    (!beforeQuery.skip && (before.loading || after.loading));
+  const [cached, setCached] =
+    useState<ReturnType<typeof getRecordPositionInView>>(null);
+  const hasCounts =
+    !beforeQuery.skip &&
+    !before.loading &&
+    !after.loading &&
+    !isDefined(before.error) &&
+    !isDefined(after.error);
   const position = getRecordPositionInView({
-    countBefore: beforeQuery.skip ? undefined : before.totalCount,
-    countAfter: afterQuery.skip ? undefined : after.totalCount,
+    record,
+    previous: cached,
+    countBefore: hasCounts ? before.totalCount : undefined,
+    countAfter: hasCounts ? after.totalCount : undefined,
   });
-  const [cached, setCached] = useState({ ...record, position });
-  const isSameRecord =
-    cached.objectNameSingular === record.objectNameSingular &&
-    cached.objectRecordId === record.objectRecordId;
 
-  if (
-    !isLoading &&
-    position.rankInView !== -1 &&
-    (!isSameRecord ||
-      cached.position.rankInView !== position.rankInView ||
-      cached.position.totalCount !== position.totalCount)
-  ) {
-    setCached({ ...record, position });
-  }
-
-  if (isLoading) {
-    return isSameRecord ? cached.position : getRecordPositionInView({});
+  if (position !== cached) {
+    setCached(position);
   }
 
   return position;

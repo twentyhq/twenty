@@ -49,6 +49,7 @@ export const useRecordPaginationQueryOptions = ({
     loading: isCurrentRecordLoading,
     error: currentRecordError,
     records: currentRecords,
+    pageInfo,
   } = useFindManyRecords({
     filter: { id: { eq: objectRecordId } },
     orderBy,
@@ -65,6 +66,7 @@ export const useRecordPaginationQueryOptions = ({
       orderBy,
       filter,
       isSoftDeleteFilterActive,
+      cursor: pageInfo?.endCursor,
       currentRecord: isDefined(currentRecordError)
         ? undefined
         : currentRecords.find((record) => record.id === objectRecordId),

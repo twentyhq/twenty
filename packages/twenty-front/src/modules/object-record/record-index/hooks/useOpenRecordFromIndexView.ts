@@ -1,3 +1,5 @@
+import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context-store/states/contextStoreCurrentObjectMetadataItemIdComponentState';
+import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
 import { sidePanelPageInfoSelector } from '@/side-panel/states/sidePanelPageInfoSelector';
@@ -16,7 +18,14 @@ import { AppPath, OpenRecordIn, SidePanelPages } from 'twenty-shared/types';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
 
 export const useOpenRecordFromIndexView = () => {
-  const { recordIndexId, objectNameSingular } = useRecordIndexContextOrThrow();
+  const { recordIndexId, objectNameSingular, objectMetadataItem } =
+    useRecordIndexContextOrThrow();
+  const currentObjectId = useAtomComponentStateCallbackState(
+    contextStoreCurrentObjectMetadataItemIdComponentState,
+  );
+  const currentViewId = useAtomComponentStateCallbackState(
+    contextStoreCurrentViewIdComponentState,
+  );
 
   const navigate = useNavigateApp();
   const { openRecordInSidePanel } = useOpenRecordInSidePanel();
@@ -53,6 +62,10 @@ export const useOpenRecordFromIndexView = () => {
 
       const parentView = {
         parentViewComponentId: recordIndexId,
+        parentViewId:
+          store.get(currentObjectId) === objectMetadataItem.id
+            ? store.get(currentViewId)
+            : undefined,
         parentViewObjectNameSingular: objectNameSingular,
         parentViewFilterGroups,
         parentViewFilters,
@@ -110,6 +123,9 @@ export const useOpenRecordFromIndexView = () => {
       }
     },
     [
+      currentObjectId,
+      currentViewId,
+      objectMetadataItem.id,
       currentRecordFilters,
       currentRecordSorts,
       currentRecordFilterGroups,

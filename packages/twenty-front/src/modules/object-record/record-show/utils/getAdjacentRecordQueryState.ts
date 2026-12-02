@@ -9,7 +9,6 @@ export const getAdjacentRecordQueryState = ({
   isAdjacentQuerySkipped: boolean;
   neighbor: {
     records: { id: string }[];
-    totalCount?: number;
     loading: boolean;
     error?: Error;
   };
@@ -25,6 +24,6 @@ export const getAdjacentRecordQueryState = ({
   return {
     isLoading: neighbor.loading,
     adjacentRecordId: neighbor.records[0]?.id,
-    shouldWrap: !neighbor.loading && neighbor.totalCount === 0,
+    shouldWrap: !neighbor.loading && !isDefined(neighbor.records[0]),
   };
 };

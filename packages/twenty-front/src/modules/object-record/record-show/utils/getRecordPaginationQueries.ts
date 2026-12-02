@@ -2,6 +2,7 @@ import { computeCursorArgFilter } from '@/object-record/graphql/utils/computeCur
 import { reverseOrderBy } from '@/object-record/graphql/utils/reverseOrderBy';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import {
+  type QueryCursorDirection,
   type RecordGqlFields,
   type RecordGqlOperationFilter,
   type RecordGqlOperationOrderBy,
@@ -13,6 +14,7 @@ export const getRecordPaginationQueries = ({
   orderBy,
   filter,
   currentRecord,
+  cursor,
   direction,
   isSoftDeleteFilterActive,
   isCurrentRecordLoading,
@@ -21,6 +23,7 @@ export const getRecordPaginationQueries = ({
   orderBy: RecordGqlOperationOrderBy;
   filter: RecordGqlOperationFilter;
   currentRecord: ObjectRecord | undefined;
+  cursor?: string | null;
   direction: 'previous' | 'next';
   isSoftDeleteFilterActive: boolean;
   isCurrentRecordLoading: boolean;
@@ -57,6 +60,23 @@ export const getRecordPaginationQueries = ({
     isCurrentRecordLoading,
     listQuery,
     adjacentQuery: {
+      ...listQuery,
+      orderBy,
+      skip:
+        isCurrentRecordLoading ||
+        !isDefined(currentRecord) ||
+        !isDefined(cursor),
+      cursorFilter: isDefined(cursor)
+        ? {
+            cursor,
+            cursorDirection: (isForwardPagination
+              ? 'after'
+              : 'before') satisfies QueryCursorDirection,
+          }
+        : undefined,
+      fetchPolicy: 'no-cache' as const,
+    },
+    countQuery: {
       ...listQuery,
       filter: combineFilters(
         [parentViewFilter, cursorFilter].filter(isDefined),

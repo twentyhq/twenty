@@ -4,6 +4,7 @@ import { type RecordSort } from '@/object-record/record-sort/types/RecordSort';
 
 export type RecordShowParentView = {
   parentViewComponentId: string;
+  parentViewId?: string;
   parentViewObjectNameSingular: string;
   parentViewFilterGroups: RecordFilterGroup[];
   parentViewFilters: RecordFilter[];

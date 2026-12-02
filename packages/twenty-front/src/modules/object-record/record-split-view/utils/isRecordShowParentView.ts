@@ -25,6 +25,7 @@ const subFieldNameSchema = z
 
 const parentViewSchema = z.object({
   parentViewComponentId: z.string().min(1),
+  parentViewId: z.string().min(1).optional(),
   parentViewObjectNameSingular: z.string().min(1),
   parentViewFilterGroups: z.array(recordFilterGroupSchema),
   parentViewFilters: z.array(

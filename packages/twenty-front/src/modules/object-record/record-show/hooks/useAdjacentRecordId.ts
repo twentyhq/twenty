@@ -26,7 +26,12 @@ export const useAdjacentRecordId = ({
     });
   const boundary = useFindManyRecords({ ...listQuery, skip: !shouldWrap });
 
+  const boundaryId = boundary.records[0]?.id;
   return shouldWrap
-    ? { adjacentRecordId: boundary.records[0]?.id, isLoading: boundary.loading }
+    ? {
+        adjacentRecordId:
+          boundaryId === objectRecordId ? undefined : boundaryId,
+        isLoading: boundary.loading,
+      }
     : { adjacentRecordId, isLoading };
 };

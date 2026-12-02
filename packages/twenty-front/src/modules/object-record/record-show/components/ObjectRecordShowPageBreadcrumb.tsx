@@ -99,12 +99,13 @@ export const ObjectRecordShowPageBreadcrumb = ({
     },
   );
 
-  const { rankInView, totalCount } = useRecordPositionInView({
+  const position = useRecordPositionInView({
     objectNameSingular,
     objectRecordId,
   });
   const navigateToIndexView = useNavigateToParentRecordIndex({
     objectNamePlural: objectMetadataItem.namePlural,
+    objectNameSingular,
     objectRecordId,
   });
 
@@ -116,14 +117,16 @@ export const ObjectRecordShowPageBreadcrumb = ({
 
   const { formatNumber } = useNumberFormat();
 
-  const paginationInformation = getRecordShowPageBreadcrumbPaginationLabel({
-    rank: formatNumber(rankInView + 1),
-    total: formatNumber(totalCount),
-    isGroupByActive,
-    viewName,
-    isGroupValueLoading,
-    groupValueLabel,
-  });
+  const paginationInformation = isDefined(position)
+    ? getRecordShowPageBreadcrumbPaginationLabel({
+        rank: formatNumber(position.rankInView + 1),
+        total: formatNumber(position.totalCount),
+        isGroupByActive,
+        viewName,
+        isGroupValueLoading,
+        groupValueLabel,
+      })
+    : null;
 
   if (!loading && isInitialLoad) {
     setIsInitialLoad(false);
@@ -164,7 +167,7 @@ export const ObjectRecordShowPageBreadcrumb = ({
           />
         </FieldContext.Provider>
       </StyledTitle>
-      {!isMobile && (
+      {!isMobile && isDefined(paginationInformation) && (
         <StyledPaginationInformation>
           {paginationInformation}
         </StyledPaginationInformation>
