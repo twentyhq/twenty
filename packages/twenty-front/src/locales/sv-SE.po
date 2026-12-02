@@ -1164,22 +1164,22 @@ msgstr "{objectLabelSingular} före uppdatering"
 #. js-lingui-id: C06aak
 #: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. {otherRoleCount} role can read all your emails, whatever you choose here.} other {Define what will be visible to other users in your workspace. {otherRoleCount} roles can read all your emails, whatever you choose here.}}"
-msgstr ""
+msgstr "{otherRoleCount, plural, one {Ange vad som ska vara synligt för andra användare i din arbetsyta. {otherRoleCount} roll kan läsa alla dina e-postmeddelanden, oavsett vad du väljer här.} other {Ange vad som ska vara synligt för andra användare i din arbetsyta. {otherRoleCount} roller kan läsa alla dina e-postmeddelanden, oavsett vad du väljer här.}}"
 
 #. js-lingui-id: vaQ0Qq
 #: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. {otherRoleCount} role can see all your events, whatever you choose here.} other {Define what will be visible to other users in your workspace. {otherRoleCount} roles can see all your events, whatever you choose here.}}"
-msgstr ""
+msgstr "{otherRoleCount, plural, one {Ange vad som ska vara synligt för andra användare i din arbetsyta. {otherRoleCount} roll kan se alla dina händelser, oavsett vad du väljer här.} other {Ange vad som ska vara synligt för andra användare i din arbetsyta. {otherRoleCount} roller kan se alla dina händelser, oavsett vad du väljer här.}}"
 
 #. js-lingui-id: 5UuIqI
 #: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other role can read all your emails, whatever you choose here.} other {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other roles can read all your emails, whatever you choose here.}}"
-msgstr ""
+msgstr "{otherRoleCount, plural, one {Ange vad som ska vara synligt för andra användare i din arbetsyta. Administratörer och {otherRoleCount} annan roll kan läsa alla dina e-postmeddelanden, oavsett vad du väljer här.} other {Ange vad som ska vara synligt för andra användare i din arbetsyta. Administratörer och {otherRoleCount} andra roller kan läsa alla dina e-postmeddelanden, oavsett vad du väljer här.}}"
 
 #. js-lingui-id: 98g6UI
 #: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other role can see all your events, whatever you choose here.} other {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other roles can see all your events, whatever you choose here.}}"
-msgstr ""
+msgstr "{otherRoleCount, plural, one {Ange vad som ska vara synligt för andra användare i din arbetsyta. Administratörer och {otherRoleCount} annan roll kan se alla dina händelser, oavsett vad du väljer här.} other {Ange vad som ska vara synligt för andra användare i din arbetsyta. Administratörer och {otherRoleCount} andra roller kan se alla dina händelser, oavsett vad du väljer här.}}"
 
 #. js-lingui-id: Jg9QRh
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringFunctionsTable.tsx
@@ -4557,7 +4557,7 @@ msgstr "Godkända domäner"
 #. js-lingui-id: or2K1Z
 #: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
 msgid "Approved requests run once this one is answered"
-msgstr ""
+msgstr "Godkända begäranden körs när denna har besvarats"
 
 #. js-lingui-id: bT4kG1
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
@@ -10280,12 +10280,12 @@ msgstr "Definiera vad som ska vara synligt för andra användare i din arbetsyta
 #. js-lingui-id: 7EmD4Z
 #: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "Define what will be visible to other users in your workspace. Admins can read all your emails, whatever you choose here."
-msgstr ""
+msgstr "Ange vad som ska vara synligt för andra användare i din arbetsyta. Administratörer kan läsa alla dina e-postmeddelanden, oavsett vad du väljer här."
 
 #. js-lingui-id: +xieQ6
 #: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "Define what will be visible to other users in your workspace. Admins can see all your events, whatever you choose here."
-msgstr ""
+msgstr "Ange vad som ska vara synligt för andra användare i din arbetsyta. Administratörer kan se alla dina händelser, oavsett vad du väljer här."
 
 #. js-lingui-id: YeWQto
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/DelayAction.ts
@@ -12207,7 +12207,7 @@ msgstr "E-post kan skickas. Lägg till avregistreringsposten för att skicka kam
 #. js-lingui-id: UzgO8e
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 msgid "Emails can't be sent from this address until the account is reconnected. Pick another address or reconnect it."
-msgstr ""
+msgstr "E-post kan inte skickas från den här adressen förrän kontot har återanslutits. Välj en annan adress eller återanslut det."
 
 #. js-lingui-id: USBKh+
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
@@ -18283,7 +18283,7 @@ msgstr "Låt {host} använda din mikrofon och kamera"
 #. js-lingui-id: 7zeBl5
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let admins pick the workspace accent color and default interface scale. Enable after the instance upgrade completes."
-msgstr ""
+msgstr "Låt administratörer välja arbetsytans accentfärg och gränssnittets standardskala. Aktivera efter att instansuppgraderingen har slutförts."
 
 #. js-lingui-id: fq9KTG
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -22305,7 +22305,7 @@ msgstr "Inget har skickats ännu. Kampanjen återgår till dina utkast och du ka
 #. js-lingui-id: aU2N2e
 #: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
 msgid "Nothing runs until every request is answered"
-msgstr ""
+msgstr "Inget körs förrän varje begäran har besvarats"
 
 #. js-lingui-id: DYCPYF
 #: src/modules/page-layout/widgets/components/StandaloneWidgetPlaceholder.tsx
@@ -24111,7 +24111,7 @@ msgstr "Välj en adress att skicka från eller ange en medlem i arbetsytan som v
 #. js-lingui-id: 2F8jcr
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 msgid "Pick another address, or ask a workspace admin for the User Apps permission to reconnect this account."
-msgstr ""
+msgstr "Välj en annan adress eller be en administratör för arbetsytan om behörigheten User Apps för att återansluta det här kontot."
 
 #. js-lingui-id: c1JeA3
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
@@ -29170,7 +29170,7 @@ msgstr "Storlek"
 #. js-lingui-id: H5nubH
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
 msgid "Size of the interface"
-msgstr ""
+msgstr "Gränssnittets storlek"
 
 #. js-lingui-id: UHXOrH
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
@@ -31388,7 +31388,7 @@ msgstr "Det här kontot är anslutet, men vi har ännu inte behörighet att skap
 #. js-lingui-id: uVPua4
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 msgid "This account is disconnected."
-msgstr ""
+msgstr "Det här kontot är frånkopplat."
 
 #. js-lingui-id: h4vGCD
 #: src/modules/workflow/workflow-steps/workflow-actions/find-records-action/components/WorkflowEditActionFindRecords.tsx
@@ -35587,7 +35587,7 @@ msgstr "Åtkomst till arbetsytan hanteras också av en applikation."
 #. js-lingui-id: OUOMBl
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Workspace appearance"
-msgstr ""
+msgstr "Arbetsytans utseende"
 
 #. js-lingui-id: +fMuCU
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts

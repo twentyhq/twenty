@@ -18656,7 +18656,7 @@ msgstr "Pracovní prostor {workspaceId} nenalezen."
 #. js-lingui-id: bXO2zY
 #: src/engine/core-modules/workspace/services/workspace.service.ts
 msgid "Workspace appearance is not enabled for this workspace."
-msgstr ""
+msgstr "Vzhled pracovního prostoru není pro tento pracovní prostor povolen."
 
 #. js-lingui-id: lNgTSN
 #: src/engine/core-modules/billing/billing.exception.ts

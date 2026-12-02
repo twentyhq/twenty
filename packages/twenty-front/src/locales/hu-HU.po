@@ -1164,22 +1164,22 @@ msgstr "{objectLabelSingular} frissítés előtt"
 #. js-lingui-id: C06aak
 #: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. {otherRoleCount} role can read all your emails, whatever you choose here.} other {Define what will be visible to other users in your workspace. {otherRoleCount} roles can read all your emails, whatever you choose here.}}"
-msgstr ""
+msgstr "{otherRoleCount, plural, one {Határozza meg, mi lesz látható a munkaterület többi felhasználója számára. Az itt választottaktól függetlenül {otherRoleCount} szerepkör elolvashatja az összes e-mailjét.} other {Határozza meg, mi lesz látható a munkaterület többi felhasználója számára. Az itt választottaktól függetlenül {otherRoleCount} szerepkör elolvashatja az összes e-mailjét.}}"
 
 #. js-lingui-id: vaQ0Qq
 #: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. {otherRoleCount} role can see all your events, whatever you choose here.} other {Define what will be visible to other users in your workspace. {otherRoleCount} roles can see all your events, whatever you choose here.}}"
-msgstr ""
+msgstr "{otherRoleCount, plural, one {Határozza meg, mi lesz látható a munkaterület többi felhasználója számára. Az itt választottaktól függetlenül {otherRoleCount} szerepkör láthatja az összes eseményét.} other {Határozza meg, mi lesz látható a munkaterület többi felhasználója számára. Az itt választottaktól függetlenül {otherRoleCount} szerepkör láthatja az összes eseményét.}}"
 
 #. js-lingui-id: 5UuIqI
 #: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other role can read all your emails, whatever you choose here.} other {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other roles can read all your emails, whatever you choose here.}}"
-msgstr ""
+msgstr "{otherRoleCount, plural, one {Határozza meg, mi lesz látható a munkaterület többi felhasználója számára. Az itt választottaktól függetlenül a rendszergazdák és további {otherRoleCount} szerepkör elolvashatja az összes e-mailjét.} other {Határozza meg, mi lesz látható a munkaterület többi felhasználója számára. Az itt választottaktól függetlenül a rendszergazdák és további {otherRoleCount} szerepkör elolvashatja az összes e-mailjét.}}"
 
 #. js-lingui-id: 98g6UI
 #: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other role can see all your events, whatever you choose here.} other {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other roles can see all your events, whatever you choose here.}}"
-msgstr ""
+msgstr "{otherRoleCount, plural, one {Határozza meg, mi legyen látható a munkaterület többi felhasználója számára. A rendszergazdák és {otherRoleCount} másik szerepkör az itt megadottaktól függetlenül minden eseményét láthatják.} other {Határozza meg, mi legyen látható a munkaterület többi felhasználója számára. A rendszergazdák és {otherRoleCount} másik szerepkör az itt megadottaktól függetlenül minden eseményét láthatják.}}"
 
 #. js-lingui-id: Jg9QRh
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringFunctionsTable.tsx
@@ -4557,7 +4557,7 @@ msgstr "Jóváhagyott tartományok"
 #. js-lingui-id: or2K1Z
 #: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
 msgid "Approved requests run once this one is answered"
-msgstr ""
+msgstr "A jóváhagyott kérések akkor futnak le, ha erre válasz érkezik"
 
 #. js-lingui-id: bT4kG1
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
@@ -10280,12 +10280,12 @@ msgstr "Határozza meg, mi lesz látható más felhasználók számára a munkat
 #. js-lingui-id: 7EmD4Z
 #: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "Define what will be visible to other users in your workspace. Admins can read all your emails, whatever you choose here."
-msgstr ""
+msgstr "Határozza meg, mi legyen látható a munkaterület többi felhasználója számára. A rendszergazdák az itt megadottaktól függetlenül elolvashatják az összes e-mailjét."
 
 #. js-lingui-id: +xieQ6
 #: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "Define what will be visible to other users in your workspace. Admins can see all your events, whatever you choose here."
-msgstr ""
+msgstr "Határozza meg, mi legyen látható a munkaterület többi felhasználója számára. A rendszergazdák az itt megadottaktól függetlenül minden eseményét láthatják."
 
 #. js-lingui-id: YeWQto
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/DelayAction.ts
@@ -12207,7 +12207,7 @@ msgstr "Az e-mailek elküldhetők. Kampányok küldéséhez adja hozzá a leirat
 #. js-lingui-id: UzgO8e
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 msgid "Emails can't be sent from this address until the account is reconnected. Pick another address or reconnect it."
-msgstr ""
+msgstr "Erről a címről nem küldhetők e-mailek, amíg a fiókot újra nem csatlakoztatja. Válasszon másik címet, vagy csatlakoztassa újra."
 
 #. js-lingui-id: USBKh+
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
@@ -18283,7 +18283,7 @@ msgstr "{host} használhatja a mikrofonját és a kameráját"
 #. js-lingui-id: 7zeBl5
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let admins pick the workspace accent color and default interface scale. Enable after the instance upgrade completes."
-msgstr ""
+msgstr "Engedélyezze a rendszergazdáknak, hogy kiválasszák a munkaterület kiemelőszínét és az alapértelmezett felületi méretezést. Az instance frissítésének befejezése után engedélyezze."
 
 #. js-lingui-id: fq9KTG
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -22303,7 +22303,7 @@ msgstr "Még semmit sem küldtek ki. A kampány visszakerül a piszkozatai köz�
 #. js-lingui-id: aU2N2e
 #: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
 msgid "Nothing runs until every request is answered"
-msgstr ""
+msgstr "Semmi sem fut le, amíg minden kérésre nem válaszolnak"
 
 #. js-lingui-id: DYCPYF
 #: src/modules/page-layout/widgets/components/StandaloneWidgetPlaceholder.tsx
@@ -24109,7 +24109,7 @@ msgstr "Válasszon ki egy küldési címet, vagy állítson be egy munkaterület
 #. js-lingui-id: 2F8jcr
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 msgid "Pick another address, or ask a workspace admin for the User Apps permission to reconnect this account."
-msgstr ""
+msgstr "Válasszon másik címet, vagy kérjen egy munkaterületi rendszergazdától Felhasználói alkalmazások engedélyt a fiók újbóli csatlakoztatásához."
 
 #. js-lingui-id: c1JeA3
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
@@ -29166,7 +29166,7 @@ msgstr "Méret"
 #. js-lingui-id: H5nubH
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
 msgid "Size of the interface"
-msgstr ""
+msgstr "A felület mérete"
 
 #. js-lingui-id: UHXOrH
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
@@ -31382,7 +31382,7 @@ msgstr "Ez a fiók csatlakoztatva van, de még nincs engedélyünk arra, hogy az
 #. js-lingui-id: uVPua4
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 msgid "This account is disconnected."
-msgstr ""
+msgstr "Ez a fiók nincs csatlakoztatva."
 
 #. js-lingui-id: h4vGCD
 #: src/modules/workflow/workflow-steps/workflow-actions/find-records-action/components/WorkflowEditActionFindRecords.tsx
@@ -35579,7 +35579,7 @@ msgstr "A munkaterülethez való hozzáférést egy alkalmazás is kezeli."
 #. js-lingui-id: OUOMBl
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Workspace appearance"
-msgstr ""
+msgstr "A munkaterület megjelenése"
 
 #. js-lingui-id: +fMuCU
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts

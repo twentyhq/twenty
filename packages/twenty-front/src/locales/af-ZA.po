@@ -1164,22 +1164,22 @@ msgstr "{objectLabelSingular} voor opdatering"
 #. js-lingui-id: C06aak
 #: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. {otherRoleCount} role can read all your emails, whatever you choose here.} other {Define what will be visible to other users in your workspace. {otherRoleCount} roles can read all your emails, whatever you choose here.}}"
-msgstr ""
+msgstr "{otherRoleCount, plural, one {Bepaal wat vir ander gebruikers in jou werkruimte sigbaar sal wees. {otherRoleCount} rol kan al jou e-posse lees, ongeag wat jy hier kies.} other {Bepaal wat vir ander gebruikers in jou werkruimte sigbaar sal wees. {otherRoleCount} rolle kan al jou e-posse lees, ongeag wat jy hier kies.}}"
 
 #. js-lingui-id: vaQ0Qq
 #: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. {otherRoleCount} role can see all your events, whatever you choose here.} other {Define what will be visible to other users in your workspace. {otherRoleCount} roles can see all your events, whatever you choose here.}}"
-msgstr ""
+msgstr "{otherRoleCount, plural, one {Bepaal wat vir ander gebruikers in jou werkruimte sigbaar sal wees. {otherRoleCount} rol kan al jou gebeurtenisse sien, ongeag wat jy hier kies.} other {Bepaal wat vir ander gebruikers in jou werkruimte sigbaar sal wees. {otherRoleCount} rolle kan al jou gebeurtenisse sien, ongeag wat jy hier kies.}}"
 
 #. js-lingui-id: 5UuIqI
 #: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other role can read all your emails, whatever you choose here.} other {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other roles can read all your emails, whatever you choose here.}}"
-msgstr ""
+msgstr "{otherRoleCount, plural, one {Bepaal wat vir ander gebruikers in jou werkruimte sigbaar sal wees. Administrateurs en {otherRoleCount} ander rol kan al jou e-posse lees, ongeag wat jy hier kies.} other {Bepaal wat vir ander gebruikers in jou werkruimte sigbaar sal wees. Administrateurs en {otherRoleCount} ander rolle kan al jou e-posse lees, ongeag wat jy hier kies.}}"
 
 #. js-lingui-id: 98g6UI
 #: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other role can see all your events, whatever you choose here.} other {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other roles can see all your events, whatever you choose here.}}"
-msgstr ""
+msgstr "{otherRoleCount, plural, one {Bepaal wat vir ander gebruikers in jou werkruimte sigbaar sal wees. Administrateurs en {otherRoleCount} ander rol kan al jou gebeurtenisse sien, ongeag wat jy hier kies.} other {Bepaal wat vir ander gebruikers in jou werkruimte sigbaar sal wees. Administrateurs en {otherRoleCount} ander rolle kan al jou gebeurtenisse sien, ongeag wat jy hier kies.}}"
 
 #. js-lingui-id: Jg9QRh
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringFunctionsTable.tsx
@@ -4557,7 +4557,7 @@ msgstr "Goedgekeurde Domeine"
 #. js-lingui-id: or2K1Z
 #: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
 msgid "Approved requests run once this one is answered"
-msgstr ""
+msgstr "Goedgekeurde versoeke loop sodra hierdie een beantwoord is"
 
 #. js-lingui-id: bT4kG1
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
@@ -10280,12 +10280,12 @@ msgstr "Bepaal wat aan ander gebruikers in jou werkruimte sigbaar sal wees"
 #. js-lingui-id: 7EmD4Z
 #: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "Define what will be visible to other users in your workspace. Admins can read all your emails, whatever you choose here."
-msgstr ""
+msgstr "Bepaal wat vir ander gebruikers in jou werkruimte sigbaar sal wees. Administrateurs kan al jou e-posse lees, ongeag wat jy hier kies."
 
 #. js-lingui-id: +xieQ6
 #: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "Define what will be visible to other users in your workspace. Admins can see all your events, whatever you choose here."
-msgstr ""
+msgstr "Bepaal wat vir ander gebruikers in jou werkruimte sigbaar sal wees. Administrateurs kan al jou gebeurtenisse sien, ongeag wat jy hier kies."
 
 #. js-lingui-id: YeWQto
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/DelayAction.ts
@@ -12207,7 +12207,7 @@ msgstr "E-posse kan gestuur word. Voeg die uittekenrekord by om veldtogte te stu
 #. js-lingui-id: UzgO8e
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 msgid "Emails can't be sent from this address until the account is reconnected. Pick another address or reconnect it."
-msgstr ""
+msgstr "E-posse kan nie vanaf hierdie adres gestuur word totdat die rekening weer gekoppel is nie. Kies 'n ander adres of koppel dit weer."
 
 #. js-lingui-id: USBKh+
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
@@ -18283,7 +18283,7 @@ msgstr "Laat {host} jou mikrofoon en kamera gebruik"
 #. js-lingui-id: 7zeBl5
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let admins pick the workspace accent color and default interface scale. Enable after the instance upgrade completes."
-msgstr ""
+msgstr "Laat administrateurs die werkruimte se aksentkleur en verstek koppelvlakskaal kies. Aktiveer nadat die instansie-opgradering voltooi is."
 
 #. js-lingui-id: fq9KTG
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -22303,7 +22303,7 @@ msgstr "Niks is nog gestuur nie. Die veldtog keer terug na jou konsepte en jy ka
 #. js-lingui-id: aU2N2e
 #: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
 msgid "Nothing runs until every request is answered"
-msgstr ""
+msgstr "Niks loop totdat elke versoek beantwoord is nie"
 
 #. js-lingui-id: DYCPYF
 #: src/modules/page-layout/widgets/components/StandaloneWidgetPlaceholder.tsx
@@ -24109,7 +24109,7 @@ msgstr "Kies 'n adres om van te stuur of stel 'n werksruimtelid as veranderlike 
 #. js-lingui-id: 2F8jcr
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 msgid "Pick another address, or ask a workspace admin for the User Apps permission to reconnect this account."
-msgstr ""
+msgstr "Kies 'n ander adres, of vra 'n werkruimte-administrateur vir die Gebruikerstoepassings-toestemming om hierdie rekening weer te koppel."
 
 #. js-lingui-id: c1JeA3
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
@@ -29166,7 +29166,7 @@ msgstr "Grootte"
 #. js-lingui-id: H5nubH
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
 msgid "Size of the interface"
-msgstr ""
+msgstr "Grootte van die koppelvlak"
 
 #. js-lingui-id: UHXOrH
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
@@ -31382,7 +31382,7 @@ msgstr "Hierdie rekening is gekoppel, maar ons het nog nie toestemming om e-posk
 #. js-lingui-id: uVPua4
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 msgid "This account is disconnected."
-msgstr ""
+msgstr "Hierdie rekening is ontkoppel."
 
 #. js-lingui-id: h4vGCD
 #: src/modules/workflow/workflow-steps/workflow-actions/find-records-action/components/WorkflowEditActionFindRecords.tsx
@@ -35579,7 +35579,7 @@ msgstr "Werksruimtetoegang word ook deur 'n toepassing bestuur."
 #. js-lingui-id: OUOMBl
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Workspace appearance"
-msgstr ""
+msgstr "Voorkoms van die werkruimte"
 
 #. js-lingui-id: +fMuCU
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts

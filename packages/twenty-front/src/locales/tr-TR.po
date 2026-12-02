@@ -1164,22 +1164,22 @@ msgstr "{objectLabelSingular} Güncelleme Öncesi"
 #. js-lingui-id: C06aak
 #: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. {otherRoleCount} role can read all your emails, whatever you choose here.} other {Define what will be visible to other users in your workspace. {otherRoleCount} roles can read all your emails, whatever you choose here.}}"
-msgstr ""
+msgstr "{otherRoleCount, plural, one {Çalışma alanınızdaki diğer kullanıcıların neleri görebileceğini tanımlayın. Burada ne seçerseniz seçin, {otherRoleCount} rol tüm e-postalarınızı okuyabilir.} other {Çalışma alanınızdaki diğer kullanıcıların neleri görebileceğini tanımlayın. Burada ne seçerseniz seçin, {otherRoleCount} rol tüm e-postalarınızı okuyabilir.}}"
 
 #. js-lingui-id: vaQ0Qq
 #: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. {otherRoleCount} role can see all your events, whatever you choose here.} other {Define what will be visible to other users in your workspace. {otherRoleCount} roles can see all your events, whatever you choose here.}}"
-msgstr ""
+msgstr "{otherRoleCount, plural, one {Çalışma alanınızdaki diğer kullanıcıların neleri görebileceğini tanımlayın. Burada ne seçerseniz seçin, {otherRoleCount} rol tüm etkinliklerinizi görebilir.} other {Çalışma alanınızdaki diğer kullanıcıların neleri görebileceğini tanımlayın. Burada ne seçerseniz seçin, {otherRoleCount} rol tüm etkinliklerinizi görebilir.}}"
 
 #. js-lingui-id: 5UuIqI
 #: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other role can read all your emails, whatever you choose here.} other {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other roles can read all your emails, whatever you choose here.}}"
-msgstr ""
+msgstr "{otherRoleCount, plural, one {Çalışma alanınızdaki diğer kullanıcıların neleri görebileceğini tanımlayın. Burada ne seçerseniz seçin, yöneticiler ve diğer {otherRoleCount} rol tüm e-postalarınızı okuyabilir.} other {Çalışma alanınızdaki diğer kullanıcıların neleri görebileceğini tanımlayın. Burada ne seçerseniz seçin, yöneticiler ve diğer {otherRoleCount} rol tüm e-postalarınızı okuyabilir.}}"
 
 #. js-lingui-id: 98g6UI
 #: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other role can see all your events, whatever you choose here.} other {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other roles can see all your events, whatever you choose here.}}"
-msgstr ""
+msgstr "{otherRoleCount, plural, one {Çalışma alanınızdaki diğer kullanıcıların neleri görebileceğini tanımlayın. Yöneticiler ve diğer {otherRoleCount} rol, burada neyi seçerseniz seçin tüm etkinliklerinizi görebilir.} other {Çalışma alanınızdaki diğer kullanıcıların neleri görebileceğini tanımlayın. Yöneticiler ve diğer {otherRoleCount} rol, burada neyi seçerseniz seçin tüm etkinliklerinizi görebilir.}}"
 
 #. js-lingui-id: Jg9QRh
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringFunctionsTable.tsx
@@ -4557,7 +4557,7 @@ msgstr "Onaylanmış Alan Adları"
 #. js-lingui-id: or2K1Z
 #: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
 msgid "Approved requests run once this one is answered"
-msgstr ""
+msgstr "Onaylanan istekler, bu istek yanıtlandığında çalışır"
 
 #. js-lingui-id: bT4kG1
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
@@ -10280,12 +10280,12 @@ msgstr "İş alanınızdaki diğer kullanıcılara neyin görünür olacağını
 #. js-lingui-id: 7EmD4Z
 #: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "Define what will be visible to other users in your workspace. Admins can read all your emails, whatever you choose here."
-msgstr ""
+msgstr "Çalışma alanınızdaki diğer kullanıcıların neleri görebileceğini tanımlayın. Yöneticiler, burada neyi seçerseniz seçin tüm e-postalarınızı okuyabilir."
 
 #. js-lingui-id: +xieQ6
 #: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "Define what will be visible to other users in your workspace. Admins can see all your events, whatever you choose here."
-msgstr ""
+msgstr "Çalışma alanınızdaki diğer kullanıcıların neleri görebileceğini tanımlayın. Yöneticiler, burada neyi seçerseniz seçin tüm etkinliklerinizi görebilir."
 
 #. js-lingui-id: YeWQto
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/DelayAction.ts
@@ -12207,7 +12207,7 @@ msgstr "E-postalar gönderilebilir. Kampanya göndermek için abonelikten çıkm
 #. js-lingui-id: UzgO8e
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 msgid "Emails can't be sent from this address until the account is reconnected. Pick another address or reconnect it."
-msgstr ""
+msgstr "Hesap yeniden bağlanana kadar bu adresten e-posta gönderilemez. Başka bir adres seçin veya hesabı yeniden bağlayın."
 
 #. js-lingui-id: USBKh+
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
@@ -18283,7 +18283,7 @@ msgstr "{host}'un mikrofonunuzu ve kameranızı kullanmasına izin ver"
 #. js-lingui-id: 7zeBl5
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let admins pick the workspace accent color and default interface scale. Enable after the instance upgrade completes."
-msgstr ""
+msgstr "Yöneticilerin çalışma alanı vurgu rengini ve varsayılan arayüz ölçeğini seçmesine izin verin. Örnek yükseltmesi tamamlandıktan sonra etkinleştirin."
 
 #. js-lingui-id: fq9KTG
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -22303,7 +22303,7 @@ msgstr "Henüz hiçbir şey gönderilmedi. Kampanya taslaklarınıza geri döner
 #. js-lingui-id: aU2N2e
 #: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
 msgid "Nothing runs until every request is answered"
-msgstr ""
+msgstr "Her istek yanıtlanana kadar hiçbir şey çalışmaz"
 
 #. js-lingui-id: DYCPYF
 #: src/modules/page-layout/widgets/components/StandaloneWidgetPlaceholder.tsx
@@ -24109,7 +24109,7 @@ msgstr "Gönderen olarak kullanılacak bir adres seçin veya bir çalışma alan
 #. js-lingui-id: 2F8jcr
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 msgid "Pick another address, or ask a workspace admin for the User Apps permission to reconnect this account."
-msgstr ""
+msgstr "Başka bir adres seçin veya bu hesabı yeniden bağlamak için bir çalışma alanı yöneticisinden Kullanıcı Uygulamaları izni isteyin."
 
 #. js-lingui-id: c1JeA3
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
@@ -29166,7 +29166,7 @@ msgstr "Boyut"
 #. js-lingui-id: H5nubH
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
 msgid "Size of the interface"
-msgstr ""
+msgstr "Arayüzün boyutu"
 
 #. js-lingui-id: UHXOrH
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
@@ -31382,7 +31382,7 @@ msgstr "Bu hesap bağlı, ancak sizin adınıza e-posta taslakları oluşturma i
 #. js-lingui-id: uVPua4
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 msgid "This account is disconnected."
-msgstr ""
+msgstr "Bu hesabın bağlantısı kesildi."
 
 #. js-lingui-id: h4vGCD
 #: src/modules/workflow/workflow-steps/workflow-actions/find-records-action/components/WorkflowEditActionFindRecords.tsx
@@ -35579,7 +35579,7 @@ msgstr "Çalışma alanı erişimi de bir uygulama tarafından yönetilir."
 #. js-lingui-id: OUOMBl
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Workspace appearance"
-msgstr ""
+msgstr "Çalışma alanı görünümü"
 
 #. js-lingui-id: +fMuCU
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts

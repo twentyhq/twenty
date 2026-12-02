@@ -1164,22 +1164,22 @@ msgstr "{objectLabelSingular} przed aktualizacją"
 #. js-lingui-id: C06aak
 #: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. {otherRoleCount} role can read all your emails, whatever you choose here.} other {Define what will be visible to other users in your workspace. {otherRoleCount} roles can read all your emails, whatever you choose here.}}"
-msgstr ""
+msgstr "{otherRoleCount, plural, one {Określ, co będzie widoczne dla innych użytkowników w Twoim obszarze roboczym. Wszystkie Twoje e-maile może czytać {otherRoleCount} rola, niezależnie od tego, co tutaj wybierzesz.} few {Określ, co będzie widoczne dla innych użytkowników w Twoim obszarze roboczym. Wszystkie Twoje e-maile mogą czytać {otherRoleCount} role, niezależnie od tego, co tutaj wybierzesz.} many {Określ, co będzie widoczne dla innych użytkowników w Twoim obszarze roboczym. Wszystkie Twoje e-maile może czytać {otherRoleCount} ról, niezależnie od tego, co tutaj wybierzesz.} other {Określ, co będzie widoczne dla innych użytkowników w Twoim obszarze roboczym. Wszystkie Twoje e-maile może czytać {otherRoleCount} roli, niezależnie od tego, co tutaj wybierzesz.}}"
 
 #. js-lingui-id: vaQ0Qq
 #: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. {otherRoleCount} role can see all your events, whatever you choose here.} other {Define what will be visible to other users in your workspace. {otherRoleCount} roles can see all your events, whatever you choose here.}}"
-msgstr ""
+msgstr "{otherRoleCount, plural, one {Określ, co będzie widoczne dla innych użytkowników w Twoim obszarze roboczym. Wszystkie Twoje wydarzenia może widzieć {otherRoleCount} rola, niezależnie od tego, co tutaj wybierzesz.} few {Określ, co będzie widoczne dla innych użytkowników w Twoim obszarze roboczym. Wszystkie Twoje wydarzenia mogą widzieć {otherRoleCount} role, niezależnie od tego, co tutaj wybierzesz.} many {Określ, co będzie widoczne dla innych użytkowników w Twoim obszarze roboczym. Wszystkie Twoje wydarzenia może widzieć {otherRoleCount} ról, niezależnie od tego, co tutaj wybierzesz.} other {Określ, co będzie widoczne dla innych użytkowników w Twoim obszarze roboczym. Wszystkie Twoje wydarzenia może widzieć {otherRoleCount} roli, niezależnie od tego, co tutaj wybierzesz.}}"
 
 #. js-lingui-id: 5UuIqI
 #: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other role can read all your emails, whatever you choose here.} other {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other roles can read all your emails, whatever you choose here.}}"
-msgstr ""
+msgstr "{otherRoleCount, plural, one {Określ, co będzie widoczne dla innych użytkowników w Twoim obszarze roboczym. Administratorzy i {otherRoleCount} inna rola mogą czytać wszystkie Twoje e-maile, niezależnie od tego, co tutaj wybierzesz.} few {Określ, co będzie widoczne dla innych użytkowników w Twoim obszarze roboczym. Administratorzy i {otherRoleCount} inne role mogą czytać wszystkie Twoje e-maile, niezależnie od tego, co tutaj wybierzesz.} many {Określ, co będzie widoczne dla innych użytkowników w Twoim obszarze roboczym. Administratorzy i {otherRoleCount} innych ról mogą czytać wszystkie Twoje e-maile, niezależnie od tego, co tutaj wybierzesz.} other {Określ, co będzie widoczne dla innych użytkowników w Twoim obszarze roboczym. Administratorzy i {otherRoleCount} innej roli mogą czytać wszystkie Twoje e-maile, niezależnie od tego, co tutaj wybierzesz.}}"
 
 #. js-lingui-id: 98g6UI
 #: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other role can see all your events, whatever you choose here.} other {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other roles can see all your events, whatever you choose here.}}"
-msgstr ""
+msgstr "{otherRoleCount, plural, one {Określ, co będzie widoczne dla innych użytkowników w Twoim obszarze roboczym. Administratorzy oraz użytkownicy z {otherRoleCount} inną rolą mogą zobaczyć wszystkie Twoje wydarzenia, niezależnie od tego, co tutaj wybierzesz.} few {Określ, co będzie widoczne dla innych użytkowników w Twoim obszarze roboczym. Administratorzy oraz użytkownicy z {otherRoleCount} innymi rolami mogą zobaczyć wszystkie Twoje wydarzenia, niezależnie od tego, co tutaj wybierzesz.} many {Określ, co będzie widoczne dla innych użytkowników w Twoim obszarze roboczym. Administratorzy oraz użytkownicy z {otherRoleCount} innymi rolami mogą zobaczyć wszystkie Twoje wydarzenia, niezależnie od tego, co tutaj wybierzesz.} other {Określ, co będzie widoczne dla innych użytkowników w Twoim obszarze roboczym. Administratorzy oraz użytkownicy z {otherRoleCount} innymi rolami mogą zobaczyć wszystkie Twoje wydarzenia, niezależnie od tego, co tutaj wybierzesz.}}"
 
 #. js-lingui-id: Jg9QRh
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringFunctionsTable.tsx
@@ -4557,7 +4557,7 @@ msgstr "Zatwierdzone domeny"
 #. js-lingui-id: or2K1Z
 #: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
 msgid "Approved requests run once this one is answered"
-msgstr ""
+msgstr "Zatwierdzone żądania zostaną uruchomione po udzieleniu odpowiedzi na to żądanie"
 
 #. js-lingui-id: bT4kG1
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
@@ -10280,12 +10280,12 @@ msgstr "Określ, co będzie widoczne dla innych użytkowników w twoim miejscu p
 #. js-lingui-id: 7EmD4Z
 #: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "Define what will be visible to other users in your workspace. Admins can read all your emails, whatever you choose here."
-msgstr ""
+msgstr "Określ, co będzie widoczne dla innych użytkowników w Twoim obszarze roboczym. Administratorzy mogą czytać wszystkie Twoje e-maile, niezależnie od tego, co tutaj wybierzesz."
 
 #. js-lingui-id: +xieQ6
 #: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "Define what will be visible to other users in your workspace. Admins can see all your events, whatever you choose here."
-msgstr ""
+msgstr "Określ, co będzie widoczne dla innych użytkowników w Twoim obszarze roboczym. Administratorzy mogą zobaczyć wszystkie Twoje wydarzenia, niezależnie od tego, co tutaj wybierzesz."
 
 #. js-lingui-id: YeWQto
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/DelayAction.ts
@@ -12207,7 +12207,7 @@ msgstr "E-maile można wysyłać. Dodaj rekord rezygnacji z subskrypcji, aby wys
 #. js-lingui-id: UzgO8e
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 msgid "Emails can't be sent from this address until the account is reconnected. Pick another address or reconnect it."
-msgstr ""
+msgstr "Nie można wysyłać e-maili z tego adresu, dopóki konto nie zostanie ponownie połączone. Wybierz inny adres lub połącz je ponownie."
 
 #. js-lingui-id: USBKh+
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
@@ -18283,7 +18283,7 @@ msgstr "Zezwól {host} na używanie mikrofonu i kamery"
 #. js-lingui-id: 7zeBl5
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let admins pick the workspace accent color and default interface scale. Enable after the instance upgrade completes."
-msgstr ""
+msgstr "Pozwól administratorom wybrać kolor akcentu przestrzeni roboczej i domyślną skalę interfejsu. Włącz po zakończeniu aktualizacji instancji."
 
 #. js-lingui-id: fq9KTG
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -22303,7 +22303,7 @@ msgstr "Nic jeszcze nie zostało wysłane. Kampania wróci do wersji roboczych, 
 #. js-lingui-id: aU2N2e
 #: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
 msgid "Nothing runs until every request is answered"
-msgstr ""
+msgstr "Nic nie zostanie uruchomione, dopóki nie zostanie udzielona odpowiedź na każde żądanie"
 
 #. js-lingui-id: DYCPYF
 #: src/modules/page-layout/widgets/components/StandaloneWidgetPlaceholder.tsx
@@ -24109,7 +24109,7 @@ msgstr "Wybierz adres, z którego chcesz wysyłać, lub ustaw członka przestrze
 #. js-lingui-id: 2F8jcr
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 msgid "Pick another address, or ask a workspace admin for the User Apps permission to reconnect this account."
-msgstr ""
+msgstr "Wybierz inny adres lub poproś administratora obszaru roboczego o uprawnienie Aplikacje użytkownika, aby ponownie połączyć to konto."
 
 #. js-lingui-id: c1JeA3
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
@@ -29166,7 +29166,7 @@ msgstr "Rozmiar"
 #. js-lingui-id: H5nubH
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
 msgid "Size of the interface"
-msgstr ""
+msgstr "Rozmiar interfejsu"
 
 #. js-lingui-id: UHXOrH
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
@@ -31382,7 +31382,7 @@ msgstr "To konto jest połączone, ale nie mamy jeszcze uprawnień do tworzenia 
 #. js-lingui-id: uVPua4
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 msgid "This account is disconnected."
-msgstr ""
+msgstr "To konto jest odłączone."
 
 #. js-lingui-id: h4vGCD
 #: src/modules/workflow/workflow-steps/workflow-actions/find-records-action/components/WorkflowEditActionFindRecords.tsx
@@ -35579,7 +35579,7 @@ msgstr "Dostęp do przestrzeni roboczej jest również zarządzany przez aplikac
 #. js-lingui-id: OUOMBl
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Workspace appearance"
-msgstr ""
+msgstr "Wygląd przestrzeni roboczej"
 
 #. js-lingui-id: +fMuCU
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts

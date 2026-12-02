@@ -18656,7 +18656,7 @@ msgstr "Радни простор {workspaceId} није пронађен."
 #. js-lingui-id: bXO2zY
 #: src/engine/core-modules/workspace/services/workspace.service.ts
 msgid "Workspace appearance is not enabled for this workspace."
-msgstr ""
+msgstr "Изглед радног простора није омогућен за овај радни простор."
 
 #. js-lingui-id: lNgTSN
 #: src/engine/core-modules/billing/billing.exception.ts

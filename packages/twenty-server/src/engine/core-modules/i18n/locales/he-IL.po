@@ -18656,7 +18656,7 @@ msgstr "סביבת העבודה {workspaceId} לא נמצאה."
 #. js-lingui-id: bXO2zY
 #: src/engine/core-modules/workspace/services/workspace.service.ts
 msgid "Workspace appearance is not enabled for this workspace."
-msgstr ""
+msgstr "מראה סביבת העבודה אינו מופעל עבור סביבת עבודה זו."
 
 #. js-lingui-id: lNgTSN
 #: src/engine/core-modules/billing/billing.exception.ts

@@ -18656,7 +18656,7 @@ msgstr "A(z) {workspaceId} munkaterület nem található."
 #. js-lingui-id: bXO2zY
 #: src/engine/core-modules/workspace/services/workspace.service.ts
 msgid "Workspace appearance is not enabled for this workspace."
-msgstr ""
+msgstr "A munkaterület megjelenése nincs engedélyezve ehhez a munkaterülethez."
 
 #. js-lingui-id: lNgTSN
 #: src/engine/core-modules/billing/billing.exception.ts

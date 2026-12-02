@@ -18656,7 +18656,7 @@ msgstr "Spațiul de lucru {workspaceId} nu a fost găsit."
 #. js-lingui-id: bXO2zY
 #: src/engine/core-modules/workspace/services/workspace.service.ts
 msgid "Workspace appearance is not enabled for this workspace."
-msgstr ""
+msgstr "Aspectul spațiului de lucru nu este activat pentru acest spațiu de lucru."
 
 #. js-lingui-id: lNgTSN
 #: src/engine/core-modules/billing/billing.exception.ts

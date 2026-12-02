@@ -1164,22 +1164,22 @@ msgstr "{objectLabelSingular}-ը թարմացումից առաջ"
 #. js-lingui-id: C06aak
 #: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. {otherRoleCount} role can read all your emails, whatever you choose here.} other {Define what will be visible to other users in your workspace. {otherRoleCount} roles can read all your emails, whatever you choose here.}}"
-msgstr ""
+msgstr "{otherRoleCount, plural, one {Սահմանեք, թե ինչն է տեսանելի լինելու ձեր աշխատանքային տարածքի մյուս օգտատերերին։ {otherRoleCount} դեր կարող է կարդալ ձեր բոլոր նամակները՝ անկախ այստեղ կատարած ձեր ընտրությունից։} other {Սահմանեք, թե ինչն է տեսանելի լինելու ձեր աշխատանքային տարածքի մյուս օգտատերերին։ {otherRoleCount} դեր կարող են կարդալ ձեր բոլոր նամակները՝ անկախ այստեղ կատարած ձեր ընտրությունից։}}"
 
 #. js-lingui-id: vaQ0Qq
 #: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. {otherRoleCount} role can see all your events, whatever you choose here.} other {Define what will be visible to other users in your workspace. {otherRoleCount} roles can see all your events, whatever you choose here.}}"
-msgstr ""
+msgstr "{otherRoleCount, plural, one {Սահմանեք, թե ինչն է տեսանելի լինելու ձեր աշխատանքային տարածքի մյուս օգտատերերին։ {otherRoleCount} դեր կարող է տեսնել ձեր բոլոր իրադարձությունները՝ անկախ այստեղ կատարած ձեր ընտրությունից։} other {Սահմանեք, թե ինչն է տեսանելի լինելու ձեր աշխատանքային տարածքի մյուս օգտատերերին։ {otherRoleCount} դեր կարող են տեսնել ձեր բոլոր իրադարձությունները՝ անկախ այստեղ կատարած ձեր ընտրությունից։}}"
 
 #. js-lingui-id: 5UuIqI
 #: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other role can read all your emails, whatever you choose here.} other {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other roles can read all your emails, whatever you choose here.}}"
-msgstr ""
+msgstr "{otherRoleCount, plural, one {Սահմանեք, թե ինչն է տեսանելի լինելու ձեր աշխատանքային տարածքի մյուս օգտատերերին։ Ադմինիստրատորները և {otherRoleCount} այլ դեր կարող են կարդալ ձեր բոլոր նամակները՝ անկախ այստեղ կատարած ձեր ընտրությունից։} other {Սահմանեք, թե ինչն է տեսանելի լինելու ձեր աշխատանքային տարածքի մյուս օգտատերերին։ Ադմինիստրատորները և {otherRoleCount} այլ դեր կարող են կարդալ ձեր բոլոր նամակները՝ անկախ այստեղ կատարած ձեր ընտրությունից։}}"
 
 #. js-lingui-id: 98g6UI
 #: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other role can see all your events, whatever you choose here.} other {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other roles can see all your events, whatever you choose here.}}"
-msgstr ""
+msgstr "{otherRoleCount, plural, one {Սահմանեք, թե ինչն է տեսանելի լինելու ձեր աշխատանքային տարածքի մյուս օգտատերերին։ Ադմինիստրատորները և {otherRoleCount} այլ դեր կարող են տեսնել ձեր բոլոր միջոցառումները՝ անկախ այստեղ ձեր կատարած ընտրությունից։} other {Սահմանեք, թե ինչն է տեսանելի լինելու ձեր աշխատանքային տարածքի մյուս օգտատերերին։ Ադմինիստրատորները և {otherRoleCount} այլ դերեր կարող են տեսնել ձեր բոլոր միջոցառումները՝ անկախ այստեղ ձեր կատարած ընտրությունից։}}"
 
 #. js-lingui-id: Jg9QRh
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringFunctionsTable.tsx
@@ -4557,7 +4557,7 @@ msgstr "Հաստատված տիրույթներ"
 #. js-lingui-id: or2K1Z
 #: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
 msgid "Approved requests run once this one is answered"
-msgstr ""
+msgstr "Հաստատված հարցումները կգործարկվեն, երբ այս մեկին պատասխան տրվի"
 
 #. js-lingui-id: bT4kG1
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
@@ -10280,12 +10280,12 @@ msgstr "Սահմանեք, թե ինչն է տեսանելի լինելու ձե�
 #. js-lingui-id: 7EmD4Z
 #: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "Define what will be visible to other users in your workspace. Admins can read all your emails, whatever you choose here."
-msgstr ""
+msgstr "Սահմանեք, թե ինչն է տեսանելի լինելու ձեր աշխատանքային տարածքի մյուս օգտատերերին։ Ադմինիստրատորները կարող են կարդալ ձեր բոլոր նամակները՝ անկախ այստեղ ձեր կատարած ընտրությունից։"
 
 #. js-lingui-id: +xieQ6
 #: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "Define what will be visible to other users in your workspace. Admins can see all your events, whatever you choose here."
-msgstr ""
+msgstr "Սահմանեք, թե ինչն է տեսանելի լինելու ձեր աշխատանքային տարածքի մյուս օգտատերերին։ Ադմինիստրատորները կարող են տեսնել ձեր բոլոր միջոցառումները՝ անկախ այստեղ ձեր կատարած ընտրությունից։"
 
 #. js-lingui-id: YeWQto
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/DelayAction.ts
@@ -12207,7 +12207,7 @@ msgstr "Էլ. նամակները կարող են ուղարկվել։ Արշավ
 #. js-lingui-id: UzgO8e
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 msgid "Emails can't be sent from this address until the account is reconnected. Pick another address or reconnect it."
-msgstr ""
+msgstr "Այս հասցեից նամակներ հնարավոր չէ ուղարկել, մինչև հաշիվը կրկին չմիացվի։ Ընտրեք այլ հասցե կամ կրկին միացրեք այն։"
 
 #. js-lingui-id: USBKh+
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
@@ -18283,7 +18283,7 @@ msgstr "Թույլատրել {host}-ին օգտագործել ձեր խոսափ�
 #. js-lingui-id: 7zeBl5
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let admins pick the workspace accent color and default interface scale. Enable after the instance upgrade completes."
-msgstr ""
+msgstr "Թույլ տվեք ադմինիստրատորներին ընտրել աշխատանքային տարածքի շեշտադրման գույնը և միջերեսի լռելյայն մասշտաբը։ Միացրեք օրինակի թարմացման ավարտից հետո։"
 
 #. js-lingui-id: fq9KTG
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -22303,7 +22303,7 @@ msgstr "Դեռ ոչինչ չի ուղարկվել։ Արշավը կվերադա�
 #. js-lingui-id: aU2N2e
 #: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
 msgid "Nothing runs until every request is answered"
-msgstr ""
+msgstr "Ոչինչ չի գործարկվի, մինչև բոլոր հարցումներին պատասխան չտրվի"
 
 #. js-lingui-id: DYCPYF
 #: src/modules/page-layout/widgets/components/StandaloneWidgetPlaceholder.tsx
@@ -24109,7 +24109,7 @@ msgstr "Ընտրեք հասցե, որից պետք է ուղարկել, կամ �
 #. js-lingui-id: 2F8jcr
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 msgid "Pick another address, or ask a workspace admin for the User Apps permission to reconnect this account."
-msgstr ""
+msgstr "Ընտրեք այլ հասցե կամ խնդրեք աշխատանքային տարածքի ադմինիստրատորին «Օգտատիրոջ հավելվածներ» թույլտվություն՝ այս հաշիվը կրկին միացնելու համար։"
 
 #. js-lingui-id: c1JeA3
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
@@ -29166,7 +29166,7 @@ msgstr "Չափ"
 #. js-lingui-id: H5nubH
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
 msgid "Size of the interface"
-msgstr ""
+msgstr "Միջերեսի չափը"
 
 #. js-lingui-id: UHXOrH
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
@@ -31382,7 +31382,7 @@ msgstr "Այս հաշիվը միացված է, բայց մենք դեռ թույ
 #. js-lingui-id: uVPua4
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 msgid "This account is disconnected."
-msgstr ""
+msgstr "Այս հաշիվն անջատված է։"
 
 #. js-lingui-id: h4vGCD
 #: src/modules/workflow/workflow-steps/workflow-actions/find-records-action/components/WorkflowEditActionFindRecords.tsx
@@ -35579,7 +35579,7 @@ msgstr "Աշխատանքային տարածքի հասանելիությունը
 #. js-lingui-id: OUOMBl
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Workspace appearance"
-msgstr ""
+msgstr "Աշխատանքային տարածքի տեսքը"
 
 #. js-lingui-id: +fMuCU
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
