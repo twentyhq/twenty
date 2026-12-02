@@ -10,10 +10,6 @@ import { useAddDraftViewForFieldRelationTableWidget } from '@/page-layout/widget
 import { useRecordTableWidgetLayoutCallbacks } from '@/page-layout/widgets/record-table/hooks/useRecordTableWidgetLayoutCallbacks';
 import { useRecordTableWidgetLayoutPickerOptions } from '@/page-layout/widgets/record-table/hooks/useRecordTableWidgetLayoutPickerOptions';
 import { useRecordTableWidgetViewForDisplay } from '@/page-layout/widgets/record-table/hooks/useRecordTableWidgetViewForDisplay';
-import {
-  getRecordTableWidgetLayoutViewType,
-  type RecordTableWidgetLayoutViewType,
-} from '@/page-layout/widgets/record-table/types/RecordTableWidgetLayoutViewType';
 import { isSelectableLayout } from '@/page-layout/widgets/record-table/utils/getRecordTableWidgetLayoutPickerOptions';
 import { RecordTableWidgetLayoutMenuItems } from '@/side-panel/pages/page-layout/components/record-table-settings/RecordTableWidgetLayoutMenuItems';
 import { usePageLayoutSidePanelTarget } from '@/side-panel/pages/page-layout/hooks/usePageLayoutSidePanelTarget';
@@ -24,6 +20,8 @@ import { useLingui } from '@lingui/react/macro';
 import {
   getFieldWidgetAvailableDisplayModes,
   isDefined,
+  getRecordTableWidgetLayoutViewType,
+  type RecordTableWidgetLayoutViewType,
 } from 'twenty-shared/utils';
 import {
   type IconComponent,
@@ -84,10 +82,10 @@ export const FieldWidgetLayoutDropdownContent = () => {
   );
 
   const availableDisplayModes = isDefined(fieldMetadataItem)
-    ? getFieldWidgetAvailableDisplayModes(
-        fieldMetadataItem.type,
-        fieldMetadataItem.relation?.type,
-      )
+    ? getFieldWidgetAvailableDisplayModes({
+        fieldType: fieldMetadataItem.type,
+        relationType: fieldMetadataItem.relation?.type,
+      })
     : [FieldDisplayMode.FIELD];
 
   // Inline display modes would render the first hop's field, contradicting the nested widget's two-hop title

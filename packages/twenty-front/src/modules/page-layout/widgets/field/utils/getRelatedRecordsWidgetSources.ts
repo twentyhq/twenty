@@ -25,10 +25,10 @@ export const getRelatedRecordsWidgetSources = ({
   );
 
   const sources = fieldMetadataItems.flatMap((fieldMetadataItem) => {
-    const isEmbeddedViewSupported = getFieldWidgetAvailableDisplayModes(
-      fieldMetadataItem.type,
-      fieldMetadataItem.relation?.type,
-    ).includes(FieldDisplayMode.TABLE);
+    const isEmbeddedViewSupported = getFieldWidgetAvailableDisplayModes({
+      fieldType: fieldMetadataItem.type,
+      relationType: fieldMetadataItem.relation?.type,
+    }).includes(FieldDisplayMode.TABLE);
 
     if (!isEmbeddedViewSupported) {
       return [];

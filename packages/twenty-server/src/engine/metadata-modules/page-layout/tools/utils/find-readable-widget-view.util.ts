@@ -9,10 +9,13 @@ import { resolveEffectiveFlatEntity } from 'src/engine/metadata-modules/override
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 import { isViewVisibleToCaller } from 'src/engine/metadata-modules/view/utils/is-view-visible-to-caller.util';
 
-export const findReadableWidgetView = (
-  configuration: FlatPageLayoutWidget['configuration'],
-  flatViewMaps: FlatEntityMaps<FlatView>,
-): FlatView | undefined => {
+export const findReadableWidgetView = ({
+  configuration,
+  flatViewMaps,
+}: {
+  configuration: FlatPageLayoutWidget['configuration'];
+  flatViewMaps: FlatEntityMaps<FlatView>;
+}): FlatView | undefined => {
   if (
     (configuration.configurationType !== WidgetConfigurationType.FIELD &&
       configuration.configurationType !==

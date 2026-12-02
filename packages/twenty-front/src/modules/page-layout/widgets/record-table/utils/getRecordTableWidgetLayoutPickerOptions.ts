@@ -1,11 +1,11 @@
-import {
-  RECORD_TABLE_WIDGET_LAYOUT_OPTIONS,
-  RECORD_TABLE_WIDGET_LAYOUT_VIEW_TYPES,
-  type RecordTableWidgetLayoutViewType,
-} from '@/page-layout/widgets/record-table/types/RecordTableWidgetLayoutViewType';
+import { RECORD_TABLE_WIDGET_LAYOUT_OPTIONS } from '@/page-layout/widgets/record-table/types/RecordTableWidgetLayoutViewType';
 import { type MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
-import { isDefined } from 'twenty-shared/utils';
+import {
+  isDefined,
+  RECORD_TABLE_WIDGET_LAYOUT_VIEW_TYPES,
+  type RecordTableWidgetLayoutViewType,
+} from 'twenty-shared/utils';
 import { type IconComponent } from 'twenty-ui/icon';
 import { ViewType } from '~/generated-metadata/graphql';
 

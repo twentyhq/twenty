@@ -138,6 +138,8 @@ export { isFieldMetadataDateKind } from './fieldMetadata/isFieldMetadataDateKind
 export { isFieldMetadataEligibleForFieldsWidget } from './fieldMetadata/isFieldMetadataEligibleForFieldsWidget';
 export { isFieldMetadataEligibleForRecordForm } from './fieldMetadata/isFieldMetadataEligibleForRecordForm';
 export { isFieldMetadataEnumKind } from './fieldMetadata/isFieldMetadataEnumKind';
+export { isFieldMetadataItemAvailableAsCalendarField } from './fieldMetadata/isFieldMetadataItemAvailableAsCalendarField';
+export { isFieldMetadataItemAvailableAsWidgetGroupByField } from './fieldMetadata/isFieldMetadataItemAvailableAsWidgetGroupByField';
 export { isFieldMetadataNumericKind } from './fieldMetadata/isFieldMetadataNumericKind';
 export { isFieldMetadataOptionActive } from './fieldMetadata/isFieldMetadataOptionActive';
 export { isFieldMetadataSelectKind } from './fieldMetadata/isFieldMetadataSelectKind';
@@ -505,8 +507,8 @@ export { computeLookupColumnLabel } from './views/computeLookupColumnLabel';
 export {
   getFieldWidgetDefaultDisplayMode,
   getFieldWidgetAvailableDisplayModes,
-  isDisplayModeValidForFieldType,
 } from './views/getFieldWidgetDisplayModeConfig';
+export { getRecordTableWidgetIsUIEditable } from './views/getRecordTableWidgetIsUIEditable';
 export type {
   RecordTableWidgetLayoutViewType,
   RecordTableWidgetLayout,
@@ -518,7 +520,10 @@ export {
   getRecordTableWidgetLayout,
   isRecordTableWidgetViewType,
 } from './views/getRecordTableWidgetLayout';
-export { getViewLayoutFromViewType } from './views/getViewLayoutFromViewType';
+export {
+  RECORD_TABLE_WIDGET_VIEW_TYPE_BY_LAYOUT,
+  getViewLayoutFromViewType,
+} from './views/getViewLayoutFromViewType';
 export { isCurrentRecordViewFilter } from './views/isCurrentRecordViewFilter';
 export { isViewCompactByDefault } from './views/isViewCompactByDefault';
 export { isWidgetViewType } from './views/isWidgetViewType';

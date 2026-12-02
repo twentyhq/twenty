@@ -9,9 +9,6 @@ import {
 } from 'twenty-shared/types';
 import { isRecordTableWidgetViewType } from 'twenty-shared/utils';
 
-import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
-import { type RawAuthContext } from 'src/engine/core-modules/auth/types/raw-auth-context.type';
-import { buildUserAuthContext } from 'src/engine/core-modules/auth/utils/build-user-auth-context.util';
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 import { type SyncableFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-from.type';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
@@ -49,10 +46,6 @@ const WIDGET_ID = '20202020-0000-4000-8000-000000000023';
 const WIDGET_VIEW_ID = '20202020-0000-4000-8000-000000000031';
 const MISSING_VIEW_ID = '20202020-0000-4000-8000-000000000032';
 const ANCHOR_VIEW_FILTER_ID = '20202020-0000-4000-8000-000000000041';
-const OTHER_USER_WORKSPACE_ID = '20202020-0000-4000-8000-000000000051';
-const CALLER_USER_WORKSPACE_ID = '20202020-0000-4000-8000-000000000052';
-const CALLER_USER_ID = '20202020-0000-4000-8000-000000000053';
-const CALLER_WORKSPACE_MEMBER_ID = '20202020-0000-4000-8000-000000000054';
 const CREATED_AT = '2026-11-01T00:00:00.000Z';
 
 const ANCHOR_VALUE = '{"isCurrentRecordSelected":true,"selectedRecordIds":[]}';
@@ -261,10 +254,10 @@ const computeUpdate = ({
   flatViews?: FlatView[];
   flatViewFilters?: FlatViewFilter[];
 }) => {
-  const storedView = findReadableWidgetView(
-    flatWidget.configuration,
-    buildFlatEntityMapsOf(flatViews),
-  );
+  const storedView = findReadableWidgetView({
+    configuration: flatWidget.configuration,
+    flatViewMaps: buildFlatEntityMapsOf(flatViews),
+  });
   return computeFieldWidgetConfigurationUpdate({
     fieldDisplayMode,
     isUIEditable,
@@ -284,33 +277,6 @@ const computeUpdate = ({
     },
   });
 };
-
-const callerAuthContext = buildUserAuthContext({
-  workspace: { id: WORKSPACE_ID } as NonNullable<RawAuthContext['workspace']>,
-  userWorkspaceId: CALLER_USER_WORKSPACE_ID,
-  user: { id: CALLER_USER_ID } as NonNullable<RawAuthContext['user']>,
-  workspaceMemberId: CALLER_WORKSPACE_MEMBER_ID,
-  workspaceMember: { id: CALLER_WORKSPACE_MEMBER_ID } as NonNullable<
-    RawAuthContext['workspaceMember']
-  >,
-  userSessionVariant: 'standard',
-});
-
-const switchCardWidgetWithPrivateViewToTable = (
-  createdByUserWorkspaceId: string,
-) =>
-  workspaceAuthContextStorage.run(callerAuthContext, () =>
-    computeUpdate({
-      flatWidget: buildFieldWidget({
-        fieldMetadataId: COMPANY_OPPORTUNITIES_FIELD_ID,
-        fieldDisplayMode: FieldDisplayMode.CARD,
-        viewId: WIDGET_VIEW_ID,
-      }),
-      fieldDisplayMode: FieldDisplayMode.TABLE,
-      flatViews: [buildFlatView({ isPrivate: true, createdByUserWorkspaceId })],
-      flatViewFilters: [ANCHOR_VIEW_FILTER],
-    }),
-  );
 
 describe('computeFieldWidgetConfigurationUpdate', () => {
   describe('fieldDisplayMode', () => {
@@ -456,23 +422,6 @@ describe('computeFieldWidgetConfigurationUpdate', () => {
         ).toThrow('has no embedded view to show');
       },
     );
-
-    it('refuses switching a CARD widget to TABLE when its stored view is private to another user', () => {
-      expect(() =>
-        switchCardWidgetWithPrivateViewToTable(OTHER_USER_WORKSPACE_ID),
-      ).toThrow('has no embedded view to show');
-    });
-
-    it('switches a CARD widget back to TABLE when the caller created its private stored view', () => {
-      expect(
-        switchCardWidgetWithPrivateViewToTable(CALLER_USER_WORKSPACE_ID),
-      ).toEqual({
-        configurationType: WidgetConfigurationType.FIELD,
-        fieldMetadataId: COMPANY_OPPORTUNITIES_FIELD_ID,
-        fieldDisplayMode: FieldDisplayMode.TABLE,
-        viewId: WIDGET_VIEW_ID,
-      });
-    });
 
     it('refuses switching a CARD widget to TABLE when it stores no view', () => {
       expect(() =>

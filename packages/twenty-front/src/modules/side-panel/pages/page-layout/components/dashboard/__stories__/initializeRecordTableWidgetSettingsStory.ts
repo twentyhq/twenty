@@ -9,7 +9,7 @@ import {
   makeWidget,
 } from '@/page-layout/testing/pageLayoutDraftFixtures';
 import { buildRecordTableWidgetViewSnapshot } from '@/page-layout/widgets/record-table/utils/buildRecordTableWidgetViewSnapshot';
-import { type RecordTableWidgetLayoutViewType } from '@/page-layout/widgets/record-table/types/RecordTableWidgetLayoutViewType';
+import { type RecordTableWidgetLayoutViewType } from 'twenty-shared/utils';
 import { RECORD_TABLE_WIDGET_SETTINGS_STORY_DATA } from '@/side-panel/pages/page-layout/components/dashboard/__stories__/recordTableWidgetSettingsStoryData';
 import { SIDE_PANEL_FOCUS_ID } from '@/side-panel/constants/SidePanelFocusId';
 import { focusStackState } from '@/ui/utilities/focus/states/focusStackState';

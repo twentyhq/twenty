@@ -85,7 +85,7 @@ export class PageLayoutWidgetToolService {
     }
 
     const { configuration } = widget;
-    const storedView = findReadableWidgetView(configuration, flatViewMaps);
+    const storedView = findReadableWidgetView({ configuration, flatViewMaps });
     const isField =
       configuration.configurationType === WidgetConfigurationType.FIELD;
     const showsView =
@@ -143,7 +143,10 @@ export class PageLayoutWidgetToolService {
         type: pageLayout.type,
         objectName: pageObject?.nameSingular,
       },
-      layout: getPageLayoutWidgetLayout(configuration, storedView?.type),
+      layout: getPageLayoutWidgetLayout({
+        configuration,
+        viewType: storedView?.type,
+      }),
       view,
       viewUnavailableReason,
       flatFieldMetadataMaps,

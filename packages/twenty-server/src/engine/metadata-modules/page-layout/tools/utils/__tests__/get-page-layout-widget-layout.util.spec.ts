@@ -133,10 +133,10 @@ const getLayout = ({
   configuration: FlatPageLayoutWidget['configuration'];
   flatViewMaps?: FlatEntityMaps<FlatView>;
 }) =>
-  getPageLayoutWidgetLayout(
+  getPageLayoutWidgetLayout({
     configuration,
-    findReadableWidgetView(configuration, flatViewMaps)?.type,
-  );
+    viewType: findReadableWidgetView({ configuration, flatViewMaps })?.type,
+  });
 
 const getFieldWidgetInTableModeLayout = (flatView: FlatView) =>
   getLayout({

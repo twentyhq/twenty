@@ -12,14 +12,6 @@ import {
   IconTable,
 } from 'twenty-ui/icon';
 import { ViewType } from '~/generated-metadata/graphql';
-export {
-  getRecordTableWidgetLayout,
-  getRecordTableWidgetLayoutViewType,
-  RECORD_TABLE_WIDGET_LAYOUT_VIEW_TYPES,
-  RECORD_TABLE_WIDGET_LAYOUTS,
-  type RecordTableWidgetLayout,
-  type RecordTableWidgetLayoutViewType,
-} from 'twenty-shared/utils';
 
 export const RECORD_TABLE_WIDGET_LAYOUT_OPTIONS = {
   [ViewType.TABLE_WIDGET]: {

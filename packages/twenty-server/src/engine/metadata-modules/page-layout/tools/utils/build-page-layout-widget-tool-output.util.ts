@@ -1,5 +1,8 @@
-import { PageLayoutType } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import omit from 'lodash.omit';
+import {
+  getRecordTableWidgetIsUIEditable,
+  isDefined,
+} from 'twenty-shared/utils';
 
 import { isFlatPageLayoutWidgetConfigurationOfType } from 'src/engine/metadata-modules/flat-page-layout-widget/utils/is-flat-page-layout-widget-configuration-of-type.util';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
@@ -26,26 +29,23 @@ const getIsUIEditable = ({
       WidgetConfigurationType.RECORD_TABLE,
     )
   ) {
-    return (
-      widget.configuration.isUIEditable ??
-      pageLayout.type === PageLayoutType.RECORD_PAGE
+    return getRecordTableWidgetIsUIEditable(
+      widget.configuration,
+      pageLayout.type,
     );
   }
 
   return null;
 };
 
-const omitViewId = (configuration: object): Record<string, unknown> =>
-  Object.fromEntries(
-    Object.entries(configuration).filter(([key]) => key !== 'viewId'),
-  );
-
-const buildWidgetOutput = ({
+export const buildPageLayoutWidgetToolOutput = ({
   widget,
   pageLayout,
   layout,
   visibility,
   flatFieldMetadataMaps,
+  view,
+  viewUnavailableReason,
 }: PageLayoutWidgetDetails) => {
   const fieldConfiguration = isFlatPageLayoutWidgetConfigurationOfType(
     widget,
@@ -55,41 +55,34 @@ const buildWidgetOutput = ({
     : undefined;
 
   return {
-    id: widget.id,
-    title: widget.title,
-    type: widget.type,
-    pageLayoutId: pageLayout.id,
-    pageLayoutType: pageLayout.type,
-    pageLayoutTabId: widget.pageLayoutTabId,
-    position: widget.position,
-    pageObjectName: pageLayout.objectName ?? null,
-    layout,
-    fieldName: findFieldName({
-      fieldMetadataId: fieldConfiguration?.fieldMetadataId,
-      flatFieldMetadataMaps,
-    }),
-    nestedRelationFieldName: findFieldName({
-      fieldMetadataId: fieldConfiguration?.nestedRelationFieldMetadataId,
-      flatFieldMetadataMaps,
-    }),
-    isUIEditable: getIsUIEditable({ widget, pageLayout }),
-    visibility,
-    configuration: omitViewId(widget.configuration),
+    widget: {
+      id: widget.id,
+      title: widget.title,
+      type: widget.type,
+      pageLayoutId: pageLayout.id,
+      pageLayoutType: pageLayout.type,
+      pageLayoutTabId: widget.pageLayoutTabId,
+      position: widget.position,
+      pageObjectName: pageLayout.objectName ?? null,
+      layout,
+      fieldName: findFieldName({
+        fieldMetadataId: fieldConfiguration?.fieldMetadataId,
+        flatFieldMetadataMaps,
+      }),
+      nestedRelationFieldName: findFieldName({
+        fieldMetadataId: fieldConfiguration?.nestedRelationFieldMetadataId,
+        flatFieldMetadataMaps,
+      }),
+      isUIEditable: getIsUIEditable({ widget, pageLayout }),
+      visibility,
+      configuration: omit(widget.configuration, 'viewId'),
+    },
+    view: isDefined(view)
+      ? buildWidgetViewOutput({ view, flatFieldMetadataMaps })
+      : null,
+    viewUnavailableReason,
   };
 };
-
-export const buildPageLayoutWidgetToolOutput = (
-  details: PageLayoutWidgetDetails,
-) => ({
-  widget: buildWidgetOutput(details),
-  view: isDefined(details.view)
-    ? buildWidgetViewOutput({
-        view: details.view,
-        flatFieldMetadataMaps: details.flatFieldMetadataMaps,
-      })
-    : null,
-  viewUnavailableReason: details.viewUnavailableReason,
-});
 
 export type PageLayoutWidgetToolOutput = ReturnType<
   typeof buildPageLayoutWidgetToolOutput

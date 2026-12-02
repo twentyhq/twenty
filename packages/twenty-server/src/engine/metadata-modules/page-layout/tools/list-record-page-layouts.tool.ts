@@ -122,22 +122,21 @@ export class ListRecordPageLayoutsTool extends BaseTool<
                         title: widget.title,
                         type: widget.type,
                         position: widget.position,
-                        layout: getPageLayoutWidgetLayout(
-                          widget.configuration,
-                          findReadableWidgetView(
-                            widget.configuration,
+                        layout: getPageLayoutWidgetLayout({
+                          configuration: widget.configuration,
+                          viewType: findReadableWidgetView({
+                            configuration: widget.configuration,
                             flatViewMaps,
-                          )?.type,
-                        ),
-                        fieldName:
-                          widget.configuration.configurationType ===
-                          WidgetConfigurationType.FIELD
-                            ? findFieldName({
-                                fieldMetadataId:
-                                  widget.configuration.fieldMetadataId,
-                                flatFieldMetadataMaps,
-                              })
-                            : null,
+                          })?.type,
+                        }),
+                        fieldName: findFieldName({
+                          fieldMetadataId:
+                            widget.configuration.configurationType ===
+                            WidgetConfigurationType.FIELD
+                              ? widget.configuration.fieldMetadataId
+                              : null,
+                          flatFieldMetadataMaps,
+                        }),
                       })) ?? [],
                 })) ?? [],
           })),

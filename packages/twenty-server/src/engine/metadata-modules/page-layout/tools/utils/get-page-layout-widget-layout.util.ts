@@ -5,26 +5,31 @@ import { type FlatPageLayoutWidget } from 'src/engine/metadata-modules/flat-page
 import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget/enums/field-display-mode.enum';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 
-export const getPageLayoutWidgetLayout = (
-  configuration: FlatPageLayoutWidget['configuration'],
-  viewType: ViewType | undefined,
-): string | null => {
-  if (configuration.configurationType === WidgetConfigurationType.FIELD) {
-    const { fieldDisplayMode, viewId } = configuration;
-    if (
-      fieldDisplayMode !== FieldDisplayMode.TABLE ||
-      !isNonEmptyString(viewId)
-    ) {
-      return fieldDisplayMode === FieldDisplayMode.VIEW ||
-        fieldDisplayMode === FieldDisplayMode.TABLE
-        ? FieldDisplayMode.FIELD
-        : fieldDisplayMode;
-    }
-  } else if (
-    configuration.configurationType !== WidgetConfigurationType.RECORD_TABLE
+export const getPageLayoutWidgetLayout = ({
+  configuration,
+  viewType,
+}: {
+  configuration: FlatPageLayoutWidget['configuration'];
+  viewType: ViewType | undefined;
+}): string | null => {
+  if (
+    configuration.configurationType === WidgetConfigurationType.RECORD_TABLE
   ) {
+    return getRecordTableWidgetLayout(viewType);
+  }
+  if (configuration.configurationType !== WidgetConfigurationType.FIELD) {
     return null;
   }
 
-  return getRecordTableWidgetLayout(viewType);
+  const { fieldDisplayMode, viewId } = configuration;
+  if (fieldDisplayMode === FieldDisplayMode.TABLE && isNonEmptyString(viewId)) {
+    return getRecordTableWidgetLayout(viewType);
+  }
+  if (
+    fieldDisplayMode === FieldDisplayMode.TABLE ||
+    fieldDisplayMode === FieldDisplayMode.VIEW
+  ) {
+    return FieldDisplayMode.FIELD;
+  }
+  return fieldDisplayMode;
 };

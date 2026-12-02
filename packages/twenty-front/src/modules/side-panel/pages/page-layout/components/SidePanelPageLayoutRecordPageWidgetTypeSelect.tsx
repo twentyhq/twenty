@@ -16,7 +16,6 @@ import { createDefaultFieldsWidget } from '@/page-layout/utils/createDefaultFiel
 import { isVerticalListPosition } from '@/page-layout/utils/isVerticalListPosition';
 import { removeWidgetFromTab } from '@/page-layout/utils/removeWidgetFromTab';
 import { useFieldWidgetEligibleFields } from '@/page-layout/widgets/field/hooks/useFieldWidgetEligibleFields';
-import { type RecordTableWidgetLayoutViewType } from '@/page-layout/widgets/record-table/types/RecordTableWidgetLayoutViewType';
 import { SidePanelGroup } from '@/side-panel/components/SidePanelGroup';
 import { SidePanelList } from '@/side-panel/components/SidePanelList';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
@@ -37,6 +36,7 @@ import {
   isDefined,
   isFrontComponentAvailableInWidgetPicker,
   isNonEmptyArray,
+  type RecordTableWidgetLayoutViewType,
 } from 'twenty-shared/utils';
 import {
   IconApps,

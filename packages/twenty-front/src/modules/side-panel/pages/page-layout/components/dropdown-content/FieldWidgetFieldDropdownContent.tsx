@@ -1,3 +1,4 @@
+import { resolveFieldWidgetJunctionConfig } from '@/page-layout/widgets/field/utils/resolveFieldWidgetJunctionConfig';
 import { ApplicationStackIcon } from '@/applications/components/ApplicationStackIcon';
 import { useFieldMetadataItemById } from '@/object-metadata/hooks/useFieldMetadataItemById';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
@@ -18,7 +19,7 @@ import { useMemo, useState } from 'react';
 import {
   getFieldWidgetDefaultDisplayMode,
   isDefined,
-  isDisplayModeValidForFieldType,
+  getFieldWidgetAvailableDisplayModes,
   isNonEmptyArray,
 } from 'twenty-shared/utils';
 import { useIcons } from 'twenty-ui/icon/provider';
@@ -141,11 +142,16 @@ export const FieldWidgetFieldDropdownContent = () => {
 
     const needsDisplayModeSwitch =
       isDefined(currentDisplayMode) &&
-      !isDisplayModeValidForFieldType(
-        selectedField.type,
-        currentDisplayMode,
-        selectedField.relation?.type,
-      );
+      !getFieldWidgetAvailableDisplayModes({
+        fieldType: selectedField.type,
+        relationType: selectedField.relation?.type,
+        isMorphJunction:
+          currentDisplayMode === FieldDisplayMode.TABLE &&
+          resolveFieldWidgetJunctionConfig({
+            fieldMetadataItem: selectedField,
+            objectMetadataItems,
+          })?.isMorphRelation === true,
+      }).includes(currentDisplayMode);
 
     const nextDisplayMode = needsDisplayModeSwitch
       ? getFieldWidgetDefaultDisplayMode(selectedField.type)

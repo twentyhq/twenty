@@ -1,14 +1,14 @@
-import { getViewLayoutFromViewType } from './getViewLayoutFromViewType';
+import {
+  getViewLayoutFromViewType,
+  RECORD_TABLE_WIDGET_VIEW_TYPE_BY_LAYOUT,
+} from './getViewLayoutFromViewType';
 import { ViewType } from '@/types';
+import { typedObjectEntries } from '@/utils/typed-object-entries';
 import { isDefined } from '@/utils/validation/isDefined';
 
-// Declaration order is the order layouts are offered in the pickers.
-export const RECORD_TABLE_WIDGET_LAYOUT_VIEW_TYPES = [
-  ViewType.TABLE_WIDGET,
-  ViewType.KANBAN_WIDGET,
-  ViewType.LIST_WIDGET,
-  ViewType.CALENDAR_WIDGET,
-] as const;
+export const RECORD_TABLE_WIDGET_LAYOUT_VIEW_TYPES = Object.values(
+  RECORD_TABLE_WIDGET_VIEW_TYPE_BY_LAYOUT,
+);
 
 export type RecordTableWidgetLayoutViewType =
   (typeof RECORD_TABLE_WIDGET_LAYOUT_VIEW_TYPES)[number];
@@ -20,26 +20,26 @@ export const getRecordTableWidgetLayoutViewType = (
     (layoutViewType) => layoutViewType === viewType,
   ) ?? ViewType.TABLE_WIDGET;
 
-// Layouts the widget can render, unlike the widget view types above: a plain LIST view still renders as a list.
-export const RECORD_TABLE_WIDGET_LAYOUTS = [
-  ViewType.TABLE,
-  ViewType.KANBAN,
-  ViewType.LIST,
-  ViewType.CALENDAR,
-] as const;
+export const RECORD_TABLE_WIDGET_LAYOUTS = typedObjectEntries(
+  RECORD_TABLE_WIDGET_VIEW_TYPE_BY_LAYOUT,
+).map(([layout]) => layout);
 
 export type RecordTableWidgetLayout =
-  (typeof RECORD_TABLE_WIDGET_LAYOUTS)[number];
+  keyof typeof RECORD_TABLE_WIDGET_VIEW_TYPE_BY_LAYOUT;
 
 export const getRecordTableWidgetLayout = (
   viewType: ViewType | null | undefined,
-): RecordTableWidgetLayout =>
-  RECORD_TABLE_WIDGET_LAYOUTS.find(
-    (layout) =>
-      isDefined(viewType) && layout === getViewLayoutFromViewType(viewType),
-  ) ?? ViewType.TABLE;
+): RecordTableWidgetLayout => {
+  const viewLayout = isDefined(viewType)
+    ? getViewLayoutFromViewType(viewType)
+    : undefined;
+  return (
+    RECORD_TABLE_WIDGET_LAYOUTS.find((layout) => layout === viewLayout) ??
+    ViewType.TABLE
+  );
+};
 
-export const isRecordTableWidgetViewType = (type: ViewType) =>
+export const isRecordTableWidgetViewType = (type: `${ViewType}`) =>
   RECORD_TABLE_WIDGET_LAYOUT_VIEW_TYPES.some(
     (widgetType) => widgetType === type,
   );

@@ -1,6 +1,6 @@
 import { type ViewFieldRelationScope } from 'twenty-shared/types';
 import {
-  getViewLayoutFromViewType,
+  getRecordTableWidgetLayout,
   isCurrentRecordViewFilter,
   isDefined,
   isNonEmptyArray,
@@ -87,7 +87,7 @@ export const buildWidgetViewOutput = ({
 
   return {
     objectName: view.objectMetadata.nameSingular,
-    layout: getViewLayoutFromViewType(view.type),
+    layout: getRecordTableWidgetLayout(view.type),
     mainGroupByFieldName: toFieldName(view.mainGroupByFieldMetadataId),
     shouldHideEmptyGroups: view.shouldHideEmptyGroups,
     calendarFieldName: toFieldName(view.calendarFieldMetadataId),

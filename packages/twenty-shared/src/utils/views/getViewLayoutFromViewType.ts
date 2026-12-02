@@ -1,22 +1,21 @@
 import { ViewType } from '@/types';
+import { typedObjectEntries } from '@/utils/typed-object-entries';
 
 type ViewTypeValue = `${ViewType}`;
 
-const VIEW_TYPE_TO_LAYOUT_MAPPING: Record<ViewTypeValue, ViewTypeValue> = {
-  [ViewType.TABLE]: ViewType.TABLE,
-  [ViewType.KANBAN]: ViewType.KANBAN,
-  [ViewType.CALENDAR]: ViewType.CALENDAR,
-  [ViewType.LIST]: ViewType.LIST,
-  [ViewType.INBOX]: ViewType.INBOX,
-  [ViewType.FIELDS_WIDGET]: ViewType.FIELDS_WIDGET,
-  [ViewType.TABLE_WIDGET]: ViewType.TABLE,
-  [ViewType.KANBAN_WIDGET]: ViewType.KANBAN,
-  [ViewType.LIST_WIDGET]: ViewType.LIST,
-  [ViewType.CALENDAR_WIDGET]: ViewType.CALENDAR,
-};
+export const RECORD_TABLE_WIDGET_VIEW_TYPE_BY_LAYOUT = {
+  TABLE: ViewType.TABLE_WIDGET,
+  KANBAN: ViewType.KANBAN_WIDGET,
+  LIST: ViewType.LIST_WIDGET,
+  CALENDAR: ViewType.CALENDAR_WIDGET,
+} as const satisfies Partial<Record<ViewTypeValue, ViewType>>;
+
+const layoutByWidgetViewType = new Map<ViewTypeValue, ViewTypeValue>(
+  typedObjectEntries(RECORD_TABLE_WIDGET_VIEW_TYPE_BY_LAYOUT).map(
+    ([layout, type]) => [type, layout],
+  ),
+);
 
 export const getViewLayoutFromViewType = (
   viewType: ViewTypeValue,
-): ViewTypeValue => {
-  return VIEW_TYPE_TO_LAYOUT_MAPPING[viewType];
-};
+): ViewTypeValue => layoutByWidgetViewType.get(viewType) ?? viewType;

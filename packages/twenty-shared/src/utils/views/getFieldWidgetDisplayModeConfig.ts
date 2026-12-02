@@ -34,22 +34,24 @@ const FIELD_WIDGET_CONFIG: Partial<
   },
 };
 
-const getFieldWidgetConfig = (fieldType: FieldMetadataType) =>
-  FIELD_WIDGET_CONFIG[fieldType];
-
 export const getFieldWidgetDefaultDisplayMode = (
   fieldType: FieldMetadataType,
 ) =>
-  getFieldWidgetConfig(fieldType)?.defaultDisplayMode ?? FieldDisplayMode.FIELD;
+  FIELD_WIDGET_CONFIG[fieldType]?.defaultDisplayMode ?? FieldDisplayMode.FIELD;
 
-export const getFieldWidgetAvailableDisplayModes = (
-  fieldType: FieldMetadataType,
-  relationType?: RelationType | null,
-) => {
-  const availableDisplayModes = getFieldWidgetConfig(fieldType)
+export const getFieldWidgetAvailableDisplayModes = ({
+  fieldType,
+  relationType,
+  isMorphJunction = false,
+}: {
+  fieldType: FieldMetadataType;
+  relationType?: RelationType | null;
+  isMorphJunction?: boolean;
+}) => {
+  const availableDisplayModes = FIELD_WIDGET_CONFIG[fieldType]
     ?.availableDisplayModes ?? [FieldDisplayMode.FIELD];
 
-  if (relationType !== RelationType.ONE_TO_MANY) {
+  if (relationType !== RelationType.ONE_TO_MANY || isMorphJunction) {
     return availableDisplayModes.filter(
       (displayMode) => displayMode !== FieldDisplayMode.TABLE,
     );
@@ -57,12 +59,3 @@ export const getFieldWidgetAvailableDisplayModes = (
 
   return availableDisplayModes;
 };
-
-export const isDisplayModeValidForFieldType = (
-  fieldType: FieldMetadataType,
-  displayMode: FieldDisplayMode,
-  relationType?: RelationType | null,
-) =>
-  getFieldWidgetAvailableDisplayModes(fieldType, relationType).includes(
-    displayMode,
-  );

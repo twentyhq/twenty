@@ -48,17 +48,12 @@ export const getFieldWidgetDisplayModeOptions = ({
       flatEntityMaps: flatFieldMetadataMaps,
     })?.type === FieldMetadataType.MORPH_RELATION;
 
-  const availableDisplayModes = getFieldWidgetAvailableDisplayModes(
-    flatFieldMetadata.type,
-    relationSettings?.relationType,
-  );
-
   return {
     flatFieldMetadata,
-    availableDisplayModes: isMorphJunction
-      ? availableDisplayModes.filter(
-          (displayMode) => displayMode !== FieldDisplayMode.TABLE,
-        )
-      : availableDisplayModes,
+    availableDisplayModes: getFieldWidgetAvailableDisplayModes({
+      fieldType: flatFieldMetadata.type,
+      relationType: relationSettings?.relationType,
+      isMorphJunction,
+    }),
   };
 };

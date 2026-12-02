@@ -11,15 +11,15 @@ import {
 } from '@/object-record/record-table-widget/contexts/RecordTableWidgetContext';
 import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
 import { recordTableWidgetViewDraftByWidgetIdComponentFamilySelector } from '@/page-layout/states/selectors/recordTableWidgetViewDraftByWidgetIdComponentFamilySelector';
-import {
-  getRecordTableWidgetLayout,
-  type RecordTableWidgetLayout,
-} from '@/page-layout/widgets/record-table/types/RecordTableWidgetLayoutViewType';
 import { constructViewFromRecordTableWidgetViewSnapshot } from '@/page-layout/widgets/record-table/utils/constructViewFromRecordTableWidgetViewSnapshot';
 import { useAtomComponentFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentFamilySelectorValue';
 import { useViewById } from '@/views/hooks/useViewById';
 import { type ReactNode } from 'react';
-import { isDefined } from 'twenty-shared/utils';
+import {
+  isDefined,
+  getRecordTableWidgetLayout,
+  type RecordTableWidgetLayout,
+} from 'twenty-shared/utils';
 import { ViewCalendarLayout, ViewType } from '~/generated-metadata/graphql';
 
 type RecordTableWidgetRendererContentProps = {

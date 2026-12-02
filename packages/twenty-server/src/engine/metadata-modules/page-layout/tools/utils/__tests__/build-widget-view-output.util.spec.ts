@@ -398,14 +398,14 @@ const widgetView = {
   objectMetadata: opportunityFlatObjectMetadata,
   viewFields: [
     buildFlatViewField({
-      id: NAME_VIEW_FIELD_ID,
-      fieldMetadataId: OPPORTUNITY_NAME_FIELD_ID,
-      position: 0,
-    }),
-    buildFlatViewField({
       id: AMOUNT_VIEW_FIELD_ID,
       fieldMetadataId: OPPORTUNITY_AMOUNT_FIELD_ID,
       position: 1,
+    }),
+    buildFlatViewField({
+      id: NAME_VIEW_FIELD_ID,
+      fieldMetadataId: OPPORTUNITY_NAME_FIELD_ID,
+      position: 0,
     }),
     buildFlatViewField({
       id: STAGE_VIEW_FIELD_ID,

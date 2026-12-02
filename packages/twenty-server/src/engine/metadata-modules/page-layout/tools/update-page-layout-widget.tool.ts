@@ -244,7 +244,10 @@ export class UpdatePageLayoutWidgetTool extends BaseTool<
         updateData: {
           ...updateData,
           ...(!isUndefined(visibility) &&
-            (await this.getVisibilityUpdate(visibility, context.workspaceId))),
+            (await this.getVisibilityUpdate({
+              visibility,
+              workspaceId: context.workspaceId,
+            }))),
         },
       });
 
@@ -270,13 +273,16 @@ export class UpdatePageLayoutWidgetTool extends BaseTool<
     }
   }
 
-  private async getVisibilityUpdate(
-    visibility: z.infer<typeof updatePageLayoutWidgetSchema>['visibility'],
-    workspaceId: string,
-  ) {
+  private async getVisibilityUpdate({
+    visibility,
+    workspaceId,
+  }: {
+    visibility: z.infer<typeof updatePageLayoutWidgetSchema>['visibility'];
+    workspaceId: string;
+  }) {
     const { flatRoleMaps } =
       await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-        { workspaceId: workspaceId, flatMapsKeys: ['flatRoleMaps'] },
+        { workspaceId, flatMapsKeys: ['flatRoleMaps'] },
       );
 
     const isWidgetConditionalAvailabilityEnabled =
