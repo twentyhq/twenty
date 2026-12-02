@@ -1,3 +1,6 @@
+import { isDefined } from 'twenty-shared/utils';
+
+import { SplitViewCommandScope } from '@/command-menu-item/engine-command/components/SplitViewCommandScope';
 import { CommandMenuItemErrorBoundary } from '@/command-menu-item/display/components/CommandMenuItemErrorBoundary';
 import { ENGINE_COMPONENT_KEY_COMPONENT_MAP } from '@/command-menu-item/engine-command/constants/EngineComponentKeyHeadlessComponentMap';
 import { useUnmountCommand } from '@/command-menu-item/engine-command/hooks/useUnmountEngineCommand';
@@ -15,23 +18,34 @@ export const CommandRunner = () => {
   return (
     <>
       {[...headlessCommandContextApis.entries()].map(
-        ([commandMenuItemId, context]) => (
-          <ContextStoreComponentInstanceContext.Provider
-            key={commandMenuItemId}
-            value={{ instanceId: context.contextStoreInstanceId }}
-          >
-            <CommandComponentInstanceContext.Provider
-              value={{ instanceId: commandMenuItemId }}
+        ([commandMenuItemId, context]) => {
+          const command =
+            ENGINE_COMPONENT_KEY_COMPONENT_MAP[context.engineComponentKey];
+
+          return (
+            <ContextStoreComponentInstanceContext.Provider
+              key={commandMenuItemId}
+              value={{ instanceId: context.contextStoreInstanceId }}
             >
-              <CommandMenuItemErrorBoundary
-                shouldReportToSentry
-                onError={() => unmountCommand(commandMenuItemId)}
+              <CommandComponentInstanceContext.Provider
+                value={{ instanceId: commandMenuItemId }}
               >
-                {ENGINE_COMPONENT_KEY_COMPONENT_MAP[context.engineComponentKey]}
-              </CommandMenuItemErrorBoundary>
-            </CommandComponentInstanceContext.Provider>
-          </ContextStoreComponentInstanceContext.Provider>
-        ),
+                <CommandMenuItemErrorBoundary
+                  shouldReportToSentry
+                  onError={() => unmountCommand(commandMenuItemId)}
+                >
+                  {isDefined(context.splitViewPane) ? (
+                    <SplitViewCommandScope pane={context.splitViewPane}>
+                      {command}
+                    </SplitViewCommandScope>
+                  ) : (
+                    command
+                  )}
+                </CommandMenuItemErrorBoundary>
+              </CommandComponentInstanceContext.Provider>
+            </ContextStoreComponentInstanceContext.Provider>
+          );
+        },
       )}
     </>
   );

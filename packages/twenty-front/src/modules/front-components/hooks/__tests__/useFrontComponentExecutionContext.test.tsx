@@ -51,7 +51,6 @@ const mockCloseSidePanelMenu = jest.fn();
 const mockSetCommandMenuItemProgress = jest.fn();
 const mockCopyToClipboardWithoutSuccessToast = jest.fn();
 const mockDirectUploadFile = jest.fn();
-const mockSetRecordPageActiveTabId = jest.fn();
 const mockStorageSet = jest.fn();
 const mockStorageDelete = jest.fn();
 const mockStorageClear = jest.fn();
@@ -210,11 +209,6 @@ jest.mock(
   }),
   { virtual: true },
 );
-
-jest.mock('@/page-layout/utils/setRecordPageActiveTabId', () => ({
-  setRecordPageActiveTabId: (params: unknown) =>
-    mockSetRecordPageActiveTabId(params),
-}));
 
 const renderUseFrontComponentExecutionContext = (
   params: Omit<
@@ -804,7 +798,7 @@ describe('useFrontComponentExecutionContext', () => {
       });
     });
 
-    it('should set the record page active tab when falling back to full-page navigation', async () => {
+    it('passes the requested tab hash to record navigation', async () => {
       mockIsMobile = true;
 
       const { result } = renderUseFrontComponentExecutionContext({
@@ -822,17 +816,11 @@ describe('useFrontComponentExecutionContext', () => {
         );
       });
 
-      expect(mockSetRecordPageActiveTabId).toHaveBeenCalledWith({
-        recordId: 'lead-1',
-        objectNameSingular: 'lead',
-        tabId: 'tab-emails',
-        store: expect.anything(),
-      });
       expect(mockNavigateApp).toHaveBeenCalledWith(
         AppPath.RecordShowPage,
         { objectNameSingular: 'lead', objectRecordId: 'lead-1' },
         undefined,
-        undefined,
+        { hash: 'tab-emails' },
       );
       expect(mockOpenRecordInSidePanel).not.toHaveBeenCalled();
     });
