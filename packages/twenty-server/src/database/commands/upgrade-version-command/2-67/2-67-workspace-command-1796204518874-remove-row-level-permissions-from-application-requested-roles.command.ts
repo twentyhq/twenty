@@ -13,6 +13,7 @@ import {
 } from 'src/database/commands/upgrade-version-command/2-66/utils/select-marketplace-application-roles.util';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
+import { type FlatFieldPermission } from 'src/engine/metadata-modules/flat-field-permission/types/flat-field-permission.type';
 import { type FlatObjectPermission } from 'src/engine/metadata-modules/flat-object-permission/types/flat-object-permission.type';
 import { type FlatRowLevelPermissionPredicateGroup } from 'src/engine/metadata-modules/row-level-permission-predicate/types/flat-row-level-permission-predicate-group.type';
 import { type FlatRowLevelPermissionPredicate } from 'src/engine/metadata-modules/row-level-permission-predicate/types/flat-row-level-permission-predicate.type';
@@ -34,8 +35,9 @@ const CHANNEL_RECORD_RULES = [
   },
 ] as const;
 
-type ApplicationRoleChannelRecordRuleEntities = {
+type RequestedRoleRowLevelPermissionEntities = {
   objectPermissions: FlatObjectPermission[];
+  fieldPermissions: FlatFieldPermission[];
   rules: FlatRowLevelPermissionRule[];
   predicateGroups: FlatRowLevelPermissionPredicateGroup[];
   predicates: FlatRowLevelPermissionPredicate[];
@@ -43,11 +45,11 @@ type ApplicationRoleChannelRecordRuleEntities = {
 
 @RegisteredWorkspaceCommand('2.67.0', 1796204518874)
 @Command({
-  name: 'upgrade:2-67:remove-channel-record-rules-from-application-requested-roles',
+  name: 'upgrade:2-67:remove-row-level-permissions-from-application-requested-roles',
   description:
-    'Delete the attachment and call recording channel record rules the 2.64 upgrade wrote on application requested roles held by no workspace member, with the object permissions it created for them',
+    'Delete the row level permissions of application requested roles held by no workspace member, which the engine never applies, with the attachment and call recording object permissions the 2.64 upgrade created with its rules',
 })
-export class RemoveChannelRecordRulesFromApplicationRequestedRolesCommand extends ProvisionedWorkspaceCommandRunner {
+export class RemoveRowLevelPermissionsFromApplicationRequestedRolesCommand extends ProvisionedWorkspaceCommandRunner {
   constructor(
     protected readonly workspaceIteratorService: WorkspaceIteratorService,
     private readonly applicationService: ApplicationService,
@@ -71,6 +73,7 @@ export class RemoveChannelRecordRulesFromApplicationRequestedRolesCommand extend
       flatRoleTargetMaps,
       flatAgentMaps,
       flatObjectPermissionMaps,
+      flatFieldPermissionMaps,
       flatRowLevelPermissionRuleMaps,
       flatRowLevelPermissionPredicateGroupMaps,
       flatRowLevelPermissionPredicateMaps,
@@ -80,6 +83,7 @@ export class RemoveChannelRecordRulesFromApplicationRequestedRolesCommand extend
       'flatRoleTargetMaps',
       'flatAgentMaps',
       'flatObjectPermissionMaps',
+      'flatFieldPermissionMaps',
       'flatRowLevelPermissionRuleMaps',
       'flatRowLevelPermissionPredicateGroupMaps',
       'flatRowLevelPermissionPredicateMaps',
@@ -87,7 +91,7 @@ export class RemoveChannelRecordRulesFromApplicationRequestedRolesCommand extend
 
     const entitiesByApplicationUniversalIdentifier = new Map<
       string,
-      ApplicationRoleChannelRecordRuleEntities
+      RequestedRoleRowLevelPermissionEntities
     >();
 
     const requestedFlatRoles = findMarketplaceFlatApplications({
@@ -114,85 +118,107 @@ export class RemoveChannelRecordRulesFromApplicationRequestedRolesCommand extend
       );
     });
 
-    for (const {
-      universalIdentifier: roleUniversalIdentifier,
-      applicationUniversalIdentifier,
-    } of requestedFlatRoles) {
-      for (const {
-        ruleUniversalIdentifierSeed,
-        objectUniversalIdentifier,
-      } of CHANNEL_RECORD_RULES) {
-        const buildUniversalIdentifier = (
-          kind: 'rule' | 'group' | 'predicate',
-        ) =>
-          getChannelRecordRuleUniversalIdentifier({
-            ruleUniversalIdentifierSeed,
-            roleUniversalIdentifier,
-            kind,
-          });
+    for (const flatRole of requestedFlatRoles) {
+      const {
+        universalIdentifier: roleUniversalIdentifier,
+        applicationUniversalIdentifier,
+      } = flatRole;
+      const pickExisting = <TFlatEntity>(
+        flatEntityMaps: {
+          byUniversalIdentifier: Partial<Record<string, TFlatEntity>>;
+        },
+        universalIdentifiers: string[],
+      ): TFlatEntity[] =>
+        universalIdentifiers
+          .map(
+            (universalIdentifier) =>
+              flatEntityMaps.byUniversalIdentifier[universalIdentifier],
+          )
+          .filter(isDefined);
 
-        const rule =
-          flatRowLevelPermissionRuleMaps.byUniversalIdentifier[
-            buildUniversalIdentifier('rule')
-          ];
+      const rules = pickExisting(
+        flatRowLevelPermissionRuleMaps,
+        flatRole.rowLevelPermissionRuleUniversalIdentifiers,
+      );
+      const predicateGroups = pickExisting(
+        flatRowLevelPermissionPredicateGroupMaps,
+        flatRole.rowLevelPermissionPredicateGroupUniversalIdentifiers,
+      );
+      const predicates = pickExisting(
+        flatRowLevelPermissionPredicateMaps,
+        flatRole.rowLevelPermissionPredicateUniversalIdentifiers,
+      );
 
-        if (!isDefined(rule)) {
-          continue;
-        }
-
-        const entities = entitiesByApplicationUniversalIdentifier.get(
-          applicationUniversalIdentifier,
-        ) ?? {
-          objectPermissions: [],
-          rules: [],
-          predicateGroups: [],
-          predicates: [],
-        };
-
-        entitiesByApplicationUniversalIdentifier.set(
-          applicationUniversalIdentifier,
-          entities,
-        );
-
-        entities.rules.push(rule);
-
-        const predicateGroup =
-          flatRowLevelPermissionPredicateGroupMaps.byUniversalIdentifier[
-            buildUniversalIdentifier('group')
-          ];
-        const predicate =
-          flatRowLevelPermissionPredicateMaps.byUniversalIdentifier[
-            buildUniversalIdentifier('predicate')
-          ];
-        const objectPermission =
-          flatObjectPermissionMaps.byUniversalIdentifier[
-            getObjectPermissionUniversalIdentifier({
-              applicationUniversalIdentifier,
-              roleUniversalIdentifier,
-              objectUniversalIdentifier,
-            })
-          ];
-
-        if (isDefined(predicateGroup)) {
-          entities.predicateGroups.push(predicateGroup);
-        }
-
-        if (isDefined(predicate)) {
-          entities.predicates.push(predicate);
-        }
-
-        if (isDefined(objectPermission)) {
-          entities.objectPermissions.push(objectPermission);
-        }
+      if (
+        rules.length === 0 &&
+        predicateGroups.length === 0 &&
+        predicates.length === 0
+      ) {
+        continue;
       }
+
+      const fieldPermissions = pickExisting(
+        flatFieldPermissionMaps,
+        flatRole.fieldPermissionUniversalIdentifiers,
+      ).filter(
+        (fieldPermission) =>
+          isDefined(fieldPermission.rowLevelPermissionRuleUniversalIdentifier) ||
+          isDefined(
+            fieldPermission.rowLevelPermissionPredicateGroupUniversalIdentifier,
+          ),
+      );
+      const objectPermissions = CHANNEL_RECORD_RULES.filter(
+        ({ ruleUniversalIdentifierSeed }) =>
+          isDefined(
+            flatRowLevelPermissionRuleMaps.byUniversalIdentifier[
+              getChannelRecordRuleUniversalIdentifier({
+                ruleUniversalIdentifierSeed,
+                roleUniversalIdentifier,
+                kind: 'rule',
+              })
+            ],
+          ),
+      )
+        .map(
+          ({ objectUniversalIdentifier }) =>
+            flatObjectPermissionMaps.byUniversalIdentifier[
+              getObjectPermissionUniversalIdentifier({
+                applicationUniversalIdentifier,
+                roleUniversalIdentifier,
+                objectUniversalIdentifier,
+              })
+            ],
+        )
+        .filter(isDefined);
+
+      const entities = entitiesByApplicationUniversalIdentifier.get(
+        applicationUniversalIdentifier,
+      ) ?? {
+        objectPermissions: [],
+        fieldPermissions: [],
+        rules: [],
+        predicateGroups: [],
+        predicates: [],
+      };
+
+      entitiesByApplicationUniversalIdentifier.set(
+        applicationUniversalIdentifier,
+        entities,
+      );
+
+      entities.objectPermissions.push(...objectPermissions);
+      entities.fieldPermissions.push(...fieldPermissions);
+      entities.rules.push(...rules);
+      entities.predicateGroups.push(...predicateGroups);
+      entities.predicates.push(...predicates);
     }
 
     for (const [
       applicationUniversalIdentifier,
-      { objectPermissions, rules, predicateGroups, predicates },
+      { objectPermissions, fieldPermissions, rules, predicateGroups, predicates },
     ] of entitiesByApplicationUniversalIdentifier) {
       this.logger.log(
-        `${options.dryRun ? '[DRY RUN] ' : ''}Workspace ${workspaceId}: deleting ${rules.length} channel record rule(s) and ${objectPermissions.length} object permission(s) from the roles of application ${applicationUniversalIdentifier}`,
+        `${options.dryRun ? '[DRY RUN] ' : ''}Workspace ${workspaceId}: deleting ${rules.length} row level permission rule(s), ${fieldPermissions.length} field permission(s) and ${objectPermissions.length} object permission(s) from the requested role of application ${applicationUniversalIdentifier}`,
       );
 
       if (options.dryRun) {
@@ -210,6 +236,11 @@ export class RemoveChannelRecordRulesFromApplicationRequestedRolesCommand extend
                 flatEntityToCreate: [],
                 flatEntityToUpdate: [],
                 flatEntityToDelete: objectPermissions,
+              },
+              fieldPermission: {
+                flatEntityToCreate: [],
+                flatEntityToUpdate: [],
+                flatEntityToDelete: fieldPermissions,
               },
               rowLevelPermissionRule: {
                 flatEntityToCreate: [],
@@ -233,7 +264,7 @@ export class RemoveChannelRecordRulesFromApplicationRequestedRolesCommand extend
       if (result.status === 'fail') {
         throw new WorkspaceMigrationBuilderException(
           result,
-          `Failed to delete the channel record rules of application ${applicationUniversalIdentifier} roles in workspace ${workspaceId}`,
+          `Failed to delete the row level permissions of application ${applicationUniversalIdentifier} requested role in workspace ${workspaceId}`,
         );
       }
     }
