@@ -889,6 +889,16 @@ describe('record export lifecycle (integration)', () => {
       });
     });
 
+    it('rejects a filter the query runner refuses', async () => {
+      expect(
+        await subscribeError({
+          query:
+            'query ($filter: PersonFilterInput) { people(filter: $filter) { edges { node { id } } } }',
+          variables: { filter: { id: { eq: 'not-a-uuid' } } },
+        }),
+      ).toMatchObject({ extensions: { code: 'BAD_USER_INPUT' } });
+    });
+
     describe('with related records', () => {
       const relatedToken = v4();
       const [companyWithPeople, companyWithoutPeople] = companies.slice(3, 5);
