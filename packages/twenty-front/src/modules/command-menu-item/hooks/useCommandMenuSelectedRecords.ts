@@ -2,7 +2,8 @@ import { useLocation } from 'react-router-dom';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
 
 import { aiChatThreadParticipantsState } from '@/ai-chat/threads/states/aiChatThreadParticipantsState';
-import { getCommandMenuSelectedRecords } from '@/command-menu-item/utils/getCommandMenuSelectedRecords';
+import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
+import { isDefined } from 'twenty-shared/utils';
 import { inboxSelectedChannelViewSelector } from '@/inbox/states/selectors/inboxSelectedChannelViewSelector';
 import { inboxThreadStatusByThreadIdFamilySelector } from '@/inbox/states/selectors/inboxThreadStatusByThreadIdFamilySelector';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
@@ -57,9 +58,13 @@ export const useCommandMenuSelectedRecords = ({
     },
   );
 
-  return getCommandMenuSelectedRecords({
-    storedSelectedRecords,
-    recordPermissionsByRecordId,
-    inboxThreadStatusByThreadId,
-  });
+  return storedSelectedRecords.map((record): ObjectRecord => ({
+    ...record,
+    ...(isDefined(recordPermissionsByRecordId[record.id]) && {
+      recordPermissions: recordPermissionsByRecordId[record.id],
+    }),
+    ...(isDefined(inboxThreadStatusByThreadId[record.id]) && {
+      inboxStatus: inboxThreadStatusByThreadId[record.id],
+    }),
+  }));
 };

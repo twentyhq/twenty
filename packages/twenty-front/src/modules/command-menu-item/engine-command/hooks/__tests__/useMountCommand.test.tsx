@@ -1,6 +1,7 @@
 import { headlessCommandContextApisState } from '@/command-menu-item/engine-command/states/headlessCommandContextApisState';
 import { type HeadlessEngineCommandContextApi } from '@/command-menu-item/engine-command/types/HeadlessCommandContextApi';
 import { useMountCommand } from '@/command-menu-item/engine-command/hooks/useMountCommand';
+import { SplitViewPaneContext } from '@/object-record/record-split-view/contexts/SplitViewPaneContext';
 import { ViewComponentInstanceContext } from '@/views/states/contexts/ViewComponentInstanceContext';
 import { renderHook, act } from '@testing-library/react';
 import { createStore, Provider as JotaiProvider } from 'jotai';
@@ -119,7 +120,18 @@ describe('useMountCommand', () => {
           <ViewComponentInstanceContext.Provider
             value={{ instanceId: viewInstanceId }}
           >
-            {children}
+            <SplitViewPaneContext.Provider
+              value={{
+                pane: 'second',
+                isOtherPaneList: false,
+                isOtherPaneHidden: false,
+                toggleOtherPane: undefined,
+                navigate: jest.fn(),
+                closeSecondPane: jest.fn(),
+              }}
+            >
+              {children}
+            </SplitViewPaneContext.Provider>
           </ViewComponentInstanceContext.Provider>
         </JotaiProvider>
       ),
@@ -139,6 +151,7 @@ describe('useMountCommand', () => {
     ).toEqual({
       ...baseContextApi,
       recordIndexId: 'people-team',
+      splitViewPane: 'second',
     });
     expect(mockEnrichFn).not.toHaveBeenCalled();
   });

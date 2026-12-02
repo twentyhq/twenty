@@ -1,3 +1,4 @@
+import { getWorkspaceSurfaceScopedComponentInstanceId } from '@/ui/layout/utils/getWorkspaceSurfaceScopedComponentInstanceId';
 import { SPLIT_VIEW_SECOND_PANE_INSTANCE_ID } from '@/object-record/record-split-view/constants/SplitViewSecondPaneInstanceId';
 import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/utils/getRecordIndexIdFromObjectNamePluralAndViewId';
 
@@ -16,6 +17,9 @@ export const getRecordIndexIdForMainContextStore = ({
   );
 
   return contextStoreInstanceId === SPLIT_VIEW_SECOND_PANE_INSTANCE_ID
-    ? `${SPLIT_VIEW_SECOND_PANE_INSTANCE_ID}-${recordIndexId}`
+    ? getWorkspaceSurfaceScopedComponentInstanceId({
+        componentInstanceId: recordIndexId,
+        surfaceInstanceId: contextStoreInstanceId,
+      })
     : recordIndexId;
 };

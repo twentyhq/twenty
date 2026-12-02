@@ -2,7 +2,7 @@ import { getRecordIndexIdForWorkspaceSurface } from '@/object-record/record-inde
 import { SPLIT_VIEW_SECOND_PANE_INSTANCE_ID } from '@/object-record/record-split-view/constants/SplitViewSecondPaneInstanceId';
 
 it.each([
-  { ownsRouteLocation: false, expected: 'split-view-second-pane-people-' },
+  { ownsRouteLocation: false, expected: 'people--split-view-second-pane' },
   { ownsRouteLocation: true, expected: 'people--panel' },
 ])(
   'resolves the panel’s list while its view loads (owns route: $ownsRouteLocation)',
