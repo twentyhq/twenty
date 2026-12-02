@@ -15,22 +15,24 @@ export const ChatReferenceChip = ({ reference }: ChatReferenceChipProps) => {
   const isNavigationEnabled = useContext(ChatReferenceNavigationEnabledContext);
   const target = useChatReferenceTarget(reference);
 
-  if (!isDefined(target)) {
-    return isDefined(reference.linkPath) && isNavigationEnabled ? (
-      <Link className="markdown-link" to={reference.linkPath}>
-        {reference.displayName}
-      </Link>
-    ) : (
-      <span>{reference.displayName}</span>
+  if (isDefined(target)) {
+    return (
+      <ChatLinkChip
+        label={reference.displayName}
+        startElement={target.leftComponent}
+        to={target.to}
+        onClick={target.onClick}
+      />
     );
   }
 
+  if (!isDefined(reference.linkPath) || !isNavigationEnabled) {
+    return <span>{reference.displayName}</span>;
+  }
+
   return (
-    <ChatLinkChip
-      label={reference.displayName}
-      startElement={target.leftComponent}
-      to={target.to}
-      onClick={target.onClick}
-    />
+    <Link className="markdown-link" to={reference.linkPath}>
+      {reference.displayName}
+    </Link>
   );
 };

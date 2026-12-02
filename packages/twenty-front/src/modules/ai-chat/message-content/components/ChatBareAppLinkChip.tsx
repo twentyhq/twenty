@@ -1,8 +1,10 @@
 import { type ChatReferenceIdentity } from 'twenty-shared/ai';
-import { assertUnreachable, isDefined } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 
 import { ChatBareRecordLinkChip } from '@/ai-chat/message-content/components/ChatBareRecordLinkChip';
 import { ChatReferenceChip } from '@/ai-chat/message-content/components/ChatReferenceChip';
+import { getChatReferenceDisplayName } from '@/ai-chat/message-content/utils/getChatReferenceDisplayName';
+import { isObjectChatReference } from '@/ai-chat/message-content/utils/isObjectChatReference';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { useViewById } from '@/views/hooks/useViewById';
 
@@ -27,30 +29,9 @@ export const ChatBareAppLinkChip = ({
     (objectMetadataItem) =>
       reference.kind === 'records'
         ? objectMetadataItem.id === reference.objectMetadataId
-        : 'objectNameSingular' in reference &&
+        : isObjectChatReference(reference) &&
           objectMetadataItem.nameSingular === reference.objectNameSingular,
   );
-
-  const getDisplayName = (): string | undefined => {
-    switch (reference.kind) {
-      case 'records':
-      case 'object':
-        return referencedObjectMetadataItem?.labelPlural;
-      case 'field':
-        return referencedObjectMetadataItem?.fields.find(
-          (field) => field.name === reference.fieldName,
-        )?.label;
-      case 'view':
-        return view?.name;
-      case 'record':
-      case 'role':
-      case 'app':
-      case 'skill':
-        return undefined;
-      default:
-        return assertUnreachable(reference);
-    }
-  };
 
   if (reference.kind === 'record' && isDefined(referencedObjectMetadataItem)) {
     return (
@@ -62,11 +43,17 @@ export const ChatBareAppLinkChip = ({
     );
   }
 
+  const displayName = getChatReferenceDisplayName({
+    reference,
+    objectMetadataItem: referencedObjectMetadataItem,
+    viewName: view?.name,
+  });
+
   return (
     <ChatReferenceChip
       reference={{
         ...reference,
-        displayName: getDisplayName() ?? fallbackLabel,
+        displayName: displayName ?? fallbackLabel,
         linkPath,
       }}
     />
