@@ -1,4 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
+import { useCallback, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import { IconChevronUp, IconPlus, IconSettings } from 'twenty-ui/icon';
@@ -67,6 +68,11 @@ export const MainNavigationDrawerMoreTabsButton = ({
   const isRenamedTabHidden = hiddenTabs.some(
     (tab) => tab.id === navigationMenuItemIdToRename,
   );
+  const [isOpenedToRenameTab, setIsOpenedToRenameTab] = useState(false);
+  const markOpenedToRenameTab = useCallback(
+    () => setIsOpenedToRenameTab(true),
+    [],
+  );
 
   const label = t`More`;
   const hasTabItems = hiddenTabs.length > 0 || isSettingsInMenu;
@@ -82,6 +88,11 @@ export const MainNavigationDrawerMoreTabsButton = ({
     <DropdownRoot
       dropdownId={NAVIGATION_DRAWER_MORE_TABS_DROPDOWN_ID}
       type="menu"
+      onOpenChange={(open) => {
+        if (!open) {
+          setIsOpenedToRenameTab(false);
+        }
+      }}
       onInteractOutside={(event) => {
         const isTabBarTabPress = isDefined(
           event.target?.closest('[data-navigation-menu-tab-sortable]'),
@@ -98,12 +109,15 @@ export const MainNavigationDrawerMoreTabsButton = ({
       }}
     >
       {isLayoutCustomizationModeEnabled && isRenamedTabHidden && (
-        <MainNavigationDrawerMoreTabsOpenEffect />
+        <MainNavigationDrawerMoreTabsOpenEffect
+          onOpen={markOpenedToRenameTab}
+        />
       )}
       <MainNavigationDrawerMoreTabsDropTarget>
         <Dropdown.Trigger
           render={
             <MainNavigationDrawerTab
+              data-navigation-drawer-tab-key="more"
               Icon={IconChevronUp}
               label={label}
               isActive={isActive}
@@ -129,6 +143,7 @@ export const MainNavigationDrawerMoreTabsButton = ({
         side="top"
         align="start"
         width={GenericDropdownContentWidth.Medium}
+        initialFocus={isOpenedToRenameTab ? false : undefined}
         aria-label={t`More tabs`}
       >
         {isAddTabInMenu && (

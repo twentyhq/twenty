@@ -1,4 +1,4 @@
-export const getAvailableRoleLabel = ({
+export const getAvailableLabel = ({
   label,
   takenLabels,
 }: {
