@@ -76,7 +76,7 @@ jobs:
   ci-website-status-check:
     if: always() && !cancelled()
     timeout-minutes: 5
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event_name == 'merge_group' && 'ubuntu-latest-2-cores' || 'ubuntu-latest' }}
     needs: [changed-files-check, website-task, website-worker-smoke-test]
     steps:
       - name: Fail job if any needs failed
