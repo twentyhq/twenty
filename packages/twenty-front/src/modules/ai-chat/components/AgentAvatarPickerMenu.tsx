@@ -1,6 +1,7 @@
 import { type ReactNode } from 'react';
 import { useLingui } from '@lingui/react/macro';
 import { type AiChatAssistantProfile } from 'twenty-shared/ai';
+import { isDefined } from 'twenty-shared/utils';
 import { AssistantAvatar } from 'twenty-ui/components/data-display';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import { IconColorSwatch, IconMoodSmile } from 'twenty-ui/icon';
@@ -33,7 +34,7 @@ export const AgentAvatarPickerMenu = ({
   return (
     <>
       <Dropdown.Page id="root">
-        {header && (
+        {isDefined(header) && (
           <>
             <Dropdown.Section>{header}</Dropdown.Section>
             <Dropdown.Separator />
@@ -78,7 +79,7 @@ export const AgentAvatarPickerMenu = ({
             {t`Face`}
           </Dropdown.ActionItem>
         </Dropdown.Section>
-        {footer && (
+        {isDefined(footer) && (
           <>
             <Dropdown.Separator />
             <Dropdown.Section>{footer}</Dropdown.Section>
