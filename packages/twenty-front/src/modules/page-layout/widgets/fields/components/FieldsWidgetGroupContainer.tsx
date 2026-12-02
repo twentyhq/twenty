@@ -2,7 +2,7 @@ import { styled } from '@linaria/react';
 import { useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { Section } from 'twenty-ui/components/layout';
-import { IconChevronDown } from 'twenty-ui/icon';
+import { IconChevronRight } from 'twenty-ui/icon';
 import { Collapsible } from 'twenty-ui/primitives/layout';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 
@@ -33,7 +33,6 @@ const StyledHeader = styled.header`
   cursor: pointer;
   display: flex;
   height: 24px;
-  justify-content: space-between;
 `;
 
 const StyledTitle = styled.div`
@@ -60,7 +59,7 @@ const StyledChevronWrapper = styled.div<{ isExpanded: boolean }>`
   display: flex;
   opacity: var(--fields-widget-group-chevron-opacity, 1);
   transform: ${({ isExpanded }) =>
-    isExpanded ? 'rotate(180deg)' : 'rotate(0deg)'};
+    isExpanded ? 'rotate(90deg)' : 'rotate(0deg)'};
   transition:
     opacity calc(${themeCssVariables.animation.duration.fast} * 1s) ease,
     transform calc(${themeCssVariables.animation.duration.normal} * 1s) ease;
@@ -98,13 +97,10 @@ export const FieldsWidgetGroupContainer = ({
             {shouldShowFieldCount && (
               <StyledFieldCount>{fieldCount}</StyledFieldCount>
             )}
+            <StyledChevronWrapper isExpanded={isExpanded}>
+              <IconChevronRight size="12px" stroke={theme.icon.stroke.lg} />
+            </StyledChevronWrapper>
           </StyledTitle>
-          <StyledChevronWrapper isExpanded={isExpanded}>
-            <IconChevronDown
-              size={theme.icon.size.md}
-              stroke={theme.icon.stroke.sm}
-            />
-          </StyledChevronWrapper>
         </StyledHeader>
         <Collapsible.Root open={isExpanded}>
           <Collapsible.Panel>{children}</Collapsible.Panel>
