@@ -7623,14 +7623,9 @@ msgid "Invalid filter: use \"{joinColumnName}\" to filter by this relation field
 msgstr "잘못된 필터: 이 관계 필드로 필터링하려면 \"{joinColumnName}\"을(를) 사용하세요."
 
 #. js-lingui-id: QgIcr0
-#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
+#: src/engine/metadata-modules/formula-field/utils/build-invalid-formula-error.util.ts
 msgid "Invalid formula: {errorMessage}"
 msgstr "잘못된 수식: {errorMessage}"
-
-#. js-lingui-id: zd7E0B
-#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
-msgid "Invalid formula: it could not be compiled together with the formulas it reads"
-msgstr "유효하지 않은 수식: 참조하는 수식과 함께 컴파일할 수 없습니다"
 
 #. js-lingui-id: uJjrgd
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts

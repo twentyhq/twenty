@@ -7623,14 +7623,9 @@ msgid "Invalid filter: use \"{joinColumnName}\" to filter by this relation field
 msgstr "無效的篩選: 請使用 \"{joinColumnName}\" 依此關聯欄位進行篩選"
 
 #. js-lingui-id: QgIcr0
-#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
+#: src/engine/metadata-modules/formula-field/utils/build-invalid-formula-error.util.ts
 msgid "Invalid formula: {errorMessage}"
 msgstr "無效的公式：{errorMessage}"
-
-#. js-lingui-id: zd7E0B
-#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
-msgid "Invalid formula: it could not be compiled together with the formulas it reads"
-msgstr "無效的公式：無法與其讀取的公式一同編譯"
 
 #. js-lingui-id: uJjrgd
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
