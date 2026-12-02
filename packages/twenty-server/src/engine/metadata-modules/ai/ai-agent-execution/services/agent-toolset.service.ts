@@ -2,12 +2,10 @@ import { Injectable } from '@nestjs/common';
 
 import { type ToolSet } from 'ai';
 import {
-  ASK_QUESTION_TOOL_NAME,
   type AiDataPolicy,
   PROPOSE_TOOL_CALL_TOOL_NAME,
   type ProposeToolCallToolInput,
-  REQUEST_FORM_TOOL_NAME,
-  ToolCategory,
+  type ToolCategory,
 } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -30,8 +28,6 @@ import { resolveProposedToolCall } from 'src/engine/metadata-modules/ai/ai-agent
 import { type ExplicitObjectGrants } from 'src/engine/core-modules/tool-provider/interfaces/explicit-object-grants.type';
 import { createProposeToolCallTool } from 'src/engine/metadata-modules/ai/ai-agent-execution/tools/propose-tool-call.tool';
 import { narrowDatabaseCrudCallToOneRecord } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/narrow-database-crud-call-to-one-record.util';
-import { createAskQuestionTool } from 'src/engine/metadata-modules/ai/ai-chat/tools/ask-question.tool';
-import { createRequestFormTool } from 'src/engine/metadata-modules/ai/ai-chat/tools/request-form.tool';
 import { AiModelConfigService } from 'src/engine/metadata-modules/ai/ai-models/services/ai-model-config.service';
 import { type RegisteredAiModel } from 'src/engine/metadata-modules/ai/ai-models/services/ai-model-registry.service';
 import { type NativeModelToolOptions } from 'src/engine/metadata-modules/ai/ai-models/types/native-model-tool-options.type';
@@ -68,9 +64,9 @@ export type AgentToolsetInput = {
   registeredModel: RegisteredAiModel;
   aiDataPolicy: AiDataPolicy;
   nativeToolOptions: NativeModelToolOptions;
-  canAskHumans: boolean;
-  isWorkspaceSetupThread?: boolean;
-  waitTools?: ToolSet;
+  // only the pausing tools the caller can resume; propose_tool_call is added here as it needs the registry access
+  pausingTools?: ToolSet;
+  canProposeToolCalls?: boolean;
   extraTools?: ToolSet;
 };
 
@@ -83,12 +79,19 @@ export type AgentToolset = {
   replacedRecordToolNames: ReadonlySet<string>;
 };
 
+// the registry tools a proposed call may run
+type RegistryReach = {
+  toolContext: ToolContext;
+  isToolAllowed: (toolName: string) => boolean;
+  findCatalogEntry: (toolName: string) => Promise<ToolIndexEntry | undefined>;
+};
+
 type RegistryToolset = {
   directTools: ToolSet;
   metaTools: ToolSet;
   toolCatalog: ToolIndexEntry[];
-  isToolAllowed: (toolName: string) => boolean;
   replacedRecordToolNames: ReadonlySet<string>;
+  reach?: RegistryReach;
 };
 
 const NO_TOOL_NAMES: ReadonlySet<string> = new Set();
@@ -106,65 +109,21 @@ export class AgentToolsetService {
     registeredModel,
     aiDataPolicy,
     nativeToolOptions,
-    canAskHumans,
-    isWorkspaceSetupThread = false,
-    waitTools = {},
+    pausingTools = {},
+    canProposeToolCalls = false,
     extraTools = {},
   }: AgentToolsetInput): Promise<AgentToolset> {
-    const {
-      directTools,
-      metaTools,
-      toolCatalog,
-      isToolAllowed,
-      replacedRecordToolNames,
-    } = await this.buildRegistryToolset(registryAccess);
+    const registryToolset = await this.buildRegistryToolset(registryAccess);
+    const { directTools, metaTools, toolCatalog, replacedRecordToolNames } =
+      registryToolset;
 
-    const resolveProposal = async (
-      proposedInput: ProposeToolCallToolInput,
-      toolContext: ToolContext,
-    ) => {
-      const input = await this.resolveGenericRecordToolProposal({
-        input: proposedInput,
-        toolCatalog,
-      });
-
-      if ('error' in input) {
-        return input;
-      }
-
-      return resolveProposedToolCall({
-        input,
-        findTool: async (toolName) => {
-          if (!isToolAllowed(toolName)) {
-            return undefined;
-          }
-
-          return registryAccess.type === 'granted'
-            ? this.toolRegistry.findCatalogEntry(toolName, toolContext)
-            : toolCatalog.find((entry) => entry.name === toolName);
-        },
-        executeTool: async ({ toolName, args }) =>
-          isToolAllowed(toolName)
-            ? this.toolRegistry.resolveAndExecute(toolName, args, toolContext)
-            : buildToolNotAvailableOutput(toolName),
-      });
-    };
-
-    const pausingTools: ToolSet = {
-      ...waitTools,
-      ...(canAskHumans
+    const offeredPausingTools: ToolSet = {
+      ...pausingTools,
+      ...(canProposeToolCalls && isDefined(registryToolset.reach)
         ? {
-            [ASK_QUESTION_TOOL_NAME]: createAskQuestionTool({
-              isWorkspaceSetupThread,
-            }),
-            [REQUEST_FORM_TOOL_NAME]: createRequestFormTool(),
-          }
-        : {}),
-      ...(canAskHumans && registryAccess.type !== 'none'
-        ? {
-            [PROPOSE_TOOL_CALL_TOOL_NAME]: createProposeToolCallTool({
-              resolveProposal: (input) =>
-                resolveProposal(input, registryAccess.toolContext),
+            [PROPOSE_TOOL_CALL_TOOL_NAME]: this.createProposeToolCallTool({
+              toolCatalog,
+              reach: registryToolset.reach,
             }),
           }
         : {}),
@@ -177,7 +136,7 @@ export class AgentToolsetService {
         aiDataPolicy,
         options: nativeToolOptions,
       }),
-      ...pausingTools,
+      ...offeredPausingTools,
       ...extraTools,
     };
 
@@ -185,7 +144,7 @@ export class AgentToolsetService {
       tools: { ...sentTools, ...metaTools },
       toolCatalog,
       directToolNames: Object.keys(sentTools),
-      offeredPausingToolNames: Object.keys(pausingTools),
+      offeredPausingToolNames: Object.keys(offeredPausingTools),
       replacedRecordToolNames,
     };
   }
@@ -198,7 +157,6 @@ export class AgentToolsetService {
         directTools: {},
         metaTools: {},
         toolCatalog: [],
-        isToolAllowed: () => false,
         replacedRecordToolNames: NO_TOOL_NAMES,
       };
     }
@@ -235,7 +193,10 @@ export class AgentToolsetService {
           outputOptions: chatOutputOptions,
         });
 
-        return {
+        return this.buildCatalogToolset({
+          toolContext,
+          toolCatalog,
+          isToolAllowed,
           directTools: {
             ...recordTools,
             ...(await this.toolRegistry.getToolsByName(
@@ -244,13 +205,9 @@ export class AgentToolsetService {
               chatOutputOptions,
             )),
           },
-          metaTools: {
-            ...this.buildMetaTools({
-              toolContext,
-              isToolAllowed: (toolName) =>
-                isToolAllowed(toolName) && !replacedToolNames.has(toolName),
-              shouldAddChatReferences: true,
-            }),
+          replacedRecordToolNames: replacedToolNames,
+          shouldAddChatReferences: true,
+          extraMetaTools: {
             [LOAD_SKILL_TOOL_NAME]: createLoadSkillTool(
               (skillNames) =>
                 this.skillService.findFlatSkillsByNames(
@@ -263,10 +220,7 @@ export class AgentToolsetService {
                 ),
             ),
           },
-          toolCatalog,
-          isToolAllowed,
-          replacedRecordToolNames: replacedToolNames,
-        };
+        });
       }
       case 'catalog': {
         const toolCatalog = await this.toolRegistry.buildToolIndex(
@@ -283,20 +237,13 @@ export class AgentToolsetService {
         const catalogToolNames = new Set(
           toolCatalog.map((entry) => entry.name),
         );
-        const isToolAllowed = (toolName: string) =>
-          catalogToolNames.has(toolName);
 
-        return {
-          directTools: {},
-          metaTools: this.buildMetaTools({
-            toolContext,
-            isToolAllowed,
-            shouldAddChatReferences: false,
-          }),
+        return this.buildCatalogToolset({
+          toolContext,
           toolCatalog,
-          isToolAllowed,
-          replacedRecordToolNames: NO_TOOL_NAMES,
-        };
+          isToolAllowed: (toolName) => catalogToolNames.has(toolName),
+          shouldAddChatReferences: false,
+        });
       }
       case 'granted': {
         const directTools = await this.toolRegistry.getToolsByCategories(
@@ -309,19 +256,106 @@ export class AgentToolsetService {
             isToolOffered: registryAccess.isToolOffered,
           },
         );
-        // the context lacks the explicit grants the tools were built with, so calls stay within them
-        const isToolAllowed = (toolName: string) =>
-          Object.prototype.hasOwnProperty.call(directTools, toolName);
 
         return {
           directTools,
           metaTools: {},
           toolCatalog: [],
-          isToolAllowed,
           replacedRecordToolNames: NO_TOOL_NAMES,
+          reach: {
+            toolContext,
+            // the context lacks the explicit grants the tools were built with, so calls stay within them
+            isToolAllowed: (toolName) =>
+              Object.prototype.hasOwnProperty.call(directTools, toolName),
+            findCatalogEntry: (toolName) =>
+              this.toolRegistry.findCatalogEntry(toolName, toolContext),
+          },
         };
       }
     }
+  }
+
+  // catalog tools are learned and run through learn_tools and execute_tool, except those sent directly
+  private buildCatalogToolset({
+    toolContext,
+    toolCatalog,
+    isToolAllowed,
+    directTools = {},
+    replacedRecordToolNames = NO_TOOL_NAMES,
+    shouldAddChatReferences,
+    extraMetaTools = {},
+  }: {
+    toolContext: ToolContext;
+    toolCatalog: ToolIndexEntry[];
+    isToolAllowed: (toolName: string) => boolean;
+    directTools?: ToolSet;
+    replacedRecordToolNames?: ReadonlySet<string>;
+    shouldAddChatReferences: boolean;
+    extraMetaTools?: ToolSet;
+  }): RegistryToolset {
+    const isLearnableToolAllowed = (toolName: string) =>
+      isToolAllowed(toolName) && !replacedRecordToolNames.has(toolName);
+
+    return {
+      directTools,
+      metaTools: {
+        [LEARN_TOOLS_TOOL_NAME]: createLearnToolsTool(
+          this.toolRegistry,
+          toolContext,
+          { isToolAllowed: isLearnableToolAllowed, spillLargeOutput: true },
+        ),
+        [EXECUTE_TOOL_TOOL_NAME]: createExecuteToolTool(
+          this.toolRegistry,
+          toolContext,
+          {
+            isToolAllowed: isLearnableToolAllowed,
+            shouldAddChatReferences,
+            compactOutput: true,
+            spillLargeOutput: true,
+          },
+        ),
+        ...extraMetaTools,
+      },
+      toolCatalog,
+      replacedRecordToolNames,
+      reach: {
+        toolContext,
+        isToolAllowed,
+        findCatalogEntry: async (toolName) =>
+          toolCatalog.find((entry) => entry.name === toolName),
+      },
+    };
+  }
+
+  private createProposeToolCallTool({
+    toolCatalog,
+    reach: { toolContext, isToolAllowed, findCatalogEntry },
+  }: {
+    toolCatalog: ToolIndexEntry[];
+    reach: RegistryReach;
+  }) {
+    return createProposeToolCallTool({
+      resolveProposal: async (proposedInput) => {
+        const input = await this.resolveGenericRecordToolProposal({
+          input: proposedInput,
+          toolCatalog,
+        });
+
+        if ('error' in input) {
+          return input;
+        }
+
+        return resolveProposedToolCall({
+          input,
+          findTool: async (toolName) =>
+            isToolAllowed(toolName) ? findCatalogEntry(toolName) : undefined,
+          executeTool: async ({ toolName, args }) =>
+            isToolAllowed(toolName)
+              ? this.toolRegistry.resolveAndExecute(toolName, args, toolContext)
+              : buildToolNotAvailableOutput(toolName),
+        });
+      },
+    });
   }
 
   // TODO(@FelixMalfait): drop once approval templates are keyed by operation (twentyhq/core-team-issues#3229)
@@ -359,33 +393,5 @@ export class AgentToolsetService {
     }
 
     return { ...input, toolName: lookup.entry.name, arguments: args };
-  }
-
-  private buildMetaTools({
-    toolContext,
-    isToolAllowed,
-    shouldAddChatReferences,
-  }: {
-    toolContext: ToolContext;
-    isToolAllowed: (toolName: string) => boolean;
-    shouldAddChatReferences: boolean;
-  }): ToolSet {
-    return {
-      [LEARN_TOOLS_TOOL_NAME]: createLearnToolsTool(
-        this.toolRegistry,
-        toolContext,
-        { isToolAllowed, spillLargeOutput: true },
-      ),
-      [EXECUTE_TOOL_TOOL_NAME]: createExecuteToolTool(
-        this.toolRegistry,
-        toolContext,
-        {
-          isToolAllowed,
-          shouldAddChatReferences,
-          compactOutput: true,
-          spillLargeOutput: true,
-        },
-      ),
-    };
   }
 }

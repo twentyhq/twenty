@@ -96,7 +96,7 @@ const buildToolset = async (registryAccessType: 'assistant' | 'catalog') => {
       isProductImprovementDataSharingEnabled: false,
     },
     nativeToolOptions: {},
-    canAskHumans: true,
+    canProposeToolCalls: true,
   });
 
   return { tools, toolRegistry };

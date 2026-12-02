@@ -38,6 +38,8 @@ import { AgentChatActorService } from 'src/engine/metadata-modules/ai/ai-chat/se
 import { AgentChatMessageReactionService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-message-reaction.service';
 import { MessagePruningService } from 'src/engine/metadata-modules/ai/ai-chat/services/message-pruning.service';
 import { createReactToMessageTool } from 'src/engine/metadata-modules/ai/ai-chat/tools/react-to-message.tool';
+import { createWorkspaceSetupAskQuestionTool } from 'src/engine/metadata-modules/ai/ai-chat/tools/ask-question.tool';
+import { createHumanInputTools } from 'src/engine/metadata-modules/ai/ai-chat/tools/create-human-input-tools.util';
 import { createCompleteWorkspaceSetupTool } from 'src/engine/metadata-modules/ai/ai-chat/tools/complete-workspace-setup.tool';
 import { type AgentChatSender } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-sender.type';
 import { type AgentChatAuthorizedConversation } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-authorized-conversation.type';
@@ -364,9 +366,7 @@ export class ChatExecutionService {
         toolset: {
           registryAccess: { type: 'none' },
           nativeToolOptions: { webSearch: false, twitterSearch: false },
-          canAskHumans: false,
           isWorkspaceSetupThread: false,
-          extraTools: {},
         },
         browsingContext: null,
         loadSkillContext: () =>
@@ -402,8 +402,13 @@ export class ChatExecutionService {
             : AI_CHAT_EXCLUDED_TOOL_NAMES,
           preloadedToolNames: AI_CHAT_TOOL_NAMES_TO_PRELOAD,
         },
-        canAskHumans: true,
         isWorkspaceSetupThread,
+        pausingTools: createHumanInputTools(
+          isWorkspaceSetupThread
+            ? { askQuestionTool: createWorkspaceSetupAskQuestionTool() }
+            : {},
+        ),
+        canProposeToolCalls: true,
         extraTools: {
           ...(isWorkspaceSetupThread
             ? {

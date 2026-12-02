@@ -61,6 +61,7 @@ import { countNativeWebSearchCallsFromSteps } from 'src/engine/metadata-modules/
 import { EMPTY_LANGUAGE_MODEL_USAGE } from 'src/engine/metadata-modules/ai/ai-billing/constants/empty-language-model-usage';
 import { mergeLanguageModelUsage } from 'src/engine/metadata-modules/ai/ai-billing/utils/merge-language-model-usage.util';
 import { type AgentTurnStreamSource } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-turn-stream.service';
+import { createHumanInputTools } from 'src/engine/metadata-modules/ai/ai-chat/tools/create-human-input-tools.util';
 import { buildAiTelemetry } from 'src/engine/metadata-modules/ai/ai-models/utils/build-ai-telemetry.util';
 import {
   AiException,
@@ -194,8 +195,11 @@ export class AgentRunTurnService {
           twitterSearch:
             persona.modelConfiguration?.twitterSearch?.enabled ?? false,
         },
-        canAskHumans,
-        waitTools: pausingTools,
+        pausingTools: {
+          ...pausingTools,
+          ...(canAskHumans ? createHumanInputTools() : {}),
+        },
+        canProposeToolCalls: canAskHumans,
       },
       buildContext: async ({ modelConfig, toolset }) => ({
         systemPrompt: `${baseSystemPrompt}\n\n${persona.instructions}${
