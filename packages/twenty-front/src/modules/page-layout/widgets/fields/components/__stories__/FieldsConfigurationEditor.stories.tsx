@@ -56,6 +56,25 @@ const GROUPS: FieldsWidgetGroup[] = [
   },
 ];
 
+const TWO_DISPLAYED_GROUPS: FieldsWidgetGroup[] = GROUPS.map((group) =>
+  group.id === 'details-group'
+    ? {
+        ...group,
+        fields: [
+          {
+            fieldMetadataItem: getMockFieldMetadataItemOrThrow({
+              objectMetadataItem: companyObjectMetadataItem,
+              fieldName: 'domainName',
+            }),
+            position: 0,
+            isVisible: true,
+            globalIndex: 1,
+          },
+        ],
+      }
+    : group,
+);
+
 const getGroupNames = () =>
   [
     ...(jotaiStore.get(
@@ -184,8 +203,22 @@ export const Default: Story = {
 };
 
 export const CollapseGroupByDefault: Story = {
+  beforeEach: () => {
+    jotaiStore.set(
+      fieldsWidgetGroupsDraftComponentState.atomFamily({
+        instanceId: PAGE_LAYOUT_ID,
+      }),
+      { [WIDGET_ID]: TWO_DISPLAYED_GROUPS },
+    );
+  },
   play: async ({ canvasElement }) => {
     const groupMenu = await openGroupMenu({ canvasElement, groupIndex: 0 });
+
+    expect(
+      within(groupMenu)
+        .getAllByRole('menuitem')
+        .map((menuItem) => menuItem.textContent),
+    ).toEqual(['Rename', 'Collapse by default', 'Add a Group', 'Delete']);
 
     await userEvent.click(
       within(groupMenu).getByRole('menuitem', {
@@ -214,7 +247,7 @@ export const GroupMenu: Story = {
       within(groupMenu)
         .getAllByRole('menuitem')
         .map((menuItem) => menuItem.textContent),
-    ).toEqual(['Rename', 'Collapse by default', 'Add a Group', 'Delete']);
+    ).toEqual(['Rename', 'Add a Group', 'Delete']);
 
     await userEvent.click(
       within(groupMenu).getByRole('menuitem', { name: 'Delete' }),

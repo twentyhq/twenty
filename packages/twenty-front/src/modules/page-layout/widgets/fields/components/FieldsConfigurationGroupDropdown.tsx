@@ -17,6 +17,7 @@ import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/Gene
 
 type FieldsConfigurationGroupDropdownProps = {
   groupId: string;
+  canCollapseByDefault: boolean;
   isCollapsedByDefault: boolean;
   onToggleCollapsedByDefault: () => void;
   onStartRename: () => void;
@@ -26,6 +27,7 @@ type FieldsConfigurationGroupDropdownProps = {
 
 export const FieldsConfigurationGroupDropdown = ({
   groupId,
+  canCollapseByDefault,
   isCollapsedByDefault,
   onToggleCollapsedByDefault,
   onStartRename,
@@ -51,16 +53,18 @@ export const FieldsConfigurationGroupDropdown = ({
             startIcon={<IconPencil />}
             onClick={onStartRename}
           >{t`Rename`}</Dropdown.ActionItem>
-          <Dropdown.ActionItem
-            startIcon={
-              isCollapsedByDefault ? <IconChevronDown /> : <IconChevronUp />
-            }
-            onClick={onToggleCollapsedByDefault}
-          >
-            {isCollapsedByDefault
-              ? t`Expand by default`
-              : t`Collapse by default`}
-          </Dropdown.ActionItem>
+          {canCollapseByDefault && (
+            <Dropdown.ActionItem
+              startIcon={
+                isCollapsedByDefault ? <IconChevronDown /> : <IconChevronUp />
+              }
+              onClick={onToggleCollapsedByDefault}
+            >
+              {isCollapsedByDefault
+                ? t`Expand by default`
+                : t`Collapse by default`}
+            </Dropdown.ActionItem>
+          )}
           <Dropdown.ActionItem
             startIcon={<IconNewSection />}
             onClick={() => onAddGroup?.()}

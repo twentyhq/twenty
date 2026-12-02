@@ -19,7 +19,9 @@ import { useToggleUngroupedFieldVisibilityInDraft } from '@/page-layout/widgets/
 import { useUpdateFieldsWidgetEditorGroup } from '@/page-layout/widgets/fields/hooks/useUpdateFieldsWidgetEditorGroup';
 import { type FieldsConfigurationDndData } from '@/page-layout/widgets/fields/types/FieldsConfigurationDndData';
 import { type FieldsConfigurationGroupDragData } from '@/page-layout/widgets/fields/types/FieldsConfigurationGroupDragData';
+import { filterDraftGroupsForDisplay } from '@/page-layout/widgets/fields/utils/filterDraftGroupsForDisplay';
 import { getFieldsConfigurationGroupRenameDropdownId } from '@/page-layout/widgets/fields/utils/getFieldsConfigurationGroupRenameDropdownId';
+import { shouldDisplayFieldsWidgetGroupHeaders } from '@/page-layout/widgets/fields/utils/shouldDisplayFieldsWidgetGroupHeaders';
 import { useOpenDropdown } from '@/ui/layout/dropdown/hooks/useOpenDropdown';
 import { DragDropItemDropTarget } from '@/ui/utilities/drag-and-drop/components/DragDropItemDropTarget';
 import { DragDropItemSortableCell } from '@/ui/utilities/drag-and-drop/components/DragDropItemSortableCell';
@@ -68,6 +70,11 @@ export const FieldsConfigurationEditor = ({
   );
 
   const draftGroups = fieldsWidgetGroupsDraft[widgetId] ?? [];
+
+  const canCollapseGroupsByDefault = shouldDisplayFieldsWidgetGroupHeaders({
+    groups: filterDraftGroupsForDisplay(draftGroups),
+    displayMode: 'grouped',
+  });
 
   const fieldsWidgetUngroupedFieldsDraft = useAtomComponentStateValue(
     fieldsWidgetUngroupedFieldsDraftComponentState,
@@ -223,6 +230,7 @@ export const FieldsConfigurationEditor = ({
                     }
                     onRenameGroup={handleRenameGroup}
                     onDeleteGroup={handleDeleteGroup}
+                    canCollapseGroupByDefault={canCollapseGroupsByDefault}
                     onToggleGroupCollapsedByDefault={
                       handleToggleGroupCollapsedByDefault
                     }
