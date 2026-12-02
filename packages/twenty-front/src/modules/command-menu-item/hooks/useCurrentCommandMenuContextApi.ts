@@ -1,3 +1,4 @@
+import { useContext } from 'react';
 import { aiChatThreadParticipantsState } from '@/ai-chat/threads/states/aiChatThreadParticipantsState';
 import { inboxNamesByLegacyNameSelector } from '@/ai-chat/states/selectors/inboxNamesByLegacyNameSelector';
 import { inboxSelectedChannelViewSelector } from '@/inbox/states/selectors/inboxSelectedChannelViewSelector';
@@ -18,6 +19,8 @@ import { contextStoreTargetedRecordsRuleComponentState } from '@/context-store/s
 import { useNavigationMenuItemsData } from '@/navigation-menu-item/display/hooks/useNavigationMenuItemsData';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { useObjectPermissionsForObject } from '@/object-record/hooks/useObjectPermissionsForObject';
+import { SplitViewPaneContext } from '@/object-record/record-split-view/contexts/SplitViewPaneContext';
+import { getSplitViewPaneScopedComponentInstanceId } from '@/object-record/record-split-view/utils/getSplitViewPaneScopedComponentInstanceId';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { hasAnySoftDeleteFilterOnViewComponentSelector } from '@/object-record/record-filter/states/hasAnySoftDeleteFilterOnView';
 import { recordPermissionsByRecordIdFamilySelector } from '@/object-record/record-sharing/states/recordPermissionsByRecordIdFamilySelector';
@@ -48,6 +51,7 @@ import { isInboxPath } from '~/utils/isInboxPath';
 
 export const useCurrentCommandMenuContextApi = (): CommandMenuContextApi => {
   const workspaceSurface = useWorkspaceSurface();
+  const splitViewPane = useContext(SplitViewPaneContext);
   const isInSidePanel = workspaceSurface.type === 'side-panel';
   const contextStoreInstanceId = useContextStoreInstanceId();
   const location = useLocation();
@@ -179,12 +183,16 @@ export const useCurrentCommandMenuContextApi = (): CommandMenuContextApi => {
     objectMetadataItem?.namePlural ?? '',
     contextStoreCurrentViewId ?? '',
   );
-  const recordIndexId =
+  const surfaceScopedRecordIndexId =
     isInSidePanel &&
     (workspaceSurface.ownsRouteLocation ||
       contextStoreInstanceId !== MAIN_CONTEXT_STORE_INSTANCE_ID)
       ? `${baseRecordIndexId}-${workspaceSurface.instanceId}`
       : baseRecordIndexId;
+  const recordIndexId = getSplitViewPaneScopedComponentInstanceId({
+    componentInstanceId: surfaceScopedRecordIndexId,
+    pane: splitViewPane?.pane,
+  });
 
   const hasAnySoftDeleteFilterOnView = useAtomComponentSelectorValue(
     hasAnySoftDeleteFilterOnViewComponentSelector,
