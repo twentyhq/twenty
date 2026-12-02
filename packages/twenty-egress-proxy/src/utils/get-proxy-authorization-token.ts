@@ -2,7 +2,6 @@ import { isDefined } from 'twenty-shared/utils';
 
 const BASIC_SCHEME_PREFIX = 'basic ';
 
-// Clients send the token as the password of Basic proxy credentials.
 export const getProxyAuthorizationToken = (
   proxyAuthorization: string | undefined,
 ): string | null => {

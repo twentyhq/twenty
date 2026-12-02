@@ -1,6 +1,5 @@
 import { isDefined } from 'twenty-shared/utils';
 
-// CONNECT targets are host:port, with IPv6 hosts in brackets.
 export const parseConnectTarget = (
   target: string | undefined,
 ): { host: string; port: number } | null => {
