@@ -4,7 +4,25 @@ import { join } from 'path';
 
 import * as tar from 'tar';
 
-import { extractTarballSecurely } from 'src/engine/core-modules/application/application-package/utils/extract-tarball-securely.util';
+import {
+  MAX_EXTRACTED_SIZE_BYTES,
+  extractTarballSecurely,
+} from 'src/engine/core-modules/application/application-package/utils/extract-tarball-securely.util';
+import { ApplicationExceptionCode } from 'src/engine/core-modules/application/application.exception';
+
+const encodeFileHeader = (path: string, size: number): Uint8Array => {
+  const header = new tar.Header({
+    path,
+    size,
+    type: 'File',
+    mode: 0o644,
+    mtime: new Date(0),
+  });
+
+  header.encode();
+
+  return header.block as Uint8Array;
+};
 
 describe('extractTarballSecurely', () => {
   let workDir: string;
@@ -45,6 +63,32 @@ describe('extractTarballSecurely', () => {
 
     await expect(
       fs.lstat(join(targetDir, 'package', 'passwd')),
+    ).rejects.toThrow();
+  });
+
+  it('rejects an archive whose entries exceed the size limit', async () => {
+    const firstFileBody = new Uint8Array(512);
+
+    firstFileBody.set(Buffer.from('ok'));
+
+    // Only the header claims the oversized size, so the archive stays tiny
+    await fs.writeFile(
+      tarballPath,
+      Buffer.concat([
+        encodeFileHeader('package/first.js', 2),
+        firstFileBody,
+        encodeFileHeader('package/huge.bin', MAX_EXTRACTED_SIZE_BYTES + 1),
+      ]),
+    );
+
+    await expect(
+      extractTarballSecurely({ tarballPath, targetDir }),
+    ).rejects.toMatchObject({
+      code: ApplicationExceptionCode.TARBALL_EXTRACTION_FAILED,
+    });
+
+    await expect(
+      fs.lstat(join(targetDir, 'package', 'huge.bin')),
     ).rejects.toThrow();
   });
 });
