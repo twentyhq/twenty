@@ -41,7 +41,7 @@ export const getWorkspaceRouteObjectsForSurface = ({
   routeObjects: WorkspaceRouteObject[];
   surface: WorkspaceSurfaceType;
   hasLocationOverride?: boolean;
-}) => {
+}): WorkspaceRouteObject[] => {
   const availableRoutes = getAvailableRouteObjects({ routeObjects, surface });
 
   if (surface === 'main' && !hasLocationOverride) {
