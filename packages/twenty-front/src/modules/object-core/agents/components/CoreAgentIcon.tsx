@@ -4,6 +4,7 @@ import {
   type AssistantAvatarProps,
   type AssistantAvatarSize,
 } from 'twenty-ui/components/data-display';
+import { doNotTranslate } from 'twenty-shared/i18n';
 
 import { getCoreAgentAvatar } from '@/object-core/agents/utils/getCoreAgentAvatar';
 
@@ -33,7 +34,7 @@ export const CoreAgentIcon = ({
       return;
     }
     const row = avatarRef.current?.closest<HTMLElement>(
-      '[data-table-row], .navigation-drawer-item',
+      doNotTranslate('[data-table-row], .navigation-drawer-item'),
     );
     if (!row) {
       return;
@@ -43,7 +44,8 @@ export const CoreAgentIcon = ({
       setIsHovered(event.pointerType !== 'touch');
     const leave = () => setIsHovered(false);
     setIsHovered(
-      window.matchMedia('(hover: hover)').matches && row.matches(':hover'),
+      window.matchMedia(doNotTranslate('(hover: hover)')).matches &&
+        row.matches(':hover'),
     );
     row.addEventListener('pointerenter', enter);
     row.addEventListener('pointerleave', leave);
