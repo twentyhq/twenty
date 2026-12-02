@@ -223,9 +223,12 @@ describe('LogicFunctionExecutorService.warmUp', () => {
         {
           provide: ApplicationRegistrationVariableService,
           useValue: {
-            getServerEnvVariables: jest.fn().mockResolvedValue({
-              PROVIDER_CLIENT_ID: 'client-id',
-              PROVIDER_CLIENT_SECRET: 'client-secret',
+            getServerEnvVariablesWithSecretKeys: jest.fn().mockResolvedValue({
+              envVariables: {
+                PROVIDER_CLIENT_ID: 'client-id',
+                PROVIDER_CLIENT_SECRET: 'client-secret',
+              },
+              secretKeys: ['PROVIDER_CLIENT_SECRET'],
             }),
           },
         },
@@ -236,11 +239,14 @@ describe('LogicFunctionExecutorService.warmUp', () => {
               MY_VARIABLE: 'value',
               PROVIDER_CLIENT_SECRET: 'workspace-value',
             }),
+            findFlatApplicationVariables: jest.fn().mockResolvedValue([]),
           },
         },
         {
           provide: UserApplicationVariableValueService,
-          useValue: { getServerEnvVariables: jest.fn().mockResolvedValue({}) },
+          useValue: {
+            getServerEnvVariables: jest.fn().mockResolvedValue({}),
+          },
         },
         {
           provide: FileStorageDriverFactory,
@@ -288,6 +294,7 @@ describe('LogicFunctionExecutorService.warmUp', () => {
         MY_VARIABLE: 'value',
         APPLICATION_ID: FLAT_APPLICATION.id,
       }),
+      secretValues: expect.arrayContaining(['application-access-token']),
     });
   });
 
