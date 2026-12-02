@@ -99,9 +99,15 @@ export const ThinkingStepsDisplay = ({
       isTrailingWhileStreaming,
     });
 
+  const hasToolStep = parts.some((part) => part.type !== 'reasoning');
+  const getDurationLabel = (durationMs: number) => {
+    const duration = formatRoundedDuration(durationMs);
+
+    return hasToolStep ? t`Worked for ${duration}` : t`Thought for ${duration}`;
+  };
   const durationLabel =
     !isWorking && isDefined(workDurationMs)
-      ? t`Thought for ${formatRoundedDuration(workDurationMs)}`
+      ? getDurationLabel(workDurationMs)
       : undefined;
   const hasAuthorHeader = isDefined(renderAuthorHeader);
   const renderTimestamp = (timestamp: ReactNode) => (

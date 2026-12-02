@@ -912,7 +912,7 @@ export const ThinkingStepsDoneExpanded: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const summaryButton = await canvas.findByRole('button', {
-      name: /thought for 1m 23s/i,
+      name: /worked for 1m 23s/i,
     });
 
     await userEvent.click(summaryButton);
@@ -999,7 +999,7 @@ export const ToolsOnlyTurn: Story = {
     const canvas = within(canvasElement);
 
     await expect(
-      await canvas.findByRole('button', { name: /thought for 9s/i }),
+      await canvas.findByRole('button', { name: /worked for 9s/i }),
     ).toBeVisible();
     await expect(canvas.queryByText('Ada')).not.toBeInTheDocument();
     await expect(

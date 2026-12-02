@@ -200,7 +200,7 @@ describe('ThinkingStepsDisplay', () => {
     });
 
     expect(
-      screen.getByRole('button', { name: 'Thought for 4s' }),
+      screen.getByRole('button', { name: 'Worked for 4s' }),
     ).toBeInTheDocument();
     expect(screen.queryByText('Thinking')).toBeNull();
   });
@@ -226,7 +226,7 @@ describe('ThinkingStepsDisplay', () => {
       workDurationMs: 83_000,
     });
 
-    expect(screen.getByRole('button', { name: 'Thought for 1m 23s' })).toBe(
+    expect(screen.getByRole('button', { name: 'Worked for 1m 23s' })).toBe(
       line,
     );
     expect(screen.queryByText('Thought')).toBeNull();
@@ -274,9 +274,21 @@ describe('ThinkingStepsDisplay', () => {
     });
 
     expect(
-      screen.getByRole('button', { name: 'Thought for 1m 23s' }),
+      screen.getByRole('button', { name: 'Worked for 1m 23s' }),
     ).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByText(/steps/i)).toBeNull();
+  });
+
+  it('should say thought rather than worked when no tool ran', () => {
+    renderThinkingStepsDisplay({
+      isLastMessageStreaming: false,
+      workDurationMs: 4_000,
+      parts: [createReasoningPart()],
+    });
+
+    expect(
+      screen.getByRole('button', { name: 'Thought for 4s' }),
+    ).toBeInTheDocument();
   });
 
   it('collapses the steps and restores the timestamp when the duration is clicked', async () => {
@@ -291,17 +303,15 @@ describe('ThinkingStepsDisplay', () => {
 
     const header = screen.getByRole('button', { name: 'Ada 2:51 PM' });
 
-    expect(screen.queryByText('Thought for 4s')).toBeNull();
+    expect(screen.queryByText('Worked for 4s')).toBeNull();
     await userEvent.click(header);
-    await waitFor(() => expect(header).toHaveTextContent('Thought for 4s'));
+    await waitFor(() => expect(header).toHaveTextContent('Worked for 4s'));
     await waitFor(() => expect(header).not.toHaveTextContent('2:51 PM'));
-    await userEvent.click(screen.getByText('Thought for 4s'));
+    await userEvent.click(screen.getByText('Worked for 4s'));
 
     expect(header).toHaveAttribute('aria-expanded', 'false');
     await waitFor(() => expect(header).toHaveTextContent('2:51 PM'));
-    await waitFor(() =>
-      expect(screen.queryByText('Thought for 4s')).toBeNull(),
-    );
+    await waitFor(() => expect(screen.queryByText('Worked for 4s')).toBeNull());
   });
 
   it('should render rows, then reasoning content once its row is expanded', async () => {
