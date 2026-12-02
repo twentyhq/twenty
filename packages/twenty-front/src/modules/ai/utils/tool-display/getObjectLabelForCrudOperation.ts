@@ -1,29 +1,21 @@
 import { i18n } from '@lingui/core';
 
+import { type RecordToolOperation } from '@/ai/types/RecordToolOperation';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
-import { type DatabaseCrudOperation } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
 export const getObjectLabelForCrudOperation = ({
   operation,
   objectName,
-  objectSlug,
   objectMetadataItems,
-}: {
-  operation: DatabaseCrudOperation;
-  objectName?: string | null;
-  objectSlug: string;
+}: RecordToolOperation & {
   objectMetadataItems: EnrichedObjectMetadataItem[];
 }): string | undefined => {
-  const objectMetadata = isDefined(objectName)
-    ? objectMetadataItems.find(
-        (metadataItem) => metadataItem.nameSingular === objectName,
-      )
-    : objectMetadataItems.find(
-        (metadataItem) =>
-          metadataItem.nameSingular === objectSlug ||
-          metadataItem.namePlural === objectSlug,
-      );
+  const objectMetadata = objectMetadataItems.find(
+    (metadataItem) =>
+      metadataItem.nameSingular === objectName ||
+      metadataItem.namePlural === objectName,
+  );
 
   if (!isDefined(objectMetadata)) {
     return undefined;
