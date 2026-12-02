@@ -2,7 +2,7 @@ import { useLayoutEffect } from 'react';
 
 import { navigationMenuItemInsertionPreviewState } from '@/navigation-menu-item/common/states/navigationMenuItemInsertionPreviewState';
 import { type NavigationMenuItemSection } from '@/navigation-menu-item/common/types/NavigationMenuItemSection';
-import { useAnimateNavigationMenuRowsChange } from '@/navigation-menu-item/edit/hooks/useAnimateNavigationMenuRowsChange';
+import { useAnimateNavigationMenuRowsChange } from '@/navigation-menu-item/edit/animation/hooks/useAnimateNavigationMenuRowsChange';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 
 type NavigationMenuItemInsertionPreviewEffectProps = {

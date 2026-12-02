@@ -1,4 +1,4 @@
-import { getNavigationDrawerTabCells } from '@/navigation/utils/getNavigationDrawerTabCells';
+import { getNavigationDrawerTabCells } from '@/navigation/animation/utils/getNavigationDrawerTabCells';
 
 const renderSwitcher = (html: string) => {
   const switcher = document.createElement('div');

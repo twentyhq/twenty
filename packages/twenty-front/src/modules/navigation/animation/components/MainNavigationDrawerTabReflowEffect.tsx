@@ -3,9 +3,9 @@ import { type RefObject, useLayoutEffect, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { useTheme } from 'twenty-ui/theme';
 
-import { type NavigationDrawerTabPosition } from '@/navigation/types/NavigationDrawerTabPosition';
-import { animateNavigationDrawerTabReflow } from '@/navigation/utils/animateNavigationDrawerTabReflow';
-import { getNavigationDrawerTabCells } from '@/navigation/utils/getNavigationDrawerTabCells';
+import { type NavigationDrawerTabPosition } from '@/navigation/animation/types/NavigationDrawerTabPosition';
+import { animateNavigationDrawerTabReflow } from '@/navigation/animation/utils/animateNavigationDrawerTabReflow';
+import { getNavigationDrawerTabCells } from '@/navigation/animation/utils/getNavigationDrawerTabCells';
 
 type MainNavigationDrawerTabReflowEffectProps = {
   switcherRef: RefObject<HTMLDivElement | null>;

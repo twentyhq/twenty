@@ -1,8 +1,8 @@
 import { isDefined } from 'twenty-shared/utils';
 
-import { NAVIGATION_MENU_ROW_LIST_SELECTOR } from '@/navigation-menu-item/edit/constants/NavigationMenuRowListSelector';
-import { type NavigationMenuRowSnapshot } from '@/navigation-menu-item/edit/types/NavigationMenuRowSnapshot';
-import { getNavigationMenuRowTopInParent } from '@/navigation-menu-item/edit/utils/getNavigationMenuRowTopInParent';
+import { NAVIGATION_MENU_ROW_LIST_SELECTOR } from '@/navigation-menu-item/edit/animation/constants/NavigationMenuRowListSelector';
+import { type NavigationMenuRowSnapshot } from '@/navigation-menu-item/edit/animation/types/NavigationMenuRowSnapshot';
+import { getNavigationMenuRowTopInParent } from '@/navigation-menu-item/edit/animation/utils/getNavigationMenuRowTopInParent';
 
 const ROW_SELECTOR = '[data-navigation-menu-row-key]';
 const INSERTION_PREVIEW_SELECTOR = '[data-navigation-menu-insertion-preview]';

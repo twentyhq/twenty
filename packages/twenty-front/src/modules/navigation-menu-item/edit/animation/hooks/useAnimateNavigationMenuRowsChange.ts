@@ -3,7 +3,7 @@ import { useCallback } from 'react';
 import { useTheme } from 'twenty-ui/theme';
 
 import { type NavigationMenuItemSection } from '@/navigation-menu-item/common/types/NavigationMenuItemSection';
-import { animateNavigationMenuRowsChange as animateRowsChange } from '@/navigation-menu-item/edit/utils/animateNavigationMenuRowsChange';
+import { animateNavigationMenuRowsChange as animateRowsChange } from '@/navigation-menu-item/edit/animation/utils/animateNavigationMenuRowsChange';
 
 export const useAnimateNavigationMenuRowsChange = (
   section: NavigationMenuItemSection,

@@ -1,6 +1,6 @@
 import { isNonEmptyString } from '@sniptt/guards';
 
-import { type NavigationDrawerTabCell } from '@/navigation/types/NavigationDrawerTabCell';
+import { type NavigationDrawerTabCell } from '@/navigation/animation/types/NavigationDrawerTabCell';
 
 const TAB_KEY_SELECTOR = '[data-navigation-drawer-tab-key]';
 

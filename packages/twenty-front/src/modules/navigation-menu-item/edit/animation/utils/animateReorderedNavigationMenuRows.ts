@@ -1,9 +1,9 @@
 import { isDefined } from 'twenty-shared/utils';
 
-import { NAVIGATION_MENU_ROW_MINIMUM_ANIMATED_OFFSET_IN_PX } from '@/navigation-menu-item/edit/constants/NavigationMenuRowMinimumAnimatedOffsetInPx';
-import { type NavigationMenuRowSnapshot } from '@/navigation-menu-item/edit/types/NavigationMenuRowSnapshot';
-import { animateNavigationMenuRow } from '@/navigation-menu-item/edit/utils/animateNavigationMenuRow';
-import { isNavigationMenuRowAnimating } from '@/navigation-menu-item/edit/utils/isNavigationMenuRowAnimating';
+import { NAVIGATION_MENU_ROW_MINIMUM_ANIMATED_OFFSET_IN_PX } from '@/navigation-menu-item/edit/animation/constants/NavigationMenuRowMinimumAnimatedOffsetInPx';
+import { type NavigationMenuRowSnapshot } from '@/navigation-menu-item/edit/animation/types/NavigationMenuRowSnapshot';
+import { animateNavigationMenuRow } from '@/navigation-menu-item/edit/animation/utils/animateNavigationMenuRow';
+import { isNavigationMenuRowAnimating } from '@/navigation-menu-item/edit/animation/utils/isNavigationMenuRowAnimating';
 
 const getRowKeysFromTopToBottom = (rows: NavigationMenuRowSnapshot[]) =>
   rows.toSorted((rowA, rowB) => rowA.top - rowB.top).map(({ key }) => key);

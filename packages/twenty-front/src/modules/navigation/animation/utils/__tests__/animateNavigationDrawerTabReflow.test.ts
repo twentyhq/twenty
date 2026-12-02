@@ -1,5 +1,5 @@
-import { NAVIGATION_DRAWER_TAB_REFLOW_ANIMATION_ID } from '@/navigation/constants/NavigationDrawerTabReflowAnimationId';
-import { animateNavigationDrawerTabReflow } from '@/navigation/utils/animateNavigationDrawerTabReflow';
+import { NAVIGATION_DRAWER_TAB_REFLOW_ANIMATION_ID } from '@/navigation/animation/constants/NavigationDrawerTabReflowAnimationId';
+import { animateNavigationDrawerTabReflow } from '@/navigation/animation/utils/animateNavigationDrawerTabReflow';
 
 const createTabCell = ({
   tabKey,

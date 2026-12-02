@@ -54,7 +54,7 @@ jest.mock('@/navigation/components/MainNavigationDrawerTabReorder', () => ({
   MainNavigationDrawerTabReorder: () => null,
 }));
 jest.mock(
-  '@/navigation/components/MainNavigationDrawerTabReflowEffect',
+  '@/navigation/animation/components/MainNavigationDrawerTabReflowEffect',
   () => ({
     MainNavigationDrawerTabReflowEffect: () => null,
   }),

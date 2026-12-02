@@ -1,6 +1,6 @@
 import { isDefined } from 'twenty-shared/utils';
 
-import { animateNavigationMenuRowsChange } from '@/navigation-menu-item/edit/utils/animateNavigationMenuRowsChange';
+import { animateNavigationMenuRowsChange } from '@/navigation-menu-item/edit/animation/utils/animateNavigationMenuRowsChange';
 
 const ROW_HEIGHT_IN_PX = 30;
 

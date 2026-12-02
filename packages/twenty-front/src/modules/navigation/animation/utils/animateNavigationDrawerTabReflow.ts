@@ -1,8 +1,8 @@
 import { isDefined } from 'twenty-shared/utils';
 
-import { NAVIGATION_DRAWER_TAB_REFLOW_ANIMATION_ID } from '@/navigation/constants/NavigationDrawerTabReflowAnimationId';
-import { type NavigationDrawerTabCell } from '@/navigation/types/NavigationDrawerTabCell';
-import { type NavigationDrawerTabPosition } from '@/navigation/types/NavigationDrawerTabPosition';
+import { NAVIGATION_DRAWER_TAB_REFLOW_ANIMATION_ID } from '@/navigation/animation/constants/NavigationDrawerTabReflowAnimationId';
+import { type NavigationDrawerTabCell } from '@/navigation/animation/types/NavigationDrawerTabCell';
+import { type NavigationDrawerTabPosition } from '@/navigation/animation/types/NavigationDrawerTabPosition';
 
 const stopReflowAndGetRemainingOffset = (element: HTMLElement) => {
   const visualPosition = element.getBoundingClientRect();

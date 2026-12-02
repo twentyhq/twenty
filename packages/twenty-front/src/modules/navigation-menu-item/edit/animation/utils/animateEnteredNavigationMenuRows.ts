@@ -1,9 +1,9 @@
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { isDefined } from 'twenty-shared/utils';
 
-import { type NavigationMenuRowSnapshot } from '@/navigation-menu-item/edit/types/NavigationMenuRowSnapshot';
-import { animateNavigationMenuRow } from '@/navigation-menu-item/edit/utils/animateNavigationMenuRow';
-import { isNavigationMenuRowAnimating } from '@/navigation-menu-item/edit/utils/isNavigationMenuRowAnimating';
+import { type NavigationMenuRowSnapshot } from '@/navigation-menu-item/edit/animation/types/NavigationMenuRowSnapshot';
+import { animateNavigationMenuRow } from '@/navigation-menu-item/edit/animation/utils/animateNavigationMenuRow';
+import { isNavigationMenuRowAnimating } from '@/navigation-menu-item/edit/animation/utils/isNavigationMenuRowAnimating';
 
 const animateRowEntrance = ({
   element,

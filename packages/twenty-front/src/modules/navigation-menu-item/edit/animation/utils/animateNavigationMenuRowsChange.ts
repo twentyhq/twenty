@@ -1,10 +1,10 @@
-import { NAVIGATION_MENU_ROW_ANIMATION_ID } from '@/navigation-menu-item/edit/constants/NavigationMenuRowAnimationId';
-import { NAVIGATION_MENU_ROW_LIST_SELECTOR } from '@/navigation-menu-item/edit/constants/NavigationMenuRowListSelector';
-import { type NavigationMenuRowSnapshot } from '@/navigation-menu-item/edit/types/NavigationMenuRowSnapshot';
-import { animateEnteredNavigationMenuRows } from '@/navigation-menu-item/edit/utils/animateEnteredNavigationMenuRows';
-import { animateGapsLeftByExitedNavigationMenuRows } from '@/navigation-menu-item/edit/utils/animateGapsLeftByExitedNavigationMenuRows';
-import { animateReorderedNavigationMenuRows } from '@/navigation-menu-item/edit/utils/animateReorderedNavigationMenuRows';
-import { getNavigationMenuRowSnapshotByKey } from '@/navigation-menu-item/edit/utils/getNavigationMenuRowSnapshotByKey';
+import { NAVIGATION_MENU_ROW_ANIMATION_ID } from '@/navigation-menu-item/edit/animation/constants/NavigationMenuRowAnimationId';
+import { NAVIGATION_MENU_ROW_LIST_SELECTOR } from '@/navigation-menu-item/edit/animation/constants/NavigationMenuRowListSelector';
+import { type NavigationMenuRowSnapshot } from '@/navigation-menu-item/edit/animation/types/NavigationMenuRowSnapshot';
+import { animateEnteredNavigationMenuRows } from '@/navigation-menu-item/edit/animation/utils/animateEnteredNavigationMenuRows';
+import { animateGapsLeftByExitedNavigationMenuRows } from '@/navigation-menu-item/edit/animation/utils/animateGapsLeftByExitedNavigationMenuRows';
+import { animateReorderedNavigationMenuRows } from '@/navigation-menu-item/edit/animation/utils/animateReorderedNavigationMenuRows';
+import { getNavigationMenuRowSnapshotByKey } from '@/navigation-menu-item/edit/animation/utils/getNavigationMenuRowSnapshotByKey';
 
 const isRowElementIn = (
   row: NavigationMenuRowSnapshot,
