@@ -135,11 +135,11 @@ export class AgentService {
   }
 
   async createOneAgent({
-    input: { isSystem = false, ...input },
+    input,
     workspaceId,
     authContext,
   }: {
-    input: CreateAgentInput & { isSystem?: boolean };
+    input: CreateAgentInput;
     workspaceId: string;
     authContext: WorkspaceAuthContext | undefined;
   }): Promise<FlatAgentWithRoleId> {
@@ -181,7 +181,6 @@ export class AgentService {
           ...input,
           ...(isDefined(triggers) && { triggers }),
         },
-        isSystem,
         workspaceId,
         userWorkspaceId: getUserWorkspaceIdFromAuthContext(authContext),
         flatApplication: resolvedFlatApplication,
