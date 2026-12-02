@@ -26,7 +26,7 @@ type OpenRecordOptions = {
   parentView?: RecordShowParentView;
   listViewId?: string | null;
   isNewRecord?: boolean;
-  resetSidePanelNavigationStack?: boolean;
+  shouldResetSidePanelNavigationStack?: boolean;
 };
 
 export const useOpenRecord = (
@@ -49,7 +49,7 @@ export const useOpenRecord = (
       parentView,
       listViewId,
       isNewRecord,
-      resetSidePanelNavigationStack = false,
+      shouldResetSidePanelNavigationStack = false,
     }: OpenRecordOptions) => {
       const setParentViewForInstance = (instanceId: string) => {
         store.set(
@@ -67,7 +67,7 @@ export const useOpenRecord = (
             recordId,
             isNewRecord,
             resetNavigationStack:
-              !isInSidePanel && resetSidePanelNavigationStack,
+              !isInSidePanel && shouldResetSidePanelNavigationStack,
           }) ?? MAIN_CONTEXT_STORE_INSTANCE_ID;
         setParentViewForInstance(panelInstanceId);
         return;

@@ -76,7 +76,7 @@ export const useOpenRecordFromIndexView = () => {
         openRecordIn,
         recordId,
         listViewId: parentViewId,
-        resetSidePanelNavigationStack: true,
+        shouldResetSidePanelNavigationStack: true,
       });
     },
     [
