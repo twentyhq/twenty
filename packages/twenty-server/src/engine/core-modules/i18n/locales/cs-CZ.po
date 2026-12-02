@@ -4420,7 +4420,7 @@ msgstr "Vytváření panelů"
 #. js-lingui-id: ezd8I3
 #: src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception.ts
 msgid "Dashboard filters are disabled for this workspace."
-msgstr ""
+msgstr "Filtry řídicího panelu jsou pro tento pracovní prostor zakázány."
 
 #. js-lingui-id: jlbLNx
 #: src/modules/dashboard/exceptions/dashboard.exception.ts
