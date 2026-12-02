@@ -29,7 +29,9 @@ export const CommandMenuItemEditButton = () => {
   );
   const isSidePanelOpened = useAtomStateValue(isSidePanelOpenedState);
   const isCommandMenuEditPageActive =
-    isSidePanelOpened && commandMenuEditTarget.pane === (pane ?? 'first');
+    isSidePanelOpened &&
+    commandMenuEditTarget.isEditing &&
+    commandMenuEditTarget.pane === (pane ?? null);
 
   if (!isLayoutCustomizationModeEnabled) {
     return null;

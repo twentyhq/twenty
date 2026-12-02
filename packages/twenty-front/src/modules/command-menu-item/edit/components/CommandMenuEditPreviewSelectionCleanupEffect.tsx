@@ -12,7 +12,7 @@ import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomState
 
 export const CommandMenuEditPreviewSelectionCleanupEffect = () => {
   const store = useStore();
-  const { pane, contextStoreInstanceId } = useAtomStateValue(
+  const { isEditing, pane, contextStoreInstanceId } = useAtomStateValue(
     commandMenuEditTargetSelector,
   );
   const recordIndexId = useAtomComponentSelectorValue(
@@ -23,7 +23,7 @@ export const CommandMenuEditPreviewSelectionCleanupEffect = () => {
 
   useEffect(() => {
     return () => {
-      if (!isDefined(pane) || !isDefined(recordIndexId)) {
+      if (!isEditing || !isDefined(recordIndexId)) {
         return;
       }
 
@@ -36,13 +36,15 @@ export const CommandMenuEditPreviewSelectionCleanupEffect = () => {
       const shouldResetPreviewSelection =
         store.get(isLayoutCustomizationModeEnabledState.atom) &&
         store.get(isSidePanelOpenedState.atom) &&
-        (activeTarget.pane !== pane || activeRecordIndexId !== recordIndexId);
+        (!activeTarget.isEditing ||
+          activeTarget.pane !== pane ||
+          activeRecordIndexId !== recordIndexId);
 
       if (shouldResetPreviewSelection) {
         resetRecordSelectionAtIndex(recordIndexId);
       }
     };
-  }, [pane, recordIndexId, resetRecordSelectionAtIndex, store]);
+  }, [isEditing, pane, recordIndexId, resetRecordSelectionAtIndex, store]);
 
   return null;
 };
