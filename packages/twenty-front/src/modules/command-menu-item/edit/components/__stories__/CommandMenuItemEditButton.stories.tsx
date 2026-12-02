@@ -1,3 +1,4 @@
+import { SplitViewPaneContext } from '@/object-record/record-split-view/contexts/SplitViewPaneContext';
 import { CommandMenuItemEditButton } from '@/command-menu-item/edit/components/CommandMenuItemEditButton';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { isSidePanelClosingState } from '@/side-panel/states/isSidePanelClosingState';
@@ -57,6 +58,45 @@ export const KeyboardToggle: Story = {
       expect(button).toHaveAttribute('aria-expanded', 'false'),
     );
     await userEvent.tab();
+  },
+};
+
+export const SwitchPane: Story = {
+  render: () => (
+    <>
+      {(['first', 'second'] as const).map((pane) => (
+        <SplitViewPaneContext.Provider
+          key={pane}
+          value={{
+            pane,
+            isOtherPaneList: true,
+            isOtherPaneHidden: false,
+            toggleOtherPane: () => {},
+            navigate: () => null,
+            closeSecondPane: () => {},
+          }}
+        >
+          <CommandMenuItemEditButton />
+        </SplitViewPaneContext.Provider>
+      ))}
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const [first, second] = await within(canvasElement).findAllByRole(
+      'button',
+      { name: 'Edit actions' },
+    );
+
+    await userEvent.click(first);
+    await expect(first).toHaveAttribute('aria-expanded', 'true');
+    await expect(second).toHaveAttribute('aria-expanded', 'false');
+
+    await userEvent.click(second);
+    await expect(first).toHaveAttribute('aria-expanded', 'false');
+    await expect(second).toHaveAttribute('aria-expanded', 'true');
+
+    await userEvent.click(second);
+    await expect(second).toHaveAttribute('aria-expanded', 'false');
   },
 };
 

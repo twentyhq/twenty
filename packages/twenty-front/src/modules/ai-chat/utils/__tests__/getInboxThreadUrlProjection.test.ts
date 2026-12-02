@@ -2,11 +2,6 @@ import { getInboxThreadUrlProjection } from '@/ai-chat/utils/getInboxThreadUrlPr
 
 const THREAD_ID = '6f0ea0a8-0d6f-4b0f-9c54-0d2b8a1f4c11';
 const PREVIOUS_THREAD_ID = '1b6e9b8a-2f0e-4f7a-8a65-3c1f1f0b2a77';
-const INBOX_RECORD_ROUTE_OBJECT_NAMES = {
-  nameSingular: 'inboxThread',
-  namePlural: 'inboxThreads',
-};
-
 describe('getInboxThreadUrlProjection', () => {
   it.each([
     {
@@ -46,7 +41,7 @@ describe('getInboxThreadUrlProjection', () => {
         search,
         threadId: THREAD_ID,
         isNewChat,
-        inboxRecordRouteObjectNames: INBOX_RECORD_ROUTE_OBJECT_NAMES,
+        shouldUseInboxRecordRoutes: true,
       }),
     ).toEqual(expectedProjection);
   });
@@ -58,7 +53,7 @@ describe('getInboxThreadUrlProjection', () => {
         search: '',
         threadId: THREAD_ID,
         isNewChat: false,
-        inboxRecordRouteObjectNames: INBOX_RECORD_ROUTE_OBJECT_NAMES,
+        shouldUseInboxRecordRoutes: true,
       }),
     ).toBeNull();
   });

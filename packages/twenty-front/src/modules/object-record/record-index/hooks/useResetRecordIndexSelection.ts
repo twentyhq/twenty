@@ -1,44 +1,27 @@
-import { useContextStoreObjectMetadataItem } from '@/context-store/hooks/useContextStoreObjectMetadataItem';
-import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
-import { PLACEHOLDER_RECORD_INDEX_ID } from '@/object-record/record-index/constants/PlaceholderRecordIndexId';
-import { useResetRecordSelection } from '@/object-record/record-selection/hooks/useResetRecordSelection';
-import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/utils/getRecordIndexIdFromObjectNamePluralAndViewId';
-import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
+import { mainRecordIndexIdComponentSelector } from '@/object-record/record-index/states/selectors/mainRecordIndexIdComponentSelector';
+import { useResetRecordSelectionAtIndex } from '@/object-record/record-selection/hooks/useResetRecordSelectionAtIndex';
+import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
-export const useResetRecordIndexSelection = (
-  contextStoreInstanceId?: string,
-) => {
-  const { objectMetadataItem } = useContextStoreObjectMetadataItem(
-    contextStoreInstanceId,
+export const useResetRecordIndexSelection = () => {
+  const store = useStore();
+  const resetRecordSelectionAtIndex = useResetRecordSelectionAtIndex();
+
+  const resetRecordIndexSelection = useCallback(
+    (contextStoreInstanceId: string) => {
+      const recordIndexId = store.get(
+        mainRecordIndexIdComponentSelector.selectorFamily({
+          instanceId: contextStoreInstanceId,
+        }),
+      );
+
+      if (isDefined(recordIndexId)) {
+        resetRecordSelectionAtIndex(recordIndexId);
+      }
+    },
+    [resetRecordSelectionAtIndex, store],
   );
-
-  const contextStoreCurrentViewId = useAtomComponentStateValue(
-    contextStoreCurrentViewIdComponentState,
-    contextStoreInstanceId,
-  );
-
-  const objectNamePlural = objectMetadataItem?.namePlural;
-
-  const hasValidContext = isDefined(objectNamePlural);
-
-  const recordIndexId = hasValidContext
-    ? getRecordIndexIdFromObjectNamePluralAndViewId(
-        objectNamePlural,
-        contextStoreCurrentViewId ?? '',
-      )
-    : PLACEHOLDER_RECORD_INDEX_ID;
-
-  const { resetRecordSelection } = useResetRecordSelection(recordIndexId);
-
-  const resetRecordIndexSelection = useCallback(() => {
-    if (!hasValidContext) {
-      return;
-    }
-
-    resetRecordSelection();
-  }, [hasValidContext, resetRecordSelection]);
 
   return { resetRecordIndexSelection };
 };

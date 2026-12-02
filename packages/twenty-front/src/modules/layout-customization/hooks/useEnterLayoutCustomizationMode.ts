@@ -2,7 +2,7 @@ import { t } from '@lingui/core/macro';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { SidePanelPages } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { isNonEmptyArray } from 'twenty-shared/utils';
 import { IconPencil } from 'twenty-ui/icon';
 
 import { commandMenuItemsDraftState } from '@/command-menu-item/edit/states/commandMenuItemsDraftState';
@@ -12,8 +12,7 @@ import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/st
 import { navigationMenuItemsDraftState } from '@/navigation-menu-item/common/states/navigationMenuItemsDraftState';
 import { navigationMenuItemsSelector } from '@/navigation-menu-item/common/states/navigationMenuItemsSelector';
 import { filterWorkspaceNavigationMenuItems } from '@/navigation-menu-item/common/utils/filterWorkspaceNavigationMenuItems';
-import { currentPageLayoutIdState } from '@/page-layout/states/currentPageLayoutIdState';
-import { isDashboardInEditModeComponentState } from '@/page-layout/states/isDashboardInEditModeComponentState';
+import { dashboardPageLayoutIdsInEditModeState } from '@/page-layout/states/dashboardPageLayoutIdsInEditModeState';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
 import { useNavigateSidePanel } from '@/side-panel/hooks/useNavigateSidePanel';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
@@ -41,25 +40,15 @@ export const useEnterLayoutCustomizationMode = () => {
       return true;
     }
 
-    const dashboardPageLayoutIdInEditMode = store.get(
-      currentPageLayoutIdState.atom,
-    );
+    if (
+      isNonEmptyArray(store.get(dashboardPageLayoutIdsInEditModeState.atom))
+    ) {
+      enqueueToast({
+        status: 'warning',
+        children: t`Save or cancel dashboard changes before editing the layout.`,
+      });
 
-    if (isDefined(dashboardPageLayoutIdInEditMode)) {
-      const isDashboardInEditMode = store.get(
-        isDashboardInEditModeComponentState.atomFamily({
-          instanceId: dashboardPageLayoutIdInEditMode,
-        }),
-      );
-
-      if (isDashboardInEditMode) {
-        enqueueToast({
-          status: 'warning',
-          children: t`Save or cancel dashboard changes before editing the layout.`,
-        });
-
-        return false;
-      }
+      return false;
     }
 
     const prefetchNavigationMenuItems = store.get(

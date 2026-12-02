@@ -5,7 +5,7 @@ import { IconHome } from 'twenty-ui/icon';
 
 import { AiChatCloseButton } from '@/ai-chat/components/AiChatCloseButton';
 import { useInboxPath } from '@/ai-chat/hooks/useInboxPath';
-import { inboxRecordRouteObjectNamesSelector } from '@/ai-chat/states/selectors/inboxRecordRouteObjectNamesSelector';
+import { shouldUseInboxRecordRoutesSelector } from '@/ai-chat/states/selectors/shouldUseInboxRecordRoutesSelector';
 import { useDefaultHomePagePath } from '@/navigation/hooks/useDefaultHomePagePath';
 import { SidePanelToggleButton } from '@/side-panel/components/SidePanelToggleButton';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -15,8 +15,8 @@ export const AiChatNewThreadPageActions = () => {
   const { t } = useLingui();
   const { pathname } = useLocation();
   const { defaultHomePagePath } = useDefaultHomePagePath();
-  const inboxRecordRouteObjectNames = useAtomStateValue(
-    inboxRecordRouteObjectNamesSelector,
+  const shouldUseInboxRecordRoutes = useAtomStateValue(
+    shouldUseInboxRecordRoutesSelector,
   );
   const { getInboxThreadPath } = useInboxPath();
 
@@ -35,7 +35,7 @@ export const AiChatNewThreadPageActions = () => {
         destinationPath={
           isInboxPath({
             pathname: pathname,
-            inboxRecordRouteObjectNames: inboxRecordRouteObjectNames,
+            shouldUseInboxRecordRoutes,
           })
             ? getInboxThreadPath(null)
             : undefined

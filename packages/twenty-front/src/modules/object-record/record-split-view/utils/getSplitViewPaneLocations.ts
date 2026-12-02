@@ -1,10 +1,10 @@
-import { type Location, matchPath } from 'react-router-dom';
-import { AppPath } from 'twenty-shared/types';
+import { type Path } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
 
 import { SPLIT_VIEW_SECOND_PANE_SEARCH_PARAM_PREFIX } from '@/object-record/record-split-view/constants/SplitViewSecondPaneSearchParamPrefix';
 import { type SplitViewPaneLocations } from '@/object-record/record-split-view/types/SplitViewPaneLocations';
-import { isSplitViewPanePathname } from '@/object-record/record-split-view/utils/isSplitViewPanePathname';
+import { getSplitViewPanePathnames } from '@/object-record/record-split-view/utils/getSplitViewPanePathnames';
+import { matchRecordPagePath } from '@/object-record/utils/matchRecordPagePath';
 
 const toSearch = (searchParams: URLSearchParams) => {
   const serializedSearchParams = searchParams.toString();
@@ -16,28 +16,15 @@ export const getSplitViewPaneLocations = ({
   pathname,
   search,
   hash,
-}: Pick<
-  Location,
-  'pathname' | 'search' | 'hash'
->): SplitViewPaneLocations | null => {
-  const splitViewMatch =
-    matchPath(AppPath.RecordIndexSplitViewPage, pathname) ??
-    matchPath(AppPath.RecordShowSplitViewPage, pathname);
+}: Path): SplitViewPaneLocations | null => {
+  const pathnames = getSplitViewPanePathnames(pathname);
 
-  if (!isDefined(splitViewMatch)) {
+  if (
+    !isDefined(pathnames) ||
+    !isDefined(matchRecordPagePath(pathnames.secondPanePathname))
+  ) {
     return null;
   }
-
-  const secondPanePathname = `/${splitViewMatch.params['*'] ?? ''}`;
-
-  if (!isSplitViewPanePathname(secondPanePathname)) {
-    return null;
-  }
-
-  const firstPanePathname = splitViewMatch.pathnameBase.slice(
-    0,
-    splitViewMatch.pathnameBase.lastIndexOf('/'),
-  );
 
   const firstPaneSearchParams = new URLSearchParams();
   const secondPaneSearchParams = new URLSearchParams();
@@ -55,12 +42,12 @@ export const getSplitViewPaneLocations = ({
 
   return {
     firstPaneLocation: {
-      pathname: firstPanePathname,
+      pathname: pathnames.firstPanePathname,
       search: toSearch(firstPaneSearchParams),
       hash,
     },
     secondPaneLocation: {
-      pathname: secondPanePathname,
+      pathname: pathnames.secondPanePathname,
       search: toSearch(secondPaneSearchParams),
       hash: '',
     },

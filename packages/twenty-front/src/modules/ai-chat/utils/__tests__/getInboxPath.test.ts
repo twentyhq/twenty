@@ -1,15 +1,10 @@
 import { getInboxPath } from '@/ai-chat/utils/getInboxPath';
 
 const THREAD_ID = '6f0ea0a8-0d6f-4b0f-9c54-0d2b8a1f4c11';
-const INBOX_RECORD_ROUTE_OBJECT_NAMES = {
-  nameSingular: 'inboxThread',
-  namePlural: 'inboxThreads',
-};
-
 describe('getInboxPath', () => {
   it('builds the inbox route without record route names', () => {
     expect(
-      getInboxPath({ threadId: THREAD_ID, inboxRecordRouteObjectNames: null }),
+      getInboxPath({ threadId: THREAD_ID, shouldUseInboxRecordRoutes: false }),
     ).toBe(`/inbox/${THREAD_ID}`);
   });
 
@@ -17,7 +12,7 @@ describe('getInboxPath', () => {
     expect(
       getInboxPath({
         threadId: THREAD_ID,
-        inboxRecordRouteObjectNames: INBOX_RECORD_ROUTE_OBJECT_NAMES,
+        shouldUseInboxRecordRoutes: true,
         viewId: 'view-id',
       }),
     ).toBe(
@@ -29,7 +24,7 @@ describe('getInboxPath', () => {
     expect(
       getInboxPath({
         threadId: THREAD_ID,
-        inboxRecordRouteObjectNames: null,
+        shouldUseInboxRecordRoutes: false,
         viewId: 'view-id',
       }),
     ).toBe(`/inbox/${THREAD_ID}`);
@@ -39,7 +34,7 @@ describe('getInboxPath', () => {
     expect(
       getInboxPath({
         threadId: null,
-        inboxRecordRouteObjectNames: INBOX_RECORD_ROUTE_OBJECT_NAMES,
+        shouldUseInboxRecordRoutes: true,
       }),
     ).toBe('/objects/inboxThreads');
   });

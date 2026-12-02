@@ -42,7 +42,7 @@ import {
   PermissionFlagType,
 } from '~/generated-metadata/graphql';
 import { isNavigationDrawerTabShown } from '@/navigation/utils/isNavigationDrawerTabShown';
-import { inboxRecordRouteObjectNamesSelector } from '@/ai-chat/states/selectors/inboxRecordRouteObjectNamesSelector';
+import { shouldUseInboxRecordRoutesSelector } from '@/ai-chat/states/selectors/shouldUseInboxRecordRoutesSelector';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { isInboxPath } from '~/utils/isInboxPath';
 
@@ -69,8 +69,8 @@ export const useMobileNavigationBarItems = (): {
   const { t } = useLingui();
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const inboxRecordRouteObjectNames = useAtomStateValue(
-    inboxRecordRouteObjectNamesSelector,
+  const shouldUseInboxRecordRoutes = useAtomStateValue(
+    shouldUseInboxRecordRoutesSelector,
   );
   const { closeSidePanelMenu } = useSidePanelMenu();
   const { openRecordsSearchPage } = useOpenRecordsSearchPageInSidePanel();
@@ -154,7 +154,7 @@ export const useMobileNavigationBarItems = (): {
 
   const isOnInboxPage = isInboxPath({
     pathname: pathname,
-    inboxRecordRouteObjectNames: inboxRecordRouteObjectNames,
+    shouldUseInboxRecordRoutes,
   });
   const inboxAttention: InboxChatAttention | null =
     unreadOpenThreadCount > 0 && !isOnInboxPage ? 'unread' : null;

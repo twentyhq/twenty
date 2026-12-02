@@ -5,7 +5,7 @@ import {
   PAGE_LAYOUT_TEST_INSTANCE_ID,
   PageLayoutTestWrapper,
 } from '@/page-layout/hooks/__tests__/PageLayoutTestWrapper';
-import { isDashboardInEditModeComponentState } from '@/page-layout/states/isDashboardInEditModeComponentState';
+import { isDashboardInEditModeFamilySelector } from '@/page-layout/states/selectors/isDashboardInEditModeFamilySelector';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
 import { pageLayoutEditingWidgetIdComponentState } from '@/page-layout/states/pageLayoutEditingWidgetIdComponentState';
 import { pageLayoutPersistedComponentState } from '@/page-layout/states/pageLayoutPersistedComponentState';
@@ -175,9 +175,9 @@ const meta: Meta<typeof RecordPageNoteWidgetStory> = {
       args.isEditable && args.layoutType === PageLayoutType.RECORD_PAGE,
     );
     jotaiStore.set(
-      isDashboardInEditModeComponentState.atomFamily({
-        instanceId: PAGE_LAYOUT_TEST_INSTANCE_ID,
-      }),
+      isDashboardInEditModeFamilySelector.selectorFamily(
+        PAGE_LAYOUT_TEST_INSTANCE_ID,
+      ),
       args.isEditable && args.layoutType === PageLayoutType.DASHBOARD,
     );
     jotaiStore.set(
@@ -375,9 +375,9 @@ export const CancelPendingEdit: Story = {
     await expect(editor).toHaveTextContent('New');
     jotaiStore.set(isLayoutCustomizationModeEnabledState.atom, false);
     jotaiStore.set(
-      isDashboardInEditModeComponentState.atomFamily({
-        instanceId: PAGE_LAYOUT_TEST_INSTANCE_ID,
-      }),
+      isDashboardInEditModeFamilySelector.selectorFamily(
+        PAGE_LAYOUT_TEST_INSTANCE_ID,
+      ),
       false,
     );
     await canvas.findByText('Shared instructions');

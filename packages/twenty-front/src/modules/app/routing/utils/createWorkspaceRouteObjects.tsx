@@ -98,6 +98,17 @@ export const createWorkspaceRouteObjects = ({
     isAdminPageEnabled,
   });
 
+  const recordIndexPageElement = (
+    <LazyRoute fallback={<RecordIndexSkeletonLoader />}>
+      <RecordIndexPage />
+    </LazyRoute>
+  );
+  const recordShowPageElement = (
+    <LazyRoute>
+      <RecordShowPage />
+    </LazyRoute>
+  );
+
   return [
     {
       path: AppPath.GettingStarted,
@@ -164,11 +175,7 @@ export const createWorkspaceRouteObjects = ({
     },
     {
       path: AppPath.RecordIndexPage,
-      element: (
-        <LazyRoute fallback={<RecordIndexSkeletonLoader />}>
-          <RecordIndexPage />
-        </LazyRoute>
-      ),
+      element: recordIndexPageElement,
       handle: {
         workspaceSurfaces: MAIN_AND_SIDE_PANEL,
         isLocationExpandableFromSidePanel: true,
@@ -176,28 +183,16 @@ export const createWorkspaceRouteObjects = ({
     },
     {
       path: AppPath.RecordIndexSplitViewPage,
-      element: (
-        <LazyRoute fallback={<RecordIndexSkeletonLoader />}>
-          <RecordIndexPage />
-        </LazyRoute>
-      ),
+      element: recordIndexPageElement,
     },
     {
       path: AppPath.RecordShowPage,
-      element: (
-        <LazyRoute>
-          <RecordShowPage />
-        </LazyRoute>
-      ),
+      element: recordShowPageElement,
       handle: { workspaceSurfaces: MAIN_AND_SIDE_PANEL },
     },
     {
       path: AppPath.RecordShowSplitViewPage,
-      element: (
-        <LazyRoute>
-          <RecordShowPage />
-        </LazyRoute>
-      ),
+      element: recordShowPageElement,
     },
     {
       path: AppPath.PageLayoutPage,

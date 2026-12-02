@@ -84,4 +84,39 @@ describe('getSplitViewPaneLocations', () => {
       getSplitViewPaneLocations({ pathname, search: '', hash: '' }),
     ).toBeNull();
   });
+  it('keeps pane two parameters when pane one edits the combined search', () => {
+    const path = getSplitViewPath({
+      firstPaneLocation: {
+        pathname: '/objects/companies',
+        search: '?viewId=new&split.viewId=stale&filter=a&filter=b',
+        hash: '#list',
+      },
+      secondPaneLocation: {
+        pathname: '/objects/people',
+        search: '?viewId=people&filter=c&filter=d',
+        hash: '',
+      },
+    });
+
+    expect(path).toBe(
+      '/objects/companies/split/objects/people?viewId=new&filter=a&filter=b&split.viewId=people&split.filter=c&split.filter=d#list',
+    );
+  });
+
+  it('refuses to build a split URL that cannot be opened in pane two', () => {
+    expect(
+      getSplitViewPath({
+        firstPaneLocation: {
+          pathname: '/objects/people',
+          search: '',
+          hash: '',
+        },
+        secondPaneLocation: {
+          pathname: '/settings/profile',
+          search: '',
+          hash: '',
+        },
+      }),
+    ).toBeNull();
+  });
 });
