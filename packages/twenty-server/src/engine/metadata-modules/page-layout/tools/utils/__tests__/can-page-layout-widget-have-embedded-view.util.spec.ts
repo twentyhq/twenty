@@ -252,7 +252,7 @@ describe('canPageLayoutWidgetHaveEmbeddedView', () => {
     ).toBe(true);
   });
 
-  it('returns false when the field shown inline is missing from the maps', () => {
+  it('returns true when the field shown inline is missing from the maps, so the missing field gets a reason', () => {
     expect(
       canHaveEmbeddedView(
         buildFieldWidget({
@@ -260,7 +260,7 @@ describe('canPageLayoutWidgetHaveEmbeddedView', () => {
           fieldDisplayMode: FieldDisplayMode.CARD,
         }),
       ),
-    ).toBe(false);
+    ).toBe(true);
   });
 
   it('returns true for a record table widget without a view', () => {

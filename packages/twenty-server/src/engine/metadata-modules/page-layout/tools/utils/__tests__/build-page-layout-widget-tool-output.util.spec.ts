@@ -83,6 +83,8 @@ const AMOUNT_VIEW_SORT_ID = '77777777-7777-4777-8777-777777777772';
 
 const RELATED_OPPORTUNITIES_WIDGET_ID = '88888888-8888-4888-8888-888888888881';
 const ACCOUNT_OWNER_WIDGET_ID = '88888888-8888-4888-8888-888888888882';
+const MISSING_FIELD_WIDGET_ID = '88888888-8888-4888-8888-888888888884';
+const MISSING_FIELD_ID = '88888888-8888-4888-8888-888888888885';
 const WEBSITE_WIDGET_ID = '88888888-8888-4888-8888-888888888883';
 
 const ANCHOR_VALUE = '{"isCurrentRecordSelected":true,"selectedRecordIds":[]}';
@@ -741,8 +743,18 @@ describe('buildPageLayoutWidgetToolOutput', () => {
       const { view } = buildVisibleViewOutput();
 
       expect(view?.sorts).toEqual([
-        { fieldName: 'amount', direction: ViewSortDirection.DESC },
-        { fieldName: 'name', direction: ViewSortDirection.ASC },
+        {
+          fieldName: 'amount',
+          direction: ViewSortDirection.DESC,
+          subFieldName: null,
+          relationTargetFieldName: null,
+        },
+        {
+          fieldName: 'name',
+          direction: ViewSortDirection.ASC,
+          subFieldName: null,
+          relationTargetFieldName: null,
+        },
       ]);
     });
 
@@ -779,6 +791,26 @@ describe('buildPageLayoutWidgetToolOutput', () => {
 
       expect(output.view).toBeNull();
       expect(output.viewUnavailableReason).toBeNull();
+    });
+
+    it('says the field is gone for a field widget whose field is missing', () => {
+      const output = buildOutput({
+        flatWidget: buildFieldWidget({
+          id: MISSING_FIELD_WIDGET_ID,
+          title: 'Deleted field',
+          configuration: {
+            configurationType: WidgetConfigurationType.FIELD,
+            fieldMetadataId: MISSING_FIELD_ID,
+            fieldDisplayMode: FieldDisplayMode.FIELD,
+          },
+        }),
+        widgetViewState: undefined,
+      });
+
+      expect(output.view).toBeNull();
+      expect(output.viewUnavailableReason).toContain(
+        'The field shown by widget "Deleted field" no longer exists',
+      );
     });
 
     it('gives no view and no reason for an iframe widget', () => {
