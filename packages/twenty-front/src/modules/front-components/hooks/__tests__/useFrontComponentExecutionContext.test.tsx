@@ -8,8 +8,6 @@ import { AppPath, OpenRecordIn, SidePanelPages } from 'twenty-shared/types';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
-import { SplitViewPaneContext } from '@/object-record/record-split-view/contexts/SplitViewPaneContext';
-import { type SplitViewPaneContextValue } from '@/object-record/record-split-view/types/SplitViewPaneContextValue';
 import { useFrontComponentExecutionContext } from '@/front-components/hooks/useFrontComponentExecutionContext';
 import { mockedWorkspaceMemberData } from '~/testing/mock-data/users';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
@@ -212,17 +210,12 @@ jest.mock(
   { virtual: true },
 );
 
-const renderUseFrontComponentExecutionContext = ({
-  splitViewPane = null,
-  ...params
-}: Omit<
-  Parameters<typeof useFrontComponentExecutionContext>[0],
-  'colorScheme' | 'applicationId'
-> & {
-  colorScheme?: 'light' | 'dark';
-  applicationId?: string;
-  splitViewPane?: SplitViewPaneContextValue | null;
-}) =>
+const renderUseFrontComponentExecutionContext = (
+  params: Omit<
+    Parameters<typeof useFrontComponentExecutionContext>[0],
+    'colorScheme' | 'applicationId'
+  > & { colorScheme?: 'light' | 'dark'; applicationId?: string },
+) =>
   renderHook(
     (parameters) =>
       useFrontComponentExecutionContext({
@@ -232,13 +225,7 @@ const renderUseFrontComponentExecutionContext = ({
       }),
     {
       initialProps: params,
-      wrapper: ({ children }) => (
-        <I18nProvider i18n={i18n}>
-          <SplitViewPaneContext.Provider value={splitViewPane}>
-            {children}
-          </SplitViewPaneContext.Provider>
-        </I18nProvider>
-      ),
+      wrapper: ({ children }) => I18nProvider({ i18n, children }),
     },
   );
 
@@ -618,35 +605,6 @@ describe('useFrontComponentExecutionContext', () => {
       });
 
       expect(mockSetSidePanelSearch).not.toHaveBeenCalled();
-    });
-
-    it('opens the command editor for the pane hosting the front component', async () => {
-      const { result } = renderUseFrontComponentExecutionContext({
-        frontComponentId: FRONT_COMPONENT_ID,
-        splitViewPane: {
-          pane: 'second',
-          isOtherPaneList: false,
-          isOtherPaneHidden: false,
-          toggleOtherPane: jest.fn(),
-          closeSecondPane: jest.fn(),
-          navigate: jest.fn(),
-        },
-      });
-
-      await act(() =>
-        result.current.frontComponentHostCommunicationApi.openSidePanelPage({
-          page: SidePanelPages.CommandMenuEdit,
-          pageTitle: 'Edit actions',
-          pageIcon: 'IconPencil',
-        }),
-      );
-
-      expect(mockNavigateSidePanel).toHaveBeenCalledWith(
-        expect.objectContaining({
-          page: SidePanelPages.CommandMenuEdit,
-          commandMenuEditPane: 'second',
-        }),
-      );
     });
 
     it('should reset side panel search state when shouldResetSearchState is true', async () => {

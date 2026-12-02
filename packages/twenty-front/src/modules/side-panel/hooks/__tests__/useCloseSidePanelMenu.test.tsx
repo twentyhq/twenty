@@ -8,7 +8,6 @@ import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
-import { getRecordIndexIdForMainContextStore } from '@/object-record/record-index/utils/getRecordIndexIdForMainContextStore';
 import { hasUserSelectedAllRecordsComponentState } from '@/object-record/record-selection/states/hasUserSelectedAllRecordsComponentState';
 import { SPLIT_VIEW_SECOND_PANE_INSTANCE_ID } from '@/object-record/record-split-view/constants/SplitViewSecondPaneInstanceId';
 import { useCloseSidePanelMenu } from '@/side-panel/hooks/useCloseSidePanelMenu';
@@ -23,31 +22,29 @@ it('clears only the record selection for the pane being edited when the panel cl
     draft: [],
     status: 'up-to-date',
   });
-  const selectRecords = (contextStoreInstanceId: string) => {
-    const instance = { instanceId: contextStoreInstanceId };
+  for (const instanceId of [
+    MAIN_CONTEXT_STORE_INSTANCE_ID,
+    SPLIT_VIEW_SECOND_PANE_INSTANCE_ID,
+  ]) {
     store.set(
-      contextStoreCurrentObjectMetadataItemIdComponentState.atomFamily(
-        instance,
-      ),
+      contextStoreCurrentObjectMetadataItemIdComponentState.atomFamily({
+        instanceId,
+      }),
       'person',
     );
     store.set(
-      contextStoreCurrentViewIdComponentState.atomFamily(instance),
+      contextStoreCurrentViewIdComponentState.atomFamily({ instanceId }),
       'all',
     );
-    const recordIndexId = getRecordIndexIdForMainContextStore({
-      objectNamePlural: 'people',
-      viewId: 'all',
-      contextStoreInstanceId,
-    });
-    const selected = hasUserSelectedAllRecordsComponentState.atomFamily({
-      instanceId: recordIndexId,
-    });
-    store.set(selected, true);
-    return selected;
-  };
-  const mainSelection = selectRecords(MAIN_CONTEXT_STORE_INSTANCE_ID);
-  const secondSelection = selectRecords(SPLIT_VIEW_SECOND_PANE_INSTANCE_ID);
+  }
+  const mainSelection = hasUserSelectedAllRecordsComponentState.atomFamily({
+    instanceId: 'people-all',
+  });
+  const secondSelection = hasUserSelectedAllRecordsComponentState.atomFamily({
+    instanceId: 'split-view-second-pane-people-all',
+  });
+  store.set(mainSelection, true);
+  store.set(secondSelection, true);
   store.set(isLayoutCustomizationModeEnabledState.atom, true);
   store.set(isSidePanelOpenedState.atom, true);
 

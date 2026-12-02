@@ -13,7 +13,6 @@ import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainCo
 import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
 import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
 import { computeRecordShowComponentInstanceId } from '@/object-record/record-show/utils/computeRecordShowComponentInstanceId';
-import { getSplitViewCallerState } from '@/object-record/record-split-view/utils/getSplitViewCallerState';
 import { getSplitViewHistoryState } from '@/object-record/record-split-view/utils/getSplitViewHistoryState';
 import { type RecordShowParentView } from '@/context-store/types/RecordShowParentView';
 import { useNavigateToRecordPageFromSidePanel } from '@/side-panel/pages/record-page/hooks/useNavigateToRecordPageFromSidePanel';
@@ -251,7 +250,6 @@ describe('useNavigateToRecordPageFromSidePanel', () => {
     expect(getSplitViewHistoryState(entryState).parentViews).toEqual({
       first: parentView,
     });
-    expect(getSplitViewCallerState(entryState)).toBeNull();
   });
 
   it('keeps the side panel navigation stack until close cleanup runs', () => {

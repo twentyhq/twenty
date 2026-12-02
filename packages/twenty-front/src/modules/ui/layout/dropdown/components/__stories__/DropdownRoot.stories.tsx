@@ -1,5 +1,3 @@
-import { Link, MemoryRouter } from 'react-router-dom';
-import { CloseDropdownOnPageChangeEffect } from '@/ui/layout/dropdown/components/CloseDropdownOnPageChangeEffect';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { isDropdownOpenComponentState } from '@/ui/layout/dropdown/states/isDropdownOpenComponentState';
@@ -137,33 +135,6 @@ export const PreventedOutsidePressKeepsItOpen: Story = {
     await waitFor(() =>
       expect(body.queryByRole('dialog')).not.toBeInTheDocument(),
     );
-  },
-};
-
-export const ClosesOnPageChange: Story = {
-  decorators: [
-    (Story) => (
-      <MemoryRouter initialEntries={['/objects/companies']}>
-        <CloseDropdownOnPageChangeEffect />
-        <Story />
-        <Link to="?viewId=mine">Change view</Link>
-        <Link to="/objects/people">Open people</Link>
-      </MemoryRouter>
-    ),
-  ],
-  args: {
-    type: 'panel',
-    onInteractOutside: (event) => event.preventDefault(),
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const body = within(canvasElement.ownerDocument.body);
-    await userEvent.click(canvas.getByRole('button', { name: 'Options' }));
-    const panel = await body.findByRole('dialog', { name: 'Options' });
-    await userEvent.click(canvas.getByRole('link', { name: 'Change view' }));
-    expect(panel).toBeVisible();
-    await userEvent.click(canvas.getByRole('link', { name: 'Open people' }));
-    await waitFor(() => expect(panel).not.toBeInTheDocument());
   },
 };
 

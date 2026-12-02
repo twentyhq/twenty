@@ -1,30 +1,17 @@
-import {
-  FieldMetadataType,
-  OpenRecordIn,
-  ViewFilterOperand,
-} from 'twenty-shared/types';
-import { ViewSortDirection } from '~/generated-metadata/graphql';
-import { type To, Navigate, parsePath } from 'react-router-dom';
-import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
-import { createSplitViewPaneNavigation } from '@/object-record/record-split-view/utils/createSplitViewPaneNavigation';
-import { type RecordShowParentView } from '@/context-store/types/RecordShowParentView';
-import { SplitViewHistoryStateContext } from '@/object-record/record-split-view/contexts/SplitViewHistoryStateContext';
+import { Navigate } from 'react-router-dom';
+import { OpenRecordIn } from 'twenty-shared/types';
+
+import { type SplitViewHistoryState } from '@/object-record/record-split-view/types/SplitViewHistoryState';
 import { getSplitViewHistoryState } from '@/object-record/record-split-view/utils/getSplitViewHistoryState';
-import { getSplitViewPaneLocations } from '@/object-record/record-split-view/utils/getSplitViewPaneLocations';
 import { WorkspaceSurfaceContext } from '@/ui/layout/contexts/WorkspaceSurfaceContext';
 import { RecordShowPage } from '~/pages/object-record/RecordShowPage';
 import { render, screen } from '@testing-library/react';
 
-let mockObjectMetadataItems: { nameSingular: string; namePlural?: string }[] = [
-  { nameSingular: 'person' },
+let mockObjectMetadataItems = [
+  { nameSingular: 'person', namePlural: 'people' },
 ];
-let mockLocation: {
-  pathname: string;
-  search: string;
-  hash: string;
-  state: unknown;
-};
-let mockOpenRecordIn: OpenRecordIn;
+let mockOpenRecordIn = OpenRecordIn.RECORD_PAGE;
+let mockHistory: SplitViewHistoryState = {};
 let mockParameters = {
   objectNameSingular: 'person',
   objectRecordId: 'record-1',
@@ -42,12 +29,13 @@ let mockRecordResource: {
 jest.mock('react-router-dom', () => ({
   ...jest.requireActual('react-router-dom'),
   useParams: () => mockParameters,
-  useLocation: () => mockLocation,
-  Navigate: jest.fn(({ to }: { to: To }) => (
-    <div data-testid="navigate">
-      {typeof to === 'string' ? to : to.pathname}
-    </div>
-  )),
+  useLocation: () => ({
+    pathname: `/object/${mockParameters.objectNameSingular}/${mockParameters.objectRecordId}`,
+    state: { splitView: mockHistory },
+    search: '',
+    hash: '',
+  }),
+  Navigate: jest.fn(() => null),
 }));
 
 jest.mock('@/object-record/record-index/hooks/useResolveOpenRecordIn', () => ({
@@ -164,13 +152,10 @@ jest.mock('@/side-panel/components/SidePanelToggleButton', () => ({
 describe('RecordShowPage workspace surface composition', () => {
   beforeEach(() => {
     mockOpenRecordIn = OpenRecordIn.RECORD_PAGE;
-    mockLocation = {
-      pathname: '/object/person/record-1',
-      search: '',
-      hash: '',
-      state: null,
-    };
-    mockObjectMetadataItems = [{ nameSingular: 'person' }];
+    mockHistory = {};
+    mockObjectMetadataItems = [
+      { nameSingular: 'person', namePlural: 'people' },
+    ];
     mockParameters = {
       objectNameSingular: 'person',
       objectRecordId: 'record-1',
@@ -182,117 +167,45 @@ describe('RecordShowPage workspace surface composition', () => {
     };
   });
 
-  it('keeps the surviving record open when closing a split and still redirects a direct visit', () => {
-    mockOpenRecordIn = OpenRecordIn.SPLIT_VIEW;
+  it('opens a core record beside its parent list and keeps it standalone after closing the split', () => {
     mockObjectMetadataItems = [
-      { nameSingular: 'person', namePlural: 'people' },
+      { nameSingular: 'workflow', namePlural: 'workflows' },
     ];
-    const paneLocations = getSplitViewPaneLocations({
-      pathname: '/object/person/record-1/split/object/company/acme',
-      search: '',
-      hash: '',
-    });
-    assertIsDefinedOrThrow(paneLocations);
-
-    const { closeSecondPane } = createSplitViewPaneNavigation({
-      pane: 'second',
-      splitView: { paneLocations, splitViewHistoryState: {} },
-      appNavigator: {
-        push: (to, state) => {
-          const path = typeof to === 'string' ? parsePath(to) : to;
-          mockLocation = {
-            pathname: path.pathname ?? '',
-            search: path.search ?? '',
-            hash: path.hash ?? '',
-            state,
-          };
-        },
-        replace: jest.fn(),
-      },
-    });
-
-    closeSecondPane();
-    const { rerender } = render(<RecordShowPage />);
-    expect(mockLocation.pathname).toBe('/object/person/record-1');
-    expect(screen.getByTestId('record-renderer')).toBeInTheDocument();
-
-    mockLocation = {
-      ...mockLocation,
-      search: '?viewId=team',
-      hash: '#activity',
-      state: null,
-    };
-    rerender(<RecordShowPage />);
-    expect(screen.getByTestId('navigate')).toHaveTextContent(
-      '/objects/people/split/object/person/record-1?viewId=team&split.viewId=team&splitHash=activity',
-    );
-  });
-
-  it('transfers the expanded panel record’s parent list to its destination pane', () => {
-    mockOpenRecordIn = OpenRecordIn.SPLIT_VIEW;
-    mockObjectMetadataItems = [
-      { nameSingular: 'person', namePlural: 'people' },
-    ];
-    const parentView: RecordShowParentView = {
-      parentViewComponentId: 'filtered-people',
-      parentViewObjectNameSingular: 'person',
-      parentViewFilters: [
-        {
-          id: 'my-people',
-          fieldMetadataId: 'owner',
-          value: 'me',
-          displayValue: 'Me',
-          label: 'Owner',
-          type: FieldMetadataType.TEXT,
-          operand: ViewFilterOperand.IS,
-        },
-      ],
-      parentViewFilterGroups: [],
-      parentViewSorts: [
-        {
-          id: 'by-name',
-          fieldMetadataId: 'name',
-          direction: ViewSortDirection.ASC,
-        },
-      ],
-    };
-    render(
-      <SplitViewHistoryStateContext.Provider
-        value={{ parentViews: { first: parentView } }}
-      >
-        <RecordShowPage />
-      </SplitViewHistoryStateContext.Provider>,
-    );
-
-    const redirect = jest.mocked(Navigate).mock.lastCall?.[0];
-    expect(redirect?.to).toBe('/objects/people/split/object/person/record-1');
-    expect(getSplitViewHistoryState(redirect?.state).parentViews).toEqual({
-      second: parentView,
-    });
-  });
-
-  it('honors the opening preference for a workflow with a core show page', () => {
     mockParameters = {
       objectNameSingular: 'workflow',
       objectRecordId: 'workspace-workflow-1',
     };
-    mockLocation.pathname = '/object/workflow/workspace-workflow-1';
-    mockObjectMetadataItems = [
-      { nameSingular: 'workflow', namePlural: 'workflows' },
-    ];
 
     const { rerender } = render(<RecordShowPage />);
 
     expect(screen.getByTestId('core-object-show-page')).toHaveTextContent(
       'workspace-workflow-1',
     );
+    expect(screen.queryByTestId('record-renderer')).not.toBeInTheDocument();
 
+    const parentView = {
+      parentViewComponentId: 'filtered-workflows',
+      parentViewObjectNameSingular: 'workflow',
+      parentViewFilters: [],
+      parentViewFilterGroups: [],
+      parentViewSorts: [],
+    };
     mockOpenRecordIn = OpenRecordIn.SPLIT_VIEW;
+    mockHistory = { parentViews: { first: parentView } };
     rerender(<RecordShowPage />);
-
-    expect(screen.getByTestId('navigate')).toHaveTextContent(
+    const redirect = jest.mocked(Navigate).mock.lastCall?.[0];
+    expect(redirect?.to).toBe(
       '/objects/workflows/split/object/workflow/workspace-workflow-1',
     );
+    expect(getSplitViewHistoryState(redirect?.state).parentViews).toEqual({
+      second: parentView,
+    });
+
+    mockHistory = {
+      standaloneRecordPathname: '/object/workflow/workspace-workflow-1',
+    };
+    rerender(<RecordShowPage />);
+    expect(screen.getByTestId('core-object-show-page')).toBeInTheDocument();
   });
 
   it('keeps the existing main-page chrome and canonical renderer', () => {

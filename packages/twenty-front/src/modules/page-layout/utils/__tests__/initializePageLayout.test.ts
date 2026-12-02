@@ -1,78 +1,45 @@
 import { createStore } from 'jotai';
 
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
-import { pageLayoutEditingWidgetIdComponentState } from '@/page-layout/states/pageLayoutEditingWidgetIdComponentState';
-import { isDashboardInEditModeFamilySelector } from '@/page-layout/states/selectors/isDashboardInEditModeFamilySelector';
 import {
+  makeDraft,
   makeTab,
-  makeWidget,
 } from '@/page-layout/testing/pageLayoutDraftFixtures';
+import { getPageLayoutRendererInstanceIds } from '@/page-layout/utils/getPageLayoutRendererInstanceIds';
 import { initializePageLayout } from '@/page-layout/utils/initializePageLayout';
-import { setDashboardEditMode } from '@/page-layout/utils/setDashboardEditMode';
 import { PageLayoutType } from '~/generated-metadata/graphql';
 import { MOCKED_DATE } from '~/testing/constants/MockedDate';
 
-const dashboardId = 'sales-dashboard';
-const makeDashboardLayout = (widgets: ReturnType<typeof makeWidget>[]) => ({
-  id: dashboardId,
-  applicationId: 'application',
-  createdAt: MOCKED_DATE,
-  updatedAt: MOCKED_DATE,
-  isFirstTabPinned: false,
-  isSystemSideEffect: false,
-  name: 'Sales',
-  tabs: [makeTab('tab-1', widgets)],
-  type: PageLayoutType.DASHBOARD,
-  universalIdentifier: dashboardId,
-});
-
-it.each([
-  { name: 'empty', widgets: [], startsEditing: true },
-  {
-    name: 'populated',
-    widgets: [makeWidget('existing-widget', 0)],
-    startsEditing: false,
-  },
-])(
-  'initializes a $name dashboard once across rendering surfaces',
-  ({ widgets, startsEditing }) => {
-    const store = createStore();
-    const instanceId = dashboardId;
-    const pageLayout = makeDashboardLayout(widgets);
-    const editMode =
-      isDashboardInEditModeFamilySelector.selectorFamily(instanceId);
-    const editingWidgetId = pageLayoutEditingWidgetIdComponentState.atomFamily({
-      instanceId,
-    });
-    const draft = pageLayoutDraftComponentState.atomFamily({ instanceId });
-
-    initializePageLayout({ store, instanceId, pageLayout });
-    expect(store.get(editMode)).toBe(startsEditing);
-
-    setDashboardEditMode({ store, pageLayoutId: instanceId, isEditing: true });
-    store.set(editingWidgetId, 'unsaved-widget');
-    store.set(draft, (current) => ({ ...current, name: 'Sales forecast' }));
-    initializePageLayout({ store, instanceId, pageLayout });
-
-    expect(store.get(editMode)).toBe(true);
-    expect(store.get(editingWidgetId)).toBe('unsaved-widget');
-    expect(store.get(draft).name).toBe('Sales forecast');
-  },
-);
-
-it('preserves the widget being edited when an empty dashboard finishes loading', () => {
+it('keeps unsaved dashboard edits when another surface opens the dashboard', () => {
   const store = createStore();
-  const editingWidgetId = pageLayoutEditingWidgetIdComponentState.atomFamily({
-    instanceId: dashboardId,
-  });
+  const pageLayout = {
+    ...makeDraft([makeTab('home', [])]),
+    id: 'sales',
+    type: PageLayoutType.DASHBOARD,
+    applicationId: 'app',
+    universalIdentifier: 'sales',
+    isSystemSideEffect: false,
+    createdAt: MOCKED_DATE,
+    updatedAt: MOCKED_DATE,
+  };
 
-  setDashboardEditMode({ store, pageLayoutId: dashboardId, isEditing: true });
-  store.set(editingWidgetId, 'unsaved-widget');
+  initializePageLayout({ store, instanceId: pageLayout.id, pageLayout });
+  const draft = pageLayoutDraftComponentState.atomFamily({
+    instanceId: pageLayout.id,
+  });
+  store.set(draft, (current) => ({ ...current, name: 'Unsaved name' }));
+
+  const panel = getPageLayoutRendererInstanceIds({
+    pageLayoutId: pageLayout.id,
+    layoutType: pageLayout.type,
+    surface: { type: 'side-panel', instanceId: 'panel' },
+  });
   initializePageLayout({
     store,
-    instanceId: dashboardId,
-    pageLayout: makeDashboardLayout([]),
+    instanceId: panel.pageLayoutInstanceId,
+    pageLayout,
   });
-
-  expect(store.get(editingWidgetId)).toBe('unsaved-widget');
+  expect(panel.pageLayoutInstanceId).toBe(pageLayout.id);
+  expect(store.get(draft).name).toBe('Unsaved name');
+  expect(panel.tabListInstanceId).toBe('sales-tab-list-panel');
 });

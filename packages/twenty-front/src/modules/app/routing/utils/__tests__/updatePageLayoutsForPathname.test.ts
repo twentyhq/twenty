@@ -1,6 +1,12 @@
 import { updatePageLayoutsForPathname } from '@/app/routing/utils/updatePageLayoutsForPathname';
 import { currentWorkspacePathnameState } from '@/app/routing/states/currentWorkspacePathnameState';
-import { recordStoreFamilySelector } from '@/object-record/record-store/states/selectors/recordStoreFamilySelector';
+import { SidePanelPages } from 'twenty-shared/types';
+import { IconSettings } from 'twenty-ui/icon';
+
+import { resetDepartedPageLayouts } from '@/app/routing/utils/resetDepartedPageLayouts';
+import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
+import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
+import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
 import { dashboardPageLayoutIdsInEditModeState } from '@/page-layout/states/dashboardPageLayoutIdsInEditModeState';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
@@ -74,37 +80,54 @@ describe('updatePageLayoutsForPathname', () => {
     ]);
   });
 
-  it('keeps a dashboard that moves between panes and clears departed dashboard edits', () => {
+  it('retains a dashboard edit until the last pane or panel showing it leaves', () => {
     const store = createStore();
-    const dashboardIds = ['sales', 'support'];
-
-    for (const recordId of dashboardIds) {
-      store.set(
-        recordStoreFamilySelector.selectorFamily({
-          recordId,
-          fieldName: 'pageLayoutId',
-        }),
-        `layout-${recordId}`,
-      );
-    }
-
-    store.set(
-      currentWorkspacePathnameState.atom,
-      '/object/dashboard/sales/split/object/dashboard/support',
-    );
-    store.set(dashboardPageLayoutIdsInEditModeState.atom, [
-      'layout-sales',
-      'layout-support',
-      'layout-opened-from-index',
-    ]);
+    store.set(recordStoreFamilyState.atomFamily('sales'), {
+      id: 'sales',
+      __typename: 'Dashboard',
+      pageLayoutId: PAGE_LAYOUT_ID,
+    });
+    store.set(currentWorkspacePathnameState.atom, '/object/dashboard/sales');
+    store.set(dashboardPageLayoutIdsInEditModeState.atom, [PAGE_LAYOUT_ID]);
 
     updatePageLayoutsForPathname({
       store,
-      pathname: '/object/dashboard/support/split/objects/people',
+      pathname: '/objects/people/split/object/dashboard/sales',
     });
-
     expect(store.get(dashboardPageLayoutIdsInEditModeState.atom)).toEqual([
-      'layout-support',
+      PAGE_LAYOUT_ID,
     ]);
+
+    store.set(isSidePanelOpenedState.atom, true);
+    store.set(sidePanelNavigationStackState.atom, [
+      {
+        page: SidePanelPages.RoutedPage,
+        pageId: 'sales-panel',
+        pageTitle: 'Sales',
+        pageIcon: IconSettings,
+        routedLocation: {
+          pathname: '/object/dashboard/sales',
+          search: '',
+          hash: '',
+          key: 'sales',
+          state: null,
+        },
+      },
+    ]);
+    updatePageLayoutsForPathname({ store, pathname: '/objects/people' });
+    expect(store.get(dashboardPageLayoutIdsInEditModeState.atom)).toEqual([
+      PAGE_LAYOUT_ID,
+    ]);
+
+    store.set(sidePanelNavigationStackState.atom, [
+      {
+        page: SidePanelPages.CommandMenuDisplay,
+        pageId: 'actions',
+        pageTitle: 'Actions',
+        pageIcon: IconSettings,
+      },
+    ]);
+    resetDepartedPageLayouts({ store, previousLayoutIds: [PAGE_LAYOUT_ID] });
+    expect(store.get(dashboardPageLayoutIdsInEditModeState.atom)).toEqual([]);
   });
 });

@@ -1,14 +1,11 @@
 import 'cross-fetch/polyfill';
 
 import { act, renderHook } from '@testing-library/react';
-import { Provider, createStore } from 'jotai';
 import { type ReactNode, createContext, useContext } from 'react';
 import {
   createMemoryRouter,
   createPath,
-  Outlet,
   RouterProvider,
-  useLocation,
 } from 'react-router-dom';
 import { OpenRecordIn } from 'twenty-shared/types';
 
@@ -24,30 +21,16 @@ jest.mock('@/side-panel/hooks/useOpenRecordInSidePanel', () => ({
 
 const CommandSubjectContext = createContext<ReactNode>(null);
 
-const WorkspaceCommandLayout = () => (
-  <>
-    <Outlet />
-    <SplitViewCommandScope pane="second">
-      {useContext(CommandSubjectContext)}
-    </SplitViewCommandScope>
-  </>
+const CommandLayout = () => (
+  <SplitViewCommandScope pane="second">
+    {useContext(CommandSubjectContext)}
+  </SplitViewCommandScope>
 );
 
-it('follows the current pane during pagination and opens a pending creation after the split closes', async () => {
-  const store = createStore();
+it('paginates in the command’s pane and opens a pending creation after that pane closes', async () => {
   const person = getMockObjectMetadataItemOrThrow('person');
   const router = createMemoryRouter(
-    [
-      {
-        element: <Outlet />,
-        children: [
-          {
-            element: <WorkspaceCommandLayout />,
-            children: [{ path: '*', element: null }],
-          },
-        ],
-      },
-    ],
+    [{ element: <CommandLayout />, children: [{ path: '*', element: null }] }],
     {
       initialEntries: [
         '/objects/companies/split/object/person/one?viewId=accounts&split.viewId=team',
@@ -56,39 +39,25 @@ it('follows the current pane during pagination and opens a pending creation afte
   );
   const { result } = renderHook(
     () => ({
-      location: useLocation(),
       navigateToAdjacentRecord: useNavigateToAdjacentRecord('person'),
       openRecord: useOpenRecord(person),
     }),
     {
       wrapper: ({ children }) => (
-        <Provider store={store}>
-          <CommandSubjectContext.Provider value={children}>
-            <AppNavigatorProvider router={router}>
-              <RouterProvider router={router} />
-            </AppNavigatorProvider>
-          </CommandSubjectContext.Provider>
-        </Provider>
+        <CommandSubjectContext.Provider value={children}>
+          <AppNavigatorProvider router={router}>
+            <RouterProvider router={router} />
+          </AppNavigatorProvider>
+        </CommandSubjectContext.Provider>
       ),
     },
   );
 
-  expect(createPath(result.current.location)).toBe(
-    '/object/person/one?viewId=team',
-  );
   const { openRecord: openCreatedRecord, navigateToAdjacentRecord } =
     result.current;
-  await act(() =>
-    router.navigate(
-      '/objects/tasks/split/object/person/two?viewId=open&split.viewId=other',
-    ),
-  );
-  expect(createPath(result.current.location)).toBe(
-    '/object/person/two?viewId=other',
-  );
-  await act(() => navigateToAdjacentRecord('three'));
+  await act(() => navigateToAdjacentRecord('two'));
   expect(createPath(router.state.location)).toBe(
-    '/objects/tasks/split/object/person/three?viewId=open&split.viewId=other',
+    '/objects/companies/split/object/person/two?viewId=accounts&split.viewId=team',
   );
 
   await act(() => router.navigate('/objects/tasks'));

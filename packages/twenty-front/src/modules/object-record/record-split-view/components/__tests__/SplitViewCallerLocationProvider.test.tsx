@@ -1,86 +1,85 @@
 import 'cross-fetch/polyfill';
 
-import { act, render, screen } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
+import { createContext, type ReactNode, useContext } from 'react';
 import {
   createMemoryRouter,
+  createPath,
   RouterProvider,
-  Route,
-  Routes,
+  useHref,
   useLocation,
+  useNavigate,
 } from 'react-router-dom';
-import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
+import { AppPath } from 'twenty-shared/types';
 
-import { SplitViewCallerLocationProvider } from '@/object-record/record-split-view/components/SplitViewCallerLocationProvider';
+import { SplitViewPaneProvider } from '@/object-record/record-split-view/components/SplitViewPaneProvider';
 import { useSplitViewRoute } from '@/object-record/record-split-view/hooks/useSplitViewRoute';
-import { getSplitViewHistoryState } from '@/object-record/record-split-view/utils/getSplitViewHistoryState';
-import { getSplitViewNavigation } from '@/object-record/record-split-view/utils/getSplitViewNavigation';
-import { getSplitViewPaneLocations } from '@/object-record/record-split-view/utils/getSplitViewPaneLocations';
-import { getSplitViewSecondPaneCloseNavigation } from '@/object-record/record-split-view/utils/getSplitViewSecondPaneCloseNavigation';
+import { useNavigateApp } from '~/hooks/useNavigateApp';
 
-const CallerState = ({ pane }: { pane: string }) => (
-  <output aria-label={pane}>{JSON.stringify(useLocation().state)}</output>
+const Subject = createContext<ReactNode>(null);
+const FirstPane = () => (
+  <SplitViewPaneProvider
+    pane="first"
+    splitView={useSplitViewRoute()}
+    visibility={{
+      hiddenPane: null,
+      togglePane: undefined,
+      revealSecondPane: undefined,
+    }}
+  >
+    {useContext(Subject)}
+  </SplitViewPaneProvider>
 );
-const PaneStates = () => {
-  const split = useSplitViewRoute();
-  return (
-    <>
-      <SplitViewCallerLocationProvider>
-        <CallerState pane="first" />
-      </SplitViewCallerLocationProvider>
-      {split && (
-        <Routes location={split.paneLocations.secondPaneLocation}>
-          <Route path="*" element={<CallerState pane="second" />} />
-        </Routes>
-      )}
-    </>
-  );
-};
 
-it('preserves caller state in native pane locations, standalone records and browser history', async () => {
-  const listPath = '/objects/companies/split/object/company/a';
-  const router = createMemoryRouter([{ path: '*', element: <PaneStates /> }], {
-    initialEntries: [{ pathname: listPath, state: 'list-entry' }],
+it('keeps canonical hrefs and caller state across pane pushes, query replacements and Back', async () => {
+  const initialPath = '/objects/people/split/object/company/a';
+  const router = createMemoryRouter([{ path: '*', element: <FirstPane /> }], {
+    initialEntries: [{ pathname: initialPath, state: 'from-list' }],
   });
-  render(<RouterProvider router={router} />);
-
-  const principalOutput = screen.getByLabelText('first');
-  const paneLocations = getSplitViewPaneLocations(router.state.location);
-  assertIsDefinedOrThrow(paneLocations);
-  const target = getSplitViewNavigation({
-    splitView: { paneLocations, splitViewHistoryState: {} },
-    pane: 'second',
-    to: '/object/person/b',
-    state: ['record-entry'],
-  });
-  await act(() => router.navigate(target.to, { state: target.state }));
-  expect(screen.getByLabelText('first')).toBe(principalOutput);
-  expect(principalOutput).toHaveTextContent('["record-entry"]');
-  expect(screen.getByLabelText('second')).toHaveTextContent('["record-entry"]');
-  expect(
-    getSplitViewHistoryState(router.state.location.state).initialListPath,
-  ).toBe('/objects/companies');
-
-  await act(() => router.navigate(-1));
-  expect(screen.getByLabelText('second')).toHaveTextContent('"list-entry"');
-  await act(() => router.navigate(1));
-  expect(screen.getByLabelText('first')).toHaveTextContent('["record-entry"]');
-
-  const recordPanes = getSplitViewPaneLocations(router.state.location);
-  assertIsDefinedOrThrow(recordPanes);
-  const close = getSplitViewSecondPaneCloseNavigation({
-    paneLocations: {
-      firstPaneLocation: {
-        ...recordPanes.firstPaneLocation,
-        state: ['record-entry'],
-      },
+  const { result } = renderHook(
+    () => ({
+      href: useHref('/object/person/b'),
+      location: useLocation(),
+      navigate: useNavigate(),
+      navigateApp: useNavigateApp(),
+    }),
+    {
+      wrapper: ({ children }) => (
+        <Subject.Provider value={children}>
+          <RouterProvider router={router} />
+        </Subject.Provider>
+      ),
     },
-    splitViewHistoryState: {},
+  );
+
+  expect(result.current.href).toBe('/object/person/b');
+  const state = ['customer-board'];
+  await act(() =>
+    result.current.navigateApp(
+      AppPath.RecordShowPage,
+      {
+        objectNameSingular: 'person',
+        objectRecordId: 'b',
+      },
+      undefined,
+      { state, hash: 'activity' },
+    ),
+  );
+  expect(createPath(router.state.location)).toBe(
+    '/objects/people/split/object/person/b?splitHash=activity',
+  );
+  expect(result.current.location.state).toEqual(state);
+
+  await act(() =>
+    result.current.navigate('?viewId=mine', { replace: true, state }),
+  );
+  expect(createPath(router.state.location)).toBe(
+    '/objects/people/split/object/person/b?viewId=mine&splitHash=activity',
+  );
+  await act(() => result.current.navigate(-1));
+  expect(result.current.location).toMatchObject({
+    pathname: initialPath,
+    state: 'from-list',
   });
-  await act(() => router.navigate(close.path, { state: close.state }));
-  expect(screen.getByLabelText('first')).toHaveTextContent('["record-entry"]');
-  expect(
-    getSplitViewHistoryState(router.state.location.state)
-      .standaloneRecordPathname,
-  ).toBe('/object/company/a');
   router.dispose();
 });

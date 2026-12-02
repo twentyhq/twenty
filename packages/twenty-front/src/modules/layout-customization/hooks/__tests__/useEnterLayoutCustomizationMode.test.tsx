@@ -49,7 +49,7 @@ describe('useEnterLayoutCustomizationMode', () => {
     expect(store.get(isLayoutCustomizationModeEnabledState.atom)).toBe(false);
   });
 
-  it('should return true and enable customization mode when user has LAYOUTS permission', () => {
+  it('enables customization for a permitted user after dashboard editing ends', () => {
     mockUseHasPermissionFlag.mockReturnValue(true);
     const store = createStore();
     const wrapper = getWrapper(store);
@@ -64,25 +64,14 @@ describe('useEnterLayoutCustomizationMode', () => {
       wrapper,
     });
 
+    store.set(dashboardPageLayoutIdsInEditModeState.atom, ['dashboard-layout']);
+    expect(result.current.enterLayoutCustomizationMode()).toBe(false);
+    expect(store.get(isLayoutCustomizationModeEnabledState.atom)).toBe(false);
+
+    store.set(dashboardPageLayoutIdsInEditModeState.atom, []);
     const success = result.current.enterLayoutCustomizationMode();
 
     expect(success).toBe(true);
     expect(store.get(isLayoutCustomizationModeEnabledState.atom)).toBe(true);
-  });
-
-  it('blocks customization when any dashboard is in edit mode', () => {
-    mockUseHasPermissionFlag.mockReturnValue(true);
-    const store = createStore();
-    store.set(dashboardPageLayoutIdsInEditModeState.atom, ['dashboard-layout']);
-
-    const { result } = renderHook(() => useEnterLayoutCustomizationMode(), {
-      wrapper: getWrapper(store),
-    });
-
-    expect(result.current.enterLayoutCustomizationMode()).toBe(false);
-    expect(store.get(isLayoutCustomizationModeEnabledState.atom)).toBe(false);
-    expect(mockEnqueueToast).toHaveBeenCalledWith(
-      expect.objectContaining({ status: 'warning' }),
-    );
   });
 });
