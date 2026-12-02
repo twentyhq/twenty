@@ -16,7 +16,6 @@ declare module 'express-serve-static-core' {
     apiKey?: FlatApiKey | null;
     application?: FlatApplication | null;
     agentId?: string;
-    applicationAuthorizationId?: string;
     userWorkspace?: FlatUserWorkspace;
     locale: keyof typeof APP_LOCALES;
     workspace?: FlatWorkspace;

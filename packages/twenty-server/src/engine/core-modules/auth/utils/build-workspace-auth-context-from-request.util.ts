@@ -48,7 +48,6 @@ export const buildWorkspaceAuthContextFromRequest = (
       workspaceMember: req.workspaceMember,
       userSessionVariant: getUserSessionVariant(req),
       application: req.application,
-      applicationAuthorizationId: req.applicationAuthorizationId,
       agentId: req.agentId,
     });
   }

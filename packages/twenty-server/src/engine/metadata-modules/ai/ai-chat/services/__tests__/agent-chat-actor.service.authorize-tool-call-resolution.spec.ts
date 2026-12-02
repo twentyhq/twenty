@@ -1,3 +1,4 @@
+import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
 import { type RawAuthContext } from 'src/engine/core-modules/auth/types/raw-auth-context.type';
 import { buildUserAuthContext } from 'src/engine/core-modules/auth/utils/build-user-auth-context.util';
@@ -5,38 +6,46 @@ import { AgentChatActorService } from 'src/engine/metadata-modules/ai/ai-chat/se
 import { AiExceptionCode } from 'src/engine/metadata-modules/ai/ai.exception';
 
 const WORKSPACE_ID = 'workspace-id';
-const THREAD_ID = 'thread-id';
-const MESSAGE_ID = 'message-id';
-const OAUTH_CLIENT = { id: 'oauth-client-id' } as NonNullable<
-  RawAuthContext['application']
->;
-const OTHER_APPLICATION_ID = 'other-application-id';
 
+type Application = NonNullable<RawAuthContext['application']>;
+
+const buildApplication = (
+  id: string,
+  sourceType: ApplicationRegistrationSourceType,
+) => ({ id, sourceType }) as Application;
+
+const OAUTH_CLIENT = buildApplication(
+  'oauth-client-id',
+  ApplicationRegistrationSourceType.OAUTH_ONLY,
+);
+const INSTALLED_APP = buildApplication(
+  'installed-app-id',
+  ApplicationRegistrationSourceType.NPM,
+);
+
+// Matches the sibling resolveMessage spec: only the message repository is read here
 const buildService = (
   turnPrompt: { senderApplicationId: string | null } | null,
-) => {
-  const findOne = jest
-    .fn()
-    .mockResolvedValueOnce({ turnId: 'turn-id' })
-    .mockResolvedValueOnce(turnPrompt);
-
-  return new AgentChatActorService(
-    { findOne } as never,
+) =>
+  new AgentChatActorService(
+    {
+      findOne: jest
+        .fn()
+        .mockResolvedValueOnce({ turnId: 'turn-id' })
+        .mockResolvedValueOnce(turnPrompt),
+    } as never,
     {} as never,
     {} as never,
     {} as never,
     {} as never,
     {} as never,
   );
-};
 
 const buildRequest = ({
   application,
-  applicationAuthorizationId,
   agentId,
 }: {
-  application?: RawAuthContext['application'];
-  applicationAuthorizationId?: string;
+  application?: Application;
   agentId?: string;
 }) =>
   buildUserAuthContext({
@@ -49,22 +58,24 @@ const buildRequest = ({
     >,
     userSessionVariant: 'standard',
     application,
-    applicationAuthorizationId,
     agentId,
   });
 
 const authorize = ({
-  service,
+  turnPrompt,
   request,
+  isResumedByAnswerer = true,
 }: {
-  service: AgentChatActorService;
+  turnPrompt: { senderApplicationId: string | null } | null;
   request: ReturnType<typeof buildRequest>;
+  isResumedByAnswerer?: boolean;
 }) =>
   workspaceAuthContextStorage.run(request, () =>
-    service.authorizeToolCallResolution({
+    buildService(turnPrompt).authorizeToolCallResolution({
       workspaceId: WORKSPACE_ID,
-      threadId: THREAD_ID,
-      messageId: MESSAGE_ID,
+      threadId: 'thread-id',
+      messageId: 'message-id',
+      isResumedByAnswerer,
     }),
   );
 
@@ -75,15 +86,15 @@ const forbidden = expect.objectContaining({
 describe('AgentChatActorService authorizeToolCallResolution', () => {
   it('lets a person in Twenty answer a turn no application started', async () => {
     await expect(
-      authorize({ service: buildService(null), request: buildRequest({}) }),
+      authorize({ turnPrompt: null, request: buildRequest({}) }),
     ).resolves.toBeUndefined();
   });
 
   it('lets the application that started a turn answer it', async () => {
     await expect(
       authorize({
-        service: buildService({ senderApplicationId: OAUTH_CLIENT.id }),
-        request: buildRequest({ application: OAUTH_CLIENT }),
+        turnPrompt: { senderApplicationId: INSTALLED_APP.id },
+        request: buildRequest({ application: INSTALLED_APP }),
       }),
     ).resolves.toBeUndefined();
   });
@@ -91,20 +102,27 @@ describe('AgentChatActorService authorizeToolCallResolution', () => {
   it('lets a person signed in through an OAuth client answer a turn no application started', async () => {
     await expect(
       authorize({
-        service: buildService(null),
-        request: buildRequest({
-          application: OAUTH_CLIENT,
-          applicationAuthorizationId: 'authorization-id',
-        }),
+        turnPrompt: null,
+        request: buildRequest({ application: OAUTH_CLIENT }),
       }),
     ).resolves.toBeUndefined();
   });
 
-  it('refuses an application token with no OAuth grant behind it', async () => {
+  it('refuses an OAuth client when a waiting run, such as a workflow, resumes in its own context', async () => {
     await expect(
       authorize({
-        service: buildService(null),
+        turnPrompt: null,
         request: buildRequest({ application: OAUTH_CLIENT }),
+        isResumedByAnswerer: false,
+      }),
+    ).rejects.toEqual(forbidden);
+  });
+
+  it('refuses an installed application acting for the person', async () => {
+    await expect(
+      authorize({
+        turnPrompt: null,
+        request: buildRequest({ application: INSTALLED_APP }),
       }),
     ).rejects.toEqual(forbidden);
   });
@@ -112,10 +130,9 @@ describe('AgentChatActorService authorizeToolCallResolution', () => {
   it('refuses an OAuth client narrowed to an agent', async () => {
     await expect(
       authorize({
-        service: buildService(null),
+        turnPrompt: null,
         request: buildRequest({
           application: OAUTH_CLIENT,
-          applicationAuthorizationId: 'authorization-id',
           agentId: 'agent-id',
         }),
       }),
@@ -125,11 +142,8 @@ describe('AgentChatActorService authorizeToolCallResolution', () => {
   it('refuses an OAuth client answering a turn another application started', async () => {
     await expect(
       authorize({
-        service: buildService({ senderApplicationId: OTHER_APPLICATION_ID }),
-        request: buildRequest({
-          application: OAUTH_CLIENT,
-          applicationAuthorizationId: 'authorization-id',
-        }),
+        turnPrompt: { senderApplicationId: INSTALLED_APP.id },
+        request: buildRequest({ application: OAUTH_CLIENT }),
       }),
     ).rejects.toEqual(forbidden);
   });

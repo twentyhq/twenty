@@ -12,7 +12,6 @@ export const bindDataToRequestObject = (
   request.apiKey = data.apiKey;
   request.application = data.application;
   request.agentId = data.agentId;
-  request.applicationAuthorizationId = data.applicationAuthorizationId;
   request.userWorkspace = data.userWorkspace;
   request.workspace = data.workspace;
   request.workspaceId = data.workspace?.id;

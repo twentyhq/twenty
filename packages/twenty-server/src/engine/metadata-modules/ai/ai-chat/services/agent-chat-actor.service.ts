@@ -3,6 +3,7 @@ import {
   withWorkspaceAuthContext,
 } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
+import { classifyWorkspaceAuthContext } from 'src/engine/guards/utils/classify-workspace-auth-context.util';
 import { Injectable } from '@nestjs/common';
 import { AgentChatThreadConversationType } from 'twenty-shared/ai';
 import { PermissionFlagType } from 'twenty-shared/constants';
@@ -174,16 +175,17 @@ export class AgentChatActorService {
     );
   }
 
-  // resolved from the application context of the turn that made the call, or by a person
-  // signed in through an OAuth client when no application started the turn
+  // resolved from the application context of the turn that made the call
   async authorizeToolCallResolution({
     workspaceId,
     threadId,
     messageId,
+    isResumedByAnswerer,
   }: {
     workspaceId: string;
     threadId: string;
     messageId: string;
+    isResumedByAnswerer: boolean;
   }): Promise<void> {
     const toolCallMessage = await this.messages.findOne(workspaceId, {
       where: { id: messageId, threadId, role: AgentMessageRole.ASSISTANT },
@@ -216,11 +218,14 @@ export class AgentChatActorService {
       );
     }
     const turnApplicationId = turnPromptMessage?.senderApplicationId ?? null;
-    // the answer then runs as the OAuth client, so it reaches no more than that client already can
+    const principal = classifyWorkspaceAuthContext(request);
+    // a waiting run such as a workflow resumes in its own context, so only a chat turn that
+    // continues as the answering client may take an OAuth client's answer
     const isSignedInPersonAnsweringTwentyTurn =
+      isResumedByAnswerer &&
       !isDefined(turnApplicationId) &&
-      isDefined(request.applicationAuthorizationId) &&
-      !isDefined(request.agentId);
+      principal?.kind === 'oauthClient' &&
+      principal.variant === 'withUser';
     if (
       (request.application?.id ?? null) !== turnApplicationId &&
       !isSignedInPersonAnsweringTwentyTurn
