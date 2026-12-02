@@ -1336,6 +1336,7 @@ export const ConfiguredAssistantIdentity: Story = {
                 label: 'Sales assistant',
                 avatarShape: 'gem',
                 avatarColor: 'turquoise',
+                avatarFace: null,
               },
             },
           });

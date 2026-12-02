@@ -13,18 +13,16 @@ export class ReplaceSleepyAssistantAvatarFaceSlowInstanceCommand
   ) {}
 
   async runDataMigration(dataSource: DataSource): Promise<void> {
-    const workspaces: { id: string }[] = await dataSource.query(
-      `SELECT "id" FROM "core"."workspace"
-       WHERE "aiChatAssistantProfile"->>'avatarFace' = 'sleepy'`,
-    );
-
-    await dataSource.query(
+    const [updatedWorkspaces] = await dataSource.query<
+      [{ id: string }[], number]
+    >(
       `UPDATE "core"."workspace"
        SET "aiChatAssistantProfile" = jsonb_set("aiChatAssistantProfile", '{avatarFace}', '"curious"')
-       WHERE "aiChatAssistantProfile"->>'avatarFace' = 'sleepy'`,
+       WHERE "aiChatAssistantProfile"->>'avatarFace' = 'sleepy'
+       RETURNING "id"`,
     );
 
-    for (const workspace of workspaces) {
+    for (const workspace of updatedWorkspaces) {
       await this.coreEntityCacheService.invalidate(
         'workspaceEntity',
         workspace.id,
