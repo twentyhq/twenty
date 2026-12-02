@@ -2,6 +2,15 @@ import { getScrollBottomInPx } from '@/ui/utilities/scroll/utils/getScrollBottom
 
 const BOTTOM_THRESHOLD_IN_PX = 8;
 
+const isHeightTransitionRunning = (element: Element) =>
+  element
+    .getAnimations({ subtree: true })
+    .some(
+      (animation) =>
+        animation instanceof CSSTransition &&
+        animation.transitionProperty === 'height',
+    );
+
 export const watchStickToBottomScroll = ({
   scrollContainerElement,
   scrollContentElement,
@@ -33,7 +42,8 @@ export const watchStickToBottomScroll = ({
   };
 
   let manualResizeElement: Element | null = null;
-  let previousManualHeight: number | undefined;
+  let manualResizeInitialHeight: number | undefined;
+  let hasManualResizeTransitionRun = false;
 
   const disclosureObserver = manualResizeSelector
     ? new MutationObserver((mutations) => {
@@ -43,7 +53,9 @@ export const watchStickToBottomScroll = ({
 
           if (disclosure) {
             manualResizeElement = disclosure;
-            previousManualHeight = undefined;
+            manualResizeInitialHeight =
+              disclosure.getBoundingClientRect().height;
+            hasManualResizeTransitionRun = false;
             if (scrollBehavior === 'smooth') {
               scrollContainerElement.scrollTo({
                 top: scrollContainerElement.scrollTop,
@@ -64,17 +76,25 @@ export const watchStickToBottomScroll = ({
 
   // Media loads after its message renders, so heights change without a new message
   const resizeObserver = new ResizeObserver(() => {
-    if (manualResizeElement?.isConnected) {
-      const height = manualResizeElement.getBoundingClientRect().height;
-
-      if (height !== previousManualHeight) {
-        previousManualHeight = height;
-        isPinnedToBottom = isAtBottom();
+    if (manualResizeElement?.isConnected === true) {
+      if (isHeightTransitionRunning(manualResizeElement)) {
+        hasManualResizeTransitionRun = true;
         return;
       }
+
+      const hasManualResizeEnded =
+        hasManualResizeTransitionRun ||
+        manualResizeElement.getBoundingClientRect().height !==
+          manualResizeInitialHeight;
+
+      if (hasManualResizeEnded) {
+        manualResizeElement = null;
+        return;
+      }
+    } else {
+      manualResizeElement = null;
     }
 
-    manualResizeElement = null;
     if (isPinnedToBottom) {
       if (scrollBehavior === 'smooth') {
         scrollContainerElement.scrollTo({
