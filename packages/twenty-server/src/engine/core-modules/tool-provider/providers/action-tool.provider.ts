@@ -314,7 +314,7 @@ export class ActionToolProvider implements ToolProvider {
         : humanizeToolName(toolId),
       description: tool.description,
       category: ToolCategory.ACTION,
-      icon: 'IconPlayerPlay',
+      icon: labels?.icon ?? 'IconPlayerPlay',
       ...(includeSchemas && {
         inputSchema: toToolJsonSchema(tool.inputSchema as z.ZodType),
       }),

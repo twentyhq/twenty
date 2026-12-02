@@ -23972,6 +23972,12 @@ msgstr "Alegeți o dată"
 msgid "Pick a send time in the future."
 msgstr "Alege un moment de trimitere în viitor."
 
+#. js-lingui-id: Taz9VV
+#: src/modules/settings/components/SettingsImageInput.tsx
+#: src/modules/settings/components/SettingsImageInput.tsx
+msgid "Pick a square PNG, JPEG, GIF or WebP up to {maxSizeInMb} MB."
+msgstr ""
+
 #. js-lingui-id: Lu0MSt
 #: src/pages/settings/ai/components/SettingsAiAssistantSection.tsx
 msgid "Pick a starting point, then make it yours"
@@ -31515,6 +31521,16 @@ msgstr "Această funcționalitate face parte din planul Organization"
 msgid "This file cannot be previewed because it is hosted locally."
 msgstr "Acest fișier nu poate fi previzualizat deoarece este găzduit local."
 
+#. js-lingui-id: xrE91h
+#: src/modules/settings/components/SettingsImageInput.tsx
+msgid "This file is too large ({fileSize})"
+msgstr ""
+
+#. js-lingui-id: ggrKqL
+#: src/modules/settings/components/SettingsImageInput.tsx
+msgid "This file isn't a PNG, JPEG, GIF or WebP"
+msgstr ""
+
 #. js-lingui-id: hMvPrD
 #: src/modules/activities/files/components/DocumentViewer.tsx
 msgid "This file type cannot be previewed. Please download the file to view it."
@@ -34684,10 +34700,10 @@ msgstr "Potrivim după aceste câmpuri. Dacă un {0} există deja, îl actualiz�
 msgid "We sell subscriptions to design teams."
 msgstr "Vindem abonamente echipelor de design."
 
-#. js-lingui-id: id6ein
+#. js-lingui-id: ZikB5l
 #: src/modules/settings/components/SettingsImageInput.tsx
-msgid "We support your square PNGs, JPEGs and GIFs under 10MB"
-msgstr "Suportăm PNG-uri pătrate, JPEG-uri și GIF-uri sub 10MB"
+msgid "We support your square PNGs, JPEGs, GIFs and WebPs up to {maxSizeInMb} MB"
+msgstr ""
 
 #. js-lingui-id: QbhLXt
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx

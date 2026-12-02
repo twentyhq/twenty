@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { isNonEmptyString } from '@sniptt/guards';
+import { generateId } from 'ai';
 import {
   type ExtendedFileUIPart,
   type ExtendedUIMessagePart,
@@ -9,8 +10,16 @@ import { type ActorMetadata } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { In } from 'typeorm';
 
+import { AGENT_RUN_CONVERSATION_BUSY } from 'src/engine/metadata-modules/ai/ai-agent-execution/constants/agent-run-conversation-busy.constant';
+import { AgentRunJobScopeService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-job-scope.service';
+import { type AgentRunSpec } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-spec.type';
+import { type AgentRunStream } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-stream.type';
+import { type ContinueAgentRunJobData } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/continue-agent-run-job-data.type';
+import { type RunAgentJobData } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/run-agent-job-data.type';
 import { type RunAgentMessageWithProviderMetadata } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/run-agent-message-with-provider-metadata.type';
 import { AgentChatStreamRecoveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-stream-recovery.service';
+import { AgentChatWaitingRunService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-waiting-run.service';
+import { AgentTurnStreamService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-turn-stream.service';
 import { AgentMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-role.enum';
 import { AgentMessageStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-status.enum';
 import { AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-turn-status.enum';
@@ -26,11 +35,72 @@ export class AgentRunConversationService {
     private readonly threadRepository: AgentHistoryRepository<AgentChatThreadWorkspaceEntity>,
     private readonly conversationWriterService: AgentConversationWriterService,
     private readonly streamRecoveryService: AgentChatStreamRecoveryService,
+    private readonly turnStreamService: AgentTurnStreamService,
+    private readonly waitingRunService: AgentChatWaitingRunService,
+    private readonly agentRunJobScopeService: AgentRunJobScopeService,
   ) {}
+
+  async runClaimed<TResult>({
+    workspaceId,
+    threadId,
+    title,
+    work,
+  }: {
+    workspaceId: string;
+    threadId: string;
+    title: string;
+    work: (stream: AgentRunStream) => Promise<TResult>;
+  }): Promise<TResult | typeof AGENT_RUN_CONVERSATION_BUSY> {
+    const streamId = generateId();
+    const isClaimed = await this.claimThread({
+      workspaceId,
+      threadId,
+      title,
+      streamId,
+    });
+
+    if (!isClaimed) {
+      return AGENT_RUN_CONVERSATION_BUSY;
+    }
+
+    const claim = { workspaceId, threadId, streamId };
+
+    return this.turnStreamService.runClaimed({
+      claim,
+      work: (abortSignal) => work({ claim, abortSignal }),
+    });
+  }
+
+  async waitForThread({
+    workspaceId,
+    threadId,
+    jobName,
+    jobData,
+    spec,
+  }: {
+    workspaceId: string;
+    threadId: string;
+    jobName: string;
+    jobData: RunAgentJobData | ContinueAgentRunJobData;
+    spec: AgentRunSpec;
+  }): Promise<void> {
+    await this.waitingRunService.wait({
+      workspaceId,
+      threadId,
+      run: {
+        jobName,
+        jobData: { ...jobData, parkId: undefined },
+        scope: await this.agentRunJobScopeService.resolve({
+          workspaceId,
+          spec,
+        }),
+      },
+    });
+  }
 
   // A run holds its conversation's stream while it goes on, as a chat reply does, so nothing else
   // writes to the conversation meanwhile. A stream whose worker died is reaped first
-  async claimThread({
+  private async claimThread({
     workspaceId,
     threadId,
     title,

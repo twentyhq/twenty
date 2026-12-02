@@ -15,6 +15,14 @@ import {
 import { type WorkspaceMember } from '@/workspace-member/types/WorkspaceMember';
 import { mockedWorkspaceMemberData } from '~/testing/mock-data/users';
 
+jest.mock('@/ai/hooks/useToolDisplayContext', () => ({
+  useToolDisplayContext: () => ({
+    labelByName: new Map(),
+    indexByName: new Map(),
+    objectMetadataItems: [],
+  }),
+}));
+
 const renderStatus = (toolPart: Partial<ToolUIPart>) =>
   render(
     <JotaiProvider store={jotaiStore}>

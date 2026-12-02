@@ -14,7 +14,7 @@ const recordReference = {
 };
 
 describe('getToolRecordOutput', () => {
-  it('reads the message and record references a record tool answered with', () => {
+  it('reads the record references a record tool answered with', () => {
     expect(
       getToolRecordOutput(
         buildToolPart('output-available', {
@@ -23,10 +23,7 @@ describe('getToolRecordOutput', () => {
           recordReferences: [recordReference],
         }),
       ),
-    ).toEqual({
-      message: 'Found 1 company record',
-      recordReferences: [recordReference],
-    });
+    ).toEqual({ recordReferences: [recordReference] });
   });
 
   it('reads the references of an output that carries no message', () => {
@@ -36,13 +33,13 @@ describe('getToolRecordOutput', () => {
           recordReferences: [recordReference],
         }),
       ),
-    ).toEqual({ message: undefined, recordReferences: [recordReference] });
+    ).toEqual({ recordReferences: [recordReference] });
   });
 
   it('returns nothing while the call has not produced output', () => {
     expect(
       getToolRecordOutput(buildToolPart('input-available', undefined)),
-    ).toEqual({ message: undefined, recordReferences: [] });
+    ).toEqual({ recordReferences: [] });
   });
 
   it('returns nothing when the output carries no record references', () => {
@@ -50,7 +47,7 @@ describe('getToolRecordOutput', () => {
       getToolRecordOutput(
         buildToolPart('output-available', { success: true, result: { a: 1 } }),
       ),
-    ).toEqual({ message: undefined, recordReferences: [] });
+    ).toEqual({ recordReferences: [] });
   });
 
   it('returns nothing when a reference is malformed', () => {
@@ -60,6 +57,6 @@ describe('getToolRecordOutput', () => {
           recordReferences: [{ objectNameSingular: 'company' }],
         }),
       ),
-    ).toEqual({ message: undefined, recordReferences: [] });
+    ).toEqual({ recordReferences: [] });
   });
 });

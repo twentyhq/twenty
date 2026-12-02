@@ -5,7 +5,6 @@ import { type AgentEntity } from 'src/engine/metadata-modules/ai/ai-agent/entiti
 
 export const resolveAgentRunPersonaFromAgent = ({
   agent,
-  agentRoleId,
   explicitObjectGrants,
 }: {
   agent: Pick<
@@ -19,7 +18,7 @@ export const resolveAgentRunPersonaFromAgent = ({
   >;
 } & Pick<
   ResolvedAgentRunPersona['permissions'],
-  'agentRoleId' | 'explicitObjectGrants'
+  'explicitObjectGrants'
 >): ResolvedAgentRunPersona => ({
   agentId: agent.id,
   applicationId: agent.applicationId,
@@ -28,5 +27,5 @@ export const resolveAgentRunPersonaFromAgent = ({
   modelConfiguration: agent.modelConfiguration ?? null,
   responseFormat: agent.responseFormat ?? null,
   promptCacheKey: agent.id,
-  permissions: { agentRoleId, scope: null, explicitObjectGrants },
+  permissions: { scope: null, explicitObjectGrants },
 });
