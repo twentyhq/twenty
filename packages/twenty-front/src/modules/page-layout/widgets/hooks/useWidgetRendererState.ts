@@ -18,16 +18,15 @@ import { type MouseEvent } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { WidgetType } from '~/generated-metadata/graphql';
 
-type UseWidgetRendererStateOptions = {
+type UseWidgetRendererStateParams = {
+  widget: PageLayoutWidget;
   hasSectionedContent: boolean;
 };
 
-export const useWidgetRendererState = (
-  widget: PageLayoutWidget,
-  { hasSectionedContent }: UseWidgetRendererStateOptions = {
-    hasSectionedContent: false,
-  },
-) => {
+export const useWidgetRendererState = ({
+  widget,
+  hasSectionedContent,
+}: UseWidgetRendererStateParams) => {
   const { deletePageLayoutWidget } = useDeletePageLayoutWidget();
   const { openWidgetSettingsInSidePanel } = useOpenWidgetSettingsInSidePanel();
 

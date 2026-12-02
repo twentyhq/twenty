@@ -11,7 +11,7 @@ export const WidgetRendererContent = ({
   widget,
   hasSectionedContent = false,
 }: WidgetRendererContentProps) => {
-  const state = useWidgetRendererState(widget, { hasSectionedContent });
+  const state = useWidgetRendererState({ widget, hasSectionedContent });
 
   const isWidgetEditable = state.isPageLayoutInEditMode;
 
