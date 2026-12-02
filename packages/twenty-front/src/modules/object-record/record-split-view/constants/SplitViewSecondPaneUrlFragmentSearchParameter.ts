@@ -1,0 +1,2 @@
+export const SPLIT_VIEW_SECOND_PANE_URL_FRAGMENT_SEARCH_PARAMETER =
+  'secondPaneUrlFragment';

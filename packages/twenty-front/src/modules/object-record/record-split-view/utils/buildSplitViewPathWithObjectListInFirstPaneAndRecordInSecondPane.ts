@@ -1,6 +1,6 @@
 import { type Path } from 'react-router-dom';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
-import { SPLIT_VIEW_SECOND_PANE_FRAGMENT_SEARCH_PARAMETER } from '@/object-record/record-split-view/constants/SplitViewSecondPaneFragmentSearchParameter';
+import { SPLIT_VIEW_SECOND_PANE_URL_FRAGMENT_SEARCH_PARAMETER } from '@/object-record/record-split-view/constants/SplitViewSecondPaneUrlFragmentSearchParameter';
 import { SPLIT_VIEW_SECOND_PANE_SEARCH_PARAMETER_PREFIX } from '@/object-record/record-split-view/constants/SplitViewSecondPaneSearchParameterPrefix';
 import { buildSplitViewPathFromPaneLocations } from '@/object-record/record-split-view/utils/buildSplitViewPathFromPaneLocations';
 import { AppPath } from 'twenty-shared/types';
@@ -36,7 +36,7 @@ export const buildSplitViewPathWithObjectListInFirstPaneAndRecordInSecondPane =
     const recordSearch = new URLSearchParams();
     for (const [key, value] of new URLSearchParams(recordLocation?.search)) {
       if (
-        key === SPLIT_VIEW_SECOND_PANE_FRAGMENT_SEARCH_PARAMETER ||
+        key === SPLIT_VIEW_SECOND_PANE_URL_FRAGMENT_SEARCH_PARAMETER ||
         key.startsWith(SPLIT_VIEW_SECOND_PANE_SEARCH_PARAMETER_PREFIX)
       ) {
         continue;

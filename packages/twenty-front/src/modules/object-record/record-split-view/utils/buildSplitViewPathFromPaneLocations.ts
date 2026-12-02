@@ -3,7 +3,7 @@ import { createPath, type Path } from 'react-router-dom';
 import { AppPath } from 'twenty-shared/types';
 import { getAppPath, isDefined } from 'twenty-shared/utils';
 
-import { SPLIT_VIEW_SECOND_PANE_FRAGMENT_SEARCH_PARAMETER } from '@/object-record/record-split-view/constants/SplitViewSecondPaneFragmentSearchParameter';
+import { SPLIT_VIEW_SECOND_PANE_URL_FRAGMENT_SEARCH_PARAMETER } from '@/object-record/record-split-view/constants/SplitViewSecondPaneUrlFragmentSearchParameter';
 import { SPLIT_VIEW_SECOND_PANE_SEARCH_PARAMETER_PREFIX } from '@/object-record/record-split-view/constants/SplitViewSecondPaneSearchParameterPrefix';
 import { type SplitViewPaneLocations } from '@/object-record/record-split-view/types/SplitViewPaneLocations';
 import { type RecordPage } from '@/object-record/types/RecordPage';
@@ -53,7 +53,7 @@ export const buildSplitViewPathFromPaneLocations = ({
 
   for (const [key, value] of new URLSearchParams(firstPaneLocation.search)) {
     if (
-      key !== SPLIT_VIEW_SECOND_PANE_FRAGMENT_SEARCH_PARAMETER &&
+      key !== SPLIT_VIEW_SECOND_PANE_URL_FRAGMENT_SEARCH_PARAMETER &&
       !key.startsWith(SPLIT_VIEW_SECOND_PANE_SEARCH_PARAMETER_PREFIX)
     ) {
       searchParams.append(key, value);
@@ -69,7 +69,7 @@ export const buildSplitViewPathFromPaneLocations = ({
 
   if (isNonEmptyString(secondPaneLocation.hash)) {
     searchParams.set(
-      SPLIT_VIEW_SECOND_PANE_FRAGMENT_SEARCH_PARAMETER,
+      SPLIT_VIEW_SECOND_PANE_URL_FRAGMENT_SEARCH_PARAMETER,
       secondPaneLocation.hash.replace(LEADING_HASH, ''),
     );
   }
