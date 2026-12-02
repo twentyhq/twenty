@@ -191,4 +191,12 @@ describe('getFlatEntityMapsKeysToInvalidateForWorkspaceMigration', () => {
       ]),
     ).not.toContain('flatFieldMetadataMaps');
   });
+
+  it('invalidates the filter map when its page layout is deleted', () => {
+    expect(
+      getFlatEntityMapsKeysToInvalidateForWorkspaceMigration([
+        buildAction({ type: 'delete', metadataName: 'pageLayout' }),
+      ]),
+    ).toContain('flatPageLayoutFilterMaps');
+  });
 });

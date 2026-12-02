@@ -65,6 +65,7 @@ export class CreatePageLayoutActionHandlerService extends WorkspaceMigrationRunn
         workspaceId,
         navigationMenuItemIds: [],
         tabIds: [],
+        filterIds: [],
         ...emptyUniversalForeignKeyAggregators,
       },
     };

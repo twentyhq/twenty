@@ -369,6 +369,8 @@ import { BackfillCommandMenuItemAvailabilityNativePageKeySlowInstanceCommand } f
 import { ConvertRecordAccessGroupPlanRowsToStepsSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-slow-1796145143000-convert-record-access-group-plan-rows-to-steps';
 import { AddAccentColorAndUiScaleToWorkspaceSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-slow-1796215130356-add-accent-color-and-ui-scale-to-workspace';
 import { RelaxLogicFunctionRuntimeFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-fast-1796215820355-relax-logic-function-runtime';
+import { AddPageLayoutFilterFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-fast-1796210550140-add-page-layout-filter';
+import { AddPageLayoutFilterTypeFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-fast-1796210550145-add-page-layout-filter-type';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -740,4 +742,6 @@ export const INSTANCE_COMMANDS = [
   ConvertRecordAccessGroupPlanRowsToStepsSlowInstanceCommand,
   AddAccentColorAndUiScaleToWorkspaceSlowInstanceCommand,
   RelaxLogicFunctionRuntimeFastInstanceCommand,
+  AddPageLayoutFilterFastInstanceCommand,
+  AddPageLayoutFilterTypeFastInstanceCommand,
 ];

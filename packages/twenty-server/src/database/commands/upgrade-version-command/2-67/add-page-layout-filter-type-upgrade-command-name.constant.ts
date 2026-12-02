@@ -1,0 +1,2 @@
+export const ADD_PAGE_LAYOUT_FILTER_TYPE_UPGRADE_COMMAND_NAME =
+  '2.67.0_AddPageLayoutFilterTypeFastInstanceCommand_1796210550145';
