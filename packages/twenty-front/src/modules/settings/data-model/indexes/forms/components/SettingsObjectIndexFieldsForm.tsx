@@ -43,8 +43,13 @@ export const SettingsObjectIndexFieldsForm = ({
   const { control } = useFormContext<SettingsObjectNewIndexFormValues>();
 
   const allOptions = useMemo(
-    () => buildIndexableSelectOptions({ indexableFields, getIcon }),
-    [indexableFields, getIcon],
+    () =>
+      buildIndexableSelectOptions({
+        indexableFields,
+        getIcon,
+        computedOnReadFormulaDescription: t`Computed on read, so it has no stored value to index`,
+      }),
+    [indexableFields, getIcon, t],
   );
 
   const emptyFieldOption: SelectOption<string> = {

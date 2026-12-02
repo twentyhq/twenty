@@ -2,7 +2,10 @@ import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataIte
 import { type IconComponent } from 'twenty-ui/icon';
 import { type SelectOption } from 'twenty-ui/primitives/input';
 import { compositeTypeDefinitions } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import {
+  isDefined,
+  isQueryTimeFormulaFieldMetadata,
+} from 'twenty-shared/utils';
 import { type FieldMetadataType } from '~/generated-metadata/graphql';
 import { getCompositeSubFieldLabel } from '@/object-record/object-filter-dropdown/utils/getCompositeSubFieldLabel';
 import { encodeIndexableOptionValue } from '@/settings/data-model/indexes/utils/encodeIndexableOptionValue';
@@ -12,12 +15,17 @@ import { type CompositeFieldType } from '@/settings/data-model/types/CompositeFi
 export const buildIndexableSelectOptions = ({
   indexableFields,
   getIcon,
+  computedOnReadFormulaDescription,
 }: {
   indexableFields: FieldMetadataItem[];
   getIcon: (icon?: string | null) => IconComponent | undefined;
+  computedOnReadFormulaDescription: string;
 }): SelectOption<string>[] => {
-  const sortedFields = [...indexableFields].sort((a, b) =>
-    a.label.localeCompare(b.label),
+  const sortedFields = [...indexableFields].sort(
+    (a, b) =>
+      Number(isQueryTimeFormulaFieldMetadata(a)) -
+        Number(isQueryTimeFormulaFieldMetadata(b)) ||
+      a.label.localeCompare(b.label),
   );
 
   return sortedFields.flatMap<SelectOption<string>>((field) => {
@@ -36,11 +44,17 @@ export const buildIndexableSelectOptions = ({
       }));
     }
 
+    const isComputedOnReadFormula = isQueryTimeFormulaFieldMetadata(field);
+
     return [
       {
         Icon: getIcon(field.icon),
         label: field.label,
         value: encodeIndexableOptionValue(field.id, null),
+        disabled: isComputedOnReadFormula,
+        description: isComputedOnReadFormula
+          ? computedOnReadFormulaDescription
+          : undefined,
       },
     ];
   });

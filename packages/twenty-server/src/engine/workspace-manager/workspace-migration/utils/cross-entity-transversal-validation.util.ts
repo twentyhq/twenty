@@ -1,3 +1,4 @@
+import { validateFieldMetadataComputedOnReadNotIndexedCrossEntity } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-computed-on-read-not-indexed-cross-entity.util';
 import { validateFieldMetadataDefaultValueOptionCrossEntity } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-default-value-option-cross-entity.util';
 import { validateFieldMetadataNotUsedByRowLevelPermissionPredicateCrossEntity } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-not-used-by-row-level-permission-predicate-cross-entity.util';
 import { validateNavigationMenuItemPageLayoutReferenceCrossEntity } from 'src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-page-layout-reference-cross-entity.util';
@@ -70,6 +71,13 @@ export const crossEntityTransversalValidation = ({
         buildOptions.workspaceCustomApplicationUniversalIdentifier,
     });
 
+  const { fieldMetadata: fieldMetadataComputedOnReadIndex } =
+    validateFieldMetadataComputedOnReadNotIndexedCrossEntity({
+      fromFlatFieldMetadataMaps,
+      optimisticUniversalFlatMaps,
+      orchestratorActionsReport,
+    });
+
   const { navigationMenuItem } =
     validateNavigationMenuItemPageLayoutReferenceCrossEntity({
       optimisticUniversalFlatMaps,
@@ -83,6 +91,7 @@ export const crossEntityTransversalValidation = ({
   crossEntityFailureReport.fieldMetadata.push(
     ...fieldMetadata,
     ...fieldMetadataDefaultValue,
+    ...fieldMetadataComputedOnReadIndex,
   );
 
   validateUniversalIdentifierCrossEntityUniquenessThroughReportMutation({
