@@ -7,6 +7,7 @@ import {
   isNonEmptyArray,
   isPlainObject,
   isRecordFilterOperandExpectingValue,
+  isRecordFilterValueValid,
 } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
@@ -31,10 +32,18 @@ type WidgetViewFilterGroupInput = NonNullable<
   UpdatePageLayoutWidgetViewInput['filterGroups']
 >[number];
 
-const isEmptyFilterValue = (value: WidgetViewFilterInput['value']) =>
+const isFilterValueValid = ({
+  operand,
+  value,
+}: Pick<WidgetViewFilterInput, 'operand' | 'value'>) =>
   isPlainObject(value)
-    ? isEmptyObject(value)
-    : ['', '[]'].includes(convertViewFilterValueToString(value ?? '').trim());
+    ? !isRecordFilterOperandExpectingValue(operand) || !isEmptyObject(value)
+    : isRecordFilterValueValid({
+        operand,
+        value: isDefined(value)
+          ? convertViewFilterValueToString(value)
+          : undefined,
+      });
 
 const validateFilterGroupsOrThrow = (
   filterGroups: WidgetViewFilterGroupInput[],
@@ -224,13 +233,9 @@ export const computeWidgetViewFiltersUpsert = ({
       const shouldKeepExistingEmptyValue =
         isDefined(existingViewFilter) &&
         existingViewFilter.operand === filter.operand &&
-        isEmptyFilterValue(existingViewFilter.value);
+        !isFilterValueValid(existingViewFilter);
 
-      if (
-        isRecordFilterOperandExpectingValue(filter.operand) &&
-        isEmptyFilterValue(filter.value) &&
-        !shouldKeepExistingEmptyValue
-      ) {
+      if (!isFilterValueValid(filter) && !shouldKeepExistingEmptyValue) {
         throw buildInvalidViewDataException(
           `Filter on "${filter.fieldName}" with operand ${filter.operand} needs a value.`,
         );

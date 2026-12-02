@@ -722,7 +722,6 @@ describe('computeWidgetViewFiltersUpsert', () => {
   describe('filter values', () => {
     it.each<{ valueKind: string; value: WidgetViewFilterValue }>([
       { valueKind: 'an empty string', value: '' },
-      { valueKind: 'a blank string', value: '   ' },
       { valueKind: 'an empty array', value: [] },
       { valueKind: 'an empty object', value: {} },
       { valueKind: 'a serialized empty array', value: '[]' },
