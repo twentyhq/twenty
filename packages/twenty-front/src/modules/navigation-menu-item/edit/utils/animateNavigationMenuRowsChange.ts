@@ -1,3 +1,4 @@
+import { doNotTranslate } from 'twenty-shared/i18n';
 import { isDefined } from 'twenty-shared/utils';
 
 const ROW_SELECTOR = '[data-navigation-menu-row-key]';
@@ -155,10 +156,14 @@ const animateRowEntrance = ({
     keyframes: [
       {
         marginBottom: `${collapsedMarginBottom}px`,
-        clipPath: 'inset(0 0 100% 0)',
+        clipPath: doNotTranslate('inset(0 0 100% 0)'),
         opacity: 0,
       },
-      { marginBottom, clipPath: 'inset(0 0 0 0)', opacity: 1 },
+      {
+        marginBottom,
+        clipPath: doNotTranslate('inset(0 0 0 0)'),
+        opacity: 1,
+      },
     ],
     durationInMs,
   });
