@@ -9,6 +9,14 @@ describe('getFieldMetadataFormulaEvaluation', () => {
     ).toBe('STORED');
   });
 
+  it('should return WRITE_TIME for a formula computed on save', () => {
+    expect(
+      getFieldMetadataFormulaEvaluation({
+        formula: { expression: 'employees * 2', evaluation: 'WRITE_TIME' },
+      }),
+    ).toBe('WRITE_TIME');
+  });
+
   it('should default a formula to QUERY_TIME', () => {
     expect(
       getFieldMetadataFormulaEvaluation({

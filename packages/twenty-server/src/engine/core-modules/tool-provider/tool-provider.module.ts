@@ -27,6 +27,7 @@ import { McpServerClientModule } from 'src/engine/metadata-modules/mcp-server/mc
 import { NavigationMenuItemToolsModule } from 'src/engine/metadata-modules/navigation-menu-item/tools/navigation-menu-item-tools.module';
 import { MetadataToolsModule } from 'src/engine/metadata-modules/object-metadata/tools/metadata-tools.module';
 import { PermissionsModule } from 'src/engine/permissions/permissions.module';
+import { WorkspaceSchemaCardService } from 'src/engine/core-modules/tool-provider/services/workspace-schema-card.service';
 import { RecordShareModule } from 'src/engine/permissions/record-share/record-share.module';
 import { RoleToolsModule } from 'src/engine/metadata-modules/role/tools/role-tools.module';
 import { ViewToolsModule } from 'src/engine/metadata-modules/view/tools/view-tools.module';
@@ -64,6 +65,7 @@ import { ToolRegistryService } from './services/tool-registry.service';
     TypeOrmModule.forFeature([UserEntity, FileEntity]),
   ],
   providers: [
+    WorkspaceSchemaCardService,
     ToolIndexResolver,
     DefinedToolRegistryService,
     ToolExecutorService,
@@ -107,6 +109,6 @@ import { ToolRegistryService } from './services/tool-registry.service';
     },
     ToolRegistryService,
   ],
-  exports: [ToolRegistryService],
+  exports: [ToolRegistryService, WorkspaceSchemaCardService],
 })
 export class ToolProviderModule {}
