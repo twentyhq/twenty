@@ -390,7 +390,6 @@ export class AgentRunTurnService {
     return {
       result,
       usage,
-      cacheCreationTokens: usage.inputTokenDetails?.cacheWriteTokens ?? 0,
       nativeWebSearchCallCount,
       stopReason,
       // out of credits fails the execution even if it asked something, so it is never left waiting for an answer
