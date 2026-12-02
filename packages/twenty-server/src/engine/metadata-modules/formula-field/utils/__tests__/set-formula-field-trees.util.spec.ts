@@ -7,19 +7,28 @@ import {
 } from 'src/engine/metadata-modules/formula-field/__mocks__/formula-field-flat-entity-maps.mock';
 import { setFormulaFieldTrees } from 'src/engine/metadata-modules/formula-field/utils/set-formula-field-trees.util';
 
+const toFormulaOrErrorMessages = (
+  formulaTranspilationResult: ReturnType<typeof setFormulaFieldTrees>,
+) =>
+  formulaTranspilationResult.status === 'success'
+    ? formulaTranspilationResult.result.formula
+    : formulaTranspilationResult.errors.map(({ message }) => message);
+
 const setGadgetFormulaTrees = (formula: Record<string, unknown> | null) =>
-  setFormulaFieldTrees({
-    universalFlatFieldMetadata: getFlatFieldMetadataMock({
-      universalIdentifier: 'gadget-margin-uid',
-      name: 'margin',
-      type: FieldMetadataType.NUMBER,
-      objectMetadataId: 'gadget-object',
-      objectMetadataUniversalIdentifier: 'gadget-object-uid',
-      formula,
+  toFormulaOrErrorMessages(
+    setFormulaFieldTrees({
+      universalFlatFieldMetadata: getFlatFieldMetadataMock({
+        universalIdentifier: 'gadget-margin-uid',
+        name: 'margin',
+        type: FieldMetadataType.NUMBER,
+        objectMetadataId: 'gadget-object',
+        objectMetadataUniversalIdentifier: 'gadget-object-uid',
+        formula,
+      }),
+      universalFlatObjectMetadataMaps: FORMULA_FLAT_OBJECT_METADATA_MAPS_MOCK,
+      universalFlatFieldMetadataMaps: FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK,
     }),
-    universalFlatObjectMetadataMaps: FORMULA_FLAT_OBJECT_METADATA_MAPS_MOCK,
-    universalFlatFieldMetadataMaps: FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK,
-  }).formula;
+  );
 
 describe('setFormulaFieldTrees', () => {
   it('should store the formula as a tree reading fields by identifier, dropping what was sent alongside', () => {
@@ -43,11 +52,34 @@ describe('setFormulaFieldTrees', () => {
     });
   });
 
-  it('should leave a formula that does not compile as text with the evaluation it was compiled with, for the validator to report', () => {
-    expect(setGadgetFormulaTrees({ expression: 'missing * 2' })).toEqual({
-      expression: 'missing * 2',
-      evaluation: 'QUERY_TIME',
-    });
+  it('should report why a formula does not compile', () => {
+    expect(setGadgetFormulaTrees({ expression: 'missing * 2' })).toEqual([
+      'Invalid formula: Unknown field "missing"',
+    ]);
+  });
+
+  it('should refuse an unchanged formula that does not compile, as the validator did before', () => {
+    const formula = { expression: 'missing * 2' };
+
+    expect(
+      toFormulaOrErrorMessages(
+        setFormulaFieldTrees({
+          universalFlatFieldMetadata: getFlatFieldMetadataMock({
+            universalIdentifier: 'gadget-margin-uid',
+            name: 'margin',
+            label: 'Renamed margin',
+            type: FieldMetadataType.NUMBER,
+            objectMetadataId: 'gadget-object',
+            objectMetadataUniversalIdentifier: 'gadget-object-uid',
+            formula,
+          }),
+          universalFlatObjectMetadataMaps:
+            FORMULA_FLAT_OBJECT_METADATA_MAPS_MOCK,
+          universalFlatFieldMetadataMaps: FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK,
+          existingFormula: formula,
+        }),
+      ),
+    ).toEqual(['Invalid formula: Unknown field "missing"']);
   });
 
   it('should keep stored trees when no text is written', () => {
@@ -60,18 +92,21 @@ describe('setFormulaFieldTrees', () => {
 
   it('should store a formula that aggregates related records when it is stored', () => {
     expect(
-      setFormulaFieldTrees({
-        universalFlatFieldMetadata: getFlatFieldMetadataMock({
-          universalIdentifier: 'supplier-average-price-uid',
-          name: 'averagePrice',
-          type: FieldMetadataType.NUMBER,
-          objectMetadataId: 'supplier-object',
-          objectMetadataUniversalIdentifier: 'supplier-object-uid',
-          formula: { expression: 'avg(gadgets.price)', evaluation: 'STORED' },
+      toFormulaOrErrorMessages(
+        setFormulaFieldTrees({
+          universalFlatFieldMetadata: getFlatFieldMetadataMock({
+            universalIdentifier: 'supplier-average-price-uid',
+            name: 'averagePrice',
+            type: FieldMetadataType.NUMBER,
+            objectMetadataId: 'supplier-object',
+            objectMetadataUniversalIdentifier: 'supplier-object-uid',
+            formula: { expression: 'avg(gadgets.price)', evaluation: 'STORED' },
+          }),
+          universalFlatObjectMetadataMaps:
+            FORMULA_FLAT_OBJECT_METADATA_MAPS_MOCK,
+          universalFlatFieldMetadataMaps: FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK,
         }),
-        universalFlatObjectMetadataMaps: FORMULA_FLAT_OBJECT_METADATA_MAPS_MOCK,
-        universalFlatFieldMetadataMaps: FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK,
-      }).formula,
+      ),
     ).toEqual({
       tree: {
         type: 'FUNCTION_CALL',
@@ -88,21 +123,26 @@ describe('setFormulaFieldTrees', () => {
     });
   });
 
-  it('should leave an aggregate whose evaluation is left out as text computed on read, for the validator to refuse', () => {
+  it('should refuse an aggregate whose evaluation is left out, as it is computed on read', () => {
     expect(
-      setFormulaFieldTrees({
-        universalFlatFieldMetadata: getFlatFieldMetadataMock({
-          universalIdentifier: 'supplier-average-price-uid',
-          name: 'averagePrice',
-          type: FieldMetadataType.NUMBER,
-          objectMetadataId: 'supplier-object',
-          objectMetadataUniversalIdentifier: 'supplier-object-uid',
-          formula: { expression: 'avg(gadgets.price)' },
+      toFormulaOrErrorMessages(
+        setFormulaFieldTrees({
+          universalFlatFieldMetadata: getFlatFieldMetadataMock({
+            universalIdentifier: 'supplier-average-price-uid',
+            name: 'averagePrice',
+            type: FieldMetadataType.NUMBER,
+            objectMetadataId: 'supplier-object',
+            objectMetadataUniversalIdentifier: 'supplier-object-uid',
+            formula: { expression: 'avg(gadgets.price)' },
+          }),
+          universalFlatObjectMetadataMaps:
+            FORMULA_FLAT_OBJECT_METADATA_MAPS_MOCK,
+          universalFlatFieldMetadataMaps: FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK,
         }),
-        universalFlatObjectMetadataMaps: FORMULA_FLAT_OBJECT_METADATA_MAPS_MOCK,
-        universalFlatFieldMetadataMaps: FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK,
-      }).formula,
-    ).toEqual({ expression: 'avg(gadgets.price)', evaluation: 'QUERY_TIME' });
+      ),
+    ).toEqual([
+      'Invalid formula: A formula that aggregates related records must be stored, as it is too costly to compute on every read',
+    ]);
   });
 
   it('should compile a formula sent as a tree like its text', () => {
@@ -119,62 +159,73 @@ describe('setFormulaFieldTrees', () => {
     };
 
     expect(
-      setFormulaFieldTrees({
-        universalFlatFieldMetadata: getFlatFieldMetadataMock({
-          universalIdentifier: 'supplier-average-price-uid',
-          name: 'averagePrice',
-          type: FieldMetadataType.NUMBER,
-          objectMetadataId: 'supplier-object',
-          objectMetadataUniversalIdentifier: 'supplier-object-uid',
-          formula: { tree, evaluation: 'STORED' },
+      toFormulaOrErrorMessages(
+        setFormulaFieldTrees({
+          universalFlatFieldMetadata: getFlatFieldMetadataMock({
+            universalIdentifier: 'supplier-average-price-uid',
+            name: 'averagePrice',
+            type: FieldMetadataType.NUMBER,
+            objectMetadataId: 'supplier-object',
+            objectMetadataUniversalIdentifier: 'supplier-object-uid',
+            formula: { tree, evaluation: 'STORED' },
+          }),
+          universalFlatObjectMetadataMaps:
+            FORMULA_FLAT_OBJECT_METADATA_MAPS_MOCK,
+          universalFlatFieldMetadataMaps: FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK,
         }),
-        universalFlatObjectMetadataMaps: FORMULA_FLAT_OBJECT_METADATA_MAPS_MOCK,
-        universalFlatFieldMetadataMaps: FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK,
-      }).formula,
+      ),
     ).toEqual({ tree, evaluation: 'STORED' });
   });
 
-  it('should keep the evaluation that was written, for the validator to check', () => {
+  it('should compile a stored formula, and refuse a query-time aggregate', () => {
     expect(
       setGadgetFormulaTrees({ expression: 'price', evaluation: 'STORED' }),
     ).toMatchObject({ evaluation: 'STORED' });
     expect(
-      setFormulaFieldTrees({
-        universalFlatFieldMetadata: getFlatFieldMetadataMock({
-          universalIdentifier: 'supplier-average-price-uid',
-          name: 'averagePrice',
-          type: FieldMetadataType.NUMBER,
-          objectMetadataId: 'supplier-object',
-          objectMetadataUniversalIdentifier: 'supplier-object-uid',
-          formula: {
-            expression: 'avg(gadgets.price)',
-            evaluation: 'QUERY_TIME',
-          },
+      toFormulaOrErrorMessages(
+        setFormulaFieldTrees({
+          universalFlatFieldMetadata: getFlatFieldMetadataMock({
+            universalIdentifier: 'supplier-average-price-uid',
+            name: 'averagePrice',
+            type: FieldMetadataType.NUMBER,
+            objectMetadataId: 'supplier-object',
+            objectMetadataUniversalIdentifier: 'supplier-object-uid',
+            formula: {
+              expression: 'avg(gadgets.price)',
+              evaluation: 'QUERY_TIME',
+            },
+          }),
+          universalFlatObjectMetadataMaps:
+            FORMULA_FLAT_OBJECT_METADATA_MAPS_MOCK,
+          universalFlatFieldMetadataMaps: FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK,
         }),
-        universalFlatObjectMetadataMaps: FORMULA_FLAT_OBJECT_METADATA_MAPS_MOCK,
-        universalFlatFieldMetadataMaps: FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK,
-      }).formula,
-    ).toMatchObject({ evaluation: 'QUERY_TIME' });
+      ),
+    ).toEqual([
+      'Invalid formula: A formula that aggregates related records must be stored, as it is too costly to compute on every read',
+    ]);
   });
 
   it('should keep a stored formula stored when its new expression leaves the evaluation out', () => {
     expect(
-      setFormulaFieldTrees({
-        universalFlatFieldMetadata: getFlatFieldMetadataMock({
-          universalIdentifier: 'supplier-gadget-count-uid',
-          name: 'gadgetCount',
-          type: FieldMetadataType.NUMBER,
-          objectMetadataId: 'supplier-object',
-          objectMetadataUniversalIdentifier: 'supplier-object-uid',
-          formula: { expression: '5' },
+      toFormulaOrErrorMessages(
+        setFormulaFieldTrees({
+          universalFlatFieldMetadata: getFlatFieldMetadataMock({
+            universalIdentifier: 'supplier-gadget-count-uid',
+            name: 'gadgetCount',
+            type: FieldMetadataType.NUMBER,
+            objectMetadataId: 'supplier-object',
+            objectMetadataUniversalIdentifier: 'supplier-object-uid',
+            formula: { expression: '5' },
+          }),
+          universalFlatObjectMetadataMaps:
+            FORMULA_FLAT_OBJECT_METADATA_MAPS_MOCK,
+          universalFlatFieldMetadataMaps: FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK,
+          existingFormula:
+            FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK.byUniversalIdentifier[
+              'supplier-gadget-count-uid'
+            ]?.formula,
         }),
-        universalFlatObjectMetadataMaps: FORMULA_FLAT_OBJECT_METADATA_MAPS_MOCK,
-        universalFlatFieldMetadataMaps: FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK,
-        existingFormula:
-          FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK.byUniversalIdentifier[
-            'supplier-gadget-count-uid'
-          ]?.formula,
-      }).formula,
+      ),
     ).toEqual({
       tree: { type: 'LITERAL', value: 5 },
       evaluation: 'STORED',
@@ -183,18 +234,21 @@ describe('setFormulaFieldTrees', () => {
 
   it('should compute a new formula on read when its evaluation is left out', () => {
     expect(
-      setFormulaFieldTrees({
-        universalFlatFieldMetadata: getFlatFieldMetadataMock({
-          universalIdentifier: 'supplier-gadget-count-uid',
-          name: 'gadgetCount',
-          type: FieldMetadataType.NUMBER,
-          objectMetadataId: 'supplier-object',
-          objectMetadataUniversalIdentifier: 'supplier-object-uid',
-          formula: { expression: '5' },
+      toFormulaOrErrorMessages(
+        setFormulaFieldTrees({
+          universalFlatFieldMetadata: getFlatFieldMetadataMock({
+            universalIdentifier: 'supplier-gadget-count-uid',
+            name: 'gadgetCount',
+            type: FieldMetadataType.NUMBER,
+            objectMetadataId: 'supplier-object',
+            objectMetadataUniversalIdentifier: 'supplier-object-uid',
+            formula: { expression: '5' },
+          }),
+          universalFlatObjectMetadataMaps:
+            FORMULA_FLAT_OBJECT_METADATA_MAPS_MOCK,
+          universalFlatFieldMetadataMaps: FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK,
         }),
-        universalFlatObjectMetadataMaps: FORMULA_FLAT_OBJECT_METADATA_MAPS_MOCK,
-        universalFlatFieldMetadataMaps: FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK,
-      }).formula,
+      ),
     ).toEqual({ tree: { type: 'LITERAL', value: 5 } });
   });
 
@@ -203,7 +257,7 @@ describe('setFormulaFieldTrees', () => {
       reason: 'compute on read a new formula, even one reading its own record',
       expression: 'price * 2',
       existingFormula: undefined,
-      evaluation: undefined,
+      formula: { tree: expect.any(Object) },
     },
     {
       reason: 'keep a formula computed on save as it is',
@@ -212,7 +266,7 @@ describe('setFormulaFieldTrees', () => {
         tree: { type: 'FIELD', fieldUniversalIdentifier: 'gadget-price-uid' },
         evaluation: 'WRITE_TIME',
       } as const,
-      evaluation: 'WRITE_TIME',
+      formula: { tree: expect.any(Object), evaluation: 'WRITE_TIME' },
     },
     {
       reason: 'keep a background formula in the background',
@@ -221,37 +275,42 @@ describe('setFormulaFieldTrees', () => {
         tree: { type: 'FIELD', fieldUniversalIdentifier: 'gadget-price-uid' },
         evaluation: 'STORED',
       } as const,
-      evaluation: 'STORED',
+      formula: { tree: expect.any(Object), evaluation: 'STORED' },
     },
     {
       reason:
-        'keep computing on save a formula that now reads a related record, for the validator to refuse',
+        'keep computing on save a formula that now reads a related record, and refuse it',
       expression: 'price * supplier.revenue.amountMicros',
       existingFormula: {
         tree: { type: 'FIELD', fieldUniversalIdentifier: 'gadget-price-uid' },
         evaluation: 'WRITE_TIME',
       } as const,
-      evaluation: 'WRITE_TIME',
+      formula: [
+        'Invalid formula: A formula computed on save reads only its own record, and "supplier" is a relation. Compute it in the background instead.',
+      ],
     },
   ])(
     'should $reason when the evaluation is left out',
-    ({ expression, existingFormula, evaluation }) => {
+    ({ expression, existingFormula, formula }) => {
       expect(
-        setFormulaFieldTrees({
-          universalFlatFieldMetadata: getFlatFieldMetadataMock({
-            universalIdentifier: 'gadget-margin-uid',
-            name: 'margin',
-            type: FieldMetadataType.NUMBER,
-            objectMetadataId: 'gadget-object',
-            objectMetadataUniversalIdentifier: 'gadget-object-uid',
-            formula: { expression },
+        toFormulaOrErrorMessages(
+          setFormulaFieldTrees({
+            universalFlatFieldMetadata: getFlatFieldMetadataMock({
+              universalIdentifier: 'gadget-margin-uid',
+              name: 'margin',
+              type: FieldMetadataType.NUMBER,
+              objectMetadataId: 'gadget-object',
+              objectMetadataUniversalIdentifier: 'gadget-object-uid',
+              formula: { expression },
+            }),
+            universalFlatObjectMetadataMaps:
+              FORMULA_FLAT_OBJECT_METADATA_MAPS_MOCK,
+            universalFlatFieldMetadataMaps:
+              FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK,
+            existingFormula,
           }),
-          universalFlatObjectMetadataMaps:
-            FORMULA_FLAT_OBJECT_METADATA_MAPS_MOCK,
-          universalFlatFieldMetadataMaps: FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK,
-          existingFormula,
-        }).formula?.evaluation,
-      ).toBe(evaluation);
+        ),
+      ).toEqual(formula);
     },
   );
 
