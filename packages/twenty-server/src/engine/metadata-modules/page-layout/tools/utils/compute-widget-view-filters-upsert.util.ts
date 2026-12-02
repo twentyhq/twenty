@@ -1,10 +1,10 @@
-import { COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES } from 'twenty-shared/constants';
 import { FieldMetadataType } from 'twenty-shared/types';
 import {
   convertViewFilterValueToString,
   isCurrentRecordViewFilter,
   isDefined,
   isEmptyObject,
+  isNonEmptyArray,
   isPlainObject,
   isRecordFilterOperandExpectingValue,
 } from 'twenty-shared/utils';
@@ -14,6 +14,7 @@ import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/typ
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
+import { getCompositeSubfieldNames } from 'src/engine/metadata-modules/page-layout-widget/utils/get-composite-subfield-names.util';
 import { type UpdatePageLayoutWidgetViewInput } from 'src/engine/metadata-modules/page-layout/tools/types/update-page-layout-widget-view-input.type';
 import { type WidgetViewSnapshot } from 'src/engine/metadata-modules/page-layout/tools/types/widget-view-snapshot.type';
 import { buildInvalidViewDataException } from 'src/engine/metadata-modules/page-layout/tools/utils/build-invalid-view-data-exception.util';
@@ -90,18 +91,13 @@ const validateSubFieldNameOrThrow = ({
   subFieldName: string;
   flatFieldMetadata: Pick<FlatFieldMetadata, 'name' | 'type'>;
 }) => {
-  const [, compositeSubFieldNames] =
-    Object.entries(COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES).find(
-      ([compositeFieldType]) => compositeFieldType === flatFieldMetadata.type,
-    ) ?? [];
+  const subFieldNames = getCompositeSubfieldNames(flatFieldMetadata.type);
 
-  if (!isDefined(compositeSubFieldNames)) {
+  if (!isNonEmptyArray(subFieldNames)) {
     throw buildInvalidViewDataException(
       `subFieldName only applies to composite fields; "${flatFieldMetadata.name}" is ${flatFieldMetadata.type}.`,
     );
   }
-
-  const subFieldNames = Object.keys(compositeSubFieldNames);
 
   if (!subFieldNames.includes(subFieldName)) {
     throw buildInvalidViewDataException(
