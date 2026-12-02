@@ -13,7 +13,7 @@ export const getOAuthClientId = async ({
   discovery: Pick<OAuthDiscovery, 'issuer' | 'registration_endpoint'>;
   redirectUri: string;
 }): Promise<string> => {
-  const cachedClientId = getCachedOAuthClientId({
+  const cachedClientId = await getCachedOAuthClientId({
     issuer: discovery.issuer,
     redirectUri,
   });
@@ -38,7 +38,7 @@ export const getOAuthClientId = async ({
     },
   );
 
-  cacheOAuthClientId({
+  await cacheOAuthClientId({
     issuer: discovery.issuer,
     redirectUri,
     clientId: registration.client_id,

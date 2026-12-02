@@ -14,14 +14,9 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. js-lingui-explicit-id
-#: src/components/assistant/AnswerInTwentyNotice.tsx:9
-msgid "This request was made in Twenty, so it can only be answered there."
-msgstr "This request was made in Twenty, so it can only be answered there."
-
-#. js-lingui-explicit-id
-#: src/components/assistant/AnswerInTwentyNotice.tsx:13
-msgid "Answer in Twenty"
-msgstr "Answer in Twenty"
+#: src/components/assistant/OtherAppRequestNotice.tsx:9
+msgid "Another app made this request, so it can only be answered from that app."
+msgstr "Another app made this request, so it can only be answered from that app."
 
 #. js-lingui-explicit-id
 #: src/utils/requestTokens.ts:27
@@ -32,6 +27,16 @@ msgstr "Twenty returned an invalid sign-in response."
 #: src/utils/requireFreshSession.ts:12
 msgid "Your Twenty session has ended. Sign out and connect again."
 msgstr "Your Twenty session has ended. Sign out and connect again."
+
+#. js-lingui-explicit-id
+#: src/utils/requestGraphql.ts:51
+msgid "Twenty returned an empty response."
+msgstr "Twenty returned an empty response."
+
+#. js-lingui-explicit-id
+#: src/utils/normalizeWorkspaceUrlOrThrow.ts:12
+msgid "Enter your Twenty workspace URL, using HTTPS or localhost."
+msgstr "Enter your Twenty workspace URL, using HTTPS or localhost."
 
 #. js-lingui-explicit-id
 #: src/utils/requestJson.ts:53
@@ -49,9 +54,9 @@ msgid "Twenty returned an invalid response."
 msgstr "Twenty returned an invalid response."
 
 #. js-lingui-explicit-id
-#: src/utils/requestGraphql.ts:51
-msgid "Twenty returned an empty response."
-msgstr "Twenty returned an empty response."
+#: src/utils/loadSignedInState.ts:16
+msgid "Your Twenty session has ended. Connect again."
+msgstr "Your Twenty session has ended. Connect again."
 
 #. js-lingui-explicit-id
 #: src/utils/openAuthorizationDialog.ts:14
@@ -75,16 +80,6 @@ msgstr "The sign-in window stopped unexpectedly."
 #: src/utils/openAuthorizationDialog.ts:74
 msgid "Twenty connection was canceled."
 msgstr "Twenty connection was canceled."
-
-#. js-lingui-explicit-id
-#: src/utils/normalizeWorkspaceUrlOrThrow.ts:12
-msgid "Enter your Twenty workspace URL, using HTTPS or localhost."
-msgstr "Enter your Twenty workspace URL, using HTTPS or localhost."
-
-#. js-lingui-explicit-id
-#: src/utils/loadSignedInState.ts:16
-msgid "Your Twenty session has ended. Connect again."
-msgstr "Your Twenty session has ended. Connect again."
 
 #. js-lingui-explicit-id
 #: src/utils/getSkillChips.ts:8
@@ -122,10 +117,9 @@ msgid "Something went wrong. Try again."
 msgstr "Something went wrong. Try again."
 
 #. js-lingui-explicit-id
-#: src/utils/buildAuthorizationUrl.ts:21
-#: src/utils/fetchOAuthDiscoveryOrThrow.ts:16
-msgid "Twenty returned an invalid OAuth configuration."
-msgstr "Twenty returned an invalid OAuth configuration."
+#: src/utils/getAuthorizationCodeOrThrow.ts:23
+msgid "Invalid authorization state. Try connecting again."
+msgstr "Invalid authorization state. Try connecting again."
 
 #. js-lingui-explicit-id
 #: src/utils/fetchOAuthDiscoveryOrThrow.ts:22
@@ -134,19 +128,20 @@ msgid "Twenty returned a different OAuth issuer."
 msgstr "Twenty returned a different OAuth issuer."
 
 #. js-lingui-explicit-id
+#: src/utils/getAuthorizationCodeOrThrow.ts:42
+msgid "Twenty could not complete the sign-in. Try again."
+msgstr "Twenty could not complete the sign-in. Try again."
+
+#. js-lingui-explicit-id
 #: src/utils/formatAddedDate.ts:48
 msgid "Added {relativeDate}"
 msgstr "Added {relativeDate}"
 
 #. js-lingui-explicit-id
-#: src/utils/getAuthorizationCodeOrThrow.ts:23
-msgid "Invalid authorization state. Try connecting again."
-msgstr "Invalid authorization state. Try connecting again."
-
-#. js-lingui-explicit-id
-#: src/utils/getAuthorizationCodeOrThrow.ts:42
-msgid "Twenty could not complete the sign-in. Try again."
-msgstr "Twenty could not complete the sign-in. Try again."
+#: src/utils/buildAuthorizationUrl.ts:21
+#: src/utils/fetchOAuthDiscoveryOrThrow.ts:16
+msgid "Twenty returned an invalid OAuth configuration."
+msgstr "Twenty returned an invalid OAuth configuration."
 
 #. js-lingui-explicit-id
 #: src/utils/records/getRecordLabel.ts:22
@@ -190,6 +185,11 @@ msgid "Conversations are not available in this workspace."
 msgstr "Conversations are not available in this workspace."
 
 #. js-lingui-explicit-id
+#: src/utils/inbox/fetchCurrentWorkspaceMemberId.ts:19
+msgid "Your Twenty member profile could not be loaded."
+msgstr "Your Twenty member profile could not be loaded."
+
+#. js-lingui-explicit-id
 #: src/utils/inbox/getInboxFilterLabel.ts:8
 msgid "Open"
 msgstr "Open"
@@ -215,11 +215,6 @@ msgstr "Assigned to me"
 #: src/utils/inbox/getInboxThreadPreview.ts:29
 msgid "Assistant"
 msgstr "Assistant"
-
-#. js-lingui-explicit-id
-#: src/utils/inbox/fetchCurrentWorkspaceMemberId.ts:19
-msgid "Your Twenty member profile could not be loaded."
-msgstr "Your Twenty member profile could not be loaded."
 
 #. js-lingui-explicit-id
 #: src/utils/email/runOfficeAsync.ts:16
@@ -397,21 +392,6 @@ msgid "Send instead"
 msgstr "Send instead"
 
 #. js-lingui-explicit-id
-#: src/utils/agent-chat/formatTargetRecords.ts:9
-msgid "No matching records"
-msgstr "No matching records"
-
-#. js-lingui-explicit-id
-#: src/utils/agent-chat/formatTargetRecords.ts:13
-msgid "{totalCount} records"
-msgstr "{totalCount} records"
-
-#. js-lingui-explicit-id
-#: src/utils/agent-chat/formatTargetRecords.ts:20
-msgid "{names} and {remainingCount} more"
-msgstr "{names} and {remainingCount} more"
-
-#. js-lingui-explicit-id
 #: src/utils/agent-chat/getAgentChatEventErrorMessage.ts:25
 msgid "Your AI credits are used up until {renewalDate}; this chat now uses the workspace credits."
 msgstr "Your AI credits are used up until {renewalDate}; this chat now uses the workspace credits."
@@ -425,6 +405,21 @@ msgstr "Your AI credits are used up until {renewalDate}."
 #: src/utils/agent-chat/getAgentChatEventErrorMessage.ts:43
 msgid "Chat stopped: this workspace has no AI credits left."
 msgstr "Chat stopped: this workspace has no AI credits left."
+
+#. js-lingui-explicit-id
+#: src/utils/agent-chat/formatTargetRecords.ts:9
+msgid "No matching records"
+msgstr "No matching records"
+
+#. js-lingui-explicit-id
+#: src/utils/agent-chat/formatTargetRecords.ts:13
+msgid "{totalCount} records"
+msgstr "{totalCount} records"
+
+#. js-lingui-explicit-id
+#: src/utils/agent-chat/formatTargetRecords.ts:20
+msgid "{names} and {remainingCount} more"
+msgstr "{names} and {remainingCount} more"
 
 #. js-lingui-explicit-id
 #: src/utils/agent-chat/getApprovalOutcome.tsx:23
@@ -472,12 +467,8 @@ msgid "(No subject)"
 msgstr "(No subject)"
 
 #. js-lingui-explicit-id
-#: src/components/LoadError.tsx:20
-msgid "Try again"
-msgstr "Try again"
-
-#. js-lingui-explicit-id
 #: src/components/assistant/AssistantTab.tsx:106
+#: src/components/assistant/OtherAppRequestNotice.tsx:13
 #: src/components/record/RecordPage.tsx:111
 #: src/components/record/RecordPage.tsx:112
 #: src/components/TaskPaneHeader.tsx:29
@@ -490,31 +481,6 @@ msgid "Sign out"
 msgstr "Sign out"
 
 #. js-lingui-explicit-id
-#: src/components/ConnectWorkspace.tsx:30
-msgid "Connect your workspace"
-msgstr "Connect your workspace"
-
-#. js-lingui-explicit-id
-#: src/components/ConnectWorkspace.tsx:32
-msgid "Enter your Twenty workspace URL, then sign in."
-msgstr "Enter your Twenty workspace URL, then sign in."
-
-#. js-lingui-explicit-id
-#: src/components/ConnectWorkspace.tsx:42
-msgid "Workspace URL"
-msgstr "Workspace URL"
-
-#. js-lingui-explicit-id
-#: src/components/ConnectWorkspace.tsx:59
-msgid "Waiting for sign-in…"
-msgstr "Waiting for sign-in…"
-
-#. js-lingui-explicit-id
-#: src/components/ConnectWorkspace.tsx:60
-msgid "Connect to Twenty"
-msgstr "Connect to Twenty"
-
-#. js-lingui-explicit-id
 #: src/components/OutlookAddinApp.tsx:20
 msgid "Loading"
 msgstr "Loading"
@@ -523,6 +489,11 @@ msgstr "Loading"
 #: src/components/OutlookAddinApp.tsx:21
 msgid "Restoring your Twenty session…"
 msgstr "Restoring your Twenty session…"
+
+#. js-lingui-explicit-id
+#: src/components/LoadError.tsx:20
+msgid "Try again"
+msgstr "Try again"
 
 #. js-lingui-explicit-id
 #: src/components/TaskPane.tsx:83
@@ -552,6 +523,31 @@ msgid "Search"
 msgstr "Search"
 
 #. js-lingui-explicit-id
+#: src/components/ConnectWorkspace.tsx:30
+msgid "Connect your workspace"
+msgstr "Connect your workspace"
+
+#. js-lingui-explicit-id
+#: src/components/ConnectWorkspace.tsx:32
+msgid "Enter your Twenty workspace URL, then sign in."
+msgstr "Enter your Twenty workspace URL, then sign in."
+
+#. js-lingui-explicit-id
+#: src/components/ConnectWorkspace.tsx:42
+msgid "Workspace URL"
+msgstr "Workspace URL"
+
+#. js-lingui-explicit-id
+#: src/components/ConnectWorkspace.tsx:59
+msgid "Waiting for sign-in…"
+msgstr "Waiting for sign-in…"
+
+#. js-lingui-explicit-id
+#: src/components/ConnectWorkspace.tsx:60
+msgid "Connect to Twenty"
+msgstr "Connect to Twenty"
+
+#. js-lingui-explicit-id
 #: src/components/navigation/BackBar.tsx:15
 msgid "Back"
 msgstr "Back"
@@ -575,6 +571,41 @@ msgstr "Find any record in your workspace and open it here."
 #: src/components/search/SearchTab.tsx:102
 msgid "No results for {searchedText}."
 msgstr "No results for {searchedText}."
+
+#. js-lingui-explicit-id
+#: src/components/record/RecordPage.tsx:76
+msgid "Email {email}"
+msgstr "Email {email}"
+
+#. js-lingui-explicit-id
+#: src/components/record/RecordPage.tsx:89
+msgid "Call {phone}"
+msgstr "Call {phone}"
+
+#. js-lingui-explicit-id
+#: src/components/record/RecordPage.tsx:118
+msgid "Fields"
+msgstr "Fields"
+
+#. js-lingui-explicit-id
+#: src/components/assistant/UnsupportedFormNotice.tsx:15
+msgid "The assistant is waiting for a form."
+msgstr "The assistant is waiting for a form."
+
+#. js-lingui-explicit-id
+#: src/components/assistant/UnsupportedFormNotice.tsx:18
+msgid "Forms cannot be filled in from Outlook."
+msgstr "Forms cannot be filled in from Outlook."
+
+#. js-lingui-explicit-id
+#: src/components/assistant/UnsupportedFormNotice.tsx:20
+msgid "Continue in Twenty"
+msgstr "Continue in Twenty"
+
+#. js-lingui-explicit-id
+#: src/components/assistant/SkillChips.tsx:17
+msgid "Suggestions"
+msgstr "Suggestions"
 
 #. js-lingui-explicit-id
 #: src/components/assistant/AssistantTab.tsx:104
@@ -602,21 +633,6 @@ msgstr "Mark as done: {title}"
 #: src/components/inbox/InboxThreadRow.tsx:77
 msgid "Mark as done"
 msgstr "Mark as done"
-
-#. js-lingui-explicit-id
-#: src/components/record/RecordPage.tsx:76
-msgid "Email {email}"
-msgstr "Email {email}"
-
-#. js-lingui-explicit-id
-#: src/components/record/RecordPage.tsx:89
-msgid "Call {phone}"
-msgstr "Call {phone}"
-
-#. js-lingui-explicit-id
-#: src/components/record/RecordPage.tsx:118
-msgid "Fields"
-msgstr "Fields"
 
 #. js-lingui-explicit-id
 #: src/components/inbox/InboxTab.tsx:84
@@ -647,29 +663,30 @@ msgid "Load more"
 msgstr "Load more"
 
 #. js-lingui-explicit-id
-#: src/components/assistant/UnsupportedFormNotice.tsx:15
-msgid "The assistant is waiting for a form."
-msgstr "The assistant is waiting for a form."
-
-#. js-lingui-explicit-id
-#: src/components/assistant/UnsupportedFormNotice.tsx:18
-msgid "Forms cannot be filled in from Outlook."
-msgstr "Forms cannot be filled in from Outlook."
-
-#. js-lingui-explicit-id
-#: src/components/assistant/UnsupportedFormNotice.tsx:20
-msgid "Continue in Twenty"
-msgstr "Continue in Twenty"
-
-#. js-lingui-explicit-id
 #: src/components/contact/ContactTab.tsx:70
 msgid "Open an email to see who it is from."
 msgstr "Open an email to see who it is from."
 
 #. js-lingui-explicit-id
-#: src/components/assistant/SkillChips.tsx:17
-msgid "Suggestions"
-msgstr "Suggestions"
+#: src/components/contact/ContactMatchesView.tsx:68
+msgid "Several contacts use {emailAddress}."
+msgstr "Several contacts use {emailAddress}."
+
+#. js-lingui-explicit-id
+#: src/components/contact/ContactMatchesView.tsx:79
+#: src/components/contact/ContactMatchesView.tsx:144
+msgid "{emailAddress} is not a contact in Twenty yet."
+msgstr "{emailAddress} is not a contact in Twenty yet."
+
+#. js-lingui-explicit-id
+#: src/components/contact/ContactMatchesView.tsx:94
+msgid "Add the person I am emailing with in this email to Twenty as a contact, linked to their company."
+msgstr "Add the person I am emailing with in this email to Twenty as a contact, linked to their company."
+
+#. js-lingui-explicit-id
+#: src/components/contact/ContactMatchesView.tsx:100
+msgid "Ask the assistant to add them"
+msgstr "Ask the assistant to add them"
 
 #. js-lingui-explicit-id
 #: src/components/assistant/QuestionCard.tsx:44
@@ -703,62 +720,6 @@ msgid "Send"
 msgstr "Send"
 
 #. js-lingui-explicit-id
-#: src/components/assistant/OpenInOutlookButton.tsx:56
-msgid "Insert into my draft"
-msgstr "Insert into my draft"
-
-#. js-lingui-explicit-id
-#: src/components/assistant/OpenInOutlookButton.tsx:57
-msgid "Open in Outlook"
-msgstr "Open in Outlook"
-
-#. js-lingui-explicit-id
-#: src/components/assistant/OpenInOutlookButton.tsx:61
-msgid "Puts it into the draft you are writing, and declines it here. Approve instead runs it from Twenty with your access."
-msgstr "Puts it into the draft you are writing, and declines it here. Approve instead runs it from Twenty with your access."
-
-#. js-lingui-explicit-id
-#: src/components/assistant/OpenInOutlookButton.tsx:64
-msgid "Opens it in Outlook for you to edit and send, and declines it here. Approve instead runs it from Twenty with your access."
-msgstr "Opens it in Outlook for you to edit and send, and declines it here. Approve instead runs it from Twenty with your access."
-
-#. js-lingui-explicit-id
-#: src/components/contact/ContactMatchesView.tsx:68
-msgid "Several contacts use {emailAddress}."
-msgstr "Several contacts use {emailAddress}."
-
-#. js-lingui-explicit-id
-#: src/components/contact/ContactMatchesView.tsx:79
-#: src/components/contact/ContactMatchesView.tsx:144
-msgid "{emailAddress} is not a contact in Twenty yet."
-msgstr "{emailAddress} is not a contact in Twenty yet."
-
-#. js-lingui-explicit-id
-#: src/components/contact/ContactMatchesView.tsx:94
-msgid "Add the person I am emailing with in this email to Twenty as a contact, linked to their company."
-msgstr "Add the person I am emailing with in this email to Twenty as a contact, linked to their company."
-
-#. js-lingui-explicit-id
-#: src/components/contact/ContactMatchesView.tsx:100
-msgid "Ask the assistant to add them"
-msgstr "Ask the assistant to add them"
-
-#. js-lingui-explicit-id
-#: src/components/assistant/ChatSteps.tsx:26
-msgid "{label} failed"
-msgstr "{label} failed"
-
-#. js-lingui-explicit-id
-#: src/components/assistant/ChatSteps.tsx:74
-msgid "{count} steps, {failedCount} failed"
-msgstr "{count} steps, {failedCount} failed"
-
-#. js-lingui-explicit-id
-#: src/components/assistant/ChatSteps.tsx:78
-msgid "{count} steps"
-msgstr "{count} steps"
-
-#. js-lingui-explicit-id
 #: src/components/assistant/ToolCallApprovalCard.tsx:46
 msgid "Approval needed"
 msgstr "Approval needed"
@@ -789,11 +750,6 @@ msgid "Approve"
 msgstr "Approve"
 
 #. js-lingui-explicit-id
-#: src/components/assistant/ChatMessageList.tsx:62
-msgid "Thinking…"
-msgstr "Thinking…"
-
-#. js-lingui-explicit-id
 #: src/components/assistant/AssistantTab.tsx:131
 #: src/components/assistant/AssistantTab.tsx:133
 #: src/components/assistant/ChatHistory.tsx:34
@@ -816,9 +772,44 @@ msgid "About: {subject}"
 msgstr "About: {subject}"
 
 #. js-lingui-explicit-id
-#: src/components/assistant/AssistantIntro.tsx:22
-msgid "Ask your Twenty agent about this email and its sender."
-msgstr "Ask your Twenty agent about this email and its sender."
+#: src/components/assistant/ChatMessageList.tsx:65
+msgid "Thinking…"
+msgstr "Thinking…"
+
+#. js-lingui-explicit-id
+#: src/components/assistant/ChatSteps.tsx:26
+msgid "{label} failed"
+msgstr "{label} failed"
+
+#. js-lingui-explicit-id
+#: src/components/assistant/ChatSteps.tsx:74
+msgid "{count} steps, {failedCount} failed"
+msgstr "{count} steps, {failedCount} failed"
+
+#. js-lingui-explicit-id
+#: src/components/assistant/ChatSteps.tsx:78
+msgid "{count} steps"
+msgstr "{count} steps"
+
+#. js-lingui-explicit-id
+#: src/components/assistant/OpenInOutlookButton.tsx:56
+msgid "Insert into my draft"
+msgstr "Insert into my draft"
+
+#. js-lingui-explicit-id
+#: src/components/assistant/OpenInOutlookButton.tsx:57
+msgid "Open in Outlook"
+msgstr "Open in Outlook"
+
+#. js-lingui-explicit-id
+#: src/components/assistant/OpenInOutlookButton.tsx:61
+msgid "Puts it into the draft you are writing, and declines it here. Approve instead runs it from Twenty with your access."
+msgstr "Puts it into the draft you are writing, and declines it here. Approve instead runs it from Twenty with your access."
+
+#. js-lingui-explicit-id
+#: src/components/assistant/OpenInOutlookButton.tsx:64
+msgid "Opens it in Outlook for you to edit and send, and declines it here. Approve instead runs it from Twenty with your access."
+msgstr "Opens it in Outlook for you to edit and send, and declines it here. Approve instead runs it from Twenty with your access."
 
 #. js-lingui-explicit-id
 #: src/components/assistant/ChatComposer.tsx:44
@@ -831,9 +822,9 @@ msgid "Ask about this email…"
 msgstr "Ask about this email…"
 
 #. js-lingui-explicit-id
-#: src/auth/callback.ts:7
-msgid "Returning to Outlook…"
-msgstr "Returning to Outlook…"
+#: src/components/assistant/AssistantIntro.tsx:22
+msgid "Ask your Twenty agent about this email and its sender."
+msgstr "Ask your Twenty agent about this email and its sender."
 
 #. js-lingui-explicit-id
 #: src/auth/start.ts:16
@@ -846,6 +837,11 @@ msgid "Sign-in failed."
 msgstr "Sign-in failed."
 
 #. js-lingui-explicit-id
+#: src/auth/callback.ts:7
+msgid "Returning to Outlook…"
+msgstr "Returning to Outlook…"
+
+#. js-lingui-explicit-id
 #: src/components/assistant/AssistantTab.tsx:124
 msgid "Use the open email"
 msgstr "Use the open email"
@@ -855,6 +851,16 @@ msgstr "Use the open email"
 #: src/components/assistant/AssistantTab.tsx:143
 msgid "New chat"
 msgstr "New chat"
+
+#. js-lingui-explicit-id
+#: src/components/assistant/AnswerInTwentyNotice.tsx:9
+#~ msgid "This request was made in Twenty, so it can only be answered there."
+#~ msgstr "This request was made in Twenty, so it can only be answered there."
+
+#. js-lingui-explicit-id
+#: src/components/assistant/AnswerInTwentyNotice.tsx:13
+#~ msgid "Answer in Twenty"
+#~ msgstr "Answer in Twenty"
 
 #. js-lingui-explicit-id
 #: src/utils/email/runOfficeAsync.ts:16

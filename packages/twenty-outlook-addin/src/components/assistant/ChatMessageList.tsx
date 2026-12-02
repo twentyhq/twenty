@@ -5,9 +5,8 @@ import { isDefined } from 'twenty-shared/utils';
 import { useFollowLatestContent } from '../../hooks/useFollowLatestContent';
 import { i18n } from '../../shared/i18n';
 import { type PendingToolCallResponse } from '../../types/PendingToolCallResponse';
-import { getAddinAnswerableTurnIds } from '../../utils/agent-chat/getAddinAnswerableTurnIds';
-import { getAccessTokenApplicationId } from '../../utils/getAccessTokenApplicationId';
-import { readStoredSession } from '../../utils/sessionStore';
+import { useAddinApplicationId } from '../../hooks/useAddinApplicationId';
+import { getOtherAppTurnIds } from '../../utils/agent-chat/getOtherAppTurnIds';
 import { ChatAssistantMessage } from './ChatAssistantMessage';
 import { ChatUserMessage } from './ChatUserMessage';
 
@@ -31,12 +30,9 @@ export const ChatMessageList = ({
   isAnswerDisabled,
   onAnswer,
 }: ChatMessageListProps) => {
-  const storedSession = readStoredSession();
-  const answerableTurnIds = getAddinAnswerableTurnIds({
+  const otherAppTurnIds = getOtherAppTurnIds({
     messages,
-    addinApplicationId: isDefined(storedSession)
-      ? getAccessTokenApplicationId(storedSession.accessToken)
-      : null,
+    addinApplicationId: useAddinApplicationId(),
   });
   const endRef = useFollowLatestContent<HTMLDivElement>({
     turnKey: `${messages.length}-${isWaitingForReply}`,
@@ -53,10 +49,9 @@ export const ChatMessageList = ({
             key={message.id}
             message={message}
             isLive={message.id === liveMessageId}
-            // A reply still streaming belongs to a turn this pane just started
             isAnswerableHere={
               !isDefined(message.metadata?.turnId) ||
-              answerableTurnIds.has(message.metadata.turnId)
+              !otherAppTurnIds.has(message.metadata.turnId)
             }
             frontendUrl={frontendUrl}
             isAnswerDisabled={isAnswerDisabled}

@@ -11,10 +11,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { type OpenEmail } from '../../../types/OpenEmail';
 import { useAgentChat } from '../../../hooks/useAgentChat';
 import { readAddinChats } from '../../../utils/agent-chat/addinChatStore';
-import {
-  clearStoredSession,
-  writeStoredSession,
-} from '../../../utils/sessionStore';
+import { writeStoredSession } from '../../../utils/sessionStore';
 import { AssistantTab } from '../AssistantTab';
 
 const AssistantTabWithChat = () => {
@@ -721,15 +718,13 @@ describe('AssistantTab', () => {
     ]);
   });
 
-  it('leaves a request made in Twenty to be answered there', async () => {
-    const addinToken = `header.${btoa(JSON.stringify({ applicationId: 'addin' }))}.signature`;
-
-    writeStoredSession({
+  const openInboxRequest = async (promptApplicationId: string | null) => {
+    await writeStoredSession({
       issuer: 'https://acme.twenty.com',
       clientId: 'client-id',
       tokenEndpoint: 'https://acme.twenty.com/oauth/token',
       revocationEndpoint: null,
-      accessToken: addinToken,
+      accessToken: `header.${btoa(JSON.stringify({ applicationId: 'addin' }))}.signature`,
       refreshToken: 'refresh-token',
       expiresAt: Date.now() + 60_000,
     });
@@ -737,20 +732,23 @@ describe('AssistantTab', () => {
       threadId === 'inbox-thread-1'
         ? [
             {
-              ...userMessage({ id: 'web-1', text: 'Update Katherine' }),
+              ...userMessage({ id: 'prompt-1', text: 'Update Katherine' }),
               threadId: 'inbox-thread-1',
-              metadata: { turnId: 'turn-1' },
+              metadata: {
+                turnId: 'turn-1',
+                senderApplicationId: promptApplicationId,
+              },
             },
             {
               ...assistantMessage({
-                id: 'signal-1',
+                id: 'reply-1',
                 parts: [
                   { type: 'text', text: 'Katherine changed jobs' },
                   PROPOSAL_PART,
                 ],
               }),
               threadId: 'inbox-thread-1',
-              metadata: { turnId: 'turn-1', senderApplicationId: 'signals' },
+              metadata: { turnId: 'turn-1' },
             },
           ]
         : [],
@@ -761,15 +759,26 @@ describe('AssistantTab', () => {
     await userEvent.click(
       screen.getByRole('button', { name: 'Open Inbox item' }),
     );
+  };
+
+  it('answers a request made in Twenty from the add-in', async () => {
+    await openInboxRequest(null);
 
     expect(
       await screen.findByRole('button', { name: 'Approve' }),
-    ).toBeDisabled();
+    ).toBeEnabled();
     expect(
-      screen.getByRole('link', { name: 'Answer in Twenty' }),
-    ).toHaveAttribute('href', 'https://acme.twenty.com/inbox/inbox-thread-1');
+      screen.queryByText(/Another app made this request/),
+    ).not.toBeInTheDocument();
+  });
 
-    clearStoredSession();
+  it('leaves a request another app made to that app', async () => {
+    await openInboxRequest('other-app');
+
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Approve' })).toBeDisabled(),
+    );
+    expect(screen.getByText(/Another app made this request/)).toBeVisible();
   });
 
   it('shows why an Inbox item could not be opened', async () => {

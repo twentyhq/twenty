@@ -17,7 +17,7 @@ const getSessionEndedMessage = () =>
 
 export const loadSignedInState = async (): Promise<SessionState> => {
   let session: Session | null = null;
-  const hadStoredSession = isDefined(readStoredSession());
+  const hadStoredSession = isDefined(await readStoredSession());
 
   try {
     session = await getFreshSession();
@@ -39,7 +39,7 @@ export const loadSignedInState = async (): Promise<SessionState> => {
       error instanceof TwentyRequestError &&
       error.status === 401 &&
       isDefined(session) &&
-      isStillStoredSession(session)
+      (await isStillStoredSession(session))
     ) {
       clearStoredSession();
     }

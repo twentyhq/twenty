@@ -53,12 +53,12 @@ export const connectWorkspace = async (
       },
     });
 
-    writeStoredSession(session);
+    await writeStoredSession(session);
 
     return session;
   } catch (error) {
     // A deleted registration ends on Twenty's Not found page, indistinguishable from a closed dialog
-    forgetOAuthClientId(issuer);
+    await forgetOAuthClientId(issuer).catch(() => undefined);
 
     throw error;
   }

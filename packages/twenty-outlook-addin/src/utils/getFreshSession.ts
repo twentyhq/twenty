@@ -29,11 +29,11 @@ const refreshStoredSession = async (session: Session) => {
       },
     });
 
-    if (!isStillStoredSession(session)) {
+    if (!(await isStillStoredSession(session))) {
       return readStoredSession();
     }
 
-    writeStoredSession(refreshedSession);
+    await writeStoredSession(refreshedSession);
 
     return refreshedSession;
   } catch (error) {
@@ -41,7 +41,7 @@ const refreshStoredSession = async (session: Session) => {
       throw error;
     }
 
-    if (!isStillStoredSession(session)) {
+    if (!(await isStillStoredSession(session))) {
       return readStoredSession();
     }
 
@@ -53,7 +53,7 @@ const refreshStoredSession = async (session: Session) => {
 
 // Concurrent callers share one refresh so the pane sends a single token request and stores one rotated token
 export const getFreshSession = async (): Promise<Session | null> => {
-  const session = readStoredSession();
+  const session = await readStoredSession();
 
   if (!isDefined(session)) {
     return null;

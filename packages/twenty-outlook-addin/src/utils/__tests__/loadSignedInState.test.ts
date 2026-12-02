@@ -35,7 +35,7 @@ describe('loadSignedInState', () => {
   });
 
   it('clears the session Twenty no longer accepts', async () => {
-    writeStoredSession(session);
+    await writeStoredSession(session);
     api.fetchCurrentWorkspace.mockRejectedValue(
       new TwentyRequestError({ message: 'Unauthorized', status: 401 }),
     );
@@ -44,11 +44,11 @@ describe('loadSignedInState', () => {
       status: 'signed-out',
       errorMessage: 'Your Twenty session has ended. Connect again.',
     });
-    expect(readStoredSession()).toBeNull();
+    expect(await readStoredSession()).toBeNull();
   });
 
   it('says the session ended when Twenty refuses its refresh token', async () => {
-    writeStoredSession({ ...session, expiresAt: Date.now() - 1000 });
+    await writeStoredSession({ ...session, expiresAt: Date.now() - 1000 });
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue(
@@ -65,13 +65,13 @@ describe('loadSignedInState', () => {
   });
 
   it('keeps the session on other errors', async () => {
-    writeStoredSession(session);
+    await writeStoredSession(session);
     api.fetchCurrentWorkspace.mockRejectedValue(new Error('Network down'));
 
     await expect(loadSignedInState()).resolves.toEqual({
       status: 'signed-out',
       errorMessage: 'Network down',
     });
-    expect(readStoredSession()).not.toBeNull();
+    expect(await readStoredSession()).not.toBeNull();
   });
 });

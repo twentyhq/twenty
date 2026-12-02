@@ -62,7 +62,7 @@ About 310 kB gzipped, loaded once and cached by the webview. The full stylesheet
 ```text
 Outlook task pane (this app, static HTTPS site)
   ├─ Office dialog → /auth-start.html → {workspace}/authorize → /auth-callback.html → messageParent
-  ├─ POST {workspace}/oauth/register   once per workspace, client id cached in localStorage
+  ├─ POST {workspace}/oauth/register   once per workspace, client id cached (encrypted) in localStorage
   ├─ POST {workspace}/oauth/token      PKCE code exchange, then refresh with rotation
   ├─ POST {workspace}/metadata         workspace info, createChatThread, sendChatMessage, chatMessages
   ├─ SSE  {workspace}/metadata         onAgentChatEvent: streamed reply chunks and turn events
@@ -70,7 +70,7 @@ Outlook task pane (this app, static HTTPS site)
 ```
 
 - One task pane, one manifest entry point. Both tabs share the session, and pass 2 and 3 will share the resolved contact and the conversation. Do not split them into two buttons: each entry point reloads the app.
-- The session (tokens, issuer, client id) lives in the add-in origin's `localStorage`. Refresh tokens rotate, so concurrent refreshes are deduplicated (`src/utils/getFreshSession.ts`).
+- The session (tokens, issuer, client id) lives in the add-in origin's `localStorage`, encrypted with AES-GCM under a non-extractable key kept in IndexedDB (`src/utils/storage/`). Refresh tokens rotate, so concurrent refreshes are deduplicated (`src/utils/getFreshSession.ts`).
 - Office dialogs must open on the add-in's domain, so `auth-start.html` rediscovers the workspace's authorization endpoint and redirects there.
 - The chat is the workspace's own agent: same model, skills and permissions as the chat in Twenty, and threads show up in its history.
 - The open email reaches the agent as an `<outlook_context>` block prepended to the first message about that email (`src/utils/email/buildOutlookContextBlock.ts`), and is stripped when the message is displayed. It also asks the agent to propose every write with `propose_tool_call`, which Twenty's chat pauses on until the person approves. A server-side `email` browsing context would be cleaner, but would only reach Cloud workspaces after a deploy.

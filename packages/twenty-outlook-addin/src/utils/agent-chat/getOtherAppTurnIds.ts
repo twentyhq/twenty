@@ -1,9 +1,8 @@
 import { type ExtendedUIMessage } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
-// Twenty lets a request be answered only from the app whose message started its turn,
-// so the add-in can answer the turns its own messages started and no others
-export const getAddinAnswerableTurnIds = ({
+// Twenty refuses an answer to a turn another app's message started; the add-in answers the rest
+export const getOtherAppTurnIds = ({
   messages,
   addinApplicationId,
 }: {
@@ -31,7 +30,9 @@ export const getAddinAnswerableTurnIds = ({
     [...promptApplicationIdByTurnId]
       .filter(
         ([, applicationId]) =>
-          isDefined(addinApplicationId) && applicationId === addinApplicationId,
+          isDefined(applicationId) &&
+          isDefined(addinApplicationId) &&
+          applicationId !== addinApplicationId,
       )
       .map(([turnId]) => turnId),
   );

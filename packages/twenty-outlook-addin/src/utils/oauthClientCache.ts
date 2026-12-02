@@ -2,6 +2,10 @@ import { isPlainObject } from 'twenty-shared/utils';
 import { z } from 'zod';
 
 import { OAUTH_CLIENTS_STORAGE_KEY } from '../constants/OAUTH_CLIENTS_STORAGE_KEY';
+import {
+  readEncryptedItem,
+  writeEncryptedItem,
+} from './storage/encryptedStorage';
 
 const cachedClientSchema = z.object({
   clientId: z.string().min(1),
@@ -11,16 +15,8 @@ const cachedClientSchema = z.object({
 type OAuthClientCache = Record<string, z.infer<typeof cachedClientSchema>>;
 
 // Entries are checked one by one so a malformed entry cannot erase the other workspaces' clients
-const readOAuthClientCache = (): OAuthClientCache => {
-  let storedValue: unknown;
-
-  try {
-    storedValue = JSON.parse(
-      localStorage.getItem(OAUTH_CLIENTS_STORAGE_KEY) ?? '{}',
-    );
-  } catch {
-    return {};
-  }
+const readOAuthClientCache = async (): Promise<OAuthClientCache> => {
+  const storedValue = await readEncryptedItem(OAUTH_CLIENTS_STORAGE_KEY);
 
   if (!isPlainObject(storedValue)) {
     return {};
@@ -35,21 +31,21 @@ const readOAuthClientCache = (): OAuthClientCache => {
   );
 };
 
-export const getCachedOAuthClientId = ({
+export const getCachedOAuthClientId = async ({
   issuer,
   redirectUri,
 }: {
   issuer: string;
   redirectUri: string;
-}): string | undefined => {
-  const cachedClient = readOAuthClientCache()[issuer];
+}): Promise<string | undefined> => {
+  const cachedClient = (await readOAuthClientCache())[issuer];
 
   return cachedClient?.redirectUri === redirectUri
     ? cachedClient.clientId
     : undefined;
 };
 
-export const cacheOAuthClientId = ({
+export const cacheOAuthClientId = async ({
   issuer,
   redirectUri,
   clientId,
@@ -58,21 +54,21 @@ export const cacheOAuthClientId = ({
   redirectUri: string;
   clientId: string;
 }) => {
-  localStorage.setItem(
-    OAUTH_CLIENTS_STORAGE_KEY,
-    JSON.stringify({
-      ...readOAuthClientCache(),
+  await writeEncryptedItem({
+    storageKey: OAUTH_CLIENTS_STORAGE_KEY,
+    value: {
+      ...(await readOAuthClientCache()),
       [issuer]: { clientId, redirectUri },
-    }),
-  );
+    },
+  });
 };
 
-export const forgetOAuthClientId = (issuer: string) => {
+export const forgetOAuthClientId = async (issuer: string) => {
   const { [issuer]: _forgottenClient, ...remainingClients } =
-    readOAuthClientCache();
+    await readOAuthClientCache();
 
-  localStorage.setItem(
-    OAUTH_CLIENTS_STORAGE_KEY,
-    JSON.stringify(remainingClients),
-  );
+  await writeEncryptedItem({
+    storageKey: OAUTH_CLIENTS_STORAGE_KEY,
+    value: remainingClients,
+  });
 };

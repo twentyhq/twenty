@@ -5,6 +5,7 @@ import {
   cacheOAuthClientId,
   getCachedOAuthClientId,
 } from '../oauthClientCache';
+import { writeEncryptedItem } from '../storage/encryptedStorage';
 
 const redirectUri = 'https://localhost:3030/auth-callback.html';
 
@@ -13,32 +14,32 @@ describe('oauthClientCache', () => {
     localStorage.clear();
   });
 
-  it('keeps valid workspaces when another entry is malformed', () => {
-    localStorage.setItem(
-      OAUTH_CLIENTS_STORAGE_KEY,
-      JSON.stringify({
+  it('keeps valid workspaces when another entry is malformed', async () => {
+    await writeEncryptedItem({
+      storageKey: OAUTH_CLIENTS_STORAGE_KEY,
+      value: {
         'https://acme.twenty.com': { clientId: 'acme-client', redirectUri },
         'https://broken.twenty.com': { clientId: 42 },
-      }),
-    );
+      },
+    });
 
-    cacheOAuthClientId({
+    await cacheOAuthClientId({
       issuer: 'https://navy.twenty.com',
       redirectUri,
       clientId: 'navy-client',
     });
 
-    expect(
+    await expect(
       getCachedOAuthClientId({
         issuer: 'https://acme.twenty.com',
         redirectUri,
       }),
-    ).toBe('acme-client');
-    expect(
+    ).resolves.toBe('acme-client');
+    await expect(
       getCachedOAuthClientId({
         issuer: 'https://navy.twenty.com',
         redirectUri,
       }),
-    ).toBe('navy-client');
+    ).resolves.toBe('navy-client');
   });
 });

@@ -43,8 +43,8 @@ export const useSession = () => {
     }
   }, []);
 
-  const signOut = useCallback(() => {
-    const session = readStoredSession();
+  const signOut = useCallback(async () => {
+    const session = await readStoredSession();
 
     if (isDefined(session)) {
       // The chat list names the emails it was about, so it leaves the device with the session

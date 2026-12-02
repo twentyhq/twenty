@@ -35,7 +35,11 @@ describe('connectWorkspace', () => {
       ),
     );
     dialog.open.mockRejectedValue(new Error('Twenty connection was canceled.'));
-    cacheOAuthClientId({ issuer, redirectUri, clientId: 'deleted-client' });
+    await cacheOAuthClientId({
+      issuer,
+      redirectUri,
+      clientId: 'deleted-client',
+    });
 
     await expect(connectWorkspace(issuer)).rejects.toThrow('canceled');
 
@@ -43,6 +47,8 @@ describe('connectWorkspace', () => {
     expect(dialog.open).toHaveBeenCalledWith(
       expect.stringContaining('clientId=deleted-client'),
     );
-    expect(getCachedOAuthClientId({ issuer, redirectUri })).toBeUndefined();
+    expect(
+      await getCachedOAuthClientId({ issuer, redirectUri }),
+    ).toBeUndefined();
   });
 });

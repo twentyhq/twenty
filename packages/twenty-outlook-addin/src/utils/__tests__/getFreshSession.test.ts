@@ -30,7 +30,7 @@ describe('getFreshSession', () => {
     const fetchMock = vi.fn();
 
     vi.stubGlobal('fetch', fetchMock);
-    writeStoredSession({
+    await writeStoredSession({
       ...expiredSession,
       expiresAt: Date.now() + 3_600_000,
     });
@@ -54,7 +54,7 @@ describe('getFreshSession', () => {
     );
 
     vi.stubGlobal('fetch', fetchMock);
-    writeStoredSession(expiredSession);
+    await writeStoredSession(expiredSession);
 
     const [first, second] = await Promise.all([
       getFreshSession(),
@@ -64,7 +64,7 @@ describe('getFreshSession', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(first?.accessToken).toBe('new-access');
     expect(second?.accessToken).toBe('new-access');
-    expect(readStoredSession()?.refreshToken).toBe('new-refresh');
+    expect((await readStoredSession())?.refreshToken).toBe('new-refresh');
   });
 
   it('signs out when Twenty rejects the refresh token', async () => {
@@ -76,18 +76,18 @@ describe('getFreshSession', () => {
           jsonResponse({ status: 400, body: { error: 'invalid_grant' } }),
         ),
     );
-    writeStoredSession(expiredSession);
+    await writeStoredSession(expiredSession);
 
     await expect(getFreshSession()).resolves.toBeNull();
-    expect(readStoredSession()).toBeNull();
+    expect(await readStoredSession()).toBeNull();
   });
 
   it('keeps the session when Twenty is unreachable', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('offline')));
-    writeStoredSession(expiredSession);
+    await writeStoredSession(expiredSession);
 
     await expect(getFreshSession()).rejects.toThrow('Could not reach Twenty');
-    expect(readStoredSession()).not.toBeNull();
+    expect(await readStoredSession()).not.toBeNull();
   });
 
   it('keeps the session when Twenty fails to refresh it', async () => {
@@ -95,12 +95,12 @@ describe('getFreshSession', () => {
       'fetch',
       vi.fn().mockResolvedValue(jsonResponse({ status: 500, body: {} })),
     );
-    writeStoredSession(expiredSession);
+    await writeStoredSession(expiredSession);
 
     await expect(getFreshSession()).rejects.toThrow(
       'Twenty returned an error (500).',
     );
-    expect(readStoredSession()).not.toBeNull();
+    expect(await readStoredSession()).not.toBeNull();
   });
 
   it('refreshes a token that expires within the margin', async () => {
@@ -116,7 +116,10 @@ describe('getFreshSession', () => {
     );
 
     vi.stubGlobal('fetch', fetchMock);
-    writeStoredSession({ ...expiredSession, expiresAt: Date.now() + 30_000 });
+    await writeStoredSession({
+      ...expiredSession,
+      expiresAt: Date.now() + 30_000,
+    });
 
     await expect(getFreshSession()).resolves.toMatchObject({
       accessToken: 'new-access',
@@ -127,18 +130,19 @@ describe('getFreshSession', () => {
   it('does not bring back a session signed out during the refresh', async () => {
     let resolveRefresh: (response: Response) => void = () => {};
 
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(
-        () =>
-          new Promise<Response>((resolve) => {
-            resolveRefresh = resolve;
-          }),
-      ),
+    const fetchMock = vi.fn(
+      () =>
+        new Promise<Response>((resolve) => {
+          resolveRefresh = resolve;
+        }),
     );
-    writeStoredSession(expiredSession);
+
+    vi.stubGlobal('fetch', fetchMock);
+    await writeStoredSession(expiredSession);
 
     const refresh = getFreshSession();
+
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
 
     clearStoredSession();
     resolveRefresh(
@@ -153,31 +157,32 @@ describe('getFreshSession', () => {
     );
 
     await expect(refresh).resolves.toBeNull();
-    expect(readStoredSession()).toBeNull();
+    expect(await readStoredSession()).toBeNull();
   });
 
   it('keeps a session connected again while the old one was being refused', async () => {
     let resolveRefresh: (response: Response) => void = () => {};
 
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(
-        () =>
-          new Promise<Response>((resolve) => {
-            resolveRefresh = resolve;
-          }),
-      ),
+    const fetchMock = vi.fn(
+      () =>
+        new Promise<Response>((resolve) => {
+          resolveRefresh = resolve;
+        }),
     );
-    writeStoredSession(expiredSession);
+
+    vi.stubGlobal('fetch', fetchMock);
+    await writeStoredSession(expiredSession);
 
     const refresh = getFreshSession();
+
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
     const newSession = {
       ...expiredSession,
       refreshToken: 'other-refresh',
       expiresAt: Date.now() + 3_600_000,
     };
 
-    writeStoredSession(newSession);
+    await writeStoredSession(newSession);
     resolveRefresh(
       jsonResponse({ status: 400, body: { error: 'invalid_grant' } }),
     );
@@ -185,6 +190,6 @@ describe('getFreshSession', () => {
     await expect(refresh).resolves.toMatchObject({
       refreshToken: 'other-refresh',
     });
-    expect(readStoredSession()?.refreshToken).toBe('other-refresh');
+    expect((await readStoredSession())?.refreshToken).toBe('other-refresh');
   });
 });

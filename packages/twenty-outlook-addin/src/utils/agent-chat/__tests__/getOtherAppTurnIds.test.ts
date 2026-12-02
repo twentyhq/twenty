@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { getAddinAnswerableTurnIds } from '../getAddinAnswerableTurnIds';
+import { getOtherAppTurnIds } from '../getOtherAppTurnIds';
 
 const messages = [
   {
@@ -19,16 +19,16 @@ const messages = [
   },
 ];
 
-describe('getAddinAnswerableTurnIds', () => {
-  it('keeps only the turns the add-in started', () => {
+describe('getOtherAppTurnIds', () => {
+  it('keeps only the turns another app started', () => {
     expect(
-      getAddinAnswerableTurnIds({ messages, addinApplicationId: 'addin' }),
-    ).toEqual(new Set(['from-addin']));
+      getOtherAppTurnIds({ messages, addinApplicationId: 'addin' }),
+    ).toEqual(new Set(['from-other-app']));
   });
 
-  it('keeps none when the add-in cannot tell which app it is', () => {
-    expect(
-      getAddinAnswerableTurnIds({ messages, addinApplicationId: null }),
-    ).toEqual(new Set());
+  it('keeps none while the add-in does not know which app it is', () => {
+    expect(getOtherAppTurnIds({ messages, addinApplicationId: null })).toEqual(
+      new Set(),
+    );
   });
 });

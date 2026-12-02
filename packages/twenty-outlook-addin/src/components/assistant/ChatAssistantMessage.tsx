@@ -5,7 +5,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { type PendingToolCallResponse } from '../../types/PendingToolCallResponse';
 import { groupMessageParts } from '../../utils/agent-chat/groupMessageParts';
 import { getInboxThreadUrl } from '../../utils/inbox/getInboxThreadUrl';
-import { AnswerInTwentyNotice } from './AnswerInTwentyNotice';
+import { OtherAppRequestNotice } from './OtherAppRequestNotice';
 import { ChatMarkdown } from './ChatMarkdown';
 import { ChatSteps } from './ChatSteps';
 import { QuestionCard } from './QuestionCard';
@@ -32,8 +32,8 @@ export const ChatAssistantMessage = ({
   isAnswerDisabled,
   onAnswer,
 }: ChatAssistantMessageProps) => {
-  const answerInTwenty = (
-    <AnswerInTwentyNotice
+  const otherAppNotice = (
+    <OtherAppRequestNotice
       url={
         isDefined(message.threadId)
           ? getInboxThreadUrl({ frontendUrl, threadId: message.threadId })
@@ -83,7 +83,7 @@ export const ChatAssistantMessage = ({
                 />
                 {!isAnswerableHere &&
                   block.result.status === 'pending' &&
-                  answerInTwenty}
+                  otherAppNotice}
               </Fragment>
             );
           case 'form':
@@ -107,7 +107,7 @@ export const ChatAssistantMessage = ({
                 />
                 {!isAnswerableHere &&
                   block.status === 'pending' &&
-                  answerInTwenty}
+                  otherAppNotice}
               </Fragment>
             );
         }

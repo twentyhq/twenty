@@ -1,0 +1,69 @@
+import { STORAGE_KEY_DATABASE } from '../../constants/STORAGE_KEY_DATABASE';
+
+const waitForRequest = <TResult>(request: IDBRequest<TResult>) =>
+  new Promise<TResult>((resolve, reject) => {
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+
+const openDatabase = () =>
+  new Promise<IDBDatabase>((resolve, reject) => {
+    const request = indexedDB.open(STORAGE_KEY_DATABASE.name, 1);
+
+    request.onupgradeneeded = () =>
+      request.result.createObjectStore(STORAGE_KEY_DATABASE.storeName);
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+
+const readStoredKey = async (database: IDBDatabase) => {
+  const storedKey = await waitForRequest(
+    database
+      .transaction(STORAGE_KEY_DATABASE.storeName)
+      .objectStore(STORAGE_KEY_DATABASE.storeName)
+      .get(STORAGE_KEY_DATABASE.keyName),
+  );
+
+  return storedKey instanceof CryptoKey ? storedKey : null;
+};
+
+// The key cannot be exported, so a copy of local storage alone cannot be decrypted
+export const loadStorageKey = async (): Promise<CryptoKey> => {
+  const database = await openDatabase();
+
+  try {
+    const storedKey = await readStoredKey(database);
+
+    if (storedKey !== null) {
+      return storedKey;
+    }
+
+    const key = await crypto.subtle.generateKey(
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['encrypt', 'decrypt'],
+    );
+
+    try {
+      await waitForRequest(
+        database
+          .transaction(STORAGE_KEY_DATABASE.storeName, 'readwrite')
+          .objectStore(STORAGE_KEY_DATABASE.storeName)
+          .add(key, STORAGE_KEY_DATABASE.keyName),
+      );
+
+      return key;
+    } catch (error) {
+      // Another pane stored its key first, and that one is kept
+      const winningKey = await readStoredKey(database);
+
+      if (winningKey === null) {
+        throw error;
+      }
+
+      return winningKey;
+    }
+  } finally {
+    database.close();
+  }
+};
