@@ -1,4 +1,4 @@
-import { type WorkspaceSchemaField } from 'src/engine/metadata-modules/ai/ai-chat/types/workspace-schema-field.type';
+import { type WorkspaceSchemaField } from 'src/engine/core-modules/tool-provider/types/workspace-schema-field.type';
 
 export type WorkspaceSchemaObject = {
   nameSingular: string;

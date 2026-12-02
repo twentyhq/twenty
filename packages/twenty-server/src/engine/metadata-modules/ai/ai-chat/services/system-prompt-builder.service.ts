@@ -11,7 +11,7 @@ import { GENERIC_RECORD_TOOL_NAMES } from 'src/engine/core-modules/tool-provider
 import { AgentActorContextService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-actor-context.service';
 import { AI_CHAT_EXCLUDED_TOOL_NAMES } from 'src/engine/metadata-modules/ai/ai-chat/constants/ai-chat-excluded-tool-names.const';
 import { AI_CHAT_TOOL_NAMES_TO_PRELOAD } from 'src/engine/metadata-modules/ai/ai-chat/constants/ai-chat-tool-names-to-preload.const';
-import { AiChatWorkspaceSchemaService } from 'src/engine/metadata-modules/ai/ai-chat/services/ai-chat-workspace-schema.service';
+import { WorkspaceSchemaCardService } from 'src/engine/core-modules/tool-provider/services/workspace-schema-card.service';
 import { buildSystemPromptSections } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-system-prompt-sections.util';
 import { type SystemPromptSection } from 'src/engine/metadata-modules/ai/ai-chat/types/system-prompt-section.type';
 import { SkillService } from 'src/engine/metadata-modules/skill/skill.service';
@@ -31,7 +31,7 @@ export class SystemPromptBuilderService {
     private readonly skillService: SkillService,
     private readonly agentActorContextService: AgentActorContextService,
     private readonly featureFlagService: FeatureFlagService,
-    private readonly aiChatWorkspaceSchemaService: AiChatWorkspaceSchemaService,
+    private readonly workspaceSchemaCardService: WorkspaceSchemaCardService,
   ) {}
 
   async buildPreview({
@@ -68,7 +68,7 @@ export class SystemPromptBuilderService {
     );
 
     const workspaceSchema =
-      await this.aiChatWorkspaceSchemaService.findQueryableObjects({
+      await this.workspaceSchemaCardService.findQueryableObjects({
         workspaceId,
         authContext: getWorkspaceAuthContext(),
         toolCatalog,
