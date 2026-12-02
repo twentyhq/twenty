@@ -271,18 +271,28 @@ describe('RecordShowPage workspace surface composition', () => {
     });
   });
 
-  it('delegates core-owned records through the generic core show page', () => {
+  it('honors the opening preference for a workflow with a core show page', () => {
     mockParameters = {
       objectNameSingular: 'workflow',
       objectRecordId: 'workspace-workflow-1',
     };
+    mockLocation.pathname = '/object/workflow/workspace-workflow-1';
+    mockObjectMetadataItems = [
+      { nameSingular: 'workflow', namePlural: 'workflows' },
+    ];
 
-    render(<RecordShowPage />);
+    const { rerender } = render(<RecordShowPage />);
 
     expect(screen.getByTestId('core-object-show-page')).toHaveTextContent(
       'workspace-workflow-1',
     );
-    expect(screen.queryByTestId('record-renderer')).not.toBeInTheDocument();
+
+    mockOpenRecordIn = OpenRecordIn.SPLIT_VIEW;
+    rerender(<RecordShowPage />);
+
+    expect(screen.getByTestId('navigate')).toHaveTextContent(
+      '/objects/workflows/split/object/workflow/workspace-workflow-1',
+    );
   });
 
   it('keeps the existing main-page chrome and canonical renderer', () => {
