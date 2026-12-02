@@ -456,6 +456,28 @@ describe('ChatReferenceChip', () => {
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 
+  it('should keep the written link when its view no longer exists', () => {
+    const linkPath = `/objects/companies?viewId=${UNKNOWN_ID}`;
+
+    renderWithReferences(
+      <ChatReferenceChip
+        reference={{
+          ...asMatch({
+            kind: 'view',
+            viewId: UNKNOWN_ID,
+            displayName: 'All Companies',
+          }),
+          linkPath,
+        }}
+      />,
+    );
+
+    expect(screen.getByRole('link', { name: 'All Companies' })).toHaveAttribute(
+      'href',
+      linkPath,
+    );
+  });
+
   it.each([
     {
       name: 'an object that does not exist yet',

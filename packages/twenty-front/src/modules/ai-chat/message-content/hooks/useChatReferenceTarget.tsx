@@ -228,9 +228,7 @@ export const useChatReferenceTarget = (
               openRecordInSidePanel({
                 recordId: reference.recordId,
                 objectNameSingular: reference.objectNameSingular,
-                tab: isNonEmptyString(tab)
-                  ? decodeURIComponent(tab)
-                  : undefined,
+                tab: isNonEmptyString(tab) ? tab : undefined,
               })
           : undefined;
       }
