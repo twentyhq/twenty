@@ -50,6 +50,7 @@ describe('CoreObjectIdentifierBar', () => {
 
     await userEvent.keyboard('Lead follow-up{Enter}');
 
+    expect(onRename).toHaveBeenCalledTimes(1);
     expect(onRename).toHaveBeenCalledWith('Lead follow-up');
   });
 
