@@ -9,7 +9,7 @@ import { SettingsAiAssistantExample } from '~/pages/settings/ai/components/__sto
 
 const SCOUT_PROFILE = {
   displayName: 'Scout',
-  avatarShape: 'burst',
+  avatarShape: 'circle',
   avatarColor: 'orange',
   avatarFace: 'wink',
   isAvatarAnimated: true,
