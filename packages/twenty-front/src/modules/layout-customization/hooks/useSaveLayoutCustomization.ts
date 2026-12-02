@@ -2,6 +2,7 @@ import { useSaveCommandMenuItemsDraft } from '@/command-menu-item/edit/hooks/use
 import { useCommandMenuItemsDraftState } from '@/command-menu-item/hooks/useCommandMenuItemsDraftState';
 import { useExitLayoutCustomizationMode } from '@/layout-customization/hooks/useExitLayoutCustomizationMode';
 import { activeCustomizationPageLayoutIdsState } from '@/layout-customization/states/activeCustomizationPageLayoutIdsState';
+import { isLayoutCustomizationSavingState } from '@/layout-customization/states/isLayoutCustomizationSavingState';
 import { objectColorsDraftState } from '@/layout-customization/states/objectColorsDraftState';
 import { navigationMenuItemsDraftState } from '@/navigation-menu-item/common/states/navigationMenuItemsDraftState';
 import { navigationMenuItemsSelector } from '@/navigation-menu-item/common/states/navigationMenuItemsSelector';
@@ -20,9 +21,10 @@ import { convertPageLayoutDraftToUpdateInput } from '@/page-layout/utils/convert
 import { convertPageLayoutToTabLayouts } from '@/page-layout/utils/convertPageLayoutToTabLayouts';
 import { toDraftPageLayout } from '@/page-layout/utils/toDraftPageLayout';
 import { transformPageLayout } from '@/page-layout/utils/transformPageLayout';
+import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
 import { useLingui } from '@lingui/react/macro';
 import { useStore } from 'jotai';
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
 import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
@@ -31,7 +33,9 @@ import { logError } from '~/utils/logError';
 export const useSaveLayoutCustomization = () => {
   const { updateOneObjectMetadataItem, refetchCommandMenuItems } =
     useUpdateOneObjectMetadataItem();
-  const [isSaving, setIsSaving] = useState(false);
+  const [isSaving, setIsSaving] = useAtomState(
+    isLayoutCustomizationSavingState,
+  );
   const store = useStore();
   const { t } = useLingui();
 
@@ -212,6 +216,7 @@ export const useSaveLayoutCustomization = () => {
     savePageLayoutWidgetsData,
     exitLayoutCustomizationMode,
     enqueueToast,
+    setIsSaving,
     store,
     t,
   ]);
