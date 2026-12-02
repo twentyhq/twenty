@@ -1,9 +1,10 @@
 import { FieldMetadataType } from 'twenty-shared/types';
 
-import { buildStoredFormulaColumnExpressions } from 'src/engine/core-modules/stored-formula-field/utils/build-stored-formula-column-expressions.util';
+import { selectStoredFormulaFieldsToBackfill } from 'src/engine/core-modules/stored-formula-field/utils/select-stored-formula-fields-to-backfill.util';
 import { addAllFlatEntitiesToFlatEntityMaps } from 'src/engine/core-modules/application/application-manifest/utils/__tests__/add-all-flat-entities-to-flat-entity-maps.test-util';
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
+import { getCompiledObjectFormulaFields } from 'src/engine/metadata-modules/formula-field/utils/compile-object-formula-fields.util';
 import {
   FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK,
   FORMULA_GADGET_FLAT_OBJECT_METADATA_MOCK,
@@ -60,46 +61,40 @@ const SUPPLIER_FLAT_OBJECT_METADATA = {
   ],
 };
 
-const buildSupplierPasses = (formulaFieldMetadataIds?: string[]) =>
-  buildStoredFormulaColumnExpressions({
-    flatObjectMetadata: SUPPLIER_FLAT_OBJECT_METADATA,
-    flatObjectMetadataMaps: addAllFlatEntitiesToFlatEntityMaps({
-      flatEntities: [
-        SUPPLIER_FLAT_OBJECT_METADATA,
-        FORMULA_GADGET_FLAT_OBJECT_METADATA_MOCK,
-      ],
-      flatEntityMaps: createEmptyFlatEntityMaps(),
-    }),
-    flatFieldMetadataMaps: addAllFlatEntitiesToFlatEntityMaps({
-      flatEntities: DERIVED_COUNT_FIELDS,
-      flatEntityMaps: FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK,
-    }),
-    schemaName: 'workspace',
+const selectSupplierFieldNames = (formulaFieldMetadataIds: string[]) =>
+  selectStoredFormulaFieldsToBackfill({
+    formulaFields: getCompiledObjectFormulaFields({
+      flatObjectMetadata: SUPPLIER_FLAT_OBJECT_METADATA,
+      flatObjectMetadataMaps: addAllFlatEntitiesToFlatEntityMaps({
+        flatEntities: [
+          SUPPLIER_FLAT_OBJECT_METADATA,
+          FORMULA_GADGET_FLAT_OBJECT_METADATA_MOCK,
+        ],
+        flatEntityMaps: createEmptyFlatEntityMaps(),
+      }),
+      flatFieldMetadataMaps: addAllFlatEntitiesToFlatEntityMaps({
+        flatEntities: DERIVED_COUNT_FIELDS,
+        flatEntityMaps: FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK,
+      }),
+      schemaName: 'workspace',
+    }).formulaFields,
     formulaFieldMetadataIds,
-  }).map(({ columnExpressions }) =>
-    columnExpressions.map(({ fieldName }) => fieldName),
-  );
+  })
+    .map(({ flatFieldMetadata }) => flatFieldMetadata.name)
+    .sort();
 
-describe('buildStoredFormulaColumnExpressions', () => {
-  it('should compute a stored formula reading another one of the same record once that one is written', () => {
-    expect(buildSupplierPasses()).toEqual([
-      ['gadgetCount', 'stockValue'],
-      ['doubledCount'],
-      ['quadrupledCount'],
+describe('selectStoredFormulaFieldsToBackfill', () => {
+  it('should select a requested formula alone when no written formula of the record reads it', () => {
+    expect(selectSupplierFieldNames([QUADRUPLED_COUNT.id])).toEqual([
+      'quadrupledCount',
     ]);
   });
 
-  it('should compute a requested formula alone when no stored formula of the record reads it', () => {
-    expect(buildSupplierPasses([QUADRUPLED_COUNT.id])).toEqual([
-      ['quadrupledCount'],
-    ]);
-  });
-
-  it('should compute direct and transitive same-record readers in dependency order', () => {
-    expect(buildSupplierPasses(['supplier-gadget-count'])).toEqual([
-      ['gadgetCount'],
-      ['doubledCount'],
-      ['quadrupledCount'],
+  it('should select the direct and transitive same-record readers of a requested formula', () => {
+    expect(selectSupplierFieldNames(['supplier-gadget-count'])).toEqual([
+      'doubledCount',
+      'gadgetCount',
+      'quadrupledCount',
     ]);
   });
 });
