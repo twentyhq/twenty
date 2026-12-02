@@ -10,9 +10,8 @@ import {
 import { isDefined } from 'twenty-shared/utils';
 
 import { AppNavigatorContext } from '@/app/contexts/AppNavigatorContext';
-import { type SplitViewHistoryState } from '@/object-record/record-split-view/types/SplitViewHistoryState';
 import { type SplitViewPane } from '@/object-record/record-split-view/types/SplitViewPane';
-import { type SplitViewPaneLocations } from '@/object-record/record-split-view/types/SplitViewPaneLocations';
+import { type SplitViewState } from '@/object-record/record-split-view/types/SplitViewState';
 import { getSplitViewNavigation } from '@/object-record/record-split-view/utils/getSplitViewNavigation';
 import { getSplitViewPaneLocationFromTo } from '@/object-record/record-split-view/utils/getSplitViewPaneLocationFromTo';
 import { getStateWithSplitViewHistoryState } from '@/object-record/record-split-view/utils/getStateWithSplitViewHistoryState';
@@ -20,17 +19,13 @@ import { isSplitViewPanePathname } from '@/object-record/record-split-view/utils
 
 type SplitViewPaneNavigatorProviderProps = {
   pane: SplitViewPane;
-  paneLocations: SplitViewPaneLocations | null;
-  splitViewHistoryState: SplitViewHistoryState;
-  onSecondPaneNavigation: () => void;
+  splitView: SplitViewState | null;
   children: ReactNode;
 };
 
 export const SplitViewPaneNavigatorProvider = ({
   pane,
-  paneLocations,
-  splitViewHistoryState,
-  onSecondPaneNavigation,
+  splitView,
   children,
 }: SplitViewPaneNavigatorProviderProps) => {
   const parentNavigationContext = useContext(UNSAFE_NavigationContext);
@@ -39,9 +34,12 @@ export const SplitViewPaneNavigatorProvider = ({
   const parentNavigator = parentNavigationContext.navigator;
 
   const getPaneNavigation = useMemo(() => {
-    if (!isDefined(paneLocations)) {
+    if (!isDefined(splitView)) {
       return null;
     }
+
+    const { paneLocations, splitViewHistoryState, revealSecondPane } =
+      splitView;
 
     return ({ to, state }: { to: To; state: unknown }) => {
       const destinationLocation = getSplitViewPaneLocationFromTo(to);
@@ -62,7 +60,7 @@ export const SplitViewPaneNavigatorProvider = ({
       }
 
       if (splitViewNavigation.destinationPane === 'second') {
-        onSecondPaneNavigation();
+        revealSecondPane();
       }
 
       return {
@@ -73,7 +71,7 @@ export const SplitViewPaneNavigatorProvider = ({
         }),
       };
     };
-  }, [onSecondPaneNavigation, pane, paneLocations, splitViewHistoryState]);
+  }, [pane, splitView]);
 
   const paneNavigator = useMemo<Navigator | null>(() => {
     if (!isDefined(getPaneNavigation)) {
