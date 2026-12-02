@@ -5,6 +5,7 @@ import { type ReactNode, useState } from 'react';
 import { LightIconButton } from 'twenty-ui/components/input';
 import { IconX } from 'twenty-ui/icon';
 import { Chip } from 'twenty-ui/primitives/data-display';
+import { themeCssVariables } from 'twenty-ui/theme';
 
 const RECIPIENT_MAX_WIDTH = 240;
 
@@ -12,6 +13,15 @@ const StyledRecipient = styled.div`
   display: inline-flex;
   max-width: 100%;
   min-width: 0;
+`;
+
+const StyledRemoveAction = styled.span`
+  border-bottom-right-radius: ${themeCssVariables.border.radius.smRound};
+  border-top-right-radius: ${themeCssVariables.border.radius.smRound};
+  corner-shape: round;
+  display: inline-flex;
+  margin-right: calc(-1 * ${themeCssVariables.spacing[1]});
+  overflow: hidden;
 `;
 
 type ChatRecipientChipProps = {
@@ -46,15 +56,17 @@ export const ChatRecipientChip = ({
         maxWidth={RECIPIENT_MAX_WIDTH}
         startElement={hasHoverPreview ? avatar(isHovered) : avatar}
         endElement={
-          <LightIconButton
-            size="xs"
-            emphasis="subtle"
-            aria-label={t`Remove ${label}`}
-            onClick={onRemove}
-            disabled={disabled}
-          >
-            <IconX />
-          </LightIconButton>
+          <StyledRemoveAction>
+            <LightIconButton
+              size="xs"
+              emphasis="subtle"
+              aria-label={t`Remove ${label}`}
+              onClick={onRemove}
+              disabled={disabled}
+            >
+              <IconX />
+            </LightIconButton>
+          </StyledRemoveAction>
         }
       >
         {label}
