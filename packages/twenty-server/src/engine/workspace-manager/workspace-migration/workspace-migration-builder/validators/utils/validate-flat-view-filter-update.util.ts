@@ -132,8 +132,10 @@ export const validateFlatViewFilterUpdate = ({
         userFriendlyMessage: msg`View filter group not found`,
       });
     } else if (
+      ('viewFilterGroupUniversalIdentifier' in flatEntityUpdate ||
+        'viewUniversalIdentifier' in flatEntityUpdate) &&
       referencedViewFilterGroup.viewUniversalIdentifier !==
-      updatedFlatViewFilter.viewUniversalIdentifier
+        updatedFlatViewFilter.viewUniversalIdentifier
     ) {
       validationResult.errors.push({
         code: ViewFilterExceptionCode.INVALID_VIEW_FILTER_DATA,

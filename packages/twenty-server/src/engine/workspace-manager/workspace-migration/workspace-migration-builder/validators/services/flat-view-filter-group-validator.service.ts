@@ -277,7 +277,11 @@ export class FlatViewFilterGroupValidatorService {
     };
 
     if (
-      isDefined(updatedViewFilterGroup.parentViewFilterGroupUniversalIdentifier)
+      isDefined(
+        updatedViewFilterGroup.parentViewFilterGroupUniversalIdentifier,
+      ) &&
+      ('parentViewFilterGroupUniversalIdentifier' in flatEntityUpdate ||
+        'viewUniversalIdentifier' in flatEntityUpdate)
     ) {
       validationResult.errors.push(
         ...this.getParentOnAnotherViewValidationErrors({
