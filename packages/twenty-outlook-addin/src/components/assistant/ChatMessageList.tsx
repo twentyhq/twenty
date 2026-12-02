@@ -6,6 +6,8 @@ import { useFollowLatestContent } from '../../hooks/useFollowLatestContent';
 import { i18n } from '../../shared/i18n';
 import { type PendingToolCallResponse } from '../../types/PendingToolCallResponse';
 import { getAddinAnswerableTurnIds } from '../../utils/agent-chat/getAddinAnswerableTurnIds';
+import { getAccessTokenApplicationId } from '../../utils/getAccessTokenApplicationId';
+import { readStoredSession } from '../../utils/sessionStore';
 import { ChatAssistantMessage } from './ChatAssistantMessage';
 import { ChatUserMessage } from './ChatUserMessage';
 
@@ -29,7 +31,13 @@ export const ChatMessageList = ({
   isAnswerDisabled,
   onAnswer,
 }: ChatMessageListProps) => {
-  const answerableTurnIds = getAddinAnswerableTurnIds(messages);
+  const storedSession = readStoredSession();
+  const answerableTurnIds = getAddinAnswerableTurnIds({
+    messages,
+    addinApplicationId: isDefined(storedSession)
+      ? getAccessTokenApplicationId(storedSession.accessToken)
+      : null,
+  });
   const endRef = useFollowLatestContent<HTMLDivElement>({
     turnKey: `${messages.length}-${isWaitingForReply}`,
     contentKey: messages,

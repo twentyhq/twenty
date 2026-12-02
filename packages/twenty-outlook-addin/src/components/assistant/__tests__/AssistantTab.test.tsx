@@ -11,6 +11,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { type OpenEmail } from '../../../types/OpenEmail';
 import { useAgentChat } from '../../../hooks/useAgentChat';
 import { readAddinChats } from '../../../utils/agent-chat/addinChatStore';
+import {
+  clearStoredSession,
+  writeStoredSession,
+} from '../../../utils/sessionStore';
 import { AssistantTab } from '../AssistantTab';
 
 const AssistantTabWithChat = () => {
@@ -718,9 +722,25 @@ describe('AssistantTab', () => {
   });
 
   it('leaves a request made in Twenty to be answered there', async () => {
+    const addinToken = `header.${btoa(JSON.stringify({ applicationId: 'addin' }))}.signature`;
+
+    writeStoredSession({
+      issuer: 'https://acme.twenty.com',
+      clientId: 'client-id',
+      tokenEndpoint: 'https://acme.twenty.com/oauth/token',
+      revocationEndpoint: null,
+      accessToken: addinToken,
+      refreshToken: 'refresh-token',
+      expiresAt: Date.now() + 60_000,
+    });
     api.fetchChatMessages.mockImplementation(async (threadId: string) =>
       threadId === 'inbox-thread-1'
         ? [
+            {
+              ...userMessage({ id: 'web-1', text: 'Update Katherine' }),
+              threadId: 'inbox-thread-1',
+              metadata: { turnId: 'turn-1' },
+            },
             {
               ...assistantMessage({
                 id: 'signal-1',
@@ -748,6 +768,8 @@ describe('AssistantTab', () => {
     expect(
       screen.getByRole('link', { name: 'Answer in Twenty' }),
     ).toHaveAttribute('href', 'https://acme.twenty.com/inbox/inbox-thread-1');
+
+    clearStoredSession();
   });
 
   it('shows why an Inbox item could not be opened', async () => {

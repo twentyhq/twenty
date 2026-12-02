@@ -2,21 +2,33 @@ import { describe, expect, it } from 'vitest';
 
 import { getAddinAnswerableTurnIds } from '../getAddinAnswerableTurnIds';
 
+const messages = [
+  {
+    role: 'user' as const,
+    metadata: { turnId: 'from-addin', senderApplicationId: 'addin' },
+  },
+  { role: 'assistant' as const, metadata: { turnId: 'from-addin' } },
+  {
+    role: 'user' as const,
+    metadata: { turnId: 'from-other-app', senderApplicationId: 'other-app' },
+  },
+  { role: 'user' as const, metadata: { turnId: 'from-twenty' } },
+  {
+    role: 'assistant' as const,
+    metadata: { turnId: 'signal', senderApplicationId: 'signals' },
+  },
+];
+
 describe('getAddinAnswerableTurnIds', () => {
-  it('keeps turns started by an app message and drops the others', () => {
+  it('keeps only the turns the add-in started', () => {
     expect(
-      getAddinAnswerableTurnIds([
-        {
-          role: 'user',
-          metadata: { turnId: 'from-addin', senderApplicationId: 'addin' },
-        },
-        { role: 'assistant', metadata: { turnId: 'from-addin' } },
-        { role: 'user', metadata: { turnId: 'from-twenty' } },
-        {
-          role: 'assistant',
-          metadata: { turnId: 'signal', senderApplicationId: 'signals' },
-        },
-      ]),
+      getAddinAnswerableTurnIds({ messages, addinApplicationId: 'addin' }),
     ).toEqual(new Set(['from-addin']));
+  });
+
+  it('keeps none when the add-in cannot tell which app it is', () => {
+    expect(
+      getAddinAnswerableTurnIds({ messages, addinApplicationId: null }),
+    ).toEqual(new Set());
   });
 });
