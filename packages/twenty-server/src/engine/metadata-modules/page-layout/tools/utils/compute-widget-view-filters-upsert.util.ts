@@ -106,7 +106,7 @@ const validateSubFieldNameOrThrow = ({
   }
 };
 
-const resolveRelationTargetFlatFieldMetadata = ({
+const resolveRelationTargetFlatFieldMetadataOrThrow = ({
   filter,
   flatFieldMetadata,
   flatObjectMetadataMaps,
@@ -237,7 +237,7 @@ export const computeWidgetViewFiltersUpsert = ({
       }
 
       const relationTargetFlatFieldMetadata =
-        resolveRelationTargetFlatFieldMetadata({
+        resolveRelationTargetFlatFieldMetadataOrThrow({
           filter,
           flatFieldMetadata,
           flatObjectMetadataMaps,
