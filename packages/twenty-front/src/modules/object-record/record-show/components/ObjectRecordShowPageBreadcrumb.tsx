@@ -117,17 +117,6 @@ export const ObjectRecordShowPageBreadcrumb = ({
 
   const { formatNumber } = useNumberFormat();
 
-  const paginationInformation = isDefined(position)
-    ? getRecordShowPageBreadcrumbPaginationLabel({
-        rank: formatNumber(position.rankInView + 1),
-        total: formatNumber(position.totalCount),
-        isGroupByActive,
-        viewName,
-        isGroupValueLoading,
-        groupValueLabel,
-      })
-    : null;
-
   if (!loading && isInitialLoad) {
     setIsInitialLoad(false);
   }
@@ -167,9 +156,16 @@ export const ObjectRecordShowPageBreadcrumb = ({
           />
         </FieldContext.Provider>
       </StyledTitle>
-      {!isMobile && isDefined(paginationInformation) && (
+      {!isMobile && isDefined(position) && (
         <StyledPaginationInformation>
-          {paginationInformation}
+          {getRecordShowPageBreadcrumbPaginationLabel({
+            rank: formatNumber(position.rankInView + 1),
+            total: formatNumber(position.totalCount),
+            isGroupByActive,
+            viewName,
+            isGroupValueLoading,
+            groupValueLabel,
+          })}
         </StyledPaginationInformation>
       )}
     </StyledEditableTitleContainer>

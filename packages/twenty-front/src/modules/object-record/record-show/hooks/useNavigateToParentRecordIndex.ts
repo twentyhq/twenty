@@ -1,12 +1,11 @@
-import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
-import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
-import { isNonEmptyString } from '@sniptt/guards';
 import { useStableCallback } from '@base-ui/utils/useStableCallback';
+import { useStore } from 'jotai';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { AppPath } from 'twenty-shared/types';
-import { getAppPath } from 'twenty-shared/utils';
 
+import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
 import { lastShowPageRecordIdState } from '@/object-record/record-field/ui/states/lastShowPageRecordId';
+import { getParentRecordIndexPath } from '@/object-record/record-show/utils/getParentRecordIndexPath';
+import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 
 export const useNavigateToParentRecordIndex = ({
@@ -18,9 +17,10 @@ export const useNavigateToParentRecordIndex = ({
   objectNameSingular: string;
   objectRecordId: string;
 }) => {
+  const store = useStore();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const contextStoreRecordShowParentView = useAtomComponentStateValue(
+  const parentViewAtom = useAtomComponentStateCallbackState(
     contextStoreRecordShowParentViewComponentState,
   );
   const setLastShowPageRecordId = useSetAtomComponentState(
@@ -28,17 +28,12 @@ export const useNavigateToParentRecordIndex = ({
   );
 
   return useStableCallback(() => {
-    const urlViewId = searchParams.get('viewId');
-    const parentViewId =
-      contextStoreRecordShowParentView?.parentViewObjectNameSingular ===
-      objectNameSingular
-        ? contextStoreRecordShowParentView.parentViewId
-        : undefined;
-    const indexPath = getAppPath(
-      AppPath.RecordIndexPage,
-      { objectNamePlural },
-      { viewId: isNonEmptyString(urlViewId) ? urlViewId : parentViewId },
-    );
+    const indexPath = getParentRecordIndexPath({
+      objectNamePlural,
+      objectNameSingular,
+      urlViewId: searchParams.get('viewId'),
+      parentView: store.get(parentViewAtom),
+    });
     navigate(indexPath);
     setLastShowPageRecordId(objectRecordId);
   });

@@ -1,4 +1,5 @@
 import { renderHook } from '@testing-library/react';
+import { isDefined } from 'twenty-shared/utils';
 
 import { type UseFindManyRecordsParams } from '@/object-record/hooks/useFindManyRecords';
 import { useAdjacentRecordId } from '@/object-record/record-show/hooks/useAdjacentRecordId';
@@ -7,13 +8,13 @@ import { getJestMetadataAndApolloMocksWrapper } from '~/testing/jest/getJestMeta
 
 const mockRecord = { cursorId: 'previous-record', boundaryId: 'first-record' };
 
-jest.mock('@/object-record/hooks/useFindManyRecords', () => ({
-  useFindManyRecords: ({
-    skip,
+const mockFindManyRecords = jest.fn(
+  ({
+    skip = false,
     recordGqlFields,
     cursorFilter,
   }: UseFindManyRecordsParams<ObjectRecord>) => {
-    if (recordGqlFields?.deletedAt === true) {
+    if (isDefined(recordGqlFields?.deletedAt)) {
       return {
         records: [{ id: mockRecord.cursorId }],
         pageInfo: { endCursor: 'opaque-cursor' },
@@ -21,19 +22,17 @@ jest.mock('@/object-record/hooks/useFindManyRecords', () => ({
       };
     }
 
-    const isBoundaryQuery = skip !== true && cursorFilter === undefined;
-    if (skip !== true && !isBoundaryQuery) {
-      expect(cursorFilter).toEqual({
-        cursor: 'opaque-cursor',
-        cursorDirection: 'after',
-      });
-    }
     return {
-      records: isBoundaryQuery ? [{ id: mockRecord.boundaryId }] : [],
+      records:
+        skip || isDefined(cursorFilter) ? [] : [{ id: mockRecord.boundaryId }],
       loading: false,
-      totalCount: 0,
     };
   },
+);
+
+jest.mock('@/object-record/hooks/useFindManyRecords', () => ({
+  useFindManyRecords: (query: UseFindManyRecordsParams<ObjectRecord>) =>
+    mockFindManyRecords(query),
 }));
 
 it('finishes without a target for a stale cursor and wraps once the current record is loaded', () => {
@@ -54,6 +53,12 @@ it('finishes without a target for a stale cursor and wraps once the current reco
   mockRecord.cursorId = 'last-record';
   rerender();
   expect(result.current.adjacentRecordId).toBe('first-record');
+  expect(mockFindManyRecords).toHaveBeenCalledWith(
+    expect.objectContaining({
+      skip: false,
+      cursorFilter: { cursor: 'opaque-cursor', cursorDirection: 'after' },
+    }),
+  );
   mockRecord.boundaryId = 'last-record';
   rerender();
   expect(result.current.adjacentRecordId).toBeUndefined();
