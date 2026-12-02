@@ -58,7 +58,6 @@ const TOOL_CONTEXT = { workspaceId: 'workspace-id' };
 const ASSISTANT_REGISTRY_ACCESS: AgentRegistryAccess = {
   type: 'assistant',
   toolContext: TOOL_CONTEXT,
-  excludedToolNames: new Set(),
   preloadedToolNames: [],
 };
 
@@ -66,12 +65,11 @@ const CATALOG_REGISTRY_ACCESS: AgentRegistryAccess = {
   type: 'catalog',
   toolContext: TOOL_CONTEXT,
   categories: [ToolCategory.DATABASE_CRUD],
-  excludedToolNames: [],
 };
 
 const buildToolset = async (registryAccess: AgentRegistryAccess) => {
   const toolRegistry = {
-    buildToolIndex: jest.fn().mockResolvedValue(TOOL_CATALOG),
+    getCatalog: jest.fn().mockResolvedValue(TOOL_CATALOG),
     getToolsByName: jest.fn().mockResolvedValue({}),
     getToolInfo: jest.fn(async (toolNames: string[]) =>
       toolNames.map((name) => ({ name })),

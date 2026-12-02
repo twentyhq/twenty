@@ -9,7 +9,7 @@ import { Placeholder } from '@tiptap/extensions/placeholder';
 import { UndoRedo } from '@tiptap/extensions/undo-redo';
 import { type Editor, EditorContent, useEditor } from '@tiptap/react';
 import { useState } from 'react';
-import { type ValidationRuleFieldDescriptor } from 'twenty-shared/types';
+import { type ExpressionFieldDescriptor } from 'twenty-shared/types';
 import {
   compileValidationRuleExpression,
   isDefined,
@@ -116,7 +116,7 @@ const StyledEditor = styled.div`
 
 type ValidationRuleExpressionEditorProps = {
   value: string;
-  fields: ValidationRuleFieldDescriptor[];
+  fields: ExpressionFieldDescriptor[];
   editorFields: ValidationRuleEditorField[];
   onChange: (expression: string) => void;
   compileExpression?: typeof compileValidationRuleExpression;

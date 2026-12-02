@@ -7,11 +7,13 @@ import { themeCssVariables } from 'twenty-ui/theme';
 import { allowRequestsToTwentyIconsState } from '@/client-config/states/allowRequestsToTwentyIcons';
 import { RecordIdentifierBarCreatedAt } from '@/object-record/record-show/components/RecordIdentifierBarCreatedAt';
 import { recordStoreIdentifierFamilySelector } from '@/object-record/record-store/states/selectors/recordStoreIdentifierFamilySelector';
+import { newRecordTitleCellToOpenState } from '@/object-record/record-title-cell/states/newRecordTitleCellToOpenState';
 import { PAGE_LAYOUT_RECORD_IDENTIFIER_BAR_HEIGHT } from '@/page-layout/constants/PageLayoutRecordIdentifierBarHeight';
 import { PAGE_LAYOUT_RECORD_IDENTIFIER_BAR_SIDE_TRACK } from '@/page-layout/constants/PageLayoutRecordIdentifierBarSideTrack';
 import { TitleInput } from '@/ui/input/components/TitleInput';
 import { HeaderIdentifier } from '@/ui/layout/page/components/HeaderIdentifier';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
+import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 
@@ -78,6 +80,9 @@ export const CoreObjectIdentifierBar = ({
     recordStoreIdentifierFamilySelector,
     { recordId, allowRequestsToTwentyIcons },
   );
+  const [newRecordTitleCellToOpen, setNewRecordTitleCellToOpen] = useAtomState(
+    newRecordTitleCellToOpenState,
+  );
 
   const saveName = async () => {
     if (isReadOnly || !isDefined(editedName)) {
@@ -116,6 +121,8 @@ export const CoreObjectIdentifierBar = ({
               disabled={isReadOnly}
               value={editedName ?? name ?? ''}
               placeholder={namePlaceholder}
+              shouldFocus={newRecordTitleCellToOpen?.recordId === recordId}
+              onFocus={() => setNewRecordTitleCellToOpen(null)}
               textColor={
                 isNonEmptyString(editedName ?? name)
                   ? undefined

@@ -13,6 +13,9 @@ import { unwrapToolInput } from '@/ai/utils/tool-display/unwrapToolInput';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
+const getDisplayedToolName = (part: Parameters<typeof getToolName>[0]) =>
+  unwrapToolInput({ input: part.input, toolName: getToolName(part) }).toolName;
+
 export type AiChatMessageDisplayParts = ReturnType<
   typeof splitAiChatMessageParts
 > & {
@@ -46,8 +49,7 @@ export const useSplitAiChatMessageParts = () => {
         !(
           hasCodeExecutionData &&
           isToolUIPart(part) &&
-          unwrapToolInput({ input: part.input, toolName: getToolName(part) })
-            .toolName === 'code_interpreter'
+          getDisplayedToolName(part) === 'code_interpreter'
         ),
     );
     const { thinkingSteps, bodyParts, endsWithThinkingStep } =
@@ -58,10 +60,7 @@ export const useSplitAiChatMessageParts = () => {
           shouldToolPartRenderStandalone({
             toolPart: part,
             frontComponentId: frontComponentIdByToolName.get(
-              unwrapToolInput({
-                input: part.input,
-                toolName: getToolName(part),
-              }).toolName,
+              getDisplayedToolName(part),
             ),
             isFrontComponentPreviewEnabled,
           }),

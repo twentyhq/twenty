@@ -1,6 +1,6 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { type ValidationRuleFieldDescriptor } from 'twenty-shared/types';
+import { type ExpressionFieldDescriptor } from 'twenty-shared/types';
 import { Section } from 'twenty-ui/components/layout';
 import { IconAddressBook } from 'twenty-ui/icon';
 import { useIcons } from 'twenty-ui/icon/provider';
@@ -27,7 +27,7 @@ const StyledRow = styled.div`
 
 type SettingsValidationRuleFormProps = {
   objectMetadataItem: EnrichedObjectMetadataItem;
-  fields: ValidationRuleFieldDescriptor[];
+  fields: ExpressionFieldDescriptor[];
   editorFields: ValidationRuleEditorField[];
   values: ValidationRuleFormValues;
   onChange: (values: ValidationRuleFormValues) => void;
