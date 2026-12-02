@@ -43,18 +43,20 @@ const assertAggregatedValueOrThrow = ({
   return aggregatedValue;
 };
 
+export type FormulaSqlAggregate =
+  | { functionName: 'count' }
+  | {
+      functionName: Exclude<FormulaAggregateFunctionName, 'count'>;
+      aggregatedValue: FormulaSqlValue;
+    };
+
 export const compileFormulaSqlAggregateOrThrow = ({
   aggregate,
   relationFieldName,
   aggregationSource,
   condition,
 }: {
-  aggregate:
-    | { functionName: 'count' }
-    | {
-        functionName: Exclude<FormulaAggregateFunctionName, 'count'>;
-        aggregatedValue: FormulaSqlValue;
-      };
+  aggregate: FormulaSqlAggregate;
   relationFieldName: string;
   aggregationSource: FormulaSqlAggregationSource;
   condition?: FormulaSqlValue;
