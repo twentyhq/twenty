@@ -8,6 +8,7 @@ import { DEPENDENCY_LAYER_FIXTURE } from 'test/integration/logic-function-lambda
 import { type FlociLambdaDriver } from 'test/integration/logic-function-lambda/types/floci-lambda-driver.type';
 import { clearCachedLambdaFunctions } from 'test/integration/logic-function-lambda/utils/clear-cached-lambda-functions.util';
 import { getWorkspaceCustomFlatApplication } from 'test/integration/logic-function-lambda/utils/get-workspace-custom-flat-application.util';
+import { installStubExecutor } from 'test/integration/logic-function-lambda/utils/install-stub-executor.util';
 import { publishDependencyLayerFixture } from 'test/integration/logic-function-lambda/utils/publish-dependency-layer-fixture.util';
 import { switchToFlociLambdaDriver } from 'test/integration/logic-function-lambda/utils/switch-to-floci-lambda-driver.util';
 import { createOneLogicFunction } from 'test/integration/metadata/suites/logic-function/utils/create-logic-function.util';
@@ -79,6 +80,8 @@ const NODE_VERSION_SOURCE = `export const main = async (): Promise<object> => ({
 
 const buildVersionedSource = (version: number) =>
   `export const main = async (): Promise<object> => ({ version: ${version} });`;
+
+const STUB_EXECUTOR_RESULT = { executor: 'stub' };
 
 describe('Logic functions on the Lambda driver (integration)', () => {
   let flociLambdaDriver: FlociLambdaDriver;
@@ -474,6 +477,13 @@ describe('Logic functions on the Lambda driver (integration)', () => {
         FunctionName: logicFunctionId,
       });
 
+    const replaceExecutorWithStub = (logicFunctionId: string) =>
+      installStubExecutor({
+        lambdaClient: flociLambdaDriver.lambdaClient,
+        functionName: logicFunctionId,
+        result: STUB_EXECUTOR_RESULT,
+      });
+
     const tagExecutorVersion = async (
       logicFunctionId: string,
       executorVersion: number,
@@ -483,8 +493,6 @@ describe('Logic functions on the Lambda driver (integration)', () => {
         Tags: { [LAMBDA_EXECUTOR_VERSION_TAG]: String(executorVersion) },
       });
       await clearCachedLambdaFunctions();
-
-      return (await getLambda(logicFunctionId)).Configuration?.LastModified;
     };
 
     const setPrebuiltExecutionMode = async (logicFunctionId: string) => {
@@ -502,25 +510,22 @@ describe('Logic functions on the Lambda driver (integration)', () => {
     it(
       'redeploys the executor of a LIVE function on an older version',
       async () => {
-        const logicFunctionId = await createLogicFunction();
-
-        await runLogicFunction(logicFunctionId);
-
-        const lastModifiedBefore = await tagExecutorVersion(
-          logicFunctionId,
-          LAMBDA_EXECUTOR_VERSION - 1,
-        );
-
-        expect(await runLogicFunction(logicFunctionId)).toMatchObject({
-          status: LogicFunctionExecutionStatus.SUCCESS,
+        const logicFunctionId = await createLogicFunction({
+          sourceHandlerCode: buildVersionedSource(1),
         });
 
-        const lambda = await getLambda(logicFunctionId);
+        await runLogicFunction(logicFunctionId);
+        await replaceExecutorWithStub(logicFunctionId);
+        await tagExecutorVersion(logicFunctionId, LAMBDA_EXECUTOR_VERSION - 1);
 
-        expect(lambda.Tags?.[LAMBDA_EXECUTOR_VERSION_TAG]).toBe(
-          String(LAMBDA_EXECUTOR_VERSION),
-        );
-        expect(lambda.Configuration?.LastModified).not.toBe(lastModifiedBefore);
+        expect((await runLogicFunction(logicFunctionId)).data).toEqual({
+          version: 1,
+        });
+        expect(
+          (await getLambda(logicFunctionId)).Tags?.[
+            LAMBDA_EXECUTOR_VERSION_TAG
+          ],
+        ).toBe(String(LAMBDA_EXECUTOR_VERSION));
       },
       LAMBDA_TEST_TIMEOUT_MS,
     );
@@ -528,25 +533,22 @@ describe('Logic functions on the Lambda driver (integration)', () => {
     it(
       'leaves an executor on a newer version alone',
       async () => {
-        const logicFunctionId = await createLogicFunction();
-
-        await runLogicFunction(logicFunctionId);
-
-        const lastModifiedBefore = await tagExecutorVersion(
-          logicFunctionId,
-          LAMBDA_EXECUTOR_VERSION + 1,
-        );
-
-        expect(await runLogicFunction(logicFunctionId)).toMatchObject({
-          status: LogicFunctionExecutionStatus.SUCCESS,
+        const logicFunctionId = await createLogicFunction({
+          sourceHandlerCode: buildVersionedSource(1),
         });
 
-        const lambda = await getLambda(logicFunctionId);
+        await runLogicFunction(logicFunctionId);
+        await replaceExecutorWithStub(logicFunctionId);
+        await tagExecutorVersion(logicFunctionId, LAMBDA_EXECUTOR_VERSION + 1);
 
-        expect(lambda.Tags?.[LAMBDA_EXECUTOR_VERSION_TAG]).toBe(
-          String(LAMBDA_EXECUTOR_VERSION + 1),
+        expect((await runLogicFunction(logicFunctionId)).data).toEqual(
+          STUB_EXECUTOR_RESULT,
         );
-        expect(lambda.Configuration?.LastModified).toBe(lastModifiedBefore);
+        expect(
+          (await getLambda(logicFunctionId)).Tags?.[
+            LAMBDA_EXECUTOR_VERSION_TAG
+          ],
+        ).toBe(String(LAMBDA_EXECUTOR_VERSION + 1));
       },
       LAMBDA_TEST_TIMEOUT_MS,
     );
@@ -554,30 +556,27 @@ describe('Logic functions on the Lambda driver (integration)', () => {
     it(
       'reinstalls the bundle of a PREBUILT function on an older version',
       async () => {
-        const logicFunctionId = await createLogicFunction();
+        const logicFunctionId = await createLogicFunction({
+          sourceHandlerCode: buildVersionedSource(1),
+        });
 
         await setPrebuiltExecutionMode(logicFunctionId);
         await runLogicFunction(logicFunctionId);
+        await replaceExecutorWithStub(logicFunctionId);
+        await tagExecutorVersion(logicFunctionId, LAMBDA_EXECUTOR_VERSION - 1);
 
-        const lastModifiedBefore = await tagExecutorVersion(
-          logicFunctionId,
-          LAMBDA_EXECUTOR_VERSION - 1,
-        );
-
-        expect(await runLogicFunction(logicFunctionId)).toMatchObject({
-          status: LogicFunctionExecutionStatus.SUCCESS,
+        expect((await runLogicFunction(logicFunctionId)).data).toEqual({
+          version: 1,
         });
 
         const { checksum } = await getCoreRepository<LogicFunctionEntity>(
           LogicFunctionEntity,
         ).findOneByOrFail({ id: logicFunctionId });
-        const lambda = await getLambda(logicFunctionId);
 
-        expect(lambda.Tags).toMatchObject({
+        expect((await getLambda(logicFunctionId)).Tags).toMatchObject({
           [LAMBDA_EXECUTOR_VERSION_TAG]: String(LAMBDA_EXECUTOR_VERSION),
           [LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG]: checksum,
         });
-        expect(lambda.Configuration?.LastModified).not.toBe(lastModifiedBefore);
       },
       LAMBDA_TEST_TIMEOUT_MS,
     );
