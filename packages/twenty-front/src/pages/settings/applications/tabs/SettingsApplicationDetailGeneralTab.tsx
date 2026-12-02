@@ -12,6 +12,7 @@ import { useInstalledApplicationContent } from '@/settings/applications/hooks/us
 import { SettingsApplicationOverviewCard } from '@/settings/applications/components/SettingsApplicationOverviewCard';
 import { SettingsApplicationUninstallButton } from '@/settings/applications/components/SettingsApplicationUninstallButton';
 import { SettingsApplicationIframeMediaPermissionsSection } from '@/settings/applications/components/SettingsApplicationIframeMediaPermissionsSection';
+import { SettingsApplicationPendingPermissionsSection } from '@/settings/applications/components/SettingsApplicationPendingPermissionsSection';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
 import { isNonEmptyString } from '@sniptt/guards';
 import { SettingsPath } from 'twenty-shared/types';
@@ -51,6 +52,8 @@ type SettingsApplicationDetailGeneralTabProps = {
     | 'logicFunctions'
     | 'requestedIframeMediaPermissions'
     | 'grantedIframeMediaPermissions'
+    | 'version'
+    | 'pendingPermissions'
   >;
   displayName: string;
   description?: string;
@@ -211,6 +214,11 @@ export const SettingsApplicationDetailGeneralTab = ({
         />
       </Section.Root>
       {healthCheckBanner}
+      <SettingsApplicationPendingPermissionsSection
+        applicationId={application.id}
+        version={application.version}
+        pendingPermissions={application.pendingPermissions}
+      />
       {isNonEmptyArray(configurationLinks) && (
         <SettingsApplicationConfigurationSection
           applicationName={displayName}
