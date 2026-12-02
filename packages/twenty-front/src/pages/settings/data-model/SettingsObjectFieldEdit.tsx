@@ -142,7 +142,7 @@ export const SettingsObjectFieldEdit = () => {
 
   const { pageLayoutWidgetsReadingField } = usePageLayoutWidgetsReadingField({
     fieldUniversalIdentifier:
-      fieldMetadataItem?.universalIdentifier ?? fieldMetadataItem?.id ?? '',
+      fieldMetadataItem?.universalIdentifier ?? fieldMetadataItem?.id,
   });
   const pageLayoutWidgetsWarning = getFieldRemovalPageLayoutWidgetsWarning({
     pageLayoutWidgetsReadingField,
