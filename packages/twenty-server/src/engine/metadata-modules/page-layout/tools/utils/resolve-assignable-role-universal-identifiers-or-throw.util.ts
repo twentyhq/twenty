@@ -12,7 +12,7 @@ export const resolveAssignableRoleUniversalIdentifiersOrThrow = ({
   flatRoleMaps,
 }: {
   roleLabels: string[];
-  flatRoleMaps: FlatEntityMaps<FlatRole>;
+  flatRoleMaps: Pick<FlatEntityMaps<FlatRole>, 'byUniversalIdentifier'>;
 }): string[] => {
   const assignableFlatRoles = Object.values(
     flatRoleMaps.byUniversalIdentifier,

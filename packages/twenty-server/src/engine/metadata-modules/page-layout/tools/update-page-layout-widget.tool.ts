@@ -59,7 +59,7 @@ const updatePageLayoutWidgetSchema = z.object({
     .object({
       device: z.enum(CONDITIONAL_EVALUATION_DEVICES).optional(),
       roles: z
-        .array(z.string().trim().min(1))
+        .array(z.string().min(1))
         .optional()
         .describe('Role labels as shown in Settings > Roles'),
     })
