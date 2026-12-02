@@ -1,5 +1,6 @@
 import { type ConnectedAccount } from '@/accounts/types/ConnectedAccount';
 import { buildConnectedAccountSenderOptions } from '@/accounts/utils/buildConnectedAccountSenderOptions';
+import { filterConnectedAccountsAbleToSendEmail } from '@/accounts/utils/filterConnectedAccountsAbleToSendEmail';
 import { getMissingDraftEmailScopes } from '@/accounts/utils/hasMissingDraftEmailScopes';
 import { FormAdvancedTextFieldInput } from '@/advanced-text-editor/components/FormAdvancedTextFieldInput';
 import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
@@ -28,16 +29,8 @@ import { WorkflowVariablePicker } from '@/workflow/workflow-variables/components
 import { useQuery } from '@apollo/client/react';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useEffect, useState } from 'react';
-import {
-  ConnectedAccountProvider,
-  EmailOperation,
-  SettingsPath,
-} from 'twenty-shared/types';
-import {
-  canConnectedAccountPerformEmailOperation,
-  getSendableEmailHandles,
-  isDefined,
-} from 'twenty-shared/utils';
+import { ConnectedAccountProvider, SettingsPath } from 'twenty-shared/types';
+import { getSendableEmailHandles, isDefined } from 'twenty-shared/utils';
 import { isStandaloneVariableString } from 'twenty-shared/workflow';
 import { Callout } from 'twenty-ui/components/feedback';
 import { Dropdown } from 'twenty-ui/components/navigation';
@@ -174,12 +167,7 @@ export const WorkflowEditActionEmailBase = ({
       : null;
 
   const sendableAccounts = [
-    ...myAccounts.filter((connectedAccount) =>
-      canConnectedAccountPerformEmailOperation({
-        connectedAccount,
-        operation: EmailOperation.SEND,
-      }),
-    ),
+    ...filterConnectedAccountsAbleToSendEmail(myAccounts),
     ...(isDefined(otherAccount) ? [otherAccount] : []),
   ];
 
