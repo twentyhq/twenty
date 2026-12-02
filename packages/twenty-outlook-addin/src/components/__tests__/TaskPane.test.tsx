@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -105,5 +105,21 @@ describe('TaskPane', () => {
     await act(async () => markRead());
 
     expect(unread.refreshUnreadCount).toHaveBeenCalledTimes(1);
+  });
+
+  it('logs a failed mark-as-read and leaves the count as it was', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    inbox.updateInboxThreadState.mockRejectedValue(new Error('Offline'));
+
+    render(<TaskPane workspace={workspace} onSignOut={vi.fn()} />);
+
+    await userEvent.click(screen.getByRole('tab', { name: /Inbox/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Open thread' }));
+
+    await waitFor(() => expect(warn).toHaveBeenCalled());
+    expect(unread.refreshUnreadCount).not.toHaveBeenCalled();
+
+    warn.mockRestore();
   });
 });

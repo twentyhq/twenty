@@ -22,10 +22,12 @@ const openDraft = ({
   subject = '',
   to = [],
   toAddResult,
+  bodyType = 'text',
 }: {
   subject?: string;
   to?: string[];
   toAddResult?: Result;
+  bodyType?: 'text' | 'html';
 }) => {
   const draft = {
     itemType: 'message',
@@ -41,7 +43,7 @@ const openDraft = ({
     bcc: recipients([]),
     body: {
       getTypeAsync: (callback: (result: Result) => void) =>
-        callback(succeeded('text')),
+        callback(succeeded(bodyType)),
       setSelectedDataAsync: vi.fn(
         (
           _data: string,
@@ -89,6 +91,18 @@ describe('insertEmailProposalIntoDraft', () => {
     expect(draft.body.setSelectedDataAsync).toHaveBeenCalledWith(
       'Hello',
       { coercionType: 'text' },
+      expect.any(Function),
+    );
+  });
+
+  it('inserts the body as HTML into an HTML draft', async () => {
+    const draft = openDraft({ bodyType: 'html' });
+
+    await insertEmailProposalIntoDraft(proposal);
+
+    expect(draft.body.setSelectedDataAsync).toHaveBeenCalledWith(
+      '<p>Hello</p>',
+      { coercionType: 'html' },
       expect.any(Function),
     );
   });
