@@ -1,4 +1,4 @@
-import { matchSplitViewPagesFromWorkspacePathname } from '@/object-record/record-split-view/utils/matchSplitViewPagesFromWorkspacePathname';
+import { matchSplitViewListOrRecordPagesFromWorkspacePathname } from '@/object-record/record-split-view/utils/matchSplitViewListOrRecordPagesFromWorkspacePathname';
 import { useWorkspaceRouteObjects } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
 import { RouteContextStoreCoreObjectNameEffect } from '@/context-store/components/RouteContextStoreCoreObjectNameEffect';
 import { RouteContextStoreProviderEffect } from '@/context-store/components/RouteContextStoreProviderEffect';
@@ -50,7 +50,7 @@ const getViewId = ({
 export const RouteContextStoreProvider = () => {
   const location = useLocation();
   const routeObjects = useWorkspaceRouteObjects();
-  const recordPage = matchSplitViewPagesFromWorkspacePathname(
+  const recordPage = matchSplitViewListOrRecordPagesFromWorkspacePathname(
     location.pathname,
   )?.first;
   const isCoreWorkflowIndexPage = isMatchingLocation(

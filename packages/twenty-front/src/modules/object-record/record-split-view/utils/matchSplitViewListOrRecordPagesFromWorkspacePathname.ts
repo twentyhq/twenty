@@ -4,7 +4,9 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { matchSplitViewListOrRecordPageFromPathname } from '@/object-record/record-split-view/utils/matchSplitViewListOrRecordPageFromPathname';
 
-export const matchSplitViewPagesFromWorkspacePathname = (pathname: string) => {
+export const matchSplitViewListOrRecordPagesFromWorkspacePathname = (
+  pathname: string,
+) => {
   const splitViewMatch =
     matchPath(AppPath.RecordIndexSplitViewPage, pathname) ??
     matchPath(AppPath.RecordShowSplitViewPage, pathname);
