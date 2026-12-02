@@ -11,7 +11,6 @@ import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/wo
 import { type ToolProviderContext } from 'src/engine/core-modules/tool-provider/interfaces/tool-provider-context.type';
 import { type GenerateDescriptorOptions } from 'src/engine/core-modules/tool-provider/interfaces/generate-descriptor-options.type';
 import { type ToolProvider } from 'src/engine/core-modules/tool-provider/interfaces/tool-provider.interface';
-import { type ToolRetrievalOptions } from 'src/engine/core-modules/tool-provider/interfaces/tool-retrieval-options.type';
 
 import { ExceptionHandlerService } from 'src/engine/core-modules/exception-handler/exception-handler.service';
 import { TOOL_PROVIDERS } from 'src/engine/core-modules/tool-provider/constants/tool-providers.token';
@@ -518,31 +517,22 @@ export class ToolRegistryService {
 
   async getToolsByCategories(
     context: ToolProviderContext,
-    options: ToolRetrievalOptions = {},
-  ): Promise<ToolSet> {
-    const {
+    {
       categories,
-      excludeTools,
-      isToolOffered = () => true,
-      compactOutput,
-      spillLargeOutput,
-    } = options;
-
+      isToolOffered,
+    }: {
+      categories: ToolCategory[];
+      isToolOffered: (tool: ToolIndexEntry) => boolean;
+    },
+  ): Promise<ToolSet> {
     const descriptors = (
-      await this.getCatalog(context, {
-        categories,
-        excludeTools,
-        includeSchemas: true,
-      })
+      await this.getCatalog(context, { categories, includeSchemas: true })
     ).filter(isToolOffered);
 
-    const toolSet = this.hydrateToolSet(descriptors, context, {
-      compactOutput,
-      spillLargeOutput,
-    });
+    const toolSet = this.hydrateToolSet(descriptors, context);
 
     this.logger.log(
-      `Generated ${Object.keys(toolSet).length} tools for categories: [${categories?.join(', ') ?? 'all'}]`,
+      `Generated ${Object.keys(toolSet).length} tools for categories: [${categories.join(', ')}]`,
     );
 
     return toolSet;
