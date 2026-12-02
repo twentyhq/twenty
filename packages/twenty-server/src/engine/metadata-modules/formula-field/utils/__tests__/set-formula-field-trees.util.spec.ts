@@ -7,7 +7,7 @@ import {
 } from 'src/engine/metadata-modules/formula-field/__mocks__/formula-field-flat-entity-maps.mock';
 import { setFormulaFieldTrees } from 'src/engine/metadata-modules/formula-field/utils/set-formula-field-trees.util';
 
-const toFormula = (
+const toFormulaOrErrorMessages = (
   formulaTranspilationResult: ReturnType<typeof setFormulaFieldTrees>,
 ) =>
   formulaTranspilationResult.status === 'success'
@@ -15,7 +15,7 @@ const toFormula = (
     : formulaTranspilationResult.errors.map(({ message }) => message);
 
 const setGadgetFormulaTrees = (formula: Record<string, unknown> | null) =>
-  toFormula(
+  toFormulaOrErrorMessages(
     setFormulaFieldTrees({
       universalFlatFieldMetadata: getFlatFieldMetadataMock({
         universalIdentifier: 'gadget-margin-uid',
@@ -62,7 +62,7 @@ describe('setFormulaFieldTrees', () => {
     const formula = { expression: 'missing * 2' };
 
     expect(
-      toFormula(
+      toFormulaOrErrorMessages(
         setFormulaFieldTrees({
           universalFlatFieldMetadata: getFlatFieldMetadataMock({
             universalIdentifier: 'gadget-margin-uid',
@@ -92,7 +92,7 @@ describe('setFormulaFieldTrees', () => {
 
   it('should store a formula that aggregates related records when it is stored', () => {
     expect(
-      toFormula(
+      toFormulaOrErrorMessages(
         setFormulaFieldTrees({
           universalFlatFieldMetadata: getFlatFieldMetadataMock({
             universalIdentifier: 'supplier-average-price-uid',
@@ -125,7 +125,7 @@ describe('setFormulaFieldTrees', () => {
 
   it('should refuse an aggregate whose evaluation is left out, as it is computed on read', () => {
     expect(
-      toFormula(
+      toFormulaOrErrorMessages(
         setFormulaFieldTrees({
           universalFlatFieldMetadata: getFlatFieldMetadataMock({
             universalIdentifier: 'supplier-average-price-uid',
@@ -159,7 +159,7 @@ describe('setFormulaFieldTrees', () => {
     };
 
     expect(
-      toFormula(
+      toFormulaOrErrorMessages(
         setFormulaFieldTrees({
           universalFlatFieldMetadata: getFlatFieldMetadataMock({
             universalIdentifier: 'supplier-average-price-uid',
@@ -182,7 +182,7 @@ describe('setFormulaFieldTrees', () => {
       setGadgetFormulaTrees({ expression: 'price', evaluation: 'STORED' }),
     ).toMatchObject({ evaluation: 'STORED' });
     expect(
-      toFormula(
+      toFormulaOrErrorMessages(
         setFormulaFieldTrees({
           universalFlatFieldMetadata: getFlatFieldMetadataMock({
             universalIdentifier: 'supplier-average-price-uid',
@@ -207,7 +207,7 @@ describe('setFormulaFieldTrees', () => {
 
   it('should keep a stored formula stored when its new expression leaves the evaluation out', () => {
     expect(
-      toFormula(
+      toFormulaOrErrorMessages(
         setFormulaFieldTrees({
           universalFlatFieldMetadata: getFlatFieldMetadataMock({
             universalIdentifier: 'supplier-gadget-count-uid',
@@ -234,7 +234,7 @@ describe('setFormulaFieldTrees', () => {
 
   it('should compute a new formula on read when its evaluation is left out', () => {
     expect(
-      toFormula(
+      toFormulaOrErrorMessages(
         setFormulaFieldTrees({
           universalFlatFieldMetadata: getFlatFieldMetadataMock({
             universalIdentifier: 'supplier-gadget-count-uid',
@@ -293,7 +293,7 @@ describe('setFormulaFieldTrees', () => {
     'should $reason when the evaluation is left out',
     ({ expression, existingFormula, formula }) => {
       expect(
-        toFormula(
+        toFormulaOrErrorMessages(
           setFormulaFieldTrees({
             universalFlatFieldMetadata: getFlatFieldMetadataMock({
               universalIdentifier: 'gadget-margin-uid',
