@@ -86,4 +86,8 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
     label: msg`Dashboard filters`,
     description: msg`Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it.`,
   },
+  [FeatureFlagKey.IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED]: {
+    label: msg`Logic function egress proxy`,
+    description: msg`Send logic function traffic through the egress proxy, which only connects each run to the hosts its app declared.`,
+  },
 };

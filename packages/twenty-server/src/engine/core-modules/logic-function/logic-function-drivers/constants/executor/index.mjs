@@ -1,5 +1,6 @@
 import { promises as fs } from 'fs';
 import { createHash } from 'crypto';
+import http from 'http';
 
 import { claimOutboundHostGuardOrThrow } from './outbound-host-guard.mjs';
 
@@ -13,6 +14,30 @@ Object.defineProperty(globalThis, 'JSON', {
 
 const outboundHostGuard = claimOutboundHostGuardOrThrow();
 
+let restoreDirectEgress = null;
+
+// Returns the proxy host, which the guard must allow since it sees connections to the proxy.
+const routeEgress = (env) => {
+  restoreDirectEgress?.();
+  restoreDirectEgress = null;
+
+  const egressProxyUrl = env?.TWENTY_EGRESS_PROXY_URL;
+
+  if (!egressProxyUrl) {
+    return [];
+  }
+
+  restoreDirectEgress = http.setGlobalProxyFromEnv({
+    HTTP_PROXY: egressProxyUrl,
+    HTTPS_PROXY: egressProxyUrl,
+    NO_PROXY: env.TWENTY_INTERNAL_API_URL
+      ? new URL(env.TWENTY_INTERNAL_API_URL).hostname
+      : '',
+  });
+
+  return [new URL(egressProxyUrl).hostname.replace(/^\[|\]$/g, '')];
+};
+
 export const handler = async (event) => {
   const { code, params, context, env, handlerName, isWarmUp } = event;
 
@@ -23,9 +48,14 @@ export const handler = async (event) => {
     // oxlint-disable-next-line no-undef
     process.env = { ...process.env, ...(env ?? {}) };
 
+    const egressProxyHosts = routeEgress(env);
+
     // Not lifted on return, so work the bundle deferred stays restricted until the next invocation.
     if (env?.TWENTY_ALLOWED_OUTBOUND_HOSTS) {
-      outboundHostGuard.restrict(JSON.parse(env.TWENTY_ALLOWED_OUTBOUND_HOSTS));
+      outboundHostGuard.restrict([
+        ...JSON.parse(env.TWENTY_ALLOWED_OUTBOUND_HOSTS),
+        ...egressProxyHosts,
+      ]);
     } else {
       outboundHostGuard.lift();
     }

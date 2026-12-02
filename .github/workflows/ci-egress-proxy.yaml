@@ -1,0 +1,58 @@
+name: CI Egress Proxy
+
+on:
+  pull_request:
+    branches: [main]
+  merge_group:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  changed-files-check:
+    if: github.event_name != 'merge_group'
+    uses: ./.github/workflows/changed-files.yaml
+    with:
+      # The end-to-end spec runs the logic function bootstrap from twenty-server through the proxy.
+      files: |
+        packages/twenty-egress-proxy/**
+        packages/twenty-shared/**
+        packages/twenty-server/src/engine/core-modules/logic-function/logic-function-drivers/constants/executor/**
+        packages/twenty-oxlint-rules/**
+        .github/actions/yarn-install/**
+        .github/workflows/ci-egress-proxy.yaml
+        package.json
+        yarn.lock
+        nx.json
+        tsconfig.base.json
+  egress-proxy-test:
+    needs: changed-files-check
+    if: needs.changed-files-check.outputs.any_changed == 'true'
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - name: Install dependencies
+        uses: ./.github/actions/yarn-install
+      - name: Build
+        run: npx nx build twenty-egress-proxy
+      - name: Lint
+        run: npx nx lint twenty-egress-proxy
+      - name: Typecheck
+        run: npx nx typecheck twenty-egress-proxy
+      - name: Test
+        run: npx nx test twenty-egress-proxy
+  ci-egress-proxy-status-check:
+    if: always() && !cancelled()
+    timeout-minutes: 5
+    runs-on: ${{ github.event_name == 'merge_group' && 'ubuntu-latest-2-cores' || 'ubuntu-latest' }}
+    needs: [changed-files-check, egress-proxy-test]
+    steps:
+      - name: Fail job if any needs failed
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1

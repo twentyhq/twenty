@@ -17,6 +17,7 @@ import {
   type LogicFunctionExecutionContext,
   type LogicFunctionRetryContext,
 } from 'twenty-shared/logic-function';
+import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { Repository } from 'typeorm';
 import { v4 } from 'uuid';
@@ -400,15 +401,16 @@ export class LogicFunctionExecutorService {
     retry = { retryCount: 0, maxRetries: 0 },
     withheldServerVariableNames,
   }: ExecutionArgs): Promise<LogicFunctionExecuteResult> {
-    const { envVariables, secretValues } = await this.getExecutionEnvVariables({
-      workspaceId,
-      flatApplication,
-      flatApplicationVariableMaps,
-      userId,
-      userWorkspaceId,
-      workspaceDeletionRequestTimestamp,
-      withheldServerVariableNames,
-    });
+    const { envVariables, secretValues, allowedOutboundHosts } =
+      await this.getExecutionEnvVariables({
+        workspaceId,
+        flatApplication,
+        flatApplicationVariableMaps,
+        userId,
+        userWorkspaceId,
+        workspaceDeletionRequestTimestamp,
+        withheldServerVariableNames,
+      });
 
     // A warm container can still hold another member's value from an earlier invocation.
     const getRedactionSecretValues = async (): Promise<string[] | null> => {
@@ -441,6 +443,10 @@ export class LogicFunctionExecutorService {
     });
 
     const driver = this.logicFunctionDriverFactory.getCurrentDriver();
+    const { featureFlagsMap } = await this.workspaceCacheService.getOrRecompute(
+      workspaceId,
+      ['featureFlagsMap'],
+    );
 
     let resultLogicFunction: LogicFunctionExecuteResult;
 
@@ -452,6 +458,11 @@ export class LogicFunctionExecutorService {
         context,
         env: envVariables,
         timeoutMs: flatLogicFunction.timeoutSeconds * 1_000,
+        egressProxy: featureFlagsMap[
+          FeatureFlagKey.IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED
+        ]
+          ? { allowedOutboundHosts }
+          : undefined,
       });
     } catch (error) {
       const redactionSecretValues = await getRedactionSecretValues();
@@ -804,6 +815,7 @@ export class LogicFunctionExecutorService {
       secretValues: Object.entries(envVariables)
         .filter(([key]) => secretKeys.has(key))
         .map(([, value]) => value),
+      allowedOutboundHosts,
     };
   }
 

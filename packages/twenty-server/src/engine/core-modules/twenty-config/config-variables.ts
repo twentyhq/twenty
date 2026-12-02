@@ -943,6 +943,26 @@ export class ConfigVariables {
   LOGIC_FUNCTION_LAMBDA_ENDPOINT?: string;
 
   @ConfigVariablesMetadata({
+    group: ConfigVariablesGroup.LOGIC_FUNCTION_CONFIG,
+    description:
+      'URL of the egress proxy that Lambda logic functions go through when IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED is on for their workspace (e.g. http://egress-proxy:3128)',
+    type: ConfigVariableType.STRING,
+  })
+  @IsUrl({ require_tld: false, require_protocol: true })
+  @IsOptional()
+  LOGIC_FUNCTION_EGRESS_PROXY_URL?: string;
+
+  @ConfigVariablesMetadata({
+    group: ConfigVariablesGroup.LOGIC_FUNCTION_CONFIG,
+    isSensitive: true,
+    description:
+      'Ed25519 private key, PEM or its base64 body, that signs the token of each run sent through the egress proxy. The proxy holds the matching public key.',
+    type: ConfigVariableType.STRING,
+  })
+  @IsOptional()
+  LOGIC_FUNCTION_EGRESS_PROXY_TOKEN_PRIVATE_KEY?: string;
+
+  @ConfigVariablesMetadata({
     group: ConfigVariablesGroup.CODE_INTERPRETER_CONFIG,
     description:
       'Code interpreter driver type - LOCAL for development (unsafe), E2B for sandboxed execution',
