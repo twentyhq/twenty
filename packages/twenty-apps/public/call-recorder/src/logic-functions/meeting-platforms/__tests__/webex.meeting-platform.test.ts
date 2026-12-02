@@ -23,35 +23,38 @@ describe('Webex meeting platform', () => {
 
   it('keeps the meeting tracking id of a join page', () => {
     expect(
-      normalizeConferenceLinkUrl(
-        'https://acme.webex.com/acme/j.php?MTID=m0a1b2c3d&sid=123',
-      ),
+      normalizeConferenceLinkUrl({
+        conferenceLinkUrl:
+          'https://acme.webex.com/acme/j.php?MTID=m0a1b2c3d&sid=123',
+      }),
     ).toBe('acme.webex.com/acme/j.php?mtid=m0a1b2c3d');
   });
 
   it('tells apart two meetings on the same site', () => {
     expect(
-      normalizeConferenceLinkUrl(
-        'https://acme.webex.com/acme/j.php?MTID=m0a1b2c3d',
-      ),
+      normalizeConferenceLinkUrl({
+        conferenceLinkUrl: 'https://acme.webex.com/acme/j.php?MTID=m0a1b2c3d',
+      }),
     ).not.toBe(
-      normalizeConferenceLinkUrl(
-        'https://acme.webex.com/acme/j.php?MTID=m9f8e7d6c',
-      ),
+      normalizeConferenceLinkUrl({
+        conferenceLinkUrl: 'https://acme.webex.com/acme/j.php?MTID=m9f8e7d6c',
+      }),
     );
   });
 
   it('keeps the whole query of a join page without a meeting tracking id', () => {
     expect(
-      normalizeConferenceLinkUrl('https://acme.webex.com/acme/j.php?ED=42'),
+      normalizeConferenceLinkUrl({
+        conferenceLinkUrl: 'https://acme.webex.com/acme/j.php?ED=42',
+      }),
     ).toBe('acme.webex.com/acme/j.php?ed=42');
   });
 
   it('drops the query of a personal room link', () => {
     expect(
-      normalizeConferenceLinkUrl(
-        'https://acme.webex.com/meet/ada?launchApp=true',
-      ),
+      normalizeConferenceLinkUrl({
+        conferenceLinkUrl: 'https://acme.webex.com/meet/ada?launchApp=true',
+      }),
     ).toBe('acme.webex.com/meet/ada');
   });
 });

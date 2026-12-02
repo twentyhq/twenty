@@ -59,12 +59,16 @@ describe('Zoom meeting platform', () => {
     ['https://us06web.zoom.us/w/987654321?tk=token', 'zoom.us/w/987654321'],
     ['https://agency.zoomgov.com/j/123456789', 'zoomgov.com/j/123456789'],
   ])('identifies %s by its meeting id', (link, expected) => {
-    expect(normalizeConferenceLinkUrl(link)).toBe(expected);
+    expect(normalizeConferenceLinkUrl({ conferenceLinkUrl: link })).toBe(
+      expected,
+    );
   });
 
   it('keeps the subdomain of a personal link', () => {
-    expect(normalizeConferenceLinkUrl('https://acme.zoom.us/my/ada')).toBe(
-      'acme.zoom.us/my/ada',
-    );
+    expect(
+      normalizeConferenceLinkUrl({
+        conferenceLinkUrl: 'https://acme.zoom.us/my/ada',
+      }),
+    ).toBe('acme.zoom.us/my/ada');
   });
 });

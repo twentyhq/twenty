@@ -11,8 +11,11 @@ meeting. Each platform has one file here.
   meeting has several spellings of its link, such as Zoom subdomains or the
   Webex `MTID` query parameter. It receives the link as parsed by
   `parseConferenceLinkUrl`: lowercased, split into host and path and query
-  string, without its protocol, `www.`, fragment and trailing slash. Without it,
-  the identity is that host and path.
+  string, without its protocol, `www.`, fragment and trailing slash. It also
+  receives the event's description: a Teams short link (`/meet/<id>`) shares
+  nothing with the meeting's long link, so Teams reads the thread id from the
+  long link in the invitation text. Without it, the identity is that host and
+  path.
 
 `MEETING_PLATFORMS` is ordered by precedence: when a location or description
 links to several platforms, the first platform in the list wins, so a pasted

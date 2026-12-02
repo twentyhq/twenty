@@ -2,7 +2,8 @@ import { type NormalizedConferenceLink } from 'src/logic-functions/meeting-platf
 
 export type MeetingPlatform = {
   joinUrlPattern: RegExp;
-  identifyMeeting?: (
-    conferenceLink: NormalizedConferenceLink,
-  ) => string | undefined;
+  identifyMeeting?: (meeting: {
+    conferenceLink: NormalizedConferenceLink;
+    description: string | undefined;
+  }) => string | undefined;
 };

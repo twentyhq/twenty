@@ -8,7 +8,7 @@ const ZOOM_MEETING_ID_PATH_PATTERN =
 export const ZOOM_MEETING_PLATFORM: MeetingPlatform = {
   joinUrlPattern:
     /https:\/\/(?:[\w-]+\.)*(?:zoom\.us|zoomgov\.com)\/(?:j|my|s|w|wc\/join)\/[^\s"'<>\\]+/i,
-  identifyMeeting: ({ hostAndPath }) => {
+  identifyMeeting: ({ conferenceLink: { hostAndPath } }) => {
     const zoomMeetingIdMatch = hostAndPath.match(ZOOM_MEETING_ID_PATH_PATTERN);
 
     if (isNull(zoomMeetingIdMatch)) {

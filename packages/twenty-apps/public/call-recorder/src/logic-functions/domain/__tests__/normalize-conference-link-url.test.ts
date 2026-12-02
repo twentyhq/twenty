@@ -6,7 +6,9 @@ describe('normalizeConferenceLinkUrl', () => {
   it.each([undefined, 42, '', '   ', 'https://', 'https://#fragment'])(
     'returns undefined for %j',
     (conferenceLinkUrl) => {
-      expect(normalizeConferenceLinkUrl(conferenceLinkUrl)).toBeUndefined();
+      expect(
+        normalizeConferenceLinkUrl({ conferenceLinkUrl: conferenceLinkUrl }),
+      ).toBeUndefined();
     },
   );
 });

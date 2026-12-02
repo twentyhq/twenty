@@ -6,7 +6,7 @@ const WEBEX_JOIN_PAGE_PATTERN = /(?:^|\.)webex\.com\/[\w-]+\/j\.php$/;
 export const WEBEX_MEETING_PLATFORM: MeetingPlatform = {
   joinUrlPattern:
     /https:\/\/(?:[\w-]+\.)*webex\.com\/(?:meet\/|join\/|[\w-]+\/j\.php\?)[^\s"'<>\\]+/i,
-  identifyMeeting: ({ hostAndPath, query }) => {
+  identifyMeeting: ({ conferenceLink: { hostAndPath, query } }) => {
     if (
       !WEBEX_JOIN_PAGE_PATTERN.test(hostAndPath) ||
       !isNonEmptyString(query)

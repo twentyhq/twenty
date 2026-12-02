@@ -5,9 +5,13 @@ import { MEETING_PLATFORMS } from 'src/logic-functions/meeting-platforms/meeting
 import { parseConferenceLinkUrl } from 'src/logic-functions/meeting-platforms/parse-conference-link-url.util';
 import { isNonEmptyString } from 'src/logic-functions/utils/is-non-empty-string.util';
 
-export const normalizeConferenceLinkUrl = (
-  conferenceLinkUrl: unknown,
-): string | undefined => {
+export const normalizeConferenceLinkUrl = ({
+  conferenceLinkUrl,
+  description,
+}: {
+  conferenceLinkUrl: unknown;
+  description?: string;
+}): string | undefined => {
   if (!isNonEmptyString(conferenceLinkUrl)) {
     return undefined;
   }
@@ -19,7 +23,7 @@ export const normalizeConferenceLinkUrl = (
   }
 
   for (const { identifyMeeting } of MEETING_PLATFORMS) {
-    const meetingIdentity = identifyMeeting?.(conferenceLink);
+    const meetingIdentity = identifyMeeting?.({ conferenceLink, description });
 
     if (isDefined(meetingIdentity)) {
       return meetingIdentity;
