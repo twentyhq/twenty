@@ -255,7 +255,7 @@ export const validateFlatFieldMetadataFormula = ({
       const compilation = compileFormulaExpression({
         expression: formulaExpression,
         fields,
-        // Left unset when the setter could not compile the formula, so it follows from the expression
+        // The setter writes it on a formula it could not compile, so the error names the evaluation it was compiled with
         evaluation: formula?.evaluation,
       });
 

@@ -250,6 +250,7 @@ describe('Stored formula fields', () => {
       name: 'gadgetCount',
       type: FieldMetadataType.NUMBER,
       expression: 'count(gadgets)',
+      evaluation: 'STORED',
     });
 
     gadgetCountFieldMetadataId = gadgetCountField.id;
@@ -261,18 +262,21 @@ describe('Stored formula fields', () => {
       name: 'stockValue',
       type: FieldMetadataType.NUMBER,
       expression: 'sum(gadgets.price, gadgets.quantity > 0)',
+      evaluation: 'STORED',
     });
     await createField({
       objectMetadataId: supplierObjectMetadataId,
       name: 'lastReleasedAt',
       type: FieldMetadataType.DATE_TIME,
       expression: 'max(gadgets.releasedAt)',
+      evaluation: 'STORED',
     });
     await createField({
       objectMetadataId: supplierObjectMetadataId,
       name: 'weightedCount',
       type: FieldMetadataType.NUMBER,
       expression: 'count(gadgets) * weight',
+      evaluation: 'STORED',
     });
 
     const averagePriceField = await createField({
@@ -676,7 +680,10 @@ describe('Stored formula fields', () => {
       input: {
         idToUpdate: averagePriceFieldMetadataId,
         updatePayload: {
-          formula: { expression: 'count(gadgets, gadgets.quantity > 0)' },
+          formula: {
+            expression: 'count(gadgets, gadgets.quantity > 0)',
+            evaluation: 'STORED',
+          },
         },
       },
       gqlFields: 'id',
