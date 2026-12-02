@@ -38,6 +38,32 @@ it('round trips a record link with escaped IDs, global parameters and pane-local
   expect(buildSplitViewPathFromPaneLocations(panes)).toBe(path);
 });
 
+it('preserves pane query parameters with names similar to the fragment key', () => {
+  const path = buildSplitViewPathFromPaneLocations({
+    firstPaneLocation: {
+      pathname: '/objects/companies',
+      search: '?secondPaneUrlFragment=list-value',
+      hash: '',
+    },
+    secondPaneLocation: {
+      pathname: '/object/company/record-id',
+      search: '?urlFragment=record-value&urlFragment=another-value',
+      hash: '#activity',
+    },
+  });
+  assertIsDefinedOrThrow(path);
+
+  const url = new URL(path, 'https://example.com');
+  expect(url.searchParams.get('split.urlFragment')).toBe('activity');
+  expect(parseSplitViewPathIntoPaneLocations(url)).toMatchObject({
+    firstPaneLocation: { search: '?secondPaneUrlFragment=list-value' },
+    secondPaneLocation: {
+      search: '?urlFragment=record-value&urlFragment=another-value',
+      hash: '#activity',
+    },
+  });
+});
+
 it('rejects a workspace settings page as a secondary record pane', () => {
   const url = new URL(
     'https://example.com/objects/people/split/settings/profile',

@@ -2,6 +2,7 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { type Path } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
 
+import { SPLIT_VIEW_SEARCH_PARAMETER_PREFIX } from '@/object-record/record-split-view/constants/SplitViewSearchParameterPrefix';
 import { SPLIT_VIEW_SECOND_PANE_URL_FRAGMENT_SEARCH_PARAMETER } from '@/object-record/record-split-view/constants/SplitViewSecondPaneUrlFragmentSearchParameter';
 import { SPLIT_VIEW_SECOND_PANE_SEARCH_PARAMETER_PREFIX } from '@/object-record/record-split-view/constants/SplitViewSecondPaneSearchParameterPrefix';
 import { type SplitViewPaneLocations } from '@/object-record/record-split-view/types/SplitViewPaneLocations';
@@ -33,7 +34,6 @@ export const parseSplitViewPathIntoPaneLocations = ({
   const secondPaneUrlFragment = searchParams.get(
     SPLIT_VIEW_SECOND_PANE_URL_FRAGMENT_SEARCH_PARAMETER,
   );
-  searchParams.delete(SPLIT_VIEW_SECOND_PANE_URL_FRAGMENT_SEARCH_PARAMETER);
 
   for (const [key, value] of searchParams) {
     if (key.startsWith(SPLIT_VIEW_SECOND_PANE_SEARCH_PARAMETER_PREFIX)) {
@@ -41,7 +41,10 @@ export const parseSplitViewPathIntoPaneLocations = ({
         key.slice(SPLIT_VIEW_SECOND_PANE_SEARCH_PARAMETER_PREFIX.length),
         value,
       );
-    } else {
+      continue;
+    }
+
+    if (!key.startsWith(SPLIT_VIEW_SEARCH_PARAMETER_PREFIX)) {
       firstPaneSearchParams.append(key, value);
     }
   }
