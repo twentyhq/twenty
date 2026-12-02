@@ -16,12 +16,12 @@ export const getSplitViewCallerState = (state: unknown): unknown => {
   if (Object.hasOwn(metadata, 'callerState')) {
     return metadata.callerState;
   }
-  const containsPaneHistory =
+  const hasPaneHistory =
     'initialListPath' in metadata ||
     'parentViews' in metadata ||
     'standaloneRecordPathname' in metadata ||
     'secondPaneRevealId' in metadata;
-  if (!containsPaneHistory) {
+  if (!hasPaneHistory) {
     return state;
   }
   return Object.keys(callerState).length > 0 ? callerState : null;

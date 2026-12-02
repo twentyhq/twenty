@@ -39,12 +39,12 @@ export const getSplitViewNavigation = ({
     destination,
     currentPaneLocation.pathname,
   );
-  const staysInCurrentPane =
+  const shouldStayInCurrentPane =
     shouldStayInPane ||
     destinationLocation.pathname === currentPaneLocation.pathname;
-  const destinationPane = staysInCurrentPane ? pane : 'second';
+  const destinationPane = shouldStayInCurrentPane ? pane : 'second';
   const shouldMoveSecondPaneToFirst =
-    !staysInCurrentPane &&
+    !shouldStayInCurrentPane &&
     pane === 'second' &&
     firstPaneLocation.type === 'list';
 
@@ -79,7 +79,7 @@ export const getSplitViewNavigation = ({
           : undefined,
         destinationPane,
         shouldKeepDestinationParentView:
-          staysInCurrentPane ||
+          shouldStayInCurrentPane ||
           destinationLocation.pathname === secondPaneLocation.pathname,
         parentView,
       }),
