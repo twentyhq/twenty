@@ -156,7 +156,7 @@ const Panel = styled.div`
   @keyframes integratorLedgerPanelIn {
     from {
       opacity: 0;
-      transform: translateY(28px);
+      transform: translateY(${spacing(7)});
     }
 
     to {
@@ -168,7 +168,7 @@ const Panel = styled.div`
   @keyframes integratorLedgerRowIn {
     from {
       opacity: 0;
-      transform: translateY(12px);
+      transform: translateY(${spacing(3)});
     }
 
     to {
@@ -215,13 +215,13 @@ const PileArea = styled.div`
 // The pile's stage: the camera frames the full pile in it at any height
 // (MONEY_MODEL_SETTINGS).
 const ModelFrame = styled.div`
-  height: 320px;
+  height: ${spacing(80)};
   width: 100%;
 
   @container (min-width: 880px) {
     flex: 1;
     height: auto;
-    min-height: 480px;
+    min-height: ${spacing(120)};
   }
 `;
 
@@ -318,19 +318,19 @@ const Slider = styled.input`
     background-color: ${semanticColor.ink};
     border: none;
     border-radius: ${radius(1)};
-    box-shadow: 0 0 0 4px ${semanticColor.line};
-    height: 16px;
+    box-shadow: 0 0 0 ${spacing(1)} ${semanticColor.line};
+    height: ${spacing(4)};
     transition: box-shadow ${DURATION.xxs} ${EASING.gentle};
-    width: 16px;
+    width: ${spacing(4)};
   }
 
   &::-moz-range-thumb {
     background-color: ${semanticColor.ink};
     border: none;
     border-radius: ${radius(1)};
-    box-shadow: 0 0 0 4px ${semanticColor.line};
-    height: 16px;
-    width: 16px;
+    box-shadow: 0 0 0 ${spacing(1)} ${semanticColor.line};
+    height: ${spacing(4)};
+    width: ${spacing(4)};
   }
 
   &:hover::-webkit-slider-thumb,

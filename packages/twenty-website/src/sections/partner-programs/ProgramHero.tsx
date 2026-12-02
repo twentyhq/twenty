@@ -36,8 +36,7 @@ const VisualStage = styled.div`
 
 // Without a visual, the room under the actions for the backdrop's banner:
 // the gap down to the visual, then the banner itself, as a visual would
-// take. The banner shrinks with the width, so the room does too; at desktop
-// it is the shared height (belowActionsPx).
+// take. The banner shrinks with the width, so the room does too.
 const BackdropRoom = styled.div`
   height: calc(
     ${HERO_COMPOSITION.ctaToVisualGapPx}px +

@@ -3,7 +3,6 @@ export { ProgramStrip } from './ProgramStrip';
 export { ProgramStripSection } from './ProgramStripSection';
 export { CREATOR_STEPS } from './creator-steps.data';
 export { ProgramHero } from './ProgramHero';
-export { INTEGRATOR_HERO_BACKDROP } from './integrator-hero-backdrop';
 export { INTEGRATOR_STEPPER_STEPS } from './integrator-stepper-steps.data';
 export { IntegratorApplyButton } from './IntegratorApplyButton';
 export { IntegratorEarnings } from './IntegratorEarnings';
