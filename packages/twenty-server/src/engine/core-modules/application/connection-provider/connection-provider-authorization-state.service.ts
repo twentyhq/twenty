@@ -92,16 +92,7 @@ export class ConnectionProviderAuthorizationStateService {
   }
 
   async verifyOrThrow(state: string): Promise<AppOAuthStateJwtPayload> {
-    // A repeated `state` query parameter reaches this method as an array. The check is a plain
-    // typeof because that is the form the code scanner recognises.
-    if (typeof state !== 'string') {
-      throw new ConnectionProviderException(
-        'OAuth state signature invalid or expired',
-        ConnectionProviderExceptionCode.INVALID_STATE,
-      );
-    }
-
-    const signedState = await this.resolveSignedState(state);
+    const signedState = await this.resolveSignedStateOrThrow(state);
     const verified: AppOAuthStateJwtPayload = await this.jwtWrapperService
       .verifyJwtToken(signedState)
       .catch((error: unknown) => {
@@ -125,7 +116,7 @@ export class ConnectionProviderAuthorizationStateService {
     return verified;
   }
 
-  private async resolveSignedState(state: string): Promise<string> {
+  private async resolveSignedStateOrThrow(state: string): Promise<string> {
     // A signed state carries dots and a reference never does, so the custom flow needs no cache read.
     if (state.includes('.')) {
       return state;
@@ -135,7 +126,14 @@ export class ConnectionProviderAuthorizationStateService {
       buildStateReferenceCacheKey(state),
     );
 
-    return signedState ?? state;
+    if (!isDefined(signedState)) {
+      throw new ConnectionProviderException(
+        'OAuth state signature invalid or expired',
+        ConnectionProviderExceptionCode.INVALID_STATE,
+      );
+    }
+
+    return signedState;
   }
 
   async consumeFlowSecretsOrThrow(

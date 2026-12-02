@@ -607,6 +607,24 @@ describe('app connection OAuth callback', () => {
     expect(await readAccounts()).toEqual([]);
   });
 
+  it('rejects a repeated state before exchanging a code or executing the app', async () => {
+    const state = await authorize();
+    const response = await request(`http://localhost:${APP_PORT}`)
+      .get('/auth/apps/callback')
+      .set('Cookie', browserCookie ?? '')
+      .query(`state=${state}&state=${state}&code=team-a:first`);
+
+    expect(response.status).toBe(302);
+    await waitForAllJobsToFinish();
+
+    expect(
+      new URL(response.headers.location).searchParams.has('errorMessage'),
+    ).toBe(true);
+    expect(tokenExchanges).toEqual([]);
+    expect(readExecutions(onConnectExecutionsUrl)).toEqual([]);
+    expect(await readAccounts()).toEqual([]);
+  });
+
   describe('identify function owned by another application', () => {
     const OTHER_APPLICATION_IDENTIFIER = v4();
     const OTHER_IDENTIFY_ACCOUNT_IDENTIFIER = v4();

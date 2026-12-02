@@ -192,12 +192,16 @@ export class ConnectionProviderOAuthController {
   @Get('callback')
   async callback(
     @Query('code') code: string,
-    @Query('state') state: string,
+    @Query('state') stateQueryParameter: string | string[] | undefined,
     @Query('error') errorParam: string | undefined,
     @Query('error_description') errorDescription: string | undefined,
     @Req() req: Request,
     @Res() res: Response,
   ) {
+    // A repeated `state` arrives as an array; typeof is the narrowing CodeQL recognises.
+    const state =
+      typeof stateQueryParameter === 'string' ? stateQueryParameter : undefined;
+
     const workspaceHostCallbackUrl =
       await this.flowRedirectService.findWorkspaceHostCallbackUrl({
         request: req,
