@@ -1,5 +1,8 @@
 import { DEFAULT_VIEW_GROUP_LOAD_LIMIT } from 'twenty-shared/constants';
-import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
+import {
+  STANDARD_OBJECTS,
+  type StandardObjectDefinition,
+} from 'twenty-shared/metadata';
 import {
   type AggregateOperations,
   ViewType,
@@ -67,14 +70,11 @@ export const createStandardViewFlatMetadata = <
   twentyStandardApplicationId,
   now,
 }: CreateStandardViewArgs<O>): FlatView => {
-  const standardObject: {
-    fields: Record<PropertyKey, { universalIdentifier: string }>;
-    views?: Record<PropertyKey, { universalIdentifier: string }>;
-  } = STANDARD_OBJECTS[objectName];
+  const standardObject: StandardObjectDefinition = STANDARD_OBJECTS[objectName];
   const viewDefinition = standardObject.views?.[viewName];
 
   if (!isDefined(viewDefinition)) {
-    throw new Error(`Invalid configuration ${objectName} ${viewName.toString}`);
+    throw new Error(`Invalid configuration ${objectName} ${String(viewName)}`);
   }
 
   const objectMetadataId =
@@ -134,9 +134,7 @@ export const createStandardViewFlatMetadata = <
   const listPinnedFieldMetadataUniversalIdentifier = isDefined(
     listPinnedFieldName,
   )
-    ? // @ts-expect-error ignore
-      STANDARD_OBJECTS[objectName].fields[listPinnedFieldName]
-        .universalIdentifier
+    ? standardObject.fields[listPinnedFieldName].universalIdentifier
     : null;
 
   return {
