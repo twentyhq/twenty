@@ -5,7 +5,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { SPLIT_VIEW_SECOND_PANE_URL_FRAGMENT_SEARCH_PARAMETER } from '@/object-record/record-split-view/constants/SplitViewSecondPaneUrlFragmentSearchParameter';
 import { SPLIT_VIEW_SECOND_PANE_SEARCH_PARAMETER_PREFIX } from '@/object-record/record-split-view/constants/SplitViewSecondPaneSearchParameterPrefix';
 import { type SplitViewPaneLocations } from '@/object-record/record-split-view/types/SplitViewPaneLocations';
-import { parseSplitViewWorkspacePathname } from '@/object-record/record-split-view/utils/parseSplitViewWorkspacePathname';
+import { parseSplitViewPagesFromWorkspacePathname } from '@/object-record/record-split-view/utils/parseSplitViewPagesFromWorkspacePathname';
 
 const toSearch = (searchParams: URLSearchParams) => {
   const serializedSearchParams = searchParams.toString();
@@ -20,7 +20,7 @@ export const parseSplitViewPathIntoPaneLocations = ({
   search,
   hash,
 }: Path): SplitViewPaneLocations | null => {
-  const pages = parseSplitViewWorkspacePathname(pathname);
+  const pages = parseSplitViewPagesFromWorkspacePathname(pathname);
 
   if (!isDefined(pages?.second)) {
     return null;

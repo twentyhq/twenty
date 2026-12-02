@@ -7,7 +7,7 @@ import { SPLIT_VIEW_SECOND_PANE_URL_FRAGMENT_SEARCH_PARAMETER } from '@/object-r
 import { SPLIT_VIEW_SECOND_PANE_SEARCH_PARAMETER_PREFIX } from '@/object-record/record-split-view/constants/SplitViewSecondPaneSearchParameterPrefix';
 import { type SplitViewPaneLocations } from '@/object-record/record-split-view/types/SplitViewPaneLocations';
 import { type SplitViewPanePage } from '@/object-record/record-split-view/types/SplitViewPanePage';
-import { parseSplitViewSinglePagePathname } from '@/object-record/record-split-view/utils/parseSplitViewSinglePagePathname';
+import { parseSplitViewPageFromPanePathname } from '@/object-record/record-split-view/utils/parseSplitViewPageFromPanePathname';
 
 const LEADING_HASH = /^#/;
 const LEADING_SLASHES = /^\/+/;
@@ -36,7 +36,7 @@ export const buildSplitViewPathFromPaneLocations = ({
   firstPaneLocation,
   secondPaneLocation,
 }: SplitViewPaneLocations<Path>) => {
-  const firstPaneRoute = parseSplitViewSinglePagePathname(
+  const firstPaneRoute = parseSplitViewPageFromPanePathname(
     firstPaneLocation.pathname,
   );
   const secondPanePathnameWithoutLeadingSlashes =
@@ -45,7 +45,7 @@ export const buildSplitViewPathFromPaneLocations = ({
   if (
     !isDefined(firstPaneRoute) ||
     !isDefined(
-      parseSplitViewSinglePagePathname(
+      parseSplitViewPageFromPanePathname(
         `/${secondPanePathnameWithoutLeadingSlashes}`,
       ),
     )

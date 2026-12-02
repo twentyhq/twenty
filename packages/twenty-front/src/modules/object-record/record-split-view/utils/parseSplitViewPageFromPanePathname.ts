@@ -9,7 +9,7 @@ const SPLIT_VIEW_PANE_RECORD_ROUTES = [
   { path: AppPath.RecordShowPage },
 ];
 
-export const parseSplitViewSinglePagePathname = (
+export const parseSplitViewPageFromPanePathname = (
   pathname: string,
 ): SplitViewPanePage | null => {
   const [match] =
