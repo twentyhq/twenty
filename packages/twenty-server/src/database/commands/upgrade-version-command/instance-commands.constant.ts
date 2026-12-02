@@ -369,6 +369,7 @@ import { BackfillCommandMenuItemAvailabilityNativePageKeySlowInstanceCommand } f
 import { ConvertRecordAccessGroupPlanRowsToStepsSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-slow-1796145143000-convert-record-access-group-plan-rows-to-steps';
 import { AddFaceToAgentFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-fast-1796197314246-add-face-to-agent';
 import { ReplaceSleepyAssistantAvatarFaceSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-slow-1796197345901-replace-sleepy-assistant-avatar-face';
+import { SetCookieAsDefaultAssistantAvatarShapeSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-slow-1796202068132-set-cookie-as-default-assistant-avatar-shape';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -740,4 +741,5 @@ export const INSTANCE_COMMANDS = [
   ConvertRecordAccessGroupPlanRowsToStepsSlowInstanceCommand,
   AddFaceToAgentFastInstanceCommand,
   ReplaceSleepyAssistantAvatarFaceSlowInstanceCommand,
+  SetCookieAsDefaultAssistantAvatarShapeSlowInstanceCommand,
 ];

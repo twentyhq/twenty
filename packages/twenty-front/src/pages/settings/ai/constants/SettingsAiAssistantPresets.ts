@@ -8,7 +8,7 @@ export const SETTINGS_AI_ASSISTANT_PRESETS = [
   DEFAULT_AI_CHAT_ASSISTANT_PROFILE,
   {
     displayName: doNotTranslate('Scout'),
-    avatarShape: 'cookie',
+    avatarShape: 'burst',
     avatarColor: 'orange',
     avatarFace: 'wink',
     isAvatarAnimated: false,
