@@ -10,7 +10,6 @@ import { type ToolProvider } from 'src/engine/core-modules/tool-provider/interfa
 
 import { ExceptionHandlerService } from 'src/engine/core-modules/exception-handler/exception-handler.service';
 import { TOOL_PROVIDERS } from 'src/engine/core-modules/tool-provider/constants/tool-providers.token';
-import { addChatReferencesToToolOutput } from 'src/engine/core-modules/tool-provider/output-transforms/add-chat-references-to-tool-output.util';
 import { stripEmptyValues } from 'src/engine/core-modules/tool-provider/output-transforms/strip-empty-values.util';
 import { normalizeToolOutputToJsonValues } from 'src/engine/core-modules/tool-provider/output-transforms/normalize-tool-output-to-json-values.util';
 import { DefinedToolRegistryService } from 'src/engine/core-modules/tool-provider/services/defined-tool-registry.service';
@@ -425,13 +424,9 @@ export class ToolRegistryService {
     workspaceId: string;
     options?: ToolOutputTransformOptions;
   }): Promise<ToolOutput> {
-    const withChatReferences = options?.shouldAddChatReferences
-      ? addChatReferencesToToolOutput(output)
-      : output;
-
     const compacted = options?.compactOutput
-      ? (stripEmptyValues(withChatReferences) as ToolOutput)
-      : withChatReferences;
+      ? (stripEmptyValues(output) as ToolOutput)
+      : output;
 
     const inlined = options?.spillLargeOutput
       ? await this.toolOutputSpillService.spillIfTooLarge(
