@@ -11,7 +11,7 @@ import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/type
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
-import { computePageLayoutWidgetVisibilityUpdate } from 'src/engine/metadata-modules/page-layout/tools/utils/compute-page-layout-widget-visibility-update.util';
+import { computePageLayoutWidgetVisibilityUpdateOrThrow } from 'src/engine/metadata-modules/page-layout/tools/utils/compute-page-layout-widget-visibility-update-or-throw.util';
 import { getPageLayoutWidgetVisibility } from 'src/engine/metadata-modules/page-layout/tools/utils/get-page-layout-widget-visibility.util';
 import { PAGE_LAYOUT_TOOL_ACCESS_POLICY } from 'src/engine/metadata-modules/page-layout/tools/constants/page-layout-tool-access-policy.constant';
 import { PageLayoutToolService } from 'src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service';
@@ -112,7 +112,7 @@ export class UpdatePageLayoutWidgetTool extends BaseTool<
           context.workspaceId,
         );
 
-      const visibilityUpdate = computePageLayoutWidgetVisibilityUpdate({
+      const visibilityUpdate = computePageLayoutWidgetVisibilityUpdateOrThrow({
         visibility,
         isWidgetConditionalAvailabilityEnabled,
         flatRoleMaps,

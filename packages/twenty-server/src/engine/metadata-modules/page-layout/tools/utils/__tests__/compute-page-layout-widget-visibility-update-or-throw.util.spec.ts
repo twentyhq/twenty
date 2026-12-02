@@ -1,12 +1,12 @@
 import { buildDeviceConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
-import { computePageLayoutWidgetVisibilityUpdate } from 'src/engine/metadata-modules/page-layout/tools/utils/compute-page-layout-widget-visibility-update.util';
+import { computePageLayoutWidgetVisibilityUpdateOrThrow } from 'src/engine/metadata-modules/page-layout/tools/utils/compute-page-layout-widget-visibility-update-or-throw.util';
 
-describe('computePageLayoutWidgetVisibilityUpdate', () => {
+describe('computePageLayoutWidgetVisibilityUpdateOrThrow', () => {
   it('changes nothing when visibility is not sent', () => {
     expect(
-      computePageLayoutWidgetVisibilityUpdate({
+      computePageLayoutWidgetVisibilityUpdateOrThrow({
         visibility: undefined,
         isWidgetConditionalAvailabilityEnabled: false,
         flatRoleMaps: createEmptyFlatEntityMaps(),
@@ -16,7 +16,7 @@ describe('computePageLayoutWidgetVisibilityUpdate', () => {
 
   it('clears every visibility column when visibility is null', () => {
     expect(
-      computePageLayoutWidgetVisibilityUpdate({
+      computePageLayoutWidgetVisibilityUpdateOrThrow({
         visibility: null,
         isWidgetConditionalAvailabilityEnabled: false,
         flatRoleMaps: createEmptyFlatEntityMaps(),
@@ -30,7 +30,7 @@ describe('computePageLayoutWidgetVisibilityUpdate', () => {
 
   it('writes device visibility and clears the legacy visibility columns', () => {
     expect(
-      computePageLayoutWidgetVisibilityUpdate({
+      computePageLayoutWidgetVisibilityUpdateOrThrow({
         visibility: { device: 'MOBILE' },
         isWidgetConditionalAvailabilityEnabled: false,
         flatRoleMaps: createEmptyFlatEntityMaps(),
@@ -44,7 +44,7 @@ describe('computePageLayoutWidgetVisibilityUpdate', () => {
 
   it('refuses a visibility with neither device nor roles', () => {
     expect(() =>
-      computePageLayoutWidgetVisibilityUpdate({
+      computePageLayoutWidgetVisibilityUpdateOrThrow({
         visibility: { roles: [] },
         isWidgetConditionalAvailabilityEnabled: true,
         flatRoleMaps: createEmptyFlatEntityMaps(),
@@ -56,7 +56,7 @@ describe('computePageLayoutWidgetVisibilityUpdate', () => {
 
   it('refuses role visibility when conditional availability is not enabled', () => {
     expect(() =>
-      computePageLayoutWidgetVisibilityUpdate({
+      computePageLayoutWidgetVisibilityUpdateOrThrow({
         visibility: { device: 'DESKTOP', roles: ['Sales'] },
         isWidgetConditionalAvailabilityEnabled: false,
         flatRoleMaps: createEmptyFlatEntityMaps(),
@@ -68,7 +68,7 @@ describe('computePageLayoutWidgetVisibilityUpdate', () => {
 
   it('refuses a role label that matches no assignable role', () => {
     expect(() =>
-      computePageLayoutWidgetVisibilityUpdate({
+      computePageLayoutWidgetVisibilityUpdateOrThrow({
         visibility: { roles: ['Sales'] },
         isWidgetConditionalAvailabilityEnabled: true,
         flatRoleMaps: createEmptyFlatEntityMaps(),

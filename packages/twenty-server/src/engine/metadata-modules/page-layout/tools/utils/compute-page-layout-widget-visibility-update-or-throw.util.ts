@@ -16,7 +16,7 @@ const LEGACY_VISIBILITY_RESET = {
   conditionalDisplay: null,
 };
 
-export const computePageLayoutWidgetVisibilityUpdate = ({
+export const computePageLayoutWidgetVisibilityUpdateOrThrow = ({
   visibility,
   isWidgetConditionalAvailabilityEnabled,
   flatRoleMaps,
