@@ -19,7 +19,7 @@ import { ViewWidgetUpsertService } from 'src/engine/metadata-modules/view/servic
 const buildUpdatedMessage = ({
   flatWidget,
   pageLayout,
-}: PageLayoutWidgetViewToolContext) =>
+}: Pick<PageLayoutWidgetViewToolContext, 'flatWidget' | 'pageLayout'>) =>
   pageLayout.type === PageLayoutType.RECORD_PAGE &&
   isDefined(pageLayout.flatObjectMetadata)
     ? `Updated widget "${flatWidget.title}". This applies on every ${pageLayout.flatObjectMetadata.labelSingular} record.`
