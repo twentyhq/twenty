@@ -76,7 +76,8 @@ it('follows the current pane during pagination and opens a pending creation afte
   expect(createPath(result.current.location)).toBe(
     '/object/person/one?viewId=team',
   );
-  const openCreatedRecord = result.current.openRecord;
+  const { openRecord: openCreatedRecord, navigateToAdjacentRecord } =
+    result.current;
   await act(() =>
     router.navigate(
       '/objects/tasks/split/object/person/two?viewId=open&split.viewId=other',
@@ -85,7 +86,7 @@ it('follows the current pane during pagination and opens a pending creation afte
   expect(createPath(result.current.location)).toBe(
     '/object/person/two?viewId=other',
   );
-  await act(() => result.current.navigateToAdjacentRecord('three'));
+  await act(() => navigateToAdjacentRecord('three'));
   expect(createPath(router.state.location)).toBe(
     '/objects/tasks/split/object/person/three?viewId=open&split.viewId=other',
   );

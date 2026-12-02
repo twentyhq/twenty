@@ -19,7 +19,7 @@ export const NavigateToNextRecordSingleRecordCommand = () => {
     );
   }
 
-  const { adjacentRecordId, loading } = useAdjacentRecordId({
+  const { adjacentRecordId, isLoading } = useAdjacentRecordId({
     objectNameSingular: objectMetadataItem.nameSingular,
     objectRecordId: recordId,
     direction: 'next',
@@ -31,7 +31,7 @@ export const NavigateToNextRecordSingleRecordCommand = () => {
   return (
     <HeadlessEngineCommandWrapperEffect
       execute={() => navigateToAdjacentRecord(adjacentRecordId)}
-      ready={!loading}
+      ready={!isLoading}
     />
   );
 };

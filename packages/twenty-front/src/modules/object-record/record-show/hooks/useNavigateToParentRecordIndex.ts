@@ -1,3 +1,4 @@
+import { useStableCallback } from '@base-ui/utils/useStableCallback';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AppPath } from 'twenty-shared/types';
 import { getAppPath } from 'twenty-shared/utils';
@@ -18,7 +19,7 @@ export const useNavigateToParentRecordIndex = ({
     lastShowPageRecordIdState,
   );
 
-  return () => {
+  return useStableCallback(() => {
     const indexPath = getAppPath(
       AppPath.RecordIndexPage,
       { objectNamePlural },
@@ -26,5 +27,5 @@ export const useNavigateToParentRecordIndex = ({
     );
     navigate(indexPath);
     setLastShowPageRecordId(objectRecordId);
-  };
+  });
 };

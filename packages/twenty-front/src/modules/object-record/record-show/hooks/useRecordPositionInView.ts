@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { isDefined } from 'twenty-shared/utils';
+import { getRecordPositionInView } from '@/object-record/record-show/utils/getRecordPositionInView';
 
 import { useFindManyRecords } from '@/object-record/hooks/useFindManyRecords';
 import { useRecordPaginationQueryOptions } from '@/object-record/record-show/hooks/useRecordPaginationQueryOptions';
@@ -9,37 +9,37 @@ export const useRecordPositionInView = (record: {
   objectRecordId: string;
 }) => {
   const getQueryOptions = useRecordPaginationQueryOptions(record);
-  const beforeQuery = getQueryOptions('previous').adjacentQuery;
+  const { adjacentQuery: beforeQuery, isCurrentRecordLoading } =
+    getQueryOptions('previous');
   const afterQuery = getQueryOptions('next').adjacentQuery;
   const before = useFindManyRecords(beforeQuery);
   const after = useFindManyRecords(afterQuery);
 
-  const loading =
-    beforeQuery.skip || afterQuery.skip || before.loading || after.loading;
-  const totalCountBefore = before.totalCount;
-  const totalCountAfter = after.totalCount;
-  const rankInView = isDefined(totalCountBefore) ? totalCountBefore : -1;
-  const totalCount =
-    rankInView > -1 && isDefined(totalCountAfter)
-      ? 1 + rankInView + totalCountAfter
-      : 0;
-
-  const [cachedPagination, setCachedPagination] = useState({
-    rankInView,
-    totalCount,
+  const isLoading =
+    isCurrentRecordLoading ||
+    (!beforeQuery.skip && (before.loading || after.loading));
+  const position = getRecordPositionInView({
+    countBefore: beforeQuery.skip ? undefined : before.totalCount,
+    countAfter: afterQuery.skip ? undefined : after.totalCount,
   });
+  const [cached, setCached] = useState({ ...record, position });
+  const isSameRecord =
+    cached.objectNameSingular === record.objectNameSingular &&
+    cached.objectRecordId === record.objectRecordId;
 
   if (
-    !loading &&
-    rankInView > -1 &&
-    (cachedPagination.rankInView !== rankInView ||
-      cachedPagination.totalCount !== totalCount)
+    !isLoading &&
+    position.rankInView !== -1 &&
+    (!isSameRecord ||
+      cached.position.rankInView !== position.rankInView ||
+      cached.position.totalCount !== position.totalCount)
   ) {
-    setCachedPagination({ rankInView, totalCount });
+    setCached({ ...record, position });
   }
 
-  return {
-    rankInView: loading ? cachedPagination.rankInView : rankInView,
-    totalCount: loading ? cachedPagination.totalCount : totalCount,
-  };
+  if (isLoading) {
+    return isSameRecord ? cached.position : getRecordPositionInView({});
+  }
+
+  return position;
 };

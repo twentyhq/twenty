@@ -1,3 +1,4 @@
+import { getAdjacentRecordQueryState } from '@/object-record/record-show/utils/getAdjacentRecordQueryState';
 import { useFindManyRecords } from '@/object-record/hooks/useFindManyRecords';
 import { useRecordPaginationQueryOptions } from '@/object-record/record-show/hooks/useRecordPaginationQueryOptions';
 
@@ -14,22 +15,18 @@ export const useAdjacentRecordId = ({
     objectNameSingular,
     objectRecordId,
   });
-  const { listQuery, adjacentQuery } = getQueryOptions(direction);
+  const { listQuery, adjacentQuery, isCurrentRecordLoading } =
+    getQueryOptions(direction);
   const neighbor = useFindManyRecords(adjacentQuery);
-  const shouldWrap =
-    !adjacentQuery.skip && !neighbor.loading && neighbor.totalCount === 0;
-  const boundary = useFindManyRecords({
-    ...listQuery,
-    skip: !shouldWrap,
-  });
+  const { shouldWrap, adjacentRecordId, isLoading } =
+    getAdjacentRecordQueryState({
+      isCurrentRecordLoading,
+      isAdjacentQuerySkipped: adjacentQuery.skip,
+      neighbor,
+    });
+  const boundary = useFindManyRecords({ ...listQuery, skip: !shouldWrap });
 
-  return {
-    adjacentRecordId: shouldWrap
-      ? boundary.records[0]?.id
-      : neighbor.records[0]?.id,
-    loading:
-      adjacentQuery.skip ||
-      neighbor.loading ||
-      (shouldWrap && boundary.loading),
-  };
+  return shouldWrap
+    ? { adjacentRecordId: boundary.records[0]?.id, isLoading: boundary.loading }
+    : { adjacentRecordId, isLoading };
 };

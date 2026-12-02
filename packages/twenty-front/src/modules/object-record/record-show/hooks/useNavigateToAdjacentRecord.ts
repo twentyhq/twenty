@@ -1,7 +1,8 @@
 import { useContext } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { AppPath } from 'twenty-shared/types';
-import { getAppPath, isDefined } from 'twenty-shared/utils';
+import { useStableCallback } from '@base-ui/utils/useStableCallback';
+import { getAdjacentRecordPath } from '@/object-record/record-show/utils/getAdjacentRecordPath';
+import { isDefined } from 'twenty-shared/utils';
 
 import { SplitViewPaneContext } from '@/object-record/record-split-view/contexts/SplitViewPaneContext';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
@@ -11,20 +12,20 @@ export const useNavigateToAdjacentRecord = (objectNameSingular: string) => {
   const location = useLocation();
   const splitViewPane = useContext(SplitViewPaneContext);
   const workspaceSurface = useWorkspaceSurface();
-  const ownsSidePanelRoute =
+  const isRoutedSidePanel =
     workspaceSurface.type === 'side-panel' &&
     workspaceSurface.ownsRouteLocation;
 
-  return (targetRecordId: string | undefined) => {
+  return useStableCallback((targetRecordId: string | undefined) => {
     if (!isDefined(targetRecordId)) {
       return;
     }
 
-    const destinationPath = `${getAppPath(
-      AppPath.RecordShowPage,
-      { objectNameSingular, objectRecordId: targetRecordId },
-      { viewId: new URLSearchParams(location.search).get('viewId') },
-    )}${location.hash}`;
+    const destinationPath = getAdjacentRecordPath({
+      objectNameSingular,
+      recordId: targetRecordId,
+      location,
+    });
 
     if (isDefined(splitViewPane)) {
       splitViewPane.navigate({ path: destinationPath, shouldStayInPane: true });
@@ -34,7 +35,7 @@ export const useNavigateToAdjacentRecord = (objectNameSingular: string) => {
 
     navigate(
       destinationPath,
-      ownsSidePanelRoute ? { replace: true } : undefined,
+      isRoutedSidePanel ? { replace: true } : undefined,
     );
-  };
+  });
 };
