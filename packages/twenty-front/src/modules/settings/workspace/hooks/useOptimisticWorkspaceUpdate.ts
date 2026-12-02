@@ -13,10 +13,13 @@ import { pendingWorkspaceAppearanceState } from '@/settings/workspace/states/pen
 import { type WorkspaceAppearance } from '@/settings/workspace/types/WorkspaceAppearance';
 import { UpdateWorkspaceDocument } from '~/generated-metadata/graphql';
 
-const isSameAppearance = (
-  appearance: WorkspaceAppearance,
-  otherAppearance: WorkspaceAppearance,
-) =>
+const isSameAppearance = ({
+  appearance,
+  otherAppearance,
+}: {
+  appearance: WorkspaceAppearance;
+  otherAppearance: WorkspaceAppearance;
+}) =>
   appearance.accentColor === otherAppearance.accentColor &&
   appearance.uiScale === otherAppearance.uiScale;
 
@@ -51,7 +54,10 @@ export const useOptimisticWorkspaceUpdate = () => {
 
     if (
       !isDefined(pendingAppearance) ||
-      isSameAppearance(pendingAppearance, appearance)
+      isSameAppearance({
+        appearance: pendingAppearance,
+        otherAppearance: appearance,
+      })
     ) {
       store.set(pendingWorkspaceAppearanceState.atom, null);
 
