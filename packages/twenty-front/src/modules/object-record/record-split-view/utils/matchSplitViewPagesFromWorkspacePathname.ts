@@ -2,7 +2,7 @@ import { matchPath } from 'react-router-dom';
 import { AppPath } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-import { matchSplitViewPanePathname } from '@/object-record/record-split-view/utils/matchSplitViewPanePathname';
+import { matchSplitViewListOrRecordPageFromPathname } from '@/object-record/record-split-view/utils/matchSplitViewListOrRecordPageFromPathname';
 
 export const matchSplitViewPagesFromWorkspacePathname = (pathname: string) => {
   const splitViewMatch =
@@ -10,7 +10,7 @@ export const matchSplitViewPagesFromWorkspacePathname = (pathname: string) => {
     matchPath(AppPath.RecordShowSplitViewPage, pathname);
 
   if (!isDefined(splitViewMatch)) {
-    const first = matchSplitViewPanePathname(pathname);
+    const first = matchSplitViewListOrRecordPageFromPathname(pathname);
     return isDefined(first) ? { first, second: null } : null;
   }
 
@@ -20,8 +20,8 @@ export const matchSplitViewPagesFromWorkspacePathname = (pathname: string) => {
     pathnameBase.lastIndexOf('/'),
   );
   const secondPanePathname = pathname.slice(pathnameBase.length);
-  const first = matchSplitViewPanePathname(firstPanePathname);
-  const second = matchSplitViewPanePathname(secondPanePathname);
+  const first = matchSplitViewListOrRecordPageFromPathname(firstPanePathname);
+  const second = matchSplitViewListOrRecordPageFromPathname(secondPanePathname);
 
   return isDefined(first) ? { first, second } : null;
 };
