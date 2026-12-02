@@ -1161,6 +1161,26 @@ msgstr "{numberOfSelectedItems} участников рабочего прост
 msgid "{objectLabelSingular} Before Update"
 msgstr "{objectLabelSingular} до обновления"
 
+#. js-lingui-id: C06aak
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. {otherRoleCount} role can read all your emails, whatever you choose here.} other {Define what will be visible to other users in your workspace. {otherRoleCount} roles can read all your emails, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, one {Определите, что будет видно другим пользователям в вашем рабочем пространстве. Независимо от выбранного здесь, все ваши электронные письма доступны для чтения {otherRoleCount} роли.} few {Определите, что будет видно другим пользователям в вашем рабочем пространстве. Независимо от выбранного здесь, все ваши электронные письма доступны для чтения {otherRoleCount} ролям.} many {Определите, что будет видно другим пользователям в вашем рабочем пространстве. Независимо от выбранного здесь, все ваши электронные письма доступны для чтения {otherRoleCount} ролям.} other {Определите, что будет видно другим пользователям в вашем рабочем пространстве. Независимо от выбранного здесь, все ваши электронные письма доступны для чтения {otherRoleCount} ролям.}}"
+
+#. js-lingui-id: vaQ0Qq
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. {otherRoleCount} role can see all your events, whatever you choose here.} other {Define what will be visible to other users in your workspace. {otherRoleCount} roles can see all your events, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, one {Определите, что будет видно другим пользователям в вашем рабочем пространстве. Независимо от выбранного здесь, все ваши события видны {otherRoleCount} роли.} few {Определите, что будет видно другим пользователям в вашем рабочем пространстве. Независимо от выбранного здесь, все ваши события видны {otherRoleCount} ролям.} many {Определите, что будет видно другим пользователям в вашем рабочем пространстве. Независимо от выбранного здесь, все ваши события видны {otherRoleCount} ролям.} other {Определите, что будет видно другим пользователям в вашем рабочем пространстве. Независимо от выбранного здесь, все ваши события видны {otherRoleCount} ролям.}}"
+
+#. js-lingui-id: 5UuIqI
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other role can read all your emails, whatever you choose here.} other {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other roles can read all your emails, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, one {Определите, что будет видно другим пользователям в вашем рабочем пространстве. Независимо от выбранного здесь, все ваши электронные письма доступны для чтения администраторам и ещё {otherRoleCount} другой роли.} few {Определите, что будет видно другим пользователям в вашем рабочем пространстве. Независимо от выбранного здесь, все ваши электронные письма доступны для чтения администраторам и ещё {otherRoleCount} другим ролям.} many {Определите, что будет видно другим пользователям в вашем рабочем пространстве. Независимо от выбранного здесь, все ваши электронные письма доступны для чтения администраторам и ещё {otherRoleCount} другим ролям.} other {Определите, что будет видно другим пользователям в вашем рабочем пространстве. Независимо от выбранного здесь, все ваши электронные письма доступны для чтения администраторам и ещё {otherRoleCount} другим ролям.}}"
+
+#. js-lingui-id: 98g6UI
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other role can see all your events, whatever you choose here.} other {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other roles can see all your events, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, one {Определите, что будет видно другим пользователям в вашем рабочем пространстве. Администраторы и еще {otherRoleCount} пользователь с другой ролью могут видеть все ваши события, что бы вы здесь ни выбрали.} few {Определите, что будет видно другим пользователям в вашем рабочем пространстве. Администраторы и еще {otherRoleCount} пользователя с другими ролями могут видеть все ваши события, что бы вы здесь ни выбрали.} many {Определите, что будет видно другим пользователям в вашем рабочем пространстве. Администраторы и еще {otherRoleCount} пользователей с другими ролями могут видеть все ваши события, что бы вы здесь ни выбрали.} other {Определите, что будет видно другим пользователям в вашем рабочем пространстве. Администраторы и еще {otherRoleCount} пользователя с другими ролями могут видеть все ваши события, что бы вы здесь ни выбрали.}}"
+
 #. js-lingui-id: Jg9QRh
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringFunctionsTable.tsx
 msgid "{p95DurationInMs} ms"
@@ -4533,6 +4553,11 @@ msgstr "Одобрено {teammateDeciderName}, выполняется посл�
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
 msgid "Approved Domains"
 msgstr "Утвержденные домены"
+
+#. js-lingui-id: or2K1Z
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
+msgid "Approved requests run once this one is answered"
+msgstr "Одобренные запросы будут выполнены, как только на этот запрос будет дан ответ"
 
 #. js-lingui-id: bT4kG1
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
@@ -10248,11 +10273,19 @@ msgid "Define what this tool does"
 msgstr "Определите, что делает этот инструмент"
 
 #. js-lingui-id: bQkkFU
-#: src/modules/settings/accounts/components/SettingsAccountsCalendarChannelDetails.tsx
-#: src/modules/settings/accounts/components/SettingsAccountsMessageChannelDetails.tsx
-#: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "Define what will be visible to other users in your workspace"
 msgstr "Определите, что будет видно другим пользователям в вашем рабочем пространстве"
+
+#. js-lingui-id: 7EmD4Z
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "Define what will be visible to other users in your workspace. Admins can read all your emails, whatever you choose here."
+msgstr "Определите, что будет видно другим пользователям в вашем рабочем пространстве. Администраторы могут читать все ваши электронные письма, что бы вы здесь ни выбрали."
+
+#. js-lingui-id: +xieQ6
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "Define what will be visible to other users in your workspace. Admins can see all your events, whatever you choose here."
+msgstr "Определите, что будет видно другим пользователям в вашем рабочем пространстве. Администраторы могут видеть все ваши события, что бы вы здесь ни выбрали."
 
 #. js-lingui-id: YeWQto
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/DelayAction.ts
@@ -12170,6 +12203,11 @@ msgstr "Письма, уже переданные провайдеру, нель
 #: src/modules/settings/workspace/components/SettingsWorkspaceEmailChannelDomainStatusCell.tsx
 msgid "Emails can be sent. Add the unsubscribe record to send campaigns."
 msgstr "Электронные письма можно отправлять. Добавьте запись об отписке, чтобы отправлять кампании."
+
+#. js-lingui-id: UzgO8e
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
+msgid "Emails can't be sent from this address until the account is reconnected. Pick another address or reconnect it."
+msgstr "С этого адреса нельзя отправлять электронные письма, пока учетная запись не будет повторно подключена. Выберите другой адрес или подключите ее повторно."
 
 #. js-lingui-id: USBKh+
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
@@ -18245,7 +18283,7 @@ msgstr "Разрешить {host} использовать ваш микрофо
 #. js-lingui-id: 7zeBl5
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let admins pick the workspace accent color and default interface scale. Enable after the instance upgrade completes."
-msgstr ""
+msgstr "Разрешить администраторам выбирать акцентный цвет рабочего пространства и масштаб интерфейса по умолчанию. Включите после завершения обновления экземпляра."
 
 #. js-lingui-id: fq9KTG
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -22262,6 +22300,11 @@ msgstr "В этой области пока ничего не учтено"
 msgid "Nothing has gone out yet. The campaign returns to your drafts and you can edit or schedule it again."
 msgstr "Пока ничего не отправлено. Кампания возвращена в черновики, и вы можете отредактировать её или запланировать снова."
 
+#. js-lingui-id: aU2N2e
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
+msgid "Nothing runs until every request is answered"
+msgstr "Ничего не будет выполнено, пока не будут даны ответы на все запросы"
+
 #. js-lingui-id: DYCPYF
 #: src/modules/page-layout/widgets/components/StandaloneWidgetPlaceholder.tsx
 msgid "Nothing to see"
@@ -24063,6 +24106,11 @@ msgstr "Выберите удобное для вас время"
 msgid "Pick an address to send from or set a workspace member as variable"
 msgstr "Выберите адрес для отправки или задайте участника рабочего пространства как переменную"
 
+#. js-lingui-id: 2F8jcr
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
+msgid "Pick another address, or ask a workspace admin for the User Apps permission to reconnect this account."
+msgstr "Выберите другой адрес или попросите администратора рабочего пространства предоставить разрешение «Пользовательские приложения», чтобы повторно подключить эту учетную запись."
+
 #. js-lingui-id: c1JeA3
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
 msgid "Pick from"
@@ -25203,6 +25251,7 @@ msgstr "Рекомендуется"
 #: src/modules/settings/accounts/components/SettingsAccountsRowDropdownMenu.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesConnectionRowDropdownMenu.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesRowDropdownMenu.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
 msgid "Reconnect"
 msgstr "Переподключить"
@@ -29117,7 +29166,7 @@ msgstr "Размер"
 #. js-lingui-id: H5nubH
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
 msgid "Size of the interface"
-msgstr ""
+msgstr "Размер интерфейса"
 
 #. js-lingui-id: UHXOrH
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
@@ -31329,6 +31378,11 @@ msgstr "Эта учётная запись подключена, но у нас 
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 msgid "This account is connected, but we don't have permission to draft emails on your behalf yet. You'll be redirected to approve this access."
 msgstr "Эта учетная запись подключена, но у нас пока нет разрешения создавать черновики электронных писем от вашего имени. Вы будете перенаправлены, чтобы предоставить этот доступ."
+
+#. js-lingui-id: uVPua4
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
+msgid "This account is disconnected."
+msgstr "Эта учетная запись отключена."
 
 #. js-lingui-id: h4vGCD
 #: src/modules/workflow/workflow-steps/workflow-actions/find-records-action/components/WorkflowEditActionFindRecords.tsx
@@ -35525,7 +35579,7 @@ msgstr "Доступ к рабочему пространству также у�
 #. js-lingui-id: OUOMBl
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Workspace appearance"
-msgstr ""
+msgstr "Оформление рабочего пространства"
 
 #. js-lingui-id: +fMuCU
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts

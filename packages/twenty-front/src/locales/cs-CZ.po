@@ -1161,6 +1161,26 @@ msgstr "{numberOfSelectedItems} členů pracovního prostoru"
 msgid "{objectLabelSingular} Before Update"
 msgstr "{objectLabelSingular} před aktualizací"
 
+#. js-lingui-id: C06aak
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. {otherRoleCount} role can read all your emails, whatever you choose here.} other {Define what will be visible to other users in your workspace. {otherRoleCount} roles can read all your emails, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, one {Nastavte, co bude viditelné pro ostatní uživatele ve vašem pracovním prostoru. {otherRoleCount} role může číst všechny vaše e-maily bez ohledu na to, co zde zvolíte.} few {Nastavte, co bude viditelné pro ostatní uživatele ve vašem pracovním prostoru. {otherRoleCount} role mohou číst všechny vaše e-maily bez ohledu na to, co zde zvolíte.} many {Nastavte, co bude viditelné pro ostatní uživatele ve vašem pracovním prostoru. {otherRoleCount} rolí může číst všechny vaše e-maily bez ohledu na to, co zde zvolíte.} other {Nastavte, co bude viditelné pro ostatní uživatele ve vašem pracovním prostoru. {otherRoleCount} rolí může číst všechny vaše e-maily bez ohledu na to, co zde zvolíte.}}"
+
+#. js-lingui-id: vaQ0Qq
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. {otherRoleCount} role can see all your events, whatever you choose here.} other {Define what will be visible to other users in your workspace. {otherRoleCount} roles can see all your events, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, one {Nastavte, co bude viditelné pro ostatní uživatele ve vašem pracovním prostoru. {otherRoleCount} role může zobrazit všechny vaše události bez ohledu na to, co zde zvolíte.} few {Nastavte, co bude viditelné pro ostatní uživatele ve vašem pracovním prostoru. {otherRoleCount} role mohou zobrazit všechny vaše události bez ohledu na to, co zde zvolíte.} many {Nastavte, co bude viditelné pro ostatní uživatele ve vašem pracovním prostoru. {otherRoleCount} rolí může zobrazit všechny vaše události bez ohledu na to, co zde zvolíte.} other {Nastavte, co bude viditelné pro ostatní uživatele ve vašem pracovním prostoru. {otherRoleCount} rolí může zobrazit všechny vaše události bez ohledu na to, co zde zvolíte.}}"
+
+#. js-lingui-id: 5UuIqI
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other role can read all your emails, whatever you choose here.} other {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other roles can read all your emails, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, one {Nastavte, co bude viditelné pro ostatní uživatele ve vašem pracovním prostoru. Správci a {otherRoleCount} další role mohou číst všechny vaše e-maily bez ohledu na to, co zde zvolíte.} few {Nastavte, co bude viditelné pro ostatní uživatele ve vašem pracovním prostoru. Správci a {otherRoleCount} další role mohou číst všechny vaše e-maily bez ohledu na to, co zde zvolíte.} many {Nastavte, co bude viditelné pro ostatní uživatele ve vašem pracovním prostoru. Správci a {otherRoleCount} dalších rolí mohou číst všechny vaše e-maily bez ohledu na to, co zde zvolíte.} other {Nastavte, co bude viditelné pro ostatní uživatele ve vašem pracovním prostoru. Správci a {otherRoleCount} dalších rolí mohou číst všechny vaše e-maily bez ohledu na to, co zde zvolíte.}}"
+
+#. js-lingui-id: 98g6UI
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other role can see all your events, whatever you choose here.} other {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other roles can see all your events, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, one {Definujte, co bude viditelné pro ostatní uživatele ve vašem pracovním prostoru. Správci a {otherRoleCount} další role mohou vidět všechny vaše události bez ohledu na to, co zde zvolíte.} few {Definujte, co bude viditelné pro ostatní uživatele ve vašem pracovním prostoru. Správci a {otherRoleCount} další role mohou vidět všechny vaše události bez ohledu na to, co zde zvolíte.} many {Definujte, co bude viditelné pro ostatní uživatele ve vašem pracovním prostoru. Správci a {otherRoleCount} dalších rolí mohou vidět všechny vaše události bez ohledu na to, co zde zvolíte.} other {Definujte, co bude viditelné pro ostatní uživatele ve vašem pracovním prostoru. Správci a {otherRoleCount} dalších rolí mohou vidět všechny vaše události bez ohledu na to, co zde zvolíte.}}"
+
 #. js-lingui-id: Jg9QRh
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringFunctionsTable.tsx
 msgid "{p95DurationInMs} ms"
@@ -4533,6 +4553,11 @@ msgstr "Schválil(a) {teammateDeciderName}, spustí se po zodpovězení každéh
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
 msgid "Approved Domains"
 msgstr "Schválené domény"
+
+#. js-lingui-id: or2K1Z
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
+msgid "Approved requests run once this one is answered"
+msgstr "Schválené požadavky se provedou, jakmile bude tento zodpovězen"
 
 #. js-lingui-id: bT4kG1
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
@@ -10248,11 +10273,19 @@ msgid "Define what this tool does"
 msgstr "Definujte, co tento nástroj dělá"
 
 #. js-lingui-id: bQkkFU
-#: src/modules/settings/accounts/components/SettingsAccountsCalendarChannelDetails.tsx
-#: src/modules/settings/accounts/components/SettingsAccountsMessageChannelDetails.tsx
-#: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "Define what will be visible to other users in your workspace"
 msgstr "Definujte, co bude viditelné pro ostatní uživatele ve vaší pracovní oblasti"
+
+#. js-lingui-id: 7EmD4Z
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "Define what will be visible to other users in your workspace. Admins can read all your emails, whatever you choose here."
+msgstr "Definujte, co bude viditelné pro ostatní uživatele ve vašem pracovním prostoru. Správci mohou číst všechny vaše e-maily bez ohledu na to, co zde zvolíte."
+
+#. js-lingui-id: +xieQ6
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "Define what will be visible to other users in your workspace. Admins can see all your events, whatever you choose here."
+msgstr "Definujte, co bude viditelné pro ostatní uživatele ve vašem pracovním prostoru. Správci mohou vidět všechny vaše události bez ohledu na to, co zde zvolíte."
 
 #. js-lingui-id: YeWQto
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/DelayAction.ts
@@ -12170,6 +12203,11 @@ msgstr "E-maily, které již byly předány poskytovateli, nelze vzít zpět. T�
 #: src/modules/settings/workspace/components/SettingsWorkspaceEmailChannelDomainStatusCell.tsx
 msgid "Emails can be sent. Add the unsubscribe record to send campaigns."
 msgstr "E-maily lze odesílat. Chcete-li odesílat kampaně, přidejte záznam o odhlášení odběru."
+
+#. js-lingui-id: UzgO8e
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
+msgid "Emails can't be sent from this address until the account is reconnected. Pick another address or reconnect it."
+msgstr "Z této adresy nelze odesílat e-maily, dokud nebude účet znovu připojen. Vyberte jinou adresu nebo jej znovu připojte."
 
 #. js-lingui-id: USBKh+
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
@@ -18245,7 +18283,7 @@ msgstr "Povolit {host} používat váš mikrofon a fotoaparát"
 #. js-lingui-id: 7zeBl5
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let admins pick the workspace accent color and default interface scale. Enable after the instance upgrade completes."
-msgstr ""
+msgstr "Umožněte správcům vybrat barvu zvýraznění pracovního prostoru a výchozí měřítko rozhraní. Povolte po dokončení aktualizace instance."
 
 #. js-lingui-id: fq9KTG
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -22262,6 +22300,11 @@ msgstr "V tomto rozsahu zatím nebylo nic započítáno"
 msgid "Nothing has gone out yet. The campaign returns to your drafts and you can edit or schedule it again."
 msgstr "Zatím nebylo nic odesláno. Kampaň se vrátí do vašich konceptů a můžete ji znovu upravit nebo naplánovat."
 
+#. js-lingui-id: aU2N2e
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
+msgid "Nothing runs until every request is answered"
+msgstr "Nic se nespustí, dokud nebudou zodpovězeny všechny požadavky"
+
 #. js-lingui-id: DYCPYF
 #: src/modules/page-layout/widgets/components/StandaloneWidgetPlaceholder.tsx
 msgid "Nothing to see"
@@ -24063,6 +24106,11 @@ msgstr "Vyberte si čas, který vám vyhovuje"
 msgid "Pick an address to send from or set a workspace member as variable"
 msgstr "Vyberte adresu, ze které se má odesílat, nebo nastavte člena pracovního prostoru jako proměnnou"
 
+#. js-lingui-id: 2F8jcr
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
+msgid "Pick another address, or ask a workspace admin for the User Apps permission to reconnect this account."
+msgstr "Vyberte jinou adresu nebo požádejte správce pracovního prostoru o oprávnění Uživatelské aplikace k opětovnému připojení tohoto účtu."
+
 #. js-lingui-id: c1JeA3
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
 msgid "Pick from"
@@ -25203,6 +25251,7 @@ msgstr "Doporučeno"
 #: src/modules/settings/accounts/components/SettingsAccountsRowDropdownMenu.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesConnectionRowDropdownMenu.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesRowDropdownMenu.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
 msgid "Reconnect"
 msgstr "Znovu připojit"
@@ -29117,7 +29166,7 @@ msgstr "Velikost"
 #. js-lingui-id: H5nubH
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
 msgid "Size of the interface"
-msgstr ""
+msgstr "Velikost rozhraní"
 
 #. js-lingui-id: UHXOrH
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
@@ -31329,6 +31378,11 @@ msgstr "Tento účet je připojen, ale zatím nemáme oprávnění vytvářet va
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 msgid "This account is connected, but we don't have permission to draft emails on your behalf yet. You'll be redirected to approve this access."
 msgstr "Tento účet je připojen, ale zatím nemáme oprávnění vytvářet koncepty e-mailů vaším jménem. Budete přesměrováni, abyste tento přístup schválili."
+
+#. js-lingui-id: uVPua4
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
+msgid "This account is disconnected."
+msgstr "Tento účet je odpojen."
 
 #. js-lingui-id: h4vGCD
 #: src/modules/workflow/workflow-steps/workflow-actions/find-records-action/components/WorkflowEditActionFindRecords.tsx
@@ -35525,7 +35579,7 @@ msgstr "Přístup k pracovnímu prostoru je také spravován aplikací."
 #. js-lingui-id: OUOMBl
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Workspace appearance"
-msgstr ""
+msgstr "Vzhled pracovního prostoru"
 
 #. js-lingui-id: +fMuCU
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts

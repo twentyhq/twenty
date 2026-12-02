@@ -1161,6 +1161,26 @@ msgstr "{numberOfSelectedItems} חברי מרחב העבודה"
 msgid "{objectLabelSingular} Before Update"
 msgstr "{objectLabelSingular} לפני עדכון"
 
+#. js-lingui-id: C06aak
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. {otherRoleCount} role can read all your emails, whatever you choose here.} other {Define what will be visible to other users in your workspace. {otherRoleCount} roles can read all your emails, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, one {הגדר מה יהיה גלוי למשתמשים אחרים במרחב העבודה שלך. {otherRoleCount} תפקיד יכול לקרוא את כל הודעות הדוא\"ל שלך, ללא קשר לבחירותיך כאן.} two {הגדר מה יהיה גלוי למשתמשים אחרים במרחב העבודה שלך. {otherRoleCount} תפקידים יכולים לקרוא את כל הודעות הדוא\"ל שלך, ללא קשר לבחירותיך כאן.} other {הגדר מה יהיה גלוי למשתמשים אחרים במרחב העבודה שלך. {otherRoleCount} תפקידים יכולים לקרוא את כל הודעות הדוא\"ל שלך, ללא קשר לבחירותיך כאן.}}"
+
+#. js-lingui-id: vaQ0Qq
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. {otherRoleCount} role can see all your events, whatever you choose here.} other {Define what will be visible to other users in your workspace. {otherRoleCount} roles can see all your events, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, one {הגדר מה יהיה גלוי למשתמשים אחרים במרחב העבודה שלך. {otherRoleCount} תפקיד יכול לראות את כל האירועים שלך, ללא קשר לבחירותיך כאן.} two {הגדר מה יהיה גלוי למשתמשים אחרים במרחב העבודה שלך. {otherRoleCount} תפקידים יכולים לראות את כל האירועים שלך, ללא קשר לבחירותיך כאן.} other {הגדר מה יהיה גלוי למשתמשים אחרים במרחב העבודה שלך. {otherRoleCount} תפקידים יכולים לראות את כל האירועים שלך, ללא קשר לבחירותיך כאן.}}"
+
+#. js-lingui-id: 5UuIqI
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other role can read all your emails, whatever you choose here.} other {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other roles can read all your emails, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, one {הגדר מה יהיה גלוי למשתמשים אחרים במרחב העבודה שלך. מנהלים ו-{otherRoleCount} תפקיד נוסף יכולים לקרוא את כל הודעות הדוא\"ל שלך, ללא קשר לבחירותיך כאן.} two {הגדר מה יהיה גלוי למשתמשים אחרים במרחב העבודה שלך. מנהלים ו-{otherRoleCount} תפקידים נוספים יכולים לקרוא את כל הודעות הדוא\"ל שלך, ללא קשר לבחירותיך כאן.} other {הגדר מה יהיה גלוי למשתמשים אחרים במרחב העבודה שלך. מנהלים ו-{otherRoleCount} תפקידים נוספים יכולים לקרוא את כל הודעות הדוא\"ל שלך, ללא קשר לבחירותיך כאן.}}"
+
+#. js-lingui-id: 98g6UI
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other role can see all your events, whatever you choose here.} other {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other roles can see all your events, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, one {הגדירו מה יהיה גלוי למשתמשים אחרים במרחב העבודה שלכם. מנהלי מערכת ותפקיד {otherRoleCount} נוסף יכולים לראות את כל האירועים שלכם, ללא קשר לבחירתכם כאן.} two {הגדירו מה יהיה גלוי למשתמשים אחרים במרחב העבודה שלכם. מנהלי מערכת ו-{otherRoleCount} תפקידים נוספים יכולים לראות את כל האירועים שלכם, ללא קשר לבחירתכם כאן.} other {הגדירו מה יהיה גלוי למשתמשים אחרים במרחב העבודה שלכם. מנהלי מערכת ו-{otherRoleCount} תפקידים נוספים יכולים לראות את כל האירועים שלכם, ללא קשר לבחירתכם כאן.}}"
+
 #. js-lingui-id: Jg9QRh
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringFunctionsTable.tsx
 msgid "{p95DurationInMs} ms"
@@ -4533,6 +4553,11 @@ msgstr "אושר על ידי {teammateDeciderName}, מופעל לאחר מענה
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
 msgid "Approved Domains"
 msgstr "דומיינים מאושרים"
+
+#. js-lingui-id: or2K1Z
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
+msgid "Approved requests run once this one is answered"
+msgstr "בקשות שאושרו יופעלו לאחר שתתקבל תשובה לבקשה זו"
 
 #. js-lingui-id: bT4kG1
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
@@ -10248,11 +10273,19 @@ msgid "Define what this tool does"
 msgstr "הגדר מה הכלי הזה עושה"
 
 #. js-lingui-id: bQkkFU
-#: src/modules/settings/accounts/components/SettingsAccountsCalendarChannelDetails.tsx
-#: src/modules/settings/accounts/components/SettingsAccountsMessageChannelDetails.tsx
-#: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "Define what will be visible to other users in your workspace"
 msgstr "הגדר מה יהיה גלוי למשתמשים אחרים בסביבת העבודה שלך"
+
+#. js-lingui-id: 7EmD4Z
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "Define what will be visible to other users in your workspace. Admins can read all your emails, whatever you choose here."
+msgstr "הגדירו מה יהיה גלוי למשתמשים אחרים במרחב העבודה שלכם. מנהלי מערכת יכולים לקרוא את כל הודעות הדוא\"ל שלכם, ללא קשר לבחירתכם כאן."
+
+#. js-lingui-id: +xieQ6
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "Define what will be visible to other users in your workspace. Admins can see all your events, whatever you choose here."
+msgstr "הגדירו מה יהיה גלוי למשתמשים אחרים במרחב העבודה שלכם. מנהלי מערכת יכולים לראות את כל האירועים שלכם, ללא קשר לבחירתכם כאן."
 
 #. js-lingui-id: YeWQto
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/DelayAction.ts
@@ -12170,6 +12203,11 @@ msgstr "לא ניתן להחזיר הודעות אימייל שכבר נמסרו
 #: src/modules/settings/workspace/components/SettingsWorkspaceEmailChannelDomainStatusCell.tsx
 msgid "Emails can be sent. Add the unsubscribe record to send campaigns."
 msgstr "ניתן לשלוח אימיילים. הוסף את רשומת ביטול ההרשמה כדי לשלוח קמפיינים."
+
+#. js-lingui-id: UzgO8e
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
+msgid "Emails can't be sent from this address until the account is reconnected. Pick another address or reconnect it."
+msgstr "לא ניתן לשלוח הודעות דוא\"ל מכתובת זו עד שהחשבון יחובר מחדש. בחרו כתובת אחרת או חברו אותו מחדש."
 
 #. js-lingui-id: USBKh+
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
@@ -18245,7 +18283,7 @@ msgstr "לאפשר ל-{host} להשתמש במיקרופון ובמצלמה של
 #. js-lingui-id: 7zeBl5
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let admins pick the workspace accent color and default interface scale. Enable after the instance upgrade completes."
-msgstr ""
+msgstr "אפשר למנהלים לבחור את צבע ההדגשה של סביבת העבודה ואת קנה המידה המוגדר כברירת מחדל של הממשק. הפעל לאחר השלמת שדרוג המופע."
 
 #. js-lingui-id: fq9KTG
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -22262,6 +22300,11 @@ msgstr "עדיין לא נספר דבר במסגרת היקף זה"
 msgid "Nothing has gone out yet. The campaign returns to your drafts and you can edit or schedule it again."
 msgstr "עדיין לא נשלח דבר. הקמפיין יחזור לטיוטות שלך ותוכל לערוך אותו או לתזמן אותו שוב."
 
+#. js-lingui-id: aU2N2e
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
+msgid "Nothing runs until every request is answered"
+msgstr "שום דבר לא יופעל עד למענה על כל הבקשות"
+
 #. js-lingui-id: DYCPYF
 #: src/modules/page-layout/widgets/components/StandaloneWidgetPlaceholder.tsx
 msgid "Nothing to see"
@@ -24063,6 +24106,11 @@ msgstr "בחר שעה שמתאימה לך"
 msgid "Pick an address to send from or set a workspace member as variable"
 msgstr "בחר כתובת לשליחה ממנה או הגדר חבר בסביבת העבודה כמשתנה"
 
+#. js-lingui-id: 2F8jcr
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
+msgid "Pick another address, or ask a workspace admin for the User Apps permission to reconnect this account."
+msgstr "בחרו כתובת אחרת, או בקשו ממנהל מערכת במרחב העבודה הרשאת אפליקציות משתמש כדי לחבר חשבון זה מחדש."
+
 #. js-lingui-id: c1JeA3
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
 msgid "Pick from"
@@ -25203,6 +25251,7 @@ msgstr "מומלץ"
 #: src/modules/settings/accounts/components/SettingsAccountsRowDropdownMenu.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesConnectionRowDropdownMenu.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesRowDropdownMenu.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
 msgid "Reconnect"
 msgstr "התחבר מחדש"
@@ -29117,7 +29166,7 @@ msgstr "גודל"
 #. js-lingui-id: H5nubH
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
 msgid "Size of the interface"
-msgstr ""
+msgstr "גודל הממשק"
 
 #. js-lingui-id: UHXOrH
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
@@ -31329,6 +31378,11 @@ msgstr "החשבון הזה מחובר, אך עדיין אין לנו הרשאה
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 msgid "This account is connected, but we don't have permission to draft emails on your behalf yet. You'll be redirected to approve this access."
 msgstr "החשבון הזה מחובר, אך עדיין אין לנו הרשאה ליצור טיוטות אימייל בשמך. נפנה אותך כדי לאשר את הגישה הזו."
+
+#. js-lingui-id: uVPua4
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
+msgid "This account is disconnected."
+msgstr "חשבון זה מנותק."
 
 #. js-lingui-id: h4vGCD
 #: src/modules/workflow/workflow-steps/workflow-actions/find-records-action/components/WorkflowEditActionFindRecords.tsx
@@ -35525,7 +35579,7 @@ msgstr "הגישה לסביבת העבודה מנוהלת גם על ידי יי�
 #. js-lingui-id: OUOMBl
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Workspace appearance"
-msgstr ""
+msgstr "מראה סביבת העבודה"
 
 #. js-lingui-id: +fMuCU
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts

@@ -1161,6 +1161,26 @@ msgstr "{numberOfSelectedItems, plural, one {# član radnog prostora} few {# čl
 msgid "{objectLabelSingular} Before Update"
 msgstr "{objectLabelSingular} pre ažuriranja"
 
+#. js-lingui-id: C06aak
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. {otherRoleCount} role can read all your emails, whatever you choose here.} other {Define what will be visible to other users in your workspace. {otherRoleCount} roles can read all your emails, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, one {Odredite šta će biti vidljivo drugim korisnicima u vašem radnom prostoru. {otherRoleCount} uloga može da čita sve vaše e-poruke, bez obzira na to šta ovde izaberete.} few {Odredite šta će biti vidljivo drugim korisnicima u vašem radnom prostoru. {otherRoleCount} uloge mogu da čitaju sve vaše e-poruke, bez obzira na to šta ovde izaberete.} other {Odredite šta će biti vidljivo drugim korisnicima u vašem radnom prostoru. {otherRoleCount} uloga može da čita sve vaše e-poruke, bez obzira na to šta ovde izaberete.}}"
+
+#. js-lingui-id: vaQ0Qq
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. {otherRoleCount} role can see all your events, whatever you choose here.} other {Define what will be visible to other users in your workspace. {otherRoleCount} roles can see all your events, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, one {Odredite šta će biti vidljivo drugim korisnicima u vašem radnom prostoru. {otherRoleCount} uloga može da vidi sve vaše događaje, bez obzira na to šta ovde izaberete.} few {Odredite šta će biti vidljivo drugim korisnicima u vašem radnom prostoru. {otherRoleCount} uloge mogu da vide sve vaše događaje, bez obzira na to šta ovde izaberete.} other {Odredite šta će biti vidljivo drugim korisnicima u vašem radnom prostoru. {otherRoleCount} uloga može da vidi sve vaše događaje, bez obzira na to šta ovde izaberete.}}"
+
+#. js-lingui-id: 5UuIqI
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other role can read all your emails, whatever you choose here.} other {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other roles can read all your emails, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, one {Odredite šta će biti vidljivo drugim korisnicima u vašem radnom prostoru. Administratori i još {otherRoleCount} druga uloga mogu da čitaju sve vaše e-poruke, bez obzira na to šta ovde izaberete.} few {Odredite šta će biti vidljivo drugim korisnicima u vašem radnom prostoru. Administratori i još {otherRoleCount} druge uloge mogu da čitaju sve vaše e-poruke, bez obzira na to šta ovde izaberete.} other {Odredite šta će biti vidljivo drugim korisnicima u vašem radnom prostoru. Administratori i još {otherRoleCount} drugih uloga mogu da čitaju sve vaše e-poruke, bez obzira na to šta ovde izaberete.}}"
+
+#. js-lingui-id: 98g6UI
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other role can see all your events, whatever you choose here.} other {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other roles can see all your events, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, one {Odredite šta će biti vidljivo drugim korisnicima u vašem radnom prostoru. Administratori i još {otherRoleCount} druga uloga mogu da vide sve vaše događaje, bez obzira na to šta ovde odaberete.} few {Odredite šta će biti vidljivo drugim korisnicima u vašem radnom prostoru. Administratori i još {otherRoleCount} druge uloge mogu da vide sve vaše događaje, bez obzira na to šta ovde odaberete.} other {Odredite šta će biti vidljivo drugim korisnicima u vašem radnom prostoru. Administratori i još {otherRoleCount} drugih uloga mogu da vide sve vaše događaje, bez obzira na to šta ovde odaberete.}}"
+
 #. js-lingui-id: Jg9QRh
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringFunctionsTable.tsx
 msgid "{p95DurationInMs} ms"
@@ -4533,6 +4553,11 @@ msgstr "Odobrio/la {teammateDeciderName}, pokreće se nakon što se odgovori na 
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
 msgid "Approved Domains"
 msgstr "Odobreni domeni"
+
+#. js-lingui-id: or2K1Z
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
+msgid "Approved requests run once this one is answered"
+msgstr "Odobreni zahtevi se pokreću kada se odgovori na ovaj zahtev"
 
 #. js-lingui-id: bT4kG1
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
@@ -10248,11 +10273,19 @@ msgid "Define what this tool does"
 msgstr "Definišite šta ovaj alat radi"
 
 #. js-lingui-id: bQkkFU
-#: src/modules/settings/accounts/components/SettingsAccountsCalendarChannelDetails.tsx
-#: src/modules/settings/accounts/components/SettingsAccountsMessageChannelDetails.tsx
-#: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "Define what will be visible to other users in your workspace"
 msgstr "Definišite šta će biti vidljivo drugim korisnicima u vašem radnom prostoru"
+
+#. js-lingui-id: 7EmD4Z
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "Define what will be visible to other users in your workspace. Admins can read all your emails, whatever you choose here."
+msgstr "Odredite šta će biti vidljivo drugim korisnicima u vašem radnom prostoru. Administratori mogu da čitaju sve vaše e-poruke, bez obzira na to šta ovde odaberete."
+
+#. js-lingui-id: +xieQ6
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "Define what will be visible to other users in your workspace. Admins can see all your events, whatever you choose here."
+msgstr "Odredite šta će biti vidljivo drugim korisnicima u vašem radnom prostoru. Administratori mogu da vide sve vaše događaje, bez obzira na to šta ovde odaberete."
 
 #. js-lingui-id: YeWQto
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/DelayAction.ts
@@ -12170,6 +12203,11 @@ msgstr "E-poruke koje su već predate provajderu ne mogu se opozvati. Time se za
 #: src/modules/settings/workspace/components/SettingsWorkspaceEmailChannelDomainStatusCell.tsx
 msgid "Emails can be sent. Add the unsubscribe record to send campaigns."
 msgstr "Imejlovi mogu da se šalju. Dodajte zapis za odjavu da biste slali kampanje."
+
+#. js-lingui-id: UzgO8e
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
+msgid "Emails can't be sent from this address until the account is reconnected. Pick another address or reconnect it."
+msgstr "E-poruke ne mogu da se šalju sa ove adrese dok se nalog ponovo ne poveže. Izaberite drugu adresu ili ga ponovo povežite."
 
 #. js-lingui-id: USBKh+
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
@@ -18245,7 +18283,7 @@ msgstr "Dozvolite da {host} koristi vaš mikrofon i kameru"
 #. js-lingui-id: 7zeBl5
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let admins pick the workspace accent color and default interface scale. Enable after the instance upgrade completes."
-msgstr ""
+msgstr "Omogućite administratorima da odaberu akcentnu boju prostora za rad i podrazumevanu razmeru interfejsa. Omogućite nakon završetka nadogradnje instance."
 
 #. js-lingui-id: fq9KTG
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -22262,6 +22300,11 @@ msgstr "Još ništa nije uračunato u ovaj opseg"
 msgid "Nothing has gone out yet. The campaign returns to your drafts and you can edit or schedule it again."
 msgstr "Još ništa nije poslato. Kampanja se vraća u vaše nacrte i možete je urediti ili ponovo zakazati."
 
+#. js-lingui-id: aU2N2e
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
+msgid "Nothing runs until every request is answered"
+msgstr "Ništa se ne pokreće dok se ne odgovori na svaki zahtev"
+
 #. js-lingui-id: DYCPYF
 #: src/modules/page-layout/widgets/components/StandaloneWidgetPlaceholder.tsx
 msgid "Nothing to see"
@@ -24063,6 +24106,11 @@ msgstr "Izaberite vreme koje vam odgovara"
 msgid "Pick an address to send from or set a workspace member as variable"
 msgstr "Izaberite adresu sa koje želite da šaljete ili podesite člana radnog prostora kao promenljivu"
 
+#. js-lingui-id: 2F8jcr
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
+msgid "Pick another address, or ask a workspace admin for the User Apps permission to reconnect this account."
+msgstr "Izaberite drugu adresu ili zatražite od administratora radnog prostora dozvolu za User Apps da biste ponovo povezali ovaj nalog."
+
 #. js-lingui-id: c1JeA3
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
 msgid "Pick from"
@@ -25203,6 +25251,7 @@ msgstr "Preporučeno"
 #: src/modules/settings/accounts/components/SettingsAccountsRowDropdownMenu.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesConnectionRowDropdownMenu.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesRowDropdownMenu.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
 msgid "Reconnect"
 msgstr "Ponovo poveži"
@@ -29117,7 +29166,7 @@ msgstr "Veličina"
 #. js-lingui-id: H5nubH
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
 msgid "Size of the interface"
-msgstr ""
+msgstr "Veličina interfejsa"
 
 #. js-lingui-id: UHXOrH
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
@@ -31329,6 +31378,11 @@ msgstr "Ovaj nalog je povezan, ali još uvek nemamo dozvolu da u vaše ime kreir
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 msgid "This account is connected, but we don't have permission to draft emails on your behalf yet. You'll be redirected to approve this access."
 msgstr "Ovaj nalog je povezan, ali još uvek nemamo dozvolu da u vaše ime kreiramo nacrte imejlova. Bićete preusmereni da odobrite ovaj pristup."
+
+#. js-lingui-id: uVPua4
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
+msgid "This account is disconnected."
+msgstr "Ovaj nalog je prekinuo vezu."
 
 #. js-lingui-id: h4vGCD
 #: src/modules/workflow/workflow-steps/workflow-actions/find-records-action/components/WorkflowEditActionFindRecords.tsx
@@ -35525,7 +35579,7 @@ msgstr "Pristup radnom prostoru takođe se upravlja putem aplikacije."
 #. js-lingui-id: OUOMBl
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Workspace appearance"
-msgstr ""
+msgstr "Izgled prostora za rad"
 
 #. js-lingui-id: +fMuCU
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts

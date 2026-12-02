@@ -1161,6 +1161,26 @@ msgstr "{numberOfSelectedItems} ta ish maydoni a’zolari"
 msgid "{objectLabelSingular} Before Update"
 msgstr "{objectLabelSingular} yangilanishidan oldin"
 
+#. js-lingui-id: C06aak
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. {otherRoleCount} role can read all your emails, whatever you choose here.} other {Define what will be visible to other users in your workspace. {otherRoleCount} roles can read all your emails, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, one {Ish joyingizdagi boshqa foydalanuvchilarga nimalar ko‘rinishini belgilang. Bu yerda nimani tanlashingizdan qat’i nazar, {otherRoleCount} rol barcha elektron pochta xatlaringizni o‘qiy oladi.} other {Ish joyingizdagi boshqa foydalanuvchilarga nimalar ko‘rinishini belgilang. Bu yerda nimani tanlashingizdan qat’i nazar, {otherRoleCount} rol barcha elektron pochta xatlaringizni o‘qiy oladi.}}"
+
+#. js-lingui-id: vaQ0Qq
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. {otherRoleCount} role can see all your events, whatever you choose here.} other {Define what will be visible to other users in your workspace. {otherRoleCount} roles can see all your events, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, one {Ish joyingizdagi boshqa foydalanuvchilarga nimalar ko‘rinishini belgilang. Bu yerda nimani tanlashingizdan qat’i nazar, {otherRoleCount} rol barcha tadbirlaringizni ko‘ra oladi.} other {Ish joyingizdagi boshqa foydalanuvchilarga nimalar ko‘rinishini belgilang. Bu yerda nimani tanlashingizdan qat’i nazar, {otherRoleCount} rol barcha tadbirlaringizni ko‘ra oladi.}}"
+
+#. js-lingui-id: 5UuIqI
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other role can read all your emails, whatever you choose here.} other {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other roles can read all your emails, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, one {Ish joyingizdagi boshqa foydalanuvchilarga nimalar ko‘rinishini belgilang. Bu yerda nimani tanlashingizdan qat’i nazar, administratorlar va yana {otherRoleCount} ta boshqa rol barcha elektron pochta xatlaringizni o‘qiy oladi.} other {Ish joyingizdagi boshqa foydalanuvchilarga nimalar ko‘rinishini belgilang. Bu yerda nimani tanlashingizdan qat’i nazar, administratorlar va yana {otherRoleCount} ta boshqa rol barcha elektron pochta xatlaringizni o‘qiy oladi.}}"
+
+#. js-lingui-id: 98g6UI
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other role can see all your events, whatever you choose here.} other {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other roles can see all your events, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, one {Ish maydoningizdagi boshqa foydalanuvchilar nimani ko‘rishini belgilang. Bu yerda nimani tanlashingizdan qat’i nazar, administratorlar va yana {otherRoleCount} ta rol barcha tadbirlaringizni ko‘ra oladi.} other {Ish maydoningizdagi boshqa foydalanuvchilar nimani ko‘rishini belgilang. Bu yerda nimani tanlashingizdan qat’i nazar, administratorlar va yana {otherRoleCount} ta rol barcha tadbirlaringizni ko‘ra oladi.}}"
+
 #. js-lingui-id: Jg9QRh
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringFunctionsTable.tsx
 msgid "{p95DurationInMs} ms"
@@ -4533,6 +4553,11 @@ msgstr "{teammateDeciderName} tomonidan tasdiqlangan, har bir so‘rovga javob b
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
 msgid "Approved Domains"
 msgstr "Tasdiqlangan domenlar"
+
+#. js-lingui-id: or2K1Z
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
+msgid "Approved requests run once this one is answered"
+msgstr "Tasdiqlangan so‘rovlar bu so‘rovga javob berilgach ishga tushadi"
 
 #. js-lingui-id: bT4kG1
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
@@ -10248,11 +10273,19 @@ msgid "Define what this tool does"
 msgstr "Ushbu asbob nima qilishini aniqlang"
 
 #. js-lingui-id: bQkkFU
-#: src/modules/settings/accounts/components/SettingsAccountsCalendarChannelDetails.tsx
-#: src/modules/settings/accounts/components/SettingsAccountsMessageChannelDetails.tsx
-#: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "Define what will be visible to other users in your workspace"
 msgstr "Ish maydoningizda boshqa foydalanuvchilarga nimalar ko‘rinishini belgilang"
+
+#. js-lingui-id: 7EmD4Z
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "Define what will be visible to other users in your workspace. Admins can read all your emails, whatever you choose here."
+msgstr "Ish maydoningizdagi boshqa foydalanuvchilar nimani ko‘rishini belgilang. Bu yerda nimani tanlashingizdan qat’i nazar, administratorlar barcha xatlaringizni o‘qiy oladi."
+
+#. js-lingui-id: +xieQ6
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "Define what will be visible to other users in your workspace. Admins can see all your events, whatever you choose here."
+msgstr "Ish maydoningizdagi boshqa foydalanuvchilar nimani ko‘rishini belgilang. Bu yerda nimani tanlashingizdan qat’i nazar, administratorlar barcha tadbirlaringizni ko‘ra oladi."
 
 #. js-lingui-id: YeWQto
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/DelayAction.ts
@@ -12170,6 +12203,11 @@ msgstr "Provayderga allaqachon topshirilgan elektron pochta xabarlarini qaytarib
 #: src/modules/settings/workspace/components/SettingsWorkspaceEmailChannelDomainStatusCell.tsx
 msgid "Emails can be sent. Add the unsubscribe record to send campaigns."
 msgstr "Email xabarlarni yuborish mumkin. Kampaniyalarni yuborish uchun obunani bekor qilish yozuvini qo‘shing."
+
+#. js-lingui-id: UzgO8e
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
+msgid "Emails can't be sent from this address until the account is reconnected. Pick another address or reconnect it."
+msgstr "Hisob qayta ulanguncha bu manzildan xat yuborib bo‘lmaydi. Boshqa manzilni tanlang yoki uni qayta ulang."
 
 #. js-lingui-id: USBKh+
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
@@ -18245,7 +18283,7 @@ msgstr "{host} mikrofoningiz va kamerangizdan foydalanishiga ruxsat bering"
 #. js-lingui-id: 7zeBl5
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let admins pick the workspace accent color and default interface scale. Enable after the instance upgrade completes."
-msgstr ""
+msgstr "Administratorlarga ish maydoni urg‘u rangini va standart interfeys masshtabini tanlashga ruxsat bering. Instansiya yangilanishi yakunlangandan keyin yoqing."
 
 #. js-lingui-id: fq9KTG
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -22262,6 +22300,11 @@ msgstr "Bu qamrov bo‘yicha hali hech narsa hisoblanmagan"
 msgid "Nothing has gone out yet. The campaign returns to your drafts and you can edit or schedule it again."
 msgstr "Hali hech narsa yuborilmadi. Kampaniya qoralamalaringizga qaytadi va uni tahrirlashingiz yoki qayta rejalashtirishingiz mumkin."
 
+#. js-lingui-id: aU2N2e
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
+msgid "Nothing runs until every request is answered"
+msgstr "Har bir so‘rovga javob berilmaguncha hech narsa ishga tushmaydi"
+
 #. js-lingui-id: DYCPYF
 #: src/modules/page-layout/widgets/components/StandaloneWidgetPlaceholder.tsx
 msgid "Nothing to see"
@@ -24063,6 +24106,11 @@ msgstr "Sizga mos vaqtni tanlang"
 msgid "Pick an address to send from or set a workspace member as variable"
 msgstr "Jo‘natish uchun manzilni tanlang yoki ish maydoni a’zosini o‘zgaruvchi sifatida belgilang"
 
+#. js-lingui-id: 2F8jcr
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
+msgid "Pick another address, or ask a workspace admin for the User Apps permission to reconnect this account."
+msgstr "Boshqa manzilni tanlang yoki bu hisobni qayta ulash uchun ish maydoni administratoridan User Apps ruxsatini so‘rang."
+
 #. js-lingui-id: c1JeA3
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
 msgid "Pick from"
@@ -25203,6 +25251,7 @@ msgstr "Tavsiya etilgan"
 #: src/modules/settings/accounts/components/SettingsAccountsRowDropdownMenu.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesConnectionRowDropdownMenu.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesRowDropdownMenu.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
 msgid "Reconnect"
 msgstr "Qayta ulash"
@@ -29117,7 +29166,7 @@ msgstr "O‘lcham"
 #. js-lingui-id: H5nubH
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
 msgid "Size of the interface"
-msgstr ""
+msgstr "Interfeys o‘lchami"
 
 #. js-lingui-id: UHXOrH
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
@@ -31329,6 +31378,11 @@ msgstr "Ushbu hisob ulangan, biroq hozircha siz nomingizdan kalendar voqealarini
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 msgid "This account is connected, but we don't have permission to draft emails on your behalf yet. You'll be redirected to approve this access."
 msgstr "Ushbu hisob ulangan, biroq hozircha siz nomingizdan email qoralash uchun ruxsatimiz yo‘q. Bu kirishni tasdiqlashingiz uchun boshqa sahifaga yo‘naltirilasiz."
+
+#. js-lingui-id: uVPua4
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
+msgid "This account is disconnected."
+msgstr "Bu hisob uzilgan."
 
 #. js-lingui-id: h4vGCD
 #: src/modules/workflow/workflow-steps/workflow-actions/find-records-action/components/WorkflowEditActionFindRecords.tsx
@@ -35525,7 +35579,7 @@ msgstr "Ish maydoniga kirish huquqi ilova tomonidan ham boshqariladi."
 #. js-lingui-id: OUOMBl
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Workspace appearance"
-msgstr ""
+msgstr "Ish maydoni ko‘rinishi"
 
 #. js-lingui-id: +fMuCU
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts

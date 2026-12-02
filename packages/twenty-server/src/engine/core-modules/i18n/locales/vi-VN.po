@@ -18656,7 +18656,7 @@ msgstr "Không tìm thấy không gian làm việc {workspaceId}."
 #. js-lingui-id: bXO2zY
 #: src/engine/core-modules/workspace/services/workspace.service.ts
 msgid "Workspace appearance is not enabled for this workspace."
-msgstr ""
+msgstr "Giao diện không gian làm việc chưa được bật cho không gian làm việc này."
 
 #. js-lingui-id: lNgTSN
 #: src/engine/core-modules/billing/billing.exception.ts

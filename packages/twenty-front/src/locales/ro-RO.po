@@ -1161,6 +1161,26 @@ msgstr "{numberOfSelectedItems} membri ai spațiului de lucru"
 msgid "{objectLabelSingular} Before Update"
 msgstr "{objectLabelSingular} înainte de actualizare"
 
+#. js-lingui-id: C06aak
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. {otherRoleCount} role can read all your emails, whatever you choose here.} other {Define what will be visible to other users in your workspace. {otherRoleCount} roles can read all your emails, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, one {Stabiliți ce va fi vizibil pentru ceilalți utilizatori din spațiul dvs. de lucru. {otherRoleCount} rol vă poate citi toate e-mailurile, indiferent ce alegeți aici.} few {Stabiliți ce va fi vizibil pentru ceilalți utilizatori din spațiul dvs. de lucru. {otherRoleCount} roluri vă pot citi toate e-mailurile, indiferent ce alegeți aici.} other {Stabiliți ce va fi vizibil pentru ceilalți utilizatori din spațiul dvs. de lucru. {otherRoleCount} roluri vă pot citi toate e-mailurile, indiferent ce alegeți aici.}}"
+
+#. js-lingui-id: vaQ0Qq
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. {otherRoleCount} role can see all your events, whatever you choose here.} other {Define what will be visible to other users in your workspace. {otherRoleCount} roles can see all your events, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, one {Stabiliți ce va fi vizibil pentru ceilalți utilizatori din spațiul dvs. de lucru. {otherRoleCount} rol poate vedea toate evenimentele dvs., indiferent ce alegeți aici.} few {Stabiliți ce va fi vizibil pentru ceilalți utilizatori din spațiul dvs. de lucru. {otherRoleCount} roluri pot vedea toate evenimentele dvs., indiferent ce alegeți aici.} other {Stabiliți ce va fi vizibil pentru ceilalți utilizatori din spațiul dvs. de lucru. {otherRoleCount} roluri pot vedea toate evenimentele dvs., indiferent ce alegeți aici.}}"
+
+#. js-lingui-id: 5UuIqI
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other role can read all your emails, whatever you choose here.} other {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other roles can read all your emails, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, one {Stabiliți ce va fi vizibil pentru ceilalți utilizatori din spațiul dvs. de lucru. Administratorii și {otherRoleCount} alt rol vă pot citi toate e-mailurile, indiferent ce alegeți aici.} few {Stabiliți ce va fi vizibil pentru ceilalți utilizatori din spațiul dvs. de lucru. Administratorii și {otherRoleCount} alte roluri vă pot citi toate e-mailurile, indiferent ce alegeți aici.} other {Stabiliți ce va fi vizibil pentru ceilalți utilizatori din spațiul dvs. de lucru. Administratorii și {otherRoleCount} alte roluri vă pot citi toate e-mailurile, indiferent ce alegeți aici.}}"
+
+#. js-lingui-id: 98g6UI
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "{otherRoleCount, plural, one {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other role can see all your events, whatever you choose here.} other {Define what will be visible to other users in your workspace. Admins and {otherRoleCount} other roles can see all your events, whatever you choose here.}}"
+msgstr "{otherRoleCount, plural, one {Definește ce va fi vizibil pentru alți utilizatori din spațiul tău de lucru. Administratorii și {otherRoleCount} alt rol pot vedea toate evenimentele tale, indiferent de ce alegi aici.} few {Definește ce va fi vizibil pentru alți utilizatori din spațiul tău de lucru. Administratorii și {otherRoleCount} alte roluri pot vedea toate evenimentele tale, indiferent de ce alegi aici.} other {Definește ce va fi vizibil pentru alți utilizatori din spațiul tău de lucru. Administratorii și {otherRoleCount} alte roluri pot vedea toate evenimentele tale, indiferent de ce alegi aici.}}"
+
 #. js-lingui-id: Jg9QRh
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringFunctionsTable.tsx
 msgid "{p95DurationInMs} ms"
@@ -4533,6 +4553,11 @@ msgstr "Aprobat de {teammateDeciderName}, se execută după ce se răspunde la f
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
 msgid "Approved Domains"
 msgstr "Domenii Aprobate"
+
+#. js-lingui-id: or2K1Z
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
+msgid "Approved requests run once this one is answered"
+msgstr "Solicitările aprobate se execută după ce se răspunde la aceasta"
 
 #. js-lingui-id: bT4kG1
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
@@ -10248,11 +10273,19 @@ msgid "Define what this tool does"
 msgstr "Definiți ce face acest instrument"
 
 #. js-lingui-id: bQkkFU
-#: src/modules/settings/accounts/components/SettingsAccountsCalendarChannelDetails.tsx
-#: src/modules/settings/accounts/components/SettingsAccountsMessageChannelDetails.tsx
-#: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "Define what will be visible to other users in your workspace"
 msgstr "Definiți ce va fi vizibil pentru alți utilizatori în spațiul dvs. de lucru"
+
+#. js-lingui-id: 7EmD4Z
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "Define what will be visible to other users in your workspace. Admins can read all your emails, whatever you choose here."
+msgstr "Definește ce va fi vizibil pentru alți utilizatori din spațiul tău de lucru. Administratorii pot citi toate e-mailurile tale, indiferent de ce alegi aici."
+
+#. js-lingui-id: +xieQ6
+#: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
+msgid "Define what will be visible to other users in your workspace. Admins can see all your events, whatever you choose here."
+msgstr "Definește ce va fi vizibil pentru alți utilizatori din spațiul tău de lucru. Administratorii pot vedea toate evenimentele tale, indiferent de ce alegi aici."
 
 #. js-lingui-id: YeWQto
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/DelayAction.ts
@@ -12170,6 +12203,11 @@ msgstr "E-mailurile deja predate furnizorului nu pot fi retrase. Această acțiu
 #: src/modules/settings/workspace/components/SettingsWorkspaceEmailChannelDomainStatusCell.tsx
 msgid "Emails can be sent. Add the unsubscribe record to send campaigns."
 msgstr "E-mailurile pot fi trimise. Adaugă înregistrarea de dezabonare pentru a trimite campanii."
+
+#. js-lingui-id: UzgO8e
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
+msgid "Emails can't be sent from this address until the account is reconnected. Pick another address or reconnect it."
+msgstr "E-mailurile nu pot fi trimise de la această adresă până când contul nu este reconectat. Alege o altă adresă sau reconectează-l."
 
 #. js-lingui-id: USBKh+
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
@@ -18245,7 +18283,7 @@ msgstr "Permiteți-i lui {host} să vă folosească microfonul și camera"
 #. js-lingui-id: 7zeBl5
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let admins pick the workspace accent color and default interface scale. Enable after the instance upgrade completes."
-msgstr ""
+msgstr "Permiteți administratorilor să aleagă culoarea de accent a spațiului de lucru și scala implicită a interfeței. Activați după finalizarea actualizării instanței."
 
 #. js-lingui-id: fq9KTG
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -22262,6 +22300,11 @@ msgstr "Încă nu s-a contorizat nimic pentru acest domeniu"
 msgid "Nothing has gone out yet. The campaign returns to your drafts and you can edit or schedule it again."
 msgstr "Încă nu a fost trimis nimic. Campania revine în schițele tale și o poți edita sau programa din nou."
 
+#. js-lingui-id: aU2N2e
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
+msgid "Nothing runs until every request is answered"
+msgstr "Nimic nu se execută până nu se răspunde la fiecare solicitare"
+
 #. js-lingui-id: DYCPYF
 #: src/modules/page-layout/widgets/components/StandaloneWidgetPlaceholder.tsx
 msgid "Nothing to see"
@@ -24063,6 +24106,11 @@ msgstr "Alege o oră care ți se potrivește"
 msgid "Pick an address to send from or set a workspace member as variable"
 msgstr "Alegeți o adresă de la care să trimiteți sau setați un membru al spațiului de lucru ca variabilă"
 
+#. js-lingui-id: 2F8jcr
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
+msgid "Pick another address, or ask a workspace admin for the User Apps permission to reconnect this account."
+msgstr "Alege o altă adresă sau cere unui administrator al spațiului de lucru permisiunea Aplicații utilizator pentru a reconecta acest cont."
+
 #. js-lingui-id: c1JeA3
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
 msgid "Pick from"
@@ -25203,6 +25251,7 @@ msgstr "Recomandat"
 #: src/modules/settings/accounts/components/SettingsAccountsRowDropdownMenu.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesConnectionRowDropdownMenu.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesRowDropdownMenu.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
 msgid "Reconnect"
 msgstr "Reconectare"
@@ -29117,7 +29166,7 @@ msgstr "Dimensiune"
 #. js-lingui-id: H5nubH
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
 msgid "Size of the interface"
-msgstr ""
+msgstr "Dimensiunea interfeței"
 
 #. js-lingui-id: UHXOrH
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
@@ -31329,6 +31378,11 @@ msgstr "Acest cont este conectat, dar încă nu avem permisiunea de a crea eveni
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 msgid "This account is connected, but we don't have permission to draft emails on your behalf yet. You'll be redirected to approve this access."
 msgstr "Acest cont este conectat, dar încă nu avem permisiunea de a redacta e-mailuri în numele tău. Vei fi redirecționat pentru a aproba acest acces."
+
+#. js-lingui-id: uVPua4
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
+msgid "This account is disconnected."
+msgstr "Acest cont este deconectat."
 
 #. js-lingui-id: h4vGCD
 #: src/modules/workflow/workflow-steps/workflow-actions/find-records-action/components/WorkflowEditActionFindRecords.tsx
@@ -35525,7 +35579,7 @@ msgstr "Accesul la spațiul de lucru este gestionat și de o aplicație."
 #. js-lingui-id: OUOMBl
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Workspace appearance"
-msgstr ""
+msgstr "Aspectul spațiului de lucru"
 
 #. js-lingui-id: +fMuCU
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
