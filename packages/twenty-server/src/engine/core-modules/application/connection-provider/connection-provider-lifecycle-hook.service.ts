@@ -184,7 +184,7 @@ export class ConnectionProviderLifecycleHookService {
       connectionProviderId: provider.id,
       connectionProviderName: provider.name,
       accessToken,
-      ...(isDefined(idToken) ? { idToken } : {}),
+      idToken: idToken ?? undefined,
     };
 
     const data = await this.executeConnectionFlowHook({
