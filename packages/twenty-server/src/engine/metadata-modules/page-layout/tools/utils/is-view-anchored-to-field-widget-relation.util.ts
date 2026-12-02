@@ -14,7 +14,10 @@ export const isViewAnchoredToFieldWidgetRelation = ({
     FlatFieldMetadata,
     'relationTargetFieldMetadataId'
   >;
-  flatViewFilterMaps: FlatEntityMaps<FlatViewFilter>;
+  flatViewFilterMaps: Pick<
+    FlatEntityMaps<FlatViewFilter>,
+    'byUniversalIdentifier'
+  >;
 }): boolean =>
   isDefined(relationFlatFieldMetadata.relationTargetFieldMetadataId) &&
   Object.values(flatViewFilterMaps.byUniversalIdentifier).some(
