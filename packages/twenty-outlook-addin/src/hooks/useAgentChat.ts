@@ -213,7 +213,13 @@ export const useAgentChat = () => {
   );
 
   const ensureSubscribedThread = useCallback(async (): Promise<string> => {
+    const chatGeneration = chatGenerationRef.current;
     const threadId = threadIdRef.current ?? (await createChatThread());
+
+    // A conversation opened meanwhile keeps its own thread; the caller drops this one
+    if (chatGeneration !== chatGenerationRef.current) {
+      return threadId;
+    }
 
     threadIdRef.current = threadId;
 
@@ -255,7 +261,17 @@ export const useAgentChat = () => {
           ? null
           : await readOpenEmail();
         const isNewThread = !isDefined(threadIdRef.current);
+
+        // The person may have opened another conversation while Outlook was read
+        if (chatGeneration !== chatGenerationRef.current) {
+          return false;
+        }
+
         const threadId = await ensureSubscribedThread();
+
+        if (chatGeneration !== chatGenerationRef.current) {
+          return false;
+        }
 
         if (isNewThread) {
           rememberAddinChat({

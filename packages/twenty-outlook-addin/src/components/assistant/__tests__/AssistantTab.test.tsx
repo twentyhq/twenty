@@ -555,7 +555,7 @@ describe('AssistantTab', () => {
     );
   });
 
-  it('opens a past chat while a reply is still running', async () => {
+  const mockWeeklyReportChat = () =>
     api.fetchAddinChats.mockResolvedValue({
       threads: [
         {
@@ -571,19 +571,79 @@ describe('AssistantTab', () => {
       hasNextPage: false,
     });
 
-    render(<AssistantTabWithChat />);
-
-    await userEvent.click(screen.getByRole('button', { name: 'Summarize' }));
-    await waitFor(() => expect(api.sendChatMessage).toHaveBeenCalledTimes(1));
-
+  const openWeeklyReport = async () => {
     await userEvent.click(screen.getByRole('button', { name: 'Chat history' }));
     await userEvent.click(
       await screen.findByRole('button', { name: /Weekly report/ }),
     );
+  };
 
+  it('opens a past chat while a reply is still running', async () => {
+    mockWeeklyReportChat();
+    api.fetchChatMessages.mockImplementation(async (threadId: string) =>
+      threadId === 'thread-9'
+        ? [userMessage({ id: 'old-1', text: 'Write the weekly report' })]
+        : [],
+    );
+
+    render(<AssistantTabWithChat />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Summarize' }));
+    await waitFor(() => expect(api.sendChatMessage).toHaveBeenCalledTimes(1));
+    await openWeeklyReport();
+
+    expect(await screen.findByText('Write the weekly report')).toBeVisible();
+  });
+
+  it('keeps the end of the left reply from touching the chat opened after it', async () => {
+    let failLeftRefresh: (error: Error) => void = () => {};
+
+    mockWeeklyReportChat();
+    api.fetchChatMessages.mockImplementation((threadId: string) =>
+      threadId === 'thread-9'
+        ? Promise.resolve([
+            userMessage({ id: 'old-1', text: 'Write the weekly report' }),
+          ])
+        : new Promise((_resolve, reject) => {
+            failLeftRefresh = reject;
+          }),
+    );
+
+    render(<AssistantTabWithChat />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Summarize' }));
+    await waitFor(() => expect(api.sendChatMessage).toHaveBeenCalledTimes(1));
+    await act(async () => emitEvent({ type: 'stream-ended' }));
+    await openWeeklyReport();
+    expect(await screen.findByText('Write the weekly report')).toBeVisible();
+
+    await act(async () => failLeftRefresh(new Error('Refresh failed')));
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Message' })).toBeEnabled();
+  });
+
+  it('does not post a pending message into a chat opened before it was sent', async () => {
+    let finishReadingEmail: (email: OpenEmail) => void = () => {};
+
+    mockWeeklyReportChat();
+    api.readOpenEmail.mockReturnValue(
+      new Promise<OpenEmail>((resolve) => {
+        finishReadingEmail = resolve;
+      }),
+    );
+
+    render(<AssistantTabWithChat />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Summarize' }));
+    await openWeeklyReport();
     await waitFor(() =>
       expect(api.fetchChatMessages).toHaveBeenCalledWith('thread-9'),
     );
+    await act(async () => finishReadingEmail(openEmail));
+
+    expect(api.sendChatMessage).not.toHaveBeenCalled();
+    expect(api.createChatThread).not.toHaveBeenCalled();
   });
 
   it('remembers a chat it starts, with the email it is about', async () => {
