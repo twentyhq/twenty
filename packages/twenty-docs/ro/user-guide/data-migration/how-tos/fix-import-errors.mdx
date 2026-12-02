@@ -26,13 +26,13 @@ După încărcarea fișierului și cartografierea coloanelor, douăzeci valideaz
 
 Dă click pe un rând evidențiat pentru a vedea mesajul de eroare specific. Tipuri de erori comune:
 
-| Mesaj de eroare                                                                            | Ce înseamnă                                                      |
-| ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
-| Valori duplicate evidențiate în galben                                                     | Valoarea există deja în 20 sau apare de două ori în fișierul dvs |
-| `{field} nu este un {type}` (planează pe celula galbenă)                                   | Datele nu corespund formatului așteptat                          |
-| Câmp obligatoriu evidențiat                                                                | Un câmp obligatoriu este gol                                     |
-| `Nu se poate conecta la {object}. Nu s-a găsit nicio înregistrare unică...` (import fails) | Nu exista inregistrare referita                                  |
-| \`Prea multe înregistrări. Până la 10000 permise" (încărcare blocată)                      | Fișierul are mai mult de 10.000 de înregistrări                  |
+| Mesaj de eroare                                                                            | Ce înseamnă                                       |
+| ------------------------------------------------------------------------------------------ | ------------------------------------------------- |
+| `Această valoare de {column} există deja în datele dumneavoastră de import`                | O valoare unică apare de două ori în fișierul tău |
+| `{field} nu este un {type}` (planează pe celula galbenă)                                   | Datele nu corespund formatului așteptat           |
+| Câmp obligatoriu evidențiat                                                                | Un câmp obligatoriu este gol                      |
+| `Nu se poate conecta la {object}. Nu s-a găsit nicio înregistrare unică...` (import fails) | Nu exista inregistrare referita                   |
+| \`Prea multe înregistrări. Până la 10000 permise" (încărcare blocată)                      | Fișierul are mai mult de 10.000 de înregistrări   |
 
 ### Pasul 2: Repară eroarea
 
@@ -48,10 +48,7 @@ Rândurile cu valori duplicat sunt **evidențiate în galben** în interfața de
 
 ### Ce înseamnă
 
-Un câmp unic (e-mail, domeniu) fie:
-
-* Există deja în douăzeci de ani
-* Apare de două ori în fișier
+Un câmp unic (e-mail, domeniu) apare de două ori în fișierul dvs. O valoare care există deja în 20 nu este etichetată: importul actualizează în schimb înregistrarea existentă.
 
 ### Cum să repari
 
@@ -92,7 +89,7 @@ Atâta timp cât un identificator unic se potrivește, douăzeci actualizează �
 <Warning>
 **Numar de inregistrari soft-eliminate catre unic.**
 
-Verificaţi Meniul de Comenzi → Vezi înregistrările şterse. (Automatic Translation). Înregistrările de acolo trebuie încă să fie unice. Ștergeți definitiv sau restabiliți și actualizați.
+Verifică Meniul de Comenzi → Vezi şterse [Object]. În cazul în care un rând are aceeași valoare unică ca o înregistrare ștersă, importul restaurează acea înregistrare cu datele noi. Șterge-l permanent mai întâi dacă nu-l vreți înapoi.
 </Warning>
 
 Pentru mai multe detalii: [Constrângeri de unicitate](/ro/user-guide/data-migration/capabilities/uniqueness-constraints)
@@ -128,16 +125,14 @@ Datele nu corespund formatului așteptat pentru tipul de câmp.
 
 #### Domeniu
 
-**Problemă:** Formatul consecvent poate cauza duplicate
-**Soluție:** Folosiți formatul `https://domain.com` (recomandat)
+**Problemă:** Nimic pentru formatul în sine
+**Soluție:** Oricare dintre aceste lucrări. Câmpul Companiile **Numele de domeniu** stochează doar domeniul, astfel încât toate sunt importate ca `acme.com`
 
 ```
-⚠️ acme.com         (valid, but not recommended)
-⚠️ www.acme.com     (valid, but not recommended)
-✅ https://acme.com  (recommended)
+✓ acme.com
+✓ www.acme.com
+✓ https://acme.com
 ```
-
-<Note>Toate formatele sunt valide, dar `https://domain.com` este recomandat pentru că se potrivește cu formatul folosit de sincronizarea e-mail/calendar. Utilizarea altor formate poate crea companii duplicate.</Note>
 
 #### Dată
 
@@ -146,7 +141,7 @@ Datele nu corespund formatului așteptat pentru tipul de câmp.
 
 ```
 ✓ 2024-03-15        (YYYY-MM-DD)
-❌ 03/15/2024        (MM/DD/YYYY)
+✓ 03/15/2024        (MM/DD/YYYY)
 ❌ 15/03/2024        (DD/MM/YYYY)
 ```
 
@@ -164,32 +159,26 @@ Datele nu corespund formatului așteptat pentru tipul de câmp.
 #### Boolean
 
 **Problemă:** Valoare booleană greșită
-**Soluție:** Folosește majuscule `TRUE` sau `FALSE`
+**Soluție:** Folosiți `true` sau `false` (`da` și `nu` funcționează și în orice caz). Orice altă valoare este importată ca `false`
 
 ```
-❌ true
-❌ yes
 ❌ 1
-✓ TRUE
+✓ true
 ✓ FALSE
+✓ yes
 ```
 
 #### Selectați / Multi-Selectare
 
-**Problemă:** Valoarea nu corespunde cu opțiunile existente
-**Soluție:** Folosiți **nume API**, nu afișați etichetele
+**Problemă:** Valoarea nu se potrivește cu opțiunile existente
+**Soluție:** Utilizați opțiunea **nume API** sau eticheta exactă de afișare, sau potriviți valoarea cu o opțiune manual în etapa de cartografiere a coloanei
 
 Cum să găsești numele API:
 
 1. Mergeți la **Setări → Modelul de date**
 2. Selectați obiectul și câmpul
 3. Deschideți meniul **⋮** de lângă **Opțiuni** și alegeți **Afișează valorile API**
-4. Utilizați numele API (de exemplu, `OPTION_1`, nu "Opțiunea 1")
-
-```
-❌ High Priority
-✓ HIGH_PRIORITY
-```
+4. Folosiți numele API (de exemplu, `OPTION_1`)
 
 #### Monedă
 
@@ -278,7 +267,7 @@ Aceasta înseamnă că nu există nicio societate comercială în douăzeci de e
 
 1. Verifică valoarea de referință din fișierul tău
 2. Asigurați-vă că se potrivește exact cu o înregistrare existentă
-3. Verificați formatul: domeniile ar trebui să fie `https://domain.com`
+3. Pentru companii, trimiteți la **numele de domeniu** (nu eticheta sa)
 
 **Opțiunea 3: Eliminarea relației**
 
@@ -294,7 +283,6 @@ Aceasta înseamnă că nu există nicio societate comercială în douăzeci de e
 
 2. **Verificați valorile de referință:**
    * Exporta inregistrarile parinte pentru a obtine identificatori exacti
-   * Folosiți formatul de domeniu `https://domain.com`
    * Verificați dacă există caractere și senzitivitatea carcaselor
 
 <Warning>
@@ -394,15 +382,14 @@ Evită erorile verificându-le înainte de import:
 ### Calitatea datelor
 
 <Check>Nu există e-mailuri duplicate (pentru oameni)</Check>
-<Check>Nu există domenii duplicate (pentru companii)</Check>
-<Check>Toate datele folosesc formatul consistent</Check>
-<Check>Toate domeniile folosesc \`https://domain. formatul</Check>
+<Check>Fără domenii duplicate (pentru companii)</Check>
+<Check>Toate datele folosesc formatul</Check>
 
 ### Formate câmp
 
-<Check>Câmpurile Boolean folosesc `TRUE` sau `FALSE` (majuscule)</Check>
-<Check>Selectează câmpurile folosesc numele API, nu afișează etichetele</Check>
-<Check>Câmpurile de telefon au toate coloanele obligatorii</Check>
+<Check>Câmpurile Boolean folosesc `true` sau `false`</Check>
+<Check>Selectează câmpurile folosește nume API sau afișează exact etichetele</Check>
+<Check>Câmpurile Telefonului au toate coloanele necesare</Check>
 <Check>Câmpurile valutare au atât Suma cât și Codul Valutar</Check>
 
 ### Relații

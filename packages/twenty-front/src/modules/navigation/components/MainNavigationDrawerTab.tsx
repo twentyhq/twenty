@@ -23,8 +23,8 @@ const StyledMode = styled.button<{
   background: ${({ isActive }) =>
     isActive ? themeCssVariables.background.transparent.light : 'transparent'};
   border: none;
-  border-radius: ${({ isExpanded }) =>
-    isExpanded
+  border-radius: ${({ isExpanded, isLabelHidden }) =>
+    isExpanded && !isLabelHidden
       ? themeCssVariables.border.radius.smRound
       : themeCssVariables.border.radius.mdRound};
   color: ${({ isActive }) =>
@@ -50,7 +50,7 @@ const StyledMode = styled.button<{
   min-width: 0;
   outline: ${({ isSelectedInEditMode }) =>
     isSelectedInEditMode
-      ? `1px solid ${themeCssVariables.color.blue}`
+      ? `1px solid ${themeCssVariables.accent.accent9}`
       : 'none'};
   outline-offset: -1px;
   padding: ${({ isExpanded, isLabelHidden }) =>
@@ -78,7 +78,7 @@ const StyledMode = styled.button<{
   }
 
   &:focus-visible {
-    outline: 2px solid ${themeCssVariables.color.blue};
+    outline: 2px solid ${themeCssVariables.accent.accent9};
     outline-offset: 1px;
   }
 `;

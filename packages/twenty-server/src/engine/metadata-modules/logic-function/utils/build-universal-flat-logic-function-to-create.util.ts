@@ -2,7 +2,7 @@ import { v4 } from 'uuid';
 
 import {
   LogicFunctionExecutionMode,
-  LogicFunctionRuntime,
+  LOGIC_FUNCTION_RUNTIME,
 } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import { type UniversalFlatLogicFunction } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-logic-function.type';
 
@@ -39,7 +39,7 @@ export const buildUniversalFlatLogicFunctionToCreate = (
     universalIdentifier: input.universalIdentifier ?? v4(),
     name: input.name,
     description: input.description ?? null,
-    runtime: LogicFunctionRuntime.NODE22,
+    runtime: LOGIC_FUNCTION_RUNTIME,
     timeoutSeconds: input.timeoutSeconds ?? 300,
     jobFailureHandlerName: input.jobFailureHandlerName ?? null,
     retryLimit: input.retryLimit ?? null,
@@ -55,6 +55,7 @@ export const buildUniversalFlatLogicFunctionToCreate = (
     serverRouteTriggerSettings: input.serverRouteTriggerSettings ?? null,
     toolTriggerSettings: input.toolTriggerSettings ?? null,
     workflowActionTriggerSettings: input.workflowActionTriggerSettings ?? null,
+    appEventTriggerSettings: null,
     createdAt: now,
     updatedAt: now,
     deletedAt: null,

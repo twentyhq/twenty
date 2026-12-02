@@ -50,12 +50,12 @@ Notes:
 - The default role is detected automatically from the role file marked with [`defineApplicationRole()`](/developers/extend/apps/config/roles) — you do not need to reference it from `defineApplication()`.
 - Pre-install, post-install, and uninstall functions, and health checks, are detected automatically during the manifest build — you do not need to reference them in `defineApplication()`.
 - Passing `defaultRoleUniversalIdentifier` explicitly is still supported for backward compatibility, but is deprecated in favor of `defineApplicationRole()`.
-- `serverVariables` are instance-scoped configuration and secrets (e.g. API keys). Unlike `applicationVariables`, they declare no value in the manifest — the workspace operator fills them in from the app's settings, and they are injected into logic functions only once set.
+- `serverVariables` are instance-scoped configuration and secrets (e.g. API keys). Unlike `applicationVariables`, they declare no value in the manifest — the workspace operator fills them in from the app's settings, and they are injected into logic functions only once set, except an OAuth provider's client secret, which only Twenty uses.
 - An app can report its own configuration state with [`defineHealthCheck()`](/developers/extend/apps/logic/logic-functions#health-check), for what only the app can know — a key that is present but revoked, a third-party account on the wrong plan. `isRequired` covers what Twenty can see by itself; the health check covers the rest. Set `runOnUserPreferences: true` to check each member's own setup on their Apps preferences page instead of workspace app settings. Omitting the option or setting it to `false` keeps the existing workspace check.
 - Both kinds of variable accept `isRequired: true`. A required variable the workspace has not filled in yet leaves the app unconfigured: its settings page shows a banner naming the missing variables, with a button that jumps to the tab where they are set. Mark as required only what the app genuinely cannot run without — an optional variable with a sensible default should stay optional.
 - Both kinds of variable accept `isDeprecated: true`. Use it to retire a variable instead of deleting it: keeping the key declared preserves the stored value (deleting it destroys the value the operator entered), and the variable is still injected, so your code can fall back to it — `process.env.NEW_API_KEY ?? process.env.API_KEY`. A deprecated variable disappears from the app's settings once it has no value, and never counts toward the app's configuration check, so `isDeprecated` beats `isRequired`.
 - Twenty sets these names for every logic function run, so they are reserved: `TWENTY_API_URL`, `TWENTY_INTERNAL_API_URL` (only when the operator sets `SERVER_INTERNAL_URL`), `TWENTY_APP_ACCESS_TOKEN`, `TWENTY_APP_APPLICATION_ACCESS_TOKEN`, `TWENTY_API_KEY`, `TWENTY_FUNCTIONS_URL`, `TWENTY_SERVER_ROUTES_URL` and `APPLICATION_ID`. Every other name starting with `TWENTY_` is reserved too, for variables Twenty adds later. A manifest that declares a reserved name as an application or server variable is rejected when the app is synced or published.
-- To add your own entries to the app's settings menu (in place of the generated **Variables** page), declare a front component and point a [`defineSettingsMenuItem()`](/developers/extend/apps/layout/front-components#settings-menu-items) at it, in its own file. Declare as many as you need and order them with `position`; `scope` puts an item under the workspace settings or under each member's own settings. The system-managed **General** item (auto-upgrade, App URL, connections) always comes first, and App URL only shows when the app has HTTP-triggered functions.
+- To add your own entries to the app's settings menu (in place of the generated **Variables** page), declare a front component and point a [`defineSettingsMenuItem()`](/developers/extend/apps/layout/front-components#settings-menu-items) at it, in its own file. Declare as many as you need and order them with `position`; `scope` puts an item under the workspace settings or under each member's own settings. The system-managed **Overview** item (auto-upgrade, App URL, connections) always comes first, and App URL only shows when the app has HTTP-triggered functions.
 
 ## Requested media capabilities
 
@@ -97,9 +97,32 @@ export default defineApplication({
 
 Declared websites appear during installation. Approval requires a workspace member who can manage apps and applies to the whole workspace, for the app's own front components and iframe widgets. Workspace security approvals apply only to widgets created in the workspace. Locally synced development apps receive the websites declared in their manifest. These grants do not replace browser or operating system permissions. Browser headers have a size limit, so if a workspace's websites exceed it, workspace-approved websites come first and the remaining websites do not receive media access.
 
-Updates to published apps preserve existing grants and do not automatically grant additional media access. To approve new requests, a member who can manage apps opens the installed app's **General** tab and selects **Review media access** under **Embedded website media access**. This approval uses a native browser confirmation showing the app, website origins, and requested microphone or camera access. After approving, reload open Twenty tabs to apply the updated permissions.
+Updates to published apps preserve existing grants and do not automatically grant additional media access. To approve new requests, a member who can manage apps opens the installed app's **Overview** tab and selects **Review media access** under **Embedded website media access**. This approval uses a native browser confirmation showing the app, website origins, and requested microphone or camera access. After approving, reload open Twenty tabs to apply the updated permissions.
 
 See [Embedded websites with media access](/developers/extend/apps/layout/front-components#embedded-websites-with-media-access) for the iframe requirements.
+
+## Outbound hosts
+
+Set `allowedOutboundHosts` to list the hosts your logic functions call. Once it is set, a function can only open connections, run DNS queries and send to hosts on the list, plus Twenty itself, which the SDK reaches. Anything else fails with `ERR_OUTBOUND_HOST_NOT_ALLOWED`. UDP and connections that bring their own DNS `lookup` are refused entirely.
+
+```ts
+import { defineApplication } from 'twenty-sdk/define';
+
+export default defineApplication({
+  universalIdentifier: '39783023-bcac-41e3-b0d2-ff1944d8465d',
+  displayName: 'Call recorder',
+  description: 'Record and transcribe calls',
+  allowedOutboundHosts: ['us-west-2.recall.ai', '*.recall.ai'],
+});
+```
+
+Each entry is a lowercase hostname, or `*.` followed by one to match its subdomains (`*.recall.ai` matches `us-west-2.recall.ai`, not `recall.ai`). IP addresses, ports and paths are refused, and an app can declare up to 50 hosts. Leave the option out to keep outbound traffic unrestricted, as before. An empty list allows only Twenty.
+
+The check runs inside the function's Node.js process and covers `fetch`, `http`, `https`, `net`, `tls`, `dns` and `dgram`. It takes effect from the first version of your app that declares the option. Requires `"engines": { "twenty": ">=2.66.0" }`.
+
+<Warning>
+The list stops a dependency that sends data out the ordinary way. It does not protect your secrets from code written to get around it. Code in the same process can start a worker thread, a child process or a native addon that the check does not see. Twenty itself is always reachable, so code holding someone else's API key could send data into another Twenty workspace. Keep secrets out of logic functions that run code you don't trust.
+</Warning>
 
 ## Variable types
 
@@ -186,7 +209,7 @@ A variable's scope is set when it is created and cannot change. To change it, de
 
 User variables can be `isSecret`, `isRequired`, or both. For example, a personal API key can declare `scope: 'USER', isSecret: true, isRequired: true`. Values are encrypted at rest.
 
-For user variables, `isRequired` describes a per-member requirement. A member with no value for it, their own or a default, sees your app marked **Missing configuration** in Apps preferences, with a banner naming the variables. It does not affect the workspace configuration warning, and nothing enforces it at runtime: your code still decides what an unset value means.
+For user variables, `isRequired` describes a per-member requirement. A member with no value for it, their own or a default, sees your app marked **Setup incomplete** in Apps preferences, with a banner naming the variables. It does not affect the workspace configuration warning, and nothing enforces it at runtime: your code still decides what an unset value means.
 
 A user variable is injected with the value of the member your code runs for, or its default until they set their own:
 
@@ -223,7 +246,7 @@ The role declared with [`defineApplicationRole()`](/developers/extend/apps/confi
 - The typed API client is restricted to the permissions granted to that role.
 - Follow least-privilege: declare only the permissions your functions need.
 
-When you scaffold a new app, the CLI creates a starter role file at `src/roles/default-role.ts`. See [Roles & Permissions](/developers/extend/apps/config/roles) for the full reference.
+When you scaffold a new app, the CLI creates a starter role file at `src/default-role.ts`. See [Roles & Permissions](/developers/extend/apps/config/roles) for the full reference.
 
 ## Marketplace metadata
 
@@ -235,7 +258,7 @@ If you plan to [publish your app](/developers/extend/apps/operations/publishing)
 | `category` | App category for marketplace filtering |
 | `logo` | Path to your app logo bundled in `public/` (e.g., `public/logo.png`) |
 | `galleryImages` | Array of gallery image paths bundled in `public/` (e.g., `public/screenshot-1.png`) |
-| `aboutDescription` | Longer markdown description for the "About" tab. If omitted, the marketplace uses the package's `README.md` from npm. Images do not render, and raw HTML shows as plain text |
+| `aboutDescription` | Longer markdown description for the "About" tab. Not a `defineApplication()` option: the build always fills it from your app's `README.md`. Images do not render, and raw HTML shows as plain text |
 | `billing.description` | What the app costs, in one short friendly line for your marketplace listing (e.g. `$0.02 per minute recorded`). Set it if your app [charges credits](/developers/extend/apps/logic/credits) |
 | `websiteUrl` | Link to your website |
 | `termsUrl` | Link to terms of service |

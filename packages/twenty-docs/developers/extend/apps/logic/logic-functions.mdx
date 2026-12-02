@@ -65,6 +65,7 @@ To invoke a route-triggered logic function from a (headless) front component, se
 </Note>
 - **cron**: Runs your function on a schedule using a CRON expression. Set `spreadMs` to keep every workspace from running it at the same minute. See [Spread a cron across workspaces](#spread-a-cron-across-workspaces).
 - **databaseEvent**: Runs when records of an object are created, updated, deleted, destroyed, restored or upserted. You can limit it to updates of some fields and to records that meet a condition. See [Database event payloads](#database-event-trigger-payload).
+- **appEvent**: Runs when your app emits one of the events it declares. The function receives the event occurrence. See [Triggering a logic function](/developers/extend/apps/logic/events#triggering-a-logic-function).
 - **serverRoute**: Exposes a single registration-scoped HTTP route. A **resolver** function (declared with `serverRouteTriggerSettings`) runs in the owner workspace and either returns a sync `Response` or the target workspace AND logic function to enqueue; on the enqueue path the platform acks with `202` and runs that **target** on the worker queue. See [Server route trigger](#server-route-trigger).
 
 <Note>
@@ -83,6 +84,8 @@ You can watch logs with:
 ```bash filename="Terminal"
 twenty app logs
 ```
+
+Twenty replaces the value of every secret variable, as written or JSON-escaped, and anything shaped like a JSON Web Token (which covers the access tokens it injects, including ones from earlier runs), with `[REDACTED]` in a function's logs and error. A variable value shorter than 8 characters is left as written. Other encodings, such as base64, are not matched, so do not log a secret in another form. The data a function returns is not changed.
 
 </Note>
 
@@ -203,7 +206,9 @@ A sandboxed page keeps scripts, forms, popups, modals and downloads, but runs wi
 | The workspace functions domain (`https://<workspace>.withtwenty.com` on Twenty Cloud) | All | Yes |
 | A validated custom domain of your application | All | No |
 
-A custom domain belongs to one application. Register it in **Settings → Applications → your application → Custom Domain**, add the DNS records shown there and wait until it is validated. From then on, `TWENTY_FUNCTIONS_URL` points at it (the oldest validated one when there are several), so links built with `RestApiClient` or `resolveUrl` use that domain.
+A custom domain belongs to one application. Register it in **Settings → Applications → your application → Custom Domain**, add the DNS records shown there and wait until it is validated. From then on, `TWENTY_FUNCTIONS_URL` points at it, so links built with `RestApiClient` or `resolveUrl` use that domain.
+
+An application can have several custom domains, and all of them serve its routes. `TWENTY_FUNCTIONS_URL` uses the one marked **Primary**: pick it with **Set as primary** in the domain's menu. Until you pick one, the oldest validated domain is used.
 
 <Note>
   Custom domains are validated through Cloudflare. On an instance without
@@ -1062,7 +1067,7 @@ export default defineHealthCheck({
 });
 ```
 
-A member check runs when a member opens the app on their **Apps preferences** page, and only that member sees its banner. It runs as that member: the handler receives `{ userWorkspaceId }` from the authenticated session, and user-scoped variables hold their values. The parameter object and ID are required for this mode. It does not run on workspace app settings. Pass `userWorkspaceId` to `listConnections()` so it returns that member's connections only. A connection whose token refresh fails is left out of the list, so "no connection" covers "reconnect" too. A button with no `location` lands on the app's General tab of that page.
+A member check runs when a member opens the app on their **Apps preferences** page, and only that member sees its banner. It runs as that member: the handler receives `{ userWorkspaceId }` from the authenticated session, and user-scoped variables hold their values. The parameter object and ID are required for this mode. It does not run on workspace app settings. Pass `userWorkspaceId` to `listConnections()` so it returns that member's connections only. A connection whose token refresh fails is left out of the list, so "no connection" covers "reconnect" too. A button with no `location` lands on the app's Overview tab on that page.
 
 <Note>
   Member checks require Twenty 2.55.0 or later. **Apps preferences** is not enabled
@@ -1092,9 +1097,9 @@ await createTimelineActivity({
 
 Twenty resolves universal identifiers to the installation-specific metadata IDs, validates that the timeline activity type belongs to the calling app, and snapshots its presentation metadata on the new activity.
 
-The required inputs are `timelineActivityTypeUniversalIdentifier`, `targetObjectUniversalIdentifier`, and `targetRecordId`. You can also provide `happensAt`, `properties`, and `workspaceMemberId`. `happensAt` controls the event's position and displayed time in the timeline; it defaults to the creation time.
+The required inputs are `timelineActivityTypeUniversalIdentifier`, `targetObjectUniversalIdentifier`, and `targetRecordId`. You can also provide `happensAt` and `properties`. `happensAt` controls the event's position and displayed time in the timeline; it defaults to the creation time.
 
-To associate another record with the event, provide `linkedRecordId` and `linkedObjectMetadataUniversalIdentifier` together. You can additionally provide `linkedRecordCachedName` as a historical display fallback:
+To associate another record with the event, provide `linkedRecordId` and `linkedObjectMetadataUniversalIdentifier` together:
 
 ```ts
 await createTimelineActivity({
@@ -1104,7 +1109,6 @@ await createTimelineActivity({
   targetRecordId: postCardId,
   linkedObjectMetadataUniversalIdentifier: RECIPIENT_UNIVERSAL_IDENTIFIER,
   linkedRecordId: recipientId,
-  linkedRecordCachedName: recipientName,
 });
 ```
 
@@ -1116,7 +1120,7 @@ The `twenty-client-sdk` package provides two typed GraphQL clients for interacti
 
 | Client              | Import                       | Endpoint                                       | Generated?             |
 | ------------------- | ---------------------------- | ---------------------------------------------- | ---------------------- |
-| `CoreApiClient`     | `twenty-client-sdk/core`     | `/graphql` — workspace data (records, objects) | Yes, at dev/build time |
+| `CoreApiClient`     | `twenty-client-sdk/core`     | `/graphql` — workspace data (records, objects) | Yes, by `generate-client`, `apply` or `dev` |
 | `MetadataApiClient` | `twenty-client-sdk/metadata` | `/metadata` — workspace config, file uploads   | No, ships pre-built    |
 
 <AccordionGroup>

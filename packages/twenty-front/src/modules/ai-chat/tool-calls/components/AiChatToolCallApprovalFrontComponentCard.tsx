@@ -2,15 +2,13 @@ import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { type ProposedToolCall } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
-import { IconCheck, IconX } from 'twenty-ui/icon';
+import { IconApps } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
 
 import { AiChatFrontComponentPreviewContent } from '@/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent';
 import { AiChatToolCallApprovalCardLayout } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalCardLayout';
 import { useAiChatFrontComponentPreview } from '@/ai-chat/tool-calls/hooks/useAiChatFrontComponentPreview';
 import { useAnswerToolCallApproval } from '@/ai-chat/tool-calls/hooks/useAnswerToolCallApproval';
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
-import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 type AiChatToolCallApprovalFrontComponentCardProps = {
   toolCallId: string;
@@ -25,8 +23,14 @@ export const AiChatToolCallApprovalFrontComponentCard = ({
 }: AiChatToolCallApprovalFrontComponentCardProps) => {
   const approval = useAnswerToolCallApproval({ toolCallId, proposal });
 
+  const draftId = isNonEmptyString(proposal.arguments.draftId)
+    ? proposal.arguments.draftId
+    : '';
+
   return isActive ? (
     <AiChatToolCallApprovalFrontComponentContent
+      key={draftId}
+      draftId={draftId}
       proposal={proposal}
       approval={approval}
     />
@@ -34,21 +38,17 @@ export const AiChatToolCallApprovalFrontComponentCard = ({
 };
 
 type AiChatToolCallApprovalFrontComponentContentProps = {
+  draftId: string;
   proposal: ProposedToolCall;
   approval: ReturnType<typeof useAnswerToolCallApproval>;
 };
 
 const AiChatToolCallApprovalFrontComponentContent = ({
+  draftId,
   proposal,
   approval,
 }: AiChatToolCallApprovalFrontComponentContentProps) => {
   const { t } = useLingui();
-  const isEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_AI_CHAT_COMPONENT_BUILDER_ENABLED,
-  );
-  const draftId = isNonEmptyString(proposal.arguments.draftId)
-    ? proposal.arguments.draftId
-    : '';
   const {
     preview,
     error,
@@ -58,43 +58,39 @@ const AiChatToolCallApprovalFrontComponentContent = ({
     reportPreviewRendered,
   } = useAiChatFrontComponentPreview(draftId);
   const { pendingResponse, isAnswering, approve, reject } = approval;
-  const canLoadPreview = isEnabled && isNonEmptyString(draftId);
+  const canLoadPreview = isNonEmptyString(draftId);
   const canApprove =
     canLoadPreview && preview?.isCurrent && isRendered && !isDefined(error);
 
   return (
     <AiChatToolCallApprovalCardLayout
       title={proposal.toolLabel}
-      summary={proposal.summary}
+      Icon={IconApps}
       actions={
         <>
           <Button
             size="sm"
-            variant="ghost"
-            startIcon={<IconX />}
             disabled={isAnswering}
             loading={pendingResponse?.decision === 'reject'}
             onClick={reject}
           >
-            {t`Reject`}
+            {t`Skip`}
           </Button>
           <Button
             size="sm"
             variant="solid"
             color="accent"
-            startIcon={<IconCheck />}
             disabled={isAnswering || !canApprove}
             loading={pendingResponse?.decision === 'approve'}
             onClick={() => approve({ arguments: proposal.arguments })}
           >
-            {t`Approve`}
+            {t`Publish`}
           </Button>
         </>
       }
     >
       {canLoadPreview ? (
         <AiChatFrontComponentPreviewContent
-          key={draftId}
           draftId={draftId}
           preview={preview}
           error={error}

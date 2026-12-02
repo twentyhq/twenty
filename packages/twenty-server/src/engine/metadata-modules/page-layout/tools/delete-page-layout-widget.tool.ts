@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
+import { getToolExecutionErrorMessage } from 'src/engine/core-modules/tool-provider/utils/build-tool-execution-failure.util';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { PAGE_LAYOUT_TOOL_ACCESS_POLICY } from 'src/engine/metadata-modules/page-layout/tools/constants/page-layout-tool-access-policy.constant';
 import { PageLayoutWidgetService } from 'src/engine/metadata-modules/page-layout-widget/services/page-layout-widget.service';
@@ -57,10 +58,12 @@ export class DeletePageLayoutWidgetTool extends BaseTool<
         },
       };
     } catch (error) {
+      const errorMessage = getToolExecutionErrorMessage(error);
+
       return {
         success: false,
-        message: `Failed to delete widget: ${error.message}`,
-        error: error.message,
+        message: `Failed to delete widget: ${errorMessage}`,
+        error: errorMessage,
       };
     }
   }

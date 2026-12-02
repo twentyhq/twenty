@@ -25,13 +25,13 @@ Twenty tenta di abbinare le colonne in base a:
 Per ogni colonna, puoi:
 
 * **Mappa a un campo**: seleziona dal menu a discesa il campo di Twenty corrispondente
-* **Non mappare**: salta completamente la colonna (i dati non verranno importati)
+* **Non importare**: ignora completamente la colonna (i dati non verranno importati)
 
 <Note>**I campi devono esistere prima dell'importazione.** L'importazione crea record, non campi. Crea i campi personalizzati in **Impostazioni → Modello dati** prima di importare.</Note>
 
 ## Compatibilità dei tipi di campo
 
-Tutti i tipi di campo disponibili nel Modello dati sono supportati per l'importazione.
+La maggior parte dei tipi di campo disponibili nel Modello dati è supportata per l'importazione. I campi File, i campi Attore (come **Creato da**), le relazioni che puntano a più tipi di oggetto e i campi raccolta uno-a-molti (come **Persone** in un'Azienda) non possono essere importati. I campi molti-a-uno (come **Azienda** in una Persona) possono essere importati. Per i campi Testo formattato, viene importato solo il valore Markdown.
 
 Puoi anche importare valori di `id` per assegnare un ID specifico ai nuovi record oppure aggiornare quelli esistenti.
 
@@ -62,7 +62,7 @@ Usa il seguente formato:
 
 ### Campi booleani
 
-Usa `TRUE` o `FALSE` (maiuscolo), non `true` o `false`
+Utilizza `true` o `false` (funzionano anche `yes` e `no`). Le maiuscole e le minuscole non hanno importanza. Qualsiasi altro valore viene importato come `false`.
 
 ### Campi valuta
 
@@ -77,13 +77,14 @@ Formati supportati:
 
 * `YYYY-MM-DD` (consigliato)
 * `MM/DD/YYYY`
-* `DD/MM/YYYY`
 * Formato ISO 8601
+
+Le date scritte con le barre vengono lette con il mese per primo, quindi `DD/MM/YYYY` non è supportato.
 
 ### Campi dominio
 
-* Si consiglia di usare il formato `https://domain.com` per evitare la creazione di duplicati, poiché è il formato utilizzato per le Aziende create dalle sincronizzazioni della casella di posta e del calendario
-* Si possono compilare `Domain Label` e `Domain URL`: la pratica consigliata è inserire `domain.com` nell'etichetta e `https://domain.com` nell'URL
+* Il campo **Nome di dominio** delle Aziende memorizza solo il dominio: `https://www.domain.com/about` viene importato come `domain.com`
+* Mappa la colonna del dominio a **Nome di dominio / URL del link**. **Nome di dominio / Etichetta del link** è facoltativo
 * I domini devono essere univoci all'interno dell'oggetto Aziende
 * **I domini devono essere univoci all'interno del file da importare**
 
@@ -131,13 +132,14 @@ Simili ai campi dominio:
 
 ### Campi a selezione multipla
 
-Usa i nomi API (non le etichette visualizzate) nel seguente formato:
+Utilizza l'opzione **Nomi API** o le etichette di visualizzazione, in uno di questi formati:
 
 ```
 ["VALUE1","VALUE2"]
 ```
 
-Vedi [qui](#finding-api-names-for-select-fields) dove trovare i nomi API.
+oppure `VALUE1,VALUE2`. I valori che non corrispondono a nessuna opzione possono essere associati manualmente a un'opzione nella fase di mappatura delle colonne.
+Vedi [qui](#finding-api-names) dove trovare i nomi API.
 
 <Note>Le nuove opzioni di selezione non verranno create automaticamente dall'importazione. Devono essere aggiunte in **Impostazioni → Modello dati** prima di importare.</Note>
 
@@ -155,7 +157,7 @@ Se un record ha già selezionato `VALUE2` e `VALUE3` e importi `["VALUE1"]`, il 
 
 ### Campi telefono
 
-Telefono è un campo annidato con più colonne che **devono essere compilate**
+Telefono è un campo annidato con più colonne. Se il prefisso telefonico è vuoto, Twenty lo ricava dal numero (e dal codice paese, se fornito)
 
 * **Telefoni / Numero di telefono principale**: Il numero di telefono (es. `4159095555`)
 * **Telefoni / Codice paese del telefono principale**: Codice paese (es. `US`)
@@ -171,13 +173,14 @@ Consulta il nostro articolo dedicato: [Importare relazioni tra oggetti](/it/user
 
 ### Campi Selezione
 
-Usa il nome API dell'opzione (non l'etichetta visualizzata):
+Utilizza il **nome API** o l'etichetta di visualizzazione dell'opzione:
 
 ```
 VALUE1
 ```
 
-Vedi [qui](#finding-api-names-for-select-fields) dove trovare i nomi API.
+I valori che non corrispondono a nessuna opzione possono essere associati manualmente a un'opzione nella fase di mappatura delle colonne.
+Vedi [qui](#finding-api-names) dove trovare i nomi API.
 <Note>Le nuove opzioni di Select non verranno create automaticamente dall'importazione. Devono essere aggiunte in **Impostazioni → Modello dati** prima dell'importazione.</Note>
 
 ### Campi di testo
@@ -187,7 +190,7 @@ Vedi [qui](#finding-api-names-for-select-fields) dove trovare i nomi API.
 
 ## Trovare i nomi API
 
-Per i campi Select, Multi-Select e Array con opzioni predefinite, è necessario usare i **nomi API**, non le etichette visualizzate.
+Per i campi Selezione e Selezione multipla, i **nomi API** corrispondono sempre, anche quando le etichette di visualizzazione cambiano o vengono tradotte.
 
 ### Come trovare i nomi API
 

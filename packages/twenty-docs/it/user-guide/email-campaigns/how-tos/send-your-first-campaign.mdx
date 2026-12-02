@@ -20,7 +20,8 @@ Inizia con un elenco di persone che si aspettano di ricevere tue notizie. Scrivi
 Prima di iniziare, assicurati di avere:
 
 * **Un dominio di invio verificato.** Consulta [Configura un dominio di invio](/it/user-guide/email-campaigns/how-tos/set-up-a-sending-domain).
-* L'autorizzazione **Workspace settings** per testare, programmare e inviare campagne.
+* **Il permesso di Workspac** sul tuo ruolo per testare, programmare e inviare campagne.
+* **Un piano a pagamento** se usi Twenty Cloud. I workspace ancora in una prova gratuita non possono inviare campagne.
 * **Crediti email** se usi Twenty Cloud. Ogni email inviata utilizza crediti. Consulta [Crediti](/it/user-guide/billing/capabilities/credits).
 
 ## Parte 1: Crea un elenco
@@ -28,7 +29,7 @@ Prima di iniziare, assicurati di avere:
 Crea un elenco delle persone che devono ricevere questa email.
 
 1. Premi `Cmd+K` (`Ctrl+K` su Windows) e cerca **Go to Lists**.
-2. Fai clic su **New List** e assegna un nome all'elenco, ad esempio `Newsletter subscribers`.
+2. Fare clic su **Crea** e dare un nome alla lista, ad esempio `Iscritti alla newsletter`.
 3. Apri l'elenco e usa il campo **Members** per aggiungere persone.
 
 <img src="/images/user-guide/email-campaigns/list-members.png" style={{ width: '100%' }} />
@@ -42,12 +43,12 @@ Puoi anche aggiungere una persona dal suo record usando il campo **Lists**.
 
 ## Parte 2: Crea la campagna
 
-1. Premi `Cmd+K` e scegli **Compose Campaign**, oppure apri **Campaigns** e fai clic su **New Campaign**.
+1. Premi `Cmd+K` e scegli **Componi Campagna**, oppure apri **Campagne** e fai clic su **Crea**.
 2. Assegna un nome alla campagna. Solo il tuo team può vedere questo nome.
 3. Apri la scheda **Email** e compila la busta:
    * **Da**: l'indirizzo che le persone vedono come mittente. Elenca i tuoi canali email.
    * **A**: l'elenco della Parte 1. Puoi anche creare un nuovo elenco qui.
-   * **Argomento di disiscrizione**: facoltativo. Scegli un argomento affinché le persone possano annullare l'iscrizione a questo tipo di email senza uscire da ogni elenco. Questo campo viene visualizzato dopo aver creato un argomento. Consulta [Gestisci disiscrizioni e argomenti](/it/user-guide/email-campaigns/how-tos/manage-unsubscribes-and-topics).
+   * **Argomento**: opzionale. Scegli un argomento affinché le persone possano annullare l'iscrizione a questo tipo di email senza uscire da ogni elenco. Questo campo viene visualizzato dopo aver creato un argomento. Consulta [Gestisci disiscrizioni e argomenti](/it/user-guide/email-campaigns/how-tos/manage-unsubscribes-and-topics).
    * **Oggetto**: l'oggetto che le persone vedono nella loro casella di posta.
 
 <img src="/images/user-guide/email-campaigns/campaign-composer.png" style={{ width: '100%' }} />
@@ -106,11 +107,11 @@ Controlla il layout, i link e il mittente nella tua posta in arrivo, sul desktop
 3. In **Delivery**, scegli:
    * **Send now**: inizia subito e non può essere annullato.
    * **Send later**: scegli una data e un'ora in **Send at**.
-4. Fai clic su **Send campaign** o **Schedule campaign**.
+4. Clicca su **Invia campagna** o **Pianifica campagna**.
 
 <img src="/images/user-guide/email-campaigns/campaign-send-panel.png" style={{ width: '50%' }} />
 
-Per riprogrammare una campagna, fai di nuovo clic su **Send**, scegli un nuovo orario in **Send at** e fai clic su **Reschedule campaign**. Twenty conta nuovamente i destinatari al momento dell'invio, quindi il numero può cambiare.
+Per spostare una campagna programmata, clicca di nuovo su **Invia**, scegli una nuova ora in **Invia**, e clicca su **Ricarica campagna**. Twenty conta nuovamente i destinatari al momento dell'invio, quindi il numero può cambiare.
 
 <img src="/images/user-guide/email-campaigns/campaign-schedule-panel.png" style={{ width: '50%' }} />
 
@@ -165,7 +166,7 @@ Fai clic su **Cancel** nella parte superiore della campagna oppure premi `Cmd+K`
   scegli un altro indirizzo.
 </Accordion>
 
-<Accordion title="Send campaign è disattivato">
+<Accordion title="Invia Campagna in grigio">
   La campagna richiede un indirizzo **From**, un elenco, un oggetto e un corpo e
   almeno una persona che possa riceverla. Controlla il riepilogo **Recipients** per individuare
   le persone che vengono saltate. Con **Send later**, anche l'orario di invio deve essere nel

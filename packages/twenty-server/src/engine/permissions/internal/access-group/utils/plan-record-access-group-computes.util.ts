@@ -11,14 +11,14 @@ type ComputeToPlan = {
 export const planRecordAccessGroupComputes = ({
   objectMetadataIds,
   resolvedRelatedRecordPaths,
-  isObjectUsingRecordAccessGroups,
+  isObjectRestrictedByRecordAccessGroups,
 }: {
   objectMetadataIds: string[];
   resolvedRelatedRecordPaths: Pick<
     ResolvedRelatedRecordPath,
     'isInherent' | 'sourceFlatObjectMetadata' | 'targetObjectMetadataId'
   >[];
-  isObjectUsingRecordAccessGroups: (objectMetadataId: string) => boolean;
+  isObjectRestrictedByRecordAccessGroups: (objectMetadataId: string) => boolean;
 }): string[] => {
   const computesToPlan: ComputeToPlan[] = objectMetadataIds.map(
     (objectMetadataId) => ({
@@ -41,7 +41,7 @@ export const planRecordAccessGroupComputes = ({
               objectMetadataId,
               fromRelatedObjectMetadataIds,
             }) &&
-            isObjectUsingRecordAccessGroups(
+            isObjectRestrictedByRecordAccessGroups(
               resolvedPath.targetObjectMetadataId,
             ),
         )

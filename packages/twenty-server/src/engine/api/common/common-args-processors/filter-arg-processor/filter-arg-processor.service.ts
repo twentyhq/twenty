@@ -12,6 +12,7 @@ import { computeMorphOrRelationFieldJoinColumnName } from 'src/engine/metadata-m
 import { type ObjectRecordFilter } from 'src/engine/api/graphql/workspace-query-builder/interfaces/object-record.interface';
 
 import { MAX_RELATION_FILTER_DEPTH } from 'src/engine/api/common/common-args-processors/filter-arg-processor/constants/max-relation-filter-depth.constant';
+import { isFilterableRelationFieldMetadata } from 'src/engine/api/common/common-args-processors/filter-arg-processor/utils/is-filterable-relation-field-metadata.util';
 import { validateAndTransformOperatorAndValue } from 'src/engine/api/common/common-args-processors/filter-arg-processor/utils/validate-and-transform-operator-and-value.util';
 import { validateFieldReferenceFilterValueOrThrow } from 'src/engine/api/common/common-args-processors/filter-arg-processor/utils/validate-field-reference-filter-value-or-throw.util';
 import {
@@ -253,12 +254,7 @@ export class FilterArgProcessorService {
     flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>,
     depth: number,
   ): ObjectRecordFilter {
-    const isFilterableRelation =
-      fieldMetadata.settings?.relationType === RelationType.MANY_TO_ONE ||
-      (isFlatFieldMetadataOfType(fieldMetadata, FieldMetadataType.RELATION) &&
-        fieldMetadata.settings?.relationType === RelationType.ONE_TO_MANY);
-
-    if (!isFilterableRelation) {
+    if (!isFilterableRelationFieldMetadata(fieldMetadata)) {
       throw new CommonQueryRunnerException(
         `Cannot filter by relation field "${key}"`,
         CommonQueryRunnerExceptionCode.INVALID_ARGS_FILTER,
