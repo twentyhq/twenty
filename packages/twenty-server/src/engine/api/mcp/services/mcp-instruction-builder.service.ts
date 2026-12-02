@@ -41,10 +41,14 @@ export class McpInstructionBuilderService {
           flatMapsKeys: ['flatObjectMetadataMaps'],
         }),
         this.skillService.findAllFlatSkills(workspaceId),
-        this.toolRegistry.buildToolIndex(workspaceId, {
-          authContext,
-          categories: [ToolCategory.ACTION],
-        }),
+        this.toolRegistry.getCatalog(
+          {
+            workspaceId,
+            authContext,
+            excludedToolNames: MCP_EXCLUDED_TOOL_NAMES,
+          },
+          { categories: [ToolCategory.ACTION] },
+        ),
       ]);
 
     const objectNames = getDatabaseCrudToolFlatObjects(
@@ -54,9 +58,7 @@ export class McpInstructionBuilderService {
       .sort()
       .join(', ');
 
-    const actionToolNames = actionToolCatalog
-      .map((entry) => entry.name)
-      .filter((name) => !MCP_EXCLUDED_TOOL_NAMES.has(name));
+    const actionToolNames = actionToolCatalog.map((entry) => entry.name);
 
     const skillNames =
       allSkills.length > 0

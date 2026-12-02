@@ -215,6 +215,30 @@ export class AgentRunSuspensionService {
     });
   }
 
+  // a record of the run, not its outcome, so a failure to show it must not fail the run
+  async showSuspension({
+    workspaceId,
+    caller,
+    threadId,
+    summary,
+  }: {
+    workspaceId: string;
+    caller: AgentRunCaller;
+    threadId: string;
+    summary: AgentRunSummary;
+  }): Promise<void> {
+    try {
+      await this.callerHandlerRegistry
+        .getHandlerOrThrow(caller.type)
+        .onSuspended?.({ workspaceId, caller, threadId, summary });
+    } catch (error) {
+      this.logger.error(
+        `Failed to show the caller of thread ${threadId} where its run waits`,
+        error instanceof Error ? error.stack : error,
+      );
+    }
+  }
+
   // a workflow step is marked pending only after its executor returns, so an outcome that comes sooner is delivered later
   async deliverOutcome(delivery: AgentRunOutcomeDelivery): Promise<void> {
     const { workspaceId, caller, attempt = 0 } = delivery;
