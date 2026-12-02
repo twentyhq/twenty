@@ -4,6 +4,7 @@ import {
   ToolCategory,
 } from 'twenty-shared/ai';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
+import { AI_CHAT_INSTRUCTION_SECTIONS } from 'src/engine/metadata-modules/ai/ai-chat/constants/ai-chat-instruction-sections.constant';
 import { buildFullSystemPrompt } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-full-system-prompt.util';
 import { type ReferencedSkill } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-referenced-skills-section.util';
 
@@ -27,8 +28,6 @@ const USER_CONTEXT = {
   timezone: 'Europe/Paris',
 };
 
-const EVEN_WORKSPACE_ID = '20202020-1c25-4d02-bf25-6aeccf7ea410';
-
 const buildPromptText = (
   ...args: Parameters<typeof buildFullSystemPrompt>
 ): string => {
@@ -38,16 +37,15 @@ const buildPromptText = (
   return [sharedSystemPrompt, conversationSystemPrompt].join('\n');
 };
 
-const buildPrompt = (isWorkspaceSetupThread?: boolean) =>
+const buildPrompt = () =>
   buildPromptText({
+    instructionSections: AI_CHAT_INSTRUCTION_SECTIONS,
     toolCatalog: [],
     skillCatalog: [],
     preloadedTools: [],
     userWorkspaceId: USER_WORKSPACE_ID,
     workspaceInstructions: WORKSPACE_INSTRUCTIONS_DOCUMENT,
     userContext: USER_CONTEXT,
-    workspaceId: EVEN_WORKSPACE_ID,
-    isWorkspaceSetupThread,
   });
 
 const REFERENCED_SKILL: ReferencedSkill = {
@@ -81,13 +79,13 @@ describe('buildFullSystemPrompt', () => {
       skillCatalog: [],
       preloadedTools: [],
       userWorkspaceId: USER_WORKSPACE_ID,
-      workspaceId: EVEN_WORKSPACE_ID,
+      instructionSections: AI_CHAT_INSTRUCTION_SECTIONS,
     });
 
     expect(prompt).toContain('## Custom frontend components');
     expect(prompt).toContain('propose_tool_call for publish_front_component');
     expect(prompt).toContain('that exact draftId and checksum');
-    expect(buildPrompt(false)).not.toContain('## Custom frontend components');
+    expect(buildPrompt()).not.toContain('## Custom frontend components');
   });
 
   it('should inline referenced skills for the configured assistant', () => {
@@ -99,7 +97,7 @@ describe('buildFullSystemPrompt', () => {
       assistantDisplayName,
       preloadedTools: [],
       userWorkspaceId: USER_WORKSPACE_ID,
-      workspaceId: EVEN_WORKSPACE_ID,
+      instructionSections: AI_CHAT_INSTRUCTION_SECTIONS,
     });
 
     expect(prompt).toContain('## Referenced Skills (already loaded)');
@@ -110,11 +108,11 @@ describe('buildFullSystemPrompt', () => {
   });
 
   it('should omit the referenced skills section when nothing is referenced', () => {
-    expect(buildPrompt(false)).not.toContain('## Referenced Skills');
+    expect(buildPrompt()).not.toContain('## Referenced Skills');
   });
 
   it('should keep the standard composition for regular threads', () => {
-    const prompt = buildPrompt(false);
+    const prompt = buildPrompt();
 
     expect(prompt).toContain(
       'You are a helpful AI assistant integrated into Twenty',
@@ -129,27 +127,25 @@ describe('buildFullSystemPrompt', () => {
     );
   });
 
-  it('should swap in the workspace setup prompt for setup threads', () => {
-    const prompt = buildPrompt(true);
+  it('should put the thread instructions it is given in place of the standard ones', () => {
+    const prompt = buildPromptText({
+      instructionSections: [
+        { title: 'Setup', content: 'Set this workspace up.' },
+      ],
+      toolCatalog: [],
+      skillCatalog: [],
+      preloadedTools: [],
+      userWorkspaceId: USER_WORKSPACE_ID,
+      userContext: USER_CONTEXT,
+    });
 
-    expect(prompt).toContain(
-      'kicking off the setup of this brand-new workspace',
-    );
-    expect(prompt).toContain('## How every reply ends');
+    expect(prompt).toMatch(/^Your display name .*\nSet this workspace up\.\n/);
     expect(prompt).toContain('Record References - IMPORTANT');
-    expect(prompt).toContain('## User Context');
     expect(prompt).toContain('Job title: COO');
     expect(prompt).not.toContain(
       'You are a helpful AI assistant integrated into Twenty',
     );
-    expect(prompt).not.toContain('A <browsing_context> tag may appear');
-  });
-
-  it('should ignore workspace instructions on setup threads', () => {
-    const prompt = buildPrompt(true);
-
     expect(prompt).not.toContain('## Workspace Instructions');
-    expect(prompt).not.toContain('Always answer in bullet points.');
   });
 
   it('should explain attaching the conversation to records only where the tool is offered', () => {
@@ -168,11 +164,11 @@ describe('buildFullSystemPrompt', () => {
       skillCatalog: [],
       preloadedTools: [],
       userWorkspaceId: USER_WORKSPACE_ID,
-      workspaceId: EVEN_WORKSPACE_ID,
+      instructionSections: AI_CHAT_INSTRUCTION_SECTIONS,
     });
 
     expect(prompt).toContain('## Attaching this conversation to records');
-    expect(buildPrompt(false)).not.toContain('attach_conversation_to_records');
+    expect(buildPrompt()).not.toContain('attach_conversation_to_records');
   });
 
   it('should keep everything specific to a member or a day out of the shared prompt', () => {
@@ -185,7 +181,7 @@ describe('buildFullSystemPrompt', () => {
         userWorkspaceId: `${firstName}-user-workspace-id`,
         workspaceInstructions: WORKSPACE_INSTRUCTIONS_DOCUMENT,
         userContext: { ...USER_CONTEXT, firstName },
-        workspaceId: EVEN_WORKSPACE_ID,
+        instructionSections: AI_CHAT_INSTRUCTION_SECTIONS,
       });
 
     const adaPrompt = buildForUser('Ada');
@@ -211,7 +207,7 @@ describe('buildFullSystemPrompt', () => {
         skillCatalog: [],
         preloadedTools: [],
         userWorkspaceId: USER_WORKSPACE_ID,
-        workspaceId: EVEN_WORKSPACE_ID,
+        instructionSections: AI_CHAT_INSTRUCTION_SECTIONS,
         workspaceSchema: [
           {
             nameSingular: 'company',
@@ -246,7 +242,7 @@ describe('buildFullSystemPrompt', () => {
       skillCatalog: [],
       preloadedTools: [],
       userWorkspaceId: USER_WORKSPACE_ID,
-      workspaceId: EVEN_WORKSPACE_ID,
+      instructionSections: AI_CHAT_INSTRUCTION_SECTIONS,
     });
 
     expect(prompt).toContain('Record tools are always loaded');
@@ -254,7 +250,7 @@ describe('buildFullSystemPrompt', () => {
   });
 
   it('should end by scoping actions to the current participant', () => {
-    expect(buildPrompt(false)).toMatch(
+    expect(buildPrompt()).toMatch(
       /\n\nThis conversation can have multiple participants\. .*workspace membership user-workspace-id;.*$/,
     );
   });

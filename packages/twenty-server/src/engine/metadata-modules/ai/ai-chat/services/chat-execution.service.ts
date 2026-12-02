@@ -30,6 +30,7 @@ import {
 import { replaceUnsupportedFileParts } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/replace-unsupported-file-parts.util';
 import { type BrowsingContextType } from 'src/engine/metadata-modules/ai/ai-agent/types/browsing-context.type';
 import { AGENT_CHAT_KEEPALIVE_INTERVAL_MS } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-keepalive-interval-ms.constant';
+import { AI_CHAT_INSTRUCTION_SECTIONS } from 'src/engine/metadata-modules/ai/ai-chat/constants/ai-chat-instruction-sections.constant';
 import { AI_CHAT_EXCLUDED_TOOL_NAMES } from 'src/engine/metadata-modules/ai/ai-chat/constants/ai-chat-excluded-tool-names.const';
 import { AI_CHAT_STREAM_FUNCTION_ID } from 'src/engine/metadata-modules/ai/ai-chat/constants/ai-chat-stream-function-id.constant';
 import { AI_CHAT_TOOL_NAMES_TO_PRELOAD } from 'src/engine/metadata-modules/ai/ai-chat/constants/ai-chat-tool-names-to-preload.const';
@@ -43,6 +44,7 @@ import { createHumanInputTools } from 'src/engine/metadata-modules/ai/ai-chat/to
 import { createCompleteWorkspaceSetupTool } from 'src/engine/metadata-modules/ai/ai-chat/tools/complete-workspace-setup.tool';
 import { type AgentChatSender } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-sender.type';
 import { type AgentChatAuthorizedConversation } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-authorized-conversation.type';
+import { type SystemPromptSection } from 'src/engine/metadata-modules/ai/ai-chat/types/system-prompt-section.type';
 import { type UploadedFileReference } from 'src/engine/metadata-modules/ai/ai-chat/types/uploaded-file-reference.type';
 import { WorkspaceSchemaCardService } from 'src/engine/core-modules/tool-provider/services/workspace-schema-card.service';
 import { type WorkspaceSchemaObject } from 'src/engine/core-modules/tool-provider/types/workspace-schema-object.type';
@@ -53,6 +55,7 @@ import { collectUploadedFileReferences } from 'src/engine/metadata-modules/ai/ai
 import { createTurnAuthorizer } from 'src/engine/metadata-modules/ai/ai-chat/utils/create-turn-authorizer.util';
 import { extractCodeInterpreterFiles } from 'src/engine/metadata-modules/ai/ai-chat/utils/extract-code-interpreter-files.util';
 import { formatErrorWithCause } from 'src/engine/metadata-modules/ai/ai-chat/utils/format-error-with-cause.util';
+import { getWorkspaceSetupSystemPrompt } from 'src/engine/metadata-modules/ai/ai-chat/utils/get-workspace-setup-system-prompt.util';
 import { hasNoAssistantMessage } from 'src/engine/metadata-modules/ai/ai-chat/utils/has-no-assistant-message.util';
 import { hasSucceededWorkspaceSetupCompletion } from 'src/engine/metadata-modules/ai/ai-chat/utils/has-succeeded-workspace-setup-completion.util';
 import { injectChatMessageSenders } from 'src/engine/metadata-modules/ai/ai-chat/utils/inject-chat-message-senders.util';
@@ -96,11 +99,15 @@ type ChatExecutionResult = Pick<
   getStreamError: () => unknown;
 };
 
-type ChatExecutionProfile = {
+// everything that sets one kind of chat thread apart, resolved once when its turn starts
+type ChatExecutionProfile = Pick<
+  Parameters<AgentTurnService['start']>[0],
+  'toolset' | 'toolChoice' | 'shouldStopAfterStep'
+> & {
+  functionId: string;
   assistantDisplayName: string | undefined;
-  toolset: Parameters<AgentTurnService['start']>[0]['toolset'] & {
-    isWorkspaceSetupThread: boolean;
-  };
+  instructionSections: SystemPromptSection[];
+  workspaceInstructions: string | undefined;
   browsingContext: BrowsingContextType | null;
   loadSkillContext: () => Promise<
     Pick<
@@ -108,7 +115,6 @@ type ChatExecutionProfile = {
       'skillCatalog' | 'referencedSkills'
     >
   >;
-  isWorkspaceSetupKickoffTurn: boolean;
   hasFileTools: boolean;
 };
 
@@ -197,8 +203,6 @@ export class ChatExecutionService {
       browsingContext,
       toolContext,
     });
-    const { isWorkspaceSetupThread } = executionProfile.toolset;
-    const { isWorkspaceSetupKickoffTurn } = executionProfile;
 
     let lastUnderlyingStreamError: unknown;
 
@@ -208,7 +212,7 @@ export class ChatExecutionService {
       toolset: executionProfile.toolset,
       buildContext: async ({ registeredModel, modelConfig, toolset }) => {
         tagAiChatExecutionScope({
-          isWorkspaceSetupThread,
+          functionId: executionProfile.functionId,
           modelId: registeredModel.modelId,
         });
 
@@ -271,6 +275,7 @@ export class ChatExecutionService {
         const { sharedSystemPrompt, conversationSystemPrompt } =
           buildFullSystemPrompt({
             assistantDisplayName: executionProfile.assistantDisplayName,
+            instructionSections: executionProfile.instructionSections,
             toolCatalog: toolset.toolCatalog,
             ...skillContext,
             preloadedTools: toolset.directToolNames,
@@ -280,13 +285,10 @@ export class ChatExecutionService {
                   codeInterpreterFiles,
                 }
               : undefined,
-            workspaceInstructions:
-              workspace.aiAdditionalInstructions ?? undefined,
+            workspaceInstructions: executionProfile.workspaceInstructions,
             workspaceSchema,
             userContext,
             userWorkspaceId,
-            workspaceId: workspace.id,
-            isWorkspaceSetupThread,
           });
 
         return {
@@ -300,10 +302,9 @@ export class ChatExecutionService {
       },
       promptCacheKey: threadId,
       shouldIncludeReasoningSummary: true,
-      // Every step of the kickoff turn is forced so it cannot end in prose; stopWhen ends it at the first pausing tool call.
-      toolChoice: isWorkspaceSetupKickoffTurn ? 'required' : 'auto',
+      toolChoice: executionProfile.toolChoice,
       abortSignal,
-      shouldStopAfterStep: hasToolCall(COMPLETE_WORKSPACE_SETUP_TOOL_NAME),
+      shouldStopAfterStep: executionProfile.shouldStopAfterStep,
       billing: {
         workspaceId: workspace.id,
         operationType: UsageOperationType.AI_CHAT_TOKEN,
@@ -312,9 +313,7 @@ export class ChatExecutionService {
       },
       onUserCreditsExhausted,
       telemetry: {
-        functionId: isWorkspaceSetupThread
-          ? AI_CHAT_WORKSPACE_SETUP_STREAM_FUNCTION_ID
-          : AI_CHAT_STREAM_FUNCTION_ID,
+        functionId: executionProfile.functionId,
         workspaceId: workspace.id,
         userWorkspaceId,
         threadId,
@@ -343,53 +342,56 @@ export class ChatExecutionService {
     toolContext,
   }: {
     thread: Pick<AgentChatThreadWorkspaceEntity, 'id' | 'conversationType'>;
-    workspace: Pick<WorkspaceEntity, 'id' | 'aiChatAssistantProfile'>;
+    workspace: Pick<
+      WorkspaceEntity,
+      'id' | 'aiChatAssistantProfile' | 'aiAdditionalInstructions'
+    >;
     userWorkspaceId: string;
     messages: ExtendedUIMessage[];
     browsingContext: BrowsingContextType | null;
     toolContext: ToolContext;
   }): Promise<ChatExecutionProfile> {
-    const workspaceId = workspace.id;
     const isAiChatInboxEnabled = await this.featureFlagService.isFeatureEnabled(
       FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
-      workspaceId,
+      workspace.id,
     );
-    const assistantDisplayName = isAiChatInboxEnabled
-      ? workspace.aiChatAssistantProfile.displayName
-      : undefined;
+    const baseProfile = {
+      functionId: AI_CHAT_STREAM_FUNCTION_ID,
+      assistantDisplayName: isAiChatInboxEnabled
+        ? workspace.aiChatAssistantProfile.displayName
+        : undefined,
+      instructionSections: AI_CHAT_INSTRUCTION_SECTIONS,
+      workspaceInstructions: workspace.aiAdditionalInstructions ?? undefined,
+      toolChoice: 'auto',
+    } satisfies Partial<ChatExecutionProfile>;
 
     if (
       thread.conversationType === AgentChatThreadConversationType.DIRECT_MESSAGE
     ) {
       return {
-        assistantDisplayName,
+        ...baseProfile,
         toolset: {
           registryAccess: { type: 'none' },
           nativeToolOptions: { webSearch: false, twitterSearch: false },
-          isWorkspaceSetupThread: false,
         },
         browsingContext: null,
         loadSkillContext: () =>
           Promise.resolve({ skillCatalog: [], referencedSkills: [] }),
-        isWorkspaceSetupKickoffTurn: false,
         hasFileTools: false,
       };
     }
 
     const isWorkspaceSetupConversation =
       thread.id ===
-      buildWorkspaceSetupChatThreadId({ workspaceId, userWorkspaceId });
-    const isWorkspaceSetupThread =
-      isWorkspaceSetupConversation &&
-      !hasSucceededWorkspaceSetupCompletion(messages);
-    const isWorkspaceSetupKickoffTurn =
-      isWorkspaceSetupThread && hasNoAssistantMessage(messages);
+      buildWorkspaceSetupChatThreadId({
+        workspaceId: workspace.id,
+        userWorkspaceId,
+      });
     const latestUserMessage = [...messages]
       .reverse()
       .find((message) => message.role === AgentMessageRole.USER);
-
-    return {
-      assistantDisplayName,
+    const assistantProfile: ChatExecutionProfile = {
+      ...baseProfile,
       toolset: {
         registryAccess: {
           type: 'assistant',
@@ -402,45 +404,65 @@ export class ChatExecutionService {
             : AI_CHAT_EXCLUDED_TOOL_NAMES,
           preloadedToolNames: AI_CHAT_TOOL_NAMES_TO_PRELOAD,
         },
-        isWorkspaceSetupThread,
-        pausingTools: createHumanInputTools(
-          isWorkspaceSetupThread
-            ? { askQuestionTool: createWorkspaceSetupAskQuestionTool() }
-            : {},
-        ),
+        pausingTools: createHumanInputTools(),
         canProposeToolCalls: true,
-        extraTools: {
-          ...(isWorkspaceSetupThread
-            ? {
-                [COMPLETE_WORKSPACE_SETUP_TOOL_NAME]:
-                  createCompleteWorkspaceSetupTool(),
-              }
-            : {}),
-          ...(isAiChatInboxEnabled && isDefined(latestUserMessage)
+        extraTools:
+          isAiChatInboxEnabled && isDefined(latestUserMessage)
             ? {
                 [REACT_TO_MESSAGE_TOOL_NAME]: createReactToMessageTool({
                   reactToLatestMemberMessage: (emoji) =>
                     this.agentChatMessageReactionService.addAssistantReaction({
                       messageId: latestUserMessage.id,
                       emoji,
-                      workspaceId,
+                      workspaceId: workspace.id,
                       agentId: null,
                     }),
                 }),
               }
-            : {}),
-        },
+            : {},
       },
       browsingContext,
       loadSkillContext: async () => ({
-        skillCatalog: await this.skillService.findAllFlatSkills(workspaceId),
+        skillCatalog: await this.skillService.findAllFlatSkills(workspace.id),
         referencedSkills: await this.skillService.findFlatSkillsByIds(
           collectReferencedSkillIds(messages),
-          workspaceId,
+          workspace.id,
         ),
       }),
-      isWorkspaceSetupKickoffTurn,
       hasFileTools: true,
+    };
+
+    if (
+      !isWorkspaceSetupConversation ||
+      hasSucceededWorkspaceSetupCompletion(messages)
+    ) {
+      return assistantProfile;
+    }
+
+    return {
+      ...assistantProfile,
+      functionId: AI_CHAT_WORKSPACE_SETUP_STREAM_FUNCTION_ID,
+      instructionSections: [
+        {
+          title: 'Workspace Setup Instructions',
+          content: getWorkspaceSetupSystemPrompt(workspace.id),
+        },
+      ],
+      workspaceInstructions: undefined,
+      toolset: {
+        ...assistantProfile.toolset,
+        pausingTools: createHumanInputTools({
+          askQuestionTool: createWorkspaceSetupAskQuestionTool(),
+        }),
+        extraTools: {
+          [COMPLETE_WORKSPACE_SETUP_TOOL_NAME]:
+            createCompleteWorkspaceSetupTool(),
+          ...assistantProfile.toolset.extraTools,
+        },
+      },
+      // every step of the kickoff turn is forced so it cannot end in prose; stopWhen ends it at the first pausing tool call
+      toolChoice: hasNoAssistantMessage(messages) ? 'required' : 'auto',
+      shouldStopAfterStep: hasToolCall(COMPLETE_WORKSPACE_SETUP_TOOL_NAME),
     };
   }
 
