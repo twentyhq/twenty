@@ -101,7 +101,7 @@ describe('getRecordIndexExportSelections', () => {
 
   it('selects own columns, relation ids and lookup fields, leaving out columns it cannot export yet', () => {
     expect(exportQuery(true)).toContain(
-      '{ node { id company { name employees } city companyId } }',
+      '{ node { company { name employees } city companyId } }',
     );
   });
 
@@ -113,11 +113,11 @@ describe('getRecordIndexExportSelections', () => {
           canReadAllRecords: false,
         },
       }),
-    ).toContain('{ node { id city companyId } }');
+    ).toContain('{ node { city companyId } }');
   });
 
   it('exports lookup columns as their plain relation while they are disabled', () => {
-    expect(exportQuery(false)).toContain('{ node { id companyId city } }');
+    expect(exportQuery(false)).toContain('{ node { companyId city } }');
   });
 
   it('selects the aggregate of a summary column and the records of a list column, with their scope as arguments', () => {
@@ -173,7 +173,7 @@ describe('getRecordIndexExportSelections', () => {
       ],
     });
 
-    expect(selections.slice(1)).toEqual([
+    expect(selections).toEqual([
       {
         fieldName: personOpportunities.name,
         responseKey: expect.stringMatching(/^pointOfContactForOpportunities_/),
@@ -237,7 +237,7 @@ describe('getRecordIndexExportSelections', () => {
           },
         ],
       }).map(({ fieldName }) => fieldName),
-    ).toEqual(['id']);
+    ).toEqual([]);
   });
 
   it('exports a scoped column without its scope as the plain relation', () => {
@@ -258,7 +258,7 @@ describe('getRecordIndexExportSelections', () => {
         objectPermissionsByObjectMetadataId: {},
         scopedRelationAliases: [],
       }).map(({ fieldName }) => fieldName),
-    ).toEqual(['id', 'companyId']);
+    ).toEqual(['companyId']);
   });
 
   it('adds the group-by field of a board, which the board may hide', () => {
@@ -274,11 +274,7 @@ describe('getRecordIndexExportSelections', () => {
         groupByFieldMetadataItemId: jobTitle.id,
       }).map(({ fieldName }) => fieldName);
 
-    expect(exportSelections(ViewType.KANBAN)).toEqual([
-      'id',
-      'city',
-      'jobTitle',
-    ]);
-    expect(exportSelections(ViewType.TABLE)).toEqual(['id', 'city']);
+    expect(exportSelections(ViewType.KANBAN)).toEqual(['city', 'jobTitle']);
+    expect(exportSelections(ViewType.TABLE)).toEqual(['city']);
   });
 });

@@ -186,7 +186,6 @@ export const buildRecordExportSelectedFieldFinder = ({
     if (field.settings.relationType === RelationType.ONE_TO_MANY) {
       return {
         kind: 'oneToManyRelation',
-        name: field.name,
         label: relationLabel,
         findTargetField: buildRecordExportSelectedFieldFinder({
           ...context,
@@ -202,7 +201,6 @@ export const buildRecordExportSelectedFieldFinder = ({
 
     return {
       kind: 'manyToOneRelation',
-      name: field.name,
       label: relationLabel,
       findTargetField: buildRecordExportSelectedFieldFinder({
         ...context,

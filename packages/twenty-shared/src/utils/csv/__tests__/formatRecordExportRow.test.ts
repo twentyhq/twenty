@@ -225,19 +225,29 @@ describe('formatRecordExportRow', () => {
     );
   });
 
-  const dealsList = { recordKey: 'deals', totalCountKey: 'dealsTotalCount' };
+  const dealsList = {
+    relationFieldName: 'deals',
+    isRelatedRecordList: true,
+  } as const;
+  const toConnection = (
+    nodes: Record<string, unknown>[],
+    totalCount?: number,
+  ) => ({
+    edges: nodes.map((node) => ({ node })),
+    ...(totalCount !== undefined && { totalCount }),
+  });
   const dealNameColumn: RecordExportColumn = {
     fieldName: 'name',
     label: 'Deals › Name',
     type: FieldMetadataType.TEXT,
-    relatedRecordList: dealsList,
+    ...dealsList,
   };
   const dealAmountColumn: RecordExportColumn = {
     fieldName: 'amount',
     label: 'Deals › Amount / Amount',
     type: FieldMetadataType.CURRENCY,
     subFieldName: 'amountMicros',
-    relatedRecordList: dealsList,
+    ...dealsList,
   };
 
   it('joins the values of related records and counts the ones the server left out', () => {
@@ -245,12 +255,14 @@ describe('formatRecordExportRow', () => {
       formatRecordExportRow({
         columns: [dealNameColumn, dealAmountColumn],
         record: {
-          deals: [
-            { name: 'Acme, renewal', amount: { amountMicros: 1500000 } },
-            { name: '', amount: { amountMicros: null } },
-            { name: 'Globex', amount: { amountMicros: 2000000 } },
-          ],
-          dealsTotalCount: 5,
+          deals: toConnection(
+            [
+              { name: 'Acme, renewal', amount: { amountMicros: 1500000 } },
+              { name: '', amount: { amountMicros: null } },
+              { name: 'Globex', amount: { amountMicros: 2000000 } },
+            ],
+            5,
+          ),
         },
       }),
     ).toBe('"Acme, renewal; Globex; +2",1.5; 2; +2\n');
@@ -261,12 +273,14 @@ describe('formatRecordExportRow', () => {
       formatRecordExportRow({
         columns: [dealNameColumn, dealAmountColumn],
         record: {
-          deals: [
-            { name: 'Acme', amount: { amountMicros: 1500000 } },
-            { name: '', amount: { amountMicros: 3000000 } },
-            { name: 'Globex', amount: { amountMicros: null } },
-          ],
-          dealsTotalCount: 3,
+          deals: toConnection(
+            [
+              { name: 'Acme', amount: { amountMicros: 1500000 } },
+              { name: '', amount: { amountMicros: 3000000 } },
+              { name: 'Globex', amount: { amountMicros: null } },
+            ],
+            3,
+          ),
         },
       }),
     ).toBe('Acme; ; Globex,1.5; 3; \n');
@@ -281,67 +295,58 @@ describe('formatRecordExportRow', () => {
             fieldName: 'tags',
             label: 'Deals › Tags',
             type: FieldMetadataType.MULTI_SELECT,
-            relatedRecordList: dealsList,
+            ...dealsList,
           },
         ],
         record: {
-          deals: [
+          deals: toConnection([
             { name: 'Acme', tags: [] },
             { name: 'Globex', tags: ['NEW'] },
-          ],
+          ]),
         },
       }),
     ).toBe('Acme; Globex,"; [""NEW""]"\n');
   });
 
   it('exports summary values raw, with currency sums in amounts rather than micros', () => {
+    const summaryColumns: RecordExportColumn[] = [
+      {
+        fieldName: 'sumAmountAmountMicros',
+        label: 'Deals › Sum of Amount',
+        type: FieldMetadataType.CURRENCY,
+        relationFieldName: 'deals',
+        aggregateOperation: AggregateOperations.SUM,
+      },
+      {
+        fieldName: 'totalCount',
+        label: 'Deals › Count all',
+        type: FieldMetadataType.NUMBER,
+        relationFieldName: 'deals',
+        aggregateOperation: AggregateOperations.COUNT,
+      },
+      {
+        fieldName: 'percentageEmptyName',
+        label: 'Deals › Percent empty of Name',
+        type: FieldMetadataType.TEXT,
+        relationFieldName: 'deals',
+        aggregateOperation: AggregateOperations.PERCENTAGE_EMPTY,
+      },
+    ];
+
     expect(
       formatRecordExportRow({
-        columns: [
-          {
-            fieldName: 'dealsSumAmountAmountMicros',
-            label: 'Deals › Sum of Amount',
-            type: FieldMetadataType.CURRENCY,
-            aggregateOperation: AggregateOperations.SUM,
-          },
-          {
-            fieldName: 'dealsCountEmptyAmount',
-            label: 'Deals › Count empty of Amount',
-            type: FieldMetadataType.CURRENCY,
-            aggregateOperation: AggregateOperations.COUNT_EMPTY,
-          },
-          {
-            fieldName: 'dealsPercentageEmptyName',
-            label: 'Deals › Percent empty of Name',
-            type: FieldMetadataType.TEXT,
-            aggregateOperation: AggregateOperations.PERCENTAGE_EMPTY,
-          },
-        ],
+        columns: summaryColumns,
         record: {
-          dealsSumAmountAmountMicros: '12500000000',
-          dealsCountEmptyAmount: 3,
-          dealsPercentageEmptyName: 0.25,
+          deals: {
+            sumAmountAmountMicros: '12500000000',
+            totalCount: 3,
+            percentageEmptyName: 0.25,
+          },
         },
       }),
     ).toBe('12500,3,0.25\n');
-    expect(
-      formatRecordExportRow({
-        columns: [
-          {
-            fieldName: 'dealsTotalCount',
-            label: 'Deals › Count all',
-            type: FieldMetadataType.NUMBER,
-            aggregateOperation: AggregateOperations.COUNT,
-          },
-          {
-            fieldName: 'dealsPercentageEmptyName',
-            label: 'Deals › Percent empty of Name',
-            type: FieldMetadataType.TEXT,
-            aggregateOperation: AggregateOperations.PERCENTAGE_EMPTY,
-          },
-        ],
-        record: {},
-      }),
-    ).toBe('0,\n');
+    expect(formatRecordExportRow({ columns: summaryColumns, record: {} })).toBe(
+      ',0,\n',
+    );
   });
 });

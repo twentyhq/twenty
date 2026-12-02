@@ -1,18 +1,18 @@
 import { doNotTranslate } from '@/i18n/do-not-translate';
-import { COMPOSITE_FIELD_SUB_FIELD_LABELS } from '@/constants/CompositeFieldSubFieldLabels';
-import { TOTAL_COUNT_GQL_FIELD_NAME } from '@/constants/TotalCountGqlFieldName';
 import { type AggregateOperations } from '@/types/AggregateOperations';
 import { FieldMetadataType } from '@/types/FieldMetadataType';
+import { type RecordExportColumn } from '@/types/RecordExportColumn';
 import { type RecordGqlOperationFilter } from '@/types/RecordGqlOperationFilter';
 import { type RecordGqlOperationOrderBy } from '@/types/RecordGqlOperationOrderBy';
-import { type buildRecordExportColumns } from '@/utils/csv/buildRecordExportColumns';
+import {
+  buildRecordExportFieldColumns,
+  getRecordExportSubFieldLabels,
+  RECORD_EXPORT_ID_COLUMN,
+} from '@/utils/csv/buildRecordExportColumns';
 import { computeRecordExportJoinColumnLabel } from '@/utils/csv/computeRecordExportJoinColumnLabel';
-import { getRelationAggregateRecordKey } from '@/utils/csv/getRelationAggregateRecordKey';
 import { CustomError } from '@/utils/errors/CustomError';
 import { isDefined } from '@/utils/validation/isDefined';
 import { computeLookupColumnLabel } from '@/utils/views/computeLookupColumnLabel';
-
-type RecordExportField = Parameters<typeof buildRecordExportColumns>[0][number];
 
 export type RecordExportRelationArguments = {
   // Names the argument types when the query is printed
@@ -36,7 +36,7 @@ export type RecordExportAggregate = {
   type: FieldMetadataType;
 };
 
-// What a selected GraphQL field is, as each side resolves it from its own metadata
+// What a selected GraphQL field is, resolved from the workspace metadata
 export type RecordExportSelectedField =
   | {
       kind: 'joinColumn';
@@ -48,17 +48,14 @@ export type RecordExportSelectedField =
       name: string;
       label: string;
       type: FieldMetadataType;
-      subFieldLabels?: Record<string, string>;
     }
   | {
       kind: 'manyToOneRelation';
-      name: string;
       label: string;
       findTargetField: RecordExportSelectedFieldFinder;
     }
   | {
       kind: 'oneToManyRelation';
-      name: string;
       label: string;
       findTargetField: RecordExportSelectedFieldFinder;
       findAggregate: (
@@ -71,30 +68,22 @@ export type RecordExportSelectedFieldFinder = (
   gqlFieldName: string,
 ) => RecordExportSelectedField | undefined;
 
-const FIELD_SUB_FIELD_LABELS: Partial<
-  Record<FieldMetadataType, Record<string, string>>
-> = COMPOSITE_FIELD_SUB_FIELD_LABELS;
-
-const TYPENAME_FIELD_NAME = '__typename';
-
-const isTypenameSelection = ({ fieldName }: RecordExportSelection) =>
-  fieldName === TYPENAME_FIELD_NAME;
-
-const getRecordKey = ({
+export const getRecordExportSelectionKey = ({
   fieldName,
   responseKey,
 }: Pick<RecordExportSelection, 'fieldName' | 'responseKey'>) =>
   responseKey ?? fieldName;
 
-// Aliases can select a field more than once, and each field is still one set of columns
-const mergeSelections = (
+// A field selected more than once is one selection, where it first appears, with every sub-selection
+export const mergeRecordExportSelections = (
   selections: RecordExportSelection[],
 ): RecordExportSelection[] =>
   selections
     .reduce<RecordExportSelection[]>((mergedSelections, selection) => {
       const existingSelection = mergedSelections.find(
         (mergedSelection) =>
-          getRecordKey(mergedSelection) === getRecordKey(selection),
+          getRecordExportSelectionKey(mergedSelection) ===
+          getRecordExportSelectionKey(selection),
       );
 
       if (!isDefined(existingSelection)) {
@@ -115,8 +104,11 @@ const mergeSelections = (
     }, [])
     .map((mergedSelection) => ({
       ...mergedSelection,
-      selections: mergeSelections(mergedSelection.selections),
+      selections: mergeRecordExportSelections(mergedSelection.selections),
     }));
+
+const withoutTypename = (selections: RecordExportSelection[]) =>
+  selections.filter(({ fieldName }) => fieldName !== '__typename');
 
 const findSelectedFieldOrThrow = ({
   selection,
@@ -146,13 +138,8 @@ const findSelectedFieldOrThrow = ({
   return selectedField;
 };
 
-// The keys of a file, as the API's FileObject type declares them
-const FILE_KEYS = ['fileId', 'label', 'extension', 'url'];
-
-const withoutTypename = (selections: RecordExportSelection[]) =>
-  selections.filter((selection) => !isTypenameSelection(selection));
-
-const toScalarExportFieldOrThrow = ({
+// Only composite fields split into sub-field columns; any other field is exported whole, as findMany returns it
+const buildScalarColumnsOrThrow = ({
   selection,
   selectedField,
 }: {
@@ -161,28 +148,31 @@ const toScalarExportFieldOrThrow = ({
     RecordExportSelectedField,
     { kind: 'joinColumn' | 'field' }
   >;
-}): RecordExportField => {
+}): RecordExportColumn[] => {
   if (selectedField.kind === 'joinColumn') {
-    return {
-      name: selection.fieldName,
-      label: computeRecordExportJoinColumnLabel({
-        relationFieldLabel: selectedField.relationFieldLabel,
-        morphTargetLabelSingular: selectedField.morphTargetLabelSingular,
-      }),
-      type: FieldMetadataType.UUID,
-    };
+    return [
+      {
+        fieldName: selection.fieldName,
+        label: computeRecordExportJoinColumnLabel(selectedField),
+        type: FieldMetadataType.UUID,
+      },
+    ];
   }
 
-  const subSelections = withoutTypename(selection.selections);
-  const subFieldNames = subSelections.map(({ fieldName }) => fieldName);
-  const isFilesField = selectedField.type === FieldMetadataType.FILES;
-  const knownSubFieldNames = new Set(
-    isFilesField
-      ? FILE_KEYS
-      : Object.keys(FIELD_SUB_FIELD_LABELS[selectedField.type] ?? {}),
-  );
+  const subFieldLabels = getRecordExportSubFieldLabels(selectedField.type);
+
+  if (!isDefined(subFieldLabels)) {
+    return buildRecordExportFieldColumns(selectedField);
+  }
+
+  const subFieldNames = [
+    ...new Set(
+      withoutTypename(selection.selections).map(({ fieldName }) => fieldName),
+    ),
+  ];
   const unknownSubFieldName = subFieldNames.find(
-    (subFieldName) => !knownSubFieldNames.has(subFieldName),
+    (subFieldName) =>
+      !Object.prototype.hasOwnProperty.call(subFieldLabels, subFieldName),
   );
 
   if (isDefined(unknownSubFieldName)) {
@@ -194,26 +184,14 @@ const toScalarExportFieldOrThrow = ({
     );
   }
 
-  // Files are kept whole in one cell, as findMany returns them
-  if (isFilesField) {
-    return {
-      name: selectedField.name,
-      label: selectedField.label,
-      type: selectedField.type,
-    };
-  }
-
-  return {
-    name: selectedField.name,
-    label: selectedField.label,
-    type: selectedField.type,
-    subFieldLabels: selectedField.subFieldLabels,
+  return buildRecordExportFieldColumns({
+    ...selectedField,
     ...(subFieldNames.length > 0 && { subFieldNames }),
-  };
+  });
 };
 
-// A related record exports its own fields only, as one column per field
-const buildRelatedRecordExportFieldsOrThrow = ({
+// A related record exports its own fields only, never their relations
+const buildRelatedRecordColumnsOrThrow = ({
   relationLabel,
   targetSelections,
   findTargetField,
@@ -221,7 +199,7 @@ const buildRelatedRecordExportFieldsOrThrow = ({
   relationLabel: string;
   targetSelections: RecordExportSelection[];
   findTargetField: RecordExportSelectedFieldFinder;
-}): RecordExportField[] => {
+}): RecordExportColumn[] => {
   if (targetSelections.length === 0) {
     throw new CustomError(
       doNotTranslate(
@@ -231,7 +209,7 @@ const buildRelatedRecordExportFieldsOrThrow = ({
     );
   }
 
-  return targetSelections.map((targetSelection) => {
+  return targetSelections.flatMap((targetSelection) => {
     const targetField = findSelectedFieldOrThrow({
       selection: targetSelection,
       findField: findTargetField,
@@ -249,37 +227,23 @@ const buildRelatedRecordExportFieldsOrThrow = ({
       );
     }
 
-    const targetExportField = toScalarExportFieldOrThrow({
+    return buildScalarColumnsOrThrow({
       selection: targetSelection,
       selectedField: targetField,
-    });
-
-    return {
-      ...targetExportField,
+    }).map((column) => ({
+      ...column,
       label: computeLookupColumnLabel({
         relationFieldLabel: relationLabel,
-        lookupTargetFieldLabel: targetExportField.label,
+        lookupTargetFieldLabel: column.label,
       }),
-    };
+    }));
   });
 };
 
-const buildRelatedRecordListExportFieldsOrThrow = ({
-  relationRecordKey,
-  relationLabel,
-  edgeSelections,
-  findTargetField,
-}: {
-  relationRecordKey: string;
-  relationLabel: string;
-  edgeSelections: RecordExportSelection[];
-  findTargetField: RecordExportSelectedFieldFinder;
-}): RecordExportField[] => {
-  if (edgeSelections.length === 0) {
-    return [];
-  }
-
-  const nodeSelections = edgeSelections
+const findEdgeNodeSelectionsOrThrow = (
+  edgeSelections: RecordExportSelection[],
+): RecordExportSelection[] =>
+  edgeSelections
     .flatMap(({ selections }) => withoutTypename(selections))
     .flatMap((edgeSelection) => {
       if (edgeSelection.fieldName !== 'node') {
@@ -293,23 +257,9 @@ const buildRelatedRecordListExportFieldsOrThrow = ({
 
       return withoutTypename(edgeSelection.selections);
     });
-  const relatedRecordList = {
-    recordKey: relationRecordKey,
-    totalCountKey: getRelationAggregateRecordKey({
-      relationRecordKey,
-      aggregateGqlFieldName: TOTAL_COUNT_GQL_FIELD_NAME,
-    }),
-  };
-
-  return buildRelatedRecordExportFieldsOrThrow({
-    relationLabel,
-    targetSelections: nodeSelections,
-    findTargetField,
-  }).map((listField) => ({ ...listField, relatedRecordList }));
-};
 
 // Edges become list columns and every other selected field a summary column
-const buildRelatedRecordsExportFieldsOrThrow = ({
+const buildRelatedRecordsColumnsOrThrow = ({
   selection,
   selectedField,
 }: {
@@ -318,14 +268,11 @@ const buildRelatedRecordsExportFieldsOrThrow = ({
     RecordExportSelectedField,
     { kind: 'oneToManyRelation' }
   >;
-}): RecordExportField[] => {
-  const relationRecordKey = getRecordKey(selection);
+}): RecordExportColumn[] => {
+  const relationFieldName = getRecordExportSelectionKey(selection);
   const connectionSelections = withoutTypename(selection.selections);
   const edgeSelections = connectionSelections.filter(
     ({ fieldName }) => fieldName === 'edges',
-  );
-  const aggregateSelections = connectionSelections.filter(
-    ({ fieldName }) => fieldName !== 'edges',
   );
 
   if (connectionSelections.length === 0) {
@@ -337,72 +284,77 @@ const buildRelatedRecordsExportFieldsOrThrow = ({
     );
   }
 
-  const listFields = buildRelatedRecordListExportFieldsOrThrow({
-    relationRecordKey,
-    relationLabel: selectedField.label,
-    edgeSelections,
-    findTargetField: selectedField.findTargetField,
-  });
+  const listColumns =
+    edgeSelections.length > 0
+      ? buildRelatedRecordColumnsOrThrow({
+          relationLabel: selectedField.label,
+          targetSelections: findEdgeNodeSelectionsOrThrow(edgeSelections),
+          findTargetField: selectedField.findTargetField,
+        }).map((column) => ({
+          ...column,
+          relationFieldName,
+          isRelatedRecordList: true,
+        }))
+      : [];
 
-  const aggregateFields = aggregateSelections.map(({ fieldName }) => {
-    const aggregate = selectedField.findAggregate(fieldName);
+  const aggregateColumns = connectionSelections
+    .filter(({ fieldName }) => fieldName !== 'edges')
+    .map(({ fieldName }): RecordExportColumn => {
+      const aggregate = selectedField.findAggregate(fieldName);
 
-    if (!isDefined(aggregate)) {
-      throw new CustomError(
-        doNotTranslate(
-          `"${fieldName}" is not an aggregate of "${selectedField.label}"`,
-        ),
-        'RECORD_EXPORT_UNKNOWN_FIELD',
-      );
-    }
+      if (!isDefined(aggregate)) {
+        throw new CustomError(
+          doNotTranslate(
+            `"${fieldName}" is not an aggregate of "${selectedField.label}"`,
+          ),
+          'RECORD_EXPORT_UNKNOWN_FIELD',
+        );
+      }
 
-    return {
-      name: getRelationAggregateRecordKey({
-        relationRecordKey,
-        aggregateGqlFieldName: fieldName,
-      }),
-      label: computeLookupColumnLabel({
-        relationFieldLabel: selectedField.label,
-        lookupTargetFieldLabel: aggregate.label,
-      }),
-      type: aggregate.type,
-      aggregateOperation: aggregate.aggregateOperation,
-    };
-  });
+      return {
+        fieldName,
+        label: computeLookupColumnLabel({
+          relationFieldLabel: selectedField.label,
+          lookupTargetFieldLabel: aggregate.label,
+        }),
+        type: aggregate.type,
+        relationFieldName,
+        aggregateOperation: aggregate.aggregateOperation,
+      };
+    });
 
-  return [...listFields, ...aggregateFields];
+  return [...listColumns, ...aggregateColumns];
 };
 
-// The columns of a record export are the fields its query selects, in selection order
-export const buildRecordExportFieldsFromSelection = ({
+// The columns of a record export are the fields its query selects, in selection order, after the id
+export const buildRecordExportColumnsFromSelection = ({
   selections,
   findField,
 }: {
   selections: RecordExportSelection[];
   findField: RecordExportSelectedFieldFinder;
-}): RecordExportField[] =>
-  withoutTypename(mergeSelections(selections)).flatMap(
-    (selection): RecordExportField[] => {
+}): RecordExportColumn[] => [
+  RECORD_EXPORT_ID_COLUMN,
+  ...withoutTypename(mergeRecordExportSelections(selections))
+    .filter(({ fieldName }) => fieldName !== 'id')
+    .flatMap((selection): RecordExportColumn[] => {
       const selectedField = findSelectedFieldOrThrow({ selection, findField });
 
       if (selectedField.kind === 'oneToManyRelation') {
-        return buildRelatedRecordsExportFieldsOrThrow({
-          selection,
-          selectedField,
-        });
+        return buildRelatedRecordsColumnsOrThrow({ selection, selectedField });
       }
 
       if (selectedField.kind !== 'manyToOneRelation') {
-        return [toScalarExportFieldOrThrow({ selection, selectedField })];
+        return buildScalarColumnsOrThrow({ selection, selectedField });
       }
 
-      return buildRelatedRecordExportFieldsOrThrow({
+      return buildRelatedRecordColumnsOrThrow({
         relationLabel: selectedField.label,
         targetSelections: withoutTypename(selection.selections),
         findTargetField: selectedField.findTargetField,
-      }).map((relatedRecordField) => ({
-        ...relatedRecordField,
-        relationFieldName: getRecordKey(selection),
+      }).map((column) => ({
+        ...column,
+        relationFieldName: getRecordExportSelectionKey(selection),
       }));
-    },
-  );
+    }),
+];
