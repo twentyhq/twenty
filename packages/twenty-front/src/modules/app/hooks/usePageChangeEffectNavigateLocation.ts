@@ -59,12 +59,9 @@ export const usePageChangeEffectNavigateLocation = () => {
   const someMatchingLocationOf = (appPaths: AppPath[]): boolean =>
     appPaths.some((appPath) => isMatchingLocation(location, appPath));
 
-  const routeObjectNamePlural = useMatches().at(-1)?.params.objectNamePlural;
-  const recordPages = matchRecordPages(location.pathname);
-  const objectNamePlural =
-    recordPages?.first.type === 'list' && isDefined(recordPages.second)
-      ? recordPages.first.objectNamePlural
-      : routeObjectNamePlural;
+  const objectNamePlural = useMatches().at(-1)?.params.objectNamePlural ?? '';
+  const isOnRecordIndexPage =
+    matchRecordPages(location.pathname)?.first.type === 'list';
   const objectMetadataItems = useAtomStateValue(objectMetadataItemsSelector);
   const objectMetadataItem = objectMetadataItems?.find(
     (objectMetadataItem) => objectMetadataItem.namePlural === objectNamePlural,
@@ -213,9 +210,9 @@ export const usePageChangeEffectNavigateLocation = () => {
 
   if (
     isMinimalMetadataReady &&
+    isOnRecordIndexPage &&
     isNonEmptyString(objectNamePlural) &&
-    !isDefined(objectMetadataItem) &&
-    recordPages?.first.type === 'list'
+    !isDefined(objectMetadataItem)
   ) {
     return AppPath.NotFound;
   }

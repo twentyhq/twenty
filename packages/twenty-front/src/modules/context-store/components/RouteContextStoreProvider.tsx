@@ -76,17 +76,10 @@ export const RouteContextStoreProvider = () => {
     isMatchingLocation(location, AppPath.AgentShowPage);
   const isSettingsPage = useIsSettingsPage();
 
-  const objectNamePlural =
-    recordPage?.type === 'list'
-      ? recordPage.objectNamePlural
-      : routeParams?.objectNamePlural;
-  const routeObjectNameSingular =
-    recordPage?.type === 'record'
-      ? recordPage.objectNameSingular
-      : routeParams?.objectNameSingular;
+  const objectNamePlural = routeParams?.objectNamePlural;
   const objectNameSingular = isAiChatPage
     ? StandardObjectNameSingular.AgentChatThread
-    : routeObjectNameSingular;
+    : routeParams?.objectNameSingular;
 
   const [searchParams] = useSearchParams();
   const viewIdQueryParamRaw = searchParams.get('viewId');
