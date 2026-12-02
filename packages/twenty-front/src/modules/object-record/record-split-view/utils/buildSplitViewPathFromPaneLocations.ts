@@ -6,7 +6,7 @@ import { getAppPath, isDefined } from 'twenty-shared/utils';
 import { SPLIT_VIEW_SECOND_PANE_URL_FRAGMENT_SEARCH_PARAMETER } from '@/object-record/record-split-view/constants/SplitViewSecondPaneUrlFragmentSearchParameter';
 import { SPLIT_VIEW_SECOND_PANE_SEARCH_PARAMETER_PREFIX } from '@/object-record/record-split-view/constants/SplitViewSecondPaneSearchParameterPrefix';
 import { type SplitViewPaneLocations } from '@/object-record/record-split-view/types/SplitViewPaneLocations';
-import { type SplitViewPaneRecordPage } from '@/object-record/record-split-view/types/SplitViewPaneRecordPage';
+import { type SplitViewPanePage } from '@/object-record/record-split-view/types/SplitViewPanePage';
 import { parseSplitViewSinglePagePathname } from '@/object-record/record-split-view/utils/parseSplitViewSinglePagePathname';
 
 const LEADING_HASH = /^#/;
@@ -16,7 +16,7 @@ const computeSplitViewPathname = ({
   firstPaneRoute,
   secondPanePathnameWithoutLeadingSlashes,
 }: {
-  firstPaneRoute: SplitViewPaneRecordPage;
+  firstPaneRoute: SplitViewPanePage;
   secondPanePathnameWithoutLeadingSlashes: string;
 }) => {
   if (firstPaneRoute.type === 'list') {
