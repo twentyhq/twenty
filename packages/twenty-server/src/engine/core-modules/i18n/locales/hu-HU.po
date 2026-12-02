@@ -272,7 +272,7 @@ msgstr "Az alkalmazásban található adatbázis-eseményindító érvénytelen.
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "A date filter cannot have a source field"
-msgstr ""
+msgstr "A dátumszűrő nem rendelkezhet forrásmezővel"
 
 #. js-lingui-id: RRhkpY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
@@ -303,7 +303,7 @@ msgstr "Már létezik ilyen nevű mező."
 #. js-lingui-id: FEJqdp
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "A filter cannot be moved to another page layout"
-msgstr ""
+msgstr "A szűrő nem helyezhető át másik oldalelrendezésbe"
 
 #. js-lingui-id: lDO6A7
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
@@ -510,7 +510,7 @@ msgstr "Egy oldalelrendezés navigációs menüeleme csak önálló oldalra muta
 #. js-lingui-id: VNDAe8
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-page-layout-type-cross-entity.util.ts
 msgid "A page layout with filters cannot become a {pageLayoutType} page layout"
-msgstr ""
+msgstr "A szűrőket tartalmazó oldalelrendezés nem válhat {pageLayoutType} oldalelrendezéssé"
 
 #. js-lingui-id: RMpFrA
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
@@ -3324,7 +3324,7 @@ msgstr "Válassza ki a munkafolyamatot indító alkalmazáseseményt"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "Choose the date field on each widget binding"
-msgstr ""
+msgstr "Válassza ki a dátummezőt minden widgetkötésnél"
 
 #. js-lingui-id: 8+4T+u
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -4416,6 +4416,11 @@ msgstr "Irányítópult"
 msgctxt "skill.label"
 msgid "Dashboard Building"
 msgstr "Irányítópult készítése"
+
+#. js-lingui-id: ezd8I3
+#: src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception.ts
+msgid "Dashboard filters are disabled for this workspace."
+msgstr ""
 
 #. js-lingui-id: jlbLNx
 #: src/modules/dashboard/exceptions/dashboard.exception.ts
@@ -6395,7 +6400,7 @@ msgstr "A Files mező nem támogatott egyedi mezők esetén."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "Filter label is required"
-msgstr ""
+msgstr "A szűrő címkéje kötelező"
 
 #. js-lingui-id: PR/KbU
 #. placeholder {0}: referencedFieldMetadata.label
@@ -6431,7 +6436,7 @@ msgstr "Szűrés vagy rendezés ezen a reláción keresztül nem támogatott."
 #. js-lingui-id: cImqt9
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "Filters can only be added to dashboards and standalone pages"
-msgstr ""
+msgstr "Szűrők csak irányítópultokhoz és önálló oldalakhoz adhatók hozzá"
 
 #. js-lingui-id: KujtjC
 #: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
@@ -7854,7 +7859,7 @@ msgstr "Érvénytelen oldalelrendezési adatok."
 #. js-lingui-id: ubOy9D
 #: src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception.ts
 msgid "Invalid page layout filter data."
-msgstr ""
+msgstr "Érvénytelen oldalelrendezési szűrőadatok."
 
 #. js-lingui-id: 5qj/ud
 #: src/engine/metadata-modules/page-layout-tab/exceptions/page-layout-tab.exception.ts
@@ -11072,7 +11077,7 @@ msgstr "A hozzáférést biztosító tulajdonos, megosztási szabály vagy alkal
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "Page layout filter label is required"
-msgstr ""
+msgstr "Az oldalelrendezési szűrő címkéje kötelező"
 
 #. js-lingui-id: UpZAoJ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -11080,22 +11085,22 @@ msgstr ""
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "Page layout filter not found"
-msgstr ""
+msgstr "Oldalelrendezési szűrő nem található"
 
 #. js-lingui-id: gTF2ou
 #: src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception.ts
 msgid "Page layout filter not found."
-msgstr ""
+msgstr "Oldalelrendezési szűrő nem található."
 
 #. js-lingui-id: Lexeir
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "Page layout filter page layout cannot be changed after creation"
-msgstr ""
+msgstr "Az oldalelrendezési szűrő oldalelrendezése a létrehozás után nem módosítható"
 
 #. js-lingui-id: fMwiEQ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "Page layout filters are not supported on {pageLayoutType} page layouts"
-msgstr ""
+msgstr "Az oldalelrendezési szűrők nem támogatottak {pageLayoutType} oldalelrendezéseken"
 
 #. js-lingui-id: s3wAxw
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
@@ -12480,7 +12485,7 @@ msgstr "Eltávolítás a kedvencek közül"
 #. js-lingui-id: UEx3Vw
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-page-layout-type-cross-entity.util.ts
 msgid "Remove the filters before changing this page to a type that does not support them"
-msgstr ""
+msgstr "Távolítsa el a szűrőket, mielőtt ezt az oldalt olyan típusra módosítaná, amely nem támogatja őket"
 
 #. js-lingui-id: 60CVOK
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-not-used-by-row-level-permission-predicate-cross-entity.util.ts

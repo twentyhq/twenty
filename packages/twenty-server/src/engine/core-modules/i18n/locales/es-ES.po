@@ -272,7 +272,7 @@ msgstr "Un desencadenador de eventos de base de datos en esta aplicación no es 
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "A date filter cannot have a source field"
-msgstr ""
+msgstr "Un filtro de fecha no puede tener un campo de origen"
 
 #. js-lingui-id: RRhkpY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
@@ -303,7 +303,7 @@ msgstr "Ya existe un campo con este nombre."
 #. js-lingui-id: FEJqdp
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "A filter cannot be moved to another page layout"
-msgstr ""
+msgstr "Un filtro no se puede mover a otro diseño de página"
 
 #. js-lingui-id: lDO6A7
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
@@ -510,7 +510,7 @@ msgstr "Un elemento del menú de navegación de diseño de página solo puede ap
 #. js-lingui-id: VNDAe8
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-page-layout-type-cross-entity.util.ts
 msgid "A page layout with filters cannot become a {pageLayoutType} page layout"
-msgstr ""
+msgstr "Un diseño de página con filtros no puede convertirse en un diseño de página de tipo {pageLayoutType}"
 
 #. js-lingui-id: RMpFrA
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
@@ -3324,7 +3324,7 @@ msgstr "Elige el evento de la aplicación que inicia el flujo de trabajo"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "Choose the date field on each widget binding"
-msgstr ""
+msgstr "Elija el campo de fecha en cada vinculación de widget"
 
 #. js-lingui-id: 8+4T+u
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -4416,6 +4416,11 @@ msgstr "Tablero"
 msgctxt "skill.label"
 msgid "Dashboard Building"
 msgstr "Creación de tableros"
+
+#. js-lingui-id: ezd8I3
+#: src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception.ts
+msgid "Dashboard filters are disabled for this workspace."
+msgstr ""
 
 #. js-lingui-id: jlbLNx
 #: src/modules/dashboard/exceptions/dashboard.exception.ts
@@ -6395,7 +6400,7 @@ msgstr "El campo Files no es compatible con campos únicos"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "Filter label is required"
-msgstr ""
+msgstr "La etiqueta del filtro es obligatoria"
 
 #. js-lingui-id: PR/KbU
 #. placeholder {0}: referencedFieldMetadata.label
@@ -6431,7 +6436,7 @@ msgstr "Filtrar u ordenar a través de esta relación no es compatible."
 #. js-lingui-id: cImqt9
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "Filters can only be added to dashboards and standalone pages"
-msgstr ""
+msgstr "Los filtros solo se pueden añadir a paneles y páginas independientes"
 
 #. js-lingui-id: KujtjC
 #: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
@@ -7854,7 +7859,7 @@ msgstr "Datos de diseño de página no válidos."
 #. js-lingui-id: ubOy9D
 #: src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception.ts
 msgid "Invalid page layout filter data."
-msgstr ""
+msgstr "Datos de filtro de diseño de página no válidos."
 
 #. js-lingui-id: 5qj/ud
 #: src/engine/metadata-modules/page-layout-tab/exceptions/page-layout-tab.exception.ts
@@ -11072,7 +11077,7 @@ msgstr "Propietario, regla de uso compartido o aplicación que concedió el acce
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "Page layout filter label is required"
-msgstr ""
+msgstr "La etiqueta del filtro de diseño de página es obligatoria"
 
 #. js-lingui-id: UpZAoJ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -11080,22 +11085,22 @@ msgstr ""
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "Page layout filter not found"
-msgstr ""
+msgstr "Filtro de diseño de página no encontrado"
 
 #. js-lingui-id: gTF2ou
 #: src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception.ts
 msgid "Page layout filter not found."
-msgstr ""
+msgstr "Filtro de diseño de página no encontrado."
 
 #. js-lingui-id: Lexeir
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "Page layout filter page layout cannot be changed after creation"
-msgstr ""
+msgstr "El diseño de página del filtro de diseño de página no se puede cambiar después de su creación"
 
 #. js-lingui-id: fMwiEQ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "Page layout filters are not supported on {pageLayoutType} page layouts"
-msgstr ""
+msgstr "Los filtros de diseño de página no son compatibles con los diseños de página de tipo {pageLayoutType}"
 
 #. js-lingui-id: s3wAxw
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
@@ -12480,7 +12485,7 @@ msgstr "Quitar de favoritos"
 #. js-lingui-id: UEx3Vw
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-page-layout-type-cross-entity.util.ts
 msgid "Remove the filters before changing this page to a type that does not support them"
-msgstr ""
+msgstr "Elimine los filtros antes de cambiar esta página a un tipo que no los admita"
 
 #. js-lingui-id: 60CVOK
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-not-used-by-row-level-permission-predicate-cross-entity.util.ts

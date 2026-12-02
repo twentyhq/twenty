@@ -23630,7 +23630,7 @@ msgstr "Распоред странице"
 #. js-lingui-id: ZsnvvS
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
 msgid "page layout filter"
-msgstr ""
+msgstr "филтер распореда странице"
 
 #. js-lingui-id: HFlGEK
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
