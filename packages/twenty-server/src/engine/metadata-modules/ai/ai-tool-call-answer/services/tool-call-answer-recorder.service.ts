@@ -12,6 +12,7 @@ import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-
 import { type AgentHistoryStorageContext } from 'src/engine/metadata-modules/ai/ai-history/services/agent-history-workspace-storage.service';
 import { AgentMessagePartWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-message-part.workspace-entity';
 import { buildEndWaitingAgentTurnQuery } from 'src/engine/metadata-modules/ai/ai-history/utils/build-end-waiting-agent-turn-query.util';
+import { buildToolCallStatusCondition } from 'src/engine/metadata-modules/ai/ai-history/utils/build-tool-call-status-condition.util';
 import { readToolCallStatus } from 'src/engine/metadata-modules/ai/ai-history/utils/read-tool-call-status.util';
 import { buildToolCallNotPendingException } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/utils/build-tool-call-not-pending-exception.util';
 
@@ -68,23 +69,24 @@ export class ToolCallAnswerRecorderService {
   }
 
   async claimQueuedToolCall({
-    partId,
+    queuedToolPart,
     toolOutput,
     workspaceId,
   }: {
-    partId: string;
+    queuedToolPart: Pick<AgentMessagePartWorkspaceEntity, 'id' | 'toolOutput'>;
     toolOutput: Record<string, unknown>;
     workspaceId: string;
   }): Promise<boolean> {
-    return this.messagePartRepository.query(workspaceId, ({ manager, table }) =>
-      this.claimToolPartWith({
-        manager,
-        table,
-        partId,
-        toolOutput,
-        status: 'queued',
-      }),
+    const { affected } = await this.messagePartRepository.update(
+      workspaceId,
+      {
+        id: queuedToolPart.id,
+        toolOutput: buildToolCallStatusCondition('queued'),
+      },
+      { toolOutput: { ...queuedToolPart.toolOutput, ...toolOutput } },
     );
+
+    return affected === 1;
   }
 
   // only a still-pending call is claimed, so two answers never both run it
@@ -106,13 +108,12 @@ export class ToolCallAnswerRecorderService {
       workspaceId,
       workspaceMemberId,
       writeResponse: async ({ manager, table }) => {
-        const isClaimed = await this.claimToolPartWith({
-          manager,
-          table,
-          partId,
-          toolOutput,
-          status: 'pending',
-        });
+        const claimedParts = await manager.query<{ id: string }[]>(
+          `WITH claimed_part AS (UPDATE ${table('agentMessagePart')} SET "toolOutput" = "toolOutput" || $2::jsonb, "updatedAt" = now()
+           WHERE id = $1 AND "toolOutput"->'result'->>'status' = 'pending' RETURNING id) SELECT id FROM claimed_part`,
+          [partId, JSON.stringify(toolOutput)],
+        );
+        const isClaimed = claimedParts.length === 1;
 
         if (!isClaimed) {
           throw buildToolCallNotPendingException();
@@ -204,26 +205,6 @@ export class ToolCallAnswerRecorderService {
         messageId,
       });
     }
-  }
-
-  private async claimToolPartWith({
-    manager,
-    table,
-    partId,
-    toolOutput,
-    status,
-  }: Pick<AgentHistoryStorageContext, 'manager' | 'table'> & {
-    partId: string;
-    toolOutput: Record<string, unknown>;
-    status: 'pending' | 'queued';
-  }): Promise<boolean> {
-    const claimedParts = await manager.query<{ id: string }[]>(
-      `WITH claimed_part AS (UPDATE ${table('agentMessagePart')} SET "toolOutput" = "toolOutput" || $2::jsonb, "updatedAt" = now()
-       WHERE id = $1 AND "toolOutput"->'result'->>'status' = $3 RETURNING id) SELECT id FROM claimed_part`,
-      [partId, JSON.stringify(toolOutput), status],
-    );
-
-    return claimedParts.length === 1;
   }
 
   private async clearPendingQuestionWith({

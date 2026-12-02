@@ -1,3 +1,4 @@
+import { type FindOperator } from 'typeorm';
 import {
   ASK_QUESTION_TOOL_NAME,
   PROPOSE_TOOL_CALL_TOOL_NAME,
@@ -32,21 +33,22 @@ const closeParts = async (
   const writes: { id: string; result: unknown; expectedStatus: string }[] = [];
   const messagePartRepository = {
     find: jest.fn().mockResolvedValue(parts),
-    query: jest.fn(async (_workspaceId, run) =>
-      run({
-        table: (name: string) => name,
-        manager: {
-          query: async (
-            _sql: string,
-            [id, toolOutput, expectedStatus]: [string, string, string],
-          ) =>
-            writes.push({
-              id,
-              result: JSON.parse(toolOutput).result,
-              expectedStatus,
-            }),
-        },
-      }),
+    update: jest.fn(
+      async (
+        _workspaceId: string,
+        where: { id: string; toolOutput: FindOperator<unknown> },
+        values: { toolOutput: { result: unknown } },
+      ) => {
+        writes.push({
+          id: where.id,
+          result: values.toolOutput.result,
+          expectedStatus: JSON.parse(
+            String(where.toolOutput.objectLiteralParameters?.toolCallStatus),
+          ).result.status,
+        });
+
+        return { affected: 1, generatedMaps: [], raw: [] };
+      },
     ),
   };
 

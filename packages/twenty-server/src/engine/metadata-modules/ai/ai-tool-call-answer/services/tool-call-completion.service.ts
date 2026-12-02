@@ -167,7 +167,7 @@ export class ToolCallCompletionService {
 
     const isClaimed =
       await this.toolCallAnswerRecorderService.claimQueuedToolCall({
-        partId: queuedToolPart.id,
+        queuedToolPart,
         toolOutput: runningToolResult,
         workspaceId,
       });
