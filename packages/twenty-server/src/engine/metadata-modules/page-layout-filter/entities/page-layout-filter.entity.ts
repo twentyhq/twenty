@@ -74,7 +74,7 @@ export class PageLayoutFilterEntity
   })
   type: PageLayoutFilterType;
 
-  // A future Select filter reads its options from this field. Date filters use widget bindings.
+  // Reserved for the field that supplies options to Select filters.
   @Column({ nullable: true, type: 'uuid' })
   fieldMetadataId: string | null;
 
