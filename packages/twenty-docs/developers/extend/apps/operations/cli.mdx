@@ -36,7 +36,7 @@ The examples below use `twenty`. Replace `twenty` with `npx twenty@latest` if yo
 | `local`    | Start, inspect, stop, upgrade and reset a local development environment |
 | `doctor`   | Diagnose the CLI, app SDK and workspace connection                      |
 
-Every command that talks to a workspace accepts `--remote <name>` to target a saved connection other than the default one, and `--json` for structured output.
+Every command that talks to a workspace accepts `--remote <name>` to target a saved connection other than the default one, and `--json` for structured output (streaming commands such as `app dev` and `app logs` use `--format ndjson` instead).
 
 ## Connecting to a workspace
 
@@ -162,7 +162,7 @@ twenty app exec --pre-install
 twenty app exec --uninstall-hook
 ```
 
-Executing functions requires a browser sign-in. API keys cannot execute them.
+Executing functions requires a browser sign-in and the **Workspace Apps** and **Workflows** permissions. API keys cannot execute them.
 
 ## Watching function logs
 

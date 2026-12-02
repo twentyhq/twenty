@@ -8078,6 +8078,13 @@
         "description": "Selection indicator: a check icon after the content or a checkbox before\nit."
       },
       {
+        "name": "isContentFullWidth",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Lets the content take the remaining width, for example a text field."
+      },
+      {
         "name": "ref",
         "type": "Ref<HTMLElement>",
         "required": false,
@@ -15719,6 +15726,13 @@
     "entryPoint": "twenty-ui/theme",
     "slug": "theme/theme-provider",
     "props": [
+      {
+        "name": "accentColor",
+        "type": "\"amber\" | \"blue\" | \"bronze\" | \"brown\" | \"crimson\" | \"cyan\" | \"gold\" | \"grass\" | \"gray\" | \"green\" | \"iris\" | \"jade\" | \"lime\" | \"mint\" | \"orange\" | \"pink\" | \"plum\" | \"purple\" | \"red\" | \"ruby\" | \"sky\" | \"tomato\" | \"turquoise\" | \"violet\" | \"yellow\"",
+        "required": false,
+        "defaultValue": null,
+        "description": "Palette the accent tokens point to, on the document root or on a scoped wrapper. A scoped wrapper without one keeps the enclosing palette; blue applies when no provider sets one."
+      },
       {
         "name": "applyToRoot",
         "type": "boolean",

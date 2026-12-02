@@ -116,8 +116,8 @@ msgid "{hostnameCount} hostnames found for domain \"{domainName}\". Expect 1"
 msgstr "Trovati {hostnameCount} nomi host per il dominio \"{domainName}\". Previsto 1"
 
 #. js-lingui-id: GLGs1+
-#: src/modules/dashboard/chart-data/utils/__tests__/get-aggregate-value-label.util.spec.ts
-#: src/modules/dashboard/chart-data/utils/get-aggregate-value-label.util.ts
+#: src/engine/utils/__tests__/get-aggregate-value-label.util.spec.ts
+#: src/engine/utils/get-aggregate-value-label.util.ts
 msgid "{operationLabel} of {aggregateFieldLabel}"
 msgstr "{operationLabel} di {aggregateFieldLabel}"
 
@@ -1084,6 +1084,11 @@ msgstr "L'agente \"{label}\" è archiviato o appartiene a un altro passaggio del
 msgid "Agent \"{label}\" is archived."
 msgstr "L'agente \"{label}\" è archiviato."
 
+#. js-lingui-id: 53k9lg
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
+msgid "Agent app event trigger eventUniversalIdentifier must be a UUID"
+msgstr "L'eventUniversalIdentifier del trigger dell'evento dell'app agente deve essere un UUID"
+
 #. js-lingui-id: xPBilO
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
@@ -1373,6 +1378,11 @@ msgstr "Esiste già un agente con questo nome"
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "An agent with this name already exists."
 msgstr "Esiste già un agente con questo nome."
+
+#. js-lingui-id: 6KvzX5
+#: src/engine/core-modules/application/utils/to-allowed-outbound-hosts-or-throw.util.ts
+msgid "An application can declare up to {MAX_ALLOWED_OUTBOUND_HOSTS} allowed outbound hosts"
+msgstr "Un'applicazione può dichiarare fino a {MAX_ALLOWED_OUTBOUND_HOSTS} host in uscita consentiti"
 
 #. js-lingui-id: uU52TI
 #: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
@@ -2159,7 +2169,7 @@ msgid "Avatar URL"
 msgstr "URL dell'avatar"
 
 #. js-lingui-id: 3uQmjD
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Average"
 msgstr "Media"
 
@@ -3279,6 +3289,11 @@ msgstr "Scegli un tipo di attività della cronologia esistente da sostituire"
 msgid "Choose one person or one role to share with."
 msgstr "Scegli una persona o un ruolo con cui condividere."
 
+#. js-lingui-id: Jofmpw
+#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
+msgid "Choose the app event that starts the workflow"
+msgstr "Scegli l'evento dell'app che avvia il workflow"
+
 #. js-lingui-id: 8+4T+u
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Choose the field and the values to keep on the related records"
@@ -4000,37 +4015,37 @@ msgid "Could not resolve the existing object to reconcile its record-page label 
 msgstr "Impossibile risolvere l'oggetto esistente per riconciliare il campo della vista dell'identificatore dell'etichetta della pagina del record"
 
 #. js-lingui-id: wBMjJ2
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count"
 msgstr "Conteggio"
 
 #. js-lingui-id: EkZfen
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count all"
 msgstr "Conta tutti"
 
 #. js-lingui-id: vQJINq
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count empty"
 msgstr "Conta vuoti"
 
 #. js-lingui-id: sLDQbp
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count false"
 msgstr "Conta falsi"
 
 #. js-lingui-id: DzRsDJ
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count not empty"
 msgstr "Conta non vuoti"
 
 #. js-lingui-id: ft6dHY
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count true"
 msgstr "Conta vero"
 
 #. js-lingui-id: 9FZBbf
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count unique values"
 msgstr "Conta valori unici"
 
@@ -4483,11 +4498,23 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Deactivate"
 msgstr "Disattiva"
 
-#. js-lingui-id: lPFYWf
+#. js-lingui-id: OWJ8xw
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
-msgid "Deactivate Workflow"
-msgstr "Disattiva workflow"
+msgid "Deactivate Active Version"
+msgstr "Disattiva versione attiva"
+
+#. js-lingui-id: /3lRlI
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.shortLabel"
+msgid "Deactivate Active Version"
+msgstr "Disattiva versione attiva"
+
+#. js-lingui-id: 1Elnw6
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Deactivate Version"
+msgstr "Disattiva versione"
 
 #. js-lingui-id: 3jX0AP
 #: src/engine/metadata-modules/view-field-group/constants/standard-view-field-group-names.ts
@@ -6444,6 +6471,11 @@ msgstr "Ex membro"
 msgid "Formula fields are not enabled for this workspace"
 msgstr "I campi formula non sono abilitati per questo spazio di lavoro"
 
+#. js-lingui-id: OXW0/Q
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
+msgid "Formulas computed on save read this one, so it must stay computed on save: {readingFormulaFieldNamesText}"
+msgstr "Le formule calcolate al salvataggio leggono questa, quindi deve rimanere calcolata al salvataggio: {readingFormulaFieldNamesText}"
+
 #. js-lingui-id: JRr+QW
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-forwarded-request-headers.util.ts
 msgid "Forwarded request headers must be a list of header names"
@@ -7574,6 +7606,11 @@ msgstr "Filtro non valido: usa \\\"{joinColumnName}\\\" per filtrare in base a q
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Invalid formula: {errorMessage}"
 msgstr "Formula non valida: {errorMessage}"
+
+#. js-lingui-id: zd7E0B
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
+msgid "Invalid formula: it could not be compiled together with the formulas it reads"
+msgstr "Formula non valida: non è stato possibile compilarla insieme alle formule che legge"
 
 #. js-lingui-id: uJjrgd
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
@@ -8941,7 +8978,7 @@ msgid "Marketing sending is on hold until the unsubscribe domain is verified."
 msgstr "L'invio di comunicazioni di marketing è in sospeso finché il dominio di disiscrizione non viene verificato."
 
 #. js-lingui-id: CK1KXz
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Max"
 msgstr "Massimo"
 
@@ -9581,7 +9618,7 @@ msgid "Migration execution failed."
 msgstr "Esecuzione della migrazione fallita."
 
 #. js-lingui-id: eTUF28
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Min"
 msgstr "Minimo"
 
@@ -10523,6 +10560,11 @@ msgstr "Solo una campagna programmata o in fase di invio può essere annullata."
 msgid "Only a server administrator can manage recovery codes for this member."
 msgstr "Solo un amministratore del server può gestire i codici di recupero per questo membro."
 
+#. js-lingui-id: IaMNjk
+#: src/engine/core-modules/public-domain/public-domain.exception.ts
+msgid "Only a validated custom domain can be primary."
+msgstr "Solo un dominio personalizzato convalidato può essere primario."
+
 #. js-lingui-id: VBcVkv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
 msgid "Only added columns can filter, sort or limit related records"
@@ -11224,12 +11266,12 @@ msgid "Per-step observability payload (token usage, tool calls, log entries)"
 msgstr "Payload di osservabilità per singolo step (utilizzo dei token, chiamate agli strumenti, voci di log)"
 
 #. js-lingui-id: yIK1GU
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Percent empty"
 msgstr "Percentuale vuoto"
 
 #. js-lingui-id: PWLd4c
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Percent not empty"
 msgstr "Percentuale non vuoto"
 
@@ -14006,7 +14048,7 @@ msgid "Subscription phase not found."
 msgstr "Fase dell'abbonamento non trovata."
 
 #. js-lingui-id: AxQiPW
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Sum"
 msgstr "Somma"
 
@@ -14693,7 +14735,7 @@ msgid "The export failed. Please try again or export fewer records."
 msgstr "L'esportazione non è riuscita. Riprova o esporta meno record."
 
 #. js-lingui-id: 6jK2nv
-#: src/engine/core-modules/record-export/jobs/generate-record-export.job.ts
+#: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
 msgid "The export file is too large. Please export fewer records."
 msgstr "Il file di esportazione è troppo grande. Esporta meno record."
 
@@ -14701,6 +14743,26 @@ msgstr "Il file di esportazione è troppo grande. Esporta meno record."
 #: src/engine/core-modules/workspace-data-export/workspace-data-export.exception.ts
 msgid "The export is missing data and could not be completed."
 msgstr "Nell'esportazione mancano dei dati e non è stato possibile completarla."
+
+#. js-lingui-id: clF7Au
+#: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
+msgid "The export query cannot use fragments or directives."
+msgstr "La query di esportazione non può usare frammenti o direttive."
+
+#. js-lingui-id: /7mI9/
+#: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
+msgid "The export query must be a single findMany query, such as { companies { edges { node { name } } } }."
+msgstr "La query di esportazione deve essere una singola query findMany, ad esempio { companies { edges { node { name } } } }."
+
+#. js-lingui-id: iyjId3
+#: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
+msgid "The export query needs a value for {missingVariableName}."
+msgstr "La query di esportazione richiede un valore per {missingVariableName}."
+
+#. js-lingui-id: KMJqy5
+#: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
+msgid "The export query uses {undeclaredVariableName} without declaring it."
+msgstr "La query di esportazione usa {undeclaredVariableName} senza dichiararla."
 
 #. js-lingui-id: RKP94c
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
@@ -16229,6 +16291,11 @@ msgstr "Questa versione dell'applicazione è già installata in questo spazio di
 msgid "This view type is not available on this object"
 msgstr "Questo tipo di vista non è disponibile su questo oggetto"
 
+#. js-lingui-id: 354vst
+#: src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service.ts
+msgid "This widget can only be added to record pages of objects it applies to."
+msgstr "Questo widget può essere aggiunto solo alle pagine dei record degli oggetti a cui si applica."
+
 #. js-lingui-id: 2s7ieZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts
 msgid "This workflow already exists"
@@ -16956,10 +17023,10 @@ msgstr "Azione di autorizzazione del campo disabilitato sconosciuta"
 msgid "Unknown disabled object permission action"
 msgstr "Azione di autorizzazione dell'oggetto disabilitata sconosciuta"
 
-#. js-lingui-id: YCrqll
+#. js-lingui-id: RREDdT
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
-msgid "Unknown formula evaluation: use QUERY_TIME or STORED"
-msgstr "Valutazione della formula sconosciuta: usa QUERY_TIME o STORED"
+msgid "Unknown formula evaluation: use QUERY_TIME, WRITE_TIME or STORED"
+msgstr "Valutazione della formula sconosciuta: usa QUERY_TIME, WRITE_TIME o STORED"
 
 #. js-lingui-id: of4ZuG
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts

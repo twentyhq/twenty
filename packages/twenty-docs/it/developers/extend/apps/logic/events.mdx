@@ -8,7 +8,7 @@ description: Dichiara gli eventi della tua app ed emettili dalle funzioni logich
 Un **evento** è qualcosa che la tua app dichiara una volta ed emette da una funzione logica ogni volta che si verifica.
 
 <Note>
-**Beta.** Gli eventi possono essere dichiarati ed emessi e Twenty verifica ogni occorrenza rispetto alla relativa definizione. Niente riceve ancora un'occorrenza: sono previste la distribuzione in tempo reale, l'archiviazione e l'attivazione di funzioni logiche, agenti o workflow dagli eventi.
+**Beta.** Gli eventi possono essere dichiarati, emessi, verificati rispetto alla relativa definizione e utilizzati per attivare le funzioni logiche e gli agenti della tua app, nonché qualsiasi workflow dello spazio di lavoro. La distribuzione e l'archiviazione in tempo reale sono pianificate.
 </Note>
 
 ## Dichiarazione di un evento
@@ -73,9 +73,75 @@ const { id, occurredAt } = await emitEvent({
 
 Assegna un nome all'evento con `event` o con `eventUniversalIdentifier: MESSAGE_ADDED_EVENT_UNIVERSAL_IDENTIFIER`, non entrambi. In entrambi i casi, possono essere emessi solo gli eventi dichiarati dall'app.
 
-`id` è facoltativo. Impostalo quando una funzione logica ritentata potrebbe emettere due volte la stessa occorrenza, in modo che entrambe le emissioni abbiano lo stesso id. Segue le stesse regole del `jobId` di un job in background: lettere, cifre, `_`, `.` e `-`, fino a 128 caratteri. Senza di esso, Twenty ne genera uno.
+`id` è facoltativo. Impostalo ogni volta che l'emissione può essere ritentata, ad esempio da una funzione logica ritentata o dopo che `emitEvent` genera un'eccezione, poiché un'emissione rifiutata potrebbe aver già raggiunto alcuni destinatari. Entrambe le emissioni hanno quindi lo stesso id e ciascun destinatario viene eseguito una sola volta. Segue le stesse regole del `jobId` di un job in background: lettere, cifre, `_`, `.` e `-`, fino a 128 caratteri. Senza di esso, Twenty ne genera uno.
 
 Il server controlla le proprietà rispetto allo schema e rifiuta tutto ciò che non è dichiarato o ha un tipo errato. Restituisce l'`id` dell'occorrenza e l'ora in cui è stata registrata.
+
+## Attivazione di una funzione logica
+
+Una funzione logica della tua app viene eseguita ogni volta che viene emesso uno degli eventi della tua app quando `eventTriggerSettings` indica l'evento:
+
+```ts src/logic-functions/on-message-added.ts
+import { defineLogicFunction, type AppEventPayload } from 'twenty-sdk/define';
+
+import { MESSAGE_ADDED_EVENT_UNIVERSAL_IDENTIFIER } from 'src/events/message-added.event';
+
+const handler = async (occurrence: AppEventPayload) => {
+  // occurrence: { id, type, occurredAt, properties }
+};
+
+export default defineLogicFunction({
+  universalIdentifier: '7a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5e',
+  name: 'on-message-added',
+  handler,
+  eventTriggerSettings: {
+    on: 'appEvent',
+    eventUniversalIdentifier: MESSAGE_ADDED_EVENT_UNIVERSAL_IDENTIFIER,
+  },
+});
+```
+
+* La funzione riceve l'occorrenza: `{ id, type, occurredAt, properties }`.
+* Solo gli eventi dichiarati dalla tua app possono attivare le sue funzioni; la sincronizzazione di un trigger su qualsiasi altro evento non riesce.
+* L'esecuzione viene messa in coda come job in background e segue il `retryLimit` della funzione. Non ha alcun membro: agisce con il token dell'app stessa, come un'esecuzione cron.
+* Quando Twenty non può mettere in coda le esecuzioni, ad esempio una volta che la tua app raggiunge il limite di frequenza dei job, `emitEvent` non riesce indicando il motivo.
+
+## Attivazione di un agente
+
+Un agente della tua app viene eseguito ogni volta che viene emesso uno degli eventi della tua app quando uno dei suoi trigger indica l'evento:
+
+```ts src/agents/reply-assistant.ts
+import { defineAgent } from 'twenty-sdk/define';
+
+import { MESSAGE_ADDED_EVENT_UNIVERSAL_IDENTIFIER } from 'src/events/message-added.event';
+
+export default defineAgent({
+  ...,
+  triggers: [
+    {
+      universalIdentifier: '8b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e',
+      type: 'EVENT',
+      settings: {
+        on: 'appEvent',
+        eventUniversalIdentifier: MESSAGE_ADDED_EVENT_UNIVERSAL_IDENTIFIER,
+      },
+      instructions: 'Reply to this message.',
+    },
+  ],
+});
+```
+
+* L'esecuzione riceve il tipo di evento, l'ora in cui si è verificato e le relative proprietà.
+* Solo gli eventi dichiarati dalla tua app possono attivare i suoi agenti; la sincronizzazione di un trigger su qualsiasi altro evento non riesce.
+* I trigger di ciascun agente condividono il relativo limite di esecuzioni. Una volta raggiunto, l'agente ignora l'occorrenza e `emitEvent` continua a riuscire.
+
+## Attivazione di un workflow
+
+Ogni evento dichiarato dalla tua app viene visualizzato nel generatore di workflow, in **Apps** nell'elenco dei trigger, con l'etichetta corrispondente al relativo `label`. Un membro dello spazio di lavoro lo seleziona come trigger di un workflow e ogni occorrenza emessa avvia un'esecuzione.
+
+* I passaggi leggono l'occorrenza come `{{trigger.id}}`, `{{trigger.occurredAt}}` e `{{trigger.properties.\<name>}}`. Il selettore di variabili elenca le proprietà dallo `schema` dell'evento, con il relativo `label`.
+* La tua app non sa quali workflow sono in ascolto. Inserisci in `properties` solo ciò che può vedere qualsiasi membro che crea un workflow; preferisci gli id dei record al contenuto, in modo che i workflow leggano i record tramite le proprie autorizzazioni.
+* Un'esecuzione che non può essere messa in coda viene registrata come esecuzione non riuscita di quel workflow e `emitEvent` continua a riuscire.
 
 ## Limiti
 

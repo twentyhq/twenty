@@ -1682,6 +1682,18 @@ export interface EventLogRecord {
 
 export type EventLogTable = 'APPLICATION_LOG' | 'OBJECT_EVENT' | 'PAGEVIEW' | 'USAGE_EVENT' | 'WORKSPACE_EVENT'
 
+export interface EventMetadata {
+    applicationId: Scalars['UUID']
+    description?: Scalars['String']
+    icon?: Scalars['String']
+    id: Scalars['UUID']
+    label: Scalars['String']
+    name: Scalars['String']
+    schema: Scalars['JSON']
+    universalIdentifier: Scalars['UUID']
+    __typename: 'EventMetadata'
+}
+
 export interface EventSubscription {
     eventStreamId: Scalars['String']
     metadataEvents: MetadataEvent[]
@@ -1696,7 +1708,7 @@ export interface FeatureFlag {
     __typename: 'FeatureFlag'
 }
 
-export type FeatureFlagKey = 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED' | 'IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED' | 'IS_AI_CHAT_COMPONENT_BUILDER_ENABLED' | 'IS_AI_CHAT_INBOX_ENABLED' | 'IS_AI_DATA_POLICY_ENABLED' | 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' | 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' | 'IS_CUSTOMIZABLE_SIDEBAR_ENABLED' | 'IS_FORMULA_FIELD_ENABLED' | 'IS_INBOX_OBJECT_NAMING_ENABLED' | 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' | 'IS_LOOKUP_COLUMNS_ENABLED' | 'IS_MCP_SERVERS_ENABLED' | 'IS_PRIVATE_RECORDS_ENABLED' | 'IS_RECORD_GROUP_TABS_ENABLED' | 'IS_RECORD_LEVEL_SHARING_ENABLED' | 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT' | 'IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED'
+export type FeatureFlagKey = 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED' | 'IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED' | 'IS_AI_CHAT_COMPONENT_BUILDER_ENABLED' | 'IS_AI_CHAT_INBOX_ENABLED' | 'IS_AI_DATA_POLICY_ENABLED' | 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' | 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' | 'IS_CUSTOMIZABLE_SIDEBAR_ENABLED' | 'IS_DASHBOARD_FILTERS_ENABLED' | 'IS_FORMULA_FIELD_ENABLED' | 'IS_INBOX_OBJECT_NAMING_ENABLED' | 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' | 'IS_LOOKUP_COLUMNS_ENABLED' | 'IS_MCP_SERVERS_ENABLED' | 'IS_PRIVATE_RECORDS_ENABLED' | 'IS_RECORD_GROUP_TABS_ENABLED' | 'IS_RECORD_LEVEL_SHARING_ENABLED' | 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT' | 'IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED'
 
 export interface Field {
     applicationId: Scalars['UUID']
@@ -2689,7 +2701,6 @@ export interface Mutation {
     rotateApplicationRegistrationClientSecret: RotateClientSecret
     runAgent: RunAgentResult
     runApplicationHealthCheck?: ApplicationHealthCheckResult
-    runConnectionChecks: ConnectionCheckResult[]
     runMyApplicationHealthCheck?: ApplicationHealthCheckResult
     saveImapSmtpCaldavAccount: ImapSmtpCaldavConnectionSuccess
     sendAppChannelMessage: SendAppChannelMessageOutput
@@ -2938,7 +2949,7 @@ export interface ObjectMetadataCommandMenuItemPayload {
     __typename: 'ObjectMetadataCommandMenuItemPayload'
 }
 
-export type ObjectOpenRecordIn = 'RECORD_PAGE' | 'SIDE_PANEL' | 'USER_CHOICE'
+export type ObjectOpenRecordIn = 'RECORD_PAGE' | 'SIDE_PANEL' | 'SPLIT_VIEW' | 'USER_CHOICE'
 
 export interface ObjectPermission {
     canDestroyObjectRecords?: Scalars['Boolean']
@@ -3023,7 +3034,7 @@ export interface OnboardingStepSuccess {
     __typename: 'OnboardingStepSuccess'
 }
 
-export type OpenRecordIn = 'RECORD_PAGE' | 'SIDE_PANEL'
+export type OpenRecordIn = 'RECORD_PAGE' | 'SIDE_PANEL' | 'SPLIT_VIEW'
 
 export interface PageInfo {
     /** The cursor of the last returned record. */
@@ -3321,6 +3332,7 @@ export interface Query {
     checkWorkspaceSubdomainAvailability: SubdomainAvailabilityDTO
     commandMenuItem?: CommandMenuItem
     commandMenuItems: CommandMenuItem[]
+    connectionChecks: ConnectionCheckResult[]
     currentUser: User
     currentUserApplicationAuthorizations: ApplicationAuthorization[]
     currentUserSessions: UserSession[]
@@ -3343,6 +3355,7 @@ export interface Query {
     findManyAgents: Agent[]
     findManyApplicationRegistrations: ApplicationRegistration[]
     findManyApplications: Application[]
+    findManyEventMetadata: EventMetadata[]
     findManyLogicFunctions: LogicFunction[]
     findManyMarketplaceApps: MarketplaceApp[]
     findManyPublicDomains: PublicDomain[]
@@ -3857,6 +3870,8 @@ export interface SubdomainAvailabilityDTO {
 
 export interface Subscription {
     eventLogsLive?: EventLogRecord[]
+    exportQueryResults: RecordExport
+    /** @deprecated Use exportQueryResults, which exports the fields a findMany query selects, including fields of related records. */
     exportRecords: RecordExport
     logicFunctionLogs: LogicFunctionLogs
     onAgentChatEvent: AgentChatEvent
@@ -6616,6 +6631,19 @@ export interface EventLogRecordGenqlSelection{
     __scalar?: boolean | number
 }
 
+export interface EventMetadataGenqlSelection{
+    applicationId?: boolean | number
+    description?: boolean | number
+    icon?: boolean | number
+    id?: boolean | number
+    label?: boolean | number
+    name?: boolean | number
+    schema?: boolean | number
+    universalIdentifier?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
 export interface EventSubscriptionGenqlSelection{
     eventStreamId?: boolean | number
     metadataEvents?: MetadataEventGenqlSelection
@@ -6630,6 +6658,8 @@ export interface ExecuteOneLogicFunctionInput {
 id: Scalars['UUID'],
 /** Payload in JSON format */
 payload: Scalars['JSON']}
+
+export interface ExportQueryResultsInput {query: Scalars['String'],variables?: (Scalars['JSON'] | null)}
 
 export interface FeatureFlagGenqlSelection{
     key?: boolean | number
@@ -7677,7 +7707,6 @@ export interface MutationGenqlSelection{
     rotateApplicationRegistrationClientSecret?: (RotateClientSecretGenqlSelection & { __args: {id: Scalars['String']} })
     runAgent?: (RunAgentResultGenqlSelection & { __args: {input: RunAgentInput} })
     runApplicationHealthCheck?: (ApplicationHealthCheckResultGenqlSelection & { __args: {applicationId: Scalars['UUID']} })
-    runConnectionChecks?: (ConnectionCheckResultGenqlSelection & { __args: {applicationId: Scalars['UUID']} })
     runMyApplicationHealthCheck?: (ApplicationHealthCheckResultGenqlSelection & { __args: {applicationId: Scalars['UUID']} })
     saveImapSmtpCaldavAccount?: (ImapSmtpCaldavConnectionSuccessGenqlSelection & { __args: {connectionParameters: EmailAccountConnectionParameters, handle: Scalars['String'], id?: (Scalars['UUID'] | null)} })
     sendAppChannelMessage?: (SendAppChannelMessageOutputGenqlSelection & { __args: {input: SendAppChannelMessageInput} })
@@ -8353,6 +8382,7 @@ export interface QueryGenqlSelection{
     checkWorkspaceSubdomainAvailability?: (SubdomainAvailabilityDTOGenqlSelection & { __args: {subdomain: Scalars['String']} })
     commandMenuItem?: (CommandMenuItemGenqlSelection & { __args: {id: Scalars['UUID']} })
     commandMenuItems?: CommandMenuItemGenqlSelection
+    connectionChecks?: (ConnectionCheckResultGenqlSelection & { __args: {connectionProviderId: Scalars['UUID']} })
     currentUser?: UserGenqlSelection
     currentUserApplicationAuthorizations?: ApplicationAuthorizationGenqlSelection
     currentUserSessions?: UserSessionGenqlSelection
@@ -8381,6 +8411,7 @@ export interface QueryGenqlSelection{
     findManyAgents?: AgentGenqlSelection
     findManyApplicationRegistrations?: ApplicationRegistrationGenqlSelection
     findManyApplications?: ApplicationGenqlSelection
+    findManyEventMetadata?: EventMetadataGenqlSelection
     findManyLogicFunctions?: LogicFunctionGenqlSelection
     findManyMarketplaceApps?: (MarketplaceAppGenqlSelection & { __args?: {universalIdentifiers?: (Scalars['String'][] | null)} })
     findManyPublicDomains?: PublicDomainGenqlSelection
@@ -8977,6 +9008,8 @@ export interface SubdomainAvailabilityDTOGenqlSelection{
 
 export interface SubscriptionGenqlSelection{
     eventLogsLive?: (EventLogRecordGenqlSelection & { __args: {fieldFilters?: (EventLogFieldFilterInput[] | null), table: EventLogTable} })
+    exportQueryResults?: (RecordExportGenqlSelection & { __args: {input: ExportQueryResultsInput} })
+    /** @deprecated Use exportQueryResults, which exports the fields a findMany query selects, including fields of related records. */
     exportRecords?: (RecordExportGenqlSelection & { __args: {input: CreateRecordExportInput} })
     logicFunctionLogs?: (LogicFunctionLogsGenqlSelection & { __args: {input: LogicFunctionLogsInput} })
     onAgentChatEvent?: (AgentChatEventGenqlSelection & { __args?: {agentUniversalIdentifier?: (Scalars['UUID'] | null), runId?: (Scalars['UUID'] | null), threadId?: (Scalars['UUID'] | null), threadKey?: (Scalars['String'] | null)} })
@@ -11326,6 +11359,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     
 
 
+    const EventMetadata_possibleTypes: string[] = ['EventMetadata']
+    export const isEventMetadata = (obj?: { __typename?: any } | null): obj is EventMetadata => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isEventMetadata"')
+      return EventMetadata_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
     const EventSubscription_possibleTypes: string[] = ['EventSubscription']
     export const isEventSubscription = (obj?: { __typename?: any } | null): obj is EventSubscription => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isEventSubscription"')
@@ -13600,6 +13641,7 @@ export const enumFeatureFlagKey = {
    IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS: 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' as const,
    IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED: 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' as const,
    IS_CUSTOMIZABLE_SIDEBAR_ENABLED: 'IS_CUSTOMIZABLE_SIDEBAR_ENABLED' as const,
+   IS_DASHBOARD_FILTERS_ENABLED: 'IS_DASHBOARD_FILTERS_ENABLED' as const,
    IS_FORMULA_FIELD_ENABLED: 'IS_FORMULA_FIELD_ENABLED' as const,
    IS_INBOX_OBJECT_NAMING_ENABLED: 'IS_INBOX_OBJECT_NAMING_ENABLED' as const,
    IS_INTERNAL_IMPORT_COLUMN_ENABLED: 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' as const,
@@ -13838,6 +13880,7 @@ export const enumNavigationMenuItemType = {
 export const enumObjectOpenRecordIn = {
    RECORD_PAGE: 'RECORD_PAGE' as const,
    SIDE_PANEL: 'SIDE_PANEL' as const,
+   SPLIT_VIEW: 'SPLIT_VIEW' as const,
    USER_CHOICE: 'USER_CHOICE' as const
 }
 
@@ -13864,7 +13907,8 @@ export const enumOnboardingStatus = {
 
 export const enumOpenRecordIn = {
    RECORD_PAGE: 'RECORD_PAGE' as const,
-   SIDE_PANEL: 'SIDE_PANEL' as const
+   SIDE_PANEL: 'SIDE_PANEL' as const,
+   SPLIT_VIEW: 'SPLIT_VIEW' as const
 }
 
 export const enumPageLayoutTabLayoutMode = {

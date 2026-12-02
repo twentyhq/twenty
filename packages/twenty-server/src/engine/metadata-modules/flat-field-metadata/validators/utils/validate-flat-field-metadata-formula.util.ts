@@ -25,6 +25,7 @@ import { buildFormulaSqlReferenceResolverFromDescriptors } from 'src/engine/meta
 import { compileFormulaFieldToSql } from 'src/engine/metadata-modules/formula-field/utils/compile-formula-field-to-sql.util';
 import { doesFormulaFieldReadItself } from 'src/engine/metadata-modules/formula-field/utils/does-formula-field-read-itself.util';
 import { isFieldMetadataFormulaEvaluationValid } from 'src/engine/metadata-modules/formula-field/utils/is-field-metadata-formula-evaluation-valid.util';
+import { isFieldMetadataFormulaUnchanged } from 'src/engine/metadata-modules/formula-field/utils/is-field-metadata-formula-unchanged.util';
 import { type UniversalFlatFieldMetadata } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-field-metadata.type';
 import { type UniversalFlatObjectMetadata } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-object-metadata.type';
 import { escapeIdentifier } from 'src/engine/workspace-manager/workspace-migration/utils/remove-sql-injection.util';
@@ -131,8 +132,8 @@ export const validateFlatFieldMetadataFormula = ({
     return [
       {
         code: FieldMetadataExceptionCode.INVALID_FIELD_INPUT,
-        message: `Unknown formula evaluation "${formula.evaluation}": use QUERY_TIME or STORED`,
-        userFriendlyMessage: msg`Unknown formula evaluation: use QUERY_TIME or STORED`,
+        message: `Unknown formula evaluation "${formula.evaluation}": use QUERY_TIME, WRITE_TIME or STORED`,
+        userFriendlyMessage: msg`Unknown formula evaluation: use QUERY_TIME, WRITE_TIME or STORED`,
         value: formula.evaluation,
       },
     ];
@@ -254,7 +255,7 @@ export const validateFlatFieldMetadataFormula = ({
       const compilation = compileFormulaExpression({
         expression: formulaExpression,
         fields,
-        // Left unset when the setter could not compile the formula, so it follows from the expression
+        // The setter writes it on a formula it could not compile, so the error names the evaluation it was compiled with
         evaluation: formula?.evaluation,
       });
 
@@ -270,6 +271,22 @@ export const validateFlatFieldMetadataFormula = ({
 
   if (errors.length > 0 || syntaxErrors.length > 0) {
     return [...errors, ...syntaxErrors];
+  }
+
+  // Nothing computes a formula saved as text; unchanged ones pass so fields already saved that way stay editable
+  if (
+    !isDefined(getFieldMetadataFormulaTree({ formula })) &&
+    !isFieldMetadataFormulaUnchanged({ formula, existingFormula })
+  ) {
+    return [
+      {
+        code: FieldMetadataExceptionCode.INVALID_FIELD_INPUT,
+        message:
+          'Invalid formula: it could not be compiled together with the formulas it reads',
+        userFriendlyMessage: msg`Invalid formula: it could not be compiled together with the formulas it reads`,
+        value: expression,
+      },
+    ];
   }
 
   const sqlCompilation = compileFormulaFieldToSql({
@@ -334,10 +351,15 @@ export const validateFlatFieldMetadataFormula = ({
     ];
   }
 
-  const isMadeLive =
-    getFieldMetadataFormulaEvaluation({ formula: existingFormula }) ===
-      'STORED' && getFieldMetadataFormulaEvaluation({ formula }) !== 'STORED';
-  const findReadingFormulaFieldNames = () =>
+  const existingEvaluation = getFieldMetadataFormulaEvaluation({
+    formula: existingFormula,
+  });
+  const evaluation = getFieldMetadataFormulaEvaluation({ formula });
+  const findReadingFormulaFieldNames = ({
+    shouldKeepWriteTimeOnly,
+  }: {
+    shouldKeepWriteTimeOnly: boolean;
+  }) =>
     Object.values({
       ...universalFlatFieldMetadataMaps.byUniversalIdentifier,
       ...pendingUniversalFlatFieldMetadataMaps?.byUniversalIdentifier,
@@ -346,6 +368,8 @@ export const validateFlatFieldMetadataFormula = ({
       .filter(
         (readingField) =>
           readingField.universalIdentifier !== universalIdentifier &&
+          (!shouldKeepWriteTimeOnly ||
+            getFieldMetadataFormulaEvaluation(readingField) === 'WRITE_TIME') &&
           listFieldMetadataFormulaFieldNodes({
             formula: readingField.formula,
           }).some(
@@ -354,21 +378,42 @@ export const validateFlatFieldMetadataFormula = ({
           ),
       )
       .map((readingField) => readingField.name);
-  const readingFormulaFieldNames = isMadeLive
-    ? findReadingFormulaFieldNames()
-    : [];
 
-  if (readingFormulaFieldNames.length > 0) {
+  // A plain field counts too: formulas may already read it before it becomes a formula
+  if (evaluation === 'QUERY_TIME' && existingEvaluation !== 'QUERY_TIME') {
+    const readingFormulaFieldNames = findReadingFormulaFieldNames({
+      shouldKeepWriteTimeOnly: false,
+    });
     const readingFormulaFieldNamesText = readingFormulaFieldNames.join(', ');
 
-    return [
-      {
-        code: FieldMetadataExceptionCode.INVALID_FIELD_INPUT,
-        message: `Other formulas read this one, so it must stay stored: ${readingFormulaFieldNamesText}`,
-        userFriendlyMessage: msg`Other formulas read this one, so it must stay stored: ${readingFormulaFieldNamesText}`,
-        value: readingFormulaFieldNames,
-      },
-    ];
+    return readingFormulaFieldNames.length === 0
+      ? []
+      : [
+          {
+            code: FieldMetadataExceptionCode.INVALID_FIELD_INPUT,
+            message: `Other formulas read this one, so it must stay stored: ${readingFormulaFieldNamesText}`,
+            userFriendlyMessage: msg`Other formulas read this one, so it must stay stored: ${readingFormulaFieldNamesText}`,
+            value: readingFormulaFieldNames,
+          },
+        ];
+  }
+
+  if (evaluation === 'STORED' && existingEvaluation !== 'STORED') {
+    const readingFormulaFieldNames = findReadingFormulaFieldNames({
+      shouldKeepWriteTimeOnly: true,
+    });
+    const readingFormulaFieldNamesText = readingFormulaFieldNames.join(', ');
+
+    return readingFormulaFieldNames.length === 0
+      ? []
+      : [
+          {
+            code: FieldMetadataExceptionCode.INVALID_FIELD_INPUT,
+            message: `Formulas computed on save read this one, so it must stay computed on save: ${readingFormulaFieldNamesText}`,
+            userFriendlyMessage: msg`Formulas computed on save read this one, so it must stay computed on save: ${readingFormulaFieldNamesText}`,
+            value: readingFormulaFieldNames,
+          },
+        ];
   }
 
   return [];

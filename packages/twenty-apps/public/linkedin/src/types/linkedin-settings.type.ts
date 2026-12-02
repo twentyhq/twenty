@@ -7,5 +7,4 @@ export type LinkedinSettings = {
   selectedChats: LinkedinSelectedChat[];
   contactAutoCreationPolicy: LinkedinContactAutoCreationPolicy;
   isNameMatchingEnabled: boolean;
-  areChatsMarkedAsRead: boolean;
 };

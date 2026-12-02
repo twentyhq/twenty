@@ -150,6 +150,12 @@ export const STANDARD_NAVIGATION_MENU_ITEMS = {
     builtInSectionKey: 'aiChatChannels',
     position: 1,
   },
+  chatsTabDirectMessages: {
+    universalIdentifier: '20202020-b01a-4b1a-8b1a-c0aba11c001a',
+    type: NavigationMenuItemType.SECTION,
+    builtInSectionKey: 'aiChatDirectMessages',
+    position: 1.5,
+  },
   chatsTabRecentChats: {
     universalIdentifier: '20202020-b019-4b19-8b19-c0aba11c0019',
     type: NavigationMenuItemType.SECTION,

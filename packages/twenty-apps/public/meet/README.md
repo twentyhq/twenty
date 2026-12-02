@@ -2,7 +2,7 @@
 
 **Your Google Meet transcripts, Gemini notes and recordings, right inside your CRM.**
 
-## ⚠️ Check your Google plan first
+## Check your Google plan first
 
 Meet only makes transcripts, Gemini notes and recordings on paid Google plans,
 and this app imports what Meet makes. What you get depends on the plan of the
@@ -14,18 +14,18 @@ person who **organizes** the call:
 | Workspace Business Standard or Plus, Enterprise Standard or Plus | Yes         | Yes          | Yes        |
 | Google AI Pro or Ultra                                           | Yes         | Yes          | Yes        |
 
-## ✨ What you get
+## What you get
 
 - **Google Meet transcripts, Gemini notes and recording videos saved to Call Recordings**
 - **Each call linked to its calendar event**
 - **AI summaries for calls without Gemini notes**
 
-## 💳 Billing
+## Billing
 
 **Free.** AI summaries use AI credits. Each member can turn them off for their
 own calls in **Settings**, under **Apps preferences**.
 
-## 📌 Getting started
+## Getting started
 
 1. Install **Meet** from **Settings → Applications**.
 2. Each member connects their own Google account from the app's settings.
@@ -36,7 +36,7 @@ own calls in **Settings**, under **Apps preferences**.
 a Pub/Sub topic once, and needs a public HTTPS server URL: see the
 [setup guide](https://github.com/twentyhq/twenty/blob/main/packages/twenty-apps/public/meet/SETUP.md).
 
-## 📌 Heads up
+## Heads up
 
 - **Calls you organize.** Calls where you are only a guest are not imported.
   Calls from before you connect are imported only if they started in the last

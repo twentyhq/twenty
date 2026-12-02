@@ -43,7 +43,7 @@ Apoi ștergeți depozitul și clonați-l din nou.
 #### Schema de metadate lipsă
 
 În timpul instalării Twenty, trebuie să aprovizionați baza de date postgres cu schemele, extensiile și utilizatorii corecți.
-Dacă reușiți să executați această aprovizionare, ar trebui să aveți schemele `default` și `metadata` în baza dvs. de date.
+Dacă ai succes în rularea acestei provizioane, ar trebui să ai scheme `core` şi `public` în baza ta de date.
 Dacă nu, asigură-te că nu ai mai mult de o instanță PostgreSQL care rulează pe calculatorul tău.
 
 #### Nu se poate găsi modulul 'twenty-emails' sau declarațiile de tip corespunzătoare.
@@ -52,7 +52,7 @@ Trebuie să construiți pachetul `douăzeci și două de e-mailuri` (`npx nx exe
 
 #### Pachetul twenty-x lipsă
 
-Asigurați-vă că rulați yarn în directorul rădăcină și apoi rulați `npx nx server:dev twenty-server`. Dacă acest lucru nu funcționează, încercați să construiți manual pachetul lipsă.
+Asigură-te că rulezi yarn în directorul rădăcină și apoi rulează `npx nx pornește douăzeci de utilizatori`. Dacă acest lucru nu funcționează, încercați să construiți manual pachetul lipsă.
 
 #### Lint la salvare nu funcționează
 
@@ -122,9 +122,9 @@ Acest lucru este așteptat deoarece utilizatorul nu este autorizat atunci când 
   <img src="/images/docs/developers/self-hosting/webhook-test.jpg" alt="Test de webhook" />
 </div>
 
-* Deschideți aplicația Twenty, navigați la `/settings` și activați comutatorul **Avansat** în colțul din stânga jos al ecranului.
+* Deschide aplicația ta de douăzeci de aplicații și navighează la \*\*Setări → Dezvoltatori \*\*.
 * Creați un nou webhook.
-* Lipiți **Your Unique Webhook URL** în câmpul **Endpoint Url** din Twenty. Setați **Filtrele** pe `Companii` și `Create`.
+* Lipiți **URL-ul unic Webhook** în **URL** de punct final în Twenty. Setați **Filtrele** pe `Companii` și `Create`.
 
 <div style={{textAlign: 'center'}}>
   <img src="/images/docs/developers/self-hosting/webhook-settings.jpg" alt="Setări webhook" />
@@ -141,27 +141,16 @@ Acest lucru este așteptat deoarece utilizatorul nu este autorizat atunci când 
 
 #### Front-end nu reușește să pornească și returnează eroarea TS5042: Opțiunea 'proiect' nu poate fi amestecată cu fișierele sursă pe linia de comandă
 
-Comentează plugin-ul de verificator în `packages/twenty-ui/vite-config.ts`, așa cum se arată în exemplul de mai jos:
+Comentează plugin-ul de verificator în `packages/twenty-ui/vite.config.ts`, așa cum se arată în exemplul de mai jos:
 
 ```
-plugins: [
-      react({ jsxImportSource: 'react' }),
-      tsconfigPaths(),
+    plugins: [
+      react(),
       svgr(),
+      sassDts({ esmExport: true, legacyFileFormat: true }),
       dts(dtsConfig),
-      // checker(checkersConfig),
-      wyw({
-        include: [
-          '**/OverflowingTextWithTooltip.tsx',
-          '**/Chip.tsx',
-          '**/Tag.tsx',
-          '**/Avatar.tsx',
-          '**/AvatarChip.tsx',
-        ],
-        babelOptions: {
-          presets: ['@babel/preset-typescript', '@babel/preset-react'],
-        },
-      }),
+      // ...(isVitest ? [] : [checker(checkersConfig)]),
+      ...
     ],
 ```
 
@@ -199,20 +188,14 @@ add_header X-Accel-Buffering no always;
 
 #### Nu se poate conecta
 
-Dacă nu vă puteți conecta după configurare:
+Dacă nu vă puteți autentifica după instalarea pe o instalație nouă, recreați baza de date. Serverul inițializează o bază de date goală la pornire:
 
-1. Rulați următoarele comenzi:
-   ```bash
-   docker exec -it twenty-server-1 yarn
-   docker exec -it twenty-server-1 npx nx database:reset  --configuration=no-seed
-   ```
-2. Reporniți containerele Docker:
-   ```bash
-   docker compose down
-   docker compose up -d
-   ```
+```bash
+docker compose down --volumes
+docker compose up -d
+```
 
-Țineți cont că comanda `database:reset` va șterge complet baza de date și o va recrea de la zero.
+Țineți cont că `--volumes` va șterge complet baza de date și fișierele încărcate, care sunt recreate de la zero.
 
 #### Probleme de conexiune în spatele unui proxy invers
 

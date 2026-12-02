@@ -69,8 +69,9 @@ const InboxPageContent = () => {
   const inboxSelectedChannelView = useAtomStateValue(
     inboxSelectedChannelViewSelector,
   );
+  const isShowingDirectMessage = useIsInboxShowingDirectMessage();
   const isChannelHiddenForDirectMessage =
-    useIsInboxShowingDirectMessage() && isDefined(inboxSelectedChannelView);
+    isShowingDirectMessage && isDefined(inboxSelectedChannelView);
   const isSplitLayout = isSplitView && !isChannelHiddenForDirectMessage;
   const inboxSelectedThreadListSource = useAtomStateValue(
     inboxSelectedThreadListSourceState,
@@ -201,7 +202,7 @@ const InboxPageContent = () => {
                   headerTitlePrefix={
                     !isSplitView &&
                     !isMobile &&
-                    !isChannelHiddenForDirectMessage && <InboxBreadcrumb />
+                    !isShowingDirectMessage && <InboxBreadcrumb />
                   }
                   headerActions={
                     isMobile ? backToInboxButton : desktopThreadHeaderActions

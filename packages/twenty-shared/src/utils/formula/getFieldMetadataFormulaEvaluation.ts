@@ -13,5 +13,8 @@ export const getFieldMetadataFormulaEvaluation = ({
     return undefined;
   }
 
-  return formula?.evaluation === 'STORED' ? 'STORED' : 'QUERY_TIME';
+  return formula?.evaluation === 'STORED' ||
+    formula?.evaluation === 'WRITE_TIME'
+    ? formula.evaluation
+    : 'QUERY_TIME';
 };

@@ -1,6 +1,6 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { type MouseEvent, useRef } from 'react';
+import { type MouseEvent, useContext, useRef } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import { useIcons } from 'twenty-ui/icon/provider';
@@ -26,6 +26,7 @@ import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/Gene
 import { useOpenDropdown } from '@/ui/layout/dropdown/hooks/useOpenDropdown';
 import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { DragDropItemSortableHandleRefContext } from '@/ui/utilities/drag-and-drop/context/DragDropItemSortableHandleRefContext';
 
 const StyledAnchor = styled.span`
   display: flex;
@@ -68,6 +69,7 @@ export const MainNavigationDrawerSidebarTab = ({
   const { switchToNavigationMenuTab } = useSwitchNavigationDrawerTab();
   const { openDropdown } = useOpenDropdown();
   const anchorRef = useRef<HTMLSpanElement>(null);
+  const sortableHandleRef = useContext(DragDropItemSortableHandleRefContext);
   const dropdownId = `navigation-menu-tab-menu-${tab.id}`;
   const isTabMenuAvailable =
     isLayoutCustomizationModeEnabled || canCustomizeSidebar;
@@ -108,6 +110,7 @@ export const MainNavigationDrawerSidebarTab = ({
 
   const tabButton = (
     <MainNavigationDrawerTab
+      ref={sortableHandleRef}
       Icon={getIcon(tab.icon ?? NAVIGATION_MENU_TAB_ICON_DEFAULT)}
       label={tabLabel}
       isActive={isActive}
@@ -171,7 +174,7 @@ export const MainNavigationDrawerSidebarTab = ({
         {isLayoutCustomizationModeEnabled ? (
           <NavigationMenuTabMenuContent tab={tab} />
         ) : (
-          <NavigationMenuCustomizeSidebarMenuContent />
+          <NavigationMenuCustomizeSidebarMenuContent tabId={tab.id} />
         )}
       </DropdownContent>
     </DropdownRoot>

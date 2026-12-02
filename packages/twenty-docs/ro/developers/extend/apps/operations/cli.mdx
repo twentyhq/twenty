@@ -36,7 +36,7 @@ Exemplele de mai jos folosesc `twenty`. Înlocuiți `twenty` cu `npx twenty@late
 | `local`         | Începeți, inspectați, opriți, actualizați și resetați mediul de dezvoltare locală      |
 | `doctor`        | Diagnosticați CLI-ul, SDK-ul aplicației și conexiunea la spațiul de lucru              |
 
-Fiecare comandă care comunică cu un spațiu de lucru acceptă `--remote \<name>` pentru a viza o conexiune salvată alta decât cea implicită și `--json` pentru ieșire structurată.
+Fiecare comandă care vorbește cu un spațiu de lucru acceptă `--remote \<name>` pentru a ținti o conexiune salvată alta decât cea implicită, și `--json` pentru ieșiri structurate (comenzi de streaming cum ar fi `app dev` și `app logs` utilizați în schimb `--format ndjson`).
 
 ## Conectarea la un spațiu de lucru
 
@@ -122,7 +122,7 @@ npx twenty@latest app dev
 ```
 
 * `app init` scrie un proiect nou din șablon. Nu instalează dependențe și nu contactează un spațiu de lucru.
-* `app apply --create` compilează aplicația, o înregistrează în spațiul de lucru, o instalează și îi sincronizează metadatele.
+* `app apply --create` construiește aplicația, o înregistrează în spațiul de lucru, o instalează, îi sincronizează metadatele, apoi așteaptă până la două minute ca operațiunile de fundal pornite de sincronizare (indecși, chei externe, valori calculate) să se finalizeze.
 * `app dev` monitorizează sursa și sincronizează fiecare compilare reușită.
 
 Fișierele locale externe existente utilizează evenimente native ale sistemului de fișiere. Căile lipsă sau șterse utilizează verificări de recuperare o dată pe secundă până când monitorizarea nativă poate fi reluată. Rădăcinile directoarelor home și temporare, precum și directoarele lor părinte, sunt excluse din observarea automată a directoarelor externe. Dacă `WATCH_SCOPE_LIMITED` apare pentru un import lipsă, corectează importul, apoi editează un fișier al aplicației sau repornește `app dev`.
@@ -162,7 +162,7 @@ twenty app exec --pre-install
 twenty app exec --uninstall-hook
 ```
 
-Executarea funcțiilor necesită autentificare prin browser. Cheile API nu le pot executa.
+Funcțiile executate necesită permisiuni de conectare la browser și **Aplicații Spațiu de lucru** și **Fluxuri de lucru**. Cheile API nu le pot executa.
 
 ## Monitorizarea jurnalelor funcțiilor
 
@@ -183,6 +183,8 @@ twenty app uninstall --yes
 ```
 
 Aceasta execută cârligul de dezinstalare al aplicației și șterge tot ce îi aparține, inclusiv obiectele, câmpurile și datele lor. Aplicația rămâne înregistrată, astfel încât `twenty app apply` o poate instala din nou.
+
+Cât timp o operațiune de fundal a modelului de date încă rulează în spațiul de lucru, dezinstalarea este refuzată înainte de a se executa sau șterge ceva (`DEFERRED_WORKSPACE_MIGRATION_ACTIONS_IN_PROGRESS`). Rulați-o din nou după finalizarea operațiunii.
 
 ## Diagnosticarea problemelor
 
