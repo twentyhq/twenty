@@ -837,7 +837,7 @@ export default defineFrontComponent({
 });
 ```
 
-The component mounts as soon as the agent has finished streaming its arguments, so it owns the whole call, not just the result. `toolCall.status` walks through `input-available` and then `output-available`, `output-denied` or `output-error`; `input` is what the agent proposed, `output` what your handler returned. Render each state you care about, since the step row is no longer there to cover them.
+The component mounts as soon as the agent has finished streaming its arguments, so it owns the whole call, not just the result. When the call needs no approval, `toolCall.status` walks through `input-available` and then `output-available`, `output-denied` or `output-error`; `input` is what the agent proposed, `output` what your handler returned. Render each state you care about, since the step row is no longer there to cover them.
 
 When the agent proposes a call that waits for a person's approval, the component draws the whole approval card, buttons included, while `toolCall.status` is `approval-requested`, then `approval-responded` while the answer is sent. Once the person decides, the chat shows the decision, the arguments and any feedback in its own card, and no longer renders your component for that call. Use [`ApprovalCard`](/ui/components/feedback/approval-card) to match the built-in cards, and answer with `useToolCallApproval()`:
 

@@ -53,12 +53,8 @@ describe('AiChatToolCallApprovalDecidedDetails', () => {
       screen.getByText('Feedback: Wait for the signed quote'),
     ).toBeInTheDocument();
     expect(
-      (
-        screen.getByRole('textbox', {
-          name: 'Arguments',
-        }) as HTMLTextAreaElement
-      ).value,
-    ).toContain('booking-1');
+      screen.getByRole('textbox', { name: 'Arguments' }),
+    ).toHaveDisplayValue(/booking-1/);
     expect(screen.queryByText('App component')).not.toBeInTheDocument();
   });
 

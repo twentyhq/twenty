@@ -20,6 +20,23 @@ export const ApprovalCard = ({
   const hasContent = isRenderableSlot(children);
   const hasFooter = isRenderableSlot(hint) || isRenderableSlot(actions);
 
+  const getContent = () => {
+    if (contentVariant === 'plain') {
+      return children;
+    }
+
+    return (
+      <div
+        className={clsx(
+          styles.content,
+          contentVariant === 'boxedFlush' && styles.contentFlush,
+        )}
+      >
+        {children}
+      </div>
+    );
+  };
+
   return (
     <Card.Root {...props} className={clsx(styles.root, className)} fullWidth>
       <div className={styles.layout}>
@@ -35,19 +52,7 @@ export const ApprovalCard = ({
             )}
           </div>
         )}
-        {hasContent &&
-          (contentVariant === 'plain' ? (
-            children
-          ) : (
-            <div
-              className={clsx(
-                styles.content,
-                contentVariant === 'boxedFlush' && styles.contentFlush,
-              )}
-            >
-              {children}
-            </div>
-          ))}
+        {hasContent && getContent()}
         {hasFooter && (
           <div className={styles.footer}>
             {isRenderableSlot(hint) && (

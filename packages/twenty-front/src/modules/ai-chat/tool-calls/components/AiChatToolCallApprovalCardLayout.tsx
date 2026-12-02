@@ -39,21 +39,25 @@ export const AiChatToolCallApprovalCardLayout = ({
   const theme = useTheme();
   const { handleFieldFocus, handleFieldBlur } = useAiChatAskCardFieldFocus();
 
+  const getTitle = () => {
+    if (!isDefined(record)) {
+      return title;
+    }
+
+    return (
+      <StyledTitleWithRecord>
+        {title}
+        <AiChatToolCallApprovalRecord
+          objectNameSingular={record.objectNameSingular}
+          recordId={record.recordId}
+        />
+      </StyledTitleWithRecord>
+    );
+  };
+
   return (
     <ApprovalCard
-      title={
-        isDefined(record) ? (
-          <StyledTitleWithRecord>
-            {title}
-            <AiChatToolCallApprovalRecord
-              objectNameSingular={record.objectNameSingular}
-              recordId={record.recordId}
-            />
-          </StyledTitleWithRecord>
-        ) : (
-          title
-        )
-      }
+      title={getTitle()}
       icon={isDefined(Icon) ? <Icon size={theme.icon.size.md} /> : undefined}
       hint={
         isDefined(hint) ? <TextWithChatReferences text={hint} /> : undefined

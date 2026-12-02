@@ -233,7 +233,7 @@ export const AiChatQuestionCard = ({
       title={<TextWithChatReferences text={currentQuestion.question} />}
       icon={<IconHelpCircle size={theme.icon.size.md} />}
       hint={
-        hasMultipleQuestions ? (
+        hasMultipleQuestions && (
           <CountPager
             aria-label={t`Questions`}
             index={currentIndex}
@@ -243,7 +243,7 @@ export const AiChatQuestionCard = ({
             previousLabel={t`Previous`}
             nextLabel={t`Next question`}
           />
-        ) : undefined
+        )
       }
       contentVariant="boxedFlush"
       actions={
