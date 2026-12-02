@@ -19,12 +19,24 @@ const StyledGroup = styled.div<{ isSection: boolean }>`
   }
 `;
 
-const StyledHeader = styled.header`
+const StyledHeader = styled.button`
   align-items: center;
+  background: none;
+  border: none;
+  border-radius: ${themeCssVariables.border.radius.sm};
+  color: inherit;
   cursor: pointer;
   display: flex;
+  font: inherit;
   gap: ${themeCssVariables.spacing[1]};
   height: 24px;
+  padding: 0;
+  width: 100%;
+
+  &:focus-visible {
+    outline: 2px solid ${themeCssVariables.accent.accent7};
+    outline-offset: 2px;
+  }
 `;
 
 const StyledTitleLabel = styled.div<{ isSection: boolean }>`
@@ -60,18 +72,15 @@ export const FieldsWidgetGroupContainer = ({
   const theme = useTheme();
   const [isExpanded, setIsExpanded] = useState(defaultExpanded);
 
-  const handleToggleGroup = () =>
-    setIsExpanded((previousIsExpanded) => !previousIsExpanded);
-
   return (
     <Section.Root render={<StyledGroup isSection={isSection} />}>
-      <StyledHeader onClick={handleToggleGroup}>
-        <StyledTitleLabel isSection={isSection}>{title}</StyledTitleLabel>
-        <StyledChevronWrapper isExpanded={isExpanded}>
-          <IconChevronRight size="12px" stroke={theme.icon.stroke.lg} />
-        </StyledChevronWrapper>
-      </StyledHeader>
-      <Collapsible.Root open={isExpanded}>
+      <Collapsible.Root open={isExpanded} onOpenChange={setIsExpanded}>
+        <Collapsible.Trigger render={<StyledHeader />}>
+          <StyledTitleLabel isSection={isSection}>{title}</StyledTitleLabel>
+          <StyledChevronWrapper isExpanded={isExpanded}>
+            <IconChevronRight size="12px" stroke={theme.icon.stroke.lg} />
+          </StyledChevronWrapper>
+        </Collapsible.Trigger>
         <Collapsible.Panel>{children}</Collapsible.Panel>
       </Collapsible.Root>
     </Section.Root>
