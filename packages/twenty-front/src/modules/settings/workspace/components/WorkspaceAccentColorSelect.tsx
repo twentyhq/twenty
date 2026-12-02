@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import {
   DEFAULT_WORKSPACE_ACCENT_COLOR,
   WORKSPACE_ACCENT_COLORS,
@@ -13,6 +14,7 @@ import { useColorLabels } from '@/ui/input/hooks/useColorLabels';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 export const WorkspaceAccentColorSelect = () => {
+  const { t } = useLingui();
   const colorLabels = useColorLabels();
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
   const { updateWorkspaceOptimistically } = useOptimisticWorkspaceUpdate();
@@ -38,6 +40,7 @@ export const WorkspaceAccentColorSelect = () => {
   return (
     <Select<WorkspaceAccentColor>
       dropdownId="workspace-accent-color-select"
+      ariaLabel={t`Accent color`}
       dropdownWidthAuto
       fullWidth
       needIconCheck
