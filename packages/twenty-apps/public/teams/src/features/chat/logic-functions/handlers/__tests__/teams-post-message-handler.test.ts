@@ -17,16 +17,12 @@ vi.mock(
   () => ({ findTeamsMemberConversationReference: findReferenceMock }),
 );
 
-vi.mock(
-  'src/features/chat/logic-functions/utils/fetch-current-workspace-id-or-throw',
-  () => ({ fetchCurrentWorkspaceIdOrThrow: async () => WORKSPACE_ID }),
-);
-
 vi.mock('src/features/chat/logic-functions/utils/send-teams-message', () => ({
   sendTeamsMessage: sendTeamsMessageMock,
 }));
 
 const WORKSPACE_ID = '20202020-1c25-4d02-bf25-6aeccf7ea420';
+const CONTEXT = { workspaceId: WORKSPACE_ID };
 const WORKSPACE_MEMBER_ID = '20202020-1c25-4d02-bf25-6aeccf7ea419';
 const REFERENCE = {
   serviceUrl: 'https://smba.trafficmanager.net/amer/',
@@ -48,10 +44,13 @@ describe('teamsPostMessageHandler', () => {
   it('should fail without looking anything up when chat is disabled', async () => {
     vi.stubEnv(CHAT_ENABLED_APPLICATION_VARIABLE_KEY, 'false');
 
-    const result = await teamsPostMessageHandler({
-      workspaceMemberId: WORKSPACE_MEMBER_ID,
-      messageText: 'hello',
-    });
+    const result = await teamsPostMessageHandler(
+      {
+        workspaceMemberId: WORKSPACE_MEMBER_ID,
+        messageText: 'hello',
+      },
+      CONTEXT,
+    );
 
     expect(result).toEqual({
       success: false,
@@ -62,10 +61,13 @@ describe('teamsPostMessageHandler', () => {
   });
 
   it('should fail without sending when the workspace member is missing', async () => {
-    const result = await teamsPostMessageHandler({
-      workspaceMemberId: '  ',
-      messageText: 'hello',
-    });
+    const result = await teamsPostMessageHandler(
+      {
+        workspaceMemberId: '  ',
+        messageText: 'hello',
+      },
+      CONTEXT,
+    );
 
     expect(result.success).toBe(false);
     expect(findReferenceMock).not.toHaveBeenCalled();
@@ -73,10 +75,13 @@ describe('teamsPostMessageHandler', () => {
   });
 
   it('should fail without sending when the message text is empty', async () => {
-    const result = await teamsPostMessageHandler({
-      workspaceMemberId: WORKSPACE_MEMBER_ID,
-      messageText: '',
-    });
+    const result = await teamsPostMessageHandler(
+      {
+        workspaceMemberId: WORKSPACE_MEMBER_ID,
+        messageText: '',
+      },
+      CONTEXT,
+    );
 
     expect(result.success).toBe(false);
     expect(sendTeamsMessageMock).not.toHaveBeenCalled();
@@ -85,10 +90,13 @@ describe('teamsPostMessageHandler', () => {
   it('should fail gracefully when no Teams chat can reach the member', async () => {
     findReferenceMock.mockResolvedValue(undefined);
 
-    const result = await teamsPostMessageHandler({
-      workspaceMemberId: WORKSPACE_MEMBER_ID,
-      messageText: 'hello',
-    });
+    const result = await teamsPostMessageHandler(
+      {
+        workspaceMemberId: WORKSPACE_MEMBER_ID,
+        messageText: 'hello',
+      },
+      CONTEXT,
+    );
 
     expect(result).toEqual({
       success: false,
@@ -98,10 +106,13 @@ describe('teamsPostMessageHandler', () => {
   });
 
   it('should send a branded markdown message and return the activity id', async () => {
-    const result = await teamsPostMessageHandler({
-      workspaceMemberId: WORKSPACE_MEMBER_ID,
-      messageText: 'hello',
-    });
+    const result = await teamsPostMessageHandler(
+      {
+        workspaceMemberId: WORKSPACE_MEMBER_ID,
+        messageText: 'hello',
+      },
+      CONTEXT,
+    );
 
     expect(findReferenceMock).toHaveBeenCalledExactlyOnceWith({
       client: expect.anything(),
@@ -118,11 +129,14 @@ describe('teamsPostMessageHandler', () => {
   });
 
   it('should send as plain text when the caller asks for the plain format', async () => {
-    await teamsPostMessageHandler({
-      workspaceMemberId: WORKSPACE_MEMBER_ID,
-      messageText: 'hello',
-      messageFormat: 'plain',
-    });
+    await teamsPostMessageHandler(
+      {
+        workspaceMemberId: WORKSPACE_MEMBER_ID,
+        messageText: 'hello',
+        messageFormat: 'plain',
+      },
+      CONTEXT,
+    );
 
     expect(sendTeamsMessageMock).toHaveBeenCalledExactlyOnceWith({
       serviceUrl: REFERENCE.serviceUrl,
@@ -135,10 +149,13 @@ describe('teamsPostMessageHandler', () => {
   it('should not report success when Teams returns no message id', async () => {
     sendTeamsMessageMock.mockResolvedValue({});
 
-    const result = await teamsPostMessageHandler({
-      workspaceMemberId: WORKSPACE_MEMBER_ID,
-      messageText: 'hello',
-    });
+    const result = await teamsPostMessageHandler(
+      {
+        workspaceMemberId: WORKSPACE_MEMBER_ID,
+        messageText: 'hello',
+      },
+      CONTEXT,
+    );
 
     expect(result).toEqual({
       success: false,
@@ -149,10 +166,13 @@ describe('teamsPostMessageHandler', () => {
   it('should return a failure result when the lookup throws', async () => {
     findReferenceMock.mockRejectedValue(new Error('query failed'));
 
-    const result = await teamsPostMessageHandler({
-      workspaceMemberId: WORKSPACE_MEMBER_ID,
-      messageText: 'hello',
-    });
+    const result = await teamsPostMessageHandler(
+      {
+        workspaceMemberId: WORKSPACE_MEMBER_ID,
+        messageText: 'hello',
+      },
+      CONTEXT,
+    );
 
     expect(result).toEqual({ success: false, error: 'query failed' });
     expect(sendTeamsMessageMock).not.toHaveBeenCalled();
@@ -161,10 +181,13 @@ describe('teamsPostMessageHandler', () => {
   it('should return a failure result when sending to Teams throws', async () => {
     sendTeamsMessageMock.mockRejectedValue(new Error('conversation not found'));
 
-    const result = await teamsPostMessageHandler({
-      workspaceMemberId: WORKSPACE_MEMBER_ID,
-      messageText: 'hello',
-    });
+    const result = await teamsPostMessageHandler(
+      {
+        workspaceMemberId: WORKSPACE_MEMBER_ID,
+        messageText: 'hello',
+      },
+      CONTEXT,
+    );
 
     expect(result).toEqual({
       success: false,
