@@ -1,5 +1,5 @@
 type GetLayoutCustomizationBarHomeOffsetParams = {
-  maxOffset: { x: number; y: number };
+  maxOffset: { x: number };
 };
 
 export const getLayoutCustomizationBarHomeOffset = ({
