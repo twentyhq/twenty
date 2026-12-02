@@ -1,5 +1,5 @@
 import { isNonEmptyString } from '@sniptt/guards';
-import { type ValidationRuleFieldDescriptor } from 'twenty-shared/types';
+import { type ExpressionFieldDescriptor } from 'twenty-shared/types';
 import { getFormulaEvaluationFromBindings } from 'twenty-shared/utils';
 
 import { type FormulaExpressionCompiler } from '@/settings/data-model/fields/forms/formula/types/FormulaExpressionCompiler';
@@ -10,7 +10,7 @@ export const isAggregatingFormulaExpression = ({
   compile,
 }: {
   expression: string;
-  fields: ValidationRuleFieldDescriptor[];
+  fields: ExpressionFieldDescriptor[];
   compile: FormulaExpressionCompiler;
 }): boolean => {
   if (!isNonEmptyString(expression)) {

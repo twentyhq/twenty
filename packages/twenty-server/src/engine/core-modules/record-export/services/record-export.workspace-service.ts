@@ -1,12 +1,4 @@
-import {
-  ConflictException,
-  Inject,
-  NotFoundException,
-  BadRequestException,
-  ForbiddenException,
-  Injectable,
-  Logger,
-} from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 
 import { msg, t } from '@lingui/core/macro';
 import { type Request } from 'express';
@@ -186,8 +178,12 @@ export class RecordExportWorkspaceService {
             RECORD_EXPORT_CONNECTION_TTL_MS,
           ))
         ) {
-          throw new BadRequestException(
-            t`The export was interrupted. Please try again.`,
+          throw new RecordExportException(
+            'The export was interrupted. Please try again.',
+            'CONNECTION_CLOSED',
+            {
+              userFriendlyMessage: msg`The export was interrupted. Please try again.`,
+            },
           );
         }
         return true;
@@ -259,8 +255,12 @@ export class RecordExportWorkspaceService {
       RECORD_EXPORT_CONNECTION_TTL_MS,
     );
     if (!acquired) {
-      throw new ConflictException(
-        t`An export is already running in this workspace. Please wait for it to finish.`,
+      throw new RecordExportException(
+        'An export is already running in this workspace. Please wait for it to finish.',
+        'EXPORT_ALREADY_RUNNING',
+        {
+          userFriendlyMessage: msg`An export is already running in this workspace. Please wait for it to finish.`,
+        },
       );
     }
   }
@@ -450,7 +450,9 @@ export class RecordExportWorkspaceService {
       },
     });
     if (!isDefined(file)) {
-      throw new NotFoundException(t`Export not found.`);
+      throw new RecordExportException('Export not found.', 'EXPORT_NOT_FOUND', {
+        userFriendlyMessage: msg`Export not found.`,
+      });
     }
     return file;
   }
@@ -530,8 +532,12 @@ export class RecordExportWorkspaceService {
       RECORD_EXPORT_DOWNLOAD_TOKEN_TTL_SECONDS * 1000,
     );
     if (!claimed) {
-      throw new ConflictException(
-        t`This export download has already started or expired.`,
+      throw new RecordExportException(
+        'This export download has already started or expired.',
+        'DOWNLOAD_ALREADY_STARTED',
+        {
+          userFriendlyMessage: msg`This export download has already started or expired.`,
+        },
       );
     }
     let stream: Readable | undefined;
@@ -561,13 +567,21 @@ export class RecordExportWorkspaceService {
         payload.fileId !== id ||
         !isDefined(payload.workspaceId)
       ) {
-        throw new ForbiddenException(
-          t`Invalid or expired export download link.`,
+        throw new RecordExportException(
+          'Invalid or expired export download link.',
+          'FORBIDDEN',
+          {
+            userFriendlyMessage: msg`Invalid or expired export download link.`,
+          },
         );
       }
       return payload;
     } catch {
-      throw new ForbiddenException(t`Invalid or expired export download link.`);
+      throw new RecordExportException(
+        'Invalid or expired export download link.',
+        'FORBIDDEN',
+        { userFriendlyMessage: msg`Invalid or expired export download link.` },
+      );
     }
   }
 
@@ -620,15 +634,23 @@ export class RecordExportWorkspaceService {
       !isApiKeyAuthContext(authContext) &&
       (!isUserAuthContext(authContext) || isDefined(authContext.agentId))
     ) {
-      throw new ForbiddenException(t`Sign in to export records.`);
+      throw new RecordExportException(
+        'Sign in to export records.',
+        'FORBIDDEN',
+        { userFriendlyMessage: msg`Sign in to export records.` },
+      );
     }
 
     if (
       isApiKeyAuthContext(authContext) &&
       !isApiKeyActive(authContext.apiKey)
     ) {
-      throw new ForbiddenException(
-        t`You do not have permission to export records.`,
+      throw new RecordExportException(
+        'You do not have permission to export records.',
+        'FORBIDDEN',
+        {
+          userFriendlyMessage: msg`You do not have permission to export records.`,
+        },
       );
     }
 
@@ -638,8 +660,12 @@ export class RecordExportWorkspaceService {
         permissionFlag: PermissionFlagType.EXPORT_CSV,
       }))
     ) {
-      throw new ForbiddenException(
-        t`You do not have permission to export records.`,
+      throw new RecordExportException(
+        'You do not have permission to export records.',
+        'FORBIDDEN',
+        {
+          userFriendlyMessage: msg`You do not have permission to export records.`,
+        },
       );
     }
 
@@ -661,8 +687,12 @@ export class RecordExportWorkspaceService {
       const apiKey = apiKeyMap[recordExport.apiKeyId];
 
       if (!isDefined(workspace) || !isDefined(apiKey)) {
-        throw new ForbiddenException(
-          t`You do not have permission to export records.`,
+        throw new RecordExportException(
+          'You do not have permission to export records.',
+          'FORBIDDEN',
+          {
+            userFriendlyMessage: msg`You do not have permission to export records.`,
+          },
         );
       }
 
@@ -677,8 +707,12 @@ export class RecordExportWorkspaceService {
     });
 
     if (!isDefined(workspaceMember)) {
-      throw new ForbiddenException(
-        t`The export requester is no longer a workspace member.`,
+      throw new RecordExportException(
+        'The export requester is no longer a workspace member.',
+        'FORBIDDEN',
+        {
+          userFriendlyMessage: msg`The export requester is no longer a workspace member.`,
+        },
       );
     }
 
@@ -693,8 +727,12 @@ export class RecordExportWorkspaceService {
       !isDefined(userWorkspace) ||
       userWorkspace.id !== recordExport.userWorkspaceId
     ) {
-      throw new ForbiddenException(
-        t`The export requester is no longer a workspace member.`,
+      throw new RecordExportException(
+        'The export requester is no longer a workspace member.',
+        'FORBIDDEN',
+        {
+          userFriendlyMessage: msg`The export requester is no longer a workspace member.`,
+        },
       );
     }
 
@@ -711,8 +749,12 @@ export class RecordExportWorkspaceService {
       isDefined(recordExport.applicationId) &&
       (!isDefined(application) || isDefined(application.deletedAt))
     ) {
-      throw new ForbiddenException(
-        t`You do not have permission to export records.`,
+      throw new RecordExportException(
+        'You do not have permission to export records.',
+        'FORBIDDEN',
+        {
+          userFriendlyMessage: msg`You do not have permission to export records.`,
+        },
       );
     }
 
@@ -735,7 +777,11 @@ export class RecordExportWorkspaceService {
       this.userSessionCookieService.extractSessionTokenFromRequest(request);
 
     if (!isDefined(token)) {
-      throw new ForbiddenException(t`Sign in to export records.`);
+      throw new RecordExportException(
+        'Sign in to export records.',
+        'FORBIDDEN',
+        { userFriendlyMessage: msg`Sign in to export records.` },
+      );
     }
 
     return hashUserSessionToken(token);
@@ -758,8 +804,12 @@ export class RecordExportWorkspaceService {
           request.applicationId !== recordExport.applicationId) ||
       request.requestTokenHash !== recordExport.requestTokenHash
     ) {
-      throw new ForbiddenException(
-        t`This export belongs to another session. Please create a new export.`,
+      throw new RecordExportException(
+        'This export belongs to another session. Please create a new export.',
+        'FORBIDDEN',
+        {
+          userFriendlyMessage: msg`This export belongs to another session. Please create a new export.`,
+        },
       );
     }
   }
@@ -799,8 +849,12 @@ export class RecordExportWorkspaceService {
       recordExport.permissionsHash !==
       (await this.capturePermissionsHash(recordExport))
     ) {
-      throw new ForbiddenException(
-        t`Access permissions have changed. Please create a new export.`,
+      throw new RecordExportException(
+        'Access permissions have changed. Please create a new export.',
+        'FORBIDDEN',
+        {
+          userFriendlyMessage: msg`Access permissions have changed. Please create a new export.`,
+        },
       );
     }
   }

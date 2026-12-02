@@ -1,6 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
 import { type DynamicToolUIPart, getToolName, type ToolUIPart } from 'ai';
-import { isNonEmptyArray } from 'twenty-shared/utils';
 import { LightIconButton } from 'twenty-ui/components/input';
 import { IconTerminal } from 'twenty-ui/icon';
 import { useIcons } from 'twenty-ui/icon/provider';
@@ -8,11 +7,9 @@ import { themeCssVariables } from 'twenty-ui/theme';
 
 import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThrow';
 import { ThinkingStepRowLayout } from '@/ai-chat/thinking-steps/components/ThinkingStepRowLayout';
-import { ThinkingToolStepRecordsDetail } from '@/ai-chat/thinking-steps/components/ThinkingToolStepRecordsDetail';
 import { getThinkingStepLabel } from '@/ai-chat/thinking-steps/utils/getThinkingStepLabel';
 import { getToolErrorSummary } from '@/ai-chat/thinking-steps/utils/getToolErrorSummary';
 import { getToolPartError } from '@/ai-chat/thinking-steps/utils/getToolPartError';
-import { getToolRecordOutput } from '@/ai-chat/thinking-steps/utils/getToolRecordOutput';
 import { useToolDisplayContext } from '@/ai/hooks/useToolDisplayContext';
 import { getToolIcon } from '@/ai/utils/getToolIcon';
 import { useOpenAiChatToolCallInSidePanel } from '@/side-panel/hooks/useOpenAiChatToolCallInSidePanel';
@@ -46,11 +43,7 @@ export const ThinkingToolStepRow = ({
   const { hasError, errorText } = getToolPartError(part);
   const isFinished =
     part.state === 'output-available' || part.state === 'output-error';
-  const { recordReferences } = getToolRecordOutput(part);
   const errorDetail = hasError ? getToolErrorSummary(errorText) : undefined;
-  const recordsDetail = isNonEmptyArray(recordReferences) ? (
-    <ThinkingToolStepRecordsDetail recordReferences={recordReferences} />
-  ) : undefined;
   const showDetailsLabel = t`Show details`;
 
   return (
@@ -62,7 +55,7 @@ export const ThinkingToolStepRow = ({
         />
       }
       label={displayMessage}
-      detail={errorDetail ?? recordsDetail}
+      detail={errorDetail}
       isActive={isActive}
       action={
         isFinished ? (

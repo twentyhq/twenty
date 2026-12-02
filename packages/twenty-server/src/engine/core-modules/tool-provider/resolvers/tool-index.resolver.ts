@@ -18,7 +18,7 @@ import { RequestLocale } from 'src/engine/decorators/locale/request-locale.decor
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 
 @ObjectType('ToolIndexEntry')
-export class ToolIndexEntryDTO {
+class ToolIndexEntryDTO {
   @Field()
   name: string;
 
@@ -86,7 +86,8 @@ export class ToolIndexResolver {
     application: FlatApplication | undefined,
     @RequestLocale() locale: keyof typeof APP_LOCALES | undefined,
   ): Promise<ToolIndexEntryDTO[]> {
-    return this.toolRegistryService.buildToolIndex(workspace.id, {
+    return this.toolRegistryService.getCatalog({
+      workspaceId: workspace.id,
       userId: user?.id,
       userWorkspaceId,
       locale,

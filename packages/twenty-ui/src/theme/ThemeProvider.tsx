@@ -46,20 +46,20 @@ export const ThemeProvider = ({
   );
   const inheritedExplicitTheme =
     resolvedProvidedTheme ?? parentThemeContext.explicitTheme;
-  const explicitTheme = React.useMemo(
-    () =>
-      isDefined(inheritedExplicitTheme) && isDefined(resolvedAccentColor)
-        ? {
-            ...inheritedExplicitTheme,
-            accent: getAccentThemeTokens({
-              theme: inheritedExplicitTheme,
-              accentColor: resolvedAccentColor,
-              colorScheme,
-            }),
-          }
-        : inheritedExplicitTheme,
-    [inheritedExplicitTheme, resolvedAccentColor, colorScheme],
-  );
+  const explicitTheme = React.useMemo(() => {
+    if (!isDefined(inheritedExplicitTheme) || !isDefined(resolvedAccentColor)) {
+      return inheritedExplicitTheme;
+    }
+
+    return {
+      ...inheritedExplicitTheme,
+      accent: getAccentThemeTokens({
+        theme: inheritedExplicitTheme,
+        accentColor: resolvedAccentColor,
+        colorScheme,
+      }),
+    };
+  }, [inheritedExplicitTheme, resolvedAccentColor, colorScheme]);
   const hasExplicitTheme = isDefined(explicitTheme);
 
   const wrapperRef = React.useRef<HTMLDivElement>(null);
@@ -166,8 +166,7 @@ export const ThemeProvider = ({
     );
   }
 
-  const scopedAccentColor =
-    accentColor ?? (applyToRoot ? undefined : parentThemeContext.accentColor);
+  const scopedAccentColor = applyToRoot ? accentColor : resolvedAccentColor;
 
   const scopeStyle = {
     ...(isDefined(scopedAccentColor)

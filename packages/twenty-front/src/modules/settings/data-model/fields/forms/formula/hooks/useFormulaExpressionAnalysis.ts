@@ -2,8 +2,8 @@ import { useMemo } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
 import {
   type FieldMetadataFormulaEvaluation,
-  type ValidationRuleCompilationResult,
-  type ValidationRuleFieldDescriptor,
+  type ExpressionCompilationResult,
+  type ExpressionFieldDescriptor,
 } from 'twenty-shared/types';
 import {
   compileFormulaExpression,
@@ -24,13 +24,13 @@ import { type ValidationRuleEditorField } from '@/validation-rules/types/Validat
 const COMPILATION_CACHE_SIZE = 16;
 
 export type FormulaExpressionAnalysis = {
-  fields: ValidationRuleFieldDescriptor[];
+  fields: ExpressionFieldDescriptor[];
   editorFields: ValidationRuleEditorField[];
   hasFormula: boolean;
   isAggregating: boolean;
   isComputableOnSave: boolean;
   evaluation: FieldMetadataFormulaEvaluation;
-  compileExpression: (expression: string) => ValidationRuleCompilationResult;
+  compileExpression: (expression: string) => ExpressionCompilationResult;
   isAggregatingExpression: (expression: string) => boolean;
 };
 
@@ -55,7 +55,7 @@ export const useFormulaExpressionAnalysis = ({
         objectMetadataItems,
         fieldMetadataId: existingFieldMetadataId,
       }),
-      compilationCache: new Map<string, ValidationRuleCompilationResult>(),
+      compilationCache: new Map<string, ExpressionCompilationResult>(),
     }),
     [objectMetadataItem, objectMetadataItems, existingFieldMetadataId],
   );
