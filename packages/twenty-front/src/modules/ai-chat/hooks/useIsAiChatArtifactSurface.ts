@@ -2,13 +2,13 @@ import { useLocation } from 'react-router-dom';
 
 import { isWorkspaceSetupChatActiveState } from '@/ai-chat/states/isWorkspaceSetupChatActiveState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { inboxRecordRouteObjectNamesSelector } from '@/ai-chat/states/selectors/inboxRecordRouteObjectNamesSelector';
+import { shouldUseInboxRecordRoutesSelector } from '@/ai-chat/states/selectors/shouldUseInboxRecordRoutesSelector';
 import { isAiModePath } from '~/utils/isAiModePath';
 
 export const useIsAiChatArtifactSurface = () => {
   const { pathname } = useLocation();
-  const inboxRecordRouteObjectNames = useAtomStateValue(
-    inboxRecordRouteObjectNamesSelector,
+  const shouldUseInboxRecordRoutes = useAtomStateValue(
+    shouldUseInboxRecordRoutesSelector,
   );
   const isWorkspaceSetupChatActive = useAtomStateValue(
     isWorkspaceSetupChatActiveState,
@@ -17,7 +17,7 @@ export const useIsAiChatArtifactSurface = () => {
   return (
     isAiModePath({
       pathname: pathname,
-      inboxRecordRouteObjectNames: inboxRecordRouteObjectNames,
+      shouldUseInboxRecordRoutes,
     }) && !isWorkspaceSetupChatActive
   );
 };

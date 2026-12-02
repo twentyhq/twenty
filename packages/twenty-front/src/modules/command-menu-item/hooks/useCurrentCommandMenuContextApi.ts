@@ -46,7 +46,7 @@ import {
 import { isDefined, resolveObjectMetadataLabel } from 'twenty-shared/utils';
 import { useLocation } from 'react-router-dom';
 
-import { inboxRecordRouteObjectNamesSelector } from '@/ai-chat/states/selectors/inboxRecordRouteObjectNamesSelector';
+import { shouldUseInboxRecordRoutesSelector } from '@/ai-chat/states/selectors/shouldUseInboxRecordRoutesSelector';
 import { isInboxPath } from '~/utils/isInboxPath';
 
 export const useCurrentCommandMenuContextApi = (): CommandMenuContextApi => {
@@ -55,8 +55,8 @@ export const useCurrentCommandMenuContextApi = (): CommandMenuContextApi => {
   const isInSidePanel = workspaceSurface.type === 'side-panel';
   const contextStoreInstanceId = useContextStoreInstanceId();
   const location = useLocation();
-  const inboxRecordRouteObjectNames = useAtomStateValue(
-    inboxRecordRouteObjectNamesSelector,
+  const shouldUseInboxRecordRoutes = useAtomStateValue(
+    shouldUseInboxRecordRoutesSelector,
   );
 
   const contextStoreCurrentObjectMetadataItemId = useAtomComponentStateValue(
@@ -135,7 +135,7 @@ export const useCurrentCommandMenuContextApi = (): CommandMenuContextApi => {
       // chats of the channel on screen for the channel
       channelId: isInboxPath({
         pathname: location.pathname,
-        inboxRecordRouteObjectNames,
+        shouldUseInboxRecordRoutes,
       })
         ? (inboxSelectedChannelView?.channelId ?? null)
         : null,

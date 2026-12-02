@@ -1,28 +1,28 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { createPath } from 'react-router-dom';
-import { AppPath } from 'twenty-shared/types';
-import { getAppPath, isDefined } from 'twenty-shared/utils';
+import { AppPath, StandardObjectNameSingular } from 'twenty-shared/types';
+import { getAppPath } from 'twenty-shared/utils';
 
-import { type InboxRecordRouteObjectNames } from '@/ai-chat/types/InboxRecordRouteObjectNames';
+import { INBOX_THREAD_OBJECT_NAME_PLURAL } from '@/ai-chat/constants/InboxThreadObjectNamePlural';
 import { type SplitViewPaneLocation } from '@/object-record/record-split-view/types/SplitViewPaneLocation';
 import { getSplitViewPath } from '@/object-record/record-split-view/utils/getSplitViewPath';
 
 export const getInboxPath = ({
   threadId,
-  inboxRecordRouteObjectNames,
+  shouldUseInboxRecordRoutes,
   viewId,
 }: {
   threadId: string | null;
-  inboxRecordRouteObjectNames: InboxRecordRouteObjectNames | null;
+  shouldUseInboxRecordRoutes: boolean;
   viewId?: string | null;
 }) => {
-  if (!isDefined(inboxRecordRouteObjectNames)) {
+  if (!shouldUseInboxRecordRoutes) {
     return getAppPath(AppPath.AiChatInbox, { threadId });
   }
 
   const threadListLocation: SplitViewPaneLocation = {
     pathname: getAppPath(AppPath.RecordIndexPage, {
-      objectNamePlural: inboxRecordRouteObjectNames.namePlural,
+      objectNamePlural: INBOX_THREAD_OBJECT_NAME_PLURAL,
     }),
     search: isNonEmptyString(viewId)
       ? `?${new URLSearchParams({ viewId }).toString()}`
@@ -40,7 +40,7 @@ export const getInboxPath = ({
       firstPaneLocation: threadListLocation,
       secondPaneLocation: {
         pathname: getAppPath(AppPath.RecordShowPage, {
-          objectNameSingular: inboxRecordRouteObjectNames.nameSingular,
+          objectNameSingular: StandardObjectNameSingular.AgentChatThread,
           objectRecordId: threadId,
         }),
         search: '',

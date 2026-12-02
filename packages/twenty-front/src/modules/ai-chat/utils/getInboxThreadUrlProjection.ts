@@ -1,7 +1,6 @@
 import { isDefined } from 'twenty-shared/utils';
 
 import { AI_CHAT_NEW_THREAD_PATH_SEGMENT } from '@/ai-chat/constants/AiChatNewThreadPathSegment';
-import { type InboxRecordRouteObjectNames } from '@/ai-chat/types/InboxRecordRouteObjectNames';
 import { getInboxPath } from '@/ai-chat/utils/getInboxPath';
 import { matchInboxPath } from '@/ai-chat/utils/matchInboxPath';
 
@@ -10,17 +9,17 @@ export const getInboxThreadUrlProjection = ({
   search,
   threadId,
   isNewChat,
-  inboxRecordRouteObjectNames,
+  shouldUseInboxRecordRoutes,
 }: {
   pathname: string;
   search: string;
   threadId: string;
   isNewChat: boolean;
-  inboxRecordRouteObjectNames: InboxRecordRouteObjectNames | null;
+  shouldUseInboxRecordRoutes: boolean;
 }) => {
   const inboxPathMatch = matchInboxPath({
     pathname,
-    inboxRecordRouteObjectNames,
+    shouldUseInboxRecordRoutes,
   });
 
   if (!isDefined(inboxPathMatch)) {
@@ -30,9 +29,7 @@ export const getInboxThreadUrlProjection = ({
   return {
     inboxThreadPath: getInboxPath({
       threadId: isNewChat ? AI_CHAT_NEW_THREAD_PATH_SEGMENT : threadId,
-      inboxRecordRouteObjectNames: inboxPathMatch.isRecordRoute
-        ? inboxRecordRouteObjectNames
-        : null,
+      shouldUseInboxRecordRoutes: inboxPathMatch.isRecordRoute,
       viewId: new URLSearchParams(search).get('viewId'),
     }),
     shouldReplace: isDefined(inboxPathMatch.threadId),

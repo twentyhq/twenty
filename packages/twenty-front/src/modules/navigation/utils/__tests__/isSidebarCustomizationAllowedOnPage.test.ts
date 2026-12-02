@@ -1,11 +1,6 @@
 import { isSidebarCustomizationAllowedOnPage } from '@/navigation/utils/isSidebarCustomizationAllowedOnPage';
 import { NAVIGATION_DRAWER_TABS } from '@/ui/navigation/states/navigationDrawerTabs';
 
-const INBOX_RECORD_ROUTE_OBJECT_NAMES = {
-  nameSingular: 'inboxThread',
-  namePlural: 'inboxThreads',
-};
-
 describe('isSidebarCustomizationAllowedOnPage', () => {
   it.each([
     ['/inbox', true],
@@ -21,7 +16,7 @@ describe('isSidebarCustomizationAllowedOnPage', () => {
           pathname,
           activeNavigationDrawerTab: NAVIGATION_DRAWER_TABS.NAVIGATION_MENU,
           isLayoutCustomizationAllowedOnCurrentPage: false,
-          inboxRecordRouteObjectNames: null,
+          shouldUseInboxRecordRoutes: false,
         }),
       ).toBe(expected);
     },
@@ -38,7 +33,7 @@ describe('isSidebarCustomizationAllowedOnPage', () => {
           pathname,
           activeNavigationDrawerTab: NAVIGATION_DRAWER_TABS.NAVIGATION_MENU,
           isLayoutCustomizationAllowedOnCurrentPage: false,
-          inboxRecordRouteObjectNames: INBOX_RECORD_ROUTE_OBJECT_NAMES,
+          shouldUseInboxRecordRoutes: true,
         }),
       ).toBe(true);
     },
@@ -50,7 +45,7 @@ describe('isSidebarCustomizationAllowedOnPage', () => {
         pathname: '/objects/companies',
         activeNavigationDrawerTab: NAVIGATION_DRAWER_TABS.NAVIGATION_MENU,
         isLayoutCustomizationAllowedOnCurrentPage: true,
-        inboxRecordRouteObjectNames: null,
+        shouldUseInboxRecordRoutes: false,
       }),
     ).toBe(true);
   });
@@ -63,7 +58,7 @@ describe('isSidebarCustomizationAllowedOnPage', () => {
           pathname,
           activeNavigationDrawerTab: NAVIGATION_DRAWER_TABS.AI_CHAT_HISTORY,
           isLayoutCustomizationAllowedOnCurrentPage: true,
-          inboxRecordRouteObjectNames: null,
+          shouldUseInboxRecordRoutes: false,
         }),
       ).toBe(false);
     },

@@ -12,7 +12,7 @@ import {
   FeatureFlagKey,
   PermissionFlagType,
 } from '~/generated-metadata/graphql';
-import { inboxRecordRouteObjectNamesSelector } from '@/ai-chat/states/selectors/inboxRecordRouteObjectNamesSelector';
+import { shouldUseInboxRecordRoutesSelector } from '@/ai-chat/states/selectors/shouldUseInboxRecordRoutesSelector';
 import { isInboxPath } from '~/utils/isInboxPath';
 
 export const useInboxThreadTriage = ({
@@ -30,15 +30,15 @@ export const useInboxThreadTriage = ({
     aiChatThreadParticipantsAreLoadedSelector,
   );
   const location = useLocation();
-  const inboxRecordRouteObjectNames = useAtomStateValue(
-    inboxRecordRouteObjectNamesSelector,
+  const shouldUseInboxRecordRoutes = useAtomStateValue(
+    shouldUseInboxRecordRoutesSelector,
   );
   const inboxSelectedChannelView = useAtomStateValue(
     inboxSelectedChannelViewSelector,
   );
   const channelId = isInboxPath({
     pathname: location.pathname,
-    inboxRecordRouteObjectNames,
+    shouldUseInboxRecordRoutes,
   })
     ? (inboxSelectedChannelView?.channelId ?? null)
     : (channelIdOutsideInbox ?? null);

@@ -5,7 +5,7 @@ import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 
 import { getAiChatPageRoute } from '@/ai-chat/utils/getAiChatPageRoute';
 import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
-import { inboxRecordRouteObjectNamesSelector } from '@/ai-chat/states/selectors/inboxRecordRouteObjectNamesSelector';
+import { shouldUseInboxRecordRoutesSelector } from '@/ai-chat/states/selectors/shouldUseInboxRecordRoutesSelector';
 import { getCurrentAiChatPageThreadId } from '@/ai-chat/utils/getCurrentAiChatPageThreadId';
 import { getInboxThreadUrlProjection } from '@/ai-chat/utils/getInboxThreadUrlProjection';
 import { AppNavigatorContext } from '@/app/contexts/AppNavigatorContext';
@@ -31,8 +31,8 @@ export const useProjectAiChatThreadToUrl = () => {
         search: window.location.search,
         threadId,
         isNewChat,
-        inboxRecordRouteObjectNames: store.get(
-          inboxRecordRouteObjectNamesSelector.atom,
+        shouldUseInboxRecordRoutes: store.get(
+          shouldUseInboxRecordRoutesSelector.atom,
         ),
       });
 
