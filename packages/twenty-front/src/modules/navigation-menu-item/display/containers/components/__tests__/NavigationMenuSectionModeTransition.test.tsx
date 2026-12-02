@@ -13,9 +13,12 @@ const mockRenderedHeights = () =>
   jest
     .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
     .mockImplementation(function (this: HTMLElement) {
+      const firstChild = this.firstElementChild;
       const height = Number(
         this.dataset.height ??
-          (this.firstElementChild as HTMLElement | null)?.dataset.height ??
+          (firstChild instanceof HTMLElement
+            ? firstChild.dataset.height
+            : undefined) ??
           0,
       );
 

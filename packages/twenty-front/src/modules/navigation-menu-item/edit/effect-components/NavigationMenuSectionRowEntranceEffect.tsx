@@ -30,7 +30,7 @@ export const NavigationMenuSectionRowEntranceEffect = ({
     store.set(renderedHeightAtom, null);
 
     if (
-      shouldReduceMotion === true ||
+      shouldReduceMotion ||
       !isDefined(rowElement) ||
       !isDefined(previousSectionHeight)
     ) {

@@ -33,7 +33,7 @@ export const NavigationMenuBuiltInSection = ({
     useNavigationMenuBuiltInSectionAvailability();
 
   if (section.builtInSectionKey === 'favorites') {
-    return <FavoritesSectionDispatcher />;
+    return <FavoritesSectionDispatcher isVisibleInLayoutCustomizationMode />;
   }
 
   if (!isBuiltInSectionAvailable(section.builtInSectionKey)) {

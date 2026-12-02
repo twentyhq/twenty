@@ -53,7 +53,7 @@ export const NavigationMenuSectionModeTransitionEffect = ({
     store.set(renderedHeightAtom, null);
 
     if (
-      shouldReduceMotion === true ||
+      shouldReduceMotion ||
       !isDefined(listElement) ||
       !isDefined(previousHeight)
     ) {

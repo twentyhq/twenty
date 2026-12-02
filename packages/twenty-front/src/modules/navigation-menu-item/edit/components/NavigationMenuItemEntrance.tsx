@@ -23,7 +23,7 @@ export const NavigationMenuItemEntrance = ({
   const isEntranceDisabled = useContext(
     NavigationMenuItemEntranceDisabledContext,
   );
-  const shouldSkipEntrance = shouldReduceMotion === true || isEntranceDisabled;
+  const shouldSkipEntrance = shouldReduceMotion || isEntranceDisabled;
 
   return (
     <AnimatedContainer
