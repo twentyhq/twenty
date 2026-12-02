@@ -17,7 +17,7 @@ const FONTCONFIG_FILE_PATH = join(
   `call-recorder-fontconfig-${process.pid}.conf`,
 );
 const EMPTY_FONTCONFIG =
-  '<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig></fontconfig>';
+  '<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd"><fontconfig></fontconfig>';
 
 const cameraTileFontCache = new Map<string, Promise<CameraTileFont>>();
 
@@ -29,9 +29,8 @@ const loadCameraTileFontOrThrow = async (): Promise<CameraTileFont> => {
     writeFile(FONTCONFIG_FILE_PATH, EMPTY_FONTCONFIG),
   ]);
 
-  // Lambda has no system fontconfig file, which makes every text render log
-  // an error. An empty one also keeps host fonts out, so the tile only ever
-  // draws with the font the code point ranges describe.
+  // Without a config fontconfig logs an error on every render (Lambda has
+  // none); an empty one also keeps host fonts out of the tile
   process.env.FONTCONFIG_FILE = FONTCONFIG_FILE_PATH;
 
   return {

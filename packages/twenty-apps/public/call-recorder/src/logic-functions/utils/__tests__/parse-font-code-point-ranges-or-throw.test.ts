@@ -33,6 +33,6 @@ describe('parseFontCodePointRangesOrThrow', () => {
   it('throws on a file that is not a font', () => {
     expect(() =>
       parseFontCodePointRangesOrThrow(Buffer.from('not a font file at all')),
-    ).toThrow();
+    ).toThrow('font has no character map table');
   });
 });

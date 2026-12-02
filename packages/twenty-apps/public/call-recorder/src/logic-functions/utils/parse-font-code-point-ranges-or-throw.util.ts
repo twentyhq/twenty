@@ -27,8 +27,8 @@ const findCharacterMapTableOffsetOrThrow = (font: Buffer): number => {
   return font.readUInt32BE(tableRecordOffset + 8);
 };
 
-// Reads the OpenType segmented coverage (format 12) character map, the only
-// one that lists every code point of a font
+// Reads the OpenType segmented coverage (format 12) character map, which
+// covers code points beyond the BMP that the format 4 map does not
 export const parseFontCodePointRangesOrThrow = (
   font: Buffer,
 ): CodePointRange[] => {

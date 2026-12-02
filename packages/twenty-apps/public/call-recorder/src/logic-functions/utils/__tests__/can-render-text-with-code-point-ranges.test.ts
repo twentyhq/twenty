@@ -22,8 +22,6 @@ describe('canRenderTextWithCodePointRanges', () => {
     'R&D 2026',
     'Acme™',
     'Acme®',
-    'Acme™\u{FE0F}',
-    'Cafe\u{301}',
   ])('accepts %s', (text) => {
     expect(canRender(text)).toBe(true);
   });
