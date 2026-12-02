@@ -78,7 +78,7 @@ export const getSplitViewNavigation = ({
           ? createPath(firstPaneLocation)
           : undefined,
         destinationPane,
-        keepDestinationParentView:
+        shouldKeepDestinationParentView:
           staysInCurrentPane ||
           destinationLocation.pathname === secondPaneLocation.pathname,
         parentView,

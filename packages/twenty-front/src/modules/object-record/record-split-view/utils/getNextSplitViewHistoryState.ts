@@ -9,21 +9,21 @@ export const getNextSplitViewHistoryState = ({
   secondPaneRevealId,
   displacedListPath,
   destinationPane,
-  keepDestinationParentView,
+  shouldKeepDestinationParentView,
   parentView,
 }: {
   currentState: SplitViewHistoryState;
   secondPaneRevealId?: string;
   displacedListPath?: string;
   destinationPane: SplitViewPane;
-  keepDestinationParentView: boolean;
+  shouldKeepDestinationParentView: boolean;
   parentView?: RecordShowParentView;
 }): SplitViewHistoryState => {
   const parentViews = { ...currentState.parentViews };
   if (isDefined(displacedListPath)) {
     parentViews.first = parentViews.second;
   }
-  if (!keepDestinationParentView || isDefined(parentView)) {
+  if (!shouldKeepDestinationParentView || isDefined(parentView)) {
     parentViews[destinationPane] = parentView;
   }
 

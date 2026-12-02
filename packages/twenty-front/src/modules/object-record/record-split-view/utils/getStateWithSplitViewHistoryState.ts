@@ -27,8 +27,8 @@ export const getStateWithSplitViewHistoryState = ({
       isPlainObject(callerState) &&
       SPLIT_VIEW_HISTORY_STATE_KEY in callerState
     ) {
-      const remainingState = { ...callerState };
-      delete remainingState[SPLIT_VIEW_HISTORY_STATE_KEY];
+      const { [SPLIT_VIEW_HISTORY_STATE_KEY]: _splitView, ...remainingState } =
+        callerState;
       return remainingState;
     }
     return callerState;

@@ -18,7 +18,7 @@ export const SplitViewOtherPaneToggle = () => {
   const isMobile = useIsMobile();
   const splitViewPane = useContext(SplitViewPaneContext);
 
-  if (!isDefined(splitViewPane) || isMobile) {
+  if (!isDefined(splitViewPane?.toggleOtherPane) || isMobile) {
     return null;
   }
 

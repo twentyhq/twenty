@@ -10,11 +10,16 @@ describe('getSplitViewPaneLocations', () => {
       '',
       {
         firstPaneLocation: {
+          type: 'list',
+          objectNamePlural: 'companies',
           pathname: '/objects/companies',
           search: '?viewId=first-view',
           hash: '',
         },
         secondPaneLocation: {
+          type: 'record',
+          objectNameSingular: 'company',
+          objectRecordId: 'record-id',
           pathname: '/object/company/record-id',
           search: '',
           hash: '',
@@ -28,11 +33,15 @@ describe('getSplitViewPaneLocations', () => {
       '',
       {
         firstPaneLocation: {
+          type: 'list',
+          objectNamePlural: 'companies',
           pathname: '/objects/companies',
           search: '?viewId=first-view',
           hash: '',
         },
         secondPaneLocation: {
+          type: 'list',
+          objectNamePlural: 'people',
           pathname: '/objects/people',
           search: '?viewId=second-view',
           hash: '',
@@ -46,11 +55,17 @@ describe('getSplitViewPaneLocations', () => {
       '#timeline',
       {
         firstPaneLocation: {
+          type: 'record',
+          objectNameSingular: 'company',
+          objectRecordId: 'first-id',
           pathname: '/object/company/first-id',
           search: '',
           hash: '#timeline',
         },
         secondPaneLocation: {
+          type: 'record',
+          objectNameSingular: 'person',
+          objectRecordId: 'second-id',
           pathname: '/object/person/second-id',
           search: '',
           hash: '#activity',
@@ -66,7 +81,7 @@ describe('getSplitViewPaneLocations', () => {
         hash,
       });
 
-      expect(paneLocations).toMatchObject(expectedPaneLocations);
+      expect(paneLocations).toEqual(expectedPaneLocations);
       expect(getSplitViewPath(expectedPaneLocations)).toBe(
         `${pathname}${search}${hash}`,
       );

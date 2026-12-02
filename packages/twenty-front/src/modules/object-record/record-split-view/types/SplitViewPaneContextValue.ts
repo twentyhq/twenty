@@ -5,7 +5,7 @@ export type SplitViewPaneContextValue = {
   pane: SplitViewPane;
   isOtherPaneList: boolean;
   isOtherPaneHidden: boolean;
-  toggleOtherPane: () => void;
+  toggleOtherPane: (() => void) | undefined;
   navigate: (target: {
     path: string;
     shouldStayInPane?: boolean;

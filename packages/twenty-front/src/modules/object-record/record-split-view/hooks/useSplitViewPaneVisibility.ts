@@ -1,3 +1,5 @@
+import { isNonEmptyString } from '@sniptt/guards';
+import { atom, useAtomValue, useStore } from 'jotai';
 import { useMemo } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -5,43 +7,57 @@ import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objec
 import { splitViewHiddenPaneFamilyState } from '@/object-record/record-split-view/states/splitViewHiddenPaneFamilyState';
 import { type SplitViewPane } from '@/object-record/record-split-view/types/SplitViewPane';
 import { type RecordPage } from '@/object-record/types/RecordPage';
-import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
-import { useAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyState';
+
+const UNAVAILABLE_ATOM = atom(() => null);
+
+const getFirstPaneObjectMetadataAtom = (route: RecordPage | undefined) => {
+  if (!isDefined(route)) {
+    return UNAVAILABLE_ATOM;
+  }
+  if (route.type === 'list') {
+    return objectMetadataItemFamilySelector.selectorFamily({
+      objectName: route.objectNamePlural,
+      objectNameType: 'plural',
+    });
+  }
+  return objectMetadataItemFamilySelector.selectorFamily({
+    objectName: route.objectNameSingular,
+    objectNameType: 'singular',
+  });
+};
 
 export const useSplitViewPaneVisibility = (
   firstPaneRoute: RecordPage | undefined,
 ) => {
-  const firstPaneObjectMetadataItem = useAtomFamilySelectorValue(
-    objectMetadataItemFamilySelector,
-    firstPaneRoute?.type === 'record'
-      ? {
-          objectName: firstPaneRoute.objectNameSingular,
-          objectNameType: 'singular',
-        }
-      : {
-          objectName: firstPaneRoute?.objectNamePlural ?? '',
-          objectNameType: 'plural',
-        },
+  const store = useStore();
+  const firstPaneObjectMetadataItem = useAtomValue(
+    getFirstPaneObjectMetadataAtom(firstPaneRoute),
   );
-  const firstPaneObjectMetadataId = firstPaneObjectMetadataItem?.id ?? '';
-  const [hiddenPane, setHiddenPane] = useAtomFamilyState(
-    splitViewHiddenPaneFamilyState,
-    firstPaneObjectMetadataId,
-  );
+  const objectMetadataId = firstPaneObjectMetadataItem?.id;
+  const hiddenPaneAtom = isNonEmptyString(objectMetadataId)
+    ? splitViewHiddenPaneFamilyState.atomFamily(objectMetadataId)
+    : undefined;
+  const hiddenPane = useAtomValue(hiddenPaneAtom ?? UNAVAILABLE_ATOM);
 
-  return useMemo(
-    () => ({
+  return useMemo(() => {
+    if (!isDefined(hiddenPaneAtom)) {
+      return {
+        hiddenPane: null,
+        togglePane: undefined,
+        revealSecondPane: undefined,
+      };
+    }
+    return {
       hiddenPane,
       togglePane: (pane: SplitViewPane) =>
-        setHiddenPane((currentPane) => (currentPane === pane ? null : pane)),
-      revealSecondPane: isDefined(firstPaneObjectMetadataItem)
-        ? () => {
-            if (hiddenPane === 'second') {
-              setHiddenPane(null);
-            }
-          }
-        : undefined,
-    }),
-    [hiddenPane, setHiddenPane, firstPaneObjectMetadataItem],
-  );
+        store.set(hiddenPaneAtom, (currentPane) =>
+          currentPane === pane ? null : pane,
+        ),
+      revealSecondPane: () => {
+        if (store.get(hiddenPaneAtom) === 'second') {
+          store.set(hiddenPaneAtom, null);
+        }
+      },
+    };
+  }, [store, hiddenPaneAtom, hiddenPane]);
 };

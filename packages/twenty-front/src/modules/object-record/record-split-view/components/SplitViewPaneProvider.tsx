@@ -52,13 +52,17 @@ export const SplitViewPaneProvider = ({
     const otherPaneLocation =
       otherPane === 'first' ? firstPaneLocation : secondPaneLocation;
 
+    const { togglePane } = visibility;
+
     return {
       prepareNavigation,
       contextValue: {
         pane,
         isOtherPaneList: otherPaneLocation.type === 'list',
         isOtherPaneHidden: visibility.hiddenPane === otherPane,
-        toggleOtherPane: () => visibility.togglePane(otherPane),
+        toggleOtherPane: isDefined(togglePane)
+          ? () => togglePane(otherPane)
+          : undefined,
         navigate,
         closeSecondPane,
       },
