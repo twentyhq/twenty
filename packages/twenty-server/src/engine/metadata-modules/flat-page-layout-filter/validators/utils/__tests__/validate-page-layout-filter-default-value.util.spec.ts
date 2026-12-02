@@ -1,7 +1,7 @@
 import { ViewFilterOperand } from 'twenty-shared/types';
 
 import { validatePageLayoutFilterDefaultValue } from 'src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-default-value.util';
-import { ViewFilterExceptionCode } from 'src/engine/metadata-modules/view-filter/exceptions/view-filter.exception';
+import { PageLayoutFilterExceptionCode } from 'src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception';
 
 describe('validatePageLayoutFilterDefaultValue', () => {
   it.each([null, undefined])(
@@ -28,7 +28,7 @@ describe('validatePageLayoutFilterDefaultValue', () => {
       }),
     ).toEqual([
       expect.objectContaining({
-        code: ViewFilterExceptionCode.INVALID_VIEW_FILTER_DATA,
+        code: PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
       }),
     ]);
   });
@@ -41,7 +41,7 @@ describe('validatePageLayoutFilterDefaultValue', () => {
       }),
     ).toEqual([
       expect.objectContaining({
-        code: ViewFilterExceptionCode.INVALID_VIEW_FILTER_DATA,
+        code: PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
       }),
     ]);
   });

@@ -9,13 +9,6 @@ export enum PageLayoutFilterExceptionCode {
   INVALID_PAGE_LAYOUT_FILTER_DATA = 'INVALID_PAGE_LAYOUT_FILTER_DATA',
 }
 
-export enum PageLayoutFilterExceptionMessageKey {
-  PAGE_LAYOUT_FILTER_NOT_FOUND = 'PAGE_LAYOUT_FILTER_NOT_FOUND',
-  LABEL_REQUIRED = 'LABEL_REQUIRED',
-  PAGE_LAYOUT_ID_REQUIRED = 'PAGE_LAYOUT_ID_REQUIRED',
-  FIELD_METADATA_ID_REQUIRED = 'FIELD_METADATA_ID_REQUIRED',
-}
-
 const getPageLayoutFilterExceptionUserFriendlyMessage = (
   code: PageLayoutFilterExceptionCode,
 ) => {
@@ -42,21 +35,3 @@ export class PageLayoutFilterException extends CustomException<PageLayoutFilterE
     });
   }
 }
-
-export const generatePageLayoutFilterExceptionMessage = (
-  key: PageLayoutFilterExceptionMessageKey,
-  value?: string,
-): string => {
-  switch (key) {
-    case PageLayoutFilterExceptionMessageKey.PAGE_LAYOUT_FILTER_NOT_FOUND:
-      return `Page layout filter with ID "${value}" not found`;
-    case PageLayoutFilterExceptionMessageKey.LABEL_REQUIRED:
-      return 'Page layout filter label is required';
-    case PageLayoutFilterExceptionMessageKey.PAGE_LAYOUT_ID_REQUIRED:
-      return 'Page layout ID is required';
-    case PageLayoutFilterExceptionMessageKey.FIELD_METADATA_ID_REQUIRED:
-      return 'Field metadata ID is required';
-    default:
-      assertUnreachable(key);
-  }
-};

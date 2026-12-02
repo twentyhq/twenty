@@ -1,20 +1,12 @@
-import {
-  FeatureFlagKey,
-  PageLayoutType,
-  ViewFilterOperand,
-} from 'twenty-shared/types';
+import { PageLayoutType, ViewFilterOperand } from 'twenty-shared/types';
 import { v4 } from 'uuid';
 
 import { createEmptyAllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-all-flat-entity-maps.constant';
 import { PageLayoutFilterExceptionCode } from 'src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception';
 import { PageLayoutExceptionCode } from 'src/engine/metadata-modules/page-layout/exceptions/page-layout.exception';
-import { ViewFilterExceptionCode } from 'src/engine/metadata-modules/view-filter/exceptions/view-filter.exception';
-import { type WorkspaceMigrationBuilderAdditionalCacheDataMaps } from 'src/engine/workspace-manager/workspace-migration/types/workspace-migration-builder-additional-cache-data-maps.type';
 import { type UniversalFlatPageLayoutFilter } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-page-layout-filter.type';
 import { type UniversalFlatPageLayout } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-page-layout.type';
 import { addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/utils/add-universal-flat-entity-to-universal-flat-entity-maps-through-mutation-or-throw.util';
-import { type FlatEntityUpdateValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-update-validation-args.type';
-import { type UniversalFlatEntityValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-validation-args.type';
 import { FlatPageLayoutFilterValidatorService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service';
 
 const APPLICATION_UNIVERSAL_IDENTIFIER = v4();
@@ -79,13 +71,6 @@ const EXISTING_PAGE_LAYOUT_FILTER: UniversalFlatPageLayoutFilter = {
   deletedAt: null,
 };
 
-const buildFeatureFlagsMap =
-  (): WorkspaceMigrationBuilderAdditionalCacheDataMaps['featureFlagsMap'] =>
-    Object.values(FeatureFlagKey).reduce(
-      (featureFlagsMap, key) => ({ ...featureFlagsMap, [key]: false }),
-      {} as WorkspaceMigrationBuilderAdditionalCacheDataMaps['featureFlagsMap'],
-    );
-
 const buildCommonValidationArgs = () => {
   const optimisticFlatEntityMapsAndRelatedFlatEntityMaps =
     createEmptyAllFlatEntityMaps();
@@ -104,26 +89,14 @@ const buildCommonValidationArgs = () => {
       optimisticFlatEntityMapsAndRelatedFlatEntityMaps.flatPageLayoutFilterMaps,
   });
 
-  return {
-    additionalCacheDataMaps: {
-      featureFlagsMap: buildFeatureFlagsMap(),
-      billingEntitlements: {},
-    },
-    optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
-    workspaceId: v4(),
-    buildOptions: {
-      isSystemBuild: false,
-      applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
-      workspaceCustomApplicationUniversalIdentifier:
-        APPLICATION_UNIVERSAL_IDENTIFIER,
-      flatApplicationMaps: { byId: {}, idByUniversalIdentifier: {} },
-    },
-  };
+  return { optimisticFlatEntityMapsAndRelatedFlatEntityMaps };
 };
 
 const buildCreationValidationArgs = (
   pageLayoutFilter: Partial<UniversalFlatPageLayoutFilter>,
-): UniversalFlatEntityValidationArgs<'pageLayoutFilter'> => {
+): Parameters<
+  FlatPageLayoutFilterValidatorService['validateFlatPageLayoutFilterCreation']
+>[0] => {
   const commonValidationArgs = buildCommonValidationArgs();
 
   return {
@@ -133,26 +106,20 @@ const buildCreationValidationArgs = (
       universalIdentifier: v4(),
       ...pageLayoutFilter,
     },
-    remainingFlatEntityMapsToValidate:
-      commonValidationArgs.optimisticFlatEntityMapsAndRelatedFlatEntityMaps
-        .flatPageLayoutFilterMaps,
   };
 };
+
+type PageLayoutFilterUpdateArgs = Parameters<
+  FlatPageLayoutFilterValidatorService['validateFlatPageLayoutFilterUpdate']
+>[0];
 
 const buildUpdateValidationArgs = (
-  flatEntityUpdate: FlatEntityUpdateValidationArgs<'pageLayoutFilter'>['flatEntityUpdate'],
-): FlatEntityUpdateValidationArgs<'pageLayoutFilter'> => {
-  const commonValidationArgs = buildCommonValidationArgs();
-
-  return {
-    ...commonValidationArgs,
-    finalFlatEntityMaps:
-      commonValidationArgs.optimisticFlatEntityMapsAndRelatedFlatEntityMaps
-        .flatPageLayoutFilterMaps,
-    flatEntityUpdate,
-    universalIdentifier: EXISTING_PAGE_LAYOUT_FILTER.universalIdentifier,
-  };
-};
+  flatEntityUpdate: PageLayoutFilterUpdateArgs['flatEntityUpdate'],
+): PageLayoutFilterUpdateArgs => ({
+  ...buildCommonValidationArgs(),
+  flatEntityUpdate,
+  universalIdentifier: EXISTING_PAGE_LAYOUT_FILTER.universalIdentifier,
+});
 
 describe('FlatPageLayoutFilterValidatorService creation validation', () => {
   const validator = new FlatPageLayoutFilterValidatorService();
@@ -239,7 +206,7 @@ describe('FlatPageLayoutFilterValidatorService creation validation', () => {
 
     expect(errors).toHaveLength(1);
     expect(errors[0].code).toBe(
-      ViewFilterExceptionCode.INVALID_VIEW_FILTER_DATA,
+      PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
     );
   });
 
@@ -255,7 +222,7 @@ describe('FlatPageLayoutFilterValidatorService creation validation', () => {
 
     expect(errors).toHaveLength(1);
     expect(errors[0].code).toBe(
-      ViewFilterExceptionCode.INVALID_VIEW_FILTER_DATA,
+      PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
     );
   });
 });
@@ -350,7 +317,7 @@ describe('FlatPageLayoutFilterValidatorService update validation', () => {
 
     expect(errors).toHaveLength(1);
     expect(errors[0].code).toBe(
-      ViewFilterExceptionCode.INVALID_VIEW_FILTER_DATA,
+      PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
     );
   });
 });

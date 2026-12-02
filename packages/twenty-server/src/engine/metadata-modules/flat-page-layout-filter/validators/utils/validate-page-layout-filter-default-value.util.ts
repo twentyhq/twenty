@@ -1,6 +1,7 @@
 import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
+import { PageLayoutFilterExceptionCode } from 'src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception';
 import { type PageLayoutFilterDefaultValue } from 'src/engine/metadata-modules/page-layout-filter/types/page-layout-filter-default-value.type';
 import { type FlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/types/failed-flat-entity-validation.type';
 import { getIncompatibleViewFilterOperandError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-incompatible-view-filter-operand-error.util';
@@ -24,5 +25,14 @@ export const validatePageLayoutFilterDefaultValue = (
     getIncompatibleViewFilterOperandError(filter) ??
     getInvalidViewFilterValueError({ ...filter, value: defaultValue.value });
 
-  return isDefined(error) ? [error] : [];
+  if (!isDefined(error)) {
+    return [];
+  }
+
+  return [
+    {
+      ...error,
+      code: PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
+    },
+  ];
 };

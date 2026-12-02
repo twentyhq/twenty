@@ -20,8 +20,11 @@ export class FlatPageLayoutFilterValidatorService {
   public validateFlatPageLayoutFilterCreation({
     flatEntityToValidate: flatPageLayoutFilter,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: { flatPageLayoutMaps },
-  }: UniversalFlatEntityValidationArgs<
-    typeof ALL_METADATA_NAME.pageLayoutFilter
+  }: Pick<
+    UniversalFlatEntityValidationArgs<
+      typeof ALL_METADATA_NAME.pageLayoutFilter
+    >,
+    'flatEntityToValidate' | 'optimisticFlatEntityMapsAndRelatedFlatEntityMaps'
   >): FailedFlatEntityValidation<'pageLayoutFilter', 'create'> {
     const validationResult = getEmptyFlatEntityValidationError({
       flatEntityMinimalInformation: {
@@ -86,8 +89,11 @@ export class FlatPageLayoutFilterValidatorService {
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatPageLayoutFilterMaps: optimisticFlatPageLayoutFilterMaps,
     },
-  }: UniversalFlatEntityValidationArgs<
-    typeof ALL_METADATA_NAME.pageLayoutFilter
+  }: Pick<
+    UniversalFlatEntityValidationArgs<
+      typeof ALL_METADATA_NAME.pageLayoutFilter
+    >,
+    'flatEntityToValidate' | 'optimisticFlatEntityMapsAndRelatedFlatEntityMaps'
   >): FailedFlatEntityValidation<'pageLayoutFilter', 'delete'> {
     const validationResult = getEmptyFlatEntityValidationError({
       flatEntityMinimalInformation: {
@@ -120,8 +126,11 @@ export class FlatPageLayoutFilterValidatorService {
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatPageLayoutFilterMaps: optimisticFlatPageLayoutFilterMaps,
     },
-  }: FlatEntityUpdateValidationArgs<
-    typeof ALL_METADATA_NAME.pageLayoutFilter
+  }: Pick<
+    FlatEntityUpdateValidationArgs<typeof ALL_METADATA_NAME.pageLayoutFilter>,
+    | 'universalIdentifier'
+    | 'flatEntityUpdate'
+    | 'optimisticFlatEntityMapsAndRelatedFlatEntityMaps'
   >): FailedFlatEntityValidation<'pageLayoutFilter', 'update'> {
     const fromFlatPageLayoutFilter = findFlatEntityByUniversalIdentifier({
       universalIdentifier,
