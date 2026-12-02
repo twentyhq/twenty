@@ -137,6 +137,7 @@ export const getToolDisplayMessage = ({
     default: {
       const crudMessage = buildCrudToolStatusMessage({
         toolName,
+        toolInput: input,
         isFinished,
         displayContext,
       });

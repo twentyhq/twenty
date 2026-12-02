@@ -35,6 +35,9 @@ export class ToolIndexEntryDTO {
   objectName?: string;
 
   @Field({ nullable: true })
+  operation?: string;
+
+  @Field({ nullable: true })
   icon?: string;
 
   @Field({

@@ -180,6 +180,7 @@ export { isAiModelTier } from './utils/is-ai-model-tier.util';
 export { isAiSdkPackage } from './utils/is-ai-sdk-package.util';
 export { isCompleteWorkspaceSetupToolPart } from './utils/is-complete-workspace-setup-tool-part.util';
 export { isDataResidencyRegion } from './utils/is-data-residency-region.util';
+export { isDatabaseCrudOperation } from './utils/is-database-crud-operation.util';
 export { isDataResidency } from './utils/is-data-residency.util';
 export type { McpServerToolAnnotationsHints } from './utils/is-destructive-mcp-server-tool.util';
 export { isDestructiveMcpServerTool } from './utils/is-destructive-mcp-server-tool.util';

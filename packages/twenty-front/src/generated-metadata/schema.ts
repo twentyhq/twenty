@@ -7859,6 +7859,7 @@ export type ToolIndexEntry = {
   label: Scalars['String']['output'];
   name: Scalars['String']['output'];
   objectName?: Maybe<Scalars['String']['output']>;
+  operation?: Maybe<Scalars['String']['output']>;
   /** @deprecated No longer set: a tool call renders with its frontComponentId, if any. */
   widgetName?: Maybe<Scalars['String']['output']>;
 };

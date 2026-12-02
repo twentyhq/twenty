@@ -1,10 +1,14 @@
-import { type ToolCategory } from 'twenty-shared/ai';
+import {
+  type DatabaseCrudOperation,
+  type ToolCategory,
+} from 'twenty-shared/ai';
 
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 
 type ToolIndexInfo = {
   category: ToolCategory;
   objectName?: string | null;
+  operation?: DatabaseCrudOperation;
 };
 
 export type ToolDisplayContext = {

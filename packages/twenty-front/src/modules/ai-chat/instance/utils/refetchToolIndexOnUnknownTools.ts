@@ -42,7 +42,7 @@ export const refetchToolIndexOnUnknownTools = ({
       messages
         .flatMap(({ parts }) => parts)
         .filter(isToolUIPart)
-        // generic record calls display as <operation>_<object>, a name the index never lists
+        // the index lists per-object record tools, never the generic ones
         .filter((part) => !isGenericRecordToolName(getToolName(part)))
         .map(
           (part) =>
