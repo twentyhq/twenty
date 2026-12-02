@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import {
   DEFAULT_WORKSPACE_UI_SCALE,
   isWorkspaceUiScale,
@@ -11,6 +12,7 @@ import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomState
 import { useUiScale } from '@/workspace-member/hooks/useUiScale';
 
 export const UiScalePicker = () => {
+  const { t } = useLingui();
   const { uiScaleStep, setUiScaleStep } = useUiScale();
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
   const { memberScaleOptions, workspaceDefaultOption } =
@@ -27,6 +29,7 @@ export const UiScalePicker = () => {
   return (
     <Select<UiScale>
       dropdownId="ui-scale-picker"
+      ariaLabel={t`Scale`}
       dropdownWidthAuto
       fullWidth
       needIconCheck

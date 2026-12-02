@@ -6,6 +6,7 @@ import { useUpdateWorkspaceMemberSettings } from '@/workspace-member/hooks/useUp
 
 import { useInvalidateToolIndex } from '@/ai/hooks/useInvalidateToolIndex';
 import { useInvalidateMetadataStore } from '@/metadata-store/hooks/useInvalidateMetadataStore';
+import { useLingui } from '@lingui/react/macro';
 import { useStore } from 'jotai';
 import { enUS } from 'date-fns/locale';
 import { type APP_LOCALES } from 'twenty-shared/translations';
@@ -17,6 +18,7 @@ import { dynamicActivate } from '~/utils/i18n/dynamicActivate';
 import { logError } from '~/utils/logError';
 
 export const LocalePicker = () => {
+  const { t } = useLingui();
   const store = useStore();
   const [currentWorkspaceMember, setCurrentWorkspaceMember] = useAtomState(
     currentWorkspaceMemberState,
@@ -75,6 +77,7 @@ export const LocalePicker = () => {
   return (
     <Select
       dropdownId="preferred-locale"
+      ariaLabel={t`Language`}
       dropdownWidthAuto
       fullWidth
       withSearchInput
