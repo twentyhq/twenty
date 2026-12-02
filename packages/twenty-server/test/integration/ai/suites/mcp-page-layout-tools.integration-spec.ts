@@ -328,6 +328,23 @@ describe('MCP page layout tools (integration)', () => {
     });
   });
 
+  it('should refuse fieldDisplayMode sent together with type', async () => {
+    const output = await executeToolThroughMcp({
+      toolName: 'update_page_layout_widget',
+      toolArguments: {
+        widgetId: relatedRecordsWidgetId,
+        fieldDisplayMode: FieldDisplayMode.CARD,
+        type: WidgetType.FIELD,
+      },
+    });
+
+    expect(output).toMatchObject({
+      success: false,
+      error:
+        'Send fieldDisplayMode and isUIEditable without configuration, type, objectName or objectMetadataId.',
+    });
+  });
+
   it('should name the regular KANBAN view a widget shows', async () => {
     expect(await getWidget(plainKanbanWidgetId)).toMatchObject({
       widget: { id: plainKanbanWidgetId, layout: 'KANBAN' },
