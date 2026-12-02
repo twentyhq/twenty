@@ -8,6 +8,12 @@ import {
 import { z } from 'zod';
 
 import { type RecordShowParentView } from '@/context-store/types/RecordShowParentView';
+import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
+import { type RecordSort } from '@/object-record/record-sort/types/RecordSort';
+
+type FieldSchemas<TFields> = {
+  [Field in keyof TFields]-?: z.ZodType<TFields[Field]>;
+};
 
 const subFieldNameSchema = z
   .enum(
@@ -22,7 +28,8 @@ const parentViewSchema = z.object({
   parentViewObjectNameSingular: z.string().min(1),
   parentViewFilterGroups: z.array(recordFilterGroupSchema),
   parentViewFilters: z.array(
-    recordFilterSchema.extend({
+    z.object({
+      ...recordFilterSchema.shape,
       id: z.string(),
       type: z.enum([...FILTERABLE_FIELD_TYPES, 'TS_VECTOR']),
       value: z.string(),
@@ -37,13 +44,14 @@ const parentViewSchema = z.object({
           workspaceMemberSubFieldName: z.string().nullish(),
         })
         .nullish(),
-    }),
+    } satisfies FieldSchemas<RecordFilter>),
   ),
   parentViewSorts: z.array(
-    recordSortSchema.extend({
+    z.object({
+      ...recordSortSchema.shape,
       id: z.string(),
       relationTargetFieldMetadataId: z.string().nullish(),
-    }),
+    } satisfies FieldSchemas<RecordSort>),
   ),
 }) satisfies z.ZodType<RecordShowParentView>;
 
