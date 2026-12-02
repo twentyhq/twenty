@@ -1,34 +1,24 @@
-import { useContext } from 'react';
-
 import { useContextStoreObjectMetadataItemOrThrow } from '@/context-store/hooks/useContextStoreObjectMetadataItemOrThrow';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
-import { SplitViewPaneContext } from '@/object-record/record-split-view/contexts/SplitViewPaneContext';
-import { getSplitViewPaneScopedComponentInstanceId } from '@/object-record/record-split-view/utils/getSplitViewPaneScopedComponentInstanceId';
-import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/utils/getRecordIndexIdFromObjectNamePluralAndViewId';
-import { useWorkspaceSurfaceScopedComponentInstanceId } from '@/ui/layout/hooks/useWorkspaceSurfaceScopedComponentInstanceId';
+import { getRecordIndexIdForWorkspaceSurface } from '@/object-record/record-index/utils/getRecordIndexIdForWorkspaceSurface';
+import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 
 export const useRecordIndexIdFromCurrentContextStore = () => {
   const contextStoreCurrentViewId = useAtomComponentStateValue(
     contextStoreCurrentViewIdComponentState,
   );
-  const splitViewPane = useContext(SplitViewPaneContext);
 
   const { objectMetadataItem } = useContextStoreObjectMetadataItemOrThrow();
 
-  const baseRecordIndexId = getRecordIndexIdFromObjectNamePluralAndViewId(
-    objectMetadataItem.namePlural,
-    contextStoreCurrentViewId || '',
-  );
-
-  const surfaceScopedRecordIndexId =
-    useWorkspaceSurfaceScopedComponentInstanceId(baseRecordIndexId);
+  const workspaceSurface = useWorkspaceSurface();
 
   return {
     objectMetadataItem,
-    recordIndexId: getSplitViewPaneScopedComponentInstanceId({
-      componentInstanceId: surfaceScopedRecordIndexId,
-      pane: splitViewPane?.pane,
+    recordIndexId: getRecordIndexIdForWorkspaceSurface({
+      objectNamePlural: objectMetadataItem.namePlural,
+      viewId: contextStoreCurrentViewId ?? '',
+      workspaceSurface,
     }),
   };
 };

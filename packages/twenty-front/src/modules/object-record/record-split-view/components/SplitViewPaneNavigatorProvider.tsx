@@ -1,157 +1,71 @@
 import { type ReactNode, useContext, useMemo } from 'react';
 import {
-  type NavigateOptions,
-  type Navigator,
-  type RouterNavigateOptions,
-  type To,
   UNSAFE_DataRouterContext,
   UNSAFE_NavigationContext,
 } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
 
 import { AppNavigatorContext } from '@/app/contexts/AppNavigatorContext';
+import { type PrepareSplitViewNavigation } from '@/object-record/record-split-view/types/PrepareSplitViewNavigation';
 import { type SplitViewPane } from '@/object-record/record-split-view/types/SplitViewPane';
-import { type SplitViewState } from '@/object-record/record-split-view/types/SplitViewState';
-import { getSplitViewNavigation } from '@/object-record/record-split-view/utils/getSplitViewNavigation';
-import { getSplitViewPaneLocationFromTo } from '@/object-record/record-split-view/utils/getSplitViewPaneLocationFromTo';
-import { getStateWithSplitViewHistoryState } from '@/object-record/record-split-view/utils/getStateWithSplitViewHistoryState';
-import { isSplitViewPanePathname } from '@/object-record/record-split-view/utils/isSplitViewPanePathname';
+import { createSplitViewDataRouter } from '@/object-record/record-split-view/utils/createSplitViewDataRouter';
+import { createSplitViewNavigator } from '@/object-record/record-split-view/utils/createSplitViewNavigator';
 
 type SplitViewPaneNavigatorProviderProps = {
   pane: SplitViewPane;
-  splitView: SplitViewState | null;
+  prepareNavigation?: PrepareSplitViewNavigation;
   children: ReactNode;
 };
 
 export const SplitViewPaneNavigatorProvider = ({
   pane,
-  splitView,
+  prepareNavigation,
   children,
 }: SplitViewPaneNavigatorProviderProps) => {
   const parentNavigationContext = useContext(UNSAFE_NavigationContext);
   const parentDataRouterContext = useContext(UNSAFE_DataRouterContext);
   const parentAppNavigator = useContext(AppNavigatorContext);
-  const parentNavigator = parentNavigationContext.navigator;
 
-  const getPaneNavigation = useMemo(() => {
-    if (!isDefined(splitView)) {
-      return null;
-    }
-
-    const { paneLocations, splitViewHistoryState, revealSecondPane } =
-      splitView;
-
-    return ({ to, state }: { to: To; state: unknown }) => {
-      const destinationLocation = getSplitViewPaneLocationFromTo(to);
-
-      const splitViewNavigation = isSplitViewPanePathname(
-        destinationLocation.pathname,
-      )
-        ? getSplitViewNavigation({
-            pane,
-            paneLocations,
-            splitViewHistoryState,
-            destinationLocation,
-          })
-        : null;
-
-      if (!isDefined(splitViewNavigation)) {
-        return { to, state };
-      }
-
-      if (splitViewNavigation.destinationPane === 'second') {
-        revealSecondPane();
-      }
-
-      return {
-        to: splitViewNavigation.path,
-        state: getStateWithSplitViewHistoryState({
-          state,
-          splitViewHistoryState: splitViewNavigation.splitViewHistoryState,
-        }),
-      };
-    };
-  }, [pane, splitView]);
-
-  const paneNavigator = useMemo<Navigator | null>(() => {
-    if (!isDefined(getPaneNavigation)) {
-      return null;
-    }
-
-    return {
-      ...parentNavigator,
-      push: (to: To, state?: unknown, options?: NavigateOptions) => {
-        const paneNavigation = getPaneNavigation({ to, state });
-
-        parentNavigator.push(paneNavigation.to, paneNavigation.state, options);
-      },
-      replace: (to: To, state?: unknown, options?: NavigateOptions) => {
-        const paneNavigation = getPaneNavigation({ to, state });
-
-        parentNavigator.replace(
-          paneNavigation.to,
-          paneNavigation.state,
-          options,
-        );
-      },
-    };
-  }, [getPaneNavigation, parentNavigator]);
-
-  const navigationContextValue = useMemo(
+  const navigationContext = useMemo(
     () =>
-      isDefined(paneNavigator)
-        ? { ...parentNavigationContext, navigator: paneNavigator }
+      isDefined(prepareNavigation)
+        ? {
+            ...parentNavigationContext,
+            navigator: createSplitViewNavigator({
+              navigator: parentNavigationContext.navigator,
+              prepareNavigation,
+            }),
+          }
         : parentNavigationContext,
-    [paneNavigator, parentNavigationContext],
+    [prepareNavigation, parentNavigationContext],
   );
-
-  const dataRouterContextValue = useMemo(() => {
+  const dataRouterContext = useMemo(() => {
     if (
       pane !== 'first' ||
-      !isDefined(parentDataRouterContext) ||
-      !isDefined(getPaneNavigation)
+      !isDefined(prepareNavigation) ||
+      !isDefined(parentDataRouterContext)
     ) {
       return parentDataRouterContext;
     }
 
-    const { router } = parentDataRouterContext;
-
-    const navigate = (
-      to: To | number | null,
-      options?: RouterNavigateOptions,
-    ) => {
-      if (typeof to === 'number') {
-        return router.navigate(to);
-      }
-
-      if (!isDefined(to)) {
-        return router.navigate(to, options);
-      }
-
-      const paneNavigation = getPaneNavigation({ to, state: options?.state });
-
-      return router.navigate(paneNavigation.to, {
-        ...options,
-        state: paneNavigation.state,
-      });
-    };
-
     return {
       ...parentDataRouterContext,
-      router: new Proxy(router, {
-        get: (target, property, receiver) =>
-          property === 'navigate'
-            ? navigate
-            : Reflect.get(target, property, receiver),
+      router: createSplitViewDataRouter({
+        router: parentDataRouterContext.router,
+        prepareNavigation,
       }),
     };
-  }, [getPaneNavigation, pane, parentDataRouterContext]);
+  }, [pane, prepareNavigation, parentDataRouterContext]);
 
   return (
-    <UNSAFE_DataRouterContext.Provider value={dataRouterContextValue}>
-      <UNSAFE_NavigationContext.Provider value={navigationContextValue}>
+    <UNSAFE_DataRouterContext.Provider value={dataRouterContext}>
+      <UNSAFE_NavigationContext.Provider value={navigationContext}>
         <AppNavigatorContext.Provider
-          value={paneNavigator ?? parentAppNavigator}
+          value={
+            isDefined(prepareNavigation)
+              ? navigationContext.navigator
+              : parentAppNavigator
+          }
         >
           {children}
         </AppNavigatorContext.Provider>

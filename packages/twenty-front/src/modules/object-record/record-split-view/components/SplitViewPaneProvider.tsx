@@ -1,18 +1,14 @@
 import { type ReactNode, useContext, useMemo } from 'react';
-import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 
 import { AppNavigatorContext } from '@/app/contexts/AppNavigatorContext';
 import { SplitViewPaneNavigatorProvider } from '@/object-record/record-split-view/components/SplitViewPaneNavigatorProvider';
-import {
-  SplitViewPaneContext,
-  type SplitViewPaneContextValue,
-} from '@/object-record/record-split-view/contexts/SplitViewPaneContext';
+import { SplitViewPaneContext } from '@/object-record/record-split-view/contexts/SplitViewPaneContext';
+import { useCopySplitViewRecordParentView } from '@/object-record/record-split-view/hooks/useCopySplitViewRecordParentView';
 import { type SplitViewPane } from '@/object-record/record-split-view/types/SplitViewPane';
 import { type SplitViewState } from '@/object-record/record-split-view/types/SplitViewState';
-import { getSplitViewNavigation } from '@/object-record/record-split-view/utils/getSplitViewNavigation';
-import { getSplitViewPaneLocationFromTo } from '@/object-record/record-split-view/utils/getSplitViewPaneLocationFromTo';
-import { getSplitViewSecondPaneClosePath } from '@/object-record/record-split-view/utils/getSplitViewSecondPaneClosePath';
-import { getStateWithSplitViewHistoryState } from '@/object-record/record-split-view/utils/getStateWithSplitViewHistoryState';
+import { createSplitViewPaneNavigation } from '@/object-record/record-split-view/utils/createSplitViewPaneNavigation';
+import { matchRecordPagePath } from '@/object-record/utils/matchRecordPagePath';
 
 type SplitViewPaneProviderProps = {
   pane: SplitViewPane;
@@ -26,60 +22,45 @@ export const SplitViewPaneProvider = ({
   children,
 }: SplitViewPaneProviderProps) => {
   const appNavigator = useContext(AppNavigatorContext);
+  const copyRecordParentView = useCopySplitViewRecordParentView();
 
-  const paneContextValue = useMemo<SplitViewPaneContextValue | null>(() => {
+  const paneControls = useMemo(() => {
     if (!isDefined(splitView)) {
       return null;
     }
 
-    const { paneLocations, splitViewHistoryState } = splitView;
+    const { prepareNavigation, navigate, closeSecondPane } =
+      createSplitViewPaneNavigation({
+        pane,
+        splitView,
+        appNavigator,
+        copyRecordParentView,
+      });
+    const { firstPaneLocation, secondPaneLocation } = splitView.paneLocations;
     const otherPane = pane === 'first' ? 'second' : 'first';
+    const otherPaneLocation =
+      otherPane === 'first' ? firstPaneLocation : secondPaneLocation;
 
     return {
-      pane,
-      paneLocations,
-      isOtherPaneHidden: splitView.hiddenPane === otherPane,
-      toggleOtherPane: () => splitView.togglePane(otherPane),
-      openInPane: (path) => {
-        assertIsDefinedOrThrow(appNavigator);
-
-        const navigation = getSplitViewNavigation({
-          pane,
-          paneLocations,
-          splitViewHistoryState,
-          destinationLocation: getSplitViewPaneLocationFromTo(path),
-          shouldStayInPane: true,
-        });
-
-        if (!isDefined(navigation)) {
-          appNavigator.push(path);
-
-          return;
-        }
-
-        appNavigator.push(
-          navigation.path,
-          getStateWithSplitViewHistoryState({
-            splitViewHistoryState: navigation.splitViewHistoryState,
-          }),
-        );
-      },
-      closeSecondPane: () => {
-        assertIsDefinedOrThrow(appNavigator);
-
-        appNavigator.push(
-          getSplitViewSecondPaneClosePath({
-            paneLocations,
-            splitViewHistoryState,
-          }),
-        );
+      prepareNavigation,
+      contextValue: {
+        pane,
+        isOtherPaneList:
+          matchRecordPagePath(otherPaneLocation.pathname)?.type === 'list',
+        isOtherPaneHidden: splitView.hiddenPane === otherPane,
+        toggleOtherPane: () => splitView.togglePane(otherPane),
+        navigate,
+        closeSecondPane,
       },
     };
-  }, [pane, splitView, appNavigator]);
+  }, [pane, splitView, appNavigator, copyRecordParentView]);
 
   return (
-    <SplitViewPaneNavigatorProvider pane={pane} splitView={splitView}>
-      <SplitViewPaneContext.Provider value={paneContextValue}>
+    <SplitViewPaneNavigatorProvider
+      pane={pane}
+      prepareNavigation={paneControls?.prepareNavigation}
+    >
+      <SplitViewPaneContext.Provider value={paneControls?.contextValue ?? null}>
         {children}
       </SplitViewPaneContext.Provider>
     </SplitViewPaneNavigatorProvider>

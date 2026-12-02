@@ -1,3 +1,4 @@
+import { getRecordPageForPathname } from '@/app/utils/getRecordPageForPathname';
 import { verifyEmailRedirectPathState } from '@/auth/states/verifyEmailRedirectPathState';
 import { ONBOARDING_PATHS } from '@/auth/constants/OnboardingPaths';
 import { ONGOING_USER_CREATION_PATHS } from '@/auth/constants/OngoingUserCreationPaths';
@@ -207,12 +208,9 @@ export const usePageChangeEffectNavigateLocation = () => {
 
   if (
     isMinimalMetadataReady &&
-    someMatchingLocationOf([
-      AppPath.RecordIndexPage,
-      AppPath.RecordIndexSplitViewPage,
-    ]) &&
     isNonEmptyString(objectNamePlural) &&
-    !isDefined(objectMetadataItem)
+    !isDefined(objectMetadataItem) &&
+    getRecordPageForPathname(location.pathname)?.type === 'list'
   ) {
     return AppPath.NotFound;
   }

@@ -3,11 +3,12 @@ import { useLocation } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
 
 import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objectMetadataItemFamilySelector';
+import { useRevealSplitViewSecondPane } from '@/object-record/record-split-view/hooks/useRevealSplitViewSecondPane';
 import { splitViewHiddenPaneFamilyState } from '@/object-record/record-split-view/states/splitViewHiddenPaneFamilyState';
 import { type SplitViewState } from '@/object-record/record-split-view/types/SplitViewState';
 import { getSplitViewHistoryState } from '@/object-record/record-split-view/utils/getSplitViewHistoryState';
 import { getSplitViewPaneLocations } from '@/object-record/record-split-view/utils/getSplitViewPaneLocations';
-import { getSplitViewPaneObjectName } from '@/object-record/record-split-view/utils/getSplitViewPaneObjectName';
+import { matchRecordPagePath } from '@/object-record/utils/matchRecordPagePath';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyState';
 
@@ -17,16 +18,28 @@ export const useSplitViewState = (): SplitViewState | null => {
     () => getSplitViewPaneLocations({ pathname, search, hash }),
     [pathname, search, hash],
   );
-  const firstPaneObjectName = isDefined(paneLocations)
-    ? getSplitViewPaneObjectName(paneLocations.firstPaneLocation.pathname)
+  const firstPaneRoute = isDefined(paneLocations)
+    ? matchRecordPagePath(paneLocations.firstPaneLocation.pathname)
     : null;
   const firstPaneObjectMetadataItem = useAtomFamilySelectorValue(
     objectMetadataItemFamilySelector,
-    firstPaneObjectName ?? { objectName: '', objectNameType: 'plural' },
+    firstPaneRoute?.type === 'record'
+      ? {
+          objectName: firstPaneRoute.objectNameSingular,
+          objectNameType: 'singular',
+        }
+      : {
+          objectName: firstPaneRoute?.objectNamePlural ?? '',
+          objectNameType: 'plural',
+        },
+  );
+  const firstPaneObjectMetadataId = firstPaneObjectMetadataItem?.id ?? '';
+  const revealSecondPane = useRevealSplitViewSecondPane(
+    firstPaneObjectMetadataId,
   );
   const [hiddenPane, setHiddenPane] = useAtomFamilyState(
     splitViewHiddenPaneFamilyState,
-    firstPaneObjectMetadataItem?.id ?? '',
+    firstPaneObjectMetadataId,
   );
 
   return useMemo<SplitViewState | null>(() => {
@@ -40,11 +53,13 @@ export const useSplitViewState = (): SplitViewState | null => {
       hiddenPane,
       togglePane: (pane) =>
         setHiddenPane((currentPane) => (currentPane === pane ? null : pane)),
-      revealSecondPane: () => {
-        if (hiddenPane === 'second') {
-          setHiddenPane(null);
-        }
-      },
+      revealSecondPane,
     };
-  }, [paneLocations, locationState, hiddenPane, setHiddenPane]);
+  }, [
+    paneLocations,
+    locationState,
+    hiddenPane,
+    setHiddenPane,
+    revealSecondPane,
+  ]);
 };

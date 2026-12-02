@@ -4,29 +4,10 @@ import { AppPath, StandardObjectNameSingular } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objectMetadataItemFamilySelector';
-import { getSplitViewPaneLocations } from '@/object-record/record-split-view/utils/getSplitViewPaneLocations';
+import { getRecordPageForPathname } from '@/app/utils/getRecordPageForPathname';
 import { recordPageLayoutByObjectMetadataIdFamilySelector } from '@/page-layout/states/selectors/recordPageLayoutByObjectMetadataIdFamilySelector';
 
 const DASHBOARD_NAME_SINGULAR = StandardObjectNameSingular.Dashboard;
-
-const getRecordPageObjectNameSingular = (location: Location) => {
-  const splitViewPaneLocations = getSplitViewPaneLocations(location);
-
-  const pagePathnames = isDefined(splitViewPaneLocations)
-    ? [
-        splitViewPaneLocations.secondPaneLocation.pathname,
-        splitViewPaneLocations.firstPaneLocation.pathname,
-      ]
-    : [location.pathname];
-
-  return pagePathnames
-    .map(
-      (pagePathname) =>
-        matchPath(AppPath.RecordShowPage, pagePathname)?.params
-          .objectNameSingular,
-    )
-    .find(isDefined);
-};
 
 export const getPageLayoutIdForLocation = ({
   location,
@@ -35,7 +16,9 @@ export const getPageLayoutIdForLocation = ({
   location: Location;
   store: ReturnType<typeof getDefaultStore>;
 }): string | null => {
-  const objectNameSingular = getRecordPageObjectNameSingular(location);
+  const recordPage = getRecordPageForPathname(location.pathname);
+  const objectNameSingular =
+    recordPage?.recordShowPages.at(-1)?.objectNameSingular;
 
   if (isDefined(objectNameSingular)) {
     if (objectNameSingular === DASHBOARD_NAME_SINGULAR) {

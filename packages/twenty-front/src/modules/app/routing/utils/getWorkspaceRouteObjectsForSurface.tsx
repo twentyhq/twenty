@@ -3,59 +3,58 @@ import {
   type WorkspaceSurfaceType,
 } from '@/app/routing/types/WorkspaceRouteObject';
 import { RouteContextStoreProvider } from '@/context-store/components/RouteContextStoreProvider';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
-const getWorkspaceRouteObjects = (
-  routeObjects: WorkspaceRouteObject[],
-  surface: WorkspaceSurfaceType,
-  shouldProvideRouteContextStore: boolean,
-): WorkspaceRouteObject[] =>
-  routeObjects.flatMap((routeObject) => {
-    const isStructuralRoute = routeObject.children !== undefined;
+const getAvailableRouteObjects = ({
+  routeObjects,
+  surface,
+}: {
+  routeObjects: WorkspaceRouteObject[];
+  surface: WorkspaceSurfaceType;
+}): WorkspaceRouteObject[] =>
+  routeObjects.flatMap((route) => {
     const isAvailableOnSurface =
-      routeObject.handle?.workspaceSurfaces.includes(surface) ??
-      (isStructuralRoute || surface === 'main');
+      route.handle?.workspaceSurfaces.includes(surface) ??
+      (isDefined(route.children) || surface === 'main');
 
     if (!isAvailableOnSurface) {
       return [];
     }
 
-    const children = isStructuralRoute
-      ? getWorkspaceRouteObjects(routeObject.children ?? [], surface, false)
-      : undefined;
-
-    if (isStructuralRoute && children?.length === 0) {
-      return [];
+    if (!isDefined(route.children)) {
+      return [{ ...route }];
     }
 
-    return [
-      {
-        ...routeObject,
-        element: shouldProvideRouteContextStore ? (
-          <>
-            <RouteContextStoreProvider />
-            {routeObject.element}
-          </>
-        ) : (
-          routeObject.element
-        ),
-        children,
-      },
-    ];
+    const children = getAvailableRouteObjects({
+      routeObjects: route.children,
+      surface,
+    });
+
+    return isNonEmptyArray(children) ? [{ ...route, children }] : [];
   });
 
-// The main router provides the route context store above its routes, while trees rendered from their
-// own location (the side panel, the split view's second pane) need it inside the routed tree.
 export const getWorkspaceRouteObjectsForSurface = ({
   routeObjects,
   surface,
-  shouldProvideRouteContextStore = surface === 'side-panel',
+  hasLocationOverride = false,
 }: {
   routeObjects: WorkspaceRouteObject[];
   surface: WorkspaceSurfaceType;
-  shouldProvideRouteContextStore?: boolean;
-}) =>
-  getWorkspaceRouteObjects(
-    routeObjects,
-    surface,
-    shouldProvideRouteContextStore,
-  );
+  hasLocationOverride?: boolean;
+}) => {
+  const availableRoutes = getAvailableRouteObjects({ routeObjects, surface });
+
+  if (surface === 'main' && !hasLocationOverride) {
+    return availableRoutes;
+  }
+
+  return availableRoutes.map((route) => ({
+    ...route,
+    element: (
+      <>
+        <RouteContextStoreProvider />
+        {route.element}
+      </>
+    ),
+  }));
+};

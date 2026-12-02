@@ -198,7 +198,7 @@ export const useRecordShowPagePagination = (
     )}${location.hash}`;
 
     if (isDefined(splitViewPane)) {
-      splitViewPane.openInPane(destinationPath);
+      splitViewPane.navigate({ path: destinationPath, shouldStayInPane: true });
 
       return;
     }

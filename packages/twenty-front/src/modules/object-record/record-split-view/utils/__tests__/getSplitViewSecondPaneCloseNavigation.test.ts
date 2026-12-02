@@ -1,4 +1,4 @@
-import { getSplitViewSecondPaneClosePath } from '@/object-record/record-split-view/utils/getSplitViewSecondPaneClosePath';
+import { getSplitViewSecondPaneCloseNavigation } from '@/object-record/record-split-view/utils/getSplitViewSecondPaneCloseNavigation';
 
 const COMPANY_LIST = {
   pathname: '/objects/companies',
@@ -8,7 +8,7 @@ const COMPANY_LIST = {
 const COMPANY_RECORD = { pathname: '/object/company/a', search: '', hash: '' };
 const PERSON_RECORD = { pathname: '/object/person/b', search: '', hash: '' };
 
-describe('getSplitViewSecondPaneClosePath', () => {
+describe('getSplitViewSecondPaneCloseNavigation', () => {
   it.each([
     {
       title: 'brings back the initial list beside pane 1 after a shift',
@@ -19,7 +19,10 @@ describe('getSplitViewSecondPaneClosePath', () => {
       splitViewHistoryState: {
         initialListPath: '/objects/companies?viewId=all',
       },
-      expectedPath: '/objects/companies/split/object/company/a?viewId=all',
+      expected: {
+        path: '/objects/companies/split/object/company/a?viewId=all',
+        restoresList: true,
+      },
     },
     {
       title: 'leaves a record in pane 1 alone without an initial list',
@@ -28,7 +31,7 @@ describe('getSplitViewSecondPaneClosePath', () => {
         secondPaneLocation: PERSON_RECORD,
       },
       splitViewHistoryState: {},
-      expectedPath: '/object/company/a',
+      expected: { path: '/object/company/a', restoresList: false },
     },
     {
       title: 'leaves a list in pane 1 alone',
@@ -39,11 +42,14 @@ describe('getSplitViewSecondPaneClosePath', () => {
       splitViewHistoryState: {
         initialListPath: '/objects/people',
       },
-      expectedPath: '/objects/companies?viewId=all',
+      expected: { path: '/objects/companies?viewId=all', restoresList: false },
     },
-  ])('$title', ({ paneLocations, splitViewHistoryState, expectedPath }) => {
+  ])('$title', ({ paneLocations, splitViewHistoryState, expected }) => {
     expect(
-      getSplitViewSecondPaneClosePath({ paneLocations, splitViewHistoryState }),
-    ).toBe(expectedPath);
+      getSplitViewSecondPaneCloseNavigation({
+        paneLocations,
+        splitViewHistoryState,
+      }),
+    ).toEqual(expected);
   });
 });

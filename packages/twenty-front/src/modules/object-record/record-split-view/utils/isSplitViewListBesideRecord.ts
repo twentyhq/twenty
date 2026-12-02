@@ -1,12 +1,9 @@
-import { matchPath } from 'react-router-dom';
-import { AppPath } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
-
 import { type SplitViewPaneLocations } from '@/object-record/record-split-view/types/SplitViewPaneLocations';
+import { matchRecordPagePath } from '@/object-record/utils/matchRecordPagePath';
 
 export const isSplitViewListBesideRecord = ({
   firstPaneLocation,
   secondPaneLocation,
 }: SplitViewPaneLocations) =>
-  isDefined(matchPath(AppPath.RecordIndexPage, firstPaneLocation.pathname)) &&
-  isDefined(matchPath(AppPath.RecordShowPage, secondPaneLocation.pathname));
+  matchRecordPagePath(firstPaneLocation.pathname)?.type === 'list' &&
+  matchRecordPagePath(secondPaneLocation.pathname)?.type === 'record';

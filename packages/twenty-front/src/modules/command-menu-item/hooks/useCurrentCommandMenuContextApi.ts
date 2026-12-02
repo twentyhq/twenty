@@ -1,4 +1,3 @@
-import { useContext } from 'react';
 import { aiChatThreadParticipantsState } from '@/ai-chat/threads/states/aiChatThreadParticipantsState';
 import { inboxNamesByLegacyNameSelector } from '@/ai-chat/states/selectors/inboxNamesByLegacyNameSelector';
 import { inboxSelectedChannelViewSelector } from '@/inbox/states/selectors/inboxSelectedChannelViewSelector';
@@ -10,7 +9,6 @@ import { commandMenuTargetObjectPermissionsSelector } from '@/command-menu-item/
 import { getCommandMenuContextApiObjectPermissions } from '@/command-menu-item/utils/getCommandMenuContextApiObjectPermissions';
 import { contextStoreCurrentCoreObjectNameComponentState } from '@/context-store/states/contextStoreCurrentCoreObjectNameComponentState';
 import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context-store/states/contextStoreCurrentObjectMetadataItemIdComponentState';
-import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { useContextStoreInstanceId } from '@/context-store/hooks/useContextStoreInstanceId';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { contextStoreCurrentPageTypeComponentState } from '@/context-store/states/contextStoreCurrentPageTypeComponentState';
@@ -19,14 +17,12 @@ import { contextStoreTargetedRecordsRuleComponentState } from '@/context-store/s
 import { useNavigationMenuItemsData } from '@/navigation-menu-item/display/hooks/useNavigationMenuItemsData';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { useObjectPermissionsForObject } from '@/object-record/hooks/useObjectPermissionsForObject';
-import { SplitViewPaneContext } from '@/object-record/record-split-view/contexts/SplitViewPaneContext';
-import { getSplitViewPaneScopedComponentInstanceId } from '@/object-record/record-split-view/utils/getSplitViewPaneScopedComponentInstanceId';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { hasAnySoftDeleteFilterOnViewComponentSelector } from '@/object-record/record-filter/states/hasAnySoftDeleteFilterOnView';
 import { recordPermissionsByRecordIdFamilySelector } from '@/object-record/record-sharing/states/recordPermissionsByRecordIdFamilySelector';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { recordStoreRecordsSelector } from '@/object-record/record-store/states/selectors/recordStoreRecordsSelector';
-import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/utils/getRecordIndexIdFromObjectNamePluralAndViewId';
+import { getRecordIndexIdForWorkspaceSurface } from '@/object-record/record-index/utils/getRecordIndexIdForWorkspaceSurface';
 import { currentPageLayoutIdState } from '@/page-layout/states/currentPageLayoutIdState';
 import { permissionFlagMapSelector } from '@/settings/roles/states/permissionFlagMapSelector';
 import { getWorkspaceFeatureFlagsMap } from '@/workspace/utils/getWorkspaceFeatureFlagsMap';
@@ -50,7 +46,6 @@ import { isInboxPath } from '~/utils/isInboxPath';
 
 export const useCurrentCommandMenuContextApi = (): CommandMenuContextApi => {
   const workspaceSurface = useWorkspaceSurface();
-  const splitViewPane = useContext(SplitViewPaneContext);
   const isInSidePanel = workspaceSurface.type === 'side-panel';
   const contextStoreInstanceId = useContextStoreInstanceId();
   const location = useLocation();
@@ -172,19 +167,11 @@ export const useCurrentCommandMenuContextApi = (): CommandMenuContextApi => {
     viewId: contextStoreCurrentViewId ?? '',
   });
 
-  const baseRecordIndexId = getRecordIndexIdFromObjectNamePluralAndViewId(
-    objectMetadataItem?.namePlural ?? '',
-    contextStoreCurrentViewId ?? '',
-  );
-  const surfaceScopedRecordIndexId =
-    isInSidePanel &&
-    (workspaceSurface.ownsRouteLocation ||
-      contextStoreInstanceId !== MAIN_CONTEXT_STORE_INSTANCE_ID)
-      ? `${baseRecordIndexId}-${workspaceSurface.instanceId}`
-      : baseRecordIndexId;
-  const recordIndexId = getSplitViewPaneScopedComponentInstanceId({
-    componentInstanceId: surfaceScopedRecordIndexId,
-    pane: splitViewPane?.pane,
+  const recordIndexId = getRecordIndexIdForWorkspaceSurface({
+    objectNamePlural: objectMetadataItem?.namePlural ?? '',
+    viewId: contextStoreCurrentViewId ?? '',
+    workspaceSurface,
+    contextStoreInstanceId,
   });
 
   const hasAnySoftDeleteFilterOnView = useAtomComponentSelectorValue(

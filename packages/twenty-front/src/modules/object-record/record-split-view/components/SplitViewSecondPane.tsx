@@ -1,11 +1,11 @@
 import { WorkspaceRoutes } from '@/app/routing/components/WorkspaceRoutes';
 import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
 import { SPLIT_VIEW_SECOND_PANE_INSTANCE_ID } from '@/object-record/record-split-view/constants/SplitViewSecondPaneInstanceId';
-import { type SplitViewPaneLocation } from '@/object-record/record-split-view/types/SplitViewPaneLocation';
+import { type Path } from 'react-router-dom';
 import { WorkspaceSurfaceContext } from '@/ui/layout/contexts/WorkspaceSurfaceContext';
 
 type SplitViewSecondPaneProps = {
-  location: SplitViewPaneLocation;
+  location: Path;
 };
 
 export const SplitViewSecondPane = ({ location }: SplitViewSecondPaneProps) => (
@@ -19,7 +19,7 @@ export const SplitViewSecondPane = ({ location }: SplitViewSecondPaneProps) => (
         ownsRouteLocation: false,
       }}
     >
-      <WorkspaceRoutes location={location} shouldProvideRouteContextStore />
+      <WorkspaceRoutes location={location} />
     </WorkspaceSurfaceContext.Provider>
   </ContextStoreComponentInstanceContext.Provider>
 );

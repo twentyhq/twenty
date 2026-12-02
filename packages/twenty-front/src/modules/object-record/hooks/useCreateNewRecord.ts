@@ -1,25 +1,20 @@
+import { useStore } from 'jotai';
+import { useCallback } from 'react';
+import { isDefined } from 'twenty-shared/utils';
+import { v4 } from 'uuid';
+
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
+import { getFieldMetadataItemGqlFieldName } from '@/object-metadata/utils/getFieldMetadataItemGqlFieldName';
 import { getLabelIdentifierFieldMetadataItem } from '@/object-metadata/utils/getLabelIdentifierFieldMetadataItem';
 import { useBuildRecordInputFromRLSPredicates } from '@/object-record/hooks/useBuildRecordInputFromRLSPredicates';
-import { useRecordCreationForm } from '@/object-record/record-form/hooks/useRecordCreationForm';
 import { useCreateOneRecord } from '@/object-record/hooks/useCreateOneRecord';
-import { getFieldMetadataItemGqlFieldName } from '@/object-metadata/utils/getFieldMetadataItemGqlFieldName';
-import { useResolveOpenRecordIn } from '@/object-record/record-index/hooks/useResolveOpenRecordIn';
-import { useOpenRecordBesideList } from '@/object-record/record-split-view/hooks/useOpenRecordBesideList';
-import { isRecordOpenedInSplitView } from '@/object-record/record-split-view/utils/isRecordOpenedInSplitView';
+import { useOpenRecord } from '@/object-record/hooks/useOpenRecord';
+import { useRecordCreationForm } from '@/object-record/record-form/hooks/useRecordCreationForm';
 import { useUpsertRecordsInStore } from '@/object-record/record-store/hooks/useUpsertRecordsInStore';
 import { newRecordTitleCellToOpenState } from '@/object-record/record-title-cell/states/newRecordTitleCellToOpenState';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { type OnRecordCreated } from '@/object-record/types/OnRecordCreated';
-import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
-import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
-import { useStore } from 'jotai';
-import { useCallback } from 'react';
-import { AppPath, OpenRecordIn } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
-import { useNavigateApp } from '~/hooks/useNavigateApp';
 
 type UseCreateNewRecordProps = {
   objectMetadataItem: EnrichedObjectMetadataItem;
@@ -34,10 +29,7 @@ export const useCreateNewRecord = ({
 }: UseCreateNewRecordProps) => {
   const store = useStore();
 
-  const { openRecordInSidePanel } = useOpenRecordInSidePanel();
-  const workspaceSurface = useWorkspaceSurface();
-
-  const openRecordIn = useResolveOpenRecordIn(objectMetadataItem.nameSingular);
+  const { openRecord, opensInSidePanel } = useOpenRecord(objectMetadataItem);
 
   const { closeSidePanelMenu } = useSidePanelMenu();
 
@@ -49,9 +41,6 @@ export const useCreateNewRecord = ({
   const { upsertRecordsInStore } = useUpsertRecordsInStore();
 
   const { requestRecordCreation } = useRecordCreationForm();
-
-  const navigate = useNavigateApp();
-  const { openRecordBesideList } = useOpenRecordBesideList();
 
   const { buildRecordInputFromRLSPredicates } =
     useBuildRecordInputFromRLSPredicates({
@@ -126,48 +115,25 @@ export const useCreateNewRecord = ({
           ],
         );
 
-      if (workspaceSurface.type === 'side-panel') {
-        openRecordInSidePanel({
+      if (
+        !opensInSidePanel &&
+        shouldOpenLabelIdentifierInEditMode &&
+        isDefined(labelIdentifierFieldMetadataItem)
+      ) {
+        store.set(newRecordTitleCellToOpenState.atom, {
           recordId,
-          objectNameSingular: objectMetadataItem.nameSingular,
-          isNewRecord: shouldOpenLabelIdentifierInEditMode,
-          resetNavigationStack: false,
-        });
-      } else if (openRecordIn === OpenRecordIn.SIDE_PANEL) {
-        openRecordInSidePanel({
-          recordId,
-          objectNameSingular: objectMetadataItem.nameSingular,
-          isNewRecord: shouldOpenLabelIdentifierInEditMode,
-        });
-      } else {
-        if (
-          shouldOpenLabelIdentifierInEditMode &&
-          isDefined(labelIdentifierFieldMetadataItem)
-        ) {
-          store.set(newRecordTitleCellToOpenState.atom, {
-            recordId,
-            fieldName: labelIdentifierFieldMetadataItem.name,
-          });
-        }
-
-        closeSidePanelMenu();
-
-        if (
-          isRecordOpenedInSplitView({
-            openRecordIn,
-            workspaceSurfaceType: workspaceSurface.type,
-          })
-        ) {
-          openRecordBesideList({ objectMetadataItem, recordId });
-
-          return createdRecord;
-        }
-
-        navigate(AppPath.RecordShowPage, {
-          objectNameSingular: objectMetadataItem.nameSingular,
-          objectRecordId: recordId,
+          fieldName: labelIdentifierFieldMetadataItem.name,
         });
       }
+
+      if (!opensInSidePanel) {
+        closeSidePanelMenu();
+      }
+
+      openRecord({
+        recordId,
+        isNewRecord: shouldOpenLabelIdentifierInEditMode,
+      });
 
       return createdRecord;
     },
@@ -176,13 +142,10 @@ export const useCreateNewRecord = ({
       buildRecordInput,
       createAndStoreRecord,
       store,
-      navigate,
-      openRecordBesideList,
+      openRecord,
+      opensInSidePanel,
       objectMetadataItem,
-      openRecordInSidePanel,
-      openRecordIn,
       closeSidePanelMenu,
-      workspaceSurface.type,
       requestRecordCreation,
     ],
   );

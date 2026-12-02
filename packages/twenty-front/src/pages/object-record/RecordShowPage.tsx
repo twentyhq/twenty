@@ -1,15 +1,15 @@
 import { useContext } from 'react';
 import { useParams } from 'react-router-dom';
+import { OpenRecordIn } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { NavigatePreservingSearchAndHash } from '@/app/routing/components/NavigatePreservingSearchAndHash';
 import { findCoreObjectShowPage } from '@/object-core/utils/findCoreObjectShowPage';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
+import { useRecordOpeningDestination } from '@/object-record/hooks/useRecordOpeningDestination';
 import { RecordShowPageContent } from '@/object-record/record-show/components/RecordShowPageContent';
 import { SplitViewPaneContext } from '@/object-record/record-split-view/contexts/SplitViewPaneContext';
-import { useIsRecordOpenedInSplitView } from '@/object-record/record-split-view/hooks/useIsRecordOpenedInSplitView';
 import { getRecordBesideListSplitViewPath } from '@/object-record/record-split-view/utils/getRecordBesideListSplitViewPath';
-import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { WorkspaceRouteUnavailable } from '@/ui/layout/page/components/WorkspaceRouteUnavailable';
 
 export const RecordShowPage = () => {
@@ -18,21 +18,17 @@ export const RecordShowPage = () => {
     objectRecordId,
     '*': splitViewSecondPanePathname,
   } = useParams();
-  const workspaceSurface = useWorkspaceSurface();
   const splitViewPane = useContext(SplitViewPaneContext);
+  const { openRecordIn, isInSidePanel } = useRecordOpeningDestination(
+    objectNameSingular ?? '',
+  );
   const { objectMetadataItems } = useObjectMetadataItems();
-  const isRecordOpenedInSplitView =
-    useIsRecordOpenedInSplitView(objectNameSingular);
-
   const routeObjectMetadataItem = objectMetadataItems.find(
     (objectMetadataItem) =>
       objectMetadataItem.nameSingular === objectNameSingular,
   );
 
-  if (
-    workspaceSurface.type === 'side-panel' &&
-    !isDefined(routeObjectMetadataItem)
-  ) {
+  if (isInSidePanel && !isDefined(routeObjectMetadataItem)) {
     return <WorkspaceRouteUnavailable />;
   }
 
@@ -40,7 +36,7 @@ export const RecordShowPage = () => {
     isDefined(splitViewPane) || isDefined(splitViewSecondPanePathname);
 
   const shouldOpenBesideList =
-    isRecordOpenedInSplitView &&
+    openRecordIn === OpenRecordIn.SPLIT_VIEW &&
     !isInSplitView &&
     isDefined(routeObjectMetadataItem) &&
     isDefined(objectRecordId);
