@@ -121,11 +121,10 @@ const taskFlatFieldMetadatas = [
   }),
 ];
 
-const FLAT_ENTITY_MAPS: PageLayoutWidgetViewToolMaps = {
-  flatPageLayoutWidgetMaps: createEmptyFlatEntityMaps(),
-  flatPageLayoutTabMaps: createEmptyFlatEntityMaps(),
-  flatPageLayoutMaps: createEmptyFlatEntityMaps(),
-  flatObjectMetadataMaps: createEmptyFlatEntityMaps(),
+const FLAT_ENTITY_MAPS: Pick<
+  PageLayoutWidgetViewToolMaps,
+  'flatFieldMetadataMaps'
+> = {
   flatFieldMetadataMaps: [
     ...companyFlatFieldMetadatas,
     ...workspaceMemberFlatFieldMetadatas,
@@ -135,11 +134,6 @@ const FLAT_ENTITY_MAPS: PageLayoutWidgetViewToolMaps = {
       addFlatEntityToFlatEntityMapsOrThrow({ flatEntity, flatEntityMaps }),
     createEmptyFlatEntityMaps(),
   ),
-  flatViewMaps: createEmptyFlatEntityMaps(),
-  flatViewFieldMaps: createEmptyFlatEntityMaps(),
-  flatViewFilterMaps: createEmptyFlatEntityMaps(),
-  flatViewFilterGroupMaps: createEmptyFlatEntityMaps(),
-  flatViewSortMaps: createEmptyFlatEntityMaps(),
 };
 
 const buildFlatWidget = ({
