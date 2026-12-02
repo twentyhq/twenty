@@ -48,7 +48,6 @@ import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object
 import { isMorphOrRelationFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-morph-or-relation-flat-field-metadata.util';
 import { type RelationTargetObjectMetadataById } from 'src/engine/core-modules/record-crud/types/relation-target-object-metadata-for-tool-schema.type';
 
-// Deprecated for the generic record tools; kept for agent runs, MCP direct/meta and the code interpreter (twentyhq/core-team-issues#3229)
 @Injectable()
 export class DatabaseToolProvider implements ToolProvider {
   readonly category = ToolCategory.DATABASE_CRUD;

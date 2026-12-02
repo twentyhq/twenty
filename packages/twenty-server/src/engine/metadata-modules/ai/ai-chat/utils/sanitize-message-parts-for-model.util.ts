@@ -6,11 +6,11 @@ import { finalizeDanglingToolParts } from 'src/engine/metadata-modules/ai/ai-his
 export const sanitizeMessagePartsForModel = ({
   messages,
   directlyCallableToolNames,
-  perObjectRecordToolNames,
+  replacedRecordToolNames,
 }: {
   messages: ExtendedUIMessage[];
   directlyCallableToolNames: ReadonlySet<string>;
-  perObjectRecordToolNames: ReadonlySet<string>;
+  replacedRecordToolNames: ReadonlySet<string>;
 }): ExtendedUIMessage[] =>
   messages.map((message) => ({
     ...message,
@@ -19,6 +19,6 @@ export const sanitizeMessagePartsForModel = ({
         message.parts.filter((part) => part.type !== 'reasoning'),
       ),
       directlyCallableToolNames,
-      perObjectRecordToolNames,
+      replacedRecordToolNames,
     }),
   }));

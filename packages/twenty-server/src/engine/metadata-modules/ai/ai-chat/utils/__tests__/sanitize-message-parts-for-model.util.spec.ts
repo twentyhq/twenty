@@ -49,7 +49,7 @@ describe('sanitizeMessagePartsForModel', () => {
     const result = sanitizeMessagePartsForModel({
       messages,
       directlyCallableToolNames: DIRECTLY_CALLABLE,
-      perObjectRecordToolNames: new Set(),
+      replacedRecordToolNames: new Set(),
     });
 
     expect(result).toHaveLength(1);
@@ -70,7 +70,7 @@ describe('sanitizeMessagePartsForModel', () => {
     const result = sanitizeMessagePartsForModel({
       messages,
       directlyCallableToolNames: DIRECTLY_CALLABLE,
-      perObjectRecordToolNames: new Set(),
+      replacedRecordToolNames: new Set(),
     });
 
     expect(result).toHaveLength(1);
@@ -93,7 +93,7 @@ describe('sanitizeMessagePartsForModel', () => {
     const result = sanitizeMessagePartsForModel({
       messages,
       directlyCallableToolNames: DIRECTLY_CALLABLE,
-      perObjectRecordToolNames: new Set(),
+      replacedRecordToolNames: new Set(),
     });
 
     expect(result[0].parts).toHaveLength(2);
@@ -120,7 +120,7 @@ describe('sanitizeMessagePartsForModel', () => {
     const result = sanitizeMessagePartsForModel({
       messages,
       directlyCallableToolNames: DIRECTLY_CALLABLE,
-      perObjectRecordToolNames: new Set(),
+      replacedRecordToolNames: new Set(),
     });
 
     expect(result).toEqual(messages);

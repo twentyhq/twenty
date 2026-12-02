@@ -1,13 +1,13 @@
 import { type ExtendedUIMessagePart } from 'twenty-shared/ai';
 
-import { GENERIC_RECORD_TOOL_NAMES } from 'src/engine/core-modules/tool-provider/tools/generic-record-tools.tool';
+import { GENERIC_RECORD_TOOL_NAMES } from 'src/engine/core-modules/tool-provider/constants/generic-record-tool-names.constant';
 import { guideUncallableToolCallsToMetaTool } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/guide-uncallable-tool-calls-to-meta-tool.util';
 
 const DIRECTLY_CALLABLE = new Set(['execute_tool', 'learn_tools']);
 
 const NO_GENERIC_TOOLS = {
   directlyCallableToolNames: DIRECTLY_CALLABLE,
-  perObjectRecordToolNames: new Set<string>(),
+  replacedRecordToolNames: new Set<string>(),
 };
 
 const WITH_GENERIC_TOOLS = {
@@ -15,7 +15,7 @@ const WITH_GENERIC_TOOLS = {
     ...DIRECTLY_CALLABLE,
     ...GENERIC_RECORD_TOOL_NAMES,
   ]),
-  perObjectRecordToolNames: new Set(['find_many_people']),
+  replacedRecordToolNames: new Set(['find_many_people']),
 };
 
 const buildToolPart = (

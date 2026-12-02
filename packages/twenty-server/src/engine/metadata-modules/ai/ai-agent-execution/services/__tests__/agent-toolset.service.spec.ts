@@ -2,7 +2,8 @@ import { ToolCategory } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type ToolRegistryService } from 'src/engine/core-modules/tool-provider/services/tool-registry.service';
-import { GENERIC_RECORD_TOOL_NAMES } from 'src/engine/core-modules/tool-provider/tools/generic-record-tools.tool';
+import { GENERIC_RECORD_TOOL_NAMES } from 'src/engine/core-modules/tool-provider/constants/generic-record-tool-names.constant';
+import { type RecordToolStyle } from 'src/engine/core-modules/tool-provider/types/record-tool-style.type';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
 import { executeToolFromToolSet } from 'src/engine/core-modules/tool-provider/utils/execute-tool-from-tool-set.util';
 import { AgentToolsetService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-toolset.service';
@@ -50,7 +51,9 @@ const TOOL_CATALOG: ToolIndexEntry[] = [
   buildCrudEntry({ operation: 'create_many' }),
 ];
 
-const buildAssistantToolset = async () => {
+const buildAssistantToolset = async (
+  recordToolStyle: RecordToolStyle = 'generic',
+) => {
   const toolRegistry = {
     buildToolIndex: jest.fn().mockResolvedValue(TOOL_CATALOG),
     getToolsByName: jest.fn().mockResolvedValue({}),
@@ -80,6 +83,7 @@ const buildAssistantToolset = async () => {
       toolContext: { workspaceId: 'workspace-id' },
       excludedToolNames: new Set(),
       preloadedToolNames: [],
+      recordToolStyle,
     },
     registeredModel: {} as RegisteredAiModel,
     aiDataPolicy: {
@@ -115,6 +119,23 @@ describe('AgentToolsetService assistant toolset', () => {
     );
 
     expect(output).toMatchObject({ notFound: ['update_one_company'] });
+  });
+
+  it('should offer per-object record tools through learn_tools in the per-object style', async () => {
+    const { tools } = await buildAssistantToolset('perObject');
+
+    expect(Object.keys(tools)).not.toContain('find_records');
+
+    const output = await executeToolFromToolSet(
+      tools,
+      'learn_tools',
+      { toolNames: ['update_one_company'] },
+      ToolCategory.DATABASE_CRUD,
+    );
+
+    expect(output).toMatchObject({
+      message: expect.stringContaining('Learned 1 tool: update_one_company'),
+    });
   });
 
   it('should propose a generic record write as the per-object operation it runs', async () => {
