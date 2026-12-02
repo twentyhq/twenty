@@ -2041,6 +2041,7 @@ export type CreatePageLayoutInput = {
 };
 
 export type CreatePageLayoutTabInput = {
+  conditionalAvailability?: InputMaybe<Scalars['JSON']['input']>;
   layoutMode?: InputMaybe<PageLayoutTabLayoutMode>;
   pageLayoutId: Scalars['UUID']['input'];
   position?: InputMaybe<Scalars['Float']['input']>;
@@ -6054,6 +6055,7 @@ export type PageLayout = {
 export type PageLayoutTab = {
   __typename?: 'PageLayoutTab';
   applicationId: Scalars['UUID']['output'];
+  conditionalAvailability?: Maybe<Scalars['JSON']['output']>;
   createdAt: Scalars['DateTime']['output'];
   deletedAt?: Maybe<Scalars['DateTime']['output']>;
   icon?: Maybe<Scalars['String']['output']>;
@@ -8277,6 +8279,7 @@ export type UpdatePageLayoutInput = {
 };
 
 export type UpdatePageLayoutTabInput = {
+  conditionalAvailability?: InputMaybe<Scalars['JSON']['input']>;
   icon?: InputMaybe<Scalars['String']['input']>;
   layoutMode?: InputMaybe<PageLayoutTabLayoutMode>;
   position?: InputMaybe<Scalars['Float']['input']>;
@@ -8284,6 +8287,7 @@ export type UpdatePageLayoutTabInput = {
 };
 
 export type UpdatePageLayoutTabWithWidgetsInput = {
+  conditionalAvailability?: InputMaybe<Scalars['JSON']['input']>;
   icon?: InputMaybe<Scalars['String']['input']>;
   id: Scalars['UUID']['input'];
   layoutMode?: InputMaybe<PageLayoutTabLayoutMode>;
