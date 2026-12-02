@@ -21,11 +21,13 @@ const buildFlatObject = ({
   nameSingular,
   namePlural,
   isSearchable = true,
+  isActive = true,
 }: {
   id: string;
   nameSingular: string;
   namePlural: string;
   isSearchable?: boolean;
+  isActive?: boolean;
 }) =>
   ({
     id,
@@ -33,6 +35,7 @@ const buildFlatObject = ({
     nameSingular,
     namePlural,
     isSearchable,
+    isActive,
   }) as FlatObjectMetadata;
 
 const FLAT_OBJECTS = [
@@ -57,10 +60,27 @@ const FLAT_OBJECTS = [
     namePlural: 'noteTargets',
     isSearchable: false,
   }),
+  buildFlatObject({
+    id: 'archived-id',
+    nameSingular: 'archived',
+    namePlural: 'archiveds',
+    isActive: false,
+  }),
+  buildFlatObject({
+    id: 'message-id',
+    nameSingular: 'message',
+    namePlural: 'messages',
+  }),
 ];
 
 const buildTool = ({
-  readableObjectMetadataIds = ['company-id', 'person-id', 'note-target-id'],
+  readableObjectMetadataIds = [
+    'company-id',
+    'person-id',
+    'note-target-id',
+    'archived-id',
+    'message-id',
+  ],
   hasRole = true,
 }: {
   readableObjectMetadataIds?: string[];
@@ -253,6 +273,25 @@ describe('SearchRecordsTool', () => {
       expect(searchService.search).toHaveBeenCalledWith(
         expect.objectContaining({ includedObjectNameSingulars: ['company'] }),
       );
+    });
+
+    it('should refuse a deactivated object and a message object, as the search bar skips them', async () => {
+      const { tool, searchService } = buildTool();
+
+      const output = await tool.execute({
+        input: {
+          query: 'Acme',
+          limit: 10,
+          objectNames: ['archived', 'messages'],
+        },
+        context: { workspaceId: WORKSPACE_ID, authContext: AUTH_CONTEXT },
+      });
+
+      expect(output.success).toBe(false);
+      expect(output.error).toBe(
+        'Not a searchable object you can read: archived, messages. Searchable objects: company, person.',
+      );
+      expect(searchService.search).not.toHaveBeenCalled();
     });
 
     it('should refuse an object the caller cannot read, naming the searchable ones', async () => {
