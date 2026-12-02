@@ -168,7 +168,7 @@ export const WorkspaceHeaderShowsEveryItemTypeWithoutScrolling: Story = {
       ],
       draft: [],
       status: 'up-to-date',
-    } as never);
+    });
 
     return () =>
       jotaiStore.set(navigationMenuItemsAtom, previousNavigationMenuItems);
