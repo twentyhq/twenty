@@ -116,9 +116,24 @@ export class ChannelVisibilityRoleWideAccessRevokeService {
       'flatFieldMetadataMaps',
     ]);
 
+    const { twentyStandardFlatApplication, workspaceCustomFlatApplication } =
+      await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
+        { workspaceId },
+      );
+    const workspaceOwnedApplicationUniversalIdentifiers = [
+      twentyStandardFlatApplication.universalIdentifier,
+      workspaceCustomFlatApplication.universalIdentifier,
+    ];
+
     const userRoles = Object.values(flatRoleMaps.byUniversalIdentifier)
       .filter(isDefined)
-      .filter(({ canBeAssignedToUsers }) => canBeAssignedToUsers);
+      .filter(
+        ({ canBeAssignedToUsers, applicationUniversalIdentifier }) =>
+          canBeAssignedToUsers &&
+          workspaceOwnedApplicationUniversalIdentifiers.includes(
+            applicationUniversalIdentifier,
+          ),
+      );
     const channelObjectUniversalIdentifiers =
       CHANNEL_OBJECT_UNIVERSAL_IDENTIFIERS.filter((objectUniversalIdentifier) =>
         isDefined(
@@ -131,10 +146,6 @@ export class ChannelVisibilityRoleWideAccessRevokeService {
       flatObjectPermissionMaps.byUniversalIdentifier,
     ).filter(isDefined);
 
-    const { twentyStandardFlatApplication } =
-      await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
-        { workspaceId },
-      );
     const now = new Date().toISOString();
 
     const operationsByApplicationUniversalIdentifier = new Map<
