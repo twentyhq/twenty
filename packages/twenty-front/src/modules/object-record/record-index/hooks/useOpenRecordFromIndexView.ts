@@ -20,10 +20,10 @@ import { useNavigateApp } from '~/hooks/useNavigateApp';
 export const useOpenRecordFromIndexView = () => {
   const { recordIndexId, objectNameSingular, objectMetadataItem } =
     useRecordIndexContextOrThrow();
-  const currentObjectId = useAtomComponentStateCallbackState(
+  const currentObjectMetadataItemIdState = useAtomComponentStateCallbackState(
     contextStoreCurrentObjectMetadataItemIdComponentState,
   );
-  const currentViewId = useAtomComponentStateCallbackState(
+  const currentViewIdState = useAtomComponentStateCallbackState(
     contextStoreCurrentViewIdComponentState,
   );
 
@@ -63,8 +63,8 @@ export const useOpenRecordFromIndexView = () => {
       const parentView = {
         parentViewComponentId: recordIndexId,
         parentViewId:
-          store.get(currentObjectId) === objectMetadataItem.id
-            ? store.get(currentViewId)
+          store.get(currentObjectMetadataItemIdState) === objectMetadataItem.id
+            ? store.get(currentViewIdState)
             : undefined,
         parentViewObjectNameSingular: objectNameSingular,
         parentViewFilterGroups,
@@ -123,8 +123,8 @@ export const useOpenRecordFromIndexView = () => {
       }
     },
     [
-      currentObjectId,
-      currentViewId,
+      currentObjectMetadataItemIdState,
+      currentViewIdState,
       objectMetadataItem.id,
       currentRecordFilters,
       currentRecordSorts,

@@ -6,14 +6,15 @@ import { useAdjacentRecordId } from '@/object-record/record-show/hooks/useAdjace
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { getJestMetadataAndApolloMocksWrapper } from '~/testing/jest/getJestMetadataAndApolloMocksWrapper';
 
+type PaginationQuery = Pick<
+  UseFindManyRecordsParams<ObjectRecord>,
+  'skip' | 'recordGqlFields' | 'cursorFilter'
+>;
+
 const mockRecord = { cursorId: 'previous-record', boundaryId: 'first-record' };
 
 const mockFindManyRecords = jest.fn(
-  ({
-    skip = false,
-    recordGqlFields,
-    cursorFilter,
-  }: UseFindManyRecordsParams<ObjectRecord>) => {
+  ({ skip = false, recordGqlFields, cursorFilter }: PaginationQuery) => {
     if (isDefined(recordGqlFields?.deletedAt)) {
       return {
         records: [{ id: mockRecord.cursorId }],
@@ -31,8 +32,7 @@ const mockFindManyRecords = jest.fn(
 );
 
 jest.mock('@/object-record/hooks/useFindManyRecords', () => ({
-  useFindManyRecords: (query: UseFindManyRecordsParams<ObjectRecord>) =>
-    mockFindManyRecords(query),
+  useFindManyRecords: (query: PaginationQuery) => mockFindManyRecords(query),
 }));
 
 it('finishes without a target for a stale cursor and wraps once the current record is loaded', () => {

@@ -77,16 +77,14 @@ export const useNavigateToRecordPageFromSidePanel = () => {
         destinationParentView,
       );
 
+      const parentViews = isDefined(destinationParentView)
+        ? { first: destinationParentView }
+        : undefined;
       navigate(destinationPath, {
         surface: 'main',
-        state: isDefined(destinationParentView)
-          ? getStateWithSplitViewHistoryState({
-              state: null,
-              splitViewHistoryState: {
-                parentViews: { first: destinationParentView },
-              },
-            })
-          : undefined,
+        state: getStateWithSplitViewHistoryState({
+          splitViewHistoryState: { parentViews },
+        }),
       });
 
       if (isDefined(sidePanelPageInstanceId)) {

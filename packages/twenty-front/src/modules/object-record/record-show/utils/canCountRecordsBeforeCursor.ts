@@ -1,5 +1,8 @@
 import { isBoolean, isNonEmptyString, isNumber } from '@sniptt/guards';
-import { type RecordGqlOperationOrderBy } from 'twenty-shared/types';
+import {
+  type OrderBy,
+  type RecordGqlOperationOrderBy,
+} from 'twenty-shared/types';
 import { isPlainObject } from 'twenty-shared/utils';
 
 import { isOrderByDirection } from '@/object-record/graphql/utils/isOrderByDirection';
@@ -10,11 +13,10 @@ const canCountBeforeValue = ({
   value,
   isNonNullable = false,
 }: {
-  direction: unknown;
+  direction: OrderBy;
   value: unknown;
   isNonNullable?: boolean;
 }) =>
-  isOrderByDirection(direction) &&
   (isNonNullable || direction.endsWith('NullsLast')) &&
   (isNonEmptyString(value) || isNumber(value) || isBoolean(value));
 
@@ -28,7 +30,7 @@ export const canCountRecordsBeforeCursor = ({
   orderBy.every((entry) =>
     Object.entries(entry).every(([field, order]) => {
       const value: unknown = record[field];
-      if (!isPlainObject(order)) {
+      if (isOrderByDirection(order)) {
         return canCountBeforeValue({
           direction: order,
           value,
@@ -37,9 +39,12 @@ export const canCountRecordsBeforeCursor = ({
       }
 
       return (
+        isPlainObject(order) &&
         isPlainObject(value) &&
-        Object.entries(order).every(([key, direction]) =>
-          canCountBeforeValue({ direction, value: value[key] }),
+        Object.entries(order).every(
+          ([key, direction]) =>
+            isOrderByDirection(direction) &&
+            canCountBeforeValue({ direction, value: value[key] }),
         )
       );
     }),
