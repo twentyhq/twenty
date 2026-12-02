@@ -11,12 +11,19 @@ export const getSplitViewHistoryState = (
     ? locationState[SPLIT_VIEW_HISTORY_STATE_KEY]
     : undefined;
 
-  if (
-    !isPlainObject(splitViewHistoryState) ||
-    !isNonEmptyString(splitViewHistoryState.initialListPath)
-  ) {
-    return {};
+  if (!isPlainObject(splitViewHistoryState)) {
+    return { secondPaneTrail: [] };
   }
 
-  return { initialListPath: splitViewHistoryState.initialListPath };
+  const { initialListPath, secondPaneTrail } = splitViewHistoryState;
+
+  return {
+    initialListPath: isNonEmptyString(initialListPath)
+      ? initialListPath
+      : undefined,
+    secondPaneTrail:
+      Array.isArray(secondPaneTrail) && secondPaneTrail.every(isNonEmptyString)
+        ? secondPaneTrail
+        : [],
+  };
 };

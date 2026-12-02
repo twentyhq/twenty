@@ -10,6 +10,8 @@ export type SplitViewPaneContextValue = {
   toggleOtherPane: () => void;
   openInPane: (path: string) => void;
   closeSecondPane: () => void;
+  trailPaths: string[];
+  openTrailPage: (trailIndex: number) => void;
 };
 
 export const SplitViewPaneContext =

@@ -6,6 +6,7 @@ import { RecordShowPageHeaderRecordTitle } from '@/object-record/record-show/com
 import { type RecordShowPageHeaderTitleMode } from '@/object-record/record-show/types/RecordShowPageHeaderTitleMode';
 import { useRecordShowPagePagination } from '@/object-record/record-show/hooks/useRecordShowPagePagination';
 import { SplitViewOtherPaneToggle } from '@/object-record/record-split-view/components/SplitViewOtherPaneToggle';
+import { SplitViewPaneTrail } from '@/object-record/record-split-view/components/SplitViewPaneTrail';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { PageCardHeader } from '@/ui/layout/page/components/PageCardHeader';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
@@ -49,6 +50,7 @@ const RecordShowPageMainHeader = ({
         title={
           <>
             <SplitViewOtherPaneToggle />
+            <SplitViewPaneTrail />
             {titlePrefix}
             {title ?? (
               <RecordShowPageHeaderRecordTitle

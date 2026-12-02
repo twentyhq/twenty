@@ -8,26 +8,24 @@ const COMPANY_LIST = {
 const COMPANY_RECORD = { pathname: '/object/company/a', search: '', hash: '' };
 const PERSON_RECORD = { pathname: '/object/person/b', search: '', hash: '' };
 const DEAL_RECORD = { pathname: '/object/opportunity/c', search: '', hash: '' };
-const INITIAL_LIST_HISTORY_STATE = {
-  initialListPath: '/objects/companies?viewId=all',
-};
+const INITIAL_LIST_PATH = '/objects/companies?viewId=all';
 
 describe('getSplitViewNavigation', () => {
   it.each([
     {
-      title: 'opens a pane 1 click in pane 2',
+      title: 'opens a pane 1 click in pane 2 and restarts its trail',
       pane: 'first' as const,
       paneLocations: {
         firstPaneLocation: COMPANY_LIST,
         secondPaneLocation: COMPANY_RECORD,
       },
-      splitViewHistoryState: {},
+      splitViewHistoryState: { secondPaneTrail: ['/object/person/x'] },
       destinationLocation: PERSON_RECORD,
       shouldStayInPane: false,
       expectedNavigation: {
         path: '/objects/companies/split/object/person/b?viewId=all',
         destinationPane: 'second',
-        splitViewHistoryState: {},
+        splitViewHistoryState: { secondPaneTrail: [] },
       },
     },
     {
@@ -37,13 +35,16 @@ describe('getSplitViewNavigation', () => {
         firstPaneLocation: COMPANY_LIST,
         secondPaneLocation: COMPANY_RECORD,
       },
-      splitViewHistoryState: {},
+      splitViewHistoryState: { secondPaneTrail: [] },
       destinationLocation: PERSON_RECORD,
       shouldStayInPane: false,
       expectedNavigation: {
         path: '/object/company/a/split/object/person/b',
         destinationPane: 'second',
-        splitViewHistoryState: INITIAL_LIST_HISTORY_STATE,
+        splitViewHistoryState: {
+          initialListPath: INITIAL_LIST_PATH,
+          secondPaneTrail: [],
+        },
       },
     },
     {
@@ -53,13 +54,19 @@ describe('getSplitViewNavigation', () => {
         firstPaneLocation: COMPANY_RECORD,
         secondPaneLocation: PERSON_RECORD,
       },
-      splitViewHistoryState: INITIAL_LIST_HISTORY_STATE,
+      splitViewHistoryState: {
+        initialListPath: INITIAL_LIST_PATH,
+        secondPaneTrail: [],
+      },
       destinationLocation: DEAL_RECORD,
       shouldStayInPane: false,
       expectedNavigation: {
         path: '/object/company/a/split/object/opportunity/c',
         destinationPane: 'second',
-        splitViewHistoryState: INITIAL_LIST_HISTORY_STATE,
+        splitViewHistoryState: {
+          initialListPath: INITIAL_LIST_PATH,
+          secondPaneTrail: ['/object/person/b'],
+        },
       },
     },
     {
@@ -69,13 +76,13 @@ describe('getSplitViewNavigation', () => {
         firstPaneLocation: COMPANY_LIST,
         secondPaneLocation: COMPANY_RECORD,
       },
-      splitViewHistoryState: {},
+      splitViewHistoryState: { secondPaneTrail: ['/object/person/b'] },
       destinationLocation: { ...COMPANY_RECORD, pathname: '/object/company/d' },
       shouldStayInPane: true,
       expectedNavigation: {
         path: '/objects/companies/split/object/company/d?viewId=all',
         destinationPane: 'second',
-        splitViewHistoryState: {},
+        splitViewHistoryState: { secondPaneTrail: ['/object/person/b'] },
       },
     },
     {
@@ -85,13 +92,13 @@ describe('getSplitViewNavigation', () => {
         firstPaneLocation: COMPANY_LIST,
         secondPaneLocation: COMPANY_RECORD,
       },
-      splitViewHistoryState: {},
+      splitViewHistoryState: { secondPaneTrail: [] },
       destinationLocation: { ...COMPANY_LIST, search: '?viewId=mine' },
       shouldStayInPane: false,
       expectedNavigation: {
         path: '/objects/companies/split/object/company/a?viewId=mine',
         destinationPane: 'first',
-        splitViewHistoryState: {},
+        splitViewHistoryState: { secondPaneTrail: [] },
       },
     },
   ])(

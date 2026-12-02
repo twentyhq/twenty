@@ -10,9 +10,11 @@ import { useRecordShowPagePagination } from '@/object-record/record-show/hooks/u
 import { getRecordShowPageBreadcrumbPaginationLabel } from '@/object-record/record-show/utils/getRecordShowPageBreadcrumbPaginationLabel';
 import { RecordTitleCell } from '@/object-record/record-title-cell/components/RecordTitleCell';
 import { RecordTitleCellContainerType } from '@/object-record/record-title-cell/types/RecordTitleCellContainerType';
+import { SplitViewPaneTrail } from '@/object-record/record-split-view/components/SplitViewPaneTrail';
+import { SplitViewPaneContext } from '@/object-record/record-split-view/contexts/SplitViewPaneContext';
 import { useIsMobile } from 'twenty-ui/utilities';
 import { styled } from '@linaria/react';
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { Avatar } from 'twenty-ui/primitives/data-display';
 import { themeCssVariables } from 'twenty-ui/theme';
@@ -80,6 +82,7 @@ export const ObjectRecordShowPageBreadcrumb = ({
   const [isInitialLoad, setIsInitialLoad] = useState(true);
 
   const isMobile = useIsMobile();
+  const isInSecondPane = useContext(SplitViewPaneContext)?.pane === 'second';
 
   const { loading } = useFindOneRecord({
     objectNameSingular,
@@ -130,19 +133,19 @@ export const ObjectRecordShowPageBreadcrumb = ({
 
   return (
     <StyledEditableTitleContainer data-testid="top-bar-title">
-      {isMobile ? (
-        isDefined(recordIdentifier) && (
-          <StyledAvatarContainer>
-            <Avatar
-              src={getAbsoluteImageUrl(recordIdentifier.avatarUrl)}
-              name={recordIdentifier.name}
-              colorSeed={objectRecordId}
-              size="md"
-              shape={recordIdentifier.avatarShape ?? undefined}
-            />
-          </StyledAvatarContainer>
-        )
-      ) : (
+      <SplitViewPaneTrail />
+      {isMobile && isDefined(recordIdentifier) && (
+        <StyledAvatarContainer>
+          <Avatar
+            src={getAbsoluteImageUrl(recordIdentifier.avatarUrl)}
+            name={recordIdentifier.name}
+            colorSeed={objectRecordId}
+            size="md"
+            shape={recordIdentifier.avatarShape ?? undefined}
+          />
+        </StyledAvatarContainer>
+      )}
+      {!isMobile && !isInSecondPane && (
         <StyledEditableTitlePrefix
           onClick={() => {
             navigateToIndexView();

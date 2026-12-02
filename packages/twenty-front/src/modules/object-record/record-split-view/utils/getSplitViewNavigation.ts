@@ -76,6 +76,7 @@ export const getSplitViewNavigation = ({
       destinationPane: 'second',
       splitViewHistoryState: {
         initialListPath: createPath(paneLocations.firstPaneLocation),
+        secondPaneTrail: [],
       },
     });
   }
@@ -86,6 +87,15 @@ export const getSplitViewNavigation = ({
       secondPaneLocation: destinationLocation,
     },
     destinationPane: 'second',
-    splitViewHistoryState,
+    splitViewHistoryState: {
+      ...splitViewHistoryState,
+      secondPaneTrail:
+        pane === 'second'
+          ? [
+              ...splitViewHistoryState.secondPaneTrail,
+              createPath(paneLocations.secondPaneLocation),
+            ]
+          : [],
+    },
   });
 };

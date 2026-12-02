@@ -18,6 +18,7 @@ describe('getSplitViewSecondPaneClosePath', () => {
       },
       splitViewHistoryState: {
         initialListPath: '/objects/companies?viewId=all',
+        secondPaneTrail: [],
       },
       expectedPath: '/objects/companies/split/object/company/a?viewId=all',
     },
@@ -27,7 +28,7 @@ describe('getSplitViewSecondPaneClosePath', () => {
         firstPaneLocation: COMPANY_RECORD,
         secondPaneLocation: PERSON_RECORD,
       },
-      splitViewHistoryState: {},
+      splitViewHistoryState: { secondPaneTrail: [] },
       expectedPath: '/object/company/a',
     },
     {
@@ -38,6 +39,7 @@ describe('getSplitViewSecondPaneClosePath', () => {
       },
       splitViewHistoryState: {
         initialListPath: '/objects/people',
+        secondPaneTrail: [],
       },
       expectedPath: '/objects/companies?viewId=all',
     },

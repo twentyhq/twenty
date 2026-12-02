@@ -8,16 +8,20 @@ import { RecordIndexPageHeaderIcon } from '@/object-record/record-index/componen
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { SplitViewOtherPaneToggle } from '@/object-record/record-split-view/components/SplitViewOtherPaneToggle';
 import { SplitViewPaneCloseButton } from '@/object-record/record-split-view/components/SplitViewPaneCloseButton';
+import { SplitViewPaneTrail } from '@/object-record/record-split-view/components/SplitViewPaneTrail';
+import { SplitViewPaneContext } from '@/object-record/record-split-view/contexts/SplitViewPaneContext';
 import { SidePanelPageTitleSyncEffect } from '@/side-panel/components/SidePanelPageTitleSyncEffect';
 import { SidePanelToggleButton } from '@/side-panel/components/SidePanelToggleButton';
 import { PageCardHeader } from '@/ui/layout/page/components/PageCardHeader';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { useContext } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
 export const RecordIndexPageHeader = () => {
   const workspaceSurface = useWorkspaceSurface();
+  const isInSecondPane = useContext(SplitViewPaneContext)?.pane === 'second';
 
   const { findObjectMetadataItemByNamePlural } =
     useFilteredObjectMetadataItems();
@@ -44,6 +48,7 @@ export const RecordIndexPageHeader = () => {
     <>
       <SidePanelPageTitleSyncEffect pageTitle={label} />
       <PageCardHeader
+        breadcrumb={isInSecondPane ? <SplitViewPaneTrail /> : undefined}
         icon={
           <RecordIndexPageHeaderIcon objectMetadataItem={objectMetadataItem} />
         }

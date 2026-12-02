@@ -22,6 +22,7 @@ import { getSplitViewNavigation } from '@/object-record/record-split-view/utils/
 import { getSplitViewPaneLocationFromTo } from '@/object-record/record-split-view/utils/getSplitViewPaneLocationFromTo';
 import { getSplitViewPaneLocations } from '@/object-record/record-split-view/utils/getSplitViewPaneLocations';
 import { getSplitViewSecondPaneClosePath } from '@/object-record/record-split-view/utils/getSplitViewSecondPaneClosePath';
+import { getSplitViewTrailPageNavigation } from '@/object-record/record-split-view/utils/getSplitViewTrailPageNavigation';
 import { getStateWithSplitViewHistoryState } from '@/object-record/record-split-view/utils/getStateWithSplitViewHistoryState';
 import { getSplitViewPaneObjectName } from '@/object-record/record-split-view/utils/getSplitViewPaneObjectName';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
@@ -134,6 +135,28 @@ export const SplitView = ({ children }: SplitViewProps) => {
           getSplitViewSecondPaneClosePath({
             paneLocations: splitViewPaneLocations,
             splitViewHistoryState,
+          }),
+        );
+      },
+      trailPaths:
+        pane === 'second' ? splitViewHistoryState.secondPaneTrail : [],
+      openTrailPage: (trailIndex: number) => {
+        assertIsDefinedOrThrow(appNavigator);
+
+        const trailPageNavigation = getSplitViewTrailPageNavigation({
+          paneLocations: splitViewPaneLocations,
+          splitViewHistoryState,
+          trailIndex,
+        });
+
+        if (!isDefined(trailPageNavigation)) {
+          return;
+        }
+
+        appNavigator.push(
+          trailPageNavigation.path,
+          getStateWithSplitViewHistoryState({
+            splitViewHistoryState: trailPageNavigation.splitViewHistoryState,
           }),
         );
       },
