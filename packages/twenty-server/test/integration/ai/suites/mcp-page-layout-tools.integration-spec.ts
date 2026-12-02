@@ -21,10 +21,7 @@ import {
   WidgetType,
 } from 'twenty-shared/types';
 
-import {
-  type PageLayoutWidgetToolOutput,
-  type PageLayoutWidgetToolViewOutput,
-} from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-widget-tool-output.type';
+import { type PageLayoutWidgetToolOutput } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-widget-tool-output.type';
 import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget/enums/field-display-mode.enum';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 
@@ -92,7 +89,7 @@ const toFieldVisibility = ({
   fieldName,
   isVisible,
 }: Pick<
-  PageLayoutWidgetToolViewOutput['fields'][number],
+  NonNullable<PageLayoutWidgetToolOutput['view']>['fields'][number],
   'fieldName' | 'isVisible'
 >) => ({
   fieldName,
