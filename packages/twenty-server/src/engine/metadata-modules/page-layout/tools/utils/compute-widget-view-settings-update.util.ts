@@ -29,7 +29,7 @@ type WidgetViewSettingsInput = Pick<
   | 'calendarLayout'
 >;
 
-const computeTargetGroupByFieldMetadataId = ({
+const computeTargetGroupByFieldMetadataIdOrThrow = ({
   input,
   snapshot,
   flatFieldMetadataMaps,
@@ -145,12 +145,14 @@ export const computeWidgetViewSettingsUpdate = ({
     ? RECORD_TABLE_WIDGET_VIEW_TYPE_BY_LAYOUT[input.layout]
     : flatView.type;
 
-  let targetGroupByFieldMetadataId = computeTargetGroupByFieldMetadataId({
-    input,
-    snapshot,
-    flatFieldMetadataMaps,
-    groupByCandidateNames,
-  });
+  let targetGroupByFieldMetadataId = computeTargetGroupByFieldMetadataIdOrThrow(
+    {
+      input,
+      snapshot,
+      flatFieldMetadataMaps,
+      groupByCandidateNames,
+    },
+  );
 
   if (targetType === ViewType.KANBAN_WIDGET) {
     if (isNull(input.mainGroupByFieldName)) {
