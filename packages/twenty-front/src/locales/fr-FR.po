@@ -1868,12 +1868,12 @@ msgstr "Un formulaire s'ouvre pour la personne qui lance le workflow et est remp
 #. js-lingui-id: iTJnvF
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
 msgid "A formula computed on save cannot read \"{fieldName}\", which is computed in the background. Compute it in the background too."
-msgstr ""
+msgstr "Une formule calculée lors de l'enregistrement ne peut pas lire \"{fieldName}\", qui est calculé en arrière-plan. Calculez-la également en arrière-plan."
 
 #. js-lingui-id: c2pEm+
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
 msgid "A formula computed on save reads only its own record, and \"{fieldName}\" is a relation. Compute it in the background instead."
-msgstr ""
+msgstr "Une formule calculée lors de l'enregistrement lit uniquement son propre enregistrement, et \"{fieldName}\" est une relation. Calculez-la plutôt en arrière-plan."
 
 #. js-lingui-id: y5w+uj
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
@@ -3305,7 +3305,7 @@ msgstr ""
 #. js-lingui-id: D6oEIs
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Aggregates related records, so it is always updated in the background"
-msgstr ""
+msgstr "Agrège les enregistrements associés, elle est donc toujours mise à jour en arrière-plan"
 
 #. js-lingui-id: jsQZMk
 #: src/modules/navigation/hooks/useNavigationDrawerTabs.ts
@@ -3974,7 +3974,7 @@ msgstr "Texte alternatif"
 #. js-lingui-id: W5Krfk
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Always up to date, but automations, webhooks and other formulas cannot read it"
-msgstr ""
+msgstr "Toujours à jour, mais les automatisations, les webhooks et les autres formules ne peuvent pas le lire"
 
 #. js-lingui-id: Lz58MZ
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectFieldsSelect.tsx
@@ -4016,7 +4016,7 @@ msgstr "Montant en micros"
 #. js-lingui-id: cWvO4Z
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "An aggregate is too costly to compute on every read"
-msgstr ""
+msgstr "Un agrégat est trop coûteux à calculer à chaque lecture"
 
 #. js-lingui-id: Vw8l6h
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/HttpRequestExecutionResult.tsx
@@ -4085,11 +4085,6 @@ msgstr "Une erreur s'est produite."
 #: src/modules/object-core/agents/hooks/useGetCoreAgentTriggerDescription.ts
 msgid "An event emitted by this agent's app"
 msgstr "Un événement émis par l'application de cet agent"
-
-#. js-lingui-id: CKXJCD
-#: src/modules/object-record/record-index/export/utils/getRecordExportFields.ts
-msgid "An export field is no longer available."
-msgstr "Un champ d'exportation n'est plus disponible."
 
 #. js-lingui-id: RGEGJZ
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/utils/getWrongExportedFunctionMarkers.ts
@@ -7638,7 +7633,7 @@ msgstr "Calculez le montant à partir d'autres champs, en micros : 1 unité équ
 #. js-lingui-id: jBCG+s
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Compute the value"
-msgstr ""
+msgstr "Calculer la valeur"
 
 #. js-lingui-id: Y+aLgd
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection.tsx
@@ -13503,21 +13498,6 @@ msgstr "Expliquez ce que fait ce workflow, étape par étape."
 msgid "Explore your data"
 msgstr "Explorez vos données"
 
-#. js-lingui-id: GS+Mus
-#: src/modules/object-record/record-index/export/hooks/useRecordIndexExportRecords.ts
-msgid "Export"
-msgstr "Exporter"
-
-#. js-lingui-id: Whzf47
-#: src/modules/object-record/record-index/export/hooks/useRecordIndexExportRecords.ts
-msgid "Export ({exportedCount})"
-msgstr "Exporter ({exportedCount})"
-
-#. js-lingui-id: 85QrFr
-#: src/modules/object-record/record-index/export/hooks/useRecordIndexExportRecords.ts
-msgid "Export ({percentageValue}%)"
-msgstr "Exportation ({percentageValue}%)"
-
 #. js-lingui-id: 2KAI4N
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
 msgid "Export CSV"
@@ -16614,7 +16594,7 @@ msgstr "Dans {listName}"
 #. js-lingui-id: gnVxUW
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "In background"
-msgstr ""
+msgstr "En arrière-plan"
 
 #. js-lingui-id: k4hbKL
 #: src/modules/settings/developers/utils/formatExpiration.ts
@@ -22571,12 +22551,12 @@ msgstr "À la date"
 #. js-lingui-id: rwm/r3
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "On read"
-msgstr ""
+msgstr "À la lecture"
 
 #. js-lingui-id: 0WXZgQ
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "On save"
-msgstr ""
+msgstr "À l'enregistrement"
 
 #. js-lingui-id: gzokj+
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationInstallStats.tsx
@@ -22728,7 +22708,7 @@ msgstr "Activez uniquement cette option pour les étapes qui peuvent être exéc
 #. js-lingui-id: M/khxc
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Only for a formula that reads its own record"
-msgstr ""
+msgstr "Uniquement pour une formule qui lit son propre enregistrement"
 
 #. js-lingui-id: KsHGCA
 #: src/modules/settings/billing/components/SettingsBillingPartnerCodeForm.tsx
@@ -26931,7 +26911,7 @@ msgstr "Enregistré dans l’application Workspace"
 #. js-lingui-id: 2np09Y
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Saved with the record, so automations, webhooks and other formulas read it at once"
-msgstr ""
+msgstr "Enregistré avec l'enregistrement, afin que les automatisations, les webhooks et les autres formules le lisent immédiatement"
 
 #. js-lingui-id: LRlHXj
 #: src/pages/settings/ai/components/SettingsAiAssistantSection.tsx
@@ -33473,7 +33453,7 @@ msgstr "{objectLabel} mis à jour"
 #. js-lingui-id: RbjBfe
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Updated a moment after a change, also when a related record changes"
-msgstr ""
+msgstr "Mis à jour peu après une modification, également lorsqu'un enregistrement associé est modifié"
 
 #. js-lingui-id: CqG02B
 #: src/modules/workflow/workflow-variables/utils/generate/generateWaitForEventOutputSchema.ts
