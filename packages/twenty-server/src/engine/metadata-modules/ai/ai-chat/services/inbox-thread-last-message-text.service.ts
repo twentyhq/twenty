@@ -67,8 +67,18 @@ export class InboxThreadLastMessageTextService {
       return null;
     }
 
+    return this.fromText({ workspaceId, text: awaitingCallText });
+  }
+
+  async fromText({
+    workspaceId,
+    text,
+  }: {
+    workspaceId: string;
+    text: string;
+  }): Promise<string> {
     return getAgentChatReferencePreviewText({
-      text: awaitingCallText,
+      text,
       assistantDisplayName: await this.getAssistantDisplayName(workspaceId),
     });
   }
