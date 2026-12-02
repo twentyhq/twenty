@@ -148,14 +148,21 @@ export const FavoritesOfferOnlyNativePagesInAutomations: Story = {
 
 export const WorkspaceHeaderShowsEveryItemTypeWithoutScrolling: Story = {
   args: { section: 'workspace', shouldShowHiddenItems: true },
-  beforeEach: () => {
+  play: async ({ canvasElement }) => {
     const navigationMenuItemsAtom = metadataStoreState.atomFamily(
       'navigationMenuItems',
     );
-    const previousNavigationMenuItems = jotaiStore.get(navigationMenuItemsAtom);
+
+    await waitFor(() =>
+      expect(jotaiStore.get(navigationMenuItemsAtom).status).toBe('up-to-date'),
+    );
+
+    const navigationMenuItems = jotaiStore.get(navigationMenuItemsAtom);
 
     jotaiStore.set(navigationMenuItemsAtom, {
+      ...navigationMenuItems,
       current: [
+        ...navigationMenuItems.current,
         {
           id: '20202020-0000-4000-8000-000000000003',
           type: NavigationMenuItemType.FOLDER,
@@ -166,14 +173,8 @@ export const WorkspaceHeaderShowsEveryItemTypeWithoutScrolling: Story = {
           position: 0,
         },
       ],
-      draft: [],
-      status: 'up-to-date',
     });
 
-    return () =>
-      jotaiStore.set(navigationMenuItemsAtom, previousNavigationMenuItems);
-  },
-  play: async ({ canvasElement }) => {
     const picker = await openAddItemPicker(canvasElement);
 
     for (const label of [
