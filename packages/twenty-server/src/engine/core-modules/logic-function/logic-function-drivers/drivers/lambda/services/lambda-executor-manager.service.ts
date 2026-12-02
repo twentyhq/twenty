@@ -187,7 +187,9 @@ export class LambdaExecutorManagerService {
     };
   }
 
-  async installPrebuiltBundle(context: ExecutorBuildContext): Promise<void> {
+  async ensurePrebuiltBundleInstalled(
+    context: ExecutorBuildContext,
+  ): Promise<void> {
     const { flatLogicFunction, flatApplication } = context;
 
     if (!isNonEmptyString(flatLogicFunction.checksum)) {
@@ -198,9 +200,14 @@ export class LambdaExecutorManagerService {
     }
 
     const checksum = flatLogicFunction.checksum;
-    const functionName = getLambdaExecutorFunctionName(flatLogicFunction);
 
-    await this.buildExecutor(context);
+    if (
+      (await this.getInstalledBundleChecksum(flatLogicFunction)) === checksum
+    ) {
+      return;
+    }
+
+    const functionName = getLambdaExecutorFunctionName(flatLogicFunction);
 
     await this.cacheLockService.withLock(
       async () => {
@@ -261,12 +268,6 @@ export class LambdaExecutorManagerService {
           );
 
           await this.clearLambdaExecutorCache(flatLogicFunction);
-        } catch (error) {
-          this.logger.error(
-            `Failed to install prebuilt bundle for function ${flatLogicFunction.id}: ${error instanceof Error ? error.message : String(error)}`,
-            error instanceof Error ? error.stack : undefined,
-          );
-          throw error;
         } finally {
           await temporaryDirManager.clean();
         }
@@ -280,7 +281,7 @@ export class LambdaExecutorManagerService {
     );
   }
 
-  async getInstalledBundleChecksum(
+  private async getInstalledBundleChecksum(
     flatLogicFunction: ExecutableFlatLogicFunction,
   ): Promise<string | null> {
     const lambdaExecutor = await this.getLambdaExecutor(flatLogicFunction);
