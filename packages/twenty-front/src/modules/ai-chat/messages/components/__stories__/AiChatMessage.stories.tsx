@@ -912,7 +912,7 @@ export const ThinkingStepsDoneExpanded: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const summaryButton = await canvas.findByRole('button', {
-      name: /worked for 1m 23s/i,
+      name: /thought for 1m 23s/i,
     });
 
     await userEvent.click(summaryButton);
@@ -955,7 +955,7 @@ export const AnsweredQuestionExpanded: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const row = await canvas.findByRole('button', {
-      name: 'Who should own the Linear onboarding?',
+      name: 'Question answered: Who should own the Linear onboarding?',
     });
 
     await expect(row).toHaveAttribute('aria-expanded', 'false');
@@ -999,7 +999,7 @@ export const ToolsOnlyTurn: Story = {
     const canvas = within(canvasElement);
 
     await expect(
-      await canvas.findByRole('button', { name: /worked for 9s/i }),
+      await canvas.findByRole('button', { name: /thought for 9s/i }),
     ).toBeVisible();
     await expect(canvas.queryByText('Ada')).not.toBeInTheDocument();
     await expect(
@@ -1407,7 +1407,7 @@ export const AgentLookupFailure: Story = {
       await body.findByText('Failed to load agent details.'),
     ).toBeVisible();
     expect(body.getAllByText('Failed to load agent details.')).toHaveLength(1);
-    expect(canvas.getAllByText('Agent')).toHaveLength(2);
+    expect(canvas.getAllByText('Agent')).toHaveLength(1);
   },
 };
 
