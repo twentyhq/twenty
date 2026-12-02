@@ -2,12 +2,13 @@ import { SidePanelPageLayoutTabSettingsContent } from '@/side-panel/pages/page-l
 import { usePageLayoutSidePanelTarget } from '@/side-panel/pages/page-layout/hooks/usePageLayoutSidePanelTarget';
 
 export const SidePanelPageLayoutTabSettings = () => {
-  const { pageLayoutId, targetRecordIdentifier } =
+  const { pageLayoutId, tabListInstanceId, targetRecordIdentifier } =
     usePageLayoutSidePanelTarget();
 
   return (
     <SidePanelPageLayoutTabSettingsContent
       pageLayoutId={pageLayoutId}
+      tabListInstanceId={tabListInstanceId}
       recordId={targetRecordIdentifier.id}
     />
   );

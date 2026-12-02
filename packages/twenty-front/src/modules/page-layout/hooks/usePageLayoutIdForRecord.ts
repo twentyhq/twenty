@@ -1,6 +1,6 @@
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
 import { useFindOneRecord } from '@/object-record/hooks/useFindOneRecord';
-import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
+import { type DashboardRecord } from '@/dashboards/types/DashboardRecord';
 import { recordPageLayoutByObjectMetadataIdFamilySelector } from '@/page-layout/states/selectors/recordPageLayoutByObjectMetadataIdFamilySelector';
 import { type TargetRecordIdentifier } from '@/ui/layout/contexts/TargetRecordIdentifier';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
@@ -14,14 +14,12 @@ export const usePageLayoutIdForRecord = ({
   const isDashboard =
     targetObjectNameSingular === StandardObjectNameSingular.Dashboard;
 
-  const { record } = useFindOneRecord<ObjectRecord & { pageLayoutId?: string }>(
-    {
-      objectNameSingular: targetObjectNameSingular,
-      objectRecordId: id,
-      withSoftDeleted: true,
-      skip: !isDashboard,
-    },
-  );
+  const { record } = useFindOneRecord<DashboardRecord>({
+    objectNameSingular: targetObjectNameSingular,
+    objectRecordId: id,
+    withSoftDeleted: true,
+    skip: !isDashboard,
+  });
 
   const { objectMetadataItem } = useObjectMetadataItem({
     objectNameSingular: targetObjectNameSingular,

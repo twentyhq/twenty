@@ -47,8 +47,11 @@ import { useLingui } from '@lingui/react/macro';
 
 export const SidePanelPageLayoutDashboardWidgetTypeSelect = () => {
   const { t } = useLingui();
-  const { pageLayoutId, targetRecordIdentifier } =
-    usePageLayoutSidePanelTarget();
+  const {
+    pageLayoutId,
+    tabListInstanceId: targetTabListInstanceId,
+    targetRecordIdentifier,
+  } = usePageLayoutSidePanelTarget();
 
   const { closeSidePanelMenu } = useSidePanelMenu();
 
@@ -61,11 +64,13 @@ export const SidePanelPageLayoutDashboardWidgetTypeSelect = () => {
     pageLayoutId,
   );
 
-  const tabListInstanceId = getTabListInstanceIdFromPageLayoutAndRecord({
-    pageLayoutId,
-    layoutType: pageLayoutDraft.type,
-    targetRecordIdentifier,
-  });
+  const tabListInstanceId =
+    targetTabListInstanceId ??
+    getTabListInstanceIdFromPageLayoutAndRecord({
+      pageLayoutId,
+      layoutType: pageLayoutDraft.type,
+      targetRecordIdentifier,
+    });
 
   const { createPageLayoutGraphWidget } = useCreatePageLayoutGraphWidget({
     pageLayoutId,

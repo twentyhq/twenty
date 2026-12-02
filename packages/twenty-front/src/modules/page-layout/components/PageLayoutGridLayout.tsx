@@ -1,3 +1,4 @@
+import { usePageLayoutSurfaceInstanceId } from '@/page-layout/hooks/usePageLayoutSurfaceInstanceId';
 import { PageLayoutGridLayoutDragSelector } from '@/page-layout/components/PageLayoutGridLayoutDragSelector';
 import { PageLayoutGridOverlay } from '@/page-layout/components/PageLayoutGridOverlay';
 import { PageLayoutGridResizeHandle } from '@/page-layout/components/PageLayoutGridResizeHandle';
@@ -119,6 +120,7 @@ type PageLayoutGridLayoutProps = {
 };
 
 export const PageLayoutGridLayout = ({ tabId }: PageLayoutGridLayoutProps) => {
+  const surfaceInstanceId = usePageLayoutSurfaceInstanceId();
   const pageLayoutId = useAvailableComponentInstanceIdOrThrow(
     PageLayoutComponentInstanceContext,
   );
@@ -129,14 +131,17 @@ export const PageLayoutGridLayout = ({ tabId }: PageLayoutGridLayoutProps) => {
 
   const setPageLayoutCurrentBreakpoint = useSetAtomComponentState(
     pageLayoutCurrentBreakpointComponentState,
+    surfaceInstanceId,
   );
 
   const setPageLayoutDraggingWidgetId = useSetAtomComponentState(
     pageLayoutDraggingWidgetIdComponentState,
+    surfaceInstanceId,
   );
 
   const setPageLayoutResizingWidgetId = useSetAtomComponentState(
     pageLayoutResizingWidgetIdComponentState,
+    surfaceInstanceId,
   );
 
   const { handleLayoutChange } = usePageLayoutHandleLayoutChange({
@@ -169,6 +174,7 @@ export const PageLayoutGridLayout = ({ tabId }: PageLayoutGridLayoutProps) => {
   );
   const pageLayoutDraggingWidgetId = useAtomComponentStateValue(
     pageLayoutDraggingWidgetIdComponentState,
+    surfaceInstanceId,
   );
 
   const activeTab = usePageLayoutTabWithVisibleWidgetsOrThrow(tabId);

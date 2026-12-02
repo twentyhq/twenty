@@ -1,30 +1,24 @@
+import { useStore } from 'jotai';
 import { useEffect } from 'react';
 
-import { recordShowPageWidgetHeaderCommandMenuItemsState } from '@/command-menu-item/states/recordShowPageWidgetHeaderCommandMenuItemsState';
 import { type WidgetCommandMenuItem } from '@/command-menu-item/types/WidgetCommandMenuItem';
-import { sidePanelWidgetFooterCommandMenuItemsState } from '@/ui/layout/side-panel/states/sidePanelWidgetFooterCommandMenuItemsState';
-import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
+import { registerWidgetCommandMenuItems } from '@/command-menu-item/utils/registerWidgetCommandMenuItems';
+import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 
 type EmailThreadComposerCommandMenuItemsEffectProps = {
   commandMenuItems: WidgetCommandMenuItem[];
-  isInSidePanel: boolean;
 };
 
 export const EmailThreadComposerCommandMenuItemsEffect = ({
   commandMenuItems,
-  isInSidePanel,
 }: EmailThreadComposerCommandMenuItemsEffectProps) => {
-  const setWidgetCommandMenuItems = useSetAtomState(
-    isInSidePanel
-      ? sidePanelWidgetFooterCommandMenuItemsState
-      : recordShowPageWidgetHeaderCommandMenuItemsState,
+  const store = useStore();
+  const surface = useWorkspaceSurface();
+
+  useEffect(
+    () => registerWidgetCommandMenuItems({ store, surface, commandMenuItems }),
+    [store, surface, commandMenuItems],
   );
 
-  useEffect(() => {
-    setWidgetCommandMenuItems(commandMenuItems);
-
-    return () => setWidgetCommandMenuItems([]);
-  }, [commandMenuItems, setWidgetCommandMenuItems]);
-
-  return <></>;
+  return null;
 };

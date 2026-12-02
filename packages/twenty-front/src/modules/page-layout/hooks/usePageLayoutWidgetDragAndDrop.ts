@@ -1,3 +1,4 @@
+import { usePageLayoutSurfaceInstanceId } from '@/page-layout/hooks/usePageLayoutSurfaceInstanceId';
 import { useStore } from 'jotai';
 import { useCallback, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
@@ -24,12 +25,10 @@ type DragStartEvent = DragDropProviderDragStartEvent<PageLayoutWidgetDndData>;
 type DragMoveEvent = DragDropProviderDragMoveEvent<PageLayoutWidgetDndData>;
 type DragEndEvent = DragDropProviderDragEndEvent<PageLayoutWidgetDndData>;
 
-export const usePageLayoutWidgetDragAndDrop = (
-  pageLayoutIdFromProps?: string,
-) => {
+export const usePageLayoutWidgetDragAndDrop = () => {
+  const surfaceInstanceId = usePageLayoutSurfaceInstanceId();
   const pageLayoutId = useAvailableComponentInstanceIdOrThrow(
     PageLayoutComponentInstanceContext,
-    pageLayoutIdFromProps,
   );
 
   const pageLayoutDraftState = useAtomComponentStateCallbackState(
@@ -41,7 +40,7 @@ export const usePageLayoutWidgetDragAndDrop = (
 
   const setPageLayoutDraggingWidgetId = useSetAtomComponentState(
     pageLayoutDraggingWidgetIdComponentState,
-    pageLayoutId,
+    surfaceInstanceId,
   );
 
   const [activeDropTargetIndex, setActiveDropTargetIndex] = useState<

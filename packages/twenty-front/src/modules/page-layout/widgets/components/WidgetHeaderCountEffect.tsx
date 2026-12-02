@@ -1,4 +1,4 @@
-import { PageLayoutComponentInstanceContext } from '@/page-layout/states/contexts/PageLayoutComponentInstanceContext';
+import { usePageLayoutSurfaceInstanceId } from '@/page-layout/hooks/usePageLayoutSurfaceInstanceId';
 import { WidgetHeaderCountSyncEffect } from '@/page-layout/widgets/components/WidgetHeaderCountSyncEffect';
 import { WidgetComponentInstanceContext } from '@/page-layout/widgets/states/contexts/WidgetComponentInstanceContext';
 import { useAvailableComponentInstanceId } from '@/ui/utilities/state/component-state/hooks/useAvailableComponentInstanceId';
@@ -11,9 +11,7 @@ type WidgetHeaderCountEffectProps = {
 export const WidgetHeaderCountEffect = ({
   count,
 }: WidgetHeaderCountEffectProps) => {
-  const pageLayoutInstanceId = useAvailableComponentInstanceId(
-    PageLayoutComponentInstanceContext,
-  );
+  const pageLayoutInstanceId = usePageLayoutSurfaceInstanceId();
   const widgetInstanceId = useAvailableComponentInstanceId(
     WidgetComponentInstanceContext,
   );

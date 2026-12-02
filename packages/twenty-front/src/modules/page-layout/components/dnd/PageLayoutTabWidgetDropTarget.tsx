@@ -6,6 +6,7 @@ import { type ReactNode, useCallback } from 'react';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { PAGE_LAYOUT_TAB_DROP_TARGET_DATA_ATTRIBUTE } from '@/page-layout/constants/PageLayoutTabDropTargetDataAttribute';
+import { usePageLayoutSurfaceInstanceId } from '@/page-layout/hooks/usePageLayoutSurfaceInstanceId';
 import { pageLayoutGridDragHoveredTabIdComponentState } from '@/page-layout/states/pageLayoutGridDragHoveredTabIdComponentState';
 import { type PageLayoutWidget } from '@/page-layout/types/PageLayoutWidget';
 import { type PageLayoutTabWidgetDropData } from '@/page-layout/types/PageLayoutTabWidgetDropData';
@@ -32,6 +33,7 @@ export const PageLayoutTabWidgetDropTarget = ({
   destinationWidgets,
   children,
 }: PageLayoutTabWidgetDropTargetProps) => {
+  const surfaceInstanceId = usePageLayoutSurfaceInstanceId();
   const data: PageLayoutTabWidgetDropData = {
     type: 'tab-widget-drop',
     tabId,
@@ -53,6 +55,7 @@ export const PageLayoutTabWidgetDropTarget = ({
   // Grid drags bypass dnd-kit, so their hover highlight comes from pointer hit-testing.
   const pageLayoutGridDragHoveredTabId = useAtomComponentStateValue(
     pageLayoutGridDragHoveredTabIdComponentState,
+    surfaceInstanceId,
   );
 
   const isActive = isDropTarget || pageLayoutGridDragHoveredTabId === tabId;
@@ -61,6 +64,7 @@ export const PageLayoutTabWidgetDropTarget = ({
     <StyledDropTarget
       ref={ref}
       isActive={isActive}
+      data-page-layout-surface-id={surfaceInstanceId}
       {...{ [PAGE_LAYOUT_TAB_DROP_TARGET_DATA_ATTRIBUTE]: tabId }}
     >
       {children}

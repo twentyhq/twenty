@@ -26,7 +26,7 @@ import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/u
 import { currentPageLayoutIdState } from '@/page-layout/states/currentPageLayoutIdState';
 import { permissionFlagMapSelector } from '@/settings/roles/states/permissionFlagMapSelector';
 import { getWorkspaceFeatureFlagsMap } from '@/workspace/utils/getWorkspaceFeatureFlagsMap';
-import { isDashboardInEditModeComponentState } from '@/page-layout/states/isDashboardInEditModeComponentState';
+import { isDashboardInEditModeFamilySelector } from '@/page-layout/states/selectors/isDashboardInEditModeFamilySelector';
 import { viewFromViewIdFamilySelector } from '@/views/states/selectors/viewFromViewIdFamilySelector';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
@@ -34,7 +34,6 @@ import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/use
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { isNonEmptyArray } from '@sniptt/guards';
-import { useAtomValue } from 'jotai';
 import {
   ContextStorePageType,
   StandardObjectNameSingular,
@@ -185,10 +184,9 @@ export const useCurrentCommandMenuContextApi = (): CommandMenuContextApi => {
     contextStoreCurrentPageTypeComponentState,
   );
 
-  const isDashboardInEditMode = useAtomValue(
-    isDashboardInEditModeComponentState.atomFamily({
-      instanceId: dashboardPageLayoutIdForCommandMenu,
-    }),
+  const isDashboardInEditMode = useAtomFamilySelectorValue(
+    isDashboardInEditModeFamilySelector,
+    dashboardPageLayoutIdForCommandMenu,
   );
 
   const isLayoutCustomizationModeEnabled = useAtomStateValue(
