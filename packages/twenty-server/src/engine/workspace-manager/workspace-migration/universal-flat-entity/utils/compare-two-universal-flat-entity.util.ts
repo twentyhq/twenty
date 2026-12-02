@@ -14,6 +14,7 @@ const SERVER_MANAGED_PROPERTIES = new Set([
   'isSystemSideEffect',
   'createdByUserWorkspaceId',
   'deletedAt',
+  'runtime',
 ]);
 
 type CompareTwoUniversalFlatEntityArgs<T extends AllMetadataName> = FromTo<

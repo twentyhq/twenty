@@ -12,7 +12,6 @@ import { type FlatPageLayoutWidget } from 'src/engine/metadata-modules/flat-page
 import { isFlatPageLayoutWidgetConfigurationOfType } from 'src/engine/metadata-modules/flat-page-layout-widget/utils/is-flat-page-layout-widget-configuration-of-type.util';
 import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-view.type';
 import { resolveEffectiveFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity.util';
-import { PAGE_LAYOUT_WIDGET_VIEW_TOOL_MAPS_KEYS } from 'src/engine/metadata-modules/page-layout/tools/constants/page-layout-widget-view-tool-maps-keys.constant';
 import {
   type PageLayoutWidgetViewToolContext,
   type WidgetViewState,
@@ -68,7 +67,19 @@ export class PageLayoutWidgetViewToolService {
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
           workspaceId,
-          flatMapsKeys: [...PAGE_LAYOUT_WIDGET_VIEW_TOOL_MAPS_KEYS],
+          flatMapsKeys: [
+            'flatPageLayoutWidgetMaps',
+            'flatPageLayoutTabMaps',
+            'flatPageLayoutMaps',
+            'flatObjectMetadataMaps',
+            'flatFieldMetadataMaps',
+            'flatViewMaps',
+            'flatViewFieldMaps',
+            'flatViewFilterMaps',
+            'flatViewFilterGroupMaps',
+            'flatViewSortMaps',
+            'flatRoleMaps',
+          ],
         },
       );
 

@@ -2,6 +2,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type LogicFunctionDTO } from 'src/engine/metadata-modules/logic-function/dtos/logic-function.dto';
+import { LOGIC_FUNCTION_RUNTIME } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import { type FlatLogicFunction } from 'src/engine/metadata-modules/logic-function/types/flat-logic-function.type';
 import { printDatabaseEventTriggerSettings } from 'src/engine/workspace-event-emitter/utils/print-database-event-trigger-settings.util';
 
@@ -20,7 +21,7 @@ export const fromFlatLogicFunctionToLogicFunctionDto = ({
     universalIdentifier: flatLogicFunction.universalIdentifier,
     name: flatLogicFunction.name,
     description: flatLogicFunction.description ?? undefined,
-    runtime: flatLogicFunction.runtime,
+    runtime: LOGIC_FUNCTION_RUNTIME,
     timeoutSeconds: flatLogicFunction.timeoutSeconds,
     executionMode: flatLogicFunction.executionMode,
     sourceHandlerPath: flatLogicFunction.sourceHandlerPath,
