@@ -653,7 +653,7 @@ describe('useFrontComponentExecutionContext', () => {
       expect(mockNavigateSidePanel).toHaveBeenCalledWith(
         expect.objectContaining({
           page: SidePanelPages.CommandMenuEdit,
-          commandMenuEditPane: 'second',
+          targetPane: 'second',
         }),
       );
       expect(mockSetSidePanelSearch).toHaveBeenCalledWith('');

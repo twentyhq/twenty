@@ -18,11 +18,11 @@ it.each([
       pageTitle: 'Edit actions',
       pageIcon: IconSettings,
       pageId: 'actions',
-      commandMenuEditPane: 'second',
+      targetPane: 'second',
     };
     const change = getSidePanelHistoryChangeForNavigation({
       stack: [
-        { ...editor, pageId: 'previous-editor', commandMenuEditPane: 'first' },
+        { ...editor, pageId: 'previous-editor', targetPane: 'first' },
         editor,
       ],
       previousPathname: '/object/company/a/split/objects/people',

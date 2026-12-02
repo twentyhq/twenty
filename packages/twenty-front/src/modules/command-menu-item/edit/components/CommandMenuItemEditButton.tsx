@@ -49,7 +49,7 @@ export const CommandMenuItemEditButton = () => {
       pageTitle: t`Edit actions`,
       pageIcon: IconPencil,
       resetNavigationStack: true,
-      commandMenuEditPane: pane,
+      targetPane: pane,
     });
   };
 

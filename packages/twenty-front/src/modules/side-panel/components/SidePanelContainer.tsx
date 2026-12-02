@@ -6,7 +6,7 @@ import { ContextStoreComponentInstanceContext } from '@/context-store/states/con
 import { mainRecordIndexIdComponentSelector } from '@/object-record/record-index/states/selectors/mainRecordIndexIdComponentSelector';
 import { RecordComponentInstanceContextsWrapper } from '@/object-record/components/RecordComponentInstanceContextsWrapper';
 import { getRecordIndexIdForMainContextStore } from '@/object-record/record-index/utils/getRecordIndexIdForMainContextStore';
-import { commandMenuEditTargetSelector } from '@/command-menu-item/edit/states/commandMenuEditTargetSelector';
+import { sidePanelTargetSelector } from '@/side-panel/states/sidePanelTargetSelector';
 import { PageLayoutIdContext } from '@/page-layout/contexts/PageLayoutIdContext';
 import { useContext } from 'react';
 import { isUndefined } from '@sniptt/guards';
@@ -28,7 +28,7 @@ type SidePanelContainerProps = {
 
 export const SidePanelContainer = ({ children }: SidePanelContainerProps) => {
   const { contextStoreInstanceId, pageLayoutId: editorLayoutId } =
-    useAtomStateValue(commandMenuEditTargetSelector);
+    useAtomStateValue(sidePanelTargetSelector);
   const inheritedLayoutId = useContext(PageLayoutIdContext);
   const recordIndexId = useAtomComponentSelectorValue(
     mainRecordIndexIdComponentSelector,

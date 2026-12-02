@@ -12,6 +12,7 @@ type SidePanelNavigationStackItemBase = {
   pageIcon: IconComponent;
   pageIconColor?: string;
   pageId: string;
+  targetPane?: SplitViewPane;
   // Unlike pageId, this stays stable across routed stack entries in one flow.
   routedFlowStateScopeId?: string;
 };
@@ -39,13 +40,11 @@ export type SidePanelNavigationStackItem =
   | PageLayoutSidePanelNavigationStackItem
   | (SidePanelNavigationStackItemBase & {
       page: SidePanelPages.CommandMenuEdit;
-      commandMenuEditPane?: SplitViewPane;
       routedLocation?: never;
       pageLayoutSidePanelTarget?: never;
     })
   | (SidePanelNavigationStackItemBase & {
       page: NonPageLayoutPurposeBuiltSidePanelPage;
-      commandMenuEditPane?: never;
       routedLocation?: never;
       pageLayoutSidePanelTarget?: never;
     });

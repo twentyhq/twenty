@@ -1,7 +1,7 @@
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
 
-import { commandMenuEditTargetSelector } from '@/command-menu-item/edit/states/commandMenuEditTargetSelector';
+import { sidePanelTargetSelector } from '@/side-panel/states/sidePanelTargetSelector';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { useResetRecordIndexSelection } from '@/object-record/record-index/hooks/useResetRecordIndexSelection';
 import { SIDE_PANEL_FOCUS_ID } from '@/side-panel/constants/SidePanelFocusId';
@@ -24,7 +24,7 @@ export const useCloseSidePanelMenu = () => {
     }
 
     if (store.get(isLayoutCustomizationModeEnabledState.atom)) {
-      const target = store.get(commandMenuEditTargetSelector.atom);
+      const target = store.get(sidePanelTargetSelector.atom);
       resetRecordIndexSelection(target.contextStoreInstanceId);
     }
 

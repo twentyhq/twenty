@@ -2,7 +2,7 @@ import { objectColorsDraftState } from '@/layout-customization/states/objectColo
 import { isNavigationMenuAddSectionRequestedState } from '@/navigation-menu-item/common/states/isNavigationMenuAddSectionRequestedState';
 import { navigationMenuItemIdToRenameState } from '@/navigation-menu-item/common/states/navigationMenuItemIdToRenameState';
 import { navigationMenuSectionIdAddingItemState } from '@/navigation-menu-item/common/states/navigationMenuSectionIdAddingItemState';
-import { commandMenuEditTargetSelector } from '@/command-menu-item/edit/states/commandMenuEditTargetSelector';
+import { sidePanelTargetSelector } from '@/side-panel/states/sidePanelTargetSelector';
 import { commandMenuItemsDraftState } from '@/command-menu-item/edit/states/commandMenuItemsDraftState';
 import { activeCustomizationPageLayoutIdsState } from '@/layout-customization/states/activeCustomizationPageLayoutIdsState';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
@@ -46,7 +46,7 @@ export const useExitLayoutCustomizationMode = () => {
       );
     }
 
-    const commandMenuEditTarget = store.get(commandMenuEditTargetSelector.atom);
+    const commandMenuEditTarget = store.get(sidePanelTargetSelector.atom);
     resetRecordIndexSelection(commandMenuEditTarget.contextStoreInstanceId);
     setNavigationMenuItemsDraft(null);
     setSelectedNavigationMenuItemIdInEditMode(null);

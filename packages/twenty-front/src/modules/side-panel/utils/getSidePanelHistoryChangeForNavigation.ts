@@ -20,7 +20,7 @@ export const getSidePanelHistoryChangeForNavigation = ({
   const currentPage = stack.at(-1);
   const isEditorTargetOpen = (item: SidePanelNavigationStackItem) => {
     if (item.page === SidePanelPages.CommandMenuEdit) {
-      const pane = item.commandMenuEditPane ?? 'first';
+      const pane = item.targetPane ?? 'first';
       const previousPanePath =
         previousPages?.[pane]?.pathname ??
         (pane === 'first' ? previousPathname : undefined);

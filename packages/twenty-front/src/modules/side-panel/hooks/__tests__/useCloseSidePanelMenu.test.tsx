@@ -60,7 +60,7 @@ it('clears only the record selection for the pane being edited when the panel cl
         pageTitle: 'Edit actions',
         pageIcon: IconPencil,
         pageId: 'editor',
-        commandMenuEditPane: 'second',
+        targetPane: 'second',
       },
     ]);
     const closed = closeSidePanelMenu();

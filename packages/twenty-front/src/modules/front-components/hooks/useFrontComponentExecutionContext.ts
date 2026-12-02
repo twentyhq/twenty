@@ -413,7 +413,7 @@ export const useFrontComponentExecutionContext = ({
         navigateSidePanel({
           ...panelHeader,
           page: params.page,
-          commandMenuEditPane: splitViewPane,
+          targetPane: splitViewPane,
         });
       } else {
         navigateSidePanel({ ...panelHeader, page: params.page });
