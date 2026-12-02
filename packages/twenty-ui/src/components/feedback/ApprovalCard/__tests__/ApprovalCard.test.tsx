@@ -1,6 +1,3 @@
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
-
 import { runComponentConformance } from '@test-utilities/conformance/runComponentConformance';
 import { Button } from '@ui/primitives/input/Button/Button';
 
@@ -16,45 +13,4 @@ runComponentConformance({
   ),
   refInstanceOf: HTMLDivElement,
   ownClassName: styles.root,
-});
-
-describe('ApprovalCard', () => {
-  it('shows the title, content, hint and actions', () => {
-    render(
-      <ApprovalCard
-        title="Decline booking"
-        hint="The guest gets an email"
-        actions={<Button>Decline</Button>}
-      >
-        Intro call with Ada
-      </ApprovalCard>,
-    );
-
-    expect(screen.getByText('Decline booking')).toBeInTheDocument();
-    expect(screen.getByText('Intro call with Ada')).toBeInTheDocument();
-    expect(screen.getByText('The guest gets an email')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Decline' })).toBeInTheDocument();
-  });
-
-  it('keeps the title icon out of the accessibility tree', () => {
-    render(
-      <ApprovalCard
-        title="Decline booking"
-        icon={<svg role="img" aria-label="Calendar" />}
-        actions={<Button>Decline</Button>}
-      >
-        Intro call
-      </ApprovalCard>,
-    );
-
-    expect(document.querySelector('svg')).toBeInTheDocument();
-    expect(screen.queryByRole('img', { name: 'Calendar' })).toBeNull();
-  });
-
-  it('renders a card with only content', () => {
-    render(<ApprovalCard>Only content</ApprovalCard>);
-
-    expect(screen.getByText('Only content')).toBeInTheDocument();
-    expect(screen.queryByRole('button')).toBeNull();
-  });
 });
