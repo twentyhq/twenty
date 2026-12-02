@@ -1,5 +1,6 @@
-import { useForcedRerendering } from '@base-ui/utils/useForcedRerendering';
-import { useEffect } from 'react';
+import { useEffect, useReducer } from 'react';
+
+import { doNotTranslate } from '@ui/utilities/internal/doNotTranslate';
 
 import { type AssistantAvatarShape } from '../types/AssistantAvatarShape';
 import { loadAssistantAvatarPoseUrl } from './loadAssistantAvatarPoseUrl';
@@ -14,7 +15,8 @@ const loadPose = async (path: string) => {
 
   const promise = loadAssistantAvatarPoseUrl(path)
     .then(async (url) => {
-      if (!url) throw new Error(`Missing avatar pose sheet at ${path}`);
+      if (!url)
+        throw new Error(doNotTranslate(`Missing avatar pose sheet at ${path}`));
 
       const image = new Image();
       image.src = url;
@@ -31,7 +33,7 @@ export const useAssistantAvatarPoseImage = (
   isSmall: boolean,
   enabled: boolean,
 ) => {
-  const rerender = useForcedRerendering();
+  const [, rerender] = useReducer((count: number) => count + 1, 0);
   const path = `./assets/pose-${shape}${isSmall ? '-small' : ''}.webp`;
   const poseImage = enabled ? loaded.get(path) : undefined;
 
