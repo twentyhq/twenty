@@ -1,5 +1,6 @@
 import { isDefined, isFormulaFieldMetadata } from 'twenty-shared/utils';
 
+import { type FieldInputTranspilationResult } from 'src/engine/metadata-modules/flat-field-metadata/types/field-input-transpilation-result.type';
 import {
   type FormulaSourceUniversalFlatFieldMetadata,
   type FormulaSourceUniversalFlatObjectMetadata,
@@ -19,9 +20,16 @@ export const setFormulaFieldTreesOfBatch = <
     >;
   };
   universalFlatFieldMetadatas: TUniversalFlatFieldMetadata[];
-}): TUniversalFlatFieldMetadata[] => {
+}): FieldInputTranspilationResult<TUniversalFlatFieldMetadata>[] => {
+  const toSuccess = (
+    universalFlatFieldMetadata: TUniversalFlatFieldMetadata,
+  ): FieldInputTranspilationResult<TUniversalFlatFieldMetadata> => ({
+    status: 'success',
+    result: universalFlatFieldMetadata,
+  });
+
   if (!universalFlatFieldMetadatas.some(isFormulaFieldMetadata)) {
-    return universalFlatFieldMetadatas;
+    return universalFlatFieldMetadatas.map(toSuccess);
   }
 
   const fieldByUniversalIdentifier: Partial<
@@ -65,6 +73,6 @@ export const setFormulaFieldTreesOfBatch = <
             byUniversalIdentifier: fieldByUniversalIdentifier,
           },
         })
-      : universalFlatFieldMetadata,
+      : toSuccess(universalFlatFieldMetadata),
   );
 };

@@ -368,6 +368,7 @@ import { AddCommandMenuItemAvailabilityNativePageKeyFastInstanceCommand } from '
 import { BackfillCommandMenuItemAvailabilityNativePageKeySlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-slow-1796128626635-backfill-command-menu-item-availability-native-page-key';
 import { ConvertRecordAccessGroupPlanRowsToStepsSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-slow-1796145143000-convert-record-access-group-plan-rows-to-steps';
 import { AddAccentColorAndUiScaleToWorkspaceSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-slow-1796215130356-add-accent-color-and-ui-scale-to-workspace';
+import { RelaxLogicFunctionRuntimeFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-fast-1796215820355-relax-logic-function-runtime';
 import { AddConditionalAvailabilityToPageLayoutTabFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-fast-1796217990124-add-conditional-availability-to-page-layout-tab';
 
 export const INSTANCE_COMMANDS = [
@@ -739,5 +740,6 @@ export const INSTANCE_COMMANDS = [
   BackfillCommandMenuItemAvailabilityNativePageKeySlowInstanceCommand,
   ConvertRecordAccessGroupPlanRowsToStepsSlowInstanceCommand,
   AddAccentColorAndUiScaleToWorkspaceSlowInstanceCommand,
+  RelaxLogicFunctionRuntimeFastInstanceCommand,
   AddConditionalAvailabilityToPageLayoutTabFastInstanceCommand,
 ];

@@ -1,9 +1,6 @@
 import { findLogicFunctionUniversalIdentifiersToWarmUp } from 'src/engine/core-modules/logic-function/logic-function-warm-up/utils/find-logic-function-universal-identifiers-to-warm-up.util';
 import { type MetadataUniversalFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/metadata-universal-flat-entity.type';
-import {
-  LogicFunctionExecutionMode,
-  LOGIC_FUNCTION_RUNTIME,
-} from 'src/engine/metadata-modules/logic-function/logic-function.entity';
+import { LogicFunctionExecutionMode } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import { type WorkspaceMigration } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration.type';
 
 describe('findLogicFunctionUniversalIdentifiersToWarmUp', () => {
@@ -22,7 +19,6 @@ describe('findLogicFunctionUniversalIdentifiersToWarmUp', () => {
             builtHandlerPath: 'dist/created.mjs',
             handlerName: 'handler',
             description: null,
-            runtime: LOGIC_FUNCTION_RUNTIME,
             timeoutSeconds: 300,
             jobFailureHandlerName: null,
             retryLimit: null,
