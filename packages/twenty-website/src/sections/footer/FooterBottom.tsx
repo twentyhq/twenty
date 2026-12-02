@@ -36,6 +36,7 @@ const CopyrightRow = styled.div`
   grid-row: 2;
   justify-self: start;
   min-width: 0;
+  position: relative;
 
   ${mediaUp('md')} {
     grid-column: 1;
