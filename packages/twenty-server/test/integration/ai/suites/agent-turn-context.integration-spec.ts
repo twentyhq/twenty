@@ -299,53 +299,56 @@ describe('what an agent turn offers the model (integration)', () => {
       ],
     });
     const companyPersonIds = companyPeople.map(({ id }) => id);
-    const toolResults = mockRecordReadingModel({
-      objectName: 'person',
-      select: ['id'],
-      filter: { company: { name: { eq: companyName } } },
-      limit: 100,
-    });
     const threadId = randomUUID();
 
-    await sendChatMessageAndWaitForReply(threadId);
-
-    // the assistant row can be checkpointed before the model sees the tool result
-    await expectEventually(() => expect(toolResults).toHaveLength(1));
-    expect(toolResults[0].output).toMatchObject({
-      type: 'json',
-      value: {
-        success: true,
-        result: {
-          records: expect.arrayContaining(
-            companyPersonIds.map((id) => expect.objectContaining({ id })),
-          ),
-        },
-        recordReferences: expect.arrayContaining([
-          expect.objectContaining({
-            chatReference: expect.stringMatching(
-              new RegExp(
-                `^\\[\\[record:person:(${companyPersonIds.join('|')}):`,
-              ),
-            ),
-          }),
-        ]),
-      },
-    });
-    expect(JSON.stringify(toolResults[0].output)).toContain(
-      `"count":"${companyPersonIds.length}"`,
-    );
-
-    await destroyAgentChatThread({ threadId });
-    for (const recordId of companyPersonIds) {
-      await destroyOneOperation({
-        objectMetadataSingularName: 'person',
-        recordId,
+    try {
+      const toolResults = mockRecordReadingModel({
+        objectName: 'person',
+        select: ['id'],
+        filter: { company: { name: { eq: companyName } } },
+        limit: 100,
       });
+
+      await sendChatMessageAndWaitForReply(threadId);
+
+      // the assistant row can be checkpointed before the model sees the tool result
+      await expectEventually(() => expect(toolResults).toHaveLength(1));
+      expect(toolResults[0].output).toMatchObject({
+        type: 'json',
+        value: {
+          success: true,
+          result: {
+            records: expect.arrayContaining(
+              companyPersonIds.map((id) => expect.objectContaining({ id })),
+            ),
+          },
+          recordReferences: expect.arrayContaining([
+            expect.objectContaining({
+              chatReference: expect.stringMatching(
+                new RegExp(
+                  `^\\[\\[record:person:(${companyPersonIds.join('|')}):`,
+                ),
+              ),
+            }),
+          ]),
+        },
+      });
+      expect(JSON.stringify(toolResults[0].output)).toContain(
+        `"count":"${companyPersonIds.length}"`,
+      );
+    } finally {
+      for (const recordId of companyPersonIds) {
+        await destroyOneOperation({
+          objectMetadataSingularName: 'person',
+          recordId,
+        });
+      }
+      await destroyOneOperation({
+        objectMetadataSingularName: 'company',
+        recordId: company.id,
+      });
+      await destroyAgentChatThread({ threadId });
     }
-    await destroyOneOperation({
-      objectMetadataSingularName: 'company',
-      recordId: company.id,
-    });
   });
 
   it('offers a runAgent call its agent tools', async () => {
