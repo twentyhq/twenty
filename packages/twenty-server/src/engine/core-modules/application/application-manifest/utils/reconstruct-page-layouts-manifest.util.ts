@@ -21,7 +21,6 @@ import {
 } from 'src/engine/core-modules/application/application-manifest/utils/create-child-decider.util';
 import { getVerticalListFlatPageLayoutWidgetsInOrder } from 'src/engine/core-modules/application/application-manifest/utils/get-vertical-list-flat-page-layout-widgets-in-order.util';
 import { getUnsupportedPageLayoutReason } from 'src/engine/core-modules/application/application-manifest/utils/get-unsupported-page-layout-reason.util';
-import { getUnsupportedPageLayoutTabReason } from 'src/engine/core-modules/application/application-manifest/utils/get-unsupported-page-layout-tab-reason.util';
 import { getUnsupportedPageLayoutWidgetReason } from 'src/engine/core-modules/application/application-manifest/utils/get-unsupported-page-layout-widget-reason.util';
 import { ApplicationExportCoverageStatus } from 'src/engine/core-modules/application/enums/application-export-coverage-status.enum';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
@@ -121,10 +120,13 @@ export const reconstructPageLayoutsManifest = ({
       metadataName: 'pageLayoutTab',
       flatEntity: flatPageLayoutTab,
       isEngineDerived: flatPageLayoutTab.isSystemSideEffect,
-      unsupportedReason: getUnsupportedPageLayoutTabReason({
-        flatPageLayoutTab,
-        allFlatEntityMaps,
-      }),
+      unsupportedReason: isDefined(
+        allFlatEntityMaps.flatPageLayoutMaps.byUniversalIdentifier[
+          flatPageLayoutTab.pageLayoutUniversalIdentifier
+        ],
+      )
+        ? undefined
+        : 'page layout tab on a page layout that does not exist',
       canStandAlone: true,
     });
 

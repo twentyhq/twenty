@@ -2,7 +2,6 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 
 import { getUnresolvableReferenceReason } from 'src/engine/core-modules/application/application-manifest/utils/get-unresolvable-reference-reason.util';
-import { getUnsupportedPageLayoutTabReason } from 'src/engine/core-modules/application/application-manifest/utils/get-unsupported-page-layout-tab-reason.util';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type FlatPageLayout } from 'src/engine/metadata-modules/flat-page-layout/types/flat-page-layout.type';
 
@@ -48,13 +47,7 @@ export const getUnsupportedPageLayoutReason = ({
       !isDefined(defaultTab) ||
       defaultTab.isSystemSideEffect ||
       defaultTab.pageLayoutUniversalIdentifier !==
-        flatPageLayout.universalIdentifier ||
-      isDefined(
-        getUnsupportedPageLayoutTabReason({
-          flatPageLayoutTab: defaultTab,
-          allFlatEntityMaps,
-        }),
-      )
+        flatPageLayout.universalIdentifier
     ) {
       return 'page layout whose default tab is not exported';
     }
