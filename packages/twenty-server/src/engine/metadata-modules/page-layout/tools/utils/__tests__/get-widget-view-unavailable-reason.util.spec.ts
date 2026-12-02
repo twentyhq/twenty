@@ -145,6 +145,15 @@ const companyFlatObjectMetadata = getFlatObjectMetadataMock({
   fieldIds: companyFlatFieldMetadatas.map(({ id }) => id),
 });
 
+const opportunityFlatObjectMetadata = getFlatObjectMetadataMock({
+  id: OPPORTUNITY_OBJECT_ID,
+  universalIdentifier: OPPORTUNITY_OBJECT_ID,
+  nameSingular: 'opportunity',
+  namePlural: 'opportunities',
+  labelSingular: 'Opportunity',
+  labelPlural: 'Opportunities',
+});
+
 const buildFlatView = (overrides: Partial<FlatView> = {}): FlatView => ({
   id: WIDGET_VIEW_ID,
   universalIdentifier: WIDGET_VIEW_ID,
@@ -321,7 +330,9 @@ const buildContext = ({
     flatPageLayoutWidgetMaps: createEmptyFlatEntityMaps(),
     flatPageLayoutTabMaps: createEmptyFlatEntityMaps(),
     flatPageLayoutMaps: createEmptyFlatEntityMaps(),
-    flatObjectMetadataMaps: createEmptyFlatEntityMaps(),
+    flatObjectMetadataMaps: buildFlatEntityMapsOf([
+      opportunityFlatObjectMetadata,
+    ]),
     flatFieldMetadataMaps: buildFlatEntityMapsOf([
       ...companyFlatFieldMetadatas,
       ...taskFlatFieldMetadatas,
