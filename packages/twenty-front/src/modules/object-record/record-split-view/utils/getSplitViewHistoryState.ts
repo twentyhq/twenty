@@ -30,6 +30,9 @@ export const getSplitViewHistoryState = (
     : undefined;
 
   return {
+    ...(isNonEmptyString(saved.secondPaneRevealId) && {
+      secondPaneRevealId: saved.secondPaneRevealId,
+    }),
     ...(isNonEmptyString(saved.initialListPath) && {
       initialListPath: saved.initialListPath,
     }),

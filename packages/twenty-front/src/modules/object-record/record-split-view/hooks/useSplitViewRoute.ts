@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type SplitViewRoute } from '@/object-record/record-split-view/types/SplitViewRoute';
+import { getSplitViewCallerState } from '@/object-record/record-split-view/utils/getSplitViewCallerState';
 import { getSplitViewHistoryState } from '@/object-record/record-split-view/utils/getSplitViewHistoryState';
 import { getSplitViewPaneLocations } from '@/object-record/record-split-view/utils/getSplitViewPaneLocations';
 
@@ -11,11 +12,22 @@ export const useSplitViewRoute = (): SplitViewRoute | null => {
 
   return useMemo(() => {
     const paneLocations = getSplitViewPaneLocations({ pathname, search, hash });
-    return isDefined(paneLocations)
-      ? {
-          paneLocations,
-          splitViewHistoryState: getSplitViewHistoryState(state),
-        }
-      : null;
+    if (!isDefined(paneLocations)) {
+      return null;
+    }
+    const callerState = getSplitViewCallerState(state);
+    return {
+      paneLocations: {
+        firstPaneLocation: {
+          ...paneLocations.firstPaneLocation,
+          state: callerState,
+        },
+        secondPaneLocation: {
+          ...paneLocations.secondPaneLocation,
+          state: callerState,
+        },
+      },
+      splitViewHistoryState: getSplitViewHistoryState(state),
+    };
   }, [pathname, search, hash, state]);
 };

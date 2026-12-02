@@ -1,0 +1,1 @@
+export const SPLIT_VIEW_SECOND_PANE_HASH_SEARCH_PARAMETER = 'splitHash';

@@ -46,7 +46,6 @@ export const SplitViewPaneProvider = ({
         pane,
         splitView,
         appNavigator,
-        revealSecondPane: visibility.revealSecondPane,
       });
     const { firstPaneLocation, secondPaneLocation } = splitView.paneLocations;
     const otherPane = pane === 'first' ? 'second' : 'first';

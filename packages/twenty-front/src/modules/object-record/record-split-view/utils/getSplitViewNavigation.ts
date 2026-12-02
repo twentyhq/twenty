@@ -15,6 +15,7 @@ export const getSplitViewNavigation = ({
   to,
   state,
   shouldStayInPane = false,
+  navigationId,
   parentView,
 }: {
   pane: SplitViewPane;
@@ -22,6 +23,7 @@ export const getSplitViewNavigation = ({
   to: To;
   state?: unknown;
   shouldStayInPane?: boolean;
+  navigationId?: string;
   parentView?: RecordShowParentView;
 }) => {
   const fullPageNavigation = {
@@ -46,16 +48,17 @@ export const getSplitViewNavigation = ({
     pane === 'second' &&
     firstPaneLocation.type === 'list';
 
-  const path = getSplitViewPath(
-    destinationPane === 'first'
-      ? { firstPaneLocation: destinationLocation, secondPaneLocation }
-      : {
-          firstPaneLocation: shouldMoveSecondPaneToFirst
-            ? secondPaneLocation
-            : firstPaneLocation,
-          secondPaneLocation: destinationLocation,
-        },
-  );
+  const retainedFirstPaneLocation = shouldMoveSecondPaneToFirst
+    ? secondPaneLocation
+    : firstPaneLocation;
+  const path = getSplitViewPath({
+    firstPaneLocation:
+      destinationPane === 'first'
+        ? destinationLocation
+        : retainedFirstPaneLocation,
+    secondPaneLocation:
+      destinationPane === 'second' ? destinationLocation : secondPaneLocation,
+  });
 
   if (!isDefined(path)) {
     return fullPageNavigation;
@@ -67,6 +70,10 @@ export const getSplitViewNavigation = ({
       state,
       splitViewHistoryState: getNextSplitViewHistoryState({
         currentState: splitViewHistoryState,
+        secondPaneRevealId:
+          !shouldStayInPane && destinationPane === 'second'
+            ? navigationId
+            : undefined,
         displacedListPath: shouldMoveSecondPaneToFirst
           ? createPath(firstPaneLocation)
           : undefined,

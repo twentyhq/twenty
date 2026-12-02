@@ -9,15 +9,28 @@ import { getSplitViewPath } from '@/object-record/record-split-view/utils/getSpl
 export const getSplitViewSecondPaneCloseNavigation = ({
   paneLocations: { firstPaneLocation },
   splitViewHistoryState: { initialListPath, parentViews },
-}: SplitViewRoute) => {
+}: {
+  paneLocations: Pick<SplitViewRoute['paneLocations'], 'firstPaneLocation'>;
+  splitViewHistoryState: Pick<
+    SplitViewRoute['splitViewHistoryState'],
+    'initialListPath' | 'parentViews'
+  >;
+}) => {
   const path = createPath(firstPaneLocation);
   if (firstPaneLocation.type !== 'record') {
-    return { path, state: undefined };
+    return {
+      path,
+      state: getStateWithSplitViewHistoryState({
+        state: firstPaneLocation.state,
+        splitViewHistoryState: {},
+      }),
+    };
   }
 
   const standaloneRecord = {
     path,
     state: getStateWithSplitViewHistoryState({
+      state: firstPaneLocation.state,
       splitViewHistoryState: {
         standaloneRecordPathname: firstPaneLocation.pathname,
         parentViews: isDefined(parentViews?.first)
@@ -46,6 +59,7 @@ export const getSplitViewSecondPaneCloseNavigation = ({
   return {
     path: restoredPath,
     state: getStateWithSplitViewHistoryState({
+      state: firstPaneLocation.state,
       splitViewHistoryState: {
         parentViews: isDefined(parentViews?.first)
           ? { second: parentViews.first }

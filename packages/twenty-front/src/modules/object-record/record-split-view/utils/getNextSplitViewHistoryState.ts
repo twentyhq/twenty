@@ -6,12 +6,14 @@ import { type SplitViewPane } from '@/object-record/record-split-view/types/Spli
 
 export const getNextSplitViewHistoryState = ({
   currentState,
+  secondPaneRevealId,
   displacedListPath,
   destinationPane,
   keepDestinationParentView,
   parentView,
 }: {
   currentState: SplitViewHistoryState;
+  secondPaneRevealId?: string;
   displacedListPath?: string;
   destinationPane: SplitViewPane;
   keepDestinationParentView: boolean;
@@ -26,6 +28,7 @@ export const getNextSplitViewHistoryState = ({
   }
 
   return {
+    secondPaneRevealId,
     initialListPath: displacedListPath ?? currentState.initialListPath,
     parentViews: Object.values(parentViews).some(isDefined)
       ? parentViews

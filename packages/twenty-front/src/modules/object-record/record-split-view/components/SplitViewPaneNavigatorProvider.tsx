@@ -6,6 +6,7 @@ import {
 import { isDefined } from 'twenty-shared/utils';
 
 import { AppNavigatorContext } from '@/app/contexts/AppNavigatorContext';
+import { SplitViewCallerLocationProvider } from '@/object-record/record-split-view/components/SplitViewCallerLocationProvider';
 import { type PrepareSplitViewNavigation } from '@/object-record/record-split-view/types/PrepareSplitViewNavigation';
 import { type SplitViewPane } from '@/object-record/record-split-view/types/SplitViewPane';
 import { createSplitViewDataRouter } from '@/object-record/record-split-view/utils/createSplitViewDataRouter';
@@ -26,19 +27,18 @@ export const SplitViewPaneNavigatorProvider = ({
   const parentDataRouterContext = useContext(UNSAFE_DataRouterContext);
   const parentAppNavigator = useContext(AppNavigatorContext);
 
-  const navigationContext = useMemo(
-    () =>
-      isDefined(prepareNavigation)
-        ? {
-            ...parentNavigationContext,
-            navigator: createSplitViewNavigator({
-              navigator: parentNavigationContext.navigator,
-              prepareNavigation,
-            }),
-          }
-        : parentNavigationContext,
-    [prepareNavigation, parentNavigationContext],
-  );
+  const navigationContext = useMemo(() => {
+    if (!isDefined(prepareNavigation)) {
+      return parentNavigationContext;
+    }
+    return {
+      ...parentNavigationContext,
+      navigator: createSplitViewNavigator({
+        navigator: parentNavigationContext.navigator,
+        prepareNavigation,
+      }),
+    };
+  }, [prepareNavigation, parentNavigationContext]);
   const dataRouterContext = useMemo(() => {
     if (
       pane !== 'first' ||
@@ -67,7 +67,13 @@ export const SplitViewPaneNavigatorProvider = ({
               : parentAppNavigator
           }
         >
-          {children}
+          {pane === 'first' ? (
+            <SplitViewCallerLocationProvider>
+              {children}
+            </SplitViewCallerLocationProvider>
+          ) : (
+            children
+          )}
         </AppNavigatorContext.Provider>
       </UNSAFE_NavigationContext.Provider>
     </UNSAFE_DataRouterContext.Provider>

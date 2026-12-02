@@ -1,9 +1,5 @@
 import { isNumber } from '@sniptt/guards';
-import {
-  type DataRouter,
-  type RouterNavigateOptions,
-  type To,
-} from 'react-router-dom';
+import { type DataRouter, type RouterNavigateOptions } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type PrepareSplitViewNavigation } from '@/object-record/record-split-view/types/PrepareSplitViewNavigation';
@@ -15,8 +11,8 @@ export const createSplitViewDataRouter = ({
   router: DataRouter;
   prepareNavigation: PrepareSplitViewNavigation;
 }): DataRouter => {
-  const navigate = (
-    to: To | number | null,
+  const navigate: DataRouter['navigate'] = (
+    to,
     options?: RouterNavigateOptions,
   ) => {
     if (isNumber(to)) {

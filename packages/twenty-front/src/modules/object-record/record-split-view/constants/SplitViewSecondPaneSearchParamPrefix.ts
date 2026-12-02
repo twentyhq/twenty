@@ -1,1 +1,0 @@
-export const SPLIT_VIEW_SECOND_PANE_SEARCH_PARAM_PREFIX = 'split.';

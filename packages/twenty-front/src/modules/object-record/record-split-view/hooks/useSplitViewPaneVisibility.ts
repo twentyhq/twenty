@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
+import { isDefined } from 'twenty-shared/utils';
 
 import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objectMetadataItemFamilySelector';
-import { useRevealSplitViewSecondPane } from '@/object-record/record-split-view/hooks/useRevealSplitViewSecondPane';
 import { splitViewHiddenPaneFamilyState } from '@/object-record/record-split-view/states/splitViewHiddenPaneFamilyState';
 import { type SplitViewPane } from '@/object-record/record-split-view/types/SplitViewPane';
 import { type RecordPage } from '@/object-record/types/RecordPage';
@@ -24,9 +24,6 @@ export const useSplitViewPaneVisibility = (
         },
   );
   const firstPaneObjectMetadataId = firstPaneObjectMetadataItem?.id ?? '';
-  const revealSecondPane = useRevealSplitViewSecondPane(
-    firstPaneObjectMetadataId,
-  );
   const [hiddenPane, setHiddenPane] = useAtomFamilyState(
     splitViewHiddenPaneFamilyState,
     firstPaneObjectMetadataId,
@@ -37,8 +34,14 @@ export const useSplitViewPaneVisibility = (
       hiddenPane,
       togglePane: (pane: SplitViewPane) =>
         setHiddenPane((currentPane) => (currentPane === pane ? null : pane)),
-      revealSecondPane,
+      revealSecondPane: isDefined(firstPaneObjectMetadataItem)
+        ? () => {
+            if (hiddenPane === 'second') {
+              setHiddenPane(null);
+            }
+          }
+        : undefined,
     }),
-    [hiddenPane, setHiddenPane, revealSecondPane],
+    [hiddenPane, setHiddenPane, firstPaneObjectMetadataItem],
   );
 };

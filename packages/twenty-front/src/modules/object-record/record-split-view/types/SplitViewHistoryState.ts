@@ -3,6 +3,7 @@ import { type SplitViewPane } from '@/object-record/record-split-view/types/Spli
 
 export type SplitViewHistoryState = {
   initialListPath?: string;
+  secondPaneRevealId?: string;
   standaloneRecordPathname?: string;
   parentViews?: Partial<Record<SplitViewPane, RecordShowParentView>>;
 };

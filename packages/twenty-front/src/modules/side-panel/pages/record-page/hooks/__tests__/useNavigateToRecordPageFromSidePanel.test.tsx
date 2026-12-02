@@ -13,6 +13,9 @@ import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainCo
 import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
 import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
 import { computeRecordShowComponentInstanceId } from '@/object-record/record-show/utils/computeRecordShowComponentInstanceId';
+import { getSplitViewCallerState } from '@/object-record/record-split-view/utils/getSplitViewCallerState';
+import { getSplitViewHistoryState } from '@/object-record/record-split-view/utils/getSplitViewHistoryState';
+import { type RecordShowParentView } from '@/context-store/types/RecordShowParentView';
 import { useNavigateToRecordPageFromSidePanel } from '@/side-panel/pages/record-page/hooks/useNavigateToRecordPageFromSidePanel';
 import { SidePanelPageComponentInstanceContext } from '@/side-panel/states/contexts/SidePanelPageComponentInstanceContext';
 import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
@@ -42,12 +45,20 @@ jest.mock('@/ui/layout/dropdown/hooks/useCloseDropdown', () => ({
 const PAGE_INSTANCE_ID = 'side-panel-page-instance-id';
 const RECORD_ID = 'b1c2d3e4-0000-4000-8000-000000000000';
 
+const companyParentView: RecordShowParentView = {
+  parentViewComponentId: 'company-list',
+  parentViewObjectNameSingular: StandardObjectNameSingular.Company,
+  parentViewFilterGroups: [],
+  parentViewFilters: [],
+  parentViewSorts: [],
+};
+
 const renderNavigateToRecordPage = ({
   currentRoutedPath,
   parentView,
 }: {
   currentRoutedPath?: string;
-  parentView?: { parentViewObjectNameSingular: string };
+  parentView?: RecordShowParentView;
 }) => {
   let store: Store;
 
@@ -81,7 +92,7 @@ const renderNavigateToRecordPage = ({
           contextStoreRecordShowParentViewComponentState.atomFamily({
             instanceId: PAGE_INSTANCE_ID,
           }),
-          parentView as never,
+          parentView,
         );
       }
     },
@@ -194,6 +205,7 @@ describe('useNavigateToRecordPageFromSidePanel', () => {
   it('should clear the parent view when it belongs to another object', () => {
     const { result, getStore } = renderNavigateToRecordPage({
       parentView: {
+        ...companyParentView,
         parentViewObjectNameSingular: StandardObjectNameSingular.Person,
       },
     });
@@ -215,9 +227,7 @@ describe('useNavigateToRecordPageFromSidePanel', () => {
   });
 
   it('should keep the parent view when it belongs to the same object', () => {
-    const parentView = {
-      parentViewObjectNameSingular: StandardObjectNameSingular.Company,
-    };
+    const parentView = companyParentView;
 
     const { result, getStore } = renderNavigateToRecordPage({
       parentView,
@@ -237,6 +247,11 @@ describe('useNavigateToRecordPageFromSidePanel', () => {
         }),
       ),
     ).toMatchObject(parentView);
+    const entryState = navigateMock.mock.lastCall?.[1].state;
+    expect(getSplitViewHistoryState(entryState).parentViews).toEqual({
+      first: parentView,
+    });
+    expect(getSplitViewCallerState(entryState)).toBeNull();
   });
 
   it('keeps the side panel navigation stack until close cleanup runs', () => {

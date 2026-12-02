@@ -1,3 +1,4 @@
+import { v4 } from 'uuid';
 import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
 
 import { type AppNavigator } from '@/app/contexts/AppNavigatorContext';
@@ -12,34 +13,13 @@ export const createSplitViewPaneNavigation = ({
   pane,
   splitView,
   appNavigator,
-  revealSecondPane,
 }: {
   pane: SplitViewPane;
   splitView: SplitViewRoute;
   appNavigator: AppNavigator | null;
-  revealSecondPane: () => void;
 }) => {
-  const prepareNavigation: PrepareSplitViewNavigation = ({
-    to,
-    state,
-    shouldStayInPane,
-    parentView,
-  }) => {
-    const target = getSplitViewNavigation({
-      pane,
-      splitView,
-      to,
-      state,
-      shouldStayInPane,
-      parentView,
-    });
-
-    if (!shouldStayInPane && target.destinationPane === 'second') {
-      revealSecondPane();
-    }
-
-    return target;
-  };
+  const prepareNavigation: PrepareSplitViewNavigation = (target) =>
+    getSplitViewNavigation({ ...target, pane, splitView, navigationId: v4() });
 
   const navigate: SplitViewPaneContextValue['navigate'] = ({
     path,

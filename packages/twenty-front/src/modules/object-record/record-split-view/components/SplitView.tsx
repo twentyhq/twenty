@@ -5,6 +5,7 @@ import { useIsMobile } from 'twenty-ui/utilities';
 
 import { SplitViewPaneProvider } from '@/object-record/record-split-view/components/SplitViewPaneProvider';
 import { SplitViewRecordParentViewsEffect } from '@/object-record/record-split-view/components/SplitViewRecordParentViewsEffect';
+import { SplitViewSecondPaneRevealEffect } from '@/object-record/record-split-view/components/SplitViewSecondPaneRevealEffect';
 import { SplitViewSecondPane } from '@/object-record/record-split-view/components/SplitViewSecondPane';
 import { RECORD_SPLIT_VIEW_LIST_PANE_WIDTH } from '@/object-record/record-split-view/constants/RecordSplitViewListPaneWidth';
 import { useSplitViewPaneVisibility } from '@/object-record/record-split-view/hooks/useSplitViewPaneVisibility';
@@ -44,6 +45,10 @@ export const SplitView = ({ children }: SplitViewProps) => {
 
   return (
     <>
+      <SplitViewSecondPaneRevealEffect
+        revealId={splitView?.splitViewHistoryState.secondPaneRevealId}
+        revealSecondPane={visibility.revealSecondPane}
+      />
       <SplitViewRecordParentViewsEffect isInSplitView={isDefined(splitView)} />
       <StyledPane
         data-is-hidden={
