@@ -7,7 +7,7 @@ import {
   buildFallbackProposedToolCall,
   type ExtendedUIMessagePart,
   PROPOSE_TOOL_CALL_TOOL_NAME,
-  type ProposedToolCall,
+  proposedToolCallSchema,
   REQUEST_FORM_TOOL_NAME,
   type RequestFormField,
 } from 'twenty-shared/ai';
@@ -60,18 +60,13 @@ export const parsePendingToolCall = (
           }
         : null;
     case PROPOSE_TOOL_CALL_TOOL_NAME: {
-      if (
-        isPlainObject(proposal) &&
-        isString(proposal.toolName) &&
-        isString(proposal.toolLabel) &&
-        isString(proposal.summary) &&
-        isString(proposal.template) &&
-        isPlainObject(proposal.arguments)
-      ) {
+      const parsedProposal = proposedToolCallSchema.safeParse(proposal);
+
+      if (parsedProposal.success) {
         return {
           toolCallId,
           kind: 'toolCallApproval',
-          proposal: proposal as ProposedToolCall,
+          proposal: parsedProposal.data,
           isPostedByWorkflow,
         };
       }

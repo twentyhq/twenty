@@ -3944,10 +3944,13 @@ export interface ToolIndexEntry {
     description: Scalars['String']
     frontComponentId?: Scalars['String']
     icon?: Scalars['String']
+    /** @deprecated Use getToolInputSchema instead. */
     inputSchema?: Scalars['JSON']
     label: Scalars['String']
     name: Scalars['String']
     objectName?: Scalars['String']
+    operation?: Scalars['String']
+    /** @deprecated No longer set: a tool call renders with its frontComponentId, if any. */
     widgetName?: Scalars['String']
     __typename: 'ToolIndexEntry'
 }
@@ -9087,10 +9090,13 @@ export interface ToolIndexEntryGenqlSelection{
     description?: boolean | number
     frontComponentId?: boolean | number
     icon?: boolean | number
+    /** @deprecated Use getToolInputSchema instead. */
     inputSchema?: boolean | number
     label?: boolean | number
     name?: boolean | number
     objectName?: boolean | number
+    operation?: boolean | number
+    /** @deprecated No longer set: a tool call renders with its frontComponentId, if any. */
     widgetName?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number

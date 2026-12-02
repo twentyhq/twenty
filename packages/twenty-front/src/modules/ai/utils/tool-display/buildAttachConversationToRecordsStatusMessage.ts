@@ -16,20 +16,6 @@ const AttachConversationToRecordsOutputSchema = z.object({
   result: z.object({ attached: z.array(RecordToAttachSchema).min(1) }),
 });
 
-type RecordToAttach = z.infer<typeof RecordToAttachSchema>;
-
-const parseRecordsToAttach = (input: ToolInput): RecordToAttach[] => {
-  const batchInput = AttachConversationToRecordsInputSchema.safeParse(input);
-
-  if (batchInput.success) {
-    return batchInput.data.records;
-  }
-
-  const singleRecordInput = RecordToAttachSchema.safeParse(input);
-
-  return singleRecordInput.success ? [singleRecordInput.data] : [];
-};
-
 export const buildAttachConversationToRecordsStatusMessage = ({
   input,
   isFinished,
@@ -47,7 +33,8 @@ export const buildAttachConversationToRecordsStatusMessage = ({
   const records =
     isFinished && !hasFailed && parsedOutput.success
       ? parsedOutput.data.result.attached
-      : parseRecordsToAttach(input);
+      : (AttachConversationToRecordsInputSchema.safeParse(input).data
+          ?.records ?? []);
 
   const objectNamesSingular = new Set(
     records.map((record) => record.objectNameSingular),
