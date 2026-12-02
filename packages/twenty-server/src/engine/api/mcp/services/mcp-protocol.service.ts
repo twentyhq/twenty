@@ -11,7 +11,7 @@ import {
 } from '@modelcontextprotocol/server';
 import * as Sentry from '@sentry/node';
 import { type ToolSet } from 'ai';
-import { ToolCategory } from 'twenty-shared/ai';
+import { SEARCH_RECORDS_TOOL_NAME, ToolCategory } from 'twenty-shared/ai';
 import { type ActorMetadata, FieldActorSource } from 'twenty-shared/types';
 import { assertUnreachable, isDefined } from 'twenty-shared/utils';
 
@@ -85,6 +85,7 @@ import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/works
 
 const MCP_PRELOADED_TOOL_ANNOTATIONS: Record<string, McpToolAnnotations> = {
   search_help_center: MCP_OPEN_WORLD_READ_ONLY_TOOL_ANNOTATIONS,
+  [SEARCH_RECORDS_TOOL_NAME]: MCP_CLOSED_WORLD_READ_ONLY_TOOL_ANNOTATIONS,
 };
 
 const annotatePreloadedMcpTools = (toolSet: ToolSet): McpToolSet =>

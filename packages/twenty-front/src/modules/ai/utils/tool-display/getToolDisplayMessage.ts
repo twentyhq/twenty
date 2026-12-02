@@ -4,6 +4,7 @@ import {
   ATTACH_CONVERSATION_TO_RECORD_TOOL_NAME,
   ATTACH_CONVERSATION_TO_RECORDS_TOOL_NAME,
   REACT_TO_MESSAGE_TOOL_NAME,
+  SEARCH_RECORDS_TOOL_NAME,
 } from 'twenty-shared/ai';
 import { z } from 'zod';
 
@@ -82,6 +83,23 @@ const buildToolDisplayMessage = ({
         isFinished,
         completedLabel: t`Searched the web`,
         loadingLabel: t`Searching the web`,
+      });
+    }
+    case SEARCH_RECORDS_TOOL_NAME: {
+      const query = extractSearchQuery(input);
+
+      if (isNonEmptyString(query)) {
+        return pickStatusLabel({
+          isFinished,
+          completedLabel: t`Searched records for ${query}`,
+          loadingLabel: t`Searching records for ${query}`,
+        });
+      }
+
+      return pickStatusLabel({
+        isFinished,
+        completedLabel: t`Searched records`,
+        loadingLabel: t`Searching records`,
       });
     }
     case 'learn_tools': {

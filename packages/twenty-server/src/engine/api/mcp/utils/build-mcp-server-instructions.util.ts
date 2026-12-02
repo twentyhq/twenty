@@ -79,7 +79,7 @@ export const buildMcpServerInstructions = ({
     ...MCP_SHARED_INSTRUCTION_LINES.dashboards,
     ``,
     `Route by intent:`,
-    `  Named entity ("Acme company")   → find_many_{objects} to resolve id first, then operate on id`,
+    `  Named entity ("Acme company")   → search_records to resolve id first, then operate on id`,
     `  Retrieve records                → find_many_{objects} (default limit: 10, always report total count)`,
     `  Single record by id             → find_one_{object}`,
     `  Analytics / grouped metrics     → group_by_{objects} (COUNT, SUM, AVG, MIN, MAX)`,

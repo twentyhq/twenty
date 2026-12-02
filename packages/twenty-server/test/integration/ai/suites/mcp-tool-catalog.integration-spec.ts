@@ -118,6 +118,7 @@ const META_MODE_TOOL_NAMES = [
   'list_skills',
   'load_skills',
   'search_help_center',
+  'search_records',
 ];
 
 const createApiKeyToken = async (roleId: string): Promise<string> => {
@@ -323,6 +324,7 @@ describe('MCP tool catalog (integration)', () => {
           'upsert_records',
           'delete_records',
           'merge_records',
+          'search_records',
           'get_field_metadata',
           'get_workspace_schema',
           'list_object_metadata_names',
@@ -387,6 +389,7 @@ describe('MCP tool catalog (integration)', () => {
         get_views: true,
         list_workflows: true,
         search_help_center: true,
+        search_records: true,
         create_object_metadata: false,
         update_object_metadata: false,
         run_workflow_version: false,

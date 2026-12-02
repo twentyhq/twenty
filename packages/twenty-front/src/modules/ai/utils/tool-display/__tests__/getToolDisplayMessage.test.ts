@@ -192,6 +192,39 @@ describe('getToolDisplayMessage', () => {
     });
   });
 
+  describe('search_records', () => {
+    it('should name the searched text', () => {
+      expect(
+        getToolDisplayMessage({
+          input: { query: 'Acme' },
+          toolName: 'search_records',
+          isFinished: false,
+          displayContext: emptyDisplayContext,
+        }),
+      ).toBe('Searching records for Acme');
+
+      expect(
+        getToolDisplayMessage({
+          input: { query: 'Acme' },
+          toolName: 'search_records',
+          isFinished: true,
+          displayContext: emptyDisplayContext,
+        }),
+      ).toBe('Searched records for Acme');
+    });
+
+    it('should handle missing query', () => {
+      expect(
+        getToolDisplayMessage({
+          input: {},
+          toolName: 'search_records',
+          isFinished: true,
+          displayContext: emptyDisplayContext,
+        }),
+      ).toBe('Searched records');
+    });
+  });
+
   describe('learn_tools', () => {
     it('should show tool names when provided', () => {
       const message = getToolDisplayMessage({
