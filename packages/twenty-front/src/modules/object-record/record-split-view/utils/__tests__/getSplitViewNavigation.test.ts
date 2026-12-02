@@ -1,9 +1,10 @@
-import 'cross-fetch/polyfill';
+import 'jest-fetch-mock';
 import { createMemoryRouter } from 'react-router-dom';
 import { FieldMetadataType, ViewFilterOperand } from 'twenty-shared/types';
 import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
 
 import { type RecordShowParentView } from '@/context-store/types/RecordShowParentView';
+import { getSplitViewCallerState } from '@/object-record/record-split-view/utils/getSplitViewCallerState';
 import { getSplitViewHistoryState } from '@/object-record/record-split-view/utils/getSplitViewHistoryState';
 import { parseSplitViewPaneLocationsFromPath } from '@/app/routing/split-view/utils/parseSplitViewPaneLocationsFromPath';
 import { getSplitViewSecondPaneCloseNavigation } from '@/object-record/record-split-view/utils/getSplitViewSecondPaneCloseNavigation';
@@ -45,7 +46,13 @@ it('restores both parent lists and their filters across Back, Forward and Close'
         pathname: initialPathname,
         search: '?viewId=customers',
         state: {
-          splitView: { parentViews: { first: {}, second: companyList } },
+          splitView: {
+            secondPaneRevealId: '',
+            parentViews: {
+              first: { ...companyList, parentViewFilters: [null] },
+              second: companyList,
+            },
+          },
         },
       },
     ],
@@ -55,16 +62,26 @@ it('restores both parent lists and their filters across Back, Forward and Close'
     const paneLocations = parseSplitViewPaneLocationsFromPath(location);
     assertIsDefinedOrThrow(paneLocations);
     return {
-      paneLocations,
+      paneLocations: {
+        ...paneLocations,
+        firstPaneLocation: {
+          ...paneLocations.firstPaneLocation,
+          state: getSplitViewCallerState(location.state),
+        },
+      },
       splitViewHistoryState: getSplitViewHistoryState(location.state),
     };
   };
+
+  const callerState = { source: 'company-link', splitView: false };
 
   try {
     const related = getSplitViewNavigation({
       pane: 'second',
       splitView: readRoute(),
       to: '/object/company/globex',
+      state: callerState,
+      navigationId: 'company-selected',
       parentView: relatedCompanies,
     });
     await router.navigate(related.to, { state: related.state });
@@ -76,8 +93,25 @@ it('restores both parent lists and their filters across Back, Forward and Close'
       second: relatedCompanies,
     });
 
+    expect(readRoute().splitViewHistoryState.secondPaneRevealId).toBe(
+      'company-selected',
+    );
+    const adjacent = getSplitViewNavigation({
+      pane: 'second',
+      splitView: readRoute(),
+      to: '/object/company/another',
+      shouldStayInPane: true,
+      navigationId: 'pagination',
+    });
+    expect(
+      getSplitViewHistoryState(adjacent.state).secondPaneRevealId,
+    ).toBeUndefined();
+
     await router.navigate(-1);
     expect(router.state.location.pathname).toBe(initialPathname);
+    expect(
+      readRoute().splitViewHistoryState.secondPaneRevealId,
+    ).toBeUndefined();
     expect(readRoute().splitViewHistoryState.parentViews).toEqual({
       second: companyList,
     });
@@ -95,6 +129,10 @@ it('restores both parent lists and their filters across Back, Forward and Close'
     expect(readRoute().splitViewHistoryState.parentViews).toEqual({
       second: companyList,
     });
+    expect(getSplitViewCallerState(close.state)).toEqual(callerState);
+    expect(getSplitViewSecondPaneCloseNavigation(readRoute()).state).toEqual(
+      callerState,
+    );
     const unrelated = getSplitViewNavigation({
       pane: 'first',
       splitView: readRoute(),

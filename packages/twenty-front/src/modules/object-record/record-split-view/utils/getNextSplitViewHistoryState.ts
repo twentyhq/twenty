@@ -12,7 +12,7 @@ export const getNextSplitViewHistoryState = ({
   shouldKeepDestinationParentView,
   parentView,
 }: {
-  currentState: SplitViewHistoryState;
+  currentState: Pick<SplitViewHistoryState, 'parentViews' | 'initialListPath'>;
   secondPaneRevealId?: string;
   displacedListPath?: string;
   destinationPane: SplitViewPane;

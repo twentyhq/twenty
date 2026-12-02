@@ -23,25 +23,24 @@ export const getStateWithSplitViewHistoryState = ({
 }): unknown => {
   const callerState = getSplitViewCallerState(state);
   if (!Object.values(splitViewHistoryState).some(isDefined)) {
-    if (
-      isPlainObject(callerState) &&
-      SPLIT_VIEW_HISTORY_STATE_KEY in callerState
-    ) {
-      const { [SPLIT_VIEW_HISTORY_STATE_KEY]: _splitView, ...remainingState } =
-        callerState;
-      return remainingState;
-    }
     return callerState;
   }
 
-  if (callerState !== undefined && !canMergeCallerState(callerState)) {
+  if (
+    canMergeCallerState(callerState) &&
+    Object.keys(callerState).length > 0 &&
+    !Object.hasOwn(callerState, SPLIT_VIEW_HISTORY_STATE_KEY)
+  ) {
     return {
-      [SPLIT_VIEW_HISTORY_STATE_KEY]: { ...splitViewHistoryState, callerState },
+      ...callerState,
+      [SPLIT_VIEW_HISTORY_STATE_KEY]: splitViewHistoryState,
     };
   }
 
   return {
-    ...(canMergeCallerState(callerState) ? callerState : {}),
-    [SPLIT_VIEW_HISTORY_STATE_KEY]: splitViewHistoryState,
+    [SPLIT_VIEW_HISTORY_STATE_KEY]: {
+      ...splitViewHistoryState,
+      callerState: callerState ?? null,
+    },
   };
 };
