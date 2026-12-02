@@ -1,9 +1,9 @@
 import { defineLogicFunction } from 'twenty-sdk/define';
+import { jsonSchemaToInputSchema } from 'twenty-sdk/logic-function';
 
 import { TEAMS_SEND_MESSAGE_UNIVERSAL_IDENTIFIER } from 'src/features/chat/constants/universal-identifiers';
 import { teamsPostMessageHandler } from 'src/features/chat/logic-functions/handlers/teams-post-message-handler';
 import { teamsPostMessageInputSchema } from 'src/features/chat/logic-functions/schemas/teams-post-message-input.schema';
-import { jsonSchemaToInputSchema } from 'src/features/chat/logic-functions/utils/json-schema-to-input-schema';
 
 export default defineLogicFunction({
   universalIdentifier: TEAMS_SEND_MESSAGE_UNIVERSAL_IDENTIFIER,

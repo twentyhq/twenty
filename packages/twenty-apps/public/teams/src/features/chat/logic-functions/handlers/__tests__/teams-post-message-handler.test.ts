@@ -1,5 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { CHAT_ENABLED_APPLICATION_VARIABLE_KEY } from 'src/features/chat/constants/chat-enabled-application-variable-key';
 import { teamsPostMessageHandler } from 'src/features/chat/logic-functions/handlers/teams-post-message-handler';
 
 const { findReferenceMock, sendTeamsMessageMock } = vi.hoisted(() => ({
@@ -29,8 +30,29 @@ const REFERENCE = {
 describe('teamsPostMessageHandler', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.stubEnv(CHAT_ENABLED_APPLICATION_VARIABLE_KEY, 'true');
     findReferenceMock.mockResolvedValue(REFERENCE);
     sendTeamsMessageMock.mockResolvedValue({ id: 'activity-id' });
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('should fail without looking anything up when chat is disabled', async () => {
+    vi.stubEnv(CHAT_ENABLED_APPLICATION_VARIABLE_KEY, 'false');
+
+    const result = await teamsPostMessageHandler({
+      workspaceMemberId: WORKSPACE_MEMBER_ID,
+      messageText: 'hello',
+    });
+
+    expect(result).toEqual({
+      success: false,
+      error: expect.stringContaining('Enable chat'),
+    });
+    expect(findReferenceMock).not.toHaveBeenCalled();
+    expect(sendTeamsMessageMock).not.toHaveBeenCalled();
   });
 
   it('should fail without sending when the workspace member is missing', async () => {
@@ -40,8 +62,8 @@ describe('teamsPostMessageHandler', () => {
     });
 
     expect(result.success).toBe(false);
-    expect(sendTeamsMessageMock).not.toHaveBeenCalled();
     expect(findReferenceMock).not.toHaveBeenCalled();
+    expect(sendTeamsMessageMock).not.toHaveBeenCalled();
   });
 
   it('should fail without sending when the message text is empty', async () => {
@@ -62,8 +84,10 @@ describe('teamsPostMessageHandler', () => {
       messageText: 'hello',
     });
 
-    expect(result.success).toBe(false);
-    expect(result.error).toContain('No Teams conversation');
+    expect(result).toEqual({
+      success: false,
+      error: expect.stringContaining('No Teams conversation'),
+    });
     expect(sendTeamsMessageMock).not.toHaveBeenCalled();
   });
 
@@ -73,7 +97,11 @@ describe('teamsPostMessageHandler', () => {
       messageText: 'hello',
     });
 
-    expect(sendTeamsMessageMock).toHaveBeenCalledWith({
+    expect(findReferenceMock).toHaveBeenCalledExactlyOnceWith({
+      client: expect.anything(),
+      workspaceMemberId: WORKSPACE_MEMBER_ID,
+    });
+    expect(sendTeamsMessageMock).toHaveBeenCalledExactlyOnceWith({
       serviceUrl: REFERENCE.serviceUrl,
       conversationId: REFERENCE.conversationId,
       text: 'hello',
@@ -89,9 +117,26 @@ describe('teamsPostMessageHandler', () => {
       messageFormat: 'plain',
     });
 
-    expect(sendTeamsMessageMock).toHaveBeenCalledWith(
-      expect.objectContaining({ textFormat: 'plain' }),
-    );
+    expect(sendTeamsMessageMock).toHaveBeenCalledExactlyOnceWith({
+      serviceUrl: REFERENCE.serviceUrl,
+      conversationId: REFERENCE.conversationId,
+      text: 'hello',
+      textFormat: 'plain',
+    });
+  });
+
+  it('should not report success when Teams returns no message id', async () => {
+    sendTeamsMessageMock.mockResolvedValue({});
+
+    const result = await teamsPostMessageHandler({
+      workspaceMemberId: WORKSPACE_MEMBER_ID,
+      messageText: 'hello',
+    });
+
+    expect(result).toEqual({
+      success: false,
+      error: expect.stringContaining('no message id'),
+    });
   });
 
   it('should return a failure result when the lookup throws', async () => {
