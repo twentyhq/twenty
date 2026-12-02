@@ -101,12 +101,7 @@ export class ConnectionProviderAuthorizationStateService {
       );
     }
 
-    // A signed state carries dots and a reference never does, so the custom flow needs no cache read.
-    const signedState = state.includes('.')
-      ? state
-      : ((await this.cacheStorage.get<string>(
-          buildStateReferenceCacheKey(state),
-        )) ?? state);
+    const signedState = await this.resolveSignedState(state);
     const verified: AppOAuthStateJwtPayload = await this.jwtWrapperService
       .verifyJwtToken(signedState)
       .catch((error: unknown) => {
@@ -128,6 +123,19 @@ export class ConnectionProviderAuthorizationStateService {
     }
 
     return verified;
+  }
+
+  private async resolveSignedState(state: string): Promise<string> {
+    // A signed state carries dots and a reference never does, so the custom flow needs no cache read.
+    if (state.includes('.')) {
+      return state;
+    }
+
+    const signedState = await this.cacheStorage.get<string>(
+      buildStateReferenceCacheKey(state),
+    );
+
+    return signedState ?? state;
   }
 
   async consumeFlowSecretsOrThrow(
