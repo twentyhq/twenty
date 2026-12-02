@@ -6,11 +6,13 @@ import { isDefined } from 'twenty-shared/utils';
 import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objectMetadataItemFamilySelector';
 import { splitViewHiddenPaneFamilyState } from '@/object-record/record-split-view/states/splitViewHiddenPaneFamilyState';
 import { type SplitViewPane } from '@/object-record/record-split-view/types/SplitViewPane';
-import { type RecordPage } from '@/object-record/types/RecordPage';
+import { type SplitViewPanePage } from '@/app/routing/split-view/types/SplitViewPanePage';
 
 const UNAVAILABLE_ATOM = atom(() => null);
 
-const getFirstPaneObjectMetadataAtom = (route: RecordPage | undefined) => {
+const getFirstPaneObjectMetadataAtom = (
+  route: SplitViewPanePage | undefined,
+) => {
   if (!isDefined(route)) {
     return UNAVAILABLE_ATOM;
   }
@@ -27,7 +29,7 @@ const getFirstPaneObjectMetadataAtom = (route: RecordPage | undefined) => {
 };
 
 export const useSplitViewPaneVisibility = (
-  firstPaneRoute: RecordPage | undefined,
+  firstPaneRoute: SplitViewPanePage | undefined,
 ) => {
   const store = useStore();
   const firstPaneObjectMetadataItem = useAtomValue(
