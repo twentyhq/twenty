@@ -162,7 +162,7 @@ const INBOX_STORY_VIEW: ViewWithRelations = {
 
 const InboxRouteNavigation = () => {
   const navigate = useNavigate();
-  const { pathname, search } = useLocation();
+  const { pathname, search, hash } = useLocation();
   const { openAskAiPage } = useOpenAskAiPageInSidePanel();
 
   return (
@@ -170,6 +170,7 @@ const InboxRouteNavigation = () => {
       <output hidden data-testid={INBOX_STORY_LOCATION_TEST_ID}>
         {pathname}
         {search}
+        {hash}
       </output>
       <Button onClick={() => navigate(NEW_CHAT_PATH)}>
         Open new chat route
@@ -214,7 +215,11 @@ const InboxRouteDecorator: Decorator = (Story, { parameters }) => {
   return (
     <HelmetProvider>
       <MemoryRouter
-        initialEntries={[getAppPath(AppPath.AiChatInbox, { threadId: null })]}
+        initialEntries={
+          parameters.initialEntries ?? [
+            getAppPath(AppPath.AiChatInbox, { threadId: null }),
+          ]
+        }
       >
         <ContextStoreComponentInstanceContext.Provider
           value={{ instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID }}
@@ -718,7 +723,13 @@ export const TriageAfterReopeningConversation: Story = {
 };
 
 export const ThreadRecordRouteWithInboxViews: Story = {
-  parameters: { hasInboxRecordRoutes: true },
+  parameters: {
+    hasInboxRecordRoutes: true,
+    initialEntries: [
+      `/object/agentChatThread/${FIRST_THREAD_ID}?panel=details#message`,
+      getAppPath(AppPath.AiChatInbox, { threadId: null }),
+    ],
+  },
   beforeEach: () => {
     jotaiStore.set(lastVisitedViewPerObjectMetadataItemState.atom, null);
     jotaiStore.set(
@@ -763,6 +774,17 @@ export const ThreadRecordRouteWithInboxViews: Story = {
 
     await waitFor(
       () => expect(location).toHaveTextContent('/objects/inboxThreads'),
+      routeChangeOptions,
+    );
+
+    await user.click(
+      canvas.getByRole('button', { name: 'Back through history' }),
+    );
+    await waitFor(
+      () =>
+        expect(location).toHaveTextContent(
+          `${firstThreadPath}?panel=details#message`,
+        ),
       routeChangeOptions,
     );
 
