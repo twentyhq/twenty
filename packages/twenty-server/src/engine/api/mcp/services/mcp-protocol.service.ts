@@ -75,8 +75,8 @@ import {
   LOAD_SKILL_TOOL_NAME,
 } from 'src/engine/core-modules/tool-provider/tools/load-skill.tool';
 import { type FlatWorkspace } from 'src/engine/core-modules/workspace/types/flat-workspace.type';
-import { AiChatWorkspaceSchemaService } from 'src/engine/metadata-modules/ai/ai-chat/services/ai-chat-workspace-schema.service';
-import { buildWorkspaceSchemaSection } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-workspace-schema-section.util';
+import { WorkspaceSchemaCardService } from 'src/engine/core-modules/tool-provider/services/workspace-schema-card.service';
+import { buildWorkspaceSchemaCard } from 'src/engine/core-modules/tool-provider/utils/build-workspace-schema-card.util';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { SkillService } from 'src/engine/metadata-modules/skill/skill.service';
 import { handleException } from 'src/engine/utils/global-exception-handler.util';
@@ -111,7 +111,7 @@ export class McpProtocolService {
     private readonly skillService: SkillService,
     private readonly mcpInstructionBuilderService: McpInstructionBuilderService,
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
-    private readonly aiChatWorkspaceSchemaService: AiChatWorkspaceSchemaService,
+    private readonly workspaceSchemaCardService: WorkspaceSchemaCardService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly exceptionHandlerService: ExceptionHandlerService,
   ) {}
@@ -226,8 +226,8 @@ export class McpProtocolService {
       },
       [GET_WORKSPACE_SCHEMA_TOOL_NAME]: {
         ...createGetWorkspaceSchemaTool(async () =>
-          buildWorkspaceSchemaSection(
-            await this.aiChatWorkspaceSchemaService.findQueryableObjects({
+          buildWorkspaceSchemaCard(
+            await this.workspaceSchemaCardService.findQueryableObjects({
               workspaceId: workspace.id,
               authContext: options?.authContext,
               toolCatalog: await this.toolRegistry.buildToolIndex(

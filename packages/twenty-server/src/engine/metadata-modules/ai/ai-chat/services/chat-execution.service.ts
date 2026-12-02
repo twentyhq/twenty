@@ -42,8 +42,8 @@ import { createCompleteWorkspaceSetupTool } from 'src/engine/metadata-modules/ai
 import { type AgentChatSender } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-sender.type';
 import { type AgentChatAuthorizedConversation } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-authorized-conversation.type';
 import { type UploadedFileReference } from 'src/engine/metadata-modules/ai/ai-chat/types/uploaded-file-reference.type';
-import { AiChatWorkspaceSchemaService } from 'src/engine/metadata-modules/ai/ai-chat/services/ai-chat-workspace-schema.service';
-import { type WorkspaceSchemaObject } from 'src/engine/metadata-modules/ai/ai-chat/types/workspace-schema-object.type';
+import { WorkspaceSchemaCardService } from 'src/engine/core-modules/tool-provider/services/workspace-schema-card.service';
+import { type WorkspaceSchemaObject } from 'src/engine/core-modules/tool-provider/types/workspace-schema-object.type';
 import { buildFullSystemPrompt } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-full-system-prompt.util';
 import { buildWorkspaceSetupChatThreadId } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-workspace-setup-chat-thread-id.util';
 import { collectReferencedSkillIds } from 'src/engine/metadata-modules/ai/ai-chat/utils/collect-referenced-skill-ids.util';
@@ -125,7 +125,7 @@ export class ChatExecutionService {
     private readonly agentChatMessageReactionService: AgentChatMessageReactionService,
     private readonly featureFlagService: FeatureFlagService,
     private readonly agentTurnService: AgentTurnService,
-    private readonly aiChatWorkspaceSchemaService: AiChatWorkspaceSchemaService,
+    private readonly workspaceSchemaCardService: WorkspaceSchemaCardService,
   ) {}
 
   async streamChat({
@@ -253,7 +253,7 @@ export class ChatExecutionService {
         const [skillContext, workspaceSchema] = await Promise.all([
           executionProfile.loadSkillContext(),
           // the schema only saves discovery calls, so a failure leaves the turn without it
-          this.aiChatWorkspaceSchemaService
+          this.workspaceSchemaCardService
             .findQueryableObjects({
               workspaceId: workspace.id,
               authContext,

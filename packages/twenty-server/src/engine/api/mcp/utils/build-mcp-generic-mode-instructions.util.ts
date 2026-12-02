@@ -1,7 +1,6 @@
 import { GET_WORKSPACE_SCHEMA_TOOL_NAME } from 'src/engine/api/mcp/tools/get-workspace-schema.tool';
 
-// Names no object, skill or app tool: clients that snapshot the instructions reuse them across workspaces.
-// Claude Code keeps only the first 2 KB of a server's instructions, so routing comes first.
+// Clients reuse these across workspaces and Claude Code keeps only 2 KB: name no object, routing first
 export const buildMcpGenericModeInstructions = (): string =>
   [
     `You are an AI assistant for a Twenty CRM workspace.`,

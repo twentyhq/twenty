@@ -13,7 +13,7 @@ import { buildSkillCatalogSection } from 'src/engine/metadata-modules/ai/ai-chat
 import { buildUploadedFilesSection } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-uploaded-files-section.util';
 import { buildUserContextSection } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-user-context-section.util';
 import { buildWorkspaceInstructionsSection } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-workspace-instructions-section.util';
-import { buildWorkspaceSchemaSection } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-workspace-schema-section.util';
+import { buildWorkspaceSchemaCard } from 'src/engine/core-modules/tool-provider/utils/build-workspace-schema-card.util';
 import { getWorkspaceSetupSystemPrompt } from 'src/engine/metadata-modules/ai/ai-chat/utils/get-workspace-setup-system-prompt.util';
 
 import { type SystemPromptSection } from 'src/engine/metadata-modules/ai/ai-chat/types/system-prompt-section.type';
@@ -43,7 +43,7 @@ export const buildSystemPromptSections = ({
   const workspaceInstructionsSection = isWorkspaceSetupThread
     ? ''
     : buildWorkspaceInstructionsSection(workspaceInstructions ?? '');
-  const workspaceSchemaSection = buildWorkspaceSchemaSection(workspaceSchema);
+  const workspaceSchemaSection = buildWorkspaceSchemaCard(workspaceSchema);
   const skillCatalogSection = buildSkillCatalogSection(skillCatalog);
   const referencedSkillsSection =
     buildReferencedSkillsSection(referencedSkills);
