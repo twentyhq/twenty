@@ -368,6 +368,7 @@ describe('Formula fields computed on write', () => {
       objectMetadataId: supplierObjectMetadataId,
       name: 'gadgetTotal',
       expression: 'sum(gadgets.total)',
+      evaluation: 'STORED',
     });
 
     expect(getFieldMetadataFormulaEvaluation(totalCountField)).toBe('STORED');
@@ -501,6 +502,30 @@ describe('Formula fields computed on write', () => {
         total: 80,
       });
     });
+  });
+
+  it('should compute the formulas of a record updated through an upsert', async () => {
+    const findGadgetUpdateEvents = spyOnGadgetUpdateEvents();
+
+    await runGraphqlOperation({
+      query: `mutation UpsertGadgets($data: [WriteTimeFormulaGadgetCreateInput!]!) {
+        createWriteTimeFormulaGadgets(data: $data, upsert: true) { id }
+      }`,
+      variables: { data: [{ id: gadgetId, quantity: 9 }] },
+    });
+    await waitForAllJobsToFinish();
+
+    expect(await readGadget(gadgetId)).toMatchObject({
+      quantity: 9,
+      total: 90,
+      doubledTotal: 180,
+    });
+    expect(findGadgetUpdateEvents()).toEqual([
+      {
+        updatedFields: expect.arrayContaining(['quantity']),
+        after: expect.objectContaining({ total: 90, doubledTotal: 180 }),
+      },
+    ]);
   });
 
   it('should backfill again when the expression changes', async () => {
