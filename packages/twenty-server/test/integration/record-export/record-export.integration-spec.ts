@@ -505,7 +505,7 @@ describe('record export lifecycle (integration)', () => {
       ruleGrants: { canReadRecords: true },
     });
     await expect(exportToCompletion(input, cliToken)).rejects.toThrow(
-      'The export failed. Please try again or export fewer records.',
+      'does not have permission',
     );
   });
 
@@ -516,7 +516,7 @@ describe('record export lifecycle (integration)', () => {
       objectMetadataId: input.objectMetadataId,
     });
     await expect(exportToCompletion(input, cliToken)).rejects.toThrow(
-      'The export failed. Please try again or export fewer records.',
+      'does not have permission',
     );
   });
 
