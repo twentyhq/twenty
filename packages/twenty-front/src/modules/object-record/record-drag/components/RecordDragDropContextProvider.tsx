@@ -18,6 +18,7 @@ import { type DragDropProviderDragEndEvent } from '@/ui/utilities/drag-and-drop/
 import { type DragDropProviderDragMoveEvent } from '@/ui/utilities/drag-and-drop/types/DragDropProviderDragMoveEvent';
 import { type DragDropProviderDragOverEvent } from '@/ui/utilities/drag-and-drop/types/DragDropProviderDragOverEvent';
 import { type DragDropProviderDragStartEvent } from '@/ui/utilities/drag-and-drop/types/DragDropProviderDragStartEvent';
+import { type DragDropProviderDropTarget } from '@/ui/utilities/drag-and-drop/types/DragDropProviderDropTarget';
 import { getDestinationIndex } from '@/ui/utilities/drag-and-drop/utils/getDestinationIndex';
 import { resolveDropFromPointer } from '@/ui/utilities/drag-and-drop/utils/resolveDropFromPointer';
 import { useAtomComponentSelectorCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorCallbackState';
@@ -79,22 +80,37 @@ export const RecordDragDropContextProvider = ({
     startRecordDrag(sourceData.recordId, currentSelectedRecordIds);
   };
 
-  const updateActiveDropTarget = ({
-    operation,
-  }:
-    | DragDropProviderDragMoveEvent<DragDropItemData>
-    | DragDropProviderDragOverEvent<DragDropItemData>) => {
-    const { target, position } = operation;
-
+  const updateActiveDropTarget = (
+    target: DragDropProviderDropTarget<DragDropItemData>,
+    pointer: { x: number; y: number },
+  ) => {
     const resolvedDrop = resolveDropFromPointer({
       target,
-      pointer: position.current,
+      pointer,
       defaultOrientation: 'horizontal',
       getDroppableItemCount,
     });
 
     setActiveDropTargetIndex(resolvedDrop?.dropTargetIndex ?? null);
     setActiveDroppableId(resolvedDrop?.droppableId ?? null);
+  };
+
+  const handleDragMove = (
+    event: DragDropProviderDragMoveEvent<DragDropItemData>,
+  ) => {
+    updateActiveDropTarget(
+      event.operation.target,
+      event.to ?? event.operation.position.current,
+    );
+  };
+
+  const handleDragOver = (
+    event: DragDropProviderDragOverEvent<DragDropItemData>,
+  ) => {
+    updateActiveDropTarget(
+      event.operation.target,
+      event.operation.position.current,
+    );
   };
 
   const handleDragEnd = (
@@ -167,8 +183,8 @@ export const RecordDragDropContextProvider = ({
           }
         }}
         onDragStart={handleDragStart}
-        onDragMove={updateActiveDropTarget}
-        onDragOver={updateActiveDropTarget}
+        onDragMove={handleDragMove}
+        onDragOver={handleDragOver}
         onDragEnd={handleDragEnd}
       >
         {children}

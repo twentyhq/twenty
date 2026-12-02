@@ -1,11 +1,12 @@
 import { useSortable } from '@dnd-kit/react/sortable';
 import { styled } from '@linaria/react';
-import { type RefObject, useEffect, useState } from 'react';
+import { type RefObject, useState } from 'react';
 import { v4 } from 'uuid';
 
 import { RECORD_TABLE_ROW_DND_TYPE } from '@/object-record/record-table/constants/RecordTableRowDndType';
 import { TABLE_Z_INDEX } from '@/object-record/record-table/constants/TableZIndex';
 import { type RecordDragData } from '@/object-record/record-drag/types/RecordDragData';
+import { RecordTableRowSortableElementEffect } from '@/object-record/record-table/record-table-row/components/RecordTableRowSortableElementEffect';
 import { DragDropItemDropTarget } from '@/ui/utilities/drag-and-drop/components/DragDropItemDropTarget';
 import { DND_KIT_PLUGINS_WITHOUT_OPTIMISTIC } from '@/ui/utilities/drag-and-drop/constants/DndKitPluginsWithoutOptimistic';
 
@@ -58,23 +59,23 @@ export const RecordTableRowSortable = ({
     handle: handleElementRef,
   });
 
-  useEffect(() => {
-    ref(rowElementRef.current);
-  }, [ref, rowElementRef]);
-
-  if (isDragSource) {
-    return null;
-  }
-
   return (
-    <StyledRowDropTargetSlot>
-      <DragDropItemDropTarget
-        index={index}
-        droppableId={droppableId}
-        orientation="horizontal"
-        compact
-        seamAligned
+    <>
+      <RecordTableRowSortableElementEffect
+        rowElementRef={rowElementRef}
+        setSortableElement={ref}
       />
-    </StyledRowDropTargetSlot>
+      {!isDragSource && (
+        <StyledRowDropTargetSlot>
+          <DragDropItemDropTarget
+            index={index}
+            droppableId={droppableId}
+            orientation="horizontal"
+            compact
+            seamAligned
+          />
+        </StyledRowDropTargetSlot>
+      )}
+    </>
   );
 };

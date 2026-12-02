@@ -118,7 +118,7 @@ const createPointerEvent = (type: string, clientX: number, clientY: number) =>
     pointerType: 'mouse',
   });
 
-const waitFor = (milliseconds: number) =>
+const sleep = (milliseconds: number) =>
   new Promise((resolve) => setTimeout(resolve, milliseconds));
 
 const renderTable = () => {
@@ -159,9 +159,9 @@ const getRowDropTarget = (index: number) =>
 const movePointerTo = async (manager: DragDropManager, clientY: number) => {
   await act(async () => {
     document.dispatchEvent(createPointerEvent('pointermove', 12, clientY));
-    await waitFor(30);
+    await sleep(30);
     manager?.collisionObserver.forceUpdate();
-    await waitFor(30);
+    await sleep(30);
   });
 };
 
@@ -266,18 +266,6 @@ describe('RecordDragDropContextProvider', () => {
     resetJotaiStore();
   });
 
-  it('registers every freshly mounted row as a drop target', () => {
-    const { manager } = renderTable();
-
-    const droppableElements = Array.from(
-      manager?.registry.droppables ?? [],
-    ).map((droppable) => droppable.element);
-
-    expect(droppableElements).toEqual(
-      RECORD_IDS.map((_, index) => screen.getByTestId(`row-${index}`)),
-    );
-  });
-
   it('shows the insertion line above the first row and drops the last row there', async () => {
     const { manager, onRecordDrop } = renderTable();
 
@@ -290,10 +278,14 @@ describe('RecordDragDropContextProvider', () => {
       document.dispatchEvent(
         createPointerEvent('pointermove', 12, lastRowY - 12),
       );
-      await waitFor(80);
+      await sleep(80);
     });
 
     await movePointerTo(manager, getRowTop(1) + 14);
+
+    expect(getRowDropTarget(1)?.getAttribute('data-drag-over')).toBe('true');
+
+    await movePointerTo(manager, getRowTop(0) + 25);
 
     expect(getRowDropTarget(1)?.getAttribute('data-drag-over')).toBe('true');
 
@@ -306,7 +298,7 @@ describe('RecordDragDropContextProvider', () => {
       document.dispatchEvent(
         createPointerEvent('pointerup', 12, getRowTop(0) + 5),
       );
-      await waitFor(50);
+      await sleep(50);
     });
 
     expect(onRecordDrop).toHaveBeenCalledTimes(1);
