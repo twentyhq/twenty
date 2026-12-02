@@ -225,6 +225,11 @@ describe('search_records MCP tool (integration)', () => {
           recordId: companyId,
           displayName: `${SEARCH_TERM} Industries`,
         },
+        {
+          objectNameSingular: 'person',
+          recordId: personId,
+          displayName: `Ada ${SEARCH_TERM}`,
+        },
       ]),
     );
   });
