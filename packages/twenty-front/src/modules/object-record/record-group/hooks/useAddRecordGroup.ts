@@ -1,10 +1,12 @@
 import { useContextStoreObjectMetadataItemOrThrow } from '@/context-store/hooks/useContextStoreObjectMetadataItemOrThrow';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { useSetRecordGroups } from '@/object-record/record-group/hooks/useSetRecordGroups';
+import { useAvailableComponentInstanceId } from '@/ui/utilities/state/component-state/hooks/useAvailableComponentInstanceId';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { usePerformViewGroupApiPersist } from '@/views/hooks/internal/usePerformViewGroupApiPersist';
 import { useCanPersistViewChanges } from '@/views/hooks/useCanPersistViewChanges';
 import { useGetViewFromState } from '@/views/hooks/useGetViewFromState';
+import { ViewComponentInstanceContext } from '@/views/states/contexts/ViewComponentInstanceContext';
 import { type ViewGroup } from '@/views/types/ViewGroup';
 import { useStore } from 'jotai';
 import { isDefined } from 'twenty-shared/utils';
@@ -16,6 +18,9 @@ export const useAddRecordGroup = () => {
   const { getViewFromState } = useGetViewFromState();
   const { objectMetadataItem } = useContextStoreObjectMetadataItemOrThrow();
   const { setRecordGroupsFromViewGroups } = useSetRecordGroups();
+  const viewInstanceId = useAvailableComponentInstanceId(
+    ViewComponentInstanceContext,
+  );
 
   const currentViewIdCallbackState = useAtomComponentStateCallbackState(
     contextStoreCurrentViewIdComponentState,
@@ -81,6 +86,7 @@ export const useAddRecordGroup = () => {
       mainGroupByFieldMetadataId: view.mainGroupByFieldMetadataId,
       viewGroups: [...view.viewGroups, newViewGroup],
       objectMetadataItem,
+      recordIndexId: viewInstanceId ?? undefined,
     });
   };
 

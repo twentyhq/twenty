@@ -1,6 +1,7 @@
 import { headlessCommandContextApisState } from '@/command-menu-item/engine-command/states/headlessCommandContextApisState';
 import { type HeadlessEngineCommandContextApi } from '@/command-menu-item/engine-command/types/HeadlessCommandContextApi';
 import { useMountCommand } from '@/command-menu-item/engine-command/hooks/useMountCommand';
+import { ViewComponentInstanceContext } from '@/views/states/contexts/ViewComponentInstanceContext';
 import { renderHook, act } from '@testing-library/react';
 import { createStore, Provider as JotaiProvider } from 'jotai';
 import { type ReactNode } from 'react';
@@ -27,7 +28,9 @@ const baseContextApi: HeadlessEngineCommandContextApi = {
   contextStoreInstanceId: 'ctx-1',
   objectMetadataItem: null,
   coreObjectName: null,
-  currentViewId: null,
+  currentViewId: undefined,
+  hasAnySoftDeleteFilterOnView: false,
+  isInSidePanel: false,
   recordIndexId: null,
   targetedRecordsRule: { mode: 'selection', selectedRecordIds: [] },
   selectedRecords: [],
@@ -35,13 +38,6 @@ const baseContextApi: HeadlessEngineCommandContextApi = {
   payload: null,
   navigationTargetObjectMetadataId: null,
 };
-
-jest.mock(
-  '@/command-menu-item/engine-command/utils/buildHeadlessCommandContextApi',
-  () => ({
-    buildHeadlessCommandContextApi: () => baseContextApi,
-  }),
-);
 
 const getWrapper =
   (store = createStore()) =>
@@ -114,23 +110,36 @@ describe('useMountCommand', () => {
     });
   });
 
-  it('should mount with base headless context API when neither frontComponentId nor workflow params are provided', async () => {
+  it('mounts the base command with the current widget view when the action outlives a view change', async () => {
     const store = createStore();
-    const wrapper = getWrapper(store);
-
-    const { result } = renderHook(() => useMountCommand(), { wrapper });
-
-    await act(async () => {
-      await result.current({
+    let viewInstanceId = 'people-all';
+    const { result, rerender } = renderHook(() => useMountCommand(), {
+      wrapper: ({ children }) => (
+        <JotaiProvider store={store}>
+          <ViewComponentInstanceContext.Provider
+            value={{ instanceId: viewInstanceId }}
+          >
+            {children}
+          </ViewComponentInstanceContext.Provider>
+        </JotaiProvider>
+      ),
+    });
+    const mountCommand = result.current;
+    viewInstanceId = 'people-team';
+    rerender();
+    await act(() =>
+      mountCommand({
         engineCommandId: 'cmd-1',
         contextStoreInstanceId: 'ctx-1',
         engineComponentKey: EngineComponentKey.CREATE_NEW_RECORD,
-      });
+      }),
+    );
+    expect(
+      store.get(headlessCommandContextApisState.atom).get('cmd-1'),
+    ).toEqual({
+      ...baseContextApi,
+      recordIndexId: 'people-team',
     });
-
-    const map = store.get(headlessCommandContextApisState.atom);
-
-    expect(map.get('cmd-1')).toEqual(baseContextApi);
     expect(mockEnrichFn).not.toHaveBeenCalled();
   });
 

@@ -5,7 +5,7 @@ import { getRecordGroupReorderConfirmationModalId } from '@/object-record/record
 import { useReorderRecordGroups } from '@/object-record/record-group/hooks/useReorderRecordGroups';
 import { visibleRecordGroupIdsComponentFamilySelector } from '@/object-record/record-group/states/selectors/visibleRecordGroupIdsComponentFamilySelector';
 import { RecordGroupSort } from '@/object-record/record-group/types/RecordGroupSort';
-import { useRecordIndexIdFromCurrentContextStore } from '@/object-record/record-index/hooks/useRecordIndexIdFromCurrentContextStore';
+import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { recordIndexRecordGroupIsDraggableSortComponentSelector } from '@/object-record/record-index/states/selectors/recordIndexRecordGroupIsDraggableSortComponentSelector';
 import { recordIndexRecordGroupSortComponentState } from '@/object-record/record-index/states/recordIndexRecordGroupSortComponentState';
 import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
@@ -43,7 +43,7 @@ export const useRecordBoardColumnDndKit = (): {
   };
 } => {
   const { openDialog } = useDialog();
-  const { recordIndexId } = useRecordIndexIdFromCurrentContextStore();
+  const { recordIndexId } = useRecordIndexContextOrThrow();
   const { reorderRecordGroups } = useReorderRecordGroups({
     recordIndexId,
     viewType: ViewType.KANBAN,

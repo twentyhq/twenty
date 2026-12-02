@@ -1,5 +1,6 @@
 import { type ContextStoreTargetedRecordsRule } from '@/context-store/states/contextStoreTargetedRecordsRuleComponentState';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
+import { type SplitViewPane } from '@/object-record/record-split-view/types/SplitViewPane';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { type WorkflowTrigger } from '@/workflow/types/Workflow';
 import {
@@ -28,6 +29,7 @@ export type HeadlessEngineCommandContextApi = {
   navigationTargetObjectMetadataId: Nullable<string>;
   creationTargetObjectMetadataId?: string;
   isInSidePanel?: boolean;
+  splitViewPane?: SplitViewPane;
 };
 
 export type HeadlessFrontComponentCommandContextApi =

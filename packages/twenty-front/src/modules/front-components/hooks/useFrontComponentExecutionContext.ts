@@ -1,12 +1,13 @@
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objectMetadataItemFamilySelector';
 import { getFieldMetadataItemById } from '@/object-metadata/utils/getFieldMetadataItemById';
+import { SplitViewPaneContext } from '@/object-record/record-split-view/contexts/SplitViewPaneContext';
 import { resolveOpenRecordIn } from '@/object-record/record-index/utils/resolveOpenRecordIn';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { type FrontComponentToolCall } from 'twenty-sdk/front-component';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
-import { useRef } from 'react';
+import { useContext, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import {
   buildFrontComponentStorageNamespace,
@@ -39,7 +40,6 @@ import { useDirectFileUpload } from '@/file/hooks/useDirectFileUpload';
 import { useFrontComponentApplicationTokenPair } from '@/front-components/hooks/useFrontComponentApplicationTokenPair';
 import { getMediaFileExtension } from '@/front-components/media-session/utils/getMediaFileExtension';
 import { isNonEmptyBlob } from '@/front-components/utils/isNonEmptyBlob';
-import { setRecordPageActiveTabId } from '@/page-layout/utils/setRecordPageActiveTabId';
 import { useNavigateSidePanel } from '@/side-panel/hooks/useNavigateSidePanel';
 import { useOpenComposeEmailInSidePanel } from '@/side-panel/hooks/useOpenComposeEmailInSidePanel';
 import { useOpenFrontComponentInSidePanel } from '@/side-panel/hooks/useOpenFrontComponentInSidePanel';
@@ -157,6 +157,7 @@ export const useFrontComponentExecutionContext = ({
 } => {
   const currentUser = useAtomStateValue(currentUserState);
   const navigateApp = useNavigateApp();
+  const splitViewPane = useContext(SplitViewPaneContext)?.pane;
   const location = useLocation();
   const store = useStore();
   const { requestApplicationAccessTokenRefresh } =
@@ -194,13 +195,10 @@ export const useFrontComponentExecutionContext = ({
     commandMenuItemId ?? '',
   );
 
-  const navigate: FrontComponentHostCommunicationApi['navigate'] = async (
-    to,
-    params,
-    queryParams,
-    options,
-  ) => {
-    if (to === AppPath.RecordShowPage) {
+  const navigate: (
+    ...args: Parameters<typeof navigateApp>
+  ) => Promise<void> = async (to, params, queryParams, options) => {
+    if (to === AppPath.RecordShowPage && !isDefined(splitViewPane)) {
       const targetObjectNameSingular = (
         params as { objectNameSingular?: string | null } | undefined
       )?.objectNameSingular;
@@ -221,12 +219,7 @@ export const useFrontComponentExecutionContext = ({
       }
     }
 
-    navigateApp(
-      to as AppPath,
-      params as Parameters<typeof navigateApp>[1],
-      queryParams,
-      options,
-    );
+    navigateApp(to, params, queryParams, options);
   };
 
   const openSidePanelPage: FrontComponentHostCommunicationApi['openSidePanelPage'] =
@@ -313,19 +306,12 @@ export const useFrontComponentExecutionContext = ({
         });
 
         if (resolvedOpenRecordIn !== OpenRecordIn.SIDE_PANEL) {
-          if (isDefined(tab)) {
-            setRecordPageActiveTabId({
-              recordId,
-              objectNameSingular,
-              tabId: tab,
-              store,
-            });
-          }
-
-          await navigate(AppPath.RecordShowPage, {
-            objectNameSingular,
-            objectRecordId: recordId,
-          });
+          await navigate(
+            AppPath.RecordShowPage,
+            { objectNameSingular, objectRecordId: recordId },
+            undefined,
+            isNonEmptyString(tab) ? { hash: tab } : undefined,
+          );
 
           return;
         }
