@@ -1,6 +1,7 @@
 import { type JSONSchema7 } from 'json-schema';
 import { RelationType } from 'twenty-shared/types';
 import {
+  camelToSnakeCase,
   isDefined,
   shouldExcludeFieldFromAgentToolSchema,
 } from 'twenty-shared/utils';
@@ -9,10 +10,7 @@ import { isFilterableRelationFieldMetadata } from 'src/engine/api/common/common-
 import { generateFieldFilterJsonSchema } from 'src/engine/core-modules/record-crud/json-schemas/field-filters.json-schema';
 import { type JsonSchemaDefinitions } from 'src/engine/core-modules/record-crud/types/json-schema-definitions.type';
 import { type ObjectMetadataForToolSchema } from 'src/engine/core-modules/record-crud/types/object-metadata-for-tool-schema.type';
-import {
-  type RelationTargetObjectMetadataById,
-  type RelationTargetObjectMetadataForToolSchema,
-} from 'src/engine/core-modules/record-crud/types/relation-target-object-metadata-for-tool-schema.type';
+import { type RelationTargetObjectMetadataById } from 'src/engine/core-modules/record-crud/types/relation-target-object-metadata-for-tool-schema.type';
 import { referenceJsonSchemaDefinition } from 'src/engine/core-modules/record-crud/utils/reference-json-schema-definition.util';
 import { computeMorphOrRelationFieldJoinColumnName } from 'src/engine/metadata-modules/field-metadata/utils/compute-morph-or-relation-field-join-column-name.util';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
@@ -20,42 +18,30 @@ import { isMorphOrRelationFlatFieldMetadata } from 'src/engine/metadata-modules/
 
 const RECORD_FILTER_NAME = 'RecordFilter';
 
-const buildLogicalFilterProperties = ({
-  recordFilterReference,
-  isDescribed,
-}: {
-  recordFilterReference: JSONSchema7;
-  isDescribed: boolean;
-}): Record<string, JSONSchema7> => ({
+const buildLogicalFilterProperties = (
+  recordFilterReference: JSONSchema7,
+): Record<string, JSONSchema7> => ({
   or: {
-    ...(isDescribed && {
-      description: 'OR condition - matches if ANY of the filters match',
-    }),
+    description: 'OR condition - matches if ANY of the filters match',
     type: 'array',
     items: recordFilterReference,
   },
   and: {
-    ...(isDescribed && {
-      description: 'AND condition - matches if ALL filters match',
-    }),
+    description: 'AND condition - matches if ALL filters match',
     type: 'array',
     items: recordFilterReference,
   },
   not: {
-    ...(isDescribed && {
-      description: 'NOT condition - matches if the filter does NOT match',
-    }),
+    description: 'NOT condition - matches if the filter does NOT match',
     ...recordFilterReference,
   },
 });
 
 const buildRelationFilterProperty = ({
   field,
-  definitions,
   relationTargetObjectMetadataById,
 }: {
   field: FlatFieldMetadata;
-  definitions: JsonSchemaDefinitions;
   relationTargetObjectMetadataById?: RelationTargetObjectMetadataById;
 }): JSONSchema7 | undefined => {
   if (
@@ -77,11 +63,14 @@ const buildRelationFilterProperty = ({
     return undefined;
   }
 
+  // The server only traverses one relation hop, hence no relation filters inside
+  const fieldFiltersHint = `same field filters as find_many_${camelToSnakeCase(relationTarget.namePlural)}, without its relation filters`;
+
   return {
     description: isOneToMany
-      ? `Filter by fields of related ${relationTarget.nameSingular} records (matches if at least one does)`
-      : `Filter by fields of the related ${relationTarget.nameSingular}`,
-    ...referenceRelationTargetRecordFilter({ relationTarget, definitions }),
+      ? `Filter by fields of related ${relationTarget.nameSingular} records (matches if at least one does): ${fieldFiltersHint}`
+      : `Filter by fields of the related ${relationTarget.nameSingular}: ${fieldFiltersHint}`,
+    type: 'object',
   };
 };
 
@@ -90,14 +79,12 @@ const buildRecordFilterProperties = ({
   unreadableFieldMetadataIds,
   definitions,
   additionalExcludedFieldNames = [],
-  definitionNamePrefix,
   relationTargetObjectMetadataById,
 }: {
   fields: FlatFieldMetadata[];
   unreadableFieldMetadataIds?: ReadonlySet<string>;
   definitions: JsonSchemaDefinitions;
   additionalExcludedFieldNames?: string[];
-  definitionNamePrefix?: string;
   relationTargetObjectMetadataById?: RelationTargetObjectMetadataById;
 }): Record<string, JSONSchema7> => {
   const properties: Record<string, JSONSchema7> = {};
@@ -114,11 +101,7 @@ const buildRecordFilterProperties = ({
       continue;
     }
 
-    const fieldFilter = generateFieldFilterJsonSchema({
-      field,
-      definitions,
-      definitionNamePrefix,
-    });
+    const fieldFilter = generateFieldFilterJsonSchema({ field, definitions });
 
     if (isDefined(fieldFilter)) {
       const propertyName = isMorphOrRelationFlatFieldMetadata(field)
@@ -130,7 +113,6 @@ const buildRecordFilterProperties = ({
 
     const relationFilter = buildRelationFilterProperty({
       field,
-      definitions,
       relationTargetObjectMetadataById,
     });
 
@@ -140,44 +122,6 @@ const buildRecordFilterProperties = ({
   }
 
   return properties;
-};
-
-// Built without relation targets: the server only traverses one relation hop.
-// Logical operators stay undescribed: the root filter already describes them.
-const referenceRelationTargetRecordFilter = ({
-  relationTarget,
-  definitions,
-}: {
-  relationTarget: RelationTargetObjectMetadataForToolSchema;
-  definitions: JsonSchemaDefinitions;
-}): JSONSchema7 => {
-  const definitionNamePrefix = `${relationTarget.nameSingular}_`;
-  const name = `${definitionNamePrefix}${RECORD_FILTER_NAME}`;
-  const reference: JSONSchema7 = { $ref: `#/$defs/${name}` };
-
-  if (isDefined(definitions[name])) {
-    return reference;
-  }
-
-  return referenceJsonSchemaDefinition({
-    definitions,
-    name,
-    schema: {
-      type: 'object',
-      properties: {
-        ...buildRecordFilterProperties({
-          fields: relationTarget.fields,
-          unreadableFieldMetadataIds: relationTarget.unreadableFieldMetadataIds,
-          definitions,
-          definitionNamePrefix,
-        }),
-        ...buildLogicalFilterProperties({
-          recordFilterReference: reference,
-          isDescribed: false,
-        }),
-      },
-    },
-  });
 };
 
 export const generateRecordFilterJsonSchema = ({
@@ -203,10 +147,7 @@ export const generateRecordFilterJsonSchema = ({
       additionalExcludedFieldNames,
       relationTargetObjectMetadataById,
     }),
-    ...buildLogicalFilterProperties({
-      recordFilterReference: reference,
-      isDescribed: true,
-    }),
+    ...buildLogicalFilterProperties(reference),
   };
 
   referenceJsonSchemaDefinition({

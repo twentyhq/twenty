@@ -113,7 +113,7 @@ describe('generateFieldFilterJsonSchema', () => {
           ],
         }),
       )?.properties?.eq,
-    ).toEqual({ description: 'Equals', type: 'string', enum: ['NEW', 'WON'] });
+    ).toEqual({ type: 'string', enum: ['NEW', 'WON'] });
   });
 
   it('should not filter select fields without options', () => {

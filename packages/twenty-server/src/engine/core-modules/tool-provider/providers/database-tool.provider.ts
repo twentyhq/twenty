@@ -146,7 +146,6 @@ export class DatabaseToolProvider implements ToolProvider {
 
     const resolveRelationTargets = this.buildRelationTargetsResolver({
       flatObjects: allFlatObjects,
-      resolveFields,
       principals,
       isReadExplicitlyGranted: (objectMetadataId) =>
         !requireExplicitObjectGrants ||
@@ -256,7 +255,7 @@ export class DatabaseToolProvider implements ToolProvider {
             this.i18nService,
             context.locale,
           ),
-          description: `Search for ${objectMetadata.labelPlural} records using flexible filtering criteria. Supports exact matches, pattern matching, ranges, and null checks. Use limit/offset for pagination and orderBy for sorting. Filter fields are top-level arguments — pass each field as its own key (e.g. { id: { eq: "record-id" } }; composite fields take their sub-field: { <field>: { <subField>: { ilike: "%ada%" } } }; relations take a filter on the related record's fields, one relation deep: { <relation>: { name: { ilike: "%acme%" } } }); do NOT wrap them in a "filter" object and do NOT place a bare operator like "ilike"/"eq" at the top level. Combine conditions with and/or/not. Returns an array of matching records with their full data, plus a "count" of total matches and a "hasNextPage" flag. When "hasNextPage" is true, more records match than were returned: continue with a higher offset (or increase the limit) before concluding a record is absent or answering count/enumeration questions.`,
+          description: `Search ${objectMetadata.labelPlural} records. Filter fields are top-level arguments, one key per field: { id: { eq: "record-id" } }; composite fields take their sub-field: { <field>: { <subField>: { ilike: "%ada%" } } }; relations take a filter on the related record's fields, one relation deep: { <relation>: { name: { ilike: "%acme%" } } }. Never wrap them in a "filter" object or put a bare operator like "eq" at the top level. Combine conditions with and/or/not, page with limit/offset, sort with orderBy. Returns the matching records, the total "count" and "hasNextPage": when it is true, more records match, so raise the offset or limit before concluding a record is absent or answering a count.`,
           category: ToolCategory.DATABASE_CRUD,
           ...(shouldIncludeSchema(`find_many_${snakePlural}`) && {
             inputSchema: generateFindToolInputSchema({
@@ -603,12 +602,10 @@ export class DatabaseToolProvider implements ToolProvider {
   // Relation filters expose the target's fields, so only targets the role can read are offered
   private buildRelationTargetsResolver({
     flatObjects,
-    resolveFields,
     principals,
     isReadExplicitlyGranted,
   }: {
     flatObjects: FlatObjectMetadata[];
-    resolveFields: (flatObject: FlatObjectMetadata) => FlatFieldMetadata[];
     principals: PermissionsPrincipalsWithRolesContext;
     isReadExplicitlyGranted: (objectMetadataId: string) => boolean;
   }): (
@@ -631,20 +628,12 @@ export class DatabaseToolProvider implements ToolProvider {
 
       const relationTargetEntries = await Promise.all(
         [...targetFlatObjects].map(async (flatObject) => {
-          const objectQuestion = {
-            principals,
-            objectMetadataId: flatObject.id,
-          };
-          const [canReadRecords, unreadableFieldMetadataIds] =
-            await Promise.all([
-              this.recordPermissionsReadService.canAccessSomeRecords({
-                ...objectQuestion,
-                operationType: 'read',
-              }),
-              this.recordFieldPermissionsReadService.findUnreadableFields(
-                objectQuestion,
-              ),
-            ]);
+          const canReadRecords =
+            await this.recordPermissionsReadService.canAccessSomeRecords({
+              principals,
+              objectMetadataId: flatObject.id,
+              operationType: 'read',
+            });
 
           if (!canReadRecords) {
             return undefined;
@@ -654,9 +643,8 @@ export class DatabaseToolProvider implements ToolProvider {
             flatObject.id,
             {
               nameSingular: flatObject.nameSingular,
+              namePlural: flatObject.namePlural,
               isSystem: flatObject.isSystem,
-              fields: resolveFields(flatObject),
-              unreadableFieldMetadataIds,
             },
           ] as const;
         }),
