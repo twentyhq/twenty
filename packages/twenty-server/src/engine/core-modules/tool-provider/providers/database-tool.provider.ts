@@ -461,7 +461,7 @@ export class DatabaseToolProvider implements ToolProvider {
         ]);
 
       const relationTargetObjectMetadataById = availableTools.some(
-        ({ spec }) => includeSchemas && spec.usesRelationTargets,
+        ({ spec }) => includeSchemas && spec.shouldResolveRelationTargets,
       )
         ? await resolveRelationTargets(fields)
         : undefined;
@@ -472,9 +472,10 @@ export class DatabaseToolProvider implements ToolProvider {
               objectMetadata,
               unreadableFieldMetadataIds,
               nonUpdatableFieldMetadataIds,
-              relationTargetObjectMetadataById: spec.usesRelationTargets
-                ? relationTargetObjectMetadataById
-                : undefined,
+              relationTargetObjectMetadataById:
+                spec.shouldResolveRelationTargets
+                  ? relationTargetObjectMetadataById
+                  : undefined,
             })
           : undefined;
 
