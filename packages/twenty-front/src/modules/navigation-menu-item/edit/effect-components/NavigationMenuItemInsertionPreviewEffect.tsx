@@ -24,7 +24,7 @@ export const NavigationMenuItemInsertionPreviewEffect = ({
     navigationMenuItemInsertionPreviewState,
   );
   const { animateNavigationMenuRowsChange } =
-    useAnimateNavigationMenuRowsChange();
+    useAnimateNavigationMenuRowsChange(section);
 
   useLayoutEffect(() => {
     animateNavigationMenuRowsChange(() =>

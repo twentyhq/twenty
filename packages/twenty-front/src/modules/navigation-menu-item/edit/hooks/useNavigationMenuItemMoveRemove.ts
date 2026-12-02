@@ -19,7 +19,7 @@ export const useNavigationMenuItemMoveRemove = (
   const { currentItems, updateItem, deleteItems } =
     useNavigationMenuItemEditController(section);
   const { animateNavigationMenuRowsChange } =
-    useAnimateNavigationMenuRowsChange();
+    useAnimateNavigationMenuRowsChange(section);
   const items = useNavigationMenuItemEditSectionItems(section, containerId);
   const visibleItemIds = new Set(items.map((item) => item.id));
   const workspaceSidebarRootContainerId = useWorkspaceSidebarRootContainerId();

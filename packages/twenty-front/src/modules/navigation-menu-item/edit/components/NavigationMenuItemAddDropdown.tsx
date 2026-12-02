@@ -43,7 +43,7 @@ export const NavigationMenuItemAddDropdown = ({
     navigationMenuItemInsertionPreviewState,
   );
   const { animateNavigationMenuRowsChange } =
-    useAnimateNavigationMenuRowsChange();
+    useAnimateNavigationMenuRowsChange(section);
 
   return (
     <DropdownRoot

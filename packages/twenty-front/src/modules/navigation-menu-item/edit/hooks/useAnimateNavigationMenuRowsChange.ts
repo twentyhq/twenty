@@ -2,19 +2,21 @@ import { useReducedMotion } from 'framer-motion';
 import { useCallback } from 'react';
 import { useTheme } from 'twenty-ui/theme';
 
+import { type NavigationMenuItemSection } from '@/navigation-menu-item/common/types/NavigationMenuItemSection';
 import { animateNavigationMenuRowsChange as animateRowsChange } from '@/navigation-menu-item/edit/utils/animateNavigationMenuRowsChange';
 
-export const useAnimateNavigationMenuRowsChange = () => {
+export const useAnimateNavigationMenuRowsChange = (
+  section: NavigationMenuItemSection,
+) => {
   const theme = useTheme();
   const shouldReduceMotion = useReducedMotion();
+  const isAnimated = section === 'workspace' && !shouldReduceMotion;
   const durationInMs = theme.animation.duration.normal * 1000;
 
   const animateNavigationMenuRowsChange = useCallback(
     <TResult>(change: () => TResult): TResult =>
-      shouldReduceMotion
-        ? change()
-        : animateRowsChange({ change, durationInMs }),
-    [durationInMs, shouldReduceMotion],
+      isAnimated ? animateRowsChange({ change, durationInMs }) : change(),
+    [durationInMs, isAnimated],
   );
 
   return { animateNavigationMenuRowsChange };

@@ -68,7 +68,7 @@ export const useNavigationMenuContainerReorderOptions = ({
       : containers;
   const { updateItem } = useNavigationMenuItemEditController('workspace');
   const { animateNavigationMenuRowsChange } =
-    useAnimateNavigationMenuRowsChange();
+    useAnimateNavigationMenuRowsChange('workspace');
   const isHorizontal = type === NavigationMenuItemType.TAB;
 
   const labels = isHorizontal

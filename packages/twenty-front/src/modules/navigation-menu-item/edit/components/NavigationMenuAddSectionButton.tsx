@@ -82,7 +82,7 @@ export const NavigationMenuAddSectionButton = ({
     useHiddenNavigationMenuItemsInTab(containerId);
   const { createItem } = useNavigationMenuItemEditController('workspace');
   const { animateNavigationMenuRowsChange } =
-    useAnimateNavigationMenuRowsChange();
+    useAnimateNavigationMenuRowsChange('workspace');
   const setNavigationMenuItemIdToRename = useSetAtomState(
     navigationMenuItemIdToRenameState,
   );

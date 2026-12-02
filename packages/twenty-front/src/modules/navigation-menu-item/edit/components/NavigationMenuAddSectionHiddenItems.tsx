@@ -41,7 +41,7 @@ export const NavigationMenuAddSectionHiddenItems = ({
     useRestoreHiddenNavigationMenuItem();
   const { closeDropdown } = useCloseDropdown();
   const { animateNavigationMenuRowsChange } =
-    useAnimateNavigationMenuRowsChange();
+    useAnimateNavigationMenuRowsChange('workspace');
 
   if (!isNonEmptyArray(hiddenNavigationMenuItems)) {
     return null;
