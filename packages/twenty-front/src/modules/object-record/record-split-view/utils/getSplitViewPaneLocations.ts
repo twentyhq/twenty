@@ -10,7 +10,9 @@ import { matchRecordPages } from '@/object-record/utils/matchRecordPages';
 const toSearch = (searchParams: URLSearchParams) => {
   const serializedSearchParams = searchParams.toString();
 
-  return serializedSearchParams === '' ? '' : `?${serializedSearchParams}`;
+  return isNonEmptyString(serializedSearchParams)
+    ? `?${serializedSearchParams}`
+    : '';
 };
 
 export const getSplitViewPaneLocations = ({

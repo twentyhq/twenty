@@ -101,12 +101,12 @@ const setupMockUseLocation = ({
   appPath,
   objectNamePlural,
   pageLayoutId,
-  isMatchedByDedicatedRoute = false,
+  hasObjectNamePluralRouteParam = true,
 }: {
   appPath: AppPath;
   objectNamePlural?: string;
   pageLayoutId?: string;
-  isMatchedByDedicatedRoute?: boolean;
+  hasObjectNamePluralRouteParam?: boolean;
 }) => {
   const getPathname = () => {
     switch (appPath) {
@@ -135,7 +135,8 @@ const setupMockUseLocation = ({
       id: 'route',
       pathname,
       params:
-        RECORD_INDEX_LOCATIONS.includes(appPath) && !isMatchedByDedicatedRoute
+        RECORD_INDEX_LOCATIONS.includes(appPath) &&
+        hasObjectNamePluralRouteParam
           ? { objectNamePlural: objectNamePlural ?? 'default-object' }
           : {},
       data: undefined,
@@ -144,6 +145,10 @@ const setupMockUseLocation = ({
     },
   ]);
 
+  setupMockUsePathname(pathname);
+};
+
+const setupMockUsePathname = (pathname: string) => {
   jest.mocked(useLocation).mockReturnValueOnce({
     pathname,
     search: '',
@@ -183,7 +188,7 @@ const testCases: {
   res: string | undefined;
   isOnAWorkspace?: boolean;
   objectNamePluralFromParams?: string;
-  isMatchedByDedicatedRoute?: boolean;
+  hasObjectNamePluralRouteParam?: boolean;
   objectNamePluralFromMetadata?: string;
   verifyEmailRedirectPath?: string;
   returnToPath?: string;
@@ -384,7 +389,7 @@ const testCases: {
   { loc: AppPath.RecordIndexPage, isLogged: true, isWorkspaceSuspended: false, onboardingStatus: OnboardingStatus.COMPLETED, res: undefined, objectNamePluralFromParams: 'existing-object', objectNamePluralFromMetadata: 'existing-object' },
   { loc: AppPath.RecordIndexPage, isLogged: true, isWorkspaceSuspended: false, onboardingStatus: OnboardingStatus.COMPLETED, res: AppPath.NotFound, objectNamePluralFromParams: 'non-existing-object', objectNamePluralFromMetadata: 'existing-object' },
   { loc: AppPath.RecordIndexPage, isLogged: true, isWorkspaceSuspended: false, onboardingStatus: OnboardingStatus.COMPLETED, res: undefined, objectNamePluralFromParams: 'non-existing-object', objectNamePluralFromMetadata: 'existing-object', isMinimalMetadataReady: false },
-  { loc: AppPath.RecordIndexPage, isLogged: true, isWorkspaceSuspended: false, onboardingStatus: OnboardingStatus.COMPLETED, res: undefined, objectNamePluralFromParams: 'workflows', isMatchedByDedicatedRoute: true, objectNamePluralFromMetadata: 'existing-object' },
+  { loc: AppPath.RecordIndexPage, isLogged: true, isWorkspaceSuspended: false, onboardingStatus: OnboardingStatus.COMPLETED, res: undefined, objectNamePluralFromParams: 'workflows', hasObjectNamePluralRouteParam: false, objectNamePluralFromMetadata: 'existing-object' },
 
   { loc: AppPath.RecordShowPage, isLogged: true, isWorkspaceSuspended: false, onboardingStatus: OnboardingStatus.PLAN_REQUIRED, res: AppPath.PlanRequired },
   { loc: AppPath.RecordShowPage, isLogged: true, isWorkspaceSuspended: true, onboardingStatus: OnboardingStatus.COMPLETED, res: getSettingsPath(SettingsPath.Billing) },
@@ -395,7 +400,7 @@ const testCases: {
   { loc: AppPath.RecordShowPage, isLogged: true, isWorkspaceSuspended: false, onboardingStatus: OnboardingStatus.INVITE_TEAM, res: AppPath.InviteTeam },
   { loc: AppPath.RecordShowPage, isLogged: true, isWorkspaceSuspended: false, onboardingStatus: OnboardingStatus.COMPLETED, res: undefined },
 
-  { loc: AppPath.RecordIndexSplitViewPage, isLogged: true, isWorkspaceSuspended: false, onboardingStatus: OnboardingStatus.COMPLETED, res: AppPath.NotFound, objectNamePluralFromParams: 'non-existing-object', objectNamePluralFromMetadata: 'existing-object' },
+  { loc: AppPath.RecordIndexSplitViewPage, isLogged: true, isWorkspaceSuspended: false, onboardingStatus: OnboardingStatus.COMPLETED, res: AppPath.NotFound, hasObjectNamePluralRouteParam: false, objectNamePluralFromParams: 'non-existing-object', objectNamePluralFromMetadata: 'existing-object' },
 
   { loc: AppPath.WorkflowIndexPage, isLogged: true, isWorkspaceSuspended: false, onboardingStatus: OnboardingStatus.PLAN_REQUIRED, res: AppPath.PlanRequired },
   { loc: AppPath.WorkflowIndexPage, isLogged: true, isWorkspaceSuspended: true, onboardingStatus: OnboardingStatus.COMPLETED, res: getSettingsPath(SettingsPath.Billing) },
@@ -511,10 +516,10 @@ const testCases: {
 const allTestCases = [
   ...testCases,
   ...testCases
-    .filter(({ loc }) => loc === AppPath.RecordShowPage)
+    .filter(({ loc: location }) => location === AppPath.RecordShowPage)
     .flatMap((recordCase) =>
       [AppPath.RecordIndexSplitViewPage, AppPath.RecordShowSplitViewPage].map(
-        (loc) => ({ ...recordCase, loc }),
+        (location) => ({ ...recordCase, loc: location }),
       ),
     ),
 ];
@@ -529,7 +534,7 @@ describe('usePageChangeEffectNavigateLocation', () => {
       isLogged,
       isOnAWorkspace,
       objectNamePluralFromParams,
-      isMatchedByDedicatedRoute,
+      hasObjectNamePluralRouteParam,
       objectNamePluralFromMetadata,
       verifyEmailRedirectPath,
       returnToPath,
@@ -552,7 +557,7 @@ describe('usePageChangeEffectNavigateLocation', () => {
         appPath: loc,
         objectNamePlural: objectNamePluralFromParams,
         pageLayoutId,
-        isMatchedByDedicatedRoute,
+        hasObjectNamePluralRouteParam,
       });
       setupMockState(
         objectNamePluralFromMetadata ??
@@ -639,7 +644,7 @@ describe('usePageChangeEffectNavigateLocation — suspended workspace settings p
     setupMockIsLogged(true);
     setupMockIsOnAWorkspace(true);
     setupMockUseQuery();
-    setupMockUseLocation({ appPath: loc as AppPath });
+    setupMockUsePathname(loc);
     setupMockState();
 
     expect(usePageChangeEffectNavigateLocation()).toEqual(res);
