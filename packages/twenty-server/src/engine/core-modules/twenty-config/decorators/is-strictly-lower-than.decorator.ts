@@ -17,10 +17,7 @@ export const IsStrictlyLowerThan = (
       options: validationOptions,
       validator: {
         validate(value: unknown, args: ValidationArguments) {
-          const relatedPropertyName: string = args.constraints[0];
-          const relatedValue: unknown = new Map(
-            Object.entries(args.object),
-          ).get(relatedPropertyName);
+          const relatedValue: unknown = Reflect.get(args.object, property);
 
           return (
             typeof value === 'number' &&
