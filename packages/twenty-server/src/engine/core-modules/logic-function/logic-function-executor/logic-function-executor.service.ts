@@ -38,7 +38,6 @@ import { type FlatApplicationVariableMaps } from 'src/engine/metadata-modules/fl
 import { FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { ApplicationTokenService } from 'src/engine/core-modules/auth/token/services/application-token.service';
 import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
-import { type WorkspaceDomainConfig } from 'src/engine/core-modules/domain/workspace-domains/types/workspace-domain-config.type';
 import { EventLogEmitterService } from 'src/engine/core-modules/event-logs/emit/event-log-emitter.service';
 import { LOGIC_FUNCTION_EXECUTED_EVENT } from 'src/engine/core-modules/event-logs/emit/events/workspace-event/logic-function/logic-function-executed';
 import { EventLogLiveService } from 'src/engine/core-modules/event-logs/live/event-log-live.service';
@@ -59,6 +58,7 @@ import { isLogicFunctionRetryScheduled } from 'src/engine/core-modules/logic-fun
 import { redactLogicFunctionExecuteResult } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/redact-logic-function-execute-result.util';
 import { redactError } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/redact-error.util';
 import { removeOAuthClientSecretVariables } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/remove-oauth-client-secret-variables.util';
+import { resolveLogicFunctionApiUrl } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/resolve-logic-function-api-url.util';
 import { SERVER_ROUTE_PATH } from 'src/engine/core-modules/server-route-trigger/constants/server-route-path.constant';
 import {
   ThrottlerExceptionCode,
@@ -715,7 +715,17 @@ export class LogicFunctionExecutorService {
       },
       withDeleted: true,
     });
-    const apiUrl = this.buildApiUrl({ workspace, serverUrl });
+    const apiUrl = resolveLogicFunctionApiUrl({
+      serverUrl,
+      workspaceUrl: isDefined(workspace)
+        ? this.workspaceDomainsService
+            .buildWorkspaceURL({ workspace })
+            .toString()
+        : undefined,
+      isFrontendServedByServer: isFrontendServedByServer(
+        this.twentyConfigService.get('FRONTEND_INDEX_URL'),
+      ),
+    });
     const functionsBaseUrl = isDefined(workspace)
       ? await this.workspaceDomainsService.buildApplicationFunctionsBaseUrl({
           workspace: { id: workspaceId, subdomain: workspace.subdomain },
@@ -819,32 +829,6 @@ export class LogicFunctionExecutorService {
         .filter(([key]) => secretKeys.has(key))
         .map(([, value]) => value),
     };
-  }
-
-  // A workspace domain only reaches this server, API included, when this server serves the frontend.
-  private buildApiUrl({
-    workspace,
-    serverUrl,
-  }: {
-    workspace: WorkspaceDomainConfig | null;
-    serverUrl: string;
-  }): string {
-    if (
-      !isDefined(workspace) ||
-      !isFrontendServedByServer(
-        this.twentyConfigService.get('FRONTEND_INDEX_URL'),
-      )
-    ) {
-      return serverUrl;
-    }
-
-    return (
-      cleanServerUrl(
-        this.workspaceDomainsService
-          .buildWorkspaceURL({ workspace })
-          .toString(),
-      ) ?? serverUrl
-    );
   }
 
   private async publishLogicFunctionLogsToCli({
