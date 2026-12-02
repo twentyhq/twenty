@@ -4,6 +4,7 @@ import {
   RestrictToHorizontalAxis,
   RestrictToVerticalAxis,
 } from '@dnd-kit/abstract/modifiers';
+import { useDragOperation } from '@dnd-kit/react';
 import { type UseSortableInput, useSortable } from '@dnd-kit/react/sortable';
 import { styled } from '@linaria/react';
 import { type ReactNode, useCallback, useState } from 'react';
@@ -99,10 +100,9 @@ export const DragDropItemSortableCell = ({
   orientation,
   type,
 }: DragDropItemSortableCellProps) => {
-  const [isSettlingAsDragSource, setIsSettlingAsDragSource] = useState(false);
-  const transitionWithoutSlide = isSettlingAsDragSource
-    ? SORTABLE_DRAG_SOURCE_TRANSITION
-    : null;
+  const { source: dragSource } = useDragOperation();
+  const transitionWithoutSlide =
+    dragSource?.id === id ? SORTABLE_DRAG_SOURCE_TRANSITION : null;
 
   const { handleRef, ref, isDragging, isDragSource } = useSortable({
     id,
@@ -128,10 +128,6 @@ export const DragDropItemSortableCell = ({
     ],
     feedback: 'clone',
   });
-
-  if (isDragSource !== isSettlingAsDragSource) {
-    setIsSettlingAsDragSource(isDragSource);
-  }
 
   const [ownAccessibilityAttributesByElement] = useState(
     () => new WeakMap<Element, Set<string>>(),
