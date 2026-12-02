@@ -3,6 +3,7 @@ import { plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { type ReactNode } from 'react';
+import { doNotTranslate } from 'twenty-shared/i18n';
 import { isDefined } from 'twenty-shared/utils';
 import { Collapsible } from 'twenty-ui/primitives/layout';
 import { Text } from 'twenty-ui/primitives/typography';
@@ -108,8 +109,11 @@ export const ThinkingStepsDisplay = ({
       <AnimatePresence initial={false} mode="popLayout">
         <StyledTimeLabel
           key={isExpanded ? 'duration' : 'timestamp'}
-          initial={{ opacity: 0, clipPath: 'inset(0 100% 0 0)' }}
-          animate={{ opacity: 1, clipPath: 'inset(0 0% 0 0)' }}
+          initial={{
+            opacity: 0,
+            clipPath: doNotTranslate('inset(0 100% 0 0)'),
+          }}
+          animate={{ opacity: 1, clipPath: doNotTranslate('inset(0 0% 0 0)') }}
           exit={{ opacity: 0 }}
           transition={{
             type: 'tween',
