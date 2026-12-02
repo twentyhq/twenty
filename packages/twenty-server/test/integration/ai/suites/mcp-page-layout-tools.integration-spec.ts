@@ -346,7 +346,7 @@ describe('MCP page layout tools (integration)', () => {
       key: 'type',
       conflictingInput: {
         fieldDisplayMode: FieldDisplayMode.CARD,
-        type: WidgetType.FIELD,
+        type: WidgetType.GRAPH,
       },
     },
     {
