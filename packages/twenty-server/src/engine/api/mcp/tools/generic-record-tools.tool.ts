@@ -50,7 +50,7 @@ const findRecordsInputSchema = z.object({
     .array(z.string())
     .min(1)
     .describe(
-      "Fields to include in the response. Use '*' to return all fields, or list specific field names. Relation fields resolve to related records as {id, label} summaries.",
+      "Fields to include in the response. Use '*' to return all fields except ONE_TO_MANY relations, or list specific field names. Relation fields resolve to related records as {id, label} summaries; name a ONE_TO_MANY relation to include it.",
     ),
   filter: filter.optional().describe(FILTER_DESCRIPTION),
   orderBy: z

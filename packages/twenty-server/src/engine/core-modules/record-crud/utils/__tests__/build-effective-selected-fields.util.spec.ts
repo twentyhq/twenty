@@ -563,7 +563,7 @@ describe('buildEffectiveSelectedFields', () => {
       });
     });
 
-    it('should hydrate readable relations in wildcard selection', () => {
+    it('should leave one-to-many relations out of a wildcard selection', () => {
       const recordsPermissions = buildRecordsPermissions({});
 
       const { effectiveSelectedFields, warnings } =
@@ -586,8 +586,83 @@ describe('buildEffectiveSelectedFields', () => {
       expect(effectiveSelectedFields).toEqual({
         fields: { id: true, name: true },
         aggregates: [],
+        relations: {},
+      });
+    });
+
+    it('should hydrate a one-to-many relation named next to the wildcard', () => {
+      const recordsPermissions = buildRecordsPermissions({});
+
+      const { effectiveSelectedFields, warnings } =
+        buildEffectiveSelectedFields({
+          select: ['*', 'fund'],
+          filter: undefined,
+          orderBy: undefined,
+          objectName: 'investorLead',
+          flatObjectMetadataMaps: relationObjectMaps,
+          flatObjectMetadata: investorLeadObjectMetadata,
+          flatFieldMetadataMaps: relationFieldMaps,
+          selectedFields: investorLeadSelectedFields,
+          selectableRelationFields:
+            buildSelectableRelationFields(recordsPermissions),
+          unreadableFieldMetadataIds:
+            buildUnreadableFieldMetadataIds(recordsPermissions),
+        });
+
+      expect(warnings).toEqual([]);
+      expect(effectiveSelectedFields).toEqual({
+        fields: { id: true, name: true },
+        aggregates: [],
         relations: { fund: hydratedFundRelation },
       });
+    });
+
+    it('should keep many-to-one relations in a wildcard selection', () => {
+      const recordsPermissions = buildRecordsPermissions({});
+
+      const { effectiveSelectedFields, warnings } =
+        buildEffectiveSelectedFields({
+          select: ['*'],
+          filter: undefined,
+          orderBy: undefined,
+          objectName: 'company',
+          flatObjectMetadataMaps: relationObjectMaps,
+          flatObjectMetadata: companyObjectMetadata,
+          flatFieldMetadataMaps: relationFieldMaps,
+          selectedFields: {
+            fields: { id: true, name: true, investorPipelineId: true },
+            aggregates: [],
+            relations: {},
+          },
+          selectableRelationFields: buildRelationSelectionFromDepth({
+            flatFields: findManyFlatEntityByIdInFlatEntityMapsOrThrow({
+              flatEntityIds: companyObjectMetadata.fieldIds,
+              flatEntityMaps: relationFieldMaps,
+            }),
+            flatObjectMetadataMaps: relationObjectMaps,
+            flatFieldMetadataMaps: relationFieldMaps,
+            unreadableFieldMetadataIds:
+              buildUnreadableFieldMetadataIds(recordsPermissions),
+            readableObjectMetadataIds: new Set([
+              investorLeadObjectMetadata.id,
+              companyObjectMetadata.id,
+            ]),
+            depth: 1,
+            onlyUseLabelIdentifierFieldsInRelations: true,
+          }),
+          unreadableFieldMetadataIds:
+            buildUnreadableFieldMetadataIds(recordsPermissions),
+        });
+
+      expect(warnings).toEqual([]);
+      expect(effectiveSelectedFields.fields).toEqual({
+        id: true,
+        name: true,
+        investorPipelineId: true,
+      });
+      expect(Object.keys(effectiveSelectedFields.relations)).toEqual([
+        'investorPipeline',
+      ]);
     });
 
     it('should warn when selecting a relation whose target is not readable', () => {

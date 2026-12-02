@@ -1,5 +1,5 @@
 import Fuse from 'fuse.js';
-import { FieldMetadataType } from 'twenty-shared/types';
+import { FieldMetadataType, RelationType } from 'twenty-shared/types';
 
 import { isNull, isObject } from '@sniptt/guards';
 import { type CommonSelectedFields } from 'src/engine/api/common/types/common-selected-fields-result.type';
@@ -8,6 +8,7 @@ import { buildUnselectableRelationWarningsByFieldName } from 'src/engine/core-mo
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
+import { isMorphOrRelationFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-morph-or-relation-flat-field-metadata.util';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -28,6 +29,7 @@ const buildSelectedField = ({
   labelIdentifierFieldName,
   objectName,
   selectableRelationFieldNames,
+  oneToManyRelationFieldNames,
   unselectableRelationWarningsByFieldName,
 }: {
   rawSelect: string[];
@@ -37,6 +39,7 @@ const buildSelectedField = ({
   labelIdentifierFieldName: string;
   objectName: string;
   selectableRelationFieldNames: string[];
+  oneToManyRelationFieldNames: ReadonlySet<string>;
   unselectableRelationWarningsByFieldName: Map<string, string>;
 }): { select: string[]; relationSelect: string[]; warnings: string[] } => {
   const cleanFieldNames = allSelectableFieldNames.filter(
@@ -54,10 +57,17 @@ const buildSelectedField = ({
       !selectableRelationFieldNames.includes(name),
   );
 
+  // One-to-many lists hold up to 60 summaries each and would push a wildcard
+  // list result past the chat inline budget, so they come only when named
   if (rawSelect.includes('*')) {
     return {
-      select: cleanFieldNames,
-      relationSelect: selectableRelationFieldNames,
+      select: cleanFieldNames.filter(
+        (name) => !oneToManyRelationFieldNames.has(name),
+      ),
+      relationSelect: selectableRelationFieldNames.filter(
+        (name) =>
+          !oneToManyRelationFieldNames.has(name) || rawSelect.includes(name),
+      ),
       warnings: [],
     };
   }
@@ -224,6 +234,10 @@ export const buildEffectiveSelectedFields = ({
     labelIdentifierFieldName,
     objectName,
     selectableRelationFieldNames: Object.keys(selectableRelationFields),
+    oneToManyRelationFieldNames: buildOneToManyRelationFieldNames(
+      flatObjectMetadata,
+      flatFieldMetadataMaps,
+    ),
     unselectableRelationWarningsByFieldName,
   });
 
@@ -274,6 +288,30 @@ const buildFieldNameToTypeMap = (
   }
 
   return map;
+};
+
+const buildOneToManyRelationFieldNames = (
+  flatObjectMetadata: FlatObjectMetadata,
+  flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>,
+): Set<string> => {
+  const oneToManyRelationFieldNames = new Set<string>();
+
+  for (const fieldId of flatObjectMetadata.fieldIds) {
+    const field = findFlatEntityByIdInFlatEntityMaps({
+      flatEntityMaps: flatFieldMetadataMaps,
+      flatEntityId: fieldId,
+    });
+
+    if (
+      isDefined(field) &&
+      isMorphOrRelationFlatFieldMetadata(field) &&
+      field.settings.relationType === RelationType.ONE_TO_MANY
+    ) {
+      oneToManyRelationFieldNames.add(field.name);
+    }
+  }
+
+  return oneToManyRelationFieldNames;
 };
 
 const stripSubFieldsByType = (
